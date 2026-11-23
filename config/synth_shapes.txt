@@ -87,3 +87,13 @@
 # 0x08B437C0: a0+0 is the vtable the three virtual slots come from; the table at +0x454 (count at +0x8D4, flag byte +0x854) and the
 # registration at +0x8DC lie past the 1024-byte cap, so the slot ends where the shape does.
 0x08B437C0 reg:a0=struct:1024 field:+0x0=ptr
+
+# 0x08B99E48: a0 is the string-shaped object; its word at +0 is the data pointer, and the length word the
+# function checks sits 0xC bytes before that pointer (libstdc++ COW _Rep: length/capacity/refcount ahead of
+# the data). a1 = count and a2 = character are plain values.
+0x08B99E48 reg:a0=struct:16 field:+0x0=ptr
+# 0x08B987B8 / 0x08B99ED0: a0 is the object whose vtable (+0, overwritten) and four reference-counted
+# members at +0xC, +0x14, +0x20, +0x28 the destructor releases; each member's +0 is its vtable, so the four
+# words are followed as pointers (0x28 + 4 -> 0x2C -> 0x30).
+0x08B987B8 reg:a0=struct:0x30 field:+0xC=ptr field:+0x14=ptr field:+0x20=ptr field:+0x28=ptr
+0x08B99ED0 reg:a0=struct:0x30 field:+0xC=ptr field:+0x14=ptr field:+0x20=ptr field:+0x28=ptr
