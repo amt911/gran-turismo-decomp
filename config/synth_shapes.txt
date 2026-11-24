@@ -312,3 +312,17 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x0886BFC0: lw a0,0x4(a0) is the member whose word +0x158 is tested and set to 5.
+0x0886BFC0 reg:a0=struct:8 field:+0x4=ptr
+# 0x0888EA68: lbu 0x1D4(a0) gates it; lw 0x184(a0) is the block released at the end (0x1D4 + 1 -> 0x1D8).
+0x0888EA68 reg:a0=struct:480 field:+0x184=ptr
+# 0x08AC800C: a1 is the name 0x08B7C830 copies up to 0x3FF bytes from.
+0x08AC800C reg:a1=struct:1024
+# 0x08AF8AB0: lw 0x38(a0) records / lw 0xA8(a0) table, lw 0x48 / 0x4C released, the u16 count at +0x14.
+0x08AF8AB0 reg:a0=struct:176 field:+0x38=ptr field:+0x48=ptr field:+0x4C=ptr field:+0xA8=ptr field:+0x14=int:0..2
+# 0x08BF7448 / 0x08C016FC: lw a0,0x0(a3) is the member compared through its header at -0xC.
+0x08BF7448 reg:a3=struct:16 field:+0x0=ptr
+0x08C016FC reg:a3=struct:16 field:+0x0=ptr
+# 0x08C5477C: lw 0x7C(a0) is the object holding the 256-byte table at +0x1D (0x7C + 4 -> 0x80).
+0x08C5477C reg:a0=struct:128 field:+0x7C=ptr
