@@ -106,3 +106,36 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x089327DC: a0 is the object; the words at +0x28 / +0x2C go to 0x08936584 and only 0x089363FC (a global read) and
+# that call run before the halfword at +0 of the scratch block is read. a1 is not read by either callee.
+0x089327DC reg:a0=struct:48
+# 0x08932818: byte-identical body to 0x089327DC, halfword at +2.
+0x08932818 reg:a0=struct:48
+# 0x08932854: the pair sits at +0x78 / +0x7C (0x7C + 4 -> 0x80), halfword at +6.
+0x08932854 reg:a0=struct:128
+# 0x089328CC: the pair sits at +0x38 / +0x3C (0x3C + 4 -> 0x40), byte at +0x11.
+0x089328CC reg:a0=struct:64
+# 0x08932908: the pair sits at +0x28 / +0x2C, byte at +0x17.
+0x08932908 reg:a0=struct:48
+# 0x08935FC8: the pair sits at +0x28 / +0x2C, halfword at +4.
+0x08935FC8 reg:a0=struct:48
+# 0x08939F10: 0x08939920 and 0x08939DB8 both read `lw v0, 0x4(a0)` as their record; a1 only reaches the binary search
+# 0x089398DC as its key and a2 is handed on unread (0x14 + 4 -> 0x18 -> 16 would clip the pointer at +4, so 20).
+0x08939F10 reg:a0=struct:20 field:+0x4=ptr
+# 0x089F9CE0: 0x089F9BFC answers a global record block and never reads a0; the body only walks the record's +0/+4.
+0x089F9CE0 reg:a0=struct:16
+# 0x08A035A0: 0x08A02B98 builds the object in place, writing the vtables at +0 / +0x38 and up to +0x114; real struct
+# is larger, capped at 1024.
+0x08A035A0 reg:a0=struct:1024
+# 0x08A12944: the record the body reads: the word at +0xC is the 64-bit product's factor, +0x10 goes to the callee as a2.
+0x08A12944 reg:a0=struct:24
+# 0x08A20A2C: base constructor 0x08A76ACC(this) fills the object before the zeros at +0x14..+0x1C; capped at 1024.
+0x08A20A2C reg:a0=struct:1024
+# 0x08A37D58: 0x08A76ACC(this), vtable at +0, then 0x08B1EDE0(this + 0x14, 0x12345678); capped at 1024.
+0x08A37D58 reg:a0=struct:1024
+# 0x08A3E9E8: 0x08A76ACC(this), vtable at +0, then 0x08B36018(this + 0x14, 0, 0x82) clears 130 bytes at +0x14
+# (0x14 + 0x82 -> 0x96); capped at 1024.
+0x08A3E9E8 reg:a0=struct:1024
+# 0x08A3EAA0: the same with the 0x24-byte member (0x14 + 0x24 -> 0x38); capped at 1024.
+0x08A3EAA0 reg:a0=struct:1024
