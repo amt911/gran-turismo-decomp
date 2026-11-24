@@ -304,3 +304,15 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x08939828: lw v1,0x4(a0) then lw v0,0x18(v1) sizes the stack buffer.
+0x08939828 reg:a0=struct:16 field:+0x4=ptr
+# 0x08C2B76C: a2 is the destination element (words at +0/+4 and the sub-object at +8 are written).
+0x08C2B76C reg:a2=struct:16
+# 0x08C2DA9C: same four words, vtable 0x08CD46E8.
+0x08C2DA9C reg:a2=struct:8
+# 0x08C37934: same four words, vtable 0x08CD5720.
+0x08C37934 reg:a2=struct:8
+# 0x088EBAC8: word(self+0x538) is the device called through slots 0xD4/0xD8/0xF8; the flag byte is +0x521.
+# 0x08908F70: the count is the half at +4 and the entries live at word(self+0x24), 0x10 bytes each.
+0x08908F70 reg:a0=struct:64 field:+0x24=ptr
