@@ -106,3 +106,67 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x08A11E74: func_08A76ACC(a0) writes the base vtable at +0 / +0xC / +0x10, then this body stores the vtable at +0, a
+# byte at +0x1C..+0x1E, words at +0x14, +0x18 and +0x20 (0x20 + 4 -> 0x24).
+0x08A11E74 reg:a0=struct:0x24
+# 0x08A11EC0: byte-identical body to 0x08A11E74.
+0x08A11EC0 reg:a0=struct:0x24
+# 0x08A4FCBC: func_08B93CD8 writes the word at +0, the body clears the bytes at +4..+7 and the words at +8 / +0xC,
+# then stores the half from func_08A4F580 at +0x10 and zero at +0x12 (0x12 + 2 -> 0x14).
+0x08A4FCBC reg:a0=struct:0x14
+# 0x0880A4A4: the final func_08A013D0(self, &block) registers the block in the word at +0 of a0 (08A5BAB8 stores it).
+0x0880A4A4 reg:a0=struct:16
+# 0x0880B57C: same register shape (final call 0x08969190 -> 0x089BAC44 -> 0x08A76AB4 -> 0x08A5BAB8).
+0x0880B57C reg:a0=struct:16
+# 0x0880BCC8: same register shape.
+0x0880BCC8 reg:a0=struct:16
+# 0x0880D8FC: same register shape.
+0x0880D8FC reg:a0=struct:16
+# 0x0880FE94: same register shape.
+0x0880FE94 reg:a0=struct:16
+# 0x0881CD34: same register shape (final call 0x08A76AB4).
+0x0881CD34 reg:a0=struct:16
+# 0x08824F70: same register shape.
+0x08824F70 reg:a0=struct:16
+# 0x0882D968: same register shape (final call 0x08A2A218 -> 0x08A76AB4).
+0x0882D968 reg:a0=struct:16
+# 0x088356C0: same register shape (final call 0x08A0FD20 -> 0x089BAC44).
+0x088356C0 reg:a0=struct:16
+# 0x08835CE0: same register shape.
+0x08835CE0 reg:a0=struct:16
+# 0x08837930: same register shape.
+0x08837930 reg:a0=struct:16
+# 0x0883A384: same register shape.
+0x0883A384 reg:a0=struct:16
+# 0x08843370: same register shape.
+0x08843370 reg:a0=struct:16
+# 0x08844378: same register shape.
+0x08844378 reg:a0=struct:16
+# 0x088454D4: same register shape.
+0x088454D4 reg:a0=struct:16
+# 0x08846274: same register shape.
+0x08846274 reg:a0=struct:16
+# 0x08848C00: same register shape.
+0x08848C00 reg:a0=struct:16
+# 0x0884CAB8: same register shape.
+0x0884CAB8 reg:a0=struct:16
+# 0x0884F4BC: same register shape.
+0x0884F4BC reg:a0=struct:16
+# 0x08854CE4: same register shape.
+0x08854CE4 reg:a0=struct:16
+# 0x08858DD0: same register shape.
+0x08858DD0 reg:a0=struct:16
+# 0x08874FE8: the block from func_08B62344 is stored into the word at +0 of a0 (a1 is only a value, never dereferenced).
+0x08874FE8 reg:a0=struct:16
+# 0x08886AB0: func_0887E1E0 writes +0 / +4 / +8, this body writes the vtable at +0 and the block at +0xC.
+0x08886AB0 reg:a0=struct:16
+# 0x088947F8: the vtable at +0, the a1 word at +0x54 and the a2 word at +0x58 (0x58 + 4 -> 0x5C); the base built by
+# func_08898EE8 stays below +0x50.
+0x088947F8 reg:a0=struct:0x5C
+# 0x0891C528: the vtable at +0 and the 0xF0-byte member at +0x1F8 (0x1F8 + 4 -> 0x1FC).
+0x0891C528 reg:a0=struct:0x1FC
+# 0x08920418: func_08925FE4 writes the vtable at +0 and the inherited a1 at +4; this body writes a3 at +8 and a2 at +0xC.
+0x08920418 reg:a0=struct:16
+# 0x0892FF50: a0 reaches func_0892FCE0, which reads +8 / +0xC / +0x10 / +0x14 (0x14 + 4 -> 0x18); a1 is a value only.
+0x0892FF50 reg:a0=struct:0x18
