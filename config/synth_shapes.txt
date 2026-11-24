@@ -722,3 +722,12 @@
 0x08A39928 reg:a0=struct:32 field:+0x0=ptr
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
+
+0x08C39670 reg:a2=struct:16
+0x08C3AC60 reg:a2=struct:16
+# 0x08873260: `lw a3,0x5C(a0)` is the command block whose +0x100 / +0x10C / +0x120 words are written.
+0x08873260 reg:a0=struct:112 field:+0x5C=ptr
+# 0x0897AEE4: `lw s0,0x0(a3)` is the member whose virtual +0xC answers (a3 is the pointer to it).
+0x0897AEE4 reg:a3=struct:16 field:+0x0=ptr
+# 0x08C01094: `lw a0,0x0(a3)` is dereferenced at -0xC and its +4 word stored; `lw 0x8(a3)`+0 is the name 0x089BAC2C reads.
+0x08C01094 reg:a3=struct:16 field:+0x0=ptr field:+0x8=ptr
