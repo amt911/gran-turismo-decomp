@@ -304,3 +304,17 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x08BA8AA8: a0 is the object: +0x1C is the reference control block (counts at +4 and +8, vtable at +0), +0x8 the
+# owned pointer freed at the end, +0xC a second pointer handed to 0x08B8E5D8.
+0x08BA8AA8 reg:a0=struct:0x20 field:+0x8=ptr field:+0xC=ptr field:+0x1C=ptr
+0x08BEE6AC reg:a0=struct:0x24 field:+0x14=ptr field:+0x18=int:0..8 field:+0x1C=ptr field:+0x20=int:0..8
+0x08BFF2CC reg:a0=struct:0x24 field:+0x14=ptr field:+0x18=int:0..8 field:+0x1C=ptr field:+0x20=int:0..8
+# 0x08C6D18C: t0 is the state block whose word's bit 2 decides whether the answer is written to *t1; a1 / a2 are the
+# two 8-byte records copied to the stack and a3 the block whose +0xC flag word is raised and restored.
+0x08C6D18C reg:t0=struct:0x10 field:+0x0=int:0..8
+# 0x0885FE4C: a0 is the object; word(+0x0) is dereferenced at +0x5AC for the queue and again at +0x3FDB for the
+# byte cleared at every exit.
+0x0885FE4C reg:a0=struct:0x8 field:+0x0=ptr
+# 0x08AB7190: a0 is the object both 0x08AB7054 / 0x08AB7004 read, a1 the destination of 0x08A767EC.
+0x08AB7190 reg:a1=struct:0x10
