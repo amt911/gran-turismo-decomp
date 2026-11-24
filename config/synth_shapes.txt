@@ -755,3 +755,15 @@
 0x08A39928 reg:a0=struct:32 field:+0x0=ptr
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
+
+# 0x08882B20: lw v0,0xC(a1) is the container object; its +0x4C word is the key 0889DD64 resolves. a2 is the
+# name string (lb at +0), a0 the 8-byte output pair (written, then read at +0 / +4).
+0x08882B20 reg:a1=struct:16 field:+0xC=ptr
+# 0x08890554: lw t1,0x0(a0) is the module header the whole body relocates (fields up to +0xF4).
+0x08890554 reg:a0=struct:8 field:+0x0=ptr
+# 0x08905594: a0 is the 12-byte output (out[0] / out[1] written and read back, out[2] written); a1..t1 are the
+# five 12-byte xyz triples the shape format cannot name on the same line (the generator's slot pointers serve).
+0x08905594 reg:a0=struct:12
+# 0x08860890: a0 is the 0x4260-byte session: +0x3F50 (table), +0x5AC / +0x5B4 (subsystems), the four 0x50-byte
+# slots at +0x4120, the ids at +0x3E84 and the flags at +0x3E8C. Capped at the 1024-byte limit.
+0x08860890 reg:a0=struct:1024
