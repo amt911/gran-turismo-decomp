@@ -755,3 +755,14 @@
 0x08A39928 reg:a0=struct:32 field:+0x0=ptr
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
+
+# 0x08B43FC8: a0 is the object: lw v1,0(a0) is the vtable slot 0x8C is read through, the table sits at a0+0x454
+# (count at +0x8D4, used bytes at +0x854), the timer at +0x8DC and the found slot's +0x38/+0x3C words are read. All
+# of those are past the 1024-byte cap, so only the vtable word is shaped. a3 = the clock pair at +8/+0xC (plain words).
+0x08B43FC8 reg:a0=struct:1024 field:+0x0=ptr
+# 0x08C16480: a3 is the value element of the heap: 0x2C bytes (two words, two float4s at +8 / +0x18, a word at +0x28
+# that is read at the end). a0 is the array (indexed by a1 / a2, numeric), t0 the comparator.
+0x08C16480 reg:a3=struct:44
+# 0x08C47728: a0 is the vector (begin / end / capacity at +0 / +4 / +8); a1 is the position pointer and a2 the
+# 6-byte element (two halfwords and a halfword), both plain pointers the generator cannot shape on one register.
+0x08C47728 reg:a0=struct:12 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr
