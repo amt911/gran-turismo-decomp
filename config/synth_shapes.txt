@@ -304,3 +304,14 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x08A13654: byte +0x1F6 (0x1F6 + 1 -> 0x1F8) is stored, +0x10 is the block the two calls take.
+0x08A13654 reg:a0=struct:512
+# 0x08AA90B8: the same member (same assert object 0x08CB30B0).
+0x08AA90B8 reg:a0=struct:16 field:+0x4=ptr
+# 0x08AA93A8: the same member.
+0x08AA93A8 reg:a0=struct:16 field:+0x4=ptr
+# 0x08AA9438: the same member.
+0x08AA9438 reg:a0=struct:16 field:+0x4=ptr
+# 0x08AA95A0: the same member.
+0x08AA95A0 reg:a0=struct:16 field:+0x4=ptr
