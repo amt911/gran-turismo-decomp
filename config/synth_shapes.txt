@@ -106,3 +106,58 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# main session 886 (draft-only batch) shapes: the "member forwarder" family, asm evidence per line.
+#
+# 0x0885F390: lw a0,0x0(a0) in the jal delay slot — the object's first word is the callee's object.
+0x0885F390 reg:a0=struct:16 field:+0x0=ptr
+# 0x0885F7F0: the same lw a0,0x0(a0).
+0x0885F7F0 reg:a0=struct:16 field:+0x0=ptr
+# 0x088669DC: the same lw a0,0x0(a0).
+0x088669DC reg:a0=struct:16 field:+0x0=ptr
+# 0x08866B24: the same lw a0,0x0(a0).
+0x08866B24 reg:a0=struct:16 field:+0x0=ptr
+# 0x0886724C: the same lw a0,0x0(a0) (the callee also reads a1-a3, t0).
+0x0886724C reg:a0=struct:16 field:+0x0=ptr
+# 0x088981FC: only addiu a0,a0,0x20 — a0 is a container whose member at +0x20 the callee takes.
+0x088981FC reg:a0=struct:64
+# 0x089280BC: a0 goes to the callee unchanged, the frame base (a1) is its output buffer.
+0x089280BC reg:a0=struct:16
+# 0x0886B6D0: lw a0,0x4(a0) is the callee's object; v0 is that answer's first word.
+0x0886B6D0 reg:a0=struct:16 field:+0x4=ptr
+# 0x088CB454: a1 is zeroed (addu in the jal delay slot), a0 goes to the callee and its answer is compared with zero.
+0x088CB454 reg:a0=struct:16
+# 0x089306BC: the callee fills the frame's first word through the sp it gets in a2.
+0x089306BC reg:a0=struct:16
+# 0x08930DB8: the useful answer is the halfword at sp+0x10 of the frame the callee fills in a2.
+0x08930DB8 reg:a0=struct:16
+# 0x089BB270: a0 goes to the callee, whose answer is the tail call's object.
+0x089BB270 reg:a0=struct:16
+# 0x089F9FC8: the same shape over func_089F9F7C.
+0x089F9FC8 reg:a0=struct:16
+# 0x089F9FE8: the same shape over func_089F9F7C.
+0x089F9FE8 reg:a0=struct:16
+# 0x08890BA4: a0 goes to the callee; v0 is the byte-reversed first word of its answer.
+0x08890BA4 reg:a0=struct:16
+# 0x089551BC: a0 goes to the callee; its answer is read at +0x30 and +0x34.
+0x089551BC reg:a0=struct:16
+# 0x089FAF78: a0 goes to the callee; v0 = (its answer ^ 1) & 0xFF.
+0x089FAF78 reg:a0=struct:16
+# 0x08A0B240: the same shape over func_08A0B1A4.
+0x08A0B240 reg:a0=struct:16
+# 0x088E49A0: lw a0,0x0(a0) is the object, lw v1,0x0(a0) its vtable, whose slot 0x30 answers with a0 kept.
+0x088E49A0 reg:a0=struct:16 field:+0x0=ptr
+# 0x089179F8: a0 is the table indexed by a1 (small count), the entry at 4*a1+8 is the callee's object, read at +0x7C.
+0x089179F8 reg:a0=struct:1024
+# 0x089BAC80: a0 goes to the callee, whose answer is the tail call's object.
+0x089BAC80 reg:a0=struct:16
+# 0x088D6E2C: a0/a1/a2 go to the callee (a2 also masked to a byte for the tail call).
+0x088D6E2C reg:a0=struct:16
+# 0x08936C58: a0 goes to the callee (and on to the tail call) with a1-a3.
+0x08936C58 reg:a0=struct:16
+# 0x089ECF70: a0 goes to the callee as its first argument and a2 as its second; v0 = a0.
+0x089ECF70 reg:a0=struct:16
+# 0x0885E298: a0 and a1 go to the first callee, whose answer and a1 go to the second.
+0x0885E298 reg:a0=struct:16
+# 0x0885F1F0: lw v0,0x0(a0) is the object written at +0x4630 (f12) before the call; the answer gets f12 at +8.
+0x0885F1F0 reg:a0=struct:16 field:+0x0=ptr
