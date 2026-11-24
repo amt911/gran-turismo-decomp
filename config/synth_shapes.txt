@@ -304,3 +304,8 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x089EF980: the object's +0x23C / +0x238 words are the data pointers of two COW strings (their block header sits
+# 0xC bytes before them, so the release reads +(-0xC) and +(-4)); the string bodies at +0x240 / +0x244 are only
+# initialised, never read.
+0x089EF980 reg:a0=struct:0x248 field:+0x23C=ptr field:+0x238=ptr
