@@ -106,3 +106,8 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# a0 is a 4-byte slot: *(a0+0) is a pointer (written by the first call, read back by the worker as its slot);
+# a1 is the object: worker 0x08A2176C etc. do `lw s0,0x0(a1)`, null-check it and destroy it.
+# 0x08A41168 (a0 = this): base constructor 0x08A76ACC, vtable 0x08CB89B8 at +0, zeroes +0x14/+0x18/+0x1C (0x1C + 4 -> 0x20).
+0x08A41168 reg:a0=struct:32
