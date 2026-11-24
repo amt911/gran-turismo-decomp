@@ -312,3 +312,13 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x08B895E0 / 0x08C0DBBC: `lw v0, 0x4(a0)` is the records end, the destination and source are element arrays; the
+# container needs only its +4 word (the size is written back there).
+0x08B895E0 reg:a0=struct:16
+# 0x08938188: `lw s7, 0x4(a0)` is the table whose +4 count and 8-byte entries (key at +0x14) are searched.
+0x08938188 reg:a0=struct:16 field:+0x4=ptr
+# 0x08B94DF8: root at +8, end node at +0xC, the found sentinel is +4; an empty tree (+8 == 0) takes the short path.
+0x08B94DF8 reg:a0=struct:32 field:+0x8=int:0..0
+# 0x08C2BC8C: root at +8, end node at +0xC, sentinel +4 (the unsigned twin of 0x08B94DF8).
+0x08C2BC8C reg:a0=struct:32 field:+0x8=int:0..0
