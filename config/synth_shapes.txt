@@ -755,3 +755,18 @@
 0x08A39928 reg:a0=struct:32 field:+0x0=ptr
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
+
+# 0 and 0xFFFF) and writes the fixed tables at 0x08CE6E10 / 0x08CE6E38, so it needs no shape.
+# 0x088BDA50: `lw v0, 0x0(a0)` is the vtable called through +0x14 (a0 stays class-matched); a3's word is the holder whose
+# float at +0x1360 is the step, so a3 is the generated struct.
+0x088BDA50 reg:a3=struct:16 field:+0x0=ptr
+# 0x088F05BC: the seven pointers at +4..+0x1C are null-checked, +0xCC is the record table base, +0xD4 the byte table
+# added to each index, and +0x24 / +0xE8 gate the walk; real struct 0xF0, capped at 256.
+0x088F05BC reg:a0=struct:256 field:+0x4=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0xCC=ptr field:+0xD4=ptr
+# 0x0880DE48: `lw a0, 0x98(a0)` is the block handed to 0x0896A35C; the basis written at +0x248 needs the 1024-byte block.
+0x0880DE48 reg:a0=struct:1024 field:+0x98=ptr
+# 0x0882F7A0: a3's four members at +0, +4, +8, +0xC are the ones asked through vtable slot +0x3C (a2 is the count).
+0x0882F7A0 reg:a3=struct:16 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0xC=ptr
+# 0x0888AD94: a2 is the object: byte +0x12 (flag), +0x13 (count), s16 +0x14, words +0x18/+0x1C, the 16 words at +0x28,
+# the copies at +0x68 and the byte at +0x10; a0's table is indexed at a0+0x12B8+168*a1.
+0x0888AD94 reg:a2=struct:256
