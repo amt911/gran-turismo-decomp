@@ -87,3 +87,15 @@
 # 0x08B437C0: a0+0 is the vtable the three virtual slots come from; the table at +0x454 (count at +0x8D4, flag byte +0x854) and the
 # registration at +0x8DC lie past the 1024-byte cap, so the slot ends where the shape does.
 0x08B437C0 reg:a0=struct:1024 field:+0x0=ptr
+
+# 0x088C7948: a1 is the four 0x10-byte vertices (+0xC of each written), a2 the flag (nothing to pin); the projection
+# blocks it reads come from its own frame, not from an argument.
+0x088C7948 reg:a1=struct:80
+# 0x088C9918: the same four-vertex block as 0x088C7948.
+0x088C9918 reg:a1=struct:80
+# 0x08A3013C: a0 is only stored and handed to 08A5BAD8 at the end (never dereferenced here); the table it walks comes
+# through the pointer at 0x08CF6648, whose real image contents are the right input.
+0x08A3013C reg:a0=struct:16
+# 0x08B43B3C: lw a0,0xB0(a0) is the object asked through its vtable's +0x3C; +0x454 is the node-pointer array, +0x400
+# its byte flags (0x8D4, the count, is past the 1 KiB cap and stays arena data).
+0x08B43B3C reg:a0=struct:1024 field:+0xB0=ptr
