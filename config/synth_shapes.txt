@@ -755,3 +755,8 @@
 0x08A39928 reg:a0=struct:32 field:+0x0=ptr
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
+
+# 0x08B948FC family: a0 is the tree header (root at +8, leftmost sentinel at +0xC; the header's own end node is at +4);
+# a1 is the counted key holder whose word +0 points at the key text (length at text - 0xC).
+0x08BF6F58 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+0x08C334A0 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
