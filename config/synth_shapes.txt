@@ -755,3 +755,14 @@
 0x08A39928 reg:a0=struct:32 field:+0x0=ptr
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
+
+# 0x08A75738: lw v1,0x0(a1) is the holder whose word +4 is the object 0x08B88F44 / 0x08BEED1C copy.
+0x08A75738 reg:a1=struct:16 field:+0x0=ptr
+# 0x08A9C1C0: lw v0,0x0(a2) is the object whose +0x30 list decides whether anything runs; a3 is a pointer to another object.
+0x08A9C1C0 reg:a2=struct:16 field:+0x0=ptr
+# 0x08ABF410: the 16 slots at +0x110 / +0x114 / +0x118 (0x10 bytes apart) and the objects at +0x144 / +0x11C (0x118 + 4 and
+# 0x144 + 4 = 0x148 -> 0x150).
+0x08ABF410 reg:a0=struct:336
+# 0x08AF1C40: word(+0x298) is the entry count (0x14-byte entries from +0x10, whose +0x10 word is masked with a2); kept at
+# 2 so a case runs a couple of pushes, a0's +0xC / +0x10 / +0x14 pool words stay generated pointers.
+0x08AF1C40 reg:a0=struct:672 field:+0x298=int:0..2
