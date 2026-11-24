@@ -755,3 +755,13 @@
 0x08A39928 reg:a0=struct:32 field:+0x0=ptr
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
+
+# function keeps dereferencing is the shaped one; 0x08B5A344 takes no argument and touches only fixed .bss, so it needs none.
+# 0x088F0064: self + 0xCC is the table (word +0 data, +4 count, +8 data, +0xC count) and self + 0xD4 the byte table (+0xD8
+# its count); the bytes +0xC8..+0xCB and the store at +0xB7 are inside the same object (real size > 0xD8, capped at 1024).
+0x088F0064 reg:a0=struct:1024 field:+0xCC=ptr field:+0xD4=ptr
+# 0x088A48C8: the owned object at +0x274, the pair at +0x32C/+0x330, the pair at +0x338/+0x33C and the freed-at +0x270
+# word; the four-slot object arrays at +0x118..+0x158 carry their own vtables (real size 0x340, capped at 1024).
+0x088A48C8 reg:a0=struct:1024 field:+0x270=ptr field:+0x274=ptr field:+0x32C=ptr field:+0x330=int:0..2 field:+0x338=ptr field:+0x33C=ptr
+# 0x088FB728: a0 (= first) is walked as three floats, +4 per entry; a3 and t0 are arrays of the same shape (one reg only).
+0x088FB728 reg:a0=struct:16
