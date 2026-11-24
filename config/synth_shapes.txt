@@ -755,3 +755,6 @@
 0x08A39928 reg:a0=struct:32 field:+0x0=ptr
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
+
+# 0x08A155B8: a0 is the object; +0x10 is the byte that swaps the two axes, the rest are floats at +0xC..+0x20.
+0x08A155B8 reg:a0=struct:48 field:+0x10=int:0x0..0x1
