@@ -106,3 +106,8 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x089DB3F4: jal 0x08969190(this, 0x08CF6ED8) then `j` 0x089DB308 with a0 = this, a1 = the caller's a1.
+# 0x089E1144: jal 0x08A0815C(this, 0x08CF6ED8) then `j` 0x089E1058 with a0 = this, a1 = the caller's a1.
+# 0x089ECFE0: a1 is zeroed (addu in front of the jal) for 0x08993DEC; sw of 0x08CC8EA0 at +0x38 and 0x08CC8C48 at +0 (0x3C -> 0x40).
+0x089ECFE0 reg:a0=struct:64
