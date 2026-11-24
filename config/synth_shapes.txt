@@ -312,3 +312,6 @@
 # 0x08BC12AC: a0 is the object; its +0x24..+0xA0 members are intrusive shared holders, set to null here — the
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
+
+# 0x08C48EC4: `lw v1, 0x4(s0)` is the table and `lw a0, 0xC(s0)` the member handed to 0x08C46DAC.
+0x08C48EC4 reg:a0=struct:16 field:+0x4=ptr field:+0xC=ptr
