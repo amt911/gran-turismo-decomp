@@ -2170,3 +2170,46 @@
 0x08ABCEF0 reg:a0=struct:256
 # 0x08B1A4F4: *a0 and *(a0+4) receive the two allocated blocks.
 0x08B1A4F4 reg:a0=struct:16
+
+# 0x08929E4C: lw v1,0(a0) is the object whose vtable slots 0x10 and 0x18 are called.
+0x08929E4C reg:a0=struct:16 field:+0x0=ptr
+# 0x08929E9C: lw v1,0(a0) is the object whose vtable slots 0x14 and 0x1C are called.
+0x08929E9C reg:a0=struct:16 field:+0x0=ptr
+# 0x08950688: lb at +0x168 and +0x169 of a0 (two passes).
+0x08950688 reg:a0=struct:384 field:+0x168=int:0..127
+# 0x0899A440: lw v0,0x138(a0) is the child, released when non-null.
+0x0899A440 reg:a0=struct:320 field:+0x138=ptr
+# 0x08B20878: lbu +0xC, lw +0 and +8 of a0.
+0x08B20878 reg:a0=struct:32 field:+0x0=int:0..8 field:+0x8=int:0..8 field:+0xC=int:0..1
+# 0x08B3EB30: passes a0 + 0x18 * i to func_08B3E73C (32 records).
+0x08B3EB30 reg:a0=struct:768
+# 0x088C63A8: lw v1,4(a0) is the child, stored into when non-null.
+0x088C63A8 reg:a0=struct:16 field:+0x4=ptr
+# 0x08AB859C: lw v1,0(s0) is an object; its word at -4 is read, +4 and +8 are stored.
+0x08AB859C reg:a0=struct:16 field:+0x0=ptr
+# 0x08B1CC6C: lw a0,0(a0) (buffer) and lw +4 (length) of a0.
+0x08B1CC6C reg:a0=struct:16 field:+0x0=ptr field:+0x4=int:0..64
+# 0x08B3E5A4: lw +0x58, +0x5C and +4 of a0.
+0x08B3E5A4 reg:a0=struct:128 field:+0x4=ptr field:+0x58=ptr field:+0x5C=ptr
+# 0x088A75A0: lw v1,0(a0) is an object (+0x4CC byte); +4 is the child whose vtable slot 0 is called.
+0x088A75A0 reg:a0=struct:1024 field:+0x0=ptr field:+0x4=ptr
+# 0x088B18D8: lw v1,0(a1) is the object whose vtable slot 0x24 answers.
+0x088B18D8 reg:a1=struct:64
+# 0x088DB1B0: lw v0,0x140(a0) is the halfword table read by index.
+0x088DB1B0 reg:a0=struct:336 field:+0x140=ptr
+# 0x088FBC40: lw s0,0x2C(a0) is the holder, its first entry is dereferenced.
+0x088FBC40 reg:a0=struct:64 field:+0x2C=ptr
+# 0x08934480: lw a2/a3 from +0x40 and +0x44 of a0.
+0x08934480 reg:a0=struct:96 field:+0x40=int:0..3 field:+0x44=int:0..3
+# 0x08940154: lw v0,8(a0) is the object whose float at +0x77C is read.
+0x08940154 reg:a0=struct:16 field:+0x8=ptr
+# 0x08AA274C: lw s0,0(a1) is the slot's object; its vtable slot 0x5C is called.
+0x08AA274C reg:a1=struct:16 field:+0x0=ptr
+# 0x08AA27FC: lw s0,0(a1) is the slot's object; its vtable slot 0x0C is called.
+0x08AA27FC reg:a1=struct:16 field:+0x0=ptr
+# 0x08AC29DC: sh a2 stores through a1 (the out pointer).
+0x08AC29DC reg:a1=struct:16
+# 0x08AC2A34: swc1 f12 stores through a1 (the out pointer).
+0x08AC2A34 reg:a1=struct:16
+# 0x08ADBB4C: sw stores through a1 (the out pointer) when set; lw +0x8C / +0x94 of the answer.
+0x08ADBB4C reg:a1=struct:16
