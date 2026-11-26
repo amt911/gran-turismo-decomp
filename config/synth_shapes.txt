@@ -2172,3 +2172,14 @@
 0x08ABCEF0 reg:a0=struct:256
 # 0x08B1A4F4: *a0 and *(a0+4) receive the two allocated blocks.
 0x08B1A4F4 reg:a0=struct:16
+
+0x089D9F7C reg:a0=struct:160 field:+0x0=ptr field:+0x8C=int:0..1
+0x08AC27D8 reg:a0=struct:16 field:+0x0=ptr
+0x08A895CC reg:a0=struct:336
+0x08AFCFEC reg:a0=struct:32 field:+0x0=ptr
+0x088DB348 reg:a0=struct:256 field:+0xC0=ptr
+0x0891A2C0 reg:a0=struct:1024
+0x08B09E70 reg:a0=struct:256 field:+0x0=ptr
+0x0888843C reg:a0=struct:128
+0x08AAD678 reg:a0=struct:160
+0x0889B624 reg:a0=struct:16 field:+0x4=ptr
