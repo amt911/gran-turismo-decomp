@@ -2172,3 +2172,25 @@
 0x08ABCEF0 reg:a0=struct:256
 # 0x08B1A4F4: *a0 and *(a0+4) receive the two allocated blocks.
 0x08B1A4F4 reg:a0=struct:16
+
+# 0x08933580: `lw v1,0x100(a0)` and `lw v0,0x104(a0)` are compared with -1 and handed to 0x08936584 as a2 / a3.
+0x08933580 reg:a0=struct:0x108
+# 0x089B3190: the four floats at +0..+0xC are written from the stack block; 0x089B30F8 also reads them (as a2).
+0x089B3190 reg:a0=struct:0x10
+# 0x08B0B6E8: 0x08B0B630 reads +0 / +4 / +0x18 of a0, and the stores land at +4 / +0; a1 is only read on the magic match.
+0x08B0B6E8 reg:a0=struct:0x1C
+# 0x0881A968: +0xC / +0x10 / +0x14 are written; 0x0881A840 loads the table base at +0x30 and 0x0881A8C0 reads a byte at
+# (base + t0 + 2), so that word must be a real block.
+0x0881A968 reg:a0=struct:0x34 field:+0x30=ptr
+# 0x08AB7924 / 0x08AB7D88 / 0x08AB7DEC: 32 entries of 0xA4 bytes are cleared from a0, then a zero at +0x1480; the real
+# struct is 0x1484 bytes, above the 1024 shape cap, so the tail of the block stays the arena's own words.
+0x08AB7924 reg:a0=struct:1024
+0x08AB7D88 reg:a0=struct:1024
+0x08AB7DEC reg:a0=struct:1024
+# 0x08B0A6E0: 0x08B0A5F0 loads the vtable at *(a0) and its +0x110 (a null member answers null); the virtual call is at
+# slot 0xF0 of that vtable.
+0x08B0A6E0 reg:a0=struct:1024 field:+0x0=ptr
+# 0x08B0C454: 0x08B0C43C loads the member at +8 and its +0x38; the tail call is at slot 0x98 of the member's vtable.
+0x08B0C454 reg:a0=struct:1024 field:+0x8=ptr
+# 0x08B1AD24: a1 is the u16 source stepped two bytes per code unit (`lhu a1,0(s1)`); a2 is the count.
+0x08B1AD24 reg:a1=struct:0x40
