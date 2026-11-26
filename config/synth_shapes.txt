@@ -2172,3 +2172,32 @@
 0x08ABCEF0 reg:a0=struct:256
 # 0x08B1A4F4: *a0 and *(a0+4) receive the two allocated blocks.
 0x08B1A4F4 reg:a0=struct:16
+
+# 0x08AD9D5C: byte +8 must be 6 (or the function returns -1); byte +9 is the sub-kind; words +0x10, +0x14, +0x2C are passed on.
+0x08AD9D5C reg:a0=struct:64 field:+0x8=int:6..6 field:+0x10=ptr field:+0x14=ptr field:+0x2C=ptr
+# 0x08AFA064: the object's +0x34 must be set to take the calls.
+0x08AFA064 reg:a0=struct:64 field:+0x34=ptr
+# 0x08B09AD0: a0 points at a word holding the object pointer P; P+0xD4 is a sub-struct whose bytes +0x28 / +0x29 are read (nested).
+0x08B09AD0 reg:a0=struct:16 field:+0x0=ptr
+# 0x08B21D04: a0 +0x60 -> object with +0xF4 (state, nested); a0 +0x5C -> object with +0xF4 (nested).
+0x08B21D04 reg:a0=struct:128 field:+0x5C=ptr field:+0x60=ptr
+# 0x08870FBC: writes its vtable at +0; +0xC -> object whose +0x80 is a pointer (nested); +0x10 is a pointer (nested).
+0x08870FBC reg:a0=struct:32 field:+0xC=ptr field:+0x10=ptr
+# 0x088E6D00: a0 is a pointer-to-pointer: word +0 is the object P, P's vtable slot +0x50 is the method (nested).
+0x088E6D00 reg:a0=struct:8 field:+0x0=ptr
+# 0x089BCFF0: a1 +0x3C -> object with a word at +4 (nested).
+0x089BCFF0 reg:a1=struct:64 field:+0x3C=ptr
+# 0x08ACB048: writes two words at +0 (the call's result) and +4 (the slot pointer).
+0x08ACB048 reg:a0=struct:8
+# 0x08B15D9C and 0x08B15E2C: write 0x3C bytes at a0 (three 16-byte blocks and three words); the copy is from the stack.
+0x08B15D9C reg:a0=struct:64
+0x08B15E2C reg:a0=struct:64
+# 0x08889AE8: writes its vtables at +0 and +8, zeroes the records at +0x1C..+0x34 and reaches +0x44 through the calls.
+0x08889AE8 reg:a0=struct:128
+# 0x0890F078: +4 is an object P whose refcount words at P+4 and P+8 are read and written (nested).
+0x0890F078 reg:a0=struct:16 field:+0x4=ptr
+# 0x08A94630 / 0x08A946C4 (same code): a1 is the source record: +0x14 int, +0x1C and +0x20 pointers. a0 is written (0x24 bytes).
+0x08A94630 reg:a1=struct:48 field:+0x14=int:0..0 field:+0x1C=ptr field:+0x20=ptr
+0x08A946C4 reg:a1=struct:48 field:+0x14=int:0..0 field:+0x1C=ptr field:+0x20=ptr
+# 0x08AAB67C: a0 holds the buffer pointer B; the header words sit at B-0xC (size), B-8 (capacity), B-4 (flag): negative offsets, not shaped.
+0x08AAB67C reg:a0=struct:8 field:+0x0=ptr
