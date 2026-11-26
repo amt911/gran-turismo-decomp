@@ -2172,3 +2172,8 @@
 0x08ABCEF0 reg:a0=struct:256
 # 0x08B1A4F4: *a0 and *(a0+4) receive the two allocated blocks.
 0x08B1A4F4 reg:a0=struct:16
+
+# 0x0886C0C4: word(a0+4) is the object whose +0x6C is read (nested pointer).
+0x0886C0C4 reg:a0=struct:32 field:+0x4=ptr
+# 0x08A8E1A4: word(a0+0x50) is stored; word(a0+0x60) is a holder whose +8 is incremented.
+0x08A8E1A4 reg:a0=struct:128 field:+0x50=int:0..1000 field:+0x60=ptr
