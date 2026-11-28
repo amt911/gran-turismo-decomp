@@ -3178,3 +3178,13 @@
 #   and word(word(a1)+0x17C). The shape format allows one reg per function and a0 is the object whose virtual is
 #   called first always, so a0 is shaped with its vtable word at +0 (a1 gets an arena pointer from the generator).
 0x089BA420 reg:a0=struct:4 field:+0x0=ptr
+
+# 0x088BDA50: `lw v0, 0x0(a0)` is the vtable called through +0x14 (a0 stays class-matched); a3's word is the holder
+# block whose float at +0x1360 is the second call's f12.
+0x088BDA50 reg:a3=struct:16 field:+0x0=ptr
+# 0x088FB728: a0 is the box, read as three floats from +0 walking +4 per axis (maximum at +0xC); a1 / a2 are the
+# near / far outputs 0x088FB274 writes three floats to, a3 the point and t0 the direction (arrays of the same shape).
+0x088FB728 reg:a0=struct:16
+# 0x088890AC: `lw v1, 0x0(a0)` is the vtable whose +0x28 / +0x30 take (sp, this, index) and answer the two objects the
+# body releases.
+0x088890AC reg:a0=struct:1024 field:+0x0=ptr
