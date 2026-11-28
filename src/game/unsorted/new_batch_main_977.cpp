@@ -128,18 +128,6 @@ void release_index(Runtime &rt, AllegrexContext &ctx, u32 self, u32 holder, u32 
     if (released != 0u) call_object(rt, ctx, released, 0x30u, {released});
     release_holder(rt, ctx, holder);
 }
-void func_088890AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const s32 count = static_cast<s32>(call_keep(rt, ctx, 0x088884D4u, {self}));
-    if (count <= 0) return;
-    const u32 total = static_cast<u32>(count);
-    for (u32 index = 0u; index != total; ++index) {
-        release_index(rt, ctx, self, frame.at(0u), index, 0x28u);
-        release_index(rt, ctx, self, frame.at(0u), index, 0x30u);
-    }
-}
 
 // --- 100 records copied from an array into this (a0 = this, a1 = the source) ---------------------------------------------
 // 0x08817C2C: 0x08817988(this, source) and 0x08817960(this) prepare it, the source's word 0 goes to this's, and its word +4
@@ -356,6 +344,5 @@ void func_08B42E74(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN977(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_977::name, gt::ReturnKind::kind)
 MAIN977(0x08817C2Cu, func_08817C2C, Word);
-MAIN977(0x088890ACu, func_088890AC, Word);
 MAIN977(0x08B42E74u, func_08B42E74, Word);
 MAIN977(0x08C70FE8u, func_08C70FE8, Word);
