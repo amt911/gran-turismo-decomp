@@ -280,71 +280,6 @@ void func_08ABF410(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 // first node, its +8 last node whose word 0 chains on, its +0xC count), and the pool's chosen node (this + 0xC when they are
 // equal, else its +0x80 back link + 0x78) is written to the list node's word +0. v0 = the last count written, else the
 // caller's.
-void func_08AF1C40(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    const u32 mask = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    u32 result = ctx.gpr[2];
-    if (mask == 0u) return;
-    const s32 count = static_cast<s32>(word(rt, self + 0x298u));
-    if (count <= 0) return;
-    const u32 first_slot = self + 0xCu;  // s1
-    u32 entry = self + 0x10u;            // s3
-    for (s32 index = 0; index != count; ++index) {
-        if ((mask & word(rt, entry + 0x10u)) == 0u) {
-            entry += 0x14u;
-            continue;
-        }
-        const u32 list = word(rt, entry + 8u);  // s6
-        const u32 head = word(rt, first_slot);  // s0
-        if (head == 0u) {
-            const u32 node = call(rt, ctx, 0x08B35DA0u, {0x88u});
-            put(rt, self + 0x10u, node);
-            put(rt, first_slot, node);
-            put(rt, self + 4u, node);
-            put(rt, self + 8u, node);
-            put(rt, node + 0x80u, 0u);
-            put(rt, node + 0x84u, 0u);
-        } else if (word(rt, self + 0x10u) == head + 0x80u) {
-            const u32 node = call(rt, ctx, 0x08B35DA0u, {0x88u});
-            put(rt, node + 0x84u, 0u);
-            put(rt, head + 0x84u, node);
-            put(rt, first_slot, node);
-            put(rt, node + 0x80u, head);
-            put(rt, self + 0x10u, node);
-        }
-        const u32 tail = word(rt, self + 0x10u);
-        if (tail != 0u) put(rt, tail + 4u, owner);
-        const u32 cursor = word(rt, self + 0x10u);
-        const u32 before = word(rt, first_slot);
-        const u32 next = cursor + 8u;
-        put(rt, self + 0x10u, next);  // the compare's delay slot: written whether it wraps or not
-        if (next == before + 0x80u) {
-            const u32 following = word(rt, before + 0x84u);
-            if (following != 0u) {
-                put(rt, self + 0x10u, following);
-                put(rt, first_slot, following);
-            }
-        }
-        const u32 counter = word(rt, self + 0x14u) + 1u;
-        put(rt, self + 0x14u, counter);
-        const u32 after = word(rt, self + 0x10u);
-        const u32 before_again = word(rt, first_slot);
-        const u32 slot = before_again != after ? after - 8u : word(rt, after + 0x80u) + 0x78u;
-        const u32 link = list + 4u;
-        const u32 last = word(rt, link + 4u);
-        put(rt, link + 4u, slot);
-        if (last != 0u) put(rt, last, slot);
-        else put(rt, link, slot);
-        put(rt, slot, 0u);
-        const u32 total = word(rt, link + 8u) + 1u;
-        put(rt, link + 8u, total);
-        result = total;
-        entry += 0x14u;
-    }
-    ctx.gpr[2] = result;
-}
 
 // 0x08B8B630 (a0 = the base of an array of 0x18-byte records, a1 = the record count, a2 = a limit, a3 = the record to
 // insert): when the limit is below the count the position is found by binary search — s3 = (count - 1) / 2 first, then
@@ -373,4 +308,3 @@ void func_08AF1C40(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 NEWMAIN976(0x08A75738u, func_08A75738, Word);
 NEWMAIN976(0x08A9C1C0u, func_08A9C1C0, Word);
 NEWMAIN976(0x08ABF410u, func_08ABF410, Word);
-NEWMAIN976(0x08AF1C40u, func_08AF1C40, Word);
