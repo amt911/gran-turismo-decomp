@@ -262,46 +262,6 @@ void func_0887A28C(Runtime &rt, AllegrexContext &ctx) {
 // (0x088D6218(source + 4, index) read as a fixed-point word) that is not negative gets 0x088FB0C8 then
 // 0x088FB144(t0, that, this + 4, this + 0) and, when that answers positively and the slot's word +0x184 of this is
 // 0x481907FF, 0x088FB17C(t0, ...) with this's byte +0x5A set and 0x088D0C80(this, a3), whose answer becomes that word.
-void func_088D0DC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    const u32 object = ctx.gpr[8];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = self;      // s0
-    ctx.gpr[18] = object;    // s2
-    ctx.gpr[21] = holder;    // s5
-    ctx.gpr[17] = source;    // s1
-    if (byte_at(rt, holder) == 0u) return;
-    const float low = fixed_word(rt, self + 0x1Cu);
-    call(rt, ctx, 0x088FB028u, {object});
-    const float limit = psp_mul(low, ctx.fpr[0]) + float_at(rt, self + 0x20u);
-    const float high = fixed_word(rt, self + 0x18u);
-    call(rt, ctx, 0x088FB028u, {object});
-    const float measured = psp_mul(high, ctx.fpr[0]) + float_at(rt, self);
-    if (measured < limit) return;
-    ctx.gpr[20] = source + 4u;  // s4
-    for (u32 index = 0u; index != 4u; ++index) {
-        ctx.gpr[19] = index;              // s3
-        ctx.gpr[17] = self + index * 4u;  // s1
-        const u32 raw = call(rt, ctx, 0x088D6218u, {source + 4u, index});
-        const float value = static_cast<float>(std::bit_cast<s32>(raw));
-        if (value < 0.0f) continue;
-        call(rt, ctx, 0x088FB0C8u, {}, {value});
-        const float converted = ctx.fpr[0];
-        const s32 answer = static_cast<s32>(call(rt, ctx, 0x088FB144u, {object},
-                                                 {converted, float_at(rt, self + 4u), float_at(rt, self)}));
-        if (answer <= 0) continue;
-        if (word(rt, self + index * 4u + 0x184u) != ((0x4819u << 16) | 0x7FFu)) continue;
-        call(rt, ctx, 0x088FB17Cu, {object},
-             {static_cast<float>(answer), float_at(rt, self + 4u), float_at(rt, self)});
-        const float scaled = ctx.fpr[0];
-        put_byte(rt, self + 0x5Au, 1u);
-        const u32 next = call(rt, ctx, 0x088D0C80u, {self, holder}, {scaled});
-        put(rt, self + index * 4u + 0x184u, next);
-    }
-}
 
 // 0x088F9F00 (a0 = this): the object at this's word 0 holds two vectors of 4-byte elements: the first (words +0x10/+0x14)
 // has each element's word released through 0x08B03A40(object + 0x1C, element) and the second (words +4/+8) each element's
@@ -496,7 +456,6 @@ void func_08ABEF54(Runtime &rt, AllegrexContext &ctx) { destroy_entry_array(rt, 
 #define NEW975(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_975::name, gt::ReturnKind::kind)
 NEW975(0x0887A28Cu, func_0887A28C, Word);
 NEW975(0x088B0AA0u, func_088B0AA0, Word);
-NEW975(0x088D0DC4u, func_088D0DC4, Word);
 NEW975(0x088D57A0u, func_088D57A0, Word);
 NEW975(0x08ABEF54u, func_08ABEF54, Word);
 NEW975(0x08BB2340u, func_08BB2340, Word);
