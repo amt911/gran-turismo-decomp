@@ -197,52 +197,6 @@ void func_088A48C8(Runtime &rt, AllegrexContext &ctx) {
 // pointer is zero and stops the entry (its own offset still advances), else func_08B79BAC(second, fourth, 0xC), one
 // func_088FB274(third, fourth, fifth, index) with the float at first (its +0xC when the probe was negative), and the same
 // func_088FB3D8 answer. v0 is 0 when the three entries run out.
-void func_088FB728(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    u32 offset_a = fourth;
-    u32 offset_b = first;
-    u32 offset_c = fifth;
-    u32 offset_d = fifth;
-    u32 offset_s1 = first;
-    for (u32 index = 0u;;) {
-        const float left = float_at(rt, offset_a);
-        const float right = float_at(rt, offset_b);
-        offset_a += 4u;
-        if (left < right) {
-            const float probe = float_at(rt, offset_c);
-            if (probe <= 0.0f) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-            call_floats(rt, ctx, 0x088FB274u, {second, fourth, fifth, index}, {right});
-            const float far = float_at(rt, offset_s1 + 0xCu);
-            call_floats(rt, ctx, 0x088FB274u, {third, fourth, fifth, index}, {far});
-            ctx.gpr[2] = call_floats(rt, ctx, 0x088FB3D8u, {first, second, third, index + 1u}, {far});
-            return;
-        }
-        offset_c += 4u;  // the delay slot of the zero test below
-        if (float_at(rt, offset_d) != 0.0f) {
-            call(rt, ctx, 0x08B79BACu, {second, fourth, 0xCu});
-            const float probe = float_at(rt, offset_d);
-            const float near = probe < 0.0f ? float_at(rt, offset_s1 + 0xCu) : float_at(rt, offset_s1);
-            call_floats(rt, ctx, 0x088FB274u, {third, fourth, fifth, index}, {near});
-            ctx.gpr[2] = call_floats(rt, ctx, 0x088FB3D8u, {first, second, third, index + 1u}, {near});
-            return;
-        }
-        index += 1u;
-        offset_s1 += 4u;
-        if (index == 3u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        offset_d += 4u;
-    }
-}
 
 // 0x088BF1FC (self = a0, mode = a1, untraced = a2, reference = a3, output = t0, f12 = a scale): probes, one when the scale is
 // zero or below 5, ten from 5 up (the scale clamped to 5). func_088DF13C(self->+0xC, self->+0x10) gives the float at the frame
@@ -258,4 +212,3 @@ void func_088FB728(Runtime &rt, AllegrexContext &ctx) {
 #define NEW979(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_979::name, gt::ReturnKind::kind)
 NEW979(0x088F0064u, func_088F0064, Word);
 NEW979(0x088A48C8u, func_088A48C8, Word);
-NEW979(0x088FB728u, func_088FB728, Word);

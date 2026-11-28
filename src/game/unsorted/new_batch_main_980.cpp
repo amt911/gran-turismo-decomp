@@ -44,54 +44,6 @@ float ffrom(u32 bits) { return std::bit_cast<float>(bits); }
 // 0x088BDA50: the object's period (virtual slot +0x14), the phase wrapped back into [0, period) by repeated subtraction,
 // then a 2-word container built over `self` (slot 6) is walked: the first element whose +0x14 float exceeds the wrapped
 // phase gives the insertion point, and the larger of the two neighbours' answers is the result (float, $f0 on every path).
-void func_088BDA50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    const u32 arg3 = ctx.gpr[7];
-    float phase = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x40u);
-    const float period = call_indirect(rt, ctx, word(rt, word(rt, self) + 0x14u), {self}, {}).f0;
-    float best = 0.0f;
-    if (period <= 0.0f) {  // bc1t on c.le.s: the same early answer, best stays 0.0f
-        ctx.fpr[0] = best;
-        return;
-    }
-    if (period < phase) {
-        do {
-            phase -= period;
-        } while (period < phase);
-    } else if (phase < 0.0f) {
-        do {
-            phase += period;
-        } while (phase < 0.0f);
-    }
-    call(rt, ctx, 0x088C50B8u, {frame.at(0), self, 6u});
-    const s32 count = static_cast<s32>(word(rt, frame.at(0)));
-    s32 index = count;
-    if (count > 0) {
-        for (s32 i = 0; i != count; ++i) {
-            const u32 element = call(rt, ctx, 0x088C50C4u, {frame.at(0), static_cast<u32>(i)});
-            if (phase < float_at(rt, element + 0x14u)) {
-                index = i;
-                break;
-            }
-        }
-    }
-    s32 wrapped = index + count - 1;
-    while (wrapped >= count) wrapped -= count;
-    const s32 center = static_cast<s32>(call(rt, ctx, 0x088C52A0u, {frame.at(0), static_cast<u32>(wrapped)}));
-    s32 next = center + 1;
-    if (next < count) next -= count;
-    const u32 other = call(rt, ctx, 0x088C5324u, {frame.at(0), static_cast<u32>(next)});
-    const float step = float_at(rt, word(rt, arg3) + 0x1360u);
-    const u32 first = call(rt, ctx, 0x088C50C4u, {frame.at(0), static_cast<u32>(center)});
-    best = call_with_floats(rt, ctx, 0x088BD8F8u, {first, arg1, arg3, arg2}, {step}).f0;
-    const u32 second = call(rt, ctx, 0x088C50C4u, {frame.at(0), other});
-    const float other_value = call_with_floats(rt, ctx, 0x088BD8F8u, {second, arg1, arg3, arg2}, {step}).f0;
-    if (best < other_value) best = other_value;
-    ctx.fpr[0] = best;
-}
 
 // 0x0890F664: two counts (the object's slot +8 and a helper over a1), the smaller one bounds a walk over the object's
 // slot +0xC children; each child answers through slots +0x24 / +0x10 / +0x14 / +0x18 and the results go into a1 + 0x80.
@@ -395,7 +347,6 @@ void func_088CBC70(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW980(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_980::name, gt::ReturnKind::kind)
 
-NEW980(0x088BDA50u, func_088BDA50, Float);
 NEW980(0x088F05BCu, func_088F05BC, Void);
 NEW980(0x0880DE48u, func_0880DE48, Void);
 NEW980(0x0882F7A0u, func_0882F7A0, Void);
