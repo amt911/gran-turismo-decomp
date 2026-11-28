@@ -3219,7 +3219,6 @@
 # Synthetic input shapes for batch main-2498 (one line per address, asm evidence in the comment above).
 # 0x088D0DC4: the byte at +0 of a3 (holder) gates the whole body (`lbu v0, 0x0(a3)` / `beqz`), so a3 must be a pointer;
 # the byte is 0 or 1 so both the early return (v0 = that byte) and the full body are exercised.
-0x088D0DC4 reg:a3=struct:16 field:+0x0=int:0..1
 # Shapes for batch main-2448 (new_batch_main_2448.cpp). One line per function: the argument registers the body dereferences.
 # 0x08AF77DC: a0 -> `lw a3, 8(a0)` is the 8-byte-entry table indexed by the u16 at +0x0C / +0x0E; +0x14 is the settle
 # counter, +0x16 the step byte, +0x01 the mode (0x18 + 4 -> 0x1C -> 0x20).
