@@ -198,81 +198,6 @@ void func_08890554(Runtime &rt, AllegrexContext &ctx) {
 // edges of the a2..t0 and a3..t1 pairs give two barycentric parameters (out[0] / out[1], the degenerate case divides
 // directly) and the point's y is interpolated into out[2]; v0 = 1 when the point is inside. Two early exits (a negative
 // cross product at the b edge, a positive one at the c-d edge) leave v0 as it was, the other two answer 0.
-void func_08905594(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 point = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 third = ctx.gpr[8];
-    const u32 fourth = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x10u);
-    const float ax = float_at(rt, first), az = float_at(rt, first + 8u);
-    const float bx = float_at(rt, second), bz = float_at(rt, second + 8u);
-    const float cx = float_at(rt, third), cz = float_at(rt, third + 8u);
-    const float dx = float_at(rt, fourth), dz = float_at(rt, fourth + 8u);
-    const float px = float_at(rt, point), pz = float_at(rt, point + 8u);
-    const float zero = 0.0f;
-    const float e_cx = cx - ax;
-    const float e_cz = cz - az;
-    const float e_dx = dx - cx;
-    const float e_dz = dz - cz;
-    if (e_cx == zero && e_cz == zero && e_dx == zero && e_dz == zero) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const float p_az = pz - az;
-    const float p_ax = px - ax;
-    const float cross_ac = psp_mul(e_cx, p_az) - psp_mul(e_cz, p_ax);
-    if (zero < cross_ac) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const float b_ax = bx - ax;
-    const float b_az = bz - az;
-    const float cross_ab = psp_mul(p_az, b_ax) - psp_mul(p_ax, b_az);
-    if (cross_ab < zero) return;
-    const float d_cx = e_dx;
-    const float d_cz = e_dz;
-    const float cross_cd = psp_mul(pz - cz, d_cx) - psp_mul(px - cx, d_cz);
-    if (zero < cross_cd) return;
-    const float rel_x = d_cx - b_ax;
-    const float rel_z = d_cz - b_az;
-    const float edge_ab = psp_mul(p_az, rel_x) - psp_mul(p_ax, rel_z);
-    if (e_cx == zero && e_cz == zero) {
-        const float denominator = psp_mul(b_az, rel_x) - psp_mul(b_ax, rel_z);
-        put_float(rt, out, -cross_ab / edge_ab);
-        put_float(rt, out + 4u, edge_ab / denominator);
-    } else {
-        const float term_a = e_cx * b_az;
-        const float term_b = psp_mul(e_cz, b_ax);
-        const float term_c = psp_mul(e_cx, rel_z);
-        const float term_d = psp_mul(e_cz, rel_x);
-        const float sum = term_a - term_b;
-        const float difference = term_d - term_c;
-        const float twice = psp_mul(cross_ab, 2.0f);
-        const float plus = edge_ab + sum;
-        const float minus = sum - edge_ab;
-        const float scaled = psp_mul(difference, twice);
-        const float negated = psp_mul(cross_ab, -2.0f);
-        const float root = std::sqrt(psp_mul(plus, plus) + scaled);
-        put_float(rt, out + 4u, negated / (plus - root));
-        put_float(rt, out, (cross_ac + cross_ac) / (minus - root));
-    }
-    const float u = float_at(rt, out);
-    const float v = float_at(rt, out + 4u);
-    const float one = 1.0f;
-    const float rest_u = one - u;
-    const float rest_v = one - v;
-    const float ay = float_at(rt, first + 4u);
-    const float by = float_at(rt, second + 4u);
-    const float cy = float_at(rt, third + 4u);
-    const float dy = float_at(rt, fourth + 4u);
-    const float py = float_at(rt, point + 4u);
-    ctx.gpr[2] = 1u;
-    const float height = psp_mul(psp_mul(rest_u, rest_v), ay) + psp_mul(psp_mul(u, rest_v), by) +
-                         psp_mul(psp_mul(rest_u, v), cy) + psp_mul(psp_mul(u, v), dy);
-    put_float(rt, out + 8u, py - height);
-}
 
 // 0x08B8B7B4 (a0 = 28-byte records, a1 = index, a2 = count, a3 = a string view: begin at +8, end at +0xC, key words at
 // +0 / +4): the heap sift-down. While 2 * index + 2 < count it picks the larger of the two children (08B8A72C on their key
@@ -361,5 +286,4 @@ void func_08860890(Runtime &rt, AllegrexContext &ctx) {
 #define NEW986(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_986::name, gt::ReturnKind::kind)
 NEW986(0x08882B20u, func_08882B20, Word);
 NEW986(0x08890554u, func_08890554, Word);
-NEW986(0x08905594u, func_08905594, Word);
 NEW986(0x08860890u, func_08860890, Word);
