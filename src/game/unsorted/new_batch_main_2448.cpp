@@ -252,71 +252,6 @@ finished:
 // 0x08AFDA58 (a0, a1, a2, a3, t0 = the entry list, t1 = the entry count, t2, t3 = two objects, and four stack arguments):
 // builds t1 16-byte entries at t0 from the tables at a0+0xD8 / t3+0xD8; returns the stack word the builder leaves at
 // the caller's +0x08. The stack block at sp+0x00..0x0C is the builder's outgoing argument area.
-void func_08AFDA58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    const u32 slice = ctx.gpr[7];
-    u32 list = ctx.gpr[8];
-    const s32 count = static_cast<s32>(ctx.gpr[9]);
-    const u32 kind = ctx.gpr[10];
-    const u32 other = ctx.gpr[11];
-    GuestFrame frame(ctx, 0xE0u);
-    SavedRegisters saved(ctx);
-    const u32 base = word(rt, self + 0xD8u) + (slice << 9) + 0x80u;
-    if (count > 0) {
-        for (u32 i = 0u;; ++i) {
-            const GuestResult found = call_set(rt, ctx, 0x08B03170u, {base, kind, list, frame.at(0x18u)}, {});
-            if (static_cast<s32>(found.v0) >= 0) {
-                const u32 slot = found.v0;
-                put(rt, frame.at(0x14u), list);
-                const GuestResult object = call_set(rt, ctx, 0x08C46034u, {self, frame.at(0x14u)}, {});
-                const u32 vector = word(rt, object.v1);
-                put_float(rt, frame.at(0x6Cu), float_at(rt, vector));
-                put_float(rt, frame.at(0x70u), float_at(rt, vector + 4u));
-                put_float(rt, frame.at(0x74u), float_at(rt, vector + 8u));
-                (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x48u), object.v0, frame.at(0x6Cu)}, {});
-                const GuestResult placed = call_set(rt, ctx, 0x08BDCCB8u, {frame.at(0x48u), self + 0x20u}, {});
-                (void)call_set(rt, ctx, 0x08BAE2FCu, {frame.at(0x54u), placed.v0, placed.v1}, {});
-                const u32 item = call_set(rt, ctx, 0x08C45D8Cu, {base + (slot << 4) + 0xE0u}, {}).v0;
-                (void)call_set(rt, ctx, 0x08BAE278u, {self, item}, {});
-                const GuestResult source = call_set(rt, ctx, 0x08BAE28Cu, {frame.at(0x24u)}, {});
-                (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x6Cu), word(rt, source.v0), word(rt, source.v0 + 4u)},
-                                  {});
-                (void)call_set(rt, ctx, 0x08BAE364u, {frame.at(0x60u), frame.at(0x6Cu)}, {});
-                const GuestResult oriented = call_set(rt, ctx, 0x08BAC270u, {frame.at(0x54u), other + 0x20u}, {});
-                (void)call_set(rt, ctx, 0x08BAC428u, {frame.at(0x3Cu), oriented.v0, oriented.v1}, {});
-                put(rt, frame.at(0x00u), word(rt, frame.at(0xE4u)));
-                put(rt, frame.at(0x04u), i);
-                put(rt, frame.at(0x08u), frame.at(0x3Cu));
-                put(rt, frame.at(0x0Cu), frame.at(0x60u));
-                const GuestResult made =
-                    call_set(rt, ctx, 0x08B01F0Cu,
-                                {arg1, frame.at(0xE8u), 1u, arg2, slice, slot, frame.at(0x48u),
-                                 word(rt, frame.at(0xE0u))},
-                                {});
-                if (made.v0 != 0u) {
-                    const u32 entry = made.v0;
-                    put_float(rt, entry + 0x30u, float_at(rt, frame.at(0x18u)));
-                    const u32 first = word(rt, self + 0xD8u);
-                    const u32 second = word(rt, other + 0xD8u);
-                    const float y = float_at(rt, first + 0x68u) + float_at(rt, second + 0x68u);
-                    const float x = float_at(rt, first + 0x64u) + float_at(rt, second + 0x64u);
-                    put_float(rt, entry + 0x24u, y * 0.5f);
-                    put_float(rt, entry + 0x28u, x * 0.5f);
-                    const u32 first2 = word(rt, self + 0xD8u);
-                    const u32 second2 = word(rt, other + 0xD8u);
-                    put_float(rt, entry + 0x2Cu, float_at(rt, first2 + 0x6Cu) * float_at(rt, second2 + 0x6Cu));
-                    const u32 flags = word(rt, frame.at(0xECu));
-                    put(rt, flags, word(rt, flags) | (1u << (i & 31u)));
-                }
-            }
-            list = list + 0x10u;
-            if (static_cast<u32>(count) == i + 1u) break;
-        }
-    }
-    ctx.gpr[2] = word(rt, frame.at(0xE8u));
-}
 
 } // namespace
 } // namespace new_batch_main_2448
@@ -325,4 +260,3 @@ void func_08AFDA58(Runtime &rt, AllegrexContext &ctx) {
 #define NEW2448(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2448::name, gt::ReturnKind::kind)
 NEW2448(0x088F587Cu, func_088F587C, Word);
 NEW2448(0x08AF77DCu, func_08AF77DC, Word);
-NEW2448(0x08AFDA58u, func_08AFDA58, Word);
