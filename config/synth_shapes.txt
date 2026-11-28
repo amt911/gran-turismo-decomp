@@ -1126,6 +1126,34 @@
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
 
+# 0x08C76B7C: words +0x10 / +0x14 compared, byte +0x82, vtable slot 0x34 at +0, and the host object at +0x90 whose
+# slots 0x18 and 0xC answer (a1 = this+0x48, sp+4, sp+0x84, sp).
+0x08C76B7C reg:a0=struct:1024 field:+0x0=ptr field:+0x90=ptr
+# 0x08B22894: word(a0+0x64) is the block node (its +4, +0xC, +0x10, +0x14, +0x18 drive the 0xF8-byte copy), and the
+# cursor words at +0x48..+0x54 feed the source address.
+0x08B22894 reg:a0=struct:128 field:+0x64=ptr
+# 0x08C3E380: a0 is the array of 8-byte (key, value) entries walked with 2*i+1 / 2*i+2 while below a2.
+0x08C3E380 reg:a0=struct:1024
+# 0x088B2E68: a0 is the constructed pool, written up to +0x330; a1 is its capacity, a2 the owner word at +0x324.
+0x088B2E68 reg:a0=struct:1024
+# 0x08ABEAEC: the 16 slots of 16 bytes at +0x1C (words +0 capacity, +4 next seat, +8 item block, +0xC pointer array).
+0x08ABEAEC reg:a0=struct:1024
+# 0x08854000: the entries of a1 are 0xC bytes, the type at +0 is compared with 0, 1 and 2 and its +4 / +8 words are read.
+0x08854000 reg:a1=struct:32 field:+0x0=int:0..2
+# 0x088763E8: self +0..+0x28 is cleared and then holds five (object, counter) pairs at +4/+8 .. +0x24/+0x28; each +4 word is
+# released through its vtable, so the shape keeps those five null (the asm null-checks them) and the store path is compared.
+0x088763E8 reg:a0=struct:48 field:+0x4=int:0..0 field:+0x8=int:0..0 field:+0xC=int:0..0 field:+0x10=int:0..0 field:+0x14=int:0..0 field:+0x18=int:0..0 field:+0x1C=int:0..0 field:+0x20=int:0..0 field:+0x24=int:0..0 field:+0x28=int:0..0
+# 0x088855A0: the guard at +0x40, the config object at +0x44 whose +0x28 word is cleared, the signed count at +0x7A and the
+# block written from +0x9C to +0xFB.
+0x088855A0 reg:a0=struct:256 field:+0x40=ptr field:+0x44=ptr
+# 0x088B6C1C: a2 and a1 are 4-byte keys (two bytes and a halfword) and a3 two floats; a2 carries the first lookup.
+0x088B6C1C reg:a2=struct:8
+# 0x08A1F5D4: word(a2) and word(a2 + 4) are objects asked through their virtual slot 0xC.
+0x08A1F5D4 reg:a2=struct:8 field:+0x0=ptr field:+0x4=ptr
+# 0x08ACAA20: a2 is the array of 0x44-byte records the accepted lines are copied into (t0 receives the count).
+0x08ACAA20 reg:a2=struct:1024
+# 0x08C4CD2C: the chain is the word at +8 of a0 and each level's sibling the word at +4.
+0x08C4CD2C reg:a0=struct:16 field:+0x8=ptr field:+0x4=ptr
 # 0x08A7951C: lw s0,0x0(a3) is the object asked through slot 0x7C (a1 is the other object's table, only used once the
 # count is known).
 0x08A7951C reg:a3=struct:16 field:+0x0=ptr
