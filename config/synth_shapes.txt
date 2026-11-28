@@ -1136,6 +1136,20 @@
 0x088E9258 reg:a0=struct:256 field:+0xC=ptr
 # 0x08937918: a0 = this; +0x1F4 is the object the 0893xxxx helpers work on, +0xC the second argument of 08B7BB6C.
 0x08937918 reg:a0=struct:1024
+# 0x0887A28C: lw s0,0x0(a0) is the object handed to 0x08B62344/0x0886C798/0x0886B2E8 (a1 is built in the local by 0x08AB85F0).
+0x0887A28C reg:a0=struct:16 field:+0x0=ptr
+# 0x088B0AA0: the object's word 0 is stored and later read back through 0x08BAFF30/0x08B99E48; a1 is the source string body.
+0x088B0AA0 reg:a0=struct:16
+# 0x088D0DC4: a0 is this (words +0..+0x20 and the four +0x184 slots are read or written); a3's byte +0 gates the whole body (t0 is the object).
+0x088D0DC4 reg:a0=struct:512
+# 0x088D57A0: lw a3,0x0(a0) is the destination block the 0x82 bytes from a1 are copied into.
+0x088D57A0 reg:a0=struct:16 field:+0x0=ptr
+# 0x08ABEF54: a0 is this (word 0 is the vtable; +0x110/+0x114/+0x118 are read and written, 0x10 entries down to +0x1C).
+0x08ABEF54 reg:a0=struct:512 field:+0x0=ptr
+# 0x08BB2340: lw s0,0x0(s2) is the first object pointer of [a0, a1); its word +0x10 count and +0xC/+0 words are read or written.
+0x08BB2340 reg:a0=struct:16 field:+0x0=ptr
+# 0x08C4B5C8: the 3x3 matrix at a2 (nine floats, +0x0..+0x20) is read; a1 is the three-float vector and a0 the result.
+0x08C4B5C8 reg:a2=struct:48
 # 0x08C76B7C: words +0x10 / +0x14 compared, byte +0x82, vtable slot 0x34 at +0, and the host object at +0x90 whose
 # slots 0x18 and 0xC answer (a1 = this+0x48, sp+4, sp+0x84, sp).
 0x08C76B7C reg:a0=struct:1024 field:+0x0=ptr field:+0x90=ptr
