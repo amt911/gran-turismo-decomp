@@ -82,69 +82,6 @@ private:
 // and 0x00700040 over 1 << byte), scales klass +0x104 by 0.8 when base is non-zero, folds the entry's +0x20 and +0x6C
 // through 0x089467AC, 0x08B49D7C and the entry's +0x7C/+0x80/+0x78 terms (clamped to 1.0; klass byte 8 clears it),
 // then fills the record from 0x089552F4 / 0x0893C780 and the two objects. v0 = 0x089552F4's.
-void func_088F587C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 tag = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 holder = word(rt, object + 8u);
-    const u32 skip = byte_u(rt, holder + 2u);
-    if (skip != 0u) {
-        ctx.gpr[2] = skip;
-        return;
-    }
-    float scale = 0.0f;
-    const u32 base = call_set(rt, ctx, 0x08949A08u, {word(rt, object + 0xCu)});
-    const u32 klass = call_set(rt, ctx, 0x08955300u, {object, tag});
-    const u32 model = call_set(rt, ctx, 0x0893C780u, {object, tag});
-    if (byte_u(rt, klass + 0x10Cu) != 0u) {
-        const u32 category = byte_u(rt, klass + 0xE9u);
-        u32 slot = 0u;
-        if (category < 0x17u) {
-            const u32 bit = 1u << (category & 31u);
-            if ((bit & 0x703Cu) != 0u) slot = 1u;
-            else if ((bit & 0x00700040u) != 0u) slot = 2u;
-        }
-        float angle = float_at(rt, klass + 0x104u);
-        if (base != 0u) angle = psp_mul(angle, 0.8f);  // 0x3F4CCCCD
-        const u32 entry = 0x08CE9C88u + (slot << 7) + (slot << 2);  // slot * 0x84 as two shifts
-        scale = call_setf(rt, ctx, 0x089467ACu, {entry + 0x20u}, {angle}).f0;
-        const float inner = call_setf(rt, ctx, 0x089467ACu, {entry + 0x6Cu},
-                                      {float_at(rt, klass + 0x100u)}).f0;
-        const float squared = psp_mul(inner, inner);
-        scale = psp_mul(scale, scale);
-        scale = call_setf(rt, ctx, 0x08B49D7Cu, {}, {squared + scale}).f0;
-        const float delta = float_at(rt, klass + 0x4Cu) - float_at(rt, entry + 0x7Cu);
-        if (0.0f < delta) scale = scale + psp_mul(delta, float_at(rt, entry + 0x80u));
-        const u32 kind = byte_u(rt, klass + 0xE9u);
-        if (kind == 8u) {
-            scale = 0.0f;
-        } else if (scale != 0.0f) {  // c.eq.s / bc1t: an exact zero skips the bias
-            scale = scale + float_at(rt, entry + 0x78u);
-        }
-        if (1.0f < scale) scale = 1.0f;
-    }
-
-    const u32 id = call_set(rt, ctx, 0x089552F4u, {object});
-    put16(rt, out, id);
-    put16(rt, out + 2u, tag);
-    put(rt, out + 4u, byte_u(rt, klass + 0xE9u));
-    put_float(rt, out + 0x2Cu, scale);
-    put_float(rt, out + 0x18u, float_at(rt, model + 0x10u));
-    put_float(rt, out + 0x14u, float_at(rt, holder + 0x704u) + float_at(rt, klass + 0x10u));
-    put_float(rt, out + 8u, float_at(rt, holder + 0x10u) + float_at(rt, klass));
-    put_float(rt, out + 0xCu, float_at(rt, klass + 0xBCu));
-    put_float(rt, out + 0x10u, -(float_at(rt, holder + 0x14u) + float_at(rt, klass + 4u)));
-    for (u32 index = 0u; index != 4u; ++index) {
-        put_float(rt, out + 0x1Cu + 4u * index, float_at(rt, model + 0x18u + 4u * index));
-    }
-    put_float(rt, out + 0x28u, float_at(rt, out + 0x28u) + psp_mul(float_at(rt, out + 0x20u), -0.05f));
-    put_float(rt, out + 0x30u, float_at(rt, klass + 0x3Cu));
-    put_float(rt, out + 0x34u, float_at(rt, klass + 0x30u));
-    put_float(rt, out + 0x38u, float_at(rt, klass + 0x34u));
-    ctx.gpr[2] = id;
-    ctx.gpr[3] = out + 0x10u;  // the loop's destination register at the epilogue
-}
 
 // 0x08A14D6C (a0 = object): 0x08B2E924(object) then a tail call to 0x08A14B14(object); v0 is the tail call's.
 
@@ -156,81 +93,6 @@ void func_088F587C(Runtime &rt, AllegrexContext &ctx) {
 // four words on the stack) returns the record to store: the +0x18 float at +0x30, half of the two objects' +0xD8 table
 // floats +0x64/+0x68 at +0x24/+0x28 and their +0x6C product at +0x2C, with 1 << index ORed into the 12th argument's
 // word. v0 = the caller's 11th word.
-void func_08AFDA58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry_sp = ctx.gpr[29];
-    const u32 object = ctx.gpr[4];
-    const u32 arg_a = ctx.gpr[5];
-    const u32 arg_b = ctx.gpr[6];
-    const u32 arg_c = ctx.gpr[7];
-    const u32 vector = ctx.gpr[8];
-    const u32 count = ctx.gpr[9];
-    const u32 arg_e = ctx.gpr[10];
-    const u32 second = ctx.gpr[11];
-    const u32 stacked_9 = word(rt, entry_sp);           // 0xE0(sp) after the prologue
-    const u32 stacked_10 = word(rt, entry_sp + 4u);     // 0xE4(sp)
-    const u32 stacked_11 = word(rt, entry_sp + 8u);     // 0xE8(sp), the answer
-    const u32 mask_out = word(rt, entry_sp + 0xCu);     // 0xEC(sp)
-    GuestFrame frame(ctx, 0xE0u);
-    const u32 table_base = word(rt, object + 0xD8u);
-    const u32 table = table_base + ((arg_c << 9) + 0x80u);
-    if (signed_of(count) <= 0) {
-        ctx.gpr[2] = stacked_11;
-        return;
-    }
-    const float half = 0.5f;
-    for (u32 index = 0u; index != count; ++index) {
-        const s32 found = signed_of(call(rt, ctx, 0x08B03170u,
-                                         {table, arg_e, vector + 0x10u * index, frame.at(0x18u)}));
-        if (found < 0) continue;
-        // 0x08C46034 takes the vector element's address through sp + 0x14.
-        put(rt, frame.at(0x14u), vector + 0x10u * index);
-        const GuestResult position = call_keep(rt, ctx, 0x08C46034u, {object, frame.at(0x14u)});
-        const u32 pointer = word(rt, position.v1);
-        put_float(rt, frame.at(0x6Cu), float_at(rt, pointer));
-        put_float(rt, frame.at(0x70u), float_at(rt, pointer + 4u));
-        put_float(rt, frame.at(0x74u), float_at(rt, pointer + 8u));
-        (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x48u), position.v0, frame.at(0x6Cu)});
-        const GuestResult pair_one = call_set_keep(rt, ctx, 0x08BDCCB8u, {frame.at(0x48u), object + 0x20u});
-        (void)call_set(rt, ctx, 0x08BAE2FCu, {frame.at(0x54u), pair_one.v0, pair_one.v1});
-        const u32 part = call(rt, ctx, 0x08C45D8Cu,
-                              {table + 0xE0u + 0x10u * static_cast<u32>(found)});
-        const GuestResult pair_two = call_set_keep(rt, ctx, 0x08BAE278u, {object, part});
-        put(rt, frame.at(0x24u), pair_two.v0);
-        put(rt, frame.at(0x28u), pair_two.v1);
-        const u32 coordinates = call(rt, ctx, 0x08BAE28Cu, {frame.at(0x24u)});
-        (void)call_set(rt, ctx, 0x08BAC284u,
-                       {frame.at(0x6Cu), word(rt, coordinates), word(rt, coordinates + 4u)});
-        (void)call_set(rt, ctx, 0x08BAE364u, {frame.at(0x60u), frame.at(0x6Cu)});
-        const GuestResult pair_three = call_set_keep(rt, ctx, 0x08BAC270u, {frame.at(0x54u), second + 0x20u});
-        (void)call_set(rt, ctx, 0x08BAC428u, {frame.at(0x3Cu), pair_three.v0, pair_three.v1});
-        // The callee's four stack words live at this frame's start, as the original's outgoing argument area does.
-        put(rt, frame.at(0u), stacked_10);
-        put(rt, frame.at(4u), index);
-        put(rt, frame.at(8u), frame.at(0x3Cu));
-        put(rt, frame.at(0xCu), frame.at(0x60u));
-        const GuestResult record =
-            call_set_keep(rt, ctx, 0x08B01F0Cu,
-                          {arg_a, frame.at(0xE8u), 1u, arg_b, arg_c, static_cast<u32>(found),
-                           frame.at(0x48u), stacked_9});
-        if (record.v0 == 0u) {
-            ctx.gpr[2] = stacked_11;
-            return;
-        }
-        const u32 bit = 1u << (index & 31u);
-        put_float(rt, record.v0 + 0x30u, float_at(rt, frame.at(0x18u)));
-        const u32 table_a = word(rt, object + 0xD8u);
-        const u32 table_b = word(rt, second + 0xD8u);
-        const float lower = float_at(rt, table_a + 0x68u) + float_at(rt, table_b + 0x68u);
-        const float upper = float_at(rt, table_a + 0x64u) + float_at(rt, table_b + 0x64u);
-        put_float(rt, record.v0 + 0x24u, psp_mul(lower, half));
-        put_float(rt, record.v0 + 0x28u, psp_mul(upper, half));
-        const u32 table_c = word(rt, object + 0xD8u);
-        const u32 table_d = word(rt, second + 0xD8u);
-        put_float(rt, record.v0 + 0x2Cu, psp_mul(float_at(rt, table_c + 0x6Cu), float_at(rt, table_d + 0x6Cu)));
-        put(rt, mask_out, word(rt, mask_out) | bit);
-    }
-    ctx.gpr[2] = stacked_11;
-}
 
 // 0x08B42A90 (a0 = manager, a1 = command, a2 = output byte, a3/t2/t3 = ids, t0/t1 masked flags): the manager's virtual
 // +0xA4 answers zero to stop; its virtual +0xA0 and then either the +0xB0 object's virtual +0x98 and 0x08B429D0, or the
@@ -632,8 +494,6 @@ void func_088A7F1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW993(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_993::name, gt::ReturnKind::kind)
-NEW993(0x088F587Cu, func_088F587C, Word);
-NEW993(0x08AFDA58u, func_08AFDA58, Word);
 NEW993(0x08B42A90u, func_08B42A90, Word);
 NEW993(0x08C77D1Cu, func_08C77D1C, Word);
 NEW993(0x08863348u, func_08863348, Void);
