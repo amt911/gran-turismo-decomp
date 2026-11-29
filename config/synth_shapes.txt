@@ -3900,3 +3900,13 @@
 # 0x089E1144: jal 0x08A0815C(this, 0x08CF6ED8) then `j` 0x089E1058 with a0 = this, a1 = the caller's a1.
 # 0x089ECFE0: a1 is zeroed (addu in front of the jal) for 0x08993DEC; sw of 0x08CC8EA0 at +0x38 and 0x08CC8C48 at +0 (0x3C -> 0x40).
 0x089ECFE0 reg:a0=struct:64
+0x089D9F7C reg:a0=struct:160 field:+0x0=ptr field:+0x8C=int:0..1
+0x08AC27D8 reg:a0=struct:16 field:+0x0=ptr
+0x08A895CC reg:a0=struct:336
+0x08AFCFEC reg:a0=struct:32 field:+0x0=ptr
+0x088DB348 reg:a0=struct:256 field:+0xC0=ptr
+0x0891A2C0 reg:a0=struct:1024
+0x08B09E70 reg:a0=struct:256 field:+0x0=ptr
+0x0888843C reg:a0=struct:128
+0x08AAD678 reg:a0=struct:160
+0x0889B624 reg:a0=struct:16 field:+0x4=ptr
