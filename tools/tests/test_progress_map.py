@@ -12,6 +12,7 @@ from tools.progress_map import (
     render_svg,
     replace_between_markers,
     squarify,
+    update_headline,
 )
 
 
@@ -112,3 +113,23 @@ def test_main_writes_the_map_the_page_and_the_readme_bars(tmp_path: Path):
     assert (out / "progress_map.svg").read_text().count('class="f"') == 2
     assert "gt::f" in (out / "progress" / "index.html").read_text()
     assert "1 / 2" in readme.read_text()
+
+
+def test_update_headline_rewrites_the_decompiled_and_named_counts():
+    functions = [Function(0x28, 4, "hand", "gt::f"), Function(0x2C, 4, "template", None), Function(0x30, 4, None, None)]
+    text = ("- **\U0001F9E9 Decompilation:** 16,974 of 23,208 functions (73 %) are already readable C/C++ (by hand or from a\n"
+            "  template), ... 1,534 functions have their real name, each\n")
+    out = update_headline(text, functions)
+    assert "**\U0001F9E9 Decompilation:** 2 of 3 functions (67 %) are already" in out
+    assert "1 functions have their real name" in out
+    assert "16,974" not in out and "1,534" not in out
+
+
+def test_update_headline_groups_thousands_and_leaves_other_text_alone():
+    functions = [Function(i, 4, "hand" if i < 1500 else None, "n" if i < 1200 else None) for i in range(2000)]
+    text = "intro\n**\U0001F9E9 Decompilation:** 1 of 2 functions (50 %) x\n9 functions have their real name\nend\n"
+    out = update_headline(text, functions)
+    assert "**\U0001F9E9 Decompilation:** 1,500 of 2,000 functions (75 %) x" in out
+    assert "1,200 functions have their real name" in out
+    assert out.startswith("intro\n") and out.endswith("end\n")
+    assert update_headline("no headline here\n", functions) == "no headline here\n"
