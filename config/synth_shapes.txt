@@ -934,6 +934,11 @@
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
 
+# 0x08B0066C: `lw v1,0xD8(a0)` is the record block; its records start at +0x80 and their count is the 4-bit field of +0x1FC
+# (0xD8 + 4 -> 0xDC -> 0xE0).
+0x08B0066C reg:a0=struct:0xE0 field:+0xD8=ptr
+# 0x08867150: `lwc1 0x0/0x4/0x8(a2)` is the source vector of three floats (one 16-byte slot).
+0x08867150 reg:a2=struct:16
 # 0x0886BFC0: lw a0,0x4(a0) is the member whose word +0x158 is tested and set to 5.
 0x0886BFC0 reg:a0=struct:8 field:+0x4=ptr
 # 0x0888EA68: lbu 0x1D4(a0) gates it; lw 0x184(a0) is the block released at the end (0x1D4 + 1 -> 0x1D8).
