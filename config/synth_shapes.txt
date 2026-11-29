@@ -1209,6 +1209,8 @@
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
 
+# 0x0882C2A8: a0 object: vtable at +0 (slot 0x108 called), old member at +0x38 passed to a callee.
+0x0882C2A8 reg:a0=struct:0x40 field:+0x0=ptr field:+0x38=ptr
 # 0x088341EC: a2 is the signed count (`blez` picks the other path), a3's first word is the member whose vtable word
 # at +0 / slot +0x3C is read.
 # 0x0883B950: a0's first word is the member, null-checked and then asked through its vtable (+0xC / +0x50).
@@ -3939,6 +3941,16 @@
 # 0x089E1144: jal 0x08A0815C(this, 0x08CF6ED8) then `j` 0x089E1058 with a0 = this, a1 = the caller's a1.
 # 0x089ECFE0: a1 is zeroed (addu in front of the jal) for 0x08993DEC; sw of 0x08CC8EA0 at +0x38 and 0x08CC8C48 at +0 (0x3C -> 0x40).
 0x089ECFE0 reg:a0=struct:64
+0x089D9F7C reg:a0=struct:160 field:+0x0=ptr field:+0x8C=int:0..1
+0x08AC27D8 reg:a0=struct:16 field:+0x0=ptr
+0x08A895CC reg:a0=struct:336
+0x08AFCFEC reg:a0=struct:32 field:+0x0=ptr
+0x088DB348 reg:a0=struct:256 field:+0xC0=ptr
+0x0891A2C0 reg:a0=struct:1024
+0x08B09E70 reg:a0=struct:256 field:+0x0=ptr
+0x0888843C reg:a0=struct:128
+0x08AAD678 reg:a0=struct:160
+0x0889B624 reg:a0=struct:16 field:+0x4=ptr
 # 0x08A93944 / 0x08A979A0 / 0x08A9855C / 0x08A9BA28 / 0x08AAF6B4 / 0x08AB3E48: lw s0,0(a1) is the item, null -> 0;
 # the item goes to the second callee with the first callee's answer; a0 goes to the first callee.
 # 0x08AAB548: lw v1,0(a0) is the table (count at -0xC, cap at -0x4); lw s1,4(a0) is the index.
@@ -4049,6 +4061,20 @@
 0x08AC2A34 reg:a1=struct:16
 # 0x08ADBB4C: sw stores through a1 (the out pointer) when set; lw +0x8C / +0x94 of the answer.
 0x08ADBB4C reg:a1=struct:16
+0x08881CA4 reg:a0=struct:0x20 field:+0xC=ptr
+# Input shapes for main-session batch 1570 (2026-11-26). Global-only readers (0x08B0D0C8..0x08B0D414 family, 0x08AB97E0 read the
+# lists at 0x08D7734C / 0x08D7717C) get no line: a global is not expressible as a shape.
+0x08AE0DF8 reg:a0=struct:16
+0x08B1E998 reg:a0=struct:16 field:+0x0=ptr field:+0x8=ptr
+0x089659E0 reg:a0=struct:48
+0x0896A040 reg:a0=struct:256 field:+0x0=ptr field:+0xF4=ptr
+0x0896A300 reg:a0=struct:256 field:+0x0=ptr field:+0xF4=ptr
+0x0899360C reg:a0=struct:512 field:+0x144=ptr
+0x08999970 reg:a0=struct:512 field:+0x138=ptr
+0x08A4FD54 reg:a0=struct:16 field:+0x0=ptr
+0x08A61D78 reg:a0=struct:128 field:+0x34=ptr field:+0x38=int:0..4096
+0x08A9DD70 reg:a0=struct:16
+0x08AB8AA0 reg:a0=struct:16
 0x089F0E60 reg:a1=struct:16 field:+0x0=ptr
 0x089F7D44 reg:a1=struct:16 field:+0x0=ptr
 0x08A01220 reg:a1=struct:16 field:+0x0=ptr
