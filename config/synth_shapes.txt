@@ -3900,3 +3900,37 @@
 # 0x089E1144: jal 0x08A0815C(this, 0x08CF6ED8) then `j` 0x089E1058 with a0 = this, a1 = the caller's a1.
 # 0x089ECFE0: a1 is zeroed (addu in front of the jal) for 0x08993DEC; sw of 0x08CC8EA0 at +0x38 and 0x08CC8C48 at +0 (0x3C -> 0x40).
 0x089ECFE0 reg:a0=struct:64
+# 0x08A93944 / 0x08A979A0 / 0x08A9855C / 0x08A9BA28 / 0x08AAF6B4 / 0x08AB3E48: lw s0,0(a1) is the item, null -> 0;
+# the item goes to the second callee with the first callee's answer; a0 goes to the first callee.
+# 0x08AAB548: lw v1,0(a0) is the table (count at -0xC, cap at -0x4); lw s1,4(a0) is the index.
+0x08AAB548 reg:a0=struct:32 field:+0x0=ptr field:+0x4=int:0..8
+# 0x08ABF704: lw s0,4(a0) is the list head; lw v1,0xC(s1) is the stride count.
+0x08ABF704 reg:a0=struct:64 field:+0x4=ptr field:+0xC=int:0..4
+# 0x08874258 / 0x08882D4C: lw a0,0xC(a0) is the member; lw v1,4(s1) = word(a0+0x10) is an optional inner object.
+0x08874258 reg:a0=struct:32 field:+0xC=ptr
+# 0x08890BC8 / 0x08890FA4: word(a0) is read on one path, word(first+8) on both.
+0x08890BC8 reg:a0=struct:16
+0x08890FA4 reg:a0=struct:16
+# 0x08A0F858: lw s0,0x4C(a0) starts a chain of objects (each +0x4C is the next).
+0x08A0F858 reg:a0=struct:128 field:+0x4C=ptr
+# 0x08AF9544: lw a0,0x58(a0) is the table; lhu at 0x1E(a0); lw s0,0x68(a0) when a3 is null.
+0x08AF9544 reg:a0=struct:128 field:+0x58=ptr field:+0x68=ptr
+# 0x08B18EA8: lw v0,0x1C(a0) is the list head; each node's +4 is an object, +0 the next, +8 the value.
+0x08B18EA8 reg:a0=struct:64 field:+0x1C=ptr
+# 0x08B1CDC8: lw a0,0(a0) + lw a0,8(a0) is the base, lw a0,4(a0) - lw a0,8(a0) the length.
+0x08B1CDC8 reg:a0=struct:16 field:+0x0=ptr field:+0x4=int:0..32 field:+0x8=int:0..16
+# 0x08B1F56C: lw v0,0(a0) is the key word, a0+8 is an object.
+0x08B1F56C reg:a0=struct:32
+# 0x08B21D90 / 0x08B21E68 / 0x08B21ED8 / 0x08B220CC: lw v1,0x60(a0) is the object whose +0xF4 is the state; lw v0,0x5C(a0) the other.
+0x08B21D90 reg:a0=struct:128 field:+0x5C=ptr field:+0x60=ptr
+0x08B21E68 reg:a0=struct:128 field:+0x5C=ptr field:+0x60=ptr
+0x08B21ED8 reg:a0=struct:128 field:+0x5C=ptr field:+0x60=ptr
+0x08B220CC reg:a0=struct:128 field:+0x5C=ptr field:+0x60=ptr
+# 0x08B802B4: a0 goes to the first callee (its answer's +0x38 is read).
+0x08B802B4 reg:a0=struct:64
+# 0x08866AB0: a0 goes to the first callee; its answer's vtable slots 0x1C and 0x10 are called.
+0x08866AB0 reg:a0=struct:16
+# 0x08B21FDC: lw v0,0x60(a0); lw v1,0xF4(v0) read as a16 at +2, and lw v0,0x5C(a0); lw a0,0xF4(v0).
+0x08B21FDC reg:a0=struct:256 field:+0x5C=ptr field:+0x60=ptr
+# 0x08B22054: byte-identical body but forwarding to func_08B21484.
+0x08B22054 reg:a0=struct:256 field:+0x5C=ptr field:+0x60=ptr
