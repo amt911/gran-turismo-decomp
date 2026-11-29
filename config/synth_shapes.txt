@@ -936,6 +936,9 @@
 
 # 0x08C48EC4: `lw v1, 0x4(s0)` is the table and `lw a0, 0xC(s0)` the member handed to 0x08C46DAC.
 0x08C48EC4 reg:a0=struct:16 field:+0x4=ptr field:+0xC=ptr
+0x08B2BB74 reg:a0=struct:1024 field:+0x44=ptr field:+0x2C=ptr field:+0x48=int:1..1
+0x08BAAAE0 reg:a0=struct:1024
+0x08BDEE7C reg:a0=struct:16 field:+0x0=ptr
 # 0x08B0066C: `lw v1,0xD8(a0)` is the record block; its records start at +0x80 and their count is the 4-bit field of +0x1FC
 # (0xD8 + 4 -> 0xDC -> 0xE0).
 0x08B0066C reg:a0=struct:0xE0 field:+0xD8=ptr
@@ -1146,6 +1149,12 @@
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
 
+# String-map name registrars (0x08974F64 .. 0x089E6624): a0 = this, the object the base constructor and the map insert
+# (0x08BE9D90) work on; 64 bytes cover the map header the callees touch around this + 0.
+0x08974F64 reg:a0=struct:64
+0x089C2FAC reg:a0=struct:64
+0x089CAF8C reg:a0=struct:64
+0x089E6624 reg:a0=struct:64
 # 0x08C2605C / 0x08C27F70: a1 is the list node copied: +0 the key word, +0x10 / +0x14 the two members copied with
 # 0x08A6972C / the second copy function, +8 the sibling chain and +0xC the child chain. Both links are pinned to 0 (a
 # one-node list) so a random arena graph cannot turn the recursive walk into a cycle.
