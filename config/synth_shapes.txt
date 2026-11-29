@@ -934,6 +934,10 @@
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
 
+# 0x08B62934: a0[4] and a0[8] (the object whose vtable slot +0x1C answers); a3[4], t1[4] and the record t3 are the others.
+0x08B62934 reg:a0=struct:16 field:+0x8=ptr
+# 0x0886A464: `lw $v0, 0x4($a0)` is the base the record (+0xC), the lock (+0x4210) and the 0x84-byte elements hang off.
+0x0886A464 reg:a0=struct:16 field:+0x4=ptr
 0x08BBB908 reg:a0=struct:16
 0x08C49930 reg:a0=struct:16
 0x08A8B36C reg:a3=struct:16 field:+0x0=ptr
