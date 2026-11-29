@@ -140,35 +140,6 @@ struct SavedFloat {
 
 // 0x08BDEE7C: the same body with 0x1C-byte elements (magic 0xB6DB6DB7): the first word is copied here, then +4 and +0x10
 // through their own calls, and the new end goes to 0x08BDDCC8.
-void func_08BDEE7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[21] = self;
-    ctx.gpr[20] = destination;
-    ctx.gpr[22] = source;
-    const u32 count = sra(word(rt, self + 4u) - source, 2) * 0xB6DB6DB7u;
-    ctx.gpr[23] = count;
-    u32 at = destination;
-    u32 from = source;
-    if (static_cast<s32>(count) > 0) {
-        u32 done = 0u;
-        do {
-            put(rt, at, word(rt, from));
-            call(rt, ctx, 0x08BDDFDCu, {at + 4u, from + 4u});
-            call(rt, ctx, 0x08BDEC3Cu, {at + 0x10u, from + 0x10u});
-            ++done;
-            from += 0x1Cu;
-            at += 0x1Cu;
-        } while (count != done);
-    }
-    ctx.gpr[16] = at;
-    call(rt, ctx, 0x08BDDCC8u, {at, word(rt, self + 4u), frame.at(0u)});
-    put(rt, self + 4u, word(rt, self + 4u) - ((source - destination) & ~3u));
-    ctx.gpr[2] = destination;
-}
 
 // --- list-range erase, 0x08C286C4 ---
 
@@ -275,5 +246,4 @@ IndexedLookup lookup_at(Runtime &rt, u32 self, u32 base, u32 size_offset, u32 ta
 } // namespace gt::game
 
 #define NEW542(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_542::name, gt::ReturnKind::kind)
-NEW542(0x08BDEE7Cu, func_08BDEE7C, Word);
 NEW542(0x08C57A68u, func_08C57A68, Word);
