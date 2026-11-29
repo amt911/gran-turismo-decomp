@@ -117,31 +117,6 @@ private:
 // (`v0 * m[0] + v1 * m[1] + v2 * m[2]`, the first product added to zero), stored into this. The original has two copies
 // because this may be the matrix itself: it reads every element first. v0/v1/a0 are the first/second/third result's words
 // when this is the matrix (the original loads them back from the stack), untouched otherwise.
-void func_08C4B5C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 vector = ctx.gpr[5];
-    const u32 matrix = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    float elements[9];
-    for (unsigned index = 0u; index < 9u; ++index) elements[index] = float_at(rt, matrix + index * 4u);
-    const float x = float_at(rt, vector);
-    const float y = float_at(rt, vector + 4u);
-    const float z = float_at(rt, vector + 8u);
-    float result[3];
-    for (unsigned row = 0u; row < 3u; ++row) {
-        result[row] = psp_mul(x, elements[row * 3u]) + 0.0f;
-        result[row] = result[row] + psp_mul(y, elements[row * 3u + 1u]);
-        result[row] = result[row] + psp_mul(z, elements[row * 3u + 2u]);
-    }
-    put_float(rt, self, result[0]);
-    put_float(rt, self + 4u, result[1]);
-    put_float(rt, self + 8u, result[2]);
-    if (self == matrix) {
-        ctx.gpr[2] = std::bit_cast<u32>(result[0]);
-        ctx.gpr[3] = std::bit_cast<u32>(result[2]);
-        ctx.gpr[4] = std::bit_cast<u32>(result[1]);
-    }
-}
 
 // 0x0890FC28 (a0 = a destination kept in s2, a1 = an object, a2 unused, a3 = a source object, f12 = a scale): the source's
 // virtual +0xC(source, 0, 0) answers a node that, when its +8 virtual answers a positive count, is replaced by the answer
@@ -222,12 +197,6 @@ void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = self;
 }
 // 0x08ABF410: the same body, then 0x08B64654(this) frees the object itself (a tail call).
-void func_08ABF410(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    destroy_entry_array(rt, ctx);
-    ctx.gpr[2] = 0x08CD63D8u;
-    tail_call(ctx, 0x08B64654u, {self});
-}
 
 // 0x08A9C1C0 (a0 = a destination object, a1 = a source object, a2 and a3 = pointers to two objects, t0, t1 and t2 =
 // three arguments): 0x08A76AA0(a0) runs first; with the object at (a2's object) + 0x30 holding a non-empty list (+0x1C to
@@ -235,59 +204,6 @@ void func_08ABF410(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A7BE18(object, a1 + 0x34); 0x08A90BF4(object at a2, object at a3) runs, 0x08A62AB8(&local) answers a block that
 // 0x08A64008(&record, block, a2, t0, t1, t2) takes, the destination is assigned the record (0x08A5BAD8) and both the record
 // and the local are released. v0 = the destination.
-void func_08A9C1C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    const u32 sixth = ctx.gpr[9];
-    const u32 seventh = ctx.gpr[10];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[19] = destination;  // s3
-    ctx.gpr[20] = second;       // s4
-    ctx.gpr[17] = third;        // s1
-    ctx.gpr[18] = fourth;       // s2
-    ctx.gpr[21] = fifth;        // s5
-    ctx.gpr[22] = sixth;        // s6
-    ctx.gpr[23] = seventh;      // s7
-    call(rt, ctx, 0x08A76AA0u, {destination, second, third, fourth});
-    if (word(rt, third) == 0u) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    const u32 holder = word(rt, word(rt, third) + 0x30u);  // s0
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2580u});
-    if (((word(rt, holder + 0x20u) - word(rt, holder + 0x1Cu)) >> 2) == 0u) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    const u32 object = word(rt, fourth);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    if (call(rt, ctx, 0x08A7BDBCu, {object}) == 0u) {
-        const u32 other = word(rt, fourth);
-        ctx.gpr[16] = other;
-        if (other == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-        call(rt, ctx, 0x08A7BE18u, {other, word(rt, second + 0x34u)});
-    }
-    const u32 first_object = word(rt, third);
-    ctx.gpr[16] = first_object;
-    if (first_object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2588u});
-    call(rt, ctx, 0x08A90BF4u, {first_object, word(rt, fourth)});
-    call(rt, ctx, 0x08A62AB8u, {frame.at(4u)});
-    ctx.gpr[18] = frame.at(4u);  // s2 becomes the local
-    const u32 block = word(rt, frame.at(4u));
-    ctx.gpr[16] = block;
-    if (block == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2590u});
-    call(rt, ctx, 0x08A64008u, {frame.at(0u), block, third, fifth, sixth, seventh});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    ctx.gpr[2] = destination;
-}
 
 // 0x08B0BB3C (a0 = this, a1 = passed on, a2 = an object): when this's byte +8 is set, 0x08B0C9AC(object, a1, &header,
 // this + 0x10) with the header {1, this + 0xC, this + 0x10} runs, else 0x08B0C99C(object, a1, 0, 0); a non-zero word +4 of
@@ -330,6 +246,3 @@ void func_08A9C1C0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN558(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_558::name, gt::ReturnKind::kind)
-NEWMAIN558(0x08C4B5C8u, func_08C4B5C8, Word);
-NEWMAIN558(0x08A9C1C0u, func_08A9C1C0, Word);
-NEWMAIN558(0x08ABF410u, func_08ABF410, Word);
