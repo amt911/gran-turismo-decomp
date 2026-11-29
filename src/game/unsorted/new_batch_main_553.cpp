@@ -144,7 +144,6 @@ void release_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     put(rt, self, 0x08CBF488u);
     ctx.gpr[2] = 0x08CBF488u;
 }
-void func_08BD5108(Runtime &rt, AllegrexContext &ctx) { release_holder(rt, ctx, 0x08CC5570u); }
 
 // 0x0889DEE4 (a0 = this, a1 and a2 = 3-float vectors): the virtual +0x14(this, sp + 0x24) and +0x10(this, sp) run,
 // the triple at sp + 0x24 is negated, 0x08B4AA68(a1, a1, sp) and 0x08B4BAA8(sp + 0x24, a1) run, the virtual +0x2C(this,
@@ -260,4 +259,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 
 #define NEW553(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_553::name, gt::ReturnKind::kind)
 NEW553(0x08B3E908, func_08B3E908, Word);
-NEW553(0x08BD5108, func_08BD5108, Word);
