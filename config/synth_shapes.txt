@@ -934,6 +934,59 @@
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
 
+# Batch main-894 shapes (asm evidence above each: the fields the function itself reads).
+# 0x08A55338/0x08A55A30/0x08A55A70: a0 and a1 go straight to 0x08A52AB0 and the tail callee, which construct into a0.
+0x08A55338 reg:a0=struct:1024
+0x08A55A70 reg:a0=struct:1024
+# 0x0880BD18: stores vtables at +0/+0x38 and zeros +0xE8/+0xEC.
+0x0880BD18 reg:a0=struct:256
+# 0x088704B0: lw v0,0xC(a0) is the quaternion handed to 0x08B4B114; a1 is that callee's destination.
+0x088704B0 reg:a0=struct:16 field:+0xC=ptr
+# 0x08921218/0x08921290/0x089212D4: store vtable at +0 and the third argument at +8 (tail callee clears +0xC..+0x24).
+0x08921218 reg:a0=struct:64
+0x08921290 reg:a0=struct:64
+0x089212D4 reg:a0=struct:64
+# 0x08932644: reads the words at +0x40 / +0x44 (passed as a2 / a3 to 0x08936584).
+0x08932644 reg:a0=struct:128
+# 0x08991B10: vtables at +0/+0x38, zeros at +0x9C/+0xA0.
+0x08991B10 reg:a0=struct:256
+# 0x089B92E8: vtables at +0/+0x38, then +0x64 is handed to 0x089B883C as an object.
+0x089B92E8 reg:a0=struct:256
+# 0x089F531C: constructs into a0 (+0, +0x20); a1 is the source read at +0x14C.
+0x089F531C reg:a0=struct:64
+# 0x08A2150C: vtable +0, 1.0f at +0x1C, zeros at +0x14/+0x18.
+0x08A2150C reg:a0=struct:64
+# 0x08A3EB50: vtable +0, then +0x18 is handed to 0x08B215B8, which writes deep into it.
+0x08A3EB50 reg:a0=struct:1024
+# 0x0887661C: stores +0..+8 and constructs members at +0x10, +0x3E0, +0x814, +0x82C (real struct > 0x830, capped).
+0x0887661C reg:a0=struct:1024
+# 0x08898F30: vtables +0, member at +0x20 constructed, zero byte at +0x50.
+0x08898F30 reg:a0=struct:128
+# 0x088EAA34: vtable +0, created object stored at +0x538 (real struct 0x540, capped).
+0x088EAA34 reg:a0=struct:1024
+# 0x0899501C: vtables at +0/+0x38, zeros at +0x120..+0x128.
+0x0899501C reg:a0=struct:512
+# 0x089CC760: table 0x08D74FD0+0xC at +0xC/+0x10/+0x14, vtable at +0.
+0x089CC760 reg:a0=struct:64
+# 0x089E4B34: vtable +0, floats at +0x18/+0x1C, zero halfwords at +0x12/+0x14.
+0x089E4B34 reg:a0=struct:64
+# 0x08A0E888: vtable +0, 1.0f at +0x18, zero word +0x14, zero bytes +0x1C/+0x1D.
+0x08A0E888 reg:a0=struct:64
+# 0x08A55058: reads the word at +0x40 (a1 of 0x08C1D728 with the member at +0x38), vtable at +0.
+0x08A55058 reg:a0=struct:128
+# 0x0886C74C: lw s1,0x4(a0) is the object whose +0x1F4 list is reset around the node at its +0x1FC.
+0x0886C74C reg:a0=struct:16 field:+0x4=ptr
+# 0x088F121C: reads the angle float at +0x34 and the two factors at +0x24/+0x28.
+0x088F121C reg:a0=struct:64
+# 0x0890804C: reads the base pointer at +0x30 and multiplies the index by 48.
+0x0890804C reg:a0=struct:64
+# 0x08932B28/0x08936370: read the words at +0x30 / +0x34 (a2 / a3 of 0x08936584).
+0x08932B28 reg:a0=struct:64
+0x08936370 reg:a0=struct:64
+# 0x08973BE0: vtable +0, byte 1 at +0x14, zeros at +0x18/+0x20/+0x24.
+0x08973BE0 reg:a0=struct:64
+# 0x089FE344: flag byte at +0x11, vtable +0, word +0xC, zero byte +0x10.
+0x089FE344 reg:a0=struct:64
 # 0x088E46BC: lw a0,0x0(a0) is the vtable: *(a0) is its word at +0x7C is the slot called (a small id keeps the chain alive).
 0x088E46BC reg:a0=struct:8 field:+0x0=ptr
 # 0x08B0B34C: lw a0,0x4(a0) is the member 0x08B0B2E0 receives as a0.
