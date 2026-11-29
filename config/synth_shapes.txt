@@ -2514,6 +2514,17 @@
 0x08A946C4 reg:a1=struct:48 field:+0x14=int:0..0 field:+0x1C=ptr field:+0x20=ptr
 # 0x08AAB67C: a0 holds the buffer pointer B; the header words sit at B-0xC (size), B-8 (capacity), B-4 (flag): negative offsets, not shaped.
 0x08AAB67C reg:a0=struct:8 field:+0x0=ptr
+0x08932248 reg:a0=struct:128 field:+0x10=int:0..255 field:+0x14=int:0..255
+0x089553A8 reg:a0=struct:32 field:+0x8=ptr field:+0xC=ptr
+0x08A6D420 reg:a0=struct:64 field:+0x14=ptr
+0x08B345D8 reg:a0=struct:64 field:+0x24=int:0..3
+0x08930CA8 reg:a1=struct:64
+0x089D9E8C reg:a0=struct:256 field:+0x0=ptr field:+0x8C=int:0..1
+0x089D9FF8 reg:a0=struct:256 field:+0x0=ptr field:+0x8C=int:0..1
+0x08A6658C reg:a0=struct:16 field:+0x8=ptr
+0x08A672B4 reg:a0=struct:16 field:+0x8=ptr
+0x08AD4EA4 reg:a0=struct:256
+0x08ADCA00 reg:a0=struct:256
 # 0x0887EA84 and 0x088844E0: a0 is the object that receives the sub-object word at +0x70 / +0xC and the stores at +0x74 / +0x10.
 0x0887EA84 reg:a0=struct:128
 0x088844E0 reg:a0=struct:32
@@ -3928,3 +3939,16 @@
 # 0x089E1144: jal 0x08A0815C(this, 0x08CF6ED8) then `j` 0x089E1058 with a0 = this, a1 = the caller's a1.
 # 0x089ECFE0: a1 is zeroed (addu in front of the jal) for 0x08993DEC; sw of 0x08CC8EA0 at +0x38 and 0x08CC8C48 at +0 (0x3C -> 0x40).
 0x089ECFE0 reg:a0=struct:64
+
+0x08ACC184 reg:a0=struct:32
+0x08ACCA18 reg:a0=struct:32
+0x088944DC reg:a0=struct:32
+0x088D667C reg:a0=struct:32
+0x08B0F9C0 reg:a0=struct:64
+0x08B0FA54 reg:a0=struct:64
+0x089069AC reg:a0=struct:32 field:+0x0=ptr
+0x08B09EF4 reg:a0=struct:32 field:+0x0=ptr
+0x08B1D124 reg:a0=struct:64 field:+0x2C=ptr
+0x08896AA0 reg:a0=struct:256 field:+0xD0=ptr field:+0xD4=ptr field:+0x8C=ptr field:+0x90=ptr
+0x08987BE0 reg:a1=struct:8
+0x088EF110 reg:a0=struct:16
