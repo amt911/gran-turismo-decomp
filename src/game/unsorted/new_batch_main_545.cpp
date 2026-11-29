@@ -242,41 +242,6 @@ void byte_field_accessor(Runtime &rt, AllegrexContext &ctx, u32 offset, bool sig
 // +0x1A0..+0x1AC (0x088A7548 then 0x08B64654, cleared), then the eight words from +0x1B0 in pairs (0x088978B4
 // then 0x08B64654, each cleared), then the word at +0x184 (0x08B61FC0, cleared); the flag byte is cleared.
 // v0 = 0 on the early exit and the last call's result otherwise.
-void func_0888EA68(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[2] = rt.memory().load8(self + 0x1D4u);
-    if (ctx.gpr[2] == 0u) return;
-    for (u32 i = 0u; i < 4u; ++i) {
-        const u32 slot = self + 0x1A0u + i * 4u;
-        const u32 held = word(rt, slot);
-        if (held != 0u) {
-            call(rt, ctx, 0x088A7548u, {held});
-            call(rt, ctx, 0x08B64654u, {held});
-            put(rt, slot, 0u);
-        }
-    }
-    for (u32 outer = 0u; outer < 4u; ++outer) {
-        for (u32 inner = 0u; inner < 2u; ++inner) {
-            const u32 slot = self + 0x1B0u + outer * 8u + inner * 4u;
-            const u32 held = word(rt, slot);
-            if (held != 0u) {
-                call(rt, ctx, 0x088978B4u, {held});
-                call(rt, ctx, 0x08B64654u, {held});
-                put(rt, slot, 0u);
-            }
-        }
-    }
-    const u32 block = word(rt, self + 0x184u);
-    if (block == 0u) {
-        rt.memory().store8(self + 0x1D4u, 0u);
-        return;
-    }
-    call(rt, ctx, 0x08B61FC0u, {block});
-    put(rt, self + 0x184u, 0u);
-    rt.memory().store8(self + 0x1D4u, 0u);
-}
 
 // (a0 = the text, a1 also reaches `prepare`) A local pair is filled by `prepare`, 0x08A5BB7C reports a null
 // one, `lookup` fills two floats from it, 0x08A98C1C waits for two entries, and two scaled values (0x08A87EEC)
@@ -312,5 +277,4 @@ void wait_pair_value(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u
 } // namespace gt::game
 
 #define NEW545(address, name) GT_DECOMP(address, gt::game::new_batch_main_545::name, gt::ReturnKind::Word)
-NEW545(0x0888EA68u, func_0888EA68);
 NEW545(0x08B484CCu, func_08B484CC);
