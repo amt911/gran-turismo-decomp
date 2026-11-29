@@ -955,6 +955,11 @@
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
 
+# 0x088B13CC: `lw a3, 0x0(a0)` is the object whose vtable slot 0x30 runs (a0 = object, a1 = the byte); `lw a1, 0x4(t0)`
+# is that object's +4 word, the virtual's second argument.
+0x088B13CC reg:a0=struct:16 field:+0x0=ptr
+# 0x088B160C: the same with the block {0x08CC3050, 5, word a1}.
+0x088B160C reg:a0=struct:16 field:+0x0=ptr
 # Batch main-894 shapes (asm evidence above each: the fields the function itself reads).
 # 0x08A55338/0x08A55A30/0x08A55A70: a0 and a1 go straight to 0x08A52AB0 and the tail callee, which construct into a0.
 0x08A55338 reg:a0=struct:1024
