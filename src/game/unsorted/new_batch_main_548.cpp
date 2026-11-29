@@ -113,43 +113,6 @@ void scaled_pair_value(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
 // released by 0x08B60804 / 0x08B93554); a name goes through 0x08B35F60 and 0x08B945C4 with the block's +0x10C. With the
 // flag set, 0x08AF43D0(this + 0xC, block + 0x120) finishes. v0 is the asm's: the local's word when its release is
 // skipped, else the last release's answer.
-void func_08873260(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    const u32 name = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[20] = 0x08D75298u;  // s4
-    ctx.gpr[19] = flag;         // s3
-    ctx.gpr[18] = self;         // s2
-    ctx.gpr[17] = name;         // s1
-    const u32 block = word(rt, self + 0x5Cu);
-    const u32 bits = word(rt, block + 0x100u);
-    put(rt, block + 0x100u, (bits & ~(1u << 3u)) | ((flag & 1u) << 3u));
-    const u32 cleared = word(rt, self + 0x5Cu) + 0x120u;
-    put(rt, cleared, 0u);
-    put(rt, cleared + 0xCu, 0u);
-    put(rt, cleared + 4u, 0u);
-    put(rt, cleared + 8u, 0u);
-    if (name == 0u || signed_byte(rt, name) == 0) {
-        put(rt, frame.at(4u), 0x08D75298u + 0xCu);
-        call(rt, ctx, 0x08B958A8u, {frame.at(4u), word(rt, self + 0x5Cu) + 0x10Cu});
-        const u32 value = word(rt, frame.at(4u));
-        const u32 local = value - 0xCu;
-        ctx.gpr[16] = local;   // s0
-        ctx.gpr[2] = value;    // the asm's v0 here, before any release overwrites it
-        if (local != 0x08D75298u) {
-            ctx.gpr[2] = call(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu}).v0;
-            if (static_cast<s32>(ctx.gpr[2]) <= 0) call(rt, ctx, 0x08B93554u, {local, frame.at(1u)});
-        }
-    } else {
-        const u32 index = call(rt, ctx, 0x08B35F60u, {name}).v0;
-        const u32 target = word(rt, self + 0x5Cu) + 0x10Cu;
-        ctx.gpr[16] = target;
-        call(rt, ctx, 0x08B945C4u, {target, ctx.gpr[17], index});
-    }
-    if (flag != 0u) call(rt, ctx, 0x08AF43D0u, {self + 0xCu, word(rt, self + 0x5Cu) + 0x120u});
-}
 
 // 0x0887A600 (a0 = this, a1 = a name): a local at sp+8 is built by 0x08AB85F0 and 0x08AB856C answers two name pointers;
 // 0x088756F0(this, 0x08CA0088, the second pointer unless it is empty) answers an object that 0x0886C798 reads a value
@@ -167,38 +130,6 @@ void func_08873260(Runtime &rt, AllegrexContext &ctx) {
 // the caller's). Above it, the member's virtual +0xC fills a local at sp+0x10; 0x089C9C34 builds a local at sp+8 and
 // 0x089C4C20 looks the count word up in it, its answer put through 0x08A44D9C(sp+4, answer, word at sp+0xC, 1) and
 // released. The sp+0x10 header is released (0x08B60804 / 0x08B8542C).
-void func_0897AEE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;  // s2
-    if (static_cast<s32>(ctx.gpr[6]) <= 0) return;  // v0 untouched, as the asm's `blez` leaves it
-    put(rt, frame.at(0xCu), 0u);
-    const u32 member = word(rt, ctx.gpr[7]);
-    ctx.gpr[16] = member;  // s0
-    if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2F84u});
-    ctx.gpr[17] = frame.at(8u);  // s1 (the jalr's delay slot)
-    call_indirect(rt, ctx, word(rt, word(rt, member) + 0xCu), {frame.at(0x10u), member});
-    const u32 local = call(rt, ctx, 0x089C9C34u, {frame.at(8u)}).v0;
-    ctx.gpr[16] = local;
-    if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3268u});
-    const u32 found = call(rt, ctx, 0x089C4C20u, {local, word(rt, frame.at(0x10u)), frame.at(0xCu)}).v0;
-    ctx.gpr[16] = found;
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    if (found != 0u) {
-        ctx.gpr[17] = frame.at(4u);
-        call(rt, ctx, 0x08A44D9Cu, {frame.at(4u), found, word(rt, frame.at(0xCu)), 1u});
-        if (ctx.gpr[18] != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(4u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    }
-    const u32 holder = word(rt, frame.at(0x10u));
-    const u32 header = holder - 0xCu;
-    ctx.gpr[16] = header;
-    if (header != 0x08D74FD0u) {
-        ctx.gpr[2] = call(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(ctx.gpr[2]) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-}
 
 // 0x08849408, 0x08849628, 0x08849738 (a0, a1, a2 = a count, a3 = a pointer to a member): a local pair
 // (0x08847008 / 0x08846E50, released) is built; above a zero count the member's virtual +0x3C answer goes through
@@ -299,5 +230,3 @@ void virtual_member_call(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW548(address, name) GT_DECOMP(address, gt::game::new_batch_main_548::name, gt::ReturnKind::Word)
-NEW548(0x08873260u, func_08873260);
-NEW548(0x0897AEE4u, func_0897AEE4);
