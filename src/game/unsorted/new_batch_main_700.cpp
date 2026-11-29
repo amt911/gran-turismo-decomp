@@ -40,31 +40,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // a2 = character (the asm sign-extends it into t0). Over 0x3FFFFFFC the length error 0x08C9FFE4 is raised; a
 // full buffer hands (count - length, signed character) to 0x08B99D6C, a non-full one
 // (count, length - count, 0) to 0x08B943A0, both as tail jumps; an exact fit answers 0.
-void func_08B99E48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[5];
-    const u32 character = ctx.gpr[6];
-    const u32 sign_extended = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(character)));
-    u32 length;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        length = word(rt, word(rt, ctx.gpr[4]) - 0xCu);  // `lw v1, 0(a0); lw a2, -0xC(v1)`, the caller's delay slot
-        if (count > 0x3FFFFFFCu) call(rt, ctx, 0x08B5ADDCu, {0x08C9FFE4u});
-    }
-    if (length < count) {
-        // 08B99E84..08B99E94: a1 = count - length, a2 = the signed character, then `j 08B99D6C` with sp restored.
-        tail_call(ctx, 0x08B99D6Cu, {ctx.gpr[4], count - length, sign_extended});
-        return;
-    }
-    if (length == count) {
-        // 08B99EC4: v0 = sltu(a2, a1) with a2 == a1.
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    // 08B99EB4: a2 = length - count, a3 = 0. The `jal 08B5AEDC` at 08B99EAC is unreachable: the branch at
-    // 08B99EA0 tests the sltu its delay slot has just recomputed, (length < count), which is false on every
-    // path that reaches it, so its not-taken arm never runs.
-    tail_call(ctx, 0x08B943A0u, {ctx.gpr[4], count, length - count, 0u});
-}
 
 // --- 0x08B987B8, 0x08B99ED0 ---
 // a0 = the object. The vtable is stored at +0 first (it sits in the `beqz` branch delay slot), then each member
@@ -123,14 +98,9 @@ void destroy_reference_members(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     }
     ctx.gpr[2] = result;
 }
-void func_08B987B8(Runtime &rt, AllegrexContext &ctx) { destroy_reference_members(rt, ctx, 0x08CC2F78u); }
-void func_08B99ED0(Runtime &rt, AllegrexContext &ctx) { destroy_reference_members(rt, ctx, 0x08CC2F78u); }
 
 } // namespace
 } // namespace new_batch_main_700
 } // namespace gt::game
 
 #define NEW700(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_700::name, gt::ReturnKind::kind)
-NEW700(0x08B99E48u, func_08B99E48, Word);
-NEW700(0x08B987B8u, func_08B987B8, Word);
-NEW700(0x08B99ED0u, func_08B99ED0, Word);
