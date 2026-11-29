@@ -3708,6 +3708,81 @@
 # a1 is the counted key holder whose word +0 points at the key text (length at text - 0xC).
 0x08BF6F58 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
 0x08C334A0 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+# main session 886 (draft-only batch) shapes: the "member forwarder" family, asm evidence per line.
+#
+# 0x0885F390: lw a0,0x0(a0) in the jal delay slot — the object's first word is the callee's object.
+0x0885F390 reg:a0=struct:16 field:+0x0=ptr
+# 0x0885F7F0: the same lw a0,0x0(a0).
+0x0885F7F0 reg:a0=struct:16 field:+0x0=ptr
+# 0x088669DC: the same lw a0,0x0(a0).
+0x088669DC reg:a0=struct:16 field:+0x0=ptr
+# 0x08866B24: the same lw a0,0x0(a0).
+0x08866B24 reg:a0=struct:16 field:+0x0=ptr
+# 0x0886724C: the same lw a0,0x0(a0) (the callee also reads a1-a3, t0).
+0x0886724C reg:a0=struct:16 field:+0x0=ptr
+# 0x088981FC: only addiu a0,a0,0x20 — a0 is a container whose member at +0x20 the callee takes.
+0x088981FC reg:a0=struct:64
+# 0x089280BC: a0 goes to the callee unchanged, the frame base (a1) is its output buffer.
+0x089280BC reg:a0=struct:16
+# 0x0886B6D0: lw a0,0x4(a0) is the callee's object; v0 is that answer's first word.
+0x0886B6D0 reg:a0=struct:16 field:+0x4=ptr
+# 0x088CB454: a1 is zeroed (addu in the jal delay slot), a0 goes to the callee and its answer is compared with zero.
+0x088CB454 reg:a0=struct:16
+# 0x089306BC: the callee fills the frame's first word through the sp it gets in a2.
+0x089306BC reg:a0=struct:16
+# 0x08930DB8: the useful answer is the halfword at sp+0x10 of the frame the callee fills in a2.
+0x08930DB8 reg:a0=struct:16
+# 0x089BB270: a0 goes to the callee, whose answer is the tail call's object.
+0x089BB270 reg:a0=struct:16
+# 0x089F9FC8: the same shape over func_089F9F7C.
+0x089F9FC8 reg:a0=struct:16
+# 0x089F9FE8: the same shape over func_089F9F7C.
+0x089F9FE8 reg:a0=struct:16
+# 0x08890BA4: a0 goes to the callee; v0 is the byte-reversed first word of its answer.
+0x08890BA4 reg:a0=struct:16
+# 0x089551BC: a0 goes to the callee; its answer is read at +0x30 and +0x34.
+0x089551BC reg:a0=struct:16
+# 0x089FAF78: a0 goes to the callee; v0 = (its answer ^ 1) & 0xFF.
+0x089FAF78 reg:a0=struct:16
+# 0x08A0B240: the same shape over func_08A0B1A4.
+0x08A0B240 reg:a0=struct:16
+# 0x088E49A0: lw a0,0x0(a0) is the object, lw v1,0x0(a0) its vtable, whose slot 0x30 answers with a0 kept.
+0x088E49A0 reg:a0=struct:16 field:+0x0=ptr
+# 0x089179F8: a0 is the table indexed by a1 (small count), the entry at 4*a1+8 is the callee's object, read at +0x7C.
+0x089179F8 reg:a0=struct:1024
+# 0x089BAC80: a0 goes to the callee, whose answer is the tail call's object.
+0x089BAC80 reg:a0=struct:16
+# 0x088D6E2C: a0/a1/a2 go to the callee (a2 also masked to a byte for the tail call).
+0x088D6E2C reg:a0=struct:16
+# 0x08936C58: a0 goes to the callee (and on to the tail call) with a1-a3.
+0x08936C58 reg:a0=struct:16
+# 0x089ECF70: a0 goes to the callee as its first argument and a2 as its second; v0 = a0.
+0x089ECF70 reg:a0=struct:16
+# 0x0885E298: a0 and a1 go to the first callee, whose answer and a1 go to the second.
+0x0885E298 reg:a0=struct:16
+# 0x0885F1F0: lw v0,0x0(a0) is the object written at +0x4630 (f12) before the call; the answer gets f12 at +8.
+0x0885F1F0 reg:a0=struct:16 field:+0x0=ptr
+# 0x08BAFF8C: destructor of a reference-counted object: *a0 is replaced by a vtable (0x08CC2F78) and the four
+# members at +0x28, +0x20, +0x14, +0x0C are released, each member's +0 its vtable and its +4 / +8 the two counts
+# the ll/sc loops drop (0x28 + 4 -> 0x2C -> 0x30).
+0x08BAFF8C reg:a0=struct:0x30 field:+0xC=ptr field:+0x14=ptr field:+0x20=ptr field:+0x28=ptr
+# 0x08B98B8C / 0x08BA6C60 / 0x08BA6E6C: the same four members plus the handler at +8, released through
+# 0x08AF75A0 (0x08B98B8C) or 0x08AF8AB0 (0x08BA6C60 / 0x08BA6E6C) when non-null; *a0 gets 0x08CBFBC8 / 0x08CC1768.
+0x08B98B8C reg:a0=struct:0x30 field:+0x8=ptr field:+0xC=ptr field:+0x14=ptr field:+0x20=ptr field:+0x28=ptr
+0x08BA6C60 reg:a0=struct:0x30 field:+0x8=ptr field:+0xC=ptr field:+0x14=ptr field:+0x20=ptr field:+0x28=ptr
+0x08BA6E6C reg:a0=struct:0x30 field:+0x8=ptr field:+0xC=ptr field:+0x14=ptr field:+0x20=ptr field:+0x28=ptr
+# sub-object the function works on (hit only if the arena slot behind +0 holds a small word), the sub-object's
+# +0x80 holds the virtual holder and its +0x78 the object asked in the tail. Everything read through those two is
+# followed as a pointer; 0x200 bytes keep the derived sub-object inside the same slot.
+0x08C70A50 reg:a0=struct:0x200 field:+0x0=ptr field:+0x78=ptr field:+0x80=ptr
+#
+# 0x0896F3B4: a0's flag word at +0x60 must have bit 2 set (andi 4) or the function returns 0 immediately; the rest
+# of the inputs come from the query object 0x08A76AA0 builds in the frame.
+0x0896F3B4 reg:a0=struct:0x64 field:+0x60=int:4..4
+#
+# 0x08C4E244: a0 is a typed value (tag word at +0, data pointer at +4 followed as a pointer), a1 is the output the
+# selected store writes. 0x08C4D2E4 is the same shape, but its a1 is the value byte and not dereferenced.
+0x08C4D2E4 reg:a0=struct:0x10 field:+0x0=int:0..16 field:+0x4=ptr
 # 0x089327DC: a0 is the object; the words at +0x28 / +0x2C go to 0x08936584 and only 0x089363FC (a global read) and
 # that call run before the halfword at +0 of the scratch block is read. a1 is not read by either callee.
 0x089327DC reg:a0=struct:48
