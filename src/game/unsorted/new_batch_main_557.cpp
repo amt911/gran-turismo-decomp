@@ -237,40 +237,6 @@ void func_0899FD68(Runtime &rt, AllegrexContext &ctx) {
 // the count at +0x10 is decremented and, when it reaches zero, the object's word +0xC goes into the first pool
 // (0x08BB1F48, its head at +0x34 sized 4) and the object's word +0xC is cleared, 0x08BB1FF0(object) runs, then the
 // object itself is linked into the second pool (sized 0x14).
-void func_08BB2340(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    if (begin == end) return;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = begin;  // s2
-    ctx.gpr[20] = end;    // s4
-    u32 cursor = begin;
-    do {
-        const u32 object = word(rt, cursor);  // s0
-        ctx.gpr[16] = object;
-        cursor += 4u;
-        ctx.gpr[18] = cursor;
-        if (object != 0u) {
-            const u32 count = word(rt, object + 0x10u) - 1u;
-            put(rt, object + 0x10u, count);
-            if (count == 0u) {
-                const u32 first = word(rt, object + 0xCu);  // s3
-                ctx.gpr[19] = first;
-                const u32 first_pool = call(rt, ctx, 0x08BB1F48u, {});
-                ctx.gpr[17] = first_pool;  // s1
-                const u32 head = pool_free_head(rt, ctx, first_pool, 4u, frame.at(0u));
-                if (first != 0u) link_into_pool(rt, head, first);
-                put(rt, object + 0xCu, 0u);  // the jal's delay slot, on both paths
-                call(rt, ctx, 0x08BB1FF0u, {object});
-                const u32 second_pool = call(rt, ctx, 0x08BB1F48u, {});
-                ctx.gpr[17] = second_pool;
-                const u32 second_head = pool_free_head(rt, ctx, second_pool, 0x14u, frame.at(0u));
-                if (object != 0u) link_into_pool(rt, second_head, object);
-            }
-        }
-    } while (cursor != end);
-}
 
 // 0x0887A28C (a0 = this, a1 = passed on): 0x08AB85F0(&local, a1) then 0x08AB856C(&local) twice (the last answer is the
 // count); with the local's word +0x10 positive, 0x08B62344(0x7C) answers a block that 0x0887FFBC gets with the count and
@@ -304,4 +270,3 @@ void func_08BB2340(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW557(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_557::name, gt::ReturnKind::kind)
 NEW557(0x0899FD68u, func_0899FD68, Word);
-NEW557(0x08BB2340u, func_08BB2340, Word);
