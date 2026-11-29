@@ -169,28 +169,6 @@ void string_of_float_getter(Runtime &rt, AllegrexContext &ctx, u32 producer, u32
 
 // func_088DA788(self->+4, first) answers the object whose byte at +0x198 gets bit 0 set (flag 0, answering the object)
 // or bit 1 set (flag set, queueing the 0x18-tagged record {second at +8, first at +0xC} to func_088936A4(self->+0x18)).
-void func_0888D82C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 object = call(rt, ctx, 0x088DA788u, {word(rt, self + 4u)});
-    u32 state = byte_u(rt, object + 0x198u);
-    if (flag == 0u) {
-        state |= 1u;
-        put8(rt, object + 0x198u, state);
-        ctx.gpr[3] = state;
-        ctx.gpr[2] = object;
-        return;
-    }
-    state |= 2u;
-    put8(rt, object + 0x198u, state);
-    put(rt, frame.at(0u), 0x18u);
-    put(rt, frame.at(8u), second);
-    put(rt, frame.at(0xCu), first);
-    call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0u)});
-}
 
 // ---- 0x088A2364 -----------------------------------------------------------------------------------------------------
 
@@ -227,4 +205,3 @@ void func_0888D82C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW531(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_531::name, gt::ReturnKind::kind)
-NEW531(0x0888D82Cu, func_0888D82C, Word);
