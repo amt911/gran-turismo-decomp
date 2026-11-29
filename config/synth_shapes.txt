@@ -934,6 +934,10 @@
 # release path needs real refcounted objects and the null path still writes the three vtables.
 0x08BC12AC reg:a0=struct:1024 field:+0xA0=int:0..0 field:+0x98=int:0..0 field:+0x8C=int:0..0 field:+0x84=int:0..0 field:+0x2C=int:0..0 field:+0x24=int:0..0
 
+# 0x08C670F8: `lw v1, 0x0(a1)` and the byte at +4 are copied into the local passed to 0x08C66DAC.
+0x08C670F8 reg:a1=struct:16
+# 0x08C67EE0: `lw v1, 0x0(a1)` and the byte at +4 are copied into the local passed to 0x08C67BD8.
+0x08C67EE0 reg:a1=struct:16
 # 0x08B30110: `lw 0xC(s0)` is the thread handle; negative answers it without any other access.
 0x08B30110 reg:a0=struct:16 field:+0xC=int:0xFFFFFFFF..0xFFFFFFFF
 # 0x08B1728C: the object's state runs to +0x19FC (real struct 0x1A00, capped at 1024).
