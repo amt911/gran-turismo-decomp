@@ -72,69 +72,6 @@ struct ScopedStackPointer {
 
 // --- 08BC1CB4: a container teardown that searches a list for the entry whose key matches the one in *a1, unlinks it,
 // releases the sub-list it owns, then releases the container itself.
-void func_08BC1CB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key_holder = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[22] = self;
-    ctx.gpr[16] = key_holder;
-    const u32 object = word(rt, self);
-    if (object == 0u) return;
-    call(rt, ctx, 0x08B34888u, {object + 0x6Cu});
-    const u32 owner = word(rt, self);
-    ctx.gpr[21] = owner;
-    const u32 head = owner + 0x98u;
-    ctx.gpr[19] = head;
-    const u32 first = word(rt, head);
-    if (first == head) {
-        call(rt, ctx, 0x08BBCFA0u, {self});
-        return;
-    }
-    const u32 key = word(rt, key_holder);
-    ctx.gpr[20] = key;
-    u32 target = head;
-    for (u32 node = first;;) {
-        ctx.gpr[18] = node;
-        const u32 item = word(rt, node + 8u);
-        const u32 item_key = word(rt, item - 0xCu);
-        const u32 key_value = word(rt, key - 0xCu);
-        ctx.gpr[17] = item_key;
-        ctx.gpr[16] = key_value;
-        const u32 result = call(rt, ctx, 0x08B36170u, {item, key, key_value < item_key ? key_value : item_key});
-        if (result == 0u && item_key == key_value) {
-            target = node;
-            break;
-        }
-        const u32 following = word(rt, node);
-        if (following == head) break;
-        node = following;
-    }
-    if (target != head) {
-        const u32 list = target + 0x18u;
-        u32 child = word(rt, list);
-        u32 previous = 0u;
-        ctx.gpr[18] = list;
-        put(rt, target + 0x14u, 0u);
-        while (child != 0u) {
-            const u32 following = word(rt, child + 4u);
-            put(rt, frame.at(8u), child);
-            put(rt, frame.at(0xCu), previous);
-            const GuestResult erased = call_guest(rt, ctx, 0x08BBD1B8u, {list, frame.at(8u)}, {});
-            ctx.gpr[2] = erased.v0;
-            ctx.gpr[3] = erased.v1;
-            put(rt, frame.at(0x10u), erased.v0);
-            put(rt, frame.at(0x14u), erased.v1);
-            put(rt, frame.at(0x20u), erased.v0);
-            put(rt, frame.at(0x24u), erased.v1);
-            call_indirect(rt, ctx, word(rt, word(rt, child) + 4u), {child});
-            ctx.gpr[2] = child;
-            previous = child;
-            child = following;
-        }
-    }
-    call(rt, ctx, 0x08BBCFA0u, {self});
-}
 
 // --- 0883F508: reserves `count` entries (a non-positive count is measured first), fills two alloca arrays through
 // 0x089304D0, then for each entry builds a temporary at the frame base, assigns it to the container's element and
@@ -240,4 +177,3 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW554(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_554::name, gt::ReturnKind::kind)
-NEW554(0x08BC1CB4u, func_08BC1CB4, Word);
