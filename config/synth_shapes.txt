@@ -938,6 +938,14 @@
 0x08C670F8 reg:a1=struct:16
 # 0x08C67EE0: `lw v1, 0x0(a1)` and the byte at +4 are copied into the local passed to 0x08C67BD8.
 0x08C67EE0 reg:a1=struct:16
+# 0x08B30110: `lw 0xC(s0)` is the thread handle; negative answers it without any other access.
+0x08B30110 reg:a0=struct:16 field:+0xC=int:0xFFFFFFFF..0xFFFFFFFF
+# 0x08B1728C: the object's state runs to +0x19FC (real struct 0x1A00, capped at 1024).
+0x08B1728C reg:a0=struct:1024
+# 0x08B62934: a0[4] and a0[8] (the object whose vtable slot +0x1C answers); a3[4], t1[4] and the record t3 are the others.
+0x08B62934 reg:a0=struct:16 field:+0x8=ptr
+# 0x0886A464: `lw $v0, 0x4($a0)` is the base the record (+0xC), the lock (+0x4210) and the 0x84-byte elements hang off.
+0x0886A464 reg:a0=struct:16 field:+0x4=ptr
 0x08BBB908 reg:a0=struct:16
 0x08C49930 reg:a0=struct:16
 0x08A8B36C reg:a3=struct:16 field:+0x0=ptr
