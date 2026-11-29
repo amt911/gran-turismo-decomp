@@ -148,13 +148,6 @@ void destroy_members_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u3
     tail_call(ctx, tail, {self});
 }
 
-void func_08BC1538(Runtime &rt, AllegrexContext &ctx) {
-    destroy_members_then_tail(rt, ctx, 0x08CC5200u, 0x08CC5220u, 0x08CC3000u, 0x08B64654u);
-}
-void func_08BD045C(Runtime &rt, AllegrexContext &ctx) { destroy_members(rt, ctx, 0x08CC53A0u, 0x08CC53C0u, 0x08CC3000u); }
-void func_08BD06E8(Runtime &rt, AllegrexContext &ctx) {
-    destroy_members_then_tail(rt, ctx, 0x08CC53A0u, 0x08CC53C0u, 0x08CC3000u, 0x08B64654u);
-}
 
 // ---- 0x08BD972C / 0x08BD99B4: destructor of a class with refcounted members and one plain buffer ----
 // vtable 0x08CC5608, then the members at 0x148, 0x140, 0x50, 0x48 and 0x3C released, and the pointer at 0x54 freed by
@@ -178,33 +171,11 @@ void destroy_members_bd(Runtime &rt, AllegrexContext &ctx, bool extra_call) {
     call(rt, ctx, 0x08BD7388u, {self});
     if (extra_call) call(rt, ctx, 0x08B64654u, {self});
 }
-void func_08BD972C(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, ctx, false); }
-void func_08BD99B4(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, ctx, true); }
 
 // ---- 0x08BE1AD4: destructor of a wider class, same intrusive-pointer members plus one COW string ----
 // vtable 0x08CC68D0, the member at 0x68 released, the buffer at 0x50 unshared (sentinel 0x08D75298), then the members at
 // 0x4C, 0x44 and 0x3C; the vtable moves to 0x08CC68F0, the member at 0x2C is released, 0x24 on its +8 count only, and
 // the final vtable 0x08CC3000 is stored; v0 ends as that address.
-void func_08BE1AD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    put(rt, self, 0x08CC68D0u);
-    release_object(rt, ctx, word(rt, self + 0x68u));
-    release_cow_buffer(rt, ctx, self + 0x50u, 0x08D75298u, 0x08B93554u, frame.at(0u));
-    release_object(rt, ctx, word(rt, self + 0x4Cu));
-    ctx.gpr[18] = self + 0x40u;
-    release_object(rt, ctx, word(rt, ctx.gpr[18] + 4u));
-    release_object(rt, ctx, word(rt, self + 0x3Cu));
-    put(rt, self, 0x08CC68F0u);
-    release_object(rt, ctx, word(rt, self + 0x2Cu));
-    release_object_second_count(rt, ctx, word(rt, self + 0x24u));
-    put(rt, self, 0x08CC3000u);
-    ctx.gpr[2] = 0x08CC3000u;
-}
 
 // ---- 0x08ACD5D4: one step of a loader state machine ----
 // a0 = the owner (its byte at +0x304 asks for the hurry-up path), a1 = the object. While the flag byte at object +0xE8
@@ -221,183 +192,13 @@ void func_08BE1AD4(Runtime &rt, AllegrexContext &ctx) {
 // replacement string (2 bytes), printable 0x20..0x7E is appended through 0x08B864EC when the capacity is short or the
 // limit positive, everything else is formatted by 0x08B3767C/0x08B35F60 and appended; 0x08BEED1C does the appending.
 // A closing 1-byte run ends it, the returned string is unshared (sentinel 0x08D74FD0, free 0x08B8542C), and v0 = a0.
-void func_08A6FDF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    SavedS4 saved4(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[17] = self;
-    const u32 method = word(rt, word(rt, source) + 0xCu);
-    call_indirect(rt, ctx, method, {frame.at(4u), source});
-    u32 data = word(rt, frame.at(4u));
-    call(rt, ctx, 0x08B85EB8u, {self, 0x08CB08BCu, frame.at(1u)});
-    for (;;) {
-        const u32 raw = rt.memory().load8(data);
-        if (raw == 0u) break;
-        const s32 character = static_cast<std::int8_t>(raw);
-        if (static_cast<u32>(character - 7) < 7u) {
-            u32 replacement = 0x08CB08D8u;
-            switch (character) {
-            case 7: replacement = 0x08CB08C0u; break;
-            case 8: replacement = 0x08CB08C4u; break;
-            case 9: replacement = 0x08CB08C8u; break;
-            case 10: replacement = 0x08CB08CCu; break;
-            case 11: replacement = 0x08CB08D0u; break;
-            case 12: replacement = 0x08CB08D4u; break;
-            case 13: replacement = 0x08CB08D8u; break;
-            default: break;
-            }
-            call(rt, ctx, 0x08BEED1Cu, {self, replacement, 2u});
-            data += 1u;
-            continue;
-        }
-        if (static_cast<u32>(character - 0x20) < 0x5Fu) {
-            const u32 header = word(rt, self) - 0xCu;
-            const u32 length = word(rt, header);
-            const u32 capacity = word(rt, header + 4u);
-            const u32 needed = length + 1u;
-            u32 index;
-            if (capacity < needed) {
-                call(rt, ctx, 0x08B864ECu, {self, needed});
-                index = word(rt, word(rt, self) - 0xCu);
-            } else if (static_cast<s32>(word(rt, header + 8u)) > 0) {
-                call(rt, ctx, 0x08B864ECu, {self, needed});
-                index = word(rt, word(rt, self) - 0xCu);
-            } else {
-                index = length;
-            }
-            const u32 buffer = word(rt, self);
-            rt.memory().store8(buffer + index, static_cast<u8>(character));
-            put(rt, buffer - 4u, 0u);
-            put(rt, buffer - 0xCu, needed);
-            rt.memory().store8(buffer + needed, 0u);
-            data += 1u;
-            continue;
-        }
-        call(rt, ctx, 0x08B3767Cu, {frame.at(8u), 0xAu, 0x08CB08DCu});
-        const u32 formatted = call(rt, ctx, 0x08B35F60u, {frame.at(8u)});
-        call(rt, ctx, 0x08BEED1Cu, {self, frame.at(8u), formatted});
-        data += 1u;
-    }
-    call(rt, ctx, 0x08BEED1Cu, {self, 0x08CB08BCu, 1u});
-    release_cow_buffer(rt, ctx, frame.at(4u), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
-    ctx.gpr[2] = self;
-}
 
 // ---- 0x08C789F4: read a run of bytes from a stream object into an 8-word result ----
 // a1 = stream (its +0x90 object's virtual +0x14 gives the count), a2/a3 the 64-bit offset so far and t0 a mode flag.
 // The 64-bit position is carried in (s2, s3) and passed to 0x08C77B74, which fills the stack result; v0 = a0.
-void func_08C789F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 stream = ctx.gpr[5];
-    const u32 low_arg = ctx.gpr[6];
-    const u32 high_arg = ctx.gpr[7];
-    const u32 mode = ctx.gpr[8];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    SavedS4 saved4(ctx);
-    SavedS5 saved5(ctx);
-    SavedS6 saved6(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[17] = out;
-    ctx.gpr[22] = mode;
-    ctx.gpr[21] = high_arg;
-    ctx.gpr[20] = low_arg;
-    ctx.gpr[16] = stream;
-    u32 count = 0u;
-    const u32 object = word(rt, stream + 0x90u);
-    if (object != 0u) {
-        const u32 got = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x14u), {object});
-        if (!(static_cast<s32>(got) < 0)) count = got;
-    }
-    put(rt, out + 4u, 0xFFFFFFFFu);
-    put(rt, out + 0u, 0xFFFFFFFFu);
-    put(rt, out + 8u, 0u);
-    put(rt, out + 0xCu, 0u);
-    put(rt, out + 0x10u, 0u);
-    put(rt, out + 0x14u, 0u);
-    put(rt, out + 0x18u, 0u);
-    put(rt, out + 0x1Cu, 0u);
-    const u32 any_32 = (low_arg | high_arg) != 0u ? 1u : 0u;
-    const u32 empty = static_cast<s32>(count) < 1 ? 1u : 0u;
-    const u32 stop = empty & any_32;
-    const u64 product = static_cast<u64>(low_arg) * static_cast<u64>(count);
-    if (call(rt, ctx, 0x08B61534u, {stream + 0x24u}) == 0u) {
-        ctx.gpr[2] = out;
-        return;
-    }
-    if (stop != 0u) {
-        ctx.gpr[2] = out;
-        return;
-    }
-    if (rt.memory().load8(stream + 0x8Cu) != 0u) {
-        const u32 moved = word(rt, stream + 8u) ^ word(rt, stream + 4u);
-        const u32 updated = (moved != 0u ? 1u : 0u) + word(rt, stream + 0x84u);
-        put(rt, stream + 4u, word(rt, stream + 0x78u));
-        put(rt, stream + 8u, updated);
-        put(rt, stream + 0xCu, word(rt, stream + 0x88u));
-        put(rt, stream + 0x84u, updated);
-        rt.memory().store8(stream + 0x8Cu, 0u);
-    }
-    u32 position_low = static_cast<u32>(product);
-    u32 position_high = static_cast<u32>(product >> 32) +
-                        static_cast<u32>(mul32(static_cast<s32>(low_arg), static_cast<s32>(count) >> 31)) +
-                        static_cast<u32>(mul32(static_cast<s32>(count), static_cast<s32>(high_arg)));
-    const u32 six_words[6] = {word(rt, stream + 0x30u), word(rt, stream + 0x34u), word(rt, stream + 0x38u),
-                              word(rt, stream + 0x3Cu), word(rt, stream + 0x40u), word(rt, stream + 0x44u)};
-    for (u32 i = 0; i < 6u; ++i) put(rt, frame.at(4u * i), six_words[i]);
-    if (rt.memory().load8(stream + 0x81u) != 0u && mode == 1u) {
-        const u32 object_again = word(rt, stream + 0x90u);
-        if (call_indirect(rt, ctx, word(rt, word(rt, object_again) + 0x18u), {object_again}) != 0u) {
-            const u32 delta = word(rt, stream + 8u) - word(rt, stream + 0xCu);
-            const u32 sum = position_low + delta;
-            const u32 carry = sum < position_low ? 1u : 0u;
-            position_high = position_high + static_cast<u32>(static_cast<s32>(delta) >> 31) + carry;
-            position_low = sum;
-        } else {
-            const u32 object_third = word(rt, stream + 0x90u);
-            const u32 size = word(rt, stream + 8u) - word(rt, stream + 4u);
-            const u32 read = call_indirect(rt, ctx, word(rt, word(rt, object_third) + 0x1Cu),
-                                          {object_third, stream + 0x60u, word(rt, stream + 0x94u),
-                                           word(rt, stream + 0x9Cu), size});
-            const u32 base = word(rt, stream + 0x94u) + read - word(rt, stream + 0xA0u);
-            const u32 sum = position_low + base;
-            const u32 carry = sum < position_low ? 1u : 0u;
-            position_high = position_high + static_cast<u32>(static_cast<s32>(base) >> 31) + carry;
-            position_low = sum;
-            const u32 next_words[6] = {word(rt, stream + 0x60u), word(rt, stream + 0x64u), word(rt, stream + 0x68u),
-                                       word(rt, stream + 0x6Cu), word(rt, stream + 0x70u), word(rt, stream + 0x74u)};
-            for (u32 i = 0; i < 6u; ++i) put(rt, frame.at(4u * i), next_words[i]);
-        }
-    }
-    call(rt, ctx, 0x08C77B74u, {frame.at(0x20u), stream, position_low, position_high, mode, frame.at(0u)});
-    put(rt, out + 4u, word(rt, frame.at(0x24u)));
-    put(rt, out + 0u, word(rt, frame.at(0x20u)));
-    put(rt, out + 8u, word(rt, frame.at(0x28u)));
-    put(rt, out + 0xCu, word(rt, frame.at(0x2Cu)));
-    put(rt, out + 0x10u, word(rt, frame.at(0x30u)));
-    put(rt, out + 0x14u, word(rt, frame.at(0x34u)));
-    put(rt, out + 0x18u, word(rt, frame.at(0x38u)));
-    put(rt, out + 0x1Cu, word(rt, frame.at(0x3Cu)));
-    ctx.gpr[2] = out;
-}
 
 } // namespace
 } // namespace new_batch_main_702
 } // namespace gt::game
 
 #define NEW702(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_702::name, gt::ReturnKind::kind)
-NEW702(0x08A6FDF0u, func_08A6FDF0, Word);
-NEW702(0x08BC1538u, func_08BC1538, Word);
-NEW702(0x08BD045Cu, func_08BD045C, Word);
-NEW702(0x08BD06E8u, func_08BD06E8, Word);
-NEW702(0x08BD972Cu, func_08BD972C, Word);
-NEW702(0x08BD99B4u, func_08BD99B4, Word);
-NEW702(0x08BE1AD4u, func_08BE1AD4, Word);
-NEW702(0x08C789F4u, func_08C789F4, Word);
