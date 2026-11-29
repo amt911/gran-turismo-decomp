@@ -3986,3 +3986,37 @@
 0x08896AA0 reg:a0=struct:256 field:+0xD0=ptr field:+0xD4=ptr field:+0x8C=ptr field:+0x90=ptr
 0x08987BE0 reg:a1=struct:8
 0x088EF110 reg:a0=struct:16
+0x089F0E60 reg:a1=struct:16 field:+0x0=ptr
+0x089F7D44 reg:a1=struct:16 field:+0x0=ptr
+0x08A01220 reg:a1=struct:16 field:+0x0=ptr
+0x08A03C14 reg:a1=struct:16 field:+0x0=ptr
+0x08A0BD6C reg:a1=struct:16 field:+0x0=ptr
+0x08A144F8 reg:a1=struct:16 field:+0x0=ptr
+0x08A216E0 reg:a1=struct:16 field:+0x0=ptr
+0x08A23D0C reg:a1=struct:16 field:+0x0=ptr
+0x08A2D1C0 reg:a1=struct:16 field:+0x0=ptr
+0x08A35374 reg:a1=struct:16 field:+0x0=ptr
+0x08A36F04 reg:a1=struct:16 field:+0x0=ptr
+0x08A377FC reg:a1=struct:16 field:+0x0=ptr
+0x08A37F20 reg:a1=struct:16 field:+0x0=ptr
+0x08977EE8 reg:a1=struct:16 field:+0x0=ptr
+0x0897DA38 reg:a1=struct:16 field:+0x0=ptr
+0x0898E058 reg:a1=struct:16 field:+0x0=ptr
+0x089938BC reg:a1=struct:16 field:+0x0=ptr
+0x089945F4 reg:a1=struct:16 field:+0x0=ptr
+0x08999904 reg:a1=struct:16 field:+0x0=ptr
+0x0899C3E8 reg:a1=struct:16 field:+0x0=ptr
+0x089A2898 reg:a1=struct:16 field:+0x0=ptr
+0x089A31E0 reg:a1=struct:16 field:+0x0=ptr
+0x089A6BB4 reg:a1=struct:16 field:+0x0=ptr
+0x089AB66C reg:a1=struct:16 field:+0x0=ptr
+0x089B53E0 reg:a1=struct:16 field:+0x0=ptr
+0x089BB290 reg:a1=struct:16 field:+0x0=ptr
+0x089BED34 reg:a1=struct:16 field:+0x0=ptr
+0x089C58D0 reg:a1=struct:16 field:+0x0=ptr
+0x089CD4F4 reg:a1=struct:16 field:+0x0=ptr
+0x089DB29C reg:a1=struct:16 field:+0x0=ptr
+# 0x0886C0C4: word(a0+4) is the object whose +0x6C is read (nested pointer).
+0x0886C0C4 reg:a0=struct:32 field:+0x4=ptr
+# 0x08A8E1A4: word(a0+0x50) is stored; word(a0+0x60) is a holder whose +8 is incremented.
+0x08A8E1A4 reg:a0=struct:128 field:+0x50=int:0..1000 field:+0x60=ptr
