@@ -46,82 +46,8 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 //   0x08B92B58 copies the head and the tail around it, 0x08B92B90 constructs the inserted run, 0x08B8E584
 //   destroys the old range, 0x08B35254 frees it; v0 = end_of_storage = buffer + bytes.
 // v0 is left untouched (the caller's) when count is 0, as in the asm.
-void func_08B931BC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 vector = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    if (count == 0u) return;
-    put(rt, frame.at(0x20), count);
-
-    const u32 end = word(rt, vector + 4u);
-    const u32 storage = word(rt, vector + 8u);
-    const u32 room = static_cast<u32>(static_cast<s32>(storage - end) >> 3);
-    if (room < count) {
-        const u32 begin = word(rt, vector);
-        const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
-        put(rt, frame.at(8), size);
-        if (0x1FFFFFFFu - size < count) call(rt, ctx, 0x08B5ADDCu, {0x08C9F600u});
-        const u32 grown_by = size < count ? size : count;
-        const u32 total = size + grown_by;
-        u32 bytes = 0u;
-        u32 buffer = 0u;
-        if (total < size) {
-            bytes = 0xFFFFFFF8u;
-            buffer = call(rt, ctx, 0x08B35DA0u, {bytes});
-        } else if (total != 0u) {
-            bytes = total << 3;
-            buffer = call(rt, ctx, 0x08B35DA0u, {bytes});
-        }
-        const u32 head = call(rt, ctx, 0x08B92B58u, {word(rt, vector), position, buffer, frame.at(3)});
-        call(rt, ctx, 0x08B92B90u, {head, count, value, frame.at(2)});
-        const u32 tail = call(rt, ctx, 0x08B92B58u,
-                              {position, word(rt, vector + 4u), head + (count << 3), frame.at(1)});
-        call(rt, ctx, 0x08B8E584u, {word(rt, vector), word(rt, vector + 4u), frame.at(0)});
-        const u32 old = word(rt, vector);
-        const u32 new_storage = buffer + bytes;
-        if (old != 0u) call(rt, ctx, 0x08B35254u, {old});
-        put(rt, vector + 8u, new_storage);
-        put(rt, vector + 4u, tail);
-        put(rt, vector, buffer);
-        ctx.gpr[2] = new_storage;
-        return;
-    }
-
-    const u32 after = static_cast<u32>(static_cast<s32>(end - position) >> 3);
-    put(rt, frame.at(0xCu), word(rt, value));
-    put(rt, frame.at(0x10), word(rt, value + 4u));
-    if (count < after) {
-        call(rt, ctx, 0x08B8E770u, {end - (count << 3), end, end, frame.at(6)});
-        const u32 copies = word(rt, frame.at(0x20));
-        const u32 moved = end - (copies << 3);
-        const s32 items = static_cast<s32>(moved - position) >> 3;
-        put(rt, vector + 4u, word(rt, vector + 4u) + (copies << 3));
-        u32 destination = end;
-        u32 source = moved;
-        for (s32 done = 0; done < items; ++done) {
-            const u32 low = word(rt, source - 8u);
-            const u32 high = word(rt, source - 4u);
-            destination -= 8u;
-            source -= 8u;
-            put(rt, destination, low);
-            put(rt, destination + 4u, high);
-        }
-        call(rt, ctx, 0x08B92974u, {position, position + (copies << 3), frame.at(0xCu)});
-        return;
-    }
-
-    call(rt, ctx, 0x08B92BF8u, {end, count - after, frame.at(0xCu), frame.at(5)});
-    const u32 new_end = word(rt, vector + 4u) + ((word(rt, frame.at(0x20)) - after) << 3);
-    put(rt, vector + 4u, new_end);
-    call(rt, ctx, 0x08B92BC0u, {position, end, new_end, frame.at(4)});
-    put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));
-    call(rt, ctx, 0x08B92974u, {position, end, frame.at(0xCu)});
-}
 } // namespace
 } // namespace new_batch_main_704
 } // namespace gt::game
 
 #define NEW704(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_704::name, gt::ReturnKind::kind)
-NEW704(0x08B931BCu, func_08B931BC, Word);
