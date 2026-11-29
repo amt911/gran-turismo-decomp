@@ -194,38 +194,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 // (a0 = vector of 0x30-byte elements, a1 = position, a2 = the element source): appends through 0x08BED390 unless the vector
 // has room and the position is the end, in which case it copies the 0x30 bytes (vtable 0x08CCDE00, words +4/+8, floats
 // +0xC..+0x2C) at the end and advances it. v0 = begin + index * 0x30 (index from the position).
-void func_08BED6FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 element = ctx.gpr[6];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 index = sra(position - word(rt, self), 4) * 0xAAAAAAABu;
-    ctx.gpr[17] = index;
-    const u32 end = word(rt, self + 4u);
-    const u32 capacity = word(rt, self + 8u);
-    if (end != capacity && position == end) {
-        if (end != 0u) {
-            put(rt, end + 4u, word(rt, element + 4u));
-            put(rt, end + 8u, word(rt, element + 8u));
-            put_float(rt, end + 0xCu, float_at(rt, element + 0xCu));
-            put_float(rt, end + 0x10u, float_at(rt, element + 0x10u));
-            put_float(rt, end + 0x14u, float_at(rt, element + 0x14u));
-            put_float(rt, end + 0x18u, float_at(rt, element + 0x18u));
-            put_float(rt, end + 0x1Cu, float_at(rt, element + 0x1Cu));
-            put(rt, end, 0x08CCDE00u);
-            put_float(rt, end + 0x20u, float_at(rt, element + 0x20u));
-            put_float(rt, end + 0x24u, float_at(rt, element + 0x24u));
-            put_float(rt, end + 0x28u, float_at(rt, element + 0x28u));
-            put_float(rt, end + 0x2Cu, float_at(rt, element + 0x2Cu));
-        }
-        put(rt, self + 4u, end + 0x30u);
-    } else {
-        call(rt, ctx, 0x08BED390u, {self, position, element, capacity});
-    }
-    ctx.gpr[2] = word(rt, self) + index * 0x30u;
-}
 
 // --- 0x08BE81A0 ---
 // (a0 = self, a1 = index): builds the 0x50-byte default element at sp (vtable 0x08CCFF88, eight 1.0 floats, -1 at +0x30
@@ -257,39 +225,6 @@ void func_08BED6FC(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C46184, then walks the records of the block at word(self+0xD8) + index*0x200 + 0x80: each one's key
 // (0x08C45D84/0x08C45F1C) is written into the destination at 0x10-byte steps (0x08C46A5C(destination, lo, hi)).
 // v0 = the record's 4-bit count.
-void func_08B0066C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 destination = ctx.gpr[5];
-    const u32 index = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 argument = ctx.gpr[8];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    ctx.gpr[18] = destination;
-    ctx.gpr[17] = self;
-    const GuestResult key = call_result(rt, ctx, 0x08C45F08u, {second, argument});
-    put(rt, frame.at(0x60u), key.v0);
-    put(rt, frame.at(0x64u), key.v1);
-    put(rt, frame.at(0xCu), key.v0);
-    put(rt, frame.at(0x10u), key.v1);
-    call(rt, ctx, 0x08C46184u, {frame.at(0x14u), key.v0, key.v1});
-    const u32 record = word(rt, self + 0xD8u) + (index << 9) + 0x80u;
-    ctx.gpr[16] = record;
-    const u32 end = record + extract(word(rt, record + 0x1FCu), 8, 4) * 16u;
-    put(rt, frame.at(0u), record);
-    while (word(rt, frame.at(0u)) != end) {
-        const GuestResult item = call_result(rt, ctx, 0x08C45D84u, {frame.at(0u)});
-        const GuestResult copy = call_result(rt, ctx, 0x08C45F1Cu, {frame.at(0x14u), item.v0});
-        put(rt, frame.at(4u), copy.v0);
-        put(rt, frame.at(8u), copy.v1);
-        put(rt, frame.at(0x60u), copy.v0);
-        put(rt, frame.at(0x64u), copy.v1);
-        call(rt, ctx, 0x08C46A5Cu, {destination, copy.v0, copy.v1});
-        destination += 0x10u;
-        put(rt, frame.at(0u), word(rt, frame.at(0u)) + 0x10u);
-    }
-    ctx.gpr[2] = extract(word(rt, record + 0x1FCu), 8, 4);
-}
 
 // --- 0x08B15268 ---
 // (a0 = output struct, a1, a2 = holder): starts the holder's +0x50 handle (0x08B0CE58), fills the 0x3C-byte block at sp+0x40
@@ -352,5 +287,3 @@ void lookup_pair_text(Runtime &rt, AllegrexContext &ctx, u32 start) {
 } // namespace gt::game
 
 #define NEW544(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_544::name, gt::ReturnKind::kind)
-NEW544(0x08BED6FCu, func_08BED6FC, Word);
-NEW544(0x08B0066Cu, func_08B0066C, Word);
