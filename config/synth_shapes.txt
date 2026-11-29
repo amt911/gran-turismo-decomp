@@ -939,6 +939,19 @@
 0x08B0066C reg:a0=struct:0xE0 field:+0xD8=ptr
 # 0x08867150: `lwc1 0x0/0x4/0x8(a2)` is the source vector of three floats (one 16-byte slot).
 0x08867150 reg:a2=struct:16
+# 0x0886BFC0: lw a0,0x4(a0) is the member whose word +0x158 is tested and set to 5.
+0x0886BFC0 reg:a0=struct:8 field:+0x4=ptr
+# 0x0888EA68: lbu 0x1D4(a0) gates it; lw 0x184(a0) is the block released at the end (0x1D4 + 1 -> 0x1D8).
+0x0888EA68 reg:a0=struct:480 field:+0x184=ptr
+# 0x08AC800C: a1 is the name 0x08B7C830 copies up to 0x3FF bytes from.
+0x08AC800C reg:a1=struct:1024
+# 0x08AF8AB0: lw 0x38(a0) records / lw 0xA8(a0) table, lw 0x48 / 0x4C released, the u16 count at +0x14.
+0x08AF8AB0 reg:a0=struct:176 field:+0x38=ptr field:+0x48=ptr field:+0x4C=ptr field:+0xA8=ptr field:+0x14=int:0..2
+# 0x08BF7448 / 0x08C016FC: lw a0,0x0(a3) is the member compared through its header at -0xC.
+0x08BF7448 reg:a3=struct:16 field:+0x0=ptr
+0x08C016FC reg:a3=struct:16 field:+0x0=ptr
+# 0x08C5477C: lw 0x7C(a0) is the object holding the 256-byte table at +0x1D (0x7C + 4 -> 0x80).
+0x08C5477C reg:a0=struct:128 field:+0x7C=ptr
 # 0x08AA6908: a1 is the source string object 0x08AA65E4 copies.
 0x08AA6908 reg:a1=struct:16
 0x08A738A8 reg:a3=struct:16 field:+0x0=ptr
@@ -1131,6 +1144,15 @@
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
 
+# 0x08C2605C / 0x08C27F70: a1 is the list node copied: +0 the key word, +0x10 / +0x14 the two members copied with
+# 0x08A6972C / the second copy function, +8 the sibling chain and +0xC the child chain. Both links are pinned to 0 (a
+# one-node list) so a random arena graph cannot turn the recursive walk into a cycle.
+0x08C2605C reg:a1=struct:0x18 field:+0x8=int:0..0 field:+0xC=int:0..0
+0x08C27F70 reg:a1=struct:0x18 field:+0x8=int:0..0 field:+0xC=int:0..0
+# 0x088EAC34: a0's word at +0xA8 is the interface object handed to the 0x08B08A88 family and +0x538 is the manager whose
+# vtable slot +0x9C / +0x28 answers. 0x538 + 4 is past the 1024-byte cap, so only the head of the object is shaped.
+0x088EAC34 reg:a0=struct:0x400
+0x08BD5108 reg:a0=struct:0x14 field:+0x10=ptr
 0x08C39670 reg:a2=struct:16
 0x08C3AC60 reg:a2=struct:16
 # 0x08873260: `lw a3,0x5C(a0)` is the command block whose +0x100 / +0x10C / +0x120 words are written.
@@ -3263,6 +3285,15 @@
 #   called first always, so a0 is shaped with its vtable word at +0 (a1 gets an arena pointer from the generator).
 0x089BA420 reg:a0=struct:4 field:+0x0=ptr
 
+# 0x088BDA50: `lw v0, 0x0(a0)` is the vtable called through +0x14 (a0 stays class-matched); a3's word is the holder
+# block whose float at +0x1360 is the second call's f12.
+0x088BDA50 reg:a3=struct:16 field:+0x0=ptr
+# 0x088FB728: a0 is the box, read as three floats from +0 walking +4 per axis (maximum at +0xC); a1 / a2 are the
+# near / far outputs 0x088FB274 writes three floats to, a3 the point and t0 the direction (arrays of the same shape).
+0x088FB728 reg:a0=struct:16
+# 0x088890AC: `lw v1, 0x0(a0)` is the vtable whose +0x28 / +0x30 take (sp, this, index) and answer the two objects the
+# body releases.
+0x088890AC reg:a0=struct:1024 field:+0x0=ptr
 # Synthetic input shapes for batch main-2498 (one line per address, asm evidence in the comment above).
 # 0x088D0DC4: the byte at +0 of a3 (holder) gates the whole body (`lbu v0, 0x0(a3)` / `beqz`), so a3 must be a pointer;
 # the byte is 0 or 1 so both the early return (v0 = that byte) and the full body are exercised.
@@ -3566,11 +3597,9 @@
 # word; the four-slot object arrays at +0x118..+0x158 carry their own vtables (real size 0x340, capped at 1024).
 0x088A48C8 reg:a0=struct:1024 field:+0x270=ptr field:+0x274=ptr field:+0x32C=ptr field:+0x330=int:0..2 field:+0x338=ptr field:+0x33C=ptr
 # 0x088FB728: a0 (= first) is walked as three floats, +4 per entry; a3 and t0 are arrays of the same shape (one reg only).
-0x088FB728 reg:a0=struct:16
 # 0 and 0xFFFF) and writes the fixed tables at 0x08CE6E10 / 0x08CE6E38, so it needs no shape.
 # 0x088BDA50: `lw v0, 0x0(a0)` is the vtable called through +0x14 (a0 stays class-matched); a3's word is the holder whose
 # float at +0x1360 is the step, so a3 is the generated struct.
-0x088BDA50 reg:a3=struct:16 field:+0x0=ptr
 # 0x088F05BC: the seven pointers at +4..+0x1C are null-checked, +0xCC is the record table base, +0xD4 the byte table
 # added to each index, and +0x24 / +0xE8 gate the walk; real struct 0xF0, capped at 256.
 0x088F05BC reg:a0=struct:256 field:+0x4=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0xCC=ptr field:+0xD4=ptr
@@ -3584,7 +3613,6 @@
 # 0x08817C2C: word(a0 + 8) scales the 0x94-byte target inside this; word(a1 + 4) is the signed count read up to 100 times.
 # 0x08832E2C: word(a3) is the object whose virtual +0x3C is asked; a1 is the name 0x088297A8 parses.
 # 0x088890AC: a0's vtable slots 0x28/0x30 take (this + 0, this, index) and answer the two objects released.
-0x088890AC reg:a0=struct:1024 field:+0x0=ptr
 # 0x08B40514: this's word +0xB0 is the object asked through virtual +0x54; a1 is the record copied from +5 and +0x25.
 # 0x08B42E74: this's virtual +0x98 and container +0x154; a6 (t2) is the record 0x08B79A88 fills behind the block.
 # 0x08C70FE8 / 0x08C71544 / 0x08C717C8 / 0x08C71D00: this's vptr at +0 derives the object at +0x80 whose virtual is asked.
