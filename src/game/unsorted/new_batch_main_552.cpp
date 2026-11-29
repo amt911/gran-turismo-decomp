@@ -311,42 +311,6 @@ u32 clone_nodes_08C2605C(Runtime &rt, AllegrexContext &ctx, u32 node, u32 value)
 // Then the +0x28 virtual of the 0x538 object's vtable runs with (0x538 object, sp, word(this + 0xA8), word(0xA8)'s
 // 0x08B08AC0 answer, the 0x088D4808 answer, flag); when it answers nonzero the words at this + 0x560..0x574 are cleared.
 // Answers 1 or 0.
-void func_088EAC34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u});
-    GuestFrame frame(ctx, 0x260u);
-    const u32 manager = word(rt, self + 0x538u);
-    const u32 accepted = call_virtual(rt, ctx, manager, 0x9Cu, {manager}).v0;
-    u32 result = 0u;
-    if (accepted != 0u) {
-        call_set(rt, ctx, 0x08B36018u, {frame.at(0u), 0u, 0x234u});
-        call_set(rt, ctx, 0x08B08A88u, {word(rt, self + 0xA8u)});
-        const u32 first = call_set_value(rt, ctx, 0x08B089F8u, {word(rt, self + 0xA8u)});
-        put(rt, frame.at(0u), first);
-        put8(rt, frame.at(4u), first);
-        call_set(rt, ctx, 0x08B7C830u, {frame.at(5u), 0x08C89F2Cu, 0x20u});
-        const u32 shared = call_set_value(rt, ctx, 0x088D4808u, {});
-        const u32 second = call_set_value(rt, ctx, 0x08B08AC0u, {word(rt, self + 0xA8u)});
-        call_set(rt, ctx, 0x08B79A88u, {frame.at(0x25u), second, shared});
-        put(rt, frame.at(0x228u), shared);
-        const u32 third = call_set_value(rt, ctx, 0x08B08A70u, {word(rt, self + 0xA8u)});
-        rt.memory().store16(frame.at(0x22Cu), static_cast<std::uint16_t>(third));
-        put(rt, frame.at(0x230u), self);
-        const u32 owner = word(rt, self + 0xA8u);
-        const u32 handler = call_virtual(rt, ctx, manager, 0x28u,
-                                         {manager, frame.at(0u), owner, second, shared, flag}).v0;
-        if (handler != 0u) {
-            put(rt, self + 0x574u, 0u);
-            put(rt, self + 0x560u, 0u);
-            put(rt, self + 0x564u, 0u);
-            put(rt, self + 0x568u, 0u);
-            put(rt, self + 0x570u, 0u);
-            result = 1u;
-        }
-    }
-    ctx.gpr[2] = result;
-}
 
 // 0x08978248 (a0 = a scratch object, a1 = a scene, a2 = a count, a3 = a four-pointer block, f12 = a value): when a2 is
 // below 4 only the destructor of the scratch object at sp runs (0x08A5B9EC). Otherwise the object 0x08978000 left at sp is
@@ -358,4 +322,3 @@ void func_088EAC34(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW552(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_552::name, gt::ReturnKind::kind)
-NEW552(0x088EAC34u, func_088EAC34, Word);
