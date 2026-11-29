@@ -3996,6 +3996,20 @@
 0x08896AA0 reg:a0=struct:256 field:+0xD0=ptr field:+0xD4=ptr field:+0x8C=ptr field:+0x90=ptr
 0x08987BE0 reg:a1=struct:8
 0x088EF110 reg:a0=struct:16
+0x08881CA4 reg:a0=struct:0x20 field:+0xC=ptr
+# Input shapes for main-session batch 1570 (2026-11-26). Global-only readers (0x08B0D0C8..0x08B0D414 family, 0x08AB97E0 read the
+# lists at 0x08D7734C / 0x08D7717C) get no line: a global is not expressible as a shape.
+0x08AE0DF8 reg:a0=struct:16
+0x08B1E998 reg:a0=struct:16 field:+0x0=ptr field:+0x8=ptr
+0x089659E0 reg:a0=struct:48
+0x0896A040 reg:a0=struct:256 field:+0x0=ptr field:+0xF4=ptr
+0x0896A300 reg:a0=struct:256 field:+0x0=ptr field:+0xF4=ptr
+0x0899360C reg:a0=struct:512 field:+0x144=ptr
+0x08999970 reg:a0=struct:512 field:+0x138=ptr
+0x08A4FD54 reg:a0=struct:16 field:+0x0=ptr
+0x08A61D78 reg:a0=struct:128 field:+0x34=ptr field:+0x38=int:0..4096
+0x08A9DD70 reg:a0=struct:16
+0x08AB8AA0 reg:a0=struct:16
 0x089F0E60 reg:a1=struct:16 field:+0x0=ptr
 0x089F7D44 reg:a1=struct:16 field:+0x0=ptr
 0x08A01220 reg:a1=struct:16 field:+0x0=ptr
