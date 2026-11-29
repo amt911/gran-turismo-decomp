@@ -54,50 +54,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
 // (0x08B344E0 lock, 0x08B79A88 accumulate, 0x08B24A60 consume) twice per pass and drains the deferred callbacks at
 // sp+0/sp+4; finally 0x08C3C518(scratch) releases the block. The second 0x08B79A88 call of the body gets its arguments
 // in the opposite order from the first (a0 = the product, a1 = sp), exactly as the asm builds them.
-void func_08ABD44C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 scratch = frame.at(8u);
-    const u32 matrix = frame.at(0x24u);
-    for (u32 offset = 0u; offset < 0x20u; offset += 8u) {
-        put(rt, matrix + offset, 0u);
-        put(rt, matrix + offset + 4u, 0u);
-    }
-    call_set(rt, ctx, 0x08C3C4E0u, {scratch, matrix, 4u});
-    const u32 list = self + 0x20u;
-    if (word(rt, list + 0xCu) != 0u) {
-        const u32 lock = self + 0x3Cu;
-        do {
-            put(rt, frame.at(0u), 0u);
-            put(rt, frame.at(4u), 0u);
-            call_set(rt, ctx, 0x08B344E0u, {lock});
-            const u32 a = word(rt, list + 0x10u);
-            const u32 b = word(rt, list + 8u);
-            const u32 c = word(rt, list + 0x14u);
-            call_set(rt, ctx, 0x08B79A88u, {frame.at(0u), a + b * c, c});
-            call_set(rt, ctx, 0x08B24A60u, {list, 1u});
-            call_set(rt, ctx, 0x08B3457Cu, {lock});
-            const u32 low = word(rt, frame.at(0x18u));
-            const u32 high = word(rt, frame.at(0x1Cu));
-            const u32 value = word(rt, frame.at(0xCu));
-            call_set(rt, ctx, 0x08B79A88u, {low + value * high, frame.at(0u), high});
-            call_set(rt, ctx, 0x08B24A8Cu, {scratch, 1u});
-        } while (word(rt, list + 0xCu) != 0u);
-    }
-    while (word(rt, frame.at(0x14u)) != 0u) {
-        const u32 low = word(rt, frame.at(0x18u));
-        const u32 high = word(rt, frame.at(0x1Cu));
-        const u32 value = word(rt, frame.at(0x10u));
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        call_set(rt, ctx, 0x08B79A88u, {frame.at(0u), low + value * high, high});
-        call_set(rt, ctx, 0x08B24A60u, {scratch, 1u});
-        const u32 callback = word(rt, frame.at(0u));
-        if (callback == 0u) continue;
-        call_indirect(rt, ctx, callback, {word(rt, frame.at(4u))});
-    }
-    call_set(rt, ctx, 0x08C3C518u, {scratch});
-}
 
 // 0x08AC6FE0 (a0 = object, a1 / a2 = the two arguments of 0x08C7AB50): takes the lock 0x08B344E0(object), sets the
 // byte at +0x28, opens 0x08C7AB50(a1, a2) into +0x2C, checks it through 0x08C7AB80, reads one word (0x08C7AB68) whose
@@ -172,8 +128,6 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 }
 
 void func_08B948FC(Runtime &rt, AllegrexContext &ctx) { tree_lookup(rt, ctx, 0x08B947FCu); }
-void func_08BF6F58(Runtime &rt, AllegrexContext &ctx) { tree_lookup(rt, ctx, 0x08BF6E48u); }
-void func_08C334A0(Runtime &rt, AllegrexContext &ctx) { tree_lookup(rt, ctx, 0x08C333A0u); }
 
 // The record copy the three members below repeat (byte-identical bodies): a0 = first source record, a1 = one past the
 // last, a2 = destination (each record is 0x1C bytes: a word, then two 16-bit vectors at +4 and +0x10 with begin / end /
@@ -279,7 +233,4 @@ void assign_counted_range(Runtime &rt, AllegrexContext &ctx, u32 finalizer) {
 } // namespace gt::game
 
 #define NEW556(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_556::name, gt::ReturnKind::kind)
-NEW556(0x08ABD44Cu, func_08ABD44C, Word);
 NEW556(0x08B948FCu, func_08B948FC, DoubleWord);
-NEW556(0x08BF6F58u, func_08BF6F58, DoubleWord);
-NEW556(0x08C334A0u, func_08C334A0, DoubleWord);
