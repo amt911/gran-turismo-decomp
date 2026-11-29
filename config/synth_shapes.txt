@@ -945,6 +945,12 @@
 # 0x088EBAC8: word(self+0x538) is the device called through slots 0xD4/0xD8/0xF8; the flag byte is +0x521.
 # 0x08908F70: the count is the half at +4 and the entries live at word(self+0x24), 0x10 bytes each.
 0x08908F70 reg:a0=struct:64 field:+0x24=ptr
+# 0x08C670F8: `lw v1, 0x0(a1)` and the byte at +4 are copied into the local passed to 0x08C66DAC.
+0x08C670F8 reg:a1=struct:16
+# 0x08C67EE0: `lw v1, 0x0(a1)` and the byte at +4 are copied into the local passed to 0x08C67BD8.
+0x08C67EE0 reg:a1=struct:16
+# 0x08B30110: `lw 0xC(s0)` is the thread handle; negative answers it without any other access.
+0x08B30110 reg:a0=struct:16 field:+0xC=int:0xFFFFFFFF..0xFFFFFFFF
 # 0x08B1728C: the object's state runs to +0x19FC (real struct 0x1A00, capped at 1024).
 0x08B1728C reg:a0=struct:1024
 # 0x08B62934: a0[4] and a0[8] (the object whose vtable slot +0x1C answers); a3[4], t1[4] and the record t3 are the others.
