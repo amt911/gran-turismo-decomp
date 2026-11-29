@@ -937,6 +937,11 @@
 0x08B2BB74 reg:a0=struct:1024 field:+0x44=ptr field:+0x2C=ptr field:+0x48=int:1..1
 0x08BAAAE0 reg:a0=struct:1024
 0x08BDEE7C reg:a0=struct:16 field:+0x0=ptr
+# 0x08B0066C: `lw v1,0xD8(a0)` is the record block; its records start at +0x80 and their count is the 4-bit field of +0x1FC
+# (0xD8 + 4 -> 0xDC -> 0xE0).
+0x08B0066C reg:a0=struct:0xE0 field:+0xD8=ptr
+# 0x08867150: `lwc1 0x0/0x4/0x8(a2)` is the source vector of three floats (one 16-byte slot).
+0x08867150 reg:a2=struct:16
 # 0x0886BFC0: lw a0,0x4(a0) is the member whose word +0x158 is tested and set to 5.
 0x0886BFC0 reg:a0=struct:8 field:+0x4=ptr
 # 0x0888EA68: lbu 0x1D4(a0) gates it; lw 0x184(a0) is the block released at the end (0x1D4 + 1 -> 0x1D8).
@@ -1142,6 +1147,15 @@
 # 0x08A3CBB0: the vtable 0x08CD1A10 at +0, then a tail call of 0x08B28D34(a0 + 0x14).
 0x08A3CBB0 reg:a0=struct:32 field:+0x0=ptr
 
+# 0x08C2605C / 0x08C27F70: a1 is the list node copied: +0 the key word, +0x10 / +0x14 the two members copied with
+# 0x08A6972C / the second copy function, +8 the sibling chain and +0xC the child chain. Both links are pinned to 0 (a
+# one-node list) so a random arena graph cannot turn the recursive walk into a cycle.
+0x08C2605C reg:a1=struct:0x18 field:+0x8=int:0..0 field:+0xC=int:0..0
+0x08C27F70 reg:a1=struct:0x18 field:+0x8=int:0..0 field:+0xC=int:0..0
+# 0x088EAC34: a0's word at +0xA8 is the interface object handed to the 0x08B08A88 family and +0x538 is the manager whose
+# vtable slot +0x9C / +0x28 answers. 0x538 + 4 is past the 1024-byte cap, so only the head of the object is shaped.
+0x088EAC34 reg:a0=struct:0x400
+0x08BD5108 reg:a0=struct:0x14 field:+0x10=ptr
 0x08C39670 reg:a2=struct:16
 0x08C3AC60 reg:a2=struct:16
 # 0x08873260: `lw a3,0x5C(a0)` is the command block whose +0x100 / +0x10C / +0x120 words are written.
