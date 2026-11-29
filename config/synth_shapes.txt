@@ -3939,6 +3939,16 @@
 # 0x089E1144: jal 0x08A0815C(this, 0x08CF6ED8) then `j` 0x089E1058 with a0 = this, a1 = the caller's a1.
 # 0x089ECFE0: a1 is zeroed (addu in front of the jal) for 0x08993DEC; sw of 0x08CC8EA0 at +0x38 and 0x08CC8C48 at +0 (0x3C -> 0x40).
 0x089ECFE0 reg:a0=struct:64
+0x089D9F7C reg:a0=struct:160 field:+0x0=ptr field:+0x8C=int:0..1
+0x08AC27D8 reg:a0=struct:16 field:+0x0=ptr
+0x08A895CC reg:a0=struct:336
+0x08AFCFEC reg:a0=struct:32 field:+0x0=ptr
+0x088DB348 reg:a0=struct:256 field:+0xC0=ptr
+0x0891A2C0 reg:a0=struct:1024
+0x08B09E70 reg:a0=struct:256 field:+0x0=ptr
+0x0888843C reg:a0=struct:128
+0x08AAD678 reg:a0=struct:160
+0x0889B624 reg:a0=struct:16 field:+0x4=ptr
 # 0x08A93944 / 0x08A979A0 / 0x08A9855C / 0x08A9BA28 / 0x08AAF6B4 / 0x08AB3E48: lw s0,0(a1) is the item, null -> 0;
 # the item goes to the second callee with the first callee's answer; a0 goes to the first callee.
 # 0x08AAB548: lw v1,0(a0) is the table (count at -0xC, cap at -0x4); lw s1,4(a0) is the index.
@@ -4000,3 +4010,37 @@
 0x08A61D78 reg:a0=struct:128 field:+0x34=ptr field:+0x38=int:0..4096
 0x08A9DD70 reg:a0=struct:16
 0x08AB8AA0 reg:a0=struct:16
+0x089F0E60 reg:a1=struct:16 field:+0x0=ptr
+0x089F7D44 reg:a1=struct:16 field:+0x0=ptr
+0x08A01220 reg:a1=struct:16 field:+0x0=ptr
+0x08A03C14 reg:a1=struct:16 field:+0x0=ptr
+0x08A0BD6C reg:a1=struct:16 field:+0x0=ptr
+0x08A144F8 reg:a1=struct:16 field:+0x0=ptr
+0x08A216E0 reg:a1=struct:16 field:+0x0=ptr
+0x08A23D0C reg:a1=struct:16 field:+0x0=ptr
+0x08A2D1C0 reg:a1=struct:16 field:+0x0=ptr
+0x08A35374 reg:a1=struct:16 field:+0x0=ptr
+0x08A36F04 reg:a1=struct:16 field:+0x0=ptr
+0x08A377FC reg:a1=struct:16 field:+0x0=ptr
+0x08A37F20 reg:a1=struct:16 field:+0x0=ptr
+0x08977EE8 reg:a1=struct:16 field:+0x0=ptr
+0x0897DA38 reg:a1=struct:16 field:+0x0=ptr
+0x0898E058 reg:a1=struct:16 field:+0x0=ptr
+0x089938BC reg:a1=struct:16 field:+0x0=ptr
+0x089945F4 reg:a1=struct:16 field:+0x0=ptr
+0x08999904 reg:a1=struct:16 field:+0x0=ptr
+0x0899C3E8 reg:a1=struct:16 field:+0x0=ptr
+0x089A2898 reg:a1=struct:16 field:+0x0=ptr
+0x089A31E0 reg:a1=struct:16 field:+0x0=ptr
+0x089A6BB4 reg:a1=struct:16 field:+0x0=ptr
+0x089AB66C reg:a1=struct:16 field:+0x0=ptr
+0x089B53E0 reg:a1=struct:16 field:+0x0=ptr
+0x089BB290 reg:a1=struct:16 field:+0x0=ptr
+0x089BED34 reg:a1=struct:16 field:+0x0=ptr
+0x089C58D0 reg:a1=struct:16 field:+0x0=ptr
+0x089CD4F4 reg:a1=struct:16 field:+0x0=ptr
+0x089DB29C reg:a1=struct:16 field:+0x0=ptr
+# 0x0886C0C4: word(a0+4) is the object whose +0x6C is read (nested pointer).
+0x0886C0C4 reg:a0=struct:32 field:+0x4=ptr
+# 0x08A8E1A4: word(a0+0x50) is stored; word(a0+0x60) is a holder whose +8 is incremented.
+0x08A8E1A4 reg:a0=struct:128 field:+0x50=int:0..1000 field:+0x60=ptr
