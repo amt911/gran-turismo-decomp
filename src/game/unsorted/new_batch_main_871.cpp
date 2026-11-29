@@ -157,23 +157,9 @@ void sprite_submit(Runtime &rt, AllegrexContext &ctx, u32 vertices, bool second,
 
 // 0x088C7948 (a0 ignored, a1 = four vertices, a2 = flag): the sprite submission; the alpha comes from the frame's +0x18
 // value scaled by 1/8 (limit 8.0) and the flag's low byte picks the second w pattern when it is set.
-void func_088C7948(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vertices = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegs saved(ctx);
-    sprite_submit(rt, ctx, vertices, flag != 0u, std::bit_cast<float>(0x41000000u), true);
-}
 
 // 0x088C9918 (a0 ignored, a1 = four vertices, a2 = flag): the same submission, with the alpha scaled by 1/12 (limit 12.0)
 // and the second w pattern taken when the flag is zero.
-void func_088C9918(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vertices = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegs saved(ctx);
-    sprite_submit(rt, ctx, vertices, flag == 0u, std::bit_cast<float>(0x41400000u), false);
-}
 
 // 0x08A3013C (a0 = an object the tail destroys): reads a table through the pointer at 0x08CF6648, walks the returned count
 // of 0x98-byte entries and, for each, logs four fields through 08A6BBE8/08A5DEE8/08A85B1C/08A97A6C/08A76ABC, then releases
@@ -299,6 +285,4 @@ void func_08A3013C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW871(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_871::name, gt::ReturnKind::kind)
-NEW871(0x088C7948u, func_088C7948, Word);
-NEW871(0x088C9918u, func_088C9918, Word);
 NEW871(0x08A3013Cu, func_08A3013C, Word);
