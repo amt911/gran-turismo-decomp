@@ -90,32 +90,6 @@ void set_flag_word(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, u3
 // the record is then copied into the final hole. Signed comparisons, and the parent is (hole - 1) / 2 truncating
 // toward zero, as the asm's sign-corrected shift is. v0 = the word at +0x28 of the placed record (the last word the
 // copy leaves loaded).
-void func_08C16480(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const s32 top = static_cast<s32>(ctx.gpr[6]);
-    const u32 value = ctx.gpr[7];
-    const u32 comparator = ctx.gpr[8];
-    s32 hole = static_cast<s32>(ctx.gpr[5]);
-    Saved saved(ctx);
-    constexpr u32 kRecordBytes = 44u;  // 0x2C: two words, eight floats, one word (see the copy pattern)
-    const auto record_at = [first](s32 index) { return first + static_cast<u32>(index) * kRecordBytes; };
-    const auto record_copy = [&rt](u32 destination, u32 source) {
-        for (u32 offset = 0u; offset != kRecordBytes; offset += 4u)
-            put(rt, destination + offset, word(rt, source + offset));
-    };
-    s32 parent = halve_parent(hole);
-    if (top < hole) {
-        for (;;) {
-            if (call(rt, ctx, 0x08A15D54u, {comparator, record_at(parent), value}) == 0u) break;
-            record_copy(record_at(hole), record_at(parent));
-            hole = parent;
-            if (!(top < hole)) break;
-            parent = halve_parent(hole);
-        }
-    }
-    record_copy(record_at(hole), value);
-    ctx.gpr[2] = word(rt, value + 0x28u);
-}
 
 // --- 0x0895F194 ---
 // a0 = an object whose word at +8 is a track state, a1 = a segment index, a2 = a three-float output, a3 = a
@@ -129,63 +103,6 @@ void func_08C16480(Runtime &rt, AllegrexContext &ctx) {
 //  - frame != 0x14, index >= 5: the output is the blend of the records (count - index + 2, wrapping by 7) and at the
 //    byte +0x679 with weight frame / 20, a3 = frame / 60 and f0 = 0.
 // f0 is compared (ReturnKind::Float).
-void func_0895F194(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const s32 index = static_cast<s32>(ctx.gpr[5]);
-    const u32 out = ctx.gpr[6];
-    const u32 weight_out = ctx.gpr[7];
-    const u32 state = word(rt, object + 8u);
-    const u32 frame = rt.memory().load8(state + 0x67Au);
-    const u32 count = rt.memory().load8(state + 0x678u);
-    const auto record_at = [state](s32 slot) { return state + 0x610u + static_cast<u32>(slot) * 12u; };
-    const float kThird = std::bit_cast<float>(0x3EAAAAABu);  // `lui 0x3EAA` / `ori 0xAAAB`: one third
-    const s32 difference = static_cast<s32>(count - static_cast<u32>(index));
-    if (frame == 0x14u) {
-        const s32 slot = difference < 0 ? difference + 5 : difference;
-        const u32 record = record_at(slot);
-        put_float(rt, out, float_at(rt, record + 8u));
-        put_float(rt, out + 4u, float_at(rt, record + 0xCu));
-        put_float(rt, out + 8u, float_at(rt, record + 0x10u));
-        put_float(rt, weight_out, kThird);
-        const u32 scaled = (4u - static_cast<u32>(index)) * 20u;
-        ctx.fpr[0] = static_cast<float>(static_cast<s32>(scaled)) / 80.0f;
-        return;
-    }
-    if (index == 0) {
-        call(rt, ctx, 0x0895F174u, {object, out});
-        ctx.fpr[0] = static_cast<float>(0x14 - static_cast<s32>(frame)) / 60.0f;
-        put_float(rt, weight_out, ctx.fpr[0]);
-        ctx.fpr[0] = 1.0f;  // the asm's f4 = 80.0 over 80.0
-        return;
-    }
-    if (index < 5) {
-        const s32 candidate = difference + 1;
-        const s32 slot = candidate < 0 ? difference + 6 : candidate;
-        const u32 record = record_at(slot);
-        put_float(rt, out, float_at(rt, record + 8u));
-        put_float(rt, out + 4u, float_at(rt, record + 0xCu));
-        put_float(rt, out + 8u, float_at(rt, record + 0x10u));
-        put_float(rt, weight_out, kThird);
-        const u32 blend = (4u - static_cast<u32>(index)) * 20u + frame;
-        ctx.fpr[0] = static_cast<float>(static_cast<s32>(blend)) / 80.0f;
-        return;
-    }
-    // index >= 5: interpolate towards the record at the byte +0x679.
-    const u32 weight = rt.memory().load8(state + 0x679u);
-    const s32 candidate = difference + 2;
-    const s32 slot = candidate < 0 ? difference + 7 : candidate;
-    const u32 from = record_at(slot);
-    const u32 to = record_at(static_cast<s32>(weight));
-    const float t = static_cast<float>(frame) / 20.0f;
-    const float first = float_at(rt, from + 8u) + psp_mul(t, float_at(rt, to + 8u) - float_at(rt, from + 8u));
-    put_float(rt, out, first);
-    const float second = float_at(rt, from + 0xCu) + psp_mul(t, float_at(rt, to + 0xCu) - float_at(rt, from + 0xCu));
-    put_float(rt, out + 4u, second);
-    const float third = float_at(rt, from + 0x10u) + psp_mul(t, float_at(rt, to + 0x10u) - float_at(rt, from + 0x10u));
-    put_float(rt, out + 8u, third);
-    put_float(rt, weight_out, static_cast<float>(static_cast<s32>(frame)) / 60.0f);
-    ctx.fpr[0] = 0.0f;  // the asm's f4 = 0 over 80.0
-}
 
 // --- 0x08C7125C ---
 // a0 = an object, a2 and a3 = two more arguments for a virtual call: 0x08C70314 fills a temporary at sp+0x20 (its
@@ -203,5 +120,3 @@ void func_0895F194(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN449(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_449::name, gt::ReturnKind::kind)
-MAIN449(0x0895F194u, func_0895F194, Float);
-MAIN449(0x08C16480u, func_08C16480, Word);
