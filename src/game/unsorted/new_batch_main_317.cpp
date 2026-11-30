@@ -1,0 +1,1050 @@
+// ---- from main-session batch 302 (draft 253cebfa6061d9fc7469f18ccfaeb12bb511db7d) ----
+// New batch main-302 (draft, unverified): two functions whose sizes kept them out of earlier drafts.
+// 0x08C48488 is the 0xF0-byte-element vector insert (the same algorithm as func_08C0A8A0, hot_batch_102, with a bigger
+// element and its own copy/allocate/destroy helpers); 0x08AF6474 is the bytecode interpreter that runs on the tables of
+// a0, with a 178-entry jump table at 0x08C92764 (57 real entries, the rest are the no-op handler).
+// Written by hand from `tools.disasm` as structured C. A `jal`'s delay slot runs before the callee; callee-saved s0-s7 are
+// put back; v0 ends as the asm leaves it on every exit. Input shapes for the synthetic generator: /tmp/claude-1000/shapes_main302.txt.
+#include "decomp_registry.hpp"
+#include "gt/game/hot_common.hpp"
+#include "guest_call.hpp"
+
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <initializer_list>
+#include <limits>
+
+namespace gt::game {
+namespace new_batch_main_302 {
+namespace {
+
+using namespace gt::game::hot;
+using psprecomp::AllegrexContext;
+using psprecomp::Runtime;
+using u32 = std::uint32_t;
+using s32 = std::int32_t;
+using u16 = std::uint16_t;
+using s16 = std::int16_t;
+
+// A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order).
+u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
+    return ctx.gpr[2];
+}
+GuestResult call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<float> arguments) {
+    const GuestResult result = call_guest(rt, ctx, target, {}, arguments);
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result;
+}
+// `v1 = object[0]; v0 = v1[slot]; jalr v0`: v1 carries the vtable into the callee as the original leaves it.
+GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
+    const u32 table = word(rt, object);
+    const u32 function = word(rt, table + slot);
+    ctx.gpr[3] = table;
+    ctx.gpr[2] = function;
+    const GuestResult result = call_guest(rt, ctx, function, arguments, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result;
+}
+
+// s0-s7 are callee-saved: the caller's values come back.
+class SavedRegisters {
+public:
+    explicit SavedRegisters(AllegrexContext &ctx) : ctx_(ctx) {
+        for (unsigned i = 0u; i < 8u; ++i) saved_[i] = ctx.gpr[16u + i];
+    }
+    ~SavedRegisters() {
+        for (unsigned i = 0u; i < 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
+    }
+    SavedRegisters(const SavedRegisters &) = delete;
+    SavedRegisters &operator=(const SavedRegisters &) = delete;
+
+private:
+    AllegrexContext &ctx_;
+    u32 saved_[8];
+};
+
+constexpr u32 kElementSize = 0xF0u;
+
+// Copy one 0xF0-byte element. The original's 0x08C481C8 uses swl/swr and accepts unaligned addresses, so the copy is by
+// words through guest memory (which preserves every byte at any alignment).
+void copy_element(Runtime &rt, u32 from, u32 to) {
+    for (u32 offset = 0u; offset < kElementSize; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+}
+
+// 0x08C48488 (vector = a0, position = a1, value = a2): insert a copy of *value before `position` in a vector of 0xF0-byte
+// elements. Room left: the last element is copied into the new end slot, finish moves up one element, the value is copied to
+// a stack temporary, the tail [position, last) is moved up one element and the temporary is copied into position; v0 = the
+// word at +0xE0 of the temporary (the copy loop's last load). No room: the length is (finish - begin) / 0xF0 (a size of
+// 0x01111111 reports through 0x08B5ADDC(0x08CB4AD4)); the new capacity is 1 element, twice the size, or the maximum when it
+// overflows; 0x08B35DA0 allocates capacity * 0xF0 bytes, 0x08C481C8 copies the head [begin, position) (its result is where
+// the value is copied), then the tail [position, old finish) behind it; the old range is walked with 0x08C47014 (an empty
+// 0xF0-stride destructor loop), the old storage is released with 0x08B35254 when it exists, and the vector becomes
+// (new block, new finish, new block + capacity bytes); v0 = the new end of storage.
+//
+// Branches the routes may not take (read against the asm by hand): the empty-vector path (finish == 0 with finish != end of
+// storage, which stores finish = 0xF0 without copying a last element), both in-place copies when finish == 0, the length
+// error and the capacity-overflow path, the zero-capacity path, the in-place insert with a non-empty tail, and the destroy
+// walk of a non-empty old range.
+
+// ---------------------------------------------------------------------------------------------------------------
+// 0x08AF6474 (vm = a0, code offset = a1, object = a2): a stack bytecode interpreter.
+//
+// vm + 0x00 = code base (the code pointer is base + offset), vm + 0x04 / + 0x08 = the two global word tables (a 15-bit
+// index with bit 15 selecting the table). a2 is an optional object for the two call opcodes. The data stack lives in
+// [sp + 0x10, sp + 0x410); s1 (stack) starts at sp + 0x14, s4 (frame base) and s7 (stack low bound) at sp + 0x10. At most
+// 10000 instructions run. Opcode bytes outside [0x10, 0xC1] and the 121 reserved jump-table slots are a one-byte nop.
+//
+// Operands: 0x10/0x13 use a sign-extended 16-bit local index (high byte first at ip+2); 0x11/0x12/0x14 and the call
+// opcodes use little-endian 16/32-bit fields (low byte first at ip+1). Stack pushes store at the new s1 (s1 += 4 first);
+// binary operators read s1-4 and s1 and leave the result at s1-4, popping by 4.
+//
+// The exits and their v0: the instruction budget leaves v0 = (s1 < s7); an underflow leaves v0 = sp + 0x410; an overflow
+// leaves v0 = 0; the return opcode at its outermost frame leaves v0 = its jump-table entry (0x08C927B0).
+// The opcode bytes are indices into the dispatch table at 0x08C92764 (opcode - 0x10 selects the entry); the names say
+// what the handler does, decoded from its instructions.
+enum Opcode : u32 {
+    kPushLocal = 0x10u,
+    kPushImmediate = 0x11u,
+    kPushTable = 0x12u,
+    kPopLocal = 0x13u,
+    kPopTable = 0x14u,
+    kReserve = 0x20u,
+    kPushFrameBase = 0x21u,
+    kCall = 0x22u,
+    kReturn = 0x23u,
+    kJumpAbsolute = 0x24u,
+    kJumpRelative = 0x25u,
+    kJumpZero = 0x26u,
+    kJumpNonZero = 0x27u,
+    kPop = 0x28u,
+    kAdd = 0x30u,
+    kSub = 0x31u,
+    kMul = 0x32u,
+    kDiv = 0x33u,
+    kMod = 0x34u,
+    kLess = 0x35u,
+    kLessEqual = 0x36u,
+    kGreater = 0x37u,
+    kGreaterEqual = 0x38u,
+    kEqual = 0x39u,
+    kNotEqual = 0x3Au,
+    kNegate = 0x3Bu,
+    kIntToFloat = 0x3Cu,
+    kAnd = 0x40u,
+    kOr = 0x41u,
+    kXor = 0x42u,
+    kShiftLeft = 0x44u,
+    kShiftRight = 0x45u,
+    kBitwiseNot = 0x46u,
+    kFloatAdd = 0x80u,
+    kFloatSub = 0x81u,
+    kFloatMul = 0x82u,
+    kFloatDiv = 0x83u,
+    kFloatMod = 0x84u,
+    kFloatLess = 0x85u,
+    kFloatLessEqual = 0x86u,
+    kFloatGreater = 0x87u,
+    kFloatGreaterEqual = 0x88u,
+    kFloatEqual = 0x89u,
+    kFloatNotEqual = 0x8Au,
+    kFloatNegate = 0x8Bu,
+    kFloatToInt = 0x8Cu,
+    kRandom = 0xA0u,
+    kSin = 0xA1u,
+    kCos = 0xA2u,
+    kTan = 0xA3u,
+    kSqrt = 0xA4u,
+    kHalfCosine = 0xA5u,
+    kPow = 0xB0u,
+    kAtan2 = 0xB1u,
+    kFraction = 0xB2u,
+    kCallWord = 0xC0u,
+    kCallFloat = 0xC1u,
+};
+
+constexpr u32 kReturnExitV0 = 0x08C92764u + 19u * 4u;  // the table's 0x23 entry, as the dispatch leaves v0
+
+} // namespace
+} // namespace new_batch_main_302
+} // namespace gt::game
+
+#define NEW302(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_302::name, gt::ReturnKind::kind)
+
+// ---- from main-session batch 303 (draft d35a55a2a4d506e9c0b05cbfe8f239d62ea7ae12) ----
+// New batch main-303 (draft, unverified): two large functions (541 and 554 instructions) the earlier synthetic runs had no
+// useful inputs for — main-146 left 0x088AFBA4 recompiled as "500+ instructions". Written by hand from `tools.disasm` as
+// structured C. A `jal`'s delay slot runs before the callee and every value the asm stores in one is stored here first;
+// callee-saved s0-s7/fp are put back at the end; `v0` ends as the asm leaves it (a status code for 0x088AFBA4).
+// Input shapes for the synthetic generator (one line per address): /tmp/claude-1000/shapes_main303.txt.
+#include "decomp_registry.hpp"
+#include "gt/game/hot_common.hpp"
+#include "guest_call.hpp"
+
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <initializer_list>
+
+namespace gt::game {
+namespace new_batch_main_303 {
+namespace {
+
+using namespace gt::game::hot;
+using psprecomp::AllegrexContext;
+using psprecomp::Runtime;
+using u32 = std::uint32_t;
+using s32 = std::int32_t;
+
+u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
+    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
+    return ctx.gpr[2];
+}
+u32 half(Runtime &rt, u32 address) { return rt.memory().load16(address); }
+void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
+// `seh`: the low half as a signed value.
+s32 sign_extended_half(u32 value) { return static_cast<std::int16_t>(static_cast<std::uint16_t>(value)); }
+
+// s0-s7 and fp are callee-saved: the caller's values come back when the body ends.
+class SavedRegisters {
+public:
+    explicit SavedRegisters(AllegrexContext &ctx) : ctx_(ctx) {
+        for (unsigned i = 0u; i < 8u; ++i) saved_[i] = ctx.gpr[16u + i];
+        saved_fp_ = ctx.gpr[30u];
+    }
+    ~SavedRegisters() {
+        for (unsigned i = 0u; i < 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
+        ctx_.gpr[30u] = saved_fp_;
+    }
+    SavedRegisters(const SavedRegisters &) = delete;
+    SavedRegisters &operator=(const SavedRegisters &) = delete;
+
+private:
+    AllegrexContext &ctx_;
+    u32 saved_[8];
+    u32 saved_fp_;
+};
+
+// The reference-counted handle: [object + 4] is the count, and a decrement that finds 1 runs the two-step destroy
+// (vtable slots +8 and +0xC, the second only when the count at [object + 8] also reaches 1). The asm does it inline with
+// ll/sc, which on the guest's single thread is a plain read-modify-write.
+void retain(Runtime &rt, u32 object) {
+    if (object == 0u) return;
+    put(rt, object + 4u, word(rt, object + 4u) + 1u);
+}
+void release(Runtime &rt, AllegrexContext &ctx, u32 object) {
+    if (object == 0u) return;
+    const u32 count = word(rt, object + 4u);
+    put(rt, object + 4u, count - 1u);
+    if (count != 1u) return;
+    call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object});
+    const u32 second = word(rt, object + 8u);
+    put(rt, object + 8u, second - 1u);
+    if (second != 1u) return;
+    call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
+}
+
+// 0x088AFBA4 (a0 = object): three phases of virtual calls on the interface at +0x38 — each one reloads the interface, which a
+// callee may replace. The status code ends in a0 (and v0): 1 ok, 2 the holder at +8 is busy, 3/4 a build step failed.
+// The interface words the phases read are the vtable slots +0x14..+0x2C; the container at +0x48 gets four handles at +0x1C,
+// +0x20, +0x24, +0x28 and +8, +0xC, +0x10, +0x14.
+
+// The 0x1CC-byte entry record, copied field by field by the original: the two alignment bytes at +0x198's tail are padding
+// and stay untouched, so a plain copy of 0x1CC bytes would change stack words the original leaves alone.
+void copy_record(Runtime &rt, u32 destination, u32 source) {
+    for (u32 offset = 0u; offset < 0x198u; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
+    rt.memory().store8(destination + 0x198u, rt.memory().load8(source + 0x198u));
+    rt.memory().store8(destination + 0x199u, rt.memory().load8(source + 0x199u));
+    for (u32 i = 0u; i < 12u; ++i) put(rt, destination + 0x19Cu + 4u * i, word(rt, source + 0x19Cu + 4u * i));
+}
+
+// trunc.w.s: rounds toward zero, and out of range leaves the PSP's indefinite value (0x80000000).
+s32 truncated_to_word(float value) {
+    if (!(value > -2147483648.0f && value < 2147483648.0f)) return static_cast<std::int32_t>(0x80000000u);
+    return static_cast<s32>(std::trunc(value));
+}
+
+// 0x0888DD84 (a0 = owner, a1 = the course object the lookups take, a2 = u16 entry ids, a3 = count): for every id, snapshot
+// the entry record into the frame, fix up that entry's tables, then run the per-entry checks; a second pass hands one
+// descriptor per id to the list at +0x18. v0 is the list's answer of the last id (the asm leaves it), or the scene word / 0
+// on the two early exits.
+} // namespace
+} // namespace new_batch_main_303
+} // namespace gt::game
+
+
+// ---- from main-session batch 305 (draft 2f561776764e8155436d90dc6a5ab8579887dbdb) ----
+// New batch main 305 (two 563-instruction functions the gate could not run with useful inputs). Drafts written by hand
+// from `tools.disasm`; the caller verifies. Structured C: named locals, `G[n]` only at the call boundary.
+//
+// Two traps read from the asm rather than copied: a delay slot runs before the call/branch it belongs to, and a
+// branch-likely (`beql`, `bnel`, `bc1fl`) executes its delay slot only when the branch is taken — that is why the
+// guards below look inverted against the asm's fall-through. `v0` is set on every exit path the asm exits on.
+// The functions keep their float/callee-saved state in C++ locals; the guest-visible callee-saved registers are
+// therefore left exactly as they entered, which is what the original's prologue saves and epilogue restores.
+#include "decomp_registry.hpp"
+#include "gt/game/hot_common.hpp"
+#include "guest_call.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cstdint>
+#include <initializer_list>
+#include <limits>
+
+namespace gt::game {
+namespace new_batch_main_305 {
+namespace {
+
+using namespace gt::game::hot;
+using psprecomp::AllegrexContext;
+using psprecomp::Runtime;
+using u32 = std::uint32_t;
+using s32 = std::int32_t;
+
+u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
+    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result.v0;
+}
+float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
+                 std::initializer_list<float> floats) {
+    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result.f0;
+}
+
+u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
+void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
+u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
+void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
+
+// The compiler's float-to-unsigned: below 2^31 a truncation, from 2^31 on truncate value - 2^31 and set the top bit
+// (`trunc.w.s` + `c.le.s` + `sub.s` + `or 0x80000000`, as the original emits it twice).
+u32 float_to_unsigned(AllegrexContext &ctx, float value) {
+    const float limit = std::bit_cast<float>(0x4F000000u);
+    if (!(limit <= value)) return ctx.fpu_float_to_word(value, 1u);
+    return ctx.fpu_float_to_word(value - limit, 1u) | 0x80000000u;
+}
+// `trunc.w.s` alone (toward zero, NaN/out of range saturating as the recompiler models the PSP's conversion).
+s32 float_to_signed(AllegrexContext &ctx, float value) {
+    return static_cast<s32>(ctx.fpu_float_to_word(value, 1u));
+}
+// A `div` as the recompiler models it: by zero, lo = 0xFFFFFFFF for a non-negative dividend and 1 otherwise.
+s32 divide(s32 dividend, s32 divisor) {
+    if (divisor == 0) return static_cast<s32>(dividend >= 0 ? 0xFFFFFFFFu : 1u);
+    if (dividend == std::numeric_limits<s32>::min() && divisor == -1) return dividend;
+    return dividend / divisor;
+}
+// A `mult`'s low word (unsigned wrap is the same 32 bits as the signed product's low word).
+u32 wrap_mul(s32 left, s32 right) { return static_cast<u32>(left) * static_cast<u32>(right); }
+// `min` keeps its signed saturating range: 0x7FFF above, -0x8000 below.
+s32 clamp_sample(s32 value) {
+    value = std::min<s32>(0x7FFF, value);
+    return value < -0x8000 ? -0x8000 : value;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 0x088F4C70 (a0 = car object, a1 = car parameter/physics object, a2 = race/world object, a3 = car draw link).
+//
+// Writes the wheel/detail display-list packet of one car: it reads the car's +8 display list (a word-offset cursor at
+// +0x404, each entry advancing it by the halfword at entry+4), builds a 0x13-word packet per wheel whose +0xC value is
+// below 3 and that faces the view, then a second packet from the world's car record. The car's +0x10 == 3 is the
+// "already released" early return. Evidence: the identical packet-cursor sequence at 0x088F5090 and the callers'
+// signature (0x088F553C tail-calls it with r4, r5, r6, t0).
+// ---------------------------------------------------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 0x08B83234 (a1 = audio channel object; its +4 is the sceAudio channel). The audio mixer thread: it fills the two
+// 0x700-byte mix buffers at 0x08D72ED4 from the eight voice records at 0x08D73CD4 (0x40 bytes each) and submits each
+// with sceAudioOutputBlocking (0x08C7ABA0, NID 0x136CAF51), one region per pass, until the stop flag at 0x08D72E50
+// becomes non-zero; with no voice active it waits on the event flag at 0x08D740E8 (0x08C7AA10) first, and it ends by
+// submitting an empty buffer and calling sceKernelExitThread (0x08C7AAA8, NID 0xAA73C935).
+// The two voice parameter tables are 0x08D73CD4 (source/state, +0x18 = flags) and 0x08D73ED4 (the copy source);
+// the 0x70-byte mix staging buffer pointer is at 0x08D740E4, the 16-byte decode input at 0x08D740E0 and the per-voice
+// decode table at 0x08D73D04 + 0x40 * voice. Flags: 0x400 = mix without staging, 0x100 = PCM source at +0,
+// 0x200 = 0x70-byte blocks instead of 0x38, bit 0 = build the block from the record's own ring wrap, 0x10 = per-sample
+// volume ramp from +0x38 down to +0x3C, 0x10000/0x20000/0x40000 = copy the parameter blocks back after the ramp.
+// ---------------------------------------------------------------------------------------------------------------------
+constexpr u32 kMixBuffers = 0x08D72ED4u;
+constexpr u32 kVoices = 0x08D73CD4u;
+constexpr u32 kVoiceParams = 0x08D73ED4u;
+constexpr u32 kDecodeTables = 0x08D73D04u;
+constexpr u32 kDecodeInput = 0x08D740E0u;
+constexpr u32 kStaging = 0x08D740E4u;
+constexpr u32 kEventFlag = 0x08D740E8u;
+constexpr u32 kActiveFlag = 0x08D72E50u;
+
+void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
+    for (u32 index = 0; index < count; ++index) rt.memory().store8(destination + index, rt.memory().load8(source + index));
+}
+
+// flags & 1 == 0: a full block, or zero the 0x70-byte staging buffer and copy what the record still has.
+void pcm_plain(Runtime &rt, u32 voice, u32 source, u32 block) {
+    const u32 staging = word(rt, kStaging);
+    const s32 length = static_cast<s32>(word(rt, voice + 4u));
+    const s32 offset = static_cast<s32>(word(rt, voice + 0x20u));
+    if (length < offset + static_cast<s32>(block)) {
+        for (u32 index = 0; index < 0x70u; ++index) rt.memory().store8(staging + index, 0u);
+        copy_bytes(rt, staging, source + static_cast<u32>(offset), static_cast<u32>(length - offset));
+        put(rt, voice + 0x20u, 0u);
+        put(rt, voice + 0x1Cu, 0u);  // the record is exhausted: idle it (0x8396C -> 0x837DC clears it)
+    } else {
+        copy_bytes(rt, staging, source + static_cast<u32>(offset), block);
+        put(rt, voice + 0x20u, static_cast<u32>(offset) + block);
+    }
+}
+
+// flags & 1 != 0, short read: copy the tail from the current offset, then repeat the record from its start until the
+// block is full; the offset left behind is the wrap remainder.
+void pcm_wrap(Runtime &rt, u32 voice, u32 source, u32 staging, s32 length, s32 offset, u32 block) {
+    const u32 first = static_cast<u32>(length - offset);
+    copy_bytes(rt, staging, source + static_cast<u32>(offset), first);
+    put(rt, voice + 0x20u, 0u);
+    u32 done = first;
+    u32 remaining = block - done;
+    while (static_cast<s32>(word(rt, voice + 4u)) < static_cast<s32>(remaining)) {
+        const u32 period = word(rt, voice + 4u);
+        copy_bytes(rt, staging + done, source, period);
+        done += period;
+        remaining -= period;
+    }
+    copy_bytes(rt, staging + done, source, remaining);
+    put(rt, voice + 0x20u, remaining);
+}
+
+// flags & 1 != 0: a full block, an exact-fit wrap (the offset returns to the wrap remainder), or pcm_wrap when the
+// record has less than one block left.
+void pcm_ring(Runtime &rt, u32 voice, u32 source, u32 block) {
+    const u32 staging = word(rt, kStaging);
+    const s32 length = static_cast<s32>(word(rt, voice + 4u));
+    const s32 offset = static_cast<s32>(word(rt, voice + 0x20u));
+    if (length < static_cast<s32>(block)) {
+        pcm_wrap(rt, voice, source, staging, length, offset, block);
+        return;
+    }
+    if (offset + static_cast<s32>(block) < length) {
+        copy_bytes(rt, staging, source + static_cast<u32>(offset), block);
+        put(rt, voice + 0x20u, static_cast<u32>(offset) + block);
+        return;
+    }
+    const u32 first = static_cast<u32>(length - offset);
+    copy_bytes(rt, staging, source + static_cast<u32>(offset), first);
+    put(rt, voice + 0x20u, 0u);
+    copy_bytes(rt, staging + first, source, block - first);
+    put(rt, voice + 0x20u, block - first);
+}
+
+// One ADPCM block through 0x08B83B50 (16 compressed bytes from the record at +0, table 0x08D73D04 + 0x40 * voice):
+// type 2 honours the block/loop result, type 1 fills from the record's loop point when the read wraps, type 0 only
+// advances the read offset.
+void decode_voice(Runtime &rt, AllegrexContext &ctx, u32 voice_index, u32 voice, u32 type) {
+    const u32 staging = word(rt, kStaging);
+    const u32 input = word(rt, kDecodeInput);
+    const u32 table = kDecodeTables + (voice_index << 6);
+    const s32 length = static_cast<s32>(word(rt, voice + 4u));
+    u32 offset = word(rt, voice + 0x20u);
+
+    if (type == 2u) {
+        if (length < 0x10) return;
+        if (length < static_cast<s32>(offset + 0x10u)) {
+            put(rt, voice + 0x20u, 0u);
+            put(rt, voice + 0x1Cu, 0u);
+            return;
+        }
+    } else if (type == 1u) {
+        if (length < 0x10) return;
+        if (length < static_cast<s32>(offset + 0x10u)) {
+            offset = word(rt, voice + 0x10u);
+            put(rt, voice + 0x20u, offset);
+        }
+    } else {
+        if (length < static_cast<s32>(offset + 0x10u)) {
+            put(rt, voice + 0x20u, 0u);
+            put(rt, voice + 0x1Cu, 0u);
+            return;
+        }
+    }
+
+    copy_bytes(rt, input, word(rt, voice) + offset, 0x10u);
+    if (type == 0u) put(rt, voice + 0x20u, offset + 0x10u);
+    const u32 result = call(rt, ctx, 0x08B83B50u, {staging, input, table});
+    if (type == 0u) return;
+    if (result == 3u) {
+        put(rt, voice + 0x14u, word(rt, voice + 0x20u));
+        put(rt, voice + 0x20u, word(rt, voice + 0x10u));
+    } else if (result == 6u) {
+        const u32 current = word(rt, voice + 0x20u);
+        put(rt, voice + 0x20u, current + 0x10u);
+        put(rt, voice + 0x10u, current);
+    } else {
+        put(rt, voice + 0x20u, word(rt, voice + 0x20u) + 0x10u);
+    }
+}
+
+// The parameter-block write-back after a volume ramp reaches its end (flags bit 16/17/18 select how much).
+void copy_voice_params(Runtime &rt, u32 voice, u32 params, u32 mask) {
+    u32 updated = mask & ~(1u << 20u);
+    put(rt, voice + 0x18u, updated);
+    put(rt, voice + 0x3Cu, 0u);
+    if ((updated & 0x10000u) != 0u) {
+        const u32 half30 = half_at(rt, params + 0x30u);
+        const u32 half32 = half_at(rt, params + 0x32u);
+        const u32 at1c = word(rt, params + 0x1Cu);
+        const u32 at20 = word(rt, params + 0x20u);
+        const u32 at08 = word(rt, params + 8u);
+        const u32 at0c = word(rt, params + 0xCu);
+        const u32 at28 = word(rt, params + 0x28u);
+        const u32 at2c = word(rt, params + 0x2Cu);
+        updated &= ~(1u << 16u);
+        put(rt, voice + 0x18u, updated);
+        put(rt, voice + 0x1Cu, at1c);
+        put(rt, voice + 0x20u, at20);
+        put(rt, voice + 8u, at08);
+        put(rt, voice + 0xCu, at0c);
+        put_half(rt, voice + 0x30u, half30);
+        put_half(rt, voice + 0x32u, half32);
+        put(rt, voice + 0x28u, at28);
+        put(rt, voice + 0x2Cu, at2c);
+    } else if ((updated & 0x20000u) != 0u) {
+        const u32 half30 = half_at(rt, params + 0x30u);
+        const u32 half32 = half_at(rt, params + 0x32u);
+        const u32 at1c = word(rt, params + 0x1Cu);
+        const u32 at20 = word(rt, params + 0x20u);
+        const u32 at28 = word(rt, params + 0x28u);
+        const u32 at2c = word(rt, params + 0x2Cu);
+        updated &= ~(1u << 17u);
+        put(rt, voice + 0x18u, updated);
+        put(rt, voice + 0x1Cu, at1c);
+        put(rt, voice + 0x20u, at20);
+        put_half(rt, voice + 0x30u, half30);
+        put_half(rt, voice + 0x32u, half32);
+        put(rt, voice + 0x28u, at28);
+        put(rt, voice + 0x2Cu, at2c);
+    } else if ((updated & 0x40000u) != 0u) {
+        const u32 at1c = word(rt, params + 0x1Cu);
+        updated &= ~(1u << 18u);
+        put(rt, voice + 0x18u, updated);
+        put(rt, voice + 0x1Cu, at1c);
+    }
+}
+
+// The 28-sample mixing pass over the staging buffer (28 mono samples or 28 stereo frames) into the current 0x70-byte
+// region of the mix buffer. Per sample: ramp the voice volume from +0x38 down to +0x3C by 1/127 steps, then add the
+// sample scaled by the +8 (left) and +0xC (right) gains (divided by 127, then by 4096), clamped to 16 bits.
+void mix_samples(Runtime &rt, u32 region, u32 voice, u32 params) {
+    const u32 staging = word(rt, kStaging);
+    for (u32 index = 0; index != 0x1Cu; ++index) {
+        const u32 flags = word(rt, voice + 0x18u);
+        if ((flags & 0x10u) == 0u) {
+            put(rt, voice + 0x34u, 0x7Fu);
+        } else {
+            const s32 high = static_cast<s32>(word(rt, voice + 0x38u));
+            const s32 low = static_cast<s32>(word(rt, voice + 0x3Cu));
+            const u32 difference = static_cast<u32>(high) - static_cast<u32>(low);
+            const s32 ratio = divide(static_cast<s32>((difference << 7) - difference), high);
+            put(rt, voice + 0x34u, static_cast<u32>(ratio));
+            if (ratio < 0) put(rt, voice + 0x34u, 0u);
+            const s32 next = low + 1;
+            put(rt, voice + 0x3Cu, static_cast<u32>(next));
+            if (next >= high) copy_voice_params(rt, voice, params, flags);
+        }
+
+        const u32 volume = word(rt, voice + 0x34u);
+        const u32 mix_flags = word(rt, voice + 0x18u);
+        const bool pcm = (mix_flags & 0x100u) != 0u;
+        const bool wide = (mix_flags & 0x200u) != 0u;
+        const s32 left_gain = static_cast<s32>(word(rt, voice + 8u));
+        const s32 right_gain = static_cast<s32>(word(rt, voice + 0xCu));
+
+        s32 added_left;
+        s32 added_right;
+        if (pcm && wide) {
+            // Stereo frames: sample 0 feeds the left gain (+8), sample 1 the right (+0xC).
+            const s32 sample0 = static_cast<std::int16_t>(half_at(rt, staging + 4u * index));
+            const s32 sample1 = static_cast<std::int16_t>(half_at(rt, staging + 4u * index + 2u));
+            added_left = divide(wrap_mul(divide(static_cast<s32>(wrap_mul(left_gain, static_cast<s32>(volume))), 127), sample0), 4096);
+            added_right =
+                divide(wrap_mul(divide(static_cast<s32>(wrap_mul(right_gain, static_cast<s32>(volume))), 127), sample1), 4096);
+        } else {
+            // Mono source: one sample, the two gains panned left (+8) and right (+0xC).
+            const s32 sample = static_cast<std::int16_t>(half_at(rt, staging + 2u * index));
+            added_left = divide(wrap_mul(divide(static_cast<s32>(wrap_mul(left_gain, static_cast<s32>(volume))), 127), sample), 4096);
+            added_right =
+                divide(wrap_mul(divide(static_cast<s32>(wrap_mul(right_gain, static_cast<s32>(volume))), 127), sample), 4096);
+        }
+
+        const s32 left = static_cast<std::int16_t>(half_at(rt, region + 4u * index));
+        const s32 right = static_cast<std::int16_t>(half_at(rt, region + 4u * index + 2u));
+        const s32 mixed_left = static_cast<s32>(static_cast<u32>(left) + static_cast<u32>(added_left));
+        const s32 mixed_right = static_cast<s32>(static_cast<u32>(right) + static_cast<u32>(added_right));
+        put_half(rt, region + 4u * index, static_cast<u32>(clamp_sample(mixed_left)));
+        put_half(rt, region + 4u * index + 2u, static_cast<u32>(clamp_sample(mixed_right)));
+    }
+}
+
+// One voice of one 0x70-byte region. The record at 0x08D73CD4 + 0x40 * index is scanned on +0x1C (0 = idle); the
+// matching parameter record sits at 0x08D73ED4 + 0x40 * index, the decode table at 0x08D73D04 + 0x40 * index.
+void mix_voice(Runtime &rt, AllegrexContext &ctx, u32 region, u32 voice_index, u32 voice, u32 &processed) {
+    processed += 1u;
+    const u32 params = kVoiceParams + (voice_index << 6);
+    const u32 flags = word(rt, voice + 0x18u);
+    if ((flags & 0x400u) == 0u) {
+        if ((flags & 0x100u) != 0u) {
+            // PCM data at record+0, copied straight into the staging buffer.
+            const u32 source = word(rt, voice);
+            if (source != 0u) {
+                const u32 block = (flags & 0x200u) != 0u ? 0x70u : 0x38u;
+                if ((flags & 1u) != 0u) pcm_ring(rt, voice, source, block);
+                else pcm_plain(rt, voice, source, block);
+            }
+        } else if (word(rt, voice) != 0u) {
+            const u32 staging = word(rt, kStaging);
+            for (u32 index = 0; index < 0x70u; ++index) rt.memory().store8(staging + index, 0u);
+            const u32 type = byte_at(rt, voice + 0x18u);
+            if (type == 1u) decode_voice(rt, ctx, voice_index, voice, 1u);
+            else if (type == 0u) decode_voice(rt, ctx, voice_index, voice, 0u);
+            else if (type == 2u) decode_voice(rt, ctx, voice_index, voice, 2u);
+        }
+    }
+    mix_samples(rt, region, voice, params);
+}
+
+
+} // namespace
+} // namespace new_batch_main_305
+} // namespace gt::game
+
+#define NEW305(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_305::name, gt::ReturnKind::kind)
+
+// ---- from main-session batch 306 (draft ff6895b2c4e53728d9f1d6a10b2c3ef620d6afbe) ----
+// Main-session batch 306: two large handler/initializer functions written by hand as structured C from
+// `tools.disasm`. Draft only: no gate has verified them yet; every literal below is read from its own
+// function's disassembly.
+//
+// 0x08964B48 is the callback 0x089645C4 (new_batch_main_52) registers with
+// 0x08BE6154(holder, 0x08CA239C, 0, 0x08964B48): a0 unused, a1 = the method id (only 1 acts), a2 = the
+// handler's argument block (its first word points at the object). For a method-1 call it walks the
+// object's four colour components and hands them to 0x089FAFD4/0x089FB48C, or, when the object's
+// `slot 0x78` answers non-zero, builds a four-pass table through 0x08B35840/0x08BE6028.
+// 0x08911FAC is the (re)initializer of a large render/particle state object at a0: it copies the source
+// object's (a2) transform values, keeps the six-float bounds of the source's element table, and sets up
+// the state's sub-objects through 0x08911ED8/0x08911F48/0x08911D88.
+#include "decomp_registry.hpp"
+#include "gt/game/hot_common.hpp"
+#include "guest_call.hpp"
+
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <initializer_list>
+
+namespace gt::game {
+namespace new_batch_main_306 {
+namespace {
+
+using namespace gt::game::hot;
+using psprecomp::AllegrexContext;
+using psprecomp::Runtime;
+using u32 = std::uint32_t;
+using s32 = std::int32_t;
+using s8 = std::int8_t;
+
+// A guest call; afterwards v0 holds its result, as after the original's `jal`.
+u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
+    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
+    return ctx.gpr[2];
+}
+
+// A guest call with float arguments in $f12- and a float answer; v0, v1 and f0 land in the context as
+// after the original's `jal`.
+GuestResult call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
+                   std::initializer_list<float> floats) {
+    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result;
+}
+
+// A `lw v0, slot(vtable of object); jalr v0` call: v1 = the vtable and v0 = the slot before the call.
+u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
+    const u32 table = word(rt, object);
+    ctx.gpr[3] = table;
+    return call_indirect(rt, ctx, word(rt, table + offset), arguments);
+}
+GuestResult call_virtual_f(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments,
+                           std::initializer_list<float> floats) {
+    const u32 table = word(rt, object);
+    ctx.gpr[3] = table;
+    return call_indirect(rt, ctx, word(rt, table + offset), arguments, floats);
+}
+
+// The empty-object check 0x08A5BB7C the game calls with the class-name table 0x08CA230C before
+// dereferencing a smart-pointer holder; it is called only when the holder is null (release build).
+void require_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA230Cu});
+}
+
+// 0x08A5B9EC(holder): destroys the smart pointer (the object at a0, not the pointed-to object).
+void release(Runtime &rt, AllegrexContext &ctx, u32 holder) { call(rt, ctx, 0x08A5B9ECu, {holder}); }
+
+// The reference-counted release of a std::string's representation (same idiom as new_batch_main_52).
+void string_release(Runtime &rt, AllegrexContext &ctx, u32 chars, u32 allocator) {
+    const u32 representation = chars - 0xCu;
+    if (representation == 0x08D74FD0u) return;
+    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu})) > 0) return;
+    call(rt, ctx, 0x08B8542Cu, {representation, allocator});
+}
+
+// ---- 0x08964B48's shapes ----
+
+// vtable[0x84](holder = a0, object = a1, index = a2) answers an element holder; its value is checked
+// before the caller uses it. The original reloads the vtable from `object` again for the check.
+u32 element(Runtime &rt, AllegrexContext &ctx, u32 object, u32 holder, u32 index) {
+    require_object(rt, ctx, object);
+    call_virtual(rt, ctx, object, 0x84u, {holder, object, index});
+    const u32 value = word(rt, holder);
+    require_object(rt, ctx, value);
+    return value;
+}
+
+// vtable[0x3C]() of an element as the original converts it: negative gives 0, up to 255 scales, above
+// 255 clamps at 255, and the result is divided by 255.
+float color_component(Runtime &rt, AllegrexContext &ctx, u32 object) {
+    const s32 value = static_cast<s32>(call_virtual(rt, ctx, object, 0x3Cu, {object}));
+    if (value < 0) return 0.0f;
+    if (value < 0x100) return static_cast<float>(value) / 255.0f;
+    return 255.0f / 255.0f;
+}
+
+// 0x08964B48 (a0 unused, a1 = method id, a2 = handler block): v0 = 1 unless a1 == 1.
+
+// ---- 0x08911FAC's shapes ----
+
+// 0x08911F48(context = a0, field = a1, name = a2) creates/configures the sub-object at `field`.
+void make_tuned(Runtime &rt, AllegrexContext &ctx, u32 context, u32 field, u32 name) {
+    call(rt, ctx, 0x08911F48u, {context, field, name});
+}
+
+// The state's slot tuning: while the sub-object exists, slots 0x18 / 0x1C / 0x20 get one angle each.
+void tune(Runtime &rt, AllegrexContext &ctx, u32 field, float first, float second, float third) {
+    if (word(rt, field) == 0u) return;
+    call_virtual_f(rt, ctx, word(rt, field), 0x18u, {word(rt, field)}, {first});
+    call_virtual_f(rt, ctx, word(rt, field), 0x1Cu, {word(rt, field)}, {second});
+    call_virtual_f(rt, ctx, word(rt, field), 0x20u, {word(rt, field)}, {third});
+}
+
+// 0x08911FAC (a0 = state object, a1 = owner/context, a2 = source object with a vtable).
+// v0 is 0x08B3457C's answer on both exits.
+
+} // namespace
+} // namespace new_batch_main_306
+} // namespace gt::game
+
+#define MAIN306(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_306::name, gt::ReturnKind::kind)
+
+// ---- from main-session batch 307 (draft e0cc8fc5ed284d9cfa5a3db18a4e4e7263f0fa43) ----
+// New batch main 307: two large functions the synthetic gate could not run with useful inputs — a script command
+// object's state machine, and the builder of the object's element list. Written from `tools.disasm`, structured C.
+// The guest's smart-pointer and copy-on-write string bookkeeping (ll/sc count updates, dispose/destroy virtuals,
+// `~basic_string`) is factored into the helpers below, so each case reads like the original's source would have.
+//
+// Branches: every case of the state machine and every path of the builder is written out (the gate ran neither
+// function: the state machine calls through its vtable, which a synthetic case can only point at the arena).
+#include "decomp_registry.hpp"
+#include "gt/game/hot_common.hpp"
+#include "guest_call.hpp"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace gt::game {
+namespace new_batch_main_307 {
+namespace {
+
+using namespace gt::game::hot;
+using psprecomp::AllegrexContext;
+using psprecomp::Runtime;
+using u32 = std::uint32_t;
+using s32 = std::int32_t;
+
+u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
+    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
+    return ctx.gpr[2];
+}
+
+// A call whose second word ($v1) the caller keeps too (a two-word result).
+GuestResult call_two(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
+    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    return result;
+}
+
+// The PSP's signed divide (`div rs, rt` then `mflo`). A zero divisor traps on the PSP, which the host cannot
+// reproduce here, so the two special cases are written out the way the earlier batches did.
+s32 divide(s32 dividend, s32 divisor) {
+    if (divisor == 0) return dividend < 0 ? 1 : -1;
+    if (dividend == -0x7FFFFFFF - 1 && divisor == -1) return -0x7FFFFFFF - 1;
+    return dividend / divisor;
+}
+
+// ---- the counted blocks behind the engine's smart pointers ---------------------------------------------------------
+// A counted object starts with vtable at +0, the strong count at +4 and the weak count at +8. The strong count is
+// bumped with an `ll/sc` loop (a plain read-modify-write on one core); the last strong release disposes of the object
+// through vtable slot 2 and then drops the weak count, whose last one destroys it through vtable slot 3. The loops
+// leave v0 = 1 (the store's success flag), which callers read, so v0 is set here exactly where the original sets it.
+
+void add_reference(Runtime &rt, AllegrexContext &ctx, u32 control) {
+    if (control == 0u) return;
+    put(rt, control + 4u, word(rt, control + 4u) + 1u);
+    ctx.gpr[2] = 1u;
+}
+
+void drop_reference(Runtime &rt, AllegrexContext &ctx, u32 control) {
+    if (control == 0u) return;
+    const u32 count = word(rt, control + 4u);
+    put(rt, control + 4u, count - 1u);
+    if (count != 1u) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    (void)call_indirect(rt, ctx, word(rt, word(rt, control) + 8u), {control});
+    const u32 weak = word(rt, control + 8u);
+    put(rt, control + 8u, weak - 1u);
+    if (weak != 1u) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    (void)call_indirect(rt, ctx, word(rt, word(rt, control) + 0xCu), {control});
+}
+
+// A smart-pointer assignment into the two words at `holder` (data at +0, control block at +4): the data word goes in
+// first (the original keeps that store in the delay slot of the control comparison), then the new block is kept alive
+// and the one the field held is dropped.
+void assign_holder(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 data, u32 control) {
+    put(rt, holder, data);
+    if (word(rt, holder + 4u) == control) return;
+    add_reference(rt, ctx, control);
+    const u32 previous = word(rt, holder + 4u);
+    put(rt, holder + 4u, control);
+    drop_reference(rt, ctx, previous);
+}
+
+// A `copy-on-write` string of the standard library: `slot` holds the data pointer, the 0xC bytes below it are the
+// shared representation (length, capacity, count). `empty_rep` is the shared empty representation's data pointer;
+// the count at rep-4 steps down through func_08B60804 and a non-positive answer frees the representation.
+void destroy_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 allocator, u32 empty_rep) {
+    const u32 data = word(rt, slot);
+    if (data - 0xCu == empty_rep) return;
+    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
+    (void)call(rt, ctx, 0x08B93554u, {data - 0xCu, allocator});
+}
+
+// std::string built from the NUL-terminated text at `text` (func_08B93CD8(out, text, allocator)).
+void make_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 text, u32 allocator) {
+    (void)call(rt, ctx, 0x08B93CD8u, {slot, text, allocator});
+}
+
+// A vector of 16-byte elements (two smart pointers each), as func_08B904D8 / func_08B8F81C / func_08B8FE44 /
+// func_08B90024 and func_08B35254 take it: begin at +0, end at +4, capacity at +8.
+
+constexpr u32 kEmptyStringRep = 0x08D75298u;  // the shared empty representation's data pointer of the wide string
+
+// ---- 0x08BE2F7C ----------------------------------------------------------------------------------------------------
+// a0 = the script command object. One step of its state machine: the dispatch virtual runs first, then the word at +4
+// picks the case. Every case looks the parameter named by the string at +0x54 up on the object at +0x40, stores the
+// answer into the object's smart pointers (+0x70/+0x74, +0x78/+0x7C, +0x80/+0x84) and reports through vtable slot 3.
+// The object's own smart pointer (+0x20/+0x24) is copied into a local for the duration of the step and released at
+// the exit; v0 is the last call's answer, or the count flag the original's `ll/sc` loops leave.
+
+// ---- 0x08863D8C ----------------------------------------------------------------------------------------------------
+// a0 = the object, a1 = element count, a2/a3 and t0/t1 = the two halves of the range the elements come from. With
+// the object's smart pointers at +0x4490..0x449C still empty: build the two holders from the range (func_08963418),
+// reserve `count` elements, fill them one by one (func_08962AC0) and move the whole list (vector at +0x44A0, two
+// holders at +0x44AC and +0x44B4) in place of the member's. v0 = the "already built" answer 1, else the last call's.
+
+} // namespace
+} // namespace new_batch_main_307
+} // namespace gt::game
+
+#define NEW307(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_307::name, gt::ReturnKind::kind)
+
+// ---- from main-session batch 310 (draft 1e19d5dc5b9095554f9333f507e32a2a80837358) ----
+// New batch (main session 310). `tools.disasm` drafts, structured C, no gate run yet (draft-only task).
+//
+// 0x08AE4BB0 is the SGX sequencer's SESQ message evaluator (`sgxseq.c`, the file name logged by its own default arm):
+// a1 is the message object, a0 the interpreter context it hands to the handlers, a2 a nonzero flag. Its inline handler
+// pointers sit at +0x34 / +0x38 of the object (not behind a vtable word), +0x48 is a word saved at entry and restored
+// by three arms, +0x4C is cleared with it, +0x55 is the "unknown message" flag byte, and +0x10 is the object case 0xF9
+// asks through +0x10 -> +8. The opcode comes from the object's fn_34 slot once it is >= 0xA0 (below that the object is
+// expanded through fn_38 and re-asked); the table at 0x08C91574 maps opcodes 0xB0..0xFF to the arms below, the inner
+// table 0x08C916B4 maps 0xE0..0xE8 to the arithmetic/bit operators.
+//
+// Every arm ends in the shared epilogue, which returns v1 (`addu v0, v1, zero`): 1 for "handled", 0 for "the handler took
+// the message object over" (the arms that store +0x48/+0x4C). No arm falls through into another; the arms the table
+// leaves out (0xB4..0xBF, 0xC4..0xCF, 0xD6..0xDF, 0xE9..0xEF, 0xFC..0xFD) run the "unknown SESQ message" arm.
+//
+// The reads of `func_08AE3DB4(self, default)` are in the order the calls run, not the order the delay slots write the
+// saved registers: a `jal`'s delay slot runs before its callee, so the value moved into sN there is the *previous*
+// call's result (the traps in docs/agents/decomp-workflow.md). Each evaluation's default is the a1 the arm sets.
+//
+// `tools.literal_check` reports the 37 arm labels (0xB1..0xFF): they are the handler table's own data at 0x08C91574, not
+// an instruction operand of this function, so the tool cannot see them and they belong in its --allow list.
+// `tools.sp_loads` / `tools.arg_reads` / `tools.frame_audit` are clean.
+#include "decomp_registry.hpp"
+#include "gt/game/hot_common.hpp"
+#include "guest_call.hpp"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace gt::game {
+namespace new_batch_main_310 {
+namespace {
+
+using namespace gt::game::hot;
+using psprecomp::AllegrexContext;
+using psprecomp::Runtime;
+using u32 = std::uint32_t;
+using s32 = std::int32_t;
+
+u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
+    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
+    return ctx.gpr[2];
+}
+void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
+// func_08AE3DB4(self, default): evaluates the next value of the message object.
+u32 evaluate(Runtime &rt, AllegrexContext &ctx, u32 self, u32 deflt) {
+    return call(rt, ctx, 0x08AE3DB4u, {self, deflt});
+}
+// The shared epilogue: `addu v0, v1, zero` returns v1 in v0.
+void finish(AllegrexContext &ctx, u32 value) {
+    ctx.gpr[3] = value;
+    ctx.gpr[2] = value;
+}
+// The three arms that gave the message object to a handler store the word read from +0x48 at entry back and clear +0x4C.
+void keep_message(Runtime &rt, u32 self, u32 saved) {
+    put(rt, self + 0x48u, saved);
+    put(rt, self + 0x4Cu, 0u);
+}
+// The PSP's `div` in LO: a zero divisor (impossible here, func_08AE4BA4 replaces it) leaves the dividend, and the
+// overflow INT_MIN / -1 leaves INT_MIN as the ALU and the recompiler do.
+u32 div_lo(u32 dividend, u32 divisor) {
+    if (divisor == 0u) return dividend;
+    if (dividend == 0x80000000u && divisor == 0xFFFFFFFFu) return 0x80000000u;
+    return static_cast<u32>(static_cast<s32>(dividend) / static_cast<s32>(divisor));
+}
+// The same in HI: the remainder.
+u32 div_hi(u32 dividend, u32 divisor) {
+    if (divisor == 0u) return dividend;
+    if (dividend == 0x80000000u && divisor == 0xFFFFFFFFu) return 0u;
+    return static_cast<u32>(static_cast<s32>(dividend) % static_cast<s32>(divisor));
+}
+
+// 0x08AE4BB0 (a0 = interpreter context, a1 = SESQ message object, a2 = flag): dispatch the object's message opcode.
+
+// ----------------------------------------------------------------------------------------------------------------
+// 0x08B7A3BC: qsort(base = a0, count = a1, size = a2, compare = a3) -- the Bentley & McIlroy qsort the PSP libc
+// carries (insertion sort below 7 elements, median-of-three for 8..40, median-of-nine above 40, the partition with the
+// pa/pb/pc/pd cursors, vecswap, then the smaller half recurses and the larger one loops). `swaptype` is SWAPINIT:
+// 0 when base and size are 4-aligned and size == 4 (a bare word swap), 1 when both are 4-aligned and size is not 4
+// (whole words), 2 otherwise (bytes).
+//
+// The function returns nothing (v0 is whatever the last comparator call left); the caller at hot_batch_88 ignores it,
+// so it is registered Void. `swap_cnt` records that an element equal to the pivot was seen; a partition that saw none
+// finishes with an insertion sort over the whole range instead of recursing (the `beqz s6` at 0x08B7A4E0).
+//
+// `tools.sp_loads` lists five `lw s0/s6, 0/4/8(sp)`: those slots are not saved callee-saved registers but the med3
+// arguments spilled at 0x08B7A860 (pm - d) and 0x08B7A8A0 (pn - 2d) and the `base + size` copy at 0x08B7A4B0; the C
+// keeps all three as locals, so the reloads have nothing to model. `tools.literal_check`, `tools.arg_reads` and
+// `tools.frame_audit` are clean for this function.
+
+// swapfunc(a, b, n, swaptype): `n / 4` words when swaptype <= 1, `n` bytes otherwise. The loops are do-while loops
+// (`bgtz` after the decrement), so a zero count still moves one unit -- unreachable from the arithmetic below.
+void swap_range(Runtime &rt, u32 swaptype, u32 x, u32 y, u32 bytes) {
+    if (swaptype <= 1u) {
+        s32 count = static_cast<s32>(bytes / 4u);
+        do {
+            const u32 first = word(rt, x);
+            const u32 second = word(rt, y);
+            put(rt, x, second);
+            put(rt, y, first);
+            x += 4u;
+            y += 4u;
+        } while (--count > 0);
+    } else {
+        s32 count = static_cast<s32>(bytes);
+        do {
+            const std::uint8_t first = rt.memory().load8(x);
+            const std::uint8_t second = rt.memory().load8(y);
+            rt.memory().store8(x, second);
+            rt.memory().store8(y, first);
+            ++x;
+            ++y;
+        } while (--count > 0);
+    }
+}
+// swap(a, b): one word when swaptype == 0, swapfunc over `size` bytes otherwise.
+void swap_one(Runtime &rt, u32 swaptype, u32 x, u32 y, u32 size) {
+    if (swaptype == 0u) {
+        const u32 first = word(rt, x);
+        const u32 second = word(rt, y);
+        put(rt, x, second);
+        put(rt, y, first);
+        return;
+    }
+    swap_range(rt, swaptype, x, y, size);
+}
+// vecswap(a, b, n): always swapfunc (no single-word fast path), and nothing for an empty range.
+void vec_swap(Runtime &rt, u32 swaptype, u32 x, u32 y, u32 bytes) {
+    if (bytes != 0u) swap_range(rt, swaptype, x, y, bytes);
+}
+// The comparator call leaves its answer in v0 as the original's `jalr` does.
+s32 compare(Runtime &rt, AllegrexContext &ctx, u32 function, u32 x, u32 y) {
+    ctx.gpr[2] = call_guest(rt, ctx, function, {x, y});
+    return static_cast<s32>(ctx.gpr[2]);
+}
+// med3(a, b, c): the middle of the three, with the comparator calls the original makes (and no more).
+u32 median3(Runtime &rt, AllegrexContext &ctx, u32 compare_at, u32 x, u32 y, u32 z) {
+    if (compare(rt, ctx, compare_at, x, y) < 0) {
+        if (compare(rt, ctx, compare_at, y, z) < 0) return y;
+        return compare(rt, ctx, compare_at, x, z) < 0 ? z : x;
+    }
+    if (compare(rt, ctx, compare_at, y, z) > 0) return y;
+    return compare(rt, ctx, compare_at, x, z) < 0 ? x : z;
+}
+// The insertion sort of the original (its `n < 7` arm and the swap_cnt == 0 arm): [base, base + count * size).
+void insertion_sort(Runtime &rt, AllegrexContext &ctx, u32 compare_at, u32 base, u32 count, u32 size, u32 swaptype) {
+    const u32 end = base + count * size;
+    for (u32 position = base + size; position < end; position += size) {
+        u32 previous = position;
+        while (previous > base) {
+            const u32 before = previous - size;
+            if (compare(rt, ctx, compare_at, before, previous) <= 0) break;
+            swap_one(rt, swaptype, previous, before, size);
+            previous = before;
+        }
+    }
+}
+
+} // namespace
+} // namespace new_batch_main_310
+} // namespace gt::game
+
+#define MAIN310(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_310::name, gt::ReturnKind::kind)
+
