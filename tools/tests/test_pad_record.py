@@ -119,3 +119,62 @@ def test_long_idle_before_a_page_widens_the_wait_timeout():
 def test_route_header_carries_clock_and_anchors():
     out = pr.convert(rec("S 500 0x1fa48900\n"), PAGES, "t", save=False)
     assert "# pad-record clock=1700000000 anchors=0x1fa48900" in out.text
+
+
+# --- check and reach (plan task 6) ---
+
+LOG_OK = """[pad] WAIT seek=530876672 satisfied at vblank 4688 (waited 1)
+[pad] WAIT seek=484127296 satisfied at vblank 7729 (waited 1)
+[pad] script done at vblank 9000
+"""
+
+
+def test_compare_run_ok_when_every_anchor_is_reached_in_order_and_the_script_ends():
+    assert pr.compare_run(LOG_OK, 0, [530876672, 484127296]) is None
+
+
+def test_compare_run_reports_the_first_missing_anchor():
+    log = LOG_OK.splitlines()[0] + "\n"
+    assert pr.compare_run(log, 0, [530876672, 484127296]) == "anchor 2 (0x1cdb3240) not reached"
+
+
+def test_compare_run_reports_a_wait_timeout_and_an_unfinished_script():
+    assert "timed out" in pr.compare_run(LOG_OK, 97, [530876672, 484127296])
+    assert pr.compare_run(LOG_OK.replace("[pad] script done at vblank 9000\n", ""), 0, [530876672, 484127296]) == \
+        "the script did not finish"
+
+
+def test_compare_run_reports_an_anchor_out_of_order():
+    log = "\n".join(reversed(LOG_OK.splitlines()[:2])) + "\n[pad] script done at vblank 9000\n"
+    assert pr.compare_run(log, 0, [530876672, 484127296]) == "anchor 1 (0x1fa48900) not reached"
+
+
+def test_check_runs_every_mode_and_names_the_divergent_one():
+    calls = []
+
+    def runner(route, env, decomp):
+        calls.append((env.get("LCS_UNCAPPED"), decomp))
+        return (LOG_OK if decomp == "off" else "", 0)
+
+    results = pr.check("r", [530876672, 484127296], 1700000000, False, runner=runner)
+    assert [m for m, _ in results] == [m[0] for m in pr.MODES]
+    assert dict(results)["rt_diff"] == "anchor 1 (0x1fa48900) not reached" and dict(results)["rt_off"] is None
+    assert (None, "off") in calls and ("1", "off") in calls and (None, "diff") in calls
+
+
+def test_route_header_round_trip_for_check():
+    text = pr.convert(rec("S 500 0x1fa48900\nS 900 0x1cdb3240\n"), PAGES, "t", save=False).text
+    assert pr.route_header(text) == (1700000000, [0x1FA48900, 0x1CDB3240])
+
+
+def test_symbols_text_and_wiring_decision():
+    assert pr.symbols_text([0x08804100, 0x08804200]) == "c_08804100 = 0x08804100;\nc_08804200 = 0x08804200;\n"
+    assert pr.wiring(20) == "WIRE" and pr.wiring(19) == "DO NOT WIRE"
+
+
+def test_undecompiled_skips_registered_functions(tmp_path):
+    (tmp_path / "functions.tsv").write_text("28\t132\nac\t96\n10c\t276\n")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "a.cpp").write_text("NEW1(0x088040ACu, func_088040AC, Word);\n")
+    assert pr.undecompiled(tmp_path / "functions.tsv", src) == [0x08804028, 0x0880410C]

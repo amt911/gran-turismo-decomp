@@ -13,7 +13,12 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import os
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -186,6 +191,102 @@ def convert(rec: Recording, pages: dict[int, str], name: str, save: bool) -> Con
     return ConvertResult(route_name, "\n".join(lines) + "\n", [o for _, o in anchors], _unknown_pages(rec, pages))
 
 
+# --- check: does the route replay the same in every mode the gates use? (spec § 3) ---
+
+MODES = (("rt_off", {}, "off"), ("uncapped_off", {"LCS_UNCAPPED": "1"}, "off"),
+         ("rt_diff", {}, "diff"), ("rt_off_2", {}, "off"))
+_SATISFIED = re.compile(r"^\[pad\] WAIT seek=(\d+) satisfied", re.MULTILINE)
+
+
+def compare_run(log: str, exit_code: int, anchors: list[int]) -> str | None:
+    """None when the run reached every anchor in order and ran the script to its end, else the first divergence."""
+    if exit_code == 97:
+        return "a WAIT timed out (exit 97)"
+    seen = [int(m.group(1)) for m in _SATISFIED.finditer(log)]
+    for index, anchor in enumerate(anchors):
+        if index >= len(seen) or seen[index] != anchor:
+            return f"anchor {index + 1} (0x{anchor:08x}) not reached"
+    if "[pad] script done" not in log:
+        return "the script did not finish"
+    return None
+
+
+def route_header(text: str) -> tuple[int | None, list[int]]:
+    """The clock and anchors convert wrote into a route's `# pad-record` comment."""
+    m = re.search(r"^# pad-record clock=(\S+) anchors=(\S*)", text, re.MULTILINE)
+    if not m:
+        raise ValueError("not a recorded route (no '# pad-record' line)")
+    clock = None if m.group(1) == "none" else int(m.group(1))
+    return clock, [int(a, 16) for a in m.group(2).split(",") if a]
+
+
+def run_route(route: str, env: dict[str, str], decomp: str) -> tuple[str, int]:  # pragma: no cover - runs the game
+    out = Path(tempfile.mkdtemp(prefix=f"padrec_{route}_", dir="recomp/analysis"))
+    save = out / "sd"
+    save.mkdir()
+    if route.startswith("save_"):
+        shutil.copytree("game_files/UCES01245-GAMEDAT", save / "UCES01245-GAMEDAT")
+    seconds = os.environ.get("PAD_RECORD_SECONDS", "1800")
+    run_env = dict(os.environ, GT_SAVEDATA_DIR=str(save), GT_FRAME_DUMP="", **env)
+    subprocess.run(["tools/pad_route.sh", route, seconds, str(out / "run"), "--decomp", decomp], env=run_env,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    code = (out / "run" / "run.exit").read_text().strip() if (out / "run" / "run.exit").exists() else "?"
+    log = (out / "run" / "run.log").read_text(errors="replace") if (out / "run" / "run.log").exists() else ""
+    return log, int(code) if code.isdigit() else -1
+
+
+def check(route: str, anchors: list[int], fixed_clock: int | None, save: bool,
+          runner=run_route) -> list[tuple[str, str | None]]:
+    results = []
+    for mode, env, decomp in MODES:
+        run_env = dict(env, GT_PAD_LOG="1")
+        if fixed_clock is not None:
+            run_env["GT_FIXED_CLOCK"] = str(fixed_clock)
+        log, code = runner(route, run_env, decomp)
+        results.append((mode, compare_run(log, code, anchors)))
+    return results
+
+
+# --- reach: what the route adds against every gate route (FINDINGS rule: wire it at >= 20 new functions) ---
+
+WIRE_AT = 20
+_REGISTRATION = re.compile(r"^[A-Z0-9_]+\(0x([0-9A-Fa-f]{8})u?,", re.MULTILINE)
+
+
+def undecompiled(functions_tsv: Path, src: Path) -> list[int]:
+    from tools.progress import LOAD_BASE, load_functions
+    registered = set()
+    for path in src.rglob("*.cpp"):
+        registered |= {int(m.group(1), 16) for m in _REGISTRATION.finditer(path.read_text(errors="replace"))}
+    return sorted(v + LOAD_BASE for v in load_functions(functions_tsv) if v + LOAD_BASE not in registered)
+
+
+def symbols_text(addresses: list[int]) -> str:
+    return "".join(f"c_{a:08X} = 0x{a:08X};\n" for a in addresses)
+
+
+def wiring(new_functions: int) -> str:
+    return "WIRE" if new_functions >= WIRE_AT else "DO NOT WIRE"
+
+
+def reach(route: str) -> int:  # pragma: no cover - runs the game
+    from tools import route_reach
+    analysis = Path("recomp/analysis")
+    symbols = analysis / "probe_undecompiled.txt"
+    symbols.write_text(symbols_text(undecompiled(analysis / "functions.tsv", Path("src"))))
+    if not list(analysis.glob("probe_recbase_*.log")):  # the gate routes' reach, made once
+        subprocess.run([sys.executable, "-m", "tools.decomp_gate", "probe", "recbase", "--symbols", str(symbols), "--full"])
+    baseline = route_reach.union(set(), (route_reach.load(p) for p in analysis.glob("probe_recbase_*.log")))
+    log, code = run_route(route, {"GT_PROBE_SYMBOLS": str(symbols.resolve()), "LCS_UNCAPPED": "1"}, "off")
+    if code != 0:
+        print(f"{route}: the probe run failed (exit {code}); its hit counts are partial")
+        return 1
+    row = route_reach.additions(baseline, [(route, route_reach.reached(log))])[0]
+    print(f"{route}: reaches {row.reached} undecompiled functions, {row.new_vs_baseline} that no gate route reaches")
+    print(wiring(row.new_vs_baseline))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tools.pad_record", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -195,7 +296,22 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--save", action="store_true", help="the session started from the user's save (route save_<name>)")
     c.add_argument("--pages", type=Path, default=Path("config/pad_pages.txt"))
     c.add_argument("--out-dir", type=Path, default=Path("config/pad_routes"))
+    k = sub.add_parser("check", help="replay a recorded route in every gate mode and compare with the recording")
+    k.add_argument("name")
+    r = sub.add_parser("reach", help="what the route reaches that no gate route does (wire it at >= 20)")
+    r.add_argument("name")
     args = parser.parse_args(argv)
+    if args.command == "check":  # pragma: no cover - runs the game
+        clock, anchors = route_header(Path(f"config/pad_routes/{args.name}.pad").read_text())
+        results = check(args.name, anchors, clock, args.name.startswith("save_"))
+        for mode, problem in results:
+            print(f"{mode}: {problem or 'OK'}")
+        bad = [m for m, p in results if p]
+        if bad and len(bad) < len(results):
+            print("FLAKE: some modes replay the recording and others do not")
+        return 1 if bad else 0
+    if args.command == "reach":  # pragma: no cover - runs the game
+        return reach(args.name)
     rec = parse_recording(args.recording.read_text())
     if rec.truncated:
         print("note: the recording's last line was incomplete and was dropped", file=sys.stderr)
