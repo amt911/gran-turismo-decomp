@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="sans-serif">
 <rect width="1200" height="760" fill="#1d2129"/>
 <text x="6" y="16" fill="#e6e8ec" font-size="13" font-weight="bold">Gran Turismo (PSP) — decompilation progress</text>
-<text x="6" y="32" fill="#a9b0bc" font-size="10">Funciones: 20192 / 23208 (87.00 %) · bytes: 3194136 / 4175084 (76.50 %) · each rectangle is a function, sized by its bytes · green = by hand, teal = template, grey = to do</text>
+<text x="6" y="32" fill="#a9b0bc" font-size="10">Funciones: 20194 / 23208 (87.01 %) · bytes: 3194364 / 4175084 (76.51 %) · each rectangle is a function, sized by its bytes · green = by hand, teal = template, grey = to do</text>
 <g transform="translate(0,40)">
 <rect x="0.0" y="0.0" width="324.6" height="720.0" fill="#262b35" stroke="#12151b" stroke-width="1"/>
 <rect class="f" x="1.0" y="14.0" width="37.8" height="34.0" fill="#4a5260"/>
@@ -9158,7 +9158,7 @@
 <rect class="f" x="510.9" y="638.9" width="4.5" height="4.9" fill="#3fa65a"/>
 <rect class="f" x="515.4" y="638.9" width="4.5" height="4.9" fill="#3fa65a"/>
 <rect class="f" x="519.9" y="638.9" width="4.5" height="4.9" fill="#3fa65a"/>
-<rect class="f" x="524.4" y="638.9" width="4.5" height="4.9" fill="#4a5260"/>
+<rect class="f" x="524.4" y="638.9" width="4.5" height="4.9" fill="#3fa65a"/>
 <rect class="f" x="528.9" y="638.9" width="4.5" height="4.9" fill="#3fa65a"/>
 <rect class="f" x="533.5" y="638.9" width="4.5" height="4.9" fill="#4a5260"/>
 <rect class="f" x="459.2" y="643.8" width="4.7" height="4.8" fill="#3fa65a"/>
@@ -15222,7 +15222,7 @@
 <rect class="f" x="625.4" y="691.1" width="4.6" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="625.4" y="695.8" width="4.6" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="625.4" y="700.4" width="4.6" height="4.6" fill="#4a5260"/>
-<rect class="f" x="625.4" y="705.1" width="4.6" height="4.6" fill="#4a5260"/>
+<rect class="f" x="625.4" y="705.1" width="4.6" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="625.4" y="709.7" width="4.6" height="4.6" fill="#4a5260"/>
 <rect class="f" x="625.4" y="714.4" width="4.6" height="4.6" fill="#3fa65a"/>
 <rect class="f" x="630.1" y="611.1" width="4.6" height="4.7" fill="#3fa65a"/>
@@ -16283,7 +16283,7 @@
 <rect class="f" x="736.9" y="716.1" width="1.0" height="1.5" fill="#2a9d9d"/>
 <rect class="f" x="735.8" y="717.5" width="1.0" height="1.5" fill="#2a9d9d"/>
 <rect class="f" x="736.9" y="717.5" width="1.0" height="1.5" fill="#2a9d9d"/>
-<text x="542.0" y="486.6" fill="#e6e8ec" font-size="9">0x08A84000 76.7 %</text>
+<text x="542.0" y="486.6" fill="#e6e8ec" font-size="9">0x08A84000 76.8 %</text>
 <rect x="738.9" y="228.6" width="231.6" height="208.4" fill="#262b35" stroke="#12151b" stroke-width="1"/>
 <rect class="f" x="739.9" y="242.6" width="21.5" height="33.2" fill="#4a5260"/>
 <rect class="f" x="739.9" y="275.8" width="21.5" height="33.2" fill="#4a5260"/>
