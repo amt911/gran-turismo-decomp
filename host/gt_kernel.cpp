@@ -19,6 +19,7 @@
 
 #include <sys/syscall.h>
 #include <unistd.h>
+#include "pad_record.hpp"
 #include "guest_clock.hpp"
 #include "atrac_decoder.hpp"
 #include "audio_dump.hpp"
@@ -4452,6 +4453,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
                 analog_y = sy;
             }
             if (const gt::PadFilterFn filter = gt::pad_filter()) filter(display_vblank_index, buttons, analog_x, analog_y);  // gt_play: the pad menu
+            gt::pad_record_pad(gt::pad_script_vblanks(), buttons, analog_x, analog_y);  // GT_PAD_RECORD: what the game reads
             for (std::uint32_t index = 0u; index < count; ++index) {
                 const std::uint32_t sample = destination + index * sample_size;
                 rt.memory().store32(sample, static_cast<std::uint32_t>(system_time_microseconds()));

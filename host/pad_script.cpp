@@ -14,6 +14,7 @@
 // debugging aid to find the words that identify a screen (game data: keep the directory out of git).
 #include "pad_script.hpp"
 
+#include "pad_record.hpp"
 #include "pad_sequence.hpp"
 #include "psprecomp/runtime.hpp"
 
@@ -200,7 +201,11 @@ void pad_script_tick(psprecomp::Runtime &runtime) {
     }
 }
 
-void pad_script_note_seek(std::uint64_t offset) { seeks().emplace_back(g_vblanks.load(std::memory_order_relaxed), offset); }
+void pad_script_note_seek(std::uint64_t offset) {
+    const std::uint64_t now = g_vblanks.load(std::memory_order_relaxed);
+    seeks().emplace_back(now, offset);
+    pad_record_seek(now, offset);  // GT_PAD_RECORD: the page loads a recorded route is anchored on
+}
 
 std::uint64_t pad_script_done_vblank() { return g_done_at.load(std::memory_order_relaxed); }
 

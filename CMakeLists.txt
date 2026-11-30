@@ -121,6 +121,7 @@ add_library(gt_host_objs OBJECT
     host/frame_dump.cpp
     host/image_ppm.cpp
     host/pad_script.cpp
+    host/pad_record.cpp
     host/pad_sequence.cpp
     ${GT_DECOMP_SOURCES}
     host/gt_kernel.cpp
@@ -423,6 +424,9 @@ add_test(NAME pad_sequence COMMAND pad_sequence_tests)
 add_executable(guest_clock_tests host/tests/guest_clock_test.cpp)
 target_include_directories(guest_clock_tests PRIVATE host)
 add_test(NAME guest_clock COMMAND guest_clock_tests)
+add_executable(pad_record_tests host/tests/pad_record_test.cpp host/pad_record.cpp)
+target_include_directories(pad_record_tests PRIVATE host)
+add_test(NAME pad_record COMMAND pad_record_tests)
 # Every route file parses and waits for the game (no route that sleeps on vblank counts alone).
 file(GLOB GT_PAD_ROUTES ${CMAKE_SOURCE_DIR}/config/pad_routes/*.pad)
 add_test(NAME pad_routes COMMAND pad_sequence_tests ${GT_PAD_ROUTES})
