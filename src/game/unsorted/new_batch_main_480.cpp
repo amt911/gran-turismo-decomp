@@ -273,23 +273,9 @@ void sprite_submit(Runtime &rt, AllegrexContext &ctx, u32 base, bool second, flo
 
 // 0x088C7948 (a0 unused, a1 = four 16-byte vertices, a2 = a flag masked to a byte): the second vertex variant is
 // taken when the low byte of a2 is set, and the alpha is the frame's 0x18 value scaled by 1/8 under 8.0.
-void func_088C7948(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegisters saved(ctx);
-    ctx.gpr[22] = flag;  // s6, the variant flag
-    sprite_submit(rt, ctx, frame.at(0u), flag != 0u, std::bit_cast<float>(0x41000000u), true);
-}
 
 // 0x088C9918 (a0 unused, a1 = four 16-byte vertices, a2 = the variant flag): the same submission with the alpha
 // scaled by 1/12 under 12.0 and the second variant taken when a2 is zero.
-void func_088C9918(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flag = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegisters saved(ctx);
-    ctx.gpr[22] = flag;  // s6
-    sprite_submit(rt, ctx, frame.at(0u), flag == 0u, std::bit_cast<float>(0x41400000u), false);
-}
 
 // --- the Adhoc matching member list 0x08A3013C ----------------------------------------------------------------------
 //
@@ -331,8 +317,6 @@ void copy_machine(Runtime &rt, u32 destination, u32 source) {
 } // namespace gt::game
 
 #define MAIN468(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_468::name, gt::ReturnKind::kind)
-MAIN468(0x088C7948u, func_088C7948, Word);
-MAIN468(0x088C9918u, func_088C9918, Word);
 
 // ---- from main-session batch 470 (draft 6b9b23d21bb29bbe19d565b5b813ffaa27f20d47) ----
 // New batch 470 (main session): two functions an earlier draft mismatched the original on
