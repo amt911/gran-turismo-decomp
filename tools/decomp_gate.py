@@ -3,7 +3,7 @@
 Usage (from the repository root):
   .venv/bin/python -m tools.decomp_gate fast TAG --only 0xADDR,0xADDR...|@file   # listed functions, uncapped
   .venv/bin/python -m tools.decomp_gate full TAG                                 # everything, real time
-  .venv/bin/python -m tools.decomp_gate sabotage TAG --file src/x.cpp --only ... [--also ...]  # s0 bump, fast gate
+  .venv/bin/python -m tools.decomp_gate sabotage TAG --file src/x.cpp [src/y.cpp ...] --only ... [--also ...]  # s0 bump, fast gate
   .venv/bin/python -m tools.decomp_gate coverage TAG --only 0xADDR,...|@file     # fast gate + which branches it took
   .venv/bin/python -m tools.decomp_gate probe TAG --symbols FILE                 # call counts of FILE's functions (--decomp off)
   .venv/bin/python -m tools.decomp_gate report TAG                               # re-read a run's logs
@@ -622,14 +622,31 @@ def coverage_left_configured(cmake_cache: str) -> bool:
     return bool(match and match[1].strip())
 
 
+def gate_env(kind: str, only: list[int] | None, extra_env: dict[str, str] | None,
+             base: dict[str, str]) -> dict[str, str] | None:
+    """The routes' environment: None (inherit) unless functions are listed or extra variables given. --only installs just
+    the listed functions (GT_DECOMP_ONLY); the fast gate also drops the real-time pacing, the full gate keeps it (a
+    verdict's `full --only`: the PR's functions on the real routes, user 2026-11-24)."""
+    if only is None and not extra_env:
+        return None
+    env = dict(base, **(extra_env or {}))
+    if only is not None:
+        env["GT_DECOMP_ONLY"] = ",".join(f"0x{a:08X}" for a in only)
+        if kind != "full":
+            env["LCS_UNCAPPED"] = "1"
+    return env
+
+
+def build_command() -> list[str]:
+    """The gate's build, one at a time per tree: a gate and a synthetic group of one verdict build in the same build/ when
+    they overlap, and two ninja runs there at once lost the gate (verdicts 775 and 830 printed no gate line)."""
+    return ["flock", "build/.gt-build.lock", "cmake", "--build", "build", f"-j{BUILD_JOBS}"]
+
+
 def _run_gate(kind: str, tag: str, only: list[int] | None,  # pragma: no cover - drives the build
               extra_env: dict[str, str] | None = None, raise_floor_after: bool = False) -> int:
-    env = None
-    if only is not None or extra_env:
-        import os
-        env = dict(os.environ, **(extra_env or {}))
-        if only is not None:
-            env.update(GT_DECOMP_ONLY=",".join(f"0x{a:08X}" for a in only), LCS_UNCAPPED="1")
+    import os
+    env = gate_env(kind, only, extra_env, dict(os.environ))
     clear_run(tag, Path("recomp/analysis"))
     try:
         prepare_saves(tag, Path("recomp/analysis"), kind)
@@ -647,6 +664,8 @@ def _run_gate(kind: str, tag: str, only: list[int] | None,  # pragma: no cover -
     subprocess.run(slice_limits(), check=True)
     if cache.exists() and prebuilt_generated(cache.read_text()):
         recomp_ok = True  # build/ links a prebuilt generated library: nothing here compiles recomp/generated
+    elif subprocess.run([sys.executable, "-m", "tools.recomp", "--check"], stdout=subprocess.DEVNULL).returncode == 0:
+        recomp_ok = True  # already current: no heavy slot for a no-op (it made every gate wait behind every other)
     else:
         recomp = HeavySlot(exclusive=True)  # the 3.8 GB step runs alone
         recomp.acquire()
@@ -668,7 +687,7 @@ def _run_gate(kind: str, tag: str, only: list[int] | None,  # pragma: no cover -
 
 def _gate_steps(kind: str, tag: str, env: dict[str, str] | None,  # pragma: no cover - drives the build
                 raise_floor_after: bool = False) -> int:
-    build = subprocess.run(heavy(["cmake", "--build", "build", f"-j{BUILD_JOBS}"]), capture_output=True, text=True)
+    build = subprocess.run(heavy(build_command()), capture_output=True, text=True)
     if build.returncode != 0:
         print("\n".join(line for line in build.stdout.splitlines() if "error" in line)[:2000] or "build failed")
         return 2
@@ -741,32 +760,47 @@ def _report(tag: str, check_floor: bool = False, raise_floor_after: bool = False
     return status
 
 
-def _sabotage_round(tag: str, file: Path, only: list[int], targets: set[int],  # pragma: no cover - runs
+def _sabotage_round(tag: str, files: Sequence[Path], only: list[int], targets: set[int],  # pragma: no cover - runs
                     kind: str = "fast"):
-    """Sabotages `targets` (with every function of `only` installed), runs the fast gate, restores the file.
-    Returns the run's mismatching cases and every registration the bumps reached (template instances share a
-    body), or None when the sabotaged build didn't run."""
-    original = file.read_text()
-    names, affected, unresolved = sabotage_targets(original, targets)
-    sabotaged, missing = sabotage(original, names)
-    refusal = unsabotageable_message(file, missing, unresolved)
-    if refusal:
-        print(refusal, file=sys.stderr)
+    """Sabotages `targets` (with every function of `only` installed) in whichever of `files` registers them, runs the
+    fast gate once, restores the files. Returns the run's mismatching cases and every registration the bumps reached
+    (template instances share a body), or None when the sabotaged build didn't run."""
+    originals = {file: file.read_text() for file in files}
+    edits: dict[Path, str] = {}
+    affected: set[int] = set()
+    remaining = set(targets)
+    for file, original in originals.items():
+        here = {a for a in remaining if a in {**template_functions(original), **registered_names(original)}}
+        if not here:
+            continue
+        remaining -= here
+        names, reached, _ = sabotage_targets(original, here)
+        sabotaged, missing = sabotage(original, names)
+        refusal = unsabotageable_message(file, missing, [])
+        if refusal:
+            print(refusal, file=sys.stderr)
+            return None
+        edits[file] = sabotaged
+        affected |= reached
+    if remaining:
+        print(unsabotageable_message(files[0], [], sorted(remaining)), file=sys.stderr)
         return None
     try:
-        pending_restore(file, original)
-        file.write_text(sabotaged)
+        for file, sabotaged in edits.items():
+            pending_restore(file, originals[file])
+            file.write_text(sabotaged)
         ran = _run_gate(kind, tag, only)
     finally:
-        file.write_text(original)
-        pending_restore(file, None)
+        for file in edits:
+            file.write_text(originals[file])
+            pending_restore(file, None)
     if ran == 2:  # recomp or build failed: nothing ran, so nothing was detected
         return None
     logs = [Path(f"recomp/analysis/gt_diff_{tag}_{r}.log") for r, _ in ROUTES["full"]]
     return set().union(*(parse_mismatch_cases(log.read_text(errors="replace")) for log in logs if log.exists())), affected
 
 
-def _sabotage_run(tag: str, file: Path, only: list[int],  # pragma: no cover - edits, runs, restores
+def _sabotage_run(tag: str, files: Sequence[Path], only: list[int],  # pragma: no cover - edits, runs, restores
                   also: Sequence[int] = (), kind: str = "fast") -> int:
     """Sabotages `only`; `also` is installed too (their callers or callees) without being sabotaged. `kind` "full"
     runs the sabotaged build on the full gate, for functions only the full routes reach."""
@@ -775,7 +809,7 @@ def _sabotage_run(tag: str, file: Path, only: list[int],  # pragma: no cover - e
     seen: set[tuple[int, frozenset[int]]] = set()
     found: set[int] = set()
     for round_number in range(1, MAX_SABOTAGE_ROUNDS + 1):
-        result = _sabotage_round(f"{tag}s{round_number}", file, installed, targets, kind)
+        result = _sabotage_round(f"{tag}s{round_number}", files, installed, targets, kind)
         if result is None:
             print("sabotage: the sabotaged build did not run (see above: a refusal, or the build failed)")
             return 2
@@ -874,11 +908,14 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - CLI wi
     fast.add_argument("--only", required=True)
     full = sub.add_parser("full")
     full.add_argument("tag")
+    full.add_argument("--only", help="install only these functions (0xA,B... or @file): the verdict's gate of a PR that "
+                      "changes only decomp sources (tools/verdict_scope.py); no compared floor then")
     full.add_argument("--raise-floor", action="store_true",
                       help=f"after a passing gate, raise the compared floor in {FLOOR_FILE} to this run's total")
     sab = sub.add_parser("sabotage")
     sab.add_argument("tag")
-    sab.add_argument("--file", type=Path, required=True)
+    sab.add_argument("--file", type=Path, required=True, nargs="+",
+                     help="the source file(s) that register --only (several: sabotaged together in one run)")
     sab.add_argument("--only", required=True)
     sab.add_argument("--also", default="", help="installed but not sabotaged (e.g. the decompiled callers of "
                                                 "functions reached only nested)")
@@ -912,7 +949,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - CLI wi
     if args.command == "fast":
         return _run_gate("fast", args.tag, parse_only(args.only))
     if args.command == "full":
-        return _run_gate("full", args.tag, None, raise_floor_after=args.raise_floor)
+        return _run_gate("full", args.tag, parse_only(args.only) if args.only else None, raise_floor_after=args.raise_floor)
     if getattr(args, "cases", None):
         SYNTH_CASES = args.cases  # route_shell reads it
     if args.command == "synth":
