@@ -163,6 +163,22 @@ def bars(functions: Sequence[Function]) -> str:
     return "```text\n" + "\n".join(lines) + "\n```"
 
 
+_HEADLINE = re.compile(r"(\*\*\U0001F9E9 Decompilation:\*\* )[\d,]+ of [\d,]+ functions \(\d+ %\)")
+_NAMED = re.compile(r"[\d,]+( functions have their real name)")
+
+
+def update_headline(text: str, functions: Sequence[Function]) -> str:
+    """The README's status sentence carries the same counts as the bars ("N of M functions (P %)", "K functions have
+    their real name"); they were edited by hand and fell behind (73 % in the text at 87 %, 2026-11-29). A README
+    without the sentence is returned unchanged."""
+    total = len(functions)
+    done = sum(1 for f in functions if f.state)
+    named = sum(1 for f in functions if f.name)
+    percent = round(100 * done / total) if total else 0   # rounded like the bars (86.995 % shows 87.00 %)
+    text = _HEADLINE.sub(lambda m: f"{m.group(1)}{done:,} of {total:,} functions ({percent} %)", text)
+    return _NAMED.sub(lambda m: f"{named:,}{m.group(1)}", text)
+
+
 def replace_between_markers(text: str, block: str) -> str:
     start, end = text.find(MARK_START), text.find(MARK_END)
     if start < 0 or end < start:
@@ -402,7 +418,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.fragment:
         args.fragment.write_text(render_html(groups, document=False))
     if args.readme.exists():
-        args.readme.write_text(replace_between_markers(args.readme.read_text(), bars(functions)))
+        args.readme.write_text(update_headline(replace_between_markers(args.readme.read_text(), bars(functions)), functions))
     done = sum(1 for f in functions if f.state)
     print(f"{done} / {len(functions)} functions decompiled; wrote {args.out / 'progress_map.svg'}, "
           f"{args.out / 'progress' / 'index.html'}")
