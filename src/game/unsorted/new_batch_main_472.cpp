@@ -1054,15 +1054,6 @@ void finish_request(Runtime &rt, AllegrexContext &ctx, u32 self, u32 request) {
     if (flag != 0u) ctx.gpr[2] = call_set(rt, ctx, 0x088936DCu, {word(rt, self + 0x18u)});
 }
 
-void func_0888D9A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 request = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x100u);
-    const u32 table = word(rt, self + 0x34u);
-    if (table != 0u && byte_at(rt, table + 0x1C34u) != 0u) update_entry(rt, ctx, self, argument, request, frame.at(0u));
-    finish_request(rt, ctx, self, request);
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08AFDCD8 (a0 = object, a1/a2/a3/t1/t3 = passed on, t0 = the vector table, t2 = the other object, stack +0 = the slot
@@ -1070,161 +1061,12 @@ void func_0888D9A8(Runtime &rt, AllegrexContext &ctx) {
 // of vector indices in the other object's slot (+0xD8 + index * 0x200 + 0x80, the 5-bit count at +0x1FC), and for each
 // pair not masked out builds a segment from the two vectors, has 0x08B032A8 / 0x08B036F8 place it, clamps the parameter at
 // frame +0x2C, and has 0x08B01F0C create the record (its 0 means the walk ends). v0 = the word at stack +4 on every path.
-void func_08AFDCD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry = ctx.gpr[29];
-    const u32 object = ctx.gpr[4];
-    const u32 arg_1 = ctx.gpr[5];
-    const u32 arg_2 = ctx.gpr[6];
-    const u32 arg_3 = ctx.gpr[7];
-    const u32 table = ctx.gpr[8];
-    const u32 arg_5 = ctx.gpr[9];
-    const u32 other = ctx.gpr[10];
-    const u32 arg_7 = ctx.gpr[11];
-    GuestFrame frame(ctx, 0x160u);
-
-    const u32 slot_index = word(rt, entry);
-    const u32 mask = word(rt, entry + 8u);
-    const u32 slot = word(rt, other + 0xD8u) + (slot_index << 9u) + 0x80u;
-    u32 flags = word(rt, slot + 0x1FCu);
-    put(rt, frame.at(0x110u), arg_3);
-    const u32 object_slot = word(rt, object + 0xD8u) + (arg_3 << 9u) + 0x80u;
-    put(rt, frame.at(0x108u), arg_1);
-    put(rt, frame.at(0x104u), object_slot);
-    put(rt, frame.at(0x10Cu), arg_2);
-    put(rt, frame.at(0x114u), arg_5);
-    put(rt, frame.at(0x118u), arg_7);
-    const float half_scale = 0.5f;
-    u32 pair_index = 0u;
-    u32 entries = slot + 0x1C0u;
-    const bool entered = ((flags >> 25u) & 31u) != 0u;
-    if (entered) {
-        while (pair_index < ((flags >> 25u) & 31u)) {
-            const u32 first_index = byte_at(rt, entries);
-            const u32 second_index = byte_at(rt, entries + 1u);
-            const bool first_masked = (mask & (1u << (first_index & 31u))) != 0u;
-            const bool second_masked = (mask & (1u << (second_index & 31u))) != 0u;
-            if (!first_masked && !second_masked) {
-                const u32 first_vector = table + (first_index << 4u);
-                const u32 second_vector = table + (second_index << 4u);
-                const GuestResult vectors = call_full(rt, ctx, 0x08C45F44u, {second_vector, first_vector});
-                put(rt, frame.at(0x1Cu), frame.at(0x60u));
-                put(rt, frame.at(0xF0u), vectors.v0);
-                put(rt, frame.at(0xF4u), vectors.v1);
-                put(rt, frame.at(0x60u), vectors.v0);
-                put(rt, frame.at(0x64u), vectors.v1);
-                call_set(rt, ctx, 0x08C46658u, {frame.at(0xD4u), vectors.v0, vectors.v1, frame.at(0x60u)});
-                put(rt, frame.at(0x80u), word(rt, frame.at(0xD4u)));
-                put(rt, frame.at(0x84u), word(rt, frame.at(0xD8u)));
-                put(rt, frame.at(0x88u), word(rt, frame.at(0xDCu)));
-                const u32 found = call_set(rt, ctx, 0x08B032A8u,
-                                           {object_slot, first_vector, frame.at(0x80u), frame.at(0x20u), frame.at(0x24u)});
-                if (found == 0u) {
-                    flags = word(rt, slot + 0x1FCu);
-                } else {
-                    put(rt, frame.at(0x74u), word(rt, first_vector));
-                    put(rt, frame.at(0x78u), word(rt, first_vector + 4u));
-                    put(rt, frame.at(0x7Cu), word(rt, first_vector + 8u));
-                    put(rt, frame.at(0x18u), first_vector);
-                    const u32 hit = call_set(rt, ctx, 0x08B036F8u,
-                                             {object_slot, arg_5, frame.at(0x74u), frame.at(0x80u), frame.at(0x28u),
-                                              frame.at(0x8Cu), frame.at(0x2Cu)});
-                    put(rt, frame.at(0x100u), hit);
-                    if (static_cast<s32>(hit) < 0) {
-                        flags = word(rt, slot + 0x1FCu);
-                    } else {
-                        // 0x08AFDE54: clamp the parameter at +0x2C into [+0x20, +0x24].
-                        if (float_at(rt, frame.at(0x2Cu)) < float_at(rt, frame.at(0x20u))) {
-                            put(rt, frame.at(0x2Cu), word(rt, frame.at(0x20u)));
-                        }
-                        if (float_at(rt, frame.at(0x24u)) < float_at(rt, frame.at(0x2Cu))) {
-                            put(rt, frame.at(0x2Cu), word(rt, frame.at(0x24u)));
-                        }
-                        put(rt, frame.at(0x14u), first_vector);
-                        const GuestResult point = call_full(rt, ctx, 0x08C45EA8u, {frame.at(0x80u)});
-                        put(rt, frame.at(0x48u), point.v0);
-                        put(rt, frame.at(0x4Cu), point.v1);
-                        put(rt, frame.at(0xF0u), point.v0);
-                        const GuestResult shifted = call_full(rt, ctx, 0x08C46048u, {frame.at(0x14u), frame.at(0x48u)});
-                        put(rt, frame.at(0x50u), shifted.v0);
-                        put(rt, frame.at(0x54u), shifted.v1);
-                        put(rt, frame.at(0xF0u), shifted.v0);
-                        const GuestResult node = call_full(rt, ctx, 0x08C45F30u, {object, frame.at(0x50u)});
-                        put(rt, frame.at(0x58u), node.v0);
-                        put(rt, frame.at(0xF0u), node.v0);
-                        put(rt, frame.at(0xF4u), node.v1);
-                        put(rt, frame.at(0x5Cu), node.v1);
-                        // 0x08AFDEE8: the node's two pointers give a position (three floats) and an extent block.
-                        const u32 chain = word(rt, node.v1);
-                        const u32 position = word(rt, chain);
-                        put(rt, frame.at(0xC8u), word(rt, position));
-                        put(rt, frame.at(0xCCu), word(rt, position + 4u));
-                        put(rt, frame.at(0xD0u), word(rt, position + 8u));
-                        const u32 extent = word(rt, node.v1 + 4u);
-                        call_set(rt, ctx, 0x08BBBECCu, {frame.at(0xD4u), word(rt, extent), extent + 4u});
-                        call_set(rt, ctx, 0x08BAE2FCu, {frame.at(0xBCu), frame.at(0xC8u), frame.at(0xD4u)});
-                        call_set(rt, ctx, 0x08BAC284u, {frame.at(0x98u), node.v0, frame.at(0xBCu)});
-                        const GuestResult basis = call_full(rt, ctx, 0x08BDCCB8u, {frame.at(0x98u), object + 0x20u});
-                        put(rt, frame.at(0x40u), basis.v0);
-                        put(rt, frame.at(0x44u), basis.v1);
-                        put(rt, frame.at(0xF0u), basis.v0);
-                        put(rt, frame.at(0xF4u), basis.v1);
-                        call_set(rt, ctx, 0x08BAE2FCu, {frame.at(0xA4u), basis.v0, basis.v1});
-                        const GuestResult world = call_full(rt, ctx, 0x08BAE278u, {object, frame.at(0x8Cu)});
-                        put(rt, frame.at(0x38u), world.v0);
-                        put(rt, frame.at(0x3Cu), world.v1);
-                        put(rt, frame.at(0xF0u), world.v0);
-                        put(rt, frame.at(0xF4u), world.v1);
-                        const GuestResult placed = call_full(rt, ctx, 0x08BAE28Cu, {frame.at(0x38u)});
-                        put(rt, frame.at(0x10u), placed.v0);
-                        put(rt, frame.at(0xF0u), placed.v0);
-                        call_set(rt, ctx, 0x08BAC284u,
-                                 {frame.at(0xD4u), word(rt, placed.v0), word(rt, placed.v0 + 4u)});
-                        call_set(rt, ctx, 0x08BAE364u, {frame.at(0xB0u), frame.at(0xD4u)});
-                        const GuestResult other_basis =
-                            call_full(rt, ctx, 0x08BAC270u, {frame.at(0xA4u), other + 0x20u});
-                        put(rt, frame.at(0x30u), other_basis.v0);
-                        put(rt, frame.at(0x34u), other_basis.v1);
-                        put(rt, frame.at(0xF0u), other_basis.v0);
-                        put(rt, frame.at(0xF4u), other_basis.v1);
-                        call_set(rt, ctx, 0x08BAC428u,
-                                 {frame.at(0x68u), other_basis.v0, other_basis.v1});
-                        // 0x08AFDFD4: the record creator; a1 points at the caller's second stack slot.
-                        put(rt, frame.at(0u), slot_index);
-                        put(rt, frame.at(4u), pair_index);
-                        put(rt, frame.at(8u), frame.at(0x68u));
-                        put(rt, frame.at(0xCu), frame.at(0xB0u));
-                        const u32 record = call_set(rt, ctx, 0x08B01F0Cu,
-                                                    {arg_1, entry + 4u, 2u, arg_2, arg_3, hit, frame.at(0x98u), arg_7});
-                        if (record == 0u) break;
-                        put(rt, record + 0x30u, word(rt, frame.at(0x28u)));
-                        const u32 object_body = word(rt, object + 0xD8u);
-                        const u32 other_body = word(rt, other + 0xD8u);
-                        put_float(rt, record + 0x24u,
-                                  psp_mul(float_at(rt, object_body + 0x68u) + float_at(rt, other_body + 0x68u),
-                                          half_scale));
-                        put_float(rt, record + 0x28u,
-                                  psp_mul(float_at(rt, object_body + 0x64u) + float_at(rt, other_body + 0x64u),
-                                          half_scale));
-                        put_float(rt, record + 0x2Cu,
-                                  psp_mul(float_at(rt, object_body + 0x6Cu), float_at(rt, other_body + 0x6Cu)));
-                        flags = word(rt, slot + 0x1FCu);
-                    }
-                }
-            }
-            ++pair_index;
-            entries += 2u;
-        }
-    }
-    ctx.gpr[2] = word(rt, entry + 4u);
-}
 
 } // namespace
 } // namespace new_batch_main_463
 } // namespace gt::game
 
 #define MAIN463(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_463::name, gt::ReturnKind::kind)
-MAIN463(0x08AFDCD8u, func_08AFDCD8, Word);
-MAIN463(0x0888D9A8u, func_0888D9A8, Word);
 
 // ---- from main-session batch 464 (draft 7db1513b18fa9928bdd97cac72b0ecdde62d5242) ----
 // New batch, main session 464: three large functions drafted from `tools.disasm` as structured C. Two are re-drafts of
