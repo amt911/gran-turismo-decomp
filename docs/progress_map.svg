@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="sans-serif">
 <rect width="1200" height="760" fill="#1d2129"/>
 <text x="6" y="16" fill="#e6e8ec" font-size="13" font-weight="bold">Gran Turismo (PSP) — decompilation progress</text>
-<text x="6" y="32" fill="#a9b0bc" font-size="10">Funciones: 20190 / 23208 (87.00 %) · bytes: 3193676 / 4175084 (76.49 %) · each rectangle is a function, sized by its bytes · green = by hand, teal = template, grey = to do</text>
+<text x="6" y="32" fill="#a9b0bc" font-size="10">Funciones: 20192 / 23208 (87.00 %) · bytes: 3194136 / 4175084 (76.50 %) · each rectangle is a function, sized by its bytes · green = by hand, teal = template, grey = to do</text>
 <g transform="translate(0,40)">
 <rect x="0.0" y="0.0" width="324.6" height="720.0" fill="#262b35" stroke="#12151b" stroke-width="1"/>
 <rect class="f" x="1.0" y="14.0" width="37.8" height="34.0" fill="#4a5260"/>
@@ -738,7 +738,7 @@
 <rect class="f" x="299.7" y="350.7" width="8.0" height="7.9" fill="#3fa65a"/>
 <rect class="f" x="307.6" y="350.7" width="8.0" height="7.9" fill="#3fa65a"/>
 <rect class="f" x="315.6" y="350.7" width="8.0" height="7.9" fill="#3fa65a"/>
-<rect class="f" x="1.0" y="358.6" width="8.0" height="7.8" fill="#4a5260"/>
+<rect class="f" x="1.0" y="358.6" width="8.0" height="7.8" fill="#3fa65a"/>
 <rect class="f" x="9.0" y="358.6" width="8.0" height="7.8" fill="#3fa65a"/>
 <rect class="f" x="17.0" y="358.6" width="8.0" height="7.8" fill="#3fa65a"/>
 <rect class="f" x="25.0" y="358.6" width="8.0" height="7.8" fill="#3fa65a"/>
@@ -19369,7 +19369,7 @@
 <rect class="f" x="779.2" y="686.2" width="5.5" height="5.5" fill="#3fa65a"/>
 <rect class="f" x="779.2" y="691.8" width="5.5" height="5.5" fill="#3fa65a"/>
 <rect class="f" x="779.2" y="697.3" width="5.5" height="5.5" fill="#3fa65a"/>
-<rect class="f" x="779.2" y="702.8" width="5.5" height="5.4" fill="#4a5260"/>
+<rect class="f" x="779.2" y="702.8" width="5.5" height="5.4" fill="#3fa65a"/>
 <rect class="f" x="779.2" y="708.2" width="5.5" height="5.4" fill="#3fa65a"/>
 <rect class="f" x="779.2" y="713.6" width="5.5" height="5.4" fill="#3fa65a"/>
 <rect class="f" x="784.7" y="596.3" width="5.5" height="5.4" fill="#3fa65a"/>
