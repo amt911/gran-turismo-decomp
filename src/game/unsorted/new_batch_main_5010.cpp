@@ -307,62 +307,6 @@ s32 mips_div(s32 dividend, s32 divisor) {
 // Every assertion is 0x08A5BB7C(0x08CA6984) followed by the same work with the value a null read gave.
 // The seven `lw $s0, 4($sp)` / `lw $s0, 0($sp)` of `tools.sp_loads` are the temporary's word being re-read
 // (word(rt, frame.at(4u)) / word(rt, frame.at(0u))) before each use, as the original does.
-void func_089CF330(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], key = ctx.gpr[5], value = ctx.gpr[6], holder = ctx.gpr[7];
-    const u32 assertion = 0x08CA6984u, lock = 0x08CF5134u;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        SavedRegs saved(ctx);
-        ctx.gpr[17] = self;
-        ctx.gpr[19] = key;
-        ctx.gpr[20] = value;
-        ctx.gpr[18] = holder;
-        if (call_keep(rt, ctx, 0x089CE09Cu, {self, key}).v0 == 0u) return;
-        (void)call_keep(rt, ctx, 0x08B344E0u, {lock});
-        const u32 found = call_keep(rt, ctx, 0x089CE1F4u, {self, key}).v0;
-        if (word(rt, holder) == word(rt, found + 0xCu)) {
-            (void)call_keep(rt, ctx, 0x08B3457Cu, {lock});
-            return;
-        }
-        const u32 temporary = frame.at(4u);
-        if (word(rt, holder) != 0u) {
-            // Each use re-reads the temporary's word and, when it is 0, runs the assertion first.
-            const auto checked = [&]() {
-                const u32 node = word(rt, temporary);
-                if (node == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {assertion});
-                return node;
-            };
-            (void)call_keep(rt, ctx, 0x08969178u, {temporary, holder});
-            (void)call_keep(rt, ctx, 0x089BA6CCu, {checked(), self + 0xE8u});
-            (void)call_keep(rt, ctx, 0x089687D8u, {checked(), call_keep(rt, ctx, 0x089CF134u, {self, key}).v0});
-            (void)call_keep(rt, ctx, 0x08968850u, {checked(), call_keep(rt, ctx, 0x089CF084u, {self, key}).v0});
-            const u32 node = checked();
-            put(rt, node + 0x60u, word(rt, node + 0x60u) | 8u);  // the store is the delay slot of the value's test
-            if (value != 0u) (void)call_keep(rt, ctx, 0x089BAA60u, {checked(), value});
-            (void)call_keep(rt, ctx, 0x08A5B9ECu, {temporary});
-        }
-        (void)call_keep(rt, ctx, 0x08969188u, {frame.at(0u), 0x08CF6ED8u});
-        (void)call_keep(rt, ctx, 0x08B344E0u, {lock});
-        const u32 element = call_keep(rt, ctx, 0x089CE1F4u, {self, key}).v0 + 0xCu;
-        if (frame.at(0u) != element) (void)call_keep(rt, ctx, 0x08A5BAD8u, {frame.at(0u), word(rt, element)});
-        if (holder != element) (void)call_keep(rt, ctx, 0x08A5BAD8u, {element, word(rt, holder)});
-        if (key != word(rt, self + 0x198u)) put(rt, self + 0x1C0u, 1u);
-        (void)call_keep(rt, ctx, 0x08B3457Cu, {lock});
-        u32 released = word(rt, frame.at(0u));
-        if (released != 0u) {
-            if (value != 0u) {
-                (void)call_keep(rt, ctx, 0x089BA4D8u, {released, value});
-                released = word(rt, frame.at(0u));
-            }
-            if (released == 0u) {
-                (void)call_keep(rt, ctx, 0x08A5BB7Cu, {assertion});
-                released = 0u;
-            }
-            (void)call_keep(rt, ctx, 0x089BA6CCu, {released, 0u});
-        }
-        (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
 
 // ---------------------------------------------------------------------------------------------------
 // 0x08C2E514 (a0 = first, a1 = middle, a2 = last, pointers to 4-byte reference-counted elements): the
@@ -434,7 +378,6 @@ void func_089CF330(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW210(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_210::name, gt::ReturnKind::kind)
-NEW210(0x089CF330u, func_089CF330, Word);
 
 // ===== merged from draft batch 211 (mergedrafts.sh) =====
 // New batch main 211 (draft): hand-written from `tools/disasm` as structured C. Not verified by the
@@ -1083,72 +1026,9 @@ void release_text(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 frame_base) {
 // (self, word(self + 0x30), 0, step, word(self + 0x5F0), word(self + 0x5F4), a2) and (f12 = wrapped, f13 = float of
 // self + 0x3C + 0x28 * (step - 1)); its v0/v1 are stored back into +0x5F0/+0x5F4 (+0x5F8/+0x5FC for the first
 // step). v0 = 1 at the end, with byte self + 0x635 set.
-void func_088CCBCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];             // s1
-    const u32 object = ctx.gpr[5];           // s0
-    const u32 argument = ctx.gpr[6];         // s4
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = object;
-    ctx.gpr[20] = argument;
-    const u32 first = call_virtual(rt, ctx, object, 0x18u, {object, word(rt, self + 0x2Cu)}).v0;  // s2
-    ctx.gpr[18] = first;
-    const u32 second = call_virtual(rt, ctx, object, 0x1Cu, {object, word(rt, self + 0x2Cu)}).v0;
-    ctx.gpr[16] = second;                    // s0 = v0, in the `beqz`'s delay slot
-    if (second == 0u) {
-        ctx.gpr[2] = second;
-        return;
-    }
-    if (first == 0u) {
-        ctx.gpr[2] = second;
-        return;
-    }
-    const u32 stepper = word(rt, self + 0x63Cu);
-    const float step = call_virtual(rt, ctx, stepper, 0x14u, {stepper}).f0;   // f20
-    const float scale = float_at(rt, self + 0x608u);                          // f1
-    const float base = call_virtual(rt, ctx, second, 0x50u, {second}).f0;     // f21
-    put(rt, self + 0x5D8u, 0x23u);
-    put_float(rt, self + 0x5E0u, base + scale * 35.0f);
-    put(rt, self + 0x5DCu, 0u);
-    put_float(rt, self + 0x5E4u, base + psp_mul(scale, -0.0f));               // -0.0: the PSP's `lui 0x8000`
-    put_float(rt, self + 0x5E8u, base);
-    call_keep(rt, ctx, 0x088CBEB0u, {self});
-    put(rt, self + 0x5F8u, 0u);
-    put(rt, self + 0x5FCu, 0u);
-    call_virtual(rt, ctx, second, 0x10u, {second, frame.at(0u)});
-    // f13 of the first step is loaded in the first wrap test's delay slot, from sp+4 of the block just filled.
-    const float element_first = float_at(rt, frame.at(4u));
-    const GuestResult step1 =
-        call_keepf(rt, ctx, 0x088CC988u,
-                   {self, word(rt, self + 0x30u), 0u, 0u, word(rt, self + 0x5F8u), word(rt, self + 0x5FCu), argument},
-                   {wrap_into_range(base - psp_mul(scale, 0.0f), step), element_first});
-    put(rt, self + 0x5F8u, step1.v0);
-    put(rt, self + 0x5FCu, step1.v1);
-    put(rt, self + 0x5F0u, 0u);
-    put(rt, self + 0x5F4u, 0u);
-    float element = float_at(rt, self + 0x3Cu);   // f13 of the first loop step
-    u32 cursor = self + 0x64u;                    // s0: the per-step float in the table at +0x64
-    for (u32 index = 1u; index != 0x24u; ++index) {
-        const float scaled = psp_mul(float_at(rt, self + 0x608u), static_cast<float>(static_cast<s32>(index)));
-        const GuestResult stepped =
-            call_keepf(rt, ctx, 0x088CC988u,
-                       {self, word(rt, self + 0x30u), 0u, index, word(rt, self + 0x5F0u),
-                        word(rt, self + 0x5F4u), argument},
-                       {wrap_into_range(base + scaled, step), element});
-        put(rt, self + 0x5F0u, stepped.v0);
-        put(rt, self + 0x5F4u, stepped.v1);
-        element = float_at(rt, cursor);
-        cursor += 0x28u;                          // the branch's delay slot: it runs on the last pass too
-        ctx.gpr[16] = cursor;
-    }
-    put8(rt, self + 0x635u, 1u);
-    ctx.gpr[2] = 1u;
-}
 
 } // namespace
 } // namespace new_batch_main_213
 } // namespace gt::game
 
 #define NEW213(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_213::name, gt::ReturnKind::kind)
-NEW213(0x088CCBCCu, func_088CCBCC, Word);
