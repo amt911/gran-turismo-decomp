@@ -469,39 +469,8 @@ u32 arm_run(Run &run) {
     return run.call(0x08AC0448u, {self, run.load(self + 0x94u), run.load(self + 0x90u), run.frame.at(0x74u)});
 }
 
-void func_08BC7ED8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xF0u);
-    Run run{rt, ctx, frame, self};
-    // 0x08BC0DA8: this+0x20/+0x24 copied into the frame, the counted one retained; the epilogue drops it.
-    (void)run.call(0x08BC0DA8u, {frame.at(0x74u), self});
-    (void)run.call_virtual(run.load(run.load(self) + 0xCu), {self, 0u});
-
-    const u32 state = run.load(self + 4u);
-    if (state == State::kCourseValue) {
-        run.v0 = course_value(run);
-    } else if (static_cast<s32>(state) < 0x9D) {  // slti: the dispatch's own signed test
-        if (state == State::kInitialise) {
-            run.v0 = initialise(run);
-        } else if (state == State::kFromRecord) {
-            run.v0 = from_record(run);
-        } else {
-            run.v0 = 0x69u;  // the last `addiu v0` the dispatch compared against
-        }
-    } else if (state == State::kTearDown) {
-        run.v0 = tear_down(run);
-    } else if (state == State::kRunwayValue) {
-        run.v0 = runway_value(run);
-    } else if (state == State::kArmRun) {
-        run.v0 = arm_run(run);
-    } else {
-        run.v0 = 0xBCu;  // the last `addiu v0` the dispatch compared against
-    }
-    run.finish();
-}
 
 } // namespace
 } // namespace new_batch_main_363
 } // namespace gt::game
 
-GT_DECOMP(0x08BC7ED8u, gt::game::new_batch_main_363::func_08BC7ED8, gt::ReturnKind::Word);
