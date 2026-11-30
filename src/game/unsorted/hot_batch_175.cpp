@@ -407,7 +407,20 @@ void func_08B21458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_08B24AE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 8u); G[5] = word(rt, G[4] + 0xCu); G[4] = word(rt, G[4] + 0x18u); G[3] += G[5]; G[2] = G[4] < G[3] ? 1u : 0u; if (G[2] != 0u) { G[2] = G[3] - G[4]; G[5] -= G[2]; } G[2] = G[5]; }
 void func_08B273A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x2Cu); G[2] = G[3] < word(rt, G[4] + 0x24u) ? 1u : 0u; G[6] = 0u; G[7] = G[3] + 2u; if (G[2] != 0u) { store16(G[3], G[5]); G[6] = 1u; put(rt, G[4] + 0x2Cu, G[7]); } G[2] = G[6]; }
 void func_08B27874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x7Cu); G[7] = word(rt, G[4] + 0x74u); G[6] = load8(G[4] + 0x90u); G[3] = G[2] < G[5] ? 1u : 0u; if (G[5] == 0u) G[5] = G[2]; if (G[3] == 0u) G[2] = G[5]; G[2] += G[7]; store8(G[4] + 0x84u, G[6]); put(rt, G[4] + 0x78u, G[2]); put(rt, G[4] + 0x80u, G[7]); }
-void func_08B2C42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 8u); G[7] = word(rt, G[5] + 4u); G[4] = G[5] + G[6]; G[3] = G[7] < G[3] ? 1u : 0u; G[2] = G[4]; if (G[3] != 0u) put(rt, G[7], G[4]); put(rt, G[4] + 4u, G[7]); put(rt, G[4], G[5]); put(rt, G[5] + 4u, G[4]); }
+// 0x08B2C42C: insert the node at `prev + offset` into a doubly linked list, between `prev` and `prev`'s
+// next (the pointer at +4): the old next's back-pointer (at +0) is rewritten only when it is below the
+// limit at self + 8; the new node's links are then set both ways and v0 is the new node.
+void func_08B2C42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 prev = ctx.gpr[5];
+    const u32 node = prev + ctx.gpr[6];
+    const u32 next = word(rt, prev + 4u);
+    ctx.gpr[2] = node;
+    if (next < word(rt, self + 8u)) put(rt, next, node);
+    put(rt, node + 4u, next);
+    put(rt, node, prev);
+    put(rt, prev + 4u, node);
+}
 void func_08B2C458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5] + 4u); G[3] = word(rt, G[4] + 4u); put(rt, G[4] + 0xCu, G[3]); put(rt, G[3], 0u); put(rt, G[3] + 4u, G[5]); G[2] = G[5] < word(rt, G[4] + 8u) ? 1u : 0u; if (G[2] != 0u) put(rt, G[5], G[3]); }
 
 #undef G
