@@ -37,6 +37,8 @@ struct PadParse {
 
 std::uint32_t pad_button_bits(const std::string &name);  // 0 for an unknown name
 PadParse parse_pad_script(const std::string &text);
+// GT_PAD_FILE: the route file as GT_PAD text — every line whose first non-blank character is `#` removed, the rest verbatim.
+std::string strip_pad_comments(const std::string &text);
 
 // Does a wait's condition hold now? `since` is the vblank the current segment started at (the last satisfied WAIT):
 // event signals ("the game opened file X") count only what happened from then on. `observed` says what was seen,

@@ -783,3 +783,11 @@ def test_gate_build_is_serialised_in_one_tree():
     (verdicts 775 and 830 printed no gate line), so the build step holds build/.gt-build.lock."""
     cmd = gate.build_command()
     assert cmd[:2] == ["flock", "build/.gt-build.lock"] and cmd[2:5] == ["cmake", "--build", "build"]
+
+
+def test_routes_are_passed_as_files_not_env_strings():
+    """GT_PAD_FILE (pad route recorder spec § 1c): a long recorded route does not fit one environment string."""
+    for kind in ("fast", "full", "synth"):
+        command = gate.route_shell(Path("build/gt_native"), kind, "t1", Path("recomp/analysis"))
+        assert "GT_PAD_FILE=config/pad_routes/" in command
+        assert 'GT_PAD="' not in command

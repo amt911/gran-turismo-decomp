@@ -171,4 +171,23 @@ std::uint32_t PressLatch::update(std::uint32_t scripted, std::uint64_t reads) {
     return held_;
 }
 
+std::string strip_pad_comments(const std::string &text) {
+    std::string out;
+    std::size_t begin = 0u;
+    while (begin <= text.size()) {
+        std::size_t end = text.find('\n', begin);
+        const bool last = end == std::string::npos;
+        if (last) end = text.size();
+        const std::string line = text.substr(begin, end - begin);
+        const std::size_t first = line.find_first_not_of(" \t\r");
+        if (first == std::string::npos || line[first] != '#') {
+            if (!out.empty()) out += '\n';
+            out += line;
+        }
+        if (last) break;
+        begin = end + 1u;
+    }
+    return out;
+}
+
 } // namespace gt

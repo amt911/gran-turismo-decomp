@@ -22,6 +22,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include <set>
 #include <string>
 #include <utility>
@@ -46,8 +47,23 @@ struct Script {
 
 Script &script() {
     static Script instance = [] {
+        // GT_PAD_FILE=<route file> wins over GT_PAD (a recorded route can exceed one environment string's 128 KiB limit).
+        std::string from_file;
+        const char *path = std::getenv("GT_PAD_FILE");
+        const bool use_file = path != nullptr && *path != '\0';
+        if (use_file) {
+            std::ifstream in(path);
+            if (!in) {
+                std::fprintf(stderr, "GT_PAD_FILE: cannot read %s\n", path);
+                std::fflush(stderr);
+                std::_Exit(2);
+            }
+            std::ostringstream all;
+            all << in.rdbuf();
+            from_file = strip_pad_comments(all.str());
+        }
         const char *text = std::getenv("GT_PAD");
-        PadParse parsed = parse_pad_script(text == nullptr ? "" : text);
+        PadParse parsed = parse_pad_script(use_file ? from_file : (text == nullptr ? "" : text));
         if (!parsed.error.empty()) {
             std::fprintf(stderr, "GT_PAD: %s\n", parsed.error.c_str());
             std::fflush(stderr);

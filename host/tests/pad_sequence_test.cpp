@@ -214,5 +214,10 @@ int main(int argc, char **argv) {
         sequencer.tick(9, reader);
         check(sequencer.buttons() == kCircle, "a new seek at 8 satisfies it");
     }
+    {  // GT_PAD_FILE: comment lines (first non-blank character '#') vanish, everything else stays verbatim
+        check(gt::strip_pad_comments("# a\n3300:START,\n  # b\nWAIT:seek=0x1,") == "3300:START,\nWAIT:seek=0x1,",
+              "strip_pad_comments drops comment lines whole");
+        check(gt::strip_pad_comments("1:CROSS") == "1:CROSS", "a text without comments is unchanged");
+    }
     return failures == 0 ? 0 : 1;
 }

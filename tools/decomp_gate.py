@@ -404,16 +404,16 @@ def route_shell(binary: Path, kind: str, tag: str, logs: Path) -> str:
         log = logs / f"gt_diff_{tag}_{route}"
         if kind == "synth":  # the synthetic phase ends the run; no GT_PAD_EXIT_AFTER, which would end it first
             parts.append(f'( {_save_env(logs, tag, route)}GT_SYNTH={SYNTH_CASES} GT_SYNTH_SEED={SYNTH_SEED} LCS_UNCAPPED=1 GT_PAD_LOG=1 '
-                         f'GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" timeout {seconds + 120} {binary} '
+                         f'GT_PAD_FILE=config/pad_routes/{route}.pad timeout {seconds + 120} {binary} '
                          f"--max-seconds {seconds} --decomp diff > {log}.log 2>&1; echo $? > {log}.exit ) &")
             continue
         if kind == "full":  # ends a tail after the script is done; the wall clock is only a cap (FULL_TAIL)
             tail = FULL_TAIL.get(route, DEFAULT_TAIL)
-            parts.append(f'( {_save_env(logs, tag, route)}GT_PAD_EXIT_AFTER={tail} GT_PAD_LOG=1 GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" '
+            parts.append(f'( {_save_env(logs, tag, route)}GT_PAD_EXIT_AFTER={tail} GT_PAD_LOG=1 GT_PAD_FILE=config/pad_routes/{route}.pad '
                          f"timeout {2 * seconds + 120} {binary} --max-seconds {2 * seconds} --decomp diff > {log}.log 2>&1; "
                          f"echo $? > {log}.exit ) &")
             continue
-        parts.append(f'( {_save_env(logs, tag, route)}GT_PAD_LOG=1 GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" timeout 1000 {binary} '
+        parts.append(f'( {_save_env(logs, tag, route)}GT_PAD_LOG=1 GT_PAD_FILE=config/pad_routes/{route}.pad timeout 1000 {binary} '
                      f"--max-seconds {seconds} --decomp diff > {log}.log 2>&1; echo $? > {log}.exit ) &")
     return " ".join(parts) + " wait"
 
@@ -430,10 +430,10 @@ def probe_shell(binary: Path, tag: str, symbols: Path, logs: Path, kind: str = "
             tail = FULL_TAIL.get(route, DEFAULT_TAIL)
             cap = round(2 * seconds * scale)
             parts.append(f'( {_save_env(logs, "probe_" + tag, route)}GT_PAD_EXIT_AFTER={tail} GT_PAD_LOG=1 GT_PROBE_SYMBOLS={symbols} LCS_UNCAPPED=1 '
-                         f'GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" timeout {cap + 120} {binary} '
+                         f'GT_PAD_FILE=config/pad_routes/{route}.pad timeout {cap + 120} {binary} '
                          f"--max-seconds {cap} --decomp off > {log} 2>&1; echo $? > {log.with_suffix('.exit')} ) &")
             continue
-        parts.append(f'( {_save_env(logs, "probe_" + tag, route)}GT_PAD_LOG=1 GT_PROBE_SYMBOLS={symbols} LCS_UNCAPPED=1 GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" '
+        parts.append(f'( {_save_env(logs, "probe_" + tag, route)}GT_PAD_LOG=1 GT_PROBE_SYMBOLS={symbols} LCS_UNCAPPED=1 GT_PAD_FILE=config/pad_routes/{route}.pad '
                      f"timeout 1000 {binary} --max-seconds {round(seconds * scale)} --decomp off > {log} 2>&1; echo $? > {log.with_suffix('.exit')} ) &")
     return " ".join(parts) + " wait"
 

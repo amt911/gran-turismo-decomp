@@ -12,8 +12,8 @@ shift 3
 file=$route
 [ -f "$file" ] || file="config/pad_routes/$route.pad"
 mkdir -p "$outdir"
-GT_PAD="$(grep -v '^#' "$file")"
-export GT_PAD GT_PAD_LOG=1
+GT_PAD_FILE="$file"   # the route file itself (GT_PAD_FILE): no size limit, comments skipped by the host
+export GT_PAD_FILE GT_PAD_LOG=1
 export GT_FRAME_DUMP="${GT_FRAME_DUMP-$outdir/frames}"
 [ -n "$GT_FRAME_DUMP" ] || unset GT_FRAME_DUMP  # GT_FRAME_DUMP= (empty) runs without frame dumps
 set +e
