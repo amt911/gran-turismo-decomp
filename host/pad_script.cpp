@@ -34,6 +34,7 @@ namespace {
 // Vblank waits so far: ticked by the main thread, read by frame dumps on the GE worker thread too.
 std::atomic<std::uint64_t> g_vblanks{0u};
 std::atomic<std::uint32_t> g_buttons{0u};
+std::atomic<std::uint32_t> g_analog{0u};  // 0x10000 | x << 8 | y while a script ANALOG press is held, else 0
 std::atomic<std::uint64_t> g_pad_reads{0u};
 std::atomic<std::uint64_t> g_virtual_us{0u};
 std::atomic<std::uint64_t> g_done_at{0u};  // the vblank the script finished at (0: not yet)
@@ -160,6 +161,10 @@ void pad_script_tick(psprecomp::Runtime &runtime) {
     const auto state = s.sequencer.tick(now, [&runtime](const PadStep &wait, std::uint64_t since, std::string &observed) {
         return check_wait(runtime, wait, since, observed);
     });
+    g_analog.store(s.sequencer.analog_held()
+                       ? 0x10000u | (static_cast<std::uint32_t>(s.sequencer.analog_x()) << 8u) | s.sequencer.analog_y()
+                       : 0u,
+                   std::memory_order_relaxed);
     static PressLatch latch;
     g_buttons.store(latch.update(s.sequencer.buttons(), g_pad_reads.load(std::memory_order_relaxed)),
                     std::memory_order_relaxed);
@@ -202,6 +207,14 @@ std::uint64_t pad_script_done_vblank() { return g_done_at.load(std::memory_order
 std::uint64_t pad_script_vblanks() { return g_vblanks.load(std::memory_order_relaxed); }
 
 void pad_script_note_virtual_time(std::uint64_t microseconds) { g_virtual_us.store(microseconds, std::memory_order_relaxed); }
+
+bool scripted_analog(std::uint8_t &x, std::uint8_t &y) {
+    const std::uint32_t value = g_analog.load(std::memory_order_relaxed);
+    if ((value & 0x10000u) == 0u) return false;
+    x = static_cast<std::uint8_t>(value >> 8u);
+    y = static_cast<std::uint8_t>(value);
+    return true;
+}
 
 std::uint32_t scripted_buttons() {  // one pad read by the game (PressLatch counts them)
     const std::uint64_t reads = g_pad_reads.fetch_add(1u, std::memory_order_relaxed) + 1u;

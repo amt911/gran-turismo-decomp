@@ -214,6 +214,56 @@ int main(int argc, char **argv) {
         sequencer.tick(9, reader);
         check(sequencer.buttons() == kCircle, "a new seek at 8 satisfies it");
     }
+    {  // ANALOG items (pad route recorder spec § 2): the stick reads (x, y) while held, then centre
+        gt::PadParse parsed = gt::parse_pad_script("100:ANALOG=200/64:10");
+        check(parsed.error.empty(), "ANALOG=200/64:10 parses");
+        gt::PadSequencer sequencer(parsed.steps);
+        World world;
+        const auto reader = world.reader();
+        sequencer.tick(105, reader);
+        check(sequencer.analog_held() && sequencer.analog_x() == 200u && sequencer.analog_y() == 64u, "the stick reads 200/64 at 105");
+        sequencer.tick(111, reader);
+        check(!sequencer.analog_held(), "the analog press ended at 110");
+        check(gt::parse_pad_script("100:ANALOG=300/1").error.find("ANALOG") != std::string::npos, "x above 255 is an ANALOG error");
+        check(!gt::parse_pad_script("100:ANALOG=12").error.empty(), "ANALOG without x/y is an error");
+    }
+    {  // an analog press and a button press overlapping both report
+        gt::PadSequencer sequencer(gt::parse_pad_script("10:CROSS:20,15:ANALOG=0/255:20").steps);
+        World world;
+        const auto reader = world.reader();
+        sequencer.tick(20, reader);
+        check(sequencer.buttons() == kCross && sequencer.analog_held() && sequencer.analog_x() == 0u && sequencer.analog_y() == 255u,
+              "CROSS and the stick together");
+    }
+    {  // a '+' press stays held while the next WAIT already looks for its signal
+        gt::PadSequencer sequencer(gt::parse_pad_script("10:CROSS:50+,WAIT:seek=0x2,0:CIRCLE:1").steps);
+        World world;
+        const auto reader = world.reader();
+        std::string satisfied;
+        bool held40 = false, held61 = true;
+        for (std::uint64_t now = 1; now <= 61; ++now) {
+            if (now == 20) world.seeks.push_back({20u, 0x2u});
+            sequencer.tick(now, reader);
+            if (satisfied.empty() && sequencer.message().find("satisfied") != std::string::npos) satisfied = sequencer.message();
+            if (now == 40) held40 = (sequencer.buttons() & kCross) != 0u;
+            if (now == 61) held61 = (sequencer.buttons() & kCross) != 0u;
+        }
+        check(satisfied.find("satisfied at vblank 20") != std::string::npos, "the wait is satisfied at the seek (vblank 20)");
+        check(held40, "CROSS still held at 40, after the wait");
+        check(!held61, "CROSS released at its own end (60)");
+    }
+    {  // without '+' the wait starts looking only after the press ends (existing behaviour)
+        gt::PadSequencer sequencer(gt::parse_pad_script("10:CROSS:50,WAIT:seek=0x2,0:CIRCLE:1").steps);
+        World world;
+        const auto reader = world.reader();
+        std::string satisfied;
+        for (std::uint64_t now = 1; now <= 70; ++now) {
+            if (now == 20) world.seeks.push_back({20u, 0x2u});
+            sequencer.tick(now, reader);
+            if (satisfied.empty() && sequencer.message().find("satisfied") != std::string::npos) satisfied = sequencer.message();
+        }
+        check(satisfied.find("satisfied at vblank 60") != std::string::npos, "without '+' the wait is satisfied at 60");
+    }
     {  // GT_PAD_FILE: comment lines (first non-blank character '#') vanish, everything else stays verbatim
         check(gt::strip_pad_comments("# a\n3300:START,\n  # b\nWAIT:seek=0x1,") == "3300:START,\nWAIT:seek=0x1,",
               "strip_pad_comments drops comment lines whole");

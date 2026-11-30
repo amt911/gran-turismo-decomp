@@ -23,6 +23,9 @@ struct PadStep {
     std::uint64_t vblank{};
     std::uint32_t buttons{};
     std::uint64_t frames{6u};
+    bool analog{};                       // `<vblank>:ANALOG=<x>/<y>[:<frames>]`: the stick reads (ax, ay) while held
+    std::uint8_t ax{128u}, ay{128u};
+    bool through_wait{};                 // trailing `+`: the next WAIT looks for its signal while this press is held
     // Wait
     std::string signal;
     std::uint32_t value{};
@@ -55,6 +58,9 @@ public:
     State tick(std::uint64_t now, const PadChecker &check);
 
     std::uint32_t buttons() const { return buttons_; }  // pressed at the last tick
+    bool analog_held() const { return analog_held_; }   // an ANALOG press is held at the last tick
+    std::uint8_t analog_x() const { return ax_; }        // the latest-starting held ANALOG press wins
+    std::uint8_t analog_y() const { return ay_; }
     State state() const { return state_; }
     const std::string &message() const { return message_; }  // the last event: a wait satisfied, a timeout, done
 
@@ -63,11 +69,16 @@ private:
         std::uint64_t start;
         std::uint64_t end;
         std::uint32_t buttons;
+        bool analog;
+        std::uint8_t ax, ay;
     };
     std::vector<PadStep> steps_;
     std::size_t cursor_{};
     std::uint64_t base_{};
     std::uint64_t segment_end_{};
+    std::uint64_t hold_end_{};  // the end of the '+' presses (they do not hold the next WAIT back)
+    bool analog_held_{};
+    std::uint8_t ax_{128u}, ay_{128u};
     bool waiting_{};
     std::uint64_t wait_began_{};
     std::vector<Active> active_;

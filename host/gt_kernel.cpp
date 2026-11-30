@@ -4438,6 +4438,10 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             const HostInputState host = display_window_input();
             std::uint32_t buttons = host.buttons | gt::scripted_buttons();  // + GT_PAD
             std::uint8_t analog_x = host.analog_x, analog_y = host.analog_y;
+            if (std::uint8_t sx = 0u, sy = 0u; gt::scripted_analog(sx, sy)) {  // a GT_PAD ANALOG item wins while held
+                analog_x = sx;
+                analog_y = sy;
+            }
             if (const gt::PadFilterFn filter = gt::pad_filter()) filter(display_vblank_index, buttons, analog_x, analog_y);  // gt_play: the pad menu
             for (std::uint32_t index = 0u; index < count; ++index) {
                 const std::uint32_t sample = destination + index * sample_size;
