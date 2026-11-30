@@ -309,20 +309,10 @@ void script_native(Runtime &rt, AllegrexContext &ctx, const NativeShape &shape) 
 } // namespace
 
 // 0x08C5E4B0: descriptor tables at +0x48 and +0x2C, 7 arguments, the index goes to output word 6.
-void func_08C5E4B0(Runtime &rt, AllegrexContext &ctx) {
-    constexpr NativeShape shape{0xA0u, 0x48u, 0x2Cu, 7u, 6u};
-    script_native(rt, ctx, shape);
-}
 
 // 0x08C5EB14: the same body with descriptor tables at +0x94 and +0x64, 12 arguments, output word 4.
-void func_08C5EB14(Runtime &rt, AllegrexContext &ctx) {
-    constexpr NativeShape shape{0xB0u, 0x94u, 0x64u, 0xCu, 4u};
-    script_native(rt, ctx, shape);
-}
 
 } // namespace new_batch_main_473
 } // namespace gt::game
 
 #define MAIN473(address, name) GT_DECOMP(address, gt::game::new_batch_main_473::name, gt::ReturnKind::DoubleWord)
-MAIN473(0x08C5E4B0u, func_08C5E4B0);
-MAIN473(0x08C5EB14u, func_08C5EB14);
