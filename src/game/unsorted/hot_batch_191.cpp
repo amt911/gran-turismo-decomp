@@ -510,6 +510,10 @@ void func_08996250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B85EB8u, {object, value, frame.at(0u)});
     ctx.gpr[2] = object;
 }
+// Helpers defined further down (shared by the rewrites around them); declared here because two rewrite batches merged
+// into this file put their callers above them.
+void build_and_bind(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 table, u32 offset);
+void release_slot(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 vtable, u32 slot, u32 finish);
 void func_089D75D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_and_bind(rt, ctx, 0x08C8CFD8u, 0x8u); }
 void func_089D7640(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_and_bind(rt, ctx, 0x08C8CFE8u, 0x4u); }
 void func_089D8BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_and_bind(rt, ctx, 0x08C8D174u, 0x7Cu); }
