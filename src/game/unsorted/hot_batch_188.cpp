@@ -474,31 +474,7 @@ void func_08B0CD6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // 0x08B0DEB0: when the callback at +0x48 is set, clears it and calls it with a0 = word +0x4C and a1 = this. Then, when the
 // function pointer at +0x30 is set, clears it and tail-calls it with a0 = word +0x34 and a1 = this.
-void func_08B0DEB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target = 0u;
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 self = G[4];
-        G[16] = self;
-        G[5] = self;
-        const u32 callback = word(rt, self + 0x48u);
-        put(rt, self + 0x48u, 0u);
-        if (callback != 0u) {
-            G[4] = word(rt, self + 0x4Cu);
-            call_here(rt, ctx, callback);
-        }
-        target = word(rt, self + 0x30u);
-        G[5] = self;
-        put(rt, self + 0x30u, 0u);
-        if (target != 0u) {
-            G[4] = word(rt, self + 0x34u);
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, target);
-}
+void func_08B0DEB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[5] = G[4]; G[16] = G[4]; G[2] = word(rt, G[4] + 0x48u); put(rt, G[4] + 0x48u, 0u); if (G[2] != 0u) { G[4] = word(rt, G[4] + 0x4Cu); call_here(rt, ctx, G[2]); } G[25] = word(rt, G[16] + 0x30u); G[5] = G[16]; put(rt, G[16] + 0x30u, 0u); if (G[25] != 0u) { G[4] = word(rt, G[16] + 0x34u); tail = true; } } G[16] = s0; if (tail) jump(ctx, G[25]); }
 // 0x08B11D7C: stores the vtables 0x08CD7D60 at +0 and 0x08CD7E40 at +0xA0, calls 0x08B2B910(a0 + 0x280), 0x08B28DC4(a0 + 0x1E0),
 // 0x08B28DC4(a0 + 0x1B8) and 0x08B0CEB4(a0 + 0xA0), then tail-calls 0x08B11918(a0).
 void func_08B11D7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
