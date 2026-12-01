@@ -127,6 +127,8 @@ def _anchors(rec: Recording, pages: dict[int, str]) -> list[tuple[int, int]]:
             continue
         if anchors and anchors[-1][1] == offset and vblank - anchors[-1][0] < DUPLICATE_WINDOW:
             continue
+        if anchors and vblank == anchors[-1][0]:
+            continue  # a WAIT counts seeks from the tick after the previous WAIT: a second page in the same vblank never would
         anchors.append((vblank, offset))
     return anchors
 
@@ -277,7 +279,11 @@ def reach(route: str) -> int:  # pragma: no cover - runs the game
     if not list(analysis.glob("probe_recbase_*.log")):  # the gate routes' reach, made once
         subprocess.run([sys.executable, "-m", "tools.decomp_gate", "probe", "recbase", "--symbols", str(symbols), "--full"])
     baseline = route_reach.union(set(), (route_reach.load(p) for p in analysis.glob("probe_recbase_*.log")))
-    log, code = run_route(route, {"GT_PROBE_SYMBOLS": str(symbols.resolve()), "LCS_UNCAPPED": "1"}, "off")
+    clock, _ = route_header(Path(f"config/pad_routes/{route}.pad").read_text())
+    env = {"GT_PROBE_SYMBOLS": str(symbols.resolve()), "LCS_UNCAPPED": "1"}
+    if clock is not None:
+        env["GT_FIXED_CLOCK"] = str(clock)
+    log, code = run_route(route, env, "off")
     if code != 0:
         print(f"{route}: the probe run failed (exit {code}); its hit counts are partial")
         return 1

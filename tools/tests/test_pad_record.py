@@ -178,3 +178,11 @@ def test_undecompiled_skips_registered_functions(tmp_path):
     src.mkdir()
     (src / "a.cpp").write_text("NEW1(0x088040ACu, func_088040AC, Word);\n")
     assert pr.undecompiled(tmp_path / "functions.tsv", src) == [0x08804028, 0x0880410C]
+
+
+def test_anchors_in_the_same_vblank_merge():
+    """Final review: a WAIT counts seeks from the tick after the previous one was satisfied, so a second page seeked in
+    the same vblank could never satisfy its own WAIT; convert keeps only the first."""
+    r = rec("S 500 0x1fa48900\nS 500 0x1cdb3240\nP 520 00004000 128 128\nP 526 00000000 128 128\n")
+    out = pr.convert(r, PAGES, "t", save=False)
+    assert out.anchors == [0x1FA48900]

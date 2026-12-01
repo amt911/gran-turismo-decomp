@@ -791,3 +791,19 @@ def test_routes_are_passed_as_files_not_env_strings():
         command = gate.route_shell(Path("build/gt_native"), kind, "t1", Path("recomp/analysis"))
         assert "GT_PAD_FILE=config/pad_routes/" in command
         assert 'GT_PAD="' not in command
+
+
+def test_recorded_routes_run_with_their_fixed_clock(tmp_path, monkeypatch):
+    """Final review: a recorded route carries `# pad-record clock=N`; every gate and probe run of it sets GT_FIXED_CLOCK."""
+    routes = tmp_path / "config" / "pad_routes"
+    routes.mkdir(parents=True)
+    for name, _ in gate.ROUTES["full"]:
+        (routes / f"{name}.pad").write_text("3300:START,\n")
+    (routes / "race.pad").write_text("# pad-record clock=1700000000 anchors=0x1fa48900\n3300:START,\n")
+    monkeypatch.chdir(tmp_path)
+    full = gate.route_shell(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))
+    race = next(part for part in full.split(") &") if "pad_routes/race.pad" in part)
+    buy = next(part for part in full.split(") &") if "pad_routes/buy.pad" in part)
+    assert "GT_FIXED_CLOCK=1700000000" in race and "GT_FIXED_CLOCK" not in buy
+    probe = gate.probe_shell(Path("build/gt_native"), "t1", Path("/s/syms.txt"), Path("recomp/analysis"))
+    assert "GT_FIXED_CLOCK=1700000000" in probe
