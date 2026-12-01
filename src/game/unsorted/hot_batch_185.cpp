@@ -1423,20 +1423,7 @@ void func_08AED9D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // 0x08AF6FE0: initialises the record at a0: the half at +4 (is it below 2, negated) goes to +0xE, the float at word(a0+8)
 // (is it negative) to +0x14, +0xC and +0x10 become 0 and the bytes +0x16/+0x17 are 1.
-void func_08AF6FE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = word(rt, self + 0x8u);
-    const u32 below_two = half_at(rt, self + 0x4u) < 2u ? 1u : 0u;
-    set_half(rt, self + 0xEu, below_two ^ 1u);
-    set_byte(rt, self + 0x17u, 1u);
-    set_half(rt, self + 0xCu, 0u);
-    put(rt, self + 0x10u, 0u);
-    set_byte(rt, self + 0x16u, 1u);
-    ctx.gpr[3] = 1u;
-    ctx.fpr[0] = 0.0f;
-    ctx.fpr[1] = float_at(rt, value);
-    set_half(rt, self + 0x14u, ctx.fpr[1] < ctx.fpr[0] ? 1u : 0u);
-}
+void func_08AF6FE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load16(G[4] + 4u); G[5] = G[4]; G[4] = word(rt, G[4] + 8u); G[2] = G[2] < 2u ? 1u : 0u; G[3] = 1u; G[2] ^= 1u; store16(G[5] + 0xEu, G[2]); ctx.fpr[0] = 0.0f; store8(G[5] + 0x17u, G[3]); store16(G[5] + 0xCu, 0u); put(rt, G[5] + 0x10u, 0u); store8(G[5] + 0x16u, G[3]); ctx.fpr[1] = float_at(rt, G[4]); G[2] = ctx.fpr[1] < ctx.fpr[0] ? 1u : 0u; store16(G[5] + 0x14u, G[2]); }
 void func_08B0B87C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
