@@ -3541,3 +3541,17 @@ Routes reached gt_native as one environment string (`GT_PAD="$(grep ...)"`); Lin
 recorded analog input exceed it, so routes are passed as files (`GT_PAD_FILE`). Found while writing the pad route recorder.
 
 Found: 2026-11-30 · host/pad_sequence.cpp, host/pad_script.cpp, tools/pad_record.py
+
+## Routes passed as GT_PAD_FILE lost logical time: dealer timed out under load again
+
+**Symptom.** From the pad route recorder (#1333, 2026-12-01 12:07) on, `dealer` (then `garage`, `challenge`) timed out
+(exit 97) in most verdicts: 5 of 5 on the 12-thread helpers and 3 of 5 on the desktop, always after a main-menu WAIT
+(`2 seeks since vblank N, none to 0x1cdb3240`); before it, 0 of the last 60 verdicts. Alone, every run passed. **Cause.**
+The logical-time fix of 2026-11-05 (above: a scripted run never skips vblanks) detected a scripted run by `GT_PAD`, and
+#1333 made the gate pass routes as `GT_PAD_FILE` with `GT_PAD` unset, so every gate route skipped vblanks under load
+again. A/B tests between builds with and without the recorder showed nothing, because both ran with `GT_PAD_FILE` and
+so both had the bug. **Fix.** `gt::keeps_logical_time` (host/scripted_run.hpp, CTest `scripted_run`) counts `GT_PAD`,
+`GT_PAD_FILE` and `GT_PAD_RECORD` (a recording keeps logical time too, or its vblanks would not match its replay).
+**Lesson.** When an input moves to another variable or file, grep for every reader of the old one, not just the parser.
+
+Found: 2026-12-01 · host/gt_kernel.cpp, host/scripted_run.hpp, tools/decomp_gate.py

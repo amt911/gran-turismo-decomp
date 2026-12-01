@@ -21,6 +21,7 @@
 #include <unistd.h>
 #include "pad_record.hpp"
 #include "guest_clock.hpp"
+#include "scripted_run.hpp"
 #include "atrac_decoder.hpp"
 #include "audio_dump.hpp"
 #include "frame_dump.hpp"
@@ -2079,7 +2080,10 @@ bool g_vblank_lag_valid = false;
 // presses of a route came at the wrong game state, docs/FINDINGS.md 2026-11-05). It still sleeps when the host is
 // ahead, so a free machine keeps real-time pace.
 bool scripted_run_keeps_logical_time() {
-    static const bool keep = std::getenv("GT_PAD") != nullptr && std::getenv("GT_PAD_SKIP_VBLANKS") == nullptr;
+    // GT_PAD_FILE (how the gate passes routes since #1333) and GT_PAD_RECORD count too: with GT_PAD alone every gate route
+    // skipped vblanks under load again and dealer timed out in most verdicts (docs/FINDINGS.md 2026-12-01).
+    static const bool keep = gt::keeps_logical_time(std::getenv("GT_PAD"), std::getenv("GT_PAD_FILE"),
+                                                    std::getenv("GT_PAD_RECORD"), std::getenv("GT_PAD_SKIP_VBLANKS"));
     return keep;
 }
 
