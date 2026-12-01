@@ -329,7 +329,36 @@ void func_08BD3B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 void func_08BD6CA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC55A8u); }
 void func_08BD6D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC55A8u); }
 void func_08BD72A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC5628u); }
-void func_08BD7388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x8u), G[31]); put(rt, frame.at(0x0u), G[16]); G[2] = 0x08CC5628u; G[17] = G[4]; G[16] = word(rt, G[4] + 0x2Cu); put(rt, G[4], G[2]); if (G[16] != 0u) { G[3] = G[16] + 4u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[2]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[3] = G[16] + 8u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[2]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xCu); G[4] = G[16]; call_here(rt, ctx, G[2]); } } } G[4] = word(rt, G[17] + 0x24u); if (G[4] != 0u) { G[3] = G[4] + 8u; G[5] = word(rt, G[3]); G[2] = G[5] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[5] == G[2]) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xCu); call_here(rt, ctx, G[2]); } } G[2] = 0x08CC3000u; put(rt, G[17], G[2]); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } }
+void func_08BD7388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
+    ctx.gpr[17] = object;
+    const u32 child = word(rt, object + 0x2Cu);
+    ctx.gpr[16] = child;
+    put(rt, object, 0x08CC5628u);
+    if (child != 0u) {
+        const u32 first = child + 0x4u;
+        const u32 before_first = word(rt, first);
+        put(rt, first, before_first - 1u);
+        if (before_first == 1u) {
+            call_indirect(rt, ctx, word(rt, word(rt, child) + 0x8u), {child});
+            const u32 second = child + 0x8u;
+            const u32 before_second = word(rt, second);
+            put(rt, second, before_second - 1u);
+            if (before_second == 1u) call_indirect(rt, ctx, word(rt, word(rt, child) + 0xCu), {child});
+        }
+    }
+    const u32 member = word(rt, ctx.gpr[17] + 0x24u);
+    if (member != 0u) {
+        const u32 count = member + 0x8u;
+        const u32 before_count = word(rt, count);
+        put(rt, count, before_count - 1u);
+        if (before_count == 1u) call_indirect(rt, ctx, word(rt, word(rt, member) + 0xCu), {member});
+    }
+    ctx.gpr[2] = 0x08CC3000u;
+    put(rt, ctx.gpr[17], ctx.gpr[2]);
+}
 void func_08BE0CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC6888u); }
 void func_08BE12FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC68F0u); }
 // 0x08BC03C8 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC5220, the object held at +0x2C is dropped
