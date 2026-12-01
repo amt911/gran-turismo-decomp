@@ -227,7 +227,7 @@ def run_route(route: str, env: dict[str, str], decomp: str) -> tuple[str, int]: 
     if route.startswith("save_"):
         shutil.copytree("game_files/UCES01245-GAMEDAT", save / "UCES01245-GAMEDAT")
     seconds = os.environ.get("PAD_RECORD_SECONDS", "1800")
-    run_env = dict(os.environ, GT_SAVEDATA_DIR=str(save), GT_FRAME_DUMP="", **env)
+    run_env = dict(os.environ, GT_SAVEDATA_DIR=str(save), GT_FRAME_DUMP="", GT_PAD_EXIT_AFTER="600", **env)
     subprocess.run(["tools/pad_route.sh", route, seconds, str(out / "run"), "--decomp", decomp], env=run_env,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     code = (out / "run" / "run.exit").read_text().strip() if (out / "run" / "run.exit").exists() else "?"
