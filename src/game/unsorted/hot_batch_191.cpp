@@ -695,9 +695,9 @@ u32 record_address(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 
     return word(rt, self + 0xA8u) + (index << 6) + tail;
 }
 // 0x089F7CB4: record_address with tail 0x30.
-void func_089F7CB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = record_address(rt, ctx, 0x30u); }
+void func_089F7CB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0xA8u; G[16] = G[4]; G[2] = load8(G[4] + 0x8Cu); if (G[2] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1C8u); call_here(rt, ctx, G[2]); G[3] = word(rt, G[16] + 0xA4u); G[2] -= G[3]; G[3] = G[2] - 1u; } else G[3] = word(rt, G[4] + 0xA4u); G[2] = word(rt, G[17]); G[3] <<= 6; G[2] += G[3]; G[2] += 0x30u; } G[16] = s0; G[17] = s1; }
 // 0x089F7EFC: record_address with tail 0x20.
-void func_089F7EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = record_address(rt, ctx, 0x20u); }
+void func_089F7EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0xA8u; G[16] = G[4]; G[2] = load8(G[4] + 0x8Cu); if (G[2] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1C8u); call_here(rt, ctx, G[2]); G[3] = word(rt, G[16] + 0xA4u); G[2] -= G[3]; G[3] = G[2] - 1u; } else G[3] = word(rt, G[4] + 0xA4u); G[2] = word(rt, G[17]); G[3] <<= 6; G[2] += G[3]; G[2] += 0x20u; } G[16] = s0; G[17] = s1; }
 
 // 0x089EFEB4: calls 0x08B855E0 on this+0x238, then 0x089E4C14 on a local at sp+0 (a1 = 0x08CF6ED8); if this+0x240 is not that local,
 // 0x08A5BAD8 runs on it with the word at the local; then 0x08A5B9EC runs on the local. Finally bit 7 of the word at this+0x60 is cleared.
