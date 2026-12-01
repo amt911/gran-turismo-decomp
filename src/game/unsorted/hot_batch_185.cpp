@@ -1780,30 +1780,157 @@ void func_08B51EE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-void func_08B520F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = sext(G[5] & 0xFFu, 8u); call_here(rt, ctx, 0x08B51F38u); G[3] = G[2]; G[5] = 1u; if (G[2] == 0u) G[5] = 0u; else { G[2] = load8(G[2] + 0xCu); G[4] = 0u; if (G[2] != 0u) G[4] = sext(load8(G[3] + 4u), 8u); if (G[4] != G[16]) G[5] = 0u; } G[2] = G[5]; } G[16] = s0; }
+void func_08B520F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = sext(ctx.gpr[5], 8u);
+        call_here(rt, ctx, 0x08B51F38u);
+        const u32 record = ctx.gpr[2];
+        ctx.gpr[3] = record;
+        u32 result = 1u;
+        if (record == 0u) {
+            result = 0u;
+        } else {
+            const u32 flag = byte_at(rt, record + 0xCu);
+            ctx.gpr[2] = flag;
+            ctx.gpr[4] = 0u;
+            if (flag != 0u) ctx.gpr[4] = sext(byte_at(rt, ctx.gpr[3] + 4u), 8u);
+            if (ctx.gpr[4] != ctx.gpr[16]) result = 0u;
+        }
+        ctx.gpr[5] = result;
+        ctx.gpr[2] = result;
+    }
+    ctx.gpr[16] = saved_s0;
+}
+// Calls 0x08B51F38 with s0 = the sign-extended low byte of a1; v0 = 1 unless the returned record is null, or its byte at +0xC
+// is set and its sign-extended byte at +4 differs from s0.
 void func_08B57F14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     ctx.gpr[2] = self;
     tail_call(ctx, 0x08B57EDCu, {word(rt, self), word(rt, self + 4u), word(rt, self + 8u), word(rt, self + 0xCu)});
 }
-void func_08B60A30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[2] = 0x08CDB800u; G[4] = word(rt, G[4] + 8u); put(rt, G[17], G[2]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 4u); call_here(rt, ctx, G[2]); } G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B5C280u); }
-void func_08B60A94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[2] = 0x08CDB800u; G[4] = word(rt, G[4] + 8u); put(rt, G[17], G[2]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 4u); call_here(rt, ctx, G[2]); } G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B5C280u); }
-void func_08B60B64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[2] = 0x08CDB838u; G[4] = word(rt, G[4] + 8u); put(rt, G[17], G[2]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 4u); call_here(rt, ctx, G[2]); } G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B5C280u); }
-void func_08B60BC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[2] = 0x08CDB838u; G[4] = word(rt, G[4] + 8u); put(rt, G[17], G[2]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 4u); call_here(rt, ctx, G[2]); } G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B5C280u); }
-void func_08B60EDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[2] = 0x08CDB798u; G[4] = word(rt, G[4] + 8u); put(rt, G[17], G[2]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 4u); call_here(rt, ctx, G[2]); } G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B5C280u); }
-void func_08B60F40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[2] = 0x08CDB798u; G[4] = word(rt, G[4] + 8u); put(rt, G[17], G[2]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 4u); call_here(rt, ctx, G[2]); } G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B5C280u); }
+// Stores `vtable` at a0 and, when the object at a0 + 8 exists, calls its virtual at +4 with that object in a0 (v1 = its vtable);
+// then a0 = the first object, s0/s1 are restored and the code tail-jumps to 0x08B5C280.
+void set_vtable_then_child(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 vtable) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 saved_s1 = ctx.gpr[17];
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[17] = self;
+        ctx.gpr[2] = vtable;
+        ctx.gpr[4] = word(rt, self + 8u);
+        put(rt, self, vtable);
+        if (ctx.gpr[4] != 0u) {
+            ctx.gpr[3] = word(rt, ctx.gpr[4]);
+            ctx.gpr[2] = word(rt, ctx.gpr[3] + 4u);
+            call_here(rt, ctx, ctx.gpr[2]);
+        }
+        ctx.gpr[4] = ctx.gpr[17];
+    }
+    ctx.gpr[16] = saved_s0;
+    ctx.gpr[17] = saved_s1;
+    jump(ctx, 0x08B5C280u);
+}
+// Stores vtable 0x08CDB800u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
+void func_08B60A30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_vtable_then_child(rt, ctx, 0x08CDB800u); }
+// Stores vtable 0x08CDB800u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
+void func_08B60A94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_vtable_then_child(rt, ctx, 0x08CDB800u); }
+// Stores vtable 0x08CDB838u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
+void func_08B60B64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_vtable_then_child(rt, ctx, 0x08CDB838u); }
+// Stores vtable 0x08CDB838u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
+void func_08B60BC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_vtable_then_child(rt, ctx, 0x08CDB838u); }
+// Stores vtable 0x08CDB798u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
+void func_08B60EDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_vtable_then_child(rt, ctx, 0x08CDB798u); }
+// Stores vtable 0x08CDB798u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
+void func_08B60F40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_vtable_then_child(rt, ctx, 0x08CDB798u); }
+// Copies the 8-byte records of [a0, a1) to the cursor in a2 (two words each; a non-null second word's target gets its word
+// incremented); the cursor advances 8 per record. v0 = v1 = the cursor after the loop, a2 = the last record copied, a0 = a1.
 void func_08BA7EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[6]; if (G[4] != G[5]) { do { G[6] = G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); put(rt, G[3], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[3] + 4u, G[2]); if (G[2] != 0u) { G[4] = G[2] + 4u; G[2] = word(rt, G[4]) + 1u; put(rt, G[4], G[2]); G[2] = 1u; } } G[4] = G[6] + 8u; G[3] += 8u; } while (G[4] != G[5]); } G[2] = G[3]; }
+// Copies the 8-byte records of [a0, a1) to the cursor in a2 (two words each; a non-null second word's target gets its word
+// incremented); the cursor advances 8 per record. v0 = v1 = the cursor after the loop, a2 = the last record copied, a0 = a1.
 void func_08BA8074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[6]; if (G[4] != G[5]) { do { G[6] = G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); put(rt, G[3], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[3] + 4u, G[2]); if (G[2] != 0u) { G[4] = G[2] + 4u; G[2] = word(rt, G[4]) + 1u; put(rt, G[4], G[2]); G[2] = 1u; } } G[4] = G[6] + 8u; G[3] += 8u; } while (G[4] != G[5]); } G[2] = G[3]; }
-void func_08BA90B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[6]; if (G[4] != G[5]) { do { G[6] = G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); put(rt, G[3], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[3] + 4u, G[2]); if (G[2] != 0u) { G[4] = G[2] + 4u; G[2] = word(rt, G[4]) + 1u; put(rt, G[4], G[2]); G[2] = 1u; } } G[4] = G[6] + 8u; G[3] += 8u; } while (G[4] != G[5]); } G[2] = G[3]; }
+// Copies the 8-byte records of [a0, a1) to the cursor in a2 (two words each; a non-null second word's target gets its word
+// incremented); the cursor advances 8 per record. v0 = v1 = the cursor after the loop, a2 = the last record copied, a0 = a1.
+void func_08BA90B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 source = ctx.gpr[4];
+    const u32 end = ctx.gpr[5];
+    u32 cursor = ctx.gpr[6];
+    u32 last = cursor;
+    if (source != end) {
+        do {
+            last = source;
+            if (cursor != 0u) {
+                put(rt, cursor, word(rt, source));
+                const u32 link = word(rt, source + 4u);
+                put(rt, cursor + 4u, link);
+                if (link != 0u) put(rt, link + 4u, word(rt, link + 4u) + 1u);
+            }
+            source = last + 8u;
+            cursor += 8u;
+        } while (source != end);
+    }
+    ctx.gpr[2] = cursor;
+    ctx.gpr[3] = cursor;
+    ctx.gpr[4] = end;
+    ctx.gpr[6] = last;
+}
+// Copies the 8-byte records of [a0, a1) to the cursor in a2 (two words each; a non-null second word's target gets its word
+// incremented); the cursor advances 8 per record. v0 = v1 = the cursor after the loop, a2 = the last record copied, a0 = a1.
 void func_08BA9248(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[6]; if (G[4] != G[5]) { do { G[6] = G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); put(rt, G[3], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[3] + 4u, G[2]); if (G[2] != 0u) { G[4] = G[2] + 4u; G[2] = word(rt, G[4]) + 1u; put(rt, G[4], G[2]); G[2] = 1u; } } G[4] = G[6] + 8u; G[3] += 8u; } while (G[4] != G[5]); } G[2] = G[3]; }
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
 void func_08BA7F84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
-void func_08BA7FD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
+void func_08BA7FD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 source = ctx.gpr[4];
+    const u32 end = ctx.gpr[5];
+    u32 cursor = ctx.gpr[6];
+    u32 scratch = ctx.gpr[3];
+    if (end != source) {
+        do {
+            if (cursor == 0u) {
+                source += 8u;
+            } else {
+                put(rt, cursor, word(rt, source));
+                const u32 link = word(rt, source + 4u);
+                put(rt, cursor + 4u, link);
+                if (link != 0u) {
+                    scratch = link + 4u;
+                    put(rt, scratch, word(rt, scratch) + 1u);
+                }
+                source += 8u;
+            }
+            cursor += 8u;
+        } while (end != source);
+    }
+    ctx.gpr[2] = cursor;
+    ctx.gpr[3] = scratch;
+    ctx.gpr[4] = source;
+    ctx.gpr[7] = cursor;
+}
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
 void func_08BA8114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
 void func_08BA8164(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
 void func_08BA9158(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
 void func_08BA91A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
 void func_08BA92E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
 void func_08BA9338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
+// Like the copy above, but a null cursor only skips the source record. v0 = the cursor after the loop, a0 = a1, v1 = the
+// link pointer of the last non-null link (unchanged when there was none).
 void func_08BC099C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
 void func_08BDBFE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
 void func_08BDC1D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[5] != G[4]) { do { if (G[7] == 0u) G[4] += 8u; else { G[2] = word(rt, G[4]); put(rt, G[7], G[2]); G[2] = word(rt, G[4] + 4u); put(rt, G[7] + 4u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[4] += 8u; } G[7] += 8u; } while (G[5] != G[4]); } G[2] = G[7]; }
