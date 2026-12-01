@@ -1734,9 +1734,9 @@ u32 tree_lower_bound(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 } // namespace
 // 0x08C2AFBC: the lower bound of the key at *a1 in the tree at a0 (see tree_lower_bound); v0 = the node, or a0+4.
-void func_08C2AFBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = tree_lower_bound(rt, ctx); }
+void func_08C2AFBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 8u); G[4] += 4u; G[6] = G[4]; if (G[3] != 0u) { G[7] = word(rt, G[5]); do { G[2] = word(rt, G[3] + 0x10u); G[2] = G[2] < G[7] ? 1u : 0u; if (G[2] != 0u) G[2] = word(rt, G[3] + 0xCu); else { G[2] = word(rt, G[3] + 8u); G[6] = G[3]; } G[3] = G[2]; } while (G[2] != 0u); } if (G[6] != G[4]) { G[2] = word(rt, G[5]); G[3] = word(rt, G[6] + 0x10u); G[2] = G[2] < G[3] ? 1u : 0u; if (G[2] == 0u) G[4] = G[6]; } G[2] = G[4]; }
 // 0x08C2B010: the same tree search as 0x08C2AFBC (a copy of it); v0 = the node, or a0+4.
-void func_08C2B010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = tree_lower_bound(rt, ctx); }
+void func_08C2B010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 8u); G[4] += 4u; G[6] = G[4]; if (G[3] != 0u) { G[7] = word(rt, G[5]); do { G[2] = word(rt, G[3] + 0x10u); G[2] = G[2] < G[7] ? 1u : 0u; if (G[2] != 0u) G[2] = word(rt, G[3] + 0xCu); else { G[2] = word(rt, G[3] + 8u); G[6] = G[3]; } G[3] = G[2]; } while (G[2] != 0u); } if (G[6] != G[4]) { G[2] = word(rt, G[5]); G[3] = word(rt, G[6] + 0x10u); G[2] = G[2] < G[3] ? 1u : 0u; if (G[2] == 0u) G[4] = G[6]; } G[2] = G[4]; }
 // 0x08C3DAA0: resets the table at a0: the halfwords +0, +2, +6 to -1 and +4, +8 to 0; the 0x80 records of 0x7C bytes from a0
 // (record k at a0+0x7C*k) get k+1 at +0x14 and -1 at +0x10, +0x12, +0x18, +0x1A and 0 at +0x16; -1 at +0x3D98. v0 = -1, v1 = the
 // address after the last record.
