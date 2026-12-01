@@ -3531,3 +3531,13 @@ mid-function), so the 924 looked like a design limit, not a bug. Splitting the r
 from showed all 924 were self-branches.
 
 Found: 2026-11-27 · tools
+
+## Pad routes: a press held through a page load, and routes longer than one environment string
+
+A WAIT in a pad route starts looking for its signal only when the presses before it are released (host/pad_sequence.hpp).
+A player holds buttons through loads (the throttle through a race start), so a recorded hold would stall the next WAIT;
+a trailing `+` on a press now lets the WAIT look while it is held (the converter emits it for holds that span an anchor).
+Routes reached gt_native as one environment string (`GT_PAD="$(grep ...)"`); Linux caps one at about 128 KiB, and minutes of
+recorded analog input exceed it, so routes are passed as files (`GT_PAD_FILE`). Found while writing the pad route recorder.
+
+Found: 2026-11-30 · host/pad_sequence.cpp, host/pad_script.cpp, tools/pad_record.py

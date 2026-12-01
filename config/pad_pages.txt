@@ -1,0 +1,29 @@
+# Page loads usable as pad-route anchors (WAIT:seek=<offset>): the GT.VOL offset the game seeks to when it loads that
+# page (docs/FACTS.md, "Page loads as screen signals"). Collected from config/pad_routes/*.pad (2026-11-30); add a page
+# that tools.pad_record lists as "unknown page?" once a frame dump shows what it is. One "0x<offset> <name>" per line.
+0x1cc98cc0 the challenge's start page
+0x1cd2ff80 a list page
+0x1cd65580 a car's page
+0x1cd6db80 Car Selection
+0x1cd7d200 Track Selection
+0x1cdb3240 Car Dealerships
+0x1cdb9140 Mode Selection
+0x1cdf8540 the challenge list
+0x1ce62e80 the block map
+0x1ce7d400 a block
+0x1ced7480 the replay track list
+0x1cef9300 the notice
+0x1cf24800 the records / garage / theatre menus
+0x1cf2a980 Single Player hub
+0x1d032dc0 its catalogue sheet
+0x1d0332c0 Car Settings
+0x1d03c5c0 the garage's
+0x1d043c80 Track Options
+0x1d04fc40 Race Options
+0x1d058440 page (named in no route comment yet)
+0x1d0fe780 the manual
+0x1d138900 the Options page
+0x1d19db00 the course's own pages
+0x1fa48900 main menu
+0x2458a6c0 page (named in no route comment yet)
+0x2b165440 read when the save is done

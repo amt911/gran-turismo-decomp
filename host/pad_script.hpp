@@ -12,6 +12,7 @@ namespace gt {
 // One vblank wait passed: advances the script (a WAIT reads guest memory through `runtime`).
 void pad_script_tick(psprecomp::Runtime &runtime);
 std::uint32_t scripted_buttons();  // PSP button bits pressed by the script now
+bool scripted_analog(std::uint8_t &x, std::uint8_t &y);  // true and the stick while a script ANALOG press is held
 // The game seeked a file to the absolute byte `offset`: the event `WAIT:seek=<offset>` waits for. The game reads
 // GT.VOL entries (a page project, an image, a track) at fixed offsets, so a seek says which entry it is loading.
 void pad_script_note_seek(std::uint64_t offset);
