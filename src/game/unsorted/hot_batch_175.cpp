@@ -197,7 +197,21 @@ void func_0889496C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 void func_0889658C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[2] = word(rt, G[4] + 0x58u); G[3] = word(rt, G[4] + 0x5Cu); G[4] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(4u), G[3]); call_here(rt, ctx, 0x088B160Cu); }
 // 0x088970EC: clamp `value` (a1): anything at or above 0x65 becomes 0x64, a negative value keeps its sign-extended
 // byte, anything else becomes 0; store the clamped value + 1 as the byte at word(self) + 0xAD.
-void func_088970EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = static_cast<std::int32_t>(G[5]) < 0x65 ? 1u : 0u; G[3] = static_cast<std::int32_t>(G[5]) < 0 ? 1u : 0u; G[6] = 0x64u; G[5] = sext(G[5], 8u); if (G[2] != 0u) { G[6] = 0u; if (G[3] == 0u) G[6] = G[5]; } G[3] = word(rt, G[4]); G[2] = G[6] + 1u; store8(G[3] + 0xADu, G[2]); }
+void func_088970EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 value = G[5];
+    const bool below_limit = static_cast<std::int32_t>(value) < 0x65;
+    const bool negative = static_cast<std::int32_t>(value) < 0;
+    G[5] = sext(value, 8u);
+    u32 clamped = 0x64u;
+    if (below_limit) {
+        clamped = negative ? 0u : G[5];
+    }
+    const u32 self_target = word(rt, G[4]);
+    G[6] = clamped;
+    G[3] = self_target;
+    G[2] = clamped + 1u;
+    store8(self_target + 0xADu, G[2]);
+}
 void func_088A2898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(4u), G[6]); G[6] = frame.at(0u); store8(frame.at(8u), 0u); store8(frame.at(9u), 0u); put(rt, frame.at(0u), 0u); call_here(rt, ctx, 0x088A26E0u); }
 void func_088B04F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[6] = frame.at(0u); G[16] = G[4]; call_here(rt, ctx, 0x08B93CD8u); G[2] = G[16]; } G[16] = s0; }
 // 0x088BF94C: reset the object at word(self + 0x24) (tag byte at +0x10 and +0x15, zeroes at +0x20/+0x54/+0x7C/+0x80/+0x84),
