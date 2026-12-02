@@ -1351,27 +1351,151 @@ void func_08A5FCE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08A5FD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = word(rt, G[4] + 0x14u); G[4] = 0x08CB00F8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] - G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5FA8Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 // As 0x08A5FCE8, with (result < self's word at +0x14) unsigned as the argument of 0x08A97A6C(frame +0, flag).
 void func_08A601EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = word(rt, G[4] + 0x14u); G[4] = 0x08CB00F8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2] < G[18] ? 1u : 0u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A97A6Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (word) and `value` give `out` = unsigned operand < result, which goes to
+// 0x08A97A6C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A602F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = word(rt, G[4] + 0x14u); G[4] = 0x08CB00F8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] < G[2] ? 1u : 0u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A97A6Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (word) and `value` give `out` = operand << result, which goes to
+// 0x08A5FA8C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A6079C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = word(rt, G[4] + 0x14u); G[4] = 0x08CB00F8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] << (G[2] & 31u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5FA8Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (word) and `value` give `out` = operand >>> result, which goes to
+// 0x08A5FA8C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A6081C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = word(rt, G[4] + 0x14u); G[4] = 0x08CB00F8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] >> (G[2] & 31u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5FA8Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x38 method on it. The field at a0+0x14
+// (half) and `value` give `out` = operand + result, which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A735A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] + G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-void func_08A69CBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; G[4] = 0x08CFF060u; G[5] = G[16]; call_here(rt, ctx, 0x08AACD84u); G[2] = 0x08D70000u; if (G[16] != 0u) { G[3] = word(rt, G[16] + 4u); G[2] = 0x08D74FD0u; G[17] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[17] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[16]; G[5] = 0xCu; call_here(rt, ctx, 0x08A69528u); } } G[16] = s0; G[17] = s1; }
-void func_08A6AFBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = 0x08D74FD0u; G[18] = G[4]; G[2] = G[16] + 0xCu; G[4] = frame.at(4u); put(rt, frame.at(4u), G[2]); G[5] = G[18] + 0x1Cu; call_here(rt, ctx, 0x08BEEF60u); G[5] = 0xFFFFFFFFu; G[2] = word(rt, frame.at(4u)); G[17] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[17] != G[16]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } put(rt, G[18] + 0x20u, 0u); } G[16] = s0; G[17] = s1; G[18] = s2; }
-void func_08A71214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4] + 0x14u; G[16] = G[4]; G[2] = word(rt, G[4] + 0x14u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x11Cu); call_here(rt, ctx, G[3]); } G[4] = frame.at(0u); G[5] = 0x08CF6ED8u; call_here(rt, ctx, 0x08A71E18u); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x18u; G[5] = word(rt, G[16] + 0x18u); G[6] = word(rt, G[4] + 4u); call_here(rt, ctx, 0x08C24A70u); } G[16] = s0; G[17] = s1; }
+// Object at a0 (message 0x08CFF060 first). When it is not null, its body (buffer = word(object + 4), body = buffer - 0xC;
+// 0x08D74FD0 is the shared empty body) is dropped with 0x08B60804(buffer - 4, -1) unless it is empty, and a
+// non-positive count releases it through 0x08B8542C. Then 0x08A69528(object, 0xC). v0 is 0x08D70000 for a null object.
+void func_08A69CBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 object = G[4];
+    G[4] = 0x08CFF060u;
+    G[5] = object;
+    call_here(rt, ctx, 0x08AACD84u);
+    const u32 empty = 0x08D74FD0u;
+    G[2] = 0x08D70000u;
+    if (object != 0u) {
+        G[2] = empty;
+        G[3] = word(rt, object + 4u);
+        const u32 body = G[3] - 0xCu;
+        G[4] = G[3] - 4u;
+        G[5] = 0xFFFFFFFFu;
+        if (body != empty) {
+            call_here(rt, ctx, 0x08B60804u);
+            G[4] = body;
+            G[5] = frame.at(0u);
+            if (static_cast<s32>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
+        }
+        G[4] = object;
+        G[5] = 0xCu;
+        call_here(rt, ctx, 0x08A69528u);
+    }
+}
+// Object at a0 (its record at +0x1C goes to 0x08BEEF60 through a frame slot that starts as the empty body + 0xC). The
+// slot's body (slot - 0xC, 0x08D74FD0 is the shared empty body) is dropped like 0x08A69CBC's (0x08B60804, then
+// 0x08B8542C when the count is not positive). The object's word at +0x20 is then cleared.
+void func_08A6AFBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 empty = 0x08D74FD0u;
+    const u32 self = G[4];
+    put(rt, frame.at(4u), empty + 0xCu);
+    G[4] = frame.at(4u);
+    G[5] = self + 0x1Cu;
+    call_here(rt, ctx, 0x08BEEF60u);
+    G[5] = 0xFFFFFFFFu;
+    G[2] = word(rt, frame.at(4u));
+    const u32 body = G[2] - 0xCu;
+    G[4] = G[2] - 4u;
+    if (body != empty) {
+        call_here(rt, ctx, 0x08B60804u);
+        G[4] = body;
+        G[5] = frame.at(0u);
+        if (static_cast<s32>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
+    }
+    put(rt, self + 0x20u, 0u);
+}
+// Object at a0+0x14: when set, its virtual +0x11C method runs on it. Then 0x08A71E18(frame slot, 0x08CF6ED8) fills
+// the frame slot, the object's own slot (a0+0x14) is released with 0x08A5BAD8 when it is not the frame slot, and the
+// frame slot with 0x08A5B9EC. Last, 0x08C24A70 is called on a0+0x18 with its word as a1 and the word at +4 as a2.
+void func_08A71214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 self = G[4];
+    const u32 slot = self + 0x14u;
+    const u32 object = word(rt, slot);
+    G[4] = object;
+    if (object != 0u) {
+        G[3] = word(rt, word(rt, object) + 0x11Cu);
+        call_here(rt, ctx, G[3]);
+    }
+    G[4] = frame.at(0u);
+    G[5] = 0x08CF6ED8u;
+    call_here(rt, ctx, 0x08A71E18u);
+    G[4] = slot;
+    if (slot != frame.at(0u)) {
+        G[5] = word(rt, frame.at(0u));
+        call_here(rt, ctx, 0x08A5BAD8u);
+    }
+    G[4] = frame.at(0u);
+    call_here(rt, ctx, 0x08A5B9ECu);
+    G[4] = self + 0x18u;
+    G[5] = word(rt, self + 0x18u);
+    G[6] = word(rt, G[4] + 4u);
+    call_here(rt, ctx, 0x08C24A70u);
+}
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x38 method on it. The field at a0+0x14
+// (half) and `value` give `out` = operand - result, which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A73628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] - G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x38 method on it. The field at a0+0x14
+// (half) and `value` give `out` = result < operand (signed), which goes to
+// 0x08A97A6C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A73A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = static_cast<std::int32_t>(G[2]) < static_cast<std::int32_t>(G[18]) ? 1u : 0u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A97A6Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x38 method on it. The field at a0+0x14
+// (half) and `value` give `out` = operand < result (signed), which goes to
+// 0x08A97A6C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A73B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A97A6Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (half) and `value` give `out` = operand & result, which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A73E84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] & G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (half) and `value` give `out` = operand | result, which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A73F04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] | G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (half) and `value` give `out` = operand ^ result, which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A73F84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] ^ G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (half) and `value` give `out` = operand << result, which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A74004(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] << (G[2] & 31u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (half) and `value` give `out` = operand >> result (arithmetic), which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A74084(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load16(G[4] + 0x14u), 16); G[4] = 0x08CB0BA8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[18]) >> (G[2] & 31u)); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Three-argument call: the a0 and a1 values go to frame records (sp+4 / sp+8 and sp+0 = a2), 0x08A924F0 fills the
+// first record from them, 0x08A91A38 takes the second with a1 = a2's record, 0x08A7C5C8 takes the a0 owner and the
+// second record, and both records are released with 0x08A5B9EC.
 void func_08A7CA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[17] = frame.at(4u); G[19] = G[4]; G[4] = G[17]; G[18] = G[5]; G[5] = frame.at(0u); G[16] = frame.at(8u); put(rt, frame.at(0u), G[6]); call_here(rt, ctx, 0x08A924F0u); G[6] = G[17]; G[5] = G[18]; G[4] = G[16]; call_here(rt, ctx, 0x08A91A38u); G[5] = G[16]; G[4] = G[19]; call_here(rt, ctx, 0x08A7C5C8u); G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (word) and `value` give `out` = operand >> result (arithmetic), which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A86848(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = word(rt, G[4] + 0x14u); G[4] = 0x08CB181Cu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[18]) >> (G[2] & 31u)); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_08A9631C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store_combined(rt, ctx, 0x08CB21E8u, 0x34u, true, combine_add, 0x08A85B1Cu);
 }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x34 method on it. The field at a0+0x14
+// (byte) and `value` give `out` = operand - result, which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A9639C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load8(G[4] + 0x14u), 8); G[4] = 0x08CB21E8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x34u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] - G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x34 method on it. The field at a0+0x14
+// (byte) and `value` give `out` = result < operand (signed), which goes to
+// 0x08A97A6C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A967C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load8(G[4] + 0x14u), 8); G[4] = 0x08CB21E8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x34u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = static_cast<std::int32_t>(G[2]) < static_cast<std::int32_t>(G[18]) ? 1u : 0u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A97A6Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_08A968C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store_combined(rt, ctx, 0x08CB21E8u, 0x34u, true, combine_less, 0x08A97A6Cu);
@@ -1382,6 +1506,9 @@ void func_08A96BF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08A96C78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store_combined(rt, ctx, 0x08CB21E8u, 0x4Cu, true, combine_or, 0x08A85B1Cu);
 }
+// Object at *a3 (null: 0x08A5BB7C reports it): `value` = its vtable +0x4C method on it. The field at a0+0x14
+// (byte) and `value` give `out` = operand ^ result, which goes to
+// 0x08A85B1C with the frame slot. Then out is released (0x08A5BAD8) when it is not the slot, and the slot with 0x08A5B9EC.
 void func_08A96CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load8(G[4] + 0x14u), 8); G[4] = 0x08CB21E8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] ^ G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_08A96D78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load8(G[4] + 0x14u), 8); G[4] = 0x08CB21E8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] << (G[2] & 31u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_08A96DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = sext(load8(G[4] + 0x14u), 8); G[4] = 0x08CB21E8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[18]) >> (G[2] & 31u)); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
