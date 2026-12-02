@@ -2144,7 +2144,23 @@ void func_08C6F458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[16] = s0;
     G[17] = s1;
 }
-void func_08C72C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); G[16] = G[4]; G[3] = word(rt, G[5]); G[2] = word(rt, G[3] + 0x10u); G[4] = frame.at(0u); call_here(rt, ctx, G[2]); G[2] = word(rt, frame.at(0u)); G[3] = word(rt, frame.at(4u)); G[4] = word(rt, frame.at(8u)); G[5] = word(rt, frame.at(0xCu)); G[6] = word(rt, frame.at(0x10u)); G[7] = word(rt, frame.at(0x14u)); G[8] = word(rt, frame.at(0x18u)); G[9] = word(rt, frame.at(0x1Cu)); put(rt, G[16], G[2]); G[2] = G[16]; put(rt, G[16] + 4u, G[3]); put(rt, G[16] + 8u, G[4]); put(rt, G[16] + 0xCu, G[5]); put(rt, G[16] + 0x10u, G[6]); put(rt, G[16] + 0x14u, G[7]); put(rt, G[16] + 0x18u, G[8]); put(rt, G[16] + 0x1Cu, G[9]); } G[16] = s0; }
+void func_08C72C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x24u}, {16u, 0x20u}});
+    const u32 out = ctx.gpr[4];
+    ctx.gpr[16] = out;
+    ctx.gpr[3] = word(rt, ctx.gpr[5]);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x10u);
+    ctx.gpr[4] = frame.at(0u);
+    call_here(rt, ctx, ctx.gpr[2]);
+    for (unsigned i = 0; i < 8; ++i) ctx.gpr[2 + i] = word(rt, frame.at(4u * i));
+    for (unsigned i = 0; i < 8; ++i) put(rt, out + 4u * i, ctx.gpr[2 + i]);
+    ctx.gpr[2] = out;
+}
+// 0x08C72C84 (a0 = the record's address, a1 = an object): calls the object's vtable slot 0x10 with a0 pointing at a stack record,
+// then copies the eight words it returned to the record's address, which is also returned in v0.
+// 0x08C7A730 (a0 = an object): sets its vtable words at +0, +8 and +0xB0, calls 0x08C786B4 on the base at +0xC, then calls 0x08C553B0 on
+// the object with a1 = 0x08CDC424, sets the +0xB0 vtable to 0x08CDB088 and tail-calls 0x08B6543C with the +0xB0 base as a0.
 void func_08C7A730(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CDC454u; G[16] = G[4]; G[3] = 0x08CDC468u; put(rt, G[4], G[2]); G[2] = 0x08CDC47Cu; put(rt, G[16] + 0xB0u, G[2]); G[4] += 0xCu; put(rt, G[16] + 8u, G[3]); call_here(rt, ctx, 0x08C786B4u); G[5] = 0x08CDC424u; G[4] = G[16]; call_here(rt, ctx, 0x08C553B0u); G[2] = 0x08CDB088u; put(rt, G[16] + 0xB0u, G[2]); G[4] = G[16] + 0xB0u; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B6543Cu); }
 
 #undef G
