@@ -1140,13 +1140,198 @@ void func_08A21EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (target != 0u) tail_call(ctx, target, {0x08CF64C4u, 0x08C8E4D8u, 8u});
 }
 void func_08A322A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load8(G[4]); G[7] = G[4]; G[3] = 1u; if (G[2] == 0u) { G[2] = G[3]; return; } if (static_cast<std::int32_t>(G[6]) <= 0) { G[4] = word(rt, G[7] + 4u); G[2] = G[7] + G[4]; G[3] = 1u; store8(G[2] + 8u, 0u); G[2] = G[3]; return; } G[4] = word(rt, G[4] + 4u); G[2] = static_cast<std::int32_t>(G[4]) < 0x3FF ? 1u : 0u; G[3] = 0u; if (G[2] == 0u) { store8(G[7] + 0x407u, 0u); G[2] = G[3]; return; } G[9] = 0u; G[2] = G[9] + G[5]; for (;;) { G[3] = load8(G[2]); G[9] += 1u; G[2] = G[7] + G[4]; G[4] += 1u; G[8] = static_cast<std::int32_t>(G[4]) < 0x3FF ? 1u : 0u; store8(G[2] + 8u, G[3]); put(rt, G[7] + 4u, G[4]); if (G[6] == G[9]) { G[2] = G[7] + G[4]; G[3] = 1u; store8(G[2] + 8u, 0u); G[2] = G[3]; return; } if (G[8] == 0u) { G[3] = 0u; store8(G[7] + 0x407u, 0u); G[2] = G[3]; return; } G[2] = G[9] + G[5]; } }
-void func_08A356E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[2] = 1u; G[17] = G[5]; if (G[6] == G[2]) { G[16] = word(rt, G[7]); G[4] = 0x08CACEB8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x30u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[17]; G[4] = frame.at(0u); G[17] = G[2] & 0xFFu; call_here(rt, ctx, 0x08A354ECu); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CACF04u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08A352F4u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } } G[16] = s0; G[17] = s1; }
-void func_08A3D588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); if (static_cast<std::int32_t>(G[5]) > 0) { G[16] = word(rt, G[6]); G[4] = 0x08CAD7CCu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[5] = G[16]; G[2] = word(rt, G[3] + 0xCu); G[4] = frame.at(4u); call_here(rt, ctx, G[2]); G[5] = word(rt, frame.at(4u)); G[4] = 0x08D69524u; call_here(rt, ctx, 0x08B49814u); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } } } G[16] = s0; }
-void func_08A40B58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { std::uint32_t target = 0u; { GuestFrame frame(ctx, 0x10u); G[2] = 1u; G[3] = G[5]; if (G[4] == G[2]) { G[2] = 0xFFFFu; G[4] = 0x08CF6864u; G[5] = 0x08CADB58u; G[7] = 0x08A40AF0u; G[8] = 0x08A42210u; G[9] = 0x08A40B14u; G[6] = 0x48u; if (G[3] == G[2]) { call_here(rt, ctx, 0x08A92114u); G[4] = 0x08CF684Cu; G[5] = 0x08CADB64u; G[7] = 0x08A40B28u; G[8] = 0x08A42364u; G[9] = 0x08A40B4Cu; G[6] = 0x20u; target = 0x08A92114u; } } } if (target != 0u) jump(ctx, target); }
-void func_08A50104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[4] = 0x118u; G[18] = G[6]; G[16] = G[5]; call_here(rt, ctx, 0x08B62344u); G[17] = G[2]; G[4] = G[2]; call_here(rt, ctx, 0x08B0CC04u); G[4] = G[17]; G[5] = G[16]; G[6] = 0u; G[7] = 0u; call_here(rt, ctx, 0x08B0C99Cu); if (static_cast<std::int32_t>(G[2]) >= 0) put(rt, G[18], 0u); else { G[2] = 0x80460005u; G[4] = G[17]; put(rt, G[18], G[2]); if (G[17] != 0u) { G[3] = word(rt, G[17]); G[2] = word(rt, G[3] + 4u); G[17] = 0u; call_here(rt, ctx, G[2]); } } G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-void func_08A57548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); put_float(rt, frame.at(0x20u), ctx.fpr[20]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x28u); G[16] = G[4]; call_here(rt, ctx, G[2]); G[5] = G[16]; G[4] = frame.at(0u); if (G[2] == 0u) { G[4] = G[16]; call_here(rt, ctx, 0x08A76DF8u); ctx.fpr[20] = ctx.fpr[0]; } else { call_here(rt, ctx, 0x08A56884u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CAF778u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); ctx.fpr[20] = ctx.fpr[0]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } ctx.fpr[0] = ctx.fpr[20]; ctx.fpr[20] = float_at(rt, frame.at(0x20u)); } G[16] = s0; }
-void func_08A5D9D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[6] = 0u; G[7] = 0u; G[17] = word(rt, G[4] + 0x1Cu); G[16] = word(rt, G[4] + 0x18u); G[5] = G[17]; G[4] = G[16]; call_here(rt, ctx, 0x08B6EE4Cu); G[3] = G[17] << 31; G[4] = G[16]; G[5] = G[17]; if (static_cast<std::int32_t>(G[2]) > 0) call_here(rt, ctx, 0x08B6EE80u); else { G[6] = G[16] >> 1; G[6] = G[3] | G[6]; G[7] = G[17] >> 1; G[8] = G[16] & 1u; G[9] = 0u; G[4] = G[8] | G[6]; G[5] = G[9] | G[7]; call_here(rt, ctx, 0x08B6EE80u); G[4] = G[2]; G[5] = G[3]; G[6] = G[2]; G[7] = G[3]; call_here(rt, ctx, 0x08B71328u); } } G[16] = s0; G[17] = s1; }
+// With a2 = 1: the object at the pointer a3 gets its vtable slot +0x30 called (its low byte becomes the second value), 0x08A354EC
+// runs on a frame cell with the caller's a1; then 0x08A352F4 and 0x08A5B9EC finish on the object the cell now holds.
+void func_08A356E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[2] = 1u;
+    if (ctx.gpr[6] == 1u) {
+        const u32 owner_arg = ctx.gpr[5];
+        u32 object = word(rt, ctx.gpr[7]);
+        ctx.gpr[4] = 0x08CACEB8u;
+        if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+        ctx.gpr[3] = word(rt, object);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x30u);
+        ctx.gpr[4] = object;
+        call_here(rt, ctx, ctx.gpr[2]);
+        const u32 low_byte = ctx.gpr[2] & 0xFFu;
+        ctx.gpr[5] = owner_arg;
+        ctx.gpr[4] = frame.at(0u);
+        call_here(rt, ctx, 0x08A354ECu);
+        object = word(rt, frame.at(0u));
+        ctx.gpr[4] = 0x08CACF04u;
+        if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+        ctx.gpr[4] = object;
+        ctx.gpr[5] = low_byte;
+        call_here(rt, ctx, 0x08A352F4u);
+        ctx.gpr[4] = frame.at(0u);
+        call_here(rt, ctx, 0x08A5B9ECu);
+    }
+}
+// Walks a count (a1) of list entries from the pointer a2: while the count is positive, the first entry's vtable slot +0xC is
+// called (a0 = a frame cell, a1 = the entry), the cell's record goes to 0x08B49814, and unless the record is the end marker
+// 0x08D74FD0 its header is released with 0x08B60804; when that returns <= 0, 0x08B8542C finishes it.
+void func_08A3D588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    if (static_cast<s32>(ctx.gpr[5]) > 0) {
+        const u32 entry = word(rt, ctx.gpr[6]);
+        ctx.gpr[4] = 0x08CAD7CCu;
+        if (entry == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+        const u32 cell = frame.at(4u);
+        ctx.gpr[3] = word(rt, entry);
+        ctx.gpr[5] = entry;
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
+        ctx.gpr[4] = cell;
+        call_here(rt, ctx, ctx.gpr[2]);
+        ctx.gpr[5] = word(rt, cell);
+        ctx.gpr[4] = 0x08D69524u;
+        call_here(rt, ctx, 0x08B49814u);
+        const u32 record = word(rt, cell);
+        const u32 header = record - 0xCu;
+        ctx.gpr[3] = record;
+        ctx.gpr[2] = 0x08D74FD0u;
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        ctx.gpr[4] = record - 4u;
+        if (header != 0x08D74FD0u) {
+            call_here(rt, ctx, 0x08B60804u);
+            ctx.gpr[4] = header;
+            ctx.gpr[5] = frame.at(0u);
+            if (static_cast<s32>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
+        }
+    }
+}
+// With a0 = 1 and a1 = 0xFFFF: 0x08A92114 is called with the first table set (a0 0x08CF6864, a1 0x08CADB58, a2 0x48,
+// a3 0x08A40AF0, t0 0x08A42210, t1 0x08A40B14) and then tail called with the second set (0x08CF684C, 0x08CADB64, 0x20,
+// 0x08A40B28, 0x08A42364, 0x08A40B4C). Otherwise it returns with v0 = 1 and v1 = a1.
+void func_08A40B58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 target = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[2] = 1u;
+        ctx.gpr[3] = ctx.gpr[5];
+        if (ctx.gpr[4] == 1u) {
+            ctx.gpr[2] = 0xFFFFu;
+            ctx.gpr[4] = 0x08CF6864u;
+            ctx.gpr[5] = 0x08CADB58u;
+            ctx.gpr[7] = 0x08A40AF0u;
+            ctx.gpr[8] = 0x08A42210u;
+            ctx.gpr[9] = 0x08A40B14u;
+            ctx.gpr[6] = 0x48u;
+            if (ctx.gpr[3] == ctx.gpr[2]) {
+                call_here(rt, ctx, 0x08A92114u);
+                ctx.gpr[4] = 0x08CF684Cu;
+                ctx.gpr[5] = 0x08CADB64u;
+                ctx.gpr[7] = 0x08A40B28u;
+                ctx.gpr[8] = 0x08A42364u;
+                ctx.gpr[9] = 0x08A40B4Cu;
+                ctx.gpr[6] = 0x20u;
+                target = 0x08A92114u;
+            }
+        }
+    }
+    if (target != 0u) jump(ctx, target);
+}
+// Makes a 0x118-byte object with 0x08B62344, initialises it with 0x08B0CC04 and 0x08B0C99C (a1 as owner, 0 and 0 extra).
+// A result >= 0 stores 0 to *a2 and returns the object; otherwise *a2 = 0x80460005, the object is released through its
+// vtable slot +4 when there is one, and the result is 0.
+void func_08A50104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 owner = ctx.gpr[5];
+    const u32 out = ctx.gpr[6];
+    ctx.gpr[4] = 0x118u;
+    call_here(rt, ctx, 0x08B62344u);
+    const u32 object = ctx.gpr[2];
+    ctx.gpr[4] = object;
+    call_here(rt, ctx, 0x08B0CC04u);
+    ctx.gpr[4] = object;
+    ctx.gpr[5] = owner;
+    ctx.gpr[6] = 0u;
+    ctx.gpr[7] = 0u;
+    call_here(rt, ctx, 0x08B0C99Cu);
+    u32 result = object;
+    if (static_cast<s32>(ctx.gpr[2]) >= 0) {
+        put(rt, out, 0u);
+    } else {
+        ctx.gpr[2] = 0x80460005u;
+        ctx.gpr[4] = object;
+        put(rt, out, ctx.gpr[2]);
+        if (object != 0u) {
+            ctx.gpr[3] = word(rt, object);
+            ctx.gpr[2] = word(rt, ctx.gpr[3] + 4u);
+            call_here(rt, ctx, ctx.gpr[2]);
+        }
+        result = 0u;
+    }
+    ctx.gpr[2] = result;
+}
+// Calls vtable slot +0x28 on the object at a0 (f20 kept in the frame). A zero answer passes the object to 0x08A76DF8; otherwise
+// 0x08A56884 fills a record that gets its slot +0x54 called, then 0x08A5B9EC releases it. The float result (f0) is that value.
+void func_08A57548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
+    const u32 object = ctx.gpr[4];
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x28u);
+    call_here(rt, ctx, ctx.gpr[2]);
+    ctx.gpr[5] = object;
+    ctx.gpr[4] = frame.at(0u);
+    if (ctx.gpr[2] == 0u) {
+        ctx.gpr[4] = object;
+        call_here(rt, ctx, 0x08A76DF8u);
+        ctx.fpr[20] = ctx.fpr[0];
+    } else {
+        call_here(rt, ctx, 0x08A56884u);
+        const u32 record = word(rt, frame.at(0u));
+        ctx.gpr[4] = 0x08CAF778u;
+        if (record == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+        ctx.gpr[3] = word(rt, record);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
+        ctx.gpr[4] = record;
+        call_here(rt, ctx, ctx.gpr[2]);
+        ctx.fpr[20] = ctx.fpr[0];
+        ctx.gpr[4] = frame.at(0u);
+        call_here(rt, ctx, 0x08A5B9ECu);
+    }
+    ctx.fpr[0] = ctx.fpr[20];
+    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
+}
+// The 64-bit value in the record at a0 (low word +0x18, high word +0x1C) goes to 0x08B6EE4C; when its answer is > 0,
+// 0x08B6EE80 is called on the value, otherwise on the value halved (logical shift, the high word's low bit carried into the
+// low word), and 0x08B71328 is then called with that result twice.
+void func_08A5D9D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 value_hi = word(rt, ctx.gpr[4] + 0x1Cu);
+    const u32 value_lo = word(rt, ctx.gpr[4] + 0x18u);
+    ctx.gpr[6] = 0u;
+    ctx.gpr[7] = 0u;
+    ctx.gpr[5] = value_hi;
+    ctx.gpr[4] = value_lo;
+    call_here(rt, ctx, 0x08B6EE4Cu);
+    const s32 answer = static_cast<s32>(ctx.gpr[2]);
+    const u32 carry = value_hi << 31;
+    ctx.gpr[3] = carry;
+    ctx.gpr[4] = value_lo;
+    ctx.gpr[5] = value_hi;
+    if (answer > 0) {
+        call_here(rt, ctx, 0x08B6EE80u);
+    } else {
+        ctx.gpr[6] = (value_lo >> 1) | carry;
+        ctx.gpr[7] = value_hi >> 1;
+        ctx.gpr[8] = value_lo & 1u;
+        ctx.gpr[9] = 0u;
+        ctx.gpr[4] = ctx.gpr[8] | ctx.gpr[6];
+        ctx.gpr[5] = ctx.gpr[9] | ctx.gpr[7];
+        call_here(rt, ctx, 0x08B6EE80u);
+        ctx.gpr[4] = ctx.gpr[2];
+        ctx.gpr[5] = ctx.gpr[3];
+        ctx.gpr[6] = ctx.gpr[2];
+        ctx.gpr[7] = ctx.gpr[3];
+        call_here(rt, ctx, 0x08B71328u);
+    }
+}
 void func_08A81F80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[6] = G[5]; G[16] = G[4]; G[5] = G[16]; G[17] = G[4] + 0x14u; G[4] = G[18]; call_here(rt, ctx, 0x08A818A0u); G[5] = G[18]; G[2] = word(rt, frame.at(4u)); G[4] = G[17]; if (G[2] != 0u) { G[16] += 0x30u; call_here(rt, ctx, 0x08C2973Cu); G[3] = word(rt, G[17] + 0x14u); G[4] = frame.at(0u); if (G[3] == 0u) { call_here(rt, ctx, 0x08A76AA0u); G[4] = G[16]; if (G[16] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } } G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// When the vector at a0 (begin +0x14, end +0x18) is not empty: 0x08C2EF40 is called on (begin, end, a1) with a
+// log2-style count of the element span as a2, then 0x08C2E8F4 is tail called on (begin, end, a1).
 void func_08A997D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = word(rt, G[4] + 0x18u); G[16] = word(rt, G[4] + 0x14u); G[18] = G[5]; if (G[16] != G[17]) { G[2] = G[17] - G[16]; G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 2); G[2] = 1u; G[6] = 0u; if (G[3] != G[2]) { do { G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[6] += 1u; } while (G[3] != G[2]); G[6] <<= 1; } G[4] = G[16]; G[5] = G[17]; G[7] = G[18]; call_here(rt, ctx, 0x08C2EF40u); G[4] = G[16]; G[5] = G[17]; G[6] = G[18]; tail = true; } } G[16] = s0; G[17] = s1; G[18] = s2; if (tail) jump(ctx, 0x08C2E8F4u); }
 void func_08AA0984(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[4]; G[4] = frame.at(0u); G[18] = G[7]; G[17] = G[6]; G[16] = G[5]; call_here(rt, ctx, 0x08A85C88u); G[4] = frame.at(0u); G[5] = G[16]; G[6] = G[17]; G[7] = G[18]; call_here(rt, ctx, 0x08AA0690u); const bool ok = G[2] != 0u; G[2] = word(rt, frame.at(0u)); G[16] = 0u; if (ok) { G[16] = 1u; G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08A855E8u); put(rt, G[19], G[2]); } else G[16] = 0u; } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 void func_08AAE994(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CD5618u; G[17] = G[4]; G[6] = frame.at(0u); G[16] = G[4] + 0x3Cu; put(rt, G[4], G[2]); G[5] = word(rt, G[16] + 4u); G[4] = word(rt, G[4] + 0x3Cu); call_here(rt, ctx, 0x08C2ADCCu); G[2] = word(rt, G[17] + 0x3Cu); G[5] = word(rt, G[16] + 8u); G[6] = 4u; G[4] = G[2]; G[5] = G[5] - G[2]; G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[5]) >> 2); G[5] <<= 2; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BC54u); G[4] = G[17] + 0x24u; G[5] = word(rt, G[4] + 8u); call_here(rt, ctx, 0x08C2AE10u); G[4] = G[17]; call_here(rt, ctx, 0x08AAE904u); G[4] = G[17]; G[5] = 0x48u; G[6] = 4u; call_here(rt, ctx, 0x08A5BC54u); } G[16] = s0; G[17] = s1; }
