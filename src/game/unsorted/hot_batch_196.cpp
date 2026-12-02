@@ -948,28 +948,7 @@ void func_08908DD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[6] = best;
 }
 // Calls func_08915E94(entry, a1, a2 & 0xFF) for each entry of the list at a0 (word 0 = count, entries from +4).
-void func_0891601C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 list = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    u32 count = word(rt, list);
-    if (static_cast<s32>(count) > 0) {
-        u32 index = 0u;
-        u32 entry = list;
-        do {
-            ctx.gpr[4] = word(rt, entry + 4u);
-            ctx.gpr[5] = value;
-            ctx.gpr[6] = flag;
-            call_here(rt, ctx, 0x08915E94u);
-            count = word(rt, list);
-            index += 1u;
-            entry += 4u;
-        } while (static_cast<s32>(index) < static_cast<s32>(count));
-    }
-    ctx.gpr[2] = count;
-}
+void func_0891601C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[20] = G[5]; G[19] = G[6] % 0x100u; G[2] = word(rt, G[4]); G[18] = G[4]; if (static_cast<std::int32_t>(G[2]) > 0) { G[16] = G[4]; G[17] = 0u; do { G[4] = word(rt, G[16] + 4u); G[5] = G[20]; G[6] = G[19]; call_here(rt, ctx, 0x08915E94u); G[2] = word(rt, G[18]); G[17] += 1u; G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[16] += 4u; } while (G[2] != 0u); } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
 // Stores a1 at +0x1FC of the object. Positive a1: tail-jumps to func_0891A7CC on the word at +0x1F8 with f12 = 1.0 and
 // f13 = 5.0. Otherwise calls func_0891A7CC on the word at +0x1F8, then func_0891A698 on it again (f12 = its result,
 // f13 = 0), and tail-jumps to func_0891A6A0.
