@@ -633,27 +633,7 @@ ctx.fpr[0] = float_at(rt, ctx.gpr[2] + 0x24u);
 }
 // Returns the float at word(a0+0xA8) + 40*i + 0x20, where i = word(a0+0xA4). When byte a0+0x8C is set, i = (the virtual at +0x1C8 of the
 // object, called with a0 = object) - word(a0+0xA4) - 1 instead. Leaves a0 = word(a0+0xA8), v1 = 32*i and v0 = a0 + 40*i, as the asm does.
-void func_089A0DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-GuestFrame frame(ctx, 0x10u);
-SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
-const u32 self = ctx.gpr[4];
-const u32 table = self + 0xA8u;
-ctx.gpr[16] = self;
-ctx.gpr[17] = table;
-u32 index;
-if (load8(self + 0x8Cu) != 0u) {
-    const u32 vtable = word(rt, self);
-    call_here(rt, ctx, word(rt, vtable + 0x1C8u));
-    index = ctx.gpr[2] - word(rt, self + 0xA4u) - 1u;
-} else {
-    index = word(rt, self + 0xA4u);
-}
-const u32 base = word(rt, table);
-ctx.gpr[4] = base;
-ctx.gpr[3] = index << 5;
-ctx.gpr[2] = (index << 3) + ctx.gpr[3] + base;
-ctx.fpr[0] = float_at(rt, ctx.gpr[2] + 0x20u);
-}
+void func_089A0DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0xA8u; G[16] = G[4]; if (load8(G[4] + 0x8Cu) != 0u) { G[2] = load8(G[4] + 0x8Cu); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1C8u); call_here(rt, ctx, G[2]); G[3] = word(rt, G[16] + 0xA4u); G[2] -= G[3]; G[2] = G[2] - 1u; } else { G[2] = 0u; G[2] = word(rt, G[4] + 0xA4u); } G[4] = word(rt, G[17]); G[3] = G[2] << 5; G[2] <<= 3; G[2] += G[3]; G[2] += G[4]; ctx.fpr[0] = float_at(rt, G[2] + 0x20u); } G[16] = s0; G[17] = s1; }
 // Loop: for i = 0, 1, ... while i < the virtual at +0x1C8 of the object (called with a0 = object, a1 = the caller's a1), calls
 // 0x089FB570(word(a0+0xA8) + 64*i + 0x20, a1). Returns 0 in v0; a0 = object, v1 = 64*i of the last test, s1 = i after the last test.
 void func_089F7BD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
