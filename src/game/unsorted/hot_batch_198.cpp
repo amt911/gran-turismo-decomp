@@ -460,7 +460,39 @@ void func_08861C2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_0886B920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[6]; G[2] = word(rt, G[4] + 4u); G[16] = word(rt, G[2] + 4u); G[17] = G[5]; G[2] = 0u; bool found = false; while (G[16] != 0u) { bool skip = false; G[5] = G[17]; if (G[17] != 0u) { G[4] = word(rt, G[16]); call_here(rt, ctx, 0x0886AE8Cu); if (G[2] == 0u) skip = true; } if (!skip) { G[5] = G[18]; if (G[18] != 0u) { G[4] = word(rt, G[16]); call_here(rt, ctx, 0x0886AEDCu); if (G[2] == 0u) skip = true; } } if (!skip) { G[2] = word(rt, G[16]); found = true; break; } G[2] = word(rt, G[16] + 8u); G[16] = G[2]; } if (!found) G[2] = 0u; } G[16] = s0; G[17] = s1; G[18] = s2; }
 // Object reset: calls 0x0886A9A0 and, when it answers non-zero, 0x0886F884 and 0x0886AA0C; then clears three subsystems at +0x70 and two flag bytes.
 void func_0886EBD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[5] = 5u; G[16] = G[4]; call_here(rt, ctx, 0x0886A9A0u); const bool hit = G[2] != 0u; G[4] = word(rt, G[16] + 0x70u); if (hit) { G[4] += 0x64u; call_here(rt, ctx, 0x0886F884u); G[4] = G[16]; G[5] = 5u; call_here(rt, ctx, 0x0886AA0Cu); G[4] = word(rt, G[16] + 0x70u); } G[5] = 0u; G[6] = 0u; call_here(rt, ctx, 0x08873194u); G[4] = word(rt, G[16] + 0x70u); G[5] = 0u; G[6] = 0u; call_here(rt, ctx, 0x088730B0u); G[4] = word(rt, G[16] + 0x70u); G[5] = 0u; G[6] = 0u; call_here(rt, ctx, 0x08873260u); G[2] = word(rt, G[16] + 0x70u); store8(G[2] + 0x7Cu, 0u); G[3] = word(rt, G[16] + 0x70u); store8(G[3] + 0x140u, 0u); } G[16] = s0; }
-void func_088904A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = __builtin_bswap32(word(rt, G[4] + 4u)); G[7] = 0u; if (G[2] == 0u) return; G[2] = word(rt, G[4] + 0xDCu); G[3] = word(rt, G[4] + 0xD8u); G[6] = __builtin_bswap32(G[2]); G[8] = __builtin_bswap32(G[3]); for (;;) { G[2] = static_cast<std::int32_t>(G[7]) < static_cast<std::int32_t>(G[8]) ? 1u : 0u; if (G[2] == 0u) break; G[2] = word(rt, G[6] + 0x10u); G[3] = 0u; G[5] = __builtin_bswap32(G[2]); do { G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[5]) ? 1u : 0u; G[3] += 1u; } while (G[2] != 0u); G[7] += 1u; G[6] += 0x20u; } G[2] = word(rt, G[4] + 0xE8u); G[3] = 0u; G[5] = __builtin_bswap32(G[2]); for (;;) { G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[5]) ? 1u : 0u; if (G[2] == 0u) break; G[3] += 1u; } G[2] = word(rt, G[4] + 0xF0u); G[3] = 0u; G[4] = __builtin_bswap32(G[2]); do { G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[4]) ? 1u : 0u; G[3] += 1u; } while (G[2] != 0u); }
+// Big-endian count scans over the table at a0, with no stores. A zero count at +4 returns 0 at once. Otherwise each entry of the
+// table (count at +0xD8, first entry at +0xDC, 0x20 bytes each) is scanned over its count at +0x10, then the count at +0xE8 and
+// the count at +0xF0 are scanned. v0 = 0; v1 = where the last scan ended (its count, or 1 when that count is not positive).
+void func_088904A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 table = ctx.gpr[4];
+    if (__builtin_bswap32(word(rt, table + 4u)) == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    const u32 entry_count = __builtin_bswap32(word(rt, table + 0xD8u));
+    u32 entry = __builtin_bswap32(word(rt, table + 0xDCu));
+    for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(entry_count); ++index, entry += 0x20u) {
+        const u32 scan = __builtin_bswap32(word(rt, entry + 0x10u));
+        u32 position = 0u;
+        bool again = true;
+        while (again) {
+            again = static_cast<s32>(position) < static_cast<s32>(scan);
+            position += 1u;
+        }
+    }
+    const u32 tail = __builtin_bswap32(word(rt, table + 0xE8u));
+    u32 tail_position = 0u;
+    while (static_cast<s32>(tail_position) < static_cast<s32>(tail)) tail_position += 1u;
+    const u32 last = __builtin_bswap32(word(rt, table + 0xF0u));
+    u32 end = 0u;
+    bool again = true;
+    while (again) {
+        again = static_cast<s32>(end) < static_cast<s32>(last);
+        end += 1u;
+    }
+    ctx.gpr[2] = 0u;
+    ctx.gpr[3] = end;
+}
 // Calls 0x08891124 on a1 and, when it answers non-zero, stores a1 and a2 into the object (the old words to +0xA4/+0xA8) and calls 0x0888F53C; returns 1 then, else 0.
 void func_088917B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
