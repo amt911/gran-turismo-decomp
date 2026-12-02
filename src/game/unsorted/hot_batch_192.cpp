@@ -1591,10 +1591,78 @@ void func_08BDFB18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[19] = s3;
 }
 void func_08BE95AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); G[8] = frame.at(0u); G[5] = 0u; G[6] = 0u; G[7] = 0u; G[16] = G[4]; put_float(rt, frame.at(0x10u), ctx.fpr[12]); call_here(rt, ctx, 0x0896A35Cu); G[1] = 0xBF000000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[1] = float_at(rt, frame.at(0u)); G[4] = G[16]; G[6] = frame.at(0x10u); ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[0]; ctx.fpr[0] = float_at(rt, frame.at(0x10u)); G[5] = 0u; G[7] = 0u; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; G[8] = 0u; put_float(rt, frame.at(0x10u), ctx.fpr[1]); call_here(rt, ctx, 0x0896A9C4u); } G[16] = s0; }
-void func_08BE9618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); G[7] = frame.at(0u); G[5] = 0u; G[6] = 0u; G[8] = 0u; G[16] = G[4]; put_float(rt, frame.at(0x10u), ctx.fpr[12]); call_here(rt, ctx, 0x0896A35Cu); G[1] = 0xBF000000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[1] = float_at(rt, frame.at(0u)); G[4] = G[16]; G[5] = frame.at(0x10u); ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[0]; ctx.fpr[0] = float_at(rt, frame.at(0x10u)); G[6] = 0u; G[7] = 0u; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; G[8] = 0u; put_float(rt, frame.at(0x10u), ctx.fpr[1]); call_here(rt, ctx, 0x0896A9C4u); } G[16] = s0; }
+// Scales the float the first callee (0x0896A35C) writes at the scratch slot: f12 is kept at frame+0x10 and the callee gets
+// (self, 0, scratch, 0); then frame+0x10 = scratch * -0.5 + f12 goes to 0x0896A9C4 as (self, &frame+0x10, 0, 0, 0).
+void func_08BE9618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = G[4];
+    GuestFrame frame(ctx, 0x30u);
+    const std::uint32_t scratch = frame.at(0u);
+    const std::uint32_t value = frame.at(0x10u);
+    put_float(rt, value, ctx.fpr[12]);
+    G[4] = self;
+    G[5] = 0u;
+    G[6] = 0u;
+    G[7] = scratch;
+    G[8] = 0u;
+    call_here(rt, ctx, 0x0896A35Cu);
+    ctx.fpr[1] = float_at(rt, scratch);
+    ctx.fpr[0] = std::bit_cast<float>(0xBF000000u);
+    ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[0];
+    ctx.fpr[0] = float_at(rt, value);
+    ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0];
+    put_float(rt, value, ctx.fpr[1]);
+    G[4] = self;
+    G[5] = value;
+    G[6] = 0u;
+    G[7] = 0u;
+    G[8] = 0u;
+    call_here(rt, ctx, 0x0896A9C4u);
+}
+// Copies 0x70-byte records from a0 up to a1 (step 0x70) to the block at a2, 16 bytes at a time (loads, then stores), and
+// returns the advanced destination in v0. a2 = 0 skips the copy but the source still advances; a0 == a1 copies nothing (v0 = a2).
 void func_08C4B0D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[11] = G[5]; G[9] = G[6]; if (G[4] != G[5]) { G[8] = G[4]; for (;;) { if (G[9] != 0u) { G[6] = G[4]; G[7] = G[9]; G[10] = G[4] + 0x70u; do { G[2] = word(rt, G[6]); G[3] = word(rt, G[6] + 4u); G[4] = word(rt, G[6] + 8u); G[5] = word(rt, G[6] + 0xCu); put(rt, G[7], G[2]); G[6] += 0x10u; G[7] += 0x10u; put(rt, G[7] - 0xCu, G[3]); put(rt, G[7] - 8u, G[4]); put(rt, G[7] - 4u, G[5]); } while (G[6] != G[10]); } G[8] += 0x70u; if (G[8] == G[11]) { G[9] += 0x70u; break; } G[9] += 0x70u; G[4] = G[8]; } } G[2] = G[9]; }
-void func_08C512F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4]; G[16] = G[5]; while (G[16] != 0u) { G[5] = word(rt, G[16] + 0xCu); G[4] = G[18]; call_here(rt, ctx, 0x08C512F4u); G[2] = word(rt, G[16] + 0x14u); G[17] = word(rt, G[16] + 8u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08B61FC0u); G[4] = G[16]; call_here(rt, ctx, 0x08B35254u); G[16] = G[17]; } } G[16] = s0; G[17] = s1; G[18] = s2; }
-void func_08C55664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4] + 8u; G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08B65660u); G[2] = 0x08CDB188u; put(rt, G[17] + 8u, G[2]); G[2] = 0x08CDB174u; store8(G[16] + 0x74u, 0u); put(rt, G[16] + 0x84u, 0u); put(rt, G[17], G[2]); put(rt, G[17] + 4u, 0u); put(rt, G[16] + 0x70u, 0u); store8(G[16] + 0x75u, 0u); put(rt, G[16] + 0x78u, 0u); put(rt, G[16] + 0x7Cu, 0u); put(rt, G[16] + 0x80u, 0u); } G[16] = s0; G[17] = s1; }
+// Recursive list teardown over the list at a1, linked by +8. Each node first tears down its child at +0xC (recursion with
+// the same a0), then frees its owned pointer at +0x14 through 0x08B61FC0 when set, then releases the node (0x08B35254).
+void func_08C512F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t owner = G[4];
+    std::uint32_t node = G[5];
+    GuestFrame frame(ctx, 0x10u);
+    while (node != 0u) {
+        G[5] = word(rt, node + 0xCu);
+        G[4] = owner;
+        call_here(rt, ctx, 0x08C512F4u);
+        const std::uint32_t owned = word(rt, node + 0x14u);
+        const std::uint32_t next = word(rt, node + 8u);
+        G[2] = owned;
+        if (owned != 0u) {
+            G[4] = owned;
+            call_here(rt, ctx, 0x08B61FC0u);
+        }
+        G[4] = node;
+        call_here(rt, ctx, 0x08B35254u);
+        node = next;
+    }
+}
+// Constructor body: the object at a0 gets vtable 0x08CDB174 and clears +4; its sub-object at a0 + 8 is initialised by
+// 0x08B65660 first, then gets vtable 0x08CDB188 at its own +0 and its flags (+0x74, +0x75) and words (+0x70..+0x84) cleared. v0 = 0x08CDB174.
+void func_08C55664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = G[4];
+    const std::uint32_t sub = self + 8u;
+    GuestFrame frame(ctx, 0x10u);
+    G[4] = sub;
+    call_here(rt, ctx, 0x08B65660u);
+    put(rt, self + 8u, 0x08CDB188u);
+    store8(sub + 0x74u, 0u);
+    put(rt, sub + 0x84u, 0u);
+    G[2] = 0x08CDB174u;
+    put(rt, self, G[2]);
+    put(rt, self + 4u, 0u);
+    put(rt, sub + 0x70u, 0u);
+    store8(sub + 0x75u, 0u);
+    put(rt, sub + 0x78u, 0u);
+    put(rt, sub + 0x7Cu, 0u);
+    put(rt, sub + 0x80u, 0u);
+}
 
 #undef G
 #undef load8
