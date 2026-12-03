@@ -24,6 +24,9 @@ from tools.equiv.run import Verdict, check
 from tools.progress import LOAD_BASE, load_functions, registered_addresses
 
 MACRO_DEFINITION = re.compile(
+    r"^#define\s+(\w+)\(address,\s*(\w+)(?:,\s*kind)?\)\s*(?:\\\s*\n\s*)?GT_DECOMP(?:_NESTED)?\(address,\s*"
+    r"((?:\w+::)*)\2,\s*(?:gt::)?ReturnKind::(\w+)\)", re.MULTILINE)
+DEFINITION = re.compile(
     r"^#define\s+(\w+)\(address,\s*(\w+),\s*kind\)\s*(?:\\\s*\n\s*)?GT_DECOMP(?:_NESTED)?\(address,\s*"
     r"((?:\w+::)*)\2,\s*(?:gt::)?ReturnKind::kind\)", re.MULTILINE)
 DEFINITION = re.compile(
@@ -38,12 +41,14 @@ def _registration(address: int, text: str) -> tuple[str, str, str] | None:
                        rf"(?:gt::)?ReturnKind::(\w+)\s*\)", text, re.MULTILINE | re.IGNORECASE)
     if direct:
         return direct.group(2), direct.group(1).rstrip(":"), direct.group(3)
-    shorthand = re.search(rf"^\s*([A-Z][A-Z0-9_]*)\(\s*{hex_address}u?\s*,\s*(\w+)\s*,\s*(\w+)\s*\)", text,
+    shorthand = re.search(rf"^\s*([A-Z][A-Z0-9_]*)\(\s*{hex_address}u?\s*,\s*(\w+)\s*(?:,\s*(\w+)\s*)?\)", text,
                           re.MULTILINE | re.IGNORECASE)
     if shorthand:
         for macro in MACRO_DEFINITION.finditer(text):
             if macro.group(1) == shorthand.group(1):
-                return shorthand.group(2), macro.group(3).rstrip(":"), shorthand.group(3)
+                # the kind is the call's third argument, or fixed in the macro (`ReturnKind::Word`)
+                kind = shorthand.group(3) if macro.group(4) == "kind" else macro.group(4)
+                return shorthand.group(2), macro.group(3).rstrip(":"), kind
     return None
 
 
@@ -131,7 +136,7 @@ def tool_version(tool: Path) -> str:
 
 
 def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
-          sabotage: bool, why: bool = False) -> Verdict:
+          sabotage: bool, why: bool = False, complete: bool = True) -> Verdict:
     try:
         path, symbol, namespace, kind = locate(address, repo, file)
     except LookupError as error:
@@ -155,7 +160,8 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     program = (f'#include "{decompiled}"\n' + original.code +
                make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu))
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
-    return check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why)
+    return check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
+                 complete=complete)
 
 
 def _record(address: int, verdict: Verdict, recomp: Path, version: str) -> None:
@@ -183,6 +189,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--sabotage", action="store_true", help="flip s0 at the decompiled entry (must be DIFFERENT)")
     parser.add_argument("--why", action="store_true",
                         help="for DIFFERENT, name the failed equality (bisection: a few more checker runs)")
+    parser.add_argument("--skip-complete", action="store_true",
+                        help="no complete run: a proof stays bounded (a big batch; bounded counts as verified)")
+    parser.add_argument("--resume", action="store_true",
+                        help="skip functions whose verdict file says PROVEN or DIFFERENT (UNKNOWN ones run again)")
     parser.add_argument("--batch", type=Path, help='file of "ADDRESS [SRC]" lines')
     parser.add_argument("--summary", type=Path, help="TSV written by --batch")
     parser.add_argument("--repo", type=Path, default=equiv.REPO)
@@ -202,7 +212,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         jobs.append((int(args.address, 16), args.file))
     results: list[tuple[int, Verdict]] = []
     for address, file in jobs:
-        verdict = prove(address, args.repo, recomp, file, args.unwind, args.timeout, args.sabotage, args.why)
+        recorded = recomp / "analysis" / "equiv" / f"{address:08X}.json"
+        if args.resume and recorded.exists():
+            previous = json.loads(recorded.read_text()).get("verdict")
+            if previous in ("PROVEN", "DIFFERENT"):
+                print(f"{address:08X} skipped ({previous} already)", flush=True)
+                if not args.batch:
+                    return 0 if previous == "PROVEN" else 1
+                continue
+        verdict = prove(address, args.repo, recomp, file, args.unwind, args.timeout, args.sabotage, args.why,
+                        not args.skip_complete)
         _record(address, verdict, recomp, version)
         print(_line(address, verdict), flush=True)
         results.append((address, verdict))

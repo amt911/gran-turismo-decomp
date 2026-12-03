@@ -142,3 +142,52 @@ def test_why_asks_the_checker_to_name_the_failed_equality(repo, monkeypatch):
     monkeypatch.setattr(cli, "check", check)
     assert main(["0B002000", "--repo", str(repo), "--why"]) == 1
     assert seen["explain"] is True
+
+
+def test_locate_reads_a_two_argument_shorthand_with_a_fixed_kind(tmp_path):
+    source = tmp_path / "two.cpp"
+    source.write_text("#define NEW9(address, name) GT_DECOMP(address, gt::game::batch_9::name, gt::ReturnKind::DoubleWord)\n"
+                      "NEW9(0x0B00A000u, func_0B00A000);\n")
+    assert locate(0x0B00A000, tmp_path, source) == (source, "func_0B00A000", "gt::game::batch_9", "DoubleWord")
+
+
+def test_skip_complete_reaches_the_checker(repo, monkeypatch):
+    seen = {}
+
+    def check(program, include_dirs, tool, unwind=8, timeout=300, workdir=None, complete=True, **kwargs):
+        seen["complete"] = complete
+        return Verdict("PROVEN", unwind=unwind)
+    monkeypatch.setattr(cli, "check", check)
+    main(["0B002000", "--repo", str(repo), "--skip-complete"])
+    assert seen["complete"] is False
+
+
+def test_resume_skips_decided_functions_and_reruns_unknown_ones(repo, monkeypatch, capsys):
+    ran = []
+
+    def check(program, include_dirs, tool, unwind=8, timeout=300, workdir=None, **kwargs):
+        ran.append(program)
+        return Verdict("PROVEN", unwind=unwind)
+    monkeypatch.setattr(cli, "check", check)
+    folder = repo / "recomp" / "analysis" / "equiv"
+    folder.mkdir(parents=True)
+    (folder / "0B002000.json").write_text(json.dumps({"verdict": "DIFFERENT"}))
+    (folder / "0B00D000.json").write_text(json.dumps({"verdict": "UNKNOWN"}))
+    (repo / "src" / "game" / "fixture" / "d.cpp").write_text(
+        "GT_DECOMP(0x0B00D000u, gt::game::fixture_pair::func_0B00D000, gt::ReturnKind::Word);\n")
+    (repo / "recomp" / "analysis" / "functions.tsv").write_text(
+        (repo / "recomp" / "analysis" / "functions.tsv").read_text() + f"{0x0B00D000 - LOAD_BASE:x}\t64\n")
+    batch = repo / "list.txt"
+    batch.write_text("0B002000\n0B00D000\n")
+    main(["--batch", str(batch), "--repo", str(repo), "--resume"])
+    out = capsys.readouterr().out
+    assert "0B002000 skipped (DIFFERENT already)" in out
+    assert len(ran) == 1
+
+
+def test_resume_on_one_decided_address_answers_its_verdict(repo, monkeypatch):
+    monkeypatch.setattr(cli, "check", lambda *a, **k: pytest.fail("checker run on a decided function"))
+    folder = repo / "recomp" / "analysis" / "equiv"
+    folder.mkdir(parents=True)
+    (folder / "0B002000.json").write_text(json.dumps({"verdict": "DIFFERENT"}))
+    assert main(["0B002000", "--repo", str(repo), "--resume"]) == 1

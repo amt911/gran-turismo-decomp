@@ -116,7 +116,7 @@ def _bisect(program: str, run) -> str:
 
 def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, timeout: int = 300,
           workdir: Path | None = None, slice_name: str | None = "gt-heavy.slice",
-          defines: list[str] | None = None, explain: bool = False) -> Verdict:
+          defines: list[str] | None = None, explain: bool = False, complete: bool = True) -> Verdict:
     """Verdict for a complete harness program (decompiled source, extracted original, tools.equiv.harness text)."""
     started = time.monotonic()
 
@@ -159,8 +159,9 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
                     return Verdict("UNKNOWN", reason=f"check {define} timed out after {timeout} s")
                 if parse_output(output, code, False).verdict != "DIFFERENT":
                     return Verdict("UNKNOWN", reason=f"vacuous proof: {what}")
-            output, code, timed_out = run("-DEQUIV_COMPLETE", unwinding=True)
-            verdict.complete = not timed_out and parse_output(output, code, True).verdict == "PROVEN"
+            if complete:  # skipped in a big batch: a bounded proof already counts as verified
+                output, code, timed_out = run("-DEQUIV_COMPLETE", unwinding=True)
+                verdict.complete = not timed_out and parse_output(output, code, True).verdict == "PROVEN"
         return verdict
 
     # A loop that always runs more than `bound` trips leaves no path to the end (all pruned): retry with more.

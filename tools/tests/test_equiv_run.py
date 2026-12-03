@@ -154,3 +154,9 @@ def test_real_checker_on_the_synthetic_pair(tmp_path):
     assert (different.verdict, different.reason) == ("DIFFERENT", "equiv: gpr 16")
 
 
+
+
+def test_skip_complete_leaves_out_the_complete_run(monkeypatch, tmp_path):
+    verdict = run_fake(monkeypatch, "equal", tmp_path, complete=False)
+    assert verdict.verdict == "PROVEN" and not verdict.complete
+    assert not any("-DEQUIV_COMPLETE" in line for line in calls(tmp_path))
