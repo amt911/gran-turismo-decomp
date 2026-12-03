@@ -20,9 +20,13 @@ pytestmark = pytest.mark.skipif(
     os.environ.get("GT_EQUIV_REAL") != "1" or not (RECOMP / "generated").is_dir() or not equiv.ESBMC.exists(),
     reason="set GT_EQUIV_REAL=1, with recomp/generated and ESBMC (tools/setup.sh --with-equiv)")
 
-# Registered functions the differential gate passed (structured rewrites), proven by the tool on 2026-12-03:
-# a loop needing more than 8 trips, calls through a vtable, SavedRegisters, a direct tail jump.
-PROVEN = ["08908098", "08975FDC"]
+# Registered functions the differential gate passed, proven by the tool on 2026-12-03: a loop needing more than 8
+# trips (08908098), calls through a vtable (08975FDC), SavedRegisters and five calls (0883A244), the #1361 fix
+# (08873194), seven calls with scratch argument registers and a spill in a delay slot (089CC4C0).
+PROVEN = ["08908098", "08975FDC", "0883A244", "08873194", "089CC4C0"]
+# Registered as Word, but on the path where the string is the static sentinel it leaves another v0 than the
+# original (0x08D74FD0); no route takes that path, so the gate never saw it.
+CONTRACT_DIFFERENCE = "08A29268"
 KNOWN_BUG_COMMIT = "4e91c917^1"  # #1361 fixed func_08873194's reload of the string after the call
 UNSUPPORTED = "088040AC"  # jr $t9: a register jump (unsupported until jump tables are modelled)
 
@@ -50,17 +54,13 @@ def test_sabotage_is_different(address):
 def test_old_08873194_body_is_different(tmp_path):
     old = subprocess.run(["git", "show", f"{KNOWN_BUG_COMMIT}:src/game/unsorted/hot_batch_216.cpp"], cwd=REPO,
                          capture_output=True, text=True, check=True).stdout
-    source = REPO / "src" / "game" / "unsorted" / "equiv_old_hot_batch_216.cpp"  # next to its includes
+    source = tmp_path / "hot_batch_216.cpp"  # its includes resolve through include/ and the verification headers
     source.write_text(old)
-    try:
-        data = verdict("08873194", "--file", str(source), "--why")
-    finally:
-        source.unlink()
-    assert data["verdict"] == "DIFFERENT"
+    assert verdict("08873194", "--file", str(source))["verdict"] == "DIFFERENT"
 
 
-def test_fixed_08873194_body_is_not_different():
-    assert verdict("08873194")["verdict"] != "DIFFERENT"
+def test_v0_difference_no_route_reaches_is_found():
+    assert verdict(CONTRACT_DIFFERENCE)["verdict"] == "DIFFERENT"
 
 
 def test_unsupported_function_is_unknown():
