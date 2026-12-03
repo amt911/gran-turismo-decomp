@@ -17,6 +17,7 @@ as with the real call_guest).
 """
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from tools.equiv.extract import Extracted
@@ -144,6 +145,26 @@ def _exit_compares(kind: ReturnKind) -> list[str]:
         '    assert(mo.raw(exit_probe) == md.raw(exit_probe) && "equiv: memory at exit");')
 
 
+CHECK = re.compile(r'^(\s*)assert\((.*) && "(equiv: [^"]*)"\);(.*)$')
+UNNUMBERED = ("equiv: call bound", "equiv: end reached")  # bounds and reachability, not equalities
+
+
+def _number_checks(lines: list[str]) -> list[str]:
+    """Each equality assertion becomes EQUIV_CHECK(id, ...): `--why` bisects over the ids (a counterexample trace over
+    32 MiB arrays takes longer than the proof). The VFPU registers share one id, its control registers another."""
+    ids: dict[str, int] = {}
+    out = []
+    for line in lines:
+        match = CHECK.match(line)
+        if not match or match.group(3) in UNNUMBERED:
+            out.append(line)
+            continue
+        family = re.sub(r"^(equiv: vfpu(?: control)?) \d+$", r"\1", match.group(3))
+        number = ids.setdefault(family, len(ids))
+        out.append(f'{match.group(1)}EQUIV_CHECK({number}, {match.group(2)}, "{match.group(3)}");{match.group(4)}')
+    return out
+
+
 def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str, kind: ReturnKind,
                  start: int, end: int, sabotage: bool = False) -> str:
     """C++ text of the oracle and `int main()`, to follow the decompiled source and `original.code`."""
@@ -169,6 +190,12 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "#include <bit>",
         "#include <cassert>",
         "#include <cstdint>",
+        "#if defined(EQUIV_ONLY_LO) && defined(EQUIV_ONLY_HI)  // tools.equiv --why: only the checks in [LO, HI)",
+        "#define EQUIV_CHECK(id, condition, message) if ((id) >= EQUIV_ONLY_LO && (id) < EQUIV_ONLY_HI) "
+        "assert((condition) && message)",
+        "#else",
+        "#define EQUIV_CHECK(id, condition, message) assert((condition) && message)",
+        "#endif",
         'extern "C" unsigned int __VERIFIER_nondet_uint();',
         'extern "C" float __VERIFIER_nondet_float();',
         "std::uint8_t *equiv::bases[equiv::kMaxCalls + 1u];",
@@ -245,4 +272,4 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         _exit_compares(kind),
         "    return 0;",
         "}")
-    return "\n".join(text) + "\n"
+    return "\n".join(_number_checks(text)) + "\n"

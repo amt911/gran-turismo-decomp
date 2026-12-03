@@ -38,11 +38,25 @@ def test_proof_needs_the_sabotage_and_reach_twins_to_fail(monkeypatch, tmp_path)
     assert any("-DEQUIV_REACH" in line for line in lines) or any("-DEQUIV_SABOTAGE" in line for line in lines)
 
 
-def test_failure_is_different_with_counterexample(monkeypatch, tmp_path):
+def test_failure_is_different_and_points_to_why(monkeypatch, tmp_path):
     verdict = run_fake(monkeypatch, "different", tmp_path)
-    assert verdict.verdict == "DIFFERENT"
-    assert verdict.reason == "equiv: v0"
-    assert 'FAILED       [main.assertion.2]' in verdict.counterexample
+    assert verdict.verdict == "DIFFERENT" and verdict.reason == ""
+    assert "--why" in verdict.counterexample
+    assert len(calls(tmp_path)) == 1  # no diagnosis unless asked
+
+
+CHECKS = "".join(f'    EQUIV_CHECK({n}, x == y, "equiv: check {n}");\n' for n in range(10))
+
+
+def test_why_bisects_to_the_failed_equality(monkeypatch, tmp_path):
+    monkeypatch.setenv("FAKE_ESBMC", "different")
+    monkeypatch.setenv("FAKE_FAILING_ID", "7")
+    monkeypatch.setenv("FAKE_ESBMC_LOG", str(tmp_path / "calls.log"))
+    verdict = check("int main() {\n" + CHECKS + "}\n", [FIXTURES], FAKE, workdir=tmp_path, slice_name=None,
+                    explain=True)
+    assert (verdict.verdict, verdict.reason) == ("DIFFERENT", "equiv: check 7")
+    bisection = [line for line in calls(tmp_path) if "-DEQUIV_ONLY_LO=" in line]
+    assert 1 <= len(bisection) <= 4  # ceil(log2(10))
 
 
 def test_huge_trace_truncated_to_64KiB():
@@ -119,7 +133,8 @@ def test_real_checker_on_the_synthetic_pair(tmp_path):
                                 sabotage=sabotage))
         work = tmp_path / str(sabotage)
         work.mkdir()
-        return check(program, includes, equiv.ESBMC, workdir=work, slice_name=None, defines=["-DEQUIV_RAM_BITS=20"])
+        return check(program, includes, equiv.ESBMC, workdir=work, slice_name=None, defines=["-DEQUIV_RAM_BITS=20"],
+                     explain=True)
 
     proven = verdict(False)
     assert (proven.verdict, proven.complete, proven.reason) == ("PROVEN", True, "")
@@ -127,8 +142,3 @@ def test_real_checker_on_the_synthetic_pair(tmp_path):
     assert (different.verdict, different.reason) == ("DIFFERENT", "equiv: gpr 16")
 
 
-def test_different_names_the_failed_equality_without_a_trace(monkeypatch, tmp_path):
-    verdict = run_fake(monkeypatch, "different", tmp_path)
-    diagnosis = [line for line in calls(tmp_path) if "--multi-property" in line]
-    assert diagnosis and all("--result-only" in line and "--multi-fail-fast 1" in line for line in diagnosis)
-    assert verdict.reason == "equiv: v0"

@@ -30,12 +30,11 @@ elif mode == "crash":
     print("ERROR: uncaught exception [bitwuzla]: invalid call")
     sys.exit(70)
 elif mode == "different":
-    if "--multi-property" in args:
-        print("Solving claim 'assertion' with solver Bitwuzla\n" * 3000)
-        print("  PASSED       [main.assertion.1]  line 10  assertion co.gpr[16] == cd.gpr[16] && \"equiv: gpr 16\"")
-        print('  FAILED       [main.assertion.2]  line 900  assertion co.gpr[2] == cd.gpr[2] && "equiv: v0"\n'
-              + "  PASSED       [main.assertion.3]  line 9  x\n" * 4000)
-        print("** 1 of 4002 properties failed")
+    bounds = {a.split("=")[0]: int(a.split("=")[1]) for a in args if a.startswith(("-DEQUIV_ONLY_LO=", "-DEQUIV_ONLY_HI="))}
+    failing = int(os.environ.get("FAKE_FAILING_ID", "2"))
+    if bounds and not bounds["-DEQUIV_ONLY_LO"] <= failing < bounds["-DEQUIV_ONLY_HI"]:
+        print(SUCCESS)
+        sys.exit(0)
     print(FAILURE)
     sys.exit(1)
 elif mode == "vacuous":

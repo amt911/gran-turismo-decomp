@@ -130,3 +130,14 @@ def test_batch_writes_summary_tsv_and_counts(repo, monkeypatch, capsys):
     assert rows[0] == ["address", "verdict", "complete", "seconds", "reason"]
     assert [row[:2] for row in rows[1:]] == [["0B002000", "PROVEN"], ["0B00F000", "UNKNOWN"]]
     assert "PROVEN 1 (complete 1), DIFFERENT 0, UNKNOWN 1" in capsys.readouterr().out
+
+
+def test_why_asks_the_checker_to_name_the_failed_equality(repo, monkeypatch):
+    seen = {}
+
+    def check(program, include_dirs, tool, unwind=8, timeout=300, workdir=None, explain=False, **kwargs):
+        seen["explain"] = explain
+        return Verdict("DIFFERENT", reason="equiv: v0" if explain else "")
+    monkeypatch.setattr(cli, "check", check)
+    assert main(["0B002000", "--repo", str(repo), "--why"]) == 1
+    assert seen["explain"] is True

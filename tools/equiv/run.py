@@ -3,7 +3,8 @@
 One verdict is up to five runs of the model checker, each with its own `timeout`:
 1. the proof run: unwinding assertions off, the call bound an assumption. SUCCESSFUL -> PROVEN (bounded so far);
    FAILED -> DIFFERENT (every assertion left is an equality the gate also checks);
-2. for DIFFERENT, a multi-property run that names the failed equality (no trace: too slow on 32 MiB arrays);
+2. for DIFFERENT with `explain`, a bisection over the numbered checks names the failed equality (a counterexample
+   trace over 32 MiB arrays takes longer than the proof, and so does a multi-property run);
 3. for PROVEN, two twins that must FAIL, or the proof was vacuous (pruned paths prove anything) -> UNKNOWN:
    `-DEQUIV_REACH` (an assertion at the end of both runs) and `-DEQUIV_SABOTAGE` (s0 flipped on the decompiled side);
 4. for PROVEN, the complete run: unwinding assertions on and the call bound asserted (`-DEQUIV_COMPLETE`); when it
@@ -87,9 +88,31 @@ def _run(command: list[str], timeout: int) -> tuple[str, int, bool]:
         return output, process.returncode, True
 
 
+def _bisect(program: str, run) -> str:
+    """The failed equality: halve the range of numbered checks (EQUIV_CHECK ids) still able to fail. A failing run
+    is fast (the solver finds a model); a passing one costs about a proof."""
+    messages: dict[int, str] = {}
+    for number, message in re.findall(r'EQUIV_CHECK\((\d+), .*"(equiv: [^"]*)"\);', program):
+        messages.setdefault(int(number), re.sub(r"^(equiv: vfpu(?: control)?) \d+$", r"\1", message))
+    if not messages:
+        return ""
+    low, high = 0, max(messages) + 1
+    while high - low > 1:
+        middle = (low + high) // 2
+        output, code, timed_out = run(f"-DEQUIV_ONLY_LO={low}", f"-DEQUIV_ONLY_HI={middle}")
+        result = parse_output(output, code, False).verdict
+        if timed_out or result == "UNKNOWN":
+            return f"one of: {', '.join(messages[n] for n in range(low, high) if n in messages)}"
+        if result == "DIFFERENT":
+            high = middle
+        else:
+            low = middle
+    return messages.get(low, "")
+
+
 def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, timeout: int = 300,
           workdir: Path | None = None, slice_name: str | None = "gt-heavy.slice",
-          defines: list[str] | None = None) -> Verdict:
+          defines: list[str] | None = None, explain: bool = False) -> Verdict:
     """Verdict for a complete harness program (decompiled source, extracted original, tools.equiv.harness text)."""
     started = time.monotonic()
 
@@ -120,16 +143,10 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
         return done(Verdict("UNKNOWN", reason=f"timeout after {timeout} s"))
     verdict = parse_output(output, code, False)
     if verdict.verdict == "DIFFERENT":
-        # Which equality fails: one claim at a time, stopping at the first violation, no trace (a trace over the
-        # 32 MiB arrays takes longer than the proof; rerun ESBMC on harness.cpp without --result-only for it).
-        output, code, timed_out = run("--multi-property", "--multi-fail-fast", "1")
-        failed = [line.strip() for line in output.splitlines() if re.match(r"^\s*FAILED\s+\[", line)]
-        if timed_out:
-            verdict.counterexample = f"(the run naming the failed equality timed out after {timeout} s)"
-        elif failed:
-            message = re.search(r'"(equiv: [^"]*)"', failed[0])
-            verdict.reason = message.group(1) if message else failed[0]
-            verdict.counterexample = _truncate("\n".join(failed) + f"\n(harness: {source})\n")
+        if explain:
+            verdict.reason = _bisect(program, run)
+        verdict.counterexample = (f"(harness: {source}; python -m tools.equiv ADDRESS --why names the failed equality, "
+                                  "by bisection over the numbered checks)")
     elif verdict.verdict == "PROVEN":
         for define, what in (("-DEQUIV_REACH", "the end of both runs is not reachable"),
                              ("-DEQUIV_SABOTAGE", "the s0 sabotage is not caught")):

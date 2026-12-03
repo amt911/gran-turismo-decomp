@@ -1,6 +1,6 @@
 """python -m tools.equiv: prove a decompiled function equal to its recompiled original for all inputs.
 
-    .venv/bin/python -m tools.equiv ADDRESS [--file SRC] [--unwind N] [--timeout S] [--sabotage]
+    .venv/bin/python -m tools.equiv ADDRESS [--file SRC] [--unwind N] [--timeout S] [--sabotage] [--why]
     .venv/bin/python -m tools.equiv --batch LIST --summary TSV [...]      # LIST: one "ADDRESS [SRC]" per line
 
 Prints the verdict and writes recomp/analysis/equiv/<ADDRESS>.json (the work files, game-derived, go in
@@ -133,7 +133,7 @@ def tool_version(tool: Path) -> str:
 
 
 def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
-          sabotage: bool) -> Verdict:
+          sabotage: bool, why: bool = False) -> Verdict:
     try:
         path, symbol, namespace, kind = locate(address, repo, file)
     except LookupError as error:
@@ -155,7 +155,7 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     program = (f'#include "{decompiled}"\n' + original.code +
                make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage))
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
-    return check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work)
+    return check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why)
 
 
 def _record(address: int, verdict: Verdict, recomp: Path, version: str) -> None:
@@ -181,6 +181,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--unwind", type=int, default=8)
     parser.add_argument("--timeout", type=int, default=300, help="seconds per model-checker run")
     parser.add_argument("--sabotage", action="store_true", help="flip s0 at the decompiled entry (must be DIFFERENT)")
+    parser.add_argument("--why", action="store_true",
+                        help="for DIFFERENT, name the failed equality (bisection: a few more checker runs)")
     parser.add_argument("--batch", type=Path, help='file of "ADDRESS [SRC]" lines')
     parser.add_argument("--summary", type=Path, help="TSV written by --batch")
     parser.add_argument("--repo", type=Path, default=equiv.REPO)
@@ -200,7 +202,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         jobs.append((int(args.address, 16), args.file))
     results: list[tuple[int, Verdict]] = []
     for address, file in jobs:
-        verdict = prove(address, args.repo, recomp, file, args.unwind, args.timeout, args.sabotage)
+        verdict = prove(address, args.repo, recomp, file, args.unwind, args.timeout, args.sabotage, args.why)
         _record(address, verdict, recomp, version)
         print(_line(address, verdict), flush=True)
         results.append((address, verdict))

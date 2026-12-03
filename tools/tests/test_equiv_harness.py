@@ -138,3 +138,16 @@ def test_call_bound_is_asserted_only_in_the_complete_run():
     bound = text.index('assert(k < K && "equiv: call bound");')
     assert text.rfind("#ifdef EQUIV_COMPLETE", 0, bound) > text.rfind("#endif", 0, bound)
     assert "__VERIFIER_assume(k < K);" in text
+
+
+def test_every_equality_is_a_numbered_check_for_bisection():
+    import re
+    text = harness()
+    checks = re.findall(r'EQUIV_CHECK\((\d+), .*"(equiv: [^"]*)"\);', text)
+    ids = sorted({int(n) for n, _ in checks})
+    assert ids == list(range(len(ids)))  # dense, from 0
+    assert all(not re.match(r"\s*assert\(", line) or "call bound" in line or "end reached" in line
+               for line in text.splitlines())
+    by_message = {message: int(n) for n, message in checks}
+    assert by_message["equiv: vfpu 0"] == by_message["equiv: vfpu 127"]  # the VFPU is one check
+    assert "#define EQUIV_CHECK(id, condition, message) if ((id) >= EQUIV_ONLY_LO && (id) < EQUIV_ONLY_HI)" in text
