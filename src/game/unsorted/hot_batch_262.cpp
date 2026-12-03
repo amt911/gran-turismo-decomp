@@ -209,6 +209,9 @@ void func_08B469E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B28DC4u, {self + 0x48u});
     tail_call(ctx, 0x08B486A8u, {self});
 }
+// 0x088D2BC8 (a0 = a pointer to a word that is an object; f12 = a float): asks 0x088DB5C4 about that object. When the answer is 0
+// the function returns that answer in v0 with the float in f0. Otherwise it asks again about the same object and tail-calls
+// 0x088FB0C8 with the second answer as a0, the float in f12 and in f0.
 void func_088D2BC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0u), G[16]); G[16] = G[4]; put_float(rt, frame.at(0x10u), F[20]); F[20] = F[12]; put(rt, frame.at(4u), G[31]); G[4] = word(rt, G[4]); call_here(rt, ctx, 0x088DB5C4u); F[0] = F[20]; if (G[2] == 0u) { G[16] = word(rt, frame.at(0u)); F[20] = float_at(rt, frame.at(0x10u)); return; } G[4] = word(rt, G[16]); call_here(rt, ctx, 0x088DB5C4u); F[12] = F[20]; G[16] = word(rt, frame.at(0u)); F[20] = float_at(rt, frame.at(0x10u)); G[4] = G[2]; } jump(ctx, 0x088FB0C8u); } }
 // 0x08B48D68 (a0 = the object; v0 = a rodata address): the object's code at +0x10 (0..4) indexes the five-entry table at 0x08C95448, whose
 // handlers each return one rodata address: 0 -> 0x08CB56D4, 1 and 2 -> 0x08CB56DC, 3 -> 0x08CB56E0, 4 -> 0x08CB56C4; any other code returns 0x08CB56D0.
@@ -222,7 +225,34 @@ void func_08B48D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 results[5] = {0x08CB56D4u, 0x08CB56DCu, 0x08CB56DCu, 0x08CB56E0u, 0x08CB56C4u};
     ctx.gpr[2] = results[code];
 }
-void func_08899B38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x30u), G[31]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x10u); G[5] = frame.at(0u); call_here(rt, ctx, G[2]); F[1] = float_at(rt, frame.at(0u)); F[2] = float_at(rt, frame.at(4u)); F[3] = float_at(rt, frame.at(8u)); G[1] = 0x41000000u; F[0] = std::bit_cast<float>(G[1]); F[5] = F[1] + F[0]; F[6] = F[3] + F[0]; F[4] = F[2] + F[0]; F[1] = F[1] - F[0]; F[2] = F[2] - F[0]; F[3] = F[3] - F[0]; G[4] = frame.at(0xCu); G[5] = frame.at(0x1Cu); put_float(rt, frame.at(0xCu), F[1]); put_float(rt, frame.at(0x10u), F[2]); put_float(rt, frame.at(0x14u), F[3]); put_float(rt, frame.at(0x1Cu), F[5]); put_float(rt, frame.at(0x20u), F[4]); put_float(rt, frame.at(0x24u), F[6]); call_here(rt, ctx, 0x08B54474u); G[2] = G[2] != 0u ? 1u : 0u; } }
+// 0x08899B38 (a0 = an object whose vtable slot +0x10 writes a point (x, y, z) at sp+0): takes that point and calls 0x08B54474
+// with the box from (x-8, y-8, z-8) at sp+0xC to (x+8, y+8, z+8) at sp+0x1C. Returns 1 when 0x08B54474 answers nonzero, else 0.
+void func_08899B38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x40u);
+    put(rt, frame.at(0x30u), ctx.gpr[31]);
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    ctx.gpr[3] = vtable;
+    const u32 getter = word(rt, vtable + 0x10u);
+    ctx.gpr[2] = getter;
+    ctx.gpr[5] = frame.at(0u);
+    call_here(rt, ctx, getter);
+    const float x = float_at(rt, frame.at(0u));
+    const float y = float_at(rt, frame.at(4u));
+    const float z = float_at(rt, frame.at(8u));
+    ctx.gpr[1] = 0x41000000u;
+    const float eight = std::bit_cast<float>(ctx.gpr[1]);
+    ctx.fpr[0] = eight;
+    put_float(rt, frame.at(0xCu), x - eight);
+    put_float(rt, frame.at(0x10u), y - eight);
+    put_float(rt, frame.at(0x14u), z - eight);
+    put_float(rt, frame.at(0x1Cu), x + eight);
+    put_float(rt, frame.at(0x20u), y + eight);
+    put_float(rt, frame.at(0x24u), z + eight);
+    ctx.gpr[4] = frame.at(0xCu);
+    ctx.gpr[5] = frame.at(0x1Cu);
+    call_here(rt, ctx, 0x08B54474u);
+    ctx.gpr[2] = ctx.gpr[2] != 0u ? 1u : 0u;
+}
 
 #undef G
 #undef load8
