@@ -172,7 +172,84 @@ void func_089A3744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // two zeroed words at +0x120/+0x124, a call 08B85EB8 with a0 = +0x128, the flag word at +0x138 (bits 0-3 cleared, bit 4 set,
 // bits 5-6 cleared; then bit 7 from the byte at 0x08CF38F0, bit 8 set, bit 9 cleared), the list heads at +0x154 and +0x16C
 // (their sentinel nodes point back to themselves), a call 0896A824 with a0 = the object, and bit 3 set at +0x60.
-void func_089A5BCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[31]); put(rt, frame.at(0x10u), G[16]); G[16] = G[4]; call_here(rt, ctx, 0x089A2528u); G[2] = 0x08CBAD20u; put(rt, G[16], G[2]); G[2] = 0x08CBAF78u; G[6] = frame.at(0u); put(rt, G[16] + 0x38u, G[2]); G[4] = G[16] + 0x128u; G[5] = 0x08CA4F10u; put(rt, G[16] + 0x120u, 0u); put(rt, G[16] + 0x124u, 0u); call_here(rt, ctx, 0x08B85EB8u); G[4] = 0x08D74FDCu; G[2] = word(rt, G[16] + 0x138u); G[2] &= ~0xFu; G[2] |= 0x10u; G[2] &= ~(3u << 5); put(rt, G[16] + 0x138u, G[2]); G[3] = G[2]; put(rt, G[16] + 0x130u, G[4]); G[7] = G[16] + 0x13Cu; put(rt, G[16] + 0x12Cu, G[4]); G[5] = 0x08CF6ED8u; G[4] = G[16] + 0x150u; put(rt, G[16] + 0x134u, 0u); G[6] = load8(0x08CF38F0u); G[2] = 0x08CF0000u; put(rt, G[16] + 0x13Cu, G[7]); G[3] = (G[3] & ~(1u << 7)) | ((G[6] & 1u) << 7); G[3] |= 0x100u; G[3] &= ~(1u << 9); put(rt, G[16] + 0x138u, G[3]); put(rt, G[7] + 4u, G[7]); put(rt, G[16] + 0x144u, 0u); put(rt, G[16] + 0x148u, 0u); put(rt, G[16] + 0x14Cu, 0u); call_here(rt, ctx, 0x089F09DCu); G[2] = G[16] + 0x154u; G[3] = G[16] + 0x16Cu; G[6] = G[16] + 0x158u; G[7] = G[16] + 0x170u; put(rt, G[2] + 0x14u, 0u); G[4] = G[16]; G[5] = 0u; put(rt, G[2] + 0x10u, G[6]); put(rt, G[2] + 4u, 0u); put(rt, G[2] + 8u, 0u); put(rt, G[2] + 0xCu, G[6]); put(rt, G[3] + 0x10u, G[7]); put(rt, G[3] + 4u, 0u); put(rt, G[3] + 0x14u, 0u); put(rt, G[3] + 8u, 0u); put(rt, G[3] + 0xCu, G[7]); G[2] = word(rt, G[16] + 0x110u); G[2] |= 1u; put(rt, G[16] + 0x110u, G[2]); call_here(rt, ctx, 0x0896A824u); G[2] = word(rt, G[16] + 0x60u); G[2] |= 8u; put(rt, G[16] + 0x60u, G[2]); G[16] = word(rt, frame.at(0x10u)); }  } }
+void func_089A5BCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0x14u), G[31]);
+    put(rt, frame.at(0x10u), G[16]);
+    const u32 object = G[4];
+    G[16] = object;
+
+    // Base init, then the vtable, the second table pointer and two zeroed words.
+    call_here(rt, ctx, 0x089A2528u);
+    put(rt, object, 0x08CBAD20u);
+    put(rt, object + 0x38u, 0x08CBAF78u);
+    G[6] = frame.at(0u);
+    put(rt, object + 0x120u, 0u);
+    put(rt, object + 0x124u, 0u);
+    G[4] = object + 0x128u;
+    G[5] = 0x08CA4F10u;
+    call_here(rt, ctx, 0x08B85EB8u);
+
+    // Flag word at +0x138: bits 0-3 cleared, bit 4 set, bits 5-6 cleared.
+    const u32 table = 0x08D74FDCu;
+    u32 flags = word(rt, object + 0x138u);
+    flags &= ~0xFu;
+    flags |= 0x10u;
+    flags &= ~(3u << 5);
+    put(rt, object + 0x138u, flags);
+    put(rt, object + 0x130u, table);
+    const u32 slot = object + 0x13Cu;
+    put(rt, object + 0x12Cu, table);
+    G[5] = 0x08CF6ED8u;
+    G[4] = object + 0x150u;
+    put(rt, object + 0x134u, 0u);
+    const u32 flag_byte = load8(0x08CF38F0u);
+    G[6] = flag_byte;
+    G[2] = 0x08CF0000u;
+    G[7] = slot;
+    put(rt, object + 0x13Cu, slot);
+
+    // Bit 7 from the flag byte, bit 8 set, bit 9 cleared.
+    flags = (flags & ~(1u << 7)) | ((flag_byte & 1u) << 7);
+    flags |= 0x100u;
+    flags &= ~(1u << 9);
+    put(rt, object + 0x138u, flags);
+    put(rt, slot + 4u, slot);
+    put(rt, object + 0x144u, 0u);
+    put(rt, object + 0x148u, 0u);
+    put(rt, object + 0x14Cu, 0u);
+    G[3] = flags;
+    call_here(rt, ctx, 0x089F09DCu);
+
+    // Two list heads whose sentinel nodes point back to themselves.
+    const u32 head_a = object + 0x154u;
+    const u32 head_b = object + 0x16Cu;
+    const u32 node_a = object + 0x158u;
+    const u32 node_b = object + 0x170u;
+    put(rt, head_a + 0x14u, 0u);
+    G[4] = object;
+    G[5] = 0u;
+    put(rt, head_a + 0x10u, node_a);
+    put(rt, head_a + 4u, 0u);
+    put(rt, head_a + 8u, 0u);
+    put(rt, head_a + 0xCu, node_a);
+    put(rt, head_b + 0x10u, node_b);
+    put(rt, head_b + 4u, 0u);
+    put(rt, head_b + 0x14u, 0u);
+    put(rt, head_b + 8u, 0u);
+    put(rt, head_b + 0xCu, node_b);
+    G[2] = head_a;
+    G[3] = head_b;
+    G[6] = node_a;
+    G[7] = node_b;
+
+    // Bit 0 set at +0x110, then the object is passed to 0896A824; bit 3 set at +0x60.
+    put(rt, object + 0x110u, word(rt, object + 0x110u) | 1u);
+    call_here(rt, ctx, 0x0896A824u);
+    G[2] = word(rt, object + 0x60u) | 8u;
+    put(rt, object + 0x60u, G[2]);
+    G[16] = word(rt, frame.at(0x10u));
+}
 // 0x089F12C4 (a0 = the object, a1 = a value, a2 = a count, a3 = an array of counted texts): builds the object — 0x089FD978(object, a1) first, its vtable at +0,
 // 0x08A76ABC(object + 0x1C, a1), and the three words at +0x20 / +0x24 / +0x28 zeroed. 0x08A5BC20(count * 4, 4) makes an array that +0x20 and +0x24 point at,
 // +0x28 at its end; 0x08A76AA0(sp + 4) prepares a slot and 0x08B85AF4(array, count, sp + 4, sp) turns the texts into the array, then sp + 4 is released. With a
