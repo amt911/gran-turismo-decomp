@@ -38,6 +38,18 @@ def test_proof_needs_the_sabotage_and_reach_twins_to_fail(monkeypatch, tmp_path)
     assert any("-DEQUIV_REACH" in line for line in lines) or any("-DEQUIV_SABOTAGE" in line for line in lines)
 
 
+def test_unreachable_end_retries_with_more_unwinding(monkeypatch, tmp_path):
+    verdict = run_fake(monkeypatch, "loopy", tmp_path)
+    assert (verdict.verdict, verdict.unwind) == ("PROVEN", 32)
+    assert any("--unwind 32" in line for line in calls(tmp_path))
+
+
+def test_still_unreachable_after_escalation_is_unknown(monkeypatch, tmp_path):
+    verdict = run_fake(monkeypatch, "vacuous", tmp_path)
+    assert verdict.verdict == "UNKNOWN" and verdict.unwind == 128
+    assert "8, 32, 128" in verdict.reason
+
+
 def test_failure_is_different_and_points_to_why(monkeypatch, tmp_path):
     verdict = run_fake(monkeypatch, "different", tmp_path)
     assert verdict.verdict == "DIFFERENT" and verdict.reason == ""

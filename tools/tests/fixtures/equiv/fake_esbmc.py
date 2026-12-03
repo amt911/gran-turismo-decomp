@@ -37,6 +37,12 @@ elif mode == "different":
         sys.exit(0)
     print(FAILURE)
     sys.exit(1)
+elif mode == "loopy":  # a loop needs 20 trips: the end is reachable only from --unwind 20
+    unwind = int(args[args.index("--unwind") + 1])
+    if ("-DEQUIV_REACH" in args and unwind >= 20) or "-DEQUIV_SABOTAGE" in args:
+        print(FAILURE)
+        sys.exit(1)
+    print(SUCCESS)
 elif mode == "vacuous":
     print(SUCCESS)
 else:  # equal, bounded

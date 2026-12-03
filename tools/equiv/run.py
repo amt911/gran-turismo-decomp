@@ -7,6 +7,8 @@ One verdict is up to five runs of the model checker, each with its own `timeout`
    trace over 32 MiB arrays takes longer than the proof, and so does a multi-property run);
 3. for PROVEN, two twins that must FAIL, or the proof was vacuous (pruned paths prove anything) -> UNKNOWN:
    `-DEQUIV_REACH` (an assertion at the end of both runs) and `-DEQUIV_SABOTAGE` (s0 flipped on the decompiled side);
+When the end is not reachable (every path pruned by the unwind bound: a loop with more trips), the whole procedure is
+tried again with the bound x4, up to ESCALATIONS bounds; the verdict reports the bound it holds for.
 4. for PROVEN, the complete run: unwinding assertions on and the call bound asserted (`-DEQUIV_COMPLETE`); when it
    passes too, the proof holds for every loop trip count and call count, not only up to the bound.
 """
@@ -24,6 +26,8 @@ from pathlib import Path
 from typing import Literal
 
 TRACE_LIMIT = 64 * 1024
+UNREACHABLE = "the end of both runs is not reachable"
+ESCALATIONS = 3  # unwind, x4, x16 (8, 32, 128 by default)
 FLAGS = ("--std", "c++20", "--no-bounds-check", "--no-pointer-check", "--no-div-by-zero-check", "--no-align-check")
 TRUNCATED = "[... counterexample truncated ...]\n"
 
@@ -116,8 +120,10 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
     """Verdict for a complete harness program (decompiled source, extracted original, tools.equiv.harness text)."""
     started = time.monotonic()
 
+    bound = unwind
+
     def done(verdict: Verdict) -> Verdict:
-        verdict.unwind = unwind
+        verdict.unwind = bound
         verdict.seconds = round(time.monotonic() - started, 1)
         return verdict
 
@@ -128,33 +134,43 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
     source.write_text(program)
     includes = [flag for path in include_dirs for flag in ("-I", str(path))]
 
-    def run(*extra: str, trace: bool = False, unwinding: bool = False) -> tuple[str, int, bool]:
+    def run(*extra: str, unwinding: bool = False) -> tuple[str, int, bool]:
         # ESBMC asserts unwinding by default (it has no --unwinding-assertions option): only the off switch exists.
-        command = [str(tool), str(source), *FLAGS, *includes, *(defines or []), "--unwind", str(unwind),
-                   *([] if unwinding else ["--no-unwinding-assertions"]), *extra]
-        if not trace:
-            command.append("--result-only")
+        command = [str(tool), str(source), *FLAGS, *includes, *(defines or []), "--unwind", str(bound),
+                   *([] if unwinding else ["--no-unwinding-assertions"]), *extra, "--result-only"]
         if slice_name and shutil.which("systemd-run"):
             command = ["systemd-run", "--user", "--scope", "--quiet", f"--slice={slice_name}", "--", *command]
         return _run(command, timeout)
 
-    output, code, timed_out = run()
-    if timed_out:
-        return done(Verdict("UNKNOWN", reason=f"timeout after {timeout} s"))
-    verdict = parse_output(output, code, False)
-    if verdict.verdict == "DIFFERENT":
-        if explain:
-            verdict.reason = _bisect(program, run)
-        verdict.counterexample = (f"(harness: {source}; python -m tools.equiv ADDRESS --why names the failed equality, "
-                                  "by bisection over the numbered checks)")
-    elif verdict.verdict == "PROVEN":
-        for define, what in (("-DEQUIV_REACH", "the end of both runs is not reachable"),
-                             ("-DEQUIV_SABOTAGE", "the s0 sabotage is not caught")):
-            output, code, timed_out = run(define)
-            if timed_out:
-                return done(Verdict("UNKNOWN", reason=f"check {define} timed out after {timeout} s"))
-            if parse_output(output, code, False).verdict != "DIFFERENT":
-                return done(Verdict("UNKNOWN", reason=f"vacuous proof: {what}"))
-        output, code, timed_out = run("-DEQUIV_COMPLETE", unwinding=True)
-        verdict.complete = not timed_out and parse_output(output, code, True).verdict == "PROVEN"
+    def attempt() -> Verdict:
+        output, code, timed_out = run()
+        if timed_out:
+            return Verdict("UNKNOWN", reason=f"timeout after {timeout} s")
+        verdict = parse_output(output, code, False)
+        if verdict.verdict == "DIFFERENT":
+            if explain:
+                verdict.reason = _bisect(program, run)
+            verdict.counterexample = (f"(harness: {source}; python -m tools.equiv ADDRESS --why names the failed "
+                                      "equality, by bisection over the numbered checks)")
+        elif verdict.verdict == "PROVEN":
+            for define, what in (("-DEQUIV_REACH", UNREACHABLE), ("-DEQUIV_SABOTAGE", "the s0 sabotage is not caught")):
+                output, code, timed_out = run(define)
+                if timed_out:
+                    return Verdict("UNKNOWN", reason=f"check {define} timed out after {timeout} s")
+                if parse_output(output, code, False).verdict != "DIFFERENT":
+                    return Verdict("UNKNOWN", reason=f"vacuous proof: {what}")
+            output, code, timed_out = run("-DEQUIV_COMPLETE", unwinding=True)
+            verdict.complete = not timed_out and parse_output(output, code, True).verdict == "PROVEN"
+        return verdict
+
+    # A loop that always runs more than `bound` trips leaves no path to the end (all pruned): retry with more.
+    tried = []
+    while True:
+        tried.append(bound)
+        verdict = attempt()
+        if verdict.reason != f"vacuous proof: {UNREACHABLE}" or len(tried) == ESCALATIONS:
+            break
+        bound *= 4
+    if len(tried) > 1 and verdict.reason == f"vacuous proof: {UNREACHABLE}":
+        verdict.reason += f" with unwind {', '.join(map(str, tried))}"
     return done(verdict)
