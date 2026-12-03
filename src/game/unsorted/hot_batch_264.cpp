@@ -125,6 +125,9 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
+// 0x08918CDC (a0 = the output words, a2 = a list of a3 pointers, f12 = a fill value; v0 = the output): the output's four words at +0 to
+// +0xC are zeroed. For each list entry that is not 0, 0x08907A44(entry, the byte at 0x08CF212C) runs with f12 = the fill value and its f0
+// is stored in that entry's output slot; a 0 entry leaves its slot alone. The slot advances for every entry.
 void func_08918CDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x10u), G[20]); G[20] = G[7]; put(rt, frame.at(0xCu), G[19]); G[19] = G[4]; put_float(rt, frame.at(0x20u), F[20]); F[20] = F[12]; put(rt, frame.at(0x18u), G[31]); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(8u), G[18]); put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); put(rt, G[4], 0u); put(rt, G[4] + 4u, 0u); put(rt, G[4] + 8u, 0u); put(rt, G[4] + 0xCu, 0u); if (static_cast<std::int32_t>(G[7]) > 0) { G[17] = G[6]; G[18] = 0u; G[21] = 0x08CF0000u; G[16] = G[4]; do { G[2] = word(rt, G[17]); F[12] = F[20]; G[18] = G[18] + 1u; G[17] = G[17] + 4u; G[4] = G[2]; if (G[2] != 0u) { G[5] = load8(0x08CF212Cu); call_here(rt, ctx, 0x08907A44u); put_float(rt, G[16], F[0]); } G[16] = G[16] + 4u; } while (G[20] != G[18]); } G[2] = G[19]; G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); F[20] = float_at(rt, frame.at(0x20u)); } }
 // 0x08B613D8 (a0 = a code; v0 = a rodata address or 0): the code masked with 0x3D and reduced by 8 indexes the 0x35-entry jump table at 0x08C95E04
 // (above it the answer is 0); its ten handlers each return one rodata address, the rest of the table pointing at the handler that returns 0.
@@ -220,7 +223,47 @@ void func_08B1D900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // holder whose first word is an entry; the entry's word +0 is a kind below 6 that selects, through the table 0x08C932E0, the word at +8
 // (kinds 0..3), the float at +8 truncated toward zero and, at or above 2^31, reduced by 2^31 with the sign bit set (kind 4), or
 // 0x08B6F110(word +8, word +0xC) (kind 5).
-void func_088C54AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; GuestFrame frame(ctx, 0x10u); put(rt, frame.at(4u), G[17]); G[17] = G[6]; put(rt, frame.at(0u), G[16]); G[16] = G[5]; put(rt, frame.at(8u), G[31]); G[5] = 4u; call_here(rt, ctx, 0x088C541Cu); G[3] = G[2]; [&] { if (G[2] == 0u) { G[2] = 0u; return; } if (G[17] == 0u) { G[2] = 0u; return; } G[6] = word(rt, G[2]); G[2] = static_cast<std::int32_t>(G[6]) < 6 ? 1u : 0u; G[5] = G[3] + 0x40u; if (G[2] != 0u) { G[2] = 0u; return; } G[2] = G[16] < 6u ? 1u : 0u; if (G[5] == 0u) { G[2] = 0u; return; } if (G[2] == 0u) { G[2] = 0u; return; } G[3] = 0x08C89E7Cu; G[2] = (G[16] << 2) + G[3]; G[4] = word(rt, G[2]); switch (G[4]) { case 0x088C5518u: G[2] = 1u; break; case 0x088C5520u: G[2] = 2u; break; case 0x088C5528u: G[2] = 0u; break; case 0x088C5530u: G[2] = G[6] - 3u; break; case 0x088C5538u: G[2] = G[6] - 2u; break; default: G[2] = G[6] - 1u; break; } if (G[4] >= 0x088C5530u && static_cast<std::int32_t>(G[2]) < 0) { G[2] = 0u; return; } G[2] = (G[2] << 6) + G[5]; F[0] = float_at(rt, G[2] + 0x14u); G[2] = 1u; put_float(rt, G[17], F[0]); }(); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } }
+// 0x088C54AC (a0 passed on to 0x088C541C, a1 = a key, a2 = the address for a float answer; v0 = 1 when the float was stored, else 0):
+// 0x088C541C(a0, 4) finds an entry P (P = 0 answers 0). P's word is a kind that must be at least 6 (signed), the key must be below 6 and
+// P+0x40 must be set; then the key selects through the table at 0x08C89E7C a handler giving an index: 1, 2, 0, kind-3, kind-2 or kind-1.
+// The float at P+0x40+index*0x40+0x14 is stored at a2. Answers that never reach the table leave v1 = P; those that do leave v1 = 0x08C89E7C.
+// (The asm's test for a negative index is never taken: an index from a kind of at least 6 is at least 3 in every handler it applies to.)
+void func_088C54AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 key = ctx.gpr[5];
+    const u32 out = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    ctx.gpr[16] = key;
+    ctx.gpr[17] = out;
+    ctx.gpr[5] = 4u;
+    call_here(rt, ctx, 0x088C541Cu);
+    const u32 entry = ctx.gpr[2];
+    u32 answer = 0u;
+    u32 high = entry;
+    if (entry != 0u && out != 0u) {
+        const u32 kind = word(rt, entry);
+        const u32 block = entry + 0x40u;
+        if (static_cast<s32>(kind) >= 6 && block != 0u && key < 6u) {
+            high = 0x08C89E7Cu;
+            const u32 handler = word(rt, high + key * 4u);
+            s32 index = 0;
+            switch (handler) {
+            case 0x088C5518u: index = 1; break;
+            case 0x088C5520u: index = 2; break;
+            case 0x088C5528u: index = 0; break;
+            case 0x088C5530u: index = static_cast<s32>(kind) - 3; break;
+            case 0x088C5538u: index = static_cast<s32>(kind) - 2; break;
+            default: index = static_cast<s32>(kind) - 1; break;  // the last table entry, 0x088C5540
+            }
+            const float value = float_at(rt, (static_cast<u32>(index) << 6) + block + 0x14u);
+            ctx.fpr[0] = value;
+            put_float(rt, out, value);
+            answer = 1u;
+        }
+    }
+    ctx.gpr[2] = answer;
+    ctx.gpr[3] = high;
+}
 // 0x08B1D9C8 (a0 = the key, a2 and a3 = the answer's two words; v0 / v1 = that answer): 0x08B1DEB4(0x08D68A94, key) finds a holder whose
 // first word is an entry; the entry's word +0 is a kind below 6 that selects, through the table 0x08C932F8, one of: the word at +8 with
 // its sign in the high word (kind 0), the word at +8 with a zero high word (kind 1), the pair at +8 / +0xC (kinds 2, 3), 0x08B6F4D0(f12 =
