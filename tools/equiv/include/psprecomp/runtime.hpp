@@ -36,10 +36,6 @@ extern std::uint8_t *bases[kMaxCalls + 1u];
 // written there (out-parameters).
 extern std::uint32_t dead_lo, dead_hi;
 
-// Set by the verification call_guest/tail_call before each call: how many integer and float arguments the decompiled
-// side passes ($t0-$t3 and $f12-$f19 are compared only up to these counts; see tools/equiv/harness.py).
-extern unsigned argument_count, float_argument_count;
-
 struct Ram {
     std::uint8_t *value;
     std::uint16_t *stamp;  // epoch + 1 of the last store to the byte

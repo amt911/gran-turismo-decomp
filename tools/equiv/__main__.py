@@ -111,8 +111,6 @@ def reduce_source(text: str, keep_symbol: str) -> str:
         out.append(
             f"{indent}void {match.group(1)}(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {{"
             f"  // tools.equiv: a registered function, called through the oracle\n"
-            f"{indent}    equiv::argument_count = 4u;\n"
-            f"{indent}    equiv::float_argument_count = 0u;\n"
             f"{indent}    const gt::GuestResult result = equiv_decomp_call(rt, ctx, 0x{address:08X}u);\n"
             f"{indent}    ctx.gpr[2] = result.v0;\n"
             f"{indent}    ctx.gpr[3] = result.v1;\n"

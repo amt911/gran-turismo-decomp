@@ -25,8 +25,6 @@ inline GuestResult call_guest(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     for (const float argument : float_arguments) {
         if (next_float <= 19u) ctx.fpr[next_float++] = argument;
     }
-    equiv::argument_count = next;
-    equiv::float_argument_count = next_float - 12u;
     const GuestResult result = equiv_decomp_call(rt, ctx, address);
     // As the real call_guest: the callee's VFPU state reaches the caller (host/guest_call.cpp).
     caller.vfpu = ctx.vfpu;

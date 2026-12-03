@@ -6,9 +6,12 @@ of its own: ESBMC drops loop iterations past the unwind bound silently with --no
 pruned a whole run and gave a vacuous PROVEN (docs/FINDINGS.md); every repetition below is unrolled.
 
 Calls (the oracle). The k-th call of each run must have the same target, sp, arguments and memory:
-- $a0-$a3: compared unless the original left the register as the previous call left it (garbage no callee reads);
-- $t0-$t3 and $f12-$f19: compared up to the count the decompiled side passes (GCC uses $t0-$t3 as its first
-  temporaries, so an unused one holds scratch; a missing argument is tools.call_audit's job);
+- $a0-$t3 and $f12-$f19: a register counts when both runs set it since their previous call (the decompiled run:
+  since entry for the first call). The original leaves scratch in argument registers it does not pass (GCC takes
+  $t0-$t3 first; a delay slot fills $a1 for a call that is then skipped), and the decompiled run keeps registers it
+  does not pass (call_guest works on a copy), so comparing every register gives false DIFFERENTs. Blind spot: a
+  decompiled call that leaves out an argument, or repeats the previous call's value where the original changes it
+  (tools.call_audit's job);
 - memory at one symbolic address outside the dead stack below the current sp and outside the original's callee-saved
   spill slots (private to the caller: SavedRegisters keeps them in C++ locals).
 Then both runs get the same fresh v0, v1, $a1, f0 and VFPU state (what the real call_guest hands back) and the same
@@ -68,6 +71,7 @@ def _orig_call(spill_offsets: list[int]) -> list[str]:
     record = [f"    o_args[k][{n}] = ctx.gpr[{r}];" for n, r in enumerate(ARGUMENTS)]
     record += [f"    o_fargs[k][{j}] = ctx.fpr[{12 + j}];" for j in range(8)]
     record += [f"    o_unset[k][{n}] = k > 0u && ctx.gpr[{r}] == o_fresh[k - 1u][{n}];" for n, r in enumerate(ARGUMENTS)]
+    record += [f"    o_funset[k][{j}] = k > 0u && same_float(ctx.fpr[{12 + j}], o_ffresh[k - 1u][{j}]);" for j in range(8)]
     fresh_arguments = [f"    ctx.gpr[{r}] = o_fresh[k][{n}] = __VERIFIER_nondet_uint();"
                        for n, r in enumerate(ARGUMENTS) if r != 5]
     return _lines(
@@ -98,17 +102,28 @@ def _orig_call(spill_offsets: list[int]) -> list[str]:
         "    ctx.hi = __VERIFIER_nondet_uint();",
         "    ctx.lo = __VERIFIER_nondet_uint();",
         "    ctx.fcr31 = __VERIFIER_nondet_uint();",
-        [f"    ctx.fpr[{f}] = __VERIFIER_nondet_float();" for f in range(1, 20)],
+        [f"    ctx.fpr[{f}] = __VERIFIER_nondet_float();" for f in range(1, 12)],
+        [f"    ctx.fpr[{12 + j}] = o_ffresh[k][{j}] = __VERIFIER_nondet_float();" for j in range(8)],
         "}")
 
 
 def _decomp_call() -> list[str]:
-    a_registers = [f'    assert((o_unset[k][{n}] || callee.gpr[{r}] == o_args[k][{n}]) && "equiv: {NAMES[r]} at call");'
-                   for n, r in enumerate(ARGUMENTS[:4])]
-    t_registers = [f"    assert((equiv::argument_count <= {n}u || o_unset[k][{n}] || callee.gpr[{r}] == o_args[k][{n}])"
-                   f' && "equiv: {NAMES[r]} at call");' for n, r in enumerate(ARGUMENTS) if n >= 4]
-    floats = [f"    assert((equiv::float_argument_count <= {j}u || same_float(callee.fpr[{12 + j}], o_fargs[k][{j}]))"
-              f' && "equiv: f{12 + j} at call");' for j in range(8)]
+    # A register counts only when both runs set it since the previous call (or, for the decompiled run, since entry):
+    # the original's unset registers hold the oracle's fresh garbage, the decompiled run's hold what they held at its
+    # previous call. Scratch in a register the other run does not pass is no difference.
+    registers = []
+    for n, r in enumerate(ARGUMENTS):
+        registers.append(f"    const bool d_unset{n} = k == 0u ? callee.gpr[{r}] == d_entry[{n}] : callee.gpr[{r}] == d_last[{n}];")
+        registers.append(f"    assert((o_unset[k][{n}] || d_unset{n} || callee.gpr[{r}] == o_args[k][{n}])"
+                         f' && "equiv: {NAMES[r]} at call");')
+    floats = []
+    for j in range(8):
+        floats.append(f"    const bool d_funset{j} = k == 0u ? same_float(callee.fpr[{12 + j}], d_fentry[{j}])"
+                      f" : same_float(callee.fpr[{12 + j}], d_flast[{j}]);")
+        floats.append(f"    assert((o_funset[k][{j}] || d_funset{j} || same_float(callee.fpr[{12 + j}], o_fargs[k][{j}]))"
+                      f' && "equiv: f{12 + j} at call");')
+    remember = [f"    d_last[{n}] = callee.gpr[{r}];" for n, r in enumerate(ARGUMENTS)]
+    remember += [f"    d_flast[{j}] = callee.fpr[{12 + j}];" for j in range(8)]
     return _lines(
         "gt::GuestResult equiv_decomp_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &callee, std::uint32_t target) {",
         "    const unsigned k = kd++;",
@@ -116,9 +131,9 @@ def _decomp_call() -> list[str]:
         "    __VERIFIER_assume(k < ko);",
         '    assert(target == o_target[k] && "equiv: call target");',
         '    assert(callee.gpr[29] == o_sp[k] && "equiv: sp at call");',
-        a_registers,
-        t_registers,
+        registers,
         floats,
+        remember,
         '    assert(rt.mem.ram->raw(probe[k]) == o_probe[k] && "equiv: memory at call");',
         "    new_epoch(rt, callee.gpr[29]);",
         [f"    callee.vfpu[{i}] = r_vfpu[k][{i}];" for i in range(VFPU_REGISTERS)],
@@ -182,7 +197,9 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         [f"    c0.fpr[{f}] = __VERIFIER_nondet_float();" for f in range(32)],
         [f"    c0.vfpu[{i}] = __VERIFIER_nondet_float();" for i in range(VFPU_REGISTERS)],
         [f"    c0.vfpu_ctrl[{i}] = __VERIFIER_nondet_uint();" for i in range(VFPU_CONTROL)],
-        f"    c0.pc = {SENTINEL_PC}u;")
+        f"    c0.pc = {SENTINEL_PC}u;",
+        [f"    d_entry[{n}] = c0.gpr[{r}];" for n, r in enumerate(ARGUMENTS)],
+        [f"    d_fentry[{j}] = c0.fpr[{12 + j}];" for j in range(8)])
     bases = ", ".join(f"base{n}[equiv::kRamSize]" for n in range(17))
     text = _lines(
         f"// ---- tools.equiv harness for {name} (generated; spec 2026-12-03-formal-equivalence) ----",
@@ -200,13 +217,15 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         'extern "C" float __VERIFIER_nondet_float();',
         "std::uint8_t *equiv::bases[equiv::kMaxCalls + 1u];",
         "std::uint32_t equiv::dead_lo, equiv::dead_hi;",
-        "unsigned equiv::argument_count, equiv::float_argument_count;",
         "namespace {",
         "constexpr unsigned K = equiv::kMaxCalls;",
         "std::uint32_t probe[K];",
         "std::uint32_t o_target[K], o_sp[K], o_args[K][8], o_fresh[K][8];",
         "float o_fargs[K][8];",
-        "bool o_unset[K][8];",
+        "bool o_unset[K][8], o_funset[K][8];",
+        "float o_ffresh[K][8];",
+        "std::uint32_t d_entry[8], d_last[8];  // the decompiled run's argument registers at entry and at its last call",
+        "float d_fentry[8], d_flast[8];",
         "std::uint8_t o_probe[K];",
         "std::uint32_t r_v0[K], r_v1[K], r_a1[K], r_vctrl[K][16];",
         "float r_f0[K], r_vfpu[K][128];",

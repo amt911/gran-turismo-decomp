@@ -91,9 +91,9 @@ def test_sabotage_flips_s0_at_decompiled_entry():
     assert text.index("cd.gpr[16] ^= 1u;") < text.index("gt::game::fixture_pair::func_0B002000(rd, cd);")
 
 
-def esbmc(tmp_path, *defines):
+def esbmc(tmp_path, *defines, program=None):
     source = tmp_path / "harness.cpp"
-    source.write_text(f'#include "{FIXTURES / "decomp_pair.cpp"}"\n' + ORIGINAL.code + harness())
+    source.write_text(f'#include "{FIXTURES / "decomp_pair.cpp"}"\n' + (program or ORIGINAL.code + harness()))
     result = subprocess.run(
         [str(equiv.ESBMC), str(source), "--std", "c++20", "-I", str(equiv.INCLUDE_DIR), "-I", str(REPO / "include"),
          "-I", str(equiv.RECOMP_INCLUDE_DIR), "-DEQUIV_RAM_BITS=20", *defines, "--unwind", "16",
@@ -151,3 +151,29 @@ def test_every_equality_is_a_numbered_check_for_bisection():
     by_message = {message: int(n) for n, message in checks}
     assert by_message["equiv: vfpu 0"] == by_message["equiv: vfpu 127"]  # the VFPU is one check
     assert "#define EQUIV_CHECK(id, condition, message) if ((id) >= EQUIV_ONLY_LO && (id) < EQUIV_ONLY_HI)" in text
+
+
+def test_an_argument_register_counts_only_when_both_runs_set_it_since_the_last_call():
+    text = harness()
+    original = text[text.index("void equiv_orig_call"):text.index("gt::GuestResult equiv_decomp_call")]
+    decompiled = text[text.index("gt::GuestResult equiv_decomp_call"):text.index("int main()")]
+    assert "o_unset[k][1] = k > 0u && ctx.gpr[5] == o_fresh[k - 1u][1];" in original
+    assert "const bool d_unset1 = k == 0u ? callee.gpr[5] == d_entry[1] : callee.gpr[5] == d_last[1];" in decompiled
+    assert '(o_unset[k][1] || d_unset1 || callee.gpr[5] == o_args[k][1]), "equiv: a1 at call"' in decompiled
+    assert "d_last[1] = callee.gpr[5];" in decompiled
+    assert '(o_funset[k][0] || d_funset0 || same_float(callee.fpr[12], o_fargs[k][0])), "equiv: f12 at call"' in decompiled
+    assert "argument_count" not in text
+
+
+@needs_esbmc
+def test_scratch_the_original_leaves_in_an_unpassed_register_is_not_a_difference(tmp_path):
+    original = extract_function(UNIT, 0x0B00C000, 0x0B00C040)
+    assert original.unsupported == []
+    text = make_harness(original, "func_0B00C000", "gt::game::fixture_pair", "Word", 0x0B00C000, 0x0B00C040)
+    assert esbmc(tmp_path, program=original.code + text)
+
+
+@needs_esbmc
+def test_a_pass_through_register_the_decompiled_side_overwrites_is_different(tmp_path):
+    # the original hands its entry $a1 on untouched (it may be an argument); the decompiled side clobbers it
+    assert not esbmc(tmp_path, "-DFIXTURE_SCRATCH_A1")

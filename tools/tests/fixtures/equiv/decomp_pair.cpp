@@ -10,11 +10,22 @@ void func_0B002000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #ifdef FIXTURE_STORE_BEFORE_CALL
     rt.memory().store8(self, 1u);
 #endif
+    const std::uint32_t argument = ctx.gpr[5];
+#ifdef FIXTURE_SCRATCH_A1
+    ctx.gpr[5] = ~ctx.gpr[5];  // the original's a1 at the call is the entry a1; this one differs but is not passed
+#endif
 #ifdef FIXTURE_WRONG_ARGUMENT
     const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {ctx.gpr[6]}, {});
 #else
-    const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {ctx.gpr[5]}, {});
+    const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {argument}, {});
 #endif
+    ctx.gpr[2] = result.v0 + self;
+}
+// Equal to unit_idioms.cpp's 0B00C000, whose original computes its argument in $t0 (scratch the callee never reads).
+void func_0B00C000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const std::uint32_t self = ctx.gpr[4];
+    const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {(ctx.gpr[5] + 1u) * 2u}, {});
     ctx.gpr[2] = result.v0 + self;
 }
 }  // namespace gt::game::fixture_pair
