@@ -3596,3 +3596,29 @@ In each case the sabotaged twin also passed, and that is what caught it. Every v
   `SavedRegisters` does not write them, so the memory check at calls excludes them.
 
 Found: 2026-12-03 · tools/equiv (spike), tools/setup.sh
+
+**On real functions (sample of 15, same day), more of the model had to follow the game, not the C++:**
+- `SavedRegisters` copies f20-f31 in a 12-trip loop, so at unwind 8 every function using it is vacuous. A proof
+  whose end is unreachable is retried at unwind 32, then 128.
+- Argument registers carry scratch:
+  - GCC takes $t0-$t3 first;
+  - a delay slot fills $a1 for a call that is then skipped (func_089CC4C0);
+  - `call_set` writes its list into the context.
+  A register counts at a call only when both runs set it since their previous call.
+- The solver picks inputs no game state has: an object pointer, or a global with the stack laid over it, landing on
+  the original's spill slots. The original then restores a clobbered s0 (func_08A29268, func_08A2DC28). The
+  original's accesses other than its own spill/restore are kept out of its spill area, and a misaligned lw in the
+  original is a precondition (the PSP faults).
+- GCC puts a prologue spill in the first branch's delay slot (func_08A29268's s0). The extractor reads that slot.
+- Cost:
+  - Byte-level RAM was the bottleneck. RAM in 32-bit words took func_08975FDC from 348-492 s to 170 s and
+    func_089CC4C0 from over 900 s to 1,284 s, with the machine at load ~100.
+  - The VFPU is left out when neither side touches it.
+  - Boolector and Z3 were no faster than Bitwuzla.
+- Diagnosis: a DIFFERENT run is fast (the solver finds a model), but a counterexample trace over the 32 MiB arrays
+  takes longer than the proof. A 1 MiB model prunes every path that touches a global (0x08Dxxxxx lies outside
+  it). `--why` bisects over numbered checks instead.
+- First real finding: func_08A29268 (registered `Word`) leaves another v0 than the original on the path where the
+  string is the static sentinel. No route takes that path. The body that #1361 replaced in func_08873194 is DIFFERENT
+  in 24 s.
+
