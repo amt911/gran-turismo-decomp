@@ -3555,3 +3555,44 @@ so both had the bug. **Fix.** `gt::keeps_logical_time` (host/scripted_run.hpp, C
 **Lesson.** When an input moves to another variable or file, grep for every reader of the old one, not just the parser.
 
 Found: 2026-12-01 · host/gt_kernel.cpp, host/scripted_run.hpp, tools/decomp_gate.py
+
+## Formal equivalence spike: ESBMC works, CBMC cannot parse our C++; three ways to get a vacuous PROVEN
+
+**Spike (2026-12-03, plan `docs/superpowers/plans/2026-12-03-formal-equivalence.md` Task 0).** The 3 functions were
+`func_08908098` (no calls; a loop on the decompiled side), `func_08975FDC` (4 calls, one through a vtable) and
+`func_08973898` (calls through a helper; not run).
+
+- ESBMC 8.8 proved the first two equal to their recompiled originals in 77 s and 100 s, with the whole RAM
+  symbolic.
+- With s0 flipped at the decompiled entry (the gate's sabotage), both came out DIFFERENT in under 15 s.
+- CBMC 6.11.0 cannot parse `<initializer_list>`/`<type_traits>` from libstdc++ 16: its C++ front end stops at
+  C++11.
+
+**What made it work.**
+- *Memory.* A 32 MB RAM copied per run never finishes converting: a struct copy is materialised, and `memcpy` is
+  unrolled byte by byte. The working model is one symbolic entry array shared by both runs. Each run keeps an
+  overlay (value plus a store stamp per byte), and a call starts a new epoch on a fresh symbolic base. All of these
+  are O(1) array operations.
+- *Counterexample traces.* A trace over 32 MB arrays takes minutes to print, so runs use `--result-only` for the
+  verdict.
+
+**How a run can say "VERIFICATION SUCCESSFUL" and check nothing.**
+1. `--no-unwinding-assertions` silently drops every path past the bound, including a harness setup loop. The
+   result is 0 VCCs. The harness now has no loops.
+2. A precondition (`__VERIFIER_assume`) placed on the harness's own reads pruned every decompiled path. Harness
+   reads now bypass the preconditions.
+3. Too small a RAM for the dead-stack window made every probe assumption false.
+
+In each case the sabotaged twin also passed, and that is what caught it. Every verdict now needs three runs:
+- the sabotaged twin must FAIL;
+- an `assert(0)` after each run must FAIL, to show both runs' ends are reachable;
+- otherwise the verdict is UNKNOWN.
+
+**Two false DIFFERENTs and their fixes (model, not code).**
+- *Objects in the free stack.* An input pointer aliasing the dead stack below the entry sp, where the original
+  spills, is not a real game state. The fix is a precondition: neither run reads the dead stack at entry before
+  writing it. It applies only before the first call, because after a call a callee may have written there.
+- *Spill slots.* The original's callee-saved spill slots are private to the caller. A decompiled body without
+  `SavedRegisters` does not write them, so the memory check at calls excludes them.
+
+Found: 2026-12-03 · tools/equiv (spike), tools/setup.sh

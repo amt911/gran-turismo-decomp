@@ -69,3 +69,4 @@ htmlcov/
 
 # The user's own test notes and captures from other machines (never committed)
 my_tests/
+tools/esbmc/
