@@ -180,6 +180,15 @@ def _number_checks(lines: list[str]) -> list[str]:
     return out
 
 
+def _protect(original: Extracted) -> list[str]:
+    """The original's spill area is off limits to its data accesses (see Ram::protect_lo in the runtime header)."""
+    if not (original.spill_offsets and original.frame_size):
+        return []
+    low, high = original.spill_offsets[0], original.spill_offsets[-1] + 4
+    return [f"    mo.protect_lo = equiv::index_of(entry_sp - {original.frame_size}u + {low}u);",
+            f"    mo.protect_hi = equiv::index_of(entry_sp - {original.frame_size}u + {high}u);"]
+
+
 def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str, kind: ReturnKind,
                  start: int, end: int, sabotage: bool = False) -> str:
     """C++ text of the oracle and `int main()`, to follow the decompiled source and `original.code`."""
@@ -265,6 +274,7 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "    static std::uint8_t ov[equiv::kRamSize], dv[equiv::kRamSize];",
         "    static std::uint16_t os[equiv::kRamSize], ds[equiv::kRamSize];",
         "    equiv::Ram mo{ov, os};",
+        _protect(original),
         "    psprecomp::Runtime ro;",
         "    ro.mem.ram = &mo;",
         "    psprecomp::AllegrexContext co = c0;",

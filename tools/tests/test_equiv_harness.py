@@ -177,3 +177,17 @@ def test_scratch_the_original_leaves_in_an_unpassed_register_is_not_a_difference
 def test_a_pass_through_register_the_decompiled_side_overwrites_is_different(tmp_path):
     # the original hands its entry $a1 on untouched (it may be an argument); the decompiled side clobbers it
     assert not esbmc(tmp_path, "-DFIXTURE_SCRATCH_A1")
+
+
+def test_original_spill_slots_are_off_limits_to_data_accesses():
+    text = harness()
+    assert "mo.protect_lo = equiv::index_of(entry_sp - 16u + 8u);" in text
+    assert "mo.protect_hi = equiv::index_of(entry_sp - 16u + 16u);" in text
+    assert "md.protect_lo" not in text
+
+
+@needs_esbmc
+def test_a_pointer_into_the_original_spill_slots_is_not_an_input(tmp_path):
+    original = extract_function(UNIT, 0x0B00D000, 0x0B00D040)
+    text = make_harness(original, "func_0B00D000", "gt::game::fixture_pair", "Word", 0x0B00D000, 0x0B00D040)
+    assert esbmc(tmp_path, program=original.code + text)

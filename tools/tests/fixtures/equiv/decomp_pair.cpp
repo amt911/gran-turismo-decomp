@@ -28,4 +28,13 @@ void func_0B00C000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {(ctx.gpr[5] + 1u) * 2u}, {});
     ctx.gpr[2] = result.v0 + self;
 }
+// Equal to unit_idioms.cpp's 0B00D000: stores a1 at a0, calls 0B000000 with a1, returns the result plus a0. The original
+// spills s0 and ra; this one keeps them, so an a0 pointing at the original's spill slots would tell them apart.
+void func_0B00D000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const std::uint32_t self = ctx.gpr[4];
+    rt.memory().store32(self, ctx.gpr[5]);
+    const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {ctx.gpr[5]}, {});
+    ctx.gpr[2] = result.v0 + self;
+}
 }  // namespace gt::game::fixture_pair

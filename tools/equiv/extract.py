@@ -60,10 +60,32 @@ class Extracted:
     continuations: list[int]     # return addresses of the non-tail calls
     unsupported: list[str]       # "<BLOCK>: <reason>"; non-empty -> UNKNOWN
     spill_offsets: list[int]     # prologue stores of callee-saved registers, offsets from the sp after the prologue
+    frame_size: int = 0          # the prologue's sp adjustment (0: no frame)
 
 
 def _indent(line: str) -> str:
     return line[: len(line) - len(line.lstrip())]
+
+
+FRAME = re.compile(r"^\s*ctx\.gpr\[29\] = \(ctx\.gpr\[29\] \+ static_cast<std::uint32_t>\(-(\d+)\)\);\s*$")
+SP_ACCESS = re.compile(r"aot_mem\.aot_(load|store)(8|16|32)\(ctx\.gpr\[29\] \+ static_cast<std::uint32_t>\((\d+)\)")
+
+
+def _frame_size(body: list[str]) -> int:
+    for line in body[1:]:
+        if (frame := FRAME.match(line)):
+            return int(frame.group(1))
+        if LABEL.match(line) or line.strip().startswith(("{", "goto ", "ctx.pc", "if (", "(void)", "return;")):
+            break
+    return 0
+
+
+def _spill_accessors(line: str, low: int, high: int) -> str:
+    """sp-relative accesses inside the spill area [low, high) use the spill accessors: the harness keeps every other
+    access of the original out of that area (an input pointer into a frame's spill slots is no real input)."""
+    return SP_ACCESS.sub(lambda m: (f"aot_mem.equiv_spill_{m.group(1)}{m.group(2)}(ctx.gpr[29] + "
+                                    f"static_cast<std::uint32_t>({m.group(3)})")
+                         if low <= int(m.group(3)) < high else m.group(0), line)
 
 
 def _spill_offsets(body: list[str]) -> list[int]:
@@ -216,13 +238,16 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
     if not (last == "}" or last.endswith("return;") or GOTO.match(last) or re.search(r"; goto L_[0-9A-F]{8};$", last)):
         bad("falls through the end of the function")
 
+    spills = _spill_offsets(body)
+    if spills:
+        out = [_spill_accessors(line, spills[0], spills[-1] + 4) for line in out]
     code = (f"inline void original_{name}(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {{\n"
             f"    auto &aot_mem = rt.memory();\n"
             f"    std::uint32_t jump_target = 0u;\n"
             f"    (void)aot_mem;\n"
             f"    (void)jump_target;\n"
             + "\n".join(out) + "\n}\n")
-    return Extracted(code, calls, continuations, unsupported, _spill_offsets(body))
+    return Extracted(code, calls, continuations, unsupported, spills, _frame_size(body))
 
 
 def find_unit(generated_dir: Path, start: int) -> Path | None:

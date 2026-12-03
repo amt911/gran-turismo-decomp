@@ -37,6 +37,14 @@ def test_prologue_spill_slots_are_reported():
     assert extract_function(UNIT, 0x0B002000, 0x0B002040).spill_offsets == [8, 12]
 
 
+def test_spill_slot_accesses_use_the_spill_accessors():
+    e = extract_function(UNIT, 0x0B00D000, 0x0B00D040)
+    assert e.frame_size == 16 and e.spill_offsets == [8, 12]
+    assert "aot_mem.equiv_spill_store32(ctx.gpr[29] + static_cast<std::uint32_t>(8), ctx.gpr[16]);" in e.code
+    assert "ctx.gpr[31] = (aot_mem.equiv_spill_load32(ctx.gpr[29] + static_cast<std::uint32_t>(12)));" in e.code
+    assert "aot_mem.aot_store32(ctx.gpr[4] + static_cast<std::uint32_t>(0), ctx.gpr[5]);" in e.code  # data: unchanged
+
+
 def test_indirect_chained_and_same_unit_calls():
     e = extract_function(UNIT, 0x0B003000, 0x0B003048)
     assert e.unsupported == []

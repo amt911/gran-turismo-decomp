@@ -40,9 +40,14 @@ struct Ram {
     std::uint8_t *value;
     std::uint16_t *stamp;  // epoch + 1 of the last store to the byte
     std::uint16_t epoch = 0u;
+    // The original's spill area [protect_lo, protect_hi) as RAM indexes: only its sp-relative spill accesses reach it
+    // (equiv_spill_*). Precondition: no other access does (no input pointer points into a frame's spill slots).
+    std::uint32_t protect_lo = 0u, protect_hi = 0u;
+    void unprotected(std::uint32_t i) const { __VERIFIER_assume(i - protect_lo >= protect_hi - protect_lo); }
     std::uint8_t read(std::uint32_t a) const {
         valid(a);
         const std::uint32_t i = index_of(a);
+        unprotected(i);
         if (stamp[i] == epoch + 1u) return value[i];
         if (epoch == 0u) __VERIFIER_assume(i - dead_lo >= dead_hi - dead_lo);
         return bases[epoch][i];
@@ -61,6 +66,7 @@ struct Ram {
     void write(std::uint32_t a, std::uint8_t v) {
         valid(a);
         const std::uint32_t i = index_of(a);
+        unprotected(i);
         value[i] = v;
         stamp[i] = static_cast<std::uint16_t>(epoch + 1u);
     }
@@ -97,6 +103,26 @@ public:
     void aot_store8(std::uint32_t a, std::uint8_t v) { store8(a, v); }
     void aot_store16(std::uint32_t a, std::uint16_t v) { store16(a, v); }
     void aot_store32(std::uint32_t a, std::uint32_t v) { store32(a, v); }
+    // The original's own spill slots (tools.equiv.extract rewrites its sp-relative accesses there to these).
+    std::uint8_t equiv_spill_load8(std::uint32_t a) const { return ram->raw(a); }
+    std::uint16_t equiv_spill_load16(std::uint32_t a) const {
+        return static_cast<std::uint16_t>(ram->raw(a) | (static_cast<std::uint32_t>(ram->raw(a + 1u)) << 8));
+    }
+    std::uint32_t equiv_spill_load32(std::uint32_t a) const {
+        return static_cast<std::uint32_t>(ram->raw(a)) | (static_cast<std::uint32_t>(ram->raw(a + 1u)) << 8) |
+               (static_cast<std::uint32_t>(ram->raw(a + 2u)) << 16) | (static_cast<std::uint32_t>(ram->raw(a + 3u)) << 24);
+    }
+    void equiv_spill_store8(std::uint32_t a, std::uint8_t v) { ram->raw_write(a, v); }
+    void equiv_spill_store16(std::uint32_t a, std::uint16_t v) {
+        ram->raw_write(a, static_cast<std::uint8_t>(v));
+        ram->raw_write(a + 1u, static_cast<std::uint8_t>(v >> 8));
+    }
+    void equiv_spill_store32(std::uint32_t a, std::uint32_t v) {
+        ram->raw_write(a, static_cast<std::uint8_t>(v));
+        ram->raw_write(a + 1u, static_cast<std::uint8_t>(v >> 8));
+        ram->raw_write(a + 2u, static_cast<std::uint8_t>(v >> 16));
+        ram->raw_write(a + 3u, static_cast<std::uint8_t>(v >> 24));
+    }
     // lwl/lwr/swl/swr as the runtime does them (lcs-recomp src/guest_memory.cpp, MIT).
     std::uint32_t aot_load_word_left(std::uint32_t a, std::uint32_t existing) const {
         const std::uint32_t shift = (a & 3u) * 8u;
