@@ -128,39 +128,7 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 // and the key must open with the two bytes at 0x08CB49BC; the destination is then cleared and the digits behind that prefix
 // are folded into it two at a time, the digit at an even offset into the high nibble of a byte and the next one into its low
 // nibble. v0 = 0 once the whole key is folded, 0x80001000 for a missing argument, 0x80001004 for a wrong length or prefix.
-void func_08ACA754(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[5], destination = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}});
-    if (key == 0u || destination == 0u) {
-        ctx.gpr[2] = 0x80001000u;
-        return;
-    }
-    const u32 length = call_set(rt, ctx, 0x08B35F60u, {key});
-    if (length - 0x22u >= 2u || call_set(rt, ctx, 0x08B7C598u, {key, 0x08CB49BCu, 2u}) != 0u) {
-        ctx.gpr[2] = 0x80001004u;
-        return;
-    }
-    const u32 digits = key + 2u;
-    call_set(rt, ctx, 0x08B36018u, {destination, 0u, 0x10u});
-    u32 index = 0u;
-    for (;;) {
-        const u32 digit_count = call_set(rt, ctx, 0x08B35F60u, {digits});
-        if (index >= digit_count) break;
-        const u32 character = call_set(rt, ctx, 0x08B7E8A4u, {signed_byte(rt, digits + index)}) & 0xFFu;
-        u32 nibble = character;
-        if (((character - 0x30u) & 0xFFu) < 0xAu) nibble = (character - 0x30u) & 0xFFu;
-        else if (((character - 0x61u) & 0xFFu) < 6u) nibble = (character - 0x57u) & 0xFFu;
-        const bool high_nibble = (index & 1u) != 0u;
-        const u32 byte_offset = index >> 1;
-        ++index;
-        if (high_nibble) nibble = (nibble << 4) & 0xFFu;
-        store8(destination + byte_offset, nibble + load8(destination + byte_offset));
-    }
-    // v0 = 0 (the last comparison of the fold loop) and v1 = one past the digits, as the original leaves them.
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = digits + index;
-}
+void func_08ACA754(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0xCu), G[31]); put(rt, frame.at(0x8u), G[18]); G[17] = G[6]; G[16] = G[5]; if (G[5] == 0u || G[6] == 0u) G[2] = 0x80001000u; else { G[4] = G[5]; call_here(rt, ctx, 0x08B35F60u); G[2] -= 0x22u; G[2] = G[2] < 2u ? 1u : 0u; bool bad = true; if (G[2] != 0u) { G[5] = 0x08CB49BCu; G[4] = G[16]; G[6] = 2u; call_here(rt, ctx, 0x08B7C598u); bad = G[2] != 0u; } if (bad) G[2] = 0x80001004u; else { G[4] = G[17]; G[5] = 0u; G[6] = 0x10u; G[18] = G[16] + 2u; call_here(rt, ctx, 0x08B36018u); G[16] = 0u; while (true) { G[4] = G[18]; call_here(rt, ctx, 0x08B35F60u); G[2] = G[16] < G[2] ? 1u : 0u; G[3] = G[18] + G[16]; if (G[2] == 0u) break; G[4] = sext(load8(G[3]), 8); call_here(rt, ctx, 0x08B7E8A4u); G[4] = G[2] & 0xFFu; G[2] = G[4] - 0x30u; G[3] = G[4] - 0x61u; G[5] = G[2] & 0xFFu; G[3] &= 0xFFu; G[2] = G[5] < 0xAu ? 1u : 0u; G[3] = G[3] < 6u ? 1u : 0u; if (G[2] != 0u) G[4] = G[5]; else { G[2] = G[4] - 0x57u; if (G[3] != 0u) G[4] = G[2] & 0xFFu; } G[2] = G[16] ^ 1u; G[3] = G[16] >> 1; G[2] &= 1u; G[5] = G[17] + G[3]; G[16] += 1u; G[3] = G[4] << 4; if (G[2] != 0u) G[4] = G[3] & 0xFFu; G[2] = load8(G[5]); G[2] = G[4] + G[2]; store8(G[5], G[2]); } } } G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); G[18] = word(rt, frame.at(0x8u)); }  } }
 // 0x08B279BC (a0 = a bit-stream object; v0 = 1 when the header was accepted, 0 when one of its fields was refused):
 // 0x08B27874 opens the object at timestamp 0, then the object's byte +0x58, the constant 0, 0x08B2797C, the word +0x64 and
 // its complement (both halves of each) and finally every byte behind +0x5C up to that word are checked through 0x08B278A0.
