@@ -704,51 +704,7 @@ void func_08A1F8FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0 <= a2 < limit (signed). With the flag: 0x089E5814(a1, a2) and, when self is not its +0xC, 0x08A5BAD8. Then 0x08B3457C, v0 = self, and
 // with a3 != 0 and a non-zero word at self the result is that word; otherwise 0x089E5D98, 0x08A77444, 0x08969244, 0x08A5BAD8 and 0x08A5B9EC
 // (x3) release the frame cells and 0x089E778C(a1, a2, a3, self) runs; v0 = self.
-void func_089E7AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1in = ctx.gpr[5];
-    const u32 a2in = ctx.gpr[6];
-    const u32 a3in = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {20u, 0x20u}, {31u, 0x28u}, {21u, 0x24u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[19] = a1in;
-    ctx.gpr[18] = a2in;
-    ctx.gpr[21] = a3in;
-    ctx.gpr[17] = self;
-    call_set(rt, ctx, 0x08969188u, {self, 0x08CF6ED8u});
-    call_set(rt, ctx, 0x08B344E0u, {0x08CF575Cu});
-    ctx.gpr[16] = ~a2in;
-    const u32 limit = call_set(rt, ctx, 0x089E6B00u, {a1in});
-    const bool flag = static_cast<s32>(a2in) >= 0 && static_cast<s32>(a2in) < static_cast<s32>(limit);
-    ctx.gpr[16] = flag ? 1u : 0u;
-    if (flag) {
-        const u32 r = call_set(rt, ctx, 0x089E5814u, {a1in, a2in});
-        if (self != r + 0xCu) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, r + 0xCu)});
-    }
-    call_set(rt, ctx, 0x08B3457Cu, {0x08CF575Cu});
-    ctx.gpr[2] = self;
-    if (flag && a3in != 0) {
-        const u32 head = word(rt, self);
-        if (head != 0) {
-            ctx.gpr[2] = head;
-        } else {
-            call_set(rt, ctx, 0x089E5D98u, {frame.at(0x0u), a1in});
-            const u32 s0v = word(rt, frame.at(0x0u));
-            ctx.gpr[20] = frame.at(0x4u);
-            if (s0v == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA7A08u});
-            ctx.gpr[16] = frame.at(0x8u);
-            call_set(rt, ctx, 0x08A77444u, {frame.at(0x4u), s0v});
-            call_set(rt, ctx, 0x08969244u, {frame.at(0x8u), frame.at(0x4u)});
-            const u32 w8 = word(rt, frame.at(0x8u));
-            if (self != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {self, w8});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x0u)});
-            call_set(rt, ctx, 0x089E778Cu, {a1in, a2in, a3in, self});
-            ctx.gpr[2] = self;
-        }
-    }
-}
+void func_089E7AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[19] = G[5]; G[5] = 0x08CF6ED8u; G[20] = 0x08CF0000u; G[21] = G[7]; G[18] = G[6]; G[17] = G[4]; call_here(rt, ctx, 0x08969188u); G[4] = 0x08CF575Cu; call_here(rt, ctx, 0x08B344E0u); G[4] = G[19]; G[16] = ~G[18]; call_here(rt, ctx, 0x089E6B00u); G[16] >>= 31; G[2] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[16] &= G[2]; G[4] = G[19]; if (G[16] != 0u) { G[5] = G[18]; call_here(rt, ctx, 0x089E5814u); G[3] = G[2]; G[2] += 0xCu; if (G[17] != G[2]) { G[5] = word(rt, G[3] + 0xCu); G[4] = G[17]; call_here(rt, ctx, 0x08A5BAD8u); } } G[4] = 0x08CF575Cu; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17]; if (G[16] != 0u && G[21] != 0u) { G[2] = word(rt, G[17]); bool empty = G[2] == 0u; G[2] = G[17]; if (empty) { G[4] = frame.at(0u); G[5] = G[19]; call_here(rt, ctx, 0x089E5D98u); G[16] = word(rt, frame.at(0u)); G[20] = frame.at(4u); if (G[16] == 0u) { G[4] = 0x08CA7A08u; call_here(rt, ctx, 0x08A5BB7Cu); } G[5] = G[16]; G[4] = G[20]; G[16] = frame.at(8u); call_here(rt, ctx, 0x08A77444u); G[4] = G[16]; G[5] = G[20]; call_here(rt, ctx, 0x08969244u); G[5] = word(rt, frame.at(8u)); if (G[17] != G[16]) { G[4] = G[17]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[20]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[19]; G[5] = G[18]; G[6] = G[21]; G[7] = G[17]; call_here(rt, ctx, 0x089E778Cu); G[2] = G[17]; } } G[19] = word(rt, frame.at(0x1Cu)); G[20] = word(rt, frame.at(0x20u)); G[21] = word(rt, frame.at(0x24u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } }
 // 0x08A7C6D4 (a3 = slot, a2 = mode): 0x08A7C3A4 fills a frame cell (+0x10); mode 1 reads the object from the slot and calls its virtual
 // +0x5C with (+0xC, object), then 0x08A76AA0, 0x08C2045C (cell, +0xC, +8) and releases +8 and +0xC; mode 2 does the same through the slot's
 // object with (+4, object) and 0x08A76ABC, 0x08C2045C and 0x08A69D68. Other modes only release the cell. Ends with 0x08A5B9EC on the cell.
