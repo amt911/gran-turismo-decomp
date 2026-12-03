@@ -1,0 +1,132 @@
+"""python -m tools.equiv: locating a decompiled function, reducing its file, verdict files and exit codes."""
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+import tools.equiv.__main__ as cli
+from tools.equiv.__main__ import locate, main, reduce_source
+from tools.equiv.run import Verdict
+
+FIXTURES = Path(__file__).parent / "fixtures" / "equiv"
+LOAD_BASE = 0x08804000
+
+
+@pytest.fixture
+def repo(tmp_path):
+    """A synthetic checkout: one decompiled file, one generated unit, functions.tsv."""
+    (tmp_path / "src" / "game" / "fixture").mkdir(parents=True)
+    shutil.copy(FIXTURES / "decomp_reduce.cpp", tmp_path / "src" / "game" / "fixture" / "reduce.cpp")
+    pair = (FIXTURES / "decomp_pair.cpp").read_text() + (
+        "#define FIXP(address, name, kind) GT_DECOMP(address, gt::game::fixture_pair::name, gt::ReturnKind::kind)\n"
+        "FIXP(0x0B002000u, func_0B002000, DoubleWord);\n")
+    (tmp_path / "src" / "game" / "fixture" / "pair.cpp").write_text(pair)
+    (tmp_path / "recomp" / "generated").mkdir(parents=True)
+    shutil.copy(FIXTURES / "unit_idioms.cpp", tmp_path / "recomp" / "generated" / "generated_unit_0001.cpp")
+    (tmp_path / "recomp" / "analysis").mkdir()
+    (tmp_path / "recomp" / "analysis" / "functions.tsv").write_text(
+        "".join(f"{start - LOAD_BASE:x}\t{size}\n" for start, size in
+                ((0x0B001000, 16), (0x0B002000, 64), (0x0B005000, 16), (0x0B00A000, 16))))
+    return tmp_path
+
+
+def test_locate_reads_registration_kind(repo):
+    path = repo / "src" / "game" / "fixture" / "pair.cpp"
+    assert locate(0x0B002000, repo) == (path, "func_0B002000", "gt::game::fixture_pair", "DoubleWord")
+    reduce = repo / "src" / "game" / "fixture" / "reduce.cpp"
+    assert locate(0x0B00B000, repo) == (reduce, "func_0B00B000", "gt::game::fixture_reduce", "Word")
+    assert locate(0x0B00C000, repo) == (reduce, "named_thing", "gt::core", "Void")
+
+
+def test_locate_in_a_given_file(repo):
+    other = repo / "draft.cpp"
+    other.write_text("GT_DECOMP(0x0B002000u, gt::draft::func_0B002000, gt::ReturnKind::Word);\n")
+    assert locate(0x0B002000, repo, other) == (other, "func_0B002000", "gt::draft", "Word")
+
+
+def test_unregistered_address_raises(repo):
+    with pytest.raises(LookupError):
+        locate(0x0B00F000, repo)
+
+
+def test_reduce_source_stubs_other_registered_functions():
+    text = (FIXTURES / "decomp_reduce.cpp").read_text()
+    reduced = reduce_source(text, "func_0B00A000")
+    assert "B body marker" not in reduced
+    assert "equiv_decomp_call(rt, ctx, 0x0B00B000u)" in reduced
+    assert "helper body: kept" in reduced
+    assert "A calls B directly" in reduced
+    assert reduced.count("void func_0B00B000(") == 1
+    assert reduced.startswith('#include "equiv_oracle.hpp"')
+
+
+def test_reduce_source_keeps_the_target():
+    text = (FIXTURES / "decomp_reduce.cpp").read_text()
+    reduced = reduce_source(text, "func_0B00B000")
+    assert "B body marker" in reduced
+    assert "A calls B directly" not in reduced
+    assert "equiv_decomp_call(rt, ctx, 0x0B00A000u)" in reduced
+
+
+def fake_check(verdict):
+    def check(program, include_dirs, tool, unwind=8, timeout=300, workdir=None, **kwargs):
+        fake_check.program = program
+        fake_check.include_dirs = include_dirs
+        return Verdict(verdict, complete=verdict == "PROVEN", unwind=unwind, seconds=1.5,
+                       reason="" if verdict == "PROVEN" else "equiv: v0")
+    return check
+
+
+@pytest.mark.parametrize("verdict,code", [("PROVEN", 0), ("DIFFERENT", 1), ("UNKNOWN", 2)])
+def test_exit_codes_follow_verdict(repo, monkeypatch, verdict, code):
+    monkeypatch.setattr(cli, "check", fake_check(verdict))
+    assert main(["0B002000", "--repo", str(repo)]) == code
+
+
+def test_program_holds_decompiled_original_and_harness(repo, monkeypatch):
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    main(["0x0B002000", "--repo", str(repo), "--sabotage"])
+    program = fake_check.program
+    assert "decomp.cpp" in program.splitlines()[0]
+    assert "inline void original_0B002000(" in program
+    assert "gt::game::fixture_pair::func_0B002000(rd, cd);" in program
+    assert "#define EQUIV_SABOTAGE" in program
+    assert repo / "src" / "game" / "fixture" in fake_check.include_dirs
+
+
+def test_verdict_json_written_with_all_keys(repo, monkeypatch):
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    main(["0B002000", "--repo", str(repo), "--unwind", "5"])
+    data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B002000.json").read_text())
+    assert set(data) == {"address", "verdict", "complete", "unwind", "tool", "tool_version", "seconds", "reason",
+                         "counterexample"}
+    assert (data["address"], data["verdict"], data["complete"], data["unwind"]) == ("0B002000", "PROVEN", True, 5)
+
+
+def test_unregistered_address_is_unknown(repo, monkeypatch):
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    assert main(["0B00F000", "--repo", str(repo)]) == 2
+    data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B00F000.json").read_text())
+    assert data["verdict"] == "UNKNOWN" and "registered" in data["reason"]
+
+
+def test_unsupported_original_is_unknown_without_running_the_checker(repo, monkeypatch):
+    (repo / "src" / "game" / "fixture" / "jump.cpp").write_text(
+        "GT_DECOMP(0x0B005000u, gt::x::func_0B005000, gt::ReturnKind::Word);\n")
+    monkeypatch.setattr(cli, "check", lambda *a, **k: pytest.fail("checker run on an unsupported function"))
+    assert main(["0B005000", "--repo", str(repo)]) == 2
+    data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B005000.json").read_text())
+    assert "register jump" in data["reason"]
+
+
+def test_batch_writes_summary_tsv_and_counts(repo, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    batch = repo / "list.txt"
+    batch.write_text("0B002000\n0B00F000\n")
+    summary = repo / "summary.tsv"
+    assert main(["--batch", str(batch), "--summary", str(summary), "--repo", str(repo)]) == 0
+    rows = [line.split("\t") for line in summary.read_text().splitlines()]
+    assert rows[0] == ["address", "verdict", "complete", "seconds", "reason"]
+    assert [row[:2] for row in rows[1:]] == [["0B002000", "PROVEN"], ["0B00F000", "UNKNOWN"]]
+    assert "PROVEN 1 (complete 1), DIFFERENT 0, UNKNOWN 1" in capsys.readouterr().out

@@ -3,7 +3,7 @@
 One verdict is up to five runs of the model checker, each with its own `timeout`:
 1. the proof run: unwinding assertions off, the call bound an assumption. SUCCESSFUL -> PROVEN (bounded so far);
    FAILED -> DIFFERENT (every assertion left is an equality the gate also checks);
-2. for DIFFERENT, the same run with the counterexample trace, for the report (kept to TRACE_LIMIT bytes);
+2. for DIFFERENT, a multi-property run that names the failed equality (no trace: too slow on 32 MiB arrays);
 3. for PROVEN, two twins that must FAIL, or the proof was vacuous (pruned paths prove anything) -> UNKNOWN:
    `-DEQUIV_REACH` (an assertion at the end of both runs) and `-DEQUIV_SABOTAGE` (s0 flipped on the decompiled side);
 4. for PROVEN, the complete run: unwinding assertions on and the call bound asserted (`-DEQUIV_COMPLETE`); when it
@@ -50,13 +50,14 @@ def _violated(text: str) -> str:
     return assertion.group(1).strip() if assertion else block.strip()
 
 
-def _truncate(text: str) -> str:
-    """At most TRACE_LIMIT bytes, keeping the end (the violated property comes after the trace)."""
+def _truncate(text: str, header: str = "") -> str:
+    """`header` + `text` in at most TRACE_LIMIT bytes, keeping the end (the violated property comes after the trace)."""
     data = text.encode()
-    if len(data) <= TRACE_LIMIT:
-        return text
-    keep = TRACE_LIMIT - len(TRUNCATED.encode())
-    return TRUNCATED + data[-keep:].decode(errors="ignore")
+    room = TRACE_LIMIT - len(header.encode())
+    if len(data) <= room:
+        return header + text
+    keep = room - len(TRUNCATED.encode())
+    return header + TRUNCATED + data[-keep:].decode(errors="ignore")
 
 
 def parse_output(text: str, returncode: int, unwinding_ok: bool) -> Verdict:
@@ -119,12 +120,16 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
         return done(Verdict("UNKNOWN", reason=f"timeout after {timeout} s"))
     verdict = parse_output(output, code, False)
     if verdict.verdict == "DIFFERENT":
-        output, code, timed_out = run(trace=True)
-        traced = parse_output(output, code, False)
+        # Which equality fails: one claim at a time, stopping at the first violation, no trace (a trace over the
+        # 32 MiB arrays takes longer than the proof; rerun ESBMC on harness.cpp without --result-only for it).
+        output, code, timed_out = run("--multi-property", "--multi-fail-fast", "1")
+        failed = [line.strip() for line in output.splitlines() if re.match(r"^\s*FAILED\s+\[", line)]
         if timed_out:
-            verdict.counterexample = f"(the counterexample run timed out after {timeout} s)"
-        elif traced.verdict == "DIFFERENT":
-            verdict.reason, verdict.counterexample = traced.reason, traced.counterexample
+            verdict.counterexample = f"(the run naming the failed equality timed out after {timeout} s)"
+        elif failed:
+            message = re.search(r'"(equiv: [^"]*)"', failed[0])
+            verdict.reason = message.group(1) if message else failed[0]
+            verdict.counterexample = _truncate("\n".join(failed) + f"\n(harness: {source})\n")
     elif verdict.verdict == "PROVEN":
         for define, what in (("-DEQUIV_REACH", "the end of both runs is not reachable"),
                              ("-DEQUIV_SABOTAGE", "the s0 sabotage is not caught")):

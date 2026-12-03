@@ -42,14 +42,16 @@ def test_failure_is_different_with_counterexample(monkeypatch, tmp_path):
     verdict = run_fake(monkeypatch, "different", tmp_path)
     assert verdict.verdict == "DIFFERENT"
     assert verdict.reason == "equiv: v0"
-    assert "Violated property" in verdict.counterexample
+    assert 'FAILED       [main.assertion.2]' in verdict.counterexample
 
 
-def test_huge_trace_truncated_to_64KiB(monkeypatch, tmp_path):
-    verdict = run_fake(monkeypatch, "different", tmp_path)
+def test_huge_trace_truncated_to_64KiB():
+    text = ("State 1 file h.cpp line 1\n  x = 1\n" * 20000 + 'Violated property:\n  file h.cpp line 900\n'
+            '  assertion co.gpr[2] == cd.gpr[2] && "equiv: v0"\n\nVERIFICATION FAILED\n')
+    verdict = parse_output(text, 1, False)
     assert TRACE_LIMIT == 64 * 1024
     assert len(verdict.counterexample.encode()) <= TRACE_LIMIT
-    assert "equiv: v0" in verdict.counterexample  # the violated property is kept, the trace's start is dropped
+    assert verdict.reason == "equiv: v0" and "equiv: v0" in verdict.counterexample  # the end is kept
 
 
 def test_parse_error_is_unknown_with_compiler_message(monkeypatch, tmp_path):
@@ -123,3 +125,10 @@ def test_real_checker_on_the_synthetic_pair(tmp_path):
     assert (proven.verdict, proven.complete, proven.reason) == ("PROVEN", True, "")
     different = verdict(True)
     assert (different.verdict, different.reason) == ("DIFFERENT", "equiv: gpr 16")
+
+
+def test_different_names_the_failed_equality_without_a_trace(monkeypatch, tmp_path):
+    verdict = run_fake(monkeypatch, "different", tmp_path)
+    diagnosis = [line for line in calls(tmp_path) if "--multi-property" in line]
+    assert diagnosis and all("--result-only" in line and "--multi-fail-fast 1" in line for line in diagnosis)
+    assert verdict.reason == "equiv: v0"
