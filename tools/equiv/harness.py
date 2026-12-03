@@ -72,7 +72,9 @@ def _orig_call(spill_offsets: list[int]) -> list[str]:
     return _lines(
         "void equiv_orig_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {",
         "    const unsigned k = ko++;",
-        '    assert(k < K && "equiv: call bound");',
+        "#ifdef EQUIV_COMPLETE",
+        '    assert(k < K && "equiv: call bound");  // more calls than the oracle models: only bounded',
+        "#endif",
         "    __VERIFIER_assume(k < K);",
         "    o_target[k] = target;",
         "    o_sp[k] = ctx.gpr[29];",

@@ -131,3 +131,10 @@ def test_wrong_argument_is_different(tmp_path):
 @needs_esbmc
 def test_store_seen_by_the_callee_is_different(tmp_path):
     assert not esbmc(tmp_path, "-DFIXTURE_STORE_BEFORE_CALL")
+
+
+def test_call_bound_is_asserted_only_in_the_complete_run():
+    text = harness()
+    bound = text.index('assert(k < K && "equiv: call bound");')
+    assert text.rfind("#ifdef EQUIV_COMPLETE", 0, bound) > text.rfind("#endif", 0, bound)
+    assert "__VERIFIER_assume(k < K);" in text
