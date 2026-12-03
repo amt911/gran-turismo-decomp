@@ -28,7 +28,10 @@ inline std::uint32_t index_of(std::uint32_t a) { return (a & 0x1FFFFFFFu) - kRam
 inline void valid(std::uint32_t a) { __VERIFIER_assume(index_of(a) < kRamSize); }
 
 constexpr std::uint32_t kRamWords = kRamSize / 4u;
-constexpr unsigned kMaxCalls = 16u;
+#ifndef EQUIV_MAX_CALLS
+#define EQUIV_MAX_CALLS 16  // calls the oracle models per run; tools.equiv.run raises it to 64 for a vacuous proof
+#endif
+constexpr unsigned kMaxCalls = EQUIV_MAX_CALLS;
 // bases[0]: the entry RAM; bases[k]: the RAM after the k-th call, as 32-bit words. Set by the harness to
 // uninitialised (symbolic) arrays.
 extern std::uint32_t *bases[kMaxCalls + 1u];

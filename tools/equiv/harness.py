@@ -35,6 +35,7 @@ TEMPORARIES = (1, 12, 13, 14, 15, 24, 25)  # $at, $t4-$t7, $t8, $t9 (arguments a
 VFPU_REGISTERS = 128
 VFPU_CONTROL = 16
 DEAD_STACK = 0x10000
+MAX_CALLS = 64  # the most calls a harness is ready for (EQUIV_MAX_CALLS picks how many are modelled: 16 or 64)
 
 
 def _lines(*parts: str | list[str]) -> list[str]:
@@ -213,7 +214,7 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         f"    c0.pc = {SENTINEL_PC}u;",
         [f"    d_entry[{n}] = c0.gpr[{r}];" for n, r in enumerate(ARGUMENTS)],
         [f"    d_fentry[{j}] = c0.fpr[{12 + j}];" for j in range(8)])
-    bases = ", ".join(f"base{n}[equiv::kRamWords]" for n in range(17))
+
     text = _lines(
         f"// ---- tools.equiv harness for {name} (generated; spec 2026-12-03-formal-equivalence) ----",
         "#define EQUIV_SABOTAGE" if sabotage else "",
@@ -257,8 +258,10 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         _orig_call(spills, model_vfpu),
         _decomp_call(model_vfpu),
         "int main() {",
-        f"    std::uint32_t {bases};  // uninitialised: symbolic",
-        [f"    equiv::bases[{n}] = base{n};" for n in range(17)],
+        "    // the entry RAM and one RAM per modelled call, uninitialised: symbolic",
+        [line for n in range(MAX_CALLS + 1) for line in (
+            f"#if EQUIV_MAX_CALLS >= {n}", f"    std::uint32_t base{n}[equiv::kRamWords];",
+            f"    equiv::bases[{n}] = base{n};", "#endif")],
         entry,
         "    const std::uint32_t entry_sp = c0.gpr[29];",
         "    const std::uint32_t entry_ra = c0.gpr[31];",
@@ -268,7 +271,8 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         f"    __VERIFIER_assume(equiv::dead_hi >= {DEAD_STACK}u);",
         f"    equiv::dead_lo = equiv::dead_hi - {DEAD_STACK}u;",
         f"    __VERIFIER_assume(entry_ra - 0x{name}u >= {end - start}u);",
-        [f"    probe[{n}] = __VERIFIER_nondet_uint();" for n in range(16)],
+        [line for n in range(MAX_CALLS) for line in (
+            f"#if EQUIV_MAX_CALLS > {n}", f"    probe[{n}] = __VERIFIER_nondet_uint();", "#endif")],
         "    static std::uint32_t ov[equiv::kRamWords], dv[equiv::kRamWords];",
         "    static std::uint16_t os[equiv::kRamWords], ds[equiv::kRamWords];",
         "    equiv::Ram mo{ov, os};",

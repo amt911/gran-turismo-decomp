@@ -202,3 +202,14 @@ def test_vfpu_left_out_when_neither_side_touches_it():
 def test_a_misaligned_access_is_a_precondition_only_in_the_original_run():
     text = harness()
     assert "ro.mem.faults_are_preconditions = true;" in text and "rd.mem.faults_are_preconditions" not in text
+
+
+def test_the_call_bound_is_a_macro_the_harness_is_ready_for_up_to_max_calls():
+    from tools.equiv.harness import MAX_CALLS
+    header = (equiv.INCLUDE_DIR / "psprecomp" / "runtime.hpp").read_text()
+    assert "#define EQUIV_MAX_CALLS 16" in header and "constexpr unsigned kMaxCalls = EQUIV_MAX_CALLS;" in header
+    assert MAX_CALLS >= 64  # func_0881B40C makes 33 calls
+    text = harness()
+    last = text.index(f"probe[{MAX_CALLS - 1}] = __VERIFIER_nondet_uint();")
+    assert text.rfind(f"#if EQUIV_MAX_CALLS > {MAX_CALLS - 1}", 0, last) > text.rfind("#endif", 0, last)
+    assert f"std::uint32_t base{MAX_CALLS}[equiv::kRamWords];" in text

@@ -43,6 +43,11 @@ elif mode == "loopy":  # a loop needs 20 trips: the end is reachable only from -
         print(FAILURE)
         sys.exit(1)
     print(SUCCESS)
+elif mode == "many_calls":  # 33 calls: the end is reachable only with the oracle's call bound at 64
+    if ("-DEQUIV_REACH" in args and "-DEQUIV_MAX_CALLS=64" in args) or "-DEQUIV_SABOTAGE" in args:
+        print(FAILURE)
+        sys.exit(1)
+    print(SUCCESS)
 elif mode == "vacuous":
     print(SUCCESS)
 else:  # equal, bounded

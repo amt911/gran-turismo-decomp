@@ -47,7 +47,13 @@ def test_unreachable_end_retries_with_more_unwinding(monkeypatch, tmp_path):
 def test_still_unreachable_after_escalation_is_unknown(monkeypatch, tmp_path):
     verdict = run_fake(monkeypatch, "vacuous", tmp_path)
     assert verdict.verdict == "UNKNOWN" and verdict.unwind == 128
-    assert "8, 32, 128" in verdict.reason
+    assert "unwind/calls 8/16, 32/16, 32/64, 128/64" in verdict.reason
+
+
+def test_unreachable_end_retries_with_more_calls(monkeypatch, tmp_path):
+    verdict = run_fake(monkeypatch, "many_calls", tmp_path)
+    assert (verdict.verdict, verdict.unwind) == ("PROVEN", 32)
+    assert any("-DEQUIV_MAX_CALLS=64" in line for line in calls(tmp_path))
 
 
 def test_failure_is_different_and_points_to_why(monkeypatch, tmp_path):

@@ -8,7 +8,7 @@ One verdict is up to five runs of the model checker, each with its own `timeout`
 3. for PROVEN, two twins that must FAIL, or the proof was vacuous (pruned paths prove anything) -> UNKNOWN:
    `-DEQUIV_REACH` (an assertion at the end of both runs) and `-DEQUIV_SABOTAGE` (s0 flipped on the decompiled side);
 When the end is not reachable (every path pruned by the unwind bound: a loop with more trips), the whole procedure is
-tried again with the bound x4, up to ESCALATIONS bounds; the verdict reports the bound it holds for.
+tried again with more unwinding and more modelled calls (ESCALATION); the verdict reports the unwind it holds for.
 4. for PROVEN, the complete run: unwinding assertions on and the call bound asserted (`-DEQUIV_COMPLETE`); when it
    passes too, the proof holds for every loop trip count and call count, not only up to the bound.
 """
@@ -26,8 +26,10 @@ from pathlib import Path
 from typing import Literal
 
 TRACE_LIMIT = 64 * 1024
-UNREACHABLE = "the end of both runs is not reachable"
-ESCALATIONS = 3  # unwind, x4, x16 (8, 32, 128 by default)
+UNREACHABLE = "the end of both runs is not reachable (a loop past the unwind bound, or more calls than the oracle models)"
+# (unwind, calls the oracle models) tried in turn while the end is unreachable: a loop past the unwind bound, or more
+# calls than the oracle models, prunes every path; both cost time, so they grow only when needed.
+ESCALATION = ((1, 16), (4, 16), (4, 64), (16, 64))
 FLAGS = ("--std", "c++20", "--no-bounds-check", "--no-pointer-check", "--no-div-by-zero-check", "--no-align-check")
 TRUNCATED = "[... counterexample truncated ...]\n"
 
@@ -120,7 +122,7 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
     """Verdict for a complete harness program (decompiled source, extracted original, tools.equiv.harness text)."""
     started = time.monotonic()
 
-    bound = unwind
+    bound, max_calls = unwind, ESCALATION[0][1]
 
     def done(verdict: Verdict) -> Verdict:
         verdict.unwind = bound
@@ -136,7 +138,8 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
 
     def run(*extra: str, unwinding: bool = False) -> tuple[str, int, bool]:
         # ESBMC asserts unwinding by default (it has no --unwinding-assertions option): only the off switch exists.
-        command = [str(tool), str(source), *FLAGS, *includes, *(defines or []), "--unwind", str(bound),
+        command = [str(tool), str(source), *FLAGS, *includes, *(defines or []), f"-DEQUIV_MAX_CALLS={max_calls}",
+                   "--unwind", str(bound),
                    *([] if unwinding else ["--no-unwinding-assertions"]), *extra, "--result-only"]
         if slice_name and shutil.which("systemd-run"):
             command = ["systemd-run", "--user", "--scope", "--quiet", f"--slice={slice_name}", "--", *command]
@@ -164,14 +167,14 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
                 verdict.complete = not timed_out and parse_output(output, code, True).verdict == "PROVEN"
         return verdict
 
-    # A loop that always runs more than `bound` trips leaves no path to the end (all pruned): retry with more.
+    # A loop past the unwind bound or more calls than the oracle models leaves no path to the end: retry with more.
     tried = []
-    while True:
-        tried.append(bound)
+    for factor, calls in ESCALATION:
+        bound, max_calls = unwind * factor, calls
+        tried.append(f"{bound}/{calls}")
         verdict = attempt()
-        if verdict.reason != f"vacuous proof: {UNREACHABLE}" or len(tried) == ESCALATIONS:
+        if verdict.reason != f"vacuous proof: {UNREACHABLE}":
             break
-        bound *= 4
     if len(tried) > 1 and verdict.reason == f"vacuous proof: {UNREACHABLE}":
-        verdict.reason += f" with unwind {', '.join(map(str, tried))}"
+        verdict.reason += f" with unwind/calls {', '.join(tried)}"
     return done(verdict)
