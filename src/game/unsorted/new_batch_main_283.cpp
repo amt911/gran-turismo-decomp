@@ -813,9 +813,10 @@ void func_088F1588(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, result + 4u, angle);  // the `swc1` sits in the delay slot of the 0x08B499B8 call
     const float turn = callf(rt, ctx, 0x08B499B8u, {}, {heading});
     const float side = -turn;
-    const float cosine = float_at(rt, result + 4u);
+    // 0x08B498AC writes the pair at +8 / +0xC; both are read back after the call (the original's lwc1 follow the jal).
+    callf(rt, ctx, 0x08B498ACu, {result + 8u, result + 0xCu}, {float_at(rt, result + 4u)});
+    const float cosine = float_at(rt, result + 0xCu);
     const float sine = float_at(rt, result + 8u);
-    callf(rt, ctx, 0x08B498ACu, {result + 8u, result + 0xCu}, {cosine});
     const float scaled_cos = psp_mul(turn, cosine);
     const float scaled_sin = psp_mul(sine, side);
     put_float(rt, result + 0xCu, scaled_cos);

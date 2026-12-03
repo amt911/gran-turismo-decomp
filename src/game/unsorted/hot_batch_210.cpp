@@ -580,24 +580,25 @@ void func_08A0A5A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // 0x08C0E258: same as 0x08C0E0F8 (copy of 12-byte items into the output, block per item).
 void func_08C0E258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x30u); G[20] = G[5]; G[19] = G[4]; G[17] = G[6]; if (G[5] != G[4]) { G[18] = G[4]; do { G[16] = word(rt, G[18] + 4u); G[2] = word(rt, G[18]); put(rt, G[17] + 4u, 0u); G[4] = 0x10u; G[16] -= G[2]; G[16] &= ~0x1Fu; G[5] = G[16]; put(rt, G[17], 0u); G[19] += 0xCu; put(rt, G[17] + 8u, 0u); call_here(rt, ctx, 0x08B35840u); G[16] = G[2] + G[16]; put(rt, G[17], G[2]); G[6] = G[2]; G[7] = frame.at(0u); put(rt, G[17] + 4u, G[2]); G[5] = word(rt, G[18] + 4u); G[4] = word(rt, G[18]); put(rt, G[17] + 8u, G[16]); G[18] = G[19]; call_here(rt, ctx, 0x08C0D7F8u); put(rt, G[17] + 4u, G[2]); G[17] += 0xCu; } while (G[20] != G[19]); } G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
-// 0x0899D48C: as 0x0899D3D8 with the table 0xFEE7, 0xFEE5, 0xFF98 (same shape, other constants).
+// 0x0899D48C: classifies a1 by the answer of 0x0899D3CC. Non-zero answer: 1 for a1 = 0xFEE7, for 0xFF53 or 0xFF98 when
+// a1 is above 0xFEE7 (signed), for 0xFEE5 when below. Zero answer: 1 for a1 = 0xFF54, for 0xFF99 when above it, for
+// 0xFEE6 or 0xFEE7 when below (a1 - 0xFEE6 < 2). Else 0.
 void func_0899D48C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const u32 value = ctx.gpr[5];
     ctx.gpr[16] = value;
     call_here(rt, ctx, 0x0899D3CCu);
+    const s32 signed_value = static_cast<s32>(value);
     u32 answer;
-    if (ctx.gpr[2] == 0u) {
-        if (value == 0u) answer = 1u;
-        else if (static_cast<s32>(value) > 0) answer = value == 1u ? 1u : 0u;
-        else answer = 0u;
-    } else if (value == 0xFEE7u) {
-        answer = 1u;
-    } else if (static_cast<s32>(value) > 0xFEE7) {
-        answer = value == 0xFF98u ? 1u : 0u;
+    if (ctx.gpr[2] != 0u) {
+        if (value == 0xFEE7u) answer = 1u;
+        else if (signed_value > 0xFEE7) answer = value == 0xFF53u || value == 0xFF98u ? 1u : 0u;
+        else answer = value == 0xFEE5u ? 1u : 0u;
     } else {
-        answer = value == 0xFEE5u ? 1u : 0u;
+        if (value == 0xFF54u) answer = 1u;
+        else if (signed_value > 0xFF54) answer = value == 0xFF99u ? 1u : 0u;
+        else answer = value - 0xFEE6u < 2u ? 1u : 0u;
     }
     ctx.gpr[2] = answer;
 }
