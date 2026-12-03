@@ -458,7 +458,18 @@ void func_08B2E2C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = clamped;
 }
 // True when the signed argument is in [0, word(self+0x8F8)); the bound is signed.
-void func_08B2F5AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = 1u; if (static_cast<std::int32_t>(G[5]) >= 0) { G[2] = static_cast<std::int32_t>(G[5]) < static_cast<std::int32_t>(word(rt, G[4] + 0x8F8u)) ? 1u : 0u; if (G[2] != 0u) { G[2] = G[3]; return; } } G[3] = 0u; G[2] = 0u; }
+// Index range check: returns 1 when a1 (signed) is in [0, word(a0 + 0x8F8)), else 0. The count is read only for a
+// non-negative index. v0 and v1 both carry the result.
+void func_08B2F5AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const s32 index = static_cast<s32>(ctx.gpr[5]);
+    u32 result = 0u;
+    if (index >= 0) {
+        const s32 count = static_cast<s32>(word(rt, ctx.gpr[4] + 0x8F8u));
+        if (index < count) result = 1u;
+    }
+    ctx.gpr[3] = result;
+    ctx.gpr[2] = result;
+}
 void func_08B322A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08C7ADF0u, 0x10u); G[3] = high_half(0x08D6916Cu); store8(0x08D6916Cu, 0u); }
 void func_08B3E6E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); G[3] = 1u; if (G[2] != 0u) { G[2] = word(rt, G[4] + 0xCu); if (G[2] != 0u) { G[2] = G[3]; return; } } G[3] = 0u; G[2] = 0u; }
 void func_08B3EBD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = G[5] << 5; G[3] = G[5] < 0x20u ? 1u : 0u; G[5] <<= 3; G[2] -= G[5]; G[5] = 0u; if (G[3] != 0u) G[5] = G[4] + G[2]; G[2] = G[5]; }
