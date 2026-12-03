@@ -1,0 +1,246 @@
+"""The product harness: one C++ program that runs the original and the decompiled function on the same symbolic
+entry state and asserts the differential gate's observables equal (spec § The harness, decisions 1-3).
+
+Text emitted after the decompiled source and the extracted original (`Extracted.code`). The harness has no loops
+of its own: ESBMC drops loop iterations past the unwind bound silently with --no-unwinding-assertions, which once
+pruned a whole run and gave a vacuous PROVEN (docs/FINDINGS.md); every repetition below is unrolled.
+
+Calls (the oracle). The k-th call of each run must have the same target, sp, arguments and memory:
+- $a0-$a3: compared unless the original left the register as the previous call left it (garbage no callee reads);
+- $t0-$t3 and $f12-$f19: compared up to the count the decompiled side passes (GCC uses $t0-$t3 as its first
+  temporaries, so an unused one holds scratch; a missing argument is tools.call_audit's job);
+- memory at one symbolic address outside the dead stack below the current sp and outside the original's callee-saved
+  spill slots (private to the caller: SavedRegisters keeps them in C++ locals).
+Then both runs get the same fresh v0, v1, $a1, f0 and VFPU state (what the real call_guest hands back) and the same
+fresh RAM except those spill slots; the original also gets fresh temporaries (the decompiled caller's are untouched,
+as with the real call_guest).
+"""
+from __future__ import annotations
+
+from typing import Literal
+
+from tools.equiv.extract import Extracted
+
+ReturnKind = Literal["Void", "Word", "DoubleWord", "Float"]
+KINDS = ("Void", "Word", "DoubleWord", "Float")
+SENTINEL_PC = 1  # never a call target: the decompiled side's ctx.pc changes only through tail_call
+CALLEE_SAVED = (16, 17, 18, 19, 20, 21, 22, 23, 29, 30, 31)
+ARGUMENTS = (4, 5, 6, 7, 8, 9, 10, 11)  # $a0-$a3, $t0-$t3 (EABI)
+NAMES = {4: "a0", 5: "a1", 6: "a2", 7: "a3", 8: "t0", 9: "t1", 10: "t2", 11: "t3"}
+TEMPORARIES = (1, 12, 13, 14, 15, 24, 25)  # $at, $t4-$t7, $t8, $t9 (arguments are handled apart)
+VFPU_REGISTERS = 128
+VFPU_CONTROL = 16
+DEAD_STACK = 0x10000
+
+
+def _lines(*parts: str | list[str]) -> list[str]:
+    out: list[str] = []
+    for part in parts:
+        out.extend(part if isinstance(part, list) else [part])
+    return out
+
+
+def _new_epoch(spill_offsets: list[int]) -> list[str]:
+    keep = [f"    const std::uint32_t keep{n} = raw32(m, sp + {offset}u);" for n, offset in enumerate(spill_offsets)]
+    put = [f"    put32(m, sp + {offset}u, keep{n});" for n, offset in enumerate(spill_offsets)]
+    return _lines(
+        "// A call: the callee may write any RAM (a fresh symbolic base, shared by both runs) except the caller's",
+        "// callee-saved spill slots.",
+        "void new_epoch(psprecomp::Runtime &rt, std::uint32_t sp) {",
+        "    equiv::Ram &m = *rt.mem.ram;",
+        "    (void)sp;",
+        keep,
+        "    ++m.epoch;",
+        put,
+        "}")
+
+
+def _probe_assumptions(spill_offsets: list[int]) -> list[str]:
+    return _lines(
+        "    __VERIFIER_assume(equiv::index_of(probe[k]) < equiv::kRamSize);",
+        f"    __VERIFIER_assume(equiv::index_of(probe[k]) - (equiv::index_of(ctx.gpr[29]) - {DEAD_STACK}u) >= {DEAD_STACK}u);",
+        [f"    __VERIFIER_assume(equiv::index_of(probe[k]) - equiv::index_of(ctx.gpr[29] + {offset}u) >= 4u);"
+         for offset in spill_offsets])
+
+
+def _orig_call(spill_offsets: list[int]) -> list[str]:
+    record = [f"    o_args[k][{n}] = ctx.gpr[{r}];" for n, r in enumerate(ARGUMENTS)]
+    record += [f"    o_fargs[k][{j}] = ctx.fpr[{12 + j}];" for j in range(8)]
+    record += [f"    o_unset[k][{n}] = k > 0u && ctx.gpr[{r}] == o_fresh[k - 1u][{n}];" for n, r in enumerate(ARGUMENTS)]
+    fresh_arguments = [f"    ctx.gpr[{r}] = o_fresh[k][{n}] = __VERIFIER_nondet_uint();"
+                       for n, r in enumerate(ARGUMENTS) if r != 5]
+    return _lines(
+        "void equiv_orig_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {",
+        "    const unsigned k = ko++;",
+        '    assert(k < K && "equiv: call bound");',
+        "    __VERIFIER_assume(k < K);",
+        "    o_target[k] = target;",
+        "    o_sp[k] = ctx.gpr[29];",
+        record,
+        _probe_assumptions(spill_offsets),
+        "    o_probe[k] = rt.mem.ram->raw(probe[k]);",
+        "    new_epoch(rt, ctx.gpr[29]);",
+        "    r_v0[k] = __VERIFIER_nondet_uint();",
+        "    r_v1[k] = __VERIFIER_nondet_uint();",
+        "    r_a1[k] = __VERIFIER_nondet_uint();",
+        "    r_f0[k] = __VERIFIER_nondet_float();",
+        "    ctx.gpr[2] = r_v0[k];",
+        "    ctx.gpr[3] = r_v1[k];",
+        "    ctx.gpr[5] = o_fresh[k][1] = r_a1[k];",
+        "    ctx.fpr[0] = r_f0[k];",
+        [f"    ctx.vfpu[{i}] = r_vfpu[k][{i}] = __VERIFIER_nondet_float();" for i in range(VFPU_REGISTERS)],
+        [f"    ctx.vfpu_ctrl[{i}] = r_vctrl[k][{i}] = __VERIFIER_nondet_uint();" for i in range(VFPU_CONTROL)],
+        fresh_arguments,
+        [f"    ctx.gpr[{r}] = __VERIFIER_nondet_uint();" for r in TEMPORARIES],
+        "    ctx.hi = __VERIFIER_nondet_uint();",
+        "    ctx.lo = __VERIFIER_nondet_uint();",
+        "    ctx.fcr31 = __VERIFIER_nondet_uint();",
+        [f"    ctx.fpr[{f}] = __VERIFIER_nondet_float();" for f in range(1, 20)],
+        "}")
+
+
+def _decomp_call() -> list[str]:
+    a_registers = [f'    assert((o_unset[k][{n}] || callee.gpr[{r}] == o_args[k][{n}]) && "equiv: {NAMES[r]} at call");'
+                   for n, r in enumerate(ARGUMENTS[:4])]
+    t_registers = [f"    assert((equiv::argument_count <= {n}u || o_unset[k][{n}] || callee.gpr[{r}] == o_args[k][{n}])"
+                   f' && "equiv: {NAMES[r]} at call");' for n, r in enumerate(ARGUMENTS) if n >= 4]
+    floats = [f"    assert((equiv::float_argument_count <= {j}u || same_float(callee.fpr[{12 + j}], o_fargs[k][{j}]))"
+              f' && "equiv: f{12 + j} at call");' for j in range(8)]
+    return _lines(
+        "gt::GuestResult equiv_decomp_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &callee, std::uint32_t target) {",
+        "    const unsigned k = kd++;",
+        '    assert(k < ko && "equiv: the decompiled side makes more calls");',
+        "    __VERIFIER_assume(k < ko);",
+        '    assert(target == o_target[k] && "equiv: call target");',
+        '    assert(callee.gpr[29] == o_sp[k] && "equiv: sp at call");',
+        a_registers,
+        t_registers,
+        floats,
+        '    assert(rt.mem.ram->raw(probe[k]) == o_probe[k] && "equiv: memory at call");',
+        "    new_epoch(rt, callee.gpr[29]);",
+        [f"    callee.vfpu[{i}] = r_vfpu[k][{i}];" for i in range(VFPU_REGISTERS)],
+        [f"    callee.vfpu_ctrl[{i}] = r_vctrl[k][{i}];" for i in range(VFPU_CONTROL)],
+        "    return {r_v0[k], r_f0[k], r_v1[k], r_a1[k]};",
+        "}")
+
+
+def _exit_compares(kind: ReturnKind) -> list[str]:
+    returns = {
+        "Void": [],
+        "Word": ['    assert(co.gpr[2] == cd.gpr[2] && "equiv: v0");'],
+        "DoubleWord": ['    assert(co.gpr[2] == cd.gpr[2] && "equiv: v0");', '    assert(co.gpr[3] == cd.gpr[3] && "equiv: v1");'],
+        "Float": ['    assert(same_float(co.fpr[0], cd.fpr[0]) && "equiv: f0");'],
+    }[kind]
+    return _lines(
+        returns,
+        [f'    assert(co.gpr[{r}] == cd.gpr[{r}] && "equiv: gpr {r}");' for r in CALLEE_SAVED],
+        [f'    assert(same_float(co.vfpu[{i}], cd.vfpu[{i}]) && "equiv: vfpu {i}");' for i in range(VFPU_REGISTERS)],
+        [f'    assert(co.vfpu_ctrl[{i}] == cd.vfpu_ctrl[{i}] && "equiv: vfpu control {i}");' for i in range(VFPU_CONTROL)],
+        "    const std::uint32_t exit_probe = __VERIFIER_nondet_uint();",
+        "    __VERIFIER_assume(equiv::index_of(exit_probe) - equiv::dead_lo >= equiv::dead_hi - equiv::dead_lo);",
+        "    __VERIFIER_assume(equiv::index_of(exit_probe) < equiv::kRamSize);",
+        '    assert(mo.raw(exit_probe) == md.raw(exit_probe) && "equiv: memory at exit");')
+
+
+def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str, kind: ReturnKind,
+                 start: int, end: int, sabotage: bool = False) -> str:
+    """C++ text of the oracle and `int main()`, to follow the decompiled source and `original.code`."""
+    if kind not in KINDS:
+        raise ValueError(f"unknown return kind {kind!r}")
+    name = f"{start:08X}"
+    spills = original.spill_offsets
+    entry = _lines(
+        "    psprecomp::AllegrexContext c0;",
+        "    c0.gpr[0] = 0u;",
+        [f"    c0.gpr[{r}] = __VERIFIER_nondet_uint();" for r in range(1, 32)],
+        "    c0.hi = __VERIFIER_nondet_uint();",
+        "    c0.lo = __VERIFIER_nondet_uint();",
+        "    c0.fcr31 = __VERIFIER_nondet_uint();",
+        [f"    c0.fpr[{f}] = __VERIFIER_nondet_float();" for f in range(32)],
+        [f"    c0.vfpu[{i}] = __VERIFIER_nondet_float();" for i in range(VFPU_REGISTERS)],
+        [f"    c0.vfpu_ctrl[{i}] = __VERIFIER_nondet_uint();" for i in range(VFPU_CONTROL)],
+        f"    c0.pc = {SENTINEL_PC}u;")
+    bases = ", ".join(f"base{n}[equiv::kRamSize]" for n in range(17))
+    text = _lines(
+        f"// ---- tools.equiv harness for {name} (generated; spec 2026-12-03-formal-equivalence) ----",
+        "#define EQUIV_SABOTAGE" if sabotage else "",
+        "#include <bit>",
+        "#include <cassert>",
+        "#include <cstdint>",
+        'extern "C" unsigned int __VERIFIER_nondet_uint();',
+        'extern "C" float __VERIFIER_nondet_float();',
+        "std::uint8_t *equiv::bases[equiv::kMaxCalls + 1u];",
+        "std::uint32_t equiv::dead_lo, equiv::dead_hi;",
+        "unsigned equiv::argument_count, equiv::float_argument_count;",
+        "namespace {",
+        "constexpr unsigned K = equiv::kMaxCalls;",
+        "std::uint32_t probe[K];",
+        "std::uint32_t o_target[K], o_sp[K], o_args[K][8], o_fresh[K][8];",
+        "float o_fargs[K][8];",
+        "bool o_unset[K][8];",
+        "std::uint8_t o_probe[K];",
+        "std::uint32_t r_v0[K], r_v1[K], r_a1[K], r_vctrl[K][16];",
+        "float r_f0[K], r_vfpu[K][128];",
+        "unsigned ko = 0u, kd = 0u;",
+        "// Float equality as the gate's bit comparison, except that two NaNs are equal: the solver's float theory has",
+        "// one NaN, so the bits of a NaN are not determined and would differ between two copies (docs/FINDINGS.md).",
+        "bool same_float(float a, float b) {",
+        "    return std::bit_cast<std::uint32_t>(a) == std::bit_cast<std::uint32_t>(b) || (a != a && b != b);",
+        "}",
+        "std::uint32_t raw32(const equiv::Ram &m, std::uint32_t a) {",
+        "    return static_cast<std::uint32_t>(m.raw(a)) | (static_cast<std::uint32_t>(m.raw(a + 1u)) << 8) |",
+        "           (static_cast<std::uint32_t>(m.raw(a + 2u)) << 16) | (static_cast<std::uint32_t>(m.raw(a + 3u)) << 24);",
+        "}",
+        "void put32(equiv::Ram &m, std::uint32_t a, std::uint32_t v) {",
+        "    m.raw_write(a, static_cast<std::uint8_t>(v));",
+        "    m.raw_write(a + 1u, static_cast<std::uint8_t>(v >> 8));",
+        "    m.raw_write(a + 2u, static_cast<std::uint8_t>(v >> 16));",
+        "    m.raw_write(a + 3u, static_cast<std::uint8_t>(v >> 24));",
+        "}",
+        _new_epoch(spills),
+        "}  // namespace",
+        _orig_call(spills),
+        _decomp_call(),
+        "int main() {",
+        f"    std::uint8_t {bases};  // uninitialised: symbolic",
+        [f"    equiv::bases[{n}] = base{n};" for n in range(17)],
+        entry,
+        "    const std::uint32_t entry_sp = c0.gpr[29];",
+        "    const std::uint32_t entry_ra = c0.gpr[31];",
+        "    __VERIFIER_assume((entry_sp & 15u) == 0u);  // GuestFrame's contract",
+        "    equiv::valid(entry_sp - 4u);",
+        "    equiv::dead_hi = equiv::index_of(entry_sp);",
+        f"    __VERIFIER_assume(equiv::dead_hi >= {DEAD_STACK}u);",
+        f"    equiv::dead_lo = equiv::dead_hi - {DEAD_STACK}u;",
+        f"    __VERIFIER_assume(entry_ra - 0x{name}u >= {end - start}u);",
+        [f"    probe[{n}] = __VERIFIER_nondet_uint();" for n in range(16)],
+        "    static std::uint8_t ov[equiv::kRamSize], dv[equiv::kRamSize];",
+        "    static std::uint16_t os[equiv::kRamSize], ds[equiv::kRamSize];",
+        "    equiv::Ram mo{ov, os};",
+        "    psprecomp::Runtime ro;",
+        "    ro.mem.ram = &mo;",
+        "    psprecomp::AllegrexContext co = c0;",
+        f"    original_{name}(ro, co);",
+        "    equiv::Ram md{dv, ds};",
+        "    psprecomp::Runtime rd;",
+        "    rd.mem.ram = &md;",
+        "    psprecomp::AllegrexContext cd = c0;",
+        "#ifdef EQUIV_SABOTAGE",
+        "    cd.gpr[16] ^= 1u;",
+        "#endif",
+        f"    {decomp_namespace}::{decomp_symbol}(rd, cd);",
+        f"    if (cd.pc != {SENTINEL_PC}u) {{  // tail_call: the callee runs on the decompiled context",
+        "        const gt::GuestResult tail = equiv_decomp_call(rd, cd, cd.pc);",
+        "        cd.gpr[2] = tail.v0;",
+        "        cd.gpr[3] = tail.v1;",
+        "        cd.gpr[5] = tail.a1;",
+        "        cd.fpr[0] = tail.f0;",
+        "    }",
+        "#ifdef EQUIV_REACH",
+        '    assert(0 && "equiv: end reached");',
+        "#endif",
+        '    assert(kd == ko && "equiv: same number of calls");',
+        _exit_compares(kind),
+        "    return 0;",
+        "}")
+    return "\n".join(text) + "\n"

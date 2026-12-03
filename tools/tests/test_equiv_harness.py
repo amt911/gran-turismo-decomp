@@ -1,0 +1,133 @@
+"""tools.equiv.harness: the product program comparing the original and the decompiled function."""
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tools import equiv
+from tools.equiv.extract import extract_function
+from tools.equiv.harness import make_harness
+
+FIXTURES = Path(__file__).parent / "fixtures" / "equiv"
+REPO = Path(__file__).resolve().parents[2]
+UNIT = (FIXTURES / "unit_idioms.cpp").read_text()
+START, END = 0x0B002000, 0x0B002040
+ORIGINAL = extract_function(UNIT, START, END)
+
+
+def harness(kind="Word", sabotage=False):
+    return make_harness(ORIGINAL, "func_0B002000", "gt::game::fixture_pair", kind, START, END, sabotage=sabotage)
+
+
+def test_word_kind_compares_v0_not_v1():
+    text = harness("Word")
+    assert "co.gpr[2] == cd.gpr[2]" in text
+    assert "co.gpr[3] == cd.gpr[3]" not in text
+
+
+def test_doubleword_compares_v0_and_v1():
+    text = harness("DoubleWord")
+    assert "co.gpr[2] == cd.gpr[2]" in text and "co.gpr[3] == cd.gpr[3]" in text
+
+
+def test_float_compares_f0_bits():
+    text = harness("Float")
+    assert "same_float(co.fpr[0], cd.fpr[0])" in text
+    assert "std::bit_cast<std::uint32_t>(a) == std::bit_cast<std::uint32_t>(b) || (a != a && b != b)" in text
+    assert "co.gpr[2] == cd.gpr[2]" not in text
+
+
+def test_void_compares_no_return_register():
+    text = harness("Void")
+    assert "co.gpr[2] == cd.gpr[2]" not in text and "co.fpr[0]" not in text
+
+
+def test_unknown_kind_is_refused():
+    with pytest.raises(ValueError):
+        harness("Quad")
+
+
+def test_callee_saved_and_sp_fp_ra_always_compared():
+    for kind in ("Void", "Word", "DoubleWord", "Float"):
+        text = harness(kind)
+        for register in (16, 17, 18, 19, 20, 21, 22, 23, 29, 30, 31):
+            assert f"co.gpr[{register}] == cd.gpr[{register}]" in text
+
+
+def test_ram_check_uses_one_symbolic_address_above_entry_sp():
+    text = harness()
+    assert "const std::uint32_t exit_probe = __VERIFIER_nondet_uint();" in text
+    assert "__VERIFIER_assume(equiv::index_of(exit_probe) - equiv::dead_lo >= equiv::dead_hi - equiv::dead_lo);" in text
+    assert "mo.raw(exit_probe) == md.raw(exit_probe)" in text
+
+
+def test_entry_ra_assumed_outside_function():
+    assert "__VERIFIER_assume(entry_ra - 0x0B002000u >= 64u);" in harness()
+
+
+def test_oracle_shares_results_and_gives_each_run_its_own_temporaries():
+    text = harness()
+    original = text[text.index("void equiv_orig_call"):text.index("gt::GuestResult equiv_decomp_call")]
+    decompiled = text[text.index("gt::GuestResult equiv_decomp_call"):text.index("int main()")]
+    assert "ctx.gpr[2] = r_v0[k];" in original and "return {r_v0[k], r_f0[k], r_v1[k], r_a1[k]};" in decompiled
+    assert "ctx.vfpu[0] = r_vfpu[k][0] = __VERIFIER_nondet_float();" in original
+    assert "callee.vfpu[0] = r_vfpu[k][0];" in decompiled
+    assert "ctx.gpr[8] = o_fresh[k][4] = __VERIFIER_nondet_uint();" in original
+    assert "ctx.gpr[24] = __VERIFIER_nondet_uint();" in original
+    assert "nondet" not in decompiled.replace("__VERIFIER_assume", "")
+
+
+def test_spill_slots_kept_across_calls_and_out_of_the_call_probe():
+    text = harness()
+    assert "const std::uint32_t keep0 = raw32(m, sp + 8u);" in text and "put32(m, sp + 12u, keep1);" in text
+    assert "__VERIFIER_assume(equiv::index_of(probe[k]) - equiv::index_of(ctx.gpr[29] + 8u) >= 4u);" in text
+    assert "__VERIFIER_assume(equiv::index_of(probe[k]) < equiv::kRamSize);" in text
+
+
+def test_sabotage_flips_s0_at_decompiled_entry():
+    assert "#define EQUIV_SABOTAGE" not in harness()
+    text = harness(sabotage=True)
+    assert "#define EQUIV_SABOTAGE" in text
+    assert text.index("cd.gpr[16] ^= 1u;") < text.index("gt::game::fixture_pair::func_0B002000(rd, cd);")
+
+
+def esbmc(tmp_path, *defines):
+    source = tmp_path / "harness.cpp"
+    source.write_text(f'#include "{FIXTURES / "decomp_pair.cpp"}"\n' + ORIGINAL.code + harness())
+    result = subprocess.run(
+        [str(equiv.ESBMC), str(source), "--std", "c++20", "-I", str(equiv.INCLUDE_DIR), "-I", str(REPO / "include"),
+         "-I", str(equiv.RECOMP_INCLUDE_DIR), "-DEQUIV_RAM_BITS=20", *defines, "--unwind", "16",
+         "--no-unwinding-assertions", "--no-bounds-check", "--no-pointer-check", "--no-div-by-zero-check",
+         "--no-align-check", "--result-only"], capture_output=True, text=True, timeout=600)
+    output = result.stdout + result.stderr
+    assert "VERIFICATION" in output, output[-3000:]
+    return "VERIFICATION SUCCESSFUL" in output
+
+
+needs_esbmc = pytest.mark.skipif(not (equiv.ESBMC.exists() and equiv.RECOMP_INCLUDE_DIR.is_dir()),
+                                 reason="ESBMC or lcs-recomp missing")
+
+
+@needs_esbmc
+def test_equal_pair_is_proven(tmp_path):
+    assert esbmc(tmp_path)
+
+
+@needs_esbmc
+def test_sabotaged_pair_is_different(tmp_path):
+    assert not esbmc(tmp_path, "-DEQUIV_SABOTAGE")
+
+
+@needs_esbmc
+def test_end_of_both_runs_is_reachable(tmp_path):
+    assert not esbmc(tmp_path, "-DEQUIV_REACH")
+
+
+@needs_esbmc
+def test_wrong_argument_is_different(tmp_path):
+    assert not esbmc(tmp_path, "-DFIXTURE_WRONG_ARGUMENT")
+
+
+@needs_esbmc
+def test_store_seen_by_the_callee_is_different(tmp_path):
+    assert not esbmc(tmp_path, "-DFIXTURE_STORE_BEFORE_CALL")

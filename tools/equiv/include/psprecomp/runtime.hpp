@@ -18,7 +18,10 @@ extern "C" void __VERIFIER_assume(int);
 namespace equiv {
 // Guest RAM: 32 MiB at 0x08000000; an address maps to its RAM byte as the runtime does (& 0x1FFFFFFF, then the
 // offset from 0x08000000; psprecomp/guest_memory.hpp), so mirrors alias as on the PSP.
-constexpr std::uint32_t kRamSize = 0x02000000u;
+#ifndef EQUIV_RAM_BITS
+#define EQUIV_RAM_BITS 25  // tests of the tool itself use less (synthetic code only)
+#endif
+constexpr std::uint32_t kRamSize = 1u << EQUIV_RAM_BITS;
 constexpr std::uint32_t kRamBase = 0x08000000u;
 inline std::uint32_t index_of(std::uint32_t a) { return (a & 0x1FFFFFFFu) - kRamBase; }
 // Precondition: every access is in RAM (outside it the runtime faults; the differential gate does not model that).
@@ -32,6 +35,10 @@ extern std::uint8_t *bases[kMaxCalls + 1u];
 // run reads it without having written it (no live object lives in free stack); after a call a callee may have
 // written there (out-parameters).
 extern std::uint32_t dead_lo, dead_hi;
+
+// Set by the verification call_guest/tail_call before each call: how many integer and float arguments the decompiled
+// side passes ($t0-$t3 and $f12-$f19 are compared only up to these counts; see tools/equiv/harness.py).
+extern unsigned argument_count, float_argument_count;
 
 struct Ram {
     std::uint8_t *value;
@@ -49,6 +56,11 @@ struct Ram {
     std::uint8_t raw(std::uint32_t a) const {
         const std::uint32_t i = index_of(a);
         return stamp[i] == epoch + 1u ? value[i] : bases[epoch][i];
+    }
+    void raw_write(std::uint32_t a, std::uint8_t v) {  // the harness's own stores (no precondition)
+        const std::uint32_t i = index_of(a);
+        value[i] = v;
+        stamp[i] = static_cast<std::uint16_t>(epoch + 1u);
     }
     void write(std::uint32_t a, std::uint8_t v) {
         valid(a);
