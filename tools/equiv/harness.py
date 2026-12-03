@@ -67,7 +67,7 @@ def _probe_assumptions(spill_offsets: list[int]) -> list[str]:
          for offset in spill_offsets])
 
 
-def _orig_call(spill_offsets: list[int]) -> list[str]:
+def _orig_call(spill_offsets: list[int], vfpu: bool) -> list[str]:
     record = [f"    o_args[k][{n}] = ctx.gpr[{r}];" for n, r in enumerate(ARGUMENTS)]
     record += [f"    o_fargs[k][{j}] = ctx.fpr[{12 + j}];" for j in range(8)]
     record += [f"    o_unset[k][{n}] = k > 0u && ctx.gpr[{r}] == o_fresh[k - 1u][{n}];" for n, r in enumerate(ARGUMENTS)]
@@ -95,8 +95,8 @@ def _orig_call(spill_offsets: list[int]) -> list[str]:
         "    ctx.gpr[3] = r_v1[k];",
         "    ctx.gpr[5] = o_fresh[k][1] = r_a1[k];",
         "    ctx.fpr[0] = r_f0[k];",
-        [f"    ctx.vfpu[{i}] = r_vfpu[k][{i}] = __VERIFIER_nondet_float();" for i in range(VFPU_REGISTERS)],
-        [f"    ctx.vfpu_ctrl[{i}] = r_vctrl[k][{i}] = __VERIFIER_nondet_uint();" for i in range(VFPU_CONTROL)],
+        [f"    ctx.vfpu[{i}] = r_vfpu[k][{i}] = __VERIFIER_nondet_float();" for i in range(VFPU_REGISTERS) if vfpu],
+        [f"    ctx.vfpu_ctrl[{i}] = r_vctrl[k][{i}] = __VERIFIER_nondet_uint();" for i in range(VFPU_CONTROL) if vfpu],
         fresh_arguments,
         [f"    ctx.gpr[{r}] = __VERIFIER_nondet_uint();" for r in TEMPORARIES],
         "    ctx.hi = __VERIFIER_nondet_uint();",
@@ -107,7 +107,7 @@ def _orig_call(spill_offsets: list[int]) -> list[str]:
         "}")
 
 
-def _decomp_call() -> list[str]:
+def _decomp_call(vfpu: bool) -> list[str]:
     # A register counts only when both runs set it since the previous call (or, for the decompiled run, since entry):
     # the original's unset registers hold the oracle's fresh garbage, the decompiled run's hold what they held at its
     # previous call. Scratch in a register the other run does not pass is no difference.
@@ -136,13 +136,13 @@ def _decomp_call() -> list[str]:
         remember,
         '    assert(rt.mem.ram->raw(probe[k]) == o_probe[k] && "equiv: memory at call");',
         "    new_epoch(rt, callee.gpr[29]);",
-        [f"    callee.vfpu[{i}] = r_vfpu[k][{i}];" for i in range(VFPU_REGISTERS)],
-        [f"    callee.vfpu_ctrl[{i}] = r_vctrl[k][{i}];" for i in range(VFPU_CONTROL)],
+        [f"    callee.vfpu[{i}] = r_vfpu[k][{i}];" for i in range(VFPU_REGISTERS) if vfpu],
+        [f"    callee.vfpu_ctrl[{i}] = r_vctrl[k][{i}];" for i in range(VFPU_CONTROL) if vfpu],
         "    return {r_v0[k], r_f0[k], r_v1[k], r_a1[k]};",
         "}")
 
 
-def _exit_compares(kind: ReturnKind) -> list[str]:
+def _exit_compares(kind: ReturnKind, vfpu: bool) -> list[str]:
     returns = {
         "Void": [],
         "Word": ['    assert(co.gpr[2] == cd.gpr[2] && "equiv: v0");'],
@@ -152,8 +152,9 @@ def _exit_compares(kind: ReturnKind) -> list[str]:
     return _lines(
         returns,
         [f'    assert(co.gpr[{r}] == cd.gpr[{r}] && "equiv: gpr {r}");' for r in CALLEE_SAVED],
-        [f'    assert(same_float(co.vfpu[{i}], cd.vfpu[{i}]) && "equiv: vfpu {i}");' for i in range(VFPU_REGISTERS)],
-        [f'    assert(co.vfpu_ctrl[{i}] == cd.vfpu_ctrl[{i}] && "equiv: vfpu control {i}");' for i in range(VFPU_CONTROL)],
+        [f'    assert(same_float(co.vfpu[{i}], cd.vfpu[{i}]) && "equiv: vfpu {i}");' for i in range(VFPU_REGISTERS) if vfpu],
+        [f'    assert(co.vfpu_ctrl[{i}] == cd.vfpu_ctrl[{i}] && "equiv: vfpu control {i}");' for i in range(VFPU_CONTROL)
+         if vfpu],
         "    const std::uint32_t exit_probe = __VERIFIER_nondet_uint();",
         "    __VERIFIER_assume(equiv::index_of(exit_probe) - equiv::dead_lo >= equiv::dead_hi - equiv::dead_lo);",
         "    __VERIFIER_assume(equiv::index_of(exit_probe) < equiv::kRamSize);",
@@ -190,8 +191,11 @@ def _protect(original: Extracted) -> list[str]:
 
 
 def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str, kind: ReturnKind,
-                 start: int, end: int, sabotage: bool = False) -> str:
-    """C++ text of the oracle and `int main()`, to follow the decompiled source and `original.code`."""
+                 start: int, end: int, sabotage: bool = False, model_vfpu: bool = True) -> str:
+    """C++ text of the oracle and `int main()`, to follow the decompiled source and `original.code`.
+
+    `model_vfpu=False` when neither function touches the VFPU: both runs then hold the entry state and the same
+    callee results there, so it cannot differ, and leaving it out spares the solver 144 floats per call."""
     if kind not in KINDS:
         raise ValueError(f"unknown return kind {kind!r}")
     name = f"{start:08X}"
@@ -204,8 +208,8 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "    c0.lo = __VERIFIER_nondet_uint();",
         "    c0.fcr31 = __VERIFIER_nondet_uint();",
         [f"    c0.fpr[{f}] = __VERIFIER_nondet_float();" for f in range(32)],
-        [f"    c0.vfpu[{i}] = __VERIFIER_nondet_float();" for i in range(VFPU_REGISTERS)],
-        [f"    c0.vfpu_ctrl[{i}] = __VERIFIER_nondet_uint();" for i in range(VFPU_CONTROL)],
+        [f"    c0.vfpu[{i}] = __VERIFIER_nondet_float();" for i in range(VFPU_REGISTERS) if model_vfpu],
+        [f"    c0.vfpu_ctrl[{i}] = __VERIFIER_nondet_uint();" for i in range(VFPU_CONTROL) if model_vfpu],
         f"    c0.pc = {SENTINEL_PC}u;",
         [f"    d_entry[{n}] = c0.gpr[{r}];" for n, r in enumerate(ARGUMENTS)],
         [f"    d_fentry[{j}] = c0.fpr[{12 + j}];" for j in range(8)])
@@ -236,8 +240,10 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "std::uint32_t d_entry[8], d_last[8];  // the decompiled run's argument registers at entry and at its last call",
         "float d_fentry[8], d_flast[8];",
         "std::uint8_t o_probe[K];",
-        "std::uint32_t r_v0[K], r_v1[K], r_a1[K], r_vctrl[K][16];",
-        "float r_f0[K], r_vfpu[K][128];",
+        "std::uint32_t r_v0[K], r_v1[K], r_a1[K];",
+        "float r_f0[K];",
+        "std::uint32_t r_vctrl[K][16];" if model_vfpu else "",
+        "float r_vfpu[K][128];" if model_vfpu else "",
         "unsigned ko = 0u, kd = 0u;",
         "// Float equality as the gate's bit comparison, except that two NaNs are equal: the solver's float theory has",
         "// one NaN, so the bits of a NaN are not determined and would differ between two copies (docs/FINDINGS.md).",
@@ -256,8 +262,8 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "}",
         _new_epoch(spills),
         "}  // namespace",
-        _orig_call(spills),
-        _decomp_call(),
+        _orig_call(spills, model_vfpu),
+        _decomp_call(model_vfpu),
         "int main() {",
         f"    std::uint8_t {bases};  // uninitialised: symbolic",
         [f"    equiv::bases[{n}] = base{n};" for n in range(17)],
@@ -298,7 +304,7 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         '    assert(0 && "equiv: end reached");',
         "#endif",
         '    assert(kd == ko && "equiv: same number of calls");',
-        _exit_compares(kind),
+        _exit_compares(kind, model_vfpu),
         "    return 0;",
         "}")
     return "\n".join(_number_checks(text)) + "\n"

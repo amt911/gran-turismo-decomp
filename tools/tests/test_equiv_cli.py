@@ -92,6 +92,7 @@ def test_program_holds_decompiled_original_and_harness(repo, monkeypatch):
     assert "inline void original_0B002000(" in program
     assert "gt::game::fixture_pair::func_0B002000(rd, cd);" in program
     assert "#define EQUIV_SABOTAGE" in program
+    assert "r_vfpu" not in program  # neither side touches the VFPU
     assert repo / "src" / "game" / "fixture" in fake_check.include_dirs
 
 

@@ -191,3 +191,9 @@ def test_a_pointer_into_the_original_spill_slots_is_not_an_input(tmp_path):
     original = extract_function(UNIT, 0x0B00D000, 0x0B00D040)
     text = make_harness(original, "func_0B00D000", "gt::game::fixture_pair", "Word", 0x0B00D000, 0x0B00D040)
     assert esbmc(tmp_path, program=original.code + text)
+
+
+def test_vfpu_left_out_when_neither_side_touches_it():
+    text = make_harness(ORIGINAL, "func_0B002000", "gt::game::fixture_pair", "Word", START, END, model_vfpu=False)
+    assert "vfpu" not in text.replace("model_vfpu", "")  # no fresh state, no comparison
+    assert "vfpu" in harness()  # the default models it

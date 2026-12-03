@@ -149,9 +149,11 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     work = recomp / "analysis" / "equiv" / f"{address:08X}"
     work.mkdir(parents=True, exist_ok=True)
     decompiled = work / "decomp.cpp"
-    decompiled.write_text(reduce_source(path.read_text(errors="replace"), symbol))
+    reduced = reduce_source(path.read_text(errors="replace"), symbol)
+    decompiled.write_text(reduced)
+    vfpu = "vfpu" in original.code or "vfpu" in reduced
     program = (f'#include "{decompiled}"\n' + original.code +
-               make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage))
+               make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu))
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
     return check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why)
 
