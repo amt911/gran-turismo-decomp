@@ -1,0 +1,108 @@
+// Verification replacement for psprecomp/runtime.hpp (python -m tools.equiv; spec
+// docs/superpowers/specs/2026-12-03-formal-equivalence-design.md). Compiled by ESBMC instead of the real runtime,
+// for both the recompiler's original and the decompiled function.
+//
+// Memory model (docs/FINDINGS.md, formal equivalence spike): one symbolic entry RAM shared by both runs, never
+// copied (a 32 MB copy is unrolled byte by byte); each run keeps an overlay (value + the epoch of its last store);
+// a call starts a new epoch whose base is a fresh symbolic RAM shared by both runs ("a callee may write anything").
+#pragma once
+#include <array>
+#include <bit>
+#include <cstdint>
+
+extern "C" void __VERIFIER_assume(int);
+
+namespace equiv {
+// Guest RAM: 32 MiB at 0x08000000; an address maps to its RAM byte as the runtime does (& 0x1FFFFFFF, then the
+// offset from 0x08000000; psprecomp/guest_memory.hpp), so mirrors alias as on the PSP.
+constexpr std::uint32_t kRamSize = 0x02000000u;
+constexpr std::uint32_t kRamBase = 0x08000000u;
+inline std::uint32_t index_of(std::uint32_t a) { return (a & 0x1FFFFFFFu) - kRamBase; }
+// Precondition: every access is in RAM (outside it the runtime faults; the differential gate does not model that).
+inline void valid(std::uint32_t a) { __VERIFIER_assume(index_of(a) < kRamSize); }
+
+constexpr unsigned kMaxCalls = 16u;
+// bases[0]: the entry RAM; bases[k]: the RAM after the k-th call. Set by the harness to uninitialised (symbolic)
+// arrays.
+extern std::uint8_t *bases[kMaxCalls + 1u];
+// The dead stack below the entry sp, as RAM indexes [dead_lo, dead_hi). Precondition: before the first call, no
+// run reads it without having written it (no live object lives in free stack); after a call a callee may have
+// written there (out-parameters).
+extern std::uint32_t dead_lo, dead_hi;
+
+struct Ram {
+    std::uint8_t *value;
+    std::uint16_t *stamp;  // epoch + 1 of the last store to the byte
+    std::uint16_t epoch = 0u;
+    std::uint8_t read(std::uint32_t a) const {
+        valid(a);
+        const std::uint32_t i = index_of(a);
+        if (stamp[i] == epoch + 1u) return value[i];
+        if (epoch == 0u) __VERIFIER_assume(i - dead_lo >= dead_hi - dead_lo);
+        return bases[epoch][i];
+    }
+    // The harness's own reads (keeping spill slots across a call): no precondition, or a precondition on the
+    // harness itself could prune every path and make the verdict vacuous.
+    std::uint8_t raw(std::uint32_t a) const {
+        const std::uint32_t i = index_of(a);
+        return stamp[i] == epoch + 1u ? value[i] : bases[epoch][i];
+    }
+    void write(std::uint32_t a, std::uint8_t v) {
+        valid(a);
+        const std::uint32_t i = index_of(a);
+        value[i] = v;
+        stamp[i] = static_cast<std::uint16_t>(epoch + 1u);
+    }
+};
+}  // namespace equiv
+
+namespace psprecomp {
+// Same members as the real AllegrexContext (psprecomp/allegrex_context.hpp), so both sides compile unchanged.
+struct AllegrexContext {
+    std::array<std::uint32_t, 32> gpr{};
+    std::uint32_t hi{};
+    std::uint32_t lo{};
+    std::uint32_t pc{};
+    std::array<float, 32> fpr{};
+    std::uint32_t fcr31{};
+    std::array<float, 128> vfpu{};
+    std::array<std::uint32_t, 16> vfpu_ctrl{};
+};
+
+class GuestMemory {
+public:
+    equiv::Ram *ram = nullptr;
+    std::uint8_t load8(std::uint32_t a) const { return ram->read(a); }
+    std::uint16_t load16(std::uint32_t a) const {
+        return static_cast<std::uint16_t>(load8(a) | (static_cast<std::uint32_t>(load8(a + 1u)) << 8));
+    }
+    std::uint32_t load32(std::uint32_t a) const {
+        return static_cast<std::uint32_t>(load8(a)) | (static_cast<std::uint32_t>(load8(a + 1u)) << 8) |
+               (static_cast<std::uint32_t>(load8(a + 2u)) << 16) | (static_cast<std::uint32_t>(load8(a + 3u)) << 24);
+    }
+    void store8(std::uint32_t a, std::uint8_t v) { ram->write(a, v); }
+    void store16(std::uint32_t a, std::uint16_t v) {
+        store8(a, static_cast<std::uint8_t>(v));
+        store8(a + 1u, static_cast<std::uint8_t>(v >> 8));
+    }
+    void store32(std::uint32_t a, std::uint32_t v) {
+        store8(a, static_cast<std::uint8_t>(v));
+        store8(a + 1u, static_cast<std::uint8_t>(v >> 8));
+        store8(a + 2u, static_cast<std::uint8_t>(v >> 16));
+        store8(a + 3u, static_cast<std::uint8_t>(v >> 24));
+    }
+    // The recompiler's accessors (generated units use only these).
+    std::uint8_t aot_load8(std::uint32_t a) const { return load8(a); }
+    std::uint16_t aot_load16(std::uint32_t a) const { return load16(a); }
+    std::uint32_t aot_load32(std::uint32_t a) const { return load32(a); }
+    void aot_store8(std::uint32_t a, std::uint8_t v) { store8(a, v); }
+    void aot_store16(std::uint32_t a, std::uint16_t v) { store16(a, v); }
+    void aot_store32(std::uint32_t a, std::uint32_t v) { store32(a, v); }
+};
+
+class Runtime {
+public:
+    GuestMemory mem;
+    GuestMemory &memory() { return mem; }
+};
+}  // namespace psprecomp
