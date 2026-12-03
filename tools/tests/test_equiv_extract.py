@@ -37,6 +37,13 @@ def test_prologue_spill_slots_are_reported():
     assert extract_function(UNIT, 0x0B002000, 0x0B002040).spill_offsets == [8, 12]
 
 
+def test_spill_in_the_delay_slot_of_the_first_branch_counts():
+    e = extract_function(UNIT, 0x0B00E000, 0x0B00E040)
+    assert e.unsupported == []
+    assert e.spill_offsets == [16, 20, 24] and e.frame_size == 32
+    assert "ctx.gpr[16] = (aot_mem.equiv_spill_load32(ctx.gpr[29] + static_cast<std::uint32_t>(16)));" in e.code
+
+
 def test_spill_slot_accesses_use_the_spill_accessors():
     e = extract_function(UNIT, 0x0B00D000, 0x0B00D040)
     assert e.frame_size == 16 and e.spill_offsets == [8, 12]

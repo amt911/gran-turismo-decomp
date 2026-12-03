@@ -93,7 +93,11 @@ def _spill_offsets(body: list[str]) -> list[int]:
     offsets: list[int] = []
     written: set[int] = set()
     sp_adjusted = False
+    in_branch = False
     for line in body[1:]:
+        if line.strip().startswith("{ const bool branch_taken") and not in_branch:
+            in_branch = True  # its delay slot still runs on both paths (GCC fills it with a spill)
+            continue
         if LABEL.match(line) or line.strip().startswith(("{", "goto ", "ctx.pc", "if (", "(void)", "return;")):
             break
         if (store := SPILL.match(line)) and sp_adjusted and int(store.group(2)) in CALLEE_SAVED \
