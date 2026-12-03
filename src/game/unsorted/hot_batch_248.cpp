@@ -411,7 +411,55 @@ void func_08A781D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, dst + 0x10u, node);
     ctx.gpr[2] = dst;
 }
-void func_08AC338C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(8u), G[18]); G[18] = G[6] & 0xFFu; put(rt, frame.at(4u), G[17]); G[17] = G[5]; put(rt, frame.at(0u), G[16]); G[16] = G[4]; put_float(rt, frame.at(0x14u), ctx.fpr[21]); ctx.fpr[21] = ctx.fpr[13]; put_float(rt, frame.at(0x10u), ctx.fpr[20]); put(rt, frame.at(0xCu), G[31]); G[3] = word(rt, G[4] + 4u); ctx.fpr[20] = ctx.fpr[12]; if (G[3] != 0u) { G[2] = load8(G[4] + 8u); ctx.fpr[12] = 0.0f; G[5] = G[3]; G[6] = 0u; if (G[2] != 0u) { G[4] = word(rt, G[4]); store8(G[16] + 8u, 0u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x30u); call_here(rt, ctx, G[2]); G[3] = 1u; goto out; } G[4] = word(rt, G[4]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x34u); call_here(rt, ctx, G[2]); G[4] = word(rt, G[16]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x38u); G[5] = word(rt, G[16] + 4u); call_here(rt, ctx, G[2]); put(rt, G[16] + 4u, 0u); } G[4] = 0x08CB46F8u; call_here(rt, ctx, 0x08AB9EF0u); G[4] = G[2]; ctx.fpr[12] = ctx.fpr[20]; ctx.fpr[13] = ctx.fpr[21]; G[5] = G[17]; G[6] = G[18]; G[7] = 0u; put(rt, G[16], G[2]); G[3] = 0u; if (G[2] != 0u) { G[3] = word(rt, G[2]); G[2] = word(rt, G[3] + 0x28u); call_here(rt, ctx, G[2]); put(rt, G[16] + 4u, G[2]); G[3] = G[2] != 0u ? 1u : 0u; } out: G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); ctx.fpr[21] = float_at(rt, frame.at(0x14u)); ctx.fpr[20] = float_at(rt, frame.at(0x10u)); G[2] = G[3]; } } }
+// 0x08AC338C (a0 = the object, a1 = a destination, a2 = a flag byte, f12 / f13 = two floats): when the object's word at +4 is set, one
+// virtual of the word at +0 runs: with the flag byte at +8 set (cleared first) its +0x30, and the function returns 1; otherwise its +0x34,
+// then its +0x38 with the +4 word, and +4 is cleared. After that it stores func_08AB9EF0(0x08CB46F8) at +0 and, when that is set, calls
+// its +0x28 virtual with (destination, flag, 0) and stores the result at +4. Returns whether that last result is set.
+void func_08AC338C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}, {21u, 0x14u}, {20u, 0x10u}});
+    const u32 object = ctx.gpr[4];
+    const u32 destination = ctx.gpr[5];
+    const u32 flag = ctx.gpr[6] & 0xFFu;
+    const float first = ctx.fpr[12];
+    const float second = ctx.fpr[13];
+    u32 result = 0u;
+    bool tail = true;
+    const u32 count = word(rt, object + 4u);
+    if (count != 0u) {
+        ctx.gpr[5] = count;
+        ctx.gpr[6] = 0u;
+        ctx.fpr[12] = 0.0f;
+        if (load8(object + 8u) != 0u) {
+            const u32 owner = word(rt, object);
+            store8(object + 8u, 0u);
+            call_indirect(rt, ctx, word(rt, word(rt, owner) + 0x30u), {owner, count, 0u});
+            result = 1u;
+            tail = false;
+        } else {
+            const u32 first_owner = word(rt, object);
+            call_indirect(rt, ctx, word(rt, word(rt, first_owner) + 0x34u), {first_owner, count, 0u});
+            const u32 owner = word(rt, object);
+            const u32 pending = word(rt, object + 4u);
+            call_indirect(rt, ctx, word(rt, word(rt, owner) + 0x38u), {owner, pending, 0u});
+            put(rt, object + 4u, 0u);
+            ctx.gpr[5] = pending;  // a1 as the original leaves it for the call below
+        }
+    }
+    if (tail) {
+        ctx.fpr[12] = first;
+        ctx.fpr[13] = second;
+        const u32 made = call_set(rt, ctx, 0x08AB9EF0u, {0x08CB46F8u});
+        put(rt, object, made);
+        if (made != 0u) {
+            const u32 value = call_indirect(rt, ctx, word(rt, word(rt, made) + 0x28u), {made, destination, flag, 0u});
+            put(rt, object + 4u, value);
+            result = value != 0u ? 1u : 0u;
+        }
+    }
+    ctx.gpr[2] = result;
+    ctx.gpr[3] = result;
+}
 // 0x08B61BD8 (a0 = the object, a1 = a destination, a2 = the control block): when the control block's +0 word does not carry bit 2 the object's
 // 0x08B79794 / 0x08B7BBF4 / 0x08B77D40 helpers are set up and 0x08B7DC58(object, frame) is run; the comparison's result decides whether the control
 // block's word gets bit 2 or the previous call's float is written to a1. Then 0x08B79794(0, control) and 0x08B35254(control, control) close it.
