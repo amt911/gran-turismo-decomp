@@ -293,7 +293,25 @@ void func_088374A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Initialises the object at a0 after 0x08A76ACC: vtable 0x08CBD348, then a2 at +0x18, a3 at +0x1C, the halfword t0 at +0x20
 // and a zero halfword at +0x22.
-void func_0884C590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[7]; G[18] = G[6]; G[17] = G[8]; G[16] = G[4]; call_here(rt, ctx, 0x08A76ACCu); G[2] = 0x08CBD348u; put(rt, G[16], G[2]); put(rt, G[16] + 0x18u, G[18]); put(rt, G[16] + 0x1Cu, G[19]); store16(G[16] + 0x20u, G[17]); store16(G[16] + 0x22u, 0u); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
+void func_0884C590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+    const u32 object = G[4];
+    const u32 arg2 = G[6];
+    const u32 arg3 = G[7];
+    const u32 arg4 = G[8];
+    G[16] = object;
+    G[17] = arg4;
+    G[18] = arg2;
+    G[19] = arg3;
+    call_here(rt, ctx, 0x08A76ACCu);
+    G[2] = 0x08CBD348u;
+    put(rt, object, G[2]);
+    put(rt, object + 0x18u, arg2);
+    put(rt, object + 0x1Cu, arg3);
+    store16(object + 0x20u, arg4);
+    store16(object + 0x22u, 0u);
+}
 // 0x0884D3D8 is called on a0 and a1 (the source); its result is kept in s1. The source's word is the object (0x08C9D158 is the message
 // passed to 0x08A5BB7C when that word is null), and the object's vtable slot +0xDC is called with a0 = object and a1 = 0. The result
 // of that call becomes a1 for the tail call 0x088972BC with a0 = the result of 0x0884D3D8.
@@ -319,7 +337,23 @@ void func_0885BCC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Calls 0x08897470 with a0 = a0 + 48 * a1 + 0x58 and a1 = a2. Then sets the byte at a0 + a1 + 0x40 to 1 and the word at
 // a0 + 4 * a1 + 0x44 to -1 (both from the original a0 and a1).
-void func_0885D868(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[3] = G[5] << 4; G[2] = G[5] << 6; G[2] -= G[3]; G[2] += G[4]; G[17] = G[5]; G[5] = G[6]; G[16] = G[4]; G[4] = G[2] + 0x58u; call_here(rt, ctx, 0x08897470u); G[4] = (G[17] << 2) + G[16]; G[17] += G[16]; G[2] = 1u; G[3] = 0xFFFFFFFFu; store8(G[17] + 0x40u, G[2]); put(rt, G[4] + 0x44u, G[3]); } G[16] = s0; G[17] = s1; }
+void func_0885D868(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    const u32 table = G[4];
+    const u32 slot = G[5];
+    G[16] = table;
+    G[17] = slot;
+    G[4] = table + slot * 48u + 0x58u;
+    G[5] = G[6];
+    call_here(rt, ctx, 0x08897470u);
+    G[4] = table + slot * 4u;
+    G[17] = table + slot;
+    G[2] = 1u;
+    G[3] = 0xFFFFFFFFu;
+    store8(G[17] + 0x40u, G[2]);
+    put(rt, G[4] + 0x44u, G[3]);
+}
 // Leaf, no calls. For the two entries i = 0 and 1 of the table at a0: when the byte at a0 + i + 0x40 is non-zero and the word at
 // a0 + 4i + 0x44 is not -1, the word becomes -1 and the byte 0. Then the two words at a0 + 0x118 and a0 + 0x11C become -1.
 // Exit registers as the asm leaves them: v0 = 2, a0 = base + 8, a1 = -1.
@@ -600,7 +634,32 @@ void func_088FD9F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 // 0x08900058: moves the table of entries at a0 by delta = a0 - the word at +4: stores a0 at +4, and rebases the entry table
 // at +0x14 (base + delta) for the word at +0x10 entries. Each 32-byte entry gets its +4 and +0xC words shifted by delta.
 // Leaf function: no calls, no frame.
-void func_08900058(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); G[6] = word(rt, G[4] + 0x14u); G[3] = word(rt, G[4] + 0x10u); G[7] = G[4] - G[2]; G[5] = G[4]; G[6] = G[7] + G[6]; put(rt, G[5] + 4u, G[4]); G[8] = 0u; put(rt, G[4] + 0x14u, G[6]); if (static_cast<std::int32_t>(G[3]) > 0) { for (;;) { G[3] = (G[8] << 5) + G[6]; G[4] = word(rt, G[3] + 0xCu); G[2] = word(rt, G[3] + 4u); G[8] += 1u; G[4] += G[7]; G[2] += G[7]; put(rt, G[3] + 4u, G[2]); put(rt, G[3] + 0xCu, G[4]); G[2] = word(rt, G[5] + 0x10u); G[2] = static_cast<std::int32_t>(G[8]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) break; G[6] = word(rt, G[5] + 0x14u); } } }
+void func_08900058(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = G[4];
+    const u32 oldLink = word(rt, self + 4u);
+    const u32 count = word(rt, self + 0x10u);
+    const u32 oldTable = word(rt, self + 0x14u);
+    const u32 delta = self - oldLink;
+    put(rt, self + 4u, self);
+    u32 table = oldTable + delta;
+    put(rt, self + 0x14u, table);
+    G[2] = oldLink;
+    G[3] = count;
+    if (static_cast<s32>(count) > 0) {
+        u32 i = 0u;
+        do {
+            const u32 entry = table + (i << 5);
+            G[3] = entry;
+            const u32 second = delta + word(rt, entry + 0xCu);
+            const u32 first = delta + word(rt, entry + 4u);
+            i += 1u;
+            put(rt, entry + 4u, first);
+            put(rt, entry + 0xCu, second);
+            table = word(rt, self + 0x14u);
+            G[2] = static_cast<s32>(i) < static_cast<s32>(word(rt, self + 0x10u)) ? 1u : 0u;
+        } while (G[2] != 0u);
+    }
+}
 void func_0890103C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[3] = float_at(rt, G[4] + 0x14u); if (ctx.fpr[3] < ctx.fpr[12]) { ctx.fpr[0] = ctx.fpr[12] / ctx.fpr[3]; ctx.fpr[2] = std::bit_cast<float>(static_cast<std::uint32_t>(trunc_w_s(ctx.fpr[0]))); ctx.fpr[1] = static_cast<float>(static_cast<std::int32_t>(bits_of(ctx.fpr[2]))); ctx.fpr[1] = psp_mul(ctx.fpr[3], ctx.fpr[1]); ctx.fpr[12] = ctx.fpr[12] - ctx.fpr[1]; } else { ctx.fpr[0] = 0.0f; if (ctx.fpr[12] < ctx.fpr[0]) { ctx.fpr[1] = ctx.fpr[12] / ctx.fpr[3]; G[1] = 0x3F800000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[1] = ctx.fpr[1] - ctx.fpr[0]; ctx.fpr[2] = std::bit_cast<float>(static_cast<std::uint32_t>(trunc_w_s(ctx.fpr[1]))); ctx.fpr[0] = static_cast<float>(static_cast<std::int32_t>(bits_of(ctx.fpr[2]))); ctx.fpr[0] = psp_mul(ctx.fpr[3], ctx.fpr[0]); ctx.fpr[12] = ctx.fpr[12] - ctx.fpr[0]; } } ctx.fpr[0] = ctx.fpr[12]; }
 // 0x089063A8: reads the 48-byte entry a2 of a0's table at +0x30 and tests its halfword at +0x2E: for a1 == 2 returns 1 when
 // bit 2 (0x4) is clear, for a1 == 1 when bit 3 (0x8) is clear, and 1 for any other a1 (leaf, no calls).
@@ -989,7 +1048,32 @@ void func_08A37DD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // 0x08A413B0 (a0 = an owner, a1 = a value): with the list cursor at owner + 0x18 already at its end, tail-calls
 // 0x08C1ABE0(list, cursor, value); otherwise releases the cursor's object (0x08A40C24) and advances the cursor by 4.
-void func_08A413B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[16] = G[4] + 0x14u; G[4] = G[16]; G[3] = word(rt, G[16] + 4u); G[2] = word(rt, G[16] + 8u); G[6] = G[5]; if (G[3] == G[2]) { G[5] = G[3]; tail = true; } else { G[4] = G[3]; if (G[3] != 0u) call_here(rt, ctx, 0x08A40C24u); G[3] = word(rt, G[16] + 4u); G[3] += 4u; put(rt, G[16] + 4u, G[3]); } } G[16] = s0; if (tail) jump(ctx, 0x08C1ABE0u); }
+void func_08A413B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    bool full = false;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const u32 list = G[4] + 0x14u;
+        const u32 value = G[5];
+        G[16] = list;
+        G[4] = list;
+        const u32 next = word(rt, list + 4u);
+        G[2] = word(rt, list + 8u);
+        G[6] = value;
+        if (next == G[2]) {
+            G[5] = next;
+            G[3] = next;
+            full = true;
+        } else {
+            G[4] = next;
+            if (next != 0u) call_here(rt, ctx, 0x08A40C24u);
+            const u32 advanced = word(rt, list + 4u) + 4u;
+            put(rt, list + 4u, advanced);
+            G[3] = advanced;
+        }
+    }
+    if (full) jump(ctx, 0x08C1ABE0u);
+}
 // 0x08A4A2EC (a0 = unused, a1 = a count, a2 = a holder): with a positive count, the object at word(a2) is checked (0x08A5BB7C
 // with 0x08CAED38 when null) and its virtual +0x3C's result goes to 0x08B49858(0x08D69524, result). Otherwise v0 is unchanged.
 void func_08A4A2EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1362,7 +1446,25 @@ void func_08AA5D2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 // 0x08AB3560: calls 0x08A9E820 on a0, then sets the vtable 0x08CD5768 at a0 and stores a1, a2, a3 at +0x20, +0x24, +0x28 and
 // zero at +0x2C.
-void func_08AB3560(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[7]; G[18] = G[6]; G[17] = G[5]; G[16] = G[4]; call_here(rt, ctx, 0x08A9E820u); G[2] = 0x08CD5768u; put(rt, G[16], G[2]); put(rt, G[16] + 0x20u, G[17]); put(rt, G[16] + 0x24u, G[18]); put(rt, G[16] + 0x28u, G[19]); put(rt, G[16] + 0x2Cu, 0u); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
+void func_08AB3560(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+    const u32 object = G[4];
+    const u32 arg1 = G[5];
+    const u32 arg2 = G[6];
+    const u32 arg3 = G[7];
+    G[16] = object;
+    G[17] = arg1;
+    G[18] = arg2;
+    G[19] = arg3;
+    call_here(rt, ctx, 0x08A9E820u);
+    G[2] = 0x08CD5768u;
+    put(rt, object, G[2]);
+    put(rt, object + 0x20u, arg1);
+    put(rt, object + 0x24u, arg2);
+    put(rt, object + 0x28u, arg3);
+    put(rt, object + 0x2Cu, 0u);
+}
 
 // 0x08AB83CC: a string scanner (a leaf). The cursor at *(a0+4) is advanced past blanks: returns 0x3B at the end (NUL), 0x20
 // at ';', 9 at a space, 0xA at a tab, 0xD at a line feed (the cursor is not advanced there), and 0xD at a carriage return
@@ -1458,16 +1560,114 @@ void func_08ACAD3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08ACCE9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4] + 0x2C8u; G[4] = G[18]; G[16] = G[6]; call_here(rt, ctx, 0x08C7AF90u); G[4] = G[18]; G[5] = G[16]; G[6] = frame.at(0u); G[3] = 0u; if (G[2] == 0u) { call_here(rt, ctx, 0x08C7AFB0u); G[3] = G[2] == 0u ? 1u : 0u; } G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; }
 // Copies the vector at a2 (x, y, z, 0) to the stack, calls 0x08B4A774(result, a0, vector) and stores the result's x, y, z at a1
 // (+0, +4, +8). f2, f0, f1 end as the result's x, y, z (the registers the asm reloads last).
-void func_08AD15FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); G[16] = G[5]; G[5] = G[4]; ctx.fpr[0] = float_at(rt, G[6]); ctx.fpr[1] = float_at(rt, G[6] + 4u); ctx.fpr[2] = float_at(rt, G[6] + 8u); G[4] = frame.at(0x10u); G[6] = frame.at(0u); put_float(rt, frame.at(0u), ctx.fpr[0]); put_float(rt, frame.at(4u), ctx.fpr[1]); put_float(rt, frame.at(8u), ctx.fpr[2]); put(rt, frame.at(0xCu), 0u); call_here(rt, ctx, 0x08B4A774u); ctx.fpr[1] = float_at(rt, frame.at(0x18u)); ctx.fpr[2] = float_at(rt, frame.at(0x10u)); ctx.fpr[0] = float_at(rt, frame.at(0x14u)); put_float(rt, G[16] + 8u, ctx.fpr[1]); put_float(rt, G[16] + 4u, ctx.fpr[0]); put_float(rt, G[16], ctx.fpr[2]); } G[16] = s0; }
+void func_08AD15FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {31u, 0x24u}});
+    const u32 out = G[5];
+    const u32 source = G[6];
+    G[16] = out;
+    G[5] = G[4];
+    ctx.fpr[0] = float_at(rt, source);
+    ctx.fpr[1] = float_at(rt, source + 4u);
+    ctx.fpr[2] = float_at(rt, source + 8u);
+    G[4] = frame.at(0x10u);
+    G[6] = frame.at(0u);
+    put_float(rt, frame.at(0u), ctx.fpr[0]);
+    put_float(rt, frame.at(4u), ctx.fpr[1]);
+    put_float(rt, frame.at(8u), ctx.fpr[2]);
+    put(rt, frame.at(0xCu), 0u);
+    call_here(rt, ctx, 0x08B4A774u);
+    ctx.fpr[1] = float_at(rt, frame.at(0x18u));
+    ctx.fpr[2] = float_at(rt, frame.at(0x10u));
+    ctx.fpr[0] = float_at(rt, frame.at(0x14u));
+    put_float(rt, out + 8u, ctx.fpr[1]);
+    put_float(rt, out + 4u, ctx.fpr[0]);
+    put_float(rt, out, ctx.fpr[2]);
+}
 // Does nothing when a1 is 0. Otherwise r = 0x08C3E24C(a0, a1), 0x08B2A934(a0 + 0x1C, r, 0), then tail-calls 0x08B2B800(a0, a1).
-void func_08AD6334(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; if (G[5] != 0u) { call_here(rt, ctx, 0x08C3E24Cu); G[5] = G[2]; G[4] = G[16] + 0x1Cu; G[6] = 0u; call_here(rt, ctx, 0x08B2A934u); G[4] = G[16]; G[5] = G[17]; tail = true; } } G[16] = s0; G[17] = s1; if (tail) jump(ctx, 0x08B2B800u); }
+void func_08AD6334(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    bool tail = false;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        const u32 object = G[4];
+        const u32 arg = G[5];
+        G[16] = object;
+        G[17] = arg;
+        if (arg != 0u) {
+            call_here(rt, ctx, 0x08C3E24Cu);
+            G[5] = G[2];
+            G[4] = object + 0x1Cu;
+            G[6] = 0u;
+            call_here(rt, ctx, 0x08B2A934u);
+            G[4] = object;
+            G[5] = arg;
+            tail = true;
+        }
+    }
+    if (tail) jump(ctx, 0x08B2B800u);
+}
 // Initialises the object at a0: vtable 0x08CD6F28, scale 1.0 at +0x30, every other field zero. v0 = the vtable.
-void func_08AD6D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x08CD6F28u; G[1] = 0x3F800000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); put(rt, G[4], G[2]); put_float(rt, G[4] + 0x30u, ctx.fpr[0]); store16(G[4] + 0x34u, 0u); put(rt, G[4] + 0x4u, 0u); put(rt, G[4] + 0x8u, 0u); put(rt, G[4] + 0xCu, 0u); put(rt, G[4] + 0x10u, 0u); put(rt, G[4] + 0x14u, 0u); put(rt, G[4] + 0x18u, 0u); store8(G[4] + 0x1Cu, 0u); store8(G[4] + 0x1Du, 0u); store8(G[4] + 0x1Eu, 0u); store8(G[4] + 0x1Fu, 0u); store8(G[4] + 0x20u, 0u); store8(G[4] + 0x21u, 0u); store8(G[4] + 0x22u, 0u); store8(G[4] + 0x23u, 0u); put(rt, G[4] + 0x24u, 0u); put(rt, G[4] + 0x28u, 0u); put(rt, G[4] + 0x2Cu, 0u); }
+void func_08AD6D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = G[4];
+    G[2] = 0x08CD6F28u;
+    G[1] = 0x3F800000u;
+    ctx.fpr[0] = std::bit_cast<float>(G[1]);
+    put(rt, object, G[2]);
+    put_float(rt, object + 0x30u, ctx.fpr[0]);
+    store16(object + 0x34u, 0u);
+    for (u32 offset = 0x4u; offset <= 0x18u; offset += 0x4u) put(rt, object + offset, 0u);
+    for (u32 offset = 0x1Cu; offset <= 0x23u; offset += 0x1u) store8(object + offset, 0u);
+    put(rt, object + 0x24u, 0u);
+    put(rt, object + 0x28u, 0u);
+    put(rt, object + 0x2Cu, 0u);
+}
 // Looks up the object 0x08ADB278(a0, 0x08C90E80); returns the word at index a1 of its table (+0x50, count +0x54, slot +8),
 // or 0 when there is no object, the index is negative or past the count.
-void func_08ADC094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[5]; G[5] = 0x08C90E80u; call_here(rt, ctx, 0x08ADB278u); G[5] = 0u; if (G[2] != 0u) { G[4] = word(rt, G[2] + 0x50u); if (G[4] != 0u) { G[3] = G[16] << 2; if (static_cast<std::int32_t>(G[16]) >= 0) { G[2] = word(rt, G[2] + 0x54u) - 1u; G[2] = static_cast<std::int32_t>(G[2]) < static_cast<std::int32_t>(G[16]) ? 1u : 0u; G[3] += G[4]; if (G[2] == 0u) G[5] = word(rt, G[3] + 8u); } } } G[2] = G[5]; } G[16] = s0; }
+void func_08ADC094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const u32 index = G[5];
+    G[16] = index;
+    G[5] = 0x08C90E80u;
+    call_here(rt, ctx, 0x08ADB278u);
+    const u32 object = G[2];
+    G[5] = 0u;
+    if (object != 0u) {
+        const u32 table = word(rt, object + 0x50u);
+        G[4] = table;
+        if (table != 0u) {
+            G[3] = index << 2;
+            if (static_cast<s32>(index) >= 0) {
+                G[3] += table;
+                if (static_cast<s32>(word(rt, object + 0x54u) - 1u) >= static_cast<s32>(index)) G[5] = word(rt, G[3] + 8u);
+            }
+        }
+    }
+    G[2] = G[5];
+}
 // For each of the a1 words at a0 (from the last): 0x08ADF670(word, a2, f12 = f12 at entry); f12 is kept for every call.
-void func_08ADF794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); G[18] = G[6]; put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; if (static_cast<std::int32_t>(G[5]) > 0) { G[17] = G[4]; G[16] = G[5]; do { G[4] = word(rt, G[17]); G[5] = G[18]; ctx.fpr[12] = ctx.fpr[20]; G[16] -= 1u; call_here(rt, ctx, 0x08ADF670u); G[17] += 4u; } while (G[16] != 0u); } } G[16] = s0; G[17] = s1; G[18] = s2; ctx.fpr[20] = f20; }
+void func_08ADF794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {52u, 0x10u}, {31u, 0xCu}});
+    const u32 list = G[4];
+    const s32 count = static_cast<s32>(G[5]);
+    const u32 extra = G[6];
+    G[18] = extra;
+    ctx.fpr[20] = ctx.fpr[12];
+    if (count > 0) {
+        G[17] = list;
+        G[16] = static_cast<u32>(count);
+        do {
+            G[4] = word(rt, G[17]);
+            G[5] = extra;
+            ctx.fpr[12] = ctx.fpr[20];
+            G[16] -= 1u;
+            call_here(rt, ctx, 0x08ADF670u);
+            G[17] += 4u;
+        } while (G[16] != 0u);
+    }
+}
 // Calls the object's method at +0x34 twice (on a0, then on a0 again) and then 0x08AE85E8(lh(a0 + 0x1A), record, ...) with the
 // record {0xD, a1, 5, second answer}; v0 is that call's answer.
 void func_08AE5BFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x50u); G[17] = G[5]; G[2] = word(rt, G[4] + 0x34u); G[16] = G[4]; call_here(rt, ctx, G[2]); G[2] = word(rt, G[16] + 0x34u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = sext(load16(G[16] + 0x1Au), 16u); G[3] = 0xDu; put(rt, frame.at(0u), G[3]); G[5] = frame.at(0u); G[3] = 5u; put(rt, frame.at(4u), G[17]); put(rt, frame.at(8u), G[3]); put(rt, frame.at(0xCu), G[2]); call_here(rt, ctx, 0x08AE85E8u); } G[16] = s0; G[17] = s1; }
@@ -1655,7 +1855,32 @@ void func_08B21B10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Walks `a1 - 1` records from a0 (16 bytes apart): calls 0x08B26C84(record, index) and stores index + 1 as a halfword at +6 of
 // each; then tail-calls 0x08B26C84(record after the last, a1 - 1).
-void func_08B26CA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5] - 1u; G[16] = G[4]; if (static_cast<std::int32_t>(G[18]) > 0) { G[17] = 0u; do { G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08B26C84u); G[2] = G[17] + 1u; store16(G[16] + 6u, G[2]); G[17] = G[2]; G[16] += 0x10u; } while (G[18] != G[2]); } G[4] = G[16]; G[5] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B26C84u); }
+void func_08B26CA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+        const u32 last = G[5] - 1u;
+        G[16] = G[4];
+        G[18] = last;
+        if (static_cast<s32>(last) > 0) {
+            u32 index = 0u;
+            do {
+                G[4] = G[16];
+                G[5] = index;
+                G[17] = index;
+                call_here(rt, ctx, 0x08B26C84u);
+                index += 1u;
+                G[2] = index;
+                store16(G[16] + 6u, index);
+                G[16] += 0x10u;
+            } while (last != index);
+            G[17] = index;
+        }
+        G[4] = G[16];
+        G[5] = last;
+    }
+    jump(ctx, 0x08B26C84u);
+}
 // Writes the 25-byte record at a1 from the value word a2: bytes 4..7 hold a2's bytes, byte 8 is the kind of the tag word
 // at a0+4 (0 -> 4, 9 -> 2, anything else -> 3), and bytes 0..3 and 9 are fixed. Leaves v0 = 0xFFFFFF8B and v1 = 8.
 void func_08B28704(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1810,7 +2035,45 @@ void func_08B627A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, word(rt, word(rt, right) + 0x14u), {right, left});
 }
 void func_08B66684(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = bits_of(ctx.fpr[12]); G[6] = G[4]; ctx.fpr[0] = ctx.fpr[12]; G[2] = (G[4] >> 23) % 0x100u; G[5] = G[2] - 0x7Fu; G[3] = static_cast<std::int32_t>(G[5]) < 0x17 ? 1u : 0u; G[6] = G[6] >> 31 << 31; if (G[3] != 0u) { G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(0x7FFFFFu) >> (G[5] % 32u)); G[2] = ~G[2]; G[2] = G[4] & G[2]; G[2] = G[2] | G[6]; ctx.fpr[0] = std::bit_cast<float>(G[2]); if (static_cast<std::int32_t>(G[5]) < 0) ctx.fpr[0] = std::bit_cast<float>(G[6]); return; } G[2] = 0xFFu; if (G[5] == G[2]) ctx.fpr[0] = ctx.fpr[12] + ctx.fpr[12]; }
-void func_08B7E820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = 0u; bool rest; if (G[6] == 0u) { G[2] = sext(load8(G[5]), 8u); rest = true; } else { G[2] = sext(load8(G[5]), 8u); G[3] = G[4] + 1u; G[5] += 1u; store8(G[4], G[2]); rest = false; if (G[2] != 0u) for (;;) { G[7] += 1u; G[2] = sext(load8(G[5]), 8u); if (G[6] == G[7]) { rest = true; break; } G[5] += 1u; store8(G[3], G[2]); G[3] += 1u; if (G[2] == 0u) break; } } if (rest) { while (G[2] != 0u) { G[5] += 1u; G[2] = sext(load8(G[5]), 8u); G[7] += 1u; } } G[2] = G[7]; }
+// Copies the string at a1 into a0 with room for a2 bytes, stopping after the terminator. When the room runs out first, the rest of the
+// string is only counted. v0 = the number of bytes after the first copied one (the count of the rest).
+void func_08B7E820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 dest = G[4];
+    u32 src = G[5];
+    const u32 limit = G[6];
+    u32 counted = 0u;
+    u32 byte = signed_byte(rt, src);
+    bool countRest = true;
+    if (limit != 0u) {
+        store8(dest, byte);
+        countRest = false;
+        if (byte != 0u) {
+            u32 out = dest + 1u;
+            src += 1u;
+            for (;;) {
+                counted += 1u;
+                byte = signed_byte(rt, src);
+                if (counted == limit) {
+                    countRest = true;
+                    break;
+                }
+                src += 1u;
+                store8(out, byte);
+                out += 1u;
+                if (byte == 0u) break;
+            }
+        }
+    }
+    if (countRest) {
+        while (byte != 0u) {
+            src += 1u;
+            byte = signed_byte(rt, src);
+            counted += 1u;
+        }
+    }
+    G[7] = counted;
+    G[2] = counted;
+}
 // Compares two records: the counts at +0x10 first (v0 = their difference when they differ). Equal counts compare the
 // entries from +0x14 on, from the last back to the first (4 bytes each): v0 = 0 when all are equal, else 1 or -1 at the
 // first difference (-1 when a's entry is the smaller).
@@ -1931,7 +2194,37 @@ void func_08BC4E30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Copies the 0x28-byte record at a2 into each 0x28-byte slot from a0 up to a1 (the source is not advanced, as the asm
 // does not advance it). Floats go through f0-f4; the last values are left in f0 and f1.
-void func_08BE5EA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[4]; if (G[5] != G[4]) do { ctx.fpr[0] = float_at(rt, G[6] + 0xCu); ctx.fpr[1] = float_at(rt, G[6] + 0x10u); G[2] = word(rt, G[6] + 4u); G[3] = word(rt, G[6] + 8u); ctx.fpr[2] = float_at(rt, G[6] + 0x14u); ctx.fpr[3] = float_at(rt, G[6] + 0x18u); ctx.fpr[4] = float_at(rt, G[6] + 0x1Cu); put(rt, G[4] + 4u, G[2]); G[7] += 0x28u; put(rt, G[4] + 8u, G[3]); put_float(rt, G[4] + 0xCu, ctx.fpr[0]); put_float(rt, G[4] + 0x10u, ctx.fpr[1]); put_float(rt, G[4] + 0x14u, ctx.fpr[2]); put_float(rt, G[4] + 0x18u, ctx.fpr[3]); put_float(rt, G[4] + 0x1Cu, ctx.fpr[4]); ctx.fpr[0] = float_at(rt, G[6] + 0x20u); ctx.fpr[1] = float_at(rt, G[6] + 0x24u); put_float(rt, G[4] + 0x20u, ctx.fpr[0]); put_float(rt, G[4] + 0x24u, ctx.fpr[1]); G[4] = G[7]; } while (G[5] != G[7]); }
+void func_08BE5EA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 end = G[5];
+    const u32 source = G[6];
+    u32 cursor = G[4];
+    if (end != cursor) {
+        do {
+            const u32 record = cursor;
+            ctx.fpr[0] = float_at(rt, source + 0xCu);
+            ctx.fpr[1] = float_at(rt, source + 0x10u);
+            G[2] = word(rt, source + 4u);
+            G[3] = word(rt, source + 8u);
+            ctx.fpr[2] = float_at(rt, source + 0x14u);
+            ctx.fpr[3] = float_at(rt, source + 0x18u);
+            ctx.fpr[4] = float_at(rt, source + 0x1Cu);
+            put(rt, record + 4u, G[2]);
+            put(rt, record + 8u, G[3]);
+            put_float(rt, record + 0xCu, ctx.fpr[0]);
+            put_float(rt, record + 0x10u, ctx.fpr[1]);
+            put_float(rt, record + 0x14u, ctx.fpr[2]);
+            put_float(rt, record + 0x18u, ctx.fpr[3]);
+            put_float(rt, record + 0x1Cu, ctx.fpr[4]);
+            ctx.fpr[0] = float_at(rt, source + 0x20u);
+            ctx.fpr[1] = float_at(rt, source + 0x24u);
+            put_float(rt, record + 0x20u, ctx.fpr[0]);
+            put_float(rt, record + 0x24u, ctx.fpr[1]);
+            cursor = record + 0x28u;
+        } while (end != cursor);
+    }
+    G[4] = cursor;
+    G[7] = cursor;
+}
 // Copies the list of 0x24-byte records from a0 up to a1 into the slots from a2 (a slot of 0 is skipped but still advanced):
 // the first 32 bytes of each record as eight floats, then its last float at +0x20. v0 is the next free slot and a0 = a1.
 void func_08BF0E8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[6]; if (G[4] != G[5]) { G[8] = G[4]; for (;;) { if (G[2] != 0u) { G[6] = G[2]; G[3] = G[4]; G[7] = 4u; do { ctx.fpr[0] = float_at(rt, G[3]); G[7] -= 1u; put_float(rt, G[6], ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[3] + 4u); G[3] += 8u; put_float(rt, G[6] + 4u, ctx.fpr[1]); G[6] += 8u; } while (G[7] != 0u); ctx.fpr[0] = float_at(rt, G[4] + 0x20u); put_float(rt, G[2] + 0x20u, ctx.fpr[0]); } G[8] += 0x24u; G[2] += 0x24u; if (G[5] == G[8]) break; G[4] = G[8]; } } }
