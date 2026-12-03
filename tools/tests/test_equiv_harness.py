@@ -58,7 +58,7 @@ def test_ram_check_uses_one_symbolic_address_above_entry_sp():
     text = harness()
     assert "const std::uint32_t exit_probe = __VERIFIER_nondet_uint();" in text
     assert "__VERIFIER_assume(equiv::index_of(exit_probe) - equiv::dead_lo >= equiv::dead_hi - equiv::dead_lo);" in text
-    assert "mo.raw(exit_probe) == md.raw(exit_probe)" in text
+    assert "mo.raw_word(exit_probe) == md.raw_word(exit_probe)" in text
 
 
 def test_entry_ra_assumed_outside_function():
@@ -197,3 +197,8 @@ def test_vfpu_left_out_when_neither_side_touches_it():
     text = make_harness(ORIGINAL, "func_0B002000", "gt::game::fixture_pair", "Word", START, END, model_vfpu=False)
     assert "vfpu" not in text.replace("model_vfpu", "")  # no fresh state, no comparison
     assert "vfpu" in harness()  # the default models it
+
+
+def test_a_misaligned_access_is_a_precondition_only_in_the_original_run():
+    text = harness()
+    assert "ro.mem.faults_are_preconditions = true;" in text and "rd.mem.faults_are_preconditions" not in text

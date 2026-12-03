@@ -3,7 +3,7 @@
 // for both the recompiler's original and the decompiled function.
 //
 // Memory model (docs/FINDINGS.md, formal equivalence spike): one symbolic entry RAM shared by both runs, never
-// copied (a 32 MB copy is unrolled byte by byte); each run keeps an overlay (value + the epoch of its last store);
+// copied (a 32 MB copy is unrolled element by element); each run keeps an overlay (value + the epoch of its last store);
 // a call starts a new epoch whose base is a fresh symbolic RAM shared by both runs ("a callee may write anything").
 #pragma once
 // The real context (tools/src/lcs-recomp/include, MIT): same registers, and the FPU/VFPU helpers with the runtime's
@@ -27,48 +27,56 @@ inline std::uint32_t index_of(std::uint32_t a) { return (a & 0x1FFFFFFFu) - kRam
 // Precondition: every access is in RAM (outside it the runtime faults; the differential gate does not model that).
 inline void valid(std::uint32_t a) { __VERIFIER_assume(index_of(a) < kRamSize); }
 
+constexpr std::uint32_t kRamWords = kRamSize / 4u;
 constexpr unsigned kMaxCalls = 16u;
-// bases[0]: the entry RAM; bases[k]: the RAM after the k-th call. Set by the harness to uninitialised (symbolic)
-// arrays.
-extern std::uint8_t *bases[kMaxCalls + 1u];
-// The dead stack below the entry sp, as RAM indexes [dead_lo, dead_hi). Precondition: before the first call, no
-// run reads it without having written it (no live object lives in free stack); after a call a callee may have
-// written there (out-parameters).
+// bases[0]: the entry RAM; bases[k]: the RAM after the k-th call, as 32-bit words. Set by the harness to
+// uninitialised (symbolic) arrays.
+extern std::uint32_t *bases[kMaxCalls + 1u];
+// The dead stack below the entry sp, as RAM byte indexes [dead_lo, dead_hi) (word aligned). Precondition: before the
+// first call, no run reads a word there it has not written (no live object lives in free stack); after a call a
+// callee may have written there (out-parameters).
 extern std::uint32_t dead_lo, dead_hi;
 
+// RAM in 32-bit words (an lw is one array read, not four): a byte or halfword access works on its word; a partial
+// store merges into the word as it stands. Words are little-endian, as the PSP and the runtime.
 struct Ram {
-    std::uint8_t *value;
-    std::uint16_t *stamp;  // epoch + 1 of the last store to the byte
+    std::uint32_t *value;
+    std::uint16_t *stamp;  // epoch + 1 of the last store to the word
     std::uint16_t epoch = 0u;
-    // The original's spill area [protect_lo, protect_hi) as RAM indexes: only its sp-relative spill accesses reach it
-    // (equiv_spill_*). Precondition: no other access does (no input pointer points into a frame's spill slots).
+    // The original's spill area [protect_lo, protect_hi) as RAM byte indexes (word aligned): only its sp-relative
+    // spill accesses reach it (equiv_spill_*). Precondition: no other access does (no input pointer points into a
+    // frame's spill slots).
     std::uint32_t protect_lo = 0u, protect_hi = 0u;
-    void unprotected(std::uint32_t i) const { __VERIFIER_assume(i - protect_lo >= protect_hi - protect_lo); }
-    std::uint8_t read(std::uint32_t a) const {
-        valid(a);
-        const std::uint32_t i = index_of(a);
-        unprotected(i);
-        if (stamp[i] == epoch + 1u) return value[i];
-        if (epoch == 0u) __VERIFIER_assume(i - dead_lo >= dead_hi - dead_lo);
-        return bases[epoch][i];
-    }
-    // The harness's own reads (keeping spill slots across a call): no precondition, or a precondition on the
+    static std::uint32_t word_of(std::uint32_t a) { return index_of(a) >> 2; }
+    // The harness's own accesses (spill slots across a call, probes): no precondition, or a precondition on the
     // harness itself could prune every path and make the verdict vacuous.
-    std::uint8_t raw(std::uint32_t a) const {
-        const std::uint32_t i = index_of(a);
-        return stamp[i] == epoch + 1u ? value[i] : bases[epoch][i];
+    std::uint32_t raw_word(std::uint32_t a) const {
+        const std::uint32_t w = word_of(a);
+        return stamp[w] == epoch + 1u ? value[w] : bases[epoch][w];
     }
-    void raw_write(std::uint32_t a, std::uint8_t v) {  // the harness's own stores (no precondition)
-        const std::uint32_t i = index_of(a);
-        value[i] = v;
-        stamp[i] = static_cast<std::uint16_t>(epoch + 1u);
+    void raw_word_write(std::uint32_t a, std::uint32_t v) {
+        const std::uint32_t w = word_of(a);
+        value[w] = v;
+        stamp[w] = static_cast<std::uint16_t>(epoch + 1u);
     }
-    void write(std::uint32_t a, std::uint8_t v) {
+    std::uint8_t raw(std::uint32_t a) const { return static_cast<std::uint8_t>(raw_word(a) >> ((a & 3u) * 8u)); }
+    // A data access of the function: in RAM, outside the protected spill area; an unwritten dead-stack word is not
+    // read before the first call.
+    std::uint32_t read_word(std::uint32_t a) const {
         valid(a);
-        const std::uint32_t i = index_of(a);
-        unprotected(i);
-        value[i] = v;
-        stamp[i] = static_cast<std::uint16_t>(epoch + 1u);
+        const std::uint32_t i = index_of(a) & ~3u;
+        __VERIFIER_assume(i - protect_lo >= protect_hi - protect_lo);
+        const std::uint32_t w = i >> 2;
+        if (stamp[w] == epoch + 1u) return value[w];
+        if (epoch == 0u) __VERIFIER_assume(i - dead_lo >= dead_hi - dead_lo);
+        return bases[epoch][w];
+    }
+    void write_word(std::uint32_t a, std::uint32_t v, std::uint32_t mask) {
+        valid(a);
+        const std::uint32_t i = index_of(a) & ~3u;
+        __VERIFIER_assume(i - protect_lo >= protect_hi - protect_lo);
+        const std::uint32_t merged = mask == 0xFFFFFFFFu ? v : (raw_word(a) & ~mask) | (v & mask);
+        raw_word_write(a, merged);
     }
 };
 }  // namespace equiv
@@ -77,24 +85,36 @@ namespace psprecomp {
 class GuestMemory {
 public:
     equiv::Ram *ram = nullptr;
-    std::uint8_t load8(std::uint32_t a) const { return ram->read(a); }
+    // MIPS faults on a misaligned lh/lw/sh/sw. In the original run that is a precondition (such an input crashes the
+    // game, the gate never compares it); in the decompiled run, where the original did not fault, it is a difference.
+    bool faults_are_preconditions = false;
+    void aligned(std::uint32_t a, std::uint32_t size) const {
+        if (faults_are_preconditions) __VERIFIER_assume((a & (size - 1u)) == 0u);
+        else if ((a & (size - 1u)) != 0u) __ESBMC_assert(0, "equiv: misaligned access");
+    }
+    std::uint8_t load8(std::uint32_t a) const {
+        return static_cast<std::uint8_t>(ram->read_word(a) >> ((a & 3u) * 8u));
+    }
     std::uint16_t load16(std::uint32_t a) const {
-        return static_cast<std::uint16_t>(load8(a) | (static_cast<std::uint32_t>(load8(a + 1u)) << 8));
+        aligned(a, 2u);
+        return static_cast<std::uint16_t>(ram->read_word(a) >> ((a & 2u) * 8u));
     }
     std::uint32_t load32(std::uint32_t a) const {
-        return static_cast<std::uint32_t>(load8(a)) | (static_cast<std::uint32_t>(load8(a + 1u)) << 8) |
-               (static_cast<std::uint32_t>(load8(a + 2u)) << 16) | (static_cast<std::uint32_t>(load8(a + 3u)) << 24);
+        aligned(a, 4u);
+        return ram->read_word(a);
     }
-    void store8(std::uint32_t a, std::uint8_t v) { ram->write(a, v); }
+    void store8(std::uint32_t a, std::uint8_t v) {
+        const std::uint32_t shift = (a & 3u) * 8u;
+        ram->write_word(a, static_cast<std::uint32_t>(v) << shift, 0xFFu << shift);
+    }
     void store16(std::uint32_t a, std::uint16_t v) {
-        store8(a, static_cast<std::uint8_t>(v));
-        store8(a + 1u, static_cast<std::uint8_t>(v >> 8));
+        aligned(a, 2u);
+        const std::uint32_t shift = (a & 2u) * 8u;
+        ram->write_word(a, static_cast<std::uint32_t>(v) << shift, 0xFFFFu << shift);
     }
     void store32(std::uint32_t a, std::uint32_t v) {
-        store8(a, static_cast<std::uint8_t>(v));
-        store8(a + 1u, static_cast<std::uint8_t>(v >> 8));
-        store8(a + 2u, static_cast<std::uint8_t>(v >> 16));
-        store8(a + 3u, static_cast<std::uint8_t>(v >> 24));
+        aligned(a, 4u);
+        ram->write_word(a, v, 0xFFFFFFFFu);
     }
     // The recompiler's accessors (generated units use only these).
     std::uint8_t aot_load8(std::uint32_t a) const { return load8(a); }
@@ -106,23 +126,18 @@ public:
     // The original's own spill slots (tools.equiv.extract rewrites its sp-relative accesses there to these).
     std::uint8_t equiv_spill_load8(std::uint32_t a) const { return ram->raw(a); }
     std::uint16_t equiv_spill_load16(std::uint32_t a) const {
-        return static_cast<std::uint16_t>(ram->raw(a) | (static_cast<std::uint32_t>(ram->raw(a + 1u)) << 8));
+        return static_cast<std::uint16_t>(ram->raw_word(a) >> ((a & 2u) * 8u));
     }
-    std::uint32_t equiv_spill_load32(std::uint32_t a) const {
-        return static_cast<std::uint32_t>(ram->raw(a)) | (static_cast<std::uint32_t>(ram->raw(a + 1u)) << 8) |
-               (static_cast<std::uint32_t>(ram->raw(a + 2u)) << 16) | (static_cast<std::uint32_t>(ram->raw(a + 3u)) << 24);
+    std::uint32_t equiv_spill_load32(std::uint32_t a) const { return ram->raw_word(a); }
+    void equiv_spill_store8(std::uint32_t a, std::uint8_t v) {
+        const std::uint32_t shift = (a & 3u) * 8u;
+        ram->raw_word_write(a, (ram->raw_word(a) & ~(0xFFu << shift)) | (static_cast<std::uint32_t>(v) << shift));
     }
-    void equiv_spill_store8(std::uint32_t a, std::uint8_t v) { ram->raw_write(a, v); }
     void equiv_spill_store16(std::uint32_t a, std::uint16_t v) {
-        ram->raw_write(a, static_cast<std::uint8_t>(v));
-        ram->raw_write(a + 1u, static_cast<std::uint8_t>(v >> 8));
+        const std::uint32_t shift = (a & 2u) * 8u;
+        ram->raw_word_write(a, (ram->raw_word(a) & ~(0xFFFFu << shift)) | (static_cast<std::uint32_t>(v) << shift));
     }
-    void equiv_spill_store32(std::uint32_t a, std::uint32_t v) {
-        ram->raw_write(a, static_cast<std::uint8_t>(v));
-        ram->raw_write(a + 1u, static_cast<std::uint8_t>(v >> 8));
-        ram->raw_write(a + 2u, static_cast<std::uint8_t>(v >> 16));
-        ram->raw_write(a + 3u, static_cast<std::uint8_t>(v >> 24));
-    }
+    void equiv_spill_store32(std::uint32_t a, std::uint32_t v) { ram->raw_word_write(a, v); }
     // lwl/lwr/swl/swr as the runtime does them (lcs-recomp src/guest_memory.cpp, MIT).
     std::uint32_t aot_load_word_left(std::uint32_t a, std::uint32_t existing) const {
         const std::uint32_t shift = (a & 3u) * 8u;
