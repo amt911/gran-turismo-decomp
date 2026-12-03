@@ -6,6 +6,9 @@
 // copied (a 32 MB copy is unrolled byte by byte); each run keeps an overlay (value + the epoch of its last store);
 // a call starts a new epoch whose base is a fresh symbolic RAM shared by both runs ("a callee may write anything").
 #pragma once
+// The real context (tools/src/lcs-recomp/include, MIT): same registers, and the FPU/VFPU helpers with the runtime's
+// exact semantics. Only memory and the runtime are replaced.
+#include "psprecomp/allegrex_context.hpp"
 #include <array>
 #include <bit>
 #include <cstdint>
@@ -57,18 +60,6 @@ struct Ram {
 }  // namespace equiv
 
 namespace psprecomp {
-// Same members as the real AllegrexContext (psprecomp/allegrex_context.hpp), so both sides compile unchanged.
-struct AllegrexContext {
-    std::array<std::uint32_t, 32> gpr{};
-    std::uint32_t hi{};
-    std::uint32_t lo{};
-    std::uint32_t pc{};
-    std::array<float, 32> fpr{};
-    std::uint32_t fcr31{};
-    std::array<float, 128> vfpu{};
-    std::array<std::uint32_t, 16> vfpu_ctrl{};
-};
-
 class GuestMemory {
 public:
     equiv::Ram *ram = nullptr;
@@ -98,6 +89,25 @@ public:
     void aot_store8(std::uint32_t a, std::uint8_t v) { store8(a, v); }
     void aot_store16(std::uint32_t a, std::uint16_t v) { store16(a, v); }
     void aot_store32(std::uint32_t a, std::uint32_t v) { store32(a, v); }
+    // lwl/lwr/swl/swr as the runtime does them (lcs-recomp src/guest_memory.cpp, MIT).
+    std::uint32_t aot_load_word_left(std::uint32_t a, std::uint32_t existing) const {
+        const std::uint32_t shift = (a & 3u) * 8u;
+        return (existing & (0x00FFFFFFu >> shift)) | (load32(a & ~3u) << (24u - shift));
+    }
+    std::uint32_t aot_load_word_right(std::uint32_t a, std::uint32_t existing) const {
+        const std::uint32_t shift = (a & 3u) * 8u;
+        return (existing & (0xFFFFFF00u << (24u - shift))) | (load32(a & ~3u) >> shift);
+    }
+    void aot_store_word_left(std::uint32_t a, std::uint32_t value) {
+        const std::uint32_t shift = (a & 3u) * 8u;
+        const std::uint32_t aligned = a & ~3u;
+        store32(aligned, (value >> (24u - shift)) | (load32(aligned) & (0xFFFFFF00u << shift)));
+    }
+    void aot_store_word_right(std::uint32_t a, std::uint32_t value) {
+        const std::uint32_t shift = (a & 3u) * 8u;
+        const std::uint32_t aligned = a & ~3u;
+        store32(aligned, (value << shift) | (load32(aligned) & (0x00FFFFFFu >> (24u - shift))));
+    }
 };
 
 class Runtime {
