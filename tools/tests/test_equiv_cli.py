@@ -144,6 +144,19 @@ def test_why_asks_the_checker_to_name_the_failed_equality(repo, monkeypatch):
     assert seen["explain"] is True
 
 
+def test_slice_option_picks_the_memory_slice(repo, monkeypatch):
+    # On a helper the batches run in their own slice: in gt-heavy.slice they throttled a verdict's routes at MemoryHigh.
+    seen = []
+
+    def check(program, include_dirs, tool, slice_name="gt-heavy.slice", **kwargs):
+        seen.append(slice_name)
+        return Verdict("PROVEN", complete=True)
+    monkeypatch.setattr(cli, "check", check)
+    main(["0B002000", "--repo", str(repo)])
+    main(["0B002000", "--repo", str(repo), "--slice", "gt-equiv.slice"])
+    assert seen == ["gt-heavy.slice", "gt-equiv.slice"]
+
+
 def test_locate_reads_a_two_argument_shorthand_with_a_fixed_kind(tmp_path):
     source = tmp_path / "two.cpp"
     source.write_text("#define NEW9(address, name) GT_DECOMP(address, gt::game::batch_9::name, gt::ReturnKind::DoubleWord)\n"

@@ -136,7 +136,7 @@ def tool_version(tool: Path) -> str:
 
 
 def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
-          sabotage: bool, why: bool = False, complete: bool = True) -> Verdict:
+          sabotage: bool, why: bool = False, complete: bool = True, slice_name: str = "gt-heavy.slice") -> Verdict:
     try:
         path, symbol, namespace, kind = locate(address, repo, file)
     except LookupError as error:
@@ -161,7 +161,7 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
                make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu))
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
     return check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
-                 complete=complete)
+                 complete=complete, slice_name=slice_name)
 
 
 def _record(address: int, verdict: Verdict, recomp: Path, version: str) -> None:
@@ -197,6 +197,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--summary", type=Path, help="TSV written by --batch")
     parser.add_argument("--repo", type=Path, default=equiv.REPO)
     parser.add_argument("--recomp", type=Path, help="recompiler output (default: REPO/recomp)")
+    parser.add_argument("--slice", default="gt-heavy.slice",
+                        help="systemd slice of the model-checker runs (a helper's batches: their own, beside verdicts)")
     args = parser.parse_args(argv)
     if (args.address is None) == (args.batch is None):
         parser.error("give one ADDRESS or --batch LIST")
@@ -221,7 +223,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     return 0 if previous == "PROVEN" else 1
                 continue
         verdict = prove(address, args.repo, recomp, file, args.unwind, args.timeout, args.sabotage, args.why,
-                        not args.skip_complete)
+                        not args.skip_complete, args.slice)
         _record(address, verdict, recomp, version)
         print(_line(address, verdict), flush=True)
         results.append((address, verdict))
