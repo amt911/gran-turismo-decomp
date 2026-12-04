@@ -286,7 +286,45 @@ void func_08A7E360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08AC0674 (a0 = self, a1 / a2 = two values): allocates 0x138 bytes (func_08B62344), constructs an object in them (func_08B0E008,
 // vtable 0x08CD64B8, sub-object at +0xF8 built by func_08B0CDC8 and func_08B0EA48). On success it stores its +0x30 vtable,
 // +0x68 flag and the two values at +0x130 / +0x134 and returns the object; otherwise it calls the object's slot 4 and returns 0.
-void func_08AC0674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(8u), G[18]); G[18] = G[4]; G[4] = 0x138u; put(rt, frame.at(0x18u), G[31]); put(rt, frame.at(0x14u), G[21]); G[21] = G[6]; put(rt, frame.at(0x10u), G[20]); G[20] = G[5]; put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); call_here(rt, ctx, 0x08B62344u); G[4] = G[2]; G[16] = G[2]; call_here(rt, ctx, 0x08B0E008u); G[17] = G[16] + 0xF8u; G[2] = 0x08CD64B8u; put(rt, G[16], G[2]); G[4] = G[17]; call_here(rt, ctx, 0x08B0CDC8u); G[2] = 0x08AC0290u; put(rt, G[17] + 0x18u, G[2]); G[2] = 0x08CD64E8u; put(rt, G[17] + 0x1Cu, 0u); G[4] = G[16]; G[5] = G[18]; put(rt, G[16] + 0xF8u, G[2]); G[19] = G[16]; put(rt, G[16] + 0x130u, 0u); put(rt, G[16] + 0x134u, 0u); call_here(rt, ctx, 0x08B0EA48u); G[4] = G[16]; if (G[2] != 0u) { G[2] = 0x08AC0248u; G[3] = 1u; put(rt, G[16] + 0x30u, G[2]); store8(G[16] + 0x68u, G[3]); put(rt, G[16] + 0x130u, G[20]); put(rt, G[16] + 0x134u, G[21]); put(rt, G[16] + 0x34u, 0u); } else { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 4u); G[19] = 0u; call_here(rt, ctx, G[2]); } G[2] = G[19]; G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
+void func_08AC0674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 second = ctx.gpr[6];
+    ctx.gpr[4] = 0x138u;
+    call_here(rt, ctx, 0x08B62344u);
+    const u32 object = ctx.gpr[2];
+    ctx.gpr[4] = object;
+    call_here(rt, ctx, 0x08B0E008u);
+    const u32 part = object + 0xF8u;
+    put(rt, object, 0x08CD64B8u);
+    ctx.gpr[4] = part;
+    call_here(rt, ctx, 0x08B0CDC8u);
+    put(rt, part + 0x18u, 0x08AC0290u);
+    put(rt, part + 0x1Cu, 0u);
+    put(rt, object + 0xF8u, 0x08CD64E8u);
+    put(rt, object + 0x130u, 0u);
+    put(rt, object + 0x134u, 0u);
+    ctx.gpr[4] = object;
+    ctx.gpr[5] = self;
+    call_here(rt, ctx, 0x08B0EA48u);
+    ctx.gpr[4] = object;
+    if (ctx.gpr[2] != 0u) {
+        put(rt, object + 0x30u, 0x08AC0248u);
+        store8(object + 0x68u, 1u);
+        put(rt, object + 0x130u, first);
+        put(rt, object + 0x134u, second);
+        put(rt, object + 0x34u, 0u);
+        ctx.gpr[3] = 1u;
+        ctx.gpr[2] = object;
+        return;
+    }
+    // Failed: the object's slot 4 runs on it, and the result is 0.
+    const u32 slot4 = word(rt, word(rt, object) + 4u);
+    call_here(rt, ctx, slot4);
+    ctx.gpr[2] = 0u;
+}
 // 0x08AC35F0 (a0 = source, a1 = out record, a2 = key): clears out (+0, +8, +0xC, byte +0x58), then grows or shrinks the record
 // at source through func_08AC2D10 / 08AC3570 / 08AC2CDC and func_08C7A858 (out as its second argument). Returns 1 when it
 // stored the key (count +8 incremented), else 0.
@@ -433,7 +471,58 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // block to func_08B373EC and func_08B93CD8 (the block's pointers), then appends to self's list through func_08B96974 or
 // func_08B9432C and advances self+4 by 4; the last step releases the temporary through func_08B60804 / func_08B93554 when its
 // key is not the static record at 0x08D75298.
-void func_08B96B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x440u); G[2] = frame.at(0x428u); put(rt, frame.at(0x410u), G[16]); G[16] = frame.at(0xCu); put(rt, frame.at(0x418u), G[18]); G[18] = frame.at(4u); put(rt, frame.at(0x414u), G[17]); G[17] = G[4]; G[4] = G[16]; put(rt, frame.at(0x428u), G[6]); G[6] = G[2]; put(rt, frame.at(0x41Cu), G[31]); put(rt, frame.at(0x42Cu), G[7]); put(rt, frame.at(0x430u), G[8]); put(rt, frame.at(0x434u), G[9]); put(rt, frame.at(0x438u), G[10]); put(rt, frame.at(0x43Cu), G[11]); put(rt, frame.at(8u), G[2]); call_here(rt, ctx, 0x08B373ECu); G[5] = G[16]; G[4] = G[18]; G[6] = frame.at(1u); call_here(rt, ctx, 0x08B93CD8u); G[3] = word(rt, G[17] + 4u); G[2] = word(rt, G[17] + 8u); G[6] = G[18]; G[4] = G[17]; G[5] = G[3]; if (G[3] != G[2]) { G[4] = G[3]; G[5] = G[18]; if (G[3] != 0u) { call_here(rt, ctx, 0x08B9432Cu); G[3] = word(rt, G[17] + 4u); } G[3] += 4u; put(rt, G[17] + 4u, G[3]); } else call_here(rt, ctx, 0x08B96974u); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D75298u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u); } G[18] = word(rt, frame.at(0x418u)); G[17] = word(rt, frame.at(0x414u)); G[16] = word(rt, frame.at(0x410u)); } } }
+void func_08B96B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x440u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x41Cu}, {18u, 0x418u}, {17u, 0x414u}, {16u, 0x410u}});
+    const u32 self = ctx.gpr[4];
+    const u32 temp = frame.at(0xCu);
+    const u32 slot = frame.at(4u);
+    const u32 block = frame.at(0x428u);
+    put(rt, block, ctx.gpr[6]);
+    put(rt, block + 4u, ctx.gpr[7]);
+    put(rt, block + 8u, ctx.gpr[8]);
+    put(rt, block + 0xCu, ctx.gpr[9]);
+    put(rt, block + 0x10u, ctx.gpr[10]);
+    put(rt, block + 0x14u, ctx.gpr[11]);
+    put(rt, frame.at(8u), block);
+    ctx.gpr[4] = temp;
+    ctx.gpr[6] = block;
+    call_here(rt, ctx, 0x08B373ECu);
+    ctx.gpr[5] = temp;
+    ctx.gpr[4] = slot;
+    ctx.gpr[6] = frame.at(1u);
+    call_here(rt, ctx, 0x08B93CD8u);
+    // Append the block to self's list (self + 4 is the cursor, self + 8 the end).
+    const u32 cursor = word(rt, self + 4u);
+    const u32 end = word(rt, self + 8u);
+    ctx.gpr[4] = self;
+    ctx.gpr[5] = cursor;
+    ctx.gpr[6] = slot;
+    if (cursor != end) {
+        ctx.gpr[4] = cursor;
+        ctx.gpr[5] = slot;
+        u32 next = cursor;
+        if (cursor != 0u) {
+            call_here(rt, ctx, 0x08B9432Cu);
+            next = word(rt, self + 4u);
+        }
+        put(rt, self + 4u, next + 4u);
+    } else {
+        call_here(rt, ctx, 0x08B96974u);
+    }
+    // Release the temporary unless it is the static record at 0x08D75298.
+    const u32 entry = word(rt, frame.at(4u));
+    const u32 record = entry - 0xCu;
+    ctx.gpr[2] = 0x08D75298u;
+    if (record != 0x08D75298u) {
+        ctx.gpr[4] = entry - 4u;
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        call_here(rt, ctx, 0x08B60804u);
+        ctx.gpr[4] = record;
+        ctx.gpr[5] = frame.at(0u);
+        if (static_cast<s32>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B93554u);
+    }
+}
 // 0x08BDEF64 (a0 = first, a1 = end of a 16-byte record list, a2 = destination): for each record, copies its halfword key and
 // three word fields, allocates a buffer of (count * 4) bytes when the span is non-zero (func_08B35DA0), and fills the destination
 // record's pointers around a call to func_08BDEAD8. Returns the destination after the last record.

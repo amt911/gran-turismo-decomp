@@ -19,5 +19,8 @@ rmdir "$mods" 2>/dev/null
 args=(convert "$rec" --name "$name"); [ "$save" = "--save" ] && args+=(--save)
 .venv/bin/python -m tools.pad_record "${args[@]}" || exit 1
 route=$name; [ "$save" = "--save" ] && route=save_$name
+echo "Saved config/pad_routes/$route.pad. Now checking that it replays the same in every gate mode: this takes"
+echo "several minutes and prints nothing until the end. Do not press Ctrl+C (closing the terminal is fine: the route is"
+echo "already saved and the check can be run later with: .venv/bin/python -m tools.pad_record check $route)."
 .venv/bin/python -m tools.pad_record check "$route" && echo "OK: the route replays. Next: .venv/bin/python -m tools.pad_record reach $route" \
   || echo "The route does not replay the same (see above): play it again, or look at the first divergence"
