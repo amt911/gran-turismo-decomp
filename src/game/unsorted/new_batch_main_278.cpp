@@ -1800,68 +1800,6 @@ void destroy_object(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08ABCF2Cu, {self});
 }
 
-// --- 0x0899CB44 ---
-// a0 = a vector object: its virtual +0x10C must answer non-zero and its +0x24 an object. Builds the array of
-// elements + 1 words at sp+0x14 (element count of the +0x28 object's {+0x14, +0x18} range, first word from the
-// object's +0x1C through 08A76AAC, the rest copied), hands it to +0x24's virtual +0xCC and releases the two
-// temporaries and the buffer. v0 = 1 on every path.
-void func_0899CB44(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 entry_vtable = word(rt, self);
-    const u32 entry_target = word(rt, entry_vtable + 0x10Cu);
-    if (call_through(rt, ctx, entry_target, entry_target, {self}) == 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (word(rt, self + 0x24u) == 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 holder = word(rt, self + 0x28u);
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA483Cu});
-    const u32 elements = static_cast<u32>(sar(static_cast<s32>(word(rt, holder + 0x18u) - word(rt, holder + 0x14u)), 2));
-    const u32 count = elements + 1u;
-    const u32 bytes = count << 2;
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    put(rt, frame.at(0x1Cu), block + bytes);
-    put(rt, frame.at(0x14u), block);
-    put(rt, frame.at(0x18u), block);  // the delay slot of the jal
-    call(rt, ctx, 0x08A76AA0u, {frame.at(4u)});
-    call(rt, ctx, 0x08B85AF4u, {block, count, frame.at(4u), frame.at(1u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 begin = word(rt, frame.at(0x14u));
-    put(rt, frame.at(0x18u), begin + bytes);
-    put(rt, frame.at(8u), word(rt, self + 0x1Cu));  // the delay slot of the jal
-    call(rt, ctx, 0x08A76AACu, {frame.at(0xCu), frame.at(8u)});
-    if (begin != frame.at(0xCu)) call(rt, ctx, 0x08A5BAD8u, {begin, word(rt, frame.at(0xCu))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    for (u32 index = 0u; index < elements; ++index) {
-        const u32 to = word(rt, frame.at(0x14u)) + 4u * (index + 1u);
-        const u32 from = word(rt, word(rt, self + 0x28u) + 0x14u) + 4u * index;
-        if (to != from) call(rt, ctx, 0x08A5BAD8u, {to, word(rt, from)});
-    }
-    const u32 holder_object = frame.at(0x10u);
-    call(rt, ctx, 0x08A76AA0u, {holder_object});
-    const u32 target_object = word(rt, self + 0x24u);
-    if (target_object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA47D4u});
-    const u32 begin_now = word(rt, frame.at(0x14u));
-    const u32 end_now = word(rt, frame.at(0x18u));
-    const u32 target_vtable = word(rt, target_object);
-    const u32 target = word(rt, target_vtable + 0xCCu);
-    call_through(rt, ctx, target_vtable, target,
-                 {target_object, holder_object, static_cast<u32>(sar(static_cast<s32>(end_now - begin_now), 2)), begin_now});
-    call(rt, ctx, 0x08A5B9ECu, {holder_object});
-    call(rt, ctx, 0x08B856B0u, {word(rt, frame.at(0x14u)), word(rt, frame.at(0x18u)), frame.at(0u)});
-    const u32 free_begin = word(rt, frame.at(0x14u));
-    const u32 free_bytes = static_cast<u32>(sar(static_cast<s32>(word(rt, frame.at(0x1Cu)) - free_begin), 2)) << 2;
-    if (free_begin != 0u) call(rt, ctx, 0x08A5BC54u, {free_begin, free_bytes, 4u});
-    ctx.gpr[2] = 1u;
-}
-
 // --- 0x089CA474 ---
 // a0 = the output string cell, a1 = a name, a2 = 1 (a fixed text, 08B8A4C0 with 0x08CA668C and 8) or 2 (a string
 // from a3 + 4's virtual +0xC, appended with 08B855E0), a3 = the source object. Continues only while the cell at
@@ -1917,7 +1855,6 @@ void func_089CA474(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN203(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_203::name, gt::ReturnKind::kind)
 MAIN203(0x08947F70u, func_08947F70, Float);
-MAIN203(0x0899CB44u, func_0899CB44, Word);
 MAIN203(0x089CA474u, func_089CA474, Word);
 MAIN203(0x08A24E54u, func_08A24E54, Word);
 MAIN203(0x08C1CA2Cu, func_08C1CA2C, Word);

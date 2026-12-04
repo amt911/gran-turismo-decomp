@@ -186,3 +186,17 @@ def test_anchors_in_the_same_vblank_merge():
     r = rec("S 500 0x1fa48900\nS 500 0x1cdb3240\nP 520 00004000 128 128\nP 526 00000000 128 128\n")
     out = pr.convert(r, PAGES, "t", save=False)
     assert out.anchors == [0x1FA48900]
+
+
+def test_extra_route_file_keeps_the_length_and_the_new_functions():
+    """reach --write: a route below the gate's threshold is kept as an extra route, its length the script's end plus
+    10 % (as the gate's ROUTES), with the functions it reaches that no gate route does."""
+    text = pr.extra_route_text("challenge_pass", 9000, {0x08A00100, 0x08A00000})
+    lines = text.splitlines()
+    assert lines[0].startswith("# extra route challenge_pass: seconds=165 ")
+    assert lines[1:] == ["08A00000", "08A00100"]
+
+
+def test_script_end_reads_the_pad_log():
+    assert pr.script_end_vblank("x\n[pad] script done at vblank 21866\n") == 21866
+    assert pr.script_end_vblank("no end") is None
