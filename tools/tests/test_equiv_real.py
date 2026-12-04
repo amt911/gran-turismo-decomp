@@ -35,7 +35,8 @@ UNSUPPORTED = "088040AC"  # jr $t9: a register jump (unsupported until jump tabl
 def verdict(address, *args, tmp_path=None):
     command = [sys.executable, "-m", "tools.equiv", address, "--recomp", str(RECOMP), *args]
     result = subprocess.run(command, cwd=REPO, capture_output=True, text=True, timeout=7200)
-    data = json.loads((RECOMP / "analysis" / "equiv" / f"{address}.json").read_text())
+    name = f"{address}.sabotage.json" if "--sabotage" in args else f"{address}.json"  # a sabotage run has its own file
+    data = json.loads((RECOMP / "analysis" / "equiv" / name).read_text())
     assert result.returncode == {"PROVEN": 0, "DIFFERENT": 1, "UNKNOWN": 2}[data["verdict"]], result.stdout
     return data
 
