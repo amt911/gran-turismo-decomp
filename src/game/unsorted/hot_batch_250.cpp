@@ -393,7 +393,51 @@ void func_088569CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // cleared. Then the table's hook (+0x30) goes through 088FC080; when it answers non-zero, the object at a1 calls its method (+0x24),
 // 0886B038 and 08887074 run, and the object at +0x30 of the table gets the method at +0xC with the record at +0x20 and the result
 // slot at sp+0, which is set to 0x08CBF428.
-void func_0888062C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[19]); G[19] = G[5]; put(rt, frame.at(0x14u), G[17]); G[17] = G[4]; put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); G[16] = word(rt, G[4] + 0xCu); G[3] = word(rt, G[16] + 0x38u); G[2] = (G[3] >> 1) & 1u; G[18] = word(rt, G[4] + 8u); if (G[2] != 0u) { G[4] = G[18]; call_here(rt, ctx, 0x0886B120u); if (G[2] != 0u) goto out; G[4] = G[18]; call_here(rt, ctx, 0x0886BAECu); if (G[2] != 0u) goto out; G[3] = word(rt, G[16] + 0x38u); G[3] &= ~2u; put(rt, G[16] + 0x38u, G[3]); G[2] = (G[3] >> 1) & 1u; } if (G[2] != 0u) goto out; G[2] = word(rt, G[17] + 0xCu); G[4] = word(rt, G[2] + 0x30u); if (G[4] == 0u) goto out; call_here(rt, ctx, 0x088FC080u); if (G[2] == 0u) goto out; G[3] = word(rt, G[19]); G[2] = word(rt, G[3] + 0x24u); G[4] = G[19]; call_here(rt, ctx, G[2]); G[4] = word(rt, G[17] + 8u); G[16] = G[2]; G[5] = 0u; call_here(rt, ctx, 0x0886B038u); if (G[16] == 0u) goto out; G[5] = G[2]; if (G[2] == 0u) goto out; G[4] = frame.at(0u); call_here(rt, ctx, 0x08887074u); G[6] = word(rt, G[17] + 0xCu); G[5] = G[16]; G[7] = frame.at(0u); G[4] = word(rt, G[6] + 0x30u); G[2] = word(rt, G[4]); G[3] = word(rt, G[2] + 0xCu); G[6] += 0x20u; call_here(rt, ctx, G[3]); G[2] = 0x08CBF428u; put(rt, frame.at(0u), G[2]); out: G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
+void func_0888062C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {17u, 0x14u}, {31u, 0x20u}, {18u, 0x18u}, {16u, 0x10u}});
+    const u32 self = ctx.gpr[4];
+    const u32 item = ctx.gpr[5];
+    const u32 object = word(rt, self + 0xCu);
+    const u32 target = word(rt, self + 8u);
+    if (((word(rt, object + 0x38u) >> 1) & 1u) != 0u) {
+        ctx.gpr[4] = target;
+        call_here(rt, ctx, 0x0886B120u);
+        if (ctx.gpr[2] != 0u) return;
+        ctx.gpr[4] = target;
+        call_here(rt, ctx, 0x0886BAECu);
+        if (ctx.gpr[2] != 0u) return;
+        put(rt, object + 0x38u, word(rt, object + 0x38u) & ~2u);
+    }
+    ctx.gpr[2] = word(rt, self + 0xCu);
+    ctx.gpr[4] = word(rt, ctx.gpr[2] + 0x30u);
+    if (ctx.gpr[4] == 0u) return;
+    call_here(rt, ctx, 0x088FC080u);
+    if (ctx.gpr[2] == 0u) return;
+    const u32 vtable = word(rt, item);
+    ctx.gpr[2] = word(rt, vtable + 0x24u);
+    ctx.gpr[4] = item;
+    call_here(rt, ctx, ctx.gpr[2]);
+    const u32 result = ctx.gpr[2];
+    ctx.gpr[4] = word(rt, self + 8u);
+    ctx.gpr[5] = 0u;
+    call_here(rt, ctx, 0x0886B038u);
+    if (result == 0u) return;
+    ctx.gpr[5] = ctx.gpr[2];
+    if (ctx.gpr[2] == 0u) return;
+    ctx.gpr[4] = frame.at(0u);
+    call_here(rt, ctx, 0x08887074u);
+    const u32 owner = word(rt, self + 0xCu);
+    const u32 owner_obj = word(rt, owner + 0x30u);
+    const u32 method = word(rt, word(rt, owner_obj) + 0xCu);
+    ctx.gpr[4] = owner_obj;
+    ctx.gpr[5] = result;
+    ctx.gpr[6] = owner + 0x20u;
+    ctx.gpr[7] = frame.at(0u);
+    call_here(rt, ctx, method);
+    ctx.gpr[2] = 0x08CBF428u;
+    put(rt, frame.at(0u), ctx.gpr[2]);
+}
 // 0x088BA30C (a0 = 1 and a1 = 0xFFFF are required; v0 = 1, 0xFFFF, or the tail target's): a one-shot guard. Anything but a0 = 1 returns 1; a1 other than 0xFFFF
 // returns 0xFFFF. Otherwise the 64-bit counter at 0x08D75F48 / 0x08D75F4C is advanced, and when it becomes exactly (1, 0) the byte 0x08D75F50, if clear and
 // 0x08B6441C(0x08D75F50) answers non-zero, has the block at 0x08D75F5C set up (+0x18 = 0x1001, +0xC and +0x14 = 0x08D75F68, the other words 0) and released

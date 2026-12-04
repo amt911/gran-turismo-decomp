@@ -493,10 +493,132 @@ void func_08A9DEE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x08AA4A54 (a0 = the object, a1 = the kind, a2 = the slot): only for kind 1, unpacks the smart pointer 0x08AA4748
 // produces out of the slot's vtable+0xC result, converts it with 0x08A6D2D4 and releases the two temporaries, the
 // second through its deleting destructor when 0x08B60804 reports the last reference.
-void func_08AA4A54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); G[2] = 1u; put(rt, frame.at(0x18u), G[18]); G[18] = G[4]; put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); if (G[5] == G[2]) { G[17] = word(rt, G[6]); if (G[17] == 0u) { G[4] = 0x08CB2CD4u; call_here(rt, ctx, 0x08A5BB7Cu); } G[2] = word(rt, G[17]); G[16] = frame.at(4u); G[5] = G[17]; G[3] = word(rt, G[2] + 0xCu); G[4] = G[16]; G[17] = frame.at(8u); call_here(rt, ctx, G[3]); G[5] = G[16]; G[4] = G[17]; G[16] = frame.at(0xCu); call_here(rt, ctx, 0x08AA4748u); G[5] = G[17]; G[4] = G[16]; call_here(rt, ctx, 0x08A6D2D4u); G[5] = word(rt, frame.at(0xCu)); if (G[18] != G[16]) { G[4] = G[18]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = word(rt, frame.at(8u)); G[17] = 0x08D74FD0u; G[16] = G[4] - 0xCu; if (G[16] != G[17]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); G[4] = word(rt, frame.at(4u)); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(1u); call_here(rt, ctx, 0x08B8542Cu); G[4] = word(rt, frame.at(4u)); } } else { G[4] = word(rt, frame.at(4u)); } G[16] = G[4] - 0xCu; if (G[17] != G[16]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08B8542Cu); } } } G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
+void func_08AA4A54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    G[2] = 1u;
+    put(rt, frame.at(0x18u), G[18]);
+    const std::uint32_t object = G[4];
+    put(rt, frame.at(0x1Cu), G[31]);
+    put(rt, frame.at(0x14u), G[17]);
+    put(rt, frame.at(0x10u), G[16]);
+    if (G[5] == G[2]) {
+        const std::uint32_t pointer = word(rt, G[6]);
+        if (pointer == 0u) {
+            G[4] = 0x08CB2CD4u;
+            call_here(rt, ctx, 0x08A5BB7Cu);
+        }
+        G[2] = word(rt, pointer);
+        const std::uint32_t temp_a = frame.at(4u);
+        const std::uint32_t temp_b = frame.at(8u);
+        const std::uint32_t temp_c = frame.at(0xCu);
+        G[4] = temp_a;
+        G[5] = pointer;
+        call_here(rt, ctx, word(rt, G[2] + 0xCu));
+        G[4] = temp_b;
+        G[5] = temp_a;
+        call_here(rt, ctx, 0x08AA4748u);
+        G[4] = temp_c;
+        G[5] = temp_b;
+        call_here(rt, ctx, 0x08A6D2D4u);
+        if (object != temp_c) {
+            G[4] = object;
+            G[5] = word(rt, temp_c);
+            call_here(rt, ctx, 0x08A5BAD8u);
+        }
+        G[4] = temp_c;
+        call_here(rt, ctx, 0x08A5B9ECu);
+
+        // Release the block behind temp_b, then the one behind temp_a. A block whose header (pointer - 0xC) is the
+        // static empty block 0x08D74FD0 is skipped; otherwise 0x08B60804 decides whether to run the deleting dtor.
+        const std::uint32_t empty = 0x08D74FD0u;
+        const std::uint32_t first = word(rt, temp_b);
+        if (first - 0xCu != empty) {
+            G[4] = first - 4u;
+            G[5] = 0xFFFFFFFFu;
+            call_here(rt, ctx, 0x08B60804u);
+            if (static_cast<std::int32_t>(G[2]) <= 0) {
+                G[4] = first - 0xCu;
+                G[5] = frame.at(1u);
+                call_here(rt, ctx, 0x08B8542Cu);
+            }
+        }
+        const std::uint32_t second = word(rt, temp_a);
+        if (second - 0xCu != empty) {
+            G[4] = second - 4u;
+            G[5] = 0xFFFFFFFFu;
+            call_here(rt, ctx, 0x08B60804u);
+            if (static_cast<std::int32_t>(G[2]) <= 0) {
+                G[4] = second - 0xCu;
+                G[5] = frame.at(0u);
+                call_here(rt, ctx, 0x08B8542Cu);
+            }
+        }
+    }
+}
 // 0x08AA4B5C (a0 = the object, a1 = the kind, a2 = the slot): the same kind-1 unpacking as 0x08AA4A54 but with the
 // 0x08AA4850 conversion step, kept separate because the original emits its own copy of the sequence.
-void func_08AA4B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); G[2] = 1u; put(rt, frame.at(0x18u), G[18]); G[18] = G[4]; put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); if (G[5] == G[2]) { G[17] = word(rt, G[6]); if (G[17] == 0u) { G[4] = 0x08CB2CD4u; call_here(rt, ctx, 0x08A5BB7Cu); } G[2] = word(rt, G[17]); G[16] = frame.at(4u); G[5] = G[17]; G[3] = word(rt, G[2] + 0xCu); G[4] = G[16]; G[17] = frame.at(8u); call_here(rt, ctx, G[3]); G[5] = G[16]; G[4] = G[17]; G[16] = frame.at(0xCu); call_here(rt, ctx, 0x08AA4850u); G[5] = G[17]; G[4] = G[16]; call_here(rt, ctx, 0x08A6D2D4u); G[5] = word(rt, frame.at(0xCu)); if (G[18] != G[16]) { G[4] = G[18]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = word(rt, frame.at(8u)); G[17] = 0x08D74FD0u; G[16] = G[4] - 0xCu; if (G[16] != G[17]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); G[4] = word(rt, frame.at(4u)); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(1u); call_here(rt, ctx, 0x08B8542Cu); G[4] = word(rt, frame.at(4u)); } } else { G[4] = word(rt, frame.at(4u)); } G[16] = G[4] - 0xCu; if (G[17] != G[16]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08B8542Cu); } } } G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
+void func_08AA4B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    G[2] = 1u;
+    put(rt, frame.at(0x18u), G[18]);
+    const std::uint32_t object = G[4];
+    put(rt, frame.at(0x1Cu), G[31]);
+    put(rt, frame.at(0x14u), G[17]);
+    put(rt, frame.at(0x10u), G[16]);
+    if (G[5] == G[2]) {
+        const std::uint32_t pointer = word(rt, G[6]);
+        if (pointer == 0u) {
+            G[4] = 0x08CB2CD4u;
+            call_here(rt, ctx, 0x08A5BB7Cu);
+        }
+        G[2] = word(rt, pointer);
+        const std::uint32_t temp_a = frame.at(4u);
+        const std::uint32_t temp_b = frame.at(8u);
+        const std::uint32_t temp_c = frame.at(0xCu);
+        G[4] = temp_a;
+        G[5] = pointer;
+        call_here(rt, ctx, word(rt, G[2] + 0xCu));
+        G[4] = temp_b;
+        G[5] = temp_a;
+        call_here(rt, ctx, 0x08AA4850u);
+        G[4] = temp_c;
+        G[5] = temp_b;
+        call_here(rt, ctx, 0x08A6D2D4u);
+        if (object != temp_c) {
+            G[4] = object;
+            G[5] = word(rt, temp_c);
+            call_here(rt, ctx, 0x08A5BAD8u);
+        }
+        G[4] = temp_c;
+        call_here(rt, ctx, 0x08A5B9ECu);
+
+        // Release the block behind temp_b, then the one behind temp_a. A block whose header (pointer - 0xC) is the
+        // static empty block 0x08D74FD0 is skipped; otherwise 0x08B60804 decides whether to run the deleting dtor.
+        const std::uint32_t empty = 0x08D74FD0u;
+        const std::uint32_t first = word(rt, temp_b);
+        if (first - 0xCu != empty) {
+            G[4] = first - 4u;
+            G[5] = 0xFFFFFFFFu;
+            call_here(rt, ctx, 0x08B60804u);
+            if (static_cast<std::int32_t>(G[2]) <= 0) {
+                G[4] = first - 0xCu;
+                G[5] = frame.at(1u);
+                call_here(rt, ctx, 0x08B8542Cu);
+            }
+        }
+        const std::uint32_t second = word(rt, temp_a);
+        if (second - 0xCu != empty) {
+            G[4] = second - 4u;
+            G[5] = 0xFFFFFFFFu;
+            call_here(rt, ctx, 0x08B60804u);
+            if (static_cast<std::int32_t>(G[2]) <= 0) {
+                G[4] = second - 0xCu;
+                G[5] = frame.at(0u);
+                call_here(rt, ctx, 0x08B8542Cu);
+            }
+        }
+    }
+}
 void func_08B51400(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); auto& F = ctx.fpr; F[4] = float_at(rt, frame.at(0x10u)); F[10] = float_at(rt, frame.at(0x18u)); F[5] = float_at(rt, frame.at(0x1Cu)); F[9] = float_at(rt, frame.at(0x28u)); F[3] = float_at(rt, frame.at(0x2Cu)); put_float(rt, frame.at(8u), F[22]); F[7] = psp_mul(F[13], F[4]); F[1] = psp_mul(F[9], F[19]); F[22] = float_at(rt, frame.at(0x14u)); put_float(rt, frame.at(0xCu), F[23]); F[0] = psp_mul(F[12], F[17]); F[23] = psp_mul(F[16], F[13]); put_float(rt, frame.at(0u), F[20]); F[8] = psp_mul(F[10], F[3]); F[20] = psp_mul(F[9], F[5]); F[6] = psp_mul(F[12], F[22]); F[2] = psp_mul(F[3], F[18]); F[11] = float_at(rt, frame.at(0x24u)); put_float(rt, frame.at(4u), F[21]); F[0] = F[0] - F[23]; F[2] = F[2] - F[1]; F[21] = float_at(rt, frame.at(0x20u)); F[1] = psp_mul(F[5], F[18]); F[8] = F[8] - F[20]; F[6] = F[6] - F[7]; F[13] = psp_mul(F[13], F[21]); F[7] = psp_mul(F[10], F[19]); F[12] = psp_mul(F[12], F[11]); F[6] = psp_mul(F[6], F[2]); F[0] = psp_mul(F[0], F[8]); F[2] = psp_mul(F[16], F[22]); F[1] = F[1] - F[7]; F[12] = F[12] - F[13]; F[7] = psp_mul(F[17], F[4]); F[3] = psp_mul(F[3], F[14]); F[9] = psp_mul(F[9], F[15]); F[17] = psp_mul(F[17], F[21]); F[0] = F[0] - F[6]; F[12] = psp_mul(F[12], F[1]); F[3] = F[3] - F[9]; F[2] = F[2] - F[7]; F[16] = psp_mul(F[16], F[11]); F[5] = psp_mul(F[5], F[14]); F[10] = psp_mul(F[10], F[15]); F[22] = psp_mul(F[22], F[21]); F[0] = F[0] + F[12]; F[2] = psp_mul(F[2], F[3]); F[16] = F[16] - F[17]; F[5] = F[5] - F[10]; F[4] = psp_mul(F[4], F[11]); F[19] = psp_mul(F[19], F[14]); F[18] = psp_mul(F[18], F[15]); F[0] = F[0] + F[2]; F[4] = F[4] - F[22]; F[16] = psp_mul(F[16], F[5]); F[19] = F[19] - F[18]; F[23] = float_at(rt, frame.at(0xCu)); F[22] = float_at(rt, frame.at(8u)); F[0] = F[0] - F[16]; F[4] = psp_mul(F[4], F[19]); F[21] = float_at(rt, frame.at(4u)); F[20] = float_at(rt, frame.at(0u)); F[0] = F[0] + F[4]; } } }
 // 0x08AEC6F8 (a0 = the object): after 0x08AEC800, reads the object's code word at +0x30 (0x1000 or 0x1001) and, when the
 // matching counter at 0x08D41AD0+0x48C/0x488 is below its limit at +0x484/+0x480, stores the 0x08C7AB48 result at +0x34,

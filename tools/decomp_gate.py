@@ -404,12 +404,13 @@ def _clock_env(route: str) -> str:
     return f"GT_FIXED_CLOCK={match.group(1)} " if match else ""
 
 
-def route_shell(binary: Path, kind: str, tag: str, logs: Path) -> str:
-    """One bash line running the routes in parallel, each logging its report and exit code, at most MAX_PARALLEL_ROUTES
-    at a time and the longest first (both gates: twelve fast routes at once passed the slice's MemoryHigh and all
-    stalled to their timeout, 2026-10-23)."""
+def route_shell(binary: Path, kind: str, tag: str, logs: Path,
+                routes: Sequence[tuple[str, int]] | None = None) -> str:
+    """One bash line running the routes (default: all of `kind`) in parallel, each logging its report and exit code, at
+    most MAX_PARALLEL_ROUTES at a time and the longest first (both gates: twelve fast routes at once passed the slice's
+    MemoryHigh and all stalled to their timeout, 2026-10-23)."""
     parts = []
-    routes = sorted(ROUTES[kind], key=lambda item: -item[1])  # bash `wait -n` keeps MAX_PARALLEL_ROUTES alive
+    routes = sorted(ROUTES[kind] if routes is None else routes, key=lambda item: -item[1])  # `wait -n` keeps the slots
     for route, seconds in routes:
         parts.append(f"while [ $(jobs -rp | wc -l) -ge {MAX_PARALLEL_ROUTES} ]; do wait -n; done;")
         log = logs / f"gt_diff_{tag}_{route}"
@@ -490,12 +491,46 @@ def heavy(command: Sequence[str], realtime: bool = False) -> list[str]:
     return ["systemd-run", "--user", "--scope", "--quiet", f"--slice={SLICE}", *weight, "--", *command]
 
 
-def route_command(binary: Path, kind: str, tag: str, logs: Path) -> list[str]:
-    """The routes of a gate as one heavy command. With GT_GATE_CPU_LOCK=<what> they run under tools/cpu_lock.sh (the
-    real-time part only: the recomp and the build before them never hold the shared CPU lock - AGENTS.md)."""
-    command = heavy(["bash", "-c", route_shell(binary, kind, tag, logs)], realtime=True)
+# tools/cpu_lock.sh ends a hold at 30 min (timeout 1800). A gate's routes under the lock are split into holds planned to
+# fit with the routes HOLD_SLOWDOWN times slower than their nominal length: on a helper one hold ran past 30 min and its
+# last routes were killed with no exit code (verdict 1380 took 1.7x, 2026-12-04). GT_GATE_SLOWDOWN overrides.
+HOLD_SECONDS = 1800
+HOLD_SLOWDOWN = float(os.environ.get("GT_GATE_SLOWDOWN", "2"))
+
+
+def makespan(routes: Sequence[tuple[str, int]], slots: int) -> int:
+    """How long `routes` take on `slots` parallel slots, longest first, each starting on the first free slot (what
+    route_shell's `wait -n` does)."""
+    free = [0] * max(1, slots)
+    for _, seconds in sorted(routes, key=lambda item: -item[1]):
+        free.sort()
+        free[0] += seconds
+    return max(free) if routes else 0
+
+
+def lock_holds(routes: Sequence[tuple[str, int]], slots: int, budget: float) -> list[list[tuple[str, int]]]:
+    """The routes in holds, longest first: each hold takes routes while its makespan stays within `budget`. A route
+    longer than the budget on its own is a hold of its own."""
+    holds: list[list[tuple[str, int]]] = []
+    for route in sorted(routes, key=lambda item: -item[1]):
+        if holds and makespan([*holds[-1], route], slots) <= budget:
+            holds[-1].append(route)
+        else:
+            holds.append([route])
+    return holds
+
+
+def route_commands(binary: Path, kind: str, tag: str, logs: Path) -> list[list[str]]:
+    """The routes of a gate as heavy commands run one after another. With GT_GATE_CPU_LOCK=<what> each runs under
+    tools/cpu_lock.sh (the real-time part only: the recomp and the build before them never hold the shared CPU lock -
+    AGENTS.md), and the real-time routes are split into holds that fit its 30 minutes. The synthetic routes stay
+    together: they are CPU-bound, not paced."""
     what = os.environ.get("GT_GATE_CPU_LOCK")
-    return ["tools/cpu_lock.sh", what, *command] if what else command
+    if not what or kind == "synth":
+        command = heavy(["bash", "-c", route_shell(binary, kind, tag, logs)], realtime=True)
+        return [["tools/cpu_lock.sh", what, *command] if what else command]
+    return [["tools/cpu_lock.sh", what, *heavy(["bash", "-c", route_shell(binary, kind, tag, logs, hold)], realtime=True)]
+            for hold in lock_holds(ROUTES[kind], MAX_PARALLEL_ROUTES, HOLD_SECONDS / HOLD_SLOWDOWN)]
 
 
 class HeavySlot:
@@ -702,7 +737,8 @@ def _gate_steps(kind: str, tag: str, env: dict[str, str] | None,  # pragma: no c
     if build.returncode != 0:
         print("\n".join(line for line in build.stdout.splitlines() if "error" in line)[:2000] or "build failed")
         return 2
-    subprocess.run(route_command(Path("build/gt_native"), kind, tag, Path("recomp/analysis")), env=env)
+    for command in route_commands(Path("build/gt_native"), kind, tag, Path("recomp/analysis")):
+        subprocess.run(command, env=env)
     return _report(tag, check_floor=kind == "full" and env is None, raise_floor_after=raise_floor_after, kind=kind)
 
 
