@@ -569,7 +569,43 @@ void func_08AD77F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08AF4CEC (a0 = self, a1 = object): the object's virtual +0xC fills a 0x20-byte buffer at frame + 0x20; 0x08B507B8(buffer) runs; the
 // object's virtual +0x10 gives a float (f12). Eight floats are copied from frame + 0x40..0x5C to frame + 0..0x1C, 0x08B4A6A0(frame)
 // and 0x08B4A8D4(frame + 0x10, frame + 0x10, frame) run, and self's three floats are set from frame + 0x10..0x18. v0 = self.
-void func_08AF4CEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x70u); put(rt, frame.at(0x6Cu), G[31]); put(rt, frame.at(0x68u), G[18]); put(rt, frame.at(0x64u), G[17]); put(rt, frame.at(0x60u), G[16]); G[18] = G[4]; G[17] = frame.at(0x20u); G[4] = G[17]; G[3] = word(rt, G[5]); G[2] = word(rt, G[3] + 0xCu); G[16] = G[5]; call_here(rt, ctx, G[2]); G[4] = G[17]; call_here(rt, ctx, 0x08B507B8u); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x10u); G[4] = G[16]; call_here(rt, ctx, G[2]); ctx.fpr[12] = ctx.fpr[0]; G[4] = frame.at(0u); ctx.fpr[1] = float_at(rt, frame.at(0x44u)); ctx.fpr[0] = float_at(rt, frame.at(0x40u)); put_float(rt, frame.at(0x4u), ctx.fpr[1]); put_float(rt, frame.at(0u), ctx.fpr[0]); ctx.fpr[1] = float_at(rt, frame.at(0x4Cu)); ctx.fpr[0] = float_at(rt, frame.at(0x48u)); put_float(rt, frame.at(0xCu), ctx.fpr[1]); put_float(rt, frame.at(0x8u), ctx.fpr[0]); ctx.fpr[1] = float_at(rt, frame.at(0x54u)); ctx.fpr[0] = float_at(rt, frame.at(0x50u)); put_float(rt, frame.at(0x14u), ctx.fpr[1]); put_float(rt, frame.at(0x10u), ctx.fpr[0]); ctx.fpr[1] = float_at(rt, frame.at(0x5Cu)); ctx.fpr[0] = float_at(rt, frame.at(0x58u)); put_float(rt, frame.at(0x1Cu), ctx.fpr[1]); put_float(rt, frame.at(0x18u), ctx.fpr[0]); call_here(rt, ctx, 0x08B4A6A0u); G[4] = frame.at(0x10u); G[6] = frame.at(0u); G[5] = G[4]; call_here(rt, ctx, 0x08B4A8D4u); ctx.fpr[2] = float_at(rt, frame.at(0x18u)); ctx.fpr[1] = float_at(rt, frame.at(0x10u)); ctx.fpr[0] = float_at(rt, frame.at(0x14u)); put_float(rt, G[18] + 8u, ctx.fpr[2]); G[2] = G[18]; put_float(rt, G[18] + 4u, ctx.fpr[0]); put_float(rt, G[18], ctx.fpr[1]); G[18] = word(rt, frame.at(0x68u)); G[17] = word(rt, frame.at(0x64u)); G[16] = word(rt, frame.at(0x60u)); } }
+void func_08AF4CEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x70u);
+    SavedRegisters saved(rt, ctx, frame, {{31, 0x6Cu}, {18, 0x68u}, {17, 0x64u}, {16, 0x60u}});
+    const u32 self = ctx.gpr[4];
+    const u32 object = ctx.gpr[5];
+    const u32 buffer = frame.at(0x20u);
+    ctx.gpr[4] = buffer;
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
+    call_set(rt, ctx, ctx.gpr[2], {buffer});
+    ctx.gpr[4] = buffer;
+    call_here(rt, ctx, 0x08B507B8u);
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x10u);
+    call_set(rt, ctx, ctx.gpr[2], {object});
+    ctx.fpr[12] = ctx.fpr[0];
+    // Four pairs: frame + 0x40.. copied to frame + 0.. through f0 and f1 (the asm's scratch registers).
+    for (u32 pair = 0; pair < 4u; ++pair) {
+        ctx.fpr[0] = float_at(rt, frame.at(0x40u + 8u * pair));
+        ctx.fpr[1] = float_at(rt, frame.at(0x44u + 8u * pair));
+        put_float(rt, frame.at(8u * pair), ctx.fpr[0]);
+        put_float(rt, frame.at(4u + 8u * pair), ctx.fpr[1]);
+    }
+    ctx.gpr[4] = frame.at(0u);
+    call_here(rt, ctx, 0x08B4A6A0u);
+    ctx.gpr[4] = frame.at(0x10u);
+    ctx.gpr[6] = frame.at(0u);
+    ctx.gpr[5] = ctx.gpr[4];
+    call_here(rt, ctx, 0x08B4A8D4u);
+    ctx.fpr[2] = float_at(rt, frame.at(0x18u));
+    ctx.fpr[1] = float_at(rt, frame.at(0x10u));
+    ctx.fpr[0] = float_at(rt, frame.at(0x14u));
+    put_float(rt, self + 8u, ctx.fpr[2]);
+    ctx.gpr[2] = self;
+    put_float(rt, self + 4u, ctx.fpr[0]);
+    put_float(rt, self, ctx.fpr[1]);
+}
 // 0x08B09C78 (a0 = the object, a1 = a second key; v0 = 1 when the change was accepted, 0 otherwise): with 0x08B344E0(0x08D473C0) holding a
 // lock, the object's word +0xD4 block's byte +0x29 set asks 0x08B09530 twice (the block and the key): when both answer the same, the
 // block's byte +0x28 is cleared, 0x08B3457C(0x08D473C0) releases the lock and v0 = 1. Otherwise, with +0x29 still set the lock is only
