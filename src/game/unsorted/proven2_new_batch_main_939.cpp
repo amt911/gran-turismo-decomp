@@ -11,7 +11,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_939 {
+namespace new_batch_main_939_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -271,9 +271,9 @@ void func_08B87CAC(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08856CB0: the same chain as 0x08851390 with the assert message at 0x08C9E188.
 
-} // namespace new_batch_main_939
+} // namespace new_batch_main_939_p2
 } // namespace gt::game
 
-#define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939::name, gt::ReturnKind::kind)
+#define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p2::name, gt::ReturnKind::kind)
 NEW939(0x089BFEF0u, func_089BFEF0, Word);
 NEW939(0x08B87CACu, func_08B87CAC, Word);

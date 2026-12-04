@@ -9,7 +9,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_550 {
+namespace new_batch_main_550_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -241,8 +241,8 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // pointer, so the caller's word stays as the asm leaves it.
 
 } // namespace
-} // namespace new_batch_main_550
+} // namespace new_batch_main_550_p2
 } // namespace gt::game
 
-#define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550::name, gt::ReturnKind::kind)
+#define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p2::name, gt::ReturnKind::kind)
 NEWMAIN550(0x08C26414u, func_08C26414, Word);

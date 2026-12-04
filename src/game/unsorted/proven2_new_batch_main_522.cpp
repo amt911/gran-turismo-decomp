@@ -10,7 +10,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_522 {
+namespace new_batch_main_522_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -134,10 +134,10 @@ void func_08ACAC0C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08ACBBA8 (a0 = object): lock object + 0xA8, 0x08C7B1E8 asks for a value, unlock; v0 = the negation of its sign bit.
 
 } // namespace
-} // namespace new_batch_main_522
+} // namespace new_batch_main_522_p2
 } // namespace gt::game
 
-#define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522::name, gt::ReturnKind::kind)
+#define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522_p2::name, gt::ReturnKind::kind)
 NEW522(0x089B1CC8u, func_089B1CC8, Word);
 NEW522(0x08ACAC0Cu, func_08ACAC0C, Word);
 NEW522(0x08B32598u, func_08B32598, Word);

@@ -22,7 +22,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_172 {
+namespace new_batch_main_172_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -197,10 +197,10 @@ void func_08999AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // object itself is returned.
 
 } // namespace
-} // namespace new_batch_main_172
+} // namespace new_batch_main_172_p2
 } // namespace gt::game
 
-#define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172::name, gt::ReturnKind::kind)
+#define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172_p2::name, gt::ReturnKind::kind)
 NEW172(0x08A21A4Cu, func_08A21A4C, Word);
 NEW172(0x08ABCE2Cu, func_08ABCE2C, Word);
 NEW172(0x08999AD4u, func_08999AD4, Word);

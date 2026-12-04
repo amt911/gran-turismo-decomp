@@ -23,7 +23,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_170 {
+namespace new_batch_main_170_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -172,8 +172,8 @@ void func_08ACFFC4(Runtime &rt, AllegrexContext &ctx) { store_vtable_then_jump(r
 // 0x08ACC8D8: 0x08ACC704(*a0, 1, a1, 0, a2) — the same call with the mode set and the fourth argument cleared.
 
 } // namespace
-} // namespace new_batch_main_170
+} // namespace new_batch_main_170_p2
 } // namespace gt::game
 
-#define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170::name, gt::ReturnKind::kind)
+#define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170_p2::name, gt::ReturnKind::kind)
 NEW_MAIN170(0x08ACFFC4u, func_08ACFFC4, Word);

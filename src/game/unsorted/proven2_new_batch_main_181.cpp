@@ -19,7 +19,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_181 {
+namespace new_batch_main_181_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -292,10 +292,10 @@ void func_08B641D0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08D721B8u;
 }
 } // namespace
-} // namespace new_batch_main_181
+} // namespace new_batch_main_181_p2
 } // namespace gt::game
 
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
-#define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181::name, gt::ReturnKind::kind)
+#define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p2::name, gt::ReturnKind::kind)
 MAIN181(0x08B641D0u, func_08B641D0, Word);

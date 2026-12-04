@@ -17,7 +17,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_938 {
+namespace new_batch_main_938_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -231,8 +231,8 @@ void func_089F2B20(Runtime &rt, AllegrexContext &ctx) {
 // left a node, node[a2]'s own link) takes the displaced entry and node[a2].link takes the walked-out one. v0 = a2.
 
 } // namespace
-} // namespace new_batch_main_938
+} // namespace new_batch_main_938_p2
 } // namespace gt::game
 
-#define NEW938(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_938::name, gt::ReturnKind::kind)
+#define NEW938(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_938_p2::name, gt::ReturnKind::kind)
 NEW938(0x089F2B20u, func_089F2B20, Word);

@@ -19,7 +19,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_530 {
+namespace new_batch_main_530_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -139,10 +139,10 @@ void func_08AB08A8(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0
 void func_08AB1FD0(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x44u, FieldKind::UnsignedByte, CompareOp::Equal, 0x08CB3AF0u, 0x08A97A6Cu); }
 
 } // namespace
-} // namespace new_batch_main_530
+} // namespace new_batch_main_530_p2
 } // namespace gt::game
 
-#define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530::name, gt::ReturnKind::kind)
+#define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530_p2::name, gt::ReturnKind::kind)
 NEW530(0x08AB08A8u, func_08AB08A8, Word);
 NEW530(0x08AB1FD0u, func_08AB1FD0, Word);
 NEW530(0x08AEFF5Cu, func_08AEFF5C, Word);

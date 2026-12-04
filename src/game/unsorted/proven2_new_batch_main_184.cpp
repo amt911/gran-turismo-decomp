@@ -24,7 +24,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_184 {
+namespace new_batch_main_184_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -163,8 +163,8 @@ void func_08A13E70(Runtime &rt, AllegrexContext &ctx) { construct_with_shared_re
 // --- the conditional copy assignments, one per accessor ---
 
 } // namespace
-} // namespace new_batch_main_184
+} // namespace new_batch_main_184_p2
 } // namespace gt::game
 
-#define MAIN184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_184::name, gt::ReturnKind::kind)
+#define MAIN184(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_184_p2::name, gt::ReturnKind::kind)
 MAIN184(0x08A13E70u, func_08A13E70, Word);

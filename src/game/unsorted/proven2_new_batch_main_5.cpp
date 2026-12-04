@@ -35,7 +35,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_5 {
+namespace new_batch_main_5_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -380,10 +380,10 @@ void func_08A704C8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ct
 // byte go to +0, +4 and +8 of this.
 
 } // namespace
-} // namespace new_batch_main_5
+} // namespace new_batch_main_5_p2
 } // namespace gt::game
 
-#define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5::name, gt::ReturnKind::kind)
+#define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p2::name, gt::ReturnKind::kind)
 NEW5(0x089897D0u, func_089897D0, Word);
 NEW5(0x089BFDA0u, func_089BFDA0, Word);
 NEW5(0x08A704C8u, func_08A704C8, Word);

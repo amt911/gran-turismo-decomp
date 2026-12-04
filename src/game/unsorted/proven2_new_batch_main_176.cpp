@@ -22,7 +22,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_176 {
+namespace new_batch_main_176_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -285,8 +285,8 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 // at +0xD18..+0xD24 are ORed in pairs (v0 = the first pair, v1 = the second). No frame.
 
 } // namespace
-} // namespace new_batch_main_176
+} // namespace new_batch_main_176_p2
 } // namespace gt::game
 
-#define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176::name, gt::ReturnKind::kind)
+#define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p2::name, gt::ReturnKind::kind)
 NEW176(0x0892BC00u, func_0892BC00, Word);

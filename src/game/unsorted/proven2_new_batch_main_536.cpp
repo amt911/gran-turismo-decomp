@@ -10,7 +10,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_536 {
+namespace new_batch_main_536_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -280,8 +280,8 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 
 
 } // namespace
-} // namespace new_batch_main_536
+} // namespace new_batch_main_536_p2
 } // namespace gt::game
 
-#define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536::name, gt::ReturnKind::kind)
+#define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p2::name, gt::ReturnKind::kind)
 NEW536(0x088B276Cu, func_088B276C, Word);

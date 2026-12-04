@@ -13,7 +13,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_964 {
+namespace new_batch_main_964_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -252,10 +252,10 @@ void set_three_halves(Runtime &rt, AllegrexContext &ctx, unsigned slot) {
 }
 
 } // namespace
-} // namespace new_batch_main_964
+} // namespace new_batch_main_964_p2
 } // namespace gt::game
 
-#define NEW964(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_964::name, gt::ReturnKind::kind)
+#define NEW964(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_964_p2::name, gt::ReturnKind::kind)
 NEW964(0x08C038E4u, func_08C038E4, Word);
 NEW964(0x08C06220u, func_08C06220, Word);
 NEW964(0x08C07C6Cu, func_08C07C6C, Word);

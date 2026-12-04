@@ -1,11 +1,11 @@
 // New batch main 178 (main session): the thirty functions of the two reported-object families that the earlier batch
-// (new_batch_main_7 / hot_batch_197) had to leave unregistered — "no comparable synthetic case yet". They were
+// (new_batch_main_7_p2 / hot_batch_197) had to leave unregistered — "no comparable synthetic case yet". They were
 // unreachable by every real route, and the synthetic generator's random pointers made the original fault before any
 // comparison, so neither a route nor a synthetic case could prove them. This batch is the same code rewritten with the
 // input shapes the generator needs (listed at the bottom), which is what makes a case comparable at all.
 //
 // Both families were decoded instruction by instruction from `tools/disasm` against the landed, gate-passing members of
-// the same families (new_batch_main_7.cpp), so the helper below is the accepted shape and only the per-function columns
+// the same families (new_batch_main_7_p2.cpp), so the helper below is the accepted shape and only the per-function columns
 // (constructor, message, report call, field, slot, operator) come from each function's own words.
 //  - the *reporters* (10): a constructor fills a 0x20-byte stack temporary, its object is read from that slot (a null
 //    object first goes through 0x08A5BB7C with the function's message), one build call reports a value read from the
@@ -25,7 +25,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_178 {
+namespace new_batch_main_178_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -201,10 +201,10 @@ void func_08A86748(Runtime &rt, AllegrexContext &ctx) {
 //   0x08AB0488 reg:a3=struct:16 field:+0x0=ptr   # slot 0x48
 //   0x08AB0508 reg:a3=struct:16 field:+0x0=ptr   # slot 0x48
 } // namespace
-} // namespace new_batch_main_178
+} // namespace new_batch_main_178_p2
 } // namespace gt::game
 
-#define NEWMAIN178(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_178::name, gt::ReturnKind::kind)
+#define NEWMAIN178(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_178_p2::name, gt::ReturnKind::kind)
 NEWMAIN178(0x08A611C0u, func_08A611C0, Word);
 NEWMAIN178(0x08A5FCE8u, func_08A5FCE8, Word);
 NEWMAIN178(0x08A86748u, func_08A86748, Word);

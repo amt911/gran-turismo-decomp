@@ -20,7 +20,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_183 {
+namespace new_batch_main_183_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -276,8 +276,8 @@ void func_0897BB68(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B4A430(-+0x08, +0x00). Nothing writes v0.
 
 }  // namespace
-}  // namespace new_batch_main_183
+}  // namespace new_batch_main_183_p2
 }  // namespace gt::game
 
-#define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183::name, gt::ReturnKind::kind)
+#define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183_p2::name, gt::ReturnKind::kind)
 NEW183(0x0897BB68u, func_0897BB68, Word);

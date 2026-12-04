@@ -29,7 +29,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_171 {
+namespace new_batch_main_171_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -139,8 +139,8 @@ void func_08AFA6AC(Runtime &rt, AllegrexContext &ctx) {
 // its upper three bytes cleared by `ins`, then 0x08A75D04(object + 8, a1).
 
 } // namespace
-} // namespace new_batch_main_171
+} // namespace new_batch_main_171_p2
 } // namespace gt::game
 
-#define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171::name, gt::ReturnKind::kind)
+#define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171_p2::name, gt::ReturnKind::kind)
 MAIN171(0x08AFA6ACu, func_08AFA6AC, Word);

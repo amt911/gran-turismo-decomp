@@ -13,7 +13,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_56 {
+namespace new_batch_main_56_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -466,8 +466,8 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // 0x08B28DC4(+0x164); ends with a tail call 0x08B0C808(this + 0x40).
 
 } // namespace
-} // namespace new_batch_main_56
+} // namespace new_batch_main_56_p2
 } // namespace gt::game
 
-#define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56::name, gt::ReturnKind::kind)
+#define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p2::name, gt::ReturnKind::kind)
 NEW_MAIN56(0x08B126BCu, func_08B126BC, DoubleWord);

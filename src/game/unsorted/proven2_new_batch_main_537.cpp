@@ -15,7 +15,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_537 {
+namespace new_batch_main_537_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -291,8 +291,8 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 
 } // namespace
-} // namespace new_batch_main_537
+} // namespace new_batch_main_537_p2
 } // namespace gt::game
 
-#define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537::name, gt::ReturnKind::kind)
+#define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p2::name, gt::ReturnKind::kind)
 NEW537(0x08B471FCu, func_08B471FC, Word);

@@ -11,7 +11,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_1616 {
+namespace new_batch_main_1616_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -153,9 +153,9 @@ void func_089AB444(Runtime &rt, AllegrexContext &ctx) {
 // self+0x18 = a2, +0x1C = a3, +0x20 = t0 (half), +0x22 = 0 (half).
 
 } // namespace
-} // namespace new_batch_main_1616
+} // namespace new_batch_main_1616_p2
 } // namespace gt::game
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
-#define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616::name, gt::ReturnKind::kind)
+#define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p2::name, gt::ReturnKind::kind)
 NEWM1616(0x089AB444u, func_089AB444, Word);

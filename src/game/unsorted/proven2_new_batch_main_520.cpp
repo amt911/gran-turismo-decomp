@@ -12,7 +12,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_520 {
+namespace new_batch_main_520_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -157,8 +157,8 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
 }
 
 } // namespace
-} // namespace new_batch_main_520
+} // namespace new_batch_main_520_p2
 } // namespace gt::game
 
-#define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520::name, gt::ReturnKind::kind)
+#define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p2::name, gt::ReturnKind::kind)
 NEW520(0x08AA643Cu, func_08AA643C, Word);

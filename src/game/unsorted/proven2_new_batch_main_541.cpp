@@ -10,7 +10,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_541 {
+namespace new_batch_main_541_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -170,7 +170,7 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 
 } // namespace
 
-#define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541::name, gt::ReturnKind::kind)
+#define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p2::name, gt::ReturnKind::kind)
 NEW541(0x08A083F0u, func_08A083F0, Void);
-} // namespace new_batch_main_541
+} // namespace new_batch_main_541_p2
 } // namespace gt::game

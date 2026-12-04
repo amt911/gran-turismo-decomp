@@ -1,5 +1,5 @@
 // Main-session batch 173: functions an earlier draft left unverified because the synthetic generator had no useful
-// inputs for them (hot_leaves 0x08AD0900 / 0x08ACB500, hot_batch_135 / 148 / 153, hot_batch_108, new_batch_main_4 and
+// inputs for them (hot_leaves 0x08AD0900 / 0x08ACB500, hot_batch_135 / 148 / 153, hot_batch_108, new_batch_main_4_p2 and
 // the 0x08B843xx/0x08B32950 shapes). Structured C from `tools.disasm`. These are two- and three-line wrappers plus a
 // handful of constructors/setters:
 //   * constructors that store a vtable, call two member constructors and store the final vtable;
@@ -18,7 +18,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_173 {
+namespace new_batch_main_173_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -125,8 +125,8 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 }
 
 } // namespace
-} // namespace new_batch_main_173
+} // namespace new_batch_main_173_p2
 } // namespace gt::game
 
-#define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173::name, gt::ReturnKind::kind)
+#define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p2::name, gt::ReturnKind::kind)
 NEWMAIN173(0x08B32950u, func_08B32950, Word);

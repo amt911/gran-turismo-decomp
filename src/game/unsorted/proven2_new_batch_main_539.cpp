@@ -9,7 +9,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_539 {
+namespace new_batch_main_539_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -191,8 +191,8 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 
 
 } // namespace
-} // namespace new_batch_main_539
+} // namespace new_batch_main_539_p2
 } // namespace gt::game
 
-#define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539::name, gt::ReturnKind::kind)
+#define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p2::name, gt::ReturnKind::kind)
 NEW539(0x08A835B0u, func_08A835B0, Word);

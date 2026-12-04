@@ -19,7 +19,7 @@
 #include <utility>
 
 namespace gt::game {
-namespace new_batch_main_190 {
+namespace new_batch_main_190_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -237,8 +237,8 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 // 0x0897BC08 on the first lookup and its release. v0 = that release.
 
 } // namespace
-} // namespace new_batch_main_190
+} // namespace new_batch_main_190_p2
 } // namespace gt::game
 
-#define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190::name, gt::ReturnKind::kind)
+#define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p2::name, gt::ReturnKind::kind)
 NEW190(0x088562A8u, func_088562A8, Word);

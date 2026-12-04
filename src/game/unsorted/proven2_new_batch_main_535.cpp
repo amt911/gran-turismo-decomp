@@ -12,7 +12,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_535 {
+namespace new_batch_main_535_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -215,8 +215,8 @@ void func_08937BFC(Runtime &rt, AllegrexContext &ctx) { copy_record_pair(rt, ctx
 // method at +0x50, handed to the builder at sp.
 
 } // namespace
-} // namespace new_batch_main_535
+} // namespace new_batch_main_535_p2
 } // namespace gt::game
 
-#define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535::name, gt::ReturnKind::kind)
+#define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p2::name, gt::ReturnKind::kind)
 NEW535(0x08937BFCu, func_08937BFC, Word);

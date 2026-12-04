@@ -22,7 +22,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_177 {
+namespace new_batch_main_177_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -277,9 +277,9 @@ void func_089C3A14(Runtime &rt, AllegrexContext &ctx) {
 // always, unless it is 2 and one of the bytes at +0x40 and +0x41 is set — and v0 = 1 only when it was stored; unlock
 // with 0x08B34B24.
 } // namespace
-} // namespace new_batch_main_177
+} // namespace new_batch_main_177_p2
 } // namespace gt::game
 
-#define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
+#define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p2::name, gt::ReturnKind::kind)
 NEWMAIN177(0x0896DCD4u, func_0896DCD4, Word);
 NEWMAIN177(0x089C3A14u, func_089C3A14, Word);

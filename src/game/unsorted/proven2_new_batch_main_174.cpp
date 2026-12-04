@@ -23,7 +23,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_174 {
+namespace new_batch_main_174_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -125,10 +125,10 @@ void func_08A357FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // it, from a0 = self + 0x14 (a0 + 8). Ends in a tail call to 0x08A780B0 with the object.
 
 } // namespace
-} // namespace new_batch_main_174
+} // namespace new_batch_main_174_p2
 } // namespace gt::game
 
-#define MAIN174(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_174::name, gt::ReturnKind::kind)
+#define MAIN174(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_174_p2::name, gt::ReturnKind::kind)
 MAIN174(0x089C2278u, func_089C2278, Word);
 MAIN174(0x08A20D48u, func_08A20D48, Word);
 MAIN174(0x08A355FCu, func_08A355FC, Word);

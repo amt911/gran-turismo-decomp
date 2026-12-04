@@ -16,7 +16,7 @@
 #include <limits>
 
 namespace gt::game {
-namespace new_batch_main_538 {
+namespace new_batch_main_538_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -235,9 +235,9 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 
 } // namespace
-} // namespace new_batch_main_538
+} // namespace new_batch_main_538_p2
 } // namespace gt::game
 
 #define NEW538(address, name, kind) \
-    GT_DECOMP(address, gt::game::new_batch_main_538::name, gt::ReturnKind::kind)
+    GT_DECOMP(address, gt::game::new_batch_main_538_p2::name, gt::ReturnKind::kind)
 NEW538(0x08828024u, func_08828024, Word);

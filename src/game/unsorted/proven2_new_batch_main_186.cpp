@@ -17,7 +17,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_186 {
+namespace new_batch_main_186_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -304,9 +304,9 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 // in registers; the table pointer is re-read after the stores). No frame: a leaf.
 
 } // namespace
-} // namespace new_batch_main_186
+} // namespace new_batch_main_186_p2
 } // namespace gt::game
 
 // 08B10754 answers in $f0, the others in $v0.
-#define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186::name, gt::ReturnKind::kind)
+#define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186_p2::name, gt::ReturnKind::kind)
 NEW186(0x08BF0570u, func_08BF0570, Word);

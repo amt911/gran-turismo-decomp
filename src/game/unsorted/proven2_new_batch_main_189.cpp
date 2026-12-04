@@ -29,7 +29,7 @@
 #include <initializer_list>
 
 namespace gt::game {
-namespace new_batch_main_189 {
+namespace new_batch_main_189_p2 {
 namespace {
 
 using namespace gt::game::hot;
@@ -251,8 +251,8 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 // (this, 0, 0, a1, a2). v0 = 1 when it prepared, else 0.
 
 } // namespace
-} // namespace new_batch_main_189
+} // namespace new_batch_main_189_p2
 } // namespace gt::game
 
-#define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189::name, gt::ReturnKind::kind)
+#define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p2::name, gt::ReturnKind::kind)
 NEW189(0x08ACEE34u, func_08ACEE34, Word);
