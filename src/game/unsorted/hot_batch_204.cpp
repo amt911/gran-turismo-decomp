@@ -403,7 +403,31 @@ static void copy_vec3_204(psprecomp::Runtime &rt, u32 dst, u32 src) {
     put_float(rt, dst + 4u, y);
     put_float(rt, dst + 8u, z);
 }
-void func_08872548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = G[5] + 0x14u; G[3] = G[5] + 0x20u; G[6] = G[4] + 0x54u; G[16] = G[4]; ctx.fpr[1] = float_at(rt, G[2] + 8u); ctx.fpr[2] = float_at(rt, G[2] + 4u); ctx.fpr[0] = float_at(rt, G[5] + 0x14u); G[2] = G[4] + 0x48u; G[7] = G[5] + 0x2Cu; put_float(rt, G[4] + 0x48u, ctx.fpr[0]); G[8] = G[4] + 0x60u; put_float(rt, G[2] + 8u, ctx.fpr[1]); put_float(rt, G[2] + 4u, ctx.fpr[2]); ctx.fpr[1] = float_at(rt, G[3] + 8u); ctx.fpr[2] = float_at(rt, G[3] + 4u); ctx.fpr[0] = float_at(rt, G[5] + 0x20u); put_float(rt, G[16] + 0x54u, ctx.fpr[0]); put_float(rt, G[6] + 8u, ctx.fpr[1]); put_float(rt, G[6] + 4u, ctx.fpr[2]); ctx.fpr[0] = float_at(rt, G[5] + 0x2Cu); ctx.fpr[1] = float_at(rt, G[7] + 8u); ctx.fpr[2] = float_at(rt, G[7] + 4u); put_float(rt, G[16] + 0x60u, ctx.fpr[0]); put_float(rt, G[8] + 8u, ctx.fpr[1]); put_float(rt, G[8] + 4u, ctx.fpr[2]); ctx.fpr[0] = float_at(rt, G[5] + 4u); put_float(rt, G[16] + 0x6Cu, ctx.fpr[0]); G[2] = word(rt, G[5]); G[3] = word(rt, G[2] + 0x18u); G[4] = G[5]; call_here(rt, ctx, G[3]); put_float(rt, G[16] + 0x70u, ctx.fpr[0]); } G[16] = s0; }
+// 0x08872548 (a0 = self, a1 = source): copies the three vectors and the float of a1 into a0, then calls vtable slot 0x18 of a1
+// with a0 = a1 and stores its float result at self + 0x70.
+void func_08872548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = G[4];
+        const u32 src = G[5];
+        copy_vec3_204(rt, self + 0x48u, src + 0x14u);
+        copy_vec3_204(rt, self + 0x54u, src + 0x20u);
+        copy_vec3_204(rt, self + 0x60u, src + 0x2Cu);
+        ctx.fpr[0] = float_at(rt, src + 4u);
+        put_float(rt, self + 0x6Cu, ctx.fpr[0]);
+        // Argument registers as the original leaves them at the virtual call.
+        G[6] = self + 0x54u;
+        G[7] = src + 0x2Cu;
+        G[8] = self + 0x60u;
+        G[2] = word(rt, src);
+        G[3] = word(rt, G[2] + 0x18u);
+        G[4] = src;
+        call_here(rt, ctx, G[3]);
+        put_float(rt, self + 0x70u, ctx.fpr[0]);
+    }
+    G[16] = s0;
+}
 // When the sampler at +0x54 exists and a1 < the count at +0x14: three queries of it at index a1 fill the record a2 (+0x34 a float,
 // +0x38..+0x40, +0x44..+0x4C, +0x50); v0 is the last query's answer, else 0.
 // 0x08883AE0: calls 0x08B4E648 and returns its v0 when a1 is 0; else 0x0886F8CC, 0x0886F8E4 and 0x0886F8DC on a1, then 0x0886F8C4 with
@@ -441,6 +465,8 @@ void func_08883AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail != 0u) jump(ctx, tail);
 }
+// 0x088937E0 (a0 = self): calls 0x08B344E0 and 0x08B3457C on self + 4, swaps the signed bytes at self + 1 and + 2, then when
+// the flag at self + 0x2C is 1 clears it and calls 0x0889349C(self, frame) with the frame set to 0x1A, 0, 0, 0 and a zero byte at +0x14.
 void func_088937E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0xB0u); G[16] = G[4] + 4u; G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08B344E0u); G[4] = G[16]; G[3] = sext(load8(G[17] + 1u), 8); G[2] = sext(load8(G[17] + 2u), 8); store8(G[17] + 2u, G[3]); store8(G[17] + 1u, G[2]); call_here(rt, ctx, 0x08B3457Cu); G[3] = G[17] + 0x2Cu; G[4] = word(rt, G[3]); G[2] = (G[4] ^ 1u) != 0u ? 1u : 0u; if (G[2] != 0u) G[2] = 1u; else { put(rt, G[3], G[2]); G[2] = 1u; } if (G[4] == G[2]) { G[2] = 0x1Au; G[4] = G[17]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(8u), 0u); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(0x10u), 0u); store8(frame.at(0x14u), 0u); call_here(rt, ctx, 0x0889349Cu); } } G[16] = s0; G[17] = s1; }
 // 0x08897190: 0x08931B74 and 0x08931D70 on a 0x30-byte scratch (a0 = scratch, a2/a3 kept); when the second answers non-zero, the record
 // at *a0 gets three bytes from 0x089317A8, 0x089317CC and 0x0893179C (at +0xA8, +0xAB, +0xAE) and zeros at +0xA9, +0xAA, +0xAC, +0xAD, +0xAF;
