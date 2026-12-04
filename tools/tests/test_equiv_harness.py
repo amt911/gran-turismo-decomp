@@ -136,6 +136,18 @@ def test_an_explicit_argument_equal_to_the_registers_old_value_is_compared(tmp_p
 
 
 @needs_esbmc
+def test_a_decompiled_read_of_free_stack_it_never_wrote_is_different(tmp_path):
+    # Review I6: the original's precondition (no live data in free stack) is checked on the decompiled run, not assumed:
+    # assumed, it pruned every path that read an uninitialised local and hid the bug.
+    assert not esbmc(tmp_path, "-DFIXTURE_READS_FREE_STACK")
+
+
+@needs_esbmc
+def test_a_decompiled_read_outside_ram_is_different(tmp_path):
+    assert not esbmc(tmp_path, "-DFIXTURE_READS_OUTSIDE_RAM")
+
+
+@needs_esbmc
 def test_store_seen_by_the_callee_is_different(tmp_path):
     assert not esbmc(tmp_path, "-DFIXTURE_STORE_BEFORE_CALL")
 

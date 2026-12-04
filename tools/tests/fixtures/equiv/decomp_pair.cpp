@@ -11,6 +11,14 @@ void func_0B002000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store8(self, 1u);
 #endif
     const std::uint32_t argument = ctx.gpr[5];
+#ifdef FIXTURE_READS_FREE_STACK
+    // reads a free-stack word it never wrote (an uninitialised local): the original does not
+    const std::uint32_t junk = rt.memory().load32(ctx.gpr[29] - 64u);
+#elif defined(FIXTURE_READS_OUTSIDE_RAM)
+    const std::uint32_t junk = rt.memory().load32(0x00000100u);  // the original never reads outside RAM
+#else
+    const std::uint32_t junk = 0u;
+#endif
 #ifdef FIXTURE_SCRATCH_A1
     ctx.gpr[5] = ~ctx.gpr[5];  // the original's a1 at the call is the entry a1; this one differs but is not passed
 #endif
@@ -22,7 +30,7 @@ void func_0B002000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #else
     const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {argument}, {});
 #endif
-    ctx.gpr[2] = result.v0 + self;
+    ctx.gpr[2] = result.v0 + self + junk;
 }
 // Equal to unit_idioms.cpp's 0B00C000, whose original computes its argument in $t0 (scratch the callee never reads).
 void func_0B00C000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

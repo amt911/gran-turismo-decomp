@@ -14,6 +14,7 @@
 #include <cstdint>
 
 extern "C" void __VERIFIER_assume(int);
+extern "C" void __ESBMC_assert(bool, const char *);
 
 namespace equiv {
 // Guest RAM: 32 MiB at 0x08000000; an address maps to its RAM byte as the runtime does (& 0x1FFFFFFF, then the
@@ -50,6 +51,14 @@ struct Ram {
     // spill accesses reach it (equiv_spill_*). Precondition: no other access does (no input pointer points into a
     // frame's spill slots).
     std::uint32_t protect_lo = 0u, protect_hi = 0u;
+    // The decompiled run's RAM: the original's preconditions (in RAM; no read of free stack it never wrote before the
+    // first call) are checked there, not assumed, so a decompiled access the original does not make is a difference
+    // instead of a pruned path (the original runs first: its assumptions have already chosen the inputs).
+    bool checked = false;
+    void require(bool condition, const char *message) const {
+        if (checked) __ESBMC_assert(condition, message);
+        else __VERIFIER_assume(condition);
+    }
     static std::uint32_t word_of(std::uint32_t a) { return index_of(a) >> 2; }
     // The harness's own accesses (spill slots across a call, probes): no precondition, or a precondition on the
     // harness itself could prune every path and make the verdict vacuous.
@@ -66,16 +75,16 @@ struct Ram {
     // A data access of the function: in RAM, outside the protected spill area; an unwritten dead-stack word is not
     // read before the first call.
     std::uint32_t read_word(std::uint32_t a) const {
-        valid(a);
+        require(index_of(a) < kRamSize, "equiv: decompiled access outside RAM");
         const std::uint32_t i = index_of(a) & ~3u;
         __VERIFIER_assume(i - protect_lo >= protect_hi - protect_lo);
         const std::uint32_t w = i >> 2;
         if (stamp[w] == epoch + 1u) return value[w];
-        if (epoch == 0u) __VERIFIER_assume(i - dead_lo >= dead_hi - dead_lo);
+        if (epoch == 0u) require(i - dead_lo >= dead_hi - dead_lo, "equiv: decompiled read of free stack it never wrote");
         return bases[epoch][w];
     }
     void write_word(std::uint32_t a, std::uint32_t v, std::uint32_t mask) {
-        valid(a);
+        require(index_of(a) < kRamSize, "equiv: decompiled access outside RAM");
         const std::uint32_t i = index_of(a) & ~3u;
         __VERIFIER_assume(i - protect_lo >= protect_hi - protect_lo);
         const std::uint32_t merged = mask == 0xFFFFFFFFu ? v : (raw_word(a) & ~mask) | (v & mask);
