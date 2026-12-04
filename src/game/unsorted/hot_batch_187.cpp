@@ -1715,8 +1715,59 @@ void func_08BD2E5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     dispatch_event(rt, ctx, ctx.gpr[5]);
 }
-void func_08BF0E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[8] = G[4]; if (G[4] != G[5]) { G[9] = 0xFFFFFFFFu; for (;;) { G[3] = G[4]; G[2] = G[6]; G[7] = 3u; do { ctx.fpr[0] = float_at(rt, G[2]); G[7] -= 1u; put_float(rt, G[3], ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[2] + 4u); G[2] += 8u; put_float(rt, G[3] + 4u, ctx.fpr[1]); G[3] += 8u; } while (G[7] != G[9]); ctx.fpr[0] = float_at(rt, G[6] + 0x20u); G[8] += 0x24u; put_float(rt, G[4] + 0x20u, ctx.fpr[0]); if (G[8] == G[5]) break; G[4] = G[8]; } } }
-void func_08BF0F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[6]; if (G[4] != G[5]) { do { if (G[2] == 0u) G[4] += 0x24u; else { G[6] = G[2]; G[3] = G[4]; G[7] = 4u; do { ctx.fpr[0] = float_at(rt, G[3]); G[7] -= 1u; put_float(rt, G[6], ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[3] + 4u); G[3] += 8u; put_float(rt, G[6] + 4u, ctx.fpr[1]); G[6] += 8u; } while (G[7] != 0u); ctx.fpr[0] = float_at(rt, G[4] + 0x20u); put_float(rt, G[2] + 0x20u, ctx.fpr[0]); G[4] += 0x24u; } G[2] += 0x24u; } while (G[5] != G[4]); } }
+
+// Copies the 36-byte template at a2 (four 8-byte float pairs, then the float at +0x20) into each record from a0 up to a1, 0x24 apart
+// (nothing when a0 == a1). a0 is left at the last record written; v0 = a2 + 0x20, v1 = that record + 0x20, f0 = the template's float at +0x20.
+static void copy_record_floats(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 from, u32 to) {
+    for (u32 offset = 0u; offset < 0x20u; offset += 8u) {
+        ctx.fpr[0] = float_at(rt, from + offset);
+        put_float(rt, to + offset, ctx.fpr[0]);
+        ctx.fpr[1] = float_at(rt, from + offset + 4u);
+        put_float(rt, to + offset + 4u, ctx.fpr[1]);
+    }
+    ctx.fpr[0] = float_at(rt, from + 0x20u);
+    put_float(rt, to + 0x20u, ctx.fpr[0]);
+}
+void func_08BF0E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 template_record = ctx.gpr[6];
+    const u32 end = ctx.gpr[5];
+    u32 record = ctx.gpr[4];
+    if (record == end) return;
+    u32 last = record;
+    do {
+        copy_record_floats(rt, ctx, template_record, record);
+        last = record;
+        record += 0x24u;
+    } while (record != end);
+    ctx.gpr[4] = last;
+    ctx.gpr[2] = template_record + 0x20u;
+    ctx.gpr[3] = last + 0x20u;
+    ctx.gpr[7] = 0xFFFFFFFFu;
+}
+// Walks the records from a0 to a1 (0x24 apart) together with the list at a2: a zero list entry skips its record, a non-zero one takes
+// a copy of the record's floats (the same 36 bytes as 0x08BF0E34). The list advances 0x24 per record; v0 = the list cursor at the end
+// (a2 itself when a0 == a1), v1 = the last copied record + 0x20, a0 = the end of the walk.
+void func_08BF0F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 record = ctx.gpr[4];
+    const u32 end = ctx.gpr[5];
+    u32 cursor = ctx.gpr[6];
+    ctx.gpr[2] = cursor;
+    if (record == end) return;
+    do {
+        if (cursor == 0u) {
+            record += 0x24u;
+        } else {
+            copy_record_floats(rt, ctx, record, cursor);
+            ctx.gpr[3] = record + 0x20u;
+            ctx.gpr[6] = cursor + 0x20u;
+            ctx.gpr[7] = 0u;
+            record += 0x24u;
+        }
+        cursor += 0x24u;
+        ctx.gpr[2] = cursor;
+    } while (record != end);
+    ctx.gpr[4] = record;
+}
 // 0x08BF0FB4(a0 = records, a1 = count, a2 = a block): copies the block (eight floats and the one at +0x20) into each of `count`
 // 0x24-byte records from a0 on, stepping a0 by 0x24. A null a0 only skips the copy. No calls; v0 = the block's end (+0x20) and
 // v1 = the record's end, as the last copy left them.
@@ -1833,6 +1884,25 @@ void func_08C7863C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call(rt, ctx, 0x08B5D34C, {self + 0x1Cu});
     }
     tail_call(ctx, 0x08B64654u, {self});
+}
+// The record call shared by 0x08C59328, 0x08C59380 and 0x08C59B90: copies the record at a1 (its word, then its byte at +4) to sp+8
+// (the byte to sp+0xC), calls the virtual at `slot` of the object in a0 with a0 = object, a1 = sp+8 and the other arguments as they stand.
+// Then v0 = the callee's v0 and v1 = the word at sp+4, which takes the low byte of the callee's v1 (stored at sp+0x14).
+static void call_record_slot(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 slot) {
+    const u32 record_word = word(rt, ctx.gpr[5]);
+    const u32 record_byte = byte_at(rt, ctx.gpr[5] + 4u);
+    const u32 target = word(rt, word(rt, ctx.gpr[4]) + slot);
+    set_byte(rt, frame.at(0xCu), record_byte);
+    put(rt, frame.at(8u), record_word);
+    ctx.gpr[5] = frame.at(8u);
+    call_here(rt, ctx, target);
+    const u32 callee_v0 = ctx.gpr[2];
+    put(rt, frame.at(0x14u), ctx.gpr[3]);
+    set_byte(rt, frame.at(4u), byte_at(rt, frame.at(0x14u)));
+    ctx.gpr[4] = callee_v0;
+    ctx.gpr[5] = word(rt, frame.at(4u));
+    ctx.gpr[2] = callee_v0;
+    ctx.gpr[3] = ctx.gpr[5];
 }
 // 0x08C59328(a0 = object, a1 = a record, a2 = count, t0 = flags): copies the record (the word at a1 and the byte at a1+4) to sp+8
 // and calls the virtual at vtable+0x8 with a0 = the object, a1 = sp+8, a2 = count & 0xFF and t0 = sext(flags, 8).
