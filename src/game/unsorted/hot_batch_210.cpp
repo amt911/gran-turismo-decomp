@@ -387,9 +387,35 @@ void func_0899B7F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08841ECC: looks up an object (0x088418B4, 0x0884177C), passes its byte-swapped record words at +0x18/+0x1C to 0x08A83160
 // with sp as the out-pointer, then releases through 0x08A5B9EC and 0x08A5BAD8 (when self is not sp). No synthetic case yet.
 void func_08841ECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[17] = frame.at(4u); G[18] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x088418B4u); G[4] = 0x08C9C584u; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x0884177Cu); G[16] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; call_here(rt, ctx, 0x0888EB9Cu); G[6] = word(rt, G[2] + 0x18u); G[8] = word(rt, G[2] + 0x1Cu); G[9] = 0u; G[6] = __builtin_bswap32(G[6]); G[8] = __builtin_bswap32(G[8]); G[7] = G[6]; G[6] = 0u; G[4] = frame.at(0u); G[6] |= G[8]; G[7] |= G[9]; call_here(rt, ctx, 0x08A83160u); G[4] = G[18]; if (G[18] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// 0x0899D3D8: classifies a1 by the answer of 0x0899D3CC: zero answer -> 1 for a1 = 0 or 1; non-zero -> 1 for a1 = 0xFEE6,
-// 0xFEE4, or 0xFF96 when a1 is above 0xFEE6 (signed); else 0.
-void func_0899D3D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[5]; call_here(rt, ctx, 0x0899D3CCu); const std::uint32_t a = G[16]; if (G[2] != 0u) { G[2] = 0xFEE6u; if (a == G[2]) G[2] = 1u; else { const bool gt = static_cast<std::int32_t>(G[2]) < static_cast<std::int32_t>(a); G[2] = 0xFF51u; if (gt) { const bool eq = a == G[2]; G[2] = 1u; if (!eq) { G[2] = 0xFF96u; G[2] = a == G[2] ? 1u : 0u; } } else { G[2] = 0xFEE4u; G[2] = a == G[2] ? 1u : 0u; } } } else { G[2] = 0xFF52u; if (a == G[2]) G[2] = 1u; else { const bool gt = static_cast<std::int32_t>(G[2]) < static_cast<std::int32_t>(a); G[2] = 0xFF97u; if (gt) G[2] = a == 0xFF97u ? 1u : 0u; else { G[2] = a + 0xFFFF011Cu; G[2] = G[2] < 2u ? 1u : 0u; G[2] = G[2] != 0u ? 1u : 0u; } } } } G[16] = s0; }
+// 0x0899D3D8: a1 is classified by the answer of 0x0899D3CC (a0 passed on). Non-zero answer: 1 for a1 = 0xFEE6, 0xFF51 or
+// 0xFF96 (above 0xFEE6, signed) and for 0xFEE4 (not above); zero answer: 1 for a1 = 0xFF52, 0xFF97 (above 0xFF52, signed)
+// and for 0xFEE4 or 0xFEE5 (not above 0xFF52); else 0.
+void func_0899D3D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    const u32 a = ctx.gpr[5];
+    call_here(rt, ctx, 0x0899D3CCu);
+    const u32 answer = ctx.gpr[2];
+    u32 result = 0u;
+    if (answer != 0u) {
+        if (a == 0xFEE6u) {
+            result = 1u;
+        } else if (static_cast<s32>(a) > static_cast<s32>(0xFEE6u)) {
+            result = (a == 0xFF51u || a == 0xFF96u) ? 1u : 0u;
+        } else {
+            result = a == 0xFEE4u ? 1u : 0u;
+        }
+    } else {
+        if (a == 0xFF52u) {
+            result = 1u;
+        } else if (static_cast<s32>(a) > static_cast<s32>(0xFF52u)) {
+            result = a == 0xFF97u ? 1u : 0u;
+        } else {
+            result = (a + 0xFFFF011Cu) < 2u ? 1u : 0u;
+        }
+    }
+    ctx.gpr[2] = result;
+}
 // 0x089A01F8: as 0x089857C4 with a2 = self+0x128 for the call and out-pointer word 0x08CCD9F0; afterwards the float at
 // self+0x128 goes to self+0x130.
 void func_089A01F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
