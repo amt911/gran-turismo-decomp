@@ -3655,3 +3655,25 @@ Fixed in two places:
 - `landpr.sh` (gt-ops) fails a verdict with any "no report" or `exit ?` route.
 
 Found: 2026-12-04 · tools/decomp_gate.py, tools/cpu_lock.sh
+
+## Import stubs look like empty leaves on disk; a "decompiled" stub replaces a Sony import with nothing (2026-12-04)
+
+`.sceStub.text` (ELF `0x4767F8`, `0xA48` bytes, runtime `0x08C7A7F8`–`0x08C7B240`) holds one 8-byte stub per imported
+function. In the ELF each stub reads `jr $ra; nop`. At run time the generated registry binds the stub address to its
+HLE import (`runtime.register_function(0x08C7ACB8u, &import_18, "sceLibFont::0xEE232411")`).
+
+The drafters took 28 of these stubs for empty leaf functions and wrote bodies that do nothing. `tools.equiv` proved each
+one PROVEN, because it reads the same unlinked bytes. A `GT_DECOMP` registration at a stub address replaces the import:
+- **#1387 merged 7.** The boot check still passed: save_garage never needed those imports.
+- **#1391 failed its boot check with 21 more.** The pad script waited for a GT.VOL seek that never came
+  (`WAIT seek=609789632 timed out after 12000 vblanks`). Bisected with `GT_DECOMP_ONLY` subsets of the PR's 189
+  functions on one build: all 189 fail, one quarter fails, then one group of 8 stubs.
+
+The diff gate cannot see it: both sides of a case run the same no-op when nothing calls the import, and a stub is not
+game code.
+
+Fixed: the 7 registrations are gone from main. `tools.import_stubs` (also a real-dump test in
+`tools/tests/test_import_stubs.py`, so every verdict's pytest runs it) fails on any registration in `.sceStub.text`.
+Stub addresses are not decompilation targets; keep them out of draft pools and proof lists.
+
+Found: 2026-12-04 · tools/import_stubs.py
