@@ -83,30 +83,27 @@ private:
 // 0x0892BC00 (a0 = this): the vtable word 0x08CC6740 is stored, the object held at +0x264 is released through the first
 // virtual of its vtable with the word at +0x260 as its argument, both words are cleared and the base at 0x08B22550 runs as
 // a tail call.
-void func_0892BC00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self + 0x260u;
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CC6740u);
-        ctx.gpr[2] = 0x08CC6740u;
-        const u32 held = word(rt, self + 0x260u + 4u);  // `lw v1, 0x4(s1)`, s1 = self + 0x260
-        ctx.gpr[3] = held;
-        if (held != 0u) {
-            const u32 entry = word(rt, word(rt, held));
-            ctx.gpr[2] = entry;  // `lw v0, 0(v1)` before the `jalr`
-            call_indirect(rt, ctx, entry, {held, word(rt, self + 0x260u)});
-            put(rt, self + 0x260u + 4u, 0u);
-            put(rt, self + 0x260u, 0u);
-        }
-    }
-    tail_call(ctx, 0x08B22550u, {self});
-}
 
 // 0x08885F14 (a0 = this): destructor — the vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC
 // released twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428 (v0).
+void func_08885F14(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx, 3u);  // s0, s1
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[17] = self;
+    put(rt, self, 0x08CC16E8u);  // `sw v0, 0(a0)` in the first call's delay slot
+    ctx.gpr[2] = 0x08CC16E8u;
+    call(rt, ctx, 0x0888598Cu, {self});
+    const u32 held = word(rt, self + 0xCu);
+    ctx.gpr[16] = held;
+    if (held != 0u) {
+        call(rt, ctx, 0x08885CECu, {held});
+        call(rt, ctx, 0x08B64654u, {held});
+    }
+    ctx.gpr[2] = 0x08CBF428u;
+    put(rt, self + 0xCu, 0u);
+    put(rt, self, 0x08CBF428u);
+}
 
 // 0x08809FDC and 0x0880BD5C (a0 = this): two vtable words are stored (at +0 and +0x38), the helper at `offset` is
 // released through the first virtual of its vtable with the word at `offset` as its argument, both words are cleared and
@@ -133,6 +130,9 @@ void release_held_then_base(Runtime &rt, AllegrexContext &ctx, u32 first_vtable,
         }
     }
     tail_call(ctx, tail, {self});
+}
+void func_08809FDC(Runtime &rt, AllegrexContext &ctx) {
+    release_held_then_base(rt, ctx, 0x08CB9C78u, 0x118u, 0x08CB9ED0u, 0x08A0298Cu);
 }
 
 // 0x08A1D6B8 (a0 = this): the vtable word is stored, the object at +0x18 is released through the first virtual of its
@@ -244,6 +244,20 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 // 0x088152F8 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction 0x0880F0C0(sp, holder) writes a new
 // object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
 // (first, second) through 0x08813284, and the record is released (0x08A5B9EC(sp)). v0 is that release's result.
+void func_088152F8(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
+    GuestFrame frame(ctx, 0x20u);
+    const u32 first = ctx.gpr[6];
+    const u32 second = ctx.gpr[7];
+    ctx.gpr[18] = second;
+    ctx.gpr[17] = first;
+    call(rt, ctx, 0x0880F0C0u, {frame.at(0u), ctx.gpr[5]});
+    const u32 object = word(rt, frame.at(0u));
+    ctx.gpr[16] = object;
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C986F4u});
+    call(rt, ctx, 0x08813284u, {word(rt, object + 0xE8u), first, second});
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
 
 // 0x089B17B8 (a0 = this): 0x089B17AC(this) then five members are reset (0x089B0044, 0x089AB008, 0x089B05F8,
 // 0x089B08E4, 0x089AFF3C), each with a zero argument, and 0x089B0284(this, 0) finishes as the tail call.
@@ -289,4 +303,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176::name, gt::ReturnKind::kind)
-NEW176(0x0892BC00u, func_0892BC00, Word);
+NEW176(0x08809FDCu, func_08809FDC, Word);
+NEW176(0x088152F8u, func_088152F8, Word);
+NEW176(0x08885F14u, func_08885F14, Word);

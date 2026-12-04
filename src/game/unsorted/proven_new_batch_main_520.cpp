@@ -62,13 +62,20 @@ void init_with_zero_then_self(Runtime &rt, AllegrexContext &ctx, u32 target) {
 // the call's delay slot); func_08909AF0(object, value) is a tail call.
 // 0x0891A660 (a0 = object): slot 0x44 of the vtable (the object's first word, left in v0) is called with the
 // object, then the word at +0x1F8 is tail-called in func_089262EC; v0 is the virtual call's result.
+void func_0891A660(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = self;
+        const u32 table = word(rt, self);
+        ctx.gpr[2] = table;
+        (void)call(rt, ctx, word(rt, table + 0x44u), {self});
+    }
+    tail_call(ctx, 0x089262ECu, {word(rt, self + 0x1F8u)});
+}
 // 0x08AA643C (a0 = object): func_08AA61D8(a0, &two_bytes, 2) fills a two-byte frame buffer; v0 = the 16-bit value
 // read back big-endian.
-void func_08AA643C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    (void)call(rt, ctx, 0x08AA61D8u, {ctx.gpr[4], frame.at(0u), 0x2u});
-    ctx.gpr[2] = (byte_u(rt, frame.at(0x1u)) << 8) | byte_u(rt, frame.at(0x0u));
-}
 // 0x08ABCE64: func_08ABCD8C(), func_08ABBBB8(), func_08ABC584(singleton 0x08CFFAA8), then func_08ABC69C as a tail
 // call with the singleton (the last call's registers are what it gets; a0 is modelled as the value it was called
 // with).
@@ -88,6 +95,19 @@ void func_08AA643C(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x0881FB28 (a0 = index, a1 = source of four words): the four words go to entry `index` of the 16-byte table at
 // 0x08CE2ACC, the word from +0xC first; v0 = that word.
+void func_0881FB28(Runtime &rt, AllegrexContext &ctx) {
+    const u32 source = ctx.gpr[5];
+    const u32 dest = word(rt, 0x08CE2ACCu) + (ctx.gpr[4] << 4);
+    const u32 first = word(rt, source);
+    const u32 fourth = word(rt, source + 0xCu);
+    const u32 second = word(rt, source + 0x4u);
+    const u32 third = word(rt, source + 0x8u);
+    put(rt, dest + 0xCu, fourth);
+    put(rt, dest, first);
+    put(rt, dest + 0x4u, second);
+    put(rt, dest + 0x8u, third);
+    ctx.gpr[2] = fourth;
+}
 // 0x0885F3C8 / 0x08863D58 / 0x088646E4 / 0x08864A40 / 0x088659D0 (a0 = object): the object's first word is passed
 // to `first_call` (in the `jal`'s delay slot), then it is reloaded and slot 0x5AC of it goes with that word + the
 // entry's offset to `tail` (tail call).
@@ -101,6 +121,12 @@ void first_word_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32
     }
     const u32 child = word(rt, self);
     tail_call(ctx, tail, {word(rt, child + 0x5ACu), child + offset});
+}
+void func_0885F3C8(Runtime &rt, AllegrexContext &ctx) {
+    first_word_then_tail(rt, ctx, 0x0885F3C0u, 0x088D8B20u, 0x44BCu);
+}
+void func_08863D58(Runtime &rt, AllegrexContext &ctx) {
+    first_word_then_tail(rt, ctx, 0x088638B0u, 0x088D8CA8u, 0x44DCu);
 }
 // 0x089167B4 (a0 = object): func_089164E8(object, object + 0x60, object[0x18]) runs, then object[0x18] is read
 // again into f0 and stored at object + 0xA0. The result is the float in f0.
@@ -161,4 +187,7 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520::name, gt::ReturnKind::kind)
-NEW520(0x08AA643Cu, func_08AA643C, Word);
+NEW520(0x0891A660u, func_0891A660, Word);
+NEW520(0x0881FB28u, func_0881FB28, Word);
+NEW520(0x0885F3C8u, func_0885F3C8, Word);
+NEW520(0x08863D58u, func_08863D58, Word);

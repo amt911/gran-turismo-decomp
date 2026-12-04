@@ -130,6 +130,35 @@ void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, 
 // object's word at +0x70; any other selector's index at +0x30 picks a 0xC-byte entry into that table (words at
 // +0x10 / +0x14) and the object's word at index*4 + 0x100. v0 = direction ? that word - the entry's : the entry's
 // - that word; v1 (and a3) = a1's word at +0x14 minus the pair's second word (the other order when direction is set).
+void func_0888CAFC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 selector = ctx.gpr[6] & 0xFFu;
+    const u32 direction = ctx.gpr[7] & 0xFFu;
+    GuestFrame frame(ctx, 0x20u);
+    const u32 base = word(rt, self + 4u);
+    const u32 table = word(rt, base + 0x618u);  // the call's delay slot
+    const u32 record = call_set(rt, ctx, 0x088DA788u, {base, ctx.gpr[5]});  // a1 is that callee's index
+    u32 pair_second = 0u;
+    u32 object_word = 0u;
+    u32 entry_first = 0u;
+    if (selector == 1u) {
+        pair_second = word(rt, table + 0x214u);
+        entry_first = word(rt, table + 0x210u);
+        object_word = word(rt, record + 0x70u);
+    } else {
+        const u32 index = word(rt, record + 0x30u);
+        const u32 entry = table + ((index << 4) - (index << 2));
+        pair_second = word(rt, entry + 0x14u);
+        object_word = word(rt, record + (index << 2) + 0x100u);
+        entry_first = word(rt, entry + 0x10u);
+    }
+    const u32 record_word = word(rt, record + 0x14u);
+    const u32 first_answer = direction == 0u ? object_word - entry_first : entry_first - object_word;
+    const u32 second_answer = direction == 0u ? pair_second - record_word : record_word - pair_second;
+    ctx.gpr[3] = second_answer;
+    ctx.gpr[7] = second_answer;
+    ctx.gpr[2] = first_answer;
+}
 
 // 0x088B3D38 (a0 = a source, a1 = a destination sink): func_08BB15E4(sink, sp) with the source's count at +4 stored
 // at sp first; every one of that many entries (word at +0 plus the index) goes through func_08BB1610(sink, entry);
@@ -173,6 +202,9 @@ void frame_pair_assign(Runtime &rt, AllegrexContext &ctx, u32 first_maker, u32 f
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {first_cell});
 }
 
+void func_08A3FD58(Runtime &rt, AllegrexContext &ctx) {
+    frame_pair_assign(rt, ctx, 0x08A3F76Cu, 0x08CADA50u);
+}
 
 // 0x08A411A8 (a0 = object with a word vector at +0x14/+0x18, a1 = holder pointer, a2 = a value): the holder's
 // index (virtual +0x3C) picks an element of the vector (each 4 bytes); a negative index leaves v0 = the index
@@ -234,34 +266,51 @@ void pair_compare_emit(Runtime &rt, AllegrexContext &ctx, u32 assert_text, u32 s
 // func_08B3F8A0(sp + 8) names the record func_08C7AE50(holder's object, name, sp, a0 + 0x8D, sp + 4, 0, 1)
 // reads (sp + 4 = 0x2400). A non-negative answer with a clear flag calls the object's virtual +0xB0 with
 // (object, sp + 8, a0 + 0x8D, sp + 4); otherwise v0 stays the call's answer.
-void func_08B471FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    call_set(rt, ctx, 0x08B3FA98u, {frame.at(8u), holder});
-    const u32 object = word(rt, holder);
-    put(rt, frame.at(4u), 0x2400u);
-    const u32 name = call_set(rt, ctx, 0x08B3F8A0u, {frame.at(8u)});
-    const u32 answer = call_set(rt, ctx, 0x08C7AE50u,
-                                {object, name, frame.at(0u), self + 0x8Du, frame.at(4u), 0u, 1u});
-    if (static_cast<s32>(answer) >= 0 && flag == 0u) {
-        call_virtual(rt, ctx, word(rt, word(rt, self) + 0xB0u),
-                     {self, frame.at(8u), self + 0x8Du, word(rt, frame.at(4u))});
-        return;
-    }
-    ctx.gpr[2] = answer;
-}
 
 // 0x08821558 (a0 = a pointer to the object pointer, a1 = a value, a2 = a byte selector): a frame pair is filled
 // with a tag (0x08CBE7B0 when a2, else 0x08CBE7E0) and a1, handed to the object's func_08A997D0, and retagged
 // 0x08CBE7C8; a null object is reported through func_08A5BB7C(0x08C99660) and used. v0 = 0x08CBE7C8.
+void func_08821558(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 value = ctx.gpr[5];
+    const u32 which = ctx.gpr[6] & 0xFFu;
+    GuestFrame frame(ctx, 0x20u);
+    const u32 object = word(rt, self);
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99660u});
+    if (which != 0u) {
+        put(rt, frame.at(8u), 0x08CBE7B0u);
+        put(rt, frame.at(0xCu), value);
+        call_set(rt, ctx, 0x08A997D0u, {object, frame.at(8u)});
+        put(rt, frame.at(8u), 0x08CBE7C8u);
+    } else {
+        put(rt, frame.at(0u), 0x08CBE7E0u);
+        put(rt, frame.at(4u), value);
+        call_set(rt, ctx, 0x08A997D0u, {object, frame.at(0u)});
+        put(rt, frame.at(0u), 0x08CBE7C8u);
+    }
+    ctx.gpr[2] = 0x08CBE7C8u;
+}
 
 // 0x0882F5C0 (a0 = destination): func_088297A8(sp + 4) fills a holder (reported through
 // func_08A5BB7C(0x08C9A2F8) when null), func_088294D0 turns it into an object that is released (func_08A5B9EC)
 // right away; func_0885E9D8(object) answers a 64-bit value whose (-1, -1) leaves v0 = -1, else it is asked
 // again and func_08A5DEE8(sp, -1, low, high) builds a value object that func_08A5BAD8 assigns to a0 unless it is
 // the frame address; func_08A5B9EC releases it.
+void func_0882F5C0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    call_set(rt, ctx, 0x088297A8u, {frame.at(4u), ctx.gpr[5]});
+    const u32 holder = word(rt, frame.at(4u));
+    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
+    const u32 object = call_set(rt, ctx, 0x088294D0u, {holder});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
+    const GuestResult first = call_result(rt, ctx, 0x0885E9D8u, {object});
+    if (first.v0 == 0xFFFFFFFFu && first.v1 == 0xFFFFFFFFu) return;
+    const GuestResult second = call_result(rt, ctx, 0x0885E9D8u, {object});
+    call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0u), 0xFFFFFFFFu, second.v0, second.v1});
+    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
+    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
 
 // The Allegrex `wsbw`: byte order reversed within the word (a big-endian 64-bit load is two of these).
 u32 swap_bytes(u32 value) {
@@ -289,10 +338,17 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
+void func_08841ECC(Runtime &rt, AllegrexContext &ctx) { print_int64(rt, ctx, 0x18u); }
+void func_08842148(Runtime &rt, AllegrexContext &ctx) { print_int64(rt, ctx, 0xF8u); }
 
 } // namespace
 } // namespace new_batch_main_537
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537::name, gt::ReturnKind::kind)
-NEW537(0x08B471FCu, func_08B471FC, Word);
+NEW537(0x0888CAFCu, func_0888CAFC, DoubleWord);
+NEW537(0x08A3FD58u, func_08A3FD58, Word);
+NEW537(0x08821558u, func_08821558, Word);
+NEW537(0x0882F5C0u, func_0882F5C0, Word);
+NEW537(0x08841ECCu, func_08841ECC, Word);
+NEW537(0x08842148u, func_08842148, Word);

@@ -164,6 +164,26 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // value objects at +0x40 / +0x3C / +0x38 (0x08A5B9EC), release the block at +0x30 (0x08C00980), release the list
 // again (0x08C012FC(a0 + 0x14, word(a0 + 0x1C))) and tail-jump to 0x08A780B0(a0).
 // v0 = the tail call's. Branches: none.
+void func_089C9670(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    const u32 list = self + 0x14u;
+    put(rt, self, 0x08CBB888u);
+    call_set(rt, ctx, 0x08C012FCu, {list, word(rt, list + 8u)});
+    const u32 pair = self + 0x18u;
+    put(rt, list + 0x10u, pair);
+    put(rt, list + 0xCu, pair);
+    put(rt, list + 8u, 0u);
+    put(rt, list + 0x14u, 0u);
+    call_set(rt, ctx, 0x089C946Cu, {self});
+    call_set(rt, ctx, 0x08C01C34u, {self + 0x48u, word(rt, self + 0x50u)});
+    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
+    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x3Cu});
+    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x38u});
+    call_set(rt, ctx, 0x08C00980u, {self + 0x30u});
+    call_set(rt, ctx, 0x08C012FCu, {list, word(rt, list + 8u)});
+    tail_call(ctx, 0x08A780B0u, {self});
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08B0957C (a0 = destination, a1 = source): copy 0x24 bytes (nine words) forward from a1 to a0. The original picks
@@ -175,6 +195,20 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // 0x08A5BB7C(0x08C9A2F8), unwrap it (0x088294D0), destroy the temporary, chain 0x0885E710(handle) and
 // 0x08917918(first, 1), build the message at sp with 0x08A85B1C(sp, second), assign it to a0 and destroy sp.
 // v0 = the last destroy's. Branches: the null holder and a0 == sp (assignment skipped).
+void func_0882E98C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 target = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const u32 temporary = frame.at(4u);
+    call_set(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
+    const u32 handle = word(rt, temporary);
+    if (handle == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
+    const u32 inner = call_set(rt, ctx, 0x088294D0u, {handle});
+    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
+    const u32 first = call_set(rt, ctx, 0x0885E710u, {inner});
+    const u32 second = call_set(rt, ctx, 0x08917918u, {first, 1u});
+    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), second});
+    keep_temporary(rt, ctx, target, frame.at(0u));
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x0897BB68 (a0 = the object): set byte +0x88 = 1, run 0x08977260(object), hand its answer to 0x089B17B8, whose
@@ -183,33 +217,6 @@ void report_holder(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message, u3
 // word (the word is rewritten for every bit) and the position moves to bit 0 of the next word after bit 31.
 // v0 = 1 << the final bit index (sllv masks it to five bits), the value the return test computed.
 // Branches: the every-0x20-bit word advance and the range-end test.
-void func_0897BB68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put8(rt, self + 0x88u, 1u);
-    const u32 first = call_set(rt, ctx, 0x08977260u, {self});
-    const u32 inner = call_set(rt, ctx, 0x089B17B8u, {first});
-    const u32 out = call_set(rt, ctx, 0x089FD934u, {inner});
-    call_set(rt, ctx, 0x0897BB18u, {self, out});
-    call_set(rt, ctx, 0x0897851Cu, {self});
-    u32 pointer = word(rt, self + 0x74u);
-    u32 bit = word(rt, self + 0x78u);
-    const u32 end = word(rt, self + 0x7Cu);
-    const u32 end_bit = word(rt, self + 0x80u);
-    for (;;) {
-        const u32 mask = 1u << (bit & 31u);
-        if (pointer == end && bit == end_bit) {
-            ctx.gpr[2] = mask;
-            return;
-        }
-        put(rt, pointer, word(rt, pointer) & ~mask);
-        ++bit;
-        if (bit == 0x20u) {
-            pointer += 4u;
-            bit = 0u;
-        }
-    }
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08B100D0 (a0 = destination, a1 / a2 handed on, a3 = a byte flag): zero a four-word header at sp, let
@@ -241,6 +248,26 @@ void func_0897BB68(Runtime &rt, AllegrexContext &ctx) {
 // 0x0886AA0C(a0, 5), (a0, 2), (a0, 4) and (a0, 3), then when +0x78 is not null call its first virtual with
 // a1 = word(a0 + 0x74) and clear +0x78 / +0x74; store 0x08CC1180 at +0x70 and tail-jump to 0x0886A858(a0).
 // v0 = the tail call's. Branches: the null +0x78 (the virtual call and both clears are skipped).
+void func_0887F3B4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    put(rt, self, 0x08CC1130u);
+    put(rt, self + 0x70u, 0x08CC116Cu);
+    call_set(rt, ctx, 0x0886AA0Cu, {self, 5u});
+    call_set(rt, ctx, 0x0886AA0Cu, {self, 2u});
+    call_set(rt, ctx, 0x0886AA0Cu, {self, 4u});
+    call_set(rt, ctx, 0x0886AA0Cu, {self, 3u});
+    const u32 inner = word(rt, self + 0x78u);
+    if (inner != 0u) {
+        const u32 callee = word(rt, word(rt, inner));
+        const u32 argument = word(rt, self + 0x74u);
+        call_indirect(rt, ctx, callee, {inner, argument});
+        put(rt, self + 0x78u, 0u);
+        put(rt, self + 0x74u, 0u);
+    }
+    put(rt, self + 0x70u, 0x08CC1180u);
+    tail_call(ctx, 0x0886A858u, {self});
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08ABA868 (a0 = the object): allocate one 0x80-byte block per 0x08C1A1B8(0x08CFFA70) entry
@@ -280,4 +307,6 @@ void func_0897BB68(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW183(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_183::name, gt::ReturnKind::kind)
-NEW183(0x0897BB68u, func_0897BB68, Word);
+NEW183(0x0882E98Cu, func_0882E98C, Word);
+NEW183(0x0887F3B4u, func_0887F3B4, Word);
+NEW183(0x089C9670u, func_089C9670, Word);

@@ -136,6 +136,30 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 
 // 0x08896B40 (a0 = object): store the vtable, release a0+0xDC, then release the two member blocks at +0xD0 / +0x8C
 // through their vtable's first slot, and tail-call 0x08898F78.
+void func_08896B40(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    const u32 block1 = self + 0x8Cu;  // s2
+    const u32 block2 = self + 0xD0u;  // s1
+    put(rt, self, 0x08CC1F60u);
+    call(rt, ctx, 0x08B1C950u, {self + 0xDCu});
+    const u32 holder1 = word(rt, block2 + 4u);
+    if (holder1 != 0u) {
+        const u32 argument = word(rt, block2);
+        call_keep(rt, ctx, word(rt, word(rt, holder1)), {holder1, argument});
+        put(rt, block2 + 4u, 0u);
+        put(rt, block2, 0u);
+    }
+    call(rt, ctx, 0x08B1C950u, {self + 0x98u});
+    const u32 holder2 = word(rt, block1 + 4u);
+    if (holder2 != 0u) {
+        const u32 argument = word(rt, block1);
+        call_keep(rt, ctx, word(rt, word(rt, holder2)), {holder2, argument});
+        put(rt, block1 + 4u, 0u);
+        put(rt, block1, 0u);
+    }
+    tail_call(ctx, 0x08898F78u, {self});
+}
 
 // 0x08928880 (a0 = source, a1 = destination): copy a batch of fields (two words, one virtual's word, two floats and
 // another word) from the a0 object into a1, through the 0x0892xxxx accessors.
@@ -180,10 +204,44 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 
 // 0x0887F458 (a0 = object): store the two vtables, run 0x0886AA0C with modes 5, 2, 4 and 3, release the member at
 // +0x74 through its first virtual, store the final vtable and tail-call 0x0886A858.
+void func_0887F458(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    put(rt, self, 0x08CC1130u);
+    put(rt, self + 0x70u, 0x08CC116Cu);
+    call(rt, ctx, 0x0886AA0Cu, {self, 5u});
+    call(rt, ctx, 0x0886AA0Cu, {self, 2u});
+    call(rt, ctx, 0x0886AA0Cu, {self, 4u});
+    call(rt, ctx, 0x0886AA0Cu, {self, 3u});
+    const u32 member = self + 0x74u;
+    const u32 inner = word(rt, member + 4u);
+    if (inner != 0u) {
+        call_keep(rt, ctx, word(rt, word(rt, inner)), {inner, word(rt, self + 0x74u)});
+        put(rt, member + 4u, 0u);
+        put(rt, self + 0x74u, 0u);
+    }
+    put(rt, self + 0x70u, 0x08CC1180u);
+    tail_call(ctx, 0x0886A858u, {self});
+}
 
 // 0x088B4894 (a0 = object): zero a0+0xF0, initialize a0+4 through 0x088C37C0, call the a0+0x38 object's +0xC virtual
 // with a0+4, write 0x0002BF20 at the a0+0x28 object's +8 when the a0+0xC float is at least 13.89f, and set a0+0x120 to
 // 1.0f when 0x088B19F4(a0+4) returns zero.
+void func_088B4894(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    call(rt, ctx, 0x08B36018u, {self + 0xF0u, 0u, 0xC8u});
+    call(rt, ctx, 0x088C37C0u, {self + 4u});
+    const u32 object = word(rt, self + 0x38u);
+    call_keep(rt, ctx, word(rt, word(rt, object) + 0xCu), {object, self + 4u});
+    const u32 value = word(rt, self + 0xCu);
+    const float limit = std::bit_cast<float>(0x415E38E4u);  // 13.89f
+    if (limit <= float_at(rt, value + 0x6C4u)) {            // c.le.s f0, f1
+        const u32 member = self + 4u;
+        put(rt, word(rt, member + 0x24u) + 8u, 0x0002BF20u);
+    }
+    if (call(rt, ctx, 0x088B19F4u, {word(rt, self + 4u)}) == 0u) put_float(rt, self + 0x120u, 1.0f);
+}
 
 // 0x088EC328 (a0 = index, a1 = value, a2 = object): call the +0x74 virtual, store a1 and the result in the a0*4-selected
 // slot at +0x598/+0x5A8, then tail-call 0x08B0A338 with the +0xB and +0x38 fields of the stored result.
@@ -206,7 +264,6 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
     const u32 result = call(rt, ctx, target, {self});
     ctx.gpr[2] = (result != 0u) ? field8 : 0xFFFFFFFFu;  // movn v1, s0, v0
 }
-void func_08937BFC(Runtime &rt, AllegrexContext &ctx) { copy_record_pair(rt, ctx, 0x08937B0Cu); }
 
 // 0x08A22210 (a2 = flag, a3 = holder): build a handle at sp, guard on the flag, then call the holder object's +0x54
 // method and pass its float to 0x08AB87B4 at handle+0x14.
@@ -219,4 +276,6 @@ void func_08937BFC(Runtime &rt, AllegrexContext &ctx) { copy_record_pair(rt, ctx
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535::name, gt::ReturnKind::kind)
-NEW535(0x08937BFCu, func_08937BFC, Word);
+NEW535(0x0887F458u, func_0887F458, Word);
+NEW535(0x08896B40u, func_08896B40, Word);
+NEW535(0x088B4894u, func_088B4894, Word);

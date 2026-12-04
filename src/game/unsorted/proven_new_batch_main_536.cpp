@@ -176,6 +176,8 @@ void side_effect_sequence(Runtime &rt, AllegrexContext &ctx, u32 selector) {
     ctx.gpr[2] = result;
 }
 
+void func_08878A18(Runtime &rt, AllegrexContext &ctx) { side_effect_sequence(rt, ctx, 0u); }
+void func_08878AC0(Runtime &rt, AllegrexContext &ctx) { side_effect_sequence(rt, ctx, 1u); }
 
 // 0x088B276C / 0x088B4E94 / 0x088C3548 / 0x088C4868: empties the list whose head lives at 0x08D75F5C. Every node below
 // 0x08D75F60 is handed to 0x08BB1534 (four bytes at a time), then the head is re-armed: +0xC = its own address, +0x10, +0x14,
@@ -203,7 +205,7 @@ void reset_global_list(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-void func_088B276C(Runtime &rt, AllegrexContext &ctx) { reset_global_list(rt, ctx); }
+void func_088C4868(Runtime &rt, AllegrexContext &ctx) { reset_global_list(rt, ctx); }
 
 // 0x088DE348 (a0 = object): 0x088E4AA8(*+0x640) gates a 0x088E59A0; 0x088DA168(object) > 0 returns it. Otherwise the
 // vtable slot 0x70 of the object at +0x148 is asked for a value, 0x088E49D0(*+0x640, value), 0x088DE24C(object, 1, 0) and
@@ -284,4 +286,6 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536::name, gt::ReturnKind::kind)
-NEW536(0x088B276Cu, func_088B276C, Word);
+NEW536(0x08878A18u, func_08878A18, Word);
+NEW536(0x08878AC0u, func_08878AC0, Word);
+NEW536(0x088C4868u, func_088C4868, Word);

@@ -83,6 +83,18 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 
 // 0x08A122E0 (a0 = the caller's holder): builds a temporary at sp + 4, and when the object its word 0 points to has a
 // non-zero byte at +0x1E, emits a true bool into sp; then resets a0 from it and destroys both holders.
+void func_08A122E0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const u32 temp = frame.at(0u) + 4u;
+    call(rt, ctx, 0x08A12150u, {temp});
+    const u32 object = word(rt, temp);
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA9930u});
+    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), rt.memory().load8(object + 0x1Eu) != 0u ? 1u : 0u});
+    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    call(rt, ctx, 0x08A5B9ECu, {temp});
+}
 
 // 0x08A12364: the same body as 0x08A122E0 with the byte at +0x1D instead of +0x1E.
 
@@ -106,43 +118,17 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 // 0x08AEFF5C: 0x08AF0910(0), then releases the two ids at 0x08D41AD0 + 0x538 / +0x53C when either is non-negative
 // (storing -1 back), and the pointer at +0x540 when set (clearing +0x540 and +0x544). v0 ends as the last word read
 // from +0x540 when that pointer is null, as the original leaves it.
-void func_08AEFF5C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08AF0910u, {0u});
-    constexpr u32 kGlobal = 0x08D41AD0u;
-    const u32 first = word(rt, kGlobal + 0x538u);
-    if (static_cast<s32>(first) >= 0) {
-        call(rt, ctx, 0x08C7A9E0u, {first});
-        put(rt, kGlobal + 0x538u, 0xFFFFFFFFu);
-    }
-    const u32 second = word(rt, kGlobal + 0x53Cu);
-    if (static_cast<s32>(second) >= 0) {
-        call(rt, ctx, 0x08C7A9C8u, {second});
-        put(rt, kGlobal + 0x53Cu, 0xFFFFFFFFu);
-    }
-    const u32 third = word(rt, kGlobal + 0x540u);
-    ctx.gpr[2] = third;
-    if (third != 0u) {
-        call(rt, ctx, 0x08AD85C8u, {third});
-        put(rt, kGlobal + 0x544u, 0u);
-        put(rt, kGlobal + 0x540u, 0u);
-    }
-}
 
 // The field at this + 0x14 is a word multiplied by the virtual's answer (mult / mflo: signed), emitted as a day.
 
 
 
 
-void func_08AB08A8(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x48u, FieldKind::UnsignedHalf, CompareOp::NotEqual, 0x08CB3A78u, 0x08A97A6Cu); }
 
-void func_08AB1FD0(Runtime &rt, AllegrexContext &ctx) { compare_field(rt, ctx, 0x44u, FieldKind::UnsignedByte, CompareOp::Equal, 0x08CB3AF0u, 0x08A97A6Cu); }
 
 } // namespace
 } // namespace new_batch_main_530
 } // namespace gt::game
 
 #define NEW530(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_530::name, gt::ReturnKind::kind)
-NEW530(0x08AB08A8u, func_08AB08A8, Word);
-NEW530(0x08AB1FD0u, func_08AB1FD0, Word);
-NEW530(0x08AEFF5Cu, func_08AEFF5C, Word);
+NEW530(0x08A122E0u, func_08A122E0, Word);

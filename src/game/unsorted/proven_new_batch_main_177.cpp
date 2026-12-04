@@ -199,6 +199,24 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // in a0, then 0x08866FA8(*(this)) finishes: 0x088D6E9C(*(this)[0x5AC]), 0x088CBFD4, 0x088CBE6C(v0), 0x088CA548,
 // 0x088C9780(v0), 0x08916474, 0x08916194(v0), 0x088C7F64, 0x088C78B4(v0), 0x08B1C47C. The calls whose a0 the asm does
 // not set pass the previous answer, the closest model of a scratch register the harness does not replay.
+void func_0885E940(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = self;
+    u32 last = word(rt, word(rt, self) + 0x5ACu);
+    call_set(rt, ctx, 0x088D6E9Cu, {last});
+    last = call_set(rt, ctx, 0x088CBFD4u, {last});
+    call_set(rt, ctx, 0x088CBE6Cu, {last});
+    last = call_set(rt, ctx, 0x088CA548u, {last});
+    call_set(rt, ctx, 0x088C9780u, {last});
+    last = call_set(rt, ctx, 0x08916474u, {last});
+    call_set(rt, ctx, 0x08916194u, {last});
+    last = call_set(rt, ctx, 0x088C7F64u, {last});
+    call_set(rt, ctx, 0x088C78B4u, {last});
+    call_set(rt, ctx, 0x08B1C47Cu, {last});
+    tail_call(ctx, 0x08866FA8u, {word(rt, self)});
+}
 
 // 0x08AC2BD8: the three registered static teardown slots (0x08CFFCA8, 0x08CFFCA4, 0x08CFFCA0). The first one's
 // function pointer (with its word +4 in a0) runs; when the second is set 0x08AC2BAC(second) finishes (a tail call);
@@ -212,6 +230,23 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0 and 0x08AB9B04;
 // 0x08B1F178 finishes (a tail call). The calls after the first do not set a0, so they keep the value 0x14D the caller
 // put there.
+void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call_set(rt, ctx, 0x08B2DBF0u, {0x14Du});
+    ctx.fcr31 = 0u;  // ctc1 $v1, $31 with $v1 = 0
+    call_set(rt, ctx, 0x08AD0974u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AD0900u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B33218u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AD08A4u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AD0820u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B2DD2Cu, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B33688u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B34060u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AD083Cu, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08B0EBF0u, {ctx.gpr[4]});
+    call_set(rt, ctx, 0x08AB9B04u, {ctx.gpr[4]});
+    tail_call(ctx, 0x08B1F178u, {ctx.gpr[4]});
+}
 
 // 0x08AA3568 (a0 = out, a2 = a holder): slot 0x54 of the holder's object answers a float, 0x08B66524 transforms it
 // ($f12), 0x08A87EEC reports the answer into a stack temporary, 0x08A5BAD8 copies it to out (unless out is the
@@ -244,12 +279,30 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // 0x089277BC (a1 = the entry's address the first time, 0 after). When the first lookup answers 0 and the object
 // 0x08918040(array, 0) returns has a null word at +0x9C the answer is 1; otherwise the answer is 1 only when the second
 // lookup answers 0 and 0x0891FF94(entry) answers non-zero.
+void func_08918068(Runtime &rt, AllegrexContext &ctx) {
+    const u32 array = ctx.gpr[4];
+    const u32 address = array + (ctx.gpr[5] << 2u);
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = array;
+    const u32 entry = word(rt, address + 8u);
+    ctx.gpr[17] = entry;
+    u32 result = 0u;
+    if (call_set(rt, ctx, 0x089277BCu, {entry, address}) == 0u) {
+        const u32 found = call_set(rt, ctx, 0x08918040u, {array, 0u});
+        if (word(rt, found + 0x9Cu) == 0u) {
+            ctx.gpr[2] = 1u;
+            return;
+        }
+    }
+    if (call_set(rt, ctx, 0x089277BCu, {entry, 0u}) == 0u) {
+        if (call_set(rt, ctx, 0x0891FF94u, {entry, 0u}) != 0u) result = 1u;
+    }
+    ctx.gpr[2] = result;
+}
 
 // 0x0896DCD4 (a0 = the caller's holder): 0x08969244 builds the object at sp + 4, its word at +0x8C is reported as a
 // word, the value is moved to the holder unless it is the temporary, and both temporaries are released.
-void func_0896DCD4(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x08969244u, 0x08CA2880u, Reported::Word, 0x8Cu, false);
-}
 
 // 0x089740A4: the same shape as 0x0896DCD4 with 0x08973EF8, 0x08CA2BF0 and the word at +0x18.
 
@@ -259,11 +312,20 @@ void func_0896DCD4(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x089B22A4 (a0 = object, a1 = value): 0x089AB800 on the object, then three calls on the pair (+0x30, +0x18) — the
 // value goes into the second one as a3 with a2 = 0 — then 0x089AB8A8 on the object (a tail call).
+void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 value = ctx.gpr[5];
+    const u32 second_area = self + 0x18u;
+    const u32 first_area = self + 0x30u;
+    GuestFrame frame(ctx, 0x20u);
+    call_set(rt, ctx, 0x089AB800u, {self});
+    call_set(rt, ctx, 0x089B14F0u, {self, first_area, second_area});
+    call_set(rt, ctx, 0x089B1874u, {self, first_area, 0u, value});
+    call_set(rt, ctx, 0x089AFA10u, {self, first_area, second_area});
+    tail_call(ctx, 0x089AB8A8u, {self});
+}
 
 // 0x089C3A14: the same shape as 0x0896DCD4 with 0x089C39D4, 0x08CA62A0 and the float at +0x28 (0x08A87EEC).
-void func_089C3A14(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x089C39D4u, 0x08CA62A0u, Reported::Float, 0x28u, false);
-}
 
 // 0x089C5680 (a0 = object, a1 = value): builds a value at sp (0x08A12E38), passes it to the virtual at +0x1C of the
 // object it holds (with a1 = value), reports the pair through 0x089C160C(object, sp), releases sp; v0 = a0.
@@ -281,5 +343,7 @@ void func_089C3A14(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
-NEWMAIN177(0x0896DCD4u, func_0896DCD4, Word);
-NEWMAIN177(0x089C3A14u, func_089C3A14, Word);
+NEWMAIN177(0x08805C70u, func_08805C70, Word);
+NEWMAIN177(0x0885E940u, func_0885E940, Word);
+NEWMAIN177(0x08918068u, func_08918068, Word);
+NEWMAIN177(0x089B22A4u, func_089B22A4, Word);

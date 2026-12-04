@@ -75,6 +75,15 @@ void member_through_temporary(Runtime &rt, AllegrexContext &ctx, u32 prepare, u3
     ctx.gpr[2] = call_guest(rt, ctx, target, {member});
 }
 
+void func_08824AD0(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885C88Cu); }
+void func_08824B20(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885C2C8u); }
+void func_08824B70(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885D110u); }
+void func_08824BC0(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885BBE8u); }
+void func_08824C10(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885D07Cu); }
+void func_08824C60(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885CBA4u); }
+void func_08824D00(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885C0D4u); }
+void func_08824D50(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885C8A8u); }
+void func_08824E38(Runtime &rt, AllegrexContext &ctx) { member_through_temporary(rt, ctx, 0x088248E4u, 0x08C99B4Cu, 0x0885C538u); }
 
 // --- the "build on the stack, copy into the caller's slot" family ---------------------------------------------------
 
@@ -91,6 +100,7 @@ void temporary_into_slot(Runtime &rt, AllegrexContext &ctx, u32 prepare) { Guest
     call(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
+void func_08840278(Runtime &rt, AllegrexContext &ctx) { temporary_into_slot(rt, ctx, 0x0892C890u); }
 
 // a0 = the caller's hidden return slot: 0x08AC32A4 takes a0 itself (the slot), 0x08AC3324 turns its answer into the
 // value that 0x08A97A6C puts in the temporary on the stack; the slot copies it unless it is this frame, and the
@@ -108,6 +118,7 @@ void getter_into_slot(Runtime &rt, AllegrexContext &ctx, u32 getter) { GuestFram
     call(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
+void func_08A2B6A4(Runtime &rt, AllegrexContext &ctx) { getter_into_slot(rt, ctx, 0x08B325E0u); }
 
 // 0x08A2B650 (a0 = the caller's hidden return slot): the object state test inverted (`xori 1`) and reduced to
 // "not zero" (`sltiu 1`), which 0x08A97A6C puts in the temporary; the slot copies it unless it is this frame, and the
@@ -125,17 +136,12 @@ void unwrapped_call(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u3
     call(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
+void func_088438D0(Runtime &rt, AllegrexContext &ctx) { unwrapped_call(rt, ctx, 0x088435A8u, 0x08C9C7CCu, 0x08843404u, 0x088D43A8u); }
+void func_08843924(Runtime &rt, AllegrexContext &ctx) { unwrapped_call(rt, ctx, 0x088435A8u, 0x08C9C7CCu, 0x08843404u, 0x088D43E4u); }
+void func_08854A78(Runtime &rt, AllegrexContext &ctx) { unwrapped_call(rt, ctx, 0x088547C4u, 0x08C9E188u, 0x08854678u, 0x088A5E54u); }
 
 // 0x089897D0: a temporary on the stack (0x089896CC fills it), its word must be non-null (0x08CA39F0 names it), the
 // region at +0xF0 of it is reset (0x089833D0(object, 0, 0)) and the temporary is destroyed.
-void func_089897D0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x089896CCu, {sp});
-    const u32 object = word(rt, sp);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA39F0u});
-    call(rt, ctx, 0x089833D0u, {object + 0xF0u, 0u, 0u});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
 
 // --- the guarded object accessors ----------------------------------------------------------------------------------
 
@@ -155,6 +161,7 @@ void store_virtual_at_14(Runtime &rt, AllegrexContext &ctx, u32 name, u32 offset
     }
 }
 
+void func_08AB0178(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08CB3A78u, 0u, 0x48u, Store::Half); }
 
 // 0x08AB6F7C / 0x08AB7054 (a0 = this, a1 = a holder): the holder's word at +0xC must be non-null (0x08CB4250 names it)
 // and goes to the real call as its second argument, with this as the first. v0 = this.
@@ -229,15 +236,6 @@ void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 
 // 0x089BFDA0 (a0 = this): the vtable word at +0 and its second one at +0x38, 0x08B28DC4(this + 0x2B0),
 // 0x08A5B9EC(this + 0x264), 0x08A19DD4(this + 0x22C), then the base destructor in a tail call.
-void func_089BFDA0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CCA568u);
-    put(rt, self + 0x38u, 0x08CCA7A8u);
-    call(rt, ctx, 0x08B28DC4u, {self + 0x2B0u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x264u});
-    call(rt, ctx, 0x08A19DD4u, {self + 0x22Cu});
-    tail_call(ctx, 0x089E2430u, {self});
-}
 
 // --- single-shape functions ---------------------------------------------------------------------------------------
 
@@ -255,12 +253,30 @@ void func_089BFDA0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 
 // 0x08875038 (a0 = a word to store the new object in, a1 = its argument): 0x08B62344(0x858) creates it,
 // 0x088765D4(it, a1) fills it, and the word at *a0 takes it. v0 = the fill's result.
+void func_08875038(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 out = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    const u32 created = call(rt, ctx, 0x08B62344u, {0x858u});
+    call(rt, ctx, 0x088765D4u, {created, argument});
+    put(rt, out, created);
+}
 
 // 0x08875D60 (a0 = object): v0 = 0x08875AD8(a0); when the object at +4 exists its virtual at +8 (a0 = it) runs.
 
 // 0x088A9DF8 (a0 = a lookup object, a1 = an index shifted by 5, a2 and a3 = two words for the first temporary): the
 // table at +0x32C of the word at +8 of a0; 0x08BAD978(sp, entry) and 0x08BAD950(sp + 4, entry + 0x10) build on the
 // stack, and v0 = the byte at +0x1C of the entry.
+void func_088A9DF8(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5] << 5;
+    const u32 sp = ctx.gpr[29];
+    put(rt, sp, ctx.gpr[6]);
+    put(rt, sp + 4u, ctx.gpr[7]);
+    const u32 entry = word(rt, word(rt, self + 8u) + 0x32Cu) + index;
+    call(rt, ctx, 0x08BAD978u, {sp, entry});
+    call(rt, ctx, 0x08BAD950u, {sp + 4u, entry + 0x10u});
+    ctx.gpr[2] = rt.memory().load8(entry + 0x1Cu);
+}
 
 // 0x088B1418 (a0 = a holder): three words of a record on the stack (0x08CC3040, 6, -1) and the virtual at +0x30 of
 // *(*a0) with a0 = *a0, a1 = a0[1], a2 = the record and a3 = *(*a0).
@@ -275,6 +291,19 @@ void func_089BFDA0(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 // 0x08938088 (a0 = a directory, a1 = the text, a2 = an index shifted by 3, a3 = a length - 1): the directory's word
 // at +4 gives the table (its count at +4, its entries at +0x10): entry = table + 0x10 + count*8 + table[index*2].
 // A length that matches a3 hands (text, entry + 2, length) to 0x08B36170 in a tail call, otherwise v0 = a3 - length.
+void func_08938088(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 text = ctx.gpr[5];
+    const u32 index = ctx.gpr[6] << 3;
+    const u32 wanted = ctx.gpr[7];
+    const u32 table = word(rt, self + 4u);
+    const u32 count = word(rt, table + 4u);
+    const u32 offset = word(rt, table + index + 0x10u);
+    const u32 entry = table + 0x10u + (count << 3) + offset;
+    const u32 length = rt.memory().load16(entry) - 1u;
+    ctx.gpr[2] = wanted - length;
+    if (length == wanted) tail_call(ctx, 0x08B36170u, {text, entry + 2u, length});
+}
 
 // 0x08A003F8 (a0 = object, a1 = an argument): 0x08A5BA28(a1), then 0x089B8BAC(this + 0xE8, a1) and
 // 0x089B8F30(this + 0xE8, a1), then the tail call 0x08A5B970(a1).
@@ -337,13 +366,46 @@ void close_off_tail(Runtime &rt, AllegrexContext &ctx, u32 length) { GuestFrame 
 
 // 0x088056A4: eight initialisers in order, then the tail call 0x088057B0. None of them reads the argument registers
 // and the original leaves a0 alone between the calls.
+void func_088056A4(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08AC2C50u);
+    call(rt, ctx, 0x08805BC0u);
+    call(rt, ctx, 0x088057A0u);
+    call(rt, ctx, 0x08ABDF48u);
+    call(rt, ctx, 0x08AC3340u);
+    call(rt, ctx, 0x08ABCE64u);
+    call(rt, ctx, 0x08805B80u);
+    call(rt, ctx, 0x08805AF8u);
+    tail_call(ctx, 0x088057B0u, {});
+}
 
 // 0x08862BF8 (a0 = an object): when 0x08862A90(a0) is not zero, the word at +0x3F80 of *a0 goes to 0x088915D4 and
 // its word at +0xE0 (its bytes reversed by `wsbw`) is the second argument of 0x088DADAC, whose first is the word at
 // +0x5AC of *a0. v0 = v1 = 1 when that ran, 0 otherwise.
+void func_08862BF8(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    u32 result = 0u;
+    if (call(rt, ctx, 0x08862A90u, {self}) != 0u) {
+        const u32 found = call(rt, ctx, 0x088915D4u, {word(rt, self) + 0x3F80u});
+        const u32 reversed = byte_reversed(word(rt, found + 0xE0u));
+        call(rt, ctx, 0x088DADACu, {word(rt, word(rt, self) + 0x5ACu), reversed});
+        result = 1u;
+    }
+    ctx.gpr[3] = result;
+    ctx.gpr[2] = result;
+}
 
 // 0x0892B9DC (a0 = object, a1 = an argument): 0x08B2235C(a1, a0); the object at +0x2C, when there is one, takes the
 // virtual at +0xC with (it, word(a0 + 0x260) + 0x40); last, the word at +0x260 of a0 becomes zero (v0 = it).
+void func_0892B9DC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    call(rt, ctx, 0x08B2235Cu, {argument, self});
+    const u32 object = word(rt, self + 0x2Cu);
+    if (object != 0u) call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object, word(rt, self + 0x260u) + 0x40u});
+    const u32 slot = word(rt, self + 0x260u);
+    ctx.gpr[2] = slot;
+    put(rt, slot, 0u);
+}
 
 // 0x08A35160 (a0 = object, a1 = an argument): 0x08A35114(a0, a1) first; the member at +0x1C must be non-null
 // (0x08CACEC8 names it) and goes to 0x08A3A73C with a1 and a third argument 0 in a tail call.
@@ -363,7 +425,6 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
     call(rt, ctx, 0x08A5B9ECu, {sp});
 }
 
-void func_08A704C8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ctx, 0x08A70338u, 0x08CB0928u, 0x10Cu); }
 
 // 0x08AC7820 (a0 = this): the vtable-free init 0x08AC76E8(this, 0.0f), 0x08AC77B0(this), the words at +0 and +4
 // zeroed, then 0x08AC718C(this + 0x5BC), 0x08C3CCD0(this + 0x578), 0x08B0C808(this + 0x438) and the tail call
@@ -371,6 +432,14 @@ void func_08A704C8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ct
 
 // 0x08B0DD88 (a0 = object): under 0x08B34888 / 0x08B34B24 on the lock at +4, the flag byte at +0xE8 is replaced by 1
 // and v0 = the previous byte taken with `xori 1` (the "was it off" answer).
+void func_08B0DD88(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    call(rt, ctx, 0x08B34888u, {self + 4u});
+    const u32 previous = rt.memory().load8(self + 0xE8u);
+    rt.memory().store8(self + 0xE8u, 1u);
+    call(rt, ctx, 0x08B34B24u, {self + 4u});
+    ctx.gpr[2] = previous ^ 1u;
+}
 
 // 0x08B35DDC (a0, a1 = two factors): the low 32 bits of the product (the `mult`'s lo) is the size
 // 0x08B35DA0(bytes) allocates; when the block is not null 0x08B36018(block, 0, size) clears it. v0 = the block.
@@ -378,12 +447,47 @@ void func_08A704C8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ct
 // 0x08BC4DDC (a0 = this, a1 = an argument, a2-a3/t0-t3 = further arguments): the further argument registers are
 // stored at sp + 0x18 and up (where the callee reads them) and 0x08BC4D2C(this, a1) answers; its v0, a1 and a zero
 // byte go to +0, +4 and +8 of this.
+void func_08BC4DDC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    const u32 sp = ctx.gpr[29];
+    put(rt, sp + 0x18u, ctx.gpr[6]);
+    put(rt, sp + 0x1Cu, ctx.gpr[7]);
+    put(rt, sp + 0x20u, ctx.gpr[8]);
+    put(rt, sp + 0x24u, ctx.gpr[9]);
+    put(rt, sp + 0x28u, ctx.gpr[10]);
+    put(rt, sp + 0x2Cu, ctx.gpr[11]);
+    const u32 answer = call(rt, ctx, 0x08BC4D2Cu, {self, argument});
+    put(rt, self, answer);
+    put(rt, self + 4u, argument);
+    rt.memory().store8(self + 8u, 0u);
+}
 
 } // namespace
 } // namespace new_batch_main_5
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5::name, gt::ReturnKind::kind)
-NEW5(0x089897D0u, func_089897D0, Word);
-NEW5(0x089BFDA0u, func_089BFDA0, Word);
-NEW5(0x08A704C8u, func_08A704C8, Word);
+NEW5(0x08824AD0u, func_08824AD0, Word);
+NEW5(0x08824B20u, func_08824B20, Word);
+NEW5(0x08824B70u, func_08824B70, Word);
+NEW5(0x08824BC0u, func_08824BC0, Word);
+NEW5(0x08824C10u, func_08824C10, Word);
+NEW5(0x08824C60u, func_08824C60, Word);
+NEW5(0x08824D00u, func_08824D00, Word);
+NEW5(0x08824D50u, func_08824D50, Word);
+NEW5(0x08824E38u, func_08824E38, Word);
+NEW5(0x08840278u, func_08840278, Word);
+NEW5(0x08875038u, func_08875038, Word);
+NEW5(0x088A9DF8u, func_088A9DF8, Word);
+NEW5(0x08938088u, func_08938088, Word);
+NEW5(0x08A2B6A4u, func_08A2B6A4, Word);
+NEW5(0x088056A4u, func_088056A4, Word);
+NEW5(0x088438D0u, func_088438D0, Word);
+NEW5(0x08843924u, func_08843924, Word);
+NEW5(0x08854A78u, func_08854A78, Word);
+NEW5(0x08862BF8u, func_08862BF8, Word);
+NEW5(0x0892B9DCu, func_0892B9DC, Word);
+NEW5(0x08AB0178u, func_08AB0178, Word);
+NEW5(0x08B0DD88u, func_08B0DD88, Word);
+NEW5(0x08BC4DDCu, func_08BC4DDC, Word);

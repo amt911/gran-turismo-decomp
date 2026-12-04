@@ -41,6 +41,27 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 
 // 0x08AB4168 (a0 = returned object, a1 = an argument, a2 = pointer to the source object): builds a temporary from
 // the source's virtual slot 0x3C, gives it to a1, releases it, then returns a0.
+void func_08AB4168(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    const u32 source = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x30u);
+    const u32 sp = ctx.gpr[29];
+    const u32 object = word(rt, source);
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB3D0Cu});
+    const u32 value = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object});
+    call(rt, ctx, 0x08AB4090u, {sp + 4u, argument, value});
+    call(rt, ctx, 0x08A6D2D4u, {sp + 8u, sp + 4u});
+    call(rt, ctx, 0x08A76ABCu, {self, sp + 8u});
+    call(rt, ctx, 0x08A5B9ECu, {sp + 8u});
+    const u32 block = word(rt, sp + 4u);
+    const u32 control = block - 0xCu;
+    if (control != 0x08D74FD0u) {
+        const s32 remaining = static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu}));
+        if (remaining <= 0) call(rt, ctx, 0x08B8542Cu, {control, sp});
+    }
+    ctx.gpr[2] = self;
+}
 
 // 0x08BE5DC0 (a0 = container, a1 = destination, a2 = source): copes `count` 0x28-byte records from a2 into a1, where
 // count = (*(a0+4) - a2) / 0x28, then finishes the tail with 0x08BE593C; v0 = a1.
@@ -69,28 +90,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // 0x08A083F0 (a0 = output, a2 = selector, a3 = pointer to the source object): selector > 0 takes the source's
 // virtual slot 0x3C, else -1; the temporary at sp+4 then answers through its virtual slot 0x1B0 with that value and
 // the result is turned into the output by 0x08A87EEC.
-void func_08A083F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 selector = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    call(rt, ctx, 0x08A08228u, {sp + 4u});
-    u32 argument = 0xFFFFFFFFu;
-    if (static_cast<s32>(selector) > 0) {
-        const u32 node = word(rt, source);
-        if (node == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA90B8u});
-        argument = call_indirect(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
-    }
-    const u32 object = word(rt, sp + 4u);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA90C0u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1B0u), {object, argument});
-    const float value = ctx.fpr[0];
-    (void)call_guest(rt, ctx, 0x08A87EECu, {sp}, {value});
-    if (out != sp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-    call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-}
 
 // The float-member getter/setter family (0x08A394CC, 0x089C2AC8, 0x089C2BB0): a2 > 0 stores the source's virtual
 // slot 0x54 result at `offset` of the looked-up object; else reads `offset` into the output through 0x08A87EEC.
@@ -152,9 +151,31 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
     }
 }
 
+void func_08828BA4(Runtime &rt, AllegrexContext &ctx) { property_pair(rt, ctx, 0x0885C374u, 0x0885C368u); }
 
 // 0x08833574 (a0 = output): resolves an object through three lookups, and for a positive count builds and copies a
 // range of that many entries into the output through 0x08A44D9C.
+void func_08833574(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x30u);
+    const u32 sp = ctx.gpr[29];
+    call(rt, ctx, 0x088297A8u, {sp + 4u});
+    const u32 object = word(rt, sp + 4u);
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
+    const u32 first = call(rt, ctx, 0x088294D0u, {object});
+    call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
+    const u32 second = call(rt, ctx, 0x0885EE70u, {first});
+    const u32 third = call(rt, ctx, 0x08891644u, {second});
+    const u32 count = call(rt, ctx, 0x088920A0u, {third});
+    if (static_cast<s32>(count) > 0) {
+        const u32 buffer = call(rt, ctx, 0x08B2B5E0u, {count});
+        const u32 range = call(rt, ctx, 0x088914A0u, {third});
+        call(rt, ctx, 0x08B79A88u, {buffer, range, count});
+        call(rt, ctx, 0x08A44D9Cu, {sp, buffer, count, 1u});
+        if (out != sp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp)});
+        call(rt, ctx, 0x08A5B9ECu, {sp});
+    }
+}
 
 // 0x08834104 (a0 = output, a2 = selector, a3 = pointer to the source object): resolves an object, feeds the source's
 // virtual slot 0x3C (or zero for selector <= 0) through 0x0885E22C and builds the output with 0x08A97A6C.
@@ -171,6 +192,8 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541::name, gt::ReturnKind::kind)
-NEW541(0x08A083F0u, func_08A083F0, Void);
+NEW541(0x08828BA4u, func_08828BA4, Void);
+NEW541(0x08833574u, func_08833574, Void);
+NEW541(0x08AB4168u, func_08AB4168, Word);
 } // namespace new_batch_main_541
 } // namespace gt::game

@@ -101,12 +101,6 @@ void throw_exception(Runtime &rt, AllegrexContext &ctx, u32 table, u32 type_info
 
 // ---- 0x08A21A4C ----
 // Constructor: vtable 0x08CD0808 at +0 (in the first call's delay slot), 0x08A2159C(this), then 0x08A780B0(this).
-void func_08A21A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CD0808u);
-    call_set(rt, ctx, 0x08A2159Cu, {self});
-    tail_call(ctx, 0x08A780B0u, {self});
-}
 
 // ---- 0x08ACEFD4 ----
 // 0x08B5A344(0) and 0x08AF4EA8(this + 0xFC) run, then 0x08B599E0(1) finishes (the argument is loaded before the frame
@@ -129,23 +123,23 @@ void func_08A21A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // 149 had it (the value is f0; v0 is the callee's).
 
 // ---- the member-only destructors ----
+void func_089C6B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    destroy_member(rt, ctx, 0x08CCD190u, 0x188u, 0x08AFB0F8u, 0x089AE074u);
+}
 
 // ---- 0x08ABCE2C ----
 // An initializer: 0x08ABC650(), 0x08ABC318(0x08CB438C, 1), its result stored at 0x08CFFAA8 (in the next call's delay
 // slot), 0x08ABBC10(), then 0x08ABCDE0() finishes. The two calls that set no a0 run with what the previous callee left
 // there, which a decompiled caller cannot see: it passes the a0 it received instead.
-void func_08ABCE2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call_set(rt, ctx, 0x08ABC650u, {self});
-    const u32 handle = call_set(rt, ctx, 0x08ABC318u, {0x08CB438Cu, 1u});
-    put(rt, 0x08CFFAA8u, handle);
-    call_set(rt, ctx, 0x08ABBC10u, {self});
-    tail_call(ctx, 0x08ABCDE0u, {self});
-}
 
 // ---- 0x08B10348 ----
 // Release the global pointer at 0x08D4749C (both accesses are `lui $s0, 0x7` relative in the original), clear it, and
 // return the word at 0x08D47498.
+void func_08B10348(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    call_set(rt, ctx, 0x08B1B99Cu, {word(rt, 0x08D4749Cu)});
+    put(rt, 0x08D4749Cu, 0u);
+    ctx.gpr[2] = word(rt, 0x08D47498u);
+}
 
 // ---- 0x08B61B90 ----
 // *a0 = 0; 0x08B35FD8(a1, 0x08CB5B14) (a string comparison) answers; when it is non-zero the message at 0x08CB5B1C goes
@@ -153,22 +147,44 @@ void func_08ABCE2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // ---- 0x0880BEF8 ----
 // Releases the holders at this + 0x208, + 0x30 and + 0x28, then 0x08B28DC4(this) finishes.
+void func_0880BEF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x208u});
+    call_set(rt, ctx, 0x088697E8u, {self + 0x30u});
+    call_set(rt, ctx, 0x0880BEE8u, {self + 0x28u});
+    tail_call(ctx, 0x08B28DC4u, {self});
+}
 
 // ---- 0x08ACC944 ----
 // 0x08ACC6B4(this) (it tail-jumps to 0x08ACC640 with a0 = *this) answers; zero continues in 0x08ACC93C(this), anything
 // else is returned as it is.
+void func_08ACC944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    const u32 answer = call_set(rt, ctx, 0x08ACC6B4u, {self});
+    if (answer == 0u) tail_call(ctx, 0x08ACC93Cu, {self});
+}
 
 // ---- 0x08B0EBF0 ----
 // Five initializers with the caller's a0, then 0x08B0E9DC(a0) finishes.
 
 // ---- the `as class` casts ----
 // (a0 = the output holder, a1 = the source holder.)
-void func_08999AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    as_class(rt, ctx, 0x089FC5D0u, 0x08999A28u);
+void func_08A1C370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    as_class(rt, ctx, 0x08A76AB4u, 0x08A1C264u);
+}
+void func_08AB57A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    as_class(rt, ctx, 0x08A7026Cu, 0x08AB56F8u);
 }
 
 // ---- 0x08A61240 ----
 // vtable 0x08CD2468 at +0; 0x08C1F510(this + 0x18), 0x08A5B9EC(this + 0x14), then 0x08A780B0(this).
+void func_08A61240(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    put(rt, self, 0x08CD2468u);
+    call_set(rt, ctx, 0x08C1F510u, {self + 0x18u});
+    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x14u});
+    tail_call(ctx, 0x08A780B0u, {self});
+}
 
 // ---- 0x08BF97DC ----
 // vtable 0x08CCED68 at +0; the member at +0x1C is destroyed, then 0x089FD82C(this) and 0x08B64654(this).
@@ -191,6 +207,13 @@ void func_08999AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // ---- 0x089B4D50 ----
 // Two vtable words (0x08CCB198 at +0 and, in the call's delay slot, 0x08CCB3D4 at +0x38); the holder at +0x22C is
 // released, then 0x089E2430(this).
+void func_089B4D50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    put(rt, self, 0x08CCB198u);
+    put(rt, self + 0x38u, 0x08CCB3D4u);
+    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x22Cu});
+    tail_call(ctx, 0x089E2430u, {self});
+}
 
 // ---- 0x08A66C60 ----
 // 0x08A5BC14(0x14) (an allocator: 0x08B2B4D8(0x10, 0x14)) answers an object, 0x08A66C34(object, a0) builds it, and the
@@ -201,6 +224,11 @@ void func_08999AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW172(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_172::name, gt::ReturnKind::kind)
-NEW172(0x08A21A4Cu, func_08A21A4C, Word);
-NEW172(0x08ABCE2Cu, func_08ABCE2C, Word);
-NEW172(0x08999AD4u, func_08999AD4, Word);
+NEW172(0x089C6B20u, func_089C6B20, Word);
+NEW172(0x08B10348u, func_08B10348, Word);
+NEW172(0x0880BEF8u, func_0880BEF8, Word);
+NEW172(0x08ACC944u, func_08ACC944, Word);
+NEW172(0x08A1C370u, func_08A1C370, Word);
+NEW172(0x08A61240u, func_08A61240, Word);
+NEW172(0x08AB57A4u, func_08AB57A4, Word);
+NEW172(0x089B4D50u, func_089B4D50, Word);

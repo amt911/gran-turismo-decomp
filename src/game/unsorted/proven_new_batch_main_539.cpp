@@ -87,8 +87,11 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A835B0(Runtime &rt, AllegrexContext &ctx) {
-    build_from_two_virtuals(rt, ctx, 0x08CB168Cu, 0x40u, 0x08B6F518u, 0x08A83160u);
+void func_08A5E40C(Runtime &rt, AllegrexContext &ctx) {
+    build_from_two_virtuals(rt, ctx, 0x08CB0080u, 0x50u, 0x08B708C4u, 0x08A5DEE8u);
+}
+void func_08A8B410(Runtime &rt, AllegrexContext &ctx) {
+    build_from_two_virtuals(rt, ctx, 0x08CB1BE8u, 0x58u, 0x08B71720u, 0x08A8B098u);
 }
 
 // 0x08A78A4C (a0 = object, a1 = pointer to a source): the source's virtual +0x10 goes through 0x08B85EB8 at sp+4,
@@ -195,4 +198,5 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539::name, gt::ReturnKind::kind)
-NEW539(0x08A835B0u, func_08A835B0, Word);
+NEW539(0x08A5E40Cu, func_08A5E40C, Word);
+NEW539(0x08A8B410u, func_08A8B410, Word);

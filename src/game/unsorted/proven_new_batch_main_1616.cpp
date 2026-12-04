@@ -86,13 +86,13 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 // 0x0898970C: the same with 0x089896CC(scope) and the message 0x08CA39F0.
 
 // 0x089AB444: 0x089AB370(scope), member at +0x14, 0x089D5B30(message) as the value, 0x08978D3C(member, value).
-void func_089AB444(Runtime &rt, AllegrexContext &ctx) {
-    scope_member_action(rt, ctx, 0x089AB370u, 0x08CA50C4u, 0x089D5B30u, 0x08978D3Cu);
-}
 
 // 0x089AB49C: the same with 0x08965418 as the getter and 0x0897BB18 as the action.
 
 // 0x089AB4F4: the same with 0x08965418 as the getter and 0x08978D3C as the action.
+void func_089AB4F4(Runtime &rt, AllegrexContext &ctx) {
+    scope_member_action(rt, ctx, 0x089AB370u, 0x08CA50C4u, 0x08965418u, 0x08978D3Cu);
+}
 
 // 0x08A0F800 (a0 = self, a1 = holder): 0x08B20920(frame, 0x08C8E004); v0 = 0x08B20A54(frame, *holder, 0);
 // self+0x60 gets v0's low four bits inserted at bit 24.
@@ -158,4 +158,4 @@ void func_089AB444(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616::name, gt::ReturnKind::kind)
-NEWM1616(0x089AB444u, func_089AB444, Word);
+NEWM1616(0x089AB4F4u, func_089AB4F4, Word);

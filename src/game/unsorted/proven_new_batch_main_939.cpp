@@ -169,46 +169,106 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 // 0x0880C020 (a0 = self): under the lock at self, func_08A76AAC builds a value object from 0x08CF6ED8 which is assigned
 // to the string at self+0x208 and destroyed; self->+0x200 is cleared, func_0886924C(self+0x30, {0, 0}) and
 // func_088691D8(self+0x30) run, and the unlock ends the function.
+void func_0880C020(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    call_set(rt, ctx, 0x08B344E0u, {self});
+    call_set(rt, ctx, 0x08A76AACu, {frame.at(0u), 0x08CF6ED8u});
+    if (self + 0x208u != frame.at(0u)) call_set(rt, ctx, kAssign, {self + 0x208u, word(rt, frame.at(0u))});
+    call_set(rt, ctx, kDestroy, {frame.at(0u)});
+    put(rt, self + 0x200u, 0u);
+    put(rt, frame.at(4u), 0u);
+    put(rt, frame.at(8u), 0u);
+    call_set(rt, ctx, 0x0886924Cu, {self + 0x30u, frame.at(4u)});
+    call_set(rt, ctx, 0x088691D8u, {self + 0x30u});
+    call_set(rt, ctx, 0x08B3457Cu, {self});
+}
 
 // 0x088185F4 (a0 = the destination string): func_08817FCC fills a temporary at sp + 4, func_08817A54 converts it, the
 // temporary is destroyed and the word at +0x10 of the converted record goes through func_08A85B1C into the string at sp,
 // which is assigned to a0 and destroyed. A null object trips the assert at 0x08C98D6C.
+void func_088185F4(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_destroyed_field(rt, ctx, 0x08817FCCu, 0x08817A54u, 0x10u, 0x08A85B1Cu, 0x08C98D6Cu, frame, 4u, 0u);
+}
 
 // 0x0881D87C (a0 = the destination string): the same shape, the value being the word at +4 of the converted record.
+void func_0881D87C(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_destroyed_field(rt, ctx, 0x0881BD98u, 0x0881B068u, 4u, 0x08A85B1Cu, 0x08C98F48u, frame, 4u, 0u);
+}
 
 // 0x0881D908 (a0 = the destination string): the same shape, the value being the word at +0.
 
 // 0x088258D4 (a0 = the destination string): func_088248E4 fills a temporary at sp + 4 whose null trips the assert at
 // 0x08C99B4C, the word at +0x14 of it is kept, the temporary destroyed, and func_0885BDA8 of that word formatted by
 // func_08A97A6C into sp. The string is assigned to a0 and destroyed.
+void func_088258D4(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_destroyed_member(rt, ctx, 0x088248E4u, 0x0885BDA8u, 0x08A97A6Cu, 0x08C99B4Cu, frame, 4u, 0u);
+}
 
 // 0x08825AE8: the same wrapper, reading through func_0885D010.
+void func_08825AE8(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_destroyed_member(rt, ctx, 0x088248E4u, 0x0885D010u, 0x08A97A6Cu, 0x08C99B4Cu, frame, 4u, 0u);
+}
 
 // 0x0882629C: the same wrapper, reading through func_0885BCC0.
+void func_0882629C(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_destroyed_member(rt, ctx, 0x088248E4u, 0x0885BCC0u, 0x08A97A6Cu, 0x08C99B4Cu, frame, 4u, 0u);
+}
 
 // 0x08826328: the same wrapper, reading through func_0885BD24 and formatting with func_08A85B1C.
+void func_08826328(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_destroyed_member(rt, ctx, 0x088248E4u, 0x0885BD24u, 0x08A85B1Cu, 0x08C99B4Cu, frame, 4u, 0u);
+}
 
 // 0x088263B4: the same wrapper, reading through func_0885BD30 and formatting with func_08A85B1C.
+void func_088263B4(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_destroyed_member(rt, ctx, 0x088248E4u, 0x0885BD30u, 0x08A85B1Cu, 0x08C99B4Cu, frame, 4u, 0u);
+}
 
 // 0x0896DA20 (a0 = the destination string): func_08969244 fills a temporary at sp whose null trips the assert at
 // 0x08CA2880, func_08965BCC answers a word from it, and func_08A76AAC builds the string at sp + 8 out of sp + 4. The
 // string is assigned to a0; string and temporary are destroyed in that order.
+void func_0896DA20(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_int_getter(rt, ctx, 0x08969244u, 0x08965BCCu, 0x08CA2880u, frame, 0u, 4u, 8u);
+}
 
 // 0x0896DAAC: the same wrapper, reading through func_08968A98.
+void func_0896DAAC(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_int_getter(rt, ctx, 0x08969244u, 0x08968A98u, 0x08CA2880u, frame, 0u, 4u, 8u);
+}
 
 // 0x0896DB38: the same wrapper, reading through func_08968770.
 
 // 0x089BFEF0 (a0 = the destination string): func_089BEE4C fills a temporary at sp (assert at 0x08CA5EB4 when null),
 // func_089BF1B0 answers the 64-bit value v0/v1 and func_08A83160 formats it into the string at sp + 4.
-void func_089BFEF0(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x20u);
-    string_of_pair(rt, ctx, 0x089BEE4Cu, 0x089BF1B0u, 0x08CA5EB4u, frame, 0u, 4u);
-}
 
 // 0x089BFF7C: the same wrapper, reading through func_089BF228.
 
 // 0x089C0008: the same wrapper, reading through func_089BF2A0.
+void func_089C0008(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx, {16, 17, 18});
+    GuestFrame frame(ctx, 0x20u);
+    string_of_pair(rt, ctx, 0x089BEE4Cu, 0x089BF2A0u, 0x08CA5EB4u, frame, 0u, 4u);
+}
 
 // 0x08A3F458 (a0 = the destination, a1 = the record whose byte table sits at +0x14, a2 = the holder of the object):
 // the virtual slot 0x3C of *a2 is looked up in the byte table of a1+0x14 by func_08B21590, func_08A85B1C formats the
@@ -230,23 +290,6 @@ void func_089BFEF0(Runtime &rt, AllegrexContext &ctx) {
 // not being 0x08D74FD0) released through func_08B60804(block - 4, -1) and, unless that answered positive,
 // func_08B8542C(block - 0xC, sp); then func_08B87B60(this + 0x2C, word +0x34), func_08B87AB0(this + 0x14, word +0x1C) and
 // func_08A780B0(this), whose answer is v0.
-void func_08B87CAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16, 17});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = word(rt, self + 0x44u);
-    put(rt, self, 0x08CB88A8u);
-    const u32 inner = block - 0xCu;
-    if (inner != 0x08D74FD0u) {
-        const u32 reference = call_set(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu});
-        if (signed_of(reference) <= 0) call_set(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-    }
-    const u32 first_member = self + 0x2Cu;
-    const u32 second_member = self + 0x14u;
-    call_set(rt, ctx, 0x08B87B60u, {first_member, word(rt, first_member + 8u)});
-    call_set(rt, ctx, 0x08B87AB0u, {second_member, word(rt, second_member + 8u)});
-    call_set(rt, ctx, 0x08A780B0u, {self});
-}
 
 // 0x08BDA64C (a0 = first, a1 = last): a range shorter than 0x88 bytes is only handed to func_08BDA574 in a tail jump;
 // otherwise func_08BDA574(first, first + 0x80) runs and every 8-byte element from first + 0x80 on goes through
@@ -275,5 +318,14 @@ void func_08B87CAC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939::name, gt::ReturnKind::kind)
-NEW939(0x089BFEF0u, func_089BFEF0, Word);
-NEW939(0x08B87CACu, func_08B87CAC, Word);
+NEW939(0x0880C020u, func_0880C020, Word);
+NEW939(0x088185F4u, func_088185F4, Word);
+NEW939(0x0881D87Cu, func_0881D87C, Word);
+NEW939(0x088258D4u, func_088258D4, Word);
+NEW939(0x08825AE8u, func_08825AE8, Word);
+NEW939(0x0882629Cu, func_0882629C, Word);
+NEW939(0x08826328u, func_08826328, Word);
+NEW939(0x088263B4u, func_088263B4, Word);
+NEW939(0x0896DA20u, func_0896DA20, Word);
+NEW939(0x0896DAACu, func_0896DAAC, Word);
+NEW939(0x089C0008u, func_089C0008, Word);

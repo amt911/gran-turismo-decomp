@@ -27,31 +27,79 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x0886BD00 (a0 = object, a1 = record): 0x0887D364(word(a0+4) + 0x88, word(a1) + 0x64), then a tail call of
 // 0x08B1FC48 with the reloaded word(a0+4) and a1. v0 is the tail call's.
+void func_0886BD00(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 record = ctx.gpr[5];
+    const u32 member = word(rt, self + 4u);
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x0887D364u, {member + 0x88u, word(rt, record) + 0x64u});
+    }
+    tail_call(ctx, 0x08B1FC48u, {word(rt, self + 4u), record});
+}
 
 // 0x088A627C (a0 = object): when the byte at +0x4CC of the object word(a0) is set, clears it and calls 0x088A5A0C; then
 // 0x088A61A4(object) and the byte is set again on the object word(a0) reads afterwards. v0 = 1.
+void func_088A627C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 object = word(rt, self);
+    GuestFrame frame(ctx, 0x10u);
+    if (rt.memory().load8(object + 0x4CCu) != 0u) {
+        rt.memory().store8(object + 0x4CCu, 0u);
+        call(rt, ctx, 0x088A5A0Cu, {self});
+    }
+    call(rt, ctx, 0x088A61A4u, {self});
+    rt.memory().store8(word(rt, self) + 0x4CCu, 1u);
+    ctx.gpr[2] = 1u;
+}
 
 // 0x0892A37C (a0 = target, a1 = source): *a0 = word(a1); 0x0892A1F4(a0 + 4, word(a1 + 4)); the word(a1 + 8) is read
 // after that call and handed to the tail call 0x0892A2C0(a0 + 0x10, it).
+void func_0892A37C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    put(rt, self, word(rt, source));
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x0892A1F4u, {self + 4u, word(rt, source + 4u)});
+    }
+    tail_call(ctx, 0x0892A2C0u, {self + 0x10u, word(rt, source + 8u)});
+}
 
 // 0x08978574 (a0 = object): the number of links in the two rings at a0 + 0x18C and a0 + 0x184, added. v0 = the sum.
+void func_08978574(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 first_head = self + 0x18Cu;
+    u32 first = 0u;
+    u32 node = word(rt, first_head);
+    while (node != first_head) {
+        node = word(rt, node);
+        first += 1u;
+    }
+    const u32 second_head = self + 0x184u;
+    u32 second = 0u;
+    node = word(rt, second_head);
+    while (node != second_head) {
+        node = word(rt, node);
+        second += 1u;
+    }
+    ctx.gpr[2] = second + first;
+}
 
 // 0x089894E4 (a0 = object, a1): the object at +0x1E0 is null-checked (assert 0x08CA39B4), then a tail call of
 // 0x089CC7A8(object, a1).
+void func_089894E4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, ctx.gpr[4] + 0x1E0u);
+    const u32 argument = ctx.gpr[5];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA39B4u});
+    }
+    tail_call(ctx, 0x089CC7A8u, {object, argument});
+}
 
 // 0x089B1CC8 (a0 = object, a1, a2): 0x089B1874(object, object + 0x30, a1, a2); tail 0x089AFA10(object, object + 0x30,
 // object + 0x18).
-void func_089B1CC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 block = self + 0x30u;
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x089B1874u, {self, block, second, third});
-    }
-    tail_call(ctx, 0x089AFA10u, {self, block, self + 0x18u});
-}
 
 // 0x089B1FCC (a0 = object, a1): 0x089B1874(object, object + 0x30, 0, a1); the same tail call.
 
@@ -84,17 +132,6 @@ void func_089B1CC8(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B32598 (a0 = object): constructor — vtable 0x08CDA730, the base at 0x08B3252C, 0x08B31918(object + 0x18), vtable
 // 0x08CDA7A8, then a tail call of 0x08B64654(object).
-void func_08B32598(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CDA730u);
-        call(rt, ctx, 0x08B3252Cu, {self});
-        call(rt, ctx, 0x08B31918u, {self + 0x18u});
-        put(rt, self, 0x08CDA7A8u);
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
 
 // 0x08B33294: when the word at 0x08D691D8 + 8 exists, flag +0xC, release it twice (the second call reads the slot
 // again) and clear it. v0 = 0x00090000 on the empty path, the last call's result otherwise.
@@ -103,6 +140,14 @@ void func_08B32598(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x0880AE0C: the singleton accessor — 0x0880AD24 fills the frame guard, its word is the object (assert 0x08C98334),
 // 0x0880AA94 acts on the word at +0xE8, 0x08A5B9EC releases the guard. v0 = the last call's.
+void func_0880AE0C(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    call(rt, ctx, 0x0880AD24u, {frame.at(0u)});
+    const u32 object = word(rt, frame.at(0u));
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C98334u});
+    call(rt, ctx, 0x0880AA94u, {word(rt, object + 0xE8u)});
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
 
 // 0x08A3DA14: the same accessor with 0x08A3D8B0 / 0x08CAD8CC / 0x08A3D718 and the member at +0x14.
 
@@ -110,6 +155,15 @@ void func_08B32598(Runtime &rt, AllegrexContext &ctx) {
 // at +0x30 of word(a0)'s vtable, with a1 = word(a0 + 4). v0 = the virtual's.
 
 // 0x08A139E4 (a0 = object): lock object + 0x10, read the byte at +0x782, unlock; v0 = the byte.
+void func_08A139E4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 handle = self + 0x10u;
+    GuestFrame frame(ctx, 0x10u);
+    call(rt, ctx, 0x08B34888u, {handle});
+    const u32 value = rt.memory().load8(self + 0x782u);
+    call(rt, ctx, 0x08B34B24u, {handle});
+    ctx.gpr[2] = value;
+}
 
 // 0x08A35114 (a0 = object): 0x08A34E98(object, 0), 0x08A35088(object), then a tail call of 0x08A3A6FC with the word at
 // +0x1C (read after both calls; a null one trips the assert 0x08CACEC8 first).
@@ -123,13 +177,6 @@ void func_08B32598(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08ACAC0C (a0 = object): 0x08ACA30C(object, frame, 0x40) fills a 0x40-byte block; when that did not fail it goes on to
 // 0x08ACAA20(object, frame, object, 8, object + 0x220). v0 is the failed read's result on the early exit.
-void func_08ACAC0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 result = call(rt, ctx, 0x08ACA30Cu, {self, frame.at(0u), 0x40u});
-    if (static_cast<s32>(result) < 0) return;
-    call(rt, ctx, 0x08ACAA20u, {self, frame.at(0u), self, 8u, self + 0x220u});
-}
 
 // 0x08ACBBA8 (a0 = object): lock object + 0xA8, 0x08C7B1E8 asks for a value, unlock; v0 = the negation of its sign bit.
 
@@ -138,6 +185,10 @@ void func_08ACAC0C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW522(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_522::name, gt::ReturnKind::kind)
-NEW522(0x089B1CC8u, func_089B1CC8, Word);
-NEW522(0x08ACAC0Cu, func_08ACAC0C, Word);
-NEW522(0x08B32598u, func_08B32598, Word);
+NEW522(0x0880AE0Cu, func_0880AE0C, Word);
+NEW522(0x0886BD00u, func_0886BD00, Word);
+NEW522(0x088A627Cu, func_088A627C, Word);
+NEW522(0x0892A37Cu, func_0892A37C, Word);
+NEW522(0x08978574u, func_08978574, Word);
+NEW522(0x089894E4u, func_089894E4, Word);
+NEW522(0x08A139E4u, func_08A139E4, Word);

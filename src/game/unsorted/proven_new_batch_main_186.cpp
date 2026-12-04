@@ -97,6 +97,29 @@ s32 rope_byte(Runtime &rt, AllegrexContext &ctx, u32 node, u32 index) {
 // the first call); func_0886AA0C releases the members 5, 2, 4, 6 and 3 in that order; the member pointer at +0x78
 // goes through its virtual 0 with the word at +0x74 and both words are cleared; vtable 0x08CC1180 at +0x70,
 // func_0886A858(a0), and the work ends in a tail call of func_08B64654(a0).
+void func_0887F704(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 member_cell = self + 0x74u;  // the original keeps this in $s1 and reads the member at +4 of it
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self, 0x08CC11C8u);
+        put(rt, self + 0x70u, 0x08CC1204u);
+        call(rt, ctx, 0x0886AA0Cu, {self, 5u});
+        call(rt, ctx, 0x0886AA0Cu, {self, 2u});
+        call(rt, ctx, 0x0886AA0Cu, {self, 4u});
+        call(rt, ctx, 0x0886AA0Cu, {self, 6u});
+        call(rt, ctx, 0x0886AA0Cu, {self, 3u});
+        const u32 member = word(rt, member_cell + 4u);
+        if (member != 0u) {
+            call_indirect(rt, ctx, word(rt, word(rt, member)), {member, word(rt, member_cell)});
+            put(rt, member_cell + 4u, 0u);
+            put(rt, member_cell, 0u);
+        }
+        put(rt, self + 0x70u, 0x08CC1180u);
+        call(rt, ctx, 0x0886A858u, {self});
+    }
+    tail_call(ctx, 0x08B64654u, {self});
+}
 
 // 0x0888B748 (a0 = a registry with its key table at +4 and its reporter at +0x18, a1 = a key): func_088DA588(key
 // table, key) names the entry and func_088DA788's +0x54 is its kind. When the entry's byte +8 is clear,
@@ -108,6 +131,23 @@ s32 rope_byte(Runtime &rt, AllegrexContext &ctx, u32 node, u32 index) {
 // a1 = an index into the s16 table, a2 = a value, a3 = a byte flag): the entry's s16 (at least 0) picks record
 // `count` — base + count * 0x430 + 8 — which takes the value through func_088A5814 (flag set) or func_088A6C48,
 // and the second table's count * 0x690 element goes to func_088A6068 with that record. v0 = the record.
+void func_088A1A3C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5] << 1;
+    const u32 value = ctx.gpr[6];
+    const u32 flag = ctx.gpr[7] & 0xFFu;
+    GuestFrame frame(ctx, 0x10u);
+    const s32 entry = signed_half(rt, word(rt, self + 0x10u) + index);
+    const u32 count = static_cast<u32>(entry > 0 ? entry : 0);
+    const u32 record = word(rt, self + 8u) + count * kRecordStride + 8u;
+    if (flag != 0u) {
+        call(rt, ctx, 0x088A5814u, {record, value});
+    } else {
+        call(rt, ctx, 0x088A6C48u, {record, value});
+    }
+    call(rt, ctx, 0x088A6068u, {record, word(rt, self + 0x4Cu) + count * kElementStride});
+    ctx.gpr[2] = record;
+}
 
 // 0x088E7A04 (a0 = an object with the world at +0, a1 = a value): func_088D414C(sp, [world] + 0x620, value, 2)
 // fills the frame; a clear byte at sp + 0x20 takes func_088E798C(a0, value, sp), else func_088E7894(a0, value, sp,
@@ -146,6 +186,8 @@ void release_reference_destructor(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A780B0u, {self});
 }
 
+void func_08978B04(Runtime &rt, AllegrexContext &ctx) { release_reference_destructor(rt, ctx); }
+void func_08978BBC(Runtime &rt, AllegrexContext &ctx) { release_reference_destructor(rt, ctx); }
 
 // 0x089A22EC (a0 = a destination, a1 = an object): a value object is built on the frame — vtable 0x08CCD9F0 at
 // sp + 8, the empty holder 0x08D74FDC at sp + 0xC, -1 at sp + 0x10 and a pointer to the float storage at sp + 0x14
@@ -269,7 +311,6 @@ void tagged_pair_call(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
-void func_08BF0570(Runtime &rt, AllegrexContext &ctx) { tagged_pair_call(rt, ctx); }
 
 // A tagged pair whose second half is the tail call (three instances: 0x08C25A3C and 0x08C2CDC4 with 0x08AA2920,
 // 0x08C37E8C with 0x08AA2AFC; a0 = the pair object, a2 = a pointer to the argument object, t0 = the first free
@@ -309,4 +350,7 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 
 // 08B10754 answers in $f0, the others in $v0.
 #define NEW186(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_186::name, gt::ReturnKind::kind)
-NEW186(0x08BF0570u, func_08BF0570, Word);
+NEW186(0x0887F704u, func_0887F704, Word);
+NEW186(0x088A1A3Cu, func_088A1A3C, Word);
+NEW186(0x08978B04u, func_08978B04, Word);
+NEW186(0x08978BBCu, func_08978BBC, Word);

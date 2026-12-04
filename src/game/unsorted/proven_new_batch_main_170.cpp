@@ -115,7 +115,6 @@ void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 t
 // 0x08A1C1E0: drops a0 and shifts the arguments down — 0x08B2D61C(a1, a2, a3). Nothing is read or written.
 
 // 0x08ACFFC4: v0 = 0x08CD6B88 (its vtable) is stored at *a0, then the base destructor 0x08AC0194 runs on the object.
-void func_08ACFFC4(Runtime &rt, AllegrexContext &ctx) { store_vtable_then_jump(rt, ctx, 0x08CD6B88u, 0x08AC0194u); }
 
 // 0x08AD414C: the same shape with vtable 0x08CD6DA8 and base destructor 0x08AD4430.
 
@@ -132,6 +131,11 @@ void func_08ACFFC4(Runtime &rt, AllegrexContext &ctx) { store_vtable_then_jump(r
 // 0x088E4704: the same dispatch through slot 0x88.
 
 // 0x0893389C: v0 = the word at +0xC0 and v1 = the word at +0xC4 of the object the global pointer 0x08CF2968 holds.
+void func_0893389C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 session = word(rt, kSession);
+    ctx.gpr[2] = word(rt, session + 0xC0u);
+    ctx.gpr[3] = word(rt, session + 0xC4u);
+}
 
 // 0x089338B0: the same pair, at +0xC8 and +0xCC.
 
@@ -166,6 +170,15 @@ void func_08ACFFC4(Runtime &rt, AllegrexContext &ctx) { store_vtable_then_jump(r
 
 // 0x0892A58C (a0 = a destination record, a1 = a source record): the halfword at a1 + 0 goes to a0 + 0, then
 // 0x0892A454(a0 + 4, *(a1 + 4)); v0 is the original a0 and v1 the halfword.
+void func_0892A58C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 destination = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 half = rt.memory().load16(source);
+    rt.memory().store16(destination, static_cast<std::uint16_t>(half));
+    ctx.gpr[3] = half;
+    ctx.gpr[2] = destination;
+    tail_call(ctx, 0x0892A454u, {destination + 4u, word(rt, source + 4u)});
+}
 
 // 0x08ACC8C0 (a0 = a holder, a1 = a word, a2 = another): 0x08ACC704(*a0, 0, a1, a2, 0) — a1 is the mode, cleared.
 
@@ -176,4 +189,5 @@ void func_08ACFFC4(Runtime &rt, AllegrexContext &ctx) { store_vtable_then_jump(r
 } // namespace gt::game
 
 #define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170::name, gt::ReturnKind::kind)
-NEW_MAIN170(0x08ACFFC4u, func_08ACFFC4, Word);
+NEW_MAIN170(0x0892A58Cu, func_0892A58C, Word);
+NEW_MAIN170(0x0893389Cu, func_0893389C, DoubleWord);

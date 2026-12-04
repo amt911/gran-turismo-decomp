@@ -182,20 +182,29 @@ void string_of_field(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 field,
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-void func_089F2B20(Runtime &rt, AllegrexContext &ctx) {
-    string_of_object_getter(rt, ctx, 0x089F2518u, 0x089F173Cu, 0x08CA8158u);
+void func_08980470(Runtime &rt, AllegrexContext &ctx) {
+    string_of_getter(rt, ctx, 0x0897E844u, 0x0897E39Cu, 0x08CA3400u);
 }
+
+
+void func_08999FC0(Runtime &rt, AllegrexContext &ctx) {
+    string_of_float_getter(rt, ctx, 0x08999AD4u, 0x089996B8u, 0x08CA4598u);
+}
+
+void func_089BA2F8(Runtime &rt, AllegrexContext &ctx) {
+    string_of_field(rt, ctx, 0x089BA1E4u, 0x1Cu, 0x08CA5C04u);
+}
+
+
+void func_089BBDB0(Runtime &rt, AllegrexContext &ctx) {
+    string_of_field(rt, ctx, 0x089BB3A8u, 0x50u, 0x08CA5CB0u);
+}
+
+
+
+
+
+
 
 
 
@@ -235,4 +244,7 @@ void func_089F2B20(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW938(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_938::name, gt::ReturnKind::kind)
-NEW938(0x089F2B20u, func_089F2B20, Word);
+NEW938(0x08980470u, func_08980470, Word);
+NEW938(0x08999FC0u, func_08999FC0, Word);
+NEW938(0x089BA2F8u, func_089BA2F8, Word);
+NEW938(0x089BBDB0u, func_089BBDB0, Word);

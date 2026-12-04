@@ -84,10 +84,7 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // second call's a1; sp receives 0x089FA424(sp, t0 + 4). Then the pairs at this + 0x18 / + 0x14 (bit 0 of the member
 // selects a virtual at word(object + (member >> 1)) shifted by the adjust) and at this + 0x20 / + 0x1C are called with
 // (object + half, member) and (answer + half, the 0x08AA2A30 result, sp), and 0x089F9B74(sp) ends. v0 = its answer.
-
-// 0x08C26414: the same body as 0x08C0C518 with 0x08AA2920 / 0x08A76ABC as the two leading calls and 0x08A5B9EC(sp) at
-// the end; v0 = its answer.
-void func_08C26414(Runtime &rt, AllegrexContext &ctx) {
+void func_08C0C518(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 holder = ctx.gpr[8];  // t0
     const u32 source = ctx.gpr[6];
@@ -97,9 +94,9 @@ void func_08C26414(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[4] = holder;
     ctx.gpr[16] = holder;  // s0
     ctx.gpr[17] = source;  // s1
-    const u32 object = call_set(rt, ctx, 0x08AA2920u, {holder});  // s3
+    const u32 object = call_set(rt, ctx, 0x08AA2A30u, {holder});  // s3
     ctx.gpr[19] = object;
-    call_set(rt, ctx, 0x08A76ABCu, {frame.at(0u), holder + 4u});
+    call_set(rt, ctx, 0x089FA424u, {frame.at(0u), holder + 4u});
     const u32 member = word(rt, self + 0x18u);
     const u32 pointed = word(rt, source);
     const u32 adjust = word(rt, self + 0x14u);
@@ -129,8 +126,11 @@ void func_08C26414(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = second_function;
     call_set(rt, ctx, second_function, {second_target, object, frame.at(0u), function});
-    ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    ctx.gpr[2] = call_set(rt, ctx, 0x089F9B74u, {frame.at(0u)});
 }
+
+// 0x08C26414: the same body as 0x08C0C518 with 0x08AA2920 / 0x08A76ABC as the two leading calls and 0x08A5B9EC(sp) at
+// the end; v0 = its answer.
 
 // 0x089FB48C (a0 = an index, a1 = a pointer to a source, a2 = the range end): 0x089F9BFC()'s table element
 // (12 words * index) is erased with 0x08C0E654(element, end) unless it is `end`, 0x089F9E54() answers an object that
@@ -146,6 +146,22 @@ void func_08C26414(Runtime &rt, AllegrexContext &ctx) {
 // 0x08CDC59C, the priority word 0x08CDC598 shifted by 10, the attributes word 0x08CDC594 with bit 31 set and t1 = 0.
 // 0x08C7A9D0(thread, a0, a1) starts it. v0 = 0. The block after the first two calls is statically dead (both of its
 // guards read a `lui 0x0000` pointer), so only its `a0 = 0x08C87C78` survives here.
+void func_0880410C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = first;   // s3
+    ctx.gpr[18] = second;  // s2
+    call_set(rt, ctx, 0x08C7A940u, {0x05050010u});
+    call_set(rt, ctx, 0x08C7A958u, {0x00030306u});
+    const u32 stack_size = word(rt, 0x08CDC59Cu);
+    const u32 priority = word(rt, 0x08CDC598u) << 10;
+    const u32 attributes = word(rt, 0x08CDC594u) | 0x80000000u;
+    const u32 thread = call_set(rt, ctx, 0x08C7AA18u, {0x08C87C78u, 0x08804220u, stack_size, priority, attributes, 0u});
+    call_set(rt, ctx, 0x08C7A9D0u, {thread, first, second});
+    ctx.gpr[2] = 0u;
+}
 
 // 0x08833EB8 (a0 = the output object, a2 > 0 = set, a3 = the source): the object 0x0885EDF8(0x088294D0(...)) carries the
 // flag at +0x624. Set: the source object's virtual +0x3C feeds the byte (v0 = 0 / 1). Get: the byte becomes a string
@@ -162,6 +178,48 @@ void func_08C26414(Runtime &rt, AllegrexContext &ctx) {
 // 0x088DC8C0 decides: on refusal 0x088D9C24(object, id, word(object + 0x90), word(object + 0x94)) records its pair at
 // word(a0 + 0x1C) + 0x2D0 / + 0x2D4 with 3 at +0x2C8 and byte +0x2B4 cleared. Otherwise 0x088E7F1C(holder) and
 // 0x088E8688(holder) finish. Without a first answer ends with 0x08B3457C(lock).
+void func_088DCFD0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 object = word(rt, self + 0x28u);  // s1
+    const u32 id = word(rt, self + 0x20u);      // s2
+    const u32 holder = word(rt, self + 0x1Cu);  // s4
+    const u32 lock = object + 0xC8u;            // s3
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = object;
+    ctx.gpr[18] = id;
+    ctx.gpr[19] = lock;
+    ctx.gpr[20] = holder;
+    call_set(rt, ctx, 0x08B344E0u, {lock});
+    bool finished = true;  // the 0x08B3457C tail, unless the object refuses
+    if (call_set(rt, ctx, 0x088DC8C0u, {object, id}) != 0u) {
+        call_set(rt, ctx, 0x08B3457Cu, {lock});
+        (void)call_indirect(rt, ctx, word(rt, self + 0x24u), {id, self});
+        call_set(rt, ctx, 0x08B344E0u, {lock});
+        put(rt, self + 0x20u, 0xFFFFFFFFu);
+        put(rt, self + 0x30u, 0xFFFFFFFFu);
+        put(rt, self + 0x34u, 0xFFFFFFFFu);
+        put8(rt, self + 0x2Cu, 0u);  // the store sits in the second lookup's delay slot
+        if (call_set(rt, ctx, 0x088DC8C0u, {object, id}) == 0u) {
+            put(rt, holder + 0x2C8u, 3u);
+            const GuestResult answer =
+                call_set_both(rt, ctx, 0x088D9C24u, {object, id, word(rt, object + 0x90u), word(rt, object + 0x94u)});
+            put(rt, holder + 0x2D0u, answer.v0);
+            put(rt, holder + 0x2D4u, answer.v1);
+            put8(rt, holder + 0x2B4u, 0u);
+        } else {
+            finished = false;
+            call_set(rt, ctx, 0x08B3457Cu, {lock});
+            call_set(rt, ctx, 0x088E7F1Cu, {holder});
+        }
+    }
+    if (!finished) {
+        tail_call(ctx, 0x088E8688u, {holder});
+        return;
+    }
+    tail_call(ctx, 0x08B3457Cu, {lock});
+}
 
 // 0x08937460 (a0 = a builder): builds the texts of the first two parts (0x08B7BB6C + 0x08B7B9AC from a0 + 0xC) around
 // 0x08CA220C and 0x08CDDE0C[word(a0 + 8)], keeps the sizes 0x08B62344(0xC) at word(a0 + 0x1EC) / word(a0 + 0x1F0) after
@@ -245,4 +303,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08C26414u, func_08C26414, Word);
+NEWMAIN550(0x0880410Cu, func_0880410C, Word);
+NEWMAIN550(0x088DCFD0u, func_088DCFD0, Word);
+NEWMAIN550(0x08C0C518u, func_08C0C518, Word);

@@ -122,8 +122,8 @@ void convert_from_source(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 miss
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_088562A8(Runtime &rt, AllegrexContext &ctx) {
-    convert_from_source(rt, ctx, 0x088547C4u, 0x08C9E188u, 0x08854678u, 0x08C9E14Cu, 0x088A5968u, 0x088A595Cu);
+void func_088573F8(Runtime &rt, AllegrexContext &ctx) {
+    convert_from_source(rt, ctx, 0x088547C4u, 0x08C9E188u, 0x08854678u, 0x08C9E14Cu, 0x088A5D3Cu, 0x088A75F8u);
 }
 
 // --- a float field of a looked-up object, 6 sites ---
@@ -231,6 +231,37 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 // 0x088AAE08 (a0 = self, a1 = second, a2 = third): fills a 0x20-byte local (0x088A6088, 0x088A0DD4), runs 0x08BAC9EC on the
 // object's +0x4C, and when it produced an object decrements the counters at +4 and +8 (stopping at one the first time) and
 // runs its virtuals +8 and +0xC. v0 = 0 without an object, 1 when a counter was not the last, else the last virtual's.
+void func_088AAE08(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
+    const u32 third = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x40u);
+    Saved saved(rt, ctx, frame, {{17u, 0x34u}, {31u, 0x3Cu}, {18u, 0x38u}, {16u, 0x30u}});
+    const u32 local = frame.at(8u);
+    const u32 value = call(rt, ctx, 0x088A6088u, {third});
+    call(rt, ctx, 0x088A0DD4u, {0xAu, 0u, value, local, 0x20u});
+    const u32 owner = word(rt, self);
+    put(rt, frame.at(0u), 0u);
+    put(rt, frame.at(4u), 0u);
+    call(rt, ctx, 0x08BAC9ECu,
+         {owner + 0x4Cu, owner, local, 0x08CA097Cu, second, 0x08BAC228u, 0x10u, frame.at(0u)});
+    const u32 object = word(rt, frame.at(4u));
+    if (object == 0u) return;  // v0 = the call's result, as the original leaves it
+    const u32 old = word(rt, object + 4u);
+    put(rt, object + 4u, old - 1u);
+    if (old != 1u) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    call_virtual(rt, ctx, word(rt, word(rt, object) + 8u), {object});
+    const u32 old_second = word(rt, object + 8u);
+    put(rt, object + 8u, old_second - 1u);
+    if (old_second != 1u) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    ctx.gpr[2] = call_virtual(rt, ctx, word(rt, word(rt, object) + 0x0Cu), {object}).v0;
+}
 
 // 0x0897BFEC (a0 unused, a1 unused, a2 = count, a3 = argument): a lookup at 0x08978000 into sp+8; with a positive count also
 // one at 0x08A5D2D4 into sp+4, whose object's virtual +0xC4 receives a temporary string (0x089788A8/0x08A85B1C); then
@@ -241,4 +272,5 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190::name, gt::ReturnKind::kind)
-NEW190(0x088562A8u, func_088562A8, Word);
+NEW190(0x088573F8u, func_088573F8, Word);
+NEW190(0x088AAE08u, func_088AAE08, Word);
