@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import math
 import os
 import re
 import shutil
@@ -271,7 +272,21 @@ def wiring(new_functions: int) -> str:
     return "WIRE" if new_functions >= WIRE_AT else "DO NOT WIRE"
 
 
-def reach(route: str) -> int:  # pragma: no cover - runs the game
+def script_end_vblank(log: str) -> int | None:
+    """The vblank the route's pad script ended at (GT_PAD_LOG=1), or None."""
+    match = re.search(r"\[pad\] script done at vblank (\d+)", log)
+    return int(match.group(1)) if match else None
+
+
+def extra_route_text(route: str, end_vblank: int, functions: set[int]) -> str:
+    """config/extra_routes/<route>.txt (tools.decomp_gate.load_extra_routes): the route's length, its script's end plus
+    10 % as the gate's ROUTES, then the functions it reaches that no gate route does (runtime addresses)."""
+    seconds = math.ceil(end_vblank / 60 * 1.1)
+    return (f"# extra route {route}: seconds={seconds} (script done at vblank {end_vblank}); the functions it reaches "
+            "that no gate route does (tools.pad_record reach --write)\n" + "".join(f"{a:08X}\n" for a in sorted(functions)))
+
+
+def reach(route: str, write: bool = False) -> int:  # pragma: no cover - runs the game
     from tools import route_reach
     analysis = Path("recomp/analysis")
     symbols = analysis / "probe_undecompiled.txt"
@@ -290,6 +305,12 @@ def reach(route: str) -> int:  # pragma: no cover - runs the game
     row = route_reach.additions(baseline, [(route, route_reach.reached(log))])[0]
     print(f"{route}: reaches {row.reached} undecompiled functions, {row.new_vs_baseline} that no gate route reaches")
     print(wiring(row.new_vs_baseline))
+    end = script_end_vblank(log)
+    if write and end is not None and row.new_vs_baseline:
+        out = Path(f"config/extra_routes/{route}.txt")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(extra_route_text(route, end, route_reach.reached(log) - baseline))
+        print(f"wrote {out}: an extra route, run by the gates that install one of its functions")
     return 0
 
 
@@ -306,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("name")
     r = sub.add_parser("reach", help="what the route reaches that no gate route does (wire it at >= 20)")
     r.add_argument("name")
+    r.add_argument("--write", action="store_true",
+                   help="keep it as an extra route (config/extra_routes/NAME.txt), run only by the gates it reaches")
     args = parser.parse_args(argv)
     if args.command == "check":  # pragma: no cover - runs the game
         clock, anchors = route_header(Path(f"config/pad_routes/{args.name}.pad").read_text())
@@ -317,7 +340,7 @@ def main(argv: list[str] | None = None) -> int:
             print("FLAKE: some modes replay the recording and others do not")
         return 1 if bad else 0
     if args.command == "reach":  # pragma: no cover - runs the game
-        return reach(args.name)
+        return reach(args.name, args.write)
     rec = parse_recording(args.recording.read_text())
     if rec.truncated:
         print("note: the recording's last line was incomplete and was dropped", file=sys.stderr)

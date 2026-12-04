@@ -1,0 +1,11 @@
+# extra route challenge_pass: seconds=246 (script done at vblank 13393); the functions it reaches that no gate route does (tools.pad_record reach --write)
+0886F82C
+0886F8BC
+0887F704
+0887F9E0
+08885EB0
+0888D5E4
+088B0C18
+089DC10C
+08A83960
+08BA7404

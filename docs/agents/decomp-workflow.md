@@ -75,6 +75,10 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   one batch PR open at a time, numbers = verified before/after in the dealer scene.
   `tools.decomp_gate coverage TAG --only ... --synth` reports which branches synthetic cases took (a verified function can still
   have most of its branches untaken: FINDINGS, "How deep synthetic cases go"); read that list against the asm before claiming more.
+- **Recorded routes below the gate's threshold are extra routes** (spec `2026-12-04-extra-routes-design.md`).
+  `tools.pad_record reach NAME --write` keeps a route that replays but reaches fewer than 20 new functions in
+  `config/extra_routes/NAME.txt`. A gate runs it only when it installs one of the functions it reaches (or every
+  function), and prints `extra route: NAME`.
 - The code compiles cleanly with the host compiler at the project's warning level — no new warnings.
 
 ## Working in batches — how the hot-leaf PRs are made
