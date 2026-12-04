@@ -1111,7 +1111,75 @@ void func_08861538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         offset += 0x1B0u;
     }
 }
-void func_088779F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x34u), G[17]); put(rt, frame.at(0x38u), G[18]); put(rt, frame.at(0x3Cu), G[31]); put(rt, frame.at(0x30u), G[16]); auto &F = ctx.fpr; G[17] = G[5]; G[5] = 0u; call_here(rt, ctx, 0x08875878u); { const bool tk = G[2] == 0u; G[18] = G[2]; if (tk) goto L_08877B50; } G[16] = frame.at(0x14u); G[5] = G[17]; G[4] = G[16]; call_here(rt, ctx, 0x08AB85F0u); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[17] = G[2]; put(rt, frame.at(0x8u), 0u); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(0x10u), 0u); goto L_08877A70; L_08877A4C: ; if (G[5] == 0u) { G[5] = G[5] + 0x4u; goto L_08877A60; } put_float(rt, G[5] + 0x0u, F[0]); G[5] = word(rt, frame.at(0xCu)); G[5] = G[5] + 0x4u; L_08877A60: ; put(rt, frame.at(0xCu), G[5]); goto L_08877A70; L_08877A68: ; G[6] = frame.at(0x4u); call_here(rt, ctx, 0x08B9A5C4u); L_08877A70: ; G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); { const bool tk = G[2] == 0u; G[4] = G[2]; if (tk) goto L_08877B38; } G[2] = sext(load8(G[2] + 0x0u), 8); { const bool tk = G[2] == 0u; G[2] = word(rt, frame.at(0x1Cu)); if (tk) goto L_08877B3C; } call_here(rt, ctx, 0x08B77BF4u); G[4] = G[2]; G[5] = G[3]; call_here(rt, ctx, 0x08B71EC8u); G[5] = word(rt, frame.at(0xCu)); G[2] = word(rt, frame.at(0x10u)); { const bool tk = G[5] != G[2]; put_float(rt, frame.at(0x4u), F[0]); if (tk) goto L_08877A4C; } G[4] = frame.at(0x8u); goto L_08877A68; L_08877AB8: ; G[5] = word(rt, frame.at(0xCu)); G[4] = G[18]; G[6] = G[2]; G[5] = G[5] - G[2]; G[5] = sra(G[5], 2); G[7] = G[17]; call_here(rt, ctx, 0x0890AF90u); G[4] = word(rt, frame.at(0x8u)); L_08877AD8: ; G[5] = word(rt, frame.at(0xCu)); G[6] = frame.at(0x1u); call_here(rt, ctx, 0x08B9A574u); G[4] = word(rt, frame.at(0x8u)); if (G[4] == 0u) { G[4] = word(rt, frame.at(0x14u)); goto L_08877AFC; } call_here(rt, ctx, 0x08B35254u); G[4] = word(rt, frame.at(0x14u)); L_08877AFC: ; G[2] = 0x08D70000u; G[2] = 0x08D75298u; G[16] = G[4] + 0xFFFFFFF4u; { const bool tk = G[16] == G[2]; if (tk) goto L_08877B54; } G[4] = G[4] + 0xFFFFFFFCu; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); if (static_cast<std::int32_t>(G[2]) > 0) { goto L_08877B54; } G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08B93554u); goto L_08877B54; L_08877B38: ; G[2] = word(rt, frame.at(0x1Cu)); L_08877B3C: ; G[2] = static_cast<std::int32_t>(G[2]) < 2 ? 1u : 0u; { const bool tk = G[2] == 0u; G[2] = word(rt, frame.at(0x8u)); if (tk) goto L_08877AB8; } G[4] = word(rt, frame.at(0x8u)); goto L_08877AD8; L_08877B50: ; L_08877B54: ; goto exit_;  exit_: ; G[17] = word(rt, frame.at(0x34u)); G[18] = word(rt, frame.at(0x38u)); G[16] = word(rt, frame.at(0x30u)); } } if (tail != 0u) jump(ctx, tail); } }
+void func_088779F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const u32 input = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
+    const u32 sentinel = 0x08D75298u;
+    ctx.gpr[17] = input;
+
+    const u32 owner = call_set(rt, ctx, 0x08875878u, {object, 0u});
+    ctx.gpr[18] = owner;
+    if (owner == 0u) return;
+
+    const u32 slot = frame.at(0x14u);
+    ctx.gpr[16] = slot;
+    call_set(rt, ctx, 0x08AB85F0u, {slot, input});
+    const u32 region = call_set(rt, ctx, 0x08AB856Cu, {slot});
+    ctx.gpr[17] = region;
+    put(rt, frame.at(0x8u), 0u);
+    put(rt, frame.at(0xCu), 0u);
+    put(rt, frame.at(0x10u), 0u);
+
+    for (;;) {
+        const u32 item = call_set(rt, ctx, 0x08AB856Cu, {slot});
+        if (item == 0u || signed_byte(rt, item) == 0u) break;
+        const u32 payload = call_set(rt, ctx, 0x08B77BF4u, {item});
+        call_set(rt, ctx, 0x08B71EC8u, {payload, ctx.gpr[3]});
+
+        u32 cursor = word(rt, frame.at(0xCu));
+        ctx.gpr[5] = cursor;
+        put_float(rt, frame.at(0x4u), ctx.fpr[0]);
+        if (cursor != word(rt, frame.at(0x10u))) {
+            if (cursor == 0u) {
+                cursor += 4u;
+            } else {
+                put_float(rt, cursor, ctx.fpr[0]);
+                cursor = word(rt, frame.at(0xCu)) + 4u;
+            }
+            put(rt, frame.at(0xCu), cursor);
+            ctx.gpr[5] = cursor;
+        } else {
+            call_set(rt, ctx, 0x08B9A5C4u, {frame.at(0x8u), cursor, frame.at(0x4u)});
+        }
+    }
+
+    const u32 count = word(rt, frame.at(0x1Cu));
+    if (static_cast<s32>(count) >= 2) {
+        const u32 hit = word(rt, frame.at(0x8u));
+        const u32 items = sra(word(rt, frame.at(0xCu)) - hit, 2);
+        call_set(rt, ctx, 0x0890AF90u, {owner, items, hit, region});
+    }
+    call_set(rt, ctx, 0x08B9A574u, {word(rt, frame.at(0x8u)), word(rt, frame.at(0xCu)), frame.at(0x1u)});
+    if (word(rt, frame.at(0x8u)) != 0u) call_set(rt, ctx, 0x08B35254u, {word(rt, frame.at(0x8u))});
+
+    const u32 entry = word(rt, frame.at(0x14u));
+    ctx.gpr[16] = entry - 0xCu;
+    if (entry - 0xCu == sentinel) {
+        ctx.gpr[2] = sentinel;
+        return;
+    }
+    const u32 probe = call_set(rt, ctx, 0x08B60804u, {entry - 4u, 0xFFFFFFFFu});
+    if (static_cast<s32>(probe) > 0) return;
+    call_set(rt, ctx, 0x08B93554u, {entry - 0xCu, frame.at(0u)});
+}
+// 0x088779F8 (a0 = an object, a1 = a word that 0x08AB85F0 takes): owner = 0x08875878(object, 0), and no owner returns 0. Otherwise
+// 0x08AB85F0 fills the slot at frame+0x14 and 0x08AB856C returns its region. While 0x08AB856C gives an entry whose first byte is set,
+// the entry goes to 0x08B77BF4 and 0x08B71EC8 and the cursor word at frame+0xC takes a float (frame+4) or the 0x08B9A5C4 call. After
+// the loop, a count of at least 2 (frame+0x1C, signed) runs 0x0890AF90; then 0x08B9A574 and, for a non-null frame+8, 0x08B35254 follow.
+// The slot's entry is then checked: the sentinel 0x08D75298 returns at once; otherwise 0x08B60804 and, when its result is not positive,
+// 0x08B93554 decide what is returned.
 void func_08947CF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ease_towards_target(rt, ctx); }
 void func_089AD88C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { format_four_floats(rt, ctx); }
 void func_08A9A1A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { join_handle_texts(rt, ctx); }

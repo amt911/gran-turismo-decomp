@@ -127,7 +127,65 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 // 0x08975C10: pushes a 0x30-byte element into the container at a0's +0xA8: with 0 <= a1 < the vtable's +0x1C8 count it goes at a1's
 // slot (0x08BED6FC reads it from the frame-built element), otherwise it is copied into the free slot (or 0x08BED390 appends it first) and
 // the write pointer grows by 0x30, then 0x089D6684 releases the frame copy.
-void func_08975C10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x34u), G[17]); put(rt, frame.at(0x30u), G[16]); put(rt, frame.at(0x38u), G[31]); G[17] = G[4]; G[16] = G[5]; bool in_range = false; if (static_cast<std::int32_t>(G[5]) >= 0) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1C8u); call_here(rt, ctx, G[2]); G[2] = static_cast<std::int32_t>(G[16]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; in_range = G[2] != 0u; } if (in_range) { G[5] = word(rt, G[17] + 0xA8u); G[2] = G[16] << 6; G[3] = G[16] << 4; G[2] -= G[3]; G[5] += G[2]; G[4] = G[17] + 0xA8u; G[6] = G[5]; call_here(rt, ctx, 0x08BED6FCu); } else { G[16] = G[17] + 0xA8u; G[4] = frame.at(0u); call_here(rt, ctx, 0x089D76A8u); G[5] = word(rt, G[16] + 4u); G[2] = word(rt, G[16] + 8u); G[17] = 0x08CD0000u; G[4] = 0x08CCDE00u; put(rt, frame.at(0u), G[4]); put(rt, frame.at(0x20u), 0u); put(rt, frame.at(0x24u), 0u); put(rt, frame.at(0x28u), 0u); put(rt, frame.at(0x2Cu), 0u); if (G[5] != G[2]) { if (G[5] != 0u) { G[2] = word(rt, frame.at(4u)); G[3] = word(rt, frame.at(8u)); put(rt, G[5] + 4u, G[2]); put(rt, G[5] + 8u, G[3]); put(rt, G[5], G[4]); F[0] = float_at(rt, frame.at(0xCu)); put_float(rt, G[5] + 0xCu, F[0]); F[0] = float_at(rt, frame.at(0x10u)); put_float(rt, G[5] + 0x10u, F[0]); F[0] = float_at(rt, frame.at(0x14u)); put_float(rt, G[5] + 0x14u, F[0]); F[0] = float_at(rt, frame.at(0x18u)); put_float(rt, G[5] + 0x18u, F[0]); F[0] = float_at(rt, frame.at(0x1Cu)); put_float(rt, G[5] + 0x1Cu, F[0]); F[0] = float_at(rt, frame.at(0x20u)); put_float(rt, G[5] + 0x20u, F[0]); F[0] = float_at(rt, frame.at(0x24u)); put_float(rt, G[5] + 0x24u, F[0]); F[0] = float_at(rt, frame.at(0x28u)); put_float(rt, G[5] + 0x28u, F[0]); F[0] = float_at(rt, frame.at(0x2Cu)); put_float(rt, G[5] + 0x2Cu, F[0]); } G[5] = word(rt, G[16] + 4u); G[5] += 0x30u; put(rt, G[16] + 4u, G[5]); } else { G[4] = G[16]; G[6] = frame.at(0u); call_here(rt, ctx, 0x08BED390u); } G[2] = 0x08CCDE00u; G[4] = frame.at(0u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x089D6684u); } G[17] = word(rt, frame.at(0x34u)); G[16] = word(rt, frame.at(0x30u)); }  } } }
+void func_08975C10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegisters saved(rt, ctx, frame, {{17u, 0x34u}, {31u, 0x38u}, {16u, 0x30u}});
+    const u32 self = G[4];
+    const u32 index = G[5];
+    const u32 container = self + 0xA8u;
+    const u32 vtable = 0x08CCDE00u;
+
+    bool in_range = false;
+    if (static_cast<s32>(index) >= 0) {
+        G[4] = self;
+        G[3] = word(rt, self);
+        G[2] = word(rt, G[3] + 0x1C8u);
+        call_here(rt, ctx, G[2]);
+        in_range = static_cast<s32>(index) < static_cast<s32>(G[2]);
+    }
+    if (in_range) {
+        // Inside the container: the element goes at begin + index * 0x30.
+        const u32 element = word(rt, container) + ((index << 6) - (index << 4));
+        G[4] = container;
+        G[5] = element;
+        G[6] = element;
+        call_here(rt, ctx, 0x08BED6FCu);
+        return;
+    }
+
+    // Build the element in the frame, then append it or copy it to the write pointer.
+    G[4] = frame.at(0u);
+    call_here(rt, ctx, 0x089D76A8u);
+    const u32 begin = word(rt, container + 4u);
+    const u32 end = word(rt, container + 8u);
+    put(rt, frame.at(0u), vtable);
+    put(rt, frame.at(0x20u), 0u);
+    put(rt, frame.at(0x24u), 0u);
+    put(rt, frame.at(0x28u), 0u);
+    put(rt, frame.at(0x2Cu), 0u);
+    G[5] = begin;
+    if (begin != end) {
+        if (begin != 0u) {
+            put(rt, begin, vtable);
+            put(rt, begin + 4u, word(rt, frame.at(4u)));
+            put(rt, begin + 8u, word(rt, frame.at(8u)));
+            for (u32 offset = 0xCu; offset <= 0x2Cu; offset += 4u) {
+                put_float(rt, begin + offset, float_at(rt, frame.at(offset)));
+            }
+        }
+        G[5] = word(rt, container + 4u) + 0x30u;
+        put(rt, container + 4u, G[5]);
+    } else {
+        G[4] = container;
+        G[6] = frame.at(0u);
+        call_here(rt, ctx, 0x08BED390u);
+    }
+    // Release the frame copy.
+    G[2] = vtable;
+    G[4] = frame.at(0u);
+    put(rt, frame.at(0u), G[2]);
+    call_here(rt, ctx, 0x089D6684u);
+}
 
 void func_08978248(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[18]); G[16] = static_cast<std::int32_t>(G[6]) < 4 ? 1u : 0u; G[4] = frame.at(0u); G[17] = G[7]; put_float(rt, frame.at(0x28u), F[22]); put_float(rt, frame.at(0x24u), F[21]); put_float(rt, frame.at(0x20u), F[20]); call_here(rt, ctx, 0x08978000u); G[18] = word(rt, frame.at(0u)); if (G[16] == 0u) { if (G[18] == 0u) { G[4] = 0x08CA2F94u; call_here(rt, ctx, 0x08A5BB7Cu); } G[16] = word(rt, G[17] + 0x0u); if (G[16] == 0u) { G[4] = 0x08CA2F84u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); F[22] = F[0]; G[16] = word(rt, G[17] + 0x4u); if (G[16] == 0u) { G[4] = 0x08CA2F84u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); F[21] = F[0]; G[16] = word(rt, G[17] + 0x8u); if (G[16] == 0u) { G[4] = 0x08CA2F84u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); F[20] = F[0]; G[16] = word(rt, G[17] + 0xCu); if (G[16] == 0u) { G[4] = 0x08CA2F84u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); F[15] = F[0]; F[12] = F[22]; F[13] = F[21]; F[14] = F[20]; G[4] = G[18]; call_here(rt, ctx, 0x089772E0u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); F[22] = float_at(rt, frame.at(0x28u)); F[21] = float_at(rt, frame.at(0x24u)); F[20] = float_at(rt, frame.at(0x20u)); G[16] = word(rt, frame.at(0x10u)); G[17] = word(rt, frame.at(0x14u)); G[18] = word(rt, frame.at(0x18u)); }  } } }
 // 0x089B8A6C: removes the chain a1..a2 from the list a0: notifies each node through its vtable's +0x18C, relinks the neighbours'
