@@ -3622,3 +3622,19 @@ Found: 2026-12-03 · tools/equiv (spike), tools/setup.sh
   string is the static sentinel. No route takes that path. The body that #1361 replaced in func_08873194 is DIFFERENT
   in 24 s.
 
+## Formal equivalence over the drafts no route reaches: a third proven, and the timeout must be CPU time (2026-12-04)
+
+**Phase 2 run (plan Task 7).** 2,097 drafted functions that no route or synthetic case compared, in 9 lists over the
+desktop and the two helpers, 2 batches per machine, `--timeout 600 --skip-complete`. The first 773 decided:
+- PROVEN 257 (33 %): 8 complete, 249 bounded (unwind 8 or 32; the complete run skipped for speed).
+- DIFFERENT 129: drafts that differ from the original for some input, or a gap in the model; not triaged yet.
+- UNKNOWN 387: 326 timeouts, 8 out of memory, 5 register or computed jumps, 3 solver or parse errors.
+
+**Timeouts were load, not difficulty.** On a helper, two ESBMC runs beside a verdict's full gate put the load at 43
+on 12 threads; verdict routes timed out (1379, 1380) and proofs ran out of wall clock. ESBMC now runs under
+`SCHED_IDLE` on the helpers (`gt-ops/hidle.sh`), so routes always win the CPU, and the per-run timeout is the model
+checker's CPU time (`RLIMIT_CPU`; the clock bound is six timeouts, a safety only). A wall-clock timeout made a verdict
+depend on what else the machine ran.
+
+Found: 2026-12-04 · tools/equiv/run.py
+

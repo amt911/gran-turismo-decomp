@@ -75,6 +75,19 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   one batch PR open at a time, numbers = verified before/after in the dealer scene.
   `tools.decomp_gate coverage TAG --only ... --synth` reports which branches synthetic cases took (a verified function can still
   have most of its branches untaken: FINDINGS, "How deep synthetic cases go"); read that list against the asm before claiming more.
+- **Functions neither a route nor a synthetic case reaches: a proof** (spec `2026-12-03-formal-equivalence-design.md`).
+  `.venv/bin/python -m tools.equiv ADDRESS [--file SRC] [--unwind N] [--timeout S] [--why]` builds a harness that
+  runs the decompiled body and its recompiled original from one symbolic state (all of RAM, every register) and asks
+  ESBMC (`tools/setup.sh --with-equiv`) whether the gate's observables can differ. Verdicts:
+  - **PROVEN** — equal for every input. *Complete* when the unwinding assertions hold too, *bounded:N* when loops
+    were unrolled N times only. Both count as verified. A PROVEN needs two twins to FAIL, or it is UNKNOWN:
+    `-DEQUIV_REACH` (both ends reachable) and `-DEQUIV_SABOTAGE` (s0 flipped on the decompiled side).
+  - **DIFFERENT** — some input separates them. `--why` names the equality that fails, by bisection.
+  - **UNKNOWN** — timeout (CPU seconds, so load does not decide it), memory, or something the model leaves out
+    (register jumps, the VFPU).
+  Batches: `--batch LIST --summary TSV [--resume] [--skip-complete]` (LIST lines: `ADDRESS FILE`). Each run is ~1 GB
+  in `gt-heavy.slice`. A proven function is listed in `config/proven.txt` (address, `complete` or `bounded:N`, tool
+  version, date) and counted apart by `tools.progress`. Routes still compare it when they reach it.
 - The code compiles cleanly with the host compiler at the project's warning level — no new warnings.
 
 ## Working in batches — how the hot-leaf PRs are made
@@ -357,4 +370,6 @@ differs: different multiplication costs, for one) and never blocks a function.
 - Two numbers, never merged: **game code** and **SDK/library code**, each as decompiled-and-passing
   functions / total, and bytes of `.text` they cover.
 - Functions that only run recompiled count as not decompiled, however well the game runs.
+- Functions verified by a proof instead of a compared case are a line of their own (`verified by proof: N (complete C,
+  bounded B)`), like the synthetic ones.
 - Progress claims in a PR come with the report output that produced them.

@@ -378,3 +378,20 @@ First run over `src/`:
 
 The synthetic gate passes these bugs with or without their fixes (FINDINGS), so the audit is the only check that sees
 them.
+
+## Formal equivalence — `tools.equiv` (user, 2026-12-03: "si ves que funciona lo escribes en el claude.md de este repo")
+
+About 2,900 functions were left undecompiled because no route and no synthetic case reaches them, so the gate could
+never verify a draft of them. The user chose option 1: prove the draft equal to its recompiled original for every
+input, without running the game (spec `docs/superpowers/specs/2026-12-03-formal-equivalence-design.md`).
+
+- `.venv/bin/python -m tools.equiv ADDRESS [--file SRC] [--why]` runs ESBMC 8.8 (`tools/setup.sh --with-equiv`) on both
+  versions from one symbolic state and prints PROVEN (complete or bounded:N), DIFFERENT or UNKNOWN. A PROVEN counts
+  only when the reach and sabotage twins fail; usage and limits are in `docs/agents/decomp-workflow.md`.
+- **It works** (2026-12-04): over the first 773 drafts no route compared, 33 % came out PROVEN (8 complete, 249
+  bounded), above the spec's 10 % threshold. The sabotage is caught on every gate-verified sample, and the tool found
+  the old `func_08873194` bug and a v0 contract difference no route takes (`func_08A29268`).
+- **Proof is reported apart** (`config/proven.txt`, the `verified by proof` line of `tools.progress`), and **routes
+  stay**: a proven function a route reaches is still compared by the gate.
+- Batches run on the desktop and the helpers (`--batch LIST --resume --skip-complete`, 2 per machine). On the helpers
+  ESBMC runs under `SCHED_IDLE` (`~/repos/gt-ops/hidle.sh`) so verdict routes win the CPU; the timeout is CPU time.
