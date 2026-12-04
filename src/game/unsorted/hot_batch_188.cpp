@@ -547,10 +547,59 @@ void func_08938554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_0893C4F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[1] = 0x40490FDBu; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[3] = float_at(rt, G[4]); ctx.fpr[1] = std::bit_cast<float>(bits_of(ctx.fpr[3]) & 0x7FFFFFFFu); ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; G[1] = 0x40C90FDBu; ctx.fpr[2] = std::bit_cast<float>(G[1]); ctx.fpr[0] = 0.0f; ctx.fpr[4] = ctx.fpr[2]; ctx.fpr[1] = ctx.fpr[1] / ctx.fpr[2]; const bool negative = ctx.fpr[3] < ctx.fpr[0]; ctx.fpr[0] = std::bit_cast<float>(static_cast<std::uint32_t>(trunc_w_s(ctx.fpr[1]))); if (!negative) { G[1] = 0xC0C90FDBu; ctx.fpr[4] = std::bit_cast<float>(G[1]); } ctx.fpr[0] = static_cast<float>(static_cast<std::int32_t>(bits_of(ctx.fpr[0]))); ctx.fpr[0] = psp_mul(ctx.fpr[4], ctx.fpr[0]); ctx.fpr[0] = ctx.fpr[3] + ctx.fpr[0]; }
 // 0x089424EC: with n = the byte at a0+0x149D (n > 0), sums c[i] * (a[i]^2 + b[i]^2) over the floats of a1, a2, a3 (a1 + 4i, ...).
 // Returns (f13 - sum) * f12 + sum; with n <= 0 the sum is 0.
-void func_089424EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[9] = load8(G[4] + 0x149Du); ctx.fpr[3] = 0.0f; if (static_cast<std::int32_t>(G[9]) > 0) { G[8] = 0u; G[4] = 0u; do { G[2] = G[5] + G[4]; G[3] = G[4] + G[6]; ctx.fpr[1] = float_at(rt, G[2]); ctx.fpr[2] = float_at(rt, G[3]); G[2] = G[7] + G[4]; ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[1]); ctx.fpr[2] = psp_mul(ctx.fpr[2], ctx.fpr[2]); ctx.fpr[0] = float_at(rt, G[2]); G[8] += 1u; G[4] += 4u; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[2]; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]); ctx.fpr[3] = ctx.fpr[3] + ctx.fpr[0]; } while (G[9] != G[8]); } ctx.fpr[0] = ctx.fpr[13] - ctx.fpr[3]; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[12]); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[3]; }
+void func_089424EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 count = load8(G[4] + 0x149Du);
+    const u32 first = G[5];
+    const u32 second = G[6];
+    const u32 weights = G[7];
+    ctx.fpr[3] = 0.0f;
+    if (static_cast<std::int32_t>(count) > 0) {
+        u32 offset = 0u;
+        u32 i = 0u;
+        do {
+            G[2] = first + offset;
+            G[3] = second + offset;
+            const float a = float_at(rt, first + offset);
+            const float b = float_at(rt, second + offset);
+            G[2] = weights + offset;
+            ctx.fpr[1] = psp_mul(a, a);
+            ctx.fpr[2] = psp_mul(b, b);
+            const float weight = float_at(rt, weights + offset);
+            i += 1u;
+            offset += 4u;
+            ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[2];
+            ctx.fpr[0] = psp_mul(weight, ctx.fpr[1]);
+            ctx.fpr[3] = ctx.fpr[3] + ctx.fpr[0];
+        } while (count != i);
+    }
+    ctx.fpr[0] = ctx.fpr[13] - ctx.fpr[3];
+    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[12]);
+    ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[3];
+}
 // 0x08950714: clears the two bytes at a1; with a0 < 12 (unsigned) it sets them from the bits of 1 << a0: bytes at +1 when
 // (bit & 0x81), both when (bit & 0xF7C), and byte at +0 when (bit & 2).
-void func_08950714(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = 1u; G[2] = G[6] << (G[4] & 31u); G[4] = G[4] < 0xCu ? 1u : 0u; G[3] = G[2] & 0x81u; store8(G[5], 0u); store8(G[5] + 1u, 0u); if (G[4] == 0u) return; G[4] = G[2] & 0xF7Cu; if (G[3] != 0u) { store8(G[5] + 1u, G[6]); return; } G[2] &= 2u; if (G[4] != 0u) { store8(G[5] + 1u, G[6]); store8(G[5], G[6]); return; } if (G[2] != 0u) store8(G[5], G[6]); }
+void func_08950714(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 one = 1u;
+    const u32 pointer = G[5];
+    const u32 bit = one << (G[4] & 31u);
+    const bool in_range = G[4] < 0xCu;
+    G[6] = one;
+    G[2] = bit;
+    G[3] = bit & 0x81u;    store8(pointer, 0u);
+    store8(pointer + 1u, 0u);
+    if (!in_range) return;
+    if ((bit & 0x81u) != 0u) {
+        store8(pointer + 1u, one);
+        return;
+    }
+    if ((bit & 0xF7Cu) != 0u) {
+        store8(pointer + 1u, one);
+        store8(pointer, one);
+        return;
+    }
+    G[2] = bit & 2u;
+    if (G[2] != 0u) store8(pointer, one);
+}
 // 0x08956758: saves f20 = f12; for i = 0..3 calls 0x08955300(a0, i) and stores f20 at the result's +0x84.
 void func_08956758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
