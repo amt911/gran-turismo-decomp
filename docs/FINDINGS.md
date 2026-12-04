@@ -3556,6 +3556,88 @@ so both had the bug. **Fix.** `gt::keeps_logical_time` (host/scripted_run.hpp, C
 
 Found: 2026-12-01 · host/gt_kernel.cpp, host/scripted_run.hpp, tools/decomp_gate.py
 
+## Formal equivalence spike: ESBMC works, CBMC cannot parse our C++; three ways to get a vacuous PROVEN
+
+**Spike (2026-12-03, plan `docs/superpowers/plans/2026-12-03-formal-equivalence.md` Task 0).** The 3 functions were
+`func_08908098` (no calls; a loop on the decompiled side), `func_08975FDC` (4 calls, one through a vtable) and
+`func_08973898` (calls through a helper; not run).
+
+- ESBMC 8.8 proved the first two equal to their recompiled originals in 77 s and 100 s, with the whole RAM
+  symbolic.
+- With s0 flipped at the decompiled entry (the gate's sabotage), both came out DIFFERENT in under 15 s.
+- CBMC 6.11.0 cannot parse `<initializer_list>`/`<type_traits>` from libstdc++ 16: its C++ front end stops at
+  C++11.
+
+**What made it work.**
+- *Memory.* A 32 MB RAM copied per run never finishes converting: a struct copy is materialised, and `memcpy` is
+  unrolled byte by byte. The working model is one symbolic entry array shared by both runs. Each run keeps an
+  overlay (value plus a store stamp per byte), and a call starts a new epoch on a fresh symbolic base. All of these
+  are O(1) array operations.
+- *Counterexample traces.* A trace over 32 MB arrays takes minutes to print, so runs use `--result-only` for the
+  verdict.
+
+**How a run can say "VERIFICATION SUCCESSFUL" and check nothing.**
+1. `--no-unwinding-assertions` silently drops every path past the bound, including a harness setup loop. The
+   result is 0 VCCs. The harness now has no loops.
+2. A precondition (`__VERIFIER_assume`) placed on the harness's own reads pruned every decompiled path. Harness
+   reads now bypass the preconditions.
+3. Too small a RAM for the dead-stack window made every probe assumption false.
+
+In each case the sabotaged twin also passed, and that is what caught it. Every verdict now needs three runs:
+- the sabotaged twin must FAIL;
+- an `assert(0)` after each run must FAIL, to show both runs' ends are reachable;
+- otherwise the verdict is UNKNOWN.
+
+**Two false DIFFERENTs and their fixes (model, not code).**
+- *Objects in the free stack.* An input pointer aliasing the dead stack below the entry sp, where the original
+  spills, is not a real game state. The fix is a precondition: neither run reads the dead stack at entry before
+  writing it. It applies only before the first call, because after a call a callee may have written there.
+- *Spill slots.* The original's callee-saved spill slots are private to the caller. A decompiled body without
+  `SavedRegisters` does not write them, so the memory check at calls excludes them.
+
+Found: 2026-12-03 · tools/equiv (spike), tools/setup.sh
+
+**On real functions (sample of 15, same day), more of the model had to follow the game, not the C++:**
+- `SavedRegisters` copies f20-f31 in a 12-trip loop, so at unwind 8 every function using it is vacuous. A proof
+  whose end is unreachable is retried at unwind 32, then 128.
+- Argument registers carry scratch:
+  - GCC takes $t0-$t3 first;
+  - a delay slot fills $a1 for a call that is then skipped (func_089CC4C0);
+  - `call_set` writes its list into the context.
+  A register counts at a call only when both runs set it since their previous call.
+- The solver picks inputs no game state has: an object pointer, or a global with the stack laid over it, landing on
+  the original's spill slots. The original then restores a clobbered s0 (func_08A29268, func_08A2DC28). The
+  original's accesses other than its own spill/restore are kept out of its spill area, and a misaligned lw in the
+  original is a precondition (the PSP faults).
+- GCC puts a prologue spill in the first branch's delay slot (func_08A29268's s0). The extractor reads that slot.
+- Cost:
+  - Byte-level RAM was the bottleneck. RAM in 32-bit words took func_08975FDC from 348-492 s to 170 s and
+    func_089CC4C0 from over 900 s to 1,284 s, with the machine at load ~100.
+  - The VFPU is left out when neither side touches it.
+  - Boolector and Z3 were no faster than Bitwuzla.
+- Diagnosis: a DIFFERENT run is fast (the solver finds a model), but a counterexample trace over the 32 MiB arrays
+  takes longer than the proof. A 1 MiB model prunes every path that touches a global (0x08Dxxxxx lies outside
+  it). `--why` bisects over numbered checks instead.
+- First real finding: func_08A29268 (registered `Word`) leaves another v0 than the original on the path where the
+  string is the static sentinel. No route takes that path. The body that #1361 replaced in func_08873194 is DIFFERENT
+  in 24 s.
+
+## Formal equivalence over the drafts no route reaches: a third proven, and the timeout must be CPU time (2026-12-04)
+
+**Phase 2 run (plan Task 7).** 2,097 drafted functions that no route or synthetic case compared, in 9 lists over the
+desktop and the two helpers, 2 batches per machine, `--timeout 600 --skip-complete`. The first 773 decided:
+- PROVEN 257 (33 %): 8 complete, 249 bounded (unwind 8 or 32; the complete run skipped for speed).
+- DIFFERENT 129: drafts that differ from the original for some input, or a gap in the model; not triaged yet.
+- UNKNOWN 387: 326 timeouts, 8 out of memory, 5 register or computed jumps, 3 solver or parse errors.
+
+**Timeouts were load, not difficulty.** On a helper, two ESBMC runs beside a verdict's full gate put the load at 43
+on 12 threads; verdict routes timed out (1379, 1380) and proofs ran out of wall clock. ESBMC now runs under
+`SCHED_IDLE` on the helpers (`gt-ops/hidle.sh`), so routes always win the CPU, and the per-run timeout is the model
+checker's CPU time (`RLIMIT_CPU`; the clock bound is six timeouts, a safety only). A wall-clock timeout made a verdict
+depend on what else the machine ran.
+
+Found: 2026-12-04 · tools/equiv/run.py
+
 ## Helper verdicts lost their last routes to the CPU lock's 30 minutes, and landed anyway (2026-12-04)
 
 `tools/cpu_lock.sh` runs its command under `timeout 1800`. A verdict's full gate held the lock for all its routes at

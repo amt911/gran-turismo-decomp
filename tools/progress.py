@@ -1,11 +1,15 @@
 """Decompilation progress: decompiled functions / all functions, and the bytes of .text they cover.
 
 Usage: .venv/bin/python -m tools.progress [--functions recomp/analysis/functions.tsv] [--src src]
+                                          [--proven config/proven.txt]
 
 The function list comes from Ghidra (tools/ghidra_scripts/ExportFunctions.java, "entry<TAB>size" per
 line, ELF vaddrs in hex). Decompiled functions are the GT_DECOMP(...) registrations under src/; a
 function counts as SDK/library code when its file lives under one of SDK_DIRS, otherwise as game code
 (docs/agents/decomp-workflow.md: the two numbers are reported separately, never merged).
+
+Functions verified by a proof (tools.equiv, config/proven.txt) instead of the differential gate are reported on a
+line of their own, complete and bounded apart; only the decompiled ones count.
 """
 
 from __future__ import annotations
@@ -59,7 +63,19 @@ def decompiled_functions(src: Path) -> dict[int, str]:
     return found
 
 
-def report(functions: Mapping[int, int], decompiled: Mapping[int, str]) -> list[str]:
+def load_proven(path: Path) -> dict[int, str]:
+    """config/proven.txt: ADDRESS<TAB>complete|bounded:N<TAB>tool version<TAB>date per line (runtime addresses,
+    as tools.equiv prints them) -> {ELF vaddr: "complete" or "bounded:N"}."""
+    proven = {}
+    for line in path.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            address, bound = line.split("\t")[:2]
+            proven[int(address, 16) - LOAD_BASE] = bound
+    return proven
+
+
+def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
+           proven: Mapping[int, str] | None = None) -> list[str]:
     total_bytes = sum(functions.values())
     done = {entry: kind for entry, kind in decompiled.items() if entry in functions}
     done_bytes = sum(functions[entry] for entry in done)
@@ -70,6 +86,10 @@ def report(functions: Mapping[int, int], decompiled: Mapping[int, str]) -> list[
     for kind in ("game", "sdk"):
         entries = [entry for entry, k in done.items() if k == kind]
         lines.append(f"  {kind}: {len(entries)} functions, {sum(functions[e] for e in entries)} bytes")
+    if proven is not None:
+        bounds = [bound for entry, bound in proven.items() if entry in done]
+        complete = bounds.count("complete")
+        lines.append(f"verified by proof: {len(bounds)} (complete {complete}, bounded {len(bounds) - complete})")
     for entry in sorted(set(decompiled) - set(functions)):
         lines.append(f"warning: {entry + LOAD_BASE:#010x} is not a known function entry")
     return lines
@@ -79,12 +99,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--functions", type=Path, default=Path("recomp/analysis/functions.tsv"))
     parser.add_argument("--src", type=Path, default=Path("src"))
+    parser.add_argument("--proven", type=Path, default=Path("config/proven.txt"))
     args = parser.parse_args(argv)
     if not args.functions.is_file():
         print(f"{args.functions} not found: export it with tools/ghidra_scripts/ExportFunctions.java "
               "(docs/COMPILAR.md §8)", file=sys.stderr)
         return 1
-    for line in report(load_functions(args.functions), decompiled_functions(args.src)):
+    proven = load_proven(args.proven) if args.proven.is_file() else None
+    for line in report(load_functions(args.functions), decompiled_functions(args.src), proven):
         print(line)
     return 0
 

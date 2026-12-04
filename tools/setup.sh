@@ -31,12 +31,20 @@ GHIDRA_SHA256=93a5d11a9ad510622acaaf908c556a7b9b764d338e78a7567f3689bf5081fd54
 GHIDRA_HOME="$GHIDRA_DIR/ghidra_12.1.3_PUBLIC"
 ALLEGREX_URL=https://github.com/kotcrab/ghidra-allegrex/releases/download/v21.4/ghidra_12.1.3_PUBLIC_20260825_ghidra-allegrex.zip
 ALLEGREX_SHA256=62e829fa9e6ed6f2bd343763fb339a3f8812b02a4e0ed5a9409b14007b408243
+# ESBMC (bounded model checker, clang C++ front end) for formal equivalence (tools.equiv,
+# docs/superpowers/specs/2026-12-03-formal-equivalence-design.md); chosen over CBMC 6.11.0, whose C++ front end
+# (C++11 at most) cannot parse the system's libstdc++ headers (docs/FINDINGS.md).
+ESBMC_URL=https://github.com/esbmc/esbmc/releases/download/v8.8/esbmc-linux.zip
+ESBMC_SHA256=6ca6ea531ce680924145fd3058fc3a22a8485153dea0ccd7e4a213cf59da230a
+ESBMC_DIR="$REPO/tools/esbmc"
 
 with_ghidra=0
+with_equiv=0
 for arg in "$@"; do
   case "$arg" in
     --with-ghidra) with_ghidra=1 ;;
-    -h|--help) echo "usage: tools/setup.sh [--with-ghidra]"; exit 0 ;;
+    --with-equiv) with_equiv=1 ;;
+    -h|--help) echo "usage: tools/setup.sh [--with-ghidra] [--with-equiv]"; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -197,5 +205,16 @@ mkdir -p "$SRC/ccache"
 fetch_verified https://github.com/ccache/ccache/releases/download/v4.10.2/ccache-4.10.2-linux-x86_64.tar.xz \
   80cab87bd510eca796467aee8e663c398239e0df1c4800a0b5dff11dca0b4f18 "$SRC/ccache/ccache.tar.xz"
 [ -x "$SRC/ccache/ccache-4.10.2-linux-x86_64/ccache" ] || tar -xJf "$SRC/ccache/ccache.tar.xz" -C "$SRC/ccache"
+
+if [ "$with_equiv" = 1 ]; then
+  step "ESBMC v8.8 (repo-local, for python -m tools.equiv)"
+  need curl; need unzip; need sha256sum
+  mkdir -p "$ESBMC_DIR/downloads"
+  fetch_verified "$ESBMC_URL" "$ESBMC_SHA256" "$ESBMC_DIR/downloads/esbmc-linux.zip"
+  unpack "$ESBMC_DIR/downloads/esbmc-linux.zip" "$ESBMC_DIR" release
+  chmod +x "$ESBMC_DIR/release/bin/esbmc"
+  "$ESBMC_DIR/release/bin/esbmc" --version | grep -q 'ESBMC version 8.8.0' \
+    || { echo "tools/esbmc: unexpected ESBMC version" >&2; exit 1; }
+fi
 
 step "done"

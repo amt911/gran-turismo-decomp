@@ -1,0 +1,6 @@
+# Functions tools.equiv proved equal to their recompiled original (docs/agents/decomp-workflow.md): address,
+# complete or bounded:N/C (loops unrolled N times, at most C calls), tool, date. Routes still compare them.
+08908098	complete	esbmc 8.8.0	2026-12-04
+08975FDC	complete	esbmc 8.8.0	2026-12-04
+0883A244	complete	esbmc 8.8.0	2026-12-04
+089CC4C0	complete	esbmc 8.8.0	2026-12-04
