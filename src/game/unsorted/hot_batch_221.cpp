@@ -542,7 +542,33 @@ void func_089C0EA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_089C1440(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x24u), G[31]); put(rt, frame.at(0x1Cu), G[19]); G[20] = G[4] + 0x2B0u; G[18] = G[4]; G[4] = G[20]; G[17] = frame.at(8u); G[16] = G[6]; call_here(rt, ctx, 0x08B344E0u); G[5] = G[16]; G[4] = G[17]; G[6] = frame.at(1u); call_here(rt, ctx, 0x08B85EB8u); G[5] = G[17]; G[4] = G[18] + 0x230u; call_here(rt, ctx, 0x08B855E0u); G[3] = word(rt, frame.at(8u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[19] = frame.at(4u); G[4] = G[3] - 4u; G[5] = 0xFFFFFFFFu; G[17] = G[18] + 0x264u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[19]; G[5] = G[18] + 0x22Cu; call_here(rt, ctx, 0x089C5680u); G[4] = G[17]; if (G[17] != G[19]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[20]; call_here(rt, ctx, 0x08B3457Cu); G[20] = word(rt, frame.at(0x20u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0x1Cu)); } }
 // Compares the four floats at a0 and a1 (stopping at the first difference); on a difference it calls 0x089C1EAC on each
 // pair in turn (f12 = f20 after each) and tail-jumps to 0x089C1EAC on the last pair. Restores f20 before the jump.
-void func_089C1F00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { std::uint32_t tail = 0u; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x8u), G[31]); put_float(rt, frame.at(0x10u), ctx.fpr[20]); G[17] = G[4]; G[16] = G[5]; bool ne; ctx.fpr[1] = float_at(rt, G[17] + 0u); ctx.fpr[0] = float_at(rt, G[16] + 0u); ne = !(ctx.fpr[1] == ctx.fpr[0]); ctx.fpr[20] = ctx.fpr[12]; if (!ne) { ctx.fpr[1] = float_at(rt, G[17] + 4u); ctx.fpr[0] = float_at(rt, G[16] + 4u); ne = !(ctx.fpr[1] == ctx.fpr[0]); if (!ne) { ctx.fpr[1] = float_at(rt, G[17] + 8u); ctx.fpr[0] = float_at(rt, G[16] + 8u); ne = !(ctx.fpr[1] == ctx.fpr[0]); if (!ne) { ctx.fpr[1] = float_at(rt, G[17] + 0xCu); ctx.fpr[0] = float_at(rt, G[16] + 0xCu); ne = !(ctx.fpr[1] == ctx.fpr[0]); } } } if (ne) { G[4] = G[17]; G[5] = G[16]; call_here(rt, ctx, 0x089C1EACu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[17] + 4u; G[5] = G[16] + 4u; call_here(rt, ctx, 0x089C1EACu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[17] + 8u; G[5] = G[16] + 8u; call_here(rt, ctx, 0x089C1EACu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[17] + 0xCu; G[5] = G[16] + 0xCu; tail = 0x089C1EACu; } G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } ctx.fpr[20] = f20; if (tail != 0u) jump(ctx, tail); }
+void func_089C1F00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 tail = 0u;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
+        G[17] = G[4];
+        G[16] = G[5];
+        ctx.fpr[20] = ctx.fpr[12];
+        bool differs = false;
+        for (u32 offset = 0u; offset < 0x10u && !differs; offset += 4u) {
+            ctx.fpr[1] = float_at(rt, G[17] + offset);
+            ctx.fpr[0] = float_at(rt, G[16] + offset);
+            differs = !(ctx.fpr[1] == ctx.fpr[0]);
+        }
+        if (differs) {
+            for (u32 offset = 0u; offset < 0x0Cu; offset += 4u) {
+                ctx.fpr[12] = ctx.fpr[20];
+                call_set(rt, ctx, 0x089C1EACu, {G[17] + offset, G[16] + offset});
+            }
+            ctx.fpr[12] = ctx.fpr[20];
+            G[4] = G[17] + 0xCu;
+            G[5] = G[16] + 0xCu;
+            tail = 0x089C1EACu;
+        }
+    }
+    if (tail != 0u) jump(ctx, tail);
+}
 // 0x089CC4C0 (a0 = the object; v0 = the last call's): stores the vtable 0x08CCF240 at +0 and releases the counted strings at +0x14, +0x10
 // and +0x0C (unless the header at data - 0xC is the empty 0x08D74FD0 its count at data - 4 drops with 0x08B60804 and, at zero or below,
 // 0x08B8542C frees it, with sp + 2 / +1 / +0); then 0x08A5BB5C(object) runs.
