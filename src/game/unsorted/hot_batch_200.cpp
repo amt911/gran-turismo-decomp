@@ -1475,8 +1475,42 @@ void func_08B14E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08B1A2AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[4] = 0x30u; G[18] = G[17] + 4u; call_here(rt, ctx, 0x08B62344u); G[4] = G[2]; G[16] = G[2]; call_here(rt, ctx, 0x08B28D34u); G[2] = 1u; store8(G[16] + 0x2Cu, G[2]); G[4] = 0x10u; store8(G[16] + 0x2Du, 0u); put(rt, G[17], G[16]); call_here(rt, ctx, 0x08B62344u); G[3] = 0x08CD9310u; G[7] = 1u; put(rt, G[2] + 4u, G[7]); G[5] = G[16]; G[4] = G[18]; put(rt, G[2], G[3]); G[6] = G[16]; put(rt, G[2] + 8u, G[7]); put(rt, G[2] + 0xCu, G[16]); put(rt, G[17] + 4u, G[2]); } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B8E380u); }
 void func_08B1E484(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { std::uint32_t target = 0u; { GuestFrame frame(ctx, 0x10u); G[2] = 1u; if (G[4] == G[2]) { G[2] = 0xFFFFu; G[4] = 0x08D68B00u; if (G[5] == G[2]) { call_here(rt, ctx, 0x08B28DCCu); G[2] = 0x08D68AE8u; G[3] = 0x08D68AECu; put(rt, G[2] + 0x10u, G[3]); put(rt, G[2] + 0x14u, 0u); put(rt, G[2] + 4u, 0u); put(rt, G[2] + 8u, 0u); put(rt, G[2] + 0xCu, G[3]); } } else { const bool zero = G[4] == 0u; G[4] = 0x08D70000u; if (zero) { G[2] = 0xFFFFu; G[4] = 0x08D68AE8u; if (G[5] == G[2]) { G[5] = word(rt, G[4] + 8u); call_here(rt, ctx, 0x08C4E874u); G[4] = 0x08D68B00u; target = 0x08B28DC4u; } } } } if (target != 0u) jump(ctx, target); }
 void func_08B28090(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[5] = G[6]; G[17] = G[4]; G[16] = G[6]; call_here(rt, ctx, 0x08B28068u); G[2] <<= 2; G[3] = 0xAAAAAAABu; G[2] += 2u; { const std::uint64_t p = static_cast<std::uint64_t>(G[2]) * G[3]; ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(p >> 32); } G[4] = 0x8000u; G[3] = G[4] < G[16] ? 1u : 0u; if (G[3] == 0u) G[4] = G[16]; G[4] <<= 2; G[2] = ctx.hi; G[2] >>= 1; G[2] += 1u; G[4] = G[18] + G[4]; G[3] = G[2] << 1; G[3] = G[4] + G[3]; put(rt, G[17] + 0x10u, G[3]); put(rt, G[17] + 0x18u, G[18]); put(rt, G[17] + 0x20u, G[4]); put(rt, G[17] + 0x28u, G[2]); } G[16] = s0; G[17] = s1; G[18] = s2; }
+// 0x08B346BC: a0 = self. Calls 0x08C7A888(self); if self+0x20 is set and the chain at self+0x8 is not empty, appends
+// that chain to the list (head self+0x10, tail self+0x14) and sets self+0x14 to self+0xC. Clears self+0x8 and self+0xC,
+// calls 0x08C7A8A8 with the first result, then releases each node still in the chain through 0x08C7A990(node+4).
 void func_08B346BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08C7A888u); G[4] = G[2]; G[2] = word(rt, G[16] + 0x20u); G[17] = word(rt, G[16] + 8u); G[5] = word(rt, G[16] + 0xCu); put(rt, G[16] + 8u, 0u); put(rt, G[16] + 0xCu, 0u); G[3] = word(rt, G[16] + 0x14u); if (G[2] != 0u && G[17] != 0u) { if (G[3] == 0u) put(rt, G[16] + 0x10u, G[17]); else put(rt, G[3], G[17]); put(rt, G[16] + 0x14u, G[5]); G[17] = 0u; } call_here(rt, ctx, 0x08C7A8A8u); while (G[17] != 0u) { G[4] = word(rt, G[17] + 4u); G[16] = word(rt, G[17]); call_here(rt, ctx, 0x08C7A990u); G[17] = G[16]; } } G[16] = s0; G[17] = s1; }
-void func_08B37954(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[5]; G[2] = word(rt, G[4] + 0xCu); G[6] = word(rt, G[4] + 4u); G[17] = word(rt, G[16] + 0x10u); G[2] <<= 3; G[5] = G[6] + G[2]; G[6] = G[16]; call_here(rt, ctx, 0x08B3772Cu); G[4] = word(rt, G[16] + 0xCu); G[3] = 0xFFFFFFFFu; G[5] = G[2]; put(rt, G[4], G[3]); G[6] = 0u; G[2] = word(rt, G[16] + 0xCu); put(rt, G[2] + 4u, G[3]); if (G[5] != 0u) { G[3] = word(rt, G[16]); G[4] = word(rt, G[16] + 0xCu); G[6] = 1u; G[3] = G[17] - G[3]; put(rt, G[4], G[3]); G[2] = word(rt, G[16]); G[3] = word(rt, G[16] + 0xCu); G[2] = G[5] - G[2]; put(rt, G[3] + 4u, G[2]); } G[2] = G[6]; } G[16] = s0; G[17] = s1; }
+// 0x08B37954: a0 = list, a1 = node. Calls 0x08B3772C(list, list.base + (list.count << 3), node), then writes -1 to the
+// two words at *(node+0xC). When that call returned a non-zero range, those two words get node+0x10's old value minus
+// node[0] and range minus node[0] instead. Returns 1 in v0 when the range was non-zero, else 0.
+void func_08B37954(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const std::uint32_t list = G[4];
+        const std::uint32_t node = G[5];
+        const std::uint32_t listBase = word(rt, list + 4u);
+        const std::uint32_t listCount = word(rt, list + 0xCu);
+        const std::uint32_t savedLimit = word(rt, node + 0x10u);
+        G[4] = list;
+        G[5] = listBase + (listCount << 3);
+        G[6] = node;
+        call_here(rt, ctx, 0x08B3772Cu);
+        const std::uint32_t range = G[2];
+        put(rt, word(rt, node + 0xCu), 0xFFFFFFFFu);
+        put(rt, word(rt, node + 0xCu) + 4u, 0xFFFFFFFFu);
+        std::uint32_t result = 0u;
+        if (range != 0u) {
+            const std::uint32_t nodeStart = word(rt, node);
+            put(rt, word(rt, node + 0xCu), savedLimit - nodeStart);
+            put(rt, word(rt, node + 0xCu) + 4u, range - word(rt, node));
+            result = 1u;
+        }
+        G[2] = result;
+    }
+    G[16] = s0;
+    G[17] = s1;
+}
 // 0x08B416B0: only when t0 == 12: walks the `count` records at a0+0x454 (a flag byte at +0x400, a key at +0x200),
 // finds the first whose flag is set and whose key is the signed halfword at a3+8, then stores a3's other halfword
 // (+0xA) at +0x16 of the object that record points to.
