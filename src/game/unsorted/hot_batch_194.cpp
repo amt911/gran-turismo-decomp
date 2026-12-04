@@ -431,7 +431,22 @@ void func_08A733AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08A96120: the handle at *a2 (null: 0x08A5BB7C with 0x08CB21E8) gives a value through its virtual +0x34; 0x08A960C0 stores it in a stack temporary, 0x08A76ABC takes it, 0x08A5B9EC destroys it. Returns self.
 void func_08A96120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; G[4] = 0x08CB21E8u; G[16] = word(rt, G[6]); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x34u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A960C0u); G[4] = G[17]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A76ABCu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
 // 0x08A97ACC: the handle at *a2 (null: 0x08A5BB7C with 0x08CB2298) gives a value through its virtual +0x30; 0x08A97A6C stores it in a stack temporary, 0x08A76ABC takes it, 0x08A5B9EC destroys it. Returns self.
-void func_08A97ACC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; G[4] = 0x08CB2298u; G[16] = word(rt, G[6]); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x30u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A97A6Cu); G[4] = G[17]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A76ABCu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
+void func_08A97ACC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    const u32 self = ctx.gpr[4];
+    const u32 object = word(rt, ctx.gpr[6]);
+    ctx.gpr[17] = self;
+    ctx.gpr[16] = object;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2298u});
+    const u32 vtable = word(rt, object);
+    ctx.gpr[3] = vtable;
+    const u32 value = call_indirect(rt, ctx, word(rt, vtable + 0x30u), {object});
+    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), value});
+    call_set(rt, ctx, 0x08A76ABCu, {self, frame.at(0u)});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    ctx.gpr[2] = self;
+}
 // 0x08AB028C (a0 = self, a2 = slot holding an object): a null object is reported through 0x08A5BB7C (string 0x08CB3A78) first;
 // the object's vtable slot +0x48 gives a value for 0x08AB022C, then the frame word goes to 0x08A76ABC and 0x08A5B9EC; v0 = self.
 void func_08AB028C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; G[4] = 0x08CB3A78u; G[16] = word(rt, G[6]); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x48u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08AB022Cu); G[4] = G[17]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A76ABCu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
@@ -1585,7 +1600,25 @@ void func_08AD3970(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08AD6854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[16] = (G[5] + 3u) >> 2 << 2; { const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[6])) * static_cast<std::int32_t>(G[16]); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); } G[18] = G[4]; G[17] = G[6]; G[19] = ctx.lo; call_here(rt, ctx, 0x08C3E138u); G[5] = G[17]; G[4] = G[18] + 0x1Cu; call_here(rt, ctx, 0x08B2AE10u); G[4] = G[19]; call_here(rt, ctx, 0x08B2B5E0u); G[5] = G[2]; G[4] = G[18]; G[6] = G[19]; G[7] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B2B760u); }
 // 0x08AD8294: twice (index 0, then 1) calls the vtable slot +0x28 of a0 with (a0, index), then stores 0xFF at +8 of the output record
 // (a0 + 0x10 * index). Writes two 0x10-byte records from a0.
-void func_08AD8294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[20] = 0xFFFFFFFFu; G[19] = 2u; G[18] = G[4]; G[17] = 0u; G[16] = G[4]; do { G[3] = word(rt, G[18]); G[5] = G[17]; G[4] = G[18]; G[2] = word(rt, G[3] + 0x28u); G[17] += 1u; call_here(rt, ctx, G[2]); store8(G[16] + 8u, G[20]); G[16] += 0x10u; } while (G[17] != G[19]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
+void func_08AD8294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame,
+                         {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
+    const u32 self = ctx.gpr[4];
+    ctx.gpr[18] = self;
+    ctx.gpr[19] = 2u;
+    ctx.gpr[20] = 0xFFFFFFFFu;
+    u32 record = self;
+    for (u32 index = 0u; index != 2u; ++index) {
+        const u32 vtable = word(rt, self);
+        ctx.gpr[16] = record;
+        ctx.gpr[17] = index + 1u; // the caller's counter, bumped in the jalr delay slot
+        ctx.gpr[3] = vtable;
+        call_indirect(rt, ctx, word(rt, vtable + 0x28u), {self, index});
+        store8(record + 8u, 0xFFFFFFFFu);
+        record += 0x10u;
+    }
+}
 // 0x08ADE2B4: walks the list from the root word at 0x08D4067C (a node is kept while its +8 word is non-negative; links at +4). A node
 // whose byte at +0x8B has bit 1 clear is stored at a0 (advancing 4 bytes), unless a1 is zero and its signed byte at +0xE9 is positive.
 // Returns the number stored.
