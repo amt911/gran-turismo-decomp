@@ -16,6 +16,9 @@ void func_0B002000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #endif
 #ifdef FIXTURE_WRONG_ARGUMENT
     const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {ctx.gpr[6]}, {});
+#elif defined(FIXTURE_ENTRY_ARGUMENT)
+    // passes its entry a0 where the original passes a1: a wrong argument equal to what the register held at entry
+    const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {self}, {});
 #else
     const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {argument}, {});
 #endif

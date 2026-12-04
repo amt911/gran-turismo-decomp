@@ -7,6 +7,11 @@
 #include <exception>
 #include <initializer_list>
 
+// The argument registers the current decompiled call passes explicitly (bit n: the n-th of $a0-$a3,$t0-$t3, or of
+// $f12-$f19), defined by the generated harness: the oracle compares those whatever their value (review I1).
+extern unsigned equiv_explicit_args;
+extern unsigned equiv_explicit_fargs;
+
 namespace gt {
 struct GuestStopped : std::exception {
     const char *what() const noexcept override { return "call_guest on a stopped runtime"; }
@@ -25,7 +30,11 @@ inline GuestResult call_guest(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     for (const float argument : float_arguments) {
         if (next_float <= 19u) ctx.fpr[next_float++] = argument;
     }
+    equiv_explicit_args = (1u << next) - 1u;
+    equiv_explicit_fargs = (1u << (next_float - 12u)) - 1u;
     const GuestResult result = equiv_decomp_call(rt, ctx, address);
+    equiv_explicit_args = 0u;
+    equiv_explicit_fargs = 0u;
     // As the real call_guest: the callee's VFPU state reaches the caller (host/guest_call.cpp).
     caller.vfpu = ctx.vfpu;
     caller.vfpu_ctrl = ctx.vfpu_ctrl;

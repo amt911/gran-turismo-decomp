@@ -24,6 +24,7 @@ pytestmark = pytest.mark.skipif(
 # trips (08908098), calls through a vtable (08975FDC), SavedRegisters and five calls (0883A244), the #1361 fix
 # (08873194), seven calls with scratch argument registers and a spill in a delay slot (089CC4C0).
 PROVEN = ["08908098", "08975FDC", "0883A244", "08873194", "089CC4C0"]
+PROOF_TIMEOUT = "1800"  # CPU seconds per run: 089CC4C0's proof takes ~20 min, more than the CLI's default 300
 # Registered as Word, but on the path where the string is the static sentinel it leaves another v0 than the
 # original (0x08D74FD0); no route takes that path, so the gate never saw it.
 CONTRACT_DIFFERENCE = "08A29268"
@@ -41,7 +42,7 @@ def verdict(address, *args, tmp_path=None):
 
 @pytest.mark.parametrize("address", PROVEN)
 def test_gate_verified_functions_are_proven(address):
-    data = verdict(address)
+    data = verdict(address, "--timeout", PROOF_TIMEOUT)
     assert data["verdict"] == "PROVEN", data["reason"]
 
 

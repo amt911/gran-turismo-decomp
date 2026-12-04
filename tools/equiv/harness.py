@@ -111,16 +111,18 @@ def _orig_call(spill_offsets: list[int], vfpu: bool) -> list[str]:
 def _decomp_call(vfpu: bool) -> list[str]:
     # A register counts only when both runs set it since the previous call (or, for the decompiled run, since entry):
     # the original's unset registers hold the oracle's fresh garbage, the decompiled run's hold what they held at its
-    # previous call. Scratch in a register the other run does not pass is no difference.
+    # previous call. Scratch in a register the other run does not pass is no difference. An argument call_guest passes
+    # explicitly is always set (equiv_explicit_args), whatever its value: f(a); g(a) for the original's f(a); g(b).
     registers = []
     for n, r in enumerate(ARGUMENTS):
-        registers.append(f"    const bool d_unset{n} = k == 0u ? callee.gpr[{r}] == d_entry[{n}] : callee.gpr[{r}] == d_last[{n}];")
+        registers.append(f"    const bool d_unset{n} = !(equiv_explicit_args & {1 << n}u) && (k == 0u ? callee.gpr[{r}] == d_entry[{n}]"
+                         f" : callee.gpr[{r}] == d_last[{n}]);")
         registers.append(f"    assert((o_unset[k][{n}] || d_unset{n} || callee.gpr[{r}] == o_args[k][{n}])"
                          f' && "equiv: {NAMES[r]} at call");')
     floats = []
     for j in range(8):
-        floats.append(f"    const bool d_funset{j} = k == 0u ? same_float(callee.fpr[{12 + j}], d_fentry[{j}])"
-                      f" : same_float(callee.fpr[{12 + j}], d_flast[{j}]);")
+        floats.append(f"    const bool d_funset{j} = !(equiv_explicit_fargs & {1 << j}u) && (k == 0u ?"
+                      f" same_float(callee.fpr[{12 + j}], d_fentry[{j}]) : same_float(callee.fpr[{12 + j}], d_flast[{j}]));")
         floats.append(f"    assert((o_funset[k][{j}] || d_funset{j} || same_float(callee.fpr[{12 + j}], o_fargs[k][{j}]))"
                       f' && "equiv: f{12 + j} at call");')
     remember = [f"    d_last[{n}] = callee.gpr[{r}];" for n, r in enumerate(ARGUMENTS)]
@@ -231,6 +233,7 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         'extern "C" float __VERIFIER_nondet_float();',
         "std::uint32_t *equiv::bases[equiv::kMaxCalls + 1u];",
         "std::uint32_t equiv::dead_lo, equiv::dead_hi;",
+        "unsigned equiv_explicit_args = 0u, equiv_explicit_fargs = 0u;  // set by call_guest (guest_call.hpp)",
         "namespace {",
         "constexpr unsigned K = equiv::kMaxCalls;",
         "std::uint32_t probe[K];",
