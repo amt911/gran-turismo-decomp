@@ -122,6 +122,20 @@ def test_timeout_kills_process_group_and_is_unknown(monkeypatch, tmp_path):
     assert not alive()
 
 
+def test_timeout_counts_cpu_time_not_waiting(monkeypatch, tmp_path):
+    # A run that waits (stopped while a verdict's routes hold the CPU, or starved under SCHED_IDLE) is not timed out
+    # by the clock: the timeout is the model checker's CPU time, so a verdict does not depend on the machine's load.
+    monkeypatch.setenv("FAKE_NAP", "3")
+    verdict = run_fake(monkeypatch, "nap", tmp_path, timeout=1, complete=False)
+    assert verdict.verdict == "PROVEN", verdict.reason
+
+
+def test_cpu_bound_run_times_out(monkeypatch, tmp_path):
+    verdict = run_fake(monkeypatch, "spin", tmp_path, timeout=1)
+    assert verdict.verdict == "UNKNOWN" and "timeout" in verdict.reason
+    assert verdict.seconds < 10
+
+
 def test_parse_output_kinds():
     assert parse_output("VERIFICATION SUCCESSFUL\n", 0, True).complete
     assert not parse_output("VERIFICATION SUCCESSFUL\n", 0, False).complete

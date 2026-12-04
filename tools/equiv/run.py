@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+import resource
 import shutil
 import signal
 import subprocess
@@ -81,17 +82,37 @@ def parse_output(text: str, returncode: int, unwinding_ok: bool) -> Verdict:
     return Verdict("UNKNOWN", reason=f"no verdict (exit {returncode}): {tail}")
 
 
+WALL_FACTOR = 6  # the clock bound of a run, in timeouts: a safety for a run stopped for good, never the verdict's
+
+
+def _children_cpu() -> float:
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return usage.ru_utime + usage.ru_stime
+
+
+def _limit_cpu(seconds: int) -> None:
+    """In the child: SIGXCPU after `seconds` of CPU, SIGKILL 5 s later; no core file (ESBMC's would be gigabytes)."""
+    resource.setrlimit(resource.RLIMIT_CPU, (seconds, seconds + 5))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+
 def _run(command: list[str], timeout: int) -> tuple[str, int, bool]:
-    """(output, exit code, timed out). Its own session, so a timeout kills every process it started."""
+    """(output, exit code, timed out). The timeout is CPU time, so a run that waits (stopped while a verdict's routes
+    hold the CPU, or starved under SCHED_IDLE) is not cut short and the verdict does not depend on the machine's load.
+    Its own session, so the clock bound (WALL_FACTOR timeouts) kills every process it started."""
+    before = _children_cpu()
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                               errors="replace", start_new_session=True)
+                               errors="replace", start_new_session=True, preexec_fn=lambda: _limit_cpu(timeout))
     try:
-        output, _ = process.communicate(timeout=timeout)
-        return output, process.returncode, False
+        output, _ = process.communicate(timeout=timeout * WALL_FACTOR)
     except subprocess.TimeoutExpired:
         os.killpg(process.pid, signal.SIGKILL)
         output, _ = process.communicate()
         return output, process.returncode, True
+    # SIGXCPU is the soft limit; SIGKILL is the hard one only when the CPU was spent (otherwise: the OOM killer).
+    spent = _children_cpu() - before
+    return output, process.returncode, process.returncode == -signal.SIGXCPU or \
+        (process.returncode == -signal.SIGKILL and spent >= timeout)
 
 
 def _bisect(program: str, run) -> str:

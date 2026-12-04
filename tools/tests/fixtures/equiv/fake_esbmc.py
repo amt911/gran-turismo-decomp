@@ -48,6 +48,15 @@ elif mode == "many_calls":  # 33 calls: the end is reachable only with the oracl
         print(FAILURE)
         sys.exit(1)
     print(SUCCESS)
+elif mode == "nap":  # waits without using the CPU (a run stopped or starved by a verdict), then proves
+    time.sleep(float(os.environ.get("FAKE_NAP", "3")))
+    if twin:
+        print(FAILURE)
+        sys.exit(1)
+    print(SUCCESS)
+elif mode == "spin":  # burns CPU forever
+    while True:
+        pass
 elif mode == "vacuous":
     print(SUCCESS)
 else:  # equal, bounded
