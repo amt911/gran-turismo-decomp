@@ -430,8 +430,8 @@ void func_08A7FA70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = object;
 }
 // 0x08806730 (a0 = the object, a1 = a second argument, a3 = a record whose words +0 and +4 are objects; virtual +0x3C is their first method):
-// for a2 >= 2 (signed) the first object's method gives a value that is kept, the second object's method fills sp+4, and 0x08A57854(sp+4, a1)
-// gives a rank. The sp+4 cell's word (non-null, 0x08C97DD8 / 0x08C97DBC assert) picks a target cell (its +0x1C, or else the +0x18 cell's +0xC);
+// for a2 >= 2 (signed) the first object's method gives a value and the second object's method a rank, and 0x08A57854(sp+4, a1)
+// fills sp+4. The sp+4 cell's word (non-null, 0x08C97DD8 / 0x08C97DBC assert) picks a target cell (its +0x1C, or else the +0x18 cell's +0xC);
 // the target's first word takes the value when it is negative or larger, and its second word takes the rank when that is smaller.
 // The result (0 / 1 / 3 flags) goes to 0x08A85B1C with sp+0, and sp+0 is released as in the other functions. Returns nothing new (v0 is the last call's).
 void func_08806730(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -459,11 +459,11 @@ void func_08806730(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[4] = second_obj;
     call_here(rt, ctx, word(rt, word(rt, second_obj) + 0x3Cu));
+    const u32 rank = ctx.gpr[2];  // kept in s5 in the delay slot of the next call (08806794), not that call's v0
     const u32 out_a = frame.at(0x4u);
     ctx.gpr[4] = out_a;
     ctx.gpr[5] = second_arg;
     call_here(rt, ctx, 0x08A57854u);
-    const u32 rank = ctx.gpr[2];
 
     const u32 cell = word(rt, out_a);
     if (cell == 0u) {
