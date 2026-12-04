@@ -10,6 +10,7 @@ Spec: docs/superpowers/specs/2026-12-03-formal-equivalence-design.md.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -19,9 +20,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from tools import equiv
-from tools.equiv.extract import extract_function, find_unit
+from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls
 from tools.equiv.harness import KINDS, ReturnKind, make_harness
 from tools.equiv.run import Verdict, check
+from tools.family_members import TextImage
 from tools.progress import LOAD_BASE, load_functions, registered_addresses
 
 MACRO_DEFINITION = re.compile(
@@ -149,6 +151,21 @@ def _headers() -> str:
     return "".join(path.name + path.read_text() for path in sorted(equiv.INCLUDE_DIR.glob("*.hpp")))
 
 
+@functools.lru_cache(maxsize=2)
+def _text_image(elf: Path) -> TextImage:
+    return TextImage.from_elf(elf.read_bytes())
+
+
+def register_tail_calls_of(repo: Path, address: int, size: int) -> bool:
+    """Whether the function's register jumps (`jr` not via $ra) are tail calls, read from its asm in
+    REPO/extracted/EBOOT.elf (register_jumps_are_tail_calls); without the ELF, no (they stay unsupported)."""
+    elf = repo / "extracted" / "EBOOT.elf"
+    if not elf.is_file():
+        return False
+    words, relocs = _text_image(elf).function(address - LOAD_BASE, size)
+    return register_jumps_are_tail_calls(words, relocs, address)
+
+
 def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
           sabotage: bool, why: bool = False, complete: bool = True, slice_name: str = "gt-heavy.slice",
           previous: dict | None = None) -> Verdict:
@@ -165,7 +182,8 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     unit = find_unit(recomp / "generated", address)
     if unit is None:
         return Verdict("UNKNOWN", unwind=unwind, reason=f"no generated unit holds L_{address:08X}")
-    original = extract_function(unit.read_text(errors="replace"), address, end, frozenset(functions))
+    original = extract_function(unit.read_text(errors="replace"), address, end, frozenset(functions),
+                                register_tail_calls=register_tail_calls_of(repo, address, functions[address]))
     if original.unsupported:
         return Verdict("UNKNOWN", unwind=unwind, reason="unsupported: " + "; ".join(original.unsupported[:5]))
     work = recomp / "analysis" / "equiv" / f"{address:08X}"
@@ -231,7 +249,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if (args.address is None) == (args.batch is None):
         parser.error("give one ADDRESS or --batch LIST")
-    recomp = args.recomp or args.repo / "recomp"
+    args.repo = args.repo.resolve()
+    recomp = (args.recomp or args.repo / "recomp").resolve()  # the harness includes decomp.cpp by this path
     version = tool_version(equiv.ESBMC)
     jobs: list[tuple[int, Path | None]] = []
     if args.batch:
