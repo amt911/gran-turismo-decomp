@@ -12,6 +12,14 @@ import pytest
 
 from tools import decomp_gate as gate
 
+
+@pytest.fixture(autouse=True)
+def _pristine_routes(monkeypatch):
+    """`main()` adds the extra routes to the module's ROUTES (a gate is one process); undo that after every test, or a
+    test that runs `main()` leaves them there for the tests after it."""
+    monkeypatch.setattr(gate, "ROUTES", {kind: tuple(routes) for kind, routes in gate.ROUTES.items()})
+
+
 REPORT = """\
 Loaded extracted/EBOOT.elf (243383 relocations)
 [decomp] mode=diff functions=3 cases/function=32
