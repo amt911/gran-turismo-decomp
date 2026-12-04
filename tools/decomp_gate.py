@@ -767,6 +767,46 @@ def _probe_run(tag: str, symbols: Path, kind: str = "fast", scale: float = 1.0) 
     return status
 
 
+# Recorded routes below the gate's threshold (fewer than 20 functions no gate route reaches) are kept as extra routes
+# (user, 2026-12-04): config/extra_routes/<route>.txt, written by `tools.pad_record reach NAME --write`. A gate runs one
+# only when it installs a function the route reaches, or every function (shared code), so no verdict pays for the rest.
+EXTRA_ROUTES_DIR = Path("config/extra_routes")
+
+
+def load_extra_routes(directory: Path = EXTRA_ROUTES_DIR) -> dict[str, tuple[int, frozenset[int]]]:
+    """{route: (seconds, the runtime addresses it reaches that no gate route does)}. First line `# ... seconds=N`."""
+    extras = {}
+    for path in sorted(directory.glob("*.txt")) if directory.is_dir() else []:
+        lines = path.read_text().splitlines()
+        match = re.search(r"seconds=(\d+)", lines[0]) if lines else None
+        if not match:
+            raise ValueError(f"{path}: the first line must give seconds=N")
+        extras[path.stem] = (int(match.group(1)), frozenset(int(line, 16) for line in lines[1:]
+                                                            if line.strip() and not line.startswith("#")))
+    return extras
+
+
+def extra_routes(only: Iterable[int] | None,
+                 extras: dict[str, tuple[int, frozenset[int]]]) -> tuple[tuple[str, int], ...]:
+    """The extra routes a gate adds: every one when it installs every function (`only` None), else those reaching
+    one of `only`."""
+    wanted = None if only is None else set(only)
+    return tuple((name, seconds) for name, (seconds, reach) in sorted(extras.items())
+                 if wanted is None or reach & wanted)
+
+
+def add_extra_routes(only: Iterable[int] | None, directory: Path = EXTRA_ROUTES_DIR) -> list[str]:
+    """Adds this run's extra routes to the fast and full gates (once); returns the names added."""
+    added = []
+    for name, seconds in extra_routes(only, load_extra_routes(directory)):
+        if name in dict(ROUTES["full"]):
+            continue
+        ROUTES["fast"] = (*ROUTES["fast"], (name, seconds))
+        ROUTES["full"] = (*ROUTES["full"], (name, seconds))
+        added.append(name)
+    return added
+
+
 def report_routes(kind: str) -> list[str]:
     """The routes whose logs a report reads: the synthetic run's own, else the full gate's (a superset of the fast's)."""
     return [route for route, _ in ROUTES["synth" if kind == "synth" else "full"]]
@@ -993,6 +1033,9 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - CLI wi
     rep = sub.add_parser("report")
     rep.add_argument("tag")
     args = parser.parse_args(argv)
+    if args.command in ("fast", "full") or (args.command in ("sabotage", "coverage") and not args.synth):
+        for name in add_extra_routes(parse_only(args.only) if args.only else None):
+            print(f"extra route: {name} (reaches a function this gate installs)")
     if args.command == "fast":
         return _run_gate("fast", args.tag, parse_only(args.only))
     if args.command == "full":
