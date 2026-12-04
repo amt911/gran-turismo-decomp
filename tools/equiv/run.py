@@ -43,6 +43,9 @@ class Verdict:
     seconds: float = 0.0
     reason: str = ""
     counterexample: str = ""
+    calls: int = 0  # the calls the oracle modelled: a bounded proof holds for at most that many
+    digest: str = ""  # sha256 of what was proved (tools.equiv.__main__): a verdict is tied to its sources
+    resumed: bool = False  # read back from an earlier run (--resume), not run now
 
 
 def _violated(text: str) -> str:
@@ -147,6 +150,7 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
 
     def done(verdict: Verdict) -> Verdict:
         verdict.unwind = bound
+        verdict.calls = max_calls
         verdict.seconds = round(time.monotonic() - started, 1)
         return verdict
 

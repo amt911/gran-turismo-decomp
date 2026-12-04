@@ -10,6 +10,7 @@ Spec: docs/superpowers/specs/2026-12-03-formal-equivalence-design.md.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -135,8 +136,24 @@ def tool_version(tool: Path) -> str:
     return found.group(1) if found else output.strip()
 
 
+def _digest(*parts: str) -> str:
+    digest = hashlib.sha256()
+    for part in parts:
+        digest.update(part.encode())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def _headers() -> str:
+    """The verification headers' text: a change to the model is a change to what a verdict proved."""
+    return "".join(path.name + path.read_text() for path in sorted(equiv.INCLUDE_DIR.glob("*.hpp")))
+
+
 def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
-          sabotage: bool, why: bool = False, complete: bool = True, slice_name: str = "gt-heavy.slice") -> Verdict:
+          sabotage: bool, why: bool = False, complete: bool = True, slice_name: str = "gt-heavy.slice",
+          previous: dict | None = None) -> Verdict:
+    """The verdict for one function. `previous` (a recorded verdict, --resume) is returned as is when it decided the
+    same sources: the reduced decompiled file, the extracted original, the harness and the verification headers."""
     try:
         path, symbol, namespace, kind = locate(address, repo, file)
     except LookupError as error:
@@ -157,20 +174,32 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     reduced = reduce_source(path.read_text(errors="replace"), symbol)
     decompiled.write_text(reduced)
     vfpu = "vfpu" in original.code or "vfpu" in reduced
-    program = (f'#include "{decompiled}"\n' + original.code +
-               make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu))
+    harness = make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu)
+    digest = _digest(reduced, original.code, harness, str(unwind), _headers())
+    if previous and previous.get("digest") == digest and previous.get("verdict") in ("PROVEN", "DIFFERENT"):
+        return Verdict(previous["verdict"], complete=previous.get("complete", False), unwind=previous.get("unwind", 0),
+                       seconds=previous.get("seconds", 0.0), reason=previous.get("reason", ""),
+                       calls=previous.get("calls", 0), digest=digest, resumed=True)
+    program = f'#include "{decompiled}"\n' + original.code + harness
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
-    return check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
-                 complete=complete, slice_name=slice_name)
+    verdict = check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
+                    complete=complete, slice_name=slice_name)
+    verdict.digest = digest
+    return verdict
 
 
-def _record(address: int, verdict: Verdict, recomp: Path, version: str) -> None:
-    folder = recomp / "analysis" / "equiv"
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{address:08X}.json").write_text(json.dumps({
+def _record_path(address: int, recomp: Path, sabotage: bool) -> Path:
+    """A function's verdict file; a sabotage run has its own, so it never replaces the function's verdict."""
+    return recomp / "analysis" / "equiv" / f"{address:08X}{'.sabotage' if sabotage else ''}.json"
+
+
+def _record(path: Path, address: int, verdict: Verdict, version: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({
         "address": f"{address:08X}", "verdict": verdict.verdict, "complete": verdict.complete,
-        "unwind": verdict.unwind, "tool": "esbmc", "tool_version": version, "seconds": verdict.seconds,
-        "reason": verdict.reason, "counterexample": verdict.counterexample}, indent=2) + "\n")
+        "unwind": verdict.unwind, "calls": verdict.calls, "tool": "esbmc", "tool_version": version,
+        "seconds": verdict.seconds, "reason": verdict.reason, "counterexample": verdict.counterexample,
+        "digest": verdict.digest}, indent=2) + "\n")
 
 
 def _line(address: int, verdict: Verdict) -> str:
@@ -213,26 +242,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         jobs.append((int(args.address, 16), args.file))
     results: list[tuple[int, Verdict]] = []
+    if args.batch and args.summary:  # a row per function as it is decided, so a killed batch keeps its rows
+        args.summary.write_text("address\tverdict\tcomplete\tseconds\treason\tresumed\n")
     for address, file in jobs:
-        recorded = recomp / "analysis" / "equiv" / f"{address:08X}.json"
+        recorded = _record_path(address, recomp, args.sabotage)
+        previous = None
         if args.resume and recorded.exists():
-            previous = json.loads(recorded.read_text()).get("verdict")
-            if previous in ("PROVEN", "DIFFERENT"):
-                print(f"{address:08X} skipped ({previous} already)", flush=True)
-                if not args.batch:
-                    return 0 if previous == "PROVEN" else 1
-                continue
+            try:
+                previous = json.loads(recorded.read_text())
+            except ValueError:
+                previous = None
         verdict = prove(address, args.repo, recomp, file, args.unwind, args.timeout, args.sabotage, args.why,
-                        not args.skip_complete, args.slice)
-        _record(address, verdict, recomp, version)
-        print(_line(address, verdict), flush=True)
+                        not args.skip_complete, args.slice, previous)
+        if verdict.resumed:
+            print(f"{address:08X} skipped ({verdict.verdict} already)", flush=True)
+        else:
+            _record(recorded, address, verdict, version)
+            print(_line(address, verdict), flush=True)
         results.append((address, verdict))
+        if args.batch and args.summary:
+            with args.summary.open("a") as summary:
+                summary.write(f"{address:08X}\t{verdict.verdict}\t{int(verdict.complete)}\t{verdict.seconds}\t"
+                              f"{verdict.reason.replace(chr(9), ' ')}\t{int(verdict.resumed)}\n")
     if args.batch:
-        if args.summary:
-            rows = ["address\tverdict\tcomplete\tseconds\treason"]
-            rows += [f"{a:08X}\t{v.verdict}\t{int(v.complete)}\t{v.seconds}\t{v.reason.replace(chr(9), ' ')}"
-                     for a, v in results]
-            args.summary.write_text("\n".join(rows) + "\n")
         count = {kind: sum(v.verdict == kind for _, v in results) for kind in ("PROVEN", "DIFFERENT", "UNKNOWN")}
         complete = sum(v.verdict == "PROVEN" and v.complete for _, v in results)
         print(f"PROVEN {count['PROVEN']} (complete {complete}), DIFFERENT {count['DIFFERENT']}, UNKNOWN {count['UNKNOWN']}")

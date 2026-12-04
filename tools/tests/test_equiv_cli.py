@@ -73,7 +73,7 @@ def fake_check(verdict):
     def check(program, include_dirs, tool, unwind=8, timeout=300, workdir=None, **kwargs):
         fake_check.program = program
         fake_check.include_dirs = include_dirs
-        return Verdict(verdict, complete=verdict == "PROVEN", unwind=unwind, seconds=1.5,
+        return Verdict(verdict, complete=verdict == "PROVEN", unwind=unwind, seconds=1.5, calls=16,
                        reason="" if verdict == "PROVEN" else "equiv: v0")
     return check
 
@@ -100,8 +100,8 @@ def test_verdict_json_written_with_all_keys(repo, monkeypatch):
     monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
     main(["0B002000", "--repo", str(repo), "--unwind", "5"])
     data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B002000.json").read_text())
-    assert set(data) == {"address", "verdict", "complete", "unwind", "tool", "tool_version", "seconds", "reason",
-                         "counterexample"}
+    assert set(data) == {"address", "verdict", "complete", "unwind", "calls", "tool", "tool_version", "seconds",
+                         "reason", "counterexample", "digest"}
     assert (data["address"], data["verdict"], data["complete"], data["unwind"]) == ("0B002000", "PROVEN", True, 5)
 
 
@@ -128,7 +128,7 @@ def test_batch_writes_summary_tsv_and_counts(repo, monkeypatch, capsys):
     summary = repo / "summary.tsv"
     assert main(["--batch", str(batch), "--summary", str(summary), "--repo", str(repo)]) == 0
     rows = [line.split("\t") for line in summary.read_text().splitlines()]
-    assert rows[0] == ["address", "verdict", "complete", "seconds", "reason"]
+    assert rows[0] == ["address", "verdict", "complete", "seconds", "reason", "resumed"]
     assert [row[:2] for row in rows[1:]] == [["0B002000", "PROVEN"], ["0B00F000", "UNKNOWN"]]
     assert "PROVEN 1 (complete 1), DIFFERENT 0, UNKNOWN 1" in capsys.readouterr().out
 
@@ -182,9 +182,10 @@ def test_resume_skips_decided_functions_and_reruns_unknown_ones(repo, monkeypatc
         ran.append(program)
         return Verdict("PROVEN", unwind=unwind)
     monkeypatch.setattr(cli, "check", check)
+    monkeypatch.setattr(cli, "check", fake_check("DIFFERENT"))
+    main(["0B002000", "--repo", str(repo)])  # recorded, with the digest of what it decided
+    monkeypatch.setattr(cli, "check", check)
     folder = repo / "recomp" / "analysis" / "equiv"
-    folder.mkdir(parents=True)
-    (folder / "0B002000.json").write_text(json.dumps({"verdict": "DIFFERENT"}))
     (folder / "0B00D000.json").write_text(json.dumps({"verdict": "UNKNOWN"}))
     (repo / "src" / "game" / "fixture" / "d.cpp").write_text(
         "GT_DECOMP(0x0B00D000u, gt::game::fixture_pair::func_0B00D000, gt::ReturnKind::Word);\n")
@@ -199,8 +200,51 @@ def test_resume_skips_decided_functions_and_reruns_unknown_ones(repo, monkeypatc
 
 
 def test_resume_on_one_decided_address_answers_its_verdict(repo, monkeypatch):
+    monkeypatch.setattr(cli, "check", fake_check("DIFFERENT"))
+    main(["0B002000", "--repo", str(repo)])
     monkeypatch.setattr(cli, "check", lambda *a, **k: pytest.fail("checker run on a decided function"))
-    folder = repo / "recomp" / "analysis" / "equiv"
-    folder.mkdir(parents=True)
-    (folder / "0B002000.json").write_text(json.dumps({"verdict": "DIFFERENT"}))
     assert main(["0B002000", "--repo", str(repo), "--resume"]) == 1
+
+
+def test_a_verdict_records_the_digest_of_what_it_proved_and_its_call_bound(repo, monkeypatch):
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    main(["0B002000", "--repo", str(repo)])
+    data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B002000.json").read_text())
+    assert len(data["digest"]) == 64 and data["calls"] == 16
+
+
+def test_resume_reruns_a_function_whose_source_changed(repo, monkeypatch):
+    # Review I2: a recorded PROVEN is tied to the sources it proved; an edited body is proved again.
+    ran = []
+    monkeypatch.setattr(cli, "check", lambda *a, **k: ran.append(1) or Verdict("PROVEN", complete=True, calls=16))
+    assert main(["0B002000", "--repo", str(repo), "--resume"]) == 0
+    assert main(["0B002000", "--repo", str(repo), "--resume"]) == 0
+    assert len(ran) == 1
+    pair = repo / "src" / "game" / "fixture" / "pair.cpp"
+    pair.write_text(pair.read_text().replace("result.v0 + self", "result.v0 + self + 0u"))
+    assert main(["0B002000", "--repo", str(repo), "--resume"]) == 0
+    assert len(ran) == 2
+
+
+def test_a_sabotage_run_keeps_the_recorded_verdict(repo, monkeypatch):
+    # Review I2: --sabotage writes its own file; the function's verdict stays.
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    main(["0B002000", "--repo", str(repo)])
+    monkeypatch.setattr(cli, "check", fake_check("DIFFERENT"))
+    assert main(["0B002000", "--repo", str(repo), "--sabotage"]) == 1
+    folder = repo / "recomp" / "analysis" / "equiv"
+    assert json.loads((folder / "0B002000.json").read_text())["verdict"] == "PROVEN"
+    assert json.loads((folder / "0B002000.sabotage.json").read_text())["verdict"] == "DIFFERENT"
+
+
+def test_a_resumed_batch_summary_keeps_the_functions_it_skipped(repo, monkeypatch, capsys):
+    # Review I3: the summary and the totals count the verdicts recorded before a restart too.
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    batch = repo / "list.txt"
+    batch.write_text("0B002000\n")
+    summary = repo / "summary.tsv"
+    main(["--batch", str(batch), "--summary", str(summary), "--repo", str(repo), "--resume"])
+    main(["--batch", str(batch), "--summary", str(summary), "--repo", str(repo), "--resume"])
+    rows = [line.split("\t") for line in summary.read_text().splitlines()]
+    assert [row[:2] for row in rows[1:]] == [["0B002000", "PROVEN"]]
+    assert "PROVEN 1 (complete 1)" in capsys.readouterr().out.splitlines()[-1]
