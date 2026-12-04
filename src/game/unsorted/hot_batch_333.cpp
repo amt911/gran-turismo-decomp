@@ -892,7 +892,91 @@ void func_08890788(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = size;
     if (ctx.gpr[23] != 0u) call_set(rt, ctx, 0x08890554u, {object});
 }
-void func_08AEAB24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[23]); put(rt, frame.at(0x18u), G[22]); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); G[23] = G[7]; G[22] = G[9]; G[21] = G[6]; G[20] = G[5]; G[19] = G[8]; G[16] = G[4]; L_08AEAB64: ; G[3] = load8(G[16] + 0x0u); G[4] = G[19]; G[2] = sext(G[3] & 0xFFu, 8); { const bool tk = G[2] == 0u; G[5] = G[2]; if (tk) goto L_08AEAB94; } call_here(rt, ctx, 0x08B7BA50u); if (G[2] == 0u) { G[3] = load8(G[16] + 0x0u); goto L_08AEAB90; } G[16] = G[16] + 0x1u; goto L_08AEAB64; L_08AEAB90: ; G[2] = sext(G[3] & 0xFFu, 8); L_08AEAB94: ; G[17] = G[16]; G[18] = 0u; { const bool tk = G[2] == 0u; G[16] = G[20]; if (tk) goto L_08AEAC14; } G[5] = G[2]; G[21] = G[21] + 0xFFFFFFFFu; L_08AEABAC: ; G[4] = G[22]; call_here(rt, ctx, 0x08B7BA50u); { const bool tk = G[2] != 0u; G[4] = G[23]; if (tk) goto L_08AEACEC; } G[5] = sext(load8(G[17] + 0x0u), 8); call_here(rt, ctx, 0x08B7BA50u); G[6] = G[17] + 0x1u; G[3] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[21]) ? 1u : 0u; { const bool tk = G[2] != 0u; G[5] = G[17] + 0x2u; if (tk) goto L_08AEACE4; } if (G[16] == 0u) { G[2] = sext(load8(G[17] + 0x0u), 8); goto L_08AEACD4; } G[18] = G[18] + 0x1u; { const bool tk = G[3] == 0u; G[4] = G[17]; if (tk) goto L_08AEACD0; } G[3] = load8(G[17] + 0x0u); G[2] = sext(G[3] & 0xFFu, 8); if (static_cast<std::int32_t>(G[2]) < 0) { store8(G[16] + 0x0u, G[3]); goto L_08AEACC4; } L_08AEABF8: ; G[2] = load8(G[4] + 0x0u); G[17] = G[4] + 0x1u; store8(G[16] + 0x0u, G[2]); G[16] = G[16] + 0x1u; L_08AEAC08: ; G[2] = sext(load8(G[17] + 0x0u), 8); { const bool tk = G[2] != 0u; G[5] = G[2]; if (tk) goto L_08AEABAC; } L_08AEAC14: ; { const bool tk = G[20] == 0u; G[18] = G[20]; if (tk) goto L_08AEAC30; } store8(G[16] + 0x0u, 0u); G[2] = sext(load8(G[20] + 0x0u), 8); { const bool tk = G[2] != 0u; G[16] = G[20]; if (tk) goto L_08AEAC8C; } store8(G[18] + 0x1u, 0u); L_08AEAC30: ; G[16] = G[17]; L_08AEAC34: ; G[2] = sext(load8(G[16] + 0x0u), 8); G[4] = G[19]; { const bool tk = G[2] == 0u; G[5] = G[2]; if (tk) goto L_08AEAC5C; } call_here(rt, ctx, 0x08B7BA50u); { const bool tk = G[2] == 0u; G[2] = G[16]; if (tk) goto L_08AEAC60; } G[16] = G[16] + 0x1u; goto L_08AEAC34; L_08AEAC5C: ; G[2] = G[16]; L_08AEAC60: ; goto exit_; L_08AEAC8C: ; G[5] = sext(load8(G[16] + 0x0u), 8); G[4] = G[19]; call_here(rt, ctx, 0x08B7BA50u); G[3] = sext(load8(G[16] + 0x0u), 8); G[5] = G[16] + 0x1u; G[4] = G[16] + 0x2u; G[3] = static_cast<std::int32_t>(G[3]) < 0 ? 1u : 0u; if (G[3] == 0u) G[4] = G[5]; if (G[2] == 0u) G[18] = G[16]; G[2] = sext(load8(G[4] + 0x0u), 8); { const bool tk = G[2] != 0u; G[16] = G[4]; if (tk) goto L_08AEAC8C; } store8(G[18] + 0x1u, 0u); goto L_08AEAC30; L_08AEACC4: ; G[4] = G[17] + 0x1u; G[16] = G[16] + 0x1u; goto L_08AEABF8; L_08AEACD0: ; G[2] = sext(load8(G[17] + 0x0u), 8); L_08AEACD4: ; G[17] = G[5]; G[2] = static_cast<std::int32_t>(G[2]) < 0 ? 1u : 0u; if (G[2] == 0u) G[17] = G[6]; goto L_08AEAC08; L_08AEACE4: ; G[17] = G[6]; goto L_08AEAC14; L_08AEACEC: ; G[2] = 0x08C90000u; G[17] = 0x08C91D1Cu; goto L_08AEAC14;  exit_: ; G[23] = word(rt, frame.at(0x1Cu)); G[22] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[16] = word(rt, frame.at(0x0u)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); } } if (tail != 0u) jump(ctx, tail); } }
+// 0x08AEAB24 (a0 = a text, a1 = a destination, a2 = a size limit, a3 and t1 = two tests, t0 = a handle): each test is
+// 0x08B7BA50(handle, c), nonzero when it accepts c. The leading characters the t0 test accepts are skipped. Then the rest is
+// copied to the destination (a negative lead byte copies two bytes) until a NUL, until the t1 test accepts a character (the
+// copy then restarts from the constant 0x08C91D1C), or until the a3 test accepts one (that character is passed over). The
+// copy writes at most a2 - 1 characters, and a NUL goes after the last destination character the t0 test rejects. Returns the
+// text cursor after the leading run of accepted characters (v0).
+void func_08AEAB24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{23u, 0x1Cu}, {22u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {16u, 0x0u}, {31u, 0x20u}, {18u, 0x8u}, {17u, 0x4u}});
+    const u32 dest = ctx.gpr[5];
+    const u32 limit = ctx.gpr[6];
+    const u32 a3Arg = ctx.gpr[7];
+    const u32 handle = ctx.gpr[8];
+    const u32 t1Arg = ctx.gpr[9];
+    const auto test = [&](u32 arg, s32 c) { return call_set(rt, ctx, 0x08B7BA50u, {arg, static_cast<u32>(c)}) != 0u; };
+
+    // Leading characters the t0 test accepts are skipped.
+    u32 source = ctx.gpr[4];
+    s32 c = 0;
+    for (;;) {
+        c = static_cast<s32>(signed_byte(rt, source));
+        if (c == 0 || !test(handle, c)) break;
+        ++source;
+    }
+
+    u32 written = 0u;
+    u32 out = dest;
+    if (c != 0) {
+        const s32 room = static_cast<s32>(limit) - 1;
+        for (;;) {
+            if (test(t1Arg, c)) {
+                source = 0x08C91D1Cu;
+                break;
+            }
+            if (test(a3Arg, static_cast<s32>(signed_byte(rt, source)))) {
+                source += 1u;
+                break;
+            }
+            const bool lead = static_cast<s32>(signed_byte(rt, source)) < 0;
+            if (out != 0u) {
+                const bool fits = static_cast<s32>(written) < room;
+                ++written;
+                if (fits) {
+                    const std::uint8_t first = load8(source);
+                    store8(out, first);
+                    if (lead) {
+                        const std::uint8_t second = load8(source + 1u);
+                        store8(out + 1u, second);
+                        out += 2u;
+                    } else {
+                        out += 1u;
+                    }
+                }
+            }
+            source += lead ? 2u : 1u;
+            c = static_cast<s32>(signed_byte(rt, source));
+            if (c == 0) break;
+        }
+    }
+
+    // The destination ends: a NUL after its last character the t0 test rejects (from the destination's start).
+    if (dest != 0u) {
+        store8(out, 0u);
+        u32 keep = dest;
+        if (load8(dest) != 0u) {
+            u32 walk = dest;
+            do {
+                const bool accepted = test(handle, static_cast<s32>(signed_byte(rt, walk)));
+                const bool negative = static_cast<s32>(signed_byte(rt, walk)) < 0;
+                if (!accepted) keep = walk;
+                walk += negative ? 2u : 1u;
+            } while (load8(walk) != 0u);
+        }
+        store8(keep + 1u, 0u);
+    }
+
+    // The cursor moves past the characters the t0 test accepts; that is the result.
+    u32 end = source;
+    for (;;) {
+        const s32 ch = static_cast<s32>(signed_byte(rt, end));
+        if (ch == 0 || !test(handle, ch)) break;
+        ++end;
+    }
+    ctx.gpr[2] = end;
+}
 // 0x08AEE934 (a0 = an object, a1 = the address of a descriptor word, a2 = an offset, a3 = a buffer, t0 = a length, t1 = a pointer to a word that
 // stops the loop once nonzero): until that word is set, and while the object answers 0x08AEE5A0 (and 0x08AEE608), it seeks the descriptor
 // to the offset (0x08C7A880, 64-bit position, whence 0) and reads `length` bytes into the buffer (0x08C7A830, repeated until all arrived or an
