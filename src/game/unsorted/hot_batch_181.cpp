@@ -1470,8 +1470,34 @@ void func_08C75684(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = object;
     ctx.gpr[2] = object + word(rt, object - 0xCu);
 }
-void func_08C75C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; G[4] = G[5]; call_here(rt, ctx, 0x08B35F60u); G[6] = G[2]; G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08C75AF8u); }
-void func_08C75C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; G[4] = G[5]; call_here(rt, ctx, 0x08B35F60u); G[6] = G[2]; G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08C75AF8u); }
+void func_08C75C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    u32 length;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        ctx.gpr[16] = self;
+        ctx.gpr[17] = source;
+        length = call_set(rt, ctx, 0x08B35F60u, {source});
+    }
+    tail_call(ctx, 0x08C75AF8u, {self, source, length});
+}
+void func_08C75C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    u32 length;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        ctx.gpr[16] = self;
+        ctx.gpr[17] = source;
+        length = call_set(rt, ctx, 0x08B35F60u, {source});
+    }
+    tail_call(ctx, 0x08C75AF8u, {self, source, length});
+}
+// 0x08C75C14: the length of a1 (0x08B35F60), then a tail call to 0x08C75AF8(a0, a1, length).
+// 0x08C75C54: the same shape as 0x08C75C14 — length of a1 (0x08B35F60), then a tail call to 0x08C75AF8.
 void func_08C76554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; G[16] = G[6]; call_here(rt, ctx, 0x08C7464Cu); G[4] = G[17]; G[5] = G[16]; call_here(rt, ctx, 0x08C75D90u); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
 
 #undef G
