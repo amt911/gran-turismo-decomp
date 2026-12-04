@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from tools import equiv
-from tools.equiv.extract import extract_function, find_unit
+from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls
+from tools.family_members import R_MIPS_HI16, R_MIPS_LO16
 
 FIXTURES = Path(__file__).parent / "fixtures" / "equiv"
 UNIT = (FIXTURES / "unit_idioms.cpp").read_text()
@@ -81,6 +82,110 @@ def test_loop_inside_the_function_keeps_its_gotos():
 def test_register_jump_out_is_unsupported():
     e = extract_function(UNIT, 0x0B005000, 0x0B005010)
     assert any(u.startswith("0B005000:") and "register jump" in u for u in e.unsupported), e.unsupported
+
+
+def test_register_tail_jump_is_a_dynamic_tail_call_when_the_asm_clears_it():
+    # `jr $t9` after the epilogue, its target loaded from an object (register_jumps_are_tail_calls said so)
+    e = extract_function(UNIT, 0x0B005000, 0x0B005010, register_tail_calls=True)
+    assert e.unsupported == []
+    assert e.calls == [None] and e.continuations == []
+    # a code address is word-aligned (jr to anything else faults); the harness's "no tail call" mark (pc 1) is not one
+    assert "__VERIFIER_assume((jump_target & 3u) == 0u); equiv_orig_call(rt, ctx, jump_target); return;" in e.code
+    assert "local_pc" not in e.code
+
+
+def _lw(rt, offset, base):
+    return (0x23 << 26) | (base << 21) | (rt << 16) | (offset & 0xFFFF)
+
+
+def _jr(rs):
+    return (rs << 21) | 0x08
+
+
+def _addu(rd, rs, rt):
+    return (rs << 21) | (rt << 16) | (rd << 11) | 0x21
+
+
+T9, V0, V1, A0, AT, SP, RA = 25, 2, 3, 4, 1, 29, 31
+EPILOGUE = (0x09 << 26) | (SP << 21) | (SP << 16) | 0x10  # addiu $sp, $sp, 0x10
+
+
+def test_virtual_tail_jump_is_a_tail_call():
+    words = [_lw(V0, 0, A0), _lw(T9, 0x20, V0), _jr(T9), EPILOGUE]
+    assert register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_a_moved_target_is_followed_to_its_load():
+    words = [_lw(V0, 0, A0), _lw(V1, 0x20, V0), _addu(T9, V1, 0), _jr(T9), EPILOGUE]  # the vtable read from a0
+    assert register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_a_target_loaded_from_a_relocated_table_is_not_a_tail_call():
+    words = [_lw(T9, 0x1234, AT), _jr(T9), 0]
+    assert not register_jumps_are_tail_calls(words, {0: R_MIPS_LO16}, 0x08900000)
+
+
+def test_a_table_whose_address_is_relocated_before_the_load_is_not_a_tail_call():
+    # 08820DF8: sll v0, v1, 2; lui v1, %hi(table); addiu v1, v1, %lo(table); addu v0, v0, v1; lw a0, 0(v0); jr a0
+    sll = (V1 << 16) | (V0 << 11) | (2 << 6)
+    lui = (0x0F << 26) | (V1 << 16) | 0x48
+    addiu = (0x09 << 26) | (V1 << 21) | (V1 << 16) | 0x3E78
+    words = [sll, lui, addiu, _addu(V0, V0, V1), _lw(A0, 0, V0), _jr(A0), 0]
+    assert not register_jumps_are_tail_calls(words, {1: R_MIPS_HI16, 2: R_MIPS_LO16}, 0x08900000)
+
+
+def test_an_indexed_slot_of_a_table_passed_in_is_a_tail_call_target():
+    # sll v0, a0, 2; addu v0, v0, a1; lw t9, 0(v0); jr t9: a caller's array of function pointers, no relocation
+    words = [(A0 << 16) | (V0 << 11) | (2 << 6), _addu(V0, V0, 5), _lw(T9, 0, V0), _jr(T9), 0]
+    assert register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_a_slot_of_an_object_passed_in_is_a_tail_call_target():
+    assert register_jumps_are_tail_calls([_lw(T9, 0x10, A0), _jr(T9), 0], {}, 0x08900000)
+
+
+def test_a_target_that_is_not_loaded_is_not_a_tail_call():
+    words = [(0x09 << 26) | (T9 << 16) | 0x100, _jr(T9), 0]  # addiu $t9, $zero, 0x100
+    assert not register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_a_target_set_before_the_function_is_not_a_tail_call():
+    assert not register_jumps_are_tail_calls([_jr(T9), 0], {}, 0x08900000)
+
+
+def test_a_branch_into_the_path_from_the_load_is_not_a_tail_call():
+    # the load at +0 does not dominate the jr at +8: the branch at +16 enters at +4
+    words = [_lw(T9, 0x20, V0), 0, _jr(T9), 0, (0x04 << 26) | 0xFFFC, 0]  # b . + 4 + (-4 << 2) -> +4
+    assert not register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_a_branch_to_the_jr_itself_is_not_a_tail_call():
+    words = [_lw(T9, 0x20, V0), _jr(T9), 0, (0x04 << 26) | 0xFFFD, 0]  # b at +12 -> +4, the jr
+    assert not register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_a_jump_into_the_path_from_the_load_is_not_a_tail_call():
+    j_to_plus4 = (0x02 << 26) | (((0x08900004 & 0x0FFFFFFF) >> 2) & 0x3FFFFFF)  # j 0x08900004
+    assert not register_jumps_are_tail_calls([_lw(T9, 0x20, V0), 0, _jr(T9), 0, j_to_plus4, 0], {}, 0x08900000)
+
+
+def test_a_call_between_the_load_and_the_jr_is_not_a_tail_call():
+    jal = (0x03 << 26) | 0x0240000  # the callee may change $t9
+    assert not register_jumps_are_tail_calls([_lw(T9, 0x20, V0), jal, 0, _jr(T9), 0], {}, 0x08900000)
+
+
+def test_a_function_pointer_argument_kept_in_a_saved_register_is_a_tail_call():
+    S1, JAL = 17, (0x03 << 26) | 0x0240000
+    words = [_addu(S1, A0, 0), JAL, 0, _addu(T9, S1, 0), _jr(T9), EPILOGUE]  # a0 -> s1 across a call -> t9
+    assert register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_an_incoming_argument_is_a_tail_call_target():
+    assert register_jumps_are_tail_calls([_jr(A0), 0], {}, 0x08900000)
+
+
+def test_only_jr_ra_needs_nothing():
+    assert register_jumps_are_tail_calls([_jr(RA), 0], {}, 0x08900000)
 
 
 def test_label_outside_range_is_unsupported():

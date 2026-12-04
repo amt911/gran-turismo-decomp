@@ -153,7 +153,13 @@ no-op `decomp_registry.hpp` (the registration macros). The helpers each file def
    below the entry sp counts.
 4. **Recompiler constructs.**
    - `aot_load*`/`aot_store*`, chained direct calls and local dispatch are rewritten by the extractor.
-   - A jump table whose targets lie inside F becomes a `switch`. Any other register jump (`jr` not via ra) is UNKNOWN.
+   - A jump table whose targets lie inside F becomes a `switch` (not implemented yet: until read-only data is modelled,
+     a jump table is UNKNOWN).
+   - A register jump (`jr` not via ra, no return address set) whose target the asm shows is read from memory through
+     no relocated address (a vtable slot, an object's field) or passed in (a0-a3) is a tail call to that dynamic
+     target: the call, then exit, assuming the target word-aligned as every code address is (added 2026-12-04: 82 of
+     the 83 undecompiled functions with a register jump are such virtual tail calls). Any other register jump is
+     UNKNOWN.
    - An indirect call (`jalr`) with a symbolic target goes through the oracle keyed by the target value. Both runs must
      compute the same target.
    - Imports and HLE stubs are ordinary calls.
