@@ -843,7 +843,37 @@ void func_088F10BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
     ctx.gpr[3] = result;
 }
-void func_088F73EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = load8(G[4] + 0x100u); G[2] = 0x08CDD79Cu; G[3] = (G[3] << 3) + G[2]; G[25] = word(rt, G[3]); G[3] = word(rt, G[3] + 4u); if (G[25] == 0u) { G[2] = word(rt, G[4] + 0x100u); G[2] &= ~0x100u; put(rt, G[4] + 0x100u, G[2]); return; } G[7] = sra(G[3], 1u); G[3] &= 1u; G[4] += G[7]; if (G[3] != 0u) { G[2] = word(rt, G[4]); G[2] += G[25]; G[25] = word(rt, G[2]); } jump(ctx, G[25]); }
+void func_088F73EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    // Dispatch on the byte at +0x100: an 8-byte entry {target, delta} at 0x08CDD79C. No target: clear bit 8 of the word at
+    // +0x100 and return. Otherwise a0 moves by delta >> 1, and an odd delta loads the target through the object's word.
+    // Then a tail jump to the target. v0 = the table base, or the loaded word on the odd path; v1 = delta & 1.
+    const u32 base = ctx.gpr[4];
+    const u32 table = 0x08CDD79Cu;
+    const u32 entry = table + (byte_at(rt, base + 0x100u) << 3u);
+    const u32 entry_target = word(rt, entry);
+    const u32 entry_delta = word(rt, entry + 4u);
+    if (entry_target == 0u) {
+        const u32 flags = word(rt, base + 0x100u) & ~0x100u;
+        put(rt, base + 0x100u, flags);
+        ctx.gpr[2] = flags;
+        ctx.gpr[3] = entry_delta;
+        return;
+    }
+    const u32 displacement = sra(entry_delta, 1u);
+    const u32 object = base + displacement;
+    u32 v0 = table;
+    u32 jump_target = entry_target;
+    if ((entry_delta & 1u) != 0u) {
+        v0 = word(rt, object) + entry_target;
+        jump_target = word(rt, v0);
+    }
+    ctx.gpr[2] = v0;
+    ctx.gpr[3] = entry_delta & 1u;
+    ctx.gpr[4] = object;
+    ctx.gpr[7] = displacement;
+    ctx.gpr[25] = jump_target;
+    jump(ctx, jump_target);
+}
 // 0x088F7878: wraps the angle f12 - f13 into [-180, 180) by 360 (f0 and f12 both carry it on exit).
 void func_088F7878(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)rt;
@@ -1716,7 +1746,41 @@ void func_08B9737C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Last position of the byte a1 in the buffer at *a0 at or before offset a2 (its length is the word at -0xC), searching down:
 // returns that position + 1, or -1 when there is none or the buffer is empty. v1 mirrors v0.
-void func_08B99550(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4]); G[2] = word(rt, G[4] - 0xCu); G[5] = sext(G[5] & 0xFFu, 8u); if (G[2] == 0u) { G[3] = 0xFFFFFFFFu; G[2] = G[3]; return; } G[2] -= 1u; G[3] = G[6] < G[2] ? 1u : 0u; if (G[3] != 0u) G[2] = G[6]; G[7] = G[2] + 1u; G[4] += G[7]; G[3] = G[7]; G[6] = 0u; for (;;) { const bool more = G[7] != G[6]; G[3] -= 1u; if (!more) { G[3] = 0xFFFFFFFFu; break; } G[2] = sext(load8(G[4] - 1u), 8u); G[6] += 1u; G[4] -= 1u; if (G[2] == G[5]) break; } G[2] = G[3]; }
+void func_08B99550(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 cursor = word(rt, ctx.gpr[4]);
+    const u32 wanted = sext(ctx.gpr[5] & 0xFFu, 8u);
+    const u32 length = word(rt, cursor - 0xCu);
+    if (length == 0u) {
+        ctx.gpr[4] = cursor;
+        ctx.gpr[5] = wanted;
+        ctx.gpr[3] = 0xFFFFFFFFu;
+        ctx.gpr[2] = 0xFFFFFFFFu;
+        return;
+    }
+    const u32 last = length - 1u;
+    const u32 from = ctx.gpr[6] < last ? ctx.gpr[6] : last;
+    const u32 count = from + 1u;
+    cursor += count;
+    u32 checked = 0u;
+    u32 result = count;
+    for (;;) {
+        result -= 1u;
+        if (count == checked) {
+            result = 0xFFFFFFFFu;
+            break;
+        }
+        const u32 byte = sext(byte_at(rt, cursor - 1u), 8u);
+        checked += 1u;
+        cursor -= 1u;
+        if (byte == wanted) break;
+    }
+    ctx.gpr[4] = cursor;
+    ctx.gpr[5] = wanted;
+    ctx.gpr[6] = checked;
+    ctx.gpr[7] = count;
+    ctx.gpr[3] = result;
+    ctx.gpr[2] = result;
+}
 // Allocates a 0x14-byte object (func_08B62344) with vtable 0x08CC0DF8, copies the words at +8, +4, +0xC and the byte at +0x10
 // of a0 into it and returns it.
 void func_08B9EB34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2200,23 +2264,44 @@ void call_record_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     set_byte(rt, frame.at(4u), byte_at(rt, frame.at(0x14u)));
     ctx.gpr[3] = word(rt, frame.at(4u));
 }
+// The 0x08C59C3C family, written once: calls the virtual at +`slot` of a0 with a1 = frame+8 holding the word at *a1 and the byte at
+// frame+0xC = the byte at a1+4, a2 unchanged, a3 = a3 sign-extended from a byte. The callee's v1 goes to frame+0x14 and its low byte
+// to frame+4; v0 = the callee's v0, v1 = the word at frame+4 (set by the caller). Same register state as the emitter bodies.
+void call_record_slot(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 slot) {
+    ctx.gpr[7] = sext(ctx.gpr[7] & 0xFFu, 8u);
+    const u32 object = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 source_byte = byte_at(rt, source + 4u);
+    const u32 source_word = word(rt, source);
+    const u32 target = word(rt, word(rt, object) + slot);
+    set_byte(rt, frame.at(0xCu), source_byte);
+    put(rt, frame.at(8u), source_word);
+    ctx.gpr[5] = frame.at(8u);
+    call_here(rt, ctx, target);
+    const u32 result = ctx.gpr[2];
+    ctx.gpr[4] = result;
+    put(rt, frame.at(0x14u), ctx.gpr[3]);
+    set_byte(rt, frame.at(4u), byte_at(rt, frame.at(0x14u)));
+    ctx.gpr[2] = result;
+    ctx.gpr[5] = word(rt, frame.at(4u));
+}
 } // namespace
-// 0x08C59C3C: calls the virtual at +0x10 of a0 on the record at a1 (see call_record_virtual);
+// 0x08C59C3C: calls the virtual at +0x10 of a0 on the record at a1 (see call_record_slot);
 // v0 = its result, v1 = the frame word described there.
 void func_08C59C3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[9] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[10] = word(rt, G[5]); G[2] = word(rt, G[9] + 0x10u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[10]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
-// 0x08C59C90: calls the virtual at +0x14 of a0 on the record at a1 (see call_record_virtual);
+// 0x08C59C90: calls the virtual at +0x14 of a0 on the record at a1 (see call_record_slot);
 // v0 = its result, v1 = the frame word described there.
 void func_08C59C90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[10] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[11] = word(rt, G[5]); G[2] = word(rt, G[10] + 0x14u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
-// 0x08C59CE4: calls the virtual at +0x18 of a0 on the record at a1 (see call_record_virtual);
+// 0x08C59CE4: calls the virtual at +0x18 of a0 on the record at a1 (see call_record_slot);
 // v0 = its result, v1 = the frame word described there.
 void func_08C59CE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[10] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[11] = word(rt, G[5]); G[2] = word(rt, G[10] + 0x18u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
-// 0x08C59D38: calls the virtual at +0x1C of a0 on the record at a1 (see call_record_virtual);
+// 0x08C59D38: calls the virtual at +0x1C of a0 on the record at a1 (see call_record_slot);
 // v0 = its result, v1 = the frame word described there.
 void func_08C59D38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[10] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[11] = word(rt, G[5]); G[2] = word(rt, G[10] + 0x1Cu); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
-// 0x08C59D8C: calls the virtual at +0x20 of a0 on the record at a1 (see call_record_virtual);
+// 0x08C59D8C: calls the virtual at +0x20 of a0 on the record at a1 (see call_record_slot);
 // v0 = its result, v1 = the frame word described there.
 void func_08C59D8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[10] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[11] = word(rt, G[5]); G[2] = word(rt, G[10] + 0x20u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
-// 0x08C59DE0: calls the virtual at +0x24 of a0 on the record at a1 (see call_record_virtual);
+// 0x08C59DE0: calls the virtual at +0x24 of a0 on the record at a1 (see call_record_slot);
 // v0 = its result, v1 = the frame word described there.
 void func_08C59DE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[9] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[10] = word(rt, G[5]); G[2] = word(rt, G[9] + 0x24u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[10]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
 // 0x08C5DB58: makes a0 a 0x08CDB7F0 object with the flag (a1 != 0) at +4 and 0 at +8; 0x08B5C274(a0, flag) sets +0x10 and
