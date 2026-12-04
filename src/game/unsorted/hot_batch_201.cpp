@@ -1372,27 +1372,7 @@ void func_08B1AE1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Inserts the node a0 into the ordered list whose head is at word(word(a0 + 8) + 0xC): the walk advances while
 // 0x08B7B8C4(word(a0 + 4), word(node + 4)) > 0, then the node links in before the first node not below it (+0x10 prev, +0x14 next).
-void func_08B1DE24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, word(rt, self + 8u) + 0xCu);
-    u32 prev = 0u;
-    while (node != 0u) {
-        const s32 order = static_cast<s32>(call(rt, ctx, 0x08B7B8C4u, {word(rt, self + 4u), word(rt, node + 4u)}));
-        if (order <= 0) break;
-        prev = node;
-        node = word(rt, node + 0x14u);
-    }
-    if (prev == 0u) {
-        const u32 container = word(rt, self + 8u);
-        put(rt, container + 0xCu, self);
-        ctx.gpr[2] = container;
-    } else {
-        put(rt, prev + 0x14u, self);
-    }
-    put(rt, self + 0x14u, node);
-    put(rt, self + 0x10u, prev);
-}
+void func_08B1DE24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4] + 8u); G[16] = word(rt, G[2] + 0xCu); G[17] = G[4]; bool head = true; G[18] = 0u; if (G[16] != 0u) { for (;;) { G[5] = word(rt, G[16] + 4u); G[4] = word(rt, G[17] + 4u); call_here(rt, ctx, 0x08B7B8C4u); if (static_cast<std::int32_t>(G[2]) <= 0) { head = G[18] == 0u; break; } G[2] = word(rt, G[16] + 0x14u); G[18] = G[16]; if (G[2] == 0u) { G[16] = 0u; head = false; break; } G[16] = G[2]; } } if (head) { G[2] = word(rt, G[17] + 8u); put(rt, G[2] + 0xCu, G[17]); } else put(rt, G[18] + 0x14u, G[17]); put(rt, G[17] + 0x14u, G[16]); put(rt, G[17] + 0x10u, G[18]); } G[16] = s0; G[17] = s1; G[18] = s2; }
 // Scans the count (+4) 8-byte entries from the array at +0 for the first one 0x08B35FD8 accepts with (its +4, a1). It returns
 // 1 and, when a2 is set, stores that entry's +0 word through a2; otherwise 0.
 void func_08B209C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
