@@ -1,0 +1,2 @@
+# extra route save_options_sound: seconds=274 (script done at vblank 14924); the functions it reaches that no gate route does (tools.pad_record reach --write)
+0899FED4
