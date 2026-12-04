@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.progress import LOAD_BASE, decompiled_functions, load_functions, report
+from tools.progress import LOAD_BASE, decompiled_functions, load_functions, load_proven, report
 
 FUNCTIONS_TSV = "28\t132\nac\t96\n331f60\t120\n332018\t344\n400000\t1000\n"
 
@@ -113,3 +113,28 @@ def test_a_one_argument_macro_that_is_not_a_registration_is_not_counted(tmp_path
     # FOO(0x10); is a plain macro call with a small constant: not a runtime function address, so not a registration
     write_src(tmp_path, "game/unsorted/x.cpp", "FOO(0x10);\nBAR(0x1234u);\nHOT63_CONTAINER(0x08BF0630u);\n")
     assert set(decompiled_functions(tmp_path)) == {0x08BF0630 - LOAD_BASE}
+
+
+PROVEN_TXT = ("# address\tbound\ttool\tdate\n"
+              "08804028\tcomplete\tesbmc 8.8.0\t2026-12-04\n"
+              "088040AC\tcomplete\tesbmc 8.8.0\t2026-12-04\n"
+              "08B35F60\tbounded:8\tesbmc 8.8.0\t2026-12-04\n")
+
+
+def test_progress_reports_proven_apart(tmp_path: Path):
+    path = tmp_path / "proven.txt"
+    path.write_text(PROVEN_TXT)
+    functions = {0x28: 132, 0xAC: 96, 0x331F60: 120, 0x332018: 344}
+    lines = report(functions, {0x28: "game", 0xAC: "game", 0x331F60: "game"}, load_proven(path))
+    assert "verified by proof: 3 (complete 2, bounded 1)" in lines
+
+
+def test_a_proof_of_a_function_not_decompiled_is_not_counted(tmp_path: Path):
+    path = tmp_path / "proven.txt"
+    path.write_text(PROVEN_TXT)
+    lines = report({0x28: 132, 0xAC: 96, 0x331F60: 120}, {0x28: "game"}, load_proven(path))
+    assert "verified by proof: 1 (complete 1, bounded 0)" in lines
+
+
+def test_no_proven_file_prints_no_proof_line():
+    assert not any(line.startswith("verified by proof") for line in report({0x28: 132}, {0x28: "game"}))
