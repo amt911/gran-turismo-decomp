@@ -380,7 +380,52 @@ void func_089E6050(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // Word: sets up the object's +0x54 / +0x48 / +0x50 / +0x4C / +0x1BC fields from the rate word at +0x1B8, allocates a block
 // (08B2B4D8, 0x40) of the computed size, clears it (08B36018), carves two sub-ranges with 08B24D20, stores the start at
 // +0x58, runs 08ACCF00 on the block and tail-calls 08ACCF90 with 0x80, 0 and 0x2000.
-void func_08A12E88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[31]); G[3] = 0x110u; put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); G[16] = G[4]; put(rt, frame.at(8u), G[18]); G[18] = word(rt, G[4] + 0x1B8u); put(rt, G[16] + 0x54u, G[3]); G[2] = G[18] << 4; G[17] = G[18] << 2; G[17] += G[2]; G[17] += 0x3Fu; G[2] = G[18] << 19; G[18] <<= 15; G[18] += G[2]; G[17] &= ~0x3Fu; G[19] = G[17] + G[18]; G[2] = 0x00100400u; G[19] += G[2]; G[2] = 0x1E0u; put(rt, G[4] + 0x48u, G[2]); G[2] = 0x200u; G[5] = G[19]; put(rt, G[16] + 0x50u, G[2]); G[2] = 0x00088000u; put(rt, G[16] + 0x4Cu, G[3]); G[4] = 0x40u; put(rt, G[16] + 0x1BCu, G[2]); call_here(rt, ctx, 0x08B2B4D8u); G[4] = G[2]; G[6] = G[19]; put(rt, G[16] + 0x44u, G[2]); G[5] = 0u; call_here(rt, ctx, 0x08B36018u); G[19] = word(rt, G[16] + 0x44u); G[7] = word(rt, G[16] + 0x1B8u); G[4] = G[16] + 0x5Cu; G[17] = G[19] + G[17]; G[18] = G[17] + G[18]; G[5] = G[19]; G[6] = 0x14u; call_here(rt, ctx, 0x08B24D20u); put(rt, G[16] + 0x58u, G[17]); G[5] = G[18]; G[4] = G[16] + 0xA0u; G[6] = 0x2008u; G[7] = 0x80u; call_here(rt, ctx, 0x08B24D20u); G[7] = word(rt, G[16] + 0x1BCu); G[5] = word(rt, G[16] + 0x1B8u); G[6] = word(rt, G[16] + 0x58u); G[4] = G[19]; call_here(rt, ctx, 0x08ACCF00u); G[4] = G[18]; G[31] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); G[5] = 0x80u; G[6] = 0u; G[7] = 0x2000u; } jump(ctx, 0x08ACCF90u); } }
+void func_08A12E88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+    put(rt, object + 0x54u, 0x110u);
+    const u32 rate = word(rt, object + 0x1B8u);
+    const u32 first_offset = ((rate << 2) + (rate << 4) + 0x3Fu) & ~0x3Fu;
+    const u32 tail_offset = (rate << 15) + (rate << 19);
+    const u32 total = first_offset + tail_offset + 0x00100400u;
+    put(rt, object + 0x48u, 0x1E0u);
+    put(rt, object + 0x50u, 0x200u);
+    put(rt, object + 0x4Cu, 0x110u);
+    put(rt, object + 0x1BCu, 0x00088000u);
+    ctx.gpr[4] = 0x40u;
+    ctx.gpr[5] = total;
+    call_here(rt, ctx, 0x08B2B4D8u);
+    put(rt, object + 0x44u, ctx.gpr[2]);
+    ctx.gpr[4] = ctx.gpr[2];
+    ctx.gpr[5] = 0u;
+    ctx.gpr[6] = total;
+    call_here(rt, ctx, 0x08B36018u);
+    const u32 block = word(rt, object + 0x44u);
+    const u32 first_chunk = block + first_offset;
+    const u32 second_chunk = first_chunk + tail_offset;
+    ctx.gpr[4] = object + 0x5Cu;
+    ctx.gpr[5] = block;
+    ctx.gpr[6] = 0x14u;
+    ctx.gpr[7] = word(rt, object + 0x1B8u);
+    call_here(rt, ctx, 0x08B24D20u);
+    put(rt, object + 0x58u, first_chunk);
+    ctx.gpr[4] = object + 0xA0u;
+    ctx.gpr[5] = second_chunk;
+    ctx.gpr[6] = 0x2008u;
+    ctx.gpr[7] = 0x80u;
+    call_here(rt, ctx, 0x08B24D20u);
+    ctx.gpr[4] = block;
+    ctx.gpr[5] = word(rt, object + 0x1B8u);
+    ctx.gpr[6] = word(rt, object + 0x58u);
+    ctx.gpr[7] = word(rt, object + 0x1BCu);
+    call_here(rt, ctx, 0x08ACCF00u);
+    ctx.gpr[4] = second_chunk;
+    ctx.gpr[5] = 0x80u;
+    ctx.gpr[6] = 0u;
+    ctx.gpr[7] = 0x2000u;
+    jump(ctx, 0x08ACCF90u);
+}
 // Word: resets the object's block (08B36018 over 0x600 bytes), stores the table entry for the index at 0x08D69524 (12 known
 // values, 0 when out of range) at +4, calls 08B2ED74 for the record at +8, stores 0x600 at +0 and four 08B2E314 results at
 // +0xC, +0x10, +0x14, +0x18. Returns the last callee's v0.
