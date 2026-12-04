@@ -455,7 +455,7 @@ void func_08C16F58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // depth left func_08C17E04(first, last, last, &copy) (partial_sort) ends it; otherwise the median of first, middle and
 // last - 1 is copied to sp+8 as the pivot, func_08C1667C(first, last, &pivot, &copy) partitions, this function sorts
 // (cut, last) with depth - 1 and `last` becomes the cut. Each use takes a fresh comparator copy (copy_order_state).
-// v0 = 1 when the range is short enough, else the partial sort's last call.
+// v0 = 1 when the range starts short enough, the entries left (< 17) after the last cut, else the partial sort's last call.
 void func_08C18650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t first = ctx.gpr[4];
     std::uint32_t last = ctx.gpr[5];
@@ -464,6 +464,7 @@ void func_08C18650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x1C0u);
     const auto entries = [&](std::uint32_t end) { return static_cast<std::int32_t>(((end - first) >> 2) * 0xBA2E8BA3u); };
     std::int32_t count = entries(last);
+    std::uint32_t result = 1u;  // the first `slti count, 17`
     while (count >= 0x11) {
         if (depth == 0u) {
             copy_order_state(rt, ctx, frame.at(0x118u), order, frame.at(7u));
@@ -493,8 +494,9 @@ void func_08C18650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         destroy_order_state(rt, ctx, frame.at(0x34u), frame.at(0u));
         last = cut;
         count = entries(last);
+        result = static_cast<std::uint32_t>(count);  // the loop test leaves the count in v0 (08C18C78)
     }
-    ctx.gpr[2] = 1u;
+    ctx.gpr[2] = result;
 }
 
 // func_08C1667C(first, last, pivot, order): libstdc++'s __unguarded_partition of the focus entries:

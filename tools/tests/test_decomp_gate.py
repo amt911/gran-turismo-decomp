@@ -12,6 +12,14 @@ import pytest
 
 from tools import decomp_gate as gate
 
+
+@pytest.fixture(autouse=True)
+def _pristine_routes(monkeypatch):
+    """`main()` adds the extra routes to the module's ROUTES (a gate is one process); undo that after every test, or a
+    test that runs `main()` leaves them there for the tests after it."""
+    monkeypatch.setattr(gate, "ROUTES", {kind: tuple(routes) for kind, routes in gate.ROUTES.items()})
+
+
 REPORT = """\
 Loaded extracted/EBOOT.elf (243383 relocations)
 [decomp] mode=diff functions=3 cases/function=32
@@ -846,3 +854,42 @@ def test_recorded_routes_run_with_their_fixed_clock(tmp_path, monkeypatch):
     assert "GT_FIXED_CLOCK=1700000000" in race and "GT_FIXED_CLOCK" not in buy
     probe = gate.probe_shell(Path("build/gt_native"), "t1", Path("/s/syms.txt"), Path("recomp/analysis"))
     assert "GT_FIXED_CLOCK=1700000000" in probe
+
+
+def _extra_dir(tmp_path):
+    directory = tmp_path / "extra_routes"
+    directory.mkdir()
+    (directory / "challenge_pass.txt").write_text("# extra route: seconds=160\n08A00000\n08A00100\n")
+    (directory / "save_pause_menu.txt").write_text("# extra route: seconds=240\n08B00000\n")
+    return directory
+
+
+def test_extra_routes_load_their_length_and_reach(tmp_path):
+    extras = gate.load_extra_routes(_extra_dir(tmp_path))
+    assert extras == {"challenge_pass": (160, frozenset({0x08A00000, 0x08A00100})),
+                      "save_pause_menu": (240, frozenset({0x08B00000}))}
+    assert gate.load_extra_routes(tmp_path / "none") == {}
+
+
+def test_a_gate_over_a_function_an_extra_route_reaches_runs_that_route(tmp_path):
+    """A recorded route below the gate's 20 new functions stays out of every verdict, and runs only in the gates of
+    the functions it reaches (user, 2026-12-04)."""
+    extras = gate.load_extra_routes(_extra_dir(tmp_path))
+    assert gate.extra_routes([0x08A00100, 0x08C00000], extras) == (("challenge_pass", 160),)
+    assert gate.extra_routes([0x08C00000], extras) == ()
+
+
+def test_a_gate_over_every_function_runs_every_extra_route(tmp_path):
+    # Shared code (headers, host) runs every function, so every route that reaches one of them.
+    extras = gate.load_extra_routes(_extra_dir(tmp_path))
+    assert gate.extra_routes(None, extras) == (("challenge_pass", 160), ("save_pause_menu", 240))
+
+
+def test_add_extra_routes_extends_the_fast_and_full_gates_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(gate, "ROUTES", {kind: tuple(routes) for kind, routes in gate.ROUTES.items()})
+    full = len(gate.ROUTES["full"])
+    directory = _extra_dir(tmp_path)
+    assert gate.add_extra_routes([0x08A00000], directory) == ["challenge_pass"]
+    assert gate.add_extra_routes([0x08A00000], directory) == []
+    assert len(gate.ROUTES["full"]) == full + 1 and ("challenge_pass", 160) in gate.ROUTES["fast"]
+    assert "challenge_pass" in gate.report_routes("full")

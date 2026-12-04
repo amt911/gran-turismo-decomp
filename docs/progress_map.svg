@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="sans-serif">
 <rect width="1200" height="760" fill="#1d2129"/>
 <text x="6" y="16" fill="#e6e8ec" font-size="13" font-weight="bold">Gran Turismo (PSP) — decompilation progress</text>
-<text x="6" y="32" fill="#a9b0bc" font-size="10">Funciones: 20288 / 23208 (87.42 %) · bytes: 3301996 / 4175084 (79.09 %) · each rectangle is a function, sized by its bytes · green = by hand, teal = template, grey = to do</text>
+<text x="6" y="32" fill="#a9b0bc" font-size="10">Funciones: 20287 / 23208 (87.41 %) · bytes: 3301472 / 4175084 (79.08 %) · each rectangle is a function, sized by its bytes · green = by hand, teal = template, grey = to do</text>
 <g transform="translate(0,40)">
 <rect x="0.0" y="0.0" width="324.6" height="720.0" fill="#262b35" stroke="#12151b" stroke-width="1"/>
 <rect class="f" x="1.0" y="14.0" width="37.8" height="34.0" fill="#4a5260"/>
@@ -12411,7 +12411,7 @@
 <rect class="f" x="1035.0" y="38.7" width="10.2" height="10.1" fill="#3fa65a"/>
 <rect class="f" x="1045.2" y="38.7" width="10.1" height="10.1" fill="#3fa65a"/>
 <rect class="f" x="1055.3" y="38.7" width="10.0" height="10.1" fill="#3fa65a"/>
-<rect class="f" x="1065.4" y="38.7" width="10.0" height="10.1" fill="#3fa65a"/>
+<rect class="f" x="1065.4" y="38.7" width="10.0" height="10.1" fill="#4a5260"/>
 <rect class="f" x="1075.3" y="38.7" width="10.0" height="10.1" fill="#3fa65a"/>
 <rect class="f" x="1085.3" y="38.7" width="9.9" height="10.1" fill="#3fa65a"/>
 <rect class="f" x="1095.2" y="38.7" width="9.8" height="10.1" fill="#3fa65a"/>
@@ -13632,7 +13632,7 @@
 <rect class="f" x="1196.3" y="225.9" width="0.9" height="1.7" fill="#2a9d9d"/>
 <rect class="f" x="1197.2" y="225.9" width="0.9" height="1.7" fill="#2a9d9d"/>
 <rect class="f" x="1198.1" y="225.9" width="0.9" height="1.7" fill="#2a9d9d"/>
-<text x="984.8" y="10.0" fill="#e6e8ec" font-size="9">0x08984000 85.4 %</text>
+<text x="984.8" y="10.0" fill="#e6e8ec" font-size="9">0x08984000 85.2 %</text>
 <rect x="539.0" y="228.6" width="200.0" height="248.0" fill="#262b35" stroke="#12151b" stroke-width="1"/>
 <rect class="f" x="540.0" y="242.6" width="51.4" height="31.1" fill="#4a5260"/>
 <rect class="f" x="591.4" y="242.6" width="33.9" height="31.1" fill="#3fa65a"/>

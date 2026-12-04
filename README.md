@@ -14,12 +14,12 @@ compilers are not public).
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
-> - **🧩 Decompilation:** 20,288 of 23,208 functions (87 %) are already readable C/C++ (by hand or from a
+> - **🧩 Decompilation:** 20,287 of 23,208 functions (87 %) are already readable C/C++ (by hand or from a
 >   template), checked against the original with the differential harness: each one leaves the same output and
 >   the same memory as the recompiled original on the test routes (race, dealer, garage, options, Trial
 >   Mountain…) or, where no route reaches it, on synthetic cases. 1,534 functions have their real name, each
 >   with its evidence in `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
->   Structured rewrites of the register-level functions: 6058 of ~1,990.
+>   Structured rewrites of the register-level functions: 6190 of ~1,990.
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
 >   track, rollovers, cheats). In-game menu on F9. How to write one: [`docs/MODS.md`](docs/MODS.md).
@@ -30,8 +30,8 @@ compilers are not public).
 
 <!-- progress:start -->
 ```text
-FUNCTIONS   ███████████████████████████████████░░░░░  87.42 %  20288 / 23208
-BYTES       ████████████████████████████████░░░░░░░░  79.09 %  3301996 / 4175084
+FUNCTIONS   ███████████████████████████████████░░░░░  87.41 %  20287 / 23208
+BYTES       ████████████████████████████████░░░░░░░░  79.08 %  3301472 / 4175084
 NAMED       ███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   6.61 %  1534 / 23208
 ```
 <!-- progress:end -->
