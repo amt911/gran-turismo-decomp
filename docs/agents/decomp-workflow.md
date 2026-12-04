@@ -79,15 +79,23 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   `.venv/bin/python -m tools.equiv ADDRESS [--file SRC] [--unwind N] [--timeout S] [--why]` builds a harness that
   runs the decompiled body and its recompiled original from one symbolic state (all of RAM, every register) and asks
   ESBMC (`tools/setup.sh --with-equiv`) whether the gate's observables can differ. Verdicts:
-  - **PROVEN** — equal for every input. *Complete* when the unwinding assertions hold too, *bounded:N* when loops
-    were unrolled N times only. Both count as verified. A PROVEN needs two twins to FAIL, or it is UNKNOWN:
-    `-DEQUIV_REACH` (both ends reachable) and `-DEQUIV_SABOTAGE` (s0 flipped on the decompiled side).
+  - **PROVEN** — equal for every input the model admits. *Complete*: every input. *Bounded:N/C*: every input whose
+    loops run at most N times and that makes at most C calls (the complete run was skipped or did not pass); paths
+    past the bounds were not checked. Both count as verified (spec), and the report keeps them apart. A PROVEN needs
+    two twins to FAIL, or it is UNKNOWN: `-DEQUIV_REACH` (both ends reachable) and `-DEQUIV_SABOTAGE` (s0 flipped on
+    the decompiled side). The original's preconditions (accesses in RAM, aligned, outside its spill slots, no read of
+    free stack it never wrote) prune its inputs; on the decompiled run they are checked.
+  - **What the proof does not see:** an argument the decompiled call omits when the original passes it (a register
+    counts only when both runs set it): run `tools.call_audit` too. A path pruned by the original's preconditions is
+    not compared (the twins catch a proof with no path left, not one with fewer paths).
   - **DIFFERENT** — some input separates them. `--why` names the equality that fails, by bisection.
   - **UNKNOWN** — timeout (CPU seconds, so load does not decide it), memory, or something the model leaves out
     (register jumps, the VFPU).
   Batches: `--batch LIST --summary TSV [--resume] [--skip-complete]` (LIST lines: `ADDRESS FILE`). Each run is ~1 GB
   in `gt-heavy.slice`. A proven function is listed in `config/proven.txt` (address, `complete` or `bounded:N`, tool
-  version, date) and counted apart by `tools.progress`. Routes still compare it when they reach it.
+  version, date), written when the function lands (`gt-ops/proven/landproven.py`; the record's `digest` ties the
+verdict to the sources it proved and `--resume` reruns a changed one), and counted apart by `tools.progress`. Routes
+still compare it when they reach it.
 - The code compiles cleanly with the host compiler at the project's warning level — no new warnings.
 
 ## Working in batches — how the hot-leaf PRs are made

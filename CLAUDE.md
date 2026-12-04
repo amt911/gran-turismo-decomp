@@ -388,9 +388,11 @@ input, without running the game (spec `docs/superpowers/specs/2026-12-03-formal-
 - `.venv/bin/python -m tools.equiv ADDRESS [--file SRC] [--why]` runs ESBMC 8.8 (`tools/setup.sh --with-equiv`) on both
   versions from one symbolic state and prints PROVEN (complete or bounded:N), DIFFERENT or UNKNOWN. A PROVEN counts
   only when the reach and sabotage twins fail; usage and limits are in `docs/agents/decomp-workflow.md`.
-- **It works** (2026-12-04): over the first 773 drafts no route compared, 33 % came out PROVEN (8 complete, 249
-  bounded), above the spec's 10 % threshold. The sabotage is caught on every gate-verified sample, and the tool found
-  the old `func_08873194` bug and a v0 contract difference no route takes (`func_08A29268`).
+- **It works** (2026-12-04): over the first 773 drafts no route compared, 33 % came out PROVEN, above the spec's 10 %
+  threshold, but almost all of them bounded (8 complete, 249 with loops unrolled 8 or 32 times and at most 16 or 64
+  calls). On the gate-verified samples the proof held and the sabotage was caught; the tool found the old
+  `func_08873194` bug and a v0 contract difference no route takes (`func_08A29268`). The final review's fixes changed
+  the model, so those verdicts are proved again before any function lands.
 - **Proof is reported apart** (`config/proven.txt`, the `verified by proof` line of `tools.progress`), and **routes
   stay**: a proven function a route reaches is still compared by the gate.
 - Batches run on the desktop and the helpers (`--batch LIST --resume --skip-complete`, 2 per machine). On the helpers
