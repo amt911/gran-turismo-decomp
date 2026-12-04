@@ -3555,3 +3555,21 @@ so both had the bug. **Fix.** `gt::keeps_logical_time` (host/scripted_run.hpp, C
 **Lesson.** When an input moves to another variable or file, grep for every reader of the old one, not just the parser.
 
 Found: 2026-12-01 · host/gt_kernel.cpp, host/scripted_run.hpp, tools/decomp_gate.py
+
+## Helper verdicts lost their last routes to the CPU lock's 30 minutes, and landed anyway (2026-12-04)
+
+`tools/cpu_lock.sh` runs its command under `timeout 1800`. A verdict's full gate held the lock for all its routes at
+once. On the helper laptop the routes ran about 1.7 times their nominal length (verdict 1380: the hold started 08:50:47,
+was cut at 09:20:47). The routes still running then (buy, challenge, challenge2, save_challenge, save_dealer: the shortest,
+started last) were killed with no exit code. The gate printed `exit ?` and "no report" for them and summed the rest.
+`landpr.sh` checked `exit 124` and `exit [1-9]` but not "no report", so every helper verdict merged with those five
+routes unverified (1338, 1362, 1374 and others).
+
+Fixed in two places:
+- `tools.decomp_gate` splits a gate's real-time routes under the lock into holds (`lock_holds`). Each hold is planned with
+  longest-first scheduling on the machine's route slots to fit 30 min with the routes `GT_GATE_SLOWDOWN` (default 2)
+  times slower than nominal. A route longer than that on its own gets a hold of its own. Without the lock nothing
+  changes; synthetic routes stay in one command.
+- `landpr.sh` (gt-ops) fails a verdict with any "no report" or `exit ?` route.
+
+Found: 2026-12-04 · tools/decomp_gate.py, tools/cpu_lock.sh
