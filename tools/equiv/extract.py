@@ -8,17 +8,26 @@ the function [start, end) this keeps every block in the range and rewrites its c
   into another function of the same unit) -> `equiv_orig_call(rt, ctx, TARGET); goto L_<return address>;`;
 - a tail jump out (`j` to an address outside the unit, or to the start of another function in it, with no return
   address set) -> the call, then exit;
-- `jr $ra` -> exit (`return;`): the harness compares the final $ra, so a wrong return address is still caught.
+- `jr $ra` -> exit (`return;`): the harness compares the final $ra, so a wrong return address is still caught;
+- `jr $reg` (not $ra) with no return address set, when the asm shows its target is loaded from memory that is not a
+  relocated table or passed in by the caller (`register_jumps_are_tail_calls`: a virtual tail call,
+  `lw $t9, slot($vtable); jr $t9`, or a function pointer argument) -> the call to that dynamic target, then exit, as a
+  tail jump out, assuming the target word-aligned as every code address is.
 
 Anything else that leaves the range or the understood idioms is reported in `unsupported` (the verdict is then
-UNKNOWN, never PROVEN): register jumps other than `jr $ra` (jump tables included, until read-only data is modelled),
-jumps to labels outside the function, runtime helpers the verification headers lack, falling through the end.
+UNKNOWN, never PROVEN): other register jumps (jump tables included, until read-only data is modelled), jumps to labels
+outside the function, runtime helpers the verification headers lack, falling through the end.
 """
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+import rabbitizer
+
+from tools.family_members import R_MIPS_HI16, R_MIPS_LO16
 
 LABEL = re.compile(r"^L_([0-9A-F]{8}):\s*$")
 RA_CONST = re.compile(r"^\s*ctx\.gpr\[31\] = \(0x([0-9A-F]{8})u\);\s*$")
@@ -113,8 +122,90 @@ def _spill_offsets(body: list[str]) -> list[int]:
     return sorted(offsets)
 
 
-def extract_function(unit_text: str, start: int, end: int, function_starts: frozenset[int] = frozenset()) -> Extracted:
-    """`function_starts` (from recomp/analysis/functions.tsv): a jump to one of them is a tail call."""
+KEPT_ACROSS_CALLS = frozenset({16, 17, 18, 19, 20, 21, 22, 23, 30})  # s0-s7, fp: a call leaves them as they were
+INCOMING_ARGUMENTS = frozenset({4, 5, 6, 7})  # a0-a3: a value the caller passed in
+
+
+def _address_is_not_a_table(instructions: list, relocs: Mapping[int, int], targets: set[int], address: int,
+                            index: int, registers: set[int]) -> bool:
+    """Whether the registers a load at `index` builds its address from hold no relocated value: traced back along the
+    straight-line path, each one ends in a load (a pointer read from memory: a vtable, an object's slot), the stack
+    pointer, or an argument at the function's entry. A relocated `lui`/`addiu` (a table's address) or anything else
+    not shown to be one of these fails."""
+    registers = set(registers) - {0, 29}
+    for back in range(index - 1, -1, -1):
+        if not registers:
+            return True
+        earlier = instructions[back]
+        if earlier.isBranchLikely():
+            return False
+        if (earlier.isFunctionCall() or earlier.doesLink()) and not registers <= KEPT_ACROSS_CALLS:
+            return False
+        written = earlier.getDestinationGpr()
+        if written is not None and written.value in registers:
+            registers.discard(written.value)
+            if (relocs.get(back, 0) & 0xFF) in (R_MIPS_HI16, R_MIPS_LO16):
+                return False
+            if earlier.uniqueId != rabbitizer.InstrId.cpu_lw:
+                sources = ({earlier.rs.value} if earlier.readsRs() else set()) | \
+                          ({earlier.rt.value} if earlier.readsRt() else set())
+                if not sources:  # a constant (an unrelocated lui, li): a fixed address
+                    return False
+                registers |= sources - {0, 29}
+        if address + 4 * back in targets and registers:
+            return False
+    return registers <= INCOMING_ARGUMENTS
+
+
+def register_jumps_are_tail_calls(words: Sequence[int], relocs: Mapping[int, int], address: int) -> bool:
+    """Whether every `jr` not via $ra of the function (its words at runtime `address`, `relocs` as
+    TextImage.function gives them) jumps to a target read from memory that is not a table, or passed in by the
+    caller. Following register moves back from the `jr` along its straight-line path (no branch target in between,
+    no branch-likely whose nullified delay slot could skip a write, no call while the value is in a register a call
+    may change), the value must come from a `lw` whose address is built from no relocated value
+    (`_address_is_not_a_table`: a vtable slot, an object's field), or reach the function's entry in a0-a3. A jump
+    table's address is relocated (`lw $a0, %lo(table)($v0)`, or `lui`/`addiu` then `addu` with the scaled index);
+    anything not shown to be one of the accepted shapes counts as one."""
+    instructions = [rabbitizer.Instruction(word, vram=address + 4 * index, category=rabbitizer.InstrCategory.R4000ALLEGREX)
+                    for index, word in enumerate(words)]
+    targets = {instruction.getBranchVramGeneric() for instruction in instructions if instruction.isBranch()} | {
+        instruction.getInstrIndexAsVram() for instruction in instructions if instruction.isJumpWithAddress()}
+    for index, instruction in enumerate(instructions):
+        if not instruction.isJrNotRa():
+            continue
+        register = instruction.rs.value
+        if address + 4 * index in targets:
+            return False
+        for back in range(index - 1, -1, -1):
+            earlier = instructions[back]
+            if earlier.isBranchLikely():
+                return False
+            if (earlier.isFunctionCall() or earlier.doesLink()) and register not in KEPT_ACROSS_CALLS:
+                return False
+            if earlier.getDestinationGpr() is not None and earlier.getDestinationGpr().value == register:
+                if earlier.maybeIsMove() and earlier.uniqueId == rabbitizer.InstrId.cpu_addu and earlier.rt.value == 0:
+                    register = earlier.rs.value
+                elif earlier.maybeIsMove() and earlier.uniqueId in (rabbitizer.InstrId.cpu_addu, rabbitizer.InstrId.cpu_or) \
+                        and earlier.rs.value == 0:
+                    register = earlier.rt.value
+                elif earlier.uniqueId == rabbitizer.InstrId.cpu_lw and (relocs.get(back, 0) & 0xFF) != R_MIPS_LO16:
+                    if not _address_is_not_a_table(instructions, relocs, targets, address, back, {earlier.rs.value}):
+                        return False
+                    break
+                else:
+                    return False
+            if address + 4 * back in targets:
+                return False
+        else:
+            if register not in INCOMING_ARGUMENTS:
+                return False
+    return True
+
+
+def extract_function(unit_text: str, start: int, end: int, function_starts: frozenset[int] = frozenset(),
+                     register_tail_calls: bool = False) -> Extracted:
+    """`function_starts` (from recomp/analysis/functions.tsv): a jump to one of them is a tail call.
+    `register_tail_calls` (register_jumps_are_tail_calls on the function's asm): a `jr` not via $ra is a tail call."""
     lines = unit_text.split("\n")
     name = f"{start:08X}"
     try:
@@ -185,6 +276,14 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
             i += 3
             continue
         elif PC_JUMP_TARGET.match(line) and RETURN.match(following):
+            if jump_register != 31 and register_tail_calls and pending_ra is None:
+                calls.append(None)
+                # A code address is word-aligned (a jr anywhere else faults); this also keeps the target off the
+                # harness's "no tail call" mark (SENTINEL_PC, 1) that the decompiled side's tail_call leaves alone.
+                out.append(f"{indent}__VERIFIER_assume((jump_target & 3u) == 0u); "
+                           "equiv_orig_call(rt, ctx, jump_target); return;")
+                i += 2
+                continue
             if jump_register != 31:
                 bad(f"register jump through ${jump_register} (jr not via ra: jump table or tail jump)")
             out.append(f"{indent}return;")

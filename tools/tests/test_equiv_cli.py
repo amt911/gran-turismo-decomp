@@ -265,3 +265,36 @@ def test_an_error_on_one_function_does_not_stop_the_batch(repo, monkeypatch, cap
     assert main(["--batch", str(batch), "--repo", str(repo)]) == 0
     out = capsys.readouterr().out
     assert "0B002000 UNKNOWN" in out and "internal error: RuntimeError: regex failure" in out
+
+
+TAIL = """#include "decomp_registry.hpp"
+namespace gt::game::fixture_tail {
+void func_0B005000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; (void)ctx; }
+}  // namespace gt::game::fixture_tail
+GT_DECOMP(0x0B005000u, gt::game::fixture_tail::func_0B005000, gt::ReturnKind::Word);
+"""
+
+
+def test_a_register_tail_jump_the_asm_clears_becomes_a_dynamic_tail_call(repo, monkeypatch):
+    (repo / "src" / "game" / "fixture" / "tail.cpp").write_text(TAIL)
+    monkeypatch.setattr(cli, "register_tail_calls_of", lambda repo, address, size: address == 0x0B005000)
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    assert main(["0x0B005000", "--repo", str(repo)]) == 0
+    assert "equiv_orig_call(rt, ctx, jump_target); return;" in fake_check.program  # after the alignment assumption
+
+
+def test_without_the_asm_a_register_jump_stays_unknown(repo, monkeypatch):
+    (repo / "src" / "game" / "fixture" / "tail.cpp").write_text(TAIL)  # the fixture repo has no extracted/EBOOT.elf
+    monkeypatch.setattr(cli, "check", lambda *a, **k: pytest.fail("checker run on an unsupported function"))
+    assert main(["0x0B005000", "--repo", str(repo)]) == 2
+    record = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B005000.json").read_text())
+    assert "register jump" in record["reason"]
+
+
+def test_a_relative_recomp_path_still_includes_the_decompiled_file(repo, monkeypatch):
+    # the harness includes decomp.cpp by its path, which the checker resolves from the harness's own folder
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    main(["0x0B002000", "--repo", ".", "--recomp", "recomp"])
+    included = Path(fake_check.program.splitlines()[0].split('"')[1])
+    assert included.is_absolute() and included.is_file()
