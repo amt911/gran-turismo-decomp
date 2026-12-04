@@ -112,6 +112,10 @@ def _run(command: list[str], timeout: int) -> tuple[str, int, bool]:
         os.killpg(process.pid, signal.SIGKILL)
         output, _ = process.communicate()
         return output, process.returncode, True
+    except BaseException:  # Ctrl-C or SIGTERM of tools.equiv: the run's own session would outlive it
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+        raise
     # SIGXCPU is the soft limit; SIGKILL is the hard one only when the CPU was spent (otherwise: the OOM killer).
     spent = _children_cpu() - before
     return output, process.returncode, process.returncode == -signal.SIGXCPU or \
@@ -156,6 +160,8 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
 
     if not Path(tool).exists():
         return done(Verdict("UNKNOWN", reason=f"model checker not found: {tool} (tools/setup.sh --with-equiv)"))
+    if not os.access(tool, os.X_OK):
+        return done(Verdict("UNKNOWN", reason=f"model checker not executable: {tool}"))
     directory = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="equiv-"))
     source = directory / "harness.cpp"
     source.write_text(program)

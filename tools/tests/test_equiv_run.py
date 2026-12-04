@@ -180,3 +180,37 @@ def test_skip_complete_leaves_out_the_complete_run(monkeypatch, tmp_path):
     verdict = run_fake(monkeypatch, "equal", tmp_path, complete=False)
     assert verdict.verdict == "PROVEN" and not verdict.complete
     assert not any("-DEQUIV_COMPLETE" in line for line in calls(tmp_path))
+
+
+def test_a_tool_that_is_not_executable_is_unknown(tmp_path):
+    # Review I7 (and Review Focus 3): a present but not executable tool is UNKNOWN, not an exception.
+    tool = tmp_path / "esbmc"
+    tool.write_text("#!/bin/sh\n")
+    tool.chmod(0o644)
+    verdict = check("int main() {}\n", [], tool, workdir=tmp_path, slice_name=None)
+    assert verdict.verdict == "UNKNOWN" and "not executable" in verdict.reason
+
+
+def test_an_interrupted_run_leaves_no_process_behind(monkeypatch, tmp_path):
+    # Review I7: the run has its own session, so Ctrl-C or SIGTERM of tools.equiv must kill its group itself.
+    import subprocess as sp
+    from tools.equiv import run as runmod
+    started = []
+    real_popen = sp.Popen
+
+    def popen(*args, **kwargs):
+        process = real_popen(*args, **kwargs)
+        started.append(process)
+        return process
+    monkeypatch.setattr(runmod.subprocess, "Popen", popen)
+    monkeypatch.setattr(real_popen, "communicate", lambda self, timeout=None: (_ for _ in ()).throw(KeyboardInterrupt))
+    try:
+        runmod._run(["sleep", "60"], 5)
+    except KeyboardInterrupt:
+        pass
+    else:
+        raise AssertionError("the interrupt was swallowed")
+    deadline = time.monotonic() + 10
+    while started[0].poll() is None and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert started[0].poll() is not None

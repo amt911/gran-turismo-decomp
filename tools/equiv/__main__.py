@@ -252,8 +252,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 previous = json.loads(recorded.read_text())
             except ValueError:
                 previous = None
-        verdict = prove(address, args.repo, recomp, file, args.unwind, args.timeout, args.sabotage, args.why,
-                        not args.skip_complete, args.slice, previous)
+        try:
+            verdict = prove(address, args.repo, recomp, file, args.unwind, args.timeout, args.sabotage, args.why,
+                            not args.skip_complete, args.slice, previous)
+        except Exception as error:  # one function the tool cannot handle must not stop a batch of thousands
+            verdict = Verdict("UNKNOWN", reason=f"internal error: {type(error).__name__}: {error}")
         if verdict.resumed:
             print(f"{address:08X} skipped ({verdict.verdict} already)", flush=True)
         else:

@@ -248,3 +248,20 @@ def test_a_resumed_batch_summary_keeps_the_functions_it_skipped(repo, monkeypatc
     rows = [line.split("\t") for line in summary.read_text().splitlines()]
     assert [row[:2] for row in rows[1:]] == [["0B002000", "PROVEN"]]
     assert "PROVEN 1 (complete 1)" in capsys.readouterr().out.splitlines()[-1]
+
+
+def test_an_error_on_one_function_does_not_stop_the_batch(repo, monkeypatch, capsys):
+    # Review I7: one function the tool cannot handle is UNKNOWN; the other 2,000 of the batch still run.
+    real = cli.prove
+
+    def prove(address, *args, **kwargs):
+        if address == 0x0B002000:
+            raise RuntimeError("regex failure")
+        return real(address, *args, **kwargs)
+    monkeypatch.setattr(cli, "prove", prove)
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    batch = repo / "list.txt"
+    batch.write_text("0B002000\n0B00F000\n")
+    assert main(["--batch", str(batch), "--repo", str(repo)]) == 0
+    out = capsys.readouterr().out
+    assert "0B002000 UNKNOWN" in out and "internal error: RuntimeError: regex failure" in out
