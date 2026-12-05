@@ -14,6 +14,7 @@ from tools.progress_map import (
     squarify,
     update_headline,
 )
+from tools.tests.test_import_stubs import _elf_with_sections
 
 
 def area(rect):
@@ -133,3 +134,21 @@ def test_update_headline_groups_thousands_and_leaves_other_text_alone():
     assert "1,200 functions have their real name" in out
     assert out.startswith("intro\n") and out.endswith("end\n")
     assert update_headline("no headline here\n", functions) == "no headline here\n"
+
+
+def test_main_leaves_import_stubs_out_of_the_map_and_the_bars(tmp_path: Path):
+    # Sony import stubs (.sceStub.text) are HLE imports at run time, not decompilation targets (tools.progress)
+    functions = tmp_path / "functions.tsv"
+    functions.write_text("28\t132\nac\t96\n4767f8\t8\n477238\t8\n")
+    src = tmp_path / "src" / "game"
+    src.mkdir(parents=True)
+    (src / "a.cpp").write_text("GT_DECOMP(0x08804028u, gt::f, gt::ReturnKind::Word);\n")
+    elf = tmp_path / "EBOOT.elf"
+    elf.write_bytes(_elf_with_sections([(".sceStub.text", 0x4767F8, 0xA48)]))
+    readme = tmp_path / "README.md"
+    readme.write_text("x\n<!-- progress:start -->\n<!-- progress:end -->\n")
+    out = tmp_path / "out"
+    assert main(["--functions", str(functions), "--src", str(tmp_path / "src"), "--symbols", str(tmp_path / "none"),
+                 "--out", str(out), "--readme", str(readme), "--elf", str(elf)]) == 0
+    assert (out / "progress_map.svg").read_text().count('class="f"') == 2
+    assert "1 / 2" in readme.read_text()

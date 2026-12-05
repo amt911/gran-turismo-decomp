@@ -1,7 +1,7 @@
 """Decompilation progress: decompiled functions / all functions, and the bytes of .text they cover.
 
 Usage: .venv/bin/python -m tools.progress [--functions recomp/analysis/functions.tsv] [--src src]
-                                          [--proven config/proven.txt]
+                                          [--proven config/proven.txt] [--elf extracted/EBOOT.elf]
 
 The function list comes from Ghidra (tools/ghidra_scripts/ExportFunctions.java, "entry<TAB>size" per
 line, ELF vaddrs in hex). Decompiled functions are the GT_DECOMP(...) registrations under src/; a
@@ -10,6 +10,10 @@ function counts as SDK/library code when its file lives under one of SDK_DIRS, o
 
 Functions verified by a proof (tools.equiv, config/proven.txt) instead of the differential gate are reported on a
 line of their own, complete and bounded apart; only the decompiled ones count.
+
+Sony import stubs (`.sceStub.text`, read from the ELF) are not decompilation targets: on disk each is `jr $ra; nop`, at
+run time the HLE import of its NID (tools.import_stubs). They are left out of the totals and counted on an "imports"
+line of their own. Without the ELF they stay in the totals, and a note on stderr says so.
 """
 
 from __future__ import annotations
@@ -17,7 +21,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
 
 LOAD_BASE = 0x08804000  # runtime address of ELF vaddr 0 (docs/FACTS.md)
@@ -74,8 +78,18 @@ def load_proven(path: Path) -> dict[int, str]:
     return proven
 
 
+def import_stub_entries(functions: Iterable[int], elf: bytes) -> set[int]:
+    """ELF vaddrs of the functions that lie in `.sceStub.text` (Sony import stubs, never decompilation targets)."""
+    from tools.import_stubs import stub_range  # imported here: tools.import_stubs imports this module
+
+    start, end = stub_range(elf)
+    return {entry for entry in functions if start <= entry + LOAD_BASE < end}
+
+
 def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
-           proven: Mapping[int, str] | None = None) -> list[str]:
+           proven: Mapping[int, str] | None = None, imports: Collection[int] = ()) -> list[str]:
+    stubs = set(imports) & set(functions)
+    functions = {entry: size for entry, size in functions.items() if entry not in stubs}
     total_bytes = sum(functions.values())
     done = {entry: kind for entry, kind in decompiled.items() if entry in functions}
     done_bytes = sum(functions[entry] for entry in done)
@@ -90,8 +104,14 @@ def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
         bounds = [bound for entry, bound in proven.items() if entry in done]
         complete = bounds.count("complete")
         lines.append(f"verified by proof: {len(bounds)} (complete {complete}, bounded {len(bounds) - complete})")
+    if stubs:
+        lines.append(f"imports: {len(stubs)} Sony import stubs (.sceStub.text), not decompilation targets")
     for entry in sorted(set(decompiled) - set(functions)):
-        lines.append(f"warning: {entry + LOAD_BASE:#010x} is not a known function entry")
+        if entry in stubs:
+            lines.append(f"warning: {entry + LOAD_BASE:#010x} is an import stub (.sceStub.text), "
+                         "not a decompilation target")
+        else:
+            lines.append(f"warning: {entry + LOAD_BASE:#010x} is not a known function entry")
     return lines
 
 
@@ -100,13 +120,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--functions", type=Path, default=Path("recomp/analysis/functions.tsv"))
     parser.add_argument("--src", type=Path, default=Path("src"))
     parser.add_argument("--proven", type=Path, default=Path("config/proven.txt"))
+    parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     args = parser.parse_args(argv)
     if not args.functions.is_file():
         print(f"{args.functions} not found: export it with tools/ghidra_scripts/ExportFunctions.java "
               "(docs/COMPILAR.md §8)", file=sys.stderr)
         return 1
     proven = load_proven(args.proven) if args.proven.is_file() else None
-    for line in report(load_functions(args.functions), decompiled_functions(args.src), proven):
+    functions = load_functions(args.functions)
+    imports: set[int] = set()
+    if args.elf.is_file():
+        imports = import_stub_entries(functions, args.elf.read_bytes())
+    else:
+        print(f"{args.elf} not found: import stubs counted as functions (tools.extract)", file=sys.stderr)
+    for line in report(functions, decompiled_functions(args.src), proven, imports):
         print(line)
     return 0
 
