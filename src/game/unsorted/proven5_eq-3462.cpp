@@ -133,7 +133,7 @@ void func_08A9C594(Runtime &rt, AllegrexContext &ctx) {
     const u32 x = word(rt, s0 + 4u);
     const u32 y = word(rt, s0 + 8u);
     if (x == y) {
-        call(rt, ctx, 0x08B8A03Cu, {s0, x});
+        call(rt, ctx, 0x08B8A03Cu, {s0, x, sp});
     } else {
         u32 v1 = x;
         if (x != 0u) {

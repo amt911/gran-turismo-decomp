@@ -211,7 +211,7 @@ void func_089B8C18(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
     const u32 argument = ctx.gpr[5];
     for (u32 node = word(rt, self + 0xCu); node != 0u;) {
         const u32 next = word(rt, node + 0x54u);
-        call(rt, ctx, 0x089B8BB4u, {self, argument});
+        call(rt, ctx, 0x089B8BB4u, {self, argument, node});
         node = next;
     }
 }

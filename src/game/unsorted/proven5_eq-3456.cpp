@@ -103,7 +103,7 @@ void func_088DF180(Runtime &rt, AllegrexContext &ctx) {
             ctx.gpr[2] = 0x481907FFu;
             return;
         }
-        if (call(rt, ctx, 0x088DB2C8u, {self}) == 0u) {
+        if (call(rt, ctx, 0x088DB2C8u, {self, index}) == 0u) {
             index += 1u;
             continue;
         }

@@ -148,7 +148,7 @@ void func_089AB6D8(Runtime &rt, AllegrexContext &ctx) {
         second_ok = (second != 0u);
     }
     if (second_ok) {
-        call(rt, ctx, 0x089A6A68u, {});
+        call(rt, ctx, 0x089A6A68u, {self, sp});
     } else {
         call(rt, ctx, 0x089A6A7Cu, {self});
     }
