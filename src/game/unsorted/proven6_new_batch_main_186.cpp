@@ -165,7 +165,7 @@ void optional_value_test(Runtime &rt, AllegrexContext &ctx, u32 test) {
     call(rt, ctx, 0x08ACC220u, {frame.at(8u)});
     const bool has_value = call(rt, ctx, test, {frame.at(8u)}) != 0u;
     const u32 cell = has_value ? frame.at(0u) : frame.at(4u);
-    if (has_value) call(rt, ctx, 0x08A2AA84u, {frame.at(8u)});
+    if (has_value) call(rt, ctx, 0x08A2AA84u, {frame.at(8u), 0u});   // a1 = 0 in the bnez delay slot
     call(rt, ctx, 0x08A97A6Cu, {cell, has_value ? 1u : 0u});
     if (out != cell) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, cell)});
     call(rt, ctx, 0x08A5B9ECu, {cell});
