@@ -301,3 +301,54 @@ def test_a_call_with_a_computed_target_ends_the_pending_v1():
             "answer = call_virtual(rt, ctx, target, target, {holder});\n"
             "put(rt, frame.at(0x34u), ctx.gpr[3]);\n")
     assert ca.lost_v1(body, {"call"}) == []
+
+
+# --- local helpers (2026-12-05: 0x0893769C called 0x089372C8 without a1 from inside a helper) ---------------------------
+
+HELPER_SOURCE = ("void build(Runtime &rt, AllegrexContext &ctx, u32 size,\n           u32 install) {\n"
+                 "    call(rt, ctx, 0x08900000u, {size});\n    call(rt, ctx, install, {size});\n}\n")
+
+
+def test_local_helpers_are_found_with_their_parameters():
+    helpers = ca.local_helpers(HELPER_SOURCE + "void func_08800100(Runtime &rt, AllegrexContext &ctx) { build(rt, ctx, 1u, 2u); }\n",
+                               ca.CALL_HELPERS)
+    assert list(helpers) == ["build"]
+    assert helpers["build"][0] == ["size", "install"]
+
+
+def test_a_helper_body_joins_its_caller_with_literal_arguments_in_place_of_parameters():
+    helpers = ca.local_helpers(HELPER_SOURCE, ca.CALL_HELPERS)
+    text = ca.expand_helpers("build(rt, ctx, n + 1u, 0x08A00000u);", helpers)
+    assert "call(rt, ctx, 0x08900000u, {size});" in text
+    assert "call(rt, ctx, 0x08A00000u, {size});" in text
+
+
+def test_a_recursive_helper_is_expanded_once():
+    source = "void walk(Runtime &rt, AllegrexContext &ctx, u32 n) {\n    walk(rt, ctx, n);\n    call(rt, ctx, 0x08900000u, {n});\n}\n"
+    text = ca.expand_helpers("walk(rt, ctx, 3u);", ca.local_helpers(source, ca.CALL_HELPERS))
+    assert text.count("call(rt, ctx, 0x08900000u") == 1
+
+
+def test_main_audits_the_calls_a_helper_makes_for_its_caller(tmp_path, monkeypatch, capsys):
+    src = tmp_path / "b.cpp"
+    src.write_text(HELPER_SOURCE.replace("0x08900000u", "0x08900040u")
+                   + "void func_08800100(Runtime &rt, AllegrexContext &ctx) { build(rt, ctx, 0x44u, 0x08900000u); }\n")
+    funcs = {CALLER: [addiu(A1, S0, 8), jal(TARGET), addiu(A0, 0, 0x44), JR_RA, NOP],
+             TARGET: [addu(V0, A0, A1), JR_RA, NOP]}
+    monkeypatch.setattr(ca, "_load_words_of", lambda elf, tsv: words_of_map(funcs))
+    assert ca.main([str(src)]) == 1
+    assert "func_08800100 -> 0x08900000: asm sets a1 (the callee reads it), C passes 1" in capsys.readouterr().out
+
+
+def test_dead_switch_cases_of_an_expanded_helper_do_not_report(tmp_path, monkeypatch, capsys):
+    # report_value (proven2/4) switches on an enum parameter: every case calls `report`, one with fewer arguments.
+    src = tmp_path / "b.cpp"
+    src.write_text("void report(Runtime &rt, AllegrexContext &ctx, u32 target, Kind kind) {\n"
+                   "    switch (kind) {\n    case Kind::Two: call(rt, ctx, target, {1u, 2u}); break;\n"
+                   "    case Kind::One: call(rt, ctx, target, {1u}); break;\n    }\n}\n"
+                   "void func_08800100(Runtime &rt, AllegrexContext &ctx) { report(rt, ctx, 0x08900000u, Kind::Two); }\n")
+    funcs = {CALLER: [addiu(A1, S0, 8), jal(TARGET), addiu(A0, 0, 0x44), JR_RA, NOP],
+             TARGET: [addu(V0, A0, A1), JR_RA, NOP]}
+    monkeypatch.setattr(ca, "_load_words_of", lambda elf, tsv: words_of_map(funcs))
+    assert ca.main([str(src)]) == 0
+    assert "0 findings" in capsys.readouterr().out
