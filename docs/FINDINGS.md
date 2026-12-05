@@ -3697,3 +3697,27 @@ Stub addresses are not decompilation targets; keep them out of draft pools and p
 `imports:` line.
 
 Found: 2026-12-04 · tools/import_stubs.py
+
+## tools.equiv does not see an argument the decompiled call omits, and call_audit skipped helpers (2026-12-05)
+
+Proven batch 5 (PR #1401) failed its boot check at once under `--decomp on`: `Guest memory access outside PSP RAM/EDRAM
+at 0x00000027`. A `GT_DECOMP_ONLY` bisection over its 245 functions named 0x0893769C alone. Its install path calls
+0x089372C8 with `a1 = sp` (the name buffer, set in the delay slot of the `beqz`) and `a2 = 0x08CA21C8`; the C passed only
+`{self}`, so the callee read the caller's stale `a1`, the loop index 0x27, as a string. gdb with `catch throw` and a
+breakpoint on `gt::call_guest` printing `$rdx` (the target) and the argument list showed the last call before the fault.
+
+Two checks missed it:
+- **tools.equiv** proved it, complete. The harness counts a decompiled-side argument register only when the decompiled
+  code set it since its previous call (`d_unset`): it cannot know a callee's arity, so the original's scratch writes are
+  no difference. The price is that an argument the C omits is never compared, whatever the callee reads. A proof says
+  nothing about a missing argument; `tools.call_audit` is the check for that class.
+- **tools.call_audit** read only `void func_XXXXXXXX` bodies. 0x0893769C's body is one call to a local helper
+  (`register_indexed_object`) that makes every call. It now appends the body of each local helper a function calls,
+  with literal arguments in place of the parameters (a helper's `call(rt, ctx, install, ...)` is checked against the
+  address passed as `install`). Unpaired calls of an expanded helper are compared with the C call passing the most
+  arguments: `report_value` (proven2/4) switches on an enum parameter and its dead cases pass fewer.
+
+Over main the expansion found one more real omission, older than the proofs: 0x089B2014 erased a vector range through
+0x08BF9B6C without its `a2` (the range end), at two sites; both pass it now. The 244 other functions of batch 5 are clean.
+
+Found: 2026-12-05 · tools/call_audit.py
