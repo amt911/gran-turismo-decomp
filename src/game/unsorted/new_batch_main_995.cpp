@@ -113,7 +113,7 @@ void push_page_body(Runtime &rt, AllegrexContext &ctx) {
         const u32 begin = word(rt, frame.at(0x1Cu));
         const u32 capacity = (end - begin) >> 2;
         if (count < capacity) {
-            call(rt, ctx, 0x08BF9B6Cu, {frame.at(0x1Cu), begin + count * 4u});
+            call(rt, ctx, 0x08BF9B6Cu, {frame.at(0x1Cu), begin + count * 4u, end});
         } else {
             call(rt, ctx, 0x08BFB68Cu, {frame.at(0x1Cu), end, count - capacity, frame.at(0x08u)});
         }
@@ -134,7 +134,7 @@ void push_page_body(Runtime &rt, AllegrexContext &ctx) {
         const u32 begin = word(rt, frame.at(0x1Cu));
         const u32 capacity = (end - begin) >> 2;
         if (count < capacity) {
-            call(rt, ctx, 0x08BF9B6Cu, {frame.at(0x1Cu), begin + count * 4u});
+            call(rt, ctx, 0x08BF9B6Cu, {frame.at(0x1Cu), begin + count * 4u, end});
         } else {
             call(rt, ctx, 0x08BFB68Cu, {frame.at(0x1Cu), end, count - capacity, frame.at(0x04u)});
         }
