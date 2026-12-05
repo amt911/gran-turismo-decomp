@@ -3692,6 +3692,8 @@ game code.
 
 Fixed: the 7 registrations are gone from main. `tools.import_stubs` (also a real-dump test in
 `tools/tests/test_import_stubs.py`, so every verdict's pytest runs it) fails on any registration in `.sceStub.text`.
-Stub addresses are not decompilation targets; keep them out of draft pools and proof lists.
+Stub addresses are not decompilation targets; keep them out of draft pools and proof lists. `tools.progress` and
+`tools.progress_map` leave them out of their totals (22,902 functions to decompile, not 23,208) and print them on an
+`imports:` line.
 
 Found: 2026-12-04 · tools/import_stubs.py

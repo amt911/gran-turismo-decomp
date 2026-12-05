@@ -3,6 +3,7 @@ coloured by its state — the picture of what is left, for the README and an int
 
 Usage: .venv/bin/python -m tools.progress_map [--functions recomp/analysis/functions.tsv] [--src src]
            [--symbols config/symbol_addrs.txt] [--out docs] [--readme README.md] [--fragment FILE]
+           [--elf extracted/EBOOT.elf]
 
 Writes <out>/progress_map.svg (static treemap for the README), <out>/progress/index.html (the same map
 with hover details and search) and the progress bars between the README's
@@ -12,6 +13,8 @@ with hover details and search) and the progress bars between the README's
 Functions are grouped by address: game code in 256 KiB regions, then the statically linked SDK and
 libraries (from SDK_START, approximate: the first libc function). A function is "hand" when a plain
 GT_DECOMP registers it, "template" when a GT_DECOMP_<KIND> instance does (tools.progress counts both).
+Sony import stubs (`.sceStub.text`) are left out, as tools.progress leaves them out of its totals: they are HLE
+imports at run time, not decompilation targets.
 Only addresses, sizes, our own symbol names and states go into the outputs — nothing of the game.
 """
 
@@ -21,11 +24,12 @@ import argparse
 import html
 import json
 import re
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tools.progress import LOAD_BASE, SHORTHAND_REGISTRATION, load_functions
+from tools.progress import LOAD_BASE, SHORTHAND_REGISTRATION, import_stub_entries, load_functions
 
 SDK_START = 0x330000          # ELF vaddr; about where libc starts (gt::libc::page_heap at 0x08B344E0)
 REGION = 0x40000              # game code grouped in 256 KiB regions
@@ -405,8 +409,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("docs"))
     parser.add_argument("--readme", type=Path, default=Path("README.md"))
     parser.add_argument("--fragment", type=Path, help="also write the page without its document wrapper")
+    parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     args = parser.parse_args(argv)
     sizes = load_functions(args.functions)
+    if args.elf.is_file():
+        stubs = import_stub_entries(sizes, args.elf.read_bytes())
+        sizes = {entry: size for entry, size in sizes.items() if entry not in stubs}
+    else:
+        print(f"{args.elf} not found: import stubs drawn as functions (tools.extract)", file=sys.stderr)
     states = classify(args.src)
     symbols = load_symbols(args.symbols)
     functions = [Function(entry, size, states.get(entry), symbols.get(entry)) for entry, size in sizes.items()]
