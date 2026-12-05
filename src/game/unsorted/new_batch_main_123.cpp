@@ -532,12 +532,13 @@ void func_08B23454(Runtime &rt, AllegrexContext &ctx) {
     if (provider != 0u) {
         call_virtual(rt, ctx, provider, 8u, {frame.at(0x2D0u), provider});
         copy_block(rt, frame.at(0x1DCu), frame.at(0x2D0u));
-        if (word(rt, source + 8u) == 0u) {
+        const u32 flag = word(rt, source + 8u);
+        if (flag == 0u) {
             copy_block(rt, destination, frame.at(0x1DCu));
             ctx.gpr[2] = destination;
             return;
         }
-        call(rt, ctx, 0x08B22E94u, {frame.at(0x3C0u), frame.at(0x1DCu)});
+        call(rt, ctx, 0x08B22E94u, {frame.at(0x3C0u), frame.at(0x1DCu), flag});
         copy_block(rt, frame.at(0u), frame.at(0x3C0u));
         copy_block(rt, shaped, frame.at(0u));
     } else {

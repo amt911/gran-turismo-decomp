@@ -280,6 +280,62 @@ def _argument_list(text: str, position: int) -> str | None:
     return None
 
 
+_LOCAL = re.compile(r"^(?:static |inline )*[\w:<>]+ (\w+)\(Runtime &rt, AllegrexContext &ctx((?:,[^)]*)?)\) \{", re.MULTILINE)
+_USE = re.compile(r"\b(\w+)\(rt, ctx\b")
+_LITERAL = re.compile(r"0x[0-9A-Fa-f]{1,8}u?")
+
+
+def local_helpers(source: str, callers: frozenset[str]) -> dict[str, tuple[list[str], str]]:
+    """name -> (parameter names after ctx, body) of each function `source` defines that is neither a `func_` nor a call
+    helper: its calls are made for whichever `func_` calls it (0x0893769C built its object in such a helper and the
+    audit never saw that body, 2026-12-05)."""
+    helpers = {}
+    for match in _LOCAL.finditer(source):
+        name, params = match.group(1), match.group(2)
+        if name.startswith("func_") or name in callers or "initializer_list" in params:
+            continue
+        end = source.find("\n}\n", match.end())
+        names = [p.strip().split()[-1].lstrip("&*") for p in params.split(",")[1:] if p.strip()]
+        helpers[name] = (names, source[match.end():end if end >= 0 else len(source)])
+    return helpers
+
+
+def _call_arguments(text: str, position: int) -> list[str]:
+    """The top-level arguments of the call whose `(` ends just before `position`."""
+    arguments, depth, start = [], 0, position
+    for i in range(position, len(text)):
+        ch = text[i]
+        if ch in "({[":
+            depth += 1
+        elif ch in ")}]":
+            if depth == 0:
+                arguments.append(text[start:i].strip())
+                return arguments
+            depth -= 1
+        elif ch == "," and depth == 0:
+            arguments.append(text[start:i].strip())
+            start = i + 1
+    return arguments
+
+
+def expand_helpers(body: str, helpers: dict[str, tuple[list[str], str]], _seen: frozenset[str] = frozenset()) -> str:
+    """`body` followed by the body of each local helper it calls (recursively, each helper once per path), with the
+    literal arguments of the call written in place of their parameters, so `call(rt, ctx, install, ...)` reached with
+    install = 0x08938B0Cu is checked against that callee."""
+    text = body
+    for match in _USE.finditer(body):
+        name = match.group(1)
+        if name not in helpers or name in _seen:
+            continue
+        params, helper_body = helpers[name]
+        arguments = _call_arguments(body, match.end())[1:]  # after `ctx`
+        for param, argument in zip(params, arguments):
+            if _LITERAL.fullmatch(argument):
+                helper_body = re.sub(rf"\b{re.escape(param)}\b", argument, helper_body)
+        text += "\n" + expand_helpers(helper_body, helpers, _seen | {name})
+    return text
+
+
 def assigned_regs(body: str) -> set[int]:
     return {int(n) for n in _ASSIGN.findall(body)}
 
@@ -293,8 +349,10 @@ def v0_only_helpers(source: str) -> set[str]:
 # --- the two rules --------------------------------------------------------------------------------------------------------
 
 def missing_arguments(address: int, body: str, words_of: WordsOf, memo: dict[int, frozenset[int]] | None = None,
-                      helpers: frozenset[str] = CALL_HELPERS) -> list[tuple[int, str, int]]:
-    """(target, register, C argument count) for each argument the original sets, the callee reads and C omits."""
+                      helpers: frozenset[str] = CALL_HELPERS, fewest: bool = True) -> list[tuple[int, str, int]]:
+    """(target, register, C argument count) for each argument the original sets, the callee reads and C omits.
+    `fewest` False compares unpaired calls with the C call passing the most: for a body with its helpers expanded,
+    whose calls to one target include dead cases (a switch on a literal parameter)."""
     words = words_of(address)
     if not words:
         return []
@@ -315,7 +373,7 @@ def missing_arguments(address: int, body: str, words_of: WordsOf, memo: dict[int
         counts = c_counts[target]
         # As many C calls as jal sites: pair them in order (a first call with one argument and a second with two
         # are both right); otherwise compare with the C call that passes the fewest.
-        passed = counts[index] if len(counts) == asm_counts[target] else min(counts)
+        passed = counts[index] if len(counts) == asm_counts[target] else (min(counts) if fewest else max(counts))
         needed = written & callee_params(target, words_of, memo)
         for reg in sorted(needed):
             if ARGS.index(reg) >= passed and reg not in assigned and (target, NAMES[reg], passed) not in found:
@@ -368,8 +426,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         source = path.read_text()
         helpers = v0_only_helpers(source)
         callers = call_helpers(source)
+        local = local_helpers(source, callers)
         for address, body in sorted(function_bodies(source).items()):
-            for target, reg, count in missing_arguments(address, body, words_of, memo, callers):
+            found = missing_arguments(address, body, words_of, memo, callers)
+            if any(name in local for name in _USE.findall(body)):
+                expanded = missing_arguments(address, expand_helpers(body, local), words_of, memo, callers, fewest=False)
+                found += [hit for hit in expanded if hit not in found]
+            for target, reg, count in found:
                 print(f"{path}: func_{address:08X} -> 0x{target:08X}: asm sets {reg} (the callee reads it), C passes {count}")
                 total += 1
             for line in lost_v1(body, helpers):

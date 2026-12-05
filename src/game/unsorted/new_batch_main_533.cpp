@@ -219,7 +219,7 @@ void func_08A5767C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[5];
     GuestFrame frame(ctx, 0x20u);
     if (call_virtual_at(rt, ctx, object, 0x28u, {object}) == 0u) {
-        call(rt, ctx, 0x08A78490u, {first});
+        call(rt, ctx, 0x08A78490u, {first, object});
         ctx.gpr[2] = first;
         return;
     }

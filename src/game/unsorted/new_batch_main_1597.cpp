@@ -110,7 +110,7 @@ void func_08B82B54(Runtime &rt, AllegrexContext &ctx) {
     put(rt, cell + 0x8u, static_cast<u32>(scaled_coord(x)));
     put(rt, cell + 0xCu, static_cast<u32>(scaled_coord(y)));
     put(rt, cell + 0x28u, 0u);
-    call(rt, ctx, 0x08C7A9A0u, {owner});
+    call(rt, ctx, 0x08C7A9A0u, {owner, 1u});
     ctx.gpr[2] = 0u;
 }
 
