@@ -737,7 +737,7 @@ void func_08B63BEC(Runtime &rt, AllegrexContext &ctx) {
                         break;
                     }
                 } else {
-                    const u32 rejected = call(rt, ctx, 0x08B63A70u, {frame.at(0x14u), scan});
+                    const u32 rejected = call(rt, ctx, 0x08B63A70u, {frame.at(0x14u), scan, word(rt, frame.at(0u)), chunk});
                     if (((rejected ^ 1u) & 0xFFu) != 0u) {
                         start = word(rt, frame.at(8u));
                         mode = 3u;
