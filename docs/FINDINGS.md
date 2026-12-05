@@ -3656,6 +3656,24 @@ Fixed in two places:
 
 Found: 2026-12-04 · tools/decomp_gate.py, tools/cpu_lock.sh
 
+## tools.equiv: register tail calls, the "no tail call" mark and jump tables without a relocated load (2026-12-04)
+
+82 of the 83 undecompiled functions with a `jr` not via `$ra` are virtual tail calls (`lw $t9, slot($vtable); jr $t9`
+after the epilogue), not jump tables; they were all UNKNOWN. Modelling them as a call to the dynamic target, then exit,
+hit two traps:
+- The harness marks "the decompiled side made no tail call" with `ctx.pc == 1` (`SENTINEL_PC`). With the vtable in
+  symbolic memory, ESBMC picked a slot holding 1: the original called it, the decompiled side's `tail_call(1)` looked
+  like no tail call, and every such function came out DIFFERENT ("same number of calls"). The original side now assumes
+  the target word-aligned, as every code address is (a `jr` anywhere else faults).
+- A jump table does not always load its target through a relocated `lw` (`lw $a0, %lo(table)($v0)`): GCC also builds
+  the address with `lui`/`addiu` (relocated), adds the scaled index and loads with a plain `lw $a0, 0($v0)` (08820DF8,
+  088C12B0). Checking only the load's relocation took those for tail calls. `register_jumps_are_tail_calls` now also
+  traces the load's address registers back: any relocated value there makes it a table (UNKNOWN). Over the whole EBOOT,
+  433 functions with register jumps pass and 236 do not; every pass that has a relocation near its `jr` reads the
+  target through two loads (a global object, then its vtable), which a jump table never does.
+
+Found: 2026-12-04 · tools/equiv/extract.py
+
 ## Import stubs look like empty leaves on disk; a "decompiled" stub replaces a Sony import with nothing (2026-12-04)
 
 `.sceStub.text` (ELF `0x4767F8`, `0xA48` bytes, runtime `0x08C7A7F8`–`0x08C7B240`) holds one 8-byte stub per imported
