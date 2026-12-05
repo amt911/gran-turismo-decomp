@@ -91,16 +91,16 @@ void func_088DBC40(Runtime &rt, AllegrexContext &ctx) {
         const u32 count = call(rt, ctx, 0x088D9F80u, {self});
         if (!(static_cast<s32>(index) < static_cast<s32>(count))) break;
         put_byte(rt, frame.at(index), 0u);
-        const u32 kind = call(rt, ctx, 0x088E4754u, {word(rt, self + 0x640u)});
+        const u32 kind = call(rt, ctx, 0x088E4754u, {word(rt, self + 0x640u), index});
         if (kind == 2u) {
             call(rt, ctx, 0x088DB3CCu, {self, index});
         } else if (kind == 3u) {
-            const GuestResult r = call_full(rt, ctx, 0x088E472Cu, {word(rt, self + 0x640u)});
+            const GuestResult r = call_full(rt, ctx, 0x088E472Cu, {word(rt, self + 0x640u), index});
             put(rt, self + 8u * index + 0x58u, r.v0);
             put(rt, self + 8u * index + 0x5Cu, r.v1);
             if (r.v0 != 0xFFFFFFFFu || r.v1 != 0xFFFFFFFFu) {
                 const u32 entry = word(rt, self + 0xC0u) + stride;
-                const u32 value = call(rt, ctx, 0x088E4744u, {word(rt, self + 0x640u)});
+                const u32 value = call(rt, ctx, 0x088E4744u, {word(rt, self + 0x640u), index});
                 call(rt, ctx, 0x088E7EBCu, {entry, value});
             }
         } else if (kind == 1u) {

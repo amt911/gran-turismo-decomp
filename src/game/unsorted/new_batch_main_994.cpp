@@ -286,8 +286,8 @@ void func_08B472AC(Runtime &rt, AllegrexContext &ctx) {
             marked = true;
             mark = call(rt, ctx, 0x08B463D4u, {self, object + 0x1Au}) != 0u ? 1u : 0u;
         }
-        if (load8u(rt, object + 0x32u) != 0u) result = call(rt, ctx, 0x08B471FCu, {self, object});
-        else result = call(rt, ctx, 0x08B4665Cu, {self, object});
+        if (load8u(rt, object + 0x32u) != 0u) result = call(rt, ctx, 0x08B471FCu, {self, object, mark});
+        else result = call(rt, ctx, 0x08B4665Cu, {self, object, mark});
         if (!marked) continue;
         (void)call_virtual(rt, ctx, self, 0x94u, {self, object, mark});
         result = call_virtual(rt, ctx, self, 0xA4u, {self, word(rt, object)}).v0;
