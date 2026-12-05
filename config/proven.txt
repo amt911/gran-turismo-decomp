@@ -570,7 +570,6 @@
 08B84324	bounded:8/16	esbmc 8.8.0	2026-12-05
 0880ABAC	bounded:32/16	esbmc 8.8.0	2026-12-05
 08A1C49C	bounded:32/16	esbmc 8.8.0	2026-12-05
-0893769C	bounded:8/16	esbmc 8.8.0	2026-12-05
 089CFD28	bounded:32/16	esbmc 8.8.0	2026-12-05
 08C79ED8	bounded:32/16	esbmc 8.8.0	2026-12-05
 0882A278	bounded:32/16	esbmc 8.8.0	2026-12-05

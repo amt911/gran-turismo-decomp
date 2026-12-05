@@ -279,46 +279,6 @@ void destroy_embedded_run(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first
 // +0x14 with bit 0 set goes to 0x08C54CFC. The rest asks word(probe + 4): unless its +0xC word has bit 0x2000 the function
 // returns; otherwise 0x08B62318 must answer zero, word(base + 0x78) is asked through +0x18 and a -1 answer makes
 // 0x08C54CFC set the adjustment's +0x14 bit 0. v0 = this on every path.
-
-// 0x08937574 and 0x0893769C (a0 = this, a1 = an index): a name is built on the stack (0x08B7BB6C from this + 0xC, then
-// 0x08B7B9AC with the word of the 0x08CDDE40 table at the index), 0x08B62344(size) allocates and `init` prepares it, it is
-// stored at this + index * 4 + offset, and 0x08936498(this, index) decides: a nonzero answer takes 0x089372C8(this) and
-// 0x08937AFC(0x10, answer), appends two more names (the 0x08CDDE0C table at word(this + 8), then the same literal) and
-// calls `install` with the stored object, the buffer and both answers; otherwise one name and `fallback`. The two functions
-// differ in the size, the two calls and the stored offset only.
-void register_indexed_object(Runtime &rt, AllegrexContext &ctx, u32 size, u32 init, u32 store_offset, u32 name, u32 install,
-                             u32 fallback) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x120u);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = index;
-    ctx.gpr[20] = 0x08CA4000u;  // the relocated lui half behind the name literals
-    call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(0u), self + 0xCu});
-    const u32 table_entry = word(rt, 0x08CDDE40u + index * 4u);
-    ctx.gpr[19] = self + index * 4u;
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), table_entry, name});
-    const u32 created = call_set_value(rt, ctx, 0x08B62344u, {size});
-    ctx.gpr[16] = created;
-    call_set(rt, ctx, init, {created});
-    put(rt, self + index * 4u + store_offset, created);
-    if (call_set_value(rt, ctx, 0x08936498u, {self, index}) == 0u) {
-        call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), name, name});
-        call_set(rt, ctx, fallback, {word(rt, self + index * 4u + store_offset), frame.at(0u)});
-        return;
-    }
-    const u32 first = call_set_value(rt, ctx, 0x089372C8u, {self});
-    const u32 second = call_set_value(rt, ctx, 0x08937AFCu, {0x10u, first});
-    const u32 table2 = word(rt, 0x08CDDE0Cu + word(rt, self + 8u) * 4u);
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), table2, name});
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), name, name});
-    call_set(rt, ctx, install, {word(rt, self + index * 4u + store_offset), frame.at(0u), second, first});
-}
-void func_0893769C(Runtime &rt, AllegrexContext &ctx) {
-    register_indexed_object(rt, ctx, 0x64u, 0x08938554u, 0x13Cu, 0x08CA21C8u, 0x08938B0Cu, 0x08938BECu);
-}
-
 // 0x089C8680 (a0 = this, a1 = a key, a2 = a value): 0x08C009CC(word(this + 0x2C) + 0x18, &key) answers an entry; the
 // sentinel word(this + 0x2C) + 0x1C, or a key below the entry's word +0x10, inserts one: a string temporary is built from
 // the key (0x08B88F44 with a pair holding the shared empty 0x08D74FD0 + 0xC and the key), 0x08C0154C(container, entry, &key)
@@ -588,4 +548,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p5::name, gt::ReturnKind::kind)
-NEW19(0x0893769Cu, func_0893769C, Word);
