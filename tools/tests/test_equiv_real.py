@@ -23,13 +23,14 @@ pytestmark = pytest.mark.skipif(
 # Registered functions the differential gate passed, proven by the tool on 2026-12-03: a loop needing more than 8
 # trips (08908098), calls through a vtable (08975FDC), SavedRegisters and five calls (0883A244), the #1361 fix
 # (08873194), seven calls with scratch argument registers and a spill in a delay slot (089CC4C0).
-PROVEN = ["08908098", "08975FDC", "0883A244", "08873194", "089CC4C0"]
+# A virtual tail call through a register (`lw $t9, 0x24($v0); jr $t9`, 0885E764), proven on 2026-12-04.
+PROVEN = ["08908098", "08975FDC", "0883A244", "08873194", "089CC4C0", "0885E764"]
 PROOF_TIMEOUT = "1800"  # CPU seconds per run: 089CC4C0's proof takes ~20 min, more than the CLI's default 300
 # Registered as Word, but on the path where the string is the static sentinel it leaves another v0 than the
 # original (0x08D74FD0); no route takes that path, so the gate never saw it.
 CONTRACT_DIFFERENCE = "08A29268"
 KNOWN_BUG_COMMIT = "4e91c917^1"  # #1361 fixed func_08873194's reload of the string after the call
-UNSUPPORTED = "088040AC"  # jr $t9: a register jump (unsupported until jump tables are modelled)
+UNSUPPORTED = "088040AC"  # jr $t9 to a computed (lui/addiu) address: not shown to be a tail call, so unsupported
 
 
 def verdict(address, *args, tmp_path=None):
