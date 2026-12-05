@@ -94,7 +94,8 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
     not compared (the twins catch a proof with no path left, not one with fewer paths).
   - **DIFFERENT** — some input separates them. `--why` names the equality that fails, by bisection.
   - **UNKNOWN** — timeout (CPU seconds, so load does not decide it), memory, or something the model leaves out
-    (register jumps, the VFPU).
+    (register jumps, the VFPU). A Sony import stub (`.sceStub.text`) is always UNKNOWN: on disk it is an empty leaf,
+    at run time the HLE import, so it is never a target (`tools.import_stubs`).
   Batches: `--batch LIST --summary TSV [--resume] [--skip-complete]` (LIST lines: `ADDRESS FILE`). Each run is ~1 GB
   in `gt-heavy.slice`. A proven function is listed in `config/proven.txt` (address, `complete` or `bounded:N`, tool
   version, date), written when the function lands (`gt-ops/proven/landproven.py`; the record's `digest` ties the

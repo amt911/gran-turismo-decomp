@@ -8,6 +8,7 @@ import pytest
 import tools.equiv.__main__ as cli
 from tools.equiv.__main__ import locate, main, reduce_source
 from tools.equiv.run import Verdict
+from tools.tests.test_import_stubs import _elf_with_sections
 
 FIXTURES = Path(__file__).parent / "fixtures" / "equiv"
 LOAD_BASE = 0x08804000
@@ -119,6 +120,19 @@ def test_unsupported_original_is_unknown_without_running_the_checker(repo, monke
     assert main(["0B005000", "--repo", str(repo)]) == 2
     data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B005000.json").read_text())
     assert "register jump" in data["reason"]
+
+
+def test_an_import_stub_is_unknown_without_running_the_checker(repo, monkeypatch):
+    # .sceStub.text holds `jr $ra; nop` on disk but the HLE import at run time: a "proof" against the empty leaf proves
+    # a no-op that would replace the import (PR #1391 hung its boot that way; docs/FINDINGS.md)
+    (repo / "extracted").mkdir()
+    (repo / "extracted" / "EBOOT.elf").write_bytes(
+        _elf_with_sections([(".sceStub.text", 0x0B002000 - LOAD_BASE, 0x40)]))
+    monkeypatch.setattr(cli, "check", lambda *a, **k: pytest.fail("checker run on an import stub"))
+    assert main(["0B002000", "--repo", str(repo)]) == 2
+    data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B002000.json").read_text())
+    assert data["verdict"] == "UNKNOWN"
+    assert data["reason"].startswith("unsupported: import stub (.sceStub.text)")
 
 
 def test_batch_writes_summary_tsv_and_counts(repo, monkeypatch, capsys):
