@@ -2,7 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from tools.progress import LOAD_BASE, decompiled_functions, load_functions, load_proven, report
+from tools.progress import (LOAD_BASE, decompiled_functions, import_stub_entries, load_functions, load_proven, main,
+                            report)
+from tools.tests.test_import_stubs import _elf_with_sections
 
 FUNCTIONS_TSV = "28\t132\nac\t96\n331f60\t120\n332018\t344\n400000\t1000\n"
 
@@ -138,3 +140,72 @@ def test_a_proof_of_a_function_not_decompiled_is_not_counted(tmp_path: Path):
 
 def test_no_proven_file_prints_no_proof_line():
     assert not any(line.startswith("verified by proof") for line in report({0x28: 132}, {0x28: "game"}))
+
+
+# Sony import stubs (.sceStub.text, ELF 0x4767F8, 0xA48 bytes): HLE imports at run time, never decompilation targets.
+STUB_A, STUB_B = 0x4767F8, 0x477238
+
+
+def test_report_leaves_import_stubs_out_of_the_totals():
+    functions = {0x28: 132, 0xAC: 96, STUB_A: 8, STUB_B: 8}
+    lines = report(functions, {0x28: "game"}, imports={STUB_A, STUB_B})
+    assert "functions: 1 / 2 decompiled (50.000 %)" in lines
+    assert "bytes: 132 / 228 (57.895 %)" in lines
+    assert "imports: 2 Sony import stubs (.sceStub.text), not decompilation targets" in lines
+
+
+def test_report_without_imports_prints_no_imports_line():
+    assert not any(line.startswith("imports:") for line in report({0x28: 132}, {0x28: "game"}))
+
+
+def test_report_flags_a_registration_over_an_import_stub_and_does_not_count_it():
+    lines = report({0x28: 132, STUB_A: 8}, {0x28: "game", STUB_A: "game"}, imports={STUB_A})
+    assert "functions: 1 / 1 decompiled (100.000 %)" in lines
+    assert "warning: 0x08c7a7f8 is an import stub (.sceStub.text), not a decompilation target" in lines
+    assert not any("not a known function entry" in line for line in lines)
+
+
+def test_import_stub_entries_are_the_functions_inside_scestub_text():
+    elf = _elf_with_sections([(".text", 0x28, 0x100), (".sceStub.text", 0x4767F8, 0xA48)])
+    functions = {0x28: 132, 0x4767F0: 8, STUB_A: 8, STUB_B: 8, 0x477240: 8}
+    assert import_stub_entries(functions, elf) == {STUB_A, STUB_B}
+
+
+def _tree(tmp_path: Path) -> tuple[Path, Path]:
+    tsv = tmp_path / "functions.tsv"
+    tsv.write_text(f"28\t132\nac\t96\n{STUB_A:x}\t8\n{STUB_B:x}\t8\n")
+    write_src(tmp_path, "src/game/a.cpp", "GT_DECOMP(0x08804028u, gt::f, gt::ReturnKind::Word);\n")
+    return tsv, tmp_path / "src"
+
+
+def test_main_counts_import_stubs_apart_when_the_elf_is_there(tmp_path: Path, capsys):
+    tsv, src = _tree(tmp_path)
+    elf = tmp_path / "EBOOT.elf"
+    elf.write_bytes(_elf_with_sections([(".sceStub.text", 0x4767F8, 0xA48)]))
+    assert main(["--functions", str(tsv), "--src", str(src), "--elf", str(elf),
+                 "--proven", str(tmp_path / "none.txt")]) == 0
+    out = capsys.readouterr().out
+    assert "functions: 1 / 2 decompiled" in out
+    assert "imports: 2 Sony import stubs" in out
+
+
+def test_main_without_the_elf_counts_every_function_and_says_so(tmp_path: Path, capsys):
+    tsv, src = _tree(tmp_path)
+    assert main(["--functions", str(tsv), "--src", str(src), "--elf", str(tmp_path / "missing.elf"),
+                 "--proven", str(tmp_path / "none.txt")]) == 0
+    captured = capsys.readouterr()
+    assert "functions: 1 / 4 decompiled" in captured.out
+    assert "import stubs counted as functions" in captured.err
+
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.skipif(not (REPO / "extracted" / "EBOOT.elf").exists()
+                    or not (REPO / "recomp" / "analysis" / "functions.tsv").exists(),
+                    reason="needs extracted/EBOOT.elf (tools.extract) and recomp/analysis/functions.tsv")
+def test_the_dump_has_306_import_stubs_among_its_functions():
+    functions = load_functions(REPO / "recomp" / "analysis" / "functions.tsv")
+    stubs = import_stub_entries(functions, (REPO / "extracted" / "EBOOT.elf").read_bytes())
+    assert len(stubs) == 306
+    assert all(0x4767F8 <= entry < 0x477240 for entry in stubs)
