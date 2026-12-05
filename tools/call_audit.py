@@ -171,10 +171,79 @@ def _ends_block(word: int) -> bool:
     return op == 0x02 or (op == 0 and word & 0x3F == 0x08) or (op == 0x04 and (word >> 16) & 0x3FF == 0)
 
 
-def call_sites(words: Sequence[int]) -> list[tuple[int, frozenset[int]]]:
-    """(target, argument registers written on the straight-line path to it, delay slot included) for each `jal`.
+def _is_branch(word: int) -> bool:
+    op = word >> 26
+    return op in (0x01, 0x04, 0x05, 0x06, 0x07, 0x14, 0x15, 0x16, 0x17) or (op == 0x11 and (word >> 21) & 31 == 8)
 
-    The window starts after the previous call, at a branch target (other paths join there) or after a jump."""
+
+def _is_likely(word: int) -> bool:
+    """A branch-likely: its delay slot runs only when the branch is taken."""
+    op = word >> 26
+    return (op in (0x14, 0x15, 0x16, 0x17) or (op == 0x01 and (word >> 16) & 31 in (0x02, 0x03, 0x12, 0x13))
+            or (op == 0x11 and (word >> 21) & 31 == 8 and (word >> 17) & 1 == 1))
+
+
+def flow_sites(words: Sequence[int], address: int | None = None) -> dict[int, frozenset[int]]:
+    """For the `jal` at each word index: the argument registers written since the previous call on EVERY path that
+    reaches it, its delay slot included. A must-dataflow over the function's branches, so an argument set before a
+    branch to the call (or in the branch's delay slot) counts; one set on a single path does not. A `j` inside the
+    function (known from `address`) continues there; any other `j`, and `jr`, end the path."""
+    args = frozenset(ARGS)
+    n = len(words)
+    state: list[frozenset[int] | None] = [None] * n
+    sites: dict[int, frozenset[int]] = {}
+    pending = [0] if n else []
+    if n:
+        state[0] = frozenset()
+
+    def written(i: int) -> frozenset[int]:
+        return frozenset(reads_writes(words[i])[1]) & args if i < n else frozenset()
+
+    def reach(i: int, regs: frozenset[int]) -> None:
+        if i >= n:
+            return
+        old = state[i]
+        new = regs if old is None else old & regs
+        if new != old:
+            state[i] = new
+            pending.append(i)
+
+    while pending:
+        i = pending.pop()
+        regs = state[i]
+        word = words[i]
+        op = word >> 26
+        if op == 0x03:                                          # jal: the delay slot runs, then the call clobbers
+            here = regs | written(i + 1)
+            sites[i] = here if i not in sites else sites[i] & here
+            reach(i + 2, frozenset())
+        elif op == 0 and word & 0x3F == 0x09:                   # jalr (a virtual call)
+            reach(i + 2, frozenset())
+        elif op == 0 and word & 0x3F == 0x08:                   # jr: the path ends
+            continue
+        elif op == 0x02:                                        # j: inside the function, or a tail call
+            if address is not None and 0 <= (_target(word) - address) // 4 < n:
+                reach((_target(word) - address) // 4, regs | written(i + 1))
+        elif _is_branch(word):
+            taken = regs | written(i + 1)
+            reach(i + 1 + _signed(word & 0xFFFF), taken)
+            if not (op == 0x04 and (word >> 16) & 0x3FF == 0):  # b (beq zero, zero) never falls through
+                reach(i + 2, regs if _is_likely(word) else taken)
+        else:
+            reach(i + 1, regs | written(i))
+    return sites
+
+
+def _signed(offset: int) -> int:
+    return offset - 0x10000 if offset & 0x8000 else offset
+
+
+def call_sites(words: Sequence[int], address: int | None = None) -> list[tuple[int, frozenset[int]]]:
+    """(target, argument registers the original sets for it, delay slot included) for each `jal`.
+
+    Two views joined: the straight-line window (it starts after the previous call, at a branch target or after a
+    jump) and the dataflow of `flow_sites` (set on every path since the previous call, branches followed)."""
+    flow = flow_sites(words, address)
     sites = []
     window: set[int] = set()
     targets = _branch_targets(words)
@@ -190,7 +259,7 @@ def call_sites(words: Sequence[int]) -> list[tuple[int, frozenset[int]]]:
         if word >> 26 == 0x03:
             if i + 1 < len(words):
                 window.update(reads_writes(words[i + 1])[1])
-            sites.append((_target(word), frozenset(x for x in window if x in ARGS)))
+            sites.append((_target(word), frozenset(x for x in window if x in ARGS) | flow.get(i, frozenset())))
             window = set()
             i += 2
             continue
@@ -360,7 +429,7 @@ def missing_arguments(address: int, body: str, words_of: WordsOf, memo: dict[int
     c_counts: dict[int, list[int]] = {}
     for _, target, count in c_calls(body, helpers):
         c_counts.setdefault(target, []).append(count)
-    sites = call_sites(words)
+    sites = call_sites(words, address)
     asm_counts = {target: sum(1 for t, _ in sites if t == target) for target, _ in sites}
     seen: dict[int, int] = {}
     assigned = assigned_regs(body)

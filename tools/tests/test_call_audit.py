@@ -245,14 +245,52 @@ def test_family_helpers_are_not_calls_without_arguments():
     assert ca.c_calls("call_x(rt, ctx, 0x08900000u, {1u});", ca.call_helpers(source)) == [("call_x", 0x08900000, 1)]
 
 
-def test_the_window_restarts_at_a_branch_target_and_after_a_jump():
+def test_a_register_set_before_a_branch_reaches_the_call_on_every_path():
     t1 = 0x08900000
-    beq_back = (0x04 << 26) | 1                             # beq zero, zero, +1 (unconditional, ends the block)
-    words = [addiu(A1, S0, 8), beq_back, NOP, addiu(A2, 0, 1), jal(t1), NOP]
-    assert ca.call_sites(words) == [(t1, frozenset({A2}))]  # a1 was set on another path
-    bne = (0x05 << 26) | (A0 << 21) | 1                     # bne a0, zero, +1 -> index 3 is a branch target
+    b = (0x04 << 26) | 1                                    # beq zero, zero, +1: the only way to index 3
+    words = [addiu(A1, S0, 8), b, NOP, addiu(A2, 0, 1), jal(t1), NOP]
+    assert ca.call_sites(words) == [(t1, frozenset({A1, A2}))]
+    bne = (0x05 << 26) | (A0 << 21) | 1                     # bne a0, zero, +1: both ways set a1
     words = [addiu(A1, S0, 8), bne, NOP, addiu(A2, 0, 1), jal(t1), NOP]
+    assert ca.call_sites(words) == [(t1, frozenset({A1, A2}))]
+
+
+def test_the_shape_of_0x089AB6D8_a0_before_the_branch_and_a1_in_its_delay_slot():
+    t1, t2 = 0x08900000, 0x08900100
+    bnez_v0 = (0x05 << 26) | (V0 << 21) | 5                 # bnez v0, +5 -> index 7
+    words = [addu(A0, S1, 0), bnez_v0, addu(A1, 29, 0),     # a0 = self; a1 = sp in the delay slot (both paths)
+             jal(t1), addu(A0, S1, 0), JR_RA, NOP,          # not taken: t1(self, sp)
+             jal(t2), NOP, JR_RA, NOP]                      # taken: t2(self, sp)
+    assert ca.call_sites(words) == [(t1, frozenset({A0, A1})), (t2, frozenset({A0, A1}))]
+
+
+def test_a_register_set_on_one_path_only_is_not_counted_at_the_join():
+    t1 = 0x08900000
+    bne = (0x05 << 26) | (A0 << 21) | 2                     # bne a0, zero, +2 -> index 3 (skips the a1 write)
+    words = [bne, NOP, addiu(A1, S0, 8), addiu(A2, 0, 1), jal(t1), NOP]
     assert ca.call_sites(words) == [(t1, frozenset({A2}))]
+
+
+def test_a_likely_branch_delay_slot_runs_only_when_taken():
+    t1 = 0x08900000
+    beql = (0x14 << 26) | (V0 << 21) | 1                    # beql v0, zero, +1 -> index 2; not taken skips index 1
+    words = [beql, addiu(A1, S0, 8), jal(t1), NOP]
+    assert ca.call_sites(words) == [(t1, frozenset())]
+
+
+def test_a_jump_inside_the_function_carries_its_registers_to_the_target():
+    t1 = 0x08900000
+    here = 0x08900200                                                  # above the load base, as every function
+    words = [addiu(A1, S0, 8), j(here + 16), NOP, NOP, jal(t1), NOP]   # j to its own 5th word
+    assert ca.call_sites(words, here) == [(t1, frozenset({A1}))]
+    assert ca.call_sites(words) == [(t1, frozenset())]                     # no address: the jump is a tail call
+
+
+def test_an_argument_set_before_a_branch_and_omitted_by_the_c_is_reported():
+    bnez_v0 = (0x05 << 26) | (V0 << 21) | 3                 # bnez v0, +3 -> index 5
+    words = [addu(A0, S1, 0), bnez_v0, addu(A1, 29, 0), JR_RA, NOP, jal(TARGET), NOP, JR_RA, NOP]
+    assert ca.missing_arguments(CALLER, "call(rt, ctx, 0x08900000u, {});", _funcs(words)) == [
+        (TARGET, "a0", 0), (TARGET, "a1", 0)]
 
 
 def test_a_spill_of_an_argument_to_the_stack_is_not_a_use():
