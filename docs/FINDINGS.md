@@ -3721,3 +3721,18 @@ Over main the expansion found one more real omission, older than the proofs: 0x0
 0x08BF9B6C without its `a2` (the range end), at two sites; both pass it now. The 244 other functions of batch 5 are clean.
 
 Found: 2026-12-05 · tools/call_audit.py
+
+## call_audit missed arguments set before a branch to the call (2026-12-05)
+
+Batch 5's second verdict (PR #1401) mismatched 0x089AB6D8 in every synthetic scene: it called 0x089A6A68 with no
+arguments, where the original sets `a0 = self` before a `bnez` and `a1 = sp` in its delay slot, then branches to the
+`jal`. `tools.call_audit` restarted its window at every branch target, so a register set before the branch never
+counted. `call_sites` now joins that window with a must-dataflow over the function (`flow_sites`): a register counts at
+a `jal` when every path since the previous call writes it, delay slots included (a branch-likely's only when taken), and
+a `j` inside the function is followed. A register set on one path only still does not count.
+
+Over batch 5 it found three more (0x088DF180, 0x08A9C594, 0x089B8C18: an index, a stack buffer and a list node), over
+batch 6 one (the `optional_value_test` helper's 0x08A2AA84 call without its `a1 = 0`), over main 23 new hits.
+tools.equiv proved all of them: an omitted argument is invisible to it (entry above).
+
+Found: 2026-12-05 · tools/call_audit.py
