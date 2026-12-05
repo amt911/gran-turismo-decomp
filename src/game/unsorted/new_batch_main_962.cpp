@@ -231,7 +231,7 @@ void func_08B5DF40(Runtime &rt, AllegrexContext &ctx) {
     put(rt, 0x08D6E120u, word(rt, pointer));
     ctx.gpr[17] = frame.at(4u);
     call(rt, ctx, 0x08B5C4B0u, {frame.at(4u), pointer});
-    if (call(rt, ctx, 0x08C73E84u, {frame.at(4u), 0x08CB57CCu}).v0 != 0u) call(rt, ctx, 0x08B79794u, {0u});
+    if (call(rt, ctx, 0x08C73E84u, {frame.at(4u), 0x08CB57CCu}).v0 != 0u) call(rt, ctx, 0x08B79794u, {0u, word(rt, frame.at(4u))});
     const u32 object = word(rt, frame.at(4u));
     ctx.gpr[16] = object - 0xCu;
     if (object - 0xCu != 0x08D77498u) {

@@ -707,7 +707,7 @@ void func_08AEBCB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     ctx.gpr[2] = word(rt, self);
     if (ctx.gpr[2] != 0u) {
-        call(rt, ctx, 0x08C7A9D8u, {word(rt, self + 0xCu)});
+        call(rt, ctx, 0x08C7A9D8u, {word(rt, self + 0xCu), 0u});
         call(rt, ctx, 0x08C7AAA0u, {word(rt, self + 0xCu), 0u});
         put(rt, self + 0xCu, 0xFFFFFFFFu);
         call(rt, ctx, 0x08AD85C8u, {word(rt, self + 0x20u), 0u});

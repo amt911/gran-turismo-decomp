@@ -134,7 +134,7 @@ void func_08AAEE04(Runtime &rt, AllegrexContext &ctx) {
                 (void)call(rt, ctx, 0x08AAE214u, {temp, s1 + 0x14u});
                 u32 node = word(rt, s6 + 4u);
                 if (node == word(rt, s6 + 8u)) {
-                    (void)call(rt, ctx, 0x08C356C8u, {s6, word(rt, s3 + 0x40u)});
+                    (void)call(rt, ctx, 0x08C356C8u, {s6, word(rt, s3 + 0x40u), word_slot});
                 } else {
                     put8(rt, sp + 0x54u, 0u);
                     if (node != 0u) {

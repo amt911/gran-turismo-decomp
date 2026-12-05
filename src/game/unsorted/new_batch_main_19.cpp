@@ -420,7 +420,7 @@ void func_08B79E68(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = word(rt, 0x08CE0E60u);
         return;
     }
-    call(rt, ctx, 0x08C7A888u, {});
+    const u32 flags = call(rt, ctx, 0x08C7A888u, {});
     const u32 key = word(rt, object + 0x37Cu);
     const u32 adjust = static_cast<s32>(key) < 0 ? 31u : 0u;  // the asm's signed `key % 32`
     const u32 offset = (((key + adjust) & 0x1Fu) - adjust) << 2;
@@ -428,14 +428,14 @@ void func_08B79E68(Runtime &rt, AllegrexContext &ctx) {
     for (;;) {
         const u32 at = offset + chain;
         if (key == word(rt, at + 0x84u)) {
-            call(rt, ctx, 0x08C7A8A8u, {});
+            call(rt, ctx, 0x08C7A8A8u, {flags});
             ctx.gpr[2] = word(rt, at + 4u);
             return;
         }
         chain = word(rt, chain);
         if (chain == 0u) break;
     }
-    call(rt, ctx, 0x08C7A8A8u, {});
+    call(rt, ctx, 0x08C7A8A8u, {flags});
     call(rt, ctx, 0x08C7A960u, {0x08CB5EBCu, 0x08C96E90u});
     ctx.gpr[2] = word(rt, 0x08CE0E60u);
 }

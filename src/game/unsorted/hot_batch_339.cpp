@@ -107,7 +107,8 @@ void func_08AE2088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (flag != 0u && signed_half_at(rt, entry + 0x12u) >= 0) {
             const u32 name = word(rt, entry + 0x94u);
             if (name != 0u && static_cast<std::int8_t>(byte_at(rt, name)) != 0)
-                set_half(rt, entry + 0x28u, call(rt, ctx, 0x08ADD800u));
+                set_half(rt, entry + 0x28u,
+                         call(rt, ctx, 0x08ADD800u, {static_cast<u32>(signed_half_at(rt, entry + 0x12u)), name}));
         }
         call(rt, ctx, 0x08ADDF88u, {entry, 1u});
     }
