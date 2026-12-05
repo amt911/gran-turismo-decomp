@@ -24,6 +24,7 @@ from tools.equiv.extract import extract_function, find_unit, register_jumps_are_
 from tools.equiv.harness import KINDS, ReturnKind, make_harness
 from tools.equiv.run import Verdict, check
 from tools.family_members import TextImage
+from tools.import_stubs import stub_range
 from tools.progress import LOAD_BASE, load_functions, registered_addresses
 
 MACRO_DEFINITION = re.compile(
@@ -156,6 +157,21 @@ def _text_image(elf: Path) -> TextImage:
     return TextImage.from_elf(elf.read_bytes())
 
 
+def is_import_stub(repo: Path, address: int) -> bool:
+    """Whether `address` lies in `.sceStub.text` of REPO/extracted/EBOOT.elf: `jr $ra; nop` on disk, the HLE import at
+    run time, so never a decompilation target (tools.import_stubs). Without the ELF, no."""
+    elf = repo / "extracted" / "EBOOT.elf"
+    if not elf.is_file():
+        return False
+    start, end = _stub_range(elf)
+    return start <= address < end
+
+
+@functools.lru_cache(maxsize=2)
+def _stub_range(elf: Path) -> tuple[int, int]:
+    return stub_range(elf.read_bytes())
+
+
 def register_tail_calls_of(repo: Path, address: int, size: int) -> bool:
     """Whether the function's register jumps (`jr` not via $ra) are tail calls, read from its asm in
     REPO/extracted/EBOOT.elf (register_jumps_are_tail_calls); without the ELF, no (they stay unsupported)."""
@@ -171,6 +187,9 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
           previous: dict | None = None) -> Verdict:
     """The verdict for one function. `previous` (a recorded verdict, --resume) is returned as is when it decided the
     same sources: the reduced decompiled file, the extracted original, the harness and the verification headers."""
+    if is_import_stub(repo, address):
+        return Verdict("UNKNOWN", unwind=unwind, reason="unsupported: import stub (.sceStub.text), the HLE import at run "
+                       "time: not a decompilation target")
     try:
         path, symbol, namespace, kind = locate(address, repo, file)
     except LookupError as error:
