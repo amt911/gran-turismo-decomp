@@ -3736,3 +3736,27 @@ batch 6 one (the `optional_value_test` helper's 0x08A2AA84 call without its `a1 
 tools.equiv proved all of them: an omitted argument is invisible to it (entry above).
 
 Found: 2026-12-05 · tools/call_audit.py
+
+## tools.equiv: the solver's NaN bits are free per evaluation, so a float that only passed through was DIFFERENT (2026-12-07)
+
+Five repair sessions left their draft unchanged (08B7B2E4, 0889A01C, 08927B84, 0889968C, 08B56960): "the C already
+matches the asm, the proof model must be wrong". They were right. The tool said `equiv: memory at exit` / `memory at
+call` for functions that store a callee's `$f0`, save `f20`-`f31` (a setjmp), or copy a VFPU quad.
+
+**Cause (reproduced).** ESBMC's float theory has one NaN and leaves its bits free per evaluation: with
+`x = nondet_float()`, `bit_cast<uint32_t>(x) == bit_cast<uint32_t>(f(x))` fails (`0xFFFFFFFE` against `0xFFFFFFFF`, both
+NaN patterns) and so does the same `x + y` evaluated twice; only the identical SSA term gives the same bits. The harness
+makes the callee's `$f0` one nondet float and each run copies it into its own context, so the two `bit_cast`s of the same
+value are different terms. `same_float` papered over it for registers (two NaNs equal, which also hid real payload
+differences); memory words have no such clause.
+
+**Fix.** `--fp2bv` on every run (floats as bit vectors: a NaN keeps its bits through copies; `-x` and `fabs` are
+exact), `same_float` compares bits, and a PROVEN of a float program must pass the hazard run (`--nan-check`, plus the
+header's check on sqrt/rounding/min/max arguments): a NaN that can reach a float operation is UNKNOWN, because the
+model's NaN for an operation is not the hardware's (`x + y` equals `y + x` in the model). The five functions are PROVEN
+in 10-33 s (they were DIFFERENT after 40 s). Spec: "Floats and NaN payloads".
+
+**Cost.** A function that computes on symbolic floats is no longer PROVEN on the model alone (UNKNOWN: its input can be
+a NaN). Before, its float result registers compared NaNs as equal, so such a proof ignored the payload.
+
+Found: 2026-12-07 · tools/equiv/run.py, tools/equiv/harness.py, tools/equiv/include/psprecomp/runtime.hpp

@@ -182,6 +182,15 @@ def register_tail_calls_of(repo: Path, address: int, size: int) -> bool:
     return register_jumps_are_tail_calls(words, relocs, address)
 
 
+FLOAT_USE = re.compile(r"\b(?:fpr|vfpu\w*|fcr31|float|double|float_at|put_float|psp_\w+)\b")
+
+
+def uses_float_operations(original: str, decompiled: str) -> bool:
+    """Whether either side may compute with floats (an FPU/VFPU register, a float type or a float helper): then a proof
+    needs the NaN hazard run (tools.equiv.run). Integer-only code never reaches a float operation."""
+    return bool(FLOAT_USE.search(original) or FLOAT_USE.search(decompiled))
+
+
 def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
           sabotage: bool, why: bool = False, complete: bool = True, slice_name: str = "gt-heavy.slice",
           previous: dict | None = None) -> Verdict:
@@ -220,7 +229,8 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     program = f'#include "{decompiled}"\n' + original.code + harness
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
     verdict = check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
-                    complete=complete, slice_name=slice_name)
+                    complete=complete, slice_name=slice_name,
+                    float_operations=uses_float_operations(original.code, reduced))
     verdict.digest = digest
     return verdict
 

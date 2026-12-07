@@ -29,6 +29,11 @@ elif mode == "parse_error":
 elif mode == "crash":
     print("ERROR: uncaught exception [bitwuzla]: invalid call")
     sys.exit(70)
+elif mode == "nan_hazard":  # proves, twins fail, but a float operation can see a NaN (the --nan-check run)
+    if twin or "--nan-check" in args:
+        print(FAILURE)
+        sys.exit(1)
+    print(SUCCESS)
 elif mode == "different":
     bounds = {a.split("=")[0]: int(a.split("=")[1]) for a in args if a.startswith(("-DEQUIV_ONLY_LO=", "-DEQUIV_ONLY_HI="))}
     failing = int(os.environ.get("FAKE_FAILING_ID", "2"))

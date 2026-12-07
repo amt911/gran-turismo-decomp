@@ -103,7 +103,42 @@ no-op `decomp_registry.hpp` (the registration macros). The helpers each file def
   if not, the result is **PROVEN (bounded, N)** and the report says so. Both count as verified; the report and the
   evidence keep the distinction.
 - Per-function timeout (default 300 s) → UNKNOWN.
-- FPU: both sides use host IEEE float operations; the model checker reasons about them bit-precisely.
+- FPU: both sides use host IEEE float operations; the model checker reasons about them bit-precisely. NaN payloads need
+  the rules in "Floats and NaN payloads" below.
+
+### Floats and NaN payloads (2026-12-07)
+
+The gate compares float registers and memory by **bits**, and the hardware is deterministic: an operation on the same
+operand bits returns the same result bits. ESBMC's default float theory (SMT floating point) has **one** NaN and leaves
+its bits free **per evaluation**: `bit_cast<u32>(x)` of a NaN `x` returns a different word for each copy of `x` (two
+SSA symbols that are equal as floats), so a float that only passed through, a callee's `$f0` stored to memory in both
+runs, a setjmp's `f20-f31`, a VFPU register copied with `lv.q`/`sv.q`, came out DIFFERENT ("equiv: memory at exit",
+"memory at call") although both runs wrote the same bits. Repair sessions blamed the tool (right) and left the drafts
+unchanged. Rules now:
+
+1. **Floats are bit vectors** (`--fp2bv` on every run). A NaN keeps its bits through copies, `bit_cast`, negation and
+   `fabs`, as on the hardware; a pass-through is exact. The solver is also faster on these (10-30 s against 40 s to a
+   timeout).
+2. **`same_float` compares bits**, with no "two NaNs are equal" clause: payload and sign count, as in the gate.
+3. **A NaN that can reach a float operation is never PROVEN.** An operation on a NaN returns the *model's* NaN (a
+   canonical one), not the hardware's (x86: the first NaN operand, quieted; the default NaN of an invalid operation is
+   `0xFFC00000`), so `x + y` against `y + x` is equal in the model and differs on hardware. After the twins, a PROVEN
+   of a program that may compute with floats runs the **hazard run**: `--nan-check` (ESBMC asserts that `+ - * /` and
+   fma never produce a NaN) with `-DEQUIV_NAN_HAZARD` (the header asserts the same for the arguments of `sqrt`,
+   `floor`, `ceil`, `trunc`, `round`, `rint`, `nearbyint`, `fmin`, `fmax`, `fmod`, which ESBMC does not instrument). If
+   a NaN can reach one, the verdict is **UNKNOWN** (reason "a NaN can reach a float operation ..."), never PROVEN: the
+   check is sound, and the cost is that arithmetic on a symbolic float input (any input can be a NaN) is not proven.
+   A function that only moves floats, which is the case behind the false DIFFERENTs, is hazard-free.
+4. Considered and rejected: canonicalising every NaN or comparing floats by value (both hide payload and sign
+   differences the gate sees, FINDINGS "func_08945F6C"); a fresh nondet NaN per evaluation (the old behaviour: sound but
+   it rejects pass-through); assuming no NaN inputs (an unsound class of inputs: the gate injects NaNs). Completeness
+   for arithmetic needs a float type that carries the hardware's payload rules per operation (a deterministic function
+   of operation and operand bits, shared by both runs); the code uses the builtin `float` and the real
+   `AllegrexContext`, so it is a rewrite of both, left open.
+5. Callee-saved FPR saves (`swc1 f20-f31` in the prologue) stay ordinary memory: both runs store the same bits, which
+   are now exact, and the proofs of 08927B84 and 08B7B2E4 hold. Not compared at exit: `f20-f31` after the return (a
+   draft that clobbers one and does not restore it is not seen); treating the saves as spill slots and comparing the
+   registers at exit is the follow-up.
 
 ### Evidence and integration
 

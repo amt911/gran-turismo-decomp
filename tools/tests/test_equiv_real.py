@@ -69,3 +69,37 @@ def test_v0_difference_no_route_reaches_is_found():
 def test_unsupported_function_is_unknown():
     data = verdict(UNSUPPORTED)
     assert data["verdict"] == "UNKNOWN" and "register jump" in data["reason"]
+
+
+# A float that only passes through (a callee's $f0 stored to memory): the model's NaN bits used to be free per
+# evaluation, so two copies of one NaN made this DIFFERENT ("equiv: memory at exit"). Fixture: hand-written C, no game
+# bytes (the original is 0889A01C in the user's recompiled output).
+FLOAT_PASS_THROUGH = "0889A01C"
+FLOAT_FIXTURE = REPO / "tools" / "tests" / "fixtures" / "equiv" / "decomp_float_store.cpp"
+
+
+def test_float_pass_through_is_proven_and_the_sabotage_is_different(tmp_path):
+    assert verdict(FLOAT_PASS_THROUGH, "--file", str(FLOAT_FIXTURE), "--timeout", PROOF_TIMEOUT)["verdict"] == "PROVEN"
+    data = verdict(FLOAT_PASS_THROUGH, "--file", str(FLOAT_FIXTURE), "--sabotage", "--why")
+    assert (data["verdict"], data["reason"]) == ("DIFFERENT", "equiv: gpr 16")
+
+
+@pytest.mark.parametrize("stored", ["-ctx.fpr[0]", "ctx.fpr[0] + 0.0f", "std::fabs(ctx.fpr[0])"])
+def test_float_changed_on_the_way_is_not_proven(tmp_path, stored):
+    # negation and fabs change the sign bit of every value, a NaN included; `+ 0.0f` quiets a signalling NaN and turns
+    # -0 into +0. None of them may come out PROVEN.
+    changed = tmp_path / "decomp_float_store.cpp"
+    changed.write_text(FLOAT_FIXTURE.read_text().replace("put_float(rt, ctx.gpr[16], ctx.fpr[0]);",
+                                                         f"put_float(rt, ctx.gpr[16], {stored});"))
+    data = verdict(FLOAT_PASS_THROUGH, "--file", str(changed), "--why")
+    assert data["verdict"] in ("DIFFERENT", "UNKNOWN"), data
+
+
+def test_an_operation_a_nan_can_reach_is_never_proven(tmp_path):
+    # `f0 * 1.0f` is the identity on every number, but on a NaN the hardware returns the operand quieted (the model's
+    # NaN differs from the pass-through's bits: DIFFERENT) and a NaN equal in the model would be UNKNOWN (hazard run).
+    changed = tmp_path / "decomp_float_store.cpp"
+    changed.write_text(FLOAT_FIXTURE.read_text().replace("put_float(rt, ctx.gpr[16], ctx.fpr[0]);",
+                                                         "put_float(rt, ctx.gpr[16], ctx.fpr[0] * 1.0f);"))
+    data = verdict(FLOAT_PASS_THROUGH, "--file", str(changed), "--why")
+    assert data["verdict"] in ("DIFFERENT", "UNKNOWN"), data
