@@ -153,13 +153,31 @@ no-op `decomp_registry.hpp` (the registration macros). The helpers each file def
    below the entry sp counts.
 4. **Recompiler constructs.**
    - `aot_load*`/`aot_store*`, chained direct calls and local dispatch are rewritten by the extractor.
-   - A jump table whose targets lie inside F becomes a `switch` (not implemented yet: until read-only data is modelled,
-     a jump table is UNKNOWN).
+   - A jump table (added 2026-12-07): the table's words come from the ELF's read-only sections (`tools/equiv/tables.py`:
+     the run of R_MIPS_32-relocated words at each address the function's own relocated `lui`/`addiu`/load pairs
+     build, kept when at least half of its entries point inside the function). Both runs read those words as
+     constants (`equiv_rodata`, a hook of `Ram::read_word` in every epoch: `.rodata` is what RAM holds at start and
+     the game never writes it), so a decompiled side that reads the table from memory and one that switches on the
+     index both compare with the original's own load. The `jr` is a dispatch over the table's distinct targets: a
+     label of F is a `goto`, an address outside F a tail call. A target that is none of them (the index left the
+     table, where memory is arbitrary) fails the equality `equiv: jump table`, so a proof also shows the index
+     stays in the table; a DIFFERENT that vanishes when those lookups are pruned (`-DEQUIV_NO_TABLE_FAIL`) is
+     reported UNKNOWN (the original indexes past its table only when a call that never returns, an assert, does
+     return). A table in writable data is no table (a pointer variable may change).
+   - A function that runs past the end of its generated unit continues in the next unit; `functions.tsv` entries that
+     overlap (a size reaching into the next function) end at the next function's start.
+   - A `j`/`goto` to an address outside F is a tail call there (any address, not only a function start: the decompiled
+     side writes `tail_call(ctx, ADDR, ...)` for a jump into another function's middle too); a call whose return
+     address lies outside F (the callee returns into the next function: a call that never returns, a fall-through)
+     is the call, then a tail call there. A DIFFERENT verdict on a function with such a call is reported UNKNOWN: the
+     difference may be only that the original's callee does return.
    - A register jump (`jr` not via ra, no return address set) whose target the asm shows is read from memory through
      no relocated address (a vtable slot, an object's field) or passed in (a0-a3) is a tail call to that dynamic
      target: the call, then exit, assuming the target word-aligned as every code address is (added 2026-12-04: 82 of
-     the 83 undecompiled functions with a register jump are such virtual tail calls). Any other register jump is
-     UNKNOWN.
+     the 83 undecompiled functions with a register jump are such virtual tail calls). When the target is chosen on two
+     paths or an `if` lies between its load and the jump, every write of the register (and of what its address is
+     computed from) must be such a load, a move or an incoming argument (a0-a3, t0-t3); a relocated value or a
+     constant among them makes it a table. Any other register jump is UNKNOWN.
    - An indirect call (`jalr`) with a symbolic target goes through the oracle keyed by the target value. Both runs must
      compute the same target.
    - Imports and HLE stubs are ordinary calls.

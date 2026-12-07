@@ -312,3 +312,52 @@ def test_a_relative_recomp_path_still_includes_the_decompiled_file(repo, monkeyp
     main(["0x0B002000", "--repo", ".", "--recomp", "recomp"])
     included = Path(fake_check.program.splitlines()[0].split('"')[1])
     assert included.is_absolute() and included.is_file()
+
+
+FALL = """#include "decomp_registry.hpp"
+namespace gt::game::fixture_fall {
+void func_0B00F000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; (void)ctx; }
+}  // namespace gt::game::fixture_fall
+GT_DECOMP(0x0B00F000u, gt::game::fixture_fall::func_0B00F000, gt::ReturnKind::Word);
+"""
+
+
+def _falling_repo(repo):
+    (repo / "src" / "game" / "fixture" / "fall.cpp").write_text(FALL)
+    tsv = repo / "recomp" / "analysis" / "functions.tsv"
+    tsv.write_text(tsv.read_text() + f"{0x0B00F000 - LOAD_BASE:x}\t8\n")
+
+
+def test_a_call_into_the_next_function_is_a_call_then_a_tail_call(repo, monkeypatch):
+    _falling_repo(repo)
+    monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
+    assert main(["0x0B00F000", "--repo", str(repo)]) == 0
+    assert "equiv_orig_call(rt, ctx, 0x0B000100u); equiv_orig_call(rt, ctx, 0x0B00F008u); return;" in fake_check.program
+
+
+def test_a_difference_where_the_original_falls_into_the_next_function_is_not_reported_as_one(repo, monkeypatch):
+    # the callee may never return (a throw): the model's second call then never happens in the original either
+    _falling_repo(repo)
+    monkeypatch.setattr(cli, "check", fake_check("DIFFERENT"))
+    assert main(["0x0B00F000", "--repo", str(repo)]) == 2
+    record = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B00F000.json").read_text())
+    assert record["verdict"] == "UNKNOWN" and "0B00F008" in record["reason"] and "equiv: v0" in record["reason"]
+
+
+def test_function_end_stops_at_a_function_that_starts_inside_it():
+    functions = {0x08864A74: 128, 0x08864AC8: 152, 0x08865000: 8}
+    assert cli.function_end(functions, 0x08864A74) == 0x08864AC8
+    assert cli.function_end(functions, 0x08864AC8) == 0x08864AC8 + 152
+    assert cli.function_end({0x1000: 8}, 0x1000) == 0x1008
+
+
+def test_later_units_are_the_following_generated_files(tmp_path):
+    for number in (1, 2, 3):
+        (tmp_path / f"generated_unit_{number:04d}.cpp").write_text(f"unit {number}")
+    assert cli.later_units(tmp_path, tmp_path / "generated_unit_0001.cpp") == ["unit 2", "unit 3"]
+    assert cli.later_units(tmp_path, tmp_path / "generated_unit_0003.cpp") == []
+    assert cli.later_units(tmp_path, tmp_path / "other.cpp") == []
+
+
+def test_without_the_elf_there_are_no_jump_tables(tmp_path):
+    assert cli.jump_tables_of(tmp_path, 0x08900000, 16) == {}

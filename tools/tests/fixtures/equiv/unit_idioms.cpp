@@ -210,6 +210,10 @@ L_0B009000:
     ctx.gpr[2] = (ctx.gpr[2] + static_cast<std::uint32_t>(1));
 L_0B009004:
     ctx.gpr[2] = (ctx.gpr[2] + static_cast<std::uint32_t>(2));
+L_0B00F000:
+    ctx.gpr[31] = (0x0B00F008u);
+    ctx.pc = 0x0B000100u;
+    return;
 }
 void recomp_unit_9999(Runtime &rt, AllegrexContext &ctx) {
     auto aot_mem = rt.memory().aot_fast_view();
