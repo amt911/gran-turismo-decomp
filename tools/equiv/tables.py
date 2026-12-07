@@ -69,9 +69,10 @@ class Rodata:
 
 
 def function_tables(rodata: Rodata, words: Sequence[int], relocs: Mapping[int, int], address: int) -> dict[int, int]:
-    """Every jump table the function's relocated address pairs point at (runtime address -> pointed-at address): a run
-    of code pointers with a target inside the function. Tables whose targets all lie elsewhere (a vtable a constructor
-    stores) are no switch of this function."""
+    """Every jump table the function's relocated address pairs point at (runtime address -> pointed-at address): the
+    run of code pointers that point inside the function (past its entry), cut at the first one that does not (the run
+    goes on into the next table's data). Tables whose targets lie elsewhere (a vtable a constructor stores) are no
+    switch of this function."""
     high: dict[int, int] = {}
     tables: dict[int, int] = {}
     for index, word in enumerate(words):
@@ -85,8 +86,10 @@ def function_tables(rodata: Rodata, words: Sequence[int], relocs: Mapping[int, i
         elif kind == R_MIPS_LO16 and instruction.readsRs() and instruction.rs.value in high:
             low = word & 0xFFFF
             low -= 0x10000 if low >= 0x8000 else 0
-            run = rodata.table((high[instruction.rs.value] + low) & 0xFFFFFFFF)
-            inside = sum(address < target < address + 4 * len(words) for target in run.values())
-            if run and 2 * inside >= len(run):
-                tables.update(run)
+            run = {}
+            for word_address, target in rodata.table((high[instruction.rs.value] + low) & 0xFFFFFFFF).items():
+                if not address < target < address + 4 * len(words):
+                    break  # a switch's cases are labels of its function: what follows is another table's data
+                run[word_address] = target
+            tables.update(run)
     return tables

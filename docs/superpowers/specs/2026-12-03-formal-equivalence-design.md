@@ -155,7 +155,7 @@ no-op `decomp_registry.hpp` (the registration macros). The helpers each file def
    - `aot_load*`/`aot_store*`, chained direct calls and local dispatch are rewritten by the extractor.
    - A jump table (added 2026-12-07): the table's words come from the ELF's read-only sections (`tools/equiv/tables.py`:
      the run of R_MIPS_32-relocated words at each address the function's own relocated `lui`/`addiu`/load pairs
-     build, kept when at least half of its entries point inside the function). Both runs read those words as
+     build, cut at the first entry that does not point inside the function). Both runs read those words as
      constants (`equiv_rodata`, a hook of `Ram::read_word` in every epoch: `.rodata` is what RAM holds at start and
      the game never writes it), so a decompiled side that reads the table from memory and one that switches on the
      index both compare with the original's own load. The `jr` is a dispatch over the table's distinct targets: a

@@ -80,7 +80,7 @@ def _addiu(register: int, source: int, low: int) -> int:
 def test_function_tables_follow_the_relocated_address_pairs_of_the_function():
     # lui v1, %hi(TABLE); addiu v1, v1, %lo(TABLE): the address the pair builds is the table's
     rodata = Rodata.from_elf(ELF)
-    words = [_lui(3, 0), _addiu(3, 3, TABLE_AT), 0]
+    words = [_lui(3, 0), _addiu(3, 3, TABLE_AT)] + [0] * 14
     base = LOAD_BASE + 0x100 - 8  # the function whose range holds the pointed-at addresses 0x100 + LOAD_BASE (twice) and 0x120
     tables = function_tables(rodata, words, {0: R_MIPS_HI16, 1: R_MIPS_LO16}, base)
     assert set(tables.values()) == {0x100 + LOAD_BASE, 0x120 + LOAD_BASE}
@@ -99,3 +99,11 @@ def test_an_unrelocated_pair_is_no_table():
 def test_a_pair_that_points_at_writable_data_finds_no_table():
     words = [_lui(3, 0), _addiu(3, 3, 0x2000), 0]
     assert function_tables(Rodata.from_elf(ELF), words, {0: R_MIPS_HI16, 1: R_MIPS_LO16}, 0x08900000) == {}
+
+
+def test_a_run_is_cut_where_its_pointers_leave_the_function():
+    # the words point at 0x100, 0x120, 0x100 (+ load base): the function holds only the first, so the run stops after it
+    words = [_lui(3, 0), _addiu(3, 3, TABLE_AT), 0]
+    base = LOAD_BASE + 0x100 - 8
+    tables = function_tables(Rodata.from_elf(ELF), words, {0: R_MIPS_HI16, 1: R_MIPS_LO16}, base)
+    assert tables == {TABLE_AT + LOAD_BASE: 0x100 + LOAD_BASE}
