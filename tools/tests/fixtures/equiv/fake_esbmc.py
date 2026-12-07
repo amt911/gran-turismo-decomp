@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A stand-in for ESBMC in test_equiv_run.py. FAKE_ESBMC picks the behaviour; the arguments say which run it is."""
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -59,6 +60,26 @@ elif mode == "spin":  # burns CPU forever
         pass
 elif mode == "vacuous":
     print(SUCCESS)
+elif mode in ("oom", "oom_vacuous"):  # the solver runs out of memory on more than FAKE_OOM_WIDTH checks at once
+    bounds = {a.split("=")[0]: int(a.split("=")[1]) for a in args if a.startswith(("-DEQUIV_ONLY_LO=", "-DEQUIV_ONLY_HI="))}
+    width = bounds["-DEQUIV_ONLY_HI"] - bounds["-DEQUIV_ONLY_LO"] if bounds else 1 << 30
+    print("Generated 120 VCC(s), 118 remaining after simplification\nEncoding remaining VCC(s) using bit-vector/"
+          "floating-point arithmetic\nSolving with solver Bitwuzla 0.9.0", flush=True)
+    if width > int(os.environ.get("FAKE_OOM_WIDTH", "3")):
+        os.kill(os.getpid(), signal.SIGKILL)
+    failing = int(os.environ.get("FAKE_FAILING_ID", "-1"))
+    sabotage_id = int(os.environ.get("FAKE_SABOTAGE_ID", "6"))
+    inside = lambda n: not bounds or bounds["-DEQUIV_ONLY_LO"] <= n < bounds["-DEQUIV_ONLY_HI"]
+    if mode == "oom" and ("-DEQUIV_REACH" in args or ("-DEQUIV_SABOTAGE" in args and inside(sabotage_id))):
+        print(FAILURE)
+        sys.exit(1)
+    if inside(failing):
+        print(FAILURE)
+        sys.exit(1)
+    print(SUCCESS)
+elif mode == "oom_symex":  # runs out of memory while unwinding, before any check is encoded
+    print("Unwinding loop 42 iteration 7   file h.cpp line 58", flush=True)
+    os.kill(os.getpid(), signal.SIGKILL)
 else:  # equal, bounded
     if twin:
         print(FAILURE)

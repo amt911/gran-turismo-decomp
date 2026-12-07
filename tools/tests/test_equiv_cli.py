@@ -102,7 +102,7 @@ def test_verdict_json_written_with_all_keys(repo, monkeypatch):
     main(["0B002000", "--repo", str(repo), "--unwind", "5"])
     data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B002000.json").read_text())
     assert set(data) == {"address", "verdict", "complete", "unwind", "calls", "tool", "tool_version", "seconds",
-                         "reason", "counterexample", "digest"}
+                         "reason", "counterexample", "digest", "parts"}
     assert (data["address"], data["verdict"], data["complete"], data["unwind"]) == ("0B002000", "PROVEN", True, 5)
 
 
@@ -312,3 +312,12 @@ def test_a_relative_recomp_path_still_includes_the_decompiled_file(repo, monkeyp
     main(["0x0B002000", "--repo", ".", "--recomp", "recomp"])
     included = Path(fake_check.program.splitlines()[0].split('"')[1])
     assert included.is_absolute() and included.is_file()
+
+
+def test_a_split_proof_is_recorded_and_printed_with_its_parts(repo, monkeypatch, capsys):
+    # A proof whose checks were proved apart says so: in the verdict file and on its line.
+    monkeypatch.setattr(cli, "check", lambda *a, **k: Verdict("PROVEN", unwind=8, calls=16, parts=4))
+    assert main(["0B002000", "--repo", str(repo)]) == 0
+    data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B002000.json").read_text())
+    assert data["parts"] == 4
+    assert "PROVEN (bounded, unwind 8, checks proved apart in 4 parts)" in capsys.readouterr().out

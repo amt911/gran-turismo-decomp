@@ -77,6 +77,66 @@ def test_why_bisects_to_the_failed_equality(monkeypatch, tmp_path):
     assert 1 <= len(bisection) <= 4  # ceil(log2(10))
 
 
+def run_split(monkeypatch, tmp_path, mode="oom", **env):
+    monkeypatch.setenv("FAKE_ESBMC", mode)
+    monkeypatch.setenv("FAKE_ESBMC_LOG", str(tmp_path / "calls.log"))
+    for name, value in env.items():
+        monkeypatch.setenv(name, str(value))
+    return check("int main() {\n" + CHECKS + "}\n", [FIXTURES], FAKE, workdir=tmp_path, slice_name=None)
+
+
+def test_out_of_memory_in_the_solver_is_proved_check_by_check(monkeypatch, tmp_path):
+    # The whole proof runs out of memory after symbolic execution; ranges of at most 3 of the 10 checks fit.
+    verdict = run_split(monkeypatch, tmp_path)
+    assert verdict.verdict == "PROVEN", verdict.reason
+    assert verdict.parts == 4 and not verdict.complete  # [0,2) [2,5) [5,7) [7,10): halving, bounded only
+    ranges = [line for line in calls(tmp_path) if "-DEQUIV_ONLY_LO=" in line and "-DEQUIV_REACH" not in line
+              and "-DEQUIV_SABOTAGE" not in line]
+    proved = {(line.split("-DEQUIV_ONLY_LO=")[1].split()[0], line.split("-DEQUIV_ONLY_HI=")[1].split()[0])
+              for line in ranges}
+    assert {("0", "2"), ("2", "5"), ("5", "7"), ("7", "10")} <= proved
+
+
+def test_split_proof_still_needs_the_reach_and_sabotage_twins(monkeypatch, tmp_path):
+    verdict = run_split(monkeypatch, tmp_path, mode="oom_vacuous")
+    assert verdict.verdict == "UNKNOWN" and "vacuous" in verdict.reason
+    lines = calls(tmp_path)
+    assert any("-DEQUIV_REACH" in line and "-DEQUIV_ONLY_LO=0 -DEQUIV_ONLY_HI=0" in line for line in lines)
+
+
+def test_split_proof_sabotage_is_caught_by_the_part_that_compares_s0(monkeypatch, tmp_path):
+    monkeypatch.setenv("FAKE_ESBMC", "oom")
+    monkeypatch.setenv("FAKE_ESBMC_LOG", str(tmp_path / "calls.log"))
+    monkeypatch.setenv("FAKE_SABOTAGE_ID", "8")
+    program = "int main() {\n" + CHECKS.replace('"equiv: check 8"', '"equiv: gpr 16"') + "}\n"
+    verdict = check(program, [FIXTURES], FAKE, workdir=tmp_path, slice_name=None)
+    assert verdict.verdict == "PROVEN", verdict.reason
+    sabotage = [line for line in calls(tmp_path) if "-DEQUIV_SABOTAGE" in line]
+    assert len(sabotage) == 1 and "-DEQUIV_ONLY_LO=7 -DEQUIV_ONLY_HI=10" in sabotage[0]
+
+
+def test_split_proof_is_different_when_a_part_fails(monkeypatch, tmp_path):
+    monkeypatch.setenv("FAKE_ESBMC", "oom")
+    monkeypatch.setenv("FAKE_FAILING_ID", "8")
+    monkeypatch.setenv("FAKE_ESBMC_LOG", str(tmp_path / "calls.log"))
+    verdict = check("int main() {\n" + CHECKS + "}\n", [FIXTURES], FAKE, workdir=tmp_path, slice_name=None,
+                    explain=True)
+    assert (verdict.verdict, verdict.reason) == ("DIFFERENT", "equiv: check 8")
+
+
+def test_out_of_memory_while_unwinding_is_not_split(monkeypatch, tmp_path):
+    # Symbolic execution itself ran out of memory: it does not depend on the checks, so parts would too.
+    verdict = run_split(monkeypatch, tmp_path, mode="oom_symex")
+    assert verdict.verdict == "UNKNOWN" and "exit -9" in verdict.reason
+    assert len(calls(tmp_path)) == 1
+
+
+def test_a_single_check_out_of_memory_is_unknown(monkeypatch, tmp_path):
+    verdict = run_split(monkeypatch, tmp_path, FAKE_OOM_WIDTH=0)
+    assert verdict.verdict == "UNKNOWN" and "out of memory" in verdict.reason and "equiv: check 0" in verdict.reason
+    assert len(calls(tmp_path)) <= 6  # depth first: it stops at the first check that does not fit
+
+
 def test_huge_trace_truncated_to_64KiB():
     text = ("State 1 file h.cpp line 1\n  x = 1\n" * 20000 + 'Violated property:\n  file h.cpp line 900\n'
             '  assertion co.gpr[2] == cd.gpr[2] && "equiv: v0"\n\nVERIFICATION FAILED\n')

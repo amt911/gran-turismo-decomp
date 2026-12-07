@@ -216,7 +216,7 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     if previous and previous.get("digest") == digest and previous.get("verdict") in ("PROVEN", "DIFFERENT"):
         return Verdict(previous["verdict"], complete=previous.get("complete", False), unwind=previous.get("unwind", 0),
                        seconds=previous.get("seconds", 0.0), reason=previous.get("reason", ""),
-                       calls=previous.get("calls", 0), digest=digest, resumed=True)
+                       calls=previous.get("calls", 0), digest=digest, resumed=True, parts=previous.get("parts", 0))
     program = f'#include "{decompiled}"\n' + original.code + harness
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
     verdict = check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
@@ -236,11 +236,12 @@ def _record(path: Path, address: int, verdict: Verdict, version: str) -> None:
         "address": f"{address:08X}", "verdict": verdict.verdict, "complete": verdict.complete,
         "unwind": verdict.unwind, "calls": verdict.calls, "tool": "esbmc", "tool_version": version,
         "seconds": verdict.seconds, "reason": verdict.reason, "counterexample": verdict.counterexample,
-        "digest": verdict.digest}, indent=2) + "\n")
+        "digest": verdict.digest, "parts": verdict.parts}, indent=2) + "\n")
 
 
 def _line(address: int, verdict: Verdict) -> str:
-    kind = (" (complete)" if verdict.complete else f" (bounded, unwind {verdict.unwind})") \
+    apart = f", checks proved apart in {verdict.parts} parts" if verdict.parts else ""
+    kind = (" (complete)" if verdict.complete else f" (bounded, unwind {verdict.unwind}{apart})") \
         if verdict.verdict == "PROVEN" else ""
     reason = f": {verdict.reason}" if verdict.reason else ""
     return f"{address:08X} {verdict.verdict}{kind} {verdict.seconds} s{reason}"

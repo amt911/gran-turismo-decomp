@@ -11,6 +11,12 @@ When the end is not reachable (every path pruned by the unwind bound: a loop wit
 tried again with more unwinding and more modelled calls (ESCALATION); the verdict reports the unwind it holds for.
 4. for PROVEN, the complete run: unwinding assertions on and the call bound asserted (`-DEQUIV_COMPLETE`); when it
    passes too, the proof holds for every loop trip count and call count, not only up to the bound.
+When the proof run runs out of memory after symbolic execution (the solver's formula is too big), the numbered checks are
+proved apart instead (`split`): ranges of checks, halved while they still run out of memory. Each part is the same
+program, assumptions and bound; the checks of the other parts are left out, neither asserted nor assumed, so each part
+proves its checks on every path the whole run covers, and the parts together prove at least what the whole run would:
+PROVEN when every part is, DIFFERENT when one fails. The twins run too: the end reached with no check
+on, the s0 sabotage caught by one part. A split proof stays bounded (no complete run).
 """
 from __future__ import annotations
 
@@ -46,6 +52,7 @@ class Verdict:
     calls: int = 0  # the calls the oracle modelled: a bounded proof holds for at most that many
     digest: str = ""  # sha256 of what was proved (tools.equiv.__main__): a verdict is tied to its sources
     resumed: bool = False  # read back from an earlier run (--resume), not run now
+    parts: int = 0  # > 0: the checks were proved apart, in this many parts (the whole run ran out of memory)
 
 
 def _violated(text: str) -> str:
@@ -122,15 +129,32 @@ def _run(command: list[str], timeout: int) -> tuple[str, int, bool]:
         (process.returncode == -signal.SIGKILL and spent >= timeout)
 
 
-def _bisect(program: str, run) -> str:
-    """The failed equality: halve the range of numbered checks (EQUIV_CHECK ids) still able to fail. A failing run
-    is fast (the solver finds a model); a passing one costs about a proof."""
+# Symbolic execution is over once ESBMC counts the verification conditions: a run killed after this line ran out of
+# memory in the solver, where fewer assertions make a smaller formula; one killed before it would run out in every part.
+SOLVER_PHASE = re.compile(r"^Generated \d+ VCC", re.MULTILINE)
+
+
+def _check_messages(program: str) -> dict[int, str]:
+    """The numbered checks (EQUIV_CHECK ids) of a harness and the equality each one names."""
     messages: dict[int, str] = {}
     for number, message in re.findall(r'EQUIV_CHECK\((\d+), .*"(equiv: [^"]*)"\);', program):
         messages.setdefault(int(number), re.sub(r"^(equiv: vfpu(?: control)?) \d+$", r"\1", message))
+    return messages
+
+
+def _out_of_memory(code: int, timed_out: bool) -> bool:
+    """Killed without spending its CPU time: the cgroup's OOM killer (see _run)."""
+    return code == -signal.SIGKILL and not timed_out
+
+
+def _bisect(program: str, run, low: int = 0, high: int | None = None) -> str:
+    """The failed equality: halve the range of numbered checks (EQUIV_CHECK ids) still able to fail, within
+    [low, high) (default: all of them). A failing run is fast (the solver finds a model); a passing one costs about a
+    proof."""
+    messages = _check_messages(program)
     if not messages:
         return ""
-    low, high = 0, max(messages) + 1
+    high = max(messages) + 1 if high is None else high
     while high - low > 1:
         middle = (low + high) // 2
         output, code, timed_out = run(f"-DEQUIV_ONLY_LO={low}", f"-DEQUIV_ONLY_HI={middle}")
@@ -146,7 +170,8 @@ def _bisect(program: str, run) -> str:
 
 def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, timeout: int = 300,
           workdir: Path | None = None, slice_name: str | None = "gt-heavy.slice",
-          defines: list[str] | None = None, explain: bool = False, complete: bool = True) -> Verdict:
+          defines: list[str] | None = None, explain: bool = False, complete: bool = True,
+          split: bool = True) -> Verdict:
     """Verdict for a complete harness program (decompiled source, extracted original, tools.equiv.harness text)."""
     started = time.monotonic()
 
@@ -176,16 +201,62 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
             command = ["systemd-run", "--user", "--scope", "--quiet", f"--slice={slice_name}", "--", *command]
         return _run(command, timeout)
 
+    def different(verdict: Verdict, low: int = 0, high: int | None = None) -> Verdict:
+        if explain:
+            verdict.reason = _bisect(program, run, low, high) or verdict.reason
+        verdict.counterexample = (f"(harness: {source}; python -m tools.equiv ADDRESS --why names the failed "
+                                  "equality, by bisection over the numbered checks)")
+        return verdict
+
+    def only(low: int, high: int) -> tuple[str, str]:
+        return f"-DEQUIV_ONLY_LO={low}", f"-DEQUIV_ONLY_HI={high}"
+
+    def split_proof(messages: dict[int, str]) -> Verdict:
+        """The checks proved apart (module docstring): depth first, halving a range that runs out of memory."""
+        top = max(messages) + 1
+        pending, parts = [(0, top // 2), (top // 2, top)], []
+        while pending:
+            low, high = pending.pop(0)
+            output, code, timed_out = run(*only(low, high))
+            if timed_out:
+                return Verdict("UNKNOWN", reason=f"split proof: checks {low}-{high - 1} timed out after {timeout} s")
+            if _out_of_memory(code, timed_out):
+                if high - low > 1:
+                    pending[:0] = [(low, (low + high) // 2), ((low + high) // 2, high)]
+                    continue
+                return Verdict("UNKNOWN", reason=f"split proof: out of memory on one check ({messages.get(low, low)})")
+            part = parse_output(output, code, False)
+            if part.verdict == "DIFFERENT":
+                return different(part, low, high)
+            if part.verdict == "UNKNOWN":
+                return Verdict("UNKNOWN", reason=f"split proof: checks {low}-{high - 1}: {part.reason}")
+            parts.append((low, high))
+        output, code, timed_out = run("-DEQUIV_REACH", *only(0, 0))  # no check on: only the end is asserted
+        if timed_out or _out_of_memory(code, timed_out):
+            return Verdict("UNKNOWN", reason="split proof: check -DEQUIV_REACH " +
+                           (f"timed out after {timeout} s" if timed_out else "ran out of memory"))
+        if parse_output(output, code, False).verdict != "DIFFERENT":
+            return Verdict("UNKNOWN", reason=f"vacuous proof: {UNREACHABLE}")
+        s0 = [n for n, message in messages.items() if message == "equiv: gpr 16"]
+        for low, high in sorted(parts, key=lambda part: not any(part[0] <= n < part[1] for n in s0)):
+            output, code, timed_out = run("-DEQUIV_SABOTAGE", *only(low, high))
+            if timed_out:
+                return Verdict("UNKNOWN", reason=f"split proof: check -DEQUIV_SABOTAGE timed out after {timeout} s")
+            if parse_output(output, code, False).verdict == "DIFFERENT":
+                return Verdict("PROVEN", parts=len(parts))
+        return Verdict("UNKNOWN", reason="vacuous proof: the s0 sabotage is not caught")
+
     def attempt() -> Verdict:
         output, code, timed_out = run()
         if timed_out:
             return Verdict("UNKNOWN", reason=f"timeout after {timeout} s")
+        if split and _out_of_memory(code, timed_out) and SOLVER_PHASE.search(output):
+            messages = _check_messages(program)
+            if messages:
+                return split_proof(messages)
         verdict = parse_output(output, code, False)
         if verdict.verdict == "DIFFERENT":
-            if explain:
-                verdict.reason = _bisect(program, run)
-            verdict.counterexample = (f"(harness: {source}; python -m tools.equiv ADDRESS --why names the failed "
-                                      "equality, by bisection over the numbered checks)")
+            different(verdict)
         elif verdict.verdict == "PROVEN":
             for define, what in (("-DEQUIV_REACH", UNREACHABLE), ("-DEQUIV_SABOTAGE", "the s0 sabotage is not caught")):
                 output, code, timed_out = run(define)

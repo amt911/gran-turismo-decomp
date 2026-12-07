@@ -3736,3 +3736,23 @@ batch 6 one (the `optional_value_test` helper's 0x08A2AA84 call without its `a1 
 tools.equiv proved all of them: an omitted argument is invisible to it (entry above).
 
 Found: 2026-12-05 · tools/call_audit.py
+
+## tools.equiv: most out-of-memory proofs fit when their checks are proved apart (2026-12-07)
+
+On 2026-12-07 376 of the 750 functions still UNKNOWN had no verdict because ESBMC was killed by the memory cgroup
+(`no verdict (exit -9)`), at 8 GB on the desktop and again at 13-14 GB on the helpers. Two phases ran out:
+- **symbolic execution** (the run's last line is `Unwinding loop N iteration K`): 251 of the records. Its memory does not
+  depend on which assertions are on, so proving fewer checks does not help: 0x08B5ADDC ran out at 13 GB with only the
+  call-register checks on, and with only `memory at call` on.
+- **the solver** (after `Generated N VCC(s)`; the last lines are `Encoding remaining VCC(s)` and
+  `Solving with solver Bitwuzla`): 510 of the records. Here fewer assertions make a smaller formula. 0x088223A4 and
+  0x08805578, both killed at 13 GB whole, proved in three parts (call registers, memory at call, the exit) with peaks of
+  4.8 and 1.6 GB, about a minute per part.
+
+`tools.equiv` now proves the numbered checks apart when the whole run is killed after `Generated N VCC(s)`: ranges of
+check ids through `-DEQUIV_ONLY_LO/HI` (the `--why` defines), halved while a range still runs out of memory. Each part is
+the same program, assumptions and bound; the other parts' checks are left out, neither asserted nor assumed, so each part
+proves its checks on every path the whole run covers, and the parts together prove at least what the whole run would. The twins still run: `-DEQUIV_REACH` with no check on, and `-DEQUIV_SABOTAGE` until one
+part catches it (the part holding `equiv: gpr 16` first). A split proof stays bounded and records its `parts`.
+
+Found: 2026-12-07 · tools/equiv/run.py
