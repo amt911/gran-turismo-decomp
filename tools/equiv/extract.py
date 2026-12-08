@@ -59,6 +59,11 @@ LOCAL_DISPATCH_LINES = (
     re.compile(r"^\s*if \(\+\+local_transfers < \d+u\) \{ entry_id = 0u; goto LOCAL_DISPATCH; \}\s*$"),
 )
 SPILL = re.compile(r"^\s*aot_mem\.aot_store32\(ctx\.gpr\[29\] \+ static_cast<std::uint32_t>\((\d+)\), ctx\.gpr\[(\d+)\]\);\s*$")
+# swc1 of a callee-saved float ($f20-$f31): a spill slot too (the decompiled side keeps the float in SavedFloat).
+FLOAT_SPILL = re.compile(
+    r"^\s*aot_mem\.aot_store32\(ctx\.gpr\[29\] \+ static_cast<std::uint32_t>\((\d+)\), "
+    r"std::bit_cast<std::uint32_t>\(ctx\.fpr\[(2\d|3[01])\]\)\);\s*$")
+FLOAT_ASSIGN = re.compile(r"^\s*ctx\.fpr\[(\d+)\] = ")
 ASSIGN = re.compile(r"^\s*ctx\.gpr\[(\d+)\] = ")
 # Callee-saved registers whose prologue stores are the caller's private spill slots: $s0-$s7, $fp, $ra.
 CALLEE_SAVED = frozenset({16, 17, 18, 19, 20, 21, 22, 23, 30, 31})
@@ -113,6 +118,7 @@ def _spill_offsets(body: list[str]) -> list[int]:
     """Offsets the prologue stores callee-saved registers at, before anything else writes them."""
     offsets: list[int] = []
     written: set[int] = set()
+    written_floats: set[int] = set()  # a float assigned before its store holds no caller value
     sp_adjusted = False
     in_branch = False
     for line in body[1:]:
@@ -124,6 +130,11 @@ def _spill_offsets(body: list[str]) -> list[int]:
         if (store := SPILL.match(line)) and sp_adjusted and int(store.group(2)) in CALLEE_SAVED \
                 and int(store.group(2)) not in written:
             offsets.append(int(store.group(1)))
+        elif (fstore := FLOAT_SPILL.match(line)) and sp_adjusted and int(fstore.group(2)) >= 20 \
+                and int(fstore.group(2)) not in written_floats:
+            offsets.append(int(fstore.group(1)))
+        elif (fassign := FLOAT_ASSIGN.match(line)):
+            written_floats.add(int(fassign.group(1)))
         elif (assign := ASSIGN.match(line)):
             register = int(assign.group(1))
             if register == 29:

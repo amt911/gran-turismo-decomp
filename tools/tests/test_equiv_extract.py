@@ -45,6 +45,23 @@ def test_spill_in_the_delay_slot_of_the_first_branch_counts():
     assert "ctx.gpr[16] = (aot_mem.equiv_spill_load32(ctx.gpr[29] + static_cast<std::uint32_t>(16)));" in e.code
 
 
+def test_a_callee_saved_float_spill_slot_is_a_spill_slot():
+    # swc1 $f20 at sp+16 and lwc1 back after a call: the caller's private slot, as the s-register ones (a call must not
+    # replace it: the original would reload garbage and $f20 would differ from the decompiled run's C++ local)
+    e = extract_function(UNIT, 0x0B012000, 0x0B012030)
+    assert e.unsupported == []
+    assert e.spill_offsets == [12, 16] and e.frame_size == 32
+    assert "aot_mem.equiv_spill_store32(ctx.gpr[29] + static_cast<std::uint32_t>(16), std::bit_cast<std::uint32_t>(ctx.fpr[20]));" in e.code
+    assert "std::bit_cast<float>(aot_mem.equiv_spill_load32(ctx.gpr[29] + static_cast<std::uint32_t>(16)))" in e.code
+
+
+def test_a_caller_saved_float_store_is_data():
+    # $f12 is no callee-saved register: storing it is a data write, not a spill
+    unit = UNIT.replace("std::bit_cast<std::uint32_t>(ctx.fpr[20]));\n    aot_mem.aot_store32(ctx.gpr[29] + static_cast<std::uint32_t>(12)",
+                        "std::bit_cast<std::uint32_t>(ctx.fpr[12]));\n    aot_mem.aot_store32(ctx.gpr[29] + static_cast<std::uint32_t>(12)")
+    assert extract_function(unit, 0x0B012000, 0x0B012030).spill_offsets == [12]
+
+
 def test_spill_slot_accesses_use_the_spill_accessors():
     e = extract_function(UNIT, 0x0B00D000, 0x0B00D040)
     assert e.frame_size == 16 and e.spill_offsets == [8, 12]
