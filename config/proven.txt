@@ -1506,7 +1506,6 @@
 08AF0910	bounded:8/16	esbmc 8.8.0	2026-12-08
 08B10D34	bounded:8/16	esbmc 8.8.0	2026-12-08
 08B15268	bounded:32/16	esbmc 8.8.0	2026-12-08
-08B181E0	bounded:8/16	esbmc 8.8.0	2026-12-08
 08B35DDC	bounded:8/16	esbmc 8.8.0	2026-12-08
 08B628BC	bounded:32/16	esbmc 8.8.0	2026-12-08
 08B77654	bounded:8/16	esbmc 8.8.0	2026-12-08
