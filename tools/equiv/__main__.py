@@ -24,6 +24,7 @@ from tools.equiv.extract import extract_function, find_unit, register_jumps_are_
 from tools.equiv.tables import Rodata, function_tables
 from tools.equiv.harness import KINDS, ReturnKind, make_harness
 from tools.equiv.run import Verdict, check
+from tools.equiv.callees import keep_masks
 from tools.family_members import TextImage
 from tools.import_stubs import stub_range
 from tools.progress import LOAD_BASE, load_functions, registered_addresses
@@ -173,6 +174,15 @@ def _stub_range(elf: Path) -> tuple[int, int]:
     return stub_range(elf.read_bytes())
 
 
+def callee_keep_masks(repo: Path, code: str) -> dict[int, int]:
+    """The result registers each statically known callee of the original never writes (tools.equiv.callees); without
+    the ELF none, which is the precise-but-weaker model (every callee writes them)."""
+    elf = repo / "extracted" / "EBOOT.elf"
+    if not elf.is_file():
+        return {}
+    return keep_masks(repo, code, _text_image(elf), _stub_range(elf))
+
+
 def register_tail_calls_of(repo: Path, address: int, size: int) -> bool:
     """Whether the function's register jumps (`jr` not via $ra) are tail calls, read from its asm in
     REPO/extracted/EBOOT.elf (register_jumps_are_tail_calls); without the ELF, no (they stay unsupported)."""
@@ -253,7 +263,8 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     reduced = reduce_source(path.read_text(errors="replace"), symbol)
     decompiled.write_text(reduced)
     vfpu = "vfpu" in original.code or "vfpu" in reduced
-    harness = make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu)
+    harness = make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu,
+                           keep_masks=callee_keep_masks(repo, original.code))
     digest = _digest(reduced, original.prelude, original.code, harness, str(unwind), _headers())
     if previous and previous.get("digest") == digest and previous.get("verdict") in ("PROVEN", "DIFFERENT"):
         return Verdict(previous["verdict"], complete=previous.get("complete", False), unwind=previous.get("unwind", 0),

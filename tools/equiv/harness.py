@@ -29,6 +29,7 @@ ReturnKind = Literal["Void", "Word", "DoubleWord", "Float"]
 KINDS = ("Void", "Word", "DoubleWord", "Float")
 SENTINEL_PC = 1  # never a call target: the decompiled side's ctx.pc changes only through tail_call
 CALLEE_SAVED = (16, 17, 18, 19, 20, 21, 22, 23, 29, 30, 31)
+CALLEE_SAVED_FLOATS = tuple(range(20, 32))  # $f20-$f31 (EABI)
 ARGUMENTS = (4, 5, 6, 7, 8, 9, 10, 11)  # $a0-$a3, $t0-$t3 (EABI)
 NAMES = {4: "a0", 5: "a1", 6: "a2", 7: "a3", 8: "t0", 9: "t1", 10: "t2", 11: "t3"}
 TEMPORARIES = (1, 12, 13, 14, 15, 24, 25)  # $at, $t4-$t7, $t8, $t9 (arguments are handled apart)
@@ -68,6 +69,19 @@ def _probe_assumptions(spill_offsets: list[int]) -> list[str]:
          for offset in spill_offsets])
 
 
+def _keep_allowed(masks: dict[int, int]) -> list[str]:
+    cases = [f"    case 0x{target:08X}u: return {mask}u;" for target, mask in sorted(masks.items())]
+    return _lines(
+        "// The result registers a callee known from its asm may leave alone (tools.equiv.callees); any other callee writes them.",
+        "unsigned keep_allowed(std::uint32_t target) {",
+        "    switch (target) {" if cases else "    (void)target;",
+        cases,
+        "    default: return 0u;" if cases else "",
+        "    }" if cases else "",
+        "    return 0u;" if not cases else "",
+        "}")
+
+
 def _orig_call(spill_offsets: list[int], vfpu: bool) -> list[str]:
     record = [f"    o_args[k][{n}] = ctx.gpr[{r}];" for n, r in enumerate(ARGUMENTS)]
     record += [f"    o_fargs[k][{j}] = ctx.fpr[{12 + j}];" for j in range(8)]
@@ -92,10 +106,14 @@ def _orig_call(spill_offsets: list[int], vfpu: bool) -> list[str]:
         "    r_v1[k] = __VERIFIER_nondet_uint();",
         "    r_a1[k] = __VERIFIER_nondet_uint();",
         "    r_f0[k] = __VERIFIER_nondet_float();",
-        "    ctx.gpr[2] = r_v0[k];",
-        "    ctx.gpr[3] = r_v1[k];",
-        "    ctx.gpr[5] = o_fresh[k][1] = r_a1[k];",
-        "    ctx.fpr[0] = r_f0[k];",
+        "    // A callee known from its asm to never write a result register (a `jr $ra` stub) leaves the caller's value:",
+        "    // both runs then read their own after the call. Always writing it hid a draft that never loaded a register",
+        "    // the original sets before the call and returns through it. Any other callee writes all four.",
+        "    r_keep[k] = __VERIFIER_nondet_uint() & keep_allowed(target);",
+        "    ctx.gpr[2] = (r_keep[k] & 1u) ? ctx.gpr[2] : r_v0[k];",
+        "    ctx.gpr[3] = (r_keep[k] & 2u) ? ctx.gpr[3] : r_v1[k];",
+        "    ctx.gpr[5] = o_fresh[k][1] = (r_keep[k] & 4u) ? ctx.gpr[5] : r_a1[k];",
+        "    ctx.fpr[0] = (r_keep[k] & 8u) ? ctx.fpr[0] : r_f0[k];",
         [f"    ctx.vfpu[{i}] = r_vfpu[k][{i}] = __VERIFIER_nondet_float();" for i in range(VFPU_REGISTERS) if vfpu],
         [f"    ctx.vfpu_ctrl[{i}] = r_vctrl[k][{i}] = __VERIFIER_nondet_uint();" for i in range(VFPU_CONTROL) if vfpu],
         fresh_arguments,
@@ -141,7 +159,8 @@ def _decomp_call(vfpu: bool) -> list[str]:
         "    new_epoch(rt, callee.gpr[29]);",
         [f"    callee.vfpu[{i}] = r_vfpu[k][{i}];" for i in range(VFPU_REGISTERS) if vfpu],
         [f"    callee.vfpu_ctrl[{i}] = r_vctrl[k][{i}];" for i in range(VFPU_CONTROL) if vfpu],
-        "    return {r_v0[k], r_f0[k], r_v1[k], r_a1[k]};",
+        "    return {(r_keep[k] & 1u) ? callee.gpr[2] : r_v0[k], (r_keep[k] & 8u) ? callee.fpr[0] : r_f0[k],",
+        "            (r_keep[k] & 2u) ? callee.gpr[3] : r_v1[k], (r_keep[k] & 4u) ? callee.gpr[5] : r_a1[k]};",
         "}")
 
 
@@ -155,6 +174,8 @@ def _exit_compares(kind: ReturnKind, vfpu: bool) -> list[str]:
     return _lines(
         returns,
         [f'    assert(co.gpr[{r}] == cd.gpr[{r}] && "equiv: gpr {r}");' for r in CALLEE_SAVED],
+        # $f20-$f31 are callee-saved too: a decompiled function that leaves one changed hands the caller a wrong float.
+        [f'    assert(same_float(co.fpr[{f}], cd.fpr[{f}]) && "equiv: fpr {f}");' for f in CALLEE_SAVED_FLOATS],
         [f'    assert(same_float(co.vfpu[{i}], cd.vfpu[{i}]) && "equiv: vfpu {i}");' for i in range(VFPU_REGISTERS) if vfpu],
         [f'    assert(co.vfpu_ctrl[{i}] == cd.vfpu_ctrl[{i}] && "equiv: vfpu control {i}");' for i in range(VFPU_CONTROL)
          if vfpu],
@@ -178,7 +199,7 @@ def _number_checks(lines: list[str]) -> list[str]:
         if not match or match.group(3) in UNNUMBERED:
             out.append(line)
             continue
-        family = re.sub(r"^(equiv: vfpu(?: control)?) \d+$", r"\1", match.group(3))
+        family = re.sub(r"^(equiv: (?:vfpu(?: control)?|fpr)) \d+$", r"\1", match.group(3))
         number = ids.setdefault(family, len(ids))
         out.append(f'{match.group(1)}EQUIV_CHECK({number}, {match.group(2)}, "{match.group(3)}");{match.group(4)}')
     return out
@@ -194,7 +215,8 @@ def _protect(original: Extracted) -> list[str]:
 
 
 def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str, kind: ReturnKind,
-                 start: int, end: int, sabotage: bool = False, model_vfpu: bool = True) -> str:
+                 start: int, end: int, sabotage: bool = False, model_vfpu: bool = True,
+                 keep_masks: dict[int, int] | None = None) -> str:
     """C++ text of the oracle and `int main()`, to follow the decompiled source and `original.code`.
 
     `model_vfpu=False` when neither function touches the VFPU: both runs then hold the entry state and the same
@@ -245,6 +267,7 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "float d_fentry[8], d_flast[8];",
         "std::uint32_t o_probe[K];  // a word",
         "std::uint32_t r_v0[K], r_v1[K], r_a1[K];",
+        "unsigned r_keep[K];  // bit n: the callee leaves v0, v1, a1, f0 (n = 0..3) as the caller had them",
         "float r_f0[K];",
         "std::uint32_t r_vctrl[K][16];" if model_vfpu else "",
         "float r_vfpu[K][128];" if model_vfpu else "",
@@ -258,6 +281,7 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "void put32(equiv::Ram &m, std::uint32_t a, std::uint32_t v) { m.raw_word_write(a, v); }",
         _new_epoch(spills),
         "}  // namespace",
+        _keep_allowed(keep_masks or {}),
         _orig_call(spills, model_vfpu),
         _decomp_call(model_vfpu),
         "int main() {",
