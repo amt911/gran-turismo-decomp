@@ -3834,3 +3834,12 @@ verdicts hold per text, `config/proven.txt` has no digest of it. **Search patter
 each `config/proven.txt` address's registered function text with the draft file its PROVEN record was made on.
 
 Found: 2026-12-08 · tools/equiv/harness.py
+
+## tools.equiv: a callee-saved float's spill slot was no spill slot (2026-12-08)
+
+After #1423 added the exit check on `$f20`-`$f31`, a function that saves `$f20` (`swc1 $f20, 0x10($sp)`) and reloads it
+after a call came out DIFFERENT (`equiv: fpr 20`, 0880BAD8) though its draft was right. `extract._spill_offsets` knew
+only the gpr stores, so the swc1 slot was ordinary RAM: each call's `new_epoch` gave it fresh symbolic content and the
+original reloaded garbage, while the decompiled `SavedFloat` keeps the value in a C++ local. A false DIFFERENT of the model,
+not of the draft. A `swc1` of `$f20`-`$f31` after the `sp` adjustment (before the float is written) is now a spill slot.
+Re-run of the rows that were DIFFERENT: 0880BAD8 and 08927B84 PROVEN; 08B28FDC UNKNOWN (a NaN reaches a float op).

@@ -157,3 +157,24 @@ def test_jump_table_function_is_different_when_a_case_differs(tmp_path):
     assert "ctx.gpr[2] = value << 4; break;" in text
     source.write_text(text.replace("ctx.gpr[2] = value << 4; break;", "ctx.gpr[2] = value << 5; break;"))
     assert verdict(JUMP_TABLE, "--file", str(source))["verdict"] == "DIFFERENT"
+
+
+# --- a callee-saved float kept across calls (2026-12-08) ------------------------------------------------------------------
+# 0880BAD8 saves $f20 at sp+0x10, keeps the scale in it over two calls and restores it before its tail call. The original's
+# swc1/lwc1 slot is the caller's private spill slot (a call may not replace it): before the fix the oracle gave the reload
+# fresh RAM and the exit check on $f20 (#1423) was a false DIFFERENT.
+F20_SPILL = "0880BAD8"
+F20_FIXTURE = REPO / "tools" / "tests" / "fixtures" / "equiv" / "decomp_f20_spill.cpp"
+
+
+def test_a_float_saved_and_restored_around_calls_is_proven_and_the_sabotage_is_different():
+    assert verdict(F20_SPILL, "--file", str(F20_FIXTURE), "--timeout", PROOF_TIMEOUT)["verdict"] == "PROVEN"
+    data = verdict(F20_SPILL, "--file", str(F20_FIXTURE), "--sabotage", "--why")
+    assert (data["verdict"], data["reason"]) == ("DIFFERENT", "equiv: gpr 16")
+
+
+def test_a_float_left_changed_is_different(tmp_path):
+    changed = tmp_path / "decomp_f20_spill.cpp"
+    changed.write_text(F20_FIXTURE.read_text().replace("SavedFloat saved_f20(ctx, 20u);", ""))
+    data = verdict(F20_SPILL, "--file", str(changed), "--why")
+    assert (data["verdict"], data["reason"]) == ("DIFFERENT", "equiv: fpr 20"), data
