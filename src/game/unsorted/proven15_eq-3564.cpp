@@ -1,0 +1,109 @@
+// Main-session batch 3564: functions no route reaches, drafted from tools.disasm to be verified by proof (tools.equiv).
+#include "decomp_registry.hpp"
+#include "gt/game/hot_common.hpp"
+#include "guest_call.hpp"
+
+#include <cstdint>
+#include <initializer_list>
+
+namespace gt::game {
+namespace new_batch_main_3564_p15 {
+namespace {
+
+using namespace gt::game::hot;
+using psprecomp::AllegrexContext;
+using psprecomp::Runtime;
+using u32 = std::uint32_t;
+
+// A nested call that leaves v0, v1, a1 and f0 as the callee left them.
+void invoke(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
+    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.gpr[5] = result.a1;
+    ctx.fpr[0] = result.f0;
+}
+
+// s0 and s1 as the caller had them, restored on the way out.
+struct Saved {
+    AllegrexContext &ctx;
+    u32 s0;
+    u32 s1;
+    explicit Saved(AllegrexContext &c) : ctx(c), s0(c.gpr[16]), s1(c.gpr[17]) {}
+    ~Saved() {
+        ctx.gpr[16] = s0;
+        ctx.gpr[17] = s1;
+    }
+};
+
+// first(a0, 0x08CF6ED8), then a tail call of `tail` with the original a0 and a1.
+void check_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first, u32 tail) {
+    u32 object;
+    u32 argument;
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = ctx.gpr[5];
+        ctx.gpr[17] = ctx.gpr[4];
+        ctx.gpr[5] = 0x08CF6ED8u;
+        invoke(rt, ctx, first, {ctx.gpr[4], 0x08CF6ED8u});
+        object = ctx.gpr[17];
+        argument = ctx.gpr[16];
+    }
+    ctx.gpr[4] = object;
+    ctx.gpr[5] = argument;
+    tail_call(ctx, tail, {object, argument});
+}
+
+// The virtual at `slot` of the vtable of `object`, with a0 = object.
+void call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
+    ctx.gpr[4] = object;
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
+    invoke(rt, ctx, ctx.gpr[2], {object});
+}
+
+// Walks nodes {object at +0, next at +link} from the head already in s0; v1 ends as the null link.
+void walk_array_list(Runtime &rt, AllegrexContext &ctx, u32 link, u32 slot) {
+    while (ctx.gpr[16] != 0u) {
+        call_virtual(rt, ctx, word(rt, ctx.gpr[16]), slot);
+        ctx.gpr[3] = word(rt, ctx.gpr[16] + link);
+        ctx.gpr[16] = ctx.gpr[3];
+    }
+}
+
+void for_each_by_link(Runtime &rt, AllegrexContext &ctx, u32 head, u32 high, u32 link, u32 slot) {
+    Saved saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[2] = high;  // the lui of the head's address
+    ctx.gpr[16] = word(rt, head);
+    walk_array_list(rt, ctx, link, slot);
+}
+
+// Walks nodes {next at +0, object at +4}.
+void for_each_node(Runtime &rt, AllegrexContext &ctx, u32 head, u32 high, u32 slot) {
+    Saved saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[2] = high;
+    ctx.gpr[16] = word(rt, head);
+    while (ctx.gpr[16] != 0u) {
+        call_virtual(rt, ctx, word(rt, ctx.gpr[16] + 4u), slot);
+        ctx.gpr[16] = word(rt, ctx.gpr[16]);
+    }
+}
+
+
+// 0x08ABA314 first, then the same walk as 0x08AB9FC0 over the list at 0x08CFFA18.
+
+// Tail call of 0x08ACC8F0 with the word a0 points to.
+void func_08ACC93C(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[4] = word(rt, ctx.gpr[4]);
+    tail_call(ctx, 0x08ACC8F0u, {ctx.gpr[4]});
+}
+
+}  // namespace
+}  // namespace new_batch_main_3564_p15
+}  // namespace gt::game
+
+#define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3564_p15::name, gt::ReturnKind::Word)
+NEWM(0x08ACC93Cu, func_08ACC93C);
