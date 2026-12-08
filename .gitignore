@@ -69,4 +69,6 @@ htmlcov/
 
 # The user's own test notes and captures from other machines (never committed)
 my_tests/
-tools/esbmc/
+# No trailing slash: the pattern must also match a symlink. A symlink to a checkout's ESBMC was committed once
+# (#1423), and checking it out replaced the ignored ESBMC directory on every proof host (2026-12-08).
+tools/esbmc
