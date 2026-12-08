@@ -70,7 +70,7 @@ def test_oracle_shares_results_and_gives_each_run_its_own_temporaries():
     text = harness()
     original = text[text.index("void equiv_orig_call"):text.index("gt::GuestResult equiv_decomp_call")]
     decompiled = text[text.index("gt::GuestResult equiv_decomp_call"):text.index("int main()")]
-    assert "ctx.gpr[2] = r_v0[k];" in original and "return {r_v0[k], r_f0[k], r_v1[k], r_a1[k]};" in decompiled
+    assert "ctx.gpr[2] = (r_keep[k] & 1u) ? ctx.gpr[2] : r_v0[k];" in original and "r_v1[k]" in decompiled
     assert "ctx.vfpu[0] = r_vfpu[k][0] = __VERIFIER_nondet_float();" in original
     assert "callee.vfpu[0] = r_vfpu[k][0];" in decompiled
     assert "ctx.gpr[8] = o_fresh[k][4] = __VERIFIER_nondet_uint();" in original
@@ -234,3 +234,85 @@ def test_the_call_bound_is_a_macro_the_harness_is_ready_for_up_to_max_calls():
     last = text.index(f"probe[{MAX_CALLS - 1}] = __VERIFIER_nondet_uint();")
     assert text.rfind(f"#if EQUIV_MAX_CALLS > {MAX_CALLS - 1}", 0, last) > text.rfind("#endif", 0, last)
     assert f"std::uint32_t base{MAX_CALLS}[equiv::kRamWords];" in text
+
+
+# ---- a callee that leaves a result register alone (a `jr $ra` stub) ----
+STUB_START, STUB_END = 0x0B010000, 0x0B010040
+
+
+def stub_program(kind="DoubleWord", masks=None):
+    original = extract_function(UNIT, STUB_START, STUB_END)
+    assert original.unsupported == []
+    masks = {0x0B000100: 15} if masks is None else masks  # the callee, as tools.equiv.callees reads a `jr $ra` stub
+    text = make_harness(original, "func_0B010000", "gt::game::fixture_pair", kind, STUB_START, STUB_END,
+                        keep_masks=masks)
+    return original.code + text
+
+
+def test_a_callee_may_leave_each_result_register_as_the_caller_had_it():
+    text = harness()
+    original = text[text.index("void equiv_orig_call"):text.index("gt::GuestResult equiv_decomp_call")]
+    decompiled = text[text.index("gt::GuestResult equiv_decomp_call"):text.index("int main()")]
+    assert "r_keep[k] = __VERIFIER_nondet_uint() & keep_allowed(target);" in original
+    assert "ctx.gpr[2] = (r_keep[k] & 1u) ? ctx.gpr[2] : r_v0[k];" in original
+    assert "ctx.gpr[3] = (r_keep[k] & 2u) ? ctx.gpr[3] : r_v1[k];" in original
+    assert "ctx.gpr[5] = o_fresh[k][1] = (r_keep[k] & 4u) ? ctx.gpr[5] : r_a1[k];" in original
+    assert "ctx.fpr[0] = (r_keep[k] & 8u) ? ctx.fpr[0] : r_f0[k];" in original
+    assert "(r_keep[k] & 1u) ? callee.gpr[2] : r_v0[k]" in decompiled
+    assert "(r_keep[k] & 8u) ? callee.fpr[0] : r_f0[k]" in decompiled
+
+
+@needs_esbmc
+def test_the_stub_pair_is_proven(tmp_path):
+    assert esbmc(tmp_path, program=stub_program())
+
+
+@needs_esbmc
+def test_a_result_register_the_callee_may_leave_alone_but_the_decompiled_side_never_loaded_is_different(tmp_path):
+    # The original loads v0 before the call and returns what the callee leaves; the decompiled side forgets the load.
+    # With a callee modelled as always writing v0 the two returned the same fresh value: PROVEN, and the game (where
+    # the callee is a stub that leaves v0 alone) mismatched (0x088E6E14, 2026-12-08).
+    assert not esbmc(tmp_path, "-DFIXTURE_STALE_V0", program=stub_program())
+
+
+@needs_esbmc
+def test_the_same_for_v1(tmp_path):
+    assert not esbmc(tmp_path, "-DFIXTURE_STALE_V1", program=stub_program())
+
+
+def test_the_callee_saved_floats_are_compared_at_exit_as_one_check():
+    import re
+    text = harness()
+    assert 'same_float(co.fpr[20], cd.fpr[20]), "equiv: fpr 20"' in text
+    assert 'same_float(co.fpr[31], cd.fpr[31]), "equiv: fpr 31"' in text
+    checks = dict((message, int(n)) for n, message in re.findall(r'EQUIV_CHECK\((\d+), .*"(equiv: [^"]*)"\);', text))
+    assert checks["equiv: fpr 20"] == checks["equiv: fpr 31"]
+
+
+@needs_esbmc
+def test_a_callee_saved_float_the_decompiled_side_leaves_changed_is_different(tmp_path):
+    assert not esbmc(tmp_path, "-DFIXTURE_CLOBBER_F20")
+
+
+def test_only_the_registered_callees_may_leave_a_register_alone():
+    text = make_harness(ORIGINAL, "func_0B002000", "gt::game::fixture_pair", "Word", START, END,
+                        keep_masks={0x0B000000: 5})
+    assert "case 0x0B000000u: return 5u;" in text and "default: return 0u;" in text
+    assert text.index("unsigned keep_allowed") < text.index("void equiv_orig_call")
+    assert "case 0x" not in harness()  # no mask known: every callee writes them
+
+
+@needs_esbmc
+def test_a_callee_that_writes_v0_makes_a_draft_that_never_loaded_it_equal_the_original(tmp_path):
+    # Precision: without the callee's asm every callee writes v0, so the stale pre-call v0 does not matter.
+    assert esbmc(tmp_path, "-DFIXTURE_STALE_V0", program=stub_program(masks={}))
+
+
+@needs_esbmc
+def test_the_virtual_call_pattern_is_proven_although_the_pre_call_v0_differs(tmp_path):
+    # `lw v0, 0x18(v1); jalr v0; ... v0 after`: the original's v0 before the call is the function pointer, the draft's is
+    # not. The target is dynamic, so no callee is known to leave v0 alone: PROVEN (the always-keep model said DIFFERENT).
+    original = extract_function(UNIT, 0x0B011000, 0x0B011040)
+    assert original.unsupported == []
+    text = make_harness(original, "func_0B011000", "gt::game::fixture_pair", "Word", 0x0B011000, 0x0B011040)
+    assert esbmc(tmp_path, program=original.code + text)
