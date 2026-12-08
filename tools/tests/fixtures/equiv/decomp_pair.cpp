@@ -30,6 +30,9 @@ void func_0B002000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #else
     const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {argument}, {});
 #endif
+#ifdef FIXTURE_CLOBBER_F20
+#include "clobber_f20.hpp"  // callee-saved $f20 changed: the original never writes it
+#endif
     ctx.gpr[2] = result.v0 + self + junk;
 }
 // Equal to unit_idioms.cpp's 0B00C000, whose original computes its argument in $t0 (scratch the callee never reads).
@@ -47,5 +50,21 @@ void func_0B00D000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store32(self, ctx.gpr[5]);
     const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {ctx.gpr[5]}, {});
     ctx.gpr[2] = result.v0 + self;
+}
+// Equal to unit_idioms.cpp's 0B010000: loads v0 and v1 from a0 and calls 0B000100 without passing them; it returns what
+// the callee leaves in them. A callee that writes neither (a `jr $ra` stub) leaves the caller's values, so the function
+// returns the two words; a callee that writes them returns its own. The fixture variants forget one of the two loads.
+void func_0B010000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const std::uint32_t self = ctx.gpr[4];
+#ifndef FIXTURE_STALE_V0
+    ctx.gpr[2] = rt.memory().load32(self + 8u);
+#endif
+#ifndef FIXTURE_STALE_V1
+    ctx.gpr[3] = rt.memory().load32(self + 12u);
+#endif
+    const GuestResult result = call_guest(rt, ctx, 0x0B000100u, {self}, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
 }
 }  // namespace gt::game::fixture_pair

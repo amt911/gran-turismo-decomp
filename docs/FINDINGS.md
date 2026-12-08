@@ -3802,3 +3802,32 @@ the way:
 
 Found: 2026-12-07 · tools/equiv/extract.py, tools/equiv/tables.py
 
+
+## tools.equiv: a callee modelled as always writing v0/v1/a1/f0 hid a draft that never loaded them (2026-12-08)
+
+0x088E6E14 was PROVEN, then mismatched the synthetic gate. Its original loads `v0 = word(this)` before a call to
+`0x088EF438`, `0x088EF430` and `0x088EF440`, which are `jr $ra; nop` stubs: they leave `v0` alone, so the function returns
+the loaded word. The draft never loaded it and returned the result of its last `call_guest`. The oracle gave both runs the
+same fresh `v0`/`v1`/`a1`/`f0` after every call, so the two returns were equal in the model and different in the game.
+
+**Fix.** After each call the oracle also draws `r_keep` (4 bits): per result register the callee either writes the shared
+fresh value or leaves the caller's value (the original keeps its own register, the decompiled side's `GuestResult`
+carries the callee-copy's entry value). A draft that does not load what the original loads before a call is DIFFERENT
+whenever a callee may be a stub. 0x088E6E14 is DIFFERENT again (`a0 at call`: the chain of kept `v0` reaches the next
+call's argument). Argument and temporary registers (a0, a2, a3, t0-t3) still get fresh garbage in the original and keep
+the caller's value in the decompiled run (blind spot, see the entry of 2026-12-05).
+
+`$f20`-`$f31` are now compared at exit with the other callee-saved registers (a draft that left one changed was PROVEN).
+
+**Not a hole of the NaN model (#1421).** The 2026-12-08 verdict of PR #1422 mismatched 0x0880B938 and 0x088C066C, which
+the proof hosts had PROVEN after #1421 and DIFFERENT before. The proven texts (`rep2-0880B938-1.cpp`,
+`rep2-088C066C-1.cpp`: float loaded before the call, `0x08CFFAAC` dereferenced) are PROVEN, complete, with the fixed tool
+and equal the asm. The texts that shipped (`proven15_new_batch_main_11.cpp` reads `0x08CFFAAC + 0xF0` without the
+dereference; `proven15_new_batch_main_56.cpp` reads the float after the call) are another draft: `tools.equiv` says
+DIFFERENT for both. A float read after a call is DIFFERENT too (checked on a copy of the proven text with the load
+moved). The proven address was matched to a different draft file when the PR was assembled
+(`gt-ops/proven/landproven.py` maps an address to the last `list_*.txt` entry that names it: "last one wins"); the
+verdicts hold per text, `config/proven.txt` has no digest of it. **Search pattern for already merged functions:** compare
+each `config/proven.txt` address's registered function text with the draft file its PROVEN record was made on.
+
+Found: 2026-12-08 · tools/equiv/harness.py
