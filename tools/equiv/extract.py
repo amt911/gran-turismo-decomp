@@ -14,6 +14,15 @@ the function [start, end) this keeps every block in the range and rewrites its c
   `lw $t9, slot($vtable); jr $t9`, or a function pointer argument) -> the call to that dynamic target, then exit, as a
   tail jump out, assuming the target word-aligned as every code address is.
 
+- a call whose return address is outside the function (`outside_is_tail`: the callee returns into the next function, as a
+  call to something that never returns does) -> the call, then a tail jump to that address. A decompiled side that
+  stops after such a call (the callee never returns) differs from this model, so a DIFFERENT verdict on a function
+  with such a call is reported UNKNOWN (tools.equiv.__main__.prove): the difference may be only the callee returning;
+- a `j`/`goto` outside the function (any address when `outside_is_tail`) -> a tail jump there;
+- a jump table (`tables`, tools.equiv.tables): the table's words as the ELF holds them are constants of both runs
+  (`rodata_prelude`: a read-only section), and the jump is a dispatch over the distinct targets;
+- a function that runs past the end of its generated unit continues in the next unit (`later_units`).
+
 Anything else that leaves the range or the understood idioms is reported in `unsupported` (the verdict is then
 UNKNOWN, never PROVEN): other register jumps (jump tables included, until read-only data is modelled), jumps to labels
 outside the function, runtime helpers the verification headers lack, falling through the end.
@@ -22,7 +31,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import rabbitizer
@@ -37,6 +46,7 @@ PC_CONST_RETURN = re.compile(r"^\s*ctx\.pc = 0x([0-9A-F]{8})u; return;\s*$")
 PC_JUMP_TARGET = re.compile(r"^\s*ctx\.pc = jump_target;\s*$")
 CHAINED_CALL = re.compile(
     r"^\s*if \(rt\.invoke_chained_call\(ctx, &aot_mem\) && ctx\.pc == 0x([0-9A-F]{8})u\) goto L_([0-9A-F]{8});\s*$")
+CHAINED_CALL_VOID = re.compile(r"^\s*\(void\)rt\.invoke_chained_call\(ctx, &aot_mem\);\s*$")  # the return label is in another unit
 CHAINED_DIRECT = re.compile(
     r"^\s*if \(rt\.invoke_chained_direct<[^>]*, 0x([0-9A-F]{8})u>\(ctx, &aot_mem\)"
     r" && ctx\.pc == 0x([0-9A-F]{8})u\) goto L_([0-9A-F]{8});\s*$")
@@ -70,6 +80,8 @@ class Extracted:
     unsupported: list[str]       # "<BLOCK>: <reason>"; non-empty -> UNKNOWN
     spill_offsets: list[int]     # prologue stores of callee-saved registers, offsets from the sp after the prologue
     frame_size: int = 0          # the prologue's sp adjustment (0: no frame)
+    falls_into: list[int] = field(default_factory=list)  # a call returning into code outside: the tail it continues at
+    prelude: str = ""            # text before everything else: the read-only words of a jump table (rodata_prelude)
 
 
 def _indent(line: str) -> str:
@@ -123,7 +135,7 @@ def _spill_offsets(body: list[str]) -> list[int]:
 
 
 KEPT_ACROSS_CALLS = frozenset({16, 17, 18, 19, 20, 21, 22, 23, 30})  # s0-s7, fp: a call leaves them as they were
-INCOMING_ARGUMENTS = frozenset({4, 5, 6, 7})  # a0-a3: a value the caller passed in
+INCOMING_ARGUMENTS = frozenset({4, 5, 6, 7, 8, 9, 10, 11})  # a0-a3, t0-t3 (EABI): a value the caller passed in
 
 
 def _address_is_not_a_table(instructions: list, relocs: Mapping[int, int], targets: set[int], address: int,
@@ -139,8 +151,10 @@ def _address_is_not_a_table(instructions: list, relocs: Mapping[int, int], targe
         earlier = instructions[back]
         if earlier.isBranchLikely():
             return False
-        if (earlier.isFunctionCall() or earlier.doesLink()) and not registers <= KEPT_ACROSS_CALLS:
-            return False
+        if earlier.isFunctionCall() or earlier.doesLink():
+            registers -= {2, 3}  # $v0/$v1 are what the call returned: a value it produced, no relocated constant
+            if not registers <= KEPT_ACROSS_CALLS:
+                return False
         written = earlier.getDestinationGpr()
         if written is not None and written.value in registers:
             registers.discard(written.value)
@@ -165,7 +179,8 @@ def register_jumps_are_tail_calls(words: Sequence[int], relocs: Mapping[int, int
     may change), the value must come from a `lw` whose address is built from no relocated value
     (`_address_is_not_a_table`: a vtable slot, an object's field), or reach the function's entry in a0-a3. A jump
     table's address is relocated (`lw $a0, %lo(table)($v0)`, or `lui`/`addiu` then `addu` with the scaled index);
-    anything not shown to be one of the accepted shapes counts as one."""
+    anything not shown to be one of the accepted shapes counts as one. A path with a join in it (an `if` between the
+    load and the jump, or a target chosen on two paths) is read by `_every_writer_is_not_a_table` instead."""
     instructions = [rabbitizer.Instruction(word, vram=address + 4 * index, category=rabbitizer.InstrCategory.R4000ALLEGREX)
                     for index, word in enumerate(words)]
     targets = {instruction.getBranchVramGeneric() for instruction in instructions if instruction.isBranch()} | {
@@ -173,51 +188,203 @@ def register_jumps_are_tail_calls(words: Sequence[int], relocs: Mapping[int, int
     for index, instruction in enumerate(instructions):
         if not instruction.isJrNotRa():
             continue
-        register = instruction.rs.value
-        if address + 4 * index in targets:
+        if not (_straight_path_is_not_a_table(instructions, relocs, targets, address, index)
+                or _every_writer_is_not_a_table(instructions, relocs, targets, address, index)):
             return False
-        for back in range(index - 1, -1, -1):
-            earlier = instructions[back]
-            if earlier.isBranchLikely():
+    return True
+
+
+def _is_move(instruction) -> int | None:
+    """The source register of `addu rd, rs, $zero` / `or`-style moves, else None."""
+    if instruction.maybeIsMove() and instruction.uniqueId == rabbitizer.InstrId.cpu_addu and instruction.rt.value == 0:
+        return instruction.rs.value
+    if instruction.maybeIsMove() and instruction.uniqueId in (rabbitizer.InstrId.cpu_addu, rabbitizer.InstrId.cpu_or) \
+            and instruction.rs.value == 0:
+        return instruction.rt.value
+    return None
+
+
+def _straight_path_is_not_a_table(instructions: list, relocs: Mapping[int, int], targets: set[int], address: int,
+                                  index: int) -> bool:
+    register = instructions[index].rs.value
+    if address + 4 * index in targets:
+        return False
+    for back in range(index - 1, -1, -1):
+        earlier = instructions[back]
+        if earlier.isBranchLikely():
+            return False
+        if (earlier.isFunctionCall() or earlier.doesLink()) and register not in KEPT_ACROSS_CALLS:
+            return False
+        if earlier.getDestinationGpr() is not None and earlier.getDestinationGpr().value == register:
+            if (source := _is_move(earlier)) is not None:
+                register = source
+            elif earlier.uniqueId == rabbitizer.InstrId.cpu_lw and (relocs.get(back, 0) & 0xFF) != R_MIPS_LO16:
+                return _address_is_not_a_table(instructions, relocs, targets, address, back, {earlier.rs.value})
+            else:
                 return False
-            if (earlier.isFunctionCall() or earlier.doesLink()) and register not in KEPT_ACROSS_CALLS:
+        if address + 4 * back in targets:
+            return False
+    return register in INCOMING_ARGUMENTS
+
+
+def _every_writer_is_not_a_table(instructions: list, relocs: Mapping[int, int], targets: set[int], address: int,
+                                 index: int) -> bool:
+    """The jump at `index` reads a value some write of the function produced (or the caller passed in a0-a3): every
+    write of the register, and of the registers it is moved from, must be a move or a `lw` whose address is no table
+    (`_address_is_not_a_table`), so whichever path reaches the jump, the target is a pointer read from memory, never a
+    relocated table's word. A call between a write and the jump may change a register it does not keep
+    (KEPT_ACROSS_CALLS), so such a write is refused; layout order stands for the flow."""
+    pending = [instructions[index].rs.value]
+    seen: set[int] = set()
+    while pending:
+        register = pending.pop()
+        if register in seen:
+            continue
+        seen.add(register)
+        writers = [n for n, earlier in enumerate(instructions)
+                   if earlier.getDestinationGpr() is not None and earlier.getDestinationGpr().value == register]
+        if not writers and register not in INCOMING_ARGUMENTS:
+            return False
+        for n in writers:
+            earlier = instructions[n]
+            if register not in KEPT_ACROSS_CALLS and any(
+                    other.isFunctionCall() or other.doesLink() for other in instructions[n + 1:index]):
                 return False
-            if earlier.getDestinationGpr() is not None and earlier.getDestinationGpr().value == register:
-                if earlier.maybeIsMove() and earlier.uniqueId == rabbitizer.InstrId.cpu_addu and earlier.rt.value == 0:
-                    register = earlier.rs.value
-                elif earlier.maybeIsMove() and earlier.uniqueId in (rabbitizer.InstrId.cpu_addu, rabbitizer.InstrId.cpu_or) \
-                        and earlier.rs.value == 0:
-                    register = earlier.rt.value
-                elif earlier.uniqueId == rabbitizer.InstrId.cpu_lw and (relocs.get(back, 0) & 0xFF) != R_MIPS_LO16:
-                    if not _address_is_not_a_table(instructions, relocs, targets, address, back, {earlier.rs.value}):
-                        return False
-                    break
-                else:
+            if (source := _is_move(earlier)) is not None:
+                pending.append(source)
+            elif earlier.uniqueId == rabbitizer.InstrId.cpu_lw and (relocs.get(n, 0) & 0xFF) != R_MIPS_LO16:
+                if not _address_is_never_a_table(instructions, relocs, {earlier.rs.value}):
                     return False
-            if address + 4 * back in targets:
-                return False
-        else:
-            if register not in INCOMING_ARGUMENTS:
+            else:
                 return False
     return True
 
 
+def _address_is_never_a_table(instructions: list, relocs: Mapping[int, int], registers: set[int]) -> bool:
+    """`_address_is_not_a_table` for any path: whichever write of the registers (and of what they are computed from)
+    reaches the load, none is a relocated value or a constant. The chain ends in a load (a pointer read from memory),
+    the stack pointer, an incoming argument, or a call's result ($v0/$v1)."""
+    pending = set(registers) - {0, 29}
+    seen: set[int] = set()
+    calls = any(instruction.isFunctionCall() or instruction.doesLink() for instruction in instructions)
+    while pending:
+        register = pending.pop()
+        seen.add(register)
+        writers = [n for n, earlier in enumerate(instructions)
+                   if earlier.getDestinationGpr() is not None and earlier.getDestinationGpr().value == register]
+        if not writers and register not in INCOMING_ARGUMENTS and not (calls and register in (2, 3)):
+            return False
+        for n in writers:
+            earlier = instructions[n]
+            if (relocs.get(n, 0) & 0xFF) in (R_MIPS_HI16, R_MIPS_LO16):
+                return False
+            if earlier.uniqueId == rabbitizer.InstrId.cpu_lw:
+                continue
+            sources = ({earlier.rs.value} if earlier.readsRs() else set()) | \
+                      ({earlier.rt.value} if earlier.readsRt() else set())
+            if not sources:
+                return False  # a constant: a fixed address
+            pending |= sources - {0, 29} - seen
+    return True
+
+
+def _gather_body(lines: list[str], first: int, start: int, end: int, later_units: Sequence[str]) -> list[str]:
+    """The lines of the function [start, end): from its label to the end of the unit's function or the first label
+    outside the range. A function can run past the end of its unit (a unit holds a fixed span of code): the next unit
+    then goes on at its first label inside the range, skipping the dispatcher that precedes its blocks."""
+    body: list[str] = []
+    remaining = [unit.split("\n") for unit in later_units]
+    position = first
+    while True:
+        for line in lines[position:]:
+            label = LABEL.match(line)
+            if label and not start <= int(label.group(1), 16) < end:
+                return body
+            if line.startswith("}"):
+                break
+            body.append(line)
+        else:
+            return body
+        # the unit's function ended: carry on in the next unit when it holds blocks of the range
+        while remaining:
+            lines = remaining.pop(0)
+            position = next((n for n, line in enumerate(lines)
+                             if (m := LABEL.match(line)) and start <= int(m.group(1), 16) < end), -1)
+            if position >= 0:
+                break
+        else:
+            return body
+        if next((m for line in lines[:position] if (m := LABEL.match(line))), None):
+            return body  # a label before the first one in range lies outside it: the function ended
+
+
+def rodata_prelude(tables: Mapping[int, int]) -> str:
+    """Text for the start of the verification program: `equiv_rodata`, the read-only words of the function's jump tables
+    (`tables`: runtime address -> word) keyed by RAM byte index, which both runs read as constants
+    (tools/equiv/include/psprecomp/runtime.hpp). The ELF's `.rodata` is the RAM the game starts with and never
+    changes, so a decompiled side that reads the table from memory and an original that jumps through it agree."""
+    if not tables:
+        return ""
+    cases = "".join(f"    case 0x{(address & 0x1FFFFFFF) - 0x08000000:08X}u: word = 0x{value:08X}u; return true;\n"
+                    for address, value in sorted(tables.items()))
+    return ("#define EQUIV_RODATA 1\n#include <cassert>\n#include <cstdint>\n"
+            "bool equiv_rodata(std::uint32_t ram_index, std::uint32_t &word) {\n    switch (ram_index) {\n"
+            f"{cases}    default: return false;\n    }}\n}}\n")
+
+
+def _table_jump(out: list[str], register: int, tables: Mapping[int, int], start: int, end: int, labels: set[int],
+                outside_is_tail: bool, indent: str, calls: list, bad) -> bool:
+    """`jr $register` through a jump table: the table's words are constants of both runs (`rodata_prelude`), so the
+    original's own load reads them, and the jump becomes a dispatch over the table's distinct targets: a label of the
+    function is a goto, an address outside it a tail jump, one inside the range without a label unsupported. A target
+    that is none of them (the index left the table, where memory is arbitrary) fails the equality `equiv: jump table`,
+    so a proof also shows the index stays in the table. Returns False (nothing emitted) unless the register was last
+    written, in this block, by a load from memory."""
+    load = re.compile(rf"^\s*ctx\.gpr\[{register}\] = \(aot_mem\.aot_load32\(.*\)\);\s*$")
+    assign = re.compile(rf"^\s*ctx\.gpr\[{register}\] = ")
+    for line in reversed(out):
+        if LABEL.match(line):
+            return False
+        if assign.match(line):
+            if not load.match(line):
+                return False
+            break
+    else:
+        return False
+    targets = list(dict.fromkeys(tables.values()))
+    keyword = ""
+    for target in targets:
+        if target in labels:
+            body = f"goto L_{target:08X};"
+        elif outside_is_tail and not start <= target < end:
+            calls.append(target)
+            body = f"{{ equiv_orig_call(rt, ctx, 0x{target:08X}u); return; }}"
+        else:
+            bad(f"jump table target L_{target:08X} outside the function")
+            body = "return;"
+        out.append(f"{indent}{keyword}if (jump_target == 0x{target:08X}u) {body}")
+        keyword = "else "
+    out.append(f"{indent}else {{\n#ifdef EQUIV_NO_TABLE_FAIL\n{indent}    __VERIFIER_assume(0);\n#else\n"
+               f'{indent}    assert(0 && "equiv: jump table");\n#endif\n{indent}}}')
+    return True
+
+
 def extract_function(unit_text: str, start: int, end: int, function_starts: frozenset[int] = frozenset(),
-                     register_tail_calls: bool = False) -> Extracted:
+                     register_tail_calls: bool = False, outside_is_tail: bool = False,
+                     tables: Mapping[int, int] | None = None, later_units: Sequence[str] = ()) -> Extracted:
     """`function_starts` (from recomp/analysis/functions.tsv): a jump to one of them is a tail call.
-    `register_tail_calls` (register_jumps_are_tail_calls on the function's asm): a `jr` not via $ra is a tail call."""
+    `register_tail_calls` (register_jumps_are_tail_calls on the function's asm): a `jr` not via $ra is a tail call.
+    `outside_is_tail`: a jump, or the return address of a call, at an address outside [start, end) is a tail call (see
+    the module doc). `tables` (address -> word, runtime addresses, from the read-only data): a `jr` through a register
+    loaded from them is a jump table. `later_units`: the texts of the units that follow, for a function that runs
+    past the end of its unit."""
     lines = unit_text.split("\n")
     name = f"{start:08X}"
     try:
         first = lines.index(f"L_{name}:")
     except ValueError:
         return Extracted("", [], [], [f"{name}: no label L_{name} in the unit"], [])
-    body: list[str] = []
-    for line in lines[first:]:
-        label = LABEL.match(line)
-        if (label and not start <= int(label.group(1), 16) < end) or line.startswith("}"):
-            break
-        body.append(line)
+    body = _gather_body(lines, first, start, end, later_units)
     labels = {int(m.group(1), 16) for line in body if (m := LABEL.match(line))}
 
     out: list[str] = []
@@ -227,6 +394,7 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
     block = start
     pending_ra: int | None = None
     jump_register: int | None = None
+    falls_into: list[int] = []
 
     def bad(reason: str) -> None:
         unsupported.append(f"{block:08X}: {reason}")
@@ -234,12 +402,20 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
     def call(indent: str, target: int | None, continuation: int, checked: int | None = None) -> None:
         if pending_ra != continuation or (checked is not None and checked != continuation):
             bad(f"call whose return address is not the constant set before it (L_{continuation:08X})")
-        if continuation not in labels:
-            bad(f"call continuation L_{continuation:08X} outside the function")
         calls.append(target)
         continuations.append(continuation)
         text = "jump_target" if target is None else f"0x{target:08X}u"
-        out.append(f"{indent}equiv_orig_call(rt, ctx, {text}); goto L_{continuation:08X};")
+        if continuation in labels:
+            out.append(f"{indent}equiv_orig_call(rt, ctx, {text}); goto L_{continuation:08X};")
+        elif outside_is_tail and not start <= continuation < end:
+            # the callee returns into code outside the function: the original goes on there with the registers as
+            # they are, which is a tail jump after the call
+            calls.append(continuation)
+            falls_into.append(continuation)
+            out.append(f"{indent}equiv_orig_call(rt, ctx, {text}); equiv_orig_call(rt, ctx, 0x{continuation:08X}u); return;")
+        else:
+            bad(f"call continuation L_{continuation:08X} outside the function")
+            out.append(f"{indent}equiv_orig_call(rt, ctx, {text}); goto L_{continuation:08X};")
 
     def tail(indent: str, target: int) -> None:
         calls.append(target)
@@ -275,6 +451,12 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
             pending_ra = None
             i += 3
             continue
+        elif PC_JUMP_TARGET.match(line) and CHAINED_CALL_VOID.match(following) and RETURN.match(after) \
+                and pending_ra is not None:
+            call(indent, None, pending_ra)
+            pending_ra = None
+            i += 3
+            continue
         elif PC_JUMP_TARGET.match(line) and RETURN.match(following):
             if jump_register != 31 and register_tail_calls and pending_ra is None:
                 calls.append(None)
@@ -282,6 +464,10 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
                 # harness's "no tail call" mark (SENTINEL_PC, 1) that the decompiled side's tail_call leaves alone.
                 out.append(f"{indent}__VERIFIER_assume((jump_target & 3u) == 0u); "
                            "equiv_orig_call(rt, ctx, jump_target); return;")
+                i += 2
+                continue
+            if jump_register != 31 and tables and pending_ra is None and \
+                    _table_jump(out, jump_register, tables, start, end, labels, outside_is_tail, indent, calls, bad):
                 i += 2
                 continue
             if jump_register != 31:
@@ -326,7 +512,7 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
                 pending_ra = None
                 i += 1
                 continue
-            if target not in labels and target in function_starts:
+            if target not in labels and (target in function_starts or (outside_is_tail and not start <= target < end)):
                 tail(indent, target)
                 i += 1
                 continue
@@ -350,7 +536,8 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
             f"    (void)aot_mem;\n"
             f"    (void)jump_target;\n"
             + "\n".join(out) + "\n}\n")
-    return Extracted(code, calls, continuations, unsupported, spills, _frame_size(body))
+    return Extracted(code, calls, continuations, unsupported, spills, _frame_size(body), falls_into,
+                     rodata_prelude(tables or {}) if any('equiv: jump table' in line for line in out) else "")
 
 
 def find_unit(generated_dir: Path, start: int) -> Path | None:

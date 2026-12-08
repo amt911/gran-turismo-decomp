@@ -214,3 +214,34 @@ def test_an_interrupted_run_leaves_no_process_behind(monkeypatch, tmp_path):
     while started[0].poll() is None and time.monotonic() < deadline:
         time.sleep(0.05)
     assert started[0].poll() is not None
+
+
+TABLE_PROGRAM = 'int main() { assert(0 && "equiv: jump table"); return 0; }\n'
+
+
+def run_table(monkeypatch, mode, tmp_path, **kwargs):
+    monkeypatch.setenv("FAKE_ESBMC", mode)
+    monkeypatch.setenv("FAKE_ESBMC_LOG", str(tmp_path / "calls.log"))
+    return check(TABLE_PROGRAM, [FIXTURES], FAKE, workdir=tmp_path, slice_name=None, **kwargs)
+
+
+def test_a_difference_only_at_an_index_outside_the_jump_table_is_unknown(monkeypatch, tmp_path):
+    verdict = run_table(monkeypatch, "table_only", tmp_path)
+    assert verdict.verdict == "UNKNOWN" and "leave the table" in verdict.reason
+    assert any("-DEQUIV_NO_TABLE_FAIL" in line for line in calls(tmp_path))
+
+
+def test_a_difference_that_remains_without_the_table_assertion_is_different(monkeypatch, tmp_path):
+    assert run_table(monkeypatch, "table_and_more", tmp_path).verdict == "DIFFERENT"
+
+
+def test_a_twin_without_a_verdict_leaves_the_table_difference_unknown(monkeypatch, tmp_path):
+    verdict = run_table(monkeypatch, "table_unclear", tmp_path, timeout=1)
+    assert verdict.verdict == "UNKNOWN" and "no verdict" in verdict.reason
+
+
+def test_a_program_without_a_jump_table_runs_no_table_twin(monkeypatch, tmp_path):
+    monkeypatch.setenv("FAKE_ESBMC", "different")
+    monkeypatch.setenv("FAKE_ESBMC_LOG", str(tmp_path / "calls.log"))
+    assert check("int main() { return 0; }\n", [FIXTURES], FAKE, workdir=tmp_path, slice_name=None).verdict == "DIFFERENT"
+    assert not any("EQUIV_NO_TABLE_FAIL" in line for line in calls(tmp_path))

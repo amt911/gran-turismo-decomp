@@ -16,6 +16,13 @@
 extern "C" void __VERIFIER_assume(int);
 extern "C" void __ESBMC_assert(bool, const char *);
 
+#ifdef EQUIV_RODATA
+// Read-only data the function reads (its jump tables, tools.equiv.extract.rodata_prelude): the ELF's words, constants in
+// both runs and in every epoch (a callee cannot change them), keyed by RAM byte index. The harness defines it before
+// this header.
+bool equiv_rodata(std::uint32_t ram_index, std::uint32_t &word);
+#endif
+
 namespace equiv {
 // Guest RAM: 32 MiB at 0x08000000; an address maps to its RAM byte as the runtime does (& 0x1FFFFFFF, then the
 // offset from 0x08000000; psprecomp/guest_memory.hpp), so mirrors alias as on the PSP.
@@ -79,6 +86,10 @@ struct Ram {
         const std::uint32_t i = index_of(a) & ~3u;
         __VERIFIER_assume(i - protect_lo >= protect_hi - protect_lo);
         const std::uint32_t w = i >> 2;
+#ifdef EQUIV_RODATA
+        std::uint32_t constant;
+        if (equiv_rodata(i, constant)) return constant;
+#endif
         if (stamp[w] == epoch + 1u) return value[w];
         if (epoch == 0u) require(i - dead_lo >= dead_hi - dead_lo, "equiv: decompiled read of free stack it never wrote");
         return bases[epoch][w];
