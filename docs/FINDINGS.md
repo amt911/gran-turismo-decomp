@@ -3756,6 +3756,12 @@ header's check on sqrt/rounding/min/max arguments): a NaN that can reach a float
 model's NaN for an operation is not the hardware's (`x + y` equals `y + x` in the model). The five functions are PROVEN
 in 10-33 s (they were DIFFERENT after 40 s). Spec: "Floats and NaN payloads".
 
+**Re-proved (2026-12-07/08, 3 GB slice, `--timeout 300 --skip-complete`).** Of the 172 DIFFERENT functions of the census
+that use the FPU, the 48 smallest (52 to about 300 bytes) were proved again: 29 PROVEN (0 before), 10 DIFFERENT (real:
+calls, `a0`/`a1` at a call, `s0`; nothing about NaNs), 3 UNKNOWN by the hazard run, 6 UNKNOWN by the 300 s timeout.
+Of the 37 FPU functions the census had PROVEN under the old model (a draft known): 33 stay PROVEN (28 only move floats),
+2 arithmetic ones become UNKNOWN (hazard), 1 is killed at 3 GB (`088CF168`; the verdict machines have 12 GB).
+
 **Cost.** A function that computes on symbolic floats is no longer PROVEN on the model alone (UNKNOWN: its input can be
 a NaN). Before, its float result registers compared NaNs as equal, so such a proof ignored the payload.
 
