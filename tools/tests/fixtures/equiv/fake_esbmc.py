@@ -42,6 +42,15 @@ elif mode == "different":
         sys.exit(0)
     print(FAILURE)
     sys.exit(1)
+elif mode in ("table_only", "table_and_more", "table_unclear"):
+    # a different verdict whose only cause is the out-of-table lookup (the twin that prunes it passes)
+    if "-DEQUIV_NO_TABLE_FAIL" in args:
+        if mode == "table_unclear":
+            time.sleep(60)
+        print(FAILURE if mode == "table_and_more" else SUCCESS)
+        sys.exit(1 if mode == "table_and_more" else 0)
+    print(FAILURE)
+    sys.exit(1)
 elif mode == "loopy":  # a loop needs 20 trips: the end is reachable only from --unwind 20
     unwind = int(args[args.index("--unwind") + 1])
     if ("-DEQUIV_REACH" in args and unwind >= 20) or "-DEQUIV_SABOTAGE" in args:

@@ -28,6 +28,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+TABLE_ASSERTION = "equiv: jump table"  # tools.equiv.extract: the original's table lookup left the tables it knows
+TABLE_UNKNOWN = ("the original's jump table index may leave the table (an assertion or a throw that never returns "
+                 "in practice would end the function first); not shown to be a difference, and not proven equal")
 TRACE_LIMIT = 64 * 1024
 UNREACHABLE = "the end of both runs is not reachable (a loop past the unwind bound, or more calls than the oracle models)"
 # (unwind, calls the oracle models) tried in turn while the end is unreachable: a loop past the unwind bound, or more
@@ -193,6 +196,14 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
         if timed_out:
             return Verdict("UNKNOWN", reason=f"timeout after {timeout} s")
         verdict = parse_output(output, code, False)
+        if verdict.verdict == "DIFFERENT" and TABLE_ASSERTION in program:
+            # told apart by a twin that prunes the out-of-table lookups: if it proves equal, the difference is only
+            # that index leaving the table (a path the original takes when a call that never returns does return)
+            output, code, timed_out = run("-DEQUIV_NO_TABLE_FAIL")
+            twin = Verdict("UNKNOWN") if timed_out else parse_output(output, code, False)
+            if twin.verdict != "DIFFERENT":
+                return Verdict("UNKNOWN", reason=TABLE_UNKNOWN if twin.verdict == "PROVEN" else
+                               f"{TABLE_UNKNOWN}; the twin run without it gave no verdict")
         if verdict.verdict == "DIFFERENT":
             if explain:
                 verdict.reason = _bisect(program, run)

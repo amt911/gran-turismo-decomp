@@ -238,3 +238,158 @@ def test_extracted_code_compiles_against_the_verification_headers(tmp_path, star
          "-I", str(equiv.RECOMP_INCLUDE_DIR), "--parse-tree-only"], capture_output=True, text=True, timeout=300)
     output = result.stdout + result.stderr
     assert result.returncode == 0 and not re.search(r":\d+:\d+: error:", output), output[-3000:]
+
+
+# --- code the recompiled unit does not hand over as one range of labels ------------------------------------------------
+
+def _unit(*blocks: str, brace: bool = True) -> str:
+    return "\n".join(blocks) + ("\n}\n" if brace else "\n")
+
+
+def _ret() -> str:
+    return ("    jump_target = ctx.gpr[31];\n    local_pc = jump_target;\n"
+            "    if (++local_transfers < 2048u) { entry_id = 0u; goto LOCAL_DISPATCH; }\n    ctx.pc = jump_target;\n    return;")
+
+
+CALL_THEN_NEXT = ("L_0C000000:\n    ctx.gpr[31] = (0x0C000008u);\n    ctx.pc = 0x0C100000u;\n    return;\n"
+                  "L_0C000008:\n    ctx.gpr[2] = (ctx.gpr[2] + 1u);\n" + _ret())
+
+
+def test_function_spanning_two_units_continues_in_the_next_one():
+    first = _unit("L_0C000000:\n    ctx.gpr[31] = (0x0C000008u);\n    ctx.pc = 0x0C100000u;\n    return;")
+    second = "switch (x) {\n    default: return;\n}\nL_0C000008:\n    ctx.gpr[2] = (ctx.gpr[2] + 1u);\n" + _ret() + "\n}\n"
+    split = extract_function(first, 0x0C000000, 0x0C000010, later_units=[second])
+    assert split.unsupported == []
+    assert split.calls == [0x0C100000] and split.continuations == [0x0C000008]
+    assert "ctx.gpr[2] = (ctx.gpr[2] + 1u);" in split.code
+    assert "switch (x)" not in split.code  # the dispatcher between the units is not part of the function
+    # without the next unit the continuation is missing, as before
+    assert extract_function(first, 0x0C000000, 0x0C000010).unsupported
+
+
+def test_a_later_unit_label_outside_the_range_ends_the_function():
+    first = _unit("L_0C000000:\n" + _ret())
+    second = "L_0C000100:\n    ctx.gpr[2] = 7u;\n" + _ret() + "\n}\n"
+    e = extract_function(first, 0x0C000000, 0x0C000010, later_units=[second])
+    assert e.unsupported == [] and "7u" not in e.code
+
+
+def test_call_that_returns_into_another_function_is_a_call_then_a_tail_call():
+    # The call's return address is where the next function starts (a callee that never returns, or a fall-through):
+    # after the callee returns the original runs that function with the current registers.
+    unit = _unit("L_0C000000:\n    ctx.gpr[31] = (0x0C000008u);\n    ctx.pc = 0x0C100000u;\n    return;")
+    assert extract_function(unit, 0x0C000000, 0x0C000008).unsupported  # default: unsupported
+    e = extract_function(unit, 0x0C000000, 0x0C000008, outside_is_tail=True)
+    assert e.unsupported == []
+    assert e.calls == [0x0C100000, 0x0C000008]
+    assert "equiv_orig_call(rt, ctx, 0x0C100000u); equiv_orig_call(rt, ctx, 0x0C000008u); return;" in e.code
+
+
+def test_a_continuation_inside_the_range_without_a_label_stays_unsupported():
+    unit = _unit("L_0C000000:\n    ctx.gpr[31] = (0x0C000008u);\n    ctx.pc = 0x0C100000u;\n    return;")
+    e = extract_function(unit, 0x0C000000, 0x0C000010, outside_is_tail=True)
+    assert any("0C000008" in u for u in e.unsupported), e.unsupported
+
+
+def test_goto_outside_the_function_is_a_tail_call_when_asked():
+    unit = _unit("L_0C000000:\n    ctx.gpr[4] = (ctx.gpr[4] + 1u);\n    goto L_0C000F00;")
+    assert extract_function(unit, 0x0C000000, 0x0C000008).unsupported
+    e = extract_function(unit, 0x0C000000, 0x0C000008, outside_is_tail=True)
+    assert e.unsupported == [] and e.calls == [0x0C000F00]
+    assert "equiv_orig_call(rt, ctx, 0x0C000F00u); return;" in e.code
+    # a goto into the range at a block that does not exist is no tail call
+    inner = _unit("L_0C000000:\n    goto L_0C000004;")
+    assert extract_function(inner, 0x0C000000, 0x0C000008, outside_is_tail=True).unsupported
+
+
+TABLE_UNIT = _unit(
+    "L_0C000000:\n"
+    "    ctx.gpr[2] = (ctx.gpr[4] << 2u);\n"
+    "    ctx.gpr[3] = (ctx.gpr[2] + ctx.gpr[5]);\n"
+    "    ctx.gpr[6] = (aot_mem.aot_load32(ctx.gpr[3] + static_cast<std::uint32_t>(0)));\n"
+    "    jump_target = ctx.gpr[6];\n"
+    "    // nop\n"
+    "    local_pc = jump_target;\n"
+    "    if (++local_transfers < 2048u) { entry_id = 0u; goto LOCAL_DISPATCH; }\n"
+    "    ctx.pc = jump_target;\n"
+    "    return;\n"
+    "L_0C000010:\n    ctx.gpr[2] = 1u;\n" + _ret() + "\n"
+    "L_0C000020:\n    ctx.gpr[2] = 2u;\n" + _ret())
+TABLE = {0x0C100000: 0x0C000010, 0x0C100004: 0x0C000020, 0x0C100008: 0x0C000010, 0x0C10000C: 0x0C200000}
+
+
+def test_jump_table_is_a_dispatch_over_its_targets_with_the_words_as_constants():
+    assert extract_function(TABLE_UNIT, 0x0C000000, 0x0C000030).unsupported  # no table known: unsupported
+    e = extract_function(TABLE_UNIT, 0x0C000000, 0x0C000030, tables=TABLE, outside_is_tail=True)
+    assert e.unsupported == []
+    assert "aot_mem.aot_load32(ctx.gpr[3]" in e.code                            # the original's own load, kept
+    assert e.code.count("goto L_0C000010;") == 1 and "goto L_0C000020;" in e.code  # one branch per distinct target
+    assert "equiv_orig_call(rt, ctx, 0x0C200000u); return;" in e.code             # a target outside is a tail call
+    assert "equiv: jump table" in e.code                                           # an index outside the table fails
+    # both runs read the table's words as the ELF holds them, keyed by RAM byte index
+    assert "#define EQUIV_RODATA 1" in e.prelude and "#include <cassert>" in e.prelude
+    for address, word in TABLE.items():
+        assert f"case 0x{address - 0x08000000:08X}u: word = 0x{word:08X}u; return true;" in e.prelude
+
+
+def test_a_function_without_a_jump_table_has_no_prelude():
+    assert extract_function(UNIT, 0x0B001000, 0x0B001010, tables=TABLE).prelude == ""
+
+
+def test_jump_table_target_inside_the_range_without_a_label_is_unsupported():
+    e = extract_function(TABLE_UNIT, 0x0C000000, 0x0C000030, tables={0x0C100000: 0x0C000018})
+    assert any("0C000018" in u for u in e.unsupported), e.unsupported
+
+
+def test_register_jump_not_loaded_from_a_table_stays_unsupported_with_tables_known():
+    unit = _unit("L_0C000000:\n    ctx.gpr[6] = (ctx.gpr[4] + 8u);\n    jump_target = ctx.gpr[6];\n    // nop\n"
+                 "    local_pc = jump_target;\n    if (++local_transfers < 2048u) { entry_id = 0u; goto LOCAL_DISPATCH; }\n"
+                 "    ctx.pc = jump_target;\n    return;")
+    e = extract_function(unit, 0x0C000000, 0x0C000010, tables=TABLE)
+    assert any("register jump" in u for u in e.unsupported), e.unsupported
+
+
+def test_a_join_between_the_load_and_the_jr_is_fine_when_every_write_is_a_load_from_memory():
+    # 08B85948: lw s3, 0x88(v0) before `bnez s0, +skip; jal; nop` and the jump through $t9 = $s3 after both paths join;
+    # the epilogue restores s3 from the stack (a load too)
+    S3, JAL, BNEZ = 19, (0x03 << 26) | 0x0240000, (0x05 << 26) | (16 << 21) | 3
+    words = [_lw(V0, 0, A0), _lw(S3, 0x88, V0), BNEZ, 0, JAL, 0, _addu(T9, S3, 0), _lw(S3, 0xC, SP), _jr(T9), EPILOGUE]
+    assert register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_a_target_chosen_on_two_paths_is_a_tail_call_when_both_are_loads():
+    # 08C25A3C: `lw $t9, 0x1C($s1)` on one path, `lw $t9, 0($v0)` on the other, then the jump
+    S1, BEQZ = 17, (0x04 << 26) | (V1 << 21) | 2
+    words = [BEQZ, 0, _lw(T9, 0x1C, S1), _lw(T9, 0, A0), _jr(T9), EPILOGUE]
+    assert register_jumps_are_tail_calls(words, {}, 0x08900000)
+
+
+def test_a_target_chosen_on_two_paths_is_no_tail_call_when_one_is_a_table_word():
+    BEQZ = (0x04 << 26) | (V1 << 21) | 2
+    words = [BEQZ, 0, _lw(T9, 0x1C, A0), _lw(T9, 0x1234, AT), _jr(T9), EPILOGUE]
+    assert not register_jumps_are_tail_calls(words, {3: R_MIPS_LO16}, 0x08900000)
+
+
+def test_a_target_chosen_on_two_paths_is_no_tail_call_when_one_is_computed():
+    BEQZ = (0x04 << 26) | (V1 << 21) | 2
+    addiu = (0x09 << 26) | (T9 << 16) | 0x100
+    assert not register_jumps_are_tail_calls([BEQZ, 0, _lw(T9, 0x1C, A0), addiu, _jr(T9), EPILOGUE], {}, 0x08900000)
+
+
+def test_a_write_cut_by_a_call_on_one_path_is_no_tail_call():
+    JAL, BEQZ = (0x03 << 26) | 0x0240000, (0x04 << 26) | (V1 << 21) | 2
+    words = [_lw(T9, 0x1C, A0), BEQZ, 0, JAL, 0, _lw(T9, 4, A0), _jr(T9), EPILOGUE]
+    # the first load can reach the jump over the call on the path through it ($t9 is not kept)
+    assert not register_jumps_are_tail_calls(words[:5] + [_jr(T9), EPILOGUE], {}, 0x08900000)
+
+
+def test_register_call_whose_return_label_is_in_the_next_unit():
+    # the recompiler writes `(void)rt.invoke_chained_call(...)` when the return address is not a label of its unit
+    first = _unit("L_0C000000:\n    ctx.gpr[3] = (aot_mem.aot_load32(ctx.gpr[16] + static_cast<std::uint32_t>(0)));\n"
+                  "    jump_target = ctx.gpr[3];\n    ctx.gpr[31] = (0x0C000008u);\n    ctx.pc = jump_target;\n"
+                  "    (void)rt.invoke_chained_call(ctx, &aot_mem);\n    return;")
+    second = "L_0C000008:\n" + _ret() + "\n}\n"
+    e = extract_function(first, 0x0C000000, 0x0C000010, later_units=[second])
+    assert e.unsupported == [] and e.calls == [None] and e.continuations == [0x0C000008]
+    assert "equiv_orig_call(rt, ctx, jump_target); goto L_0C000008;" in e.code
+    assert extract_function(first, 0x0C000000, 0x0C000008).unsupported  # the return label is not in the function
