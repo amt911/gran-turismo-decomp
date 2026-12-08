@@ -29,12 +29,26 @@ elif mode == "parse_error":
 elif mode == "crash":
     print("ERROR: uncaught exception [bitwuzla]: invalid call")
     sys.exit(70)
+elif mode == "nan_hazard":  # proves, twins fail, but a float operation can see a NaN (the --nan-check run)
+    if twin or "--nan-check" in args:
+        print(FAILURE)
+        sys.exit(1)
+    print(SUCCESS)
 elif mode == "different":
     bounds = {a.split("=")[0]: int(a.split("=")[1]) for a in args if a.startswith(("-DEQUIV_ONLY_LO=", "-DEQUIV_ONLY_HI="))}
     failing = int(os.environ.get("FAKE_FAILING_ID", "2"))
     if bounds and not bounds["-DEQUIV_ONLY_LO"] <= failing < bounds["-DEQUIV_ONLY_HI"]:
         print(SUCCESS)
         sys.exit(0)
+    print(FAILURE)
+    sys.exit(1)
+elif mode in ("table_only", "table_and_more", "table_unclear"):
+    # a different verdict whose only cause is the out-of-table lookup (the twin that prunes it passes)
+    if "-DEQUIV_NO_TABLE_FAIL" in args:
+        if mode == "table_unclear":
+            time.sleep(60)
+        print(FAILURE if mode == "table_and_more" else SUCCESS)
+        sys.exit(1 if mode == "table_and_more" else 0)
     print(FAILURE)
     sys.exit(1)
 elif mode == "loopy":  # a loop needs 20 trips: the end is reachable only from --unwind 20

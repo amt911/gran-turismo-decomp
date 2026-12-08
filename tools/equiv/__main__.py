@@ -21,6 +21,7 @@ from pathlib import Path
 
 from tools import equiv
 from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls
+from tools.equiv.tables import Rodata, function_tables
 from tools.equiv.harness import KINDS, ReturnKind, make_harness
 from tools.equiv.run import Verdict, check
 from tools.family_members import TextImage
@@ -182,6 +183,45 @@ def register_tail_calls_of(repo: Path, address: int, size: int) -> bool:
     return register_jumps_are_tail_calls(words, relocs, address)
 
 
+FLOAT_USE = re.compile(r"\b(?:fpr|vfpu\w*|fcr31|float|double|float_at|put_float|psp_\w+)\b")
+
+
+def uses_float_operations(original: str, decompiled: str) -> bool:
+    """Whether either side may compute with floats (an FPU/VFPU register, a float type or a float helper): then a proof
+    needs the NaN hazard run (tools.equiv.run). Integer-only code never reaches a float operation."""
+    return bool(FLOAT_USE.search(original) or FLOAT_USE.search(decompiled))
+
+
+@functools.lru_cache(maxsize=2)
+def _rodata(elf: Path) -> Rodata:
+    return Rodata.from_elf(elf.read_bytes())
+
+
+def jump_tables_of(repo: Path, address: int, size: int) -> dict[int, int]:
+    """The jump tables the function's relocated addresses point at (tools.equiv.tables); none without the ELF."""
+    elf = repo / "extracted" / "EBOOT.elf"
+    if not elf.is_file():
+        return {}
+    words, relocs = _text_image(elf).function(address - LOAD_BASE, size)
+    return function_tables(_rodata(elf), words, relocs, address)
+
+
+def later_units(generated: Path, unit: Path, count: int = 2) -> list[str]:
+    """The texts of the generated units after `unit`: a function can run past the end of its unit."""
+    match = re.fullmatch(r"(generated_unit_)(\d+)(\.cpp)", unit.name)
+    if not match:
+        return []
+    paths = [generated / f"{match[1]}{int(match[2]) + n:0{len(match[2])}d}{match[3]}" for n in range(1, count + 1)]
+    return [path.read_text(errors="replace") for path in paths if path.is_file()]
+
+
+def function_end(functions: dict[int, int], address: int) -> int:
+    """Where the function at `address` ends: functions.tsv's size, cut at the next function's start when that lies
+    inside it (the list has overlapping entries, 08864A74 covers the function that follows it)."""
+    end = address + functions[address]
+    return min([end, *(other for other in functions if address < other < end)])
+
+
 def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
           sabotage: bool, why: bool = False, complete: bool = True, slice_name: str = "gt-heavy.slice",
           previous: dict | None = None) -> Verdict:
@@ -197,12 +237,14 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     functions = {vaddr + LOAD_BASE: size for vaddr, size in load_functions(recomp / "analysis" / "functions.tsv").items()}
     if address not in functions:
         return Verdict("UNKNOWN", unwind=unwind, reason=f"{address:08X} is not in functions.tsv")
-    end = address + functions[address]
+    end = function_end(functions, address)
     unit = find_unit(recomp / "generated", address)
     if unit is None:
         return Verdict("UNKNOWN", unwind=unwind, reason=f"no generated unit holds L_{address:08X}")
     original = extract_function(unit.read_text(errors="replace"), address, end, frozenset(functions),
-                                register_tail_calls=register_tail_calls_of(repo, address, functions[address]))
+                                register_tail_calls=register_tail_calls_of(repo, address, end - address),
+                                outside_is_tail=True, tables=jump_tables_of(repo, address, end - address),
+                                later_units=later_units(recomp / "generated", unit))
     if original.unsupported:
         return Verdict("UNKNOWN", unwind=unwind, reason="unsupported: " + "; ".join(original.unsupported[:5]))
     work = recomp / "analysis" / "equiv" / f"{address:08X}"
@@ -212,16 +254,23 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     decompiled.write_text(reduced)
     vfpu = "vfpu" in original.code or "vfpu" in reduced
     harness = make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu)
-    digest = _digest(reduced, original.code, harness, str(unwind), _headers())
+    digest = _digest(reduced, original.prelude, original.code, harness, str(unwind), _headers())
     if previous and previous.get("digest") == digest and previous.get("verdict") in ("PROVEN", "DIFFERENT"):
         return Verdict(previous["verdict"], complete=previous.get("complete", False), unwind=previous.get("unwind", 0),
                        seconds=previous.get("seconds", 0.0), reason=previous.get("reason", ""),
                        calls=previous.get("calls", 0), digest=digest, resumed=True)
-    program = f'#include "{decompiled}"\n' + original.code + harness
+    program = original.prelude + f'#include "{decompiled}"\n' + original.code + harness
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
     verdict = check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
-                    complete=complete, slice_name=slice_name)
+                    complete=complete, slice_name=slice_name,
+                    float_operations=uses_float_operations(original.code, reduced))
     verdict.digest = digest
+    if verdict.verdict == "DIFFERENT" and original.falls_into:
+        # the model has the original go on at the next function after the call returns; a callee that never returns
+        # (a throw) makes a decompiled side that ends there equal in practice, so this difference may be no difference
+        verdict.verdict = "UNKNOWN"
+        verdict.reason = (f"differs from the original, which goes on at {original.falls_into[0]:08X} after a call that "
+                          f"may never return; not shown to be a real difference: {verdict.reason}")
     return verdict
 
 

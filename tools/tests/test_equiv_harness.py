@@ -33,7 +33,8 @@ def test_doubleword_compares_v0_and_v1():
 def test_float_compares_f0_bits():
     text = harness("Float")
     assert "same_float(co.fpr[0], cd.fpr[0])" in text
-    assert "std::bit_cast<std::uint32_t>(a) == std::bit_cast<std::uint32_t>(b) || (a != a && b != b)" in text
+    assert "return std::bit_cast<std::uint32_t>(a) == std::bit_cast<std::uint32_t>(b);" in text
+    assert "a != a" not in text  # two NaNs are equal only with the same bits (floats are bit vectors: --fp2bv)
     assert "co.gpr[2] == cd.gpr[2]" not in text
 
 
@@ -98,7 +99,7 @@ def esbmc(tmp_path, *defines, program=None):
         [str(equiv.ESBMC), str(source), "--std", "c++20", "-I", str(equiv.INCLUDE_DIR), "-I", str(REPO / "include"),
          "-I", str(equiv.RECOMP_INCLUDE_DIR), "-DEQUIV_RAM_BITS=20", *defines, "--unwind", "16",
          "--no-unwinding-assertions", "--no-bounds-check", "--no-pointer-check", "--no-div-by-zero-check",
-         "--no-align-check", "--result-only"], capture_output=True, text=True, timeout=600)
+         "--no-align-check", "--fp2bv", "--result-only"], capture_output=True, text=True, timeout=600)
     output = result.stdout + result.stderr
     assert "VERIFICATION" in output, output[-3000:]
     return "VERIFICATION SUCCESSFUL" in output

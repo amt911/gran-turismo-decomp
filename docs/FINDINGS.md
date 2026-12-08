@@ -3736,3 +3736,69 @@ batch 6 one (the `optional_value_test` helper's 0x08A2AA84 call without its `a1 
 tools.equiv proved all of them: an omitted argument is invisible to it (entry above).
 
 Found: 2026-12-05 · tools/call_audit.py
+
+## tools.equiv: the solver's NaN bits are free per evaluation, so a float that only passed through was DIFFERENT (2026-12-07)
+
+Five repair sessions left their draft unchanged (08B7B2E4, 0889A01C, 08927B84, 0889968C, 08B56960): "the C already
+matches the asm, the proof model must be wrong". They were right. The tool said `equiv: memory at exit` / `memory at
+call` for functions that store a callee's `$f0`, save `f20`-`f31` (a setjmp), or copy a VFPU quad.
+
+**Cause (reproduced).** ESBMC's float theory has one NaN and leaves its bits free per evaluation: with
+`x = nondet_float()`, `bit_cast<uint32_t>(x) == bit_cast<uint32_t>(f(x))` fails (`0xFFFFFFFE` against `0xFFFFFFFF`, both
+NaN patterns) and so does the same `x + y` evaluated twice; only the identical SSA term gives the same bits. The harness
+makes the callee's `$f0` one nondet float and each run copies it into its own context, so the two `bit_cast`s of the same
+value are different terms. `same_float` papered over it for registers (two NaNs equal, which also hid real payload
+differences); memory words have no such clause.
+
+**Fix.** `--fp2bv` on every run (floats as bit vectors: a NaN keeps its bits through copies; `-x` and `fabs` are
+exact), `same_float` compares bits, and a PROVEN of a float program must pass the hazard run (`--nan-check`, plus the
+header's check on sqrt/rounding/min/max arguments): a NaN that can reach a float operation is UNKNOWN, because the
+model's NaN for an operation is not the hardware's (`x + y` equals `y + x` in the model). The five functions are PROVEN
+in 10-33 s (they were DIFFERENT after 40 s). Spec: "Floats and NaN payloads".
+
+**Re-proved (2026-12-07/08, 3 GB slice, `--timeout 300 --skip-complete`).** Of the 172 DIFFERENT functions of the census
+that use the FPU, the 48 smallest (52 to about 300 bytes) were proved again: 29 PROVEN (0 before), 10 DIFFERENT (real:
+calls, `a0`/`a1` at a call, `s0`; nothing about NaNs), 3 UNKNOWN by the hazard run, 6 UNKNOWN by the 300 s timeout.
+Of the 37 FPU functions the census had PROVEN under the old model (a draft known): 33 stay PROVEN (28 only move floats),
+2 arithmetic ones become UNKNOWN (hazard), 1 is killed at 3 GB (`088CF168`; the verdict machines have 12 GB).
+
+**Cost.** A function that computes on symbolic floats is no longer PROVEN on the model alone (UNKNOWN: its input can be
+a NaN). Before, its float result registers compared NaNs as equal, so such a proof ignored the payload.
+
+Found: 2026-12-07 · tools/equiv/run.py, tools/equiv/harness.py, tools/equiv/include/psprecomp/runtime.hpp
+
+## tools.equiv: units split across files, overlapping sizes, jump tables and calls into the next function (2026-12-07)
+
+90 of the 1,152 functions still missing from main got no verdict because the extractor reported them unsupported. Over
+those 90, before: 0 PROVEN, 0 DIFFERENT, 90 UNKNOWN. After: **28 PROVEN, 8 DIFFERENT, 54 UNKNOWN** (22 of them killed
+at the 3 GB slice, 27 a DIFFERENT that may only be a callee that never returns, 5 unsupported by design). What was in
+the way:
+- **A unit holds a fixed span of code (0x8000 bytes).** A function crossing a boundary has its last blocks in the next
+  `generated_unit_NNNN.cpp`: "call continuation L_X outside the function" (0880BFC8, 089426C4, 08B3B900). The extractor
+  now carries on at the next unit's first label inside the range, skipping the dispatcher that precedes it.
+- **`functions.tsv` has overlapping entries** (08864A74 has size 128 but the function at 08864AC8 starts inside it).
+  The body then ran into the next function's blocks. The end is now cut at the next function's start.
+- **A `j` into the middle of another function** (`j 0x0886309C` with `lw $a0, 0($a0)` in the delay slot: 08863340, 12
+  more) is a tail call to that address; the decompiled side writes `tail_call(ctx, 0x0886309C, ...)` for it, so the
+  oracle compares the same call. Before, only a jump to a function's entry was a tail call.
+- **A call whose return address is the next function's start** (a call that never returns, a throw helper; 27
+  functions) is the call, then a tail call there. A decompiled side that stops after the call differs from that model, so
+  its DIFFERENT is reported UNKNOWN: the difference may be only that the callee does return. Modelled as such it can be
+  PROVEN when the draft tail-calls the next function (08ACCD54).
+- **Jump tables.** The table's words are in `.rodata` as R_MIPS_32-relocated words, the file value plus the load base. A
+  table is the run of them the function's own relocated `lui`/`addiu`/load pairs point at, **cut at the first entry
+  outside the function**: the run goes on into the next table's data (088D13E0's reached 20 entries for a 7-case
+  switch, and a vtable store is a run of code pointers too). Both runs read those words as constants through a hook of
+  `Ram::read_word`, not through a lookup that replaces the original's load: 08AD9CD4's draft reads the table from memory,
+  which a constant lookup only on the original's side made DIFFERENT. An index outside the table fails `equiv: jump
+  table`; a DIFFERENT that disappears when those lookups are pruned is UNKNOWN (08B5C154's draft assumes an assert never
+  returns, while the original then indexes past its table).
+- **Virtual tail calls with a join** (`lw $s3, 0x88($v0)` before an `if`, `jr $t9` after: about a dozen functions). The old check
+  stopped at any branch target. A register written on several paths now counts when every write is a load from memory
+  with no relocated address, a move or an incoming argument (a0-a3, t0-t3); a call's `$v0`/`$v1` are a value it
+  produced. A relocated value or a constant among the writes still makes it a table.
+- **Still unsupported:** `rt.unsupported` (an instruction the recompiler did not lower: 4), and a `jr` through a pointer
+  stored in a global (08B1A9E4: `lw $t9, 0x08D68A28`, a relocated address in writable data).
+
+Found: 2026-12-07 · tools/equiv/extract.py, tools/equiv/tables.py
+
