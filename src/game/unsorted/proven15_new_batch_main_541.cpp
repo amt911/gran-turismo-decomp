@@ -38,42 +38,6 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 
 // 0x08A4FB80 (a0 = object): looks up a record, fills the four bytes at +4..+7 and the half at +0x12; v0 = 1 on
 // success, 0 when either lookup fails.
-void func_08A4FB80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x120u);
-    const u32 sp = ctx.gpr[29];
-    const u32 found = call(rt, ctx, 0x08A4F8B4u, {self});
-    if (found == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 rejected = call(rt, ctx, 0x08C7AC78u, {found, sp});
-    if (rejected != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x08A4F76Cu, {self, found});
-    const s32 trunc0 = static_cast<s32>(float_at(rt, sp + 0x30u));
-    const s32 trunc1 = static_cast<s32>(-float_at(rt, sp + 0x34u));
-    const u32 half50 = rt.memory().load16(sp + 0x50u);
-    const u32 byte52 = rt.memory().load16(sp + 0x52u);
-    u32 aligned = half50 & 0xFFu;
-    const u32 misaligned = aligned & 3u;
-    rt.memory().store8(self + 6u, static_cast<std::uint8_t>(trunc0 + 1));
-    rt.memory().store8(self + 5u, static_cast<std::uint8_t>(byte52));
-    rt.memory().store8(self + 4u, static_cast<std::uint8_t>(half50));
-    rt.memory().store8(self + 7u, static_cast<std::uint8_t>(trunc1 + 1));
-    if (misaligned != 0u) {
-        do {
-            aligned = (aligned + 1u) & 0xFFu;
-        } while ((aligned & 3u) != 0u);
-        rt.memory().store8(self + 4u, static_cast<std::uint8_t>(aligned));
-    }
-    const u32 width = rt.memory().load8(self + 5u);
-    const u32 packed = (((aligned >> 1) * width) + 0xFu) & ~0xFu;
-    rt.memory().store16(self + 0x12u, static_cast<std::uint16_t>(packed));
-    ctx.gpr[2] = 1u;
-}
 
 // 0x08AB4168 (a0 = returned object, a1 = an argument, a2 = pointer to the source object): builds a temporary from
 // the source's virtual slot 0x3C, gives it to a1, releases it, then returns a0.
@@ -187,6 +151,5 @@ void func_08828C8C(Runtime &rt, AllegrexContext &ctx) { property_pair(rt, ctx, 0
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p15::name, gt::ReturnKind::kind)
 NEW541(0x08828C8Cu, func_08828C8C, Void);
-NEW541(0x08A4FB80u, func_08A4FB80, Word);
 } // namespace new_batch_main_541_p15
 } // namespace gt::game

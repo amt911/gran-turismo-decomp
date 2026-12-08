@@ -139,20 +139,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 
 // 0x08928880 (a0 = source, a1 = destination): copy a batch of fields (two words, one virtual's word, two floats and
 // another word) from the a0 object into a1, through the 0x0892xxxx accessors.
-void func_08928880(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 handle = call(rt, ctx, 0x089277B4u, {self});
-    call(rt, ctx, 0x08926AB8u, {handle, destination + 0x5Cu});
-    put(rt, destination + 0x6Cu, call(rt, ctx, 0x0892795Cu, {self}));
-    put(rt, destination + 0x70u, word(rt, self + 0x1FB0u));
-    put(rt, destination + 0x74u, call_keep(rt, ctx, word(rt, word(rt, handle) + 8u), {handle}).v0);
-    put(rt, destination + 0x78u, call(rt, ctx, 0x089279E0u, {self}));
-    put_float(rt, destination + 0x7Cu, call_keepf(rt, ctx, 0x089280F4u, {self}, {}).f0);
-    put_float(rt, destination + 0x80u, call_keepf(rt, ctx, 0x08928794u, {self}, {}).f0);
-    put(rt, destination + 0x84u, call(rt, ctx, 0x08927904u, {self}));
-}
 
 // 0x089ADA98: build a handle at sp+8, unwrap it through 0x089AA5A0, release it, and when non-null build the result at
 // sp+4 through 0x08969188 and store it.
@@ -162,23 +148,6 @@ void func_08928880(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08A3AD70 (a1 = source, a2 = flag, a3 = holder): with the flag set use the holder object's +0x54 method as the scale
 // (3.0f otherwise), build a handle at sp through 0x08A3A9D0 and pass the scale to 0x08A3A480.
-void func_08A3AD70(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 other = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    float scale = 3.0f;  // f20: 0x40400000, restored from sp+0x20 at the end
-    if (static_cast<s32>(flag) > 0) {
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
-        scale = call_virtual(rt, ctx, object, 0x54u, {object}).f0;
-    }
-    call(rt, ctx, 0x08A3A9D0u, {frame.at(0), other});
-    const u32 handle = word(rt, frame.at(0));
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
-    call_keepf(rt, ctx, 0x08A3A480u, {handle}, {scale});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
 
 // 0x08A6A038: the +0x5C accessor compared with a0+0x14 (value < limit).
 
@@ -267,5 +236,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p15::name, gt::ReturnKind::kind)
 NEW535(0x088EC328u, func_088EC328, Word);
-NEW535(0x08928880u, func_08928880, Word);
-NEW535(0x08A3AD70u, func_08A3AD70, Word);

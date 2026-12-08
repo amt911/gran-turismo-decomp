@@ -161,15 +161,6 @@ void func_08B13358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // 0x0887E978 (a0 = this, f12 = a scale): 0x0887C5A4(this + 0x64), then 0x0888119C(this->0x70) with f12 = the scale finishes.
 
 // 0x0889968C (a0 = an output float, a1 = a holder): the object at holder->0xB04's virtual +0x74 with 1 into the output.
-void func_0889968C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 out = ctx.gpr[4];
-    ctx.gpr[16] = out;
-    const u32 holder = word(rt, ctx.gpr[5] + 0xB04u);
-    const u32 object = word(rt, holder);
-    call_indirect(rt, ctx, word(rt, object + 0x74u), {holder, object, 1u});
-    put_float(rt, out, ctx.fpr[0]);
-}
 
 // 0x0889A054: as 0x0889968C with the virtual +0x74 called with 0.
 
@@ -330,5 +321,4 @@ void func_08B0EC2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p15::name, gt::ReturnKind::kind)
 NEW12(0x08B13358u, func_08B13358, Word);
-NEW12(0x0889968Cu, func_0889968C, Word);
 NEW12(0x08B0EC2Cu, func_08B0EC2C, Word);

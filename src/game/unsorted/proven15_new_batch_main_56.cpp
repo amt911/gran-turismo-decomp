@@ -385,36 +385,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // the byte at this->+8 + 3 is 2, its float at +0x28 is put back, +0x24 / +0x34 cleared and 0x088BCC9C(this, 2) runs; then
 // states 7 and 9 (byte +0xA5) call 0x088BD0C4(this; f12 = 0); any other state runs 0x088BEC3C(this; f12 = 0), clears bit 0 of the word
 // the +0x2C pointer holds and calls 0x088BFE70(this, frame).
-void func_088C066C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 record = word(rt, self + 0x24u);
-    call(rt, ctx, 0x088BCA5Cu, {self});
-    const float saved = float_at(rt, record + 0x28u);
-    u32 state = 0u;
-    if (static_cast<s32>(word(rt, record + 8u)) > 0) {
-        state = byte_at(rt, record + 0xA5u);
-    } else {
-        const u32 block = word(rt, self + 8u);
-        const u32 mode = static_cast<u32>(static_cast<std::int8_t>(byte_at(rt, block + 3u)));
-        if (mode == 2u) {
-            put_float(rt, record + 0x28u, saved);
-            put(rt, record + 0x24u, 0u);
-            put(rt, record + 0x34u, 0u);
-            call(rt, ctx, 0x088BCC9Cu, {self, mode});
-        }
-        state = byte_at(rt, record + 0xA5u);
-    }
-    if (state == 7u || state == 9u) {
-        call_full(rt, ctx, 0x088BD0C4u, {self}, {0.0f});
-    } else {
-        call_full(rt, ctx, 0x088BEC3Cu, {self}, {0.0f});
-        const u32 flags = word(rt, self + 0x2Cu);
-        const u32 value = word(rt, flags) & ~1u;
-        put(rt, flags, value);
-        call(rt, ctx, 0x088BFE70u, {self, frame.at(0)});
-    }
-}
 
 // 0x0892D520 (a1 = a record, a2 = four percentages): the unsigned half at a1+0xBA and the signed halves at +0x174, +0x176,
 // +0x164, +0x166 are multiplied by the bytes a2[3..7] and divided by 100 with the compiler's multiply-high; v0 = the
@@ -452,39 +422,6 @@ void func_088C066C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08BA61DC (a0 = this, a1 = an output of three floats): a position (x, y, z, w = 1) is built on the frame: from the object at
 // +8 through 0x088854DC (when its half at +0x7A is positive; w from 1.0, the others 0) or from the floats at the object at +0x10's
 // block (+0x30: y/x/z order); 0x08B4A774(frame, +8 or +0xC, frame, +0x10) runs and the first three floats are copied out.
-void func_08BA61DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, self + 8u);
-    if (static_cast<s32>(static_cast<std::int16_t>(half_at(rt, object + 0x7Au))) > 0) {
-        put_float(rt, frame.at(0xC), 1.0f);
-        put(rt, frame.at(0), 0u);
-        put(rt, frame.at(4), 0u);
-        put(rt, frame.at(8), 0u);
-        call(rt, ctx, 0x088854DCu, {object, frame.at(0), 0u});
-        call(rt, ctx, 0x08B4A774u, {frame.at(0), word(rt, self + 8u), frame.at(0)});
-    } else {
-        const u32 third = word(rt, self + 0x10u);
-        const u32 second = word(rt, self + 0xCu);
-        const u32 block = word(rt, third + 0x30u);
-        const u32 base = block + 4u;
-        const float z = float_at(rt, base + 8u);
-        const float x = float_at(rt, block + 4u);
-        const float y = float_at(rt, base + 4u);
-        put_float(rt, frame.at(8), z);
-        put_float(rt, frame.at(0), x);
-        put_float(rt, frame.at(4), y);
-        put_float(rt, frame.at(0xC), 1.0f);
-        call(rt, ctx, 0x08B4A774u, {frame.at(0), second, frame.at(0), third});
-    }
-    const u32 y = word(rt, frame.at(4));
-    const u32 z = word(rt, frame.at(8));
-    const u32 x = word(rt, frame.at(0));
-    put(rt, out + 4u, y);
-    put(rt, out, x);
-    put(rt, out + 8u, z);
-}
 
 // 0x08BA8AA8 (a0 = this): destructor: vtable 0x08CC18E0; the shared control block at +0x1C loses its strong (+4) and weak (+8) counts
 // and runs its vtable slots 8 / 0xC when each reaches zero; 0x08B8E5D8(+8, +0xC, frame), 0x08B35254(+8) when set; vtable 0x08CBF518.
@@ -529,5 +466,3 @@ void func_08BA61DC(Runtime &rt, AllegrexContext &ctx) {
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p15::name, gt::ReturnKind::kind)
 NEW_MAIN56(0x08C311E0u, func_08C311E0, Word);
 NEW_MAIN56(0x08C38048u, func_08C38048, Word);
-NEW_MAIN56(0x088C066Cu, func_088C066C, Word);
-NEW_MAIN56(0x08BA61DCu, func_08BA61DC, Word);

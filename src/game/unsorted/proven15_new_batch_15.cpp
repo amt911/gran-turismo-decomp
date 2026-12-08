@@ -289,24 +289,6 @@ void relink_members(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
 // --- 0x089C12F4: hands an argument to the member at +0x230, then lets the held object see +0x22C -------------------------------
 
 // --- 0x089D8474: stores a float at +0x1C of the entry a virtual answers ------------------------------------------------------
-void func_089D8474(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 index = ctx.gpr[5];
-    const float value = ctx.fpr[12];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = index;
-    ctx.fpr[20] = value;
-    const u32 vtable = word(rt, self);
-    const u32 getter = word(rt, vtable + 0x1D4u);
-    ctx.gpr[18] = getter;
-    if (rt.memory().load8(self + 0x8Cu) != 0u) {
-        index = call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {self}) - index - 1u;
-        ctx.gpr[17] = index;
-    }
-    put_float(rt, call_indirect(rt, ctx, getter, {self, index}) + 0x1Cu, value);
-}
 
 // --- 0x089DA370: whether the entry a virtual answers has a nonzero word at +8 (or, reversed, is empty) --------------------------
 
@@ -398,4 +380,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p15::name, gt::ReturnKind::kind)
 NEW15(0x08BC1170u, func_08BC1170, Word);
-NEW15(0x089D8474u, func_089D8474, Word);

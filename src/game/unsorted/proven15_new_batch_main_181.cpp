@@ -222,25 +222,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // a null answer returns the object. Otherwise 0x088FDD68(answer) gives the float stored at +0x18 and handed to
 // 0x088D390C(answer's object at +0x61C, object, object + 0xC, 6, f12 = it, f13 = 0); 0x088FD9D0(answer) stores its
 // answer at +0x1C and the byte 1 at +0x20. v0 = the object.
-void func_088D3D10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x088D2F9Cu, {self, record});
-    const u32 answer = call_set(rt, ctx, 0x088DA4B0u, {word(rt, record)});
-    ctx.gpr[2] = answer;
-    if (answer != 0u) {
-        const float value = call_with_floats(rt, ctx, 0x088FDD68u, {answer}, {});
-        put_float(rt, self + 0x18u, value);
-        call_with_floats(rt, ctx, 0x088D390Cu, {word(rt, word(rt, record) + 0x61Cu), self, self + 0xCu, 6u},
-                         {value, 0.0f});
-        const u32 stored = call_set(rt, ctx, 0x088FD9D0u, {answer});
-        put(rt, self + 0x1Cu, stored);
-        put_byte(rt, self + 0x20u, 1u);
-    }
-    ctx.gpr[2] = self;
-}
 
 // 0x089ABA7C (a1 = the key, a2 = the count, a3 = the source): with a positive count 0x089A354C(sp + 4, source, count)
 // makes a value and its word is read in the destroy call's delay slot; 0x089AB370(sp, key) then makes the record at
@@ -276,22 +257,6 @@ void func_08A83FB8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A886C8 (a0 = the object, a1 = the destination, a3 = the source): the flag is "the object's float at +0x14 is
 // <= what the object at *a3 returns from its virtual at +0x54" ($f20 is saved and restored); 0x08A97A6C(sp, flag)
 // makes the value, which is then assigned into *a1 and destroyed.
-void func_08A886C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16, 17});
-    const float saved_f20 = ctx.fpr[20];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = word(rt, source);
-    const float limit = float_at(rt, self + 0x14u);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB195Cu});
-    const GuestResult result = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x54u), {object}, {});
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), limit <= result.f0 ? 1u : 0u});
-    if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.fpr[20] = saved_f20;
-}
 
 // 0x08A9D8AC (a0 = the key, a1 = the object, a2 = the value): under the object's +0x4C lock, 0x08A76AB4(key,
 // 0x08CF6ED8) and 0x08A7BFD0(object's word at +0x38, key, value) (asserted at 0x08CB2570); v0 = the key after the lock
@@ -334,6 +299,4 @@ void func_08A886C8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p15::name, gt::ReturnKind::kind)
-MAIN181(0x088D3D10u, func_088D3D10, Word);
 MAIN181(0x08A83FB8u, func_08A83FB8, Word);
-MAIN181(0x08A886C8u, func_08A886C8, Word);

@@ -130,28 +130,6 @@ void func_089E97D8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A21928 (a0 = output, a2 = a count, a3 = pointer to a source): a temporary at sp+4 comes from 0x08A21818; with a
 // positive count the source's virtual +0x54 (a float) lands at +0x1C of it, otherwise its own +0x1C float goes through
 // 0x08A87EEC into sp. Both temporaries are destroyed; v0 = the last destroy's.
-void func_08A21928(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A21818u, {frame.at(4u)});
-    u32 temporary = word(rt, frame.at(4u));
-    if (static_cast<s32>(count) > 0) {
-        if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAA91Cu});
-        temporary = word(rt, frame.at(4u));
-        const u32 object = word(rt, source);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAA8B4u});
-        put_float(rt, temporary + 0x1Cu,
-                  call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0x54u), {object}).f0);
-    } else {
-        if (temporary == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAA91Cu});
-        call_floats(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {float_at(rt, temporary + 0x1Cu)});
-        if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
 
 // 0x08A41F4C (a0 = output): a temporary at sp+4 comes from 0x08A40E90, 0x08B88F44 builds sp+8 from its +0x44, and
 // 0x08A6D2D4 builds sp+0xC from that, which is assigned to a0 when a0 is not sp+0xC; all temporaries are destroyed.
@@ -221,4 +199,3 @@ void func_08A21928(Runtime &rt, AllegrexContext &ctx) {
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540_p15::name, gt::ReturnKind::kind)
 NEW540(0x089E9544u, func_089E9544, Word);
 NEW540(0x089E97D8u, func_089E97D8, Word);
-NEW540(0x08A21928u, func_08A21928, Word);

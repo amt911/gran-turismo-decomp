@@ -48,26 +48,6 @@ void func_08AD0900(Runtime &rt, AllegrexContext &ctx) {
 
 // ---- 0x08B567B0: the 0x40-byte record selected by a0->+0xD10 at a0 + 0xD00 is copied to a1 (a column a row at a time,
 // svl/svr); v0 = a0 + the index * 4. ----
-void func_08B567B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 index = word(rt, self + 0xD10u);
-    const u32 slot = self + index * 4u;
-    const u32 source = word(rt, slot + 0xD00u);
-    gt::vfpu::load_column(rt, ctx, 0u, 0u, source);
-    gt::vfpu::load_column(rt, ctx, 0u, 1u, source + 0x10u);
-    gt::vfpu::load_column(rt, ctx, 0u, 2u, source + 0x20u);
-    gt::vfpu::load_column(rt, ctx, 0u, 3u, source + 0x30u);
-    gt::vfpu::store_quad_left(rt, ctx, 0u, destination + 0xCu);
-    gt::vfpu::store_quad_right(rt, ctx, 0u, destination);
-    gt::vfpu::store_quad_left(rt, ctx, 1u, destination + 0x1Cu);
-    gt::vfpu::store_quad_right(rt, ctx, 1u, destination + 0x10u);
-    gt::vfpu::store_quad_left(rt, ctx, 2u, destination + 0x2Cu);
-    gt::vfpu::store_quad_right(rt, ctx, 2u, destination + 0x20u);
-    gt::vfpu::store_quad_left(rt, ctx, 3u, destination + 0x3Cu);
-    gt::vfpu::store_quad_right(rt, ctx, 3u, destination + 0x30u);
-    ctx.gpr[2] = slot;
-}
 
 // ---- 0x08B8436C: when the global word 0x08D740F8 is 1, v0 = 0x08C7B0B8(0x08D74100, 0x08042100, 1); otherwise
 // v0 = 0x08042100. ----
@@ -148,4 +128,3 @@ void singleton_action(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 assert_
 
 #define NEWMAIN173(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_173_p15::name, gt::ReturnKind::kind)
 NEWMAIN173(0x08AD0900u, func_08AD0900, Word);
-NEWMAIN173(0x08B567B0u, func_08B567B0, Word);
