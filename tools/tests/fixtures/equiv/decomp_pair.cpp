@@ -67,4 +67,14 @@ void func_0B010000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
 }
+// Equal to unit_idioms.cpp's 0B011000, the virtual-call pattern `lw v1, 0(a0); lw v0, 0x18(v1); jalr v0` whose result
+// is returned. The draft does not keep the function pointer in v0 before the call: the callee is unknown and writes v0,
+// so the two returns are the callee's, whatever v0 held before the call.
+void func_0B011000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t table = rt.memory().load32(self);
+    const GuestResult result = call_guest(rt, ctx, rt.memory().load32(table + 0x18u), {self}, {});
+    ctx.gpr[2] = result.v0;
+}
 }  // namespace gt::game::fixture_pair

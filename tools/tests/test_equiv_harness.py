@@ -240,10 +240,12 @@ def test_the_call_bound_is_a_macro_the_harness_is_ready_for_up_to_max_calls():
 STUB_START, STUB_END = 0x0B010000, 0x0B010040
 
 
-def stub_program(kind="DoubleWord"):
+def stub_program(kind="DoubleWord", masks=None):
     original = extract_function(UNIT, STUB_START, STUB_END)
     assert original.unsupported == []
-    text = make_harness(original, "func_0B010000", "gt::game::fixture_pair", kind, STUB_START, STUB_END)
+    masks = {0x0B000100: 15} if masks is None else masks  # the callee, as tools.equiv.callees reads a `jr $ra` stub
+    text = make_harness(original, "func_0B010000", "gt::game::fixture_pair", kind, STUB_START, STUB_END,
+                        keep_masks=masks)
     return original.code + text
 
 
@@ -251,7 +253,7 @@ def test_a_callee_may_leave_each_result_register_as_the_caller_had_it():
     text = harness()
     original = text[text.index("void equiv_orig_call"):text.index("gt::GuestResult equiv_decomp_call")]
     decompiled = text[text.index("gt::GuestResult equiv_decomp_call"):text.index("int main()")]
-    assert "r_keep[k] = __VERIFIER_nondet_uint() & 15u;" in original
+    assert "r_keep[k] = __VERIFIER_nondet_uint() & keep_allowed(target);" in original
     assert "ctx.gpr[2] = (r_keep[k] & 1u) ? ctx.gpr[2] : r_v0[k];" in original
     assert "ctx.gpr[3] = (r_keep[k] & 2u) ? ctx.gpr[3] : r_v1[k];" in original
     assert "ctx.gpr[5] = o_fresh[k][1] = (r_keep[k] & 4u) ? ctx.gpr[5] : r_a1[k];" in original
@@ -290,3 +292,27 @@ def test_the_callee_saved_floats_are_compared_at_exit_as_one_check():
 @needs_esbmc
 def test_a_callee_saved_float_the_decompiled_side_leaves_changed_is_different(tmp_path):
     assert not esbmc(tmp_path, "-DFIXTURE_CLOBBER_F20")
+
+
+def test_only_the_registered_callees_may_leave_a_register_alone():
+    text = make_harness(ORIGINAL, "func_0B002000", "gt::game::fixture_pair", "Word", START, END,
+                        keep_masks={0x0B000000: 5})
+    assert "case 0x0B000000u: return 5u;" in text and "default: return 0u;" in text
+    assert text.index("unsigned keep_allowed") < text.index("void equiv_orig_call")
+    assert "case 0x" not in harness()  # no mask known: every callee writes them
+
+
+@needs_esbmc
+def test_a_callee_that_writes_v0_makes_a_draft_that_never_loaded_it_equal_the_original(tmp_path):
+    # Precision: without the callee's asm every callee writes v0, so the stale pre-call v0 does not matter.
+    assert esbmc(tmp_path, "-DFIXTURE_STALE_V0", program=stub_program(masks={}))
+
+
+@needs_esbmc
+def test_the_virtual_call_pattern_is_proven_although_the_pre_call_v0_differs(tmp_path):
+    # `lw v0, 0x18(v1); jalr v0; ... v0 after`: the original's v0 before the call is the function pointer, the draft's is
+    # not. The target is dynamic, so no callee is known to leave v0 alone: PROVEN (the always-keep model said DIFFERENT).
+    original = extract_function(UNIT, 0x0B011000, 0x0B011040)
+    assert original.unsupported == []
+    text = make_harness(original, "func_0B011000", "gt::game::fixture_pair", "Word", 0x0B011000, 0x0B011040)
+    assert esbmc(tmp_path, program=original.code + text)

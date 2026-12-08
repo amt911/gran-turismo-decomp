@@ -3810,12 +3810,15 @@ Found: 2026-12-07 · tools/equiv/extract.py, tools/equiv/tables.py
 the loaded word. The draft never loaded it and returned the result of its last `call_guest`. The oracle gave both runs the
 same fresh `v0`/`v1`/`a1`/`f0` after every call, so the two returns were equal in the model and different in the game.
 
-**Fix.** After each call the oracle also draws `r_keep` (4 bits): per result register the callee either writes the shared
-fresh value or leaves the caller's value (the original keeps its own register, the decompiled side's `GuestResult`
-carries the callee-copy's entry value). A draft that does not load what the original loads before a call is DIFFERENT
-whenever a callee may be a stub. 0x088E6E14 is DIFFERENT again (`a0 at call`: the chain of kept `v0` reaches the next
-call's argument). Argument and temporary registers (a0, a2, a3, t0-t3) still get fresh garbage in the original and keep
-the caller's value in the decompiled run (blind spot, see the entry of 2026-12-05).
+**Fix.** After a call the oracle draws `r_keep` (4 bits) but only for a call target known from its asm
+(`tools/equiv/callees.py`): a straight-line leaf ending in `jr $ra` may leave exactly the registers among v0, v1, a1, f0
+it never writes. Every other call (dynamic targets such as `lw $v0, 0x18($v1); jalr $v0`, normal callees, import stubs,
+whose HLE writes v0) keeps the fresh shared value, so a normal callee's result is not compared against a pre-call v0 on
+a path no callee takes (the first version allowed it for every call: 7 of 20 sampled PROVEN functions became DIFFERENT;
+the narrowed one, 0). Where a callee may leave the register alone, the original keeps its own value and the decompiled
+side's `GuestResult` carries the callee-copy's entry value; a draft that does not load what the original loads before
+the call is then DIFFERENT. 0x088E6E14 is DIFFERENT again (`equiv: v0`: its stub callees leave the loaded `v0`, which it returns). Argument and temporary registers (a0, a2, a3, t0-t3) still get fresh garbage in the original and keep the
+caller's value in the decompiled run (blind spot, see the entry of 2026-12-05).
 
 `$f20`-`$f31` are now compared at exit with the other callee-saved registers (a draft that left one changed was PROVEN).
 

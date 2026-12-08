@@ -69,6 +69,19 @@ def _probe_assumptions(spill_offsets: list[int]) -> list[str]:
          for offset in spill_offsets])
 
 
+def _keep_allowed(masks: dict[int, int]) -> list[str]:
+    cases = [f"    case 0x{target:08X}u: return {mask}u;" for target, mask in sorted(masks.items())]
+    return _lines(
+        "// The result registers a callee known from its asm may leave alone (tools.equiv.callees); any other callee writes them.",
+        "unsigned keep_allowed(std::uint32_t target) {",
+        "    switch (target) {" if cases else "    (void)target;",
+        cases,
+        "    default: return 0u;" if cases else "",
+        "    }" if cases else "",
+        "    return 0u;" if not cases else "",
+        "}")
+
+
 def _orig_call(spill_offsets: list[int], vfpu: bool) -> list[str]:
     record = [f"    o_args[k][{n}] = ctx.gpr[{r}];" for n, r in enumerate(ARGUMENTS)]
     record += [f"    o_fargs[k][{j}] = ctx.fpr[{12 + j}];" for j in range(8)]
@@ -93,10 +106,10 @@ def _orig_call(spill_offsets: list[int], vfpu: bool) -> list[str]:
         "    r_v1[k] = __VERIFIER_nondet_uint();",
         "    r_a1[k] = __VERIFIER_nondet_uint();",
         "    r_f0[k] = __VERIFIER_nondet_float();",
-        "    // A callee may leave a result register alone (a `jr $ra` stub leaves all four): then the caller's own value",
-        "    // is what both runs read after the call. Always writing them hid a draft that never loaded a register the",
-        "    // original sets before the call and returns through it.",
-        "    r_keep[k] = __VERIFIER_nondet_uint() & 15u;",
+        "    // A callee known from its asm to never write a result register (a `jr $ra` stub) leaves the caller's value:",
+        "    // both runs then read their own after the call. Always writing it hid a draft that never loaded a register",
+        "    // the original sets before the call and returns through it. Any other callee writes all four.",
+        "    r_keep[k] = __VERIFIER_nondet_uint() & keep_allowed(target);",
         "    ctx.gpr[2] = (r_keep[k] & 1u) ? ctx.gpr[2] : r_v0[k];",
         "    ctx.gpr[3] = (r_keep[k] & 2u) ? ctx.gpr[3] : r_v1[k];",
         "    ctx.gpr[5] = o_fresh[k][1] = (r_keep[k] & 4u) ? ctx.gpr[5] : r_a1[k];",
@@ -202,7 +215,8 @@ def _protect(original: Extracted) -> list[str]:
 
 
 def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str, kind: ReturnKind,
-                 start: int, end: int, sabotage: bool = False, model_vfpu: bool = True) -> str:
+                 start: int, end: int, sabotage: bool = False, model_vfpu: bool = True,
+                 keep_masks: dict[int, int] | None = None) -> str:
     """C++ text of the oracle and `int main()`, to follow the decompiled source and `original.code`.
 
     `model_vfpu=False` when neither function touches the VFPU: both runs then hold the entry state and the same
@@ -267,6 +281,7 @@ def make_harness(original: Extracted, decomp_symbol: str, decomp_namespace: str,
         "void put32(equiv::Ram &m, std::uint32_t a, std::uint32_t v) { m.raw_word_write(a, v); }",
         _new_epoch(spills),
         "}  // namespace",
+        _keep_allowed(keep_masks or {}),
         _orig_call(spills, model_vfpu),
         _decomp_call(model_vfpu),
         "int main() {",
