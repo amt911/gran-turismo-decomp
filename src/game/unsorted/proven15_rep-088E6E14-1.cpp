@@ -619,39 +619,6 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 // 0x088EF438(command, 4, (this's +0x548 == -1 or == +0x54C) ? 1 : 0, 0), 0x088EF438(command, 1, this's +0x548, high),
 // 0x088EF430(command, 0x2E, 0x08B08AA0), 0x088EF438(command, 2, this's +0x54C, high) and 0x088EF438(command, 0x17, a1,
 // high) run, and 0x088EF440(command) finishes (a tail call).
-void func_088E6E14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = value;  // s2
-    ctx.gpr[17] = self;   // s1
-    const u32 command = word(rt, word(rt, self) + 0xACu);  // s0
-    ctx.gpr[16] = command;
-    call(rt, ctx, 0x088E6D90u, {self, 0xFFFFFFFFu});
-    call(rt, ctx, 0x088EF438u, {command, 0x50u, ctx.gpr[2], ctx.gpr[3]});
-    const u32 manager = call(rt, ctx, 0x08B0979Cu, {});
-    call(rt, ctx, 0x088EF430u, {command, 3u, call(rt, ctx, 0x08B09974u, {manager})});
-    call(rt, ctx, 0x088EF438u, {command, 0x18u,
-                                call(rt, ctx, 0x08B08A88u, {word(rt, word(rt, self) + 0xA8u)}), 0u});
-    const u32 first = call(rt, ctx, 0x08B08A70u, {word(rt, word(rt, self) + 0xA8u)});
-    call(rt, ctx, 0x088EF438u, {command, 5u, first, static_cast<u32>(static_cast<s32>(first) >> 31)});
-    const u32 second = word(rt, word(rt, self) + 0x550u);
-    call(rt, ctx, 0x088EF438u, {command, 6u, second, static_cast<u32>(static_cast<s32>(second) >> 31)});
-    const u32 object = word(rt, self);
-    const u32 current = word(rt, object + 0x548u);
-    u32 flag = 0u;
-    if (current != 0xFFFFFFFFu && current == word(rt, object + 0x54Cu)) flag = 1u;
-    call(rt, ctx, 0x088EF438u, {command, 4u, flag, 0u});
-    const u32 third = word(rt, word(rt, self) + 0x548u);
-    call(rt, ctx, 0x088EF438u, {command, 1u, third, static_cast<u32>(static_cast<s32>(third) >> 31)});
-    call(rt, ctx, 0x088EF430u, {command, 0x2Eu,
-                                call(rt, ctx, 0x08B08AA0u, {word(rt, word(rt, self) + 0xA8u)})});
-    const u32 fourth = word(rt, word(rt, self) + 0x54Cu);
-    call(rt, ctx, 0x088EF438u, {command, 2u, fourth, static_cast<u32>(static_cast<s32>(fourth) >> 31)});
-    call(rt, ctx, 0x088EF438u, {command, 0x17u, value, static_cast<u32>(static_cast<s32>(value) >> 31)});
-    tail_call(ctx, 0x088EF440u, {command});
-}
 
 // 0x089AFC78 (a0 = this, a1 = an object): 0x08B344E0(0x08CF4A04) locks, 0x08A5BA28(object) runs, object's word +0x138 gets
 // bit 9 set, 0x089AFA10(this, this + 0x30, this + 0x18) runs and a node record at sp (0x08CCFD88, the local twice) answers
@@ -691,4 +658,3 @@ void func_088E6E14(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p15::name, gt::ReturnKind::kind)
-NEW22(0x088E6E14u, func_088E6E14, Word);

@@ -385,36 +385,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // the byte at this->+8 + 3 is 2, its float at +0x28 is put back, +0x24 / +0x34 cleared and 0x088BCC9C(this, 2) runs; then
 // states 7 and 9 (byte +0xA5) call 0x088BD0C4(this; f12 = 0); any other state runs 0x088BEC3C(this; f12 = 0), clears bit 0 of the word
 // the +0x2C pointer holds and calls 0x088BFE70(this, frame).
-void func_088C066C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 record = word(rt, self + 0x24u);
-    call(rt, ctx, 0x088BCA5Cu, {self});
-    const float saved = float_at(rt, record + 0x28u);
-    u32 state = 0u;
-    if (static_cast<s32>(word(rt, record + 8u)) > 0) {
-        state = byte_at(rt, record + 0xA5u);
-    } else {
-        const u32 block = word(rt, self + 8u);
-        const u32 mode = static_cast<u32>(static_cast<std::int8_t>(byte_at(rt, block + 3u)));
-        if (mode == 2u) {
-            put_float(rt, record + 0x28u, saved);
-            put(rt, record + 0x24u, 0u);
-            put(rt, record + 0x34u, 0u);
-            call(rt, ctx, 0x088BCC9Cu, {self, mode});
-        }
-        state = byte_at(rt, record + 0xA5u);
-    }
-    if (state == 7u || state == 9u) {
-        call_full(rt, ctx, 0x088BD0C4u, {self}, {0.0f});
-    } else {
-        call_full(rt, ctx, 0x088BEC3Cu, {self}, {0.0f});
-        const u32 flags = word(rt, self + 0x2Cu);
-        const u32 value = word(rt, flags) & ~1u;
-        put(rt, flags, value);
-        call(rt, ctx, 0x088BFE70u, {self, frame.at(0)});
-    }
-}
 
 // 0x0892D520 (a1 = a record, a2 = four percentages): the unsigned half at a1+0xBA and the signed halves at +0x174, +0x176,
 // +0x164, +0x166 are multiplied by the bytes a2[3..7] and divided by 100 with the compiler's multiply-high; v0 = the
@@ -529,5 +499,4 @@ void func_08BA61DC(Runtime &rt, AllegrexContext &ctx) {
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p15::name, gt::ReturnKind::kind)
 NEW_MAIN56(0x08C311E0u, func_08C311E0, Word);
 NEW_MAIN56(0x08C38048u, func_08C38048, Word);
-NEW_MAIN56(0x088C066Cu, func_088C066C, Word);
 NEW_MAIN56(0x08BA61DCu, func_08BA61DC, Word);
