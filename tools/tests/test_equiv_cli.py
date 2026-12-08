@@ -314,6 +314,29 @@ def test_a_relative_recomp_path_still_includes_the_decompiled_file(repo, monkeyp
     assert included.is_absolute() and included.is_file()
 
 
+@pytest.mark.parametrize("original, decompiled, expected", [
+    ("ctx.fpr[0] = ctx.fpr[1] + ctx.fpr[2];", "", True),
+    ("", "const float x = float_at(rt, a);", True),
+    ("", "put_float(rt, a, psp_mul(x, y));", True),
+    ("ctx.vfpu[3] = 0.0f;", "", True),
+    ("ctx.gpr[2] = ctx.gpr[4] + 1u;", "ctx.gpr[2] = ctx.gpr[4] + 1u;", False),
+])
+def test_float_operations_are_told_from_both_sources(original, decompiled, expected):
+    # An integer-only pair never reaches a float operation: its proof needs no NaN hazard run.
+    assert cli.uses_float_operations(original, decompiled) is expected
+
+
+def test_prove_passes_the_float_flag_to_the_checker(repo, monkeypatch):
+    seen = []
+
+    def check(*args, **kwargs):
+        seen.append(kwargs.get("float_operations"))
+        return Verdict("PROVEN", complete=True, calls=16)
+    monkeypatch.setattr(cli, "check", check)
+    main(["0B002000", "--repo", str(repo)])
+    assert seen == [False]  # the synthetic fixture pair is integer-only
+
+
 FALL = """#include "decomp_registry.hpp"
 namespace gt::game::fixture_fall {
 void func_0B00F000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; (void)ctx; }

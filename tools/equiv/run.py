@@ -9,6 +9,8 @@ One verdict is up to five runs of the model checker, each with its own `timeout`
    `-DEQUIV_REACH` (an assertion at the end of both runs) and `-DEQUIV_SABOTAGE` (s0 flipped on the decompiled side);
 When the end is not reachable (every path pruned by the unwind bound: a loop with more trips), the whole procedure is
 tried again with more unwinding and more modelled calls (ESCALATION); the verdict reports the unwind it holds for.
+   and, when the program does float arithmetic, `--nan-check -DEQUIV_NAN_HAZARD` (a NaN reaching a float operation: the
+   model's NaN payload for an operation is not the hardware's, so a proof that did not see one is not sound -> UNKNOWN);
 4. for PROVEN, the complete run: unwinding assertions on and the call bound asserted (`-DEQUIV_COMPLETE`); when it
    passes too, the proof holds for every loop trip count and call count, not only up to the bound.
 """
@@ -34,7 +36,14 @@ UNREACHABLE = "the end of both runs is not reachable (a loop past the unwind bou
 # (unwind, calls the oracle models) tried in turn while the end is unreachable: a loop past the unwind bound, or more
 # calls than the oracle models, prunes every path; both cost time, so they grow only when needed.
 ESCALATION = ((1, 16), (4, 16), (4, 64), (16, 64))
-FLAGS = ("--std", "c++20", "--no-bounds-check", "--no-pointer-check", "--no-div-by-zero-check", "--no-align-check")
+# --fp2bv: floats as bit vectors. The SMT float theory has one NaN and leaves its bits free per evaluation, so two
+# copies of one NaN (a callee's $f0 in both runs, a register saved to memory and restored) cast to different words and
+# a pass-through came out DIFFERENT (docs/FINDINGS.md, "free NaN bits"). As bit vectors a NaN keeps its bits through
+# every copy, bit_cast, negation and fabs, exactly as the hardware.
+FLAGS = ("--std", "c++20", "--no-bounds-check", "--no-pointer-check", "--no-div-by-zero-check", "--no-align-check",
+         "--fp2bv")
+NAN_HAZARD = ("a NaN can reach a float operation, and the payload it returns (the hardware's: the first NaN "
+              "operand, quieted) is not modelled: equal in the model, not proven equal")
 TRUNCATED = "[... counterexample truncated ...]\n"
 
 
@@ -149,8 +158,11 @@ def _bisect(program: str, run) -> str:
 
 def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, timeout: int = 300,
           workdir: Path | None = None, slice_name: str | None = "gt-heavy.slice",
-          defines: list[str] | None = None, explain: bool = False, complete: bool = True) -> Verdict:
-    """Verdict for a complete harness program (decompiled source, extracted original, tools.equiv.harness text)."""
+          defines: list[str] | None = None, explain: bool = False, complete: bool = True,
+          float_operations: bool = True) -> Verdict:
+    """Verdict for a complete harness program (decompiled source, extracted original, tools.equiv.harness text).
+    `float_operations`: the program may compute with floats (a PROVEN then needs the NaN hazard run; a program that
+    only moves them does not reach a float operation, and the run would only repeat the proof)."""
     started = time.monotonic()
 
     bound, max_calls = unwind, ESCALATION[0][1]
@@ -204,6 +216,14 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
                     return Verdict("UNKNOWN", reason=f"check {define} timed out after {timeout} s")
                 if parse_output(output, code, False).verdict != "DIFFERENT":
                     return Verdict("UNKNOWN", reason=f"vacuous proof: {what}")
+            if float_operations:
+                output, code, timed_out = run("-DEQUIV_NAN_HAZARD", "--nan-check")
+                if timed_out:
+                    return Verdict("UNKNOWN", reason=f"NaN hazard check timed out after {timeout} s")
+                hazard = parse_output(output, code, False).verdict
+                if hazard != "PROVEN":
+                    return Verdict("UNKNOWN", reason=NAN_HAZARD if hazard == "DIFFERENT"
+                                   else f"NaN hazard check: {parse_output(output, code, False).reason}")
             if complete:  # skipped in a big batch: a bounded proof already counts as verified
                 output, code, timed_out = run("-DEQUIV_COMPLETE", unwinding=True)
                 verdict.complete = not timed_out and parse_output(output, code, True).verdict == "PROVEN"

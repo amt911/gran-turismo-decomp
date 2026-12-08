@@ -6,15 +6,56 @@
 // copied (a 32 MB copy is unrolled element by element); each run keeps an overlay (value + the epoch of its last store);
 // a call starts a new epoch whose base is a fresh symbolic RAM shared by both runs ("a callee may write anything").
 #pragma once
-// The real context (tools/src/lcs-recomp/include, MIT): same registers, and the FPU/VFPU helpers with the runtime's
-// exact semantics. Only memory and the runtime are replaced.
-#include "psprecomp/allegrex_context.hpp"
+#include <algorithm>
 #include <array>
 #include <bit>
+#include <cmath>
 #include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <limits>
+#include <math.h>
+#include <type_traits>
+#include <utility>
 
 extern "C" void __VERIFIER_assume(int);
 extern "C" void __ESBMC_assert(bool, const char *);
+
+// NaN hazards (docs/FINDINGS.md, "free NaN bits"). Floats are bit vectors (--fp2bv), so a NaN keeps its bits through
+// copies; an operation on a NaN returns the model's NaN, not the hardware's (x86: the first NaN operand, quieted).
+// ESBMC's --nan-check flags + - * / and fma; these rounding, root and min/max functions it does not, so under
+// -DEQUIV_NAN_HAZARD their float arguments are asserted not NaN. A proof is accepted only when the hazard run passes:
+// a NaN that can reach an operation is not proven equal, never silently equal.
+namespace equiv {
+template <class T>
+inline T not_nan(T x) {
+#ifdef EQUIV_NAN_HAZARD
+    __ESBMC_assert(x == x, "equiv: a NaN reaches a float operation");
+#endif
+    return x;
+}
+}  // namespace equiv
+#define sqrt(x) sqrt(equiv::not_nan(x))
+#define sqrtf(x) sqrtf(equiv::not_nan(x))
+#define floor(x) floor(equiv::not_nan(x))
+#define floorf(x) floorf(equiv::not_nan(x))
+#define ceil(x) ceil(equiv::not_nan(x))
+#define ceilf(x) ceilf(equiv::not_nan(x))
+#define trunc(x) trunc(equiv::not_nan(x))
+#define truncf(x) truncf(equiv::not_nan(x))
+#define round(x) round(equiv::not_nan(x))
+#define roundf(x) roundf(equiv::not_nan(x))
+#define rint(x) rint(equiv::not_nan(x))
+#define nearbyint(x) nearbyint(equiv::not_nan(x))
+#define fmin(a, b) fmin(equiv::not_nan(a), equiv::not_nan(b))
+#define fminf(a, b) fminf(equiv::not_nan(a), equiv::not_nan(b))
+#define fmax(a, b) fmax(equiv::not_nan(a), equiv::not_nan(b))
+#define fmaxf(a, b) fmaxf(equiv::not_nan(a), equiv::not_nan(b))
+#define fmod(a, b) fmod(equiv::not_nan(a), equiv::not_nan(b))
+
+// The real context (tools/src/lcs-recomp/include, MIT): same registers, and the FPU/VFPU helpers with the runtime's
+// exact semantics. Only memory and the runtime are replaced.
+#include "psprecomp/allegrex_context.hpp"
 
 #ifdef EQUIV_RODATA
 // Read-only data the function reads (its jump tables, tools.equiv.extract.rodata_prelude): the ELF's words, constants in
