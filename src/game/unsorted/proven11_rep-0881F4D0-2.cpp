@@ -455,4 +455,4 @@ void func_0881F4D0(Runtime &rt, AllegrexContext &ctx) { member_accessor_tracked(
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p11::name, gt::ReturnKind::kind)
-NEW20(0x0881F4D0u, func_0881F4D0, Word);
+// NEW20(0x0881F4D0u, func_0881F4D0, Word);  // dropped 2026-12-08: DIFFERENT (equiv: v0) under the #1423 model, which lets a leaf callee (0x08A5BB7C) leave v0 alone; proved before that fix
