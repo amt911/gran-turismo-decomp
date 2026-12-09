@@ -112,3 +112,10 @@ def test_a_header_new_in_the_pr_only_reaches_the_prs_own_sources():
     # a header main already has is shared code: every function, as before
     assert only_functions(["src/game/unsorted/new_batch_main_7.cpp", "include/gt/game/hot_common.hpp"], heads,
                           lambda p: "old\n" if p == "include/gt/game/hot_common.hpp" else bases(p)) is None
+
+
+def test_the_proof_list_is_not_seen_by_the_synthetic_gate():
+    """config/proven.txt is read only by tools/progress.py; proven batches ran every function (verdict 1438)."""
+    got = only_functions(["src/game/unsorted/new_batch_main_7.cpp", "config/proven.txt"], heads, bases)
+    assert got == [0x0880A000, 0x0880A0A0]
+    assert not needs_synthetic(["config/proven.txt"], read)

@@ -19,7 +19,9 @@ import sys
 from fnmatch import fnmatch
 from pathlib import Path
 
-SKIP = ["docs/*", "*.md", "config/pad_routes/*", "tools/mod_*", "tools/mods_together_*", "tools/tests/test_mod*",
+# config/proven.txt: the proof list, read only by tools/progress.py (proven batches ran every function, verdict 1438).
+SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "tools/mod_*", "tools/mods_together_*",
+        "tools/tests/test_mod*",
         "tools/tests/test_verdict_scope.py", "tools/verdict_scope.py", "host/mod_*", "host/mini_json*", "host/pad_menu*",
         "host/play_backends.cpp", "host/ge_*", "host/frame_dump*", "host/dump_bucket*", "host/tests/*"]
 PATCH_SKIP = ["lcs/host/ge_*", "lcs/host/vulkan/*", "lcs/host/display*", "lcs/host/lcs_*"]
