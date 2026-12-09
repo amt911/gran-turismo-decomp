@@ -234,5 +234,5 @@ void func_08A22210(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p6::name, gt::ReturnKind::kind)
-NEW535(0x08A22210u, func_08A22210, Word);
+// NEW535(0x08A22210u, func_08A22210, Word);  // dropped 2026-12-09: DIFFERENT (equiv: f12 at call) under the #1423 model; proved before that fix
 NEW535(0x08C1984Cu, func_08C1984C, Word);

@@ -632,7 +632,6 @@
 08A358F0	bounded:8/16	esbmc 8.8.0	2026-12-05
 089C95D4	bounded:8/16	esbmc 8.8.0	2026-12-05
 089D60F4	bounded:8/16	esbmc 8.8.0	2026-12-05
-08A22210	bounded:8/16	esbmc 8.8.0	2026-12-05
 08C1984C	bounded:8/16	esbmc 8.8.0	2026-12-05
 08C323EC	bounded:8/16	esbmc 8.8.0	2026-12-05
 08A840F4	bounded:8/16	esbmc 8.8.0	2026-12-05
