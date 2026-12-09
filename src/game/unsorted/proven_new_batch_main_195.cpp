@@ -453,4 +453,4 @@ void func_08B42710(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195::name, gt::ReturnKind::kind)
-NEW195(0x08B42710u, func_08B42710, Word);
+// NEW195(0x08B42710u, func_08B42710, Word);  // dropped 2026-12-09: DIFFERENT (the decompiled side makes more calls) under the #1423 model; proved before that fix

@@ -470,7 +470,6 @@
 08B32598	bounded:8/16	esbmc 8.8.0	2026-12-04
 08B32950	bounded:8/16	esbmc 8.8.0	2026-12-04
 08B40514	bounded:8/16	esbmc 8.8.0	2026-12-04
-08B42710	bounded:32/16	esbmc 8.8.0	2026-12-04
 08B468BC	bounded:8/16	esbmc 8.8.0	2026-12-04
 08B471FC	bounded:8/16	esbmc 8.8.0	2026-12-04
 08B5A204	bounded:8/16	esbmc 8.8.0	2026-12-05
