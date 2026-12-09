@@ -14,7 +14,7 @@ compilers are not public).
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
-> - **🧩 Decompilation:** 21,975 of 22,902 functions (96 %) are already readable C/C++ (by hand or from a
+> - **🧩 Decompilation:** 21,986 of 22,902 functions (96 %) are already readable C/C++ (by hand or from a
 >   template), checked against the original with the differential harness: each one leaves the same output and
 >   the same memory as the recompiled original on the test routes (race, dealer, garage, options, Trial
 >   Mountain…) or, where no route reaches it, on synthetic cases. 1,534 functions have their real name, each
@@ -31,8 +31,8 @@ compilers are not public).
 
 <!-- progress:start -->
 ```text
-FUNCTIONS   ██████████████████████████████████████░░  95.95 %  21975 / 22902
-BYTES       ██████████████████████████████████░░░░░░  84.93 %  3544016 / 4172636
+FUNCTIONS   ██████████████████████████████████████░░  96.00 %  21986 / 22902
+BYTES       ██████████████████████████████████░░░░░░  85.01 %  3546968 / 4172636
 NAMED       ███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   6.70 %  1534 / 22902
 ```
 <!-- progress:end -->
