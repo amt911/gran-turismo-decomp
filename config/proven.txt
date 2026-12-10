@@ -1765,3 +1765,8 @@
 08BCFFF8	bounded:8/16	esbmc 8.8.0	2026-12-10
 08BD64D4	bounded:8/16	esbmc 8.8.0	2026-12-10
 08BF5E6C	bounded:32/16	esbmc 8.8.0	2026-12-10
+08845BA8	bounded:32/16	esbmc 8.8.0	2026-12-10
+088EC42C	bounded:32/16	esbmc 8.8.0	2026-12-10
+08BBF048	bounded:8/16	esbmc 8.8.0	2026-12-10
+08C0E054	bounded:8/16	esbmc 8.8.0	2026-12-10
+08C2E724	bounded:8/16	esbmc 8.8.0	2026-12-10
