@@ -1803,3 +1803,9 @@
 08AA0134	bounded:8/16	esbmc 8.8.0	2026-12-10
 08B01D1C	bounded:32/16	esbmc 8.8.0	2026-12-10
 08BC207C	bounded:32/16	esbmc 8.8.0	2026-12-10
+0884AD3C	bounded:32/16	esbmc 8.8.0	2026-12-10
+08850370	bounded:32/16	esbmc 8.8.0	2026-12-10
+0898BDB4	bounded:32/16	esbmc 8.8.0	2026-12-10
+089ADF70	bounded:32/16	esbmc 8.8.0	2026-12-10
+08C4B43C	bounded:8/16	esbmc 8.8.0	2026-12-10
+08C61010	bounded:8/16	esbmc 8.8.0	2026-12-10
