@@ -1715,7 +1715,6 @@
 08C50744	bounded:4/16	esbmc 8.8.0	2026-12-09
 08A22090	bounded:8/16	esbmc 8.8.0	2026-12-09
 08AD2108	bounded:4/16	esbmc 8.8.0	2026-12-09
-08AE740C	bounded:4/16	esbmc 8.8.0	2026-12-09
 08A14D6C	bounded:8/16	esbmc 8.8.0	2026-12-09
 088D0CCC	bounded:4/16	esbmc 8.8.0	2026-12-09
 08C0DBBC	bounded:4/16	esbmc 8.8.0	2026-12-09
