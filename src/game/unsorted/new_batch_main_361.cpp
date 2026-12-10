@@ -442,4 +442,6 @@ void func_08BD0C84(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN361(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_361::name, gt::ReturnKind::kind)
-MAIN361(0x08BD0C84u, func_08BD0C84, Word);
+// MAIN361(0x08BD0C84u, func_08BD0C84, Word);  // dropped 2026-12-11: with every function installed the time-trial and
+// race loading crashes inside it (store to guest 0x100; GT_DECOMP_ONLY with it alone crashes save_replay_tt too), and its
+// only check was one synthetic case; back to the recompiled original until it is re-done against the asm
