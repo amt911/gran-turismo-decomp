@@ -1796,3 +1796,10 @@
 08A2B6F4	bounded:8/16	esbmc 8.8.0	2026-12-10
 08A9DFEC	bounded:32/16	esbmc 8.8.0	2026-12-10
 08ADB508	bounded:8/16	esbmc 8.8.0	2026-12-10
+08821ADC	bounded:32/16	esbmc 8.8.0	2026-12-10
+08A5E4E0	bounded:8/16	esbmc 8.8.0	2026-12-10
+08A8A034	bounded:32/16	esbmc 8.8.0	2026-12-10
+08A9DDCC	bounded:32/16	esbmc 8.8.0	2026-12-10
+08AA0134	bounded:8/16	esbmc 8.8.0	2026-12-10
+08B01D1C	bounded:32/16	esbmc 8.8.0	2026-12-10
+08BC207C	bounded:32/16	esbmc 8.8.0	2026-12-10
