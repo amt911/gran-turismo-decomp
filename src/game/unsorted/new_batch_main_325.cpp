@@ -352,4 +352,4 @@ void func_088FF228(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW325(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_325::name, gt::ReturnKind::kind)
-NEW325(0x088FF228u, func_088FF228, Word);
+// NEW325(0x088FF228u, func_088FF228, Word);  // dropped 2026-12-10: alone it crashes save_replay_tt (guest access at 0x4) and with every function the time trial never leaves the loading screen; back to the recompiled original until it is re-done
