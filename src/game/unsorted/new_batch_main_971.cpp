@@ -449,7 +449,9 @@ void func_08937918(Runtime &rt, AllegrexContext &ctx) {
     if (static_cast<s32>(opened) >= 0) {
         call_set(rt, ctx, 0x08B0C5C0u, {frame.at(0x108u), 0u, word(rt, record + 4u), 0u});
         answer = call_set(rt, ctx, 0x08937AF4u, {word(rt, record + 8u)});
+        // The pair 0x08B0C650 reads: {buffer, size} at sp + 0 / sp + 4 (the buffer is stored in the jal's delay slot).
         put(rt, frame.at(4u), word(rt, record + 8u));
+        put(rt, frame.at(0u), answer);
         call_set(rt, ctx, 0x08B0C650u, {frame.at(0x108u), frame.at(0u)});
         call_set(rt, ctx, 0x08B0C778u, {frame.at(0x108u)});
         put(rt, slot, word(rt, record + 8u));

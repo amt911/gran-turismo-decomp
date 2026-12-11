@@ -137,10 +137,12 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 // 0x0888FC28 (a0 = a header record, or 0): 1 when the record holds the values the game derives now, else 0 (0 for a null record too). The values come from calls with no
-// arguments: 0x088D4800 first (a0 stays the record), then s2 = 0x0888F390, s3 = 0x08894020, s4 = 0x088A1978, s5 = 0x088A6C78, s6 = 0x088A1954, s7 = 0x088D06A4, fp = 0x08898874(the
-// byte-swapped word at +0xD8), s0 = 0x088975C8 and 0x08898230 (kept at frame +0 and +4). The record's big-endian words are then compared: +0 with 0x52504C59 ("RPLY"), 0x0888FC14(record, 0) non-zero,
-// 0x088A364C(.., 0) not below the word at +0x10, s2 with +0x98, s3 with +0x9C, s4 with +0xA8, s5 with +0xB8, s6 with +0xC0, s7 with +0xC4, fp with +0xE4 (only when that one is not 0),
-// s0 with +0xC8, the frame +4 value with +0xD0 and the frame +0 value with +0xD4; every one must be equal (the +0x10 test: not above) for v0 = 1.
+// arguments (a0 stays the record) except 0x08898874, which gets the byte-swapped word at +0xD8. Each result is copied in the delay slot of the NEXT jal, so every saved
+// value is the result of the call before it: s2 = 0x088D4800, s3 = 0x0888F390, s4 = 0x08894020, s5 = 0x088A1978, s6 = 0x088A6C78, s7 = 0x088A1954, fp = 0x088D06A4,
+// s0 = 0x08898874, frame +4 = 0x088975C8 and frame +0 = 0x08898230. The record's big-endian words are then compared: +0 with 0x52504C59 ("RPLY"), 0x0888FC14(record, 0)
+// non-zero, 0x088A364C(.., 0) not below the word at +0x10, s2 with +0x98, s3 with +0x9C, s4 with +0xA8, s5 with +0xB8, s6 with +0xC0, s7 with +0xC4, fp with +0xE4 (only
+// when that one is not 0), s0 with +0xC8, the frame +4 value with +0xD0 and the frame +0 value with +0xD4; every one must be equal (the +0x10 test: not above) for v0 = 1.
+// (The first version took each result one call too late; with it every replay header failed the check and loading a time trial or its replay never finished.)
 void func_0888FC28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 record = ctx.gpr[4];
     GuestFrame frame(ctx, 0x40u);
@@ -151,28 +153,35 @@ void func_0888FC28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 stored = word(rt, record + 0xD8u);
     ctx.gpr[16] = stored;
     call_here(rt, ctx, 0x088D4800u);
-    const u32 s2 = (call_here(rt, ctx, 0x0888F390u), ctx.gpr[2]);
+    const u32 s2 = ctx.gpr[2];
     ctx.gpr[18] = s2;
-    const u32 s3 = (call_here(rt, ctx, 0x08894020u), ctx.gpr[2]);
+    call_here(rt, ctx, 0x0888F390u);
+    const u32 s3 = ctx.gpr[2];
     ctx.gpr[19] = s3;
-    const u32 s4 = (call_here(rt, ctx, 0x088A1978u), ctx.gpr[2]);
+    call_here(rt, ctx, 0x08894020u);
+    const u32 s4 = ctx.gpr[2];
     ctx.gpr[20] = s4;
-    const u32 s5 = (call_here(rt, ctx, 0x088A6C78u), ctx.gpr[2]);
+    call_here(rt, ctx, 0x088A1978u);
+    const u32 s5 = ctx.gpr[2];
     ctx.gpr[21] = s5;
+    call_here(rt, ctx, 0x088A6C78u);
+    const u32 s6 = ctx.gpr[2];
     ctx.gpr[16] = wsbw(stored);
-    const u32 s6 = (call_here(rt, ctx, 0x088A1954u), ctx.gpr[2]);
     ctx.gpr[22] = s6;
-    const u32 s7 = (call_here(rt, ctx, 0x088D06A4u), ctx.gpr[2]);
+    call_here(rt, ctx, 0x088A1954u);
+    const u32 s7 = ctx.gpr[2];
     ctx.gpr[23] = s7;
+    call_here(rt, ctx, 0x088D06A4u);
+    const u32 fp = ctx.gpr[2];
     ctx.gpr[4] = ctx.gpr[16];
-    const u32 fp = (call_here(rt, ctx, 0x08898874u), ctx.gpr[2]);
     ctx.gpr[30] = fp;
-    const u32 s0 = (call_here(rt, ctx, 0x088975C8u), ctx.gpr[2]);
+    call_here(rt, ctx, 0x08898874u);
+    const u32 s0 = ctx.gpr[2];
     ctx.gpr[16] = s0;
+    call_here(rt, ctx, 0x088975C8u);
+    put(rt, frame.at(0x4u), ctx.gpr[2]);
     call_here(rt, ctx, 0x08898230u);
-    const u32 clock = ctx.gpr[2];
-    put(rt, frame.at(0x4u), clock);
-    put(rt, frame.at(0x0u), clock);
+    put(rt, frame.at(0x0u), ctx.gpr[2]);
     ctx.gpr[2] = 0x52504C59u;
     ctx.gpr[3] = wsbw(word(rt, record + 0x0u));
     ctx.gpr[5] = 0u;
