@@ -1,0 +1,46 @@
+diff --git a/lcs/host/ge_renderer.hpp b/lcs/host/ge_renderer.hpp
+--- a/lcs/host/ge_renderer.hpp
++++ b/lcs/host/ge_renderer.hpp
+@@ -4,7 +4,9 @@
+ 
+ #include <array>
+ #include <cstdint>
++#include <cstddef>
+ #include <string>
++#include <vector>
+ 
+ namespace lcs {
+ 
+@@ -13,6 +15,13 @@
+ // the GE reads (a block transfer): the hashes are reused only in between.
+ void ge_renderer_forget_content_hashes() noexcept;
+ 
++// GT patch 0074: level 0 of the texture the GE registers describe (`commands` holds each command's 24-bit data),
++// decoded to RGBA8, row-major, `width` x `height`, the way the renderer samples it (CLUT, swizzle, DXT). For the
++// texture dump (GT host/texture_dump.cpp). False when the texture is not in readable guest memory.
++bool ge_decode_texture_level0_rgba(const psprecomp::GuestMemory &memory,
++                                   const std::array<std::uint32_t, 256> &commands, std::vector<std::byte> &rgba8,
++                                   std::uint32_t &width, std::uint32_t &height);
++
+ struct GeTransformState {
+     std::array<float, 96> bones{};
+     std::array<float, 12> world{};
+diff --git a/lcs/host/ge_renderer.cpp b/lcs/host/ge_renderer.cpp
+--- a/lcs/host/ge_renderer.cpp
++++ b/lcs/host/ge_renderer.cpp
+@@ -4418,6 +4418,15 @@
+ 
+ }  // namespace
+ 
++bool ge_decode_texture_level0_rgba(const psprecomp::GuestMemory &memory,  // GT patch 0074
++                                   const std::array<std::uint32_t, 256> &commands, std::vector<std::byte> &rgba8,
++                                   std::uint32_t &width, std::uint32_t &height) {
++    const TextureSetup setup = make_texture_setup_for_level(memory, commands, 0u);
++    width = setup.width;
++    height = setup.height;
++    return decode_texture_rgba(memory, setup, rgba8);
++}
++
+ void ge_renderer_forget_content_hashes() noexcept {  // GT patch 0030
+     g_content_generation.fetch_add(1u, std::memory_order_relaxed);
+ }

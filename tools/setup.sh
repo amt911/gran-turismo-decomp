@@ -26,6 +26,9 @@ PPSSPP_REV=3a31057b7e44270b4d5cef8c31b6559d51802a3b
 # nothings/stb, both at a pinned commit and a sha256 (config/ui_assets.sha256), never committed.
 UIFONTS_COMMIT=3e5667764ccfea32ce0c3d58a3a4756de890adc1
 STB_COMMIT=9600522de53973336fa033a289858a4354cbb04c
+# Texture dump (host/texture_dump.cpp): stb_image_write (public domain, same stb commit) writes the PNGs, and xxHash
+# v0.8.3 (BSD-2-Clause) gives the XXH32/XXH64 PPSSPP names its texture dumps with; both header-only, never committed.
+XXHASH_COMMIT=e626a72bc2321cd320e953a0ccf1584cad60f363
 GHIDRA_URL=https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.3_build/ghidra_12.1.3_PUBLIC_20260817.zip
 GHIDRA_SHA256=93a5d11a9ad510622acaaf908c556a7b9b764d338e78a7567f3689bf5081fd54
 GHIDRA_HOME="$GHIDRA_DIR/ghidra_12.1.3_PUBLIC"
@@ -186,12 +189,13 @@ if [ "$with_ghidra" = 1 ]; then
   echo "    JAVA_HOME=$jdk"
 fi
 
-step "Host UI font (Barlow, SIL OFL) + stb_truetype @ ${STB_COMMIT:0:7}"
-mkdir -p "$SRC/fonts" "$SRC/stb"
+step "Host UI font (Barlow, SIL OFL) + stb_truetype/stb_image_write @ ${STB_COMMIT:0:7} + xxHash @ ${XXHASH_COMMIT:0:7}"
+mkdir -p "$SRC/fonts" "$SRC/stb" "$SRC/xxhash"
 gf="https://raw.githubusercontent.com/google/fonts/$UIFONTS_COMMIT/ofl"
 while read -r sum name; do
   case "$name" in
-    stb_truetype.h) fetch_verified "https://raw.githubusercontent.com/nothings/stb/$STB_COMMIT/stb_truetype.h" "$sum" "$SRC/stb/$name" ;;
+    stb_truetype.h|stb_image_write.h) fetch_verified "https://raw.githubusercontent.com/nothings/stb/$STB_COMMIT/$name" "$sum" "$SRC/stb/$name" ;;
+    xxhash.h) fetch_verified "https://raw.githubusercontent.com/Cyan4973/xxHash/$XXHASH_COMMIT/xxhash.h" "$sum" "$SRC/xxhash/$name" ;;
     BarlowCondensed-*) fetch_verified "$gf/barlowcondensed/$name" "$sum" "$SRC/fonts/$name" ;;
     *) fetch_verified "$gf/barlow/$name" "$sum" "$SRC/fonts/$name" ;;
   esac

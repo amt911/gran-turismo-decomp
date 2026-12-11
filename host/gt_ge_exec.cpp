@@ -22,6 +22,7 @@
 #include "ge_gpu_backend.hpp"
 #include "ge_renderer.hpp"
 #include "ge_state_revision.hpp"
+#include "texture_dump.hpp"
 #include "lcs_menu.hpp"
 
 #include <array>
@@ -205,10 +206,15 @@ void execute_ge_list_rendered(psprecomp::GuestMemory &memory, std::uint32_t list
             execute_block_transfer(memory, data);
             ge_revision.on_block_transfer();  // guest memory changed under the cached texture state
             break;
+        case 0xC4u:  // CLOAD: GT_TEXTURE_DUMP names indexed textures after the palette as loaded here, like PPSSPP
+            if (gt::texture_dump::enabled()) gt::texture_dump::on_clut_load(memory, ge_commands);
+            break;
         case 0x04u: {
             GeRenderStats stats{};
             std::string error;
             lcs_set_ge_command(op_pc);
+            if (gt::texture_dump::enabled() && (ge_commands[0x1Eu] & 1u) != 0u)
+                gt::texture_dump::on_textured_draw(memory, ge_commands);
             // The revision lets the renderer reuse the draw state, lighting and transform of the previous draw
             // (docs/superpowers/specs/2026-10-16-ge-fast-path-design.md).
             // GT_GE_NO_REVISION=1 passes none (the caches never hit), to measure what they save.
