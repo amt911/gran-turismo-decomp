@@ -21,11 +21,14 @@ in runs of about 80 cars that each boot afresh; every car's view is checked on t
 is played once more with slower timings. About 40 minutes on the desktop, no window. Run it again to finish what
 failed: done runs are skipped and the pack keeps what it has.
 
-The tour adds what only the running game has (car paint, pictures it builds) as PNGs in the pack's root.
+The tour adds what only the running game has (car paint, pictures it builds) in `garaje/`
+(`tools/texture_pack_folder.py` moves them there from the pack's root and lists each one under `[hashes]`).
 
 The pack is in `recomp/analysis/texture_dump/full/pack/`: copy the whole folder (sub-folders and `textures.ini`) to
 `PSP/TEXTURES/UCES01245/` and retouch the PNGs where they are (any whole multiple of the original size). A texture
 listed under `[hashes]` is read from the file that line names, not from a PNG of the same name in the root.
+A single run of `GT_TEXTURE_DUMP` (below) writes to the root; `.venv/bin/python -m tools.texture_pack_folder <pack> <folder>`
+moves those pictures into a folder too.
 
 Only the textures, from the files alone: `tools/gtvol_extract.sh recomp/analysis/gtvol/files` then
 `build/gt_native --texture-extract recomp/analysis/gtvol/files <pack folder>`.
