@@ -120,7 +120,9 @@ can be computed without playing:
   file listed under `[hashes]` so the pack stays grouped by source. A picture smaller than its power-of-two texture
   (the image's own width and height) gets the texels past it transparent: they are the next picture or palette of
   the file, the same garbage the in-game dump hides. `tools/texture_dump.sh` runs it before the tour, which then
-  adds only what the files do not hold.
+  adds only what the files do not hold, in `garaje/`: the user wants the whole pack grouped by section ("me gusta y
+  me viene bien que se queden por carpetas separadas por sección", 2026-12-11), so `tools/texture_pack_folder.py`
+  moves the tour's pictures out of the root and gives each a `[hashes]` line (lines that named a root picture follow it).
 
 Measured on the user's volume: 147,996 texture infos, 84,370 pictures (84,399 names) in 34 s. 9,887 infos cannot be
 named from the files: their hashed area (the whole power-of-two texture) runs past the end of the file, so the name
