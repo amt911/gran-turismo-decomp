@@ -53,7 +53,9 @@ for route in "$out"/routes/run*.pad; do
 done
 # Pictures dumped under several names (a hidden part of the texture kept changing) become one PNG plus aliases.
 .venv/bin/python -m tools.texture_pack_dedupe "$out/pack"
-echo "$(find "$out/pack" -mindepth 2 -name '*.png' -not -path '*/vram/*' | wc -l) textures from GT.VOL and" \
-  "$(find "$out/pack" -maxdepth 1 -name '*.png' | wc -l) from the running game in $out/pack" \
-  "($(find "$out/pack/vram" -name '*.png' | wc -l) more in vram/)"
+# The pack stays grouped by section (user, 2026-12-11): what only the running game has goes to garaje/.
+.venv/bin/python -m tools.texture_pack_folder "$out/pack" garaje
+echo "$(find "$out/pack" -mindepth 2 -name '*.png' -not -path '*/vram/*' -not -path '*/garaje/*' | wc -l)" \
+  "textures from GT.VOL and $(find "$out/pack/garaje" -name '*.png' | wc -l) from the running game (garaje/)" \
+  "in $out/pack ($(find "$out/pack/vram" -name '*.png' 2>/dev/null | wc -l) more in vram/)"
 [ "$failed" = 0 ] || { echo "$failed runs out of step: see their frames and run.log, then run this again" >&2; exit 1; }
