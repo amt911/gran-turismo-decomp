@@ -3888,3 +3888,16 @@ counts them, but they sit in a later section of the pack (the game puts them in 
 model's own offsets decodes noise with plausible names. Each model or set whose size exceeds its room in section 0
 takes the next unused section of exactly the missing size (`host/txs3.cpp` `pack_objects`). Only a contact sheet
 showed it: the garage comparison has no course textures.
+
+## tools.equiv: a branch into the function's own blocks in the next unit was modelled as a call (2026-12-11)
+
+The recompiler cuts its units at fixed addresses (0x08834000, 0x089A4000...), so a function can start in one unit and go
+on in the next. `_gather_body` already followed it there, but a branch from the first unit into a block of the second
+comes out of the recompiler as `(void)rt.invoke_chained_direct<..., 0x08834008u>(...); return;` or `ctx.pc = X; return;`,
+and `extract.tail` turned it into `equiv_orig_call(rt, ctx, X); return;`: a call to an unknown callee with free results,
+which then skipped every real call of the rest of the function. 08833FCC's model made 2 calls instead of 8, and every
+draft of it was DIFFERENT. A jump to a label of the function's own range is now a `goto`. 20 census functions had such a
+jump (11 DIFFERENT, 9 UNKNOWN); 08833FCC's draft is now PROVEN (complete), sabotage DIFFERENT. Found by a Sonnet repair
+session that reported the draft already matched the asm.
+
+Found: 2026-12-11 · tools/equiv/extract.py

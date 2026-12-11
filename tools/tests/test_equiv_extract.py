@@ -291,6 +291,22 @@ def test_a_later_unit_label_outside_the_range_ends_the_function():
     assert e.unsupported == [] and "7u" not in e.code
 
 
+def test_a_branch_into_the_functions_own_blocks_in_the_next_unit_is_a_jump_not_a_tail_call():
+    # 08833FCC: the unit ends at 0x08834000 inside the function, and its branch on both paths goes on in the next
+    # unit through `invoke_chained_direct<...>; return;` (or `ctx.pc = X; return;`). The target is a block of this
+    # function, so the original goes on there: no call to it, which would stand for six calls the model then skips.
+    branch = ("L_0C000000:\n    { const bool branch_taken = ctx.gpr[16] != 0u;\n      if (branch_taken) {\n"
+              "          (void)rt.invoke_chained_direct<&recomp_unit_0006_entry, 6u, 2u, 0x0C000008u>(ctx, &aot_mem);"
+              " return;\n      }\n      ctx.pc = 0x0C000004u; return;\n    }")
+    second = ("L_0C000004:\n    ctx.gpr[2] = 7u;\nL_0C000008:\n    ctx.gpr[31] = (0x0C00000Cu);\n    ctx.pc = 0x0C100000u;\n"
+              "    return;\nL_0C00000C:\n" + _ret() + "\n}\n")
+    e = extract_function(_unit(branch), 0x0C000000, 0x0C000010, frozenset({0x0C000000, 0x0C100000}),
+                         outside_is_tail=True, later_units=[second])
+    assert e.unsupported == []
+    assert "goto L_0C000008;" in e.code and "goto L_0C000004;" in e.code
+    assert e.calls == [0x0C100000]  # only the real call, not the two jumps into the next unit
+
+
 def test_call_that_returns_into_another_function_is_a_call_then_a_tail_call():
     # The call's return address is where the next function starts (a callee that never returns, or a fall-through):
     # after the callee returns the original runs that function with the current registers.
