@@ -1832,3 +1832,7 @@
 08828374	bounded:32/16	esbmc 8.8.0	2026-12-11
 088BF82C	bounded:8/16	esbmc 8.8.0	2026-12-11
 08C2F9F0	bounded:32/16	esbmc 8.8.0	2026-12-11
+08BECA44	bounded:8/16	esbmc 8.8.0	2026-12-11
+08C1F510	bounded:32/16	esbmc 8.8.0	2026-12-11
+08C2AF5C	bounded:32/16	esbmc 8.8.0	2026-12-11
+08C35220	bounded:32/16	esbmc 8.8.0	2026-12-11
