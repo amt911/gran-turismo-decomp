@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Dumps the textures of every car in the game into a PPSSPP 1.20.4 texture pack folder (GT_TEXTURE_DUMP), unattended:
-# a garage tour with a save that owns every car (spec docs/superpowers/specs/2026-12-11-texture-dump-design.md).
+# Dumps the game's textures into a PPSSPP 1.20.4 texture pack folder, unattended (spec
+# docs/superpowers/specs/2026-12-11-texture-dump-design.md): first every texture GT.VOL's files hold, named without
+# playing (gt_native --texture-extract: cars, wheels, courses, menus), then what only the running game has (car paint,
+# pictures it builds) through a garage tour with a save that owns every car (GT_TEXTURE_DUMP).
 #   tools/texture_dump.sh <save dir> <out dir> [cars per run, default 80]
 # <save dir> is a GAMEDAT save folder (with SFOPARAM.BIN) owning every car, e.g. game_files/UCES01245-GAMEDAT-todos-los-coches.
 # The tour is split into runs of whole makers (tools/texture_dump_route.py); each boots afresh, and its frames are
@@ -15,6 +17,9 @@ save=$1 out=$2 per=${3:-80}
 [ -x build/gt_native ] || { echo "build/gt_native is missing: build first (docs/COMPILAR.md)" >&2; exit 2; }
 out=$(realpath -m "$out")
 mkdir -p "$out/routes" "$out/runs" "$out/pack"
+# Textures straight from the files: <out dir>/pack/<GT.VOL path>/, listed under [hashes]. The tour then skips them.
+tools/gtvol_extract.sh recomp/analysis/gtvol/files
+build/gt_native --texture-extract recomp/analysis/gtvol/files "$out/pack"
 .venv/bin/python -m tools.texture_dump_route --out "$out/routes" --cars-per-run "$per"
 
 # play <route> <run dir>: one run from boot, the pack shared by all runs.
@@ -48,5 +53,7 @@ for route in "$out"/routes/run*.pad; do
 done
 # Pictures dumped under several names (a hidden part of the texture kept changing) become one PNG plus aliases.
 .venv/bin/python -m tools.texture_pack_dedupe "$out/pack"
-echo "$(find "$out/pack" -maxdepth 1 -name '*.png' | wc -l) textures in $out/pack ($(find "$out/pack/vram" -name '*.png' | wc -l) more in vram/)"
+echo "$(find "$out/pack" -mindepth 2 -name '*.png' -not -path '*/vram/*' | wc -l) textures from GT.VOL and" \
+  "$(find "$out/pack" -maxdepth 1 -name '*.png' | wc -l) from the running game in $out/pack" \
+  "($(find "$out/pack/vram" -name '*.png' | wc -l) more in vram/)"
 [ "$failed" = 0 ] || { echo "$failed runs out of step: see their frames and run.log, then run this again" >&2; exit 1; }

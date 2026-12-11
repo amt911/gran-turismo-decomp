@@ -131,6 +131,8 @@ add_library(gt_host_objs OBJECT
     host/texture_dump.cpp
     host/texture_name.cpp
     host/texture_coverage.cpp
+    host/txs3.cpp
+    host/texture_extract.cpp
     host/ge_state_revision.cpp
     host/vblank_pacer.cpp
     host/display_phase.cpp
@@ -139,7 +141,7 @@ add_library(gt_host_objs OBJECT
 )
 target_include_directories(gt_host_objs PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
 # GT_TEXTURE_DUMP (host/texture_dump.cpp): stb_image_write and xxHash, header-only, fetched by tools/setup.sh.
-set_source_files_properties(host/texture_dump.cpp host/texture_name.cpp PROPERTIES
+set_source_files_properties(host/texture_dump.cpp host/texture_name.cpp host/texture_extract.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/tools/src/stb;${CMAKE_SOURCE_DIR}/tools/src/xxhash")
 target_link_libraries(gt_host_objs PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_host_objs gt_kirk_slot_keys)
@@ -282,6 +284,9 @@ add_test(NAME texture_name COMMAND texture_name_tests)
 add_executable(texture_coverage_tests host/tests/texture_coverage_test.cpp host/texture_coverage.cpp)
 target_include_directories(texture_coverage_tests PRIVATE host)
 add_test(NAME texture_coverage COMMAND texture_coverage_tests)
+add_executable(txs3_tests host/tests/txs3_test.cpp host/txs3.cpp)
+target_include_directories(txs3_tests PRIVATE host)
+add_test(NAME txs3 COMMAND txs3_tests)
 add_executable(ge_state_revision_tests host/tests/ge_state_revision_test.cpp host/ge_state_revision.cpp)
 target_include_directories(ge_state_revision_tests PRIVATE host)
 add_test(NAME ge_state_revision COMMAND ge_state_revision_tests)

@@ -102,6 +102,43 @@ Claude ("hazlo, lo que mejor sea, me da igual").
   through-mode-only first version masked nothing; seen on the boot contact sheet, fixed by following UVs too.
   `GT_TEXTURE_DUMP_LIKE_PPSSPP=1` writes whole textures and movie pictures, as PPSSPP does (the comparison needs them).
 
+## Textures straight from GT.VOL (2026-12-11)
+
+The user asked for every texture of the game ("quiero que hagas un dump de todo el juego"). A tour only reaches what
+it shows, and courses would need a lap of each track; but the textures sit in GT.VOL ready for the GE, so their names
+can be computed without playing:
+
+- `tools/gtvol.py` reads the volume (format after Nenkai's GTPSPVolTools, checked against the user's volume: 21,211
+  files, every compressed one inflates to its listed size; the key table is read from the user's EBOOT, never copied).
+  `tools/gtvol_extract.sh` extracts everything but sound and movies (16,709 files, 1.3 GB).
+- `host/txs3.cpp` reads the TXS3 texture sets in those files (standalone `.img`, inside models and car files, and in
+  course packs, whose models keep their pixels in separate sections: put back before reading). Each texture info
+  holds the very GE commands the game sends (TPF, CLOAD, CLUT, TMODE) and level 0's size, plus image and palette
+  indices (layout after Nenkai's PDTools).
+- `gt_native --texture-extract <files> <pack>` (`host/texture_extract.cpp`) names each one with
+  `host/texture_name.cpp` and decodes it with the renderer's decoder (patch 0074), into `<pack>/<GT.VOL path>/`, each
+  file listed under `[hashes]` so the pack stays grouped by source. A picture smaller than its power-of-two texture
+  (the image's own width and height) gets the texels past it transparent: they are the next picture or palette of
+  the file, the same garbage the in-game dump hides. `tools/texture_dump.sh` runs it before the tour, which then
+  adds only what the files do not hold.
+
+Measured on the user's volume: 147,996 texture infos, 84,370 pictures (84,399 names) in 34 s. 9,887 infos cannot be
+named from the files: their hashed area (the whole power-of-two texture) runs past the end of the file, so the name
+depends on the memory that follows in the game (menu pictures; the in-game dump catches them, under names that change
+with that memory). Paint palettes are built while the game runs and are not in the files either.
+
+Checks (`tools/texture_extract_check.sh <dumped pack>`, `tools/texture_extract_compare.py`):
+- Against the garage dump of all 830 cars: 27,070 of its 36,431 names (74.3 %) come out of the extraction, and 300
+  of 300 sampled pictures are equal on every texel the dump kept. `--sabotage palette` (a wrong palette mode in the
+  name) drops that to 1.2 %, `--sabotage pixels` to 0: both fail.
+- Against the user's own PPSSPP 1.20.4 dump from play (705 pictures): 203 names come out of the extraction (137 of
+  them course textures, which the garage tour never shows), and 202 of those 203 pictures are identical. The other is
+  a 1x32 texture where the renderer's decoder and PPSSPP disagree on 3 texels' alpha (a decoder difference of the
+  renderer, not of the name). Not automated: that dump is the user's.
+- The first version read course packs' pixels at the model's own offsets and wrote 6,400 pictures of noise: the
+  contact sheet of a course showed it, the garage comparison could not (no course in the garage). Fixed by putting
+  each model's tail back (448 of 448 tails found in the 79 packs).
+
 ## Next: the pack as a Turismo PC mod
 
 The user wants the retouched pack applied in Turismo PC itself, as a mod ("que luego tú lo puedas aplicar bien como

@@ -31,6 +31,9 @@ the line says otherwise.
   *(verified: `tr -d '\0' | wc -c` = 0, 2026-10-09)*
 - `PSP_GAME/USRDIR/GT.VOL` 1,053,487,104 B — game data volume (assets, Adhoc scripts). Out of scope for
   the code decomp; tool: Nenkai's GTPSPVolTools. *(verified: `isoinfo -l`, 2026-10-09)*
+  Read by `tools/gtvol.py`: 21,211 files in 313 table pages, data from 0xBF000 to the volume's end with no gap;
+  the key table sits at ELF vaddr 0x48EBC0 (runtime 0x08C92BC0) in v2.00. 9,674 files are TXS3 texture sets,
+  4,187 models (MDL3), 837 car files, 79 course packs (PACL). *(verified: listed and decompressed every file, 2026-12-11)*
 - `PSP_GAME/USRDIR/MODULE/LIBSUPPREACC.PRX` — plain (unencrypted) ELF, Sony lib, `.comment` =
   `GCC: (GNU) 4.0.4+allegrex-2.2.3-psp-2.8.2`. *(verified: `readelf -h`, `strings`, 2026-10-09)*
 - `PSP_GAME/USRDIR/MODULE/LIBFONT.PRX`, `PSMF.PRX` — Sony libs with a `~SCE` wrapper; pspdecrypt answers

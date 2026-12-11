@@ -3872,3 +3872,19 @@ again in the same second kept failing: Python's `.pyc` check compares the source
 both unchanged, so the cached sabotaged bytecode ran. Delete `tools/__pycache__/<module>*.pyc` after restoring.
 
 Found: 2026-12-11 · tools/tests/test_texture_dump_route.py
+
+## GT.VOL: integers are bijective base 128, table fields little-endian (2026-12-11)
+
+Reading GT.VOL after GTPSPVolTools' source went wrong twice. The 12-bit page header and entry offsets are packed
+little-endian (bit 0 of the page's first byte is the index flag), not MSB-first as its bit reader suggests; and the
+entry integers are bijective base 128: each continuation group adds one before the shift (0x80 0x1C is 156, not 28).
+With the plain varint, every file offset past the first 127 × 0x40 bytes was off and no compressed header was found.
+`tools/tests/test_gtvol.py` pins both.
+
+## Course packs keep their models' pixels elsewhere (2026-12-11)
+
+In `crs/cNNNx` (PACL) a model's texture pixels and palettes are not after the model: the model's size field (+4)
+counts them, but they sit in a later section of the pack (the game puts them in video memory). Reading them at the
+model's own offsets decodes noise with plausible names. Each model or set whose size exceeds its room in section 0
+takes the next unused section of exactly the missing size (`host/txs3.cpp` `pack_objects`). Only a contact sheet
+showed it: the garage comparison has no course textures.
