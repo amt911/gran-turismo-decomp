@@ -87,7 +87,24 @@ Claude ("hazlo, lo que mejor sea, me da igual").
   sceFont HLE antialiases a few pixels differently): patching those 4 pixels into our bytes gave PPSSPP's exact hash;
   and pictures PPSSPP hashed while the game was still filling them (512-tall logos blank from row 272 in its dump).
 - GT's intro movie is decoded into one buffer and copied by the game into four 512x512 textures, so neither PPSSPP
-  (which dumps them) nor `note_video` sees them as video. The dump moves a texture slot that changes 8 times within
-  2 seconds into `video/` (4,000 movie pictures in a 200 s boot; car and menu textures change seconds apart).
-- Many menu textures carry garbage below the picture: the power-of-two texture is larger than what the game draws,
-  and the rest is whatever memory follows. PPSSPP dumps the same bytes; the user retouches only the drawn part.
+  (which dumps them) nor `note_video` sees them as video. The dump leaves out a texture slot that changes 8 times
+  within 2 seconds, and deletes the few pictures it wrote before noticing (4,000 movie pictures in a 200 s boot; car
+  and menu textures change seconds apart).
+- Many menu textures carried garbage below the picture: the power-of-two texture is larger than what the game draws,
+  and the rest is whatever memory follows (PPSSPP dumps it too). The user asked for it gone (2026-12-11: "tienen que
+  salir, son basura"). The dump now follows each draw's texture coordinates (lcs-recomp patch 0074
+  `ge_texel_rects`: through-mode texels, or transform-mode UVs through the UV scale and offset) and writes every
+  texel no draw reaches as transparent black, with one texel of margin for bilinear filtering
+  (`host/texture_coverage.cpp`, ctest `texture_coverage`). A texture drawn piece by piece (an atlas) is written
+  again when a later draw shows more of it. Coordinates the GE generates (projection or environment mapping),
+  morphed vertices or coordinates outside the texture (repeat) keep the whole texture. The name does not change:
+  it comes from the texture's bytes. GT's menus draw in transform mode (vertex type 0x19F: float UVs), so the
+  through-mode-only first version masked nothing; seen on the boot contact sheet, fixed by following UVs too.
+  `GT_TEXTURE_DUMP_LIKE_PPSSPP=1` writes whole textures and movie pictures, as PPSSPP does (the comparison needs them).
+
+## Next: the pack as a Turismo PC mod
+
+The user wants the retouched pack applied in Turismo PC itself, as a mod ("que luego tú lo puedas aplicar bien como
+mod", 2026-12-11). Turismo PC has no texture replacement yet; a loader that computes the same names
+(`host/texture_name.cpp`) and swaps the decoded texture for the PNG is its own spec. The transparent texels of a
+dumped PNG are never sampled, so they need no handling there.

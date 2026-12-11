@@ -130,6 +130,7 @@ add_library(gt_host_objs OBJECT
     host/gt_ge_exec.cpp
     host/texture_dump.cpp
     host/texture_name.cpp
+    host/texture_coverage.cpp
     host/ge_state_revision.cpp
     host/vblank_pacer.cpp
     host/display_phase.cpp
@@ -278,6 +279,9 @@ add_test(NAME diff_compare COMMAND host_tests)
 add_executable(texture_name_tests host/tests/texture_name_test.cpp host/texture_name.cpp)
 target_include_directories(texture_name_tests PRIVATE host "${CMAKE_SOURCE_DIR}/tools/src/xxhash")
 add_test(NAME texture_name COMMAND texture_name_tests)
+add_executable(texture_coverage_tests host/tests/texture_coverage_test.cpp host/texture_coverage.cpp)
+target_include_directories(texture_coverage_tests PRIVATE host)
+add_test(NAME texture_coverage COMMAND texture_coverage_tests)
 add_executable(ge_state_revision_tests host/tests/ge_state_revision_test.cpp host/ge_state_revision.cpp)
 target_include_directories(ge_state_revision_tests PRIVATE host)
 add_test(NAME ge_state_revision COMMAND ge_state_revision_tests)

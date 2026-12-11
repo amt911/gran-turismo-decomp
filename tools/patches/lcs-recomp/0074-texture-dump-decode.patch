@@ -11,7 +11,7 @@ diff --git a/lcs/host/ge_renderer.hpp b/lcs/host/ge_renderer.hpp
  
  namespace lcs {
  
-@@ -13,6 +15,13 @@
+@@ -13,6 +15,23 @@
  // the GE reads (a block transfer): the hashes are reused only in between.
  void ge_renderer_forget_content_hashes() noexcept;
  
@@ -22,13 +22,31 @@ diff --git a/lcs/host/ge_renderer.hpp b/lcs/host/ge_renderer.hpp
 +                                   const std::array<std::uint32_t, 256> &commands, std::vector<std::byte> &rgba8,
 +                                   std::uint32_t &width, std::uint32_t &height);
 +
++// GT patch 0074: the texel rectangles a draw samples, {u0, v0, u1, v1} with u0 <= u1 and v0 <= v1: one per sprite of
++// a RECTANGLES draw, the bounding box of each point, line or triangle otherwise. Through mode (2D) takes the vertices'
++// texel coordinates; transform mode takes the UV coordinates through the UV scale and offset (texture mapping mode
++// UV). `primitive_data` is the PRIM command's data (count, type). For the texture dump (GT host/texture_dump.cpp).
++// False when the coordinates are generated (projection or environment mapping), morphed or missing, or the vertices
++// or indices are not readable.
++bool ge_texel_rects(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands,
++                    std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data,
++                    std::vector<std::array<float, 4>> &rects);
++
  struct GeTransformState {
      std::array<float, 96> bones{};
      std::array<float, 12> world{};
 diff --git a/lcs/host/ge_renderer.cpp b/lcs/host/ge_renderer.cpp
 --- a/lcs/host/ge_renderer.cpp
 +++ b/lcs/host/ge_renderer.cpp
-@@ -4418,6 +4418,15 @@
+@@ -7,6 +7,7 @@
+ #include "psprecomp/common.hpp"
+ 
+ #include <algorithm>
++#include <initializer_list>
+ #include <atomic>
+ #include <bit>
+ #include <array>
+@@ -4418,6 +4419,71 @@
  
  }  // namespace
  
@@ -39,6 +57,62 @@ diff --git a/lcs/host/ge_renderer.cpp b/lcs/host/ge_renderer.cpp
 +    width = setup.width;
 +    height = setup.height;
 +    return decode_texture_rgba(memory, setup, rgba8);
++}
++
++bool ge_texel_rects(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands,
++                    std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data,
++                    std::vector<std::array<float, 4>> &rects) {  // GT patch 0074
++    rects.clear();
++    VertexLayout layout{};
++    std::string error;
++    if (!build_vertex_layout(data24(commands[0x12u]), layout, error) || layout.tc_type == 0u) return false;
++    // Transform mode: texel = (uv * scale + offset) * size, as decode_vertex does for texture mapping mode UV.
++    float scale_u = 1.0f, scale_v = 1.0f, offset_u = 0.0f, offset_v = 0.0f;
++    if (!layout.through) {
++        const std::uint32_t mapping = data24(commands[0xC0u]) & 3u;
++        if ((mapping != 0u && mapping != 3u) || layout.morph_count != 1u) return false;
++        const std::uint32_t texture_size = data24(commands[0xB8u]);
++        const float width = static_cast<float>(1u << (texture_size & 0xFu));
++        const float height = static_cast<float>(1u << ((texture_size >> 8u) & 0xFu));
++        scale_u = decode_float24(data24(commands[0x48u])) * width;
++        scale_v = decode_float24(data24(commands[0x49u])) * height;
++        offset_u = decode_float24(data24(commands[0x4Au])) * width;
++        offset_v = decode_float24(data24(commands[0x4Bu])) * height;
++    }
++    const std::uint32_t count = primitive_data & 0xFFFFu;
++    const std::uint32_t type = (primitive_data >> 16u) & 7u;
++    const std::uint32_t index_width = layout.index_type == 1u ? 1u : layout.index_type == 2u ? 2u : 4u;
++    if (layout.index_type != 0u && !memory.contains(index_address, std::size_t{count} * index_width)) return false;
++    std::vector<std::array<float, 2>> uv(count);
++    for (std::uint32_t element = 0u; element < count; ++element) {
++        const std::uint32_t address = vertex_address + read_index(memory, index_address, layout.index_type, element) *
++                                                           layout.stride;
++        if (!memory.contains(address, layout.stride)) return false;
++        read_texcoord(memory, address + layout.tc_offset, layout.tc_type, layout.through, uv[element][0], uv[element][1]);
++        uv[element][0] = uv[element][0] * scale_u + offset_u;
++        uv[element][1] = uv[element][1] * scale_v + offset_v;
++    }
++    const auto add = [&](std::initializer_list<std::uint32_t> elements) {
++        std::array<float, 4> rect{uv[*elements.begin()][0], uv[*elements.begin()][1], uv[*elements.begin()][0],
++                                  uv[*elements.begin()][1]};
++        for (const std::uint32_t element : elements) {
++            rect[0] = std::min(rect[0], uv[element][0]);
++            rect[1] = std::min(rect[1], uv[element][1]);
++            rect[2] = std::max(rect[2], uv[element][0]);
++            rect[3] = std::max(rect[3], uv[element][1]);
++        }
++        rects.push_back(rect);
++    };
++    switch (type) {
++    case 0u: for (std::uint32_t i = 0u; i < count; ++i) add({i}); break;                    // points
++    case 1u: case 6u: for (std::uint32_t i = 0u; i + 1u < count; i += 2u) add({i, i + 1u}); break;  // lines, sprites
++    case 2u: for (std::uint32_t i = 0u; i + 1u < count; ++i) add({i, i + 1u}); break;      // line strip
++    case 3u: for (std::uint32_t i = 0u; i + 2u < count; i += 3u) add({i, i + 1u, i + 2u}); break;  // triangles
++    case 4u: for (std::uint32_t i = 0u; i + 2u < count; ++i) add({i, i + 1u, i + 2u}); break;      // strip
++    case 5u: for (std::uint32_t i = 1u; i + 1u < count; ++i) add({0u, i, i + 1u}); break;           // fan
++    default: return false;
++    }
++    return true;
 +}
 +
  void ge_renderer_forget_content_hashes() noexcept {  // GT patch 0030

@@ -46,7 +46,8 @@ rm -rf "$ours"
 echo "gt_native, $seconds s$([ $sabotage = 1 ] && echo ', sabotaged')..."
 env_sab=(); [ $sabotage = 1 ] && env_sab=(GT_TEXTURE_DUMP_SABOTAGE=1)
 # Uncapped (LCS_UNCAPPED=1): the same wall time takes us at least as far as PPSSPP (past the movie, to the title).
-systemd-run --user --scope --quiet --slice=gt-heavy.slice -- env GT_TEXTURE_DUMP="$PWD/$ours" LCS_UNCAPPED=1 "${env_sab[@]}" \
+# Like PPSSPP: whole textures (with the texels the game never draws) and movie pictures, as PPSSPP dumps them.
+systemd-run --user --scope --quiet --slice=gt-heavy.slice -- env GT_TEXTURE_DUMP="$PWD/$ours" GT_TEXTURE_DUMP_LIKE_PPSSPP=1 LCS_UNCAPPED=1 "${env_sab[@]}" \
   timeout "$((seconds + 60))" build/gt_native --max-seconds "$seconds" --decomp off > "$out/gt.log" 2>&1 || true
 find "$ours" -name '*.png' -printf '%f\n' | sed 's/\.png$//' | sort -u > "$out/gt.names"
 

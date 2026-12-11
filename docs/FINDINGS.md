@@ -3843,3 +3843,32 @@ only the gpr stores, so the swc1 slot was ordinary RAM: each call's `new_epoch` 
 original reloaded garbage, while the decompiled `SavedFloat` keeps the value in a C++ local. A false DIFFERENT of the model,
 not of the draft. A `swc1` of `$f20`-`$f31` after the `sp` adjustment (before the float is written) is now a spill slot.
 Re-run of the rows that were DIFFERENT: 0880BAD8 and 08927B84 PROVEN; 08B28FDC UNKNOWN (a NaN reaches a float op).
+
+## GT draws its 2D menus in transform mode, not through mode (2026-12-11)
+
+The texture dump first followed only through-mode (2D) texture coordinates, to leave the texels no draw shows
+transparent, and masked nothing: GT's menu icons and logos are drawn with vertex type 0x19F (float UVs, colour 8888,
+float positions, transform mode), the UVs scaled by the GE's UV scale and offset (commands 0x48-0x4B) and multiplied by
+the texture size. Through-mode draws in a boot are few (sprites without texture coordinates). Code that wants "what
+part of a texture the game shows" has to follow transform-mode UVs too (`ge_texel_rects`, lcs-recomp patch 0074).
+
+Found: 2026-12-11 · host/texture_dump.cpp
+
+## Garage car view: leaving it takes more than 80 vblanks, and presses meanwhile are lost (2026-12-11)
+
+A pad route through the garage (all-cars save) pressed CIRCLE to leave a car's view and CIRCLE again 80 vblanks later
+to leave the maker's folder: the second press fell into the view's fade-out and was lost, so every later press acted one
+screen off (a CROSS on a car view presses its Return button). A car's model is read 45-140 vblanks after the CROSS
+(GT_IO_LOG). `tools/texture_dump_route.py` waits 260 / 150 vblanks and checks every car's view on the frames.
+A maker's folder has one row of cars up to 4 and two rows (column by column) from 5: UP from a one-row folder reaches
+its header, which put the first full tour out of step at the first 4-car maker (Amuse).
+
+Found: 2026-12-11 · tools/texture_dump_route.py
+
+## A sabotage restored within the same second runs the sabotaged bytecode (2026-12-11)
+
+Sabotaging a tools/ module (one character changed), running pytest, then copying the original back and running pytest
+again in the same second kept failing: Python's `.pyc` check compares the source's mtime in whole seconds and its size,
+both unchanged, so the cached sabotaged bytecode ran. Delete `tools/__pycache__/<module>*.pyc` after restoring.
+
+Found: 2026-12-11 · tools/tests/test_texture_dump_route.py

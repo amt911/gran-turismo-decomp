@@ -17,8 +17,10 @@ bool enabled() noexcept;
 // GE command 0xC4 (CLUT load) as the list executor runs it; `commands` holds each command's latest 24-bit data.
 void on_clut_load(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands);
 
-// GE command 0x04 (primitive) with texture mapping on (command 0x1E bit 0), before it is drawn.
-void on_textured_draw(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands);
+// GE command 0x04 (primitive) with texture mapping on (command 0x1E bit 0), before it is drawn: the vertex and index
+// addresses it reads and its data (count, primitive type). Texels no draw shows are written transparent.
+void on_textured_draw(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands,
+                      std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data);
 
 // A movie picture was written at [address, address + bytes) (sceMpegAvcDecode). Textures read from there are not
 // dumped while pictures keep coming; the range is forgotten two seconds after the last one (PPSSPP: IsVideo, then

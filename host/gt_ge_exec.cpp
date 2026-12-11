@@ -214,7 +214,7 @@ void execute_ge_list_rendered(psprecomp::GuestMemory &memory, std::uint32_t list
             std::string error;
             lcs_set_ge_command(op_pc);
             if (gt::texture_dump::enabled() && (ge_commands[0x1Eu] & 1u) != 0u)
-                gt::texture_dump::on_textured_draw(memory, ge_commands);
+                gt::texture_dump::on_textured_draw(memory, ge_commands, ge_vertex_address, ge_index_address, data);
             // The revision lets the renderer reuse the draw state, lighting and transform of the previous draw
             // (docs/superpowers/specs/2026-10-16-ge-fast-path-design.md).
             // GT_GE_NO_REVISION=1 passes none (the caches never hit), to measure what they save.
