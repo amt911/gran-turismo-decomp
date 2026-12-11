@@ -19,6 +19,7 @@
 
 #include <sys/syscall.h>
 #include <unistd.h>
+#include "texture_dump.hpp"
 #include "pad_record.hpp"
 #include "guest_clock.hpp"
 #include "scripted_run.hpp"
@@ -5730,6 +5731,8 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
                 ctx.set_gpr(2, 0x80610103u);
                 return;
             }
+            // GT_TEXTURE_DUMP skips movie pictures, as PPSSPP does (NotifyWriteFormattedFromMemory / IsVideo).
+            if (gt::texture_dump::enabled()) gt::texture_dump::note_video(destination, destination_bytes);
             std::vector<std::uint8_t> frame(source_stride * header.height);
             if (state->second.source_path.empty()) {
                 // GT: the movie bytes in GT.VOL are scrambled and only descrambled in guest memory, so
