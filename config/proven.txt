@@ -1836,3 +1836,11 @@
 08C1F510	bounded:32/16	esbmc 8.8.0	2026-12-11
 08C2AF5C	bounded:32/16	esbmc 8.8.0	2026-12-11
 08C35220	bounded:32/16	esbmc 8.8.0	2026-12-11
+08833FCC	bounded:8/16	esbmc 8.8.0	2026-12-12
+08873FA4	bounded:32/16	esbmc 8.8.0	2026-12-12
+0888BF70	bounded:8/16	esbmc 8.8.0	2026-12-12
+08A13FC8	bounded:128/64	esbmc 8.8.0	2026-12-12
+08AAAB6C	bounded:32/16	esbmc 8.8.0	2026-12-12
+08849E5C	bounded:32/16	esbmc 8.8.0	2026-12-12
+08ACBFF0	bounded:8/16	esbmc 8.8.0	2026-12-12
+08BEBF8C	bounded:8/16	esbmc 8.8.0	2026-12-12
