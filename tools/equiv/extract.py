@@ -429,6 +429,11 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
             out.append(f"{indent}equiv_orig_call(rt, ctx, {text}); goto L_{continuation:08X};")
 
     def tail(indent: str, target: int) -> None:
+        if start <= target < end and target in labels:
+            # a jump into a block of this function that the recompiler put in the next unit (the unit ended inside
+            # the function, 08833FCC): the original goes on there, it calls nothing
+            out.append(f"{indent}goto L_{target:08X};")
+            return
         calls.append(target)
         out.append(f"{indent}equiv_orig_call(rt, ctx, 0x{target:08X}u); return;")
 
