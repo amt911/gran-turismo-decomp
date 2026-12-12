@@ -3901,3 +3901,18 @@ jump (11 DIFFERENT, 9 UNKNOWN); 08833FCC's draft is now PROVEN (complete), sabot
 session that reported the draft already matched the asm.
 
 Found: 2026-12-11 · tools/equiv/extract.py
+
+## tools.equiv: one array per call epoch made every RAM read a choice among 65 objects (2026-12-12)
+
+413 of the 562 UNKNOWN census functions died at the memory cap (exit -9), many of them small (0888ACDC: 184 bytes, 33
+calls in four counted loops). More memory barely helped: 12 GB instead of 6 GB took the ten cross-unit ones a few loop
+iterations further and no more. The harness gave the entry RAM and the RAM after each modelled call one array each
+(`base0` ... `base64`) and pointed `equiv::bases[n]` at them; `Ram::read_word` reads `bases[epoch][w]`. For the model
+checker the elements of a pointer array share their targets, so that pointer could be any of the 65 arrays and every
+read of an unstored word became a choice over all of them, in symbolic execution and again in the solver. The arrays are
+now rows of one uninitialised object (`base_all[EQUIV_MAX_CALLS + 1][kRamWords]`), so the epoch is an index into it.
+Same model, same verdicts: 0888ACDC at unwind 32 / 64 calls went from a 6.0 GB peak and 369 s to 1.7 GB and 204 s
+(PROVEN both ways; its s0 sabotage is still DIFFERENT and its end still reachable), 08AC6B24 at unwind 4 from 7.4 GB and
+541 s to 2.4 GB and 186 s.
+
+Found: 2026-12-12 · tools/equiv/harness.py
