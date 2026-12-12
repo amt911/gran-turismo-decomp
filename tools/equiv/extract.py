@@ -556,6 +556,79 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
                      rodata_prelude(tables or {}) if any('equiv: jump table' in line for line in out) else "")
 
 
+# Context members an original body may use besides the registers: none of them reads or writes ctx.gpr. A body with any
+# other member is left as it is (registers_as_locals).
+CONTEXT_MEMBERS = frozenset({"gpr", "fpr", "fpu_condition", "set_fpu_condition", "lo", "hi", "fpu_float_to_word_ct",
+                             "pc"})
+GPR = re.compile(r"\bctx\.gpr\[(\d+)\]")
+ORIGINAL_CALL = re.compile(r"\bequiv_orig_call\(rt, ctx, ([^;]*)\);")
+BRANCH_TEMPORARY = re.compile(r"^(\s*)\{ const bool branch_taken = (.*);\s*$")
+BRANCH_TEST = "if (branch_taken) {"
+CONDITION_OPERAND = re.compile(r"\bgpr_\d+\b|\bctx\.\w+(?:\[\d+\])?")
+ASSIGNED = r"(?![\w\[])\s*(?:[-+*/%&|^]|<<|>>)?=(?!=)"  # after an operand: it is assigned (plain or compound)
+
+
+def _condition_survives(condition: str, delay: list[str]) -> bool:
+    """Whether the delay-slot lines leave every register the branch condition reads (and transfer no control)."""
+    if "aot_" in condition or "memory()" in condition or "(rt" in condition:
+        return False
+    operands = set(CONDITION_OPERAND.findall(condition))
+    for line in delay:
+        if "branch_taken" in line or "equiv_orig_call" in line or "return" in line or "goto" in line \
+                or LABEL.match(line):
+            return False
+        if "ctx.fpu_condition" in operands and "set_fpu_condition" in line:
+            return False
+        if any(re.search(re.escape(operand) + ASSIGNED, line) for operand in operands):
+            return False
+    return True
+
+
+def inline_branch_conditions(code: str) -> str:
+    """`{ const bool branch_taken = COND; DELAY...; if (branch_taken) {` -> `{ DELAY...; if (COND) {` when the delay
+    slot leaves the registers COND reads: the same test on the same values. ESBMC's symbolic execution does not see
+    through the temporary, so a loop exit behind it is never decided and the loop runs to the unwind bound."""
+    lines = code.split("\n")
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        temporary = BRANCH_TEMPORARY.match(lines[i])
+        test = next((k for k in range(i + 1, min(i + 8, len(lines))) if lines[k].strip() == BRANCH_TEST), None) \
+            if temporary else None
+        if temporary and test is not None and _condition_survives(temporary.group(2), lines[i + 1:test]):
+            out.append(f"{temporary.group(1)}{{")
+            out.extend(lines[i + 1:test])
+            out.append(lines[test].replace("if (branch_taken)", f"if ({temporary.group(2)})", 1))
+            i = test + 1
+            continue
+        out.append(lines[i])
+        i += 1
+    return "\n".join(out)
+
+
+def registers_as_locals(code: str) -> str:
+    """The original's general registers as local variables (`gpr_N`), loaded from ctx at entry and copied back before
+    every call (the oracle reads the arguments, sp and ra there and writes the callee's results) and every exit, then
+    its branch conditions moved into their `if` (inline_branch_conditions). The same program: only this function
+    touches the locals, and ctx holds them whenever anything else can look. ESBMC's symbolic execution folds a loop
+    exit on plain variables only, never through an array element such as ctx.gpr[N]: kept in ctx, every loop of the
+    original ran to the unwind bound, an infeasible path per iteration for the solver (docs/FINDINGS.md). A body that
+    uses a context member outside CONTEXT_MEMBERS, or a register by a computed number, is returned unchanged."""
+    if not set(re.findall(r"\bctx\.(\w+)", code)) <= CONTEXT_MEMBERS or re.search(r"\bctx\.gpr\[(?!\d+\])", code):
+        return code  # a member that may use the registers, or a register whose number is not a constant
+    used = sorted({int(n) for n in GPR.findall(code)})
+    if not used:
+        return inline_branch_conditions(code)
+    to_ctx = " ".join(f"ctx.gpr[{n}] = gpr_{n};" for n in used)
+    from_ctx = " ".join(f"gpr_{n} = ctx.gpr[{n}];" for n in used)
+    signature, body = code.split("\n", 1)
+    body = GPR.sub(lambda m: f"gpr_{m.group(1)}", body)
+    body = ORIGINAL_CALL.sub(lambda m: f"{to_ctx} equiv_orig_call(rt, ctx, {m.group(1)}); {from_ctx}", body)
+    body = re.sub(r"\breturn;", f"{{ {to_ctx} return; }}", body)
+    declaration = "    std::uint32_t " + ", ".join(f"gpr_{n} = ctx.gpr[{n}]" for n in used) + ";"
+    return inline_branch_conditions(f"{signature}\n{declaration}\n{body}")
+
+
 def find_unit(generated_dir: Path, start: int) -> Path | None:
     """The generated unit that holds the label of `start`."""
     needle = f"\nL_{start:08X}:\n"

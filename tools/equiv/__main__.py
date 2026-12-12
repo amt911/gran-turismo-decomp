@@ -20,7 +20,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from tools import equiv
-from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls
+from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls, registers_as_locals
 from tools.equiv.tables import Rodata, function_tables
 from tools.equiv.harness import KINDS, ReturnKind, make_harness
 from tools.equiv.run import Verdict, check
@@ -265,12 +265,13 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     vfpu = "vfpu" in original.code or "vfpu" in reduced
     harness = make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu,
                            keep_masks=callee_keep_masks(repo, original.code))
-    digest = _digest(reduced, original.prelude, original.code, harness, str(unwind), _headers())
+    code = registers_as_locals(original.code)  # loops the checker can unwind to their trip count
+    digest = _digest(reduced, original.prelude, code, harness, str(unwind), _headers())
     if previous and previous.get("digest") == digest and previous.get("verdict") in ("PROVEN", "DIFFERENT"):
         return Verdict(previous["verdict"], complete=previous.get("complete", False), unwind=previous.get("unwind", 0),
                        seconds=previous.get("seconds", 0.0), reason=previous.get("reason", ""),
                        calls=previous.get("calls", 0), digest=digest, resumed=True)
-    program = original.prelude + f'#include "{decompiled}"\n' + original.code + harness
+    program = original.prelude + f'#include "{decompiled}"\n' + code + harness
     includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
     verdict = check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
                     complete=complete, slice_name=slice_name,

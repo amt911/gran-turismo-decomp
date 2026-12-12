@@ -1,5 +1,6 @@
 """python -m tools.equiv: locating a decompiled function, reducing its file, verdict files and exit codes."""
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -294,7 +295,8 @@ def test_a_register_tail_jump_the_asm_clears_becomes_a_dynamic_tail_call(repo, m
     monkeypatch.setattr(cli, "register_tail_calls_of", lambda repo, address, size: address == 0x0B005000)
     monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
     assert main(["0x0B005000", "--repo", str(repo)]) == 0
-    assert "equiv_orig_call(rt, ctx, jump_target); return;" in fake_check.program  # after the alignment assumption
+    # after the alignment assumption
+    assert "equiv_orig_call(rt, ctx, jump_target); { return; }" in without_register_copies(fake_check.program)
 
 
 def test_without_the_asm_a_register_jump_stays_unknown(repo, monkeypatch):
@@ -337,6 +339,10 @@ def test_prove_passes_the_float_flag_to_the_checker(repo, monkeypatch):
     assert seen == [False]  # the synthetic fixture pair is integer-only
 
 
+def without_register_copies(program: str) -> str:
+    """The program without the copies between ctx and the original's register locals (extract.registers_as_locals)."""
+    return re.sub(r"(?:ctx\.gpr\[\d+\] = gpr_\d+;|gpr_\d+ = ctx\.gpr\[\d+\];) ?", "", program)
+
 FALL = """#include "decomp_registry.hpp"
 namespace gt::game::fixture_fall {
 void func_0B00F000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; (void)ctx; }
@@ -355,7 +361,8 @@ def test_a_call_into_the_next_function_is_a_call_then_a_tail_call(repo, monkeypa
     _falling_repo(repo)
     monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
     assert main(["0x0B00F000", "--repo", str(repo)]) == 0
-    assert "equiv_orig_call(rt, ctx, 0x0B000100u); equiv_orig_call(rt, ctx, 0x0B00F008u); return;" in fake_check.program
+    assert ("equiv_orig_call(rt, ctx, 0x0B000100u); equiv_orig_call(rt, ctx, 0x0B00F008u); { return; }"
+            in without_register_copies(fake_check.program))
 
 
 def test_a_difference_where_the_original_falls_into_the_next_function_is_not_reported_as_one(repo, monkeypatch):

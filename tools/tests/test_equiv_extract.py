@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from tools import equiv
-from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls
+from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls, inline_branch_conditions, \
+    registers_as_locals
 from tools.family_members import R_MIPS_HI16, R_MIPS_LO16
 
 FIXTURES = Path(__file__).parent / "fixtures" / "equiv"
@@ -426,3 +427,48 @@ def test_register_call_whose_return_label_is_in_the_next_unit():
     assert e.unsupported == [] and e.calls == [None] and e.continuations == [0x0C000008]
     assert "equiv_orig_call(rt, ctx, jump_target); goto L_0C000008;" in e.code
     assert extract_function(first, 0x0C000000, 0x0C000008).unsupported  # the return label is not in the function
+
+
+LOOP_UNIT = (FIXTURES / "unit_loop.cpp").read_text()
+
+
+def test_registers_become_locals_written_back_around_every_call_and_exit():
+    code = registers_as_locals(extract_function(UNIT, 0x0B002000, 0x0B002040).code)
+    body = code.split("\n", 2)[2]
+    declaration = code.split("\n")[1]
+    assert declaration.strip().startswith("std::uint32_t gpr_2 = ctx.gpr[2], ")
+    to_ctx = "ctx.gpr[2] = gpr_2; ctx.gpr[4] = gpr_4; ctx.gpr[5] = gpr_5; ctx.gpr[16] = gpr_16; " \
+             "ctx.gpr[29] = gpr_29; ctx.gpr[31] = gpr_31;"
+    from_ctx = "gpr_2 = ctx.gpr[2]; gpr_4 = ctx.gpr[4]; gpr_5 = ctx.gpr[5]; gpr_16 = ctx.gpr[16]; " \
+               "gpr_29 = ctx.gpr[29]; gpr_31 = ctx.gpr[31];"
+    assert f"{to_ctx} equiv_orig_call(rt, ctx, 0x0B000000u); {from_ctx} goto L_0B002018;" in body
+    assert f"{{ {to_ctx} return; }}" in body
+    # outside the copies, the body reads and writes only the locals
+    assert "ctx.gpr[" not in body.replace(to_ctx, "").replace(from_ctx, "")
+    assert "gpr_2 = (gpr_2 + gpr_16);" in body
+
+
+def test_a_branch_condition_moves_past_a_delay_slot_that_leaves_its_registers():
+    code = registers_as_locals(extract_function(LOOP_UNIT, 0x0B030000, 0x0B030028).code)
+    assert "branch_taken" not in code
+    assert ("    {\n    aot_mem.aot_store32(gpr_5 + static_cast<std::uint32_t>(-4), gpr_2);\n"
+            "      if (gpr_4 != gpr_8) {") in code
+
+
+def test_a_branch_condition_stays_when_the_delay_slot_writes_its_register():
+    unit = LOOP_UNIT.replace("    aot_mem.aot_store32(ctx.gpr[5] + static_cast<std::uint32_t>(-4), ctx.gpr[2]);",
+                             "    ctx.gpr[8] = (ctx.gpr[8] + static_cast<std::uint32_t>(4));")
+    code = registers_as_locals(extract_function(unit, 0x0B030000, 0x0B030028).code)
+    assert "{ const bool branch_taken = gpr_4 != gpr_8;" in code and "if (branch_taken) {" in code
+    # a compound assignment is a write too, a comparison is not
+    for delay, kept in (("gpr_8 += 4u;", True), ("gpr_80 = 1u;", False), ("gpr_9 = gpr_8 == 1u;", False)):
+        text = code.replace("    gpr_8 = (gpr_8 + static_cast<std::uint32_t>(4));", "    " + delay)
+        assert ("if (branch_taken) {" in inline_branch_conditions(text)) == kept, delay
+
+
+def test_a_body_using_another_context_member_keeps_its_registers_in_ctx():
+    code = extract_function(UNIT, 0x0B002000, 0x0B002040).code
+    unknown = code.replace("    ctx.gpr[16] = (ctx.gpr[4] + 0u);", "    ctx.gpr[16] = ctx.add_trap(4u, 5u);")
+    assert registers_as_locals(unknown) == unknown
+    computed = code.replace("    ctx.gpr[16] = (ctx.gpr[4] + 0u);", "    ctx.gpr[16] = ctx.gpr[jump_target & 31u];")
+    assert registers_as_locals(computed) == computed
