@@ -4,7 +4,7 @@ import sys
 import time
 from pathlib import Path
 
-from tools.equiv.run import TRACE_LIMIT, check, parse_output
+from tools.equiv.run import FLAGS, TRACE_LIMIT, check, parse_output
 
 FIXTURES = Path(__file__).parent / "fixtures" / "equiv"
 FAKE = FIXTURES / "fake_esbmc.py"
@@ -151,7 +151,7 @@ def test_real_checker_on_the_synthetic_pair(tmp_path):
     import pytest
 
     from tools import equiv
-    from tools.equiv.extract import extract_function
+    from tools.equiv.extract import extract_function, registers_as_locals
     from tools.equiv.harness import make_harness
     if not (equiv.ESBMC.exists() and equiv.RECOMP_INCLUDE_DIR.is_dir()):
         pytest.skip("ESBMC or lcs-recomp missing")
@@ -160,7 +160,7 @@ def test_real_checker_on_the_synthetic_pair(tmp_path):
     includes = [equiv.INCLUDE_DIR, equiv.REPO / "include", equiv.RECOMP_INCLUDE_DIR]
 
     def verdict(sabotage):
-        program = (f'#include "{FIXTURES / "decomp_pair.cpp"}"\n' + original.code +
+        program = (f'#include "{FIXTURES / "decomp_pair.cpp"}"\n' + registers_as_locals(original.code) +
                    make_harness(original, "func_0B002000", "gt::game::fixture_pair", "Word", 0x0B002000, 0x0B002040,
                                 sabotage=sabotage))
         work = tmp_path / str(sabotage)
@@ -245,3 +245,66 @@ def test_a_program_without_a_jump_table_runs_no_table_twin(monkeypatch, tmp_path
     monkeypatch.setenv("FAKE_ESBMC_LOG", str(tmp_path / "calls.log"))
     assert check("int main() { return 0; }\n", [FIXTURES], FAKE, workdir=tmp_path, slice_name=None).verdict == "DIFFERENT"
     assert not any("EQUIV_NO_TABLE_FAIL" in line for line in calls(tmp_path))
+
+
+def _loop_program(transform, sabotage=False):
+    from tools import equiv
+    from tools.equiv.extract import extract_function
+    from tools.equiv.harness import make_harness
+    original = extract_function((FIXTURES / "unit_loop.cpp").read_text(), 0x0B030000, 0x0B030028)
+    assert original.unsupported == []
+    return (f'#include "{FIXTURES / "decomp_loop.cpp"}"\n' + transform(original.code) +
+            make_harness(original, "func_0B030000", "gt::game::fixture_loop", "Word", 0x0B030000, 0x0B030028,
+                         sabotage=sabotage)), [equiv.INCLUDE_DIR, equiv.REPO / "include", equiv.RECOMP_INCLUDE_DIR]
+
+
+def test_the_original_loop_unwinds_to_its_trip_count_with_registers_as_locals(tmp_path):
+    # ESBMC's symbolic execution folds a loop exit only on plain variables: through ctx.gpr[] (an array) or through the
+    # `branch_taken` temporary it cannot tell the exit, so every loop of the original ran to the unwind bound, each
+    # iteration a path the solver had to rule out (08C4AD04: past 30 min and 5 GB; as locals 42 s, docs/FINDINGS.md)
+    import subprocess
+
+    import pytest
+
+    from tools import equiv
+    from tools.equiv.extract import registers_as_locals
+    if not (equiv.ESBMC.exists() and equiv.RECOMP_INCLUDE_DIR.is_dir()):
+        pytest.skip("ESBMC or lcs-recomp missing")
+
+    def unwinding(transform):
+        program, includes = _loop_program(transform)
+        source = tmp_path / f"loop_{transform.__name__}.cpp"
+        source.write_text(program)
+        result = subprocess.run([str(equiv.ESBMC), str(source), *FLAGS, "-DEQUIV_RAM_BITS=20",
+                                 *[f"-I{path}" for path in includes], "--unwind", "8", "--no-unwinding-assertions",
+                                 "--result-only"],
+                                capture_output=True, text=True, timeout=600)
+        output = result.stdout + result.stderr  # the unwinding messages go to stderr
+        return [line for line in output.splitlines() if "nwinding loop" in line and "original_0B030000" in line]
+
+    def unchanged(code):
+        return code
+
+    assert any(line.startswith("Not unwinding") for line in unwinding(unchanged))  # without: to the bound
+    assert unwinding(registers_as_locals) and not any(line.startswith("Not unwinding")
+                                                      for line in unwinding(registers_as_locals))
+
+
+def test_real_checker_on_the_synthetic_loop(tmp_path):
+    import pytest
+
+    from tools import equiv
+    from tools.equiv.extract import registers_as_locals
+    if not (equiv.ESBMC.exists() and equiv.RECOMP_INCLUDE_DIR.is_dir()):
+        pytest.skip("ESBMC or lcs-recomp missing")
+
+    def verdict(sabotage):
+        program, includes = _loop_program(registers_as_locals, sabotage)
+        work = tmp_path / str(sabotage)
+        work.mkdir()
+        return check(program, includes, equiv.ESBMC, workdir=work, slice_name=None, defines=["-DEQUIV_RAM_BITS=20"],
+                     explain=True)
+
+    proven = verdict(False)
+    assert (proven.verdict, proven.complete, proven.reason) == ("PROVEN", True, "")
+    assert verdict(True).verdict == "DIFFERENT"

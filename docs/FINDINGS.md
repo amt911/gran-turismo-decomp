@@ -3916,3 +3916,23 @@ Same model, same verdicts: 0888ACDC at unwind 32 / 64 calls went from a 6.0 GB p
 541 s to 2.4 GB and 186 s.
 
 Found: 2026-12-12 · tools/equiv/harness.py
+
+## tools.equiv: the original's loops never ended in symbolic execution: registers in ctx.gpr[] and `branch_taken` (2026-12-12)
+
+After the RAM fix above, the census functions that died at the memory cap mostly timed out instead (re-proof of 508:
+0 PROVEN in the first 29). 08C4AD04, a 92-byte copy of 0x70-byte records in two nested counted loops, finished symbolic
+execution in about a second and then sat in the solver for the whole 1800 s, past 5 GB with Bitwuzla and Z3 alike
+(Boolector and CVC5: timeouts at 15 min). Only the original's inner loop was reported "Not unwinding" at the bound;
+the decompiled one stopped at its seven iterations. ESBMC's symbolic execution decides a loop exit only when the
+condition simplifies on plain variables. It does not see through an array element: `if (g[6] != g[8])` on
+`unsigned g[32]` runs to the bound where the same test on two scalars stops at the trip count. It also does not see
+through a temporary: `{ const bool t = a != b; if (t) goto L; }` runs to the bound on scalars too. The recompiled
+original keeps every register in `ctx.gpr[]` and writes every branch as `{ const bool branch_taken = COND; <delay slot>;
+if (branch_taken) ... }`, so each of its loops ran to the unwind bound. Every extra iteration was an infeasible path the
+solver had to rule out, through the memory state of every store before it. `extract.registers_as_locals` now gives the
+original its registers as locals (`gpr_N`), copied back to ctx before every call and exit (the oracle reads them there)
+and reloaded after the call. It also moves the condition into the `if` when the delay slot writes none of its
+registers. 08C4AD04 at unwind 8 / 16 calls: PROVEN in 42 s at a 2.6 GB peak. Both changes are needed: either one alone
+still runs the loop to the bound.
+
+Found: 2026-12-12 · tools/equiv/extract.py
