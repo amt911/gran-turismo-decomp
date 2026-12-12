@@ -102,8 +102,8 @@ def test_verdict_json_written_with_all_keys(repo, monkeypatch):
     monkeypatch.setattr(cli, "check", fake_check("PROVEN"))
     main(["0B002000", "--repo", str(repo), "--unwind", "5"])
     data = json.loads((repo / "recomp" / "analysis" / "equiv" / "0B002000.json").read_text())
-    assert set(data) == {"address", "verdict", "complete", "unwind", "calls", "tool", "tool_version", "seconds",
-                         "reason", "counterexample", "digest"}
+    assert set(data) == {"address", "verdict", "complete", "unwind", "unwindset", "calls", "tool", "tool_version",
+                         "seconds", "reason", "counterexample", "digest"}
     assert (data["address"], data["verdict"], data["complete"], data["unwind"]) == ("0B002000", "PROVEN", True, 5)
 
 
@@ -391,3 +391,13 @@ def test_later_units_are_the_following_generated_files(tmp_path):
 
 def test_without_the_elf_there_are_no_jump_tables(tmp_path):
     assert cli.jump_tables_of(tmp_path, 0x08900000, 16) == {}
+
+
+def test_a_resumed_verdict_keeps_the_loops_unwound_past_the_bound(repo, monkeypatch):
+    monkeypatch.setattr(cli, "check", lambda *a, **k: Verdict("PROVEN", unwind=8, unwindset="7:32", calls=16))
+    main(["0B002000", "--repo", str(repo)])
+    record = repo / "recomp" / "analysis" / "equiv" / "0B002000.json"
+    assert json.loads(record.read_text())["unwindset"] == "7:32"
+    monkeypatch.setattr(cli, "check", lambda *a, **k: pytest.fail("checker run on a decided function"))
+    main(["0B002000", "--repo", str(repo), "--resume"])
+    assert json.loads(record.read_text())["unwindset"] == "7:32"

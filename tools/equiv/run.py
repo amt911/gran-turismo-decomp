@@ -7,8 +7,11 @@ One verdict is up to five runs of the model checker, each with its own `timeout`
    trace over 32 MiB arrays takes longer than the proof, and so does a multi-property run);
 3. for PROVEN, two twins that must FAIL, or the proof was vacuous (pruned paths prove anything) -> UNKNOWN:
    `-DEQUIV_REACH` (an assertion at the end of both runs) and `-DEQUIV_SABOTAGE` (s0 flipped on the decompiled side);
-When the end is not reachable (every path pruned by the unwind bound: a loop with more trips), the whole procedure is
-tried again with more unwinding and more modelled calls (ESCALATION); the verdict reports the unwind it holds for.
+When the end is not reachable (every path pruned by the unwind bound: a loop with more trips), the loops the REACH run
+cut are unwound one pass further, then to LOOP_FACTOR times the bound if cut again, and only those the end needs keep
+it (a helper's fixed 8-trip loop needs 9 passes; a data loop raised with it made the solver run out of time and
+memory); when that does not reach the end, the whole procedure is tried again with more unwinding and more modelled
+calls (ESCALATION). The verdict reports the unwind it holds for, and the loops unwound past it.
    and, when the program does float arithmetic, `--nan-check -DEQUIV_NAN_HAZARD` (a NaN reaching a float operation: the
    model's NaN payload for an operation is not the hardware's, so a proof that did not see one is not sound -> UNKNOWN);
 4. for PROVEN, the complete run: unwinding assertions on and the call bound asserted (`-DEQUIV_COMPLETE`); when it
@@ -36,6 +39,10 @@ UNREACHABLE = "the end of both runs is not reachable (a loop past the unwind bou
 # (unwind, calls the oracle models) tried in turn while the end is unreachable: a loop past the unwind bound, or more
 # calls than the oracle models, prunes every path; both cost time, so they grow only when needed.
 ESCALATION = ((1, 16), (4, 16), (4, 64), (16, 64))
+# A loop the unwind bound cut, as ESBMC reports it (on stderr, also under --result-only).
+LOOP_CUT = re.compile(r"^Not unwinding loop (\d+) iteration", re.MULTILINE)
+LOOP_FACTOR = 4  # a loop still cut one pass past the bound is unwound to this many times the bound
+LOOP_ROUNDS = 6  # raising a loop can reach another one that cuts the end (a destructor's after its constructor's)
 # --fp2bv: floats as bit vectors. The SMT float theory has one NaN and leaves its bits free per evaluation, so two
 # copies of one NaN (a callee's $f0 in both runs, a register saved to memory and restored) cast to different words and
 # a pass-through came out DIFFERENT (docs/FINDINGS.md, "free NaN bits"). As bit vectors a NaN keeps its bits through
@@ -56,6 +63,7 @@ class Verdict:
     reason: str = ""
     counterexample: str = ""
     calls: int = 0  # the calls the oracle modelled: a bounded proof holds for at most that many
+    unwindset: str = ""  # loops unwound past `unwind` (ESBMC --unwindset), the only ones the end needed
     digest: str = ""  # sha256 of what was proved (tools.equiv.__main__): a verdict is tied to its sources
     resumed: bool = False  # read back from an earlier run (--resume), not run now
 
@@ -134,6 +142,11 @@ def _run(command: list[str], timeout: int) -> tuple[str, int, bool]:
         (process.returncode == -signal.SIGKILL and spent >= timeout)
 
 
+def _cut_loops(output: str) -> list[int]:
+    """The loops a run cut at their unwind bound, each once, in the order ESBMC reached them."""
+    return list(dict.fromkeys(int(loop) for loop in LOOP_CUT.findall(output)))
+
+
 def _bisect(program: str, run) -> str:
     """The failed equality: halve the range of numbered checks (EQUIV_CHECK ids) still able to fail. A failing run
     is fast (the solver finds a model); a passing one costs about a proof."""
@@ -166,9 +179,15 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
     started = time.monotonic()
 
     bound, max_calls = unwind, ESCALATION[0][1]
+    raised: dict[int, int] = {}  # loop id -> its unwind, past the bound
+    cut: list[int] = []  # the loops the last REACH run that missed the end cut
+
+    def unwindset() -> str:
+        return ",".join(f"{loop}:{times}" for loop, times in sorted(raised.items()))
 
     def done(verdict: Verdict) -> Verdict:
         verdict.unwind = bound
+        verdict.unwindset = unwindset()
         verdict.calls = max_calls
         verdict.seconds = round(time.monotonic() - started, 1)
         return verdict
@@ -185,7 +204,7 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
     def run(*extra: str, unwinding: bool = False) -> tuple[str, int, bool]:
         # ESBMC asserts unwinding by default (it has no --unwinding-assertions option): only the off switch exists.
         command = [str(tool), str(source), *FLAGS, *includes, *(defines or []), f"-DEQUIV_MAX_CALLS={max_calls}",
-                   "--unwind", str(bound),
+                   "--unwind", str(bound), *(["--unwindset", unwindset()] if raised else []),
                    *([] if unwinding else ["--no-unwinding-assertions"]), *extra, "--result-only"]
         if slice_name and shutil.which("systemd-run"):
             command = ["systemd-run", "--user", "--scope", "--quiet", f"--slice={slice_name}", "--", *command]
@@ -215,6 +234,8 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
                 if timed_out:
                     return Verdict("UNKNOWN", reason=f"check {define} timed out after {timeout} s")
                 if parse_output(output, code, False).verdict != "DIFFERENT":
+                    if define == "-DEQUIV_REACH":
+                        cut[:] = _cut_loops(output)
                     return Verdict("UNKNOWN", reason=f"vacuous proof: {what}")
             if float_operations:
                 output, code, timed_out = run("-DEQUIV_NAN_HAZARD", "--nan-check")
@@ -229,12 +250,47 @@ def check(program: str, include_dirs: list[Path], tool: Path, unwind: int = 8, t
                 verdict.complete = not timed_out and parse_output(output, code, True).verdict == "PROVEN"
         return verdict
 
+    def reach() -> bool:
+        """The end is reachable (a REACH run that gave no answer counts as not); `cut` gets the loops that pruned it."""
+        output, code, timed_out = run("-DEQUIV_REACH")
+        if not timed_out and parse_output(output, code, False).verdict == "DIFFERENT":
+            return True
+        cut[:] = [] if timed_out else _cut_loops(output)
+        return False
+
+    def raise_cut_loops() -> bool:
+        """Unwind past the bound only the loops that keep the end unreachable: the cut ones until the end is reached,
+        then each one the end does not need back to the bound. REACH runs only, which find a path and are fast. A cut
+        loop gets one pass more first: a data loop raised to 4 times the bound with the rest can exhaust the memory
+        on its own (08C30DAC's REACH run: 5 GB in 114 s)."""
+        for _ in range(LOOP_ROUNDS):
+            first = [loop for loop in cut if loop not in raised]
+            again = [loop for loop in cut if raised.get(loop) == bound + 1]
+            if first:
+                raised.update((loop, bound + 1) for loop in first)
+            elif again:
+                raised.update((loop, bound * LOOP_FACTOR) for loop in again)
+            else:
+                break
+            if reach():
+                for loop in sorted(raised):
+                    times = raised.pop(loop)
+                    if not reach():
+                        raised[loop] = times
+                return True
+        raised.clear()
+        return False
+
     # A loop past the unwind bound or more calls than the oracle models leaves no path to the end: retry with more.
     tried = []
     for factor, calls in ESCALATION:
         bound, max_calls = unwind * factor, calls
+        raised.clear()
         tried.append(f"{bound}/{calls}")
         verdict = attempt()
+        if verdict.reason == f"vacuous proof: {UNREACHABLE}" and raise_cut_loops():
+            tried.append(f"{bound}/{calls} with loops {unwindset()}")
+            verdict = attempt()
         if verdict.reason != f"vacuous proof: {UNREACHABLE}":
             break
     if len(tried) > 1 and verdict.reason == f"vacuous proof: {UNREACHABLE}":

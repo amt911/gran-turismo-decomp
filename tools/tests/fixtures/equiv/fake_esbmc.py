@@ -57,6 +57,27 @@ elif mode == "loopy":  # a loop needs 20 trips: the end is reachable only from -
         print(FAILURE)
         sys.exit(1)
     print(SUCCESS)
+elif mode == "helper_loops":
+    # a helper's fixed loops (7: its constructor, 8: its destructor, only reached once 7 is past) need FAKE_TRIPS + 1
+    # passes, 9 by default, or they block the end; data loop 3 is always cut (symbolic trips) and the proof runs out
+    # of memory above 8, as a loop with a call per trip
+    passes = int(os.environ.get("FAKE_TRIPS", "8")) + 1
+    unwind = int(args[args.index("--unwind") + 1])
+    limits = dict(item.split(":") for item in args[args.index("--unwindset") + 1].split(",")) \
+        if "--unwindset" in args else {}
+    limit = {loop: int(limits.get(str(loop), unwind)) for loop in (3, 7, 8)}
+    print(f"Not unwinding loop 3 iteration {limit[3]}   file h.cpp line 4 function data", file=sys.stderr)
+    blocked = next((loop for loop in (7, 8) if limit[loop] < passes), None)
+    if blocked is not None:
+        print(f"Not unwinding loop {blocked} iteration {limit[blocked]}   file h.cpp line 9 function helper",
+              file=sys.stderr)
+    if limit[3] > 8 and not twin:  # the data loop past 8: the proof runs out of memory
+        print("Encoding remaining VCC(s) using bit-vector/floating-point arithmetic")
+        sys.exit(137)
+    if twin and blocked is None:
+        print(FAILURE)
+        sys.exit(1)
+    print(SUCCESS)
 elif mode == "many_calls":  # 33 calls: the end is reachable only with the oracle's call bound at 64
     if ("-DEQUIV_REACH" in args and "-DEQUIV_MAX_CALLS=64" in args) or "-DEQUIV_SABOTAGE" in args:
         print(FAILURE)
