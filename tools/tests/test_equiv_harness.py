@@ -233,7 +233,17 @@ def test_the_call_bound_is_a_macro_the_harness_is_ready_for_up_to_max_calls():
     text = harness()
     last = text.index(f"probe[{MAX_CALLS - 1}] = __VERIFIER_nondet_uint();")
     assert text.rfind(f"#if EQUIV_MAX_CALLS > {MAX_CALLS - 1}", 0, last) > text.rfind("#endif", 0, last)
-    assert f"std::uint32_t base{MAX_CALLS}[equiv::kRamWords];" in text
+    assert f"equiv::bases[{MAX_CALLS}] = base_all[{MAX_CALLS}];" in text
+
+
+def test_the_ram_of_every_epoch_is_a_row_of_one_object():
+    # With one array per epoch, a read through bases[epoch] could point to any of up to 65 objects for the checker
+    # (the elements of the pointer array share their targets), so every read became a choice over all of them; as
+    # rows of one object it is an index (0888ACDC at unwind 32 / 64 calls: peak 6.0 GB -> 1.7 GB, same verdict).
+    text = harness()
+    assert "std::uint32_t base_all[EQUIV_MAX_CALLS + 1][equiv::kRamWords];" in text
+    assert "equiv::bases[0] = base_all[0];" in text
+    assert "std::uint32_t base0[" not in text
 
 
 # ---- a callee that leaves a result register alone (a `jr $ra` stub) ----
