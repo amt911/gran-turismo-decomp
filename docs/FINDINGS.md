@@ -3936,3 +3936,23 @@ registers. 08C4AD04 at unwind 8 / 16 calls: PROVEN in 42 s at a 2.6 GB peak. Bot
 still runs the loop to the bound.
 
 Found: 2026-12-12 · tools/equiv/extract.py
+
+## tools.equiv: a helper's fixed 8-trip loop sent every loop to unwind 32 (2026-12-12)
+
+After the two fixes above, most census functions were still UNKNOWN. Of the first 22 re-proved on the desktop, 7 ended
+at unwind 32: timeouts or the memory cap. A loop with a call per trip costs about 3 times the solver time per trip
+(08C30A6C: 10, 38, 116, 178 s for 1 to 4 trips, over 900 s for 8). Their drafts declare a `SavedRegisters` helper whose
+constructor and destructor copy s0–s7 in a `for (i = 0; i < 8; ++i)` loop. At `--unwind 8` ESBMC cuts that loop in a
+called function (the same loop written in `main` is not cut: not understood). So the decompiled side never reached its
+end, the REACH twin passed, the proof was vacuous, and `check()` tried again with every loop at 32, the data loops too.
+Now `check()` reads the loops a vacuous REACH run cut ("Not unwinding loop N", on stderr, printed under `--result-only`
+too) and unwinds only those, with `--unwindset`: one pass past the bound first, 4 times the bound when cut again. Going
+straight to 4 times raised 08C30DAC's data loop with the helper's, and that REACH run alone took 5 GB in 114 s. It
+repeats this for the loops cut once those pass (the destructor's after the constructor's) until the end is reached.
+Then it lowers back to the bound each raised loop the end does not need. These steps use REACH runs only, which find a
+path and are fast. Only when the end is still not reached does the whole procedure escalate as before. The verdict and its record carry the raised loops
+(`unwindset`). No `EQUIV_*` define adds or removes a loop, so the loop ids of a REACH run hold for the proof and its
+twins. Measured by hand with only the `SavedRegisters` loops at 9: 08C30DAC PROVEN in 492 s, 08B0D510 in 292 s,
+08BF8B64 in 683 s (all three UNKNOWN at 32); 08C30A6C still past 1800 s.
+
+Found: 2026-12-12 · tools/equiv/run.py

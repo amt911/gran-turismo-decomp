@@ -1,5 +1,6 @@
 """tools.equiv.run: running ESBMC on a harness and reading the verdict."""
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -308,3 +309,63 @@ def test_real_checker_on_the_synthetic_loop(tmp_path):
     proven = verdict(False)
     assert (proven.verdict, proven.complete, proven.reason) == ("PROVEN", True, "")
     assert verdict(True).verdict == "DIFFERENT"
+
+
+def test_only_the_loops_that_block_the_end_get_more_unwinding(monkeypatch, tmp_path):
+    # A helper's fixed 8-trip loop needs 9 passes and blocks the end at --unwind 8. Raising every loop to 32 for it
+    # also raised the data loops, whose calls per trip took the solver past its time and memory: most UNKNOWN verdicts
+    # of the drafts (docs/FINDINGS.md, "a helper's fixed loop raised every loop"). Only the blocking loops go up.
+    verdict = run_fake(monkeypatch, "helper_loops", tmp_path)
+    assert (verdict.verdict, verdict.unwind, verdict.unwindset) == ("PROVEN", 8, "7:9,8:9")
+    lines = calls(tmp_path)
+    assert not any("--unwind 32" in line or ":32" in line for line in lines)
+    proofs = [line for line in lines if "-DEQUIV_" not in line.replace("-DEQUIV_MAX_CALLS", "")]
+    assert proofs[-1].split("--unwindset ")[1].split()[0] == "7:9,8:9"
+
+
+def test_a_raised_loop_the_end_does_not_need_goes_back_to_the_bound(monkeypatch, tmp_path):
+    verdict = run_fake(monkeypatch, "helper_loops", tmp_path)
+    assert "3:" not in verdict.unwindset
+    assert any("3:9" in line for line in calls(tmp_path))  # raised while the end was searched, then lowered
+
+
+def test_a_loop_cut_again_one_pass_past_the_bound_goes_to_four_times_it(monkeypatch, tmp_path):
+    # one pass first: raising 08C30DAC's data loop to 32 for its REACH run alone took 5 GB in 114 s
+    monkeypatch.setenv("FAKE_TRIPS", "20")
+    verdict = run_fake(monkeypatch, "helper_loops", tmp_path)
+    assert (verdict.verdict, verdict.unwind, verdict.unwindset) == ("PROVEN", 8, "7:32,8:32")
+
+
+FIXED_LOOP_PROGRAM = """#include <cassert>
+extern "C" unsigned __VERIFIER_nondet_uint();
+static unsigned sum_below(unsigned n) { unsigned s = 0; for (unsigned i = 0; i < n; ++i) s += i; return s; }
+// a helper's fixed loop, as the drafts' SavedRegisters: ESBMC cuts 8 trips in a called function at --unwind 8
+static void save(unsigned *saved) { for (unsigned i = 0; i < 8u; ++i) saved[i] = i; }
+int main() {
+    unsigned saved[8];
+    save(saved);
+    const unsigned n = __VERIFIER_nondet_uint() % 64u;
+    unsigned b = 0;
+    for (unsigned i = 0; i < n; ++i) b += i;  // a data loop: its paths past 8 trips are only pruned
+#ifdef EQUIV_SABOTAGE
+    b ^= 1u;
+#endif
+#ifdef EQUIV_REACH
+    assert(0 && "equiv: end reached");
+#endif
+    assert(sum_below(n) == b + saved[0]);
+    return 0;
+}
+"""
+
+
+def test_real_checker_unwinds_only_the_fixed_loop(tmp_path):
+    import pytest
+
+    from tools import equiv
+    if not equiv.ESBMC.exists():
+        pytest.skip("ESBMC missing")
+    verdict = check(FIXED_LOOP_PROGRAM, [], equiv.ESBMC, workdir=tmp_path, slice_name=None, complete=False,
+                    float_operations=False)
+    assert (verdict.verdict, verdict.unwind, verdict.reason) == ("PROVEN", 8, "")
+    assert re.fullmatch(r"\d+:9", verdict.unwindset)  # the fixed loop, one pass more; data loops stay
