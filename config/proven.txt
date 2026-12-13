@@ -1857,3 +1857,9 @@
 08BA7990	bounded:32/16	esbmc 8.8.0	2026-12-13
 08C30DAC	bounded:8/16	esbmc 8.8.0	2026-12-13
 08BF8B64	bounded:8/16	esbmc 8.8.0	2026-12-13
+08ACB484	bounded:8/16	esbmc 8.8.0	2026-12-13
+08B0D510	bounded:8/16	esbmc 8.8.0	2026-12-13
+08B0D790	bounded:8/16	esbmc 8.8.0	2026-12-13
+089396F8	bounded:8/16	esbmc 8.8.0	2026-12-13
+08C25298	bounded:8/16	esbmc 8.8.0	2026-12-13
+08BAD7F0	bounded:8/16	esbmc 8.8.0	2026-12-13
