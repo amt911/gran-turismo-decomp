@@ -1848,3 +1848,8 @@
 08C4AD04	bounded:8/16	esbmc 8.8.0	2026-12-12
 08C2C4E0	bounded:8/16	esbmc 8.8.0	2026-12-12
 08911B80	bounded:8/16	esbmc 8.8.0	2026-12-12
+088424D8	bounded:8/16	esbmc 8.8.0	2026-12-13
+08B2DFB4	bounded:32/16	esbmc 8.8.0	2026-12-13
+0888ACDC	bounded:32/64	esbmc 8.8.0	2026-12-13
+0885B97C	bounded:8/16	esbmc 8.8.0	2026-12-13
+0885BA8C	bounded:8/16	esbmc 8.8.0	2026-12-13
