@@ -1853,3 +1853,7 @@
 0888ACDC	bounded:32/64	esbmc 8.8.0	2026-12-13
 0885B97C	bounded:8/16	esbmc 8.8.0	2026-12-13
 0885BA8C	bounded:8/16	esbmc 8.8.0	2026-12-13
+08ACC640	bounded:8/16	esbmc 8.8.0	2026-12-13
+08BA7990	bounded:32/16	esbmc 8.8.0	2026-12-13
+08C30DAC	bounded:8/16	esbmc 8.8.0	2026-12-13
+08BF8B64	bounded:8/16	esbmc 8.8.0	2026-12-13
