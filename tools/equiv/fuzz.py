@@ -76,7 +76,8 @@ def build(harness: Path, includes: list[Path], kind: Kind, max_calls: int = 64,
     return output
 
 
-LIBFUZZER = ["-timeout=5", "-len_control=0", "-max_len=4096", "-use_value_profile=1", "-print_final_stats=1"]
+LIBFUZZER = ["-timeout=120",  # wall-clock backstop only: the runtime times each run in CPU time
+             "-len_control=0", "-max_len=4096", "-use_value_profile=1", "-print_final_stats=1"]
 SABOTAGE_SECONDS = 60
 SEEDS, SEED_SIZE = 64, 4096  # long random inputs: from an empty corpus libFuzzer rarely grows one past the entry state
 MISMATCH = re.compile(r"^MISMATCH (.*)$", re.MULTILINE)

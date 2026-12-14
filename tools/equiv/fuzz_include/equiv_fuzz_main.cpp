@@ -45,14 +45,14 @@ void arm() {
     const long limit = phase == 2 ? kDecompiledMicroseconds : kMicroseconds;
     timer.it_value.tv_sec = limit / 1000000;
     timer.it_value.tv_usec = limit % 1000000;
-    setitimer(ITIMER_REAL, &timer, nullptr);
+    setitimer(ITIMER_VIRTUAL, &timer, nullptr);
 }
 void disarm() {
     itimerval timer{};
-    setitimer(ITIMER_REAL, &timer, nullptr);
+    setitimer(ITIMER_VIRTUAL, &timer, nullptr);
 }
 [[noreturn]] void mismatch(const char *message) {
-    // async-signal-safe: also called from the SIGALRM and SIGFPE handlers. The timer stops first: firing again
+    // async-signal-safe: also called from the SIGVTALRM and SIGFPE handlers. The timer stops first: firing again
     // inside libFuzzer's crash handler would abort it before it saves the input.
     disarm();
     const char head[] = "MISMATCH ";
@@ -209,7 +209,9 @@ void equiv_fuzz_compare_exit(const equiv::Ram &mo, const equiv::Ram &md) {
 }
 
 extern "C" int LLVMFuzzerInitialize(int *, char ***) {
-    std::signal(SIGALRM, fz::on_alarm);
+    // CPU time, not wall time: a run at nice 19 on a loaded machine must not look like a hang. SIGALRM stays libFuzzer's
+    // (-timeout, a wall-clock backstop).
+    std::signal(SIGVTALRM, fz::on_alarm);
     std::signal(SIGFPE, fz::on_fpe);
     return 0;
 }
