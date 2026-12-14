@@ -1,0 +1,126 @@
+"""tools.equiv.fuzz: coverage, verdicts, records and the batch CLI (spec 2026-12-14). The fuzzing itself is in
+test_equiv_fuzz_runtime.py; these tests need no compiler."""
+import json
+
+import pytest
+
+from tools.equiv import fuzz
+from tools.equiv.fuzz import FuzzVerdict, branch_counts, decide
+
+HARNESS = "/work/08911B80/fuzz/harness_fuzz.cpp"
+
+
+def export(name="_Z17original_08911B80RN9psprecomp7RuntimeERNS_15AllegrexContextE", branches=None):
+    branches = branches if branches is not None else [[66, 11, 66, 23, 730, 807, 0, 0, 4],
+                                                      [78, 11, 78, 23, 0, 807, 0, 0, 4]]
+    return {"data": [{"functions": [
+        {"name": "_ZN12_GLOBAL__N_19new_epochERN9psprecomp7RuntimeEj", "filenames": [HARNESS],
+         "branches": [[10, 1, 10, 5, 0, 0, 0, 0, 4]]},
+        {"name": name, "filenames": [HARNESS, "/x/runtime.hpp"], "branches": branches},
+    ]}]}
+
+
+def test_branch_counts_by_substring():
+    assert branch_counts(export(), 0x08911B80, HARNESS) == [(66, 730, 807), (78, 0, 807)]
+
+
+def test_branch_counts_only_in_the_harness_file():
+    branches = [[66, 11, 66, 23, 730, 807, 0, 0, 4], [120, 3, 120, 9, 0, 0, 1, 1, 4]]
+    assert branch_counts(export(branches=branches), 0x08911B80, HARNESS) == [(66, 730, 807)]
+
+
+def test_branch_counts_missing_function():
+    with pytest.raises(LookupError):
+        branch_counts(export(name="_Z17original_08800000Rv"), 0x08911B80, HARNESS)
+
+
+def test_decide_fuzzed_with_the_sc_retry_exempt():
+    verdict = decide(None, False, [(66, 730, 807), (78, 0, 807)], {78}, True)
+    assert verdict.verdict == "FUZZED"
+    assert (verdict.branches, verdict.covered) == (3, 3)
+
+
+def test_decide_missed_branch_unknown():
+    verdict = decide(None, False, [(66, 730, 0), (78, 0, 807)], {78}, True)
+    assert verdict.verdict == "UNKNOWN"
+    assert "branches 2/3" in verdict.reason and "66" in verdict.reason
+    assert verdict.missed_lines == [66]
+
+
+def test_decide_infeasible_only_exempts_the_retry_side():
+    verdict = decide(None, False, [(78, 0, 0)], {78}, True)
+    assert verdict.verdict == "UNKNOWN" and verdict.missed_lines == [78]
+
+
+def test_decide_sabotage_not_caught():
+    verdict = decide(None, False, [(66, 1, 1)], set(), False)
+    assert verdict.verdict == "UNKNOWN" and "sabotage not caught" in verdict.reason
+
+
+def test_decide_no_branches_needs_the_sabotage():
+    assert decide(None, False, [], set(), True).verdict == "FUZZED"
+    assert decide(None, False, [], set(), False).verdict == "UNKNOWN"
+
+
+def test_unreproduced_crash_is_unknown():
+    verdict = decide("equiv: v0", False, [], set(), True)
+    assert verdict.verdict == "UNKNOWN" and "did not reproduce" in verdict.reason
+
+
+def test_decide_different():
+    verdict = decide("equiv: memory at call 2 (word 088201C4)", True, [], set(), False)
+    assert verdict.verdict == "DIFFERENT" and verdict.reason == "equiv: memory at call 2 (word 088201C4)"
+
+
+def test_mismatch_message_from_output():
+    output = ("INFO: x\nfuzz: harness_fuzz.cpp:312: f: Assertion `(target == o_target[k]) && \"equiv: call target\"' "
+              "failed.\nMISMATCH (target == o_target[k]) && \"equiv: call target\"\n==1== ERROR: libFuzzer: deadly signal\n")
+    assert fuzz.mismatch_message(output) == "equiv: call target"
+    assert fuzz.mismatch_message("MISMATCH decompiled run does not end\n") == "decompiled run does not end"
+    assert fuzz.mismatch_message("MISMATCH equiv: memory at exit (word 08800010)\n") == \
+        "equiv: memory at exit (word 08800010)"
+    assert fuzz.mismatch_message("Done 100 runs\n") is None
+
+
+def test_executed_units_from_output():
+    assert fuzz.executed_units("stat::number_of_executed_units: 7276826\nstat::x: 1\n") == 7276826
+    assert fuzz.executed_units("nothing\n") == 0
+
+
+def test_seeds_are_deterministic(tmp_path):
+    fuzz.write_seeds(tmp_path / "a", 0x08911B80, count=3, size=16)
+    fuzz.write_seeds(tmp_path / "b", 0x08911B80, count=3, size=16)
+    a = sorted(p.read_bytes() for p in (tmp_path / "a").iterdir())
+    b = sorted(p.read_bytes() for p in (tmp_path / "b").iterdir())
+    assert a == b and len(a) == 3 and all(len(seed) == 16 for seed in a)
+
+
+def test_record_written(tmp_path):
+    verdict = FuzzVerdict("FUZZED", execs=10, seconds=1.5, branches=4, covered=4, sabotage_caught=True)
+    path = fuzz.record(tmp_path, 0x08911B80, verdict, "clang version 23.1.5")
+    data = json.loads(path.read_text())
+    assert path.name == "08911B80.fuzz.json"
+    assert data["verdict"] == "FUZZED" and data["execs"] == 10 and data["tool"] == "clang version 23.1.5"
+
+
+def test_cli_batch_summary_and_resume(tmp_path, monkeypatch):
+    calls = []
+
+    def fake(address, repo, recomp, file, seconds, slice_name):
+        calls.append((address, file))
+        return FuzzVerdict("DIFFERENT" if address == 0x08805578 else "FUZZED", reason="r", execs=5, seconds=2.0)
+
+    monkeypatch.setattr(fuzz, "fuzz_function", fake)
+    monkeypatch.setattr(fuzz, "clang_version", lambda: "clang test")
+    batch = tmp_path / "list.txt"
+    batch.write_text("08805578 drafts/a.cpp\n08911B80\n")
+    summary = tmp_path / "sum.tsv"
+    recomp = tmp_path / "recomp"
+    argv = ["--batch", str(batch), "--summary", str(summary), "--recomp", str(recomp), "--repo", str(tmp_path)]
+    assert fuzz.main(argv) == 0
+    rows = [line.split("\t") for line in summary.read_text().splitlines()]
+    assert [row[:2] for row in rows] == [["08805578", "DIFFERENT"], ["08911B80", "FUZZED"]]
+    assert calls[0][1] is not None and calls[1][1] is None
+    calls.clear()
+    assert fuzz.main(argv + ["--resume"]) == 0
+    assert calls == []

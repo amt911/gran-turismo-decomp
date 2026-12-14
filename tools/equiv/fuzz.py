@@ -7,13 +7,23 @@ listed in config/fuzzed.txt and reported apart.
 """
 from __future__ import annotations
 
+import argparse
+import json
+import os
+import random
+import re
 import shutil
 import subprocess
+import sys
+import time
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
 from tools import equiv
-from tools.equiv.fuzz_transform import transform_harness, transform_runtime
+from tools.equiv.fuzz_transform import FormatChanged, infeasible_branch_lines, transform_harness, transform_runtime
 
 FUZZ_INCLUDE = Path(__file__).resolve().parent / "fuzz_include"
 CLANG = "clang++"
@@ -64,3 +74,229 @@ def build(harness: Path, includes: list[Path], kind: Kind, max_calls: int = 64,
         first = next((line for line in result.stderr.splitlines() if "error" in line), result.stderr.strip()[-300:])
         raise BuildFailed(f"fuzz: build failed: {first}")
     return output
+
+
+LIBFUZZER = ["-timeout=5", "-len_control=0", "-max_len=4096", "-use_value_profile=1", "-print_final_stats=1"]
+SABOTAGE_SECONDS = 60
+SEEDS, SEED_SIZE = 64, 4096  # long random inputs: from an empty corpus libFuzzer rarely grows one past the entry state
+MISMATCH = re.compile(r"^MISMATCH (.*)$", re.MULTILINE)
+QUOTED = re.compile(r'"(equiv: [^"]*)"')
+EXECUTED = re.compile(r"stat::number_of_executed_units: (\d+)")
+
+
+@dataclass
+class FuzzVerdict:
+    verdict: Literal["FUZZED", "DIFFERENT", "UNKNOWN"]
+    reason: str = ""
+    execs: int = 0
+    seconds: float = 0.0
+    branches: int = 0  # feasible branch sides of the original
+    covered: int = 0
+    missed_lines: list[int] = field(default_factory=list)
+    sabotage_caught: bool = False
+
+
+def mismatch_message(output: str) -> str | None:
+    """The difference a fuzz binary reported: the harness check's "equiv: ..." text, or the runtime's own."""
+    match = MISMATCH.search(output)
+    if not match:
+        return None
+    quoted = QUOTED.search(match.group(1))
+    return quoted.group(1) if quoted else match.group(1).strip()
+
+
+def executed_units(output: str) -> int:
+    match = EXECUTED.search(output)
+    return int(match.group(1)) if match else 0
+
+
+def write_seeds(corpus: Path, address: int, count: int = SEEDS, size: int = SEED_SIZE) -> None:
+    corpus.mkdir(parents=True, exist_ok=True)
+    generator = random.Random(address)
+    for n in range(count):
+        (corpus / f"seed{n:03d}").write_bytes(generator.randbytes(size))
+
+
+def branch_counts(export: dict, address: int, harness: str) -> list[tuple[int, int, int]]:
+    """(line, true count, false count) of each branch of original_<ADDRESS> in the harness file (llvm-cov export)."""
+    needle = f"original_{address:08X}"
+    for function in export["data"][0]["functions"]:
+        if needle in function["name"]:
+            files = function["filenames"]
+            return [(entry[0], entry[4], entry[5]) for entry in function["branches"]
+                    if files[entry[6]] == harness]
+    raise LookupError(f"fuzz: no coverage for {needle}")
+
+
+def decide(mismatch: str | None, reproduced: bool, branches: list[tuple[int, int, int]], infeasible: set[int],
+           sabotage_caught: bool) -> FuzzVerdict:
+    """The verdict from one function's runs (spec: FUZZED needs 0 mismatches, every feasible branch side of the
+    original covered and the sabotage caught; the true side of an ll/sc retry is the only infeasible one)."""
+    if mismatch is not None:
+        if reproduced:
+            return FuzzVerdict("DIFFERENT", reason=mismatch)
+        return FuzzVerdict("UNKNOWN", reason=f"fuzz: a mismatch did not reproduce: {mismatch}")
+    sides = covered = 0
+    missed: list[int] = []
+    for line, taken, not_taken in branches:
+        for side, count in (("true", taken), ("false", not_taken)):
+            if side == "true" and line in infeasible and count == 0:
+                continue
+            sides += 1
+            if count > 0:
+                covered += 1
+            elif line not in missed:
+                missed.append(line)
+    verdict = FuzzVerdict("FUZZED", branches=sides, covered=covered, missed_lines=missed,
+                          sabotage_caught=sabotage_caught)
+    if not sabotage_caught:
+        verdict.verdict, verdict.reason = "UNKNOWN", "fuzz: sabotage not caught (the end of both runs was not reached)"
+    elif missed:
+        verdict.verdict = "UNKNOWN"
+        verdict.reason = (f"fuzz: branches {covered}/{sides} of the original covered; missed at harness lines "
+                          f"{', '.join(map(str, missed[:12]))}")
+    return verdict
+
+
+def clang_version() -> str:
+    try:
+        result = subprocess.run([CLANG, "--version"], capture_output=True, text=True, timeout=60)
+    except FileNotFoundError:
+        return "clang++ missing"
+    return result.stdout.splitlines()[0] if result.stdout else "clang++ unknown"
+
+
+def _scoped(command: list[str], slice_name: str | None) -> list[str]:
+    if slice_name and shutil.which("systemd-run"):
+        return ["systemd-run", "--user", "--scope", "--quiet", f"--slice={slice_name}", "--", *command]
+    return command
+
+
+def _run(command: list[str], timeout: int, slice_name: str | None, env: dict | None = None) -> str:
+    try:
+        result = subprocess.run(_scoped(command, slice_name), capture_output=True, text=True, timeout=timeout,
+                                env=env, errors="replace")
+    except subprocess.TimeoutExpired as error:
+        return (error.stderr or b"").decode(errors="replace") if isinstance(error.stderr, bytes) else (error.stderr or "")
+    return result.stdout + result.stderr
+
+
+def _fuzz(binary: Path, corpus: Path, artifacts: Path, seconds: int, slice_name: str | None) -> tuple[str, Path | None]:
+    artifacts.mkdir(parents=True, exist_ok=True)
+    for old in artifacts.glob("crash-*"):
+        old.unlink()
+    output = _run([str(binary), str(corpus), f"-max_total_time={seconds}", f"-artifact_prefix={artifacts}/",
+                   *LIBFUZZER], seconds + 300, slice_name)
+    crashes = sorted(artifacts.glob("crash-*"))
+    return output, (crashes[0] if crashes else None)
+
+
+def fuzz_function(address: int, repo: Path, recomp: Path, file: Path | None, seconds: int,
+                  slice_name: str | None = "gt-heavy.slice") -> FuzzVerdict:
+    """Build, fuzz, check the sabotage and measure the original's branch coverage for one function."""
+    from tools.equiv.__main__ import Verdict, build_program  # the CLI module imports this one's siblings
+    started = time.monotonic()
+    built = build_program(address, repo, recomp, file, sabotage=False)
+    if isinstance(built, Verdict):
+        return FuzzVerdict("UNKNOWN", reason=built.reason)
+    work = built.work / "fuzz"
+    if work.exists():
+        shutil.rmtree(work)
+    try:
+        harness, includes = prepare(built.program, built.includes, work)
+        binaries = {kind: build(harness, includes, kind) for kind in ("plain", "sabotage", "coverage")}
+    except (FormatChanged, BuildFailed) as error:
+        return FuzzVerdict("UNKNOWN", reason=str(error), seconds=round(time.monotonic() - started, 1))
+    corpus = work / "corpus"
+    write_seeds(corpus, address)
+    output, crash = _fuzz(binaries["plain"], corpus, work / "artifacts", seconds, slice_name)
+    execs = executed_units(output)
+    mismatch = mismatch_message(output)
+    reproduced = False
+    if crash is not None:
+        replay = _run([str(binaries["plain"]), str(crash)], 120, slice_name)
+        reproduced = mismatch is not None and mismatch_message(replay) == mismatch
+        shutil.copy(crash, built.work / "fuzz-crash.bin")
+        mismatch = mismatch or "fuzz: crash without a MISMATCH line"
+    if mismatch is not None:
+        verdict = decide(mismatch, reproduced, [], set(), False)
+    else:
+        sabotage_corpus = work / "sabotage_corpus"
+        write_seeds(sabotage_corpus, address)
+        _, sabotage_crash = _fuzz(binaries["sabotage"], sabotage_corpus, work / "sabotage_artifacts",
+                                  SABOTAGE_SECONDS, slice_name)
+        profile = work / "coverage.profraw"
+        _run([str(binaries["coverage"]), "-runs=0", str(corpus)], 1800, slice_name,
+             env={**os.environ, "LLVM_PROFILE_FILE": str(profile)})
+        merged = work / "coverage.profdata"
+        _run(["llvm-profdata", "merge", "-o", str(merged), str(profile)], 600, None)
+        exported = _run(["llvm-cov", "export", str(binaries["coverage"]), f"-instr-profile={merged}", "-format=text",
+                         str(harness)], 600, None)
+        try:
+            counts = branch_counts(json.loads(exported[exported.index("{"):]), address, str(harness))
+        except (ValueError, LookupError) as error:
+            return FuzzVerdict("UNKNOWN", reason=f"fuzz: coverage unreadable ({error})", execs=execs,
+                               seconds=round(time.monotonic() - started, 1))
+        verdict = decide(None, False, counts, infeasible_branch_lines(harness.read_text()), sabotage_crash is not None)
+    verdict.execs = execs
+    verdict.seconds = round(time.monotonic() - started, 1)
+    return verdict
+
+
+def record(directory: Path, address: int, verdict: FuzzVerdict, tool: str) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{address:08X}.fuzz.json"
+    path.write_text(json.dumps({"address": f"{address:08X}", **asdict(verdict), "tool": tool,
+                                "date": date.today().isoformat()}, indent=1) + "\n")
+    return path
+
+
+def _line(address: int, verdict: FuzzVerdict) -> str:
+    return f"{address:08X}\t{verdict.verdict}\t{verdict.execs}\t{verdict.seconds}\t{verdict.reason}"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m tools.equiv.fuzz", description=__doc__.splitlines()[0])
+    parser.add_argument("address", nargs="?", help="runtime address (hex)")
+    parser.add_argument("--file", type=Path, help="source file holding the decompiled function (default: under src/)")
+    parser.add_argument("--seconds", type=int, default=600, help="fuzzing time per function")
+    parser.add_argument("--batch", type=Path, help='file of "ADDRESS [SRC]" lines')
+    parser.add_argument("--summary", type=Path, help="TSV written by --batch")
+    parser.add_argument("--resume", action="store_true", help="skip the addresses already in the summary")
+    parser.add_argument("--repo", type=Path, default=equiv.REPO)
+    parser.add_argument("--recomp", type=Path, help="recompiler output (default: REPO/recomp)")
+    parser.add_argument("--slice", default="gt-heavy.slice", help="systemd slice for the fuzz runs ('' for none)")
+    args = parser.parse_args(argv)
+    recomp = (args.recomp or args.repo / "recomp").resolve()
+    tool = clang_version()
+    if args.batch:
+        jobs = []
+        for raw in args.batch.read_text().splitlines():
+            parts = raw.split()
+            if parts:
+                jobs.append((int(parts[0], 16), Path(parts[1]) if len(parts) > 1 else None))
+        done: set[int] = set()
+        if args.resume and args.summary and args.summary.is_file():
+            done = {int(line.split("\t")[0], 16) for line in args.summary.read_text().splitlines() if line.strip()}
+        for address, file in jobs:
+            if address in done:
+                continue
+            verdict = fuzz_function(address, args.repo, recomp, file, args.seconds, args.slice or None)
+            record(recomp / "analysis" / "equiv", address, verdict, tool)
+            line = _line(address, verdict)
+            print(line, flush=True)
+            if args.summary:
+                with args.summary.open("a") as summary:
+                    summary.write(line + "\n")
+        return 0
+    if not args.address:
+        parser.error("an address or --batch is required")
+    address = int(args.address, 16)
+    verdict = fuzz_function(address, args.repo, recomp, args.file, args.seconds, args.slice or None)
+    record(recomp / "analysis" / "equiv", address, verdict, tool)
+    print(_line(address, verdict))
+    return {"FUZZED": 0, "DIFFERENT": 1}.get(verdict.verdict, 2)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
