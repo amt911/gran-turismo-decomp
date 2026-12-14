@@ -1,0 +1,3 @@
+# Functions tools.equiv.fuzz verified by differential fuzzing (spec docs/superpowers/specs/2026-12-14-equiv-fuzz-design.md):
+# 0 mismatches, every feasible branch of the original covered, the s0 sabotage caught. NOT a proof: reported apart
+# from config/proven.txt. Address, fuzz:<executions>/<branch sides>, compiler, date. Routes still compare them.

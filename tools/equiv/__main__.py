@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from tools import equiv
@@ -232,11 +233,21 @@ def function_end(functions: dict[int, int], address: int) -> int:
     return min([end, *(other for other in functions if address < other < end)])
 
 
-def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
-          sabotage: bool, why: bool = False, complete: bool = True, slice_name: str = "gt-heavy.slice",
-          previous: dict | None = None) -> Verdict:
-    """The verdict for one function. `previous` (a recorded verdict, --resume) is returned as is when it decided the
-    same sources: the reduced decompiled file, the extracted original, the harness and the verification headers."""
+@dataclass
+class Program:
+    """A harness program ready for a checker: what prove() hands ESBMC and tools.equiv.fuzz compiles natively."""
+    program: str
+    includes: list[Path]
+    work: Path
+    symbol: str
+    float_operations: bool
+    digest_parts: tuple[str, ...]
+    falls_into: list[int]
+
+
+def build_program(address: int, repo: Path, recomp: Path, file: Path | None, sabotage: bool,
+                  unwind: int = 8) -> Program | Verdict:
+    """The harness program for one function, or the UNKNOWN verdict that stops before one exists."""
     if is_import_stub(repo, address):
         return Verdict("UNKNOWN", unwind=unwind, reason="unsupported: import stub (.sceStub.text), the HLE import at run "
                        "time: not a decompilation target")
@@ -266,23 +277,35 @@ def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int
     harness = make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu,
                            keep_masks=callee_keep_masks(repo, original.code))
     code = registers_as_locals(original.code)  # loops the checker can unwind to their trip count
-    digest = _digest(reduced, original.prelude, code, harness, str(unwind), _headers())
+    program = original.prelude + f'#include "{decompiled}"\n' + code + harness
+    includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
+    return Program(program=program, includes=includes, work=work, symbol=symbol,
+                   float_operations=uses_float_operations(original.code, reduced),
+                   digest_parts=(reduced, original.prelude, code, harness), falls_into=list(original.falls_into))
+
+
+def prove(address: int, repo: Path, recomp: Path, file: Path | None, unwind: int, timeout: int,
+          sabotage: bool, why: bool = False, complete: bool = True, slice_name: str = "gt-heavy.slice",
+          previous: dict | None = None) -> Verdict:
+    """The verdict for one function. `previous` (a recorded verdict, --resume) is returned as is when it decided the
+    same sources: the reduced decompiled file, the extracted original, the harness and the verification headers."""
+    built = build_program(address, repo, recomp, file, sabotage, unwind)
+    if isinstance(built, Verdict):
+        return built
+    digest = _digest(*built.digest_parts, str(unwind), _headers())
     if previous and previous.get("digest") == digest and previous.get("verdict") in ("PROVEN", "DIFFERENT"):
         return Verdict(previous["verdict"], complete=previous.get("complete", False), unwind=previous.get("unwind", 0),
                        seconds=previous.get("seconds", 0.0), reason=previous.get("reason", ""),
                        calls=previous.get("calls", 0), unwindset=previous.get("unwindset", ""), digest=digest,
                        resumed=True)
-    program = original.prelude + f'#include "{decompiled}"\n' + code + harness
-    includes = [equiv.INCLUDE_DIR, repo / "include", repo / "host", equiv.RECOMP_INCLUDE_DIR, path.parent]
-    verdict = check(program, includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=work, explain=why,
-                    complete=complete, slice_name=slice_name,
-                    float_operations=uses_float_operations(original.code, reduced))
+    verdict = check(built.program, built.includes, equiv.ESBMC, unwind=unwind, timeout=timeout, workdir=built.work,
+                    explain=why, complete=complete, slice_name=slice_name, float_operations=built.float_operations)
     verdict.digest = digest
-    if verdict.verdict == "DIFFERENT" and original.falls_into:
+    if verdict.verdict == "DIFFERENT" and built.falls_into:
         # the model has the original go on at the next function after the call returns; a callee that never returns
         # (a throw) makes a decompiled side that ends there equal in practice, so this difference may be no difference
         verdict.verdict = "UNKNOWN"
-        verdict.reason = (f"differs from the original, which goes on at {original.falls_into[0]:08X} after a call that "
+        verdict.reason = (f"differs from the original, which goes on at {built.falls_into[0]:08X} after a call that "
                           f"may never return; not shown to be a real difference: {verdict.reason}")
     return verdict
 

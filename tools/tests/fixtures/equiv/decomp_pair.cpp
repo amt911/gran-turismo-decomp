@@ -30,6 +30,12 @@ void func_0B002000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #else
     const GuestResult result = call_guest(rt, ctx, 0x0B000000u, {argument}, {});
 #endif
+#ifdef FIXTURE_HANG
+    if ((self & 0xFCu) == 0x40u) {  // never ends on some inputs: the original always does (tools.equiv.fuzz)
+        volatile std::uint32_t spin = 0u;  // a volatile access: an endless loop that is not undefined behaviour
+        for (;;) spin = spin + 1u;
+    }
+#endif
 #ifdef FIXTURE_CLOBBER_F20
 #include "clobber_f20.hpp"  // callee-saved $f20 changed: the original never writes it
 #endif
