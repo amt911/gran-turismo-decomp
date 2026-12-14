@@ -1,0 +1,234 @@
+// tools.equiv.fuzz: the libFuzzer entry and runtime around one transformed tools.equiv harness (HARNESS, a path).
+// Spec docs/superpowers/specs/2026-12-14-equiv-fuzz-design.md. Built by tools/equiv/fuzz.py:
+//   clang++ -std=c++20 -fsanitize=fuzzer -include equiv_fuzz_decl.hpp -DHARNESS="..." -I <fuzz include copy> ...
+//
+// One input = one entry state: every __VERIFIER_nondet_* reads the input through a decoder biased to what guest code
+// needs (RAM pointers, small and special values, reuse of earlier pointers), and a word of RAM a run reads before it
+// writes it is drawn once per (epoch, word) and shared by both runs. A failed __VERIFIER_assume rejects the input (the
+// original's preconditions); a failed __ESBMC_assert or assert aborts, and libFuzzer saves the input: that abort is a
+// mismatch. The original runs in phase 1, the decompiled side in phase 2: a time-out or the draw budget rejects the
+// input in phase 1 and is a mismatch in phase 2 (the decompiled side does not end where the original did).
+#include <csetjmp>
+#include <csignal>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <sys/time.h>
+#include <unistd.h>
+#include <unordered_map>
+#include <vector>
+#include HARNESS
+
+namespace fz {
+constexpr unsigned long kDrawBudget = 200000u;
+constexpr long kMicroseconds = 200000;  // per run (each phase restarts the clock)
+const std::uint8_t *data;
+std::size_t size, pos;
+sigjmp_buf reject;
+unsigned long draws;
+int phase;
+std::uint32_t recent[16];
+unsigned nrecent;
+std::unordered_map<std::uint64_t, std::uint32_t> base;
+struct Dirty {
+    const std::uint16_t *stamp = nullptr;
+    std::vector<std::uint32_t> words;
+    std::vector<std::uint8_t> seen;
+};
+Dirty dirty[2];
+std::vector<std::unordered_map<std::uint32_t, std::uint32_t>> snapshots;
+
+void arm() {
+    itimerval timer{};
+    timer.it_value.tv_usec = kMicroseconds;
+    setitimer(ITIMER_REAL, &timer, nullptr);
+}
+void disarm() {
+    itimerval timer{};
+    setitimer(ITIMER_REAL, &timer, nullptr);
+}
+[[noreturn]] void mismatch(const char *message) {
+    // async-signal-safe: also called from the SIGALRM and SIGFPE handlers. The timer stops first: firing again
+    // inside libFuzzer's crash handler would abort it before it saves the input.
+    disarm();
+    const char head[] = "MISMATCH ";
+    (void)!write(2, head, sizeof head - 1);
+    (void)!write(2, message, std::strlen(message));
+    (void)!write(2, "\n", 1);
+    std::abort();
+}
+[[noreturn]] void give_up() {
+    if (phase == 2) mismatch("decompiled run does not end");
+    siglongjmp(reject, 1);
+}
+std::uint8_t byte() { return pos < size ? data[pos++] : 0u; }
+std::uint32_t u32() {
+    std::uint32_t v = 0u;
+    for (int i = 0; i < 4; ++i) v |= static_cast<std::uint32_t>(byte()) << (8 * i);
+    return v;
+}
+void remember(std::uint32_t pointer) { recent[nrecent++ & 15u] = pointer; }
+std::uint32_t value() {
+    if (++draws > kDrawBudget) give_up();
+    if (pos >= size) return 0u;
+    const std::uint8_t selector = byte();
+    if (selector < 32) return u32();
+    if (selector < 64) return byte();
+    if (selector < 176) {  // a word-aligned RAM address from 0x08800000 (the game's load base region) to the end of RAM
+        const std::uint32_t offset = byte() | (static_cast<std::uint32_t>(byte()) << 8) |
+                                     (static_cast<std::uint32_t>(byte()) << 16);
+        const std::uint32_t pointer = 0x08800000u + (offset % 0x600000u) * 4u;
+        remember(pointer);
+        return pointer;
+    }
+    if (selector < 200) {
+        static const std::uint32_t special[8] = {0u, 1u, 0xFFFFFFFFu, 0x80000000u, 0x7FFFFFFFu, 2u, 0xFFFFu, 0x10000u};
+        return special[selector & 7u];
+    }
+    if (nrecent == 0u) return 0u;
+    return recent[byte() % (nrecent < 16u ? nrecent : 16u)] + 4u * (selector & 15u);
+}
+Dirty &dirty_of(const std::uint16_t *stamp) {
+    for (Dirty &d : dirty)
+        if (d.stamp == stamp) return d;
+    for (Dirty &d : dirty)
+        if (!d.stamp) {
+            d.stamp = stamp;
+            d.seen.assign(equiv::kRamWords / 8u, 0u);
+            return d;
+        }
+    mismatch("fuzz runtime: more than two RAM images");
+}
+bool spill_slot(std::uint32_t word, std::uint32_t sp) {
+    const std::uint32_t index = word * 4u, stack = equiv::index_of(sp);
+    for (unsigned n = 0; n < equiv_fuzz_nspill; ++n)
+        if (index == ((stack + equiv_fuzz_spill[n]) & ~3u)) return true;
+    return false;
+}
+bool dead_stack(std::uint32_t word, std::uint32_t sp) {
+    return word * 4u - (equiv::index_of(sp) - 65536u) < 65536u;  // the harness's DEAD_STACK below the current sp
+}
+std::uint32_t address(std::uint32_t word) { return word * 4u + equiv::kRamBase; }
+void on_alarm(int) { give_up(); }
+void on_fpe(int) {
+    if (phase == 2) mismatch("decompiled run traps (SIGFPE)");
+    siglongjmp(reject, 1);
+}
+}  // namespace fz
+
+extern "C" unsigned int __VERIFIER_nondet_uint() { return fz::value(); }
+extern "C" float __VERIFIER_nondet_float() {
+    if (++fz::draws > fz::kDrawBudget) fz::give_up();
+    if (fz::pos >= fz::size) return 0.0f;
+    const std::uint8_t selector = fz::byte();
+    if (selector < 128) {
+        const std::uint32_t bits = fz::u32();
+        float f;
+        std::memcpy(&f, &bits, sizeof f);
+        return f;
+    }
+    return static_cast<float>(static_cast<std::int8_t>(fz::byte())) * ((selector & 1u) ? 0.5f : 1.0f);
+}
+extern "C" void __VERIFIER_assume(int condition) {
+    if (!condition) fz::give_up();
+}
+extern "C" void __ESBMC_assert(bool condition, const char *message) {
+    if (!condition) fz::mismatch(message);
+}
+// The harness's assert(): glibc calls __assert_fail, interposed here so a failed check stops the timer like any
+// other mismatch (see fz::mismatch).
+extern "C" void __assert_fail(const char *assertion, const char *, unsigned, const char *) {
+    fz::mismatch(assertion);
+}
+
+std::uint32_t equiv_fuzz_sp() {
+    const std::uint32_t sp = 0x09FF0000u - 16u * fz::byte();  // 16-aligned, high in RAM where the PSP stack lives
+    fz::remember(sp - 64u);  // a pointer into the caller's frame for the decoder to reuse
+    return sp;
+}
+void equiv_fuzz_phase(int phase) {
+    fz::phase = phase;
+    fz::arm();
+}
+std::uint32_t equiv_fuzz_base(unsigned epoch, std::uint32_t w) {
+    const std::uint64_t key = (static_cast<std::uint64_t>(epoch) << 32) | w;
+    const auto found = fz::base.find(key);
+    if (found != fz::base.end()) return found->second;
+    const std::uint32_t v = fz::value();
+    fz::base.emplace(key, v);
+    return v;
+}
+void equiv_fuzz_touch(const std::uint16_t *stamp, std::uint32_t w) {
+    fz::Dirty &d = fz::dirty_of(stamp);
+    if (!(d.seen[w >> 3] & (1u << (w & 7u)))) {
+        d.seen[w >> 3] |= static_cast<std::uint8_t>(1u << (w & 7u));
+        d.words.push_back(w);
+    }
+}
+// The original's RAM at its k-th call, every word it wrote so far (the rest is the epoch's base).
+void equiv_fuzz_snapshot(unsigned k, const equiv::Ram &m, std::uint32_t) {
+    if (fz::snapshots.size() <= k) fz::snapshots.resize(k + 1u);
+    auto &snapshot = fz::snapshots[k];
+    snapshot.clear();
+    for (const std::uint32_t w : fz::dirty_of(m.stamp).words) snapshot[w] = m.raw_word(fz::address(w));
+}
+// The decompiled RAM at its k-th call against the original's: every word either wrote, except the dead stack below
+// sp and the original's spill slots (the proof's probe exclusions).
+void equiv_fuzz_compare(unsigned k, const equiv::Ram &m, std::uint32_t sp) {
+    const auto &snapshot = fz::snapshots[k];
+    auto check = [&](std::uint32_t w) {
+        if (fz::dead_stack(w, sp) || fz::spill_slot(w, sp)) return;
+        const auto found = snapshot.find(w);
+        const std::uint32_t original = found != snapshot.end() ? found->second : equiv_fuzz_base(k, w);
+        if (m.raw_word(fz::address(w)) != original) {
+            char message[96];
+            std::snprintf(message, sizeof message, "equiv: memory at call %u (word %08X)", k, fz::address(w));
+            fz::mismatch(message);
+        }
+    };
+    for (const auto &entry : snapshot) check(entry.first);
+    for (const std::uint32_t w : fz::dirty_of(m.stamp).words) check(w);
+}
+// RAM at the exit: every word either run wrote, outside the dead stack below the entry sp.
+void equiv_fuzz_compare_exit(const equiv::Ram &mo, const equiv::Ram &md) {
+    auto check = [&](std::uint32_t w) {
+        if (w * 4u - equiv::dead_lo < equiv::dead_hi - equiv::dead_lo) return;
+        if (mo.raw_word(fz::address(w)) != md.raw_word(fz::address(w))) {
+            char message[96];
+            std::snprintf(message, sizeof message, "equiv: memory at exit (word %08X)", fz::address(w));
+            fz::mismatch(message);
+        }
+    };
+    for (const std::uint32_t w : fz::dirty_of(mo.stamp).words) check(w);
+    for (const std::uint32_t w : fz::dirty_of(md.stamp).words) check(w);
+}
+
+extern "C" int LLVMFuzzerInitialize(int *, char ***) {
+    std::signal(SIGALRM, fz::on_alarm);
+    std::signal(SIGFPE, fz::on_fpe);
+    return 0;
+}
+extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *input, std::size_t length) {
+    fz::data = input;
+    fz::size = length;
+    fz::pos = 0u;
+    fz::draws = 0u;
+    fz::nrecent = 0u;
+    fz::base.clear();
+    for (fz::Dirty &d : fz::dirty) {
+        if (!d.stamp) continue;
+        for (const std::uint32_t w : d.words) {
+            const_cast<std::uint16_t *>(d.stamp)[w] = 0u;
+            d.seen[w >> 3] = 0u;
+        }
+        d.words.clear();
+    }
+    equiv_fuzz_reset_harness();
+    equiv_fuzz_phase(1);
+    const int rejected = sigsetjmp(fz::reject, 1);
+    if (!rejected) equiv_harness_main();
+    fz::disarm();
+    fz::phase = 0;
+    return rejected ? -1 : 0;
+}

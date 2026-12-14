@@ -45,6 +45,11 @@ def test_transform_entry_sp_and_phase():
     assert text.index("equiv_fuzz_phase(2);") > text.index("original_0B002000(ro, co);")
 
 
+def test_transform_renames_main():
+    text = transform_harness(calls_harness())
+    assert "int equiv_harness_main() {" in text and "int main()" not in text
+
+
 def test_transform_emits_spill_table_and_reset():
     text = transform_harness(calls_harness())
     assert "const std::uint32_t equiv_fuzz_spill[] = {8u, 12u};" in text

@@ -12,6 +12,7 @@ What changes, and why it keeps the proof's model:
   lazy base on both sides;
 - the entry sp comes from a valid stack range (a random word is almost never a RAM address that is 16-aligned);
 - phase 2 is marked before the decompiled run, so a hang there is a difference and not a rejected input;
+- main becomes equiv_harness_main, run once per input by the libFuzzer entry;
 - equiv_fuzz_reset_harness() zeroes the harness's state between inputs (one process runs millions of them).
 """
 from __future__ import annotations
@@ -84,6 +85,7 @@ def transform_harness(text: str) -> str:
                          "entry sp")
     text = _replace_once(text, "    psprecomp::AllegrexContext cd = c0;",
                          "    equiv_fuzz_phase(2);\n    psprecomp::AllegrexContext cd = c0;", "decompiled run start")
+    text = _replace_once(text, "int main() {", "int equiv_harness_main() {", "harness main")
     table = ", ".join(f"{offset}u" for offset in offsets) or "0u"
     return (text + f"\nconst std::uint32_t equiv_fuzz_spill[] = {{{table}}};\n"
             f"const unsigned equiv_fuzz_nspill = {len(offsets)}u;\n" + RESET)
