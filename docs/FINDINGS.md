@@ -3956,3 +3956,34 @@ twins. Measured by hand with only the `SavedRegisters` loops at 9: 08C30DAC PROV
 08BF8B64 in 683 s (all three UNKNOWN at 32); 08C30A6C still past 1800 s.
 
 Found: 2026-12-12 · tools/equiv/run.py
+
+## tools.equiv.fuzz: what the fuzz build needed that the proof did not (2026-12-14)
+
+The proof's harness compiles natively with libFuzzer almost as is, but six things had to change before it found
+anything:
+- **The entry sp.** sp is drawn like any register, so a random word is almost never a 16-aligned RAM address, and
+  every input died at `equiv::valid(entry_sp - 4)`. 08805578 hid this by luck. Now sp comes from `0x09FF0000 - 16 * byte`.
+- **Seed inputs.** From an empty corpus, every input of 0889A5BC and 08BC9A34 was rejected before the first branch:
+  108 M runs, 0 branches. libFuzzer keeps an input only when it adds coverage, and the short ones never reached a
+  valid `a0`. With 64 random seeds of 4096 bytes, 0889A5BC reached 17 of 162 branches in 120 s.
+- **The memory checks.** The proof compares memory at one symbolic address. A random address almost never hits a
+  written word, so the fuzz build compares every word either run wrote, with the same exclusions: the dead stack and
+  the original's spill slots.
+- **The timer during aborts.** A failed `assert` aborts while the 200 ms timer is still armed. The timer then fired
+  inside libFuzzer's crash handler, before it saved the input. Every abort path now stops the timer first, and
+  `__assert_fail` is interposed for the harness's `assert`.
+- **A budget the two runs shared.** The draw counter (200 000 values) ran across both runs, and the decompiled run
+  had the same 200 ms as the original. A correct draft of 08BA9498 that read a few words the original had not was
+  reported as "decompiled run does not end". The same input now ends in 38 ms. Each run gets the whole draw budget,
+  and the decompiled run gets 2 s.
+- **Unreachable branches.** The recompiler writes `sc` as `gpr_N = (1u)`, followed by a `beqz` back to the `ll`. No
+  input takes that retry. 4 of the 20 branches of 08911B80 (PROVEN) are such retries, and they are the only ones a
+  coverage bar may exempt.
+
+First results:
+- 08805578 (ESBMC out of memory) is DIFFERENT in 1 s. The draft tests the u32 result of `call_set_value` with
+  `<= 0`, while the original uses `blez`.
+- 08BDDC68 (96 bytes, ESBMC out of memory) is DIFFERENT. Its v0 at the exit is the callee's, where the original's is
+  the reloaded 0.
+
+Found: 2026-12-14 · tools/equiv/fuzz.py, tools/equiv/fuzz_include/

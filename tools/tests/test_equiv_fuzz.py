@@ -97,8 +97,10 @@ def test_seeds_are_deterministic(tmp_path):
 
 def test_record_written(tmp_path):
     verdict = FuzzVerdict("FUZZED", execs=10, seconds=1.5, branches=4, covered=4, sabotage_caught=True)
-    path = fuzz.record(tmp_path, 0x08911B80, verdict, "clang version 23.1.5")
+    draft = tmp_path / "draft.cpp"
+    path = fuzz.record(tmp_path, 0x08911B80, verdict, "clang version 23.1.5", draft)
     data = json.loads(path.read_text())
+    assert data["source"] == str(draft.resolve())
     assert path.name == "08911B80.fuzz.json"
     assert data["verdict"] == "FUZZED" and data["execs"] == 10 and data["tool"] == "clang version 23.1.5"
 

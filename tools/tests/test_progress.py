@@ -209,3 +209,12 @@ def test_the_dump_has_306_import_stubs_among_its_functions():
     stubs = import_stub_entries(functions, (REPO / "extracted" / "EBOOT.elf").read_bytes())
     assert len(stubs) == 306
     assert all(0x4767F8 <= entry < 0x477240 for entry in stubs)
+
+
+def test_progress_reports_fuzzed_apart(tmp_path: Path):
+    path = tmp_path / "fuzzed.txt"
+    path.write_text("# header\n08804028\tfuzz:2619656/16\tclang version 23.1.5\t2026-12-14\n"
+                    "08B35F60\tfuzz:10/2\tclang version 23.1.5\t2026-12-14\n")
+    lines = report({0x28: 132, 0x331F60: 120}, {0x28: "game"}, None, fuzzed=load_proven(path))
+    assert "verified by fuzzing: 1 (not proofs)" in lines
+    assert not any(line.startswith("verified by proof") for line in lines)

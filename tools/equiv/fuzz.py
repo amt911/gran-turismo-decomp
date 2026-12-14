@@ -94,6 +94,7 @@ class FuzzVerdict:
     covered: int = 0
     missed_lines: list[int] = field(default_factory=list)
     sabotage_caught: bool = False
+    digest: str = ""  # tools.equiv's digest of the same sources at the default unwind (8): ties the verdict to the draft
 
 
 def mismatch_message(output: str) -> str | None:
@@ -194,11 +195,12 @@ def _fuzz(binary: Path, corpus: Path, artifacts: Path, seconds: int, slice_name:
 def fuzz_function(address: int, repo: Path, recomp: Path, file: Path | None, seconds: int,
                   slice_name: str | None = "gt-heavy.slice") -> FuzzVerdict:
     """Build, fuzz, check the sabotage and measure the original's branch coverage for one function."""
-    from tools.equiv.__main__ import Verdict, build_program  # the CLI module imports this one's siblings
+    from tools.equiv.__main__ import Verdict, _digest, _headers, build_program  # the CLI module imports its siblings
     started = time.monotonic()
     built = build_program(address, repo, recomp, file, sabotage=False)
     if isinstance(built, Verdict):
         return FuzzVerdict("UNKNOWN", reason=built.reason)
+    digest = _digest(*built.digest_parts, "8", _headers())
     work = built.work / "fuzz"
     if work.exists():
         shutil.rmtree(work)
@@ -206,7 +208,7 @@ def fuzz_function(address: int, repo: Path, recomp: Path, file: Path | None, sec
         harness, includes = prepare(built.program, built.includes, work)
         binaries = {kind: build(harness, includes, kind) for kind in ("plain", "sabotage", "coverage")}
     except (FormatChanged, BuildFailed) as error:
-        return FuzzVerdict("UNKNOWN", reason=str(error), seconds=round(time.monotonic() - started, 1))
+        return FuzzVerdict("UNKNOWN", reason=str(error), seconds=round(time.monotonic() - started, 1), digest=digest)
     corpus = work / "corpus"
     write_seeds(corpus, address)
     output, crash = _fuzz(binaries["plain"], corpus, work / "artifacts", seconds, slice_name)
@@ -236,17 +238,20 @@ def fuzz_function(address: int, repo: Path, recomp: Path, file: Path | None, sec
             counts = branch_counts(json.loads(exported[exported.index("{"):]), address, str(harness))
         except (ValueError, LookupError) as error:
             return FuzzVerdict("UNKNOWN", reason=f"fuzz: coverage unreadable ({error})", execs=execs,
-                               seconds=round(time.monotonic() - started, 1))
+                               seconds=round(time.monotonic() - started, 1), digest=digest)
         verdict = decide(None, False, counts, infeasible_branch_lines(harness.read_text()), sabotage_crash is not None)
     verdict.execs = execs
     verdict.seconds = round(time.monotonic() - started, 1)
+    verdict.digest = digest
     return verdict
 
 
-def record(directory: Path, address: int, verdict: FuzzVerdict, tool: str) -> Path:
+def record(directory: Path, address: int, verdict: FuzzVerdict, tool: str, source: Path | None = None) -> Path:
+    """recomp/analysis/equiv/<ADDR>.fuzz.json; `source` is the draft file fuzzed (None: the function under src/)."""
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{address:08X}.fuzz.json"
     path.write_text(json.dumps({"address": f"{address:08X}", **asdict(verdict), "tool": tool,
+                                "source": str(source.resolve()) if source else None,
                                 "date": date.today().isoformat()}, indent=1) + "\n")
     return path
 
@@ -282,7 +287,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if address in done:
                 continue
             verdict = fuzz_function(address, args.repo, recomp, file, args.seconds, args.slice or None)
-            record(recomp / "analysis" / "equiv", address, verdict, tool)
+            record(recomp / "analysis" / "equiv", address, verdict, tool, file)
             line = _line(address, verdict)
             print(line, flush=True)
             if args.summary:
@@ -293,7 +298,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("an address or --batch is required")
     address = int(args.address, 16)
     verdict = fuzz_function(address, args.repo, recomp, args.file, args.seconds, args.slice or None)
-    record(recomp / "analysis" / "equiv", address, verdict, tool)
+    record(recomp / "analysis" / "equiv", address, verdict, tool, args.file)
     print(_line(address, verdict))
     return {"FUZZED": 0, "DIFFERENT": 1}.get(verdict.verdict, 2)
 

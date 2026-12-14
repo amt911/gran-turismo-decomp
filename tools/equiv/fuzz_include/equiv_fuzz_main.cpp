@@ -22,7 +22,8 @@
 
 namespace fz {
 constexpr unsigned long kDrawBudget = 200000u;
-constexpr long kMicroseconds = 200000;  // per run (each phase restarts the clock)
+constexpr long kMicroseconds = 200000;  // the original's run; the decompiled run gets ten times as long: a slower
+constexpr long kDecompiledMicroseconds = 2000000;  // but correct draft is not a hang (each phase restarts the clock)
 const std::uint8_t *data;
 std::size_t size, pos;
 sigjmp_buf reject;
@@ -41,7 +42,9 @@ std::vector<std::unordered_map<std::uint32_t, std::uint32_t>> snapshots;
 
 void arm() {
     itimerval timer{};
-    timer.it_value.tv_usec = kMicroseconds;
+    const long limit = phase == 2 ? kDecompiledMicroseconds : kMicroseconds;
+    timer.it_value.tv_sec = limit / 1000000;
+    timer.it_value.tv_usec = limit % 1000000;
     setitimer(ITIMER_REAL, &timer, nullptr);
 }
 void disarm() {
@@ -149,6 +152,7 @@ std::uint32_t equiv_fuzz_sp() {
 }
 void equiv_fuzz_phase(int phase) {
     fz::phase = phase;
+    fz::draws = 0u;  // each run has the whole budget: the decompiled side may read words the original did not
     fz::arm();
 }
 std::uint32_t equiv_fuzz_base(unsigned epoch, std::uint32_t w) {
