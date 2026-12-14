@@ -1,6 +1,7 @@
 """tools.equiv.fuzz: coverage, verdicts, records and the batch CLI (spec 2026-12-14). The fuzzing itself is in
 test_equiv_fuzz_runtime.py; these tests need no compiler."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -115,14 +116,17 @@ def test_cli_batch_summary_and_resume(tmp_path, monkeypatch):
     monkeypatch.setattr(fuzz, "fuzz_function", fake)
     monkeypatch.setattr(fuzz, "clang_version", lambda: "clang test")
     batch = tmp_path / "list.txt"
-    batch.write_text("08805578 drafts/a.cpp\n08911B80\n")
+    batch.write_text("08805578 drafts/a.cpp\n08911B80\n08805578 drafts/b.cpp\n08911B80 drafts/c.cpp\n")
     summary = tmp_path / "sum.tsv"
     recomp = tmp_path / "recomp"
     argv = ["--batch", str(batch), "--summary", str(summary), "--recomp", str(recomp), "--repo", str(tmp_path)]
     assert fuzz.main(argv) == 0
     rows = [line.split("\t") for line in summary.read_text().splitlines()]
-    assert [row[:2] for row in rows] == [["08805578", "DIFFERENT"], ["08911B80", "FUZZED"]]
-    assert calls[0][1] is not None and calls[1][1] is None
+    # one line per draft; a FUZZED address skips its other drafts, a DIFFERENT one tries the next draft
+    assert [row[:2] for row in rows] == [["08805578", "DIFFERENT"], ["08911B80", "FUZZED"], ["08805578", "DIFFERENT"]]
+    assert [row[4] for row in rows] == ["drafts/a.cpp", "", "drafts/b.cpp"]
+    assert [file for _, file in calls] == [Path("drafts/a.cpp"), None, Path("drafts/b.cpp")]
     calls.clear()
+    batch.write_text(batch.read_text() + "08805578 drafts/d.cpp\n")
     assert fuzz.main(argv + ["--resume"]) == 0
-    assert calls == []
+    assert calls == [(0x08805578, Path("drafts/d.cpp"))]

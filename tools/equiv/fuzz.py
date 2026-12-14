@@ -256,8 +256,9 @@ def record(directory: Path, address: int, verdict: FuzzVerdict, tool: str, sourc
     return path
 
 
-def _line(address: int, verdict: FuzzVerdict) -> str:
-    return f"{address:08X}\t{verdict.verdict}\t{verdict.execs}\t{verdict.seconds}\t{verdict.reason}"
+def _line(address: int, verdict: FuzzVerdict, file: Path | None = None) -> str:
+    """Summary row: address, verdict, executions, seconds, draft file ('' for src/), reason."""
+    return f"{address:08X}\t{verdict.verdict}\t{verdict.execs}\t{verdict.seconds}\t{file or ''}\t{verdict.reason}"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -265,7 +266,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("address", nargs="?", help="runtime address (hex)")
     parser.add_argument("--file", type=Path, help="source file holding the decompiled function (default: under src/)")
     parser.add_argument("--seconds", type=int, default=600, help="fuzzing time per function")
-    parser.add_argument("--batch", type=Path, help='file of "ADDRESS [SRC]" lines')
+    parser.add_argument("--batch", type=Path, help='file of "ADDRESS [SRC]" lines; an address may have several drafts')
     parser.add_argument("--summary", type=Path, help="TSV written by --batch")
     parser.add_argument("--resume", action="store_true", help="skip the addresses already in the summary")
     parser.add_argument("--repo", type=Path, default=equiv.REPO)
@@ -280,15 +281,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             parts = raw.split()
             if parts:
                 jobs.append((int(parts[0], 16), Path(parts[1]) if len(parts) > 1 else None))
-        done: set[int] = set()
+        done: set[tuple[int, str]] = set()  # (address, draft) already run
+        fuzzed: set[int] = set()  # addresses with a FUZZED draft: their other drafts are skipped
         if args.resume and args.summary and args.summary.is_file():
-            done = {int(line.split("\t")[0], 16) for line in args.summary.read_text().splitlines() if line.strip()}
+            for row in (line.split("\t") for line in args.summary.read_text().splitlines() if line.strip()):
+                done.add((int(row[0], 16), row[4] if len(row) > 5 else ""))
+                if row[1] == "FUZZED":
+                    fuzzed.add(int(row[0], 16))
         for address, file in jobs:
-            if address in done:
+            if address in fuzzed or (address, str(file or "")) in done:
                 continue
             verdict = fuzz_function(address, args.repo, recomp, file, args.seconds, args.slice or None)
             record(recomp / "analysis" / "equiv", address, verdict, tool, file)
-            line = _line(address, verdict)
+            if verdict.verdict == "FUZZED":
+                fuzzed.add(address)
+            line = _line(address, verdict, file)
             print(line, flush=True)
             if args.summary:
                 with args.summary.open("a") as summary:
@@ -299,7 +306,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     address = int(args.address, 16)
     verdict = fuzz_function(address, args.repo, recomp, args.file, args.seconds, args.slice or None)
     record(recomp / "analysis" / "equiv", address, verdict, tool, args.file)
-    print(_line(address, verdict))
+    print(_line(address, verdict, args.file))
     return {"FUZZED": 0, "DIFFERENT": 1}.get(verdict.verdict, 2)
 
 
