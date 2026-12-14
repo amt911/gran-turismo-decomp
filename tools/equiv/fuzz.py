@@ -270,6 +270,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--batch", type=Path, help='file of "ADDRESS [SRC]" lines; an address may have several drafts')
     parser.add_argument("--summary", type=Path, help="TSV written by --batch")
     parser.add_argument("--resume", action="store_true", help="skip the addresses already in the summary")
+    parser.add_argument("--stop", type=Path, help="--batch ends before the next function once this file exists")
     parser.add_argument("--repo", type=Path, default=equiv.REPO)
     parser.add_argument("--recomp", type=Path, help="recompiler output (default: REPO/recomp)")
     parser.add_argument("--slice", default="gt-heavy.slice", help="systemd slice for the fuzz runs ('' for none)")
@@ -290,6 +291,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if row[1] == "FUZZED":
                     fuzzed.add(int(row[0], 16))
         for address, file in jobs:
+            if args.stop and args.stop.exists():
+                break
             if address in fuzzed or (address, str(file or "")) in done:
                 continue
             verdict = fuzz_function(address, args.repo, recomp, file, args.seconds, args.slice or None)

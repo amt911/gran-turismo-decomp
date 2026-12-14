@@ -130,3 +130,21 @@ def test_cli_batch_summary_and_resume(tmp_path, monkeypatch):
     batch.write_text(batch.read_text() + "08805578 drafts/d.cpp\n")
     assert fuzz.main(argv + ["--resume"]) == 0
     assert calls == [(0x08805578, Path("drafts/d.cpp"))]
+
+
+def test_cli_batch_stops_on_the_stop_file(tmp_path, monkeypatch):
+    calls = []
+    stop = tmp_path / "stop"
+
+    def fake(address, repo, recomp, file, seconds, slice_name):
+        calls.append(address)
+        stop.touch()
+        return FuzzVerdict("UNKNOWN", reason="r")
+
+    monkeypatch.setattr(fuzz, "fuzz_function", fake)
+    monkeypatch.setattr(fuzz, "clang_version", lambda: "clang test")
+    batch = tmp_path / "list.txt"
+    batch.write_text("08805578\n08911B80\n")
+    assert fuzz.main(["--batch", str(batch), "--recomp", str(tmp_path / "r"), "--repo", str(tmp_path),
+                      "--stop", str(stop)]) == 0
+    assert calls == [0x08805578]
