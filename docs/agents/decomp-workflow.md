@@ -101,6 +101,14 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   version, date), written when the function lands (`gt-ops/proven/landproven.py`; the record's `digest` ties the
 verdict to the sources it proved and `--resume` reruns a changed one), and counted apart by `tools.progress`. Routes
 still compare it when they reach it.
+- **Functions the proof cannot finish (UNKNOWN: out of memory, time-out): differential fuzzing** (spec
+  `2026-12-14-equiv-fuzz-design.md`, user decision 2026-12-14). `.venv/bin/python -m tools.equiv.fuzz ADDRESS [--file SRC]
+  [--seconds 600]` (or `--batch LIST --summary TSV [--resume]`) compiles the proof's own harness natively with libFuzzer:
+  same entry state, call oracle, RAM model and preconditions; every word either run writes is compared at each call and
+  at the exit. **FUZZED** needs 0 mismatches, every feasible branch side of the original covered (`llvm-cov`; the only
+  exempt side is the retry of an ll/sc loop) and the s0 sabotage caught; a **DIFFERENT** saves the input
+  (`recomp/analysis/equiv/<ADDR>/fuzz-crash.bin`) and names the failed check. FUZZED is **not a proof**: it is listed
+  in `config/fuzzed.txt` and reported apart by `tools.progress`; the PR verdict runs as for proven batches.
 - The code compiles cleanly with the host compiler at the project's warning level — no new warnings.
 
 ## Working in batches — how the hot-leaf PRs are made

@@ -3956,3 +3956,46 @@ twins. Measured by hand with only the `SavedRegisters` loops at 9: 08C30DAC PROV
 08BF8B64 in 683 s (all three UNKNOWN at 32); 08C30A6C still past 1800 s.
 
 Found: 2026-12-12 · tools/equiv/run.py
+
+## tools.equiv.fuzz: what the fuzz build needed that the proof did not (2026-12-14)
+
+The proof's harness compiles natively with libFuzzer almost as is, but eight things had to change before it found
+anything:
+- **The entry sp.** sp is drawn like any register, so a random word is almost never a 16-aligned RAM address, and
+  every input died at `equiv::valid(entry_sp - 4)`. 08805578 hid this by luck. Now sp comes from `0x09FF0000 - 16 * byte`.
+- **Rejected inputs and seeds.** From an empty corpus, every input of 0889A5BC and 08BC9A34 was rejected before the
+  first branch: 108 M runs, 0 branches. The runtime returned -1 for a rejected input, so libFuzzer never kept one,
+  not even a seed that got further than any other: the corpus never left the empty input. A rejected input now
+  returns 0 and is kept when it reaches new code; 08911B80's corpus went from 1 input to 1381 in 20 s. The inputs
+  start from 64 random seeds of 4096 bytes, and past the end of an input every value is one heap address, so a short
+  input runs further than its first load.
+- **Coverage of rejected inputs.** A rejected input may take a branch of the original and then stop, with no
+  comparison behind it. The coverage build rolls back the counters such an input changed (a fixture whose branch
+  only rejected inputs take showed it covered before).
+- **The memory checks.** The proof compares memory at one symbolic address. A random address almost never hits a
+  written word, so the fuzz build compares every word either run wrote, with the same exclusions: the dead stack and
+  the original's spill slots.
+- **The timer during aborts.** A failed `assert` aborts while the 200 ms timer is still armed. The timer then fired
+  inside libFuzzer's crash handler, before it saved the input. Every abort path now stops the timer first, and
+  `__assert_fail` is interposed for the harness's `assert`.
+- **A budget the two runs shared.** The draw counter (200 000 values) ran across both runs, and the decompiled run
+  had the same 200 ms as the original. A correct draft of 08BA9498 that read a few words the original had not was
+  reported as "decompiled run does not end". The same input now ends in 38 ms. Each run gets the whole draw budget,
+  and the decompiled run gets 2 s of CPU time (wall time at nice 19 on a loaded machine made a correct run look like a
+  hang). The words the memory comparisons read that neither run had read are fresh draws too; they no longer count
+  against the run's budget (another input of 08BA9498 hit it inside the exit comparison).
+- **Harness reads outside RAM.** ESBMC reads past the end of its RAM array without complaint, so the harness's own
+  spill-slot reads carry no precondition. Natively they crashed the fuzz binary when 08C67F3C moved sp out of RAM by an
+  amount taken from its arguments. Such an input is now rejected for the original, and is a difference for the
+  decompiled run.
+- **Unreachable branches.** The recompiler writes `sc` as `gpr_N = (1u)`, followed by a `beqz` back to the `ll`. No
+  input takes that retry. 4 of the 20 branches of 08911B80 (PROVEN) are such retries, and they are the only ones a
+  coverage bar may exempt.
+
+First results:
+- 08805578 (ESBMC out of memory) is DIFFERENT in 1 s. The draft tests the u32 result of `call_set_value` with
+  `<= 0`, while the original uses `blez`.
+- 08BDDC68 (96 bytes, ESBMC out of memory) is DIFFERENT. Its v0 at the exit is the callee's, where the original's is
+  the reloaded 0.
+
+Found: 2026-12-14 · tools/equiv/fuzz.py, tools/equiv/fuzz_include/

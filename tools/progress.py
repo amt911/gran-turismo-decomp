@@ -9,7 +9,8 @@ function counts as SDK/library code when its file lives under one of SDK_DIRS, o
 (docs/agents/decomp-workflow.md: the two numbers are reported separately, never merged).
 
 Functions verified by a proof (tools.equiv, config/proven.txt) instead of the differential gate are reported on a
-line of their own, complete and bounded apart; only the decompiled ones count.
+line of their own, complete and bounded apart; only the decompiled ones count. Functions verified by differential
+fuzzing (tools.equiv.fuzz, config/fuzzed.txt) get their own line too: they are not proofs.
 
 Sony import stubs (`.sceStub.text`, read from the ELF) are not decompilation targets: on disk each is `jr $ra; nop`, at
 run time the HLE import of its NID (tools.import_stubs). They are left out of the totals and counted on an "imports"
@@ -87,7 +88,8 @@ def import_stub_entries(functions: Iterable[int], elf: bytes) -> set[int]:
 
 
 def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
-           proven: Mapping[int, str] | None = None, imports: Collection[int] = ()) -> list[str]:
+           proven: Mapping[int, str] | None = None, imports: Collection[int] = (),
+           fuzzed: Mapping[int, str] | None = None) -> list[str]:
     stubs = set(imports) & set(functions)
     functions = {entry: size for entry, size in functions.items() if entry not in stubs}
     total_bytes = sum(functions.values())
@@ -104,6 +106,8 @@ def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
         bounds = [bound for entry, bound in proven.items() if entry in done]
         complete = bounds.count("complete")
         lines.append(f"verified by proof: {len(bounds)} (complete {complete}, bounded {len(bounds) - complete})")
+    if fuzzed is not None:  # config/fuzzed.txt (tools.equiv.fuzz): differential fuzzing, never counted as a proof
+        lines.append(f"verified by fuzzing: {sum(1 for entry in fuzzed if entry in done)} (not proofs)")
     if stubs:
         lines.append(f"imports: {len(stubs)} Sony import stubs (.sceStub.text), not decompilation targets")
     for entry in sorted(set(decompiled) - set(functions)):
@@ -120,6 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--functions", type=Path, default=Path("recomp/analysis/functions.tsv"))
     parser.add_argument("--src", type=Path, default=Path("src"))
     parser.add_argument("--proven", type=Path, default=Path("config/proven.txt"))
+    parser.add_argument("--fuzzed", type=Path, default=Path("config/fuzzed.txt"))
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     args = parser.parse_args(argv)
     if not args.functions.is_file():
@@ -127,13 +132,14 @@ def main(argv: Sequence[str] | None = None) -> int:
               "(docs/COMPILAR.md §8)", file=sys.stderr)
         return 1
     proven = load_proven(args.proven) if args.proven.is_file() else None
+    fuzzed = load_proven(args.fuzzed) if args.fuzzed.is_file() else None  # same line format
     functions = load_functions(args.functions)
     imports: set[int] = set()
     if args.elf.is_file():
         imports = import_stub_entries(functions, args.elf.read_bytes())
     else:
         print(f"{args.elf} not found: import stubs counted as functions (tools.extract)", file=sys.stderr)
-    for line in report(functions, decompiled_functions(args.src), proven, imports):
+    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed):
         print(line)
     return 0
 
