@@ -1893,3 +1893,7 @@
 08B30660	bounded:8/16	esbmc 8.8.0	2026-12-13
 08A386E8	bounded:8/16	esbmc 8.8.0	2026-12-13
 08BF0E8C	bounded:8/16	esbmc 8.8.0	2026-12-13
+08B46AA0	bounded:8/16	esbmc 8.8.0	2026-12-14
+08C30A6C	bounded:8/16	esbmc 8.8.0	2026-12-14
+0885A6BC	bounded:8/16	esbmc 8.8.0	2026-12-14
+08B30284	bounded:8/16	esbmc 8.8.0	2026-12-14
