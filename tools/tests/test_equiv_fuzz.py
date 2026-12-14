@@ -1,6 +1,7 @@
 """tools.equiv.fuzz: coverage, verdicts, records and the batch CLI (spec 2026-12-14). The fuzzing itself is in
 test_equiv_fuzz_runtime.py; these tests need no compiler."""
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -148,3 +149,14 @@ def test_cli_batch_stops_on_the_stop_file(tmp_path, monkeypatch):
     assert fuzz.main(["--batch", str(batch), "--recomp", str(tmp_path / "r"), "--repo", str(tmp_path),
                       "--stop", str(stop)]) == 0
     assert calls == [0x08805578]
+
+
+def test_runtime_hash_covers_the_fuzz_runtime_and_driver(tmp_path, monkeypatch):
+    first = fuzz.runtime_hash()
+    assert len(first) == 64 and fuzz.runtime_hash() == first
+    copy = tmp_path / "fuzz_include"
+    shutil.copytree(fuzz.FUZZ_INCLUDE, copy)
+    monkeypatch.setattr(fuzz, "FUZZ_INCLUDE", copy)
+    assert fuzz.runtime_hash() == first
+    (copy / "equiv_fuzz_main.cpp").write_text((copy / "equiv_fuzz_main.cpp").read_text() + "// changed\n")
+    assert fuzz.runtime_hash() != first

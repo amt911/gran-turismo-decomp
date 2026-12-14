@@ -95,7 +95,7 @@ class FuzzVerdict:
     covered: int = 0
     missed_lines: list[int] = field(default_factory=list)
     sabotage_caught: bool = False
-    digest: str = ""  # tools.equiv's digest of the same sources at the default unwind (8): ties the verdict to the draft
+    digest: str = ""  # source_digest(): ties the verdict to the draft and to the fuzz runtime that gave it
 
 
 def mismatch_message(output: str) -> str | None:
@@ -160,6 +160,22 @@ def decide(mismatch: str | None, reproduced: bool, branches: list[tuple[int, int
     return verdict
 
 
+def runtime_hash() -> str:
+    """The fuzz runtime, the harness transforms and this driver: a FUZZED record holds only for the code that made it."""
+    import hashlib
+    digest = hashlib.sha256()
+    files = sorted(FUZZ_INCLUDE.iterdir()) + [Path(__file__).with_name("fuzz_transform.py"), Path(__file__)]
+    for path in files:
+        digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def source_digest(built) -> str:
+    """What a FUZZED verdict holds for: tools.equiv's digest of the sources (default unwind) and the fuzz runtime."""
+    from tools.equiv.__main__ import _digest, _headers
+    return _digest(_digest(*built.digest_parts, "8", _headers()), runtime_hash())
+
+
 def clang_version() -> str:
     try:
         result = subprocess.run([CLANG, "--version"], capture_output=True, text=True, timeout=60)
@@ -196,12 +212,12 @@ def _fuzz(binary: Path, corpus: Path, artifacts: Path, seconds: int, slice_name:
 def fuzz_function(address: int, repo: Path, recomp: Path, file: Path | None, seconds: int,
                   slice_name: str | None = "gt-heavy.slice") -> FuzzVerdict:
     """Build, fuzz, check the sabotage and measure the original's branch coverage for one function."""
-    from tools.equiv.__main__ import Verdict, _digest, _headers, build_program  # the CLI module imports its siblings
+    from tools.equiv.__main__ import Verdict, build_program  # the CLI module imports this one's siblings
     started = time.monotonic()
     built = build_program(address, repo, recomp, file, sabotage=False)
     if isinstance(built, Verdict):
         return FuzzVerdict("UNKNOWN", reason=built.reason)
-    digest = _digest(*built.digest_parts, "8", _headers())
+    digest = source_digest(built)
     work = built.work / "fuzz"
     if work.exists():
         shutil.rmtree(work)
