@@ -31,7 +31,8 @@ Kind = Literal["plain", "sabotage", "coverage"]
 FLAGS = {
     "plain": ["-O1", "-g", "-fsanitize=fuzzer"],
     "sabotage": ["-O1", "-g", "-fsanitize=fuzzer", "-DEQUIV_SABOTAGE"],
-    "coverage": ["-O0", "-g", "-fsanitize=fuzzer", "-fprofile-instr-generate", "-fcoverage-mapping"],
+    "coverage": ["-O0", "-g", "-fsanitize=fuzzer", "-fprofile-instr-generate", "-fcoverage-mapping",
+                 "-DEQUIV_FUZZ_COVERAGE"],
 }
 
 

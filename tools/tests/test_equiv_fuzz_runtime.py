@@ -79,3 +79,21 @@ def test_decompiled_hang_is_different(tmp_path):
 def test_original_long_loop_is_rejected(tmp_path):
     crashed, output = fuzz_for(tmp_path, spin_program(), 10)
     assert not crashed, output[-2000:]
+
+
+def test_a_branch_only_rejected_inputs_take_is_not_covered(tmp_path):
+    """Coverage counts only inputs that ran both sides to the end: a seed rejected after a branch (here the original
+    loads from address 0 when a0 is 5) must leave that branch side uncovered."""
+    original = extract_function((FIXTURES / "unit_reject.cpp").read_text(), 0x0B050000, 0x0B050014)
+    program = (f'#include "{FIXTURES / "decomp_reject.cpp"}"\n' + original.code +
+               make_harness(original, "func_0B050000", "gt::game::fixture_reject", "Word", 0x0B050000, 0x0B050014))
+    includes = [equiv.INCLUDE_DIR, REPO / "include", equiv.RECOMP_INCLUDE_DIR]
+    harness, includes = fuzz.prepare(program, includes, tmp_path)
+    binary = fuzz.build(harness, includes, "coverage")
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "a0_is_5").write_bytes(bytes([40, 0, 40, 0, 40, 0, 40, 5]))  # gpr1..gpr3 = 0, a0 = 5
+    (corpus / "a0_is_6").write_bytes(bytes([40, 0, 40, 0, 40, 0, 40, 6]))
+    counts = fuzz._coverage(binary, corpus, harness, tmp_path, 0x0B050000, None)
+    assert counts and all(taken == 0 for _, taken, _ in counts), counts
+    assert any(not_taken > 0 for _, _, not_taken in counts), counts

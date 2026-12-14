@@ -8,6 +8,7 @@
 // original's preconditions); a failed __ESBMC_assert or assert aborts, and libFuzzer saves the input: that abort is a
 // mismatch. The original runs in phase 1, the decompiled side in phase 2: a time-out or the draw budget rejects the
 // input in phase 1 and is a mismatch in phase 2 (the decompiled side does not end where the original did).
+#include <algorithm>
 #include <csetjmp>
 #include <csignal>
 #include <cstdint>
@@ -22,6 +23,7 @@
 
 namespace fz {
 constexpr unsigned long kDrawBudget = 200000u;
+constexpr std::uint32_t kPastEnd = 0x09800000u;
 constexpr long kMicroseconds = 200000;  // the original's run; the decompiled run gets ten times as long: a slower
 constexpr long kDecompiledMicroseconds = 2000000;  // but correct draft is not a hang (each phase restarts the clock)
 const std::uint8_t *data;
@@ -90,7 +92,10 @@ std::uint32_t value() {
 }
 std::uint32_t pick() {
     if (counting && ++draws > kDrawBudget) give_up();
-    if (pos >= size) return 0u;
+    // Past the end of the input every value is one valid RAM address (heap): a short input then runs instead of
+    // failing at its first load, so libFuzzer has accepted inputs to grow from (from 0, every input of 08911B80 and
+    // 0889A5BC was rejected at a load through a small integer).
+    if (pos >= size) return kPastEnd;
     const std::uint8_t selector = byte();
     if (selector < 32) return u32();
     if (selector < 64) return byte();
@@ -246,6 +251,13 @@ extern "C" int LLVMFuzzerInitialize(int *, char ***) {
     std::signal(SIGFPE, fz::on_fpe);
     return 0;
 }
+#ifdef EQUIV_FUZZ_COVERAGE
+extern "C" char *__llvm_profile_begin_counters(void);
+extern "C" char *__llvm_profile_end_counters(void);
+namespace fz {
+std::vector<char> counters;
+}  // namespace fz
+#endif
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *input, std::size_t length) {
     fz::data = input;
     fz::size = length;
@@ -264,10 +276,23 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *input, std::size_t len
         d.words.clear();
     }
     equiv_fuzz_reset_harness();
+#ifdef EQUIV_FUZZ_COVERAGE
+    // Coverage counts only inputs both runs finished: a seed rejected after a branch of the original (an access outside
+    // RAM, a run too long) took that branch without any comparison behind it. Its counts are rolled back.
+    char *const begin = __llvm_profile_begin_counters(), *const end = __llvm_profile_end_counters();
+    fz::counters.assign(begin, end);
+#endif
     equiv_fuzz_phase(1);
     const int rejected = sigsetjmp(fz::reject, 1);
     if (!rejected) equiv_harness_main();
     fz::disarm();
     fz::phase = 0;
-    return rejected ? -1 : 0;
+#ifdef EQUIV_FUZZ_COVERAGE
+    if (rejected) std::copy(fz::counters.begin(), fz::counters.end(), begin);
+#endif
+    // A rejected input still enters the corpus when it reached new code: libFuzzer then grows the inputs that get
+    // further. Returning -1 kept every seed of 08911B80 and 0889A5BC out, and the corpus never left the empty input.
+    // Coverage is measured on the coverage build, which rolls back what rejected inputs counted.
+    (void)rejected;
+    return 0;
 }

@@ -3959,13 +3959,19 @@ Found: 2026-12-12 · tools/equiv/run.py
 
 ## tools.equiv.fuzz: what the fuzz build needed that the proof did not (2026-12-14)
 
-The proof's harness compiles natively with libFuzzer almost as is, but seven things had to change before it found
+The proof's harness compiles natively with libFuzzer almost as is, but eight things had to change before it found
 anything:
 - **The entry sp.** sp is drawn like any register, so a random word is almost never a 16-aligned RAM address, and
   every input died at `equiv::valid(entry_sp - 4)`. 08805578 hid this by luck. Now sp comes from `0x09FF0000 - 16 * byte`.
-- **Seed inputs.** From an empty corpus, every input of 0889A5BC and 08BC9A34 was rejected before the first branch:
-  108 M runs, 0 branches. libFuzzer keeps an input only when it adds coverage, and the short ones never reached a
-  valid `a0`. With 64 random seeds of 4096 bytes, 0889A5BC reached 17 of 162 branches in 120 s.
+- **Rejected inputs and seeds.** From an empty corpus, every input of 0889A5BC and 08BC9A34 was rejected before the
+  first branch: 108 M runs, 0 branches. The runtime returned -1 for a rejected input, so libFuzzer never kept one,
+  not even a seed that got further than any other: the corpus never left the empty input. A rejected input now
+  returns 0 and is kept when it reaches new code; 08911B80's corpus went from 1 input to 1381 in 20 s. The inputs
+  start from 64 random seeds of 4096 bytes, and past the end of an input every value is one heap address, so a short
+  input runs further than its first load.
+- **Coverage of rejected inputs.** A rejected input may take a branch of the original and then stop, with no
+  comparison behind it. The coverage build rolls back the counters such an input changed (a fixture whose branch
+  only rejected inputs take showed it covered before).
 - **The memory checks.** The proof compares memory at one symbolic address. A random address almost never hits a
   written word, so the fuzz build compares every word either run wrote, with the same exclusions: the dead stack and
   the original's spill slots.
