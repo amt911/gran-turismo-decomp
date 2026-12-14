@@ -94,7 +94,9 @@ def transform_harness(text: str) -> str:
 RUNTIME_DECLARATIONS = """// tools.equiv.fuzz: the lazy RAM bases and the dirty-word log of the native fuzz build (equiv_fuzz_main.cpp).
 std::uint32_t equiv_fuzz_base(unsigned epoch, std::uint32_t w);
 void equiv_fuzz_touch(const std::uint16_t *stamp, std::uint32_t w);
+[[noreturn]] void equiv_fuzz_outside(std::uint32_t address);
 """
+WORD_OF = "    static std::uint32_t word_of(std::uint32_t a) { return index_of(a) >> 2; }\n"
 STAMP_STORE = "        stamp[w] = static_cast<std::uint16_t>(epoch + 1u);\n"
 
 
@@ -104,6 +106,10 @@ def transform_runtime(text: str) -> str:
         raise FormatChanged("fuzz: harness format changed (lazy base read)")
     text = text.replace("bases[epoch][w]", "equiv_fuzz_base(epoch, w)")
     text = _replace_once(text, STAMP_STORE, STAMP_STORE + "        equiv_fuzz_touch(stamp, w);\n", "dirty word log")
+    # The harness's own raw accesses carry no precondition (ESBMC reads past its array); natively they would leave it.
+    text = _replace_once(text, WORD_OF, "    static std::uint32_t word_of(std::uint32_t a) {\n"
+                         "        if (index_of(a) >= kRamSize) equiv_fuzz_outside(a);\n"
+                         "        return index_of(a) >> 2;\n    }\n", "raw word index")
     first = text.find("namespace equiv {")
     if first < 0:
         raise FormatChanged("fuzz: harness format changed (runtime namespace)")

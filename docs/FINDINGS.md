@@ -3959,7 +3959,7 @@ Found: 2026-12-12 · tools/equiv/run.py
 
 ## tools.equiv.fuzz: what the fuzz build needed that the proof did not (2026-12-14)
 
-The proof's harness compiles natively with libFuzzer almost as is, but six things had to change before it found
+The proof's harness compiles natively with libFuzzer almost as is, but seven things had to change before it found
 anything:
 - **The entry sp.** sp is drawn like any register, so a random word is almost never a 16-aligned RAM address, and
   every input died at `equiv::valid(entry_sp - 4)`. 08805578 hid this by luck. Now sp comes from `0x09FF0000 - 16 * byte`.
@@ -3978,6 +3978,10 @@ anything:
   and the decompiled run gets 2 s of CPU time (wall time at nice 19 on a loaded machine made a correct run look like a
   hang). The words the memory comparisons read that neither run had read are fresh draws too; they no longer count
   against the run's budget (another input of 08BA9498 hit it inside the exit comparison).
+- **Harness reads outside RAM.** ESBMC reads past the end of its RAM array without complaint, so the harness's own
+  spill-slot reads carry no precondition. Natively they crashed the fuzz binary when 08C67F3C moved sp out of RAM by an
+  amount taken from its arguments. Such an input is now rejected for the original, and is a difference for the
+  decompiled run.
 - **Unreachable branches.** The recompiler writes `sc` as `gpr_N = (1u)`, followed by a `beqz` back to the `ll`. No
   input takes that retry. 4 of the 20 branches of 08911B80 (PROVEN) are such retries, and they are the only ones a
   coverage bar may exempt.

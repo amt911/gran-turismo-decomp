@@ -54,3 +54,19 @@ def test_words_read_by_the_comparison_are_not_the_run_s_draws(tmp_path):
     case = Path(__file__).parent / "fixtures" / "equiv" / "fuzz_compare_draws_08BA9498.bin"
     output = subprocess.run([str(binary), str(case)], capture_output=True, text=True, timeout=120).stderr
     assert "does not end" not in output, output[-2000:]
+
+
+@pytest.mark.skipif(not (DRAFTS / "new-functions-main-1024__new_batch_main_1024.cpp").is_file(), reason="set GT_EQUIV_DRAFTS")
+def test_an_input_that_moves_the_original_s_sp_out_of_ram_is_rejected(tmp_path):
+    """08C67F3C moves sp by an amount from its arguments; with this input sp left RAM and the harness's spill-slot reads
+    at the next call crashed the fuzz binary natively (fuzzer bytes, not game data)."""
+    import subprocess
+    from tools.equiv.__main__ import Verdict, build_program
+    draft = DRAFTS / "new-functions-main-1024__new_batch_main_1024.cpp"
+    built = build_program(0x08C67F3C, REPO, scratch_recomp(tmp_path), draft, sabotage=False)
+    assert not isinstance(built, Verdict), built
+    harness, includes = fuzz.prepare(built.program, built.includes, tmp_path / "fuzz")
+    binary = fuzz.build(harness, includes, "plain")
+    case = Path(__file__).parent / "fixtures" / "equiv" / "fuzz_sp_outside_ram_08C67F3C.bin"
+    result = subprocess.run([str(binary), str(case)], capture_output=True, text=True, timeout=120)
+    assert result.returncode == 0, result.stderr[-2000:]

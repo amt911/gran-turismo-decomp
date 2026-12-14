@@ -93,6 +93,9 @@ def test_transform_runtime():
     store = "stamp[w] = static_cast<std::uint16_t>(epoch + 1u);\n        equiv_fuzz_touch(stamp, w);"
     assert text.count(store) == 1
     assert "std::uint32_t equiv_fuzz_base(unsigned epoch, std::uint32_t w);" in text
+    # the harness's own raw accesses (spill slots at a call) check the address natively: ESBMC reads past its array
+    assert "if (index_of(a) >= kRamSize) equiv_fuzz_outside(a);" in text
+    assert "[[noreturn]] void equiv_fuzz_outside(std::uint32_t address);" in text
 
 
 def test_transform_runtime_format_change_raises():

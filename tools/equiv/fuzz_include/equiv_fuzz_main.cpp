@@ -171,6 +171,12 @@ std::uint32_t equiv_fuzz_base(unsigned epoch, std::uint32_t w) {
     fz::base.emplace(key, v);
     return v;
 }
+// A harness read or write of a spill slot outside RAM: the run's sp left RAM (08C67F3C moves sp by an argument).
+// No such input exists for the original; for the decompiled run it is a difference.
+void equiv_fuzz_outside(std::uint32_t) {
+    if (fz::phase == 2) fz::mismatch("equiv: decompiled sp outside RAM at a call");
+    siglongjmp(fz::reject, 1);
+}
 void equiv_fuzz_touch(const std::uint16_t *stamp, std::uint32_t w) {
     fz::Dirty &d = fz::dirty_of(stamp);
     if (!(d.seen[w >> 3] & (1u << (w & 7u)))) {
