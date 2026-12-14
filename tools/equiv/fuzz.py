@@ -79,6 +79,7 @@ def build(harness: Path, includes: list[Path], kind: Kind, max_calls: int = 64,
 LIBFUZZER = ["-timeout=120",  # wall-clock backstop only: the runtime times each run in CPU time
              "-len_control=0", "-max_len=4096", "-use_value_profile=1", "-print_final_stats=1"]
 SABOTAGE_SECONDS = 60
+NEAR_MISS, EXTRA_ROUNDS = 4, 1  # 600 s left 089865DC, 08C53ED0 and 08B26EB8 one branch side short
 SEEDS, SEED_SIZE = 64, 4096  # long random inputs: from an empty corpus libFuzzer rarely grows one past the entry state
 MISMATCH = re.compile(r"^MISMATCH (.*)$", re.MULTILINE)
 QUOTED = re.compile(r'"(equiv: [^"]*)"')
@@ -209,9 +210,23 @@ def _fuzz(binary: Path, corpus: Path, artifacts: Path, seconds: int, slice_name:
     return output, (crashes[0] if crashes else None)
 
 
+def _coverage(binary: Path, corpus: Path, harness: Path, work: Path, address: int,
+              slice_name: str | None) -> list[tuple[int, int, int]]:
+    """Replay the corpus on the coverage build; the original's branch counts (ValueError, LookupError if unreadable)."""
+    profile = work / "coverage.profraw"
+    profile.unlink(missing_ok=True)
+    _run([str(binary), "-runs=0", str(corpus)], 1800, slice_name, env={**os.environ, "LLVM_PROFILE_FILE": str(profile)})
+    merged = work / "coverage.profdata"
+    _run(["llvm-profdata", "merge", "-o", str(merged), str(profile)], 600, None)
+    exported = _run(["llvm-cov", "export", str(binary), f"-instr-profile={merged}", "-format=text", str(harness)],
+                    600, None)
+    return branch_counts(json.loads(exported[exported.index("{"):]), address, str(harness))
+
+
 def fuzz_function(address: int, repo: Path, recomp: Path, file: Path | None, seconds: int,
                   slice_name: str | None = "gt-heavy.slice") -> FuzzVerdict:
-    """Build, fuzz, check the sabotage and measure the original's branch coverage for one function."""
+    """Build, fuzz, check the sabotage and measure the original's branch coverage for one function. A near miss (at
+    most NEAR_MISS branch sides uncovered, sabotage caught) gets EXTRA_ROUNDS more rounds of `seconds` on its corpus."""
     from tools.equiv.__main__ import Verdict, build_program  # the CLI module imports this one's siblings
     started = time.monotonic()
     built = build_program(address, repo, recomp, file, sabotage=False)
@@ -228,35 +243,34 @@ def fuzz_function(address: int, repo: Path, recomp: Path, file: Path | None, sec
         return FuzzVerdict("UNKNOWN", reason=str(error), seconds=round(time.monotonic() - started, 1), digest=digest)
     corpus = work / "corpus"
     write_seeds(corpus, address)
-    output, crash = _fuzz(binaries["plain"], corpus, work / "artifacts", seconds, slice_name)
-    execs = executed_units(output)
-    mismatch = mismatch_message(output)
-    reproduced = False
-    if crash is not None:
-        replay = _run([str(binaries["plain"]), str(crash)], 120, slice_name)
-        reproduced = mismatch is not None and mismatch_message(replay) == mismatch
-        shutil.copy(crash, built.work / "fuzz-crash.bin")
-        mismatch = mismatch or "fuzz: crash without a MISMATCH line"
-    if mismatch is not None:
-        verdict = decide(mismatch, reproduced, [], set(), False)
-    else:
-        sabotage_corpus = work / "sabotage_corpus"
-        write_seeds(sabotage_corpus, address)
-        _, sabotage_crash = _fuzz(binaries["sabotage"], sabotage_corpus, work / "sabotage_artifacts",
-                                  SABOTAGE_SECONDS, slice_name)
-        profile = work / "coverage.profraw"
-        _run([str(binaries["coverage"]), "-runs=0", str(corpus)], 1800, slice_name,
-             env={**os.environ, "LLVM_PROFILE_FILE": str(profile)})
-        merged = work / "coverage.profdata"
-        _run(["llvm-profdata", "merge", "-o", str(merged), str(profile)], 600, None)
-        exported = _run(["llvm-cov", "export", str(binaries["coverage"]), f"-instr-profile={merged}", "-format=text",
-                         str(harness)], 600, None)
+    infeasible = infeasible_branch_lines(harness.read_text())
+    execs, sabotage_caught = 0, False
+    for round_number in range(1 + EXTRA_ROUNDS):
+        output, crash = _fuzz(binaries["plain"], corpus, work / "artifacts", seconds, slice_name)
+        execs += executed_units(output)
+        mismatch = mismatch_message(output)
+        if crash is not None or mismatch is not None:
+            reproduced = False
+            if crash is not None:
+                replay = _run([str(binaries["plain"]), str(crash)], 120, slice_name)
+                reproduced = mismatch is not None and mismatch_message(replay) == mismatch
+                shutil.copy(crash, built.work / "fuzz-crash.bin")
+            verdict = decide(mismatch or "fuzz: crash without a MISMATCH line", reproduced, [], set(), False)
+            break
+        if not sabotage_caught:  # from the plain run's corpus: it already reaches the deep paths
+            sabotage_corpus = work / f"sabotage_corpus{round_number}"
+            shutil.copytree(corpus, sabotage_corpus)
+            _, sabotage_crash = _fuzz(binaries["sabotage"], sabotage_corpus, work / "sabotage_artifacts",
+                                      SABOTAGE_SECONDS, slice_name)
+            sabotage_caught = sabotage_crash is not None
         try:
-            counts = branch_counts(json.loads(exported[exported.index("{"):]), address, str(harness))
+            counts = _coverage(binaries["coverage"], corpus, harness, work, address, slice_name)
         except (ValueError, LookupError) as error:
             return FuzzVerdict("UNKNOWN", reason=f"fuzz: coverage unreadable ({error})", execs=execs,
                                seconds=round(time.monotonic() - started, 1), digest=digest)
-        verdict = decide(None, False, counts, infeasible_branch_lines(harness.read_text()), sabotage_crash is not None)
+        verdict = decide(None, False, counts, infeasible, sabotage_caught)
+        if verdict.verdict != "UNKNOWN" or not sabotage_caught or verdict.branches - verdict.covered > NEAR_MISS:
+            break
     verdict.execs = execs
     verdict.seconds = round(time.monotonic() - started, 1)
     verdict.digest = digest

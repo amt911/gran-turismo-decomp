@@ -160,3 +160,54 @@ def test_runtime_hash_covers_the_fuzz_runtime_and_driver(tmp_path, monkeypatch):
     assert fuzz.runtime_hash() == first
     (copy / "equiv_fuzz_main.cpp").write_text((copy / "equiv_fuzz_main.cpp").read_text() + "// changed\n")
     assert fuzz.runtime_hash() != first
+
+
+class _Built:
+    def __init__(self, work):
+        self.work, self.program, self.includes, self.digest_parts = work, "", [], ("p",)
+
+
+def _fake_pipeline(monkeypatch, tmp_path, rounds):
+    """fuzz_function with every external step faked: `rounds` gives the branch counts after each plain run."""
+    import tools.equiv.__main__ as cli
+    state = {"fuzz": 0, "coverage": 0, "sabotage": 0}
+    monkeypatch.setattr(cli, "build_program", lambda *a, **k: _Built(tmp_path / "work"))
+    monkeypatch.setattr(fuzz, "source_digest", lambda built: "d")
+
+    def prepare(program, includes, work):
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "harness_fuzz.cpp").write_text("")
+        return work / "harness_fuzz.cpp", includes
+
+    monkeypatch.setattr(fuzz, "prepare", prepare)
+    monkeypatch.setattr(fuzz, "build", lambda harness, includes, kind: Path(kind))
+
+    def run_fuzz(binary, corpus, artifacts, seconds, slice_name):
+        if str(binary) == "sabotage":
+            state["sabotage"] += 1
+            return "", artifacts / "crash-x"
+        state["fuzz"] += 1
+        return "stat::number_of_executed_units: 10\n", None
+
+    monkeypatch.setattr(fuzz, "_fuzz", run_fuzz)
+
+    def coverage(*args):
+        state["coverage"] += 1
+        return rounds[state["coverage"] - 1]
+
+    monkeypatch.setattr(fuzz, "_coverage", coverage)
+    return state
+
+
+def test_a_near_miss_gets_one_more_round(tmp_path, monkeypatch):
+    state = _fake_pipeline(monkeypatch, tmp_path, [[(10, 5, 0)], [(10, 5, 1)]])
+    verdict = fuzz.fuzz_function(0x08911B80, tmp_path, tmp_path, None, 1, None)
+    assert verdict.verdict == "FUZZED" and verdict.execs == 20
+    assert state == {"fuzz": 2, "coverage": 2, "sabotage": 1}
+
+
+def test_a_far_miss_ends_after_one_round(tmp_path, monkeypatch):
+    state = _fake_pipeline(monkeypatch, tmp_path, [[(n, 0, 0) for n in range(1, 4)]])
+    verdict = fuzz.fuzz_function(0x08911B80, tmp_path, tmp_path, None, 1, None)
+    assert verdict.verdict == "UNKNOWN" and verdict.missed_lines == [1, 2, 3]
+    assert state["fuzz"] == 1

@@ -29,8 +29,10 @@ std::size_t size, pos;
 sigjmp_buf reject;
 unsigned long draws;
 int phase;
-std::uint32_t recent[16];
+std::uint32_t recent[16];  // the last pointers drawn
 unsigned nrecent;
+std::uint32_t drawn[64];  // the last values drawn, of any kind: entry registers and RAM words alike
+unsigned ndrawn;
 std::unordered_map<std::uint64_t, std::uint32_t> base;
 struct Dirty {
     const std::uint16_t *stamp = nullptr;
@@ -80,7 +82,13 @@ std::uint32_t u32() {
     return v;
 }
 void remember(std::uint32_t pointer) { recent[nrecent++ & 15u] = pointer; }
+std::uint32_t pick();
 std::uint32_t value() {
+    const std::uint32_t v = pick();
+    drawn[ndrawn++ & 63u] = v;
+    return v;
+}
+std::uint32_t pick() {
     if (counting && ++draws > kDrawBudget) give_up();
     if (pos >= size) return 0u;
     const std::uint8_t selector = byte();
@@ -97,8 +105,15 @@ std::uint32_t value() {
         static const std::uint32_t special[8] = {0u, 1u, 0xFFFFFFFFu, 0x80000000u, 0x7FFFFFFFu, 2u, 0xFFFFu, 0x10000u};
         return special[selector & 7u];
     }
-    if (nrecent == 0u) return 0u;
-    return recent[byte() % (nrecent < 16u ? nrecent : 16u)] + 4u * (selector & 15u);
+    if (selector < 232) {  // into a structure a recent pointer points at
+        if (nrecent == 0u) return 0u;
+        return recent[byte() % (nrecent < 16u ? nrecent : 16u)] + 4u * (selector & 15u);
+    }
+    // a recent value plus a small signed offset: a RAM word equal to a register, or to it minus 12 (089865DC's
+    // `gpr_22 == load(sp + 4) - 12` stayed uncovered for 600 s)
+    if (ndrawn == 0u) return 0u;
+    const std::uint32_t base = drawn[byte() % (ndrawn < 64u ? ndrawn : 64u)];
+    return base + static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(byte())));
 }
 Dirty &dirty_of(const std::uint16_t *stamp) {
     for (Dirty &d : dirty)
@@ -238,6 +253,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *input, std::size_t len
     fz::draws = 0u;
     fz::counting = true;  // a siglongjmp out of a comparison skips Uncounted's destructor
     fz::nrecent = 0u;
+    fz::ndrawn = 0u;
     fz::base.clear();
     for (fz::Dirty &d : fz::dirty) {
         if (!d.stamp) continue;
