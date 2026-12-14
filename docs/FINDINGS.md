@@ -3975,7 +3975,9 @@ anything:
 - **A budget the two runs shared.** The draw counter (200 000 values) ran across both runs, and the decompiled run
   had the same 200 ms as the original. A correct draft of 08BA9498 that read a few words the original had not was
   reported as "decompiled run does not end". The same input now ends in 38 ms. Each run gets the whole draw budget,
-  and the decompiled run gets 2 s.
+  and the decompiled run gets 2 s of CPU time (wall time at nice 19 on a loaded machine made a correct run look like a
+  hang). The words the memory comparisons read that neither run had read are fresh draws too; they no longer count
+  against the run's budget (another input of 08BA9498 hit it inside the exit comparison).
 - **Unreachable branches.** The recompiler writes `sc` as `gpr_N = (1u)`, followed by a `beqz` back to the `ll`. No
   input takes that retry. 4 of the 20 branches of 08911B80 (PROVEN) are such retries, and they are the only ones a
   coverage bar may exempt.

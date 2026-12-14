@@ -61,6 +61,14 @@ void disarm() {
     (void)!write(2, "\n", 1);
     std::abort();
 }
+// Words a comparison reads that neither run read are fresh draws, but not the run's: they must not spend the budget
+// that tells a hang (08BA9498 was reported as one).
+bool counting = true;
+struct Uncounted {
+    const bool saved = counting;
+    Uncounted() { counting = false; }
+    ~Uncounted() { counting = saved; }
+};
 [[noreturn]] void give_up() {
     if (phase == 2) mismatch("decompiled run does not end");
     siglongjmp(reject, 1);
@@ -73,7 +81,7 @@ std::uint32_t u32() {
 }
 void remember(std::uint32_t pointer) { recent[nrecent++ & 15u] = pointer; }
 std::uint32_t value() {
-    if (++draws > kDrawBudget) give_up();
+    if (counting && ++draws > kDrawBudget) give_up();
     if (pos >= size) return 0u;
     const std::uint8_t selector = byte();
     if (selector < 32) return u32();
@@ -122,7 +130,7 @@ void on_fpe(int) {
 
 extern "C" unsigned int __VERIFIER_nondet_uint() { return fz::value(); }
 extern "C" float __VERIFIER_nondet_float() {
-    if (++fz::draws > fz::kDrawBudget) fz::give_up();
+    if (fz::counting && ++fz::draws > fz::kDrawBudget) fz::give_up();
     if (fz::pos >= fz::size) return 0.0f;
     const std::uint8_t selector = fz::byte();
     if (selector < 128) {
@@ -180,6 +188,7 @@ void equiv_fuzz_snapshot(unsigned k, const equiv::Ram &m, std::uint32_t) {
 // The decompiled RAM at its k-th call against the original's: every word either wrote, except the dead stack below
 // sp and the original's spill slots (the proof's probe exclusions).
 void equiv_fuzz_compare(unsigned k, const equiv::Ram &m, std::uint32_t sp) {
+    const fz::Uncounted uncounted;
     const auto &snapshot = fz::snapshots[k];
     auto check = [&](std::uint32_t w) {
         if (fz::dead_stack(w, sp) || fz::spill_slot(w, sp)) return;
@@ -196,6 +205,7 @@ void equiv_fuzz_compare(unsigned k, const equiv::Ram &m, std::uint32_t sp) {
 }
 // RAM at the exit: every word either run wrote, outside the dead stack below the entry sp.
 void equiv_fuzz_compare_exit(const equiv::Ram &mo, const equiv::Ram &md) {
+    const fz::Uncounted uncounted;
     auto check = [&](std::uint32_t w) {
         if (w * 4u - equiv::dead_lo < equiv::dead_hi - equiv::dead_lo) return;
         if (mo.raw_word(fz::address(w)) != md.raw_word(fz::address(w))) {
@@ -220,6 +230,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *input, std::size_t len
     fz::size = length;
     fz::pos = 0u;
     fz::draws = 0u;
+    fz::counting = true;  // a siglongjmp out of a comparison skips Uncounted's destructor
     fz::nrecent = 0u;
     fz::base.clear();
     for (fz::Dirty &d : fz::dirty) {
