@@ -35,8 +35,6 @@
 08B65A7C	fuzz:6806912/10	clang version 23.1.5	2026-12-14
 08BDDC68	fuzz:7371317/4	clang version 23.1.5	2026-12-14
 08BDE70C	fuzz:829774/10	clang version 23.1.5	2026-12-14
-08C58094	fuzz:6193625/6	clang version 23.1.5	2026-12-14
-08C58314	fuzz:13195524/6	clang version 23.1.5	2026-12-14
 08C58700	fuzz:0/22	clang version 23.1.5	2026-12-14
 08C754BC	fuzz:6738684/8	clang version 23.1.5	2026-12-14
 08961928	fuzz:7377117/72	clang version 23.1.5	2026-12-14
@@ -96,8 +94,6 @@
 08B61F9C	fuzz:11120010/0	clang version 23.1.5	2026-12-15
 08C15E8C	fuzz:109226/8	clang version 23.1.5	2026-12-15
 08C57CE0	fuzz:8299794/6	clang version 23.1.5	2026-12-15
-08C58094	fuzz:25094346/6	clang version 23.1.5	2026-12-15
-08C58314	fuzz:11392768/6	clang version 23.1.5	2026-12-15
 08C762D4	fuzz:8305551/8	clang version 23.1.5	2026-12-15
 08B8ECAC	fuzz:286893/12	clang version 23.1.5	2026-12-15
 08BA8FB0	fuzz:328741/12	clang version 23.1.5	2026-12-15
