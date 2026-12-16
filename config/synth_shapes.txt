@@ -4223,3 +4223,10 @@
 # 0x08952B68: a0 is the car: lw 0x8(a0) (the constants block, bytes at +4/+0x50E/+0x508 written and its floats read), lw 0xC(a0) (the chassis, passed on) and lw 0x0(a0) (08952F58) are pointers; a1 is the 32-byte input record (read bytewise).
 # Real car object larger than 1 KiB, capped at 1024.
 0x08952B68 reg:a0=struct:1024 field:+0x0=ptr field:+0x8=ptr field:+0xC=ptr
+# 0x08A47638: `lw s0,0(a2)` is argv[0], the value object (nulled -> a guest assert); `lw v0,0(s0); lw v1,0xC(v0); jalr v1` asks it through
+# vtable slot 0xC for its text (out string at sp+0x22C). a0 (result holder) is only stored; a1 unused. 4 + 4 -> 8 bytes of argv.
+0x08A47638 reg:a2=struct:16 field:+0x0=ptr
+# 0x08C637BC: a3 is the parse context: `addiu s1,a3,0x6C` (0x08C637C4) and `lw v1,0x6C(v0)` with v0 = a3 (0x08C63830) read the locale at +0x6C, whose
+# word +0xC is the facet table (`lw v0,0xC(v1); addu s3,v0,a0`, a0 = the facet id * 4). a1 / a2 are the iterator pairs {object, char}
+# (`lw fp,0(a1); lw s2,4(a1)`, `lw s7,0(a2); lw s4,4(a2)`), left as generated. 0x6C + 4 -> 0x70.
+0x08C637BC reg:a3=struct:0x70 field:+0x6C=ptr
