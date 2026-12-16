@@ -4210,3 +4210,5 @@
 0x0886C0C4 reg:a0=struct:32 field:+0x4=ptr
 # 0x08A8E1A4: word(a0+0x50) is stored; word(a0+0x60) is a holder whose +8 is incremented.
 0x08A8E1A4 reg:a0=struct:128 field:+0x50=int:0..1000 field:+0x60=ptr
+# 0x0890D050: a0 is the object this constructor fills; it only stores to +0x0..+0x100 (0x100 + 4 -> 0x104), no field is read before it is written.
+0x0890D050 reg:a0=struct:0x110
