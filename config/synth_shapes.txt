@@ -4210,6 +4210,11 @@
 0x0886C0C4 reg:a0=struct:32 field:+0x4=ptr
 # 0x08A8E1A4: word(a0+0x50) is stored; word(a0+0x60) is a holder whose +8 is incremented.
 0x08A8E1A4 reg:a0=struct:128 field:+0x50=int:0..1000 field:+0x60=ptr
+# 0x0890D050: a0 is the object this constructor fills; it only stores to +0x0..+0x100 (0x100 + 4 -> 0x104), no field is read before it is written.
+0x0890D050 reg:a0=struct:0x110
+# 0x088072F8: `sw a0,0x180(sp)` then `lw v0,0x180(sp); lw s0,0(v0)` (0x08807340): a0 is a pointer to a word holding the target object (a guest assert when it is zero), which
+# 0x08A7CE50 and 0x08B86FB0 are called on. Everything else is built on the frame (descriptors at sp+0x168..0x17C).
+0x088072F8 reg:a0=struct:16 field:+0x0=ptr
 
 # 0x089426C4: a1 is the car's parameter record (byte/half/float reads at +0x1..+0x450, e.g. lbu 0x23(a1), lh 0x20(a1); the sub-blocks +0x58, +0x70, +0x210, +0x450 are passed on as pointers), so it must be a valid block;
 # without the shape a1 was a small int (original faulted at 0x32 = 0x23 + 15). Real record > 0x450, capped at 1024. Constants below are counts that bound loops (a count over a few overruns a state block):
