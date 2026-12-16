@@ -4215,3 +4215,23 @@
 # 0x088072F8: `sw a0,0x180(sp)` then `lw v0,0x180(sp); lw s0,0(v0)` (0x08807340): a0 is a pointer to a word holding the target object (a guest assert when it is zero), which
 # 0x08A7CE50 and 0x08B86FB0 are called on. Everything else is built on the frame (descriptors at sp+0x168..0x17C).
 0x088072F8 reg:a0=struct:16 field:+0x0=ptr
+
+# 0x089426C4: a1 is the car's parameter record (byte/half/float reads at +0x1..+0x450, e.g. lbu 0x23(a1), lh 0x20(a1); the sub-blocks +0x58, +0x70, +0x210, +0x450 are passed on as pointers), so it must be a valid block;
+# without the shape a1 was a small int (original faulted at 0x32 = 0x23 + 15). Real record > 0x450, capped at 1024. Constants below are counts that bound loops (a count over a few overruns a state block):
+# +0x180: the wheel-geometry counts (lbu 0x180/0x181/0x182(s4) -> a3 of 0x0894161C, fills self+0x84..0x120; an overrun reaches self+0x44C, the table descriptors read by 0x089468C0);
+# +0x1E0 = 0: lbu 0x1E0(s4) picks the second call of 0x08941D74 (rec+0x450, past the 1 KiB shape) or the same rec+0x210 again;
+# +0x1CC: lbu 0x1CE/0x1CF(s5) are the two wheel-curve counts (CE = 2, CF = 1; loop j < count, destination self+0x45C+4*(count+4*i));
+# +0x218/+0x21C, +0x2D8/+0x2DC, +0x398/+0x39C: the header counts lbu 0x8/0x9/0xA/0xB/0xC/0xF(s3) of 0x08941D74's 3 iterations (s3 advances by 0xC0 from rec+0x210); they bound loops that fill 0x268-byte state blocks,
+# a count over ~27 overwrites the table descriptor at s2+0x170 (the original then reads a float as a pointer in 0x089468C0).
+0x089426C4 reg:a1=struct:1024 field:+0x180=int:0x00020202..0x00020202 field:+0x1E0=int:0..0 field:+0x1CC=int:0x01020000..0x0102FFFF field:+0x218=int:0x02020302..0x02020302 field:+0x21C=int:0x02000202..0x02000202 field:+0x2D8=int:0x02020302..0x02020302 field:+0x2DC=int:0x02000202..0x02000202 field:+0x398=int:0x02020302..0x02020302 field:+0x39C=int:0x02000202..0x02000202
+
+# 0x08952B68: a0 is the car: lw 0x8(a0) (the constants block, bytes at +4/+0x50E/+0x508 written and its floats read), lw 0xC(a0) (the chassis, passed on) and lw 0x0(a0) (08952F58) are pointers; a1 is the 32-byte input record (read bytewise).
+# Real car object larger than 1 KiB, capped at 1024.
+0x08952B68 reg:a0=struct:1024 field:+0x0=ptr field:+0x8=ptr field:+0xC=ptr
+# 0x08A47638: `lw s0,0(a2)` is argv[0], the value object (nulled -> a guest assert); `lw v0,0(s0); lw v1,0xC(v0); jalr v1` asks it through
+# vtable slot 0xC for its text (out string at sp+0x22C). a0 (result holder) is only stored; a1 unused. 4 + 4 -> 8 bytes of argv.
+0x08A47638 reg:a2=struct:16 field:+0x0=ptr
+# 0x08C637BC: a3 is the parse context: `addiu s1,a3,0x6C` (0x08C637C4) and `lw v1,0x6C(v0)` with v0 = a3 (0x08C63830) read the locale at +0x6C, whose
+# word +0xC is the facet table (`lw v0,0xC(v1); addu s3,v0,a0`, a0 = the facet id * 4). a1 / a2 are the iterator pairs {object, char}
+# (`lw fp,0(a1); lw s2,4(a1)`, `lw s7,0(a2); lw s4,4(a2)`), left as generated. 0x6C + 4 -> 0x70.
+0x08C637BC reg:a3=struct:0x70 field:+0x6C=ptr
