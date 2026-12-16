@@ -7,7 +7,7 @@ import pytest
 
 from tools import equiv
 from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls, inline_branch_conditions, \
-    registers_as_locals
+    registers_as_locals, register_jump_kinds
 from tools.family_members import R_MIPS_HI16, R_MIPS_LO16
 
 FIXTURES = Path(__file__).parent / "fixtures" / "equiv"
@@ -472,3 +472,41 @@ def test_a_body_using_another_context_member_keeps_its_registers_in_ctx():
     assert registers_as_locals(unknown) == unknown
     computed = code.replace("    ctx.gpr[16] = (ctx.gpr[4] + 0u);", "    ctx.gpr[16] = ctx.gpr[jump_target & 31u];")
     assert registers_as_locals(computed) == computed
+
+
+# --- a function with a jump table and a virtual tail call (08B114CC): each `jr` is told apart ---------------------------
+
+def test_register_jump_kinds_tell_a_table_jump_from_a_tail_call():
+    # lw a0, %lo(table)(at); jr a0 (a table); lw t9, 0x24(v0); jr t9 (a virtual tail call)
+    words = [_lw(A0, 0x1234, AT), _jr(A0), 0, _lw(V0, 0, A0), _lw(T9, 0x24, V0), _jr(T9), EPILOGUE]
+    assert register_jump_kinds(words, {0: R_MIPS_LO16}, 0x08900000) == [False, True]
+    assert not register_jumps_are_tail_calls(words, {0: R_MIPS_LO16}, 0x08900000)  # as before: not every jr is one
+
+
+MIXED_UNIT = _unit(TABLE_UNIT.rsplit("}\n", 1)[0].replace(
+    "L_0C000020:\n    ctx.gpr[2] = 2u;\n" + _ret(),
+    "L_0C000020:\n    ctx.gpr[25] = (aot_mem.aot_load32(ctx.gpr[2] + static_cast<std::uint32_t>(36)));\n"
+    "    jump_target = ctx.gpr[25];\n    // nop\n    local_pc = jump_target;\n"
+    "    if (++local_transfers < 2048u) { entry_id = 0u; goto LOCAL_DISPATCH; }\n    ctx.pc = jump_target;\n    return;"))
+
+
+def test_a_virtual_tail_call_beside_a_jump_table_is_a_tail_call_not_a_table_jump():
+    e = extract_function(MIXED_UNIT, 0x0C000000, 0x0C000030, tables=TABLE, outside_is_tail=True,
+                         tail_jumps=[False, True])
+    assert e.unsupported == [], e.unsupported
+    assert e.code.count("equiv: jump table") == 1          # only the real table's dispatch has the assertion
+    assert "equiv_orig_call(rt, ctx, jump_target); return;" in e.code
+    assert e.calls.count(None) == 1
+
+
+def test_without_the_kinds_the_tail_call_beside_a_table_is_read_as_a_table_jump():
+    e = extract_function(MIXED_UNIT, 0x0C000000, 0x0C000030, tables=TABLE, outside_is_tail=True)
+    assert e.code.count("equiv: jump table") == 2           # the old reading: the fault this fixes
+
+
+def test_a_jr_count_that_does_not_match_the_asm_is_unsupported():
+    e = extract_function(MIXED_UNIT, 0x0C000000, 0x0C000030, tables=TABLE, outside_is_tail=True, tail_jumps=[False])
+    assert any("register jump" in u for u in e.unsupported), e.unsupported
+    e = extract_function(MIXED_UNIT, 0x0C000000, 0x0C000030, tables=TABLE, outside_is_tail=True,
+                         tail_jumps=[False, True, True])
+    assert any("register jump" in u for u in e.unsupported), e.unsupported

@@ -182,10 +182,11 @@ def _address_is_not_a_table(instructions: list, relocs: Mapping[int, int], targe
     return registers <= INCOMING_ARGUMENTS
 
 
-def register_jumps_are_tail_calls(words: Sequence[int], relocs: Mapping[int, int], address: int) -> bool:
-    """Whether every `jr` not via $ra of the function (its words at runtime `address`, `relocs` as
-    TextImage.function gives them) jumps to a target read from memory that is not a table, or passed in by the
-    caller. Following register moves back from the `jr` along its straight-line path (no branch target in between,
+def register_jump_kinds(words: Sequence[int], relocs: Mapping[int, int], address: int) -> list[bool]:
+    """For each `jr` not via $ra of the function, in address order: whether it is a tail call (below), as opposed to a jump
+    table's or anything not shown to be one. A function can hold both (a switch and a virtual tail call, 08B114CC).
+    The function's words are at runtime `address`, `relocs` as TextImage.function gives them. A `jr` is a tail call when
+    it jumps to a target read from memory that is not a table, or passed in by the caller. Following register moves back from the `jr` along its straight-line path (no branch target in between,
     no branch-likely whose nullified delay slot could skip a write, no call while the value is in a register a call
     may change), the value must come from a `lw` whose address is built from no relocated value
     (`_address_is_not_a_table`: a vtable slot, an object's field), or reach the function's entry in a0-a3. A jump
@@ -196,13 +197,15 @@ def register_jumps_are_tail_calls(words: Sequence[int], relocs: Mapping[int, int
                     for index, word in enumerate(words)]
     targets = {instruction.getBranchVramGeneric() for instruction in instructions if instruction.isBranch()} | {
         instruction.getInstrIndexAsVram() for instruction in instructions if instruction.isJumpWithAddress()}
-    for index, instruction in enumerate(instructions):
-        if not instruction.isJrNotRa():
-            continue
-        if not (_straight_path_is_not_a_table(instructions, relocs, targets, address, index)
-                or _every_writer_is_not_a_table(instructions, relocs, targets, address, index)):
-            return False
-    return True
+    return [bool(_straight_path_is_not_a_table(instructions, relocs, targets, address, index)
+                 or _every_writer_is_not_a_table(instructions, relocs, targets, address, index))
+            for index, instruction in enumerate(instructions) if instruction.isJrNotRa()]
+
+
+def register_jumps_are_tail_calls(words: Sequence[int], relocs: Mapping[int, int], address: int) -> bool:
+    """Whether every `jr` not via $ra of the function is a tail call (`register_jump_kinds`): it jumps to a target read
+    from memory that is not a table, or passed in by the caller."""
+    return all(register_jump_kinds(words, relocs, address))
 
 
 def _is_move(instruction) -> int | None:
@@ -382,13 +385,16 @@ def _table_jump(out: list[str], register: int, tables: Mapping[int, int], start:
 
 def extract_function(unit_text: str, start: int, end: int, function_starts: frozenset[int] = frozenset(),
                      register_tail_calls: bool = False, outside_is_tail: bool = False,
-                     tables: Mapping[int, int] | None = None, later_units: Sequence[str] = ()) -> Extracted:
+                     tables: Mapping[int, int] | None = None, later_units: Sequence[str] = (),
+                     tail_jumps: Sequence[bool] | None = None) -> Extracted:
     """`function_starts` (from recomp/analysis/functions.tsv): a jump to one of them is a tail call.
     `register_tail_calls` (register_jumps_are_tail_calls on the function's asm): a `jr` not via $ra is a tail call.
     `outside_is_tail`: a jump, or the return address of a call, at an address outside [start, end) is a tail call (see
     the module doc). `tables` (address -> word, runtime addresses, from the read-only data): a `jr` through a register
     loaded from them is a jump table. `later_units`: the texts of the units that follow, for a function that runs
-    past the end of its unit."""
+    past the end of its unit. `tail_jumps` (register_jump_kinds): per `jr` not via $ra, in order, whether it is a tail
+    call; for a function that holds both those and jump tables. The recompiled code has as many such jumps as the asm,
+    else the function is unsupported."""
     lines = unit_text.split("\n")
     name = f"{start:08X}"
     try:
@@ -406,6 +412,7 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
     pending_ra: int | None = None
     jump_register: int | None = None
     falls_into: list[int] = []
+    register_jumps = 0
 
     def bad(reason: str) -> None:
         unsupported.append(f"{block:08X}: {reason}")
@@ -474,7 +481,11 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
             i += 3
             continue
         elif PC_JUMP_TARGET.match(line) and RETURN.match(following):
-            if jump_register != 31 and register_tail_calls and pending_ra is None:
+            if jump_register != 31 and pending_ra is None:
+                register_jumps += 1
+            is_tail = register_tail_calls or (tail_jumps is not None and 0 < register_jumps <= len(tail_jumps)
+                                              and tail_jumps[register_jumps - 1])
+            if jump_register != 31 and is_tail and pending_ra is None:
                 calls.append(None)
                 # A code address is word-aligned (a jr anywhere else faults); this also keeps the target off the
                 # harness's "no tail call" mark (SENTINEL_PC, 1) that the decompiled side's tail_call leaves alone.
@@ -482,7 +493,7 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
                            "equiv_orig_call(rt, ctx, jump_target); return;")
                 i += 2
                 continue
-            if jump_register != 31 and tables and pending_ra is None and \
+            if jump_register != 31 and tables and pending_ra is None and not is_tail and \
                     _table_jump(out, jump_register, tables, start, end, labels, outside_is_tail, indent, calls, bad):
                 i += 2
                 continue
@@ -542,6 +553,8 @@ def extract_function(unit_text: str, start: int, end: int, function_starts: froz
     last = next((line.strip() for line in reversed(out) if line.strip() and not line.strip().startswith("//")), "")
     if not (last == "}" or last.endswith("return;") or GOTO.match(last) or re.search(r"; goto L_[0-9A-F]{8};$", last)):
         bad("falls through the end of the function")
+    if tail_jumps is not None and register_jumps != len(tail_jumps):
+        bad(f"register jump through $?: the asm has {len(tail_jumps)} `jr` not via ra, the recompiled code {register_jumps}")
 
     spills = _spill_offsets(body)
     if spills:

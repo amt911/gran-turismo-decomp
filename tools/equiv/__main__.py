@@ -21,7 +21,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tools import equiv
-from tools.equiv.extract import extract_function, find_unit, register_jumps_are_tail_calls, registers_as_locals
+from tools.equiv.extract import extract_function, find_unit, register_jump_kinds, register_jumps_are_tail_calls, \
+    registers_as_locals
 from tools.equiv.tables import Rodata, function_tables
 from tools.equiv.harness import KINDS, ReturnKind, make_harness
 from tools.equiv.run import Verdict, check
@@ -194,6 +195,18 @@ def register_tail_calls_of(repo: Path, address: int, size: int) -> bool:
     return register_jumps_are_tail_calls(words, relocs, address)
 
 
+def tail_jumps_of(repo: Path, address: int, size: int) -> list[bool] | None:
+    """Per `jr` not via $ra of the function (register_jump_kinds), whether it is a tail call, when the function holds
+    both tail calls and other register jumps (a switch beside a virtual call, 08B114CC); else None (the all-or-nothing
+    register_tail_calls_of reading applies). Without the ELF, None."""
+    elf = repo / "extracted" / "EBOOT.elf"
+    if not elf.is_file():
+        return None
+    words, relocs = _text_image(elf).function(address - LOAD_BASE, size)
+    kinds = register_jump_kinds(words, relocs, address)
+    return kinds if any(kinds) and not all(kinds) else None
+
+
 FLOAT_USE = re.compile(r"\b(?:fpr|vfpu\w*|fcr31|float|double|float_at|put_float|psp_\w+)\b")
 
 
@@ -264,6 +277,7 @@ def build_program(address: int, repo: Path, recomp: Path, file: Path | None, sab
         return Verdict("UNKNOWN", unwind=unwind, reason=f"no generated unit holds L_{address:08X}")
     original = extract_function(unit.read_text(errors="replace"), address, end, frozenset(functions),
                                 register_tail_calls=register_tail_calls_of(repo, address, end - address),
+                                tail_jumps=tail_jumps_of(repo, address, end - address),
                                 outside_is_tail=True, tables=jump_tables_of(repo, address, end - address),
                                 later_units=later_units(recomp / "generated", unit))
     if original.unsupported:

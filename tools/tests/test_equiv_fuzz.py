@@ -211,3 +211,20 @@ def test_a_far_miss_ends_after_one_round(tmp_path, monkeypatch):
     verdict = fuzz.fuzz_function(0x08911B80, tmp_path, tmp_path, None, 1, None)
     assert verdict.verdict == "UNKNOWN" and verdict.missed_lines == [1, 2, 3]
     assert state["fuzz"] == 1
+
+
+def test_the_coverage_replay_has_a_per_input_timeout_and_a_bounded_total(tmp_path, monkeypatch):
+    """A replay of the corpus hung 20 min in a futex wait (2026-12-16): it carries libFuzzer's per-input timeout and a
+    total bound well under the old 1800 s."""
+    calls = []
+
+    def run(command, timeout, slice_name, env=None):
+        calls.append((command, timeout))
+        return ""
+
+    monkeypatch.setattr(fuzz, "_run", run)
+    with pytest.raises((ValueError, LookupError)):
+        fuzz._coverage(Path("/bin/fuzz_coverage"), tmp_path, Path("/h.cpp"), tmp_path, 0x0B050000, None)
+    replay, total = calls[0]
+    assert replay[1:3] == ["-runs=0", str(tmp_path)] and "-timeout=120" in replay
+    assert total <= 900

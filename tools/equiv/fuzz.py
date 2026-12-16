@@ -216,7 +216,9 @@ def _coverage(binary: Path, corpus: Path, harness: Path, work: Path, address: in
     """Replay the corpus on the coverage build; the original's branch counts (ValueError, LookupError if unreadable)."""
     profile = work / "coverage.profraw"
     profile.unlink(missing_ok=True)
-    _run([str(binary), "-runs=0", str(corpus)], 1800, slice_name, env={**os.environ, "LLVM_PROFILE_FILE": str(profile)})
+    # Per-input timeout as in the fuzz run, and a total well under the old 1800 s: one replay hung 20 min in a futex
+    # wait. A killed replay leaves no profile, so the verdict is UNKNOWN (coverage unreadable), never FUZZED.
+    _run([str(binary), "-runs=0", str(corpus), "-timeout=120"], 900, slice_name, env={**os.environ, "LLVM_PROFILE_FILE": str(profile)})
     merged = work / "coverage.profdata"
     _run(["llvm-profdata", "merge", "-o", str(merged), str(profile)], 600, None)
     exported = _run(["llvm-cov", "export", str(binary), f"-instr-profile={merged}", "-format=text", str(harness)],
