@@ -120,7 +120,19 @@ NEW_CONSTRUCTS = {
     "08863340": "new-functions-main-220__new_batch_main_220.cpp",
     "08B85948": "draft-a77ff304__new_batch_16.cpp",
 }
-needs_drafts = pytest.mark.skipif(not DRAFTS.is_dir(), reason="set GT_EQUIV_DRAFTS to the drafts folder")
+
+
+def _readable_dir(path: Path) -> bool:
+    """is_dir() that answers False instead of raising when a parent is unreadable: on a helper machine the default
+    drafts path sits under another user's home, and Path.is_dir() raises PermissionError there, which stopped pytest
+    collection for the whole suite (verdicts 1481, 1482 and 1484 on the tower ran no tool test)."""
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
+
+needs_drafts = pytest.mark.skipif(not _readable_dir(DRAFTS), reason="set GT_EQUIV_DRAFTS to the drafts folder")
 
 
 @needs_drafts
