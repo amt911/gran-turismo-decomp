@@ -4219,3 +4219,7 @@
 # +0x218/+0x21C, +0x2D8/+0x2DC, +0x398/+0x39C: the header counts lbu 0x8/0x9/0xA/0xB/0xC/0xF(s3) of 0x08941D74's 3 iterations (s3 advances by 0xC0 from rec+0x210); they bound loops that fill 0x268-byte state blocks,
 # a count over ~27 overwrites the table descriptor at s2+0x170 (the original then reads a float as a pointer in 0x089468C0).
 0x089426C4 reg:a1=struct:1024 field:+0x180=int:0x00020202..0x00020202 field:+0x1E0=int:0..0 field:+0x1CC=int:0x01020000..0x0102FFFF field:+0x218=int:0x02020302..0x02020302 field:+0x21C=int:0x02000202..0x02000202 field:+0x2D8=int:0x02020302..0x02020302 field:+0x2DC=int:0x02000202..0x02000202 field:+0x398=int:0x02020302..0x02020302 field:+0x39C=int:0x02000202..0x02000202
+
+# 0x08952B68: a0 is the car: lw 0x8(a0) (the constants block, bytes at +4/+0x50E/+0x508 written and its floats read), lw 0xC(a0) (the chassis, passed on) and lw 0x0(a0) (08952F58) are pointers; a1 is the 32-byte input record (read bytewise).
+# Real car object larger than 1 KiB, capped at 1024.
+0x08952B68 reg:a0=struct:1024 field:+0x0=ptr field:+0x8=ptr field:+0xC=ptr
