@@ -1920,5 +1920,3 @@
 089FB168	bounded:16/16	esbmc 8.8.0	2026-12-16
 08B5A994	bounded:8/16	esbmc 8.8.0	2026-12-16
 08B77B04	bounded:8/16	esbmc 8.8.0	2026-12-16
-08C576B4	bounded:8/16	esbmc 8.8.0	2026-12-16
-08C585C4	bounded:8/16	esbmc 8.8.0	2026-12-16

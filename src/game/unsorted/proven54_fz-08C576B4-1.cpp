@@ -111,7 +111,6 @@ void stream_insert(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 fall_through
     }
 }
 
-void func_08C576B4(Runtime &rt, AllegrexContext &ctx) { stream_insert(rt, ctx, 0x30u, 0x08C5779Cu); }
 
 // 0x0882F97C (a0 = out, a1 = argument, a2 = a selector, a3 = pointer to an object): with a2 == 1 the virtual +0x3C of the object *a3 gives
 // a handle (else -1); a temporary built at sp (0x088297A8) is looked up through 0x088294D0, 0x0885EDF8, 0x088D7794 and 0x08A97A6C, whose
@@ -126,4 +125,3 @@ void func_08C576B4(Runtime &rt, AllegrexContext &ctx) { stream_insert(rt, ctx, 0
 } // namespace gt::game
 
 #define MAIN3570(address, name) GT_DECOMP(address, gt::game::new_batch_main_3570_p54::name, gt::ReturnKind::Word)
-MAIN3570(0x08C576B4u, func_08C576B4);
