@@ -4000,6 +4000,25 @@ First results:
 
 Found: 2026-12-14 · tools/equiv/fuzz.py, tools/equiv/fuzz_include/
 
+## tools.equiv.fuzz: a tail jr beside a jump table, a hung replay, and NaN payloads that depend on the compiler (2026-12-16)
+
+- **Fault (fixed): `jr $t9` loaded from a vtable, in a function that also has a real switch (08B114CC).** The asm-side
+  test `register_jumps_are_tail_calls` is all-or-nothing, so the function counted as "has a table" and `_table_jump`
+  turned the tail `jr` into a table dispatch: every input then tripped `equiv: jump table` and a correct draft was
+  DIFFERENT after 5 s. `register_jump_kinds` now gives one answer per `jr` (in address order) and `extract_function`
+  takes it as `tail_jumps` when the function holds both; the recompiled code must have as many such jumps as the asm,
+  else the function is unsupported.
+- **Fault (fixed): the coverage replay** (`llvm -runs=0` over the corpus) ran with a 1800 s limit and without
+  `-timeout=120`; one hung 20 min in a futex wait. It now has both the flag and a 900 s bound. A killed replay leaves
+  no profile, so the verdict is UNKNOWN (coverage unreadable), never FUZZED.
+- **Not a fuzzer fault: NaN payloads (088BDEE0, 088C686C).** The recompiled original and the draft are plain host
+  `+ - *`, and x86 SSE returns the payload of the destination operand, which the compiler picks for a commutative
+  operation (a register operand beats a memory one). 088BDEE0-3 differs at `-O1` and at `-O3` (`FFFFFFFF` against
+  `FFFFFF89` in f0) and is equal at `-O0`, where the first operand is always the destination. The real build compiles
+  the generated units at `-O1` and the decompiled sources at `-O3`, so no single setting of the fuzzer is "the real
+  one", and treating payloads as equal would be more lenient. A draft cannot match by a helper: `fmul_o` and friends
+  model one operand order, the original's is the compiler's. The inputs are invented NaNs the game never produces.
+
 ## A throw's catch landing pad is not a fall-through, and tools.equiv cannot see the difference
 
 Some functions have no epilogue after a call to a throw helper (0x08B5A9FC, which allocates the exception and calls
