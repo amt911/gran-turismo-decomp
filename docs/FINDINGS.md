@@ -4018,3 +4018,32 @@ Found: 2026-12-14 · tools/equiv/fuzz.py, tools/equiv/fuzz_include/
   the generated units at `-O1` and the decompiled sources at `-O3`, so no single setting of the fuzzer is "the real
   one", and treating payloads as equal would be more lenient. A draft cannot match by a helper: `fmul_o` and friends
   model one operand order, the original's is the compiler's. The inputs are invented NaNs the game never produces.
+
+## A throw's catch landing pad is not a fall-through, and tools.equiv cannot see the difference
+
+Some functions have no epilogue after a call to a throw helper (0x08B5A9FC, which allocates the exception and calls
+0x08B62498, the throw, which calls 0x08B758A4, `_Unwind_RaiseException`). The code after their end is not the next
+function: it is the catch landing pad of the calling function (0x08C5779C for 08C576B4). The guest unwinder walks the
+guest stack by the return addresses saved in each frame, finds the call-site entry covering the `jal`, restores the
+s-registers and ra from the frame slots, and sets `ctx.pc` to the pad.
+
+The drafts that modelled this as "falls into the next function" (an extra call to the address after the end, or `ctx.pc`
+set by hand) are wrong:
+- They call the throw helper with `call`/`call_set`. Those go through `call_guest`, which sets ra to its own sentinel
+  (host/guest_call.cpp), so the throw's frame holds the sentinel. The unwinder finds no handler and runs terminate,
+  which prints through StdioForUser. That is the synthetic gate's "import replay: the decompiled run called
+  StdioForUser::0xF78BA90A, which the original's run didn't" for 08C576B4 and 08C585C4 (verdict 1486).
+- They never write the frame slots the unwinder restores from (sp+0x30..0x38 in 08C576B4).
+- The extra call runs the handler a second time.
+
+A faithful draft writes the frame slots as the original does, keeps the frame live, sets ra to the original's return
+address (the landing pad's call site) and ends with `tail_call` to the throw helper. A corrected 08C576B4 built that
+way compared equal in the synthetic gate.
+
+tools.equiv (ESBMC) and tools.equiv.fuzz both treat the call as abstract and model the continuation past the end as an
+extra call plus return (`falls_into`, tools/equiv/extract.py), so the draft and the original look identical to them;
+`__main__.py` also turns DIFFERENT into UNKNOWN for a function with `falls_into`. PROVEN or FUZZED says nothing about
+this pattern. 08B5A960, 08B5A9C8, 08B5A9FC, 08B75204, 08B6459C and 08B645B4 shipped that way (PRs #1483, #1484; the
+gate never compared them, because the original also stops when called with no handler above it) and were dropped.
+
+Found: 2026-12-16 · src/game drafts of the throw helpers and the stream-insert family, tools/equiv/extract.py
