@@ -4210,3 +4210,8 @@
 0x0886C0C4 reg:a0=struct:32 field:+0x4=ptr
 # 0x08A8E1A4: word(a0+0x50) is stored; word(a0+0x60) is a holder whose +8 is incremented.
 0x08A8E1A4 reg:a0=struct:128 field:+0x50=int:0..1000 field:+0x60=ptr
+# 0x08BC7ED8: a0 is the driver. `lw v1,0(s2); lw v0,0xC(v1); jalr` asks its vtable slot 0xC first (+0x0 is left unshaped: only a generated
+# word that aims at a table lands on real code); `lw v1,4(s2)` is the state, 0 / 0x69 / 0x9C / 0xBC / 0xCD / 0xE7 walk deep
+# lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
+# 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
+0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
