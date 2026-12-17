@@ -4277,3 +4277,7 @@
 # lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
 # 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
 0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
+# 0x08A9E8E8: a0 is the Adhoc argument stream built by 0x08AB3560 (`sw v0,0(s0)` with v0 = 0x08CD5768, the vtable whose slots 0x8/0xC/0x14/0x18/0x1C/0x24 the printf calls),
+# +0x20 the output std::string* (`lw a0,0x20(a0)` in the write slot 0x08AB3D1C), +0x24 the argument count, +0x28 the argument array, +0x2C the next index (0x08AB3620: `lw a1,0x2C(a0); lw v0,0x28(a0); slt v0,a1,0x24(a0)`).
+# a1 (the format text) cannot be shaped; the compares come from config/synth_corpus/08A9E8E8.txt.
+0x08A9E8E8 reg:a0=struct:64 field:+0x0=word:0x08CD5768 field:+0x20=ptr field:+0x24=int:0..3 field:+0x28=ptr field:+0x2C=int:0..3
