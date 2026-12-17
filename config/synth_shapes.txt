@@ -4385,3 +4385,8 @@
 # 0x08A26F3C: a0 is the timed object: its first bytes are the LwMutex work area locked by the first call (`jal 0x08B344E0`, a0 untouched: count +0x0 and owner +0x4 must be 0, +0x8 the recursive attribute 0x200),
 # `lbu s2,0x2C(s1)` (0x08A26F60) the running byte, `lbu v0,0x2D(s1)` (0x08A26F80), `lw v0,0x28(s1)` (0x08A26FE0) the attached object, `sw v1,0x34(s1)` (0x08A26FD4) the stored value.
 0x08A26F3C reg:a0=struct:64 field:+0x0=int:0..0 field:+0x4=int:0..0 field:+0x8=int:512..512 field:+0x2C=int:0..257 field:+0x28=int:0..0
+
+# 0x08A03ED8: a0 is the output vector (`swc1 f0,0x0(a0)` .. +0xC, `sw v0,0x10(a0)`, 0x08A03F10..0x08A03F20); a1 is the holder whose word +0 is the Adhoc array: `lw s0,0x0(a1)` (0x08A03F24) and its vtable slots 0x7C (count, 0x08A03F40), 0x84 (element into the
+# frame holder, 0x08A03F84) and 0x54 (the element's float, 0x08A03FAC) are called, so the vtable cannot be shaped (code addresses): the compared cases come from config/synth_corpus/08A03ED8.txt, which lays the
+# container out by hand with the real accessor functions in its vtable. The shape only gives the generated cases a plausible output block.
+0x08A03ED8 reg:a0=struct:32
