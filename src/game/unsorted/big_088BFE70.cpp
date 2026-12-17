@@ -190,12 +190,13 @@ void func_088BFE70(Runtime &rt, AllegrexContext &ctx) {
                         moved = 0u;
                     }
                 } else {
-                    // 0x088C02AC: inside the reach, or standing still; the numerator is at least 10 and the
-                    // vector only turns when the squared distance is above 4.
+                    // 0x088C02AC: inside the reach, or standing still; the numerator is the reach capped at 10
+                    // (bc1fl keeps f26 = 10 only when 10 < reach) and the vector only turns when the squared
+                    // distance is above 4.
                     if (blocker == 1u || !(4.0f < distance2)) {
                         moved = 0u;
                     } else {
-                        const float numerator = 10.0f < reach ? reach : 10.0f;
+                        const float numerator = 10.0f < reach ? 10.0f : reach;
                         const float factor = numerator / callf(rt, ctx, 0x08B49D7Cu, {}, {distance2}).f0;
                         f21 = psp_mul(rel_y, factor);
                         f20 = psp_mul(rel_x, factor);
@@ -230,7 +231,7 @@ void func_088BFE70(Runtime &rt, AllegrexContext &ctx) {
     // runs when the call at 0x088C03F0 is skipped.
     if (signed_byte(rt, holder + 3u) != 0 && moved == 0u && !(steer <= 0.0f) &&
         signed_byte(rt, inner + 0x51u) == -1) {
-        callf(rt, ctx, 0x088BC574u, {self, point, position});
+        callf(rt, ctx, 0x088BC574u, {self, point, position}, {steer});  // f12 = steer (the callee keeps it in f24)
     } else {
         put(rt, inner + 0x90u, 0u);
     }
