@@ -4235,3 +4235,9 @@
 # word +0xC is the facet table (`lw v0,0xC(v1); addu s3,v0,a0`, a0 = the facet id * 4). a1 / a2 are the iterator pairs {object, char}
 # (`lw fp,0(a1); lw s2,4(a1)`, `lw s7,0(a2); lw s4,4(a2)`), left as generated. 0x6C + 4 -> 0x70.
 0x08C637BC reg:a3=struct:0x70 field:+0x6C=ptr
+
+# 0x08BC7ED8: a0 is the driver. `lw v1,0(s2); lw v0,0xC(v1); jalr` asks its vtable slot 0xC first (+0x0 is left unshaped: only a generated
+# word that aims at a table lands on real code); `lw v1,4(s2)` is the state, 0 / 0x69 / 0x9C / 0xBC / 0xCD / 0xE7 walk deep
+# lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
+# 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
+0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
