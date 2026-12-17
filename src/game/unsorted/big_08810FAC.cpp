@@ -161,7 +161,9 @@ void func_08810FAC(Runtime &rt, AllegrexContext &ctx) {
             call_floats(rt, ctx, 0x089DAEA0u, {object, slot}, {x, 0.0f, scaled, lift});
             return scaled;
         };
-        float offset = fixed_slot(0xCu, 0.0f);
+        // The asm adds the zero register to the first width (`add.s f20, f20, f21`, f21 = 0.0f): a width of -0.0f
+        // becomes +0.0f there, and every later position starts from it (verdict 1511, save_garage scene).
+        float offset = fixed_slot(0xCu, 0.0f) + 0.0f;
         offset += fixed_slot(0xAu, offset);
         offset += fixed_slot(8u, offset);
         offset += fixed_slot(6u, offset);
