@@ -4343,6 +4343,16 @@
 # `lw s0,0x1C(s3)` at 0x088C0524 and `lw 0x4(s4)` (= a0+0x8) at 0x088BFEC0 are dereferenced, so they are pointers. +0xC, +0x18 and the
 # 0..3 word at +0x10 are not read directly here (callees get a0); they are kept as the draft's guess. The compares come from config/synth_corpus/088BFE70.txt.
 0x088BFE70 reg:a0=struct:64 field:+0x8=ptr field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x08A9E8E8: a0 is the Adhoc argument stream built by 0x08AB3560 (`sw v0,0(s0)` with v0 = 0x08CD5768, the vtable whose slots 0x8/0xC/0x14/0x18/0x1C/0x24 the printf calls),
+# +0x20 the output std::string* (`lw a0,0x20(a0)` in the write slot 0x08AB3D1C), +0x24 the argument count, +0x28 the argument array, +0x2C the next index (0x08AB3620: `lw a1,0x2C(a0); lw v0,0x28(a0); slt v0,a1,0x24(a0)`).
+# a1 (the format text) cannot be shaped; the compares come from config/synth_corpus/08A9E8E8.txt.
+0x08A9E8E8 reg:a0=struct:64 field:+0x0=word:0x08CD5768 field:+0x20=ptr field:+0x24=int:0..3 field:+0x28=ptr field:+0x2C=int:0..3
+# 0x08914268: the first call (0x08B344E0 = sceKernelLockLwMutex(a0, 1, 0)) takes the LwMutex work area at the start of a0: count +0x0 and owner
+# +0x4 must be 0 and +0x8 carries the recursive attribute (0x200) the init path's second lock needs, else the original "contends" (not comparable).
+# +0xD4/+0xDC.. are child objects asked through their vtables (slots 0x30..0x54), +0x2D/+0x2E/+0x2F/+0x30 are bytes the body switches on.
+# Generated a1 (the helper: `lw a0,0(a0)` is its matrix stack) and a2 (the owner, 22 vtable slots) never form a valid pair, so the compared
+# cases are the hand-built recipes of config/synth_corpus/08914268.txt; this line only keeps the work area valid for the generated ones.
+0x08914268 reg:a0=struct:512 field:+0x0=int:0..0 field:+0x4=int:0..0 field:+0x8=int:512..512 field:+0xC=int:0..0 field:+0x10=int:0..0
 # 0x08AF3870: a0 is the output object: lwc1 4/8/0xC/0x10(a0) (the two axes' bounds, 0x08AF3C60 / 0x08AF3B34), and the matrices are written at a0+0x20 (0x08AF3DE8) and a0+0x60 (0x08AF3DDC); real object >= 0x70, 0x80 used.
 0x08AF3870 reg:a0=struct:128
 # 0x088C8AE8: a0 is the curve object: lw a0,0x4(a0) is the provider owner passed to 0x088D2C30 / 0x088D32E0 (0x088C8B48), the vertex table is at +0x250 (12-byte entries, 0x088C8E54) and the counters at +0xAC4/+0xAC8/+0xACC; real object > 0xAD0, capped at 1024.
@@ -4362,3 +4372,7 @@
 # when the output pointer reaches `lw t4,0x1C(a0)`); +4 bit buffer, +8 / +0xC input and its end (`lhu v0,0(t2)`), +0x10 window, +0x18 / +0x1C output, +0x20 count, +0x22 position. a1 / a2 are the code tables read as 4-byte entries (`lb 2(v0)`, `lhu 0(v0)`, `lbu 3(v0)`).
 # The compared cases come from config/synth_corpus/08B2531C.txt (hand-built tables and byte streams); the shape only gives the generated cases a vtable and plausible pointers.
 0x08B2531C reg:a0=struct:64 field:+0x0=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x18=ptr field:+0x1C=ptr
+# 0x089D1908: a0 is the list object. `lw v0,0x178(a0)` picks the row group (0x160 + 12*index: begin/end words, `lw a1,0(a0); lw v0,4(a0); subu; sra 2` at 0x089CDFDC = the row count),
+# +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
+# Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
+0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
