@@ -4246,3 +4246,7 @@
 # (the real ones are 0x08AE3078/0x08AE3094/0x08AE30A8, which read +0x40 start, +0x44 length, +0x48 cursor of the object); +0x10 the owner (`lw v1,0x10(s3)`, 0x08AE54A8, case 0xF9). A function
 # slot cannot be a code address in the shape language, so the compared cases come from config/synth_corpus/08AE4BB0.txt, which lays the object and its byte stream out by hand.
 0x08AE4BB0 reg:a1=struct:128 field:+0x10=ptr field:+0x40=ptr field:+0x48=ptr
+
+# 0x088F4C70: a0 is the draw-list owner (`lw v1,0x10(a0)`, 3 = nothing to do; `lw v0,8(a0)` the command buffer, whose +0x404 counts the used words); a1 is the scene
+# (camera): 0x08955334 `lw v0,8(a1); lwc1 f0,0x714(v0)`, 0x089551E0 `lw v0,0x14(a1); lwc1 0x14(v0)`. a2 (selector) and a3 (list holder, `lw v0,0(a3); lw v0,0x4C(v0); lw v3,0x10(v0)`) come from the generator.
+0x088F4C70 reg:a1=struct:64 field:+0x8=ptr field:+0x14=ptr
