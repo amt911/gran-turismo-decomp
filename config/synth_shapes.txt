@@ -4264,6 +4264,20 @@
 # word +0xC is the facet table (`lw v0,0xC(v1); addu s3,v0,a0`, a0 = the facet id * 4). a1 / a2 are the iterator pairs {object, char}
 # (`lw fp,0(a1); lw s2,4(a1)`, `lw s7,0(a2); lw s4,4(a2)`), left as generated. 0x6C + 4 -> 0x70.
 0x08C637BC reg:a3=struct:0x70 field:+0x6C=ptr
+# 0x08BD8780: a0 is the 0x16C-byte state object: `lw v1,4(s2)` is the state word (0x08BD87D4: 0 / 0xF5 / 0x144 dispatch, else it returns), +0x8 is the owner (`lw v0,0xA8(v0)` at 0x08BD8BB8), +0x20/+0x24 the
+# shared_ptr copied into sp+0x44 (0x08BD7828 reads +0x24). The vtable word (+0, slot 3 called at 0x08BD87C8) is left to the generator: only a table pointer (10 % of the words) makes it a callable vtable.
+# The paths the state words select are covered by config/synth_corpus/08BD8780.txt.
+0x08BD8780 reg:a0=struct:0x170 field:+0x8=ptr field:+0x20=ptr field:+0x24=ptr
+# 0x08B6C518: a0 = x, `lw a0,0(s3); lw a1,4(s3)` (0x08B6C664) = nx doubles of 8 bytes (nx = a3 up to 3 in the corpus; the draft's 256-byte slot keeps a wild nx inside the arena), a1 = y only stored
+# (`sw a2,0(v0)` 0x08B6CD90), t1 = ipio2 read as words (`lw a0,0(s0)` 0x08B6C600). a2/a3/t0 are plain ints (e0, nx, prec), which the shape language cannot bound: the cases that
+# reach the kernel are in config/synth_corpus/08B6C518.txt.
+0x08B6C518 reg:a0=struct:256
+# 0x08C6D2A8: a3 = the ios_base (`lw v1,0x6C(s1)` 0x08C6D2FC = the registry whose +0xC table holds the facet cache, `lw v0,0xC(s1)` 0x08C6D330 = the format flags, masked with 0x4A).
+# a1/a2 (the iterator pairs, `lw s2,0(a1); lw s4,4(a1)` 0x08C6D2F0) and t0/t1 (iostate, destination) are single registers each; the cases that reach the digit loop are in config/synth_corpus/08C6D2A8.txt.
+0x08C6D2A8 reg:a3=struct:0x80 field:+0x6C=ptr field:+0xC=int:0..0x4A
+# 0x08AA7464: a2 = the holder (`lw s0,0(a2)` 0x08AA749C = the container object, whose vtable slot 0x7C answers the element count, `lw v1,0(s0); lw v0,0x7C(v1); jalr v0` 0x08AA74BC..74C8).
+# a1 = the pointer to the format text pointer (`lw s4,0(a1)` 0x08AA74AC, then `lb a2,0(s4)`): a second register, so the cases that read a real text are in config/synth_corpus/08AA7464.txt.
+0x08AA7464 reg:a2=struct:16 field:+0=ptr
 
 # 0x0893F088: a0 is the car's steering helper: `lw s0,0x8(a0)` is the car object (fields up to 0x778+0xC read and written: 0x5EC, 0x5F8, 0x5FC.., 0x778 block) and
 # `lw v0,0xC(a0)` the owner (0x23E half, 0x270 config block, 0x282 class byte); both are pointers, everything else is read through them. a0 itself goes to 0x0895549C / 0x0893ECC4 / 0x089491A0.
