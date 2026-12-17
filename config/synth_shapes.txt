@@ -4291,6 +4291,13 @@
 # lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
 # 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
 0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
+# 0x08BD0C84: a0 = this, a state-machine object: `lw v1,0x0(s2); lw v0,0xC(v1); jalr` steps through its vtable (slot 3), `lw v1,0x4(s2)` is the
+# state word, `lw v0,0x8(s2); lw v1,0xA8(v0)` the owner's busy flag, `lw a0,0x38(s2); addiu a0,0x10; jal 0x089624EC` the holder record, `lw s5,0x18(s2)`
+# the pending request (state 0x69), and +0x80/+0x84/+0x88/+0x8C/+0x94/+0x98/+0x9C/+0xA0 the shared pointers it fills; real object at least 0xA4 bytes.
+0x08BD0C84 reg:a0=struct:176 field:+0x0=ptr field:+0x8=ptr field:+0x18=ptr field:+0x38=ptr field:+0x88=ptr
+# 0x08C61C54: twin of 0x08C637BC (same instructions): a3 is the parse context, `addiu s1,a3,0x6C` (0x08C61C5C) and `lw v1,0x6C(v0)` with v0 = a3 (0x08C61CC8)
+# read the locale at +0x6C, whose word +0xC is the facet table (`lw v0,0xC(v1); addu s3,v0,a0`, a0 = the facet id * 4). 0x6C + 4 -> 0x70.
+0x08C61C54 reg:a3=struct:0x70 field:+0x6C=ptr
 
 # 0x08AE4BB0: a1 is the SESQ message object, a byte stream with inline function slots (`lw v0,0x34(s3); jalr v0` at 0x08AE4BEC, `0x38(s3)` at 0x08AE4C0C): +0x2C peek, +0x34 next, +0x38 remaining
 # (the real ones are 0x08AE3078/0x08AE3094/0x08AE30A8, which read +0x40 start, +0x44 length, +0x48 cursor of the object); +0x10 the owner (`lw v1,0x10(s3)`, 0x08AE54A8, case 0xF9). A function
