@@ -4395,3 +4395,7 @@
 # a1 is the out holder whose word (`lw s0,0(s3)`, 0x0897B650) is the acceptor object asked through its vtable slot 0x110. The nodes are freed (0x08A5BC54) and the acceptor's vtable holds a code address, so the compared cases
 # come from config/synth_corpus/0897B5C0.txt (hand-built list); the shape keeps the work area valid for the generated ones.
 0x0897B5C0 reg:a0=struct:64 field:+0x20=int:0..0 field:+0x24=int:0..0 field:+0x28=int:512..512
+
+# 0x08C4EB54 (twin of the 0x08B948FC family, see above): a0 is the tree header, `lw s2,0x8(a0)` the root (0x08C4EB88) and `lw v0,0xC(s5)` the leftmost
+# sentinel the descent's anchor is compared with (0x08C4EBF8); a1 is the key holder, `lw s3,0x0(a1)` the key text whose length sits at text - 0xC (0x08C4EB98).
+0x08C4EB54 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
