@@ -1,0 +1,3 @@
+# layout 1
+# 0x08AAA2C0: hand-built case (arena offsets): a0 = the registry object 0x100 with both maps empty (the leftmost word of the map at +8 points at its own header a0+0xC, the roots are zero) and an empty vector at +0x38.
+08AAA2C0 0 1 reg:0=arena:0x100 word:0x108=imm:0 word:0x114=arena:0x10C word:0x110=imm:0 word:0x128=imm:0 word:0x12C=arena:0x124 word:0x138=imm:0 word:0x13C=imm:0 word:0x140=imm:0
