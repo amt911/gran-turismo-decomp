@@ -4277,3 +4277,7 @@
 # lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
 # 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
 0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
+# 0x08BD0C84: a0 = this, a state-machine object: `lw v1,0x0(s2); lw v0,0xC(v1); jalr` steps through its vtable (slot 3), `lw v1,0x4(s2)` is the
+# state word, `lw v0,0x8(s2); lw v1,0xA8(v0)` the owner's busy flag, `lw a0,0x38(s2); addiu a0,0x10; jal 0x089624EC` the holder record, `lw s5,0x18(s2)`
+# the pending request (state 0x69), and +0x80/+0x84/+0x88/+0x8C/+0x94/+0x98/+0x9C/+0xA0 the shared pointers it fills; real object at least 0xA4 bytes.
+0x08BD0C84 reg:a0=struct:176 field:+0x0=ptr field:+0x8=ptr field:+0x18=ptr field:+0x38=ptr field:+0x88=ptr
