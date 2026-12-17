@@ -4371,3 +4371,6 @@
 # 0x0895BD2C: a0 is the car's steering helper (same layout as 0x0893F088): `lw s1,8(a0)` is the car object (floats +0x530/+0x534/+0x590/+0x5E8/+0x5F0, bytes +0x5F8/+0x5F9/+0x512), `lw v0,0xC(a0)` the owner whose config block at +0x270 is read
 # (byte +0x10, half +0x48, floats +0x58+4k); a0 itself goes to 0x0895549C / 0x089491A0. The corpus (config/synth_corpus/0895BD2C.txt) fills the fields.
 0x0895BD2C reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+# 0x08A38D28: a0 is a rate-tracker object read and written through floats at +0x14/+0x18/+0x20/+0x2C/+0x30/+0x40, clock words +0x38/+0x3C/+0x48/+0x4C, 32 samples from +0x50 and an index at +0xD0 (`sw zero,0xD0(s0)`), so 0xD4 bytes; f12 (the limit) is a float argument.
+# The corpus (config/synth_corpus/08A38D28.txt) lays out the floats and clock words so the sampling and averaging paths run.
+0x08A38D28 reg:a0=struct:256
