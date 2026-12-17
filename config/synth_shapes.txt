@@ -4399,3 +4399,18 @@
 # +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
 # Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
 0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
+# 0x08C51058: ordered-tree find. `lw a2,8(a0)` is the root node (a0+4 the header), each node is read at +8/+0xC (children), +0x10 (flag byte), +0x14 (text ptr, loaded as `lw` from 0x14) and +0x18 (length); a1 is the key {+0 flag byte, +4 text ptr, +8 length} read the same way (`lbu 0(a1)`, `lw 4(a1)`, `lw 8(a1)` via a1+4).
+# The hand-built corpus (config/synth_corpus/08C51058.txt) lays out the nodes, key and texts (a1 = key {+0 flag, +4 text ptr, +8 length}); one reg per shape line, so the shape only keeps a0 valid.
+0x08C51058 reg:a0=struct:16 field:+0x8=ptr
+# 0x08B26EB8: a0 is a pool of 16-byte nodes indexed by `sll v0,idx,4; addu s6,v0` (weight word +0, halves at +4/+6/+8/+0xA/+0xC/+0xE); a1 is the symbol count, a2 the maximum code length.
+# The hand-built corpus (config/synth_corpus/08B26EB8.txt) lays out the leaves; the shape only keeps a0 a valid 1 KiB block.
+0x08B26EB8 reg:a0=struct:1024
+# 0x0895BD2C: a0 is the car's steering helper (same layout as 0x0893F088): `lw s1,8(a0)` is the car object (floats +0x530/+0x534/+0x590/+0x5E8/+0x5F0, bytes +0x5F8/+0x5F9/+0x512), `lw v0,0xC(a0)` the owner whose config block at +0x270 is read
+# (byte +0x10, half +0x48, floats +0x58+4k); a0 itself goes to 0x0895549C / 0x089491A0. The corpus (config/synth_corpus/0895BD2C.txt) fills the fields.
+0x0895BD2C reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+# 0x08A38D28: a0 is a rate-tracker object read and written through floats at +0x14/+0x18/+0x20/+0x2C/+0x30/+0x40, clock words +0x38/+0x3C/+0x48/+0x4C, 32 samples from +0x50 and an index at +0xD0 (`sw zero,0xD0(s0)`), so 0xD4 bytes; f12 (the limit) is a float argument.
+# The corpus (config/synth_corpus/08A38D28.txt) lays out the floats and clock words so the sampling and averaging paths run.
+0x08A38D28 reg:a0=struct:256
+# 0x08C2B7F0: a0 is a vector {+0 begin, +4 end, +8 capacity end} of 12-byte elements ({+0 handle, +4 word, +8 handle}, `addiu s0,s0,0xC`, `lw v0,8(a0)` against `lw s0,4(a0)`); a1 the insert position inside it, a2 the value element (`lw v0,0(a1)` in 0x08A6972C).
+# Only the hand-built corpus (config/synth_corpus/08C2B7F0.txt) lays the elements and the counter words their handles point to; the shape keeps a0 a valid block with its three pointers.
+0x08C2B7F0 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr
