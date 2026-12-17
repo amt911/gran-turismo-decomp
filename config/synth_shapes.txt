@@ -4320,3 +4320,5 @@
 # `lw s0,0x1C(s3)` at 0x088C0524 and `lw 0x4(s4)` (= a0+0x8) at 0x088BFEC0 are dereferenced, so they are pointers. +0xC, +0x18 and the
 # 0..3 word at +0x10 are not read directly here (callees get a0); they are kept as the draft's guess. The compares come from config/synth_corpus/088BFE70.txt.
 0x088BFE70 reg:a0=struct:64 field:+0x8=ptr field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x08AF3870: a0 is the output object: lwc1 4/8/0xC/0x10(a0) (the two axes' bounds, 0x08AF3C60 / 0x08AF3B34), and the matrices are written at a0+0x20 (0x08AF3DE8) and a0+0x60 (0x08AF3DDC); real object >= 0x70, 0x80 used.
+0x08AF3870 reg:a0=struct:128
