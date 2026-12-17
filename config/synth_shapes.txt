@@ -4385,3 +4385,7 @@
 # 0x088E9838: a0 is the state object: `lw a0,0xC0(a0)` in 0x088DA788 is the record table (record = table + 0x30 + 0x2F8 * index, floats / words at +0 / +0x14 / +0x18 / +0x50), `addiu s3,s1,4; lw v1,0(a0)` (0x088D4C9C / 0x088D4E84..4F64) the config block whose bytes +0x4C / +0x6E..+0x74 give the limits,
 # `lw a0,0x14(a0)` (0x088DB5C4) the path holder, `lw a0,0x148(s1); lw v1,0(a0); lw v0,0x74(v1); jalr` (0x088E9A0C) the listener. a1 / a2 are the record indices, which the shape language cannot keep small (0x2F8 * a random pointer leaves the arena): the hand-built cases are in config/synth_corpus/088E9838.txt.
 0x088E9838 reg:a0=struct:0x160 field:+0x4=ptr field:+0x14=ptr field:+0xC0=ptr field:+0x148=ptr
+# 0x089D1908: a0 is the list object. `lw v0,0x178(a0)` picks the row group (0x160 + 12*index: begin/end words, `lw a1,0(a0); lw v0,4(a0); subu; sra 2` at 0x089CDFDC = the row count),
+# +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
+# Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
+0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
