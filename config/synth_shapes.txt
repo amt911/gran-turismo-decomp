@@ -4239,3 +4239,7 @@
 # shared_ptr copied into sp+0x44 (0x08BD7828 reads +0x24). The vtable word (+0, slot 3 called at 0x08BD87C8) is left to the generator: only a table pointer (10 % of the words) makes it a callable vtable.
 # The paths the state words select are covered by config/synth_corpus/08BD8780.txt.
 0x08BD8780 reg:a0=struct:0x170 field:+0x8=ptr field:+0x20=ptr field:+0x24=ptr
+# 0x089D1908: a0 is the list object. `lw v0,0x178(a0)` picks the row group (0x160 + 12*index: begin/end words, `lw a1,0(a0); lw v0,4(a0); subu; sra 2` at 0x089CDFDC = the row count),
+# +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
+# Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
+0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
