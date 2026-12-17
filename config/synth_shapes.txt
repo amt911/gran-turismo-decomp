@@ -4264,6 +4264,20 @@
 # word +0xC is the facet table (`lw v0,0xC(v1); addu s3,v0,a0`, a0 = the facet id * 4). a1 / a2 are the iterator pairs {object, char}
 # (`lw fp,0(a1); lw s2,4(a1)`, `lw s7,0(a2); lw s4,4(a2)`), left as generated. 0x6C + 4 -> 0x70.
 0x08C637BC reg:a3=struct:0x70 field:+0x6C=ptr
+# 0x08BD8780: a0 is the 0x16C-byte state object: `lw v1,4(s2)` is the state word (0x08BD87D4: 0 / 0xF5 / 0x144 dispatch, else it returns), +0x8 is the owner (`lw v0,0xA8(v0)` at 0x08BD8BB8), +0x20/+0x24 the
+# shared_ptr copied into sp+0x44 (0x08BD7828 reads +0x24). The vtable word (+0, slot 3 called at 0x08BD87C8) is left to the generator: only a table pointer (10 % of the words) makes it a callable vtable.
+# The paths the state words select are covered by config/synth_corpus/08BD8780.txt.
+0x08BD8780 reg:a0=struct:0x170 field:+0x8=ptr field:+0x20=ptr field:+0x24=ptr
+# 0x08B6C518: a0 = x, `lw a0,0(s3); lw a1,4(s3)` (0x08B6C664) = nx doubles of 8 bytes (nx = a3 up to 3 in the corpus; the draft's 256-byte slot keeps a wild nx inside the arena), a1 = y only stored
+# (`sw a2,0(v0)` 0x08B6CD90), t1 = ipio2 read as words (`lw a0,0(s0)` 0x08B6C600). a2/a3/t0 are plain ints (e0, nx, prec), which the shape language cannot bound: the cases that
+# reach the kernel are in config/synth_corpus/08B6C518.txt.
+0x08B6C518 reg:a0=struct:256
+# 0x08C6D2A8: a3 = the ios_base (`lw v1,0x6C(s1)` 0x08C6D2FC = the registry whose +0xC table holds the facet cache, `lw v0,0xC(s1)` 0x08C6D330 = the format flags, masked with 0x4A).
+# a1/a2 (the iterator pairs, `lw s2,0(a1); lw s4,4(a1)` 0x08C6D2F0) and t0/t1 (iostate, destination) are single registers each; the cases that reach the digit loop are in config/synth_corpus/08C6D2A8.txt.
+0x08C6D2A8 reg:a3=struct:0x80 field:+0x6C=ptr field:+0xC=int:0..0x4A
+# 0x08AA7464: a2 = the holder (`lw s0,0(a2)` 0x08AA749C = the container object, whose vtable slot 0x7C answers the element count, `lw v1,0(s0); lw v0,0x7C(v1); jalr v0` 0x08AA74BC..74C8).
+# a1 = the pointer to the format text pointer (`lw s4,0(a1)` 0x08AA74AC, then `lb a2,0(s4)`): a second register, so the cases that read a real text are in config/synth_corpus/08AA7464.txt.
+0x08AA7464 reg:a2=struct:16 field:+0=ptr
 
 # 0x0893F088: a0 is the car's steering helper: `lw s0,0x8(a0)` is the car object (fields up to 0x778+0xC read and written: 0x5EC, 0x5F8, 0x5FC.., 0x778 block) and
 # `lw v0,0xC(a0)` the owner (0x23E half, 0x270 config block, 0x282 class byte); both are pointers, everything else is read through them. a0 itself goes to 0x0895549C / 0x0893ECC4 / 0x089491A0.
@@ -4281,3 +4295,25 @@
 # +0x20 the output std::string* (`lw a0,0x20(a0)` in the write slot 0x08AB3D1C), +0x24 the argument count, +0x28 the argument array, +0x2C the next index (0x08AB3620: `lw a1,0x2C(a0); lw v0,0x28(a0); slt v0,a1,0x24(a0)`).
 # a1 (the format text) cannot be shaped; the compares come from config/synth_corpus/08A9E8E8.txt.
 0x08A9E8E8 reg:a0=struct:64 field:+0x0=word:0x08CD5768 field:+0x20=ptr field:+0x24=int:0..3 field:+0x28=ptr field:+0x2C=int:0..3
+
+# 0x08AE4BB0: a1 is the SESQ message object, a byte stream with inline function slots (`lw v0,0x34(s3); jalr v0` at 0x08AE4BEC, `0x38(s3)` at 0x08AE4C0C): +0x2C peek, +0x34 next, +0x38 remaining
+# (the real ones are 0x08AE3078/0x08AE3094/0x08AE30A8, which read +0x40 start, +0x44 length, +0x48 cursor of the object); +0x10 the owner (`lw v1,0x10(s3)`, 0x08AE54A8, case 0xF9). A function
+# slot cannot be a code address in the shape language, so the compared cases come from config/synth_corpus/08AE4BB0.txt, which lays the object and its byte stream out by hand.
+0x08AE4BB0 reg:a1=struct:128 field:+0x10=ptr field:+0x40=ptr field:+0x48=ptr
+
+# 0x088F4C70: a0 is the draw-list owner (`lw v1,0x10(a0)`, 3 = nothing to do; `lw v0,8(a0)` the command buffer, whose +0x404 counts the used words); a1 is the scene
+# (camera): 0x08955334 `lw v0,8(a1); lwc1 f0,0x714(v0)`, 0x089551E0 `lw v0,0x14(a1); lwc1 0x14(v0)`. a2 (selector) and a3 (list holder, `lw v0,0(a3); lw v0,0x4C(v0); lw v3,0x10(v0)`) come from the generator.
+0x088F4C70 reg:a1=struct:64 field:+0x8=ptr field:+0x14=ptr
+
+# 0x08AAA2C0: a0 is the registry object; func_08AA97D4 (called first) resets the map at +8 (`lw v0,0xC(s2)` = word(a0+0x14) is its leftmost node, equal to a0+0xC when empty; `lw a1,8(s2)` the root), the map at +0x20 (root `lw a1,8(s0)`)
+# and the vector {begin, end, capacity} at +0x38/+0x3C/+0x40. A shape cannot say "points at the object itself", so the empty-map layout (+0x14 = a0 + 0xC) is in config/synth_corpus/08AAA2C0.txt;
+# the roots and the vector words are zero here.
+0x08AAA2C0 reg:a0=struct:0x60 field:+0x8=int:0..0 field:+0x28=int:0..0 field:+0x38=int:0..0 field:+0x3C=int:0..0 field:+0x40=int:0..0
+
+# 0x08B6D6B4: a0 = the input floats (`lwc1 ... (a0 + 4k)` for k < count, int-valued), a1 = the output floats (written at +0/+4/+8 by the precision), a3 = the count, t0 = the precision (index of the table at 0x08C9664C), t1 = the digit table
+# (`lw (t1 + 4(index + j))`). One shape register only: a0 as the float block; the count, precision and digit table need the hand-built cases of config/synth_corpus/08B6D6B4.txt.
+0x08B6D6B4 reg:a0=struct:16
+# 0x088BFE70: a0 is the steering state (s3 = a0, s4 = a0 + 4): `lw s1,0x24(a0)` at 0x088BFEC4, `lw v0,0x14(s3)` at 0x088BFF34,
+# `lw s0,0x1C(s3)` at 0x088C0524 and `lw 0x4(s4)` (= a0+0x8) at 0x088BFEC0 are dereferenced, so they are pointers. +0xC, +0x18 and the
+# 0..3 word at +0x10 are not read directly here (callees get a0); they are kept as the draft's guess. The compares come from config/synth_corpus/088BFE70.txt.
+0x088BFE70 reg:a0=struct:64 field:+0x8=ptr field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
