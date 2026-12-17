@@ -4243,3 +4243,7 @@
 # +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
 # Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
 0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
+# 0x08B6C518: a0 = x, `lw a0,0(s3); lw a1,4(s3)` (0x08B6C664) = nx doubles of 8 bytes (nx = a3 up to 3 in the corpus; the draft's 256-byte slot keeps a wild nx inside the arena), a1 = y only stored
+# (`sw a2,0(v0)` 0x08B6CD90), t1 = ipio2 read as words (`lw a0,0(s0)` 0x08B6C600). a2/a3/t0 are plain ints (e0, nx, prec), which the shape language cannot bound: the cases that
+# reach the kernel are in config/synth_corpus/08B6C518.txt.
+0x08B6C518 reg:a0=struct:256
