@@ -4320,3 +4320,16 @@
 # `lw s0,0x1C(s3)` at 0x088C0524 and `lw 0x4(s4)` (= a0+0x8) at 0x088BFEC0 are dereferenced, so they are pointers. +0xC, +0x18 and the
 # 0..3 word at +0x10 are not read directly here (callees get a0); they are kept as the draft's guess. The compares come from config/synth_corpus/088BFE70.txt.
 0x088BFE70 reg:a0=struct:64 field:+0x8=ptr field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x08913570: a0 = the 0x900-byte object being destroyed. Each member is released through `lw s0,OFF(s1/s4); beqz s0; ll/sc count at s0+4; lw v1,0(s0); lw v0,8(v1); jalr`
+# (0x089135B0 +0x34, 0x08913618 +0x2C, 0x08913680 +0x1C, 0x089136E8 +0xC of each 0x40-byte element at +0x800..+0x8C0; 0x08913758 +0x110, +0x108, +0x100, +0xF8, +0xF0,
+# +0xE8, +0xE0, +0xD8, then +0x40 and +0x38): the pointers are kept to pointers. The shape language caps a struct at 1024 bytes, so the four elements at +0x800.. read the
+# `0x08B344E0` (called first, and again by 0x08912F40 inside 0x0891352C) is sceKernelLockLwMutex on a0 + 0 (unlocked = held word 0, owner 0; the second lock needs the recursive attribute 0x200 at +8), and `lbu v0,0x28(s2)` (0x08912F64) gates the release of 0x08912F40. The elements read the
+# neighbouring arena words (pointer-closed: pointers, zero, small ints); the hand-built config/synth_corpus/08913570.txt lays them out.
+0x08913570 reg:a0=struct:0x120 field:+0x0=int:0..0 field:+0x4=int:0..0 field:+0x8=int:512..512 field:+0x28=int:0..1 field:+0x38=ptr field:+0x40=ptr field:+0xD8=ptr field:+0xE0=ptr field:+0xE8=ptr field:+0xF0=ptr field:+0xF8=ptr field:+0x100=ptr field:+0x108=ptr field:+0x110=ptr
+# 0x08997034: a1 = the item holder: `lw v0,0(a1)` (0x08997068) is the container, whose vtable slot 0x7C answers the count (0x08997080) and 0x84 / 0x54 build and read the items; a0 = the stage owner
+# (`lw v0,0x12C(v1)`, 0x089975BC; the stage arrays at +0x150 + 12 * bit and the floats at +0x170). The compared cases come from config/synth_corpus/08997034.txt (real accessor functions in the vtable).
+0x08997034 reg:a1=struct:16 field:+0x0=ptr
+# 0x08B2531C: a0 = the stream object: `lw v1,0(s2); lw v0,8(v1); jalr` (0x08B253E8..0x08B25410: slot 2 refills the input when `bne t2,t5` finds the input pointer at its end) and `lw v0,0xC(v1)` (0x08B25544: slot 3 flushes the output
+# when the output pointer reaches `lw t4,0x1C(a0)`); +4 bit buffer, +8 / +0xC input and its end (`lhu v0,0(t2)`), +0x10 window, +0x18 / +0x1C output, +0x20 count, +0x22 position. a1 / a2 are the code tables read as 4-byte entries (`lb 2(v0)`, `lhu 0(v0)`, `lbu 3(v0)`).
+# The compared cases come from config/synth_corpus/08B2531C.txt (hand-built tables and byte streams); the shape only gives the generated cases a vtable and plausible pointers.
+0x08B2531C reg:a0=struct:64 field:+0x0=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x18=ptr field:+0x1C=ptr
