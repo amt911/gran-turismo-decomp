@@ -4376,3 +4376,7 @@
 # +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
 # Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
 0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
+
+# 0x08909038: a0 is the convex mesh: `lhu a3,0x4(a0)` the face count (0x08909074), `lw v1,0x24(s1)` the 16-byte face table (0x0890909C: `sll a0,s3,4; addu a0,a0,v1`), `lw a1,0x1C(s1)` the plane table
+# (0x089090A4: the face's first half `lhu v0,0(a0)` indexes it at 16 bytes per plane; x/y/z at +0/+4/+8, offset at +0xC); a1 (the query point, 3 floats at +0/+4/+8, 0x089090B0..0x089090D4) stays generated.
+0x08909038 reg:a0=struct:64 field:+0x4=int:0..3 field:+0x1C=ptr field:+0x24=ptr
