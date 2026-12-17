@@ -4326,3 +4326,6 @@
 # `0x08B344E0` (called first, and again by 0x08912F40 inside 0x0891352C) is sceKernelLockLwMutex on a0 + 0 (unlocked = held word 0, owner 0; the second lock needs the recursive attribute 0x200 at +8), and `lbu v0,0x28(s2)` (0x08912F64) gates the release of 0x08912F40. The elements read the
 # neighbouring arena words (pointer-closed: pointers, zero, small ints); the hand-built config/synth_corpus/08913570.txt lays them out.
 0x08913570 reg:a0=struct:0x120 field:+0x0=int:0..0 field:+0x4=int:0..0 field:+0x8=int:512..512 field:+0x28=int:0..1 field:+0x38=ptr field:+0x40=ptr field:+0xD8=ptr field:+0xE0=ptr field:+0xE8=ptr field:+0xF0=ptr field:+0xF8=ptr field:+0x100=ptr field:+0x108=ptr field:+0x110=ptr
+# 0x08997034: a1 = the item holder: `lw v0,0(a1)` (0x08997068) is the container, whose vtable slot 0x7C answers the count (0x08997080) and 0x84 / 0x54 build and read the items; a0 = the stage owner
+# (`lw v0,0x12C(v1)`, 0x089975BC; the stage arrays at +0x150 + 12 * bit and the floats at +0x170). The compared cases come from config/synth_corpus/08997034.txt (real accessor functions in the vtable).
+0x08997034 reg:a1=struct:16 field:+0x0=ptr
