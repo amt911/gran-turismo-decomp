@@ -4399,3 +4399,7 @@
 # +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
 # Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
 0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
+
+# 0x08AB0588: a0 = the owner, `lhu s2,0x14(a0)` (0x08AB05A4) the count multiplied by the virtual's result (mult s2,v0 0x08AB05CC); a3 = the holder, `lw s0,0(a3)` (0x08AB0590) the value object whose vtable slot 0x48 is called (0x08AB05C0..C4); a1 = the result holder (compared with sp, then passed to 0x08A5BAD8).
+# One reg per shape line: a3's object / vtable (code address 0x08A5BB7C as the virtual) is laid out by hand in config/synth_corpus/08AB0588.txt, which is what the compared cases come from.
+0x08AB0588 reg:a0=struct:32 field:+0x14=int:0..8
