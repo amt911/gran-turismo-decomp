@@ -4324,3 +4324,5 @@
 0x08AF3870 reg:a0=struct:128
 # 0x088C8AE8: a0 is the curve object: lw a0,0x4(a0) is the provider owner passed to 0x088D2C30 / 0x088D32E0 (0x088C8B48), the vertex table is at +0x250 (12-byte entries, 0x088C8E54) and the counters at +0xAC4/+0xAC8/+0xACC; real object > 0xAD0, capped at 1024.
 0x088C8AE8 reg:a0=struct:1024 field:+0x4=ptr
+# 0x088CAC4C: a0 is the curve object: lw a0,0xC(a0) is the provider whose vtable slot 0x18 answers the mode queries (0x088CAC98), +0x30/+0x34 hold the sample pair (0x088CAD34), +0x14 the sink (0x088C96F0) and the mesh starts at +0xAB0 (0x088CAF3C: 504*column + 1008*row + 0x18*i); real object > 0xAB0, capped at 1024.
+0x088CAC4C reg:a0=struct:1024 field:+0xC=ptr
