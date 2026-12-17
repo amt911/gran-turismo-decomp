@@ -4381,3 +4381,7 @@
 # (0x089090A4: the face's first half `lhu v0,0(a0)` indexes it at 16 bytes per plane; x/y/z at +0/+4/+8, offset at +0xC); a1 (the query point, 3 floats at +0/+4/+8, 0x089090B0..0x089090D4) stays generated.
 0x08909038 reg:a0=struct:64 field:+0x4=int:0..3 field:+0x1C=ptr field:+0x24=ptr
 
+
+# 0x08A26F3C: a0 is the timed object: its first bytes are the LwMutex work area locked by the first call (`jal 0x08B344E0`, a0 untouched: count +0x0 and owner +0x4 must be 0, +0x8 the recursive attribute 0x200),
+# `lbu s2,0x2C(s1)` (0x08A26F60) the running byte, `lbu v0,0x2D(s1)` (0x08A26F80), `lw v0,0x28(s1)` (0x08A26FE0) the attached object, `sw v1,0x34(s1)` (0x08A26FD4) the stored value.
+0x08A26F3C reg:a0=struct:64 field:+0x0=int:0..0 field:+0x4=int:0..0 field:+0x8=int:512..512 field:+0x2C=int:0..257 field:+0x28=int:0..0
