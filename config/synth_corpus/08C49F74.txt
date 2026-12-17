@@ -1,0 +1,18 @@
+# layout 1
+# generator 1
+# 0x08C49F74 hand-built cases (arena offsets): a0 = first record at 0x1000, a1 = last = a0 + n * 0xF0 (n = 1..4), a2 = destination at 0x4000 (or null / unaligned); the source records are the generated arena words, copied through lwl/lwr/lw/lhu in the original.
+08C49F74 0 1 reg:0=arena:0x1000 reg:1=arena:0x10F0 reg:2=arena:0x4000
+08C49F74 1 1 reg:0=arena:0x1000 reg:1=arena:0x10F0 reg:2=arena:0x4000
+08C49F74 2 1 reg:0=arena:0x1000 reg:1=arena:0x10F0 reg:2=arena:0x4004
+08C49F74 0 1 reg:0=arena:0x1000 reg:1=arena:0x11E0 reg:2=arena:0x4000
+08C49F74 1 1 reg:0=arena:0x1000 reg:1=arena:0x11E0 reg:2=arena:0x4000
+08C49F74 2 1 reg:0=arena:0x1000 reg:1=arena:0x11E0 reg:2=arena:0x4004
+08C49F74 0 1 reg:0=arena:0x1000 reg:1=arena:0x12D0 reg:2=arena:0x4000
+08C49F74 1 1 reg:0=arena:0x1000 reg:1=arena:0x12D0 reg:2=arena:0x4000
+08C49F74 2 1 reg:0=arena:0x1000 reg:1=arena:0x12D0 reg:2=arena:0x4004
+08C49F74 0 1 reg:0=arena:0x1000 reg:1=arena:0x13C0 reg:2=arena:0x4000
+08C49F74 1 1 reg:0=arena:0x1000 reg:1=arena:0x13C0 reg:2=arena:0x4000
+08C49F74 2 1 reg:0=arena:0x1000 reg:1=arena:0x13C0 reg:2=arena:0x4004
+08C49F74 0 1 reg:0=arena:0x1000 reg:1=arena:0x1000 reg:2=arena:0x4000
+08C49F74 0 1 reg:0=arena:0x1000 reg:1=arena:0x11E0 reg:2=imm:0x0
+08C49F74 1 1 reg:0=arena:0x1000 reg:1=arena:0x10F0 reg:2=imm:0x0

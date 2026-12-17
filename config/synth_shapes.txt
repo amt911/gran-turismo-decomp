@@ -4291,6 +4291,16 @@
 # lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
 # 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
 0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
+# 0x088DFF0C: a0 is the race object. Pointers read before any other check: lw 0x130(a0) (the state block, halfwords stored at +2/+4/+6),
+# lw 0xC0(a0) (the 0x2F8-byte entries), lw 0x134(a0) (the callback object whose vtable slots 0x40/0x48/0x4C/0x54 are called), lw 0x4(a0)
+# (the sub-object whose +4/+6 halfwords and +0x10/+0x20 words the helpers read), lw 0x138/0x13C/0x140(a0) (halfword index arrays),
+# lw 0x14(a0) and lw 0x148/0x14C(a0) (helper objects). The fields at +0x59C (the entry count), +0x620..+0x648 sit beyond the 1 KiB a shape can
+# lay out: the hand-built corpus config/synth_corpus/088DFF0C.txt sets them.
+0x088DFF0C reg:a0=struct:1024 field:+0x4=ptr field:+0x14=ptr field:+0xC0=ptr field:+0x130=ptr field:+0x134=ptr field:+0x138=ptr field:+0x13C=ptr field:+0x140=ptr field:+0x148=ptr field:+0x14C=ptr
+# 0x08810FAC: a0 = the widget's owner: lw 0x224(a0) is the glyph table (its +0..+8 floats, 16-byte records around +0x300), lw 0x23C(a0) a 16-byte
+# block copied by the tail call; a1 = the display object (lw 0xE0/0xE8/0x140/0xEC/0xF0/0x104 ...: flags, a vector header and slot arrays, hand-built in
+# config/synth_corpus/08810FAC.txt); a1 = 0 returns at once.
+0x08810FAC reg:a0=struct:1024 field:+0x224=ptr field:+0x23C=ptr
 # 0x08944AAC: a0 is the object (floats read by offset, curve records {count, +4 xs, +8 ys} at +0x170/+0x448/+0x454, the shared state block at +0x270 and the two
 # answer records whose index bytes sit at +0x1318/+0x1330), a1..t1 (the five float outputs) stay default, so the generated cases mostly end in a shared fault; the object covers only the first 1 KiB (shapes cap at 1024 bytes), so only the
 # hand-built recipes of config/synth_corpus/08944AAC.txt reach the interpolation paths; this line keeps the first 1 KiB of floats near 1.0 (the int range of a field is capped at 65535).
