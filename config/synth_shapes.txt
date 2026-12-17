@@ -4247,3 +4247,6 @@
 # (`sw a2,0(v0)` 0x08B6CD90), t1 = ipio2 read as words (`lw a0,0(s0)` 0x08B6C600). a2/a3/t0 are plain ints (e0, nx, prec), which the shape language cannot bound: the cases that
 # reach the kernel are in config/synth_corpus/08B6C518.txt.
 0x08B6C518 reg:a0=struct:256
+# 0x08C6D2A8: a3 = the ios_base (`lw v1,0x6C(s1)` 0x08C6D2FC = the registry whose +0xC table holds the facet cache, `lw v0,0xC(s1)` 0x08C6D330 = the format flags, masked with 0x4A).
+# a1/a2 (the iterator pairs, `lw s2,0(a1); lw s4,4(a1)` 0x08C6D2F0) and t0/t1 (iostate, destination) are single registers each; the cases that reach the digit loop are in config/synth_corpus/08C6D2A8.txt.
+0x08C6D2A8 reg:a3=struct:0x80 field:+0x6C=ptr field:+0xC=int:0..0x4A
