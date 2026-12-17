@@ -4414,3 +4414,8 @@
 # 0x08C2B7F0: a0 is a vector {+0 begin, +4 end, +8 capacity end} of 12-byte elements ({+0 handle, +4 word, +8 handle}, `addiu s0,s0,0xC`, `lw v0,8(a0)` against `lw s0,4(a0)`); a1 the insert position inside it, a2 the value element (`lw v0,0(a1)` in 0x08A6972C).
 # Only the hand-built corpus (config/synth_corpus/08C2B7F0.txt) lays the elements and the counter words their handles point to; the shape keeps a0 a valid block with its three pointers.
 0x08C2B7F0 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr
+# 0x08B1BD50: a0 = the gauge object. Evidence (asm): 0x08B344E0 / 0x08B3457C are tail stubs to the lwmutex imports 0x08C7A8B0 (Lock, a1 = 1, a2 = 0) / 0x08C7A898 (Unlock, a1 = 1) with a0 = the work area itself:
+# the HLE takes the lock only when the work area's first word (held count) is 0, so the object's word +0 and the sub-object's (a0 + 0x98, locked by 0x08B1B000) word +0x98 are 0 (else the original cannot lock).
+# lwc1/swc1 at a0+0x84,+0x88,+0x8C,+0x90 (value / pending floats); a0+0x28 stepped by 0x08B1BBEC (reads +0xC/+0x10); a0+0x78 by 0x08B1BC8C (reads +8); 0x08B1B0F4(a0+0x98) -> 0x08B1B000 reads +0x28/+0x2C
+# of the sub-object (a0+0xC0/+0xC4, a nonzero pair calls the time import 0x08B2E05C) and 0x08B1B0F4 reads +0x30/+0x34 (a0+0xC8/+0xCC: a count and its divisor). Highest word touched is a0+0xCC: 0xD0 bytes.
+0x08B1BD50 reg:a0=struct:208 field:+0x0=int:0..0 field:+0x98=int:0..0 field:+0xC0=int:0..0 field:+0xC4=int:0..0
