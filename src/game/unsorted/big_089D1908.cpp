@@ -248,8 +248,8 @@ void func_089D1908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                     }
                     f21 = float_at(rt, node + 0x18u);
                     f20 = float_at(rt, node + 0x1Cu);
-                    if (f21 <= 0.0f) f21 = left;
-                    if (f20 <= 0.0f) f20 = top;
+                    if (f21 <= 0.0f) f21 = float_at(rt, self + 0x158u);   // `lwc1 f21, 0x158(s2)`: the unscaled margin
+                    if (f20 <= 0.0f) f20 = float_at(rt, self + 0x15Cu);
                     if (!(left == f21)) {
                         f21 = call_f4(rt, ctx, 0x089CD7ECu, {self}, {left, f21, left - float_at(rt, self + 0x158u), f30}).f0;
                     }

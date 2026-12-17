@@ -4333,3 +4333,7 @@
 # when the output pointer reaches `lw t4,0x1C(a0)`); +4 bit buffer, +8 / +0xC input and its end (`lhu v0,0(t2)`), +0x10 window, +0x18 / +0x1C output, +0x20 count, +0x22 position. a1 / a2 are the code tables read as 4-byte entries (`lb 2(v0)`, `lhu 0(v0)`, `lbu 3(v0)`).
 # The compared cases come from config/synth_corpus/08B2531C.txt (hand-built tables and byte streams); the shape only gives the generated cases a vtable and plausible pointers.
 0x08B2531C reg:a0=struct:64 field:+0x0=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x18=ptr field:+0x1C=ptr
+# 0x089D1908: a0 is the list object. `lw v0,0x178(a0)` picks the row group (0x160 + 12*index: begin/end words, `lw a1,0(a0); lw v0,4(a0); subu; sra 2` at 0x089CDFDC = the row count),
+# +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
+# Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
+0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
