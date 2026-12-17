@@ -4390,3 +4390,8 @@
 # frame holder, 0x08A03F84) and 0x54 (the element's float, 0x08A03FAC) are called, so the vtable cannot be shaped (code addresses): the compared cases come from config/synth_corpus/08A03ED8.txt, which lays the
 # container out by hand with the real accessor functions in its vtable. The shape only gives the generated cases a plausible output block.
 0x08A03ED8 reg:a0=struct:32
+
+# 0x0897B5C0: a0 is the object: `addiu s1,s2,0x18` (0x0897B5E4) the list sentinel, `addiu s4,a0,0x20` (0x0897B5C8) the LwMutex work area locked by the first call (count +0x0 and owner +0x4 must be 0, +0x8 = the recursive attribute 0x200);
+# a1 is the out holder whose word (`lw s0,0(s3)`, 0x0897B650) is the acceptor object asked through its vtable slot 0x110. The nodes are freed (0x08A5BC54) and the acceptor's vtable holds a code address, so the compared cases
+# come from config/synth_corpus/0897B5C0.txt (hand-built list); the shape keeps the work area valid for the generated ones.
+0x0897B5C0 reg:a0=struct:64 field:+0x20=int:0..0 field:+0x24=int:0..0 field:+0x28=int:512..512
