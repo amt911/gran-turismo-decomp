@@ -1,3 +1,32 @@
+# Synthetic-case input shapes (spec 2026-11-19-synthetic-pointer-graphs-design.md, item 3, and its addendum 2026-11-20
+# on global holders): one line per function, with the asm evidence above it. Entries are added only where the gate then
+# compared; the file may stay empty (comments only), and an unreadable GT_SYNTH_SHAPES path fails the run.
+#
+# Grammar, `#` starts a comment:
+#
+#   ADDRESS [reg:aX=struct:SIZE] [global:0xADDR=struct:SIZE]... [field:+OFFSET=ptr|int:LOW..HIGH|word:VALUE]...
+#
+# - ADDRESS is the function the shape is for (16-bit hex, no 0x). A line needs a `reg:` or a `global:`.
+# - `reg:aX=struct:SIZE` (one per line) makes aX, in the function's v2 cases, point at a fresh arena slot of SIZE bytes.
+#   SIZE is 1..1024 and the slot sits inside one block that is not a table block.
+# - `global:0xADDR=struct:SIZE` (up to 4 per line, ADDR in the ELF's .data/.bss writable segment) makes the 4-byte guest
+#   word at ADDR point at a fresh arena slot of SIZE bytes. GLOBAL WORDS ARE POKED ONLY IN THAT FUNCTION'S v2 CASES:
+#   the harness saves the word, sets it before the original and the decompiled run, and puts the original back after.
+#   v1 cases, corpus recipes and every other function are untouched. An ADDR outside .data/.bss, unaligned, duplicated,
+#   a fifth global on a line, or a missing `=struct:SIZE` is a parse error.
+# - `field:+OFFSET=ptr|int:LOW..HIGH|word:VALUE` belongs to the `reg:` or `global:` word before it (a field before any of
+#   them is an error). OFFSET is 4-aligned and inside that slot. `ptr` fills the word with a pointer-closed arena slot;
+#   `int:L..H` fills an integer in the range (span at most 65535); `word:VALUE` writes that literal 32-bit word, the same in
+#   every v2 case of the function — a holder object's real vtable in .rodata/.data, so a virtual call through the holder
+#   runs real code (a vtable pointer into the arena would fault). VALUE must lie in the ELF image [0x08804000, 0x08DF74AC)
+#   or be 0; anything else is a parse error.
+#
+# Values are decimal or 0x-hex; sizes are decimal (010 is ten, not octal). Every v2 input stays pointer-closed: pointers
+# into the arena (16-byte aligned), table starts, zero, small ints and floats, never a word just outside RAM.
+#
+# Example (the evidence line above it is required, as for a symbol name):
+#   #   lw v1,0x0(a0); bnez v1,... reads the holder before anything else, then lw t0,0x8(v1).
+#   0x08C12345 global:0x08CF2F08=struct:16 field:+0x8=ptr
 # Synthetic-case input shapes (spec 2026-11-19-synthetic-pointer-graphs-design.md): one line per function, asm evidence above.
 
 # 0x08BC5178: stores v0 at +0, a1 at +4 and a zero byte at +8 of a0 (a three-word output block).
@@ -4235,7 +4264,28 @@
 # word +0xC is the facet table (`lw v0,0xC(v1); addu s3,v0,a0`, a0 = the facet id * 4). a1 / a2 are the iterator pairs {object, char}
 # (`lw fp,0(a1); lw s2,4(a1)`, `lw s7,0(a2); lw s4,4(a2)`), left as generated. 0x6C + 4 -> 0x70.
 0x08C637BC reg:a3=struct:0x70 field:+0x6C=ptr
+# 0x08BD8780: a0 is the 0x16C-byte state object: `lw v1,4(s2)` is the state word (0x08BD87D4: 0 / 0xF5 / 0x144 dispatch, else it returns), +0x8 is the owner (`lw v0,0xA8(v0)` at 0x08BD8BB8), +0x20/+0x24 the
+# shared_ptr copied into sp+0x44 (0x08BD7828 reads +0x24). The vtable word (+0, slot 3 called at 0x08BD87C8) is left to the generator: only a table pointer (10 % of the words) makes it a callable vtable.
+# The paths the state words select are covered by config/synth_corpus/08BD8780.txt.
+0x08BD8780 reg:a0=struct:0x170 field:+0x8=ptr field:+0x20=ptr field:+0x24=ptr
+# 0x08B6C518: a0 = x, `lw a0,0(s3); lw a1,4(s3)` (0x08B6C664) = nx doubles of 8 bytes (nx = a3 up to 3 in the corpus; the draft's 256-byte slot keeps a wild nx inside the arena), a1 = y only stored
+# (`sw a2,0(v0)` 0x08B6CD90), t1 = ipio2 read as words (`lw a0,0(s0)` 0x08B6C600). a2/a3/t0 are plain ints (e0, nx, prec), which the shape language cannot bound: the cases that
+# reach the kernel are in config/synth_corpus/08B6C518.txt.
+0x08B6C518 reg:a0=struct:256
+# 0x08C6D2A8: a3 = the ios_base (`lw v1,0x6C(s1)` 0x08C6D2FC = the registry whose +0xC table holds the facet cache, `lw v0,0xC(s1)` 0x08C6D330 = the format flags, masked with 0x4A).
+# a1/a2 (the iterator pairs, `lw s2,0(a1); lw s4,4(a1)` 0x08C6D2F0) and t0/t1 (iostate, destination) are single registers each; the cases that reach the digit loop are in config/synth_corpus/08C6D2A8.txt.
+0x08C6D2A8 reg:a3=struct:0x80 field:+0x6C=ptr field:+0xC=int:0..0x4A
+# 0x08AA7464: a2 = the holder (`lw s0,0(a2)` 0x08AA749C = the container object, whose vtable slot 0x7C answers the element count, `lw v1,0(s0); lw v0,0x7C(v1); jalr v0` 0x08AA74BC..74C8).
+# a1 = the pointer to the format text pointer (`lw s4,0(a1)` 0x08AA74AC, then `lb a2,0(s4)`): a second register, so the cases that read a real text are in config/synth_corpus/08AA7464.txt.
+0x08AA7464 reg:a2=struct:16 field:+0=ptr
 
+# 0x0893F088: a0 is the car's steering helper: `lw s0,0x8(a0)` is the car object (fields up to 0x778+0xC read and written: 0x5EC, 0x5F8, 0x5FC.., 0x778 block) and
+# `lw v0,0xC(a0)` the owner (0x23E half, 0x270 config block, 0x282 class byte); both are pointers, everything else is read through them. a0 itself goes to 0x0895549C / 0x0893ECC4 / 0x089491A0.
+0x0893F088 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+# 0x08B3A778: a0 is a circular list header (`lw v0,0(a0); beq v0,a0` ends the walk), a1 is a node's +8 view: flag byte +0, lo +4, hi +8, buffer pointer +0xC, length +0x10 (`blez a3` guards the buffer copy). The destination list's lengths are garbage in generated cases (malloc of a pointer-sized length fails and the original prints), so the compares come from config/synth_corpus/08B3A778.txt.
+0x08B3A778 reg:a1=struct:32 field:+0xC=ptr field:+0x10=int:0..8
+# 0x08B3B900: the same prologue as 0x08B3A778 (a0 list header at 0x48(sp), a1 the node view with +0xC buffer and +0x10 length). The destination list's lengths are garbage in generated cases, so the compares come from config/synth_corpus/08B3B900.txt.
+0x08B3B900 reg:a1=struct:32 field:+0xC=ptr field:+0x10=int:0..8
 # 0x08BC7ED8: a0 is the driver. `lw v1,0(s2); lw v0,0xC(v1); jalr` asks its vtable slot 0xC first (+0x0 is left unshaped: only a generated
 # word that aims at a table lands on real code); `lw v1,4(s2)` is the state, 0 / 0x69 / 0x9C / 0xBC / 0xCD / 0xE7 walk deep
 # lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
