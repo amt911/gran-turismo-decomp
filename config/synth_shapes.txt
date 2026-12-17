@@ -4365,3 +4365,6 @@
 # 0x08C51058: ordered-tree find. `lw a2,8(a0)` is the root node (a0+4 the header), each node is read at +8/+0xC (children), +0x10 (flag byte), +0x14 (text ptr, loaded as `lw` from 0x14) and +0x18 (length); a1 is the key {+0 flag byte, +4 text ptr, +8 length} read the same way (`lbu 0(a1)`, `lw 4(a1)`, `lw 8(a1)` via a1+4).
 # The hand-built corpus (config/synth_corpus/08C51058.txt) lays out the nodes, key and texts (a1 = key {+0 flag, +4 text ptr, +8 length}); one reg per shape line, so the shape only keeps a0 valid.
 0x08C51058 reg:a0=struct:16 field:+0x8=ptr
+# 0x08B26EB8: a0 is a pool of 16-byte nodes indexed by `sll v0,idx,4; addu s6,v0` (weight word +0, halves at +4/+6/+8/+0xA/+0xC/+0xE); a1 is the symbol count, a2 the maximum code length.
+# The hand-built corpus (config/synth_corpus/08B26EB8.txt) lays out the leaves; the shape only keeps a0 a valid 1 KiB block.
+0x08B26EB8 reg:a0=struct:1024
