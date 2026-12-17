@@ -4255,3 +4255,7 @@
 # and the vector {begin, end, capacity} at +0x38/+0x3C/+0x40. A shape cannot say "points at the object itself", so the empty-map layout (+0x14 = a0 + 0xC) is in config/synth_corpus/08AAA2C0.txt;
 # the roots and the vector words are zero here.
 0x08AAA2C0 reg:a0=struct:0x60 field:+0x8=int:0..0 field:+0x28=int:0..0 field:+0x38=int:0..0 field:+0x3C=int:0..0 field:+0x40=int:0..0
+
+# 0x08B6D6B4: a0 = the input floats (`lwc1 ... (a0 + 4k)` for k < count, int-valued), a1 = the output floats (written at +0/+4/+8 by the precision), a3 = the count, t0 = the precision (index of the table at 0x08C9664C), t1 = the digit table
+# (`lw (t1 + 4(index + j))`). One shape register only: a0 as the float block; the count, precision and digit table need the hand-built cases of config/synth_corpus/08B6D6B4.txt.
+0x08B6D6B4 reg:a0=struct:16
