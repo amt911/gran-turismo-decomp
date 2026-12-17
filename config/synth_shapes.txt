@@ -4239,3 +4239,5 @@
 # 0x0893F088: a0 is the car's steering helper: `lw s0,0x8(a0)` is the car object (fields up to 0x778+0xC read and written: 0x5EC, 0x5F8, 0x5FC.., 0x778 block) and
 # `lw v0,0xC(a0)` the owner (0x23E half, 0x270 config block, 0x282 class byte); both are pointers, everything else is read through them. a0 itself goes to 0x0895549C / 0x0893ECC4 / 0x089491A0.
 0x0893F088 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+# 0x08B3A778: a0 is a circular list header (`lw v0,0(a0); beq v0,a0` ends the walk), a1 is a node's +8 view: flag byte +0, lo +4, hi +8, buffer pointer +0xC, length +0x10 (`blez a3` guards the buffer copy). The destination list's lengths are garbage in generated cases (malloc of a pointer-sized length fails and the original prints), so the compares come from config/synth_corpus/08B3A778.txt.
+0x08B3A778 reg:a1=struct:32 field:+0xC=ptr field:+0x10=int:0..8
