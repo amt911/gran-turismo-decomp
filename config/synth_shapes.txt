@@ -4374,3 +4374,6 @@
 # 0x08A38D28: a0 is a rate-tracker object read and written through floats at +0x14/+0x18/+0x20/+0x2C/+0x30/+0x40, clock words +0x38/+0x3C/+0x48/+0x4C, 32 samples from +0x50 and an index at +0xD0 (`sw zero,0xD0(s0)`), so 0xD4 bytes; f12 (the limit) is a float argument.
 # The corpus (config/synth_corpus/08A38D28.txt) lays out the floats and clock words so the sampling and averaging paths run.
 0x08A38D28 reg:a0=struct:256
+# 0x08C2B7F0: a0 is a vector {+0 begin, +4 end, +8 capacity end} of 12-byte elements ({+0 handle, +4 word, +8 handle}, `addiu s0,s0,0xC`, `lw v0,8(a0)` against `lw s0,4(a0)`); a1 the insert position inside it, a2 the value element (`lw v0,0(a1)` in 0x08A6972C).
+# Only the hand-built corpus (config/synth_corpus/08C2B7F0.txt) lays the elements and the counter words their handles point to; the shape keeps a0 a valid block with its three pointers.
+0x08C2B7F0 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr
