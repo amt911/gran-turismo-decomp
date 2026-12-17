@@ -4324,3 +4324,9 @@
 # +0x20 the output std::string* (`lw a0,0x20(a0)` in the write slot 0x08AB3D1C), +0x24 the argument count, +0x28 the argument array, +0x2C the next index (0x08AB3620: `lw a1,0x2C(a0); lw v0,0x28(a0); slt v0,a1,0x24(a0)`).
 # a1 (the format text) cannot be shaped; the compares come from config/synth_corpus/08A9E8E8.txt.
 0x08A9E8E8 reg:a0=struct:64 field:+0x0=word:0x08CD5768 field:+0x20=ptr field:+0x24=int:0..3 field:+0x28=ptr field:+0x2C=int:0..3
+# 0x08914268: the first call (0x08B344E0 = sceKernelLockLwMutex(a0, 1, 0)) takes the LwMutex work area at the start of a0: count +0x0 and owner
+# +0x4 must be 0 and +0x8 carries the recursive attribute (0x200) the init path's second lock needs, else the original "contends" (not comparable).
+# +0xD4/+0xDC.. are child objects asked through their vtables (slots 0x30..0x54), +0x2D/+0x2E/+0x2F/+0x30 are bytes the body switches on.
+# Generated a1 (the helper: `lw a0,0(a0)` is its matrix stack) and a2 (the owner, 22 vtable slots) never form a valid pair, so the compared
+# cases are the hand-built recipes of config/synth_corpus/08914268.txt; this line only keeps the work area valid for the generated ones.
+0x08914268 reg:a0=struct:512 field:+0x0=int:0..0 field:+0x4=int:0..0 field:+0x8=int:512..512 field:+0xC=int:0..0 field:+0x10=int:0..0
