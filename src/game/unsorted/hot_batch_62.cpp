@@ -457,9 +457,10 @@ void func_08B4A9D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08B84270() -> 0 when the word at 0x08D740F8 is 0, else func_08C7B068(0x08D74100).
 void func_08B84270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
-    if (word(rt, kStreamFlag) == 0u) return;
+    const std::uint32_t flag = word(rt, kStreamFlag);
+    if (flag == 0u) return;
     GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B068u, {kStreamObject});
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B068u, {kStreamObject, flag});
 }
 
 // func_08B83FA4(a, b) -> 0x80420100 when the word at 0x08D740F8 is 0; 0x80420012 when b is 0; else func_08C7B0A8(0x08D74100, a, b).

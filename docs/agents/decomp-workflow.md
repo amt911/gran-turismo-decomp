@@ -79,6 +79,40 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   one batch PR open at a time, numbers = verified before/after in the dealer scene.
   `tools.decomp_gate coverage TAG --only ... --synth` reports which branches synthetic cases took (a verified function can still
   have most of its branches untaken: FINDINGS, "How deep synthetic cases go"); read that list against the asm before claiming more.
+- **Recorded routes below the gate's threshold are extra routes** (spec `2026-12-04-extra-routes-design.md`).
+  `tools.pad_record reach NAME --write` keeps a route that replays but reaches fewer than 20 new functions in
+  `config/extra_routes/NAME.txt`. A gate runs it only when it installs one of the functions it reaches (or every
+  function), and prints `extra route: NAME`.
+- **Functions neither a route nor a synthetic case reaches: a proof** (spec `2026-12-03-formal-equivalence-design.md`).
+  `.venv/bin/python -m tools.equiv ADDRESS [--file SRC] [--unwind N] [--timeout S] [--why]` builds a harness that
+  runs the decompiled body and its recompiled original from one symbolic state (all of RAM, every register) and asks
+  ESBMC (`tools/setup.sh --with-equiv`) whether the gate's observables can differ. Verdicts:
+  - **PROVEN** — equal for every input the model admits. *Complete*: every input. *Bounded:N/C*: every input whose
+    loops run at most N times and that makes at most C calls (the complete run was skipped or did not pass); paths
+    past the bounds were not checked. Both count as verified (spec), and the report keeps them apart. A PROVEN needs
+    two twins to FAIL, or it is UNKNOWN: `-DEQUIV_REACH` (both ends reachable) and `-DEQUIV_SABOTAGE` (s0 flipped on
+    the decompiled side). The original's preconditions (accesses in RAM, aligned, outside its spill slots, no read of
+    free stack it never wrote) prune its inputs; on the decompiled run they are checked.
+  - **What the proof does not see:** an argument the decompiled call omits when the original passes it (a register
+    counts only when both runs set it): run `tools.call_audit` too. A path pruned by the original's preconditions is
+    not compared (the twins catch a proof with no path left, not one with fewer paths).
+  - **DIFFERENT** — some input separates them. `--why` names the equality that fails, by bisection.
+  - **UNKNOWN** — timeout (CPU seconds, so load does not decide it), memory, or something the model leaves out
+    (register jumps, the VFPU). A Sony import stub (`.sceStub.text`) is always UNKNOWN: on disk it is an empty leaf,
+    at run time the HLE import, so it is never a target (`tools.import_stubs`).
+  Batches: `--batch LIST --summary TSV [--resume] [--skip-complete]` (LIST lines: `ADDRESS FILE`). Each run is ~1 GB
+  in `gt-heavy.slice`. A proven function is listed in `config/proven.txt` (address, `complete` or `bounded:N`, tool
+  version, date), written when the function lands (`gt-ops/proven/landproven.py`; the record's `digest` ties the
+verdict to the sources it proved and `--resume` reruns a changed one), and counted apart by `tools.progress`. Routes
+still compare it when they reach it.
+- **Functions the proof cannot finish (UNKNOWN: out of memory, time-out): differential fuzzing** (spec
+  `2026-12-14-equiv-fuzz-design.md`, user decision 2026-12-14). `.venv/bin/python -m tools.equiv.fuzz ADDRESS [--file SRC]
+  [--seconds 600]` (or `--batch LIST --summary TSV [--resume]`) compiles the proof's own harness natively with libFuzzer:
+  same entry state, call oracle, RAM model and preconditions; every word either run writes is compared at each call and
+  at the exit. **FUZZED** needs 0 mismatches, every feasible branch side of the original covered (`llvm-cov`; the only
+  exempt side is the retry of an ll/sc loop) and the s0 sabotage caught; a **DIFFERENT** saves the input
+  (`recomp/analysis/equiv/<ADDR>/fuzz-crash.bin`) and names the failed check. FUZZED is **not a proof**: it is listed
+  in `config/fuzzed.txt` and reported apart by `tools.progress`; the PR verdict runs as for proven batches.
 - The code compiles cleanly with the host compiler at the project's warning level — no new warnings.
 
 ## Working in batches — how the hot-leaf PRs are made
@@ -158,6 +192,11 @@ never per function. Settings measured and decided by the user on 2026-10-12:
   5. **Frame audit**: `.venv/bin/python -m tools.frame_audit FILE.cpp` (no file: every `src/**/*.cpp`) must
      report 0 wrong. The gate does not see stack layout, so a `GuestFrame` size that differs from the
      original's `addiu $sp, $sp, -N` passes it and its sabotage (FINDINGS).
+  5b. **Call audit**: `.venv/bin/python -m tools.call_audit FILE.cpp` must report no new finding for the batch's
+     functions. It flags a call that passes fewer argument registers than the original sets for a callee that reads
+     them, and a read of v1 after a v0-only `call()`. Both are invisible to the gates: the callee runs on a copy of
+     the caller's context, so it reads a stale register, and a callee that sleeps is never compared. Two such bugs
+     broke play on 2026-11-26 (FINDINGS). It is a lint: each hit is checked against the asm.
   6. Restore, full gate, update README counts + ROADMAP, regenerate the progress map, commit
      (`feat(src/game): N more hot functions — … (diff T functions, 0 mismatches)`), PR, merge.
 - **Branches the gate did not take** (`tools.decomp_gate coverage TAG --only ...`): the fast gate proves only the paths its
@@ -356,4 +395,6 @@ differs: different multiplication costs, for one) and never blocks a function.
 - Two numbers, never merged: **game code** and **SDK/library code**, each as decompiled-and-passing
   functions / total, and bytes of `.text` they cover.
 - Functions that only run recompiled count as not decompiled, however well the game runs.
+- Functions verified by a proof instead of a compared case are a line of their own (`verified by proof: N (complete C,
+  bounded B)`), like the synthetic ones.
 - Progress claims in a PR come with the report output that produced them.

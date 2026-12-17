@@ -453,7 +453,28 @@ void func_08B1FE38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B2E064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0u), G[31]); call_here(rt, ctx, 0x08C7A9E8u); } G[3] = 0x80020064u; G[4] = 0x7D0u; if (G[2] == G[3]) { jump(ctx, 0x08B32A34u); return; } jump(ctx, 0x08C7A988u); } }
 void func_08AD9CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_by_code(rt, ctx); }
-void func_08AF8624(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { G[2] = load8(G[4] + 7u); G[3] = G[4]; G[4] = G[5]; G[6] = G[2]; if (G[2] == 0u) return; G[8] = word(rt, G[3]); G[5] = word(rt, G[3] + 0x28u); G[7] = 0xFFFFFFFFu; G[8] = G[8] & 0xFFFu; G[2] = G[8] & 0x80u; G[8] = (G[8] >> 8) & 1u; if (G[2] != 0u) G[7] = load8(G[3] + 6u); jump(ctx, 0x08AFCC0Cu); } }
+// 0x08AF8624: the byte at a0 + 7 decides. When it is 0 the function returns at once (v0 = 0, a0 = a1, v1 = a0). Otherwise it
+// reads the object at a0 (its first word, its word at +0x28, and its byte at +6 when bit 7 of the first word is set) and
+// tail-jumps to 0x08AFCC0C with a0 = a1, a1 = the +0x28 word, a2 = the +7 byte, a3 = the +6 byte or -1, t0 = bit 8 of the
+// first word, v0 = its bit 7 and v1 = the object.
+void func_08AF8624(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
+    const u32 flag = load8(object + 7u);
+    ctx.gpr[2] = flag;
+    ctx.gpr[3] = object;
+    ctx.gpr[4] = second;
+    ctx.gpr[6] = flag;
+    if (flag == 0u) return;
+
+    const u32 first_word = word(rt, object) & 0xFFFu;
+    ctx.gpr[5] = word(rt, object + 0x28u);
+    ctx.gpr[7] = 0xFFFFFFFFu;
+    ctx.gpr[2] = first_word & 0x80u;
+    ctx.gpr[8] = (first_word >> 8) & 1u;
+    if (ctx.gpr[2] != 0u) ctx.gpr[7] = load8(object + 6u);
+    jump(ctx, 0x08AFCC0Cu);
+}
 void func_08B54940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_sorted(rt, ctx); }
 void func_08B55924(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pack_bit_widths(rt, ctx); }
 void func_08B21758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_bitmap_bit(rt, ctx); }

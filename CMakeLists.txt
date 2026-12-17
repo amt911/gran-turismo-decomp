@@ -121,12 +121,18 @@ add_library(gt_host_objs OBJECT
     host/frame_dump.cpp
     host/image_ppm.cpp
     host/pad_script.cpp
+    host/pad_record.cpp
     host/pad_sequence.cpp
     ${GT_DECOMP_SOURCES}
     host/gt_kernel.cpp
     "${GT_LCS_HOST_DIR}/lcs_sas.cpp"
     "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
     host/gt_ge_exec.cpp
+    host/texture_dump.cpp
+    host/texture_name.cpp
+    host/texture_coverage.cpp
+    host/txs3.cpp
+    host/texture_extract.cpp
     host/ge_state_revision.cpp
     host/vblank_pacer.cpp
     host/display_phase.cpp
@@ -134,6 +140,9 @@ add_library(gt_host_objs OBJECT
     "${GT_LCS_HOST_DIR}/ge_renderer.cpp"
 )
 target_include_directories(gt_host_objs PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
+# GT_TEXTURE_DUMP (host/texture_dump.cpp): stb_image_write and xxHash, header-only, fetched by tools/setup.sh.
+set_source_files_properties(host/texture_dump.cpp host/texture_name.cpp host/texture_extract.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/tools/src/stb;${CMAKE_SOURCE_DIR}/tools/src/xxhash")
 target_link_libraries(gt_host_objs PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_host_objs gt_kirk_slot_keys)
 # PSP fonts fetched by tools/setup.sh (never committed): the sceLibFont HLE's default directory.
@@ -193,7 +202,7 @@ if(GT_PLAY)
     add_executable(gt_play
         $<TARGET_OBJECTS:gt_host_objs>
         host/play_backends.cpp
-        host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
+        host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp
         host/draw_composite.cpp
         "${GT_LCS_HOST_DIR}/display_window.cpp"
@@ -269,6 +278,15 @@ enable_testing()
 add_executable(host_tests host/tests/diff_compare_test.cpp host/diff_compare.cpp)
 target_include_directories(host_tests PRIVATE host)
 add_test(NAME diff_compare COMMAND host_tests)
+add_executable(texture_name_tests host/tests/texture_name_test.cpp host/texture_name.cpp)
+target_include_directories(texture_name_tests PRIVATE host "${CMAKE_SOURCE_DIR}/tools/src/xxhash")
+add_test(NAME texture_name COMMAND texture_name_tests)
+add_executable(texture_coverage_tests host/tests/texture_coverage_test.cpp host/texture_coverage.cpp)
+target_include_directories(texture_coverage_tests PRIVATE host)
+add_test(NAME texture_coverage COMMAND texture_coverage_tests)
+add_executable(txs3_tests host/tests/txs3_test.cpp host/txs3.cpp)
+target_include_directories(txs3_tests PRIVATE host)
+add_test(NAME txs3 COMMAND txs3_tests)
 add_executable(ge_state_revision_tests host/tests/ge_state_revision_test.cpp host/ge_state_revision.cpp)
 target_include_directories(ge_state_revision_tests PRIVATE host)
 add_test(NAME ge_state_revision COMMAND ge_state_revision_tests)
@@ -360,7 +378,7 @@ if(LibArchive_FOUND AND OpenSSL_FOUND)
     endif()
 endif()
 # mod_hooks.cpp's API table reaches mod_services.cpp, which calls guest code through gt::call_guest
-set(GT_MOD_CORE host/mod_hooks.cpp host/mod_services.cpp host/tilt_free.cpp host/game_state.cpp host/mesh_blob.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+set(GT_MOD_CORE host/mod_hooks.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
 add_executable(mod_hooks_tests host/tests/mod_hooks_test.cpp ${GT_MOD_CORE})
 target_include_directories(mod_hooks_tests PRIVATE host include)
 target_link_libraries(mod_hooks_tests PRIVATE psprecomp_core)
@@ -382,6 +400,10 @@ add_executable(tilt_free_tests host/tests/tilt_free_test.cpp ${GT_MOD_CORE})
 target_include_directories(tilt_free_tests PRIVATE host include)
 target_link_libraries(tilt_free_tests PRIVATE psprecomp_core)
 add_test(NAME tilt_free COMMAND tilt_free_tests)
+add_executable(mod_camera_tests host/tests/mod_camera_test.cpp ${GT_MOD_CORE})
+target_include_directories(mod_camera_tests PRIVATE host include)
+target_link_libraries(mod_camera_tests PRIVATE psprecomp_core)
+add_test(NAME mod_camera COMMAND mod_camera_tests)
 add_executable(mod_services_tests host/tests/mod_services_test.cpp ${GT_MOD_CORE})
 target_include_directories(mod_services_tests PRIVATE host include)
 target_link_libraries(mod_services_tests PRIVATE psprecomp_core)
@@ -416,6 +438,15 @@ add_test(NAME synth_case COMMAND synth_case_tests)
 add_executable(pad_sequence_tests host/tests/pad_sequence_test.cpp host/pad_sequence.cpp)
 target_include_directories(pad_sequence_tests PRIVATE host)
 add_test(NAME pad_sequence COMMAND pad_sequence_tests)
+add_executable(guest_clock_tests host/tests/guest_clock_test.cpp)
+target_include_directories(guest_clock_tests PRIVATE host)
+add_test(NAME guest_clock COMMAND guest_clock_tests)
+add_executable(scripted_run_tests host/tests/scripted_run_test.cpp)
+target_include_directories(scripted_run_tests PRIVATE host)
+add_test(NAME scripted_run COMMAND scripted_run_tests)
+add_executable(pad_record_tests host/tests/pad_record_test.cpp host/pad_record.cpp)
+target_include_directories(pad_record_tests PRIVATE host)
+add_test(NAME pad_record COMMAND pad_record_tests)
 # Every route file parses and waits for the game (no route that sleeps on vblank counts alone).
 file(GLOB GT_PAD_ROUTES ${CMAKE_SOURCE_DIR}/config/pad_routes/*.pad)
 add_test(NAME pad_routes COMMAND pad_sequence_tests ${GT_PAD_ROUTES})

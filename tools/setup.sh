@@ -26,17 +26,28 @@ PPSSPP_REV=3a31057b7e44270b4d5cef8c31b6559d51802a3b
 # nothings/stb, both at a pinned commit and a sha256 (config/ui_assets.sha256), never committed.
 UIFONTS_COMMIT=3e5667764ccfea32ce0c3d58a3a4756de890adc1
 STB_COMMIT=9600522de53973336fa033a289858a4354cbb04c
+# Texture dump (host/texture_dump.cpp): stb_image_write (public domain, same stb commit) writes the PNGs, and xxHash
+# v0.8.3 (BSD-2-Clause) gives the XXH32/XXH64 PPSSPP names its texture dumps with; both header-only, never committed.
+XXHASH_COMMIT=e626a72bc2321cd320e953a0ccf1584cad60f363
 GHIDRA_URL=https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.3_build/ghidra_12.1.3_PUBLIC_20260817.zip
 GHIDRA_SHA256=93a5d11a9ad510622acaaf908c556a7b9b764d338e78a7567f3689bf5081fd54
 GHIDRA_HOME="$GHIDRA_DIR/ghidra_12.1.3_PUBLIC"
 ALLEGREX_URL=https://github.com/kotcrab/ghidra-allegrex/releases/download/v21.4/ghidra_12.1.3_PUBLIC_20260825_ghidra-allegrex.zip
 ALLEGREX_SHA256=62e829fa9e6ed6f2bd343763fb339a3f8812b02a4e0ed5a9409b14007b408243
+# ESBMC (bounded model checker, clang C++ front end) for formal equivalence (tools.equiv,
+# docs/superpowers/specs/2026-12-03-formal-equivalence-design.md); chosen over CBMC 6.11.0, whose C++ front end
+# (C++11 at most) cannot parse the system's libstdc++ headers (docs/FINDINGS.md).
+ESBMC_URL=https://github.com/esbmc/esbmc/releases/download/v8.8/esbmc-linux.zip
+ESBMC_SHA256=6ca6ea531ce680924145fd3058fc3a22a8485153dea0ccd7e4a213cf59da230a
+ESBMC_DIR="$REPO/tools/esbmc"
 
 with_ghidra=0
+with_equiv=0
 for arg in "$@"; do
   case "$arg" in
     --with-ghidra) with_ghidra=1 ;;
-    -h|--help) echo "usage: tools/setup.sh [--with-ghidra]"; exit 0 ;;
+    --with-equiv) with_equiv=1 ;;
+    -h|--help) echo "usage: tools/setup.sh [--with-ghidra] [--with-equiv]"; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -178,15 +189,36 @@ if [ "$with_ghidra" = 1 ]; then
   echo "    JAVA_HOME=$jdk"
 fi
 
-step "Host UI font (Barlow, SIL OFL) + stb_truetype @ ${STB_COMMIT:0:7}"
-mkdir -p "$SRC/fonts" "$SRC/stb"
+step "Host UI font (Barlow, SIL OFL) + stb_truetype/stb_image_write @ ${STB_COMMIT:0:7} + xxHash @ ${XXHASH_COMMIT:0:7}"
+mkdir -p "$SRC/fonts" "$SRC/stb" "$SRC/xxhash"
 gf="https://raw.githubusercontent.com/google/fonts/$UIFONTS_COMMIT/ofl"
 while read -r sum name; do
   case "$name" in
-    stb_truetype.h) fetch_verified "https://raw.githubusercontent.com/nothings/stb/$STB_COMMIT/stb_truetype.h" "$sum" "$SRC/stb/$name" ;;
+    stb_truetype.h|stb_image_write.h) fetch_verified "https://raw.githubusercontent.com/nothings/stb/$STB_COMMIT/$name" "$sum" "$SRC/stb/$name" ;;
+    xxhash.h) fetch_verified "https://raw.githubusercontent.com/Cyan4973/xxHash/$XXHASH_COMMIT/xxhash.h" "$sum" "$SRC/xxhash/$name" ;;
     BarlowCondensed-*) fetch_verified "$gf/barlowcondensed/$name" "$sum" "$SRC/fonts/$name" ;;
     *) fetch_verified "$gf/barlow/$name" "$sum" "$SRC/fonts/$name" ;;
   esac
 done < "$REPO/config/ui_assets.sha256"
+
+# ccache 4.10.2 (pinned release binary, GPL-3.0, sha256 below): the verdict build regenerates the recompiled units
+# every time (tools.recomp rewrites them) although most are byte-identical; ccache recompiles only units whose content
+# changed, so the result is exactly a clean build's (user 2026-11-22: faster verdicts "que no bajen la calidad").
+step "ccache 4.10.2"
+mkdir -p "$SRC/ccache"
+fetch_verified https://github.com/ccache/ccache/releases/download/v4.10.2/ccache-4.10.2-linux-x86_64.tar.xz \
+  80cab87bd510eca796467aee8e663c398239e0df1c4800a0b5dff11dca0b4f18 "$SRC/ccache/ccache.tar.xz"
+[ -x "$SRC/ccache/ccache-4.10.2-linux-x86_64/ccache" ] || tar -xJf "$SRC/ccache/ccache.tar.xz" -C "$SRC/ccache"
+
+if [ "$with_equiv" = 1 ]; then
+  step "ESBMC v8.8 (repo-local, for python -m tools.equiv)"
+  need curl; need unzip; need sha256sum
+  mkdir -p "$ESBMC_DIR/downloads"
+  fetch_verified "$ESBMC_URL" "$ESBMC_SHA256" "$ESBMC_DIR/downloads/esbmc-linux.zip"
+  unpack "$ESBMC_DIR/downloads/esbmc-linux.zip" "$ESBMC_DIR" release
+  chmod +x "$ESBMC_DIR/release/bin/esbmc"
+  "$ESBMC_DIR/release/bin/esbmc" --version | grep -q 'ESBMC version 8.8.0' \
+    || { echo "tools/esbmc: unexpected ESBMC version" >&2; exit 1; }
+fi
 
 step "done"

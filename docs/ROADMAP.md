@@ -127,6 +127,12 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
       llamado cambia de hilo) + imports re-ejecutables en el harness (LwMutex, intr, dcache).
       Primeras funciones no hoja: `malloc` (7/7, 5 no comparables por crecimiento del heap) y
       `_malloc_r` (2/2). `calloc`/`realloc` no se llaman en lo alcanzado: siguen recompiladas.
+- [x] **Equivalencia formal (2026-12-04, spec `2026-12-03-formal-equivalence-design.md`):** `tools.equiv` prueba con
+      ESBMC que una función decompilada es igual a su original recompilado para toda entrada, sin ejecutar el juego.
+      Sirve para las funciones que ninguna ruta ni caso sintético alcanza. Primera pasada sobre borradores: 33 %
+      PROVEN (casi todas acotadas: bucles hasta 8 o 32 vueltas), 17 % DIFFERENT (sin revisar aún: borradores
+      erróneos o huecos del modelo), 50 % UNKNOWN (sobre todo tiempo). Las probadas se listan en
+      `config/proven.txt` y `tools.progress` las cuenta aparte.
 - [ ] Más libc/libm/libstdc++ estática alrededor de `0x331800-0x334000` y en otros bloques.
 - [ ] Subsistemas del juego, por orden de lo que desbloquea nombres (bindings de Adhoc, menús, sonido
       SGX, física).

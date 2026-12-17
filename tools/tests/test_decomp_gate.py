@@ -12,6 +12,14 @@ import pytest
 
 from tools import decomp_gate as gate
 
+
+@pytest.fixture(autouse=True)
+def _pristine_routes(monkeypatch):
+    """`main()` adds the extra routes to the module's ROUTES (a gate is one process); undo that after every test, or a
+    test that runs `main()` leaves them there for the tests after it."""
+    monkeypatch.setattr(gate, "ROUTES", {kind: tuple(routes) for kind, routes in gate.ROUTES.items()})
+
+
 REPORT = """\
 Loaded extracted/EBOOT.elf (243383 relocations)
 [decomp] mode=diff functions=3 cases/function=32
@@ -226,7 +234,7 @@ def test_routes_outweigh_builds_in_the_heavy_slice(monkeypatch):
     """Real-time routes get CPUWeight=10000 in their scope, builds and the recomp keep the default (100): a clang build in
     another worktree beside a full gate made six routes miss a pad press (exit 97, 2026-11-05)."""
     monkeypatch.delenv("GT_GATE_CPU_LOCK", raising=False)
-    routes = gate.route_command(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))
+    routes = gate.route_commands(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))[0]
     assert "CPUWeight=10000" in routes[: routes.index("--")]
     build = gate.heavy(["cmake", "--build", "build"])
     assert not any(part.startswith("CPUWeight") for part in build[: build.index("--")])
@@ -237,11 +245,50 @@ def test_routes_take_the_cpu_lock_only_around_the_routes(monkeypatch):
     not. Callers wrapped the whole gate, so the lock was held through ~18 min of recomp and build too; with the routes the
     hold passed 30 min and a waiter stopped every route (exit 124, verdict of #482, 2026-11-05)."""
     monkeypatch.delenv("GT_GATE_CPU_LOCK", raising=False)
-    plain = gate.route_command(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))
-    assert plain[0] == "systemd-run" and "tools/cpu_lock.sh" not in plain
+    plain = gate.route_commands(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))
+    assert len(plain) == 1 and plain[0][0] == "systemd-run" and "tools/cpu_lock.sh" not in plain[0]
     monkeypatch.setenv("GT_GATE_CPU_LOCK", "verdict full 482")
-    locked = gate.route_command(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))
-    assert locked[:2] == ["tools/cpu_lock.sh", "verdict full 482"] and locked[2:] == plain
+    locked = gate.route_commands(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))
+    assert all(command[:2] == ["tools/cpu_lock.sh", "verdict full 482"] and command[2] == "systemd-run"
+               for command in locked)
+
+
+def _routes_in(command):
+    return re.findall(r"GT_PAD_FILE=config/pad_routes/(\w+)\.pad", command[-1])
+
+
+@pytest.mark.parametrize("slots", [7, 4, 2])
+def test_routes_under_the_cpu_lock_run_in_holds_that_fit_its_30_minutes(monkeypatch, slots):
+    """tools/cpu_lock.sh ends a hold at 30 min (timeout 1800). On a helper the full gate under one hold ran longer: its
+    last routes were killed with no exit code and reported "no report" (every helper verdict until 2026-12-04, 1380 among
+    them). The routes now run in several holds, each planned to fit with the routes running HOLD_SLOWDOWN times slower
+    than their nominal length."""
+    monkeypatch.setattr(gate, "MAX_PARALLEL_ROUTES", slots)
+    monkeypatch.setenv("GT_GATE_CPU_LOCK", "verdict full 1380")
+    commands = gate.route_commands(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))
+    lengths = dict(gate.ROUTES["full"])
+    held = [_routes_in(command) for command in commands]
+    assert sorted(route for hold in held for route in hold) == sorted(lengths)
+    for hold in held:
+        if len(hold) > 1:
+            span = gate.makespan([(route, lengths[route]) for route in hold], slots)
+            assert span * gate.HOLD_SLOWDOWN <= gate.HOLD_SECONDS
+    assert len(commands) > 1
+
+
+def test_lock_holds_leave_a_route_longer_than_the_budget_alone():
+    assert gate.lock_holds([("b", 10), ("a", 2000)], 4, 900) == [[("a", 2000)], [("b", 10)]]
+
+
+def test_makespan_is_the_longest_first_schedule_on_the_slots():
+    assert gate.makespan([("a", 600), ("b", 300), ("c", 300), ("d", 300)], 2) == 900
+    assert gate.makespan([], 3) == 0
+
+
+def test_synthetic_routes_stay_in_one_command_under_the_lock(monkeypatch):
+    # CPU-bound and capped by their own lock: splitting them would run each scene alone.
+    monkeypatch.setenv("GT_GATE_CPU_LOCK", "x")
+    assert len(gate.route_commands(Path("build/gt_native"), "synth", "t1", Path("recomp/analysis"))) == 1
 
 
 def test_heavy_slot_lets_two_jobs_in_and_makes_a_third_wait(tmp_path):
@@ -755,3 +802,94 @@ def test_a_prebuilt_generated_library_skips_the_recomp_step():
 def test_slice_limits_match_the_12_gb_ceiling():
     # User, 2026-11-20: 12 GB with four slots; every gate re-applies these, so a stale 6 GB here undid the raise.
     assert "MemoryHigh=11G" in gate.SLICE_LIMITS and "MemoryMax=12G" in gate.SLICE_LIMITS
+
+
+def test_full_gate_can_install_only_the_prs_functions(monkeypatch):
+    """`full --only` (the verdict, when the PR changes only decomp sources; user 2026-11-24): the race route took 344 s
+    instead of 17 min and compared 175 of the PR's functions instead of 111."""
+    calls = []
+    monkeypatch.setattr(gate, "_run_gate", lambda *a, **k: calls.append((a, k)) or 0)
+    assert gate.main(["full", "t1", "--only", "0x08800000,0x08800010"]) == 0
+    assert calls[0][0][:3] == ("full", "t1", [0x08800000, 0x08800010])
+    assert gate.main(["full", "t1"]) == 0
+    assert calls[1][0][:3] == ("full", "t1", None)
+
+
+def test_gate_env_keeps_the_full_gate_real_time():
+    """--only installs the listed functions; only the fast gate also drops the real-time pacing."""
+    full = gate.gate_env("full", [0x08800000], None, {"X": "1"})
+    assert full["GT_DECOMP_ONLY"] == "0x08800000" and "LCS_UNCAPPED" not in full and full["X"] == "1"
+    fast = gate.gate_env("fast", [0x08800000, 0x08800010], None, {})
+    assert fast["GT_DECOMP_ONLY"] == "0x08800000,0x08800010" and fast["LCS_UNCAPPED"] == "1"
+    assert gate.gate_env("full", None, None, {}) is None
+    assert gate.gate_env("full", None, {"A": "b"}, {})["A"] == "b"
+
+
+def test_gate_build_is_serialised_in_one_tree():
+    """A gate and a synthetic group in one tree both build first; two ninja runs in one build/ at once lost the gate
+    (verdicts 775 and 830 printed no gate line), so the build step holds build/.gt-build.lock."""
+    cmd = gate.build_command()
+    assert cmd[:2] == ["flock", "build/.gt-build.lock"] and cmd[2:5] == ["cmake", "--build", "build"]
+
+
+def test_routes_are_passed_as_files_not_env_strings():
+    """GT_PAD_FILE (pad route recorder spec § 1c): a long recorded route does not fit one environment string."""
+    for kind in ("fast", "full", "synth"):
+        command = gate.route_shell(Path("build/gt_native"), kind, "t1", Path("recomp/analysis"))
+        assert "GT_PAD_FILE=config/pad_routes/" in command
+        assert 'GT_PAD="' not in command
+
+
+def test_recorded_routes_run_with_their_fixed_clock(tmp_path, monkeypatch):
+    """Final review: a recorded route carries `# pad-record clock=N`; every gate and probe run of it sets GT_FIXED_CLOCK."""
+    routes = tmp_path / "config" / "pad_routes"
+    routes.mkdir(parents=True)
+    for name, _ in gate.ROUTES["full"]:
+        (routes / f"{name}.pad").write_text("3300:START,\n")
+    (routes / "race.pad").write_text("# pad-record clock=1700000000 anchors=0x1fa48900\n3300:START,\n")
+    monkeypatch.chdir(tmp_path)
+    full = gate.route_shell(Path("build/gt_native"), "full", "t1", Path("recomp/analysis"))
+    race = next(part for part in full.split(") &") if "pad_routes/race.pad" in part)
+    buy = next(part for part in full.split(") &") if "pad_routes/buy.pad" in part)
+    assert "GT_FIXED_CLOCK=1700000000" in race and "GT_FIXED_CLOCK" not in buy
+    probe = gate.probe_shell(Path("build/gt_native"), "t1", Path("/s/syms.txt"), Path("recomp/analysis"))
+    assert "GT_FIXED_CLOCK=1700000000" in probe
+
+
+def _extra_dir(tmp_path):
+    directory = tmp_path / "extra_routes"
+    directory.mkdir()
+    (directory / "challenge_pass.txt").write_text("# extra route: seconds=160\n08A00000\n08A00100\n")
+    (directory / "save_pause_menu.txt").write_text("# extra route: seconds=240\n08B00000\n")
+    return directory
+
+
+def test_extra_routes_load_their_length_and_reach(tmp_path):
+    extras = gate.load_extra_routes(_extra_dir(tmp_path))
+    assert extras == {"challenge_pass": (160, frozenset({0x08A00000, 0x08A00100})),
+                      "save_pause_menu": (240, frozenset({0x08B00000}))}
+    assert gate.load_extra_routes(tmp_path / "none") == {}
+
+
+def test_a_gate_over_a_function_an_extra_route_reaches_runs_that_route(tmp_path):
+    """A recorded route below the gate's 20 new functions stays out of every verdict, and runs only in the gates of
+    the functions it reaches (user, 2026-12-04)."""
+    extras = gate.load_extra_routes(_extra_dir(tmp_path))
+    assert gate.extra_routes([0x08A00100, 0x08C00000], extras) == (("challenge_pass", 160),)
+    assert gate.extra_routes([0x08C00000], extras) == ()
+
+
+def test_a_gate_over_every_function_runs_every_extra_route(tmp_path):
+    # Shared code (headers, host) runs every function, so every route that reaches one of them.
+    extras = gate.load_extra_routes(_extra_dir(tmp_path))
+    assert gate.extra_routes(None, extras) == (("challenge_pass", 160), ("save_pause_menu", 240))
+
+
+def test_add_extra_routes_extends_the_fast_and_full_gates_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(gate, "ROUTES", {kind: tuple(routes) for kind, routes in gate.ROUTES.items()})
+    full = len(gate.ROUTES["full"])
+    directory = _extra_dir(tmp_path)
+    assert gate.add_extra_routes([0x08A00000], directory) == ["challenge_pass"]
+    assert gate.add_extra_routes([0x08A00000], directory) == []
+    assert len(gate.ROUTES["full"]) == full + 1 and ("challenge_pass", 160) in gate.ROUTES["fast"]
+    assert "challenge_pass" in gate.report_routes("full")

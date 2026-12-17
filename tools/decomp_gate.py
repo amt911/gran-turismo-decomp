@@ -38,17 +38,18 @@ ROUTES = {
              ("drift", 160), ("challenge", 140), ("dirt", 215), ("manual", 150),
              ("circuit", 200), ("challenge2", 200), ("trialmtn", 300),
              ("save_trialmtn", 360), ("save_challenge", 200), ("save_drift", 250), ("save_dealer", 200),
-             ("save_garage", 280)),
+             ("save_garage", 280), ("save_tuning", 300)),
     # Each full route runs until its pad script is done (checked) with ~10 % to spare; they run in parallel, so the
     # race (600 s) sets the gate's length. Measured script ends (vblanks / 60, 2026-10-20): buy 194, options 409 (455 with its
     # presses spaced and held, 2026-10-26),
     # drift 293, challenge 253, dirt ~380, manual 280, circuit 302, challenge2 271; trialmtn 412 (2026-10-23); save_trialmtn 464,
-    # save_challenge 261, save_drift 347, save_dealer 273 (2026-10-24); save_garage 371 (2026-10-25).
+    # save_challenge 261, save_drift 347, save_dealer 273 (2026-10-24); save_garage 371 (2026-10-25); save_tuning 296
+    # (recorded by playing, 2026-12-03).
     "full": (("race", 600), ("dealer", 300), ("garage", 310), ("buy", 220), ("options", 500),
              ("drift", 330), ("challenge", 285), ("dirt", 420), ("manual", 315),
              ("circuit", 335), ("challenge2", 300), ("trialmtn", 455),
              ("save_trialmtn", 515), ("save_challenge", 290), ("save_drift", 385), ("save_dealer", 300),
-             ("save_garage", 410)),
+             ("save_garage", 410), ("save_tuning", 330)),
 }
 # Synthetic cases (docs/superpowers/specs/2026-10-25-synthetic-cases-design.md): one short route sets the scene, then
 # gt_native runs SYNTH_CASES generated cases of every installed function and ends ("Synthetic cases done"). The wall
@@ -393,27 +394,38 @@ def parse_only(text: str) -> list[int]:
     return out
 
 
-def route_shell(binary: Path, kind: str, tag: str, logs: Path) -> str:
-    """One bash line running the routes in parallel, each logging its report and exit code, at most MAX_PARALLEL_ROUTES
-    at a time and the longest first (both gates: twelve fast routes at once passed the slice's MemoryHigh and all
-    stalled to their timeout, 2026-10-23)."""
+def _clock_env(route: str) -> str:
+    """`GT_FIXED_CLOCK=<seconds> ` for a route recorded by tools.pad_record (its `# pad-record clock=` line), else "":
+    every replay of a recorded route runs on the clock it was recorded with (pad route recorder spec § 1b)."""
+    path = Path(f"config/pad_routes/{route}.pad")
+    if not path.exists():
+        return ""
+    match = re.search(r"^# pad-record clock=(\d+)", path.read_text(errors="replace"), re.MULTILINE)
+    return f"GT_FIXED_CLOCK={match.group(1)} " if match else ""
+
+
+def route_shell(binary: Path, kind: str, tag: str, logs: Path,
+                routes: Sequence[tuple[str, int]] | None = None) -> str:
+    """One bash line running the routes (default: all of `kind`) in parallel, each logging its report and exit code, at
+    most MAX_PARALLEL_ROUTES at a time and the longest first (both gates: twelve fast routes at once passed the slice's
+    MemoryHigh and all stalled to their timeout, 2026-10-23)."""
     parts = []
-    routes = sorted(ROUTES[kind], key=lambda item: -item[1])  # bash `wait -n` keeps MAX_PARALLEL_ROUTES alive
+    routes = sorted(ROUTES[kind] if routes is None else routes, key=lambda item: -item[1])  # `wait -n` keeps the slots
     for route, seconds in routes:
         parts.append(f"while [ $(jobs -rp | wc -l) -ge {MAX_PARALLEL_ROUTES} ]; do wait -n; done;")
         log = logs / f"gt_diff_{tag}_{route}"
         if kind == "synth":  # the synthetic phase ends the run; no GT_PAD_EXIT_AFTER, which would end it first
-            parts.append(f'( {_save_env(logs, tag, route)}GT_SYNTH={SYNTH_CASES} GT_SYNTH_SEED={SYNTH_SEED} LCS_UNCAPPED=1 GT_PAD_LOG=1 '
-                         f'GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" timeout {seconds + 120} {binary} '
+            parts.append(f'( {_save_env(logs, tag, route)}{_clock_env(route)}GT_SYNTH={SYNTH_CASES} GT_SYNTH_SEED={SYNTH_SEED} LCS_UNCAPPED=1 GT_PAD_LOG=1 '
+                         f'GT_PAD_FILE=config/pad_routes/{route}.pad timeout {seconds + 120} {binary} '
                          f"--max-seconds {seconds} --decomp diff > {log}.log 2>&1; echo $? > {log}.exit ) &")
             continue
         if kind == "full":  # ends a tail after the script is done; the wall clock is only a cap (FULL_TAIL)
             tail = FULL_TAIL.get(route, DEFAULT_TAIL)
-            parts.append(f'( {_save_env(logs, tag, route)}GT_PAD_EXIT_AFTER={tail} GT_PAD_LOG=1 GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" '
+            parts.append(f'( {_save_env(logs, tag, route)}{_clock_env(route)}GT_PAD_EXIT_AFTER={tail} GT_PAD_LOG=1 GT_PAD_FILE=config/pad_routes/{route}.pad '
                          f"timeout {2 * seconds + 120} {binary} --max-seconds {2 * seconds} --decomp diff > {log}.log 2>&1; "
                          f"echo $? > {log}.exit ) &")
             continue
-        parts.append(f'( {_save_env(logs, tag, route)}GT_PAD_LOG=1 GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" timeout 1000 {binary} '
+        parts.append(f'( {_save_env(logs, tag, route)}{_clock_env(route)}GT_PAD_LOG=1 GT_PAD_FILE=config/pad_routes/{route}.pad timeout 1000 {binary} '
                      f"--max-seconds {seconds} --decomp diff > {log}.log 2>&1; echo $? > {log}.exit ) &")
     return " ".join(parts) + " wait"
 
@@ -429,11 +441,11 @@ def probe_shell(binary: Path, tag: str, symbols: Path, logs: Path, kind: str = "
         if kind == "full":  # like the full gate: a tail after the pad script, the wall clock only a cap
             tail = FULL_TAIL.get(route, DEFAULT_TAIL)
             cap = round(2 * seconds * scale)
-            parts.append(f'( {_save_env(logs, "probe_" + tag, route)}GT_PAD_EXIT_AFTER={tail} GT_PAD_LOG=1 GT_PROBE_SYMBOLS={symbols} LCS_UNCAPPED=1 '
-                         f'GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" timeout {cap + 120} {binary} '
+            parts.append(f'( {_save_env(logs, "probe_" + tag, route)}{_clock_env(route)}GT_PAD_EXIT_AFTER={tail} GT_PAD_LOG=1 GT_PROBE_SYMBOLS={symbols} LCS_UNCAPPED=1 '
+                         f'GT_PAD_FILE=config/pad_routes/{route}.pad timeout {cap + 120} {binary} '
                          f"--max-seconds {cap} --decomp off > {log} 2>&1; echo $? > {log.with_suffix('.exit')} ) &")
             continue
-        parts.append(f'( {_save_env(logs, "probe_" + tag, route)}GT_PAD_LOG=1 GT_PROBE_SYMBOLS={symbols} LCS_UNCAPPED=1 GT_PAD="$(grep -v \'^#\' config/pad_routes/{route}.pad)" '
+        parts.append(f'( {_save_env(logs, "probe_" + tag, route)}{_clock_env(route)}GT_PAD_LOG=1 GT_PROBE_SYMBOLS={symbols} LCS_UNCAPPED=1 GT_PAD_FILE=config/pad_routes/{route}.pad '
                      f"timeout 1000 {binary} --max-seconds {round(seconds * scale)} --decomp off > {log} 2>&1; echo $? > {log.with_suffix('.exit')} ) &")
     return " ".join(parts) + " wait"
 
@@ -479,12 +491,46 @@ def heavy(command: Sequence[str], realtime: bool = False) -> list[str]:
     return ["systemd-run", "--user", "--scope", "--quiet", f"--slice={SLICE}", *weight, "--", *command]
 
 
-def route_command(binary: Path, kind: str, tag: str, logs: Path) -> list[str]:
-    """The routes of a gate as one heavy command. With GT_GATE_CPU_LOCK=<what> they run under tools/cpu_lock.sh (the
-    real-time part only: the recomp and the build before them never hold the shared CPU lock - AGENTS.md)."""
-    command = heavy(["bash", "-c", route_shell(binary, kind, tag, logs)], realtime=True)
+# tools/cpu_lock.sh ends a hold at 30 min (timeout 1800). A gate's routes under the lock are split into holds planned to
+# fit with the routes HOLD_SLOWDOWN times slower than their nominal length: on a helper one hold ran past 30 min and its
+# last routes were killed with no exit code (verdict 1380 took 1.7x, 2026-12-04). GT_GATE_SLOWDOWN overrides.
+HOLD_SECONDS = 1800
+HOLD_SLOWDOWN = float(os.environ.get("GT_GATE_SLOWDOWN", "2"))
+
+
+def makespan(routes: Sequence[tuple[str, int]], slots: int) -> int:
+    """How long `routes` take on `slots` parallel slots, longest first, each starting on the first free slot (what
+    route_shell's `wait -n` does)."""
+    free = [0] * max(1, slots)
+    for _, seconds in sorted(routes, key=lambda item: -item[1]):
+        free.sort()
+        free[0] += seconds
+    return max(free) if routes else 0
+
+
+def lock_holds(routes: Sequence[tuple[str, int]], slots: int, budget: float) -> list[list[tuple[str, int]]]:
+    """The routes in holds, longest first: each hold takes routes while its makespan stays within `budget`. A route
+    longer than the budget on its own is a hold of its own."""
+    holds: list[list[tuple[str, int]]] = []
+    for route in sorted(routes, key=lambda item: -item[1]):
+        if holds and makespan([*holds[-1], route], slots) <= budget:
+            holds[-1].append(route)
+        else:
+            holds.append([route])
+    return holds
+
+
+def route_commands(binary: Path, kind: str, tag: str, logs: Path) -> list[list[str]]:
+    """The routes of a gate as heavy commands run one after another. With GT_GATE_CPU_LOCK=<what> each runs under
+    tools/cpu_lock.sh (the real-time part only: the recomp and the build before them never hold the shared CPU lock -
+    AGENTS.md), and the real-time routes are split into holds that fit its 30 minutes. The synthetic routes stay
+    together: they are CPU-bound, not paced."""
     what = os.environ.get("GT_GATE_CPU_LOCK")
-    return ["tools/cpu_lock.sh", what, *command] if what else command
+    if not what or kind == "synth":
+        command = heavy(["bash", "-c", route_shell(binary, kind, tag, logs)], realtime=True)
+        return [["tools/cpu_lock.sh", what, *command] if what else command]
+    return [["tools/cpu_lock.sh", what, *heavy(["bash", "-c", route_shell(binary, kind, tag, logs, hold)], realtime=True)]
+            for hold in lock_holds(ROUTES[kind], MAX_PARALLEL_ROUTES, HOLD_SECONDS / HOLD_SLOWDOWN)]
 
 
 class HeavySlot:
@@ -622,14 +668,31 @@ def coverage_left_configured(cmake_cache: str) -> bool:
     return bool(match and match[1].strip())
 
 
+def gate_env(kind: str, only: list[int] | None, extra_env: dict[str, str] | None,
+             base: dict[str, str]) -> dict[str, str] | None:
+    """The routes' environment: None (inherit) unless functions are listed or extra variables given. --only installs just
+    the listed functions (GT_DECOMP_ONLY); the fast gate also drops the real-time pacing, the full gate keeps it (a
+    verdict's `full --only`: the PR's functions on the real routes, user 2026-11-24)."""
+    if only is None and not extra_env:
+        return None
+    env = dict(base, **(extra_env or {}))
+    if only is not None:
+        env["GT_DECOMP_ONLY"] = ",".join(f"0x{a:08X}" for a in only)
+        if kind != "full":
+            env["LCS_UNCAPPED"] = "1"
+    return env
+
+
+def build_command() -> list[str]:
+    """The gate's build, one at a time per tree: a gate and a synthetic group of one verdict build in the same build/ when
+    they overlap, and two ninja runs there at once lost the gate (verdicts 775 and 830 printed no gate line)."""
+    return ["flock", "build/.gt-build.lock", "cmake", "--build", "build", f"-j{BUILD_JOBS}"]
+
+
 def _run_gate(kind: str, tag: str, only: list[int] | None,  # pragma: no cover - drives the build
               extra_env: dict[str, str] | None = None, raise_floor_after: bool = False) -> int:
-    env = None
-    if only is not None or extra_env:
-        import os
-        env = dict(os.environ, **(extra_env or {}))
-        if only is not None:
-            env.update(GT_DECOMP_ONLY=",".join(f"0x{a:08X}" for a in only), LCS_UNCAPPED="1")
+    import os
+    env = gate_env(kind, only, extra_env, dict(os.environ))
     clear_run(tag, Path("recomp/analysis"))
     try:
         prepare_saves(tag, Path("recomp/analysis"), kind)
@@ -670,11 +733,12 @@ def _run_gate(kind: str, tag: str, only: list[int] | None,  # pragma: no cover -
 
 def _gate_steps(kind: str, tag: str, env: dict[str, str] | None,  # pragma: no cover - drives the build
                 raise_floor_after: bool = False) -> int:
-    build = subprocess.run(heavy(["cmake", "--build", "build", f"-j{BUILD_JOBS}"]), capture_output=True, text=True)
+    build = subprocess.run(heavy(build_command()), capture_output=True, text=True)
     if build.returncode != 0:
         print("\n".join(line for line in build.stdout.splitlines() if "error" in line)[:2000] or "build failed")
         return 2
-    subprocess.run(route_command(Path("build/gt_native"), kind, tag, Path("recomp/analysis")), env=env)
+    for command in route_commands(Path("build/gt_native"), kind, tag, Path("recomp/analysis")):
+        subprocess.run(command, env=env)
     return _report(tag, check_floor=kind == "full" and env is None, raise_floor_after=raise_floor_after, kind=kind)
 
 
@@ -701,6 +765,46 @@ def _probe_run(tag: str, symbols: Path, kind: str = "fast", scale: float = 1.0) 
             print(f"  {log.name}: {problem}")
             status = 1
     return status
+
+
+# Recorded routes below the gate's threshold (fewer than 20 functions no gate route reaches) are kept as extra routes
+# (user, 2026-12-04): config/extra_routes/<route>.txt, written by `tools.pad_record reach NAME --write`. A gate runs one
+# only when it installs a function the route reaches, or every function (shared code), so no verdict pays for the rest.
+EXTRA_ROUTES_DIR = Path("config/extra_routes")
+
+
+def load_extra_routes(directory: Path = EXTRA_ROUTES_DIR) -> dict[str, tuple[int, frozenset[int]]]:
+    """{route: (seconds, the runtime addresses it reaches that no gate route does)}. First line `# ... seconds=N`."""
+    extras = {}
+    for path in sorted(directory.glob("*.txt")) if directory.is_dir() else []:
+        lines = path.read_text().splitlines()
+        match = re.search(r"seconds=(\d+)", lines[0]) if lines else None
+        if not match:
+            raise ValueError(f"{path}: the first line must give seconds=N")
+        extras[path.stem] = (int(match.group(1)), frozenset(int(line, 16) for line in lines[1:]
+                                                            if line.strip() and not line.startswith("#")))
+    return extras
+
+
+def extra_routes(only: Iterable[int] | None,
+                 extras: dict[str, tuple[int, frozenset[int]]]) -> tuple[tuple[str, int], ...]:
+    """The extra routes a gate adds: every one when it installs every function (`only` None), else those reaching
+    one of `only`."""
+    wanted = None if only is None else set(only)
+    return tuple((name, seconds) for name, (seconds, reach) in sorted(extras.items())
+                 if wanted is None or reach & wanted)
+
+
+def add_extra_routes(only: Iterable[int] | None, directory: Path = EXTRA_ROUTES_DIR) -> list[str]:
+    """Adds this run's extra routes to the fast and full gates (once); returns the names added."""
+    added = []
+    for name, seconds in extra_routes(only, load_extra_routes(directory)):
+        if name in dict(ROUTES["full"]):
+            continue
+        ROUTES["fast"] = (*ROUTES["fast"], (name, seconds))
+        ROUTES["full"] = (*ROUTES["full"], (name, seconds))
+        added.append(name)
+    return added
 
 
 def report_routes(kind: str) -> list[str]:
@@ -891,6 +995,8 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - CLI wi
     fast.add_argument("--only", required=True)
     full = sub.add_parser("full")
     full.add_argument("tag")
+    full.add_argument("--only", help="install only these functions (0xA,B... or @file): the verdict's gate of a PR that "
+                      "changes only decomp sources (tools/verdict_scope.py); no compared floor then")
     full.add_argument("--raise-floor", action="store_true",
                       help=f"after a passing gate, raise the compared floor in {FLOOR_FILE} to this run's total")
     sab = sub.add_parser("sabotage")
@@ -927,10 +1033,13 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - CLI wi
     rep = sub.add_parser("report")
     rep.add_argument("tag")
     args = parser.parse_args(argv)
+    if args.command in ("fast", "full") or (args.command in ("sabotage", "coverage") and not args.synth):
+        for name in add_extra_routes(parse_only(args.only) if args.only else None):
+            print(f"extra route: {name} (reaches a function this gate installs)")
     if args.command == "fast":
         return _run_gate("fast", args.tag, parse_only(args.only))
     if args.command == "full":
-        return _run_gate("full", args.tag, None, raise_floor_after=args.raise_floor)
+        return _run_gate("full", args.tag, parse_only(args.only) if args.only else None, raise_floor_after=args.raise_floor)
     if getattr(args, "cases", None):
         SYNTH_CASES = args.cases  # route_shell reads it
     if args.command == "synth":

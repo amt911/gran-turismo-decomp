@@ -3450,9 +3450,600 @@ so they would be verified synthetically only. Not done: it changes the generated
 - Installing regenerated files with `cp -p` keeps their old mtimes, older than the objects built from the previous content: ninja then rebuilds nothing. `touch` the files whose content differs (`cmp`), or let `tools.recomp` write into the build's own `recomp/generated`.
 - The synthetic gate over every registration has 5 mismatches on `main` before this change (`0x0889E01C`, `0x088A657C`, `0x0893D9AC`, `0x08C18650`, `0x08C70D64`): a before/after comparison must expect the same five, not zero.
 - **What `tools.extra_seeds verify` proves about bodies (2026-11-19):** besides the superset of function entries and block labels and the identical `functions.tsv`, every baseline block (the code between two `L_xxxxxxxx:` labels, up to the function's closing brace) must be unchanged after the seeds, once the dispatch tables, the `case N: goto` lines and the numeric ids of `invoke_chained_direct<..., id, ...>` (they renumber when a unit gains labels) are left out. The only change a new label may cause is a split: the block then reads as a prefix plus `goto L_new;` and the rest under the new label; following the added labels must reproduce the baseline body exactly. Measured with the 370 Phase A seeds: 258,051 baseline blocks, 0 changed, 0 split (the seeds are function starts, none lands inside a baseline block). Not covered: a change in the unit's trailing text (dispatch scaffolding, registration tables), which the trace, gate and synthetic comparisons cover.
+
+
+## 2026-11-20: a hook that read `a0` after `call_original` worked with `--decomp off` and silently did nothing with `--decomp on`
+
+**Symptom.** extra-cameras (API v9) set no camera pose with `--decomp on`: 0 `CAM` lines in the check, while the host's own view-load hook counted 64 359 qualifying loads and the SELECT-cycle hook followed every press.
+**Wrong guesses.** That the caller of `0x08B568DC` is decompiled and bypasses the dispatcher (it does not: `call_guest` goes through `rt.dispatch_function_at`, the hook table), and the 16-byte rounding of `GuestFrame` against the loop scratch (the
+counters show `scratch == aligned`).
+**Cause.** The mod's world-step hook did `call_original(ctx); world = gpr(ctx, 4);`. Recompiled (`--decomp off`) `call_original` returns before the body has run, so `a0` was still the world; the decompiled step runs inside `call_original` and leaves another
+value in `a0`, `race_cars` found no human car, the snapshot never became valid (`CAMDBG invalid=28799 of 28800`, `snap_vb=0`) and the camera function returned at once.
+**Fix.** The host restores `a0`-`a3` when `call_original` returns (test `call_original_restores_a0_to_a3`); mods read their arguments first. **Lesson:** a mod check must run with `--decomp on` too, and diagnostics that count *why* a function returned early (`GT_MOD_CAMERA_DEBUG`, `CAMDBG`) find this in one run.
 - **A decompiled setjmp breaks every diff route; the synthetic gate does not notice (2026-11-21).** `0x08B7B2E4` stores
   s0–s7, sp, fp, ra and f20–f31 into a record and returns 0. Its body compared equal in its synthetic cases, but
   installed in `--decomp diff` every route stopped: "diff harness sentinel reached without a pending continuation"
   (exit 3), or locally a guest access outside RAM at `0x08B12CCC`, and the fast gate compared 387 of a 5711 floor.
   Before drafting, leave setjmp/longjmp-like functions (register save/restore into a record) as recompiled code. A
   verdict with any route exiting 3+ or a `FLOOR:` line is a failure even when "0 mismatched" is printed.
+
+### Leaving the Starting Grid hung on the GT logo: `call()` hands back v0 only
+
+**Symptom.** With `--decomp on`, race -> pause -> Exit -> Starting Grid -> Exit stayed on the black GT-logo screen forever
+(user report 2026-11-26, ThinkPad); `--decomp off` returned to the Single Player hub.
+**Cause.** `func_088D8918` (src/game/unsorted/new_batch_main_21.cpp) arms a deadline with the 64-bit helper `func_088D9C24`
+(`now + 5`, v0 low / v1 high) and then waits for it one `func_08B2E2B8` (sleep) at a time. The decompiled body stored a
+constant 1 as the high word instead of the helper's v1, so the deadline sat ~71 minutes ahead; it also called the sleep
+without its argument (`a0 = 10000` in the asm's delay slot). A first fix read `ctx.gpr[3]` after `call()`, which is still
+garbage: `call_guest` runs the callee on a copy of the context and `call()` returns only v0. A 64-bit result needs the
+`GuestResult` (`call_guest(..., {}).v1`) or a helper that copies it (`call_keep`, `call_g`, `callf`, `call_virtual`).
+**Why the gates missed it.** The function sleeps, so every call is `not comparable` (diff and synthetic), and no route left
+a race's Starting Grid. **Found by** bisecting the 1,400 functions merged since 2026-11-24 with a local
+`GT_DECOMP_SKIP_FILE` (12 runs of the new `config/pad_routes/race_exit.pad`). A scan of every `call(` followed by a read
+of `ctx.gpr[3]` found no other case.
+
+Found: 2026-11-26 · decomp
+
+### Brand logos missing in Car Selection > By Manufacturer: a call lost its second argument
+
+**Symptom.** With `--decomp on` the maker folders of Car Selection > By Manufacturer were empty (no brand logo; user
+report 2026-11-26); `--decomp off` showed them. **Cause.** `func_08A17818` (src/game/unsorted/new_batch_main_21.cpp) copies
+the selected maker's entry into the global at `0x08CF6244` with `func_08B855E0(0x08CF6244, node + 8)`; the asm sets
+`a1 = node + 8` before the branch that guards the call, and the decompiled body passed only `a0`, so the copy read a stale
+`a1`. (It also read `0x08CF6244` after the allocation instead of in the call's delay slot, before it.) **Why the gates
+missed it.** No route opened that view, and synthetic cases do not check what a callee does with a register the caller
+leaves stale. **Found by** bisecting the functions merged since 2026-11-24 with `config/pad_routes/car_maker.pad` and a
+pixel check of the folder (11 runs). The same file held the race-exit hang (`func_088D8918`, entry above).
+### Missing argument registers: the synthetic gate passes the bug and its fix alike
+
+**What.** The first `tools.call_audit` run found 3 more decompiled calls that drop an argument the original sets, and
+the callee reads:
+- `func_0888D20C` passes the race index `a1 = b` to `func_088DA788` (it was dropped);
+- `func_08A6C528` passes `end, 0` to the reserve `func_08B86674`;
+- `func_088ACFD8` passes the source matrix `a1 = a3` to the copy `func_08B4D080`.
+
+Two more passed a stale register that happened to hold the right value (`func_0888B748`, `func_08A641F4`).
+**Why it isn't obvious.** With the fixes reverted, the synthetic cases of the three still compare equal
+(`decomp_gate synth --only`, dealer: 2, 1 and 2 cases equal): the stale register and the right one point at data the
+generated inputs make alike (zeroed arenas, equal shapes), and a copy into the dead stack is not compared. So a dropped
+argument is invisible to the gate. Only reading the asm finds it, which is what the call audit automates
+(decomp workflow step 5b).
+
+Found: 2026-11-26 · decomp
+
+### 924 dead functions were never seeded: the "entered by a branch" rule counted the function's own branches
+
+**Symptom.** After Phase B2, `tools.extra_seeds select --phase B` refused 925 of the 1,998 unreferenced functions, 924 of
+them as `entered-by-branch`, and no more seeds seemed to exist: the functions stayed "not installed", so nothing could
+register or verify them.
+
+**Cause.** The rule built one set of conditional-branch targets over the whole `.text`, the candidate's own instructions
+included, and refused any function with a target strictly inside it. Every function with an `if` or a loop has such a
+target. The spec (emit-unreferenced design, § 4) refuses only an entry that another function's branch enters. All 924
+had only their own branches landing inside them.
+
+**Fix.** The rule now keeps, for each target, the sites that branch there, and refuses a candidate only when a site
+outside `[start, start + size)` lands inside it. Phase B3 seeds the 924 (`verify: ok`: 924 of 924 emitted, no block of
+the baseline lost). The one refusal left, `0x00380938`, has no prologue and no reference.
+
+**Why it isn't obvious.** The rejection report read like the boundary risk the spec warned about (code entered
+mid-function), so the 924 looked like a design limit, not a bug. Splitting the rejections by where the branch comes
+from showed all 924 were self-branches.
+
+Found: 2026-11-27 · tools
+
+## Pad routes: a press held through a page load, and routes longer than one environment string
+
+A WAIT in a pad route starts looking for its signal only when the presses before it are released (host/pad_sequence.hpp).
+A player holds buttons through loads (the throttle through a race start), so a recorded hold would stall the next WAIT;
+a trailing `+` on a press now lets the WAIT look while it is held (the converter emits it for holds that span an anchor).
+Routes reached gt_native as one environment string (`GT_PAD="$(grep ...)"`); Linux caps one at about 128 KiB, and minutes of
+recorded analog input exceed it, so routes are passed as files (`GT_PAD_FILE`). Found while writing the pad route recorder.
+
+Found: 2026-11-30 · host/pad_sequence.cpp, host/pad_script.cpp, tools/pad_record.py
+
+## Routes passed as GT_PAD_FILE lost logical time: dealer timed out under load again
+
+**Symptom.** From the pad route recorder (#1333, 2026-12-01 12:07) on, `dealer` (then `garage`, `challenge`) timed out
+(exit 97) in most verdicts: 5 of 5 on the 12-thread helpers and 3 of 5 on the desktop, always after a main-menu WAIT
+(`2 seeks since vblank N, none to 0x1cdb3240`); before it, 0 of the last 60 verdicts. Alone, every run passed. **Cause.**
+The logical-time fix of 2026-11-05 (above: a scripted run never skips vblanks) detected a scripted run by `GT_PAD`, and
+#1333 made the gate pass routes as `GT_PAD_FILE` with `GT_PAD` unset, so every gate route skipped vblanks under load
+again. A/B tests between builds with and without the recorder showed nothing, because both ran with `GT_PAD_FILE` and
+so both had the bug. **Fix.** `gt::keeps_logical_time` (host/scripted_run.hpp, CTest `scripted_run`) counts `GT_PAD`,
+`GT_PAD_FILE` and `GT_PAD_RECORD` (a recording keeps logical time too, or its vblanks would not match its replay).
+**Lesson.** When an input moves to another variable or file, grep for every reader of the old one, not just the parser.
+
+Found: 2026-12-01 · host/gt_kernel.cpp, host/scripted_run.hpp, tools/decomp_gate.py
+
+## Formal equivalence spike: ESBMC works, CBMC cannot parse our C++; three ways to get a vacuous PROVEN
+
+**Spike (2026-12-03, plan `docs/superpowers/plans/2026-12-03-formal-equivalence.md` Task 0).** The 3 functions were
+`func_08908098` (no calls; a loop on the decompiled side), `func_08975FDC` (4 calls, one through a vtable) and
+`func_08973898` (calls through a helper; not run).
+
+- ESBMC 8.8 proved the first two equal to their recompiled originals in 77 s and 100 s, with the whole RAM
+  symbolic.
+- With s0 flipped at the decompiled entry (the gate's sabotage), both came out DIFFERENT in under 15 s.
+- CBMC 6.11.0 cannot parse `<initializer_list>`/`<type_traits>` from libstdc++ 16: its C++ front end stops at
+  C++11.
+
+**What made it work.**
+- *Memory.* A 32 MB RAM copied per run never finishes converting: a struct copy is materialised, and `memcpy` is
+  unrolled byte by byte. The working model is one symbolic entry array shared by both runs. Each run keeps an
+  overlay (value plus a store stamp per byte), and a call starts a new epoch on a fresh symbolic base. All of these
+  are O(1) array operations.
+- *Counterexample traces.* A trace over 32 MB arrays takes minutes to print, so runs use `--result-only` for the
+  verdict.
+
+**How a run can say "VERIFICATION SUCCESSFUL" and check nothing.**
+1. `--no-unwinding-assertions` silently drops every path past the bound, including a harness setup loop. The
+   result is 0 VCCs. The harness now has no loops.
+2. A precondition (`__VERIFIER_assume`) placed on the harness's own reads pruned every decompiled path. Harness
+   reads now bypass the preconditions.
+3. Too small a RAM for the dead-stack window made every probe assumption false.
+
+In each case the sabotaged twin also passed, and that is what caught it. Every verdict now needs three runs:
+- the sabotaged twin must FAIL;
+- an `assert(0)` after each run must FAIL, to show both runs' ends are reachable;
+- otherwise the verdict is UNKNOWN.
+
+**Two false DIFFERENTs and their fixes (model, not code).**
+- *Objects in the free stack.* An input pointer aliasing the dead stack below the entry sp, where the original
+  spills, is not a real game state. The fix is a precondition: neither run reads the dead stack at entry before
+  writing it. It applies only before the first call, because after a call a callee may have written there.
+- *Spill slots.* The original's callee-saved spill slots are private to the caller. A decompiled body without
+  `SavedRegisters` does not write them, so the memory check at calls excludes them.
+
+Found: 2026-12-03 · tools/equiv (spike), tools/setup.sh
+
+**On real functions (sample of 15, same day), more of the model had to follow the game, not the C++:**
+- `SavedRegisters` copies f20-f31 in a 12-trip loop, so at unwind 8 every function using it is vacuous. A proof
+  whose end is unreachable is retried at unwind 32, then 128.
+- Argument registers carry scratch:
+  - GCC takes $t0-$t3 first;
+  - a delay slot fills $a1 for a call that is then skipped (func_089CC4C0);
+  - `call_set` writes its list into the context.
+  A register counts at a call only when both runs set it since their previous call.
+- The solver picks inputs no game state has: an object pointer, or a global with the stack laid over it, landing on
+  the original's spill slots. The original then restores a clobbered s0 (func_08A29268, func_08A2DC28). The
+  original's accesses other than its own spill/restore are kept out of its spill area, and a misaligned lw in the
+  original is a precondition (the PSP faults).
+- GCC puts a prologue spill in the first branch's delay slot (func_08A29268's s0). The extractor reads that slot.
+- Cost:
+  - Byte-level RAM was the bottleneck. RAM in 32-bit words took func_08975FDC from 348-492 s to 170 s and
+    func_089CC4C0 from over 900 s to 1,284 s, with the machine at load ~100.
+  - The VFPU is left out when neither side touches it.
+  - Boolector and Z3 were no faster than Bitwuzla.
+- Diagnosis: a DIFFERENT run is fast (the solver finds a model), but a counterexample trace over the 32 MiB arrays
+  takes longer than the proof. A 1 MiB model prunes every path that touches a global (0x08Dxxxxx lies outside
+  it). `--why` bisects over numbered checks instead.
+- First real finding: func_08A29268 (registered `Word`) leaves another v0 than the original on the path where the
+  string is the static sentinel. No route takes that path. The body that #1361 replaced in func_08873194 is DIFFERENT
+  in 24 s.
+
+## Formal equivalence over the drafts no route reaches: a third proven, and the timeout must be CPU time (2026-12-04)
+
+**Phase 2 run (plan Task 7).** 2,097 drafted functions that no route or synthetic case compared, in 9 lists over the
+desktop and the two helpers, 2 batches per machine, `--timeout 600 --skip-complete`. The first 773 decided:
+- PROVEN 257 (33 %): 8 complete, 249 bounded (unwind 8 or 32; the complete run skipped for speed).
+- DIFFERENT 129: drafts that differ from the original for some input, or a gap in the model; not triaged yet.
+- UNKNOWN 387: 326 timeouts, 8 out of memory, 5 register or computed jumps, 3 solver or parse errors.
+
+**Timeouts were load, not difficulty.** On a helper, two ESBMC runs beside a verdict's full gate put the load at 43
+on 12 threads; verdict routes timed out (1379, 1380) and proofs ran out of wall clock. ESBMC now runs under
+`SCHED_IDLE` on the helpers (`gt-ops/hidle.sh`), so routes always win the CPU, and the per-run timeout is the model
+checker's CPU time (`RLIMIT_CPU`; the clock bound is six timeouts, a safety only). A wall-clock timeout made a verdict
+depend on what else the machine ran.
+
+Found: 2026-12-04 · tools/equiv/run.py
+
+## Helper verdicts lost their last routes to the CPU lock's 30 minutes, and landed anyway (2026-12-04)
+
+`tools/cpu_lock.sh` runs its command under `timeout 1800`. A verdict's full gate held the lock for all its routes at
+once. On the helper laptop the routes ran about 1.7 times their nominal length (verdict 1380: the hold started 08:50:47,
+was cut at 09:20:47). The routes still running then (buy, challenge, challenge2, save_challenge, save_dealer: the shortest,
+started last) were killed with no exit code. The gate printed `exit ?` and "no report" for them and summed the rest.
+`landpr.sh` checked `exit 124` and `exit [1-9]` but not "no report", so every helper verdict merged with those five
+routes unverified (1338, 1362, 1374 and others).
+
+Fixed in two places:
+- `tools.decomp_gate` splits a gate's real-time routes under the lock into holds (`lock_holds`). Each hold is planned with
+  longest-first scheduling on the machine's route slots to fit 30 min with the routes `GT_GATE_SLOWDOWN` (default 2)
+  times slower than nominal. A route longer than that on its own gets a hold of its own. Without the lock nothing
+  changes; synthetic routes stay in one command.
+- `landpr.sh` (gt-ops) fails a verdict with any "no report" or `exit ?` route.
+
+Found: 2026-12-04 · tools/decomp_gate.py, tools/cpu_lock.sh
+
+## tools.equiv: register tail calls, the "no tail call" mark and jump tables without a relocated load (2026-12-04)
+
+82 of the 83 undecompiled functions with a `jr` not via `$ra` are virtual tail calls (`lw $t9, slot($vtable); jr $t9`
+after the epilogue), not jump tables; they were all UNKNOWN. Modelling them as a call to the dynamic target, then exit,
+hit two traps:
+- The harness marks "the decompiled side made no tail call" with `ctx.pc == 1` (`SENTINEL_PC`). With the vtable in
+  symbolic memory, ESBMC picked a slot holding 1: the original called it, the decompiled side's `tail_call(1)` looked
+  like no tail call, and every such function came out DIFFERENT ("same number of calls"). The original side now assumes
+  the target word-aligned, as every code address is (a `jr` anywhere else faults).
+- A jump table does not always load its target through a relocated `lw` (`lw $a0, %lo(table)($v0)`): GCC also builds
+  the address with `lui`/`addiu` (relocated), adds the scaled index and loads with a plain `lw $a0, 0($v0)` (08820DF8,
+  088C12B0). Checking only the load's relocation took those for tail calls. `register_jumps_are_tail_calls` now also
+  traces the load's address registers back: any relocated value there makes it a table (UNKNOWN). Over the whole EBOOT,
+  433 functions with register jumps pass and 236 do not; every pass that has a relocation near its `jr` reads the
+  target through two loads (a global object, then its vtable), which a jump table never does.
+
+Found: 2026-12-04 · tools/equiv/extract.py
+
+## Import stubs look like empty leaves on disk; a "decompiled" stub replaces a Sony import with nothing (2026-12-04)
+
+`.sceStub.text` (ELF `0x4767F8`, `0xA48` bytes, runtime `0x08C7A7F8`–`0x08C7B240`) holds one 8-byte stub per imported
+function. In the ELF each stub reads `jr $ra; nop`. At run time the generated registry binds the stub address to its
+HLE import (`runtime.register_function(0x08C7ACB8u, &import_18, "sceLibFont::0xEE232411")`).
+
+The drafters took 28 of these stubs for empty leaf functions and wrote bodies that do nothing. `tools.equiv` proved each
+one PROVEN, because it reads the same unlinked bytes. A `GT_DECOMP` registration at a stub address replaces the import:
+- **#1387 merged 7.** The boot check still passed: save_garage never needed those imports.
+- **#1391 failed its boot check with 21 more.** The pad script waited for a GT.VOL seek that never came
+  (`WAIT seek=609789632 timed out after 12000 vblanks`). Bisected with `GT_DECOMP_ONLY` subsets of the PR's 189
+  functions on one build: all 189 fail, one quarter fails, then one group of 8 stubs.
+
+The diff gate cannot see it: both sides of a case run the same no-op when nothing calls the import, and a stub is not
+game code.
+
+Fixed: the 7 registrations are gone from main. `tools.import_stubs` (also a real-dump test in
+`tools/tests/test_import_stubs.py`, so every verdict's pytest runs it) fails on any registration in `.sceStub.text`.
+Stub addresses are not decompilation targets; keep them out of draft pools and proof lists. `tools.progress` and
+`tools.progress_map` leave them out of their totals (22,902 functions to decompile, not 23,208) and print them on an
+`imports:` line.
+
+Found: 2026-12-04 · tools/import_stubs.py
+
+## tools.equiv does not see an argument the decompiled call omits, and call_audit skipped helpers (2026-12-05)
+
+Proven batch 5 (PR #1401) failed its boot check at once under `--decomp on`: `Guest memory access outside PSP RAM/EDRAM
+at 0x00000027`. A `GT_DECOMP_ONLY` bisection over its 245 functions named 0x0893769C alone. Its install path calls
+0x089372C8 with `a1 = sp` (the name buffer, set in the delay slot of the `beqz`) and `a2 = 0x08CA21C8`; the C passed only
+`{self}`, so the callee read the caller's stale `a1`, the loop index 0x27, as a string. gdb with `catch throw` and a
+breakpoint on `gt::call_guest` printing `$rdx` (the target) and the argument list showed the last call before the fault.
+
+Two checks missed it:
+- **tools.equiv** proved it, complete. The harness counts a decompiled-side argument register only when the decompiled
+  code set it since its previous call (`d_unset`): it cannot know a callee's arity, so the original's scratch writes are
+  no difference. The price is that an argument the C omits is never compared, whatever the callee reads. A proof says
+  nothing about a missing argument; `tools.call_audit` is the check for that class.
+- **tools.call_audit** read only `void func_XXXXXXXX` bodies. 0x0893769C's body is one call to a local helper
+  (`register_indexed_object`) that makes every call. It now appends the body of each local helper a function calls,
+  with literal arguments in place of the parameters (a helper's `call(rt, ctx, install, ...)` is checked against the
+  address passed as `install`). Unpaired calls of an expanded helper are compared with the C call passing the most
+  arguments: `report_value` (proven2/4) switches on an enum parameter and its dead cases pass fewer.
+
+Over main the expansion found one more real omission, older than the proofs: 0x089B2014 erased a vector range through
+0x08BF9B6C without its `a2` (the range end), at two sites; both pass it now. The 244 other functions of batch 5 are clean.
+
+Found: 2026-12-05 · tools/call_audit.py
+
+## call_audit missed arguments set before a branch to the call (2026-12-05)
+
+Batch 5's second verdict (PR #1401) mismatched 0x089AB6D8 in every synthetic scene: it called 0x089A6A68 with no
+arguments, where the original sets `a0 = self` before a `bnez` and `a1 = sp` in its delay slot, then branches to the
+`jal`. `tools.call_audit` restarted its window at every branch target, so a register set before the branch never
+counted. `call_sites` now joins that window with a must-dataflow over the function (`flow_sites`): a register counts at
+a `jal` when every path since the previous call writes it, delay slots included (a branch-likely's only when taken), and
+a `j` inside the function is followed. A register set on one path only still does not count.
+
+Over batch 5 it found three more (0x088DF180, 0x08A9C594, 0x089B8C18: an index, a stack buffer and a list node), over
+batch 6 one (the `optional_value_test` helper's 0x08A2AA84 call without its `a1 = 0`), over main 23 new hits.
+tools.equiv proved all of them: an omitted argument is invisible to it (entry above).
+
+Found: 2026-12-05 · tools/call_audit.py
+
+## tools.equiv: the solver's NaN bits are free per evaluation, so a float that only passed through was DIFFERENT (2026-12-07)
+
+Five repair sessions left their draft unchanged (08B7B2E4, 0889A01C, 08927B84, 0889968C, 08B56960): "the C already
+matches the asm, the proof model must be wrong". They were right. The tool said `equiv: memory at exit` / `memory at
+call` for functions that store a callee's `$f0`, save `f20`-`f31` (a setjmp), or copy a VFPU quad.
+
+**Cause (reproduced).** ESBMC's float theory has one NaN and leaves its bits free per evaluation: with
+`x = nondet_float()`, `bit_cast<uint32_t>(x) == bit_cast<uint32_t>(f(x))` fails (`0xFFFFFFFE` against `0xFFFFFFFF`, both
+NaN patterns) and so does the same `x + y` evaluated twice; only the identical SSA term gives the same bits. The harness
+makes the callee's `$f0` one nondet float and each run copies it into its own context, so the two `bit_cast`s of the same
+value are different terms. `same_float` papered over it for registers (two NaNs equal, which also hid real payload
+differences); memory words have no such clause.
+
+**Fix.** `--fp2bv` on every run (floats as bit vectors: a NaN keeps its bits through copies; `-x` and `fabs` are
+exact), `same_float` compares bits, and a PROVEN of a float program must pass the hazard run (`--nan-check`, plus the
+header's check on sqrt/rounding/min/max arguments): a NaN that can reach a float operation is UNKNOWN, because the
+model's NaN for an operation is not the hardware's (`x + y` equals `y + x` in the model). The five functions are PROVEN
+in 10-33 s (they were DIFFERENT after 40 s). Spec: "Floats and NaN payloads".
+
+**Re-proved (2026-12-07/08, 3 GB slice, `--timeout 300 --skip-complete`).** Of the 172 DIFFERENT functions of the census
+that use the FPU, the 48 smallest (52 to about 300 bytes) were proved again: 29 PROVEN (0 before), 10 DIFFERENT (real:
+calls, `a0`/`a1` at a call, `s0`; nothing about NaNs), 3 UNKNOWN by the hazard run, 6 UNKNOWN by the 300 s timeout.
+Of the 37 FPU functions the census had PROVEN under the old model (a draft known): 33 stay PROVEN (28 only move floats),
+2 arithmetic ones become UNKNOWN (hazard), 1 is killed at 3 GB (`088CF168`; the verdict machines have 12 GB).
+
+**Cost.** A function that computes on symbolic floats is no longer PROVEN on the model alone (UNKNOWN: its input can be
+a NaN). Before, its float result registers compared NaNs as equal, so such a proof ignored the payload.
+
+Found: 2026-12-07 · tools/equiv/run.py, tools/equiv/harness.py, tools/equiv/include/psprecomp/runtime.hpp
+
+## tools.equiv: units split across files, overlapping sizes, jump tables and calls into the next function (2026-12-07)
+
+90 of the 1,152 functions still missing from main got no verdict because the extractor reported them unsupported. Over
+those 90, before: 0 PROVEN, 0 DIFFERENT, 90 UNKNOWN. After: **28 PROVEN, 8 DIFFERENT, 54 UNKNOWN** (22 of them killed
+at the 3 GB slice, 27 a DIFFERENT that may only be a callee that never returns, 5 unsupported by design). What was in
+the way:
+- **A unit holds a fixed span of code (0x8000 bytes).** A function crossing a boundary has its last blocks in the next
+  `generated_unit_NNNN.cpp`: "call continuation L_X outside the function" (0880BFC8, 089426C4, 08B3B900). The extractor
+  now carries on at the next unit's first label inside the range, skipping the dispatcher that precedes it.
+- **`functions.tsv` has overlapping entries** (08864A74 has size 128 but the function at 08864AC8 starts inside it).
+  The body then ran into the next function's blocks. The end is now cut at the next function's start.
+- **A `j` into the middle of another function** (`j 0x0886309C` with `lw $a0, 0($a0)` in the delay slot: 08863340, 12
+  more) is a tail call to that address; the decompiled side writes `tail_call(ctx, 0x0886309C, ...)` for it, so the
+  oracle compares the same call. Before, only a jump to a function's entry was a tail call.
+- **A call whose return address is the next function's start** (a call that never returns, a throw helper; 27
+  functions) is the call, then a tail call there. A decompiled side that stops after the call differs from that model, so
+  its DIFFERENT is reported UNKNOWN: the difference may be only that the callee does return. Modelled as such it can be
+  PROVEN when the draft tail-calls the next function (08ACCD54).
+- **Jump tables.** The table's words are in `.rodata` as R_MIPS_32-relocated words, the file value plus the load base. A
+  table is the run of them the function's own relocated `lui`/`addiu`/load pairs point at, **cut at the first entry
+  outside the function**: the run goes on into the next table's data (088D13E0's reached 20 entries for a 7-case
+  switch, and a vtable store is a run of code pointers too). Both runs read those words as constants through a hook of
+  `Ram::read_word`, not through a lookup that replaces the original's load: 08AD9CD4's draft reads the table from memory,
+  which a constant lookup only on the original's side made DIFFERENT. An index outside the table fails `equiv: jump
+  table`; a DIFFERENT that disappears when those lookups are pruned is UNKNOWN (08B5C154's draft assumes an assert never
+  returns, while the original then indexes past its table).
+- **Virtual tail calls with a join** (`lw $s3, 0x88($v0)` before an `if`, `jr $t9` after: about a dozen functions). The old check
+  stopped at any branch target. A register written on several paths now counts when every write is a load from memory
+  with no relocated address, a move or an incoming argument (a0-a3, t0-t3); a call's `$v0`/`$v1` are a value it
+  produced. A relocated value or a constant among the writes still makes it a table.
+- **Still unsupported:** `rt.unsupported` (an instruction the recompiler did not lower: 4), and a `jr` through a pointer
+  stored in a global (08B1A9E4: `lw $t9, 0x08D68A28`, a relocated address in writable data).
+
+Found: 2026-12-07 · tools/equiv/extract.py, tools/equiv/tables.py
+
+
+## tools.equiv: a callee modelled as always writing v0/v1/a1/f0 hid a draft that never loaded them (2026-12-08)
+
+0x088E6E14 was PROVEN, then mismatched the synthetic gate. Its original loads `v0 = word(this)` before a call to
+`0x088EF438`, `0x088EF430` and `0x088EF440`, which are `jr $ra; nop` stubs: they leave `v0` alone, so the function returns
+the loaded word. The draft never loaded it and returned the result of its last `call_guest`. The oracle gave both runs the
+same fresh `v0`/`v1`/`a1`/`f0` after every call, so the two returns were equal in the model and different in the game.
+
+**Fix.** After a call the oracle draws `r_keep` (4 bits) but only for a call target known from its asm
+(`tools/equiv/callees.py`): a straight-line leaf ending in `jr $ra` may leave exactly the registers among v0, v1, a1, f0
+it never writes. Every other call (dynamic targets such as `lw $v0, 0x18($v1); jalr $v0`, normal callees, import stubs,
+whose HLE writes v0) keeps the fresh shared value, so a normal callee's result is not compared against a pre-call v0 on
+a path no callee takes (the first version allowed it for every call: 7 of 20 sampled PROVEN functions became DIFFERENT;
+the narrowed one, 0). Where a callee may leave the register alone, the original keeps its own value and the decompiled
+side's `GuestResult` carries the callee-copy's entry value; a draft that does not load what the original loads before
+the call is then DIFFERENT. 0x088E6E14 is DIFFERENT again (`equiv: v0`: its stub callees leave the loaded `v0`, which it returns). Argument and temporary registers (a0, a2, a3, t0-t3) still get fresh garbage in the original and keep the
+caller's value in the decompiled run (blind spot, see the entry of 2026-12-05).
+
+`$f20`-`$f31` are now compared at exit with the other callee-saved registers (a draft that left one changed was PROVEN).
+
+**Not a hole of the NaN model (#1421).** The 2026-12-08 verdict of PR #1422 mismatched 0x0880B938 and 0x088C066C, which
+the proof hosts had PROVEN after #1421 and DIFFERENT before. The proven texts (`rep2-0880B938-1.cpp`,
+`rep2-088C066C-1.cpp`: float loaded before the call, `0x08CFFAAC` dereferenced) are PROVEN, complete, with the fixed tool
+and equal the asm. The texts that shipped (`proven15_new_batch_main_11.cpp` reads `0x08CFFAAC + 0xF0` without the
+dereference; `proven15_new_batch_main_56.cpp` reads the float after the call) are another draft: `tools.equiv` says
+DIFFERENT for both. A float read after a call is DIFFERENT too (checked on a copy of the proven text with the load
+moved). The proven address was matched to a different draft file when the PR was assembled
+(`gt-ops/proven/landproven.py` maps an address to the last `list_*.txt` entry that names it: "last one wins"); the
+verdicts hold per text, `config/proven.txt` has no digest of it. **Search pattern for already merged functions:** compare
+each `config/proven.txt` address's registered function text with the draft file its PROVEN record was made on.
+
+Found: 2026-12-08 · tools/equiv/harness.py
+
+## tools.equiv: a callee-saved float's spill slot was no spill slot (2026-12-08)
+
+After #1423 added the exit check on `$f20`-`$f31`, a function that saves `$f20` (`swc1 $f20, 0x10($sp)`) and reloads it
+after a call came out DIFFERENT (`equiv: fpr 20`, 0880BAD8) though its draft was right. `extract._spill_offsets` knew
+only the gpr stores, so the swc1 slot was ordinary RAM: each call's `new_epoch` gave it fresh symbolic content and the
+original reloaded garbage, while the decompiled `SavedFloat` keeps the value in a C++ local. A false DIFFERENT of the model,
+not of the draft. A `swc1` of `$f20`-`$f31` after the `sp` adjustment (before the float is written) is now a spill slot.
+Re-run of the rows that were DIFFERENT: 0880BAD8 and 08927B84 PROVEN; 08B28FDC UNKNOWN (a NaN reaches a float op).
+
+## GT draws its 2D menus in transform mode, not through mode (2026-12-11)
+
+The texture dump first followed only through-mode (2D) texture coordinates, to leave the texels no draw shows
+transparent, and masked nothing: GT's menu icons and logos are drawn with vertex type 0x19F (float UVs, colour 8888,
+float positions, transform mode), the UVs scaled by the GE's UV scale and offset (commands 0x48-0x4B) and multiplied by
+the texture size. Through-mode draws in a boot are few (sprites without texture coordinates). Code that wants "what
+part of a texture the game shows" has to follow transform-mode UVs too (`ge_texel_rects`, lcs-recomp patch 0074).
+
+Found: 2026-12-11 · host/texture_dump.cpp
+
+## Garage car view: leaving it takes more than 80 vblanks, and presses meanwhile are lost (2026-12-11)
+
+A pad route through the garage (all-cars save) pressed CIRCLE to leave a car's view and CIRCLE again 80 vblanks later
+to leave the maker's folder: the second press fell into the view's fade-out and was lost, so every later press acted one
+screen off (a CROSS on a car view presses its Return button). A car's model is read 45-140 vblanks after the CROSS
+(GT_IO_LOG). `tools/texture_dump_route.py` waits 260 / 150 vblanks and checks every car's view on the frames.
+A maker's folder has one row of cars up to 4 and two rows (column by column) from 5: UP from a one-row folder reaches
+its header, which put the first full tour out of step at the first 4-car maker (Amuse).
+
+Found: 2026-12-11 · tools/texture_dump_route.py
+
+## A sabotage restored within the same second runs the sabotaged bytecode (2026-12-11)
+
+Sabotaging a tools/ module (one character changed), running pytest, then copying the original back and running pytest
+again in the same second kept failing: Python's `.pyc` check compares the source's mtime in whole seconds and its size,
+both unchanged, so the cached sabotaged bytecode ran. Delete `tools/__pycache__/<module>*.pyc` after restoring.
+
+Found: 2026-12-11 · tools/tests/test_texture_dump_route.py
+
+## GT.VOL: integers are bijective base 128, table fields little-endian (2026-12-11)
+
+Reading GT.VOL after GTPSPVolTools' source went wrong twice. The 12-bit page header and entry offsets are packed
+little-endian (bit 0 of the page's first byte is the index flag), not MSB-first as its bit reader suggests; and the
+entry integers are bijective base 128: each continuation group adds one before the shift (0x80 0x1C is 156, not 28).
+With the plain varint, every file offset past the first 127 × 0x40 bytes was off and no compressed header was found.
+`tools/tests/test_gtvol.py` pins both.
+
+## Course packs keep their models' pixels elsewhere (2026-12-11)
+
+In `crs/cNNNx` (PACL) a model's texture pixels and palettes are not after the model: the model's size field (+4)
+counts them, but they sit in a later section of the pack (the game puts them in video memory). Reading them at the
+model's own offsets decodes noise with plausible names. Each model or set whose size exceeds its room in section 0
+takes the next unused section of exactly the missing size (`host/txs3.cpp` `pack_objects`). Only a contact sheet
+showed it: the garage comparison has no course textures.
+
+## tools.equiv: a branch into the function's own blocks in the next unit was modelled as a call (2026-12-11)
+
+The recompiler cuts its units at fixed addresses (0x08834000, 0x089A4000...), so a function can start in one unit and go
+on in the next. `_gather_body` already followed it there, but a branch from the first unit into a block of the second
+comes out of the recompiler as `(void)rt.invoke_chained_direct<..., 0x08834008u>(...); return;` or `ctx.pc = X; return;`,
+and `extract.tail` turned it into `equiv_orig_call(rt, ctx, X); return;`: a call to an unknown callee with free results,
+which then skipped every real call of the rest of the function. 08833FCC's model made 2 calls instead of 8, and every
+draft of it was DIFFERENT. A jump to a label of the function's own range is now a `goto`. 20 census functions had such a
+jump (11 DIFFERENT, 9 UNKNOWN); 08833FCC's draft is now PROVEN (complete), sabotage DIFFERENT. Found by a Sonnet repair
+session that reported the draft already matched the asm.
+
+Found: 2026-12-11 · tools/equiv/extract.py
+
+## tools.equiv: one array per call epoch made every RAM read a choice among 65 objects (2026-12-12)
+
+413 of the 562 UNKNOWN census functions died at the memory cap (exit -9), many of them small (0888ACDC: 184 bytes, 33
+calls in four counted loops). More memory barely helped: 12 GB instead of 6 GB took the ten cross-unit ones a few loop
+iterations further and no more. The harness gave the entry RAM and the RAM after each modelled call one array each
+(`base0` ... `base64`) and pointed `equiv::bases[n]` at them; `Ram::read_word` reads `bases[epoch][w]`. For the model
+checker the elements of a pointer array share their targets, so that pointer could be any of the 65 arrays and every
+read of an unstored word became a choice over all of them, in symbolic execution and again in the solver. The arrays are
+now rows of one uninitialised object (`base_all[EQUIV_MAX_CALLS + 1][kRamWords]`), so the epoch is an index into it.
+Same model, same verdicts: 0888ACDC at unwind 32 / 64 calls went from a 6.0 GB peak and 369 s to 1.7 GB and 204 s
+(PROVEN both ways; its s0 sabotage is still DIFFERENT and its end still reachable), 08AC6B24 at unwind 4 from 7.4 GB and
+541 s to 2.4 GB and 186 s.
+
+Found: 2026-12-12 · tools/equiv/harness.py
+
+## tools.equiv: the original's loops never ended in symbolic execution: registers in ctx.gpr[] and `branch_taken` (2026-12-12)
+
+After the RAM fix above, the census functions that died at the memory cap mostly timed out instead (re-proof of 508:
+0 PROVEN in the first 29). 08C4AD04, a 92-byte copy of 0x70-byte records in two nested counted loops, finished symbolic
+execution in about a second and then sat in the solver for the whole 1800 s, past 5 GB with Bitwuzla and Z3 alike
+(Boolector and CVC5: timeouts at 15 min). Only the original's inner loop was reported "Not unwinding" at the bound;
+the decompiled one stopped at its seven iterations. ESBMC's symbolic execution decides a loop exit only when the
+condition simplifies on plain variables. It does not see through an array element: `if (g[6] != g[8])` on
+`unsigned g[32]` runs to the bound where the same test on two scalars stops at the trip count. It also does not see
+through a temporary: `{ const bool t = a != b; if (t) goto L; }` runs to the bound on scalars too. The recompiled
+original keeps every register in `ctx.gpr[]` and writes every branch as `{ const bool branch_taken = COND; <delay slot>;
+if (branch_taken) ... }`, so each of its loops ran to the unwind bound. Every extra iteration was an infeasible path the
+solver had to rule out, through the memory state of every store before it. `extract.registers_as_locals` now gives the
+original its registers as locals (`gpr_N`), copied back to ctx before every call and exit (the oracle reads them there)
+and reloaded after the call. It also moves the condition into the `if` when the delay slot writes none of its
+registers. 08C4AD04 at unwind 8 / 16 calls: PROVEN in 42 s at a 2.6 GB peak. Both changes are needed: either one alone
+still runs the loop to the bound.
+
+Found: 2026-12-12 · tools/equiv/extract.py
+
+## tools.equiv: a helper's fixed 8-trip loop sent every loop to unwind 32 (2026-12-12)
+
+After the two fixes above, most census functions were still UNKNOWN. Of the first 22 re-proved on the desktop, 7 ended
+at unwind 32: timeouts or the memory cap. A loop with a call per trip costs about 3 times the solver time per trip
+(08C30A6C: 10, 38, 116, 178 s for 1 to 4 trips, over 900 s for 8). Their drafts declare a `SavedRegisters` helper whose
+constructor and destructor copy s0–s7 in a `for (i = 0; i < 8; ++i)` loop. At `--unwind 8` ESBMC cuts that loop in a
+called function (the same loop written in `main` is not cut: not understood). So the decompiled side never reached its
+end, the REACH twin passed, the proof was vacuous, and `check()` tried again with every loop at 32, the data loops too.
+Now `check()` reads the loops a vacuous REACH run cut ("Not unwinding loop N", on stderr, printed under `--result-only`
+too) and unwinds only those, with `--unwindset`: one pass past the bound first, 4 times the bound when cut again. Going
+straight to 4 times raised 08C30DAC's data loop with the helper's, and that REACH run alone took 5 GB in 114 s. It
+repeats this for the loops cut once those pass (the destructor's after the constructor's) until the end is reached.
+Then it lowers back to the bound each raised loop the end does not need. These steps use REACH runs only, which find a
+path and are fast. Only when the end is still not reached does the whole procedure escalate as before. The verdict and its record carry the raised loops
+(`unwindset`). No `EQUIV_*` define adds or removes a loop, so the loop ids of a REACH run hold for the proof and its
+twins. Measured by hand with only the `SavedRegisters` loops at 9: 08C30DAC PROVEN in 492 s, 08B0D510 in 292 s,
+08BF8B64 in 683 s (all three UNKNOWN at 32); 08C30A6C still past 1800 s.
+
+Found: 2026-12-12 · tools/equiv/run.py
+
+## tools.equiv.fuzz: what the fuzz build needed that the proof did not (2026-12-14)
+
+The proof's harness compiles natively with libFuzzer almost as is, but eight things had to change before it found
+anything:
+- **The entry sp.** sp is drawn like any register, so a random word is almost never a 16-aligned RAM address, and
+  every input died at `equiv::valid(entry_sp - 4)`. 08805578 hid this by luck. Now sp comes from `0x09FF0000 - 16 * byte`.
+- **Rejected inputs and seeds.** From an empty corpus, every input of 0889A5BC and 08BC9A34 was rejected before the
+  first branch: 108 M runs, 0 branches. The runtime returned -1 for a rejected input, so libFuzzer never kept one,
+  not even a seed that got further than any other: the corpus never left the empty input. A rejected input now
+  returns 0 and is kept when it reaches new code; 08911B80's corpus went from 1 input to 1381 in 20 s. The inputs
+  start from 64 random seeds of 4096 bytes, and past the end of an input every value is one heap address, so a short
+  input runs further than its first load.
+- **Coverage of rejected inputs.** A rejected input may take a branch of the original and then stop, with no
+  comparison behind it. The coverage build rolls back the counters such an input changed (a fixture whose branch
+  only rejected inputs take showed it covered before).
+- **The memory checks.** The proof compares memory at one symbolic address. A random address almost never hits a
+  written word, so the fuzz build compares every word either run wrote, with the same exclusions: the dead stack and
+  the original's spill slots.
+- **The timer during aborts.** A failed `assert` aborts while the 200 ms timer is still armed. The timer then fired
+  inside libFuzzer's crash handler, before it saved the input. Every abort path now stops the timer first, and
+  `__assert_fail` is interposed for the harness's `assert`.
+- **A budget the two runs shared.** The draw counter (200 000 values) ran across both runs, and the decompiled run
+  had the same 200 ms as the original. A correct draft of 08BA9498 that read a few words the original had not was
+  reported as "decompiled run does not end". The same input now ends in 38 ms. Each run gets the whole draw budget,
+  and the decompiled run gets 2 s of CPU time (wall time at nice 19 on a loaded machine made a correct run look like a
+  hang). The words the memory comparisons read that neither run had read are fresh draws too; they no longer count
+  against the run's budget (another input of 08BA9498 hit it inside the exit comparison).
+- **Harness reads outside RAM.** ESBMC reads past the end of its RAM array without complaint, so the harness's own
+  spill-slot reads carry no precondition. Natively they crashed the fuzz binary when 08C67F3C moved sp out of RAM by an
+  amount taken from its arguments. Such an input is now rejected for the original, and is a difference for the
+  decompiled run.
+- **Unreachable branches.** The recompiler writes `sc` as `gpr_N = (1u)`, followed by a `beqz` back to the `ll`. No
+  input takes that retry. 4 of the 20 branches of 08911B80 (PROVEN) are such retries, and they are the only ones a
+  coverage bar may exempt.
+
+First results:
+- 08805578 (ESBMC out of memory) is DIFFERENT in 1 s. The draft tests the u32 result of `call_set_value` with
+  `<= 0`, while the original uses `blez`.
+- 08BDDC68 (96 bytes, ESBMC out of memory) is DIFFERENT. Its v0 at the exit is the callee's, where the original's is
+  the reloaded 0.
+
+Found: 2026-12-14 · tools/equiv/fuzz.py, tools/equiv/fuzz_include/
+
+## tools.equiv.fuzz: a tail jr beside a jump table, a hung replay, and NaN payloads that depend on the compiler (2026-12-16)
+
+- **Fault (fixed): `jr $t9` loaded from a vtable, in a function that also has a real switch (08B114CC).** The asm-side
+  test `register_jumps_are_tail_calls` is all-or-nothing, so the function counted as "has a table" and `_table_jump`
+  turned the tail `jr` into a table dispatch: every input then tripped `equiv: jump table` and a correct draft was
+  DIFFERENT after 5 s. `register_jump_kinds` now gives one answer per `jr` (in address order) and `extract_function`
+  takes it as `tail_jumps` when the function holds both; the recompiled code must have as many such jumps as the asm,
+  else the function is unsupported.
+- **Fault (fixed): the coverage replay** (`llvm -runs=0` over the corpus) ran with a 1800 s limit and without
+  `-timeout=120`; one hung 20 min in a futex wait. It now has both the flag and a 900 s bound. A killed replay leaves
+  no profile, so the verdict is UNKNOWN (coverage unreadable), never FUZZED.
+- **Not a fuzzer fault: NaN payloads (088BDEE0, 088C686C).** The recompiled original and the draft are plain host
+  `+ - *`, and x86 SSE returns the payload of the destination operand, which the compiler picks for a commutative
+  operation (a register operand beats a memory one). 088BDEE0-3 differs at `-O1` and at `-O3` (`FFFFFFFF` against
+  `FFFFFF89` in f0) and is equal at `-O0`, where the first operand is always the destination. The real build compiles
+  the generated units at `-O1` and the decompiled sources at `-O3`, so no single setting of the fuzzer is "the real
+  one", and treating payloads as equal would be more lenient. A draft cannot match by a helper: `fmul_o` and friends
+  model one operand order, the original's is the compiler's. The inputs are invented NaNs the game never produces.
+
+## A throw's catch landing pad is not a fall-through, and tools.equiv cannot see the difference
+
+Some functions have no epilogue after a call to a throw helper (0x08B5A9FC, which allocates the exception and calls
+0x08B62498, the throw, which calls 0x08B758A4, `_Unwind_RaiseException`). The code after their end is not the next
+function: it is the catch landing pad of the calling function (0x08C5779C for 08C576B4). The guest unwinder walks the
+guest stack by the return addresses saved in each frame, finds the call-site entry covering the `jal`, restores the
+s-registers and ra from the frame slots, and sets `ctx.pc` to the pad.
+
+The drafts that modelled this as "falls into the next function" (an extra call to the address after the end, or `ctx.pc`
+set by hand) are wrong:
+- They call the throw helper with `call`/`call_set`. Those go through `call_guest`, which sets ra to its own sentinel
+  (host/guest_call.cpp), so the throw's frame holds the sentinel. The unwinder finds no handler and runs terminate,
+  which prints through StdioForUser. That is the synthetic gate's "import replay: the decompiled run called
+  StdioForUser::0xF78BA90A, which the original's run didn't" for 08C576B4 and 08C585C4 (verdict 1486).
+- They never write the frame slots the unwinder restores from (sp+0x30..0x38 in 08C576B4).
+- The extra call runs the handler a second time.
+
+A faithful draft writes the frame slots as the original does, keeps the frame live, sets ra to the original's return
+address (the landing pad's call site) and ends with `tail_call` to the throw helper. A corrected 08C576B4 built that
+way compared equal in the synthetic gate.
+
+tools.equiv (ESBMC) and tools.equiv.fuzz both treat the call as abstract and model the continuation past the end as an
+extra call plus return (`falls_into`, tools/equiv/extract.py), so the draft and the original look identical to them;
+`__main__.py` also turns DIFFERENT into UNKNOWN for a function with `falls_into`. PROVEN or FUZZED says nothing about
+this pattern. 08B5A960, 08B5A9C8, 08B5A9FC, 08B75204, 08B6459C and 08B645B4 shipped that way (PRs #1483, #1484; the
+gate never compared them, because the original also stops when called with no handler above it) and were dropped.
+
+Found: 2026-12-16 · src/game drafts of the throw helpers and the stream-insert family, tools/equiv/extract.py

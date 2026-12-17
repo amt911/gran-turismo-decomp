@@ -52,9 +52,45 @@ bool parse_wait(const std::string &item, const std::string &rest, PadStep &step,
     return true;
 }
 
-// item = <vblank>:<BUTTON>[:<frames>]
-bool parse_press(const std::string &item, std::size_t colon, PadStep &step, std::string &error) {
+// item = <vblank>:<BUTTON>[:<frames>][+] or <vblank>:ANALOG=<x>/<y>[:<frames>][+]
+bool parse_analog(const std::string &item, const std::string &rest, PadStep &step, std::string &error) {
+    const auto second = rest.find(':');
+    const std::string xy = rest.substr(7u, second == std::string::npos ? std::string::npos : second - 7u);
+    const auto slash = xy.find('/');
+    std::uint64_t x = 0u, y = 0u, frames = 6u;
+    if (slash == std::string::npos || !parse_number(xy.substr(0u, slash), x) || !parse_number(xy.substr(slash + 1u), y) ||
+        x > 255u || y > 255u) {
+        error = context(item, "ANALOG needs <x>/<y>, each 0..255");
+        return false;
+    }
+    if (second != std::string::npos && !parse_number(rest.substr(second + 1u), frames)) {
+        error = context(item, "the hold is not a number");
+        return false;
+    }
+    step.analog = true;
+    step.ax = static_cast<std::uint8_t>(x);
+    step.ay = static_cast<std::uint8_t>(y);
+    step.buttons = 0u;
+    step.frames = frames;
+    return true;
+}
+
+bool parse_press(const std::string &whole, std::size_t colon, PadStep &step, std::string &error) {
+    std::string item = whole;
+    if (!item.empty() && item.back() == '+') {
+        step.through_wait = true;
+        item.pop_back();
+    }
     const std::string rest = item.substr(colon + 1u);
+    if (rest.rfind("ANALOG=", 0u) == 0u) {
+        std::uint64_t vblank = 0u;
+        if (!parse_number(item.substr(0u, colon), vblank)) {
+            error = context(whole, "the time is not a number");
+            return false;
+        }
+        step.vblank = vblank;
+        return parse_analog(whole, rest, step, error);
+    }
     const auto second = rest.find(':');
     std::uint64_t vblank = 0u, frames = 6u;
     if (!parse_number(item.substr(0u, colon), vblank)) {
@@ -122,8 +158,11 @@ PadSequencer::State PadSequencer::tick(std::uint64_t now, const PadChecker &chec
         const PadStep &step = steps_[cursor_];
         if (step.kind == PadStep::Kind::Press) {
             const std::uint64_t start = base_ + step.vblank;
-            active_.push_back({start, start + step.frames, step.buttons});
-            segment_end_ = std::max(segment_end_, start + step.frames);
+            active_.push_back({start, start + step.frames, step.buttons, step.analog, step.ax, step.ay});
+            if (step.through_wait)
+                hold_end_ = std::max(hold_end_, start + step.frames);
+            else
+                segment_end_ = std::max(segment_end_, start + step.frames);
             ++cursor_;
             continue;
         }
@@ -148,15 +187,26 @@ PadSequencer::State PadSequencer::tick(std::uint64_t now, const PadChecker &chec
                        (observed.empty() ? "nothing observed" : observed) + ")";
             state_ = State::TimedOut;
             buttons_ = 0u;
+            analog_held_ = false;
             return state_;
         }
         break;
     }
     buttons_ = 0u;
-    for (const Active &press : active_)
-        if (now >= press.start && now < press.end) buttons_ |= press.buttons;
+    analog_held_ = false;
+    std::uint64_t analog_start = 0u;
+    for (const Active &press : active_) {
+        if (now < press.start || now >= press.end) continue;
+        buttons_ |= press.buttons;
+        if (press.analog && (!analog_held_ || press.start >= analog_start)) {
+            analog_held_ = true;
+            analog_start = press.start;
+            ax_ = press.ax;
+            ay_ = press.ay;
+        }
+    }
     std::erase_if(active_, [now](const Active &press) { return press.end <= now; });
-    if (cursor_ == steps_.size() && now >= segment_end_) state_ = State::Done;
+    if (cursor_ == steps_.size() && now >= std::max(segment_end_, hold_end_)) state_ = State::Done;
     return state_;
 }
 
@@ -169,6 +219,25 @@ std::uint32_t PressLatch::update(std::uint32_t scripted, std::uint64_t reads) {
     held_ |= scripted;
     previous_ = scripted;
     return held_;
+}
+
+std::string strip_pad_comments(const std::string &text) {
+    std::string out;
+    std::size_t begin = 0u;
+    while (begin <= text.size()) {
+        std::size_t end = text.find('\n', begin);
+        const bool last = end == std::string::npos;
+        if (last) end = text.size();
+        const std::string line = text.substr(begin, end - begin);
+        const std::size_t first = line.find_first_not_of(" \t\r");
+        if (first == std::string::npos || line[first] != '#') {
+            if (!out.empty()) out += '\n';
+            out += line;
+        }
+        if (last) break;
+        begin = end + 1u;
+    }
+    return out;
 }
 
 } // namespace gt

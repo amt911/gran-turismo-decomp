@@ -19,6 +19,10 @@
 
 #include <sys/syscall.h>
 #include <unistd.h>
+#include "texture_dump.hpp"
+#include "pad_record.hpp"
+#include "guest_clock.hpp"
+#include "scripted_run.hpp"
 #include "atrac_decoder.hpp"
 #include "audio_dump.hpp"
 #include "frame_dump.hpp"
@@ -1282,6 +1286,14 @@ std::unordered_map<std::int32_t, std::vector<AsyncReturnFrame>> async_return_fra
 std::unordered_map<std::int32_t, std::deque<PendingGeCallback>> pending_ge_callbacks;
 
 std::uint64_t virtual_time_us{};
+
+// The wall clock the game reads through the libc time calls: host time, or GT_FIXED_CLOCK + virtual time (guest_clock.hpp).
+std::uint64_t guest_wall_clock_us() {
+    static const std::optional<std::uint64_t> fixed = gt::fixed_clock_from_env();
+    const auto host = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count());
+    return gt::guest_unix_microseconds(fixed, virtual_time_us, host);
+}
 std::uint64_t umd_stream_flag_last_rearm_us{};
 
 constexpr std::uint32_t kGameRenderWidthAddress = 0x08B5698Cu;
@@ -2069,7 +2081,10 @@ bool g_vblank_lag_valid = false;
 // presses of a route came at the wrong game state, docs/FINDINGS.md 2026-11-05). It still sleeps when the host is
 // ahead, so a free machine keeps real-time pace.
 bool scripted_run_keeps_logical_time() {
-    static const bool keep = std::getenv("GT_PAD") != nullptr && std::getenv("GT_PAD_SKIP_VBLANKS") == nullptr;
+    // GT_PAD_FILE (how the gate passes routes since #1333) and GT_PAD_RECORD count too: with GT_PAD alone every gate route
+    // skipped vblanks under load again and dealer timed out in most verdicts (docs/FINDINGS.md 2026-12-01).
+    static const bool keep = gt::keeps_logical_time(std::getenv("GT_PAD"), std::getenv("GT_PAD_FILE"),
+                                                    std::getenv("GT_PAD_RECORD"), std::getenv("GT_PAD_SKIP_VBLANKS"));
     return keep;
 }
 
@@ -4438,7 +4453,12 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             const HostInputState host = display_window_input();
             std::uint32_t buttons = host.buttons | gt::scripted_buttons();  // + GT_PAD
             std::uint8_t analog_x = host.analog_x, analog_y = host.analog_y;
+            if (std::uint8_t sx = 0u, sy = 0u; gt::scripted_analog(sx, sy)) {  // a GT_PAD ANALOG item wins while held
+                analog_x = sx;
+                analog_y = sy;
+            }
             if (const gt::PadFilterFn filter = gt::pad_filter()) filter(display_vblank_index, buttons, analog_x, analog_y);  // gt_play: the pad menu
+            gt::pad_record_pad(gt::pad_script_vblanks(), buttons, analog_x, analog_y);  // GT_PAD_RECORD: what the game reads
             for (std::uint32_t index = 0u; index < count; ++index) {
                 const std::uint32_t sample = destination + index * sample_size;
                 rt.memory().store32(sample, static_cast<std::uint32_t>(system_time_microseconds()));
@@ -5711,6 +5731,8 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
                 ctx.set_gpr(2, 0x80610103u);
                 return;
             }
+            // GT_TEXTURE_DUMP skips movie pictures, as PPSSPP does (NotifyWriteFormattedFromMemory / IsVideo).
+            if (gt::texture_dump::enabled()) gt::texture_dump::note_video(destination, destination_bytes);
             std::vector<std::uint8_t> frame(source_stride * header.height);
             if (state->second.source_path.empty()) {
                 // GT: the movie bytes in GT.VOL are scrambled and only descrambled in guest memory, so
@@ -5906,15 +5928,13 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
 
     runtime.register_hle("UtilsForUser", 0x27CC57F0u,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto seconds = static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::seconds>(
-                std::chrono::system_clock::now().time_since_epoch()).count());
+            const auto seconds = static_cast<std::uint32_t>(guest_wall_clock_us() / 1000000ull);  // GT_FIXED_CLOCK
             if (ctx.gpr[4] != 0u && rt.memory().contains(ctx.gpr[4], 4u)) rt.memory().store32(ctx.gpr[4], seconds);
             ctx.set_gpr(2, seconds);
         });
     runtime.register_hle("UtilsForUser", 0x71EC4271u,
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-            const auto micros = std::chrono::duration_cast<std::chrono::microseconds>(
-                std::chrono::system_clock::now().time_since_epoch()).count();
+            const auto micros = guest_wall_clock_us();  // GT_FIXED_CLOCK
             if (ctx.gpr[4] != 0u && rt.memory().contains(ctx.gpr[4], 8u)) {
                 rt.memory().store32(ctx.gpr[4], static_cast<std::uint32_t>(micros / 1000000));
                 rt.memory().store32(ctx.gpr[4] + 4u, static_cast<std::uint32_t>(micros % 1000000));

@@ -4,6 +4,7 @@
 // register the generated code and the kernel HLE, and run from the module entry. No graphics, audio
 // or input; see docs/superpowers/specs/2026-10-09-phase2a-recomp-boot-design.md.
 
+#include "pad_record.hpp"
 #include "diff_harness.hpp"
 #include "frontend.hpp"
 #include "import_lists.hpp"
@@ -12,6 +13,7 @@
 #include "psprecomp/common.hpp"
 #include "psprecomp/elf32.hpp"
 #include "psprecomp/runtime.hpp"
+#include "texture_extract.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -100,7 +102,25 @@ std::uint32_t user_arena_start(const psprecomp::Elf32Image &elf) {
 } // namespace
 
 int main(int argc, char **argv) {
+    // Not a game run: names and writes the textures of GT.VOL's files (host/texture_extract.hpp).
+    if (argc >= 2 && std::string_view(argv[1]) == "--texture-extract") return gt::texture_extract::run(argc - 1, argv + 1);
     const Options options = parse_options(argc, argv);
+    if (const char *record = std::getenv("GT_PAD_RECORD"); record != nullptr && *record != '\0') {
+        // A recording becomes a gate route, and gate routes run without mods and with only the player's input
+        // (pad route recorder spec § 1, § 4).
+        const char *no_mods = std::getenv("GT_NO_MODS");
+        if (no_mods == nullptr || std::string(no_mods) != "1") {
+            std::cerr << "GT_PAD_RECORD needs GT_NO_MODS=1: gate routes run without mods (tools/record_route.sh sets it)\n";
+            return 2;
+        }
+        const char *pad = std::getenv("GT_PAD"), *pad_file = std::getenv("GT_PAD_FILE"), *allow = std::getenv("GT_PAD_RECORD_ALLOW_SCRIPT");
+        if (((pad != nullptr && *pad != '\0') || (pad_file != nullptr && *pad_file != '\0')) &&
+            (allow == nullptr || std::string(allow) != "1")) {
+            std::cerr << "GT_PAD_RECORD records the player's input: unset GT_PAD / GT_PAD_FILE (GT_PAD_RECORD_ALLOW_SCRIPT=1 for tests)\n";
+            return 2;
+        }
+        gt::pad_record_start(options.decomp == gt::DecompMode::On ? "on" : options.decomp == gt::DecompMode::Diff ? "diff" : "off");
+    }
     // Idle software-rasterizer workers park after a short spin instead of lcs-recomp's 262,144 pauses:
     // same frame times, half the CPU, and fewer late vblanks on a power-limited CPU (docs/FINDINGS.md).
     setenv("PSPRECOMP_RASTER_SPINS", "2048", 0);

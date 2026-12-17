@@ -431,7 +431,7 @@ void func_08935640(Runtime &rt, AllegrexContext &ctx) {
     const u32 tail_hi = word(rt, frame.at(0x10u));
     const u32 tail_lo = word(rt, frame.at(0x14u));
     put8(rt, self + 0x10u, 0u);
-    if (tail_hi != 0xFFFFFFFFu || tail_lo != 0xFFFFFFFFu) (void)call(rt, ctx, 0x089354CCu, {self});
+    if (tail_hi != 0xFFFFFFFFu || tail_lo != 0xFFFFFFFFu) (void)call(rt, ctx, 0x089354CCu, {self, ctx.gpr[5], tail_hi, tail_lo});
     const u32 answer = call(rt, ctx, 0x0892ED70u, {self});
     ctx.gpr[3] = answer != 0u ? 1u : 0u;
     ctx.gpr[2] = ctx.gpr[3];

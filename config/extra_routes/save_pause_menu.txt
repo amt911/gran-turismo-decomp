@@ -1,0 +1,3 @@
+# extra route save_pause_menu: seconds=203 (script done at vblank 11041); the functions it reaches that no gate route does (tools.pad_record reach --write)
+088314BC
+08833574

@@ -1,0 +1,90 @@
+# Makers of the garage's By Manufacturer view and how many cars each has, in grid order (column by column: top, then
+# bottom), for tools/texture_dump_route.py. Read from the view's "<maker> : n / n car(s)" labels with a save that owns
+# every car (2026-12-11, frames of a census route: 87 makers, 830 cars). Facts about the car list, no game data.
+AC Cars 1
+Acura 9
+Alfa Romeo 11
+Alpine 2
+Amuse 4
+ASL 2
+Audi 20
+Bentley 1
+Blitz 1
+BMW 15
+Bugatti 1
+Buick 2
+Cadillac 1
+Callaway 1
+Chaparral 2
+Chevrolet 18
+Chrysler 3
+Citroen 7
+Cizeta 1
+Daihatsu 15
+DMC 1
+Dodge 9
+Dome 1
+Eagle 1
+Ferrari 2
+Fiat 7
+Ford 18
+FPV 2
+Gillet 1
+Ginetta 1
+HKS 1
+Hommell 1
+Honda 89
+HPA Motorsports 1
+Hyundai 7
+Infiniti 4
+Isuzu 3
+Jaguar 7
+Jensen 1
+Lamborghini 2
+Lancia 5
+Land Rover 1
+Lexus 10
+Lister 1
+Lotus 14
+Marcos 1
+Mazda 84
+Mercedes-Benz 18
+Mercury 1
+MINE'S 2
+Mini 4
+Mitsubishi 67
+Mugen 1
+Nismo 7
+Nissan 117
+Opel 7
+Opera Performance 2
+Pagani 4
+Panoz 1
+Pescarolo 3
+Peugeot 12
+Plymouth 2
+Polyphony Digital 1
+Pontiac 5
+Protomotors 1
+RE Amemiya 1
+Renault 5
+Renaultsport 8
+RUF 5
+Saleen 1
+Scion 2
+Seat 1
+Shelby 3
+Spoon 5
+Spyker 1
+Subaru 30
+Suzuki 11
+Tommy Kaira 2
+TOM'S 1
+Toyota 72
+TRD 1
+Trial 1
+Triumph 1
+TVR 7
+Vauxhall 7
+Volkswagen 16
+Volvo 2
