@@ -4291,6 +4291,23 @@
 # lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
 # 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
 0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
+# 0x08944AAC: a0 is the object (floats read by offset, curve records {count, +4 xs, +8 ys} at +0x170/+0x448/+0x454, the shared state block at +0x270 and the two
+# answer records whose index bytes sit at +0x1318/+0x1330), a1..t1 (the five float outputs) stay default, so the generated cases mostly end in a shared fault; the object covers only the first 1 KiB (shapes cap at 1024 bytes), so only the
+# hand-built recipes of config/synth_corpus/08944AAC.txt reach the interpolation paths; this line keeps the first 1 KiB of floats near 1.0 (the int range of a field is capped at 65535).
+0x08944AAC reg:a0=struct:1024 field:+0x5C=int:0x3F800000..0x3F80FFFF field:+0x18=int:0x3F800000..0x3F80FFFF field:+0x1C=int:0x3F800000..0x3F80FFFF field:+0x20=int:0x3F800000..0x3F80FFFF field:+0x24=int:0x3F800000..0x3F80FFFF field:+0x28=int:0x3F800000..0x3F80FFFF field:+0x2C=int:0x3F800000..0x3F80FFFF field:+0x374=int:0x3F800000..0x3F80FFFF field:+0x3E8=int:0x3F800000..0x3F80FFFF field:+0x3A4=int:0x3F800000..0x3F80FFFF field:+0x17C=int:0x3F800000..0x3F80FFFF field:+0x180=int:0x3F800000..0x3F80FFFF field:+0x184=int:0x3F800000..0x3F80FFFF field:+0x188=int:0x3F800000..0x3F80FFFF field:+0x2C8=int:0x3F800000..0x3F80FFFF field:+0x2CC=int:0x3F800000..0x3F80FFFF field:+0x2F4=int:0x3F800000..0x3F80FFFF field:+0x170=int:1..3 field:+0x174=ptr field:+0x178=ptr
+# 0x08A8EF38: a0 is the object: +0x30 the parent (whose +0x24 vector and +0x30 counter holder are used), +0x44/+0x48 the vector of element maps walked backwards
+# (0x08C2AFBC is a map lookup on each), +0x50 / +0x58 the two maps events are inserted into, +0x70 the control object (byte +8), +0x74 / +0x78 the string and word an
+# event copies. a1 (the {begin,end,cap} list) and a2 (the flag) stay generated, so the compared cases are the 132 hand-built recipes of
+# config/synth_corpus/08A8EF38.txt (every field a callee reads is zeroed there: the arena is not clean); this line keeps the object's pointers valid.
+0x08A8EF38 reg:a0=struct:256 field:+0x30=ptr field:+0x44=ptr field:+0x48=ptr field:+0x50=ptr field:+0x58=ptr field:+0x70=ptr field:+0x74=ptr
+# 0x0891B7D0 (driver state update): a0 (+8 -> an object whose +0x61C is a pointer chain) and a1 (the transform) are reached through the 12 hand-built
+# cases of config/synth_corpus/0891B7D0.txt (the +0x61C chain ends at a zeroed record so 088DB5C4 reports no road: the original reads [[[x]+0x14]+0x20]);
+# this line keeps a0 a plausible 1024-byte struct for generated cases.
+0x0891B7D0 reg:a0=struct:1024 field:+0x8=ptr
+# 0x08BD0C84: a0 = this, a state-machine object: `lw v1,0x0(s2); lw v0,0xC(v1); jalr` steps through its vtable (slot 3), `lw v1,0x4(s2)` is the
+# state word, `lw v0,0x8(s2); lw v1,0xA8(v0)` the owner's busy flag, `lw a0,0x38(s2); addiu a0,0x10; jal 0x089624EC` the holder record, `lw s5,0x18(s2)`
+# the pending request (state 0x69), and +0x80/+0x84/+0x88/+0x8C/+0x94/+0x98/+0x9C/+0xA0 the shared pointers it fills; real object at least 0xA4 bytes.
+0x08BD0C84 reg:a0=struct:176 field:+0x0=ptr field:+0x8=ptr field:+0x18=ptr field:+0x38=ptr field:+0x88=ptr
 # 0x08C61C54: twin of 0x08C637BC (same instructions): a3 is the parse context, `addiu s1,a3,0x6C` (0x08C61C5C) and `lw v1,0x6C(v0)` with v0 = a3 (0x08C61CC8)
 # read the locale at +0x6C, whose word +0xC is the facet table (`lw v0,0xC(v1); addu s3,v0,a0`, a0 = the facet id * 4). 0x6C + 4 -> 0x70.
 0x08C61C54 reg:a3=struct:0x70 field:+0x6C=ptr
@@ -4316,6 +4333,16 @@
 # `lw s0,0x1C(s3)` at 0x088C0524 and `lw 0x4(s4)` (= a0+0x8) at 0x088BFEC0 are dereferenced, so they are pointers. +0xC, +0x18 and the
 # 0..3 word at +0x10 are not read directly here (callees get a0); they are kept as the draft's guess. The compares come from config/synth_corpus/088BFE70.txt.
 0x088BFE70 reg:a0=struct:64 field:+0x8=ptr field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x08A9E8E8: a0 is the Adhoc argument stream built by 0x08AB3560 (`sw v0,0(s0)` with v0 = 0x08CD5768, the vtable whose slots 0x8/0xC/0x14/0x18/0x1C/0x24 the printf calls),
+# +0x20 the output std::string* (`lw a0,0x20(a0)` in the write slot 0x08AB3D1C), +0x24 the argument count, +0x28 the argument array, +0x2C the next index (0x08AB3620: `lw a1,0x2C(a0); lw v0,0x28(a0); slt v0,a1,0x24(a0)`).
+# a1 (the format text) cannot be shaped; the compares come from config/synth_corpus/08A9E8E8.txt.
+0x08A9E8E8 reg:a0=struct:64 field:+0x0=word:0x08CD5768 field:+0x20=ptr field:+0x24=int:0..3 field:+0x28=ptr field:+0x2C=int:0..3
+# 0x08914268: the first call (0x08B344E0 = sceKernelLockLwMutex(a0, 1, 0)) takes the LwMutex work area at the start of a0: count +0x0 and owner
+# +0x4 must be 0 and +0x8 carries the recursive attribute (0x200) the init path's second lock needs, else the original "contends" (not comparable).
+# +0xD4/+0xDC.. are child objects asked through their vtables (slots 0x30..0x54), +0x2D/+0x2E/+0x2F/+0x30 are bytes the body switches on.
+# Generated a1 (the helper: `lw a0,0(a0)` is its matrix stack) and a2 (the owner, 22 vtable slots) never form a valid pair, so the compared
+# cases are the hand-built recipes of config/synth_corpus/08914268.txt; this line only keeps the work area valid for the generated ones.
+0x08914268 reg:a0=struct:512 field:+0x0=int:0..0 field:+0x4=int:0..0 field:+0x8=int:512..512 field:+0xC=int:0..0 field:+0x10=int:0..0
 # 0x08AF3870: a0 is the output object: lwc1 4/8/0xC/0x10(a0) (the two axes' bounds, 0x08AF3C60 / 0x08AF3B34), and the matrices are written at a0+0x20 (0x08AF3DE8) and a0+0x60 (0x08AF3DDC); real object >= 0x70, 0x80 used.
 0x08AF3870 reg:a0=struct:128
 # 0x088C8AE8: a0 is the curve object: lw a0,0x4(a0) is the provider owner passed to 0x088D2C30 / 0x088D32E0 (0x088C8B48), the vertex table is at +0x250 (12-byte entries, 0x088C8E54) and the counters at +0xAC4/+0xAC8/+0xACC; real object > 0xAD0, capped at 1024.
@@ -4335,3 +4362,7 @@
 # when the output pointer reaches `lw t4,0x1C(a0)`); +4 bit buffer, +8 / +0xC input and its end (`lhu v0,0(t2)`), +0x10 window, +0x18 / +0x1C output, +0x20 count, +0x22 position. a1 / a2 are the code tables read as 4-byte entries (`lb 2(v0)`, `lhu 0(v0)`, `lbu 3(v0)`).
 # The compared cases come from config/synth_corpus/08B2531C.txt (hand-built tables and byte streams); the shape only gives the generated cases a vtable and plausible pointers.
 0x08B2531C reg:a0=struct:64 field:+0x0=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x18=ptr field:+0x1C=ptr
+# 0x089D1908: a0 is the list object. `lw v0,0x178(a0)` picks the row group (0x160 + 12*index: begin/end words, `lw a1,0(a0); lw v0,4(a0); subu; sra 2` at 0x089CDFDC = the row count),
+# +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
+# Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
+0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
