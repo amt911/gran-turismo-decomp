@@ -4329,3 +4329,7 @@
 # 0x08997034: a1 = the item holder: `lw v0,0(a1)` (0x08997068) is the container, whose vtable slot 0x7C answers the count (0x08997080) and 0x84 / 0x54 build and read the items; a0 = the stage owner
 # (`lw v0,0x12C(v1)`, 0x089975BC; the stage arrays at +0x150 + 12 * bit and the floats at +0x170). The compared cases come from config/synth_corpus/08997034.txt (real accessor functions in the vtable).
 0x08997034 reg:a1=struct:16 field:+0x0=ptr
+# 0x08B2531C: a0 = the stream object: `lw v1,0(s2); lw v0,8(v1); jalr` (0x08B253E8..0x08B25410: slot 2 refills the input when `bne t2,t5` finds the input pointer at its end) and `lw v0,0xC(v1)` (0x08B25544: slot 3 flushes the output
+# when the output pointer reaches `lw t4,0x1C(a0)`); +4 bit buffer, +8 / +0xC input and its end (`lhu v0,0(t2)`), +0x10 window, +0x18 / +0x1C output, +0x20 count, +0x22 position. a1 / a2 are the code tables read as 4-byte entries (`lb 2(v0)`, `lhu 0(v0)`, `lbu 3(v0)`).
+# The compared cases come from config/synth_corpus/08B2531C.txt (hand-built tables and byte streams); the shape only gives the generated cases a vtable and plausible pointers.
+0x08B2531C reg:a0=struct:64 field:+0x0=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x18=ptr field:+0x1C=ptr
