@@ -4253,3 +4253,16 @@
 # 0x08AA7464: a2 = the holder (`lw s0,0(a2)` 0x08AA749C = the container object, whose vtable slot 0x7C answers the element count, `lw v1,0(s0); lw v0,0x7C(v1); jalr v0` 0x08AA74BC..74C8).
 # a1 = the pointer to the format text pointer (`lw s4,0(a1)` 0x08AA74AC, then `lb a2,0(s4)`): a second register, so the cases that read a real text are in config/synth_corpus/08AA7464.txt.
 0x08AA7464 reg:a2=struct:16 field:+0=ptr
+
+# 0x0893F088: a0 is the car's steering helper: `lw s0,0x8(a0)` is the car object (fields up to 0x778+0xC read and written: 0x5EC, 0x5F8, 0x5FC.., 0x778 block) and
+# `lw v0,0xC(a0)` the owner (0x23E half, 0x270 config block, 0x282 class byte); both are pointers, everything else is read through them. a0 itself goes to 0x0895549C / 0x0893ECC4 / 0x089491A0.
+0x0893F088 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+# 0x08B3A778: a0 is a circular list header (`lw v0,0(a0); beq v0,a0` ends the walk), a1 is a node's +8 view: flag byte +0, lo +4, hi +8, buffer pointer +0xC, length +0x10 (`blez a3` guards the buffer copy). The destination list's lengths are garbage in generated cases (malloc of a pointer-sized length fails and the original prints), so the compares come from config/synth_corpus/08B3A778.txt.
+0x08B3A778 reg:a1=struct:32 field:+0xC=ptr field:+0x10=int:0..8
+# 0x08B3B900: the same prologue as 0x08B3A778 (a0 list header at 0x48(sp), a1 the node view with +0xC buffer and +0x10 length). The destination list's lengths are garbage in generated cases, so the compares come from config/synth_corpus/08B3B900.txt.
+0x08B3B900 reg:a1=struct:32 field:+0xC=ptr field:+0x10=int:0..8
+# 0x08BC7ED8: a0 is the driver. `lw v1,0(s2); lw v0,0xC(v1); jalr` asks its vtable slot 0xC first (+0x0 is left unshaped: only a generated
+# word that aims at a table lands on real code); `lw v1,4(s2)` is the state, 0 / 0x69 / 0x9C / 0xBC / 0xCD / 0xE7 walk deep
+# lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
+# 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
+0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
