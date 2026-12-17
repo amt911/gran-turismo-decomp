@@ -4291,3 +4291,9 @@
 # lookup structures (std::map / locale), any other value goes straight to the epilogue, so +0x4 is kept to 1..2;
 # 0x08BC0DA8 copies word(a0+0x24) (a counted pointer, whose +4 count and vtable the epilogue releases): null here, no deeper object.
 0x08BC7ED8 reg:a0=struct:256 field:+0x4=int:1..2 field:+0x24=int:0..0
+# 0x088DFF0C: a0 is the race object. Pointers read before any other check: lw 0x130(a0) (the state block, halfwords stored at +2/+4/+6),
+# lw 0xC0(a0) (the 0x2F8-byte entries), lw 0x134(a0) (the callback object whose vtable slots 0x40/0x48/0x4C/0x54 are called), lw 0x4(a0)
+# (the sub-object whose +4/+6 halfwords and +0x10/+0x20 words the helpers read), lw 0x138/0x13C/0x140(a0) (halfword index arrays),
+# lw 0x14(a0) and lw 0x148/0x14C(a0) (helper objects). The fields at +0x59C (the entry count), +0x620..+0x648 sit beyond the 1 KiB a shape can
+# lay out: the hand-built corpus config/synth_corpus/088DFF0C.txt sets them.
+0x088DFF0C reg:a0=struct:1024 field:+0x4=ptr field:+0x14=ptr field:+0xC0=ptr field:+0x130=ptr field:+0x134=ptr field:+0x138=ptr field:+0x13C=ptr field:+0x140=ptr field:+0x148=ptr field:+0x14C=ptr
