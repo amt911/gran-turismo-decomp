@@ -4399,3 +4399,8 @@
 # +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
 # Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
 0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
+# 0x08B1BD50: a0 = the gauge object. Evidence (asm): 0x08B344E0 / 0x08B3457C are tail stubs to the lwmutex imports 0x08C7A8B0 (Lock, a1 = 1, a2 = 0) / 0x08C7A898 (Unlock, a1 = 1) with a0 = the work area itself:
+# the HLE takes the lock only when the work area's first word (held count) is 0, so the object's word +0 and the sub-object's (a0 + 0x98, locked by 0x08B1B000) word +0x98 are 0 (else the original cannot lock).
+# lwc1/swc1 at a0+0x84,+0x88,+0x8C,+0x90 (value / pending floats); a0+0x28 stepped by 0x08B1BBEC (reads +0xC/+0x10); a0+0x78 by 0x08B1BC8C (reads +8); 0x08B1B0F4(a0+0x98) -> 0x08B1B000 reads +0x28/+0x2C
+# of the sub-object (a0+0xC0/+0xC4, a nonzero pair calls the time import 0x08B2E05C) and 0x08B1B0F4 reads +0x30/+0x34 (a0+0xC8/+0xCC: a count and its divisor). Highest word touched is a0+0xCC: 0xD0 bytes.
+0x08B1BD50 reg:a0=struct:208 field:+0x0=int:0..0 field:+0x98=int:0..0 field:+0xC0=int:0..0 field:+0xC4=int:0..0
