@@ -150,6 +150,17 @@ int main() {
         check(!gt::parse_recipe("08810010 12 3 reg:9=imm:1", function, parsed), "register index 8 and up is rejected");
         check(!gt::parse_recipe("08810010 12 3 word:0x3=imm:1", function, parsed), "an unaligned word offset is rejected");
         check(!gt::parse_recipe("08810010 12 3 bogus:1=imm:1", function, parsed), "unknown mutation kind is rejected");
+        {
+            // An arena value may be unaligned: a byte or halfword pointer into the arena (FINDINGS: unaligned arena values were
+            // dropped without a message, so hand-written cases for halfword scans never ran). Word offsets stay aligned.
+            std::uint32_t unaligned_function = 0u;
+            gt::Recipe unaligned;
+            check(gt::parse_recipe("08810010 12 3 reg:1=arena:0x10A word:0x80=arena:0x103", unaligned_function, unaligned),
+                  "an unaligned arena value is accepted");
+            const gt::SynthInputs pointed = gt::make_recipe_case(0x08810010u, unaligned, rl);
+            check(pointed.gpr[1] == rl.arena_base + 0x10Au, "reg:arena keeps an unaligned offset");
+            check(pointed.arena[0x80u / 4u] == rl.arena_base + 0x103u, "word:arena keeps an unaligned offset");
+        }
         check(!gt::parse_recipe("zz 12 3", function, parsed), "bad address is rejected");
 
         const gt::SynthInputs base = gt::make_synth_case(0x08810010u, 12u, 3u, rl);

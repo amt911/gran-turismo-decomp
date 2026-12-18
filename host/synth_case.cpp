@@ -199,13 +199,13 @@ bool parse_value(const std::string &text, MutationValue &value) {
     else if (kind == "class") value.kind = ValueKind::Class;
     else return false;
     if (!parse_number(text.substr(colon + 1), value.number)) return false;
-    return value.kind != ValueKind::Arena || value.number % 4u == 0u;
+    return true;  // an arena value may be unaligned: a byte or halfword pointer into the arena
 }
 
 std::uint32_t resolve(const MutationValue &value, std::uint32_t function, const SynthLayout &layout) {
     switch (value.kind) {
     case ValueKind::Imm: return value.number;
-    case ValueKind::Arena: return layout.arena_base + (value.number % layout.arena_bytes & ~3u);
+    case ValueKind::Arena: return layout.arena_base + value.number % layout.arena_bytes;
     case ValueKind::Live:
         return layout.live_objects.empty() ? 0u : layout.live_objects[value.number % layout.live_objects.size()];
     case ValueKind::Class: {
