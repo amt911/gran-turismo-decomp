@@ -4465,4 +4465,6 @@
 # 0x08B57420: a2 is a pointer to four floats (`lv.s S000..S003, 0x0..0xC(a0)` in 0x08B57E68, which gets a2 as its a0; case 11 also `lwc1 f0,0x0(a2)`): 0x10 bytes.
 0x08B57420 reg:a2=struct:16
 
-
+# 0x088ACBA0: a0 is a 0x400-byte record; lw v0,0x3D0(a0) and lw a2,0x3CC(a0) are element indexes (sll 5 + sll 3 = *0x28) into the table at
+# a0+0x284/0x294/0x29C (lwc1 f1,0x29C(v0)), so both stay small to keep the reads inside the record; a0+8 is the vector 0x08B4AC30 reads.
+0x088ACBA0 reg:a0=struct:1024 field:+0x3CC=int:0..3 field:+0x3D0=int:0..3
