@@ -1,0 +1,10 @@
+# layout 1
+# generator 1
+# 0x088EFA1C hand-built cases (arena offsets): a0 = the object at arena 0x1000, a2 = the 0x92-byte source block (arena 0x2000, or 0 for the default table). The vector pointer at +0xCC points at {+0 begin of 0x54-byte records, +4 count, +8 begin of 8-byte pairs, +0xC count}; the functors 0x088F12E0 / 0x088F0F08 clear halfwords / bytes of each element.
+# A: aligned copy, two records and two pairs, the word +0x20 clear.
+
+088EFA1C 0 1 reg:0=arena:0x1000 reg:2=arena:0x2000 word:0x1020=imm:0x0 word:0x10CC=arena:0x1400 word:0x1400=arena:0x1500 word:0x1404=imm:0x2 word:0x1408=arena:0x1700 word:0x140C=imm:0x2
+# B: no source block (the default table is copied), empty vector.
+088EFA1C 0 1 reg:0=arena:0x1000 reg:2=imm:0x0 word:0x1020=arena:0x1900 word:0x192C=imm:0x41424344 word:0x10CC=arena:0x1400 word:0x1400=arena:0x1500 word:0x1404=imm:0x0 word:0x1408=arena:0x1700 word:0x140C=imm:0x0
+# D: the object overlaps its source (a2 = a0 + 0x20: the copy to +0x24 reads words it has just written).
+088EFA1C 0 1 reg:0=arena:0x1000 reg:2=arena:0x1020 word:0x1020=imm:0x0 word:0x10CC=arena:0x1400 word:0x1400=arena:0x1500 word:0x1404=imm:0x1 word:0x1408=arena:0x1700 word:0x140C=imm:0x1
