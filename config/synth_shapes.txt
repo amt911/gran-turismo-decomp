@@ -4400,6 +4400,23 @@
 # Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
 0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
 
+# 0x08A5E294: a0 +0x18 / +0x1C are the 64-bit factor (`lw s0,0x18(a0); lw s1,0x1C(a0)`, 0x08A5E2B4); `lw s2,0x0(a3)` (0x08A5E2B0) is the source object whose
+# vtable slot 0x50 (`lw v1,0(s2); lw v0,0x50(v1); jalr`, 0x08A5E2D0) answers a 64-bit value. a1 is the destination holder passed to 0x08A5BAD8.
+0x08A5E294 reg:a3=struct:16 field:+0x0=ptr
+
+# 0x089061F4: a0 is a holder of five member pointers at +4..+0x14 (`lw a0,0x4(a0)`, `lw a0,0x8(s0)` ... `lw a0,0x14(s0)`, 0x0890623C-0x0890625C); each member is read at +0x68
+# (`lw a1,0x68(a0)`, 0x08905984 / 0x089061D8) and that word again at +0.
+0x089061F4 reg:a0=struct:32 field:+0x4=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x14=ptr
+
+# 0x08B4AEC4: a1 and a2 are 12-byte float vectors (`lwc1 f0,0(a1); lwc1 f1,4(a1); lwc1 f2,8(a1)`, 0x08B4AEF4; the same on s0 = a2, 0x08B4AF14); a0 receives three floats (0x08B4AF68).
+0x08B4AEC4 reg:a1=struct:16
+
+# 0x0899000C: a0 is the object: `lw v0,0xE0(a0)` flags (0x08990050), the 0x80 string slots at +0x228 (`addiu s1,s7,0x228`, 0x08990044) are std::string members assigned through 0x08B855E0 (this = slot);
+# the object is over 0x4C4 bytes, so the shape covers the first 1024 and the compared cases come from config/synth_corpus/0899000C.txt (the slots laid out by hand).
+0x0899000C reg:a0=struct:1024
+
+# 0x08BA42D0: a0 is a shared_ptr-like pair: `lw v1,0x4(s1)` the control record (its count at +4 is incremented by ll/sc, 0x08BA434C-0x08BA4358) and `lw v0,0x0(s1)` the object word (0x08BA4338).
+0x08BA42D0 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr
 # 0x08909038: a0 is the convex mesh: `lhu a3,0x4(a0)` the face count (0x08909074), `lw v1,0x24(s1)` the 16-byte face table (0x0890909C: `sll a0,s3,4; addu a0,a0,v1`), `lw a1,0x1C(s1)` the plane table
 # (0x089090A4: the face's first half `lhu v0,0(a0)` indexes it at 16 bytes per plane; x/y/z at +0/+4/+8, offset at +0xC); a1 (the query point, 3 floats at +0/+4/+8, 0x089090B0..0x089090D4) stays generated.
 0x08909038 reg:a0=struct:64 field:+0x4=int:0..3 field:+0x1C=ptr field:+0x24=ptr
