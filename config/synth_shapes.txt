@@ -4478,3 +4478,7 @@
 # 0x089E02C4: a1 is the object: lw v1,0(s0); lw v0,0x110(v1) / 0x114(v1) are virtual calls, so +0 holds a vtable whose slots 0x110/0x114 are real tiny
 # functions (0x08CB6BB8: slots 0x08A76DA8/0x08A76DB0); 0x089A8B68 reads +0xB0 (pointer) and +0xB4 (index << 6); sb to +0x118/0x150..0x152; a0+0x1E0.. floats.
 0x089E02C4 reg:a1=struct:512 field:+0x0=word:0x08CB6BB8 field:+0xB4=int:0..3
+
+# 0x08915970: a0 is an owner whose word +8 is the base of 280-byte records (08955300: lw v1,8(a0); v0 = base + 0x70 + a2 * 280), so +8 is a pointer; the record is read at +0x4C (float),
+# +0x100 / +0x104 (floats), +0xE9 and +0x10C (bytes). a1 is the table row of 0x08CDD93C (sll 2) and a2 the record index: both come from the v1 case registers.
+0x08915970 reg:a0=struct:16 field:+0x8=ptr
