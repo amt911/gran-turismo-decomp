@@ -4467,4 +4467,14 @@
 # 0x089C0F84: 0x08BFFAD0(0) answers the list head the word at 0x08D76D60 holds (lw v0,-0x57A0(v1)); each node's word +0x0 is the name read as a C string (lw a1,0x0(s1) -> 0x08B85EB8) and +0xC the next node (lw s1,0xC(s1)). One node named by the rodata string "HArray" (0x08CB0294).
 0x089C0F84 global:0x08D76D60=struct:16 field:+0x0=word:0x08CB0294 field:+0xC=word:0x0
 
+# 0x088ACBA0: a0 is a 0x400-byte record; lw v0,0x3D0(a0) and lw a2,0x3CC(a0) are element indexes (sll 5 + sll 3 = *0x28) into the table at
+# a0+0x284/0x294/0x29C (lwc1 f1,0x29C(v0)), so both stay small to keep the reads inside the record; a0+8 is the vector 0x08B4AC30 reads.
+0x088ACBA0 reg:a0=struct:1024 field:+0x3CC=int:0..3 field:+0x3D0=int:0..3
 
+# 0x08885CEC (08884B98 first reads lw v0,0x48(a0): zero skips its virtual): lw a0,0x190(a0) / lw a0,0x194(s0) are owned objects released through vtable slot 0x2C (null here: beql/beqz skip them), lw a0,0x188 / 0x184 are
+# string texts (rep at text-0xC, refcount at text-4), lw s1,0x6C(s0) the shared counted object; sw v0,0x50(s0) with v0 = vtable 0x08CC1798 and jal 0x08AF86DC(a0+0x50).
+0x08885CEC reg:a0=struct:512 field:+0x48=int:0..0 field:+0x190=int:0..0 field:+0x194=int:0..0 field:+0x6C=int:0..0
+
+# 0x089E02C4: a1 is the object: lw v1,0(s0); lw v0,0x110(v1) / 0x114(v1) are virtual calls, so +0 holds a vtable whose slots 0x110/0x114 are real tiny
+# functions (0x08CB6BB8: slots 0x08A76DA8/0x08A76DB0); 0x089A8B68 reads +0xB0 (pointer) and +0xB4 (index << 6); sb to +0x118/0x150..0x152; a0+0x1E0.. floats.
+0x089E02C4 reg:a1=struct:512 field:+0x0=word:0x08CB6BB8 field:+0xB4=int:0..3
