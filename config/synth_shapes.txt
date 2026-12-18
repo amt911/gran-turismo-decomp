@@ -4490,3 +4490,11 @@
 # 0x08915970: a0 is an owner whose word +8 is the base of 280-byte records (08955300: lw v1,8(a0); v0 = base + 0x70 + a2 * 280), so +8 is a pointer; the record is read at +0x4C (float),
 # +0x100 / +0x104 (floats), +0xE9 and +0x10C (bytes). a1 is the table row of 0x08CDD93C (sll 2) and a2 the record index: both come from the v1 case registers.
 0x08915970 reg:a0=struct:16 field:+0x8=ptr
+# 0x089C5148: 0x089A8B20(a0) returns [a0+0xB0] + [a0+0xB4]*64 + 0x10 (lw 0xB4/0xB0(a0); sll 6), the transform whose
+# floats at +0x0..+0x20 are then tested; a small +0xB4 index keeps that inside the arena.
+0x089C5148 reg:a0=struct:192 field:+0xB0=ptr field:+0xB4=int:0..2
+
+# 0x088BDEE0: a0 is the object whose words are all read as pointers: lw 0x0(a0) (088B1A0C reads [[a0+4]+0x2F8]),
+# lw 0x4/0x8(a0) (shared data / link data: lb 0x3, lw 0x4/0x0), lw 0x14 (tune: lbu 0xD/0xE, lwc1 0x98), lw 0x18 (point: lwc1 0x8/0xC/0x10),
+# lw 0x1C (the source for 088C50B8) and lw 0x24 (car: lbu 0x10/0xA5, lhu 0x48, lwc1 0x78).
+0x088BDEE0 reg:a0=struct:64 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
