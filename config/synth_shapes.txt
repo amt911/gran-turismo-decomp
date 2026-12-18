@@ -1568,7 +1568,8 @@
 #   the axis state (byte +9, floats +0x7C, +0x84, +0x88), *(a0+0x24) the axis record (bytes +0x10, +0x12, +0x15, +0x96,
 #   floats +0x20, +0x54, +0x58, +0x5C), *(a0+0x2C) the band (floats +0x20, +0x24). a1 is only handed to 0x088BF1FC and
 #   a2 (two floats) to it as the t0 output and then written; neither is dereferenced here.
-0x088BF3BC reg:a0=struct:48 field:+0x8=ptr field:+0x14=ptr field:+0x24=ptr field:+0x2C=ptr
+# b37: word +0 goes to 0x088B1A0C (lw [[a0]+4]+0x2F8, so +0 is a pointer), word +0x20 is tested for zero (lw 0x20(s1), beql).
+0x088BF3BC reg:a0=struct:48 field:+0x0=ptr field:+0x8=ptr field:+0x14=ptr field:+0x20=int:0..1 field:+0x24=ptr field:+0x2C=ptr
 # 0x08AE991C (a0 = {begin, end}): both words are entry indices into the 0x38-byte table at 0x08D40A3C (word +0 is the
 # begin, +4 the end), kept small so the walk stays inside the table block.
 0x08AE991C reg:a0=struct:16 field:+0x0=int:0..16 field:+0x4=int:0..16
@@ -4504,3 +4505,5 @@
 # lw 0x4/0x8(a0) (shared data / link data: lb 0x3, lw 0x4/0x0), lw 0x14 (tune: lbu 0xD/0xE, lwc1 0x98), lw 0x18 (point: lwc1 0x8/0xC/0x10),
 # lw 0x1C (the source for 088C50B8) and lw 0x24 (car: lbu 0x10/0xA5, lhu 0x48, lwc1 0x78).
 0x088BDEE0 reg:a0=struct:64 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x08901DB8 (b37): a0 is the owner whose word +0x98 points at the byte table read with lbu [[a0+0x98]+index] (088901E1C lw 0x98(a0), E30 lbu); the other registers are the node (a2), out_a (a3), out_b (t0) float blocks, and t1/t2/t3 index/level/lane.
+0x08901DB8 reg:a0=struct:256 field:+0x98=ptr
