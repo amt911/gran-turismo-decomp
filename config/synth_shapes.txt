@@ -4470,3 +4470,7 @@
 # `lw v0,0xC(s0)` (selector word, ==1 picks mode 2), `lwc1 f1,4(s0)` after the add (a step count read as int, cvt.s.w) and `lwc1 f0,0xC(s0)` (a float); the sv.q writes reach +0x7F, and the table word read at 0x08C907F8 + mode.
 # The word +0x84 stays in 0..0x203 so the index is 0..2 and the flags 0..3 reach every mode; the corpus (config/synth_corpus/08AD45F4.txt) lays the floats by hand.
 0x08AD45F4 reg:a0=struct:256 field:+0x84=int:0..0x203 field:+0x9C=int:0..1 field:+0xA0=int:0..20 field:+0xAC=int:0..1 field:+0xB0=int:0..20 field:+0xBC=int:0..1 field:+0xC0=int:0..20
+# 0x089E583C: a0 = animation holder. asm: flags word +0x150 (bit 3), float +0x164, halfwords +0x120/+0x122/+0x124/+0x126, int +0x158, float +0x140; record table: `lw v1,0x180(a0)` (index, *12) then `lw v1,0x168(a0+idx*12)` + a1*4; child pointer +0x190 with its index +0x19C, fallback child +0x15C.
+0x089E583C reg:a0=struct:432 field:+0x150=int:8..15 field:+0x158=int:0..8 field:+0x180=int:0..0 field:+0x168=ptr field:+0x190=ptr field:+0x19C=int:0..3 field:+0x15C=ptr
+# 0x088EFA1C: a0 = object (bytes +0xC8..+0xCB written, block copy to +0x24 of 0x92 bytes, state at +0xB6/+0xB7, word +0x20 (a pointer to the source object whose bytes +0x2C/+0x2D 0x088EF814 reads), vector pointer +0xCC read for +0 / +4 / +8 / +0xC); a2 = the 0x92-byte source block (or null).
+0x088EFA1C reg:a0=struct:256 field:+0xCC=ptr field:+0x20=ptr
