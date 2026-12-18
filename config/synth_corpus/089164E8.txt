@@ -1,0 +1,10 @@
+# layout 1
+# generator 1
+# 0x089164E8 hand-built cases (arena offsets): a0 = holder 0x100 whose word +4 -> 0x200 (the source handle), a1 = output rows 0xA00.
+# 0x088D32E0 (called twice with a1 = word(a0+4)) reads *a1 = object 0x300, its +0x14C = object 0x500 (word 0x44C), whose vtable 0x600 slot 0x2C
+# (word 0x62C) is 0x0880B638 (jr ra; v0 = 0): the callee returns at once with its zeroed output vector, so the basis (cross products,
+# normalisations of zero vectors) and the four transformed corner rows are computed from zeros / NaNs; seeds only vary f12.
+089164E8 0 1 reg:0=arena:0x100 reg:1=arena:0xA00 word:0x104=arena:0x200 word:0x200=arena:0x300 word:0x44C=arena:0x500 word:0x500=arena:0x600 word:0x62C=imm:0x0880B638
+089164E8 0 2 reg:0=arena:0x100 reg:1=arena:0xA00 word:0x104=arena:0x200 word:0x200=arena:0x300 word:0x44C=arena:0x500 word:0x500=arena:0x600 word:0x62C=imm:0x0880B638
+089164E8 0 3 reg:0=arena:0x100 reg:1=arena:0xA00 word:0x104=arena:0x200 word:0x200=arena:0x300 word:0x44C=arena:0x500 word:0x500=arena:0x600 word:0x62C=imm:0x0880B638
+089164E8 1 4 reg:0=arena:0x100 reg:1=arena:0xA00 word:0x104=arena:0x200 word:0x200=arena:0x300 word:0x44C=arena:0x500 word:0x500=arena:0x600 word:0x62C=imm:0x0880B638

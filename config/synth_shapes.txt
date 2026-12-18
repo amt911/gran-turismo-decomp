@@ -4466,3 +4466,5 @@
 0x08B57420 reg:a2=struct:16
 # 0x089C0F84: 0x08BFFAD0(0) answers the list head the word at 0x08D76D60 holds (lw v0,-0x57A0(v1)); each node's word +0x0 is the name read as a C string (lw a1,0x0(s1) -> 0x08B85EB8) and +0xC the next node (lw s1,0xC(s1)). One node named by the rodata string "HArray" (0x08CB0294).
 0x089C0F84 global:0x08D76D60=struct:16 field:+0x0=word:0x08CB0294 field:+0xC=word:0x0
+
+
