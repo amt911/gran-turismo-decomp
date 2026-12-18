@@ -4464,3 +4464,6 @@
 
 # 0x088AA774: a0 = the object (lw v0,0x4C(a0) is the record, lw s2,0x14(v0) its data; the block 0x5C..0x2DC is rewritten, so 0x2E0 bytes); a1 = the position vector (lwc1 0x0/0x4/0x8(a2) via the sp slot).
 088AA774 reg:a0=struct:768 field:+0x4C=ptr
+
+# 0x08A4E198: a0 = the parser (lw v0,0x20(s2) is the writer's object, lbu 0x24(s2) a flag byte); a1 = the text (its first bytes are read through 0x08A4DF6C).
+08A4E198 reg:a0=struct:48 field:+0x20=ptr field:+0x24=int:0..1
