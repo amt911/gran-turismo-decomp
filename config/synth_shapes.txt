@@ -4464,3 +4464,5 @@
 0x08B1BD50 reg:a0=struct:208 field:+0x0=int:0..0 field:+0x98=int:0..0 field:+0xC0=int:0..0 field:+0xC4=int:0..0
 # 0x08B57420: a2 is a pointer to four floats (`lv.s S000..S003, 0x0..0xC(a0)` in 0x08B57E68, which gets a2 as its a0; case 11 also `lwc1 f0,0x0(a2)`): 0x10 bytes.
 0x08B57420 reg:a2=struct:16
+
+
