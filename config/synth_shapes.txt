@@ -4464,7 +4464,12 @@
 0x08B1BD50 reg:a0=struct:208 field:+0x0=int:0..0 field:+0x98=int:0..0 field:+0xC0=int:0..0 field:+0xC4=int:0..0
 # 0x08B57420: a2 is a pointer to four floats (`lv.s S000..S003, 0x0..0xC(a0)` in 0x08B57E68, which gets a2 as its a0; case 11 also `lwc1 f0,0x0(a2)`): 0x10 bytes.
 0x08B57420 reg:a2=struct:16
+# 0x089C0F84: 0x08BFFAD0(0) answers the list head the word at 0x08D76D60 holds (lw v0,-0x57A0(v1)); each node's word +0x0 is the name read as a C string (lw a1,0x0(s1) -> 0x08B85EB8) and +0xC the next node (lw s1,0xC(s1)). One node named by the rodata string "HArray" (0x08CB0294).
+0x089C0F84 global:0x08D76D60=struct:16 field:+0x0=word:0x08CB0294 field:+0xC=word:0x0
 
+# 0x088ACBA0: a0 is a 0x400-byte record; lw v0,0x3D0(a0) and lw a2,0x3CC(a0) are element indexes (sll 5 + sll 3 = *0x28) into the table at
+# a0+0x284/0x294/0x29C (lwc1 f1,0x29C(v0)), so both stay small to keep the reads inside the record; a0+8 is the vector 0x08B4AC30 reads.
+0x088ACBA0 reg:a0=struct:1024 field:+0x3CC=int:0..3 field:+0x3D0=int:0..3
 
 # 0x08AD45F4: a0 = animation object. asm: `lbu s0,0x85(a0)` (record index) and `lbu v1,0x84(a0)` (flags), both bytes of the word at +0x84; record = a0 + 0x9C + (index << 4) with
 # `lw v0,0xC(s0)` (selector word, ==1 picks mode 2), `lwc1 f1,4(s0)` after the add (a step count read as int, cvt.s.w) and `lwc1 f0,0xC(s0)` (a float); the sv.q writes reach +0x7F, and the table word read at 0x08C907F8 + mode.
@@ -4474,3 +4479,10 @@
 0x089E583C reg:a0=struct:432 field:+0x150=int:8..15 field:+0x158=int:0..8 field:+0x180=int:0..0 field:+0x168=ptr field:+0x190=ptr field:+0x19C=int:0..3 field:+0x15C=ptr
 # 0x088EFA1C: a0 = object (bytes +0xC8..+0xCB written, block copy to +0x24 of 0x92 bytes, state at +0xB6/+0xB7, word +0x20 (a pointer to the source object whose bytes +0x2C/+0x2D 0x088EF814 reads), vector pointer +0xCC read for +0 / +4 / +8 / +0xC); a2 = the 0x92-byte source block (or null).
 0x088EFA1C reg:a0=struct:256 field:+0xCC=ptr field:+0x20=ptr
+# 0x08885CEC (08884B98 first reads lw v0,0x48(a0): zero skips its virtual): lw a0,0x190(a0) / lw a0,0x194(s0) are owned objects released through vtable slot 0x2C (null here: beql/beqz skip them), lw a0,0x188 / 0x184 are
+# string texts (rep at text-0xC, refcount at text-4), lw s1,0x6C(s0) the shared counted object; sw v0,0x50(s0) with v0 = vtable 0x08CC1798 and jal 0x08AF86DC(a0+0x50).
+0x08885CEC reg:a0=struct:512 field:+0x48=int:0..0 field:+0x190=int:0..0 field:+0x194=int:0..0 field:+0x6C=int:0..0
+
+# 0x089E02C4: a1 is the object: lw v1,0(s0); lw v0,0x110(v1) / 0x114(v1) are virtual calls, so +0 holds a vtable whose slots 0x110/0x114 are real tiny
+# functions (0x08CB6BB8: slots 0x08A76DA8/0x08A76DB0); 0x089A8B68 reads +0xB0 (pointer) and +0xB4 (index << 6); sb to +0x118/0x150..0x152; a0+0x1E0.. floats.
+0x089E02C4 reg:a1=struct:512 field:+0x0=word:0x08CB6BB8 field:+0xB4=int:0..3

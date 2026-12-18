@@ -1,0 +1,3 @@
+# layout 1
+# 0x0899A660: a0 = an empty std::set<std::string> at arena 0x100 (the header node at +4: colour +4, root +8 = 0, leftmost +0xC and rightmost +0x10 = the header itself (0x104), count +0x14 = 0), so the insert 0x08BE9D90 takes its empty-tree path for the first name (0x08BE9E34: leftmost == header -> 0x08BE9C90) and walks the tree for the following ones.
+0899A660 0 1 reg:0=arena:0x100 word:0x104=imm:0x0 word:0x108=imm:0x0 word:0x10C=arena:0x104 word:0x110=arena:0x104 word:0x114=imm:0x0
