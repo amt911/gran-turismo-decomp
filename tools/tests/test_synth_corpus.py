@@ -8,13 +8,14 @@ GOOD = "08810010 12 3 reg:1=imm:0xFFFFFFFF word:0x80=live:1 block:3=77"
 
 
 def test_valid_recipe_accepts_all_value_kinds():
-    for line in (GOOD, "08810010 0 1", "08810010 5 1 reg:7=arena:0x40", "08810010 5 1 word:0x4=class:2"):
+    for line in (GOOD, "08810010 0 1", "08810010 5 1 reg:7=arena:0x40", "08810010 5 1 word:0x4=class:2",
+                 "08810010 5 1 reg:1=arena:0x10A word:0x80=arena:0x103"):  # unaligned arena values: byte/halfword pointers
         assert sc.valid_recipe(line), line
 
 
 @pytest.mark.parametrize("line", [
     "", "08810010 12", "8810010 12 3", "08810010 12 3 reg:8=imm:1", "08810010 12 3 word:0x3=imm:1", "08810010 12 3 bogus:1=imm:1",
-    "08810010 12 3 reg:1=imm:zz", "08810010 12 3 reg:1=arena:0x3", "0881001G 12 3", "08810010 x 3", "08810010 12 3 reg:1=imm:0x1FFFFFFFF",
+    "08810010 12 3 reg:1=imm:zz", "0881001G 12 3", "08810010 x 3", "08810010 12 3 reg:1=imm:0x1FFFFFFFF",
 ])
 def test_invalid_recipes_are_rejected(line):
     assert not sc.valid_recipe(line)
@@ -74,3 +75,11 @@ def test_the_generator_header_is_written_and_another_generator_is_skipped(tmp_pa
     (tmp_path / "08900020.txt").write_text("# layout 1\n# generator 2\n08900020 3 1\n")
     (tmp_path / "08900040.txt").write_text("# layout 1\n08900040 3 1\n")  # no generator line: v1
     assert sc.read_corpus(tmp_path) == ["08900000 3 1", "08900040 3 1"]
+
+
+def test_every_committed_corpus_line_is_valid():
+    """A line the reader rejects is dropped without a message by the host too (FINDINGS), so its case never runs."""
+    root = Path(__file__).resolve().parents[2] / "config" / "synth_corpus"
+    bad = [f"{path.name}: {line}" for path in sorted(root.glob("*.txt")) for line in path.read_text().splitlines()
+           if line.strip() and not line.startswith("#") and not sc.valid_recipe(line.strip())]
+    assert bad == []

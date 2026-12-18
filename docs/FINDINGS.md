@@ -4047,3 +4047,22 @@ this pattern. 08B5A960, 08B5A9C8, 08B5A9FC, 08B75204, 08B6459C and 08B645B4 ship
 gate never compared them, because the original also stops when called with no handler above it) and were dropped.
 
 Found: 2026-12-16 · src/game drafts of the throw helpers and the stream-insert family, tools/equiv/extract.py
+
+## Synthetic corpus: an unaligned `arena:` value dropped its whole recipe without a message (2026-12-18)
+
+`host/synth_case.cpp` (`parse_value`) rejected an `arena:OFFSET` value that was not a multiple of 4, and
+`host/diff_harness.cpp` skips a corpus line that does not parse without printing anything, so the case never ran.
+`tools/synth_corpus.py` (`valid_recipe`) had the same rule. Hand-written cases for halfword and byte scans need such
+pointers (`reg:1=arena:0x10A` is the end of a halfword string), and agents only saw fewer cases than recipes.
+
+On main, 8 of the hand-built recipes of 08B8D5D8 and 3 of 08C55DF0 never ran. Batch b35 lost 14 of 21 recipes of
+08B5FB4C the same way before it rewrote them as absolute `imm:` addresses, which only point into the arena in the
+scene whose stack placed it there (`arena_base` is 1 MiB below the scene thread's stack).
+
+An arena value may now have any byte offset; word offsets (`word:OFFSET=`) stay 4-aligned, because the host writes
+whole words. `tools/tests/test_synth_corpus.py::test_every_committed_corpus_line_is_valid` fails on any committed
+corpus line the reader rejects, so a dropped recipe now stops the verdict instead of vanishing. Two other dead lines
+went: an unaligned word offset in 08AE4BB0 (never ran; removed) and a double space in 08B8D5D8 (the host accepted it,
+the reader did not; normalised).
+
+Found: 2026-12-18 · batch b35 report, host/synth_case.cpp, tools/synth_corpus.py

@@ -1,7 +1,7 @@
 """The synthetic-case corpus (docs/superpowers/specs/2026-11-11-coverage-guided-synthetic-inputs-design.md).
 
 One recipe per line, as host/synth_case.cpp's `format_recipe` writes it: `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:I=SEED]`
-with V = imm:N | arena:OFFSET | live:K | class:K. A recipe holds no game bytes: values are small constants, arena-relative
+with V = imm:N | arena:OFFSET (any byte offset: a byte or halfword pointer is fine; word OFFSETs are 4-aligned) | live:K | class:K. A recipe holds no game bytes: values are small constants, arena-relative
 offsets or indices. Files: config/synth_corpus/<ADDRESS>.txt, first line `# layout N`, optional second `# generator N` (the case generator, default 1; spec 2026-11-19) (the arena layout the recipes assume; a
 file of another layout is skipped by the reader here and by the host).
 
@@ -43,8 +43,6 @@ def valid_recipe(line: str) -> bool:
         for number in re.findall(_NUMBER, rhs):
             if _number(number) > 0xFFFFFFFF:
                 return False
-        if rhs.startswith("arena:") and _number(rhs[6:]) % 4:
-            return False
     return True
 
 
