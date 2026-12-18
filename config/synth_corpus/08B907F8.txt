@@ -1,0 +1,6 @@
+# layout 1
+# generator 1
+# 0x08B907F8 hand-built cases (arena offsets): a0 = the 0x46A8-byte object, laid at 0x1000 so that every store of the constructor (up to +0x46A8) stays inside the 64 KiB arena; a random a0 is almost never that far from the arena's end.
+08B907F8 0 1 reg:0=arena:0x1000
+08B907F8 1 1 reg:0=arena:0x2000
+08B907F8 2 1 reg:0=arena:0x1800
