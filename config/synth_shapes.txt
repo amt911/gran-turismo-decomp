@@ -4489,3 +4489,6 @@
 # 0x0891E2A8: a2 is the 0x44-byte source: `lw t0,0x40(a2)` (0x0891E2C8) is the kind word (1 -> 0x0891E3E0, 2 -> 0x0891E4DC, else the default blend) and
 # lwc1 f0..f16 read the 16 floats at +0..+0x3C; a0 (destination, 0x20 bytes of swc1) and a1 (state, floats at +0x234/+0x238) are arena pointers left as generated.
 0x0891E2A8 reg:a2=struct:0x44 field:+0x40=int:0..3
+# 0x08C5C160: t3 is the stream state: `addiu a0,t3,0x6C` (0x08C5C168) and 0x08B64C80 reads the locale at +0x6C (the facet table behind it is
+# read at +0x11D of its word 0 chain, 0x08C5C254); a1 / a2 (the iterator pairs {streambuf, char}, 0x08C5C1A4..0x08C5C1B0) and the rest are left as generated. 0x6C + 4 -> 0x70.
+0x08C5C160 reg:t3=struct:0x70 field:+0x6C=ptr
