@@ -4496,3 +4496,5 @@
 # lw 0x4/0x8(a0) (shared data / link data: lb 0x3, lw 0x4/0x0), lw 0x14 (tune: lbu 0xD/0xE, lwc1 0x98), lw 0x18 (point: lwc1 0x8/0xC/0x10),
 # lw 0x1C (the source for 088C50B8) and lw 0x24 (car: lbu 0x10/0xA5, lhu 0x48, lwc1 0x78).
 0x088BDEE0 reg:a0=struct:64 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x08901DB8 (b37): a0 is the owner whose word +0x98 points at the byte table read with lbu [[a0+0x98]+index] (088901E1C lw 0x98(a0), E30 lbu); the other registers are the node (a2), out_a (a3), out_b (t0) float blocks, and t1/t2/t3 index/level/lane.
+0x08901DB8 reg:a0=struct:256 field:+0x98=ptr
