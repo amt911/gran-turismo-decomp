@@ -1,0 +1,13 @@
+# layout 1
+# generator 1
+# 0x08B5C154 hand-built categories: a0 = 0 (stays 0) and 1..0x3F (kept as given). A bit outside 0x3F goes through the throw 0x08B5AFDC, which does not return, so no case compares it.
+08B5C154 0 1 reg:0=imm:0x0
+08B5C154 0 1 reg:0=imm:0x1
+08B5C154 0 1 reg:0=imm:0x2
+08B5C154 0 1 reg:0=imm:0x3
+08B5C154 0 1 reg:0=imm:0x4
+08B5C154 0 1 reg:0=imm:0x5
+08B5C154 0 1 reg:0=imm:0x7
+08B5C154 0 1 reg:0=imm:0x10
+08B5C154 0 1 reg:0=imm:0x20
+08B5C154 0 1 reg:0=imm:0x3F
