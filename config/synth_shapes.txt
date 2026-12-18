@@ -4466,3 +4466,7 @@
 0x08B57420 reg:a2=struct:16
 
 
+# 0x08AD45F4: a0 = animation object. asm: `lbu s0,0x85(a0)` (record index) and `lbu v1,0x84(a0)` (flags), both bytes of the word at +0x84; record = a0 + 0x9C + (index << 4) with
+# `lw v0,0xC(s0)` (selector word, ==1 picks mode 2), `lwc1 f1,4(s0)` after the add (a step count read as int, cvt.s.w) and `lwc1 f0,0xC(s0)` (a float); the sv.q writes reach +0x7F, and the table word read at 0x08C907F8 + mode.
+# The word +0x84 stays in 0..0x203 so the index is 0..2 and the flags 0..3 reach every mode; the corpus (config/synth_corpus/08AD45F4.txt) lays the floats by hand.
+0x08AD45F4 reg:a0=struct:256 field:+0x84=int:0..0x203 field:+0x9C=int:0..1 field:+0xA0=int:0..20 field:+0xAC=int:0..1 field:+0xB0=int:0..20 field:+0xBC=int:0..1 field:+0xC0=int:0..20
