@@ -4507,6 +4507,11 @@
 0x088BDEE0 reg:a0=struct:64 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
 # 0x08901DB8 (b37): a0 is the owner whose word +0x98 points at the byte table read with lbu [[a0+0x98]+index] (088901E1C lw 0x98(a0), E30 lbu); the other registers are the node (a2), out_a (a3), out_b (t0) float blocks, and t1/t2/t3 index/level/lane.
 0x08901DB8 reg:a0=struct:256 field:+0x98=ptr
+# 0x08A6EB58: `lw s1,0(a1)` is the value object (nulled -> 0x08A5BB7C); `lw v0,0(s1); lw v1,0xC(v0); jalr v1` asks it through vtable slot 0xC for its text
+# (copy at sp+8). a0 (result holder) is only passed to 0x08A5BAD8 / stored by 0x08A6D2D4. a1 is a pointer to one cell.
+0x08A6EB58 reg:a1=struct:16 field:+0x0=ptr
+# 0x0881DD34: a1 is the source object: `lw v0,0x10(sp)` (a1) + 0x354 = the 30 entries of 8 bytes (088A5EE0 reads `lw v0,0(entry)` = a pointer whose byte +8 selects a record and whose pair at +0x38 + index * 0x180 is the entry's value). Only the first 21 entries fit the 1024-byte block; the rest are read from the arena that follows. a0 (the result handle) is overwritten by 0x08A98A70, a2 is the flag byte.
+0x0881DD34 reg:a1=struct:1024 field:+0x354=ptr field:+0x35C=ptr field:+0x364=ptr field:+0x36C=ptr field:+0x374=ptr field:+0x37C=ptr field:+0x384=ptr field:+0x38C=ptr field:+0x394=ptr field:+0x39C=ptr field:+0x3A4=ptr field:+0x3AC=ptr field:+0x3B4=ptr field:+0x3BC=ptr field:+0x3C4=ptr field:+0x3CC=ptr field:+0x3D4=ptr field:+0x3DC=ptr field:+0x3E4=ptr field:+0x3EC=ptr field:+0x3F4=ptr
 # 0x08ABAA00: a0 = object whose lock sits at +0x14 (lock offsets +0x0 waiter list, +0x4, +0x10 and +0x14 lists, +0x18 owner thread, +0x1C,
 # +0x20 count, +0x24: 08B34748 lock / 08B349C4 unlock): all zero = uncontended, taken by the current thread and released; the vtable word at
 # +0x0 is the real class vtable 0x08CD6018 (slot +0x28 = 0x08ABA630 called per zero flag); the pointer at +0x40 is a thread-like object
