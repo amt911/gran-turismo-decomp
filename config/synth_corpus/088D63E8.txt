@@ -1,0 +1,6 @@
+# layout 1
+# 0x088D63E8: a0 = the holder 0x1000, a1 = the cell 0x1100 holding the source record's address (word:0x1100): aligned (0x1200), halfword aligned (0x1202, the +0x60 window is then copied by halfwords) and byte aligned (0x1201); the record itself is the generated arena.
+088D63E8 0 1 reg:0=arena:0x1000 reg:1=arena:0x1100 word:0x1100=arena:0x1200
+088D63E8 0 1 reg:0=arena:0x1000 reg:1=arena:0x1100 word:0x1100=arena:0x1202
+088D63E8 0 1 reg:0=arena:0x1000 reg:1=arena:0x1100 word:0x1100=arena:0x1201
+088D63E8 1 2 reg:0=arena:0x1000 reg:1=arena:0x1100 word:0x1100=arena:0x2300

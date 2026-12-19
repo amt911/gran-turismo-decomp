@@ -4523,3 +4523,6 @@
 0x088BC0C4 reg:a0=struct:32 field:+0x0=word:0x08CB6C68
 # 0x088BEB4C: a0 = self. +0x14 inner object (floats at +0x27C/+0x288/+0x28C/+0xE4/+0xF0 read through it), +0x18 object whose lbu 0x98 gates, +0x1C the object whose vtable is called, +0x24 a record handed to 0x088BB5C4; s0=a0+4 -> +0xC/+0x10 are the object and index handed to 0x088DF13C.
 0x088BEB4C reg:a0=struct:64 field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x088D63E8: a1 is a pointer to a cell holding the source record's address (088D6468 lw a2,0(s2) = [a1]; the 0x116-byte record is then read from a2
+# with lw/lhu at +0x0..+0x116), so the cell is a pointer. a0 is the holder that receives the new buffer (+0) and the static (+4).
+0x088D63E8 reg:a1=struct:16 field:+0x0=ptr
