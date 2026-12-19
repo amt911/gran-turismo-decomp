@@ -4512,3 +4512,12 @@
 0x08A6EB58 reg:a1=struct:16 field:+0x0=ptr
 # 0x0881DD34: a1 is the source object: `lw v0,0x10(sp)` (a1) + 0x354 = the 30 entries of 8 bytes (088A5EE0 reads `lw v0,0(entry)` = a pointer whose byte +8 selects a record and whose pair at +0x38 + index * 0x180 is the entry's value). Only the first 21 entries fit the 1024-byte block; the rest are read from the arena that follows. a0 (the result handle) is overwritten by 0x08A98A70, a2 is the flag byte.
 0x0881DD34 reg:a1=struct:1024 field:+0x354=ptr field:+0x35C=ptr field:+0x364=ptr field:+0x36C=ptr field:+0x374=ptr field:+0x37C=ptr field:+0x384=ptr field:+0x38C=ptr field:+0x394=ptr field:+0x39C=ptr field:+0x3A4=ptr field:+0x3AC=ptr field:+0x3B4=ptr field:+0x3BC=ptr field:+0x3C4=ptr field:+0x3CC=ptr field:+0x3D4=ptr field:+0x3DC=ptr field:+0x3E4=ptr field:+0x3EC=ptr field:+0x3F4=ptr
+# 0x08ABAA00: a0 = object whose lock sits at +0x14 (lock offsets +0x0 waiter list, +0x4, +0x10 and +0x14 lists, +0x18 owner thread, +0x1C,
+# +0x20 count, +0x24: 08B34748 lock / 08B349C4 unlock): all zero = uncontended, taken by the current thread and released; the vtable word at
+# +0x0 is the real class vtable 0x08CD6018 (slot +0x28 = 0x08ABA630 called per zero flag); the pointer at +0x40 is a thread-like object
+# freed through 0x08B1B99C (an arena pointer faults in that free), so it stays 0.
+0x08ABAA00 reg:a0=struct:128 field:+0x0=word:0x08CD6018 field:+0x14=word:0 field:+0x18=word:0 field:+0x24=word:0 field:+0x28=word:0 field:+0x2C=word:0 field:+0x30=word:0 field:+0x34=word:0 field:+0x38=word:0 field:+0x40=word:0
+# 0x088BC0C4: a0 = path object whose vtable slot +0x1C returns the curve and whose curve slot +8 fills the query record; the vtable word is the real
+# vtable 0x08CB6C68 (slot +0x1C returns this, slot +8 = 0x08A76CF8 is a bare `jr ra`), so the curve is the object itself and every sample reads the
+# same stack words; only one reg: word per line, so a1 = mode, a2 = lane word and a3 = output vector keep their generated values.
+0x088BC0C4 reg:a0=struct:32 field:+0x0=word:0x08CB6C68
