@@ -4512,3 +4512,7 @@
 # +0x0 is the real class vtable 0x08CD6018 (slot +0x28 = 0x08ABA630 called per zero flag); the pointer at +0x40 is a thread-like object
 # freed through 0x08B1B99C (an arena pointer faults in that free), so it stays 0.
 0x08ABAA00 reg:a0=struct:128 field:+0x0=word:0x08CD6018 field:+0x14=word:0 field:+0x18=word:0 field:+0x24=word:0 field:+0x28=word:0 field:+0x2C=word:0 field:+0x30=word:0 field:+0x34=word:0 field:+0x38=word:0 field:+0x40=word:0
+# 0x088BC0C4: a0 = path object whose vtable slot +0x1C returns the curve and whose curve slot +8 fills the query record; the vtable word is the real
+# vtable 0x08CB6C68 (slot +0x1C returns this, slot +8 = 0x08A76CF8 is a bare `jr ra`), so the curve is the object itself and every sample reads the
+# same stack words; only one reg: word per line, so a1 = mode, a2 = lane word and a3 = output vector keep their generated values.
+0x088BC0C4 reg:a0=struct:32 field:+0x0=word:0x08CB6C68
