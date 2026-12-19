@@ -4521,3 +4521,5 @@
 # vtable 0x08CB6C68 (slot +0x1C returns this, slot +8 = 0x08A76CF8 is a bare `jr ra`), so the curve is the object itself and every sample reads the
 # same stack words; only one reg: word per line, so a1 = mode, a2 = lane word and a3 = output vector keep their generated values.
 0x088BC0C4 reg:a0=struct:32 field:+0x0=word:0x08CB6C68
+# 0x088BEB4C: a0 = self. +0x14 inner object (floats at +0x27C/+0x288/+0x28C/+0xE4/+0xF0 read through it), +0x18 object whose lbu 0x98 gates, +0x1C the object whose vtable is called, +0x24 a record handed to 0x088BB5C4; s0=a0+4 -> +0xC/+0x10 are the object and index handed to 0x088DF13C.
+0x088BEB4C reg:a0=struct:64 field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
