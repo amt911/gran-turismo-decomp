@@ -1,0 +1,7 @@
+# layout 1
+# 0x08A5FDE8 (arena offsets): a0 = owner 0x100 (word count at +0x14, asm 0x08A5FE04), a1 = result holder 0x180, a3 = holder 0x200 whose word 0 (0x08A5FDF0) is the value object 0x240; its vtable 0x280 holds, at +0x4C (0x08A5FE20), the code address 0x08817A54 (`jr ra; lw v0,0x14(a0)`: it returns the value object's word at +0x14, the count, here 0x254).  The result holder word at 0x180 is cleared (it is released through 0x08A5BAD8 otherwise: a random old object faults the original); the last line gives it a live old object with a reference count of 2 so the release only decrements.
+08A5FDE8 0 1 reg:0=arena:0x100 reg:1=arena:0x180 reg:3=arena:0x200 word:0x180=imm:0 word:0x114=imm:3 word:0x200=arena:0x240 word:0x240=arena:0x280 word:0x2CC=imm:0x08817A54 word:0x254=imm:2
+08A5FDE8 0 1 reg:0=arena:0x100 reg:1=arena:0x180 reg:3=arena:0x200 word:0x180=imm:0 word:0x114=imm:0 word:0x200=arena:0x240 word:0x240=arena:0x280 word:0x2CC=imm:0x08817A54 word:0x254=imm:5
+08A5FDE8 0 1 reg:0=arena:0x100 reg:1=arena:0x180 reg:3=arena:0x200 word:0x180=imm:0 word:0x114=imm:1 word:0x200=arena:0x240 word:0x240=arena:0x280 word:0x2CC=imm:0x08817A54 word:0x254=imm:0
+08A5FDE8 0 1 reg:0=arena:0x100 reg:1=arena:0x180 reg:3=arena:0x200 word:0x180=imm:0 word:0x114=imm:0x70005 word:0x200=imm:0
+08A5FDE8 0 1 reg:0=arena:0x100 reg:1=arena:0x180 reg:3=arena:0x200 word:0x114=imm:4 word:0x180=arena:0x300 word:0x304=imm:2 word:0x200=arena:0x240 word:0x240=arena:0x280 word:0x2CC=imm:0x08817A54 word:0x254=imm:3
