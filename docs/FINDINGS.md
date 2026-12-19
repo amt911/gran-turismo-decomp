@@ -4084,3 +4084,32 @@ allocator that always fails.
 So a function that allocates is reachable when its sizes, counts, capacities and lengths get small values, from shape
 lines or from corpus recipes (`imm:` values). The pool allocators (0x08B2CB18, 0x08B2BFDC) take the pool as a0: give
 them the real pool object the caller uses, not a synthetic struct. Briefs now say so.
+
+## Synthetic scene: Adhoc natives compare when `self` is a fake object with a real class vtable (2026-12-19)
+
+Agent briefs since batch b40 said to skip every function that reaches 0x08CF6ED8 (called "the Adhoc singleton holder"):
+in the synthetic scene the original never completed them. About 70 of the 288 functions left were skipped for it.
+
+What happens, from the asm (natives such as `func_08A22210`):
+- A script native is called as `(a0 = result slot, a1 = &Ref self, a2 = argc, a3 = argv)`, argv being an array of Refs.
+  It first casts `self` to its class: `func_08A22050` -> `func_08A21FA4`, which takes the class from a static getter
+  (`func_08A21E28`: the global *0x08CF64BC, set at boot) and calls isKindOf `func_08A76F20(obj, class)`.
+- isKindOf calls the object's vtable slot +0x24 (getClass) and walks the class's parent at +0x38. An Adhoc object's
+  getClass is `lw v0,0xC(a0); bnez v0; j STATIC_GETTER`: the class pointer at +0xC, else the class's static getter.
+- If the cast fails, the result is a copy of *0x08CF6ED8 (`func_08A5BAB8`, a Ref copy with add-ref), which is 0 in the
+  dealer scene (RAM dump at the synthetic start), and the native reports an error through `func_08A5BB7C`: the case is
+  `not comparable`. Generated words never pass the cast, so every case of every native failed this way.
+
+So a corpus recipe that builds `self` (and each object argument) as an arena object whose word 0 is a real vtable of the
+class and whose +0xC is 0 passes the cast in every scene, without any heap address. Value arguments (Int, Float) use a
+vtable whose value slot reads the number from a field (+0x14). Batch b49 landed 7 of 7 natives this way (#1556).
+
+Two more notes:
+- `func_08A76AB4` (and `func_08A2A218`, a jump to it) is a generic Ref copy, `dst = *src` plus add-ref, used with any
+  source; only the callers that pass the literal 0x08CF6ED8 touch the nil/holder word. A wall scan that counts every
+  call to 0x08A76AB4 as "Adhoc" over-counts.
+- The vtable for a class comes from a RAM dump (`GT_RAM_DUMP=DIR:VBLANK` at the vblank where the route's pad script
+  ends): scan the data section for vtables whose slot +0x24 is `lw v0,0xC(a0); bnez v0; nop; j GETTER`, grouped by
+  GETTER. The dump is game data and stays out of the repo; so does the table built from it.
+
+Found: 2026-12-19 · main session, RAM dump of the dealer scene, batch b49
