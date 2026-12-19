@@ -4507,3 +4507,8 @@
 0x088BDEE0 reg:a0=struct:64 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
 # 0x08901DB8 (b37): a0 is the owner whose word +0x98 points at the byte table read with lbu [[a0+0x98]+index] (088901E1C lw 0x98(a0), E30 lbu); the other registers are the node (a2), out_a (a3), out_b (t0) float blocks, and t1/t2/t3 index/level/lane.
 0x08901DB8 reg:a0=struct:256 field:+0x98=ptr
+# 0x08ABAA00: a0 = object whose lock sits at +0x14 (lock offsets +0x0 waiter list, +0x4, +0x10 and +0x14 lists, +0x18 owner thread, +0x1C,
+# +0x20 count, +0x24: 08B34748 lock / 08B349C4 unlock): all zero = uncontended, taken by the current thread and released; the vtable word at
+# +0x0 is the real class vtable 0x08CD6018 (slot +0x28 = 0x08ABA630 called per zero flag); the pointer at +0x40 is a thread-like object
+# freed through 0x08B1B99C (an arena pointer faults in that free), so it stays 0.
+0x08ABAA00 reg:a0=struct:128 field:+0x0=word:0x08CD6018 field:+0x14=word:0 field:+0x18=word:0 field:+0x24=word:0 field:+0x28=word:0 field:+0x2C=word:0 field:+0x30=word:0 field:+0x34=word:0 field:+0x38=word:0 field:+0x40=word:0
