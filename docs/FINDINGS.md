@@ -4066,3 +4066,21 @@ went: an unaligned word offset in 08AE4BB0 (never ran; removed) and a double spa
 the reader did not; normalised).
 
 Found: 2026-12-18 · batch b35 report, host/synth_case.cpp, tools/synth_corpus.py
+
+## Synthetic scene: `operator new` works; agents skipped allocating functions for a wall that was not there (2026-12-19)
+
+Agent briefs since batch b17 said that `operator new` (0x08B62344) and the allocators return null in the synthetic scene
+("its heap is empty"), and agents skipped every function whose main body allocates: 126 functions carry an allocation
+reason in the skip notes, 125 of them still undecompiled (about 40 % of what was left).
+
+Measured on the registered forwarder `func_08B6461C` (a call to `operator new` and a return), with hand-built cases
+`reg:0=imm:SIZE` for sizes 0x10 to 0x40000 (`config/synth_corpus/08B6461C.txt`): all 8 compared equal in each of the
+six scenes tried (dealer, race, save_garage, circuit, buy, options). The scene heap serves real sizes. What fails is a generated size: the generator gives a size or
+a count a pointer-sized value, malloc (0x08B35840) asks `sceKernelAllocMemoryBlock` for hundreds of MB (the log shows
+`[mem] sceKernelAllocMemoryBlock(PDI:ABLOCK, type 0, 0x09ED7D00) failed`), the original prints through
+`StdioForUser` (import stub 0x08C7A920), and the case ends `not comparable`. Seen from the report, this looks like an
+allocator that always fails.
+
+So a function that allocates is reachable when its sizes, counts, capacities and lengths get small values, from shape
+lines or from corpus recipes (`imm:` values). The pool allocators (0x08B2CB18, 0x08B2BFDC) take the pool as a0: give
+them the real pool object the caller uses, not a synthetic struct. Briefs now say so.
