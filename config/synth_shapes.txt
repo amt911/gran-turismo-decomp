@@ -4523,3 +4523,7 @@
 0x088BC0C4 reg:a0=struct:32 field:+0x0=word:0x08CB6C68
 # 0x088BEB4C: a0 = self. +0x14 inner object (floats at +0x27C/+0x288/+0x28C/+0xE4/+0xF0 read through it), +0x18 object whose lbu 0x98 gates, +0x1C the object whose vtable is called, +0x24 a record handed to 0x088BB5C4; s0=a0+4 -> +0xC/+0x10 are the object and index handed to 0x088DF13C.
 0x088BEB4C reg:a0=struct:64 field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x088B4178: a0 = record: lw a0,0(s1) / lw a1,4(s1) buffer ptr + capacity (sltu s0,cap), +8 bit-vector ptr and +0xC bit length ((len+31)>>5)<<2 bytes; a1 = stream (cursor word +0 read by 0x088BA534), set by the corpus.
+0x088B4178 reg:a0=struct:32 field:+0x0=ptr field:+0x4=int:0..16 field:+0x8=ptr field:+0xC=int:0..160
+# 0x08B79074: a0 = FILE (lhu 0xC flags, lw 0x10 buffer start, 0x14 size, 0x24 write function, 0x1C cookie), a1 = request (lw 0x0 -> {data, len} entries, lw 0x8 byte count). The corpus lays out the entries, flags and a real `jr ra; li v0,1` writer.
+0x08B79074 reg:a0=struct:48 field:+0x0=ptr field:+0x4=int:0..64 field:+0x8=int:0..64 field:+0x10=ptr field:+0x14=int:0..64
