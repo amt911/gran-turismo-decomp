@@ -4507,3 +4507,6 @@
 0x088BDEE0 reg:a0=struct:64 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
 # 0x08901DB8 (b37): a0 is the owner whose word +0x98 points at the byte table read with lbu [[a0+0x98]+index] (088901E1C lw 0x98(a0), E30 lbu); the other registers are the node (a2), out_a (a3), out_b (t0) float blocks, and t1/t2/t3 index/level/lane.
 0x08901DB8 reg:a0=struct:256 field:+0x98=ptr
+# 0x08A6EB58: `lw s1,0(a1)` is the value object (nulled -> 0x08A5BB7C); `lw v0,0(s1); lw v1,0xC(v0); jalr v1` asks it through vtable slot 0xC for its text
+# (copy at sp+8). a0 (result holder) is only passed to 0x08A5BAD8 / stored by 0x08A6D2D4. a1 is a pointer to one cell.
+0x08A6EB58 reg:a1=struct:16 field:+0x0=ptr
