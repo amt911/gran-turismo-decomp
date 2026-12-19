@@ -4521,3 +4521,5 @@
 # vtable 0x08CB6C68 (slot +0x1C returns this, slot +8 = 0x08A76CF8 is a bare `jr ra`), so the curve is the object itself and every sample reads the
 # same stack words; only one reg: word per line, so a1 = mode, a2 = lane word and a3 = output vector keep their generated values.
 0x088BC0C4 reg:a0=struct:32 field:+0x0=word:0x08CB6C68
+# 0x088B4178: a0 = record: lw a0,0(s1) / lw a1,4(s1) buffer ptr + capacity (sltu s0,cap), +8 bit-vector ptr and +0xC bit length ((len+31)>>5)<<2 bytes; a1 = stream (cursor word +0 read by 0x088BA534), set by the corpus.
+0x088B4178 reg:a0=struct:32 field:+0x0=ptr field:+0x4=int:0..16 field:+0x8=ptr field:+0xC=int:0..160
