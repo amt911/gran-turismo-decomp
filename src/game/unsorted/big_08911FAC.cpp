@@ -225,7 +225,7 @@ void func_08911FAC(Runtime &rt, AllegrexContext &ctx) {
     const GuestResult curve = call_f(rt, ctx, 0x08B847A8u, {}, {scaled});
     const float squared = scaled * scaled;  // the jal's delay slot
     const GuestResult shaped = call_f(rt, ctx, 0x08B84954u, {}, {(curve.f0 * 0.3f) * 2.3025851f});
-    put_float(rt, self + 0x7B0u, shaped.f0 / (squared * float_at(rt, frame.at(0x34u))));
+    put_float(rt, self + 0x7B0u, shaped.f0 / psp_mul(squared, float_at(rt, frame.at(0x34u))));  // mul.s: inf * 0 is the PSP's 0x7FC00000
 
     // 0x089124F0 / 0x08912550 / 0x089125C0 / 0x08912630: four sub-objects and their slot tuning.
     make_tuned(rt, ctx, context, self + 0xECu, 0x08CA19E8u);
