@@ -111,6 +111,13 @@ std::size_t g_mismatch_cases_dropped = 0;  // reported: a sabotage can't be pinn
 // Why the last run_to_sentinel gave up (for the report).
 std::string g_last_stop;
 
+// GT_SYNTH_SKIP_LOG=1 prints every not-comparable case, not only the first one the report keeps: which side stopped,
+// at which call, and why. Agents chasing a hand-built corpus that does not compare patched this in by hand each time.
+void log_skip(const Entry &entry, const char *side) {
+    static const bool enabled = std::getenv("GT_SYNTH_SKIP_LOG") != nullptr;
+    if (enabled) std::cerr << "[decomp] skip " << entry.info.name << " call " << entry.calls << ": " << side << ": " << g_last_stop << "\n";
+}
+
 // Compared calls: the first few, then geometrically further apart (each ~1.6x the previous call
 // index, plus a small jitter), so a function called 100,000 times is still compared late in the run
 // and the samples don't lock onto one call site of a periodic loop. A fixed 1-in-64 stride spent the
@@ -556,6 +563,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (!original_ran) {
         ++entry.skipped;
         if (entry.first_skip.empty()) entry.first_skip = "original: " + g_last_stop;
+        log_skip(entry, "original");
         if (g_last_stop.rfind("import stub", 0) == 0) ++g_skips_by_import[g_last_stop];
         if (g_synthetic_call) {  // never continued live nor re-run: the entry state back, and the case is over
             restore_vram();
@@ -676,6 +684,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ++entry.skipped;
         // the decompiled run (or its tail target) left what the harness can replay: keep the original's
         if (entry.first_skip.empty()) entry.first_skip = "decompiled: " + g_last_stop;
+        log_skip(entry, "decompiled");
         keep_original_result();
         ctx = original_ctx;
         ctx.pc = entry_ctx.gpr[31];
