@@ -116,6 +116,9 @@ void func_0897B800(Runtime &rt, AllegrexContext &ctx) {
         if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {kNullRefError});
         if (rt.memory().load8(object + 0x14u) == 0u) add_node(rt, ctx, list_a, holder);
     }
+    // v0 = the local list's first node (0x0897BA70), or the sentinel the walk ends on (delay slot at 0x0897BAE0): the
+    // local list in both cases. 0x08BEDDC4 leaves v0 alone on an empty list, so it is the return value then.
+    ctx.gpr[2] = local;
     call_keep(rt, ctx, 0x08BEDDC4u, {local});
 }
 
