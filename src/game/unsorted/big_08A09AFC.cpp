@@ -58,9 +58,9 @@ void insert_knot(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x70u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
 
-    const s32 outer_count = static_cast<s32>(word(rt, self + 0xECu) - word(rt, self + 0xE8u)) / 4 + 1;
+    const s32 outer_count = (static_cast<s32>(word(rt, self + 0xECu) - word(rt, self + 0xE8u)) >> 2) + 1;
     const u32 first_knot = word(rt, knots);
-    const s32 count = static_cast<s32>(word(rt, knots + 4u) - first_knot) / 4;
+    const s32 count = static_cast<s32>(word(rt, knots + 4u) - first_knot) >> 2;
 
     float position = ctx.fpr[12];
     if (position < 0.0f) position = 0.0f;
@@ -89,13 +89,14 @@ void insert_knot(Runtime &rt, AllegrexContext &ctx) {
             if (place == count) { ran_out = true; break; }
         }
     }
-    if (!inserted && (count <= 0 || ran_out)) {
+    // (`bnel s0, s7`: a negative length skips this insertion; an empty vector or an exhausted scan does it.)
+    if (!inserted && (count == 0 || ran_out)) {
         if (previous <= position && position <= 1.0f)
             (void)call_set(rt, ctx, kInsert, {knots, word(rt, knots) + static_cast<u32>(count) * 4u, sp(0x20u)});
     }
 
     // The new column count is the knot vector's length + 1.
-    const s32 width = static_cast<s32>(word(rt, knots + 4u) - word(rt, knots)) / 4 + 1;
+    const s32 width = (static_cast<s32>(word(rt, knots + 4u) - word(rt, knots)) >> 2) + 1;
     put(rt, sp(4u), 0u);
     put(rt, sp(8u), 0u);
     put(rt, sp(0xCu), 0u);
