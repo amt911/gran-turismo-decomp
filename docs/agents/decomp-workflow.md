@@ -72,6 +72,11 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   every other function are untouched). The report prints `v2 cases: compared N, equal M` per function and, for a global-shaped one,
   `v2 global cases: compared N, equal M` too: that evidence is weaker than a scene and counted apart.
   `.venv/bin/python -m tools.synth_v2 OFF.log ON.log` gives the per-file before/after table. v1 inputs are hash-pinned in `host/tests/synth_case_test.cpp`.
+  **Scripted imports (spec `2026-12-21-synth-blocking-imports-design.md`):** in a synthetic case a blocking import (DelayThread, IoRead/IoWrite, a
+  semaphore wait or signal the kernel would refuse) is answered by the harness; the decompiled run must make the same calls in the same order with the
+  same argument registers and the same bytes behind pointers. The report prints `scripted imports: N calls in M cases (equal E)`; a function whose
+  every equal case used one is the **scripted tier**, weaker than a plain synthetic case, listed in `config/scripted.txt` and counted apart by
+  `tools.progress`. `GT_SYNTH_SCRIPTED=off` restores today's behaviour; `reply:K=imm:V` in a recipe overrides the K-th scripted reply.
   **Corpus (spec `2026-11-11-coverage-guided-synthetic-inputs-design.md`):** `config/synth_corpus/<ADDRESS>.txt` holds recipes (a generated case plus
   mutations, no game bytes) that earlier searches found to reach new branches; the synthetic gate replays them after each function's
   normal cases (`GT_SYNTH_CORPUS=off` disables, another directory replaces). `tools.decomp_gate coverage TAG --only ... --synth --search N`

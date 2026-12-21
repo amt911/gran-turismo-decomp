@@ -95,6 +95,29 @@ void scripted_tests() {
     ImportLog log;
     log.append(gt::plan_scripted_call(0x08C7A988u, delay, args(2000u), read, std::nullopt));
     check(log.next(0x08C7A988u, args(1999u)).record == nullptr, "a different delay is a mismatch");
+    {   // WaitSema(a), WaitSema(b), SignalSema(a): the three orders a sabotaged body could make
+        const gt::ScriptedImport wait_like{0x03u, gt::ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}};
+        const auto make = [&] {
+            ImportLog l;
+            l.append(gt::plan_scripted_call(0x08C7AA20u, wait_like, args(10u, 1u), read, std::nullopt));
+            l.append(gt::plan_scripted_call(0x08C7AA20u, wait_like, args(11u, 1u), read, std::nullopt));
+            l.append(gt::plan_scripted_call(0x08C7AA08u, wait_like, args(10u, 1u), read, std::nullopt));
+            return l;
+        };
+        ImportLog ok = make();
+        check(ok.next(0x08C7AA20u, args(10u, 1u)).record && ok.next(0x08C7AA20u, args(11u, 1u)).record &&
+                  ok.next(0x08C7AA08u, args(10u, 1u)).record && !ok.leftover(), "the original's order replays");
+        ImportLog swapped = make();
+        check(swapped.next(0x08C7AA20u, args(11u, 1u)).record == nullptr, "the two waits swapped: mismatch");
+        ImportLog wrong_stub = make();
+        check(wrong_stub.next(0x08C7AA08u, args(10u, 1u)).record == nullptr, "a signal before the waits: mismatch");
+        ImportLog dropped = make();
+        (void)dropped.next(0x08C7AA20u, args(10u, 1u));
+        (void)dropped.next(0x08C7AA08u, args(10u, 1u));  // the second wait dropped: rejected here already
+        check(dropped.leftover().has_value(), "a dropped call leaves the original's call unmatched");
+        ImportLog count_changed = make();
+        check(count_changed.next(0x08C7AA20u, args(10u, 2u)).record == nullptr, "a changed count (a1) is a mismatch");
+    }
     // unreadable and oversize ranges throw
     bool threw = false;
     try { gt::read_ranges(write, args(5u, 0x10u, 3u), read); } catch (const std::runtime_error &) { threw = true; }

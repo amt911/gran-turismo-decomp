@@ -4536,3 +4536,7 @@
 
 # 0x0881C89C: lw v0,0x0(a1) = record count (read before the call), lw a3,0x30(a1) = the record array (0x22 bytes each: lhu key, 0x20 flag bytes at +2).
 0x0881C89C reg:a1=struct:64 field:+0x0=int:1..3 field:+0x30=ptr
+
+# 0x08AEED10: `lw v1,0x500(s0)` (s0 = 0x08D41AD0) = the 32-byte record ring; `lw v1,0x504(s0)` = its length, which the original divides by (zero: `break 0,7`). No scene ever sets either, so the
+# ring word (0x08D41FD0) points at an arena slot of 8 records, and the length word (0x08D41FD4) is set to 8 by scene_pokes (host/synth_case.cpp, odd cases). Spec 2026-12-21-synth-blocking-imports-design.md (pilot).
+0x08AEED10 global:0x08D41FD0=struct:256

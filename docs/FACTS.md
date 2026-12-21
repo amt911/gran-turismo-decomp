@@ -866,3 +866,9 @@ draw fewer text lines or let the host rasterize at a capped size (not done).
 - Pitfall: the leaf clobbers a0 (FINDINGS 2026-11-18). No list-space check exists in the leaf (`0x08B550A8` has no bounds test); 28 extra words per replayed part were fine.
 - Translucency (stencil ref 0x80 screen-door, or a host blend) was **not** tried; the pose mapping, the car-part identification (blob membership through `model_blobs` / `blob_runs`, as the deformation mod does) and alpha are what
   `draw_car_pose` still needs.
+
+## Synthetic scripted imports (2026-12-21)
+
+- NIDs: sceKernelDelayThread `0xCEADEB47`, DelayThreadCB `0x68DA9E36`, sceIoWrite `0x42EC03AC`, sceIoRead `0x6A638D83` (scripted); WaitSema `0x4E3A1105`, WaitSemaCB `0x6D212BAC`, SignalSema `0x3F53E640` (recordable, scripted when refused).
+- Import stubs seen in the pilots: `0x08C7AA20` = sceKernelWaitSema, `0x08C7AA08` = sceKernelSignalSema, `0x08C7A988` = sceKernelDelayThread.
+- `0x08AEED10`: globals at `0x08D41AD0`: +0x4F0, +0x4F4, +0x4F8 semaphore ids, +0x500 record ring (32-byte records), +0x504 its length (0 in every scene), +0x508 write index, +0x510 counter.

@@ -96,6 +96,7 @@ int main() {
         check(recordable.contains(nid) && !scripted.contains(nid), "a scripted fallback is a recordable import, not a scripted one");
         check(fallback.reason != nullptr && fallback.import.arg_mask == recordable.at(nid), "the fallback compares the arguments the record does");
     }
+    check(gt::scripted_fallback_nids().contains(0x3F53E640u), "sceKernelSignalSema scripts itself when it would wake or preempt");
     check(gt::scripted_fallback_nids().contains(0x4E3A1105u), "sceKernelWaitSema scripts itself when it would block");
 
     if (failures != 0) return 1;

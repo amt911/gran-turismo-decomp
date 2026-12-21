@@ -4113,3 +4113,30 @@ Two more notes:
   GETTER. The dump is game data and stays out of the repo; so does the table built from it.
 
 Found: 2026-12-19 · main session, RAM dump of the dealer scene, batch b49
+
+## Scripted imports in synthetic cases: what a blocking import costs the gate, and what it can and cannot prove
+
+A function whose original reaches `sceKernelDelayThread`, a held semaphore or a refused signal cannot be compared by the synthetic gate: the
+kernel refuses the call (`break_kernel_isolation`) and the case ends `not comparable`. Since this change, only inside a synthetic case
+(`g_synth_mode && g_synthetic_call`, off with `GT_SYNTH_SCRIPTED=off`) the harness answers such an import itself
+(spec `2026-12-21-synth-blocking-imports-design.md`):
+
+- `scripted_nids()` (host/import_lists.hpp): DelayThread(CB), sceIoWrite, sceIoRead. Registers in the mask, the bytes behind pointer
+  arguments (4 KiB kept, FNV-1a digest of up to 1 MiB, longer ranges make the original "fault" = not comparable) and the order of the calls are
+  compared; the reply is the table's or a recipe's `reply:K=imm:V`.
+- `scripted_fallback_nids()`: sceKernelWaitSema(CB) and SignalSema stay recordable (a satisfiable call still runs the HLE); when the kernel
+  refuses one *for blocking* (`semaphore wait would block`, `semaphore signal would wake or preempt`, both refused before any state changes), the harness clears the
+  break (`clear_kernel_isolation_break`) and answers it. LwMutex contention was not scripted: its lock/unlock are replay-safe (run for real in both runs), so
+  mixing real and scripted use of one mutex is the unsound case the spec warned about.
+- Report: `[decomp]   scripted imports: N calls in M cases (equal E)`; `tools.decomp_gate` prints the functions whose every equal case used one
+  (`scripted_only`), and `config/scripted.txt` + `tools.progress` count them as a separate, weaker tier ("the reply is ours: the code ran past a wait
+  the original would have blocked on").
+- What the pilots show: **a scripted import proves the function's own calls, not its callees'.** `func_08B10EF0` tail-jumps to original guest code that
+  reaches the DelayThread; the decompiled body can only drop or add that jump, and the gate catches both, but a changed delay argument lives in guest code
+  that runs identically in both runs. `func_08AEED10` calls the semaphore imports itself, so reordering, repeating, dropping or changing their arguments is
+  a mismatch (CTest `import_replay`, and the sabotage runs in the PR).
+- A function can also be unreachable for an unrelated reason: `func_08AEED10`'s record ring has length 0 in every scene (no route initialises it), so the
+  original hit `break 0, 7` (a divide by zero) and the runtime stopped. `scene_pokes` now sets the length for its odd cases and
+  `config/synth_shapes.txt` points the ring word at an arena slot: weaker evidence again, and written next to the shape.
+
+Found: 2026-12-21 · synthetic blocking imports pilot

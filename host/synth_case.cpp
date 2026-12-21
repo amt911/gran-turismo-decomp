@@ -111,6 +111,7 @@ std::vector<ScenePoke> scene_pokes(std::uint32_t function, unsigned index) {
     if ((index & 1u) == 0u) return {};
     switch (function) {
     case 0x08945F6Cu: return {{0x08CF2F08u, 1u}};  // the flag func_0894CCB8 reads: set, so the body's mask-4 branch is taken
+    case 0x08AEED10u: return {{0x08D41FD4u, 8u}};  // the length of the record ring at 0x08D41AD0 + 0x500: zero makes the original `break` (div by zero)
     default: return {};
     }
 }

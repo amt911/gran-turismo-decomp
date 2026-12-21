@@ -163,6 +163,7 @@ inline const std::unordered_map<std::uint32_t, ScriptedFallback> &scripted_fallb
     static const std::unordered_map<std::uint32_t, ScriptedFallback> nids{
         {0x4E3A1105u, {"semaphore wait would block", {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelWaitSema(uid, n)
         {0x6D212BACu, {"semaphore wait would block", {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelWaitSemaCB
+        {0x3F53E640u, {"semaphore signal would wake or preempt", {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelSignalSema(uid, n)
     };
     return nids;
 }
