@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <stdexcept>
 
 namespace gt {
 namespace {
@@ -145,7 +146,63 @@ void ImportLog::clear() noexcept {
 
 void ImportLog::append(ImportRecord record) { records_.push_back(std::move(record)); }
 
-ImportLog::Match ImportLog::next(std::uint32_t stub, const std::array<std::uint32_t, 8> &args) {
+namespace {
+std::uint64_t fnv1a(std::uint64_t hash, std::uint8_t byte) { return (hash ^ byte) * 0x100000001B3ull; }
+}  // namespace
+
+std::vector<ReadRange> read_ranges(const ScriptedImport &import, const std::array<std::uint32_t, 8> &args, const ByteReader &read) {
+    std::vector<ReadRange> ranges;
+    for (unsigned i = 0u; i < import.read_count; ++i) {
+        const ScriptedRead &d = import.reads[i];
+        ReadRange range;
+        range.address = args[d.pointer_reg];
+        std::uint64_t hash = 0xCBF29CE484222325ull;
+        const auto take = [&](std::uint32_t offset) {
+            const std::uint8_t byte = read(range.address + offset);
+            hash = fnv1a(hash, byte);
+            if (offset < kKeptReadBytes) range.bytes.push_back(byte);
+            return byte;
+        };
+        if (d.kind == ReadLength::CString) {
+            std::uint32_t n = 0u;
+            for (;; ++n) {
+                if (n >= kScriptedReadCap) throw std::runtime_error("scripted read: string longer than the cap");
+                if (take(n) == 0u) break;
+            }
+            range.length = n + 1u;
+        } else {
+            range.length = d.kind == ReadLength::Constant ? d.constant : args[d.length_reg];
+            if (range.length > kScriptedReadCap) throw std::runtime_error("scripted read: range longer than the cap");
+            for (std::uint32_t n = 0u; n < range.length; ++n) take(n);
+        }
+        range.digest = hash;
+        ranges.push_back(std::move(range));
+    }
+    return ranges;
+}
+
+ImportRecord plan_scripted_call(std::uint32_t stub, const ScriptedImport &import, const std::array<std::uint32_t, 8> &args,
+                                const ByteReader &read, std::optional<std::uint32_t> reply_override) {
+    ImportRecord record;
+    record.stub = stub;
+    record.arg_mask = import.arg_mask;
+    record.args = args;
+    record.scripted = true;
+    record.reads = read_ranges(import, args, read);
+    std::uint32_t reply = import.default_reply;
+    if (import.reply_kind == ScriptedReply::ArgRegister) reply = args[import.reply_reg];
+    if (import.write.present) {
+        const std::uint32_t count = std::min(args[import.write.length_reg], import.write.cap);
+        if (count != 0u) record.ram.push_back(RamRun{args[import.write.pointer_reg], std::vector<std::uint8_t>(count, 0u)});
+        if (import.reply_kind == ScriptedReply::WrittenCount) reply = count;
+    }
+    if (reply_override) reply = *reply_override;
+    record.gprs = {{2u, reply}, {3u, 0u}};
+    record.fprs = {{0u, 0u}};
+    return record;
+}
+
+ImportLog::Match ImportLog::next(std::uint32_t stub, const std::array<std::uint32_t, 8> &args, const std::vector<ReadRange> *reads) {
     const std::string number = std::to_string(next_ + 1u);
     if (next_ >= records_.size())
         return {nullptr, "import call " + number + ": " + describe(stub, 0u, args) +
@@ -154,6 +211,22 @@ ImportLog::Match ImportLog::next(std::uint32_t stub, const std::array<std::uint3
     if (record.stub != stub || !same_masked(args, record.args, record.arg_mask))
         return {nullptr, "import call " + number + ": expected " + describe(record.stub, record.arg_mask, record.args) +
                              ", got " + describe(stub, record.stub == stub ? record.arg_mask : std::uint8_t{0}, args)};
+    if (record.scripted && reads != nullptr) {
+        for (std::size_t i = 0u; i < record.reads.size(); ++i) {
+            const ReadRange &want = record.reads[i];
+            if (i >= reads->size() || (*reads)[i].address != want.address || (*reads)[i].length != want.length)
+                return {nullptr, "import call " + number + ": " + describe(stub, record.arg_mask, args) + " reads a different range"};
+            const ReadRange &got = (*reads)[i];
+            if (got.digest == want.digest) continue;
+            std::uint32_t at = want.address;
+            for (std::size_t b = 0u; b < want.bytes.size() && b < got.bytes.size(); ++b)
+                if (want.bytes[b] != got.bytes[b]) {
+                    at = want.address + static_cast<std::uint32_t>(b);
+                    break;
+                }
+            return {nullptr, "import call " + number + ": bytes at " + hex(at) + " differ (" + describe(stub, record.arg_mask, args) + ")"};
+        }
+    }
     ++next_;
     return {&record, {}};
 }

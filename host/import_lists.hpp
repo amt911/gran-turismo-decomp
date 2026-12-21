@@ -3,6 +3,7 @@
 // (host/tests/import_lists_test.cpp) can check the invariants of the lists without booting the game.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <unordered_map>
 #include <unordered_set>
@@ -105,6 +106,48 @@ inline const std::unordered_map<std::uint32_t, std::uint8_t> &recordable_nids() 
         // Batch 104 (host/gt_kernel.cpp: none waits or switches threads; the state they change is in host tables the replay
         // state does not hold, so they run once in the original's run and every argument their HLE reads is compared).
         {0x289D82FEu, 0x0Fu},  // sceDisplaySetFrameBuf(address, stride, format, sync): reads a0-a3, sets display_state, counts a flip; no wait
+    };
+    return nids;
+}
+
+// NIDs a synthetic case answers itself (docs/superpowers/specs/2026-12-21-synth-blocking-imports-design.md): their HLE blocks,
+// switches threads or does I/O, so in a synthetic case (and only there) the harness records the call -- stub, the argument
+// registers in `arg_mask`, the guest bytes the call reads -- in the original's run, answers it from this table (or a recipe's
+// `reply:K=imm:V`) without running the HLE, and the decompiled run must make the same calls with the same registers and the same
+// bytes behind its pointers. Disjoint from the two lists above. Register indices: 0-3 = a0-a3, 4-7 = t0-t3.
+enum class ReadLength : std::uint8_t { Constant, Register, CString };
+struct ScriptedRead {
+    std::uint8_t pointer_reg{};   // the argument register holding the address
+    ReadLength kind{ReadLength::Constant};
+    std::uint8_t length_reg{};    // Register: the argument register holding the length
+    std::uint32_t constant{};     // Constant: the length
+};
+enum class ScriptedReply : std::uint8_t { Fixed, ArgRegister, WrittenCount };
+struct ScriptedWrite {            // zero-filled bytes the reply stores through a pointer argument
+    bool present{false};
+    std::uint8_t pointer_reg{};
+    std::uint8_t length_reg{};
+    std::uint32_t cap{};          // at most this many bytes
+};
+struct ScriptedImport {
+    std::uint8_t arg_mask{};
+    ScriptedReply reply_kind{ScriptedReply::Fixed};
+    std::uint32_t default_reply{};  // Fixed: v0
+    std::uint8_t reply_reg{};       // ArgRegister: v0 = that register
+    std::array<ScriptedRead, 3> reads{};
+    std::uint8_t read_count{};
+    ScriptedWrite write{};
+};
+inline constexpr std::uint32_t kScriptedReadCap = 1u << 20;  // a longer read range is refused (the original "faults")
+inline constexpr std::uint32_t kScriptedWriteCap = 4096u;
+inline const std::unordered_map<std::uint32_t, ScriptedImport> &scripted_nids() {
+    static const std::unordered_map<std::uint32_t, ScriptedImport> nids{
+        {0xCEADEB47u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceKernelDelayThread(us): blocks; virtual time does not advance
+        {0x68DA9E36u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceKernelDelayThreadCB(us)
+        // sceIoWrite(fd, buf, size): reads size bytes at buf, answers size
+        {0x42EC03ACu, {0x07u, ScriptedReply::ArgRegister, 0u, 2u, {{{1u, ReadLength::Register, 2u, 0u}}}, 1u, {}}},
+        // sceIoRead(fd, buf, size): stores min(size, 4096) zero bytes at buf, answers that count
+        {0x6A638D83u, {0x07u, ScriptedReply::WrittenCount, 0u, 0u, {}, 0u, {true, 1u, 2u, kScriptedWriteCap}}},
     };
     return nids;
 }
