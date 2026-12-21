@@ -197,6 +197,10 @@ never per function. Settings measured and decided by the user on 2026-10-12:
   5. **Frame audit**: `.venv/bin/python -m tools.frame_audit FILE.cpp` (no file: every `src/**/*.cpp`) must
      report 0 wrong. The gate does not see stack layout, so a `GuestFrame` size that differs from the
      original's `addiu $sp, $sp, -N` passes it and its sabotage (FINDINGS).
+  5a. **EH audit** (stage 0 of the exceptions spec): `.venv/bin/python -m tools.eh_audit FILE.cpp` flags a body of a
+     function with an `.eh_frame` FDE whose `GuestFrame` size or saved-register stores (`ra`, `s0-s7`, `fp` at the CFI's
+     slots) differ from what the guest unwinder reads. A lint, 1816 known findings at its introduction: a batch must add
+     none for its own functions that reach the throw (`[reaches throw]`).
   5b. **Call audit**: `.venv/bin/python -m tools.call_audit FILE.cpp` must report no new finding for the batch's
      functions. It flags a call that passes fewer argument registers than the original sets for a callee that reads
      them, and a read of v1 after a v0-only `call()`. Both are invisible to the gates: the callee runs on a copy of
