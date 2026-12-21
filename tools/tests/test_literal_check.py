@@ -77,3 +77,7 @@ def test_a_wrong_return_address_or_target_is_reported():
     assert literal_check.check(wrong, lambda address: THROW_ASM) == [(0x08B5A960, 0x08B5A990)]
     other = [*THROW_ASM[:-1], "  08B5A98C: 0C0D7926  jal         func_35DE98  -> func_08B61E98", "  x 0x08B62498"]
     assert literal_check.check(THROWING, lambda address: other) == [(0x08B5A960, 0x08B5A994)]
+
+
+def test_a_throw_call_target_may_be_a_literal():
+    assert literal_check.check(THROWING.replace("kThrow, ", "0x08B62498u, "), lambda address: THROW_ASM) == []

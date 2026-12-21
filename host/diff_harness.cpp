@@ -742,6 +742,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         original_refused = kernel_isolation_broken();
     }
+    if (original_unwound && !unwind_can_leave(*original_unwound, g_sentinel)) {  // decided by the original alone, as before the stop
+        original_ran = false;
+        g_last_stop = "unwinder stop: no handler can be reached from this throw";
+    }
     if (!original_ran) {
         ++entry.skipped;
         if (entry.first_skip.empty()) entry.first_skip = "original: " + g_last_stop;
@@ -885,7 +889,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
     std::optional<std::string> unwind_difference;
     if (original_unwound && decompiled_unwound) {
-        const UnwindVerdict verdict = judge_unwind(*original_unwound, *decompiled_unwound, kCallReturnSentinel);
+        const UnwindVerdict verdict = judge_unwind(*original_unwound, *decompiled_unwound, kCallReturnSentinel, g_sentinel);
         if (verdict.kind == UnwindVerdict::Kind::NotComparable) {
             ++entry.skipped;
             g_last_stop = verdict.text;

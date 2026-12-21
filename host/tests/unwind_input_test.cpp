@@ -53,7 +53,14 @@ int main() {
     check(a.frames.size() == 2u, "the walk follows the saved ra up to the case's entry frame");
     check(a.frames[1].cfa == 0x09000020u, "the CFA of each frame is its sp plus the FDE's frame size");
 
-    const auto verdict = [&](const Stack &decompiled) { return gt::judge_unwind(a, decompiled.capture(table), kSentinel); };
+    check(a.end_pc == kCase, "the walk records where it stopped");
+    check(gt::unwind_can_leave(a, kCase), "a walk that reaches the case's entry frame can leave the function under test");
+    {
+        Stack inside;
+        inside.words[0x09000010u] = 0x08D00010u;
+        check(!gt::unwind_can_leave(inside.capture(table), kCase), "one that ends inside a function with no unwind info cannot");
+    }
+    const auto verdict = [&](const Stack &decompiled) { return gt::judge_unwind(a, decompiled.capture(table), kSentinel, kCase); };
     check(verdict(original).kind == Verdict::Equal, "equal slots match");
     {
         Stack d;
@@ -97,8 +104,18 @@ int main() {
     {
         Stack d;
         d.words[0x09000004u] = 0x08C00010u;  // a frame whose size is only known at run time
-        check(gt::judge_unwind(d.capture(table), d.capture(table), kSentinel).kind == Verdict::NotComparable,
+        check(gt::judge_unwind(d.capture(table), d.capture(table), kSentinel, kCase).kind == Verdict::NotComparable,
               "a variable frame on the chain is not comparable");
+    }
+    {
+        // The original's own stack ends inside a function with no unwind info: no handler can be reached and the registers are
+        // never read (the program terminates). Not comparable, as it was before the stop existed.
+        Stack inside;
+        inside.words[0x09000010u] = 0x08D00010u;
+        Stack other = inside;
+        other.regs.gpr[18] = 7u;
+        check(gt::judge_unwind(inside.capture(table), other.capture(table), kSentinel, kCase).kind == Verdict::NotComparable,
+              "a throw that cannot leave the function under test is not comparable");
     }
     if (failures == 0) std::puts("unwind_input: all tests passed");
     return failures == 0 ? 0 : 1;

@@ -50,11 +50,16 @@ struct UnwindInput {
     UnwindRegisters regs;
     std::vector<UnwindFrame> frames;
     bool variable{};  // the chain reached a frame whose size is not fixed: the walk stopped there
+    std::uint32_t end_pc{};  // the return address with no FDE where the walk stopped (0: a frame that saves none)
 };
 
 using WordReader = std::function<std::uint32_t(std::uint32_t)>;
 
 UnwindInput capture_unwind_input(const EhTable &table, const UnwindRegisters &regs, const WordReader &read);
+
+// Whether the original's exception can leave the function under test: its walk reaches the case's ra. When it cannot, the
+// original itself terminates, no register is ever restored, and there is nothing to compare.
+bool unwind_can_leave(const UnwindInput &original, std::uint32_t entry_ra);
 
 struct UnwindVerdict {
     enum class Kind { Equal, Mismatch, NotComparable };
@@ -63,6 +68,9 @@ struct UnwindVerdict {
 };
 // `call_sentinel` is the ra gt::call_guest gives a callee: in a frame above the throw it means the throw crossed a decompiled
 // body's ordinary call, which the unwinder cannot walk through (a known limit of every decompiled body): not comparable.
-UnwindVerdict judge_unwind(const UnwindInput &original, const UnwindInput &decompiled, std::uint32_t call_sentinel);
+// `entry_ra` is the case's ra: unless the original's walk gets there, the exception cannot leave the function under test (the
+// original itself terminates), no register is ever restored, and the case is not comparable.
+UnwindVerdict judge_unwind(const UnwindInput &original, const UnwindInput &decompiled, std::uint32_t call_sentinel,
+                           std::uint32_t entry_ra);
 
 } // namespace gt

@@ -93,19 +93,30 @@ UnwindInput capture_unwind_input(const EhTable &table, const UnwindRegisters &re
         }
         sp = frame.cfa;
         input.frames.push_back(std::move(frame));
-        if (!has_ra) break;
+        if (!has_ra) {
+            pc = 0u;
+            break;
+        }
     }
+    input.end_pc = pc;
     return input;
 }
 
-UnwindVerdict judge_unwind(const UnwindInput &original, const UnwindInput &decompiled, std::uint32_t call_sentinel) {
+bool unwind_can_leave(const UnwindInput &original, std::uint32_t entry_ra) {
+    return !original.variable && original.end_pc == entry_ra;
+}
+
+UnwindVerdict judge_unwind(const UnwindInput &original, const UnwindInput &decompiled, std::uint32_t call_sentinel,
+                           std::uint32_t entry_ra) {
     using Kind = UnwindVerdict::Kind;
+    if (original.variable || decompiled.variable) return {Kind::NotComparable, "unwinder stop: a variable frame on the chain"};
+    if (!unwind_can_leave(original, entry_ra))
+        return {Kind::NotComparable, "unwinder stop: no handler can be reached, the original's stack ends at " + hex(original.end_pc)};
     // Frame 0 is __cxa_throw's: a sentinel there is a throw made with an ordinary call, a bug of the body under test.
     for (std::size_t i = 1u; i < decompiled.frames.size(); ++i)
         for (const auto &[reg, value] : decompiled.frames[i].slots)
             if (reg == kRa && value == call_sentinel)
                 return {Kind::NotComparable, "unwinder stop: the throw crossed an ordinary call of a decompiled body (known limit)"};
-    if (original.variable || decompiled.variable) return {Kind::NotComparable, "unwinder stop: a variable frame on the chain"};
     for (const unsigned reg : kGprs)
         if (original.regs.gpr[reg] != decompiled.regs.gpr[reg])
             return {Kind::Mismatch, differs(register_name(reg), original.regs.gpr[reg], decompiled.regs.gpr[reg])};

@@ -95,7 +95,7 @@ def throw_calls(source: str) -> dict[int, list[tuple[int | None, int]]]:
     for start, address in starts:
         end = source.find("\n}\n", start)
         for target, returns in _THROW.findall(strip_comments(source[start:end if end >= 0 else len(source)])):
-            goes_to = int(target, 16) if target.startswith("0x") else constants.get(target)
+            goes_to = int(target.rstrip("u"), 16) if target.startswith("0x") else constants.get(target)
             found.setdefault(address, []).append((goes_to, int(returns, 16)))
     return found
 
