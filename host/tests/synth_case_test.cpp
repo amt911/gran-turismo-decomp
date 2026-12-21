@@ -528,6 +528,11 @@ int main() {
         const std::string v1 = "8 8 0 0 3\nfirst\nskip\n";
         const gt::ChildReport whole = gt::parse_child_report(v1 + "[v1-end]\n[v2] 5 5 0 3 1\n", false, true);
         check(whole.ok && !whole.v2_lost && whole.compared == 13u && whole.equal == 13u && whole.v2_compared == 5u && whole.informative == 4u, "v1 + v2 reports add up");
+        const gt::ChildReport scripted = gt::parse_child_report(v1 + "[v1-end]\n[v2] 5 5 0 3 1\n[scripted] 7 3 2\n", false, true);
+        check(scripted.scripted_calls == 7u && scripted.scripted_cases == 3u && scripted.scripted_equal == 2u && scripted.other_lines.empty(),
+              "[scripted] after the v2 block is parsed, not kept as a mismatch line");
+        const gt::ChildReport scripted_off = gt::parse_child_report(v1 + "[scripted] 4 1 1\n", false, false);
+        check(scripted_off.scripted_calls == 4u && scripted_off.other_lines.empty(), "[scripted] with v2 off is parsed too");
         const gt::ChildReport hung = gt::parse_child_report(v1 + "[v1-end]\n", true, true);
         check(hung.ok && hung.v2_lost && hung.compared == 8u && hung.equal == 8u && hung.v2_compared == 0u, "killed during v2: the v1 results are kept");
         const gt::ChildReport early = gt::parse_child_report("8 8 0 0", true, true);

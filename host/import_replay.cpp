@@ -144,6 +144,10 @@ void ImportLog::clear() noexcept {
     next_ = 0u;
 }
 
+std::size_t ImportLog::scripted_count() const noexcept {
+    return static_cast<std::size_t>(std::count_if(records_.begin(), records_.end(), [](const ImportRecord &r) { return r.scripted; }));
+}
+
 void ImportLog::append(ImportRecord record) { records_.push_back(std::move(record)); }
 
 namespace {

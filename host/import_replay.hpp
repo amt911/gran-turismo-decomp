@@ -84,6 +84,7 @@ public:
     void clear() noexcept;
     void append(ImportRecord record);
     std::size_t size() const noexcept { return records_.size(); }
+    std::size_t scripted_count() const noexcept;
 
     // The next record, if this call (stub and the arguments in its mask) is the one it recorded.
     // For a scripted record `reads` (the decompiled run's ranges, from read_ranges) must equal the recorded ones: otherwise the

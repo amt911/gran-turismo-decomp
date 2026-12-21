@@ -170,6 +170,8 @@ int main(int argc, char **argv) {
                 stub.recordable = true;
                 stub.arg_mask = recordable->second;
             }
+            if (const auto scripted = gt::scripted_nids().find(import.nid); scripted != gt::scripted_nids().end())
+                stub.scripted = &scripted->second;
             import_stubs.push_back(std::move(stub));
         }
         gt::set_imports(std::move(import_stubs));
