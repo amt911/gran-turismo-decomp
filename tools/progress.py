@@ -79,6 +79,18 @@ def load_proven(path: Path) -> dict[int, str]:
     return proven
 
 
+def load_scripted(path: Path) -> dict[int, str]:
+    """config/scripted.txt: ADDRESS<TAB>note per line (runtime addresses, as the synthetic report prints them) ->
+    {ELF vaddr: note}. Functions whose only verification is a synthetic case in which the harness answered a blocking import
+    (docs/superpowers/specs/2026-12-21-synth-blocking-imports-design.md): a weaker tier, never merged into another count."""
+    scripted = {}
+    for line in path.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            address, _, note = line.partition("\t")
+            scripted[int(address, 16) - LOAD_BASE] = note.strip()
+    return scripted
+
+
 def import_stub_entries(functions: Iterable[int], elf: bytes) -> set[int]:
     """ELF vaddrs of the functions that lie in `.sceStub.text` (Sony import stubs, never decompilation targets)."""
     from tools.import_stubs import stub_range  # imported here: tools.import_stubs imports this module
@@ -89,7 +101,7 @@ def import_stub_entries(functions: Iterable[int], elf: bytes) -> set[int]:
 
 def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
            proven: Mapping[int, str] | None = None, imports: Collection[int] = (),
-           fuzzed: Mapping[int, str] | None = None) -> list[str]:
+           fuzzed: Mapping[int, str] | None = None, scripted: Mapping[int, str] | None = None) -> list[str]:
     stubs = set(imports) & set(functions)
     functions = {entry: size for entry, size in functions.items() if entry not in stubs}
     total_bytes = sum(functions.values())
@@ -108,6 +120,8 @@ def report(functions: Mapping[int, int], decompiled: Mapping[int, str],
         lines.append(f"verified by proof: {len(bounds)} (complete {complete}, bounded {len(bounds) - complete})")
     if fuzzed is not None:  # config/fuzzed.txt (tools.equiv.fuzz): differential fuzzing, never counted as a proof
         lines.append(f"verified by fuzzing: {sum(1 for entry in fuzzed if entry in done)} (not proofs)")
+    if scripted is not None:  # config/scripted.txt: verified only through scripted imports (weaker than a plain synthetic case)
+        lines.append(f"verified through scripted imports: {sum(1 for entry in scripted if entry in done)} (weaker tier)")
     if stubs:
         lines.append(f"imports: {len(stubs)} Sony import stubs (.sceStub.text), not decompilation targets")
     for entry in sorted(set(decompiled) - set(functions)):
@@ -125,6 +139,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--src", type=Path, default=Path("src"))
     parser.add_argument("--proven", type=Path, default=Path("config/proven.txt"))
     parser.add_argument("--fuzzed", type=Path, default=Path("config/fuzzed.txt"))
+    parser.add_argument("--scripted", type=Path, default=Path("config/scripted.txt"))
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     args = parser.parse_args(argv)
     if not args.functions.is_file():
@@ -133,13 +148,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     proven = load_proven(args.proven) if args.proven.is_file() else None
     fuzzed = load_proven(args.fuzzed) if args.fuzzed.is_file() else None  # same line format
+    scripted = load_scripted(args.scripted) if args.scripted.is_file() else None
     functions = load_functions(args.functions)
     imports: set[int] = set()
     if args.elf.is_file():
         imports = import_stub_entries(functions, args.elf.read_bytes())
     else:
         print(f"{args.elf} not found: import stubs counted as functions (tools.extract)", file=sys.stderr)
-    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed):
+    for line in report(functions, decompiled_functions(args.src), proven, imports, fuzzed, scripted):
         print(line)
     return 0
 

@@ -277,6 +277,8 @@ std::array<std::uint32_t, 8> argument_registers(const psprecomp::AllegrexContext
     return {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]};
 }
 
+void record_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate, const ScriptedImport &import);
+
 // The original's run executes a recordable import and records what it did.
 void record_import(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate) {
     if (g_log.size() >= kMaxRecordsPerCase) {  // too slow to record: give the case up, resume just before
@@ -294,6 +296,15 @@ void record_import(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, cons
     auto ram_before = snapshot_ram(rt);
     const std::uint64_t generation = psprecomp::runtime_thread_switch_generation();
     gate.original(rt, ctx);
+    if (kernel_isolation_broken() && gate.info.scripted_fallback != nullptr && g_synthetic_call && g_scripted_enabled &&
+        std::string_view(kernel_isolation_reason()) == gate.info.scripted_fallback->reason) {
+        // A wait that would block: the HLE refused before changing anything, so the harness answers it (a scripted call).
+        clear_kernel_isolation_break();
+        recycle(std::move(ram_before));
+        g_before_import.reset();
+        record_scripted(rt, ctx, gate, gate.info.scripted_fallback->import);
+        return;
+    }
     if (kernel_isolation_broken()) {  // refused (it would have switched threads): nothing happened
         recycle(std::move(ram_before));
         return;
@@ -353,7 +364,7 @@ void apply_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, con
 }
 
 // The original's run reaches a scripted import: the harness answers it (no HLE, no RAM snapshot) and records what it read.
-void record_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate) {
+void record_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate, const ScriptedImport &import) {
     if (g_log.size() >= kMaxRecordsPerCase) {
         break_kernel_isolation("more than 64 recorded imports");
         return;
@@ -361,7 +372,7 @@ void record_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, co
     std::optional<std::uint32_t> reply;
     if (const auto it = g_scripted_replies.find(g_scripted_seen); it != g_scripted_replies.end()) reply = it->second;
     ++g_scripted_seen;
-    ImportRecord record = plan_scripted_call(gate.info.address, *gate.info.scripted, argument_registers(ctx),
+    ImportRecord record = plan_scripted_call(gate.info.address, import, argument_registers(ctx),
                                              [&](std::uint32_t address) { return rt.memory().load8(address); }, reply);
     apply_scripted(rt, ctx, record);
     if (g_trace)
@@ -391,7 +402,7 @@ void import_gate(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     case ImportPhase::Recording:
         if (scripted_here(gate)) {
-            record_scripted(rt, ctx, *gate);
+            record_scripted(rt, ctx, *gate, *gate->info.scripted);
             return;
         }
         if (gate->info.recordable) {

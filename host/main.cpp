@@ -172,6 +172,8 @@ int main(int argc, char **argv) {
             }
             if (const auto scripted = gt::scripted_nids().find(import.nid); scripted != gt::scripted_nids().end())
                 stub.scripted = &scripted->second;
+            if (const auto fallback = gt::scripted_fallback_nids().find(import.nid); fallback != gt::scripted_fallback_nids().end())
+                stub.scripted_fallback = &fallback->second;
             import_stubs.push_back(std::move(stub));
         }
         gt::set_imports(std::move(import_stubs));

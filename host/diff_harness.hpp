@@ -35,6 +35,7 @@ struct ImportStub {
     bool recordable{};
     std::uint8_t arg_mask{};  // argument registers it reads: bit i = a0-a3, t0-t3
     const ScriptedImport *scripted{nullptr};  // set for a scripted import (its table entry)
+    const ScriptedFallback *scripted_fallback{nullptr};  // set for a recordable import a case scripts when it would block
 };
 void set_imports(std::vector<ImportStub> stubs);
 

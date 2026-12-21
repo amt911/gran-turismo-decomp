@@ -152,4 +152,19 @@ inline const std::unordered_map<std::uint32_t, ScriptedImport> &scripted_nids() 
     return nids;
 }
 
+// Recordable imports that a synthetic case scripts only when the kernel refuses them for blocking (`reason`, the text the kernel
+// passes to break_kernel_isolation): an unblocked call stays a normal record, run by the HLE. Every NID here is recordable; the
+// refusal happens before the HLE changed anything, so the call is answered as `import` says and the break forgotten.
+struct ScriptedFallback {
+    const char *reason;
+    ScriptedImport import;
+};
+inline const std::unordered_map<std::uint32_t, ScriptedFallback> &scripted_fallback_nids() {
+    static const std::unordered_map<std::uint32_t, ScriptedFallback> nids{
+        {0x4E3A1105u, {"semaphore wait would block", {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelWaitSema(uid, n)
+        {0x6D212BACu, {"semaphore wait would block", {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelWaitSemaCB
+    };
+    return nids;
+}
+
 }  // namespace gt

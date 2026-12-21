@@ -18,6 +18,9 @@ bool kernel_isolated() noexcept;
 // string literal) is what the harness reports.
 void break_kernel_isolation(const char *reason = "LwMutex contention") noexcept;
 const char *kernel_isolation_reason() noexcept;
+// Forgets a break: the harness answers the refused call itself (a scripted fallback, host/import_lists.hpp). Only for an
+// operation that refused before changing anything.
+void clear_kernel_isolation_break() noexcept;
 // Whether that happened since set_kernel_isolated(true).
 bool kernel_isolation_broken() noexcept;
 

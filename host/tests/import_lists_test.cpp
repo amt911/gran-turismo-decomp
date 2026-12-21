@@ -92,6 +92,12 @@ int main() {
     // A NID on a second list is the failure the disjointness check above must catch: prove the check can see it.
     check(recordable.contains(0x4E3A1105u) && !scripted.contains(0x4E3A1105u), "WaitSema stays recordable, not scripted");
 
+    for (const auto &[nid, fallback] : gt::scripted_fallback_nids()) {
+        check(recordable.contains(nid) && !scripted.contains(nid), "a scripted fallback is a recordable import, not a scripted one");
+        check(fallback.reason != nullptr && fallback.import.arg_mask == recordable.at(nid), "the fallback compares the arguments the record does");
+    }
+    check(gt::scripted_fallback_nids().contains(0x4E3A1105u), "sceKernelWaitSema scripts itself when it would block");
+
     if (failures != 0) return 1;
     std::puts("import_lists: ok");
     return 0;
