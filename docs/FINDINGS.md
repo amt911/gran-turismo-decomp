@@ -4113,3 +4113,25 @@ Two more notes:
   GETTER. The dump is game data and stays out of the repo; so does the table built from it.
 
 Found: 2026-12-19 · main session, RAM dump of the dealer scene, batch b49
+
+## Synthetic gate: per-case timeout, `global:` recipes, alloca frames, and the frame_audit blind spot
+
+- **A hang is a mismatch, not "not comparable".** Each case has a time limit (`GT_SYNTH_CASE_SECONDS`, default 3). When the
+  original returns and the decompiled body hangs, the case counts as `hung_decompiled` and mismatches; when only the original
+  hangs the case is `not comparable`. The child reports `[p]` progress lines and the parent resumes the rest of the cases in a
+  continuation child (`GT_SYNTH_RESUME=off` turns that off: then one hang ends the whole function, which is how functions
+  such as 08AD2204 and 08C53ED0 stayed uncomparable). `tools/synth_hang_check.sh` is the sabotage: a body that hangs must fail.
+- **`global:0xADDR=V` in a recipe** pokes a .data/.bss word before both runs and restores it (once per address, at most 4,
+  range-checked at parse time). Shape fields `bytes:"TEXT"` and `self:+OFF` let a holder carry text or a pointer to itself.
+  Pilot 0883976C (Adhoc table walker) still cannot compare: it needs an object of the right class in a1's holder at +0x14 and
+  the manager at 0x08CF2980; a sweep of 4096 `live:K` objects gave only faults at 0x14/0x64 and "runtime stopped". It waits for
+  a recipe built from a RAM dump of a scene that has the object. 08B7E8D8 (353 insns, a parser) was not attempted.
+- **`alloca` is a glibc macro** (`alloca.h`): a method named `alloca` fails with "too many arguments provided to
+  function-like macro". `GuestVarFrame` calls it `alloca_bytes`.
+- **`GuestVarFrame`** (host/guest_call.hpp) is for functions whose original does `addiu rd,rs,ADD; ins rd,zero,0,BITS;
+  subu sp,sp,rd` and ends `addu sp,fp,zero`. `base()` is the original's fp. The gate ignores the dead stack window, so a wrong
+  ADD/BITS passes it; only `tools.frame_audit` sees it (it compares each `frame.alloca_bytes(n, ADD, BITS)` with the asm, in order).
+- **frame_audit was vacuous for structured bodies.** Its regex wanted `psprecomp::` qualifiers and everything on one line, so
+  multi-line `GuestFrame frame(ctx, N);` bodies were never checked. Fixed; 30 pre-existing hits appeared and need triage.
+
+Found: 2026-12-21 · synth-small-gate-features
