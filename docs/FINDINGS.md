@@ -4196,3 +4196,27 @@ routine `0x08B62498` through direct calls. Notes:
 - The FDE start is an ELF vaddr already (absptr encoding, `.rel.eh_frame` is applied by the loader): runtime = start + `0x08804000`.
 
 Found: 2026-12-21 · stage 0 of `docs/superpowers/specs/2026-12-21-synth-exceptions-design.md`
+
+---
+
+## Functions behind Sony imports: what it took to compare the last fifteen
+
+The scripted table held four imports, so a function that reached the font, movie, sound, network or directory imports stopped at
+the stub. It now holds 78 (`scripted_nids()`), one constant reply each, and `sceKernelStartThread` scripts itself when the kernel
+refuses it ("start would preempt": the new thread outranks the caller). What the constant replies cannot give, the cases have to:
+
+- **An invalid line in `config/synth_shapes.txt` stops the whole scene** and the report then says "compared 0" for every function,
+  as if nothing had been reached. The reason is in the log (`gt_native error: ... shapes line N`). Limits: one `reg:` a line,
+  an `int:` range of at most 65535.
+- **`GT_SYNTH_SKIP_LOG=1` prints why each case was skipped.** The report shows only the first reason, which hid the one that mattered
+  in 4 of the 15 functions.
+- **A loop that waits for another thread can end itself**: `func_08AED0AC` runs while `player +0x10` is set. Its first copy goes to an
+  address the player holds, so the case points it at the player and the copied bytes clear the flag and choose the path after it.
+- **A fake object graph is cheap when its vtable slots are real code**: getters and return-0 / return-1 / return-a0 stubs
+  (`0x0880B638`, `0x088D7F94`, `0x0885E51C`, `0x088CEF60` = `lw v0, 0xBC(a0)`). With a mount list built that way (one `global:`)
+  the movie open `func_08ACDEF0` runs 17 imports deep instead of stopping at a held lock.
+- **`reply:K=imm:V` with K from 0 up** fails each import in turn: the cheapest way to every error path.
+- Weaker evidence, listed in `config/scripted.txt`: the replies are constants and output arguments are not written, so code that
+  reads what an import would have written sees the caller's old stack bytes, the same in both runs.
+
+Found: 2026-12-22 · host/import_lists.hpp, config/synth_corpus/08ACDEF0.txt, 08AED0AC.txt
