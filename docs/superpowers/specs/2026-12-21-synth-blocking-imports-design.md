@@ -102,7 +102,7 @@ takes the decompiled run's read ranges and returns an error `bytes at 0xADDR dif
 - LwMutex contention (`sceKernelLockLwMutex` on a held mutex, host/gt_kernel.cpp:2884): the lock/unlock NIDs are replay-safe, i.e. they
   run for real in both runs. When contention is the only blocker, the harness treats `Lock/LockCB` as scripted for that case:
   reply 0, no write to the work area, and the matching `Unlock` is scripted too. Mixed real and scripted use of the same mutex
-  is refused (not comparable, reason `scripted lock mixed with real lock`). Open question 3.
+  is refused (not comparable, reason `scripted lock mixed with real lock`). See Risks.
 - Clock: a scripted `DelayThread(us)` does not advance virtual time; the argument is compared. A function that re-reads the
   clock after the delay and loops is bounded by the case time limit and stays not comparable (never falsely equal).
 
