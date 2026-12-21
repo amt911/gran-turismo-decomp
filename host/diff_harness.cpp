@@ -20,6 +20,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <algorithm>
+#include <functional>
 #include <array>
 #include <chrono>
 #include <cstdlib>
@@ -85,8 +86,8 @@ void send_progress(const std::string &text) {
     }
 }
 // GT_SYNTH_FAULT=0xADDR:orig|dec:ORDINAL makes that case's original (or decompiled) run spin forever: the test of the timeout
-// (tools/synth_hang_check.sh), never set in a real gate run. 0xADDR:slow:ORDINAL makes the original take 0.2 s and the decompiled run
-// 4 s (longer than GT_SYNTH_CASE_SECONDS, within 50 x the original's time) and both finish: a slow body is not a hang.
+// (tools/synth_hang_check.sh), never set in a real gate run. 0xADDR:slow:ORDINAL makes the original take 0.4 s and the decompiled run
+// 4 s (longer than GT_SYNTH_CASE_SECONDS, within 20 x the original's time) and both finish: a slow body is not a hang.
 struct SynthFault {
     std::uint32_t address{};
     bool decompiled{};
@@ -114,7 +115,7 @@ const SynthFault &synth_fault() {
 void spin_if_faulted(std::uint32_t address, bool decompiled) {
     const SynthFault &fault = synth_fault();
     if (g_synthetic_call && fault.active && fault.slow && fault.address == address && fault.ordinal == g_case_ordinal) {
-        timespec length{decompiled ? 4 : 0, decompiled ? 0 : 200'000'000};
+        timespec length{decompiled ? 4 : 0, decompiled ? 0 : 400'000'000};
         nanosleep(&length, nullptr);
         return;
     }
@@ -130,6 +131,7 @@ constexpr std::uint32_t kDeadStackWindow = 64u * 1024u;
 struct Entry {
     DecompiledFunction info;
     psprecomp::Runtime::RecompiledFunction original{};
+    double hang_seconds{};  // wall time its killed cases cost (the per-function budget of the synthetic timeout)
     unsigned compared{};
     unsigned equal{};
     unsigned mismatched{};
@@ -1127,8 +1129,13 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
         return text == nullptr || std::string(text) != "off";
     }();
     constexpr unsigned kMaxResumes = 4u;
-    constexpr double kSlowFactor = 50.0;       // a decompiled run may take this many times the original's time on the case
-    constexpr double kMaxCaseSeconds = 60.0;   // ... and never more than this
+    // A decompiled run may take kSlowFactor x the original's time on the case (at least case_seconds), never more than
+    // kMaxCaseSeconds; a function's hung cases together are held to kHangBudgetSeconds (the rest of its cases is not run). This bounds
+    // the time a looping body costs the whole scene: ~22.8k functions run side by side and a loaded machine stretches every clock.
+    const double kSlowFactor = [] { const char *t = std::getenv("GT_SYNTH_SLOW_FACTOR"); return t != nullptr ? std::strtod(t, nullptr) : 20.0; }();
+    constexpr double kMaxCaseSeconds = 8.0;
+    constexpr double kHangBudgetSeconds = 12.0;
+    std::vector<std::pair<double, std::uint32_t>> function_seconds;  // wall time of each function's children, for the slowest list
     const auto total_ordinals = [&](std::uint32_t address) {
         return g_cases + v2_cases + static_cast<unsigned>(corpus.count(address) != 0u ? corpus.at(address).size() : 0u);
     };
@@ -1348,6 +1355,7 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
         close(child.fd);
         Entry &entry = *child.entry;
         const std::uint32_t address = entry.info.address;
+        function_seconds.emplace_back(std::chrono::duration<double>(std::chrono::steady_clock::now() - child.started).count(), address);
         Progress progress;
         const std::string output = strip_progress(child.output, progress);
         const unsigned total = total_ordinals(address);
@@ -1383,13 +1391,14 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             }
             const unsigned next = progress.ordinal + 1u;
             if (next < total) {
-                if (child.resumes < kMaxResumes) {
+                entry.hang_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - child.case_started).count();
+                if (child.resumes < kMaxResumes && entry.hang_seconds < kHangBudgetSeconds) {
                     if (!spawn(entry, next, child.resumes + 1u)) spawn_failed = true;
                 } else {
                     entry.skipped += total - next;
                     entry.calls += total - next;
                     if (entry.first_skip.empty() || entry.first_skip.rfind("original hung", 0) == 0)
-                        entry.first_skip = "synthetic: more than " + std::to_string(kMaxResumes) + " cases hung, the remaining " +
+                        entry.first_skip = "synthetic: more than " + std::to_string(child.resumes + 1u) + " cases hung (" + std::to_string(static_cast<int>(entry.hang_seconds)) + " s), the remaining " +
                                            std::to_string(total - next) + " were not run";
                 }
             }
@@ -1491,6 +1500,9 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
         if (spawn_failed || !spawn(entry, 0u, 0u)) return;
     }
     while (!children.empty()) poll_children(100);
+    std::sort(function_seconds.begin(), function_seconds.end(), std::greater<>());
+    for (std::size_t i = 0; i < function_seconds.size() && i < 12u; ++i)
+        std::cerr << "[decomp] synthetic: slow child " << psprecomp::hex32(function_seconds[i].second) << " " << function_seconds[i].first << " s\n";
     std::cerr << "[decomp] synthetic: " << done << " functions in "
               << std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - started).count()
               << " s, " << hung << " hung or crashed\n";

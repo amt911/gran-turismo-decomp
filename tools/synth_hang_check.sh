@@ -35,7 +35,7 @@ expect "no mismatch" "mismatched 0, not comparable" "$(log c)"
 expect "compared > 0" "compared [1-9]" "$(log c)"
 expect "reason" "original hung \(case 3\)|not comparable" "$(log c)"
 
-echo "== (d) slow but finishing: the original takes 0.2 s, the decompiled run 4 s (over 3 s, under 50 x 0.2 s): equal, no hang"
+echo "== (d) slow but finishing: the original takes 0.4 s, the decompiled run 4 s (over 3 s, under 20 x 0.4 s): equal, no hang"
 run d "$addr:slow:3"
 expect "no hung line" "mismatched 0, not comparable" "$(log d)"
 if grep -q "hung cases" "$(log d)"; then echo "FAIL: a slow body was counted as hung"; fail=1; else echo "ok: not counted as hung"; fi

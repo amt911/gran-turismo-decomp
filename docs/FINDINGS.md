@@ -4162,9 +4162,9 @@ Found: 2026-12-21 · synthetic blocking imports pilot
   multi-line `GuestFrame frame(ctx, N);` bodies were never checked. Fixed; 30 pre-existing hits appeared and need triage.
 
 - **The timeout is relative for the decompiled run.** The original's run is held to `GT_SYNTH_CASE_SECONDS` (3 s). The decompiled
-  run starts its own clock when the original returns and may take `max(3 s, 50 x the original's time on that case)`, at most 60 s;
+  run starts its own clock when the original returns and may take `max(3 s, 20 x the original's time on that case)`, at most 8 s, and a function's hung cases together cost at most 12 s;
   the 10 s segment limit does not cut it while it is inside that allowance. A slow body that finishes is equal (`synth_hang_check.sh`
-  case d: original 0.2 s, decompiled 4 s). The mismatch text says how long the original took and when the run was stopped.
+  case d: original 0.4 s, decompiled 4 s). The mismatch text says how long the original took and when the run was stopped.
 - **Most "hangs" the timeout found were real bugs, not slowness** (2026-12-21, found by the merged all-function run). The old harness
   killed the whole child after 10 s and kept the tally, so a body that loops forever on one case passed as "compared 1, equal 1":
   - 08968770: the loop re-called `0x08965BCC` with the original a0 instead of the previous answer (`addu $a0,$v0,$zero`).
