@@ -95,6 +95,8 @@ int main() {
     check(scripted.contains(0xD8C5F121u) && scripted.at(0xD8C5F121u).arg_mask == 0x7Fu, "sceMpegCreate compares its seven arguments");
     check(scripted.contains(0xB29DDF9Cu) && scripted.at(0xB29DDF9Cu).read_count == 1u &&
               scripted.at(0xB29DDF9Cu).reads[0].kind == gt::ReadLength::CString, "sceIoDopen compares the path's bytes");
+    check(scripted.contains(0x5EC81C55u) && scripted.at(0x5EC81C55u).arg_mask == 0x07u, "sceAudioChReserve compares its three arguments");
+    check(scripted.contains(0xA2BBA8BEu) && scripted.at(0xA2BBA8BEu).arg_mask == 0x0Fu, "sceAtracGetSoundSample compares its four arguments");
     check(!scripted.contains(0x05572A5Fu) && !scripted.contains(0x809CE29Bu), "an import that never returns is not scripted");
     // A NID on a second list is the failure the disjointness check above must catch: prove the check can see it.
     check(recordable.contains(0x4E3A1105u) && !scripted.contains(0x4E3A1105u), "WaitSema stays recordable, not scripted");

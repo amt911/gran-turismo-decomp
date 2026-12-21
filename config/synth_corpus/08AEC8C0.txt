@@ -1,0 +1,16 @@
+# layout 1
+# 0x08AEC8C0: hand-built cases. a0 = record count (0-3: a random count creates more than 64 kernel objects), a1 / a2 = the two frequency codes (2 skips the import at 0x08C7AB20), and that import failing (reply).
+08AEC8C0 0 1 reg:0=imm:0 reg:1=imm:2 reg:2=imm:2
+08AEC8C0 1 1 reg:0=imm:0 reg:1=imm:0 reg:2=imm:2
+08AEC8C0 2 1 reg:0=imm:0 reg:1=imm:0 reg:2=imm:1
+08AEC8C0 3 1 reg:0=imm:1 reg:1=imm:2 reg:2=imm:2
+08AEC8C0 4 1 reg:0=imm:1 reg:1=imm:0 reg:2=imm:2
+08AEC8C0 5 1 reg:0=imm:1 reg:1=imm:0 reg:2=imm:1
+08AEC8C0 6 1 reg:0=imm:2 reg:1=imm:2 reg:2=imm:2
+08AEC8C0 7 1 reg:0=imm:2 reg:1=imm:0 reg:2=imm:2
+08AEC8C0 8 1 reg:0=imm:2 reg:1=imm:0 reg:2=imm:1
+08AEC8C0 9 1 reg:0=imm:3 reg:1=imm:2 reg:2=imm:2
+08AEC8C0 10 1 reg:0=imm:3 reg:1=imm:0 reg:2=imm:2
+08AEC8C0 11 1 reg:0=imm:3 reg:1=imm:0 reg:2=imm:1
+08AEC8C0 12 1 reg:0=imm:2 reg:1=imm:0 reg:2=imm:1 reply:0=imm:0x80000001
+08AEC8C0 13 1 reg:0=imm:1 reg:1=imm:1 reg:2=imm:1 reply:0=imm:0x1

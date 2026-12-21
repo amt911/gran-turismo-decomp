@@ -165,7 +165,26 @@ inline const std::unordered_map<std::uint32_t, ScriptedImport> &scripted_nids() 
         {0xEF9E4C70u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceKernelDeleteEventFlag, 1 arguments
         {0x28B6489Cu, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceKernelDeleteSema, 1 arguments
         {0x52089CA1u, {0x01u, ScriptedReply::Fixed, 0x1000u, 0u, {}, 0u, {}}},  // sceKernelGetThreadStackFreeSize, 1 arguments
+        // sceAudio
+        {0x01562BA3u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioOutput2Reserve, 1 arguments
+        {0x136CAF51u, {0x07u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioOutputBlocking, 3 arguments
+        {0x13F592BCu, {0x0Fu, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioOutputPannedBlocking, 4 arguments
+        {0x2D53F36Eu, {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioOutput2OutputBlocking, 2 arguments
+        {0x43196845u, {0x00u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioOutput2Release, 0 arguments
+        {0x5EC81C55u, {0x07u, ScriptedReply::Fixed, 1u, 0u, {}, 0u, {}}},  // sceAudioChReserve, 3 arguments
+        {0x6FC46853u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioChRelease, 1 arguments
+        {0x95FD0C2Du, {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioChangeChannelConfig, 2 arguments
+        {0xB011922Fu, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioGetChannelRestLength, 1 arguments
+        {0xB7E1D8E7u, {0x07u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioChangeChannelVolume, 3 arguments
+        {0xCB2E439Eu, {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioSetChannelDataLen, 2 arguments
+        {0xE2D56B2Du, {0x0Fu, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAudioOutputPanned, 4 arguments
         // sceAtrac3plus
+        {0x61EB33F5u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAtracReleaseAtracID, 1 arguments
+        {0x780F88D1u, {0x01u, ScriptedReply::Fixed, 1u, 0u, {}, 0u, {}}},  // sceAtracGetAtracID, 1 arguments
+        {0x7A20E7AFu, {0x03u, ScriptedReply::Fixed, 1u, 0u, {}, 0u, {}}},  // sceAtracSetDataAndGetID, 2 arguments
+        {0xA2BBA8BEu, {0x0Fu, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAtracGetSoundSample, 4 arguments
+        {0xD6A5F2F7u, {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAtracGetMaxSample, 2 arguments
+        {0xECA32A99u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAtracIsSecondBufferNeeded, 1 arguments
         {0x0E2A73ABu, {0x07u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAtracSetData, 3 arguments
         {0x132F1ECAu, {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAtracReinit, 2 arguments
         {0x36FAABFBu, {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // sceAtracGetNextSample, 2 arguments

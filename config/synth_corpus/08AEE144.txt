@@ -1,0 +1,11 @@
+# layout 1
+# 0x08AEE144: hand-built cases. a0 = config reader at arena 0x100, a1 = the queue's slot count: a random count is a pool request that never ends inside the case bound.
+08AEE144 0 1 reg:0=arena:0x100 reg:1=imm:0x0
+08AEE144 1 1 reg:0=arena:0x100 reg:1=imm:0x1
+08AEE144 2 1 reg:0=arena:0x100 reg:1=imm:0x2
+08AEE144 3 1 reg:0=arena:0x100 reg:1=imm:0x4
+08AEE144 4 1 reg:0=arena:0x100 reg:1=imm:0x8
+08AEE144 5 1 reg:0=arena:0x100 reg:1=imm:0x10
+08AEE144 6 1 reg:0=arena:0x100 reg:1=imm:0x20
+08AEE144 7 1 reg:0=arena:0x100 reg:1=imm:0x40
+08AEE144 8 1 reg:0=arena:0x100 reg:1=imm:0xFFFFFFFF
