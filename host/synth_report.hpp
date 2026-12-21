@@ -21,6 +21,24 @@ struct ChildReport {
     std::vector<std::string> other_lines;  // mismatch case lines and [corpus] lines, as sent
 };
 
+// Progress lines (per-case timeout, spec 2026-12-21-synth-small-gate-features-design.md): a child also writes, one line each,
+//   [p] start ORD | [p] dec ORD (the decompiled run begins) | [p] done ORD C E M S I VC VE (counters of this child so far)
+//   [p] mm TEXT | [p] sk TEXT (first mismatch / skip text) | [p] case TEXT (a mismatch case line)
+// so the parent knows which case a killed child was in. strip_progress removes them (a last line cut by the kill is ignored)
+// and returns the rest, which parse_child_report reads as it always did.
+struct Progress {
+    bool seen{};            // at least one [p] line
+    bool in_flight{};       // the last case started has not finished
+    bool in_decompiled{};   // ... and its decompiled run had begun
+    unsigned ordinal{};     // the case in flight (or the last started)
+    bool any_done{};
+    unsigned last_done{};
+    unsigned compared{}, equal{}, mismatched{}, skipped{}, informative{}, v2_compared{}, v2_equal{};  // after the last finished case
+    std::string first_mismatch, first_skip;
+    std::vector<std::string> case_lines;
+};
+std::string strip_progress(const std::string &output, Progress &progress);
+
 ChildReport parse_child_report(const std::string &output, bool killed, bool with_v2);
 
 } // namespace gt

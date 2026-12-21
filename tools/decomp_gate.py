@@ -163,6 +163,7 @@ _LINE = re.compile(
     re.MULTILINE,
 )
 _MISMATCH_CASE = re.compile(r"^\[decomp\] mismatch case: 0x([0-9A-Fa-f]{8}) nested (\S+)$", re.MULTILINE)
+_HUNG = re.compile(r"^\[decomp\]   hung cases: \d+ \(original (\d+), decompiled (\d+)\)")
 _FIRST_MISMATCH = re.compile(r"^\[decomp\]   first mismatch: (.*)$")
 PAD_DONE = "[pad] script done at vblank"  # GT_PAD_LOG=1: the route's pad script ran to its end (host/pad_script.cpp)
 _STOP = re.compile(r"^Runtime stopped: (.*)$", re.MULTILINE)
@@ -181,6 +182,8 @@ class Stats:
     first_mismatch: str = ""
     nested_equal: int = 0       # ran inside another decompiled function's case that came out equal
     nested_mismatched: int = 0  # ... or mismatched
+    hung_original: int = 0      # synthetic cases killed by the per-case timeout in the original's run (not comparable)
+    hung_decompiled: int = 0    # ... in the decompiled run after the original returned (counted as mismatches)
 
 
 @dataclass(frozen=True)
@@ -203,6 +206,10 @@ def parse_report(text: str) -> dict[int, Stats]:
                                                   ("compared", "equal", "mismatched", "not_comparable", "calls")),
                                 nested_equal=int(match["nested_equal"] or 0),
                                 nested_mismatched=int(match["nested_mismatched"] or 0))
+            continue
+        hung = _HUNG.match(line)
+        if hung and last is not None:
+            stats[last] = replace(stats[last], hung_original=int(hung[1]), hung_decompiled=int(hung[2]))
             continue
         first = _FIRST_MISMATCH.match(line)
         if first and last is not None and not stats[last].first_mismatch:
@@ -258,7 +265,8 @@ def combine(reports: Iterable[dict[int, Stats]]) -> dict[int, Stats]:
             total[address] = s if t is None else Stats(
                 t.name, t.compared + s.compared, t.equal + s.equal, t.mismatched + s.mismatched,
                 t.not_comparable + s.not_comparable, t.calls + s.calls, t.first_mismatch or s.first_mismatch,
-                t.nested_equal + s.nested_equal, t.nested_mismatched + s.nested_mismatched)
+                t.nested_equal + s.nested_equal, t.nested_mismatched + s.nested_mismatched,
+                t.hung_original + s.hung_original, t.hung_decompiled + s.hung_decompiled)
     return total
 
 

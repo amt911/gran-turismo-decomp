@@ -4,6 +4,57 @@
 
 namespace gt {
 
+std::string strip_progress(const std::string &output, Progress &progress) {
+    std::string rest;
+    std::size_t at = 0;
+    while (at < output.size()) {
+        const std::size_t end = output.find('\n', at);
+        const bool complete = end != std::string::npos;
+        const std::string line = output.substr(at, complete ? end - at : std::string::npos);
+        at = complete ? end + 1u : output.size();
+        if (line.rfind("[p]", 0) == 0 || (!complete && std::string("[p] ").rfind(line, 0) == 0 && !line.empty())) {
+            if (!complete) break;  // cut by the kill
+            progress.seen = true;
+            std::istringstream in(line.substr(line.size() > 4u ? 4u : line.size()));
+            std::string word;
+            in >> word;
+            unsigned ordinal = 0u;
+            if (word == "start" && (in >> ordinal)) {
+                progress.in_flight = true;
+                progress.in_decompiled = false;
+                progress.ordinal = ordinal;
+            } else if (word == "dec" && (in >> ordinal)) {
+                progress.in_decompiled = true;
+            } else if (word == "done") {
+                unsigned c, e, m, s, i, vc, ve;
+                if (in >> ordinal >> c >> e >> m >> s >> i >> vc >> ve) {
+                    progress.in_flight = false;
+                    progress.in_decompiled = false;
+                    progress.any_done = true;
+                    progress.last_done = ordinal;
+                    progress.compared = c;
+                    progress.equal = e;
+                    progress.mismatched = m;
+                    progress.skipped = s;
+                    progress.informative = i;
+                    progress.v2_compared = vc;
+                    progress.v2_equal = ve;
+                }
+            } else if (word == "mm") {
+                progress.first_mismatch = line.size() > 7u ? line.substr(7) : "";
+            } else if (word == "sk") {
+                progress.first_skip = line.size() > 7u ? line.substr(7) : "";
+            } else if (word == "case") {
+                progress.case_lines.push_back(line.size() > 9u ? line.substr(9) : "");
+            }
+            continue;
+        }
+        rest += line;
+        if (complete) rest += '\n';
+    }
+    return rest;
+}
+
 ChildReport parse_child_report(const std::string &output, bool killed, bool with_v2) {
     ChildReport report;
     const std::string marker = "\n[v1-end]\n";

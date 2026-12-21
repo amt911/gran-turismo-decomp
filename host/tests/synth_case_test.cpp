@@ -527,5 +527,28 @@ int main() {
         const gt::ChildReport mism = gt::parse_child_report(v1 + "[v1-end]\n[v2] 2 1 1 0 0\n[v2-mismatch] s0 differs\n08912340 1 2 3\n", false, true);
         check(mism.mismatched == 1u && mism.first_mismatch == "first" && mism.other_lines.size() == 1u, "v2 mismatch lines are carried");
     }
+    // progress lines (per-case timeout, spec 2026-12-21-synth-small-gate-features-design.md B3)
+    {
+        gt::Progress p;
+        const std::string cut = "[p] start 0\n[p] done 0 1 1 0 0 0 0 0\n[p] start 1\n[p] dec 1\n[p] sta";
+        const std::string rest = gt::strip_progress(cut, p);
+        check(p.seen && p.in_flight && p.in_decompiled && p.ordinal == 1u, "progress: case 1 in flight in the decompiled run");
+        check(p.any_done && p.last_done == 0u && p.compared == 1u && p.equal == 1u, "progress: tally of the last finished case");
+        check(rest.empty(), "progress: every [p] line (and the cut one) is stripped");
+        gt::Progress q;
+        const std::string old_format = "8 8 0 0 3\nfirst\nskip\n[v1-end]\n";
+        check(gt::strip_progress(old_format, q) == old_format && !q.seen, "progress: old-format output is untouched");
+        gt::Progress r;
+        const std::string mixed = "[p] start 0\n[p] done 7 8 7 1 0 2 3 2\n8 8 0 0 3\nfirst\nskip\n[p] start 8\n[v1-end]\n";
+        const std::string stripped = gt::strip_progress(mixed, r);
+        check(stripped == "8 8 0 0 3\nfirst\nskip\n[v1-end]\n", "progress: [p] lines between report lines are dropped");
+        check(r.in_flight && !r.in_decompiled && r.ordinal == 8u && r.last_done == 7u && r.compared == 8u && r.skipped == 0u && r.mismatched == 1u && r.equal == 7u &&
+              r.informative == 2u && r.v2_compared == 3u && r.v2_equal == 2u, "progress: cumulative counters parsed");
+        check(gt::parse_child_report(stripped, false, true).ok, "progress: stripped output parses as before");
+        gt::Progress t;
+        gt::strip_progress("[p] start 2\n[p] done 2 1 1 0 0 0 0 0\n[p] mm s0 differs\n[p] sk original: step bound\n[p] case 08912340 1 2\n", t);
+        check(!t.in_flight && t.first_mismatch == "s0 differs" && t.first_skip == "original: step bound" && t.case_lines.size() == 1u,
+              "progress: texts and mismatch case lines");
+    }
     return failures == 0 ? 0 : 1;
 }
