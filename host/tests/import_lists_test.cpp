@@ -89,6 +89,13 @@ int main() {
     check(scripted.at(0xCEADEB47u).arg_mask == 0x01u, "DelayThread compares its delay (a0)");
     check(scripted.at(0x42EC03ACu).read_count == 1u && scripted.at(0x42EC03ACu).reads[0].pointer_reg == 1u, "sceIoWrite reads the buffer in a1");
     check(scripted.at(0x6A638D83u).write.present, "sceIoRead writes the buffer in a1");
+    // The wider table (2026-12-22): the argument registers each import reads, from its public signature.
+    check(scripted.contains(0x36AA6E91u) && scripted.at(0x36AA6E91u).arg_mask == 0x03u, "sceImposeSetLanguageMode compares language and button");
+    check(scripted.contains(0x8BEA2B3Eu) && scripted.at(0x8BEA2B3Eu).arg_mask == 0x1Fu, "sceNetAdhocPtpRecv compares its five arguments");
+    check(scripted.contains(0xD8C5F121u) && scripted.at(0xD8C5F121u).arg_mask == 0x7Fu, "sceMpegCreate compares its seven arguments");
+    check(scripted.contains(0xB29DDF9Cu) && scripted.at(0xB29DDF9Cu).read_count == 1u &&
+              scripted.at(0xB29DDF9Cu).reads[0].kind == gt::ReadLength::CString, "sceIoDopen compares the path's bytes");
+    check(!scripted.contains(0x05572A5Fu) && !scripted.contains(0x809CE29Bu), "an import that never returns is not scripted");
     // A NID on a second list is the failure the disjointness check above must catch: prove the check can see it.
     check(recordable.contains(0x4E3A1105u) && !scripted.contains(0x4E3A1105u), "WaitSema stays recordable, not scripted");
 
