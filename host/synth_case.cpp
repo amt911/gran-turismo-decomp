@@ -228,6 +228,7 @@ std::string format_recipe(std::uint32_t function, const Recipe &recipe) {
         case MutationKind::Reg: std::snprintf(where, sizeof where, " reg:%u=", m.where); text += where + format_value(m.value); break;
         case MutationKind::Word: std::snprintf(where, sizeof where, " word:0x%X=", m.where); text += where + format_value(m.value); break;
         case MutationKind::Block: std::snprintf(where, sizeof where, " block:%u=%u", m.where, m.value.number); text += where; break;
+        case MutationKind::Reply: std::snprintf(where, sizeof where, " reply:%u=", m.where); text += where + format_value(m.value); break;
         }
     }
     return text;
@@ -268,6 +269,9 @@ bool parse_recipe(const std::string &line, std::uint32_t &function, Recipe &reci
             m.kind = MutationKind::Block;
             m.value.kind = ValueKind::Imm;
             if (!parse_number(rhs, m.value.number)) return false;
+        } else if (kind == "reply") {
+            m.kind = MutationKind::Reply;
+            if (!parse_value(rhs, m.value) || m.value.kind != ValueKind::Imm) return false;
         } else {
             return false;
         }
@@ -288,6 +292,9 @@ SynthInputs make_recipe_case(std::uint32_t function, const Recipe &recipe, const
             break;
         case MutationKind::Word:
             if (m.where / 4u < inputs.arena.size()) inputs.arena[m.where / 4u] = resolve(m.value, function, layout);
+            break;
+        case MutationKind::Reply:
+            inputs.replies[m.where] = m.value.number;
             break;
         case MutationKind::Block: {
             Random random{static_cast<std::uint64_t>(m.value.number) * 0x2545F4914F6CDD1Dull ^ m.where};

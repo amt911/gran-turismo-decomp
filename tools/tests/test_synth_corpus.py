@@ -83,3 +83,12 @@ def test_every_committed_corpus_line_is_valid():
     bad = [f"{path.name}: {line}" for path in sorted(root.glob("*.txt")) for line in path.read_text().splitlines()
            if line.strip() and not line.startswith("#") and not sc.valid_recipe(line.strip())]
     assert bad == []
+
+
+def test_reply_mutation_is_valid_and_survives_a_merge(tmp_path):
+    line = "08810010 3 1 reply:0=imm:0x80010001 reply:1=imm:0"
+    assert sc.valid_recipe(line)
+    assert not sc.valid_recipe("08810010 3 1 reply:0=arena:4")  # a reply is an immediate
+    assert not sc.valid_recipe("08810010 3 1 reply:0=imm:0x1FFFFFFFF")
+    sc.write_corpus(tmp_path, sc.merge([], [line]))
+    assert sc.read_corpus(tmp_path) == [line]
