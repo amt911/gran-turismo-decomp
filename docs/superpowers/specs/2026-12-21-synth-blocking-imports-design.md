@@ -152,3 +152,9 @@ worker loop; 088E2F80/088E379C also fault on null). Expect 8-15, not 38.
   pilot, drop it and keep contention functions (08862C90, 089B7574, 088D81C4) out.
 - Imports whose output the *caller later reads back through another import* (`ReferThreadStatus` after a scripted
   `StartThread`) see the host state, not the scripted one. Both runs see the same, so it cannot mismatch, but it can hide a path.
+
+## Decisions (user, 2026-12-21: "Me parece bien, sigue")
+
+- **Approved as written.**
+- **Evidence tier:** functions verified only through scripted imports count as a separate, weaker tier in the progress report, the same way synthetic-only evidence is counted apart.
+- **Order:** this spec goes after the `.eh_frame` audit (stage 0 of the exceptions spec).

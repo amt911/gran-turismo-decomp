@@ -180,3 +180,9 @@ depends on specs 1 and B3: 08C64D48, 08C67154, 08C67BD8 (b80: only alloca) are t
 - B3: slower machines: 3 s may be too short under load (six children). The limit is per case, measured on the child's wall
   time; to be tuned in the pilot, never raised for a single function.
 - The 7 + 7 + 3 counts overlap with specs 1 and 3; the realistic first yield of all three B features is about 10.
+
+## Decisions (user, 2026-12-21: "Me parece bien, sigue")
+
+- **Approved as written.**
+- **Per-case timeout:** default 3 s, tunable.
+- **Order:** this spec goes after the blocking-imports spec.

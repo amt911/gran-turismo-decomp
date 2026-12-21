@@ -147,3 +147,10 @@ FDE) so that cases have a handler to be caught by. **Not recommended before stag
   spec 2) has an `fp`-based CFA row; handle or exclude.
 - `.eh_frame` parse and the 89 count are mine, not yet in a test; stage 0 turns them into one.
 - 08B62498 and 08B6459C (terminate) mix "never returns" with "may be caught above": a terminal event is only right for the first.
+
+## Decisions (user, 2026-12-21: "Me parece bien, sigue")
+
+- **Stage 0 (`tools.eh_audit`) goes first, on its own,** before the other two specs.
+- **The unwinder core (7 functions) is parked, not given up.** It stays recompiled for now. The goal is still 100 % with no emulation, so the README says "parked", not "permanent".
+- **Stage-2 evidence** (comparing at `_Unwind_RaiseException`) counts as a separate, weaker tier in the progress report.
+- **Stage 3 (catch sites, host-planted catch frame) waits** until the blocking-imports and small-gate-features specs are done.
