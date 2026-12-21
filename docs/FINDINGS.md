@@ -4165,6 +4165,13 @@ Found: 2026-12-21 · synthetic blocking imports pilot
   run starts its own clock when the original returns and may take `max(3 s, 20 x the original's time on that case)`, at most 8 s, and a function's hung cases together cost at most 12 s;
   the 10 s segment limit does not cut it while it is inside that allowance. A slow body that finishes is equal (`synth_hang_check.sh`
   case d: original 0.4 s, decompiled 4 s). The mismatch text says how long the original took and when the run was stopped.
+- **A crash read as a hang where core dumps are slow** (2026-12-21, two verdicts of #1589). `0x0895C394` indexes a two-float local
+  with the drivetrain's axle byte, unchecked; the original reads its own stack for a byte above 1, a host array faults (SIGBUS). On the
+  tower `systemd-coredump` took over 3 s to write the dump, the dead child's pipe stayed open meanwhile, and the timeout counted a hang;
+  on the desktop the same case was "ended without a report", so it did not reproduce. The pair now lives in the guest frame at its
+  original offset (compared in 8 scenes, all equal), the children do not dump core (`PR_SET_DUMPABLE`), and a crash is reported as
+  one: in the decompiled run it is a mismatch, and the function's other cases still run. **A local array indexed by a guest value
+  belongs in the guest frame.**
 - **Most "hangs" the timeout found were real bugs, not slowness** (2026-12-21, found by the merged all-function run). The old harness
   killed the whole child after 10 s and kept the tally, so a body that loops forever on one case passed as "compared 1, equal 1":
   - 08968770: the loop re-called `0x08965BCC` with the original a0 instead of the previous answer (`addu $a0,$v0,$zero`).

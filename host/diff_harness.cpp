@@ -17,6 +17,9 @@
 #include <sstream>
 #include <poll.h>
 #include <csignal>
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
 #include <sys/wait.h>
 #include <unistd.h>
 #include <algorithm>
@@ -88,10 +91,12 @@ void send_progress(const std::string &text) {
 // GT_SYNTH_FAULT=0xADDR:orig|dec:ORDINAL makes that case's original (or decompiled) run spin forever: the test of the timeout
 // (tools/synth_hang_check.sh), never set in a real gate run. 0xADDR:slow:ORDINAL makes the original take 0.4 s and the decompiled run
 // 4 s (longer than GT_SYNTH_CASE_SECONDS, within 20 x the original's time) and both finish: a slow body is not a hang.
+// 0xADDR:crash:ORDINAL kills the child with SIGBUS in the decompiled run, as a host array read outside its bounds does.
 struct SynthFault {
     std::uint32_t address{};
     bool decompiled{};
     bool slow{};
+    bool crash{};
     unsigned ordinal{};
     bool active{};
 };
@@ -105,6 +110,7 @@ const SynthFault &synth_fault() {
             f.address = static_cast<std::uint32_t>(address);
             f.decompiled = std::string(side) == "dec";
             f.slow = std::string(side) == "slow";
+            f.crash = std::string(side) == "crash";
             f.ordinal = static_cast<unsigned>(ordinal);
             f.active = true;
         }
@@ -119,7 +125,11 @@ void spin_if_faulted(std::uint32_t address, bool decompiled) {
         nanosleep(&length, nullptr);
         return;
     }
-    if (g_synthetic_call && fault.active && !fault.slow && fault.address == address && fault.decompiled == decompiled && fault.ordinal == g_case_ordinal)
+    if (g_synthetic_call && fault.active && fault.crash && decompiled && fault.address == address && fault.ordinal == g_case_ordinal) {
+        std::signal(SIGBUS, SIG_DFL);  // the page tracker's handler would return from a raised signal
+        std::raise(SIGBUS);
+    }
+    if (g_synthetic_call && fault.active && !fault.slow && !fault.crash && fault.address == address && fault.decompiled == decompiled && fault.ordinal == g_case_ordinal)
         for (volatile unsigned long spin = 0;; spin = spin + 1u) {}
 }
 constexpr std::uint64_t kMaxSteps = 1'000'000u;
@@ -1167,6 +1177,10 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
         const pid_t pid = fork();
         if (pid == 0) {  // the child: this function's cases, its counters to the pipe, then _exit (no parent cleanup)
             close(pipe_fds[0]);
+#ifdef __linux__
+            // No core dump: writing one keeps the crashed child's pipe open for seconds, and the parent reads that as a hang.
+            prctl(PR_SET_DUMPABLE, 0);
+#endif
             g_mismatch_cases.clear();
             const Entry base = entry;  // earlier segments' tally is in the parent's entry: this child reports its own deltas
             g_progress_fd = progress_enabled ? pipe_fds[1] : -1;
@@ -1359,7 +1373,10 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
         Progress progress;
         const std::string output = strip_progress(child.output, progress);
         const unsigned total = total_ordinals(address);
-        if (kill_kind == Kill::Case && progress.in_flight) {
+        // A child that died of a signal in the middle of a case is handled like one stopped there: its tally up to that case is
+        // kept, the case is counted by the side that was running, and the rest of the cases still run.
+        const bool crashed = !killed && WIFSIGNALED(status);
+        if ((kill_kind == Kill::Case || crashed) && progress.in_flight) {
             entry.compared += progress.compared;
             entry.equal += progress.equal;
             entry.mismatched += progress.mismatched;
@@ -1378,7 +1395,9 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                 ++entry.mismatched;
                 ++entry.hung_decompiled;
                 if (progress.ordinal >= total - v2_cases) ++entry.v2_compared;
-                if (entry.first_mismatch.empty())
+                if (entry.first_mismatch.empty() && crashed)
+                    entry.first_mismatch = "decompiled run crashed (signal " + std::to_string(WTERMSIG(status)) + ") where the original returned (case " + ordinal_text + ")";
+                else if (entry.first_mismatch.empty())
                     entry.first_mismatch = "decompiled run hung where the original returned (case " + ordinal_text + ", the original took " +
                                            std::to_string(child.original_seconds) + " s, the decompiled run was stopped after " +
                                            std::to_string(std::min(kMaxCaseSeconds, std::max(case_seconds, kSlowFactor * child.original_seconds))) + " s)";
@@ -1387,7 +1406,9 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             } else {
                 ++entry.skipped;
                 ++entry.hung_original;
-                if (entry.first_skip.empty()) entry.first_skip = "original hung (case " + ordinal_text + ")";
+                if (entry.first_skip.empty())
+                    entry.first_skip = crashed ? "original crashed (signal " + std::to_string(WTERMSIG(status)) + ", case " + ordinal_text + ")"
+                                               : "original hung (case " + ordinal_text + ")";
             }
             const unsigned next = progress.ordinal + 1u;
             if (next < total) {
@@ -1397,8 +1418,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                 } else {
                     entry.skipped += total - next;
                     entry.calls += total - next;
-                    if (entry.first_skip.empty() || entry.first_skip.rfind("original hung", 0) == 0)
-                        entry.first_skip = "synthetic: more than " + std::to_string(child.resumes + 1u) + " cases hung (" + std::to_string(static_cast<int>(entry.hang_seconds)) + " s), the remaining " +
+                    if (entry.first_skip.empty() || entry.first_skip.rfind("original hung", 0) == 0 || entry.first_skip.rfind("original crashed", 0) == 0)
+                        entry.first_skip = "synthetic: more than " + std::to_string(child.resumes + 1u) + " cases hung or crashed (" + std::to_string(static_cast<int>(entry.hang_seconds)) + " s), the remaining " +
                                            std::to_string(total - next) + " were not run";
                 }
             }
