@@ -2,6 +2,7 @@
 // recompiled originals inside gt_native. Design: docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md
 #pragma once
 
+#include "import_lists.hpp"
 #include "psprecomp/runtime.hpp"
 
 #include <cstdint>
@@ -24,6 +25,8 @@ bool parse_decomp_mode(std::string_view text, DecompMode &mode);
 // - recordable: it never switches threads; it runs once, in the original's run, and its effect
 //   (registers, guest RAM, kernel replay state) is recorded and applied in the decompiled run, which must
 //   make the same calls with the same arguments (`arg_mask`) (host/import_replay.hpp).
+// - scripted: only in a synthetic case: its HLE never runs; the harness records the call and its read bytes in the original's
+//   run, answers it from the table (host/import_lists.hpp) and replays the answer in the decompiled run.
 // - neither: the run stops before it and the case is not comparable.
 struct ImportStub {
     std::uint32_t address{};
@@ -31,6 +34,8 @@ struct ImportStub {
     bool replay_safe{};
     bool recordable{};
     std::uint8_t arg_mask{};  // argument registers it reads: bit i = a0-a3, t0-t3
+    const ScriptedImport *scripted{nullptr};  // set for a scripted import (its table entry)
+    const ScriptedFallback *scripted_fallback{nullptr};  // set for a recordable import a case scripts when it would block
 };
 void set_imports(std::vector<ImportStub> stubs);
 

@@ -112,6 +112,7 @@ std::vector<ScenePoke> scene_pokes(std::uint32_t function, unsigned index) {
     if ((index & 1u) == 0u) return {};
     switch (function) {
     case 0x08945F6Cu: return {{0x08CF2F08u, 1u}};  // the flag func_0894CCB8 reads: set, so the body's mask-4 branch is taken
+    case 0x08AEED10u: return {{0x08D41FD4u, 8u}};  // the length of the record ring at 0x08D41AD0 + 0x500: zero makes the original `break` (div by zero)
     default: return {};
     }
 }
@@ -230,6 +231,7 @@ std::string format_recipe(std::uint32_t function, const Recipe &recipe) {
         case MutationKind::Word: std::snprintf(where, sizeof where, " word:0x%X=", m.where); text += where + format_value(m.value); break;
         case MutationKind::Block: std::snprintf(where, sizeof where, " block:%u=%u", m.where, m.value.number); text += where; break;
         case MutationKind::Global: std::snprintf(where, sizeof where, " global:0x%08X=", m.where); text += where + format_value(m.value); break;
+        case MutationKind::Reply: std::snprintf(where, sizeof where, " reply:%u=", m.where); text += where + format_value(m.value); break;
         }
     }
     return text;
@@ -282,6 +284,9 @@ bool parse_recipe(const std::string &line, std::uint32_t &function, Recipe &reci
                     ++globals;
                 }
             if (globals >= 4u) return false;
+        } else if (kind == "reply") {
+            m.kind = MutationKind::Reply;
+            if (!parse_value(rhs, m.value) || m.value.kind != ValueKind::Imm) return false;
         } else {
             return false;
         }
@@ -302,6 +307,9 @@ SynthInputs make_recipe_case(std::uint32_t function, const Recipe &recipe, const
             break;
         case MutationKind::Word:
             if (m.where / 4u < inputs.arena.size()) inputs.arena[m.where / 4u] = resolve(m.value, function, layout);
+            break;
+        case MutationKind::Reply:
+            inputs.replies[m.where] = m.value.number;
             break;
         case MutationKind::Block: {
             Random random{static_cast<std::uint64_t>(m.value.number) * 0x2545F4914F6CDD1Dull ^ m.where};

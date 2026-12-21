@@ -44,6 +44,7 @@ struct SynthInputs {
     std::array<std::uint32_t, 8> gpr{};   // a0-a3, t0-t3
     std::array<std::uint32_t, 8> fpr{};   // f12-f19 (bits)
     std::vector<std::uint32_t> arena;     // arena_bytes / 4 words, written at arena_base
+    std::map<std::uint32_t, std::uint32_t> replies;  // scripted-import replies by call number (recipe `reply:`)
     std::vector<ScenePoke> pokes;         // global holders a v2 shape sets (empty for v1 cases and shapes without globals)
 };
 
@@ -52,9 +53,12 @@ struct SynthInputs {
 std::vector<ScenePoke> scene_pokes(std::uint32_t function, unsigned index);
 
 // Recipes (spec 2026-11-11-coverage-guided-synthetic-inputs-design.md): a generated case (index, seed) plus mutations, as one text line
-// `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:INDEX=SEED]...` with V = imm:N | arena:OFFSET | live:K | class:K. Values are
+// `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:INDEX=SEED] [reply:K=imm:V]...` with V = imm:N | arena:OFFSET | live:K | class:K. Values are
 // arena-relative or indices, never absolute addresses, so a recipe replays in any scene (the arena sits below the thread's stack).
-enum class MutationKind { Reg, Word, Block, Global };  // Global: `where` is a .data/.bss address, poked before both runs of the case
+// Global: `where` is a .data/.bss address, poked before both runs of the case.
+// Reply: `reply:K=imm:V` (spec 2026-12-21-synth-blocking-imports-design.md): the K-th scripted import call of the case (counted from 0)
+// answers V in v0, instead of its table's reply. Hand-written; the coverage search does not draw it.
+enum class MutationKind { Reg, Word, Block, Reply, Global };
 enum class ValueKind { Imm, Arena, Live, Class };
 struct MutationValue {
     ValueKind kind{ValueKind::Imm};

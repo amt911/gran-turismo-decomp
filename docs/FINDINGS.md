@@ -4114,6 +4114,33 @@ Two more notes:
 
 Found: 2026-12-19 · main session, RAM dump of the dealer scene, batch b49
 
+## Scripted imports in synthetic cases: what a blocking import costs the gate, and what it can and cannot prove
+
+A function whose original reaches `sceKernelDelayThread`, a held semaphore or a refused signal cannot be compared by the synthetic gate: the
+kernel refuses the call (`break_kernel_isolation`) and the case ends `not comparable`. Since this change, only inside a synthetic case
+(`g_synth_mode && g_synthetic_call`, off with `GT_SYNTH_SCRIPTED=off`) the harness answers such an import itself
+(spec `2026-12-21-synth-blocking-imports-design.md`):
+
+- `scripted_nids()` (host/import_lists.hpp): DelayThread(CB), sceIoWrite, sceIoRead. Registers in the mask, the bytes behind pointer
+  arguments (4 KiB kept, FNV-1a digest of up to 1 MiB, longer ranges make the original "fault" = not comparable) and the order of the calls are
+  compared; the reply is the table's or a recipe's `reply:K=imm:V`.
+- `scripted_fallback_nids()`: sceKernelWaitSema(CB) and SignalSema stay recordable (a satisfiable call still runs the HLE); when the kernel
+  refuses one *for blocking* (`semaphore wait would block`, `semaphore signal would wake or preempt`, both refused before any state changes), the harness clears the
+  break (`clear_kernel_isolation_break`) and answers it. LwMutex contention was not scripted: its lock/unlock are replay-safe (run for real in both runs), so
+  mixing real and scripted use of one mutex is the unsound case the spec warned about.
+- Report: `[decomp]   scripted imports: N calls in M cases (equal E)`; `tools.decomp_gate` prints the functions whose every equal case used one
+  (`scripted_only`), and `config/scripted.txt` + `tools.progress` count them as a separate, weaker tier ("the reply is ours: the code ran past a wait
+  the original would have blocked on").
+- What the pilots show: **a scripted import proves the function's own calls, not its callees'.** `func_08B10EF0` tail-jumps to original guest code that
+  reaches the DelayThread; the decompiled body can only drop or add that jump, and the gate catches both, but a changed delay argument lives in guest code
+  that runs identically in both runs. `func_08AEED10` calls the semaphore imports itself, so reordering, repeating, dropping or changing their arguments is
+  a mismatch (CTest `import_replay`, and the sabotage runs in the PR).
+- A function can also be unreachable for an unrelated reason: `func_08AEED10`'s record ring has length 0 in every scene (no route initialises it), so the
+  original hit `break 0, 7` (a divide by zero) and the runtime stopped. `scene_pokes` now sets the length for its odd cases and
+  `config/synth_shapes.txt` points the ring word at an arena slot: weaker evidence again, and written next to the shape.
+
+Found: 2026-12-21 · synthetic blocking imports pilot
+
 ## Synthetic gate: per-case timeout, `global:` recipes, alloca frames, and the frame_audit blind spot
 
 - **A hang is a mismatch, not "not comparable".** Each case has a time limit (`GT_SYNTH_CASE_SECONDS`, default 3). When the
@@ -4134,4 +4161,31 @@ Found: 2026-12-19 · main session, RAM dump of the dealer scene, batch b49
 - **frame_audit was vacuous for structured bodies.** Its regex wanted `psprecomp::` qualifiers and everything on one line, so
   multi-line `GuestFrame frame(ctx, N);` bodies were never checked. Fixed; 30 pre-existing hits appeared and need triage.
 
+- **The timeout is relative for the decompiled run.** The original's run is held to `GT_SYNTH_CASE_SECONDS` (3 s). The decompiled
+  run starts its own clock when the original returns and may take `max(3 s, 50 x the original's time on that case)`, at most 60 s;
+  the 10 s segment limit does not cut it while it is inside that allowance. A slow body that finishes is equal (`synth_hang_check.sh`
+  case d: original 0.2 s, decompiled 4 s). The mismatch text says how long the original took and when the run was stopped.
+- **Most "hangs" the timeout found were real bugs, not slowness** (2026-12-21, found by the merged all-function run). The old harness
+  killed the whole child after 10 s and kept the tally, so a body that loops forever on one case passed as "compared 1, equal 1":
+  - 08968770: the loop re-called `0x08965BCC` with the original a0 instead of the previous answer (`addu $a0,$v0,$zero`).
+  - 08907E44: the backward walk tested and stored `a0<<4` instead of the cell pointer (fault at 0x34), and the forward walk
+    never refreshed `a1 = s2 + a2` (`addu` in the delay slot of the exit branch), so it spun.
+  - 0885BF5C: `0x0885E4DC` takes a1 = the index (`addu $a1,$s1,$zero` in the `bnez` delay slot); without it the loop ran forever.
+  `GT_SYNTH_CASE_SECONDS=30` "fixing" 08968770 was the 10 s segment limit ending the child and keeping its first case.
+
 Found: 2026-12-21 · synth-small-gate-features
+
+## `tools.eh_audit`: 584 of the 648 judged decompiled functions with an FDE do not lay out the frame the unwinder reads (2026-12-21)
+
+`.eh_frame` has 774 FDEs; 726 of the registered decompiled functions have one (the spec's "89" was an early estimate). The audit
+(`python -m tools.eh_audit`, ~1 s) judges the 648 with a `func_ADDR` body and an sp-based frame and reports 1816 findings in
+584 of them: the frame size always agrees (0 `frame-size`), but 1592 saved-register slots (`ra`, `s0-s7`, `fp`) are never
+written (`unsaved`) and 224 bodies have no `GuestFrame` (`no-frame`). Structured rewrites keep registers in C locals, which is
+fine for the gate (it ignores the stack below the entry sp) and wrong for an unwinder. 341 of these functions reach the throw
+routine `0x08B62498` through direct calls. Notes:
+- The CFI slots agree with the prologue stores in the asm (`sw $s0, N($sp)`): 722 of 753 checked FDEs match a plain scan; the rest
+  are scan artifacts (the same register stored twice), not parser errors.
+- The call graph is direct `jal`/`j` only: a virtual call (`jalr`) that throws is not seen, so "not in a throw path" is a lower bound.
+- The FDE start is an ELF vaddr already (absptr encoding, `.rel.eh_frame` is applied by the loader): runtime = start + `0x08804000`.
+
+Found: 2026-12-21 · stage 0 of `docs/superpowers/specs/2026-12-21-synth-exceptions-design.md`

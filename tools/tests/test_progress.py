@@ -1,4 +1,5 @@
 from pathlib import Path
+from tools import progress
 
 import pytest
 
@@ -218,3 +219,14 @@ def test_progress_reports_fuzzed_apart(tmp_path: Path):
     lines = report({0x28: 132, 0x331F60: 120}, {0x28: "game"}, None, fuzzed=load_proven(path))
     assert "verified by fuzzing: 1 (not proofs)" in lines
     assert not any(line.startswith("verified by proof") for line in lines)
+
+
+def test_progress_reports_scripted_imports_apart(tmp_path: Path):
+    path = tmp_path / "scripted.txt"
+    path.write_text("# comment\n08B10EF0\tDelayThread tail\n")
+    scripted = progress.load_scripted(path)
+    assert scripted == {0x08B10EF0 - progress.LOAD_BASE: "DelayThread tail"}
+    done = {0x28: "game", 0x331F60: "game"}
+    lines = progress.report({0x28: 132, 0x331F60: 120}, done, None, scripted={0x28: "x", 0x999: "not decompiled"})
+    assert "verified through scripted imports: 1 (weaker tier)" in lines
+    assert not any("scripted" in line for line in progress.report({0x28: 132}, {0x28: "game"}, None))

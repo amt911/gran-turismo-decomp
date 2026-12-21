@@ -1,7 +1,8 @@
 """The synthetic-case corpus (docs/superpowers/specs/2026-11-11-coverage-guided-synthetic-inputs-design.md).
 
-One recipe per line, as host/synth_case.cpp's `format_recipe` writes it: `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:I=SEED] [global:0xADDR=V]`
-(a global word in .data/.bss set before both runs and restored after: once per address, at most 4; spec 2026-12-21-synth-small-gate-features-design.md) with V = imm:N | arena:OFFSET (any byte offset: a byte or halfword pointer is fine; word OFFSETs are 4-aligned) | live:K | class:K. A recipe holds no game bytes: values are small constants, arena-relative
+One recipe per line, as host/synth_case.cpp's `format_recipe` writes it: `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:I=SEED] [reply:K=imm:V] [global:0xADDR=V]`
+(a global word in .data/.bss set before both runs and restored after: once per address, at most 4; spec 2026-12-21-synth-small-gate-features-design.md)
+with V = imm:N | arena:OFFSET (any byte offset: a byte or halfword pointer is fine; word OFFSETs are 4-aligned) | live:K | class:K. A recipe holds no game bytes: values are small constants, arena-relative
 offsets or indices. Files: config/synth_corpus/<ADDRESS>.txt, first line `# layout N`, optional second `# generator N` (the case generator, default 1; spec 2026-11-19) (the arena layout the recipes assume; a
 file of another layout is skipped by the reader here and by the host).
 
@@ -22,7 +23,7 @@ MAX_GLOBALS = 4  # `global:0xADDR=V` mutations per recipe
 
 _NUMBER = r"(?:0[xX][0-9A-Fa-f]{1,8}|\d{1,10})"
 _VALUE = rf"(?:imm:{_NUMBER}|arena:{_NUMBER}|live:{_NUMBER}|class:{_NUMBER})"
-_MUTATION = rf"(?:reg:[0-7]={_VALUE}|word:{_NUMBER}={_VALUE}|global:{_NUMBER}={_VALUE}|block:{_NUMBER}={_NUMBER})"
+_MUTATION = rf"(?:reg:[0-7]={_VALUE}|word:{_NUMBER}={_VALUE}|global:{_NUMBER}={_VALUE}|block:{_NUMBER}={_NUMBER}|reply:{_NUMBER}=imm:{_NUMBER})"  # reply:K=imm:V scripts the K-th blocking import of the case (spec 2026-12-21-synth-blocking-imports-design.md)
 _RECIPE = re.compile(rf"^[0-9A-F]{{8}} \d+ \d+(?: {_MUTATION})*$")
 _CORPUS_LINE = re.compile(r"^\[corpus\] (.+)$", re.MULTILINE)
 

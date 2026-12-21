@@ -17,6 +17,7 @@ struct ChildReport {
     bool v2_lost{};         // killed (or cut) after [v1-end] without a [v2] line
     unsigned compared{}, equal{}, mismatched{}, skipped{}, informative{};
     unsigned v2_compared{}, v2_equal{};  // of the totals above
+    unsigned scripted_calls{}, scripted_cases{}, scripted_equal{};  // `[scripted] CALLS CASES EQUAL` (spec 2026-12-21-synth-blocking-imports-design.md)
     std::string first_mismatch, first_skip;
     std::vector<std::string> other_lines;  // mismatch case lines and [corpus] lines, as sent
 };

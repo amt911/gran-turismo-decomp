@@ -116,3 +116,12 @@ def test_merge_keeps_two_recipes_that_differ_only_in_a_global():
 def test_a_global_recipe_survives_the_corpus_round_trip(tmp_path):
     sc.write_corpus(tmp_path, [GLOBAL, "0883976C 4 7"])
     assert sc.read_corpus(tmp_path) == [GLOBAL, "0883976C 4 7"]
+
+
+def test_reply_mutation_is_valid_and_survives_a_merge(tmp_path):
+    line = "08810010 3 1 reply:0=imm:0x80010001 reply:1=imm:0"
+    assert sc.valid_recipe(line)
+    assert not sc.valid_recipe("08810010 3 1 reply:0=arena:4")  # a reply is an immediate
+    assert not sc.valid_recipe("08810010 3 1 reply:0=imm:0x1FFFFFFFF")
+    sc.write_corpus(tmp_path, sc.merge([], [line]))
+    assert sc.read_corpus(tmp_path) == [line]

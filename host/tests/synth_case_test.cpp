@@ -150,6 +150,18 @@ int main() {
         check(!gt::parse_recipe("08810010 12 3 reg:9=imm:1", function, parsed), "register index 8 and up is rejected");
         check(!gt::parse_recipe("08810010 12 3 word:0x3=imm:1", function, parsed), "an unaligned word offset is rejected");
         check(!gt::parse_recipe("08810010 12 3 bogus:1=imm:1", function, parsed), "unknown mutation kind is rejected");
+        {   // reply:K=imm:V (spec 2026-12-21-synth-blocking-imports-design.md): the K-th scripted call answers V
+            gt::Recipe replied;
+            std::uint32_t reply_function = 0u;
+            const std::string reply_text = "08810010 12 3 reply:0=imm:0x80010001 reply:2=imm:0x7";
+            check(gt::parse_recipe(reply_text, reply_function, replied) && gt::format_recipe(reply_function, replied) == reply_text,
+                  "reply: round trips");
+            check(!gt::parse_recipe("08810010 12 3 reply:0=arena:4", reply_function, replied), "a reply must be an immediate");
+            const gt::SynthInputs with = gt::make_recipe_case(0x08810010u, replied, rl);
+            const gt::SynthInputs without = gt::make_synth_case(0x08810010u, 12u, 3u, rl);
+            check(with.replies.size() == 2u && with.replies.at(0u) == 0x80010001u && with.replies.at(2u) == 7u, "replies reach the inputs");
+            check(with.gpr == without.gpr && with.arena == without.arena && without.replies.empty(), "a reply changes no register or arena word");
+        }
         {
             // An arena value may be unaligned: a byte or halfword pointer into the arena (FINDINGS: unaligned arena values were
             // dropped without a message, so hand-written cases for halfword scans never ran). Word offsets stay aligned.
@@ -516,6 +528,11 @@ int main() {
         const std::string v1 = "8 8 0 0 3\nfirst\nskip\n";
         const gt::ChildReport whole = gt::parse_child_report(v1 + "[v1-end]\n[v2] 5 5 0 3 1\n", false, true);
         check(whole.ok && !whole.v2_lost && whole.compared == 13u && whole.equal == 13u && whole.v2_compared == 5u && whole.informative == 4u, "v1 + v2 reports add up");
+        const gt::ChildReport scripted = gt::parse_child_report(v1 + "[v1-end]\n[v2] 5 5 0 3 1\n[scripted] 7 3 2\n", false, true);
+        check(scripted.scripted_calls == 7u && scripted.scripted_cases == 3u && scripted.scripted_equal == 2u && scripted.other_lines.empty(),
+              "[scripted] after the v2 block is parsed, not kept as a mismatch line");
+        const gt::ChildReport scripted_off = gt::parse_child_report(v1 + "[scripted] 4 1 1\n", false, false);
+        check(scripted_off.scripted_calls == 4u && scripted_off.other_lines.empty(), "[scripted] with v2 off is parsed too");
         const gt::ChildReport hung = gt::parse_child_report(v1 + "[v1-end]\n", true, true);
         check(hung.ok && hung.v2_lost && hung.compared == 8u && hung.equal == 8u && hung.v2_compared == 0u, "killed during v2: the v1 results are kept");
         const gt::ChildReport early = gt::parse_child_report("8 8 0 0", true, true);

@@ -915,3 +915,37 @@ def test_combine_sums_the_hung_cases():
     one = gate.parse_report(HUNG_REPORT)
     total = gate.combine([one, one])
     assert (total[0x08AD2204].hung_original, total[0x08AD2204].hung_decompiled) == (4, 2)
+
+
+SCRIPTED_REPORT = """\
+[decomp] gt::game::pilots::func_08B10EF0 @0x08B10EF0: compared 16, equal 16, mismatched 0, not comparable 0 (calls 16, cases that changed memory 0, nested in 0 equal / 0 mismatched cases)
+[decomp]   scripted imports: 16 calls in 16 cases (equal 16)
+[decomp] gt::game::pilots::func_08AEED10 @0x08AEED10: compared 5, equal 5, mismatched 0, not comparable 0 (calls 5, cases that changed memory 1, nested in 0 equal / 0 mismatched cases)
+[decomp]   scripted imports: 3 calls in 3 cases (equal 3)
+[decomp] gt::game::pilots::func_088D4C9C @0x088D4C9C: compared 4, equal 3, mismatched 1, not comparable 0 (calls 4, cases that changed memory 0, nested in 0 equal / 0 mismatched cases)
+[decomp]   scripted imports: 2 calls in 2 cases (equal 1)
+[decomp]   first mismatch: v0: original 1, decompiled 0
+"""
+
+
+def test_parse_report_reads_the_scripted_imports_line():
+    stats = gate.parse_report(SCRIPTED_REPORT)
+    assert (stats[0x08B10EF0].scripted_calls, stats[0x08B10EF0].scripted_cases, stats[0x08B10EF0].scripted_equal) == (16, 16, 16)
+    assert stats[0x08AEED10].scripted_equal == 3
+    assert stats[0x088D4C9C].first_mismatch.startswith("v0:")  # the line between does not hide the mismatch
+    assert gate.parse_report(REPORT)[0x0885BBBC].scripted_cases == 0  # an older report has none
+
+
+def test_scripted_only_is_the_weaker_tier():
+    stats = gate.parse_report(SCRIPTED_REPORT)
+    assert gate.scripted_only(stats[0x08B10EF0])
+    assert not gate.scripted_only(stats[0x08AEED10])  # 2 of its 5 equal cases never used a scripted import: a plain synthetic result
+    assert not gate.scripted_only(stats[0x088D4C9C])  # a mismatch is never verified
+    assert not gate.scripted_only(gate.Stats("x"))
+
+
+def test_combine_sums_the_scripted_counts_and_keeps_the_tier_honest():
+    plain = gate.parse_report(SCRIPTED_REPORT.replace("scripted imports: 16 calls in 16 cases (equal 16)", "scripted imports: 4 calls in 4 cases (equal 4)"))
+    total = gate.combine([gate.parse_report(SCRIPTED_REPORT), plain])
+    assert total[0x08B10EF0].scripted_calls == 20 and total[0x08B10EF0].scripted_equal == 20
+    assert total[0x08B10EF0].equal == 32 and not gate.scripted_only(total[0x08B10EF0])  # 12 equal cases used no scripted import
