@@ -4196,3 +4196,14 @@ routine `0x08B62498` through direct calls. Notes:
 - The FDE start is an ELF vaddr already (absptr encoding, `.rel.eh_frame` is applied by the loader): runtime = start + `0x08804000`.
 
 Found: 2026-12-21 · stage 0 of `docs/superpowers/specs/2026-12-21-synth-exceptions-design.md`
+
+## A real return address runs past itself in a generated unit (2026-12-21, exceptions spec stage 1)
+
+A generated unit (about 32 KiB of guest code) handles `jr $ra` itself: `local_pc = ra; goto LOCAL_DISPATCH`, and it only
+returns to the host loop when the target lies outside the unit. `call_guest` never sees this: its sentinel is in no unit. A
+call that sets `ra` to the real return address and waits for `ctx.pc == ra` (the spec's `call_guest_at`) therefore never
+stops when callee and call site share a unit: the callee returns into the **original** caller's code, which runs to its own
+epilogue. Measured against `libgt_generated.a`, leaf `0x08B54720` dispatched once: `ra` = sentinel or `0x08B624FC` (other
+unit) ends at `pc == ra`; `ra` = `0x08B544A4` (same unit) ends at the value popped from the stack, `sp` + 16. Of the 93
+`jal` sites of the spec's 22 throw-site functions, 20 (in 9 of them) are same-unit, among them `08B5AA30 -> 08B5B4F4`.
+The same applies through a callee that tail-jumps into the caller's unit.

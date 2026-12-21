@@ -5,6 +5,9 @@ work (1 = `2026-12-21-synth-blocking-imports-design.md`, 2 = `2026-12-21-synth-s
 already taken by the user: statically linked libstdc++/libsupc++/libc functions are decompilation targets like game code.
 This spec is allowed to conclude that part of it is too risky; it does.
 
+**2026-12-21, stopped before stage 1:** `call_guest_at` as designed below does not work when the callee returns inside its own
+generated unit (FINDINGS, "A real return address runs past itself"). Stages 1-2 are not implemented; a design change is needed.
+
 ## Intent and why
 
 About 32-37 of the 139 remaining functions are the C++ exception machinery or sit on it: throw helpers, the throw wrappers
