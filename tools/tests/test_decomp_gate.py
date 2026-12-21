@@ -895,6 +895,28 @@ def test_add_extra_routes_extends_the_fast_and_full_gates_once(tmp_path, monkeyp
     assert "challenge_pass" in gate.report_routes("full")
 
 
+HUNG_REPORT = (
+    "[decomp] ns::f @0x08AD2204: compared 7, equal 6, mismatched 1, not comparable 9 (calls 16, cases that changed memory 0, "
+    "nested in 0 equal / 0 mismatched cases)\n"
+    "[decomp]   hung cases: 3 (original 2, decompiled 1)\n"
+    "[decomp]   first mismatch: decompiled run hung where the original returned (case 3)\n"
+)
+
+
+def test_parse_report_reads_the_hung_cases_line():
+    stat = gate.parse_report(HUNG_REPORT)[0x08AD2204]
+    assert (stat.hung_original, stat.hung_decompiled) == (2, 1)
+    assert stat.first_mismatch.startswith("decompiled run hung")
+    older = gate.parse_report(REPORT)[0x0885BBBC]
+    assert (older.hung_original, older.hung_decompiled) == (0, 0)  # reports without the line
+
+
+def test_combine_sums_the_hung_cases():
+    one = gate.parse_report(HUNG_REPORT)
+    total = gate.combine([one, one])
+    assert (total[0x08AD2204].hung_original, total[0x08AD2204].hung_decompiled) == (4, 2)
+
+
 SCRIPTED_REPORT = """\
 [decomp] gt::game::pilots::func_08B10EF0 @0x08B10EF0: compared 16, equal 16, mismatched 0, not comparable 0 (calls 16, cases that changed memory 0, nested in 0 equal / 0 mismatched cases)
 [decomp]   scripted imports: 16 calls in 16 cases (equal 16)

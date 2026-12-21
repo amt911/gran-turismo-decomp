@@ -59,3 +59,110 @@ def test_main_reads_the_elf_and_fails_on_a_wrong_frame(tmp_path: Path, capsys):
     assert frame_audit.main([*args, str(bad)]) == 1
     out = capsys.readouterr().out
     assert "func_08804038" in out and "asm 0x20" in out and "body 0x8" in out
+
+
+# ---- multi-line bodies and run-time (alloca) frames (spec 2026-12-21-synth-small-gate-features-design.md B1)
+
+def addiu(rt: int, rs: int, imm: int) -> int:
+    return (0x09 << 26) | (rs << 21) | (rt << 16) | (imm & 0xFFFF)
+
+
+def ins_clear_low(rt: int, bits: int) -> int:  # ins rt, zero, 0, bits
+    return (0x1F << 26) | (rt << 16) | ((bits - 1) << 11) | 4
+
+
+def subu_sp(rt: int) -> int:  # subu sp, sp, rt
+    return (29 << 21) | (rt << 16) | (29 << 11) | 0x23
+
+
+V0, S1 = 2, 17
+ALLOCA_ORIGINAL = [addiu_sp(-0x30), addiu(V0, S1, 0x1E), ins_clear_low(V0, 4), subu_sp(V0), JR_RA, NOP]
+MULTILINE = (
+    "void func_{a:08X}(Runtime &rt, AllegrexContext &ctx) {{\n"
+    "    {frame}\n"
+    "    if (ctx.gpr[4] != 0u) {{\n        {allocas}\n    }}\n"
+    "}}\n"
+    "void func_08804999(Runtime &rt, AllegrexContext &ctx) {{\n    GuestFrame frame(ctx, 0x70u);\n}}\n")
+
+
+def multiline(frame: str, allocas: str = "") -> str:
+    return MULTILINE.format(a=0x08804028, frame=frame, allocas=allocas)
+
+
+def test_declared_frames_reads_multi_line_bodies_without_leaking_into_the_next_one():
+    source = multiline("GuestFrame frame(ctx, 0x30u);")
+    assert frame_audit.declared_frames(source) == {0x08804028: 0x30, 0x08804999: 0x70}
+    no_frame = "void func_08804028(Runtime &rt, AllegrexContext &ctx) {\n    ctx.gpr[2] = 0u;\n}\n" + body(0x08804040, 0x10)
+    assert frame_audit.declared_frames(no_frame) == {0x08804040: 0x10}
+
+
+def test_a_wrong_frame_size_in_a_multi_line_body_is_reported():
+    words = {0x08804028: [addiu_sp(-0x20), JR_RA, NOP]}
+    assert frame_audit.mismatches(frame_audit.declared_frames(multiline("GuestFrame frame(ctx, 0x30u);")),
+                                  words.get) == [(0x08804028, 0x20, 0x30)]
+
+
+def test_alloca_sites_reads_the_add_and_the_alignment_bits_before_each_subu_sp():
+    assert frame_audit.alloca_sites(ALLOCA_ORIGINAL) == [(0x1E, 4)]
+    assert frame_audit.alloca_sites([addiu_sp(-0x10), JR_RA, NOP]) == []
+    # a subu of the stack pointer whose subtrahend is built another way: a site with unknown ADD/BITS
+    assert frame_audit.alloca_sites([addiu_sp(-0x10), subu_sp(V0), JR_RA]) == [(None, None)]
+
+
+def test_a_fixed_frame_body_for_an_alloca_original_is_an_error():
+    words = {0x08804028: ALLOCA_ORIGINAL}
+    problems = frame_audit.alloca_problems(frame_audit.declared_bodies(multiline("GuestFrame frame(ctx, 0x30u);")), words.get)
+    assert [address for address, _ in problems] == [0x08804028]
+    assert "GuestVarFrame" in problems[0][1]
+
+
+def test_a_matching_var_frame_is_clean_and_a_wrong_add_or_bits_or_count_is_reported():
+    words = {0x08804028: ALLOCA_ORIGINAL}
+
+    def problems(allocas: str):
+        source = multiline("GuestVarFrame frame(ctx, 0x30u);", allocas)
+        return frame_audit.alloca_problems(frame_audit.declared_bodies(source), words.get)
+
+    assert problems("frame.alloca_bytes(size, 0x1Eu, 4u);") == []
+    assert problems("frame.alloca_bytes(size, 30u, 4);") == []
+    assert [a for a, _ in problems("frame.alloca_bytes(size, 0x1Fu, 4u);")] == [0x08804028]  # ADD off by one
+    assert [a for a, _ in problems("frame.alloca_bytes(size, 0x1Eu, 3u);")] == [0x08804028]  # alignment bits
+    assert [a for a, _ in problems("")] == [0x08804028]                                 # the alloca is missing
+    assert [a for a, _ in problems("frame.alloca_bytes(a, 0x1Eu, 4u); frame.alloca_bytes(b, 0x1Eu, 4u);")] == [0x08804028]  # one too many
+
+
+def test_a_var_frame_for_an_original_without_alloca_is_reported():
+    words = {0x08804028: [addiu_sp(-0x30), JR_RA, NOP]}
+    problems = frame_audit.alloca_problems(frame_audit.declared_bodies(multiline("GuestVarFrame frame(ctx, 0x30u);")), words.get)
+    assert [address for address, _ in problems] == [0x08804028]
+
+
+def test_var_frame_size_is_checked_like_a_fixed_frame():
+    source = multiline("GuestVarFrame frame(ctx, 0x40u);", "frame.alloca_bytes(size, 0x1Eu, 4u);")
+    assert frame_audit.declared_frames(source)[0x08804028] == 0x40
+    words = {0x08804028: ALLOCA_ORIGINAL}
+    assert frame_audit.mismatches(frame_audit.declared_frames(source), words.get) == [(0x08804028, 0x30, 0x40)]
+
+
+def test_main_reports_alloca_problems(tmp_path: Path, capsys):
+    text = pack(*ALLOCA_ORIGINAL)
+    elf = tmp_path / "EBOOT.elf"
+    elf.write_bytes(build_elf(text, b"", text_addr=0x28))
+    tsv = tmp_path / "functions.tsv"
+    tsv.write_text(f"28\t{len(ALLOCA_ORIGINAL) * 4}\n")
+    args = ["--elf", str(elf), "--functions-tsv", str(tsv)]
+    bad = tmp_path / "bad.cpp"
+    bad.write_text(multiline("GuestFrame frame(ctx, 0x30u);"))
+    assert frame_audit.main([*args, str(bad)]) == 1
+    assert "GuestVarFrame" in capsys.readouterr().out
+    good = tmp_path / "good.cpp"
+    good.write_text(multiline("GuestVarFrame frame(ctx, 0x30u);", "frame.alloca_bytes(size, 0x1Eu, 4u);").replace(
+        "void func_08804999", "static void unrelated"))
+    assert frame_audit.main([*args, str(good)]) == 0
+
+
+def test_a_body_that_moves_the_stack_pointer_itself_is_not_audited_for_allocas():
+    words = {0x08804028: ALLOCA_ORIGINAL}
+    own = multiline("GuestFrame frame(ctx, 0x30u); ctx.gpr[29] -= 0x20u;")
+    assert frame_audit.alloca_problems(frame_audit.declared_bodies(own), words.get) == []
+    assert frame_audit.alloca_problems(frame_audit.declared_bodies(multiline("GuestFrame frame(ctx, 0x30u);")), words.get) != []

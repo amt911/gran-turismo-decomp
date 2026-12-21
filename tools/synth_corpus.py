@@ -1,6 +1,7 @@
 """The synthetic-case corpus (docs/superpowers/specs/2026-11-11-coverage-guided-synthetic-inputs-design.md).
 
-One recipe per line, as host/synth_case.cpp's `format_recipe` writes it: `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:I=SEED] [reply:K=imm:V]`
+One recipe per line, as host/synth_case.cpp's `format_recipe` writes it: `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:I=SEED] [reply:K=imm:V] [global:0xADDR=V]`
+(a global word in .data/.bss set before both runs and restored after: once per address, at most 4; spec 2026-12-21-synth-small-gate-features-design.md)
 with V = imm:N | arena:OFFSET (any byte offset: a byte or halfword pointer is fine; word OFFSETs are 4-aligned) | live:K | class:K. A recipe holds no game bytes: values are small constants, arena-relative
 offsets or indices. Files: config/synth_corpus/<ADDRESS>.txt, first line `# layout N`, optional second `# generator N` (the case generator, default 1; spec 2026-11-19) (the arena layout the recipes assume; a
 file of another layout is skipped by the reader here and by the host).
@@ -18,10 +19,11 @@ from pathlib import Path
 LAYOUT_VERSION = 1  # arena 64 KiB, 1 KiB blocks (host/synth_case.cpp)
 GENERATOR_VERSION = 1  # the case generator the recipes' INDEX/SEED refer to: v1 (`# generator 1`, also when the line is missing); v2 recipes are written only once v2 cases are searched
 DEFAULT_CAP = 16  # recipes kept per function
+MAX_GLOBALS = 4  # `global:0xADDR=V` mutations per recipe
 
 _NUMBER = r"(?:0[xX][0-9A-Fa-f]{1,8}|\d{1,10})"
 _VALUE = rf"(?:imm:{_NUMBER}|arena:{_NUMBER}|live:{_NUMBER}|class:{_NUMBER})"
-_MUTATION = rf"(?:reg:[0-7]={_VALUE}|word:{_NUMBER}={_VALUE}|block:{_NUMBER}={_NUMBER}|reply:{_NUMBER}=imm:{_NUMBER})"  # reply:K=imm:V scripts the K-th blocking import of the case (spec 2026-12-21)
+_MUTATION = rf"(?:reg:[0-7]={_VALUE}|word:{_NUMBER}={_VALUE}|global:{_NUMBER}={_VALUE}|block:{_NUMBER}={_NUMBER}|reply:{_NUMBER}=imm:{_NUMBER})"  # reply:K=imm:V scripts the K-th blocking import of the case (spec 2026-12-21-synth-blocking-imports-design.md)
 _RECIPE = re.compile(rf"^[0-9A-F]{{8}} \d+ \d+(?: {_MUTATION})*$")
 _CORPUS_LINE = re.compile(r"^\[corpus\] (.+)$", re.MULTILINE)
 
@@ -33,13 +35,18 @@ def _number(text: str) -> int:
 def valid_recipe(line: str) -> bool:
     if not _RECIPE.match(line):
         return False
+    globals_seen: set[int] = set()
     for field in line.split()[3:]:
         kind, rest = field.split(":", 1)
         where, rhs = rest.split("=", 1)
         if _number(where) > 0xFFFFFFFF:
             return False
-        if kind == "word" and _number(where) % 4:
+        if kind in ("word", "global") and _number(where) % 4:
             return False
+        if kind == "global":  # one address once per recipe, at most 4 (host/synth_case.cpp parse_recipe)
+            if _number(where) in globals_seen or len(globals_seen) >= MAX_GLOBALS:
+                return False
+            globals_seen.add(_number(where))
         for number in re.findall(_NUMBER, rhs):
             if _number(number) > 0xFFFFFFFF:
                 return False
