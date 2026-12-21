@@ -1,6 +1,7 @@
 // Invariants of the harness's import lists (host/import_lists.hpp): a replay-safe import is never also recorded, the
 // imports that block or always switch threads are on neither list, and the ones batch 103 added are where their
 // evidence put them. Plain executable, run by CTest.
+#include <string_view>
 #include "import_lists.hpp"
 
 #include <array>
@@ -106,6 +107,13 @@ int main() {
         check(fallback.reason != nullptr && fallback.import.arg_mask == recordable.at(nid), "the fallback compares the arguments the record does");
     }
     check(gt::scripted_fallback_nids().contains(0x3F53E640u), "sceKernelSignalSema scripts itself when it would wake or preempt");
+    check(gt::scripted_fallback_nids().contains(0xF475845Du), "sceKernelStartThread scripts itself when it would preempt");
+    if (const auto it = gt::scripted_fallback_nids().find(0xF475845Du); it != gt::scripted_fallback_nids().end()) {
+        check(std::string_view(it->second.reason) == "start would preempt", "the reason is the kernel's text for a refused start");
+        check(it->second.import.arg_mask == 0x07u && it->second.import.read_count == 1u &&
+                  it->second.import.reads[0].pointer_reg == 2u && it->second.import.reads[0].length_reg == 1u,
+              "a refused start compares uid, size and pointer, and the argument block's bytes");
+    }
     check(gt::scripted_fallback_nids().contains(0x4E3A1105u), "sceKernelWaitSema scripts itself when it would block");
 
     if (failures != 0) return 1;
