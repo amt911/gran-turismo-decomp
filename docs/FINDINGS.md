@@ -4113,3 +4113,18 @@ Two more notes:
   GETTER. The dump is game data and stays out of the repo; so does the table built from it.
 
 Found: 2026-12-19 · main session, RAM dump of the dealer scene, batch b49
+
+## `tools.eh_audit`: 584 of the 648 judged decompiled functions with an FDE do not lay out the frame the unwinder reads (2026-12-21)
+
+`.eh_frame` has 774 FDEs; 726 of the registered decompiled functions have one (the spec's "89" was an early estimate). The audit
+(`python -m tools.eh_audit`, ~1 s) judges the 648 with a `func_ADDR` body and an sp-based frame and reports 1816 findings in
+584 of them: the frame size always agrees (0 `frame-size`), but 1592 saved-register slots (`ra`, `s0-s7`, `fp`) are never
+written (`unsaved`) and 224 bodies have no `GuestFrame` (`no-frame`). Structured rewrites keep registers in C locals, which is
+fine for the gate (it ignores the stack below the entry sp) and wrong for an unwinder. 341 of these functions reach the throw
+routine `0x08B62498` through direct calls. Notes:
+- The CFI slots agree with the prologue stores in the asm (`sw $s0, N($sp)`): 722 of 753 checked FDEs match a plain scan; the rest
+  are scan artifacts (the same register stored twice), not parser errors.
+- The call graph is direct `jal`/`j` only: a virtual call (`jalr`) that throws is not seen, so "not in a throw path" is a lower bound.
+- The FDE start is an ELF vaddr already (absptr encoding, `.rel.eh_frame` is applied by the loader): runtime = start + `0x08804000`.
+
+Found: 2026-12-21 · stage 0 of `docs/superpowers/specs/2026-12-21-synth-exceptions-design.md`
