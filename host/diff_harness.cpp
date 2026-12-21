@@ -1023,7 +1023,7 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                     if (line.rfind("# generator ", 0) == 0 && line != "# generator 1") other_generator = true;
                     std::uint32_t function = 0u;
                     Recipe recipe;
-                    if (!other_generator && parse_recipe(line, function, recipe)) corpus[function].push_back(recipe);
+                    if (!other_generator && parse_recipe(line, function, recipe, kDataSegmentBegin, kDataSegmentEnd)) corpus[function].push_back(recipe);
                 }
             }
             std::size_t total = 0u;
