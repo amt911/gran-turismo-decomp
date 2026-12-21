@@ -4540,3 +4540,17 @@
 # 0x08AEED10: `lw v1,0x500(s0)` (s0 = 0x08D41AD0) = the 32-byte record ring; `lw v1,0x504(s0)` = its length, which the original divides by (zero: `break 0,7`). No scene ever sets either, so the
 # ring word (0x08D41FD0) points at an arena slot of 8 records, and the length word (0x08D41FD4) is set to 8 by scene_pokes (host/synth_case.cpp, odd cases). Spec 2026-12-21-synth-blocking-imports-design.md (pilot).
 0x08AEED10 global:0x08D41FD0=struct:256
+# 0x08A4F784 .. 0x08B14188: functions behind imports the gate now scripts; offsets read from the asm by the drafts of
+# src/game/unsorted/walls_*.cpp. 08B14A18, 08AEC8C0, 08AEE144, 08ACDEF0, 08AED0AC and 08B2E620 also have hand-built cases (config/synth_corpus).
+0x08A4F784 reg:a0=struct:32 field:+0x8=ptr field:+0xC=ptr field:+0x10=int:0x40000..0x40010
+0x08B4665C reg:a0=struct:1024 field:+0x4=int:1..1
+0x08B14A18 reg:a1=struct:32 field:+0x10=ptr
+0x08A511E0 reg:a0=struct:64 field:+0x0=int:0..1 field:+0x1C=int:1..16
+0x08AEE144 reg:a0=struct:64
+0x08AEAD38 reg:a0=struct:64
+0x08B122C4 reg:a0=struct:64
+0x08ACDEF0 reg:a0=struct:1024 field:+0x308=int:0..0xFFFF
+0x08AED0AC reg:a1=struct:16 field:+0x0=ptr
+0x08B2E620 reg:a1=struct:32 field:+0xC=int:0..1
+0x08B13388 reg:a0=struct:1024 field:+0x218=int:0..4 field:+0x21C=int:0..64 field:+0x220=int:0..16 field:+0x224=int:4..256 field:+0x228=int:0..64
+0x08B14188 reg:a0=struct:768 field:+0x0=ptr field:+0x228=int:0..8 field:+0x254=int:0..4096 field:+0x27C=int:0..1
