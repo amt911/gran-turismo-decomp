@@ -17,6 +17,7 @@ void break_kernel_isolation(const char *reason) noexcept {
     g_kernel_isolation_reason = reason;
 }
 const char *kernel_isolation_reason() noexcept { return g_kernel_isolation_reason; }
+void clear_kernel_isolation_break() noexcept { g_kernel_isolation_broken = false; }
 bool kernel_isolation_broken() noexcept { return g_kernel_isolation_broken; }
 
 } // namespace gt
