@@ -72,6 +72,8 @@ void func_08B10EF0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 constexpr u32 kGlobal = 0x08D41AD0u;
+constexpr u32 kDivideByZeroBreak = 0x08AEEDC0u;
+constexpr u32 kBreakInstruction = 0x000001CDu;  // break 0, 7
 constexpr u32 kWaitSema = 0x08C7AA20u;    // import stub: sceKernelWaitSema(uid, count, timeout)
 constexpr u32 kSignalSema = 0x08C7AA08u;  // import stub: sceKernelSignalSema(uid, count)
 
@@ -86,7 +88,7 @@ void func_08AEED10(Runtime &rt, AllegrexContext &ctx) {
     const s32 next_index = static_cast<s32>(word(rt, kGlobal + 0x508u) + 1u);
     const s32 length = static_cast<s32>(word(rt, kGlobal + 0x504u));
     if (length == 0) {
-        rt.unsupported(0x08AEEDC0u, 0x000001CDu, "break 0, 7: divide by zero");
+        rt.unsupported(kDivideByZeroBreak, kBreakInstruction, "break 0, 7: divide by zero");
         return;
     }
     const u32 counter = word(rt, kGlobal + 0x510u) + 1u;
