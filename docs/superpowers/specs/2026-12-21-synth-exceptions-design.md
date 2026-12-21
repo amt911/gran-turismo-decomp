@@ -5,8 +5,7 @@ work (1 = `2026-12-21-synth-blocking-imports-design.md`, 2 = `2026-12-21-synth-s
 already taken by the user: statically linked libstdc++/libsupc++/libc functions are decompilation targets like game code.
 This spec is allowed to conclude that part of it is too risky; it does.
 
-**2026-12-21, stopped before stage 1:** `call_guest_at` as designed below does not work when the callee returns inside its own
-generated unit (FINDINGS, "A real return address runs past itself"). Stages 1-2 are not implemented; a design change is needed.
+**2026-12-22:** stage 2 and the narrowed stage 1 (see Decisions) are implemented; stage 1 as designed below is not.
 
 ## Intent and why
 
@@ -157,3 +156,17 @@ FDE) so that cases have a handler to be caught by. **Not recommended before stag
 - **The unwinder core (7 functions) is parked, not given up.** It stays recompiled for now. The goal is still 100 % with no emulation, so the README says "parked", not "permanent".
 - **Stage-2 evidence** (comparing at `_Unwind_RaiseException`) counts as a separate, weaker tier in the progress report.
 - **Stage 3 (catch sites, host-planted catch frame) waits** until the blocking-imports and small-gate-features specs are done.
+
+### Narrowed by Claude, 2026-12-22, to be reviewed by the user
+
+- **No `call_guest_at`.** Measured: a generated unit handles `jr $ra` with a local dispatch, so a real return address inside the
+  callee's own unit is never seen by the host loop and the callee runs on into the original caller's code (FINDINGS, "A real
+  return address runs past itself"). 20 of the 93 `jal` sites of the throw-site functions are same-unit.
+- **`gt::throw_call` instead,** only for the last call of a throw path, whose callee never returns (`__cxa_throw`): `ra` is the
+  address after the original's `jal`, the `GuestFrame` is released (sp stays lowered, the slots stay written) and control is
+  handed over like `tail_call`, so no host frame of the body is left when the unwinder lands.
+- **Every earlier call keeps `call_guest`'s sentinel.** An exception out of one of those callees does not get past the body,
+  the limit every decompiled frame already has (`tools.eh_audit`). The gate reports such a case as not comparable.
+- In scope: the four throw helpers and the ten 148-byte wrappers. Out: `__cxa_throw`, the terminate paths, the unwinder core,
+  stage 3. Stage 2 is as above, in `host/unwind_input.*` (a capture and a verdict of its own, not an `ImportRecord`).
+

@@ -206,6 +206,11 @@ never per function. Settings measured and decided by the user on 2026-10-12:
      function with an `.eh_frame` FDE whose `GuestFrame` size or saved-register stores (`ra`, `s0-s7`, `fp` at the CFI's
      slots) differ from what the guest unwinder reads. A lint, 1816 known findings at its introduction: a batch must add
      none for its own functions that reach the throw (`[reaches throw]`).
+  **Throwing functions** (exceptions spec, 2026-12-22): lay the frame out as the original (`put` every saved slot) and end with
+  `gt::throw_call(frame, ctx, 0x08B62498, RETURN_ADDRESS, {exception, type_info, destructor})`, never `call` + return. In
+  synthetic mode both runs stop at the unwinder's entry and the gate compares what it reads; a function verified only that
+  way is in the **unwinder-stop tier** (weaker: no landing is run), listed apart. The gate writes `recomp/analysis/eh_rows.tsv`;
+  `GT_SYNTH_UNWIND=off` turns the stop off. Calls before the throw stay ordinary ones.
   5b. **Call audit**: `.venv/bin/python -m tools.call_audit FILE.cpp` must report no new finding for the batch's
      functions. It flags a call that passes fewer argument registers than the original sets for a callee that reads
      them, and a read of v1 after a v0-only `call()`. Both are invisible to the gates: the callee runs on a copy of

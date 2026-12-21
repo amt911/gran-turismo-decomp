@@ -25,6 +25,10 @@ from pathlib import Path
 
 _FUNCTION = re.compile(r"^(?:\[\[maybe_unused\]\] )?void func_([0-9A-F]{8})\(", re.MULTILINE)
 _LITERAL = re.compile(r"\b0x([0-9A-Fa-f]+)u?\b")
+# gt::throw_call(frame, ctx, TARGET, RETURN_ADDRESS, ...): TARGET a literal or a `constexpr u32` name.
+_THROW = re.compile(r"\bthrow_call\(\s*\w+\s*,\s*ctx\s*,\s*(\w+)\s*,\s*0x([0-9A-Fa-f]+)u?\s*,")
+_CONSTANT = re.compile(r"\bconstexpr\s+(?:u32|std::uint32_t)\s+(\w+)\s*=\s*0x([0-9A-Fa-f]+)u?\s*;")
+_JAL = re.compile(r"^\s*([0-9A-F]{8}):\s+[0-9A-F]{8}\s+jal\s.*->\s*func_([0-9A-F]{8})")
 
 
 def strip_comments(text: str) -> str:
@@ -83,13 +87,37 @@ def pair_values(lines: Sequence[str]) -> set[int]:
     return values
 
 
+def throw_calls(source: str) -> dict[int, list[tuple[int | None, int]]]:
+    """Runtime address of each body -> (target, return address) of its `throw_call`s."""
+    constants = {name: int(value, 16) for name, value in _CONSTANT.findall(source)}
+    found: dict[int, list[tuple[int | None, int]]] = {}
+    starts = [(m.start(), int(m[1], 16)) for m in _FUNCTION.finditer(source)]
+    for start, address in starts:
+        end = source.find("\n}\n", start)
+        for target, returns in _THROW.findall(strip_comments(source[start:end if end >= 0 else len(source)])):
+            goes_to = int(target, 16) if target.startswith("0x") else constants.get(target)
+            found.setdefault(address, []).append((goes_to, int(returns, 16)))
+    return found
+
+
+def jal_returns(lines: Sequence[str]) -> set[tuple[int, int]]:
+    """(callee, return address) of every `jal`."""
+    return {(int(m[2], 16), int(m[1], 16) + 8) for line in lines if (m := _JAL.match(line))}
+
+
 def check(source: str, disassemble: Callable[[int], list[str]], allow: Mapping[int, set[int]] | None = None) -> list[tuple[int, int]]:
     """(function, literal) pairs whose literal is in no value of the function's disassembly."""
     missing = []
+    throws = throw_calls(source)
     for address, literals in sorted(function_literals(source).items()):
         lines = disassemble(address)
         known = disassembly_values(lines) | pair_values(lines) | (allow or {}).get(address, set())
-        missing.extend((address, value) for value in sorted(literals - known))
+        # a throw's return address is judged on its own: it must follow a `jal` to that very target
+        calls = jal_returns(lines)
+        wanted = throws.get(address, [])
+        returns = {value for _, value in wanted}
+        wrong = {value for target, value in wanted if (target, value) not in calls}
+        missing.extend((address, value) for value in sorted((literals - known - returns) | wrong))
     return missing
 
 

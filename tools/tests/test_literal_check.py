@@ -52,3 +52,28 @@ def test_a_one_line_wrapper_does_not_swallow_the_next_function():
 
 def test_a_bare_lui_is_a_float_constant():
     assert 0x3F800000 in literal_check.pair_values(["  08000010: 3C013F80  lui         $at, 0x3F80"])
+
+
+THROWING = """\
+constexpr u32 kThrow = 0x08B62498u;
+void func_08B5A960(Runtime &rt, AllegrexContext &ctx) {
+    throw_call(frame, ctx, kThrow, 0x08B5A994u, {exception, 0x08CDBE98u});
+}
+"""
+THROW_ASM = [
+    "  08B5A960: 27BDFFF0  addiu       $sp, $sp, -0x10",
+    "  08B5A984: 3C05004D  lui         $a1, 0x4D  [HI]",
+    "  08B5A988: 24A57E98  addiu       $a1, $a1, 0x7E98  [LO] = 0x08CDBE98",
+    "  08B5A98C: 0C0D7926  jal         func_35E498  -> func_08B62498",
+]
+
+
+def test_a_throw_calls_return_address_is_the_one_after_its_jal():
+    assert literal_check.check(THROWING, lambda address: THROW_ASM) == []
+
+
+def test_a_wrong_return_address_or_target_is_reported():
+    wrong = THROWING.replace("0x08B5A994u", "0x08B5A990u")
+    assert literal_check.check(wrong, lambda address: THROW_ASM) == [(0x08B5A960, 0x08B5A990)]
+    other = [*THROW_ASM[:-1], "  08B5A98C: 0C0D7926  jal         func_35DE98  -> func_08B61E98", "  x 0x08B62498"]
+    assert literal_check.check(THROWING, lambda address: other) == [(0x08B5A960, 0x08B5A994)]

@@ -4206,4 +4206,17 @@ stops when callee and call site share a unit: the callee returns into the **orig
 epilogue. Measured against `libgt_generated.a`, leaf `0x08B54720` dispatched once: `ra` = sentinel or `0x08B624FC` (other
 unit) ends at `pc == ra`; `ra` = `0x08B544A4` (same unit) ends at the value popped from the stack, `sp` + 16. Of the 93
 `jal` sites of the spec's 22 throw-site functions, 20 (in 9 of them) are same-unit, among them `08B5AA30 -> 08B5B4F4`.
-The same applies through a callee that tail-jumps into the caller's unit.
+The same applies through a callee that tail-jumps into the caller's unit. `gt::throw_call` avoids it: only the throw, which
+never returns, gets the real `ra`.
+
+## The stop at a throw: what made it work (2026-12-22)
+
+- `__cxa_throw` reaches `_Unwind_RaiseException` through a direct chained call inside the generated code, which the host loop
+  never sees. Registering a function at `0x08B758A4` disables chaining into its unit, so the call comes back to the loop.
+- A throw out of a nested `call_guest` would leave the loop waiting for its own sentinel: the stop is a C++ exception (not a
+  `std::exception`), like `GuestStopped`.
+- `GuestFrame` restores sp in its destructor, before a tail call's target runs: `__cxa_throw` would lay its frame over the
+  slots the unwinder reads. `throw_call` releases the frame.
+- A return address is just past its `jal`, which for a throw is often the next function's entry: look the FDE up at `ra - 1`.
+- `0x08B75B04` (rethrow) calls the unwinder from inside its own unit, so the hook does not see it: a rethrow is still not
+  comparable.
