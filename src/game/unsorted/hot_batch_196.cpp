@@ -1120,29 +1120,13 @@ void func_0893641C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = G[3];
 }
 void func_08939178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x90u);
-        G[16] = frame.at(0x40u);
-        G[6] = 1u;
-        G[4] = G[16];
-        call_here(rt, ctx, 0x08B10204u);
-        G[6] = frame.at(0u);
-        G[7] = frame.at(0x70u);
-        do {
-            for (u32 w = 0u; w < 0x10u; w += 4u) put(rt, G[6] + w, word(rt, G[16] + w));
-            G[16] += 0x10u;
-            G[6] += 0x10u;
-        } while (G[16] != G[7]);
-        G[2] = word(rt, G[16] + 8u);
-        G[3] = word(rt, G[16]);
-        G[4] = word(rt, G[16] + 4u);
-        put(rt, G[6] + 8u, G[2]);
-        put(rt, G[6], G[3]);
-        put(rt, G[6] + 4u, G[4]);
-        G[2] = word(rt, frame.at(0x20u));
-    }
-    G[16] = saved_s0;
+    GuestFrame frame(ctx, 0x90u);
+    const u32 record = frame.at(0x40u);
+    const u32 copy = frame.at(0u);
+    call_set(rt, ctx, 0x08B10204u, {record, ctx.gpr[5], 1u});
+    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, copy + offset, word(rt, record + offset));
+    ctx.gpr[3] = word(rt, record + 0x30u);
+    ctx.gpr[2] = word(rt, copy + 0x20u);
 }
 // Four channels of 0..255 values to floats: a0 = t0 * 0.01, a1 = t1 * 5 * 9.8, a2 = t2 * 0.01, a3 = t3 * 5 * 9.8.
 // The four inputs are masked to a byte first, as the asm does.

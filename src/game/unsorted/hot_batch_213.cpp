@@ -824,64 +824,34 @@ void func_088CA680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 64-bit sum of its result and the byte's product decides: if the pair is below the sum the result is (low - low) and
 // otherwise the difference is zero unless the low words also compare.
 void func_088DB208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    const std::uint32_t s2 = G[18];
-    const std::uint32_t s3 = G[19];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        G[3] = word(rt, G[4] + 0x130u);
-        G[18] = word(rt, G[3] + 0x38u);
-        G[19] = word(rt, G[3] + 0x3Cu);
-        G[2] = G[18] | G[19];
-        G[5] += G[4];
-        bool zero = true;
-        if (G[2] != 0u) {
-            G[3] = sext(load8(G[5] + 0x78u), 8);
-            G[2] = 0xFFFFFFFFu;
-            G[16] = G[3];
-            G[17] = sra(G[3], 31);
-            if (G[3] != G[2]) {
-                call_here(rt, ctx, 0x088D9C70u);
-                G[4] = 0x3E8u;
-                {
-                    const std::uint64_t product = static_cast<std::uint64_t>(G[16]) * G[4];
-                    ctx.lo = static_cast<std::uint32_t>(product);
-                    ctx.hi = static_cast<std::uint32_t>(product >> 32);
-                }
-                G[9] = G[3];
-                G[8] = G[2];
-                G[3] = ctx.hi;
-                G[2] = ctx.lo;
-                ctx.lo = G[3];
-                {
-                    const std::uint64_t sum = ((static_cast<std::uint64_t>(ctx.hi) << 32) | ctx.lo)
-                        + static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<std::int32_t>(G[4])) * static_cast<std::int32_t>(G[17]));
-                    ctx.lo = static_cast<std::uint32_t>(sum);
-                    ctx.hi = static_cast<std::uint32_t>(sum >> 32);
-                }
-                G[6] = G[18] + G[2];
-                G[4] = G[6] < G[18] ? 1u : 0u;
-                G[3] = ctx.lo;
-                G[7] = G[19] + G[3];
-                G[7] = G[4] + G[7];
-                G[2] = G[9] < G[7] ? 1u : 0u;
-                G[3] = G[6] - G[8];
-                if (G[2] != 0u) {
-                    zero = false;
-                } else if (G[9] == G[7]) {
-                    G[2] = G[8] < G[6] ? 1u : 0u;
-                    if (G[2] != 0u) zero = false;
-                }
-            }
+    GuestFrame frame(ctx, 0x20u);
+    const u32 self = ctx.gpr[4];
+    const u32 block = word(rt, self + 0x130u);
+    const u32 storedLow = word(rt, block + 0x38u);
+    const u32 storedHigh = word(rt, block + 0x3Cu);
+    const u32 entry = ctx.gpr[5] + self;
+    u32 difference = 0u;
+    if ((storedLow | storedHigh) != 0u) {
+        const u32 factor = sext(load8(entry + 0x78u), 8);
+        if (factor != 0xFFFFFFFFu) {
+            ctx.gpr[2] = 0xFFFFFFFFu;
+            ctx.gpr[3] = factor;
+            const u32 nowLow = call_set(rt, ctx, 0x088D9C70u, {self, entry});
+            const u32 nowHigh = ctx.gpr[3];
+            // factor (sign-extended to 64 bits) times 1000: multu, mtlo, madd.
+            const std::uint64_t product = static_cast<std::uint64_t>(factor) * 1000u;
+            const std::uint64_t upper = ((product >> 32) << 32 | (product >> 32))
+                + static_cast<std::uint64_t>(std::int64_t{1000} * (static_cast<s32>(factor) >> 31));
+            ctx.lo = static_cast<u32>(upper);
+            ctx.hi = static_cast<u32>(upper >> 32);
+            const u32 targetLow = storedLow + static_cast<u32>(product);
+            const u32 carry = targetLow < storedLow ? 1u : 0u;
+            const u32 targetHigh = storedHigh + ctx.lo + carry;
+            if (nowHigh < targetHigh || (nowHigh == targetHigh && nowLow < targetLow)) difference = targetLow - nowLow;
         }
-        if (zero) G[3] = 0u;
-        G[2] = G[3];
     }
-    G[16] = s0;
-    G[17] = s1;
-    G[18] = s2;
-    G[19] = s3;
+    ctx.gpr[2] = difference;
+    ctx.gpr[3] = difference;
 }
 // Asks 0x08B0979C for an object, then 0x08B099A4 for a count n (returned in v0). The object at self+0x538 gets its first
 // virtual (+0xA4) called on it; if that returns nonzero, self+0x560 is set to 0. Otherwise its virtual +0xB4 decides: nonzero
@@ -1458,52 +1428,28 @@ void func_08A4DDB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // caller, a2 = a2 of the caller), clear calls 0x08B35F60 and then 0x08A4E084 with its result as a2. Last 0x08A4E6F4 runs on the
 // object with a2 = the inverted flag and a1 = 0, then 0x08A4DF28 on the frame; v0 = the first call's result.
 void func_08A4E634(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    const std::uint32_t s2 = G[18];
-    const std::uint32_t s3 = G[19];
-    {
-        GuestFrame frame(ctx, 0x50u);
-        G[7] &= 0xFFu;
-        G[19] = G[7] ^ 1u;
-        G[17] = G[4];
-        G[4] = frame.at(0u);
-        G[18] = G[5];
-        G[5] = G[17];
-        G[16] = G[6];
-        G[6] = G[19];
-        call_here(rt, ctx, 0x08A4DEC8u);
-        G[2] = 0xFFFFFFFFu;
-        G[3] = word(rt, G[17] + 0x58u);
-        G[5] = G[18];
-        G[6] = G[16];
-        G[3] &= 0x1000u;
-        G[4] = frame.at(0u);
-        put(rt, G[17] + 0x70u, G[2]);
-        if (G[3] != 0u) {
-            call_here(rt, ctx, 0x08B36358u);
-            G[16] = G[2];
-        } else {
-            G[4] = G[18];
-            call_here(rt, ctx, 0x08B35F60u);
-            G[6] = G[2];
-            G[4] = frame.at(0u);
-            G[5] = G[18];
-            call_here(rt, ctx, 0x08A4E084u);
-            G[16] = G[2];
-        }
-        G[6] = G[19];
-        G[4] = G[17];
-        G[5] = 0u;
-        call_here(rt, ctx, 0x08A4E6F4u);
-        G[4] = frame.at(0u);
-        call_here(rt, ctx, 0x08A4DF28u);
-        G[2] = G[16];
+    GuestFrame frame(ctx, 0x50u);
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 extra = ctx.gpr[6];
+    const u32 flagByte = ctx.gpr[7] & 0xFFu;
+    const u32 inverted = flagByte ^ 1u;
+    const u32 scratch = frame.at(0u);
+    call_set(rt, ctx, 0x08A4DEC8u, {scratch, self, inverted, flagByte});
+    const u32 wide = word(rt, self + 0x58u) & 0x1000u;
+    ctx.gpr[2] = 0xFFFFFFFFu;
+    ctx.gpr[3] = wide;
+    put(rt, self + 0x70u, 0xFFFFFFFFu);
+    u32 result;
+    if (wide != 0u) {
+        result = call_set(rt, ctx, 0x08B36358u, {scratch, source, extra});
+    } else {
+        const u32 converted = call_set(rt, ctx, 0x08B35F60u, {source, source, extra});
+        result = call_set(rt, ctx, 0x08A4E084u, {scratch, source, converted});
     }
-    G[16] = s0;
-    G[17] = s1;
-    G[18] = s2;
-    G[19] = s3;
+    call_set(rt, ctx, 0x08A4E6F4u, {self, 0u, inverted});
+    call_set(rt, ctx, 0x08A4DF28u, {scratch});
+    ctx.gpr[2] = result;
 }
 // Sets the byte at self+0x5C to 1, then tears down the parts of the object: 0x08B28C74 on self+0x30, 0x08B2E224 and 0x08B2E28C
 // on the word at +0x2C, and 0x08B35254 on each nonzero word at +0x28, +0xC and +0x10. 0x08B344E0 runs on the 0x08CF6D34 string,

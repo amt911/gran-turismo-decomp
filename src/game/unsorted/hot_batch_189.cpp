@@ -1808,22 +1808,23 @@ void func_08ADEB40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // signed half at +0x14 equals a1 is handed to 0x08AE6DCC(node, a1), whose result is returned; otherwise v0 is the last link test.
 void func_08AE6E94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
-    G[3] = word(rt, G[4] + 4u);
-    G[2] = word(rt, G[3] + 8u);
-    if (static_cast<s32>(G[2]) < 0) G[3] = 0u;
-    G[4] = G[3];
-    while (G[3] != 0u) {
-        G[2] = signed_half(rt, G[4] + 0x14u);
-        if (G[2] == G[5]) {
-            call_here(rt, ctx, 0x08AE6DCCu);
-            break;
+    const u32 key = ctx.gpr[5];
+    u32 node = word(rt, ctx.gpr[4] + 4u);
+    u32 linkTest = word(rt, node + 8u);
+    if (static_cast<s32>(linkTest) < 0) node = 0u;
+    while (node != 0u) {
+        if (signed_half(rt, node + 0x14u) == key) {
+            ctx.gpr[2] = key;
+            ctx.gpr[3] = node;
+            call_set(rt, ctx, 0x08AE6DCCu, {node, key});
+            return;
         }
-        G[3] = word(rt, G[4] + 4u);
-        G[2] = word(rt, G[3] + 8u);
-        G[2] = static_cast<s32>(G[2]) < 0 ? 1u : 0u;
-        if (G[2] != 0u) G[3] = 0u;
-        G[4] = G[3];
+        node = word(rt, node + 4u);
+        linkTest = static_cast<s32>(word(rt, node + 8u)) < 0 ? 1u : 0u;
+        if (linkTest != 0u) node = 0u;
     }
+    ctx.gpr[2] = linkTest;
+    ctx.gpr[3] = node;
 }
 // 0x08AEFA5C (a0 = ?, f0 =): 0x08AEF8E4(a0, sp, sp + 4) fills two words; f0 is 0.0 unless it returned non-zero, in which case the signed half at
 // 0x08D41AD0 + 0x3A4 + 2 * ((first << 5) + second) (first = sp + 0, second = sp + 4) is converted to float and multiplied by the float at

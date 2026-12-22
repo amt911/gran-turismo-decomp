@@ -891,93 +891,50 @@ void func_08938770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Binary search over the count at word(word(object + 4) + 0x14): 0x089398DC(object, mid) gives the answer at mid, compared
 // with the key (a1). Returns the index whose answer equals the key, or -1 when none does.
 void func_08939920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    const std::uint32_t s2 = G[18];
-    const std::uint32_t s3 = G[19];
-    const std::uint32_t s4 = G[20];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const std::uint32_t object = G[4];
-        const std::uint32_t key = G[5];
-        G[20] = object;
-        G[2] = word(rt, object + 4u);
-        G[17] = word(rt, G[2] + 0x14u);
-        G[19] = key;
-        G[2] = 0xFFFFFFFFu;
-        if (static_cast<std::int32_t>(G[17]) > 0) {
-            G[18] = 0xFFFFFFFFu;
-            G[2] = G[18] + G[17];
-            for (;;) {
-                G[16] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1);
-                G[4] = object;
-                G[5] = G[16];
-                call_here(rt, ctx, 0x089398DCu);
-                G[3] = G[2] < G[19] ? 1u : 0u;
-                if (G[2] == G[19]) {
-                    G[2] = G[16];
-                    break;
-                }
-                if (G[3] == 0u) G[17] = G[16];
-                else G[18] = G[16];
-                const bool more = static_cast<std::int32_t>(G[18] + 1u) < static_cast<std::int32_t>(G[17]);
-                G[2] = G[18] + G[17];
-                if (!more) {
-                    G[2] = 0xFFFFFFFFu;
-                    break;
-                }
+    GuestFrame frame(ctx, 0x20u);
+    const u32 object = ctx.gpr[4];
+    const u32 key = ctx.gpr[5];
+    s32 high = static_cast<s32>(word(rt, word(rt, object + 4u) + 0x14u));
+    s32 low = -1;
+    u32 result = 0xFFFFFFFFu;
+    if (high > 0) {
+        do {
+            const u32 sum = static_cast<u32>(low) + static_cast<u32>(high);
+            const u32 middle = static_cast<u32>(static_cast<s32>(sum) >> 1);
+            ctx.gpr[2] = sum;
+            const u32 answer = call_set(rt, ctx, 0x089398DCu, {object, middle});
+            ctx.gpr[3] = answer < key ? 1u : 0u;
+            if (answer == key) {
+                result = middle;
+                break;
             }
-        }
+            if (answer < key) low = static_cast<s32>(middle);
+            else high = static_cast<s32>(middle);
+        } while (static_cast<s32>(static_cast<u32>(low) + 1u) < high);
     }
-    G[16] = s0;
-    G[17] = s1;
-    G[18] = s2;
-    G[19] = s3;
-    G[20] = s4;
+    ctx.gpr[2] = result;
 }
 // Calls 0x08939920(object, key) for the last index with that answer; then walks down from it: while 0x089398DC(object,
 // index - 1) equals the key, takes that index, at most once per index up to the found one. Returns the lowest index reached,
 // or -1 when 0x08939920 finds none.
 void func_089399B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    const std::uint32_t s2 = G[18];
-    const std::uint32_t s3 = G[19];
-    const std::uint32_t s4 = G[20];
-    const std::uint32_t s5 = G[21];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const std::uint32_t object = G[4];
-        const std::uint32_t key = G[5];
-        G[21] = object;
-        G[20] = key;
-        G[18] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08939920u);
-        G[3] = G[2];
-        G[2] = 0xFFFFFFFFu;
-        G[17] = 0u;
-        if (G[3] != G[2]) {
-            G[18] = G[3];
-            G[19] = G[3] + 1u;
-            for (;;) {
-                G[16] = G[18] - 1u;
-                G[4] = object;
-                G[5] = G[16];
-                call_here(rt, ctx, 0x089398DCu);
-                G[17] += 1u;
-                if (G[20] != G[2]) break;
-                if (G[19] == G[17]) break;
-                G[18] = G[16];
-            }
+    GuestFrame frame(ctx, 0x20u);
+    const u32 object = ctx.gpr[4];
+    const u32 key = ctx.gpr[5];
+    const u32 found = call_set(rt, ctx, 0x08939920u, {object, key});
+    ctx.gpr[3] = found;
+    u32 lowest = 0xFFFFFFFFu;
+    if (found != 0xFFFFFFFFu) {
+        lowest = found;
+        const u32 limit = found + 1u;
+        for (u32 steps = 1u;; ++steps) {
+            const u32 previous = lowest - 1u;
+            const u32 answer = call_set(rt, ctx, 0x089398DCu, {object, previous});
+            if (answer != key || steps == limit) break;
+            lowest = previous;
         }
-        G[2] = G[18];
     }
-    G[16] = s0;
-    G[17] = s1;
-    G[18] = s2;
-    G[19] = s3;
-    G[20] = s4;
-    G[21] = s5;
+    ctx.gpr[2] = lowest;
 }
 // Calls 0x08939F4C on the object, then 0x0893A174(object, key) for an index. When that index is not -1, calls 0x0893A3DC
 // (object, index), 0x08B79A88(value, that answer, word(object + 4)) and 0x0893A13C(object, index); then calls 0x08939F54

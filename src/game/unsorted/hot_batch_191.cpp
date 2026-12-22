@@ -1707,20 +1707,17 @@ void func_08AB370C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08ABD724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    call_here(rt, ctx, 0x08ABD78Cu);
-    G[16] = G[2];
-    G[17] = G[3];
-    G[4] = 0u;
-    call_here(rt, ctx, 0x08B0E9B8u);
-    G[4] = G[2];
-    G[5] = G[3];
-    const bool keepFirst = G[3] < G[17] || (G[3] == G[17] && G[4] < G[16]);
+    u32 low = call_set(rt, ctx, 0x08ABD78Cu, {});
+    u32 high = ctx.gpr[3];
+    const u32 otherLow = call_set(rt, ctx, 0x08B0E9B8u, {0u});
+    const u32 otherHigh = ctx.gpr[3];
+    const bool keepFirst = otherHigh < high || (otherHigh == high && otherLow < low);
     if (!keepFirst) {
-        G[16] = G[4];
-        G[17] = G[5];
+        low = otherLow;
+        high = otherHigh;
     }
-    G[2] = G[16];
-    G[3] = G[17];
+    ctx.gpr[2] = low;
+    ctx.gpr[3] = high;
 }
 // 0x08ACBC10 (a0 = the object): region = object + 0xA8. Calls 0x08B34888(region); while the byte at +0xA4 is nonzero calls
 // 0x08B34B2C(region). Then calls the object's vtable +0x20 method with the object, and tail-calls 0x08B34B24(region).

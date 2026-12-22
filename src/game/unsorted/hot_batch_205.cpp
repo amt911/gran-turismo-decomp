@@ -1936,28 +1936,31 @@ void func_08B408B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // tail-called with (object, s).
 void func_08B47E9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
-    const u32 object = G[4];
-    G[6] = G[5];
-    G[7] = 0u;
-    G[5] = 0u;
-    G[2] = word(rt, word(rt, object) + 0x84u);
-    call_here(rt, ctx, G[2]);
-    G[5] = G[2];
-    G[4] = object;
-    if (static_cast<s32>(G[2]) < 0) return;
-    G[2] = word(rt, word(rt, object) + 0x80u);
-    call_here(rt, ctx, G[2]);
-    const u32 second = G[2];
-    G[4] = object;
-    G[5] = second;
+    const u32 object = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    u32 vtable = word(rt, object);
+    u32 method = word(rt, vtable + 0x84u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    const u32 first = call_set(rt, ctx, method, {object, 0u, argument, 0u});
+    if (static_cast<s32>(first) < 0) return;
+    vtable = word(rt, object);
+    method = word(rt, vtable + 0x80u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    const u32 second = call_set(rt, ctx, method, {object, first});
     if (second == 0u) return;
-    G[2] = word(rt, word(rt, object) + 0x94u);
-    call_here(rt, ctx, G[2]);
-    G[3] = word(rt, object);
-    G[4] = object;
-    G[5] = second;
-    G[25] = word(rt, G[3] + 0xA8u);
-    jump(ctx, G[25]);
+    vtable = word(rt, object);
+    method = word(rt, vtable + 0x94u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    call_set(rt, ctx, method, {object, second});
+    vtable = word(rt, object);
+    ctx.gpr[3] = vtable;
+    ctx.gpr[4] = object;
+    ctx.gpr[5] = second;
+    ctx.gpr[25] = word(rt, vtable + 0xA8u);
+    jump(ctx, ctx.gpr[25]);
 }
 // Allocates a 0xC-byte block (align 0x10, 0x08B2CB18) from the pool at a0+0x28 and, when it is not null, stores a1, a2 and a3 in it; then
 // allocates a second block the same way and, when that is not null, calls 0x08C524C4 with (second, first). Tail-calls 0x08B1FBEC with
