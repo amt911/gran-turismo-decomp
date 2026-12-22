@@ -97,7 +97,7 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
     const u32 pointer = word(rt, slot);
     if (pointer - 0xCu == 0x08D74FD0u) {
         ctx.gpr[2] = 0x08D74FD0u;
-        ctx.gpr[3] = 0x000A0000u;
+        ctx.gpr[3] = 0x08D70000u;
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;

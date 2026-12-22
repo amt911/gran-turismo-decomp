@@ -393,8 +393,9 @@ void func_088E0A58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[22] = index;
         const u32 state = call_set(rt, ctx, 0x088FE620u, {word(rt, object + 0x14u), word(rt, record + 4u)});
         ctx.gpr[19] = state;
-        G[2] = word(rt, record + 8u);
-        if (static_cast<std::int32_t>(G[2]) > 0) {
+        // A negative state skips the record; 0x088E0984 runs once per entry otherwise.
+        if (static_cast<std::int32_t>(state) >= 0) G[2] = word(rt, record + 8u);
+        if (static_cast<std::int32_t>(state) >= 0 && static_cast<std::int32_t>(G[2]) > 0) {
             u32 entry_index = 0u;
             u32 offset = 0u;
             do {

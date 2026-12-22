@@ -238,7 +238,7 @@ void func_08982D24(Runtime &rt, AllegrexContext &ctx) {
     const u32 header = block_start - 0xCu;
     if (header != sentinel) {
         const u32 counted = call(rt, ctx, 0x08B60804u, {block_start - 4u, 0xFFFFFFFFu});
-        if (counted <= 0u) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
+        if (static_cast<std::int32_t>(counted) <= 0u) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
     }
     put(rt, self + 0x1ECu, 1u);
     put(rt, self + 0x1F0u, 0u);
@@ -292,19 +292,19 @@ u32 parse_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 source, u32 pa
     const u32 right_length = word(rt, right - 0xCu);
     put(rt, frame.at(0xCu), left_length);
     put(rt, frame.at(0x10u), right_length);
-    const u32 longest = (right_length < left_length) ? left_length : right_length;
-    result = call(rt, ctx, 0x08B36170u, {left, right, longest});
+    const u32 shortest = (right_length < left_length) ? right_length : left_length;
+    result = call(rt, ctx, 0x08B36170u, {left, right, shortest});
     u32 difference = left_length - right_length;
     if (result != 0u) difference = result;
     const u32 right_header = right - 0xCu;
     if (right_header != 0x08D74FD0u) {
         result = call(rt, ctx, 0x08B60804u, {right - 4u, 0xFFFFFFFFu});
-        if (result <= 0u) result = call(rt, ctx, 0x08B8542Cu, {right_header, frame.at(2)});
+        if (static_cast<s32>(result) <= 0) result = call(rt, ctx, 0x08B8542Cu, {right_header, frame.at(2)});
     }
     const u32 left_header = left - 0xCu;
     if (left_header != 0x08D74FD0u) {
         result = call(rt, ctx, 0x08B60804u, {left - 4u, 0xFFFFFFFFu});
-        if (result <= 0u) result = call(rt, ctx, 0x08B8542Cu, {left_header, frame.at(1)});
+        if (static_cast<s32>(result) <= 0) result = call(rt, ctx, 0x08B8542Cu, {left_header, frame.at(1)});
     }
     if (difference == 0u) {
         put(rt, frame.at(0x14u), 0x08D74FDCu);
@@ -327,7 +327,7 @@ u32 parse_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 source, u32 pa
         const u32 header = block - 0xCu;
         if (header != 0x08D74FD0u) {
             result = call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu});
-            if (result <= 0u) result = call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
+            if (static_cast<s32>(result) <= 0) result = call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
         }
     }
     ctx.gpr[2] = result;

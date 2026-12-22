@@ -838,7 +838,7 @@ void func_08A076B4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, frame.at(0x2C0u), inward);
     put_float(rt, frame.at(0x2C4u), limit);
     const u32 draw = word(rt, word(rt, x) + 0x10Cu);
-    ctx.gpr[2] = 0x00490000u;  // the `lui v0, 0x49` whose load of a1 sits in the `jalr`'s delay slot
+    ctx.gpr[2] = 0x08C90000u;  // the `lui v0, 0x49` whose load of a1 sits in the `jalr`'s delay slot
     (void)call_keep(rt, ctx, draw, {x, word(rt, 0x08C8CC14u), 0x4Au, out_base, 0u, mat_base});
 }
 
@@ -1538,8 +1538,9 @@ void assign_holder(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 sourc
 bool probe_first_item(Runtime &rt, AllegrexContext &ctx, u32 out, u32 vector, u32 empty_rep) {
     (void)call(rt, ctx, 0x08A759E0u, {out, vector, 0u});
     const u32 found = word(rt, out);
+    const u32 empty = word(rt, empty_rep);  // `lw s1, %lo(global)`: the rep pointer the global holds
     (void)call(rt, ctx, 0x08A69D68u, {out});
-    return found == empty_rep;
+    return found == empty;
 }
 
 // 0x08A8D574 (owner = a0, vector = a1, mode = a2): the work func_08A8DAB4 hands over after it appended one item to the

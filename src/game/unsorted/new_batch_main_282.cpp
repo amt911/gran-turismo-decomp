@@ -1858,7 +1858,7 @@ void shared_object_text(Runtime &rt, AllegrexContext &ctx) {
     const u32 holder_pointer = ctx.gpr[7];
     if (count <= 0) return;
     const u32 holder = word(rt, holder_pointer);
-    const u32 engine = call_set(rt, ctx, 0x08B09A04u, {0x08CF6648u});
+    const u32 engine = call_set(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
     if (holder == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAC378u});
     const u32 name = call_indirect(rt, ctx, slot_of(rt, holder, 0x3Cu), {holder});
     if (call_set(rt, ctx, 0x08B2F8A4u, {engine, name, frame.at(0x30u)}) == 0u) return;
@@ -2180,9 +2180,8 @@ u32 buffered_read(Runtime &rt, AllegrexContext &ctx) {
                 break;
             }
             // not in the window: seek, then read a chunk into it. The position is rounded down to a
-            // 64-byte boundary, except the at-or-past-the-end case with equal high words (0).
-            u32 position = position_lo & ~63u;
-            if (position_hi == end_hi && position_lo >= end_lo) position = 0u;
+            // 64-byte boundary.
+            const u32 position = position_lo & ~63u;
             const GuestResult sought = call_keep(rt, ctx, 0x08B0C5C0u, {self + 8u, 0u, position, 0u});
             if (sought.v0 != position) return 0xFFFFFFFFu;
             if (sought.v1 != 0u) return 0xFFFFFFFFu;

@@ -148,7 +148,7 @@ void func_08A11F30(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     if (byte_at(rt, self + 0x1Cu) != 0u) {
-        ctx.gpr[2] = self;
+        ctx.gpr[2] = 0u;  // the delay slot of the branch clears a0, the value returned
         return;
     }
     const u32 counter = word(rt, self + 0x18u) + 1u;
@@ -357,7 +357,7 @@ void func_08ADCA00(Runtime &rt, AllegrexContext &ctx) {
     if (r != 0u) {
         const u32 table = word(rt, r + 0x24u);
         if (table != 0u && index >= 0) {
-            const s32 limit = static_cast<s32>(word(rt, r + 0x30u)) - 1;
+            const s32 limit = static_cast<s32>(word(rt, r + 0x30u) - 1u);  // addiu wraps
             if (!(limit < index)) {
                 const u32 entry = table + static_cast<u32>(index) * 56u;
                 ret = (~word(rt, entry + 0x2Cu)) >> 31;

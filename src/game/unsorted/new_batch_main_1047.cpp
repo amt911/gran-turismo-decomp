@@ -134,8 +134,9 @@ void func_088AFBA4(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08B34B24u, {mutex});
         const u32 owner = word(rt, parent + 4u);
         parent = word(rt, parent);
+        if (owner != 0u) inc_count(rt, owner + 4u);
+        put(rt, frame.at(0x08u), copied);  // the new slot value
         if (owner != 0u) {
-            inc_count(rt, owner + 4u);
             inc_count(rt, owner + 4u);
             inc_count(rt, owner + 4u);
         }
@@ -147,6 +148,7 @@ void func_088AFBA4(Runtime &rt, AllegrexContext &ctx) {
         put(rt, node + 0x10u, parent);
         put(rt, node + 0x14u, owner);
         if (owner != 0u) inc_count(rt, owner + 4u);
+        put(rt, frame.at(0x0Cu), node);  // the temporary reference the slot copies
         release_reference(rt, ctx, owner);
         if (node == 0u) {
             // 0x088AFE7C: the allocation failed — hold the record's lock, undo the copy and drop the cache.
@@ -225,6 +227,7 @@ void func_088AFBA4(Runtime &rt, AllegrexContext &ctx) {
         put(rt, node + 0x10u, parent);
         put(rt, node + 0x14u, owner);
         if (owner != 0u) inc_count(rt, owner + 4u);
+        put(rt, frame.at(0x04u), node);
         release_reference(rt, ctx, owner);
         if (node == 0u) call(rt, ctx, 0x0896264Cu, {parent, copied});
         if (owner != 0u) release_reference(rt, ctx, owner);

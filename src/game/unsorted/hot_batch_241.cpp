@@ -343,9 +343,6 @@ void func_08B4B4A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float q2 = float_at(rt, G[4] + 8u);
     const float q3 = float_at(rt, G[4] + 0xCu);
     const float half = std::bit_cast<float>(0x3F000000u);
-    const float v0 = float_at(rt, G[6]);
-    const float v1 = float_at(rt, G[6] + 4u);
-    const float v2 = float_at(rt, G[6] + 8u);
     const float q0q1 = psp_mul(q0, q1);
     const float q0q2 = psp_mul(q0, q2);
     const float q0q3 = psp_mul(q0, q3);
@@ -355,15 +352,25 @@ void func_08B4B4A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float q0q0 = psp_mul(q0, q0);
     const float q1q1 = psp_mul(q1, q1);
     const float q2q2 = psp_mul(q2, q2);
-    const float row0 = psp_mul((half - q1q1) - q2q2, v0) + psp_mul(q0q1 - q2q3, v1);
-    const float row1 = psp_mul(q0q1 + q2q3, v0) + psp_mul((half - q2q2) - q0q0, v1);
-    const float row2 = psp_mul(q0q2 - q1q3, v0) + psp_mul(q0q3 + q1q2, v1);
-    const float out0 = row0 + psp_mul(q0q2 + q1q3, v2);
-    const float out1 = row1 + psp_mul(q1q2 - q0q3, v2);
-    const float out2 = row2 + psp_mul((half - q0q0) - q1q1, v2);
-    put_float(rt, G[5], out0 + out0);
-    put_float(rt, G[5] + 4u, out1 + out1);
-    put_float(rt, G[5] + 8u, out2 + out2);
+    // The vector is read again for each component, after the store of the one before: the output may be the input.
+    {
+        const float v0 = float_at(rt, G[6]), v1 = float_at(rt, G[6] + 4u), v2 = float_at(rt, G[6] + 8u);
+        const float row0 = psp_mul((half - q1q1) - q2q2, v0) + psp_mul(q0q1 - q2q3, v1);
+        const float out0 = row0 + psp_mul(q0q2 + q1q3, v2);
+        put_float(rt, G[5], out0 + out0);
+    }
+    {
+        const float v0 = float_at(rt, G[6]), v1 = float_at(rt, G[6] + 4u), v2 = float_at(rt, G[6] + 8u);
+        const float row1 = psp_mul(q0q1 + q2q3, v0) + psp_mul((half - q2q2) - q0q0, v1);
+        const float out1 = row1 + psp_mul(q1q2 - q0q3, v2);
+        put_float(rt, G[5] + 4u, out1 + out1);
+    }
+    {
+        const float v0 = float_at(rt, G[6]), v1 = float_at(rt, G[6] + 4u), v2 = float_at(rt, G[6] + 8u);
+        const float row2 = psp_mul(q0q2 - q1q3, v0) + psp_mul(q0q3 + q1q2, v1);
+        const float out2 = row2 + psp_mul((half - q0q0) - q1q1, v2);
+        put_float(rt, G[5] + 8u, out2 + out2);
+    }
     put_float(rt, G[5] + 0xCu, float_at(rt, G[6] + 0xCu));
 }
 // func_08B060E8 (a0 = self, a1 = record, a2 = first vector block, a3 = second vector block; f12 = scale, f13 = cap):

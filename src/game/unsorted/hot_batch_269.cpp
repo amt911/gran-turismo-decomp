@@ -443,6 +443,7 @@ void func_08A205FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (static_cast<s32>(count) <= 0) return;
     const u32 found = call_set(rt, ctx, 0x08AC32A4u, {object, count, handle});
     ctx.gpr[17] = found;
+    u32 produced = 0u;  // a1 of 0x08A97A6C below: 0x08AC4050's answer, 0 without a found object
     if (found != 0u) {
         u32 node = word(rt, handle);
         ctx.gpr[16] = node;
@@ -451,6 +452,7 @@ void func_08A205FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 result = call_set(rt, ctx, 0x08AC4050u, {found, word(rt, frame.at(0x8u))});
         const u32 text = word(rt, frame.at(0x8u));
         ctx.gpr[16] = result;
+        produced = result;
         const u32 block = text - 0xCu;
         ctx.gpr[17] = block;
         if (block != 0x08D74FD0u) {
@@ -460,7 +462,7 @@ void func_08A205FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     const u32 buffer = frame.at(0x4u);
     ctx.gpr[16] = buffer;
-    call_set(rt, ctx, 0x08A97A6Cu, {buffer});
+    call_set(rt, ctx, 0x08A97A6Cu, {buffer, produced});
     if (object != buffer) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, frame.at(0x4u))});
     call_set(rt, ctx, 0x08A5B9ECu, {buffer});
 }

@@ -190,7 +190,7 @@ void func_0885FE4C(Runtime &rt, AllegrexContext &ctx) {
                 break;
             }
             if (call(rt, ctx, 0x08B1A844u, {control}) != 0u) break;
-            call(rt, ctx, 0x08B2E2B8u, {control});
+            call(rt, ctx, 0x08B2E2B8u, {0x2710u}); // 10 ms, set in the branch's delay slot
         }
     }
     call(rt, ctx, 0x088DB974u, {control});
@@ -222,13 +222,13 @@ void func_08AB7190(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A767ECu, {out, 0x08CB4280u, first, word(rt, sp + 4u)});
     const u32 lower = word(rt, sp + 4u);
     if (lower - 0xCu != 0x08D74FD0u) {
-        if (call(rt, ctx, 0x08B60804u, {lower - 4u, 0xFFFFFFFFu}) <= 0)
+        if (static_cast<std::int32_t>(call(rt, ctx, 0x08B60804u, {lower - 4u, 0xFFFFFFFFu})) <= 0)
             call(rt, ctx, 0x08B8542Cu, {lower - 0xCu, sp + 1u});
     }
     const u32 upper = word(rt, sp + 8u);
     ctx.gpr[2] = upper;
     if (upper - 0xCu != 0x08D74FD0u) {
-        if (call(rt, ctx, 0x08B60804u, {upper - 4u, 0xFFFFFFFFu}) <= 0)
+        if (static_cast<std::int32_t>(call(rt, ctx, 0x08B60804u, {upper - 4u, 0xFFFFFFFFu})) <= 0)
             call(rt, ctx, 0x08B8542Cu, {upper - 0xCu, sp});
     }
 }

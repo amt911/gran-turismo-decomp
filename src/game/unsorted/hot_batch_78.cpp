@@ -523,8 +523,6 @@ void func_08BDB484(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sh
 // func_XXXXXXXX (ptmf_tail): see ptmf_tail.
 void func_08BFBCB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail(rt, ctx); }
 // func_08BFBCB8 with other constants:
-void func_08BF282C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail(rt, ctx); }
-void func_08C0407C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail(rt, ctx); }
 void func_08C08078(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail(rt, ctx); }
 void func_08C0A058(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail(rt, ctx); }
 void func_08C148D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail(rt, ctx); }
@@ -537,10 +535,7 @@ void func_08BEBA90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 void func_08BEB724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BF24EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BF6A54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
-void func_08BFC9B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08C04320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
-void func_08C057C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
-void func_08C37288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BEFD54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BF2F18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
 void func_08BF34C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_tail_arg(rt, ctx); }
@@ -749,8 +744,6 @@ HOT78(0x08BDB33Cu, func_08BDB33C, Word);
 HOT78(0x08BDB3C0u, func_08BDB3C0, Word);
 HOT78(0x08BDB484u, func_08BDB484, Word);
 HOT78(0x08BFBCB8u, func_08BFBCB8, Word);
-HOT78(0x08BF282Cu, func_08BF282C, Word);
-HOT78(0x08C0407Cu, func_08C0407C, Word);
 HOT78(0x08C08078u, func_08C08078, Word);
 HOT78(0x08C0A058u, func_08C0A058, Word);
 HOT78(0x08C148D0u, func_08C148D0, Word);
@@ -760,10 +753,7 @@ HOT78(0x08BEBA90u, func_08BEBA90, Word);
 HOT78(0x08BEB724u, func_08BEB724, Word);
 HOT78(0x08BF24ECu, func_08BF24EC, Word);
 HOT78(0x08BF6A54u, func_08BF6A54, Word);
-HOT78(0x08BFC9B0u, func_08BFC9B0, Word);
 HOT78(0x08C04320u, func_08C04320, Word);
-HOT78(0x08C057C0u, func_08C057C0, Word);
-HOT78(0x08C37288u, func_08C37288, Word);
 HOT78(0x08BEFD54u, func_08BEFD54, Word);
 HOT78(0x08BF2F18u, func_08BF2F18, Word);
 HOT78(0x08BF34C0u, func_08BF34C0, Word);

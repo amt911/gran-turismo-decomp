@@ -156,7 +156,6 @@ void func_08C3CEDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null child (v0 = 0, returns).
 void func_08B8EB80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }
 // func_08B8EB80 with other constants:
-void func_08C3C850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 0u); }
 void func_08BD3608(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }
 void func_08BDB214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }
 void func_08BDB238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }
@@ -219,6 +218,7 @@ void func_08AA28DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = checked_holder(rt, ctx, word(rt, ctx.gpr[4]), 0x08CB2B50u);
     const std::uint32_t method = word(rt, word(rt, holder) + 0x50u);
     ctx.gpr[2] = method;
+    ctx.gpr[3] = word(rt, holder);  // v1 = the vtable at the jr
     ctx.gpr[25] = method;
     tail_call(ctx, method, {holder});
 }
@@ -362,7 +362,6 @@ HOT64(0x08BEF0ECu, func_08BEF0EC, Word);
 HOT64(0x08B8A654u, func_08B8A654, Word);
 HOT64(0x08C3CEDCu, func_08C3CEDC, Word);
 HOT64(0x08B8EB80u, func_08B8EB80, Word);
-HOT64(0x08C3C850u, func_08C3C850, Word);
 HOT64(0x08BD3608u, func_08BD3608, Word);
 HOT64(0x08BDB214u, func_08BDB214, Word);
 HOT64(0x08BDB238u, func_08BDB238, Word);

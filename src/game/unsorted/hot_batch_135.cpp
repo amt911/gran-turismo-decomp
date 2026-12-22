@@ -64,7 +64,7 @@ void func_08B2A3B0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.
 
 // A float constant from .rodata (0x08CF33CC); v0 keeps the address's high half, as the lui leaves it.
 void func_08954AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x00010000u;
+    ctx.gpr[2] = 0x08CF0000u;
     ctx.fpr[0] = float_at(rt, 0x08CF33CCu);
 }
 
@@ -341,18 +341,6 @@ void func_08817EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
     const std::uint32_t second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
     tail_call(ctx, 0x08817C2Cu, {first, second});
-}
-// func_08817EBC with other constants:
-void func_0881BC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t holder = ctx.gpr[5];
-    const std::uint32_t first = call_set(rt, ctx, 0x0881B068u, {}).v0;
-    const std::uint32_t object = word(rt, holder);
-    ctx.gpr[4] = 0x08C98EFCu;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
-    const std::uint32_t second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
-    tail_call(ctx, 0x0881B40Cu, {first, second});
 }
 
 // *target = virtual slot 0x3C of the object *a2 (when there is one); target is the word +0x1C of a1, or else the word
@@ -1029,7 +1017,7 @@ void func_08ABE778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(4u), time);
     put(rt, frame.at(0x10u), date);
     put(rt, frame.at(0x14u), time);
-    ctx.gpr[5] = 0x00090000u;
+    ctx.gpr[5] = 0x08D70000u;
     ctx.gpr[6] = date;
     ctx.gpr[7] = time;
     const std::uint32_t day_first = call_set(rt, ctx, 0x08B49688u, {word(rt, 0x08D69524u)}).v0;
@@ -1277,7 +1265,6 @@ HOT135(0x08A44CCCu, func_08A44CCC, Word);
 HOT135(0x08A93D24u, func_08A93D24, Word);
 HOT135(0x08A9411Cu, func_08A9411C, Word);
 HOT135(0x08817EBCu, func_08817EBC, Word);
-HOT135(0x0881BC1Cu, func_0881BC1C, Word);
 HOT135(0x08A598FCu, func_08A598FC, Void);
 HOT135(0x08891E08u, func_08891E08, Word);
 HOT135(0x08A58BB8u, func_08A58BB8, Word);

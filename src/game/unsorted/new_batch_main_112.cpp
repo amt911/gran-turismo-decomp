@@ -664,7 +664,7 @@ void func_08AF5164(Runtime &rt, AllegrexContext &ctx) {
         if (byte_u(rt, self + 0x426u) != 0u) {
             ctx.gpr[4] = self + 0x1A8u;
             if (s2 == 0u) {
-                s0 = 0x08D50000u;
+                s0 = 0x08D40000u;
                 call_virtual(rt, ctx, self + 0x1A8u, 0x14u, {self + 0x1A8u});
                 ctx.gpr[5] = word(rt, s1 + 0x27Cu);
                 ctx.gpr[2] = word(rt, ctx.gpr[5] + 0x14u);
@@ -694,7 +694,7 @@ void func_08AF5164(Runtime &rt, AllegrexContext &ctx) {
                 take(ctx, r);
             }
         }
-        s0 = 0x08D50000u;
+        s0 = 0x08D40000u;
         call_set(rt, ctx, 0x08B344E0u, {0x08D470C4u});
         put8(rt, s1 + 0x427u, s2);
         ctx.gpr[4] = 0x08D470C4u;

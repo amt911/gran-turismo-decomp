@@ -543,7 +543,7 @@ void func_08A1F520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t op = ctx.gpr[5], args = ctx.gpr[6];
     GuestFrame frame(ctx, 0x20u);
     if (op == 0u) {
-        ctx.gpr[2] = 0x00020000u;
+        ctx.gpr[2] = 0x08CF0000u;
         ctx.gpr[4] = word(rt, 0x08CF68E8u);
         (void)call_keep(rt, ctx, 0x08A4D2F0u, {word(rt, 0x08CF68E8u)});
         return;
@@ -681,12 +681,12 @@ void func_08894444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const std::uint32_t block = call_keep(rt, ctx, 0x08B62344u, {0x24u});
         put(rt, block + 0x1Cu, 0u);
         put(rt, self, block);
-        ctx.gpr[3] = 0x000A0000u;
+        ctx.gpr[3] = 0x08D70000u;
         ctx.gpr[2] = static_cast<std::uint32_t>(static_cast<std::int8_t>(rt.memory().load8(0x08D75EC8u)));
         if (ctx.gpr[2] == 0u) {
             ctx.gpr[4] = 0x08D75EC8u;
             const std::uint32_t taken = call_keep(rt, ctx, 0x08B6441Cu, {0x08D75EC8u});
-            ctx.gpr[5] = 0x000A0000u;
+            ctx.gpr[5] = 0x08D70000u;
             if (taken != 0u) {
                 put(rt, 0x08D75ED0u, 0x08CC1DD8u);
                 ctx.gpr[4] = 0x08D75EC8u;
@@ -712,12 +712,12 @@ void func_08893F7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, block + 4u, 0u);
         put(rt, block + 8u, 0u);
         put(rt, self, block);
-        ctx.gpr[5] = 0x000A0000u;
+        ctx.gpr[5] = 0x08D70000u;
         ctx.gpr[2] = static_cast<std::uint32_t>(static_cast<std::int8_t>(rt.memory().load8(0x08D75EB8u)));
         if (ctx.gpr[2] == 0u) {
             ctx.gpr[4] = 0x08D75EB8u;
             const std::uint32_t taken = call_keep(rt, ctx, 0x08B6441Cu, {0x08D75EB8u});
-            ctx.gpr[5] = 0x000A0000u;
+            ctx.gpr[5] = 0x08D70000u;
             if (taken != 0u) {
                 put(rt, 0x08D75EC0u, 0x08CC1DA8u);
                 ctx.gpr[4] = 0x08D75EB8u;

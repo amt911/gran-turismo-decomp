@@ -288,7 +288,7 @@ void func_08B63924(Runtime &rt, AllegrexContext &ctx) {
 // The guarded construction three instances share (0x08848A48, 0x0884F2C4, 0x08857D64): 0x08A76ACC(a0), the vtable at +0,
 // 0x08B62344(size) allocates and `ctor` builds it with (allocation, argument), the allocation goes at +0x14, and the static
 // guard byte at `guard` gates 0x08B6441C / the guard word `guard_value` at `slot` / 0x08B64494. `slot` goes at +0x18 and
-// v0 is 0x000A0000 when the guard was already set, else the guard call's answer.
+// v0 is 0x08D70000 when the guard was already set, else the guard call's answer.
 void guarded_init(Runtime &rt, AllegrexContext &ctx, u32 argument, u32 vtable, u32 size, u32 ctor, u32 guard, u32 slot,
                   u32 guard_value) {
     const u32 self = ctx.gpr[4];
@@ -299,7 +299,7 @@ void guarded_init(Runtime &rt, AllegrexContext &ctx, u32 argument, u32 vtable, u
     const u32 allocated = call(rt, ctx, 0x08B62344u, {size});
     call(rt, ctx, ctor, {allocated, argument});
     put(rt, self + 0x14u, allocated);
-    u32 result = 0x000A0000u;  // the asm's leftover `lui v0, 0xA` on the already-initialised path
+    u32 result = 0x08D70000u;  // the asm's leftover `lui v0, 0xA` on the already-initialised path
     if (rt.memory().load8(guard) == 0u) {
         result = call(rt, ctx, 0x08B6441Cu, {guard});
         if (result != 0u) {

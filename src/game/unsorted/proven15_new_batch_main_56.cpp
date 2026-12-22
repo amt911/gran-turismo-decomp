@@ -350,55 +350,6 @@ void func_08C38048(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[25] = target;
     tail_call(ctx, target, {object, first, pair_low, pair_high});
 }
-// func_08C38048 with other constants:
-void func_08C381C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 base_pointer = ctx.gpr[6];
-    const u32 argument = ctx.gpr[8];
-    u32 object = 0u;
-    u32 target = 0u;
-    u32 first = 0u;
-    u32 pair_low = 0u;
-    u32 pair_high = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const GuestResult pair = call_full(rt, ctx, 0x08AA28DCu, {argument});
-        pair_low = pair.v0;
-        pair_high = pair.v1;
-        const u32 adjust = word(rt, self + 0x18u);
-        const u32 base = word(rt, base_pointer);
-        const u32 pointer = word(rt, self + 0x14u);
-        resolve_member(rt, base, adjust, pointer, object, target);
-        first = call_through(rt, ctx, target, {object, adjust, pointer, target}).v0;
-        resolve_member(rt, first, word(rt, self + 0x20u), word(rt, self + 0x1Cu), object, target);
-    }
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object, first, pair_low, pair_high});
-}
-void func_08C384B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 base_pointer = ctx.gpr[6];
-    const u32 argument = ctx.gpr[8];
-    u32 object = 0u;
-    u32 target = 0u;
-    u32 first = 0u;
-    u32 pair_low = 0u;
-    u32 pair_high = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const GuestResult pair = call_full(rt, ctx, 0x08AA29ECu, {argument});
-        pair_low = pair.v0;
-        pair_high = pair.v1;
-        const u32 adjust = word(rt, self + 0x18u);
-        const u32 base = word(rt, base_pointer);
-        const u32 pointer = word(rt, self + 0x14u);
-        resolve_member(rt, base, adjust, pointer, object, target);
-        first = call_through(rt, ctx, target, {object, adjust, pointer, target}).v0;
-        resolve_member(rt, first, word(rt, self + 0x20u), word(rt, self + 0x1Cu), object, target);
-    }
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object, first, pair_low, pair_high});
-}
 
 // 0x08C3E628 (a0 = a heap of 8-byte {word, float} entries, a1 = hole index, a2 = top index, a3 = pointer to the new entry): the
 // sift-up of a push: while the hole is above the top and the parent's key is not >= the new key, the parent moves down; then the
@@ -515,5 +466,3 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p15::name, gt::ReturnKind::kind)
 NEW_MAIN56(0x08C311E0u, func_08C311E0, Word);
 NEW_MAIN56(0x08C38048u, func_08C38048, Word);
-NEW_MAIN56(0x08C381C8u, func_08C381C8, Word);
-NEW_MAIN56(0x08C384B8u, func_08C384B8, Word);

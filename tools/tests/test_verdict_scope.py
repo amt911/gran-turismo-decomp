@@ -126,3 +126,69 @@ def test_the_fuzz_list_is_not_seen_by_the_synthetic_gate():
     got = only_functions(["src/game/unsorted/new_batch_main_7.cpp", "config/fuzzed.txt"], heads, bases)
     assert got == [0x0880A000, 0x0880A0A0]
     assert not needs_synthetic(["config/fuzzed.txt"], read)
+
+
+PROGRESS = '''"""Progress."""
+import re
+
+LOAD_BASE = 0x08804000
+_NAME = r"[A-Z]+"
+_REGISTRATION = re.compile(_NAME)
+
+
+def load_functions(path):
+    return {}
+
+
+def registered_addresses(source):
+    return [m for m in _REGISTRATION.finditer(source)]
+
+
+def decompiled_functions(src):
+    return {a - LOAD_BASE: "game" for p in src for a in registered_addresses(p)}
+'''
+
+
+def _progress_change(old, new):
+    changed = PROGRESS.replace(old, new)
+    assert changed != PROGRESS
+    return (lambda path: changed if path == "tools/progress.py" else None,
+            lambda path: PROGRESS if path == "tools/progress.py" else None)
+
+
+def test_the_report_part_of_progress_is_not_seen_by_the_gate():
+    head, base = _progress_change("return {}", 'return {1: 2}  # what the report counts')
+    assert not needs_synthetic(["tools/progress.py"], head, base)
+    assert only_functions(["tools/progress.py", "src/game/a.cpp"], lambda p: "GT_DECOMP(0x08804028u, f, Word);\n" if p == "src/game/a.cpp" else head(p),
+                          base) == [0x08804028]
+
+
+def test_what_the_recompiler_reads_from_progress_needs_synthetic():
+    for old, new in (("[A-Z]+", "[A-Z_]+"), ("0x08804000", "0x08800000"), ("- LOAD_BASE", "+ LOAD_BASE"), ("finditer", "findall")):
+        head, base = _progress_change(old, new)
+        assert needs_synthetic(["tools/progress.py"], head, base), old
+    head, base = _progress_change("return {}", "return {1: 2}")
+    assert needs_synthetic(["tools/progress.py"], head, lambda path: None)  # not readable: the safe side
+    assert needs_synthetic(["tools/progress.py"], lambda path: "def broken(", base)
+    assert needs_synthetic(["tools/progress.py"], head)
+
+
+def test_the_build_and_the_gate_use_only_those_names_of_progress():
+    import ast
+    from pathlib import Path
+
+    from tools.verdict_scope import PROGRESS_NAMES
+
+    tools = Path(__file__).resolve().parents[1]
+    used = set()
+    for name in ("recomp", "decomp_gate", "extract", "savedata", "synth_corpus", "synth_v2", "synth_reach", "gate_coverage", "eh_frames",
+                 "import_stubs"):
+        for node in ast.walk(ast.parse((tools / f"{name}.py").read_text())):
+            if isinstance(node, ast.ImportFrom) and node.module == "tools.progress":
+                used.update(alias.name for alias in node.names)
+    assert used and used <= set(PROGRESS_NAMES)
+
+
+def test_the_completed_function_list_and_the_tool_tests_are_not_seen_by_the_gate():
+    assert not needs_synthetic(["config/function_list.txt", "tools/function_list.py", "tools/progress_map.py",
+                                "tools/tests/test_function_list.py", "tools/tests/test_progress.py"], read)

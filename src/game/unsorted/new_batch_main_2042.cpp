@@ -147,7 +147,7 @@ void func_08950438(Runtime &rt, AllegrexContext &ctx) {
     } else if (count != 1u) {
         threshold = 0xFFFE0000u | 0x7961u;
     } else {
-        if (static_cast<s32>(window - 0x3E8u) < time && 0.1f < first) rt.memory().store8(flag_a, count);
+        if (static_cast<s32>(window - 0x3E8u) < time && 0.2f < first) rt.memory().store8(flag_a, count);
         if (time < static_cast<s32>(0xFFFE7579u)) rt.memory().store8(flag_b, 1u);
         ctx.gpr[2] = 1u;
         return;

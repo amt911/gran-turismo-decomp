@@ -452,9 +452,6 @@ void func_08BF0418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08BF2794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_scaled_then_tail(rt, ctx);
 }
-void func_08BFC708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_member_scaled_then_tail(rt, ctx);
-}
 void func_08C03D38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_scaled_then_tail(rt, ctx);
 }
@@ -688,7 +685,9 @@ void func_088CF414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 result = along * slope + 1.0f;
             } else {
                 const float end = float_at(rt, ctx.gpr[4] + 0x1Cu);
-                if (!(end <= t)) {
+                if (end <= t) {
+                    result = 1.0f;
+                } else {
                     const float base = float_at(rt, ctx.gpr[4] + 0x18u);
                     const float width = end - low;
                     const float along = t - low;
@@ -1931,7 +1930,6 @@ HOT203(0x08B8C4A8u, func_08B8C4A8, Word);
 HOT203(0x08BEB1D0u, func_08BEB1D0, Word);
 HOT203(0x08BF0418u, func_08BF0418, Word);
 HOT203(0x08BF2794u, func_08BF2794, Word);
-HOT203(0x08BFC708u, func_08BFC708, Word);
 HOT203(0x08C03D38u, func_08C03D38, Word);
 HOT203(0x08C05A68u, func_08C05A68, Word);
 HOT203(0x08C0780Cu, func_08C0780C, Word);

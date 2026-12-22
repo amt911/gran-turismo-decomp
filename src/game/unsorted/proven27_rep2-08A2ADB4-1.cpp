@@ -118,7 +118,7 @@ void release_temporary(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch)
     const u32 object = text - 0xCu;
     ctx.gpr[2] = kEmpty;
     if (object == kEmpty) return;
-    if (call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}) <= 0) {
+    if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call_set(rt, ctx, 0x08B8542Cu, {object, scratch});
     }
 }
@@ -200,13 +200,13 @@ void walk_list(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32 list_call)
         call_set(rt, ctx, 0x08BE9D90u, {self, name});
         const u32 temporary = word(rt, name);
         if (temporary - 0xCu != kEmptyTemporary) {
-            if (call_set_value(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu}) <= 0) {
+            if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu})) <= 0) {
                 call_set(rt, ctx, 0x08B8542Cu, {temporary - 0xCu});
             }
         }
         const u32 other = word(rt, text);
         if (other - 0xCu != kEmptyTemporary) {
-            if (call_set_value(rt, ctx, 0x08B60804u, {other - 4u, 0xFFFFFFFFu}) <= 0) {
+            if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {other - 4u, 0xFFFFFFFFu})) <= 0) {
                 call_set(rt, ctx, 0x08B8542Cu, {other - 0xCu});
             }
         }
@@ -357,56 +357,6 @@ void func_08A2ADB4(Runtime &rt, AllegrexContext &ctx) {
         }
     } else {
         answer = call_set_value(rt, ctx, 0x08ACBEB0u, {state, 0u});
-        ctx.gpr[16] = answer;
-    }
-    const u32 chosen = answer != 0u ? frame.at(0x4u) : frame.at(0x8u);
-    if (answer != 0u) {
-        ctx.gpr[16] = chosen;
-        call_set(rt, ctx, 0x08A2AA84u, {state});
-        call_set(rt, ctx, 0x08A97A6Cu, {chosen, 1u});
-    } else {
-        ctx.gpr[16] = chosen;
-        call_set(rt, ctx, 0x08A97A6Cu, {chosen, 0u});
-    }
-    // a1 is loaded in the branch's delay slot, so it holds the holder's word even when the hand-over is skipped.
-    const u32 held = word(rt, chosen);
-    ctx.gpr[5] = held;
-    if (self != chosen) call_set(rt, ctx, 0x08A5BAD8u, {self, held});
-    call_set(rt, ctx, 0x08A5B9ECu, {chosen});
-    call_set(rt, ctx, 0x08ACC0F4u, {state});
-}
-// func_08A2ADB4 with other constants:
-void func_08A2AEDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u});
-    GuestFrame frame(ctx, 0x40u);
-    const u32 state = frame.at(0x10u);
-    ctx.gpr[19] = state;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = holder;
-    ctx.gpr[16] = mode;
-    call_set(rt, ctx, 0x08ACC220u, {state});
-    ctx.gpr[2] = 1u;
-    u32 answer;
-    if (mode == 1u && word(rt, holder) != 0u) {
-        const u32 object = word(rt, holder);
-        call_virtual(rt, ctx, object, 0xCu, {frame.at(0xCu), object});
-        answer = call_set_value(rt, ctx, 0x08ACBDF0u, {state, word(rt, frame.at(0xCu))});
-        ctx.gpr[16] = answer;
-        // The temporary's release, with the original's signed `bgtz` on the reference count.
-        constexpr u32 kEmpty = 0x08D74FD0u;
-        const u32 text = word(rt, frame.at(0xCu));
-        const u32 representation = text - 0xCu;
-        ctx.gpr[17] = representation;
-        ctx.gpr[2] = kEmpty;
-        if (representation != kEmpty) {
-            const u32 count = call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-            if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {representation, frame.at(0u)});
-        }
-    } else {
-        answer = call_set_value(rt, ctx, 0x08ACBDF0u, {state, 0u});
         ctx.gpr[16] = answer;
     }
     const u32 chosen = answer != 0u ? frame.at(0x4u) : frame.at(0x8u);
@@ -685,4 +635,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p27::name, gt::ReturnKind::kind)
 NEW19(0x08A2ADB4u, func_08A2ADB4, Word);
-NEW19(0x08A2AEDCu, func_08A2AEDC, Word);

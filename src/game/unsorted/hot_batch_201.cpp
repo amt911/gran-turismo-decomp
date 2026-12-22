@@ -175,6 +175,7 @@ void or_pair_into_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     const u32 high = word(rt, self + 0x1Cu);
     ctx.gpr[4] = klass;
     if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {klass});
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: the high word of a slot that leaves v1 alone
     const u32 answer_low = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x50u), {object});
     const u32 answer_high = ctx.gpr[3];
     ctx.gpr[6] = low | answer_low;

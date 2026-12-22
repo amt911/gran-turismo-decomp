@@ -1831,16 +1831,6 @@ void func_08B8E67C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {object});
 }
 // func_08B8E67C with other constants:
-void func_08B88F00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, 0x0880BEF8u);
-    }
-    tail_call(ctx, 0x08B64654u, {object});
-}
 void func_08B8D3B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[5];
     ctx.gpr[4] = object;
@@ -2736,7 +2726,6 @@ HOT182(0x08B86D74u, func_08B86D74, Word);
 HOT182(0x08B87440u, func_08B87440, Word);
 HOT182(0x08B886C4u, func_08B886C4, Word);
 HOT182(0x08B8E67Cu, func_08B8E67C, Word);
-HOT182(0x08B88F00u, func_08B88F00, Word);
 HOT182(0x08B8D3B4u, func_08B8D3B4, Word);
 HOT182(0x08B8DB00u, func_08B8DB00, Word);
 HOT182(0x08B8DBFCu, func_08B8DBFC, Word);

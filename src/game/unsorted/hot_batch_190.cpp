@@ -1748,7 +1748,7 @@ void func_08B09178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_08B093D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    ctx.gpr[17] = 0x00070000u;
+    ctx.gpr[17] = 0x08D40000u;
     call_set(rt, ctx, 0x08B344E0u, {0x08D47420u});
     for (u32 node = word(rt, 0x08D47418u); node != 0u; node = word(rt, node + 8u)) {
         ctx.gpr[16] = node;
@@ -1898,7 +1898,7 @@ void func_08B21B10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (mode != 0u) {
         ctx.gpr[2] = 1u;
-        ctx.gpr[4] = 0x00090000u;
+        ctx.gpr[4] = 0x08D70000u;
         return;
     }
     ctx.gpr[2] = 0xFFFFu;

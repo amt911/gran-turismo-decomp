@@ -382,10 +382,6 @@ void handle_assign(Runtime &rt, AllegrexContext &ctx, u32 flag_value) {
 
 
 void func_08BEB9E4(Runtime &rt, AllegrexContext &ctx) { dispatch_pair_exact(rt, ctx, 0x08B88F44u); }
-// func_08BEB9E4 with other constants:
-void func_08BF6AEC(Runtime &rt, AllegrexContext &ctx) { dispatch_pair_exact(rt, ctx, 0x08B88F44u); }
-void func_08BFF578(Runtime &rt, AllegrexContext &ctx) { dispatch_pair_exact(rt, ctx, 0x08B88F44u); }
-void func_08C0F87C(Runtime &rt, AllegrexContext &ctx) { dispatch_pair_exact(rt, ctx, 0x08B88F44u); }
 
 
 
@@ -587,6 +583,3 @@ void func_08C0F87C(Runtime &rt, AllegrexContext &ctx) { dispatch_pair_exact(rt, 
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_13_p9::name, gt::ReturnKind::kind)
 NEW13(0x08BEB9E4u, func_08BEB9E4, Word);
-NEW13(0x08BF6AECu, func_08BF6AEC, Word);
-NEW13(0x08BFF578u, func_08BFF578, Word);
-NEW13(0x08C0F87Cu, func_08C0F87C, Word);

@@ -327,7 +327,6 @@ void func_08C24FDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08C1C680: a tail call through two bound member-function pairs (see forward_member_call above).
 void func_08C1C680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_call(rt, ctx); }
 // func_08C1C680 with other constants:
-void func_08C2DD8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_call(rt, ctx); }
 void func_08C1C790(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_node(rt, ctx, 0x08CD1EB0u); }
 // 0x08C5CC70: initialises a stream object at a0 from a1 (vtable 0x08CDB838, a flag from a2, 0x08B60910 with a zero argument),
 // swaps the table to 0x08CDB890, and when a1 answers 0x08B35FD8 for both 0x08CB57E4 and 0x08CB57E8 moves it into a frame slot
@@ -1675,7 +1674,6 @@ HOT214(0x08BE8408u, func_08BE8408, Word);
 HOT214(0x08C06570u, func_08C06570, Word);
 // HOT214(0x08C24FDCu, func_08C24FDC, Word);  // no comparable synthetic case yet
 HOT214(0x08C1C680u, func_08C1C680, Word);
-HOT214(0x08C2DD8Cu, func_08C2DD8C, Word);
 HOT214(0x08C1C790u, func_08C1C790, Word);
 // HOT214(0x08C5CC70u, func_08C5CC70, Word);  // no comparable synthetic case yet
 HOT214(0x08877290u, func_08877290, Word);

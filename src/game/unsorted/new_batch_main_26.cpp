@@ -136,26 +136,14 @@ void func_088E5454(Runtime &rt, AllegrexContext &ctx) {
     put_half(rt, dest + 0x0Cu, half_at(rt, state + 0x0Cu));
     put_half(rt, dest + 0x10u, half_at(rt, state + 0x10u));
     if (byte_at(rt, state + 0x13u) != 0u) put_byte(rt, dest + 0x13u, 1u);
-    // The +0x30/+0x34 pair is copied only when the count is there (or, with a zero count, its pointer); with a zero
-    // count and a zero pointer the copy loop starts from whatever the last pointer load left, as the original does.
+    // The +0x30/+0x34 pair is copied when the count is positive, or when it is zero and the first word is not.
     const u32 count = word(rt, state + 0x34u);
-    u32 from;
-    if (static_cast<s32>(count) > 0) {
-        put(rt, dest + 0x30u, word(rt, state + 0x30u));
+    const u32 first = word(rt, state + 0x30u);
+    if (static_cast<s32>(count) > 0 || (count == 0u && first != 0u)) {
+        put(rt, dest + 0x30u, first);
         put(rt, dest + 0x34u, count);
-        from = state + 0x5Cu;
-    } else if (static_cast<s32>(count) < 0) {
-        from = state + 0x5Cu;
-    } else {
-        const u32 pointer_field = word(rt, state + 0x38u);
-        if (pointer_field != 0u) {
-            put(rt, dest + 0x30u, pointer_field);
-            put(rt, dest + 0x34u, 0u);
-            from = state + 0x5Cu;
-        } else {
-            from = word(rt, state + 0x2Cu);
-        }
     }
+    u32 from = state + 0x5Cu;
     for (u32 to = dest + 0x5Cu; from != state + 0x11Cu; from += 0x10u, to += 0x10u) copy_bytes(rt, to, from, 0x10u);
     put(rt, dest + 0x50u, word(rt, state + 0x50u));
     put(rt, dest + 0x54u, word(rt, state + 0x54u));
@@ -241,7 +229,7 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B79A88u, {middle, text + after_colon, middle_len});
     put_byte(rt, middle + middle_len, 0u);
     u32 second = 0u;
-    u32 label = middle;
+    u32 label = text; // s2: the whole text, unless the head is the one 0x08CA0010 names
     if (call(rt, ctx, 0x08B35FD8u, {head, 0x08CA0010u}) == 0u) {
         const u32 first_buffer = frame.at(0x100u);
         call(rt, ctx, 0x08B37640u, {first_buffer, 0x08CA0018u, middle});
@@ -289,7 +277,7 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
 // 0x08902C00 and 0x08905000 (one body, two addresses; a0 = a float pair output, a1/a2/a3/t0 = three 0x28-byte geometry
 // structs): picks the edge pair 0x08905594 reports, wraps the distance at +0x24 of the two structs into +0x48 of a local
 // record, then measures the gap: a cross product, a scale by that record's first float, a second cross product, a length,
-// and out[0] = sqrt(length) * (record[3] - 1 on the edge-pair path, record[3] on the other); out[1] = the wrapped value or
+// and out[0] = sqrt(length) * (record[1] - 1 on the edge-pair path, record[1] on the other); out[1] = the wrapped value or
 // -1 when the wrap's check fails. v0 = the output pointer.
 void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg_a2, u32 arg_a3, u32 arg_t0) {
     SavedCallee saved(ctx);
@@ -308,7 +296,8 @@ void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg
     }
     float wrapped = -1.0f;
     const float reach = float_at(rt, record);
-    if (std::fabs(reach) < std::bit_cast<float>(0x7F7FFFFFu)) {
+    // The check is on the record's third word, the factor is its first one.
+    if (std::fabs(float_at(rt, record + 8u)) < std::bit_cast<float>(0x7F7FFFFFu)) {
         const float limit = float_at(rt, arg_a3 + 0x24u);
         const float scale = float_at(rt, arg_a1 + 0x14u);
         float value = float_at(rt, arg_t0 + 0x24u);

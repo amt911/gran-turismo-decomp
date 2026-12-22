@@ -313,21 +313,15 @@ void func_089800E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { mo
 void func_089E3EA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_stream_vector(rt, ctx, 0x089E027Cu); }
 void func_08C0888C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 // func_08C0888C with other constants:
-void func_08B8CCF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08BEAFC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
-void func_08BF06B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08BF2584(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
-void func_08BFBD4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08BFC4F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08C00544(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08C03B28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08C05858(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
-void func_08C075FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08C0A0EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
-void func_08C0BE00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08C10578(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08C13380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
-void func_08C14168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_088267D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_field_value(rt, ctx, 0x0885C110u, true); }
 void func_088274C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_field_value(rt, ctx, 0x0885C290u, true); }
 void func_0882758C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { convert_field_value(rt, ctx, 0x0885CA48u, false); }
@@ -2231,21 +2225,15 @@ HOT216(0x08979240u, func_08979240, Word);
 HOT216(0x089800E8u, func_089800E8, Word);
 HOT216(0x089E3EA4u, func_089E3EA4, Word);
 HOT216(0x08C0888Cu, func_08C0888C, Word);
-HOT216(0x08B8CCF8u, func_08B8CCF8, Word);
 HOT216(0x08BEAFC0u, func_08BEAFC0, Word);
-HOT216(0x08BF06B8u, func_08BF06B8, Word);
 HOT216(0x08BF2584u, func_08BF2584, Word);
-HOT216(0x08BFBD4Cu, func_08BFBD4C, Word);
 HOT216(0x08BFC4F8u, func_08BFC4F8, Word);
 HOT216(0x08C00544u, func_08C00544, Word);
 HOT216(0x08C03B28u, func_08C03B28, Word);
 HOT216(0x08C05858u, func_08C05858, Word);
-HOT216(0x08C075FCu, func_08C075FC, Word);
 HOT216(0x08C0A0ECu, func_08C0A0EC, Word);
-HOT216(0x08C0BE00u, func_08C0BE00, Word);
 HOT216(0x08C10578u, func_08C10578, Word);
 HOT216(0x08C13380u, func_08C13380, Word);
-HOT216(0x08C14168u, func_08C14168, Word);
 HOT216(0x088267D0u, func_088267D0, Word);
 HOT216(0x088274C0u, func_088274C0, Word);
 HOT216(0x0882758Cu, func_0882758C, Word);

@@ -308,6 +308,7 @@ void func_08C4CD2C(Runtime &rt, AllegrexContext &ctx) {
         const u32 value = call(rt, ctx, 0x08B35F60u, {member});
         call(rt, ctx, 0x08B952A8u, {out, member, value});
     };
+    // A node is written only when the chain goes on below it; `self` is always written, by the tail call.
     const u32 level2 = word(rt, level1 + 8u);
     if (level2 != 0u) {
         const u32 level3 = word(rt, level2 + 8u);
@@ -317,21 +318,14 @@ void func_08C4CD2C(Runtime &rt, AllegrexContext &ctx) {
                 const u32 deeper = word(rt, level4 + 8u);
                 if (deeper != 0u) {
                     call(rt, ctx, 0x08C4CD2Cu, {deeper, out});
-                    u32 member = word(rt, level4 + 4u);
-                    if (flag()) {
-                        call(rt, ctx, 0x08B952A8u, {out, 0x08CB5288u, 2u});
-                        member = word(rt, member + 4u);
-                    }
-                    const u32 value = call(rt, ctx, 0x08B35F60u, {member});
-                    call(rt, ctx, 0x08B952A8u, {out, member, value});
+                    emit(level4);
                 }
+                emit(level3);
             }
-            emit(level3);
+            emit(level2);
         }
-        emit(level2);
+        emit(level1);
     }
-    emit(level1);
-    emit(self);
     u32 tail = word(rt, self + 4u);
     if (flag()) {
         call(rt, ctx, 0x08B952A8u, {out, 0x08CB5288u, 2u});

@@ -1677,7 +1677,7 @@ void func_08C73B40(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 last = count - 1u;
     u32 index = start;
-    if (start < last) index = last;  // sltu: the larger of the two, unsigned
+    if (start >= last) index = last;  // sltu + movz: the smaller of the two, unsigned
     const u32 steps = index + 1u;
     // The original tests its counter after the call, so a start index of -1 (steps wraps to 0) walks the range
     // forever instead of not at all: a do-while keeps that.
@@ -1881,29 +1881,6 @@ void func_08BBC804(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, word(rt, word(rt, previous) + 4u), {previous});
 }
-// func_08BBC804 with other constants:
-void func_08B9F4C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder_address = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x3F0u});
-    put(rt, object, 0x08CC0200u);
-    u32 at = object + 4u;
-    const u32 end = source + 0x3E0u;
-    for (u32 from = source; from != end; from += 0x10u, at += 0x10u) {
-        for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(rt, at + offset, word(rt, from + offset));
-    }
-    put(rt, at, word(rt, end));
-    put(rt, at + 4u, word(rt, end + 4u));
-    put(rt, at + 8u, word(rt, end + 8u));
-    const u32 previous = word(rt, holder_address);
-    put(rt, holder_address, object);
-    if (previous == 0u) {
-        ctx.gpr[2] = word(rt, end + 8u);
-        return;
-    }
-    tail_call(ctx, word(rt, word(rt, previous) + 4u), {previous});
-}
 
 // A tagged callback pair (a0 = the destination, a1 = an object with the pairs at +0x14/+0x18 and +0x1C/+0x20,
 // a2 = a base pointer). Each pair is a tagged pointer: a clear low bit calls the pair's own word at +0x14
@@ -2009,7 +1986,6 @@ void func_08C491E4(Runtime &rt, AllegrexContext &ctx) {
 NEW186(0x0888B748u, func_0888B748, Word);
 NEW186(0x08B10754u, func_08B10754, Float);
 NEW186(0x08BBC804u, func_08BBC804, Word);
-NEW186(0x08B9F4C8u, func_08B9F4C8, Word);
 NEW186(0x08C491E4u, func_08C491E4, Word);
 NEW186(0x08C73B40u, func_08C73B40, Word);
 

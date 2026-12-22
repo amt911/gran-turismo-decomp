@@ -365,10 +365,6 @@ void func_08BFC3C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08C039F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_bound_pair(rt, ctx);
 }
-// func_08C039F0 with other constants:
-void func_08C08B34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_bound_pair(rt, ctx);
-}
 // Two bound member calls in a row on a0 .. a2 (see call_bound_pair); answers a0.
 void func_08C05FCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; G[3] = word(rt, G[5] + 0x18u); G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[4] = G[6] + G[2]; G[2] = G[3] & 1u; G[5] = word(rt, G[5] + 0x14u); if (G[2] != 0u) { G[2] = word(rt, G[4]); G[2] += G[5]; G[2] = word(rt, G[2]); } else G[2] = G[5]; call_here(rt, ctx, G[2]); G[4] = G[2]; G[2] = word(rt, G[16] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[5] = G[4] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[16] + 0x1Cu); G[2] = word(rt, G[5]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[16] + 0x1Cu); G[5] = G[3] + G[4]; } G[4] = G[17]; call_here(rt, ctx, G[2]); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
 void func_08C1568C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2243,7 +2239,6 @@ HOT205(0x08BF2E78u, func_08BF2E78, Word);
 HOT205(0x08BF8920u, func_08BF8920, Word);
 HOT205(0x08BFC3C0u, func_08BFC3C0, Word);
 HOT205(0x08C039F0u, func_08C039F0, Word);
-HOT205(0x08C08B34u, func_08C08B34, Word);
 HOT205(0x08C05FCCu, func_08C05FCC, Word);
 HOT205(0x08C1568Cu, func_08C1568C, Word);
 HOT205(0x08C159E4u, func_08C159E4, Word);

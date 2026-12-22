@@ -164,16 +164,6 @@ void func_08A139E4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B34B24u, {handle});
     ctx.gpr[2] = value;
 }
-// func_08A139E4 with other constants:
-void func_08A12FB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 handle = self + 0x10u;
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B34888u, {handle});
-    const u32 value = rt.memory().load8(self + 0x1F5u);
-    call(rt, ctx, 0x08B34B24u, {handle});
-    ctx.gpr[2] = value;
-}
 
 // 0x08A35114 (a0 = object): 0x08A34E98(object, 0), 0x08A35088(object), then a tail call of 0x08A3A6FC with the word at
 // +0x1C (read after both calls; a null one trips the assert 0x08CACEC8 first).
@@ -202,4 +192,3 @@ NEW522(0x0892A37Cu, func_0892A37C, Word);
 NEW522(0x08978574u, func_08978574, Word);
 NEW522(0x089894E4u, func_089894E4, Word);
 NEW522(0x08A139E4u, func_08A139E4, Word);
-NEW522(0x08A12FB8u, func_08A12FB8, Word);

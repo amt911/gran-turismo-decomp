@@ -430,11 +430,13 @@ void func_08C70A50(Runtime &rt, AllegrexContext &ctx) {
             put8(rt, frame.at(0x1Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
             put(rt, frame.at(0x18u), word(rt, object + 0x78u));
             const u32 target = word(rt, table + 0x10u);
+            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
             answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x18u), object, selector, argument});
         } else {
             put8(rt, frame.at(0x0Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
             put(rt, frame.at(0x08u), word(rt, object + 0x78u));
             const u32 target = word(rt, table + 0x0Cu);
+            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
             answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x08u), object, selector, argument});
         }
         put(rt, frame.at(0x34u), ctx.gpr[3]);
@@ -1195,11 +1197,11 @@ void func_08C4E244(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[5];
     u32 tag = word(rt, self);  // read in each `jal`'s delay slot, i.e. before the query
     if (tag == call(rt, ctx, 0x08B9DDB0u)) {
-        // float: trunc.w.s, stored back as a float
+        // float: trunc.w.s, and the integer word itself is stored (swc1 of the converted register)
         const u32 data = word(rt, self + 4u);
         if (data != 0u) {
             const float value = float_at(rt, data);
-            put_float(rt, out, static_cast<float>(static_cast<s32>(ctx.fpu_float_to_word(value, 1u))));
+            put(rt, out, static_cast<u32>(ctx.fpu_float_to_word(value, 1u)));
             ctx.gpr[2] = 1u;
             return;
         }
@@ -1357,7 +1359,7 @@ void func_08C56DDC(Runtime &rt, AllegrexContext &ctx) {
         u32 pushed;
         if (current < word(rt, sink + 0x18u)) {
             put8(rt, current, byte);
-            put(rt, sink + 0x14u, current + 1u);
+            put(rt, sink + 0x14u, word(rt, sink + 0x14u) + 1u);  // reloaded after the store
             pushed = byte;
         } else {
             const u32 target = word(rt, word(rt, sink) + 0x34u);
@@ -1369,16 +1371,25 @@ void func_08C56DDC(Runtime &rt, AllegrexContext &ctx) {
             break;
         }
         put(rt, self + 4u, word(rt, self + 4u) + 1u);
+        // std::streambuf::snextc: the current character is consumed, then the one after it is peeked.
         const u32 at = word(rt, reader + 8u);
         if (at < word(rt, reader + 0xCu)) {
             character = rt.memory().load8(at);
             put(rt, reader + 8u, at + 1u);
-            byte_argument = signed_of_byte(character);
         } else {
             const u32 target = word(rt, word(rt, reader) + 0x28u);
             character = call_virtual(rt, ctx, target, target, {reader});
-            byte_argument = -1;
         }
+        if (character != 0xFFFFFFFFu) {
+            const u32 next = word(rt, reader + 8u);
+            if (next < word(rt, reader + 0xCu)) {
+                character = rt.memory().load8(next);
+            } else {
+                const u32 target = word(rt, word(rt, reader) + 0x24u);
+                character = call_virtual(rt, ctx, target, target, {reader});
+            }
+        }
+        byte_argument = signed_of_byte(character);
         if (character == 0xFFFFFFFFu) {
             flags = 2u;
             break;
@@ -1741,9 +1752,9 @@ void func_08AF8CAC(Runtime &rt, AllegrexContext &ctx) {
     s32 count = static_cast<s32>(rt.memory().load8(self + 0x12u));
     const s32 limit = static_cast<s32>(word(rt, 0x08CE0A04u));
     if (limit >= 0) {
-        // `movz` picks the local byte when the limit is below it and the global's word otherwise.
+        // `slt` then `movz`: the local byte unless the limit is below it, so the smaller of the two.
         put(rt, frame.at(0x1Cu), static_cast<u32>(count));
-        count = static_cast<s32>(word(rt, limit < count ? frame.at(0x1Cu) : 0x08CE0A04u));
+        count = static_cast<s32>(word(rt, limit < count ? 0x08CE0A04u : frame.at(0x1Cu)));
     }
     if (count <= 0) {
         ctx.fpr[0] = 0.0f;

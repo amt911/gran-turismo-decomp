@@ -131,7 +131,7 @@ void func_0893F088(Runtime &rt, AllegrexContext &ctx) {
     float f20;
     const float f538 = float_at(rt, obj + 0x538u);
     bool check_curve;  // true when the "0 <= f20" shortcut did not apply
-    if (f538 > 0.0f && vc == 0u) {
+    if (!(f538 <= 0.0f) && vc == 0u) {  // c.le.s + bc1t: a NaN takes this path
         const float f2m = mul(f538, -4.0f);
         const float mag = (f23 < 0.0f) ? -f23 : f23;
         float f0 = mul(mag, K(0x3CC391D1u));

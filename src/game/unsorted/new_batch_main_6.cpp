@@ -439,9 +439,6 @@ void func_08B5661C(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B877D4: the object's vtable slot 0x50 gives two words for +0x18 / +0x1C.
 void func_08B877D4(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08C97FCCu, 0x50u); }
-// func_08B877D4 with other constants:
-void func_08A5DBF0(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08CB0080u, 0x50u); }
-void func_08A82E68(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08CB168Cu, 0x40u); }
 
 // 0x08B8897C: the object's vtable slot 0x40 gives two words for +0x18 / +0x1C.
 void func_08B8897C(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual(rt, ctx, 0x08C9832Cu, 0x40u); }
@@ -501,7 +498,7 @@ void func_088EF554(Runtime &rt, AllegrexContext &ctx) {
     }
     if (value < 0) {
         ctx.gpr[29] = entry_sp;
-        ctx.gpr[2] = 0x00480000u;  // the `lui v0, 0x48` in the branch's delay slot
+        ctx.gpr[2] = 0x08C90000u;  // the `lui v0, 0x48` in the branch's delay slot
         return;
     }
     const u32 pair = 0x08C89F6Cu + index * 8u;
@@ -704,8 +701,6 @@ NEW_MAIN6(0x08B5420Cu, func_08B5420C, Word);
 NEW_MAIN6(0x08B541B4u, func_08B541B4, Word);
 NEW_MAIN6(0x08B5661Cu, func_08B5661C, Word);
 NEW_MAIN6(0x08B877D4u, func_08B877D4, Word);
-NEW_MAIN6(0x08A5DBF0u, func_08A5DBF0, Word);
-NEW_MAIN6(0x08A82E68u, func_08A82E68, Word);
 NEW_MAIN6(0x08B8897Cu, func_08B8897C, Word);
 NEW_MAIN6(0x08B88AB0u, func_08B88AB0, Word);
 NEW_MAIN6(0x08C37CC0u, func_08C37CC0, Word);

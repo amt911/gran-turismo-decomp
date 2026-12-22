@@ -245,9 +245,10 @@ void func_08A46B74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// Where a function that ends with a tail call goes: the target (0 when the function simply returns), the object it is called on and the third argument register it leaves.
+// Where a function that ends with a tail call goes: whether it makes one at all, the target (read from the vtable: even a null slot is jumped to), the object it is called on and the third argument register it leaves.
 struct TailTarget {
     std::uint32_t target = 0u, object = 0u, holder = 0u;
+    bool taken = false;
 };
 
 // The part that func_0886E9FC, func_088702AC and func_088713A4 share once the new child is stored: with h = self[`container`] and c = h[`slot`] (v0 = h; a0 = `index` in the delay slot of the test): a null c returns. Otherwise
@@ -294,7 +295,7 @@ inline TailTarget bind_child(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     ctx.gpr[2] = last_vtable;
     const std::uint32_t target = word(rt, last_vtable + 0x28u);
     ctx.gpr[25] = target;
-    return {target, last, third_holder};
+    return {target, last, third_holder, true};
 }
 
 // func_0886E9FC(this, flag, object): func_0886A8B8(this, flag, object) first; a non-zero flag returns that call's v0. Otherwise the child c = this[0x70][0x78], when set, has its virtual slot 0x2C called (c) and is cleared; a null `object`
@@ -334,7 +335,7 @@ void func_0886E9FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, holder + 0x78u, created);
         tail = bind_child(rt, ctx, self, 0x70u, 0x78u, 0x12u, 0x08B95638u);
     }
-    if (tail.target != 0u) tail_call(ctx, tail.target, {tail.object, 0x08B95638u, tail.holder});
+    if (tail.taken) tail_call(ctx, tail.target, {tail.object, 0x08B95638u, tail.holder});
 }
 
 // func_088702AC(this, flag, object): a non-zero flag returns at once (v0 untouched). Otherwise the child c = this[0xC][0x80], when set, has its virtual slot 0x2C called (c) and is cleared; a null `object` returns; else
@@ -372,7 +373,7 @@ void func_088702AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, holder + 0x80u, created);
         tail = bind_child(rt, ctx, self, 0xCu, 0x80u, 0xDu, 0x08B964C4u);
     }
-    if (tail.target != 0u) tail_call(ctx, tail.target, {tail.object, 0x08B964C4u, tail.holder});
+    if (tail.taken) tail_call(ctx, tail.target, {tail.object, 0x08B964C4u, tail.holder});
 }
 
 // func_088713A4(this, flag, object): the same with the child stored at the first word of the holder this[0xC] (no field offset): a non-zero flag returns at once (v0 untouched); the child c = this[0xC][0] (s0 = this[0xC]), when set, has
@@ -417,7 +418,7 @@ void func_088713A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, container, created);
         tail = bind_child(rt, ctx, self, 0xCu, 0u, 5u, 0x08B96774u);
     }
-    if (tail.target != 0u) tail_call(ctx, tail.target, {tail.object, 0x08B96774u, tail.holder});
+    if (tail.taken) tail_call(ctx, tail.target, {tail.object, 0x08B96774u, tail.holder});
 }
 
 // The ll / sc decrement of a counter (one thread: a plain load and store): the old value is left in a0, v0 = 1 (the sc's success flag, which the delay slot of its retry branch re-sets) and v1 the address.

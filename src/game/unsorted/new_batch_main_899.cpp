@@ -97,9 +97,9 @@ u32 query_pair(Runtime &rt, AllegrexContext &ctx, bool byte_result) {
     const u32 self = ctx.gpr[4];
     const u32 argument = ctx.gpr[5];
     const u32 first = call(rt, ctx, 0x089363FCu, {self, argument, ctx.gpr[6], ctx.gpr[7]});
-    call(rt, ctx, 0x08936578u, {first, argument, word(rt, self + 0x10u), word(rt, self + 0x14u)});
+    const u32 key = call(rt, ctx, 0x08936578u, {first, argument, word(rt, self + 0x10u), word(rt, self + 0x14u)});
     const u32 second = call(rt, ctx, 0x089363FCu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    const u32 found = call(rt, ctx, 0x08936544u, {second, second, 0x22u, frame.at(0u)});
+    const u32 found = call(rt, ctx, 0x08936544u, {second, key, 0x22u, frame.at(0u)});
     if (found == 0u) return 0xFFFFFFFFu;
     return byte_result ? rt.memory().load8(frame.at(0x14u)) : word(rt, frame.at(0u));
 }

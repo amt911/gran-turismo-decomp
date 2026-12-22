@@ -242,7 +242,7 @@ void destroy_object_08C_11(Runtime &rt, AllegrexContext &ctx) {
             const u32 pointer = word(rt, cursor - 4u);
             const u32 control = pointer - 0xCu;
             if (0x08D74FD0u != control) {
-                if (call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu}) <= 0) {
+                if (static_cast<std::int32_t>(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) <= 0) {
                     call(rt, ctx, 0x08B8542Cu, {control, frame.at(3u)});
                 }
             }
@@ -267,7 +267,7 @@ void destroy_object_08C_11(Runtime &rt, AllegrexContext &ctx) {
     const u32 holder = word(rt, self + 0x160u);
     const u32 holder_control = holder - 0xCu;
     if (0x08D74FD0u != holder_control) {
-        if (call(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu}) <= 0) {
+        if (static_cast<std::int32_t>(call(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu})) <= 0) {
             call(rt, ctx, 0x08B8542Cu, {holder_control, frame.at(0u)});
         }
     }
