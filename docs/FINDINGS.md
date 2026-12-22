@@ -4474,7 +4474,10 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   unsigned compare for `slt` (`088E1808`), a `v0` set in the delay slot of a branch that is not likely (`088C38AC`: `beqz v0, X` + `mv v0, v1`
   gives `v1` on both ways), an early return with another `v0` (`08AFEC54`, `0898DC1C`), a `v0` that goes through an empty callee (`08C41514` and
   its four siblings), saved registers copied out by a list that overruns the frame (`08B22E94`), and the conversion below (`088A5C18`). Only the sign or payload of a NaN is left:
-  `0893D9AC`, `08B56C94`. The other eighteen did not differ in those two scenes and have not been read. A function goes on such a list with its cause written, or not at all.
+  `0893D9AC`, `08B56C94`. In other scenes: `089727C0`, `088A657C`, `089DA468` and
+  `08A051A4` handed a callee another `v0` or other saved registers (fixed); `088FC45C` and `08A56CD8` differ in one case where a random pointer
+  enters the thread library; `0893CF04` and `08946130` differ in mantissa bytes of a car structure placed in VRAM, probably a NaN's payload
+  (not proven). The rest did not differ and have not been read. A function goes on such a list with its cause written, or not at all.
 - **trunc.w.s saturates on both sides**: below -2^31 it gives 0x80000000. A helper that gave 0x7FFFFFFF there had been copied into 365 files, and
   40 casts had no guard at all. Use `gt::trunc_word` (`include/gt/fpu.hpp`). `clang-query` with `hasCastKind("CK_FloatingToIntegral")` lists every
   conversion in three minutes. It also found two classes that saved `f20`-`f31` in integers, so they came back without their fraction; no gate

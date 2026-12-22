@@ -595,7 +595,9 @@ ctx.gpr[17] = table;
 u32 index;
 if (load8(self + 0x8Cu) != 0u) {
     const u32 vtable = word(rt, self);
-    call_here(rt, ctx, word(rt, vtable + 0x1C8u));
+    ctx.gpr[2] = word(rt, vtable + 0x1C8u);  // an empty method hands its own address back
+    ctx.gpr[3] = vtable;
+    call_here(rt, ctx, ctx.gpr[2]);
     index = ctx.gpr[2] - word(rt, self + 0xA4u) - 1u;
 } else {
     index = word(rt, self + 0xA4u);
