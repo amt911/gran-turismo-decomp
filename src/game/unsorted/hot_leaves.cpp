@@ -12845,7 +12845,7 @@ void func_08B177E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (static_cast<std::int32_t>(ctx.gpr[2]) >= 0) return;
     (void)call_guest(rt, ctx, 0x08B28C74u, {self + 0x19B0u});
     rt.memory().store8(word(rt, self + 0x19E0u) + 0x15u, 1u);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08B7B34Cu, {self + 0x1878u, 2u});
+    throw_call(frame, ctx, 0x08B7B34Cu, 0x08B17838u, {self + 0x1878u, 2u});  // longjmp: never back, so no host frame of this call is left
 }
 
 // func_08B0C6B8(a, b) -> the virtual +0x80 (r, a, b) of r = func_08B0C43C(a, b), -1 without one.

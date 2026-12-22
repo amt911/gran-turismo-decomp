@@ -32,7 +32,7 @@ using s32 = std::int32_t;
 void func_08B17104(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
-    (void)call(rt, ctx, 0x08B7B34Cu, {self + 0x2Cu, 1u});
+    gt::throw_call(frame, ctx, 0x08B7B34Cu, 0x08B17118u, {self + 0x2Cu, 1u});  // longjmp: never back, so no host frame of this call is left
 }
 
 // ---- 0x08B6459C ---- Runs 0x08B64564 on the global at 0x08CE0E54; it does not return.

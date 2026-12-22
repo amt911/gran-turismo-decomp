@@ -358,7 +358,7 @@ void func_08B17374(Runtime &rt, AllegrexContext &ctx) {
         const u32 stream = word(rt, self + 0x19E0);
         ctx.gpr[2] = 1;
         rt.memory().store8(stream + 0x15, 1);
-        call(rt, ctx, 0x08B7B34Cu, {self + 0x1878, 1});
+        gt::throw_call(frame, ctx, 0x08B7B34Cu, 0x08B173DCu, {self + 0x1878u, 1u});  // longjmp: never back, so no host frame of this call is left
     }
 }
 
@@ -1102,27 +1102,6 @@ void func_08AE2820(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = started;
 }
 
-void func_08B181E0(Runtime &rt, AllegrexContext &ctx) {
-    // Restarts the stream owner and, unless it reports state 2, shows it.
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20);
-    put(rt, frame.at(0x4), self);
-    put(rt, self + 0x1874, 0);
-    call(rt, ctx, 0x08B24D6Cu, {self});
-    const u32 object = word(rt, frame.at(0x4));
-    const u32 table = word(rt, object);
-    put(rt, frame.at(0x0), object);
-    call_indirect(rt, ctx, word(rt, table + 0x18), {object});
-    const u32 state = call(rt, ctx, 0x08B7B2E4u, {word(rt, frame.at(0x4)) + 0x1878});
-    if (state == 0) call(rt, ctx, 0x08B25968u, {word(rt, frame.at(0x0))});
-    const u32 target = word(rt, frame.at(0x4));
-    ctx.gpr[2] = target;
-    if (state != 2) {
-        const u32 current = word(rt, target);
-        call_indirect(rt, ctx, word(rt, current + 0x1C), {target, 1});
-    }
-}
-
 void func_08B41560(Runtime &rt, AllegrexContext &ctx) {
     // Finds the used slot with this key and returns the value behind its object.
     const u32 table = ctx.gpr[4] + 0x454;
@@ -1350,7 +1329,6 @@ SHAPE13(0x089F0C90u, func_089F0C90, Word);
 SHAPE13(0x089F6270u, func_089F6270, Word);
 SHAPE13(0x08A1E430u, func_08A1E430, Word);
 SHAPE13(0x08AE2820u, func_08AE2820, Word);
-SHAPE13(0x08B181E0u, func_08B181E0, Void);
 SHAPE13(0x08B41560u, func_08B41560, Word);
 SHAPE13(0x08B597B4u, func_08B597B4, Void);
 SHAPE13(0x08B9F094u, func_08B9F094, Word);

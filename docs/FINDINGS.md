@@ -4449,3 +4449,14 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   original (`objdump`) showed every `addss` keeps its first operand, so the difference came from the products: the original keeps `fs`, the
   weight, and plain `a * b` in the draft kept the value's NaN. `mul_keeping_nan` keeps it.
 - So look before filing a payload mismatch under noise: the same bytes in every scene mean a rule, not chance.
+
+## A caller of setjmp cannot be decompiled either, and only `--decomp on` says so (2026-12-22)
+- With every function decompiled the game stopped before the main menu: "fiber return address reached with no suspended fiber" (exit 3) or a pad
+  wait that timed out (exit 97). Eleven synthetic scenes, 18 live routes in diff mode and the 90 s diff run were clean: in diff mode the
+  original's result is the one that goes on, so a body that breaks what happens *after* it is never seen.
+- Cause: `08B181E0` calls `setjmp` (`08B7B2E4`) and `08B17374` `longjmp` (`08B7B34C`). Called from C++, setjmp saves the return address of
+  `call_guest`, and the later longjmp jumps there when no such call is waiting. Each body alone was harmless in the boot; the pair was not.
+- `08B181E0` and `08B17848` (on main since batch 2076, with the return address written into the record by hand) stay recompiled. The three callers of longjmp end with
+  `gt::throw_call`, so nothing of theirs is left on the host's stack.
+- Finding it took ten minutes: `GT_DECOMP_ONLY` with a third of the functions, `LCS_UNCAPPED=1`, a pad script of one wait (13 s for six runs side
+  by side), then delta debugging, because it needed two functions at once. Boot with `--decomp on` before anything else is measured.
