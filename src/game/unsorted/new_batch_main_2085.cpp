@@ -255,7 +255,7 @@ void func_08884208(Runtime &rt, AllegrexContext &ctx) {
 // 0x08AB7FF4 (a0 = table, a1 = key, a2 / a3 passed through): the signed count at +0x1480 bounds a scan of 0xA4-byte
 // entries (0x08B35FD8(this + i * 0xA4, key)) looking for the first zero answer. No entry matched (or a negative count)
 // answers 1. The match's 0x20-byte block at entry + 0x80 is copied to the stack, 0x08B29798(stack, a2, a3) and
-// 0x08B29E88(0, a2, a3) run; when the latter equals the word at entry + 0xA0 the answer is 1 (the block was left as it
+// 0x08B29E88(0, a2, a3) run; when the latter equals the big-endian word at entry + 0xA0 the answer is 1 (the block was left as it
 // was), otherwise 0x08B29798 runs again and the answer is 0.
 void func_08AB7FF4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -286,7 +286,7 @@ void func_08AB7FF4(Runtime &rt, AllegrexContext &ctx) {
     const u32 destination = self + offset + 0xA0u;
     call(rt, ctx, 0x08B29930u, {frame.at(0u), source, 0x20u});
     call(rt, ctx, 0x08B29798u, {frame.at(0u), second, third});
-    if (call(rt, ctx, 0x08B29E88u, {0u, second, third}) == word(rt, destination)) {
+    if (call(rt, ctx, 0x08B29E88u, {0u, second, third}) == __builtin_bswap32(word(rt, destination))) {  // stored big-endian (wsbw)
         ctx.gpr[2] = 1u;
         return;
     }

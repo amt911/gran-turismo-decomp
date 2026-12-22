@@ -1037,6 +1037,7 @@ void func_08892474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[4] = word(rt, self + 0xCu);
     ctx.gpr[5] = word(rt, self + 0x20u);
+    ctx.gpr[6] = 0u;  // 0x088F8A84 stores this byte
     call_here(rt, ctx, 0x088F8A84u);
     ctx.gpr[4] = word(rt, self + 0xCu);
     ctx.gpr[5] = word(rt, self + 0x20u);

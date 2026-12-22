@@ -1028,7 +1028,7 @@ void func_0881F5CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08A76AA0u, {filler});
         const u32 begin = word(rt, holder + 0x14u), finish = word(rt, vec + 0x4u), used = word(rt, frame.at(0x18u));
         const u32 size = sra(finish - begin, 2);
-        if (used < size) call_set(rt, ctx, 0x08B85798u, {vec, begin + (used << 2)});
+        if (used < size) call_set(rt, ctx, 0x08B85798u, {vec, begin + (used << 2), finish});
         else call_set(rt, ctx, 0x08B85F30u, {vec, finish, used - size, filler});
         call_set(rt, ctx, 0x08A5B9ECu, {filler});
         if (target != array) call_set(rt, ctx, 0x08A5BAD8u, {target, word(rt, array)});
