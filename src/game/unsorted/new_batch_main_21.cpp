@@ -1197,11 +1197,11 @@ void func_08C4E244(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[5];
     u32 tag = word(rt, self);  // read in each `jal`'s delay slot, i.e. before the query
     if (tag == call(rt, ctx, 0x08B9DDB0u)) {
-        // float: trunc.w.s, stored back as a float
+        // float: trunc.w.s, and the integer word itself is stored (swc1 of the converted register)
         const u32 data = word(rt, self + 4u);
         if (data != 0u) {
             const float value = float_at(rt, data);
-            put_float(rt, out, static_cast<float>(static_cast<s32>(ctx.fpu_float_to_word(value, 1u))));
+            put(rt, out, static_cast<u32>(ctx.fpu_float_to_word(value, 1u)));
             ctx.gpr[2] = 1u;
             return;
         }
