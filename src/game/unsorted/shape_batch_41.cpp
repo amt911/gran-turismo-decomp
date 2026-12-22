@@ -382,7 +382,8 @@ void func_089DA100(Runtime &rt, AllegrexContext &ctx) {
             const u32 child = call_indirect(rt, ctx, word(rt, word(rt, self) + 0x1D4u), {self, index});
             put_float(rt, child + 0x10u, amount);
         }
-        method = word(rt, word(rt, self) + 0x198u);
+        ctx.gpr[2] = word(rt, self);
+        method = word(rt, ctx.gpr[2] + 0x198u);
     }
     gt::tail_call(ctx, method, {self});
 }
