@@ -9,34 +9,33 @@ so the game runs on PC from day one; then each translated function is replaced b
 checked to behave exactly like the original. A byte-identical binary is not the goal (Sony's exact
 compilers are not public).
 
-> **Status (2026-11-09)**
+> **Status (2026-12-22)**
 >
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
-> - **🧩 Decompilation:** 22,843 of 35,954 functions (63.5 %; 88.4 % of the bytes) are already readable C/C++ (by hand or from a
->   template), checked against the original with the differential harness: each one leaves the same output and
->   the same memory as the recompiled original on the test routes (race, dealer, garage, options, Trial
->   Mountain…) or, where no route reaches it, on synthetic cases. 1,679 functions have their real name, each
+> - **🧩 Decompilation:** 35,987 of 36,009 functions (99.94 %; 99.79 % of the bytes) are readable C/C++ (by hand or from a template). The
+>   other 22 are the C++ runtime's own machinery and stay recompiled for now (below). The rest were checked against the
+>   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 274 have none of the
+>   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 1,680 functions have their real name, each
 >   with its evidence in `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
->   **The total grew from 22,902 to 35,954 on 2026-12-22**: the list came from Ghidra, which had left out about 13,000
->   functions (10 % of the code), most of them two to four instructions long and only reachable through virtual tables.
->   `config/function_list.txt` completes it (`tools.function_list`). Percentages given before that date are too high.
->   Structured rewrites of the register-level functions: 6196 of ~1,990.
+>   The total grew from 22,902 on 2026-12-22: Ghidra's list had left out about 13,000 functions (10 % of the code), most of them two to
+>   four instructions long. `config/function_list.txt` completes it (`tools.function_list`). Percentages given before that date are too high.
+>   About 40 functions are still written register by register (`tools.decomp_gate` accepts them, a reader does not).
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
 >   track, rollovers, cheats). In-game menu on F9. How to write one: [`docs/MODS.md`](docs/MODS.md).
-> - **Next:** keep decompiling in batches, an in-game mod downloader, above 60 fps with interpolation, crash
+> - **Next:** real names and types, no emulated memory, an in-game mod downloader, above 60 fps with interpolation, crash
 >   deformation. Details in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Map of what is left
 
 <!-- progress:start -->
 ```text
-FUNCTIONS   █████████████████████████░░░░░░░░░░░░░░░  63.53 %  22843 / 35954
-BYTES       ███████████████████████████████████░░░░░  88.42 %  4137792 / 4679600
-NAMED       ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   4.67 %  1679 / 35954
+FUNCTIONS   ████████████████████████████████████████  99.94 %  35987 / 36009
+BYTES       ████████████████████████████████████████  99.79 %  4669860 / 4679488
+NAMED       ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   4.67 %  1680 / 36009
 ```
 <!-- progress:end -->
 
