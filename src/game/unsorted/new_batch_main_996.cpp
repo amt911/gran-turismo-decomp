@@ -207,7 +207,7 @@ void func_088627F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             for (u32 i = 0u; i != 2u; ++i) call(rt, ctx, 0x08897B8Cu, {frame.at(0x28u + i * 0x30u)});
             for (u32 i = 0u; i != 2u; ++i) {
                 const u32 slot = frame.at(0x28u + i * 0x30u);
-                if (i < elements) {
+                if (static_cast<s32>(i) < static_cast<s32>(elements)) {
                     call(rt, ctx, 0x08890330u, {list, index, i, slot});
                     put(rt, frame.at(0x20u + i * 0x4u), slot);
                 } else {

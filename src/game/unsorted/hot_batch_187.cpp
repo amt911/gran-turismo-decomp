@@ -214,8 +214,8 @@ void func_088A579C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
     if (target != 0u) {
         const u32 element = self + 0x38u + static_cast<u32>(static_cast<std::int8_t>(byte_at(rt, self + 8u))) * 384u;
-        const u32 value = call(rt, ctx, 0x08932558u, {element});
-        call(rt, ctx, 0x0892F848u, {target, ctx.gpr[5], value, self});
+        const GuestResult pair = call_guest(rt, ctx, 0x08932558u, {element}, {}); // the element's two words
+        call(rt, ctx, 0x0892F848u, {target, ctx.gpr[5], pair.v0, pair.v1});
     }
 }
 void func_088B2714(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

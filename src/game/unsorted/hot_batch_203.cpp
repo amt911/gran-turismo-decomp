@@ -657,7 +657,9 @@ void func_088CF414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 result = along * slope + 1.0f;
             } else {
                 const float end = float_at(rt, ctx.gpr[4] + 0x1Cu);
-                if (!(end <= t)) {
+                if (end <= t) {
+                    result = 1.0f;
+                } else {
                     const float base = float_at(rt, ctx.gpr[4] + 0x18u);
                     const float width = end - low;
                     const float along = t - low;

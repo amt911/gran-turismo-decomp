@@ -136,26 +136,14 @@ void func_088E5454(Runtime &rt, AllegrexContext &ctx) {
     put_half(rt, dest + 0x0Cu, half_at(rt, state + 0x0Cu));
     put_half(rt, dest + 0x10u, half_at(rt, state + 0x10u));
     if (byte_at(rt, state + 0x13u) != 0u) put_byte(rt, dest + 0x13u, 1u);
-    // The +0x30/+0x34 pair is copied only when the count is there (or, with a zero count, its pointer); with a zero
-    // count and a zero pointer the copy loop starts from whatever the last pointer load left, as the original does.
+    // The +0x30/+0x34 pair is copied when the count is positive, or when it is zero and the first word is not.
     const u32 count = word(rt, state + 0x34u);
-    u32 from;
-    if (static_cast<s32>(count) > 0) {
-        put(rt, dest + 0x30u, word(rt, state + 0x30u));
+    const u32 first = word(rt, state + 0x30u);
+    if (static_cast<s32>(count) > 0 || (count == 0u && first != 0u)) {
+        put(rt, dest + 0x30u, first);
         put(rt, dest + 0x34u, count);
-        from = state + 0x5Cu;
-    } else if (static_cast<s32>(count) < 0) {
-        from = state + 0x5Cu;
-    } else {
-        const u32 pointer_field = word(rt, state + 0x38u);
-        if (pointer_field != 0u) {
-            put(rt, dest + 0x30u, pointer_field);
-            put(rt, dest + 0x34u, 0u);
-            from = state + 0x5Cu;
-        } else {
-            from = word(rt, state + 0x2Cu);
-        }
     }
+    u32 from = state + 0x5Cu;
     for (u32 to = dest + 0x5Cu; from != state + 0x11Cu; from += 0x10u, to += 0x10u) copy_bytes(rt, to, from, 0x10u);
     put(rt, dest + 0x50u, word(rt, state + 0x50u));
     put(rt, dest + 0x54u, word(rt, state + 0x54u));
@@ -241,7 +229,7 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B79A88u, {middle, text + after_colon, middle_len});
     put_byte(rt, middle + middle_len, 0u);
     u32 second = 0u;
-    u32 label = middle;
+    u32 label = text; // s2: the whole text, unless the head is the one 0x08CA0010 names
     if (call(rt, ctx, 0x08B35FD8u, {head, 0x08CA0010u}) == 0u) {
         const u32 first_buffer = frame.at(0x100u);
         call(rt, ctx, 0x08B37640u, {first_buffer, 0x08CA0018u, middle});
