@@ -12,6 +12,9 @@ from __future__ import annotations
 
 import struct
 from dataclasses import dataclass, field
+from pathlib import Path
+
+from tools.progress import LOAD_BASE
 
 SP = 29  # MIPS $sp: the CFA register of every fixed-size frame
 DW_EH_PE_OMIT = 0xFF
@@ -237,6 +240,21 @@ def _parse_cie_at(data: bytes, at: int, section_vaddr: int) -> _Cie:
     if cie_id != 0:
         raise ValueError("FDE does not point at a CIE")
     return _parse_cie(data, at + 8, at + 4 + length, section_vaddr)
+
+
+def rows_tsv(fdes: list[Fde], load_base: int = LOAD_BASE) -> str:
+    """The table the host's unwind check reads (host/unwind_input.cpp): runtime start, size, frame size, variable CFA,
+    and `register:offset from the frame's sp` for each saved slot."""
+    return "".join(f"0x{f.start + load_base:08X}\t{f.size}\t{f.frame_size}\t{int(f.variable)}\t"
+                   + ",".join(f"{reg}:{offset}" for reg, offset in sorted(f.slots.items())) + "\n" for f in fdes)
+
+
+def write_rows(elf: Path, out: Path) -> int:
+    """Write `rows_tsv` of the ELF's FDEs to `out`; returns how many."""
+    fdes = fdes_of_elf(elf.read_bytes())
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(rows_tsv(fdes))
+    return len(fdes)
 
 
 def eh_frame_of(elf: bytes) -> tuple[bytes, int]:

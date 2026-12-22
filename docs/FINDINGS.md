@@ -4240,3 +4240,37 @@ refuses it ("start would preempt": the new thread outranks the caller). What the
   reads what an import would have written sees the caller's old stack bytes, the same in both runs.
 
 Found: 2026-12-22 · host/import_lists.hpp, config/synth_corpus/08ACDEF0.txt, 08AED0AC.txt
+
+---
+
+## A real return address runs past itself in a generated unit (2026-12-21, exceptions spec stage 1)
+
+A generated unit (about 32 KiB of guest code) handles `jr $ra` itself: `local_pc = ra; goto LOCAL_DISPATCH`, and it only
+returns to the host loop when the target lies outside the unit. `call_guest` never sees this: its sentinel is in no unit. A
+call that sets `ra` to the real return address and waits for `ctx.pc == ra` (the spec's `call_guest_at`) therefore never
+stops when callee and call site share a unit: the callee returns into the **original** caller's code, which runs to its own
+epilogue. Measured against `libgt_generated.a`, leaf `0x08B54720` dispatched once: `ra` = sentinel or `0x08B624FC` (other
+unit) ends at `pc == ra`; `ra` = `0x08B544A4` (same unit) ends at the value popped from the stack, `sp` + 16. Of the 93
+`jal` sites of the spec's 22 throw-site functions, 20 (in 9 of them) are same-unit, among them `08B5AA30 -> 08B5B4F4`.
+The same applies through a callee that tail-jumps into the caller's unit. `gt::throw_call` avoids it: only the throw, which
+never returns, gets the real `ra`.
+
+## The stop at a throw: what made it work (2026-12-22)
+
+- `__cxa_throw` reaches `_Unwind_RaiseException` through a direct chained call inside the generated code, which the host loop
+  never sees. Registering a function at `0x08B758A4` disables chaining into its unit, so the call comes back to the loop.
+- A throw out of a nested `call_guest` would leave the loop waiting for its own sentinel: the stop is a C++ exception (not a
+  `std::exception`), like `GuestStopped`.
+- `GuestFrame` restores sp in its destructor, before a tail call's target runs: `__cxa_throw` would lay its frame over the
+  slots the unwinder reads. `throw_call` releases the frame.
+- A return address is just past its `jal`, which for a throw is often the next function's entry: look the FDE up at `ra - 1`.
+- `0x08B75B04` (rethrow) calls the unwinder from inside its own unit, so the hook does not see it: a rethrow is still not
+  comparable.
+- **A throw that cannot leave the function is not comparable** (decided from the original alone, before the decompiled run).
+  A chain often ends in a callee with no FDE: the original terminates there, no register is ever restored, and comparing the
+  callee-saved registers reported 47 false mismatches in the dealer scene on bodies that keep their values in C++ locals.
+- **The stop found three real bugs on main** that no gate could see (the throwing cases were never compared): `08B62344` and
+  `08B643A8` threw with an ordinary call and wrote none of their saved slots, so no handler could ever be reached through them;
+  `08C769D8` did the same and also read its string through one dereference too many (`word(word(slot))` for the asm's one
+  `lw`), which its few comparable cases never noticed.
+

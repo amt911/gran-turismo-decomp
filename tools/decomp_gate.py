@@ -31,7 +31,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from tools import checksums
+from tools import checksums, eh_frames
 
 ROUTES = {
     "fast": (("race", 200), ("dealer", 100), ("garage", 103), ("buy", 110), ("options", 260),
@@ -168,6 +168,8 @@ _FIRST_MISMATCH = re.compile(r"^\[decomp\]   first mismatch: (.*)$")
 # `[decomp]   scripted imports: N calls in M cases (equal E)` (host/diff_harness.cpp; spec 2026-12-21-synth-blocking-imports-design.md)
 _SCRIPTED = re.compile(r"^\[decomp\]   scripted imports: (\d+) calls in (\d+) cases \(equal (\d+)\)")
 PAD_DONE = "[pad] script done at vblank"  # GT_PAD_LOG=1: the route's pad script ran to its end (host/pad_script.cpp)
+# `[decomp]   unwinder stop: N cases (equal E)` (spec 2026-12-21-synth-exceptions-design.md)
+_UNWOUND = re.compile(r"^\[decomp\]   unwinder stop: (\d+) cases \(equal (\d+)\)")
 _STOP = re.compile(r"^Runtime stopped: (.*)$", re.MULTILINE)
 # An active registration: GT_DECOMP(0x..u, ns::name, ...) or a subsystem's shorthand NAME(0x..u, name, ...).
 _REGISTRATION = re.compile(r"^[ \t]*[A-Z][A-Z0-9_]*\(\s*0x([0-9A-Fa-f]{8})u?\s*,\s*([A-Za-z_][\w:<>]*)", re.MULTILINE)
@@ -189,6 +191,8 @@ class Stats:
     scripted_calls: int = 0     # scripted import calls the compared cases made (synthetic runs; the harness answered them)
     scripted_cases: int = 0     # compared cases that made at least one
     scripted_equal: int = 0     # ... and came out equal
+    unwound_cases: int = 0      # compared cases that stopped at the unwinder (a throw: only the unwinder's input is compared)
+    unwound_equal: int = 0      # ... and came out equal
 
 
 @dataclass(frozen=True)
@@ -219,6 +223,10 @@ def parse_report(text: str) -> dict[int, Stats]:
         if scripted and last is not None:
             stats[last] = replace(stats[last], scripted_calls=int(scripted[1]), scripted_cases=int(scripted[2]),
                                   scripted_equal=int(scripted[3]))
+            continue
+        unwound = _UNWOUND.match(line)
+        if unwound and last is not None:
+            stats[last] = replace(stats[last], unwound_cases=int(unwound[1]), unwound_equal=int(unwound[2]))
             continue
         first = _FIRST_MISMATCH.match(line)
         if first and last is not None and not stats[last].first_mismatch:
@@ -276,7 +284,8 @@ def combine(reports: Iterable[dict[int, Stats]]) -> dict[int, Stats]:
                 t.not_comparable + s.not_comparable, t.calls + s.calls, t.first_mismatch or s.first_mismatch,
                 t.nested_equal + s.nested_equal, t.nested_mismatched + s.nested_mismatched,
                 t.hung_original + s.hung_original, t.hung_decompiled + s.hung_decompiled,
-                t.scripted_calls + s.scripted_calls, t.scripted_cases + s.scripted_cases, t.scripted_equal + s.scripted_equal)
+                t.scripted_calls + s.scripted_calls, t.scripted_cases + s.scripted_cases, t.scripted_equal + s.scripted_equal,
+                t.unwound_cases + s.unwound_cases, t.unwound_equal + s.unwound_equal)
     return total
 
 
@@ -294,6 +303,12 @@ def scripted_only(s: Stats) -> bool:
     """Verified only through scripted imports: compared, equal, never mismatched, and every equal case made scripted import calls
     (the harness answered a blocking import, so the evidence is weaker than a route's or a plain synthetic case's)."""
     return s.mismatched == 0 and s.equal > 0 and s.scripted_equal == s.equal
+
+
+def unwind_only(s: Stats) -> bool:
+    """Verified only up to a throw: every equal case stopped at the unwinder, so what the gate saw is the unwinder's input, not a
+    working landing (weaker evidence, counted apart)."""
+    return s.mismatched == 0 and s.equal > 0 and s.unwound_equal == s.equal
 
 
 def summarize(total: dict[int, Stats]) -> Summary:
@@ -723,6 +738,8 @@ def _run_gate(kind: str, tag: str, only: list[int] | None,  # pragma: no cover -
     except SaveError as error:
         print(f"save routes: {error}")
         return 2
+    if kind == "synth" and Path("extracted/EBOOT.elf").exists():
+        eh_frames.write_rows(Path("extracted/EBOOT.elf"), Path("recomp/analysis/eh_rows.tsv"))  # read by the unwind check
     cache = Path("build/CMakeCache.txt")
     if not (extra_env or {}).get("LLVM_PROFILE_FILE") and cache.exists() and coverage_left_configured(cache.read_text()):
         print("warning: build/ still instruments sources for coverage (a coverage run was killed?); reconfigure with "
@@ -864,6 +881,9 @@ def _report(tag: str, check_floor: bool = False, raise_floor_after: bool = False
             print(f"  MISMATCH {st.name} @0x{address:08X}: {st.first_mismatch}")
     if tier := sorted(a for a, st in total.items() if scripted_only(st)):
         print(f"scripted-import tier (weaker): {len(tier)} functions verified only through scripted imports: "
+              + " ".join(f"0x{a:08X}" for a in tier))
+    if tier := sorted(a for a, st in total.items() if unwind_only(st)):
+        print(f"unwinder-stop tier (weaker): {len(tier)} functions verified only up to their throw: "
               + " ".join(f"0x{a:08X}" for a in tier))
     floor = read_floor(FLOOR_FILE) if check_floor else None  # the full gate only: a fast gate compares a subset
     if floor is not None and (problem := compared_floor_problem(s.compared, floor)):

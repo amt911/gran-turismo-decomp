@@ -647,5 +647,15 @@ int main() {
         rejects("08B7E8D8 global:0x08CE1240=struct:16 field:+0=self:+16\n", "a self: target outside the slot is rejected");
         rejects("08B7E8D8 global:0x08CE1240=struct:16 field:+0=bytes:\"\"\n", "an empty bytes: text is rejected");
     }
+    // unwinder-stop tier (spec 2026-12-21-synth-exceptions-design.md): counted in the report and in the progress lines
+    {
+        const std::string v1 = "8 8 0 0 3\nfirst\nskip\n";
+        const gt::ChildReport r = gt::parse_child_report(v1 + "[unwound] 6 5\n", false, false);
+        check(r.unwound_cases == 6u && r.unwound_equal == 5u && r.other_lines.empty(), "[unwound] is parsed, not kept as a mismatch line");
+        gt::Progress progress;
+        gt::strip_progress("[p] start 0\n[p] done 0 1 1 0 0 1 0 0 1 1\n[p] start 1\n", progress);
+        check(progress.any_done && progress.unwound_cases == 1u && progress.unwound_equal == 1u,
+              "a killed child keeps the unwinder-stop counts, so its functions do not move to the stronger tier");
+    }
     return failures == 0 ? 0 : 1;
 }

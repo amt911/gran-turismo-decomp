@@ -39,6 +39,11 @@ std::string strip_progress(const std::string &output, Progress &progress) {
                     progress.informative = i;
                     progress.v2_compared = vc;
                     progress.v2_equal = ve;
+                    unsigned uc = 0u, ue = 0u;
+                    if (in >> uc >> ue) {
+                        progress.unwound_cases = uc;
+                        progress.unwound_equal = ue;
+                    }
                 }
             } else if (word == "mm") {
                 progress.first_mismatch = line.size() > 7u ? line.substr(7) : "";
@@ -67,6 +72,17 @@ bool take_scripted(const std::string &line, ChildReport &report) {
     }
     return true;
 }
+// `[unwound] CASES EQUAL`: true when `line` was one.
+bool take_unwound(const std::string &line, ChildReport &report) {
+    if (line.rfind("[unwound] ", 0) != 0) return false;
+    std::istringstream numbers(line.substr(10));
+    unsigned cases = 0, equal = 0;
+    if (numbers >> cases >> equal) {
+        report.unwound_cases = cases;
+        report.unwound_equal = equal;
+    }
+    return true;
+}
 }  // namespace
 
 ChildReport parse_child_report(const std::string &output, bool killed, bool with_v2) {
@@ -83,7 +99,7 @@ ChildReport parse_child_report(const std::string &output, bool killed, bool with
     std::getline(in, report.first_mismatch);
     std::getline(in, report.first_skip);
     while (std::getline(in, line))
-        if (!line.empty() && !take_scripted(line, report)) report.other_lines.push_back(line);
+        if (!line.empty() && !take_scripted(line, report) && !take_unwound(line, report)) report.other_lines.push_back(line);
     if (!v1_complete) return report;
     std::istringstream tail(output.substr(at + marker.size()));
     bool saw_v2 = false;
@@ -104,7 +120,7 @@ ChildReport parse_child_report(const std::string &output, bool killed, bool with
             if (report.first_mismatch.empty()) report.first_mismatch = line.substr(14);
         } else if (line.rfind("[v2-skip] ", 0) == 0) {
             if (report.first_skip.empty()) report.first_skip = line.substr(10);
-        } else if (!line.empty() && !take_scripted(line, report)) {
+        } else if (!line.empty() && !take_scripted(line, report) && !take_unwound(line, report)) {
             report.other_lines.push_back(line);
         }
     }

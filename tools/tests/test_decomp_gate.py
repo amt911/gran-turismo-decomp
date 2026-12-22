@@ -949,3 +949,25 @@ def test_combine_sums_the_scripted_counts_and_keeps_the_tier_honest():
     total = gate.combine([gate.parse_report(SCRIPTED_REPORT), plain])
     assert total[0x08B10EF0].scripted_calls == 20 and total[0x08B10EF0].scripted_equal == 20
     assert total[0x08B10EF0].equal == 32 and not gate.scripted_only(total[0x08B10EF0])  # 12 equal cases used no scripted import
+
+
+UNWOUND_REPORT = """\
+[decomp] gt::game::pilots::func_08B5A960 @0x08B5A960: compared 40, equal 40, mismatched 0, not comparable 0 (calls 40, cases that changed memory 40, nested in 0 equal / 0 mismatched cases)
+[decomp]   unwinder stop: 40 cases (equal 40)
+[decomp] gt::game::pilots::func_08AEED10 @0x08AEED10: compared 5, equal 5, mismatched 0, not comparable 0 (calls 5, cases that changed memory 1, nested in 0 equal / 0 mismatched cases)
+[decomp]   unwinder stop: 2 cases (equal 2)
+"""
+
+
+def test_parse_report_reads_the_unwinder_stop_line_and_combine_sums_it():
+    stats = gate.parse_report(UNWOUND_REPORT)
+    assert (stats[0x08B5A960].unwound_cases, stats[0x08B5A960].unwound_equal) == (40, 40)
+    total = gate.combine([stats, stats])
+    assert (total[0x08B5A960].unwound_cases, total[0x08B5A960].unwound_equal) == (80, 80)
+
+
+def test_unwind_only_is_the_weaker_tier():
+    stats = gate.parse_report(UNWOUND_REPORT)
+    assert gate.unwind_only(stats[0x08B5A960])
+    assert not gate.unwind_only(stats[0x08AEED10])  # 3 of its equal cases ran to their return
+    assert not gate.unwind_only(gate.Stats("x"))

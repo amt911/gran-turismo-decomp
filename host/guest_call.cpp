@@ -10,7 +10,6 @@
 namespace gt {
 namespace {
 
-constexpr std::uint32_t kReturnSentinel = 0x0BADC0D8u;  // never a guest code address
 constexpr std::uint64_t kMaxSteps = 50'000'000u;
 constexpr unsigned kArgumentRegisters[] = {4u, 5u, 6u, 7u, 8u, 9u, 10u, 11u};
 
@@ -27,7 +26,7 @@ GuestResult call_guest(psprecomp::Runtime &rt, psprecomp::AllegrexContext &calle
     for (const float argument : float_arguments) {
         if (next_float <= 19u) ctx.fpr[next_float++] = argument;
     }
-    const std::uint32_t sentinel = fiber::on_fiber() ? fiber::return_address() : kReturnSentinel;
+    const std::uint32_t sentinel = fiber::on_fiber() ? fiber::return_address() : kCallReturnSentinel;
     ctx.gpr[31] = sentinel;
     ctx.pc = address;
     std::uint64_t generation = psprecomp::runtime_thread_switch_generation();

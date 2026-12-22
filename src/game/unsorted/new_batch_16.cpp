@@ -183,6 +183,7 @@ void func_08B2F060(Runtime &rt, AllegrexContext &ctx) {
 void func_08B643A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
+    put(rt, frame.at(0x0u), ctx.gpr[31]);  // the unwinder reads it when the throw below crosses this frame
     if (sext8(byte_u(rt, self)) != 0u) {
         ctx.gpr[2] = 0u;
         return;
@@ -192,7 +193,7 @@ void func_08B643A8(Runtime &rt, AllegrexContext &ctx) {
     if (state != 0) {
         const u32 object = call_set(rt, ctx, 0x08B61E98u, {4u});
         put(rt, object, 0x08CDC0D0u);
-        call_keep(rt, ctx, 0x08B62498u, {object, 0x08CDC098u, 0x08B64364u});
+        throw_call(frame, ctx, 0x08B62498u, 0x08B6441Cu, {object, 0x08CDC098u, 0x08B64364u});
         return;
     }
     ctx.gpr[2] = 1u;
