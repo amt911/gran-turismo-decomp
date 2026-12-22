@@ -1499,10 +1499,12 @@ void func_088AECC8(Runtime &rt, AllegrexContext &ctx) {
     call_floats(rt, ctx, 0x08B4A560u, {frame.at(0x08u)}, {inverse_turn});
     call(rt, ctx, 0x08B4AC0Cu, {self + 0x3Cu, self + 0x3Cu, frame.at(0x08u)});
     const float turn_rate = one / float_at(rt, self + 0x42Cu);
-    const float heading = float_at(rt, self + 0x44u) + psp_mul(float_at(rt, frame.at(0x38u)), turn_rate);
+    const float previous = float_at(rt, self + 0x44u);
+    const float heading = previous + psp_mul(float_at(rt, frame.at(0x38u)), turn_rate);
     put_float(rt, self + 0x44u, heading);
     float clamped = heading;
-    if (0.0f <= heading) {
+    // The heading stops at zero when it crosses it (the compare uses the value before the step).
+    if (0.0f <= previous) {
         if (heading < 0.0f) {
             clamped = 0.0f;
             put_float(rt, self + 0x44u, 0.0f);
