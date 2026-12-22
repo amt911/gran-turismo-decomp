@@ -1392,7 +1392,7 @@ void func_08A2BA74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
             (void)call(rt, ctx, kValueRelease, {fp + 0x10u});
             const u32 characters = word(rt, fp + 0x0Cu);
             if (characters - 0x0Cu != 0x08D74FD0u) {  // the shared empty string is not released
-                const s32 shared = static_cast<s32>(call(rt, ctx, 0x08B60804u, {0x08CAFFFCu, 0xFFFFFFFFu}));
+                const s32 shared = static_cast<s32>(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
                 if (shared <= 0) (void)call(rt, ctx, 0x08B8542Cu, {characters - 0x0Cu, fp});
             }
             moved_to = call(rt, ctx, 0x08A6BBE8u, {element, 0x08CAC018u});

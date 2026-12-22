@@ -40085,8 +40085,8 @@ void func_08A057F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_guest(rt, ctx, 0x08A5BC54u, {self, 184u, 4u});
 }
 
-// func_08A2240C(out, n, x): a holder made by func_08A22304; with n > 0 the object *x (func_08A5BB7C(message) when null) replaces the holder's and sets
-// the size to its virtual +0x3C (else 128); func_08AB86B0(object + 0x14, size); the holder is assigned to out and released.
+// func_08A2240C(out, n, x): a holder made by func_08A22304; with n > 0 the object *x (func_08A5BB7C(message) when null) gives
+// the size through its virtual +0x3C (else 128); func_08AB86B0(the holder's object + 0x14, size); the holder is assigned to out and released.
 void func_08A2240C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t out = ctx.gpr[4], n = ctx.gpr[5], x = ctx.gpr[6];
     GuestFrame frame(ctx, 0x30u);
@@ -40097,6 +40097,7 @@ void func_08A2240C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         object = word(rt, x);
         report_if_null(rt, ctx, object, 0x08CAAA48u);
         size = gt::game::hot::call_indirect(rt, ctx, method_of(rt, object, 60u), {object});
+        object = word(rt, frame.at(0u));  // the size came from *x; the holder's object is the one resized
     }
     report_if_null(rt, ctx, object, 0x08CAAA84u);
     (void)call_guest(rt, ctx, 0x08AB86B0u, {object + 20u, size});
