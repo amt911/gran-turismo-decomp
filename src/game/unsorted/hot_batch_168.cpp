@@ -135,9 +135,9 @@ void func_088C7834(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_088C7834 with other constants:
 void func_08B12108(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
-    set_byte(rt, self + 636u, 632u);
-    put(rt, self + 628u, 632u);
-    put(rt, self, 632u);
+    set_byte(rt, self + 636u, 0u);
+    put(rt, self + 628u, 0u);
+    put(rt, self + 632u, 0u);
 }
 void func_088C97B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08CE6DE0u); G[2] = word(rt, 0x08CE6DE0u) != 0u ? 1u : 0u; }
 // func_088C97B4 with other constants:

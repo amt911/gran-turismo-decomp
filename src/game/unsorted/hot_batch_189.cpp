@@ -1335,7 +1335,9 @@ void func_08A56824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second = ctx.gpr[5];
     const u32 object = word(rt, self + 0x14u);
     if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 entry = word(rt, word(rt, object) + 0x12Cu);
+    const u32 vtable = word(rt, object);
+    ctx.gpr[2] = vtable;  // what the tail call leaves when its target does not write v0
+    const u32 entry = word(rt, vtable + 0x12Cu);
     ctx.gpr[4] = object;
     ctx.gpr[5] = self;
     ctx.gpr[6] = second;
@@ -1350,7 +1352,9 @@ void func_08A5623C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second = ctx.gpr[5];
     const u32 object = word(rt, self + 0x14u);
     if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 entry = word(rt, word(rt, object) + 0x12Cu);
+    const u32 vtable = word(rt, object);
+    ctx.gpr[2] = vtable;  // what the tail call leaves when its target does not write v0
+    const u32 entry = word(rt, vtable + 0x12Cu);
     ctx.gpr[4] = object;
     ctx.gpr[5] = self;
     ctx.gpr[6] = second;
@@ -1364,7 +1368,9 @@ void func_08A569C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second = ctx.gpr[5];
     const u32 object = word(rt, self + 0x14u);
     if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 entry = word(rt, word(rt, object) + 0x150u);
+    const u32 vtable = word(rt, object);
+    ctx.gpr[2] = vtable;  // what the tail call leaves when its target does not write v0
+    const u32 entry = word(rt, vtable + 0x150u);
     ctx.gpr[4] = object;
     ctx.gpr[5] = self;
     ctx.gpr[6] = second;

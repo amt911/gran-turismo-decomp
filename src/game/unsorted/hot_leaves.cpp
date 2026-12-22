@@ -1474,7 +1474,7 @@ void func_089099A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_089099A0 with other constants:
 void func_08AC15F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t p = word(rt, ctx.gpr[4] + 0x30u);
-    ctx.gpr[2] = p != 16u ? rt.memory().load16(p) : 16u;
+    ctx.gpr[2] = p != 0u ? rt.memory().load16(p + 0x10u) : 0u;
 }
 
 // func_08A4DB18(renderer, a, extra): func_08A4D79C(renderer, a, 0, 0, 0) with `extra` in +0x6C
@@ -9509,8 +9509,8 @@ void func_088B5D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // func_088B5D6C with other constants:
 void func_08C4F094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = rt.memory().load16(ctx.gpr[5]);
-    ctx.gpr[2] = rt.memory().load16(ctx.gpr[4]) == ctx.gpr[3] ? 1u : 10u;
+    ctx.gpr[3] = rt.memory().load16(ctx.gpr[5] + 0xAu);
+    ctx.gpr[2] = rt.memory().load16(ctx.gpr[4] + 0xAu) == ctx.gpr[3] ? 1u : 0u;
 }
 
 // func_08B1ECC8() -> func_08B1ED60(the object at 0x08D68B2C) + func_08C7A9F8().
