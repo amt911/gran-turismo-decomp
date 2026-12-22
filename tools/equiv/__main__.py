@@ -27,6 +27,7 @@ from tools.equiv.tables import Rodata, function_tables
 from tools.equiv.harness import KINDS, ReturnKind, make_harness
 from tools.equiv.run import Verdict, check
 from tools.equiv.callees import keep_masks
+from tools.equiv.table_rows import single_row
 from tools.family_members import TextImage
 from tools.import_stubs import stub_range
 from tools.progress import LOAD_BASE, load_functions, registered_addresses
@@ -70,6 +71,10 @@ def locate(address: int, repo: Path, file: Path | None = None) -> tuple[Path, st
         found = _registration(address, text)
         if found and found[2] in KINDS:
             return path, found[0], found[1], found[2]  # type: ignore[return-value]
+        alone = single_row(address, text)
+        row = _registration(address, alone) if alone else None
+        if row and row[2] in KINDS:
+            return path, row[0], row[1], row[2]  # type: ignore[return-value]
         if file is None:
             raise LookupError(f"{address:08X} is registered in {path} by a macro tools.equiv cannot read")
     raise LookupError(f"{address:08X} is not registered (GT_DECOMP or a shorthand) in {file or repo / 'src'}")
@@ -285,7 +290,8 @@ def build_program(address: int, repo: Path, recomp: Path, file: Path | None, sab
     work = recomp / "analysis" / "equiv" / f"{address:08X}"
     work.mkdir(parents=True, exist_ok=True)
     decompiled = work / "decomp.cpp"
-    reduced = reduce_source(path.read_text(errors="replace"), symbol)
+    text = path.read_text(errors="replace")
+    reduced = reduce_source(single_row(address, text) or text, symbol)
     decompiled.write_text(reduced)
     vfpu = "vfpu" in original.code or "vfpu" in reduced
     harness = make_harness(original, symbol, namespace, kind, address, end, sabotage=sabotage, model_vfpu=vfpu,
