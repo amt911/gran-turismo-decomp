@@ -4498,10 +4498,12 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
 ## A rewrite lost the fifth argument, and only the boot saw it (2026-12-22)
 
 `func_08938B0C` sets `t0 = 1` for `0x08B10170`; its structured rewrite passed four arguments. 11 synthetic scenes, the full gate and the sabotage were
-clean, because the callee reads the same stale `t0` in both runs. The game with everything decompiled stopped in the Garage (`save_garage`, vblank ~10,000:
+clean: none of the cases they ran depended on that argument. The game with everything decompiled stopped in the Garage (`save_garage`, vblank ~10,000:
 "Guest memory access outside PSP RAM/EDRAM"), in `func_08938684`, which nobody had changed: the table it searches was built wrong earlier.
 
 - `tools.call_audit` looks for exactly this and said nothing: it knew a call helper only when its signature was written `Runtime &rt`, and the file writes
-  `psprecomp::Runtime &rt`. It audited none of the calls of those files. Fixed; over the tree it went from 22 to 109 findings.
+  `psprecomp::Runtime &rt`. It audited none of the calls of those files. Fixed (#1607), it found eight more bodies on main with a dropped argument, all
+  "verified": `08A781D4` and `08A783B4` (a tree copied without its source: a1, a2), `0881B820` (t0), `0897BC08` (a0), `08B8D750` (t0, the comparison a
+  search calls), `08AC8110` (a1, the bytes just read, for the sound decoder), `08B46ED8` (three arguments of an import), `08BE476C` (a1, on a dead path).
 - A backtrace names the victim, not the culprit. What found it in three rounds was running everything decompiled *except* a group of the changed functions.
 - Before a PR of rewrites is queued: run the routes with `--decomp on`, not only the comparisons.

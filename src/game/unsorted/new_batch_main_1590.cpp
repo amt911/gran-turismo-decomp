@@ -356,8 +356,9 @@ void func_08A783B4(Runtime &rt, AllegrexContext &ctx) {
         put(rt, s0 + 0xCu, s0 + 4u);
         put(rt, s0 + 0x10u, s0 + 4u);
         v0 = s0;
-        if (word(rt, head + 8u) != 0u) {
-            const u32 ret = call_set(rt, ctx, 0x08C2605Cu, {s0});
+        const u32 link = word(rt, head + 8u);
+        if (link != 0u) {
+            const u32 ret = call_set(rt, ctx, 0x08C2605Cu, {s0, link, s0 + 4u});
             put(rt, s0 + 8u, ret);
             u32 v = ret;
             while (word(rt, v + 8u) != 0u) v = word(rt, v + 8u);

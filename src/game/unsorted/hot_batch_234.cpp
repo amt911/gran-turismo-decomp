@@ -541,7 +541,7 @@ void func_08B46ED8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 0xFFFFFFFFu;
         return;
     }
-    const u32 handle = call_set(rt, ctx, 0x08C7AE10u, {context_block});
+    const u32 handle = call_set(rt, ctx, 0x08C7AE10u, {context_block, value, 0x2000u, 0u});  // address, port, buffer size, flags
     ctx.gpr[21] = handle;
     if (static_cast<s32>(handle) < 0) {
         ctx.gpr[2] = 0xFFFFFFFFu;
