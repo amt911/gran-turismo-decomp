@@ -425,3 +425,10 @@ def test_main_reports_an_argument_dropped_through_a_qualified_helper(tmp_path, m
 def test_a_compound_assignment_sets_the_register():
     # `ctx.gpr[4] += 0x10u; call_here(rt, ctx, X);` passes a0: 38 of the first 109 findings were this form.
     assert ca.assigned_regs("ctx.gpr[4] += 0x10u; G[5] <<= 2u; if (G[6] <= 3u) return; if (G[7] == 1u) return;") == {4, 5}
+
+
+def test_a_helper_that_hands_the_whole_result_on_keeps_v1():
+    source = ("inline GuestResult call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address,\n"
+              "                             std::initializer_list<std::uint32_t> arguments) {\n"
+              "    const GuestResult result = call_guest(rt, ctx, address, arguments);\n    take(ctx, result);\n    return result;\n}\n")
+    assert ca.v0_only_helpers(source) == set()

@@ -415,7 +415,7 @@ def assigned_regs(body: str) -> set[int]:
 def v0_only_helpers(source: str) -> set[str]:
     """Call helpers defined in `source` that hand back v0 and drop v1."""
     return {m.group(1) for m in _HELPER.finditer(source)
-            if "call_guest(" in m.group(2) and "v1" not in m.group(2) and "gpr[3]" not in m.group(2)}
+            if "call_guest(" in m.group(2) and not re.search(r"v1|gpr\[3\]|\btake\(", m.group(2))}
 
 
 # --- the two rules --------------------------------------------------------------------------------------------------------
