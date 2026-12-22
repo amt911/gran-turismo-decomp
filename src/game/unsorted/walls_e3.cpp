@@ -305,7 +305,7 @@ void func_08AC8110(Runtime &rt, AllegrexContext &ctx) {
         const u32 opened = call_full(rt, ctx, 0x08B0C99Cu, {file, source, 0u, 0u}).v0;
         if (static_cast<s32>(opened) < 0) break;
         put(rt, frame.at(0x14u), buffer);
-        put(rt, frame.at(0x18u), opened);
+        put(rt, frame.at(0x18u), 0x20000u);  // the read size; the asm sets it in the delay slot of the test of `opened`
         u32 position = call_full(rt, ctx, 0x08B0C650u, {file, frame.at(0x14u)}).v0;
         if (static_cast<s32>(position) < 0) put_byte(rt, self + 0x566u, 0u);
         u32 blocks = 0u;
