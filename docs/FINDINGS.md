@@ -4487,3 +4487,7 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
 - `func_08AC8110` (the music feed) stopped the tuning route under `--decomp on`: its read size is set in a delay slot (`lui v0, 0x2` after
   `bltz v0`). It was in the scripted-imports tier, whose note said that path was not reached. A weaker tier is a list of places to look first.
 - After a merge that installs many functions, run every route with `--decomp on`, uncapped, next to `--decomp off` (24 routes in 25 minutes).
+- **A run-time stack block has to move `sp`**: `func_08C5C4B4` (matches a word of the input against a list of names, for the C++ locale code) kept its
+  index array at `frame - size` without lowering `sp`, so the frames of the routines it calls lay on top of it. Its two equal cases did not show it, and the
+  frame audit did name it, among 14 findings about bodies that were right. The audit now accepts a second `GuestFrame` of computed size
+  and reports nothing else on the whole tree. An audit with known false positives is not read: fix the audit first.

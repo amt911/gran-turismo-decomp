@@ -42,7 +42,7 @@ inline u32 reverse_code(u32 code, u32 &bit) {
 // [6] D = base index, [8] E = level bit, [A] F = next index, [C] G = count left, [E] H = first position of the run.
 // A length above 16 indexes past the 17 entries into the frame's own words (0x110..0x12C), as the original does: those
 // words are read and written through guest memory here, so the aliasing is reproduced rather than modelled.
-u32 build_table(Runtime &rt, AllegrexContext &ctx, u32 fp) {
+u32 build_table(Runtime &rt, AllegrexContext &ctx, u32 fp, u32 records) {
     const u32 out = ctx.gpr[4];
     const u32 data = ctx.gpr[6];
     const s32 count = signed_of(ctx.gpr[7]);
@@ -66,8 +66,8 @@ u32 build_table(Runtime &rt, AllegrexContext &ctx, u32 fp) {
         st16(entry + 0xCu, 0u);
         st16(entry + 0xEu, 0u);
     }
-    // The position records: 4 bytes each, below the 0x170 frame (the original's dynamic alloca).
-    put(rt, fp + 0x12Cu, fp - ((static_cast<u32>(count) * 4u + 0x1Eu) & ~15u));
+    // The position records: 4 bytes each, in a run-time block below the 0x170 frame.
+    put(rt, fp + 0x12Cu, records);
     if (count > 0) {
         for (s32 i = 0; i != count; ++i) {
             const u32 length = byte_u(rt, data + static_cast<u32>(i));
@@ -312,7 +312,8 @@ void func_08B24DF8(Runtime &rt, AllegrexContext &ctx) {
     for (u32 i = 0u; i < 8u; ++i) put(rt, fp + 0x140u + 4u * i, ctx.gpr[16u + i]);
     put(rt, fp + 0x160u, ctx.gpr[30]);
     ctx.gpr[30] = fp;
-    const u32 result = build_table(rt, ctx, fp);
+    GuestFrame records(ctx, (ctx.gpr[7] * 4u + 0x1Eu) & ~15u);  // 4 bytes per position (a3 = how many)
+    const u32 result = build_table(rt, ctx, fp, records.at(0u));
     for (u32 i = 0u; i < 8u; ++i) ctx.gpr[16u + i] = word(rt, fp + 0x140u + 4u * i);
     ctx.gpr[30] = word(rt, fp + 0x160u);
     ctx.gpr[2] = result;
