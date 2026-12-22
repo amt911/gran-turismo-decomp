@@ -1501,7 +1501,7 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
 - **2026-12-22 — el último bloque (#1604):** 35.987 de 36.009 funciones (99,94 %) y 4.669.860 de 4.679.488 bytes (99,79 %). Las 22 que
   quedan son `setjmp`/`longjmp`, el desenrollador, dos `break` y otras piezas del runtime de C++ (README): se resuelven al quitar la
   emulación, no antes. Pendiente dentro de la fase: verificar las 274 de `docs/UNVERIFIED.md` (la mayoría necesita formas de entrada), las
-  unas 640 que aún se leen como registros (tres o más referencias a registros cada cuatro líneas) y los nombres (1.680 funciones, el 4,67 %).
+  unas 140 que aún guardan valores en registros numerados en vez de variables con nombre, y los nombres (1.680 funciones, el 4,67 %).
 
 ## Jugable — `gt_play` (2026-10-10)
 
