@@ -380,7 +380,7 @@ void func_08BB6D50(Runtime &rt, AllegrexContext &ctx) {
 
     const u32 results_end = word(rt, frame.at(kSlotResults + 4u));
     for (u32 record = word(rt, frame.at(kSlotResults)); record != results_end; record += 4u) {
-        const u32 object = word(rt, word(rt, source));
+        const u32 object = word(rt, source);
         const u32 box = word(rt, record);
         float score = float_at(rt, object + 4u);
         score += call_full(rt, ctx, kDistance, {word(rt, object + 0xCu), box, extra}).f0;
