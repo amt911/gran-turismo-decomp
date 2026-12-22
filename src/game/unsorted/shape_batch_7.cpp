@@ -962,8 +962,8 @@ void func_088CDF68(Runtime &rt, AllegrexContext &ctx) {
 // func_088CDF68 with other constants:
 void func_088CE1A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    u32 result = 160u;
-    if (object != 160u && (word(rt, object) & 0x1u) != 160u) result = 1u;
+    u32 result = 0u;
+    if (object != 0u && (word(rt, object + 0xA0u) & 0x1u) != 0u) result = 1u;
     ctx.gpr[2] = result;
     ctx.gpr[3] = result;
 }

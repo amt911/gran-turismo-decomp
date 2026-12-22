@@ -683,15 +683,15 @@ void func_08AF212C(Runtime &rt, AllegrexContext &ctx) {
 }
 void func_08BD2DF4(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[5];
-    put(rt, out + 0x0u, 8u);
-    put(rt, out + 0x8u, 8u);
-    put(rt, out + 0x4u, 8u);
+    put(rt, out + 0x0u, 0u);
+    put(rt, out + 0x8u, 0u);
+    put(rt, out + 0x4u, 0u);
 }
 void func_08BD343C(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[5];
-    put(rt, out + 0x0u, 8u);
-    put(rt, out + 0x8u, 8u);
-    put(rt, out + 0x4u, 8u);
+    put(rt, out + 0x0u, 0u);
+    put(rt, out + 0x8u, 0u);
+    put(rt, out + 0x4u, 0u);
 }
 
 // Calls 08BE9B60 on the global object at 08D76A34 with the word at a0+8.
