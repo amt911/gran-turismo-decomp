@@ -2167,7 +2167,8 @@ void func_08B7B3C0(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     if (buffer == 0u) {
-        const u32 wanted = size != 0u ? size : 0x400u;
+        if (size == 0u) size = 0x400u;  // the asm writes the default into the size itself
+        const u32 wanted = size;
         u32 block = call(rt, ctx, 0x08B35DA0u, {wanted});
         if (block == 0u) {
             block = call(rt, ctx, 0x08B35DA0u, {0x400u});
