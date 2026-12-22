@@ -1225,21 +1225,8 @@ void func_08C5BD6C(Runtime &rt, AllegrexContext &ctx) {
             if (b_object == 0u) {
                 b_item = kEnd;
             } else if (b_pending == kEnd) {
-                const u32 at = word(rt, b_object + 8u);
-                if (at < word(rt, b_object + 0xCu)) {
-                    b_item = rt.memory().load8(at);
-                    b_pending = b_item;
-                } else {
-                    // The vtable answer is the new B char and goes back through the dispatch (not the compare).
-                    b_char = peek_b();
-                    if (b_char != kEnd) b_pending = b_char;
-                    else {
-                        b_pending = kEnd;
-                        b_object = 0u;
-                    }
-                    phase = Phase::Dispatch;
-                    continue;
-                }
+                b_item = peek_b();
+                if (b_item != kEnd) b_pending = b_item;
             } else {
                 b_item = b_pending;
             }
@@ -1285,6 +1272,9 @@ void func_08C5BD6C(Runtime &rt, AllegrexContext &ctx) {
                 advance_a();
                 a_pending = kEnd;
             }
+            // Both chars restart from the pending ones (the loop branch's delay slots).
+            a_char = a_pending;
+            b_char = b_pending;
             ++digits;
             phase = Phase::Loop;
             continue;

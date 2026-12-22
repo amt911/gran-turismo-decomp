@@ -418,7 +418,7 @@ void func_089BB9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 param = ctx.gpr[5];
     u32 list = word(rt, self + 0x5Cu);
     if (list == 0u) {
-        const u32 block = call_set(rt, ctx, 0x08A5BC20u, {0x240u});
+        const u32 block = call_set(rt, ctx, 0x08A5BC20u, {0x240u, 4u});
         put(rt, block + 0x10u, block + 4u);
         put(rt, block + 0x14u, 0u);
         put(rt, block + 4u, 0u);

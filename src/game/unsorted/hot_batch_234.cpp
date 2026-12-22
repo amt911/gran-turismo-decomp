@@ -516,7 +516,7 @@ void func_08B44348(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         store16(frame.at(0x8u), index);
         put(rt, frame.at(0x4u), 0u);
         store16(frame.at(0xAu), 0u);
-        call_set(rt, ctx, 0x08B429D0u, {object, 0xAu, frame.at(0u), 0xCu, 1u});
+        result = call_set(rt, ctx, 0x08B429D0u, {object, 0xAu, frame.at(0u), 0xCu, 1u});  // its answer is returned
     }
     ctx.gpr[2] = result;
 }

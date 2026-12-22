@@ -521,7 +521,7 @@ void func_08929ADC(Runtime &rt, AllegrexContext &ctx) {
         put(rt, 0x08D76A14u, 0x08CF28C8u);
         put(rt, 0x08CF28C8u, previous);
         put(rt, 0x08CF28C8u + 4u, 0x08CF28D0u);
-        ctx.gpr[2] = 0x010000u;  // the `lui v0, 1` the asm leaves v0 with on this exit
+        ctx.gpr[2] = 0x08CF0000u;  // the `lui v0, 1` the asm leaves v0 with on this exit
         return;
     }
     if (mode != 0u) {

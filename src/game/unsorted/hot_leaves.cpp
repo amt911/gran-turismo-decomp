@@ -4445,6 +4445,7 @@ void func_08909B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         GuestFrame frame(ctx, 0x10u);
         value = call_guest(rt, ctx, 0x08AF26F0u, {ctx.gpr[5]});
     }
+    ctx.gpr[2] = value;  // the tail call leaves it in v0
     tail_call(ctx, 0x08909AF0u, {self, value});
 }
 
@@ -20503,12 +20504,12 @@ void func_089B82F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store8(self + 344u, 0u);
 }
 
-// func_089931C0(this): deleting destructor — vtables 0x08CC4098 / 0x08CC42F0, references +0x130 and +0x12C
+// func_089931C0(this): deleting destructor — vtables 0x08CCC098 / 0x08CCC2F0, references +0x130 and +0x12C
 // released, base func_08A0DD40, 320 bytes freed.
 void func_089931C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
-    rt.memory().store32(self, 0x08CC4098u);
-    rt.memory().store32(self + 56u, 0x08CC42F0u);
+    rt.memory().store32(self, 0x08CCC098u);
+    rt.memory().store32(self + 56u, 0x08CCC2F0u);
     {
         GuestFrame frame(ctx, 0x10u);
         if (const std::uint32_t a = word(rt, self + 304u); a != 0u) (void)call_guest(rt, ctx, kReleaseRef, {a});
@@ -22195,9 +22196,9 @@ void string_compare_value(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 
 // out = func_08A76AB4 of a new `size`-byte object built by `construct(object, args...)`.
 void holder_new(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t size, std::uint32_t construct,
-                std::initializer_list<std::uint32_t> args) {
+                std::initializer_list<std::uint32_t> args, std::uint32_t frame_size = 0x30u) {
     const std::uint32_t out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
+    GuestFrame frame(ctx, frame_size);
     const std::uint32_t object = call_guest(rt, ctx, kAllocateAligned4, {size, 4u});
     psprecomp::AllegrexContext call = ctx;
     unsigned reg = 5u;
@@ -22834,11 +22835,11 @@ void func_08A6A17C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // New holders (holder_new): func_08A5FA8C (24 bytes, func_08A5F3F8(x)), func_08A57B54 (32, func_08A57714(a, b,
 // c)), func_08848DB8 (28, func_08848D00(x)).
-void func_08A5FA8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_new(rt, ctx, 24u, 0x08A5F3F8u, {ctx.gpr[5]}); }
+void func_08A5FA8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_new(rt, ctx, 24u, 0x08A5F3F8u, {ctx.gpr[5]}, 0x20u); }
 void func_08A57B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     holder_new(rt, ctx, 32u, 0x08A57714u, {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
 }
-void func_08848DB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_new(rt, ctx, 28u, 0x08848D00u, {ctx.gpr[5]}); }
+void func_08848DB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_new(rt, ctx, 28u, 0x08848D00u, {ctx.gpr[5]}, 0x20u); }
 
 // func_08A0D124(_, node, x, y, w, h): each of the four layout values the node allows (func_08966FB0,
 // func_08966FEC, func_08967028, func_08967064) set through func_0896A9C4 in its slot.
@@ -23424,8 +23425,8 @@ void destroy_panel_e24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 // Resets each smart pointer at this + offset to the shared null value through a temporary
 // (func_08A76AAC, then the assignment and func_08A5B9EC) — the temporaries from the top of the frame down.
 void reset_members(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t self,
-                   std::initializer_list<std::uint32_t> offsets) {
-    GuestFrame frame(ctx, 0x40u);
+                   std::initializer_list<std::uint32_t> offsets, std::uint32_t frame_size = 0x40u) {
+    GuestFrame frame(ctx, frame_size);
     std::uint32_t slot = static_cast<std::uint32_t>(offsets.size() - 1u) * 4u;
     for (const std::uint32_t offset : offsets) {
         const std::uint32_t temporary = frame.at(slot);
@@ -23821,7 +23822,7 @@ void func_08A105B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         (void)call_guest(rt, ctx, 0x08A5B930u, {object});
     }
     rt.memory().store32(self + 116u, 0u);
-    reset_members(rt, ctx, self, {100u, 104u, 108u, 112u});
+    reset_members(rt, ctx, self, {100u, 104u, 108u, 112u}, 0x30u);
 }
 
 // func_0899F658(this): func_089BA5D4(this), then the smart pointers +0x160..+0x16C reset.
@@ -26007,6 +26008,7 @@ void func_0883B848(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         release_string(rt, ctx, word(rt, frame.at(4u)));
     } else {
         const std::uint32_t other = held();
+        ctx.gpr[3] = word(rt, other);  // v1 = the vtable at the jalr: a slot that leaves v1 alone returns it
         id = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, other) + 80u), {other}, {});
     }
     ctx.gpr[2] = id.v0;
@@ -31039,6 +31041,7 @@ void func_08B0C5C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[3] = 0xFFFFFFFFu;
         return;
     }
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jr
     tail_call(ctx, method_of(rt, object, 136u), {object, a, b, high, low, high});
 }
 
@@ -32991,14 +32994,14 @@ void func_08ABDC6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store32(0x08CFFB28u, ctx.gpr[2]);
 }
 
-// func_08A969C8(this, holder *out): out = a bool value (func_08A97A6C): whether the signed byte +0x14 is
-// below 1.
+// func_08A969C8(this, holder *out): out = a bool value (func_08A97A6C): whether the byte +0x14 is
+// zero (sltiu 1 of the sign-extended byte).
 void func_08A969C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t out = ctx.gpr[5];
     const auto value = static_cast<std::int8_t>(rt.memory().load8(self + 20u));
     GuestFrame frame(ctx, 0x20u);
-    (void)call_guest(rt, ctx, 0x08A97A6Cu, {frame.at(0u), value < 1 ? 1u : 0u});
+    (void)call_guest(rt, ctx, 0x08A97A6Cu, {frame.at(0u), value == 0 ? 1u : 0u});
     if (out != frame.at(0u)) (void)call_guest(rt, ctx, kAssignSmart, {out, word(rt, frame.at(0u))});
     ctx.gpr[2] = call_guest(rt, ctx, kReleaseLocal, {frame.at(0u)});
 }
@@ -39497,17 +39500,16 @@ void func_08B1B900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, 0x08B2E7DCu, {frame.at(0u), ctx.gpr[4], ctx.gpr[5], ctx.gpr[7]});
 }
 
-// func_08ABBFD8(holder, x): func_08ABC000(the object *holder, holder, x) (tail call), or the virtual +0x50 of the object (object, holder, x);
-// func_08ABC000(holder, x, x) for a null holder.
+// func_08ABBFD8(holder, x): the virtual +0x50 of the object *holder (object, holder, x) (tail call). A null holder, or a null object
+// (v0 = 0), only returns: the original branches to its own `jr ra` at 0x08ABC000.
 void func_08ABBFD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = ctx.gpr[4], x = ctx.gpr[5];
     if (holder == 0u) {
-        tail_call(ctx, 0x08ABC000u, {holder, x, x});
         return;
     }
     const std::uint32_t object = word(rt, holder);
     if (object == 0u) {
-        tail_call(ctx, 0x08ABC000u, {0u, holder, x});
+        ctx.gpr[2] = 0u;
         return;
     }
     tail_call(ctx, method_of(rt, object, 80u), {object, holder, x});

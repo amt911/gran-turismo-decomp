@@ -171,7 +171,7 @@ void func_08B0AE94(Runtime &rt, AllegrexContext &ctx) {
     const u32 guard = 0x08D77340u;
     const u32 slot = 0x08D77348u;
     if (rt.memory().load8(guard) == 0u && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-        put(rt, slot, 0x08CD3B20u);
+        put(rt, slot, 0x08CD7B20u);
         call(rt, ctx, 0x08B64494u, {guard});
     }
     put(rt, out + 0x4u, slot);

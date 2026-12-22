@@ -149,7 +149,7 @@ void func_0899FAB0(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A36C3Cu, {cursor});
     const u32 head = word(rt, sp + 8u);
     if (head == 0u) {
-        ctx.gpr[5] = 0x4A0000u;  // the high half the `lui a1, 0x4A` in the branch delay left in a1
+        ctx.gpr[5] = 0x08CA0000u;  // the high half the `lui a1, 0x4A` in the branch delay left in a1
         call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA4A0Cu});
     }
     call_set(rt, ctx, 0x08A34DA8u, {head, 0x08CA4A14u});
@@ -782,15 +782,17 @@ void func_0890265C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
             ctx.fpr[0] = 0.0f;
             return;
         }
-        put(rt, cursor + 4u, word(rt, frame.at(0x34u)));
+        index = word(rt, frame.at(0x34u));  // the index the search found
+        put(rt, cursor + 4u, index);
         put(rt, cursor, word(rt, frame.at(0x30u)));
     }
     u32 start;
     u32 stop;
     if (word(rt, self + 0x8Cu) != 0u && word(rt, self + 0x90u) != 0u) {
-        const u32 record = (self + index) - (index << 2) + word(rt, self + 0x90u);
-        start = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(record + 8u))));
-        stop = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(record + 0xAu)))) + start;
+        const u32 record = (index << 4) - (index << 2) + word(rt, self + 0x90u);  // 12-byte records
+        // lh v1, 8; lh a1, 0xA; then start = a1 and stop = a1 + v1.
+        start = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(record + 0xAu))));
+        stop = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(record + 8u)))) + start;
     } else {
         const u32 packed = word(rt, self + index + 4u);
         start = packed >> 16;

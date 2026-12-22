@@ -107,7 +107,7 @@ void func_088B5670(Runtime &rt, AllegrexContext &ctx) {
     const u32 chosen = call_full(rt, ctx, 0x088C50D4u, {buffer, static_cast<u32>(stored_mode)}, {travel, period}).v0;
     const u32 count = word(rt, buffer);
     // 0x088B5740: a1 = chosen - 1, or count - 1 when that is negative (movn).
-    const s32 before_index = static_cast<s32>(chosen) - 1;
+    const s32 before_index = static_cast<s32>(chosen - 1u);
     const u32 previous_slot = before_index < 0 ? count - 1u : static_cast<u32>(before_index);
     put_half(rt, out + 0x70u, chosen);
     const u32 before_entry = call(rt, ctx, 0x088C50C4u, {buffer, previous_slot});

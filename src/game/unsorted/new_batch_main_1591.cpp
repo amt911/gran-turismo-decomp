@@ -262,7 +262,7 @@ void func_088DECFC(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
     const u32 object = call(rt, ctx, 0x088DA588u, {self, first, count_bits, mode});
     if (object != 0u) {
-        const u32 scaled = ctx.fpu_float_to_word(psp_mul(scale, 100.0f), 1u);
+        const u32 scaled = ctx.fpu_float_to_word(psp_mul(scale, 1000.0f), 1u);
         put(rt, object + 0x10u, count_bits);
         const u32 handler = word(rt, self + 0x134u);
         if (handler != 0u) {
