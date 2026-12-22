@@ -173,6 +173,7 @@ void func_08C78E68(Runtime &rt, AllegrexContext &ctx) {
         put(rt, self + 0x54u, w3);
         put(rt, self + 0x58u, w4);
         put(rt, self + 0x5Cu, w5);
+        put(rt, self + 0x90u, element);  // the jump back to 08C78FA0
     };
     // 08C79008: the object hands an eight-word descriptor to the virtual at +0x10 of self's own vtable; +0x90 keeps
     // the element unless the descriptor is the empty pair (two -1 words). Every exit answers -1, as the original's.
