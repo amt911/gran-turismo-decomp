@@ -136,7 +136,8 @@ def walk(text: Text, start: int, limit: int, never_return: Collection[int]) -> W
                 break
             if op == 2:
                 target = (word & 0x3FFFFFF) << 2
-                if start <= target < limit:
+                adjusts_this = at == start and target == start + 8 and text.word(at + 4) >> 16 == 0x2484  # addiu a0, a0, N
+                if start <= target < limit and not adjusts_this:
                     work.append(target)
                 else:
                     tails.add(target)

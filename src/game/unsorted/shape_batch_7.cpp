@@ -469,17 +469,8 @@ void func_08BBC638(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Thunk for the base at -4: sets its two vtables.
-void func_08BA57AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x4u;
-    ctx.gpr[4] = self;
-    ctx.gpr[2] = 0x08CBF428u;
-    ctx.gpr[3] = 0x08CC16A0u;
-    put(rt, self, 0x08CBF428u);
-    put(rt, self + 0x4u, 0x08CC16A0u);
-}
-// func_08BA57AC with other constants:
-void func_08BA58EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x4u;
+void func_08BA57B4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     ctx.gpr[4] = self;
     ctx.gpr[2] = 0x08CBF428u;
     ctx.gpr[3] = 0x08CC16A0u;
@@ -487,28 +478,62 @@ void func_08BA58EC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x4u, 0x08CC16A0u);
 }
 
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BA57AC(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BA57B4u, {ctx.gpr[4] - 0x4u});
+}
+// func_08BA57AC with other constants:
+void func_08BA58F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    ctx.gpr[4] = self;
+    ctx.gpr[2] = 0x08CBF428u;
+    ctx.gpr[3] = 0x08CC16A0u;
+    put(rt, self, 0x08CBF428u);
+    put(rt, self + 0x4u, 0x08CC16A0u);
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BA58EC(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BA58F4u, {ctx.gpr[4] - 0x4u});
+}
+
 // Thunk for the base at -4: sets its two vtables and goes on with func_08B64654.
-void func_08BA57D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x4u;
+void func_08BA57D8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     ctx.gpr[3] = 0x08CBF428u;
     put(rt, self, 0x08CBF428u);
     put(rt, self + 0x4u, 0x08CC16A0u);
     gt::tail_call(ctx, 0x08B64654u, {self, 0x08CC16A0u});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BA57D0(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BA57D8u, {ctx.gpr[4] - 0x4u});
 }
 // func_08BA57D0 with other constants:
-void func_08BA5910(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x4u;
+void func_08BA5918(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     ctx.gpr[3] = 0x08CBF428u;
     put(rt, self, 0x08CBF428u);
     put(rt, self + 0x4u, 0x08CC16A0u);
     gt::tail_call(ctx, 0x08B64654u, {self, 0x08CC16A0u});
 }
-void func_08BBB628(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x4u;
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BA5910(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BA5918u, {ctx.gpr[4] - 0x4u});
+}
+void func_08BBB630(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     ctx.gpr[3] = 0x08CC1730u;
     put(rt, self, 0x08CC1730u);
     put(rt, self + 0x4u, 0x08CC4020u);
     gt::tail_call(ctx, 0x08AF20E8u, {self, 0x08CC4020u});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BBB628(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BBB630u, {ctx.gpr[4] - 0x4u});
 }
 
 // Halfword entry a1 of the table, 0xFFFF when out of range.
@@ -1605,10 +1630,15 @@ SHAPE7(0x08B8A600u, func_08B8A600, Word);
 SHAPE7(0x08B9B320u, func_08B9B320, Word);
 SHAPE7(0x08BB9488u, func_08BB9488, Word);
 SHAPE7(0x08BBC638u, func_08BBC638, Word);
+SHAPE7(0x08BA57B4u, func_08BA57B4, Word);
 SHAPE7(0x08BA57ACu, func_08BA57AC, Word);
+SHAPE7(0x08BA58F4u, func_08BA58F4, Word);
 SHAPE7(0x08BA58ECu, func_08BA58EC, Word);
+SHAPE7(0x08BA57D8u, func_08BA57D8, Word);
 SHAPE7(0x08BA57D0u, func_08BA57D0, Word);
+SHAPE7(0x08BA5918u, func_08BA5918, Word);
 SHAPE7(0x08BA5910u, func_08BA5910, Word);
+SHAPE7(0x08BBB630u, func_08BBB630, Word);
 SHAPE7(0x08BBB628u, func_08BBB628, Word);
 SHAPE7(0x08BB8EACu, func_08BB8EAC, Word);
 SHAPE7(0x08BDCCCCu, func_08BDCCCC, Word);

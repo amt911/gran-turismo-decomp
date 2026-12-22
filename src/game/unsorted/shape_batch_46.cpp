@@ -30,8 +30,8 @@ using s32 = std::int32_t;
 
 // Destructor of a large object, entered through the adjustor thunk of its base at +0x64: stores each member's base vtable,
 // drops the shared holders, gives the owned buffers back to their allocators and runs the member and base destructors.
-void func_08B90E48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x64u;
+void func_08B90E50(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     const GuestFrame frame(ctx, 0x30u);
     // A shared holder the object keeps a use of.
     const auto release = [&](u32 holder) {
@@ -181,9 +181,15 @@ void func_08B90E48(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08ACFFC4u, {self});
 }
 
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08B90E48(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08B90E50u, {ctx.gpr[4] - 0x64u});
+}
+
 } // namespace shape_batch_46
 } // namespace gt::game
 
 #define SHAPE46(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_46::name, gt::ReturnKind::kind)
 
+SHAPE46(0x08B90E50u, func_08B90E50, Void);
 SHAPE46(0x08B90E48u, func_08B90E48, Void);

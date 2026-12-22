@@ -29,8 +29,8 @@ using s32 = std::int32_t;
 
 // Deleting-style destructor reached through a secondary base (this = a0 - 0x64): releases the reference-counted
 // members, hands the owned buffers back and destroys the sub-objects in reverse order of construction.
-void func_08B91AE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x64u;
+void func_08B91AF0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x30);
 
     // Drops a shared control block: strong count at +4, weak count at +8, virtual hooks at +8 and +0xC.
@@ -185,9 +185,15 @@ void func_08B91AE8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B64654u, {self});
 }
 
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08B91AE8(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08B91AF0u, {ctx.gpr[4] - 0x64u});
+}
+
 } // namespace shape_batch_48
 } // namespace gt::game
 
 #define SHAPE48(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_48::name, gt::ReturnKind::kind)
 
+SHAPE48(0x08B91AF0u, func_08B91AF0, Void);
 SHAPE48(0x08B91AE8u, func_08B91AE8, Void);

@@ -313,6 +313,16 @@ void func_08BAC038(Runtime &/*rt*/, AllegrexContext &ctx) {
     ctx.fpr[0] = std::bit_cast<float>(0xBF800000u);
 }
 
+// Returns its object.
+void func_08C445A8(Runtime &, AllegrexContext &ctx) {
+    ctx.gpr[2] = ctx.gpr[4];
+}
+
+// The same as 08C45B60.
+void func_08C45CC0(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08C45B60u, {});
+}
+
 // Adjusts this by -0xD4 and jumps to 08C445A8.
 void func_08C445A0(Runtime &/*rt*/, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08C445A8u, {ctx.gpr[4] - 0xD4u});
@@ -462,6 +472,8 @@ void func_0896745C(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE32(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_32::name, gt::ReturnKind::kind)
 
+SHAPE32(0x08C445A8u, func_08C445A8, Word);
+SHAPE32(0x08C45CC0u, func_08C45CC0, Word);
 SHAPE32(0x08B85420u, func_08B85420, Word);
 SHAPE32(0x08C546D0u, func_08C546D0, Word);
 SHAPE32(0x08C55554u, func_08C55554, Word);

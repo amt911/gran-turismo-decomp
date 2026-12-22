@@ -382,17 +382,26 @@ void func_08BB8EE0([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Thunk for the base at -4: the address of the object at 08CA0C50.
-void func_08BBA538([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[4] -= 0x4u;
+void func_08BBA540([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CA0C50u;
 }
 
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BBA538(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BBA540u, {ctx.gpr[4] - 0x4u});
+}
+
 // Thunk for the base at -4: clears the byte at +0x14 and the word at +8.
-void func_08BBA55C([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x4u;
+void func_08BBA564([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     rt.memory().store8(self + 0x14u, 0u);
     put(rt, self + 0x8u, 0u);
     ctx.gpr[4] = self;
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BBA55C(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BBA564u, {ctx.gpr[4] - 0x4u});
 }
 
 // Sets bit 15 of the halfword at +2.
@@ -733,7 +742,9 @@ SHAPE4(0x08C10238u, func_08C10238, Word);
 SHAPE4(0x08C1024Cu, func_08C1024C, Word);
 SHAPE4(0x08B8D5C4u, func_08B8D5C4, Word);
 SHAPE4(0x08BB8EE0u, func_08BB8EE0, Word);
+SHAPE4(0x08BBA540u, func_08BBA540, Word);
 SHAPE4(0x08BBA538u, func_08BBA538, Word);
+SHAPE4(0x08BBA564u, func_08BBA564, Void);
 SHAPE4(0x08BBA55Cu, func_08BBA55C, Void);
 SHAPE4(0x08BBB694u, func_08BBB694, Word);
 SHAPE4(0x08BBC11Cu, func_08BBC11C, DoubleWord);

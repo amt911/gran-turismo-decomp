@@ -111,8 +111,8 @@ void func_08AE7BD8(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Destructor (this is 4 bytes into the object): destroys two arrays of four members.
-void func_08BADB04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 4u;
+void func_08BADB0C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
     const u32 first = self + 0x88u;
     put(rt, self, 0x08CC2590u);
@@ -150,6 +150,11 @@ void func_08BADB04(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 4u, 0x08CC16A0u);
     ctx.gpr[2] = 0x08CBF428u;
     ctx.gpr[3] = 0x08CC16A0u;
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BADB04(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BADB0Cu, {ctx.gpr[4] - 4u});
 }
 
 // Static constructor / destructor of one global object (a0: construct, a1: priority).
@@ -190,8 +195,8 @@ void func_088C97DC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Deleting destructor (this is 4 bytes into the object): destroys two arrays of four members.
-void func_08BAD9AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 4u;
+void func_08BAD9B4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x20u);
         const u32 first = self + 0x88u;
@@ -231,6 +236,11 @@ void func_08BAD9AC(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0x08CBF428u;
     gt::tail_call(ctx, 0x08B64654u, {self});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BAD9AC(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BAD9B4u, {ctx.gpr[4] - 4u});
 }
 
 // With two or more arguments: reads a name and a value from them and applies it.
@@ -378,8 +388,8 @@ void func_08B507FC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Destructor (this is 8 bytes into the object): releases three entries and a buffer.
-void func_08BAA274(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 8u;
+void func_08BAA27C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x30u);
     const u32 first = self + 0x1Cu;
     put(rt, self, 0x08CC19B0u);
@@ -405,6 +415,11 @@ void func_08BAA274(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 8u, 0x08CBF578u);
     ctx.gpr[2] = 0x08CBF518u;
     ctx.gpr[3] = 0x08CBF578u;
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BAA274(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BAA27Cu, {ctx.gpr[4] - 8u});
 }
 
 // Builds the state flag word from the object's mode and option bytes.
@@ -682,8 +697,8 @@ void func_08AB43B4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Deleting destructor (this is 8 bytes into the object): releases three entries and a buffer.
-void func_08BA8E60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 8u;
+void func_08BA8E68(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x30u);
     const u32 first = self + 0x1Cu;
     put(rt, self, 0x08CC19B0u);
@@ -709,6 +724,11 @@ void func_08BA8E60(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CBF518u);
     ctx.gpr[2] = 0x08CBF518u;
     call(rt, ctx, 0x08B64654u, {self});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BA8E60(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BA8E68u, {ctx.gpr[4] - 8u});
 }
 
 // Converts the first argument to a string (with two or more, asks the second for a value first).
@@ -902,14 +922,17 @@ void func_08A40524(Runtime &rt, AllegrexContext &ctx) {
 SHAPE18(0x089D6804u, func_089D6804, Float);
 SHAPE18(0x08A2EDE4u, func_08A2EDE4, Word);
 SHAPE18(0x08AE7BD8u, func_08AE7BD8, Word);
+SHAPE18(0x08BADB0Cu, func_08BADB0C, Word);
 SHAPE18(0x08BADB04u, func_08BADB04, Word);
 SHAPE18(0x088C97DCu, func_088C97DC, Word);
+SHAPE18(0x08BAD9B4u, func_08BAD9B4, Word);
 SHAPE18(0x08BAD9ACu, func_08BAD9AC, Word);
 SHAPE18(0x089C0DA8u, func_089C0DA8, Word);
 SHAPE18(0x089C37B0u, func_089C37B0, Word);
 SHAPE18(0x089EE1E0u, func_089EE1E0, Word);
 SHAPE18(0x08A242F8u, func_08A242F8, Word);
 SHAPE18(0x08B507FCu, func_08B507FC, Float);
+SHAPE18(0x08BAA27Cu, func_08BAA27C, Word);
 SHAPE18(0x08BAA274u, func_08BAA274, Word);
 SHAPE18(0x089219E8u, func_089219E8, Word);
 SHAPE18(0x089EDACCu, func_089EDACC, Void);
@@ -918,6 +941,7 @@ SHAPE18(0x08A88E4Cu, func_08A88E4C, Word);
 SHAPE18(0x08AE55D0u, func_08AE55D0, Word);
 SHAPE18(0x08B1A17Cu, func_08B1A17C, Word);
 SHAPE18(0x08AB43B4u, func_08AB43B4, Word);
+SHAPE18(0x08BA8E68u, func_08BA8E68, Word);
 SHAPE18(0x08BA8E60u, func_08BA8E60, Word);
 SHAPE18(0x08A21C48u, func_08A21C48, Word);
 SHAPE18(0x08B96F90u, func_08B96F90, Word);

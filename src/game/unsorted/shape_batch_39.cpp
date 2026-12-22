@@ -518,8 +518,8 @@ void func_08C3A060(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Thunk from the second base: resets both vtables, runs the base clean-up and frees the object.
-void func_08C446A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0xD4u;
+void func_08C446B0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x10u);
         put(rt, self, 0x08CD78F8u);
@@ -527,6 +527,11 @@ void func_08C446A8(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08AFB12Cu, {self});
     }
     gt::tail_call(ctx, 0x08B64654u, {self});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08C446A8(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08C446B0u, {ctx.gpr[4] - 0xD4u});
 }
 
 // Pops the last element if it equals the byte; otherwise tail-calls the virtual at +0x2C.
@@ -1600,6 +1605,7 @@ SHAPE39(0x08C2DCB0u, func_08C2DCB0, DoubleWord);
 SHAPE39(0x08C36C98u, func_08C36C98, DoubleWord);
 SHAPE39(0x08C37F44u, func_08C37F44, DoubleWord);
 SHAPE39(0x08C3A060u, func_08C3A060, DoubleWord);
+SHAPE39(0x08C446B0u, func_08C446B0, Void);
 SHAPE39(0x08C446A8u, func_08C446A8, Void);
 SHAPE39(0x08C7309Cu, func_08C7309C, Word);
 SHAPE39(0x08C76DB0u, func_08C76DB0, Word);

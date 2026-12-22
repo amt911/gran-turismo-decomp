@@ -348,9 +348,14 @@ void func_08BA615C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Adjusts `this` by -4 and stores a1 at +8 (the jump target is the next two instructions).
-void func_08BBA54C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x4u;
+void func_08BBA554(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     put(rt, self + 0x8u, ctx.gpr[5]);
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BBA54C(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BBA554u, {ctx.gpr[4] - 0x4u});
 }
 
 // Calls the function pointer at +0x10 with the word at +0xC.
@@ -420,16 +425,25 @@ void func_08C233C0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Returns `this` adjusted by -0x28 (the jump target is the next two instructions).
-void func_08C44558(Runtime &rt, AllegrexContext &ctx) {
+void func_08C44560(Runtime &rt, AllegrexContext &ctx) {
     static_cast<void>(rt);
-    ctx.gpr[4] -= 0x28u;
     ctx.gpr[2] = ctx.gpr[4];
 }
 
-// Thunk: adjusts `this` by -0xD4 (two chained jumps).
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08C44558(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08C44560u, {ctx.gpr[4] - 0x28u});
+}
+
+// The same as 08C458F0.
+void func_08C45B58(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08C458F0u, {});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
 void func_08C45B50(Runtime &rt, AllegrexContext &ctx) {
     static_cast<void>(rt);
-    gt::tail_call(ctx, 0x08C458F0u, {ctx.gpr[4] - 0xD4u});
+    gt::tail_call(ctx, 0x08C45B58u, {ctx.gpr[4] - 0xD4u});
 }
 
 // Copies one word and returns the destination.
@@ -1086,6 +1100,7 @@ void func_08A80F14(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE3(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_3::name, gt::ReturnKind::kind)
 
+SHAPE3(0x08C45B58u, func_08C45B58, Word);
 SHAPE3(0x08A85614u, func_08A85614, DoubleWord);
 SHAPE3(0x08A8563Cu, func_08A8563C, DoubleWord);
 SHAPE3(0x08A87894u, func_08A87894, Word);
@@ -1135,6 +1150,7 @@ SHAPE3(0x08B9773Cu, func_08B9773C, Word);
 SHAPE3(0x08B994E4u, func_08B994E4, Word);
 SHAPE3(0x08BA3BC8u, func_08BA3BC8, Word);
 SHAPE3(0x08BA615Cu, func_08BA615C, Word);
+SHAPE3(0x08BBA554u, func_08BBA554, Void);
 SHAPE3(0x08BBA54Cu, func_08BBA54C, Void);
 SHAPE3(0x08BE3BC0u, func_08BE3BC0, Word);
 SHAPE3(0x08C3DB14u, func_08C3DB14, Word);
@@ -1145,6 +1161,7 @@ SHAPE3(0x08C1F678u, func_08C1F678, Word);
 SHAPE3(0x08C1F7D8u, func_08C1F7D8, Word);
 SHAPE3(0x08C2187Cu, func_08C2187C, Word);
 SHAPE3(0x08C233C0u, func_08C233C0, Word);
+SHAPE3(0x08C44560u, func_08C44560, Word);
 SHAPE3(0x08C44558u, func_08C44558, Word);
 SHAPE3(0x08C45B50u, func_08C45B50, Word);
 SHAPE3(0x08C73F3Cu, func_08C73F3C, Word);

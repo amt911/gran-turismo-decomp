@@ -222,11 +222,16 @@ void func_08BAE088(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Thunk (this - 0x18): the number of 32-byte elements in the current bucket.
-void func_08BBB144(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x18u;
+void func_08BBB14C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     const u32 bucket = self + word(rt, self + 0x48u) * 12u + 0x10u;
     const u32 begin = word(rt, bucket + 0xCu);
     ctx.gpr[2] = static_cast<u32>(static_cast<s32>(word(rt, bucket + 0x10u) - begin) >> 5);
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BBB144(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BBB14Cu, {ctx.gpr[4] - 0x18u});
 }
 
 // Passes two words, copied to the stack, to the worker.
@@ -2319,6 +2324,7 @@ SHAPE9(0x08B11FF8u, func_08B11FF8, DoubleWord);
 SHAPE9(0x08B2E930u, func_08B2E930, Word);
 SHAPE9(0x08B59360u, func_08B59360, Word);
 SHAPE9(0x08BAE088u, func_08BAE088, Word);
+SHAPE9(0x08BBB14Cu, func_08BBB14C, Word);
 SHAPE9(0x08BBB144u, func_08BBB144, Word);
 SHAPE9(0x08BFFBCCu, func_08BFFBCC, Word);
 SHAPE9(0x08BFFCB0u, func_08BFFCB0, Word);

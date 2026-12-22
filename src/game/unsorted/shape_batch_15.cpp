@@ -490,9 +490,9 @@ void func_08B9F370(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-void func_08BAE448(Runtime &rt, AllegrexContext &ctx) {
+void func_08BAE450(Runtime &rt, AllegrexContext &ctx) {
     // Destructor entered through the second base (a0 - 4): releases the two ranges and their buffers.
-    const u32 self = ctx.gpr[4] - 4u;
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
     put(rt, self, 0x08CC2C30u);
     put(rt, self + 4u, 0x08CC2C4Cu);
@@ -509,9 +509,14 @@ void func_08BAE448(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 4u, 0x08CC2A98u);
 }
 
-void func_08BAE39C(Runtime &rt, AllegrexContext &ctx) {
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BAE448(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BAE450u, {ctx.gpr[4] - 4u});
+}
+
+void func_08BAE3A4(Runtime &rt, AllegrexContext &ctx) {
     // Destructor entered through the second base (a0 - 4): releases the two ranges and their buffers.
-    const u32 self = ctx.gpr[4] - 4u;
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
     put(rt, self, 0x08CC2C30u);
     put(rt, self + 4u, 0x08CC2C4Cu);
@@ -525,6 +530,11 @@ void func_08BAE39C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 4u, 0x08CC2A98u);
     put(rt, self, 0x08CC2AB0u);
     call(rt, ctx, 0x08B64654u, {self});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BAE39C(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BAE3A4u, {ctx.gpr[4] - 4u});
 }
 
 void func_08C200C8(Runtime &rt, AllegrexContext &ctx) {
@@ -1088,7 +1098,9 @@ SHAPE15(0x08AE56D8u, func_08AE56D8, Void);
 SHAPE15(0x08AE61C4u, func_08AE61C4, Void);
 SHAPE15(0x08B9F2ACu, func_08B9F2AC, Void);
 SHAPE15(0x08B9F370u, func_08B9F370, Void);
+SHAPE15(0x08BAE450u, func_08BAE450, Void);
 SHAPE15(0x08BAE448u, func_08BAE448, Void);
+SHAPE15(0x08BAE3A4u, func_08BAE3A4, Void);
 SHAPE15(0x08BAE39Cu, func_08BAE39C, Void);
 SHAPE15(0x08C200C8u, func_08C200C8, Void);
 SHAPE15(0x089C44B0u, func_089C44B0, Void);

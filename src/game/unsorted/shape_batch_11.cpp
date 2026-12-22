@@ -213,8 +213,8 @@ void func_08BDD408(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Thunk (this - 0x38) of a destructor: vtables, base destructor, then release of 0xA0 bytes.
-void func_08BE738C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x38u;
+void func_08BE7394(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x10u);
         put(rt, self, 0x08CC7E40u);
@@ -223,9 +223,14 @@ void func_08BE738C(Runtime &rt, AllegrexContext &ctx) {
     }
     gt::tail_call(ctx, 0x08A5BC54u, {self, 0xA0u, 4u});
 }
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BE738C(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BE7394u, {ctx.gpr[4] - 0x38u});
+}
 // func_08BE738C with other constants:
-void func_08BE7528(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x38u;
+void func_08BE7530(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x10u);
         put(rt, self, 0x08CCA380u);
@@ -233,6 +238,11 @@ void func_08BE7528(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08A101F8u, {self});
     }
     gt::tail_call(ctx, 0x08A5BC54u, {self, 0xE0u, 4u});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BE7528(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BE7530u, {ctx.gpr[4] - 0x38u});
 }
 
 // Address of element a1 (size rounded up to 16) if it lies inside the block, else 0.
@@ -1167,8 +1177,8 @@ void func_08B86DFC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Thunk (this - 0x38) of a destructor: vtables, members, base, then release of 0x88 bytes.
-void func_08B89A44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4] - 0x38u;
+void func_08B89A4C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x10u);
         put(rt, self, 0x08CBDDE8u);
@@ -1178,6 +1188,11 @@ void func_08B89A44(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08A101F8u, {self});
     }
     gt::tail_call(ctx, 0x08A5BC54u, {self, 0x88u, 4u});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08B89A44(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08B89A4Cu, {ctx.gpr[4] - 0x38u});
 }
 
 // Deletes a1: its four members in reverse order, then the memory.
@@ -1288,7 +1303,9 @@ SHAPE11(0x08B9B064u, func_08B9B064, Word);
 SHAPE11(0x08B9B298u, func_08B9B298, Word);
 SHAPE11(0x08BBC3ACu, func_08BBC3AC, Word);
 SHAPE11(0x08BDD408u, func_08BDD408, Word);
+SHAPE11(0x08BE7394u, func_08BE7394, Word);
 SHAPE11(0x08BE738Cu, func_08BE738C, Word);
+SHAPE11(0x08BE7530u, func_08BE7530, Word);
 SHAPE11(0x08BE7528u, func_08BE7528, Word);
 SHAPE11(0x08C3CE38u, func_08C3CE38, Word);
 SHAPE11(0x08C3F8ECu, func_08C3F8EC, Word);
@@ -1346,6 +1363,7 @@ SHAPE11(0x08B1D748u, func_08B1D748, Word);
 SHAPE11(0x08B1DCB8u, func_08B1DCB8, Word);
 SHAPE11(0x08B4956Cu, func_08B4956C, Void);
 SHAPE11(0x08B86DFCu, func_08B86DFC, Word);
+SHAPE11(0x08B89A4Cu, func_08B89A4C, Word);
 SHAPE11(0x08B89A44u, func_08B89A44, Word);
 SHAPE11(0x08BA46C4u, func_08BA46C4, Word);
 SHAPE11(0x08BAB7E4u, func_08BAB7E4, Word);

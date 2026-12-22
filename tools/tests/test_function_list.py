@@ -54,6 +54,15 @@ def test_an_epilogue_after_a_call_that_never_returns_belongs_to_the_function():
     assert sizes(complete(two_exits, {BASE: 12}, never_return={0x476AA8})) == {BASE: 12, BASE + 12: 28}
 
 
+def test_a_thunk_that_adjusts_this_is_not_the_function_behind_it():
+    # 08BAE590 `j 08BAE598; addiu a0, a0, -4` is the secondary base's entry; 08BAE598 is the destructor itself, with its own callers
+    adjust, push, pop = 0x2484FFFC, 0x27BDFFE0, 0x27BD0020
+    text = Text([j(BASE + 8), adjust, push, NOP, JR, pop], BASE, pointers={0x9000: BASE + 8, 0x9004: BASE})
+    assert complete(text, {BASE: 24}) == {BASE: Entry(8, ""), BASE + 8: Entry(16, "pointer")}
+    skipped = Text([j(BASE + 8), NOP, push, NOP, JR, pop], BASE)  # without the adjustment the jump is the compiler's
+    assert sizes(complete(skipped, {BASE: 24})) == {BASE: 24}
+
+
 def test_vfpu_arithmetic_names_no_saved_register():
     # 08AD4890 (vzero.q C110 and the like) was read as the end of 08AD47E4: the VFPU fields were taken for s0-s7
     vzero, vmov, vadd = 0xD0068085, 0xD0308089, 0x60728580

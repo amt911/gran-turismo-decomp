@@ -602,6 +602,31 @@ void func_08B5C054(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = next;
     ctx.gpr[3] = previous;
 }
+// Destructor: leaves the base's tables and destroys the base.
+void func_08BE7370(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    put(rt, self + 0x38u, 0x08CC800Cu);
+    put(rt, self, 0x08CC7E40u);
+    ctx.gpr[3] = 0x08CC800Cu;
+    gt::tail_call(ctx, 0x08A101F8u, {self, 0x08CC7E40u});
+}
+// Destructor: leaves the base's tables and destroys the base.
+void func_08BE750C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    put(rt, self + 0x38u, 0x08CCA54Cu);
+    put(rt, self, 0x08CCA380u);
+    ctx.gpr[3] = 0x08CCA54Cu;
+    gt::tail_call(ctx, 0x08A101F8u, {self, 0x08CCA380u});
+}
+// Destructor: leaves the base's tables and destroys the base.
+void func_08C45CE0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    put(rt, self + 0xD4u, 0x08CBF428u);
+    put(rt, self, 0x08CD78F8u);
+    ctx.gpr[3] = 0x08CBF428u;
+    gt::tail_call(ctx, 0x08AFB12Cu, {self, 0x08CD78F8u});
+}
+
 // Thunk: adjusts this by -0x38.
 void func_08BE7368(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08BE7370u, {ctx.gpr[4] - 0x38u});
@@ -722,6 +747,9 @@ void func_088704F4(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE35(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_35::name, gt::ReturnKind::kind)
 
+SHAPE35(0x08BE7370u, func_08BE7370, Word);
+SHAPE35(0x08BE750Cu, func_08BE750C, Word);
+SHAPE35(0x08C45CE0u, func_08C45CE0, Word);
 SHAPE35(0x08AB8B9Cu, func_08AB8B9C, DoubleWord);
 SHAPE35(0x08AB8BBCu, func_08AB8BBC, DoubleWord);
 SHAPE35(0x08AB96A0u, func_08AB96A0, Word);

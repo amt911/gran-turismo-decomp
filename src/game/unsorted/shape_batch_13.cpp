@@ -704,9 +704,9 @@ void func_08ABD268(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 1;
 }
 
-void func_08BAA174(Runtime &rt, AllegrexContext &ctx) {
-    // Destructor entered through the second base (this - 8).
-    const u32 self = ctx.gpr[4] - 8;
+void func_08BAA17C(Runtime &rt, AllegrexContext &ctx) {
+    // Destructor.
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20);
     const u32 holder = word(rt, self + 0xC);
     const u32 item = word(rt, self + 0x10);
@@ -718,6 +718,11 @@ void func_08BAA174(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CBF518u);
     put(rt, self + 0x8, 0x08CBF578u);
     ctx.gpr[2] = 0x08CBF518u;
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BAA174(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BAA17Cu, {ctx.gpr[4] - 8u});
 }
 
 void func_08BC3538(Runtime &rt, AllegrexContext &ctx) {
@@ -1192,9 +1197,9 @@ void func_08B9F094(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-void func_08BAA1F0(Runtime &rt, AllegrexContext &ctx) {
-    // Deleting destructor entered through the second base (this - 8).
-    const u32 self = ctx.gpr[4] - 8;
+void func_08BAA1F8(Runtime &rt, AllegrexContext &ctx) {
+    // Deleting destructor.
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20);
     const u32 holder = word(rt, self + 0xC);
     const u32 item = word(rt, self + 0x10);
@@ -1206,6 +1211,11 @@ void func_08BAA1F0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x8, 0x08CBF578u);
     put(rt, self, 0x08CBF518u);
     call(rt, ctx, 0x08B64654u, {self});
+}
+
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+void func_08BAA1F0(Runtime &, AllegrexContext &ctx) {
+    gt::tail_call(ctx, 0x08BAA1F8u, {ctx.gpr[4] - 8u});
 }
 
 void func_08C1FFDC(Runtime &rt, AllegrexContext &ctx) {
@@ -1320,6 +1330,7 @@ SHAPE13(0x08A51EE0u, func_08A51EE0, Word);
 SHAPE13(0x08A593B8u, func_08A593B8, Word);
 SHAPE13(0x08A58DECu, func_08A58DEC, Word);
 SHAPE13(0x08ABD268u, func_08ABD268, Word);
+SHAPE13(0x08BAA17Cu, func_08BAA17C, Word);
 SHAPE13(0x08BAA174u, func_08BAA174, Word);
 SHAPE13(0x08BC3538u, func_08BC3538, Word);
 SHAPE13(0x08BC35D4u, func_08BC35D4, Word);
@@ -1343,6 +1354,7 @@ SHAPE13(0x08B181E0u, func_08B181E0, Void);
 SHAPE13(0x08B41560u, func_08B41560, Word);
 SHAPE13(0x08B597B4u, func_08B597B4, Void);
 SHAPE13(0x08B9F094u, func_08B9F094, Word);
+SHAPE13(0x08BAA1F8u, func_08BAA1F8, Void);
 SHAPE13(0x08BAA1F0u, func_08BAA1F0, Void);
 SHAPE13(0x08C1FFDCu, func_08C1FFDC, Word);
 SHAPE13(0x08989264u, func_08989264, Void);
