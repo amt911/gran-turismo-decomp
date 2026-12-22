@@ -666,5 +666,44 @@ int main() {
         gt::strip_progress("[p] start 0\n[p] done 0 2 2 0 0 1 0 0 0 0 2 1\n[p] start 1\n", progress);
         check(progress.any_done && progress.terminal_cases == 2u && progress.terminal_equal == 1u, "a killed child keeps the terminal-stop counts");
     }
+    // objects inside objects (spec 2026-12-23-two-level-shapes-design.md)
+    {
+        std::string error;
+        const auto shapes = gt::parse_shapes(
+            "08912340 reg:a1=struct:16 field:+0x4=obj:node obj:node=struct:32 field:+0x8=word:0x08CC1C58 field:+0xC=obj:node+0x8 field:+0x10=obj:tail "
+            "obj:tail=struct:16 field:+0x0=obj:node field:+0x4=int:3..3\n"
+            "08912344 reg:a1=struct:16 field:+0x4=int:1..9\n", &error);
+        check(error.empty() && shapes.size() == 2u, "obj: blocks and fields that name them parse, declared before or after their use");
+        const gt::Shape &shape = shapes.at(0x08912340u);
+        check(shape.objects.size() == 2u && shape.objects[0].name == "node" && shape.objects[0].fields.size() == 3u && shape.objects[1].size == 16u,
+              "each object keeps its name, size and fields");
+        for (unsigned index = 0; index < 8u; ++index) {
+            const gt::SynthInputs made = gt::make_synth_case_v2(0x08912340u, index, 1u, layout, &shapes);
+            const auto at = [&](std::uint32_t address) { return made.arena[(address - layout.arena_base) / 4u]; };
+            const std::uint32_t node = at(made.gpr[1] + 4u), tail = at(node + 0x10u);
+            check(node % 16u == 0u && node != made.gpr[1] && at(node + 8u) == 0x08CC1C58u, "the register's field leads to the object's known word");
+            check(at(node + 0xCu) == node + 8u, "obj:NAME+OFF is an address inside the object, itself included");
+            check(tail != node && at(tail) == node && at(tail + 4u) == 3u, "an object can point back at the one that points at it");
+        }
+        std::string plain_error;
+        const auto plain = gt::parse_shapes("08912344 reg:a1=struct:16 field:+0x4=int:1..9\n", &plain_error);
+        const gt::SynthInputs a = gt::make_synth_case_v2(0x08912344u, 2u, 1u, layout, &shapes), b = gt::make_synth_case_v2(0x08912344u, 2u, 1u, layout, &plain);
+        check(a.gpr == b.gpr && a.arena == b.arena, "a line without obj: makes the case it made before");
+        const auto rejects = [&](const char *line, const char *why) {
+            std::string e;
+            gt::parse_shapes(line, &e);
+            check(!e.empty(), why);
+        };
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:node\n", "a name that no obj: declares is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=ptr obj:node=struct:16\n", "an object nothing points at is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:n obj:n=struct:16 obj:n=struct:16\n", "the same name twice is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:n+0x10 obj:n=struct:16\n", "an offset outside the object is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:n obj:n=struct:0\n", "an empty object is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:N! obj:N!=struct:16\n", "a name with other characters is rejected");
+        rejects("08912340 obj:n=struct:16 field:+0x0=obj:n\n", "a line with objects and neither a register nor a global is rejected");
+        rejects("08912340 reg:a1=struct:32 field:+0x0=obj:a field:+0x4=obj:b field:+0x8=obj:c field:+0xC=obj:d field:+0x10=obj:e field:+0x14=obj:f "
+                "field:+0x18=obj:g obj:a=struct:16 obj:b=struct:16 obj:c=struct:16 obj:d=struct:16 obj:e=struct:16 obj:f=struct:16 obj:g=struct:16\n",
+                "a seventh object is rejected");
+    }
     return failures == 0 ? 0 : 1;
 }
