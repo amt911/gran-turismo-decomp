@@ -22195,9 +22195,9 @@ void string_compare_value(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 
 // out = func_08A76AB4 of a new `size`-byte object built by `construct(object, args...)`.
 void holder_new(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t size, std::uint32_t construct,
-                std::initializer_list<std::uint32_t> args) {
+                std::initializer_list<std::uint32_t> args, std::uint32_t frame_size = 0x30u) {
     const std::uint32_t out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
+    GuestFrame frame(ctx, frame_size);
     const std::uint32_t object = call_guest(rt, ctx, kAllocateAligned4, {size, 4u});
     psprecomp::AllegrexContext call = ctx;
     unsigned reg = 5u;
@@ -22834,11 +22834,11 @@ void func_08A6A17C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // New holders (holder_new): func_08A5FA8C (24 bytes, func_08A5F3F8(x)), func_08A57B54 (32, func_08A57714(a, b,
 // c)), func_08848DB8 (28, func_08848D00(x)).
-void func_08A5FA8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_new(rt, ctx, 24u, 0x08A5F3F8u, {ctx.gpr[5]}); }
+void func_08A5FA8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_new(rt, ctx, 24u, 0x08A5F3F8u, {ctx.gpr[5]}, 0x20u); }
 void func_08A57B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     holder_new(rt, ctx, 32u, 0x08A57714u, {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
 }
-void func_08848DB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_new(rt, ctx, 28u, 0x08848D00u, {ctx.gpr[5]}); }
+void func_08848DB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_new(rt, ctx, 28u, 0x08848D00u, {ctx.gpr[5]}, 0x20u); }
 
 // func_08A0D124(_, node, x, y, w, h): each of the four layout values the node allows (func_08966FB0,
 // func_08966FEC, func_08967028, func_08967064) set through func_0896A9C4 in its slot.
@@ -23424,8 +23424,8 @@ void destroy_panel_e24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 // Resets each smart pointer at this + offset to the shared null value through a temporary
 // (func_08A76AAC, then the assignment and func_08A5B9EC) — the temporaries from the top of the frame down.
 void reset_members(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t self,
-                   std::initializer_list<std::uint32_t> offsets) {
-    GuestFrame frame(ctx, 0x40u);
+                   std::initializer_list<std::uint32_t> offsets, std::uint32_t frame_size = 0x40u) {
+    GuestFrame frame(ctx, frame_size);
     std::uint32_t slot = static_cast<std::uint32_t>(offsets.size() - 1u) * 4u;
     for (const std::uint32_t offset : offsets) {
         const std::uint32_t temporary = frame.at(slot);
@@ -23821,7 +23821,7 @@ void func_08A105B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         (void)call_guest(rt, ctx, 0x08A5B930u, {object});
     }
     rt.memory().store32(self + 116u, 0u);
-    reset_members(rt, ctx, self, {100u, 104u, 108u, 112u});
+    reset_members(rt, ctx, self, {100u, 104u, 108u, 112u}, 0x30u);
 }
 
 // func_0899F658(this): func_089BA5D4(this), then the smart pointers +0x160..+0x16C reset.
