@@ -6,6 +6,7 @@
 #include "guest_call.hpp"
 
 #include <bit>
+#include <cmath>
 #include <cstdint>
 #include <initializer_list>
 
@@ -27,6 +28,10 @@ constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned 
 // The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
 constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
+// The FPU's multiply and add with fs first: of two NaNs the first operand's stays, whichever way the compiler orders `a * b` or `a + b`.
+float quiet(float nan) { return std::bit_cast<float>(bits_of(nan) | 0x00400000u); }
+float mul_keeping_nan(float a, float b) { return std::isnan(a) ? quiet(a) : psp_mul(a, b); }
+float add_keeping_nan(float a, float b) { return std::isnan(a) ? quiet(a) : a + b; }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
@@ -797,7 +802,8 @@ void func_0894A520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 entry = call_args(rt, ctx, 0x08955300u, {self, slot});
         const u32 index = load8(entry + 0xE9u);
         const u32 values = call_args(rt, ctx, 0x0894268Cu, {table, slot, index});
-        total = total + float_at(rt, values + index * 4u + 8u) * float_at(rt, values);
+        // of two NaNs the FPU's first operand stays (the entry's weight; the running total)
+        total = add_keeping_nan(total, mul_keeping_nan(float_at(rt, values + index * 4u + 8u), float_at(rt, values)));
     }
     ctx.fpr[0] = total;
 }
