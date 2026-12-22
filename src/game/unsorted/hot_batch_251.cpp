@@ -481,6 +481,9 @@ void func_0881CEF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 r1 = word(rt, frame.at(0x14u));
     if (r0 != 0xFFFFFFFFu || r1 != 0xFFFFFFFFu) {
         ctx.gpr[4] = owner;
+        ctx.gpr[6] = r0;
+        ctx.gpr[7] = r1;
+        ctx.gpr[8] = word(rt, frame.at(0xCu));
         call_here(rt, ctx, 0x0881B9B4u);
         ctx.gpr[5] = ctx.gpr[2];
         ctx.gpr[4] = frame.at(0x0u);
