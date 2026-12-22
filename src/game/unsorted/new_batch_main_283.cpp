@@ -683,7 +683,7 @@ void func_08959704(Runtime &rt, AllegrexContext &ctx) {
     const float cross = float_at(rt, frame.at(0u));
     const float along = float_at(rt, frame.at(4u));
     const float heading = psp_mul(forward, cross) - psp_mul(along, side);
-    s32 chunk = (steps + 25) / 50;
+    s32 chunk = static_cast<s32>(static_cast<u32>(steps) * 60u + 1500u) / 3000;  // (steps + 25) / 50, wrapping as the original
     float chunk_float = static_cast<float>(chunk);
     if (chunk <= 0) {
         chunk = 1;
