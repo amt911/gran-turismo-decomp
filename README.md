@@ -53,6 +53,20 @@ verified against the original with the differential harness.
 bars) is regenerated with `.venv/bin/python -m tools.progress_map`; it holds only addresses, sizes and the
 project's own names.
 
+### What stays recompiled, and why
+
+18 functions of 36,009 (9,252 bytes) have no decompiled version the gate can accept. They are the C++ runtime's own machinery and a few
+special cases ([design](docs/superpowers/specs/2026-12-22-last-functions-design.md)):
+
+| Functions | What they are | Until when |
+| --- | --- | --- |
+| `08B7470C` `08B754C4` `08B75710` `08B758A4` `08B75B04` `08B7B2E4` `08B7B34C` | the exception unwinder, `setjmp` and `longjmp`: they rewrite `sp` and `ra` of another function | platform code: replaced by the host's when the emulated CPU goes |
+| `08B62498` `08B6250C` `08B63AF8` `08C71544` `08C717C8` `08C71A7C` | throw, rethrow and the functions that catch | the same |
+| `08B04D98` `08B05084` | copy stack words nobody wrote | parked |
+| `08B57F2C` | VFPU 4x4 inverse: 21 of 22 cases equal, one lane of a NaN differs | parked |
+| `08BB1534` | jumps to itself: there is nothing to compare | read, not verified |
+| `08BEFE30` | drafted, no case runs to its end yet | open |
+
 ## What is here and what is not
 
 - **This repo holds no game data** — no ISO, no executables (encrypted or not), no assets, no C++

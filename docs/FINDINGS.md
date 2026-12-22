@@ -4400,3 +4400,38 @@ argument register before a call for one reason: the callee's prototype has it.
 **Rule.** For each `jal`/`jalr`, list the writes to f12..f19 since the previous call and look for them in the C. A survey of all of `src/`
 did that (102 calls in 43 functions with no float passed at all, then 67 direct and 9 virtual calls one by one): every other case was a helper that
 sets the register, a value still live in `ctx.fpr[12]`, or a dead one. `call_audit` stays integer-only.
+
+## The function list, second round: four shapes the walk read wrong (2026-12-22)
+
+Drafting the last functions showed 55 places where `config/function_list.txt` cut the code in the wrong place:
+- **`_Unwind_Resume` never returns.** The code behind a landing pad's call of it was counted as the pad's own; 17 functions had no entry and
+  no generated code.
+- **VFPU words name no saved register.** `vzero.q`, `vmov` and the like have bits where a MIPS word has `rs`/`rt`, so a leaf looked like it used
+  `s0`-`s7` without setting them, which is the mark of a landing pad. 14 functions had been merged with the one before them.
+- **A thunk that adjusts `this` is not the function behind it.** `j ADDRESS+8; addiu a0, a0, -N` is a secondary base's entry: that base's table points at
+  the `j`, the primary table at ADDRESS+8. 38 pairs were one function each. One of them (08BAE6A4) had been drafted without the adjustment.
+- **A branch target is not a function.** The head of a loop that Ghidra took for a function leaves its body behind as "code after a
+  function's end"; if only that head branches to it, it is the loop.
+
+**Rule.** A drafter that says "this is not a function" or "this body jumps to its own middle" is reporting the list, not the code: read the asm.
+
+## A generated copy repeats its template's mistake, and can undo a fix (2026-12-22)
+
+`tools.family_clone` writes the siblings of a function from its body. Three things went wrong with that:
+- a mistake in one body became a mistake in all its copies: 216 were derived again after two fixes. Compare the template first, then derive;
+- a body fixed by hand was overwritten by its template's version on the next run (08B86708, whose original releases a string inline where the
+  template calls a helper). A body that stops being a copy leaves the list of copies in the same change;
+- the copies of a parked function come back: 08B05084 was written again from 08B04D98. Park the whole family.
+
+## `synth` builds first, so an edit during a multi-scene run can cost a scene (2026-12-22)
+
+Every `tools.decomp_gate synth` run starts with an incremental build. A loop over the 11 scenes therefore picks up edits made while it runs: one
+scene ended at once on a half-made edit, and the scenes before and after a fix compared different code. Edit copies, check them with
+`clang++ -fsyntax-only`, put them in place together, and compare again in every scene what was fixed. A tree without
+`game_files/UCES01245-GAMEDAT` skips the `save_*` scenes with one line in the log and no failure in the loop.
+
+## What the gate found in 6,571 new bodies (2026-12-22)
+
+27 mismatches in the first scene: 16 did not leave in `v0` what the original leaves there (the page of a `lui`, a stored constant); 2 read `wsbw` (all four bytes)
+as `wsbh` (each half word); 4 had a wrong address, one of them printed by our own disassembler (`tools.disasm` paired a `lui` with the
+wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's terms, 2 the sign or payload of a NaN, and 1 is parked.
