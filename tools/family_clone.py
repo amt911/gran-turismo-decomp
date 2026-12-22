@@ -26,6 +26,7 @@ from tools.progress import LOAD_BASE, SHORTHAND_REGISTRATION
 
 _M = 0xFFFFFFFF
 _BRANCH_LIKELY = (0x14, 0x15, 0x16, 0x17)
+_VFPU_ACCESS = (0x32, 0x35, 0x36, 0x3A, 0x3D, 0x3E)
 
 
 class Refused(ValueError):
@@ -44,7 +45,7 @@ def _key(words: Sequence[int], start: int) -> tuple[int, ...]:
         elif op == 3:
             key.append(op << 26)
         elif op >= 8 and op not in (0x10, 0x11, 0x12, 0x1C, 0x1F) and op not in _BRANCH_LIKELY:
-            key.append(word & 0xFFFF0000)
+            key.append(word & (0xFFFF0003 if op in _VFPU_ACCESS else 0xFFFF0000))
         else:
             key.append(word)
     return tuple(key)
@@ -52,6 +53,19 @@ def _key(words: Sequence[int], start: int) -> tuple[int, ...]:
 
 def same_code(a: Sequence[int], a_start: int, b: Sequence[int], b_start: int) -> bool:
     return _key(a, a_start) == _key(b, b_start)
+
+
+def unexplained(a: Sequence[int], a_relocs: Mapping[int, int], b: Sequence[int], b_relocs: Mapping[int, int],
+                covered: set[int]) -> list[int]:
+    """The word indexes where two functions of the same code differ and that no reported value was built from (`covered`). A `j` is no
+    such difference: one that leaves the function is a value, one inside it goes to the same place (`same_code`)."""
+    return [i for i, (x, y) in enumerate(zip(a, b))
+            if i not in covered and x >> 26 != 2 and (x != y or a_relocs.get(i) != b_relocs.get(i))]
+
+
+def _high_half(address: int) -> int:
+    """What `lui` leaves in the register on the way to a static address."""
+    return (address + 0x8000) & 0xFFFF0000
 
 
 # A number that is no register index (gpr[4], G[4], fpr[12]), no part of a name or of a float, and in no comment.
@@ -71,18 +85,22 @@ def clone_text(text: str, template_values: Sequence[int], member_values: Sequenc
     for old, new in zip(template_values, member_values):
         places[old & _M].add(new & _M)
     carried: set[int] = set()
+    halves: dict[int, set[int]] = defaultdict(set)  # a body may leave the `lui` half of an address in v0
+    for old, new in zip(template_values, member_values):
+        if 0x08800000 <= old & _M < 0x0A000000 and 0x08800000 <= new & _M < 0x0A000000:
+            halves[_high_half(old & _M)].add(_high_half(new & _M))
 
     def replace(match: re.Match[str]) -> str:
         if match["skip"]:
             return match[0]
         literal = _parse_literal(match["number"])
-        if literal is None or literal not in places:
+        if literal is None or literal not in places and (row or literal not in halves):
             return match[0]
         before = text[:match.start()].rstrip()
         if before.endswith(("<<", ">>", "<<=", ">>=")):
             return match[0]
         opposite = -literal & _M if literal else None
-        new = places[literal] | {-value & _M for value in places.get(opposite, ())}
+        new = places.get(literal, set()) | {-value & _M for value in places.get(opposite, ())} | (set() if row else halves.get(literal, set()))
         if len(new) > 1:
             raise Refused(f"{match[0]} stands for values that part: {sorted(hex(v) for v in new)}")
         if new != {literal} and (before.endswith(("*", "%")) or text[match.end():].lstrip().startswith("*")):
@@ -177,7 +195,14 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - reads 
 
     def values(address: int) -> list[int]:
         words, relocs = image.function(address, sizes[address])
-        return [v.value for v in member_values(words, address, relocs, image.segments)]
+        return [v.value for v in member_values(words, address, relocs, image.segments, every=True)]
+
+    def explain(template: int, member: int) -> None:
+        a, a_relocs = image.function(template, sizes[template])
+        b, b_relocs = image.function(member, sizes[member])
+        covered = {i for v in member_values(a, template, a_relocs, image.segments, every=True) for i in v.sources}
+        if left := unexplained(a, a_relocs, b, b_relocs, covered):
+            raise Refused(f"no value explains the word {left[0]}")
 
     templates: dict[tuple[int, ...], list[int]] = defaultdict(list)
     for address in sorted(done):
@@ -211,6 +236,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - reads 
         for _, template in sorted(ranked)[:args.templates]:
             row, body = bodies[template]
             try:
+                explain(template, address)
                 clone_text(body if body is not None else row[row.index(",") if "," in row else -2:], values(template), values(address), row=body is None)
             except Refused as problem:
                 reason = re.sub(r"0x[0-9A-Fa-f]+|\d+", "N", str(problem))

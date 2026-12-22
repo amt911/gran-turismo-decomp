@@ -3,7 +3,8 @@
 import pytest
 
 from tools import family_clone as fc
-from tools.family_clone import Refused, body_of, clone_text, insert_members, same_code
+from tools.family_clone import Refused, body_of, clone_text, insert_members, same_code, unexplained
+from tools.family_members import member_values
 
 LW_V0_A0 = 0x8C820000  # lw v0, N(a0)
 JR, NOP = 0x03E00008, 0
@@ -140,3 +141,35 @@ def test_a_factor_that_would_change_is_refused():
     with pytest.raises(Refused, match="factor"):
         clone_text("load(self + index * 12u + 12u)", [12], [16])
     assert clone_text("load(self + index * 12u + 16u)", [12, 16], [12, 20]) == "load(self + index * 12u + 20u)"
+
+
+def test_the_lui_half_of_an_address_moves_with_it():
+    text = "ctx.gpr[2] = 0x08CE0000u; ctx.gpr[4] = word(rt, 0x08CE6DE0u);"
+    assert clone_text(text, [0x08CE6DE0], [0x08CF6648]) == "ctx.gpr[2] = 0x08CF0000u; ctx.gpr[4] = word(rt, 0x08CF6648u);"
+    assert clone_text(text, [0x08CE6DE0], [0x08CE6DE4]).startswith("ctx.gpr[2] = 0x08CE0000u;")
+
+
+def test_a_float_load_of_a_static_address_is_a_value():
+    # lui $v0, hi; jr $ra; lwc1 $f0, lo($v0): 088AB3A4 kept the address of its template
+    words, relocs = [0x3C020000, 0x03E00008, 0xC4400C10], {0: 0x10005, 2: 0x10006}
+    values = member_values(words, 0x1000, relocs, [0, 0x4D8500], every=True)
+    assert [(v.kind, v.value, v.sources) for v in values] == [("access", 0x08CDD110, (0, 2))]
+    assert member_values(words, 0x1000, relocs, [0, 0x4D8500]) == []  # the row tools keep what they had
+
+
+def test_a_displacement_from_a_static_address_is_a_value():
+    # lui; addiu; lw $v0, 0x20($v1): 08AD9DE8
+    words, relocs = [0x3C030006, 0x246340D0, 0x8C620020, 0x03E00008, 0xAC640020], {0: 0x10005, 1: 0x10006}
+    assert [v.value for v in member_values(words, 0x1000, relocs, [0, 0x4D8500], every=True)] == [0x08D405D0, 0x20, 0x20]
+
+
+def test_a_difference_no_value_was_built_from_is_unexplained():
+    assert unexplained([0xC4400C10], {0: 6}, [0xC44013A0], {0: 6}, set()) == [0]
+    assert unexplained([0xC4400C10], {0: 6}, [0xC44013A0], {0: 6}, {0}) == []
+    assert unexplained([0x24420000], {0: 0x10006}, [0x24420000], {0: 0x00006}, set()) == [0]  # another segment
+    assert unexplained([0x08000400, 0], {}, [0x08000500, 0], {}, set()) == []  # a jump inside the function: same code
+
+
+def test_the_register_bits_of_a_vfpu_access_are_code():
+    assert not same_code([0xD8602A50], 0, [0xD8602A51], 0)
+    assert same_code([0xD8602A50], 0, [0xD8602A60], 0)
