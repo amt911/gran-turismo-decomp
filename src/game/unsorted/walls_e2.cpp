@@ -45,7 +45,6 @@ u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 u32 sext_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 u32 swapped(u32 value) { return __builtin_bswap32(value); }  // Allegrex wsbw
 u32 round16(u32 value) { return value & ~15u; }
 
