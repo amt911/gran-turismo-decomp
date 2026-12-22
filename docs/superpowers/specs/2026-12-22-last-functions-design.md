@@ -1,12 +1,12 @@
-# The last 29 functions: what each group needs, and a stop for functions that never return
+# The last 38 functions: what each group needs, and a stop for functions that never return
 
 Status: **draft, awaiting user approval** (2026-12-22). No code before it is approved. Follows the three "harness walls" specs of
 2026-12-21.
 
 ## Intent and why
 
-The goal is 100 % by the end of December. Once PR #1591, PR #1592 and the second walls batch are on main, 29 functions have no
-draft the gate can accept (9,572 of the 4,172,636 bytes, 0.23 %). None is missing for lack of writing: each sits behind something the gate
+The goal is 100 % by the end of December. Once PR #1525, PR #1591, PR #1592 and the second walls batch are on main, 38 functions are left
+(21,788 of the 4,172,636 bytes, 0.52 %; list from `tools.progress`). 29 of them (9,572 bytes) have no draft the gate can accept. None is missing for lack of writing: each sits behind something the gate
 cannot see. This spec lists them all, designs the one cheap step (group A), and asks for a decision on the rest.
 
 | Group | Functions | Why the gate cannot accept them |
@@ -19,6 +19,7 @@ cannot see. This spec lists them all, designs the one cheap step (group A), and 
 | **F. Return address in dead stack** | 08B04D98, 08B05084 | a callee copies stack words nobody wrote; some hold return addresses, which are the harness's own in a decompiled body |
 | **G. NaN bits** | 08B57F2C (VFPU 4x4 inverse) | 21 of 22 cases equal; one lane of a NaN differs |
 | **H. Not a function** | 08B84938 | the tail of the function before it: only a branch at 0x08B848A8 reaches it, no call |
+| **I. Drafted, never compared** | 08BD0C84 (5,876 bytes), 08961EF0, 088FCCCC, 08862C90, 089B7574, 08A1D07C, 08AA15C0, 0893769C, 08BEFE30 | a draft exists; the cases fault, wait for another thread or hit the time bound in the original. Ordinary work, no decision needed; two need a small case feature: 08961EF0 a ninth argument on the stack, 08BEFE30 readable memory at address 0x10 |
 
 ## Goals, non-goals, anti-goals
 
