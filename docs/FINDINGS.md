@@ -4309,6 +4309,25 @@ The note after a relocated load or `addiu` (`[LO] = 0x08D3FB40`) used the last `
 handle of a log file from a wrong global). The pairing now follows the control flow; two halves that reach one load print as `A or B`. The
 recompiled code was always right, because the recompiler takes the relocated half from each `lui`. The immediate printed on the `lui` line itself is still the
 raw one (`lui $v0, 0xA  [HI]`): the real half is (the `[LO]` address + 0x8000) >> 16.
+### The function list came from Ghidra and lacked a third of the functions
+
+**Symptom.** The project stood at 99.7 % (63 functions left). A boundary check of one of them showed code after it that no listed
+function covered.
+
+**Cause.** `recomp/analysis/functions.tsv` is what Ghidra's analysis found. A function that only a virtual table points at, or that
+nothing points at, was often not made: 13,053 of 35,954 (485 KB of 4.68 MB). `tools.progress` divided by the short list, and every tool
+that picks candidates read it too, so nobody ever saw them as pending. The hint was in FACTS from the first day: 28,218 `jr $ra` for
+23,208 functions.
+
+**Fix.** `tools.function_list` walks the code of each listed function (branches, jump tables through the relocations, calls that never
+return, `.eh_frame` ranges); what no walk covers is a part of the function before it (it goes back into it, or uses a saved register it
+never set: a landing pad) or a function of its own. The differences are committed in `config/function_list.txt`, and `load_functions`
+applies them, so all the tools agree. Checks: every `.eh_frame` range gives the same size; one of the new entries restores a register it
+did not save (of 13,053), 29 read a temporary first (of the ones Ghidra lists, 101 do).
+
+**Lesson.** Check the denominator against the bytes, not only the numerator: "what is in `.text` and in no function" takes one minute.
+
+Found: 2026-12-22 · tools/function_list.py, tools/progress.py
 
 ## Three ways to find wrong C that the gate accepts (2026-12-22)
 

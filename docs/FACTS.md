@@ -74,6 +74,10 @@ the line says otherwise.
   strings. *(verified: `strings | grep`, 2026-10-09)*
 - `jr $ra` count in `.text`: 28,218 → order of magnitude ~20–28k functions. *(verified: rabbitizer
   1.16.2 scan, 2026-10-09)*
+- **35,954 functions in `.text`** (4,679,600 B without padding), not the 22,902 of Ghidra's list: 13,053 are missing from it (485,256 B)
+  and 445 have another size. 6,791 of the 28,218 `jr $ra` are outside the functions Ghidra listed; 7,928 of the missing ones start at
+  an address that a relocated data word holds (virtual tables). *(verified: `tools.function_list` walks the code of every function,
+  jump tables through the relocations, 2026-12-22)*
 - VFPU: 2,164 instructions (0.18 % of `.text`); 1,645 of them in `0x300000–0x3fffff`, none past
   `0x400000`. Top ops `lv.q`, `lv.s`, `sv.q`, `mtv`, `vmov.q`. *(verified: rabbitizer `R4000ALLEGREX`
   scan, 2026-10-09)*

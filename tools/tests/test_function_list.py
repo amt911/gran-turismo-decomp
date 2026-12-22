@@ -1,0 +1,125 @@
+"""tools.function_list: the functions Ghidra's list lacks and the parts it left out of the ones it has."""
+
+from pathlib import Path
+
+import pytest
+
+from tools import function_list as fl
+from tools.function_list import Entry, Text, complete, read_list, write_list
+from tools.progress import load_functions
+
+ROOT = Path(__file__).resolve().parents[2]
+JR, NOP, RET1 = 0x03E00008, 0, 0x24020001  # jr ra; nop; addiu v0, zero, 1
+BASE = 0x1000
+
+
+def jal(address: int) -> int:
+    return 3 << 26 | address >> 2
+
+
+def j(address: int) -> int:
+    return 2 << 26 | address >> 2
+
+
+def beq(offset: int, rs: int = 4) -> int:
+    return 4 << 26 | rs << 21 | (offset & 0xFFFF)
+
+
+def sizes(entries: dict[int, Entry]) -> dict[int, int]:
+    return {a: e.size for a, e in entries.items()}
+
+
+def test_code_after_a_functions_end_is_another_function():
+    text = Text([JR, NOP, JR, RET1], BASE)
+    assert complete(text, {BASE: 8}) == {BASE: Entry(8, ""), BASE + 8: Entry(8, "code after a function's end")}
+
+
+def test_the_evidence_says_what_points_at_a_function():
+    text = Text([JR, NOP, JR, RET1, JR, NOP, JR, RET1, jal(BASE + 0x30), NOP, j(BASE + 0x18), NOP, JR, NOP], BASE,
+                pointers={0x9000: BASE + 8})
+    found = complete(text, {BASE: 8, BASE + 0x10: 8, BASE + 0x20: 16})
+    assert found[BASE + 8].evidence == "pointer"
+    assert found[BASE + 0x18].evidence == "tail jump"
+    assert found[BASE + 0x30].evidence == "called"
+
+
+def test_padding_belongs_to_no_function():
+    text = Text([JR, NOP, NOP, NOP, JR, RET1, NOP, NOP], BASE)
+    assert sizes(complete(text, {BASE: 8})) == {BASE: 8, BASE + 0x10: 8}
+
+
+def test_a_branch_over_a_return_keeps_the_rest_in_the_function():
+    text = Text([beq(3), NOP, JR, NOP, JR, RET1], BASE)
+    assert sizes(complete(text, {BASE: 16})) == {BASE: 24}
+
+
+def test_the_cases_of_a_jump_table_are_part_of_the_function():
+    # lui v1; addiu v1, v1, %lo; addu; lw v0; jr v0; nop | case 0 | case 1 | another function a table points at
+    words = [0x3C030000, 0x24634000, 0x00431021, 0x8C420000, 0x00400008, NOP, JR, NOP, JR, RET1, JR, NOP]
+    pointers = {0x4000: BASE + 0x18, 0x4004: BASE + 0x20, 0x5000: BASE + 0x28}
+    text = Text(words, BASE, pointers, high={BASE: 0}, low={BASE + 4: 0})
+    found = complete(text, {BASE: 0x18})
+    assert sizes(found) == {BASE: 0x28, BASE + 0x28: 8}
+    assert found[BASE + 0x28].evidence == "pointer"
+
+
+def test_a_call_that_never_returns_ends_the_function():
+    text = Text([jal(0x2000), NOP, 0x3C020001, JR, NOP], BASE)
+    assert sizes(complete(text, {BASE: 0x14}, never_return={0x2000})) == {BASE: 8, BASE + 8: 12}
+    assert sizes(complete(text, {BASE: 0x14}, never_return=())) == {BASE: 0x14}
+
+
+def test_a_function_whose_every_path_ends_in_such_a_call_never_returns_either():
+    thrower, caller = BASE, BASE + 8
+    text = Text([jal(0x2000), NOP, jal(thrower), NOP, JR, NOP], BASE)
+    assert sizes(complete(text, {thrower: 8, caller: 16}, never_return={0x2000})) == {thrower: 8, caller: 8, BASE + 16: 8}
+
+
+def test_code_that_uses_the_frame_of_the_function_before_it_is_its_landing_pad():
+    pad = [0x02002021, jal(0x2000), NOP]  # move a0, s0: s0 was never set here
+    text = Text([JR, NOP, *pad], BASE)
+    assert sizes(complete(text, {BASE: 8}, never_return={0x2000})) == {BASE: 0x14}
+    saved = Text([JR, NOP, 0xAFB00000, 0x00808021, 0x02002021, JR, NOP], BASE)  # sw s0, 0(sp); move s0, a0; move a0, s0
+    assert sizes(complete(saved, {BASE: 8})) == {BASE: 8, BASE + 8: 0x14}
+
+
+def test_code_that_goes_back_into_the_function_is_part_of_it():
+    text = Text([NOP | 0x24020002, 0x24030003, JR, NOP, j(BASE + 4), NOP], BASE)
+    assert sizes(complete(text, {BASE: 16})) == {BASE: 24}
+
+
+def test_an_eh_frame_range_gives_the_size():
+    text = Text([JR, NOP, JR, RET1, JR, NOP], BASE)
+    found = complete(text, {BASE: 8}, ranges={BASE: 16, BASE + 16: 8})
+    assert found == {BASE: Entry(16, ""), BASE + 16: Entry(8, ".eh_frame")}
+
+
+def test_an_address_read_as_no_function_goes_to_the_one_before_it():
+    text = Text([JR, NOP, JR, RET1, JR, NOP], BASE)
+    found = complete(text, {BASE: 8, BASE + 8: 8, BASE + 16: 8}, parts={BASE + 8})
+    assert sizes(found) == {BASE: 16, BASE + 16: 8}
+
+
+def test_only_what_changes_is_written_and_read_back(tmp_path: Path):
+    path = tmp_path / "function_list.txt"
+    listed = {0x10: 8, 0x18: 12, 0x40: 8, 0x9000: 8}
+    write_list(path, listed, {0x10: Entry(8, ""), 0x18: Entry(20, ""), 0x30: Entry(8, "pointer")}, text_end=0x8000)
+    lines = [line for line in path.read_text().splitlines() if not line.startswith("#")]
+    assert lines == ["08804018\t20\tsize", "08804030\t8\tpointer", "08804040\t0\tnot a function"]
+    assert read_list(path) == (4, {0x18: 20, 0x30: 8, 0x40: 0})
+
+
+def test_load_functions_applies_the_file_to_the_list_it_was_made_for(tmp_path: Path):
+    fixes = tmp_path / "function_list.txt"
+    write_list(fixes, {0x10: 8, 0x40: 8, 0x9000: 8}, {0x10: Entry(12, ""), 0x30: Entry(8, "pointer")}, text_end=0x8000)
+    tsv = tmp_path / "functions.tsv"
+    tsv.write_text("10\t8\n40\t8\n9000\t8\n")
+    assert load_functions(tsv, fixes) == {0x10: 12, 0x30: 8, 0x9000: 8}
+    tsv.write_text("10\t8\n40\t8\n")  # another list: left alone
+    assert load_functions(tsv, fixes) == {0x10: 8, 0x40: 8}
+
+
+@pytest.mark.skipif(not (ROOT / "extracted/EBOOT.elf").is_file() or not (ROOT / "recomp/analysis/functions.tsv").is_file(),
+                    reason="needs the user's dump")
+def test_the_committed_file_is_what_the_elf_gives():
+    assert fl.main(["--check"]) == 0
