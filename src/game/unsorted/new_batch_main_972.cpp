@@ -256,6 +256,30 @@ void func_08B20330(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x248u, 0u);
     ctx.gpr[2] = 5u;
 }
+// func_08B20330 with other constants:
+void func_08B201E0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = self;
+    put(rt, self, 0xFFFFFFFFu);
+    put(rt, self + 4u, 0u);
+    put(rt, self + 8u, 0u);
+    put(rt, self + 0xCu, 0u);
+    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x10u + i, word(rt, 0x08C9366Cu + i));
+    put(rt, self + 0x110u, 0u);
+    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x114u + i, word(rt, 0x08C9356Cu + i));
+    for (u32 i = 0u; i < 0x20u; i += 4u) put(rt, self + 0x214u + i, word(rt, 0x08C9354Cu + i));
+    call(rt, ctx, 0x08B36018u, {self + 0x214u, 0u, 0x20u});
+    put(rt, self + 0x234u, 0x14u);
+    put(rt, self + 0x238u, 5u);
+    put(rt, self + 0x24Cu, 0u);
+    put(rt, self + 0x23Cu, 0u);
+    put(rt, self + 0x240u, 0u);
+    put(rt, self + 0x244u, 0u);
+    put(rt, self + 0x248u, 0u);
+    ctx.gpr[2] = 5u;
+}
 
 // --- 08B3265C: starts a subsystem: asks 0x08B321C8 whether it is available, opens 0x08D69110, then copies this's 9-byte
 // descriptor at +0xC into a local (its first word goes to 0x08B2E0B0), allocates a 0x2C00-byte pool (0x08C7AF18) and
@@ -515,6 +539,7 @@ NEW972(0x0883F508u, func_0883F508, Word);
 NEW972(0x0889B0B0u, func_0889B0B0, Word);
 NEW972(0x0898325Cu, func_0898325C, Void);
 NEW972(0x08B20330u, func_08B20330, Word);
+NEW972(0x08B201E0u, func_08B201E0, Word);
 NEW972(0x08B57968u, func_08B57968, Word);
 NEW972(0x08ADD8D8u, func_08ADD8D8, Word);
 NEW972(0x08B666E8u, func_08B666E8, DoubleWord);

@@ -1663,6 +1663,53 @@ void func_08C23660(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A7C868u, {result, self + 8u, holder});
     (void)call_set(rt, ctx, 0x08A5B9ECu, {holder});
 }
+// func_08C23660 with other constants:
+void func_08C233D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], host = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x40u);
+    const std::uint32_t holder = frame.at(4u);
+    const std::uint32_t source = word(rt, self + 0xCu);
+    if (source == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB02F0u});
+    const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {0x34u, 4u});
+    (void)call_set(rt, ctx, 0x08A90D6Cu, {block, source});
+    put(rt, frame.at(0u), block);  // the delay slot of the jal
+    (void)call_set(rt, ctx, 0x08A90470u, {holder, frame.at(0u)});
+    const struct {
+        std::uint32_t threshold, vector;
+    } passes[2] = {{8u, 0x24u}, {7u, 0x18u}};
+    for (const auto &pass : passes) {
+        std::uint32_t object = word(rt, word(rt, host + 0x34u) + 0x30u);
+        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB02A4u});
+        if (signed_of(word(rt, object + 0x34u)) < signed_of(pass.threshold)) continue;
+        const std::uint32_t owner = word(rt, holder);
+        if (owner == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB02F0u});
+        const std::uint32_t vector = owner + pass.vector;
+        const std::uint32_t count = static_cast<std::uint32_t>(signed_of(word(rt, vector + 4u) - word(rt, owner + pass.vector)) >> 2) * 0xAAAAAAABu;
+        std::uint32_t cursor = call_set(rt, ctx, 0x08A6159Cu, {host, count});
+        std::uint32_t a1 = word(rt, owner + pass.vector), a2 = word(rt, vector + 4u);
+        std::uint32_t index = 0u, offset = 0u;
+        for (;;) {
+            const std::uint32_t entries = static_cast<std::uint32_t>(signed_of(a2 - a1) >> 2) * 0xAAAAAAABu;
+            const std::uint32_t dest = offset + a1 + 8u;
+            offset += 0xCu;
+            const bool more = index < entries;
+            ++index;
+            if (!more) break;
+            if (cursor != dest) {
+                (void)call_set(rt, ctx, 0x08A5BAD8u, {dest, word(rt, cursor)});
+                a2 = word(rt, vector + 4u);
+                a1 = word(rt, vector);
+            }
+            cursor += 4u;
+        }
+    }
+    const std::uint32_t result = call_set(rt, ctx, 0x08A61624u, {host});
+    const std::uint32_t owner = word(rt, holder);
+    if (owner == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB02F0u});
+    (void)call_set(rt, ctx, 0x08A90BF4u, {owner, result});
+    (void)call_set(rt, ctx, 0x08A7C82Cu, {result, self + 8u, holder});
+    (void)call_set(rt, ctx, 0x08A5B9ECu, {holder});
+}
 
 // func_08C29370(this, key): a lower-bound search in the tree whose end node is this + 4 and whose root is this[8] (a node: [8] left, [0xC] right, [0x10] a value), ordered by a predicate object p = this[0][0x2C] (null: func_08A5BB7C(D_08CB15A0 (0x08CB15A0)) first): for every compared pair two holders are made at sp + 4 / sp + 8 (func_08A76AA0 each, after one at sp), the pair's two values are assigned
 // into them (func_08A5BAD8, skipped when the destination is the source's own address), p's virtual slot 0xCC runs with (sp, 2, sp + 4) and the holder sp[0]'s virtual slot 0x30 (null: D_08CB15A0) answers; the three holders are destroyed (func_08A5B9EC, sp + 8, sp + 4, sp). Descent: the pair (node value, key); a non-zero answer goes right (node[0xC]), zero remembers the node and goes left (node[8]).
@@ -1823,5 +1870,6 @@ HOT95(0x08C0195Cu, func_08C0195C, Word);
 HOT95(0x08C2FED8u, func_08C2FED8, Word);
 HOT95(0x08C33C44u, func_08C33C44, Word);
 HOT95(0x08C23660u, func_08C23660, Word);
+HOT95(0x08C233D0u, func_08C233D0, Word);
 HOT95(0x08C29370u, func_08C29370, Word);
 HOT95(0x08C34C58u, func_08C34C58, Word);

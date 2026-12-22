@@ -53,6 +53,31 @@ u32 static_guard(Runtime &rt, AllegrexContext &ctx, u32 flag, u32 slot, u32 ctor
 // the signed word is below 2). v1 is the +0x548 word on the paths that read it, and a1 equals v0 on every exit.
 
 void func_08BAD4C8(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75F08u, 0x08D75F10u, 0x08CC2560u); }
+// func_08BAD4C8 with other constants:
+void func_08B88464(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D74FE0u, 0x08D74FE8u, 0x08CBBCD0u); }
+void func_08B8A2C0(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75128u, 0x08D75130u, 0x08CBE560u); }
+void func_08B8C324(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75160u, 0x08D75168u, 0x08CBE908u); }
+void func_08B8D9EC(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75180u, 0x08D75188u, 0x08CBEBD8u); }
+void func_08B93900(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D752D0u, 0x08D752D8u, 0x08CBF690u); }
+void func_08B95660(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D752F0u, 0x08D752F8u, 0x08CBF810u); }
+void func_08B964EC(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75360u, 0x08D75368u, 0x08CBF970u); }
+void func_08B9A8C0(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D753E8u, 0x08D753F0u, 0x08CBFE28u); }
+void func_08B9ABF0(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D753F8u, 0x08D75400u, 0x08CBFED8u); }
+void func_08BA4D50(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75E18u, 0x08D75E20u, 0x08CC1378u); }
+void func_08BABB10(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75EB8u, 0x08D75EC0u, 0x08CC1DA8u); }
+void func_08BABBD0(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75EC8u, 0x08D75ED0u, 0x08CC1DD8u); }
+void func_08BABD8C(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75ED8u, 0x08D75EE0u, 0x08CC1F30u); }
+void func_08BABE5C(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75EE8u, 0x08D75EF0u, 0x08CC1FF0u); }
+void func_08BB8508(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75FD8u, 0x08D75FE0u, 0x08CC36F8u); }
+void func_08BB8BE4(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75FF8u, 0x08D76000u, 0x08CC3B00u); }
+void func_08BBA388(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D76128u, 0x08D76130u, 0x08CC3E20u); }
+void func_08BBD704(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D761B8u, 0x08D76498u, 0x08CC51E8u); }
+void func_08BDA3EC(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D769D0u, 0x08D769D8u, 0x08CC5660u); }
+void func_08BDBD30(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D769F8u, 0x08D76A00u, 0x08CC57C8u); }
+void func_08BDBE2C(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D76A08u, 0x08D76A10u, 0x08CC5810u); }
+void func_08C19440(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D77138u, 0x08D77140u, 0x08CD0DE8u); }
+void func_08C1B39C(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D77160u, 0x08D77168u, 0x08CD1E30u); }
+void func_08C3F844(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D77280u, 0x08D77288u, 0x08CD7138u); }
 void func_08BADDD4(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75F18u, 0x08D75F20u, 0x08CC28B0u); }
 void func_08BAE140(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75F28u, 0x08D75F30u, 0x08CC2C00u); }
 void func_08BAE848(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x08D75F38u, 0x08D75F40u, 0x08CC2EA8u); }
@@ -88,6 +113,30 @@ void func_08C4C62C(Runtime &rt, AllegrexContext &ctx) { static_guard(rt, ctx, 0x
 
 #define NEW1581(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1581::name, gt::ReturnKind::kind)
 NEW1581(0x08BAD4C8u, func_08BAD4C8, Word);
+NEW1581(0x08B88464u, func_08B88464, Word);
+NEW1581(0x08B8A2C0u, func_08B8A2C0, Word);
+NEW1581(0x08B8C324u, func_08B8C324, Word);
+NEW1581(0x08B8D9ECu, func_08B8D9EC, Word);
+NEW1581(0x08B93900u, func_08B93900, Word);
+NEW1581(0x08B95660u, func_08B95660, Word);
+NEW1581(0x08B964ECu, func_08B964EC, Word);
+NEW1581(0x08B9A8C0u, func_08B9A8C0, Word);
+NEW1581(0x08B9ABF0u, func_08B9ABF0, Word);
+NEW1581(0x08BA4D50u, func_08BA4D50, Word);
+NEW1581(0x08BABB10u, func_08BABB10, Word);
+NEW1581(0x08BABBD0u, func_08BABBD0, Word);
+NEW1581(0x08BABD8Cu, func_08BABD8C, Word);
+NEW1581(0x08BABE5Cu, func_08BABE5C, Word);
+NEW1581(0x08BB8508u, func_08BB8508, Word);
+NEW1581(0x08BB8BE4u, func_08BB8BE4, Word);
+NEW1581(0x08BBA388u, func_08BBA388, Word);
+NEW1581(0x08BBD704u, func_08BBD704, Word);
+NEW1581(0x08BDA3ECu, func_08BDA3EC, Word);
+NEW1581(0x08BDBD30u, func_08BDBD30, Word);
+NEW1581(0x08BDBE2Cu, func_08BDBE2C, Word);
+NEW1581(0x08C19440u, func_08C19440, Word);
+NEW1581(0x08C1B39Cu, func_08C1B39C, Word);
+NEW1581(0x08C3F844u, func_08C3F844, Word);
 NEW1581(0x08BADDD4u, func_08BADDD4, Word);
 NEW1581(0x08BAE140u, func_08BAE140, Word);
 NEW1581(0x08BAE848u, func_08BAE848, Word);

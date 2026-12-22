@@ -83,6 +83,17 @@ void holder_copy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store32(ctx.gpr[4], object);
     if (object != 0u) retain(rt, object);
 }
+// holder_copy with other constants:
+void func_08A5BA58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t object = rt.memory().load32(ctx.gpr[5]);
+    rt.memory().store32(ctx.gpr[4], object);
+    if (object != 0u) retain(rt, object);
+}
+void func_08A5BA98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t object = rt.memory().load32(ctx.gpr[5]);
+    rt.memory().store32(ctx.gpr[4], object);
+    if (object != 0u) retain(rt, object);
+}
 
 // holder_reset(holder *h, object *p): retains p, releases the previous object, stores p.
 void holder_reset(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -110,5 +121,7 @@ GT_DECOMP(0x08A5B9ECu, gt::core::holder_destroy, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5BA08u, gt::core::object_retain_weak, gt::ReturnKind::Void);
 GT_DECOMP(0x08A5BA28u, gt::core::object_retain, gt::ReturnKind::Void);
 GT_DECOMP(0x08A5BA78u, gt::core::holder_copy, gt::ReturnKind::Void);
+GT_DECOMP(0x08A5BA58u, gt::core::func_08A5BA58, gt::ReturnKind::Void);
+GT_DECOMP(0x08A5BA98u, gt::core::func_08A5BA98, gt::ReturnKind::Void);
 GT_DECOMP(0x08A5BAB8u, gt::core::holder_copy, gt::ReturnKind::Void);
 GT_DECOMP(0x08A5BAD8u, gt::core::holder_reset, gt::ReturnKind::Word);

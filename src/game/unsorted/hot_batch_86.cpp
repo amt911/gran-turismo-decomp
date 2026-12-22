@@ -1496,6 +1496,49 @@ void func_08892A7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out + 4u, holder);
     put(rt, object + 0x14u, out);
 }
+// func_08892A7C with other constants:
+void func_08892990(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[4];
+    const std::uint32_t guard = 0x08D75E98u, holder = 0x08D75EA0u;
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegs saved(ctx);
+    ctx.gpr[17] = out;
+    const std::uint32_t p = call_keep(rt, ctx, 0x08B62344u, {0xB0u});
+    ctx.gpr[16] = p;
+    put(rt, p, 0u);
+    put(rt, p + 4u, 0u);
+    (void)call_keep(rt, ctx, 0x0888F3CCu, {p + 8u});
+    rt.memory().store8(p + 0x10u, 0u);
+    rt.memory().store8(p + 0x11u, 0u);
+    (void)call_keep(rt, ctx, 0x08891194u, {p + 0x14u});
+    put(rt, p + 0x8Cu, 0u);
+    ctx.gpr[19] = holder;
+    put(rt, p + 0x90u, 0u);
+    ctx.gpr[18] = guard;
+    put(rt, p + 0x94u, 0u);
+    put(rt, p + 0x98u, 0u);
+    put(rt, p + 0x9Cu, 0u);
+    rt.memory().store8(p + 0xA0u, 0u);
+    put(rt, p + 0xA4u, 0u);
+    put(rt, p + 0xA8u, 0u);
+    rt.memory().store8(p + 0xACu, 0u);
+    rt.memory().store8(p + 0xADu, 0u);
+    put(rt, out, p);
+    ctx.gpr[2] = static_cast<std::uint32_t>(byte_at(rt, guard));
+    ctx.gpr[4] = guard;
+    if (ctx.gpr[2] == 0u) {
+        const std::uint32_t acquired = call_keep(rt, ctx, 0x08B6441Cu, {guard});
+        ctx.gpr[4] = guard;
+        if (acquired != 0u) {
+            put(rt, holder, 0x08CC1D48u);
+            (void)call_keep(rt, ctx, 0x08B64494u, {guard});
+        }
+    }
+    const std::uint32_t object = word(rt, out);
+    ctx.gpr[2] = object;
+    put(rt, out + 4u, holder);
+    put(rt, object + 0x14u, out);
+}
 
 // func_0887DE44(this, a1): this[0x50] = this[0x54] = 0; a = func_08B62344(0x28): a[0] = D_08CC0F88, a[4] = a[8] = 0, a[0xC] = a[0x10] = D_08D752A4, a[0x14..0x20] = 0, bytes a[0x24] and a[0x25] = 0, bit 16 of the word a[0x24] cleared; this[0x58] = a;
 // b = func_08B62344(0x10): b[0] = D_08CC0FC8, b[4] = b[8] = 1, b[0xC] = a; this[0x5C] = b; func_08B8E380(this + 0x5C, a, a, 1); this[0x60] = a1. v0 is the last call's.
@@ -1631,6 +1674,43 @@ void func_088FEA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // then this[0x4C] = 5500.0, this[0x38] = 10.0, this[0x3C] = 8.0, this[0x40] = 0.001, this[0x44] = 0.0350, this[0x48] = 1.0 (constants are the words in the code). v0 is the last call's.
 // Branches: none (a straight line).
 void func_08AF464C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegs saved(ctx);
+    ctx.gpr[2] = 0x08CD72C0u;
+    ctx.fpr[12] = 0.0f;
+    ctx.fpr[0] = fbits(0x42700000u);
+    ctx.fpr[14] = ctx.fpr[12];
+    ctx.fpr[1] = fbits(0x3DCCCCCDu);
+    ctx.fpr[13] = fbits(0x3F800000u);
+    ctx.gpr[16] = self;
+    put(rt, self + 4u, 0x42700000u);
+    put(rt, self + 8u, 0x3DCCCCCDu);
+    put(rt, self + 0xCu, 0x459C4000u);
+    put(rt, self + 0x10u, 0x3FE38E39u);
+    put(rt, self, 0x08CD72C0u);
+    ctx.fpr[0] = fbits(0x459C4000u);
+    ctx.fpr[1] = fbits(0x3FE38E39u);
+    (void)call_keep(rt, ctx, 0x08AF42FCu, {self});
+    ctx.fpr[12] = 0.0f;
+    ctx.fpr[13] = ctx.fpr[12];
+    ctx.fpr[14] = ctx.fpr[12];
+    (void)call_keep(rt, ctx, 0x08AF430Cu, {self});
+    ctx.fpr[14] = 0.0f;
+    ctx.fpr[12] = fbits(0x41F00000u);
+    ctx.fpr[13] = fbits(0x41200000u);
+    (void)call_keep(rt, ctx, 0x08AF431Cu, {self});
+    put(rt, self + 0x4Cu, 0x45ABE000u);
+    put(rt, self + 0x38u, 0x41200000u);
+    put(rt, self + 0x3Cu, 0x41000000u);
+    put(rt, self + 0x40u, 0x3A83126Fu);
+    put(rt, self + 0x44u, 0x3D0F5C29u);
+    put(rt, self + 0x48u, 0x3F800000u);
+    ctx.fpr[0] = fbits(0x3D0F5C29u);
+    ctx.fpr[1] = fbits(0x3F800000u);
+}
+// func_08AF464C with other constants:
+void func_08AF474C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
     SavedRegs saved(ctx);
@@ -2960,10 +3040,12 @@ HOT86(0x08ABEA40u, func_08ABEA40, Word);
 HOT86(0x08AE7E28u, func_08AE7E28, Word);
 // Not registered (every compared case has count 0): HOT86(0x08BE78E8u, func_08BE78E8, Word);
 HOT86(0x08892A7Cu, func_08892A7C, Word);
+HOT86(0x08892990u, func_08892990, Word);
 HOT86(0x0887DE44u, func_0887DE44, Word);
 HOT86(0x08894574u, func_08894574, Word);
 HOT86(0x088FEA94u, func_088FEA94, Word);
 HOT86(0x08AF464Cu, func_08AF464C, Word);
+HOT86(0x08AF474Cu, func_08AF474C, Word);
 // Not registered (every case would sleep (not comparable)): HOT86(0x08AC8FDCu, func_08AC8FDC, Word);
 // Not registered (compared only on the empty range): HOT86(0x08C49A28u, func_08C49A28, Word);
 // Not registered (compared only on the empty range): HOT86N(0x08C49D08u, func_08C49D08, Word);

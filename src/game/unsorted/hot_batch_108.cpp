@@ -320,6 +320,16 @@ void func_088B4568(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     chain = call_set(rt, ctx, 0x08BB18F0u, {chain, self + 0x1B8u});
     (void)call_set(rt, ctx, 0x08BB0EA4u, {chain, self + 0x3FCu});
 }
+// func_088B4568 with other constants:
+void func_088B4514(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0u), ctx.gpr[5]);
+    std::uint32_t chain = call_set(rt, ctx, 0x08BB1814u, {frame.at(0u), self + 0x3Cu});
+    chain = call_set(rt, ctx, 0x08BB1840u, {chain, self + 0xF0u});
+    chain = call_set(rt, ctx, 0x08BB186Cu, {chain, self + 0x1B8u});
+    (void)call_set(rt, ctx, 0x08BB0E20u, {chain, self + 0x3FCu});
+}
 
 // func_08A87CD8 / func_08A449B8(this, a1): func_08A76AB4(this, 0x08CF6ED8), then func_08A87C28 / func_08A447A0(this, a1).
 void prepare_then(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
@@ -589,6 +599,7 @@ HOT108(0x088DA7ACu, func_088DA7AC, Word);
 HOT108(0x089EE140u, func_089EE140, Word);
 HOT108(0x08894930u, func_08894930, Word);
 HOT108(0x088B4568u, func_088B4568, Word);
+HOT108(0x088B4514u, func_088B4514, Word);
 HOT108(0x08A87CD8u, func_08A87CD8, Word);
 HOT108(0x08A449B8u, func_08A449B8, Word);
 HOT108(0x088902ECu, func_088902EC, Word);

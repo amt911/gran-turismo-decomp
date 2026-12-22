@@ -210,8 +210,9 @@ void func_08A768F4(Runtime &rt, AllegrexContext &ctx) {
     (void)frame;
     const u32 self = ctx.gpr[4];
     u32 str = ctx.gpr[5];
-    static const u32 kControlNames[7] = {0x08CB0E10u, 0x08CB0E14u, 0x08CB0E18u, 0x08CB0E1Cu,
-                                         0x08CB0E20u, 0x08CB0E24u, 0x08CB0E28u};
+    // The strings for '\a' .. '\r', in the order the jump table at 0x08C8F014 picks them (not by address).
+    static const u32 kControlNames[7] = {0x08CB0E10u, 0x08CB0E14u, 0x08CB0E24u, 0x08CB0E1Cu,
+                                         0x08CB0E28u, 0x08CB0E18u, 0x08CB0E20u};
     for (;;) {
         const s32 c = sbyte(rt, str);
         if (c == 0) break;
@@ -231,6 +232,44 @@ void func_08A768F4(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B970A4: the run-once initialiser for four guard-guarded global blocks; each block is registered
 // (0x08B6441C/0x08B64494) and wired together, and v0 answers the last block's address.
 void func_08B970A4(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    (void)frame;
+    constexpr u32 kA = 0x08D750A8u;
+    constexpr u32 kF0 = 0x08D750F0u;
+    constexpr u32 k008 = 0x08D75008u;
+    constexpr u32 k0A0 = 0x08D750A0u;
+    constexpr u32 k2A8 = 0x08D752A8u;
+    constexpr u32 k3A0 = 0x08D753A0u;
+    constexpr u32 k3B0 = 0x08D753B0u;
+    constexpr u32 k3BC = 0x08D753BCu;
+
+    if (sbyte(rt, kA) == 0 && call_g(rt, ctx, 0x08B6441Cu, {kA}).v0 != 0u) {
+        if (sbyte(rt, kF0) == 0 && call_g(rt, ctx, 0x08B6441Cu, {kF0}).v0 != 0u) {
+            put(rt, k2A8 + 8u, 0x08CBF670u);
+            put(rt, k2A8 + 4u, 0x08D752B4u);
+            put(rt, k2A8, 0u);
+            call_g(rt, ctx, 0x08B64494u, {kF0});
+        }
+        put(rt, k3BC, k2A8);
+        if (sbyte(rt, k008) == 0 && call_g(rt, ctx, 0x08B6441Cu, {k008}).v0 != 0u) {
+            put(rt, k3A0 + 8u, 0u);
+            put(rt, k3A0 + 4u, 0u);
+            put(rt, k3A0, 0u);
+            call_g(rt, ctx, 0x08B64494u, {k008});
+        }
+        put(rt, k3BC + 4u, k3A0);
+        call_g(rt, ctx, 0x08B64494u, {kA});
+    }
+    if (sbyte(rt, k0A0) == 0 && call_g(rt, ctx, 0x08B6441Cu, {k0A0}).v0 != 0u) {
+        put(rt, k3B0 + 8u, 0x08CBFA88u);
+        put(rt, k3B0 + 4u, k3BC);
+        put(rt, k3B0, 0u);
+        call_g(rt, ctx, 0x08B64494u, {k0A0});
+    }
+    ctx.gpr[2] = 0x08D753B0u;
+}
+// func_08B970A4 with other constants:
+void func_08B971F4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     (void)frame;
     constexpr u32 kA = 0x08D750A8u;
@@ -376,5 +415,6 @@ NEWMAIN2087(0x08939484u, func_08939484, Word);
 NEWMAIN2087(0x08B19948u, func_08B19948, Word);
 NEWMAIN2087(0x08A768F4u, func_08A768F4, Word);
 NEWMAIN2087(0x08B970A4u, func_08B970A4, Word);
+NEWMAIN2087(0x08B971F4u, func_08B971F4, Word);
 NEWMAIN2087(0x0885C704u, func_0885C704, Word);
 NEWMAIN2087(0x08A643B8u, func_08A643B8, Word);

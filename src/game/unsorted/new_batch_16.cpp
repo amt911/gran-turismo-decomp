@@ -529,6 +529,36 @@ void func_08B38C78(Runtime &rt, AllegrexContext &ctx) {
     }
     put(rt, self + 0x1Cu, 0x08CDA908u);
 }
+// func_08B38C78 with other constants:
+void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 half = ctx.gpr[5];
+    const u32 first = word(rt, ctx.gpr[6] + 4u);
+    const u32 second = word(rt, ctx.gpr[7] + 4u);
+    put(rt, self, 0x08CDA928u);
+    ctx.gpr[2] = 0x08CDA928u;
+    rt.memory().store16(self + 8u, static_cast<std::uint16_t>(half));
+    put(rt, self + 4u, 0u);
+    put(rt, self + 0x10u, 0u);
+    put(rt, self + 0xCu, 0x08CDA8E8u);
+    put(rt, self + 0x14u, 0x08CDA8F8u);
+    put(rt, self + 0x18u, first);
+    ctx.gpr[2] = 0x08CDA8E8u;
+    if (first != 0u) {
+        const u32 count = word(rt, first + 4u) + 1u;
+        put(rt, first + 4u, count);
+        ctx.gpr[2] = count;
+    }
+    put(rt, self + 0x1Cu, 0x08CDA8F8u);
+    put(rt, self + 0x14u, 0x08CDA908u);
+    put(rt, self + 0x20u, second);
+    if (second != 0u) {
+        const u32 count = word(rt, second + 4u) + 1u;
+        put(rt, second + 4u, count);
+        ctx.gpr[2] = count;
+    }
+    put(rt, self + 0x1Cu, 0x08CDA908u);
+}
 
 // 0x08B628BC (a0 = this, a1 / a2 / a3 = three values): 0x08B62884(this, a1, a2, a3) first; when it answers zero the
 // object at *(this + 8) runs its slot 0x18 with itself. v0 / v1 = 1, or the slot's answer.
@@ -817,6 +847,7 @@ NEW16(0x08A93500u, func_08A93500, Word);
 NEW16(0x08A9893Cu, func_08A9893C, Word);
 NEW16(0x08B32228u, func_08B32228, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
+NEW16(0x08B38C00u, func_08B38C00, Word);
 NEW16(0x0880AF30u, func_0880AF30, Word);
 NEW16(0x088A117Cu, func_088A117C, Word);
 NEW16(0x088D2C8Cu, func_088D2C8C, Float);

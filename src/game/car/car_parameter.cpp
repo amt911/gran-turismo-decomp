@@ -233,6 +233,10 @@ void deep_copy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void set_changeable_params(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088A5580u, {word(rt, ctx.gpr[4]), word(rt, ctx.gpr[5])});
 }
+// set_changeable_params with other constants:
+void func_08B08D48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B08B60u, {word(rt, ctx.gpr[4]), word(rt, ctx.gpr[5])});
+}
 
 // The selected block's address (what isCVT and isATOnly inspect through func_08932598 /
 // func_089325E0).
@@ -287,6 +291,7 @@ GT_DECOMP_NESTED(0x088A5CD0u, gt::game::car_parameter::end_parts_change, ReturnK
 GT_DECOMP_NESTED(0x088A5A0Cu, gt::game::car_parameter::end_info, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A6C18u, gt::game::car_parameter::deep_copy, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A6C48u, gt::game::car_parameter::set_changeable_params, ReturnKind::Void);
+GT_DECOMP_NESTED(0x08B08D48u, gt::game::car_parameter::func_08B08D48, ReturnKind::Void);
 GT_DECOMP_NESTED(0x088A6608u, gt::game::car_parameter::selected_block_address, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A58A4u, gt::game::car_parameter::func_088A58A4, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A5820u, gt::game::car_parameter::func_088A5820, ReturnKind::Word);

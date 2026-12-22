@@ -49,6 +49,10 @@ void func_08817A0C(Runtime &rt, AllegrexContext &ctx) {
 void func_0881ACA0(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[4] + (ctx.gpr[5] << 2) + 0x34u;
 }
+// func_0881ACA0 with other constants:
+void func_08BB8ED0(Runtime &, AllegrexContext &ctx) {
+    ctx.gpr[2] = ctx.gpr[4] + (ctx.gpr[5] << 2) + 0x8u;
+}
 
 // 0x0885BBC8 (a0 = object, a2, a3): v0 = the word at +0; stores a2 at +0x28 and a3 at +0x2C of it.
 void func_0885BBC8(Runtime &rt, AllegrexContext &ctx) {
@@ -71,6 +75,14 @@ void func_08870448(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, holder + 0x30u, ctx.fpr[12]);
     put_float(rt, holder + 0x34u, ctx.fpr[13]);
     put_float(rt, holder + 0x38u, ctx.fpr[14]);
+    ctx.gpr[2] = holder;
+}
+// func_08870448 with other constants:
+void func_08AF2A70(Runtime &rt, AllegrexContext &ctx) {
+    const u32 holder = word(rt, ctx.gpr[4] + 0x0u);
+    put_float(rt, holder + 0x28u, ctx.fpr[12]);
+    put_float(rt, holder + 0x2Cu, ctx.fpr[13]);
+    put_float(rt, holder + 0x30u, ctx.fpr[14]);
     ctx.gpr[2] = holder;
 }
 
@@ -165,6 +177,31 @@ void func_08917E80(Runtime &rt, AllegrexContext &ctx) {
 void func_0892C8A4(Runtime &, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B20A54u, {0x08CF2958u, ctx.gpr[4], 0xFFFFFFFFu});
 }
+// func_0892C8A4 with other constants:
+void func_0892C86C(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B20A54u, {0x08CF2960u, ctx.gpr[4], 0xFFFFFFFFu});
+}
+void func_0892C950(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B20A54u, {0x08CF2950u, ctx.gpr[4], 0xFFFFFFFFu});
+}
+void func_08B188C0(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B20A54u, {0x08D68888u, ctx.gpr[4], 0xFFFFFFFFu});
+}
+void func_08B189A4(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B20A54u, {0x08D688B0u, ctx.gpr[4], 0xFFFFFFFFu});
+}
+void func_08B189B8(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B20A54u, {0x08D688A8u, ctx.gpr[4], 0xFFFFFFFFu});
+}
+void func_08B189CC(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B20A54u, {0x08D688A0u, ctx.gpr[4], 0xFFFFFFFFu});
+}
+void func_08B189E0(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B20A54u, {0x08D68898u, ctx.gpr[4], 0xFFFFFFFFu});
+}
+void func_08B189F4(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B20A54u, {0x08D68890u, ctx.gpr[4], 0xFFFFFFFFu});
+}
 
 // 0x0892D71C (a0 = source, a1 = destination, a2 = a halfword): copies the byte at a0 + 0x15D to a1 + 0x11D and the
 // halfword at a2 to a1 + 0x11E; v0 = the byte.
@@ -251,9 +288,11 @@ void func_08BB88FC(Runtime &rt, AllegrexContext &ctx) {
 #define NEWM2(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2::name, gt::ReturnKind::kind)
 NEWM2(0x08817A0Cu, func_08817A0C, Word);
 NEWM2(0x0881ACA0u, func_0881ACA0, Word);
+NEWM2(0x08BB8ED0u, func_08BB8ED0, Word);
 NEWM2(0x0885BBC8u, func_0885BBC8, Word);
 NEWM2(0x0885EF5Cu, func_0885EF5C, Word);
 NEWM2(0x08870448u, func_08870448, Word);
+NEWM2(0x08AF2A70u, func_08AF2A70, Word);
 NEWM2(0x088728B0u, func_088728B0, Word);
 NEWM2(0x08891534u, func_08891534, Word);
 NEWM2(0x088970A0u, func_088970A0, Word);
@@ -268,6 +307,14 @@ NEWM2(0x088D6204u, func_088D6204, Word);
 NEWM2(0x08909AF0u, func_08909AF0, Word);
 NEWM2(0x08917E80u, func_08917E80, Word);
 NEWM2(0x0892C8A4u, func_0892C8A4, Word);
+NEWM2(0x0892C86Cu, func_0892C86C, Word);
+NEWM2(0x0892C950u, func_0892C950, Word);
+NEWM2(0x08B188C0u, func_08B188C0, Word);
+NEWM2(0x08B189A4u, func_08B189A4, Word);
+NEWM2(0x08B189B8u, func_08B189B8, Word);
+NEWM2(0x08B189CCu, func_08B189CC, Word);
+NEWM2(0x08B189E0u, func_08B189E0, Word);
+NEWM2(0x08B189F4u, func_08B189F4, Word);
 NEWM2(0x0892D71Cu, func_0892D71C, Word);
 NEWM2(0x089300B0u, func_089300B0, DoubleWord);
 NEWM2(0x08B2B0A8u, func_08B2B0A8, Word);

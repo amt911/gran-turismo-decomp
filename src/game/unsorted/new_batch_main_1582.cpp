@@ -288,6 +288,26 @@ void func_0888843C(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08BA8600u, {self + 0x40u, 0x10u});
 }
+// func_0888843C with other constants:
+void func_088883B4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x0888832Cu, {self, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
+        const u32 s1 = self + 0x28u;
+        put(rt, self, 0x08CC1918u);
+        for (u32 block = 0; block < 3u; ++block) {
+            const u32 base = s1 + 0xCu * block;
+            put(rt, base, 0u);
+            put(rt, base + 4u, 0u);
+            put(rt, base + 8u, 0u);
+        }
+        call(rt, ctx, 0x08B1C2BCu, {self + 0x4Cu});
+        call(rt, ctx, 0x08BA8600u, {s1, 0x10u});
+        call(rt, ctx, 0x08BA8600u, {self + 0x34u, 0x10u});
+    }
+    tail_call(ctx, 0x08BA8600u, {self + 0x40u, 0x10u});
+}
 
 
 void func_08AAD678(Runtime &rt, AllegrexContext &ctx) {
@@ -351,5 +371,6 @@ NEWM(0x088DB348u, func_088DB348, Word);
 NEWM(0x0891A2C0u, func_0891A2C0, Word);
 NEWM(0x08B09E70u, func_08B09E70, Word);
 NEWM(0x0888843Cu, func_0888843C, Word);
+NEWM(0x088883B4u, func_088883B4, Word);
 NEWM(0x08AAD678u, func_08AAD678, Word);
 NEWM(0x0889B624u, func_0889B624, Word);

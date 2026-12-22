@@ -124,6 +124,16 @@ void func_08886AB0(Runtime &rt, AllegrexContext &ctx) {
     (void)call(rt, ctx, 0x08886814u, {block});
     put(rt, self + 0xCu, block);
 }
+// func_08886AB0 with other constants:
+void func_08824670(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    (void)call(rt, ctx, 0x08A76ACCu, {self});
+    put(rt, self, 0x08CBD458u);
+    const u32 block = call(rt, ctx, 0x08B62344u, {0x30u});
+    (void)call(rt, ctx, 0x0885C5C0u, {block});
+    put(rt, self + 0x14u, block);
+}
 
 // func_088947F8 (a0 = object, a1 -> +0x54, a2 -> +0x58): func_08898EE8(object) builds the base and 0x08CC1EA0 replaces
 // the vtable; v0 ends as that vtable.
@@ -210,6 +220,7 @@ NEW895(0x08854CE4u, func_08854CE4, Word);
 NEW895(0x08858DD0u, func_08858DD0, Word);
 NEW895(0x08874FE8u, func_08874FE8, Word);
 NEW895(0x08886AB0u, func_08886AB0, Word);
+NEW895(0x08824670u, func_08824670, Word);
 NEW895(0x088947F8u, func_088947F8, Word);
 NEW895(0x0891C528u, func_0891C528, Word);
 NEW895(0x08920418u, func_08920418, Word);

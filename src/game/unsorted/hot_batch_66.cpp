@@ -136,6 +136,8 @@ void func_08C08434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pa
 
 // func_XXXXXXXX (init handle): clears the first nine bytes of a0 and calls the initialiser CALLEE.
 void func_08B9D608(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9D5B4u); }
+// func_08B9D608 with other constants:
+void func_08BC5030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9CF6Cu); }
 void func_08BA257C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9DE60u); }
 void func_08BA25BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9DE60u); }
 void func_08BA25FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9DE60u); }
@@ -154,6 +156,8 @@ void func_08BB1840(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ca
 
 // func_08B83DE8 / func_08B83E24(a0): the flag word at 0x08D740F8 set: worker(0x08D74100, a0, flag) (0x08C7B078 / 0x08C7B098); v0 = its result, else 0x80420100.
 void func_08B83DE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_call_1(rt, ctx, 0x08C7B078u); }
+// func_08B83DE8 with other constants:
+void func_08B842E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_call_1(rt, ctx, 0x08C7B028u); }
 void func_08B83E24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flagged_call_1(rt, ctx, 0x08C7B098u); }
 
 // func_08B83FF4(a0, a1, a2, a3): with the flag word set: worker 0x08C7B088(0x08D74100, a0, a1, a2, t0 = a3, t1 = 0x08D70000, t2 = 0x80420000, t3 = 0x80420100); v0 = its result, else 0x80420100.
@@ -163,6 +167,14 @@ void func_08B83FF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (flag == 0u) return;
     GuestFrame frame(ctx, 0x10u);
     ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B088u, {kBlock, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], 0x08D70000u, 0x80420000u, 0x80420100u});
+}
+// func_08B83FF4 with other constants:
+void func_08B84050(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t flag = word(rt, kFlag);
+    ctx.gpr[2] = 0x80420100u;
+    if (flag == 0u) return;
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B0E0u, {kBlock, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], 0x08D70000u, 0x80420000u, 0x80420100u});
 }
 
 // func_08AA9510(this, b): the holder this[1] (a null one calls func_08A5BB7C(0x08CB30B0) first), then tail call func_08C31304(holder, (signed byte) b).
@@ -350,6 +362,7 @@ HOT66(0x08BF5E10u, func_08BF5E10, Word);
 HOT66(0x08BF3968u, func_08BF3968, Word);
 HOT66(0x08C08434u, func_08C08434, Word);
 HOT66(0x08B9D608u, func_08B9D608, Word);
+HOT66(0x08BC5030u, func_08BC5030, Word);
 HOT66(0x08BA257Cu, func_08BA257C, Word);
 HOT66(0x08BA25BCu, func_08BA25BC, Word);
 HOT66(0x08BA25FCu, func_08BA25FC, Word);
@@ -363,8 +376,10 @@ HOT66(0x08BB1814u, func_08BB1814, Word);
 HOT66(0x08BB1840u, func_08BB1840, Word);
 // Written but not registered: the worker is an import stub (sceSasCore) the harness cannot run inside a case (14 not comparable per route, compared 0).
 HOT66(0x08B83DE8u, func_08B83DE8, Word);
+HOT66(0x08B842E8u, func_08B842E8, Word);
 HOT66(0x08B83E24u, func_08B83E24, Word);
 HOT66(0x08B83FF4u, func_08B83FF4, Word);
+HOT66(0x08B84050u, func_08B84050, Word);
 HOT66(0x08AA9510u, func_08AA9510, Word);
 HOT66(0x08AA93F0u, func_08AA93F0, Word);
 HOT66(0x08AA9100u, func_08AA9100, Word);

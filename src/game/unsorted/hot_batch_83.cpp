@@ -279,6 +279,13 @@ void func_08B344B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x20u, 0u);
     tail_call(ctx, 0x08C7AAB0u, {self, 0x08C93B48u, 0x200u, 0u, 0u});
 }
+// func_08B344B0 with other constants:
+void func_08B34490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    put(rt, self + 0x24u, 0u);
+    put(rt, self + 0x20u, 0u);
+    tail_call(ctx, 0x08C7AAB0u, {self, 0x08C93B48u, 0x200u, 0u, 0u});
+}
 
 // func_08B0B36C(a0, a1, ok = a2, size = a3): the record func_08B0B34C(a0, a1, size) (none: v0 = 0, *ok untouched) is checked by func_08B0B104(record): a zero answer sets the byte *ok = 0 and gives the record;
 // otherwise the negated unaligned word at record + 4 is len, func_08B35840(0x10, len) allocates, func_08B26B74(&local, alloc, record, 1) builds the result in the local frame object (func_08B24DB4(&local)
@@ -1230,6 +1237,31 @@ void func_088A8B14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = v1;
     ctx.gpr[2] = 0x08CC4110u;
 }
+// func_088A8B14 with other constants:
+void func_088A8AC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
+    std::uint32_t a2 = ctx.gpr[6];
+    const float f12 = ctx.fpr[12];
+    const float complement = 1.0f - f12;
+    ctx.fpr[0] = complement;
+    std::uint32_t a3 = a1;
+    if (a1 == 0u) a3 = a2;
+    const std::uint32_t original = a2;
+    if (original == 0u) a2 = a1;
+    std::uint32_t v1 = a2 + 0xACu;
+    if (a2 == 0u) v1 = 0u;
+    put(rt, self, 0x08CC2C68u);
+    put(rt, self + 0x18u, v1);
+    put(rt, self + 4u, a3);
+    put_float(rt, self + 0xCu, complement);
+    put_float(rt, self + 0x10u, f12);
+    put(rt, self + 0x14u, 0x08CC4110u);
+    put(rt, self + 8u, a2);
+    ctx.gpr[7] = a3;
+    ctx.gpr[6] = a2;
+    ctx.gpr[3] = v1;
+    ctx.gpr[2] = 0x08CC4110u;
+}
 
 // func_08C1ED14(tree, key): the lower bound in a binary tree (nodes: left +8, right +0xC, key +0x10 as signed words; root tree[8], header tree + 4): a node whose key is below *key goes right, otherwise it
 // becomes the answer and the walk goes left. v0 = the last node that went left, or the header (tree + 4) when none did.
@@ -1472,6 +1504,30 @@ void func_0890B2F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put(rt, out + 4u, kStatic);
 }
+// func_0890B2F4 with other constants:
+void func_0890B218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    const std::uint32_t block = call_keep(rt, ctx, 0x08B62344u, {0x18u});
+    rt.memory().store8(block + 4u, 1u);
+    put(rt, block, 0u);
+    put(rt, block + 0x14u, 0x3CBF258Cu);
+    put(rt, block + 8u, 0x08CC57B0u);
+    put(rt, block + 0xCu, 0x40333333u);
+    put(rt, block + 0x10u, 0x461C4000u);
+    constexpr std::uint32_t kGuard = 0x08D769D0u, kStatic = 0x08D769D8u;
+    put(rt, out, block);
+    ctx.gpr[2] = static_cast<std::uint32_t>(byte_at(rt, kGuard));
+    ctx.gpr[4] = kGuard;
+    if (byte_at(rt, kGuard) == 0) {
+        if (call_keep(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
+            put(rt, kStatic, 0x08CC5660u);
+            ctx.gpr[4] = kGuard;
+            (void)call_keep(rt, ctx, 0x08B64494u, {kGuard});
+        }
+    }
+    put(rt, out + 4u, kStatic);
+}
 
 // func_08B66524(x) (f12): the sine by range: |x| (bit pattern, sign cleared) up to 0x3F490FD8 (pi / 4): func_08B6DEF8(0, x, 0) (the sine kernel: an odd polynomial, x * z); a non-finite x (above 0x7F7FFFFF) answers x - x; otherwise
 // func_08B6BAFC(&y) reduces x into y0, y1 (the stack) and the quadrant (v0 & 3): 0 -> kernel_sin(1, y0, y1) (func_08B6DEF8), 1 -> kernel_cos(y0, y1) (func_08B6D564, the 1 - z/2 polynomial), 2 -> -kernel_sin(1, y0, y1), 3 -> -kernel_cos(y0, y1).
@@ -1633,6 +1689,7 @@ HOT83(0x08B6441Cu, func_08B6441C, Word);
 HOT83(0x08AE6B34u, func_08AE6B34, Word);
 HOT83(0x08AE85E8u, func_08AE85E8, Word);
 HOT83(0x08B344B0u, func_08B344B0, Word);
+HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08B0B36Cu, func_08B0B36C, Word);
 HOT83(0x08B85E00u, func_08B85E00, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
@@ -1665,6 +1722,7 @@ HOT83(0x08B515FCu, func_08B515FC, Word);
 HOT83(0x08C3C6D4u, func_08C3C6D4, Word);
 HOT83(0x08B18A58u, func_08B18A58, Word);
 HOT83(0x088A8B14u, func_088A8B14, Word);
+HOT83(0x088A8AC4u, func_088A8AC4, Word);
 HOT83(0x08C1ED14u, func_08C1ED14, Word);
 HOT83(0x08B487B8u, func_08B487B8, Word);
 HOT83(0x08A0BE48u, func_08A0BE48, Word);
@@ -1676,6 +1734,7 @@ HOT83(0x08962918u, func_08962918, Word);
 HOT83(0x08C01DFCu, func_08C01DFC, Word);
 HOT83(0x08BE43E4u, func_08BE43E4, Word);
 HOT83(0x0890B2F4u, func_0890B2F4, Word);
+HOT83(0x0890B218u, func_0890B218, Word);
 HOT83(0x08B66524u, func_08B66524, Float);
 HOT83(0x088693CCu, func_088693CC, Word);
 HOT83(0x089445D8u, func_089445D8, DoubleWord);

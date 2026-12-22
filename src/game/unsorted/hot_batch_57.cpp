@@ -229,9 +229,23 @@ void func_08B3467C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 32u, 0u);
     ctx.gpr[2] = 0xFFFFFFFFu;
 }
+// func_08B3467C with other constants:
+void func_08B3464C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    put(rt, self + 36u, 0xFFFFFFFFu);
+    for (std::uint32_t offset = 0; offset <= 20u; offset += 4u) put(rt, self + offset, 0u);
+    put(rt, self + 24u, 0xFFFFFFFFu);
+    put(rt, self + 28u, 0xFFFFFFFFu);
+    put(rt, self + 32u, 0u);
+    ctx.gpr[2] = 0xFFFFFFFFu;
+}
 // func_0886A9A0(this, i) -> this->slot[i] (words from +0x24) for i < 8, else 0.
 void func_0886A9A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[5] < 8u ? word(rt, ctx.gpr[4] + ctx.gpr[5] * 4u + 36u) : 0u;
+}
+// func_0886A9A0 with other constants:
+void func_08C3C5A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    ctx.gpr[2] = ctx.gpr[5] < 4u ? word(rt, ctx.gpr[4] + ctx.gpr[5] * 4u + 12u) : 0u;
 }
 // func_08B6EE4C(a, b) -> 0, 1 or 2 as the 64-bit a (a1:a0) is less than, equal to or greater than b (a3:a2): signed high words, unsigned low words.
 void func_08B6EE4C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
@@ -315,6 +329,13 @@ void func_08B4EBE0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail
 void func_08B4E9D4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B4E994u, {ctx.gpr[4], ctx.gpr[4], ctx.gpr[5]}); }
 // func_08B77BFC(a): func_08B7DF7C(a, 0, 10).
 void func_08B77BFC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B7DF7Cu, {ctx.gpr[4], 0u, 10u}); }
+// func_08B77BFC with other constants:
+void func_0888B1EC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B36018u, {ctx.gpr[4], 0u, 168u}); }
+void func_08B292C4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B36018u, {ctx.gpr[4], 0u, 64u}); }
+void func_08B292D0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B36018u, {ctx.gpr[4], 0u, 64u}); }
+void func_08B47AAC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B36018u, {ctx.gpr[4], 0u, 1328u}); }
+// func_08B77BFC with other constants:
+void func_088F4088(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x088F3BC4u, {ctx.gpr[4], 0u, 4294967295u}); }
 // func_08B52D58(this): func_08B58E28(this[0], this[1], this[2], this[3]) (returns this in v0 until the callee sets it).
 void func_08B52D58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -339,6 +360,21 @@ void func_08B59838(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // func_08B57DE8(x): stores x at 0x08D6D0C4.
 void func_08B57DE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08D6D0C4u, ctx.gpr[4]); }
+// func_08B57DE8 with other constants:
+void func_08899BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08CDD090u, ctx.gpr[4]); }
+void func_0890634C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08CE9F3Cu, ctx.gpr[4]); }
+void func_08ABDD48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08CFFB3Cu, ctx.gpr[4]); }
+void func_08ABDDA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08CFFB44u, ctx.gpr[4]); }
+void func_08ABDE00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08CFFB4Cu, ctx.gpr[4]); }
+void func_08AD9E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08CDFB48u, ctx.gpr[4]); }
+void func_08AEE5F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08D42004u, ctx.gpr[4]); }
+void func_08AF7EE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08D472B4u, ctx.gpr[4]); }
+void func_08AF7F34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08CE0A04u, ctx.gpr[4]); }
+void func_08B2F114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08CE0C7Cu, ctx.gpr[4]); }
+void func_08B3DF50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08D694F8u, ctx.gpr[4]); }
+void func_08B3DF5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08D694F4u, ctx.gpr[4]); }
+void func_08B3DF68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08D694F0u, ctx.gpr[4]); }
+void func_08B3DF74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { put(rt, 0x08D694ECu, ctx.gpr[4]); }
 // func_08B55B90(): sets bit 11 in the words +0x278 and +0x27C and bit 7 in the flags.
 void func_08B55B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &) {
     const std::uint32_t second = word(rt, kGuState + 636u), first = word(rt, kGuState + 632u), flags = word(rt, kGuFlags);
@@ -575,7 +611,9 @@ HOT57(0x08BAA3A8u, func_08BAA3A8, Word);
 HOT57(0x08B5C078u, func_08B5C078, Void);
 HOT57(0x08B5C094u, func_08B5C094, Void);
 HOT57(0x08B3467Cu, func_08B3467C, Word);
+HOT57(0x08B3464Cu, func_08B3464C, Word);
 HOT57(0x0886A9A0u, func_0886A9A0, Word);
+HOT57(0x08C3C5A8u, func_08C3C5A8, Word);
 HOT57(0x08B6EE4Cu, func_08B6EE4C, Word);
 HOT57(0x08C09520u, func_08C09520, Word);
 HOT57(0x08C19BECu, func_08C19BEC, Word);
@@ -588,11 +626,30 @@ HOT57(0x08B537CCu, func_08B537CC, Word);
 HOT57(0x08B4EBE0u, func_08B4EBE0, Word);
 HOT57(0x08B4E9D4u, func_08B4E9D4, Word);
 HOT57(0x08B77BFCu, func_08B77BFC, Word);
+HOT57(0x0888B1ECu, func_0888B1EC, Word);
+HOT57(0x08B292C4u, func_08B292C4, Word);
+HOT57(0x08B292D0u, func_08B292D0, Word);
+HOT57(0x08B47AACu, func_08B47AAC, Word);
+HOT57(0x088F4088u, func_088F4088, Word);
 // HOT57(0x08B52D58u, func_08B52D58, Word);
 // HOT57(0x08B2EFDCu, func_08B2EFDC, Word);
 HOT57(0x08B52D90u, func_08B52D90, Word);
 HOT57(0x08B59838u, func_08B59838, Word);
 HOT57(0x08B57DE8u, func_08B57DE8, Void);
+HOT57(0x08899BB8u, func_08899BB8, Void);
+HOT57(0x0890634Cu, func_0890634C, Void);
+HOT57(0x08ABDD48u, func_08ABDD48, Void);
+HOT57(0x08ABDDA4u, func_08ABDDA4, Void);
+HOT57(0x08ABDE00u, func_08ABDE00, Void);
+HOT57(0x08AD9E4Cu, func_08AD9E4C, Void);
+HOT57(0x08AEE5F0u, func_08AEE5F0, Void);
+HOT57(0x08AF7EE8u, func_08AF7EE8, Void);
+HOT57(0x08AF7F34u, func_08AF7F34, Void);
+HOT57(0x08B2F114u, func_08B2F114, Void);
+HOT57(0x08B3DF50u, func_08B3DF50, Void);
+HOT57(0x08B3DF5Cu, func_08B3DF5C, Void);
+HOT57(0x08B3DF68u, func_08B3DF68, Void);
+HOT57(0x08B3DF74u, func_08B3DF74, Void);
 HOT57(0x08B55B90u, func_08B55B90, Void);
 HOT57(0x08B584D0u, func_08B584D0, Void);
 HOT57(0x08B58744u, func_08B58744, Void);

@@ -69,6 +69,11 @@ void func_08891560(Runtime &rt, AllegrexContext &ctx) { forward_member(rt, ctx, 
 // 0x089F0AF4: j 0x08B0B8CC; addiu a0, a0, 0xC
 // 0x08A8DB8C: j 0x08A8DAB4; addiu a2, zero, 0x5
 void func_08A8DB8C(Runtime &rt, AllegrexContext &ctx) { forward_third_constant(rt, ctx, 0x08A8DAB4u, 0x5u); }
+// func_08A8DB8C with other constants:
+void func_08876B74(Runtime &rt, AllegrexContext &ctx) { forward_third_constant(rt, ctx, 0x088762F8u, 0x1u); }
+// func_08876B74 with other constants:
+void func_08A8DAAC(Runtime &rt, AllegrexContext &ctx) { forward_third_constant(rt, ctx, 0x08A8D574u, 0x5u); }
+void func_08A087A4(Runtime &rt, AllegrexContext &ctx) { forward_third_constant(rt, ctx, 0x08A086B0u, 0xFFFFFFFFu); }
 // 0x08ACC0EC: j 0x08ACBC10; lw a0, 0x0(a0)
 void func_08ACC0EC(Runtime &rt, AllegrexContext &ctx) { forward_member(rt, ctx, 0x08ACBC10u, 0x0u); }
 // 0x08ACC6B4: j 0x08ACC640; lw a0, 0x0(a0)
@@ -135,6 +140,9 @@ void func_08C75504(Runtime &rt, AllegrexContext &ctx) {
 #define NEW_MAIN169(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_169_p5::name, gt::ReturnKind::kind)
 NEW_MAIN169(0x08891560u, func_08891560, Word);
 NEW_MAIN169(0x08A8DB8Cu, func_08A8DB8C, Word);
+NEW_MAIN169(0x08876B74u, func_08876B74, Word);
+NEW_MAIN169(0x08A8DAACu, func_08A8DAAC, Word);
+NEW_MAIN169(0x08A087A4u, func_08A087A4, Word);
 NEW_MAIN169(0x08ACC0ECu, func_08ACC0EC, Word);
 NEW_MAIN169(0x08B19FECu, func_08B19FEC, Word);
 NEW_MAIN169(0x08BBFF7Cu, func_08BBFF7C, Word);

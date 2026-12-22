@@ -1440,6 +1440,43 @@ void func_08B18264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[16] = s0;
     G[17] = s1;
 }
+// func_08B18264 with other constants:
+void func_08B17F30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 s0 = G[16];
+    const u32 s1 = G[17];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = G[4];
+        const u32 source = G[5];
+        G[17] = self;
+        G[16] = source;
+        call_here(rt, ctx, 0x08B26AD4u);
+        put(rt, self, 0x08CD9270u);
+        G[4] = self + 0x182Cu;
+        call_here(rt, ctx, 0x08B28D34u);
+        put(rt, self + 0x1858u, 0u);
+        const u32 entries = self + 0x1864u;
+        put(rt, self + 0x1860u, word(rt, source + 4u));
+        put(rt, self + 0x185Cu, word(rt, source));
+        u32 cursor = entries;
+        for (u32 remaining = 2u; remaining != 0u; --remaining) {
+            put(rt, cursor, 0u);
+            put(rt, cursor + 4u, 0u);
+            cursor += 8u;
+        }
+        const u32 half = word(rt, self + 0x1860u) >> 1;
+        store8(self + 0x28u, 1u);
+        put(rt, self + 0x1874u, 0u);
+        put(rt, self + 0x1868u, half);
+        put(rt, self + 0x1870u, half);
+        const u32 base = word(rt, self + 0x185Cu);
+        G[2] = base + word(rt, entries + 4u);
+        put(rt, self + 0x186Cu, G[2]);
+        put(rt, self + 0x1864u, base);
+    }
+    G[16] = s0;
+    G[17] = s1;
+}
 // Two startup paths selected by `mode` and guarded by `argument` being 0xFFFF: mode 1 clears 0x08D68A0C / 0x08CB5344 and
 // logs 0x08D689E4 (0x08C19C20, 0x08B28DCC) before tail-calling 0x08C19CEC with 0x08D689D0 / 0x08CB5354 / 0; mode 0
 // does the same through 0x08C19DB8, 0x08B28DC4 and a tail call to 0x08C19C60. Otherwise v0 = 0xFFFF when mode is 1 or 0
@@ -2020,6 +2057,7 @@ HOT207(0x08ADDD88u, func_08ADDD88, Word);
 // HOT207(0x08B0E4B8u, func_08B0E4B8, Float);  // no comparable synthetic case yet
 HOT207(0x08B12CA8u, func_08B12CA8, Word);
 HOT207(0x08B18264u, func_08B18264, Word);
+HOT207(0x08B17F30u, func_08B17F30, Word);
 HOT207(0x08B1A904u, func_08B1A904, Word);
 HOT207(0x08B1BB44u, func_08B1BB44, Word);
 HOT207(0x08B23DA8u, func_08B23DA8, Word);

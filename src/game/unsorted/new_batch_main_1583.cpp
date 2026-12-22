@@ -57,6 +57,8 @@ u32 chained_lookup(Runtime &rt, AllegrexContext &ctx, u32 spill) {
     return result;
 }
 void func_0893431C(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = chained_lookup(rt, ctx, 8u); }
+// func_0893431C with other constants:
+void func_0893603C(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = chained_lookup(rt, ctx, 0u); }
 void func_089360C8(Runtime &rt, AllegrexContext &ctx) { ctx.gpr[2] = chained_lookup(rt, ctx, 4u); }
 
 // 08935E38: the count from 0893273C; for each index call 08935D44 into the frame and compare the masked word at +0x10 with a2.
@@ -292,6 +294,10 @@ u32 indexed_store(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 name, u32 l
 void func_08ADBBD4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = indexed_store(rt, ctx, 0x08ADB278u, 0x08C90E18u, 4u, 0x08C90D44u, 0x255u, 0x08C90E20u, 0x08CE0000u, true, 0x19Cu);
 }
+// func_08ADBBD4 with other constants:
+void func_08AE1930(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = indexed_store(rt, ctx, 0x08ADDCD4u, 0x08C91318u, 4u, 0x08C90FE4u, 0xA2Bu, 0x08C911BCu, 0x08CE0000u, true, 0xA8u);
+}
 void func_08AE0994(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = indexed_store(rt, ctx, 0x08ADDCD4u, 0x08C911B4u, 8u, 0x08C90FE4u, 0x86Fu, 0x08C911BCu, 0x08CE0000u, false, 0xB0u);
 }
@@ -377,6 +383,29 @@ void func_08B35184(Runtime &rt, AllegrexContext &ctx) {
 
 // 08889AE8: stores two vtables, zeroes three 12-byte records, then three calls on the sub-objects and a tail call to 08BA9CC4.
 void func_08889AE8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 a1 = ctx.gpr[5];
+    const u32 a2 = ctx.gpr[6];
+    const u32 a3 = ctx.gpr[7];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x088899D4u, {self, a1, a2, a3});
+        put(rt, self, 0x08CC19B0u);
+        put(rt, self + 8u, 0x08CC19ECu);
+        for (u32 n = 0; n < 3u; ++n) {
+            const u32 cell = self + 0x1Cu + n * 0xCu;
+            put(rt, cell, 0u);
+            put(rt, cell + 4u, 0u);
+            put(rt, cell + 8u, 0u);
+        }
+        call(rt, ctx, 0x08B1C2BCu, {self + 0x40u, a1, a2, a3});
+        call(rt, ctx, 0x08BA9CC4u, {self + 0x1Cu, 0x10u, a2, a3});
+        call(rt, ctx, 0x08BA9CC4u, {self + 0x28u, 0x10u, a2, a3});
+    }
+    tail_call(ctx, 0x08BA9CC4u, {self + 0x34u, 0x10u});
+}
+// func_08889AE8 with other constants:
+void func_08889A54(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     const u32 a2 = ctx.gpr[6];
@@ -586,6 +615,7 @@ void func_08870FBC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 NEW1583(0x0893431Cu, func_0893431C, Word);
+NEW1583(0x0893603Cu, func_0893603C, Word);
 NEW1583(0x08935E38u, func_08935E38, Word);
 NEW1583(0x089360C8u, func_089360C8, Word);
 NEW1583(0x08AD9D5Cu, func_08AD9D5C, Word);
@@ -598,12 +628,14 @@ NEW1583(0x088E6D00u, func_088E6D00, Word);
 NEW1583(0x089BCFF0u, func_089BCFF0, Word);
 NEW1583(0x08ACB048u, func_08ACB048, Word);
 NEW1583(0x08ADBBD4u, func_08ADBBD4, Word);
+NEW1583(0x08AE1930u, func_08AE1930, Word);
 NEW1583(0x08AE0994u, func_08AE0994, Word);
 NEW1583(0x08B0A650u, func_08B0A650, Word);
 NEW1583(0x08B15D9Cu, func_08B15D9C, Word);
 NEW1583(0x08B15E2Cu, func_08B15E2C, Word);
 NEW1583(0x08B35184u, func_08B35184, Word);
 NEW1583(0x08889AE8u, func_08889AE8, Word);
+NEW1583(0x08889A54u, func_08889A54, Word);
 NEW1583(0x0890F078u, func_0890F078, Word);
 NEW1583(0x08A8D14Cu, func_08A8D14C, Word);
 NEW1583(0x08A94630u, func_08A94630, Word);

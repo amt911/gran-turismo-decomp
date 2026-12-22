@@ -1452,6 +1452,37 @@ void func_08AD1098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, block_d + 4u, 0u);
     put(rt, block_d + 8u, 0u);
 }
+// func_08AD1098 with other constants:
+void func_08AD1168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = G[4];
+    const float one = 1.0f;
+    G[1] = 0x3F800000u;
+    ctx.fpr[0] = one;
+    const u32 block_a = self + 0x40u;
+    const u32 block_b = self + 0x4Cu;
+    const u32 block_c = self + 0x58u;
+    const u32 block_d = self + 0x64u;
+    G[2] = block_a;
+    G[3] = block_b;
+    G[5] = block_c;
+    G[6] = block_d;
+    put(rt, self + 0x70u, 0u);
+    put_float(rt, self + 0x74u, one);
+    store8(self + 0x78u, 0u);
+    store8(self + 0x79u, 0u);
+    put(rt, block_a, 0u);
+    put(rt, block_a + 4u, 0u);
+    put(rt, block_a + 8u, 0u);
+    put(rt, block_b, 0u);
+    put(rt, block_b + 4u, 0u);
+    put_float(rt, block_b + 8u, one);
+    put(rt, block_c, 0u);
+    put_float(rt, block_c + 4u, one);
+    put(rt, block_c + 8u, 0u);
+    put(rt, block_d, 0u);
+    put(rt, block_d + 4u, 0u);
+    put(rt, block_d + 8u, 0u);
+}
 // 0x08AD63FC: calls 0x08B2B7D8(a0) and keeps its result as v0. When that result is non-null, calls 0x08C3E24C(a0, result) and then
 // 0x08B2A934(a0 + 0x1C, the new result, 1). v0 is the first result either way.
 void func_08AD63FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2070,6 +2101,19 @@ void func_08C3F7A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self, 0x08CD7118u);
     ctx.gpr[2] = 0x08CD7118u;
 }
+// func_08C3F7A8 with other constants:
+void func_08C4F9A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
+    const u32 self = ctx.gpr[4];
+    ctx.gpr[16] = self;
+    put(rt, self, 0x08CD93D8u);
+    call_set(rt, ctx, 0x08C4F124u, {word(rt, self + 0x8u), word(rt, self + 0xCu), frame.at(0u)});
+    const u32 owned = word(rt, self + 0x8u);
+    if (owned != 0u) call_set(rt, ctx, 0x08B35254u, {owned});
+    put(rt, self, 0x08CD9428u);
+    ctx.gpr[2] = 0x08CD9428u;
+}
 // 0x08BBBC8C: the 4-byte steps from a1 + 4 up to the end word at a0 + 4 (signed (end - (a1 + 4)) >> 2 of them) are copied as
 // two halfwords each to a1 upward; the end word becomes end - 4. v0 is a1.
 void func_08BBBC8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2609,6 +2653,7 @@ HOT188(0x08AA623Cu, func_08AA623C, DoubleWord);
 HOT188(0x08AC4F98u, func_08AC4F98, Word);
 HOT188(0x08AC766Cu, func_08AC766C, Word);
 HOT188(0x08AD1098u, func_08AD1098, Word);
+HOT188(0x08AD1168u, func_08AD1168, Word);
 HOT188(0x08AD63FCu, func_08AD63FC, Word);
 HOT188(0x08AD800Cu, func_08AD800C, Word);
 HOT188(0x08AE687Cu, func_08AE687C, Word);
@@ -2647,6 +2692,7 @@ HOT188(0x08B85B5Cu, func_08B85B5C, Word);
 HOT188(0x08C02894u, func_08C02894, Word);
 HOT188(0x08BA56ECu, func_08BA56EC, Word);
 HOT188(0x08C3F7A8u, func_08C3F7A8, Word);
+HOT188(0x08C4F9A8u, func_08C4F9A8, Word);
 HOT188(0x08BBBC8Cu, func_08BBBC8C, Word);
 HOT188(0x08BC31A0u, func_08BC31A0, Word);
 HOT188(0x08BF0EF0u, func_08BF0EF0, Word);

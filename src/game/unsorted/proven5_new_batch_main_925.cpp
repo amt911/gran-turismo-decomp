@@ -133,6 +133,9 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B0D8C0: the global list at 0x08D7734C (object at +4, next at +0), the virtual at +0xC.
 void func_08B0D8C0(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08D7734Cu, 4u, 0xCu, 0u); }
+// func_08B0D8C0 with other constants:
+void func_08AB96F4(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08D7717Cu, 4u, 0x18u, 0u); }
+void func_08ABE044(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08D77194u, 4u, 0x8u, 0u); }
 
 // 0x08B0D90C: the same list with the virtual at +8.
 
@@ -202,6 +205,8 @@ void func_08C24790(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW925(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_925_p5::name, gt::ReturnKind::kind)
 NEW925(0x08B0D8C0u, func_08B0D8C0, Word);
+NEW925(0x08AB96F4u, func_08AB96F4, Word);
+NEW925(0x08ABE044u, func_08ABE044, Word);
 NEW925(0x08B2D7D8u, func_08B2D7D8, Word);
 NEW925(0x08C2AB98u, func_08C2AB98, Word);
 NEW925(0x08C24790u, func_08C24790, Word);

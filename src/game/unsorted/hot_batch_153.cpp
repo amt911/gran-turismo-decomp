@@ -159,6 +159,8 @@ void func_08C59514(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vi
 void func_08C59544(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { virtual_on_second(rt, ctx, 0x14u); }
 void func_08C59574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { virtual_on_second(rt, ctx, 0x18u); }
 void func_08C5A5B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { virtual_on_second(rt, ctx, 0xCu); }
+// func_08C5A5B4 with other constants:
+void func_08A76EF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { virtual_on_second(rt, ctx, 0xCu); }
 void func_08C5A9F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { virtual_on_second(rt, ctx, 0xCu); }
 void func_0883BA58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { name_assign(rt, ctx, 0x08936408u, 0x08A85B1Cu); }
 void func_0885576C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { name_assign(rt, ctx, 0x088A6C78u, 0x08A85B1Cu); }
@@ -238,6 +240,7 @@ HOT153(0x08C59514u, func_08C59514, Word);
 HOT153(0x08C59544u, func_08C59544, Word);
 HOT153(0x08C59574u, func_08C59574, Word);
 HOT153(0x08C5A5B4u, func_08C5A5B4, Word);
+HOT153(0x08A76EF0u, func_08A76EF0, Word);
 HOT153(0x08C5A9F0u, func_08C5A9F0, Word);
 HOT153(0x0883BA58u, func_0883BA58, Word);
 HOT153(0x0885576Cu, func_0885576C, Word);

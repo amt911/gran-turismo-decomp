@@ -387,7 +387,7 @@ void update_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
         if (both) return;
     }
-    ctx.gpr[2] = call_set(rt, ctx, 0x08931CA0u, {self}) != 0u ? 1u : 0u;
+    ctx.gpr[2] = call_set(rt, ctx, 0x08931CA0u, {self, ctx.gpr[5], stored_first, stored_second}) != 0u ? 1u : 0u;
 }
 
 // 0x08958410: a float lookup in the 24-byte records at 0x08CF3440, selected by the byte at *(a0 + 0xC) + 0x140E: kind 2 interpolates the
@@ -868,8 +868,12 @@ void copy_block(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B4CA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { compose_angles(rt, ctx, true, true, false, false); }
 void func_08B4CD24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { compose_angles(rt, ctx, true, false, true, false); }
 void func_0880A330(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_with_member(rt, ctx); }
+// func_0880A330 with other constants:
+void func_0880A24C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_with_member(rt, ctx); }
 void func_088730B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_and_text(rt, ctx); }
 void func_08891194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_entry_record(rt, ctx); }
+// func_08891194 with other constants:
+void func_088912D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_entry_record(rt, ctx); }
 void func_088F4AB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fill_table_entries(rt, ctx); }
 void func_08931D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { update_pair(rt, ctx); }
 void func_08958410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { interpolate_record(rt, ctx); }
@@ -1010,8 +1014,10 @@ void func_0885017C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT267(0x08B4CA94u, func_08B4CA94, Word);
 HOT267(0x08B4CD24u, func_08B4CD24, Word);
 HOT267(0x0880A330u, func_0880A330, Word);
+HOT267(0x0880A24Cu, func_0880A24C, Word);
 HOT267(0x088730B0u, func_088730B0, Word);
 HOT267(0x08891194u, func_08891194, Word);
+HOT267(0x088912D4u, func_088912D4, Word);
 HOT267(0x088F4AB8u, func_088F4AB8, Word);
 HOT267(0x08931D70u, func_08931D70, Word);
 HOT267(0x08958410u, func_08958410, Float);

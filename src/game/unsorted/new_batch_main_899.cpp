@@ -46,6 +46,10 @@ void func_0884F6D4(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx
 void func_08857CA4(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x1Cu, 0x08857BECu, 0x08A76AB4u, true); }
 void func_08857D04(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x1Cu, 0x08857BECu, 0x08A76AB4u, true); }
 void func_0897E04C(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x38u, 0x0897D76Cu, 0x08A76AB4u, false); }
+// func_0897E04C with other constants:
+void func_0897D870(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x38u, 0x0897D76Cu, 0x08A76AB4u, false); }
+void func_089E4CB8(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x28u, 0x08A12534u, 0x089FE2D8u, false); }
+void func_089F5380(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x24u, 0x089F51E4u, 0x089E4C0Cu, false); }
 void func_089A75E4(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x3Cu, 0x089A6D70u, 0x08A76AB4u, false); }
 void func_089FCED0(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x6Cu, 0x089FCD60u, 0x089BAC44u, false); }
 void func_08A04294(Runtime &rt, AllegrexContext &ctx) { build_and_assign(rt, ctx, 0x40u, 0x08A03BB8u, 0x08A76AB4u, false); }
@@ -202,6 +206,9 @@ NEW899(0x088F6160u, func_088F6160, Word);
 NEW899(0x08931A7Cu, func_08931A7C, Word);
 NEW899(0x089321E8u, func_089321E8, Word);
 NEW899(0x0897E04Cu, func_0897E04C, Word);
+NEW899(0x0897D870u, func_0897D870, Word);
+NEW899(0x089E4CB8u, func_089E4CB8, Word);
+NEW899(0x089F5380u, func_089F5380, Word);
 NEW899(0x0899A2A0u, func_0899A2A0, Word);
 NEW899(0x0899BBCCu, func_0899BBCC, Word);
 NEW899(0x089A75E4u, func_089A75E4, Word);

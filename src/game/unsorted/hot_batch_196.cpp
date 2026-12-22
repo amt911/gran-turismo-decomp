@@ -1783,6 +1783,30 @@ void func_08AE2434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = ctx.gpr[16];
     call_here(rt, ctx, 0x08AE22E8u);
 }
+// func_08AE2434 with other constants:
+void func_08AE0104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    const u32 self = ctx.gpr[4];
+    const s32 first = static_cast<s32>(ctx.gpr[5]);
+    const s32 second = static_cast<s32>(ctx.gpr[6]);
+    ctx.gpr[2] = 0x80u;
+    ctx.gpr[3] = first < -0x80 ? 1u : 0u;
+    ctx.gpr[18] = self;
+    ctx.gpr[17] = second < 0x80 ? ctx.gpr[6] : 0x80u;
+    if (second < -0x80) ctx.gpr[17] = 0xFFFFFF80u;
+    ctx.gpr[5] = first < 0x80 ? ctx.gpr[5] : 0x80u;
+    if (first < -0x80) ctx.gpr[5] = 0xFFFFFF80u;
+    ctx.gpr[4] = ctx.gpr[5];
+    call_here(rt, ctx, 0x08ADFC5Cu);
+    ctx.gpr[4] = ctx.gpr[17];
+    ctx.gpr[16] = ctx.gpr[2];
+    call_here(rt, ctx, 0x08ADFC5Cu);
+    ctx.gpr[6] = ctx.gpr[2];
+    ctx.gpr[4] = self;
+    ctx.gpr[5] = ctx.gpr[16];
+    call_here(rt, ctx, 0x08AE006Cu);
+}
 // 0x08AE87F8 (a0 = a record of 12-byte entries starting at +0x1A, a1 = a float array, f12 = a scale): for the four entries (index 3
 // down to 0) whose halfword at +6 is set, adds scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the float at a1 and stores its
 // fractional part back; a1 advances one float per entry.
@@ -2417,6 +2441,7 @@ HOT196(0x08AC3FD4u, func_08AC3FD4, Word);
 // HOT196(0x08ACC070u, func_08ACC070, Word);  // no comparable synthetic case yet
 HOT196(0x08AD1E98u, func_08AD1E98, Word);
 HOT196(0x08AE2434u, func_08AE2434, Word);
+HOT196(0x08AE0104u, func_08AE0104, Word);
 HOT196(0x08AE87F8u, func_08AE87F8, Word);
 HOT196(0x08AEDC78u, func_08AEDC78, Word);
 // HOT196(0x08AF1124u, func_08AF1124, Word);  // no comparable synthetic case yet

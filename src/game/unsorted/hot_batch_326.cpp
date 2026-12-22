@@ -976,6 +976,48 @@ void func_08C44CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (first_time(0x08D74F90u)) build(0x08D772D8u, 0x08CD7994u, 0x08D772E4u, 0x08D74F90u);
     ctx.gpr[2] = 0x08D772D8u;
 }
+// func_08C44CD8 with other constants:
+void func_08C44B58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
+    // True when the guard's static still has to be built (its byte clear and the guard acquired).
+    auto first_time = [&](u32 guard) {
+        ctx.gpr[4] = guard;
+        if (signed_byte(rt, guard) != 0u) return false;
+        return call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u;
+    };
+    auto build = [&](u32 object, u32 vtable, u32 link, u32 guard) {
+        put(rt, object + 0x8u, vtable);
+        put(rt, object + 0x4u, link);
+        put(rt, object + 0x0u, 0u);
+        ctx.gpr[2] = object;
+        ctx.gpr[3] = vtable;
+        ctx.gpr[5] = link;
+        call_set(rt, ctx, 0x08B64494u, {guard});
+    };
+    ctx.gpr[16] = 0x08D70000u;
+    if (first_time(0x08D74F98u)) {
+        ctx.gpr[17] = 0x08D70000u;
+        if (first_time(0x08D74FA8u)) {
+            ctx.gpr[18] = 0x08D74FC8u;
+            ctx.gpr[19] = 0x08D70000u;
+            if (first_time(0x08D74FC8u)) build(0x08D7729Cu, 0x08CD7988u, 0x08D772A8u, 0x08D74FC8u);
+            ctx.gpr[3] = 0x08D7729Cu;
+            put(rt, 0x08D772B8u, 0x08D7729Cu);
+            call_set(rt, ctx, 0x08B64494u, {0x08D74FA8u});
+        }
+        ctx.gpr[17] = 0x08D74FA0u;
+        ctx.gpr[18] = 0x08D70000u;
+        if (first_time(0x08D74FA0u)) build(0x08D772ACu, 0x08CD7988u, 0x08D772B8u, 0x08D74FA0u);
+        ctx.gpr[3] = 0x08D772ACu;
+        put(rt, 0x08D772E4u, 0x08D772ACu);
+        call_set(rt, ctx, 0x08B64494u, {0x08D74F98u});
+    }
+    ctx.gpr[16] = 0x08D74F90u;
+    ctx.gpr[17] = 0x08D70000u;
+    if (first_time(0x08D74F90u)) build(0x08D772D8u, 0x08CD7994u, 0x08D772E4u, 0x08D74F90u);
+    ctx.gpr[2] = 0x08D772D8u;
+}
 // 0x08C49524 (a0 = first, a1 = middle, a2 = last, a3 = the comparer {+0 a column number, +4 a table pointer}): a partial sort of halfword values in the style of std::partial_sort, ordered by the
 // float at the table + value x 240 + column x 4 + 0x98 (smaller first). n = (middle - first) / 2; from 2 up the heap is made bottom up (0x08C4935C(first, hole, n, value, &comparer) for each parent index from
 // the last to 0). Then each value from middle to last whose key is below the first's is exchanged with the first (the first's value goes into its place) and sifted in
@@ -1072,4 +1114,5 @@ HOT326(0x08A2CB48u, func_08A2CB48, Word);
 // HOT326(0x08B4665Cu, func_08B4665C, Word);  // no comparable synthetic case yet
 HOT326(0x08B99974u, func_08B99974, Word);
 HOT326(0x08C44CD8u, func_08C44CD8, Word);
+HOT326(0x08C44B58u, func_08C44B58, Word);
 HOT326(0x08C49524u, func_08C49524, Word);

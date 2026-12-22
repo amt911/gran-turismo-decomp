@@ -244,6 +244,14 @@ void func_08B7DF7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = thread;
     tail_call(ctx, 0x08B7DD9Cu, {thread, a, b, c});
 }
+// func_08B7DF7C with other constants:
+void func_08B80268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5], c = ctx.gpr[6];
+    std::uint32_t thread;
+    { GuestFrame frame(ctx, 0x10u); thread = call_guest(rt, ctx, 0x08B796C4u, {}); }
+    ctx.gpr[2] = thread;
+    tail_call(ctx, 0x08B7F220u, {thread, a, b, c});
+}
 void func_08B7DC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5];
     std::uint32_t thread;
@@ -474,6 +482,7 @@ HOT59(0x08C298A4u, func_08C298A4, Word);
 HOT59(0x08C1EB60u, func_08C1EB60, Word);
 HOT59(0x08C0C284u, func_08C0C284, Word);
 HOT59(0x08B7DF7Cu, func_08B7DF7C, Word);
+HOT59(0x08B80268u, func_08B80268, Word);
 HOT59(0x08B7DC1Cu, func_08B7DC1C, DoubleWord);
 HOT59(0x08B7E4CCu, func_08B7E4CC, Word);
 HOT59(0x08C00FC0u, func_08C00FC0, Word);

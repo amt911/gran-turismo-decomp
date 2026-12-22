@@ -82,6 +82,10 @@ inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 void func_088DA57C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088D9BBCu, {ctx.gpr[4], 0u, 0u});
 }
+// func_088DA57C with other constants:
+void func_0883BB48(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
+    tail_call(ctx, 0x0883BAA0u, {ctx.gpr[4], 0u, 0u});
+}
 
 // func_088936D4(holder) -> tail jump to func_088934C4(holder->+0).
 void func_088936D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -236,6 +240,15 @@ void func_08AD5524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08A4C76C(target): the 64-bit result of func_08B2E05C() goes to func_08A83160(temp, a1, low, high); the value object
 // goes to target.
 void func_08A4C76C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t target = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const std::uint32_t temporary = frame.at(0u);
+    call_set(rt, ctx, 0x08B2E05Cu, {});
+    call_set(rt, ctx, 0x08A83160u, {temporary, ctx.gpr[5], ctx.gpr[2], ctx.gpr[3]});
+    keep_temporary(rt, ctx, target, temporary);
+}
+// func_08A4C76C with other constants:
+void func_08AB6964(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t target = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
     const std::uint32_t temporary = frame.at(0u);
@@ -1297,6 +1310,7 @@ void func_08B1D860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT109(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_109::name, gt::ReturnKind::kind)
 
 HOT109(0x088DA57Cu, func_088DA57C, Word);
+HOT109(0x0883BB48u, func_0883BB48, Word);
 HOT109(0x088936D4u, func_088936D4, Word);
 HOT109(0x08891EF8u, func_08891EF8, Word);
 // HOT109(0x08AC0B50u, func_08AC0B50, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
@@ -1315,6 +1329,7 @@ HOT109(0x08A887ACu, func_08A887AC, Word);
 HOT109(0x08AABA8Cu, func_08AABA8C, Word);
 // HOT109(0x08AD5524u, func_08AD5524, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x08A4C76Cu, func_08A4C76C, Word);
+HOT109(0x08AB6964u, func_08AB6964, Word);
 HOT109(0x089AFF3Cu, func_089AFF3C, Word);
 // HOT109(0x08A30E48u, func_08A30E48, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x08A79A5Cu, func_08A79A5C, Word);

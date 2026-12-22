@@ -165,6 +165,10 @@ void func_08AB1400(Runtime &rt, AllegrexContext &ctx) {
 void func_08A74468(Runtime &rt, AllegrexContext &ctx) {
     ctor_member_tail(rt, ctx, 0x08A725A0u, 0x08CD3A18u, 0x08A76ABCu, ctx.gpr[6]);
 }
+// func_08A74468 with other constants:
+void func_08A7B4BC(Runtime &rt, AllegrexContext &ctx) {
+    ctor_member_tail(rt, ctx, 0x08A5D5A0u, 0x08CD40C8u, 0x08A7C0F0u, ctx.gpr[6]);
+}
 // 0x08A749C4 (a0 = this, a1, a2): 0x08A80214(this, a1), vtable 0x08CD3A58, 0x08A90480(this+0x14, a2).
 void func_08A749C4(Runtime &rt, AllegrexContext &ctx) {
     ctor_member_tail(rt, ctx, 0x08A80214u, 0x08CD3A58u, 0x08A90480u, ctx.gpr[6]);
@@ -339,6 +343,7 @@ void func_08B3FE64(Runtime &rt, AllegrexContext &ctx) {
 NEW1118(0x08A72D78u, func_08A72D78, Word);
 NEW1118(0x08A72DBCu, func_08A72DBC, Word);
 NEW1118(0x08A74468u, func_08A74468, Word);
+NEW1118(0x08A7B4BCu, func_08A7B4BC, Word);
 NEW1118(0x08A749C4u, func_08A749C4, Word);
 NEW1118(0x08A74F70u, func_08A74F70, Word);
 NEW1118(0x08A80244u, func_08A80244, Word);

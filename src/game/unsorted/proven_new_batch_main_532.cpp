@@ -267,6 +267,22 @@ void func_089BA264(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, kDestroy, {slot});
     call(rt, ctx, kDestroy, {temporary});
 }
+// func_089BA264 with other constants:
+void func_0896585C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 destination = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    const u32 temporary = frame.at(0u);
+    const u32 argument = frame.at(4u);
+    const u32 slot = frame.at(8u);
+    call(rt, ctx, 0x089657BCu, {temporary, ctx.gpr[5]});
+    const u32 object = word(rt, temporary);
+    if (object == 0u) call(rt, ctx, kAssert, {0x08CA2498u});
+    put(rt, argument, call_slot(rt, ctx, object, 0x118u, {object}));
+    call(rt, ctx, 0x08A76AACu, {slot, argument});
+    if (destination != slot) call(rt, ctx, kAssign, {destination, word(rt, slot)});
+    call(rt, ctx, kDestroy, {slot});
+    call(rt, ctx, kDestroy, {temporary});
+}
 
 // 0x089BEE8C (a1 = the key, a2 = the count, a3 = the source): with a positive count the object at *a3 decides the flag
 // through its virtual slot 0x3C (non-zero answers 1; a null object trips 0x08CA5E6C); the record func_089BEE4C(frame,
@@ -281,4 +297,5 @@ NEW532(0x088333C0u, func_088333C0, Word);
 NEW532(0x088512FCu, func_088512FC, Word);
 NEW532(0x088E59A0u, func_088E59A0, Word);
 NEW532(0x089BA264u, func_089BA264, Word);
+NEW532(0x0896585Cu, func_0896585C, Word);
 NEW532(0x08A3B2A8u, func_08A3B2A8, Word);

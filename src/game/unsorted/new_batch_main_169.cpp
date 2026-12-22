@@ -99,6 +99,24 @@ void func_08ABFA0C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     tail_call(ctx, 0x08B1FA64u, {word(rt, self + 0xCu), self});
 }
+// func_08ABFA0C with other constants:
+void func_08ACE6D4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    tail_call(ctx, 0x08ACE5CCu, {word(rt, self + 0xACu), self});
+}
+// func_08ABFA0C with other constants:
+void func_08ACD7E8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    tail_call(ctx, 0x08ACD5D4u, {word(rt, self + 0xB0u), self});
+}
+void func_08ACDBF4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    tail_call(ctx, 0x08ACD920u, {word(rt, self + 0xACu), self});
+}
+void func_08AD3FF8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    tail_call(ctx, 0x08ABEA40u, {word(rt, self + 0x14u), self});
+}
 
 // 0x08ABFE64: a1 = a0, a0 = *(a0 + 0xC); j 0x08ABFDD0.
 void func_08ABFE64(Runtime &rt, AllegrexContext &ctx) {
@@ -125,4 +143,8 @@ void func_08ABFE64(Runtime &rt, AllegrexContext &ctx) {
 #define NEW_MAIN169(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_169::name, gt::ReturnKind::kind)
 NEW_MAIN169(0x0886A020u, func_0886A020, Word);
 NEW_MAIN169(0x08ABFA0Cu, func_08ABFA0C, Word);
+NEW_MAIN169(0x08ACE6D4u, func_08ACE6D4, Word);
+NEW_MAIN169(0x08ACD7E8u, func_08ACD7E8, Word);
+NEW_MAIN169(0x08ACDBF4u, func_08ACDBF4, Word);
+NEW_MAIN169(0x08AD3FF8u, func_08AD3FF8, Word);
 NEW_MAIN169(0x08ABFE64u, func_08ABFE64, Word);

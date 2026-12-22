@@ -253,6 +253,62 @@ void func_08A8E85C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (footer + 0x8u != 0u) store8(footer + 0x8u, 0u);
     call_set(rt, ctx, 0x08B5C078u, {footer, object + 0x6Cu});
 }
+// func_08A8E85C with other constants:
+void func_08A8E640(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegisters saved(rt, ctx, frame,
+                         {{31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
+    call_set(rt, ctx, 0x08A76ACCu, {object});
+    put(rt, object + 0x0u, 0x08CCD480u);
+    put(rt, object + 0x18u, 0u);
+    put(rt, object + 0x1Cu, 0u);
+    put(rt, object + 0x14u, 0u);
+    call_set(rt, ctx, 0x08AAE204u, {object + 0x20u, 0x08CF6ED8u});
+    call_set(rt, ctx, 0x08AAE204u, {object + 0x24u, 0x08CF6ED8u});
+    put(rt, object + 0x28u, object + 0x28u);
+    put(rt, object + 0x2Cu, object + 0x28u);
+    call_set(rt, ctx, 0x08A90470u, {object + 0x30u, 0x08CF6ED8u});
+    put(rt, object + 0x34u, object + 0x34u);
+    put(rt, object + 0x38u, object + 0x34u);
+    put(rt, object + 0x3Cu, object + 0x3Cu);
+    put(rt, object + 0x40u, object + 0x3Cu);
+    put(rt, object + 0x44u, 0u);
+    put(rt, object + 0x48u, 0u);
+    put(rt, object + 0x4Cu, 0u);
+    put(rt, object + 0x50u, 0u);
+    put(rt, object + 0x54u, object + 0x54u);
+    put(rt, object + 0x58u, object + 0x54u);
+    put(rt, object + 0x5Cu, object + 0x5Cu);
+    put(rt, object + 0x60u, object + 0x5Cu);
+    put(rt, object + 0x64u, object + 0x64u);
+    put(rt, object + 0x68u, object + 0x64u);
+    put(rt, object + 0x6Cu, object + 0x6Cu);
+    put(rt, object + 0x70u, object + 0x6Cu);
+    put(rt, object + 0x74u, 0x08D74FDCu);
+    put(rt, object + 0x78u, 1u);
+    call_set(rt, ctx, 0x08AAE320u, {frame.at(0x4u), 0x08CF6ED8u});
+    const u32 made = call_set(rt, ctx, 0x08A5BC20u, {0x48u, 0x4u});
+    call_set(rt, ctx, 0x08AAEBF0u, {made, frame.at(0x4u), 0x08CF6F04u, 5u, object + 0x74u, word(rt, object + 0x78u)});
+    put(rt, made + 0x0u, 0x08CD5618u);
+    put(rt, made + 0x34u, made + 0x28u);
+    put(rt, made + 0x38u, 0u);
+    put(rt, made + 0x28u, 0u);
+    put(rt, made + 0x2Cu, 0u);
+    put(rt, made + 0x30u, made + 0x28u);
+    put(rt, made + 0x44u, 0u);
+    put(rt, made + 0x3Cu, 0u);
+    put(rt, made + 0x40u, 0u);
+    put(rt, frame.at(0x0u), made);
+    call_set(rt, ctx, 0x08AAE204u, {frame.at(0x8u), frame.at(0x0u)});
+    if (object + 0x20u != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {object + 0x20u, word(rt, frame.at(0x8u))});
+    if (object + 0x24u != object + 0x20u) call_set(rt, ctx, 0x08A5BAD8u, {object + 0x24u, word(rt, object + 0x20u)});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
+    const u32 footer = call_set(rt, ctx, 0x08A5BC20u, {0xCu, 0x4u});
+    if (footer + 0x8u != 0u) store8(footer + 0x8u, 0u);
+    call_set(rt, ctx, 0x08B5C078u, {footer, object + 0x6Cu});
+}
 
 // 0x08AA15C0 (a0 = an object; v0 = the last call's): 0x08A5BC20(0x7C, 4) allocates an object, 0x08A8E85C builds it and
 // 0x08A8C1D4(frame + 0x14, &object) keeps it at frame + 0x10. A first string formatted on frame + 0xC (0x08C8FBD8) goes to
@@ -886,6 +942,7 @@ void func_088072F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT316(0x0884C03Cu, func_0884C03C, Word);
 // HOT316(0x0884C244u, func_0884C244, Word);  // no comparable synthetic case yet
 HOT316(0x08A8E85Cu, func_08A8E85C, Word);
+HOT316(0x08A8E640u, func_08A8E640, Word);
 // HOT316(0x08AA15C0u, func_08AA15C0, Word);  // no comparable synthetic case yet
 HOT316(0x088EAD68u, func_088EAD68, Word);
 HOT316(0x08818F28u, func_08818F28, Word);
