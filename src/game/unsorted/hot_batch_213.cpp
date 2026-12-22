@@ -1193,6 +1193,48 @@ void func_089B35BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[16] = s0;
     G[17] = s1;
 }
+// func_089B35BC with other constants:
+void func_089FC944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    {
+        GuestFrame frame(ctx, 0x20u);
+        G[2] = 1u;
+        G[3] = G[5];
+        if (G[4] == 1u) {
+            G[16] = 0x08CB0000u;
+            G[4] = 0x08CF5B74u;
+            G[7] = 0x089FC8D0u;
+            G[8] = 0x089FD2B4u;
+            G[9] = 0x089FC8F4u;
+            G[2] = 0xFFFFu;
+            G[5] = 0x08CA8720u;
+            G[6] = 0x6Cu;
+            G[17] = 0x08CF0000u;
+            if (G[3] == G[2]) {
+                call_here(rt, ctx, 0x08A92114u);
+                G[6] = 0x089FD478u;
+                G[7] = 0x089FD434u;
+                G[5] = 0x08CA8720u;
+                G[4] = 0x08CF5B64u;
+                call_here(rt, ctx, 0x0897D534u);
+                G[3] = 0x08C90000u;
+                G[2] = 0x08C8DAFCu;
+                G[9] = word(rt, G[2] + 4u);
+                G[8] = word(rt, 0x08C8DAFCu);
+                G[4] = 0x08CF5B90u;
+                G[5] = 0x08CA8730u;
+                G[7] = 0x08CF5B64u;
+                G[6] = frame.at(0u);
+                put(rt, frame.at(0u), G[8]);
+                put(rt, frame.at(4u), G[9]);
+                call_here(rt, ctx, 0x08C0ECD0u);
+            }
+        }
+    }
+    G[16] = s0;
+    G[17] = s1;
+}
 // Reads a value from the stream a1 into a frame byte, exactly as 08984AFC does (tag 0x08CCD9C0, text released through
 // 0x08B60804 / 0x08B8542C, the shared empty string 0x08D74FD0 is never freed). Then the byte is tested: when it is nonzero,
 // 0x089BCF5C runs with a0 = the object (a0 at entry).
@@ -1899,6 +1941,7 @@ HOT213(0x0893A55Cu, func_0893A55C, Word);
 HOT213(0x0894A01Cu, func_0894A01C, Word);
 HOT213(0x08984AFCu, func_08984AFC, Word);
 HOT213(0x089B35BCu, func_089B35BC, Word);
+HOT213(0x089FC944u, func_089FC944, Word);
 HOT213(0x089BE26Cu, func_089BE26C, Word);
 HOT213(0x089EBE18u, func_089EBE18, Word);
 HOT213(0x089EBF78u, func_089EBF78, Word);

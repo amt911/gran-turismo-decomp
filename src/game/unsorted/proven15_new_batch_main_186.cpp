@@ -308,6 +308,7 @@ void tagged_pair_tail(Runtime &rt, AllegrexContext &ctx, u32 prepare) {
 }
 
 void func_08C25A3C(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2920u); }
+// func_08C25A3C with other constants:
 void func_08C2CDC4(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2920u); }
 void func_08C37E8C(Runtime &rt, AllegrexContext &ctx) { tagged_pair_tail(rt, ctx, 0x08AA2AFCu); }
 

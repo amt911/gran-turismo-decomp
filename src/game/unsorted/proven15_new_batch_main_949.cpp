@@ -242,6 +242,7 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
 }
 
 void func_08B8CB18(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
+// func_08B8CB18 with other constants:
 void func_08C00610(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
 
 // 0x089B8DA0 (a0 = self, a1 = a flag, a2 = an object, a3 = an extra value): 0x08A5BA28(object); the object's +0x48 member

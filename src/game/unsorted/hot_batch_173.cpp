@@ -481,6 +481,8 @@ void func_08B3ED00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (handler != 0u) tail_call(ctx, handler, {ctx.gpr[5], ctx.gpr[6], word(rt, self + 0x14u)});
 }
 void func_08B3ED24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[25] = word(rt, G[4] + 0x10u); G[2] = G[4]; G[4] = G[5]; G[5] = G[6]; if (G[25] == 0u) return; G[6] = word(rt, G[2] + 0x14u); jump(ctx, G[25]); }
+// func_08B3ED24 with other constants:
+void func_088A1538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[25] = word(rt, G[4] + 0x34u); G[2] = G[4]; G[4] = G[5]; G[5] = G[6]; if (G[25] == 0u) return; G[6] = word(rt, G[2] + 0x38u); jump(ctx, G[25]); }
 void func_08B3F940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] += 0x10u; G[6] = 6u; call_with(rt, ctx, 0x08B36170u, 0x10u); G[2] = G[2] < 1u ? 1u : 0u; }
 void func_08B40D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0xCu; if (G[8] != G[2]) return; G[2] = word(rt, G[4]); G[25] = word(rt, G[2] + 0x40u); jump(ctx, G[25]); }
 // Copy four floats from source into dest, swapping the middle two (dest+4 = source+8, dest+8 = source+4).
@@ -632,6 +634,7 @@ HOT173(0x08B3E6E8u, func_08B3E6E8, Word);
 HOT173(0x08B3EBD0u, func_08B3EBD0, Word);
 HOT173(0x08B3ED00u, func_08B3ED00, Word);
 HOT173(0x08B3ED24u, func_08B3ED24, Word);
+HOT173(0x088A1538u, func_088A1538, Word);
 HOT173(0x08B3F940u, func_08B3F940, Word);
 HOT173(0x08B40D30u, func_08B40D30, Word);
 HOT173(0x08B4D05Cu, func_08B4D05C, Word);

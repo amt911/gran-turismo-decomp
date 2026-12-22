@@ -1318,6 +1318,8 @@ void parse_floats(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 void func_089765C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { parse_floats<2u, 0x08CA2E50u, 0x08C8BD9Cu>(rt, ctx); }
 void func_089B31F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { parse_floats<4u, 0x08CA5618u, 0x08C8C8F8u>(rt, ctx); }
+// func_089B31F0 with other constants:
+void func_089B2E94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { parse_floats<4u, 0x08CA55C0u, 0x08C8C8E4u>(rt, ctx); }
 
 // func_08C4BB10(vector, position, count, value): the insertion of `count` copies of the 4-byte element *value (read with lwl / lwr) before `position`, for a vector {begin, end, capacity} of elements that the original moves halfword-wise. Nothing happens for count == 0 (v0 untouched). With room (capacity - end >= count elements) the value is copied to sp + 8 and, with
 // tail = (end - position) >> 2: count < tail moves the last `count` elements up with func_08C4AD60(end - 4 * count, end, end, sp + 6), grows the end, copies the elements between `position` and the old end up by `count` places from the back (two halfwords each) and fills [position, position + 4 * count) with func_08C4B014; otherwise func_08C4ADF0(end, count - tail, &temp, sp + 5) fills past the end,
@@ -2021,6 +2023,7 @@ HOT94(0x0886CE44u, func_0886CE44, Word);
 HOT94(0x088A4D18u, func_088A4D18, Word);
 HOT94(0x089765C0u, func_089765C0, Word);
 HOT94(0x089B31F0u, func_089B31F0, Word);
+HOT94(0x089B2E94u, func_089B2E94, Word);
 HOT94(0x08C4BB10u, func_08C4BB10, Word);
 HOT94(0x08BF1768u, func_08BF1768, Word);
 HOT94(0x08C0E3B8u, func_08C0E3B8, Word);

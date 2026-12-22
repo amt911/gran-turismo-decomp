@@ -82,6 +82,8 @@ void func_08AA6084(Runtime &rt, AllegrexContext &ctx) { call_and_return_self(rt,
 void func_08AAB5B4(Runtime &rt, AllegrexContext &ctx) { release_and_clear(rt, ctx, 0x08B88F44u, 4u); }
 void func_08AAB738(Runtime &rt, AllegrexContext &ctx) { release_and_clear(rt, ctx, 0x08B88F44u, 4u); }
 void func_08B11A70(Runtime &rt, AllegrexContext &ctx) { release_and_clear(rt, ctx, 0x08B0CE24u, 0x3Cu); }
+// func_08B11A70 with other constants:
+void func_089F78A4(Runtime &rt, AllegrexContext &ctx) { release_and_clear(rt, ctx, 0x08A105B8u, 0xB4u); }
 
 // String assign from a char*: v0 = the object.
 void func_08AAB654(Runtime &rt, AllegrexContext &ctx) { call_and_return_self4(rt, ctx, 0x08BEED1Cu); }
@@ -201,6 +203,7 @@ NEW1110(0x08AAB738u, func_08AAB738, Word);
 NEW1110(0x08AC097Cu, func_08AC097C, Word);
 NEW1110(0x08B1007Cu, func_08B1007C, Word);
 NEW1110(0x08B11A70u, func_08B11A70, Word);
+NEW1110(0x089F78A4u, func_089F78A4, Word);
 NEW1110(0x08B1BA7Cu, func_08B1BA7C, Word);
 NEW1110(0x08B4E758u, func_08B4E758, Word);
 NEW1110(0x08B577A8u, func_08B577A8, Word);

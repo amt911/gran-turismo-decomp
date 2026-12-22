@@ -287,6 +287,55 @@ void func_08C45270(Runtime &rt, AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0x08D77314u;
 }
+// func_08C45270 with other constants:
+void func_08C458F0(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const auto guard = [&](u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); };
+    if (guard(0x08D74F58u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08D74F58u}) != 0u) {
+        if (guard(0x08D74F98u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08D74F98u}) != 0u) {
+            if (guard(0x08D74FA8u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08D74FA8u}) != 0u) {
+                if (guard(0x08D74FC8u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08D74FC8u}) != 0u) {
+                    put(rt, 0x08D7729Cu + 8u, 0x08CD7988u);
+                    put(rt, 0x08D7729Cu + 4u, 0x08D772A8u);
+                    put(rt, 0x08D7729Cu, 0u);
+                    call_set(rt, ctx, 0x08B64494u, {0x08D74FC8u});
+                }
+                put(rt, 0x08D772B8u, 0x08D7729Cu);
+                call_set(rt, ctx, 0x08B64494u, {0x08D74FA8u});
+            }
+            if (guard(0x08D74FA0u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08D74FA0u}) != 0u) {
+                put(rt, 0x08D772ACu + 8u, 0x08CD7988u);
+                put(rt, 0x08D772ACu + 4u, 0x08D772B8u);
+                put(rt, 0x08D772ACu, 0u);
+                call_set(rt, ctx, 0x08B64494u, {0x08D74FA0u});
+            }
+            put(rt, 0x08D772E4u, 0x08D772ACu);
+            call_set(rt, ctx, 0x08B64494u, {0x08D74F98u});
+        }
+        if (guard(0x08D74F90u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08D74F90u}) != 0u) {
+            put(rt, 0x08D772D8u + 8u, 0x08CD7994u);
+            put(rt, 0x08D772D8u + 4u, 0x08D772E4u);
+            put(rt, 0x08D772D8u, 0u);
+            call_set(rt, ctx, 0x08B64494u, {0x08D74F90u});
+        }
+        put(rt, 0x08D77320u, 0x08D772D8u);
+        if (guard(0x08D74FC0u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08D74FC0u}) != 0u) {
+            put(rt, 0x08D7728Cu + 8u, 0x08CD7988u);
+            put(rt, 0x08D7728Cu + 4u, 0x08D77298u);
+            put(rt, 0x08D7728Cu, 0u);
+            call_set(rt, ctx, 0x08B64494u, {0x08D74FC0u});
+        }
+        put(rt, 0x08D77320u + 4u, 0x08D7728Cu);
+        call_set(rt, ctx, 0x08B64494u, {0x08D74F58u});
+    }
+    if (guard(0x08D74F50u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08D74F50u}) != 0u) {
+        put(rt, 0x08D77314u + 8u, 0x08CD79A0u);
+        put(rt, 0x08D77314u + 4u, 0x08D77320u);
+        put(rt, 0x08D77314u, 0u);
+        call_set(rt, ctx, 0x08B64494u, {0x08D74F50u});
+    }
+    ctx.gpr[2] = 0x08D77314u;
+}
 
 // 0x088865C8 (a0 = object): constructor — a vtable at +0x50 over a 0xEC block, a second vtable at +0, a 0x10 node handed to
 // 0x08B8E380, the 3.0f / 1.0f / 1/60 fields, a 0x20-word zero block at +0x198, sixteen 6-byte records at +0x2B8, three
@@ -314,3 +363,4 @@ NEW1928(0x08B4D994u, func_08B4D994, Word);
 NEW1928(0x08AB8104u, func_08AB8104, Word);
 NEW1928(0x08AFC55Cu, func_08AFC55C, Word);
 NEW1928(0x08C45270u, func_08C45270, Word);
+NEW1928(0x08C458F0u, func_08C458F0, Word);

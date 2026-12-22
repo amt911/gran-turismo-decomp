@@ -448,6 +448,8 @@ void func_08A64340(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08A56630(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_call(rt, ctx, 0x140u); }
 // Forwards to the member at a1 + 0x14: vtable slot 0x130 with (out, member, a1, a2) (helper forward_member_call).
 void func_08A56784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_call(rt, ctx, 0x130u); }
+// func_08A56784 with other constants:
+void func_08A56504(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_call(rt, ctx, 0x138u); }
 // Scratch-record query through 0x08B09438 (helper scratch_query).
 void func_08A2F5B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scratch_query(rt, ctx, 0x08B09438u); }
 // Scratch-record query through 0x08B09528 (helper scratch_query).
@@ -2178,6 +2180,7 @@ HOT195(0x08A642C8u, func_08A642C8, Word);
 HOT195(0x08A64340u, func_08A64340, Word);
 // HOT195(0x08A56630u, func_08A56630, Word);  // no comparable synthetic case yet
 HOT195(0x08A56784u, func_08A56784, Word);
+HOT195(0x08A56504u, func_08A56504, Word);
 HOT195(0x08A2F5B0u, func_08A2F5B0, Word);
 HOT195(0x08A2F628u, func_08A2F628, Word);
 HOT195(0x08921CA0u, func_08921CA0, Word);

@@ -52,6 +52,14 @@ void func_0889FD90(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
 }
 // func_0887C9D0 / func_0887C9E0() -> 1.0f.
 void func_0887C9D0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
+// func_0887C9D0 with other constants:
+void func_089295F8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
+void func_089674AC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
+void func_08AF439C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
+void func_08AF48AC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
+void func_08AF48F4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
+void func_08B0DE74(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
+void func_08B10578(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
 void func_0887C9E0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1.0f; }
 
 // --- Vectors of floats ------------------------------------------------------------------------------------------
@@ -415,6 +423,13 @@ HOT58(0x08C45E40u, func_08C45E40, DoubleWord);
 HOT58(0x08C45DE0u, func_08C45DE0, DoubleWord);
 HOT58(0x0889FD90u, func_0889FD90, DoubleWord);
 HOT58(0x0887C9D0u, func_0887C9D0, Float);
+HOT58(0x089295F8u, func_089295F8, Float);
+HOT58(0x089674ACu, func_089674AC, Float);
+HOT58(0x08AF439Cu, func_08AF439C, Float);
+HOT58(0x08AF48ACu, func_08AF48AC, Float);
+HOT58(0x08AF48F4u, func_08AF48F4, Float);
+HOT58(0x08B0DE74u, func_08B0DE74, Float);
+HOT58(0x08B10578u, func_08B10578, Float);
 HOT58(0x0887C9E0u, func_0887C9E0, Float);
 HOT58(0x08BAE2FCu, func_08BAE2FC, Void);
 HOT58(0x08BAC428u, func_08BAC428, Void);

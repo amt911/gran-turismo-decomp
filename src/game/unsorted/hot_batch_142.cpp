@@ -180,6 +180,8 @@ void func_08C3B7A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ma
 void func_08C3B940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { make_native_method(rt, ctx, 0x08A80214u, 0x08CD5B18u); }
 
 void func_0896BA78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { reset_list(rt, ctx, 0x08BE9C08u); }
+// func_0896BA78 with other constants:
+void func_0897D674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { reset_list(rt, ctx, 0x08BEE9BCu); }
 void func_08898F78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { reset_member(rt, ctx, 0x08CC2020u, 0x088978B4u, 32u, 0x08CC3E60u); }
 void func_08A65288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag(rt, ctx, 6u, 0x08CD2980u); }
 
@@ -347,6 +349,7 @@ HOT142(0x08C3B608u, func_08C3B608, Word);
 HOT142(0x08C3B7A4u, func_08C3B7A4, Word);
 HOT142(0x08C3B940u, func_08C3B940, Word);
 HOT142(0x0896BA78u, func_0896BA78, Word);
+HOT142(0x0897D674u, func_0897D674, Word);
 HOT142(0x08898F78u, func_08898F78, Word);
 HOT142(0x08A65288u, func_08A65288, Word);
 HOT142(0x0897520Cu, func_0897520C, Word);

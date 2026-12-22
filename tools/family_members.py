@@ -53,6 +53,7 @@ _M = 0xFFFFFFFF
 _STORES_AND_FPU = {0x28, 0x29, 0x2A, 0x2B, 0x2E, 0x2F, 0x31, 0x32, 0x35, 0x36, 0x39, 0x3A, 0x3D, 0x3E}
 _LOADS = {0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26}
 _ACCESS_OPS = _LOADS | {0x28, 0x29, 0x2A, 0x2B, 0x2E}  # integer loads and stores whose offset is a plain immediate
+_VFPU_OPS = {0x32, 0x35, 0x36, 0x3A, 0x3D, 0x3E}  # lv.s, lvl/lvr.q, lv.q, sv.s, svl/svr.q, sv.q
 _BRANCH_OPS = {0x04, 0x05, 0x06, 0x07, 0x14, 0x15, 0x16, 0x17}
 _CALLEE_SAVED = {16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 30}  # s0-s7, gp, sp, fp (EABI32)
 _ALU_IMMEDIATE_OPS = {0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E}
@@ -117,12 +118,13 @@ def _type(relocs: Mapping[int, int], index: int) -> int:
 
 
 def member_values(words: Sequence[int], address: int, relocs: Mapping[int, int],
-                  segments: Sequence[int] = ()) -> list[Value]:
+                  segments: Sequence[int] = (), every: bool = False) -> list[Value]:
     """The per-member constants of a function: `address` is its ELF vaddr, `relocs` maps a word index to the
     r_info of the relocation on that word (its low byte is the type, bits 16-23 the segment the address is relative
     to) and `segments` holds each segment's base vaddr (the p_vaddr of the program headers). Straight-line register
     tracking; what a call, a branch target or another write makes unknown is forgotten, so a value is only reported
-    when its words really build it."""
+    when its words really build it. `every` also reports what the row tools leave out: a float or VFPU access to a static
+    address, and a displacement from a register that holds one."""
     def segment_base(index: int) -> int:
         number = (relocs.get(index, 0) >> 16) & 0xFF
         return segments[number] if number < len(segments) else 0
@@ -172,14 +174,16 @@ def member_values(words: Sequence[int], address: int, relocs: Mapping[int, int],
                     new = (rt, _Reg(imm, "small", (i,), False))
         elif op in _ALU_IMMEDIATE_OPS:  # slti, sltiu, andi, xori
             values.append(Value(i, "imm", _simm(word) if op in (0x0A, 0x0B) else imm, (i,)))
-        elif op in _DISPLACEMENT_OPS:
-            if base is not None and base.origin == "hi" and op in _ACCESS_OPS:
-                raw = (base.value + _simm(word)) & _M
+        elif op in _DISPLACEMENT_OPS or every and op in _VFPU_OPS:
+            offset = _simm(word & ~3) if op in _VFPU_OPS else _simm(word)  # the low bits of a VFPU access are its register's
+            if base is not None and base.origin == "hi" and (every or op in _ACCESS_OPS):
+                hi_words.pop(base.sources[0], None)
+                raw = (base.value + offset) & _M
                 relocated = base.relocated and _type(relocs, i) == R_MIPS_LO16
                 values.append(Value(i, "access", (raw + base.segment + LOAD_BASE) & _M if relocated else raw,
                                     base.sources + (i,)))
-            elif base is None or base.origin == "small":
-                values.append(Value(i, "disp", _simm(word), (i,)))
+            elif base is None or base.origin == "small" or every:
+                values.append(Value(i, "disp", offset, (i,)))
         elif op in (2, 3):
             target = (word & 0x3FFFFFF) << 2  # j/jal keep bits 31-28 of the delay slot's address: right for addresses < 0x10000000 (all of PDIAPP's ELF vaddrs)
             clear_at.add(i + 2)

@@ -238,7 +238,7 @@ void func_08982D24(Runtime &rt, AllegrexContext &ctx) {
     const u32 header = block_start - 0xCu;
     if (header != sentinel) {
         const u32 counted = call(rt, ctx, 0x08B60804u, {block_start - 4u, 0xFFFFFFFFu});
-        if (counted <= 0u) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
+        if (static_cast<std::int32_t>(counted) <= 0u) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0)});
     }
     put(rt, self + 0x1ECu, 1u);
     put(rt, self + 0x1F0u, 0u);

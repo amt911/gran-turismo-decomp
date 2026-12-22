@@ -147,6 +147,8 @@ void func_088EABA0(Runtime &rt, AllegrexContext &ctx) {
 }
 // 0x088FDD68: f0 = the byte-swapped word at +8 of func_088FD9AC's answer (wsbw).
 void func_089B45EC(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x089BA59Cu, 0x089B44E4u); }
+// func_089B45EC with other constants:
+void func_089B3594(Runtime &rt, AllegrexContext &ctx) { call_then_tail(rt, ctx, 0x089BA5D4u, 0x089B358Cu); }
 // 0x08B114A4: the first call takes a0, the tail call a1.
 // 0x08B120E0: call on this, tail call on this + 0x4D8.
 // 0x08AC2F90: when a0 + 4 holds an object, jump to its virtual (slot 0x34) with (a0 + 0, that object); v0 = 0 when it is null.
@@ -429,6 +431,7 @@ void func_08B7B780(Runtime &rt, AllegrexContext &ctx) {
 NEW_MAIN55(0x088E4A80u, func_088E4A80, Word);
 NEW_MAIN55(0x088EABA0u, func_088EABA0, Word);
 NEW_MAIN55(0x089B45ECu, func_089B45EC, Word);
+NEW_MAIN55(0x089B3594u, func_089B3594, Word);
 NEW_MAIN55(0x08C317CCu, func_08C317CC, Word);
 NEW_MAIN55(0x08C318D0u, func_08C318D0, Word);
 NEW_MAIN55(0x08C31954u, func_08C31954, Word);

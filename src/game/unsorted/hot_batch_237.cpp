@@ -272,6 +272,71 @@ void func_08A4076C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[7] = 0u;
     call_here(rt, ctx, 0x08B8D51Cu);
 }
+// func_08A4076C with other constants:
+void func_08A4085C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
+    const u32 method = word(rt, word(rt, object) + 0x108u);
+    call_set(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CADA5Cu, frame.at(1u)});
+    call_set(rt, ctx, method, {object, frame.at(4u)});
+    const u32 record = word(rt, frame.at(4u));
+    const u32 owner = record - 0xCu;
+    ctx.gpr[4] = record - 4u;
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    ctx.gpr[2] = 0x08D74FD0u;
+    if (owner != 0x08D74FD0u) {
+        call_here(rt, ctx, 0x08B60804u);
+        ctx.gpr[4] = owner;
+        ctx.gpr[5] = frame.at(0u);
+        if (static_cast<s32>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
+    }
+    call_here(rt, ctx, 0x08A76A94u);
+    const u32 pointer = ctx.gpr[2];
+    ctx.gpr[4] = pointer;
+    if (pointer != 0u) call_here(rt, ctx, 0x08A5BA08u);
+    const u32 old = word(rt, object + 0x38u);
+    ctx.gpr[4] = old;
+    if (old != 0u) call_here(rt, ctx, 0x08A5B930u);
+    put(rt, object + 0x38u, pointer);
+    ctx.gpr[4] = object;
+    ctx.gpr[5] = 0x08CADB00u;
+    ctx.gpr[6] = 0x08A3F9D8u;
+    ctx.gpr[7] = 0u;
+    call_here(rt, ctx, 0x08B8D51Cu);
+}
+void func_08A84DF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
+    const u32 method = word(rt, word(rt, object) + 0x108u);
+    call_set(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CB17F0u, frame.at(1u)});
+    call_set(rt, ctx, method, {object, frame.at(4u)});
+    const u32 record = word(rt, frame.at(4u));
+    const u32 owner = record - 0xCu;
+    ctx.gpr[4] = record - 4u;
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    ctx.gpr[2] = 0x08D74FD0u;
+    if (owner != 0x08D74FD0u) {
+        call_here(rt, ctx, 0x08B60804u);
+        ctx.gpr[4] = owner;
+        ctx.gpr[5] = frame.at(0u);
+        if (static_cast<s32>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
+    }
+    call_here(rt, ctx, 0x08A76A94u);
+    const u32 pointer = ctx.gpr[2];
+    ctx.gpr[4] = pointer;
+    if (pointer != 0u) call_here(rt, ctx, 0x08A5BA08u);
+    const u32 old = word(rt, object + 0x38u);
+    ctx.gpr[4] = old;
+    if (old != 0u) call_here(rt, ctx, 0x08A5B930u);
+    put(rt, object + 0x38u, pointer);
+    ctx.gpr[4] = object;
+    ctx.gpr[5] = 0x08CB17FCu;
+    ctx.gpr[6] = 0x08A85320u;
+    ctx.gpr[7] = 0u;
+    call_here(rt, ctx, 0x08B8D51Cu);
+}
 // Appends the second argument's node to the container built at frame + 0: when the count is positive it fills the
 // frame slot with 0x08A449B8 (asserting the holder), keeps the holder's virtual method at vtable + 0xE0, reads the
 // node's +0xDC method with a zero argument and its +0xD8 method, and finally calls the kept method with
@@ -637,6 +702,8 @@ HOT237(0x088EC1A8u, func_088EC1A8, Word);
 // HOT237(0x089FB48Cu, func_089FB48C, Word);  // no comparable synthetic case yet
 // HOT237(0x08A083F0u, func_08A083F0, Word);  // no comparable synthetic case yet
 HOT237(0x08A4076Cu, func_08A4076C, Word);
+HOT237(0x08A4085Cu, func_08A4085C, Word);
+HOT237(0x08A84DF0u, func_08A84DF0, Word);
 HOT237(0x08A449F8u, func_08A449F8, Word);
 HOT237(0x08AE7CD8u, func_08AE7CD8, Word);
 HOT237(0x08AF0E9Cu, func_08AF0E9C, Word);

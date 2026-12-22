@@ -416,6 +416,337 @@ void func_0880451C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = 0x08CE141Cu;
     if (priority == 0xFFFFu) tail_call(ctx, 0x08B2B020u, {0x08CE141Cu});
 }
+// func_0880451C with other constants:
+void func_08805034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08CE1F38u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08ACFA08u, {0x08CE1F38u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08CE1F38u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08ACFCF8u, {0x08CE1F38u});
+}
+void func_088664B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08CE2DCCu;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08CE2DCCu});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08CE2DCCu;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08CE2DCCu});
+}
+void func_089B88A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08CF4C2Cu;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08CF4C2Cu});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08CF4C2Cu;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08CF4C2Cu});
+}
+void func_089CBF78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08CF4F40u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08CF4F40u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08CF4F40u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08CF4F40u});
+}
+void func_08A26E3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08CF64FCu;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08A26D68u, {0x08CF64FCu});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08CF64FCu;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08A26DA8u, {0x08CF64FCu});
+}
+void func_08A50F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08CF6D34u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08CF6D34u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08CF6D34u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08CF6D34u});
+}
+void func_08AC0AC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08CFFB80u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08AC0E64u, {0x08CFFB80u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08CFFB80u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08AC0EA4u, {0x08CFFB80u});
+}
+void func_08AF4F34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D470C4u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08D470C4u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D470C4u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08D470C4u});
+}
+void func_08B0C380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D47454u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B34DA8u, {0x08D47454u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D47454u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B34DA0u, {0x08D47454u});
+}
+void func_08B154D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D47840u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08D47840u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D47840u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08D47840u});
+}
+void func_08B1A5E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D6896Cu;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B1A5B4u, {0x08D6896Cu});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D6896Cu;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B1A3F4u, {0x08D6896Cu});
+}
+void func_08B1C388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D68A30u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C548u, {0x08D68A30u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D68A30u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C7A8u, {0x08D68A30u});
+}
+void func_08B1C40C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D68A50u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C548u, {0x08D68A50u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D68A50u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C7A8u, {0x08D68A50u});
+}
+void func_08B1C4A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D68A70u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C548u, {0x08D68A70u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D68A70u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C7A8u, {0x08D68A70u});
+}
+void func_08B2B434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D68CC8u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28D34u, {0x08D68CC8u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D68CC8u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28BE0u, {0x08D68CC8u});
+}
+void func_08B2EA38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D690C4u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28D34u, {0x08D690C4u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D690C4u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28BE0u, {0x08D690C4u});
+}
+void func_08B2F120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D69138u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C548u, {0x08D69138u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D69138u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C7A8u, {0x08D69138u});
+}
+void func_08B329D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D69170u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B328E8u, {0x08D69170u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D69170u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B32994u, {0x08D69170u});
+}
+void func_08B338EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D69214u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B34DA8u, {0x08D69214u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D69214u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B34DA0u, {0x08D69214u});
+}
+void func_08B3553C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D69278u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08D69278u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D69278u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08D69278u});
+}
+void func_08B51898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D695A8u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B5BB0Cu, {0x08D695A8u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D695A8u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B5B714u, {0x08D695A8u});
+}
+void func_08B5209C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    const u32 phase = ctx.gpr[4];
+    const u32 priority = ctx.gpr[5];
+    ctx.gpr[2] = 0xFFFFu;
+    if (phase == 1u) {
+        ctx.gpr[4] = 0x08D695B0u;
+        if (priority == 0xFFFFu) tail_call(ctx, 0x08B5BB0Cu, {0x08D695B0u});
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    if (phase != 0u) return;
+    ctx.gpr[4] = 0x08D695B0u;
+    if (priority == 0xFFFFu) tail_call(ctx, 0x08B5B714u, {0x08D695B0u});
+}
 
 } // namespace
 } // namespace hot_batch_344
@@ -434,3 +765,25 @@ HOT344(0x08A4CDF4u, func_08A4CDF4, Word);
 HOT344(0x08A4F5C0u, func_08A4F5C0, DoubleWord);
 HOT344(0x08B5608Cu, func_08B5608C, Word);
 HOT344(0x0880451Cu, func_0880451C, Word);
+HOT344(0x08805034u, func_08805034, Word);
+HOT344(0x088664B4u, func_088664B4, Word);
+HOT344(0x089B88A4u, func_089B88A4, Word);
+HOT344(0x089CBF78u, func_089CBF78, Word);
+HOT344(0x08A26E3Cu, func_08A26E3C, Word);
+HOT344(0x08A50F70u, func_08A50F70, Word);
+HOT344(0x08AC0AC4u, func_08AC0AC4, Word);
+HOT344(0x08AF4F34u, func_08AF4F34, Word);
+HOT344(0x08B0C380u, func_08B0C380, Word);
+HOT344(0x08B154D4u, func_08B154D4, Word);
+HOT344(0x08B1A5E8u, func_08B1A5E8, Word);
+HOT344(0x08B1C388u, func_08B1C388, Word);
+HOT344(0x08B1C40Cu, func_08B1C40C, Word);
+HOT344(0x08B1C4A4u, func_08B1C4A4, Word);
+HOT344(0x08B2B434u, func_08B2B434, Word);
+HOT344(0x08B2EA38u, func_08B2EA38, Word);
+HOT344(0x08B2F120u, func_08B2F120, Word);
+HOT344(0x08B329D8u, func_08B329D8, Word);
+HOT344(0x08B338ECu, func_08B338EC, Word);
+HOT344(0x08B3553Cu, func_08B3553C, Word);
+HOT344(0x08B51898u, func_08B51898, Word);
+HOT344(0x08B5209Cu, func_08B5209C, Word);

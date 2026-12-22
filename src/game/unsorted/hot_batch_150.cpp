@@ -99,6 +99,15 @@ void reset_then_base(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
 
 // Templates of their families (the members are the batch 150 rows below).
 void func_089518F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 0u); }
+// func_089518F4 with other constants:
+void func_08AD3F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 6u); }
+void func_08BF3414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 288u); }
+void func_08BF3424(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 290u); }
+void func_08BF3434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 292u); }
+void func_08BF3444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 294u); }
+void func_08BF3454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 296u); }
+void func_08BF3464(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 298u); }
+void func_08C1ADA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 20u); }
 void func_08A6981C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_zero(rt, ctx, 0x08A9F9CCu); }
 void func_08B8A684(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fill_halves(rt, ctx); }
 void func_08B4C8E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { build_then_apply(rt, ctx, 0x08B4C804u, 0x08B4B858u); }
@@ -137,6 +146,14 @@ void func_08C5FAFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 
 #define HOT150(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_150::name, gt::ReturnKind::kind)
 HOT150(0x089518F4u, func_089518F4, Word);
+HOT150(0x08AD3F94u, func_08AD3F94, Word);
+HOT150(0x08BF3414u, func_08BF3414, Word);
+HOT150(0x08BF3424u, func_08BF3424, Word);
+HOT150(0x08BF3434u, func_08BF3434, Word);
+HOT150(0x08BF3444u, func_08BF3444, Word);
+HOT150(0x08BF3454u, func_08BF3454, Word);
+HOT150(0x08BF3464u, func_08BF3464, Word);
+HOT150(0x08C1ADA8u, func_08C1ADA8, Word);
 HOT150(0x08A6981Cu, func_08A6981C, Word);
 HOT150(0x08B8A684u, func_08B8A684, Word);
 HOT150(0x08B4C8E4u, func_08B4C8E4, Word);
