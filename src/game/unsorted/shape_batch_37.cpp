@@ -722,7 +722,7 @@ void func_088F6DC4(Runtime &rt, AllegrexContext &ctx) {
     const float factor = float_at(rt, ctx.gpr[4] + 0x10u);
     const float divisor = float_at(rt, ctx.gpr[6] + 0xCu);
     const float length = psp_sqrt(psp_add(psp_add(psp_mul(x, x), psp_mul(y, y)), psp_mul(z, z)));
-    ctx.fpr[0] = psp_div(psp_mul(factor, length), divisor);
+    ctx.fpr[0] = psp_mul(factor, length) / divisor;
 }
 
 // Half-word of the indexed entry in the blob after the pointer table, or 0.

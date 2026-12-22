@@ -31,6 +31,10 @@ using s32 = std::int32_t;
     if (value <= -2147483648.0f) return static_cast<s32>(0x80000000u);
     return static_cast<s32>(value);
 }
+// The FPU's add with fs first: of two NaNs the first operand's stays, whichever way the compiler orders `a + b`.
+[[maybe_unused]] float add_keeping_nan(float a, float b) {
+    return std::isnan(a) ? std::bit_cast<float>(std::bit_cast<u32>(a) | 0x00400000u) : a + b;
+}
 } // namespace
 
 
@@ -697,12 +701,12 @@ void func_0889FFDC(Runtime &rt, AllegrexContext &ctx) {
     const float b3 = psp_mul(wb, float_at(rt, b + 0xA0u + 0xCu));
     const float a4 = psp_mul(wa, float_at(rt, a + 0xA0u + 0x10u));
     const float b4 = psp_mul(wb, float_at(rt, b + 0xA0u + 0x10u));
-    const float v0 = a0 + b0;
-    const float v1 = a1 + b1;
-    const float v2 = a2 + b2;
-    const float v3 = a3 + b3;
-    const float v4 = a4 + b4;
-    const float v5 = a5 + b5;
+    const float v0 = add_keeping_nan(a0, b0);
+    const float v1 = add_keeping_nan(a1, b1);
+    const float v2 = add_keeping_nan(a2, b2);
+    const float v3 = add_keeping_nan(a3, b3);
+    const float v4 = add_keeping_nan(a4, b4);
+    const float v5 = add_keeping_nan(a5, b5);
     put_float(rt, out, v0);
     put_float(rt, out + 0x14u, v5);
     put_float(rt, out + 4u, v1);

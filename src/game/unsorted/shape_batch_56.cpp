@@ -53,66 +53,45 @@ void func_08B4B3F4(Runtime &rt, AllegrexContext &ctx) {
     const float x2 = x + x;
     const float y2 = y + y;
     const float z2 = z + z;
-    const float xx = x * x2;
-    const float yy = y * y2;
-    const float zz = z * z2;
-    const float zw = x2 * w;
-    const float wy = w * y2;
-    const float xy = x2 * y;
-    const float wz = w * z2;
-    const float xz = x2 * z;
-    const float yz = y * z2;
+    const float xx = psp_mul(x, x2);
+    const float yy = psp_mul(y, y2);
+    const float zz = psp_mul(z, z2);
+    const float xw = psp_mul(x2, w);
+    const float wy = psp_mul(w, y2);
+    const float xy = psp_mul(x2, y);
+    const float wz = psp_mul(w, z2);
+    const float xz = psp_mul(x2, z);
+    const float yz = psp_mul(z, y2);
     const float one = std::bit_cast<float>(0x3F800000u);
-    const float a = one - xx;
-    const float b = one - yy;
-    const float c = one - zz;
-    const float m10 = xy + wy;
-    const float m21 = zw + yz;
     put_float(rt, out + 0x2Cu, ctx.fpr[14]);
-    put_float(rt, out + 0x0u, c - xx);
-    put_float(rt, out + 0x4u, xy - wy);
-    put_float(rt, out + 0x8u, xz + wz);
+    put_float(rt, out + 0x0u, one - yy - zz);
+    put_float(rt, out + 0x4u, xy - wz);
+    put_float(rt, out + 0x8u, xz + wy);
     put_float(rt, out + 0xCu, ctx.fpr[12]);
-    put_float(rt, out + 0x10u, m10);
-    put_float(rt, out + 0x14u, a - xx);
-    put_float(rt, out + 0x18u, xz - wz);
+    put_float(rt, out + 0x10u, xy + wz);
+    put_float(rt, out + 0x14u, one - zz - xx);
+    put_float(rt, out + 0x18u, yz - xw);
     put_float(rt, out + 0x1Cu, ctx.fpr[13]);
-    put_float(rt, out + 0x20u, c - yy);
-    put_float(rt, out + 0x24u, m21);
-    put_float(rt, out + 0x28u, b - yy);
-    ctx.gpr[2] = out;
+    put_float(rt, out + 0x20u, xz - wy);
+    put_float(rt, out + 0x24u, xw + yz);
+    put_float(rt, out + 0x28u, one - xx - yy);
 }
 
 // Clamps two floats to [c1, c2], scales by c3 and calls 0x08AE22E8 with the truncated values.
 void func_08AE24B0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     put(rt, frame.at(0x0u), ctx.gpr[31]);
-    const float low = float_at(rt, 0x08CB6114u);
-    const float high = float_at(rt, 0x08CB6118u);
+    const float highest = float_at(rt, 0x08CB6114u);
+    const float lowest = float_at(rt, 0x08CB6118u);
     const float scale = float_at(rt, 0x08CB611Cu);
-    float f12 = ctx.fpr[12];
-    float f13 = ctx.fpr[13];
-    if (f12 < low) {
-        f12 = low;
-    } else if (f12 < high) {
-        // keep
-    } else {
-        f12 = high;
-    }
-    if (f13 < low) {
-        f13 = low;
-    } else if (f13 < high) {
-        // keep
-    } else {
-        f13 = high;
-    }
-    const float scaled = f13 * scale;
-    const float scaled2 = f12 * scale;
-    const s32 a1 = trunc_w_s(scaled2);
-    const s32 a2 = trunc_w_s(scaled);
-    ctx.gpr[5] = static_cast<u32>(a1);
-    ctx.gpr[6] = static_cast<u32>(a2);
-    call(rt, ctx, 0x08AE22E8u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6]});
+    // A NaN fails the first comparison, so it becomes the highest value.
+    const auto clamped = [&](float value) {
+        if (!(value < highest)) return highest;
+        return value < lowest ? lowest : value;
+    };
+    const float second = psp_mul(clamped(ctx.fpr[13]), scale);
+    const float first = psp_mul(clamped(ctx.fpr[12]), scale);
+    call(rt, ctx, 0x08AE22E8u, {ctx.gpr[4], static_cast<u32>(trunc_w_s(first)), static_cast<u32>(trunc_w_s(second))});
     ctx.gpr[31] = word(rt, frame.at(0x0u));
 }
 

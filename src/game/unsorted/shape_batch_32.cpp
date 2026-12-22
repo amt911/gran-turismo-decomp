@@ -397,7 +397,7 @@ void func_088936E4(Runtime &rt, AllegrexContext &ctx) {
 void func_08896EE8(Runtime &rt, AllegrexContext &ctx) {
     const u32 inner = word(rt, ctx.gpr[4]);
     ctx.gpr[3] = inner;
-    const u32 swapped = 0x00000100u; // wsbw swaps the bytes of each half-word
+    const u32 swapped = __builtin_bswap32(1u);
     ctx.gpr[2] = swapped;
     put(rt, inner + 0x9Cu, swapped);
 }

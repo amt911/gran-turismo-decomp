@@ -303,9 +303,9 @@ void func_08ABD1B4([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
     const u32 self = ctx.gpr[4];
     put(rt, self, ctx.gpr[5]);
     put(rt, self + 0x4u, ctx.gpr[6]);
-    const u32 old = word(rt, 0x08D025BCu);
+    const u32 old = word(rt, 0x08CFFABCu);
     put(rt, self + 0x8u, old);
-    put(rt, 0x08D025BCu, self);
+    put(rt, 0x08CFFABCu, self);
     ctx.gpr[2] = old;
 }
 
@@ -314,9 +314,9 @@ void func_08ABD1D0([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
     const u32 self = ctx.gpr[4];
     put(rt, self, ctx.gpr[5]);
     put(rt, self + 0x4u, ctx.gpr[6]);
-    const u32 old = word(rt, 0x08D025B8u);
+    const u32 old = word(rt, 0x08CFFAB8u);
     put(rt, self + 0x8u, old);
-    put(rt, 0x08D025B8u, self);
+    put(rt, 0x08CFFAB8u, self);
     ctx.gpr[2] = old;
 }
 
@@ -325,9 +325,9 @@ void func_08ABD1EC([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
     const u32 self = ctx.gpr[4];
     put(rt, self, ctx.gpr[5]);
     put(rt, self + 0x4u, ctx.gpr[6]);
-    const u32 old = word(rt, 0x08D025B8u);
+    const u32 old = word(rt, 0x08CFFAB8u);
     put(rt, self + 0x8u, old);
-    put(rt, 0x08D025B8u, self);
+    put(rt, 0x08CFFAB8u, self);
     ctx.gpr[2] = old;
 }
 

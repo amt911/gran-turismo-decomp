@@ -34494,10 +34494,7 @@ void func_08B86708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     null_check(rt, ctx, held, 0x08C97BA4u);
     (void)gt::game::hot::call_indirect(rt, ctx, method_of(rt, held, 12u), {frame.at(4u), held});
     (void)call_guest(rt, ctx, 0x08B855E0u, {self + 20u, frame.at(4u)});
-    const std::uint32_t data = word(rt, frame.at(4u));
-    if (data - 12u == kEmptyStringRep) return;
-    if (static_cast<std::int32_t>(call_guest(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0)
-        (void)call_guest(rt, ctx, 0x08B8542Cu, {data - 12u, frame.at(0u)});  // the sink lies in this frame
+    release_string(rt, ctx, word(rt, frame.at(4u)));
 }
 
 // func_08AD0C10(this): under the lock +0x4, the eight slots +0x74.. are emptied, each object closed
