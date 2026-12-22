@@ -277,9 +277,13 @@ def call_sites(words: Sequence[int], address: int | None = None) -> list[tuple[i
 _START = re.compile(r"^void func_([0-9A-F]{8})\([^)]*\) \{(.*)$", re.MULTILINE)
 _CALL = re.compile(r"\b(\w+)\(rt, ctx, 0x([0-9A-Fa-f]{8})u?")
 _ANY_CALL = re.compile(r"\b(\w+)\(rt, ctx,")
-_ASSIGN = re.compile(r"(?:\bG|ctx\.gpr)\[(\d+)\]\s*=(?!=)")
+_ASSIGN = re.compile(r"(?:\bG|ctx\.gpr)\[(\d+)\]\s*(?:[-+*/%&|^]|<<|>>)?=(?!=)")
 _V1_READ = re.compile(r"(?:\bG|ctx\.gpr)\[3\](?!\s*=[^=])")
-_HELPER = re.compile(r"^\w+ (\w+)\(Runtime &rt, AllegrexContext &ctx, u32 target[^)]*\) \{\n(.*?)^\}",
+# The sources spell a helper's signature several ways: `Runtime` or `psprecomp::Runtime`, `u32` or `std::uint32_t`, `static` or
+# `inline` before it, on one line or two. A spelling missing here means that none of the calls through it are audited.
+_HEAD = r"^(?:static |inline )*[\w:<>]+ (\w+)\((?:psprecomp::)?Runtime &rt,\s+(?:psprecomp::)?AllegrexContext &ctx"
+_WORD = r"(?:u32|std::uint32_t)"
+_HELPER = re.compile(_HEAD + rf",\s+{_WORD} (?:target|address)[^)]*\) \{{\n(.*?)^\}}",
                      re.MULTILINE | re.DOTALL)
 
 
@@ -311,8 +315,7 @@ def _count(arguments: str | None) -> int:
 
 
 CALL_HELPERS = frozenset({"call", "call_guest", "callf", "call_g", "call_keep", "call_virtual", "call_void"})
-_ARG_HELPER = re.compile(r"^\w+ (\w+)\(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32>",
-                         re.MULTILINE)
+_ARG_HELPER = re.compile(_HEAD + rf",\s+{_WORD} \w+,\s+std::initializer_list<{_WORD}>", re.MULTILINE)
 
 
 def call_helpers(source: str) -> frozenset[str]:
@@ -349,7 +352,7 @@ def _argument_list(text: str, position: int) -> str | None:
     return None
 
 
-_LOCAL = re.compile(r"^(?:static |inline )*[\w:<>]+ (\w+)\(Runtime &rt, AllegrexContext &ctx((?:,[^)]*)?)\) \{", re.MULTILINE)
+_LOCAL = re.compile(_HEAD + r"((?:,[^)]*)?)\) \{", re.MULTILINE)
 _USE = re.compile(r"\b(\w+)\(rt, ctx\b")
 _LITERAL = re.compile(r"0x[0-9A-Fa-f]{1,8}u?")
 

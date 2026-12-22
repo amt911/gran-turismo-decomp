@@ -66,8 +66,8 @@ else
   case "$scope" in
     only*) groups="dealer,race save_garage,circuit,buy,options garage,challenge,dirt,manual,challenge2";;
     *) groups="dealer race save_garage circuit buy options garage challenge dirt manual challenge2"
-       [ -n "${GT_SYNTH_CPUS:-}" ] || [ "${GT_VERIFY_OVERLAP:-0}" = 1 ] || synth_cpus=0-$(($(nproc) - 1))
-       export GT_SYNTH_JOBS=${GT_SYNTH_JOBS:-$(nproc)};;
+       [ -n "${GT_SYNTH_CPUS:-}" ] || [ "${GT_VERIFY_OVERLAP:-0}" = 1 ] || synth_cpus=0-$(($(nproc --all) - 1))
+       export GT_SYNTH_JOBS=${GT_SYNTH_JOBS:-$(nproc --all)};;
   esac
   for group in ${GT_VERIFY_SYNTH_GROUPS:-$groups}; do
     t=v${tag}_${group%%,*}
