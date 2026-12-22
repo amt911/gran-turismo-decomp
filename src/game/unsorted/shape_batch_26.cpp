@@ -292,6 +292,112 @@ void func_08B04D98(Runtime &rt, AllegrexContext &ctx) {
     }
     gt::tail_call(ctx, 0x08B039F8u, {handle, chosen, 0x10u});
 }
+// func_08B04D98 with other constants:
+void func_08B05084(Runtime &rt, AllegrexContext &ctx) {
+    const u32 handle = ctx.gpr[4];
+    const u32 requested = ctx.gpr[5];
+    const u32 first = ctx.gpr[6] != 0u ? ctx.gpr[6] : 0x40u;
+    const u32 wanted = ctx.gpr[7];
+    u32 chosen = 0u;
+    {
+        const GuestFrame frame(ctx, 0x40u);
+        const u32 self = call(rt, ctx, 0x08B62344u, {0x120u});
+        u32 bytes = 0x100u;
+        u32 entries = 0x40u;
+        if (wanted != 0u) {
+            entries = wanted;
+            bytes = wanted << 2;
+        }
+        const auto half = [&](u32 offset) { rt.memory().store16(self + offset, 0xFFFFu); };
+        const auto set = [&](u32 offset, u32 value) { put(rt, self + offset, value); };
+        half(0xCu);
+        half(0x1Cu);
+        set(0x0u, 0u);
+        set(0x4u, 0u);
+        set(0x8u, 0u);
+        half(0xEu);
+        set(0x14u, self);
+        set(0x10u, 0u);
+        half(0x1Eu);
+        set(0x24u, self);
+        set(0x20u, 0u);
+        set(0x30u, 0u);
+        set(0x34u, 0u);
+        set(0x2Cu, 0u);
+        set(0x38u, 0u);
+        set(0x3Cu, 0u);
+        set(0x40u, 0u);
+        set(0x48u, 0u);
+        set(0x4Cu, 0u);
+        set(0x44u, 0u);
+        half(0x50u);
+        half(0x52u);
+        set(0x58u, self + 0x44u);
+        set(0x54u, 0u);
+        set(0x64u, 0u);
+        set(0x68u, 0u);
+        set(0x60u, 0u);
+        half(0x6Cu);
+        half(0x6Eu);
+        set(0x74u, self + 0x60u);
+        set(0x70u, 0u);
+        set(0x7Cu, 0u);
+        set(0x80u, 0u);
+        set(0x84u, 0u);
+        half(0x8Au);
+        set(0x90u, self + 0x7Cu);
+        half(0x9Au);
+        set(0x8Cu, 0u);
+        set(0xA0u, self + 0x7Cu);
+        half(0x88u);
+        set(0x9Cu, 0u);
+        half(0x98u);
+        set(0xA8u, 0u);
+        set(0xACu, 0u);
+        set(0xB0u, 0u);
+        call(rt, ctx, 0x08C4A6B0u, {self, first});
+        call(rt, ctx, 0x08C4A4ACu, {self + 0x2Cu, first});
+        call(rt, ctx, 0x08C4A3B8u, {self + 0xA8u, entries});
+        call(rt, ctx, 0x08C4A2C4u, {self + 0x38u, 2u});
+        call(rt, ctx, 0x08C4A8F8u, {self + 0x44u, 0x20u});
+        call(rt, ctx, 0x08C4A7CCu, {self + 0x60u, bytes});
+        call(rt, ctx, 0x08C4A594u, {self + 0x7Cu, first});
+        set(0xB4u, 0u);
+        set(0xB8u, 0xC11CCCCDu);
+        set(0xBCu, 0u);
+        set(0xC0u, 0u);
+        rt.memory().store8(self + 0xC4u, 0u);
+        set(0xC8u, 0u);
+        set(0xCCu, 0u);
+        set(0xD0u, 0u);
+        set(0xDCu, 0u);
+        set(0xD8u, 0u);
+        set(0xD4u, 0u);
+        set(0xE0u, 0u);
+        set(0xE8u, 0u);
+        set(0xE4u, 0u);
+        set(0xF4u, 0u);
+        set(0xECu, 0u);
+        set(0xF0u, 0u);
+        set(0x11Cu, 0x3F000000u);
+        set(0x108u, 5u);
+        set(0x10Cu, 0x37D1B717u);
+        set(0x110u, 0x3A9FB50Fu);
+        set(0x118u, 0x3DCCCCCDu);
+        set(0xF8u, 0u);
+        set(0x114u, 0x3DCCCCCDu);
+        put(rt, handle, self);
+        if (rt.memory().load8(0x08D77330u) == 0u) {
+            if (call(rt, ctx, 0x08B6441Cu, {0x08D77330u}) != 0u) {
+                put(rt, 0x08D77338u, 0x08CD79B0u);
+                call(rt, ctx, 0x08B64494u, {0x08D77330u});
+            }
+        }
+        put(rt, handle + 4u, 0x08D77338u);
+        chosen = requested != 0u ? requested : 0x60u;
+    }
+    gt::tail_call(ctx, 0x08B039F8u, {handle, chosen, 0x10u});
+}
 
 // Formats `count`'s time-like object into the string at `out` from three named parts of a source object.
 void func_08818C38(Runtime &rt, AllegrexContext &ctx) {
@@ -687,6 +793,7 @@ void func_088ABD7C(Runtime &rt, AllegrexContext &ctx) {
 SHAPE26(0x08A22E38u, func_08A22E38, Void);
 SHAPE26(0x08C561C8u, func_08C561C8, Word);
 SHAPE26(0x08B04D98u, func_08B04D98, Word);
+SHAPE26(0x08B05084u, func_08B05084, Word);
 SHAPE26(0x08818C38u, func_08818C38, Void);
 SHAPE26(0x08836544u, func_08836544, Void);
 SHAPE26(0x08AEBD10u, func_08AEBD10, Word);
