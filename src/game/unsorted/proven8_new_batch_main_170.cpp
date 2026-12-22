@@ -139,6 +139,13 @@ void store_vtable_then_jump(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 t
 void func_08B1C3E4(Runtime &, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B1C590u, {0x08D68A50u, ctx.gpr[5], ctx.gpr[4], ctx.gpr[5]});
 }
+// func_08B1C3E4 with other constants:
+void func_08AB95FC(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B1C590u, {0x08CFF9F0u, ctx.gpr[5], ctx.gpr[4], ctx.gpr[5]});
+}
+void func_08B1C360(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B1C590u, {0x08D68A30u, ctx.gpr[5], ctx.gpr[4], ctx.gpr[5]});
+}
 
 // 0x08B1C47C: 0x08B1C590(0x08D68A70, a1, -5, -1) — only the first argument is built here.
 
@@ -180,4 +187,6 @@ void func_08C798E8(Runtime &rt, AllegrexContext &ctx) { adjust_and_jump(rt, ctx,
 
 #define NEW_MAIN170(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_170_p8::name, gt::ReturnKind::kind)
 NEW_MAIN170(0x08B1C3E4u, func_08B1C3E4, Word);
+NEW_MAIN170(0x08AB95FCu, func_08AB95FC, Word);
+NEW_MAIN170(0x08B1C360u, func_08B1C360, Word);
 NEW_MAIN170(0x08C798E8u, func_08C798E8, Word);

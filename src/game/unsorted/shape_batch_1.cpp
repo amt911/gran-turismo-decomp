@@ -80,6 +80,10 @@ void func_08AC142C(Runtime &rt, AllegrexContext &ctx) {
 void func_08C4F07C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load16(ctx.gpr[4] + 0x8u);
 }
+// func_08C4F07C with other constants:
+void func_08AAFD14(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = rt.memory().load16(ctx.gpr[4] + 0x14u);
+}
 void func_08C4F08C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load16(ctx.gpr[4] + 0xAu);
 }
@@ -87,6 +91,10 @@ void func_08C4F08C(Runtime &rt, AllegrexContext &ctx) {
 // The word at +0x50 of the second argument.
 void func_08B1284C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, ctx.gpr[5] + 0x50u);
+}
+// func_08B1284C with other constants:
+void func_08C5B99C(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = word(rt, ctx.gpr[5] + 0x0u);
 }
 // func_08B1284C with other constants:
 void func_08B1681C(Runtime &rt, AllegrexContext &ctx) {
@@ -1798,6 +1806,27 @@ void func_08808E54(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08808D54u, {});
 }
 // func_08808E54 with other constants:
+void func_08A2E020(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = 0x08CE0000u;
+    ctx.gpr[4] = word(rt, 0x08CF6648u);
+    gt::tail_call(ctx, 0x08B09518u, {});
+}
+void func_08ABD180(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = 0x08CE0000u;
+    ctx.gpr[4] = word(rt, 0x08CFFABCu);
+    gt::tail_call(ctx, 0x08ABD144u, {});
+}
+void func_08ABD18C(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = 0x08CE0000u;
+    ctx.gpr[4] = word(rt, 0x08CFFAB8u);
+    gt::tail_call(ctx, 0x08ABD144u, {});
+}
+void func_08B785B0(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = 0x08CE0000u;
+    ctx.gpr[4] = word(rt, 0x08CE0E60u);
+    gt::tail_call(ctx, 0x08B785A4u, {});
+}
+// func_08808E54 with other constants:
 void func_0880A240(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CE0000u;
     ctx.gpr[4] = word(rt, 0x08CE2940u);
@@ -2824,6 +2853,10 @@ void func_08835150(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load8(ctx.gpr[4] + 0x81u) ^ 0x1u;
 }
 // func_08835150 with other constants:
+void func_088FE2E0(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = rt.memory().load8(ctx.gpr[4] + 0x9u) ^ 0x1u;
+}
+// func_08835150 with other constants:
 void func_08BE4F44(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load8(ctx.gpr[4] + 0x98u) ^ 0x1u;
 }
@@ -2905,6 +2938,12 @@ void func_08876B68(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[6] = 0x0u;
     ctx.gpr[7] = 0x1u;
     gt::tail_call(ctx, 0x08876188u, {});
+}
+// func_08876B68 with other constants:
+void func_08B77C08(Runtime &, AllegrexContext &ctx) {
+    ctx.gpr[6] = 0x0u;
+    ctx.gpr[7] = 0xAu;
+    gt::tail_call(ctx, 0x08B7DD9Cu, {});
 }
 
 // Copies the word at +0x16C of the source to the destination.
@@ -3215,6 +3254,12 @@ void func_08B17444(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B173ECu, {});
 }
 // func_08B17444 with other constants:
+void func_08977E70(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = 0x1u;
+    rt.memory().store8(ctx.gpr[4] + 0x88u, 0x1u);
+    gt::tail_call(ctx, 0x08977E1Cu, {});
+}
+// func_08B17444 with other constants:
 void func_08B174C8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x1u;
     rt.memory().store8(ctx.gpr[4] + 0x19DCu, 0x1u);
@@ -3291,6 +3336,11 @@ void func_08BA4C90(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x1u;
     ctx.gpr[3] = 0x0u;
 }
+// func_08BA4C90 with other constants:
+void func_08ACCC74(Runtime &, AllegrexContext &ctx) {
+    ctx.gpr[2] = 0x1u;
+    ctx.gpr[3] = 0x0u;
+}
 
 // Clears the words the second and third arguments point at.
 void func_08BADF84(Runtime &rt, AllegrexContext &ctx) {
@@ -3347,8 +3397,10 @@ SHAPE1(0x08AAFD54u, func_08AAFD54, Word);
 SHAPE1(0x08AAFD5Cu, func_08AAFD5C, Word);
 SHAPE1(0x08AC142Cu, func_08AC142C, Word);
 SHAPE1(0x08C4F07Cu, func_08C4F07C, Word);
+SHAPE1(0x08AAFD14u, func_08AAFD14, Word);
 SHAPE1(0x08C4F08Cu, func_08C4F08C, Word);
 SHAPE1(0x08B1284Cu, func_08B1284C, Word);
+SHAPE1(0x08C5B99Cu, func_08C5B99C, Word);
 SHAPE1(0x08B1681Cu, func_08B1681C, Word);
 SHAPE1(0x08B4880Cu, func_08B4880C, Word);
 SHAPE1(0x08B48840u, func_08B48840, Word);
@@ -3690,6 +3742,10 @@ SHAPE1(0x08B520E0u, func_08B520E0, Word);
 SHAPE1(0x08B53838u, func_08B53838, Word);
 SHAPE1(0x08B6055Cu, func_08B6055C, Word);
 SHAPE1(0x08808E54u, func_08808E54, Word);
+SHAPE1(0x08A2E020u, func_08A2E020, Word);
+SHAPE1(0x08ABD180u, func_08ABD180, Word);
+SHAPE1(0x08ABD18Cu, func_08ABD18C, Word);
+SHAPE1(0x08B785B0u, func_08B785B0, Word);
 SHAPE1(0x0880A240u, func_0880A240, Word);
 SHAPE1(0x0880AA04u, func_0880AA04, Word);
 SHAPE1(0x0880B0ECu, func_0880B0EC, Word);
@@ -3895,6 +3951,7 @@ SHAPE1(0x08AB4FE0u, func_08AB4FE0, Word);
 SHAPE1(0x08AB5E44u, func_08AB5E44, Word);
 SHAPE1(0x08AB6958u, func_08AB6958, Word);
 SHAPE1(0x08835150u, func_08835150, Word);
+SHAPE1(0x088FE2E0u, func_088FE2E0, Word);
 SHAPE1(0x08BE4F44u, func_08BE4F44, Word);
 SHAPE1(0x08BE52F0u, func_08BE52F0, Word);
 SHAPE1(0x0883515Cu, func_0883515C, Void);
@@ -3913,6 +3970,7 @@ SHAPE1(0x08837120u, func_08837120, Word);
 SHAPE1(0x0885F430u, func_0885F430, Word);
 SHAPE1(0x08876B50u, func_08876B50, Word);
 SHAPE1(0x08876B68u, func_08876B68, Word);
+SHAPE1(0x08B77C08u, func_08B77C08, Word);
 SHAPE1(0x08884B80u, func_08884B80, Word);
 SHAPE1(0x08899680u, func_08899680, Word);
 SHAPE1(0x0889A0F4u, func_0889A0F4, Word);
@@ -3968,6 +4026,7 @@ SHAPE1(0x08B10918u, func_08B10918, Word);
 SHAPE1(0x08B10924u, func_08B10924, Word);
 SHAPE1(0x08B10930u, func_08B10930, Word);
 SHAPE1(0x08B17444u, func_08B17444, Word);
+SHAPE1(0x08977E70u, func_08977E70, Word);
 SHAPE1(0x08B174C8u, func_08B174C8, Word);
 SHAPE1(0x08B6467Cu, func_08B6467C, Word);
 SHAPE1(0x08B9B4F4u, func_08B9B4F4, Word);
@@ -3981,6 +4040,7 @@ SHAPE1(0x08BBC308u, func_08BBC308, Word);
 SHAPE1(0x08B9B690u, func_08B9B690, Float);
 SHAPE1(0x08BB9444u, func_08BB9444, Float);
 SHAPE1(0x08BA4C90u, func_08BA4C90, DoubleWord);
+SHAPE1(0x08ACCC74u, func_08ACCC74, DoubleWord);
 SHAPE1(0x08BADF84u, func_08BADF84, Void);
 SHAPE1(0x08BB1B40u, func_08BB1B40, Word);
 SHAPE1(0x08BB9064u, func_08BB9064, Word);

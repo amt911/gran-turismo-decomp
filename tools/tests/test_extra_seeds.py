@@ -115,6 +115,20 @@ def test_select_phase_b_still_refuses_a_branch_from_a_later_function_into_the_mi
     assert BASE + 0x40 in seeds
 
 
+def test_select_phase_c_takes_the_functions_tools_function_list_found():
+    """No reference and no prologue, but the walk of the code before it proves where it starts (config/function_list.txt)."""
+    words, funcs = lay([PROLOGUE] + RET + [NOP] * 5,                 # emitted
+                       [0x24020001] + RET + [NOP] * 5,                # 0x20 dead, listed: accepted
+                       [0x24020002] + RET + [NOP] * 5,                # 0x40 dead, only Ghidra's guess: rejected
+                       [0x24020003, NOP] + RET + [NOP] * 4,           # 0x60 dead, listed, entered by the branch below: rejected
+                       [PROLOGUE] + RET + [NOP] * 5)                  # 0x80 dead, prologue: phase B's
+    words[2] = 0x10000000 | (((BASE + 0x64) - (BASE + 8) - 4) >> 2 & 0xFFFF)
+    listed = {BASE + 0x20, BASE + 0x60, BASE + 0x80}
+    seeds, rejected = select(words, BASE, funcs, emitted={BASE}, elf_words=[], phase="C", listed=listed)
+    assert seeds == [BASE + 0x20]
+    assert rejected == {BASE + 0x40: REASON_NO_EVIDENCE, BASE + 0x60: "entered-by-branch"}
+
+
 def test_write_seeds_and_read_seed_file_round_trip_elf_vaddrs(tmp_path: Path):
     write_seeds(tmp_path / "c" / "s.txt", [0x20, 0x10, 0x20])
     assert (tmp_path / "c" / "s.txt").read_text().splitlines()[-2:] == ["0x00000010", "0x00000020"]
@@ -191,7 +205,7 @@ def test_sabotage_a_seed_inside_an_existing_function_is_a_split(tmp_path: Path):
 
 def test_select_rejects_an_unknown_phase():
     with pytest.raises(ValueError):
-        select([], BASE, {}, set(), [], "C")
+        select([], BASE, {}, set(), [], "D")
 
 
 def test_effective_sizes_cut_an_overlapping_thunk_at_its_jump():

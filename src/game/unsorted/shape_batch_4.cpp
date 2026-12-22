@@ -306,6 +306,19 @@ void func_08B6278C([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = right;
 }
 // func_08B6278C with other constants:
+void func_08C73730([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
+    const u32 left = word(rt, ctx.gpr[4] + 0x0u);
+    const u32 right = word(rt, ctx.gpr[5] + 0x0u);
+    ctx.gpr[2] = left == right ? 1u : 0u;
+    ctx.gpr[3] = right;
+}
+void func_08C73744([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
+    const u32 left = word(rt, ctx.gpr[4] + 0x0u);
+    const u32 right = word(rt, ctx.gpr[5] + 0x0u);
+    ctx.gpr[2] = left == right ? 1u : 0u;
+    ctx.gpr[3] = right;
+}
+// func_08B6278C with other constants:
 void func_08C4F068([[maybe_unused]] Runtime &rt, AllegrexContext &ctx) {
     const u32 left = word(rt, ctx.gpr[4] + 0x8u);
     const u32 right = word(rt, ctx.gpr[5] + 0x8u);
@@ -709,6 +722,8 @@ SHAPE4(0x08B507E8u, func_08B507E8, Float);
 SHAPE4(0x08B5A330u, func_08B5A330, Word);
 SHAPE4(0x08B62778u, func_08B62778, Word);
 SHAPE4(0x08B6278Cu, func_08B6278C, Word);
+SHAPE4(0x08C73730u, func_08C73730, Word);
+SHAPE4(0x08C73744u, func_08C73744, Word);
 SHAPE4(0x08C4F068u, func_08C4F068, Word);
 SHAPE4(0x08B88710u, func_08B88710, Word);
 SHAPE4(0x08BE5768u, func_08BE5768, Word);

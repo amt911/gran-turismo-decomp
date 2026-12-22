@@ -180,6 +180,11 @@ void func_08895F44(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = word(rt, ctx.gpr[4] + 0x68u);
     ctx.gpr[2] = value == ctx.gpr[5] ? 1u : 0u;
 }
+// func_08895F44 with other constants:
+void func_08AD406C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 value = word(rt, ctx.gpr[4] + 0x14u);
+    ctx.gpr[2] = value == ctx.gpr[5] ? 1u : 0u;
+}
 
 // The member at a0+0x3698, or null when its word at +8 is zero.
 void func_0889DD7C(Runtime &rt, AllegrexContext &ctx) {
@@ -381,12 +386,23 @@ void func_088A8FD0(Runtime &rt, AllegrexContext &ctx) {
     const u32 element = ctx.gpr[4] + (ctx.gpr[5] << 2u);
     ctx.fpr[0] = float_at(rt, element + 0x20u);
 }
+// func_088A8FD0 with other constants:
+void func_0887C038(Runtime &rt, AllegrexContext &ctx) {
+    const u32 element = ctx.gpr[4] + (ctx.gpr[5] << 2u);
+    ctx.fpr[0] = float_at(rt, element + 0x0u);
+}
 
 // Follows a0+4, then +0x618, and reads +0x230.
 void func_088CE8A4(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = word(rt, ctx.gpr[4] + 0x4u);
     const u32 second = word(rt, first + 0x618u);
     ctx.gpr[2] = word(rt, second + 0x230u);
+}
+// func_088CE8A4 with other constants:
+void func_08A75A44(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = word(rt, ctx.gpr[4] + 0x4u);
+    const u32 second = word(rt, first + 0xFFFFFFFCu);
+    ctx.gpr[2] = word(rt, second + 0x4u);
 }
 // func_088CE8A4 with other constants:
 void func_08B64178(Runtime &rt, AllegrexContext &ctx) {
@@ -944,6 +960,7 @@ SHAPE2(0x08C1FB04u, func_08C1FB04, Word);
 SHAPE2(0x08861528u, func_08861528, Word);
 SHAPE2(0x088627E4u, func_088627E4, Word);
 SHAPE2(0x08895F44u, func_08895F44, Word);
+SHAPE2(0x08AD406Cu, func_08AD406C, Word);
 SHAPE2(0x0889DD7Cu, func_0889DD7C, Word);
 SHAPE2(0x0889DDA4u, func_0889DDA4, Word);
 SHAPE2(0x0889FD38u, func_0889FD38, Word);
@@ -974,7 +991,9 @@ SHAPE2(0x088A03D8u, func_088A03D8, Word);
 SHAPE2(0x088A03F4u, func_088A03F4, Word);
 SHAPE2(0x088A3DFCu, func_088A3DFC, Word);
 SHAPE2(0x088A8FD0u, func_088A8FD0, Float);
+SHAPE2(0x0887C038u, func_0887C038, Float);
 SHAPE2(0x088CE8A4u, func_088CE8A4, Word);
+SHAPE2(0x08A75A44u, func_08A75A44, Word);
 SHAPE2(0x08B64178u, func_08B64178, Word);
 SHAPE2(0x088EB1F8u, func_088EB1F8, Word);
 SHAPE2(0x088EB208u, func_088EB208, Word);

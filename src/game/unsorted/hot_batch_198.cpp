@@ -938,6 +938,8 @@ void func_0897999C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the object at +0x20; a non-zero object is released by 0x08A5BA08(object, a1). 0x08A76AA0(self+0x24, a1) and
 // 0x08A983E8(self+0x28, t0) follow, then a tail jump to 0x0899C2CC with a0 = self and a1 = a3.
 void func_0899C6E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[7]; G[18] = G[8]; G[17] = G[4]; G[16] = G[6]; call_here(rt, ctx, 0x089B9EA4u); G[2] = 0x08CBCAB0u; G[4] = G[16]; put(rt, G[17], G[2]); put(rt, G[17] + 0x20u, G[16]); if (G[16] != 0u) call_here(rt, ctx, 0x08A5BA08u); G[4] = G[17] + 0x24u; call_here(rt, ctx, 0x08A76AA0u); G[5] = G[18]; G[4] = G[17] + 0x28u; call_here(rt, ctx, 0x08A983E8u); G[4] = G[17]; G[5] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x0899C2CCu); }
+// func_0899C6E0 with other constants:
+void func_0899C65C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[7]; G[18] = G[8]; G[17] = G[4]; G[16] = G[6]; call_here(rt, ctx, 0x089B9EA4u); G[2] = 0x08CBCAB0u; G[4] = G[16]; put(rt, G[17], G[2]); put(rt, G[17] + 0x20u, G[16]); if (G[16] != 0u) call_here(rt, ctx, 0x08A5BA08u); G[4] = G[17] + 0x24u; call_here(rt, ctx, 0x08A76AA0u); G[5] = G[18]; G[4] = G[17] + 0x28u; call_here(rt, ctx, 0x08A983E8u); G[4] = G[17]; G[5] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x0899C2CCu); }
 // a0 = self: the vtable 0x08CCB3F0 at +0 and 0x08CCB5DC at +0x38 are set; 0x08BE5C0C(word(self+0xA8), word(self+0xAC), frame)
 // runs first. The range [word(self+0xA8), word(self+0xAC)) is rounded down to whole 8-byte steps (count = (end - begin) >> 3, times 8)
 // and, when begin is set, 0x08A5BC54(begin, count, 4) runs; then 0x089D8D30(self, count, 4).
@@ -2645,6 +2647,7 @@ HOT198(0x08932C5Cu, func_08932C5C, Word);
 HOT198(0x0894D63Cu, func_0894D63C, Word);
 HOT198(0x0897999Cu, func_0897999C, Word);
 HOT198(0x0899C6E0u, func_0899C6E0, Word);
+HOT198(0x0899C65Cu, func_0899C65C, Word);
 // HOT198(0x089A1214u, func_089A1214, Word);  // no comparable synthetic case yet
 HOT198(0x089A32C4u, func_089A32C4, Word);
 // HOT198(0x089A3FECu, func_089A3FEC, Word);  // no comparable synthetic case yet

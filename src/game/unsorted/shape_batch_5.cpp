@@ -284,6 +284,15 @@ void func_08AB9688(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x4u, second);
     gt::tail_call(ctx, 0x08C3C040u, {self + 0x8u, self});
 }
+// func_08AB9688 with other constants:
+void func_08AB9A5C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 second = ctx.gpr[6];
+    ctx.gpr[2] = self;
+    put(rt, self, ctx.gpr[5]);
+    put(rt, self + 0x4u, second);
+    gt::tail_call(ctx, 0x08C3C040u, {self + 0x8u, self});
+}
 
 // Virtual call: the float moves to the second float argument, the first is 0, the flag is cut to a byte.
 void func_08ABA600(Runtime &rt, AllegrexContext &ctx) {
@@ -389,6 +398,12 @@ void func_08AF4918(Runtime &rt, AllegrexContext &ctx) {
 
 // Sets one global flag byte and clears the one before it.
 void func_08B1C8D4(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = 1u;
+    rt.memory().store8(0x08D68A91u, 1u);
+    rt.memory().store8(0x08D68A90u, 0u);
+}
+// func_08B1C8D4 with other constants:
+void func_08B1C8BC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
     rt.memory().store8(0x08D68A91u, 1u);
     rt.memory().store8(0x08D68A90u, 0u);
@@ -734,6 +749,7 @@ SHAPE5(0x08A6AD64u, func_08A6AD64, Word);
 SHAPE5(0x08A6BFE4u, func_08A6BFE4, Word);
 SHAPE5(0x08AA0D94u, func_08AA0D94, Word);
 SHAPE5(0x08AB9688u, func_08AB9688, Word);
+SHAPE5(0x08AB9A5Cu, func_08AB9A5C, Word);
 SHAPE5(0x08ABA600u, func_08ABA600, Word);
 SHAPE5(0x08ABA618u, func_08ABA618, Word);
 SHAPE5(0x08ABAC10u, func_08ABAC10, Word);
@@ -749,6 +765,7 @@ SHAPE5(0x08AD6068u, func_08AD6068, Word);
 SHAPE5(0x08AE30A8u, func_08AE30A8, Word);
 SHAPE5(0x08AF4918u, func_08AF4918, Float);
 SHAPE5(0x08B1C8D4u, func_08B1C8D4, Word);
+SHAPE5(0x08B1C8BCu, func_08B1C8BC, Word);
 SHAPE5(0x08B32A3Cu, func_08B32A3C, Word);
 SHAPE5(0x08B32A54u, func_08B32A54, Word);
 SHAPE5(0x08B876C8u, func_08B876C8, Word);

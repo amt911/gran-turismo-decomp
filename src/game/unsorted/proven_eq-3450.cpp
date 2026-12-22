@@ -133,12 +133,17 @@ void func_08A317C8(Runtime &rt, AllegrexContext &ctx) { forward_after_call(rt, c
 
 // 0x0890B158: release the member at +4 (no first call).
 void func_0890B158(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, false, 0u); }
+// func_0890B158 with other constants:
+void func_088D5CAC(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, false, 0u); }
+void func_08ACB004(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, false, 0u); }
 
 // 0x08AC32C4: release the member at +4 (no first call).
 void func_08AC32C4(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, false, 0u); }
 
 // 0x08ACC13C: jal 0x08ACC0EC(this), then release the member at +4.
 void func_08ACC13C(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, true, 0x08ACC0ECu); }
+// func_08ACC13C with other constants:
+void func_08ACB5BC(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, true, 0x08ACB4F8u); }
 
 // 0x08ACC9D0: jal 0x08ACC6B4(this), then release the member at +4.
 void func_08ACC9D0(Runtime &rt, AllegrexContext &ctx) { release_member(rt, ctx, true, 0x08ACC6B4u); }
@@ -274,6 +279,8 @@ NEWM(0x08A94FACu, func_08A94FAC, Word);
 NEWM(0x08A377BCu, func_08A377BC, Word);
 NEWM(0x08A317C8u, func_08A317C8, Word);
 NEWM(0x0890B158u, func_0890B158, Word);
+NEWM(0x088D5CACu, func_088D5CAC, Word);
+NEWM(0x08ACB004u, func_08ACB004, Word);
 NEWM(0x08AC32C4u, func_08AC32C4, Word);
 NEWM(0x08A97484u, func_08A97484, Word);
 NEWM(0x08A5F4C0u, func_08A5F4C0, Word);
@@ -283,6 +290,7 @@ NEWM(0x08985EE8u, func_08985EE8, Word);
 NEWM(0x08B8FF64u, func_08B8FF64, Word);
 NEWM(0x08B468BCu, func_08B468BC, Word);
 NEWM(0x08ACC13Cu, func_08ACC13C, Word);
+NEWM(0x08ACB5BCu, func_08ACB5BC, Word);
 NEWM(0x08ACC9D0u, func_08ACC9D0, Word);
 NEWM(0x08AC1264u, func_08AC1264, Word);
 NEWM(0x08AC12E4u, func_08AC12E4, Word);

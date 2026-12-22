@@ -443,6 +443,9 @@ void func_0887CAF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { wr
 void func_08AF4458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter(rt, ctx, 0x00000004u); }
 // func_08AF4458 with other constants:
 void func_0891A558(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter(rt, ctx, 0x000000A8u); }
+// func_0891A558 with other constants:
+void func_088A3B84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter(rt, ctx, 0x0000003Cu); }
+void func_0891A548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter(rt, ctx, 0x00000080u); }
 void func_08988F3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter(rt, ctx, 0x00000138u); }
 void func_08AC328C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter(rt, ctx, 0x00000010u); }
 void func_08AD1C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_setter(rt, ctx, 0x00000074u); }
@@ -681,6 +684,8 @@ HOT78(0x0887CAC8u, func_0887CAC8, Word);
 HOT78(0x0887CAF0u, func_0887CAF0, Word);
 HOT78(0x08AF4458u, func_08AF4458, Word);
 HOT78(0x0891A558u, func_0891A558, Word);
+HOT78(0x088A3B84u, func_088A3B84, Word);
+HOT78(0x0891A548u, func_0891A548, Word);
 HOT78(0x08988F3Cu, func_08988F3C, Word);
 HOT78(0x08AC328Cu, func_08AC328C, Word);
 HOT78(0x08AD1C14u, func_08AD1C14, Word);

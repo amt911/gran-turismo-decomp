@@ -116,6 +116,8 @@ void func_08C5A5F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 
 // Batch 150 rows (tools.family_rows).
 void func_08951904(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 2u); }
+// func_08951904 with other constants:
+void func_08AF8850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 32u); }
 void func_08A72E44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 20u); }
 void func_08AAFD04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 20u); }
 void func_08C46DA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_half(rt, ctx, 238u); }
@@ -160,6 +162,7 @@ HOT150(0x08B4C8E4u, func_08B4C8E4, Word);
 HOT150(0x08A17C80u, func_08A17C80, Word);
 HOT150(0x08C5A5F4u, func_08C5A5F4, Word);
 HOT150(0x08951904u, func_08951904, Word);
+HOT150(0x08AF8850u, func_08AF8850, Word);
 HOT150(0x08A72E44u, func_08A72E44, Word);
 HOT150(0x08AAFD04u, func_08AAFD04, Word);
 HOT150(0x08C46DA4u, func_08C46DA4, Word);

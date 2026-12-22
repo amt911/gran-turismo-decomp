@@ -1602,6 +1602,21 @@ void func_08B1BB00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x14u, 0u);
     ctx.gpr[2] = 2u;
 }
+// func_08B1BB00 with other constants:
+void func_08B1BABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    put(rt, self + 0x48u, 0x411Au);
+    put(rt, self + 0x4Cu, 0u);
+    put(rt, self + 0x40u, 0u);
+    put(rt, self + 0x44u, 0u);
+    put(rt, self, 2u);
+    put(rt, self + 0xCu, 1u);
+    put(rt, self + 4u, 1u);
+    put(rt, self + 8u, 0u);
+    put(rt, self + 0x10u, 0u);
+    put(rt, self + 0x14u, 0u);
+    ctx.gpr[2] = 2u;
+}
 // Installs the vtable, calls 0x08B1C68C with the second argument and a2 = a3 = -1, calls 0x08B34DA0 on +0x4, then
 // tail-calls 0x08B64654 with the object.
 void func_08B1C764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2701,6 +2716,7 @@ HOT182(0x08B106ACu, func_08B106AC, Word);
 HOT182(0x08B17CBCu, func_08B17CBC, Word);
 HOT182(0x08B19F60u, func_08B19F60, Word);
 HOT182(0x08B1BB00u, func_08B1BB00, Word);
+HOT182(0x08B1BABCu, func_08B1BABC, Word);
 HOT182(0x08B1C764u, func_08B1C764, Word);
 HOT182(0x08B22AF0u, func_08B22AF0, Word);
 // HOT182(0x08B32350u, func_08B32350, Word);  // no comparable synthetic case yet

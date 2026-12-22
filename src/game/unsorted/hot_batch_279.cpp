@@ -280,6 +280,61 @@ void func_08893054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x845Cu, 0u);
     ctx.gpr[2] = self + 0x10000u;
 }
+// func_08893054 with other constants:
+void func_08893884(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
+    store8(self + 2u, 2u);
+    store8(self + 3u, 1u);
+    store8(self + 0u, 0u);
+    store8(self + 1u, 1u);
+    ctx.gpr[4] = self + 4u;
+    call_here(rt, ctx, 0x08B28DCCu);
+    put(rt, self + 0x30u, 0u);
+    put(rt, self + 0x34u, 0u);
+
+    u32 round = self + 0x38u;
+    for (u32 n = 4u; n != 0u; --n) {
+        u32 record = round;
+        for (u32 k = 3u; k != 0u; --k) {
+            ctx.gpr[4] = record;
+            call_here(rt, ctx, 0x08893AC8u);
+            record += 0x14Cu;
+        }
+        ctx.gpr[4] = round;
+        ctx.gpr[5] = 0u;
+        ctx.gpr[6] = 0x14Cu;
+        call_here(rt, ctx, 0x08B36018u);
+        ctx.gpr[4] = round + 0x14Cu;
+        ctx.gpr[5] = 0u;
+        ctx.gpr[6] = 0x14Cu;
+        call_here(rt, ctx, 0x08B36018u);
+        ctx.gpr[4] = round + 0x298u;
+        ctx.gpr[5] = 0u;
+        ctx.gpr[6] = 0x14Cu;
+        call_here(rt, ctx, 0x08B36018u);
+        round += 0x3E8u;
+    }
+
+    u32 cursor = self + 0xFD8u;
+    u32 left = 2u;
+    do {
+        ctx.gpr[4] = cursor;
+        call_here(rt, ctx, 0x08892BA4u);
+        left -= 1u;
+        cursor += 0x26D0u;
+    } while (left != 0xFFFFFFFFu);
+
+    put(rt, self + 0x8460u, 0u);
+    store8(self + 0x8448u, 0u);
+    put(rt, self + 0x844Cu, 0u);
+    put(rt, self + 0x8450u, 0u);
+    put(rt, self + 0x8454u, 0u);
+    put(rt, self + 0x8458u, 0u);
+    put(rt, self + 0x845Cu, 0u);
+    ctx.gpr[2] = self + 0x10000u;
+}
 // 0x088A386C (a0 = the object, a1 = a flag, a2 = a value passed on as a3): when the flag is set, the object's sub-object at +0x18 gives
 // four floats (0x08955260, 0x0895526C, 0x08955284 and 0x08955284 after a first call to 0x08955290) that form the vector f12-f15 of a call to
 // 0x088AAAE0 on +0x270 with a stack buffer; then 0x088A8420 on +0x318, and 0x088A7C14 on +0x318 with the flag and the result of 0x088AA758
@@ -704,6 +759,7 @@ HOT279(0x08C49038u, func_08C49038, Word);
 HOT279(0x08884314u, func_08884314, Word);
 // HOT279(0x08890D80u, func_08890D80, Word);  // no comparable synthetic case yet
 HOT279(0x08893054u, func_08893054, Word);
+HOT279(0x08893884u, func_08893884, Word);
 HOT279(0x088A386Cu, func_088A386C, Word);
 HOT279(0x08952A5Cu, func_08952A5C, Word);
 HOT279(0x0899D908u, func_0899D908, Word);

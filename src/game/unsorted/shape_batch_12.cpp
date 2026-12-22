@@ -359,6 +359,25 @@ void func_088B2994(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = element;
 }
 // func_088B2994 with other constants:
+void func_088B292C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    const u32 negated_words = ~index >> 5;
+    u32 entry = word(rt, self + 0x2F0u);
+    u32 shift;
+    if (static_cast<s32>(index) < 0) {
+        entry = entry - (negated_words << 2) - 0x4u;
+        shift = (negated_words << 5) + 0x20u;
+    } else {
+        entry += (index >> 5) << 2;
+        shift = index & 0x1Fu;
+    }
+    const u32 present = word(rt, entry) & (1u << (shift & 31u));
+    u32 element = 0u;
+    if (present != 0u) element = word(rt, self + 0x2DCu) + (index << 10);
+    ctx.gpr[2] = element;
+}
+// func_088B2994 with other constants:
 void func_088B2BD0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 index = ctx.gpr[5];
@@ -1337,6 +1356,7 @@ SHAPE12(0x08AE6EF4u, func_08AE6EF4, Word);
 SHAPE12(0x08B54F54u, func_08B54F54, Word);
 SHAPE12(0x08894708u, func_08894708, Word);
 SHAPE12(0x088B2994u, func_088B2994, Word);
+SHAPE12(0x088B292Cu, func_088B292C, Word);
 SHAPE12(0x088B2BD0u, func_088B2BD0, Word);
 SHAPE12(0x088EBB90u, func_088EBB90, Word);
 SHAPE12(0x0897E52Cu, func_0897E52C, Word);

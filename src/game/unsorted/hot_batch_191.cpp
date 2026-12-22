@@ -682,6 +682,8 @@ void store_byte_under_lock(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 }
 // 0x08B08D84: store_byte_under_lock at +0x8.
 void func_08B08D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_byte_under_lock(rt, ctx, 0x8u); }
+// func_08B08D84 with other constants:
+void func_08B09110(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_byte_under_lock(rt, ctx, 0xAu); }
 // 0x08B08EB4: store_byte_under_lock at +0x9.
 void func_08B08EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_byte_under_lock(rt, ctx, 0x9u); }
 
@@ -2482,6 +2484,7 @@ HOT191(0x08C40D84u, func_08C40D84, Word);
 // HOT191(0x08B89238u, func_08B89238, Word);  // no comparable synthetic case yet
 HOT191(0x08C0D9E0u, func_08C0D9E0, Word);
 HOT191(0x08B08D84u, func_08B08D84, Word);
+HOT191(0x08B09110u, func_08B09110, Word);
 HOT191(0x08B08EB4u, func_08B08EB4, Word);
 HOT191(0x089F7CB4u, func_089F7CB4, Word);
 HOT191(0x089F7EFCu, func_089F7EFC, Word);

@@ -460,6 +460,33 @@ void func_088A2BF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         } while (count != ctx.gpr[3]);
     }
 }
+// func_088A2BF8 with other constants:
+void func_088A2B1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
+    const u32 object = ctx.gpr[4];
+    const u32 count = ctx.gpr[5];
+    put(rt, object, 0x08CC27E8u);
+    const u32 block = call_set(rt, ctx, 0x08B6461Cu, {count * 124u + 4u});
+    put(rt, block, count);
+    const u32 items = block + 4u;
+    for (u32 i = 0u; i != count; ++i) call_set(rt, ctx, 0x088A0F44u, {items + i * 0x7Cu});
+    put(rt, object + 4u, items);
+    const u32 table = call_set(rt, ctx, 0x08B62344u, {0x40u});
+    call_set(rt, ctx, 0x088A10B4u, {table, count, word(rt, object + 4u)});
+    put(rt, object + 8u, table);
+    const u32 bytes = call_set(rt, ctx, 0x08B6461Cu, {count});
+    put(rt, object + 0xCu, bytes);
+    if (static_cast<s32>(count) > 0) {
+        ctx.gpr[3] = 0u;
+        ctx.gpr[4] = 0xFFFFFFFFu;
+        do {
+            ctx.gpr[2] = word(rt, object + 0xCu) + ctx.gpr[3];
+            ctx.gpr[3] += 1u;
+            store8(ctx.gpr[2], ctx.gpr[4]);
+        } while (count != ctx.gpr[3]);
+    }
+}
 // 0x088B0418 (a0 = the object, a1 and a2 = two holders of whose word +4 the object keeps a reference; v0 = 0x08D752A4): the base
 // constructor 0x08AC0640(object, a1, a2) runs, then the object takes the vtables 0x088B0C18 at +0x30 and 0x08CC2FC0 at +0, clears the words
 // +0x20..+0x2C and +0x34, stores the first holder's words at +0x38 / +0x3C and the second's at +0x48 / +0x4C (each second word's count at
@@ -503,6 +530,37 @@ void func_088DB3CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { st
 // Sets up the object at a0 (vtables 0x08CCCF88 and 0x08CCD174, a 0x10-byte block from 0x08B35840 linked at +0xA8),
 // calls 0x089D76A8 and 0x08BE6674 on it, then 0x089D6684 on the frame's cell; returns the +0xA8 value.
 void func_08975A54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x60u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {31u, 0x54u}});
+    const u32 owner = ctx.gpr[4];
+    const u32 scratch = frame.at(0x4u);
+    const u32 sub = owner + 0xA8u;
+    call_set(rt, ctx, 0x089D8E2Cu, {owner});
+    put(rt, owner, 0x08CCCF88u);
+    put(rt, owner + 0x38u, 0x08CCD174u);
+    put(rt, sub, 0u);
+    put(rt, sub + 0x4u, 0u);
+    put(rt, sub + 0x8u, 0u);
+    const u32 block = call_set(rt, ctx, 0x08B35840u, {0x10u, 0u});
+    put(rt, sub, block);
+    put(rt, sub + 0x4u, block);
+    put(rt, sub + 0x8u, block);
+    call_set(rt, ctx, 0x089D76A8u, {scratch});
+    put(rt, frame.at(0x4u), 0x08CCDE00u);
+    put(rt, frame.at(0x24u), 0u);
+    put(rt, frame.at(0x28u), 0u);
+    put(rt, frame.at(0x2Cu), 0u);
+    put(rt, frame.at(0x30u), 0u);
+    call_set(rt, ctx, 0x08BE6674u, {block, 0u, scratch, frame.at(0x0u)});
+    put(rt, frame.at(0x4u), 0x08CCDE00u);
+    call_set(rt, ctx, 0x089D6684u, {scratch});
+    const u32 value = word(rt, sub);
+    put(rt, sub + 0x4u, value);
+    put(rt, owner + 0xB4u, 0u);
+    ctx.gpr[2] = value;
+}
+// func_08975A54 with other constants:
+void func_08975978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x60u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {31u, 0x54u}});
     const u32 owner = ctx.gpr[4];
@@ -614,9 +672,11 @@ HOT221(0x08867D0Cu, func_08867D0C, Word);
 HOT221(0x088782F8u, func_088782F8, Word);
 HOT221(0x0887FA54u, func_0887FA54, Word);
 HOT221(0x088A2BF8u, func_088A2BF8, Word);
+HOT221(0x088A2B1Cu, func_088A2B1C, Word);
 HOT221(0x088B0418u, func_088B0418, Word);
 HOT221(0x088DB3CCu, func_088DB3CC, Word);
 HOT221(0x08975A54u, func_08975A54, Word);
+HOT221(0x08975978u, func_08975978, Word);
 // HOT221(0x089C0EA8u, func_089C0EA8, Word);  // no comparable synthetic case yet
 // HOT221(0x089C1440u, func_089C1440, Word);  // no comparable synthetic case yet
 HOT221(0x089C1F00u, func_089C1F00, Word);

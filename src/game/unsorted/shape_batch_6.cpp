@@ -33,6 +33,12 @@ void func_08AD3BF8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = object;
     ctx.gpr[2] = object != 0u ? word(rt, object + 0x18u) : 0u;
 }
+// func_08AD3BF8 with other constants:
+void func_08AD3B40(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, 0x08D404CCu);
+    ctx.gpr[3] = object;
+    ctx.gpr[2] = object != 0u ? word(rt, object + 0x10u) : 0u;
+}
 
 // Stores f12 into slot `index` (below 2) of the float array at +0x104.
 void func_08AD5990(Runtime &rt, AllegrexContext &ctx) {
@@ -1895,6 +1901,7 @@ void func_088A96D8(Runtime &rt, AllegrexContext &ctx) {
 #define SHAPE6(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_6::name, gt::ReturnKind::kind)
 
 SHAPE6(0x08AD3BF8u, func_08AD3BF8, Word);
+SHAPE6(0x08AD3B40u, func_08AD3B40, Word);
 SHAPE6(0x08AD5990u, func_08AD5990, Word);
 SHAPE6(0x08AD6080u, func_08AD6080, Word);
 SHAPE6(0x08B104C4u, func_08B104C4, Word);

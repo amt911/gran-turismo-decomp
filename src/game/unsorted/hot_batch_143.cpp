@@ -51,6 +51,25 @@ void adjust_and_jump(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
 
 // Templates of their families (the members are the batch 143 rows below).
 void func_08A64D64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 1u, 0x08CD28B8u); }
+// func_08A64D64 with other constants:
+void func_08A64D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 1u, 0x08CD28B8u); }
+void func_08A6553C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 8u, 0x08CD29D0u); }
+void func_08A66018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 22u, 0x08CD2C00u); }
+void func_08A660C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 23u, 0x08CD2C28u); }
+void func_08A661BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 24u, 0x08CD2C50u); }
+void func_08A66378(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 26u, 0x08CD2CA0u); }
+void func_08A667C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 31u, 0x08CD2D68u); }
+void func_08A67898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 44u, 0x08CD2F70u); }
+void func_08A67B34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 47u, 0x08CD2FE8u); }
+void func_08A67F34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 51u, 0x08CD3088u); }
+void func_08A68028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 52u, 0x08CD30B0u); }
+void func_08A680D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 53u, 0x08CD30D8u); }
+void func_08A681CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 54u, 0x08CD3100u); }
+void func_08A68388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 56u, 0x08CD3260u); }
+void func_08A68438(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 57u, 0x08CD3288u); }
+void func_08A687B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 61u, 0x08CD3548u); }
+void func_08A688A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 62u, 0x08CD3570u); }
+void func_08A68BF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_header(rt, ctx, 66u, 0x08CD3610u); }
 void func_08A64E60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tag_and_construct(rt, ctx, 3u, 0x08CD2908u, 0x08A75D04u); }
 void func_08C553FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { adjust_and_jump(rt, ctx, 0x08C5541Cu); }
 
@@ -100,6 +119,24 @@ void func_08C7A710(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ad
 
 #define HOT143(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_143::name, gt::ReturnKind::kind)
 HOT143(0x08A64D64u, func_08A64D64, Word);
+HOT143(0x08A64D40u, func_08A64D40, Word);
+HOT143(0x08A6553Cu, func_08A6553C, Word);
+HOT143(0x08A66018u, func_08A66018, Word);
+HOT143(0x08A660C8u, func_08A660C8, Word);
+HOT143(0x08A661BCu, func_08A661BC, Word);
+HOT143(0x08A66378u, func_08A66378, Word);
+HOT143(0x08A667C8u, func_08A667C8, Word);
+HOT143(0x08A67898u, func_08A67898, Word);
+HOT143(0x08A67B34u, func_08A67B34, Word);
+HOT143(0x08A67F34u, func_08A67F34, Word);
+HOT143(0x08A68028u, func_08A68028, Word);
+HOT143(0x08A680D8u, func_08A680D8, Word);
+HOT143(0x08A681CCu, func_08A681CC, Word);
+HOT143(0x08A68388u, func_08A68388, Word);
+HOT143(0x08A68438u, func_08A68438, Word);
+HOT143(0x08A687B4u, func_08A687B4, Word);
+HOT143(0x08A688A8u, func_08A688A8, Word);
+HOT143(0x08A68BF4u, func_08A68BF4, Word);
 // HOT143(0x08A64E60u, func_08A64E60, Word);  // no comparable synthetic case yet
 HOT143(0x08C553FCu, func_08C553FC, Word);
 HOT143(0x08A65560u, func_08A65560, Word);

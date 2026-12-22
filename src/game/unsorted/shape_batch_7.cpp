@@ -180,6 +180,15 @@ void func_0894CEF8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CC6818u);
     if (member != 0u) gt::tail_call(ctx, 0x0894CE2Cu, {self, member});
 }
+// func_0894CEF8 with other constants:
+void func_0894CF1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 member = word(rt, self + 0x4u);
+    ctx.gpr[3] = 0x08CC6818u;
+    ctx.gpr[5] = member;
+    put(rt, self, 0x08CC6818u);
+    if (member != 0u) gt::tail_call(ctx, 0x0894CE2Cu, {self, member});
+}
 
 // A value of the object at +8, offset and scaled by two globals.
 void func_08954E5C(Runtime &rt, AllegrexContext &ctx) {
@@ -325,6 +334,17 @@ void func_08AF7374(Runtime &rt, AllegrexContext &ctx) {
 
 // Constructor of an empty container.
 void func_08B1DD50(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    ctx.gpr[2] = 0x08C93340u;
+    put(rt, self + 0x4u, 0x08C93340u);
+    put(rt, self + 0x14u, 0u);
+    put(rt, self, 0u);
+    put(rt, self + 0x8u, 0u);
+    put(rt, self + 0xCu, 0u);
+    put(rt, self + 0x10u, 0u);
+}
+// func_08B1DD50 with other constants:
+void func_08B1DD2C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     ctx.gpr[2] = 0x08C93340u;
     put(rt, self + 0x4u, 0x08C93340u);
@@ -1015,6 +1035,25 @@ void func_0892675C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, destination + 0xCu, word(rt, source + 0xCu));
     ctx.gpr[2] = destination;
 }
+// func_0892675C with other constants:
+void func_0891A98C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 destination = ctx.gpr[4] + 0x60u;
+    const u32 source = ctx.gpr[5];
+    put(rt, destination, word(rt, source));
+    put(rt, destination + 0x4u, word(rt, source + 0x4u));
+    put(rt, destination + 0x8u, word(rt, source + 0x8u));
+    put(rt, destination + 0xCu, word(rt, source + 0xCu));
+    ctx.gpr[2] = destination;
+}
+void func_0891AA0C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 destination = ctx.gpr[4] + 0x1E4u;
+    const u32 source = ctx.gpr[5];
+    put(rt, destination, word(rt, source));
+    put(rt, destination + 0x4u, word(rt, source + 0x4u));
+    put(rt, destination + 0x8u, word(rt, source + 0x8u));
+    put(rt, destination + 0xCu, word(rt, source + 0xCu));
+    ctx.gpr[2] = destination;
+}
 
 // Whether both counts of the block at +0x188 are positive.
 void func_089C5120(Runtime &rt, AllegrexContext &ctx) {
@@ -1093,6 +1132,16 @@ void func_08AC4690(Runtime &rt, AllegrexContext &ctx) {
 
 // Describes a buffer of 0x20000 bytes with its two ends.
 void func_08ACFF00(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    put(rt, self, 0x08D00480u);
+    put(rt, self + 0x4u, 0x08D20480u);
+    put(rt, self + 0x8u, 0x20000u);
+    put(rt, self + 0xCu, 0u);
+    ctx.gpr[2] = 0x20000u;
+    ctx.gpr[3] = 0x08D20480u;
+}
+// func_08ACFF00 with other constants:
+void func_08ACFF28(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self, 0x08D00480u);
     put(rt, self + 0x4u, 0x08D20480u);
@@ -1531,6 +1580,7 @@ SHAPE7(0x08B49504u, func_08B49504, Word);
 SHAPE7(0x08B495F8u, func_08B495F8, Word);
 SHAPE7(0x08B53814u, func_08B53814, Word);
 SHAPE7(0x0894CEF8u, func_0894CEF8, Void);
+SHAPE7(0x0894CF1Cu, func_0894CF1C, Void);
 SHAPE7(0x08954E5Cu, func_08954E5C, Float);
 SHAPE7(0x089C1AB0u, func_089C1AB0, Word);
 SHAPE7(0x089C1A88u, func_089C1A88, Word);
@@ -1544,6 +1594,7 @@ SHAPE7(0x08AC243Cu, func_08AC243C, Float);
 SHAPE7(0x08AC960Cu, func_08AC960C, Word);
 SHAPE7(0x08AF7374u, func_08AF7374, Word);
 SHAPE7(0x08B1DD50u, func_08B1DD50, Word);
+SHAPE7(0x08B1DD2Cu, func_08B1DD2C, Word);
 SHAPE7(0x08B32A74u, func_08B32A74, Word);
 SHAPE7(0x08B41AD0u, func_08B41AD0, Word);
 SHAPE7(0x08B447B0u, func_08B447B0, Word);
@@ -1600,6 +1651,8 @@ SHAPE7(0x088F9548u, func_088F9548, Word);
 SHAPE7(0x08926454u, func_08926454, Word);
 SHAPE7(0x08B1ED2Cu, func_08B1ED2C, Word);
 SHAPE7(0x0892675Cu, func_0892675C, Word);
+SHAPE7(0x0891A98Cu, func_0891A98C, Word);
+SHAPE7(0x0891AA0Cu, func_0891AA0C, Word);
 SHAPE7(0x089C5120u, func_089C5120, Word);
 SHAPE7(0x089D66D8u, func_089D66D8, Float);
 SHAPE7(0x089D6F88u, func_089D6F88, Float);
@@ -1608,6 +1661,7 @@ SHAPE7(0x08ABA9D8u, func_08ABA9D8, Word);
 SHAPE7(0x08AC1A8Cu, func_08AC1A8C, Word);
 SHAPE7(0x08AC4690u, func_08AC4690, Word);
 SHAPE7(0x08ACFF00u, func_08ACFF00, Word);
+SHAPE7(0x08ACFF28u, func_08ACFF28, Word);
 SHAPE7(0x08AEB770u, func_08AEB770, Word);
 SHAPE7(0x08AF4060u, func_08AF4060, Word);
 SHAPE7(0x08B1734Cu, func_08B1734C, Word);

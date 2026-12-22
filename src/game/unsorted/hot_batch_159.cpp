@@ -215,6 +215,8 @@ void func_08B0AA68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08B330D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { constant_tail(rt, ctx, 0x08D691B4u, 0x08B33080u); }
 void func_0899BB04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x38u); }
 // func_0899BB04 with other constants:
+void func_08AA8F1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x4u); }
+// func_0899BB04 with other constants:
 void func_089A6A34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x34u); }
 void func_089A8864(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x28u); }
 void func_089A8880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x2Cu); }
@@ -331,6 +333,7 @@ HOT159(0x08B09790u, func_08B09790, Word);
 HOT159(0x08B0AA68u, func_08B0AA68, Word);
 HOT159(0x08B330D4u, func_08B330D4, Word);
 HOT159(0x0899BB04u, func_0899BB04, Word);
+HOT159(0x08AA8F1Cu, func_08AA8F1C, Word);
 HOT159(0x089A6A34u, func_089A6A34, Word);
 HOT159(0x089A8864u, func_089A8864, Word);
 HOT159(0x089A8880u, func_089A8880, Word);

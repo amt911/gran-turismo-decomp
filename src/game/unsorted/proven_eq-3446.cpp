@@ -35,6 +35,16 @@ void func_08B193CC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B18C78u, {object, value});
 }
 // func_08B193CC with other constants:
+void func_08B49540(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    u32 value;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        value = call(rt, ctx, 0x08B48BE4u);
+    }
+    tail_call(ctx, 0x08B49238u, {object, value});
+}
+// func_08B193CC with other constants:
 void func_08B494D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     u32 value;
@@ -223,6 +233,7 @@ void func_089C5890(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3446::name, gt::ReturnKind::kind)
 NEWM(0x08B193CCu, func_08B193CC, Word);
+NEWM(0x08B49540u, func_08B49540, Word);
 NEWM(0x08B494D8u, func_08B494D8, Word);
 NEWM(0x08AA5FA8u, func_08AA5FA8, Word);
 NEWM(0x08AB4B48u, func_08AB4B48, Word);

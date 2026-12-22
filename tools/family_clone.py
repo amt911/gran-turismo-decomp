@@ -59,10 +59,13 @@ _TOKEN = re.compile(r"(?P<skip>//[^\n]*|/\*.*?\*/|\"(?:[^\"\\]|\\.)*\"|\b(?:gpr|
                     r"|(?<![\w.])(?P<number>0[xX][0-9A-Fa-f]+u?|\d+u?)(?![\w.])", re.DOTALL)
 
 
-def clone_text(text: str, template_values: Sequence[int], member_values: Sequence[int]) -> str:
-    """`text` with the template's values replaced by the member's."""
+def clone_text(text: str, template_values: Sequence[int], member_values: Sequence[int], row: bool = False) -> str:
+    """`text` with the template's values replaced by the member's. In a body (not a `row` of numbers) a value 0 that changes is refused:
+    code leaves a displacement 0 out, so the zeros it does write are others."""
     if len(template_values) != len(member_values):
         raise Refused(f"{len(member_values)} values, the template has {len(template_values)}")
+    if not row and any(old & _M == 0 != new & _M for old, new in zip(template_values, member_values)):
+        raise Refused("a zero of the template changes")
     places: dict[int, set[int]] = defaultdict(set)
     for old, new in zip(template_values, member_values):
         places[old & _M].add(new & _M)
@@ -122,7 +125,7 @@ def insert_members(source: str, entry: int, members: Mapping[int, Sequence[int]]
         head, tail = row[:row.index("(")], row[row.index("(") + 1:]
         if body is None:
             rest = tail[tail.index(",") if "," in tail else tail.rindex(")"):]
-            rows.append(f"{head}(0x{address:08X}u{clone_text(rest, template_values, values)}")
+            rows.append(f"{head}(0x{address:08X}u{clone_text(rest, template_values, values, row=True)}")
             continue
         name = re.match(r"(?:static |inline )?void (\w+)\(", body)[1]
         bodies.append(re.sub(rf"\b{name}\b", f"func_{address:08X}", clone_text(body, template_values, values)))
@@ -147,6 +150,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - reads 
     parser.add_argument("--max", type=int, default=1 << 30)
     parser.add_argument("--templates", type=int, default=6, help="how many templates to try for one function")
     parser.add_argument("--written", type=Path, help="write the addresses of the new registrations here")
+    parser.add_argument("--refused", type=Path, help="write the functions no template of their code could give here, with the reason")
     args = parser.parse_args(argv)
 
     def addresses(path: Path | None) -> set[int]:
@@ -174,6 +178,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - reads 
             templates[_key(image.function(address, sizes[address])[0], address)].append(address)
     chosen: dict[int, dict[int, list[int]]] = defaultdict(dict)
     refused: Counter[str] = Counter()
+    refusals: list[str] = []
     no_template = 0
     bodies: dict[int, tuple[str, str | None] | Refused] = {}
     for address in sorted(set(sizes) - set(done) - skip):
@@ -199,7 +204,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - reads 
         for _, template in sorted(ranked)[:args.templates]:
             row, body = bodies[template]
             try:
-                clone_text(body if body is not None else row[row.index(",") if "," in row else -2:], values(template), values(address))
+                clone_text(body if body is not None else row[row.index(",") if "," in row else -2:], values(template), values(address), row=body is None)
             except Refused as problem:
                 reason = re.sub(r"0x[0-9A-Fa-f]+|\d+", "N", str(problem))
                 continue
@@ -207,6 +212,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - reads 
             break
         else:
             refused[reason] += 1
+            refusals.append(f"{address + LOAD_BASE:08X}\t{sizes[address]}\t{reason}\n")
         if sum(len(m) for m in chosen.values()) >= args.max:
             break
     written = []
@@ -217,6 +223,8 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - reads 
         written.extend(members)
     if args.written:
         args.written.write_text("".join(f"{a + LOAD_BASE:08X}\n" for a in sorted(written)))
+    if args.refused:
+        args.refused.write_text("".join(refusals))
     print(f"{len(written)} functions from {len(chosen)} templates in {len({where[t] for t in chosen})} files; "
           f"{no_template} have no template; {sum(refused.values())} refused")
     for reason, count in refused.most_common(12):

@@ -388,6 +388,21 @@ void func_0892991C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x089298A8u, {self + 0x2Cu});
 }
+// func_0892991C with other constants:
+void func_089298C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self + 0x20u, 0u);
+        put(rt, self + 0x24u, 0u);
+        put(rt, self + 0x28u, 0u);
+        call(rt, ctx, 0x089298C0u, {self + 0x2Cu});
+        put(rt, self + 0x34u, 0u);
+        put(rt, self + 0x38u, 0u);
+        call(rt, ctx, 0x0892B440u, {self});
+    }
+    tail_call(ctx, 0x089298A8u, {self + 0x2Cu});
+}
 void func_0892A14C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 end = word(rt, ctx.gpr[4] + 4u);
     const u32 key = ctx.gpr[5];
@@ -399,7 +414,31 @@ void func_0892A14C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     ctx.gpr[2] = found;
 }
+// func_0892A14C with other constants:
+void func_0892A0A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 end = word(rt, ctx.gpr[4] + 4u);
+    const u32 key = ctx.gpr[5];
+    u32 found = 0u;
+    for (u32 entry = word(rt, ctx.gpr[4]); entry != end; entry += 0x1Cu)
+        if (word(rt, entry) == key) {
+            found = entry;
+            break;
+        }
+    ctx.gpr[2] = found;
+}
 void func_0892A1A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 end = word(rt, ctx.gpr[4] + 4u);
+    const u32 key = ctx.gpr[5];
+    u32 found = 0u;
+    for (u32 entry = word(rt, ctx.gpr[4]); entry != end; entry += 0x10u)
+        if (half_at(rt, entry) == key) {
+            found = entry;
+            break;
+        }
+    ctx.gpr[2] = found;
+}
+// func_0892A1A0 with other constants:
+void func_0892A0F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 end = word(rt, ctx.gpr[4] + 4u);
     const u32 key = ctx.gpr[5];
     u32 found = 0u;
@@ -480,6 +519,17 @@ void func_089B1820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 void func_089B4A84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    call(rt, ctx, 0x089E20D0u, {self});
+    put(rt, self, 0x08CCB198u);
+    put(rt, self + 0x38u, 0x08CCB3D4u);
+    call(rt, ctx, 0x08A39198u, {self + 0x22Cu, 0x08CF6ED8u});
+    put(rt, self + 0x234u, 0u);
+    set_byte(rt, self + 0x230u, 0u);
+}
+// func_089B4A84 with other constants:
+void func_089B4A30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     call(rt, ctx, 0x089E20D0u, {self});
@@ -1179,6 +1229,17 @@ void func_08ACA9B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (tail) jump(ctx, 0x08ACA4A4u);
 }
 void func_08ACB168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    call(rt, ctx, 0x08ABFD0Cu, {self, 0x08D77204u, 0x08D771D0u});
+    put(rt, self, 0x08CD6970u);
+    call(rt, ctx, 0x08B28D34u, {self + 0x60u});
+    put(rt, self + 0x90u, 0u);
+    set_byte(rt, self + 0x8Cu, 0u);
+    set_byte(rt, self + 0x8Du, 0u);
+}
+// func_08ACB168 with other constants:
+void func_08ACB360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     call(rt, ctx, 0x08ABFD0Cu, {self, 0x08D77204u, 0x08D771D0u});
@@ -2340,8 +2401,11 @@ HOT186(0x08908F00u, func_08908F00, Word);
 HOT186(0x08925A90u, func_08925A90, Word);
 HOT186(0x08925AF4u, func_08925AF4, Word);
 HOT186(0x0892991Cu, func_0892991C, Word);
+HOT186(0x089298C8u, func_089298C8, Word);
 HOT186(0x0892A14Cu, func_0892A14C, Word);
+HOT186(0x0892A0A4u, func_0892A0A4, Word);
 HOT186(0x0892A1A0u, func_0892A1A0, Word);
+HOT186(0x0892A0F8u, func_0892A0F8, Word);
 HOT186(0x0892A9E4u, func_0892A9E4, Word);
 HOT186(0x0892AA78u, func_0892AA78, Word);
 HOT186(0x0894BFA0u, func_0894BFA0, Float);
@@ -2352,6 +2416,7 @@ HOT186(0x08965D34u, func_08965D34, Word);
 HOT186(0x0899CAF0u, func_0899CAF0, Word);
 HOT186(0x089B1820u, func_089B1820, Word);
 HOT186(0x089B4A84u, func_089B4A84, Word);
+HOT186(0x089B4A30u, func_089B4A30, Word);
 HOT186(0x089B51D8u, func_089B51D8, Word);
 // HOT186(0x089B7178u, func_089B7178, Word);  // no comparable synthetic case yet
 HOT186(0x089B9990u, func_089B9990, Word);
@@ -2421,6 +2486,7 @@ HOT186(0x08AC653Cu, func_08AC653C, Word);
 HOT186(0x08AC9240u, func_08AC9240, Word);
 HOT186(0x08ACA9B4u, func_08ACA9B4, Word);
 HOT186(0x08ACB168u, func_08ACB168, Word);
+HOT186(0x08ACB360u, func_08ACB360, Word);
 // HOT186(0x08ACC93Cu, func_08ACC93C, Word);  // no comparable synthetic case yet
 HOT186(0x08AD23E4u, func_08AD23E4, Float);
 HOT186(0x08AD3BA4u, func_08AD3BA4, Word);

@@ -62,6 +62,8 @@ void local_pair(Runtime &rt, AllegrexContext &ctx, u32 first, u32 second) {
 }
 
 void func_08B247B0(Runtime &rt, AllegrexContext &ctx) { call_store_then_tail(rt, ctx, 0x08B248FCu, 0x08CD9610u, 0x08B28DCCu, 0x1Cu); }
+// func_08B247B0 with other constants:
+void func_089F09F4(Runtime &rt, AllegrexContext &ctx) { call_store_then_tail(rt, ctx, 0x08A5B828u, 0x08CCFA50u, 0x08B0B06Cu, 0xCu); }
 void func_08B247E4(Runtime &rt, AllegrexContext &ctx) { call_store_then_tail(rt, ctx, 0x08B24954u, 0x08CD9610u, 0x08B28DCCu, 0x1Cu); }
 void func_08B24818(Runtime &rt, AllegrexContext &ctx) { call_store_then_tail(rt, ctx, 0x08B24954u, 0x08CD9610u, 0x08B28DCCu, 0x1Cu); }
 void func_08B32EF8(Runtime &rt, AllegrexContext &ctx) { call_store_then_tail(rt, ctx, 0x08B219B0u, 0x08CDA840u, 0x08B34DA8u, 0x04u); }
@@ -150,6 +152,7 @@ void func_08A64668(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1113(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1113::name, gt::ReturnKind::kind)
 NEW1113(0x08B247B0u, func_08B247B0, Word);
+NEW1113(0x089F09F4u, func_089F09F4, Word);
 NEW1113(0x08B247E4u, func_08B247E4, Word);
 NEW1113(0x08B24818u, func_08B24818, Word);
 NEW1113(0x08B27F74u, func_08B27F74, Word);

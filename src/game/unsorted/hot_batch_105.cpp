@@ -260,6 +260,16 @@ void func_08B54288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = word(rt, kGuState + 0xFE0u);
     tail_call(ctx, 0x08B54104u, {});
 }
+// func_08B54288 with other constants:
+void func_08B54264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    gt::vfpu::load_column(rt, ctx, 0u, 0u, 0x08CB6A80u);
+    ctx.gpr[2] = kGuState;
+    ctx.gpr[6] = word(rt, kGuState + 0xFE4u);
+    ctx.gpr[3] = lui_of(0x08CE0DD0u);
+    ctx.fpr[12] = float_at(rt, 0x08CE0DD0u);
+    ctx.gpr[5] = word(rt, kGuState + 0xFE0u);
+    tail_call(ctx, 0x08B54104u, {});
+}
 
 // func_08B58EE4: closes the graphics library's display list. func_08B59ED0(0x08D6DE70), then at the state block
 // (0x08D6CE00): +0x2D4 = +0x2D0; the GE commands FINISH (0x0F) and END (0x0C) are written at the write pointer, which moves
@@ -449,10 +459,29 @@ void func_08B4A774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     gt::vfpu::store_quad_left(rt, ctx, 1u, out + 0xCu);
     gt::vfpu::store_quad_right(rt, ctx, 1u, out);
 }
+// func_08B4A774 with other constants:
+void func_08B4ADEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], v = ctx.gpr[6];
+    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, m + 0x10u * column);
+    for (std::uint32_t row = 0u; row < 4u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, v + 4u * row);
+    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 4u);
+    gt::vfpu::store_quad_left(rt, ctx, 1u, out + 0xCu);
+    gt::vfpu::store_quad_right(rt, ctx, 1u, out);
+}
 
 // func_08B4ACE0(out, m, p): out = m x (p, 1) for a 4x4 matrix and a point (vhtfm4.q C010, E100, C000); the first three
 // lanes are stored (+8, +0, +4, in the original's order).
 void func_08B4ACE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], p = ctx.gpr[6];
+    for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, m + 0x10u * column);
+    for (std::uint32_t row = 0u; row < 3u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, p + 4u * row);
+    gt::vfpu::transform(ctx, 1u, 0x24u, 0u, 4u, 3u);
+    gt::vfpu::store_scalar(rt, ctx, 0x41u, out + 8u);
+    gt::vfpu::store_scalar(rt, ctx, 0x01u, out);
+    gt::vfpu::store_scalar(rt, ctx, 0x21u, out + 4u);
+}
+// func_08B4ACE0 with other constants:
+void func_08B4ADBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], p = ctx.gpr[6];
     for (std::uint32_t column = 0u; column < 4u; ++column) gt::vfpu::load_quad(rt, ctx, 4u + column, m + 0x10u * column);
     for (std::uint32_t row = 0u; row < 3u; ++row) gt::vfpu::load_scalar(rt, ctx, row * 0x20u, p + 4u * row);
@@ -896,6 +925,7 @@ HOT105(0x08B4BB00u, func_08B4BB00, Word);
 HOT105(0x08B4F71Cu, func_08B4F71C, Float);
 HOT105(0x08B4C0F8u, func_08B4C0F8, Word);
 HOT105(0x08B54288u, func_08B54288, Word);
+HOT105(0x08B54264u, func_08B54264, Word);
 HOT105(0x08B58EE4u, func_08B58EE4, Word);
 HOT105(0x08B5730Cu, func_08B5730C, Word);
 HOT105(0x08B4FE74u, func_08B4FE74, Word);
@@ -903,7 +933,9 @@ HOT105(0x08B4E648u, func_08B4E648, Word);
 HOT105(0x08B4E734u, func_08B4E734, Word);
 HOT105(0x08B57E40u, func_08B57E40, Word);
 HOT105(0x08B4A774u, func_08B4A774, Word);
+HOT105(0x08B4ADECu, func_08B4ADEC, Word);
 HOT105(0x08B4ACE0u, func_08B4ACE0, Word);
+HOT105(0x08B4ADBCu, func_08B4ADBC, Word);
 HOT105(0x08B4E994u, func_08B4E994, Word);
 HOT105(0x08B54474u, func_08B54474, Word);
 HOT105(0x08B5A838u, func_08B5A838, Word);

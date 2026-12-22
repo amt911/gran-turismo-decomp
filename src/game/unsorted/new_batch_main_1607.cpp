@@ -138,6 +138,8 @@ void func_0885E2D4(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx
 void func_08AD609C(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x08ABC138u, 0x28u); }
 // 0x08AC3308: 0x08AC31B4(word(a0)).
 void func_08AC3308(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x08AC31B4u, 0x0u); }
+// func_08AC3308 with other constants:
+void func_0885F094(Runtime &rt, AllegrexContext &ctx) { call_with_member(rt, ctx, 0x0885E2D4u, 0x0u); }
 // 0x08B1A06C: 0x08B1A02C(word(a0)).
 // 0x08B779F0: 0x08C7A838(a0).
 // 0x08B77AAC: 0x08C7AB10(a0).
@@ -243,6 +245,7 @@ NEWM(0x08A4D2D4u, func_08A4D2D4, Word);
 NEWM(0x0885E2D4u, func_0885E2D4, Word);
 NEWM(0x08AD609Cu, func_08AD609C, Word);
 NEWM(0x08AC3308u, func_08AC3308, Word);
+NEWM(0x0885F094u, func_0885F094, Word);
 NEWM(0x08C314BCu, func_08C314BC, Word);
 NEWM(0x0885E81Cu, func_0885E81C, Word);
 NEWM(0x0887F7C8u, func_0887F7C8, Word);

@@ -242,6 +242,10 @@ void func_08A3E74C(Runtime &rt, AllegrexContext &ctx) {
 void func_088F2678(Runtime &rt, AllegrexContext &ctx) {
     guarded_init(rt, ctx, GuardedInit{0u, 0x08CC3B48u, 0x9D0u, 0x088F1BB8u, 0u, 8u, 0x08D76008u, 0x08D76010u, 0x08CC3B78u, true});
 }
+// func_088F2678 with other constants:
+void func_088F2A48(Runtime &rt, AllegrexContext &ctx) {
+    guarded_init(rt, ctx, GuardedInit{0u, 0x08CC3BF8u, 0x1C0u, 0x088F2C60u, 0u, 8u, 0x08D76018u, 0x08D76074u, 0x08CC3C28u, true});
+}
 
 // 0x089C9B84: get-or-create singleton at 0x08D76DA4 (0x80 bytes).
 void func_089C9B84(Runtime &rt, AllegrexContext &ctx) {
@@ -360,6 +364,7 @@ NEW2082(0x0884F50Cu, func_0884F50C, Word);
 NEW2082(0x08845524u, func_08845524, Word);
 NEW2082(0x088745ACu, func_088745AC, Word);
 NEW2082(0x088F2678u, func_088F2678, Word);
+NEW2082(0x088F2A48u, func_088F2A48, Word);
 NEW2082(0x08A3E74Cu, func_08A3E74C, Word);
 NEW2082(0x08ABF24Cu, func_08ABF24C, Word);
 NEW2082(0x088B4CF4u, func_088B4CF4, Word);

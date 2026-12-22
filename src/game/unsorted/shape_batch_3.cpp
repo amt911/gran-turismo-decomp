@@ -187,6 +187,12 @@ void func_08AD5F74(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = psp_mul(value, factor);
 }
 // func_08AD5F74 with other constants:
+void func_088CF0C8(Runtime &rt, AllegrexContext &ctx) {
+    const float factor = float_at(rt, ctx.gpr[4] + 0x120u);
+    const float value = float_at(rt, ctx.gpr[4] + 0x11Cu);
+    ctx.fpr[0] = psp_mul(value, factor);
+}
+// func_08AD5F74 with other constants:
 void func_08AD5F84(Runtime &rt, AllegrexContext &ctx) {
     const float factor = float_at(rt, ctx.gpr[4] + 0x30u);
     const float value = float_at(rt, ctx.gpr[4] + 0xCu);
@@ -251,6 +257,14 @@ void func_08B495C8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, ctx.gpr[4], value);
     gt::tail_call(ctx, 0x08B4956Cu, {});
 }
+// func_08B495C8 with other constants:
+void func_08B495D8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 value = word(rt, 0x08D6959Cu);
+    ctx.gpr[2] = 0x08D70000u;
+    ctx.gpr[3] = value;
+    put(rt, ctx.gpr[4], value);
+    gt::tail_call(ctx, 0x08B4956Cu, {});
+}
 
 // f12 * f15 - f13 * f14.
 void func_08B513A0(Runtime &rt, AllegrexContext &ctx) {
@@ -268,11 +282,23 @@ void func_08B54F34(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0u);
     gt::tail_call(ctx, 0x08B54E98u, {self, 0x200u});
 }
+// func_08B54F34 with other constants:
+void func_08B54F44(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    put(rt, self + 0x4u, 0u);
+    put(rt, self, 0u);
+    gt::tail_call(ctx, 0x08B54E98u, {self, 0x200u});
+}
 
 // Runs the helper on the graphics state with 1.
 void func_08B5A2E8(Runtime &rt, AllegrexContext &ctx) {
     static_cast<void>(rt);
     gt::tail_call(ctx, 0x08C7A898u, {0x08D6CE00u, 0x1u});
+}
+// func_08B5A2E8 with other constants:
+void func_08B52DA0(Runtime &rt, AllegrexContext &ctx) {
+    static_cast<void>(rt);
+    gt::tail_call(ctx, 0x08B54E98u, {0x08D695C8u, 0x200u});
 }
 
 // Fills two output words and returns 3.
@@ -520,6 +546,77 @@ void func_088FBAEC(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, method, {});
 }
 // func_088FBAEC with other constants:
+void func_08C58A0C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x20u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C58CA4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x20u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C5A364(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x8u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C5A58C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x8u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C5A5A0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x8u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C5AA20(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x10u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C72C70(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0xCu);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C72DB0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x18u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C72DE4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x20u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+void func_08C72E20(Runtime &rt, AllegrexContext &ctx) {
+    const u32 vtable = word(rt, ctx.gpr[4]);
+    const u32 method = word(rt, vtable + 0x30u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;
+    gt::tail_call(ctx, method, {});
+}
+// func_088FBAEC with other constants:
 void func_08965544(Runtime &rt, AllegrexContext &ctx) {
     const u32 vtable = word(rt, ctx.gpr[4]);
     const u32 method = word(rt, vtable + 0x118u);
@@ -583,9 +680,25 @@ void func_08917A68(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = object;
     ctx.gpr[2] = rt.memory().load8(object + 0x1FC4u);
 }
+// func_08917A68 with other constants:
+void func_08917A7C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, (ctx.gpr[5] << 2) + ctx.gpr[4] + 0x8u);
+    ctx.gpr[3] = object;
+    ctx.gpr[2] = rt.memory().load8(object + 0x1FCEu);
+}
+void func_08917E1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = word(rt, (ctx.gpr[5] << 2) + ctx.gpr[4] + 0x8u);
+    ctx.gpr[3] = object;
+    ctx.gpr[2] = rt.memory().load8(object + 0x2105u);
+}
 
 // Forwards a0 with a constant table and the counts 4 and 2.
 void func_0895F0C8(Runtime &rt, AllegrexContext &ctx) {
+    static_cast<void>(rt);
+    gt::tail_call(ctx, 0x0895EEF8u, {ctx.gpr[4], 0x08CDE700u, 0x4u, 0x2u});
+}
+// func_0895F0C8 with other constants:
+void func_0895F0DC(Runtime &rt, AllegrexContext &ctx) {
     static_cast<void>(rt);
     gt::tail_call(ctx, 0x0895EEF8u, {ctx.gpr[4], 0x08CDE700u, 0x4u, 0x2u});
 }
@@ -995,6 +1108,7 @@ SHAPE3(0x08AD0038u, func_08AD0038, Word);
 SHAPE3(0x08AD5F64u, func_08AD5F64, Word);
 SHAPE3(0x08AD6180u, func_08AD6180, Word);
 SHAPE3(0x08AD5F74u, func_08AD5F74, Float);
+SHAPE3(0x088CF0C8u, func_088CF0C8, Float);
 SHAPE3(0x08AD5F84u, func_08AD5F84, Float);
 SHAPE3(0x08AD6190u, func_08AD6190, Float);
 SHAPE3(0x08AD61A0u, func_08AD61A0, Float);
@@ -1006,9 +1120,12 @@ SHAPE3(0x08B1064Cu, func_08B1064C, Word);
 SHAPE3(0x08B1AB54u, func_08B1AB54, Word);
 SHAPE3(0x08B219A0u, func_08B219A0, Word);
 SHAPE3(0x08B495C8u, func_08B495C8, Word);
+SHAPE3(0x08B495D8u, func_08B495D8, Word);
 SHAPE3(0x08B513A0u, func_08B513A0, Float);
 SHAPE3(0x08B54F34u, func_08B54F34, Word);
+SHAPE3(0x08B54F44u, func_08B54F44, Word);
 SHAPE3(0x08B5A2E8u, func_08B5A2E8, Word);
+SHAPE3(0x08B52DA0u, func_08B52DA0, Word);
 SHAPE3(0x08B6466Cu, func_08B6466C, Word);
 SHAPE3(0x08B64688u, func_08B64688, Word);
 SHAPE3(0x08B8ED64u, func_08B8ED64, Word);
@@ -1046,6 +1163,16 @@ SHAPE3(0x08B1F118u, func_08B1F118, Word);
 SHAPE3(0x08B20678u, func_08B20678, Word);
 SHAPE3(0x088EF8FCu, func_088EF8FC, Word);
 SHAPE3(0x088FBAECu, func_088FBAEC, Word);
+SHAPE3(0x08C58A0Cu, func_08C58A0C, Word);
+SHAPE3(0x08C58CA4u, func_08C58CA4, Word);
+SHAPE3(0x08C5A364u, func_08C5A364, Word);
+SHAPE3(0x08C5A58Cu, func_08C5A58C, Word);
+SHAPE3(0x08C5A5A0u, func_08C5A5A0, Word);
+SHAPE3(0x08C5AA20u, func_08C5AA20, Word);
+SHAPE3(0x08C72C70u, func_08C72C70, Word);
+SHAPE3(0x08C72DB0u, func_08C72DB0, Word);
+SHAPE3(0x08C72DE4u, func_08C72DE4, Word);
+SHAPE3(0x08C72E20u, func_08C72E20, Word);
 SHAPE3(0x08965544u, func_08965544, Word);
 SHAPE3(0x08B47E20u, func_08B47E20, Word);
 SHAPE3(0x08B867C8u, func_08B867C8, Word);
@@ -1055,7 +1182,10 @@ SHAPE3(0x08B9953Cu, func_08B9953C, Word);
 SHAPE3(0x08BA3BA4u, func_08BA3BA4, Word);
 SHAPE3(0x08BA60ECu, func_08BA60EC, Word);
 SHAPE3(0x08917A68u, func_08917A68, Word);
+SHAPE3(0x08917A7Cu, func_08917A7C, Word);
+SHAPE3(0x08917E1Cu, func_08917E1C, Word);
 SHAPE3(0x0895F0C8u, func_0895F0C8, Word);
+SHAPE3(0x0895F0DCu, func_0895F0DC, Word);
 SHAPE3(0x089674BCu, func_089674BC, Word);
 SHAPE3(0x0896758Cu, func_0896758C, Word);
 SHAPE3(0x0896AD44u, func_0896AD44, Word);

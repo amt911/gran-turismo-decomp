@@ -203,6 +203,26 @@ void func_08A1C8A8(Runtime &rt, AllegrexContext &ctx) {
     }
     put(rt, self + 0x18u, slot);
 }
+// func_08A1C8A8 with other constants:
+void func_08A37AE4(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    call(rt, ctx, 0x08A76ACCu, {self});
+    put(rt, self, 0x08CD17F0u);
+    const u32 sub = call(rt, ctx, 0x08B62344u, {1u});
+    put(rt, self + 0x14u, sub);
+    const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(0x08D77160u))));
+    const u32 slot = 0x08D77168u;
+    ctx.gpr[2] = kHi0x08D7;
+    if (flag == 0u) {
+        const u32 registered = call(rt, ctx, 0x08B6441Cu, {0x08D77160u});
+        if (registered != 0u) {
+            put(rt, slot, 0x08CD1E30u);
+            call(rt, ctx, 0x08B64494u, {0x08D77160u});
+        }
+    }
+    put(rt, self + 0x18u, slot);
+}
 
 // The same shape as func_08A1C8A8, with another flag (0x08D751C0), vtable and sub-object size 8.
 void func_08848A48(Runtime &rt, AllegrexContext &ctx) {
@@ -272,5 +292,6 @@ NEWM(0x089B34F8u, func_089B34F8, Word);
 NEWM(0x08AF9D84u, func_08AF9D84, Word);
 NEWM(0x08AF5B68u, func_08AF5B68, Word);
 NEWM(0x08A1C8A8u, func_08A1C8A8, Word);
+NEWM(0x08A37AE4u, func_08A37AE4, Word);
 NEWM(0x08848A48u, func_08848A48, Word);
 NEWM(0x0888A554u, func_0888A554, Word);

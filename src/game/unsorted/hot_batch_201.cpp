@@ -705,6 +705,27 @@ void func_088A0F44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = part_b;
     ctx.gpr[5] = part_c;
 }
+// func_088A0F44 with other constants:
+void func_088A0EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 part_b = self + 0x10u;
+    const u32 part_c = self + 0x44u;
+    const u32 vtable = 0x08CC27C0u;
+    put(rt, part_c, 0u);
+    put(rt, part_b, 0u);
+    put(rt, self, vtable);
+    put(rt, part_c + 0x30u, 0u);
+    put(rt, part_b + 0x30u, 0u);
+    put(rt, self + 4u, 0u);
+    put(rt, self + 8u, 0u);
+    put(rt, self + 0xCu, 0u);
+    store8(self + 0x78u, 0u);
+    for (u32 offset = 4u; offset <= 0x2Cu; offset += 4u) put(rt, part_b + offset, 0u);
+    for (u32 offset = 4u; offset <= 0x2Cu; offset += 4u) put(rt, part_c + offset, 0u);
+    ctx.gpr[2] = vtable;
+    ctx.gpr[3] = part_b;
+    ctx.gpr[5] = part_c;
+}
 // Calls 0x088B67DC for each entry of the table at a0+0xA4 (48 bytes each, count at a0+0x188) with (a1, a2) until one answers non-zero; v0 is 1 if one did.
 void func_088B69AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 a1_value = ctx.gpr[5];
@@ -1583,6 +1604,7 @@ HOT201(0x0888C228u, func_0888C228, Word);
 HOT201(0x088931A0u, func_088931A0, Word);
 HOT201(0x08896E38u, func_08896E38, Word);
 HOT201(0x088A0F44u, func_088A0F44, Word);
+HOT201(0x088A0EB4u, func_088A0EB4, Word);
 HOT201(0x088B69ACu, func_088B69AC, Word);
 HOT201(0x088EEC88u, func_088EEC88, Word);
 HOT201(0x088EFC74u, func_088EFC74, Word);

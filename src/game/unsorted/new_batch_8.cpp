@@ -272,6 +272,9 @@ void func_0882C16C(Runtime &rt, AllegrexContext &ctx) {
 }
 void func_0886FA90(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF840u, 0xCu, 0x08CBF428u); }
 // func_0886FA90 with other constants:
+void func_0887AD14(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBFDA8u, 0x4u, 0x08CBFDE8u); }
+void func_0887C5DC(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBFE88u, 0x4u, 0x08CBFEB0u); }
+// func_0886FA90 with other constants:
 void func_08BB9374(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CC3BF8u, 0x8u, 0x08CBF518u); }
 void func_08BBB008(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CC3F08u, 0x8u, 0x08CBF518u); }
 void func_0886FC3C(Runtime &rt, AllegrexContext &ctx) { release_between_vtables(rt, ctx, 0x08CBF868u, 0xCu, 0x08CBF428u); }
@@ -301,6 +304,8 @@ NEW8(0x08890C38u, func_08890C38, Word);
 NEW8(0x0886A348u, func_0886A348, Word);
 NEW8(0x0880A7C4u, func_0880A7C4, Word);
 NEW8(0x0886FA90u, func_0886FA90, Word);
+NEW8(0x0887AD14u, func_0887AD14, Word);
+NEW8(0x0887C5DCu, func_0887C5DC, Word);
 NEW8(0x08BB9374u, func_08BB9374, Word);
 NEW8(0x08BBB008u, func_08BBB008, Word);
 NEW8(0x0886FC3Cu, func_0886FC3C, Word);

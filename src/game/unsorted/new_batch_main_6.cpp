@@ -404,6 +404,20 @@ void func_08B5420C(Runtime &rt, AllegrexContext &ctx) {
     gt::vfpu::load_quad(rt, ctx, 0u, 0x08CB6A60u);
     tail_call(ctx, 0x08B54104u, {self, handle, result});
 }
+// func_08B5420C with other constants:
+void func_08B541B4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    u32 handle = 0u;
+    u32 result = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        handle = word(rt, 0x08D6DDE0u);
+        result = call(rt, ctx, 0x08B56E20u, {0x08D6D0E0u});
+    }
+    ctx.fpr[12] = float_at(rt, 0x08CE0DD0u);
+    gt::vfpu::load_quad(rt, ctx, 0u, 0x08CB6A60u);
+    tail_call(ctx, 0x08B54104u, {self, handle, result});
+}
 
 // 0x08B5661C (a0 = an object): the 4x4 matrix at the object's +0xD00 + 4 * word(+0xD10) is multiplied by M000
 // (vmmul.q M100, M200, M000) and stored back; the words at +0xD18 / +0xD1C are OR'ed with +0xD20 / +0xD24.
@@ -687,6 +701,7 @@ NEW_MAIN6(0x089190BCu, func_089190BC, Word);
 NEW_MAIN6(0x08AA91A0u, func_08AA91A0, Word);
 NEW_MAIN6(0x08B48EACu, func_08B48EAC, Float);
 NEW_MAIN6(0x08B5420Cu, func_08B5420C, Word);
+NEW_MAIN6(0x08B541B4u, func_08B541B4, Word);
 NEW_MAIN6(0x08B5661Cu, func_08B5661C, Word);
 NEW_MAIN6(0x08B877D4u, func_08B877D4, Word);
 NEW_MAIN6(0x08A5DBF0u, func_08A5DBF0, Word);

@@ -2078,6 +2078,35 @@ void func_08AFD0EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[13] = bd;
     tail_call(ctx, 0x08AFCF50u, {self + 0x58u});
 }
+// func_08AFD0EC with other constants:
+void func_08AFD2A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t a1 = ctx.gpr[5];
+    const std::uint32_t a2 = ctx.gpr[6];
+    const std::uint32_t a3 = ctx.gpr[7];
+    const std::uint32_t t0 = ctx.gpr[8];
+    const float x = ctx.fpr[12];
+    const float y = ctx.fpr[13];
+    const float a = ctx.fpr[14];
+    const float b = ctx.fpr[15];
+    const float c = ctx.fpr[16];
+    const float d = ctx.fpr[17];
+    const float ac = psp_mul(a, c);
+    const float bd = psp_mul(b, d);
+    const bool identity = x == 0.0f && y == 0.0f && a == 1.0f && b == 1.0f && c == 1.0f && d == 1.0f;
+    const std::uint32_t flag = identity ? 0u : 1u;
+    put8(rt, self, flag);
+    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 4u, flag != 0u ? a1 : 0u});
+    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x20u, flag != 0u ? a2 : 0u});
+    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x3Cu, flag != 0u ? a3 : 0u});
+    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x58u, flag != 0u ? t0 : 0u});
+    (void)call_setf(rt, ctx, 0x08AFCED4u, {self + 4u}, {x, y, a, b});
+    (void)call_setf(rt, ctx, 0x08AFCED4u, {self + 0x20u}, {x, y, a, b});
+    (void)call_setf(rt, ctx, 0x08AFCF50u, {self + 0x3Cu}, {ac, bd});
+    ctx.fpr[12] = ac;
+    ctx.fpr[13] = bd;
+    tail_call(ctx, 0x08AFCF50u, {self + 0x58u});
+}
 
 // func_088A0628(self, a1): p = self[8], q = self[0xC] (two records with a four-float vector at +0x34), r = self[0x10], s = self[0x14] (floats). The vector sp[0x10..0x1C] = p's, rotated by func_08B4A6A0(sp + 0x10; f12 = r); sp[0..0xC] = q's, rotated by func_08B4A6A0(sp; f12 = s); sp[0x20..0x2C] = a copy of sp[0x10..0x1C];
 // func_08B4A890(sp + 0x20, sp + 0x20, sp); sp[0x30] = a1 and func_08BADAA8(sp + 0x30, sp + 0x20) leave in sp[0x30] a pointer to four floats: v0 = 0 when all four are 0.0f, else 1.
@@ -2450,6 +2479,7 @@ HOT98(0x08960D4Cu, func_08960D4C, Word);
 HOT98(0x08977904u, func_08977904, Word);
 HOT98(0x089C54B8u, func_089C54B8, Word);
 HOT98(0x08AFD0ECu, func_08AFD0EC, Word);
+HOT98(0x08AFD2A4u, func_08AFD2A4, Word);
 HOT98(0x088A0628u, func_088A0628, Word);
 HOT98(0x08AD41B4u, func_08AD41B4, Word);
 HOT98(0x088D3E98u, func_088D3E98, Word);

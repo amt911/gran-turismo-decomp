@@ -1154,10 +1154,40 @@ void func_08876B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[7] = 0u;
     tail_call(ctx, 0x08876188u, {ctx.gpr[4], ctx.gpr[5], 0u, 0u});
 }
+// func_08876B5C with other constants:
+void func_0881FAEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    (void)rt;
+    ctx.gpr[6] = 0u;
+    ctx.gpr[7] = 0u;
+    tail_call(ctx, 0x0881F5CCu, {ctx.gpr[4], ctx.gpr[5], 0u, 0u});
+}
 
 // func_08B3F75C(object, a1): clears a record in the asm's order (words 4 and 8 and 0xC of the sub-record at +0x10, the bytes at +0x20 .. +0x23, the words 0..0xC and 0x28) and sets
 // object[9] = 4, object[0xB] = a1; the tail call is func_08B3EBFC(object, a1, object + 0x10, object + 0x20).
 void func_08B3F75C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t object = ctx.gpr[4], second = ctx.gpr[5];
+    ctx.gpr[6] = object + 0x10u;
+    ctx.gpr[7] = object + 0x20u;
+    ctx.gpr[3] = 4u;
+    put(rt, object + 0x10u, 0u);
+    rt.memory().store8(object + 0x20u, 0u);
+    put(rt, object + 0x1Cu, 0u);
+    rt.memory().store8(object + 0x23u, 0u);
+    put(rt, object + 0x14u, 0u);
+    put(rt, object + 0x18u, 0u);
+    rt.memory().store8(object + 0x21u, 0u);
+    rt.memory().store8(object + 0x22u, 0u);
+    put(rt, object + 0x24u, 4u);
+    put(rt, object + 0x2Cu, second);
+    put(rt, object, 0u);
+    put(rt, object + 4u, 0u);
+    put(rt, object + 8u, 0u);
+    put(rt, object + 0xCu, 0u);
+    put(rt, object + 0x28u, 0u);
+    tail_call(ctx, 0x08B3EBFCu, {object, second, object + 0x10u, object + 0x20u});
+}
+// func_08B3F75C with other constants:
+void func_08B3F710(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t object = ctx.gpr[4], second = ctx.gpr[5];
     ctx.gpr[6] = object + 0x10u;
     ctx.gpr[7] = object + 0x20u;
@@ -1711,7 +1741,9 @@ HOT82(0x08B89DD4u, func_08B89DD4, Word);
 HOT82(0x08B89CD4u, func_08B89CD4, Word);
 HOT82(0x08B7684Cu, func_08B7684C, Word);
 HOT82(0x08876B5Cu, func_08876B5C, Word);
+HOT82(0x0881FAECu, func_0881FAEC, Word);
 HOT82(0x08B3F75Cu, func_08B3F75C, Word);
+HOT82(0x08B3F710u, func_08B3F710, Word);
 HOT82(0x089455E0u, func_089455E0, Word);
 HOT82(0x08B64C80u, func_08B64C80, Word);
 HOT82(0x08C3CCE0u, func_08C3CCE0, Word);

@@ -133,6 +133,27 @@ void func_08B1FDB0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = node;
     ctx.gpr[2] = count;
 }
+// func_08B1FDB0 with other constants:
+void func_088F5CE0(Runtime &rt, AllegrexContext &ctx) {
+    u32 node = word(rt, ctx.gpr[4] + 4u);
+    u32 count = 0u;
+    while (node != 0u) {
+        node = word(rt, node + 264u);
+        ++count;
+    }
+    ctx.gpr[3] = node;
+    ctx.gpr[2] = count;
+}
+void func_088F5D00(Runtime &rt, AllegrexContext &ctx) {
+    u32 node = word(rt, ctx.gpr[4] + 8u);
+    u32 count = 0u;
+    while (node != 0u) {
+        node = word(rt, node + 264u);
+        ++count;
+    }
+    ctx.gpr[3] = node;
+    ctx.gpr[2] = count;
+}
 
 // --- 36 bytes
 void func_0880B72C(Runtime &rt, AllegrexContext &ctx) {
@@ -266,6 +287,8 @@ NEW_MAIN54(0x08930E28u, func_08930E28, Word);
 NEW_MAIN54(0x08930E48u, func_08930E48, Word);
 NEW_MAIN54(0x08ADF910u, func_08ADF910, Word);
 NEW_MAIN54(0x08B1FDB0u, func_08B1FDB0, Word);
+NEW_MAIN54(0x088F5CE0u, func_088F5CE0, Word);
+NEW_MAIN54(0x088F5D00u, func_088F5D00, Word);
 NEW_MAIN54(0x0880B72Cu, func_0880B72C, Word);
 NEW_MAIN54(0x08890B20u, func_08890B20, Word);
 NEW_MAIN54(0x088A5A6Cu, func_088A5A6C, Word);

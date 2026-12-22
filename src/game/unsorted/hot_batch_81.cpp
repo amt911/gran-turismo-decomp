@@ -541,6 +541,53 @@ void func_08B4B114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out + 0x1Cu, 0u);
     put(rt, out + 0x2Cu, 0u);
 }
+// func_08B4B114 with other constants:
+void func_08B4B1D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t quaternion = ctx.gpr[4], out = ctx.gpr[5];
+    const float f2 = float_at(rt, quaternion + 8u), f1 = float_at(rt, quaternion + 4u);
+    float f5 = float_at(rt, quaternion);
+    const float f7 = f2 + f2, f6 = f1 + f1;
+    float f0 = f5 + f5;
+    const float f3 = float_at(rt, quaternion + 0xCu);
+    const float f16 = psp_mul(f2, f7);
+    const float f11 = psp_mul(f1, f6);
+    f5 = psp_mul(f5, f0);
+    const float f8 = 1.0f;
+    const float f15 = psp_mul(f0, f3);
+    const float f7b = psp_mul(f3, f7);
+    float f1b = psp_mul(f0, f1);
+    const float f3b = psp_mul(f3, f6);
+    f0 = psp_mul(f0, f2);
+    float f9 = f8 - f16;
+    float f2b = psp_mul(f2, f6);
+    float f10 = f8 - f5;
+    float f4 = f8 - f11;
+    const float f6b = f1b + f7b;
+    const float f17 = f0 - f3b;
+    const float f18 = f15 + f2b;
+    f10 = f10 - f11;
+    f4 = f4 - f16;
+    f9 = f9 - f5;
+    f1b = f1b - f7b;
+    f0 = f0 + f3b;
+    f2b = f2b - f15;
+    put_float(rt, out + 0x3Cu, f8);
+    put_float(rt, out, f4);
+    put_float(rt, out + 0x10u, f1b);
+    put_float(rt, out + 0x20u, f0);
+    put_float(rt, out + 0x30u, ctx.fpr[12]);
+    put_float(rt, out + 4u, f6b);
+    put_float(rt, out + 0x14u, f9);
+    put_float(rt, out + 0x24u, f2b);
+    put_float(rt, out + 0x34u, ctx.fpr[13]);
+    put_float(rt, out + 8u, f17);
+    put_float(rt, out + 0x18u, f18);
+    put_float(rt, out + 0x28u, f10);
+    put_float(rt, out + 0x38u, ctx.fpr[14]);
+    put(rt, out + 0xCu, 0u);
+    put(rt, out + 0x1Cu, 0u);
+    put(rt, out + 0x2Cu, 0u);
+}
 
 // func_08B4C804 / func_08B4CBDC(out, x, y, z): a quaternion from three Euler angles: with the half angles (x, y, z halved) func_08B498AC(&s, &c) gives the sine and cosine of each (three calls into
 // a 24-byte frame), then out[1] = s_x*c... in the order of the asm; the two functions differ only in the signs of four of the eight sums (`sign` columns).
@@ -1769,6 +1816,7 @@ HOT81(0x08B6DEF8u, func_08B6DEF8, Float);
 HOT81(0x08B847A8u, func_08B847A8, Float);
 HOT81(0x08B84954u, func_08B84954, Float);
 HOT81(0x08B4B114u, func_08B4B114, Word);
+HOT81(0x08B4B1D0u, func_08B4B1D0, Word);
 HOT81(0x08B4C804u, func_08B4C804, Word);
 HOT81(0x08B4CBDCu, func_08B4CBDC, Word);
 // Not registered (no compared case changed memory: the packed word was already what the call stores, so the gate cannot see its store): HOT81(0x088FA224u, func_088FA224, Word);

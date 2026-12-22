@@ -137,6 +137,23 @@ void func_08937B8C(Runtime &rt, AllegrexContext &ctx) {
     if (member != 0u) gt::tail_call(ctx, 0x08938E48u, {member, member});
 }
 // func_08937B8C with other constants:
+void func_08937B60(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 member = word(rt, self + 0x4u);
+    put(rt, self, 0x08CC67C8u);
+    ctx.gpr[2] = self;
+    ctx.gpr[3] = 0x08CC67C8u;
+    if (member != 0u) gt::tail_call(ctx, 0x08938E48u, {member, member});
+}
+void func_08937E20(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 member = word(rt, self + 0x4u);
+    put(rt, self, 0x08CC67D8u);
+    ctx.gpr[2] = self;
+    ctx.gpr[3] = 0x08CC67D8u;
+    if (member != 0u) gt::tail_call(ctx, 0x08938E48u, {member, member});
+}
+// func_08937B8C with other constants:
 void func_08937E4C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 member = word(rt, self + 0x4u);
@@ -1039,6 +1056,8 @@ SHAPE8(0x088DAFECu, func_088DAFEC, Word);
 SHAPE8(0x088ECB84u, func_088ECB84, Word);
 SHAPE8(0x088F957Cu, func_088F957C, Word);
 SHAPE8(0x08937B8Cu, func_08937B8C, Word);
+SHAPE8(0x08937B60u, func_08937B60, Word);
+SHAPE8(0x08937E20u, func_08937E20, Word);
 SHAPE8(0x08937E4Cu, func_08937E4C, Word);
 SHAPE8(0x08974978u, func_08974978, Word);
 SHAPE8(0x08A06418u, func_08A06418, Word);

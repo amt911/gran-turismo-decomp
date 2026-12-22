@@ -556,6 +556,10 @@ void func_08ADDBE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the 1 << count bit of the word before that entry and stores the value at entry + count; the next byte
 // decides whether to go on.
 void func_08B50D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50C8Cu); } }
+// func_08B50D70 with other constants:
+void func_08B4E72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B4E700u); } }
+void func_08B50C18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50BF8u); } }
+void func_08B50C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50C20u); } }
 // 0x08B64260: a one-time state machine on the byte at 0x08D721C4. When that byte is zero it calls 0x08C7A888, advances the byte at +1 of
 // the same record, and either finishes with 0x08B641D0 (when the advanced count reaches 1, storing it at 0x08D721C4) or waits on 0x08C7A988(100)
 // until the byte is non-zero. Then it tail-jumps to 0x08C7AAC8 with a0 = the word at 0x08D721B8, a1 = 1 and a2 = 0 (v0 = 0x08D70000).
@@ -792,6 +796,9 @@ HOT269(0x08A205FCu, func_08A205FC, Word);
 HOT269(0x08AA5E90u, func_08AA5E90, Word);
 HOT269(0x08ADDBE8u, func_08ADDBE8, Word);
 HOT269(0x08B50D70u, func_08B50D70, Word);
+HOT269(0x08B4E72Cu, func_08B4E72C, Word);
+HOT269(0x08B50C18u, func_08B50C18, Word);
+HOT269(0x08B50C84u, func_08B50C84, Word);
 HOT269(0x08B64260u, func_08B64260, Word);
 HOT269(0x08B663B4u, func_08B663B4, Float);
 HOT269(0x08C4FC50u, func_08C4FC50, Word);

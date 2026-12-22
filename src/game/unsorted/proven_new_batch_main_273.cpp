@@ -72,6 +72,17 @@ void func_088A3710(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ct
 void func_0889DD54(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08899E44u, 0x28u); }
 void func_0889DD74(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08913524u, 0x30u); }
 void func_0889DD94(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x0889DB3Cu, 0x4u); }
+// func_0889DD94 with other constants:
+void func_0888EB6C(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x0888FC14u, 0x8u); }
+void func_08891184(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08890068u, 0x8u); }
+void func_088B450C(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x088C4A08u, 0x4u); }
+void func_08916AB0(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x0890AFC0u, 0x4u); }
+void func_08937090(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08B7BB6Cu, 0xCu); }
+void func_08A06ED0(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x089FB168u, 0x10Cu); }
+void func_08A3ED74(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08B21590u, 0x14u); }
+void func_08A70B74(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08B855E0u, 0x18u); }
+void func_08AD066C(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08B7BB6Cu, 0x11u); }
+void func_08AD0674(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x08B7BB6Cu, 0x211u); }
 void func_0889DD9C(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x0889DBACu, 0x4u); }
 void func_0889DDD0(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x0889DD54u, 0x4u); }
 void func_0889DDD8(Runtime &rt, AllegrexContext &ctx) { forward_this_plus(rt, ctx, 0x0889DD5Cu, 0x4u); }
@@ -429,6 +440,16 @@ NEW_MAIN169(0x088A3710u, func_088A3710, Word);
 NEW_MAIN169(0x0889DD54u, func_0889DD54, Word);
 NEW_MAIN169(0x0889DD74u, func_0889DD74, Word);
 NEW_MAIN169(0x0889DD94u, func_0889DD94, Word);
+NEW_MAIN169(0x0888EB6Cu, func_0888EB6C, Word);
+NEW_MAIN169(0x08891184u, func_08891184, Word);
+NEW_MAIN169(0x088B450Cu, func_088B450C, Word);
+NEW_MAIN169(0x08916AB0u, func_08916AB0, Word);
+NEW_MAIN169(0x08937090u, func_08937090, Word);
+NEW_MAIN169(0x08A06ED0u, func_08A06ED0, Word);
+NEW_MAIN169(0x08A3ED74u, func_08A3ED74, Word);
+NEW_MAIN169(0x08A70B74u, func_08A70B74, Word);
+NEW_MAIN169(0x08AD066Cu, func_08AD066C, Word);
+NEW_MAIN169(0x08AD0674u, func_08AD0674, Word);
 NEW_MAIN169(0x0889DD9Cu, func_0889DD9C, Word);
 NEW_MAIN169(0x0889DDD0u, func_0889DDD0, Word);
 NEW_MAIN169(0x0889DDD8u, func_0889DDD8, Word);

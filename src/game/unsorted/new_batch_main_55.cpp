@@ -250,6 +250,20 @@ void func_08A61714(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 8u, value);
 }
 void func_08A65128(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 5u, 0x08CD2958u, 0x08A6972Cu); }
+// func_08A65128 with other constants:
+void func_08A64E34(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 3u, 0x08CD2908u, 0x08A75D04u); }
+void func_08A64F98(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 4u, 0x08CD2930u, 0x08A6972Cu); }
+void func_08A650FC(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 5u, 0x08CD2958u, 0x08A6972Cu); }
+void func_08A65EB4(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 21u, 0x08CD2BD8u, 0x08A75D04u); }
+void func_08A664F0(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 29u, 0x08CD2D18u, 0x08B88F44u); }
+void func_08A66940(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 33u, 0x08CD2DB8u, 0x08A6972Cu); }
+void func_08A66AA4(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 34u, 0x08CD2DE0u, 0x08A6972Cu); }
+void func_08A66C08(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 35u, 0x08CD2E08u, 0x08A75D04u); }
+void func_08A66F10(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 37u, 0x08CD2E58u, 0x08A75D04u); }
+void func_08A67218(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 39u, 0x08CD2EA8u, 0x08B88F44u); }
+void func_08A67428(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 40u, 0x08CD2ED0u, 0x08A90480u); }
+void func_08A6758C(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 41u, 0x08CD2EF8u, 0x08A90480u); }
+void func_08A67C28(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 48u, 0x08CD3010u, 0x08A6972Cu); }
 // 0x08930DD8: v0 = (the word at +8 of the callee's 0x30-byte frame) / 4 rounded toward zero.
 void func_08930DD8(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
@@ -445,6 +459,19 @@ NEW_MAIN55(0x088D09E8u, func_088D09E8, Word);
 NEW_MAIN55(0x0891FEF0u, func_0891FEF0, Word);
 NEW_MAIN55(0x08A61714u, func_08A61714, Word);
 NEW_MAIN55(0x08A65128u, func_08A65128, Word);
+NEW_MAIN55(0x08A64E34u, func_08A64E34, Word);
+NEW_MAIN55(0x08A64F98u, func_08A64F98, Word);
+NEW_MAIN55(0x08A650FCu, func_08A650FC, Word);
+NEW_MAIN55(0x08A65EB4u, func_08A65EB4, Word);
+NEW_MAIN55(0x08A664F0u, func_08A664F0, Word);
+NEW_MAIN55(0x08A66940u, func_08A66940, Word);
+NEW_MAIN55(0x08A66AA4u, func_08A66AA4, Word);
+NEW_MAIN55(0x08A66C08u, func_08A66C08, Word);
+NEW_MAIN55(0x08A66F10u, func_08A66F10, Word);
+NEW_MAIN55(0x08A67218u, func_08A67218, Word);
+NEW_MAIN55(0x08A67428u, func_08A67428, Word);
+NEW_MAIN55(0x08A6758Cu, func_08A6758C, Word);
+NEW_MAIN55(0x08A67C28u, func_08A67C28, Word);
 NEW_MAIN55(0x08930DD8u, func_08930DD8, Word);
 NEW_MAIN55(0x088A3544u, func_088A3544, Word);
 NEW_MAIN55(0x088E6D90u, func_088E6D90, DoubleWord);

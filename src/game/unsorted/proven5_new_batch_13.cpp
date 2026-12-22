@@ -479,6 +479,24 @@ void func_08A6538C(Runtime &rt, AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08A5D438u, {self + 0x18u});
 }
+// func_08A6538C with other constants:
+void func_08A65328(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[6];
+    {
+        SavedRegisters saved(ctx, 3u);  // s0, s1
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[17] = argument;
+        ctx.gpr[16] = self;
+        rt.memory().store8(self + 4u, 7u);
+        put(rt, self, 0x08CD29A8u);
+        ctx.gpr[2] = 0x08CD29A8u;
+        put(rt, self + 4u, static_cast<u32>(static_cast<u8>(word(rt, self + 4u))));  // `ins v1, zero, 8, 24` keeps the low byte
+        call(rt, ctx, 0x08A6972Cu, {self + 8u});
+        call(rt, ctx, 0x08A75D04u, {self + 0xCu, argument});
+    }
+    tail_call(ctx, 0x08A5D438u, {self + 0x18u});
+}
 
 // 0x08A78D20 (a0 = a destination slot, a1 = a slot holding the object): the object at word(a1) - assert 0x08CB0E38 when null -
 // goes to 0x08A77444(&local, object); the destination receives the local's word unless it is the local itself, and the local is
@@ -498,3 +516,4 @@ void func_08A6538C(Runtime &rt, AllegrexContext &ctx) {
 NEW13(0x0882A278u, func_0882A278, Word);
 NEW13(0x08A23F00u, func_08A23F00, Word);
 NEW13(0x08A6538Cu, func_08A6538C, Word);
+NEW13(0x08A65328u, func_08A65328, Word);
