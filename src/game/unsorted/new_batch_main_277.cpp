@@ -1137,7 +1137,9 @@ void func_08B31D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
         const u32 present = word(rt, frame.at(0u)) == 1u ? 1u : 0u;
         rt.memory().store8(flag_out, static_cast<std::uint8_t>(present));  // the store sits in the branch's delay slot
         result = 1u;
-        if (present != 0u && channel(0xEu)) {
+        if (present != 0u && !channel(0xEu)) {
+            result = 0u;
+        } else if (present != 0u) {
             if ((block & 3u) == 0u) {
                 copy_block(rt, block, frame.at(0u));
             } else {

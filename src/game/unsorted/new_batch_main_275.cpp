@@ -1677,7 +1677,7 @@ void func_08C73B40(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 last = count - 1u;
     u32 index = start;
-    if (start < last) index = last;  // sltu: the larger of the two, unsigned
+    if (start >= last) index = last;  // sltu + movz: the smaller of the two, unsigned
     const u32 steps = index + 1u;
     // The original tests its counter after the call, so a start index of -1 (steps wraps to 0) walks the range
     // forever instead of not at all: a do-while keeps that.

@@ -219,6 +219,7 @@ void func_08AA28DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = checked_holder(rt, ctx, word(rt, ctx.gpr[4]), 0x08CB2B50u);
     const std::uint32_t method = word(rt, word(rt, holder) + 0x50u);
     ctx.gpr[2] = method;
+    ctx.gpr[3] = word(rt, holder);  // v1 = the vtable at the jr
     ctx.gpr[25] = method;
     tail_call(ctx, method, {holder});
 }

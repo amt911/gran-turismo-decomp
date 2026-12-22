@@ -155,7 +155,7 @@ void func_08A62DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, sp(0x58u), captures);
     {
         const std::uint32_t code_a = code_of(word(rt, vm + 0x34u));
-        const std::uint32_t count = ((word(rt, captures + 4u) - word(rt, captures)) >> 2) * 0xAAAAAAABu;
+        const std::uint32_t count = static_cast<std::uint32_t>(signed_of(word(rt, captures + 4u) - word(rt, captures)) >> 2) * 0xAAAAAAABu;
         const std::uint32_t code_b = code_of(word(rt, vm + 0x34u));
         const std::uint32_t code_c = code_of(word(rt, vm + 0x34u));
         put(rt, vm + 0x3Cu, call_set(rt, ctx, 0x08A72818u, {word(rt, code_a + 0x18u), count, word(rt, code_b + 0x14u), word(rt, code_c + 0x10u)}));
@@ -163,7 +163,7 @@ void func_08A62DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, vm + 0x40u, word(rt, vm + 0x40u) + 1u);
     const std::uint32_t stack = vm + 0x24u;
     put(rt, sp(0x60u), stack);
-    put(rt, vm + 0x48u, ((word(rt, stack + 4u) - word(rt, vm + 0x24u)) >> 2) + 1u);
+    put(rt, vm + 0x48u, static_cast<std::uint32_t>(signed_of(word(rt, stack + 4u) - word(rt, vm + 0x24u)) >> 2) + 1u);
     (void)call_set(rt, ctx, 0x08A76AA0u, {sp(0x44u)});
     if (vm + 0x4Cu != sp(0x44u)) (void)call_set(rt, ctx, kAssign, {vm + 0x4Cu, word(rt, sp(0x44u))});
     (void)call_set(rt, ctx, kDestroy, {sp(0x44u)});
@@ -181,7 +181,7 @@ void func_08A62DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t parameters = word(rt, vm + 0x34u) + 0x18u;
     put(rt, sp(0x54u), parameters);
     if (word(rt, parameters) != word(rt, parameters + 4u)) {
-        const std::int32_t count = signed_of(((word(rt, parameters + 4u) - word(rt, parameters)) >> 2) * 0xAAAAAAABu);
+        const std::int32_t count = signed_of(static_cast<std::uint32_t>(signed_of(word(rt, parameters + 4u) - word(rt, parameters)) >> 2) * 0xAAAAAAABu);
         const std::int32_t last = count - 1;
         put(rt, sp(0x50u), static_cast<std::uint32_t>(last));
         const auto parameter = [&](std::int32_t i) { return word(rt, parameters) + static_cast<std::uint32_t>(i) * 12u; };
@@ -232,7 +232,7 @@ void func_08A62DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         (void)call_set(rt, ctx, 0x08A729A4u, {locals, word(rt, code_of(word(rt, vm + 0x34u)) + 0xCu), self_value});
     }
     if (word(rt, captures) != word(rt, captures + 4u)) {
-        const std::int32_t count = signed_of(((word(rt, captures + 4u) - word(rt, captures)) >> 2) * 0xAAAAAAABu);
+        const std::int32_t count = signed_of(static_cast<std::uint32_t>(signed_of(word(rt, captures + 4u) - word(rt, captures)) >> 2) * 0xAAAAAAABu);
         for (std::int32_t k = 0; k < count; ++k) {
             const std::uint32_t capture = word(rt, captures) + static_cast<std::uint32_t>(k) * 12u;
             bind(capture, capture + 8u, sp(4u), sp(0u));

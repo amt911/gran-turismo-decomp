@@ -683,7 +683,7 @@ void func_08959704(Runtime &rt, AllegrexContext &ctx) {
     const float cross = float_at(rt, frame.at(0u));
     const float along = float_at(rt, frame.at(4u));
     const float heading = psp_mul(forward, cross) - psp_mul(along, side);
-    s32 chunk = (steps + 25) / 50;
+    s32 chunk = static_cast<s32>(static_cast<u32>(steps) * 60u + 1500u) / 3000;  // (steps + 25) / 50, wrapping as the original
     float chunk_float = static_cast<float>(chunk);
     if (chunk <= 0) {
         chunk = 1;
@@ -751,7 +751,7 @@ void func_08959704(Runtime &rt, AllegrexContext &ctx) {
                 put_float(rt, state + 0x18u, m1);
                 put_float(rt, state + 0x14u, m2);
             }
-            const float spin_add = psp_mul(rate, float_at(rt, state + 0x28u));
+            const float spin_add = psp_mul(step_scale, float_at(rt, state + 0x28u));
             const float current_spin = float_at(rt, state + 0x1Cu);
             const float updated = current_spin + spin_add;
             spin = updated;
@@ -1499,10 +1499,12 @@ void func_088AECC8(Runtime &rt, AllegrexContext &ctx) {
     call_floats(rt, ctx, 0x08B4A560u, {frame.at(0x08u)}, {inverse_turn});
     call(rt, ctx, 0x08B4AC0Cu, {self + 0x3Cu, self + 0x3Cu, frame.at(0x08u)});
     const float turn_rate = one / float_at(rt, self + 0x42Cu);
-    const float heading = float_at(rt, self + 0x44u) + psp_mul(float_at(rt, frame.at(0x38u)), turn_rate);
+    const float previous = float_at(rt, self + 0x44u);
+    const float heading = previous + psp_mul(float_at(rt, frame.at(0x38u)), turn_rate);
     put_float(rt, self + 0x44u, heading);
     float clamped = heading;
-    if (0.0f <= heading) {
+    // The heading stops at zero when it crosses it (the compare uses the value before the step).
+    if (0.0f <= previous) {
         if (heading < 0.0f) {
             clamped = 0.0f;
             put_float(rt, self + 0x44u, 0.0f);

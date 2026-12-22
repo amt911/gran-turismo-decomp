@@ -155,7 +155,7 @@ void map_erase(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 erase) {
     }
     const u32 target = word(rt, word(rt, node) + 0xF4u);
     call_set(rt, ctx, erase, {frame.at(0u), ctx.gpr[5], word(rt, pair), word(rt, pair + 4u)});
-    call_indirect_keep(rt, ctx, target, {node, temporary});
+    call_indirect_keep(rt, ctx, target, {node, frame.at(0u)});
     ctx.gpr[2] = call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 

@@ -349,9 +349,9 @@ void func_088785C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = ctx.gpr[2];
     ctx.gpr[4] = self;
     call_here(rt, ctx, 0x088755B4u);
+    const u32 s2 = ctx.gpr[2];  // the next jal's delay slot: still 0x088755B4's answer
     ctx.gpr[4] = slot;
     call_here(rt, ctx, 0x08AB856Cu);
-    const u32 s2 = ctx.gpr[2];
     ctx.gpr[4] = ctx.gpr[2];
     call_here(rt, ctx, 0x08B77BF4u);
     ctx.gpr[5] = ctx.gpr[3];

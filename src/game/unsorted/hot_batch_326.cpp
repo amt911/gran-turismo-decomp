@@ -591,7 +591,7 @@ void func_08AEE744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (word(rt, stop) != 0u) return;
     const u32 state = 0x08D41AD0u;
     ctx.gpr[23] = state;
-    ctx.gpr[30] = 0x08CD0000u;
+    ctx.gpr[30] = 0x08CE0000u;
     for (;;) {
         ctx.gpr[4] = path;
         if (call_set(rt, ctx, 0x08AEE5A0u, {path}) != 0u) {

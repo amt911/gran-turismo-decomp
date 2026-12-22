@@ -64,7 +64,7 @@ void func_08B2A3B0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.
 
 // A float constant from .rodata (0x08CF33CC); v0 keeps the address's high half, as the lui leaves it.
 void func_08954AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x00010000u;
+    ctx.gpr[2] = 0x08CF0000u;
     ctx.fpr[0] = float_at(rt, 0x08CF33CCu);
 }
 
@@ -1029,7 +1029,7 @@ void func_08ABE778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(4u), time);
     put(rt, frame.at(0x10u), date);
     put(rt, frame.at(0x14u), time);
-    ctx.gpr[5] = 0x00090000u;
+    ctx.gpr[5] = 0x08D70000u;
     ctx.gpr[6] = date;
     ctx.gpr[7] = time;
     const std::uint32_t day_first = call_set(rt, ctx, 0x08B49688u, {word(rt, 0x08D69524u)}).v0;

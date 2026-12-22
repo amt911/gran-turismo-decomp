@@ -1036,8 +1036,9 @@ void func_08AEE934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (moved == length) return;
         ctx.gpr[2] = 0x08C90000u;
         if ((word(rt, 0x08CDFB3Cu) & 0x1u) != 0u) {
-            call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08C97640u), 0x08C91F50u, 0xC28u, 0x08C92524u, object, moved});
+            call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xC28u, 0x08C92524u, object, moved});
         }
+        bool reopened = false;  // the reopen path jumps past 0x08AEE6E0, to the test of the stop word
         if (static_cast<s32>(moved) < 0) {
             ctx.gpr[6] = stop_word;
             if (call_set(rt, ctx, 0x08AEE5C8u, {object}) != 0u) {
@@ -1048,9 +1049,10 @@ void func_08AEE934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 put(rt, slot, 0xFFFFFFFFu);
                 call_set(rt, ctx, 0x08AEE744u, {object, slot, frame.at(0x0u), stop_word});
                 if ((word(rt, 0x08CDFB3Cu) & 0x4u) != 0u) call_set(rt, ctx, 0x08AD8464u, {0x08C92510u, old, word(rt, slot)});
+                reopened = true;
             }
         }
-        call_set(rt, ctx, 0x08AEE6E0u, {stop_word});
+        if (!reopened) call_set(rt, ctx, 0x08AEE6E0u, {stop_word});
         const u32 stop = word(rt, stop_word);
         ctx.gpr[2] = stop;
         if (stop != 0u) return;

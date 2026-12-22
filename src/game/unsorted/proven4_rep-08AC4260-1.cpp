@@ -62,7 +62,7 @@ void dispatch_slot(Runtime &rt, AllegrexContext &ctx, u32 field) {
 // v0 is the last value the asm leaves: `hi_v0` (the `lui v0` of the slot address, as the asm builds it) when the
 // guard is already set, else the guard call's answer. The asm's lui carries the HI16 of the relocated address.
 void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u32 init, u32 guard, u32 slot,
-                       u32 vtable, u32 hi_v0 = 0x000A0000u) {
+                       u32 vtable, u32 hi_v0 = 0x08D70000u) {
     const u32 obj = call(rt, ctx, 0x08B62344u, {size});
     call(rt, ctx, init, {obj});
     put(rt, self, obj);

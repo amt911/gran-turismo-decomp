@@ -113,7 +113,7 @@ void func_08860C80(Runtime &rt, AllegrexContext &ctx) {
             const u32 flags = word(rt, word(rt, engine + 0x5ACu) + 0x638u);
             gate = (static_cast<std::int8_t>((flags << 7) & 0xFFu) >= 0) ? 1u : 0u;
         }
-        rt.memory().store8(record + 0x1Bu, ok & gate);
+        rt.memory().store8(record + 0x1Bu, usable & gate);  // s0 = usable (delay slot of the kRequestOk call)
     } else {
         rt.memory().store8(record + 0x1Bu, 0u);
     }
