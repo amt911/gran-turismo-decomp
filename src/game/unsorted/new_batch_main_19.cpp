@@ -61,11 +61,14 @@ void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, s
 struct SavedCalleeSaved {
     AllegrexContext &ctx;
     u32 saved[8];
-    explicit SavedCalleeSaved(AllegrexContext &c) : ctx(c) {
+    float saved_f20, saved_f21;  // the two float registers the bodies here use
+    explicit SavedCalleeSaved(AllegrexContext &c) : ctx(c), saved_f20(c.fpr[20]), saved_f21(c.fpr[21]) {
         for (unsigned i = 0u; i < 8u; ++i) saved[i] = c.gpr[16u + i];
     }
     ~SavedCalleeSaved() {
         for (unsigned i = 0u; i < 8u; ++i) ctx.gpr[16u + i] = saved[i];
+        ctx.fpr[20] = saved_f20;
+        ctx.fpr[21] = saved_f21;
     }
 };
 

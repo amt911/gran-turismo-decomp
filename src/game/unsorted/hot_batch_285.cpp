@@ -244,6 +244,8 @@ void func_08ADF670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             store8(self + 0x8Au, load8(self + 0x8Au) | 0x2u);
             store8(bits + 0x1u, load8(bits + 0x1u) | 0x2u);
             call_set(rt, ctx, 0x08AEB82Cu, {});
+        } else {
+            ctx.gpr[2] = 0x2u;  // the tested bit is what stays in v0
         }
     }
 }

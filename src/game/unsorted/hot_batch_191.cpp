@@ -1886,7 +1886,7 @@ void func_08B16C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 converted = call_set(rt, ctx, 0x08B17A98u, {created});
         const u32 second_entry = word(rt, word(rt, object) + 0xB0u);
         put(rt, target + 0xA8u, call_set(rt, ctx, second_entry, {object, converted}));
-        ctx.gpr[4] = converted;
+        ctx.gpr[4] = created;
     }
     jump(ctx, 0x08B17AA8u);
 }

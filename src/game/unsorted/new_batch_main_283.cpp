@@ -2063,6 +2063,13 @@ void func_08B5B78C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B6085Cu, {word(rt, 0x08CB625Cu), 1u, 0x08D72AFCu, 0x08D729E4u});
 }
 
+// `lwl` + `lwr`: a word at any address (network data has no alignment).
+u32 unaligned_word(Runtime &rt, u32 address) {
+    u32 value = 0u;
+    for (u32 byte = 0u; byte < 4u; ++byte) value |= static_cast<u32>(rt.memory().load8(address + byte)) << (8u * byte);
+    return value;
+}
+
 // --- 0x08B30A6C: the default message handler ----------------------------------------------------------------
 //
 // Called by the dispatcher 0x08B3141C as func_08B30A6C(self, selector, first, second, third). Under the object's lock
@@ -2109,7 +2116,7 @@ void func_08B30A6C(Runtime &rt, AllegrexContext &ctx) {
     // The six-word message block, then the header word and bytes (only when a header is passed).
     for (u32 at = 0u; at <= 0x14u; at += 4u) put(rt, message + at, 0u);
     if (first != 0u) {
-        put(rt, message + 8u, word(rt, first));
+        put(rt, message + 8u, unaligned_word(rt, first));
         rt.memory().store8(message + 0xCu, rt.memory().load8(first + 4u));
         rt.memory().store8(message + 0xCu + 1u, rt.memory().load8(first + 5u));
     }
@@ -2121,7 +2128,7 @@ void func_08B30A6C(Runtime &rt, AllegrexContext &ctx) {
         invoke_handler(callback);
         return;
     }
-    if (selector == 0u) {  // the request has no payload of its own: self + 0x18 goes as the handler's second word
+    if (third == 0u) {  // no payload
         invoke_handler(callback);
         return;
     }
@@ -2130,11 +2137,12 @@ void func_08B30A6C(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     // The payload pair at third +4/+8, and the message's own copy of the record pointers.
-    const u32 low = word(rt, third + 4u);
-    const u32 high = word(rt, third + 8u);
+    const u32 low = unaligned_word(rt, third + 4u);
+    const u32 high = unaligned_word(rt, third + 8u);
+    const u32 command = unaligned_word(rt, third);
+    put(rt, message + 4u, command);
     put(rt, message + 0x14u, third + 0xCu);
     put(rt, message + 0x10u, second - 0xCu);
-    const u32 command = word(rt, message + 4u);  // the message keeps its own copy of the command word
     if ((low | high) != 0u) {
         if (rt.memory().load8(self + 5u) != 0u) {
             const bool cached = word(rt, self + 0xA0u) == low && word(rt, self + 0xA4u) == high;
@@ -2146,7 +2154,7 @@ void func_08B30A6C(Runtime &rt, AllegrexContext &ctx) {
                     put(rt, frame.at(0u), 1u);
                     put(rt, frame.at(4u), 0u);
                     call(rt, ctx, 0x08B30660u,
-                         {self, third + 0xCu, low, high, third + 0xCu, second - 0xCu, word(rt, message + 4u), 1u});
+                         {self, third + 0xCu, low, high, third + 0xCu, second - 0xCu, command, 1u});
                 }
             }
         }
@@ -2156,6 +2164,8 @@ void func_08B30A6C(Runtime &rt, AllegrexContext &ctx) {
         const u32 record = word(rt, message + 0x14u);
         put(rt, request, word(rt, record));
         put(rt, request + 4u, word(rt, record + 4u));
+        put(rt, request + 0xA0u, word(rt, record + 8u));
+        put(rt, request + 0xA4u, word(rt, record + 0xCu));
         call(rt, ctx, 0x08B79A88u, {frame.at(0xE0u), record + 0x10u, word(rt, record + 4u)});
         put(rt, request + 8u, word(rt, message + 8u));
         put(rt, request + 0xCu, word(rt, message + 0xCu));

@@ -1070,19 +1070,20 @@ void func_0893A61C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_args(rt, ctx, 0x08939F54u, {owner});
     ctx.gpr[2] = found;
 }
-// Calls 0x08959180, then 0x0894CFF8 (a0 owner, a1 arg) gives the unit. When the owner's +0x1C handle is set: 0x089593B8 and 0x08959B58
-// take the unit, 0x08958D40 the owner, 0x0895A0D8 the unit with a scratch slot (a2 = 0x08958D40's answer), and finally the handle's
+// Calls 0x08959180, then 0x0894CFF8 (a0 owner, a1 arg) gives the unit. When the owner's +0x1C handle is set: 0x089593B8 takes the first
+// call's answer, 0x08959B58 the unit, 0x08958D40 the owner, 0x0895A0D8 the unit with a scratch slot (a2 = 0x08958D40's answer), and finally the handle's
 // virtual +8 runs with (arg, scratch). Answers the handle (0 when not set) or the last call's v0.
 void func_08958DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 owner = ctx.gpr[4];
     const u32 arg = ctx.gpr[5];
     GuestFrame frame(ctx, 0x60u);
     call_here(rt, ctx, 0x08959180u);
+    const u32 first = ctx.gpr[2];
     const u32 unit = call_args(rt, ctx, 0x0894CFF8u, {owner, arg});
     const u32 handle = word(rt, owner + 0x1Cu);
     ctx.gpr[2] = handle;
     if (handle != 0u) {
-        call_args(rt, ctx, 0x089593B8u, {unit});
+        call_args(rt, ctx, 0x089593B8u, {first});
         call_args(rt, ctx, 0x08959B58u, {unit});
         call_args(rt, ctx, 0x08958D40u, {owner});
         ctx.gpr[6] = ctx.gpr[2];

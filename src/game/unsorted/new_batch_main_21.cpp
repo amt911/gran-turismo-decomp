@@ -600,7 +600,7 @@ void func_08BF95F0(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4];
     const u32 middle = ctx.gpr[5];
     const u32 last = ctx.gpr[6];
-    if (middle == first) return;
+    if (middle == first || middle == last) return;  // nothing to rotate
     u32 tail_target = 0u;
     {
         const s32 total = sar(static_cast<s32>(last - first), 3);
@@ -1903,7 +1903,7 @@ void func_08C454D0(Runtime &rt, AllegrexContext &ctx) {
 // (08B71328 when the byte is negative), a byte, a halfword, a word, a word pair, or a byte again. v0 = 1 when
 // something was stored, 0 when no type matched.
 void func_08C4D2E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
+    GuestFrame frame(ctx, 0x20u);
     SavedRegs saved(ctx);
     const u32 self = ctx.gpr[4];
     const u32 value = ctx.gpr[5] & 0xFFu;

@@ -278,7 +278,7 @@ void func_0886CB54(Runtime &rt, AllegrexContext &ctx) {
     const u32 end = tree + 0x1E0u;
     put(rt, frame.at(0x10u), key);
     const u32 found = call_set(rt, ctx, 0x08B93AE8u, {owner, frame.at(0x10u)});
-    if (end == found || key < word(rt, found + 0x10u)) {
+    if (end == found || static_cast<std::int32_t>(key) < static_cast<std::int32_t>(word(rt, found + 0x10u))) {  // `slt`: the keys are signed
         put(rt, frame.at(0u), key);
         put_byte(rt, frame.at(4u), 0u);
         const u32 node = call_set(rt, ctx, 0x08B940D8u, {owner, found, frame.at(0u)});

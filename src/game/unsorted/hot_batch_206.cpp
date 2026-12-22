@@ -261,7 +261,7 @@ void dispatch_by_kind(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u
     u32 v0;
     if (kind == 1u) {
         ctx.gpr[3] = 1u;
-        call_here(rt, ctx, 0x08B77918u);
+        call_here(rt, ctx, 0x08C7A918u);
         v0 = ctx.gpr[2];
     } else {
         ctx.gpr[3] = static_cast<s32>(kind) < 2 ? 1u : 0u;

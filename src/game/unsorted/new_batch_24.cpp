@@ -413,7 +413,7 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 frame_base)
 void func_08C72614(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
+    gt::GuestVarFrame frame(ctx, 0x50u);
     ctx.gpr[17] = self;
     put8(rt, frame.at(0x10u), ctx.gpr[5]);
     call_set(rt, ctx, 0x08C70314u, {frame.at(0u), self});
@@ -423,17 +423,13 @@ void func_08C72614(Runtime &rt, AllegrexContext &ctx) {
         u32 piece = frame.at(0x10u);
         u32 kept = 1u;  // s3
         if (signed_of(count) >= 2) {
-            const u32 size = (count + 0x1Eu) & ~0xFu;
             if (byte_u(rt, record + 0x75u) == 0u) {
                 put8(rt, record + 0x74u, call_set(rt, ctx, 0x08C5477Cu, {record, 0x20u}));
                 put8(rt, record + 0x75u, 1u);
             }
-            {
-                GuestFrame buffer_frame(ctx, size);
-                piece = buffer_frame.at(0u);
-                call_set(rt, ctx, 0x08C5F3E4u,
-                         {record, sext8(byte_u(rt, record + 0x74u)), piece, frame.at(0x10u), count, 1u, 0u});
-            }
+            piece = frame.alloca_bytes(count, 0x1Eu, 4u);  // kept until the body ends
+            call_set(rt, ctx, 0x08C5F3E4u,
+                     {record, sext8(byte_u(rt, record + 0x74u)), piece, frame.at(0x10u), count, 1u, 0u});
             kept = count;
         }
         const u32 target = self + word(rt, word(rt, self) - 0xCu);
@@ -725,7 +721,7 @@ void func_08C6F818(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 other = ctx.gpr[5];
     SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
+    gt::GuestVarFrame frame(ctx, 0x40u);
     ctx.gpr[17] = self;
     ctx.gpr[16] = other;
     call_set(rt, ctx, 0x08C70314u, {frame.at(0u), self});
@@ -735,18 +731,15 @@ void func_08C6F818(Runtime &rt, AllegrexContext &ctx) {
         const u32 record = self + word(rt, word(rt, self) - 0xCu);
         const u32 count = word(rt, record + 8u);
         if (signed_of(length) < signed_of(count)) {
-            const u32 size = (count + 0x1Eu) & ~0xFu;
             if (byte_u(rt, record + 0x75u) == 0u) {
                 put8(rt, record + 0x74u, call_set(rt, ctx, 0x08C5477Cu, {record, 0x20u}));
                 put8(rt, record + 0x75u, 1u);
             }
-            {
-                GuestFrame buffer_frame(ctx, size);
-                call_set(rt, ctx, 0x08C5F3E4u,
-                         {record, sext8(byte_u(rt, record + 0x74u)), buffer_frame.at(0u), source, count, length, 0u});
-                source = buffer_frame.at(0u);
-                length = count;
-            }
+            const u32 buffer = frame.alloca_bytes(count, 0x1Eu, 4u);  // kept until the body ends
+            call_set(rt, ctx, 0x08C5F3E4u,
+                     {record, sext8(byte_u(rt, record + 0x74u)), buffer, source, count, length, 0u});
+            source = buffer;
+            length = count;
         }
         const u32 target = self + word(rt, word(rt, self) - 0xCu);
         const u32 object = word(rt, target + 0x78u);

@@ -216,7 +216,7 @@ void func_089CFE68(Runtime &rt, AllegrexContext &ctx) {
     if (count < other_size) {
         const u32 bytes = count << 2;
         put(rt, frame.at(0x48u), bytes);
-        call(rt, ctx, 0x08C028F0u, {other, other_begin + bytes});
+        call(rt, ctx, 0x08C028F0u, {other, other_begin + bytes, other_end});
     } else {
         call(rt, ctx, 0x08C02A4Cu, {other, other_end, count - other_size, frame.at(0xCu)});
         put(rt, frame.at(0x48u), count << 2);
