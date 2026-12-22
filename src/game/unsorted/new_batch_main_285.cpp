@@ -310,6 +310,7 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, frame.at(0xC8u), float_at(rt, frame.at(0x30u)));
     put_float(rt, frame.at(0xCCu), float_at(rt, frame.at(0x34u)));
     // movn s2, s2 ^ 1, (s3 < 2): a small mode flips the choice taken from the argument.
+    ctx.gpr[2] = masked ^ 1u;  // left in v0 to the end: func_08B4A774 does not touch it (no caller reads it)
     if (mode < 2u) masked ^= 1u;
     const float sign = masked != 0u ? 1.5f : -1.5f;
     put_float(rt, out + 0x00u, 0.0f);
