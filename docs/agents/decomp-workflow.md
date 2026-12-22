@@ -82,6 +82,9 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   normal cases (`GT_SYNTH_CORPUS=off` disables, another directory replaces). `tools.decomp_gate coverage TAG --only ... --synth --search N`
   searches (needs the coverage build; memory-bounded: 3 children, a child stops its search after 768 MB of growth) and merges the finds
   with `tools.synth_corpus`. A corpus case that mismatches is a finding, never dropped.
+  **Small gate features (2026-12-21):** a case that outlives `GT_SYNTH_CASE_SECONDS` (3 s) is `hung`: a hang of the decompiled body
+  is a mismatch. A recipe may carry `global:0xADDR=V`. A run-time-sized frame (`subu $sp,$sp,$reg`) uses `GuestVarFrame` and
+  `frame.alloca_bytes(n, ADD, BITS)`; `frame_audit` checks ADD and BITS. FINDINGS, "Synthetic gate: per-case timeout...".
   Batches over the functions no gate verified: `tools.corpus_batch plan` (batch lists), `tools/corpus_batch.sh N LIST` (search, before/after, sabotage pair, verdict);
   one batch PR open at a time, numbers = verified before/after in the dealer scene.
   `tools.decomp_gate coverage TAG --only ... --synth` reports which branches synthetic cases took (a verified function can still

@@ -1236,7 +1236,8 @@ void func_08968770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
     u32 node = call_set(rt, ctx, 0x08965BCCu, {ctx.gpr[4]});
-    while (node != 0u && (word(rt, node + 0xE0u) & 0x1000u) != 0u) node = call_set(rt, ctx, 0x08965BCCu, {ctx.gpr[4]});
+    // every later call takes the previous answer as its argument (`addu $a0, $v0, $zero` before the loop), so the list is walked
+    while (node != 0u && (word(rt, node + 0xE0u) & 0x1000u) != 0u) node = call_set(rt, ctx, 0x08965BCCu, {node});
     ctx.gpr[2] = node;
 }
 // 0x08989060 (a0 = the object, f12 / f13 = scale factors x, y): calls 0x0896ABF4 with f20 = x and f21 = y; then, with self = object + 0xF0,

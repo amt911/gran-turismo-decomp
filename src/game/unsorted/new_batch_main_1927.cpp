@@ -555,9 +555,9 @@ void func_08907E44(Runtime &rt, AllegrexContext &ctx) {
                 a0v = a3v + base;
                 const u32 cell2 = t0 + ((a0v << 6) - (a0v << 4));
                 if (float_at(rt, cell2 + 0x10u) <= f3) {
-                    const u32 offset = a0v << 4;
-                    if (f3 < float_at(rt, offset + 0x14u)) {
-                        put(rt, output, offset);
+                    // the cell pointer (`addu $v0, $t0, $v1` at 08907F34) is what is tested at +0x14 and stored
+                    if (f3 < float_at(rt, cell2 + 0x14u)) {
+                        put(rt, output, cell2);
                         t1 += 1u;
                         output += 4u;
                         t0 = word(rt, self + 0x30u);
@@ -571,6 +571,7 @@ void func_08907E44(Runtime &rt, AllegrexContext &ctx) {
             const float low = float_at(rt, cell + 0x10u);
             a2v += 1u;
             const bool more = signed_of(a2v) < signed_of(span);
+            a1v = base + a2v;  // `addu $a1, $s2, $a2` sits in the delay slot of the exit branch: it runs on every iteration
             if (!(low <= f21)) {
                 ctx.gpr[2] = t1;
                 return;

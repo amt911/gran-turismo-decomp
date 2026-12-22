@@ -4141,6 +4141,47 @@ kernel refuses the call (`break_kernel_isolation`) and the case ends `not compar
 
 Found: 2026-12-21 · synthetic blocking imports pilot
 
+## Synthetic gate: per-case timeout, `global:` recipes, alloca frames, and the frame_audit blind spot
+
+- **A hang is a mismatch, not "not comparable".** Each case has a time limit (`GT_SYNTH_CASE_SECONDS`, default 3). When the
+  original returns and the decompiled body hangs, the case counts as `hung_decompiled` and mismatches; when only the original
+  hangs the case is `not comparable`. The child reports `[p]` progress lines and the parent resumes the rest of the cases in a
+  continuation child (`GT_SYNTH_RESUME=off` turns that off: then one hang ends the whole function, which is how functions
+  such as 08AD2204 and 08C53ED0 stayed uncomparable). `tools/synth_hang_check.sh` is the sabotage: a body that hangs must fail.
+- **`global:0xADDR=V` in a recipe** pokes a .data/.bss word before both runs and restores it (once per address, at most 4,
+  range-checked at parse time). Shape fields `bytes:"TEXT"` and `self:+OFF` let a holder carry text or a pointer to itself.
+  Pilot 0883976C (Adhoc table walker) still cannot compare: it needs an object of the right class in a1's holder at +0x14 and
+  the manager at 0x08CF2980; a sweep of 4096 `live:K` objects gave only faults at 0x14/0x64 and "runtime stopped". It waits for
+  a recipe built from a RAM dump of a scene that has the object. 08B7E8D8 (353 insns, a parser) was not attempted.
+- **`alloca` is a glibc macro** (`alloca.h`): a method named `alloca` fails with "too many arguments provided to
+  function-like macro". `GuestVarFrame` calls it `alloca_bytes`.
+- **`GuestVarFrame`** (host/guest_call.hpp) is for functions whose original does `addiu rd,rs,ADD; ins rd,zero,0,BITS;
+  subu sp,sp,rd` and ends `addu sp,fp,zero`. `base()` is the original's fp. The gate ignores the dead stack window, so a wrong
+  ADD/BITS passes it; only `tools.frame_audit` sees it (it compares each `frame.alloca_bytes(n, ADD, BITS)` with the asm, in order).
+- **frame_audit was vacuous for structured bodies.** Its regex wanted `psprecomp::` qualifiers and everything on one line, so
+  multi-line `GuestFrame frame(ctx, N);` bodies were never checked. Fixed; 30 pre-existing hits appeared and need triage.
+
+- **The timeout is relative for the decompiled run.** The original's run is held to `GT_SYNTH_CASE_SECONDS` (3 s). The decompiled
+  run starts its own clock when the original returns and may take `max(3 s, 20 x the original's time on that case)`, at most 8 s, and a function's hung cases together cost at most 12 s;
+  the 10 s segment limit does not cut it while it is inside that allowance. A slow body that finishes is equal (`synth_hang_check.sh`
+  case d: original 0.4 s, decompiled 4 s). The mismatch text says how long the original took and when the run was stopped.
+- **A crash read as a hang where core dumps are slow** (2026-12-21, two verdicts of #1589). `0x0895C394` indexes a two-float local
+  with the drivetrain's axle byte, unchecked; the original reads its own stack for a byte above 1, a host array faults (SIGBUS). On the
+  tower `systemd-coredump` took over 3 s to write the dump, the dead child's pipe stayed open meanwhile, and the timeout counted a hang;
+  on the desktop the same case was "ended without a report", so it did not reproduce. The pair now lives in the guest frame at its
+  original offset (compared in 8 scenes, all equal), the children do not dump core (`PR_SET_DUMPABLE`), and a crash is reported as
+  one: in the decompiled run it is a mismatch, and the function's other cases still run. **A local array indexed by a guest value
+  belongs in the guest frame.**
+- **Most "hangs" the timeout found were real bugs, not slowness** (2026-12-21, found by the merged all-function run). The old harness
+  killed the whole child after 10 s and kept the tally, so a body that loops forever on one case passed as "compared 1, equal 1":
+  - 08968770: the loop re-called `0x08965BCC` with the original a0 instead of the previous answer (`addu $a0,$v0,$zero`).
+  - 08907E44: the backward walk tested and stored `a0<<4` instead of the cell pointer (fault at 0x34), and the forward walk
+    never refreshed `a1 = s2 + a2` (`addu` in the delay slot of the exit branch), so it spun.
+  - 0885BF5C: `0x0885E4DC` takes a1 = the index (`addu $a1,$s1,$zero` in the `bnez` delay slot); without it the loop ran forever.
+  `GT_SYNTH_CASE_SECONDS=30` "fixing" 08968770 was the 10 s segment limit ending the child and keeping its first case.
+
+Found: 2026-12-21 · synth-small-gate-features
+
 ## `tools.eh_audit`: 584 of the 648 judged decompiled functions with an FDE do not lay out the frame the unwinder reads (2026-12-21)
 
 `.eh_frame` has 774 FDEs; 726 of the registered decompiled functions have one (the spec's "89" was an early estimate). The audit

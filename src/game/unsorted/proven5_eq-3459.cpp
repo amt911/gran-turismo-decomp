@@ -111,7 +111,7 @@ void func_08AE91CC(Runtime &rt, AllegrexContext &ctx) {
 // (slot, bit 9 of word +0x138), 0x08A5BAD8 when self differs from the slot, and 0x08A5B9EC on both slots.
 
 // 0x0885BF5C (a0 = self): calls 0x088627F4 and 0x08B2E2B8 (0x000493E0), stores -1 at the vtable +0x10 field, then counts: while the index
-// is below the limit from 0x0885EC1C, a non-zero 0x0885E4DC answer stores the index in the same field and returns 1. v0 = 1 on every path.
+// is below the limit from 0x0885EC1C, a non-zero 0x0885E4DC(self+4, index) answer stores the index in the same field and returns 1. v0 = 1 on every path.
 void func_0885BF5C(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -121,7 +121,7 @@ void func_0885BF5C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, word(rt, self) + 0x10u, 0xFFFFFFFFu);
     u32 limit = call(rt, ctx, 0x0885EC1Cu, {word(rt, self + 0x4u)});
     while (static_cast<s32>(index) < static_cast<s32>(limit)) {
-        const u32 found = call(rt, ctx, 0x0885E4DCu, {word(rt, self + 0x4u)});
+        const u32 found = call(rt, ctx, 0x0885E4DCu, {word(rt, self + 0x4u), index});  // a1 = the index (`addu $a1, $s1, $zero` in the bnez delay slot)
         if (found != 0u) {
             put(rt, word(rt, self) + 0x10u, index);
             ctx.gpr[2] = 1u;

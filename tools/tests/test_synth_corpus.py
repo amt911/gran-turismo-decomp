@@ -85,6 +85,39 @@ def test_every_committed_corpus_line_is_valid():
     assert bad == []
 
 
+# ---- global: mutations (spec 2026-12-21-synth-small-gate-features-design.md B2)
+
+GLOBAL = "0883976C 3 7 global:0x08CF2980=live:2"
+
+
+def test_valid_recipe_accepts_global_mutations():
+    assert sc.valid_recipe(GLOBAL)
+    assert sc.valid_recipe("0883976C 3 7 reg:1=imm:5 global:0x08CF2980=imm:0 global:0x08CF2984=arena:0x40")
+    assert sc.valid_recipe("0883976C 3 7 " + " ".join(f"global:0x08CF29{0x80 + 4 * i:02X}=imm:1" for i in range(4)))
+
+
+@pytest.mark.parametrize("line", [
+    "0883976C 3 7 global:0x08CF2982=imm:1",                          # unaligned
+    "0883976C 3 7 global:0x08CF2980=imm:1 global:0x08CF2980=imm:2",  # the same address twice
+    "0883976C 3 7 " + " ".join(f"global:0x08CF29{0x80 + 4 * i:02X}=imm:1" for i in range(5)),  # a fifth global
+    "0883976C 3 7 global:0x08CF2980=oops:1",
+    "0883976C 3 7 global:0x1FFFFFFFF=imm:1",
+    "0883976C 3 7 global:0x08CF2980",
+])
+def test_invalid_global_mutations_are_rejected(line):
+    assert not sc.valid_recipe(line)
+
+
+def test_merge_keeps_two_recipes_that_differ_only_in_a_global():
+    other = "0883976C 3 7 global:0x08CF2980=live:3"
+    assert sc.merge([GLOBAL], [other, GLOBAL]) == [GLOBAL, other]
+
+
+def test_a_global_recipe_survives_the_corpus_round_trip(tmp_path):
+    sc.write_corpus(tmp_path, [GLOBAL, "0883976C 4 7"])
+    assert sc.read_corpus(tmp_path) == [GLOBAL, "0883976C 4 7"]
+
+
 def test_reply_mutation_is_valid_and_survives_a_merge(tmp_path):
     line = "08810010 3 1 reply:0=imm:0x80010001 reply:1=imm:0"
     assert sc.valid_recipe(line)

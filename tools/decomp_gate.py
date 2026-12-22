@@ -163,6 +163,7 @@ _LINE = re.compile(
     re.MULTILINE,
 )
 _MISMATCH_CASE = re.compile(r"^\[decomp\] mismatch case: 0x([0-9A-Fa-f]{8}) nested (\S+)$", re.MULTILINE)
+_HUNG = re.compile(r"^\[decomp\]   hung cases: \d+ \(original (\d+), decompiled (\d+)\)")
 _FIRST_MISMATCH = re.compile(r"^\[decomp\]   first mismatch: (.*)$")
 # `[decomp]   scripted imports: N calls in M cases (equal E)` (host/diff_harness.cpp; spec 2026-12-21-synth-blocking-imports-design.md)
 _SCRIPTED = re.compile(r"^\[decomp\]   scripted imports: (\d+) calls in (\d+) cases \(equal (\d+)\)")
@@ -183,6 +184,8 @@ class Stats:
     first_mismatch: str = ""
     nested_equal: int = 0       # ran inside another decompiled function's case that came out equal
     nested_mismatched: int = 0  # ... or mismatched
+    hung_original: int = 0      # synthetic cases killed by the per-case timeout in the original's run (not comparable)
+    hung_decompiled: int = 0    # ... in the decompiled run after the original returned (counted as mismatches)
     scripted_calls: int = 0     # scripted import calls the compared cases made (synthetic runs; the harness answered them)
     scripted_cases: int = 0     # compared cases that made at least one
     scripted_equal: int = 0     # ... and came out equal
@@ -209,6 +212,9 @@ def parse_report(text: str) -> dict[int, Stats]:
                                 nested_equal=int(match["nested_equal"] or 0),
                                 nested_mismatched=int(match["nested_mismatched"] or 0))
             continue
+        hung = _HUNG.match(line)
+        if hung and last is not None:
+            stats[last] = replace(stats[last], hung_original=int(hung[1]), hung_decompiled=int(hung[2]))
         scripted = _SCRIPTED.match(line)
         if scripted and last is not None:
             stats[last] = replace(stats[last], scripted_calls=int(scripted[1]), scripted_cases=int(scripted[2]),
@@ -269,6 +275,7 @@ def combine(reports: Iterable[dict[int, Stats]]) -> dict[int, Stats]:
                 t.name, t.compared + s.compared, t.equal + s.equal, t.mismatched + s.mismatched,
                 t.not_comparable + s.not_comparable, t.calls + s.calls, t.first_mismatch or s.first_mismatch,
                 t.nested_equal + s.nested_equal, t.nested_mismatched + s.nested_mismatched,
+                t.hung_original + s.hung_original, t.hung_decompiled + s.hung_decompiled,
                 t.scripted_calls + s.scripted_calls, t.scripted_cases + s.scripted_cases, t.scripted_equal + s.scripted_equal)
     return total
 
