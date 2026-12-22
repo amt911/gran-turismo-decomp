@@ -3,6 +3,7 @@
 // family, the accessor predicate, the float predicates), the guarded getter wrappers, the destructor
 // pair and the dispatch builder. Every call site keeps the register the asm leaves in v0 at the jalr
 // (some sites leave the vtable there, most leave the callee's own address).
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -70,7 +71,7 @@ void predicate_float(Runtime &rt, AllegrexContext &ctx, u32 message, u32 offset,
     const GuestResult method = call_through(rt, ctx, target, {object});
     const float right = static_cast<float>(static_cast<s32>(method.v0));
     const float scaled = call_keepf(rt, ctx, 0x08B67720u, {}, {left, right}).f0;
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0), static_cast<u32>(static_cast<s32>(scaled))});
+    call(rt, ctx, 0x08A85B1Cu, {frame.at(0), static_cast<u32>(gt::trunc_word(scaled))});
     release_result(rt, ctx, destination, frame.at(0));
 }
 

@@ -25,8 +25,7 @@ std::string hex(std::uint32_t value) {
 constexpr struct {
     unsigned reg;
     const char *name;
-} kCompared[] = {{4u, "a0"},  {5u, "a1"},  {6u, "a2"},  {7u, "a3"},  {8u, "t0"},  {9u, "t1"},  {10u, "t2"}, {11u, "t3"}, {29u, "sp"},
-                 {16u, "s0"}, {17u, "s1"}, {18u, "s2"}, {19u, "s3"}, {20u, "s4"}, {21u, "s5"}, {22u, "s6"}, {23u, "s7"}, {30u, "fp"}};
+} kCompared[] = {{4u, "a0"},  {5u, "a1"},  {6u, "a2"},  {7u, "a3"},  {8u, "t0"},  {9u, "t1"},  {10u, "t2"}, {11u, "t3"}, {29u, "sp"}};
 
 } // namespace
 

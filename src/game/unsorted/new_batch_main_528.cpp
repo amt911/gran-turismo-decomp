@@ -93,7 +93,7 @@ public:
 
 private:
     AllegrexContext &ctx_;
-    u32 saved_[12];
+    float saved_[12];
 };
 
 // 0x089D8474 (a0 = this, a1 = index, f12 = value): with the byte at +0x8C set, the index is reversed through the virtual

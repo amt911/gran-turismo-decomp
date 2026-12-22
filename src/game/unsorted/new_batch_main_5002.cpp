@@ -560,14 +560,14 @@ public:
     SavedRegs(AllegrexContext &ctx, std::initializer_list<unsigned> registers) : ctx_(ctx), count_(0) {
         for (const unsigned reg : registers) {
             entry_[count_].reg = reg;
-            entry_[count_].value = reg < 32u ? ctx.gpr[reg] : ctx.fpr[reg - 32u];
+            entry_[count_].value = reg < 32u ? ctx.gpr[reg] : std::bit_cast<u32>(ctx.fpr[reg - 32u]);
             ++count_;
         }
     }
     ~SavedRegs() {
         for (unsigned i = count_; i > 0u; --i) {
             if (entry_[i - 1u].reg < 32u) ctx_.gpr[entry_[i - 1u].reg] = entry_[i - 1u].value;
-            else ctx_.fpr[entry_[i - 1u].reg - 32u] = entry_[i - 1u].value;
+            else ctx_.fpr[entry_[i - 1u].reg - 32u] = std::bit_cast<float>(entry_[i - 1u].value);
         }
     }
     SavedRegs(const SavedRegs &) = delete;

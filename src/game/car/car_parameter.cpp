@@ -28,8 +28,11 @@ namespace {
 using guest::View;
 
 // The CarParameterData of the handle in a0.
+// The original keeps that pointer in v0 and a setter returns with it there: callers that end in a tail call hand it on, so it is set here.
 View<CarParameterData> data(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    return *View<CarParameterHandle>(rt.memory(), ctx.gpr[4]).data();
+    const View<CarParameterData> block = *View<CarParameterHandle>(rt.memory(), ctx.gpr[4]).data();
+    ctx.gpr[2] = block.address();
+    return block;
 }
 
 // The data of the handle at `address` (a0 of the original is not always the first argument here).
@@ -86,7 +89,7 @@ void set_color(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     const View<CarParameterData> car = data_of(rt, handle);
     for (std::uint32_t i = 0; i != CarParameterData::blocks_count; ++i) {
-        (void)call_guest(rt, ctx, 0x08932748u, {car.blocks(i).address(), x});
+        ctx.gpr[2] = call_guest(rt, ctx, 0x08932748u, {car.blocks(i).address(), x});
     }
 }
 void color(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -118,7 +121,9 @@ void quicktune_maxspeed(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx)
 // quicktune_tcs is kept as 11 - level (0 stays 0).
 void set_quicktune_tcs(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t level = ctx.gpr[5];
-    selected_block(data(rt, ctx)).quicktune_tcs() = static_cast<std::uint8_t>(level == 0u ? 0u : (11u - level) & 255u);
+    const auto block = selected_block(data(rt, ctx));
+    block.quicktune_tcs() = static_cast<std::uint8_t>(level == 0u ? 0u : (11u - level) & 255u);
+    ctx.gpr[2] = block.address();
 }
 void quicktune_tcs(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t stored = selected_block(data(rt, ctx)).quicktune_tcs();
@@ -194,7 +199,9 @@ void tire_categories(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const std::uint32_t block = selected_block(data(rt, ctx)).address();
     rt.memory().store32(front, call_guest(rt, ctx, 0x08932D40u, {block}));
-    rt.memory().store32(rear, call_guest(rt, ctx, 0x08932DA0u, {selected_block(data(rt, ctx)).address()}));
+    const std::uint32_t rear_category = call_guest(rt, ctx, 0x08932DA0u, {selected_block(data(rt, ctx)).address()});
+    rt.memory().store32(rear, rear_category);
+    ctx.gpr[2] = rear_category;
 }
 
 // beginPartsChange / endPartsChange: forward the data to func_088A5D50 / func_088A5748 (tail calls).
@@ -272,19 +279,19 @@ namespace car_parameter_registrations {
 using gt::ReturnKind;
 
 GT_DECOMP_NESTED(0x088A5928u, gt::game::car_parameter::target, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088A5938u, gt::game::car_parameter::set_target, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088A5938u, gt::game::car_parameter::set_target, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A595Cu, gt::game::car_parameter::race_class_id, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088A5974u, gt::game::car_parameter::set_quality_flag, ReturnKind::Void);
-GT_DECOMP_NESTED(0x088A599Cu, gt::game::car_parameter::set_color, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088A5974u, gt::game::car_parameter::set_quality_flag, ReturnKind::Word);
+GT_DECOMP_NESTED(0x088A599Cu, gt::game::car_parameter::set_color, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A6164u, gt::game::car_parameter::color, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088A6F7Cu, gt::game::car_parameter::set_quicktune_tcs, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088A6F7Cu, gt::game::car_parameter::set_quicktune_tcs, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A63A0u, gt::game::car_parameter::quicktune_tcs, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A7608u, gt::game::car_parameter::power_scratch, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088A5A48u, gt::game::car_parameter::power, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088A5A48u, gt::game::car_parameter::power, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A5AE4u, gt::game::car_parameter::pp, ReturnKind::Float);
 GT_DECOMP_NESTED(0x088A6144u, gt::game::car_parameter::color_max, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A5EE0u, gt::game::car_parameter::car_code, ReturnKind::DoubleWord);
-GT_DECOMP_NESTED(0x088A6414u, gt::game::car_parameter::tire_categories, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088A6414u, gt::game::car_parameter::tire_categories, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088A5CD0u, gt::game::car_parameter::end_parts_change, ReturnKind::Void);
 // Not registered: reaches calls the isolated run can't replay (not comparable in all its cases).
 // GT_DECOMP(0x088A5E54u, gt::game::car_parameter::begin_parts_change, ReturnKind::Void);

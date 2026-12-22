@@ -1,5 +1,6 @@
 // shape_batch_39: one function per code shape that had no decompiled sibling (tools.function_list added them on 2026-12-22). Written from the asm;
 // the siblings that differ only in constants are written by tools.family_clone from these bodies.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -1551,7 +1552,7 @@ void func_088D6234(Runtime &rt, AllegrexContext &ctx) {
         const u32 raw = rt.memory().load16(record + 0x66u);
         const s32 swapped = static_cast<std::int16_t>(((raw & 0xFFu) << 8) | (raw >> 8));
         const float value = static_cast<float>(-swapped) / scale;
-        result = static_cast<u32>(static_cast<s32>(psp_mul(value, 60.0f)));
+        result = static_cast<u32>(gt::trunc_word(psp_mul(value, 60.0f)));
     }
     ctx.gpr[2] = result;
     ctx.gpr[3] = result;

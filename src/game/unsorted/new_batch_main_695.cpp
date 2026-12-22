@@ -1,6 +1,7 @@
 // New batch (main session 695): functions the extra seeds made emittable, written as structured C from `tools.disasm`.
 // Draft only: the differential gate decides which of them land. Every body keeps the original's exits (`v0` on each
 // path), the call order, and the memory it writes; arguments go in a0-a3 / t0-t3, float arguments in f12-f15.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -129,7 +130,7 @@ s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory(
 // or NaN operand, which the hardware leaves undefined, answers 0 here.
 u32 trunc_to_word(float value) {
     if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0u;
-    return static_cast<u32>(static_cast<s32>(value));
+    return static_cast<u32>(gt::trunc_word(value));
 }
 // The `div`/`mfhi` remainder of the vertex loop; a zero divisor would have trapped on the PSP.
 s32 signed_remainder(s32 value, s32 divisor) {

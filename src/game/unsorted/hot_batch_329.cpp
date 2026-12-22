@@ -326,7 +326,8 @@ void func_0898DC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     F[20] = F[2] + F[4];
     while (index != word(rt, self + 0x224u)) {
         F[13] = F[20];
-        F[0] = psp_mul(F[21], int_float(signed_byte(rt, index + self + 0x428u)));
+        ctx.gpr[2] = signed_byte(rt, index + self + 0x428u);  // v0 on the early way out
+        F[0] = psp_mul(F[21], int_float(ctx.gpr[2]));
         F[1] = -F[0];
         ctx.set_fpu_condition(F[20] <= F[1]);
         F[12] = 0.0f;
@@ -345,6 +346,7 @@ void func_0898DC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x0898D9E8u, {self, frame.at(0u), 0x80u, 1u});
         index = word(rt, frame.at(0x0u));
         ctx.gpr[3] = index;
+        ctx.gpr[2] = word(rt, self + 0x224u);
     }
 }
 // 0x089D9B90 (a0 = the object, a1 = an argument; v0 = 1 when the position was clamped to the limit, else 0): the wanted position f21 is the getter 0x089A8DFC(argument) when the byte at object + 0x8D is set,

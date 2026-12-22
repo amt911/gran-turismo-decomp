@@ -4460,3 +4460,19 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   `gt::throw_call`, so nothing of theirs is left on the host's stack.
 - Finding it took ten minutes: `GT_DECOMP_ONLY` with a third of the functions, `LCS_UNCAPPED=1`, a pad script of one wait (13 s for six runs side
   by side), then delta debugging, because it needed two functions at once. Boot with `--decomp on` before anything else is measured.
+
+## A list of "known mismatches" hides real bugs, and batches miss what only shows with everything installed (2026-12-22)
+- The landing script let 27 functions differ because they had always differed. Read one by one, ten of the eleven that still did were wrong C: an
+  unsigned compare for `slt` (`088E1808`), a `v0` set in the delay slot of a branch that is not likely (`088C38AC`: `beqz v0, X` + `mv v0, v1`
+  gives `v1` on both ways), an early return with another `v0` (`08AFEC54`, `0898DC1C`), a `v0` that goes through an empty callee (`08C41514` and
+  its four siblings), saved registers copied out by a list that overruns the frame (`08B22E94`). Only the sign or payload of a NaN is left:
+  `0893D9AC`, `08B56C94`, `088A657C`'s stale stack words apart. A function goes on such a list with its cause written, or not at all.
+- **trunc.w.s saturates on both sides**: below -2^31 it gives 0x80000000. A helper that gave 0x7FFFFFFF there had been copied into 365 files, and
+  40 casts had no guard at all. Use `gt::trunc_word` (`include/gt/fpu.hpp`). `clang-query` with `hasCastKind("CK_FloatingToIntegral")` lists every
+  conversion in three minutes. It also found two classes that saved `f20`-`f31` in integers, so they came back without their fraction; no gate
+  compares the saved registers when a function returns.
+- A setter registered as nested and `Void` must still leave the original's `v0` (here the data pointer): a caller that ends in a tail call hands it
+  on. `--only` runs do not show it, because the callee is then the original.
+- `func_08AC8110` (the music feed) stopped the tuning route under `--decomp on`: its read size is set in a delay slot (`lui v0, 0x2` after
+  `bltz v0`). It was in the scripted-imports tier, whose note said that path was not reached. A weaker tier is a list of places to look first.
+- After a merge that installs many functions, run every route with `--decomp on`, uncapped, next to `--decomp off` (24 routes in 25 minutes).

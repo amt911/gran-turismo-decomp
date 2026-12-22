@@ -536,18 +536,18 @@ void pair_call_d(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::u
 // null pointer (the first bnez falls to the epilogue) does occur in the routes.
 void relocation_loop(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t relocate, std::uint32_t element, std::uint32_t stride) {
     const std::uint32_t delta = ctx.gpr[4], slot = ctx.gpr[5], count = ctx.gpr[6];
-    std::uint32_t result = call_guest(rt, ctx, relocate, {});
+    // v0 goes through every call: some `element` routines are empty (0x08AFCE4C) and hand it back as it came.
+    ctx.gpr[2] = call_guest(rt, ctx, relocate, {});
     const std::uint32_t first = word(rt, slot);
     if (first != 0u && count != 0u) {
         std::uint32_t offset = 0u, index = 0u;
         do {
             const std::uint32_t base = index == 0u ? first : word(rt, slot);
             ++index;
-            result = call_guest(rt, ctx, element, {base + offset, delta});
+            ctx.gpr[2] = call_guest(rt, ctx, element, {base + offset, delta});
             offset += stride;
         } while (count != index);
     }
-    ctx.gpr[2] = result;
 }
 
 // Handle wrapper (21 instructions): the wrapper is variadic (a2-t3 are spilled to its frame, dead), `maker`(a0, a1, a2, ... as they came) returns the

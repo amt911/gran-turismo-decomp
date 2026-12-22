@@ -55,7 +55,7 @@ project's own names.
 
 ### What stays recompiled, and why
 
-20 functions of 36,009 (9,604 bytes) have no decompiled version the gate can accept. They are the C++ runtime's own machinery and a few
+22 functions of 36,009 (9,628 bytes) have no decompiled version the gate can accept. They are the C++ runtime's own machinery and a few
 special cases ([design](docs/superpowers/specs/2026-12-22-last-functions-design.md)):
 
 | Functions | What they are | Until when |
@@ -66,9 +66,10 @@ special cases ([design](docs/superpowers/specs/2026-12-22-last-functions-design.
 | `08B04D98` `08B05084` | copy stack words nobody wrote | parked |
 | `08B57F2C` | VFPU 4x4 inverse: 21 of 22 cases equal, one lane of a NaN differs | parked |
 | `08BB1534` | jumps to itself: there is nothing to compare | read, not verified |
+| `08B35530` `08B35EC4` | `break 0`: the console stops there | read, not verified |
 | `08BEFE30` | drafted, no case runs to its end yet | open |
 
-Of the rest, 276 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
+Of the rest, 274 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
 
 ## What is here and what is not
 

@@ -1,12 +1,12 @@
 # Routines that never return to their caller. In a synthetic case the gate ends a run where it enters one of them and compares the
 # two runs there (host/terminal_stop.hpp; docs/superpowers/specs/2026-12-22-last-functions-design.md). A function verified only
 # that way is in a weaker tier, listed apart. ADDRESS<TAB>name<TAB>arguments<TAB>evidence (runtime
-# addresses); arguments = how many registers from a0 on it takes (an import's prototype; 8 = compare them all).
+# addresses); arguments = how many registers from a0 on it takes (an import's prototype; `break` reads none; 8 = compare them all).
 # Add one only when nothing comes back from it: a stop at a routine that can return hides what runs after it. That is why _exit
 # (0x08B77654) is not here but the two imports it ends with are.
 08C7AAA8	sceKernelExitThread	1	import ThreadManForUser 0xAA73C935: the calling thread ends
 08C7A908	sceKernelStopUnloadSelfModuleWithStatus	5	import ModuleMgrForUser 0x8F2DF740: the calling module is stopped and unloaded; it comes back only when the kernel refuses, and its one caller (_exit, 0x08B77654) then only pops its frame
 08C7A8B8	sceKernelExitGame	0	import LoadExecForUser 0x05572A5F: ends the game; 0x08AD093C calls it in a loop with no way out
 08B7B34C	longjmp	2	loads s0-s7, sp, fp, ra and f20-f31 from the buffer in a0 and jumps to the loaded ra, not to its caller
-08B35530	break	8	its first instruction is `break 0`: the console stops there
+08B35530	break	0	its first instruction is `break 0`: the console stops there
 08B52A48	calls itself	8	its only path calls its own entry again (`jal` to itself), so no call of it ever returns

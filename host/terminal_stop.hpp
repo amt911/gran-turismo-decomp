@@ -27,8 +27,9 @@ struct TerminalInput {
     std::array<std::uint32_t, 32> gpr{};
 };
 
-// The first difference between the two runs' entries: the routine, its arguments (a0-a3, t0-t3, the first `arguments` of them), sp, s0-s7, fp. Not v0/v1, the other temporaries
-// (no routine reads them at entry) nor ra (a decompiled body's calls carry the harness's own).
+// The first difference between the two runs' entries: the routine, its arguments (a0-a3, t0-t3, the first `arguments` of them) and sp.
+// Not s0-s7 and fp: a decompiled body keeps its values in C++ variables, not there, and nothing reads the caller's once the routine does not
+// return. Nor v0/v1 and the other temporaries (no routine reads them at entry), nor ra (a decompiled body's calls carry the harness's own).
 std::optional<std::string> terminal_difference(const TerminalInput &original, const TerminalInput &decompiled, unsigned arguments);
 
 } // namespace gt

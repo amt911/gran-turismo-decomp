@@ -438,7 +438,8 @@ void func_08AFEC54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t first = ctx.gpr[5];
     const std::uint32_t second = ctx.gpr[6];
     const float factor = ctx.fpr[12];
-    const float scale = float_at(rt, word(rt, self + 0xD8u) + 0x60u);
+    ctx.gpr[2] = word(rt, self + 0xD8u);  // v0 on the early way out
+    const float scale = float_at(rt, ctx.gpr[2] + 0x60u);
     ctx.gpr[4] = first;
     ctx.fpr[12] = scale;
     if (scale == 0.0f) return;

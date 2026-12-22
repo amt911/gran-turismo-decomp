@@ -20,6 +20,7 @@
 // run before the call (that is where the asm moves the *previous* call's answer), and the `beql`/`bnel`/`bgezl`/`blezl`/
 // `bc1tl`/`bc1fl` delay slots run only when the branch is taken. Callee-saved s0-s7/fp/ra and f20-f31 are restored by the
 // Saved helpers, so no value is kept in ctx.gpr for the caller.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -78,7 +79,7 @@ s32 trunc_word(float value) {
     const double input = value;
     if (input <= -2147483648.0) return kMin;
     if (input >= 2147483647.0) return kMax;
-    return static_cast<s32>(input);
+    return gt::trunc_word(input);
 }
 inline u32 as_u32(s32 value) { return static_cast<u32>(value); }
 

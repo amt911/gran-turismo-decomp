@@ -20,6 +20,7 @@
 // original restores s0-s2 (and fp where it saves it) before returning or tail calling, so leaving them alone is the
 // same end state. v0 is set where the asm leaves it, on every exit path. The input shapes these functions need are
 // in /tmp/claude-1000/shapes_main187.txt (the verifier's synthetic cases read them).
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -1537,7 +1538,7 @@ void func_08AC30B4(Runtime &rt, AllegrexContext &ctx) {
     s32 value;
     for (;;) {
         const GuestResult drawn = call_guest(rt, ctx, 0x08B1EFBCu, {state}, {0.0f, static_cast<float>(session)});
-        value = static_cast<s32>(std::trunc(drawn.f0));
+        value = gt::trunc_word(std::trunc(drawn.f0));
         bool held = false;
         if (static_cast<s32>(count) > 0) {
             for (u32 offset = 0u; offset != count; ++offset) {

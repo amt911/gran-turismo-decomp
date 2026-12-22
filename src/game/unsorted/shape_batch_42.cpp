@@ -29,7 +29,8 @@ using s32 = std::int32_t;
 
 // Allegrex trunc.w.s: toward zero; NaN and out of range give 0x7FFFFFFF.
 [[maybe_unused]] u32 truncate_word(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFFu;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<u32>(static_cast<s32>(value));
 }
 

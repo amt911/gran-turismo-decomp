@@ -163,19 +163,6 @@ void func_08AF7FA0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08D40000u;
 }
 
-// Trap stub (break); never returns.
-void func_08B35EC4(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    (void)ctx;
-    __builtin_trap();
-}
-// func_08B35EC4 with other constants:
-void func_08B35530(Runtime &rt, AllegrexContext &ctx) {
-    (void)rt;
-    (void)ctx;
-    __builtin_trap();
-}
-
 // Tail-calls 0x0888A0F4 with the word at self as a0 and a2, and its address + 8 as a0.
 void func_0888A23C(Runtime &rt, AllegrexContext &ctx) {
     const u32 node = word(rt, ctx.gpr[4] + 0x0u);
@@ -331,8 +318,6 @@ SHAPE45(0x08AF7F70u, func_08AF7F70, Word);
 SHAPE45(0x08AF7F7Cu, func_08AF7F7C, Word);
 SHAPE45(0x08AF7F88u, func_08AF7F88, Word);
 SHAPE45(0x08AF7FA0u, func_08AF7FA0, Word);
-SHAPE45(0x08B35EC4u, func_08B35EC4, Word);
-SHAPE45(0x08B35530u, func_08B35530, Word);
 SHAPE45(0x0888A23Cu, func_0888A23C, Word);
 SHAPE45(0x08917A58u, func_08917A58, Word);
 SHAPE45(0x0892C7B8u, func_0892C7B8, Word);

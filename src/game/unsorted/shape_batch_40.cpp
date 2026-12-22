@@ -1,5 +1,6 @@
 // shape_batch_40: one function per code shape that had no decompiled sibling (tools.function_list added them on 2026-12-22). Written from the asm;
 // the siblings that differ only in constants are written by tools.family_clone from these bodies.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -589,7 +590,7 @@ void func_08B49B60(Runtime &rt, AllegrexContext &ctx) {
     if (exponent < 0) {
         value = 0.0f <= value ? 0.0f : -1.0f;
     } else if (exponent < 0x17) {
-        const s32 truncated = static_cast<s32>(value);
+        const s32 truncated = gt::trunc_word(value);
         float whole = static_cast<float>(truncated);
         ctx.gpr[2] = static_cast<u32>(truncated - 1);
         if (value < whole) whole = static_cast<float>(truncated - 1);
@@ -607,7 +608,7 @@ void func_08B49BCC(Runtime &rt, AllegrexContext &ctx) {
     if (exponent < 0) {
         value = value <= 0.0f ? 0.0f : 1.0f;
     } else if (exponent < 0x17) {
-        const s32 truncated = static_cast<s32>(value);
+        const s32 truncated = gt::trunc_word(value);
         float whole = static_cast<float>(truncated);
         ctx.gpr[2] = static_cast<u32>(truncated + 1);
         if (whole < value) whole = static_cast<float>(truncated + 1);
@@ -856,7 +857,7 @@ void func_08B49944(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(exponent);
     if (exponent >= 0) {
         if (exponent < 0x17) {
-            const s32 truncated = static_cast<s32>(value);
+            const s32 truncated = gt::trunc_word(value);
             const bool negative = value < 0.0f;
             float whole = static_cast<float>(truncated);
             if (negative) {

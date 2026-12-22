@@ -56,7 +56,7 @@ int main() {
 
     check(!gt::terminal_difference(input(), input(), 8u), "equal inputs");
     // sceKernelExitGame takes nothing: what a0 holds there is left over from the call before it.
-    for (const auto &[arguments, reg, seen] : {std::tuple{0u, 4u, false}, {1u, 4u, true}, {1u, 5u, false}, {5u, 8u, true}, {5u, 9u, false}, {0u, 16u, true}, {0u, 29u, true}}) {
+    for (const auto &[arguments, reg, seen] : {std::tuple{0u, 4u, false}, {1u, 4u, true}, {1u, 5u, false}, {5u, 8u, true}, {5u, 9u, false}, {0u, 16u, false}, {8u, 23u, false}, {8u, 30u, false}, {0u, 29u, true}}) {
         auto other = input();
         other.gpr[reg] ^= 1u;
         check(gt::terminal_difference(input(), other, arguments).has_value() == seen, "register " + std::to_string(reg) + " of " + std::to_string(arguments) + " arguments");

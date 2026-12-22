@@ -17,6 +17,7 @@
 // The delay slot of a `jal` / `jalr` runs BEFORE the call, a `bnel` / `beql` / `bgtzl` / `bc1fl` / `bc1tl` delay slot only
 // when the branch is taken, and the delay slot of a non-likely branch on both paths. v0 (and f0 where the return is a float)
 // is set as the original leaves it on every path; the callee-saved registers are never written here, so there is no SavedRegs.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -376,7 +377,7 @@ void func_08B6AB30(Runtime &rt, AllegrexContext &ctx) {
             const u32 sign = bits >> 31;
             float scaled = x * float_at(rt, 0x08CB6388u);
             scaled = scaled + float_at(rt, 0x08C96200u + sign * 4u);
-            const s32 steps = static_cast<s32>(scaled);  // trunc.w.s
+            const s32 steps = gt::trunc_word(scaled);  // trunc.w.s
             const float count = static_cast<float>(steps);  // cvt.s.w
             const float upper = count * float_at(rt, 0x08CB6390u);
             const float lower = count * float_at(rt, 0x08CB638Cu);

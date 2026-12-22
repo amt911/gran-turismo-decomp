@@ -2,6 +2,7 @@
 // (GT_PROBE_SYMBOLS over every undone function). Their classes and subsystems aren't known yet, so
 // they keep their addresses as names; each comment says what the code does. Written from the asm.
 
+#include "gt/fpu.hpp"
 #include "gt/vfpu.hpp"
 #include "decomp_registry.hpp"
 #include "guest_call.hpp"
@@ -16071,7 +16072,7 @@ void store_scaled_setting(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     else if (x < low) value = low;
     else value = x;
     const float scaled = psp_mul(value, float_at(rt, scale));
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08AD8CB0u, {record + 0x3Cu, id, static_cast<std::uint32_t>(static_cast<std::int32_t>(scaled))});
+    ctx.gpr[2] = call_guest(rt, ctx, 0x08AD8CB0u, {record + 0x3Cu, id, static_cast<std::uint32_t>(gt::trunc_word(scaled))});
 }
 
 // The status refresh of func_08AE2B7C / func_08AE28E0 (inside func_08AEB808 / func_08AEB82C).
@@ -18440,7 +18441,7 @@ std::int32_t trunc_word(float value) {
     const double input = value;
     if (input <= -2147483648.0) return kMin;
     if (input >= 2147483647.0) return kMax;
-    return static_cast<std::int32_t>(input);
+    return gt::trunc_word(input);
 }
 
 // Reads a property through visitor's virtual +0x8 into a local — the inverse of visit_property: a stack

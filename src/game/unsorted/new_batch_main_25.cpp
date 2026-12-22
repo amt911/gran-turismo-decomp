@@ -2,6 +2,7 @@
 // Draft only (no gate run here): each body keeps the original's v0 on every exit path, every argument register a callee reads,
 // the delay slot of a `jal` before the call, and the frame size of the original's prologue.
 // No names: none has evidence.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -456,9 +457,9 @@ u32 alpha_byte(float raw, float limit, bool eighth) {
     }
     u32 truncated;
     if (std::bit_cast<float>(0x4F000000u) <= value) {
-        truncated = static_cast<u32>(static_cast<s32>(value - std::bit_cast<float>(0x4F000000u))) | 0x80000000u;
+        truncated = static_cast<u32>(gt::trunc_word(value - std::bit_cast<float>(0x4F000000u))) | 0x80000000u;
     } else {
-        truncated = static_cast<u32>(static_cast<s32>(value));
+        truncated = static_cast<u32>(gt::trunc_word(value));
     }
     return (truncated < 0x100u) ? ((truncated << 24) | 0x00FFFFFFu) : 0xFFFFFFFFu;
 }

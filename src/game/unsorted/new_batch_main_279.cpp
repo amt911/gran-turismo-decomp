@@ -20,6 +20,7 @@
 //   (0x08B71328 / 0x08B712B0) would have to be established first.
 // - 0x08B8B9E8: merge-sort internals over 0x18-byte temporary objects whose fields are only ever seen through
 //   0x08B8A654 / 0x08B8AD88 / 0x08B8B7B4, with the counts derived by `mult` with 0xAAAAAAAB (a division by 0x18).
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -1575,13 +1576,13 @@ void func_0897C460(Runtime &rt, AllegrexContext &ctx) {
     const float degrees = psp_mul(angle, 180.0f) / 3.14159274101257324f;  // 0x4334 / 0x40490FDB
     const float biased = degrees + 180.0f + psp_mul(static_cast<float>(scale), 22.5f);
     const float divisor = psp_mul(static_cast<float>(scale), 45.0f);
-    const u32 quotient = static_cast<u32>(static_cast<s32>(biased / divisor));  // trunc.w.s (the PSP saturates, not wraps)
+    const u32 quotient = static_cast<u32>(gt::trunc_word(biased / divisor));  // trunc.w.s (the PSP saturates, not wraps)
     u32 direction = 0u;
     const u32 scaled = quotient * scale;  // the `mult` of the branch's delay slot: v0 * s0
     if (span != quotient) direction = scaled;
     const u32 record = offset + origin;  // s2
     if (byte_s(rt, record + 0x149u) != signed_of(direction)) put8(rt, record + 0x148u, 5u);
-    const u32 advance = static_cast<u32>(static_cast<s32>(length / 10.0f));  // trunc.w.s
+    const u32 advance = static_cast<u32>(gt::trunc_word(length / 10.0f));  // trunc.w.s
     const u32 counter = sext8(advance + byte_u(rt, record + 0x148u) + 1u);
     put8(rt, record + 0x148u, counter);
     if (signed_of(counter) < 10) {

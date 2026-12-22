@@ -1,5 +1,6 @@
 // shape_batch_11: one function per code shape that had no decompiled sibling (tools.function_list added them on 2026-12-22). Written from the asm;
 // the siblings that differ only in constants are written by tools.family_clone from these bodies.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -817,7 +818,7 @@ void func_088D2D88(Runtime &rt, AllegrexContext &ctx) {
     const float angle = ctx.fpr[12];
     const float two_pi = std::bit_cast<float>(0x40C90FDBu);
     const float turns = (std::fabs(angle) + std::bit_cast<float>(0x40490FDBu)) / two_pi;
-    const s32 whole = turns < 2147483648.0f ? static_cast<s32>(turns) : 0x7FFFFFFF;
+    const s32 whole = turns < 2147483648.0f ? gt::trunc_word(turns) : 0x7FFFFFFF;
     const float step = angle < 0.0f ? two_pi : std::bit_cast<float>(0xC0C90FDBu);
     ctx.fpr[0] = angle + psp_mul(step, static_cast<float>(whole));
 }

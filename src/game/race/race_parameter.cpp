@@ -25,8 +25,11 @@ namespace {
 using guest::View;
 
 // The RaceParameter of the handle in a0.
+// The original keeps that pointer in v0 and a setter returns with it there: callers that end in a tail call hand it on, so it is set here.
 View<RaceParameter> data(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    return *View<RaceParameterHandle>(rt.memory(), ctx.gpr[4]).data();
+    const View<RaceParameter> block = *View<RaceParameterHandle>(rt.memory(), ctx.gpr[4]).data();
+    ctx.gpr[2] = block.address();
+    return block;
 }
 
 // A flag's getter answers whether the byte is set: `sltu v0, zero, v0` on the sign-extended byte, so a negative byte
@@ -99,10 +102,12 @@ void class_id(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr
 // racers_max and over_entry_max: at most 4 (5 or more is stored as 4).
 void set_racers_max(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     data(rt, ctx).racers_max() = static_cast<std::uint16_t>(ctx.gpr[5] < 5u ? ctx.gpr[5] : 4u);
+    ctx.gpr[2] = 4u;
 }
 void racers_max(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = effective_racers_max(data(rt, ctx)); }
 void set_over_entry_max(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     data(rt, ctx).over_entry_max() = static_cast<std::uint16_t>(ctx.gpr[5] < 5u ? ctx.gpr[5] : 4u);
+    ctx.gpr[2] = 4u;
 }
 // over_entry_max (one more with a ghost) when it reaches racers_max in an online race, else racers_max.
 void over_entry_max(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -205,24 +210,24 @@ void set_boost_param(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 namespace race_parameter_registrations {
 using gt::ReturnKind;
 // Attributes (setter, getter) — the handler addresses in include/gt/game/race_parameter.hpp.
-GT_DECOMP_NESTED(0x088D5A24u, gt::game::race_parameter::set_race_type, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088D5A24u, gt::game::race_parameter::set_race_type, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D62FCu, gt::game::race_parameter::race_type, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088D5A14u, gt::game::race_parameter::set_start_type, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088D5A14u, gt::game::race_parameter::set_start_type, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D6358u, gt::game::race_parameter::start_type, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088D5A04u, gt::game::race_parameter::set_complete_type, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088D5A04u, gt::game::race_parameter::set_complete_type, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D63D4u, gt::game::race_parameter::complete_type, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088D59F4u, gt::game::race_parameter::set_finish_type, ReturnKind::Void);
-GT_DECOMP_NESTED(0x088D5AB8u, gt::game::race_parameter::set_race_limit_laps, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088D59F4u, gt::game::race_parameter::set_finish_type, ReturnKind::Word);
+GT_DECOMP_NESTED(0x088D5AB8u, gt::game::race_parameter::set_race_limit_laps, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D5D98u, gt::game::race_parameter::race_limit_laps, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D5D88u, gt::game::race_parameter::race_limit_minute, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D5910u, gt::game::race_parameter::complete_laps, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D5E70u, gt::game::race_parameter::time_to_start, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088D5A70u, gt::game::race_parameter::set_racers_max, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088D5A70u, gt::game::race_parameter::set_racers_max, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D5DA8u, gt::game::race_parameter::racers_max, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D5DF8u, gt::game::race_parameter::over_entry_max, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D4C6Cu, gt::game::race_parameter::course_layout_no, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D4C84u, gt::game::race_parameter::lucky_slot_id, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088D4CC4u, gt::game::race_parameter::set_penalty_level, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088D4CC4u, gt::game::race_parameter::set_penalty_level, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D4CB8u, gt::game::race_parameter::penalty_level, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D4CDCu, gt::game::race_parameter::grid_sort_type, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D4FA8u, gt::game::race_parameter::rolling_player_grid, ReturnKind::Word);
@@ -232,14 +237,14 @@ GT_DECOMP_NESTED(0x088D4C50u, gt::game::race_parameter::endless, ReturnKind::Wor
 GT_DECOMP_NESTED(0x088D4D9Cu, gt::game::race_parameter::with_ghost, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D4DD4u, gt::game::race_parameter::disable_collision, ReturnKind::Word);
 // Methods.
-GT_DECOMP_NESTED(0x088D4E18u, gt::game::race_parameter::set_use_launch_data, ReturnKind::Void);
-GT_DECOMP_NESTED(0x088D4E3Cu, gt::game::race_parameter::set_launch_speed, ReturnKind::Void);
-GT_DECOMP_NESTED(0x088D59A0u, gt::game::race_parameter::set_launch_position, ReturnKind::Void);
-GT_DECOMP_NESTED(0x088D5988u, gt::game::race_parameter::set_event_v, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088D4E18u, gt::game::race_parameter::set_use_launch_data, ReturnKind::Word);
+GT_DECOMP_NESTED(0x088D4E3Cu, gt::game::race_parameter::set_launch_speed, ReturnKind::Word);
+GT_DECOMP_NESTED(0x088D59A0u, gt::game::race_parameter::set_launch_position, ReturnKind::Word);
+GT_DECOMP_NESTED(0x088D5988u, gt::game::race_parameter::set_event_v, ReturnKind::Word);
 GT_DECOMP_NESTED(0x088D4D14u, gt::game::race_parameter::delay_start_second, ReturnKind::Word);
-GT_DECOMP_NESTED(0x088D4E68u, gt::game::race_parameter::set_boost_param<0>, ReturnKind::Void);
-GT_DECOMP_NESTED(0x088D4EE4u, gt::game::race_parameter::set_boost_param<1>, ReturnKind::Void);
-GT_DECOMP_NESTED(0x088D4F48u, gt::game::race_parameter::set_boost_param<2>, ReturnKind::Void);
+GT_DECOMP_NESTED(0x088D4E68u, gt::game::race_parameter::set_boost_param<0>, ReturnKind::Word);
+GT_DECOMP_NESTED(0x088D4EE4u, gt::game::race_parameter::set_boost_param<1>, ReturnKind::Word);
+GT_DECOMP_NESTED(0x088D4F48u, gt::game::race_parameter::set_boost_param<2>, ReturnKind::Word);
 // Not registered yet: the three pad routes never call these (compared 0, calls 0), so the gate can't
 // check them; they run as the recompiled originals until a route reaches them. Mostly setters of
 // attributes the scripts leave at their defaults in those states.

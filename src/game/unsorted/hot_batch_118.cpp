@@ -2590,17 +2590,15 @@ void func_088C38AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put16(rt, flags, merged);
         ctx.gpr[2] = merged;
     };
-    // The field at `position` of the loaded halfword is raised to 2 when below 2 (v0 = the compare, then the new value).
+    // The field at `position` of the loaded halfword is raised to 2 when below 2 (v0 = the halfword, old or new: the delay slot of the test copies it).
     const auto raise_to_two = [&](std::uint32_t value, unsigned position) {
-        const std::uint32_t current = field(value, position);
-        ctx.gpr[2] = static_cast<std::uint32_t>(current < 2u);
-        if (current < 2u) with_field(value, position, 2u);
+        ctx.gpr[2] = value;
+        if (field(value, position) < 2u) with_field(value, position, 2u);
     };
-    // ... or to 1 when it is 0 (v0 = the field while it is positive).
+    // ... or to 1 when it is 0 (v0 likewise).
     const auto raise_to_one = [&](std::uint32_t value, unsigned position) {
-        const std::uint32_t current = field(value, position);
-        ctx.gpr[2] = current;
-        if (current == 0u) with_field(value, position, 1u);
+        ctx.gpr[2] = value;
+        if (field(value, position) == 0u) with_field(value, position, 1u);
     };
     if (forward) {
         f0 = -f7;
@@ -2618,10 +2616,7 @@ void func_088C38AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             band = true;
         } else {
             if (f1 < twenty) {
-                const std::uint32_t value = load();
-                const std::uint32_t current = value & 3u;
-                ctx.gpr[2] = static_cast<std::uint32_t>(current < 2u);
-                if (current < 2u) with_field(value, 0u, 2u);
+                raise_to_two(load(), 0u);
             }
             f0 = -f4;
             if (f9 < f0) {
@@ -2658,8 +2653,7 @@ void func_088C38AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         ctx.gpr[2] = field(value, 12u);
         if (0.0f < f9) {
-            if (field(value, 12u) > 0u) return;
-            with_field(value, 12u, 1u);
+            raise_to_one(value, 12u);
             return;
         }
         raise_to_one(value, 10u);
@@ -2668,10 +2662,7 @@ void func_088C38AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     f3 = psp_mul(f3, f2);
     f2 = psp_mul(f6, f2);
     if (f9 < 0.0f) {
-        std::uint32_t value = load();
-        const std::uint32_t current = field(value, 6u);
-        ctx.gpr[2] = static_cast<std::uint32_t>(current < 2u);
-        if (current < 2u) with_field(value, 6u, 2u);
+        raise_to_two(load(), 6u);
         if (f2 < f1) {
             raise_to_one(load(), 2u);
             return;
@@ -2681,10 +2672,7 @@ void func_088C38AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         raise_to_one(load(), 10u);
         return;
     }
-    std::uint32_t value = load();
-    const std::uint32_t current = field(value, 8u);
-    ctx.gpr[2] = static_cast<std::uint32_t>(current < 2u);
-    if (current < 2u) with_field(value, 8u, 2u);
+    raise_to_two(load(), 8u);
     if (f2 < f1) {
         raise_to_one(load(), 4u);
         return;

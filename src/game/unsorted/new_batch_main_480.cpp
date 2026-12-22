@@ -21,6 +21,7 @@
 // {word, byte} pair answered in v0/v1 (ReturnKind::DoubleWord, the byte read back out of a 4-byte frame slot). The
 // synthetic arena gives it no live sink — the vtable words it calls are garbage, so the *original* faults and every
 // case is "not comparable" — so a guessed body could never be verified; it needs a captured stream object as input.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -188,9 +189,9 @@ u32 sprite_colour(float raw, float limit, bool eighth) {
     // trunc.w.s, then the 2^31 split the compiler uses for the saturating conversion.
     u32 truncated;
     if (std::bit_cast<float>(0x4F000000u) <= value) {
-        truncated = static_cast<u32>(static_cast<s32>(value - std::bit_cast<float>(0x4F000000u))) | 0x80000000u;
+        truncated = static_cast<u32>(gt::trunc_word(value - std::bit_cast<float>(0x4F000000u))) | 0x80000000u;
     } else {
-        truncated = static_cast<u32>(static_cast<s32>(value));
+        truncated = static_cast<u32>(gt::trunc_word(value));
     }
     return truncated < 0x100u ? ((truncated << 24u) | 0x00FFFFFFu) : 0xFFFFFFFFu;
 }
