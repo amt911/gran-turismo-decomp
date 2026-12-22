@@ -889,7 +889,7 @@ void func_088DE3F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             call_set(rt, ctx, 0x088DB3CCu, {object, index});
             const u32 gate = word(rt, object + 0x640u);
             if (gate != 0u && word(rt, entry + 0x1Cu) == 0u) call_set(rt, ctx, 0x088E46BCu, {gate, index});
-            call_set(rt, ctx, 0x088E8A84u, {entry});
+            call_set(rt, ctx, 0x088E8A84u, {entry, 0u});
             call_set(rt, ctx, 0x088E7F1Cu, {entry});
             call_set(rt, ctx, 0x088DC180u, {word(rt, object + 0x130u), index, 0u, 0xFFFFFFFFu});
             ran = 1u;

@@ -109,7 +109,7 @@ void release_temporary(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch)
     const u32 object = text - 0xCu;
     ctx.gpr[2] = kEmpty;
     if (object == kEmpty) return;
-    if (call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}) <= 0) {
+    if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call_set(rt, ctx, 0x08B8542Cu, {object, scratch});
     }
 }

@@ -2180,9 +2180,8 @@ u32 buffered_read(Runtime &rt, AllegrexContext &ctx) {
                 break;
             }
             // not in the window: seek, then read a chunk into it. The position is rounded down to a
-            // 64-byte boundary, except the at-or-past-the-end case with equal high words (0).
-            u32 position = position_lo & ~63u;
-            if (position_hi == end_hi && position_lo >= end_lo) position = 0u;
+            // 64-byte boundary.
+            const u32 position = position_lo & ~63u;
             const GuestResult sought = call_keep(rt, ctx, 0x08B0C5C0u, {self + 8u, 0u, position, 0u});
             if (sought.v0 != position) return 0xFFFFFFFFu;
             if (sought.v1 != 0u) return 0xFFFFFFFFu;

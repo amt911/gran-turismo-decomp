@@ -387,7 +387,7 @@ void update_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
         if (both) return;
     }
-    ctx.gpr[2] = call_set(rt, ctx, 0x08931CA0u, {self}) != 0u ? 1u : 0u;
+    ctx.gpr[2] = call_set(rt, ctx, 0x08931CA0u, {self, ctx.gpr[5], stored_first, stored_second}) != 0u ? 1u : 0u;
 }
 
 // 0x08958410: a float lookup in the 24-byte records at 0x08CF3440, selected by the byte at *(a0 + 0xC) + 0x140E: kind 2 interpolates the

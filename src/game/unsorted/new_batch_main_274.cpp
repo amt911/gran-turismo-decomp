@@ -1544,7 +1544,7 @@ void func_089FA398(Runtime &rt, AllegrexContext &ctx) {
     put(rt, target, buffer);
     put(rt, target + 4u, buffer);
     put(rt, target + 8u, buffer + size);
-    const u32 written = call_set(rt, ctx, 0x08C0D7F8u, {begin, end, buffer, frame.at(0u)});
+    const u32 written = call_set(rt, ctx, 0x08C0D7F8u, {word(rt, range), word(rt, range + 4u), buffer, frame.at(0u)});
     put(rt, target + 0xCu, 0xFFFFFFFFu);
     put(rt, target + 4u, written);
 }
