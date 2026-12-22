@@ -377,7 +377,8 @@ void func_08A1F7C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (first == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
         const u32 vtable = word(rt, first);
         const u32 res = call_set(rt, ctx, word(rt, vtable + 0x40u), {first});
-        call_set(rt, ctx, 0x08ABE3A4u, {res, vtable, 3u, middle, frame.at(0xCu), 0x80u});
+        // The virtual answers 64 bits: v1 (the high word) is the second argument.
+        call_set(rt, ctx, 0x08ABE3A4u, {res, ctx.gpr[3], 3u, middle, frame.at(0xCu), 0x80u});
         call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), frame.at(0xCu), frame.at(0x1u)});
         call_set(rt, ctx, 0x08A6D2D4u, {frame.at(0x8u), frame.at(0x4u)});
         const u32 extra = word(rt, frame.at(0x8u));

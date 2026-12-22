@@ -71,7 +71,7 @@ void func_08ADA094(Runtime &rt, AllegrexContext &ctx) {
     u32 spare = ctx.gpr[5];
     const s32 size = static_cast<s32>(ctx.gpr[6]);
     const u32 arg = ctx.gpr[7];
-    u32 found = ctx.gpr[16];  // the descriptor, or the caller's s0 while the reserve ring was empty
+    u32 found = 0u;  // the descriptor; stays 0 while the reserve ring is empty
     u32 filled = 0u;
     bool taken = false;
     u32 reserve = 0u;

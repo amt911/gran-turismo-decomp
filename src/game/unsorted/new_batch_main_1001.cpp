@@ -266,7 +266,7 @@ void func_08B38E74(Runtime &rt, AllegrexContext &ctx) {
             return;
         }
         if (current != 0x2Du) {  // not '-'
-            vector_push_pair(rt, ctx, vector, previous, previous, frame.at(0x18u));
+            vector_push_pair(rt, ctx, vector, previous, previous, frame.at(0x0u));
         } else {
             const u32 after = call(rt, ctx, 0x08B38938u, {text});
             if (after == 0xFFFFFFFFu) {  // 08B390B4, through the result's slot 4
@@ -279,7 +279,7 @@ void func_08B38E74(Runtime &rt, AllegrexContext &ctx) {
                 vector_push_pair(rt, ctx, vector, 0x2Du, 0x2Du, frame.at(0x10u));
                 break;  // 08B38FD0 / 08B38FE0 go straight to the success path 08B390DC
             }
-            vector_push_pair(rt, ctx, vector, previous, after, frame.at(0xCu));
+            vector_push_pair(rt, ctx, vector, previous, after, frame.at(0x8u));
             current = call(rt, ctx, 0x08B38938u, {text});  // 08B39024
         }
         if (current == 0x5Du) break;
