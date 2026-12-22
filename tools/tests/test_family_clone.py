@@ -51,6 +51,15 @@ def test_a_literal_that_stands_for_two_values_is_refused_when_they_part():
     assert clone_text("{ put(rt, a + 8u, word(rt, b + 8u)); }", [8, 8], [12, 12]) == "{ put(rt, a + 12u, word(rt, b + 12u)); }"
 
 
+def test_a_zero_of_the_words_is_not_the_zero_of_the_text():
+    """`load16(p)` does not write its displacement 0, so a `0u` in the text is another zero (08AC15F8, 08B12108, 08C4F094)."""
+    text = "{ const u32 p = word(rt, G[4] + 48u); ctx.gpr[2] = p != 0u ? rt.memory().load16(p) : 0u; }"
+    assert "+ 52u" in clone_text(text, [48, 0], [52, 0])
+    with pytest.raises(Refused, match="zero"):
+        clone_text(text, [48, 0], [48, 16])
+    assert clone_text(", 0u);", [0], [16], row=True) == ", 16u);"  # a row of numbers has only the family's values
+
+
 def test_floats_comments_and_names_are_left_alone():
     text = "{ x = 8.0f * k8 + 0x8p0; /* 8 */ y = 8; } // 8"
     assert clone_text(text, [8], [9]) == "{ x = 8.0f * k8 + 0x8p0; /* 8 */ y = 9; } // 8"
