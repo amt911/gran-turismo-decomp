@@ -170,6 +170,8 @@ _SCRIPTED = re.compile(r"^\[decomp\]   scripted imports: (\d+) calls in (\d+) ca
 PAD_DONE = "[pad] script done at vblank"  # GT_PAD_LOG=1: the route's pad script ran to its end (host/pad_script.cpp)
 # `[decomp]   unwinder stop: N cases (equal E)` (spec 2026-12-21-synth-exceptions-design.md)
 _UNWOUND = re.compile(r"^\[decomp\]   unwinder stop: (\d+) cases \(equal (\d+)\)")
+# `[decomp]   terminal stop: N cases (equal E)` (spec 2026-12-22-last-functions-design.md)
+_TERMINAL = re.compile(r"^\[decomp\]   terminal stop: (\d+) cases \(equal (\d+)\)")
 _STOP = re.compile(r"^Runtime stopped: (.*)$", re.MULTILINE)
 # An active registration: GT_DECOMP(0x..u, ns::name, ...) or a subsystem's shorthand NAME(0x..u, name, ...).
 _REGISTRATION = re.compile(r"^[ \t]*[A-Z][A-Z0-9_]*\(\s*0x([0-9A-Fa-f]{8})u?\s*,\s*([A-Za-z_][\w:<>]*)", re.MULTILINE)
@@ -193,6 +195,8 @@ class Stats:
     scripted_equal: int = 0     # ... and came out equal
     unwound_cases: int = 0      # compared cases that stopped at the unwinder (a throw: only the unwinder's input is compared)
     unwound_equal: int = 0      # ... and came out equal
+    terminal_cases: int = 0     # compared cases that ended in a routine that never returns (config/terminal_routines.txt)
+    terminal_equal: int = 0     # ... and came out equal
 
 
 @dataclass(frozen=True)
@@ -227,6 +231,10 @@ def parse_report(text: str) -> dict[int, Stats]:
         unwound = _UNWOUND.match(line)
         if unwound and last is not None:
             stats[last] = replace(stats[last], unwound_cases=int(unwound[1]), unwound_equal=int(unwound[2]))
+            continue
+        terminal = _TERMINAL.match(line)
+        if terminal and last is not None:
+            stats[last] = replace(stats[last], terminal_cases=int(terminal[1]), terminal_equal=int(terminal[2]))
             continue
         first = _FIRST_MISMATCH.match(line)
         if first and last is not None and not stats[last].first_mismatch:
@@ -285,7 +293,8 @@ def combine(reports: Iterable[dict[int, Stats]]) -> dict[int, Stats]:
                 t.nested_equal + s.nested_equal, t.nested_mismatched + s.nested_mismatched,
                 t.hung_original + s.hung_original, t.hung_decompiled + s.hung_decompiled,
                 t.scripted_calls + s.scripted_calls, t.scripted_cases + s.scripted_cases, t.scripted_equal + s.scripted_equal,
-                t.unwound_cases + s.unwound_cases, t.unwound_equal + s.unwound_equal)
+                t.unwound_cases + s.unwound_cases, t.unwound_equal + s.unwound_equal,
+                t.terminal_cases + s.terminal_cases, t.terminal_equal + s.terminal_equal)
     return total
 
 
@@ -309,6 +318,12 @@ def unwind_only(s: Stats) -> bool:
     """Verified only up to a throw: every equal case stopped at the unwinder, so what the gate saw is the unwinder's input, not a
     working landing (weaker evidence, counted apart)."""
     return s.mismatched == 0 and s.equal > 0 and s.unwound_equal == s.equal
+
+
+def terminal_only(s: Stats) -> bool:
+    """Verified only up to a routine that never returns: no equal case ran to its own return, and at least one ended in such a
+    routine (the others at a throw). What the gate saw is the entry to that routine and the memory (weaker, counted apart)."""
+    return s.mismatched == 0 and s.terminal_equal > 0 and s.terminal_equal + s.unwound_equal == s.equal
 
 
 def summarize(total: dict[int, Stats]) -> Summary:
@@ -884,6 +899,9 @@ def _report(tag: str, check_floor: bool = False, raise_floor_after: bool = False
               + " ".join(f"0x{a:08X}" for a in tier))
     if tier := sorted(a for a, st in total.items() if unwind_only(st)):
         print(f"unwinder-stop tier (weaker): {len(tier)} functions verified only up to their throw: "
+              + " ".join(f"0x{a:08X}" for a in tier))
+    if tier := sorted(a for a, st in total.items() if terminal_only(st)):
+        print(f"terminal-stop tier (weaker): {len(tier)} functions verified only up to a routine that never returns: "
               + " ".join(f"0x{a:08X}" for a in tier))
     floor = read_floor(FLOOR_FILE) if check_floor else None  # the full gate only: a fast gate compares a subset
     if floor is not None and (problem := compared_floor_problem(s.compared, floor)):

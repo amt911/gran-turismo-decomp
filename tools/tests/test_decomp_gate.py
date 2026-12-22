@@ -971,3 +971,35 @@ def test_unwind_only_is_the_weaker_tier():
     assert gate.unwind_only(stats[0x08B5A960])
     assert not gate.unwind_only(stats[0x08AEED10])  # 3 of its equal cases ran to their return
     assert not gate.unwind_only(gate.Stats("x"))
+
+
+TERMINAL_REPORT = """\
+[decomp] gt::sdk::func_08B77B04 @0x08B77B04: compared 30, equal 30, mismatched 0, not comparable 0 (calls 30, cases that changed memory 30, nested in 0 equal / 0 mismatched cases)
+[decomp]   terminal stop: 30 cases (equal 30)
+[decomp] gt::sdk::func_08B2E620 @0x08B2E620: compared 9, equal 9, mismatched 0, not comparable 0 (calls 9, cases that changed memory 9, nested in 0 equal / 0 mismatched cases)
+[decomp]   terminal stop: 4 cases (equal 4)
+[decomp] gt::sdk::func_08B645B4 @0x08B645B4: compared 9, equal 9, mismatched 0, not comparable 0 (calls 9, cases that changed memory 9, nested in 0 equal / 0 mismatched cases)
+[decomp]   unwinder stop: 5 cases (equal 5)
+[decomp]   terminal stop: 4 cases (equal 4)
+[decomp] gt::sdk::func_08B64564 @0x08B64564: compared 9, equal 8, mismatched 1, not comparable 0 (calls 9, cases that changed memory 9, nested in 0 equal / 0 mismatched cases)
+[decomp]   terminal stop: 9 cases (equal 8)
+"""
+
+
+def test_parse_report_reads_the_terminal_stop_line_and_combine_sums_it():
+    stats = gate.parse_report(TERMINAL_REPORT)
+    assert (stats[0x08B77B04].terminal_cases, stats[0x08B77B04].terminal_equal) == (30, 30)
+    assert (stats[0x08B645B4].unwound_equal, stats[0x08B645B4].terminal_equal) == (5, 4)
+    total = gate.combine([stats, stats])
+    assert (total[0x08B2E620].terminal_cases, total[0x08B2E620].terminal_equal) == (8, 8)
+
+
+def test_terminal_only_is_a_weaker_tier_too():
+    stats = gate.parse_report(TERMINAL_REPORT)
+    assert gate.terminal_only(stats[0x08B77B04])
+    assert not gate.terminal_only(stats[0x08B2E620])  # 5 of its equal cases ran to their return
+    assert gate.terminal_only(stats[0x08B645B4])  # every case stopped somewhere, at a throw or at a terminal routine: none returned
+    assert not gate.unwind_only(stats[0x08B645B4])  # listed once
+    assert not gate.terminal_only(stats[0x08B64564])  # a mismatch is never verified
+    assert not gate.terminal_only(gate.parse_report(UNWOUND_REPORT)[0x08B5A960])
+    assert not gate.terminal_only(gate.Stats("x"))
