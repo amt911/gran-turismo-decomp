@@ -4494,3 +4494,14 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   index array at `frame - size` without lowering `sp`, so the frames of the routines it calls lay on top of it. Its two equal cases did not show it, and the
   frame audit did name it, among 14 findings about bodies that were right. The audit now accepts a second `GuestFrame` of computed size
   and reports nothing else on the whole tree. An audit with known false positives is not read: fix the audit first.
+
+## A rewrite lost the fifth argument, and only the boot saw it (2026-12-22)
+
+`func_08938B0C` sets `t0 = 1` for `0x08B10170`; its structured rewrite passed four arguments. 11 synthetic scenes, the full gate and the sabotage were
+clean, because the callee reads the same stale `t0` in both runs. The game with everything decompiled stopped in the Garage (`save_garage`, vblank ~10,000:
+"Guest memory access outside PSP RAM/EDRAM"), in `func_08938684`, which nobody had changed: the table it searches was built wrong earlier.
+
+- `tools.call_audit` looks for exactly this and said nothing: it knew a call helper only when its signature was written `Runtime &rt`, and the file writes
+  `psprecomp::Runtime &rt`. It audited none of the calls of those files. Fixed; over the tree it went from 22 to 109 findings.
+- A backtrace names the victim, not the culprit. What found it in three rounds was running everything decompiled *except* a group of the changed functions.
+- Before a PR of rewrites is queued: run the routes with `--decomp on`, not only the comparisons.

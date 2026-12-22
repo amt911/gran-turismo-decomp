@@ -473,7 +473,7 @@ void func_08938B0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 value = ctx.gpr[7];
     GuestFrame frame(ctx, 0xA0u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x80u}, {17u, 0x84u}, {18u, 0x88u}, {19u, 0x8Cu}, {31u, 0x90u}});
-    call_set(rt, ctx, 0x08B10170u, {frame.at(0x40u), second, pointer, value});
+    call_set(rt, ctx, 0x08B10170u, {frame.at(0x40u), second, pointer, value, 1u});
     u32 source = frame.at(0x40u);
     u32 copy = frame.at(0u);
     for (u32 block = 0u; block < 3u; ++block) copy_block(rt, source, copy);
