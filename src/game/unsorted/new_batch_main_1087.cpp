@@ -68,7 +68,7 @@ public:
         } while (is_space(c));
         if (c == kEnd) return kEnd;
         call(0x08B8634Cu, {text_, 0u, word(rt_, word(rt_, text_) - 0xCu), 0u});
-        ctx_.gpr[23] = 0x4B0000u;  // s7, set in the call's delay slot
+        ctx_.gpr[23] = 0x08CB0000u;  // s7, set in the call's delay slot
         if (is_alpha(c) || c == '_') return name(c);
         if (c == 0x27u) return quoted();
         if (c == '+' || c == '-') {
