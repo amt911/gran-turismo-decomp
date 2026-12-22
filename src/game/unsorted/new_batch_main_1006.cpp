@@ -248,7 +248,7 @@ void func_08A8CE2C(Runtime &rt, AllegrexContext &ctx) {
                 if (element == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1D54u});
                 if (found == element + 0x28u) {
                     const s32 count = static_cast<s32>(word(rt, key + 4u) - word(rt, key)) >> 2;
-                    if (count >= 2) {
+                    if (static_cast<u32>(count) >= 2u) { // sra, then sltiu
                         element = word(rt, t18);
                         if (element == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1D54u});
                         call(rt, ctx, 0x08AAE358u, {t8, element});
@@ -267,8 +267,7 @@ void func_08A8CE2C(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     if (state != 0u) {
-        u32 index = 1u;
-        for (;;) {
+        for (u32 index = 1u; index < call(rt, ctx, 0x08A759BCu, {key}); ++index) {
             u32 current = word(rt, self);
             if (current == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1D60u});
             if (word(rt, current + 0x14u) == 8u) break;
@@ -294,9 +293,6 @@ void func_08A8CE2C(Runtime &rt, AllegrexContext &ctx) {
                 }
             }
             call(rt, ctx, 0x08A5B9ECu, {t18});
-            ++index;
-            const u32 count = call(rt, ctx, 0x08A759BCu, {key});
-            if (!(index < count)) break;
         }
     }
     ctx.gpr[2] = self;

@@ -210,8 +210,9 @@ void func_08A768F4(Runtime &rt, AllegrexContext &ctx) {
     (void)frame;
     const u32 self = ctx.gpr[4];
     u32 str = ctx.gpr[5];
-    static const u32 kControlNames[7] = {0x08CB0E10u, 0x08CB0E14u, 0x08CB0E18u, 0x08CB0E1Cu,
-                                         0x08CB0E20u, 0x08CB0E24u, 0x08CB0E28u};
+    // The strings for '\a' .. '\r', in the order the jump table at 0x08C8F014 picks them (not by address).
+    static const u32 kControlNames[7] = {0x08CB0E10u, 0x08CB0E14u, 0x08CB0E24u, 0x08CB0E1Cu,
+                                         0x08CB0E28u, 0x08CB0E18u, 0x08CB0E20u};
     for (;;) {
         const s32 c = sbyte(rt, str);
         if (c == 0) break;
