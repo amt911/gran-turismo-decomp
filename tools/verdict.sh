@@ -60,10 +60,15 @@ else
   # every one hit its timeout (exit 124, verdict 526, 2026-11-10).
   # GT_VERIFY_SYNTH_GROUPS: the scene groups, space-separated. The third group holds the scenes PR 674's functions were verified
   # after (garage, challenge, dirt, manual, challenge2): every scene some function was verified after must stay in the verdict.
-  # Every function installed: five groups of at most three scenes (verdicts 721 and 817 lost a five-scene group to the
-  # 30-minute lock cap at a load of ~160); the PR's functions only: three groups of about 2 min each.
-  groups="dealer,race save_garage,circuit buy,options garage,challenge dirt,manual,challenge2"
-  case "$scope" in only*) groups="dealer,race save_garage,circuit,buy,options garage,challenge,dirt,manual,challenge2";; esac
+  # Every function installed: one scene at a time, with a worker per CPU (the real-time gate has not started: see the overlap rule
+  # below). With 35,987 functions a scene needs ~1,800 s with the 6 default workers, so two side by side met the 30-minute lock cap and
+  # `dealer` was cut at 28,000 (verdict 1604, 2026-12-22). The PR's functions only: three groups of about 2 min each.
+  case "$scope" in
+    only*) groups="dealer,race save_garage,circuit,buy,options garage,challenge,dirt,manual,challenge2";;
+    *) groups="dealer race save_garage circuit buy options garage challenge dirt manual challenge2"
+       [ -n "${GT_SYNTH_CPUS:-}" ] || [ "${GT_VERIFY_OVERLAP:-0}" = 1 ] || synth_cpus=0-$(($(nproc) - 1))
+       export GT_SYNTH_JOBS=${GT_SYNTH_JOBS:-$(nproc)};;
+  esac
   for group in ${GT_VERIFY_SYNTH_GROUPS:-$groups}; do
     t=v${tag}_${group%%,*}
     # Its own lock and its own cores (user, 2026-11-10): a synthetic run is CPU-bound, not paced, so it need not wait for

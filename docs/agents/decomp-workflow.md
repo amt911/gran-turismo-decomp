@@ -59,11 +59,12 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   that faults or stops where the original returned is a mismatch: it read or called what the original did not.
   The report keeps only the first not-comparable reason; `GT_SYNTH_SKIP_LOG=1` prints every one
   (`[decomp] skip NAME call N: original|decompiled: REASON`), for a hand-built corpus that does not compare.
-  `GT_SYNTH_ROUTE=<full route>` sets the scene with another route (its full-gate length + 1200 s): script natives whose
+  `GT_SYNTH_ROUTE=<full route>` sets the scene with another route (its full-gate length + 1500 s): script natives whose
   holders reach race objects fault in the original after `dealer` and compare after `race` (FINDINGS). A batch
   verified that way is re-checked in its verdict with the same variable. The variable takes a comma-separated list
-  (the routes run side by side): verdicts run `GT_SYNTH_ROUTE=dealer,race,save_garage,circuit,buy,options` and `garage,challenge,dirt,manual,challenge2` (`GT_VERIFY_SYNTH_GROUPS`), every
-  route some function was verified after.
+  (the routes run side by side). A verdict runs eleven scenes, every one some function was verified after (`GT_VERIFY_SYNTH_GROUPS`): the PR's
+  own functions in three groups, or every function one scene at a time with a worker per CPU (`GT_SYNTH_JOBS`; ~36,000 functions need about
+  1,000 s with 10 workers, and a hold of the CPU lock ends at 1,800 s).
   **Generator v2 (spec `2026-11-19-synthetic-pointer-graphs-design.md`):** after the 8 v1 cases each function gets `GT_SYNTH_V2` more (default 8, 0 = today's
   run exactly) whose arena words are only arena pointers, tables, zero, small ints and floats, so a chain of dereferences stays valid; optional
   `config/synth_shapes.txt` lays out a register's struct. **Global holders (addendum 2026-11-20):** a shape line may also carry
