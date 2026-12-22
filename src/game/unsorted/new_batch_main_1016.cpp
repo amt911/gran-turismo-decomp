@@ -247,11 +247,11 @@ void func_08BA86F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 capacity = word(rt, vector + 8u);
     const u32 room = capacity - end;
     if (static_cast<u32>(signed_of(room) >> 3) < count) {
-        const u32 begin = word(rt, vector);
+        u32 begin = word(rt, vector);
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
         put(rt, frame.at(8u), size);
         if (0x1FFFFFFFu - size < count) call(rt, ctx, 0x08B5ADDCu, {0x08CA0718u});
-        const u32 grow = size < count ? count : size;
+        const u32 grow = word(rt, size < count ? frame.at(0x20u) : frame.at(8u));
         const u32 total = size + grow;
         u32 bytes = 0xFFFFFFF8u;
         u32 block = 0u;
@@ -261,10 +261,12 @@ void func_08BA86F4(Runtime &rt, AllegrexContext &ctx) {
             bytes = total << 3;
             if (total != 0u) block = call(rt, ctx, 0x08B35DA0u, {bytes});
         }
+        if (total != 0u) begin = word(rt, vector);  // read again after the allocation
         const u32 front = call(rt, ctx, 0x08BA7F84u, {begin, position, block, frame.at(3u)});
-        const u32 inserted = call(rt, ctx, 0x08BA7F34u, {front, count, value, frame.at(2u)});
-        const u32 back =
-            call(rt, ctx, 0x08BA7F84u, {position, word(rt, vector + 4u), inserted + (count << 3), frame.at(1u)});
+        // The copies go on after the inserted ones: from `front`, which the fill (void) does not return.
+        (void)call(rt, ctx, 0x08BA7F34u, {front, word(rt, frame.at(0x20u)), value, frame.at(2u)});
+        const u32 back = call(rt, ctx, 0x08BA7F84u,
+                              {position, word(rt, vector + 4u), front + (word(rt, frame.at(0x20u)) << 3), frame.at(1u)});
         call(rt, ctx, 0x08BA76B8u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
         const u32 old_begin = word(rt, vector);
         if (old_begin != 0u) call(rt, ctx, 0x08B35254u, {old_begin});
@@ -282,13 +284,14 @@ void func_08BA86F4(Runtime &rt, AllegrexContext &ctx) {
     if (block != 0u) count_up(rt, ctx, block + 4u);
     const u32 after = static_cast<u32>(signed_of(word(rt, vector + 4u) - position) >> 3);
     if (count < after) {
-        const u32 source_end = word(rt, vector + 4u) - (count << 3);
-        call(rt, ctx, 0x08BA7FD4u, {source_end, word(rt, vector + 4u), word(rt, vector + 4u), frame.at(6u)});
+        const u32 old_end = word(rt, vector + 4u);
+        call(rt, ctx, 0x08BA7FD4u, {old_end - (count << 3), old_end, old_end, frame.at(6u)});
+        const u32 source_end = old_end - (word(rt, frame.at(0x20u)) << 3);
         const u32 middle = static_cast<u32>(signed_of(source_end - position) >> 3);
-        put(rt, vector + 4u, word(rt, vector + 4u) + (count << 3));
+        put(rt, vector + 4u, word(rt, vector + 4u) + (word(rt, frame.at(0x20u)) << 3));
         if (signed_of(middle) > 0) {
             u32 source = source_end;
-            u32 destination = word(rt, vector + 4u) - (count << 3);
+            u32 destination = old_end;
             for (u32 index = 0u; index != middle; ++index) {
                 source -= 8u;
                 destination -= 8u;
@@ -304,10 +307,10 @@ void func_08BA86F4(Runtime &rt, AllegrexContext &ctx) {
                 put(rt, slot, new_block);
             }
         }
-        call(rt, ctx, 0x08BA7880u, {position, position + (count << 3), element});
+        call(rt, ctx, 0x08BA7880u, {position, position + (word(rt, frame.at(0x20u)) << 3), element});
     } else {
         call(rt, ctx, 0x08BA7E94u, {end, count - after, element, frame.at(5u)});
-        const u32 new_end = word(rt, vector + 4u) + ((count - after) << 3);
+        const u32 new_end = word(rt, vector + 4u) + ((word(rt, frame.at(0x20u)) - after) << 3);
         put(rt, vector + 4u, new_end);
         call(rt, ctx, 0x08BA7EE4u, {position, end, new_end, frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));

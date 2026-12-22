@@ -82,7 +82,7 @@ void check_pointer(Runtime &rt, AllegrexContext &ctx, u32 pointer) {
 }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2327483648.0f && value < 2327483648.0f)) return 0x7FFFFFFF;
+    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 // `(value + (value >>> 31)) >> 1`: the arithmetic halving the original does with srl/addu/sra.
