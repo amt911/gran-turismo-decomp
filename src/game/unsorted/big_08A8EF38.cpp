@@ -196,7 +196,7 @@ void func_08A8EF38(Runtime &rt, AllegrexContext &ctx) {
     const u32 node = answer + 0x14u;
     const u32 node_kind = word(rt, node + 4u);
     const s32 list_count = static_cast<s32>(word(rt, list + 4u) - word(rt, list + 0u)) >> 2;
-    if (list_count < 2) {
+    if (static_cast<u32>(list_count) < 2u) {
         if (found == 0u) {
             if (node_kind != 3u) call(rt, ctx, 0x08A75ED8u, {list});
             result = word(rt, node);
