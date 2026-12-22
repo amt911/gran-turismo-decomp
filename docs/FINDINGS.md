@@ -4274,3 +4274,24 @@ never returns, gets the real `ra`.
   `08C769D8` did the same and also read its string through one dereference too many (`word(word(slot))` for the asm's one
   `lw`), which its few comparable cases never noticed.
 
+
+## The synthetic arena lies on live heap in every scene (2026-12-22)
+
+`run_synthetic_cases` puts its 64 KiB arena 1 MiB below the scene thread's stack (0x09ED0000). A probe that counted what was there
+before the first case found 7,069 to 13,325 non-zero words out of 16,384 and 443 to 10,157 words elsewhere in RAM that point into it, in all
+11 scenes. The arena is put back after the cases and both runs see the same bytes, so no comparison is wrong; but a case that walks the
+real heap can meet the arena's random words and fault. 08813284 (the scene load) fits that: its 13 cases fault in dealer, garage, options
+and buy (0 compared, addresses like 0x42C80014, which is a float used as a pointer) and compare 12-13 of 13 in the other seven.
+
+**Use.** A function that faults in one scene on addresses that look like floats: run it in the others before touching its cases. Moving the arena
+to memory nobody uses would change the inputs of every function; it is not done.
+
+## `call_audit` does not see float arguments (2026-12-22)
+
+088DD144 dropped the `f12` of a virtual call (`lwc1 $f12, 0x3C($sp)` in the delay slot of the branch before it, 0x088DD418). Every static audit
+passed, no synthetic case reached the call, and the reader who compared body and asm noted it as "probably an integer getter". A compiler loads an
+argument register before a call for one reason: the callee's prototype has it.
+
+**Rule.** For each `jal`/`jalr`, list the writes to f12..f19 since the previous call and look for them in the C. A survey of all of `src/`
+did that (102 calls in 43 functions with no float passed at all, then 67 direct and 9 virtual calls one by one): every other case was a helper that
+sets the register, a value still live in `ctx.fpr[12]`, or a dead one. `call_audit` stays integer-only.

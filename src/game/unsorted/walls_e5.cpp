@@ -264,7 +264,17 @@ void func_088DD144(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, show, {view, index, info, info2, other_one, pick, entry, word(rt, self + 0x5D0u)});
 
     if (mode != 12u && laps > 0) {
-        const s32 limit = static_cast<s32>(call_slot(rt, ctx, word(rt, self + 0x14Cu), 0x34u, {word(rt, self + 0x14Cu), index}));
+        // 0x088DD418 loads the speed into f12 for this method too: a float argument, whoever implements the slot.
+        const u32 board = word(rt, self + 0x14Cu);
+        const u32 board_table = word(rt, board);
+        const u32 lap_limit = word(rt, board_table + 0x34u);
+        const float shown_speed = float_at(rt, frame.at(0x3Cu));
+        ctx.gpr[3] = board_table;
+        const GuestResult asked = call_guest(rt, ctx, lap_limit, {board, index}, {shown_speed});
+        ctx.gpr[2] = asked.v0;
+        ctx.gpr[3] = asked.v1;
+        ctx.fpr[0] = asked.f0;
+        const s32 limit = static_cast<s32>(asked.v0);
         if (0 < limit) laps = limit < laps ? limit : laps;
         const float speed = psp_mul(static_cast<float>(laps), std::bit_cast<float>(0x3E8E38E4u));
         const u32 target = word(rt, self + 0x148u);
