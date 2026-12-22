@@ -415,7 +415,7 @@ void func_08B541B4(Runtime &rt, AllegrexContext &ctx) {
         result = call(rt, ctx, 0x08B56E20u, {0x08D6D0E0u});
     }
     ctx.fpr[12] = float_at(rt, 0x08CE0DD0u);
-    gt::vfpu::load_quad(rt, ctx, 0u, 0x08CB6A60u);
+    gt::vfpu::load_quad(rt, ctx, 0u, 0x08CB6A50u);
     tail_call(ctx, 0x08B54104u, {self, handle, result});
 }
 

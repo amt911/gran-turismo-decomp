@@ -548,7 +548,7 @@ void func_089FF260(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
     ctx.gpr[3] = ctx.gpr[5];
     if (ctx.gpr[4] != 1u) return;
-    ctx.gpr[16] = 0x08CA0000u;
+    ctx.gpr[16] = 0x08CB0000u;
     ctx.gpr[8] = 0x08A001C8u;
     ctx.gpr[9] = 0x089FF160u;
     ctx.gpr[4] = 0x08CF5C5Cu;

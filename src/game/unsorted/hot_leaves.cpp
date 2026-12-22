@@ -36425,8 +36425,8 @@ void func_08AF12D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (0x08CDFB34): the word becomes the argument, the old one is returned.
 void func_08AEC01C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_global(rt, ctx, 0x08D41AD0u + 152u); }
 // func_08AEC01C with other constants:
-void func_08AD9DE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_global(rt, ctx, 0x08D405D0u + 152u); }
-void func_08AEE130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_global(rt, ctx, 0x08D41AD0u + 152u); }
+void func_08AD9DE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_global(rt, ctx, 0x08D405D0u + 32u); }
+void func_08AEE130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_global(rt, ctx, 0x08D41AD0u + 1168u); }
 void func_08AD9748(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_global(rt, ctx, 0x08CDFB38u); }
 void func_08AD9738(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { swap_global(rt, ctx, 0x08CDFB34u); }
 // func_08AD9738 with other constants:
@@ -37799,15 +37799,15 @@ void func_08910C3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { st
 void func_08910C24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD89Cu); }
 void func_08910C0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
 // func_08910C0C with other constants:
-void func_088AB38C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
-void func_088AB398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
-void func_088AB3E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
-void func_088AB3FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
-void func_088AB414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
-void func_088C7914(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
-void func_088CB4CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
-void func_088CB4E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
-void func_08AF7EAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD8A0u); }
+void func_088AB38C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD110u); }
+void func_088AB398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CE301Cu); }
+void func_088AB3E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD108u); }
+void func_088AB3FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD104u); }
+void func_088AB414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CDD100u); }
+void func_088C7914(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CE30E8u); }
+void func_088CB4CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CE7414u); }
+void func_088CB4E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CE7418u); }
+void func_08AF7EAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_float_arg(rt, ctx, 0x08CE0A14u); }
 
 // func_0890FA6C(this): byte +0x1 = 1, +0x4 = 1.0, bytes +0x0 = +0x2 = 0, func_08AB8B80(this + 8) and (this + 0x18),
 // bytes +0x29 = +0x28 = -1, byte +0x2A = 0, +0x2C = 0, then func_0890F878(this) (tail call).

@@ -84,7 +84,8 @@ void func_08B400F0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 object = word(rt, self + 0xB0u);
     const u32 table = word(rt, object);
-    const u32 low = call_indirect(rt, ctx, word(rt, table + 0x1Cu), {object});
+    ctx.gpr[3] = table;  // a callee that leaves v1 alone returns it
+    const u32 low = call(rt, ctx, word(rt, table + 0x1Cu), {object});
     const u32 high = ctx.gpr[3];
     const u32 add_low = word(rt, self + 0x920u);
     const u32 add_high = word(rt, self + 0x924u);

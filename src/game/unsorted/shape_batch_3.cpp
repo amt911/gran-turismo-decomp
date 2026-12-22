@@ -467,7 +467,7 @@ void func_088AB3BC(Runtime &rt, AllegrexContext &ctx) {
 }
 // func_088AB3BC with other constants:
 void func_088AB3D0(Runtime &rt, AllegrexContext &ctx) {
-    const float value = float_at(rt, 0x08CDD110u);
+    const float value = float_at(rt, 0x08CE301Cu);
     ctx.gpr[2] = 0x08CE0000u;
     ctx.gpr[3] = 0x08CE0000u;
     ctx.fpr[0] = value;
@@ -503,27 +503,27 @@ void func_088CA654(Runtime &rt, AllegrexContext &ctx) {
 }
 void func_088CC95C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CBF518u;
-    ctx.gpr[3] = 0x08CE0000u;
+    ctx.gpr[3] = 0x08CF0000u;
     put(rt, 0x08CE9BA0u, 0x08CBF518u);
 }
 void func_08916A10(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CBF518u;
-    ctx.gpr[3] = 0x08CE0000u;
+    ctx.gpr[3] = 0x08CF0000u;
     put(rt, 0x08CF2110u, 0x08CBF518u);
 }
 void func_08B19894(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CBFF88u;
-    ctx.gpr[3] = 0x08CE0000u;
+    ctx.gpr[3] = 0x08D70000u;
     put(rt, 0x08D68930u, 0x08CBFF88u);
 }
 void func_08B1F118(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CD9460u;
-    ctx.gpr[3] = 0x08CE0000u;
+    ctx.gpr[3] = 0x08D70000u;
     put(rt, 0x08D68B38u, 0x08CD9460u);
 }
 void func_08B20678(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CD94D0u;
-    ctx.gpr[3] = 0x08CE0000u;
+    ctx.gpr[3] = 0x08D70000u;
     put(rt, 0x08D68B48u, 0x08CD94D0u);
 }
 
