@@ -270,6 +270,11 @@ void func_08A5AB58(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CF0000u;
     gt::tail_call(ctx, 0x08A5AA18u, {word(rt, 0x08CF6ED0u)});
 }
+// func_08A5AB58 with other constants:
+void func_08B315F4(Runtime &rt, AllegrexContext &ctx) {
+    ctx.gpr[2] = 0x08D70000u;
+    gt::tail_call(ctx, 0x08B3141Cu, {word(rt, 0x08D69160u)});
+}
 
 // Resizes a list of 8-byte entries to match the object's count, telling the listener about each one.
 void func_08C09224(Runtime &rt, AllegrexContext &ctx) {
@@ -728,6 +733,7 @@ SHAPE23(0x08A211BCu, func_08A211BC, Word);
 SHAPE23(0x08AEEB08u, func_08AEEB08, Word);
 SHAPE23(0x08A3DE1Cu, func_08A3DE1C, Word);
 SHAPE23(0x08A5AB58u, func_08A5AB58, Word);
+SHAPE23(0x08B315F4u, func_08B315F4, Word);
 SHAPE23(0x08C09224u, func_08C09224, Word);
 SHAPE23(0x08AD5098u, func_08AD5098, Word);
 SHAPE23(0x08A35EECu, func_08A35EEC, Word);
