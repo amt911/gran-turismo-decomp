@@ -4613,3 +4613,4 @@
 0x088FF228 reg:a0=struct:64 field:+0x0=ptr field:+0x10=word:0x0 field:+0x14=word:0x0
 0x08BEFE30 reg:a0=struct:32
 0x08BB6D50 reg:a0=struct:1024 field:+0xC=ptr
+0x08813284 reg:a0=struct:1024 field:+0x4=ptr
