@@ -9,6 +9,9 @@
 
 namespace gt {
 
+// The ra call_guest gives a callee that does not run on a fiber: never a guest code address.
+constexpr std::uint32_t kCallReturnSentinel = 0x0BADC0D8u;
+
 // Runs the guest function at `address` as a nested call and returns its v0. Arguments go in
 // a0-a3, t0-t3 (EABI); the callee's stack frame goes below the caller's sp. Everything else starts
 // from `caller` and is discarded afterwards: the decompiled caller keeps its own state in C++.
@@ -45,14 +48,19 @@ public:
         : ctx_(ctx), saved_sp_(ctx.gpr[29]) {
         ctx_.gpr[29] = (saved_sp_ - bytes) & ~15u;
     }
-    ~GuestFrame() { ctx_.gpr[29] = saved_sp_; }
+    ~GuestFrame() {
+        if (!released_) ctx_.gpr[29] = saved_sp_;
+    }
     GuestFrame(const GuestFrame &) = delete;
     GuestFrame &operator=(const GuestFrame &) = delete;
     std::uint32_t at(std::uint32_t offset) const { return ctx_.gpr[29] + offset; }
+    // Keeps sp lowered when the body ends: only for a throw (gt::throw_call, host/decomp_registry.hpp).
+    void release() { released_ = true; }
 
 private:
     psprecomp::AllegrexContext &ctx_;
     std::uint32_t saved_sp_;
+    bool released_{false};
 };
 
 // A frame whose size is known only at run time (spec 2026-12-21-synth-small-gate-features-design.md B1): the original keeps

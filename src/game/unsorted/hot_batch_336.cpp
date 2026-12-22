@@ -351,8 +351,8 @@ void func_08840A0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const u32 owner = word(rt, frame.at(0x168u));
             ctx.gpr[16] = owner;
             call_set(rt, ctx, 0x088FDDF8u, {owner});
-            call_set(rt, ctx, 0x088FDA54u, {owner});
-            result = call_set(rt, ctx, 0x08B35254u, {owner});
+            result = call_set(rt, ctx, 0x088FDA54u, {owner});
+            call_set(rt, ctx, 0x08B35254u, {owner});
         }
     }
     ctx.gpr[17] = result;

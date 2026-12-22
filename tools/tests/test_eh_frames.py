@@ -135,3 +135,17 @@ def test_real_dump_has_774_fdes_and_the_throw_helper():
     assert len(fdes) == 774
     helper = {f.start: f for f in fdes}[0x356960]
     assert helper.frame_size == 16
+
+
+def test_rows_tsv_holds_runtime_addresses_and_frame_offsets():
+    fdes = eh_frames.parse_eh_frame(section((0x356960, 0x34, PROLOGUE)), 0)
+    assert eh_frames.rows_tsv(fdes) == "0x08B5A960\t52\t16\t0\t31:0\n"
+
+
+def test_write_rows_creates_the_file_from_the_elf(tmp_path, monkeypatch):
+    monkeypatch.setattr(eh_frames, "fdes_of_elf", lambda data: eh_frames.parse_eh_frame(section((0x356960, 0x34, PROLOGUE)), 0))
+    elf = tmp_path / "EBOOT.elf"
+    elf.write_bytes(b"elf")
+    out = tmp_path / "analysis" / "eh_rows.tsv"
+    assert eh_frames.write_rows(elf, out) == 1
+    assert out.read_text().startswith("0x08B5A960\t")

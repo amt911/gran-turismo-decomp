@@ -222,12 +222,12 @@ void func_08B8B9E8(Runtime &rt, AllegrexContext &ctx) {
         const u32 size = (to - from) & ~1u;
         put(rt, frame.at(0x28u), 0u);
         ctx.gpr[2] = size;
-        const u32 block = call(rt, ctx, 0x08A5BC20u, {size, end});
+        const u32 block = call(rt, ctx, 0x08A5BC20u, {size, 4u});
         put(rt, frame.at(0x28u), block);
         put(rt, frame.at(0x2Cu), block);
         put(rt, frame.at(0x30u), block + size);
         ctx.gpr[2] = block;
-        const u32 copied = call(rt, ctx, 0x08B8A654u, {from, to, block, frame.at(3u)});
+        const u32 copied = call(rt, ctx, 0x08B8A654u, {word(rt, s2 + 8u), word(rt, element + 4u), block, frame.at(3u)});
         const u32 own = word(rt, s6);
         const u32 own_high = word(rt, s6 + 4u);
         put(rt, s3, own);
@@ -251,14 +251,15 @@ void func_08B8B9E8(Runtime &rt, AllegrexContext &ctx) {
         const u32 block2 = call(rt, ctx, 0x08A5BC20u, {inner, 4u});
         put(rt, frame.at(0x18u), block2 + inner);
         put(rt, frame.at(0x10u), block2);
+        put(rt, frame.at(0x14u), block2);
         ctx.gpr[2] = block2;
         const u32 copied2 = call(rt, ctx, 0x08B8A654u,
                                  {word(rt, frame.at(0x28u)), word(rt, frame.at(0x2Cu)), block2, frame.at(2u)});
         put(rt, frame.at(0x14u), copied2);
         const u32 limit2 = block2 + inner;
-        const u32 done = call(rt, ctx, 0x08B8B7B4u, {s6, 0u, count, frame.at(8u), limit2});
-        put(rt, frame.at(0x14u), done);
-        call(rt, ctx, 0x08B8A644u, {block2, done, frame.at(1u)});
+        // The end stays `copied2` (saved above): 0x08B8B7B4 answers nothing the original keeps.
+        call(rt, ctx, 0x08B8B7B4u, {s6, 0u, count, frame.at(8u), limit2});
+        call(rt, ctx, 0x08B8A644u, {word(rt, frame.at(0x10u)), word(rt, frame.at(0x14u)), frame.at(1u)});
         const u32 live2 = word(rt, frame.at(0x10u));
         const u32 limit3 = word(rt, frame.at(0x18u));
         const u32 size2 = arithmetic_shift(limit3 - live2, 1u) << 1;

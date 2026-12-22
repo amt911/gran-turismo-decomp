@@ -1,5 +1,6 @@
 // Unit tests for gt::call_guest (host/guest_call.cpp) on a bare Runtime with hand-registered guest
 // functions. Plain executable, run by CTest.
+#include "decomp_registry.hpp"
 #include "guest_call.hpp"
 
 #include <cstdio>
@@ -144,6 +145,19 @@ int main() {
         } catch (const gt::GuestStopped &) {
         }
         check(ctx.gpr[29] == 0x09F00000u, "the destructor restores sp when an exception unwinds the body");
+    }
+    // throw_call (spec 2026-12-21-synth-exceptions-design.md, narrowed stage 1): the throw leaves the frame in place
+    {
+        psprecomp::AllegrexContext ctx;
+        ctx.gpr[29] = 0x09F00000u;
+        ctx.gpr[31] = 0x08801111u;
+        {
+            gt::GuestFrame frame(ctx, 0x10u);
+            gt::throw_call(frame, ctx, 0x08B62498u, 0x08B5A994u, {7u, 8u, 9u});
+        }
+        check(ctx.gpr[29] == 0x09EFFFF0u, "throw_call releases the frame: sp stays lowered for the unwinder");
+        check(ctx.gpr[31] == 0x08B5A994u, "ra is the address after the original's jal");
+        check(ctx.pc == 0x08B62498u && ctx.gpr[4] == 7u && ctx.gpr[5] == 8u && ctx.gpr[6] == 9u, "it ends as a tail call");
     }
     if (failures == 0) std::puts("guest_call: all tests passed");
     return failures == 0 ? 0 : 1;

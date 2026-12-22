@@ -7,6 +7,7 @@
 #pragma once
 
 #include "diff_compare.hpp"
+#include "guest_call.hpp"
 #include "psprecomp/runtime.hpp"
 
 #include <cstdint>
@@ -30,6 +31,18 @@ inline void tail_call(psprecomp::AllegrexContext &ctx, std::uint32_t address,
         if (reg <= 11u) ctx.gpr[reg++] = argument;
     }
     ctx.pc = address;
+}
+
+// Ends a decompiled function with a throw: a tail call to a routine that never returns (__cxa_throw), with `ra` set to the
+// address after the original's `jal` and the frame left in place, so the guest unwinder finds the body's saved slots and no
+// native frame of the body is left when it lands. Use it for that last call only: the earlier calls stay ordinary ones (an
+// exception out of one of those does not get past the decompiled body, as in every decompiled function).
+// docs/superpowers/specs/2026-12-21-synth-exceptions-design.md
+inline void throw_call(GuestFrame &frame, psprecomp::AllegrexContext &ctx, std::uint32_t address, std::uint32_t return_address,
+                       std::initializer_list<std::uint32_t> arguments) {
+    frame.release();
+    ctx.gpr[31] = return_address;
+    tail_call(ctx, address, arguments);
 }
 
 struct DecompiledFunction {

@@ -1102,6 +1102,7 @@ void func_08BBB178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     const u32 position = ctx.gpr[5];
     const u32 count = ctx.gpr[6];
     const u32 value = ctx.gpr[7];
+    put(rt, frame.at(0x30u), count);
     if (count == 0u) return;  // v0 is still the caller's then; the original writes nothing either
     const u32 start = word(rt, vector);
     const u32 finish = word(rt, vector + 4u);
@@ -1110,17 +1111,20 @@ void func_08BBB178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
         // No room: the new capacity is max(size, count) elements more than the size (the size of a vector whose
         // largest possible capacity would overflow reports through 0x08B5ADDC first).
         const u32 size = static_cast<u32>(static_cast<s32>(finish - start) >> 5);
-        if (0x07FFFFFFu - size < count) (void)call(rt, ctx, 0x08B5ADDCu, {0x08CA0C58u});
         put(rt, frame.at(8u), size);
-        const u32 wanted = size < count ? count : size;
+        if (0x07FFFFFFu - size < count) (void)call(rt, ctx, 0x08B5ADDCu, {0x08CA0C58u});
+        const u32 wanted = word(rt, size < count ? frame.at(0x30u) : frame.at(8u));
         const u32 grown = size + wanted;
         // The overflow arm of the capacity check asks for a negative byte count, as the original does.
         const u32 bytes = grown < size ? 0xFFFFFFE0u : grown << 5;
         const u32 fresh = bytes != 0u ? call(rt, ctx, 0x08B35DA0u, {bytes}) : 0u;
-        const u32 head_end = call(rt, ctx, 0x08BBA7E4u, {start, position, fresh, frame.at(3u)});
-        const u32 filled = call(rt, ctx, 0x08BBA854u, {head_end, count, after, frame.at(2u)});
-        (void)call(rt, ctx, 0x08BBA7E4u, {position, finish, filled + (count << 5), frame.at(1u)});
-        const u32 ended = call(rt, ctx, 0x08BBAE24u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
+        const u32 old_start = bytes != 0u ? word(rt, vector) : start;  // read again after the allocation
+        const u32 head_end = call(rt, ctx, 0x08BBA7E4u, {old_start, position, fresh, frame.at(3u)});
+        // Each result kept here is the one of the call before the next `jal`: its delay slot saves v0.
+        (void)call(rt, ctx, 0x08BBA854u, {head_end, word(rt, frame.at(0x30u)), value, frame.at(2u)});
+        const u32 ended = call(rt, ctx, 0x08BBA7E4u,
+                               {position, word(rt, vector + 4u), head_end + (word(rt, frame.at(0x30u)) << 5), frame.at(1u)});
+        (void)call(rt, ctx, 0x08BBAE24u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
         if (word(rt, vector) != 0u) (void)call(rt, ctx, 0x08B35254u, {word(rt, vector)});
         const u32 new_end = fresh + bytes;
         ctx.gpr[2] = new_end;
@@ -1136,24 +1140,25 @@ void func_08BBB178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
         // The elements after the position move up by `count`: the last `count` into unused storage, the rest down
         // from there.
         (void)call(rt, ctx, 0x08BBAE34u, {finish - (count << 5), finish, finish, frame.at(6u)});
-        const u32 centre = finish - (count << 5);
-        put(rt, vector + 4u, word(rt, vector + 4u) + (count << 5));
+        const u32 shift = word(rt, frame.at(0x30u)) << 5;
+        const u32 centre = finish - shift;
+        put(rt, vector + 4u, word(rt, vector + 4u) + shift);
         const s32 moves = static_cast<s32>(centre - position) >> 5;
-        u32 source = centre - 0x20u;
+        u32 source = centre;
         u32 target = finish;
-        for (s32 moved = 0; moved != moves; ++moved) {
+        for (s32 moved = 0; moved < moves; ++moved) {
             target -= 0x20u;
             source -= 0x20u;
             for (u32 word_index = 0; word_index < 8u; ++word_index)
                 put(rt, target + 4u * word_index, word(rt, source + 4u * word_index));
         }
-        (void)call(rt, ctx, 0x08BBA77Cu, {position, position + (count << 5), frame.at(0x0Cu)});
+        (void)call(rt, ctx, 0x08BBA77Cu, {position, position + (word(rt, frame.at(0x30u)) << 5), frame.at(0x0Cu)});
         return;
     }
     // The position is close enough to the finish that the new elements run past it: move the elements after the
     // position to the end of the new range, fill the gap, then copy the value into the elements that stay.
     (void)call(rt, ctx, 0x08BBAEA0u, {finish, count - after, frame.at(0x0Cu), frame.at(5u)});
-    const u32 extended = word(rt, vector + 4u) + ((count - after) << 5);
+    const u32 extended = word(rt, vector + 4u) + ((word(rt, frame.at(0x30u)) - after) << 5);
     put(rt, vector + 4u, extended);
     (void)call(rt, ctx, 0x08BBAF0Cu, {position, finish, extended, frame.at(4u)});
     put(rt, vector + 4u, word(rt, vector + 4u) + (after << 5));

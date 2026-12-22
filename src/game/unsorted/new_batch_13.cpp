@@ -582,18 +582,21 @@ void func_08C769D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 offset = ctx.gpr[6];
     u32 count = ctx.gpr[7];
     const u32 extra = ctx.gpr[8];
-    SavedRegisters saved(ctx, 1u);  // s0
     GuestFrame frame(ctx, 0x10u);
+    const u32 saved_s0 = ctx.gpr[16];
+    put(rt, frame.at(0x0u), ctx.gpr[16]);
+    put(rt, frame.at(0x4u), ctx.gpr[31]);
     ctx.gpr[16] = out;
-    const u32 base = word(rt, word(rt, slot));
+    const u32 base = word(rt, slot);
     const u32 size = word(rt, base - 0xCu);
     if (size < offset) {
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB594Cu});
+        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C76A38u, {0x08CB594Cu});  // the out-of-range throw: does not return
         return;
     }
     const u32 remaining = size - offset;
     if (count > remaining) count = remaining;  // `movz a3, remaining, (count < remaining)`
     put(rt, out, call(rt, ctx, 0x08C76750u, {base + offset, offset + base + count, extra}));
+    ctx.gpr[16] = saved_s0;
 }
 
 // --- 100-byte functions ---------------------------------------------------------------------------------------------

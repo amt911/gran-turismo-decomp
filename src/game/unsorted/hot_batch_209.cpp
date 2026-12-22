@@ -287,9 +287,10 @@ void func_08A261E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B87AB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     destroy_chain(rt, ctx);
 }
-// Walks the children of a node (child pointers at +4, a pointer list of extra words at +8, ended by a zero)
-// and calls 08B8E6C0 on each with the same wanted node and this + extra; when the node is the wanted one, it calls its vtable slot +0xC instead and adds extra to v0.
-void func_08B8E6C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+// Walks the children of a node (child pointers at +4, a list of extra words at +8, ended by a zero) and calls itself on
+// each with the same wanted node and its extra word added; on the wanted node it calls the object's vtable slot +0xC
+// instead and adds the extra to v0. Four instances of one template: they differ only in the function they call back.
+void find_in_tree(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 itself) {
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}});
     const u32 self = ctx.gpr[4];
@@ -311,7 +312,7 @@ void func_08B8E6C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (ctx.gpr[2] != 0u) {
             for (;;) {
                 const u32 child = ctx.gpr[2];
-                call_args(rt, ctx, 0x08B8E6C0u, {self, child, wanted, word(rt, extra_slot) + extra});
+                call_args(rt, ctx, itself, {self, child, wanted, word(rt, extra_slot) + extra});
                 cursor += 4u;
                 extra_slot += 4u;
                 if (ctx.gpr[2] != 0u) break;
@@ -321,6 +322,7 @@ void func_08B8E6C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
+void func_08B8E6C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08B8E6C0u); }
 void func_08B9D090(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     static_pair(rt, ctx, 0x08D754B8u, 0x08D75928u, 0x08C89848u, 0x08CC0DC8u);
 }
@@ -699,46 +701,9 @@ void func_08A26498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08A26548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     convert_and_assign_string(rt, ctx, 0x08B48BFCu, 0x08D6950Cu);
 }
-// Walks the children of a node (child pointers at +4, a pointer list of extra words at +8, ended by a zero)
-// and calls 08B93430 on each with the same wanted node and this + extra; when the node is the wanted one, it calls its vtable slot +0xC instead and adds extra to v0.
-void func_08B93430(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[20] = G[7]; G[19] = G[4]; G[18] = G[6]; if (G[5] == G[6]) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xCu); call_here(rt, ctx, G[2]); G[2] += G[20]; } else { G[16] = word(rt, G[5] + 4u); G[2] = 0u; if (G[16] != 0u) { G[2] = word(rt, G[16]); G[17] = word(rt, G[5] + 8u); if (G[2] != 0u) { G[7] = word(rt, G[17]); for (;;) { G[5] = G[2]; G[4] = G[19]; G[7] += G[20]; G[6] = G[18]; call_here(rt, ctx, 0x08B8E6C0u); G[16] += 4u; G[17] += 4u; if (G[2] != 0u) break; G[2] = word(rt, G[16]); if (G[2] == 0u) break; G[7] = word(rt, G[17]); } } else G[2] = 0u; } } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
-// Walks the children of a node (child pointers at +4, a pointer list of extra words at +8, ended by a zero)
-// and calls 08B9A4C4 on each with the same wanted node and this + extra; when the node is the wanted one, it calls its vtable slot +0xC instead and adds extra to v0.
-void func_08B9A4C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[20] = G[7]; G[19] = G[4]; G[18] = G[6]; if (G[5] == G[6]) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xCu); call_here(rt, ctx, G[2]); G[2] += G[20]; } else { G[16] = word(rt, G[5] + 4u); G[2] = 0u; if (G[16] != 0u) { G[2] = word(rt, G[16]); G[17] = word(rt, G[5] + 8u); if (G[2] != 0u) { G[7] = word(rt, G[17]); for (;;) { G[5] = G[2]; G[4] = G[19]; G[7] += G[20]; G[6] = G[18]; call_here(rt, ctx, 0x08B8E6C0u); G[16] += 4u; G[17] += 4u; if (G[2] != 0u) break; G[2] = word(rt, G[16]); if (G[2] == 0u) break; G[7] = word(rt, G[17]); } } else G[2] = 0u; } } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
-// Walks the children of a node (child pointers at +4, a pointer list of extra words at +8, ended by a zero)
-// and calls 08BA3AD4 on each with the same wanted node and this + extra; when the node is the wanted one, it calls its vtable slot +0xC instead and adds extra to v0.
-void func_08BA3AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}});
-    const u32 self = ctx.gpr[4];
-    const u32 node = ctx.gpr[5];
-    const u32 wanted = ctx.gpr[6];
-    const u32 extra = ctx.gpr[7];
-    if (node == wanted) {
-        const u32 vtable = word(rt, self);
-        ctx.gpr[3] = vtable;
-        call_here(rt, ctx, word(rt, vtable + 0xCu));
-        ctx.gpr[2] += extra;
-        return;
-    }
-    ctx.gpr[2] = 0u;
-    u32 cursor = word(rt, node + 4u);
-    if (cursor != 0u) {
-        ctx.gpr[2] = word(rt, cursor);
-        u32 extra_slot = word(rt, node + 8u);
-        if (ctx.gpr[2] != 0u) {
-            for (;;) {
-                const u32 child = ctx.gpr[2];
-                call_args(rt, ctx, 0x08BA3AD4u, {self, child, wanted, word(rt, extra_slot) + extra});
-                cursor += 4u;
-                extra_slot += 4u;
-                if (ctx.gpr[2] != 0u) break;
-                ctx.gpr[2] = word(rt, cursor);
-                if (ctx.gpr[2] == 0u) break;
-            }
-        }
-    }
-}
+void func_08B93430(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08B93430u); }
+void func_08B9A4C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08B9A4C4u); }
+void func_08BA3AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08BA3AD4u); }
 // Walks the children of a node (child pointers at +4, a pointer list of extra words at +8, ended by a zero)
 // and calls 08BA4830 on each with the same wanted node and this + extra; when the node is the wanted one, it calls its vtable slot +0xC instead and adds extra to v0.
 void func_08BA4830(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
