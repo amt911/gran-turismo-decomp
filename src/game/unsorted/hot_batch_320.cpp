@@ -240,7 +240,7 @@ void func_08C35920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 value = ctx.gpr[5];
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x18u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[21] = 0x004B0000u;
+    ctx.gpr[21] = 0x08CB0000u;
     ctx.gpr[20] = value;
     ctx.gpr[19] = slot;
     u32 previous = slot - 0xCu;

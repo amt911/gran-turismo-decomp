@@ -192,7 +192,7 @@ void func_08B1CD20(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // 0x08A2DE64 (a0 = this): call 0x08A76ACC(this); vtable 0x08CBE590; the singleton at 0x08CF6648 is created once
-// (0x08B62344(8) then 0x08B0ACDC(instance), flag byte 0x08CF664C = 1); v0 = the singleton's word, or 0x00020000 when created.
+// (0x08B62344(8) then 0x08B0ACDC(instance), flag byte 0x08CF664C = 1); v0 = the singleton's word, or 0x08CF0000 when created.
 void func_08A2DE64(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     SavedRegs saved(ctx);
@@ -207,7 +207,7 @@ void func_08A2DE64(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08B0ACDCu, {instance});
         put(rt, 0x08CF6648u, instance);
         rt.memory().store8(0x08CF664Cu, 1u);
-        ctx.gpr[2] = 0x00020000u;
+        ctx.gpr[2] = 0x08CF0000u;
     } else {
         ctx.gpr[2] = existing;
     }

@@ -484,7 +484,7 @@ void func_088EF554(Runtime &rt, AllegrexContext &ctx) {
     }
     if (value < 0) {
         ctx.gpr[29] = entry_sp;
-        ctx.gpr[2] = 0x00480000u;  // the `lui v0, 0x48` in the branch's delay slot
+        ctx.gpr[2] = 0x08C90000u;  // the `lui v0, 0x48` in the branch's delay slot
         return;
     }
     const u32 pair = 0x08C89F6Cu + index * 8u;

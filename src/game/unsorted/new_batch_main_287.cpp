@@ -838,7 +838,7 @@ void func_08A076B4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, frame.at(0x2C0u), inward);
     put_float(rt, frame.at(0x2C4u), limit);
     const u32 draw = word(rt, word(rt, x) + 0x10Cu);
-    ctx.gpr[2] = 0x00490000u;  // the `lui v0, 0x49` whose load of a1 sits in the `jalr`'s delay slot
+    ctx.gpr[2] = 0x08C90000u;  // the `lui v0, 0x49` whose load of a1 sits in the `jalr`'s delay slot
     (void)call_keep(rt, ctx, draw, {x, word(rt, 0x08C8CC14u), 0x4Au, out_base, 0u, mat_base});
 }
 

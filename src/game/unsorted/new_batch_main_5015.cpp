@@ -125,7 +125,7 @@ inline void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scra
     const u32 block = pointer - 0xCu;
     if (block == 0x08D74FD0u) {
         ctx.gpr[2] = 0x08D74FD0u;
-        ctx.gpr[3] = 0x000A0000u;
+        ctx.gpr[3] = 0x08D70000u;
         return;
     }
     if (signed_of(call_set(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;

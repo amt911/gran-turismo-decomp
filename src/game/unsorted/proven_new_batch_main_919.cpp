@@ -125,7 +125,7 @@ void func_08805774(Runtime &rt, AllegrexContext &ctx) {
         GuestFrame frame(ctx, 0x10u);
         call(rt, ctx, 0x08AB7754u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
     }
-    ctx.gpr[2] = 0x00090000u;  // lui v0, 0x9 (the base the two words are loaded from; the tail call answers v0)
+    ctx.gpr[2] = 0x08D70000u;  // lui v0, 0x9 (the base the two words are loaded from; the tail call answers v0)
     const u32 second = word(rt, 0x08D69524u);
     tail_call(ctx, 0x08B49414u, {0x08D6950Cu, second});
 }

@@ -411,7 +411,7 @@ void func_08AEEFD4(Runtime &rt, AllegrexContext &ctx) {
     const bool wait = ctx.gpr[5] != 0u;
     SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u});
     GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[22] = 0x00060000u;
+    ctx.gpr[22] = 0x08D40000u;
     ctx.gpr[20] = kState;
     ctx.gpr[23] = 1u;
     ctx.gpr[21] = wait ? 1u : 0u;

@@ -148,7 +148,7 @@ void func_08B0DAB8(Runtime &rt, AllegrexContext &ctx) {
     constexpr u32 kHead = 0x08D7734Cu;
     SavedRegisters saved(ctx);
     GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = 0x000A0000u;  // s1, the base the list word is addressed from
+    ctx.gpr[17] = 0x08D70000u;  // s1, the base the list word is addressed from
     ctx.gpr[16] = word(rt, kHead);
     // An empty list passes every scan. A failed +0x24 scan skips the +0x28 one; the +0x2C scan always runs.
     if (!scan_nodes(rt, ctx, kHead, 0x1Cu)) {

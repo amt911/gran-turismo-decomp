@@ -1637,7 +1637,7 @@ inline void release_range(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     ctx.gpr[20] = end;
     ctx.gpr[18] = begin;
     if (begin == end) return;
-    ctx.gpr[21] = 0x003B0000u;
+    ctx.gpr[21] = 0x08BB0000u;
     std::uint32_t cursor = begin;
     for (;;) {
         const std::uint32_t s0 = word(rt, cursor);
@@ -4585,7 +4585,7 @@ void func_0895B454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[3] = psp_mul(ctx.fpr[3], ctx.fpr[4]);
     const std::uint32_t t1 = byte_u(rt, source + 0x1CFu), t2 = byte_u(rt, source + 0x1D0u), t3 = byte_u(rt, source + 0x1D1u);
     const std::uint32_t t4 = byte_u(rt, source + 0x1D4u), t5 = byte_u(rt, source + 0x1D5u);
-    ctx.gpr[4] = 0x00010000u;
+    ctx.gpr[4] = 0x08CF0000u;
     ctx.gpr[2] = target;
     put(rt, target, a1);
     put_float(rt, target + 0x34u, ctx.fpr[2]);
@@ -4670,7 +4670,7 @@ void func_08AF2ECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = guard;  // the delay slot of the bnez
     if (ctx.gpr[2] == 0u) {
         const std::uint32_t acquired = call_set(rt, ctx, 0x08B6441Cu, {guard});
-        ctx.gpr[5] = 0x000A0000u;
+        ctx.gpr[5] = 0x08D70000u;
         ctx.gpr[4] = guard;  // the delay slot of the beqz
         if (acquired != 0u) {
             ctx.gpr[2] = 0x08CD7138u;

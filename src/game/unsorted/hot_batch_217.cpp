@@ -726,7 +726,7 @@ void func_0880B41C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             return;
         }
     }
-    ctx.gpr[2] = 0x000A0000u;
+    ctx.gpr[2] = 0x08D70000u;
     put(rt, self + 0xECu, global);
 }
 // 0x0881AA94 (leaf, no frame): scans the table at a1 (4-byte entries: halfword key, byte at +2; a zero key ends it, at most 100

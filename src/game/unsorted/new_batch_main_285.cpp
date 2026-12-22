@@ -1195,7 +1195,7 @@ void func_089AC2A8(Runtime &rt, AllegrexContext &ctx) {
         const u32 table = word(rt, self);
         const u32 slot = word(rt, table + 0x10Cu);
         ctx.gpr[3] = table;
-        ctx.gpr[2] = 0x00490000u;  // the `lui v0, 0x49` the asm leaves at the call
+        ctx.gpr[2] = 0x08C90000u;  // the `lui v0, 0x49` the asm leaves at the call
         call_keep(rt, ctx, slot, {self, 5u, 6u, frame.at(0u), arrays != 0u ? frame.at(0x30u) : 0u, frame.at(0xA0u)});
         return;
     }
@@ -1225,7 +1225,7 @@ void func_089AC2A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 table = word(rt, self);
     const u32 slot10c = word(rt, table + 0x10Cu);
     ctx.gpr[3] = table;
-    ctx.gpr[2] = 0x00490000u;
+    ctx.gpr[2] = 0x08C90000u;
     call_keep(rt, ctx, slot10c, {self, 4u, 4u, frame.at(0x30u), arrays != 0u ? frame.at(0u) : 0u, 0u});
 }
 
@@ -2143,7 +2143,7 @@ inline void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scra
     const u32 block = pointer - 0xCu;
     if (block == 0x08D74FD0u) {
         ctx.gpr[2] = 0x08D74FD0u;
-        ctx.gpr[3] = 0x000A0000u;
+        ctx.gpr[3] = 0x08D70000u;
         return;
     }
     if (signed_of(call_set(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
