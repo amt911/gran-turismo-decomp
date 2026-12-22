@@ -751,7 +751,7 @@ void func_08959704(Runtime &rt, AllegrexContext &ctx) {
                 put_float(rt, state + 0x18u, m1);
                 put_float(rt, state + 0x14u, m2);
             }
-            const float spin_add = psp_mul(rate, float_at(rt, state + 0x28u));
+            const float spin_add = psp_mul(step_scale, float_at(rt, state + 0x28u));
             const float current_spin = float_at(rt, state + 0x1Cu);
             const float updated = current_spin + spin_add;
             spin = updated;
