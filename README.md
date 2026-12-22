@@ -22,7 +22,7 @@ compilers are not public).
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
 >   The total grew from 22,902 on 2026-12-22: Ghidra's list had left out about 13,000 functions (10 % of the code), most of them two to
 >   four instructions long. `config/function_list.txt` completes it (`tools.function_list`). Percentages given before that date are too high.
->   About 40 functions are still written register by register (`tools.decomp_gate` accepts them, a reader does not).
+>   About 640 functions still read like registers (three or more register references every four lines) and wait for a rewrite with named values.
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
 >   track, rollovers, cheats). In-game menu on F9. How to write one: [`docs/MODS.md`](docs/MODS.md).
