@@ -78,7 +78,7 @@ constexpr u32 kReleaseCell = 0x08B60804u;   // __exchange_and_add(int *, int), a
 constexpr u32 kDisposeCell = 0x08C74884u;   // frees a string representation
 constexpr u32 kInitLayout = 0x08C661C4u;
 constexpr u32 kRegisterLayout = 0x08B5C2F8u;
-constexpr u32 kCompareTag = 0x08B60568u;    // a C string against a std::string, 0 when equal
+constexpr u32 kCompareTag = 0x08B60568u;    // (grouping, its size, &string): 0 when they differ
 constexpr u32 kFindCharacter = 0x08B79998u; // memchr over the digit table
 constexpr u32 kDivide = 0x08B702B4u;        // 64-bit division, quotient in v0/v1
 constexpr u32 kInternId = 0x08B5C2B0u;      // a 0-based id for a static object
@@ -305,9 +305,11 @@ void func_08C6E08C(Runtime &rt, AllegrexContext &ctx) {
             // ---- 0x08C6E3F8: advance the first cursor, then look at the two again
             if (!keep_flag) dispatch_flag = 0u;
             u32 staged = kNoChar;
+            u32 held = a_char;
             if (a_reader != 0u) {
                 staged = read_next(rt, ctx, a_reader);
                 if (staged == kNoChar) a_reader = 0u;
+                held = staged;
             }
             u32 second = kNoChar;
             if (b_reader != 0u) {
@@ -317,8 +319,9 @@ void func_08C6E08C(Runtime &rt, AllegrexContext &ctx) {
                 }
                 second = b_char;
             }
-            if (second == kNoChar) {
-                started = 1u;  // 0x08C6E74C: the second cursor is spent
+            a_char = held;
+            if ((staged == kNoChar) == (second == kNoChar)) {
+                started = 1u;  // 0x08C6E74C: both cursors spent, or neither
                 break;
             }
             current = ensure_character(rt, ctx, a_reader, a_char);
@@ -424,8 +427,8 @@ void func_08C6E08C(Runtime &rt, AllegrexContext &ctx) {
                 second = b_char;
             }
             a_char = held;
-            if (second == kNoChar) {
-                started = 1u;  // 0x08C6E738: the other cursor is spent, go on to the report
+            if ((staged == kNoChar) == (second == kNoChar)) {
+                started = 1u;  // 0x08C6E738: both cursors spent or neither, go on to the report
                 break;
             }
             // 0x08C6E604: one of the two is spent, go on with what the first cursor holds
@@ -440,7 +443,7 @@ void func_08C6E08C(Runtime &rt, AllegrexContext &ctx) {
     if (word(rt, word(rt, text) - 0xCu) != 0u) {
         string_push(rt, ctx, text, length);
         // 0x08C6E290: the run spells the class's own tag, so there is nothing to measure
-        if (call(rt, ctx, kCompareTag, {word(rt, layout + 8u), word(rt, layout + 0xCu)}) == 0u) {
+        if (call(rt, ctx, kCompareTag, {word(rt, layout + 8u), word(rt, layout + 0xCu), text}) == 0u) {
             put(rt, out_flags, word(rt, out_flags) | 4u);
         }
     }

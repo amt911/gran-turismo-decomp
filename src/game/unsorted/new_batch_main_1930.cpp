@@ -159,7 +159,7 @@ void func_08A8E20C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, sp_08, block);
     const u32 end = word(rt, vec + 4u);
     if (end == word(rt, vec + 8u)) {
-        call(rt, ctx, 0x08C2ABE4u, {word(rt, self + 0x48u), sp_08});
+        call(rt, ctx, 0x08C2ABE4u, {vec, word(rt, self + 0x48u), sp_08});
     } else {
         if (end != 0u) put(rt, end, block);
         put(rt, vec + 4u, end + 4u);

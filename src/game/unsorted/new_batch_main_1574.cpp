@@ -215,10 +215,9 @@ void func_088DA288(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = 0u;
     u32 result = 0u;
     if ((low | high) != 0u) {
-        const u32 answer = call(rt, ctx, 0x088D9C70u, {self});
-        const u32 old_v1 = ctx.gpr[3];
-        ctx.gpr[4] = answer;
-        const bool take = high < old_v1 || (high == old_v1 && low < answer);
+        const gt::GuestResult answer = call_guest(rt, ctx, 0x088D9C70u, {self}, {});  // 64-bit, in v1:v0
+        ctx.gpr[4] = answer.v0;
+        const bool take = high < answer.v1 || (high == answer.v1 && low < answer.v0);
         result = take ? 1u : 0u;
     }
     ctx.gpr[3] = result;
@@ -271,8 +270,10 @@ void first_then_combine(Runtime &rt, AllegrexContext &ctx, u32 code, u32 combine
     const u32 argument = ctx.gpr[5];
     GuestFrame frame(ctx, 0x10u);
     const u32 first = call(rt, ctx, 0x089363FCu, {self, argument});
-    const u32 g = call(rt, ctx, 0x089364ACu, {first, argument, code});
-    const u32 g_second = ctx.gpr[3];
+    const gt::GuestResult answer = call_guest(rt, ctx, 0x089364ACu, {first, argument, code}, {});
+    const u32 g = answer.v0;
+    const u32 g_second = answer.v1;
+    ctx.gpr[2] = g;
     if (g == 0xFFFFFFFFu && g_second == 0xFFFFFFFFu) {
         ctx.gpr[2] = 0u;
         return;
@@ -291,8 +292,7 @@ void func_08932688(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = call(rt, ctx, 0x089363FCu, {self});
     const u32 a2 = word(rt, self + 0x40u);
     const u32 a3 = word(rt, self + 0x44u);
-    ctx.gpr[12] = slot;
-    call(rt, ctx, 0x08936584u, {first, ctx.gpr[5], a2, a3});
+    call(rt, ctx, 0x08936584u, {first, ctx.gpr[5], a2, a3, slot});
     const u32 kind = rt.memory().load8(slot + 0x23u);
     ctx.gpr[2] = (kind == 1u || kind == 3u || kind == 4u || kind == 7u) ? 1u : 0u;
 }

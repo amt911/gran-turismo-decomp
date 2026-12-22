@@ -220,6 +220,7 @@ void func_089FF7F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_here(rt, ctx, 0x08A5B9ECu);
     } else if (mode == 1u) {
         ctx.gpr[4] = frame.at(8u);
+        ctx.gpr[5] = ctx.gpr[16];  // the delay slot of the mode 2 test
         call_here(rt, ctx, 0x08A0FD80u);
         ctx.gpr[16] = word(rt, frame.at(0u));
         ctx.gpr[4] = 0x08CA8A30u;

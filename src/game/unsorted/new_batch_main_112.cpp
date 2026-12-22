@@ -1081,6 +1081,7 @@ void func_08B7E564(Runtime &rt, AllegrexContext &ctx) {
 void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
     SavedRegisters saved(ctx);
     GuestFrame frame(ctx, 0x40u);
+    const u32 fp = frame.at(0u);  // the locals stay on the fixed frame when opcode 0x0A lowers sp
     const u32 end = ctx.gpr[5];
     const u32 state = ctx.gpr[6];
     const u32 out = ctx.gpr[7];
@@ -1095,7 +1096,7 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = 0u;
         return;
     }
-    u32 accumulator = word(rt, out + 0x9ACu);  // a2, reloaded before every round except after case 0x2D
+    u32 accumulator = word(rt, out + 0x9ACu);  // a2, reloaded before every round
     if (!(accumulator < word(rt, state + 0x4D0u))) {
         ctx.gpr[2] = 0u;
         return;
@@ -1112,16 +1113,16 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
         } else if (family == 0x80u) {
             accumulator = opcode & 0x3Fu;
             ctx.gpr[6] = accumulator;
-            put(rt, frame.at(0u), accumulator);
-            const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(4u)});
-            const u32 entry = out + (word(rt, frame.at(0u)) << 3);
+            put(rt, fp, accumulator);
+            const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {next, fp + 4u});
+            const u32 entry = out + (word(rt, fp) << 3);
             put(rt, entry + 4u, 1u);
-            put(rt, entry, word(rt, out + 0x9B4u) * word(rt, frame.at(4u)));
+            put(rt, entry, word(rt, out + 0x9B4u) * word(rt, fp + 4u));
             next = decoded;
         } else if (family == 0xC0u) {
             accumulator = opcode & 0x3Fu;
             ctx.gpr[6] = accumulator;
-            put(rt, frame.at(0u), accumulator);
+            put(rt, fp, accumulator);
             put(rt, out + accumulator * 8u + 4u, 0u);
         } else if (opcode >= 0x30u) {
             // The unknown-opcode handler gets a0 = the family (0 here), a1 = end, a2 = the accumulator and
@@ -1132,7 +1133,6 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
             // The 48-entry jump table at 0x08C967FC maps opcode 0x00..0x2F to the cases below in order; the
             // labels are decimal (the table is data, not a value the disassembly view prints) and 0x14..0x2C all
             // land on the unknown-opcode handler (the default).
-            s32 jump_case = 0;  // 0: the ordinary round tail, 1: case 0x2D's (a2 not reloaded)
             switch (opcode) {
             case 0u:
                 break;  // nothing but the tail
@@ -1162,27 +1162,27 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
                 next = pos + 5u;
                 break;
             case 5u: {
-                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(0u)});
-                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, frame.at(4u)});
-                const u32 entry = out + (word(rt, frame.at(0u)) << 3);
+                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, fp});
+                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, fp + 4u});
+                const u32 entry = out + (word(rt, fp) << 3);
                 put(rt, entry + 4u, 1u);
-                put(rt, entry, word(rt, out + 0x9B4u) * word(rt, frame.at(4u)));
+                put(rt, entry, word(rt, out + 0x9B4u) * word(rt, fp + 4u));
                 next = decoded;
                 break;
             }
             case 6u:
             case 7u:
             case 8u: {
-                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(0u)});
-                put(rt, out + (word(rt, frame.at(0u)) << 3) + 4u, 0u);
+                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {next, fp});
+                put(rt, out + (word(rt, fp) << 3) + 4u, 0u);
                 next = decoded;
                 break;
             }
             case 9u: {
-                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(0u)});
-                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, frame.at(0xCu)});
-                const u32 entry = out + (word(rt, frame.at(0u)) << 3);
-                put(rt, entry, word(rt, frame.at(0xCu)));
+                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, fp});
+                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, fp + 0xCu});
+                const u32 entry = out + (word(rt, fp) << 3);
+                put(rt, entry, word(rt, fp + 0xCu));
                 put(rt, entry + 4u, 2u);
                 next = decoded;
                 break;
@@ -1215,9 +1215,9 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
             }
             case 12u: {
                 const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, out + 0x9A0u});
-                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, frame.at(4u)});
+                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, fp + 4u});
                 put(rt, out + 0x9A8u, 1u);
-                put(rt, out + 0x99Cu, word(rt, frame.at(4u)));
+                put(rt, out + 0x99Cu, word(rt, fp + 4u));
                 next = decoded;
                 break;
             }
@@ -1227,34 +1227,34 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
                 break;
             }
             case 14u: {
-                next = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(4u)});
-                put(rt, out + 0x99Cu, word(rt, frame.at(4u)));
+                next = call_set(rt, ctx, 0x08B727A4u, {next, fp + 4u});
+                put(rt, out + 0x99Cu, word(rt, fp + 4u));
                 break;
             }
             case 15u: {
                 put(rt, out + 0x9A4u, next);
                 put(rt, out + 0x9A8u, 2u);
-                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(4u)});
-                next = decoded + word(rt, frame.at(4u));
+                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {next, fp + 4u});
+                next = decoded + word(rt, fp + 4u);
                 break;
             }
             case 16u: {
                 // The entry's value is the first decode's returned pointer, its type 3; both stores happen
                 // before the second decode (they sit in its delay slot).
-                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(0u)});
-                const u32 entry = out + (word(rt, frame.at(0u)) << 3);
+                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, fp});
+                const u32 entry = out + (word(rt, fp) << 3);
                 put(rt, entry + 4u, 3u);
                 put(rt, entry, first);
-                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, frame.at(4u)});
-                next = decoded + word(rt, frame.at(4u));
+                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, fp + 4u});
+                next = decoded + word(rt, fp + 4u);
                 break;
             }
             case 17u: {
-                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(0u)});
-                const u32 decoded = call_set(rt, ctx, 0x08B727D8u, {first, frame.at(8u)});
-                const u32 entry = out + (word(rt, frame.at(0u)) << 3);
+                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, fp});
+                const u32 decoded = call_set(rt, ctx, 0x08B727D8u, {first, fp + 8u});
+                const u32 entry = out + (word(rt, fp) << 3);
                 put(rt, entry + 4u, 1u);
-                put(rt, entry, word(rt, out + 0x9B4u) * word(rt, frame.at(8u)));
+                put(rt, entry, word(rt, out + 0x9B4u) * word(rt, fp + 8u));
                 next = decoded;
                 break;
             }
@@ -1268,31 +1268,24 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
                 next = call_set(rt, ctx, 0x08B727D8u, {next, out + 0x99Cu});
                 break;
             case 45u: {
-                // Fills entries 0x11..0x20 with {4 * (index - 0x11), type 1} and remembers the last index in
-                // the frame word at sp+0. a2 is left at 0x20, so the next round's accumulator starts there.
-                u32 index = 0x10u;
-                u32 value = 0u;
-                do {
-                    ++index;
-                    put(rt, out + index * 8u + 4u, 1u);
-                    put(rt, out + index * 8u, value);
-                    value += 4u;
-                    put(rt, frame.at(0u), index);
-                } while (index < 0x20u);
-                next = pos + 1u;
-                accumulator = 0x20u;
-                jump_case = 1;
+                // Fills entries 0x10..0x1F with {4 * (index - 0x10), type 1}; the index one past the last stays in the
+                // frame word at sp+0.
+                for (u32 index = 0u; index < 0x10u; ++index) {
+                    put(rt, out + 0x80u + index * 8u, index * 4u);
+                    put(rt, out + 0x84u + index * 8u, 1u);
+                }
+                put(rt, fp, 0x20u);
                 break;
             }
             case 46u:
                 next = call_set(rt, ctx, 0x08B727A4u, {next, state + 0x4E4u});
                 break;
             case 47u: {
-                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, frame.at(0u)});
-                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, frame.at(4u)});
-                const u32 entry = out + (word(rt, frame.at(0u)) << 3);
+                const u32 first = call_set(rt, ctx, 0x08B727A4u, {next, fp});
+                const u32 decoded = call_set(rt, ctx, 0x08B727A4u, {first, fp + 4u});
+                const u32 entry = out + (word(rt, fp) << 3);
                 put(rt, entry + 4u, 1u);
-                put(rt, entry, 0u - word(rt, out + 0x9B4u) * word(rt, frame.at(4u)));
+                put(rt, entry, 0u - word(rt, out + 0x9B4u) * word(rt, fp + 4u));
                 next = decoded;
                 break;
             }
@@ -1300,21 +1293,6 @@ void func_08B73410(Runtime &rt, AllegrexContext &ctx) {
                 // 0x14..0x2C: the unknown-opcode handler (same registers as above), then the epilogue.
                 ctx.gpr[2] = call_set(rt, ctx, 0x08B77B04u, {0u, end, accumulator, out});
                 return;
-            }
-            if (jump_case != 0) {
-                // Case 0x2D jumps to the exit test directly: the accumulator is not reloaded from out+0x9AC.
-                if (!(next < end)) {
-                    ctx.gpr[2] = 0u;
-                    return;
-                }
-                ctx.gpr[8] = next;
-                if (!(accumulator < word(rt, state + 0x4D0u))) {
-                    ctx.gpr[2] = 0u;
-                    return;
-                }
-                pos = next;
-                ctx.gpr[21] = node;
-                continue;
             }
         }
         // 0x08B7352C: the round tail (v0 = 0 on both exits).

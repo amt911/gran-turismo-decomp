@@ -133,14 +133,6 @@ void func_08AFC484(Runtime &rt, AllegrexContext &ctx) {
     const float y = psp_mul(h, f20);
     const float x_end = x + psp_mul(w, f26);
     const float y_end = y + psp_mul(h, f27);
-    ctx.fpr[20] = f20;
-    ctx.fpr[21] = f21;
-    ctx.fpr[22] = f22;
-    ctx.fpr[23] = f23;
-    ctx.fpr[24] = f24;
-    ctx.fpr[25] = f25;
-    ctx.fpr[26] = f26;
-    ctx.fpr[27] = f27;
     ctx.fpr[12] = x;
     ctx.fpr[13] = y;
     ctx.fpr[14] = x_end;
