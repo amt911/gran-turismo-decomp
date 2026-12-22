@@ -326,8 +326,9 @@ void func_0892FDA0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x08990D6C ----
-s32 trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, NaN/out of range -> 0x7FFFFFFF
-    if (std::isnan(value) || value >= 2147483648.0f || value < -2147483648.0f) return INT32_MAX;
+s32 trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, clamped; NaN -> 0x7FFFFFFF
+    if (value < -2147483648.0f) return INT32_MIN;
+    if (!(value < 2147483648.0f)) return INT32_MAX;
     return static_cast<s32>(value);
 }
 
@@ -336,8 +337,9 @@ void func_08990D6C(Runtime &rt, AllegrexContext &ctx) {
     const u32 other = ctx.gpr[5];
     GuestFrame frame(ctx, 0x40u);
     const float saved_f20 = ctx.fpr[20];
-    call(rt, ctx, 0x08990A1Cu, {self, other});
-    const u32 count = call(rt, ctx, 0x089AD4B8u, {other});
+    // The count is 0x08990A1C's answer: the original saves it in the delay slot of the next call.
+    const u32 count = call(rt, ctx, 0x08990A1Cu, {self, other});
+    call(rt, ctx, 0x089AD4B8u, {other});
     call(rt, ctx, 0x08983F74u, {self + 0x130u, other});
     u32 cursor = word(rt, self + 0x220u);
     u32 total = 0u;
