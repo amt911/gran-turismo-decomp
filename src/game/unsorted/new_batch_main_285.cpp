@@ -871,7 +871,7 @@ void func_08B7394C(Runtime &rt, AllegrexContext &ctx) {
         put8(rt, out + 0x9C1u, 0xFFu);
     }
     // The command loop: 'z' (first character only) reads a varint and sets s7; L / R store one byte; P
-    // resolves and applies a command; anything else ends it with s1 = s7.
+    // resolves and applies a command; a zero ends it, anything else ends it with s1 = s7.
     u32 ch = byte_u(rt, cursor);
     bool allow_z = true;
     for (;;) {
@@ -912,36 +912,32 @@ void func_08B7394C(Runtime &rt, AllegrexContext &ctx) {
         ch = byte_u(rt, cursor);
         if (ch == 0u) break;
     }
-    if (s7 == 0u) {
+    // A text that ends without a 'z' goes on from the current s1; only an unknown command drops to s7.
+    if (s7 != 0u) s1 = s7;
+    if (s1 == 0u) {
         ctx.gpr[2] = 3u;
         return;
     }
-    s1 = s7;
-    // 08B73410 picks the record up; then the mode byte at out+0x9C0 chooses the cursor base and the
-    // length of the block that follows.
+    // 08B73410 picks the record up; then the mode byte at out+0x9C0 chooses the length of the block
+    // that follows at record+8.
     call(rt, ctx, 0x08B73410, {s1, word(rt, base) + base + 4u, self, out});
     const u32 mode = byte_u(rt, out + 0x9C0u);
     u32 size;
-    u32 cursor_base;
     if (mode == 0xFFu) {
         size = 0u;
-        cursor_base = record + 8u;
     } else if ((mode & 7u) == 2u) {
         size = 4u;
-        cursor_base = self;
     } else if ((mode & 7u) == 0u || (mode & 7u) == 3u) {
         size = 8u;
-        cursor_base = self;
     } else if ((mode & 7u) == 4u) {
         size = 0x10u;
-        cursor_base = self;
     } else {
         // 0x08B77B04 traps (it calls the `break` stub 08B35530 and has no return): the original never
         // reaches the code the compiler laid out after it.
         call(rt, ctx, 0x08B77B04u);
         return;
     }
-    u32 s1b = cursor_base + size;
+    u32 s1b = record + 8u + size;
     u32 s2b = 0u;
     if (byte_u(rt, out + 0x9C2u) != 0u) {
         s1b = call(rt, ctx, 0x08B727A4, {s1b, frame.at(0u)});

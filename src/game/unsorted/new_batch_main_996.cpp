@@ -315,7 +315,7 @@ void func_08882030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 } else if (index == 1u) {
                     put_float(rt, state + 0x16E4u, float_at(rt, context + 0x30u));
                 } else {
-                    put_float(rt, state + 0x16E4u, float_at(rt, second + 0x4u));
+                    if (index == 2u) put_float(rt, state + 0x16E4u, float_at(rt, second + 0x4u));
                     const float scale = fbits(0x3C8EFA35u);
                     put(rt, state + 0x16E0u, word(rt, state + 0x16E0u) | 0x8u);
                     put_float(rt, base + 0x1018u, psp_mul(float_at(rt, second), scale));
@@ -327,6 +327,7 @@ void func_08882030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         target += 0x2u;
         base += 0x24u;
     }
+    ctx.gpr[2] = 7u;  // the second loop's bound, as the epilogue leaves it
 }
 
 // --- 0x088E06E8 ---

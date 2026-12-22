@@ -271,8 +271,10 @@ void first_then_combine(Runtime &rt, AllegrexContext &ctx, u32 code, u32 combine
     const u32 argument = ctx.gpr[5];
     GuestFrame frame(ctx, 0x10u);
     const u32 first = call(rt, ctx, 0x089363FCu, {self, argument});
-    const u32 g = call(rt, ctx, 0x089364ACu, {first, argument, code});
-    const u32 g_second = ctx.gpr[3];
+    const gt::GuestResult answer = call_guest(rt, ctx, 0x089364ACu, {first, argument, code}, {});
+    const u32 g = answer.v0;
+    const u32 g_second = answer.v1;
+    ctx.gpr[2] = g;
     if (g == 0xFFFFFFFFu && g_second == 0xFFFFFFFFu) {
         ctx.gpr[2] = 0u;
         return;

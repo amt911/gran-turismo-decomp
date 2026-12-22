@@ -2137,8 +2137,8 @@ void func_08BF9FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         do {
             const u32 step = word(rt, frame.at(0x10u));
             const u32 middle = position + (step << 3);
+            ctx.gpr[4] = position;  // this run's start
             position += ctx.gpr[19];
-            ctx.gpr[4] = position;
             ctx.gpr[5] = middle;
             ctx.gpr[6] = middle;
             ctx.gpr[7] = position;

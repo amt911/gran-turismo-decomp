@@ -460,7 +460,7 @@ void func_08AF8AB0(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08BF7448 and 0x08C016FC ---
 // (a0 = this, a1 = a flag, a2 = an end pointer, a3 = a pointer to a member) When the flag is clear and the end is not
 // `this + 4`, the 12-byte headers of the member and of the word at `end + 0x10` are compared with 0x08B36170 (the
-// selected header word is the `a3` argument). A 0x18-byte block comes from 0x08A5BC20, is initialized from the member
+// smaller header word is the length argument). A 0x18-byte block comes from 0x08A5BC20, is initialized from the member
 // (0x08B88F44 and `second_target`) and handed to 0x08B5F2B8 with the flag, the end and `this + 4`; +0x14 counts up.
 // v0 = the block.
 void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
@@ -481,7 +481,7 @@ void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
         const u32 rhead = word(rt, right - 0xCu);
         ctx.gpr[17] = rhead;
         put(rt, frame.at(4u), rhead);
-        const u32 selected = (rhead < lhead) ? frame.at(0u) : frame.at(4u);
+        const u32 selected = (rhead < lhead) ? frame.at(4u) : frame.at(0u);  // the shorter length
         u32 difference = lhead - rhead;
         const u32 answer = call(rt, ctx, 0x08B36170u, {left, right, word(rt, selected), ctx.gpr[7]}).v0;
         if (answer != 0u) difference = answer;

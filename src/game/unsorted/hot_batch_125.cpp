@@ -367,7 +367,7 @@ void func_08A16708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     const std::uint32_t comparator = frame.at(0xA8u);
     copy_order_state(rt, ctx, comparator, state, frame.at(5u));
-    std::int32_t count = static_cast<std::int32_t>(((end - begin) >> 2) * 0xBA2E8BA3u);  // (end - begin) / 0x2C
+    std::int32_t count = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int32_t>(end - begin) >> 2) * 0xBA2E8BA3u);  // (end - begin) / 0x2C
     std::uint32_t depth = 0u;
     if (count != 1) {
         std::uint32_t steps = 0u;
@@ -428,7 +428,7 @@ void func_08C16F58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t last = ctx.gpr[5];
     const std::uint32_t order = ctx.gpr[6];
     GuestFrame frame(ctx, 0x1A0u);
-    const std::int32_t count = static_cast<std::int32_t>(((last - first) >> 2) * 0xBA2E8BA3u);  // (last - first) / 0x2C
+    const std::int32_t count = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int32_t>(last - first) >> 2) * 0xBA2E8BA3u);  // (last - first) / 0x2C
     if (count < 0x11) {
         copy_order_state(rt, ctx, frame.at(0x80u), order, frame.at(1u));
         (void)call_set(rt, ctx, 0x08C16B9Cu, {first, last, frame.at(0x80u)});
@@ -462,7 +462,7 @@ void func_08C18650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t depth = ctx.gpr[6];
     const std::uint32_t order = ctx.gpr[7];
     GuestFrame frame(ctx, 0x1C0u);
-    const auto entries = [&](std::uint32_t end) { return static_cast<std::int32_t>(((end - first) >> 2) * 0xBA2E8BA3u); };
+    const auto entries = [&](std::uint32_t end) { return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int32_t>(end - first) >> 2) * 0xBA2E8BA3u); };
     std::int32_t count = entries(last);
     std::uint32_t result = 1u;  // the first `slti count, 17`
     while (count >= 0x11) {
