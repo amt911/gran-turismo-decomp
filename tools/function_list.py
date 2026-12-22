@@ -68,6 +68,7 @@ class Walk:
     visited: frozenset[int]
     returns: bool                 # some path returns, tail-calls a function that does, or runs into the limit
     tails: frozenset[int]         # targets of `j` outside [start, limit)
+    branches: frozenset[int] = frozenset()  # targets of conditional branches outside it: the compiler makes none to another function
 
 
 def _signed(value: int) -> int:
@@ -107,6 +108,7 @@ def walk(text: Text, start: int, limit: int, never_return: Collection[int]) -> W
     """The code reached from `start` without leaving [start, limit)."""
     visited: set[int] = set()
     tails: set[int] = set()
+    branches: set[int] = set()
     returns = False
     work = [start]
     while work:
@@ -145,7 +147,7 @@ def walk(text: Text, start: int, limit: int, never_return: Collection[int]) -> W
                 if start <= target < limit:
                     work.append(target)
                 else:
-                    tails.add(target)
+                    (tails if always else branches).add(target)
                     returns = True
                 if always:
                     break
@@ -158,7 +160,7 @@ def walk(text: Text, start: int, limit: int, never_return: Collection[int]) -> W
                 at += 8
             else:
                 at += 4
-    return Walk(frozenset(visited), returns, frozenset(tails))
+    return Walk(frozenset(visited), returns, frozenset(tails), frozenset(branches))
 
 
 # vadd/vsub.., vmul/vdot.., vcmp/vmin.., the VFPU4 group, the prefixes and vfim, the matrix group, vflush: their fields name VFPU registers
@@ -192,18 +194,51 @@ def _writes(word: int) -> int:
     return 0
 
 
-def continues(text: Text, addresses: Iterable[int], owner_start: int, piece_start: int) -> bool:
-    """True when code after a function's last reached instruction belongs to it: it uses a saved register it never set (a function only
-    stores those), it pops a stack frame it never pushed, or it goes back into the function. Such are a landing pad, a `case` whose
-    table was not found, and the epilogue after a call that never returns."""
-    written: set[int] = set()
+def _reads_unset(text: Text, visited: Collection[int], start: int) -> bool:
+    """True when some path from `start` reads a saved register before it sets it (a store to the stack aside: a function saves those).
+    The paths are followed, not the addresses: a block that sets a register may lie behind the one that reads it."""
+    reached: dict[int, frozenset[int]] = {}
+    work = [(start, frozenset())]
+    while work:
+        at, written = work.pop()
+        while at in visited:
+            known = reached.get(at)
+            if known is not None:
+                if known <= written:
+                    break
+                written &= known
+            reached[at] = written
+            word = text.word(at)
+            op = word >> 26
+            targets, falls, slot = [], True, False
+            if (branch := _branch(word, at)) is not None:
+                targets, falls, slot = [branch[0]], not branch[1], True
+            elif op == 2:
+                targets, falls, slot = [(word & 0x3FFFFFF) << 2], False, True
+            elif op == 3 or op == 0 and word & 0x3F in (8, 9):
+                falls, slot = word & 0x3F != 8 or op == 3, True
+            for site in (at, at + 4) if slot and at + 4 in visited else (at,):
+                w = text.word(site)
+                store_to_stack = w >> 26 == 0x2B and (w >> 21) & 31 == _SP
+                if not store_to_stack and (_reads(w) & _S_REGISTERS) - written:
+                    return True
+                written |= {_writes(w)}
+            work.extend((t, written) for t in targets)
+            if not falls:
+                break
+            at += 8 if slot else 4
+    return False
+
+
+def continues(text: Text, addresses: Collection[int], owner_start: int, piece_start: int) -> bool:
+    """True when code after a function's last reached instruction belongs to it: it uses a saved register it never set, it pops a stack
+    frame it never pushed, or it goes back into the function. Such are a landing pad, a `case` whose table was not found, and the
+    epilogue after a call that never returns."""
+    if _reads_unset(text, addresses, piece_start):
+        return True
     pushed = False
     for at in sorted(addresses):
         word = text.word(at)
-        store_to_stack = word >> 26 == 0x2B and (word >> 21) & 31 == _SP
-        if not store_to_stack and (_reads(word) & _S_REGISTERS) - written:
-            return True
-        written.add(_writes(word))
         if word >> 16 == 0x27BD:  # addiu $sp, $sp, N
             pushed = pushed or _signed(word & 0xFFFF) < 0
             if not pushed:
@@ -279,6 +314,10 @@ def complete(text: Text, listed: Mapping[int, int], ranges: Mapping[int, int] | 
             owner, end = at, max(piece.visited) + 4
             evidence = "pointer" if at in pointed else "tail jump" if at in tails else "code after a function's end"
         found[owner] = Entry(end - owner, evidence)
+    # the body of a loop whose head Ghidra took for a function: the head branches back to it, nothing else names it
+    for target in {b for w in walks.values() for b in w.branches} - pointed - tails - called:
+        if target in found and found[target].evidence:
+            del found[target]
     return found
 
 

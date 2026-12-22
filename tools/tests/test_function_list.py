@@ -63,6 +63,22 @@ def test_vfpu_arithmetic_names_no_saved_register():
     assert sizes(complete(text, {BASE: 28})) == {BASE: 8, BASE + 8: 20}
 
 
+def test_a_register_set_in_a_block_further_on_is_set():
+    # 08B31600: `j` to a block behind the return that sets s3 and jumps back to the one that reads it
+    save, set_s3, read_s3 = 0xAFB30010, 0x24130001, 0x02602021   # sw s3, 0x10(sp); addiu s3, zero, 1; addu a0, s3, zero
+    text = Text([JR, NOP, save, j(BASE + 0x20), NOP, read_s3, JR, NOP, set_s3, j(BASE + 0x14), NOP], BASE)
+    assert sizes(complete(text, {BASE: 44})) == {BASE: 8, BASE + 8: 36}
+    without = Text([JR, NOP, save, j(BASE + 0x20), NOP, read_s3, JR, NOP, NOP, j(BASE + 0x14), NOP], BASE)
+    assert sizes(complete(without, {BASE: 44})) == {BASE: 44}
+
+
+def test_the_body_of_a_loop_is_not_a_function():
+    # 08BF9ED4: `j` to the loop's condition, which Ghidra lists as a function and which branches back to the body
+    body = [NOP, NOP]
+    text = Text([j(BASE + 0x10), NOP, *body, beq(-3), NOP, JR, NOP], BASE)
+    assert sizes(complete(text, {BASE: 8, BASE + 0x10: 16})) == {BASE: 8, BASE + 0x10: 16}
+
+
 def test_never_returning_works_out_the_callers_of_a_call_that_never_returns():
     text = Text([jal(0x476AA8), NOP, NOP, NOP, jal(BASE), NOP, NOP, NOP, JR, NOP, NOP, NOP, 0x01000008, NOP, NOP, NOP], BASE)
     functions = {BASE: 16, BASE + 0x10: 16, BASE + 0x20: 16, BASE + 0x30: 16, 0x9000: 8}   # the last lies outside the text

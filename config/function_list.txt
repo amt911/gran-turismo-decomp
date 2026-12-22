@@ -29,7 +29,8 @@
 08805178	12	pointer
 08805184	156	code after a function's end
 08805220	12	pointer
-0880522C	244	pointer
+0880522C	12	pointer
+08805238	232	code after a function's end
 088053BC	12	pointer
 088053C8	12	pointer
 088053D4	88	code after a function's end
@@ -1066,7 +1067,7 @@
 088A36B8	8	pointer
 088A3700	8	pointer
 088A3708	8	pointer
-088A3980	268	size
+088A3988	260	pointer
 088A3B60	36	pointer
 088A3B84	8	code after a function's end
 088A3D68	32	pointer
@@ -4209,7 +4210,8 @@
 08A5A620	8	code after a function's end
 08A5A628	8	code after a function's end
 08A5A630	8	code after a function's end
-08A5AB58	528	code after a function's end
+08A5AB58	12	code after a function's end
+08A5AB64	516	pointer
 08A5B844	28	code after a function's end
 08A5B87C	28	code after a function's end
 08A5B898	24	pointer
@@ -4654,7 +4656,7 @@
 08A6C340	8	code after a function's end
 08A6C350	8	code after a function's end
 08A6C5D0	80	pointer
-08A6E3D0	1000	size
+08A6E5B0	520	code after a function's end
 08A6E7B8	444	code after a function's end
 08A6F4CC	12	code after a function's end
 08A701CC	36	code after a function's end
@@ -7054,7 +7056,8 @@
 08B2F170	12	pointer
 08B2F848	12	pointer
 08B30A6C	1304	size
-08B315F4	392	code after a function's end
+08B315F4	12	code after a function's end
+08B31600	380	tail jump
 08B3177C	360	size
 08B31984	12	pointer
 08B322C4	8	code after a function's end
@@ -9633,7 +9636,6 @@
 08BB8740	16	pointer
 08BB8750	8	pointer
 08BB8758	8	pointer
-08BB88F4	8	tail jump
 08BB88FC	16	size
 08BB8BC4	16	pointer
 08BB8BD4	16	pointer
@@ -11114,7 +11116,6 @@
 08BF95B0	64	tail jump
 08BF95F0	436	size
 08BF9BEC	72	code after a function's end
-08BF9ED4	104	tail jump
 08BF9F3C	112	size
 08BFABF4	16	pointer
 08BFAC04	16	pointer
@@ -12210,7 +12211,7 @@
 08C2199C	16	pointer
 08C219AC	24	pointer
 08C21C68	28	pointer
-08C21D48	2228	size
+08C221B0	1100	pointer
 08C225FC	144	pointer
 08C233C0	16	pointer
 08C233D0	656	pointer
