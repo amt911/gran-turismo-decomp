@@ -430,11 +430,13 @@ void func_08C70A50(Runtime &rt, AllegrexContext &ctx) {
             put8(rt, frame.at(0x1Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
             put(rt, frame.at(0x18u), word(rt, object + 0x78u));
             const u32 target = word(rt, table + 0x10u);
+            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
             answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x18u), object, selector, argument});
         } else {
             put8(rt, frame.at(0x0Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
             put(rt, frame.at(0x08u), word(rt, object + 0x78u));
             const u32 target = word(rt, table + 0x0Cu);
+            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
             answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x08u), object, selector, argument});
         }
         put(rt, frame.at(0x34u), ctx.gpr[3]);

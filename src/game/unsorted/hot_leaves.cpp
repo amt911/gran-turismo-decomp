@@ -26007,6 +26007,7 @@ void func_0883B848(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         release_string(rt, ctx, word(rt, frame.at(4u)));
     } else {
         const std::uint32_t other = held();
+        ctx.gpr[3] = word(rt, other);  // v1 = the vtable at the jalr: a slot that leaves v1 alone returns it
         id = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, other) + 80u), {other}, {});
     }
     ctx.gpr[2] = id.v0;
@@ -31039,6 +31040,7 @@ void func_08B0C5C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[3] = 0xFFFFFFFFu;
         return;
     }
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jr
     tail_call(ctx, method_of(rt, object, 136u), {object, a, b, high, low, high});
 }
 
@@ -32991,14 +32993,14 @@ void func_08ABDC6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store32(0x08CFFB28u, ctx.gpr[2]);
 }
 
-// func_08A969C8(this, holder *out): out = a bool value (func_08A97A6C): whether the signed byte +0x14 is
-// below 1.
+// func_08A969C8(this, holder *out): out = a bool value (func_08A97A6C): whether the byte +0x14 is
+// zero (sltiu 1 of the sign-extended byte).
 void func_08A969C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t out = ctx.gpr[5];
     const auto value = static_cast<std::int8_t>(rt.memory().load8(self + 20u));
     GuestFrame frame(ctx, 0x20u);
-    (void)call_guest(rt, ctx, 0x08A97A6Cu, {frame.at(0u), value < 1 ? 1u : 0u});
+    (void)call_guest(rt, ctx, 0x08A97A6Cu, {frame.at(0u), value == 0 ? 1u : 0u});
     if (out != frame.at(0u)) (void)call_guest(rt, ctx, kAssignSmart, {out, word(rt, frame.at(0u))});
     ctx.gpr[2] = call_guest(rt, ctx, kReleaseLocal, {frame.at(0u)});
 }

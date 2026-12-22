@@ -1249,7 +1249,7 @@ void func_08946130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         f0 = call_setf(rt, ctx, 0x0895549Cu, {self}, {}).f0;
         f0 = psp_mul(phase_step, f0);
         const float phase = float_at(rt, second_block + 0x724u);
-        const float period = bits_to_float(0x4C969680u);
+        const float period = bits_to_float(0x4C989680u);  // 8e7
         f0 = f0 + phase;
         put_float(rt, second_block + 0x724u, f0);
         if (period <= f0) {

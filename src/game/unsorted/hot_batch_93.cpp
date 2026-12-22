@@ -1043,7 +1043,7 @@ void func_08AD8094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             }
         } else if (signed_of(old) >= 0) {
             ctx.gpr[5] = i;  // the delay slot of the bltz
-            (void)call_set(rt, ctx, slot_of(rt, self, 0x28u), {self, i});
+            (void)call_set(rt, ctx, slot_of(rt, self, 0x28u), {self, i, fresh});  // a2 is still the new index
         }
         ++i;
         entry += 0x10u;
