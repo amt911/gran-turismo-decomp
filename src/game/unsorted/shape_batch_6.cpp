@@ -93,17 +93,17 @@ void func_08B2A3D0(Runtime &rt, AllegrexContext &ctx) {
 void func_08B2B8D0(Runtime &rt, AllegrexContext &ctx) {
     const u32 left = word(rt, ctx.gpr[4]);
     const u32 right = word(rt, ctx.gpr[5]);
-    const bool greater = left < right;
-    ctx.gpr[3] = greater ? 1u : 0u;
-    ctx.gpr[2] = left > right ? 0xFFFFFFFFu : (greater ? 1u : 0u);
+    const bool less = left < right;
+    ctx.gpr[3] = less ? 1u : 0u;
+    ctx.gpr[2] = less ? 0xFFFFFFFFu : (right < left ? 1u : 0u);
 }
 // func_08B2B8D0 with other constants:
 void func_08B2B8EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 left = word(rt, ctx.gpr[4]);
-    const u32 right = word(rt, ctx.gpr[5]);
-    const bool greater = left < right;
-    ctx.gpr[3] = greater ? 1u : 4u;
-    ctx.gpr[2] = left > right ? 0xFFFFFFFFu : (greater ? 1u : 4u);
+    const u32 left = word(rt, ctx.gpr[4] + 4u);
+    const u32 right = word(rt, ctx.gpr[5] + 4u);
+    const bool less = left < right;
+    ctx.gpr[3] = less ? 1u : 0u;
+    ctx.gpr[2] = less ? 0xFFFFFFFFu : (right < left ? 1u : 0u);
 }
 
 // Calls the optional callback at a1+0x12E0 with a2 as its second argument.

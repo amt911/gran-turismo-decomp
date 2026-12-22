@@ -98,14 +98,14 @@ void func_088CDF50(Runtime &rt, AllegrexContext &ctx) {
 // func_088CDF50 with other constants:
 void func_088CDFE0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    s32 value = -2;
+    s32 value = -1;
     if (object != 0u) value = static_cast<std::int8_t>(rt.memory().load8(object + 0x2u));
     ctx.gpr[3] = object;
     ctx.gpr[2] = static_cast<u32>(value);
 }
 void func_088CE1D0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    s32 value = -161;
+    s32 value = -1;
     if (object != 0u) value = static_cast<std::int8_t>(rt.memory().load8(object + 0xA1u));
     ctx.gpr[3] = object;
     ctx.gpr[2] = static_cast<u32>(value);

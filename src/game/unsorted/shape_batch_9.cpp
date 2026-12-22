@@ -727,7 +727,7 @@ void func_08889994(Runtime &rt, AllegrexContext &ctx) {
     const u32 index = word(rt, self + 0x48u);
     u32 count = 0u;
     if (static_cast<s32>(index) >= 0) {
-        const u32 bucket = self + index * 16u + 0x10u;
+        const u32 bucket = self + index * 12u + 0x10u;
         const u32 begin = word(rt, bucket + 0xCu);
         count = static_cast<u32>(static_cast<s32>(word(rt, bucket + 0x10u) - begin) >> 3);
     }

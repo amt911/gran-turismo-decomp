@@ -126,10 +126,10 @@ void func_089B3CE4(Runtime &rt, AllegrexContext &ctx) {
     }
     call(rt, ctx, 0x08A5B9ECu, {frame.at(12u), release_arg});
     const u32 temporary = word(rt, frame.at(8u));
-    const u32 head = temporary - 0x4u;
+    const u32 head = temporary - 0xCu;
     u32 last_arg = 0xFFFFFFFFu;
     if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 8u, 0xFFFFFFFFu});
+        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
         last_arg = frame.at(0u);
         if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
     }
@@ -151,10 +151,10 @@ void func_08A33FAC(Runtime &rt, AllegrexContext &ctx) {
     }
     call(rt, ctx, 0x08A5B9ECu, {frame.at(12u), release_arg});
     const u32 temporary = word(rt, frame.at(8u));
-    const u32 head = temporary - 0x4u;
+    const u32 head = temporary - 0xCu;
     u32 last_arg = 0xFFFFFFFFu;
     if (head != 0x08D74FD0u) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 8u, 0xFFFFFFFFu});
+        const u32 remaining = call(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
         last_arg = frame.at(0u);
         if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
     }
