@@ -171,12 +171,12 @@ def _ends_block(word: int) -> bool:
     return op == 0x02 or (op == 0 and word & 0x3F == 0x08) or (op == 0x04 and (word >> 16) & 0x3FF == 0)
 
 
-def _is_branch(word: int) -> bool:
+def is_branch(word: int) -> bool:
     op = word >> 26
     return op in (0x01, 0x04, 0x05, 0x06, 0x07, 0x14, 0x15, 0x16, 0x17) or (op == 0x11 and (word >> 21) & 31 == 8)
 
 
-def _is_likely(word: int) -> bool:
+def is_likely(word: int) -> bool:
     """A branch-likely: its delay slot runs only when the branch is taken."""
     op = word >> 26
     return (op in (0x14, 0x15, 0x16, 0x17) or (op == 0x01 and (word >> 16) & 31 in (0x02, 0x03, 0x12, 0x13))
@@ -224,11 +224,11 @@ def flow_sites(words: Sequence[int], address: int | None = None) -> dict[int, fr
         elif op == 0x02:                                        # j: inside the function, or a tail call
             if address is not None and 0 <= (_target(word) - address) // 4 < n:
                 reach((_target(word) - address) // 4, regs | written(i + 1))
-        elif _is_branch(word):
+        elif is_branch(word):
             taken = regs | written(i + 1)
             reach(i + 1 + _signed(word & 0xFFFF), taken)
             if not (op == 0x04 and (word >> 16) & 0x3FF == 0):  # b (beq zero, zero) never falls through
-                reach(i + 2, regs if _is_likely(word) else taken)
+                reach(i + 2, regs if is_likely(word) else taken)
         else:
             reach(i + 1, regs | written(i))
     return sites
