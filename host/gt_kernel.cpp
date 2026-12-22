@@ -2881,7 +2881,12 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         const std::uint32_t work = ctx.gpr[4];
         const auto count = static_cast<std::int32_t>(ctx.gpr[5]);
         if (lwmutex_try(rt, work, count)) { set_success(ctx); return; }
-        if (gt::kernel_isolated()) { gt::break_kernel_isolation(); return; }  // would queue and switch
+        if (gt::kernel_isolated()) {  // would queue and switch
+            static char text[96];
+            std::snprintf(text, sizeof text, "LwMutex contention, work 0x%08X ra=0x%08X", work, ctx.gpr[31]);
+            gt::break_kernel_isolation(text);
+            return;
+        }
         const psprecomp::AllegrexContext suspended = make_wait_context(ctx);
         g_lwmutex_waiters[work].push_back(LwMutexWaiter{thread_table.current_uid, suspended, count});
         rt.memory().store32(work + 12u, rt.memory().load32(work + 12u) + 1u);

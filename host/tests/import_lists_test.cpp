@@ -1,6 +1,7 @@
 // Invariants of the harness's import lists (host/import_lists.hpp): a replay-safe import is never also recorded, the
 // imports that block or always switch threads are on neither list, and the ones batch 103 added are where their
 // evidence put them. Plain executable, run by CTest.
+#include <string_view>
 #include "import_lists.hpp"
 
 #include <array>
@@ -89,6 +90,15 @@ int main() {
     check(scripted.at(0xCEADEB47u).arg_mask == 0x01u, "DelayThread compares its delay (a0)");
     check(scripted.at(0x42EC03ACu).read_count == 1u && scripted.at(0x42EC03ACu).reads[0].pointer_reg == 1u, "sceIoWrite reads the buffer in a1");
     check(scripted.at(0x6A638D83u).write.present, "sceIoRead writes the buffer in a1");
+    // The wider table (2026-12-22): the argument registers each import reads, from its public signature.
+    check(scripted.contains(0x36AA6E91u) && scripted.at(0x36AA6E91u).arg_mask == 0x03u, "sceImposeSetLanguageMode compares language and button");
+    check(scripted.contains(0x8BEA2B3Eu) && scripted.at(0x8BEA2B3Eu).arg_mask == 0x1Fu, "sceNetAdhocPtpRecv compares its five arguments");
+    check(scripted.contains(0xD8C5F121u) && scripted.at(0xD8C5F121u).arg_mask == 0x7Fu, "sceMpegCreate compares its seven arguments");
+    check(scripted.contains(0xB29DDF9Cu) && scripted.at(0xB29DDF9Cu).read_count == 1u &&
+              scripted.at(0xB29DDF9Cu).reads[0].kind == gt::ReadLength::CString, "sceIoDopen compares the path's bytes");
+    check(scripted.contains(0x5EC81C55u) && scripted.at(0x5EC81C55u).arg_mask == 0x07u, "sceAudioChReserve compares its three arguments");
+    check(scripted.contains(0xA2BBA8BEu) && scripted.at(0xA2BBA8BEu).arg_mask == 0x0Fu, "sceAtracGetSoundSample compares its four arguments");
+    check(!scripted.contains(0x05572A5Fu) && !scripted.contains(0x809CE29Bu), "an import that never returns is not scripted");
     // A NID on a second list is the failure the disjointness check above must catch: prove the check can see it.
     check(recordable.contains(0x4E3A1105u) && !scripted.contains(0x4E3A1105u), "WaitSema stays recordable, not scripted");
 
@@ -97,6 +107,16 @@ int main() {
         check(fallback.reason != nullptr && fallback.import.arg_mask == recordable.at(nid), "the fallback compares the arguments the record does");
     }
     check(gt::scripted_fallback_nids().contains(0x3F53E640u), "sceKernelSignalSema scripts itself when it would wake or preempt");
+    check(gt::scripted_fallback_nids().contains(0xF475845Du), "sceKernelStartThread scripts itself when it would preempt");
+    if (const auto it = gt::scripted_fallback_nids().find(0xF475845Du); it != gt::scripted_fallback_nids().end()) {
+        check(std::string_view(it->second.reason) == "start would preempt", "the reason is the kernel's text for a refused start");
+        check(it->second.import.arg_mask == 0x07u && it->second.import.read_count == 1u &&
+                  it->second.import.reads[0].pointer_reg == 2u && it->second.import.reads[0].length_reg == 1u,
+              "a refused start compares uid, size and pointer, and the argument block's bytes");
+    }
+    for (const std::uint32_t sleep : {0x9ACE131Eu, 0x82826F70u})
+        check(gt::scripted_fallback_nids().contains(sleep), "sceKernelSleepThread(CB) scripts itself when nobody has woken the thread");
+    check(gt::scripted_fallback_nids().contains(0xD59EAD2Fu), "sceKernelWakeupThread scripts itself when it would preempt");
     check(gt::scripted_fallback_nids().contains(0x4E3A1105u), "sceKernelWaitSema scripts itself when it would block");
 
     if (failures != 0) return 1;
