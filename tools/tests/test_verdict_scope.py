@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 from tools.verdict_scope import needs_synthetic
 
 RENDERER_PATCH = "--- a/lcs/host/ge_renderer.cpp\n+++ b/lcs/host/ge_renderer.cpp\n@@ -1 +1 @@\n"
@@ -28,6 +31,23 @@ def test_docs_mods_routes_and_renderer_skip_it():
                                 "tools/mod_pedals_check.py", "tools/tests/test_mod_pedals_check.py",
                                 "host/mod_store.cpp", "host/tests/mod_store_test.cpp", "host/ge_trace.cpp",
                                 "tools/patches/lcs-recomp/0063-ge-stencil.patch"], read)
+
+
+READING_TOOLS = ["disasm", "call_audit"]
+
+
+def test_the_disassembler_and_the_call_audit_skip_it():
+    # PR 1597 changed only these two, and its verdict compared every function in all eleven scenes until they timed out.
+    assert not needs_synthetic([f"tools/{name}.py" for name in READING_TOOLS]
+                               + [f"tools/tests/test_{name}.py" for name in READING_TOOLS], read)
+
+
+def test_nothing_the_build_or_the_gate_runs_imports_them():
+    # The reason they may skip it. If this fails, take the module out of verdict_scope.SKIP.
+    code = "import sys, tools.extract, tools.recomp, tools.decomp_gate, tools.savedata; print(*sys.modules)"
+    loaded = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.split()
+    assert "tools.decomp_gate" in loaded
+    assert not {f"tools.{name}" for name in READING_TOOLS} & set(loaded)
 
 
 def test_empty_diff_skips():

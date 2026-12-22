@@ -24,7 +24,9 @@ from pathlib import Path
 SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fuzzed.txt",
         "config/scripted.txt", "tools/mod_*",
         "tools/mods_together_*", "tools/tests/test_mod*",
-        "tools/tests/test_verdict_scope.py", "tools/verdict_scope.py", "host/mod_*", "host/mini_json*", "host/pad_menu*",
+        "tools/tests/test_verdict_scope.py", "tools/verdict_scope.py",
+        "tools/disasm.py", "tools/call_audit.py",  # reading aids: neither the build nor the gate imports them (tested)
+        "tools/tests/test_disasm.py", "tools/tests/test_call_audit.py", "host/mod_*", "host/mini_json*", "host/pad_menu*",
         "host/play_backends.cpp", "host/ge_*", "host/frame_dump*", "host/dump_bucket*", "host/tests/*"]
 PATCH_SKIP = ["lcs/host/ge_*", "lcs/host/vulkan/*", "lcs/host/display*", "lcs/host/lcs_*"]
 PATCH = re.compile(r"^tools/patches/lcs-recomp/[^/]+\.patch$")
