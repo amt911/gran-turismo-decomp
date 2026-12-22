@@ -121,7 +121,8 @@ void func_0886D3AC(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     const u32 made = call(rt, ctx, 0x08930170u, {value});
-    call(rt, ctx, 0x08930EBCu, {made, 0u, frame.at(8u), frame.at(0xCu)});
+    const u32 made_high = ctx.gpr[3];     // v1: the second word of 0x08930170's answer, kept in s3
+    call(rt, ctx, 0x08930EBCu, {made, made_high, frame.at(8u), frame.at(0xCu)});
     if (signed_of(word(rt, frame.at(0xCu))) < 0) {
         const u32 second_code = word(rt, frame.at(8u));   // the `bltzl` delay slot
         if (signed_of(second_code) < 0) {
@@ -134,7 +135,7 @@ void func_0886D3AC(Runtime &rt, AllegrexContext &ctx) {
         const u32 answer = call(rt, ctx, 0x0892C8B8u, {word(rt, frame.at(0xCu))});
         call(rt, ctx, 0x0886C44Cu, {writer, 0x08C9F764u, answer});
     }
-    call(rt, ctx, 0x089311ECu, {made, 0u, frame.at(0x18u), 0x100u});
+    call(rt, ctx, 0x089311ECu, {made, made_high, frame.at(0x18u), 0x100u});
     ctx.gpr[2] = call(rt, ctx, 0x0886C44Cu, {writer, 0x08C9F774u, frame.at(0x18u)});
 }
 

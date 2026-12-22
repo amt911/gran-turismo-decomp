@@ -180,7 +180,7 @@ void func_0883EB00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             if (element == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
             const u32 vtable = word(rt, element);
             const u32 out = call_set(rt, ctx, word(rt, vtable + 0x50u), {element});
-            call_set(rt, ctx, 0x0892FFE0u, {out, vtable, frame.at(0xCu), 0x80u});
+            call_set(rt, ctx, 0x0892FFE0u, {out, ctx.gpr[3], frame.at(0xCu), 0x80u});
             call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), frame.at(0xCu), frame.at(0x1u)});
             call_set(rt, ctx, 0x08A6D2D4u, {frame.at(0x8u), frame.at(0x4u)});
             const u32 extra = word(rt, frame.at(0x8u));
