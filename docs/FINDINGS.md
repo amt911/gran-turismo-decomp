@@ -4457,6 +4457,9 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   original (`objdump`) showed every `addss` keeps its first operand, so the difference came from the products: the original keeps `fs`, the
   weight, and plain `a * b` in the draft kept the value's NaN. `mul_keeping_nan` keeps it.
 - So look before filing a payload mismatch under noise: the same bytes in every scene mean a rule, not chance.
+- The other way round exists too: `0894A520` (a sum of products; dirt, 1 of 7 cases, both results NaN) differs because the compiler turned the *baseline's*
+  `f20 + f0` into `addss f20, f0`, which keeps the product's NaN. Writing the FPU's order in the C changes nothing there. Read the compiled baseline
+  before "fixing" a payload.
 
 ## A caller of setjmp cannot be decompiled either, and only `--decomp on` says so (2026-12-22)
 - With every function decompiled the game stopped before the main menu: "fiber return address reached with no suspended fiber" (exit 3) or a pad
