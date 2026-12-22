@@ -148,7 +148,7 @@ void func_08C426A0(Runtime &rt, AllegrexContext &ctx) {
             const u32 table = at + 2u;
             put(rt, cell, table + count * 12u);
             bool taken = (word(rt, context + 0x28u) & 1u) != 0u;
-            if (!taken) taken = cg(rt, ctx, 0x08B543B4u, {}).v0 != 0u;
+            if (!taken) taken = cg(rt, ctx, 0x08B543B4u, {count, table}).v0 != 0u;
             const u32 p = word(rt, cell);
             if (taken) {
                 put(rt, cell, p + 2u);

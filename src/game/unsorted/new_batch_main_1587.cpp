@@ -111,7 +111,7 @@ void func_089CF190(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     const s32 pending = static_cast<s32>(word(rt, self + 0x1A0u));
     if (pending >= 0 && word(rt, self + 0x198u) != static_cast<u32>(pending)) {
-        if (call(rt, ctx, 0x089CF134u, {self}) != 0u) {
+        if (call(rt, ctx, 0x089CF134u, {self, static_cast<u32>(pending)}) != 0u) {
             call(rt, ctx, 0x089CE6F0u, {self, word(rt, self + 0x1A0u), 0u});
         }
         const u32 value = call(rt, ctx, 0x089CCA54u, {self});
@@ -250,7 +250,7 @@ void func_08B41FAC(Runtime &rt, AllegrexContext &ctx) {
         record = word(rt, current);
         const u32 field = record + 0x12u;
         if (call(rt, ctx, 0x08B3F9E0u, {field, key}) != 0u) break;
-        if (call(rt, ctx, 0x08B3F980u, {field}) != 0u) break;
+        if (call(rt, ctx, 0x08B3F980u, {field, key}) != 0u) break;
         current = word(rt, current + 8u);
         if (current == 0u) {
             ctx.gpr[2] = 0u;

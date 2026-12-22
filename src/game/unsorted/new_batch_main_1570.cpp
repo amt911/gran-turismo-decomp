@@ -66,13 +66,14 @@ void func_08AE0DF8(Runtime &rt, AllegrexContext &ctx) {
 void func_08AF9E30(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 object = ctx.gpr[4];
+    const u32 key = ctx.gpr[5];
     const u32 table = word(rt, object + 0x54u);
     if (table == 0u) {
         ctx.gpr[2] = 0u;
         return;
     }
     const u32 slot = table + (static_cast<u32>(rt.memory().load16(object + 0x2Au)) << 2);
-    const u32 found = call(rt, ctx, 0x08C42530u, {table, slot});
+    const u32 found = call(rt, ctx, 0x08C42530u, {table, slot, key});
     ctx.gpr[2] = found == slot ? 0u : word(rt, found);
 }
 
