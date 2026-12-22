@@ -175,7 +175,7 @@ void func_0882DE9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (node == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
     const u32 chosen = call_set(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
     const u32 made = call_set(rt, ctx, 0x088D76ECu, {target, chosen});
-    call_set(rt, ctx, 0x08A85B1Cu, {temporary, made});
+    call_set(rt, ctx, 0x08A85B1Cu, {temporary, 0u});
     if (object != temporary) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, temporary)});
     call_set(rt, ctx, 0x08A5B9ECu, {temporary});
 }

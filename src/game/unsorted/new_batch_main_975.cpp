@@ -418,21 +418,20 @@ void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
         put(rt, third, 0u);
         if (block == 0u) continue;
         const u32 elements = word(rt, second);
+        if (elements == 0u) continue;  // the slot's other block stays
         u32 begin = elements;
-        if (elements != 0u) {
-            const u32 end = elements + (word(rt, elements - 4u) << 5);
-            if (elements != end) {
-                u32 element = end - 0x20u;
-                for (;;) {
-                    const u32 destroyed = element;
-                    call_indirect(rt, ctx, word(rt, word(rt, element)), {element});
-                    begin = word(rt, second);
-                    if (begin == destroyed) break;
-                    element -= 0x20u;
-                }
+        const u32 end = elements + (word(rt, elements - 4u) << 5);
+        if (elements != end) {
+            u32 element = end - 0x20u;
+            for (;;) {
+                const u32 destroyed = element;
+                call_indirect(rt, ctx, word(rt, word(rt, element)), {element});
+                begin = word(rt, second);
+                if (begin == destroyed) break;
+                element -= 0x20u;
             }
-            call(rt, ctx, 0x08B61FC0u, {begin - 4u});
         }
+        call(rt, ctx, 0x08B61FC0u, {begin - 4u});
         if (word(rt, first) != 0u) call(rt, ctx, 0x08B61FC0u, {word(rt, first)});
         put(rt, second, 0u);
         put(rt, first, 0u);

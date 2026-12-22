@@ -169,8 +169,8 @@ void func_08A21054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08CACA54 / 0x08A31AC8, 0x08CACA58 / 0x08A31B0C, 0x08CACA68 / 0x08A31B0C and 0x08CACA78 / 0x08A31AC8.
 void func_08A31B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x24u}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
     const u32 text = frame.at(0x4u);
     ctx.gpr[18] = object;
     ctx.gpr[16] = text;
@@ -248,8 +248,8 @@ void func_08B402E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x08CF6FC0 / 0x08A927B8, 0x08CF6F9C / 0x08A92850, 0x08CF6FE0 / 0x08A928E8 and 0x08CF6F34 / 0x08A928E8.
 void func_08A92DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
     const u32 text = frame.at(0x4u);
     ctx.gpr[18] = object;
     ctx.gpr[16] = text;
@@ -285,8 +285,8 @@ void func_08A6B2BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x08A64198), 0x08B8D51C(object, 0x08CB0344, 0x08A61E58, 0), 0x08B87108(object, 0x08CB0350, 0x08A64198) and 0x08B87108(object, 0x08CB0358, 0x08A642C8).
 void func_08A62010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
     const u32 text = frame.at(0x4u);
     ctx.gpr[18] = object;
     ctx.gpr[16] = text;
@@ -321,8 +321,8 @@ void func_08A62010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08AB44C0), 0x08B8A004(object, 0x08CF6F34, 0x08AB44C0), 0x08B87108(object, 0x08CB3DB8, 0x08AB43B4) and 0x08B8D51C(object, 0x08CB3DC0, 0x08AB4000, 0).
 void func_08AB4248(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
     const u32 text = frame.at(0x4u);
     ctx.gpr[18] = object;
     ctx.gpr[16] = text;

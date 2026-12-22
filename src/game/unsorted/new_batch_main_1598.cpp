@@ -391,7 +391,7 @@ void func_08BA6470(Runtime &rt, AllegrexContext &ctx) {
             limit = rt.memory().load16(table + 0x10u);
         }
         if (index >= limit) break;
-        if (call(rt, ctx, 0x08884D6Cu, {node, arg2, 0u, index}) != 0u) {
+        if (call(rt, ctx, 0x08884D6Cu, {node, index}) != 0u) {
             call(rt, ctx, 0x08AFA208u, {word(rt, self + 0x10u), arg2, 0u, index, word(rt, self + 0x14u)});
             node = word(rt, self + 8u);
         }

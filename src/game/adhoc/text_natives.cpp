@@ -188,6 +188,7 @@ void MMisc_GetMoneyString(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     const std::uint32_t argv = ctx.gpr[6];
     if (argc <= 0) return;
     const std::uint32_t amount = rt.memory().load32(argv);
+    ctx.gpr[3] = rt.memory().load32(amount);  // v1 = the vtable at the jalr: the high word of a slot that leaves v1 alone
     const GuestResult value = call_guest(rt, ctx, virtual_function(rt, amount, kToLongSlot), {amount}, {});
     GuestFrame frame(ctx, 0x50u);
     (void)call_guest(rt, ctx, kMoneyString, {value.v0, value.v1, frame.at(0u), 0x40u});

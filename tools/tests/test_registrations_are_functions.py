@@ -1,8 +1,7 @@
 """Every active registration names a function start of the recompiled table (spec 2026-11-19-synthetic-pointer-graphs-design.md, item 6):
 a registration for an address the recomp has no function at is "not installed" in every gate run and sits silently.
 
-The four Adhoc script natives below are entry points inside larger functions of recomp/analysis/functions.tsv (splat's table); they are
-registered from src/game/adhoc and install fine, so they are allowed with their reason."""
+An address that is an entry inside a larger function needs its reason in ALLOWED."""
 
 from pathlib import Path
 
@@ -13,12 +12,7 @@ from tools.progress import LOAD_BASE, decompiled_functions, load_functions
 ROOT = Path(__file__).resolve().parents[2]
 FUNCTIONS = ROOT / "recomp" / "analysis" / "functions.tsv"
 
-ALLOWED = {
-    0x089A3F54: "MRootWindow_getFocusedWidget: Adhoc script native, an entry 0x624 bytes into the function at 0x089A3930",
-    0x08A20414: "Adhoc script native, an entry 0xB4 bytes into the function at 0x08A20360",
-    0x08A29540: "MSystemCondition_IsExitGame: Adhoc script native, an entry 0x138 bytes into the function at 0x08A29408",
-    0x08A29730: "MSystemConfiguration_SetTemporalAntialias: Adhoc script native, an entry 0xA8 bytes into the function at 0x08A29688",
-}
+ALLOWED: dict[int, str] = {}  # address -> the reason; config/function_list.txt (tools.function_list) has the starts Ghidra missed
 
 
 @pytest.mark.skipif(not FUNCTIONS.exists(), reason="needs the recompiled function table (recomp/analysis/functions.tsv)")

@@ -114,7 +114,7 @@ void release_shared_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
             call_virtual(rt, ctx, word(rt, word(rt, shared) + 8u), {shared});
             const u32 weak = word(rt, shared + 8u);
             put(rt, shared + 8u, weak - 1u);
-            if (weak == 1u) call_virtual(rt, ctx, word(rt, word(rt, shared) + offset), {shared});
+            if (weak == 1u) call_virtual(rt, ctx, word(rt, word(rt, shared) + 0xCu), {shared});
         }
     }
     ctx.gpr[2] = last;
@@ -1530,7 +1530,8 @@ void func_08B23DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         G[4] = lock;
         call_here(rt, ctx, 0x08B344E0u);
         u32 result = 0u;
-        if (word(rt, self + 0x38u) != 0u) {
+        G[5] = word(rt, self + 0x38u);  // a1 of 0x08B23FA0 below
+        if (G[5] != 0u) {
             const u32 limit = word(rt, self + 0x44u);
             if (static_cast<s32>(limit) < static_cast<s32>(bound) || (limit == bound && word(rt, self + 0x40u) < count)) {
                 G[4] = argument;

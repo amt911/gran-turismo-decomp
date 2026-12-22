@@ -726,7 +726,7 @@ void func_0880B41C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             return;
         }
     }
-    ctx.gpr[2] = 0x000A0000u;
+    ctx.gpr[2] = 0x08D70000u;
     put(rt, self + 0xECu, global);
 }
 // 0x0881AA94 (leaf, no frame): scans the table at a1 (4-byte entries: halfword key, byte at +2; a zero key ends it, at most 100
@@ -1037,6 +1037,7 @@ void func_08892474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[4] = word(rt, self + 0xCu);
     ctx.gpr[5] = word(rt, self + 0x20u);
+    ctx.gpr[6] = 0u;  // 0x088F8A84 stores this byte
     call_here(rt, ctx, 0x088F8A84u);
     ctx.gpr[4] = word(rt, self + 0xCu);
     ctx.gpr[5] = word(rt, self + 0x20u);
@@ -2137,8 +2138,8 @@ void func_08BF9FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         do {
             const u32 step = word(rt, frame.at(0x10u));
             const u32 middle = position + (step << 3);
+            ctx.gpr[4] = position;  // this run's start
             position += ctx.gpr[19];
-            ctx.gpr[4] = position;
             ctx.gpr[5] = middle;
             ctx.gpr[6] = middle;
             ctx.gpr[7] = position;

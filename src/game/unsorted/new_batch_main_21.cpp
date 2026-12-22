@@ -430,11 +430,13 @@ void func_08C70A50(Runtime &rt, AllegrexContext &ctx) {
             put8(rt, frame.at(0x1Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
             put(rt, frame.at(0x18u), word(rt, object + 0x78u));
             const u32 target = word(rt, table + 0x10u);
+            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
             answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x18u), object, selector, argument});
         } else {
             put8(rt, frame.at(0x0Cu), word(rt, object + 0x78u) < 1u ? 1u : 0u);
             put(rt, frame.at(0x08u), word(rt, object + 0x78u));
             const u32 target = word(rt, table + 0x0Cu);
+            ctx.gpr[3] = word(rt, object + 0x78u);  // v1 at the jalr, read back as the flag if the slot leaves it
             answer = call_virtual(rt, ctx, target, target, {holder, frame.at(0x08u), object, selector, argument});
         }
         put(rt, frame.at(0x34u), ctx.gpr[3]);
@@ -600,7 +602,7 @@ void func_08BF95F0(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4];
     const u32 middle = ctx.gpr[5];
     const u32 last = ctx.gpr[6];
-    if (middle == first) return;
+    if (middle == first || middle == last) return;  // nothing to rotate
     u32 tail_target = 0u;
     {
         const s32 total = sar(static_cast<s32>(last - first), 3);
@@ -1357,7 +1359,7 @@ void func_08C56DDC(Runtime &rt, AllegrexContext &ctx) {
         u32 pushed;
         if (current < word(rt, sink + 0x18u)) {
             put8(rt, current, byte);
-            put(rt, sink + 0x14u, current + 1u);
+            put(rt, sink + 0x14u, word(rt, sink + 0x14u) + 1u);  // reloaded after the store
             pushed = byte;
         } else {
             const u32 target = word(rt, word(rt, sink) + 0x34u);
@@ -1369,16 +1371,25 @@ void func_08C56DDC(Runtime &rt, AllegrexContext &ctx) {
             break;
         }
         put(rt, self + 4u, word(rt, self + 4u) + 1u);
+        // std::streambuf::snextc: the current character is consumed, then the one after it is peeked.
         const u32 at = word(rt, reader + 8u);
         if (at < word(rt, reader + 0xCu)) {
             character = rt.memory().load8(at);
             put(rt, reader + 8u, at + 1u);
-            byte_argument = signed_of_byte(character);
         } else {
             const u32 target = word(rt, word(rt, reader) + 0x28u);
             character = call_virtual(rt, ctx, target, target, {reader});
-            byte_argument = -1;
         }
+        if (character != 0xFFFFFFFFu) {
+            const u32 next = word(rt, reader + 8u);
+            if (next < word(rt, reader + 0xCu)) {
+                character = rt.memory().load8(next);
+            } else {
+                const u32 target = word(rt, word(rt, reader) + 0x24u);
+                character = call_virtual(rt, ctx, target, target, {reader});
+            }
+        }
+        byte_argument = signed_of_byte(character);
         if (character == 0xFFFFFFFFu) {
             flags = 2u;
             break;
@@ -1903,7 +1914,7 @@ void func_08C454D0(Runtime &rt, AllegrexContext &ctx) {
 // (08B71328 when the byte is negative), a byte, a halfword, a word, a word pair, or a byte again. v0 = 1 when
 // something was stored, 0 when no type matched.
 void func_08C4D2E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
+    GuestFrame frame(ctx, 0x20u);
     SavedRegs saved(ctx);
     const u32 self = ctx.gpr[4];
     const u32 value = ctx.gpr[5] & 0xFFu;

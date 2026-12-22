@@ -690,7 +690,7 @@ void func_089B1D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             ctx.gpr[21] = result;
             ctx.gpr[19] = temp;
             ctx.gpr[17] = 0u;
-            ctx.gpr[22] = 0x004A0000u;
+            ctx.gpr[22] = 0x08CA0000u;
             do {
                 const u32 slot = word(rt, begin_slot) + (i << 2u);
                 ctx.gpr[18] = slot;
@@ -914,7 +914,7 @@ void func_08A4C9A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         return signed_byte(rt, data + index);
     };
-    ctx.gpr[20] = 0x000A0000u;
+    ctx.gpr[20] = 0x08D70000u;
     if (static_cast<s32>(count) >= 2) {
         const u32 first = stream(pair + 0x0u);
         ctx.gpr[20] = text_a;
@@ -944,7 +944,7 @@ void func_08A4C9A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             ctx.gpr[17] = flags;
         }
         const u32 second = stream(pair + 0x4u);
-        ctx.gpr[20] = 0x000A0000u;
+        ctx.gpr[20] = 0x08D70000u;
         ctx.gpr[19] = empty;
         call_set(rt, ctx, word(rt, word(rt, second) + 0xCu), {text_b, second});
         call_set(rt, ctx, 0x08ACC8D8u, {state, flags, word(rt, text_b)});
@@ -1208,19 +1208,19 @@ void func_08ADC764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 extra_b = ctx.gpr[7];
     const u32 extra_c = ctx.gpr[8];
     GuestFrame frame(ctx, 0x50u);
+    const u32 fp = frame.at(0u);  // the locals stay on the fixed frame when the table lowers sp
     SavedRegisters saved(rt, ctx, frame, {{30u, 0x40u}, {31u, 0x44u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    put(rt, frame.at(0x0u), out);
+    put(rt, fp, out);
     call_set(rt, ctx, 0x08AEB808u, {});
-    const u32 table_bytes = ((word(rt, 0x08D40630u) << 2) + 0xFu) & ~0xFu;
-    ctx.gpr[29] -= table_bytes;
+    ctx.gpr[29] -= ((word(rt, 0x08D40630u) << 2) + 0xFu) & ~0xFu;  // one pointer per entry, on the stack
     const u32 table = ctx.gpr[29];
     const s32 count = static_cast<s32>(call_set(rt, ctx, 0x08ADB39Cu, {table}));
     call_set(rt, ctx, 0x08AEB82Cu, {});
     for (s32 index = 0; index < count; ++index) {
         const u32 record = word(rt, table + 4u * static_cast<u32>(index));
         if (call_set(rt, ctx, 0x08ADC4E0u, {word(rt, record + 0x8u), key, extra_a, extra_b, extra_c}) == 0u) continue;
-        const u32 result_slot = word(rt, frame.at(0x0u));
-        if (result_slot != 0u) put(rt, word(rt, frame.at(0x0u)), word(rt, record + 0x8u));
+        const u32 result_slot = word(rt, fp);
+        if (result_slot != 0u) put(rt, result_slot, word(rt, record + 0x8u));
         ctx.gpr[2] = 1u;
         return;
     }

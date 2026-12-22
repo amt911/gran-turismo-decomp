@@ -79,11 +79,12 @@ u32 number_cache(Runtime &rt, AllegrexContext &ctx, u32 locale_at, u32 index, u3
 }
 
 // Lazy widening table of the character facet: 256 bytes at facet+0x1D, state byte at facet+0x1C (1 = identity, 2 = not).
-void build_widen_table(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 facet) {
-    const u32 table = frame.at(0x20u);
+// `fp` is the frame base: sp is already lowered for the dynamic buffers when this runs.
+void build_widen_table(Runtime &rt, AllegrexContext &ctx, u32 fp, u32 facet) {
+    const u32 table = fp + 0x20u;
     for (u32 i = 0u; i != 0x100u; ++i) put8(rt, table + i, i);
     const u32 widened = facet + 0x1Du;
-    (void)call_slot(rt, ctx, facet, 0x1Cu, {facet, table, frame.at(0x120u), widened});
+    (void)call_slot(rt, ctx, facet, 0x1Cu, {facet, table, fp + 0x120u, widened});
     put8(rt, facet + 0x1Cu, 1u);
     if (call_full(rt, ctx, 0x08B36170u, {table, widened, 0x100u}) != 0u) put8(rt, facet + 0x1Cu, 2u);
 }
@@ -140,7 +141,7 @@ void format_float(Runtime &rt, AllegrexContext &ctx, u32 convert) {
     if (state == 1u) {
         (void)call_full(rt, ctx, 0x08B79A88u, {wide, narrow, narrow_end - narrow});
     } else {
-        if (state == 0u) build_widen_table(rt, ctx, frame, facet);
+        if (state == 0u) build_widen_table(rt, ctx, fp, facet);
         (void)call_slot(rt, ctx, facet, 0x1Cu, {facet, narrow, narrow_end, wide});
     }
 
@@ -148,7 +149,7 @@ void format_float(Runtime &rt, AllegrexContext &ctx, u32 convert) {
     if (byte_at(rt, facet + 0x1Cu) != 0u) {
         dot = byte_at(rt, facet + 0x4Bu);
     } else {
-        build_widen_table(rt, ctx, frame, facet);
+        build_widen_table(rt, ctx, fp, facet);
         dot = call_slot(rt, ctx, facet, 0x18u, {facet, 0x2Eu});
     }
     const u32 dot_length = word(rt, fp + 4u);

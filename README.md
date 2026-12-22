@@ -14,12 +14,15 @@ compilers are not public).
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
-> - **🧩 Decompilation:** 22,839 of 22,902 functions (100 %) are already readable C/C++ (by hand or from a
+> - **🧩 Decompilation:** 22,843 of 35,954 functions (63.5 %; 88.4 % of the bytes) are already readable C/C++ (by hand or from a
 >   template), checked against the original with the differential harness: each one leaves the same output and
 >   the same memory as the recompiled original on the test routes (race, dealer, garage, options, Trial
->   Mountain…) or, where no route reaches it, on synthetic cases. 1,534 functions have their real name, each
+>   Mountain…) or, where no route reaches it, on synthetic cases. 1,679 functions have their real name, each
 >   with its evidence in `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
+>   **The total grew from 22,902 to 35,954 on 2026-12-22**: the list came from Ghidra, which had left out about 13,000
+>   functions (10 % of the code), most of them two to four instructions long and only reachable through virtual tables.
+>   `config/function_list.txt` completes it (`tools.function_list`). Percentages given before that date are too high.
 >   Structured rewrites of the register-level functions: 6196 of ~1,990.
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
@@ -31,9 +34,9 @@ compilers are not public).
 
 <!-- progress:start -->
 ```text
-FUNCTIONS   ████████████████████████████████████████  99.72 %  22839 / 22902
-BYTES       ███████████████████████████████████████░  98.69 %  4117908 / 4172636
-NAMED       ███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   6.70 %  1534 / 22902
+FUNCTIONS   █████████████████████████░░░░░░░░░░░░░░░  63.53 %  22843 / 35954
+BYTES       ███████████████████████████████████░░░░░  88.42 %  4137792 / 4679600
+NAMED       ██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   4.67 %  1679 / 35954
 ```
 <!-- progress:end -->
 

@@ -377,18 +377,14 @@ void func_08BA82A8(Runtime &rt, AllegrexContext &ctx) { insert_vector(rt, ctx, k
 // frame is released (0x089D6684). Full: max(size, 1) * 2 elements (0x08B5ADDC(0x08CA85BC) beyond 0x3FFFFFF,
 // 0x08A5BC20 allocates), 0x08BE8588 / 0x08BE5988 rebuild the vector, the old block is freed (0x08A5BC54) and begin / end /
 // capacity are updated with block + capacity. v0 is the last call's result (block + capacity on the full path).
-// 0x08A930E8 (self, a1, container, list): first 0x08A7F3D0(self) runs. When *list is not list itself, a temporary string is
-// built from the global 0x08CB1FD0 (0x08B85EB8) and compared with the node's key (word(node + 8), 0x08B36170 over the
-// shorter length; a non-zero difference, or the length difference when the bytes match, returns) and the temporary rep is
-// released (0x08B60804 / 0x08B8542C); when it is list, self->+0x38 who must exist and have word(+4) set. The insert then
-// searches the container (0x08A6972C(key, 0x08CF6F08) into frame + 0x20, 0x08BFE7D0(container, key)): at the end slot or
-// with key < word(found + 0x10) a new value is built from 0x08A5D438 / 0x08A6972C / 0x08A5D424 and inserted by
-// 0x08BFEBAC(container, found, value), then the temporaries go (0x08A5B9EC / 0x08A69D68); otherwise the found node is the
-// slot. The slot's key value is 0x08A924F0 / 0x08A91A38 (assign 0x08A5BAD8 unless the slot is the temporary), the node's
-// 0x08B5C094 runs, its block is released (0x08B60804 / 0x08B8542C) and 0x08A5BC54(node, 0xC, 4) trims it; then the virtual
-// slot 0x11C of word(self + 0x38) runs with (self + 0x38, a1, container, list), a string is built at frame + 0x10 from
-// 0x08CB1FD0 and a 12-byte object (0x08A5BC20, 0x08B88F44 at +8, 0x08B5C078(obj, *list)) is stored, then that string is
-// released. v0 is the last call's result.
+// 0x08A930E8 (self, a1, container, list): first 0x08A7F3D0(self) runs; nothing more happens unless word(self + 0x38)
+// (the holder) exists with word(+4) set. With an empty list (*list == list) the insert path runs: the container is
+// searched (0x08A6972C(key, 0x08CF6F08) into frame + 0x20, 0x08BFE7D0(container, key)); at the end slot or with
+// key < word(found + 0x10) a new value is built (0x08A5D438 / 0x08A6972C / 0x08A5D424) and inserted by 0x08BFEBAC, and
+// the holder is assigned to the slot's value (0x08A924F0 / 0x08A91A38 / 0x08A5BAD8). Otherwise the first node's string
+// (node + 8) is compared with 0x08CB1FD0 and, only when they are equal, the node is unlinked (0x08B5C094), destroyed
+// and freed (0x08A5BC54), the holder's virtual +0x11C runs with (holder, a1, container, list) and a new node with the
+// same string is linked back (0x08A5BC20, 0x08B88F44, 0x08B5C078(node, *list)).
 void func_08A930E8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 first = ctx.gpr[5];
@@ -396,80 +392,81 @@ void func_08A930E8(Runtime &rt, AllegrexContext &ctx) {
     const u32 list = ctx.gpr[7];
     GuestFrame frame(ctx, 0x70u);
     call_set(rt, ctx, 0x08A7F3D0u, {self, first, container, list});
-    const u32 node = word(rt, list);
-    if (node != list) {
-        const u32 temporary = frame.at(8u);
-        call_set(rt, ctx, 0x08B85EB8u, {temporary, 0x08CB1FD0u, frame.at(3u)});
-        const u32 text = word(rt, temporary);
-        const u32 node_text = word(rt, node + 8u);
-        const u32 node_length = word(rt, node_text - 0xCu);
-        const u32 text_length = word(rt, text - 0xCu);
-        put(rt, frame.at(0x24u), node_length);
-        put(rt, frame.at(0x28u), text_length);
-        const u32 shorter = text_length < node_length ? frame.at(0x28u) : frame.at(0x24u);
-        const u32 length_difference = node_length - text_length;
-        const u32 compare = call_set(rt, ctx, 0x08B36170u,
-                                        {node_text, text, word(rt, shorter), shorter, ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-        const u32 difference = compare != 0u ? compare : length_difference;
+    const auto holder_ready = [&]() {
+        const u32 holder = word(rt, self + 0x38u);
+        if (holder != 0u && word(rt, holder + 4u) != 0u) return true;
+        ctx.gpr[2] = 0u;
+        return false;
+    };
+    // Drops one reference of the string at `text`; `scratch` is the allocator byte the original hands to the free.
+    const auto release = [&](u32 text, u32 scratch) {
         const u32 rep = text - 0xCu;
-        if (rep != 0x08D74FD0u) {
-            const u32 stepped = call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-            if (signed_of(stepped) <= 0) call_set(rt, ctx, 0x08B8542Cu, {rep, frame.at(2u)});
+        if (rep == 0x08D74FD0u) return;
+        const u32 stepped = call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
+        if (signed_of(stepped) <= 0) call_set(rt, ctx, 0x08B8542Cu, {rep, scratch});
+    };
+    const u32 node = word(rt, list);
+    if (node == list) {
+        if (!holder_ready()) return;
+        const u32 key = frame.at(0x20u);
+        call_set(rt, ctx, 0x08A6972Cu, {key, 0x08CF6F08u});
+        const u32 found = call_set(rt, ctx, 0x08BFE7D0u, {container, key});
+        u32 placed;
+        if (found == container + 4u || word(rt, key) < word(rt, found + 0x10u)) {
+            const u32 spare = frame.at(0xCu);
+            const u32 scratch = frame.at(0x2Cu);
+            call_set(rt, ctx, 0x08A5D438u, {spare});
+            call_set(rt, ctx, 0x08A6972Cu, {scratch, key});
+            call_set(rt, ctx, 0x08A5D424u, {frame.at(0x30u), spare});
+            placed = call_set(rt, ctx, 0x08BFEBACu, {container, found, scratch});
+            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x30u)});
+            call_set(rt, ctx, 0x08A69D68u, {scratch});
+            call_set(rt, ctx, 0x08A5B9ECu, {spare});
+        } else {
+            placed = found;
         }
-        if (difference != 0u) return;
+        const u32 slot = placed + 0x14u;
+        const u32 owner = word(rt, self + 0x38u);
+        u32 selected = 0u;
+        if (owner != 0u && word(rt, owner + 4u) != 0u) selected = owner;
+        put(rt, frame.at(0x14u), selected);
+        call_set(rt, ctx, 0x08A924F0u, {frame.at(0x18u), frame.at(0x14u)});
+        call_set(rt, ctx, 0x08A91A38u, {frame.at(0x1Cu), key, frame.at(0x18u)});
+        if (slot != frame.at(0x1Cu)) call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0x1Cu))});
+        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x1Cu)});
+        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
+        call_set(rt, ctx, 0x08A69D68u, {key});
+        return;
     }
+    const u32 temporary = frame.at(8u);
+    call_set(rt, ctx, 0x08B85EB8u, {temporary, 0x08CB1FD0u, frame.at(3u)});
+    const u32 text = word(rt, temporary);
+    const u32 node_text = word(rt, node + 8u);
+    const u32 node_length = word(rt, node_text - 0xCu);
+    const u32 text_length = word(rt, text - 0xCu);
+    put(rt, frame.at(0x24u), node_length);
+    put(rt, frame.at(0x28u), text_length);
+    const u32 shorter = text_length < node_length ? frame.at(0x28u) : frame.at(0x24u);
+    const u32 compare = call_set(rt, ctx, 0x08B36170u, {word(rt, node + 8u), text, word(rt, shorter), shorter});
+    const u32 difference = compare != 0u ? compare : node_length - text_length;
+    release(text, frame.at(2u));
+    if (difference != 0u) return;
+    if (!holder_ready()) return;
+
+    const u32 front = word(rt, list);
+    call_set(rt, ctx, 0x08B5C094u, {front});
+    release(word(rt, front + 8u), frame.at(1u));
+    call_set(rt, ctx, 0x08A5BC54u, {front, 0xCu, 4u});
     const u32 holder = word(rt, self + 0x38u);
-    if (holder == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (word(rt, holder + 4u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 key = frame.at(0x20u);
-    call_set(rt, ctx, 0x08A6972Cu, {key, 0x08CF6F08u});
-    const u32 found = call_set(rt, ctx, 0x08BFE7D0u, {container, key});
-    u32 placed;
-    if (found == container + 4u || word(rt, key) < word(rt, found + 0x10u)) {
-        const u32 spare = frame.at(0xCu);
-        const u32 scratch = frame.at(0x2Cu);
-        call_set(rt, ctx, 0x08A5D438u, {spare});
-        call_set(rt, ctx, 0x08A6972Cu, {scratch, key});
-        call_set(rt, ctx, 0x08A5D424u, {frame.at(0x30u), spare});
-        placed = call_set(rt, ctx, 0x08BFEBACu, {container, found, scratch});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x30u)});
-        call_set(rt, ctx, 0x08A69D68u, {scratch});
-        call_set(rt, ctx, 0x08A5B9ECu, {spare});
-    } else {
-        placed = found;
-    }
-    const u32 slot = placed + 0x14u;
-    const u32 owner = word(rt, self + 0x38u);
-    u32 selected = 0u;
-    if (owner != 0u && word(rt, owner + 4u) != 0u) selected = owner;
-    put(rt, frame.at(0x14u), selected);
-    call_set(rt, ctx, 0x08A924F0u, {frame.at(0x18u), frame.at(0x14u)});
-    call_set(rt, ctx, 0x08A91A38u, {frame.at(0x1Cu), key, frame.at(0x18u)});
-    if (slot != frame.at(0x1Cu)) call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0x1Cu))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x1Cu)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
-    call_set(rt, ctx, 0x08A69D68u, {key});
-    const u32 slot_object = word(rt, self + 0x38u);
-    if (slot_object != 0u && word(rt, slot_object + 4u) != 0u) {
-        call_virtual_at(rt, ctx, slot_object, 0x11Cu, {slot_object, first, container, list});
-    }
-    call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x10u), 0x08CB1FD0u, frame.at(4u)});
-    const u32 target = word(rt, list);
-    const u32 value = call_set(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
-    if (value + 8u != 0u) call_set(rt, ctx, 0x08B88F44u, {value + 8u, frame.at(0x10u)});
-    call_set(rt, ctx, 0x08B5C078u, {value, target});
-    const u32 text = word(rt, frame.at(0x10u));
-    const u32 rep = text - 0xCu;
-    if (rep == 0x08D74FD0u) return;
-    const u32 stepped = call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-    if (signed_of(stepped) > 0) return;
-    call_set(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
+    const u32 target_object = holder != 0u && word(rt, holder + 4u) != 0u ? holder : 0u;
+    call_virtual_at(rt, ctx, target_object, 0x11Cu, {target_object, first, container, list});
+    const u32 name = frame.at(0x10u);
+    call_set(rt, ctx, 0x08B85EB8u, {name, 0x08CB1FD0u, frame.at(4u)});
+    const u32 head = word(rt, list);
+    const u32 fresh = call_set(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
+    if (fresh + 8u != 0u) call_set(rt, ctx, 0x08B88F44u, {fresh + 8u, name});
+    call_set(rt, ctx, 0x08B5C078u, {fresh, head});
+    release(word(rt, name), frame.at(0u));
 }
 } // namespace
 } // namespace new_batch_main_1011

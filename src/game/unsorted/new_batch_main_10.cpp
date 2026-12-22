@@ -278,7 +278,7 @@ void func_0886CB54(Runtime &rt, AllegrexContext &ctx) {
     const u32 end = tree + 0x1E0u;
     put(rt, frame.at(0x10u), key);
     const u32 found = call_set(rt, ctx, 0x08B93AE8u, {owner, frame.at(0x10u)});
-    if (end == found || key < word(rt, found + 0x10u)) {
+    if (end == found || static_cast<std::int32_t>(key) < static_cast<std::int32_t>(word(rt, found + 0x10u))) {  // `slt`: the keys are signed
         put(rt, frame.at(0u), key);
         put_byte(rt, frame.at(4u), 0u);
         const u32 node = call_set(rt, ctx, 0x08B940D8u, {owner, found, frame.at(0u)});
@@ -370,7 +370,7 @@ void func_08ACDC00(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // 0x08AF8500 (a0 = the object, a1 = the index, t0 = the mode): the table at 0x08D4725C / 0x08D47260 bounds the index
-// (below the count it returns the `lui`'s leftover 0x00070000, above the last index 1); the entry is the object's
+// (below the count it returns the `lui`'s leftover 0x08D40000, above the last index 1); the entry is the object's
 // word at +0x38 plus 48 bytes per index. Mode 1 with bit 9 of the entry set returns 1, mode 2 without it returns 2;
 // every other case ends in a tail call of 0x08AF84B0(entry, 0, object's word at +0x94).
 void func_08AF8500(Runtime &rt, AllegrexContext &ctx) {
@@ -379,7 +379,7 @@ void func_08AF8500(Runtime &rt, AllegrexContext &ctx) {
     const u32 mode = ctx.gpr[8];
     const u32 table = 0x08D4725Cu;
     const u32 count = word(rt, table);
-    ctx.gpr[2] = 0x00070000u;
+    ctx.gpr[2] = 0x08D40000u;
     if (static_cast<s32>(index) < static_cast<s32>(count)) return;
     if (static_cast<s32>(word(rt, table + 4u)) < static_cast<s32>(index)) {
         ctx.gpr[2] = 1u;

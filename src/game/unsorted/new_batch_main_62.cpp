@@ -512,7 +512,7 @@ void func_08B931BC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0x20), count);
     if (count == 0u) return;
     const u32 finish = word(rt, vector + 4u);
-    if (!(((word(rt, vector + 8u) - finish) >> 3) < count)) {
+    if (!(static_cast<u32>(static_cast<s32>(word(rt, vector + 8u) - finish) >> 3) < count)) {  // sra, then sltu
         const u32 value_low = word(rt, value);
         const u32 value_high = word(rt, value + 4u);
         const u32 after = static_cast<u32>(static_cast<s32>(finish - position) >> 3);

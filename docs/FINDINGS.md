@@ -4197,6 +4197,66 @@ routine `0x08B62498` through direct calls. Notes:
 
 Found: 2026-12-21 · stage 0 of `docs/superpowers/specs/2026-12-21-synth-exceptions-design.md`
 
+## A real return address runs past itself in a generated unit (2026-12-21, exceptions spec stage 1)
+
+A generated unit (about 32 KiB of guest code) handles `jr $ra` itself: `local_pc = ra; goto LOCAL_DISPATCH`, and it only
+returns to the host loop when the target lies outside the unit. `call_guest` never sees this: its sentinel is in no unit. A
+call that sets `ra` to the real return address and waits for `ctx.pc == ra` (the spec's `call_guest_at`) therefore never
+stops when callee and call site share a unit: the callee returns into the **original** caller's code, which runs to its own
+epilogue. Measured against `libgt_generated.a`, leaf `0x08B54720` dispatched once: `ra` = sentinel or `0x08B624FC` (other
+unit) ends at `pc == ra`; `ra` = `0x08B544A4` (same unit) ends at the value popped from the stack, `sp` + 16. Of the 93
+`jal` sites of the spec's 22 throw-site functions, 20 (in 9 of them) are same-unit, among them `08B5AA30 -> 08B5B4F4`.
+The same applies through a callee that tail-jumps into the caller's unit. `gt::throw_call` avoids it: only the throw, which
+never returns, gets the real `ra`.
+
+## The stop at a throw: what made it work (2026-12-22)
+
+- `__cxa_throw` reaches `_Unwind_RaiseException` through a direct chained call inside the generated code, which the host loop
+  never sees. Registering a function at `0x08B758A4` disables chaining into its unit, so the call comes back to the loop.
+- A throw out of a nested `call_guest` would leave the loop waiting for its own sentinel: the stop is a C++ exception (not a
+  `std::exception`), like `GuestStopped`.
+- `GuestFrame` restores sp in its destructor, before a tail call's target runs: `__cxa_throw` would lay its frame over the
+  slots the unwinder reads. `throw_call` releases the frame.
+- A return address is just past its `jal`, which for a throw is often the next function's entry: look the FDE up at `ra - 1`.
+- `0x08B75B04` (rethrow) calls the unwinder from inside its own unit, so the hook does not see it: a rethrow is still not
+  comparable.
+- **A throw that cannot leave the function is not comparable** (decided from the original alone, before the decompiled run).
+  A chain often ends in a callee with no FDE: the original terminates there, no register is ever restored, and comparing the
+  callee-saved registers reported 47 false mismatches in the dealer scene on bodies that keep their values in C++ locals.
+- **The stop found three real bugs on main** that no gate could see (the throwing cases were never compared): `08B62344` and
+  `08B643A8` threw with an ordinary call and wrote none of their saved slots, so no handler could ever be reached through them;
+  `08C769D8` did the same and also read its string through one dereference too many (`word(word(slot))` for the asm's one
+  `lw`), which its few comparable cases never noticed.
+
+
+## "Verified by cases" is only as good as the branches the cases reach (2026-12-22)
+
+A differential fuzz with loosened rules (below), run over functions already on main, found that about 1 to 2 in 100 of them did
+something else than the original on a branch no route and no synthetic case reaches. 57 were fixed in the first pass (68 with siblings that share a helper). Every
+one had passed the synthetic gate with 0 mismatches and its sabotage was pinned: a function that returns early in every case passes both.
+What the bugs have in common, and what to look at when a draft is reviewed:
+
+- **The value kept is the previous call's.** `jal T; addu $s0,$v0,$zero`: the delay slot runs before `T`, so `$s0` is the result of
+  the call before it (`08B3A710`, `08840A0C`, `08B40FD4`).
+- **An argument the C does not pass.** The callee then runs on whatever the register held. `ctx.gpr[12] = x` is `$t4`, not the fifth
+  argument (`$t0` is register 8, `08932688`). A float argument (`$f12`..`$f19`) is not covered by `tools.call_audit` at all.
+- **v1 after a helper that returns only v0** (`088DA288`, `08931D04`): the comparison of a 64-bit result saw 0 for its high word.
+- **`GuestFrame::at()` is relative to the live sp.** After `ctx.gpr[29] -= n` (an alloca) it points into the new block. Keep
+  `const u32 fp = frame.at(0u)`, or use `GuestVarFrame`. A buffer opened as a nested `GuestFrame` is gone when its scope ends, before
+  the call that reads it (`08C6F818`).
+- **A shared helper written for one member of a family** and used for all: the second virtual slot at `+offset` instead of `+0xC`
+  (`08BC7138`), a length picked with the condition the other way round (`08BF7448`).
+- **Signedness:** `slt` against `sltu`, `sra` against `srl` (`0886CB54`, `08C18650`, `08A8EF38`).
+- **A number replaced by search and replace:** 38 batch files copied from batch 214 held `2147483648.0f` with their own number in place of the
+  `214` (fixed in #1593).
+
+**What the fuzz has to loosen to be useful here.** `tools.equiv.fuzz` compares the whole RAM and every argument register at every call, so most
+functions with a changed order of independent stores fail it. For a bug hunt: compare RAM only at the exit; compare an argument register only when the
+callee reads it before writing it (and then also when the C leaves it stale, which the strict tool accepts as "unset"); let a call leave
+RAM alone; give `.rodata` its real contents; take NaN as equal to NaN. After a call the function's own frame must be readable, or every function
+with an out-parameter on its stack is rejected on every input and looks fine: count the inputs that reach the comparison. The script lives
+outside the repo for now.
+
 ---
 
 ## Functions behind Sony imports: what it took to compare the last ones
@@ -4295,3 +4355,48 @@ argument register before a call for one reason: the callee's prototype has it.
 **Rule.** For each `jal`/`jalr`, list the writes to f12..f19 since the previous call and look for them in the C. A survey of all of `src/`
 did that (102 calls in 43 functions with no float passed at all, then 67 direct and 9 virtual calls one by one): every other case was a helper that
 sets the register, a value still live in `ctx.fpr[12]`, or a dead one. `call_audit` stays integer-only.
+### The function list came from Ghidra and lacked a third of the functions
+
+**Symptom.** The project stood at 99.7 % (63 functions left). A boundary check of one of them showed code after it that no listed
+function covered.
+
+**Cause.** `recomp/analysis/functions.tsv` is what Ghidra's analysis found. A function that only a virtual table points at, or that
+nothing points at, was often not made: 13,053 of 35,954 (485 KB of 4.68 MB). `tools.progress` divided by the short list, and every tool
+that picks candidates read it too, so nobody ever saw them as pending. The hint was in FACTS from the first day: 28,218 `jr $ra` for
+23,208 functions.
+
+**Fix.** `tools.function_list` walks the code of each listed function (branches, jump tables through the relocations, calls that never
+return, `.eh_frame` ranges); what no walk covers is a part of the function before it (it goes back into it, or uses a saved register it
+never set: a landing pad) or a function of its own. The differences are committed in `config/function_list.txt`, and `load_functions`
+applies them, so all the tools agree. Checks: every `.eh_frame` range gives the same size; one of the new entries restores a register it
+did not save (of 13,053), 29 read a temporary first (of the ones Ghidra lists, 101 do).
+
+**Lesson.** Check the denominator against the bytes, not only the numerator: "what is in `.text` and in no function" takes one minute.
+
+Found: 2026-12-22 · tools/function_list.py, tools/progress.py
+
+## Three ways to find wrong C that the gate accepts (2026-12-22)
+
+The second pass of the hunt described above fixed about 100 more functions whose result was wrong, and about 60 that only left a wrong address half in a register.
+Of the last 116 differences of the fuzz read against the asm, 69 were real. All of these functions had counted as verified.
+Besides the fuzz, two cheap checks found bugs no other one had:
+
+- **Constants the asm cannot produce.** A script lists every hexadecimal and float constant of a body that no instruction of the original can
+  give. It takes minutes for all of `src/`. Found: `1000.0` written as `100.0` (`088DECFC`), `0.2` as `0.1` (`08950438`), vtables of another class
+  (`089931C0`, `08B0AE94`), and address halves copied from the raw `lui` (`0x000A0000` for `0x08D70000`) or rounded down although the low half is
+  negative (`0x08C90000` for `0x08C99264`, whose `lui` gives `0x08CA0000`).
+- **The route gate over a subset of the functions.** With every function installed, a decompiled caller runs its callees inside its own
+  comparison, so the 18 routes compare about 7,000 of the 22,800 on their own. With 4,238 installed they compared 3,018. `08BE191C` failed in every route the
+  first time it was compared: the store of a list's tail sits in the delay slot of a `beqz`, so it also runs for an empty list. In the C the second
+  insertion replaced the first. `GT_DECOMP_ONLY` (or `decomp_gate full --only @list`) with other subsets is a different test, not a smaller one.
+
+More patterns, each seen several times: a call's v1 passed on as the next call's argument, where the C passes the vtable or 0 (`0883EB00`, `0882B31C`,
+`0886D3AC`); `blez` / `slti` / `sra` written unsigned (`0883F8E8`, `08ACCFF8`, `08BF6B98`); a jump into the middle of another block, which skips or
+adds the call at the join (`08AEE934`, `0894A600`, `08C78E68`); an address passed where the asm loads the word at it (`08A30594`);
+the smaller of two values where the asm takes the larger, or the reverse (`movz` / `movn` after an `slt`: `08BB35FC`, `08987DC0`, `08C73B40`); a call the asm
+makes twice and the C once (`08927ED8`, `0891ABC4`); a loop with 4 entries instead of 18 (`0888329C`); a virtual call whose argument list lost one
+entry (`08C557CC`, `08C70444`); `GuestFrame::at` used after sp was lowered (`08C66844`).
+
+**The list of known mismatches hid real bugs.** Ten of the 35 functions excused as "state-dependent" in the synthetic gate were simply wrong
+(`0883B848` `08946130` `08A26C38` `08A5ED84` `08A969C8` `08AA28DC` `08AD8094` `08B0C5C0` `08C18650` `08C70A50`). Before a function goes on such a list,
+show what state it depends on.

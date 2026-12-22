@@ -351,11 +351,11 @@ void func_08C44434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 flags = word(rt, s1 + 0x28u);
         if ((flags & 1u) == 0u) {
             if ((flags & 2u) == 0u) {
-                if (call_set(rt, ctx, 0x08B543B4u, {link, entry14}) == 0u) {
+                if (call_set(rt, ctx, 0x08B543B4u, {kind, entry14}) == 0u) {
                     ctx.gpr[2] = 0u;
                     return;
                 }
-            } else if (call_set(rt, ctx, 0x08B542ACu, {link, entry14}) == 0u) {
+            } else if (call_set(rt, ctx, 0x08B542ACu, {kind, entry14}) == 0u) {
                 ctx.gpr[2] = 0u;
                 return;
             }

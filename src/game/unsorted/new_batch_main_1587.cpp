@@ -111,7 +111,7 @@ void func_089CF190(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     const s32 pending = static_cast<s32>(word(rt, self + 0x1A0u));
     if (pending >= 0 && word(rt, self + 0x198u) != static_cast<u32>(pending)) {
-        if (call(rt, ctx, 0x089CF134u, {self}) != 0u) {
+        if (call(rt, ctx, 0x089CF134u, {self, static_cast<u32>(pending)}) != 0u) {
             call(rt, ctx, 0x089CE6F0u, {self, word(rt, self + 0x1A0u), 0u});
         }
         const u32 value = call(rt, ctx, 0x089CCA54u, {self});
@@ -250,7 +250,7 @@ void func_08B41FAC(Runtime &rt, AllegrexContext &ctx) {
         record = word(rt, current);
         const u32 field = record + 0x12u;
         if (call(rt, ctx, 0x08B3F9E0u, {field, key}) != 0u) break;
-        if (call(rt, ctx, 0x08B3F980u, {field}) != 0u) break;
+        if (call(rt, ctx, 0x08B3F980u, {field, key}) != 0u) break;
         current = word(rt, current + 8u);
         if (current == 0u) {
             ctx.gpr[2] = 0u;
@@ -288,7 +288,7 @@ void func_08B63924(Runtime &rt, AllegrexContext &ctx) {
 // The guarded construction three instances share (0x08848A48, 0x0884F2C4, 0x08857D64): 0x08A76ACC(a0), the vtable at +0,
 // 0x08B62344(size) allocates and `ctor` builds it with (allocation, argument), the allocation goes at +0x14, and the static
 // guard byte at `guard` gates 0x08B6441C / the guard word `guard_value` at `slot` / 0x08B64494. `slot` goes at +0x18 and
-// v0 is 0x000A0000 when the guard was already set, else the guard call's answer.
+// v0 is 0x08D70000 when the guard was already set, else the guard call's answer.
 void guarded_init(Runtime &rt, AllegrexContext &ctx, u32 argument, u32 vtable, u32 size, u32 ctor, u32 guard, u32 slot,
                   u32 guard_value) {
     const u32 self = ctx.gpr[4];
@@ -299,7 +299,7 @@ void guarded_init(Runtime &rt, AllegrexContext &ctx, u32 argument, u32 vtable, u
     const u32 allocated = call(rt, ctx, 0x08B62344u, {size});
     call(rt, ctx, ctor, {allocated, argument});
     put(rt, self + 0x14u, allocated);
-    u32 result = 0x000A0000u;  // the asm's leftover `lui v0, 0xA` on the already-initialised path
+    u32 result = 0x08D70000u;  // the asm's leftover `lui v0, 0xA` on the already-initialised path
     if (rt.memory().load8(guard) == 0u) {
         result = call(rt, ctx, 0x08B6441Cu, {guard});
         if (result != 0u) {

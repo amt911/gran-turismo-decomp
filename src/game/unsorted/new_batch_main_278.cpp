@@ -187,8 +187,8 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
             put(rt, item + 0xCu, first_word);
             const u32 list = current + 0x18u;
             const u32 last = word(rt, list + 4u);
+            put(rt, list + 4u, item);  // the beqz's delay slot: the tail is written for an empty list too
             if (last != 0u) {
-                put(rt, list + 4u, item);
                 put(rt, last + 4u, item);
             } else {
                 put(rt, list, item);
@@ -583,7 +583,7 @@ void func_088E6250(Runtime &rt, AllegrexContext &ctx) {
 // self + 0xC set, its entry's index ((first[2] - word(word(self + 4))) >> 4 times 0xEEEEEEEF, truncated to a halfword)
 // goes to func_08C46DAC(self + 0xC, index, self, second[1]). func_08C46D74(first[2], frame + 0x10, first[2]) then
 // answers a slot whose sign-extended halfword times 0xF0, added to word(first[4]), is the next position (zero when the
-// halfword is non-negative); the loop repeats while that position is not second[2], each round calling
+// halfword is negative); the loop repeats while that position is not second[2], each round calling
 // func_08C46DAC(previous position, its index, self, it) and func_08C46D74(it, frame + 0x10, it) and keeping the position
 // in frame +0x18 / +0x1C. At the end func_08C46DAC(position, the index of self's word +8, self, position) runs.
 // v0 = its answer, or word(first) on the early exit.
@@ -626,7 +626,7 @@ void func_08C48CDC(Runtime &rt, AllegrexContext &ctx) {
     const u32 step = call(rt, ctx, 0x08C46D74u, {first_c, frame.at(0x10u), first_c});
     const s32 first_offset = static_cast<s16>(static_cast<u16>(step));
     u32 following = 0u;
-    if (first_offset < 0) {
+    if (first_offset >= 0) {
         const u32 base = word(rt, word(rt, frame.at(0x14u)));
         following = base + static_cast<u32>(first_offset) * 0xF0u;
     }
@@ -640,7 +640,7 @@ void func_08C48CDC(Runtime &rt, AllegrexContext &ctx) {
             const u32 answer = call(rt, ctx, 0x08C46D74u, {word(rt, frame.at(0x18u)), frame.at(0x10u), node});
             const s32 offset = static_cast<s16>(static_cast<u16>(answer));
             u32 next = 0u;
-            if (offset < 0) {
+            if (offset >= 0) {
                 const u32 base = word(rt, word(rt, frame.at(0x14u)));
                 next = base + static_cast<u32>(offset) * 0xF0u;
             }
@@ -1096,7 +1096,7 @@ void func_089ACEE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
         if (second_y < first_y) min_y = first_y;
         float max_x = second_x + float_at(rt, second + 8u);
         const float first_right = first_x + float_at(rt, first + 8u);
-        if (max_x < first_right) max_x = first_right;
+        if (!(max_x < first_right)) max_x = first_right;
         float max_y = second_y + float_at(rt, second + 0xCu);
         const float first_bottom = first_y + float_at(rt, first + 0xCu);
         if (!(max_y < first_bottom)) max_y = first_bottom;
@@ -1132,8 +1132,8 @@ void func_089ACEE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     if (!(left_edge <= point_x)) return;
     if (!(point_x < right_edge)) return;
     const float point_y = float_at(rt, frame.at(4u));
-    if (top_edge <= point_y) return;
-    if (point_y < bottom_edge) return;
+    if (!(top_edge <= point_y)) return;
+    if (!(point_y < bottom_edge)) return;
     if (object != 0u) call_set(rt, ctx, 0x08A5BA08u, {object});
     const u32 previous = word(rt, self + 0x4Cu);
     put(rt, self + 0x4Cu, object);
@@ -2167,7 +2167,8 @@ void func_08B7B3C0(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     if (buffer == 0u) {
-        const u32 wanted = size != 0u ? size : 0x400u;
+        if (size == 0u) size = 0x400u;  // the asm writes the default into the size itself
+        const u32 wanted = size;
         u32 block = call(rt, ctx, 0x08B35DA0u, {wanted});
         if (block == 0u) {
             block = call(rt, ctx, 0x08B35DA0u, {0x400u});

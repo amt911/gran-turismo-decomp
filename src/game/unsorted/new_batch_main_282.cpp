@@ -1397,7 +1397,7 @@ void func_08A2BA74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
             (void)call(rt, ctx, kValueRelease, {fp + 0x10u});
             const u32 characters = word(rt, fp + 0x0Cu);
             if (characters - 0x0Cu != 0x08D74FD0u) {  // the shared empty string is not released
-                const s32 shared = static_cast<s32>(call(rt, ctx, 0x08B60804u, {0x08CAFFFCu, 0xFFFFFFFFu}));
+                const s32 shared = static_cast<s32>(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
                 if (shared <= 0) (void)call(rt, ctx, 0x08B8542Cu, {characters - 0x0Cu, fp});
             }
             moved_to = call(rt, ctx, 0x08A6BBE8u, {element, 0x08CAC018u});
@@ -1858,7 +1858,7 @@ void shared_object_text(Runtime &rt, AllegrexContext &ctx) {
     const u32 holder_pointer = ctx.gpr[7];
     if (count <= 0) return;
     const u32 holder = word(rt, holder_pointer);
-    const u32 engine = call_set(rt, ctx, 0x08B09A04u, {0x08CF6648u});
+    const u32 engine = call_set(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
     if (holder == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAC378u});
     const u32 name = call_indirect(rt, ctx, slot_of(rt, holder, 0x3Cu), {holder});
     if (call_set(rt, ctx, 0x08B2F8A4u, {engine, name, frame.at(0x30u)}) == 0u) return;

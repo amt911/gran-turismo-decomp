@@ -231,7 +231,7 @@ void func_08860890(Runtime &rt, AllegrexContext &ctx) {
         if (rt.memory().load8(entry + 0x18u) != 0u) {
             const u32 found = call(rt, ctx, 0x088F8A14u, {word(rt, self + 0x5B4u), slot});
             if (found != 0xFFFFFFFFu && found != word(rt, entry + 0x24u))
-                call(rt, ctx, 0x08860664u, {self, slot});
+                call(rt, ctx, 0x08860664u, {self, slot, found});
         } else {
             const u32 table = word(rt, self + 0x3F50u);
             const u32 record = word(rt, table) + static_cast<u32>(signed_half(rt, entry + 0x1Eu)) * 0x188u;

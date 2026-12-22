@@ -116,7 +116,7 @@ void func_08B43FC8(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = 0x10u;
         return;
     }
-    const u32 slot = call(rt, ctx, 0x08B3F098u, {self + 0x8DCu});
+    const u32 slot = call(rt, ctx, 0x08B3F098u, {self + 0x8DCu, ctx.gpr[5], ctx.gpr[10], ctx.gpr[11]});
     if (slot == 0u) {
         ctx.gpr[2] = slot;
         return;
@@ -208,7 +208,8 @@ void func_08C16480(Runtime &rt, AllegrexContext &ctx) {
     if (static_cast<s32>(top) < static_cast<s32>(hole)) {  // `slt`, signed
         for (;;) {
             const u32 parent_element = first + 44u * parent;
-            if (call(rt, ctx, compare, {compare, parent_element, value}) == 0u) break;
+            // 0x08A15D54 calls the comparator object with the two elements.
+            if (call(rt, ctx, 0x08A15D54u, {compare, parent_element, value}) == 0u) break;
             copy_element_2c(rt, first + 44u * hole, parent_element);
             hole = parent;
             parent = static_cast<u32>(divide_by_two(static_cast<s32>(hole - 1u)));

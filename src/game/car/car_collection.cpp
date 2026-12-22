@@ -52,7 +52,7 @@ void func_0881A840(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // player owns (hasCar and getCarCount, for a car given by its code alone).
 void func_0881A8F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t low = ctx.gpr[6], high = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
+    GuestFrame frame(ctx, 0x10u);
     const std::uint32_t record = call_guest(rt, ctx, 0x0881A840u, {ctx.gpr[4], ctx.gpr[5], low, high});
     const auto colors = static_cast<std::int32_t>(call_guest(rt, ctx, kColorCount, {low, high}));
     std::uint32_t total = 0u;

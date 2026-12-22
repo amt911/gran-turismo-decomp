@@ -293,9 +293,9 @@ void func_0882E134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             }
             G[4] = second;
             call_here(rt, ctx, 0x08854678u);
+            second_handle = G[2];
             G[4] = second_local;
             call_here(rt, ctx, 0x08A5B9ECu);
-            second_handle = G[2];
         }
 
         const u32 entry = word(rt, list);

@@ -460,7 +460,7 @@ void func_0881D994(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 record = ctx.gpr[2];
         ctx.gpr[21] = record;
         const u32 object_entry = word(rt, object);
-        ctx.gpr[3] = 0x08C90000u;
+        ctx.gpr[3] = 0x08CA0000u;
         if (object_entry == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
         const u32 slot_ptr = object_entry + 0x14u;
         ctx.gpr[8] = load8(entry_ptr + 0x2u);
@@ -520,7 +520,7 @@ void func_0881DB64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 record = ctx.gpr[2];
         ctx.gpr[21] = record;
         const u32 object_entry = word(rt, object);
-        ctx.gpr[3] = 0x08C90000u;
+        ctx.gpr[3] = 0x08CA0000u;
         if (object_entry == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
         const u32 slot_ptr = object_entry + 0x14u;
         ctx.gpr[8] = load8(entry_ptr + 0x2u);

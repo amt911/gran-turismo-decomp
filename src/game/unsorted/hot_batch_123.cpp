@@ -1722,7 +1722,7 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         float result = kLocked;
         bool to_result = false;
         if (layout == 4u) {
-            const float share = call_setf(rt, ctx, 0x089448D4u, {car}, {ratio}).f0;
+            const float share = call_setf(rt, ctx, 0x089448D4u, {car, layout}, {ratio}).f0;  // a1 still holds the switch value
             if (share == 1.0f) {
                 to_result = true;
             } else if (!(f(settings + 0x53Cu) <= 0.2f)) {

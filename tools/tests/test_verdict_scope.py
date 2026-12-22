@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 from tools.verdict_scope import needs_synthetic
 
 RENDERER_PATCH = "--- a/lcs/host/ge_renderer.cpp\n+++ b/lcs/host/ge_renderer.cpp\n@@ -1 +1 @@\n"
@@ -28,6 +31,23 @@ def test_docs_mods_routes_and_renderer_skip_it():
                                 "tools/mod_pedals_check.py", "tools/tests/test_mod_pedals_check.py",
                                 "host/mod_store.cpp", "host/tests/mod_store_test.cpp", "host/ge_trace.cpp",
                                 "tools/patches/lcs-recomp/0063-ge-stencil.patch"], read)
+
+
+READING_TOOLS = ["disasm", "call_audit"]
+
+
+def test_the_disassembler_and_the_call_audit_skip_it():
+    # PR 1597 changed only these two, and its verdict compared every function in all eleven scenes until they timed out.
+    assert not needs_synthetic([f"tools/{name}.py" for name in READING_TOOLS]
+                               + [f"tools/tests/test_{name}.py" for name in READING_TOOLS], read)
+
+
+def test_nothing_the_build_or_the_gate_runs_imports_them():
+    # The reason they may skip it. If this fails, take the module out of verdict_scope.SKIP.
+    code = "import sys, tools.extract, tools.recomp, tools.decomp_gate, tools.savedata; print(*sys.modules)"
+    loaded = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.split()
+    assert "tools.decomp_gate" in loaded
+    assert not {f"tools.{name}" for name in READING_TOOLS} & set(loaded)
 
 
 def test_empty_diff_skips():
@@ -133,3 +153,130 @@ def test_the_scripted_list_is_not_seen_by_the_synthetic_gate():
     got = only_functions(["src/game/unsorted/new_batch_main_7.cpp", "config/scripted.txt"], heads, bases)
     assert got == [0x0880A000, 0x0880A0A0]
     assert not needs_synthetic(["config/scripted.txt"], read)
+
+
+PROGRESS = '''"""Progress."""
+import re
+
+LOAD_BASE = 0x08804000
+_NAME = r"[A-Z]+"
+_REGISTRATION = re.compile(_NAME)
+
+
+def load_functions(path):
+    return {}
+
+
+def registered_addresses(source):
+    return [m for m in _REGISTRATION.finditer(source)]
+
+
+def decompiled_functions(src):
+    return {a - LOAD_BASE: "game" for p in src for a in registered_addresses(p)}
+'''
+
+
+def _progress_change(old, new):
+    changed = PROGRESS.replace(old, new)
+    assert changed != PROGRESS
+    return (lambda path: changed if path == "tools/progress.py" else None,
+            lambda path: PROGRESS if path == "tools/progress.py" else None)
+
+
+def test_the_report_part_of_progress_is_not_seen_by_the_gate():
+    head, base = _progress_change("return {}", 'return {1: 2}  # what the report counts')
+    assert not needs_synthetic(["tools/progress.py"], head, base)
+    assert only_functions(["tools/progress.py", "src/game/a.cpp"], lambda p: "GT_DECOMP(0x08804028u, f, Word);\n" if p == "src/game/a.cpp" else head(p),
+                          base) == [0x08804028]
+
+
+def test_what_the_recompiler_reads_from_progress_needs_synthetic():
+    for old, new in (("[A-Z]+", "[A-Z_]+"), ("0x08804000", "0x08800000"), ("- LOAD_BASE", "+ LOAD_BASE"), ("finditer", "findall")):
+        head, base = _progress_change(old, new)
+        assert needs_synthetic(["tools/progress.py"], head, base), old
+    head, base = _progress_change("return {}", "return {1: 2}")
+    assert needs_synthetic(["tools/progress.py"], head, lambda path: None)  # not readable: the safe side
+    assert needs_synthetic(["tools/progress.py"], lambda path: "def broken(", base)
+    assert needs_synthetic(["tools/progress.py"], head)
+
+
+def test_the_build_and_the_gate_use_only_those_names_of_progress():
+    import ast
+    from pathlib import Path
+
+    from tools.verdict_scope import PROGRESS_NAMES
+
+    tools = Path(__file__).resolve().parents[1]
+    used = set()
+    for name in ("recomp", "decomp_gate", "extract", "savedata", "synth_corpus", "synth_v2", "synth_reach", "gate_coverage", "eh_frames",
+                 "import_stubs"):
+        for node in ast.walk(ast.parse((tools / f"{name}.py").read_text())):
+            if isinstance(node, ast.ImportFrom) and node.module == "tools.progress":
+                used.update(alias.name for alias in node.names)
+    assert used and used <= set(PROGRESS_NAMES)
+
+
+def test_the_completed_function_list_and_the_tool_tests_are_not_seen_by_the_gate():
+    assert not needs_synthetic(["config/function_list.txt", "tools/function_list.py", "tools/progress_map.py",
+                                "tools/tests/test_function_list.py", "tools/tests/test_progress.py"], read)
+
+
+# --- a source that only gained functions: 6,799 rows in 146 shared files made a list of 18,504 (2026-12-22), past the 128 KB one
+# environment string can hold, and the other 11,705 cannot have changed.
+OLD_SOURCE = """namespace gt {
+void func_08800010(Runtime &rt, Context &ctx) {
+    put(rt, ctx.gpr[4], 1u);
+}
+} // namespace gt
+HOT(0x08800010u, func_08800010, Word);
+GT_CONST(0x08800030u, 5);
+"""
+ADDED = OLD_SOURCE.replace("}\n} // namespace gt", "}\n// func_08800010 with other constants:\nvoid func_08800050(Runtime &rt, Context &ctx) {\n"
+                           "    put(rt, ctx.gpr[4], 2u);\n}\nvoid func_08800060(Runtime &rt, Context &ctx) { put(rt, 0u, 1u); }\n} // namespace gt")
+ADDED = ADDED.replace("GT_CONST(0x08800030u, 5);\n", "GT_CONST(0x08800030u, 5);\nGT_CONST(0x08800070u, 6);\nHOT(0x08800050u, func_08800050, Word);\n"
+                      "HOT(0x08800060u, func_08800060, Word);\n")
+
+
+def _only(head, base=OLD_SOURCE):
+    return only_functions(["src/game/a.cpp"], lambda p: head, lambda p: base)
+
+
+def test_a_source_that_only_gained_functions_gives_those():
+    assert ADDED != OLD_SOURCE
+    assert _only(ADDED) == [0x08800050, 0x08800060, 0x08800070]
+
+
+def test_any_other_added_line_gives_every_registration_of_the_file():
+    everything = [0x08800010, 0x08800030, 0x08800050, 0x08800060, 0x08800070]
+    for line in ("constexpr u32 kTable = 4u;\n", "void helper(Runtime &rt) {\n}\n", "#define HOT2(a) HOT(a)\n", "using namespace x;\n"):
+        assert _only(ADDED.replace("namespace gt {\n", "namespace gt {\n" + line)) == everything, line
+
+
+def test_a_removed_or_changed_line_gives_every_registration_of_the_file():
+    everything = [0x08800010, 0x08800030, 0x08800050, 0x08800060, 0x08800070]
+    assert _only(ADDED.replace("ctx.gpr[4], 1u);", "ctx.gpr[4], 3u);")) == everything
+
+
+def test_comments_are_no_change_but_a_continued_one_is():
+    note = OLD_SOURCE.replace("    put(rt, ctx.gpr[4], 1u);\n", "    // a note\n    put(rt, ctx.gpr[4], 1u);\n") + "GT_CONST(0x08800070u, 6);\n"
+    assert _only(note) == [0x08800070]
+    assert _only(note.replace("// a note", "// a note \\")) == [0x08800010, 0x08800030, 0x08800070]
+
+
+def test_a_function_put_between_an_old_one_and_the_line_it_belongs_to_gives_every_registration():
+    base = OLD_SOURCE.replace("void func_08800010", "template <int N>\nvoid func_08800010")
+    new = "void func_08800050(Runtime &rt, Context &ctx) { put(rt, 0u, 2u); }\n"
+    rows = "HOT(0x08800050u, func_08800050, Word);\n"
+    assert _only(base.replace("template <int N>\n", "template <int N>\n" + new) + rows, base) == [0x08800010, 0x08800030, 0x08800050]
+    assert _only(base.replace("template <int N>\n", new + "template <int N>\n") + rows, base) == [0x08800050]
+
+
+def test_a_source_outside_the_game_counts_only_when_it_gained_functions():
+    """src/core/*.cpp hold the rows of the smallest families; a change of a macro there reaches every row."""
+    assert only_functions(["src/core/leaves.cpp"], lambda p: ADDED, lambda p: OLD_SOURCE) == [0x08800050, 0x08800060, 0x08800070]
+    assert only_functions(["src/core/leaves.cpp"], lambda p: ADDED.replace("1u);", "3u);", 1), lambda p: OLD_SOURCE) is None
+    assert only_functions(["src/core/new.cpp"], lambda p: ADDED, lambda p: None) is None
+
+
+def test_the_tool_that_writes_family_members_is_not_seen_by_the_gate():
+    assert not needs_synthetic(["tools/family_clone.py", "tools/tests/test_family_clone.py"], read)

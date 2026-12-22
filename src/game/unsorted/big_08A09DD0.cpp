@@ -56,9 +56,9 @@ void remove_column(Runtime &rt, AllegrexContext &ctx) {
     const auto sp = [&](u32 offset) { return frame.at(offset); };
 
     // The grid has `outer` points along the first vector and `inner` along the second (one more than each size).
-    const s32 outer = static_cast<s32>((word(rt, self + 0xECu) - word(rt, self + 0xE8u))) / 4 + 1;
+    const s32 outer = (static_cast<s32>(word(rt, self + 0xECu) - word(rt, self + 0xE8u)) >> 2) + 1;
     (void)call_set(rt, ctx, kErase, {self + 0xF4u, word(rt, self + 0xF4u) + static_cast<u32>(index) * 4u});
-    const s32 inner = static_cast<s32>(word(rt, self + 0xF8u) - word(rt, self + 0xF4u)) / 4 + 1;
+    const s32 inner = (static_cast<s32>(word(rt, self + 0xF8u) - word(rt, self + 0xF4u)) >> 2) + 1;
     put(rt, sp(4u), 0u);
     put(rt, sp(8u), 0u);
     put(rt, sp(0xCu), 0u);
@@ -75,7 +75,7 @@ void remove_column(Runtime &rt, AllegrexContext &ctx) {
     put(rt, sp(8u), bytes + word(rt, sp(4u)));
 
     // Cell (i, j) lives at j * outer + i (16 bytes each); the new array skips the old column after `index`.
-    for (s32 i = 0; i != outer; ++i) {
+    for (s32 i = 0; i < outer; ++i) {
         if (inner <= 0) continue;
         u32 destination = static_cast<u32>(i) * 16u;
         u32 source = destination;

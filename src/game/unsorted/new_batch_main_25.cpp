@@ -382,7 +382,7 @@ void func_088C0DCC(Runtime &rt, AllegrexContext &ctx) {
             ctx.gpr[2] = result;
             return;
         }
-        ctx.gpr[2] = (f20 <= std::bit_cast<float>(0x3F490FDBu)) ? 2u : result;
+        ctx.gpr[2] = (f20 <= std::bit_cast<float>(0x3F490FDBu)) ? result : 2u;
         return;
     }
     // Mode 2.

@@ -61,11 +61,14 @@ void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, s
 struct SavedCalleeSaved {
     AllegrexContext &ctx;
     u32 saved[8];
-    explicit SavedCalleeSaved(AllegrexContext &c) : ctx(c) {
+    float saved_f20, saved_f21;  // the two float registers the bodies here use
+    explicit SavedCalleeSaved(AllegrexContext &c) : ctx(c), saved_f20(c.fpr[20]), saved_f21(c.fpr[21]) {
         for (unsigned i = 0u; i < 8u; ++i) saved[i] = c.gpr[16u + i];
     }
     ~SavedCalleeSaved() {
         for (unsigned i = 0u; i < 8u; ++i) ctx.gpr[16u + i] = saved[i];
+        ctx.fpr[20] = saved_f20;
+        ctx.fpr[21] = saved_f21;
     }
 };
 
@@ -692,10 +695,11 @@ void func_08A7531C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[18] = out;
     ctx.gpr[17] = object;
     call(rt, ctx, 0x08AAB5DCu, {local});
-    u32 text = call(rt, ctx, 0x08AABA8Cu, {local, 0x08CB0D5Cu});
-    text = call(rt, ctx, 0x08AABA8Cu, {text, call(rt, ctx, 0x08A5D454u, {object})});
-    text = call(rt, ctx, 0x08AABA8Cu, {text, 0x08CB0D70u});
-    text = call(rt, ctx, 0x08AABA8Cu, {text, 0x08CB0D74u});
+    // The second and fourth appends go to the local stream itself, not to the previous append's answer.
+    call(rt, ctx, 0x08AABA8Cu, {local, 0x08CB0D5Cu});
+    u32 text = call(rt, ctx, 0x08AABA8Cu, {local, call(rt, ctx, 0x08A5D454u, {object})});
+    call(rt, ctx, 0x08AABA8Cu, {text, 0x08CB0D70u});
+    text = call(rt, ctx, 0x08AABA8Cu, {local, 0x08CB0D74u});
     text = call(rt, ctx, 0x08AABA8Cu, {text, word(rt, word(rt, object + 0x14u) + 4u)});
     text = call(rt, ctx, 0x08AABA8Cu, {text, 0x08CB0D78u});
     call(rt, ctx, 0x08B88F44u, {out, call(rt, ctx, 0x08AAB540u, {local})});

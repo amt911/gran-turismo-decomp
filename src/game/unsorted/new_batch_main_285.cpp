@@ -310,6 +310,7 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, frame.at(0xC8u), float_at(rt, frame.at(0x30u)));
     put_float(rt, frame.at(0xCCu), float_at(rt, frame.at(0x34u)));
     // movn s2, s2 ^ 1, (s3 < 2): a small mode flips the choice taken from the argument.
+    ctx.gpr[2] = masked ^ 1u;  // left in v0 to the end: func_08B4A774 does not touch it (no caller reads it)
     if (mode < 2u) masked ^= 1u;
     const float sign = masked != 0u ? 1.5f : -1.5f;
     put_float(rt, out + 0x00u, 0.0f);
@@ -871,7 +872,7 @@ void func_08B7394C(Runtime &rt, AllegrexContext &ctx) {
         put8(rt, out + 0x9C1u, 0xFFu);
     }
     // The command loop: 'z' (first character only) reads a varint and sets s7; L / R store one byte; P
-    // resolves and applies a command; anything else ends it with s1 = s7.
+    // resolves and applies a command; a zero ends it, anything else ends it with s1 = s7.
     u32 ch = byte_u(rt, cursor);
     bool allow_z = true;
     for (;;) {
@@ -912,36 +913,32 @@ void func_08B7394C(Runtime &rt, AllegrexContext &ctx) {
         ch = byte_u(rt, cursor);
         if (ch == 0u) break;
     }
-    if (s7 == 0u) {
+    // A text that ends without a 'z' goes on from the current s1; only an unknown command drops to s7.
+    if (s7 != 0u) s1 = s7;
+    if (s1 == 0u) {
         ctx.gpr[2] = 3u;
         return;
     }
-    s1 = s7;
-    // 08B73410 picks the record up; then the mode byte at out+0x9C0 chooses the cursor base and the
-    // length of the block that follows.
+    // 08B73410 picks the record up; then the mode byte at out+0x9C0 chooses the length of the block
+    // that follows at record+8.
     call(rt, ctx, 0x08B73410, {s1, word(rt, base) + base + 4u, self, out});
     const u32 mode = byte_u(rt, out + 0x9C0u);
     u32 size;
-    u32 cursor_base;
     if (mode == 0xFFu) {
         size = 0u;
-        cursor_base = record + 8u;
     } else if ((mode & 7u) == 2u) {
         size = 4u;
-        cursor_base = self;
     } else if ((mode & 7u) == 0u || (mode & 7u) == 3u) {
         size = 8u;
-        cursor_base = self;
     } else if ((mode & 7u) == 4u) {
         size = 0x10u;
-        cursor_base = self;
     } else {
         // 0x08B77B04 traps (it calls the `break` stub 08B35530 and has no return): the original never
         // reaches the code the compiler laid out after it.
         call(rt, ctx, 0x08B77B04u);
         return;
     }
-    u32 s1b = cursor_base + size;
+    u32 s1b = record + 8u + size;
     u32 s2b = 0u;
     if (byte_u(rt, out + 0x9C2u) != 0u) {
         s1b = call(rt, ctx, 0x08B727A4, {s1b, frame.at(0u)});
@@ -1199,7 +1196,7 @@ void func_089AC2A8(Runtime &rt, AllegrexContext &ctx) {
         const u32 table = word(rt, self);
         const u32 slot = word(rt, table + 0x10Cu);
         ctx.gpr[3] = table;
-        ctx.gpr[2] = 0x00490000u;  // the `lui v0, 0x49` the asm leaves at the call
+        ctx.gpr[2] = 0x08C90000u;  // the `lui v0, 0x49` the asm leaves at the call
         call_keep(rt, ctx, slot, {self, 5u, 6u, frame.at(0u), arrays != 0u ? frame.at(0x30u) : 0u, frame.at(0xA0u)});
         return;
     }
@@ -1229,7 +1226,7 @@ void func_089AC2A8(Runtime &rt, AllegrexContext &ctx) {
     const u32 table = word(rt, self);
     const u32 slot10c = word(rt, table + 0x10Cu);
     ctx.gpr[3] = table;
-    ctx.gpr[2] = 0x00490000u;
+    ctx.gpr[2] = 0x08C90000u;
     call_keep(rt, ctx, slot10c, {self, 4u, 4u, frame.at(0x30u), arrays != 0u ? frame.at(0u) : 0u, 0u});
 }
 
@@ -1709,10 +1706,10 @@ constexpr u32 kVectorFlagBase = 0x08CDE508u;
 
 // 0x08AA6E38 (a0 = a flag byte: zero takes the signed form, anything else the unsigned one; a1 = the format
 // character; a2 = the reader's cursor word; a3 = a word holding the destination object): reads the value the character
-// asks for out of the byte stream the cursor points at (B/b one byte, s two, i/f four, l/d eight, big-endian across the
-// bytes), formats it into a temporary string object on the frame and appends that to the destination's vector at
+// asks for out of the byte stream the cursor points at (B/b one byte, s two, i/f four, l/d eight; lower case little-endian,
+// upper case big-endian), formats it into a temporary string object on the frame and appends that to the destination's vector at
 // +0x14. Every formatter is picked by the character (0x08AB19B0 unsigned byte, 0x08A960C0 signed byte, 0x08AB022C
-// unsigned half, 0x08A7334C signed half, 0x08A5FA8C int, 0x08A5DEE8 64-bit, 0x08A85B1C unsigned, 0x08A87EEC float,
+// unsigned half, 0x08A7334C signed half, 0x08A5FA8C int, 0x08A5DEE8 / 0x08A83160 64-bit, 0x08A85B1C signed int, 0x08A87EEC float,
 // 0x08A8B098 another 64-bit); the temporary is released after the append. With the append room exhausted the vector
 // grows through 0x08B8A03C, else the write pointer advances.
 void func_08AA6E38(Runtime &rt, AllegrexContext &ctx) {
@@ -1748,12 +1745,11 @@ void func_08AA6E38(Runtime &rt, AllegrexContext &ctx) {
             break;
         }
         if (width != 0u) {
-            // The stream is big-endian for every width the table reaches (the little-endian half of the loop is dead:
-            // the shift always lands on a byte boundary, and the `srli` side of the split is zero for every one).
+            // The lower-case letter reads the value little-endian, the upper-case one big-endian (the `movz a2, t1, t3`).
             const u32 cursor = word(rt, cursor_holder);
             for (u32 index = 0u; index < width; ++index) {
                 const u32 value = byte_u(rt, cursor + index);
-                const unsigned position = 8u * (width - 1u - index);
+                const unsigned position = 8u * (format == letter ? index : width - 1u - index);
                 if (position >= 32u) high |= value << (position - 32u);
                 else low |= value << position;
                 put(rt, cursor_holder, cursor + index + 1u);
@@ -1791,7 +1787,7 @@ void func_08AA6E38(Runtime &rt, AllegrexContext &ctx) {
         case 'l': {  // 64-bit
             temporary = flags != 0u ? frame.at(0xCu) : frame.at(0x8u);
             if (flags != 0u) call_keep(rt, ctx, 0x08A5DEE8u, {temporary, leftover, low, high});
-            else call_keep(rt, ctx, 0x08A85B1Cu, {temporary, leftover, low, high});
+            else call_keep(rt, ctx, 0x08A83160u, {temporary, leftover, low, high});
             have_temporary = true;
             break;
         }
@@ -2147,7 +2143,7 @@ inline void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scra
     const u32 block = pointer - 0xCu;
     if (block == 0x08D74FD0u) {
         ctx.gpr[2] = 0x08D74FD0u;
-        ctx.gpr[3] = 0x000A0000u;
+        ctx.gpr[3] = 0x08D70000u;
         return;
     }
     if (signed_of(call_set(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;

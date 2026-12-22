@@ -289,7 +289,7 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
 // 0x08902C00 and 0x08905000 (one body, two addresses; a0 = a float pair output, a1/a2/a3/t0 = three 0x28-byte geometry
 // structs): picks the edge pair 0x08905594 reports, wraps the distance at +0x24 of the two structs into +0x48 of a local
 // record, then measures the gap: a cross product, a scale by that record's first float, a second cross product, a length,
-// and out[0] = sqrt(length) * (record[3] - 1 on the edge-pair path, record[3] on the other); out[1] = the wrapped value or
+// and out[0] = sqrt(length) * (record[1] - 1 on the edge-pair path, record[1] on the other); out[1] = the wrapped value or
 // -1 when the wrap's check fails. v0 = the output pointer.
 void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg_a2, u32 arg_a3, u32 arg_t0) {
     SavedCallee saved(ctx);
@@ -308,7 +308,8 @@ void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg
     }
     float wrapped = -1.0f;
     const float reach = float_at(rt, record);
-    if (std::fabs(reach) < std::bit_cast<float>(0x7F7FFFFFu)) {
+    // The check is on the record's third word, the factor is its first one.
+    if (std::fabs(float_at(rt, record + 8u)) < std::bit_cast<float>(0x7F7FFFFFu)) {
         const float limit = float_at(rt, arg_a3 + 0x24u);
         const float scale = float_at(rt, arg_a1 + 0x14u);
         float value = float_at(rt, arg_t0 + 0x24u);
@@ -411,8 +412,8 @@ void release_holder(Runtime &rt, AllegrexContext &ctx, u32 value) {
 
 // 0x08AED688 (a0 = owner, a1 = a byte, a2 = a mode, a3 = a byte, t0/t1/t2/t3 = words, the word at the caller's stack top):
 // takes a free entry (byte +0x38 clear) out of the global table at 0x08D41AD0 (+0x478 array, +0x47C count; stride 0x60B0),
-// initialises it from the arguments and the mode's flag word (0x1000/0x4000, or 0x1001/0x2000 for the modes 0x69, 0xC0 and
-// 0x84), and reports the entry's +4 word. An unknown mode reports through the assert at 0x08AD83B8 and answers -1.
+// initialises it from the arguments and the mode's flag word (0x1000/0x4000, or 0x1001/0x2000 for the modes 0x34, 0x42,
+// 0x69 and 0x84), and reports the entry's +4 word. An unknown mode reports through the assert at 0x08AD83B8 and answers -1.
 void func_08AED688(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = ctx.gpr[4];
     const u32 arg_a1 = ctx.gpr[5];
@@ -433,11 +434,11 @@ void func_08AED688(Runtime &rt, AllegrexContext &ctx) {
     };
     u32 flags;
     u32 extra;
-    if (mode == 0x69u || mode == 0xC0u || mode == 0x84u) {
+    if (mode == 0x34u || mode == 0x42u || mode == 0x69u || mode == 0x84u) {
         flags = 0x1001u;
         extra = 0x2000u;
     } else if (mode == 0x20u || mode == 0x30u || mode == 0x40u || mode == 0x60u || mode == 0x80u || mode == 0xA0u ||
-               mode == 0x100u || mode == 0x140u || mode == 0x160u || mode == 0x1001u) {
+               mode == 0xC0u || mode == 0x100u || mode == 0x140u || mode == 0x160u) {
         flags = 0x1000u;
         extra = 0x4000u;
     } else {

@@ -1705,8 +1705,9 @@ void func_08B4AC9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float sum_x = psp_mul(float_at(rt, first), a2x);
     const float sum_z = psp_mul(float_at(rt, first + 8u), a2y);
     put(rt, out, bits_of(sum_x + sum_z));
-    const float sum_w = psp_mul(float_at(rt, first + 0xCu), a2y);
-    const float sum_y = psp_mul(float_at(rt, first + 4u), a2x);
+    // The second row reads both vectors again, after the store above (out may be one of them).
+    const float sum_w = psp_mul(float_at(rt, first + 0xCu), float_at(rt, second + 4u));
+    const float sum_y = psp_mul(float_at(rt, first + 4u), float_at(rt, second));
     put(rt, out + 4u, bits_of(sum_y + sum_w));
 }
 // Unlinks the entry at a1[0] from the ring it names: the free-list byte at a1[0] takes the slot a3 (stored at a1[1] when

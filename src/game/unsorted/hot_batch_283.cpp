@@ -388,7 +388,7 @@ void func_0896D72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // For a0 > 0 entries: a1 points at a word (the object) that is read again after 0x08A76F20(object, 0x08A6BF34(...)). When the 0x08A76F20 test
 // does not hit, the object's vtable +0x50 entry runs and 0x08930EBC(that result, v1, a2, a3) finishes; when it hits, the vtable +0xC entry
 // runs into a frame record, 0x08930E68 gets the record and the record's word is released by 0x08B60804 and 0x08B8542C.
-// The string address 0x08C9BD48 is passed to 0x08A5BB7C when the object word is zero. (The 0x08A6BF34 call gets a0 = 0x00490000
+// The string address 0x08C9BD48 is passed to 0x08A5BB7C when the object word is zero. (The 0x08A6BF34 call gets a0 = 0x08CA0000
 // when the object word is set: that is the asm's `lui` in the delay slot of the bnez, which the emitter does not model.)
 void func_0883B6D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
@@ -399,7 +399,7 @@ void func_0883B6D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 a3 = ctx.gpr[7];
 
     u32 owner = word(rt, slot);
-    ctx.gpr[4] = 0x00490000u;
+    ctx.gpr[4] = 0x08CA0000u;
     if (owner == 0u) {
         ctx.gpr[4] = 0x08C9BD48u;
         call_here(rt, ctx, 0x08A5BB7Cu);

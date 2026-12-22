@@ -261,7 +261,7 @@ void dispatch_by_kind(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u
     u32 v0;
     if (kind == 1u) {
         ctx.gpr[3] = 1u;
-        call_here(rt, ctx, 0x08B77918u);
+        call_here(rt, ctx, 0x08C7A918u);
         v0 = ctx.gpr[2];
     } else {
         ctx.gpr[3] = static_cast<s32>(kind) < 2 ? 1u : 0u;
@@ -580,7 +580,7 @@ void func_0882B31C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_here(rt, ctx, word(rt, vtable + 0x50u));
     ctx.gpr[6] = ctx.gpr[2];
     ctx.gpr[4] = handle;
-    ctx.gpr[7] = vtable;
+    ctx.gpr[7] = ctx.gpr[3];
     call_here(rt, ctx, 0x0885E83Cu);
 }
 // 0x08833954 (a0 = a handle): calls 0x088297A8 with a local (sp+4) as a0, takes the local as an object (0x08C9A2F8 is logged through

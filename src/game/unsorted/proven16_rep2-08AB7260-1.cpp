@@ -187,7 +187,7 @@ void func_08AB7260(Runtime &rt, AllegrexContext &ctx) {
     const u32 grown = call(rt, ctx, 0x08B36170u, {table, block, word(rt, smaller_at)});
     if (grown != 0u) count = grown;  // movn $s0, $v0, $v0
     ctx.gpr[16] = count;
-    ctx.gpr[3] = 0x08D80000u;   // the `lui` of the next address
+    ctx.gpr[3] = 0x08D70000u;   // the `lui` of the next address
     ctx.gpr[20] = 0x08D74FD0u;  // s4
     release_counted(rt, ctx, block, frame.at(2u));  // the block read before 0x08B36170, not reloaded
     if (count != 0u) {

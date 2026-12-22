@@ -334,7 +334,6 @@ void func_08A4BCF0(Runtime &rt, AllegrexContext &ctx) {
         if (header.v0 != frame.at(0x4Cu)) {
             ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BAD8u, {header.v0, word(rt, frame.at(0x4Cu))});
         }
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0x4Cu)});
 
         const GuestResult offset_text = call_guest(rt, ctx, 0x08A6BBE8u, {frame.at(0x48u), 0x08CAF004u}, {});
         ctx.gpr[2] = offset_text.v0;

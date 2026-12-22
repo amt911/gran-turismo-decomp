@@ -199,7 +199,7 @@ void func_08821ADC(Runtime &rt, AllegrexContext &ctx) {
     const u32 grown = call(rt, ctx, 0x08B36170u, {first_block, second_block, word(rt, smaller_slot), smaller_slot});
     if (grown != 0u) count = grown;  // movn
     count >>= 31;                    // srl $s0, $s0, 31: the result is the sign bit
-    ctx.gpr[2] = 0x08D80000u;        // lui $v0 of the shared empty block's address
+    ctx.gpr[2] = 0x08D70000u;        // lui $v0 of the shared empty block's address
     ctx.gpr[20] = 0x08D74FD0u;       // s4
     ctx.gpr[16] = count;             // s0
     release_counted(rt, ctx, second_block, frame.at(1u));
