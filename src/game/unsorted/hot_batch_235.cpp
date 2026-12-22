@@ -302,54 +302,34 @@ void func_08A4F3CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
     SavedRegisters saved(rt, ctx, frame, {{18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x2Cu}});
     const u32 object = ctx.gpr[4];
+    const u32 data = ctx.gpr[5];
     const u32 selector = ctx.gpr[6] & 0xFFu;
-    ctx.gpr[18] = selector;
-    ctx.gpr[6] = selector;
+    ctx.gpr[18] = selector;  // the callees see s0-s2
     ctx.gpr[17] = object;
-    ctx.gpr[16] = ctx.gpr[5];
-    call_here(rt, ctx, 0x08A4EE1Cu);
-    bool finished = false;
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[2] = word(rt, object + 0x58u) & 0x4000u;
-        ctx.gpr[4] = 0x2Eu;
-        if (ctx.gpr[2] != 0u) {
-            call_here(rt, ctx, 0x08A4F5C0u);
-            ctx.gpr[7] = word(rt, frame.at(0x10u));
-            store16(frame.at(0x14u), ctx.gpr[3]);
-            ctx.gpr[3] = ctx.gpr[2] & 0xFFFFu;
-            ctx.gpr[7] = (ctx.gpr[7] & 0xFFFF0000u) | ctx.gpr[3];
-            ctx.gpr[2] >>= 16;
-            ctx.gpr[7] = (ctx.gpr[7] & 0xFFFFu) | (ctx.gpr[2] << 16);
-            ctx.gpr[2] = load16(frame.at(0x14u));
-            put(rt, frame.at(0u), ctx.gpr[7]);
-            put(rt, frame.at(0x10u), ctx.gpr[7]);
-            store16(frame.at(4u), ctx.gpr[2]);
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = frame.at(0u);
-            ctx.gpr[6] = selector;
-            call_here(rt, ctx, 0x08A4EE1Cu);
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = frame.at(0u);
-            ctx.gpr[6] = selector;
-            call_here(rt, ctx, 0x08A4EE1Cu);
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = frame.at(0u);
-            ctx.gpr[6] = selector;
-            call_here(rt, ctx, 0x08A4EE1Cu);
-            ctx.gpr[4] = 1u;
-            finished = true;
-        }
+    ctx.gpr[16] = data;
+    const u32 accepted = call_set(rt, ctx, 0x08A4EE1Cu, {object, data, selector});
+    if (accepted != 0u && (word(rt, object + 0x58u) & 0x4000u) != 0u) {
+        call_set(rt, ctx, 0x08A4F5C0u, {0x2Eu});
+        const u32 value = ctx.gpr[2];
+        store16(frame.at(0x14u), ctx.gpr[3]);
+        const u32 extra = load16(frame.at(0x14u));
+        ctx.gpr[2] = extra;
+        put(rt, frame.at(0u), value);
+        put(rt, frame.at(0x10u), value);
+        store16(frame.at(4u), extra);
+        call_set(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector, value});
+        call_set(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector});
+        call_set(rt, ctx, 0x08A4EE1Cu, {object, frame.at(0u), selector});
+        ctx.gpr[2] = 1u;
+        return;
     }
-    if (!finished) {
-        ctx.gpr[4] = 0u;
-        u32 packed = 0u;
-        for (u32 i = 0u; i < 4u; ++i) packed |= static_cast<u32>(load8(ctx.gpr[16] + i)) << (i * 8u);
-        ctx.gpr[2] = packed;
-        put(rt, ctx.gpr[17] + 0x90u, packed);
-        ctx.gpr[3] = load16(ctx.gpr[16] + 4u);
-        store16(ctx.gpr[17] + 0x94u, ctx.gpr[3]);
-    }
-    ctx.gpr[2] = ctx.gpr[4];
+    u32 packed = 0u;
+    for (u32 i = 0u; i < 4u; ++i) packed |= static_cast<u32>(load8(data + i)) << (i * 8u);
+    put(rt, object + 0x90u, packed);
+    const u32 half = load16(data + 4u);
+    ctx.gpr[3] = half;
+    store16(object + 0x94u, half);
+    ctx.gpr[2] = 0u;
 }
 // Dispatches the stream-position value of mode 1: fetches the holder from 0x08A57854 into the first slot,
 // asserts it and the argument slot's object, runs that object's virtual method at vtable + 0x5C with the frame

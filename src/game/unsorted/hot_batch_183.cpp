@@ -343,13 +343,18 @@ void func_088E82E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_088E8688(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
-    ctx.gpr[2] = word(rt, self + 0x2E4u);
-    if (ctx.gpr[2] == 0u) return;
-    ctx.gpr[2] = word(rt, self + 0x24u);
-    if (ctx.gpr[2] == 0u) return;
-    ctx.gpr[2] = word(rt, self + 0x1Cu);
-    if (ctx.gpr[2] != 0u) return;
-    set_byte(rt, call(rt, ctx, 0x088E7EA0u, {self}) + 5u, 1u);
+    const u32 ready = word(rt, self + 0x2E4u);
+    ctx.gpr[2] = ready;
+    if (ready == 0u) return;
+    const u32 target = word(rt, self + 0x24u);
+    ctx.gpr[2] = target;
+    if (target == 0u) return;
+    const u32 busy = word(rt, self + 0x1Cu);
+    ctx.gpr[2] = busy;
+    if (busy != 0u) return;
+    const u32 entry = call(rt, ctx, 0x088E7EA0u, {self});
+    ctx.gpr[3] = 1u;
+    set_byte(rt, entry + 5u, 1u);
 }
 void func_088EAA7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -449,11 +454,12 @@ void func_08939FA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self, 0x08CC6808u);
     call(rt, ctx, 0x08B28DCCu, {self + 0x14u});
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    put(rt, self + 0xCu, ctx.gpr[2]);
+    constexpr u32 unset = 0xFFFFFFFFu;
+    put(rt, self + 0xCu, unset);
     put(rt, self + 0x10u, 0u);
-    put(rt, self + 4u, ctx.gpr[2]);
-    put(rt, self + 8u, ctx.gpr[2]);
+    put(rt, self + 4u, unset);
+    put(rt, self + 8u, unset);
+    ctx.gpr[2] = unset;
 }
 // func_08939FA4 with other constants:
 void func_08939F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -461,11 +467,12 @@ void func_08939F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self, 0x08CC6808u);
     call(rt, ctx, 0x08B28DCCu, {self + 0x14u});
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    put(rt, self + 0xCu, ctx.gpr[2]);
+    constexpr u32 unset = 0xFFFFFFFFu;
+    put(rt, self + 0xCu, unset);
     put(rt, self + 0x10u, 0u);
-    put(rt, self + 4u, ctx.gpr[2]);
-    put(rt, self + 8u, ctx.gpr[2]);
+    put(rt, self + 4u, unset);
+    put(rt, self + 8u, unset);
+    ctx.gpr[2] = unset;
 }
 void func_08947B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CF2EC0u); ctx.fpr[1] = float_at(rt, 0x08CF2EC0u); G[3] = word(rt, G[4] + 8u); G[4] = 0x64u; ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[12]); G[6] = G[3] + 0x778u; G[2] = sext(load8(G[6] + 5u), 8u); G[3] = static_cast<std::uint32_t>(trunc_w_s(ctx.fpr[1])); ctx.fpr[0] = std::bit_cast<float>(G[3]); G[2] += G[3]; G[3] = static_cast<std::int32_t>(G[2]) < 0x65 ? 1u : 0u; G[5] = sext(G[2], 8u); G[2] = static_cast<std::int32_t>(G[2]) < -0x64 ? 1u : 0u; if (G[3] != 0u) { G[4] = 0xFFFFFF9Cu; if (G[2] == 0u) G[4] = G[5]; } store8(G[6] + 5u, G[4]); }
 // With a1 zero: 0x08A97A6C(slot), then 0x08A5BAD8(self, word(slot)) unless self is the slot, then 0x08A5B9EC(slot); slot = sp + 0. Otherwise nothing.

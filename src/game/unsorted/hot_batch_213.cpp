@@ -824,117 +824,89 @@ void func_088CA680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 64-bit sum of its result and the byte's product decides: if the pair is below the sum the result is (low - low) and
 // otherwise the difference is zero unless the low words also compare.
 void func_088DB208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    const std::uint32_t s2 = G[18];
-    const std::uint32_t s3 = G[19];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        G[3] = word(rt, G[4] + 0x130u);
-        G[18] = word(rt, G[3] + 0x38u);
-        G[19] = word(rt, G[3] + 0x3Cu);
-        G[2] = G[18] | G[19];
-        G[5] += G[4];
-        bool zero = true;
-        if (G[2] != 0u) {
-            G[3] = sext(load8(G[5] + 0x78u), 8);
-            G[2] = 0xFFFFFFFFu;
-            G[16] = G[3];
-            G[17] = sra(G[3], 31);
-            if (G[3] != G[2]) {
-                call_here(rt, ctx, 0x088D9C70u);
-                G[4] = 0x3E8u;
-                {
-                    const std::uint64_t product = static_cast<std::uint64_t>(G[16]) * G[4];
-                    ctx.lo = static_cast<std::uint32_t>(product);
-                    ctx.hi = static_cast<std::uint32_t>(product >> 32);
-                }
-                G[9] = G[3];
-                G[8] = G[2];
-                G[3] = ctx.hi;
-                G[2] = ctx.lo;
-                ctx.lo = G[3];
-                {
-                    const std::uint64_t sum = ((static_cast<std::uint64_t>(ctx.hi) << 32) | ctx.lo)
-                        + static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<std::int32_t>(G[4])) * static_cast<std::int32_t>(G[17]));
-                    ctx.lo = static_cast<std::uint32_t>(sum);
-                    ctx.hi = static_cast<std::uint32_t>(sum >> 32);
-                }
-                G[6] = G[18] + G[2];
-                G[4] = G[6] < G[18] ? 1u : 0u;
-                G[3] = ctx.lo;
-                G[7] = G[19] + G[3];
-                G[7] = G[4] + G[7];
-                G[2] = G[9] < G[7] ? 1u : 0u;
-                G[3] = G[6] - G[8];
-                if (G[2] != 0u) {
-                    zero = false;
-                } else if (G[9] == G[7]) {
-                    G[2] = G[8] < G[6] ? 1u : 0u;
-                    if (G[2] != 0u) zero = false;
-                }
-            }
+    GuestFrame frame(ctx, 0x20u);
+    const u32 self = ctx.gpr[4];
+    const u32 block = word(rt, self + 0x130u);
+    const u32 storedLow = word(rt, block + 0x38u);
+    const u32 storedHigh = word(rt, block + 0x3Cu);
+    const u32 entry = ctx.gpr[5] + self;
+    u32 difference = 0u;
+    if ((storedLow | storedHigh) != 0u) {
+        const u32 factor = sext(load8(entry + 0x78u), 8);
+        if (factor != 0xFFFFFFFFu) {
+            ctx.gpr[2] = 0xFFFFFFFFu;
+            ctx.gpr[3] = factor;
+            const u32 nowLow = call_set(rt, ctx, 0x088D9C70u, {self, entry});
+            const u32 nowHigh = ctx.gpr[3];
+            // factor (sign-extended to 64 bits) times 1000: multu, mtlo, madd.
+            const std::uint64_t product = static_cast<std::uint64_t>(factor) * 1000u;
+            const std::uint64_t upper = ((product >> 32) << 32 | (product >> 32))
+                + static_cast<std::uint64_t>(std::int64_t{1000} * (static_cast<s32>(factor) >> 31));
+            ctx.lo = static_cast<u32>(upper);
+            ctx.hi = static_cast<u32>(upper >> 32);
+            const u32 targetLow = storedLow + static_cast<u32>(product);
+            const u32 carry = targetLow < storedLow ? 1u : 0u;
+            const u32 targetHigh = storedHigh + ctx.lo + carry;
+            if (nowHigh < targetHigh || (nowHigh == targetHigh && nowLow < targetLow)) difference = targetLow - nowLow;
         }
-        if (zero) G[3] = 0u;
-        G[2] = G[3];
     }
-    G[16] = s0;
-    G[17] = s1;
-    G[18] = s2;
-    G[19] = s3;
+    ctx.gpr[2] = difference;
+    ctx.gpr[3] = difference;
 }
 // Asks 0x08B0979C for an object, then 0x08B099A4 for a count n (returned in v0). The object at self+0x538 gets its first
 // virtual (+0xA4) called on it; if that returns nonzero, self+0x560 is set to 0. Otherwise its virtual +0xB4 decides: nonzero
 // takes the count stored at self+0x560, zero calls 0x08B0A998 (with a0 = 0x1D and a1 = n * 64) when that count is below
 // n * 60. The count at self+0x560 then becomes its old value + 1 and v0 returns 3 (first branch), 0, or 2 (the 0x08B0A998 case).
 void func_088EBFDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t caller_s0 = ctx.gpr[16];
+    const std::uint32_t caller_s1 = ctx.gpr[17];
     {
         GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t self = G[4];
-        G[16] = self;
-        call_here(rt, ctx, 0x08B0979Cu);
-        G[4] = G[2];
-        G[5] = 0u;
-        call_here(rt, ctx, 0x08B099A4u);
-        const std::uint32_t count = G[2];
-        G[5] = count << 6;
-        G[2] = count << 2;
-        const std::uint32_t limit = G[5] - G[2];
-        G[17] = limit;
-        G[4] = word(rt, self + 0x538u);
-        G[3] = word(rt, G[4]);
-        G[2] = word(rt, G[3] + 0xA4u);
-        call_here(rt, ctx, G[2]);
-        G[6] = 0u;
-        G[3] = 3u;
-        if (G[2] == 0u) {
-            G[4] = word(rt, self + 0x538u);
-            G[3] = word(rt, G[4]);
-            G[2] = word(rt, G[3] + 0xB4u);
-            call_here(rt, ctx, G[2]);
-            G[3] = 0u;
-            if (G[2] == 0u) {
-                G[6] = word(rt, self + 0x560u);
-                G[4] = 0x1Du;
-                G[2] = limit < G[6] ? 1u : 0u;
-                G[3] = 2u;
-                if (G[2] != 0u) {
-                    call_here(rt, ctx, 0x08B0A998u);
-                    G[6] = word(rt, self + 0x560u);
-                    G[3] = 0u;
-                }
+        ctx.gpr[16] = self;  // the callees see s0 and s1
+        const std::uint32_t source = call_set(rt, ctx, 0x08B0979Cu, {self});
+        const std::uint32_t count = call_set(rt, ctx, 0x08B099A4u, {source, 0u});
+        const std::uint32_t limit = (count << 6) - (count << 2);
+        ctx.gpr[17] = limit;
+        // `lw a0, 0x538(self); lw v1, 0(a0); lw v0, offset(v1); jalr v0`
+        auto method = [&](std::uint32_t offset) {
+            const std::uint32_t object = word(rt, self + 0x538u);
+            const std::uint32_t table = word(rt, object);
+            const std::uint32_t target = word(rt, table + offset);
+            ctx.gpr[3] = table;
+            ctx.gpr[2] = target;
+            ctx.gpr[4] = object;
+            return target;
+        };
+        const std::uint32_t first = method(0xA4u);
+        ctx.gpr[5] = count << 6;  // left from the computation of the limit
+        const std::uint32_t handled = call_set(rt, ctx, first, {ctx.gpr[4], ctx.gpr[5]});
+        std::uint32_t elapsed = 0u;
+        std::uint32_t result = 3u;
+        if (handled == 0u) {
+            const std::uint32_t second = method(0xB4u);
+            const std::uint32_t ready = call_set(rt, ctx, second, {ctx.gpr[4]});
+            result = 0u;
+            if (ready != 0u) {
+                elapsed = word(rt, self + 0x560u);
             } else {
-                G[6] = word(rt, self + 0x560u);
+                elapsed = word(rt, self + 0x560u);
+                if (limit < elapsed) {
+                    ctx.gpr[2] = 1u;
+                    ctx.gpr[3] = 2u;
+                    call_set(rt, ctx, 0x08B0A998u, {0x1Du});
+                    elapsed = word(rt, self + 0x560u);
+                } else {
+                    result = 2u;
+                }
             }
         }
-        G[2] = G[6] + 1u;
-        put(rt, self + 0x560u, G[2]);
-        G[2] = G[3];
+        put(rt, self + 0x560u, elapsed + 1u);
+        ctx.gpr[2] = result;
+        ctx.gpr[3] = result;
     }
-    G[16] = s0;
-    G[17] = s1;
+    ctx.gpr[16] = caller_s0;
+    ctx.gpr[17] = caller_s1;
 }
 // Copies a 0x40-byte block (four 16-byte steps) inside the object at a0, but only when the word at a0 is not zero (otherwise
 // v0 = 0 and v1 = a0 + 8 and nothing else changes). The byte at +0x88 picks the direction: nonzero copies +8 to +0x48,

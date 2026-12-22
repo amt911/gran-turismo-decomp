@@ -413,12 +413,15 @@ void func_08BAE364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08ABB5F0(holder): when holder and *holder are set, the virtual +0x38 of *holder (a1 = holder).
 void func_08ABB5F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = ctx.gpr[4];
-    ctx.gpr[5] = holder;
     if (holder == 0u) return;
-    ctx.gpr[2] = word(rt, holder);
-    ctx.gpr[4] = ctx.gpr[2];
-    if (ctx.gpr[2] == 0u) return;
-    tail_virtual(rt, ctx, ctx.gpr[2], 0x38u);
+    const std::uint32_t object = word(rt, holder);
+    ctx.gpr[2] = object;
+    if (object == 0u) return;
+    const std::uint32_t table = word(rt, object);
+    const std::uint32_t function = word(rt, table + 0x38u);
+    ctx.gpr[2] = table;
+    ctx.gpr[25] = function;
+    tail_call(ctx, function, {object, holder});
 }
 // func_08AD58D8(this): sets the vtable 0x08CD6EA0, func_08AD5834(this), then func_08AD7DF8(this).
 void func_08AD58D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -496,13 +499,16 @@ void func_08BABD2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // low byte).
 void func_08ABCBEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = ctx.gpr[4];
-    ctx.gpr[6] = ctx.gpr[5] & 0xFFu;
+    const std::uint32_t flag = ctx.gpr[5] & 0xFFu;
     if (holder == 0u) return;
-    ctx.gpr[2] = word(rt, holder);
-    ctx.gpr[5] = holder;
-    ctx.gpr[4] = ctx.gpr[2];
-    if (ctx.gpr[2] == 0u) return;
-    tail_virtual(rt, ctx, ctx.gpr[2], 0x24u);
+    const std::uint32_t object = word(rt, holder);
+    ctx.gpr[2] = object;
+    if (object == 0u) return;
+    const std::uint32_t table = word(rt, object);
+    const std::uint32_t function = word(rt, table + 0x24u);
+    ctx.gpr[2] = table;
+    ctx.gpr[25] = function;
+    tail_call(ctx, function, {object, holder, flag});
 }
 // func_08895074 / func_08895098 / func_088950BC() -> the byte-reversed word at +0x18 / +0xC / +8 of func_08894B68().
 void byte_reversed_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t offset) {

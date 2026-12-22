@@ -967,7 +967,8 @@ void func_088AF3C8(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x80u);
     const s32 count = static_cast<s32>(word(rt, self + 4u));
     s32 highest = -1;
-    std::vector<u32> list; // the original's alloca'd index list
+    GuestFrame list_block(ctx, (static_cast<u32>(count) * 4u + 0x1Eu) & ~15u);  // where the original keeps `list`; the callees' frames go below
+    std::vector<u32> list;
     auto record = [&](u32 index) { return word(rt, self + 0x10u) + index * 0x440u; };
     if (count > 0) {
         s32 limit = count;

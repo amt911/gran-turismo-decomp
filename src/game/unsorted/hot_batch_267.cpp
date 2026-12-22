@@ -257,15 +257,14 @@ void set_flag_and_text(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
 // from 0x08B62344(8) prepared by 0x0888F3CC at +0x44, the constant 0x481907FF at +0x50, a zero byte at +0x68 + i) and the tail fields
 // (+0x74 = 1, bytes +0x6B / +0x6C and word +0x70 zero). v0 = 1.
 void init_entry_record(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    constexpr u32 kConstant = 0x481907FFu;
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(ctx);
-    ctx.gpr[22] = 0x481907FFu;
+    ctx.gpr[22] = kConstant;  // the callees see s0-s6
     ctx.gpr[21] = 3u;
-    ctx.gpr[20] = 0u;
     ctx.gpr[19] = self;
     ctx.gpr[18] = self;
-    ctx.gpr[17] = self;
     put(rt, self + 0x1Cu, 1u);
     ctx.gpr[2] = 2u;
     put(rt, self + 0x20u, 2u);
@@ -276,20 +275,21 @@ void init_entry_record(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
     put(rt, self + 0xCu, 0u);
     put(rt, self + 0x24u, 0u);
     put(rt, self + 0x28u, 0u);
-    do {
-        put(rt, ctx.gpr[17] + 0x2Cu, 0u);
-        ctx.gpr[20] += 1u;
-        put(rt, ctx.gpr[17] + 0x38u, 0u);
+    for (u32 index = 0u; index != 3u; ++index) {
+        const u32 entry = self + 4u * index;
+        ctx.gpr[17] = entry;
+        ctx.gpr[19] = self + index;
+        ctx.gpr[20] = index + 1u;
+        put(rt, entry + 0x2Cu, 0u);
+        put(rt, entry + 0x38u, 0u);
         const u32 member = call_set(rt, ctx, 0x08B62344u, {8u});
         ctx.gpr[16] = member;
         call_set(rt, ctx, 0x0888F3CCu, {member});
-        put(rt, ctx.gpr[17] + 0x44u, member);
-        put(rt, ctx.gpr[17] + 0x50u, ctx.gpr[22]);
-        put(rt, ctx.gpr[17] + 0x5Cu, 0u);
-        ctx.gpr[17] += 4u;
-        rt.memory().store8(ctx.gpr[19] + 0x68u, 0u);
-        ctx.gpr[19] += 1u;
-    } while (ctx.gpr[20] != ctx.gpr[21]);
+        put(rt, entry + 0x44u, member);
+        put(rt, entry + 0x50u, kConstant);
+        put(rt, entry + 0x5Cu, 0u);
+        rt.memory().store8(self + index + 0x68u, 0u);
+    }
     ctx.gpr[2] = 1u;
     put(rt, self + 0x74u, 1u);
     rt.memory().store8(self + 0x6Bu, 0u);

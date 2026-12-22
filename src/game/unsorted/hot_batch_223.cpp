@@ -58,40 +58,42 @@ void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 
 // A function-local static initialised once (guard byte at `guard`, storage at `object`). While the guard byte is clear, the
 // acquire call decides: nonzero means this caller zeroes the object's words +0, +4, +8 and then releases the guard.
-// Returns `object`. v1 is the guard byte as loaded, then as the last call left it.
+// Returns `object`. v1 is left as the guard byte, or as the last call left it.
 std::uint32_t once_static(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t guard, std::uint32_t object) {
-    ctx.gpr[3] = sext(rt.memory().load8(guard), 8);
-    if (ctx.gpr[3] == 0u) {
-        ctx.gpr[4] = guard;
-        call_here(rt, ctx, 0x08B6441Cu);
-        if (ctx.gpr[2] != 0u) {
-            put(rt, object + 4u, 0u);
-            put(rt, object + 8u, 0u);
-            put(rt, object, 0u);
-            ctx.gpr[4] = guard;
-            call_here(rt, ctx, 0x08B64494u);
-        }
+    const std::uint32_t state = sext(rt.memory().load8(guard), 8);
+    ctx.gpr[3] = state;
+    if (state == 0u && call_indirect(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
+        put(rt, object + 4u, 0u);
+        put(rt, object + 8u, 0u);
+        put(rt, object, 0u);
+        call_indirect(rt, ctx, 0x08B64494u, {guard});
     }
     return object;
 }
-// The gate of the eighteen functions below (see func_08B9C7D4). `holder` (a0) points at a pointer p. The first object is
-// the method at +8 of p (called with a0 = p) when p is set, else the static 0x08D75878. The second once-initialised static
-// (`guard`, `object`) is then checked: when the first object is that static the result is word(holder) + add, else 0.
+// The gate of the eighteen functions below (see func_08B9C7D4). `holder` points at a pointer p (a null holder gives 0).
+// The first object is the method at +8 of p (called with a0 = p) when p is set, else the static 0x08D75878. The second
+// once-initialised static (`guard`, `object`) is then checked: when the first object is that static the result is
+// word(holder) + add, else 0.
 std::uint32_t gate_result(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t holder, std::uint32_t guard,
                           std::uint32_t object, std::uint32_t add) {
-    ctx.gpr[4] = word(rt, holder);
+    if (holder == 0u) return 0u;
+    const std::uint32_t pointer = word(rt, holder);
     std::uint32_t first = 0u;
-    if (ctx.gpr[4] != 0u) {
-        ctx.gpr[3] = word(rt, ctx.gpr[4]);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 8u);
-        call_here(rt, ctx, ctx.gpr[2]);
-        first = ctx.gpr[2];
+    if (pointer != 0u) {
+        const std::uint32_t vtable = word(rt, pointer);
+        ctx.gpr[3] = vtable;
+        first = call_indirect(rt, ctx, word(rt, vtable + 8u), {pointer});
     } else {
         first = once_static(rt, ctx, 0x08D75290u, 0x08D75878u);
     }
     once_static(rt, ctx, guard, object);
     if (first != object) return 0u;
     return word(rt, holder) + add;
+}
+// The prologue's stores of the gate functions: s0-s3 and ra, as they were on entry.
+void save_gate_registers(psprecomp::Runtime &rt, const psprecomp::AllegrexContext &ctx, const GuestFrame &frame) {
+    for (std::uint32_t index = 0; index < 4u; ++index) put(rt, frame.at(index * 4u), ctx.gpr[16u + index]);
+    put(rt, frame.at(0x10u), ctx.gpr[31]);
 }
 
 } // namespace
@@ -107,12 +109,8 @@ std::uint32_t gate_result(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08B9C7D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75798u, 0x08D757DCu, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75798u, 0x08D757DCu, 4u);
 }
 // a2 == 0: fetches a pointer through 0897E844 into sp+4 (a null one goes to 08A5BB7C), reads f12 from its +0x200, then
 // 08A87EEC on sp+8, 08A5BAD8 on a0 when it is not that, and 08A5B9EC on sp+8 and sp+4. a2 == 1: 0897E844 into sp+0, then the
@@ -225,204 +223,136 @@ void func_0899C558(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA0394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D757C8u, 0x08D757E8u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D757C8u, 0x08D757E8u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D757F4 (guard 0x08D75790) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA04F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75790u, 0x08D757F4u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75790u, 0x08D757F4u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D75800 (guard 0x08D75708) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA0654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75708u, 0x08D75800u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75708u, 0x08D75800u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D7580C (guard 0x08D75780) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA07B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75780u, 0x08D7580Cu, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75780u, 0x08D7580Cu, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D75818 (guard 0x08D75778) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA0914(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75778u, 0x08D75818u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75778u, 0x08D75818u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D75824 (guard 0x08D75770) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA0A74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75770u, 0x08D75824u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75770u, 0x08D75824u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D75830 (guard 0x08D75768) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA0BD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75768u, 0x08D75830u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75768u, 0x08D75830u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D75848 (guard 0x08D75788) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA0E34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75788u, 0x08D75848u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75788u, 0x08D75848u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D75854 (guard 0x08D75760) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA0F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75760u, 0x08D75854u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75760u, 0x08D75854u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D75860 (guard 0x08D75758) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA10F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D75758u, 0x08D75860u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D75758u, 0x08D75860u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D7586C (guard 0x08D757B8) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BA1254(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D757B8u, 0x08D7586Cu, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D757B8u, 0x08D7586Cu, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D76388 (guard 0x08D762D8) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BBE2D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D762D8u, 0x08D76388u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D762D8u, 0x08D76388u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D76394 (guard 0x08D76380) is then initialised once, and v0 = *a0 + 8
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BC9F18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D76380u, 0x08D76394u, 8u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D76380u, 0x08D76394u, 8u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D763A0 (guard 0x08D76378) is then initialised once, and v0 = *a0 + 8
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BCA078(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D76378u, 0x08D763A0u, 8u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D76378u, 0x08D763A0u, 8u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D763AC (guard 0x08D76370) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BCA1D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D76370u, 0x08D763ACu, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D76370u, 0x08D763ACu, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D763B8 (guard 0x08D76368) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BCA338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D76368u, 0x08D763B8u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D76368u, 0x08D763B8u, 4u);
 }
 // Gate on the pointer at a0 (0 when a0 is 0): the first object is the method at +8 of that pointer, or the static
 // 0x08D75878 when it is null; the static 0x08D763C4 (guard 0x08D76360) is then initialised once, and v0 = *a0 + 4
 // when the first object is that static, else 0. s0-s3 and ra are saved to the frame as the original does.
 void func_08BCA498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), G[16]);
-    put(rt, frame.at(0x4u), G[17]);
-    put(rt, frame.at(0x8u), G[18]);
-    put(rt, frame.at(0xCu), G[19]);
-    put(rt, frame.at(0x10u), G[31]);
-    G[2] = G[4] == 0u ? 0u : gate_result(rt, ctx, G[4], 0x08D76360u, 0x08D763C4u, 4u);
+    save_gate_registers(rt, ctx, frame);
+    ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D76360u, 0x08D763C4u, 4u);
 }
 void func_08BCA5F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); G[16] = G[4]; if (G[4] == 0u) { G[2] = 0u; } else { G[4] = word(rt, G[16]); G[2] = 0x08D70000u; if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 8u); call_here(rt, ctx, G[2]); G[17] = G[2]; } else { G[3] = sext(load8(0x08D75290u), 8); G[17] = 0x08D75290u; if (G[3] == 0u) { G[4] = G[17]; call_here(rt, ctx, 0x08B6441Cu); if (G[2] == 0u) { G[17] = 0x08D75878u; } else { G[3] = 0x08D70000u; G[2] = 0x08D75878u; G[4] = G[17]; put(rt, G[2] + 4u, 0u); G[17] = G[2]; put(rt, G[2] + 8u, 0u); put(rt, 0x08D75878u, 0u); call_here(rt, ctx, 0x08B64494u); } } else { G[17] = 0x08D75878u; } } G[2] = 0x08D70000u; G[3] = sext(load8(0x08D76358u), 8); G[18] = 0x08D76358u; G[19] = 0x08D70000u; if (G[3] == 0u) { G[4] = G[18]; call_here(rt, ctx, 0x08B6441Cu); if (G[2] != 0u) { G[2] = 0x08D763D0u; G[4] = G[18]; put(rt, G[2] + 8u, 0u); put(rt, G[2] + 4u, 0u); put(rt, 0x08D763D0u, 0u); call_here(rt, ctx, 0x08B64494u); } } G[2] = 0x08D763D0u; if (G[17] != G[2]) { G[2] = 0u; } else { G[2] = word(rt, G[16]); G[2] += 4u; } } G[16] = word(rt, frame.at(0x0u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); } }
 void func_08BCA758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); G[16] = G[4]; if (G[4] == 0u) { G[2] = 0u; } else { G[4] = word(rt, G[16]); G[2] = 0x08D70000u; if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 8u); call_here(rt, ctx, G[2]); G[17] = G[2]; } else { G[3] = sext(load8(0x08D75290u), 8); G[17] = 0x08D75290u; if (G[3] == 0u) { G[4] = G[17]; call_here(rt, ctx, 0x08B6441Cu); if (G[2] == 0u) { G[17] = 0x08D75878u; } else { G[3] = 0x08D70000u; G[2] = 0x08D75878u; G[4] = G[17]; put(rt, G[2] + 4u, 0u); G[17] = G[2]; put(rt, G[2] + 8u, 0u); put(rt, 0x08D75878u, 0u); call_here(rt, ctx, 0x08B64494u); } } else { G[17] = 0x08D75878u; } } G[2] = 0x08D70000u; G[3] = sext(load8(0x08D76350u), 8); G[18] = 0x08D76350u; G[19] = 0x08D70000u; if (G[3] == 0u) { G[4] = G[18]; call_here(rt, ctx, 0x08B6441Cu); if (G[2] != 0u) { G[2] = 0x08D763DCu; G[4] = G[18]; put(rt, G[2] + 8u, 0u); put(rt, G[2] + 4u, 0u); put(rt, 0x08D763DCu, 0u); call_here(rt, ctx, 0x08B64494u); } } G[2] = 0x08D763DCu; if (G[17] != G[2]) { G[2] = 0u; } else { G[2] = word(rt, G[16]); G[2] += 4u; } } G[16] = word(rt, frame.at(0x0u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); } }

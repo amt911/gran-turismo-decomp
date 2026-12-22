@@ -121,8 +121,9 @@ void func_08C5C4B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     Cursor b{word(rt, ctx.gpr[6]), word(rt, ctx.gpr[6] + 4u)};
 
     const u32 locale = call(rt, ctx, kLocaleObject, {locale_holder + 0x6Cu});
-    // The one-word-per-accepted-candidate index array the original cuts below its frame.
-    const u32 array = frame.at(0u) - (((count << 2) + 0x1Eu) & kArrayRound);
+    // The one-word-per-accepted-candidate index array, a run-time block under the frame: sp moves, or the calls below would write over it.
+    GuestFrame array_frame(ctx, ((count << 2) + 0x1Eu) & kArrayRound);
+    const u32 array = array_frame.at(0u);
 
     // --- the first peek of each cursor (0x08C5C538 / 0x08C5C550) ---
     u32 a_char = kNoChar;

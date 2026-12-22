@@ -349,19 +349,25 @@ void func_08B55218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // display list (t0 = the state block, as the asm leaves it).
 void emit_primitive(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t prim, std::uint32_t count,
                     std::uint32_t vertices, std::uint32_t vertex_type) {
-    ctx.gpr[8] = kGuState;
     const std::uint32_t list = word(rt, kGuListPointer);
+    const std::uint32_t base = 0x10000000u | ((vertices >> 24) & 0xFFu) << 16;
+    const std::uint32_t address = 0x01000000u | (vertices & 0x00FFFFFFu);
+    const std::uint32_t type = 0x12000000u | vertex_type;
+    const std::uint32_t draw = 0x04000000u | (prim & 7u) << 16 | (count & 0xFFFFu);
+    const std::uint32_t end = list + 0x10u;
+    put(rt, list, base);
+    put(rt, list + 4u, address);
+    put(rt, list + 8u, type);
+    put(rt, list + 0xCu, draw);
+    put(rt, kGuListPointer, end);
+    // The registers as the asm leaves them.
+    ctx.gpr[2] = end;
+    ctx.gpr[3] = draw;
+    ctx.gpr[4] = base;
+    ctx.gpr[5] = address;
+    ctx.gpr[6] = type;
     ctx.gpr[7] = list;
-    ctx.gpr[4] = 0x10000000u | ((vertices >> 24) & 0xFFu) << 16;
-    ctx.gpr[3] = 0x04000000u | (prim & 7u) << 16 | (count & 0xFFFFu);
-    ctx.gpr[5] = 0x01000000u | (vertices & 0x00FFFFFFu);
-    ctx.gpr[6] = 0x12000000u | vertex_type;
-    ctx.gpr[2] = list + 0x10u;
-    put(rt, list, ctx.gpr[4]);
-    put(rt, list + 4u, ctx.gpr[5]);
-    put(rt, list + 8u, ctx.gpr[6]);
-    put(rt, list + 0xCu, ctx.gpr[3]);
-    put(rt, kGuListPointer, ctx.gpr[2]);
+    ctx.gpr[8] = kGuState;
 }
 
 // func_08B53D2C(prim, uv_matrix, count, uvs, t0 = colors): func_08B53898 with an optional second source. With colors,

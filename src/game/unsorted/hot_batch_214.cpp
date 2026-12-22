@@ -471,33 +471,39 @@ void func_088E77D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 index = ctx.gpr[6];
     ctx.gpr[7] = 0u;
     ctx.gpr[6] = 2u;
-    ctx.gpr[2] = word(rt, self + 0x10u);
-    if (ctx.gpr[2] != wanted) return;
+    const u32 current = word(rt, self + 0x10u);
+    ctx.gpr[2] = current;
+    if (current != wanted) return;
+    u32 next = 0u;
+    u32 difference = 0u;
+    u32 target = 0u;
     {
         GuestFrame frame(ctx, 0x10u);
         put(rt, self + 0x14u, 0xB4u);
         call_set(rt, ctx, 0x08917E80u, {word(rt, word(rt, self) + 0x5C8u), 0xBu, 2u, 0u});
-        call_set(rt, ctx, 0x088DA788u, {word(rt, self), word(rt, self + 0x10u)});
-        const u32 owner = ctx.gpr[2];
-        ctx.gpr[6] = word(rt, self + 0x1Cu);
-        const u32 slot = self + 4u * ctx.gpr[6];
-        ctx.gpr[5] = word(rt, self + 0x24u);
-        ctx.gpr[4] = word(rt, owner + 0x74u) - ctx.gpr[5];
-        put(rt, self + 0x28u, ctx.gpr[4]);
-        ctx.gpr[6] += 1u;
-        ctx.gpr[5] = index;
-        put(rt, slot + 0x30u, ctx.gpr[4]);
-        ctx.gpr[3] = word(rt, owner + 0x74u);
-        ctx.gpr[4] = word(rt, self);
-        put(rt, self + 0x1Cu, ctx.gpr[6]);
-        put(rt, self + 0x24u, ctx.gpr[3]);
-        store8(word(rt, ctx.gpr[4] + 0x618u), 0u);
-        ctx.gpr[4] = word(rt, self + 8u);
-        ctx.gpr[6] = word(rt, self + 0x28u);
-        ctx.gpr[2] = word(rt, ctx.gpr[4]);
+        const u32 owner = call_set(rt, ctx, 0x088DA788u, {word(rt, self), word(rt, self + 0x10u)});
+        const u32 slot_index = word(rt, self + 0x1Cu);
+        const u32 slot = self + 4u * slot_index;
+        const u32 delta = word(rt, owner + 0x74u) - word(rt, self + 0x24u);
+        put(rt, self + 0x28u, delta);
+        put(rt, slot + 0x30u, delta);
+        const u32 mark = word(rt, owner + 0x74u);
+        ctx.gpr[3] = mark;
+        const u32 parent = word(rt, self);
+        put(rt, self + 0x1Cu, slot_index + 1u);
+        put(rt, self + 0x24u, mark);
+        store8(word(rt, parent + 0x618u), 0u);
+        next = word(rt, self + 8u);
+        difference = word(rt, self + 0x28u);
+        const u32 table = word(rt, next);
+        ctx.gpr[2] = table;
+        target = word(rt, table + 0x78u);
     }
-    ctx.gpr[25] = word(rt, ctx.gpr[2] + 0x78u);
-    jump(ctx, ctx.gpr[25]);
+    ctx.gpr[4] = next;
+    ctx.gpr[5] = index;
+    ctx.gpr[6] = difference;
+    ctx.gpr[25] = target;
+    jump(ctx, target);
 }
 // Copies `end - src` bytes of 16-byte entries from src to dst (each entry: four words, the same order): leaves the last words in
 // v0..a1, src / dst / end in a2 / a3 / t0 as the copy loop does.

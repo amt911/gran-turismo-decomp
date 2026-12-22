@@ -4457,6 +4457,9 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   original (`objdump`) showed every `addss` keeps its first operand, so the difference came from the products: the original keeps `fs`, the
   weight, and plain `a * b` in the draft kept the value's NaN. `mul_keeping_nan` keeps it.
 - So look before filing a payload mismatch under noise: the same bytes in every scene mean a rule, not chance.
+- The other way round exists too: `0894A520` (a sum of products; dirt, 1 of 7 cases, both results NaN) differs because the compiler turned the *baseline's*
+  `f20 + f0` into `addss f20, f0`, which keeps the product's NaN. Writing the FPU's order in the C changes nothing there. Read the compiled baseline
+  before "fixing" a payload.
 
 ## A caller of setjmp cannot be decompiled either, and only `--decomp on` says so (2026-12-22)
 - With every function decompiled the game stopped before the main menu: "fiber return address reached with no suspended fiber" (exit 3) or a pad
@@ -4474,7 +4477,10 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   unsigned compare for `slt` (`088E1808`), a `v0` set in the delay slot of a branch that is not likely (`088C38AC`: `beqz v0, X` + `mv v0, v1`
   gives `v1` on both ways), an early return with another `v0` (`08AFEC54`, `0898DC1C`), a `v0` that goes through an empty callee (`08C41514` and
   its four siblings), saved registers copied out by a list that overruns the frame (`08B22E94`), and the conversion below (`088A5C18`). Only the sign or payload of a NaN is left:
-  `0893D9AC`, `08B56C94`. The other eighteen did not differ in those two scenes and have not been read. A function goes on such a list with its cause written, or not at all.
+  `0893D9AC`, `08B56C94`. In other scenes: `089727C0`, `088A657C`, `089DA468` and
+  `08A051A4` handed a callee another `v0` or other saved registers (fixed); `088FC45C` and `08A56CD8` differ in one case where a random pointer
+  enters the thread library; `0893CF04` and `08946130` differ in mantissa bytes of a car structure placed in VRAM, probably a NaN's payload
+  (not proven). The rest did not differ and have not been read. A function goes on such a list with its cause written, or not at all.
 - **trunc.w.s saturates on both sides**: below -2^31 it gives 0x80000000. A helper that gave 0x7FFFFFFF there had been copied into 365 files, and
   40 casts had no guard at all. Use `gt::trunc_word` (`include/gt/fpu.hpp`). `clang-query` with `hasCastKind("CK_FloatingToIntegral")` lists every
   conversion in three minutes. It also found two classes that saved `f20`-`f31` in integers, so they came back without their fraction; no gate
@@ -4484,3 +4490,21 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
 - `func_08AC8110` (the music feed) stopped the tuning route under `--decomp on`: its read size is set in a delay slot (`lui v0, 0x2` after
   `bltz v0`). It was in the scripted-imports tier, whose note said that path was not reached. A weaker tier is a list of places to look first.
 - After a merge that installs many functions, run every route with `--decomp on`, uncapped, next to `--decomp off` (24 routes in 25 minutes).
+- **A run-time stack block has to move `sp`**: `func_08C5C4B4` (matches a word of the input against a list of names, for the C++ locale code) kept its
+  index array at `frame - size` without lowering `sp`, so the frames of the routines it calls lay on top of it. Its two equal cases did not show it, and the
+  frame audit did name it, among 14 findings about bodies that were right. The audit now accepts a second `GuestFrame` of computed size
+  and reports nothing else on the whole tree. An audit with known false positives is not read: fix the audit first.
+
+## A rewrite lost the fifth argument, and only the boot saw it (2026-12-22)
+
+`func_08938B0C` sets `t0 = 1` for `0x08B10170`; its structured rewrite passed four arguments. 11 synthetic scenes, the full gate and the sabotage were
+clean: none of the cases they ran depended on that argument. The game with everything decompiled stopped in the Garage (`save_garage`, vblank ~10,000:
+"Guest memory access outside PSP RAM/EDRAM"), in `func_08938684`, which nobody had changed: the table it searches was built wrong earlier.
+
+- `tools.call_audit` looks for exactly this and said nothing: it knew a call helper only when its signature was written `Runtime &rt`, and the file writes
+  `psprecomp::Runtime &rt`. It audited none of the calls of those files. Fixed (#1607), it found nine more bodies on main with a dropped argument, all
+  "verified": `08A781D4` and `08A783B4` (a tree copied without its source: a1, a2), `0881B820` (t0), `0897BC08` (a0), `08B8D750` (t0, the comparison a
+  search calls), `08AC8110` (a1, the bytes just read, for the sound decoder), `08B46ED8` (three arguments of an import), `08BE476C` (a1, on a dead path),
+  `08B4173C` (a2; its table search also compared with t2 instead of the record's halfword).
+- A backtrace names the victim, not the culprit. What found it in three rounds was running everything decompiled *except* a group of the changed functions.
+- Before a PR of rewrites is queued: run the routes with `--decomp on`, not only the comparisons.

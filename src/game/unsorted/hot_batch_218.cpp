@@ -1592,21 +1592,21 @@ void func_08BA8B74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x18u}, {17u, 0x14u}});
+    const u32 child = word(rt, self + 0x1Cu);
+    ctx.gpr[16] = self;  // the callees see s0 and s1
+    ctx.gpr[17] = child;
     ctx.gpr[2] = 0x08CC18E0u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = word(rt, self + 0x1Cu);
     put(rt, self, 0x08CC18E0u);
-    if (ctx.gpr[17] != 0u) {
-        const u32 count = word(rt, ctx.gpr[17] + 0x4u);
-        put(rt, ctx.gpr[17] + 0x4u, count - 1u);
+    // a lock-free decrement of the count at `at` (the asm's ll/sc loop): true when it reached zero
+    auto release = [&](u32 at) {
+        const u32 count = word(rt, at);
+        put(rt, at, count - 1u);
         ctx.gpr[2] = 1u;
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[17]) + 0x8u), {ctx.gpr[17]});
-            const u32 second = word(rt, ctx.gpr[17] + 0x8u);
-            put(rt, ctx.gpr[17] + 0x8u, second - 1u);
-            ctx.gpr[2] = 1u;
-            if (second == 1u) call_indirect(rt, ctx, word(rt, word(rt, ctx.gpr[17]) + 0xCu), {ctx.gpr[17]});
-        }
+        return count == 1u;
+    };
+    if (child != 0u && release(child + 0x4u)) {
+        call_indirect(rt, ctx, word(rt, word(rt, child) + 0x8u), {child});
+        if (release(child + 0x8u)) call_indirect(rt, ctx, word(rt, word(rt, child) + 0xCu), {child});
     }
     call_set(rt, ctx, 0x08B8E5D8u, {word(rt, self + 0x8u), word(rt, self + 0xCu), frame.at(0u)});
     const u32 owned = word(rt, self + 0x8u);

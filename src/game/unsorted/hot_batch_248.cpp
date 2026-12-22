@@ -400,7 +400,7 @@ void func_08A781D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = dst;
         return;
     }
-    const u32 chain = call_set(rt, ctx, 0x08C2605Cu, {node});
+    const u32 chain = call_set(rt, ctx, 0x08C2605Cu, {node, link, self});
     put(rt, node + 8u, chain);
     u32 tail = chain;
     while (word(rt, tail + 8u) != 0u) tail = word(rt, tail + 8u);

@@ -32,19 +32,18 @@ void func_08933580(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[3] = word(rt, self + 0x100u);
+    const u32 first = word(rt, self + 0x100u);
+    ctx.gpr[3] = first;
     ctx.gpr[4] = 0xFFFFFFFFu;
-    if (ctx.gpr[3] == 0xFFFFFFFFu && word(rt, self + 0x104u) == ctx.gpr[3]) {
-        ctx.gpr[2] = ctx.gpr[4];
+    if (first == 0xFFFFFFFFu && word(rt, self + 0x104u) == first) {
+        ctx.gpr[2] = 0xFFFFFFFFu;
         return;
     }
     const u32 table = call(rt, ctx, 0x089363FCu, {0xFFFFFFFFu});
-    ctx.gpr[6] = word(rt, self + 0x100u);
-    ctx.gpr[7] = word(rt, self + 0x104u);
-    ctx.gpr[4] = table;
-    call(rt, ctx, 0x08936584u, {table, a1, ctx.gpr[6], ctx.gpr[7], frame.at(0)});
-    ctx.gpr[4] = rt.memory().load8(frame.at(6u));
-    ctx.gpr[2] = ctx.gpr[4];
+    call(rt, ctx, 0x08936584u, {table, a1, word(rt, self + 0x100u), word(rt, self + 0x104u), frame.at(0u)});
+    const u32 result = rt.memory().load8(frame.at(6u));
+    ctx.gpr[4] = result;
+    ctx.gpr[2] = result;
 }
 
 // 0x089B3190 (a0 = out vector, a1, a2 = source vector): zeroes a 16-byte stack block, 0x089B30F8(sp, a1, a2) fills it,

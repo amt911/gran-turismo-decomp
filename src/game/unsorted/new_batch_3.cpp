@@ -602,12 +602,14 @@ void func_088E862C(Runtime &rt, AllegrexContext &ctx) {
 // 0x088E7F48 (a0 = object, a1 = a byte): with the word at +0x1C zero, stores the byte at +0x22 and, when the object at +0x2E4 exists, at its +1.
 void func_088E7F48(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
-    ctx.gpr[2] = word(rt, object + 0x1Cu);
-    ctx.gpr[5] &= 0xFFu;
-    if (ctx.gpr[2] != 0u) return;
-    ctx.gpr[2] = word(rt, object + 0x2E4u);
-    rt.memory().store8(object + 0x22u, static_cast<std::uint8_t>(ctx.gpr[5]));
-    if (ctx.gpr[2] != 0u) rt.memory().store8(ctx.gpr[2] + 1u, static_cast<std::uint8_t>(ctx.gpr[5]));
+    const auto value = static_cast<std::uint8_t>(ctx.gpr[5]);
+    const u32 locked = word(rt, object + 0x1Cu);
+    ctx.gpr[2] = locked;
+    if (locked != 0u) return;
+    const u32 child = word(rt, object + 0x2E4u);
+    ctx.gpr[2] = child;
+    rt.memory().store8(object + 0x22u, value);
+    if (child != 0u) rt.memory().store8(child + 1u, value);
 }
 
 // 0x08B1A824: calls 0x08C19BEC with a0 = 0x08D68A0C.

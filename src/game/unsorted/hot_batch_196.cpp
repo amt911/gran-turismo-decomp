@@ -1120,29 +1120,13 @@ void func_0893641C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = G[3];
 }
 void func_08939178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x90u);
-        G[16] = frame.at(0x40u);
-        G[6] = 1u;
-        G[4] = G[16];
-        call_here(rt, ctx, 0x08B10204u);
-        G[6] = frame.at(0u);
-        G[7] = frame.at(0x70u);
-        do {
-            for (u32 w = 0u; w < 0x10u; w += 4u) put(rt, G[6] + w, word(rt, G[16] + w));
-            G[16] += 0x10u;
-            G[6] += 0x10u;
-        } while (G[16] != G[7]);
-        G[2] = word(rt, G[16] + 8u);
-        G[3] = word(rt, G[16]);
-        G[4] = word(rt, G[16] + 4u);
-        put(rt, G[6] + 8u, G[2]);
-        put(rt, G[6], G[3]);
-        put(rt, G[6] + 4u, G[4]);
-        G[2] = word(rt, frame.at(0x20u));
-    }
-    G[16] = saved_s0;
+    GuestFrame frame(ctx, 0x90u);
+    const u32 record = frame.at(0x40u);
+    const u32 copy = frame.at(0u);
+    call_set(rt, ctx, 0x08B10204u, {record, ctx.gpr[5], 1u});
+    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, copy + offset, word(rt, record + offset));
+    ctx.gpr[3] = word(rt, record + 0x30u);
+    ctx.gpr[2] = word(rt, copy + 0x20u);
 }
 // Four channels of 0..255 values to floats: a0 = t0 * 0.01, a1 = t1 * 5 * 9.8, a2 = t2 * 0.01, a3 = t3 * 5 * 9.8.
 // The four inputs are masked to a byte first, as the asm does.
@@ -1765,48 +1749,34 @@ void func_08AE2434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const u32 self = ctx.gpr[4];
-    const s32 first = static_cast<s32>(ctx.gpr[5]);
-    const s32 second = static_cast<s32>(ctx.gpr[6]);
-    ctx.gpr[2] = 0x80u;
-    ctx.gpr[3] = first < -0x80 ? 1u : 0u;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = second < 0x80 ? ctx.gpr[6] : 0x80u;
-    if (second < -0x80) ctx.gpr[17] = 0xFFFFFF80u;
-    ctx.gpr[5] = first < 0x80 ? ctx.gpr[5] : 0x80u;
-    if (first < -0x80) ctx.gpr[5] = 0xFFFFFF80u;
-    ctx.gpr[4] = ctx.gpr[5];
-    call_here(rt, ctx, 0x08ADFC5Cu);
-    ctx.gpr[4] = ctx.gpr[17];
-    ctx.gpr[16] = ctx.gpr[2];
-    call_here(rt, ctx, 0x08ADFC5Cu);
-    ctx.gpr[6] = ctx.gpr[2];
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = ctx.gpr[16];
-    call_here(rt, ctx, 0x08AE22E8u);
+    const auto clamp = [](u32 value) {
+        const s32 number = static_cast<s32>(value);
+        if (number < -0x80) return 0xFFFFFF80u;
+        return number < 0x80 ? value : 0x80u;
+    };
+    const u32 first = clamp(ctx.gpr[5]);
+    const u32 second = clamp(ctx.gpr[6]);
+    ctx.gpr[5] = first;
+    const u32 first_converted = call_set(rt, ctx, 0x08ADFC5Cu, {first});
+    const u32 second_converted = call_set(rt, ctx, 0x08ADFC5Cu, {second});
+    call_set(rt, ctx, 0x08AE22E8u, {self, first_converted, second_converted});
 }
 // func_08AE2434 with other constants:
 void func_08AE0104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const u32 self = ctx.gpr[4];
-    const s32 first = static_cast<s32>(ctx.gpr[5]);
-    const s32 second = static_cast<s32>(ctx.gpr[6]);
-    ctx.gpr[2] = 0x80u;
-    ctx.gpr[3] = first < -0x80 ? 1u : 0u;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = second < 0x80 ? ctx.gpr[6] : 0x80u;
-    if (second < -0x80) ctx.gpr[17] = 0xFFFFFF80u;
-    ctx.gpr[5] = first < 0x80 ? ctx.gpr[5] : 0x80u;
-    if (first < -0x80) ctx.gpr[5] = 0xFFFFFF80u;
-    ctx.gpr[4] = ctx.gpr[5];
-    call_here(rt, ctx, 0x08ADFC5Cu);
-    ctx.gpr[4] = ctx.gpr[17];
-    ctx.gpr[16] = ctx.gpr[2];
-    call_here(rt, ctx, 0x08ADFC5Cu);
-    ctx.gpr[6] = ctx.gpr[2];
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = ctx.gpr[16];
-    call_here(rt, ctx, 0x08AE006Cu);
+    const auto clamp = [](u32 value) {
+        const s32 number = static_cast<s32>(value);
+        if (number < -0x80) return 0xFFFFFF80u;
+        return number < 0x80 ? value : 0x80u;
+    };
+    const u32 first = clamp(ctx.gpr[5]);
+    const u32 second = clamp(ctx.gpr[6]);
+    ctx.gpr[5] = first;
+    const u32 first_converted = call_set(rt, ctx, 0x08ADFC5Cu, {first});
+    const u32 second_converted = call_set(rt, ctx, 0x08ADFC5Cu, {second});
+    call_set(rt, ctx, 0x08AE006Cu, {self, first_converted, second_converted});
 }
 // 0x08AE87F8 (a0 = a record of 12-byte entries starting at +0x1A, a1 = a float array, f12 = a scale): for the four entries (index 3
 // down to 0) whose halfword at +6 is set, adds scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the float at a1 and stores its
@@ -2132,34 +2102,26 @@ void func_08B59C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B6F300(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     // Calls 08B71BD0 on (a0, a1) with a2 = a3 = 0. A non-negative result (v0) tail-calls 08B6F1B8 on (a0, a1); a negative one calls it
     // on (a0, a1 with its sign bit flipped) and returns the 64-bit negation of its result (v0 = low, v1 = high).
-    const u32 saved_s0 = G[16];
-    const u32 saved_s1 = G[17];
+    const u32 first = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
     bool tail = false;
     {
         GuestFrame frame(ctx, 0x10u);
-        G[6] = 0u;
-        G[7] = 0u;
-        G[17] = G[5];
-        G[16] = G[4];
-        call_here(rt, ctx, 0x08B71BD0u);
-        G[4] = G[16];
-        G[5] = G[17];
-        if (static_cast<s32>(G[2]) >= 0) {
+        SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+        const u32 sign = call_set(rt, ctx, 0x08B71BD0u, {first, second, 0u, 0u});
+        if (static_cast<s32>(sign) >= 0) {
+            ctx.gpr[4] = first;
+            ctx.gpr[5] = second;
             tail = true;
         } else {
-            G[2] = 0x80000000u;
-            G[7] = G[17] ^ G[2];
-            G[4] = G[16];
-            G[5] = G[7];
-            call_here(rt, ctx, 0x08B6F1B8u);
-            G[2] = 0u - G[2];
-            G[6] = G[2] != 0u ? 1u : 0u;
-            G[3] = 0u - G[3];
-            G[3] -= G[6];
+            const u32 flipped = second ^ 0x80000000u;
+            call_set(rt, ctx, 0x08B6F1B8u, {first, flipped, 0u, flipped});
+            const u32 low = 0u - ctx.gpr[2];
+            const u32 high = 0u - ctx.gpr[3] - (low != 0u ? 1u : 0u);
+            ctx.gpr[2] = low;
+            ctx.gpr[3] = high;
         }
     }
-    G[16] = saved_s0;
-    G[17] = saved_s1;
     if (tail) jump(ctx, 0x08B6F1B8u);
 }
 void func_08B767D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
