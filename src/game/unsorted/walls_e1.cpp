@@ -94,17 +94,22 @@ void push_back(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
     put8(rt, data + grown, byte_u(rt, kZeroByte));
 }
 
-// The entry of the facet table for a locale::id; throws (and never returns) when there is none. `missing_argument` is
-// what a0 holds at the second throw.
-u32 facet_entry(Runtime &rt, AllegrexContext &ctx, u32 holder_address, u32 key, u32 missing_argument) {
+// The registers the original's prologue saves, in its frame: the guest unwinder reads them when a throw crosses it.
+struct Slot {
+    unsigned reg;
+    u32 offset;
+};
+void save_slots(Runtime &rt, const AllegrexContext &ctx, u32 base, std::initializer_list<Slot> slots) {
+    for (const Slot &slot : slots) put(rt, base + slot.offset, ctx.gpr[slot.reg]);
+}
+
+// The entry of the facet table for a locale::id, 0 when there is none: the caller then throws bad_cast.
+u32 facet_entry(Runtime &rt, AllegrexContext &ctx, u32 holder_address, u32 key) {
     const u32 index = call_full(rt, ctx, kFacetId, {key}).v0;
     const u32 holder = word(rt, holder_address);
-    if (index >= word(rt, holder + 8u)) {
-        (void)call_full(rt, ctx, kThrowBadCast, {index});
-        return 0u;
-    }
+    if (index >= word(rt, holder + 8u)) return 0u;
     const u32 entry = word(rt, word(rt, holder + 4u) + index * 4u);
-    if (entry == 0u) (void)call_full(rt, ctx, kThrowBadCast, {missing_argument});
+    if (entry == 0u) ctx.gpr[17] = 0u;  // s1 at the throw
     return entry;
 }
 
@@ -133,9 +138,16 @@ void func_08C6304C(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x170u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
 
+    save_slots(rt, ctx, sp(0u), {{22u, 0x168u}, {18u, 0x158u}, {31u, 0x16Cu}, {21u, 0x164u}, {20u, 0x160u}, {19u, 0x15Cu},
+                                 {17u, 0x154u}, {16u, 0x150u}});
     put8(rt, self + 0x43u, 1u);
-    const u32 entry = facet_entry(rt, ctx, source, 0x08D77490u, sp(0x34u));
-    if (entry == 0u) return;
+    const u32 entry = facet_entry(rt, ctx, source, 0x08D77490u);
+    if (entry == 0u) {
+        ctx.gpr[18] = self;
+        ctx.gpr[22] = source;
+        throw_call(frame, ctx, kThrowBadCast, 0x08C63468u, {});
+        return;
+    }
 
     // One counted string: its length to `length_field`, a copy of its bytes to `buffer_field`.
     const auto copy_string = [&](u32 slot, u32 length_field, u32 buffer_field, u32 first, u32 second, u32 first_scratch,
@@ -197,9 +209,16 @@ void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x150u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
 
+    save_slots(rt, ctx, sp(0u), {{21u, 0x144u}, {19u, 0x13Cu}, {31u, 0x14Cu}, {22u, 0x148u}, {20u, 0x140u}, {18u, 0x138u},
+                                 {17u, 0x134u}, {16u, 0x130u}});
     put8(rt, self + 0x64u, 1u);
-    const u32 entry = facet_entry(rt, ctx, source, 0x08D77484u, sp(0x20u));
-    if (entry == 0u) return;
+    const u32 entry = facet_entry(rt, ctx, source, 0x08D77484u);
+    if (entry == 0u) {
+        ctx.gpr[19] = self;
+        ctx.gpr[21] = source;
+        throw_call(frame, ctx, kThrowBadCast, 0x08C66554u, {});
+        return;
+    }
 
     const auto copy_string = [&](u32 slot, u32 length_field, u32 buffer_field, u32 first, u32 second, u32 first_scratch,
                                  u32 second_scratch) {
@@ -485,13 +504,24 @@ void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 characters = ctx.gpr[5];
     const u32 count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
+    GuestVarFrame frame(ctx, 0x50u);  // the converted bytes taken below move sp
     const u32 to_next = frame.at(0u);
     const u32 from_next = frame.at(4u);
+    save_slots(rt, ctx, frame.base(), {{30u, 0x3Cu}, {20u, 0x30u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x40u}, {22u, 0x38u},
+                                       {21u, 0x34u}, {19u, 0x2Cu}, {18u, 0x28u}});
+    // Leaves by a throw helper with the original's s0-s6 and fp: the unwinder starts from them.
+    const auto leave = [&](u32 helper, u32 return_address, std::initializer_list<u32> live) {
+        unsigned reg = 16u;
+        for (const u32 value : live) ctx.gpr[reg++] = value;
+        ctx.gpr[30] = frame.base();
+        frame.leave_by_throw();
+        ctx.gpr[31] = return_address;
+        tail_call(ctx, helper, {0x08CB5C58u});
+    };
 
     u32 facet = word(rt, self + 0x90u);
     if (facet == 0u) {
-        (void)call_full(rt, ctx, kThrowBadCast, {0u});
+        leave(kThrowBadCast, 0x08C77590u, {self, count, ctx.gpr[18], ctx.gpr[19], characters});
         return;
     }
     if (virtual_call(rt, ctx, facet, 0x18u, {facet}) != 0u) {  // no conversion
@@ -504,8 +534,7 @@ void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
     const u32 longest = virtual_call(rt, ctx, facet, 0x20u, {facet});
     facet = word(rt, self + 0x90u);
     const u32 room = longest * count;
-    ctx.gpr[29] -= ((room + 0x1Eu) >> 4u) << 4u;  // the converted bytes, on the stack (`ins`)
-    const u32 converted = ctx.gpr[29];
+    const u32 converted = frame.alloca_bytes(room, 0x1Eu, 4u);
     const u32 result = virtual_call(rt, ctx, facet, 8u,
                                     {facet, state, characters, characters + count, from_next, converted,
                                      converted + room, to_next});
@@ -513,12 +542,12 @@ void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
     u32 source = converted;
     u32 length = 0u;
     if (result < 2u) {
-        length = word(rt, to_next) - ctx.gpr[29];
+        length = word(rt, to_next) - converted;
     } else if (result == 3u) {
         source = characters;
         length = count;
     } else {
-        (void)call_full(rt, ctx, kThrowFailure, {0x08CB5C58u});
+        leave(kThrowFailure, 0x08C7759Cu, {self, count, result, characters, characters, state, from_next});
         return;
     }
 
@@ -532,7 +561,7 @@ void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
                                         source + written, to_next});
         const u32 next = word(rt, to_next);
         if (again == 2u) {
-            (void)call_full(rt, ctx, kThrowFailure, {0x08CB5C58u});
+            leave(kThrowFailure, 0x08C7759Cu, {next, length, result, source, sink, state, from_next});
             return;
         }
         expected = next - source;

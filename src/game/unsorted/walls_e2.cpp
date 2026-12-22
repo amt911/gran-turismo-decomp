@@ -338,13 +338,25 @@ void func_08C677D4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // s0-s3 as the original holds them while it calls, put back at the end.
+// The registers the original's prologue saves, in its frame: the guest unwinder reads them when a throw crosses it.
+struct Slot {
+    unsigned reg;
+    u32 offset;
+};
+void save_slots(Runtime &rt, const AllegrexContext &ctx, u32 base, std::initializer_list<Slot> slots) {
+    for (const Slot &slot : slots) put(rt, base + slot.offset, ctx.gpr[slot.reg]);
+}
+
 class SavedRegisters {
 public:
     explicit SavedRegisters(AllegrexContext &ctx) : ctx_(ctx) {
         for (unsigned i = 0u; i != 8u; ++i) saved_[i] = ctx.gpr[16u + i];
         saved_[8] = ctx.gpr[30];
     }
+    // The body leaves by a throw: the registers stay as the original holds them there.
+    void release() { released_ = true; }
     ~SavedRegisters() {
+        if (released_) return;
         for (unsigned i = 0u; i != 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
         ctx_.gpr[30] = saved_[8];
     }
@@ -354,6 +366,7 @@ public:
 private:
     AllegrexContext &ctx_;
     u32 saved_[9];
+    bool released_{false};
 };
 
 // The stream's virtual base (the `ios` part): object + the offset stored at table - 0xC.
@@ -373,6 +386,7 @@ void func_08C7125C(Runtime &rt, AllegrexContext &ctx) {
     const u32 argument3 = ctx.gpr[7];
     GuestFrame frame(ctx, 0x60u);
     SavedRegisters saved(ctx);
+    save_slots(rt, ctx, frame.at(0u), {{17u, 0x44u}, {19u, 0x4Cu}, {18u, 0x48u}, {31u, 0x50u}, {16u, 0x40u}});
     ctx.gpr[17] = self;
     ctx.gpr[18] = argument2;
     ctx.gpr[19] = argument3;
@@ -394,7 +408,8 @@ void func_08C7125C(Runtime &rt, AllegrexContext &ctx) {
         const u32 base = word(rt, ios + 0xCu) & 0x4Au;
         const u32 facet = word(rt, ios + 0x80u);
         if (facet == 0u) {
-            (void)call_full(rt, ctx, 0x08B5A9FCu, {});  // throws: nothing follows it
+            saved.release();
+            throw_call(frame, ctx, 0x08B5A9FCu, 0x08C71460u, {});
             return;
         }
         const bool unsigned_form = base == 0x40u || base == 8u;
@@ -611,6 +626,7 @@ void func_08B65728(Runtime &rt, AllegrexContext &ctx) {
     const u32 flag = ctx.gpr[6] & 0xFFu;
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(ctx);
+    save_slots(rt, ctx, frame.at(0u), {{20u, 0x10u}, {21u, 0x14u}, {19u, 0xCu}, {18u, 8u}, {17u, 4u}, {16u, 0u}, {31u, 0x18u}});
     const u32 inline_table = self + 0x24u;
     ctx.gpr[20] = inline_table;
     ctx.gpr[21] = flag;
@@ -626,7 +642,9 @@ void func_08B65728(Runtime &rt, AllegrexContext &ctx) {
             const u32 thrown = state & word(rt, self + 0x10u);
             put(rt, self + 0x14u, state);
             if (thrown != 0u) {
-                (void)call_full(rt, ctx, 0x08B5AA30u, {0x08CB5BA8u});  // throws: nothing follows it
+                saved.release();
+                ctx.gpr[19] = index + 1u;
+                throw_call(frame, ctx, 0x08B5AA30u, 0x08B658A4u, {0x08CB5BA8u});
                 return;
             }
             put(rt, self + (flag != 0u ? 0x20u : 0x1Cu), 0u);
