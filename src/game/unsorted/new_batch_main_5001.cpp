@@ -234,12 +234,20 @@ void assign_element(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 sour
 // (func_08B8F680) or the source's remainder is copied into the buffer (func_08B8FFA8). Every path leaves the end at
 // begin + count * 0x10 and v0 = self. The flags at sp+0..3 are the callees' outputs.
 
+// The two words and five floats after the vtable: all read before the first is written, as in the original.
+void copy_element_head(Runtime &rt, u32 target, u32 source) {
+    const u32 first = word(rt, source + 4u), second = word(rt, source + 8u);
+    float values[5];
+    for (u32 index = 0u; index < 5u; ++index) values[index] = float_at(rt, source + 0xCu + 4u * index);
+    put(rt, target + 4u, first);
+    put(rt, target + 8u, second);
+    for (u32 index = 0u; index < 5u; ++index) put_float(rt, target + 0xCu + 4u * index, values[index]);
+}
+
 // A 0x60-byte element of that vector: words +4 / +8, five floats at +0xC..+0x1C and two 32-byte parts at +0x20 / +0x40,
 // each followed by its word +0x10 (a part is copied through func_089641C4 unless both sides are the same address).
 void assign_element_body(Runtime &rt, AllegrexContext &ctx, u32 target, u32 source) {
-    put(rt, target + 4u, word(rt, source + 4u));
-    put(rt, target + 8u, word(rt, source + 8u));
-    for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put_float(rt, target + offset, float_at(rt, source + offset));
+    copy_element_head(rt, target, source);
     if (target + 0x20u != source + 0x20u) {
         (void)call(rt, ctx, 0x089641C4u, {target + 0x20u, source + 0x20u});
         put(rt, target + 0x30u, word(rt, source + 0x30u));
@@ -252,10 +260,8 @@ void assign_element_body(Runtime &rt, AllegrexContext &ctx, u32 target, u32 sour
 
 // The same element constructed (not assigned): the vtable word 0x08CCFF88 and func_0896418C for both parts.
 void construct_element(Runtime &rt, AllegrexContext &ctx, u32 target, u32 source) {
+    copy_element_head(rt, target, source);
     put(rt, target, 0x08CCFF88u);
-    put(rt, target + 4u, word(rt, source + 4u));
-    put(rt, target + 8u, word(rt, source + 8u));
-    for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put_float(rt, target + offset, float_at(rt, source + offset));
     (void)call(rt, ctx, 0x0896418Cu, {target + 0x20u, source + 0x20u});
     put(rt, target + 0x30u, word(rt, source + 0x30u));
     (void)call(rt, ctx, 0x0896418Cu, {target + 0x40u, source + 0x40u});
@@ -285,7 +291,7 @@ void func_08C11600(Runtime &rt, AllegrexContext &ctx) {
     if (word(rt, self + 4u) != word(rt, self + 8u)) {
         const u32 end = word(rt, self + 4u);
         if (end != 0u) construct_element(rt, ctx, end, end - 0x60u);
-        put(rt, self + 4u, end + 0x60u);
+        put(rt, self + 4u, (end != 0u ? word(rt, self + 4u) : 0u) + 0x60u);
         construct_element(rt, ctx, temporary, value);
         const u32 grown = word(rt, self + 4u);
         // The elements from `position` up to the one before the constructed copy move up one slot: the original's
@@ -301,6 +307,7 @@ void func_08C11600(Runtime &rt, AllegrexContext &ctx) {
             }
         }
         assign_element_body(rt, ctx, position, temporary);
+        put(rt, temporary, 0x08CCFF88u);
         (void)call(rt, ctx, 0x089D6684u, {temporary});
         return;
     }
@@ -310,15 +317,20 @@ void func_08C11600(Runtime &rt, AllegrexContext &ctx) {
     if (size == 0x02AAAAAA) (void)call(rt, ctx, 0x08B5ADDCu, {0x08CA8F14u});
     const u32 grown = size == 0 ? 1u : static_cast<u32>(size) << 1;
     const u32 bytes = grown < static_cast<u32>(size) ? 0xFFFFFFC0u : (grown << 7) - (grown << 5);
+    put(rt, at(0x70u), bytes);
     const u32 block = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    const u32 fresh = call(rt, ctx, 0x08BE7BDCu, {begin, position, block, at(2u)});
+    const u32 fresh = call(rt, ctx, 0x08BE7BDCu, {word(rt, self), position, block, at(2u)});
     if (fresh != 0u) construct_element(rt, ctx, fresh, value);
-    (void)call(rt, ctx, 0x08BE7BDCu, {position, end, fresh + 0x60u, at(1u)});
-    const u32 new_end = call(rt, ctx, 0x08BE59D4u, {begin, end, at(0u)});
-    if (begin != 0u) (void)call(rt, ctx, 0x08A5BC54u, {begin, ((word(rt, self + 8u) - begin) >> 5) << 5, 4u});
+    // The new end is where the second copy stopped, not what the destructor loop leaves in v0.
+    const u32 new_end = call(rt, ctx, 0x08BE7BDCu, {position, word(rt, self + 4u), fresh + 0x60u, at(1u)});
+    (void)call(rt, ctx, 0x08BE59D4u, {word(rt, self), word(rt, self + 4u), at(0u)});
+    const u32 old = word(rt, self);
+    if (old != 0u) (void)call(rt, ctx, 0x08A5BC54u, {old, ((word(rt, self + 8u) - old) >> 5) << 5, 4u});
     put(rt, self + 4u, new_end);
-    put(rt, self + 8u, block + bytes);
+    const u32 capacity_end = block + word(rt, at(0x70u));
+    put(rt, self + 8u, capacity_end);
     put(rt, self, block);
+    ctx.gpr[2] = capacity_end;
 }
 
 // 0x08935098 (self = a0, context = a1, first = a2, second = a3): a record loaded into self. func_089363FC (a per-thread
