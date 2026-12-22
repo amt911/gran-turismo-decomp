@@ -16,6 +16,7 @@
 
 #include <sstream>
 #include <poll.h>
+#include <cstdio>
 #include <csignal>
 #ifdef __linux__
 #include <sys/prctl.h>
@@ -342,11 +343,34 @@ std::array<std::uint32_t, 8> argument_registers(const psprecomp::AllegrexContext
 
 void record_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate, const ScriptedImport &import);
 
+// The return addresses found on the guest stack above sp (words that follow a jal / jalr): a backtrace without unwinding.
+void append_guest_callers(char *text, std::size_t size, psprecomp::Runtime &rt, std::uint32_t sp) {
+    std::size_t used = std::strlen(text);
+    unsigned found = 0u;
+    for (std::uint32_t at = sp & ~3u; at < sp + 0x400u && found < 8u && used + 12u < size; at += 4u) {
+        if (at < 0x08804000u || at >= 0x0A000000u) return;
+        const std::uint32_t value = rt.memory().load32(at);
+        if (value < 0x08804028u || value >= 0x08C7A7DCu || (value & 3u) != 0u) continue;  // the ELF's .text
+        const std::uint32_t call = rt.memory().load32(value - 8u);
+        if ((call >> 26u) != 3u && ((call >> 26u) != 0u || (call & 0x3Fu) != 9u)) continue;
+        used += static_cast<std::size_t>(std::snprintf(text + used, size - used, " %08X", value));
+        ++found;
+    }
+}
+
+// Gives the case up and says which import stopped it: its name, a0 and who called it, the way to the loop or lock.
+void break_isolation_at(psprecomp::Runtime &rt, const char *reason, const char *import, const psprecomp::AllegrexContext &ctx) {
+    static char text[320];  // the reason is read after the run, one case at a time
+    std::snprintf(text, sizeof text, "%s, last %s a0=0x%08X from %08X", reason, import, ctx.gpr[4], ctx.gpr[31]);
+    append_guest_callers(text, sizeof text, rt, ctx.gpr[29]);
+    break_kernel_isolation(text);
+}
+
 // The original's run executes a recordable import and records what it did.
 void record_import(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate) {
     if (g_log.size() >= kMaxRecordsPerCase) {  // too slow to record: give the case up, resume just before
         g_before_import = ctx;
-        break_kernel_isolation("more than 64 recorded imports");
+        break_isolation_at(rt, "more than 64 recorded imports", gate.info.name.c_str(), ctx);
         return;
     }
     g_before_import = ctx;  // where to resume live if the kernel refuses the call in isolation
@@ -429,7 +453,7 @@ void apply_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, con
 // The original's run reaches a scripted import: the harness answers it (no HLE, no RAM snapshot) and records what it read.
 void record_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate, const ScriptedImport &import) {
     if (g_log.size() >= kMaxRecordsPerCase) {
-        break_kernel_isolation("more than 64 recorded imports");
+        break_isolation_at(rt, "more than 64 recorded imports", gate.info.name.c_str(), ctx);
         return;
     }
     std::optional<std::uint32_t> reply;
@@ -684,7 +708,9 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             } catch (const GuestStopped &) {
                 throw;
             } catch (const std::exception &error) {  // generated inputs: the original faulted, so nothing to compare
-                g_last_stop = std::string("faulted: ") + error.what();
+                char callers[160] = " from";
+                append_guest_callers(callers, sizeof callers, rt, original_ctx.gpr[29]);
+                g_last_stop = std::string("faulted: ") + error.what() + callers;
                 original_ran = false;
             }
         } else {
