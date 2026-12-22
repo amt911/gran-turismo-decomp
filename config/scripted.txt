@@ -2,3 +2,26 @@
 # counted apart by tools.progress. ADDRESS<TAB>note. docs/superpowers/specs/2026-12-21-synth-blocking-imports-design.md
 08B10EF0	pilot: tail path reaches sceKernelDelayThread; compared with GT_SYNTH scripted imports
 08AEED10	pilot: WaitSema x2 and SignalSema x2 on semaphores the scene leaves held; ring length poked by scene_pokes
+08A4F784	sceFont calls answered by the gate
+08A511E0	sceFont open / find / configure calls answered by the gate
+08AB7754	sceImposeSetLanguageMode answered by the gate
+08ACDEF0	movie open: file read over a fake mount list, every sceMpeg / scePsmf call answered by the gate (17 a case)
+08AEAD38	sound start-up: sceAudio, semaphore and thread calls answered by the gate
+08AEC8C0	decoder records: sceAtracReinit and refused thread starts answered by the gate
+08AED0AC	decoder thread loop: sceAtrac3plus calls answered; the cases end it by a copy that lands on its own running flag
+08AEE144	event queue start-up: the refused thread start answered by the gate
+08B122C4	directory walk: sceIoDopen / Dread / Dclose answered by the gate, so the walk sees an empty directory
+08B13388	file reads answered by the gate
+08B14188	scesupPreAcc and file calls answered by the gate; argument counts read from its own asm
+08B14A18	file read answered by the gate
+08B2E620	thread entry, attached threads only: the detached exit never returns and is not compared
+08B33D3C	sceIoRead answered by the gate
+08B4665C	sceNetAdhocPtpRecv answered by the gate
+08A2BDF0	module loads answered by the gate
+08A5159C	glyph loop: two sceLibFont calls answered by the gate; the cases end the loop through its own flag byte
+088E2F80	scene destructor: the sceKernelDelayThread while the job queue drains answered by the gate
+088E379C	deleting destructor of the same scene: as 088E2F80
+089ABDCC	one refused import (delay or thread call) answered by the gate in every compared case
+089AFA10	one refused import answered by the gate in every compared case
+08A13BE0	one refused import answered by the gate in every compared case
+08AC8110	sound feed: thread, sleep and sceAudio calls answered; the read and decode path needs a real file and is not reached

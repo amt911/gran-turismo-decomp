@@ -4540,3 +4540,46 @@
 # 0x08AEED10: `lw v1,0x500(s0)` (s0 = 0x08D41AD0) = the 32-byte record ring; `lw v1,0x504(s0)` = its length, which the original divides by (zero: `break 0,7`). No scene ever sets either, so the
 # ring word (0x08D41FD0) points at an arena slot of 8 records, and the length word (0x08D41FD4) is set to 8 by scene_pokes (host/synth_case.cpp, odd cases). Spec 2026-12-21-synth-blocking-imports-design.md (pilot).
 0x08AEED10 global:0x08D41FD0=struct:256
+# 0x08A4F784 .. 0x08B14188: functions behind imports the gate now scripts; offsets read from the asm by the drafts of
+# src/game/unsorted/walls_*.cpp. 08B14A18, 08AEC8C0, 08AEE144, 08ACDEF0, 08AED0AC and 08B2E620 also have hand-built cases (config/synth_corpus).
+0x08A4F784 reg:a0=struct:32 field:+0x8=ptr field:+0xC=ptr field:+0x10=int:0x40000..0x40010
+0x08B4665C reg:a0=struct:1024 field:+0x4=int:1..1
+0x08B14A18 reg:a1=struct:32 field:+0x10=ptr
+0x08A511E0 reg:a0=struct:64 field:+0x0=int:0..1 field:+0x1C=int:1..16
+0x08AEE144 reg:a0=struct:64
+0x08AEAD38 reg:a0=struct:64
+0x08B122C4 reg:a0=struct:64
+0x08ACDEF0 reg:a0=struct:1024 field:+0x308=int:0..0xFFFF
+0x08AED0AC reg:a1=struct:16 field:+0x0=ptr
+0x08B2E620 reg:a1=struct:32 field:+0xC=int:0..1
+0x08B13388 reg:a0=struct:1024 field:+0x218=int:0..4 field:+0x21C=int:0..64 field:+0x220=int:0..16 field:+0x224=int:4..256 field:+0x228=int:0..64
+0x08B14188 reg:a0=struct:768 field:+0x0=ptr field:+0x228=int:0..8 field:+0x254=int:0..4096 field:+0x27C=int:0..1
+0x08C67154 reg:a2=struct:128 field:+0x8=int:0..40 field:+0xC=int:0..1 field:+0x6C=ptr
+0x08C67BD8 reg:a2=struct:128 field:+0x8=int:0..40 field:+0xC=int:0..0x4A field:+0x6C=ptr
+0x08A2BDF0 reg:a0=struct:16
+0x08A5159C reg:a0=struct:128 field:+0x0=ptr field:+0x4=ptr field:+0x10=ptr field:+0x1C=int:2..8 field:+0x24=int:0..1 field:+0x28=ptr
+0x08B7E8D8 reg:a0=struct:256 global:0x08D72E2C=struct:64
+0x08B5A018 reg:a0=struct:1024 field:+0x200=int:0..255 field:+0x204=int:0..255 field:+0x208=int:0..64
+0x08C6F004 reg:a2=struct:64
+0x08A4D0E8 reg:a0=struct:256
+0x089AFA10 reg:a0=struct:64 field:+0x14=ptr
+0x08A76330 reg:a1=struct:16 field:+0x0=ptr
+0x08B1A9E4 global:0x08D773DC=struct:16 field:+0x4=ptr
+0x08B75204 reg:a0=struct:1024 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0xC=ptr
+0x088D351C reg:a1=struct:16 field:+0x0=ptr
+0x08C6500C reg:a2=struct:128
+0x08C65F04 reg:a3=struct:128 field:+0x0=ptr field:+0x6C=ptr
+0x08C66844 reg:a0=struct:16
+0x08C67F3C reg:a0=struct:16
+0x08C677D4 reg:a0=struct:16
+0x08B0BCBC reg:a0=struct:64 field:+0x4=ptr field:+0x8=int:0..1 field:+0xC=ptr field:+0x10=int:0..1024
+0x08B43014 reg:a0=struct:1024 field:+0x0=ptr
+0x08B452EC reg:a0=struct:1024
+0x08AC8110 reg:a0=struct:1024
+0x08BE476C reg:a1=struct:16 field:+0x0=ptr field:+0x4=ptr
+0x08B137E0 reg:a0=struct:1024 field:+0x244=ptr field:+0x248=ptr
+0x0892FDA0 reg:a0=struct:64 field:+0x10=ptr global:0x08CF298C=struct:1024
+0x08990D6C reg:a0=struct:1024 field:+0x220=int:0..8 field:+0x224=int:0..8 global:0x08CF68E8=struct:256
+0x089ABDCC reg:a0=struct:256 field:+0x68=ptr
+0x089C3E4C reg:a0=struct:64 field:+0x4=ptr field:+0xC=ptr
+0x089C9F24 reg:a0=struct:128

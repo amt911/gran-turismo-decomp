@@ -185,4 +185,4 @@ void func_08805774(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919::name, gt::ReturnKind::kind)
-NEW919(0x08805774u, func_08805774, Word);
+NEW919(0x08805774u, func_08805774, Void);  // its tail callee 0x08B49414 returns nothing and the only caller (088056F8) drops v0
