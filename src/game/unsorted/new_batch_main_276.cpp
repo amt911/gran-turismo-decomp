@@ -1525,7 +1525,7 @@ void func_08AC30B4(Runtime &rt, AllegrexContext &ctx) {
         if (static_cast<s32>(count) > 0) {
             for (u32 offset = 0u; offset != count; ++offset) {
                 const u32 entry = rt.memory().load16(self + 0xD2Cu + 2u * ((start + offset) & 0x3Fu));
-                if (entry == static_cast<std::uint16_t>(value)) {
+                if (entry == static_cast<u32>(value)) {
                     held = true;
                     break;
                 }

@@ -1676,7 +1676,7 @@ void func_08B2BDB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // 0x08B40FD4 (a0 = an object): 0x4E9C is passed to the virtual slot +0x54 of the pointer at the object's +0xB0 (its class's method).
 // When that returns a non-negative value, the object's +0xB0 pointer gets 0x08B47AB8 on a stack record (its word +0x14 = 5), 0x08B47BC0 and
-// 0x08B47BB4 on the record, then its virtual slot +0x58 with 0x4E9B, and 0x08B47ACC on the record. v0 is 1 when that last call's result is not zero.
+// 0x08B47BB4 on the record, then its virtual slot +0x58 with 0x4E9B, and 0x08B47ACC on the record. v0 is 1 when the slot +0x58 call's result is not zero.
 void func_08B40FD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     GuestFrame frame(ctx, 0x540u);
@@ -1709,9 +1709,10 @@ void func_08B40FD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[6] = pair;
         ctx.gpr[7] = 0x4E9Bu;
         call_here(rt, ctx, method);
+        const u32 accepted = ctx.gpr[2];  // taken in the delay slot of the next call
         ctx.gpr[4] = frame.at(0u);
         call_here(rt, ctx, 0x08B47ACCu);
-        answer = ctx.gpr[2] != 0u ? 1u : 0u;
+        answer = accepted != 0u ? 1u : 0u;
     }
     ctx.gpr[2] = answer;
 }
