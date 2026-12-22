@@ -1035,11 +1035,13 @@ void func_08AD8094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const std::uint32_t known = call_set(rt, ctx, slot_of(rt, self, 0x18u), {self, old, fresh});
             if (known != 0u) {
                 (void)call_set(rt, ctx, 0x08AD800Cu, {self, i, limit, 1u});
+                ctx.gpr[2] = slot_of(rt, self, 0x20u);  // `jalr $v0`: a method without a result leaves its own address
                 (void)call_set(rt, ctx, slot_of(rt, self, 0x20u), {self, i});
             } else {
                 (void)call_set(rt, ctx, slot_of(rt, self, 0x28u), {self, i, limit, 1u});
                 (void)call_set(rt, ctx, 0x08AD800Cu, {self, i, limit, 0u});
                 (void)call_set(rt, ctx, slot_of(rt, self, 0x1Cu), {self, entry, fresh});
+                ctx.gpr[2] = slot_of(rt, self, 0x24u);  // `jalr $v0`: a method without a result leaves its own address
                 (void)call_set(rt, ctx, slot_of(rt, self, 0x24u), {self, i});
             }
         } else if (signed_of(old) >= 0) {
