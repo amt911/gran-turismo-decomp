@@ -1,6 +1,6 @@
 # The last 37 functions: what each group needs, and a stop for functions that never return
 
-Status: **draft, awaiting user approval** (2026-12-22). No code before it is approved. Follows the three "harness walls" specs of
+Status: **approved by the user on 2026-12-22**, with its six recommendations. Follows the three "harness walls" specs of
 2026-12-21.
 
 ## Intent and why
