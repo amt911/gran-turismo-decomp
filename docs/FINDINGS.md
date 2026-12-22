@@ -4435,3 +4435,17 @@ scene ended at once on a half-made edit, and the scenes before and after a fix c
 27 mismatches in the first scene: 16 did not leave in `v0` what the original leaves there (the page of a `lui`, a stored constant); 2 read `wsbw` (all four bytes)
 as `wsbh` (each half word); 4 had a wrong address, one of them printed by our own disassembler (`tools.disasm` paired a `lui` with the
 wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's terms, 2 the sign or payload of a NaN, and 1 is parked.
+
+## 5,900 functions passed eleven synthetic scenes; ninety seconds of the live game found two wrong ones (2026-12-22)
+- `08C221B0` (a multiple assignment of a script list) had its first call's two arguments swapped and ignored the flag that gives the last
+  target the rest of the list. No synthetic case ever completed for it, so it was "never compared", which is not "correct".
+- `08AEB734` (decrements a counter and signals at 0) was compared and equal in every scene: no generated case held a counter of 1. On the path
+  it missed, the original's v0 keeps the high half of an address (`lui`) because the import it calls returns nothing.
+- The 90 s `--decomp diff` run compared both on real data and said so. Run it, and the routes of the full gate with `--only` the new
+  functions, before a large PR: a verdict that finds the same costs two hours.
+
+## Of two NaNs, the product keeps the first operand's (2026-12-22)
+- `0889FFDC` and `0889FEF8` (weighted sums) looked like the known NaN noise: three bytes of payload. They were not. Reading the compiled
+  original (`objdump`) showed every `addss` keeps its first operand, so the difference came from the products: the original keeps `fs`, the
+  weight, and plain `a * b` in the draft kept the value's NaN. `mul_keeping_nan` fixes both, in all eleven scenes.
+- So look before filing a payload mismatch under noise: the same bytes in every scene mean a rule, not chance.
