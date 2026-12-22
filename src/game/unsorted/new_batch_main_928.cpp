@@ -40,7 +40,8 @@ constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u;
 s32 sign_extend8(u32 value) { return static_cast<s8>(value & 0xFFu); }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 // Saves the caller's callee-saved registers selected by `mask` (bit n = s_n) and restores them on scope exit.

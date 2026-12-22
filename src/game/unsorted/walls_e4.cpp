@@ -156,7 +156,7 @@ void func_0892FDA0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x08990D6C ----
-s32 trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, NaN/out of range -> 0x7FFFFFFF
+s32 trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, saturating
     if (std::isnan(value) || value >= 2147483648.0f || value < -2147483648.0f) return INT32_MAX;
     return static_cast<s32>(value);
 }
