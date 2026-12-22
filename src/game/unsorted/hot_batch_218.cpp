@@ -638,6 +638,7 @@ void func_0888531C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[19] = object;
     if (word(rt, object + 0x40u) == 0u) return;
     const u32 slot_address = object + 0x188u;
+    ctx.gpr[2] = 0u;  // every exit from here on leaves v0 = 0 (the length, the header, the count or the comparison that ended it)
     if (word(rt, word(rt, slot_address) - 0xCu) == 0u) return;
     ctx.gpr[21] = slot_address;
     const u32 header = call_set(rt, ctx, 0x08AF8C54u, {word(rt, object + 0x40u), 0x1F4u});
@@ -645,7 +646,10 @@ void func_0888531C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (header == 0u) return;
     // the 16-bit sign-extended count at header + 6 (`lh`)
     const auto count_at = [&](void) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(load16(header + 0x6u)))); };
-    if (count_at() == 0u) return;
+    if (count_at() == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
     u32 base = header;
     u32 index = 0u;
     for (;;) {
@@ -660,6 +664,7 @@ void func_0888531C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         if (!(index < count_at())) break;
     }
+    ctx.gpr[2] = 0u;
 }
 // Finds the record matching the object's table: with the +0x40 block and a non-empty table at +0x188 it asks
 // 0x08AF8C54 for the 0x1F4-kind header, then walks that header's count (the 16-bit sign-extended word at +6) asking
