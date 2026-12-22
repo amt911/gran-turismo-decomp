@@ -64,6 +64,24 @@ def test_falls_into_detects_a_previous_function_without_a_return():
     assert falls_into([PROLOGUE, j(BASE), NOP]) is False
 
 
+def test_a_call_that_never_returns_ends_a_function():
+    ends = [PROLOGUE, jal(BASE + 0x40), NOP]
+    assert falls_into(ends) is True
+    assert falls_into(ends, never_return={BASE + 0x40}) is False
+    assert falls_into(ends[:2] + [0x02002021], never_return={BASE + 0x40}) is False   # the delay slot sets the argument
+    assert falls_into(ends + [0x24020001], never_return={BASE + 0x40}) is True        # code after the delay slot
+
+
+def test_select_takes_a_function_that_follows_a_landing_pad():
+    # The function before it ends in the rethrow of a landing pad (17 of the functions Ghidra missed, 2026-12-22).
+    words, funcs = lay([PROLOGUE] + RET + [NOP] * 5,                       # emitted
+                       [PROLOGUE, jal(BASE), NOP, NOP],                    # 0x20: its last call never returns
+                       RET + [NOP] * 2)                                    # 0x30: a leaf
+    at = BASE + 0x30
+    assert select(words, BASE, funcs, {BASE, BASE + 0x20}, [], "C", listed={at}) == ([], {at: REASON_SHARED_TAIL})
+    assert select(words, BASE, funcs, {BASE, BASE + 0x20}, [], "C", listed={at}, never_return={BASE}) == ([at], {})
+
+
 def test_select_phase_a_takes_referenced_functions_only():
     words, funcs = lay([PROLOGUE, jal(BASE + 0x20), JR_RA, NOP, NOP, NOP, NOP, NOP],
                        [PROLOGUE] + RET + [NOP] * 5,          # 0x20: called

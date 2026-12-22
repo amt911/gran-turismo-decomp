@@ -120,14 +120,14 @@ def _unconditional(word: int) -> bool:
             or (op == 4 and (word >> 21) & 31 == (word >> 16) & 31))
 
 
-def falls_into(words: Sequence[int]) -> bool:
+def falls_into(words: Sequence[int], never_return: Collection[int] = ()) -> bool:
     """True when a function's code runs on into the next address: its last instruction (trailing nops aside) is not the delay slot
-    of a `jr`, a `j` or an unconditional branch."""
+    of a `jr`, a `j`, an unconditional branch or a call to one of `never_return` (a landing pad ends in the rethrow)."""
     body = list(words)
     while body and body[-1] == _NOP:
         body.pop()
     # the branch is the last or the one before the last non-nop word (its delay slot may itself be a nop that was stripped)
-    return not any(_unconditional(w) for w in body[-2:])
+    return not any(_unconditional(w) or w >> 26 == 3 and (w & 0x3FFFFFF) << 2 in never_return for w in body[-2:])
 
 
 def _has_prologue(words: Sequence[int]) -> bool:
@@ -170,7 +170,7 @@ def effective_sizes(words: Sequence[int], base: int, functions: Mapping[int, int
 
 
 def select(words: Sequence[int], base: int, functions: Mapping[int, int], emitted: set[int], elf_words: Iterable[int],
-           phase: str, listed: Collection[int] = ()) -> tuple[list[int], dict[int, str]]:
+           phase: str, listed: Collection[int] = (), never_return: Collection[int] = ()) -> tuple[list[int], dict[int, str]]:
     """(seeds, {rejected address: reason}) for `phase` "A" (reference evidence), "B" (none, a prologue) or "C" (none, in `listed`). Addresses are ELF vaddrs; `emitted` is
     the set of function entries of a baseline generation WITHOUT seeds."""
     if phase not in ("A", "B", "C"):
@@ -213,7 +213,7 @@ def select(words: Sequence[int], base: int, functions: Mapping[int, int], emitte
         index = bisect.bisect_left(starts, address)
         if index > 0:
             previous = starts[index - 1]
-            if previous + functions[previous] == address and falls_into(body(previous)):
+            if previous + functions[previous] == address and falls_into(body(previous), never_return):
                 rejected[address] = REASON_SHARED_TAIL
                 continue
         if phase != "A":
@@ -362,14 +362,15 @@ def load_text(elf_path: Path):  # pragma: no cover - parses the user's dump (Tex
 
 def run_select(elf: Path, functions_tsv: Path, baseline: Path, phase: str, out: Path, loader=load_text) -> tuple[list[int], dict[int, str]]:
     """Seeds for `phase`, with `emitted` taken from a seedless baseline generation, merged with the seeds already in `out`."""
-    from tools.function_list import OUT as FUNCTION_LIST, read_list
+    from tools.function_list import OUT as FUNCTION_LIST, Text, never_returning, read_list
     from tools.progress import load_functions
 
     words, base, elf_words = loader(elf)
     functions = {a: s for a, s in load_functions(functions_tsv).items() if base <= a < base + 4 * len(words)}
     registered, _ = _generated_sets(baseline)
     listed = {a for a, size in read_list(FUNCTION_LIST)[1].items() if size} if phase == "C" else ()
-    seeds, rejected = select(words, base, functions, {a - LOAD_BASE for a in registered}, elf_words, phase, listed)
+    seeds, rejected = select(words, base, functions, {a - LOAD_BASE for a in registered}, elf_words, phase, listed,
+                             never_returning(Text(words, base), functions))
     previous = read_seed_file(out) if out.is_file() else []
     merged = merge_with_previous(seeds, previous)
     write_seeds(out, merged)

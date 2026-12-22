@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from tools import function_list as fl
-from tools.function_list import Entry, Text, complete, read_list, write_list
+from tools.function_list import Entry, Text, complete, never_returning, read_list, write_list
 from tools.progress import load_functions
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,6 +41,24 @@ def test_the_evidence_says_what_points_at_a_function():
     assert found[BASE + 8].evidence == "pointer"
     assert found[BASE + 0x18].evidence == "tail jump"
     assert found[BASE + 0x30].evidence == "called"
+
+
+def test_an_epilogue_after_a_call_that_never_returns_belongs_to_the_function():
+    # 08B77654 ends in sceKernelStopUnloadSelfModuleWithStatus; the epilogue behind it (lw ra; jr ra; addiu sp, 0x20) is dead code of it
+    push, pop, load_ra = 0x27BDFFE0, 0x27BD0020, 0x8FBF0018
+    text = Text([push, jal(0x476AA8), NOP, load_ra, JR, pop], BASE)
+    assert complete(text, {BASE: 12}, never_return={0x476AA8}) == {BASE: Entry(24, "")}
+    leaf_with_a_frame = Text([push, jal(0x476AA8), NOP, push, JR, pop], BASE)
+    assert sizes(complete(leaf_with_a_frame, {BASE: 12}, never_return={0x476AA8})) == {BASE: 12, BASE + 12: 12}
+    two_exits = Text([push, jal(0x476AA8), NOP, push, beq(2), NOP, JR, pop, JR, pop], BASE)
+    assert sizes(complete(two_exits, {BASE: 12}, never_return={0x476AA8})) == {BASE: 12, BASE + 12: 28}
+
+
+def test_never_returning_works_out_the_callers_of_a_call_that_never_returns():
+    text = Text([jal(0x476AA8), NOP, NOP, NOP, jal(BASE), NOP, NOP, NOP, JR, NOP, NOP, NOP, 0x01000008, NOP, NOP, NOP], BASE)
+    functions = {BASE: 16, BASE + 0x10: 16, BASE + 0x20: 16, BASE + 0x30: 16, 0x9000: 8}   # the last lies outside the text
+    # a jump through a register whose table is not known counts as a return
+    assert never_returning(text, functions, {0x476AA8}) == {0x476AA8, BASE, BASE + 0x10}
 
 
 def test_padding_belongs_to_no_function():

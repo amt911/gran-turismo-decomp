@@ -7643,8 +7643,6 @@
 08B7296C	80	code after a function's end
 08B729BC	8	code after a function's end
 08B76080	40	code after a function's end
-08B77654	180	size
-08B77708	20	code after a function's end
 08B77A0C	8	code after a function's end
 08B77A14	8	code after a function's end
 08B77A1C	8	code after a function's end

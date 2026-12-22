@@ -18,7 +18,7 @@ import argparse
 import bisect
 import struct
 import sys
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -30,6 +30,7 @@ OUT = Path(__file__).resolve().parents[1] / "config" / "function_list.txt"
 NEVER_RETURN = {
     0x35E498: "__cxa_throw",
     0x35E50C: "__cxa_rethrow",
+    0x371710: "_Unwind_Resume",  # its `jr $ra` goes to a landing pad: ra and sp come from the unwound context
     0x37734C: "longjmp",
     0x476AA8: "sceKernelExitThread",
     0x476908: "sceKernelStopUnloadSelfModuleWithStatus",
@@ -189,19 +190,47 @@ def _writes(word: int) -> int:
 
 def continues(text: Text, addresses: Iterable[int], owner_start: int, piece_start: int) -> bool:
     """True when code after a function's last reached instruction belongs to it: it uses a saved register it never set (a function only
-    stores those), or it goes back into the function. Such are a landing pad and a `case` whose table was not found."""
+    stores those), it pops a stack frame it never pushed, or it goes back into the function. Such are a landing pad, a `case` whose
+    table was not found, and the epilogue after a call that never returns."""
     written: set[int] = set()
+    pushed = False
     for at in sorted(addresses):
         word = text.word(at)
         store_to_stack = word >> 26 == 0x2B and (word >> 21) & 31 == _SP
         if not store_to_stack and (_reads(word) & _S_REGISTERS) - written:
             return True
         written.add(_writes(word))
+        if word >> 16 == 0x27BD:  # addiu $sp, $sp, N
+            pushed = pushed or _signed(word & 0xFFFF) < 0
+            if not pushed:
+                return True
         branch = _branch(word, at)
         target = branch[0] if branch else (word & 0x3FFFFFF) << 2 if word >> 26 == 2 else None
         if target is not None and owner_start < target < piece_start:
             return True
     return False
+
+
+def _walk_all(text: Text, entries: Collection[int], limit_of: Callable[[int], int],
+              never_return: Collection[int]) -> tuple[dict[int, Walk], set[int]]:
+    """The code of every function in `entries`, and the calls that never return: the given ones and every function none of whose paths
+    returns."""
+    stop, walks = set(never_return), {}
+    todo: Collection[int] = entries
+    while todo:  # until no function is found to never return any more
+        for address in todo:
+            walks[address] = walk(text, address, limit_of(address), stop)
+        new = {a for a, w in walks.items() if not w.returns} - stop
+        stop |= new
+        todo = entries if new else ()
+    return walks, stop
+
+
+def never_returning(text: Text, functions: Mapping[int, int], never_return: Collection[int] = tuple(NEVER_RETURN)) -> set[int]:
+    """The calls that never return, given every function with its size. Without relocations in `text` a jump table counts as a return,
+    so the answer only gets smaller."""
+    inside = {a: a + size for a, size in functions.items() if size and text.base <= a and a + size <= text.end}
+    return _walk_all(text, sorted(inside), inside.__getitem__, never_return)[1]
 
 
 @dataclass(frozen=True)
@@ -218,20 +247,12 @@ def complete(text: Text, listed: Mapping[int, int], ranges: Mapping[int, int] | 
     called = {(w & 0x3FFFFFF) << 2 for w in text.words if w >> 26 == 3}
     known = {a for a in listed if text.base <= a < text.end and a not in parts}
     entries = sorted(known | {a for a in called | set(ranges) if text.base <= a < text.end})
-    stop = set(never_return)
 
     def limit_of(address: int) -> int:
         i = bisect.bisect_right(entries, address)
         return entries[i] if i < len(entries) else text.end
 
-    walks: dict[int, Walk] = {}
-    todo: Collection[int] = entries
-    while todo:  # until no function is found to never return any more
-        for address in todo:
-            walks[address] = walk(text, address, limit_of(address), stop)
-        new = {a for a, w in walks.items() if not w.returns} - stop
-        stop |= new
-        todo = entries if new else ()
+    walks, stop = _walk_all(text, entries, limit_of, never_return)
 
     pointed = set(text.pointers.values())
     tails = {t for w in walks.values() for t in w.tails}
