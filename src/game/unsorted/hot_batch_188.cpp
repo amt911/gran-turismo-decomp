@@ -30,7 +30,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -1452,6 +1453,37 @@ void func_08AD1098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, block_d + 4u, 0u);
     put(rt, block_d + 8u, 0u);
 }
+// func_08AD1098 with other constants:
+void func_08AD1168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = G[4];
+    const float one = 1.0f;
+    G[1] = 0x3F800000u;
+    ctx.fpr[0] = one;
+    const u32 block_a = self + 0x40u;
+    const u32 block_b = self + 0x4Cu;
+    const u32 block_c = self + 0x58u;
+    const u32 block_d = self + 0x64u;
+    G[2] = block_a;
+    G[3] = block_b;
+    G[5] = block_c;
+    G[6] = block_d;
+    put(rt, self + 0x70u, 0u);
+    put_float(rt, self + 0x74u, one);
+    store8(self + 0x78u, 0u);
+    store8(self + 0x79u, 0u);
+    put(rt, block_a, 0u);
+    put(rt, block_a + 4u, 0u);
+    put(rt, block_a + 8u, 0u);
+    put(rt, block_b, 0u);
+    put(rt, block_b + 4u, 0u);
+    put_float(rt, block_b + 8u, one);
+    put(rt, block_c, 0u);
+    put_float(rt, block_c + 4u, one);
+    put(rt, block_c + 8u, 0u);
+    put(rt, block_d, 0u);
+    put(rt, block_d + 4u, 0u);
+    put(rt, block_d + 8u, 0u);
+}
 // 0x08AD63FC: calls 0x08B2B7D8(a0) and keeps its result as v0. When that result is non-null, calls 0x08C3E24C(a0, result) and then
 // 0x08B2A934(a0 + 0x1C, the new result, 1). v0 is the first result either way.
 void func_08AD63FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2622,6 +2654,7 @@ HOT188(0x08AA623Cu, func_08AA623C, DoubleWord);
 HOT188(0x08AC4F98u, func_08AC4F98, Word);
 HOT188(0x08AC766Cu, func_08AC766C, Word);
 HOT188(0x08AD1098u, func_08AD1098, Word);
+HOT188(0x08AD1168u, func_08AD1168, Word);
 HOT188(0x08AD63FCu, func_08AD63FC, Word);
 HOT188(0x08AD800Cu, func_08AD800C, Word);
 HOT188(0x08AE687Cu, func_08AE687C, Word);

@@ -30,7 +30,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -525,6 +526,9 @@ void func_08C59630(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the function is the word at +0xC when flags is even, and when flags is odd the word at (the table entry at that address) + word(+0xC). Then the
 // vtable 0x08CC52E0 is stored and returned in v0 as the callee left it.
 void func_08BD6054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC55F8u; G[16] = G[4]; G[3] = word(rt, G[4] + 0x10u); put(rt, G[16], G[2]); G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[3] %= 2u; G[2] = word(rt, G[16] + 8u); if (G[3] != 0u) { G[4] = G[2] + G[5]; G[2] = word(rt, G[4]); G[3] = word(rt, G[16] + 0xCu); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[4] = G[2] + G[5]; G[2] = word(rt, G[16] + 0xCu); } call_here(rt, ctx, G[2]); G[2] = 0x08CC52E0u; put(rt, G[16], G[2]); } G[16] = s0; }
+// func_08BD6054 with other constants:
+void func_08BBD5F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC52D0u; G[16] = G[4]; G[3] = word(rt, G[4] + 0x10u); put(rt, G[16], G[2]); G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[3] %= 2u; G[2] = word(rt, G[16] + 8u); if (G[3] != 0u) { G[4] = G[2] + G[5]; G[2] = word(rt, G[4]); G[3] = word(rt, G[16] + 0xCu); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[4] = G[2] + G[5]; G[2] = word(rt, G[16] + 0xCu); } call_here(rt, ctx, G[2]); G[2] = 0x08CC52E0u; put(rt, G[16], G[2]); } G[16] = s0; }
+void func_08BCF86C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC53F8u; G[16] = G[4]; G[3] = word(rt, G[4] + 0x10u); put(rt, G[16], G[2]); G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[3] %= 2u; G[2] = word(rt, G[16] + 8u); if (G[3] != 0u) { G[4] = G[2] + G[5]; G[2] = word(rt, G[4]); G[3] = word(rt, G[16] + 0xCu); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[4] = G[2] + G[5]; G[2] = word(rt, G[16] + 0xCu); } call_here(rt, ctx, G[2]); G[2] = 0x08CC52E0u; put(rt, G[16], G[2]); } G[16] = s0; }
 // 0x08BE06B0 (a0 = self): as 0x08BD6054 with the vtable 0x08CC68C0 stored first; the call and the final vtable 0x08CC52E0 are the same.
 void func_08BE06B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -2350,6 +2354,8 @@ HOT194(0x08C44884u, func_08C44884, Word);
 HOT194(0x08C595BCu, func_08C595BC, Word);
 HOT194(0x08C59630u, func_08C59630, Word);
 HOT194(0x08BD6054u, func_08BD6054, Word);
+HOT194(0x08BBD5F8u, func_08BBD5F8, Word);
+HOT194(0x08BCF86Cu, func_08BCF86C, Word);
 HOT194(0x08BE06B0u, func_08BE06B0, Word);
 // HOT194(0x08BD3008u, func_08BD3008, Word);  // no comparable synthetic case yet
 // HOT194(0x08BD311Cu, func_08BD311C, Word);  // no comparable synthetic case yet

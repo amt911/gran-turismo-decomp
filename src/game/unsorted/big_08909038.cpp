@@ -23,6 +23,7 @@ constexpr u32 kFaceDistance = 0x08908DD0u;  // (face, point): the face outline's
 constexpr float kFloatMax = 3.4028234663852886e38f;  // 0x7F7FFFFF
 
 void func_08909038(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x40u);
     const u32 mesh = ctx.gpr[4];
     const u32 point = ctx.gpr[5];
     const float sign = (ctx.gpr[6] & 0xFFu) != 0u ? 1.0f : -1.0f;

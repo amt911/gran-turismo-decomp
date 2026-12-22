@@ -691,6 +691,8 @@ void func_08BB10B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // func_XXXXXXXX (shared callback): see shared_callback.
 void func_08BCFDEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 // func_08BCFDEC with other constants:
+void func_08BBFF84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
+// func_08BCFDEC with other constants:
 void func_08BD3718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 void func_08BE08B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 void func_08BE0EB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
@@ -771,6 +773,7 @@ HOT79(0x08BB0F28u, func_08BB0F28, Word);
 HOT79(0x08BB0FF0u, func_08BB0FF0, Word);
 HOT79(0x08BB10B8u, func_08BB10B8, Word);
 HOT79(0x08BCFDECu, func_08BCFDEC, Word);
+HOT79(0x08BBFF84u, func_08BBFF84, Word);
 HOT79(0x08BD3718u, func_08BD3718, Word);
 HOT79(0x08BE08B4u, func_08BE08B4, Word);
 HOT79(0x08BE0EB8u, func_08BE0EB8, Word);

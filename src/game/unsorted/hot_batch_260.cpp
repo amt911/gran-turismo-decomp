@@ -32,7 +32,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -451,6 +452,79 @@ void func_08B1FE38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
+// func_08B1FE38 with other constants:
+void func_089B8778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 node = word(rt, ctx.gpr[4] + 0xCu);
+    if (node == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (ctx.gpr[5] == 0u) {
+        ctx.gpr[2] = node;
+        return;
+    }
+    u32 index = 0u;
+    for (;;) {
+        node = word(rt, node + 0x54u);
+        if (node == 0u) {
+            ctx.gpr[2] = 0u;
+            return;
+        }
+        ++index;
+        if (ctx.gpr[5] == index) {
+            ctx.gpr[2] = node;
+            return;
+        }
+    }
+}
+void func_089B8900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 node = word(rt, ctx.gpr[4] + 0xCu);
+    if (node == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (ctx.gpr[5] == 0u) {
+        ctx.gpr[2] = node;
+        return;
+    }
+    u32 index = 0u;
+    for (;;) {
+        node = word(rt, node + 0x54u);
+        if (node == 0u) {
+            ctx.gpr[2] = 0u;
+            return;
+        }
+        ++index;
+        if (ctx.gpr[5] == index) {
+            ctx.gpr[2] = node;
+            return;
+        }
+    }
+}
+void func_08B1FE78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    u32 node = word(rt, ctx.gpr[4] + 0x4u);
+    if (node == 0u) {
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (ctx.gpr[5] == 0u) {
+        ctx.gpr[2] = node;
+        return;
+    }
+    u32 index = 0u;
+    for (;;) {
+        node = word(rt, node + 0x8u);
+        if (node == 0u) {
+            ctx.gpr[2] = 0u;
+            return;
+        }
+        ++index;
+        if (ctx.gpr[5] == index) {
+            ctx.gpr[2] = node;
+            return;
+        }
+    }
+}
 void func_08B2E064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0u), G[31]); call_here(rt, ctx, 0x08C7A9E8u); } G[3] = 0x80020064u; G[4] = 0x7D0u; if (G[2] == G[3]) { jump(ctx, 0x08B32A34u); return; } jump(ctx, 0x08C7A988u); } }
 void func_08AD9CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scale_by_code(rt, ctx); }
 // 0x08AF8624: the byte at a0 + 7 decides. When it is 0 the function returns at once (v0 = 0, a0 = a1, v1 = a0). Otherwise it
@@ -502,6 +576,9 @@ HOT260(0x08AC44A0u, func_08AC44A0, Word);
 HOT260(0x08AD16C0u, func_08AD16C0, Word);
 HOT260(0x08B18B58u, func_08B18B58, Word);
 HOT260(0x08B1FE38u, func_08B1FE38, Word);
+HOT260(0x089B8778u, func_089B8778, Word);
+HOT260(0x089B8900u, func_089B8900, Word);
+HOT260(0x08B1FE78u, func_08B1FE78, Word);
 // HOT260(0x08B2E064u, func_08B2E064, Word);  // no comparable synthetic case yet
 HOT260(0x08AD9CD4u, func_08AD9CD4, Word);
 HOT260(0x08AF8624u, func_08AF8624, Word);

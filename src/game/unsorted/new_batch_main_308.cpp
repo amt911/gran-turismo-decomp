@@ -190,6 +190,7 @@ void run_segment_check(Runtime &rt, AllegrexContext &ctx, u32 frame, u32 object,
 // normal is normalised into +0x1C..+0x24, its plane distance negated into +0x28, t into +0x2C and the record index into
 // +0x30. v0 = v1: 1 when a crossing was found, 0 otherwise.
 void func_0890835C(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const u32 hit = ctx.gpr[4];
     const u32 mesh = ctx.gpr[5];
     const u32 segment = ctx.gpr[6];

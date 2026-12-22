@@ -1,6 +1,7 @@
 // Main batch 1008: re-drafts of functions earlier batches registered (and that mismatched the original in the gate) or
 // skipped twice as too hard, plus one that was left for a route that reaches it. Written from tools.disasm; each comment
 // says what the gate saw (or why it was skipped) and what the asm says instead.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -85,8 +86,8 @@ void release_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
 }
 // The PSP float-to-integer sequence (trunc.w.s with the 2^31 fix-up).
 u32 float_to_u32(float value) {
-    if (value >= 2147483648.0f) return static_cast<u32>(static_cast<s32>(value - 2147483648.0f)) | 0x80000000u;
-    return static_cast<u32>(static_cast<s32>(value));
+    if (value >= 2147483648.0f) return static_cast<u32>(gt::trunc_word(value - 2147483648.0f)) | 0x80000000u;
+    return static_cast<u32>(gt::trunc_word(value));
 }
 // A vertex colour from a byte: 0x<byte>FFFFFF, anything from 0x100 up opaque white.
 u32 pack_alpha(float value) {

@@ -20,6 +20,7 @@
 // original restores s0-s2 (and fp where it saves it) before returning or tail calling, so leaving them alone is the
 // same end state. v0 is set where the asm leaves it, on every exit path. The input shapes these functions need are
 // in /tmp/claude-1000/shapes_main187.txt (the verifier's synthetic cases read them).
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -618,6 +619,22 @@ void func_08AFB9A4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B5284Cu, {self + 0x2Cu});
     tail_call(ctx, 0x08AFACCCu, {self, first, second, third, fourth, fifth});
 }
+// func_08AFB9A4 with other constants:
+void func_08AFB8E4(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 second = ctx.gpr[6];
+    const u32 third = ctx.gpr[7];
+    const u32 fourth = ctx.gpr[8];
+    const u32 fifth = ctx.gpr[9];
+    put(rt, self, 0x08CD7738u);
+    put(rt, self + 0x28u, 0x08CD777Cu);
+    put_float(rt, self + 0x24u, 1.0f);
+    for (u32 offset = 4u; offset <= 0x20u; offset += 4u) put(rt, self + offset, 0u);
+    call(rt, ctx, 0x08B5284Cu, {self + 0x2Cu});
+    tail_call(ctx, 0x08AFACCCu, {self, first, second, third, fourth, fifth});
+}
 
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x08AFC7C8 (a0 = the object, a1 = a byte, a2 = an optional name): walk the table at +0x1C (0x16 = its count as an
@@ -718,6 +735,7 @@ void float_through(Runtime &rt, AllegrexContext &ctx, u32 setter) {
 NEW188(0x088777E4u, func_088777E4, Word);
 NEW188(0x088798D0u, func_088798D0, Word);
 NEW188(0x08AFB9A4u, func_08AFB9A4, Word);
+NEW188(0x08AFB8E4u, func_08AFB8E4, Word);
 NEW188(0x08AFC7C8u, func_08AFC7C8, Word);
 
 // ---- from main-session batch 189 (draft 1137927b0c481b21d347d33436d14b9218dbf3fa) ----
@@ -1520,7 +1538,7 @@ void func_08AC30B4(Runtime &rt, AllegrexContext &ctx) {
     s32 value;
     for (;;) {
         const GuestResult drawn = call_guest(rt, ctx, 0x08B1EFBCu, {state}, {0.0f, static_cast<float>(session)});
-        value = static_cast<s32>(std::trunc(drawn.f0));
+        value = gt::trunc_word(std::trunc(drawn.f0));
         bool held = false;
         if (static_cast<s32>(count) > 0) {
             for (u32 offset = 0u; offset != count; ++offset) {

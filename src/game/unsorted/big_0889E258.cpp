@@ -58,6 +58,7 @@ u32 decrement(Runtime &rt, u32 address) {
 }
 
 void func_0889E258(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     const u32 source = ctx.gpr[5];
     const u32 control = word(rt, source + 4u);

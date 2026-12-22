@@ -8,6 +8,7 @@
 // follow-up, the byte at s2 + 0x6E is checked against 0x3C, and the five-way jump table at 0x08C89DFC (index s7, the
 // byte at s2 + 0x12 re-assigns it) finishes with s2 + 0x28 *= f23. The tail clamps s2 + 0x28 and reports bit 8 of the
 // halfword at s2 + 2 in v0.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -397,7 +398,7 @@ void func_088C12B0(Runtime &rt, AllegrexContext &ctx) {
                 // 0x088C1CDC
                 const float held = float_at(rt, s2 + 0x5Cu);
                 if (!(f32(0x40A00000u) <= held)) {
-                    const s32 bound = static_cast<s32>(limit + psp_mul(held, f32(0x41F00000u)));
+                    const s32 bound = gt::trunc_word(limit + psp_mul(held, f32(0x41F00000u)));
                     if (!(static_cast<s32>(load8(rt, s2 + 0x4Bu)) < bound)) {
                         const u32 at_10 = load8(rt, s2 + 0x10u);
                         if (at_10 == 1u) call(rt, ctx, 0x088BF978u, {6u, 0u, self});
@@ -408,7 +409,7 @@ void func_088C12B0(Runtime &rt, AllegrexContext &ctx) {
                 // 0x088C1D44
                 const float held = float_at(rt, s2 + 0x58u);
                 if (held < f32(0x40A00000u)) {
-                    const s32 bound = static_cast<s32>(limit + psp_mul(held, f32(0x41F00000u)));
+                    const s32 bound = gt::trunc_word(limit + psp_mul(held, f32(0x41F00000u)));
                     if (!(static_cast<s32>(load8(rt, s2 + 0x4Au)) < bound)) {
                         const u32 at_10 = load8(rt, s2 + 0x10u);
                         if (at_10 == 2u) call(rt, ctx, 0x088BF978u, {6u, 0u, self});

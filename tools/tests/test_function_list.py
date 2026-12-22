@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from tools import function_list as fl
-from tools.function_list import Entry, Text, complete, read_list, write_list
+from tools.function_list import Entry, Text, complete, never_returning, read_list, write_list
 from tools.progress import load_functions
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,6 +41,58 @@ def test_the_evidence_says_what_points_at_a_function():
     assert found[BASE + 8].evidence == "pointer"
     assert found[BASE + 0x18].evidence == "tail jump"
     assert found[BASE + 0x30].evidence == "called"
+
+
+def test_an_epilogue_after_a_call_that_never_returns_belongs_to_the_function():
+    # 08B77654 ends in sceKernelStopUnloadSelfModuleWithStatus; the epilogue behind it (lw ra; jr ra; addiu sp, 0x20) is dead code of it
+    push, pop, load_ra = 0x27BDFFE0, 0x27BD0020, 0x8FBF0018
+    text = Text([push, jal(0x476AA8), NOP, load_ra, JR, pop], BASE)
+    assert complete(text, {BASE: 12}, never_return={0x476AA8}) == {BASE: Entry(24, "")}
+    leaf_with_a_frame = Text([push, jal(0x476AA8), NOP, push, JR, pop], BASE)
+    assert sizes(complete(leaf_with_a_frame, {BASE: 12}, never_return={0x476AA8})) == {BASE: 12, BASE + 12: 12}
+    two_exits = Text([push, jal(0x476AA8), NOP, push, beq(2), NOP, JR, pop, JR, pop], BASE)
+    assert sizes(complete(two_exits, {BASE: 12}, never_return={0x476AA8})) == {BASE: 12, BASE + 12: 28}
+
+
+def test_a_thunk_that_adjusts_this_is_not_the_function_behind_it():
+    # 08BAE590 `j 08BAE598; addiu a0, a0, -4` is the secondary base's entry; 08BAE598 is the destructor itself, with its own callers
+    adjust, push, pop = 0x2484FFFC, 0x27BDFFE0, 0x27BD0020
+    text = Text([j(BASE + 8), adjust, push, NOP, JR, pop], BASE, pointers={0x9000: BASE + 8, 0x9004: BASE})
+    assert complete(text, {BASE: 24}) == {BASE: Entry(8, ""), BASE + 8: Entry(16, "pointer")}
+    skipped = Text([j(BASE + 8), NOP, push, NOP, JR, pop], BASE)  # without the adjustment the jump is the compiler's
+    assert sizes(complete(skipped, {BASE: 24})) == {BASE: 24}
+
+
+def test_vfpu_arithmetic_names_no_saved_register():
+    # 08AD4890 (vzero.q C110 and the like) was read as the end of 08AD47E4: the VFPU fields were taken for s0-s7
+    vzero, vmov, vadd = 0xD0068085, 0xD0308089, 0x60728580
+    assert not any(fl._reads(w) for w in (vzero, vmov, vadd))
+    assert fl._reads(0xDA010000) == {16}     # lv.q C010, 0($s0) does
+    text = Text([JR, NOP, vzero, vmov, vadd, JR, NOP], BASE)
+    assert sizes(complete(text, {BASE: 28})) == {BASE: 8, BASE + 8: 20}
+
+
+def test_a_register_set_in_a_block_further_on_is_set():
+    # 08B31600: `j` to a block behind the return that sets s3 and jumps back to the one that reads it
+    save, set_s3, read_s3 = 0xAFB30010, 0x24130001, 0x02602021   # sw s3, 0x10(sp); addiu s3, zero, 1; addu a0, s3, zero
+    text = Text([JR, NOP, save, j(BASE + 0x20), NOP, read_s3, JR, NOP, set_s3, j(BASE + 0x14), NOP], BASE)
+    assert sizes(complete(text, {BASE: 44})) == {BASE: 8, BASE + 8: 36}
+    without = Text([JR, NOP, save, j(BASE + 0x20), NOP, read_s3, JR, NOP, NOP, j(BASE + 0x14), NOP], BASE)
+    assert sizes(complete(without, {BASE: 44})) == {BASE: 44}
+
+
+def test_the_body_of_a_loop_is_not_a_function():
+    # 08BF9ED4: `j` to the loop's condition, which Ghidra lists as a function and which branches back to the body
+    body = [NOP, NOP]
+    text = Text([j(BASE + 0x10), NOP, *body, beq(-3), NOP, JR, NOP], BASE)
+    assert sizes(complete(text, {BASE: 8, BASE + 0x10: 16})) == {BASE: 8, BASE + 0x10: 16}
+
+
+def test_never_returning_works_out_the_callers_of_a_call_that_never_returns():
+    text = Text([jal(0x476AA8), NOP, NOP, NOP, jal(BASE), NOP, NOP, NOP, JR, NOP, NOP, NOP, 0x01000008, NOP, NOP, NOP], BASE)
+    functions = {BASE: 16, BASE + 0x10: 16, BASE + 0x20: 16, BASE + 0x30: 16, 0x9000: 8}   # the last lies outside the text
+    # a jump through a register whose table is not known counts as a return
+    assert never_returning(text, functions, {0x476AA8}) == {0x476AA8, BASE, BASE + 0x10}
 
 
 def test_padding_belongs_to_no_function():

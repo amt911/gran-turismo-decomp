@@ -780,7 +780,8 @@ u32 unaligned_word(Runtime &rt, u32 address) {
 }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 // `div.s` of two zeroes is the PSP's default NaN 0x7FC00000, not the host's 0xFFC00000.
@@ -1274,7 +1275,8 @@ using s32 = std::int32_t;
 
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 

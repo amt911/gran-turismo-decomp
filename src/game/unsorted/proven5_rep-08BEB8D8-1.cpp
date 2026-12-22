@@ -118,6 +118,9 @@ void release_chain_and_array(Runtime &rt, AllegrexContext &ctx) {
 }
 
 void func_08BEB8D8(Runtime &rt, AllegrexContext &ctx) { adjusted_member_call(rt, ctx); }
+// func_08BEB8D8 with other constants:
+void func_08BFF6AC(Runtime &rt, AllegrexContext &ctx) { adjusted_member_call(rt, ctx); }
+void func_08C0FB78(Runtime &rt, AllegrexContext &ctx) { adjusted_member_call(rt, ctx); }
 
 // Shutdown of an object: two vtable-free setup calls, a stored vtable word, one optional release of field 0x84
 // through its vtable, then the 0x2C object's reference drop (release through its slot 0xC on the last reference).
@@ -131,6 +134,8 @@ void func_08BEB8D8(Runtime &rt, AllegrexContext &ctx) { adjusted_member_call(rt,
 
 #define NEWM3467(address, name) GT_DECOMP(address, gt::game::new_batch_main_3467_p5::name, gt::ReturnKind::Word)
 NEWM3467(0x08BEB8D8u, func_08BEB8D8);
+NEWM3467(0x08BFF6ACu, func_08BFF6AC);
+NEWM3467(0x08C0FB78u, func_08C0FB78);
 
 }  // namespace
 }  // namespace new_batch_main_3467_p5

@@ -42,7 +42,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -162,6 +163,19 @@ void func_0882EA2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
 void func_0884C4E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    constexpr u32 kVtable = 0x08CBD348u;
+    call(rt, ctx, 0x08A76ACCu, {self});
+    put(rt, self, kVtable);
+    put(rt, self + 0x18u, 0xFFFFFFFFu);
+    put(rt, self + 0x1Cu, 0xFFFFFFFFu);
+    set_half(rt, self + 0x22u, 0u);
+    set_half(rt, self + 0x20u, 0u);
+    ctx.gpr[2] = kVtable;
+}
+// func_0884C4E4 with other constants:
+void func_0884C49C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     constexpr u32 kVtable = 0x08CBD348u;
@@ -354,6 +368,16 @@ void func_088F1310(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x088F1308u, {self});
 }
+// func_088F1310 with other constants:
+void func_088F1884(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        for (u32 offset = 4u; offset < 0x14u; offset += 4u) put(rt, self + offset, 0u);
+        call(rt, ctx, 0x088F0FBCu, {self + 0x14u});
+    }
+    tail_call(ctx, 0x088F1308u, {self});
+}
 void func_088F77AC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     const float limit = ctx.fpr[13];
     ctx.fpr[1] = -limit;
@@ -421,6 +445,18 @@ void func_08936894(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Constructor of the object at self: vtable 0x08CC6808, base 0x08B28DCC built on self + 0x14, then self + 0xC, 0x4 and 0x8 set to -1 and self + 0x10 to 0.
 void func_08939FA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    put(rt, self, 0x08CC6808u);
+    call(rt, ctx, 0x08B28DCCu, {self + 0x14u});
+    ctx.gpr[2] = 0xFFFFFFFFu;
+    put(rt, self + 0xCu, ctx.gpr[2]);
+    put(rt, self + 0x10u, 0u);
+    put(rt, self + 4u, ctx.gpr[2]);
+    put(rt, self + 8u, ctx.gpr[2]);
+}
+// func_08939FA4 with other constants:
+void func_08939F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     put(rt, self, 0x08CC6808u);
@@ -1857,6 +1893,7 @@ HOT183(0x0881AE5Cu, func_0881AE5C, Word);
 HOT183(0x0882A2D8u, func_0882A2D8, Word);
 HOT183(0x0882EA2Cu, func_0882EA2C, Word);
 HOT183(0x0884C4E4u, func_0884C4E4, Word);
+HOT183(0x0884C49Cu, func_0884C49C, Word);
 HOT183(0x0885E4DCu, func_0885E4DC, Word);
 HOT183(0x088663ECu, func_088663EC, Word);
 HOT183(0x0886AEDCu, func_0886AEDC, Word);
@@ -1878,6 +1915,7 @@ HOT183(0x088E82E4u, func_088E82E4, Word);
 HOT183(0x088E8688u, func_088E8688, Word);
 HOT183(0x088EAA7Cu, func_088EAA7C, Word);
 HOT183(0x088F1310u, func_088F1310, Word);
+HOT183(0x088F1884u, func_088F1884, Word);
 HOT183(0x088F77ACu, func_088F77AC, Float);
 HOT183(0x088F7BE8u, func_088F7BE8, Word);
 HOT183(0x0892981Cu, func_0892981C, Word);
@@ -1885,6 +1923,7 @@ HOT183(0x0892981Cu, func_0892981C, Word);
 HOT183(0x0893205Cu, func_0893205C, Word);
 HOT183(0x08936894u, func_08936894, Word);
 HOT183(0x08939FA4u, func_08939FA4, Word);
+HOT183(0x08939F5Cu, func_08939F5C, Word);
 HOT183(0x08947B50u, func_08947B50, Word);
 HOT183(0x0896457Cu, func_0896457C, Word);
 HOT183(0x0896716Cu, func_0896716C, Word);

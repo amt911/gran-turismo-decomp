@@ -5,6 +5,7 @@
 // a0, with a 178-entry jump table at 0x08C92764 (57 real entries, the rest are the no-op handler).
 // Written by hand from `tools.disasm` as structured C. A `jal`'s delay slot runs before the callee; callee-saved s0-s7 are
 // put back; v0 ends as the asm leaves it on every exit. Input shapes for the synthetic generator: /tmp/claude-1000/shapes_main302.txt.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -270,7 +271,7 @@ void copy_record(Runtime &rt, u32 destination, u32 source) {
 // trunc.w.s: rounds toward zero, and out of range leaves the PSP's indefinite value (0x80000000).
 s32 truncated_to_word(float value) {
     if (!(value > -2147483648.0f && value < 2147483648.0f)) return static_cast<std::int32_t>(0x80000000u);
-    return static_cast<s32>(std::trunc(value));
+    return gt::trunc_word(std::trunc(value));
 }
 
 // 0x0888DD84 (a0 = owner, a1 = the course object the lookups take, a2 = u16 entry ids, a3 = count): for every id, snapshot

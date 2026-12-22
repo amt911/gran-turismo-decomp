@@ -11,6 +11,7 @@
 namespace gt::libc {
 
 void bsearch(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t key = ctx.gpr[4];
     const std::uint32_t base = ctx.gpr[5];
     const std::uint32_t count = ctx.gpr[6];

@@ -295,6 +295,72 @@ void func_08884B0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { st
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
 void func_0880BEE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CBCDC0u); }
 // func_0880BEE8 with other constants:
+void func_0880BED8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CBCDC0u); }
+void func_08865ED4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CBF5D8u); }
+void func_08884AFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CBF428u); }
+void func_0888E7FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC1C48u); }
+void func_088A0FD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC27C0u); }
+void func_088AB42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC2ED8u); }
+void func_088AFABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC2F48u); }
+void func_088AFB04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC2158u); }
+void func_088B4E74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC3240u); }
+void func_088E7624(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC37E8u); }
+void func_088E76C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC37E8u); }
+void func_08929CA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC62F8u); }
+void func_089B8874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CCEF10u); }
+void func_08A64D0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A64DF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A652F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A655F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A656C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A659D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A65A98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A65B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A65C28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A65CF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A65DB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A65E80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A66094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A6617C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A66270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A66344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A663F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A664BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A66794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A66844(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A6690C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A67784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A67864(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A6794C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A67A38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A67B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A67BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A67E38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A67F00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A67FE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A680A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A6818C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68280(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68354(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68404(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A684EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A685C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A686A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68868(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A6895C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68A30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68AF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68BC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08A68CA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD3638u); }
+void func_08AB8898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD5EC0u); }
+void func_08ABF6B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD6420u); }
+void func_08AC2670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD6628u); }
+void func_08AD409C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD6D70u); }
+void func_08AD6C94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD6F68u); }
+void func_08AD6E9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CD6F68u); }
+void func_08AF20F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CBFE70u); }
+// func_0880BEE8 with other constants:
 void func_0888E80C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC1C48u); }
 void func_088A0FE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC27C0u); }
 void func_088AB43C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_vtable_return(rt, ctx, 0x08CC2ED8u); }
@@ -1025,6 +1091,11 @@ void func_08B5379C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sw
 void func_0886A858(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CBF710u, 0x0887C644u, 100u); }
 void func_0887D080(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CBFF08u, 0x0887D034u, 4u); }
 // func_0887D080 with other constants:
+void func_0887D094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CBFF08u, 0x0887D034u, 4u); }
+void func_08ABDE8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CD6370u, 0x08B1DE1Cu, 12u); }
+void func_08B1D020(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CD9350u, 0x08B28DC4u, 4u); }
+void func_08C72BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CDBDF0u, 0x08B5D34Cu, 28u); }
+// func_0887D080 with other constants:
 void func_0886A86C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CBF710u, 0x0887C644u, 100u); }
 void func_08ABD240(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CD6308u, 0x08C3C46Cu, 32u); }
 void func_08ABDEA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vtable_then_tail(rt, ctx, 0x08CD6370u, 0x08B1DE1Cu, 12u); }
@@ -1156,6 +1227,71 @@ HOT75(0x088750ACu, func_088750AC, Word);
 HOT75(0x08884B0Cu, func_08884B0C, Word);
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.
 HOT75(0x0880BEE8u, func_0880BEE8, Word);
+HOT75(0x0880BED8u, func_0880BED8, Word);
+HOT75(0x08865ED4u, func_08865ED4, Word);
+HOT75(0x08884AFCu, func_08884AFC, Word);
+HOT75(0x0888E7FCu, func_0888E7FC, Word);
+HOT75(0x088A0FD4u, func_088A0FD4, Word);
+HOT75(0x088AB42Cu, func_088AB42C, Word);
+HOT75(0x088AFABCu, func_088AFABC, Word);
+HOT75(0x088AFB04u, func_088AFB04, Word);
+HOT75(0x088B4E74u, func_088B4E74, Word);
+HOT75(0x088E7624u, func_088E7624, Word);
+HOT75(0x088E76C0u, func_088E76C0, Word);
+HOT75(0x08929CA0u, func_08929CA0, Word);
+HOT75(0x089B8874u, func_089B8874, Word);
+HOT75(0x08A64D0Cu, func_08A64D0C, Word);
+HOT75(0x08A64DF4u, func_08A64DF4, Word);
+HOT75(0x08A652F4u, func_08A652F4, Word);
+HOT75(0x08A655F0u, func_08A655F0, Word);
+HOT75(0x08A656C4u, func_08A656C4, Word);
+HOT75(0x08A659D0u, func_08A659D0, Word);
+HOT75(0x08A65A98u, func_08A65A98, Word);
+HOT75(0x08A65B60u, func_08A65B60, Word);
+HOT75(0x08A65C28u, func_08A65C28, Word);
+HOT75(0x08A65CF0u, func_08A65CF0, Word);
+HOT75(0x08A65DB8u, func_08A65DB8, Word);
+HOT75(0x08A65E80u, func_08A65E80, Word);
+HOT75(0x08A66094u, func_08A66094, Word);
+HOT75(0x08A6617Cu, func_08A6617C, Word);
+HOT75(0x08A66270u, func_08A66270, Word);
+HOT75(0x08A66344u, func_08A66344, Word);
+HOT75(0x08A663F4u, func_08A663F4, Word);
+HOT75(0x08A664BCu, func_08A664BC, Word);
+HOT75(0x08A66794u, func_08A66794, Word);
+HOT75(0x08A66844u, func_08A66844, Word);
+HOT75(0x08A6690Cu, func_08A6690C, Word);
+HOT75(0x08A67784u, func_08A67784, Word);
+HOT75(0x08A67864u, func_08A67864, Word);
+HOT75(0x08A6794Cu, func_08A6794C, Word);
+HOT75(0x08A67A38u, func_08A67A38, Word);
+HOT75(0x08A67B00u, func_08A67B00, Word);
+HOT75(0x08A67BE8u, func_08A67BE8, Word);
+HOT75(0x08A67E38u, func_08A67E38, Word);
+HOT75(0x08A67F00u, func_08A67F00, Word);
+HOT75(0x08A67FE8u, func_08A67FE8, Word);
+HOT75(0x08A680A4u, func_08A680A4, Word);
+HOT75(0x08A6818Cu, func_08A6818C, Word);
+HOT75(0x08A68280u, func_08A68280, Word);
+HOT75(0x08A68354u, func_08A68354, Word);
+HOT75(0x08A68404u, func_08A68404, Word);
+HOT75(0x08A684ECu, func_08A684EC, Word);
+HOT75(0x08A685C0u, func_08A685C0, Word);
+HOT75(0x08A686A0u, func_08A686A0, Word);
+HOT75(0x08A68780u, func_08A68780, Word);
+HOT75(0x08A68868u, func_08A68868, Word);
+HOT75(0x08A6895Cu, func_08A6895C, Word);
+HOT75(0x08A68A30u, func_08A68A30, Word);
+HOT75(0x08A68AF8u, func_08A68AF8, Word);
+HOT75(0x08A68BC0u, func_08A68BC0, Word);
+HOT75(0x08A68CA8u, func_08A68CA8, Word);
+HOT75(0x08AB8898u, func_08AB8898, Word);
+HOT75(0x08ABF6B0u, func_08ABF6B0, Word);
+HOT75(0x08AC2670u, func_08AC2670, Word);
+HOT75(0x08AD409Cu, func_08AD409C, Word);
+HOT75(0x08AD6C94u, func_08AD6C94, Word);
+HOT75(0x08AD6E9Cu, func_08AD6E9C, Word);
+HOT75(0x08AF20F8u, func_08AF20F8, Word);
 HOT75(0x0888E80Cu, func_0888E80C, Word);
 HOT75(0x088A0FE4u, func_088A0FE4, Word);
 HOT75(0x088AB43Cu, func_088AB43C, Word);
@@ -1868,6 +2004,10 @@ HOT75(0x08B5378Cu, func_08B5378C, Word);
 HOT75(0x08B5379Cu, func_08B5379C, Word);
 HOT75(0x0886A858u, func_0886A858, Word);
 HOT75(0x0887D080u, func_0887D080, Word);
+HOT75(0x0887D094u, func_0887D094, Word);
+HOT75(0x08ABDE8Cu, func_08ABDE8C, Word);
+HOT75(0x08B1D020u, func_08B1D020, Word);
+HOT75(0x08C72BE4u, func_08C72BE4, Word);
 HOT75(0x0886A86Cu, func_0886A86C, Word);
 HOT75(0x08ABD240u, func_08ABD240, Word);
 HOT75(0x08ABDEA0u, func_08ABDEA0, Word);

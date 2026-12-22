@@ -4,6 +4,7 @@
 // that leaves v0/v1/f0 as the original leaves them (the predicate shapes read the callee's v1, the
 // high word of a 64-bit result), the compiler's virtual call, the sret store-and-release tail, and
 // the four predicate families.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "gt/vfpu.hpp"
@@ -146,7 +147,7 @@ void predicate_float(Runtime &rt, AllegrexContext &ctx, u32 message, u32 offset,
     const GuestResult method = call_virtual(rt, ctx, object, offset, {object});
     const float right = static_cast<float>(static_cast<s32>(method.v0));
     const GuestResult result = call_keepf(rt, ctx, 0x08B67720u, {}, {left, right});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0), static_cast<u32>(static_cast<s32>(result.f0))});
+    call(rt, ctx, 0x08A85B1Cu, {frame.at(0), static_cast<u32>(gt::trunc_word(result.f0))});
     release_result(rt, ctx, destination, frame.at(0));
 }
 
@@ -754,7 +755,7 @@ void func_08B1D860(Runtime &rt, AllegrexContext &ctx) {
     case 1u:
     case 2u:
     case 3u: ctx.gpr[2] = word(rt, record + 8u); break;
-    case 4u: ctx.gpr[2] = static_cast<u32>(static_cast<s32>(float_at(rt, record + 8u))); break;
+    case 4u: ctx.gpr[2] = static_cast<u32>(gt::trunc_word(float_at(rt, record + 8u))); break;
     default: ctx.gpr[2] = call(rt, ctx, 0x08B71DC8u, {word(rt, record + 8u), word(rt, record + 0xCu)}); break;
     }
 }

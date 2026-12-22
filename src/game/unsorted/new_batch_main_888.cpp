@@ -73,6 +73,8 @@ void construct_with_stack_word(Runtime &rt, AllegrexContext &ctx, u32 base, u32 
 }
 
 void func_0882214C(Runtime &rt, AllegrexContext &ctx) { construct_with_stack_word(rt, ctx, 0x08A53224u, 0x08CE2B1Cu); }
+// func_0882214C with other constants:
+void func_08829458(Runtime &rt, AllegrexContext &ctx) { construct_with_stack_word(rt, ctx, 0x08A53224u, 0x08CE2B90u); }
 void func_08822184(Runtime &rt, AllegrexContext &ctx) { construct_with_stack_word(rt, ctx, 0x08A53224u, 0x08CE2B18u); }
 
 void func_08854CAC(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CBD238u, 0x18u, 0x14u); }
@@ -99,6 +101,10 @@ void func_0891C5DC(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x089
 // 0x08991634: the +0x18 member is a byte (`sb`), +0x14 a word.
 void func_08991634(Runtime &rt, AllegrexContext &ctx) {
     construct(rt, ctx, 0x08A76ACCu, 0x08CCC620u, 0x18u, 0x14u, true);
+}
+// func_08991634 with other constants:
+void func_08A124FC(Runtime &rt, AllegrexContext &ctx) {
+    construct(rt, ctx, 0x089E4AECu, 0x08CD03E0u, 0x24u, 0x20u, true);
 }
 
 void func_089FD9B0(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CB8D28u, 0x18u, 0x14u); }
@@ -253,6 +259,7 @@ void func_089326F4(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW888(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_888::name, gt::ReturnKind::kind)
 NEW888(0x0882214Cu, func_0882214C, Word);
+NEW888(0x08829458u, func_08829458, Word);
 NEW888(0x08822184u, func_08822184, Word);
 NEW888(0x08854CACu, func_08854CAC, Word);
 NEW888(0x0886FA20u, func_0886FA20, Word);
@@ -269,6 +276,7 @@ NEW888(0x0887E788u, func_0887E788, Word);
 NEW888(0x0887E8B8u, func_0887E8B8, Word);
 NEW888(0x0891C5DCu, func_0891C5DC, Word);
 NEW888(0x08991634u, func_08991634, Word);
+NEW888(0x08A124FCu, func_08A124FC, Word);
 NEW888(0x089FAF9Cu, func_089FAF9C, Word);
 NEW888(0x089FD9B0u, func_089FD9B0, Word);
 NEW888(0x08A17C10u, func_08A17C10, Word);

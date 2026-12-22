@@ -30,7 +30,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -687,6 +688,27 @@ void func_08896E38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Zeroes the two sub-objects at a0+0x10 and a0+0x44 (every word, the flag at +0x78) and stores the vtable 0x08CC27C0 at a0.
 void func_088A0F44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 part_b = self + 0x10u;
+    const u32 part_c = self + 0x44u;
+    const u32 vtable = 0x08CC27C0u;
+    put(rt, part_c, 0u);
+    put(rt, part_b, 0u);
+    put(rt, self, vtable);
+    put(rt, part_c + 0x30u, 0u);
+    put(rt, part_b + 0x30u, 0u);
+    put(rt, self + 4u, 0u);
+    put(rt, self + 8u, 0u);
+    put(rt, self + 0xCu, 0u);
+    store8(self + 0x78u, 0u);
+    for (u32 offset = 4u; offset <= 0x2Cu; offset += 4u) put(rt, part_b + offset, 0u);
+    for (u32 offset = 4u; offset <= 0x2Cu; offset += 4u) put(rt, part_c + offset, 0u);
+    ctx.gpr[2] = vtable;
+    ctx.gpr[3] = part_b;
+    ctx.gpr[5] = part_c;
+}
+// func_088A0F44 with other constants:
+void func_088A0EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 part_b = self + 0x10u;
     const u32 part_c = self + 0x44u;
@@ -1584,6 +1606,7 @@ HOT201(0x0888C228u, func_0888C228, Word);
 HOT201(0x088931A0u, func_088931A0, Word);
 HOT201(0x08896E38u, func_08896E38, Word);
 HOT201(0x088A0F44u, func_088A0F44, Word);
+HOT201(0x088A0EB4u, func_088A0EB4, Word);
 HOT201(0x088B69ACu, func_088B69AC, Word);
 HOT201(0x088EEC88u, func_088EEC88, Word);
 HOT201(0x088EFC74u, func_088EFC74, Word);

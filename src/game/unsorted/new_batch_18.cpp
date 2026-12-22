@@ -236,6 +236,12 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
     call_set(rt, ctx, 0x08B8542Cu, {holder, sink});
 }
 
+// release_shared where the original leaves the empty string's address in v0 when there is nothing to release.
+void release_shared_last(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
+    ctx.gpr[2] = 0x08D74FD0u;
+    release_shared(rt, ctx, slot, sink);
+}
+
 // 0x0885CF00 (a0 = a holder of one object): walks the records of the object at word(a0) (count at +4, records at
 // word(owner), stride 0x188) and, for a record whose bytes +0x16/+0x17 say "pending" and whose byte +4 is zero, builds a
 // name (0x08B37640(sp, 0x08C9F57C, index)) and hands it to 0x0885D480; when the lookup 0x08862150(word(a0 + 4), index)
@@ -481,7 +487,8 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 // Allegrex `wsbh` (swap the bytes of each halfword) and `wsbw` (swap the bytes of the word).
@@ -632,7 +639,7 @@ void func_08A4AE9C(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A85B1Cu, {temporary, word(rt, frame.at(0x10u)) == 0u ? 1u : 0u});
     if (output != temporary) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, temporary)});
     call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    release_shared(rt, ctx, frame.at(8u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(8u), frame.at(0u));
 }
 
 // 0x08A54718 (a0 = a map, a1 = a key holder): every node of the list at a0 + 0x44 (end a0 + 0x3C, next from
@@ -938,7 +945,62 @@ void func_08BF6B98(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
     if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
+}
+// func_08BF6B98 with other constants:
+void func_08BEB7BC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 output = ctx.gpr[5];
+    const u32 holder = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[18] = output;  // s2
+    ctx.gpr[16] = self;    // s0
+    const u32 object = word(rt, holder);
+    const u32 adjust = word(rt, self + 0x14u);
+    const u32 member = word(rt, self + 0x18u);
+    const u32 target = object + static_cast<u32>(static_cast<std::int32_t>(member) >> 1);
+    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
+    const u32 answer = call_set(rt, ctx, function, {target, adjust});
+    const u32 second_member = word(rt, self + 0x20u);
+    const u32 second_target = answer + static_cast<u32>(static_cast<std::int32_t>(second_member) >> 1);
+    const u32 second_function = (second_member & 1u) != 0u
+                                    ? word(rt, word(rt, second_target) + word(rt, self + 0x1Cu))
+                                    : word(rt, self + 0x1Cu);
+    ctx.gpr[16] = frame.at(4u);  // s0 = sp + 4
+    const u32 result = call_set(rt, ctx, second_function, {second_target, second_member});
+    call_set(rt, ctx, 0x08B88F44u, {frame.at(4u), result});
+    call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
+    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
+}
+void func_08C06104(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 output = ctx.gpr[5];
+    const u32 holder = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[18] = output;  // s2
+    ctx.gpr[16] = self;    // s0
+    const u32 object = word(rt, holder);
+    const u32 adjust = word(rt, self + 0x14u);
+    const u32 member = word(rt, self + 0x18u);
+    const u32 target = object + static_cast<u32>(static_cast<std::int32_t>(member) >> 1);
+    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
+    const u32 answer = call_set(rt, ctx, function, {target, adjust});
+    const u32 second_member = word(rt, self + 0x20u);
+    const u32 second_target = answer + static_cast<u32>(static_cast<std::int32_t>(second_member) >> 1);
+    const u32 second_function = (second_member & 1u) != 0u
+                                    ? word(rt, word(rt, second_target) + word(rt, self + 0x1Cu))
+                                    : word(rt, self + 0x1Cu);
+    ctx.gpr[16] = frame.at(4u);  // s0 = sp + 4
+    const u32 result = call_set(rt, ctx, second_function, {second_target, second_member});
+    call_set(rt, ctx, 0x08B88F44u, {frame.at(4u), result});
+    call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
+    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 // func_08BF6B98 with other constants:
 void func_08C07B50(Runtime &rt, AllegrexContext &ctx) {
@@ -966,7 +1028,7 @@ void func_08C07B50(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
     if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 
 // 0x08BFF7B8: the same as 0x08BF6B98, byte for byte.
@@ -995,7 +1057,7 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
     if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 
 } // namespace
@@ -1014,5 +1076,7 @@ NEW18(0x08BAF828u, func_08BAF828, Word);
 NEW18(0x08BDD028u, func_08BDD028, Word);
 NEW18(0x089A5AB0u, func_089A5AB0, Word);
 NEW18(0x08BF6B98u, func_08BF6B98, Word);
+NEW18(0x08BEB7BCu, func_08BEB7BC, Word);
+NEW18(0x08C06104u, func_08C06104, Word);
 NEW18(0x08C07B50u, func_08C07B50, Word);
 NEW18(0x08BFF7B8u, func_08BFF7B8, Word);

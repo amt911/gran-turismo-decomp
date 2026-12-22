@@ -1,6 +1,7 @@
 // Main-session batch 991: functions the earlier drafts mismatched or skipped twice. Structured C from tools.disasm,
 // hand-written (no recompiler output). Every body is read against the asm branch by branch; the comments name the
 // shape and the calls, and the shapes file carries one line per dereferenced argument.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "gt/vfpu.hpp"
@@ -339,10 +340,10 @@ void func_088BB178(Runtime &rt, AllegrexContext &ctx) {
     if (percent != 0u) {
         const float share = static_cast<float>(static_cast<s32>((percent - 1u) & 0xFFu)) / 100.0f;
         const GuestResult scaled_first = call_float(rt, ctx, 0x089468C0u, {block + 0x228u}, {share});
-        first = static_cast<u32>(static_cast<s32>(
+        first = static_cast<u32>(gt::trunc_word(
             std::trunc(static_cast<float>(static_cast<s32>(first)) * scaled_first.f0)));
         const GuestResult scaled_second = call_float(rt, ctx, 0x089468C0u, {block + 0x234u}, {share});
-        second = static_cast<u32>(static_cast<s32>(
+        second = static_cast<u32>(gt::trunc_word(
             std::trunc(static_cast<float>(static_cast<s32>(second)) * scaled_second.f0)));
     }
     if (first != 100u) put_float(rt, out + 4u, psp_mul(static_cast<float>(static_cast<s32>(first)), scale));

@@ -31,7 +31,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -227,6 +228,61 @@ void func_08890D80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // the three 0x14C-byte blocks at the round's start, +0x14C and +0x298 are zeroed (0x08B36018). Then 0x08892BA4 runs on +0xFD8 and
 // on the two next records, 0x26D0 bytes apart; finally a word at +0x8460, a byte at +0x8448 and words at +0x844C..+0x845C are cleared.
 void func_08893054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
+    store8(self + 2u, 2u);
+    store8(self + 3u, 1u);
+    store8(self + 0u, 0u);
+    store8(self + 1u, 1u);
+    ctx.gpr[4] = self + 4u;
+    call_here(rt, ctx, 0x08B28DCCu);
+    put(rt, self + 0x30u, 0u);
+    put(rt, self + 0x34u, 0u);
+
+    u32 round = self + 0x38u;
+    for (u32 n = 4u; n != 0u; --n) {
+        u32 record = round;
+        for (u32 k = 3u; k != 0u; --k) {
+            ctx.gpr[4] = record;
+            call_here(rt, ctx, 0x08893AC8u);
+            record += 0x14Cu;
+        }
+        ctx.gpr[4] = round;
+        ctx.gpr[5] = 0u;
+        ctx.gpr[6] = 0x14Cu;
+        call_here(rt, ctx, 0x08B36018u);
+        ctx.gpr[4] = round + 0x14Cu;
+        ctx.gpr[5] = 0u;
+        ctx.gpr[6] = 0x14Cu;
+        call_here(rt, ctx, 0x08B36018u);
+        ctx.gpr[4] = round + 0x298u;
+        ctx.gpr[5] = 0u;
+        ctx.gpr[6] = 0x14Cu;
+        call_here(rt, ctx, 0x08B36018u);
+        round += 0x3E8u;
+    }
+
+    u32 cursor = self + 0xFD8u;
+    u32 left = 2u;
+    do {
+        ctx.gpr[4] = cursor;
+        call_here(rt, ctx, 0x08892BA4u);
+        left -= 1u;
+        cursor += 0x26D0u;
+    } while (left != 0xFFFFFFFFu);
+
+    put(rt, self + 0x8460u, 0u);
+    store8(self + 0x8448u, 0u);
+    put(rt, self + 0x844Cu, 0u);
+    put(rt, self + 0x8450u, 0u);
+    put(rt, self + 0x8454u, 0u);
+    put(rt, self + 0x8458u, 0u);
+    put(rt, self + 0x845Cu, 0u);
+    ctx.gpr[2] = self + 0x10000u;
+}
+// func_08893054 with other constants:
+void func_08893884(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
@@ -704,6 +760,7 @@ HOT279(0x08C49038u, func_08C49038, Word);
 HOT279(0x08884314u, func_08884314, Word);
 // HOT279(0x08890D80u, func_08890D80, Word);  // no comparable synthetic case yet
 HOT279(0x08893054u, func_08893054, Word);
+HOT279(0x08893884u, func_08893884, Word);
 HOT279(0x088A386Cu, func_088A386C, Word);
 HOT279(0x08952A5Cu, func_08952A5C, Word);
 HOT279(0x0899D908u, func_0899D908, Word);

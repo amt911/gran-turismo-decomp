@@ -91,6 +91,8 @@ void reset_then_leave(Runtime &rt, AllegrexContext &ctx, u32 state) {
 
 void func_08A7593C(Runtime &rt, AllegrexContext &ctx) { alloc_fill_last(rt, ctx, 0x1Cu, 0x08A75738u, 0x08A982BCu); }
 void func_08A84890(Runtime &rt, AllegrexContext &ctx) { alloc_fill_last(rt, ctx, 0x20u, 0x08A845C8u, 0x08A5D190u); }
+// func_08A84890 with other constants:
+void func_08A7B208(Runtime &rt, AllegrexContext &ctx) { alloc_fill_last(rt, ctx, 0x20u, 0x08A7B08Cu, 0x08A5D190u); }
 void func_08A95050(Runtime &rt, AllegrexContext &ctx) { alloc_fill_last(rt, ctx, 0x24u, 0x08A94564u, 0x08A76AB4u); }
 void func_08ADDB6C(Runtime &rt, AllegrexContext &ctx) { reset_then_leave(rt, ctx, 0x08D40644u); }
 void func_08AE2580(Runtime &rt, AllegrexContext &ctx) { reset_then_leave(rt, ctx, 0x08D40688u); }
@@ -195,6 +197,7 @@ void func_08B4E878(Runtime &rt, AllegrexContext &ctx) {
 #define NEW1295(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1295::name, gt::ReturnKind::kind)
 NEW1295(0x08A7593Cu, func_08A7593C, Word);
 NEW1295(0x08A84890u, func_08A84890, Word);
+NEW1295(0x08A7B208u, func_08A7B208, Word);
 NEW1295(0x08A95050u, func_08A95050, Word);
 NEW1295(0x08ABCEF0u, func_08ABCEF0, Word);
 NEW1295(0x08AD2F20u, func_08AD2F20, Word);

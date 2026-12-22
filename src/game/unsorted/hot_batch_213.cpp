@@ -29,7 +29,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -751,6 +752,57 @@ void func_088C8070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         G[4] = frame.at(0u);
         put_float(rt, frame.at(0u), ctx.fpr[0]);
         G[1] = 0x3E99999Au;
+        ctx.fpr[12] = std::bit_cast<float>(G[1]);
+        ctx.fpr[0] = float_at(rt, frame.at(0x18u));
+        put_float(rt, frame.at(4u), ctx.fpr[1]);
+        ctx.fpr[1] = float_at(rt, frame.at(0x1Cu));
+        put_float(rt, frame.at(8u), ctx.fpr[0]);
+        put_float(rt, frame.at(0xCu), ctx.fpr[1]);
+        call_here(rt, ctx, 0x08B4A6A0u);
+        G[4] = out;
+        G[5] = out;
+        G[6] = frame.at(0u);
+        call_here(rt, ctx, 0x08B4A890u);
+    }
+    G[16] = s0;
+    G[17] = s1;
+}
+// func_088C8070 with other constants:
+void func_088CA680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    {
+        GuestFrame frame(ctx, 0x30u);
+        const std::uint32_t vector_in = G[4];
+        const std::uint32_t out = G[5];
+        const std::uint32_t slot = frame.at(0x10u);
+        G[17] = out;
+        G[6] = out;
+        G[16] = slot;
+        G[5] = slot;
+        ctx.fpr[3] = float_at(rt, vector_in + 0xCu);
+        ctx.fpr[2] = float_at(rt, vector_in + 8u);
+        ctx.fpr[1] = float_at(rt, vector_in + 4u);
+        ctx.fpr[0] = float_at(rt, vector_in);
+        G[4] = slot;
+        put_float(rt, frame.at(0x18u), ctx.fpr[2]);
+        put_float(rt, frame.at(0x1Cu), ctx.fpr[3]);
+        put_float(rt, frame.at(0x14u), ctx.fpr[1]);
+        put_float(rt, frame.at(0x10u), ctx.fpr[0]);
+        call_here(rt, ctx, 0x08B4A8D4u);
+        G[4] = slot;
+        call_here(rt, ctx, 0x08B4A744u);
+        ctx.fpr[0] = std::sqrt(ctx.fpr[0]);
+        G[1] = 0x3F800000u;
+        ctx.fpr[12] = std::bit_cast<float>(G[1]);
+        G[4] = slot;
+        ctx.fpr[12] = ctx.fpr[12] / ctx.fpr[0];
+        call_here(rt, ctx, 0x08B4A6A0u);
+        ctx.fpr[0] = float_at(rt, frame.at(0x10u));
+        ctx.fpr[1] = float_at(rt, frame.at(0x14u));
+        G[4] = frame.at(0u);
+        put_float(rt, frame.at(0u), ctx.fpr[0]);
+        G[1] = 0x3D4CCCCDu;
         ctx.fpr[12] = std::bit_cast<float>(G[1]);
         ctx.fpr[0] = float_at(rt, frame.at(0x18u));
         put_float(rt, frame.at(4u), ctx.fpr[1]);
@@ -1932,6 +1984,7 @@ HOT213(0x088AC5ACu, func_088AC5AC, Word);
 HOT213(0x088B16E0u, func_088B16E0, Word);
 HOT213(0x088C75C4u, func_088C75C4, Word);
 HOT213(0x088C8070u, func_088C8070, Word);
+HOT213(0x088CA680u, func_088CA680, Word);
 HOT213(0x088DB208u, func_088DB208, Word);
 HOT213(0x088EBFDCu, func_088EBFDC, Word);
 HOT213(0x088EED18u, func_088EED18, Word);

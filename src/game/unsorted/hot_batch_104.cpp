@@ -707,6 +707,31 @@ void func_08B1A3F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B28BE0u, {self});
 }
+// func_08B1A3F4 with other constants:
+void func_08B1A644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    std::uint32_t self;
+    {
+        GuestFrame frame(ctx, 0x20u);
+        self = ctx.gpr[4];
+        (void)call_set(rt, ctx, 0x08B19F60u, {self});
+        for (;;) {
+            const std::uint32_t node = call_set(rt, ctx, 0x08B1F2B8u, {self + 0x2Cu});
+            if (node == 0u) break;
+            (void)call_set(rt, ctx, 0x08B1A174u, {node});
+            const std::uint32_t pointer = word(rt, node + 0x14u);
+            if (pointer != 0u && count_down(rt, ctx, pointer + 4u)) {
+                (void)call_virtual_full(rt, ctx, pointer, 8u, {pointer});
+                if (count_down(rt, ctx, pointer + 8u)) (void)call_virtual_full(rt, ctx, pointer, 0xCu, {pointer});
+            }
+            (void)call_set(rt, ctx, 0x08B34DA0u, {node + 8u});
+            (void)call_set(rt, ctx, 0x08B64654u, {node});
+        }
+        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x54u});
+        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x44u});
+        (void)call_set(rt, ctx, 0x08B34DA0u, {self + 0x34u});
+    }
+    tail_call(ctx, 0x08B28BE0u, {self});
+}
 
 // func_08AC800C(owner = a0, name = a1, flag = a2, f12, f13, f14): a null name answers 0. Under the lock D_08CFFD30 (func_08B344E0 / func_08B3457C): when the pool header word D_08CFFD58 + 0x18 is not null, func_08B2B7D8(D_08CFFD58, 0) hands out a slot and func_08AC71B4(slot) prepares it. A slot is filled: slot[0] = owner, func_08B7C830(slot + 0x34, name, 0x3FF) copies the name, func_08AC75F8(slot) with f12, slot[0x550] = f13 (float), slot[0x564] = flag & 0xFF with func_08AC69F4(slot) and f14, and func_08AC7F94(slot). Answers the slot, or 0 when none was handed out.
 void func_08AC800C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -926,6 +951,7 @@ HOT104(0x08B62344u, func_08B62344, Word);
 // HOT104(0x08B58B10u, func_08B58B10, Word);  // HOT104: compared 0 in the fast gate: no call reached the registration (5 boot-time calls per route in the probe)
 HOT104(0x08BF3EA4u, func_08BF3EA4, Word);
 HOT104(0x08B1A3F4u, func_08B1A3F4, Word);
+HOT104(0x08B1A644u, func_08B1A644, Word);
 // HOT104(0x08AC800Cu, func_08AC800C, Word);  // HOT104: compared 0: all 5 cases not comparable (kernel isolation, LwMutex contention in the pool lock)
 HOT104(0x08A52AB8u, func_08A52AB8, Word);
 HOT104(0x08B568DCu, func_08B568DC, Word);

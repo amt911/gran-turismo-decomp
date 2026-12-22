@@ -208,6 +208,7 @@ void func_08B42A90(Runtime &rt, AllegrexContext &ctx) {
 // slot 0x18 answers, flag 0x8 set and block mode clear - the pending tail is copied out and 0x08B61718 fills the rest
 // over the work block at +0x24, resetting the window when it runs out of input.
 void func_08C77D1C(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     u32 out = ctx.gpr[5];
     s32 length = signed_of(ctx.gpr[6]);

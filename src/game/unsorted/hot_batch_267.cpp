@@ -32,7 +32,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -868,8 +869,12 @@ void copy_block(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B4CA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { compose_angles(rt, ctx, true, true, false, false); }
 void func_08B4CD24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { compose_angles(rt, ctx, true, false, true, false); }
 void func_0880A330(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_with_member(rt, ctx); }
+// func_0880A330 with other constants:
+void func_0880A24C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { construct_with_member(rt, ctx); }
 void func_088730B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_and_text(rt, ctx); }
 void func_08891194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_entry_record(rt, ctx); }
+// func_08891194 with other constants:
+void func_088912D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_entry_record(rt, ctx); }
 void func_088F4AB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fill_table_entries(rt, ctx); }
 void func_08931D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { update_pair(rt, ctx); }
 void func_08958410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { interpolate_record(rt, ctx); }
@@ -1010,8 +1015,10 @@ void func_0885017C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT267(0x08B4CA94u, func_08B4CA94, Word);
 HOT267(0x08B4CD24u, func_08B4CD24, Word);
 HOT267(0x0880A330u, func_0880A330, Word);
+HOT267(0x0880A24Cu, func_0880A24C, Word);
 HOT267(0x088730B0u, func_088730B0, Word);
 HOT267(0x08891194u, func_08891194, Word);
+HOT267(0x088912D4u, func_088912D4, Word);
 HOT267(0x088F4AB8u, func_088F4AB8, Word);
 HOT267(0x08931D70u, func_08931D70, Word);
 HOT267(0x08958410u, func_08958410, Float);

@@ -76,6 +76,7 @@ void func_08AAB9D8(Runtime &rt, AllegrexContext &ctx) {
 // `addu a1, a2` before the first call: 0x08AF8904 gets the third argument as its a1 (it reads +0x28 of it), not the
 // caller's a1. The second call gets the inner object, the caller's a1/a2 and a3 = 0.
 void func_08AF9F58(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const u32 a1 = ctx.gpr[5];
     const u32 a2 = ctx.gpr[6];
     const u32 inner = word(rt, a2);

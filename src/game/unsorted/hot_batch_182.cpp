@@ -41,7 +41,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -1602,6 +1603,21 @@ void func_08B1BB00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x14u, 0u);
     ctx.gpr[2] = 2u;
 }
+// func_08B1BB00 with other constants:
+void func_08B1BABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    put(rt, self + 0x48u, 0x411Au);
+    put(rt, self + 0x4Cu, 0u);
+    put(rt, self + 0x40u, 0u);
+    put(rt, self + 0x44u, 0u);
+    put(rt, self, 2u);
+    put(rt, self + 0xCu, 1u);
+    put(rt, self + 4u, 1u);
+    put(rt, self + 8u, 0u);
+    put(rt, self + 0x10u, 0u);
+    put(rt, self + 0x14u, 0u);
+    ctx.gpr[2] = 2u;
+}
 // Installs the vtable, calls 0x08B1C68C with the second argument and a2 = a3 = -1, calls 0x08B34DA0 on +0x4, then
 // tail-calls 0x08B64654 with the object.
 void func_08B1C764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1823,6 +1839,17 @@ void func_08B8D3B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     {
         GuestFrame frame(ctx, 0x10u);
         call_here(rt, ctx, 0x08931C38u);
+    }
+    tail_call(ctx, 0x08B64654u, {object});
+}
+// func_08B8D3B4 with other constants:
+void func_08B88F00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[5];
+    ctx.gpr[4] = object;
+    if (object == 0u) return;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call_here(rt, ctx, 0x0880BEF8u);
     }
     tail_call(ctx, 0x08B64654u, {object});
 }
@@ -2691,6 +2718,7 @@ HOT182(0x08B106ACu, func_08B106AC, Word);
 HOT182(0x08B17CBCu, func_08B17CBC, Word);
 HOT182(0x08B19F60u, func_08B19F60, Word);
 HOT182(0x08B1BB00u, func_08B1BB00, Word);
+HOT182(0x08B1BABCu, func_08B1BABC, Word);
 HOT182(0x08B1C764u, func_08B1C764, Word);
 HOT182(0x08B22AF0u, func_08B22AF0, Word);
 // HOT182(0x08B32350u, func_08B32350, Word);  // no comparable synthetic case yet
@@ -2711,6 +2739,7 @@ HOT182(0x08B87440u, func_08B87440, Word);
 HOT182(0x08B886C4u, func_08B886C4, Word);
 HOT182(0x08B8E67Cu, func_08B8E67C, Word);
 HOT182(0x08B8D3B4u, func_08B8D3B4, Word);
+HOT182(0x08B88F00u, func_08B88F00, Word);
 HOT182(0x08B8DB00u, func_08B8DB00, Word);
 HOT182(0x08B8DBFCu, func_08B8DBFC, Word);
 HOT182(0x08B8DCF8u, func_08B8DCF8, Word);

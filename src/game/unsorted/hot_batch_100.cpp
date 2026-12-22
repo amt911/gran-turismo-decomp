@@ -147,6 +147,7 @@ void func_08A4D57C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the node is the root or its parent is black. The root ends black; v0 = 1 on every path.
 // Branches the routes do not take: none (all 13 branch outcomes of the coverage run were taken).
 void func_08B5F2B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t side = ctx.gpr[4] & 0xFFu;
     const std::uint32_t node = ctx.gpr[5];
     const std::uint32_t parent = ctx.gpr[6];
@@ -240,6 +241,7 @@ void func_088AA074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // dest[0] is re-read after every call (the other fields stay). The first call is the `lw v1, 0(a1); lw v0, 8(v1); jalr v0` shape (v1 = vtable), the others load the vtable into a1 and the function into v0; v0 is the last answer.
 // Branches the routes do not take: none (the coverage run took every outcome).
 void func_088FA224(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t dest = ctx.gpr[4];
     const std::uint32_t src = ctx.gpr[5];
     std::uint32_t answer = call_virtual(rt, ctx, src, 0x8u, {src});
@@ -884,6 +886,7 @@ void func_08C34270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // are available: func_08B35F60 gives the length of what is there, then for each component (func_08B237A0 finds its end, func_08B23778 skips to the next one) a '/' and as many bytes as fit are copied with func_08B7C830 (strncpy); the string is closed with a zero byte and obj goes to func_08B1CB80 as a tail call. v0 = obj on the early exits.
 // Branches the routes do not take (checked against the asm by hand): data pointer + length == 0 and capacity == length (the two early returns with v0 = obj), a zero-length component (the break before the '/'), a component that does not fit (count = remaining, remaining = 0) and the two loop exits (next component empty, no room left).
 void func_08B23A70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t obj = ctx.gpr[4];
     const std::uint32_t text = ctx.gpr[5];
     const std::uint32_t used = word(rt, obj + 8u);

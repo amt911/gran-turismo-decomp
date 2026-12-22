@@ -86,6 +86,9 @@ void store_then_destroy_member(Runtime &rt, AllegrexContext &ctx, u32 vtable, u3
 
 void func_08ADA748(Runtime &rt, AllegrexContext &ctx) { lookup_getter(rt, ctx, 0x08AD9E74u, 0x08C90C68u, Load::Half, 0x10u, 0u); }
 void func_08ADAF7C(Runtime &rt, AllegrexContext &ctx) { lookup_getter(rt, ctx, 0x08AD9E74u, 0x08C90D10u, Load::Byte, 0x15u, 0u); }
+// func_08ADAF7C with other constants:
+void func_08ADAF4C(Runtime &rt, AllegrexContext &ctx) { lookup_getter(rt, ctx, 0x08AD9E74u, 0x08C90D04u, Load::Byte, 0x14u, 0u); }
+void func_08ADB248(Runtime &rt, AllegrexContext &ctx) { lookup_getter(rt, ctx, 0x08AD9E74u, 0x08C90D3Cu, Load::Byte, 0x17u, 0u); }
 void func_08ADBB1C(Runtime &rt, AllegrexContext &ctx) { lookup_getter(rt, ctx, 0x08ADB278u, 0x08C90DF4u, Load::Word, 0x14u, 0u); }
 void func_08ADBD28(Runtime &rt, AllegrexContext &ctx) { lookup_getter(rt, ctx, 0x08ADB278u, 0x08C90E4Cu, Load::Word, 0x1A4u, 0u); }
 void func_08ADC2E8(Runtime &rt, AllegrexContext &ctx) { lookup_getter(rt, ctx, 0x08ADB278u, 0x08C90EACu, Load::Word, 0x198u, 0u); }
@@ -122,6 +125,16 @@ void func_08AF1280(Runtime &rt, AllegrexContext &ctx) {
 void func_08B79788(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08C96E60u; }
 // func_08B79788 with other constants:
 void func_08929A8C(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08CF28F0u; }
+// func_08929A8C with other constants:
+void func_0886B2CC(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08C9F668u; }
+void func_08875508(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08C891F0u; }
+void func_08955230(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08CDE714u; }
+void func_08960FC8(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08CDE714u; }
+void func_08B154C8(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08D47840u; }
+void func_08B36258(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08C93BA4u; }
+void func_08B96768(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08D75378u; }
+void func_08C734D0(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08D77498u; }
+void func_08C738DC(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08D77498u; }
 void func_08929AD0(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08CF28D8u; }
 void func_08929E10(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08CF2900u; }
 void func_08929E34(Runtime &, AllegrexContext &ctx) { ctx.gpr[2] = 0x08CF2910u; }
@@ -675,6 +688,8 @@ NEW3(0x08AD1E5Cu, func_08AD1E5C, Word);
 NEW3(0x08AD590Cu, func_08AD590C, Word);
 NEW3(0x08ADA748u, func_08ADA748, Word);
 NEW3(0x08ADAF7Cu, func_08ADAF7C, Word);
+NEW3(0x08ADAF4Cu, func_08ADAF4C, Word);
+NEW3(0x08ADB248u, func_08ADB248, Word);
 NEW3(0x08ADBB1Cu, func_08ADBB1C, Word);
 NEW3(0x08ADBBA0u, func_08ADBBA0, Word);
 NEW3(0x08ADBD28u, func_08ADBD28, Word);
@@ -701,6 +716,15 @@ NEW3(0x08B1A824u, func_08B1A824, Word);
 NEW3(0x08B2C388u, func_08B2C388, Word);
 NEW3(0x08B79788u, func_08B79788, Word);
 NEW3(0x08929A8Cu, func_08929A8C, Word);
+NEW3(0x0886B2CCu, func_0886B2CC, Word);
+NEW3(0x08875508u, func_08875508, Word);
+NEW3(0x08955230u, func_08955230, Word);
+NEW3(0x08960FC8u, func_08960FC8, Word);
+NEW3(0x08B154C8u, func_08B154C8, Word);
+NEW3(0x08B36258u, func_08B36258, Word);
+NEW3(0x08B96768u, func_08B96768, Word);
+NEW3(0x08C734D0u, func_08C734D0, Word);
+NEW3(0x08C738DCu, func_08C738DC, Word);
 NEW3(0x08929AD0u, func_08929AD0, Word);
 NEW3(0x08929E10u, func_08929E10, Word);
 NEW3(0x08929E34u, func_08929E34, Word);

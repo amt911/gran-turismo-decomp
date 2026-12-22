@@ -216,6 +216,43 @@ void func_08B1F0A0(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = word(rt, word(rt, object) + 8u);
     tail_call(ctx, target, {object});
 }
+// func_08B1F0A0 with other constants:
+void func_08B1F0C8(Runtime &rt, AllegrexContext &ctx) {
+    u32 object;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        object = call(rt, ctx, 0x08B1F028u);
+    }
+    const u32 target = word(rt, word(rt, object) + 12u);
+    tail_call(ctx, target, {object});
+}
+void func_08B1F0F0(Runtime &rt, AllegrexContext &ctx) {
+    u32 object;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        object = call(rt, ctx, 0x08B1F028u);
+    }
+    const u32 target = word(rt, word(rt, object) + 16u);
+    tail_call(ctx, target, {object});
+}
+void func_08B20190(Runtime &rt, AllegrexContext &ctx) {
+    u32 object;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        object = call(rt, ctx, 0x08B200F0u);
+    }
+    const u32 target = word(rt, word(rt, object) + 12u);
+    tail_call(ctx, target, {object});
+}
+void func_08B201B8(Runtime &rt, AllegrexContext &ctx) {
+    u32 object;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        object = call(rt, ctx, 0x08B200F0u);
+    }
+    const u32 target = word(rt, word(rt, object) + 16u);
+    tail_call(ctx, target, {object});
+}
 
 // func_08B7B660: eight arguments (a0..a3, t0..t3) are copied into a frame block and passed on with a 0x08B7B5D0 callback.
 void func_08B7B660(Runtime &rt, AllegrexContext &ctx) {
@@ -387,6 +424,10 @@ NEW1125(0x08B26BFCu, func_08B26BFC, Word);
 NEW1125(0x08AFB39Cu, func_08AFB39C, Word);
 NEW1125(0x08AFB428u, func_08AFB428, Word);
 NEW1125(0x08B1F0A0u, func_08B1F0A0, Word);
+NEW1125(0x08B1F0C8u, func_08B1F0C8, Word);
+NEW1125(0x08B1F0F0u, func_08B1F0F0, Word);
+NEW1125(0x08B20190u, func_08B20190, Word);
+NEW1125(0x08B201B8u, func_08B201B8, Word);
 NEW1125(0x08B7B660u, func_08B7B660, Word);
 NEW1125(0x08C6FDE4u, func_08C6FDE4, Word);
 NEW1125(0x08A7DB1Cu, func_08A7DB1C, Word);

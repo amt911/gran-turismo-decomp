@@ -78,6 +78,7 @@ struct SavedFloats {
 // t is an object with a vtable; the groups come from the jump table at 0x08C89B10. The epilogue answers a0, so every
 // arm sets the value it returns. The other ids answer 0.
 void func_0889AD18(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4], op = ctx.gpr[5];
     const u32 a2 = word(rt, self + 4u);
     const u32 t = word(rt, a2 + 0xB04u);
@@ -536,7 +537,8 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 
 // Allegrex `trunc.w.s`: toward zero; NaN and values out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 // The compiler's float -> unsigned-bits conversion: trunc.w.s, plus the 2^31 fixup for values >= 2^31 (0x4F000000).

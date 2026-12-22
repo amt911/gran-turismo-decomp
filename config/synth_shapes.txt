@@ -4607,3 +4607,176 @@
 0x088FF228 reg:a0=struct:64 field:+0x0=ptr field:+0x10=word:0x0 field:+0x14=word:0x0
 0x08BB6D50 reg:a0=struct:1024 field:+0xC=ptr
 0x08813284 reg:a0=struct:1024 field:+0x4=ptr
+
+# Functions no scene compared without a shape (2026-12-22; drafted by deepseek-v4.1-flash, kept only where the gate then compared equal).
+# 0x08BE7504: the same code as 0x08B89A44.
+0x08BE7504 reg:a0=struct:16
+# 0x08C08F74: the same code as 0x08B89A44.
+0x08C08F74 reg:a0=struct:16
+# 0x08C14A3C: the same code as 0x08B89A44.
+0x08C14A3C reg:a0=struct:16
+# 0x08965DA0: a1 is a {word, adj} member-function pair: lw v1,8(a1) tested for bit 0 selects virtual
+# (lw v1,4(a1) then table[word+adj] is loaded and jumped to) or direct; a0/a2 are only passed on.
+0x08965DA0 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x0897434C: the same code as 0x08965DA0.
+0x0897434C reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x0897E4F0: the same code as 0x08965DA0.
+0x0897E4F0 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08983468: the same code as 0x08965DA0.
+0x08983468 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08993278: the same code as 0x08965DA0.
+0x08993278 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089950FC: the same code as 0x08965DA0.
+0x089950FC reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08999708: the same code as 0x08965DA0.
+0x08999708 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089A0774: the same code as 0x08965DA0.
+0x089A0774 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089A2BAC: the same code as 0x08965DA0.
+0x089A2BAC reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089B9370: the same code as 0x08965DA0.
+0x089B9370 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089BA54C: the same code as 0x08965DA0.
+0x089BA54C reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089C1778: the same code as 0x08965DA0.
+0x089C1778 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089CA724: the same code as 0x08965DA0.
+0x089CA724 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089CCA5C: the same code as 0x08965DA0.
+0x089CCA5C reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089D6614: the same code as 0x08965DA0.
+0x089D6614 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089DA950: the same code as 0x08965DA0.
+0x089DA950 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089EDBFC: the same code as 0x08965DA0.
+0x089EDBFC reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089F17B0: the same code as 0x08965DA0.
+0x089F17B0 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089F78CC: the same code as 0x08965DA0.
+0x089F78CC reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089F7908: the same code as 0x08965DA0.
+0x089F7908 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089FC908: the same code as 0x08965DA0.
+0x089FC908 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x089FE4F8: the same code as 0x08965DA0.
+0x089FE4F8 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08A0048C: the same code as 0x08965DA0.
+0x08A0048C reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08A04C3C: the same code as 0x08965DA0.
+0x08A04C3C reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08A04C78: the same code as 0x08965DA0.
+0x08A04C78 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08A06E58: the same code as 0x08965DA0.
+0x08A06E58 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08A0D090: the same code as 0x08965DA0.
+0x08A0D090 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08A0F080: the same code as 0x08965DA0.
+0x08A0F080 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08A197F8: the same code as 0x08965DA0.
+0x08A197F8 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08973D2C: the same code as 0x0880A62C.
+0x08973D2C reg:a1=struct:16 field:+0x0=ptr
+# 0x08976DF0: the same code as 0x0880A62C.
+0x08976DF0 reg:a1=struct:16 field:+0x0=ptr
+# 0x089895B4: the same code as 0x0880A62C.
+0x089895B4 reg:a1=struct:16 field:+0x0=ptr
+# 0x08991C34: the same code as 0x0880A62C.
+0x08991C34 reg:a1=struct:16 field:+0x0=ptr
+# 0x0899AE34: the same code as 0x0880A62C.
+0x0899AE34 reg:a1=struct:16 field:+0x0=ptr
+# 0x089F5B5C: the same code as 0x0880A62C.
+0x089F5B5C reg:a1=struct:16 field:+0x0=ptr
+# 0x08A31DC4: the same code as 0x0880A62C.
+0x08A31DC4 reg:a1=struct:16 field:+0x0=ptr
+# 0x08A51D28: the same code as 0x0880A62C.
+0x08A51D28 reg:a1=struct:16 field:+0x0=ptr
+# 0x08A521F8: the same code as 0x0880A62C.
+0x08A521F8 reg:a1=struct:16 field:+0x0=ptr
+# 0x0880F080: a1 is only passed on; a0 is forwarded to 0x08969190(a0, 0x08CF6ED8) and 0x0880EFB4.
+0x0880F080 reg:a0=struct:16
+# 0x08C38638: the same code as 0x08C38290.
+0x08C38638 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08C4CAD4: the same code as 0x08C4C8E8.
+0x08C4CAD4 reg:a0=struct:16
+# 0x08BAA174: the same code as 0x08BA8E60.
+0x08BAA174 reg:a0=struct:80 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x1C=ptr
+# 0x08BF0390: a0 is the holder: lw v1,0x18(a0)/lw a2,0x14(a0) are a member-function pair (adj at +0x18, word at
+# +0x14), a1 is the object the first call is made on (lw v0,0(a1+adj)); the +0x20/+0x1C pair is called on its result.
+0x08BF0390 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08C05738: the same code as 0x08BF0390.
+0x08C05738 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08C07784: the same code as 0x08BF0390.
+0x08C07784 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08C08F7C: a0 holder with the same +0x18/+0x14 and +0x20/+0x1C member-function pairs; a1: lw a2,0(a1) is the
+# object the calls go through; a1 is also the output string (compared with sp+8, assigned via 0x08A5BAD8).
+0x08C08F7C reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08C37320: the same code as 0x08C08F7C.
+0x08C37320 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08869FF0: lw a0,4(a0); a0+0x4238 then tail-calls 0x0886BC7C.
+0x08869FF0 reg:a0=struct:16 field:+0x4=ptr
+# 0x08869F74: lw a0,4(a0); a0+0x4238 tail-calls 0x0886B510(a0, a1, a2&0xFFFF, a3&0xFF).
+0x08869F74 reg:a0=struct:16 field:+0x4=ptr
+# 0x08869F88: the same code as 0x08869F74.
+0x08869F88 reg:a0=struct:16 field:+0x4=ptr
+# 0x08B9953C: lw v1,0(a0); lw v0,0x20(v1); jr v0 -> vtable slot 0x20 on a0.
+0x08B9953C reg:a0=struct:16 field:+0x0=word:0x08CC1C58
+# 0x08C72DE4: the same code as 0x08B9953C.
+0x08C72DE4 reg:a0=struct:16 field:+0x0=word:0x08CC1C58
+# 0x08C30768: the same code as 0x08C3071C.
+0x08C30768 reg:a0=struct:16
+# 0x08BFDB48: a0 holder: +0x18/+0x14 member-function pair called on a1 (lw v0,0(a1+adj)); its result then gets
+# the +0x20/+0x1C pair called (adj/word).
+0x08BFDB48 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08C0BCDC: the same code as 0x08BFDB48.
+0x08C0BCDC reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08C381C8: a0 holder: +0x18/+0x14 pair called on a2's first word (lw s0,0(a2)); result's +0x20/+0x1C pair called
+# with the two words 0x08AA28DC(t0) returns (a0-a3 registers).
+0x08C381C8 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08C384B8: the same code as 0x08C381C8.
+0x08C384B8 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+# 0x08B96F68: a1-0xC then tail-calls 0x08872940.
+0x08B96F68 reg:a1=struct:16
+# 0x08BA8E48: a1-8 then tail-calls 0x088885E4.
+0x08BA8E48 reg:a1=struct:16
+# 0x08ABF7E0: lw a1,0x8(a0); a1 is null-checked then passed on; a0-0x1C holds the pointer.
+0x08ABF7E0 reg:a0=struct:32 field:+0x8=ptr
+# 0x0897E228: sw vtable,0(a0); j 0x08A780B0 -> ctor stores a vtable at +0 of a0.
+0x0897E228 reg:a0=struct:16
+# 0x089A3F44: a1=1; j 0x089A3868 -> a0 passed to a function.
+0x089A3F44 reg:a0=struct:16
+# 0x08A3FFC8: sw vtable,0(a0); j 0x08A780B0 -> ctor stores a vtable at +0 of a0.
+0x08A3FFC8 reg:a0=struct:16
+# 0x08AB042C: sw vtable,0(a0); j 0x08A780B0 -> ctor stores a vtable at +0 of a0.
+0x08AB042C reg:a0=struct:16
+# 0x088EF8FC: lw v1,0x0(a0); lw t9,0x10(v1); jr t9 -> vtable slot 0x10 on a0.
+0x088EF8FC reg:a0=struct:16 field:+0x0=word:0x08CC1C58
+# 0x08B10808: lw v1,0x50(a0); lw a2,0x0(a0); lw t9,0x44(a2); jr t9 -> vtable slot 0x44 on a0.
+0x08B10808 reg:a0=struct:96 field:+0x0=word:0x08CC1C58 field:+0x50=ptr
+# 0x08BB1758: lw v1,0x0(a0); lw v0,0x20(v1); jr v0 -> vtable slot 0x20 on a0.
+0x08BB1758 reg:a0=struct:16 field:+0x0=word:0x08CC1C58
+# 0x08C72C70: lw v1,0x0(a0); lw v0,0xC(v1); jr v0 -> vtable slot 0xC on a0.
+0x08C72C70 reg:a0=struct:16 field:+0x0=word:0x08CC1C58
+# 0x08886EDC: lw a0,0x4(a0); lw v1,0x0(a0); lw v0,0x18(v1); jr v0 -> vtable slot 0x18 on object a0+4.
+0x08886EDC reg:a0=struct:16 field:+0x4=ptr
+# 0x088EB714: lw a0,0x538(a0); lw v1,0x0(a0); lw v0,0xE8(v1); jr v0 -> vtable slot 0xE8 on object a0+0x538.
+0x088EB714 reg:a0=struct:1024
+# 0x08A90344: j 0x08A90034 with a0/a1/a2/a3 shuffled -> a0 is a pointer, others passed on.
+0x08A90344 reg:a0=struct:16
+# 0x08B8D39C: lw t9,0x14(a0); jr t9 -> a0 is a code pointer (member-function word).
+0x08B8D39C reg:a0=struct:32 field:+0x14=word:0x0880B638
+# 0x08C44570: lw v1,0x0(a0); lw v0,0x48(v1); jr v0 -> vtable slot 0x48 on a0.
+0x08C44570 reg:a0=struct:16 field:+0x0=word:0x08CC1C58
+# 0x08977088: sw vtable,0x38(a0) and sw vtable,0(a0); j 0x089FE990 -> ctor stores two vtables on a0.
+0x08977088 reg:a0=struct:16
+# 0x08ABFBBC: lw v0,0x58(a0); beqz -> return; j 0x08B2235C(a0=v0) -> null-checked pointer; 0 takes the early return.
+0x08ABFBBC reg:a0=struct:96 field:+0x58=word:0
+# 0x08AF3E2C: andi t1,0xFF; beqz -> 0x08AF3870 else 0x08AF3300; both call virtual +0xC on lw v0,0(a1) -> a1 vtable holder.
+0x08AF3E2C reg:a1=struct:16 field:+0x0=word:0x08CC1C58
+# 0x088B43C8: lw a0,0x38(a0); lw v1,0(a0); lw v0,0x1C(v1); jr v0 -> vtable slot 0x1C on the object at +0x38; a0+4 passed as a1.
+0x088B43C8 reg:a0=struct:64 field:+0x38=ptr
+# 0x088DA728: lw a0,0xC0(a0) + a1*0x2F8; j 0x088E80C0(entry, 1) -> entry at +0xC0 read up to +0x2E4, its +0xC is a vtable (slot 0x68); a1 small.
+0x088DA728 reg:a0=struct:256 field:+0xC0=ptr
+# 0x08B8A600: lw v0,4(a0); jalr v0(a1, a2) -> a0+4 is a code pointer; a1/a2 passed on.
+0x08B8A600 reg:a0=struct:16 field:+0x4=word:0x0880B638
+# 0x089BD5DC: call 0x089BD5D4 -> 0x089BD4DC (no argument; result from a global); lw v1,0x14C(v0) only when v0 != 0; a0 is shaped to keep the harness's random register safe.
+0x089BD5DC reg:a0=struct:16

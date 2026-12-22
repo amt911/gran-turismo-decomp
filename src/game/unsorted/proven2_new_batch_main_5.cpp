@@ -364,6 +364,9 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 }
 
 void func_08A704C8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ctx, 0x08A70338u, 0x08CB0928u, 0x10Cu); }
+// func_08A704C8 with other constants:
+void func_08A70F80(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ctx, 0x08A70F28u, 0x08CB0A14u, 0x10Cu); }
+void func_08A71EC8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ctx, 0x08A71E70u, 0x08CB0A94u, 0x11Cu); }
 
 // 0x08AC7820 (a0 = this): the vtable-free init 0x08AC76E8(this, 0.0f), 0x08AC77B0(this), the words at +0 and +4
 // zeroed, then 0x08AC718C(this + 0x5BC), 0x08C3CCD0(this + 0x578), 0x08B0C808(this + 0x438) and the tail call
@@ -387,3 +390,5 @@ void func_08A704C8(Runtime &rt, AllegrexContext &ctx) { temporary_virtual(rt, ct
 NEW5(0x089897D0u, func_089897D0, Word);
 NEW5(0x089BFDA0u, func_089BFDA0, Word);
 NEW5(0x08A704C8u, func_08A704C8, Word);
+NEW5(0x08A70F80u, func_08A70F80, Word);
+NEW5(0x08A71EC8u, func_08A71EC8, Word);

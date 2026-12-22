@@ -47,7 +47,8 @@ s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 
@@ -476,6 +477,56 @@ void func_08C2E3D8(Runtime &rt, AllegrexContext &ctx) {
             call_result(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
     }
 }
+// func_08C2E3D8 with other constants:
+void func_08C2CC88(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 holder = ctx.gpr[4];
+    const u32 output = ctx.gpr[5];
+    const u32 argument = ctx.gpr[6];
+    ctx.gpr[19] = frame.at(0xCu);
+    ctx.gpr[18] = output;
+    ctx.gpr[17] = holder;
+    ctx.gpr[16] = argument;
+    call(rt, ctx, 0x08AA27A4u, {frame.at(0xCu), ctx.gpr[8], ctx.gpr[6], ctx.gpr[7]});
+    const u32 block = word(rt, argument);
+    // `sra` in the asm is arithmetic: the offsets are the signed halves of the stored words.
+    const u32 first_step = word(rt, holder + 0x18u);
+    const u32 first_offset = static_cast<u32>(static_cast<s32>(first_step) >> 1);
+    const u32 first_adjust = word(rt, holder + 0x14u);
+    u32 first_target;
+    if ((first_step & 1u) != 0u) {
+        first_target = word(rt, word(rt, block + first_offset) + first_adjust);
+    } else {
+        // asm: `j` delay slot `addu $v0, $a1, $zero`, so the call goes through the adjustment word itself.
+        first_target = first_adjust;
+    }
+    const u32 answer = call_indirect(rt, ctx, first_target, {block + first_offset, first_adjust});
+    const u32 second_step = word(rt, holder + 0x20u);
+    const u32 second_offset = static_cast<u32>(static_cast<s32>(second_step) >> 1);
+    u32 second_target;
+    if ((second_step & 1u) != 0u) {
+        second_target = word(rt, word(rt, answer + second_offset) + word(rt, holder + 0x1Cu));
+    } else {
+        second_target = word(rt, holder + 0x1Cu);
+    }
+    ctx.gpr[17] = frame.at(4u);
+    ctx.gpr[16] = frame.at(8u);
+    call_indirect(rt, ctx, second_target, {frame.at(4u), answer + second_offset, frame.at(0xCu)});
+    call(rt, ctx, 0x08C2C9C0u, {frame.at(8u), frame.at(4u)});
+    // The `beq` delay slot loads a1 on both paths: the next call sees it when the replace is skipped.
+    ctx.gpr[5] = word(rt, frame.at(8u));
+    if (output != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {output, ctx.gpr[5]});
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
+    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
+    const u32 text = word(rt, frame.at(0xCu));
+    ctx.gpr[16] = text - 0xCu;
+    ctx.gpr[2] = 0x08D74FD0u;
+    if (text - 0xCu != 0x08D74FD0u) {
+        if (static_cast<s32>(call_result(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}).v0) <= 0)
+            call_result(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
+    }
+}
 
 // 0x08836FD4 (a0 = an output string, a1 = a name, a2 = a count, a3 = a pointer, t0 = a second output): with a positive
 // count the pointer's virtual +0xC(sp + 0xC, pointer) runs (0x08C9B798 when it is missing), 0x08B20A54(word(sp + 0xC),
@@ -560,3 +611,4 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p16::name, gt::ReturnKind::kind)
 NEW20(0x08C2E3D8, func_08C2E3D8, Word);
+NEW20(0x08C2CC88u, func_08C2CC88, Word);

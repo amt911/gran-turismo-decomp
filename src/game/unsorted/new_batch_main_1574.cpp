@@ -105,6 +105,19 @@ void func_08AE05B8(Runtime &rt, AllegrexContext &ctx) {
     const u32 answer = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(clamped)});
     call(rt, ctx, 0x08AD8CB0u, {n + 0x3Cu, 7u, answer});
 }
+// func_08AE05B8 with other constants:
+void func_08AE04B8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const s32 requested = static_cast<s32>(ctx.gpr[5]);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 n = call(rt, ctx, 0x08ADDCD4u, {self, 0x08C91164u});
+    ctx.gpr[2] = 0x80u;
+    if (n == 0u) return;
+    s32 clamped = requested < 0x80 ? requested : 0x80;
+    if (requested < -0x80) clamped = -0x80;
+    const u32 answer = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(clamped)});
+    call(rt, ctx, 0x08AD8CB0u, {n + 0x3Cu, 6u, answer});
+}
 
 // 0x08B1AF14 (a0 = out, a1 = text): the text pointer goes in the frame slot. For each byte of the text, 0x08B1AE1C(slot, 1)
 // answers; its low half is stored at out (2 bytes further each time), and a zero answer returns 0 at once. At the end a zero
@@ -313,6 +326,7 @@ NEWM(0x08A9BFACu, func_08A9BFAC, Word);
 NEWM(0x08A9C4C4u, func_08A9C4C4, Word);
 NEWM(0x08A9C52Cu, func_08A9C52C, Word);
 NEWM(0x08AE05B8u, func_08AE05B8, Word);
+NEWM(0x08AE04B8u, func_08AE04B8, Word);
 NEWM(0x08B1AF14u, func_08B1AF14, Word);
 NEWM(0x08B21E00u, func_08B21E00, Word);
 NEWM(0x08B82F2Cu, func_08B82F2C, Word);

@@ -128,6 +128,8 @@ void set_ai_skill(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void set_ai_level(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { data_of(rt, ctx).ai_level() = percent_plus_one(ctx.gpr[5]); }
 // isHuman: the type is 0.
 void is_human(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = data_of(rt, ctx).type() == 0u ? 1u : 0u; }
+// is_human with other constants:
+void func_088977C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = data_of(rt, ctx).type() == 0u ? 1u : 0u; }
 // setRTAUnadjustable(v) / getRTAUnadjustable
 void set_rta_unadjustable(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const View<CarDriverParameterData> data = data_of(rt, ctx);
@@ -248,6 +250,7 @@ CAR_DRIVER_PARAMETER(0x08897574u, set_type, Word);
 CAR_DRIVER_PARAMETER(0x088977D4u, type, Word);
 CAR_DRIVER_PARAMETER(0x08897290u, set_ai_level, Void);
 CAR_DRIVER_PARAMETER(0x08897788u, is_human, Word);
+CAR_DRIVER_PARAMETER(0x088977C0u, func_088977C0, Word);
 CAR_DRIVER_PARAMETER(0x08897554u, set_player, Void);
 CAR_DRIVER_PARAMETER(0x0889779Cu, get_controller_port, Word);
 CAR_DRIVER_PARAMETER(0x0889793Cu, set_default, Void);

@@ -30,7 +30,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -314,6 +315,13 @@ void func_089E3EA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ap
 void func_08C0888C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 // func_08C0888C with other constants:
 void func_08BEAFC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
+// func_08BEAFC0 with other constants:
+void func_08B8CCF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
+void func_08BF06B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
+void func_08BFBD4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
+void func_08C075FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
+void func_08C0BE00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
+void func_08C14168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08BF2584(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08BFC4F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 void func_08C00544(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
@@ -2226,6 +2234,12 @@ HOT216(0x089800E8u, func_089800E8, Word);
 HOT216(0x089E3EA4u, func_089E3EA4, Word);
 HOT216(0x08C0888Cu, func_08C0888C, Word);
 HOT216(0x08BEAFC0u, func_08BEAFC0, Word);
+HOT216(0x08B8CCF8u, func_08B8CCF8, Word);
+HOT216(0x08BF06B8u, func_08BF06B8, Word);
+HOT216(0x08BFBD4Cu, func_08BFBD4C, Word);
+HOT216(0x08C075FCu, func_08C075FC, Word);
+HOT216(0x08C0BE00u, func_08C0BE00, Word);
+HOT216(0x08C14168u, func_08C14168, Word);
 HOT216(0x08BF2584u, func_08BF2584, Word);
 HOT216(0x08BFC4F8u, func_08BFC4F8, Word);
 HOT216(0x08C00544u, func_08C00544, Word);

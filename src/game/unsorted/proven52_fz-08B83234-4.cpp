@@ -2,6 +2,7 @@
 // gate has not run on these.
 //  - func_08B83234: the sound-system pump. Two passes over 16 mix rows of 28 stereo samples: zero the row, then for
 //    each of the eight channel slots decode/refill its sample ring-buffer and add its 28 samples into the row.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -451,12 +452,12 @@ constexpr float kNineteenHundredths = std::bit_cast<float>(0x3D4CCCCDu);
 constexpr float kMinusNineteenHundredths = std::bit_cast<float>(0xBD4CCCCDu);
 
 // `trunc.w.s` + `mfc1`: a plain float -> signed word conversion.
-s32 trunc_signed(float value) { return static_cast<s32>(value); }
+s32 trunc_signed(float value) { return gt::trunc_word(value); }
 
 // The compiler's float -> unsigned word: `trunc.w.s`; `c.le.s 2^31`; the `sub.s` + `or 0x80000000` fixup.
 u32 trunc_unsigned(float value) {
-    if (value >= kTwoTo31) return static_cast<u32>(static_cast<s32>(value - kTwoTo31)) | 0x80000000u;
-    return static_cast<u32>(static_cast<s32>(value));
+    if (value >= kTwoTo31) return static_cast<u32>(gt::trunc_word(value - kTwoTo31)) | 0x80000000u;
+    return static_cast<u32>(gt::trunc_word(value));
 }
 
 

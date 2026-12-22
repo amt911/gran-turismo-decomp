@@ -4,6 +4,7 @@
 #include "fiber.hpp"
 #include "guest_call.hpp"
 #include "import_replay.hpp"
+#include "terminal_stop.hpp"
 #include "unwind_input.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
@@ -161,6 +162,10 @@ struct Entry {
     // input is compared, not a landing, so they are weaker evidence, counted apart.
     unsigned unwound_cases{};
     unsigned unwound_equal{};
+    // Compared cases where the original entered a routine that never returns (spec 2026-12-22-last-functions-design.md): compared
+    // there and no further.
+    unsigned terminal_cases{};
+    unsigned terminal_equal{};
     std::uint64_t calls{};    // all calls seen, to spread the compared cases over the run
     std::uint64_t next_sample{};
     std::string first_mismatch;
@@ -351,6 +356,50 @@ void install_unwind_stop(psprecomp::Runtime &runtime) {
         return;
     }
     runtime.register_function(kUnwindRaise, &unwind_stop, "unwind-stop");
+}
+
+// The stop at a routine that never returns to its caller (spec 2026-12-22-last-functions-design.md), synthetic runs only: as the
+// unwinder's, for the addresses of config/terminal_routines.txt. The function under test may be one of them: its own entry is not
+// a stop (run_original_isolated starts it past the hook), an entry from inside the case is.
+struct TerminalReached {
+    TerminalInput input;
+};
+struct TerminalHook {
+    psprecomp::Runtime::RecompiledFunction original;  // what the address ran before the hook
+    unsigned arguments{};
+};
+std::unordered_map<std::uint32_t, TerminalHook> g_terminal;
+
+bool terminal_here(std::uint32_t address) { return g_synthetic_call && g_in_case && g_terminal.contains(address); }
+
+[[noreturn]] void reach_terminal(const psprecomp::AllegrexContext &ctx) {
+    TerminalInput input;
+    input.address = ctx.pc;
+    for (unsigned r = 0u; r < 32u; ++r) input.gpr[r] = ctx.gpr[r];
+    throw TerminalReached{input};
+}
+
+void terminal_stop(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    if (terminal_here(ctx.pc)) reach_terminal(ctx);
+    g_terminal.at(ctx.pc).original(rt, ctx);
+}
+
+// GT_SYNTH_TERMINAL=off: no stop, so a function that ends in one of them is not comparable, as before. Called once the imports'
+// gates and the decompiled functions are in place: the hook goes over both. GT_SYNTH_TERMINAL_ROUTINES names another list.
+void install_terminal_stops(psprecomp::Runtime &runtime) {
+    if (const char *off = std::getenv("GT_SYNTH_TERMINAL"); off != nullptr && std::string_view(off) == "off") return;
+    const char *path = std::getenv("GT_SYNTH_TERMINAL_ROUTINES");
+    std::ifstream file(path != nullptr ? path : "config/terminal_routines.txt");
+    std::stringstream text;
+    text << file.rdbuf();
+    const auto routines = parse_terminal_routines(text.str());  // a bad line throws: the run does not start on half a list
+    if (routines.empty()) std::cerr << "[decomp] terminal stop off: no config/terminal_routines.txt\n";
+    for (const TerminalRoutine &routine : routines) {
+        const auto original = runtime.function_at(routine.address);
+        if (original == nullptr) throw std::runtime_error("terminal routines: no function at " + psprecomp::hex32(routine.address));
+        g_terminal.emplace(routine.address, TerminalHook{original, routine.arguments});
+        runtime.register_function(routine.address, &terminal_stop, "terminal-stop:" + routine.name);
+    }
 }
 
 // Whole-RAM snapshots, now only around a recorded import (record_import). They reuse a few 32 MiB buffers:
@@ -602,7 +651,7 @@ EndState end_state(const psprecomp::AllegrexContext &ctx, std::vector<std::uint8
 // then the case is not comparable.
 void trampoline(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx);
 
-bool run_to_sentinel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+bool run_to_sentinel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, bool own_entry = false) {
     g_last_stop.clear();
     const std::uint64_t generation = psprecomp::runtime_thread_switch_generation();
     // Also bounded in time: an original that spins waiting for another thread (which never runs in
@@ -610,6 +659,7 @@ bool run_to_sentinel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     // synthetic cases: generated inputs often spin (a loop over garbage), and 59k cases at 250 ms each would take hours
     const auto deadline = std::chrono::steady_clock::now() + (g_synth_mode ? kMaxSyntheticTime : kMaxIsolatedTime);
     for (std::uint64_t step = 0; ctx.pc != g_sentinel; ++step) {
+        if (terminal_here(ctx.pc) && !(own_entry && step == 0u)) reach_terminal(ctx);
         const Gate *gate = gate_at(ctx.pc);
         const bool replay_safe = allowed_in_case(gate);
         if (gate != nullptr && !replay_safe) {
@@ -658,7 +708,7 @@ bool run_original_isolated(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
     spin_if_faulted(entry.info.address, false);
     ctx.gpr[31] = g_sentinel;
     ctx.pc = entry.info.address;
-    return run_to_sentinel(rt, ctx);
+    return run_to_sentinel(rt, ctx, true);
 }
 
 // Runs the decompiled function. Returns to ra unless it ended with gt::tail_call, in which case
@@ -753,6 +803,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     g_nested_ran.clear();
     g_before_import.reset();
     std::optional<UnwindInput> original_unwound, decompiled_unwound;
+    std::optional<TerminalInput> original_terminal, decompiled_terminal;
     {
         InCase in_case;
         PhaseScope recording(ImportPhase::Recording);
@@ -761,6 +812,9 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 original_ran = run_original_isolated(rt, original_ctx, entry);
             } catch (const UnwindReached &reached) {  // it threw: the case ends here for both runs
                 original_unwound = reached.input;
+                original_ran = true;
+            } catch (const TerminalReached &reached) {  // it entered a routine that never returns: so does this
+                original_terminal = reached.input;
                 original_ran = true;
             } catch (const GuestStopped &) {
                 throw;
@@ -890,6 +944,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         decompiled_unwound = reached.input;
         decompiled_ran = true;
         if (const auto leftover = g_log.leftover()) replay_error = *leftover;
+    } catch (const TerminalReached &reached) {
+        decompiled_terminal = reached.input;
+        decompiled_ran = true;
+        if (const auto leftover = g_log.leftover()) replay_error = *leftover;
     } catch (const ReplayMismatch &error) {  // a different import call than the original's
         replay_error = error.what();
         decompiled_ran = true;
@@ -940,6 +998,15 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         unwind_difference = "the decompiled run threw (reached the unwinder), the original did not";
     }
     const bool unwound = original_unwound || decompiled_unwound;
+    std::optional<std::string> terminal_mismatch;
+    if (original_terminal && decompiled_terminal) {
+        terminal_mismatch = terminal_difference(*original_terminal, *decompiled_terminal, g_terminal.at(original_terminal->address).arguments);
+    } else if (original_terminal) {
+        terminal_mismatch = "the original ended in the terminal routine " + psprecomp::hex32(original_terminal->address) + ", the decompiled run did not";
+    } else if (decompiled_terminal) {
+        terminal_mismatch = "the decompiled run ended in the terminal routine " + psprecomp::hex32(decompiled_terminal->address) + ", the original did not";
+    }
+    const bool terminal = original_terminal || decompiled_terminal;
 
     ++entry.compared;
     const std::size_t scripted_in_case = g_log.scripted_count();
@@ -957,6 +1024,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (first_page_difference(by_original, kPage, original.ignore_begin, original.ignore_end)) ++entry.informative;
     auto difference = !replay_error.empty() ? std::optional<std::string>("import replay: " + replay_error)
                       : !decompiled_fault.empty() ? std::optional<std::string>("decompiled run faulted: " + decompiled_fault)
+                                                  : terminal ? terminal_mismatch
                                                   : unwound ? unwind_difference
                                                   : first_difference(original, decompiled, entry.info.returns);
     if (!difference) {
@@ -976,6 +1044,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (original_unwound) {
         ++entry.unwound_cases;
         if (!difference) ++entry.unwound_equal;
+    }
+    if (original_terminal) {
+        ++entry.terminal_cases;
+        if (!difference) ++entry.terminal_equal;
     }
     if (difference) {
         ++entry.mismatched;
@@ -1092,6 +1164,7 @@ void install_decompiled(psprecomp::Runtime &runtime, DecompMode mode, unsigned c
         runtime.register_function(function.address, &trampoline, std::string("decomp:") + function.name);
     }
     index_entries();
+    if (g_synth_mode) install_terminal_stops(runtime);
     std::cerr << "[decomp] mode=" << (mode == DecompMode::On ? "on" : "diff") << " functions=" << g_entries.size()
               << " cases/function=" << cases_per_function << "\n";
 }
@@ -1324,7 +1397,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                 line << "[p] done " << ord << ' ' << entry.compared - base.compared << ' ' << entry.equal - base.equal << ' '
                      << entry.mismatched - base.mismatched << ' ' << entry.skipped - base.skipped << ' '
                      << entry.informative - base.informative << ' ' << v2c << ' ' << v2e << ' ' << entry.unwound_cases - base.unwound_cases
-                     << ' ' << entry.unwound_equal - base.unwound_equal << '\n';
+                     << ' ' << entry.unwound_equal - base.unwound_equal << ' ' << entry.terminal_cases - base.terminal_cases << ' '
+                     << entry.terminal_equal - base.terminal_equal << '\n';
                 send_progress(line.str());
             };
             g_case_budget = g_cases + v2_cases + static_cast<unsigned>(corpus.count(address) != 0u ? corpus[address].size() : 0u) + (can_search ? search_cases : 0u);  // the parent's entry already counts the cases of earlier segments
@@ -1456,6 +1530,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                  std::to_string(entry.scripted_equal) + '\n');
             send("[unwound] " + std::to_string(entry.unwound_cases - base.unwound_cases) + ' ' +
                  std::to_string(entry.unwound_equal - base.unwound_equal) + '\n');
+            send("[terminal] " + std::to_string(entry.terminal_cases - base.terminal_cases) + ' ' +
+                 std::to_string(entry.terminal_equal - base.terminal_equal) + '\n');
             if (__llvm_profile_get_size_for_buffer != nullptr && __llvm_profile_write_buffer != nullptr) {
                 if (const char *pattern = std::getenv("LLVM_PROFILE_FILE"); pattern != nullptr) {
                     const std::string path(pattern);
@@ -1507,6 +1583,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             entry.v2_equal += progress.v2_equal;
             entry.unwound_cases += progress.unwound_cases;
             entry.unwound_equal += progress.unwound_equal;
+            entry.terminal_cases += progress.terminal_cases;
+            entry.terminal_equal += progress.terminal_equal;
             entry.calls += progress.compared + progress.skipped + 1u;  // the hung case too
             if (entry.first_mismatch.empty()) entry.first_mismatch = progress.first_mismatch;
             if (entry.first_skip.empty()) entry.first_skip = progress.first_skip;
@@ -1562,6 +1640,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             entry.scripted_equal += report.scripted_equal;
             entry.unwound_cases += report.unwound_cases;
             entry.unwound_equal += report.unwound_equal;
+            entry.terminal_cases += report.terminal_cases;
+            entry.terminal_equal += report.terminal_equal;
             entry.calls += report.compared + report.skipped;
             if (!report.first_mismatch.empty()) entry.first_mismatch = report.first_mismatch;
             if (!report.first_skip.empty()) entry.first_skip = report.first_skip;
@@ -1683,6 +1763,8 @@ int decomp_report() {
                       << entry.scripted_equal << ")\n";
         if (g_synth_mode && entry.unwound_cases != 0u)
             std::cerr << "[decomp]   unwinder stop: " << entry.unwound_cases << " cases (equal " << entry.unwound_equal << ")\n";
+        if (g_synth_mode && entry.terminal_cases != 0u)
+            std::cerr << "[decomp]   terminal stop: " << entry.terminal_cases << " cases (equal " << entry.terminal_equal << ")\n";
         if (!entry.first_mismatch.empty()) std::cerr << "[decomp]   first mismatch: " << entry.first_mismatch << "\n";
         if (!entry.first_skip.empty()) std::cerr << "[decomp]   first not comparable: " << entry.first_skip << "\n";
         if (entry.mismatched != 0u) status = 2;

@@ -24,6 +24,10 @@ constexpr std::uint32_t kMemcpy = 0x08B79A88u;  // src/libc/memcpy.cpp
 void malloc(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, kMemalign, {4u, ctx.gpr[4]});
 }
+// malloc with other constants:
+void func_08B35D94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    ctx.gpr[2] = call_guest(rt, ctx, kMemalign, {4096u, ctx.gpr[4]});
+}
 
 void malloc_r(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, kMalloc, {ctx.gpr[5]});
@@ -53,6 +57,7 @@ void realloc(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::libc
 
 GT_DECOMP(0x08B35DA0u, gt::libc::malloc, gt::ReturnKind::Word);
+GT_DECOMP(0x08B35D94u, gt::libc::func_08B35D94, gt::ReturnKind::Word);
 GT_DECOMP(0x08B35DACu, gt::libc::malloc_r, gt::ReturnKind::Word);
 // calloc and realloc are never called on the three routes: written, registered once a route reaches them.
 // GT_DECOMP(0x08B35DDCu, gt::libc::calloc, gt::ReturnKind::Word);

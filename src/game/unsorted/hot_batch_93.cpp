@@ -1553,6 +1553,7 @@ void func_089B0EAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (the offset grows by n); a jump word {0x10000000 | (end >> 24) << 16, 0x08000000 | (end & 0xFFFFFF)} opens the run and 0x0B000000 closes it; D_08D6CE5C = end. Then func_08B55AF8(0, a0, 4, 0x40), func_08B55860(a1, 3, 0x10), func_08B55924(0, 0x20, 0x20), func_08B557E0(0.0f, 0.0f), func_08B55820(n0 * D_08CB6198, count * D_08CB6198) with the float of `bytes` rounded and of `count`, ten func_08B55AAC(state, value) calls and a tail call to func_08B59838.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `const std::uint32_t words = static_cast<std::uint32_t>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : align`; `if (signed_of(count) > 0)`
 void func_08B544B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t target = ctx.gpr[4], second = ctx.gpr[5], count = ctx.gpr[7];
     const std::uint32_t aligned = (ctx.gpr[6] + 3u) & ~3u;  // s0
     const std::uint32_t list = word(rt, kGuListPointer);   // t3

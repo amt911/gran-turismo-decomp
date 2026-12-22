@@ -39,7 +39,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -242,6 +243,15 @@ void func_0887C89C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = block;
 }
 void func_0887D034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    const u32 block = call(rt, ctx, 0x0887C89Cu, {0x3FCu});
+    put(rt, self, block);
+    if (block != 0u) call(rt, ctx, 0x0887CDA4u, {block});
+    put(rt, self + 4u, block);
+}
+// func_0887D034 with other constants:
+void func_0887D0A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     const u32 block = call(rt, ctx, 0x0887C89Cu, {0x3FCu});
@@ -918,6 +928,74 @@ void func_08A1AA6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[18] = s2;
 }
 // func_08A1AA6C with other constants:
+void func_08ACC8F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    const std::uint32_t s2 = G[18];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = G[4];
+        const u32 inner = self + 0x60u;
+        G[16] = self;
+        G[17] = inner;
+        G[4] = inner;
+        call_here(rt, ctx, 0x08B34888u);
+        G[4] = inner;
+        const u32 value = word(rt, self + 0x94u);
+        G[18] = value;
+        call_here(rt, ctx, 0x08B34B24u);
+        G[2] = value;
+    }
+    G[16] = s0;
+    G[17] = s1;
+    G[18] = s2;
+}
+// func_08A1AA6C with other constants:
+void func_08ACB30C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    const std::uint32_t s2 = G[18];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = G[4];
+        const u32 inner = self + 0x60u;
+        G[16] = self;
+        G[17] = inner;
+        G[4] = inner;
+        call_here(rt, ctx, 0x08B34888u);
+        G[4] = inner;
+        const u32 value = word(rt, self + 0x90u);
+        G[18] = value;
+        call_here(rt, ctx, 0x08B34B24u);
+        G[2] = value;
+    }
+    G[16] = s0;
+    G[17] = s1;
+    G[18] = s2;
+}
+void func_08ACC458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    const std::uint32_t s2 = G[18];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = G[4];
+        const u32 inner = self + 0x60u;
+        G[16] = self;
+        G[17] = inner;
+        G[4] = inner;
+        call_here(rt, ctx, 0x08B34888u);
+        G[4] = inner;
+        const u32 value = word(rt, self + 0x90u);
+        G[18] = value;
+        call_here(rt, ctx, 0x08B34B24u);
+        G[2] = value;
+    }
+    G[16] = s0;
+    G[17] = s1;
+    G[18] = s2;
+}
+// func_08A1AA6C with other constants:
 void func_08A17CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4]); G[2] = G[6]; G[11] = G[5]; G[10] = word(rt, G[3]); G[3] = G[7]; G[4] = G[5]; G[5] = G[6]; G[6] = G[7]; G[7] = G[2]; G[2] = G[8]; G[8] = G[3]; if (G[10] == 0u) { G[7] = G[2]; G[8] = G[9]; } else { G[4] = G[11]; G[5] = G[2]; G[6] = G[9]; } jump(ctx, 0x08966B20u); }
 // Tail-jumps to 0x08A0D048 with the arguments shifted up one register. The word behind a0 (word(word(a0))) picks the
 // layout: zero shifts a1..a3 and t0 into a0..a3 and t1 into t0; non-zero passes a1 as a0, t0 as a1, t1 as a2, a2 as a3, a3 as t0.
@@ -984,6 +1062,26 @@ void func_08A33228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Initialises the object at a0: calls 0x08A76ACC on it, sets the vtable 0x08CD1B20 at +0, zeroes +0x14, calls 0x08A76AAC
 // on +0x18 (a1 = 0x08CF6ED8), then zeroes +0x20 and +0x1C.
 void func_08A342CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = G[4];
+        G[16] = self;
+        call_here(rt, ctx, 0x08A76ACCu);
+        const u32 vtable = 0x08CD1B20u;
+        G[2] = vtable;
+        put(rt, self, G[2]);
+        G[4] = self + 0x18u;
+        G[5] = 0x08CF6ED8u;
+        put(rt, self + 0x14u, 0u);
+        call_here(rt, ctx, 0x08A76AACu);
+        put(rt, self + 0x20u, 0u);
+        put(rt, self + 0x1Cu, 0u);
+    }
+    G[16] = s0;
+}
+// func_08A342CC with other constants:
+void func_08A34280(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t s0 = G[16];
     {
         GuestFrame frame(ctx, 0x10u);
@@ -1407,6 +1505,22 @@ void func_08ACB73C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08B28D34u);
 }
+// func_08ACB73C with other constants:
+void func_08ACBA80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[5] = 0x08D77204u;
+        ctx.gpr[6] = 0x08D771D0u;
+        call_here(rt, ctx, 0x08ABFD0Cu);
+        ctx.gpr[2] = 0x08CD6A18u;
+        put(rt, self, ctx.gpr[2]);
+        ctx.gpr[4] = self + 0xA8u;
+        set_byte(rt, self + 0xA4u, 0u);
+        set_byte(rt, self + 0xA5u, 0u);
+    }
+    jump(ctx, 0x08B28D34u);
+}
 // Calls 0x08B34888 and 0x08C7B1E8 on the sub-object at a0+0xA8, then 0x08B34B24 on it again; returns 1 when the
 // second call's result is non-negative, else 0 (the sign bit is kept across the third call).
 void func_08ACBBA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0xA8u; G[4] = G[17]; call_here(rt, ctx, 0x08B34888u); call_here(rt, ctx, 0x08C7B1E8u); G[16] = G[2]; G[4] = G[17]; G[16] >>= 31; call_here(rt, ctx, 0x08B34B24u); G[2] = G[16] ^ 1u; } G[16] = s0; G[17] = s1; }
@@ -1526,6 +1640,19 @@ void func_08AEDBF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 void func_08AFBAB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self, 0x08CD7738u);
+        put(rt, self + 0x28u, 0x08CD777Cu);
+        call(rt, ctx, 0x08AFACA4u, {self});
+        put(rt, self + 0x28u, 0x08CBF428u);
+        ctx.gpr[2] = 0x08CBF428u;
+    }
+    tail_call(ctx, 0x08AFB02Cu, {self});
+}
+// func_08AFBAB0 with other constants:
+void func_08AFBA64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x10u);
@@ -1789,6 +1916,26 @@ void func_08B1EF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Calls 0x08B22C04 on (this, a1), then sets the vtables 0x08C9376C at +8 and 0x08CD94F8 at +0 and stores a1 at +0xC.
 void func_08B20D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        const u32 self = G[4];
+        const u32 arg = G[5];
+        G[16] = self;
+        G[17] = arg;
+        call_here(rt, ctx, 0x08B22C04u);
+        G[2] = 0x08C9376Cu;
+        G[3] = 0x08CD94F8u;
+        put(rt, self + 8u, G[2]);
+        put(rt, self, G[3]);
+        put(rt, self + 0xCu, arg);
+    }
+    G[16] = s0;
+    G[17] = s1;
+}
+// func_08B20D10 with other constants:
+void func_08B213AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t s0 = G[16];
     const std::uint32_t s1 = G[17];
     {
@@ -2511,6 +2658,7 @@ HOT184(0x0885D480u, func_0885D480, Word);
 HOT184(0x0887BF80u, func_0887BF80, Float);
 HOT184(0x0887C89Cu, func_0887C89C, Word);
 HOT184(0x0887D034u, func_0887D034, Word);
+HOT184(0x0887D0A8u, func_0887D0A8, Word);
 HOT184(0x088A4218u, func_088A4218, Word);
 HOT184(0x088A444Cu, func_088A444C, Word);
 HOT184(0x088A7398u, func_088A7398, Word);
@@ -2564,11 +2712,15 @@ HOT184(0x08A0AD9Cu, func_08A0AD9C, Word);
 // HOT184(0x08A139E4u, func_08A139E4, Word);  // no comparable synthetic case yet
 HOT184(0x08A13A30u, func_08A13A30, Word);
 HOT184(0x08A1AA6Cu, func_08A1AA6C, Word);
+HOT184(0x08ACC8F0u, func_08ACC8F0, Word);
+HOT184(0x08ACB30Cu, func_08ACB30C, Word);
+HOT184(0x08ACC458u, func_08ACC458, Word);
 // HOT184(0x08A17CD8u, func_08A17CD8, Word);  // no comparable synthetic case yet
 HOT184(0x08A17EBCu, func_08A17EBC, Word);
 HOT184(0x08A237ECu, func_08A237EC, Word);
 HOT184(0x08A33228u, func_08A33228, Word);
 HOT184(0x08A342CCu, func_08A342CC, Word);
+HOT184(0x08A34280u, func_08A34280, Word);
 HOT184(0x08A34B04u, func_08A34B04, Word);
 // HOT184(0x08A35114u, func_08A35114, Word);  // no comparable synthetic case yet
 // HOT184(0x08A35848u, func_08A35848, Word);  // no comparable synthetic case yet
@@ -2607,6 +2759,7 @@ HOT184(0x08AC6974u, func_08AC6974, Word);
 HOT184(0x08AC7140u, func_08AC7140, Word);
 // HOT184(0x08ACAC0Cu, func_08ACAC0C, Word);  // no comparable synthetic case yet
 HOT184(0x08ACB73Cu, func_08ACB73C, Word);
+HOT184(0x08ACBA80u, func_08ACBA80, Word);
 // HOT184(0x08ACBBA8u, func_08ACBBA8, Word);  // no comparable synthetic case yet
 HOT184(0x08ADB39Cu, func_08ADB39C, Word);
 HOT184(0x08ADE268u, func_08ADE268, Word);
@@ -2618,6 +2771,7 @@ HOT184(0x08AE4778u, func_08AE4778, Word);
 HOT184(0x08AEA0A4u, func_08AEA0A4, Word);
 HOT184(0x08AEDBF8u, func_08AEDBF8, Word);
 HOT184(0x08AFBAB0u, func_08AFBAB0, Word);
+HOT184(0x08AFBA64u, func_08AFBA64, Word);
 HOT184(0x08B03124u, func_08B03124, Word);
 HOT184(0x08B09298u, func_08B09298, Word);
 HOT184(0x08B0B294u, func_08B0B294, Word);
@@ -2637,6 +2791,7 @@ HOT184(0x08B1C158u, func_08B1C158, Word);
 HOT184(0x08B1C218u, func_08B1C218, Word);
 HOT184(0x08B1EF70u, func_08B1EF70, Float);
 HOT184(0x08B20D10u, func_08B20D10, Word);
+HOT184(0x08B213ACu, func_08B213AC, Word);
 HOT184(0x08B26B28u, func_08B26B28, Word);
 HOT184(0x08B2A3ECu, func_08B2A3EC, Word);
 HOT184(0x08B2A634u, func_08B2A634, Word);

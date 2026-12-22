@@ -69,6 +69,112 @@ void func_08869E60(Runtime &rt, AllegrexContext &ctx) {
 void func_0887F7BC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08886E7Cu, {word(rt, ctx.gpr[4] + 116u) + 0x4u});
 }
+// func_0887F7BC with other constants:
+void func_0885EE40(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08893C40u, {word(rt, ctx.gpr[4] + 0u) + 0x3F90u});
+}
+void func_08869C60(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B42Cu, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869D34(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886AF48u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869D4C(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886AF54u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869DD8(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886AFC0u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869E04(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08875100u, {word(rt, ctx.gpr[4] + 4u) + 0x8u});
+}
+void func_08869E6C(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B31Cu, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869E78(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B338u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869EA8(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B010u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869EB4(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B010u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869ED8(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B060u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869EE4(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B0B0u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869EFC(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B35Cu, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869F08(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08875114u, {word(rt, ctx.gpr[4] + 4u) + 0x8u});
+}
+void func_08869FCC(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B0ECu, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869FD8(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B0F8u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869FE4(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B114u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869FF0(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886BC7Cu, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_08869FFC(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B580u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_0886A008(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B598u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_0886A014(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B9A4u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_0886A02C(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B2F4u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_0886A038(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B2F4u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_0886A044(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08875120u, {word(rt, ctx.gpr[4] + 4u) + 0x8u});
+}
+void func_0886A050(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08875128u, {word(rt, ctx.gpr[4] + 4u) + 0x8u});
+}
+void func_0886A05C(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08875130u, {word(rt, ctx.gpr[4] + 4u) + 0x8u});
+}
+void func_0886A068(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0886B420u, {word(rt, ctx.gpr[4] + 4u) + 0x4238u});
+}
+void func_0886B580(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0887D310u, {word(rt, ctx.gpr[4] + 4u) + 0x88u});
+}
+void func_08889BC0(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08889BB4u, {word(rt, ctx.gpr[4] + 0u) + 0x8u});
+}
+void func_08889D40(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08889CF0u, {word(rt, ctx.gpr[4] + 0u) + 0x8u});
+}
+void func_08889D84(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08889D4Cu, {word(rt, ctx.gpr[4] + 0u) + 0x8u});
+}
+void func_08889F58(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08889E74u, {word(rt, ctx.gpr[4] + 0u) + 0x8u});
+}
+void func_0888A0E8(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0888A058u, {word(rt, ctx.gpr[4] + 0u) + 0x8u});
+}
+void func_0888A29C(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x0888A24Cu, {word(rt, ctx.gpr[4] + 0u) + 0x8u});
+}
+void func_08917FE0(Runtime &rt, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08918EA8u, {word(rt, ctx.gpr[4] + 8u) + 0x4E0u});
+}
 void func_0887F890(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08885260u, {word(rt, ctx.gpr[4] + 116u) + 0x4u});
 }
@@ -102,6 +208,15 @@ void func_08A23BB4(Runtime &rt, AllegrexContext &ctx) {
 void func_08AC0B50(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B0E6B0u, {0x08CFFB80u}); }
 // func_08AC0B50 with other constants:
 void func_0886B368(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x0887C030u, {0x08CE2E98u}); }
+// func_0886B368 with other constants:
+void func_08916350(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x089162F0u, {0x08CF205Cu}); }
+void func_089B87EC(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B344ECu, {0x08CF4C2Cu}); }
+void func_089B87F8(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B34584u, {0x08CF4C2Cu}); }
+void func_08A69554(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08AAC930u, {0x08CFF060u}); }
+void func_08B1587C(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B344E0u, {0x08D4F880u}); }
+void func_08B15888(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B3457Cu, {0x08D4F880u}); }
+void func_08B59B20(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B59ED0u, {0x08D6DE70u}); }
+void func_08B59B2C(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08B59ED0u, {0x08D6DE70u}); }
 void func_08916964(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x089167E8u, {0x08CF205Cu}); }
 void func_08A17704(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08C18D28u, {0x08CF6280u}); }
 void func_08A26F30(Runtime &, AllegrexContext &ctx) { tail_call(ctx, 0x08A26ED8u, {0x08CF64FCu}); }
@@ -152,6 +267,41 @@ NEW_MAIN44(0x0885E788u, func_0885E788, Word);
 NEW_MAIN44(0x08869230u, func_08869230, Word);
 NEW_MAIN44(0x08869E60u, func_08869E60, Word);
 NEW_MAIN44(0x0887F7BCu, func_0887F7BC, Word);
+NEW_MAIN44(0x0885EE40u, func_0885EE40, Word);
+NEW_MAIN44(0x08869C60u, func_08869C60, Word);
+NEW_MAIN44(0x08869D34u, func_08869D34, Word);
+NEW_MAIN44(0x08869D4Cu, func_08869D4C, Word);
+NEW_MAIN44(0x08869DD8u, func_08869DD8, Word);
+NEW_MAIN44(0x08869E04u, func_08869E04, Word);
+NEW_MAIN44(0x08869E6Cu, func_08869E6C, Word);
+NEW_MAIN44(0x08869E78u, func_08869E78, Word);
+NEW_MAIN44(0x08869EA8u, func_08869EA8, Word);
+NEW_MAIN44(0x08869EB4u, func_08869EB4, Word);
+NEW_MAIN44(0x08869ED8u, func_08869ED8, Word);
+NEW_MAIN44(0x08869EE4u, func_08869EE4, Word);
+NEW_MAIN44(0x08869EFCu, func_08869EFC, Word);
+NEW_MAIN44(0x08869F08u, func_08869F08, Word);
+NEW_MAIN44(0x08869FCCu, func_08869FCC, Word);
+NEW_MAIN44(0x08869FD8u, func_08869FD8, Word);
+NEW_MAIN44(0x08869FE4u, func_08869FE4, Word);
+NEW_MAIN44(0x08869FF0u, func_08869FF0, Word);
+NEW_MAIN44(0x08869FFCu, func_08869FFC, Word);
+NEW_MAIN44(0x0886A008u, func_0886A008, Word);
+NEW_MAIN44(0x0886A014u, func_0886A014, Word);
+NEW_MAIN44(0x0886A02Cu, func_0886A02C, Word);
+NEW_MAIN44(0x0886A038u, func_0886A038, Word);
+NEW_MAIN44(0x0886A044u, func_0886A044, Word);
+NEW_MAIN44(0x0886A050u, func_0886A050, Word);
+NEW_MAIN44(0x0886A05Cu, func_0886A05C, Word);
+NEW_MAIN44(0x0886A068u, func_0886A068, Word);
+NEW_MAIN44(0x0886B580u, func_0886B580, Word);
+NEW_MAIN44(0x08889BC0u, func_08889BC0, Word);
+NEW_MAIN44(0x08889D40u, func_08889D40, Word);
+NEW_MAIN44(0x08889D84u, func_08889D84, Word);
+NEW_MAIN44(0x08889F58u, func_08889F58, Word);
+NEW_MAIN44(0x0888A0E8u, func_0888A0E8, Word);
+NEW_MAIN44(0x0888A29Cu, func_0888A29C, Word);
+NEW_MAIN44(0x08917FE0u, func_08917FE0, Word);
 NEW_MAIN44(0x0887F890u, func_0887F890, Word);
 NEW_MAIN44(0x088CE9D0u, func_088CE9D0, Word);
 NEW_MAIN44(0x088CE9FCu, func_088CE9FC, Word);
@@ -160,6 +310,14 @@ NEW_MAIN44(0x08A23BA8u, func_08A23BA8, Word);
 NEW_MAIN44(0x08A23BB4u, func_08A23BB4, Word);
 NEW_MAIN44(0x08AC0B50u, func_08AC0B50, Word);
 NEW_MAIN44(0x0886B368u, func_0886B368, Word);
+NEW_MAIN44(0x08916350u, func_08916350, Word);
+NEW_MAIN44(0x089B87ECu, func_089B87EC, Word);
+NEW_MAIN44(0x089B87F8u, func_089B87F8, Word);
+NEW_MAIN44(0x08A69554u, func_08A69554, Word);
+NEW_MAIN44(0x08B1587Cu, func_08B1587C, Word);
+NEW_MAIN44(0x08B15888u, func_08B15888, Word);
+NEW_MAIN44(0x08B59B20u, func_08B59B20, Word);
+NEW_MAIN44(0x08B59B2Cu, func_08B59B2C, Word);
 NEW_MAIN44(0x08916964u, func_08916964, Word);
 NEW_MAIN44(0x08A17704u, func_08A17704, Word);
 NEW_MAIN44(0x08A26F30u, func_08A26F30, Word);

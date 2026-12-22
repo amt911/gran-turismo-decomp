@@ -407,7 +407,8 @@ void MComposite_clearWindow(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
 
 // Allegrex trunc.w.s: toward zero; NaN and out-of-range values give 0x7FFFFFFF (portable: no C++ UB).
 std::int32_t trunc_w_s(float value) {
-    if (!(value > -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 

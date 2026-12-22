@@ -371,6 +371,26 @@ void func_0889FBA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = 0xFFFFFFFFu;
     ctx.gpr[2] = updated;
 }
+// func_0889FBA0 with other constants:
+void func_0889FC10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    for (std::uint32_t i = 0; i < 4u; ++i) {
+        const std::uint32_t record = self + 0x138u + (i << 4);
+        put(rt, record, 0u);
+        put_float(rt, record + 4u, 1.0f);
+        put(rt, record + 8u, 0u);
+        rt.memory().store8(record + 0xCu, 0u);
+    }
+    ctx.fpr[0] = 1.0f;
+    const std::uint32_t old = word(rt, self + 0xAC0u);
+    rt.memory().store8(self + 0xAC4u, 0xFFu);
+    const std::uint32_t updated = (old & 0xFFu) | 0xFFFFFF00u;
+    put(rt, self + 0xAC0u, updated);
+    rt.memory().store8(self + 0xAC5u, 0u);
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    ctx.gpr[3] = 0xFFFFFFFFu;
+    ctx.gpr[2] = updated;
+}
 
 // func_08C20060(-, key): the object o = *func_08A6158C(key) and the argument b = func_08A61594(key); an o of 0 first runs func_08A5BB7C(D_08CB0284); the tail call is o's vtable slot 0xC4 with (o, b).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object is never null (that path calls func_08A5BB7C and then reads through address 0).
@@ -858,6 +878,25 @@ void func_08C46508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[2] = f2;
     ctx.fpr[3] = f3;
 }
+// func_08C46508 with other constants:
+void func_088F6844(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5];
+    const float f1 = float_at(rt, b);
+    const float f0 = float_at(rt, a);
+    float f2 = float_at(rt, a + 4u);
+    float f3 = float_at(rt, a + 8u);
+    put_float(rt, a, f0 + f1);
+    const float g1 = float_at(rt, b + 4u);
+    f2 += g1;
+    put_float(rt, a + 4u, f2);
+    const float g0 = float_at(rt, b + 8u);
+    f3 += g0;
+    put_float(rt, a + 8u, f3);
+    ctx.fpr[0] = g0;
+    ctx.fpr[1] = g1;
+    ctx.fpr[2] = f2;
+    ctx.fpr[3] = f3;
+}
 
 // func_08BAE7A0(out, x, y, z): out[0] = (float) of the 32-bit integer stored at x, out[1] = (float) of the one at y, out[2] = (float) of the one at z.
 // Branches: none (a straight line).
@@ -1092,6 +1131,19 @@ void func_08A03BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, other + 0x10u);
     put(rt, self + 0x30u, ctx.gpr[2]);
 }
+// func_08A03BB8 with other constants:
+void func_08A03CFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], other = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    (void)call_keep(rt, ctx, 0x08A76ACCu, {self});
+    ctx.gpr[2] = 0x08CBBE10u;
+    put(rt, self, 0x08CBBE10u);
+    ctx.gpr[4] = self + 0x20u;
+    ctx.gpr[5] = other;
+    (void)call_keep(rt, ctx, 0x0896418Cu, {self + 0x20u, other});
+    ctx.gpr[2] = word(rt, other + 0x10u);
+    put(rt, self + 0x30u, ctx.gpr[2]);
+}
 
 // func_089B82A0(this): when this[0x124] is 0 the tail call is func_0896F9DC. Otherwise a zero byte this[0x158] runs func_089B7574 and a non-zero one func_089B80AC (both with the same registers); v0 = 2.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this[0x124] is always non-zero (the tail call func_0896F9DC is not taken) and the byte this[0x158] is always 0 (func_089B80AC is not taken).
@@ -1115,6 +1167,22 @@ void func_089B82A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_088B07B8(this): this[0] = this[4] = 0, this[8] = 0 ... a list head set up: this[0xC] = this[0x10] = 0 (words +4 / +8 of the record at +8), this[0x14] = this[0x18] = this + 0xC, this[0x1C] = 0; the tail call is func_08B28D34(this + 0x20).
 // Branches: none (a straight line).
 void func_088B07B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    ctx.gpr[3] = self + 8u;
+    ctx.gpr[5] = self + 0xCu;
+    ctx.gpr[2] = self;
+    put(rt, self, 0u);
+    ctx.gpr[4] = self + 0x20u;
+    put(rt, self + 4u, 0u);
+    put(rt, self + 0x18u, self + 0xCu);
+    put(rt, self + 0x1Cu, 0u);
+    put(rt, self + 0xCu, 0u);
+    put(rt, self + 0x10u, 0u);
+    put(rt, self + 0x14u, self + 0xCu);
+    tail_call(ctx, 0x08B28D34u, {self + 0x20u});
+}
+// func_088B07B8 with other constants:
+void func_088B07E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     ctx.gpr[3] = self + 8u;
     ctx.gpr[5] = self + 0xCu;
@@ -1470,6 +1538,7 @@ HOT84(0x08BAEEBCu, func_08BAEEBC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E4FCu, func_08B6E4FC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E268u, func_08B6E268, DoubleWord);
 HOT84(0x0889FBA0u, func_0889FBA0, Word);
+HOT84(0x0889FC10u, func_0889FC10, Word);
 HOT84(0x08C20060u, func_08C20060, Word);
 HOT84(0x08BE4120u, func_08BE4120, Word);
 HOT84(0x08B644BCu, func_08B644BC, Word);
@@ -1486,6 +1555,7 @@ HOT84(0x08BF8A7Cu, func_08BF8A7C, Word);
 HOT84(0x08B1BC98u, func_08B1BC98, Word);
 HOT84(0x08A20D94u, func_08A20D94, Word);
 HOT84(0x08C46508u, func_08C46508, Word);
+HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
 HOT84(0x08B9D834u, func_08B9D834, Word);
 HOT84(0x08A81BF4u, func_08A81BF4, Word);
@@ -1497,8 +1567,10 @@ HOT84(0x08C283A8u, func_08C283A8, Word);
 HOT84(0x08C1C89Cu, func_08C1C89C, Word);
 HOT84(0x08C24530u, func_08C24530, Word);
 HOT84(0x08A03BB8u, func_08A03BB8, Word);
+HOT84(0x08A03CFCu, func_08A03CFC, Word);
 HOT84(0x089B82A0u, func_089B82A0, Word);
 HOT84N(0x088B07B8u, func_088B07B8, Word);
+HOT84N(0x088B07E8u, func_088B07E8, Word);
 HOT84(0x0887EE40u, func_0887EE40, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);

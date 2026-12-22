@@ -349,6 +349,17 @@ void func_08B65660(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 8u;
     tail_call(ctx, 0x08B5E0ECu, {self + 108u});
 }
+// func_08B65660 with other constants:
+void func_08B656C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    put(rt, self, 0x08CDC1B8u);
+    for (std::uint32_t offset = 4u; offset <= 32u; offset += 4u) put(rt, self + offset, 0u);
+    for (std::uint32_t offset = 36u; offset != 100u; offset += 4u) put(rt, self + offset, 0u);
+    put(rt, self + 100u, 8u);
+    put(rt, self + 104u, self + 36u);
+    ctx.gpr[2] = 8u;
+    tail_call(ctx, 0x08B5E0ECu, {self + 108u});
+}
 
 // func_08C3DBEC(pool, node) -> returns a node of the pool of 124-byte elements (starting at pool + 12) to its free list, unless its halfword +10 is
 // already set: that halfword becomes 1, the node remembers the free list's head (halfword +14, the head at pool + 6), the old head's halfword +24 (when
@@ -575,6 +586,7 @@ HOT62(0x08BF9240u, func_08BF9240, Word);
 HOT62(0x08C01F00u, func_08C01F00, Word);
 HOT62(0x08B958A8u, func_08B958A8, Word);
 HOT62(0x08B65660u, func_08B65660, Word);
+HOT62(0x08B656C4u, func_08B656C4, Word);
 HOT62(0x08C3DBECu, func_08C3DBEC, Word);
 HOT62(0x08C3DD14u, func_08C3DD14, Word);
 HOT62(0x08C47DFCu, func_08C47DFC, Word);

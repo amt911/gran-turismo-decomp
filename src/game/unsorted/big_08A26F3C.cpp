@@ -32,6 +32,7 @@ constexpr u32 kNotifyListeners = 0x08B0D828u;
 constexpr u32 kDetach = 0x08A26ED8u;          // drops the object at +0x28
 
 void func_08A26F3C(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     const bool keep = (ctx.gpr[5] & 0xFFu) != 0u;
 

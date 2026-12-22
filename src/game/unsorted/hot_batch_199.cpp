@@ -30,7 +30,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -173,6 +174,31 @@ void func_08BF8408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // func_08BF8408 with other constants:
 void func_08B8CE80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+// func_08B8CE80 with other constants:
+void func_08BF0390(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08BF3E1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08BFC928(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C05738(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C07784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C0BF88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C0F294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C37200(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
 void func_08BEB148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1681,6 +1707,14 @@ void func_08BC3C40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // HOT199(0x0898AEA8u, func_0898AEA8, Word);  // no comparable synthetic case yet
 HOT199(0x08BF8408u, func_08BF8408, Word);
 HOT199(0x08B8CE80u, func_08B8CE80, Word);
+HOT199(0x08BF0390u, func_08BF0390, Word);
+HOT199(0x08BF3E1Cu, func_08BF3E1C, Word);
+HOT199(0x08BFC928u, func_08BFC928, Word);
+HOT199(0x08C05738u, func_08C05738, Word);
+HOT199(0x08C07784u, func_08C07784, Word);
+HOT199(0x08C0BF88u, func_08C0BF88, Word);
+HOT199(0x08C0F294u, func_08C0F294, Word);
+HOT199(0x08C37200u, func_08C37200, Word);
 HOT199(0x08BEB148u, func_08BEB148, Word);
 HOT199(0x08BEB69Cu, func_08BEB69C, Word);
 HOT199(0x08BF2464u, func_08BF2464, Word);

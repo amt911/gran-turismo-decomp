@@ -34,7 +34,8 @@ float callf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list
 float bitf(u32 bits) { return std::bit_cast<float>(bits); }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 
@@ -56,6 +57,7 @@ void func_0889D2A8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B0B748 (a0 = list object, a1 = callback): when the callback exists, calls it with each of the byte-swapped words at
 // +0x24 + 16 * i, i below the byte-swapped count at +0xC. v0: the incoming one with no callback, else the raw count, else the last result.
 void func_08B0B748(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 object = ctx.gpr[4];
     const u32 callback = ctx.gpr[5];
     if (callback == 0u) return;
@@ -147,6 +149,21 @@ void func_088F3790(Runtime &rt, AllegrexContext &ctx) {
 // 0x08934E38 (a0, a1 = a pair of ids, a2 = target): both -1 leave v0 = -1; else 0x08936584(ctx, a1, a0, a1, sp) filling a stack
 // buffer; when it answers 0, v0 = 0; else 0x08B7BB6C(a2, 0x089365F8(ctx, a1, a0, a1)); v0 = that result.
 void func_08934E38(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 first = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
+    const u32 target = ctx.gpr[6];
+    ctx.gpr[2] = 0xFFFFFFFFu;
+    if (first == 0xFFFFFFFFu && second == 0xFFFFFFFFu) return;
+    u32 context = call(rt, ctx, 0x089363FCu);
+    const u32 found = call(rt, ctx, 0x08936584u, {context, ctx.gpr[5], first, second, frame.at(0)});
+    if (found == 0u) return;
+    context = call(rt, ctx, 0x089363FCu);
+    const u32 value = call(rt, ctx, 0x089365F8u, {context, ctx.gpr[5], first, second});
+    call(rt, ctx, 0x08B7BB6Cu, {target, value});
+}
+// func_08934E38 with other constants:
+void func_08934ED8(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     const u32 first = ctx.gpr[4];
     const u32 second = ctx.gpr[5];
@@ -849,6 +866,7 @@ NEWMAIN120(0x088F3790u, func_088F3790, Word);
 NEWMAIN120(0x088F9A58u, func_088F9A58, Word);
 NEWMAIN120(0x08922DF4u, func_08922DF4, Word);
 NEWMAIN120(0x08934E38u, func_08934E38, Word);
+NEWMAIN120(0x08934ED8u, func_08934ED8, Word);
 NEWMAIN120(0x0893BCDCu, func_0893BCDC, Word);
 NEWMAIN120(0x089DC2C0u, func_089DC2C0, Word);
 NEWMAIN120(0x08A19C28u, func_08A19C28, Word);

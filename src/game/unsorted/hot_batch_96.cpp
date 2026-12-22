@@ -194,6 +194,7 @@ void func_08812A8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // self[0x27C] = n at its last value (the quotient left after the loop, as the asm stores s0).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (window == 0u) return;`; `for (std::uint32_t i = 0u; i != 4u; ++i) {`; `if (n != word(rt, self + 0x27Cu)) {`
 void func_08813044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x40u);
     const std::uint32_t self = ctx.gpr[4], q = ctx.gpr[5];
     const std::uint32_t window = word(rt, self + 0xA8u);
     if (window == 0u) return;
@@ -761,6 +762,7 @@ void func_08905300(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // The way, with b = r[0xC] and a = r[8]: 0 gives b + t * a, 1 gives b + a * (func_08B847A8(t) * 0x3E9A209B), 2 ends with the tail call func_08B84954(0x40135D8E * (b + t * a)), 3 ends with the tail call func_08B84954(0x40135D8E * (b + a * (func_08B847A8(t) * 0x3E9A209B))), any other 0.0f.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (table == 0u) {`; `if (mode == 1) {`; `} else if (mode < 2) {`; `ctx.fpr[0] = mode == 0 ? b + psp_mul(t, a) : 0.0f;`; `} else if (mode == 2) {`; `} else if (mode == 3) {`; `if (below == 1) {`; `if (!(first_key < tiny)) divisor = first_key;`; `} else if (below == 2) {`; `if (count <= 0) {`
 void func_089109A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const float t = ctx.fpr[12];
     const std::uint32_t table = word(rt, self + 0x40u);
@@ -945,6 +947,7 @@ void func_08926EA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // r[0x735] = (min(trunc(f20 * 127.0f * D_08CF2990[0x6C]), 0x7F when it is >= 0x80) + r[0x735]) / 2, r[0x736] = the low byte of trunc((float)r[0x736] * D_08CF2990[0x70]) when that is below 0x80, else 0x7F, and r[0x5A0] *= D_08CF2990[0x74] (D_08CF2990 = 0x08CF2990). v0 = h's answer on the early exit, otherwise (the last trunc < 0x80).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (first != 0u && !(limit <= float_at(rt, r + 0x590u))) {`; `if (ctx.gpr[2] != 0u) f20 = psp_mul(f20, 0.5f);`; `const std::uint32_t limited = scaled < 0x80 ? static_cast<std::uint32_t>(scaled) : 0x7Fu;`; `put8(rt, r + 0x736u, third < 0x80 ? (static_cast<std::uint32_t>(third) & 0xFFu) : 0x7Fu);`; `ctx.gpr[2] = third < 0x80 ? 1u : 0u;`
 void func_0893B494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t q = word(rt, self + 0xCu), r = word(rt, self + 8u);
     const std::uint32_t halved_object = q + 0x270u;
@@ -1091,6 +1094,7 @@ void func_0893B494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // when s equals the next stored halfword (out + 0x10 + 2 * j) out[0x40 + 4 * j] = w and out[0xA0 + 4 * j] = h (j counts the matches); when out[0xC] (unsigned) is not below s: the best h is kept (h > best: out[4] = h, out[0xA] = s) and the best w (w > best: out[0] = w, out[8] = s).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (n > 0) {`; `if (kept <= 0u || signed_of(sext16(half_u(rt, out + 0xEu + 2u * kept))) < signed_of(rounded)) {`; `if (top < start) {`; `if (static_cast<std::int32_t>(half_u(rt, out + 0xCu)) < start) continue;`
 void func_0894CA04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x50u);
     const std::uint32_t obj = ctx.gpr[4], out = ctx.gpr[5], arg = ctx.gpr[6];
     const std::int32_t n = signed_of(sext16(half_u(rt, obj)));
     std::uint32_t kept = 0u;
@@ -1160,6 +1164,7 @@ void func_0894CA04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // The bytes out[0x30] / out[0x32] = (the low halfword of the word out[0xC] / out[0x1C] is non-zero and out[0] / out[0x10] != 0.0f), out[0x31] / out[0x33] = (the high halfword of that word is non-zero and out[8] / out[0x18] != 0.0f). Then, when func_08945628() answers non-zero and (flag & 0xFF) == 0: out[0x24] = func_0894F130() when src[0] != 0, else the integer 0, and out[0x28] = u(1) * 0x3E8E38E4.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if ((flags & 0xFFFFu) != 0u && !(first == 0.0f)) low = 1u;`; `if ((flags >> 16u) != 0u && !(float_at(rt, out + second_offset) == 0.0f)) high = 1u;`; `if (ready == 0u || flag != 0u) return;`; `if (first_byte != 0u) {`
 void func_0894F1C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t out = ctx.gpr[4], src = ctx.gpr[5], flag = ctx.gpr[6] & 0xFFu;
     const auto u = [&](std::uint32_t offset) { return static_cast<float>(static_cast<std::int32_t>(byte_u(rt, src + offset))); };
     const float hundredth = std::bit_cast<float>(0x3C23D70Au), tenth = std::bit_cast<float>(0x3DCCCCCDu);
@@ -1258,6 +1263,7 @@ void func_08954898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Without bit 2 (after the above) the tail call func_0893E0A4(self) runs when bit 4 is set, else the "else" ending. v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (call_set(rt, ctx, 0x0894CCB8u, {self}) == 0u) {`; `const std::uint32_t v = word(rt, self + 8u), flags_address = v + 0x74Bu;`; `if (f5 < 0.5f) {`; `if ((b & 2u) == 0u) {`; `if (f21 < std::bit_cast<float>(0x3DCCCCCDu)) {`; `} else if (f21 < std::bit_cast<float>(0x3E19999Au)) {`; `for (std::uint32_t i = 0u; i != 4u; ++i) {`; `if (sum == 0.0f) set = true;`; `if (set) {`; `if ((b & 2u) != 0u) {`; `if ((b & 4u) != 0u) {`; `if (std::bit_cast<float>(0x3F000000u) < f21) {`; `if (finish) {`
 void func_08956930(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     if (call_set(rt, ctx, 0x0894CCB8u, {self}) == 0u) {
         (void)call_set(rt, ctx, 0x0895469Cu, {self});
@@ -1331,6 +1337,7 @@ void func_08956930(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // For each of the four entries i = 0..3: o = func_08955300(self, i); a = (o[0x34] * q[0x320 + 4 * (i >> 1)]) * k, or 0.0f when the byte r[0xF] is set; a += o[0x20] is wrapped (up to twice, by 2 pi, adding the same 2 pi to t[0x88 + 4 * i]) and stored in o[0x20]. Then t[0x1C], t[0x20..0x30] = t[0], t[4..0x14] and t[0x108] = t[0x18] (words), func_08956540(self) runs and the tail call func_089503E0(self) ends.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (pi <= angle) {`; `} else if (angle <= -pi) {`; `if (call_set(rt, ctx, 0x0894CCB8u, {}) != 0u) {`; `for (std::uint32_t i = 0u; i != 2u; ++i) {`; `if (pi <= value) {`; `} else if (value <= -pi) {`; `for (std::uint32_t round = 0u; round != 2u; ++round) {`; `} else if (a <= -pi) {`
 void func_08956B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t r = word(rt, self + 8u);
     const std::uint32_t t = call_set(rt, ctx, 0x089551B0u, {self});
@@ -1552,6 +1559,7 @@ void func_0896A9C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // d1 < 1.0f snaps self[0x7C] = self[0xE4] (self[0x74] = self[0x78] = 0), otherwise self[0x7C] = func_089A94EC(self[0xE4], self[0x7C], 8.0f, step) (and the same two zeros); d2 likewise with self[0x88] / self[0xE8] (self[0x80] = self[0x84] = 0). With both below 1.0f: e = |self[0xEC] - self[0x94]| < 1.0f snaps self[0x94] = self[0xEC] (self[0x90] = self[0x8C] = 0, self[0xFA] = 0), otherwise func_08B29034(self + 0x8C; f12 = self[0xEC], f13 = step) runs; then self[0xFB] = 1.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (ctx.gpr[2] == 0u) return;`; `if (ctx.gpr[2] != 0u) return;`; `if (d1 < one) {`; `if (d2 < one) {`; `if (d1 < one && d2 < one) {`; `if (std::fabs(target_z - float_at(rt, third + 8u)) < one) {`
 void func_089AA708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     const float dt = ctx.fpr[12];
     (void)call_set(rt, ctx, 0x089A8920u, {self});
@@ -2019,6 +2027,7 @@ void func_08A18494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Without bit 0x100: o = self[0x2C], func_08A4CFCC(...), func_08A4D764(self) when self[0x28] > 0.0f, self[0x34] = self[0x50] - self[0x48] and self[0x38] = self[0x2C] - o.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (text != 0u) {`; `if ((low & 0xCu) == 0u) {`; `} else if (mode == 2u) {`
 void func_08A4D79C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4], text = ctx.gpr[5], a2 = ctx.gpr[6], s4 = ctx.gpr[7] & 0xFFu, s2 = ctx.gpr[8] & 0xFFu;
     const std::uint32_t saved = word(rt, self + 0x3Cu);
     put(rt, self + 0x34u, 0u);
@@ -2095,6 +2104,7 @@ void func_08A4D79C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // self[0x26C] = sqrt(f20); with s5 non-zero func_08AD11C4(self + 0x27C); self[0x27C] = self[0x26C]; func_08AD1374(self + 0x27C; f12 = dt); func_08AD665C(self[0x29C]; f12 = self[0x280] * self[0x264]), func_08AD5ED0(self[0x29C]), func_08AD2108(self) and the unlock.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (index >= 0) {`; `while (record != 0u) {`; `if (index < 0) break;`; `if (byte_u(rt, q + 0x21u) == 0u) {`
 void func_08AD2B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     const float dt = ctx.fpr[12];
     const std::uint32_t lock = self + 0x40B0u;
@@ -2151,6 +2161,7 @@ void func_08AD2B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // A positive w pushes {i, w} at cursor (cursor += 8). Then end = min(cursor, self[0x34] + 8 * halfword self[6]) (unsigned), func_08AD6A00(self[0x34], end, cursor) (a forwarder to func_08C3E4E8(first, middle, last)), the set self + 0x60 is cleared and, with budget = the byte self[6], the entries from the re-read self[0x34] below end set their bit in self + 0x60 while budget >= the byte func_08C3DCC4(self + 8, index)[0x22] (budget -= it, kept to 8 bits). func_08B2ACDC(self + 0x70, self + 0x60) and func_08B2ABE4(self + 0x50, self + 0x70) end.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (byte_u(rt, o + 0x1Eu) != 0u) set_bit(sorted, index);`; `if (byte_u(rt, o + 0x21u) != 0u) {`; `if (byte_u(rt, o + 0x1Eu) != 0u) {`; `} else if (original == 0.0f || byte_u(rt, o + 0x20u) != 0u) {`; `if (call_set(rt, ctx, 0x08B2A908u, {keep, index}) != 0u) {`; `if (byte_u(rt, o + 0x1Du) == 0u) w = original + original;`; `if (0.0f < w) {`; `} while (entry < end);`
 void func_08AD6EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x60u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t walked = self + 0x24u, keep = self + 0x50u, found = self + 0x70u, chosen = self + 0x60u, sorted = self + 0x80u, objects = self + 8u;
     const auto bit_address = [&](std::uint32_t set, std::uint32_t index) { return word(rt, set + 4u) + ((index >> 5u) << 2u); };

@@ -58,6 +58,7 @@ struct DoublePair {
 // Six factors (100 / (byte * 120), each capped at 1.0) go to the six-float table at 0x08CDE10C, then a set of
 // percentage/degree conversions from the same block, two tables filled through 0x08951944 and four tacho/pedal helpers.
 void func_08951F24(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     constexpr u32 kConfig = 0x08CDE230u;
     constexpr u32 kFactors = 0x08CDE10Cu;
     const float seconds = f32(0x42700000u);    // 120.0
@@ -559,14 +560,14 @@ public:
     SavedRegs(AllegrexContext &ctx, std::initializer_list<unsigned> registers) : ctx_(ctx), count_(0) {
         for (const unsigned reg : registers) {
             entry_[count_].reg = reg;
-            entry_[count_].value = reg < 32u ? ctx.gpr[reg] : ctx.fpr[reg - 32u];
+            entry_[count_].value = reg < 32u ? ctx.gpr[reg] : std::bit_cast<u32>(ctx.fpr[reg - 32u]);
             ++count_;
         }
     }
     ~SavedRegs() {
         for (unsigned i = count_; i > 0u; --i) {
             if (entry_[i - 1u].reg < 32u) ctx_.gpr[entry_[i - 1u].reg] = entry_[i - 1u].value;
-            else ctx_.fpr[entry_[i - 1u].reg - 32u] = entry_[i - 1u].value;
+            else ctx_.fpr[entry_[i - 1u].reg - 32u] = std::bit_cast<float>(entry_[i - 1u].value);
         }
     }
     SavedRegs(const SavedRegs &) = delete;

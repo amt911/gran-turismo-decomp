@@ -31,7 +31,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -352,6 +353,8 @@ void vector_reserve(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32
 void func_089FDD0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { property_accessor(rt, ctx, {0x089FDB7Cu, 0x08CA8818u, 0x08CA87B8u, 0x08A85B1Cu, FieldKind::Word, 0x18u, 0x3Cu, StoreKind::Word, 0x18u}); }
 void func_08B8E998(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve(rt, ctx, 0x08C9F59Cu, 0x08B8E770u, 0x08B8E584u); }
 void func_08B95FB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guard_static_pair(rt, ctx, {0x08D75028u, 0x08D75020u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D752FCu, 0x08CBF928u}); }
+// func_08B95FB4 with other constants:
+void func_08B95A60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guard_static_pair(rt, ctx, {0x08D75028u, 0x08D75020u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D752FCu, 0x08CBF928u}); }
 // A setter that reads a value from an object through a handle (a0 the output slot, a2 a count, a3 a holder): `fill` writes
 // the object into the handle slot (sp + 4), `fetch` returns the value, the handle is released. When the count is positive the
 // holder's member is asked (its virtual at +0x3C) for a flag and `store_when_positive` stores the value with it; otherwise
@@ -638,6 +641,7 @@ void func_08C1C0A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT230(0x089FDD0Cu, func_089FDD0C, Word);
 HOT230(0x08B8E998u, func_08B8E998, Word);
 HOT230(0x08B95FB4u, func_08B95FB4, Word);
+HOT230(0x08B95A60u, func_08B95A60, Word);
 // HOT230(0x0884E278u, func_0884E278, Word);  // no comparable synthetic case yet
 HOT230(0x08C269C8u, func_08C269C8, Word);
 // HOT230(0x0884FF84u, func_0884FF84, Word);  // no comparable synthetic case yet

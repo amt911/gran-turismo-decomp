@@ -4301,6 +4301,59 @@ refuses it ("start would preempt": the new thread outranks the caller). What the
 
 Found: 2026-12-22 · host/import_lists.hpp, config/synth_corpus/08ACDEF0.txt, 08AED0AC.txt
 
+## `tools.disasm` paired a `[LO]` with the last `lui` in the text, not with the one that runs before it (2026-12-22)
+
+The note after a relocated load or `addiu` (`[LO] = 0x08D3FB40`) used the last `lui` into that register above it in the text. When a branch or a
+`j` jumps past another `lui`, that is the wrong one: 41 of the 37,668 low halves of the EBOOT were paired wrongly or not at all, usually 0x60000 off
+(one segment base for the other). Three decompiled functions had copied such an address (`08AE3158`, `08AE70C0`, `08AEE934`: they read the
+handle of a log file from a wrong global). The pairing now follows the control flow; two halves that reach one load print as `A or B`. The
+recompiled code was always right, because the recompiler takes the relocated half from each `lui`. The immediate printed on the `lui` line itself is still the
+raw one (`lui $v0, 0xA  [HI]`): the real half is (the `[LO]` address + 0x8000) >> 16.
+### The function list came from Ghidra and lacked a third of the functions
+
+**Symptom.** The project stood at 99.7 % (63 functions left). A boundary check of one of them showed code after it that no listed
+function covered.
+
+**Cause.** `recomp/analysis/functions.tsv` is what Ghidra's analysis found. A function that only a virtual table points at, or that
+nothing points at, was often not made: 13,053 of 35,954 (485 KB of 4.68 MB). `tools.progress` divided by the short list, and every tool
+that picks candidates read it too, so nobody ever saw them as pending. The hint was in FACTS from the first day: 28,218 `jr $ra` for
+23,208 functions.
+
+**Fix.** `tools.function_list` walks the code of each listed function (branches, jump tables through the relocations, calls that never
+return, `.eh_frame` ranges); what no walk covers is a part of the function before it (it goes back into it, or uses a saved register it
+never set: a landing pad) or a function of its own. The differences are committed in `config/function_list.txt`, and `load_functions`
+applies them, so all the tools agree. Checks: every `.eh_frame` range gives the same size; one of the new entries restores a register it
+did not save (of 13,053), 29 read a temporary first (of the ones Ghidra lists, 101 do).
+
+**Lesson.** Check the denominator against the bytes, not only the numerator: "what is in `.text` and in no function" takes one minute.
+
+Found: 2026-12-22 · tools/function_list.py, tools/progress.py
+
+## Three ways to find wrong C that the gate accepts (2026-12-22)
+
+The second pass of the hunt described above fixed about 100 more functions whose result was wrong, and about 60 that only left a wrong address half in a register.
+Of the last 116 differences of the fuzz read against the asm, 69 were real. All of these functions had counted as verified.
+Besides the fuzz, two cheap checks found bugs no other one had:
+
+- **Constants the asm cannot produce.** A script lists every hexadecimal and float constant of a body that no instruction of the original can
+  give. It takes minutes for all of `src/`. Found: `1000.0` written as `100.0` (`088DECFC`), `0.2` as `0.1` (`08950438`), vtables of another class
+  (`089931C0`, `08B0AE94`), and address halves copied from the raw `lui` (`0x000A0000` for `0x08D70000`) or rounded down although the low half is
+  negative (`0x08C90000` for `0x08C99264`, whose `lui` gives `0x08CA0000`).
+- **The route gate over a subset of the functions.** With every function installed, a decompiled caller runs its callees inside its own
+  comparison, so the 18 routes compare about 7,000 of the 22,800 on their own. With 4,238 installed they compared 3,018. `08BE191C` failed in every route the
+  first time it was compared: the store of a list's tail sits in the delay slot of a `beqz`, so it also runs for an empty list. In the C the second
+  insertion replaced the first. `GT_DECOMP_ONLY` (or `decomp_gate full --only @list`) with other subsets is a different test, not a smaller one.
+
+More patterns, each seen several times: a call's v1 passed on as the next call's argument, where the C passes the vtable or 0 (`0883EB00`, `0882B31C`,
+`0886D3AC`); `blez` / `slti` / `sra` written unsigned (`0883F8E8`, `08ACCFF8`, `08BF6B98`); a jump into the middle of another block, which skips or
+adds the call at the join (`08AEE934`, `0894A600`, `08C78E68`); an address passed where the asm loads the word at it (`08A30594`);
+the smaller of two values where the asm takes the larger, or the reverse (`movz` / `movn` after an `slt`: `08BB35FC`, `08987DC0`, `08C73B40`); a call the asm
+makes twice and the C once (`08927ED8`, `0891ABC4`); a loop with 4 entries instead of 18 (`0888329C`); a virtual call whose argument list lost one
+entry (`08C557CC`, `08C70444`); `GuestFrame::at` used after sp was lowered (`08C66844`).
+
+**The list of known mismatches hid real bugs.** Ten of the 35 functions excused as "state-dependent" in the synthetic gate were simply wrong
+(`0883B848` `08946130` `08A26C38` `08A5ED84` `08A969C8` `08AA28DC` `08AD8094` `08B0C5C0` `08C18650` `08C70A50`). Before a function goes on such a list,
+show what state it depends on.
 ---
 
 ## A real return address runs past itself in a generated unit (2026-12-21, exceptions spec stage 1)
@@ -4355,56 +4408,79 @@ argument register before a call for one reason: the callee's prototype has it.
 **Rule.** For each `jal`/`jalr`, list the writes to f12..f19 since the previous call and look for them in the C. A survey of all of `src/`
 did that (102 calls in 43 functions with no float passed at all, then 67 direct and 9 virtual calls one by one): every other case was a helper that
 sets the register, a value still live in `ctx.fpr[12]`, or a dead one. `call_audit` stays integer-only.
-## `tools.disasm` paired a `[LO]` with the last `lui` in the text, not with the one that runs before it (2026-12-22)
 
-The note after a relocated load or `addiu` (`[LO] = 0x08D3FB40`) used the last `lui` into that register above it in the text. When a branch or a
-`j` jumps past another `lui`, that is the wrong one: 41 of the 37,668 low halves of the EBOOT were paired wrongly or not at all, usually 0x60000 off
-(one segment base for the other). Three decompiled functions had copied such an address (`08AE3158`, `08AE70C0`, `08AEE934`: they read the
-handle of a log file from a wrong global). The pairing now follows the control flow; two halves that reach one load print as `A or B`. The
-recompiled code was always right, because the recompiler takes the relocated half from each `lui`. The immediate printed on the `lui` line itself is still the
-raw one (`lui $v0, 0xA  [HI]`): the real half is (the `[LO]` address + 0x8000) >> 16.
-### The function list came from Ghidra and lacked a third of the functions
+## The function list, second round: four shapes the walk read wrong (2026-12-22)
 
-**Symptom.** The project stood at 99.7 % (63 functions left). A boundary check of one of them showed code after it that no listed
-function covered.
+Drafting the last functions showed 55 places where `config/function_list.txt` cut the code in the wrong place:
+- **`_Unwind_Resume` never returns.** The code behind a landing pad's call of it was counted as the pad's own; 17 functions had no entry and
+  no generated code.
+- **VFPU words name no saved register.** `vzero.q`, `vmov` and the like have bits where a MIPS word has `rs`/`rt`, so a leaf looked like it used
+  `s0`-`s7` without setting them, which is the mark of a landing pad. 14 functions had been merged with the one before them.
+- **A thunk that adjusts `this` is not the function behind it.** `j ADDRESS+8; addiu a0, a0, -N` is a secondary base's entry: that base's table points at
+  the `j`, the primary table at ADDRESS+8. 38 pairs were one function each. One of them (08BAE6A4) had been drafted without the adjustment.
+- **A branch target is not a function.** The head of a loop that Ghidra took for a function leaves its body behind as "code after a
+  function's end"; if only that head branches to it, it is the loop.
 
-**Cause.** `recomp/analysis/functions.tsv` is what Ghidra's analysis found. A function that only a virtual table points at, or that
-nothing points at, was often not made: 13,053 of 35,954 (485 KB of 4.68 MB). `tools.progress` divided by the short list, and every tool
-that picks candidates read it too, so nobody ever saw them as pending. The hint was in FACTS from the first day: 28,218 `jr $ra` for
-23,208 functions.
+**Rule.** A drafter that says "this is not a function" or "this body jumps to its own middle" is reporting the list, not the code: read the asm.
 
-**Fix.** `tools.function_list` walks the code of each listed function (branches, jump tables through the relocations, calls that never
-return, `.eh_frame` ranges); what no walk covers is a part of the function before it (it goes back into it, or uses a saved register it
-never set: a landing pad) or a function of its own. The differences are committed in `config/function_list.txt`, and `load_functions`
-applies them, so all the tools agree. Checks: every `.eh_frame` range gives the same size; one of the new entries restores a register it
-did not save (of 13,053), 29 read a temporary first (of the ones Ghidra lists, 101 do).
+## A generated copy repeats its template's mistake, and can undo a fix (2026-12-22)
 
-**Lesson.** Check the denominator against the bytes, not only the numerator: "what is in `.text` and in no function" takes one minute.
+`tools.family_clone` writes the siblings of a function from its body. Three things went wrong with that:
+- a mistake in one body became a mistake in all its copies: 216 were derived again after two fixes. Compare the template first, then derive;
+- a body fixed by hand was overwritten by its template's version on the next run (08B86708, whose original releases a string inline where the
+  template calls a helper). A body that stops being a copy leaves the list of copies in the same change;
+- the copies of a parked function come back: 08B05084 was written again from 08B04D98. Park the whole family.
 
-Found: 2026-12-22 · tools/function_list.py, tools/progress.py
+## `synth` builds first, so an edit during a multi-scene run can cost a scene (2026-12-22)
 
-## Three ways to find wrong C that the gate accepts (2026-12-22)
+Every `tools.decomp_gate synth` run starts with an incremental build. A loop over the 11 scenes therefore picks up edits made while it runs: one
+scene ended at once on a half-made edit, and the scenes before and after a fix compared different code. Edit copies, check them with
+`clang++ -fsyntax-only`, put them in place together, and compare again in every scene what was fixed. A tree without
+`game_files/UCES01245-GAMEDAT` skips the `save_*` scenes with one line in the log and no failure in the loop.
 
-The second pass of the hunt described above fixed about 100 more functions whose result was wrong, and about 60 that only left a wrong address half in a register.
-Of the last 116 differences of the fuzz read against the asm, 69 were real. All of these functions had counted as verified.
-Besides the fuzz, two cheap checks found bugs no other one had:
+## What the gate found in 6,571 new bodies (2026-12-22)
 
-- **Constants the asm cannot produce.** A script lists every hexadecimal and float constant of a body that no instruction of the original can
-  give. It takes minutes for all of `src/`. Found: `1000.0` written as `100.0` (`088DECFC`), `0.2` as `0.1` (`08950438`), vtables of another class
-  (`089931C0`, `08B0AE94`), and address halves copied from the raw `lui` (`0x000A0000` for `0x08D70000`) or rounded down although the low half is
-  negative (`0x08C90000` for `0x08C99264`, whose `lui` gives `0x08CA0000`).
-- **The route gate over a subset of the functions.** With every function installed, a decompiled caller runs its callees inside its own
-  comparison, so the 18 routes compare about 7,000 of the 22,800 on their own. With 4,238 installed they compared 3,018. `08BE191C` failed in every route the
-  first time it was compared: the store of a list's tail sits in the delay slot of a `beqz`, so it also runs for an empty list. In the C the second
-  insertion replaced the first. `GT_DECOMP_ONLY` (or `decomp_gate full --only @list`) with other subsets is a different test, not a smaller one.
+27 mismatches in the first scene: 16 did not leave in `v0` what the original leaves there (the page of a `lui`, a stored constant); 2 read `wsbw` (all four bytes)
+as `wsbh` (each half word); 4 had a wrong address, one of them printed by our own disassembler (`tools.disasm` paired a `lui` with the
+wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's terms, 2 the sign or payload of a NaN, and 1 is parked.
 
-More patterns, each seen several times: a call's v1 passed on as the next call's argument, where the C passes the vtable or 0 (`0883EB00`, `0882B31C`,
-`0886D3AC`); `blez` / `slti` / `sra` written unsigned (`0883F8E8`, `08ACCFF8`, `08BF6B98`); a jump into the middle of another block, which skips or
-adds the call at the join (`08AEE934`, `0894A600`, `08C78E68`); an address passed where the asm loads the word at it (`08A30594`);
-the smaller of two values where the asm takes the larger, or the reverse (`movz` / `movn` after an `slt`: `08BB35FC`, `08987DC0`, `08C73B40`); a call the asm
-makes twice and the C once (`08927ED8`, `0891ABC4`); a loop with 4 entries instead of 18 (`0888329C`); a virtual call whose argument list lost one
-entry (`08C557CC`, `08C70444`); `GuestFrame::at` used after sp was lowered (`08C66844`).
+## 5,900 functions passed eleven synthetic scenes; ninety seconds of the live game found two wrong ones (2026-12-22)
+- `08C221B0` (a multiple assignment of a script list) had its first call's two arguments swapped and ignored the flag that gives the last
+  target the rest of the list. No synthetic case ever completed for it, so it was "never compared", which is not "correct".
+- `08AEB734` (decrements a counter and signals at 0) was compared and equal in every scene: no generated case held a counter of 1. On the path
+  it missed, the original's v0 keeps the high half of an address (`lui`) because the import it calls returns nothing.
+- The 90 s `--decomp diff` run compared both on real data and said so. Run it, and the routes of the full gate with `--only` the new
+  functions, before a large PR: a verdict that finds the same costs two hours.
 
-**The list of known mismatches hid real bugs.** Ten of the 35 functions excused as "state-dependent" in the synthetic gate were simply wrong
-(`0883B848` `08946130` `08A26C38` `08A5ED84` `08A969C8` `08AA28DC` `08AD8094` `08B0C5C0` `08C18650` `08C70A50`). Before a function goes on such a list,
-show what state it depends on.
+## Of two NaNs, the product keeps the first operand's (2026-12-22)
+- `0889FFDC` and `0889FEF8` (weighted sums) looked like the known NaN noise: three bytes of payload. They were not. Reading the compiled
+  original (`objdump`) showed every `addss` keeps its first operand, so the difference came from the products: the original keeps `fs`, the
+  weight, and plain `a * b` in the draft kept the value's NaN. `mul_keeping_nan` keeps it.
+- So look before filing a payload mismatch under noise: the same bytes in every scene mean a rule, not chance.
+
+## A caller of setjmp cannot be decompiled either, and only `--decomp on` says so (2026-12-22)
+- With every function decompiled the game stopped before the main menu: "fiber return address reached with no suspended fiber" (exit 3) or a pad
+  wait that timed out (exit 97). Eleven synthetic scenes, 18 live routes in diff mode and the 90 s diff run were clean: in diff mode the
+  original's result is the one that goes on, so a body that breaks what happens *after* it is never seen.
+- Cause: `08B181E0` calls `setjmp` (`08B7B2E4`) and `08B17374` `longjmp` (`08B7B34C`). Called from C++, setjmp saves the return address of
+  `call_guest`, and the later longjmp jumps there when no such call is waiting. Each body alone was harmless in the boot; the pair was not.
+- `08B181E0` and `08B17848` (on main since batch 2076, with the return address written into the record by hand) stay recompiled. The three callers of longjmp end with
+  `gt::throw_call`, so nothing of theirs is left on the host's stack.
+- Finding it took ten minutes: `GT_DECOMP_ONLY` with a third of the functions, `LCS_UNCAPPED=1`, a pad script of one wait (13 s for six runs side
+  by side), then delta debugging, because it needed two functions at once. Boot with `--decomp on` before anything else is measured.
+
+## A list of "known mismatches" hides real bugs, and batches miss what only shows with everything installed (2026-12-22)
+- The landing script let 27 functions differ because they had always differed. Nine of them still do in the scenes `dealer` and `dirt`, and seven of the nine were wrong C: an
+  unsigned compare for `slt` (`088E1808`), a `v0` set in the delay slot of a branch that is not likely (`088C38AC`: `beqz v0, X` + `mv v0, v1`
+  gives `v1` on both ways), an early return with another `v0` (`08AFEC54`, `0898DC1C`), a `v0` that goes through an empty callee (`08C41514` and
+  its four siblings), saved registers copied out by a list that overruns the frame (`08B22E94`), and the conversion below (`088A5C18`). Only the sign or payload of a NaN is left:
+  `0893D9AC`, `08B56C94`. The other eighteen did not differ in those two scenes and have not been read. A function goes on such a list with its cause written, or not at all.
+- **trunc.w.s saturates on both sides**: below -2^31 it gives 0x80000000. A helper that gave 0x7FFFFFFF there had been copied into 365 files, and
+  40 casts had no guard at all. Use `gt::trunc_word` (`include/gt/fpu.hpp`). `clang-query` with `hasCastKind("CK_FloatingToIntegral")` lists every
+  conversion in three minutes. It also found two classes that saved `f20`-`f31` in integers, so they came back without their fraction; no gate
+  compares the saved registers when a function returns.
+- A setter registered as nested and `Void` must still leave the original's `v0` (here the data pointer): a caller that ends in a tail call hands it
+  on. `--only` runs do not show it, because the callee is then the original.
+- `func_08AC8110` (the music feed) stopped the tuning route under `--decomp on`: its read size is set in a delay slot (`lui v0, 0x2` after
+  `bltz v0`). It was in the scripted-imports tier, whose note said that path was not reached. A weaker tier is a list of places to look first.
+- After a merge that installs many functions, run every route with `--decomp on`, uncapped, next to `--decomp off` (24 routes in 25 minutes).

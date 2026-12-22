@@ -1,5 +1,6 @@
 // Main-session batch 2087: eleven bodies that earlier drafts mismatched or skipped. Hand-written structured C from
 // `tools.disasm`; no names (none has evidence), no byte-for-byte claim. Unverified drafts: the gate decides.
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -133,14 +134,14 @@ void func_08B49014(Runtime &rt, AllegrexContext &ctx) {
         if (f12 < f_bits(0x3C23D70Au)) return 0u;
         if (f1 < f_bits(0x358637BDu)) return 0x3E7u;
         const float value = (f12 * f_bits(0x3C23D70Au)) / f1;
-        const s32 truncated = static_cast<s32>(value);
+        const s32 truncated = gt::trunc_word(value);
         if (f_bits(0x4479C000u) < value) return 0x3E7u;
         return static_cast<u32>(truncated);
     };
     auto limit_b = [&]() -> u32 {
         if (f20 < f_bits(0x3A83126Fu)) return 0x3E7u;
         const float value = psp_mul(f1, f_bits(0x49742400u)) / f20;
-        const s32 truncated = static_cast<s32>(value);
+        const s32 truncated = gt::trunc_word(value);
         if (f_bits(0x4479C000u) <= value) return 0x3E7u;
         return static_cast<u32>(truncated);
     };

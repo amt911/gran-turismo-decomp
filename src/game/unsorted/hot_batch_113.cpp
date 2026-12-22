@@ -787,6 +787,7 @@ void func_089A50A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // while the previous entries' keys order wrongly (stopping with 1 on an equal key or the right order). Returns 0, 1 or the
 // last compared key's low word.
 void func_0888AF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t record = ctx.gpr[5];
     if (byte_u(rt, record + 0x12u) == 0u) {

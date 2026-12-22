@@ -184,6 +184,7 @@ void func_088D2320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0881B0D8(self, dest): the packed copy of a record with a table: 0x30 bytes of self, then func_08B79A88(dest + 0x30, self[0x30], n * 34) with n = self[0], then 0x190 bytes from self + 0x34 and 0x190 from self + 0x1C4 right behind the table (dest + 0x30 + n * 34), and for the 30 eight-byte entries from self + 0x354
 // func_088A6F74(entry, cursor) with the cursor starting behind the second block and each call's answer the next cursor. v0 = the last answer.
 void func_0881B0D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t self = ctx.gpr[4], dest = ctx.gpr[5];
     copy_blocks(rt, dest, self, 0x30u);
     const std::uint32_t count = word(rt, self);
@@ -222,6 +223,7 @@ void func_08B32B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0897B108(self, owner): a constructor. func_08A76ACC(self); self[0] = D_08CBB740 (0x08CBB740), self[0x14] = owner and the list head self[0x18] / self[0x1C] point at self + 0x18; func_08B28DCC(self + 0x20), func_08B28D34(self + 0x48); the fields at 0x74-0x90 are zeroed; 0x58 bytes from D_08C8BEAC go to self + 0x94 and 0x58 from D_08C8BE54 to self + 0xEC; words and halfwords from D_08C8BE40-D_08C8BE50 fill 0x14A-0x158;
 // the defaults 10 (0x168), 300 (0x16C), 1.0f (0x170), 20 (halfword 0x174), 6 (halfword 0x176), 0x00FFFFFF (0x17C); two more list heads at self + 0x184 and self + 0x18C; four func_08A76AA0 members at self + 0x19C..0x1A8; the floats 1.0f at 0x1BC, 0x1C4, 0x1D0 and 0x1D4, self[0x1F0] = -1 and the other fields up to 0x204 zero. The offsets follow the asm's base registers (v1 = self + 0x74, 0x15C, 0x1E0; a2 = self + 0x94 + 0x50, t2 = self + 0xEC + 0x50, a3 = self + 0x184, t0 = self + 0x18C). v0 = -1, v1 = self + 0x1E0, f0 = 1.0f.
 void func_0897B108(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t s1 = ctx.gpr[4], owner = ctx.gpr[5];
     (void)call_set(rt, ctx, 0x08A76ACCu, {s1});
     const std::uint32_t one = 0x3F800000u;
@@ -315,6 +317,7 @@ void func_0897B108(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // are copied into the block in three runs (0x60 bytes, 0x22 from +0x60, 0x94 from +0x82), word-wise or halfword-wise like the asm (a2 | a3 aligned or not). v0 / v1 are the last loads of the copy: the two halfwords at +0x114 / +0x112, or (both addresses +0x82 aligned) the word at +0x112 and the word at +0x106.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (static_cast<std::int32_t>(sext8(byte_u(rt, guard))) == 0) {`; `if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {`; `if (((a2 | a3) & 3u) != 0u) {`; `for (; a2 != t0; a2 += 8u, a3 += 8u) {`; `for (; a2 != t0b; a2 += 0x10u, a3 += 0x10u) {`
 void func_088D671C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[5];
     const std::uint32_t block = call_set(rt, ctx, 0x08B62344u, {0x118u});
     (void)call_set(rt, ctx, 0x088EF524u, {block + 0x82u});
@@ -419,6 +422,7 @@ void func_088D671C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the vtable words 0x08CC2338 (0xB40), 0x08CC2358 (0xB4C), 0x08CC2318 (0xB58), 0x08CC2378 (0xB68), 0x08CC2398 (0xB74) with the back pointer self at +4 and a zero byte at +8 of each record (a2 = self + 0xB4C, a1 = 0xB58 (+0xC = 0), a3 = 0xB68, t0 = 0xB74), self[0xB80..0xB88] = 0. Ends with a tail jump to func_08B4E648(self + 0x8A0, ...) (it stores an identity matrix); v0 = 0x08CC2378 and v1 = 0x08CC2398 stay as the original leaves them.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_d != 0u) increment_counter(rt, counted_d + 4u);`
 void func_08BACF7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t s2 = ctx.gpr[4], first = ctx.gpr[5], second = ctx.gpr[6];
     put(rt, s2, word(rt, first));
     const std::uint32_t counted_a = word(rt, first + 4u);
@@ -703,6 +707,7 @@ void func_08C0CECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the flag bits 0-6 of self[0x140] come from other[0x140] and bits 7-12 are cleared; self[0x144] = other[0x144]; the members at 0x150, 0x170 and 0x190 are assigned with func_089641C4(self + k, other + k) when they differ, each followed by self[k + 0x10] = other[k + 0x10]; self[0x1B0] / self[0x1B4] = other's, self[0x1B8] and self[0x1BC] = 0. v0 = the last call's answer, or other[0x144] when no call ran after it.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (other == 0u) return;`; `if (a != a_other) (void)call_set(rt, ctx, 0x08C07E24u, {a, a_other});`; `if (b != b_other) (void)call_set(rt, ctx, 0x08C07E24u, {b, b_other});`; `if (c != c_other) (void)call_set(rt, ctx, 0x08C070FCu, {c, c_other});`; `if (member != member_other) {`; `if (self + offset != other + offset) {`
 void func_089DDA80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4], other = ctx.gpr[5];
     (void)call_set(rt, ctx, 0x0896E9F4u, {self, other});
     if (other == 0u) return;
@@ -1063,6 +1068,7 @@ void func_08C4DA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // around the zeroed fields 0xEC-0x108 and func_08B28DCC(s1 + 0x110); the float block at 0x138-0x17C (1.0f at 0x148, 0x160, 0x164, the pair copied to 0x16C-0x178 and the low three bits of s1[0x17C] cleared) and sixteen zero words from 0x184; the two lists at 0x1C4 / 0x1DC / 0x1F4 (self-pointing heads); memset(s1 + 0x20C, 0, 0x100) and memset(s1 + 0x30C, 0, 0x20) with 14 bytes from D_08C9F754 (0x08C9F754) copied to s1 + 0x30C;
 // zero words at 0x10-0x18 and 0x1C-0x24, two entries of (0x48, 0x50 = 0, 0x58 = s1 + 0x60), three halfwords at 0x330-0x334 and self[4] = s1. v0 = s1 + 0x330, v1 = 2, f0 = 1.0f.
 void func_0886CE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     put(rt, self, 0x08CBF748u);
     const std::uint32_t s1 = call_set(rt, ctx, 0x08B62344u, {0x338u});
@@ -1744,6 +1750,7 @@ void func_089AF6A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08AD8464(D_08C91970) runs; func_08AE65FC is called for the sixteen 6-byte records from D_08D409D4; then three pools are allocated with func_08AD84B4(count * size, 1) (table[0x28] * 160, table[0x40] * 0xB8, table[0x58] * 40 bytes) and each one is linked with func_08AD8C18(list head, block, count, size) (heads at table + 0x14, 0x2C, 0x44; table[4] / [0x14] / [0x2C] / [0x44] point at themselves, [0xC] / [0x1C] / [0x34] / [0x4C] = -1, [0x10] / [0x20] / [0x38] / [0x50] = 0); a failed allocation frees the earlier blocks (func_08AD85C8 of table[0x54], [0x3C], [0x24] when non-zero) and answers 0. On success table[0] = 1 and v0 = 1.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, s0 + 0xBCu) != 0u && (word(rt, 0x08CDFB3Cu) & 4u) != 0u) (void)call_set(rt, ctx, 0x08AD`; `for (const std::uint32_t slot : {0x54u, 0x3Cu, 0x24u}) {`; `if (block != 0u) (void)call_set(rt, ctx, 0x08AD85C8u, {block});`; `if (block == 0u) return fail();`
 void func_08AE6620(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t s1 = ctx.gpr[4];
     const std::uint32_t s0 = 0x08D40978u;
     (void)call_set(rt, ctx, 0x08B36018u, {s0, 0u, 0xC0u});

@@ -11,6 +11,7 @@
 // Both functions keep the original's memory layout: the 0x1C-byte list nodes of the first one and the 0x1C0-byte
 // display-list objects of the second are guest memory the callees read back, so every store is modelled where the asm
 // makes it (including the stores in a delay slot, which happen before the branch or call they belong to).
+#include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -454,7 +455,7 @@ void func_08815364(Runtime &rt, AllegrexContext &ctx) {
         call_keepf(rt, ctx, 0x089685BCu, {component}, {step});
         if (index == static_cast<u32>(signed_byte_at(rt, hud + 0x12u))) {
             call(rt, ctx, 0x0896A35Cu, {component, 0u, frame.at(0x24u), 0u, 0u});
-            level = static_cast<s32>(float_at(rt, frame.at(0x24u)));
+            level = gt::trunc_word(float_at(rt, frame.at(0x24u)));
         }
         (void)set_enabled(rt, component);
         handled++;

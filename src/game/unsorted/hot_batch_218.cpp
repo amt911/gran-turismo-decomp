@@ -30,7 +30,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -811,6 +812,55 @@ void func_08947918(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // result of 0x08A5BC20 called with 0 and 4) and its sub-record at +0xA8 + 4 and + 8, then 0x089D8E2C, 0x089D76A8, 0x08BE6D44 (with the
 // name 0x08CCE6E0 in the frame) and 0x089D6684, and clears +0xB4.
 void func_089A1DA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    {
+        GuestFrame frame(ctx, 0x50u);
+        put(rt, frame.at(0x44u), ctx.gpr[31]);
+        put(rt, frame.at(0x40u), ctx.gpr[20]);
+        put(rt, frame.at(0x3Cu), ctx.gpr[19]);
+        put(rt, frame.at(0x38u), ctx.gpr[18]);
+        put(rt, frame.at(0x34u), ctx.gpr[17]);
+        put(rt, frame.at(0x30u), ctx.gpr[16]);
+        const u32 self = ctx.gpr[4];
+        const u32 record = self + 0xA8u;
+        const u32 name = 0x08CCE6E0u;
+        call_here(rt, ctx, 0x089D8E2Cu);
+        put(rt, self, 0x08CCB3F0u);
+        put(rt, self + 0x38u, 0x08CCB5DCu);
+        ctx.gpr[5] = 4u;
+        ctx.gpr[4] = 0u;
+        put(rt, record, 0u);
+        put(rt, record + 4u, 0u);
+        put(rt, record + 8u, 0u);
+        call_here(rt, ctx, 0x08A5BC20u);
+        const u32 value = ctx.gpr[2];
+        put(rt, record, value);
+        ctx.gpr[4] = frame.at(4u);
+        put(rt, record + 4u, value);
+        put(rt, record + 8u, value);
+        call_here(rt, ctx, 0x089D76A8u);
+        ctx.gpr[4] = value;
+        ctx.gpr[6] = frame.at(4u);
+        ctx.gpr[7] = frame.at(0u);
+        ctx.gpr[5] = 0u;
+        put(rt, frame.at(4u), name);
+        put(rt, frame.at(0x24u), 0u);
+        put(rt, frame.at(0x28u), 0u);
+        call_here(rt, ctx, 0x08BE6D44u);
+        ctx.gpr[4] = frame.at(4u);
+        put(rt, frame.at(4u), name);
+        call_here(rt, ctx, 0x089D6684u);
+        ctx.gpr[2] = word(rt, record);
+        put(rt, record + 4u, ctx.gpr[2]);
+        put(rt, self + 0xB4u, 0u);
+        ctx.gpr[20] = word(rt, frame.at(0x40u));
+        ctx.gpr[19] = word(rt, frame.at(0x3Cu));
+        ctx.gpr[18] = word(rt, frame.at(0x38u));
+        ctx.gpr[17] = word(rt, frame.at(0x34u));
+        ctx.gpr[16] = word(rt, frame.at(0x30u));
+    }
+}
+// func_089A1DA4 with other constants:
+void func_089A1CD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     {
         GuestFrame frame(ctx, 0x50u);
         put(rt, frame.at(0x44u), ctx.gpr[31]);
@@ -1657,6 +1707,7 @@ HOT218(0x088CF7DCu, func_088CF7DC, Word);
 HOT218(0x0894499Cu, func_0894499C, Word);
 HOT218(0x08947918u, func_08947918, Float);
 HOT218(0x089A1DA4u, func_089A1DA4, Word);
+HOT218(0x089A1CD0u, func_089A1CD0, Word);
 HOT218(0x089DADCCu, func_089DADCC, Word);
 HOT218(0x089DAFA4u, func_089DAFA4, Word);
 // HOT218(0x08A22090u, func_08A22090, Word);  // no comparable synthetic case yet

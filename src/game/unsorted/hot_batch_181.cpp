@@ -114,7 +114,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -497,6 +498,25 @@ void func_088F6804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[3] = dz + ctx.fpr[12];
     put(rt, dst + 8u, bits_of(ctx.fpr[3]));
 }
+// func_088F6804 with other constants:
+void func_088F6348(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 dst = ctx.gpr[4];
+    const u32 src = ctx.gpr[5];
+    const float scale = ctx.fpr[12];
+    const float dx = float_at(rt, dst);
+    const float dy = float_at(rt, dst + 4u);
+    const float dz = float_at(rt, dst + 8u);
+    ctx.fpr[0] = psp_mul(float_at(rt, src), scale);
+    ctx.fpr[1] = dx + ctx.fpr[0];
+    put(rt, dst, bits_of(ctx.fpr[1]));
+    ctx.fpr[0] = psp_mul(scale, float_at(rt, src + 4u));
+    ctx.fpr[2] = dy + ctx.fpr[0];
+    put(rt, dst + 4u, bits_of(ctx.fpr[2]));
+    ctx.fpr[0] = float_at(rt, src + 8u);
+    ctx.fpr[12] = psp_mul(scale, ctx.fpr[0]);
+    ctx.fpr[3] = dz + ctx.fpr[12];
+    put(rt, dst + 8u, bits_of(ctx.fpr[3]));
+}
 // Lookup in a self-referencing table with byte-swapped fields: when word(self + 4) is self and a1 < word(self + 0x18), returns
 // the byte-swapped word at +4 of entry a1 (32 bytes each, from word(self + 0x1C)); otherwise 0. v0 and v1 hold the result.
 void func_089076F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -507,6 +527,21 @@ void func_089076F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const bool in_range = static_cast<std::int32_t>(index) < static_cast<std::int32_t>(__builtin_bswap32(word(rt, self + 0x18u)));
         if (in_range) {
             const u32 entry = __builtin_bswap32(word(rt, self + 0x1Cu)) + (index << 5);
+            result = __builtin_bswap32(word(rt, entry + 4u));
+        }
+    }
+    ctx.gpr[3] = result;
+    ctx.gpr[2] = result;
+}
+// func_089076F0 with other constants:
+void func_08907654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    u32 result = 0u;
+    if (self == __builtin_bswap32(word(rt, self + 4u))) {
+        const bool in_range = static_cast<std::int32_t>(index) < static_cast<std::int32_t>(__builtin_bswap32(word(rt, self + 0x10u)));
+        if (in_range) {
+            const u32 entry = __builtin_bswap32(word(rt, self + 0x14u)) + (index << 5);
             result = __builtin_bswap32(word(rt, entry + 4u));
         }
     }
@@ -1423,6 +1458,21 @@ void func_08AFCE94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, source + 0x1Cu);
     put(rt, self + 0x18u, ctx.gpr[3]);
 }
+// func_08AFCE94 with other constants:
+void func_08AFCFAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    put(rt, self, source);
+    if (source == 0u) return;
+    put(rt, self + 4u, word(rt, source + 4u));
+    put(rt, self + 8u, word(rt, source + 8u));
+    put(rt, self + 0xCu, word(rt, source + 0x10u));
+    put(rt, self + 0x10u, word(rt, source + 0x14u));
+    ctx.gpr[2] = word(rt, source + 0x18u);
+    put(rt, self + 0x14u, ctx.gpr[2]);
+    ctx.gpr[3] = word(rt, source + 0x1Cu);
+    put(rt, self + 0x18u, ctx.gpr[3]);
+}
 // Of the records a1 and a2 (halfword at +2, shifted left 18), swaps the two pointers when a1's value is below a2's, then jumps to 0x08B02D8C.
 // Equal pointers return a1 at once.
 void func_08B02F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1967,7 +2017,9 @@ HOT181(0x088ECB44u, func_088ECB44, Word);
 HOT181(0x088ECEACu, func_088ECEAC, Word);
 HOT181(0x088F2BA8u, func_088F2BA8, Word);
 HOT181(0x088F6804u, func_088F6804, Word);
+HOT181(0x088F6348u, func_088F6348, Word);
 HOT181(0x089076F0u, func_089076F0, Word);
+HOT181(0x08907654u, func_08907654, Word);
 HOT181(0x08915CB4u, func_08915CB4, Word);
 HOT181(0x08916138u, func_08916138, Word);
 HOT181(0x08929980u, func_08929980, Word);
@@ -2068,6 +2120,7 @@ HOT181(0x08AEB8C8u, func_08AEB8C8, Word);
 HOT181(0x08AF9DF0u, func_08AF9DF0, Word);
 HOT181(0x08AFB2E4u, func_08AFB2E4, Word);
 HOT181(0x08AFCE94u, func_08AFCE94, Word);
+HOT181(0x08AFCFACu, func_08AFCFAC, Word);
 HOT181(0x08B02F64u, func_08B02F64, Word);
 // HOT181(0x08B18B18u, func_08B18B18, Word);  // no comparable synthetic case yet
 // HOT181(0x08B1A02Cu, func_08B1A02C, Word);  // no comparable synthetic case yet

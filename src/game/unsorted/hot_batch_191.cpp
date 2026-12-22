@@ -30,7 +30,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
@@ -682,6 +683,8 @@ void store_byte_under_lock(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 }
 // 0x08B08D84: store_byte_under_lock at +0x8.
 void func_08B08D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_byte_under_lock(rt, ctx, 0x8u); }
+// func_08B08D84 with other constants:
+void func_08B09110(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_byte_under_lock(rt, ctx, 0xAu); }
 // 0x08B08EB4: store_byte_under_lock at +0x9.
 void func_08B08EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_byte_under_lock(rt, ctx, 0x9u); }
 
@@ -2482,6 +2485,7 @@ HOT191(0x08C40D84u, func_08C40D84, Word);
 // HOT191(0x08B89238u, func_08B89238, Word);  // no comparable synthetic case yet
 HOT191(0x08C0D9E0u, func_08C0D9E0, Word);
 HOT191(0x08B08D84u, func_08B08D84, Word);
+HOT191(0x08B09110u, func_08B09110, Word);
 HOT191(0x08B08EB4u, func_08B08EB4, Word);
 HOT191(0x089F7CB4u, func_089F7CB4, Word);
 HOT191(0x089F7EFCu, func_089F7EFC, Word);

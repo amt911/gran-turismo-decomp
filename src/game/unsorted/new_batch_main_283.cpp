@@ -268,7 +268,7 @@ void func_088E1808(Runtime &rt, AllegrexContext &ctx) {
     const u32 completed = static_cast<u32>(static_cast<s32>(word(rt, race + 0x660u) - word(rt, race + 0x65Cu)) >> 4);
     const GuestResult limit = call_keep(rt, ctx, 0x088DAA8Cu, {race});
     a1 = limit.a1;
-    if (completed < limit.v0) return;  // v0 = the limit
+    if (static_cast<s32>(completed) < static_cast<s32>(limit.v0)) return;  // v0 = the limit
     if (byte_u(rt, race + 0x5B5u) == 0u) {
         a1 = call_keep(rt, ctx, 0x088DC784u, {race, 1u}).a1;
     }
@@ -289,7 +289,7 @@ void func_088E1808(Runtime &rt, AllegrexContext &ctx) {
     const u32 now_hi = now.v1;  // s7
     for (u32 index = 0u;; ++index) {
         const u32 count = call_keep(rt, ctx, 0x088D9F80u, {race, a1}).v0;
-        if (!(index < count)) {
+        if (!(static_cast<s32>(index) < static_cast<s32>(count))) {
             ctx.gpr[2] = count;  // the loop leaves the last count in v0
             return;
         }

@@ -167,6 +167,14 @@ void func_089179F8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = found;
     ctx.fpr[0] = float_at(rt, found + 0x7Cu);
 }
+// func_089179F8 with other constants:
+void func_08917A30(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 entry = ctx.gpr[4] + (ctx.gpr[5] << 2);
+    const u32 found = call_set(rt, ctx, 0x08927E44u, {word(rt, entry + 8u)});
+    ctx.gpr[2] = found;
+    ctx.fpr[0] = float_at(rt, found + 0x80u);
+}
 // 0x089BAC80: a0 = func_089BAC4C(a0), tail call into func_089C4DD8.
 void func_089BAC80(Runtime &rt, AllegrexContext &ctx) {
     u32 first;
@@ -245,6 +253,7 @@ NEW886(0x088D6E2Cu, func_088D6E2C, Word);
 NEW886(0x088E49A0u, func_088E49A0, Word);
 NEW886(0x088EB388u, func_088EB388, Word);
 NEW886(0x089179F8u, func_089179F8, Float);
+NEW886(0x08917A30u, func_08917A30, Float);
 NEW886(0x089280BCu, func_089280BC, Word);
 NEW886(0x089306BCu, func_089306BC, Word);
 NEW886(0x08930DB8u, func_08930DB8, Word);

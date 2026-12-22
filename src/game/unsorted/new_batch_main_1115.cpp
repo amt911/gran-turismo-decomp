@@ -107,6 +107,18 @@ void func_08B1C0C8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x8u, 0xFFFFFFFFu);
     ctx.gpr[2] = 0xFFFFFFFFu;
 }
+// func_08B1C0C8 with other constants:
+void func_08B1C094(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x08B1C08Cu, {self, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
+    }
+    put(rt, self + 0xCu, 0xFFFFFFFFu);
+    put(rt, self + 0x4u, 0xFFFFFFFFu);
+    put(rt, self + 0x8u, 0xFFFFFFFFu);
+    ctx.gpr[2] = 0xFFFFFFFFu;
+}
 
 // 0x08B77AC8: func_476B00 (no own arguments); v0 is its result.
 
@@ -162,6 +174,7 @@ NEW1115(0x08B14CBCu, func_08B14CBC, Word);
 NEW1115(0x08B14FE4u, func_08B14FE4, Word);
 NEW1115(0x08B1AF7Cu, func_08B1AF7C, Word);
 NEW1115(0x08B1C0C8u, func_08B1C0C8, Word);
+NEW1115(0x08B1C094u, func_08B1C094, Word);
 NEW1115(0x08A597E8u, func_08A597E8, Word);
 NEW1115(0x08A59CACu, func_08A59CAC, Word);
 NEW1115(0x08A5D314u, func_08A5D314, Word);

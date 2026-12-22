@@ -74,7 +74,8 @@ std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value);
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 // `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap). The
@@ -270,6 +271,11 @@ void func_088EB6C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_virtual(rt, ctx, word(rt, ctx.gpr[4] + 0x538u), 0xE0u);
 }
 // func_088EB6C4 with other constants:
+void func_089F528C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call_virtual(rt, ctx, word(rt, ctx.gpr[4] + 0x20u), 0x178u);
+}
+// func_088EB6C4 with other constants:
 void func_088EB72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_virtual(rt, ctx, word(rt, ctx.gpr[4] + 0x538u), 0xB0u);
@@ -288,6 +294,8 @@ void func_089000CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store_result(rt, ctx, 0x08963D70u, 0x4B8u);
 }
 void func_0891156C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 1u; G[1] = 0x3F000000u; ctx.fpr[0] = 0.5f; store8(G[4] + 0x14u, 1u); put(rt, G[4] + 0x10u, G[1]); put(rt, G[4], bits_of(ctx.fpr[12])); put(rt, G[4] + 4u, 0u); put(rt, G[4] + 8u, 0u); put(rt, G[4] + 0xCu, 0u); }
+// func_0891156C with other constants:
+void func_08911544(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 1u; G[1] = 0x3F000000u; ctx.fpr[0] = 0.5f; store8(G[4] + 0x14u, 1u); put(rt, G[4] + 0x10u, G[1]); put(rt, G[4], bits_of(ctx.fpr[12])); put(rt, G[4] + 4u, 0u); put(rt, G[4] + 8u, 0u); put(rt, G[4] + 0xCu, 0u); }
 void func_08917980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     table_entry_word(rt, ctx, 0x6Cu);
@@ -402,7 +410,11 @@ void func_08A4CEB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store_result(rt, ctx, 0x08A4CDF4u, 0x44u);
 }
 void func_08A65658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 9u; store8(G[4] + 4u, 9u); G[2] = 0x08CD29F8u; G[3] = word(rt, G[4] + 4u) & 0xFFu; put(rt, G[4] + 8u, bits_of(ctx.fpr[12])); put(rt, G[4] + 4u, G[3]); put(rt, G[4], G[2]); }
+// func_08A65658 with other constants:
+void func_08A65630(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 9u; store8(G[4] + 4u, 9u); G[2] = 0x08CD29F8u; G[3] = word(rt, G[4] + 4u) & 0xFFu; put(rt, G[4] + 8u, bits_of(ctx.fpr[12])); put(rt, G[4] + 4u, G[3]); put(rt, G[4], G[2]); }
 void func_08A68B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x41u; store8(G[4] + 4u, 0x41u); G[2] = 0x08CD35E8u; G[3] = word(rt, G[4] + 4u) & 0xFFu; store8(G[4] + 8u, G[5]); put(rt, G[4] + 4u, G[3]); put(rt, G[4], G[2]); }
+// func_08A68B54 with other constants:
+void func_08A68B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x41u; store8(G[4] + 4u, 0x41u); G[2] = 0x08CD35E8u; G[3] = word(rt, G[4] + 4u) & 0xFFu; store8(G[4] + 8u, G[5]); put(rt, G[4] + 4u, G[3]); put(rt, G[4], G[2]); }
 void func_08A6C028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     const u32 raw = query_slot(rt, ctx, frame.at(0x0u));
@@ -507,6 +519,20 @@ void func_08B388D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 // 0x08B3F8C0: copies six bytes from source to self+0x10 (the first four as one little-endian word);
 // v0 = the sixth byte, v1 = the fifth.
 void func_08B3F8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 source = ctx.gpr[5];
+    const u32 dest = ctx.gpr[4] + 0x10u;
+    const u32 first = static_cast<u32>(load8(source)) | (load8(source + 1u) << 8) | (load8(source + 2u) << 16) |
+                      (load8(source + 3u) << 24);
+    for (unsigned i = 0u; i < 4u; ++i) store8(dest + i, first >> (8u * i));
+    const u32 fifth = load8(source + 4u);
+    const u32 sixth = load8(source + 5u);
+    store8(dest + 4u, fifth);
+    store8(dest + 5u, sixth);
+    ctx.gpr[3] = fifth;
+    ctx.gpr[2] = sixth;
+}
+// func_08B3F8C0 with other constants:
+void func_08B3F8E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 source = ctx.gpr[5];
     const u32 dest = ctx.gpr[4] + 0x10u;
     const u32 first = static_cast<u32>(load8(source)) | (load8(source + 1u) << 8) | (load8(source + 2u) << 16) |
@@ -636,6 +662,7 @@ HOT174(0x088E89A4u, func_088E89A4, Word);
 HOT174(0x088E89E4u, func_088E89E4, Word);
 // HOT174(0x088EABA0u, func_088EABA0, Word);  // no comparable synthetic case yet
 HOT174(0x088EB6C4u, func_088EB6C4, Word);
+HOT174(0x089F528Cu, func_089F528C, Word);
 HOT174(0x088EB72Cu, func_088EB72C, Word);
 HOT174(0x088EB6ECu, func_088EB6EC, Word);
 HOT174(0x088ECB1Cu, func_088ECB1C, Word);
@@ -645,6 +672,7 @@ HOT174(0x088F0F24u, func_088F0F24, Word);
 HOT174(0x088F1C98u, func_088F1C98, Word);
 HOT174(0x089000CCu, func_089000CC, Word);
 HOT174(0x0891156Cu, func_0891156C, Word);
+HOT174(0x08911544u, func_08911544, Word);
 HOT174(0x08917980u, func_08917980, Word);
 HOT174(0x089179A8u, func_089179A8, Word);
 HOT174(0x089179D0u, func_089179D0, Word);
@@ -676,7 +704,9 @@ HOT174(0x08A4CE38u, func_08A4CE38, Word);
 HOT174(0x08A4CE60u, func_08A4CE60, Word);
 HOT174(0x08A4CEB4u, func_08A4CEB4, Word);
 HOT174(0x08A65658u, func_08A65658, Word);
+HOT174(0x08A65630u, func_08A65630, Word);
 HOT174(0x08A68B54u, func_08A68B54, Word);
+HOT174(0x08A68B2Cu, func_08A68B2C, Word);
 HOT174(0x08A6C028u, func_08A6C028, Word);
 HOT174(0x08A6C050u, func_08A6C050, Word);
 HOT174(0x08A6C0C0u, func_08A6C0C0, Word);
@@ -712,6 +742,7 @@ HOT174(0x08B2E964u, func_08B2E964, Word);
 HOT174(0x08B33ACCu, func_08B33ACC, Word);
 HOT174(0x08B388D4u, func_08B388D4, Word);
 HOT174(0x08B3F8C0u, func_08B3F8C0, Word);
+HOT174(0x08B3F8E8u, func_08B3F8E8, Word);
 HOT174(0x08B402ACu, func_08B402AC, Word);
 HOT174(0x08B4891Cu, func_08B4891C, Word);
 HOT174(0x08B4A610u, func_08B4A610, Word);

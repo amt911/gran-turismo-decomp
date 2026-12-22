@@ -452,6 +452,29 @@ void func_08AC7820(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
     call(rt, ctx, 0x08B0C808u, {self + 0x438u});
     tail_call(ctx, 0x08B28BE0u, {self + 8u});
 }
+// func_08AC7820 with other constants:
+void func_08AC6604(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    call_f(rt, ctx, 0x08AC4ED4u, {self}, {0.0f});
+    call(rt, ctx, 0x08AC5014u, {self});
+    put(rt, self, 0u);
+    put(rt, self + 4u, 0u);
+    call(rt, ctx, 0x08C3CC54u, {self + 0x25C0u});
+    call(rt, ctx, 0x08AC64FCu, {self + 0x460u});
+    call(rt, ctx, 0x08B28BE0u, {self + 0x30u});
+    tail_call(ctx, 0x08B28DC4u, {self + 8u});
+}
+void func_08AC78E8(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    call_f(rt, ctx, 0x08AC76E8u, {self}, {0.0f});
+    call(rt, ctx, 0x08AC77B0u, {self});
+    put(rt, self, 0u);
+    put(rt, self + 4u, 0u);
+    call(rt, ctx, 0x08AC718Cu, {self + 0x5BCu});
+    call(rt, ctx, 0x08C3CCD0u, {self + 0x578u});
+    call(rt, ctx, 0x08B0C808u, {self + 0x438u});
+    tail_call(ctx, 0x08B28BE0u, {self + 8u});
+}
 
 // 0x08B0DD88 (a0 = object): under 0x08B34888 / 0x08B34B24 on the lock at +4, the flag byte at +0xE8 is replaced by 1
 // and v0 = the previous byte taken with `xori 1` (the "was it off" answer).
@@ -488,3 +511,5 @@ NEW5(0x089B7178u, func_089B7178, Word);
 NEW5(0x089B8C18u, func_089B8C18, Word);
 NEW5(0x08A3AEE8u, func_08A3AEE8, Word);
 NEW5(0x08AC7820u, func_08AC7820, Word);
+NEW5(0x08AC6604u, func_08AC6604, Word);
+NEW5(0x08AC78E8u, func_08AC78E8, Word);

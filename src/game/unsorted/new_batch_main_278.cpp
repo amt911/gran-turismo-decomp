@@ -2009,6 +2009,7 @@ void func_08C34ABC(Runtime &rt, AllegrexContext &ctx) {
 // (f18/f19/f21), halves it and hands both objects the two float arguments 0x088AC66C takes.
 // Only the last comparison's sign survives each step, as in the asm.
 void func_088AC6DC(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     const u32 other = ctx.gpr[5];
     const float height = float_at(rt, self + 0x10u) - float_at(rt, other + 0x10u);
