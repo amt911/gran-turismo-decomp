@@ -360,11 +360,6 @@ void func_088DD144(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, function, {view_now, index, state_one, driver});
 }
 
-// ---- 0x08862438 ----
-void copy_bytes(Runtime &rt, u32 to, u32 from, u32 length) {
-    for (u32 k = 0u; k < length; ++k) put_byte(rt, to + k, byte_at(rt, from + k));
-}
-
 void func_08862438(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 slot = ctx.gpr[5];
@@ -488,124 +483,6 @@ void func_08862438(Runtime &rt, AllegrexContext &ctx) {
     destroy();
 }
 
-// ---- 0x08862C90 ----
-void func_08862C90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 view = self + 0x3F88u;
-    const u32 region = self + 0xD8u;
-    const u32 slot_a = self + 0x3F90u;
-    const u32 group = self + 0xA0u;
-    const u32 list = self + 0x600u;
-    const u32 events = self + 0x5BCu;
-    const u32 pool = self + 0x5CCu;
-
-    call(rt, ctx, 0x08866908u, {self});
-    u32 first = call(rt, ctx, 0x08ABF3CCu, {0x08C9F5ACu, 8u});
-    put(rt, self + 0x90u, first);
-    const u32 handle = self + 0x3F80u;
-    put(rt, frame.at(0x20u), handle);
-    call_slot(rt, ctx, first, 0x0Cu, {first});
-    const u32 second = call(rt, ctx, 0x08ABF3CCu, {0x08C9F5C8u, 8u});
-    put(rt, self + 0x94u, second);
-    call_slot(rt, ctx, second, 0x0Cu, {second});
-    const u32 b = word(rt, self + 0x94u);
-    call_slot(rt, ctx, b, 0x30u, {b, 0u});
-    const u32 a = word(rt, self + 0x90u);
-    call_slot(rt, ctx, a, 0x30u, {a, 0u});
-    const u32 big = call(rt, ctx, kNew, {0x110u});
-    call(rt, ctx, 0x0890BD30u, {big});
-    put(rt, self + 0x98u, big);
-    put_byte(rt, self + 0x9Cu, 0u);
-    put(rt, self + 0x58u, group);
-    const u32 owner = call(rt, ctx, 0x0885DDC8u, {});
-    call(rt, ctx, 0x0892BAA8u, {region, group, owner, 0u});
-    const u32 mode = call(rt, ctx, 0x0892B71Cu, {0u});
-    const u32 font = call(rt, ctx, 0x08B21938u, {mode});
-    put(rt, self + 0x36Cu, font);
-    put(rt, self + 0x5BCu, self);
-    call(rt, ctx, 0x08896CC8u, {events, 0u, 0x088612B8u});
-    call(rt, ctx, 0x08896CC8u, {events, 1u, 0x0885DEE8u});
-    call(rt, ctx, 0x08896CC8u, {events, 2u, 0x0885DEF0u});
-
-    const u32 menu = call(rt, ctx, kNew, {0x788u});
-    call(rt, ctx, 0x088E29DCu, {menu, word(rt, self + 0x90u)});
-    put(rt, self + 0x5ACu, menu);
-    call(rt, ctx, 0x088D9C34u, {menu, 0u, 0x1C38u});
-    const u32 table = call(rt, ctx, kNew, {0x64u});
-    call(rt, ctx, 0x088A31B4u, {table, 4u});
-    put(rt, self + 0x5B0u, table);
-    const u32 scroll = call(rt, ctx, kNew, {0x44u});
-    call(rt, ctx, 0x088982C4u, {scroll});
-    const u32 table_now = word(rt, self + 0x5B0u);
-    put(rt, self + 0x5B4u, scroll);
-    call(rt, ctx, 0x08898664u, {scroll, word(rt, table_now + 0x54u)});
-    call(rt, ctx, 0x088914B4u,
-         {word(rt, frame.at(0x20u)), word(rt, self + 0x5ACu), word(rt, self + 0x5B0u), word(rt, self + 0x5B4u), view, slot_a});
-    call(rt, ctx, 0x0889364Cu, {list});
-    call(rt, ctx, 0x08865F04u,
-         {self + 0x3F58u, region, word(rt, self + 0x5ACu), word(rt, self + 0x5B4u), list});
-    const u32 context = word(rt, self + 0x5ACu);
-    const u32 found = call(rt, ctx, 0x08866174u, {});
-    call(rt, ctx, 0x088DA0ACu, {context, found});
-    call(rt, ctx, 0x088DAEB0u, {word(rt, self + 0x5ACu), word(rt, self + 0x5B0u)});
-    call(rt, ctx, 0x088DAF70u, {word(rt, self + 0x5ACu), word(rt, self + 0x5B4u)});
-    call(rt, ctx, 0x088DA770u, {word(rt, self + 0x5ACu), 0x088627E4u, self});
-    call(rt, ctx, 0x088DA77Cu, {word(rt, self + 0x5ACu), 0x08861528u, self});
-    call(rt, ctx, 0x08896CB8u, {events});
-    call(rt, ctx, 0x08917EE4u, {pool});
-    call(rt, ctx, 0x08917E44u, {pool, region});
-    call(rt, ctx, 0x088D9E60u, {word(rt, self + 0x5ACu), pool});
-
-    const u32 lang = call(rt, ctx, 0x088C53C8u, {frame.at(2u)});
-    const u32 scroll_1 = word(rt, self + 0x5B4u);
-    put(rt, self + 0x5F0u, lang);
-    call(rt, ctx, 0x0889867Cu, {scroll_1, lang});
-    const u32 context_2 = word(rt, self + 0x5ACu);
-    const u32 device = call(rt, ctx, 0x088B1340u, {});
-    call(rt, ctx, 0x088B1350u, {frame.at(1u), device, context_2});
-    const u32 made = ctx.gpr[2];
-    const u32 scroll_2 = word(rt, self + 0x5B4u);
-    put(rt, self + 0x5F4u, made);
-    call(rt, ctx, 0x08898684u, {scroll_2, made});
-    const u32 plugin = call(rt, ctx, 0x088EF7B4u, {frame.at(0u), 4u});
-    put(rt, self + 0x5F8u, plugin);
-    if (plugin != 0u) {
-        const u32 context_3 = word(rt, self + 0x5ACu);
-        const u32 lang_now = word(rt, self + 0x5F0u);
-        const u32 made_now = word(rt, self + 0x5F4u);
-        put(rt, frame.at(0xCu), context_3);
-        put(rt, frame.at(0x10u), lang_now);
-        put(rt, frame.at(0x14u), made_now);
-        const u32 table_3 = word(rt, plugin);
-        const u32 function = word(rt, table_3 + 8u);
-        ctx.gpr[2] = table_3;
-        ctx.gpr[3] = function;
-        call(rt, ctx, function, {plugin, frame.at(0xCu)});
-    }
-    call(rt, ctx, 0x088DB5CCu, {word(rt, self + 0x5ACu), word(rt, self + 0x5F8u)});
-
-    const u32 queue = call(rt, ctx, kNew, {8u});
-    call(rt, ctx, 0x0889DA58u, {queue, 4u});
-    const u32 made_queued = word(rt, self + 0x5F4u);
-    put(rt, self + 0x5FCu, queue);
-    call(rt, ctx, 0x0889D8A0u, {queue, made_queued, 0x088B1550u});
-    const u32 plugin_now = word(rt, self + 0x5F8u);
-    if (plugin_now != 0u) call(rt, ctx, 0x0889D8A0u, {word(rt, self + 0x5FCu), plugin_now, 0x08B8E500u});
-    call(rt, ctx, 0x088A1408u, {word(rt, self + 0x5B0u), 0x0889D738u, word(rt, self + 0x5FCu)});
-    call(rt, ctx, 0x088DAF80u, {word(rt, self + 0x5ACu), self + 0x3FDCu});
-    call(rt, ctx, 0x088DAF78u, {word(rt, self + 0x5ACu), self + 0x3FE4u});
-    call(rt, ctx, 0x088663A0u, {self + 0x401Cu});
-    const u32 context_4 = word(rt, self + 0x5ACu);
-    put(rt, self + 0x45D8u, context_4);
-    put(rt, frame.at(8u), context_4);
-    put(rt, frame.at(4u), 0x08CBF368u);
-    const u32 screen = call(rt, ctx, kNew, {0x38u});
-    call(rt, ctx, 0x0888E7BCu,
-         {screen, word(rt, self + 0x5ACu), pool, view, slot_a, word(rt, frame.at(0x20u)), list});
-    put(rt, self + 0x5B8u, screen);
-}
-
 // ---- 0x08874C04 ----
 void func_08874C04(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -722,107 +599,6 @@ void func_08874C04(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x088FCCCC ----
-constexpr u32 kMethodPair = 0x08C8A4D8u;  // a member function pointer {offset, packed}
-constexpr u32 kOnceGuard = 0x08D761B0u;
-constexpr u32 kOnceObject = 0x08D76448u;
-
-void func_088FCCCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 pair = frame.at(0u);
-    const u32 request = frame.at(8u);
-    const u32 member = self + 0x10u + 0x18u;
-
-    const u32 target = word(rt, member);
-    const u32 object = call(rt, ctx, kNew, {0x548u});
-    call(rt, ctx, 0x088FCA30u, {object, first, second, 1u});
-    put(rt, object, 0x08CC4300u);
-    put(rt, pair, object);
-    const u32 control = call(rt, ctx, kNew, {0x10u});
-    put(rt, control, 0x08CC4370u);
-    put(rt, control + 4u, 1u);
-    put(rt, control + 0xCu, object);
-    put(rt, control + 8u, 1u);
-    put(rt, pair + 4u, control);
-    call(rt, ctx, kLink, {pair + 4u, object, object});
-
-    const u32 old_object = word(rt, target);
-    const u32 new_object = word(rt, pair);
-    put(rt, pair, old_object);
-    put(rt, target, new_object);
-    const u32 new_control = word(rt, pair + 4u);
-    const u32 old_control = word(rt, target + 4u);
-    put(rt, pair + 4u, old_control);
-    put(rt, target + 4u, new_control);
-    release(rt, ctx, word(rt, pair + 4u));
-
-    const u32 holder = word(rt, member);
-    const u32 owner = word(rt, holder);
-    const u32 high_word = word(rt, kMethodPair + 4u);
-    const u32 low_word = word(rt, kMethodPair);
-    put(rt, request + 4u, high_word);
-    const u32 lock_slot = owner + 4u;
-    put(rt, request, low_word);
-    const u32 found_low = call(rt, ctx, 0x08BBC08Cu, {request, high_word, low_word, owner});
-    const u32 found_high = ctx.gpr[3];
-    put(rt, frame.at(0x10u), found_low);
-    put(rt, frame.at(0x14u), found_high);
-    put(rt, frame.at(0x20u), found_low);
-    put(rt, frame.at(0x24u), found_high);
-
-    const u32 entry = word(rt, member);
-    const u32 ref = word(rt, entry + 4u);
-    const u32 data = word(rt, entry);
-    retain(rt, ctx, ref);
-    const u32 mutex = word(rt, lock_slot);
-    const u32 packed = word(rt, frame.at(0x14u));
-    retain(rt, ctx, ref);
-    const u32 offset = word(rt, frame.at(0x10u));
-    call(rt, ctx, kLock, {mutex});
-    if (word(rt, mutex + 0x2Cu) == 0u) {
-        const u32 receiver = data + static_cast<u32>(static_cast<s32>(packed) >> 1);
-        u32 function = offset;
-        if ((packed & 1u) != 0u) function = word(rt, word(rt, receiver) + offset);
-        ctx.gpr[2] = function;
-        call(rt, ctx, function, {receiver});
-    } else {
-        const u32 queue = mutex + 0x34u;
-        retain(rt, ctx, ref);
-        const u32 node = call(rt, ctx, kNew, {0x14u});
-        put(rt, node, 0x08CC4388u);
-        put(rt, node + 4u, data);
-        put(rt, node + 8u, ref);
-        retain(rt, ctx, ref);
-        put(rt, node + 0x10u, packed);
-        put(rt, node + 0xCu, offset);
-        const u32 current = word(rt, queue);
-        if (current != node) {
-            const u32 other = word(rt, queue + 4u);
-            if (other != 0u) {
-                const u32 other_table = word(rt, other);
-                const u32 function = word(rt, other_table);
-                ctx.gpr[3] = other_table;
-                ctx.gpr[2] = function;
-                call(rt, ctx, function, {other, current});
-                put(rt, queue + 4u, 0u);
-                put(rt, queue, 0u);
-            }
-            put(rt, queue, node);
-            const s32 guard = static_cast<std::int8_t>(byte_at(rt, kOnceGuard));
-            if (guard == 0 && call(rt, ctx, 0x08B6441Cu, {kOnceGuard}) != 0u) {
-                put(rt, kOnceObject, 0x08CC43A0u);
-                call(rt, ctx, 0x08B64494u, {kOnceGuard});
-            }
-            put(rt, queue + 4u, kOnceObject);
-        }
-        release(rt, ctx, ref);
-    }
-    call(rt, ctx, kUnlock, {mutex});
-    release(rt, ctx, ref);
-    release(rt, ctx, ref);
-}
 
 // ---- 0x0897BC08 ----
 void func_0897BC08(Runtime &rt, AllegrexContext &ctx) {
@@ -984,7 +760,5 @@ void func_0897BC08(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x088D81C4u, gt::game::walls_e5::func_088D81C4, gt::ReturnKind::Word);
 GT_DECOMP(0x088DD144u, gt::game::walls_e5::func_088DD144, gt::ReturnKind::Word);
 GT_DECOMP(0x08862438u, gt::game::walls_e5::func_08862438, gt::ReturnKind::Word);
-GT_DECOMP(0x08862C90u, gt::game::walls_e5::func_08862C90, gt::ReturnKind::Word);
 GT_DECOMP(0x08874C04u, gt::game::walls_e5::func_08874C04, gt::ReturnKind::Word);
-GT_DECOMP(0x088FCCCCu, gt::game::walls_e5::func_088FCCCC, gt::ReturnKind::Word);
 GT_DECOMP(0x0897BC08u, gt::game::walls_e5::func_0897BC08, gt::ReturnKind::Word);

@@ -1,8 +1,0 @@
-# layout 1
-# 0x08AA15C0: hand-built cases. a0 = output string slot at arena 0x100 (empty, or a shared text).
-08AA15C0 0 1 reg:0=arena:0x100 word:0x100=imm:0x8D74FDC
-08AA15C0 1 1 reg:0=arena:0x100 word:0x200=imm:0x3 word:0x204=imm:0x3 word:0x208=imm:0x1 word:0x20C=imm:0x636261 word:0x100=arena:0x20C
-08AA15C0 2 1 reg:0=arena:0x100 word:0x100=imm:0x8D74FDC reply:0=imm:0x80000001
-08AA15C0 3 1 reg:0=arena:0x100 word:0x100=imm:0x8D74FDC reply:1=imm:0x80000001
-08AA15C0 4 1 reg:0=arena:0x100 word:0x100=imm:0x8D74FDC reply:2=imm:0x80000001
-08AA15C0 5 1 reg:0=arena:0x100 word:0x100=imm:0x8D74FDC reply:3=imm:0x80000001

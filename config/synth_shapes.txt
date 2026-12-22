@@ -4588,29 +4588,22 @@
 0x08C7125C reg:a0=struct:256 field:+0x0=ptr
 0x08B65728 reg:a0=struct:256 field:+0x10=word:0x0 field:+0x64=int:0..8 field:+0x68=word:0x0
 0x08B3EE94 reg:a0=struct:256 field:+0x24=int:0..4 field:+0x28=int:0..4 field:+0x2C=ptr
-0x08AA15C0 reg:a0=struct:16
 0x08906A44 reg:a0=struct:16
 0x0890703C reg:a0=struct:16
 0x089377C4 reg:a0=struct:1024 field:+0x8=int:0..3
 0x089B14F0 reg:a0=struct:512 field:+0x14=ptr global:0x08CF68E8=struct:256
-0x089B7574 reg:a0=struct:512 field:+0x120=ptr field:+0x124=ptr field:+0x12C=ptr
 0x088D81C4 reg:a0=struct:1024
 0x088DD144 reg:a0=struct:512 field:+0xC0=ptr
 0x08862438 reg:a0=struct:1024
-0x08862C90 reg:a0=struct:1024
 0x08874C04 reg:a0=struct:64 field:+0x14=ptr
-0x088FCCCC reg:a0=struct:64 field:+0x28=ptr
 0x0897BC08 reg:a0=struct:512 field:+0x74=ptr field:+0x7C=ptr field:+0x80=int:0..31 field:+0x180=ptr
 0x0881B40C reg:a0=struct:1024
 0x088223A4 reg:a0=struct:16 field:+0x0=ptr
 0x0883976C reg:a0=struct:16
 0x088B0C18 reg:a0=struct:128 field:+0x4=int:0..1 field:+0x38=ptr field:+0x48=ptr
 0x0890E900 reg:a0=struct:16
-0x08961EF0 reg:a0=struct:16
 0x089645C4 reg:a0=struct:16 field:+0x0=ptr
-0x08A1D07C reg:a0=struct:1024 field:+0x0=ptr
 0x08A63C5C reg:a0=struct:128 field:+0x24=ptr field:+0x28=ptr field:+0x38=ptr
 0x088FF228 reg:a0=struct:64 field:+0x0=ptr field:+0x10=word:0x0 field:+0x14=word:0x0
-0x08BEFE30 reg:a0=struct:32
 0x08BB6D50 reg:a0=struct:1024 field:+0xC=ptr
 0x08813284 reg:a0=struct:1024 field:+0x4=ptr

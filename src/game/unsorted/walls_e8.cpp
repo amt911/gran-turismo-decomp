@@ -326,21 +326,8 @@ void func_088FF228(Runtime &rt, AllegrexContext &ctx) {
     (void)call_full(rt, ctx, kMutexUnlock, {lock});
 }
 
-constexpr u32 kLoadVector = 0x0896418Cu;
-
-void func_08BEFE30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_full(rt, ctx, kLoadVector, {self, 0u});
-    const u32 tail = word(rt, 0x10u);
-    put(rt, self + 0x10u, tail);
-    ctx.gpr[2] = self;
-    ctx.gpr[3] = tail;
-}
-
 }  // namespace
 }  // namespace walls_e8
 }  // namespace gt::game
 
 GT_DECOMP(0x088FF228u, gt::game::walls_e8::func_088FF228, gt::ReturnKind::Word);
-GT_DECOMP(0x08BEFE30u, gt::game::walls_e8::func_08BEFE30, gt::ReturnKind::Word);
