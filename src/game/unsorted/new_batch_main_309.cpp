@@ -572,10 +572,10 @@ s32 signed_index(Runtime &rt, u32 address) { return signed_half(rt, address); }
 u32 row_of(Runtime &rt, AllegrexContext &ctx, u32 object, u32 index) {
     return call_slot(rt, ctx, object, 0xC4u, {object, 0u, index});
 }
-// The one-time halfword fill of a record: up to four entries of the name table at `table`, looked up through the object's
-// slot (`0x54` or `0x60`), stored at fields+2, +4, +6 and +8. A null entry or an empty name ends the fill.
+// The one-time halfword fill of a record: up to 18 entries of the name table at `table`, looked up through the object's
+// slot (`0x54` or `0x60`), stored at fields+2, +4, ... +0x24. A null entry or an empty name ends the fill.
 void fill_halfwords(Runtime &rt, AllegrexContext &ctx, u32 object, u32 fields, u32 table, u32 slot) {
-    for (u32 i = 0u; i < 4u; ++i) {
+    for (u32 i = 0u; i < 18u; ++i) {
         const u32 entry = word(rt, table + 4u * i);
         if (entry == 0u) return;
         if (static_cast<std::int8_t>(rt.memory().load8(entry)) == 0) return;
@@ -615,10 +615,11 @@ void func_0888329C(Runtime &rt, AllegrexContext &ctx) {
         const u32 again = self + index * 38u + 0x1710u;
         if (byte_u(rt, again + 0xCu) == 0u) {
             put8(rt, again + 0xCu, 1u);
-            // a1 is still the resource here: the stub func_0886F8DC does not write it.
-            if (static_cast<s32>(call_slot(rt, ctx, object, 0x40u, {object, resource})) > 0) {
+            // a1 is still the table's word +0x44 (the copy loop's last load): the stub func_0886F8DC does not write it.
+            const u32 leftover = word(rt, 0x08C899B4u + 0x44u);
+            if (static_cast<s32>(call_slot(rt, ctx, object, 0x40u, {object, leftover})) > 0) {
                 fill_halfwords(rt, ctx, object, again + 0xCu, frame.at(0xD0u), 0x54u);
-            } else if (static_cast<s32>(call_slot(rt, ctx, object, 0x44u, {object, resource})) > 0) {
+            } else if (static_cast<s32>(call_slot(rt, ctx, object, 0x44u, {object, leftover})) > 0) {
                 fill_halfwords(rt, ctx, object, again + 0xCu, frame.at(0xD0u), 0x60u);
             }
         }

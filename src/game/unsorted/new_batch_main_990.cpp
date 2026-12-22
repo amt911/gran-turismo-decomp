@@ -342,6 +342,9 @@ void func_08875F1C(Runtime &rt, AllegrexContext &ctx) {
                     put(rt, base + 4u, 0u);
                     put(rt, base + 8u, 0u);
                     if (acquired != 0u) release_pair(rt, ctx, acquired);
+                    // Switch the object to its other slot (byte +0x25 is the current slot index).
+                    const u32 switched = word(rt, slot);
+                    rt.memory().store8(switched + 0x25u, static_cast<std::uint8_t>(1u - rt.memory().load8(switched + 0x25u)));
                     call(rt, ctx, 0x088758C0u, {word(rt, slot)});
                     const u32 live = word(rt, entries);
                     ctx.gpr[5] = live + 1u;

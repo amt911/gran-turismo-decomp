@@ -138,7 +138,7 @@ void func_08A9109C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, sp(name + 4u), 0xFFFFFFFFu);
         (void)call_set(rt, ctx, 0x08A76ABCu, {sp(name + 8u), sp(value)});
         const std::uint32_t begin = word(rt, list);
-        const std::uint32_t size = ((word(rt, list + 4u) - begin) >> 2) * 0xAAAAAAABu;
+        const std::uint32_t size = static_cast<std::uint32_t>(signed_of(word(rt, list + 4u) - begin) >> 2) * 0xAAAAAAABu;
         if (count < size) {
             (void)call_set(rt, ctx, 0x08C2C1FCu, {list, begin + count * 12u, word(rt, list + 4u)});
         } else {

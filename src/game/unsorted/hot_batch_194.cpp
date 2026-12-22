@@ -1928,7 +1928,7 @@ void func_08B3A5E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, frame.at(0x38u), G[10]);
         put(rt, frame.at(0x3Cu), G[11]);
         put(rt, frame.at(0u), saved_a1);
-        G[16] = 0x004B0000u;
+        G[16] = 0x08CB0000u;
         G[4] = 0x08CB563Cu;
         G[5] = saved_a1;
         G[6] = 2u;

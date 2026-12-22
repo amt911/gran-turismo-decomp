@@ -58,7 +58,7 @@ void func_08B2E9F8(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = object;
         return;
     }
-    ctx.gpr[2] = 0x00090000u;
+    ctx.gpr[2] = 0x08D70000u;
     rt.memory().store8(0x08D690F4u, 0u);
     call(rt, ctx, 0x08B1B99Cu, {object});
     put(rt, 0x08D690F8u, 0u);

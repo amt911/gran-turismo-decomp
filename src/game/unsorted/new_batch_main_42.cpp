@@ -458,6 +458,7 @@ void func_0894A600(Runtime &rt, AllegrexContext &ctx) {
     float f20v = 0.0f;                                                  // f20
     u32 code = byte_u(rt, state + 0x5F9u);
     float candidate = 0.0f;  // f4
+    const bool free_running = code == 0u;  // this path leaves through 0x0894A9E4, past the final clamp
     if (code == 0u) {
         f20v = static_cast<float>(static_cast<s32>(half_u(rt, lanes + 0x23Eu))) * f32(0x3DD67750u);
         float factor = 0.0f;  // f2
@@ -567,7 +568,9 @@ void func_0894A600(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     // 0x0894A998: a negative candidate stores zero; one past the distance stores the distance
-    if (candidate < 0.0f) {
+    if (free_running) {
+        // already stored above
+    } else if (candidate < 0.0f) {
         put_float(rt, state + 0x590u, 0.0f);
     } else {
         const float bound = static_cast<float>(static_cast<s32>(half_u(rt, lanes + 0x23Cu)) + 0xAu) * f32(0x3DD67750u);
@@ -577,10 +580,10 @@ void func_0894A600(Runtime &rt, AllegrexContext &ctx) {
     const u32 counter = word(rt, self + 8u);
     const u32 vehicle = word(rt, self + 0xCu);
     const float frames = (float_at(rt, counter + 0x590u) * f32(0x42700000u)) / f32(0x40C90FDBu);
-    const float truncated = std::trunc(frames);  // trunc.w.s
-    const s32 rounded = static_cast<s32>(truncated > 2147483647.0f ? 2147483647.0f
-                                         : truncated < -2147483648.0f ? -2147483648.0f
-                                                                      : truncated);
+    // trunc.w.s: toward zero; NaN and too large give 0x7FFFFFFF.
+    const s32 rounded = !(frames < 2147483648.0f) ? 0x7FFFFFFF
+                        : frames < -2147483648.0f ? static_cast<s32>(0x80000000u)
+                                                  : static_cast<s32>(frames);
     const u32 flag = byte_u(rt, vehicle + 0x281u) ^ 4u;
     const s32 lap = static_cast<s32>(half_u(rt, vehicle + 0x23Eu)) - 1;
     const u32 chosen = flag != 0u ? static_cast<u32>(std::max(rounded, lap)) : static_cast<u32>(rounded);

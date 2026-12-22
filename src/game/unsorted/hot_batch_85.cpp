@@ -918,7 +918,7 @@ void func_08AD97D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[8] = index;
     ctx.gpr[6] = 0x43Cu;
     if ((flags & 1u) != 0u) {
-        ctx.gpr[2] = 0x08CD0000u;
+        ctx.gpr[2] = 0x08CE0000u;
         (void)call_keep(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C9085Cu, 0x43Cu, 0x08C90A18u, index});
     }
     ctx.gpr[2] = 0xFFFFFFFFu;

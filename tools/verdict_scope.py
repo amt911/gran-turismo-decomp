@@ -13,6 +13,7 @@ A changed lcs-recomp patch skips only when every file it modifies is renderer/di
          code (headers, host, harness, build, patches), and any of those runs every function as before. User 2026-11-24
          ("y no se pueden acelerar mas las verificaciones"): each scene spent 650-950 s comparing all ~17.5k functions.
 """
+import ast
 import re
 import subprocess
 import sys
@@ -30,6 +31,12 @@ SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fu
         "host/play_backends.cpp", "host/ge_*", "host/frame_dump*", "host/dump_bucket*", "host/tests/*"]
 PATCH_SKIP = ["lcs/host/ge_*", "lcs/host/vulkan/*", "lcs/host/display*", "lcs/host/lcs_*"]
 PATCH = re.compile(r"^tools/patches/lcs-recomp/[^/]+\.patch$")
+# The function list and the reports made from it, a tool that writes sources, and the tools' own tests, which the verdict's pytest runs and nothing imports.
+SKIP += ["config/function_list.txt", "tools/function_list.py", "tools/progress_map.py", "tools/tests/*",
+         "tools/family_clone.py"]
+# tools/progress.py counts functions, but the recompiler and the gate read these names of it (the registrations under src/).
+PROGRESS = "tools/progress.py"
+PROGRESS_NAMES = ("LOAD_BASE", "decompiled_functions", "registered_addresses")
 
 
 def _patch_skips(path, read):
@@ -40,8 +47,39 @@ def _patch_skips(path, read):
     return bool(files) and all(any(fnmatch(f, p) for p in PATCH_SKIP) for f in files)
 
 
-def needs_synthetic(paths, read):
+def _definitions(source, names):
+    """The source text of the top-level definitions of `names` and of everything in the module they use."""
+    nodes = {}
+    for node in ast.parse(source).body:
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+        for name in [t.id for t in targets if isinstance(t, ast.Name)] or [getattr(node, "name", None)]:
+            if name:
+                nodes[name] = node
+    found, todo = {}, list(names)
+    while todo:
+        name = todo.pop()
+        if name in nodes and name not in found:
+            found[name] = ast.get_source_segment(source, nodes[name])
+            todo.extend(n.id for n in ast.walk(nodes[name]) if isinstance(n, ast.Name))
+    return found
+
+
+def _progress_skips(read_head, read_base):
+    """True when tools/progress.py changed only in what neither the recompiler nor the gate reads."""
+    head, base = read_head(PROGRESS), read_base(PROGRESS)
+    if not head or not base:
+        return False
+    try:
+        new, old = _definitions(head, PROGRESS_NAMES), _definitions(base, PROGRESS_NAMES)
+    except SyntaxError:
+        return False
+    return new == old and set(PROGRESS_NAMES) <= set(new)
+
+
+def needs_synthetic(paths, read, read_base=lambda path: None):
     for path in paths:
+        if path == PROGRESS and _progress_skips(read, read_base):
+            continue
         if PATCH.match(path):
             if not _patch_skips(path, read):
                 return True
@@ -51,6 +89,7 @@ def needs_synthetic(paths, read):
 
 
 ONLY_SOURCES = re.compile(r"^src/game/.+\.cpp$")
+ANY_SOURCE = re.compile(r"^src/.+\.cpp$")
 SHAPES = "config/synth_shapes.txt"
 REGISTRATION = re.compile(r"^[A-Z0-9_]+\(0x(0[89][0-9A-Fa-f]{6})", re.M)
 SHAPE_LINE = re.compile(r"^0x(0[89][0-9A-Fa-f]{6})\b")
@@ -58,15 +97,51 @@ NEW_HEADER = re.compile(r"^(include|src)/.+\.(h|hpp)$")
 CORPUS = re.compile(r"^config/synth_corpus/(0[89][0-9A-Fa-f]{6})\.txt$")
 
 
+NEW_FUNCTION = re.compile(r"^void func_(0[89][0-9A-Fa-f]{6})\([^;]*\{")
+
+
+def _without(source, new):
+    """The lines of `source` that are code, without the functions `func_ADDRESS` and the registration rows of the addresses `new`;
+    None when one of those stands where it could change the line before or after it."""
+    out, lines, i = [], source.splitlines(), 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        if (not line.strip() or line.lstrip().startswith("//")) and not line.endswith("\\"):
+            continue
+        function, row = NEW_FUNCTION.match(line), REGISTRATION.match(line)
+        address = int((function or row).group(1), 16) if function or row else None
+        if address not in new:
+            out.append(line)
+            continue
+        if out and not (out[-1].rstrip().endswith(("}", ";", "{")) or (out[-1].startswith("#") and not out[-1].endswith("\\"))):
+            return None
+        if function and line.count("{") != line.count("}"):
+            while i < len(lines) and lines[i] != "}":
+                i += 1
+            i += 1
+    return out
+
+
+def _gained(head, base):
+    """The addresses `head` registers and `base` does not when nothing else changed between them, else None: a function that was there
+    compares what it compared before. (6,799 rows added to 146 shared files listed 18,504 functions, more than one environment
+    string holds.)"""
+    new = {int(a, 16) for a in REGISTRATION.findall(head)} - {int(a, 16) for a in REGISTRATION.findall(base)}
+    left = _without(head, new)
+    return new if new and left is not None and left == _without(base, set()) else None
+
+
 def only_functions(paths, read_head, read_base):
     """The functions the synthetic gate must install for these changed paths, or None for every registered one.
 
     Only when every path the gate can see is a decomp source (src/game/**.cpp) or config/synth_shapes.txt: the
-    registrations of those sources at HEAD plus the addresses of shape lines HEAD has and BASE has not. A deleted source
+    registrations of those sources at HEAD (only the new ones of a source that gained functions and changed nothing else) plus
+    the addresses of shape lines HEAD has and BASE has not. A deleted source
     or an empty result also gives None (the safe side)."""
     found = set()
     for path in paths:
-        if any(fnmatch(path, p) for p in SKIP):
+        if any(fnmatch(path, p) for p in SKIP) or (path == PROGRESS and _progress_skips(read_head, read_base)):
             continue
         if path == SHAPES:
             head, base = read_head(path) or "", read_base(path) or ""
@@ -82,12 +157,11 @@ def only_functions(paths, read_head, read_base):
             continue
         if NEW_HEADER.match(path) and read_base(path) is None and read_head(path) is not None:
             continue  # a header BASE does not have: only the PR's changed sources can include it (PR 721)
-        if not ONLY_SOURCES.match(path):
+        text, base = read_head(path), read_base(path)
+        gained = _gained(text, base) if text and base and ANY_SOURCE.match(path) else None
+        if text is None or (gained is None and not ONLY_SOURCES.match(path)):
             return None
-        text = read_head(path)
-        if text is None:
-            return None
-        found.update(int(a, 16) for a in REGISTRATION.findall(text))
+        found.update(gained if gained is not None else (int(a, 16) for a in REGISTRATION.findall(text)))
     return sorted(found) or None
 
 
@@ -108,7 +182,7 @@ def main(argv):
     only_file = argv[argv.index("--only-file") + 1] if "--only-file" in argv else None
     paths = _changed(base, head)
     read = _reader(head)
-    if not needs_synthetic(paths, read):
+    if not needs_synthetic(paths, read, _reader(base)):
         print("skip")
         return 0
     only = only_functions(paths, read, _reader(base)) if only_file else None

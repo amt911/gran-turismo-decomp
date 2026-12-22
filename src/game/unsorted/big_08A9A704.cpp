@@ -97,8 +97,8 @@ void func_08A9A704(Runtime &rt, AllegrexContext &ctx) {
                 call_set(rt, ctx, kAppendString, {text, temporary});
                 release(rt, ctx, temporary, frame.at(1u));
             }
-            call_set(rt, ctx, kSelf, {text});
-            const u32 length = word(rt, word(rt, text) - 0xCu);
+            const u32 so_far = call_set(rt, ctx, kSelf, {text});
+            const u32 length = word(rt, word(rt, so_far) - 0xCu);
             if (length >= 0x81u) {
                 call_set(rt, ctx, kAppend, {text, kLiteralLong});
                 break;
@@ -109,8 +109,8 @@ void func_08A9A704(Runtime &rt, AllegrexContext &ctx) {
     }
     call_set(rt, ctx, kAppend, {text, kLiteralClose});
     call_set(rt, ctx, kAppend, {text, kLiteralEnd});
-    call_set(rt, ctx, kSelf, {text});
-    call_set(rt, ctx, kAssign, {output, text});
+    const u32 whole = call_set(rt, ctx, kSelf, {text});
+    call_set(rt, ctx, kAssign, {output, whole});
     release(rt, ctx, text, scratch);
     ctx.gpr[2] = output;
 }

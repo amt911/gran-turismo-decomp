@@ -1096,7 +1096,7 @@ void func_089ACEE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
         if (second_y < first_y) min_y = first_y;
         float max_x = second_x + float_at(rt, second + 8u);
         const float first_right = first_x + float_at(rt, first + 8u);
-        if (max_x < first_right) max_x = first_right;
+        if (!(max_x < first_right)) max_x = first_right;
         float max_y = second_y + float_at(rt, second + 0xCu);
         const float first_bottom = first_y + float_at(rt, first + 0xCu);
         if (!(max_y < first_bottom)) max_y = first_bottom;
@@ -1132,8 +1132,8 @@ void func_089ACEE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     if (!(left_edge <= point_x)) return;
     if (!(point_x < right_edge)) return;
     const float point_y = float_at(rt, frame.at(4u));
-    if (top_edge <= point_y) return;
-    if (point_y < bottom_edge) return;
+    if (!(top_edge <= point_y)) return;
+    if (!(point_y < bottom_edge)) return;
     if (object != 0u) call_set(rt, ctx, 0x08A5BA08u, {object});
     const u32 previous = word(rt, self + 0x4Cu);
     put(rt, self + 0x4Cu, object);
@@ -2167,7 +2167,8 @@ void func_08B7B3C0(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     if (buffer == 0u) {
-        const u32 wanted = size != 0u ? size : 0x400u;
+        if (size == 0u) size = 0x400u;  // the asm writes the default into the size itself
+        const u32 wanted = size;
         u32 block = call(rt, ctx, 0x08B35DA0u, {wanted});
         if (block == 0u) {
             block = call(rt, ctx, 0x08B35DA0u, {0x400u});

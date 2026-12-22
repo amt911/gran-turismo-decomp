@@ -1144,7 +1144,7 @@ void func_08AF9FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08AFCC0C(a1, word(entry + 0x14), entry's byte +0x13, bit-0 set ? entry's byte +0x10 : -1); a set selector and every other case spill a1 at sp
 // and run 0x08C44434(object, sp, index, t0, 5, t1, t2, t3).
 void func_08AFA208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], argument1 = ctx.gpr[5], selector = ctx.gpr[6];
+    const u32 object = ctx.gpr[4], argument1 = ctx.gpr[5], selector = ctx.gpr[6] & 0xFFu;
     const u32 index = ctx.gpr[7], extra = ctx.gpr[8];
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x10u}});
@@ -1160,6 +1160,7 @@ void func_08AFA208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
     const u32 byte13 = load8(entry + 0x13u);
+    ctx.gpr[2] = first_bit;  // v0 at both calls below: a callee that leaves it alone returns it
     if (selector == 0u) {
         if (byte13 == 0u) {
             ctx.gpr[2] = first_bit;

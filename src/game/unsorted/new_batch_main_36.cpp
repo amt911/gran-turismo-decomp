@@ -399,8 +399,8 @@ void func_08AEDD28(Runtime &rt, AllegrexContext &ctx) {
     }
     put(rt, frame.at(0x10u), ctx.gpr[5] - 1u);
     u32 limit = word(rt, 0x08D41AD0u + 0x47Cu);
-    for (u32 index = 0u, offset = 0u; index < limit; ++index, offset += 0x60B0u) {
-        const u32 channel = word(rt, word(rt, 0x08D41AD0u + 0x478u) + offset);
+    for (u32 index = 0u, offset = 0u; static_cast<s32>(index) < static_cast<s32>(limit); ++index, offset += 0x60B0u) {
+        const u32 channel = word(rt, 0x08D41AD0u + 0x478u) + offset;  // the array holds the channels themselves
         if (rt.memory().load8(channel + 0x38u) == 0u) {
             limit = word(rt, 0x08D41AD0u + 0x47Cu);
             continue;
@@ -428,9 +428,13 @@ void func_08AEDD28(Runtime &rt, AllegrexContext &ctx) {
         }
         const u32 available = call_set(rt, ctx, 0x08AECFA4u, {channel, 0u});
         u32 filled = 0u;
+        u32 source = table;
+        bool direct = false;
         if (static_cast<s32>(available) >= static_cast<s32>(frames << 2) && word(rt, channel + 0x60A4u) == 0x1000u) {
             const u32 value = call_set(rt, ctx, 0x08AECFD4u, {channel});
             ctx.gpr[16] = value;
+            source = value;  // the channel's own samples are mixed, without resampling
+            direct = true;
         } else {
             if (static_cast<s32>(frames) > 0) {
                 for (;;) {
@@ -447,13 +451,12 @@ void func_08AEDD28(Runtime &rt, AllegrexContext &ctx) {
                     filled += take;
                     const u32 piece = call_set(rt, ctx, 0x08AECFE4u, {channel, byte_offset});
                     call_set(rt, ctx, 0x08B79A88u, {table + byte_offset, piece, take << 2});
-                    if (filled >= frames) break;
+                    if (static_cast<s32>(filled) >= static_cast<s32>(frames)) break;
                 }
             }
-            if (filled < frames) call_set(rt, ctx, 0x08B36018u, {table + (filled << 2), 0u, (frames - filled) << 2});
+            if (static_cast<s32>(filled) < static_cast<s32>(frames)) call_set(rt, ctx, 0x08B36018u, {table + (filled << 2), 0u, (frames - filled) << 2});
         }
-        u32 source = table;
-        if (word(rt, channel + 0x60A4u) != 0x1000u) {
+        if (!direct && word(rt, channel + 0x60A4u) != 0x1000u) {
             const u32 rate = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(channel + 0x60A4u))));
             u32 position = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(channel + 0x60A6u))));
             const u32 step = rate;
@@ -524,6 +527,7 @@ void func_08AEDD28(Runtime &rt, AllegrexContext &ctx) {
         put(rt, frame.at(8u), 0u);
         limit = word(rt, 0x08D41AD0u + 0x47Cu);
     }
+    ctx.gpr[2] = word(rt, frame.at(8u));
 }
 
 // 0x08BD837C (a0 = out, a1 = a {object, counted block} pair, a2 = an argument, t0 = another): out's two words are cleared, and so

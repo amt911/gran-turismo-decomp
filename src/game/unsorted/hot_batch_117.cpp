@@ -1249,7 +1249,7 @@ void func_08946130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         f0 = call_setf(rt, ctx, 0x0895549Cu, {self}, {}).f0;
         f0 = psp_mul(phase_step, f0);
         const float phase = float_at(rt, second_block + 0x724u);
-        const float period = bits_to_float(0x4C969680u);
+        const float period = bits_to_float(0x4C989680u);  // 8e7
         f0 = f0 + phase;
         put_float(rt, second_block + 0x724u, f0);
         if (period <= f0) {
@@ -1578,9 +1578,9 @@ void func_089525EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         if (float_at(rt, s1 + 0x530u) < f1) put_float(rt, s1 + 0x530u, f1);
         if (flag_a == 0u) return;
-        ctx.gpr[2] = byte_u(rt, s1 + 0x5F8u);
-        if (ctx.gpr[2] != 0u) return;
-        ctx.gpr[2] = 1u;
+        const std::uint32_t side = byte_u(rt, s1 + 0x5F8u);
+        ctx.gpr[2] = 1u;  // the delay slot of the branch below
+        if (side != 0u) return;
         put8(rt, s1 + 0x510u, 1u);
     };
     ctx.gpr[2] = byte_u(rt, s4 + 0xDu);

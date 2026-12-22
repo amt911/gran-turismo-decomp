@@ -149,7 +149,7 @@ void func_0886BFC0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     SavedRegisters saved(ctx);
     GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = 0x004A0000u;
+    ctx.gpr[17] = 0x08CA0000u;
     ctx.gpr[16] = self;
     call(rt, ctx, 0x0887D4E4u, {word(rt, self + 4u) + 0x88u});
     const u32 first = call(rt, ctx, 0x0886B9A4u, {self, 0x08C9F6C0u, 0x08C9F6B4u}).v0;
@@ -378,7 +378,7 @@ void func_08AC800C(Runtime &rt, AllegrexContext &ctx) {
     const float f14 = ctx.fpr[14];
     SavedRegisters saved(ctx);
     GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = 0x00020000u;
+    ctx.gpr[19] = 0x08D00000u;
     ctx.gpr[20] = flag;
     ctx.gpr[18] = self;
     ctx.gpr[17] = name;

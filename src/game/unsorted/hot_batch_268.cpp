@@ -179,7 +179,7 @@ void func_088C35F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                         call_here(rt, ctx, 0x08B64494u);
                         ctx.gpr[4] = 0x088C3548u;
                         ctx.gpr[5] = record;
-                        ctx.gpr[6] = 0x000A0000u;
+                        ctx.gpr[6] = 0x08D70000u;
                         ctx.gpr[7] = next_high;
                         tail = true;
                     }

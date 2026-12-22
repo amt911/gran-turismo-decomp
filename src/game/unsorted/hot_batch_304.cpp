@@ -395,14 +395,14 @@ void func_08B0A1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 q = call_set(rt, ctx, 0x08B0980Cu, {arg});
         const u32 found = call_set(rt, ctx, 0x08B08898u, {q});
         if (found != 0u) {
-            call_set(rt, ctx, 0x08B09A04u, {arg});
+            const u32 service = call_set(rt, ctx, 0x08B09A04u, {arg});  // kept in s0 by the next jal's delay slot
             const u32 f2 = word(rt, owner + 0x8u);
             const u32 f3 = word(rt, owner + 0xCu);
             const u32 f1 = word(rt, q);
             const u32 r = call_set(rt, ctx, 0x08B089D4u, {q});
             put(rt, frame.at(0x0u), 0u);
             put(rt, frame.at(0x4u), 0u);
-            call_set(rt, ctx, 0x08B30660u, {r, arg, f2, f3, f1, r, 1u, 1u});
+            call_set(rt, ctx, 0x08B30660u, {service, arg, f2, f3, f1, r, 1u, 1u});
             post = true;
         }
     } else {

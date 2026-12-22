@@ -140,7 +140,7 @@ void func_08AC1FE0(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08857B24 (a0 = this, a1, a2 = byte): base 0x08A76ACC, vtable 0x08CBD238, an 8-byte object built by 0x088A7B3C(a1, a2)
 // at this+0x14, then the 0x08D751E0 one-time init (table 0x08D751E8, 0x08CBF2D8, hook 0x08B64494), this+0x18 = 0x08D751E8.
-// v0 = 0x000A0000 when the flag byte is set, else 0x08B6441C's answer (0 leaves it, non-zero gives 0x08B64494's result).
+// v0 = 0x08D70000 when the flag byte is set, else 0x08B6441C's answer (0 leaves it, non-zero gives 0x08B64494's result).
 
 // 0x088A7A74 (a0 = out pair, a1 = byte): builds the object with 0x08B2B3EC(0x4D8)+0x088A73E4 (vtable 0x08CC2BE8) or
 // 0x08B62344(0x4D8)+0x088A7310, stores it at *out and the 0x08D75F28 one-time table (0x08D75F30, 0x08CC2C00) at out+4,
@@ -468,7 +468,7 @@ void func_08B7AFDC(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x0880B34C (a0 = this): base 0x0896BDF8, vtable 0x08CBA3A0, +0x38 = 0x08CBA5D8, an 0x1C-byte object at this+0xE8 with
 // +0/+4/+8 and four zero words from +0xC, then the 0x08D74FF8 one-time init (table 0x08D75000, 0x08CBCBD0, hook
-// 0x08B64494) at this+0xEC. v0 = 0x000A0000 when the flag is set, else the hook answers.
+// 0x08B64494) at this+0xEC. v0 = 0x08D70000 when the flag is set, else the hook answers.
 void func_0880B34C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
@@ -482,7 +482,7 @@ void func_0880B34C(Runtime &rt, AllegrexContext &ctx) {
     for (u32 i = 0u; i < 4u; ++i) put(rt, allocated + 0xCu + i * 4u, 0u);
     const u32 inner = self + 0xE8u;
     put(rt, inner, allocated);
-    u32 result = 0x000A0000u;
+    u32 result = 0x08D70000u;
     if (rt.memory().load8(0x08D74FF8u) == 0u) {
         result = call(rt, ctx, 0x08B6441Cu, {0x08D74FF8u});
         if (result != 0u) {

@@ -593,8 +593,8 @@ void func_08C23158(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const std::uint32_t temporary = frame.at(4u);
         const std::uint32_t vtable = word(rt, target);
         call_set(rt, ctx, 0x08A76AA0u, {temporary});
-        ctx.gpr[17] = word(rt, vtable + 0x1Cu);
-        call_set(rt, ctx, ctx.gpr[17], {target, a, temporary});
+        const std::uint32_t method = word(rt, vtable + 0x1Cu);
+        call_set(rt, ctx, method, {target, a, temporary});
         call_set(rt, ctx, kDestroy, {temporary});
         call_set(rt, ctx, 0x08A922DCu, {c, a});
     } else {

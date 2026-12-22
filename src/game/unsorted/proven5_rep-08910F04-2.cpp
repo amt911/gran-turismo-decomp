@@ -59,13 +59,13 @@ void dispatch_slot(Runtime &rt, AllegrexContext &ctx, u32 field) {
 
 // Function-local singleton: the object is allocated and initialised, then stored at `self`; a guard byte decides
 // whether the vtable slot is filled (once) and the guard released. `self + 4` receives the slot address.
-// v0 is the last value the asm leaves: 0x000A0000 when the guard is already set, else the guard call's answer.
+// v0 is the last value the asm leaves: 0x08D70000 when the guard is already set, else the guard call's answer.
 void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u32 init, u32 guard, u32 slot,
                        u32 vtable) {
     const u32 obj = call(rt, ctx, 0x08B62344u, {size});
     call(rt, ctx, init, {obj});
     put(rt, self, obj);
-    ctx.gpr[2] = 0x000A0000u;
+    ctx.gpr[2] = 0x08D70000u;
     if (signed_byte(rt, guard) == 0) {
         ctx.gpr[2] = call(rt, ctx, 0x08B6441Cu, {guard});
         if (ctx.gpr[2] != 0u) {
