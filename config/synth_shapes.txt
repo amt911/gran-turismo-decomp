@@ -4589,7 +4589,7 @@
 0x08B65728 reg:a0=struct:256 field:+0x10=word:0x0 field:+0x64=int:0..8 field:+0x68=word:0x0
 0x08B04D98 reg:a0=struct:16
 0x08B05084 reg:a0=struct:16
-0x08B3EE94 reg:a0=struct:256 field:+0x2C=ptr
+0x08B3EE94 reg:a0=struct:256 field:+0x24=int:0..4 field:+0x28=int:0..4 field:+0x2C=ptr
 0x08AA15C0 reg:a0=struct:16
 0x08906A44 reg:a0=struct:16
 0x0890703C reg:a0=struct:16
