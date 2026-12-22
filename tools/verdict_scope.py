@@ -20,16 +20,22 @@ import sys
 from fnmatch import fnmatch
 from pathlib import Path
 
-# config/proven.txt and config/fuzzed.txt: the proof and fuzz lists, read only by tools/progress.py (proven batches ran
-# every function, verdict 1438).
-SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fuzzed.txt", "tools/mod_*",
+# config/proven.txt, config/fuzzed.txt and config/scripted.txt: the proof, fuzz and scripted-import lists, read only by
+# tools/progress.py (proven batches ran every function, verdict 1438).
+SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fuzzed.txt",
+        "config/scripted.txt", "tools/mod_*",
         "tools/mods_together_*", "tools/tests/test_mod*",
-        "tools/tests/test_verdict_scope.py", "tools/verdict_scope.py", "host/mod_*", "host/mini_json*", "host/pad_menu*",
+        "tools/tests/test_verdict_scope.py", "tools/verdict_scope.py",
+        "tools/disasm.py", "tools/call_audit.py",  # reading aids: neither the build nor the gate imports them (tested)
+        # and so are the family cloner, the reader of a function's constants, and the prover (tested the same way)
+        "tools/family_members.py", "tools/equiv/*",
+        "tools/tests/test_disasm.py", "tools/tests/test_call_audit.py", "host/mod_*", "host/mini_json*", "host/pad_menu*",
         "host/play_backends.cpp", "host/ge_*", "host/frame_dump*", "host/dump_bucket*", "host/tests/*"]
 PATCH_SKIP = ["lcs/host/ge_*", "lcs/host/vulkan/*", "lcs/host/display*", "lcs/host/lcs_*"]
 PATCH = re.compile(r"^tools/patches/lcs-recomp/[^/]+\.patch$")
-# The function list and the reports made from it; and the tools' own tests, which the verdict's pytest runs and nothing imports.
-SKIP += ["config/function_list.txt", "tools/function_list.py", "tools/progress_map.py", "tools/tests/*"]
+# The function list and the reports made from it, a tool that writes sources, and the tools' own tests, which the verdict's pytest runs and nothing imports.
+SKIP += ["config/function_list.txt", "tools/function_list.py", "tools/progress_map.py", "tools/tests/*",
+         "tools/family_clone.py"]
 # tools/progress.py counts functions, but the recompiler and the gate read these names of it (the registrations under src/).
 PROGRESS = "tools/progress.py"
 PROGRESS_NAMES = ("LOAD_BASE", "decompiled_functions", "registered_addresses")
@@ -85,6 +91,7 @@ def needs_synthetic(paths, read, read_base=lambda path: None):
 
 
 ONLY_SOURCES = re.compile(r"^src/game/.+\.cpp$")
+ANY_SOURCE = re.compile(r"^src/.+\.cpp$")
 SHAPES = "config/synth_shapes.txt"
 REGISTRATION = re.compile(r"^[A-Z0-9_]+\(0x(0[89][0-9A-Fa-f]{6})", re.M)
 SHAPE_LINE = re.compile(r"^0x(0[89][0-9A-Fa-f]{6})\b")
@@ -92,11 +99,47 @@ NEW_HEADER = re.compile(r"^(include|src)/.+\.(h|hpp)$")
 CORPUS = re.compile(r"^config/synth_corpus/(0[89][0-9A-Fa-f]{6})\.txt$")
 
 
+NEW_FUNCTION = re.compile(r"^void func_(0[89][0-9A-Fa-f]{6})\([^;]*\{")
+
+
+def _without(source, new):
+    """The lines of `source` that are code, without the functions `func_ADDRESS` and the registration rows of the addresses `new`;
+    None when one of those stands where it could change the line before or after it."""
+    out, lines, i = [], source.splitlines(), 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        if (not line.strip() or line.lstrip().startswith("//")) and not line.endswith("\\"):
+            continue
+        function, row = NEW_FUNCTION.match(line), REGISTRATION.match(line)
+        address = int((function or row).group(1), 16) if function or row else None
+        if address not in new:
+            out.append(line)
+            continue
+        if out and not (out[-1].rstrip().endswith(("}", ";", "{")) or (out[-1].startswith("#") and not out[-1].endswith("\\"))):
+            return None
+        if function and line.count("{") != line.count("}"):
+            while i < len(lines) and lines[i] != "}":
+                i += 1
+            i += 1
+    return out
+
+
+def _gained(head, base):
+    """The addresses `head` registers and `base` does not when nothing else changed between them, else None: a function that was there
+    compares what it compared before. (6,799 rows added to 146 shared files listed 18,504 functions, more than one environment
+    string holds.)"""
+    new = {int(a, 16) for a in REGISTRATION.findall(head)} - {int(a, 16) for a in REGISTRATION.findall(base)}
+    left = _without(head, new)
+    return new if new and left is not None and left == _without(base, set()) else None
+
+
 def only_functions(paths, read_head, read_base):
     """The functions the synthetic gate must install for these changed paths, or None for every registered one.
 
     Only when every path the gate can see is a decomp source (src/game/**.cpp) or config/synth_shapes.txt: the
-    registrations of those sources at HEAD plus the addresses of shape lines HEAD has and BASE has not. A deleted source
+    registrations of those sources at HEAD (only the new ones of a source that gained functions and changed nothing else) plus
+    the addresses of shape lines HEAD has and BASE has not. A deleted source
     or an empty result also gives None (the safe side)."""
     found = set()
     for path in paths:
@@ -116,12 +159,11 @@ def only_functions(paths, read_head, read_base):
             continue
         if NEW_HEADER.match(path) and read_base(path) is None and read_head(path) is not None:
             continue  # a header BASE does not have: only the PR's changed sources can include it (PR 721)
-        if not ONLY_SOURCES.match(path):
+        text, base = read_head(path), read_base(path)
+        gained = _gained(text, base) if text and base and ANY_SOURCE.match(path) else None
+        if text is None or (gained is None and not ONLY_SOURCES.match(path)):
             return None
-        text = read_head(path)
-        if text is None:
-            return None
-        found.update(int(a, 16) for a in REGISTRATION.findall(text))
+        found.update(gained if gained is not None else (int(a, 16) for a in REGISTRATION.findall(text)))
     return sorted(found) or None
 
 
