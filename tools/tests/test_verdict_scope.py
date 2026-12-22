@@ -126,3 +126,10 @@ def test_the_fuzz_list_is_not_seen_by_the_synthetic_gate():
     got = only_functions(["src/game/unsorted/new_batch_main_7.cpp", "config/fuzzed.txt"], heads, bases)
     assert got == [0x0880A000, 0x0880A0A0]
     assert not needs_synthetic(["config/fuzzed.txt"], read)
+
+
+def test_the_scripted_list_is_not_seen_by_the_synthetic_gate():
+    """config/scripted.txt, the list of functions verified through scripted imports, is read only by tools/progress.py."""
+    got = only_functions(["src/game/unsorted/new_batch_main_7.cpp", "config/scripted.txt"], heads, bases)
+    assert got == [0x0880A000, 0x0880A0A0]
+    assert not needs_synthetic(["config/scripted.txt"], read)

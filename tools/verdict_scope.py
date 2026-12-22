@@ -19,9 +19,10 @@ import sys
 from fnmatch import fnmatch
 from pathlib import Path
 
-# config/proven.txt and config/fuzzed.txt: the proof and fuzz lists, read only by tools/progress.py (proven batches ran
-# every function, verdict 1438).
-SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fuzzed.txt", "tools/mod_*",
+# config/proven.txt, config/fuzzed.txt and config/scripted.txt: the proof, fuzz and scripted-import lists, read only by
+# tools/progress.py (proven batches ran every function, verdict 1438).
+SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fuzzed.txt",
+        "config/scripted.txt", "tools/mod_*",
         "tools/mods_together_*", "tools/tests/test_mod*",
         "tools/tests/test_verdict_scope.py", "tools/verdict_scope.py", "host/mod_*", "host/mini_json*", "host/pad_menu*",
         "host/play_backends.cpp", "host/ge_*", "host/frame_dump*", "host/dump_bucket*", "host/tests/*"]
