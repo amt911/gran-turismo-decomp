@@ -50,6 +50,15 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
 }
+// A `jal` with the argument registers set as the original sets them before it (a0-a3, t0-t3 in order).
+std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::initializer_list<std::uint32_t> arguments) {
+    unsigned reg = 4u;
+    for (const std::uint32_t argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    call_here(rt, ctx, target);
+    return ctx.gpr[2];
+}
 // The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
 void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
     GuestFrame frame(ctx, bytes);
@@ -760,58 +769,54 @@ void func_08AC2324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(0x20u), ctx.gpr[31]);
     put(rt, frame.at(0x1Cu), ctx.gpr[19]);
     put(rt, frame.at(0x10u), ctx.gpr[16]);
-    ctx.gpr[18] = count;
-    ctx.gpr[17] = stream;
 
-    call_here(rt, ctx, 0x08AC2230u);
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[16] = word(rt, ctx.gpr[17] + 0x10u);
-        ctx.gpr[6] = word(rt, ctx.gpr[17] + 0x24u);
-        if (ctx.gpr[16] == 0u) {
-            const std::uint32_t head = word(rt, ctx.gpr[17] + 0xCu);
-            ctx.gpr[16] = head + load16(head + 4u);
-        }
-        ctx.gpr[19] = 0x454F434Du;
-        ctx.gpr[6] += ctx.gpr[18];
-        put(rt, ctx.gpr[17] + 0x24u, ctx.gpr[6]);
+    if (call_set(rt, ctx, 0x08AC2230u, {stream, count}) == 0u) return;
 
-        for (;;) {
-            if (word(rt, ctx.gpr[16]) == ctx.gpr[19]) break;
-            ctx.gpr[18] = ctx.gpr[6];
-            const std::uint32_t size = load16(ctx.gpr[16] + 4u) << 16;
-            if (static_cast<std::int32_t>(word(rt, ctx.gpr[17] + 0x28u)) < static_cast<std::int32_t>(size)) {
-                ctx.gpr[5] = ctx.gpr[16];
-                ctx.gpr[4] = frame.at(0u);
-                if (static_cast<std::int32_t>(ctx.gpr[6]) < static_cast<std::int32_t>(size)) break;
-                if (word(rt, ctx.gpr[17] + 8u) != 0u) {
-                    call_here(rt, ctx, 0x08AC26A4u);
-                    ctx.gpr[4] = word(rt, ctx.gpr[17] + 8u);
-                    put(rt, ctx.gpr[17] + 0x14u, frame.at(0u));
-                    ctx.gpr[6] = frame.at(0u);
-                    const std::uint32_t vtable = word(rt, ctx.gpr[4]);
-                    ctx.gpr[5] = ctx.gpr[17];
-                    call_here(rt, ctx, word(rt, vtable + 0x1Cu));
-                    put(rt, ctx.gpr[17] + 0x14u, 0u);
-                    ctx.gpr[4] = frame.at(0u);
-                    call_here(rt, ctx, 0x08AC26B4u);
-                    ctx.gpr[6] = word(rt, ctx.gpr[17] + 0x24u);
-                }
+    constexpr std::uint32_t marker = 0x454F434Du;
+    const auto first_chunk = [&]() {
+        const std::uint32_t head = word(rt, stream + 0xCu);
+        ctx.gpr[3] = head;
+        return head + load16(head + 4u);
+    };
+    std::uint32_t chunk = word(rt, stream + 0x10u);
+    std::uint32_t offset = word(rt, stream + 0x24u);
+    if (chunk == 0u) chunk = first_chunk();
+    offset += count;
+    put(rt, stream + 0x24u, offset);
+
+    std::uint32_t magic = 0u;
+    bool overflow = false;
+    while ((magic = word(rt, chunk)) != marker) {
+        const std::uint32_t previous = offset;
+        const std::uint32_t size = load16(chunk + 4u) << 16;
+        const bool below = static_cast<std::int32_t>(word(rt, stream + 0x28u)) < static_cast<std::int32_t>(size);
+        ctx.gpr[3] = below ? 1u : 0u;
+        if (below) {
+            if (static_cast<std::int32_t>(offset) < static_cast<std::int32_t>(size)) {
+                overflow = true;
+                break;
             }
-            if (ctx.gpr[18] == ctx.gpr[6]) {
-                put(rt, ctx.gpr[17] + 0x10u, ctx.gpr[16]);
-                ctx.gpr[16] += load8(ctx.gpr[16] + 6u);
-            } else {
-                const std::uint32_t head = word(rt, ctx.gpr[17] + 0xCu);
-                ctx.gpr[16] = head + load16(head + 4u);
+            if (word(rt, stream + 8u) != 0u) {
+                call_set(rt, ctx, 0x08AC26A4u, {frame.at(0u), chunk});
+                const std::uint32_t listener = word(rt, stream + 8u);
+                put(rt, stream + 0x14u, frame.at(0u));
+                const std::uint32_t vtable = word(rt, listener);
+                ctx.gpr[3] = vtable;
+                call_set(rt, ctx, word(rt, vtable + 0x1Cu), {listener, stream, frame.at(0u)});
+                put(rt, stream + 0x14u, 0u);
+                call_set(rt, ctx, 0x08AC26B4u, {frame.at(0u)});
+                offset = word(rt, stream + 0x24u);
             }
         }
-        put(rt, ctx.gpr[17] + 0x28u, ctx.gpr[6]);
+        if (previous == offset) {
+            put(rt, stream + 0x10u, chunk);
+            chunk += load8(chunk + 6u);
+        } else {
+            chunk = first_chunk();
+        }
     }
-
-    ctx.gpr[19] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
+    put(rt, stream + 0x28u, offset);
+    ctx.gpr[2] = overflow ? 1u : magic;
 }
 
 #undef G

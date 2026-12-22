@@ -773,28 +773,20 @@ void func_08BDD7D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t first = ctx.gpr[4], last = ctx.gpr[5];
     GuestFrame frame(ctx, 0x30u);
     if (first == last) return;
+    // The element's buffer pointer, released when it is set.
+    const auto release = [&](std::uint32_t slot) {
+        const std::uint32_t buffer = word(rt, slot);
+        ctx.gpr[2] = buffer;
+        if (buffer != 0u) (void)call_keep(rt, ctx, 0x08B35254u, {buffer});
+    };
     std::uint32_t cursor = first, field = first + 4u;
     do {
         cursor += 0x1Cu;
-        ctx.gpr[4] = word(rt, field + 0xCu);
-        ctx.gpr[5] = word(rt, field + 0x10u);
-        ctx.gpr[6] = frame.at(1u);
-        (void)call_keep(rt, ctx, 0x08BDD7C8u, {ctx.gpr[4], ctx.gpr[5], frame.at(1u)});
-        ctx.gpr[2] = word(rt, field + 0xCu);
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[4] = ctx.gpr[2];
-            (void)call_keep(rt, ctx, 0x08B35254u, {ctx.gpr[2]});
-        }
-        ctx.gpr[4] = word(rt, field);
-        ctx.gpr[5] = word(rt, field + 4u);
-        ctx.gpr[6] = frame.at(0u);
-        (void)call_keep(rt, ctx, 0x08BDD7B8u, {ctx.gpr[4], ctx.gpr[5], frame.at(0u)});
-        ctx.gpr[2] = word(rt, field);
+        (void)call_keep(rt, ctx, 0x08BDD7C8u, {word(rt, field + 0xCu), word(rt, field + 0x10u), frame.at(1u)});
+        release(field + 0xCu);
+        (void)call_keep(rt, ctx, 0x08BDD7B8u, {word(rt, field), word(rt, field + 4u), frame.at(0u)});
+        release(field);
         field += 0x1Cu;
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[4] = ctx.gpr[2];
-            (void)call_keep(rt, ctx, 0x08B35254u, {ctx.gpr[2]});
-        }
     } while (last != cursor);
 }
 

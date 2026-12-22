@@ -377,32 +377,41 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 // calls get the original a2. The branches on s2 == 0x08B867AC and s3 == 0 only choose between equal values:
 // +0x14 gets s2 and +0x18 gets s3 on every path.
 void func_08C0C8F4(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kAfterLui = 0x08B80000u;  // a2 from the `lui` on
     const u32 self = ctx.gpr[4];
-    const u32 a2_after_lui = 0x08B80000u;
+    const u32 tag = ctx.gpr[5];
+    const u32 pair = ctx.gpr[6];
+    const u32 other_pair = ctx.gpr[7];
     SavedRegisters saved(ctx);
     GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = frame.at(8u);
+    const u32 text = frame.at(8u);
+    const u32 handle = frame.at(4u);
+    const u32 pair_low = word(rt, pair);
+    const u32 pair_high = word(rt, pair + 4u);
+    const u32 other_low = word(rt, other_pair);
+    const u32 other_high = word(rt, other_pair + 4u);
+    ctx.gpr[16] = text;  // the callees see s0-s7
     ctx.gpr[23] = self;
-    ctx.gpr[20] = frame.at(4u);
-    ctx.gpr[18] = word(rt, ctx.gpr[6]);
-    ctx.gpr[19] = word(rt, ctx.gpr[6] + 4u);
-    ctx.gpr[22] = word(rt, ctx.gpr[7]);
-    ctx.gpr[21] = word(rt, ctx.gpr[7] + 4u);
-    call(rt, ctx, 0x08A69B3Cu, {frame.at(8u), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
+    ctx.gpr[20] = handle;
+    ctx.gpr[18] = pair_low;
+    ctx.gpr[19] = pair_high;
+    ctx.gpr[22] = other_low;
+    ctx.gpr[21] = other_high;
+    // a2 / a3 are handed on as each call leaves them
+    call(rt, ctx, 0x08A69B3Cu, {text, tag, pair, other_pair});
     const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u, ctx.gpr[6], ctx.gpr[7]}).v0;
     ctx.gpr[17] = object;
-    call(rt, ctx, 0x08A80214u, {object, frame.at(8u), ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[6] = a2_after_lui;
+    call(rt, ctx, 0x08A80214u, {object, text, ctx.gpr[6], ctx.gpr[7]});
     put(rt, object, 0x08CCFD40u);
-    put(rt, object + 0x14u, ctx.gpr[18]);
-    put(rt, object + 0x18u, ctx.gpr[19]);
-    put(rt, object + 0x1Cu, ctx.gpr[22]);
-    put(rt, object + 0x20u, ctx.gpr[21]);
-    call(rt, ctx, 0x08A69D68u, {frame.at(8u), ctx.gpr[18], ctx.gpr[6], ctx.gpr[7]});
+    put(rt, object + 0x14u, pair_low);
+    put(rt, object + 0x18u, pair_high);
+    put(rt, object + 0x1Cu, other_low);
+    put(rt, object + 0x20u, other_high);
+    call(rt, ctx, 0x08A69D68u, {text, pair_low, kAfterLui, ctx.gpr[7]});
     put(rt, frame.at(0u), object);
-    call(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u), ctx.gpr[6], ctx.gpr[7]});
-    call(rt, ctx, 0x08A7C5C8u, {self, frame.at(4u), ctx.gpr[6], ctx.gpr[7]});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u), frame.at(4u), ctx.gpr[6], ctx.gpr[7]});
+    call(rt, ctx, 0x08A5D414u, {handle, frame.at(0u), ctx.gpr[6], ctx.gpr[7]});
+    call(rt, ctx, 0x08A7C5C8u, {self, handle, ctx.gpr[6], ctx.gpr[7]});
+    call(rt, ctx, 0x08A5B9ECu, {handle, handle, ctx.gpr[6], ctx.gpr[7]});
 }
 
 // --- 0x08C0C414 and 0x08C10A58 ---

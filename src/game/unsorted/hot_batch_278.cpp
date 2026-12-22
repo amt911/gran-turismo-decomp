@@ -118,6 +118,17 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
 }
 
+// A `jal` with a0.. loaded from `arguments` first; v0 / v1 / f0 as the callee left them.
+std::uint32_t call_args(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target,
+                        std::initializer_list<std::uint32_t> arguments) {
+    unsigned reg = 4u;
+    for (const std::uint32_t argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    call_here(rt, ctx, target);
+    return ctx.gpr[2];
+}
+
 } // namespace
 
 #define G ctx.gpr
@@ -259,70 +270,49 @@ void func_08B43A38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // Otherwise: the object's pending bytes (+0x10 to +0x0, the rest through its +0x24 write callback with a0 = +0x1C) are written; when the
 // callback stops short the object's flags get 0x40 and -1 is returned, else 0. The return value is v1 as the asm leaves it.
 void func_08B7807C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
+    const u32 object = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x10u);
         SavedRegisters saved(rt, ctx, frame, {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}});
-        put(rt, frame.at(0xCu), G[31]);
-        const u32 object = G[4];
-        G[17] = object;
-        if (object == 0u) {
-            G[4] = word(rt, 0x08CE0E60u);
-            G[5] = 0x08B7807Cu;
-            tail = true;
-        } else {
-            call_here(rt, ctx, 0x08B796C4u);
-            G[3] = word(rt, G[2] + 0x38u);
-            if (G[3] == 0u) {
-                call_here(rt, ctx, 0x08B796C4u);
-                G[4] = G[2];
-                call_here(rt, ctx, 0x08B78430u);
+        put(rt, frame.at(0xCu), ctx.gpr[31]);
+        ctx.gpr[17] = object;  // the callees see s1 and s2
+        if (object != 0u) {
+            u32 state = call_args(rt, ctx, 0x08B796C4u, {object});
+            if (word(rt, state + 0x38u) == 0u) {
+                state = call_args(rt, ctx, 0x08B796C4u, {});
+                call_args(rt, ctx, 0x08B78430u, {state});
             }
-            G[3] = sext(load16(object + 0xCu), 16);
-            G[2] = G[3] & 8u;
-            if (G[2] == 0u) {
-                G[3] = 0u;
-            } else {
-                G[18] = word(rt, object + 0x10u);
-                G[3] &= 3u;
-                if (G[18] == 0u) {
-                    G[3] = 0u;
-                } else {
-                    G[2] = word(rt, object);
-                    put(rt, object, G[18]);
-                    u32 remaining = G[2] - G[18];
-                    G[2] = 0u;
-                    if (G[3] == 0u) G[2] = word(rt, object + 0x14u);
-                    put(rt, object + 8u, G[2]);
-                    bool failed = false;
-                    for (;;) {
-                        if (static_cast<s32>(remaining) <= 0) break;
-                        G[5] = G[18];
-                        G[2] = word(rt, object + 0x24u);
-                        G[4] = word(rt, object + 0x1Cu);
-                        G[6] = remaining;
-                        call_here(rt, ctx, G[2]);
-                        remaining -= G[2];
-                        G[18] += G[2];
-                        if (static_cast<s32>(G[2]) <= 0) {
-                            failed = true;
+            const u32 flags = sext(load16(object + 0xCu), 16);
+            u32 status = 0u;
+            if ((flags & 8u) != 0u) {
+                const u32 pending_base = word(rt, object + 0x10u);
+                ctx.gpr[18] = pending_base;
+                if (pending_base != 0u) {
+                    u32 data = pending_base;
+                    u32 remaining = word(rt, object) - data;
+                    put(rt, object, data);
+                    put(rt, object + 8u, (flags & 3u) == 0u ? word(rt, object + 0x14u) : 0u);
+                    while (static_cast<s32>(remaining) > 0) {
+                        const u32 writer = word(rt, object + 0x24u);
+                        ctx.gpr[2] = writer;
+                        const u32 written = call_args(rt, ctx, writer, {word(rt, object + 0x1Cu), data, remaining});
+                        remaining -= written;
+                        data += written;
+                        ctx.gpr[18] = data;
+                        if (static_cast<s32>(written) <= 0) {
+                            store16(object + 0xCu, load16(object + 0xCu) | 0x40u);
+                            status = 0xFFFFFFFFu;
                             break;
                         }
                     }
-                    if (failed) {
-                        G[2] = load16(object + 0xCu);
-                        G[3] = 0xFFFFFFFFu;
-                        G[2] |= 0x40u;
-                        store16(object + 0xCu, G[2]);
-                    } else {
-                        G[3] = 0u;
-                    }
                 }
             }
-            G[2] = G[3];
+            ctx.gpr[2] = status;
+            ctx.gpr[3] = status;
+            return;
         }
     }
-    if (tail) jump(ctx, 0x08B794F4u);
+    tail_call(ctx, 0x08B794F4u, {word(rt, 0x08CE0E60u), 0x08B7807Cu});
 }
 // 0x08806628 (a0 = the object, a1 = a second argument, a2 = a count, a3 = a pointer to a pointer): does nothing for a count <= 0;
 // otherwise it calls the object at *a3 through its +0x3C virtual, runs 0x08A57854 on the answer, looks up the record in the
@@ -379,58 +369,53 @@ void func_0885046C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_0887C3AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     SavedRegisters saved(rt, ctx, frame, {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}, {19, 0xCu}, {20, 0x10u}});
-    put(rt, frame.at(0x14u), G[31]);
-    const u32 object = G[4];
-    G[18] = object;
+    put(rt, frame.at(0x14u), ctx.gpr[31]);
+    const u32 object = ctx.gpr[4];
+    ctx.gpr[18] = object;  // the callees see s2
+    // `lw v1, offset(table); jalr v1` / `lw v0, offset(table); jalr v0`: the table and the target are what the callee finds in v0 and v1.
+    auto method = [&](u32 target_object, u32 offset, bool target_in_v1, std::initializer_list<u32> arguments) {
+        const u32 table = word(rt, target_object);
+        const u32 target = word(rt, table + offset);
+        ctx.gpr[2] = target_in_v1 ? table : target;
+        ctx.gpr[3] = target_in_v1 ? target : table;
+        return call_args(rt, ctx, target, arguments);
+    };
     if (static_cast<s32>(sext(load16(object + 0x364u), 16)) > 0) {
         u32 done = 0u;
         u32 entry = object + 0xCu;
-        do {
-            G[4] = word(rt, object);
-            G[5] = entry;
+        bool more = true;
+        while (more) {
+            const u32 owner = word(rt, object);
+            method(owner, 0x20u, true, {owner, entry});
             ++done;
-            G[2] = word(rt, G[4]);
-            G[3] = word(rt, G[2] + 0x20u);
             entry += 0xCu;
-            call_here(rt, ctx, G[3]);
-            G[2] = sext(load16(object + 0x364u), 16);
-            G[2] = static_cast<s32>(done) < static_cast<s32>(G[2]) ? 1u : 0u;
-        } while (G[2] != 0u);
+            more = static_cast<s32>(done) < static_cast<s32>(sext(load16(object + 0x364u), 16));
+            ctx.gpr[2] = more ? 1u : 0u;
+        }
     }
-    G[2] = sext(load16(object + 0x366u), 16);
+    const u32 span_count = sext(load16(object + 0x366u), 16);
+    ctx.gpr[2] = span_count;
     store16(object + 0x364u, 0u);
-    if (static_cast<s32>(G[2]) > 0) {
+    if (static_cast<s32>(span_count) > 0) {
         u32 cursor = object;
-        u32 spans = object + 0x12Cu;
-        u32 calls = 0u;
-        do {
-            G[4] = word(rt, cursor + 0x128u);
-            G[3] = word(rt, G[4]);
-            G[2] = word(rt, G[3] + 0x10u);
-            ++calls;
-            call_here(rt, ctx, G[2]);
-            const u32 result = G[2];
-            G[4] = word(rt, cursor + 0x128u);
-            G[3] = word(rt, G[4]);
-            G[2] = word(rt, G[3] + 0x14u);
-            G[5] = word(rt, cursor + 0x124u);
-            call_here(rt, ctx, G[2]);
-            G[4] = word(rt, object);
-            G[5] = word(rt, cursor + 0x128u);
-            G[6] = spans;
-            G[3] = word(rt, G[4]);
-            G[2] = word(rt, G[3] + 0x24u);
-            spans += 0xCu;
-            call_here(rt, ctx, G[2]);
-            G[4] = word(rt, cursor + 0x128u);
-            G[5] = result;
-            G[2] = word(rt, G[4]);
-            G[3] = word(rt, G[2] + 0x14u);
+        u32 span = object + 0x12Cu;
+        u32 done = 0u;
+        bool more = true;
+        while (more) {
+            const u32 first = word(rt, cursor + 0x128u);
+            const u32 result = method(first, 0x10u, false, {first});
+            ++done;
+            const u32 second = word(rt, cursor + 0x128u);
+            method(second, 0x14u, false, {second, word(rt, cursor + 0x124u)});
+            const u32 owner = word(rt, object);
+            method(owner, 0x24u, false, {owner, word(rt, cursor + 0x128u), span});
+            span += 0xCu;
+            const u32 third = word(rt, cursor + 0x128u);
+            method(third, 0x14u, true, {third, result});
             cursor += 0xCu;
-            call_here(rt, ctx, G[3]);
-            G[2] = sext(load16(object + 0x366u), 16);
-            G[2] = static_cast<s32>(calls) < static_cast<s32>(G[2]) ? 1u : 0u;
-        } while (G[2] != 0u);
+            more = static_cast<s32>(done) < static_cast<s32>(sext(load16(object + 0x366u), 16));
+            ctx.gpr[2] = more ? 1u : 0u;
+        }
     }
     store16(object + 0x366u, 0u);
 }

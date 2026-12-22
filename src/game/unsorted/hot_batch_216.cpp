@@ -1911,48 +1911,38 @@ void func_08B34270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // end. Returns a2 when it runs out, or the handler's negative answer.
 void func_08B3E1A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
-    const u32 total = ctx.gpr[6];
     u32 running = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[2] = total;
-        if (total != 0u) {
-            u32 remaining = total;
-            ctx.gpr[7] = word(rt, self + 0x28u);
-            for (;;) {
-                ctx.gpr[3] = word(rt, self + 0x24u) - ctx.gpr[7];
-                ctx.gpr[2] = static_cast<s32>(ctx.gpr[3]) < static_cast<s32>(remaining) ? 1u : 0u;
-                u32 amount = remaining;
-                if (ctx.gpr[2] != 0u) {
-                    amount = ctx.gpr[3];
-                    remaining -= ctx.gpr[3];
-                } else {
-                    remaining = 0u;
-                }
-                ctx.gpr[4] = word(rt, self + 0x20u) + ctx.gpr[7];
-                ctx.gpr[5] = running;
-                ctx.gpr[6] = amount;
-                call_here(rt, ctx, 0x08B79A88u);
-                ctx.gpr[3] = word(rt, self + 0x28u);
-                ctx.gpr[2] = word(rt, self + 0x24u);
-                running += amount;
-                ctx.gpr[3] += amount;
-                ctx.gpr[4] = self;
-                put(rt, self + 0x28u, ctx.gpr[3]);
-                if (ctx.gpr[3] == ctx.gpr[2]) {
-                    ctx.gpr[3] = word(rt, self);
-                    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x14u);
-                    call_here(rt, ctx, ctx.gpr[2]);
-                    if (static_cast<s32>(ctx.gpr[2]) < 0) break;
-                }
-                if (remaining == 0u) {
-                    ctx.gpr[2] = total;
-                    break;
-                }
-                ctx.gpr[7] = word(rt, self + 0x28u);
-            }
+    const u32 total = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[2] = total;
+    if (total == 0u) return;
+    u32 remaining = total;
+    for (;;) {
+        const u32 offset = word(rt, self + 0x28u);
+        const u32 room = word(rt, self + 0x24u) - offset;
+        u32 amount = remaining;
+        if (static_cast<s32>(room) < static_cast<s32>(remaining)) {
+            amount = room;
+            remaining -= room;
+        } else {
+            remaining = 0u;
         }
+        call_set(rt, ctx, 0x08B79A88u, {word(rt, self + 0x20u) + offset, running, amount, offset});
+        const u32 advanced = word(rt, self + 0x28u) + amount;
+        const u32 length = word(rt, self + 0x24u);
+        running += amount;
+        ctx.gpr[2] = length;
+        ctx.gpr[3] = advanced;
+        ctx.gpr[4] = self;
+        put(rt, self + 0x28u, advanced);
+        if (advanced == length) {
+            const u32 vtable = word(rt, self);
+            ctx.gpr[3] = vtable;
+            if (static_cast<s32>(call_indirect(rt, ctx, word(rt, vtable + 0x14u), {self})) < 0) return;
+        }
+        if (remaining == 0u) break;
     }
+    ctx.gpr[2] = total;
 }
 // Finds a flag: a non-zero byte at self + 0x20 (index 0), else the first non-zero byte at self + 0x21.. within the count at +0x24
 // (index = its position). Then walks the chain at self[index], calling 0x08B3F9E0 with the key (a1) on each node's record at +0x12

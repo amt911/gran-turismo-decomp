@@ -41,18 +41,20 @@ void func_08B4E630(Runtime &rt, AllegrexContext &ctx) {
 
 // Five floats (f12..f16): f16 scales the colour (f12, f13, f14, f15) in the VFPU, then 0x08B57DF4 packs it.
 void func_08B57E10(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[2] = std::bit_cast<u32>(ctx.fpr[12]);
-    ctx.gpr[3] = std::bit_cast<u32>(ctx.fpr[13]);
-    ctx.gpr[6] = std::bit_cast<u32>(ctx.fpr[16]);
-    ctx.gpr[4] = std::bit_cast<u32>(ctx.fpr[14]);
-    ctx.gpr[5] = std::bit_cast<u32>(ctx.fpr[15]);
-    gt::vfpu::move_to(ctx, ctx.gpr[6], 0x00u);
-    gt::vfpu::move_to(ctx, ctx.gpr[2], 0x01u);
-    gt::vfpu::move_to(ctx, ctx.gpr[3], 0x21u);
-    gt::vfpu::move_to(ctx, ctx.gpr[4], 0x41u);
-    gt::vfpu::move_to(ctx, ctx.gpr[5], 0x61u);
+    const u32 first = std::bit_cast<u32>(ctx.fpr[12]);
+    const u32 second = std::bit_cast<u32>(ctx.fpr[13]);
+    const u32 third = std::bit_cast<u32>(ctx.fpr[14]);
+    const u32 fourth = std::bit_cast<u32>(ctx.fpr[15]);
+    const u32 factor = std::bit_cast<u32>(ctx.fpr[16]);
+    ctx.gpr[2] = first;
+    ctx.gpr[3] = second;
+    gt::vfpu::move_to(ctx, factor, 0x00u);
+    gt::vfpu::move_to(ctx, first, 0x01u);
+    gt::vfpu::move_to(ctx, second, 0x21u);
+    gt::vfpu::move_to(ctx, third, 0x41u);
+    gt::vfpu::move_to(ctx, fourth, 0x61u);
     gt::vfpu::scale(ctx, 0x00u, 0x01u, 0x00u, 4u);
-    tail_call(ctx, 0x08B57DF4u, {});
+    tail_call(ctx, 0x08B57DF4u, {third, fourth, factor});
 }
 
 // Loads the vector at 0x08CB6A40 and tail calls 0x08B54104 with the state block's words +0xFE0 / +0xFE4 and the

@@ -180,6 +180,54 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
 }
 
+// 0x08A8A888 and 0x08A82AF0: 0x08A76ACC with the caller's a0-a3, then the vtable word and the caller's a2 / a3 at +0x18 / +0x1C.
+void construct_with_two_words(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 vtable) {
+    const u32 object = ctx.gpr[4];
+    const u32 first = ctx.gpr[6];
+    const u32 second = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
+    ctx.gpr[18] = object;  // the callee sees s0-s2
+    ctx.gpr[17] = second;
+    ctx.gpr[16] = first;
+    call_set(rt, ctx, 0x08A76ACCu, {object, ctx.gpr[5], first, second});
+    put(rt, object + 0x18u, first);
+    put(rt, object + 0x1Cu, second);
+    put(rt, object, vtable);
+    ctx.gpr[2] = vtable;
+}
+
+// 0x08BC30C4 and 0x08BC3074: an 8-byte block with `vtable` in its first word, its part at +4 made from the caller's a0 + 4 by `copy`.
+void clone_into_new_block(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 vtable, u32 copy) {
+    const u32 source = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+    ctx.gpr[17] = source;  // the callees see s0 and s1
+    const u32 block = call_set(rt, ctx, 0x08B62344u, {8u});
+    ctx.gpr[16] = block;
+    put(rt, block, vtable);
+    ctx.gpr[2] = vtable;
+    call_set(rt, ctx, copy, {block + 4u, source + 4u});
+    ctx.gpr[2] = block;
+}
+
+// 0x08C545EC and 0x08C5457C: the destructor of an object with parts at +0x24 and +0x1C (the last one by a tail call).
+void destroy_two_parts(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+        ctx.gpr[17] = self;  // the callees see s1
+        put(rt, self, 0x08CDC298u);
+        ctx.gpr[2] = 0x08CDC298u;
+        call_set(rt, ctx, 0x08C78130u, {self});
+        call_set(rt, ctx, 0x08B61708u, {self + 0x24u});
+        put(rt, self, 0x08CDBDF0u);
+        ctx.gpr[2] = 0x08CDBDF0u;
+    }
+    tail_call(ctx, 0x08B5D34Cu, {self + 0x1Cu});
+}
+
 } // namespace
 
 #define G ctx.gpr
@@ -1307,31 +1355,11 @@ void func_08A6B590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Calls 0x08A76ACC with the caller's a0-a3 (the object is a0); then the object gets the vtable 0x08CBBD00 and the words a2 (+0x18) and a3 (+0x1C).
 void func_08A82AF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
-    ctx.gpr[18] = object;
-    ctx.gpr[17] = ctx.gpr[7];
-    ctx.gpr[16] = ctx.gpr[6];
-    call_here(rt, ctx, 0x08A76ACCu);
-    ctx.gpr[2] = 0x08CBBD00u;
-    put(rt, ctx.gpr[18] + 0x18u, ctx.gpr[16]);
-    put(rt, ctx.gpr[18] + 0x1Cu, ctx.gpr[17]);
-    put(rt, ctx.gpr[18], ctx.gpr[2]);
+    construct_with_two_words(rt, ctx, 0x08CBBD00u);
 }
 // Calls 0x08A76ACC with the caller's a0-a3 (the object is a0); then the object gets the vtable 0x08CD3300 and the words a2 (+0x18) and a3 (+0x1C).
 void func_08A8A888(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
-    ctx.gpr[18] = object;
-    ctx.gpr[17] = ctx.gpr[7];
-    ctx.gpr[16] = ctx.gpr[6];
-    call_here(rt, ctx, 0x08A76ACCu);
-    ctx.gpr[2] = 0x08CD3300u;
-    put(rt, ctx.gpr[18] + 0x18u, ctx.gpr[16]);
-    put(rt, ctx.gpr[18] + 0x1Cu, ctx.gpr[17]);
-    put(rt, ctx.gpr[18], ctx.gpr[2]);
+    construct_with_two_words(rt, ctx, 0x08CD3300u);
 }
 // Calls 0x08A97A6C(frame, 1 when the words at +0x18 and +0x1C are both 0, else 0); then 0x08A5BAD8(a1, the frame word)
 // unless a1 is the frame's address, and 0x08A5B9EC(frame).
@@ -2255,33 +2283,11 @@ void func_08BDC080(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Makes an 8-byte block (0x08B62344), sets its first word to 0x08CC4F50 and initialises its part at +4 with 0x08C7464C,
 // with a1 = the caller's a0 + 4. Returns the block.
 void func_08BC30C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[17] = ctx.gpr[4];
-    ctx.gpr[4] = 8u;
-    call_here(rt, ctx, 0x08B62344u);
-    ctx.gpr[16] = ctx.gpr[2];
-    ctx.gpr[2] = 0x08CC4F50u;
-    put(rt, ctx.gpr[16], ctx.gpr[2]);
-    ctx.gpr[5] = ctx.gpr[17] + 4u;
-    ctx.gpr[4] = ctx.gpr[16] + 4u;
-    call_here(rt, ctx, 0x08C7464Cu);
-    ctx.gpr[2] = ctx.gpr[16];
+    clone_into_new_block(rt, ctx, 0x08CC4F50u, 0x08C7464Cu);
 }
 // func_08BC30C4 with other constants:
 void func_08BC3074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[17] = ctx.gpr[4];
-    ctx.gpr[4] = 8u;
-    call_here(rt, ctx, 0x08B62344u);
-    ctx.gpr[16] = ctx.gpr[2];
-    ctx.gpr[2] = 0x08CC4F08u;
-    put(rt, ctx.gpr[16], ctx.gpr[2]);
-    ctx.gpr[5] = ctx.gpr[17] + 4u;
-    ctx.gpr[4] = ctx.gpr[16] + 4u;
-    call_here(rt, ctx, 0x08B9432Cu);
-    ctx.gpr[2] = ctx.gpr[16];
+    clone_into_new_block(rt, ctx, 0x08CC4F08u, 0x08B9432Cu);
 }
 // Allocates 0xC bytes (0x08AF1060). When that gives a block: word +0 = 0x08CC54C8, +4 = the caller's a0, +8 = the word at the caller's a1. Returns the block.
 void func_08BD2EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2406,22 +2412,19 @@ void func_08C30ED8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Sets the object at a0 to vtable 0x08CD4108 and its part at +0xC with 0x08C00860 (a1 = the word at +8 of that part),
 // calls 0x08A5B9EC on its +8 part, sets the vtable to 0x08CD1F30 and tail-calls 0x08A5B9EC on its +4 part.
 void func_08C2815C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x10u);
         SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+        ctx.gpr[16] = self;  // the callees see s0
+        put(rt, self, 0x08CD4108u);
         ctx.gpr[2] = 0x08CD4108u;
-        ctx.gpr[16] = ctx.gpr[4];
-        ctx.gpr[4] += 0xCu;
-        put(rt, ctx.gpr[16], ctx.gpr[2]);
-        ctx.gpr[5] = word(rt, ctx.gpr[4] + 8u);
-        call_here(rt, ctx, 0x08C00860u);
-        ctx.gpr[4] = ctx.gpr[16] + 8u;
-        call_here(rt, ctx, 0x08A5B9ECu);
+        call_set(rt, ctx, 0x08C00860u, {self + 0xCu, word(rt, self + 0x14u)});
+        call_set(rt, ctx, 0x08A5B9ECu, {self + 8u});
+        put(rt, self, 0x08CD1F30u);
         ctx.gpr[2] = 0x08CD1F30u;
-        put(rt, ctx.gpr[16], ctx.gpr[2]);
-        ctx.gpr[4] = ctx.gpr[16] + 4u;
     }
-    tail_call(ctx, 0x08A5B9ECu, {});
+    tail_call(ctx, 0x08A5B9ECu, {self + 4u});
 }
 // Leaf, no frame. Rounds the word at +4 of the struct at a0 up to 128 bytes and the word at +0xC the same way. Adds a1 (signed)
 // times the rounded +0xC to the rounded +4 in the 64-bit hi:lo accumulator. Returns the low word when it is below the sum of the
@@ -2461,38 +2464,12 @@ void func_08C50744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Sets the object at a0 to vtable 0x08CDC298, calls 0x08C78130 on it and 0x08B61708 on its +0x24 part, then sets the vtable to
 // 0x08CDBDF0 and tail-calls 0x08B5D34C on its +0x1C part.
 void func_08C5457C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        ctx.gpr[2] = 0x08CDC298u;
-        ctx.gpr[17] = ctx.gpr[4];
-        put(rt, ctx.gpr[4], ctx.gpr[2]);
-        call_here(rt, ctx, 0x08C78130u);
-        ctx.gpr[4] = ctx.gpr[17] + 0x24u;
-        call_here(rt, ctx, 0x08B61708u);
-        ctx.gpr[2] = 0x08CDBDF0u;
-        put(rt, ctx.gpr[17], ctx.gpr[2]);
-        ctx.gpr[4] = ctx.gpr[17] + 0x1Cu;
-    }
-    tail_call(ctx, 0x08B5D34Cu, {});
+    destroy_two_parts(rt, ctx);
 }
 // Sets the object at a0 to vtable 0x08CDC298, calls 0x08C78130 on it and 0x08B61708 on its +0x24 part, then sets the vtable to
 // 0x08CDBDF0 and tail-calls 0x08B5D34C on its +0x1C part (same as func_08C5457C).
 void func_08C545EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        ctx.gpr[2] = 0x08CDC298u;
-        ctx.gpr[17] = ctx.gpr[4];
-        put(rt, ctx.gpr[4], ctx.gpr[2]);
-        call_here(rt, ctx, 0x08C78130u);
-        ctx.gpr[4] = ctx.gpr[17] + 0x24u;
-        call_here(rt, ctx, 0x08B61708u);
-        ctx.gpr[2] = 0x08CDBDF0u;
-        put(rt, ctx.gpr[17], ctx.gpr[2]);
-        ctx.gpr[4] = ctx.gpr[17] + 0x1Cu;
-    }
-    tail_call(ctx, 0x08B5D34Cu, {});
+    destroy_two_parts(rt, ctx);
 }
 // Calls 0x08C5F3E4 with a0 = a3, a1 = a1's low byte sign-extended, a2 = a4, a3 = a5, t0 = a2, t1 = the word at t2 and t2 = 1.
 // Then stores a2 at the address that t2 held on entry.

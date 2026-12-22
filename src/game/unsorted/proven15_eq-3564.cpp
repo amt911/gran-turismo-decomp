@@ -85,10 +85,8 @@ void for_each_node(Runtime &rt, AllegrexContext &ctx, u32 head, u32 high, u32 sl
     Saved saved(ctx);
     GuestFrame frame(ctx, 0x10u);
     ctx.gpr[2] = high;
-    ctx.gpr[16] = word(rt, head);
-    while (ctx.gpr[16] != 0u) {
-        call_virtual(rt, ctx, word(rt, ctx.gpr[16] + 4u), slot);
-        ctx.gpr[16] = word(rt, ctx.gpr[16]);
+    for (u32 node = word(rt, head); node != 0u; node = word(rt, node)) {
+        call_virtual(rt, ctx, word(rt, node + 4u), slot);
     }
 }
 

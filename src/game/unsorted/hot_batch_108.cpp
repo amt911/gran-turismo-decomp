@@ -196,10 +196,9 @@ void func_088BBDB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t s = word(rt, self + 0x24u);
     const std::uint32_t f = frame.at(0u);
     (void)call_set(rt, ctx, 0x088C50B8u, {f, word(rt, self + 0x1Cu), byte_u(rt, s + 0x10u)});
-    ctx.gpr[5] = byte_u(rt, s + 0x11u);
-    ctx.gpr[2] = word(rt, f) ^ ctx.gpr[5];
-    if (ctx.gpr[2] == 0u) ctx.gpr[5] = 0u;
-    const std::uint32_t result = call_set(rt, ctx, 0x088C5324u, {f, ctx.gpr[5]});
+    std::uint32_t choice = byte_u(rt, s + 0x11u);
+    if (word(rt, f) == choice) choice = 0u;
+    const std::uint32_t result = call_set(rt, ctx, 0x088C5324u, {f, choice});
     (void)call_set(rt, ctx, 0x088C50C4u, {f, result});
 }
 
@@ -237,10 +236,10 @@ void func_08AF9500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
     const std::uint32_t index = call_set(rt, ctx, 0x08AF94CCu, {self});
-    ctx.gpr[4] = (index << 6) - (index << 4);
-    ctx.gpr[3] = 0u;
-    if (static_cast<std::int32_t>(index) >= 0) ctx.gpr[3] = word(rt, self + 0x30u) + ctx.gpr[4];
-    ctx.gpr[2] = ctx.gpr[3];
+    std::uint32_t element = 0u;
+    if (static_cast<std::int32_t>(index) >= 0) element = word(rt, self + 0x30u) + index * 48u;
+    ctx.gpr[3] = element;
+    ctx.gpr[2] = element;
 }
 
 // func_088B1658(this, value): (*this)->virtual +0x30(*this, this->+4, frame {0x08CC3040, 6, value}).

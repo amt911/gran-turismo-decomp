@@ -89,40 +89,50 @@ u32 jal_142(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list
 // The +0x142 member of the family, written out with the original's s-registers (s0..s2 saved in the frame, live across
 // the calls as in the asm) and the callee's v1 / f0 left for the caller.
 void func_08852188(Runtime &rt, AllegrexContext &ctx) {
+    const u32 text = ctx.gpr[4];
+    const s32 count = static_cast<s32>(ctx.gpr[6]);
+    const u32 holder = ctx.gpr[7];
     GuestFrame frame(ctx, 0x20u);
     put(rt, frame.at(0x18u), ctx.gpr[18]);
-    ctx.gpr[18] = ctx.gpr[7];  // the holder
     put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = ctx.gpr[4];  // the text
     put(rt, frame.at(0x1Cu), ctx.gpr[31]);
     put(rt, frame.at(0x10u), ctx.gpr[16]);
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        ctx.gpr[17] = frame.at(8u);
-        jal_142(rt, ctx, 0x088547C4u, {ctx.gpr[17]});
-        ctx.gpr[16] = word(rt, frame.at(8u));
-        if (ctx.gpr[16] == 0u) jal_142(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        ctx.gpr[16] = jal_142(rt, ctx, 0x08854678u, {ctx.gpr[16]});
-        jal_142(rt, ctx, 0x08A5B9ECu, {ctx.gpr[17]});
-        const u32 object = jal_142(rt, ctx, 0x088A6608u, {ctx.gpr[16]});
-        ctx.gpr[16] = word(rt, ctx.gpr[18]);
+    ctx.gpr[18] = holder;  // the callees see s0-s2
+    ctx.gpr[17] = text;
+    // the handle 0x088547C4 builds at `slot`, turned into the container by 0x08854678
+    auto open_container = [&](u32 slot) {
+        jal_142(rt, ctx, 0x088547C4u, {slot});
+        const u32 handle = word(rt, slot);
+        ctx.gpr[16] = handle;
+        if (handle == 0u) jal_142(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
+        const u32 container = jal_142(rt, ctx, 0x08854678u, {handle});
+        ctx.gpr[16] = container;
+        jal_142(rt, ctx, 0x08A5B9ECu, {slot});
+        return container;
+    };
+    if (count > 0) {
+        const u32 slot = frame.at(8u);
+        ctx.gpr[17] = slot;
+        const u32 container = open_container(slot);
+        const u32 object = jal_142(rt, ctx, 0x088A6608u, {container});
+        const u32 source = word(rt, holder);
+        ctx.gpr[16] = source;
         ctx.gpr[17] = object;
-        if (ctx.gpr[16] == 0u) jal_142(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        ctx.gpr[3] = word(rt, ctx.gpr[16]);
-        const u32 value = call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x3Cu), {ctx.gpr[16]});
-        rt.memory().store8(ctx.gpr[17] + 0x142u, static_cast<std::uint8_t>(value));
+        if (source == 0u) jal_142(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
+        const u32 table = word(rt, source);
+        ctx.gpr[3] = table;
+        const u32 value = call_indirect(rt, ctx, word(rt, table + 0x3Cu), {source});
+        rt.memory().store8(object + 0x142u, static_cast<std::uint8_t>(value));
     } else {
-        ctx.gpr[18] = frame.at(4u);
-        jal_142(rt, ctx, 0x088547C4u, {ctx.gpr[18]});
-        ctx.gpr[16] = word(rt, frame.at(4u));
-        if (ctx.gpr[16] == 0u) jal_142(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        ctx.gpr[16] = jal_142(rt, ctx, 0x08854678u, {ctx.gpr[16]});
-        jal_142(rt, ctx, 0x08A5B9ECu, {ctx.gpr[18]});
-        const u32 object = jal_142(rt, ctx, 0x088A65E8u, {ctx.gpr[16]});
+        const u32 slot = frame.at(4u);
+        ctx.gpr[18] = slot;
+        const u32 container = open_container(slot);
+        const u32 object = jal_142(rt, ctx, 0x088A65E8u, {container});
         const u32 value = rt.memory().load8(object + 0x142u);
         jal_142(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
         const u32 temporary = word(rt, frame.at(0u));
-        ctx.gpr[5] = temporary;  // loaded in the branch's delay slot: set on both paths
-        if (ctx.gpr[17] != frame.at(0u)) jal_142(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], temporary});
+        ctx.gpr[5] = temporary;  // loaded in the branch's delay slot: a1 on both paths
+        if (text != frame.at(0u)) jal_142(rt, ctx, 0x08A5BAD8u, {text, temporary});
         jal_142(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     }
     ctx.gpr[31] = word(rt, frame.at(0x1Cu));

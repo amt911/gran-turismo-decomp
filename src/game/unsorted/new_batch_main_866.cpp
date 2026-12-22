@@ -128,26 +128,25 @@ void func_08B42618(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 value = ctx.gpr[5];
     const u32 out = ctx.gpr[6];
+    const u32 flag = ctx.gpr[7] & 0xFFu;
     GuestFrame frame(ctx, 0x40u);
     SavedRegisters saved(ctx, {16, 17, 18, 19});
-    ctx.gpr[19] = ctx.gpr[7] & 0xFFu;  // andi s3, a3, 0xFF
-    ctx.gpr[18] = self;                // s2 = a0
-    ctx.gpr[17] = out;                 // s1 = a2
-    ctx.gpr[16] = value;               // s0 = a1 (the jalr's delay slot)
     const u32 member = word(rt, self + 0xB0u);
-    ctx.gpr[4] = member;               // lw a0, 0xB0(a0)
-    ctx.gpr[3] = word(rt, member);     // lw v1, 0x0(a0)
-    const GuestResult setup = call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x3Cu), {}, {});
-    put(rt, ctx.gpr[17] + 8u, setup.v0);
+    const u32 vtable = word(rt, member);
+    ctx.gpr[4] = member;
+    ctx.gpr[3] = vtable;
+    const GuestResult setup = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {}, {});
+    put(rt, out + 8u, setup.v0);
     ctx.gpr[3] = setup.v1;
-    put(rt, ctx.gpr[17] + 0xCu, setup.v1);  // sw v1, 0xC(s1), the delay slot of the next call
-    call_set(rt, ctx, 0x08B3FF90u, {frame.at(0u), ctx.gpr[16] + 0x12u});
-    call_set(rt, ctx, 0x08B3FA3Cu, {frame.at(0u), 0x4E9Du});
+    put(rt, out + 0xCu, setup.v1);
+    const u32 temporary = frame.at(0u);
+    call_set(rt, ctx, 0x08B3FF90u, {temporary, value + 0x12u});
+    call_set(rt, ctx, 0x08B3FA3Cu, {temporary, 0x4E9Du});
     const u32 member_again = word(rt, self + 0xB0u);
+    const u32 vtable_again = word(rt, member_again);
     ctx.gpr[4] = member_again;
-    ctx.gpr[3] = word(rt, member_again);  // lw v1, 0x0(a0)
-    call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x64u),
-                  {member_again, ctx.gpr[17], frame.at(0u), ctx.gpr[19]});
+    ctx.gpr[3] = vtable_again;
+    call_indirect(rt, ctx, word(rt, vtable_again + 0x64u), {member_again, out, temporary, flag});
 }
 
 
@@ -342,23 +341,27 @@ void func_08A5E338(Runtime &rt, AllegrexContext &ctx) {
     const u32 source = ctx.gpr[7];
     GuestFrame frame(ctx, 0x30u);
     SavedRegisters saved(ctx, {16, 17, 18, 19});
-    ctx.gpr[19] = self;         // s3 = a0
-    ctx.gpr[18] = source;       // s2 = a3
-    ctx.gpr[17] = destination;  // s1 = a1 (the bnez's delay slot)
-    ctx.gpr[16] = word(rt, source);
-    if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
-    ctx.gpr[3] = word(rt, ctx.gpr[16]);  // lw v1, 0x0(s0)
-    call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x50u), {ctx.gpr[16]}, {});
-    ctx.gpr[16] = word(rt, source);         // lw s0, 0x0(s2)
-    ctx.gpr[18] = word(rt, self + 0x18u);   // lw s2, 0x18(s3)
-    ctx.gpr[19] = word(rt, self + 0x1Cu);   // lw s3, 0x1C(s3), the bnez's delay slot
-    if (ctx.gpr[16] == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
-    ctx.gpr[3] = word(rt, ctx.gpr[16]);
-    const GuestResult limits = call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x50u), {ctx.gpr[16]}, {});
-    const GuestResult built = call_result(rt, ctx, 0x08B702B4u, {ctx.gpr[18], ctx.gpr[19], limits.v0, limits.v1});
-    call_result(rt, ctx, 0x08A5DEE8u, {frame.at(0u), built.a1, built.v0, built.v1});
-    if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    const auto checked_object = [&]() {
+        const u32 object = word(rt, source);
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
+        return object;
+    };
+    const u32 first = checked_object();
+    const u32 first_vtable = word(rt, first);
+    ctx.gpr[3] = first_vtable;
+    call_indirect(rt, ctx, word(rt, first_vtable + 0x50u), {first}, {});
+    const u32 second = word(rt, source);
+    const u32 low = word(rt, self + 0x18u);
+    const u32 high = word(rt, self + 0x1Cu);
+    if (second == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
+    const u32 second_vtable = word(rt, second);
+    ctx.gpr[3] = second_vtable;
+    const GuestResult limits = call_indirect(rt, ctx, word(rt, second_vtable + 0x50u), {second}, {});
+    const GuestResult built = call_result(rt, ctx, 0x08B702B4u, {low, high, limits.v0, limits.v1});
+    const u32 temporary = frame.at(0u);
+    call_result(rt, ctx, 0x08A5DEE8u, {temporary, built.a1, built.v0, built.v1});
+    if (destination != temporary) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, temporary)});
+    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
 }
 
 // 0x08BDB668 (a0 = the table, a1 = hole, a2 = count): sifts the hole down the heap of 8-byte entries: of the two children

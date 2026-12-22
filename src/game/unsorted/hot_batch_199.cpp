@@ -493,33 +493,31 @@ void func_088BBC70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // obj+0x18 supplies bytes +0x98 (gate), +0x97 and +0x99; when either of the last two is set, the halfword
 // (+0x99 << 8 | +0x97) is stored at (word obj+0x24) +0x68 and the function tail-calls 0x088BB57C. Otherwise it returns.
 void func_088BBE4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[5];
-    bool tail = false;
+    const u32 self = ctx.gpr[5];
+    u32 target = 0u;
+    u32 high_flag = 0u;
     {
         GuestFrame frame(ctx, 0x10u);
-        G[4] = self;
-        call_here(rt, ctx, 0x088C4D28u);
-        G[3] = 2u;
-        G[2] = word(rt, self + 8u);
-        G[4] = sext(load8(G[2] + 3u), 8);
-        if (G[4] == G[3]) {
-            G[3] = word(rt, self + 0x18u);
-            G[2] = load8(G[3] + 0x98u);
-            if (G[2] != 0u) {
-                G[5] = load8(G[3] + 0x97u);
-                G[2] = load8(G[3] + 0x99u);
-                if (G[5] != 0u || G[2] != 0u) {
-                    G[4] = word(rt, self + 0x24u);
-                    G[2] = ((G[2] & 0xFFu) << 8) | G[5];
-                    store16(G[4] + 0x68u, G[2]);
-                    tail = true;
-                }
-            }
-        }
+        call(rt, ctx, 0x088C4D28u, {self});
+        ctx.gpr[3] = 2u;
+        const u32 block = word(rt, self + 8u);
+        ctx.gpr[2] = block;
+        if (sext(load8(block + 3u), 8) != 2u) return;
+        const u32 source = word(rt, self + 0x18u);
+        ctx.gpr[3] = source;
+        const u32 gate = load8(source + 0x98u);
+        ctx.gpr[2] = gate;
+        if (gate == 0u) return;
+        high_flag = load8(source + 0x97u);
+        const u32 other = load8(source + 0x99u);
+        ctx.gpr[2] = other;
+        if (high_flag == 0u && other == 0u) return;
+        target = word(rt, self + 0x24u);
+        const u32 value = (other << 8) | high_flag;
+        ctx.gpr[2] = value;
+        store16(target + 0x68u, value);
     }
-    if (tail) {
-        jump(ctx, 0x088BB57Cu);
-    }
+    tail_call(ctx, 0x088BB57Cu, {target, high_flag});
 }
 // Object setup: vtable 0x08CC2BD0 at +0, 0x08958324 on +0xC, then three 0x180-byte sub-objects from +0x38 are
 // initialised by 0x0893600C; +4 = 0x65000000 (0x65 byte-swapped), 0x088A70CC(self), and +0x4C0/+0x4C4/+0x4C8/+0x4D0
@@ -553,36 +551,28 @@ void func_088A73E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // result is 7, and again after a second call (on the same word) when the result is 6. Otherwise the object's vtable
 // slot +0x30 is tail-called with (obj, self, a1).
 void func_088D9DD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 arg = G[5];
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
     u32 target = 0u;
+    u32 object = 0u;
     {
         GuestFrame frame(ctx, 0x10u);
-        G[5] = 1u;
-        G[2] = word(rt, self + 0x5C8u);
-        G[4] = G[2];
-        if (G[2] != 0u) {
-            call_here(rt, ctx, 0x08917918u);
-            G[3] = 7u;
-            G[5] = 1u;
-            if (G[2] != G[3]) {
-                G[4] = word(rt, self + 0x5C8u);
-                call_here(rt, ctx, 0x08917918u);
-                G[3] = 6u;
-                G[5] = self;
-                G[6] = arg;
-                if (G[2] != G[3]) {
-                    G[4] = word(rt, self + 0x5C8u);
-                    G[2] = word(rt, G[4]);
-                    G[25] = word(rt, G[2] + 0x30u);
-                    target = G[25];
-                }
-            }
-        }
+        const u32 first = word(rt, self + 0x5C8u);
+        ctx.gpr[2] = first;
+        if (first == 0u) return;
+        const u32 state = call(rt, ctx, 0x08917918u, {first, 1u});
+        ctx.gpr[3] = 7u;
+        if (state == 7u) return;
+        const u32 again = call(rt, ctx, 0x08917918u, {word(rt, self + 0x5C8u), 1u});
+        ctx.gpr[3] = 6u;
+        if (again == 6u) return;
+        object = word(rt, self + 0x5C8u);
+        const u32 table = word(rt, object);
+        ctx.gpr[2] = table;
+        target = word(rt, table + 0x30u);
+        ctx.gpr[25] = target;
     }
-    if (target != 0u) {
-        jump(ctx, target);
-    }
+    if (target != 0u) tail_call(ctx, target, {object, self, argument});
 }
 // Slot = word(self+0xC0) + 760 * a1: 0x088E89CC(slot, a1); owner = 0x088F8D58(word self+0x14C, a1); then
 // 0x088F8938(owner), the owner's vtable slot +0x10 is called with (owner, 0), and the vtable slot +0x1C is tail-called
@@ -592,32 +582,27 @@ void func_088DA8DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // returning that block. Otherwise 0x088E511C(self, a1, a2) decides: when it is nonzero, 0x08B79A88(block, a1, a2 << 1)
 // runs and obj+0x124 takes a2.
 void func_088E5148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 arg = G[5];
-    const u32 third = G[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (third == 0u) {
-            put(rt, word(rt, self) + 0x124u, 0u);
-            G[3] = word(rt, self);
-            G[2] = word(rt, G[3] + 0x120u);
-            store16(G[2] + 6u, 0u);
-            store16(G[2], 0u);
-            store16(G[2] + 2u, 0u);
-            store16(G[2] + 4u, 0u);
-        } else {
-            call_here(rt, ctx, 0x088E511Cu);
-            G[5] = arg;
-            G[6] = third << 1;
-            if (G[2] != 0u) {
-                G[2] = word(rt, self);
-                G[4] = word(rt, G[2] + 0x120u);
-                call_here(rt, ctx, 0x08B79A88u);
-                G[3] = word(rt, self);
-                put(rt, G[3] + 0x124u, third);
-            }
-        }
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 count = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x10u);
+    if (count == 0u) {
+        put(rt, word(rt, self) + 0x124u, 0u);
+        const u32 object = word(rt, self);
+        const u32 block = word(rt, object + 0x120u);
+        ctx.gpr[3] = object;
+        ctx.gpr[2] = block;
+        store16(block + 6u, 0u);
+        store16(block, 0u);
+        store16(block + 2u, 0u);
+        store16(block + 4u, 0u);
+        return;
     }
+    if (call(rt, ctx, 0x088E511Cu, {self, source, count}) == 0u) return;
+    call(rt, ctx, 0x08B79A88u, {word(rt, word(rt, self) + 0x120u), source, count << 1});
+    const u32 object = word(rt, self);
+    ctx.gpr[3] = object;
+    put(rt, object + 0x124u, count);
 }
 // Byte obj+0x52F (sign-extended) compared with a1: when they differ, 0x08B344E0(obj+0xEC), then the vtable slot +0x50
 // of obj is called with (obj, -1); a nonzero result gets a1 stored at +8, and obj+0x52F gets a1. Then obj+0xEC is
@@ -756,32 +741,28 @@ void func_0891FE68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // vtable +0x18 is called with (object, word record+4); then self+0x1FC5 = 1, self+0x1FAC / +0x1FA8 take the record.
 // Returns word record+4 on that path.
 void func_089274C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 entry = G[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        G[2] = load8(self + 0x1FCFu);
-        if (G[2] == 0u) {
-            const u32 record = word(rt, entry) + (word(rt, entry + 8u) << 3);
-            G[3] = word(rt, self + 0x1FA4u);
-            put(rt, self + 0x1FB4u, G[3]);
-            G[2] = word(rt, record) << 2;
-            G[2] += self;
-            G[3] = word(rt, G[2] + 0x1F70u);
-            put(rt, self + 0x1FA4u, G[3]);
-            G[4] = G[3];
-            G[6] = word(rt, G[3]);
-            G[2] = word(rt, G[6] + 0x18u);
-            G[5] = word(rt, record + 4u);
-            call_here(rt, ctx, G[2]);
-            G[3] = 1u;
-            store8(self + 0x1FC5u, G[3]);
-            G[2] = word(rt, record + 4u);
-            G[3] = word(rt, record);
-            put(rt, self + 0x1FACu, G[2]);
-            put(rt, self + 0x1FA8u, G[3]);
-        }
-    }
+    const u32 self = ctx.gpr[4];
+    const u32 entry = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    const u32 done = load8(self + 0x1FCFu);
+    ctx.gpr[2] = done;
+    if (done != 0u) return;
+    const u32 record = word(rt, entry) + (word(rt, entry + 8u) << 3);
+    put(rt, self + 0x1FB4u, word(rt, self + 0x1FA4u));
+    const u32 object = word(rt, (word(rt, record) << 2) + self + 0x1F70u);
+    put(rt, self + 0x1FA4u, object);
+    const u32 table = word(rt, object);
+    const u32 method = word(rt, table + 0x18u);
+    ctx.gpr[2] = method;
+    ctx.gpr[3] = object;
+    call(rt, ctx, method, {object, word(rt, record + 4u), table});
+    store8(self + 0x1FC5u, 1u);
+    const u32 second = word(rt, record + 4u);
+    const u32 first = word(rt, record);
+    put(rt, self + 0x1FACu, second);
+    put(rt, self + 0x1FA8u, first);
+    ctx.gpr[2] = second;
+    ctx.gpr[3] = first;
 }
 // 0x08931900(self, a1) gives (v0, v1). If both are -1, returns 0. Otherwise 0x089363FC and 0x08936578 build an
 // argument, 0x08938CB4(word 0x08CF2980, that result, a1) decides; the return value is 1 when it is nonzero, else 0.

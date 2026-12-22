@@ -1345,36 +1345,30 @@ void func_08A506B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // used when it is null), whose virtual 0x58 is called, and 0x08A5B9EC releases the frame; otherwise 0x08A76E00 is called on
 // the object. Answers v0 and v1 of that last result.
 void func_08A575DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
+    const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
-    G[3] = word(rt, self);
-    G[2] = word(rt, G[3] + 0x28u);
-    call_here(rt, ctx, G[2]);
-    G[5] = self;
-    G[4] = frame.at(0u);
+    const u32 vtable = word(rt, self);
+    ctx.gpr[3] = vtable;
+    const u32 answered = call_indirect(rt, ctx, word(rt, vtable + 0x28u), {self});
+    const u32 holder = frame.at(0u);
     u32 result = 0u;
-    u32 aux = 0u;
-    if (G[2] != 0u) {
-        call_here(rt, ctx, 0x08A56884u);
-        const u32 item = word(rt, frame.at(0u));
-        G[4] = 0x08CAF778u;
-        if (item == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        G[2] = word(rt, item);
-        G[5] = word(rt, G[2] + 0x58u);
-        G[4] = item;
-        call_here(rt, ctx, G[5]);
-        result = G[2];
-        aux = G[3];
-        G[4] = frame.at(0u);
-        call_here(rt, ctx, 0x08A5B9ECu);
+    u32 high = 0u;
+    if (answered != 0u) {
+        call_set(rt, ctx, 0x08A56884u, {holder, self});
+        const u32 item = word(rt, holder);
+        if (item == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF778u});
+        const u32 item_vtable = word(rt, item);
+        const u32 method = word(rt, item_vtable + 0x58u);
+        ctx.gpr[2] = item_vtable;
+        result = call_set(rt, ctx, method, {item, method});
+        high = ctx.gpr[3];
+        call_set(rt, ctx, 0x08A5B9ECu, {holder});
     } else {
-        G[4] = self;
-        call_here(rt, ctx, 0x08A76E00u);
-        result = G[2];
-        aux = G[3];
+        result = call_set(rt, ctx, 0x08A76E00u, {self, self});
+        high = ctx.gpr[3];
     }
-    G[2] = result;
-    G[3] = aux;
+    ctx.gpr[2] = result;
+    ctx.gpr[3] = high;
 }
 // Builds a temporary (frame + 4) from the argument a1: 0x08AAB5DC on it, then 0x08AABA8C and 0x08AAB540 with it, and 0x08B88F44
 // on a0 with its result. Then, when the block at +4 is not the empty one (0x08D74FD0), 0x08B60804 and, if its answer is not
@@ -1551,29 +1545,26 @@ void func_08AD1F9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Sets or clears bit 4 of the flags at a0 + 0x8A (and the bit of a1 in +0x8B that matches it) around 0x08AEB808 / 0x08AEB82C, then
 // does the same on the word at +0xC with a1 (nonzero sets the bit, zero clears it).
 void func_08ADFCEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 flag = G[5];
+    const u32 self = ctx.gpr[4];
+    const u32 flag = ctx.gpr[5];
     const u32 wanted = flag == 0u ? 0u : 4u;
     const u32 flags = self + 0x8Au;
     GuestFrame frame(ctx, 0x20u);
-    G[2] = sext(load8(flags + 1u), 8);
-    G[2] &= 4u;
-    if (G[2] != wanted) {
+    const u32 current = sext(load8(flags + 1u), 8) & 4u;
+    ctx.gpr[2] = current;
+    if (current != wanted) {
         call_here(rt, ctx, 0x08AEB808u);
-        G[2] = load8(self + 0x8Au);
-        G[2] |= 4u;
-        store8(self + 0x8Au, G[2]);
-        G[3] = load8(flags + 1u);
-        G[3] &= ~4u;
-        G[3] |= wanted;
-        store8(flags + 1u, G[3]);
+        store8(self + 0x8Au, load8(self + 0x8Au) | 4u);
+        const u32 changed = (load8(flags + 1u) & ~4u) | wanted;
+        ctx.gpr[3] = changed;
+        store8(flags + 1u, changed);
         call_here(rt, ctx, 0x08AEB82Cu);
     }
     call_here(rt, ctx, 0x08AEB808u);
-    G[2] = word(rt, self + 0xCu);
-    if (flag != 0u) G[2] |= 4u;
-    else G[2] &= ~4u;
-    put(rt, self + 0xCu, G[2]);
+    const u32 state = word(rt, self + 0xCu);
+    const u32 next = flag != 0u ? (state | 4u) : (state & ~4u);
+    ctx.gpr[2] = next;
+    put(rt, self + 0xCu, next);
     call_here(rt, ctx, 0x08AEB82Cu);
 }
 void func_08AE2C98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

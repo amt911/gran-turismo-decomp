@@ -122,19 +122,16 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 // to `to`, then the vtable at +0, the 0x20 block at +0x20 through 0x0896418C, the word at +0x30 (loaded after that call, stored before the
 // next), the 0x20 block at +0x40 through 0x0896418C, and the word at +0x50 last.
 void copy_record(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 to, u32 from, u32 vtable) {
-    ctx.gpr[2] = word(rt, from + 4u);
-    ctx.gpr[3] = word(rt, from + 8u);
-    for (unsigned i = 0; i < 5; ++i) ctx.fpr[i] = float_at(rt, from + 0xCu + 4u * i);
-    put(rt, to + 4u, ctx.gpr[2]);
-    put(rt, to + 8u, ctx.gpr[3]);
-    for (unsigned i = 0; i < 5; ++i) put_float(rt, to + 0xCu + 4u * i, ctx.fpr[i]);
+    u32 header[7];  // words +4 and +8, then the five floats +0xC..+0x1C, all read before the first write
+    for (unsigned i = 0; i < 7; ++i) header[i] = word(rt, from + 4u + 4u * i);
+    for (unsigned i = 0; i < 7; ++i) put(rt, to + 4u + 4u * i, header[i]);
     put(rt, to, vtable);
     call_set(rt, ctx, 0x0896418Cu, {to + 0x20u, from + 0x20u});
-    ctx.gpr[2] = word(rt, from + 0x30u);
-    put(rt, to + 0x30u, ctx.gpr[2]);
+    put(rt, to + 0x30u, word(rt, from + 0x30u));
     call_set(rt, ctx, 0x0896418Cu, {to + 0x40u, from + 0x40u});
-    ctx.gpr[2] = word(rt, from + 0x50u);
-    put(rt, to + 0x50u, ctx.gpr[2]);
+    const u32 last = word(rt, from + 0x50u);
+    put(rt, to + 0x50u, last);
+    ctx.gpr[2] = last;
 }
 // `if (object == 0) 0x08A5BB7C(0x08C9BD48)`, then the object's vtable slot +0x3C called with a0 = object: its v0 is the answer.
 u32 answer_of(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 object) {

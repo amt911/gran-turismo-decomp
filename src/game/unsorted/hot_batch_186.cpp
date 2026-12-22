@@ -1270,24 +1270,20 @@ void func_08AD78C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Walks the list from a0 (node: +4 next, +8 a signed value; a negative value ends the walk). When a1 is set, stores each
 // node's value at a1 + 4 * i. v0 = the number of nodes.
 void func_08AD8C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 list = ctx.gpr[4];
     const u32 buffer = ctx.gpr[5];
-    ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[4] = 0u;
-    if (!(static_cast<s32>(word(rt, ctx.gpr[3] + 8u)) < 0)) ctx.gpr[4] = ctx.gpr[3];
+    u32 last = word(rt, list + 4u);
+    u32 node = static_cast<s32>(word(rt, last + 8u)) < 0 ? 0u : last;
     u32 count = 0u;
-    if (ctx.gpr[4] != 0u) {
-        ctx.gpr[6] = buffer;
-        do {
-            ++count;
-            if (buffer != 0u) put(rt, ctx.gpr[6], word(rt, ctx.gpr[4] + 8u));
-            ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
-            ctx.gpr[6] += 4u;
-            if (static_cast<s32>(word(rt, ctx.gpr[3] + 8u)) < 0) ctx.gpr[3] = 0u;
-            ctx.gpr[4] = ctx.gpr[3];
-        } while (ctx.gpr[3] != 0u);
+    for (u32 cursor = buffer; node != 0u; cursor += 4u) {
+        ++count;
+        if (buffer != 0u) put(rt, cursor, word(rt, node + 8u));
+        const u32 next = word(rt, node + 4u);
+        last = static_cast<s32>(word(rt, next + 8u)) < 0 ? 0u : next;
+        node = last;
     }
-    ctx.gpr[7] = count;
     ctx.gpr[2] = count;
+    ctx.gpr[3] = last;
 }
 void func_08ADFD8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);

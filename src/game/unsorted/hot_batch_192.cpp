@@ -1288,30 +1288,22 @@ void func_0894F5D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_089B5D48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 limit = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = word(rt, self + 0x124u);
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[3] = word(rt, ctx.gpr[2] + 0xF4u);
-            if (ctx.gpr[3] != 0u) {
-                u32 count = 0u;
-                for (;;) {
-                    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xE0u) & 0x1000u;
-                    ctx.gpr[4] = ctx.gpr[3];
-                    if (ctx.gpr[2] == 0u) {
-                        const bool at_limit = count == limit;
-                        count += 1u;
-                        if (at_limit) break;
-                    }
-                    call_here(rt, ctx, 0x08968A38u);
-                    ctx.gpr[3] = ctx.gpr[2];
-                    if (ctx.gpr[2] == 0u) break;
-                }
-            }
+    GuestFrame frame(ctx, 0x10u);
+    u32 object = 0u;
+    const u32 head = word(rt, self + 0x124u);
+    if (head != 0u) object = word(rt, head + 0xF4u);
+    u32 count = 0u;
+    while (object != 0u) {
+        ctx.gpr[3] = object;
+        if ((word(rt, object + 0xE0u) & 0x1000u) == 0u) {
+            const bool at_limit = count == limit;
+            ++count;
+            if (at_limit) break;
         }
-        ctx.gpr[2] = ctx.gpr[3];
+        object = call_set(rt, ctx, 0x08968A38u, {object});
     }
+    ctx.gpr[3] = object;
+    ctx.gpr[2] = object;
 }
 // 0x089C1A1C (a0 = the object, a1 = a source box, f12 = a value): the object's word +0xCC is cleared; unless a1 is the object's box at +0xB0
 // its four floats (0, 4, 8, 0xC) are copied there (the 0xC one first, the 0 one last). f12 goes to +0xC0, a four-word box at sp takes (0, 0, -1,

@@ -858,53 +858,55 @@ void func_088DB208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // takes the count stored at self+0x560, zero calls 0x08B0A998 (with a0 = 0x1D and a1 = n * 64) when that count is below
 // n * 60. The count at self+0x560 then becomes its old value + 1 and v0 returns 3 (first branch), 0, or 2 (the 0x08B0A998 case).
 void func_088EBFDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t caller_s0 = ctx.gpr[16];
+    const std::uint32_t caller_s1 = ctx.gpr[17];
     {
         GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t self = G[4];
-        G[16] = self;
-        call_here(rt, ctx, 0x08B0979Cu);
-        G[4] = G[2];
-        G[5] = 0u;
-        call_here(rt, ctx, 0x08B099A4u);
-        const std::uint32_t count = G[2];
-        G[5] = count << 6;
-        G[2] = count << 2;
-        const std::uint32_t limit = G[5] - G[2];
-        G[17] = limit;
-        G[4] = word(rt, self + 0x538u);
-        G[3] = word(rt, G[4]);
-        G[2] = word(rt, G[3] + 0xA4u);
-        call_here(rt, ctx, G[2]);
-        G[6] = 0u;
-        G[3] = 3u;
-        if (G[2] == 0u) {
-            G[4] = word(rt, self + 0x538u);
-            G[3] = word(rt, G[4]);
-            G[2] = word(rt, G[3] + 0xB4u);
-            call_here(rt, ctx, G[2]);
-            G[3] = 0u;
-            if (G[2] == 0u) {
-                G[6] = word(rt, self + 0x560u);
-                G[4] = 0x1Du;
-                G[2] = limit < G[6] ? 1u : 0u;
-                G[3] = 2u;
-                if (G[2] != 0u) {
-                    call_here(rt, ctx, 0x08B0A998u);
-                    G[6] = word(rt, self + 0x560u);
-                    G[3] = 0u;
-                }
+        ctx.gpr[16] = self;  // the callees see s0 and s1
+        const std::uint32_t source = call_set(rt, ctx, 0x08B0979Cu, {self});
+        const std::uint32_t count = call_set(rt, ctx, 0x08B099A4u, {source, 0u});
+        const std::uint32_t limit = (count << 6) - (count << 2);
+        ctx.gpr[17] = limit;
+        // `lw a0, 0x538(self); lw v1, 0(a0); lw v0, offset(v1); jalr v0`
+        auto method = [&](std::uint32_t offset) {
+            const std::uint32_t object = word(rt, self + 0x538u);
+            const std::uint32_t table = word(rt, object);
+            const std::uint32_t target = word(rt, table + offset);
+            ctx.gpr[3] = table;
+            ctx.gpr[2] = target;
+            ctx.gpr[4] = object;
+            return target;
+        };
+        const std::uint32_t first = method(0xA4u);
+        ctx.gpr[5] = count << 6;  // left from the computation of the limit
+        const std::uint32_t handled = call_set(rt, ctx, first, {ctx.gpr[4], ctx.gpr[5]});
+        std::uint32_t elapsed = 0u;
+        std::uint32_t result = 3u;
+        if (handled == 0u) {
+            const std::uint32_t second = method(0xB4u);
+            const std::uint32_t ready = call_set(rt, ctx, second, {ctx.gpr[4]});
+            result = 0u;
+            if (ready != 0u) {
+                elapsed = word(rt, self + 0x560u);
             } else {
-                G[6] = word(rt, self + 0x560u);
+                elapsed = word(rt, self + 0x560u);
+                if (limit < elapsed) {
+                    ctx.gpr[2] = 1u;
+                    ctx.gpr[3] = 2u;
+                    call_set(rt, ctx, 0x08B0A998u, {0x1Du});
+                    elapsed = word(rt, self + 0x560u);
+                } else {
+                    result = 2u;
+                }
             }
         }
-        G[2] = G[6] + 1u;
-        put(rt, self + 0x560u, G[2]);
-        G[2] = G[3];
+        put(rt, self + 0x560u, elapsed + 1u);
+        ctx.gpr[2] = result;
+        ctx.gpr[3] = result;
     }
-    G[16] = s0;
-    G[17] = s1;
+    ctx.gpr[16] = caller_s0;
+    ctx.gpr[17] = caller_s1;
 }
 // Copies a 0x40-byte block (four 16-byte steps) inside the object at a0, but only when the word at a0 is not zero (otherwise
 // v0 = 0 and v1 = a0 + 8 and nothing else changes). The byte at +0x88 picks the direction: nonzero copies +8 to +0x48,

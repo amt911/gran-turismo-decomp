@@ -1501,20 +1501,18 @@ void func_08A2703C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08A341A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     const u32 object = ctx.gpr[4];
-    ctx.gpr[2] = word(rt, object + 0x14u);
-    ctx.gpr[4] = ctx.gpr[2];
-    if (ctx.gpr[2] != 0u) call_here(rt, ctx, 0x08B2E28Cu);
-    ctx.gpr[2] = word(rt, object + 0x18u);
-    ctx.gpr[7] = word(rt, object + 0x1Cu);
-    ctx.gpr[6] = word(rt, object + 0x20u);
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[5] = frame.at(8u);
+    const u32 previous = word(rt, object + 0x14u);
+    ctx.gpr[2] = previous;
+    if (previous != 0u) call_set(rt, ctx, 0x08B2E28Cu, {previous});
+    const u32 data = word(rt, object + 0x18u);
+    const u32 size = word(rt, object + 0x1Cu);
+    const u32 extra = word(rt, object + 0x20u);
+    ctx.gpr[2] = data;
     put(rt, frame.at(0u), 0x08A340DCu);
-    put(rt, frame.at(4u), ctx.gpr[2]);
-    put(rt, frame.at(0xCu), ctx.gpr[7]);
+    put(rt, frame.at(4u), data);
+    put(rt, frame.at(0xCu), size);
     put(rt, frame.at(8u), 0u);
-    call_here(rt, ctx, 0x08B2E7DCu);
-    put(rt, object + 0x14u, ctx.gpr[2]);
+    put(rt, object + 0x14u, call_set(rt, ctx, 0x08B2E7DCu, {frame.at(0u), frame.at(8u), extra, size}));
 }
 // 0x08A35594 (a0 = the object): calls 0x08A76ACC(object), stores the word 0x08CCE588 at obj+0, calls 0x08A3AB20(obj+0x14) and
 // 0x08A3AB20(obj+0x18), calls 0x08A3A91C(obj+0x1C, obj+0x14), then stores 1.0f at obj+0x24 and 0 at obj+0x20.

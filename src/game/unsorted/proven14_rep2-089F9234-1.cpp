@@ -236,35 +236,39 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 // ra are saved in the frame and reloaded from it, the s-registers hold the same values during the calls, the source's
 // vtable is read before the record is stored, and v0/v1/f0 of the last call are the exit values.
 void func_089F9234(Runtime &rt, AllegrexContext &ctx) {
+    constexpr u32 kEmptyHeader = 0x08D74FD0u;  // the shared empty header
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
     GuestFrame frame(ctx, 0x50u);
+    const u32 temporary = frame.at(4u);
     put(rt, frame.at(0x38u), ctx.gpr[18]);
-    ctx.gpr[18] = frame.at(4u);  // the temporary
     put(rt, frame.at(0x30u), ctx.gpr[16]);
-    ctx.gpr[16] = 0x08D74FD0u;  // the shared empty header
     put(rt, frame.at(0x3Cu), ctx.gpr[19]);
-    ctx.gpr[19] = ctx.gpr[4];  // the object
     put(rt, frame.at(0x40u), ctx.gpr[31]);
     put(rt, frame.at(0x34u), ctx.gpr[17]);
-    ctx.gpr[17] = ctx.gpr[5];  // the source
-    call(rt, ctx, 0x089FA09Cu, {ctx.gpr[18], ctx.gpr[17]});
+    ctx.gpr[18] = temporary;  // the callees see s0-s3
+    ctx.gpr[16] = kEmptyHeader;
+    ctx.gpr[19] = self;
+    ctx.gpr[17] = source;
+    call(rt, ctx, 0x089FA09Cu, {temporary, source});
 
-    const u32 source = ctx.gpr[17];
     const u32 vtable = word(rt, source);
-    put(rt, frame.at(0x18u), ctx.gpr[16] + 0xCu);
+    put(rt, frame.at(0x18u), kEmptyHeader + 0xCu);
     put(rt, frame.at(0x1Cu), 0xFFFFFFFFu);
     put(rt, frame.at(0x14u), 0x08CCFCB0u);
-    put(rt, frame.at(0x20u), ctx.gpr[18]);
+    put(rt, frame.at(0x20u), temporary);
     call_indirect_result(rt, ctx, word(rt, vtable + 8u), {source, frame.at(0x14u), vtable});
 
     const u32 header = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = header - 0xCu;
+    const u32 head = header - 0xCu;
+    ctx.gpr[17] = head;
     put(rt, frame.at(0x14u), 0x08CCD990u);
-    if (ctx.gpr[17] != ctx.gpr[16]) {
+    if (head != kEmptyHeader) {
         const u32 remaining = call(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {ctx.gpr[17], frame.at(0u)});
+        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)});
     }
-    call(rt, ctx, 0x089F7C44u, {ctx.gpr[19], ctx.gpr[18]});
-    call_result(rt, ctx, 0x089F9B74u, {ctx.gpr[18]});
+    call(rt, ctx, 0x089F7C44u, {self, temporary});
+    call_result(rt, ctx, 0x089F9B74u, {temporary});
 
     ctx.gpr[31] = word(rt, frame.at(0x40u));
     ctx.gpr[19] = word(rt, frame.at(0x3Cu));

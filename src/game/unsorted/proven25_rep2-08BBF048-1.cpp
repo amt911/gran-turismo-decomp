@@ -171,41 +171,49 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 // 0x08BBF048(begin, end, out) → out advanced past the last copy: the template of 0x08BBEC68, with the prologue's stores
 // and s0-s3 kept as the original keeps them (func_08B9432C spills s0 and s1, so their values reach memory).
 void func_08BBF048(Runtime &rt, AllegrexContext &ctx) {
+    const u32 begin = ctx.gpr[4];
+    const u32 end = ctx.gpr[5];
+    u32 out = ctx.gpr[6];
     GuestFrame frame(ctx, 0x20u);
     const u32 saved_s0 = ctx.gpr[16];
     const u32 saved_s1 = ctx.gpr[17];
     const u32 saved_s2 = ctx.gpr[18];
     const u32 saved_s3 = ctx.gpr[19];
     put(rt, frame.at(0xCu), saved_s3);
-    ctx.gpr[19] = ctx.gpr[5]; // end
     put(rt, frame.at(4u), saved_s1);
-    ctx.gpr[17] = ctx.gpr[4]; // source
     put(rt, frame.at(0u), saved_s0);
-    ctx.gpr[16] = ctx.gpr[6]; // out
     put(rt, frame.at(0x10u), ctx.gpr[31]);
     put(rt, frame.at(8u), saved_s2);
-    if (ctx.gpr[4] != ctx.gpr[5]) {
-        ctx.gpr[18] = ctx.gpr[4]; // next
+    // s0-s3 carry the output, the source, the next source and the end, as the callee's spills store them.
+    ctx.gpr[16] = out;
+    ctx.gpr[17] = begin;
+    ctx.gpr[19] = end;
+    if (begin != end) {
+        u32 source = begin;
         do {
-            const u32 out = ctx.gpr[16];
-            const u32 source = ctx.gpr[17];
+            const u32 next = source + 0x10u;
             ctx.gpr[4] = out;
             ctx.gpr[5] = source;
-            ctx.gpr[18] += 0x10u;
+            ctx.gpr[18] = next;
             if (out != 0u) {
                 call(rt, ctx, 0x08B9432Cu, {out, source});
-                ctx.gpr[2] = word(rt, ctx.gpr[17] + 0xCu);
-                ctx.gpr[3] = word(rt, ctx.gpr[17] + 4u);
-                ctx.gpr[4] = word(rt, ctx.gpr[17] + 8u);
-                put(rt, ctx.gpr[16] + 0xCu, ctx.gpr[2]);
-                put(rt, ctx.gpr[16] + 4u, ctx.gpr[3]);
-                put(rt, ctx.gpr[16] + 8u, ctx.gpr[4]);
+                const u32 third = word(rt, source + 0xCu);
+                const u32 first = word(rt, source + 4u);
+                const u32 second = word(rt, source + 8u);
+                ctx.gpr[2] = third;
+                ctx.gpr[3] = first;
+                ctx.gpr[4] = second;
+                put(rt, out + 0xCu, third);
+                put(rt, out + 4u, first);
+                put(rt, out + 8u, second);
             }
-            ctx.gpr[17] = ctx.gpr[18];
-            ctx.gpr[16] += 0x10u;
-        } while (ctx.gpr[18] != ctx.gpr[19]);
+            source = next;
+            out += 0x10u;
+            ctx.gpr[17] = source;
+            ctx.gpr[16] = out;
+        } while (source != end);
     }
-    ctx.gpr[2] = ctx.gpr[16];
+    ctx.gpr[2] = out;
     ctx.gpr[31] = word(rt, frame.at(0x10u));
     ctx.gpr[19] = word(rt, frame.at(0xCu));
     ctx.gpr[18] = word(rt, frame.at(8u));

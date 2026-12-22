@@ -349,45 +349,52 @@ void func_08AB6414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_088C969C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x70u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x50u}, {16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {52u, 0x60u}, {53u, 0x64u}, {54u, 0x68u}});
-    ctx.gpr[1] = 0x43480000u;
-    ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[1]);
+    const u32 self = ctx.gpr[4];
+    u32 first_word = ctx.gpr[6];
+    u32 second_word = ctx.gpr[7];
     const u32 vector = ctx.gpr[8];
-    ctx.gpr[19] = ctx.gpr[7];
-    ctx.gpr[18] = ctx.gpr[6];
+    ctx.gpr[1] = 0x43480000u;
+    ctx.fpr[0] = 200.0f;
+    ctx.gpr[19] = second_word;  // the callees see s0-s3 and f20-f22
+    ctx.gpr[18] = first_word;
     ctx.gpr[17] = vector;
-    ctx.gpr[16] = ctx.gpr[4];
-    ctx.gpr[4] = frame.at(0u);
+    ctx.gpr[16] = self;
     ctx.fpr[20] = float_at(rt, vector + 4u);
-    ctx.fpr[21] = float_at(rt, vector);
-    ctx.fpr[22] = float_at(rt, vector + 8u);
-    ctx.fpr[20] = ctx.fpr[20] + ctx.fpr[0];
-    call_here(rt, ctx, 0x089545BCu);
+    const float x = float_at(rt, vector);
+    const float z = float_at(rt, vector + 8u);
+    ctx.fpr[21] = x;
+    ctx.fpr[22] = z;
+    const float y = ctx.fpr[20] + 200.0f;
+    ctx.fpr[20] = y;
+    call_set(rt, ctx, 0x089545BCu, {frame.at(0u)});
 
-    ctx.gpr[3] = word(rt, ctx.gpr[16] + 0x14u);
+    const u32 object = word(rt, self + 0x14u);
     ctx.gpr[2] = 1u;
-    ctx.gpr[5] = frame.at(0u);
-    ctx.gpr[4] = ctx.gpr[3];
+    ctx.gpr[3] = object;
     store8(frame.at(0x2Cu), 1u);
-    put_float(rt, frame.at(0u), ctx.fpr[21]);
-    put_float(rt, frame.at(4u), ctx.fpr[20]);
-    put_float(rt, frame.at(8u), ctx.fpr[22]);
-    put(rt, frame.at(0x30u), ctx.gpr[18]);
-    put(rt, frame.at(0x34u), ctx.gpr[19]);
-    if (ctx.gpr[3] != 0u) {
-        ctx.gpr[3] = word(rt, ctx.gpr[3]);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x18u);
-        call_here(rt, ctx, ctx.gpr[2]);
+    put_float(rt, frame.at(0u), x);
+    put_float(rt, frame.at(4u), y);
+    put_float(rt, frame.at(8u), z);
+    put(rt, frame.at(0x30u), first_word);
+    put(rt, frame.at(0x34u), second_word);
+    if (object != 0u) {
+        const u32 table = word(rt, object);
+        const u32 method = word(rt, table + 0x18u);
+        ctx.gpr[3] = table;
+        ctx.gpr[2] = method;
+        call_set(rt, ctx, method, {object, frame.at(0u)});
     }
 
-    ctx.gpr[2] = load8(frame.at(0x2Cu));
-    ctx.fpr[0] = float_at(rt, frame.at(0xCu));
-    if (ctx.gpr[2] == 0u) {
-        ctx.gpr[18] = word(rt, frame.at(0x30u));
-        ctx.gpr[19] = word(rt, frame.at(0x34u));
-        put_float(rt, ctx.gpr[17] + 4u, ctx.fpr[0]);
+    const u32 refused = load8(frame.at(0x2Cu));
+    const float height = float_at(rt, frame.at(0xCu));
+    ctx.fpr[0] = height;
+    if (refused == 0u) {
+        first_word = word(rt, frame.at(0x30u));
+        second_word = word(rt, frame.at(0x34u));
+        put_float(rt, vector + 4u, height);
     }
-    ctx.gpr[2] = ctx.gpr[18];
-    ctx.gpr[3] = ctx.gpr[19];
+    ctx.gpr[2] = first_word;
+    ctx.gpr[3] = second_word;
 }
 void func_089C6BD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];

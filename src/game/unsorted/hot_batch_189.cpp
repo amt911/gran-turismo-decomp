@@ -1597,32 +1597,22 @@ void func_08AB634C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08AB836C: skips the blanks (space, tab, LF, CR) of the string whose pointer is at word(a0 + 4) and stores the advanced pointer
 // back there. v1 is the character it stopped on (v0 is 0x20 or 0x0D then). A null pointer returns at once.
 void func_08AB836C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    G[5] = word(rt, G[4] + 4u);
-    if (G[5] == 0u) return;
-    G[3] = signed_byte(rt, G[5]);
-    G[2] = 0x20u;
-    if (G[3] == 0u) return;
-    for (;;) {
-        G[5] += 1u;
-        bool blank = G[3] == 0x20u;
-        if (!blank) {
-            G[2] = 9u;
-            blank = G[3] == G[2];
+    const u32 self = ctx.gpr[4];
+    u32 cursor = word(rt, self + 4u);
+    if (cursor == 0u) return;
+    u32 character = signed_byte(rt, cursor);
+    while (character != 0u) {
+        cursor += 1u;
+        if (character != 0x20u && character != 9u && character != 0xAu && character != 0xDu) {
+            ctx.gpr[2] = 0xDu;
+            ctx.gpr[3] = character;
+            return;
         }
-        if (!blank) {
-            G[2] = 0xAu;
-            blank = G[3] == G[2];
-        }
-        if (!blank) {
-            G[2] = 0xDu;
-            blank = G[3] == G[2];
-            if (!blank) return;
-        }
-        put(rt, G[4] + 4u, G[5]);
-        G[3] = signed_byte(rt, G[5]);
-        G[2] = 0x20u;
-        if (G[3] == 0u) return;
+        put(rt, self + 4u, cursor);
+        character = signed_byte(rt, cursor);
     }
+    ctx.gpr[2] = 0x20u;
+    ctx.gpr[3] = character;
 }
 // 0x08ABA0BC: links the object at a0 into the list whose head is the global word at 0x08D77180: word 0 = vtable 0x08CD5FB8,
 // word 4 = the old head, word 8 = a0, and the head becomes a0 + 4. Then calls 0x08C3C138(a0 + 0xC, a0) and stores a1 at +0x18.
@@ -1722,17 +1712,15 @@ void func_08AD8754(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08AD8D54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
-    const u32 target = G[4];
-    const u32 bit = G[5];
-    G[2] = (G[5] - 2u) < 0xBu ? 1u : 0u;
-    if (G[2] != 0u) {
-        call_here(rt, ctx, 0x08AEB808u);
-        G[2] = signed_half(rt, target);
-        G[3] = 1u << (bit & 31u);
-        G[2] |= G[3];
-        store16(target, G[2]);
-        call_here(rt, ctx, 0x08AEB82Cu);
-    }
+    const u32 target = ctx.gpr[4];
+    const u32 bit = ctx.gpr[5];
+    const bool in_range = (bit - 2u) < 0xBu;
+    ctx.gpr[2] = in_range ? 1u : 0u;
+    if (!in_range) return;
+    call_set(rt, ctx, 0x08AEB808u, {target, bit});
+    store16(target, signed_half(rt, target) | (1u << (bit & 31u)));
+    // a0 and a1 are not reloaded for the second call: it gets what the first one left
+    call_set(rt, ctx, 0x08AEB82Cu, {ctx.gpr[4], ctx.gpr[5]});
 }
 // 0x08ADAEEC: r = 0. If 0x08AD9E74(a0, 0x08C90CF8) returns an entry whose signed byte at +0x14 is not zero, r = 0x08ADAB0C(a0,
 // 0x08C90CF8) > 0 ? 0 : 1. Returns r in v0 and v1.
@@ -1845,26 +1833,28 @@ void func_08AEFA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // equals word(a0 + 8) it calls 0x08C3EBD8 instead; a null cursor is advanced without a write.
 void func_08AF10C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
-    const u32 self = G[4];
-    const u32 value = G[5];
-    G[3] = word(rt, self + 4u);
-    G[2] = word(rt, self + 8u);
-    G[6] = frame.at(0u);
-    G[5] = G[3];
+    const u32 self = ctx.gpr[4];
+    const u32 value = ctx.gpr[5];
+    u32 cursor = word(rt, self + 4u);
+    const u32 end = word(rt, self + 8u);
     put_float(rt, frame.at(4u), ctx.fpr[12]);
     put(rt, frame.at(0u), value);
-    if (G[3] == G[2]) {
-        call_here(rt, ctx, 0x08C3EBD8u);
+    if (cursor == end) {
+        ctx.gpr[2] = end;
+        ctx.gpr[3] = cursor;
+        call_set(rt, ctx, 0x08C3EBD8u, {self, cursor, frame.at(0u)});
         return;
     }
-    G[2] = word(rt, frame.at(4u));
-    if (G[3] != 0u) {
-        put(rt, G[3], value);
-        put(rt, G[3] + 4u, G[2]);
-        G[3] = word(rt, self + 4u);
+    const u32 amount = word(rt, frame.at(4u));
+    ctx.gpr[2] = amount;
+    if (cursor != 0u) {
+        put(rt, cursor, value);
+        put(rt, cursor + 4u, amount);
+        cursor = word(rt, self + 4u);
     }
-    G[3] += 8u;
-    put(rt, self + 4u, G[3]);
+    cursor += 8u;
+    put(rt, self + 4u, cursor);
+    ctx.gpr[3] = cursor;
 }
 void func_08AF8A50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 result = 0u;

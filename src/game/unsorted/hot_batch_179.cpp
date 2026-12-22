@@ -329,18 +329,18 @@ void func_088936F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Stores the byte-swapped a1 at +0x18 of the object *a0 after 08894B60 has run on it; does nothing when *a0 is null.
 void func_08894E8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        G[16] = __builtin_bswap32(G[5]);
-        G[2] = word(rt, G[4]);
-        G[4] = G[2];
-        if (G[2] != 0u) {
-            call_here(rt, ctx, 0x08894B60u);
-            put(rt, G[2] + 0x18u, G[16]);
-        }
+    const u32 holder = ctx.gpr[4];
+    const u32 value = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const u32 swapped = __builtin_bswap32(value);
+    const u32 object = word(rt, holder);
+    ctx.gpr[2] = object;
+    ctx.gpr[4] = object;
+    if (object != 0u) {
+        const u32 result = call_set(rt, ctx, 0x08894B60u, {object, value});
+        put(rt, result + 0x18u, swapped);
     }
-    G[16] = s0;
 }
 // Resets the car-state record at word(a0+0x24): scale 1.0 at +0xA8, the float at 0x520 of the object at word(a0+8) stored at +0x34 and +0x24, zero words at +0x28/+0x2C/+0x30, zero bytes at +0x95 and +0x3A.
 void func_088BCA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 8u); G[2] = word(rt, G[4] + 0x24u); G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; ctx.fpr[1] = float_at(rt, G[3] + 0x520u); put(rt, G[2] + 0xA8u, G[1]); put(rt, G[2] + 0x34u, bits_of(ctx.fpr[1])); store8(G[2] + 0x95u, 0u); put(rt, G[2] + 0x24u, bits_of(ctx.fpr[1])); put(rt, G[2] + 0x28u, 0u); put(rt, G[2] + 0x2Cu, 0u); put(rt, G[2] + 0x30u, 0u); store8(G[2] + 0x3Au, 0u); }

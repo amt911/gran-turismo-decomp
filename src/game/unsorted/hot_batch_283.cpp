@@ -128,16 +128,16 @@ u32 drop_count(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 addr
 // A reference at `ref`: when its count at +4 drops to 1 (last), the vtable's +8 entry runs with `ref`; when the count at +8 then drops
 // to 1, the vtable's +0xC entry runs with `ref`.
 void release_ref(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 ref) {
+    // `lw v1, 0(ref); lw v0, offset(v1); jalr v0` with a0 = ref
+    auto run = [&](u32 offset) {
+        const u32 table = word(rt, ref);
+        ctx.gpr[3] = table;
+        call_indirect(rt, ctx, word(rt, table + offset), {ref});
+    };
     if (drop_count(rt, ctx, ref + 4u) != 1u) return;
-    ctx.gpr[3] = word(rt, ref);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 8u);
-    ctx.gpr[4] = ref;
-    call_here(rt, ctx, ctx.gpr[2]);
+    run(8u);
     if (drop_count(rt, ctx, ref + 8u) != 1u) return;
-    ctx.gpr[3] = word(rt, ref);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
-    ctx.gpr[4] = ref;
-    call_here(rt, ctx, ctx.gpr[2]);
+    run(0xCu);
 }
 
 } // namespace
