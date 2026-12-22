@@ -134,6 +134,7 @@ void func_08917300(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(self + 0x18u, 0u);
     put(rt, frame.at(8u), 0u);
     put(rt, frame.at(0xCu), 0u);
+    ctx.gpr[2] = 1u;  // 0x08917308; still there after the call when the count is 0 (0x08BDC338 returns at once and leaves v0)
     (void)call(rt, ctx, 0x08BDC338u, {self, 0u, ctx.gpr[5], frame.at(8u)});
     const u32 temporary = word(rt, frame.at(0xCu));
     if (temporary != 0u) {
