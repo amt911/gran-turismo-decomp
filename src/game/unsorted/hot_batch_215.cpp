@@ -1600,19 +1600,21 @@ void func_08B659B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B77654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; G[4] = 0x08B80000u; G[3] = 0x08B79E68u; if (G[3] != 0u) { call_here(rt, ctx, 0x08B79E68u); G[16] = G[2]; call_here(rt, ctx, 0x08B796C4u); G[6] = 0x08C90000u; G[3] = 0x08C90000u; G[5] = 0x08C96B94u; G[4] = 0x08C96B9Cu; if (G[16] != G[2]) { call_here(rt, ctx, 0x08C7A960u); G[4] = G[17]; call_here(rt, ctx, 0x08C7AAA8u); } G[4] = G[16]; call_here(rt, ctx, 0x08B7AE14u); G[4] = G[16]; call_here(rt, ctx, 0x08B7A0A8u); G[16] = G[2]; call_here(rt, ctx, 0x08C7A8E0u); G[5] = 0u; G[6] = 0u; G[7] = frame.at(0u); G[8] = 0u; G[4] = G[16]; if (G[2] != G[16]) { call_here(rt, ctx, 0x08C7A8D0u); G[4] = G[16]; call_here(rt, ctx, 0x08C7A8C8u); G[4] = G[17]; call_here(rt, ctx, 0x08C7AAA8u); } } G[4] = 1u; G[5] = 0u; G[6] = 0u; G[7] = 0u; G[8] = 0u; call_here(rt, ctx, 0x08C7A908u); } G[16] = s0; G[17] = s1; }
 // 0x08B94D30: allocates an 0x18-byte block (0x08B35DA0) and, unless the block is -0x10, stores the word at a3 in its +0x10 and fills the
-// +0x14 part through 0x08B9432C (a1 = a3 + 4). Then 0x08B5F2B8 (flag 1, the block, a2, self + 4) takes it, self's counter at +0x14 goes up
+// +0x14 part through 0x08B9432C (a1 = a3 + 4). Then 0x08B5F2B8 (the insert-left flag, the block, a2, self + 4) takes it, self's counter at +0x14 goes up
 // by one, and the block is returned (v0), with the new counter in v1.
 void func_08B94D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a2 = ctx.gpr[6];
     const u32 a3 = ctx.gpr[7];
     GuestFrame frame(ctx, 0x20u);
+    // insert_left: a child slot was given (a1), the parent is the header, or the key is below the parent's (signed).
+    const u32 left = (ctx.gpr[5] != 0u || a2 == self + 4u || static_cast<std::int32_t>(word(rt, a3)) < static_cast<std::int32_t>(word(rt, a2 + 0x10u))) ? 1u : 0u;
     const u32 block = call_set(rt, ctx, 0x08B35DA0u, {0x18u});
     if (block + 0x10u != 0u) {
         put(rt, block + 0x10u, word(rt, a3));
         call_set(rt, ctx, 0x08B9432Cu, {block + 0x14u, a3 + 4u});
     }
-    call_set(rt, ctx, 0x08B5F2B8u, {1u, block, a2, self + 4u});
+    call_set(rt, ctx, 0x08B5F2B8u, {left, block, a2, self + 4u});
     const u32 count = word(rt, self + 0x14u) + 1u;
     put(rt, self + 0x14u, count);
     ctx.gpr[2] = block;

@@ -693,7 +693,7 @@ void func_08B63BEC(Runtime &rt, AllegrexContext &ctx) {
         position = call(rt, ctx, 0x08B636A0u, {start, value, position, frame.at(0x0Cu)});
         position = call(rt, ctx, 0x08B63614u, {position, frame.at(8u)});
         const u32 used = word(rt, frame.at(0x14u)) + word(rt, frame.at(4u));
-        if (limit >= used) {
+        if (limit < used) {  // before this entry: the table is sorted, so no entry covers it
             put(rt, frame.at(0x34u), 0u);
             mode = 1u;
             start = 0u;

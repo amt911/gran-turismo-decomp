@@ -1538,8 +1538,9 @@ void assign_holder(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 sourc
 bool probe_first_item(Runtime &rt, AllegrexContext &ctx, u32 out, u32 vector, u32 empty_rep) {
     (void)call(rt, ctx, 0x08A759E0u, {out, vector, 0u});
     const u32 found = word(rt, out);
+    const u32 empty = word(rt, empty_rep);  // `lw s1, %lo(global)`: the rep pointer the global holds
     (void)call(rt, ctx, 0x08A69D68u, {out});
-    return found == empty_rep;
+    return found == empty;
 }
 
 // 0x08A8D574 (owner = a0, vector = a1, mode = a2): the work func_08A8DAB4 hands over after it appended one item to the
