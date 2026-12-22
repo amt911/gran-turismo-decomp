@@ -13256,8 +13256,13 @@ void func_08995138(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = call_guest(rt, ctx, 0x08A013D8u, {self, other});
     }
     if (other == 0u) return;
-    ctx.gpr[2] = word(rt, other + 0x120u);  // the original's last load into v0
-    for (const std::uint32_t offset : {0x128u, 0x120u, 0x124u}) rt.memory().store32(self + offset, word(rt, other + offset));
+    // the three loads come before the stores
+    ctx.fpr[0] = float_at(rt, other + 0x128u);
+    ctx.gpr[2] = word(rt, other + 0x120u);
+    ctx.fpr[1] = float_at(rt, other + 0x124u);
+    hot::put_float(rt, self + 0x128u, ctx.fpr[0]);
+    rt.memory().store32(self + 0x120u, ctx.gpr[2]);
+    hot::put_float(rt, self + 0x124u, ctx.fpr[1]);
 }
 // func_08995138 with other constants:
 void func_089CA760(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -13268,8 +13273,13 @@ void func_089CA760(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = call_guest(rt, ctx, 0x08A0D0CCu, {self, other});
     }
     if (other == 0u) return;
-    ctx.gpr[2] = word(rt, other + 0x120u);  // the original's last load into v0
-    for (const std::uint32_t offset : {0x128u, 0x120u, 0x124u}) rt.memory().store32(self + offset, word(rt, other + offset));
+    // the three loads come before the stores
+    ctx.fpr[0] = float_at(rt, other + 0x128u);
+    ctx.gpr[2] = word(rt, other + 0x120u);
+    ctx.fpr[1] = float_at(rt, other + 0x124u);
+    hot::put_float(rt, self + 0x128u, ctx.fpr[0]);
+    rt.memory().store32(self + 0x120u, ctx.gpr[2]);
+    hot::put_float(rt, self + 0x124u, ctx.fpr[1]);
 }
 
 // func_08926398(this): the vtable, func_08926384(this, 0.0), then the scales +0x14 / +0x1C = 1.0 and the
@@ -34484,7 +34494,10 @@ void func_08B86708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     null_check(rt, ctx, held, 0x08C97BA4u);
     (void)gt::game::hot::call_indirect(rt, ctx, method_of(rt, held, 12u), {frame.at(4u), held});
     (void)call_guest(rt, ctx, 0x08B855E0u, {self + 20u, frame.at(4u)});
-    release_string(rt, ctx, word(rt, frame.at(4u)));
+    const std::uint32_t data = word(rt, frame.at(4u));
+    if (data - 12u == kEmptyStringRep) return;
+    if (static_cast<std::int32_t>(call_guest(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0)
+        (void)call_guest(rt, ctx, 0x08B8542Cu, {data - 12u, frame.at(0u)});  // the sink lies in this frame
 }
 
 // func_08AD0C10(this): under the lock +0x4, the eight slots +0x74.. are emptied, each object closed

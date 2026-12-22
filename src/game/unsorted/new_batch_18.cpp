@@ -236,6 +236,12 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
     call_set(rt, ctx, 0x08B8542Cu, {holder, sink});
 }
 
+// release_shared where the original leaves the empty string's address in v0 when there is nothing to release.
+void release_shared_last(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
+    ctx.gpr[2] = 0x08D74FD0u;
+    release_shared(rt, ctx, slot, sink);
+}
+
 // 0x0885CF00 (a0 = a holder of one object): walks the records of the object at word(a0) (count at +4, records at
 // word(owner), stride 0x188) and, for a record whose bytes +0x16/+0x17 say "pending" and whose byte +4 is zero, builds a
 // name (0x08B37640(sp, 0x08C9F57C, index)) and hands it to 0x0885D480; when the lookup 0x08862150(word(a0 + 4), index)
@@ -632,7 +638,7 @@ void func_08A4AE9C(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A85B1Cu, {temporary, word(rt, frame.at(0x10u)) == 0u ? 1u : 0u});
     if (output != temporary) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, temporary)});
     call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    release_shared(rt, ctx, frame.at(8u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(8u), frame.at(0u));
 }
 
 // 0x08A54718 (a0 = a map, a1 = a key holder): every node of the list at a0 + 0x44 (end a0 + 0x3C, next from
@@ -938,7 +944,7 @@ void func_08BF6B98(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
     if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 // func_08BF6B98 with other constants:
 void func_08BEB7BC(Runtime &rt, AllegrexContext &ctx) {
@@ -966,7 +972,7 @@ void func_08BEB7BC(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
     if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 void func_08C06104(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -993,7 +999,7 @@ void func_08C06104(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
     if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 // func_08BF6B98 with other constants:
 void func_08C07B50(Runtime &rt, AllegrexContext &ctx) {
@@ -1021,7 +1027,7 @@ void func_08C07B50(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
     if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 
 // 0x08BFF7B8: the same as 0x08BF6B98, byte for byte.
@@ -1050,7 +1056,7 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
     if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared(rt, ctx, frame.at(4u), frame.at(0u));
+    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
 
 } // namespace

@@ -333,25 +333,33 @@ void func_08A9411C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08C98D34 when it is null); a tail jump to func_08817C2C(first result, second result).
 void func_08817EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = ctx.gpr[5];
-    const std::uint32_t first = call_set(rt, ctx, 0x08817A54u, {}).v0;
-    const std::uint32_t object = word(rt, holder);
-    ctx.gpr[4] = 0x08C98D34u;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
-    const std::uint32_t second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
+    std::uint32_t first, second;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        first = call_set(rt, ctx, 0x08817A54u, {}).v0;
+        const std::uint32_t object = word(rt, holder);
+        ctx.gpr[4] = 0x08C98D34u;
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
+        ctx.gpr[3] = word(rt, object);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
+        second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
+    }
     tail_call(ctx, 0x08817C2Cu, {first, second});
 }
 // func_08817EBC with other constants:
 void func_0881BC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = ctx.gpr[5];
-    const std::uint32_t first = call_set(rt, ctx, 0x0881B068u, {}).v0;
-    const std::uint32_t object = word(rt, holder);
-    ctx.gpr[4] = 0x08C98EFCu;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
-    const std::uint32_t second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
+    std::uint32_t first, second;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        first = call_set(rt, ctx, 0x0881B068u, {}).v0;
+        const std::uint32_t object = word(rt, holder);
+        ctx.gpr[4] = 0x08C98EFCu;
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
+        ctx.gpr[3] = word(rt, object);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
+        second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
+    }
     tail_call(ctx, 0x0881B40Cu, {first, second});
 }
 
