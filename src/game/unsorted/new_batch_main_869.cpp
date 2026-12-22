@@ -209,7 +209,7 @@ void func_0895F194(Runtime &rt, AllegrexContext &ctx) {
         const u32 fresh = byte_u(rt, data + 0x67Au);
         put_float(rt, out_float, static_cast<float>(static_cast<s32>(0x14u - fresh)) / 60.0f);
         result = 1.0f;
-    } else if (index >= 5u) {
+    } else if (static_cast<s32>(index) >= 5) {  // `slti`: a huge index takes the last branch
         const u32 offset = byte_u(rt, data + 0x678u) - index;
         u32 slot = offset + 2u;
         if (static_cast<s32>(slot) < 0) slot = offset + 7u;
