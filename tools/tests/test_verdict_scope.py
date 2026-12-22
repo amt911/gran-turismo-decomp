@@ -33,11 +33,11 @@ def test_docs_mods_routes_and_renderer_skip_it():
                                 "tools/patches/lcs-recomp/0063-ge-stencil.patch"], read)
 
 
-READING_TOOLS = ["disasm", "call_audit"]
+READING_TOOLS = ["disasm", "call_audit", "family_members", "family_clone"]
 
 
 def test_the_disassembler_and_the_call_audit_skip_it():
-    # PR 1597 changed only these two, and its verdict compared every function in all eleven scenes until they timed out.
+    # PR 1597 changed only the first two, and its verdict compared every function in all eleven scenes until they timed out.
     assert not needs_synthetic([f"tools/{name}.py" for name in READING_TOOLS]
                                + [f"tools/tests/test_{name}.py" for name in READING_TOOLS], read)
 
@@ -48,6 +48,12 @@ def test_nothing_the_build_or_the_gate_runs_imports_them():
     loaded = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.split()
     assert "tools.decomp_gate" in loaded
     assert not {f"tools.{name}" for name in READING_TOOLS} & set(loaded)
+    assert not [name for name in loaded if name == "tools.equiv" or name.startswith("tools.equiv.")]
+
+
+def test_the_prover_and_the_constant_reader_skip():
+    assert not needs_synthetic(["tools/family_members.py", "tools/equiv/table_rows.py", "tools/equiv/include/equiv_oracle.hpp"], read)
+    assert needs_synthetic(["tools/decomp_gate.py"], read)
 
 
 def test_empty_diff_skips():
