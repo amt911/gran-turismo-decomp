@@ -4455,8 +4455,7 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
 ## Of two NaNs, the product keeps the first operand's (2026-12-22)
 - `0889FFDC` and `0889FEF8` (weighted sums) looked like the known NaN noise: three bytes of payload. They were not. Reading the compiled
   original (`objdump`) showed every `addss` keeps its first operand, so the difference came from the products: the original keeps `fs`, the
-  weight, and plain `a * b` in the draft kept the value's NaN. `mul_keeping_nan` keeps it. `0894A520` (a sum of four products, seen in one dirt case
-  of #1604's verdict) was the same and has the same fix.
+  weight, and plain `a * b` in the draft kept the value's NaN. `mul_keeping_nan` keeps it.
 - So look before filing a payload mismatch under noise: the same bytes in every scene mean a rule, not chance.
 
 ## A caller of setjmp cannot be decompiled either, and only `--decomp on` says so (2026-12-22)
