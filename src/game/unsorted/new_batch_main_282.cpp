@@ -1858,7 +1858,7 @@ void shared_object_text(Runtime &rt, AllegrexContext &ctx) {
     const u32 holder_pointer = ctx.gpr[7];
     if (count <= 0) return;
     const u32 holder = word(rt, holder_pointer);
-    const u32 engine = call_set(rt, ctx, 0x08B09A04u, {0x08CF6648u});
+    const u32 engine = call_set(rt, ctx, 0x08B09A04u, {word(rt, 0x08CF6648u)});
     if (holder == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAC378u});
     const u32 name = call_indirect(rt, ctx, slot_of(rt, holder, 0x3Cu), {holder});
     if (call_set(rt, ctx, 0x08B2F8A4u, {engine, name, frame.at(0x30u)}) == 0u) return;
