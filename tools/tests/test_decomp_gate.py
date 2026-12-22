@@ -728,7 +728,7 @@ def test_the_synthetic_case_count_is_the_one_route_shell_uses(monkeypatch):
     assert "GT_SYNTH=64 " in gate.route_shell(Path("build/gt_native"), "synth", "t1", Path("recomp/analysis"))
 
 
-@pytest.mark.parametrize("route, seconds", [(None, 1500), ("dealer", 1500), ("race", 1800)])
+@pytest.mark.parametrize("route, seconds", [(None, 1800), ("dealer", 1800), ("race", 2100)])
 def test_the_synthetic_phase_follows_the_route_gt_synth_route_names(route, seconds):
     """Script natives fault in the original after the dealer route: the race objects their holders reach do not exist
     yet. GT_SYNTH_ROUTE picks the route that sets the scene; its run is the full gate's length plus SYNTH_EXTRA."""
@@ -750,7 +750,7 @@ def test_a_synthetic_run_after_a_save_route_gets_its_save(monkeypatch):
 
 def test_several_synthetic_routes_run_side_by_side():
     # The verdict re-checks every function a synthetic route verified: dealer, race and four more (2026-10-27).
-    assert gate.synth_routes("dealer,race") == (("dealer", 1500), ("race", 1800))
+    assert gate.synth_routes("dealer,race") == (("dealer", 1800), ("race", 2100))
 
 
 def test_coverage_can_run_the_synthetic_gate(monkeypatch):

@@ -22,7 +22,8 @@ def run_verdict(tmp_path: Path, env_extra: dict[str, str], fail_fetches: int = 0
     subprocess.run(["git", "clone", "-q", str(origin), str(tree)], check=True)
     for name in ("taskset", "systemd-run", "ctest", "cmake"):
         stub = bindir / name
-        stub.write_text(f'#!/bin/sh\necho "{name} $*" >> {calls}\n')
+        stub.write_text(f'#!/bin/sh\necho "{name} $*" >> {calls}\n'
+                        + (f'echo "jobs=${{GT_SYNTH_JOBS:-unset}} $*" >> {calls}.jobs\n' if name == "taskset" else ""))
         stub.chmod(0o755)
     if fail_fetches:  # a git that fails its first N fetches, as a concurrent verdict's ref lock does (verdict 615)
         real_git = subprocess.run(["sh", "-c", "command -v git"], capture_output=True, text=True, check=True).stdout.strip()
@@ -50,7 +51,7 @@ def run_verdict(tmp_path: Path, env_extra: dict[str, str], fail_fetches: int = 0
     (tree / "game_files" / "UCES01245-GAMEDAT").mkdir(parents=True)
     # The caller's own GT_GATE_CPUS / GT_SYNTH_CPUS / GT_VERDICT_SCOPE must not leak in (the runners export them: verdicts
     # 580 and 846).
-    base = {k: v for k, v in os.environ.items() if k not in ("GT_GATE_CPUS", "GT_SYNTH_CPUS", "GT_VERDICT_SCOPE")}
+    base = {k: v for k, v in os.environ.items() if k not in ("GT_GATE_CPUS", "GT_SYNTH_CPUS", "GT_VERDICT_SCOPE", "GT_SYNTH_JOBS", "GT_VERIFY_SYNTH_GROUPS")}
     env = dict(base, PATH=f"{bindir}:{os.environ['PATH']}", GT_VERIFY_TREE=str(tree), **env_extra)
     subprocess.run(["bash", str(REPO / "tools" / "verdict.sh"), "main", "t"], env=env, cwd=tree, capture_output=True, timeout=60)
     lines = calls.read_text().splitlines() if calls.exists() else []
@@ -60,21 +61,36 @@ def run_verdict(tmp_path: Path, env_extra: dict[str, str], fail_fetches: int = 0
 
 def test_defaults_split_the_desktop(tmp_path):
     lines = run_verdict(tmp_path, {})
-    # gate + five synthetic groups (every function installed); their order depends on GT_VERIFY_OVERLAP
+    # gate + eleven scenes, one at a time (every function installed), each on all the CPUs with a worker per CPU: the gate waits for
+    # them. With 35,987 functions two scenes of six workers met the 30-minute lock cap (verdict 1604).
     gate = [line for line in lines if "decomp_gate full" in line]
     synth = [line for line in lines if "decomp_gate full" not in line]
     assert len(gate) == 1 and gate[0].startswith("taskset -c 6-11,18-23 ")
-    assert len(synth) == 5 and all(line.startswith("taskset -c 0-5,12-17 ") for line in synth)
+    cpus = os.cpu_count()
+    assert len(synth) == 11 and all(line.startswith(f"taskset -c 0-{cpus - 1} ") for line in synth)
+    jobs = [line for line in (tmp_path / "calls.txt.jobs").read_text().splitlines() if "decomp_gate synth" in line]
+    assert len(jobs) == 11 and all(line.startswith(f"jobs={cpus} ") for line in jobs)
+
+
+def test_a_scoped_verdict_keeps_the_halves_and_the_default_workers(tmp_path):
+    synth = [line for line in run_verdict(tmp_path, {}, scope="only 2") if "decomp_gate synth" in line]
+    assert len(synth) == 3 and all(line.startswith("taskset -c 0-5,12-17 ") for line in synth)
+    assert all(line.startswith("jobs=unset ") for line in (tmp_path / "calls.txt.jobs").read_text().splitlines())
+
+
+def test_overlapped_full_scenes_stay_off_the_gates_cpus(tmp_path):
+    synth = [line for line in run_verdict(tmp_path, {"GT_VERIFY_OVERLAP": "1"}) if "decomp_gate synth" in line]
+    assert len(synth) == 11 and all(line.startswith("taskset -c 0-5,12-17 ") for line in synth)
 
 
 def test_environment_overrides_both_sets(tmp_path):
     lines = run_verdict(tmp_path, {"GT_GATE_CPUS": "0-11", "GT_SYNTH_CPUS": "0-11"})
-    assert len(lines) == 6 and all(line.startswith("taskset -c 0-11 ") for line in lines)
+    assert len(lines) == 12 and all(line.startswith("taskset -c 0-11 ") for line in lines)
 
 
 def test_a_failed_fetch_is_retried(tmp_path):
     # two verdicts share one object store; a fetch that loses the ref lock must not end the verdict as "no branch"
-    assert len(run_verdict(tmp_path, {"GT_FETCH_RETRY_S": "0"}, fail_fetches=2)) == 6
+    assert len(run_verdict(tmp_path, {"GT_FETCH_RETRY_S": "0"}, fail_fetches=2)) == 12
 
 
 def test_a_fetch_that_keeps_failing_still_stops(tmp_path):
@@ -108,7 +124,7 @@ def test_boot_exit_after_can_be_overridden(tmp_path):
 
 def test_synth_installs_every_function_by_default(tmp_path):
     synth = [line for line in run_verdict(tmp_path, {}) if "decomp_gate synth" in line]
-    assert len(synth) == 5 and not any("--only" in line for line in synth)
+    assert len(synth) == 11 and not any("--only" in line for line in synth)
 
 
 def test_synth_installs_only_the_prs_functions_when_the_scope_says_so(tmp_path):
@@ -160,4 +176,4 @@ def test_full_scope_gate_waits_for_the_synthetic_groups(tmp_path):
     """Every function installed: the groups take up to ~30 min, so the gate waits for them (verdict 846 lost three
     groups to the lock cap beside the gate)."""
     lines = [line for line in run_verdict(tmp_path, {}, scope="synthetic") if "decomp_gate" in line]
-    assert [("full" in line) for line in lines] == [False] * 5 + [True]
+    assert [("full" in line) for line in lines] == [False] * 11 + [True]

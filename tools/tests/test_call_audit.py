@@ -390,3 +390,45 @@ def test_dead_switch_cases_of_an_expanded_helper_do_not_report(tmp_path, monkeyp
     monkeypatch.setattr(ca, "_load_words_of", lambda elf, tsv: words_of_map(funcs))
     assert ca.main([str(src)]) == 0
     assert "0 findings" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("signature", [
+    "u32 call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {",
+    "inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address,\n"
+    "                              std::initializer_list<std::uint32_t> arguments) {",
+    "static u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments = {}) {",
+])
+def test_call_helpers_are_found_in_every_spelling_the_sources_use(signature):
+    # 0x08938B0C lost t0 in a file whose helper names its types `psprecomp::Runtime`: the audit saw none of its calls (#1606).
+    source = f"{signature}\n    return call_guest(rt, ctx, target, arguments);\n}}\n"
+    assert "call_set" in ca.call_helpers(source)
+    assert ca.v0_only_helpers(source) == {"call_set"}
+
+
+def test_local_helpers_with_qualified_types_are_found():
+    source = "static u32 pick(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 self) {\n    return call(rt, ctx, 0x08900000u, {self});\n}\n"
+    assert ca.local_helpers(source, ca.CALL_HELPERS)["pick"][0] == ["self"]
+
+
+def test_main_reports_an_argument_dropped_through_a_qualified_helper(tmp_path, monkeypatch, capsys):
+    words = {CALLER: [addiu(T0, 0, 1), jal(TARGET), NOP, JR_RA, NOP], TARGET: [addu(V0, A0, T0), JR_RA, NOP]}
+    monkeypatch.setattr(ca, "_load_words_of", lambda elf, tsv: words_of_map(words))
+    path = tmp_path / "a.cpp"
+    path.write_text("u32 call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> a) {\n"
+                    "    return call_guest(rt, ctx, target, a);\n}\n"
+                    f"void func_{CALLER:08X}(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {{\n"
+                    f"    call_set(rt, ctx, 0x{TARGET:08X}u, {{ctx.gpr[4]}});\n}}\n")
+    assert ca.main([str(path)]) == 1
+    assert "asm sets t0" in capsys.readouterr().out
+
+
+def test_a_compound_assignment_sets_the_register():
+    # `ctx.gpr[4] += 0x10u; call_here(rt, ctx, X);` passes a0: 38 of the first 109 findings were this form.
+    assert ca.assigned_regs("ctx.gpr[4] += 0x10u; G[5] <<= 2u; if (G[6] <= 3u) return; if (G[7] == 1u) return;") == {4, 5}
+
+
+def test_a_helper_that_hands_the_whole_result_on_keeps_v1():
+    source = ("inline GuestResult call_keep(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address,\n"
+              "                             std::initializer_list<std::uint32_t> arguments) {\n"
+              "    const GuestResult result = call_guest(rt, ctx, address, arguments);\n    take(ctx, result);\n    return result;\n}\n")
+    assert ca.v0_only_helpers(source) == set()
