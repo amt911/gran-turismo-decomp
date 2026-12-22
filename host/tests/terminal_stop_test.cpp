@@ -67,14 +67,14 @@ int main() {
         const auto difference = gt::terminal_difference(input(), other, 8u);
         check(difference && has(*difference, "08B77654") && has(*difference, "08B7B34C"), "another routine names both");
     }
-    const struct { unsigned reg; const char *name; } compared[] = {{4u, "a0"}, {7u, "a3"}, {8u, "t0"}, {11u, "t3"}, {16u, "s0"}, {23u, "s7"}, {29u, "sp"}, {30u, "fp"}};
+    const struct { unsigned reg; const char *name; } compared[] = {{4u, "a0"}, {7u, "a3"}, {8u, "t0"}, {11u, "t3"}, {29u, "sp"}};
     for (const auto &c : compared) {
         auto other = input();
         other.gpr[c.reg] ^= 1u;
         const auto difference = gt::terminal_difference(input(), other, 8u);
         check(difference && has(*difference, c.name), std::string(c.name) + " is compared and named");
     }
-    for (const unsigned reg : {0u, 1u, 2u, 3u, 12u, 15u, 24u, 25u, 26u, 28u, 31u}) {  // ra is the harness's own in a decompiled body
+    for (const unsigned reg : {0u, 1u, 2u, 3u, 12u, 15u, 16u, 23u, 24u, 25u, 26u, 28u, 30u, 31u}) {  // s0-s7, fp and ra: a decompiled body does not keep them
         auto other = input();
         other.gpr[reg] ^= 1u;
         check(!gt::terminal_difference(input(), other, 8u), "register " + std::to_string(reg) + " is not compared");
