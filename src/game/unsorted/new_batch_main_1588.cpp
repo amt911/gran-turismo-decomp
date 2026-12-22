@@ -324,7 +324,8 @@ void func_08927ED8(Runtime &rt, AllegrexContext &ctx) {
     if (kind == 2u) {
         (void)call_set(rt, ctx, 0x08927148u, {self, word(rt, self + 0x1FD0u)});
     } else {
-        put(rt, self + 0x1FD0u, kind);
+        // The kind is asked for again; that answer is the one kept.
+        put(rt, self + 0x1FD0u, call_set(rt, ctx, 0x089277BCu, {self}));
         (void)call_set(rt, ctx, 0x08927148u, {self, 2u});
     }
     const u32 obj = call_set(rt, ctx, 0x089273D8u, {self});
