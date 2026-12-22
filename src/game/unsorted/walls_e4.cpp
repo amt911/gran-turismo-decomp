@@ -86,6 +86,20 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) 
 
 // ---- 0x08906A44 / 0x0890703C ----
 
+// The original keeps its arguments and objects in saved registers; callees spill them to stacks that stay visible.
+struct LiveRegisters {
+    explicit LiveRegisters(AllegrexContext &context) : ctx(context) {
+        for (unsigned k = 0; k < 7u; ++k) saved[k] = ctx.gpr[16u + k];
+    }
+    LiveRegisters(const LiveRegisters &) = delete;
+    LiveRegisters &operator=(const LiveRegisters &) = delete;
+    ~LiveRegisters() {
+        for (unsigned k = 0; k < 7u; ++k) ctx.gpr[16u + k] = saved[k];
+    }
+    AllegrexContext &ctx;
+    u32 saved[7];
+};
+
 // Drops one count of the owner; the last one destroys it, an intermediate one may hand over its pending pair.
 void release_owner(Runtime &rt, AllegrexContext &ctx, u32 owner) {
     call(rt, ctx, kOwnerLock, {owner});
@@ -148,8 +162,13 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     const u32 name = ctx.gpr[5];
     const u32 owner_pointer = ctx.gpr[7];
     GuestFrame frame(ctx, 0x30u);
+    LiveRegisters live(ctx);
+    ctx.gpr[20] = self;
+    ctx.gpr[21] = name;
+    ctx.gpr[22] = owner_pointer;
 
     const u32 object = call(rt, ctx, kAllocate, {0x15Cu});
+    ctx.gpr[16] = object;
     call(rt, ctx, 0x08BD5870u, {object, name});
     put(rt, self, object);
     const u32 block = call(rt, ctx, kAllocate, {0x10u});
@@ -162,7 +181,9 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B8E380u, {self + 4u, object, object});
 
     const u32 first_object = word(rt, self);
+    ctx.gpr[16] = first_object;
     const u32 task = call(rt, ctx, kAllocate, {0x88u});
+    ctx.gpr[18] = task;
     call(rt, ctx, 0x08AC0640u, {task});
     put(rt, task + 0x30u, 0x08BD4A8Cu);
     put(rt, task + 0x38u, first_object);
@@ -173,6 +194,7 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(task + 0x48u, rt.memory().load8(kTaskName + 0xCu));
 
     const u32 owner = word(rt, owner_pointer);
+    ctx.gpr[17] = owner;
     add_owner_count(rt, ctx, owner);
     put(rt, frame.at(8u), task);
     add_owner_count(rt, ctx, owner);
@@ -183,6 +205,7 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     put(rt, counted, 0x08CC5570u);
     put(rt, counted + 0xCu, task);
     put(rt, counted + 0x10u, owner);
+    ctx.gpr[16] = counted;
     add_owner_count(rt, ctx, owner);
     put(rt, frame.at(0xCu), counted);
     release_owner(rt, ctx, owner);
