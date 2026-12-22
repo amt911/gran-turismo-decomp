@@ -414,7 +414,7 @@ void func_08AEA378(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0x100u), text);
     const u32 found = call(rt, ctx, 0x08B77C14u, {frame.at(0x100u), base, size, 0x8u, 0x08AE9F78u});
     if (found == 0u) {
-        if ((word(rt, 0x08C9763Cu) & 1u) != 0u)
+        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
             call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91D20u, 0x1F7u, 0x08C91D2Cu, text});
         ctx.gpr[2] = 0u;
         return;

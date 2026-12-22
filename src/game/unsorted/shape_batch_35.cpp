@@ -81,7 +81,7 @@ void func_08AF86BC(Runtime &rt, AllegrexContext &ctx) {
 // Empty loop up to the byte-swapped-halves word at a0+0xC (signed).
 void func_08B0B1B8(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = word(rt, ctx.gpr[4] + 0xCu);
-    const u32 limit = ((value & 0x00FF00FFu) << 8) | ((value >> 8) & 0x00FF00FFu);
+    const u32 limit = __builtin_bswap32(value);
     const s32 signed_limit = static_cast<s32>(limit);
     // Delay slot: the counter goes one past the last value compared.
     ctx.gpr[4] = limit;

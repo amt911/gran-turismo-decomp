@@ -30,6 +30,7 @@ using s32 = std::int32_t;
 // Stores the byte a0 at 0x08CF28B4.
 void func_0892713C(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08CF28B4u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08CF0000u;
 }
 
 // Scales f13 by the float at self+0x14 and tail-calls 0x08AD746C.
@@ -105,51 +106,61 @@ void func_08AD7C94(Runtime &rt, AllegrexContext &ctx) {
 // Stores the byte a0 at 0x08D47275.
 void func_08AF7E94(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D47275u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores the byte a0 at 0x08D47274.
 void func_08AF7EA0(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D47274u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores the byte a0 at 0x08D472B8.
 void func_08AF7EF4(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D472B8u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores the byte a0 at 0x08CE0A0C.
 void func_08AF7F40(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08CE0A0Cu, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08CE0000u;
 }
 
 // Stores the byte a0 at 0x08D47214.
 void func_08AF7F4C(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D47214u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores the byte a0 at 0x08D47213.
 void func_08AF7F64(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D47213u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores the byte a0 at 0x08D47212.
 void func_08AF7F70(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D47212u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores the byte a0 at 0x08D47211.
 void func_08AF7F7C(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D47211u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores the byte a0 at 0x08D47210.
 void func_08AF7F88(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D47210u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores the byte a0 at 0x08D47259.
 void func_08AF7FA0(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(0x08D47259u, static_cast<std::uint8_t>(ctx.gpr[4]));
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Trap stub (break); never returns.
@@ -190,8 +201,8 @@ void func_0892C7B8(Runtime &rt, AllegrexContext &ctx) {
 
 // Sets the word at 0x08CF2F08 to 1.
 void func_0894CC9C(Runtime &rt, AllegrexContext &ctx) {
-    (void)ctx;
     put(rt, 0x08CF2F08u, 1u);
+    ctx.gpr[2] = 0x08CF0000u;
 }
 
 // Tail-calls 0x08956098 with f12 = 1.0.
@@ -212,12 +223,13 @@ void func_089561F0(Runtime &rt, AllegrexContext &ctx) {
 void func_08A5BBC4(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = word(rt, ctx.gpr[4] + 0x0u);
     put(rt, 0x08CDF7BCu, value);
+    ctx.gpr[2] = 0x08CE0000u;
 }
 
 // Sets the word at 0x08D472B0 to 1.
 void func_08AF7EB8(Runtime &rt, AllegrexContext &ctx) {
-    (void)ctx;
     put(rt, 0x08D472B0u, 1u);
+    ctx.gpr[2] = 0x08D40000u;
 }
 
 // Stores type 4 and the float f12 into the object at a0.
@@ -225,6 +237,7 @@ void func_08B1D568(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put_float(rt, self + 0x8u, ctx.fpr[12]);
     put(rt, self + 0x0u, 4u);
+    ctx.gpr[2] = 4u;
 }
 
 // Tail-calls 0x08C501D8 with a1 = a1 * 8 and a3 = 0x08B2A2B0.
@@ -281,6 +294,7 @@ void func_08A5BBA0(Runtime &rt, AllegrexContext &ctx) {
 void func_08A70D9C(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = word(rt, ctx.gpr[4] + 0x14u);
     if (target != 0u) put(rt, target + 0x14u, ctx.gpr[5]);
+    ctx.gpr[2] = target;
 }
 
 // Increments the word at *(self+0x60)+8 and returns it.
