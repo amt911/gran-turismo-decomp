@@ -134,6 +134,16 @@ Insertion insert_node(Runtime &rt, u32 table, u32 slots, u32 key, u32 node) {
     return {false, 0u};
 }
 
+void func_08B3EE94(Runtime &rt, AllegrexContext &ctx) {
+    const u32 table = ctx.gpr[4];
+    const u32 item = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    const u32 pool = word(rt, table + 0x2Cu);
+    const u32 key = half(rt, item);
+    const u32 node = new_node(rt, ctx, pool, item);
+    ctx.gpr[2] = insert_node(rt, table, 4u, key, node).v0;
+}
+
 constexpr u32 kLock = 0x08B344E0u;
 constexpr u32 kUnlock = 0x08B3457Cu;
 constexpr u32 kVoiceInit = 0x08B3E45Cu;
@@ -619,6 +629,7 @@ void func_08B137E0(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace walls_e3
 }  // namespace gt::game
 
+GT_DECOMP(0x08B3EE94u, gt::game::walls_e3::func_08B3EE94, gt::ReturnKind::Word);
 GT_DECOMP(0x08B43014u, gt::game::walls_e3::func_08B43014, gt::ReturnKind::Word);
 GT_DECOMP(0x08B452ECu, gt::game::walls_e3::func_08B452EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC8110u, gt::game::walls_e3::func_08AC8110, gt::ReturnKind::Word);

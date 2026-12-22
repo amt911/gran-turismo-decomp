@@ -45,7 +45,6 @@ u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 u32 sext_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 u32 swapped(u32 value) { return __builtin_bswap32(value); }  // Allegrex wsbw
 u32 round16(u32 value) { return value & ~15u; }
 
@@ -339,13 +338,25 @@ void func_08C677D4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // s0-s3 as the original holds them while it calls, put back at the end.
+// The registers the original's prologue saves, in its frame: the guest unwinder reads them when a throw crosses it.
+struct Slot {
+    unsigned reg;
+    u32 offset;
+};
+void save_slots(Runtime &rt, const AllegrexContext &ctx, u32 base, std::initializer_list<Slot> slots) {
+    for (const Slot &slot : slots) put(rt, base + slot.offset, ctx.gpr[slot.reg]);
+}
+
 class SavedRegisters {
 public:
     explicit SavedRegisters(AllegrexContext &ctx) : ctx_(ctx) {
         for (unsigned i = 0u; i != 8u; ++i) saved_[i] = ctx.gpr[16u + i];
         saved_[8] = ctx.gpr[30];
     }
+    // The body leaves by a throw: the registers stay as the original holds them there.
+    void release() { released_ = true; }
     ~SavedRegisters() {
+        if (released_) return;
         for (unsigned i = 0u; i != 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
         ctx_.gpr[30] = saved_[8];
     }
@@ -355,11 +366,89 @@ public:
 private:
     AllegrexContext &ctx_;
     u32 saved_[9];
+    bool released_{false};
 };
+
+// The stream's virtual base (the `ios` part): object + the offset stored at table - 0xC.
+u32 ios_of(Runtime &rt, u32 object) { return object + word(rt, word(rt, object) - 0xCu); }
+
+constexpr u32 kSetState = 0x08C54CFCu;
 
 // The 60-byte record 0x08B0EC60 fills (the original copies it 16 bytes at a time, then 12).
 void copy_record(Runtime &rt, u32 to, u32 from) {
     for (u32 i = 0u; i != 0x3Cu; i += 4u) put(rt, to + i, word(rt, from + i));
+}
+
+// a0 = stream, a2 / a3 = two arguments for the facet's virtual call. v0 = a0.
+void func_08C7125C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument2 = ctx.gpr[6];
+    const u32 argument3 = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x60u);
+    SavedRegisters saved(ctx);
+    save_slots(rt, ctx, frame.at(0u), {{17u, 0x44u}, {19u, 0x4Cu}, {18u, 0x48u}, {31u, 0x50u}, {16u, 0x40u}});
+    ctx.gpr[17] = self;
+    ctx.gpr[18] = argument2;
+    ctx.gpr[19] = argument3;
+    (void)call_full(rt, ctx, 0x08C70314u, {frame.at(0x20u), self});
+    const u32 entered = byte_at(rt, frame.at(0x20u));
+    u32 object = word(rt, frame.at(0x24u));
+
+    if (entered != 0u) {
+        const u32 state_at = ios_of(rt, self);
+        ctx.gpr[16] = state_at;
+        u32 ios;
+        if (byte_at(rt, state_at + 0x75u) == 0u) {
+            const u32 filled = call_full(rt, ctx, 0x08C5477Cu, {state_at, 0x20u});
+            put8(rt, state_at + 0x74u, filled);
+            put8(rt, state_at + 0x75u, 1u);
+        }
+        ios = ios_of(rt, self);
+        const u32 fill = static_cast<u32>(signed_byte(rt, state_at + 0x74u));
+        const u32 base = word(rt, ios + 0xCu) & 0x4Au;
+        const u32 facet = word(rt, ios + 0x80u);
+        if (facet == 0u) {
+            saved.release();
+            throw_call(frame, ctx, 0x08B5A9FCu, 0x08C71460u, {});
+            return;
+        }
+        const bool unsigned_form = base == 0x40u || base == 8u;
+        const u32 request = frame.at(unsigned_form ? 0x18u : 0x08u);
+        const u32 iterator = word(rt, ios + 0x78u);
+        const u32 table = word(rt, facet);
+        put8(rt, request + 4u, iterator < 1u ? 1u : 0u);
+        put(rt, request, iterator);
+        ctx.gpr[3] = iterator;  // a facet that leaves v1 alone hands this back
+        const u32 answer = call_full(rt, ctx, word(rt, table + (unsigned_form ? 0x18u : 0x14u)),
+                                     {facet, request, ios, fill, argument2, argument3});
+        put(rt, frame.at(0x34u), ctx.gpr[3]);
+        const u32 bad = byte_at(rt, frame.at(0x34u));
+        put(rt, frame.at(unsigned_form ? 0x10u : 0x00u), answer);
+        put(rt, frame.at(0x30u), answer);
+        put8(rt, frame.at(unsigned_form ? 0x14u : 0x04u), bad);
+        if (bad != 0u) {
+            const u32 sub = ios_of(rt, self);
+            (void)call_full(rt, ctx, kSetState, {sub, word(rt, sub + 0x14u) | 1u});
+        }
+        object = word(rt, frame.at(0x24u));
+    }
+
+    const u32 head = ios_of(rt, object);
+    ctx.gpr[3] = head;
+    if ((word(rt, head + 0xCu) & 0x2000u) != 0u && call_full(rt, ctx, 0x08B62318u, {}) == 0u) {
+        const u32 again = word(rt, frame.at(0x24u));
+        ctx.gpr[3] = word(rt, again);
+        const u32 slot = word(rt, ios_of(rt, again) + 0x78u);
+        if (slot != 0u) {
+            const u32 synced = call_slot(rt, ctx, slot, 0x18u, {slot});
+            ctx.gpr[3] = 0xFFFFFFFFu;
+            if (synced == 0xFFFFFFFFu) {
+                const u32 last = ios_of(rt, word(rt, frame.at(0x24u)));
+                (void)call_full(rt, ctx, kSetState, {last, word(rt, last + 0x14u) | 1u});
+            }
+        }
+    }
+    ctx.gpr[2] = self;
 }
 
 // a0 = object, a1, a2, a3 = two more arguments. Loads a resource list, then walks it with a file reader per entry;
@@ -529,6 +618,73 @@ void func_08B0BCBC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
+// a0 = a table of 8-byte entries (inline at +0x24, capacity +0x64, pointer +0x68), a1 = the index wanted (0x7FFFFFFF: the
+// spare entry at +0x1C / +0x20 chosen by the low byte of a2). v0 = the entry's address.
+void func_08B65728(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 index = ctx.gpr[5];
+    const u32 flag = ctx.gpr[6] & 0xFFu;
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(ctx);
+    save_slots(rt, ctx, frame.at(0u), {{20u, 0x10u}, {21u, 0x14u}, {19u, 0xCu}, {18u, 8u}, {17u, 4u}, {16u, 0u}, {31u, 0x18u}});
+    const u32 inline_table = self + 0x24u;
+    ctx.gpr[20] = inline_table;
+    ctx.gpr[21] = flag;
+    ctx.gpr[19] = 8u;
+    ctx.gpr[18] = inline_table;
+    ctx.gpr[17] = self;
+    ctx.gpr[16] = index;
+    u32 capacity = 8u;
+    u32 table = inline_table;
+    if (static_cast<s32>(index) >= 8) {
+        if (index == 0x7FFFFFFFu) {
+            const u32 state = word(rt, self + 0x14u) | 1u;
+            const u32 thrown = state & word(rt, self + 0x10u);
+            put(rt, self + 0x14u, state);
+            if (thrown != 0u) {
+                saved.release();
+                ctx.gpr[19] = index + 1u;
+                throw_call(frame, ctx, 0x08B5AA30u, 0x08B658A4u, {0x08CB5BA8u});
+                return;
+            }
+            put(rt, self + (flag != 0u ? 0x20u : 0x1Cu), 0u);
+            ctx.gpr[3] = 0u;
+            ctx.gpr[2] = self + 0x1Cu;
+            return;
+        }
+        capacity = index + 1u;
+        ctx.gpr[19] = capacity;
+        table = call_full(rt, ctx, 0x08B6461Cu, {capacity << 3});
+        ctx.gpr[18] = table;
+        if (index != 0xFFFFFFFFu) {
+            for (u32 i = 0u; i != capacity; ++i) {
+                put(rt, table + 8u * i, 0u);
+                put(rt, table + 8u * i + 4u, 0u);
+            }
+            ctx.gpr[3] = capacity;
+        }
+        const s32 previous_capacity = static_cast<s32>(word(rt, self + 0x64u));
+        const u32 previous = word(rt, self + 0x68u);
+        if (previous_capacity > 0) {
+            u32 offset = 0u;
+            for (s32 i = 0; i < previous_capacity; ++i, offset += 8u) {
+                const u32 first = word(rt, previous + offset);
+                const u32 second = word(rt, previous + offset + 4u);
+                put(rt, table + offset, first);
+                put(rt, table + offset + 4u, second);
+                ctx.gpr[3] = second;
+            }
+        }
+        if (previous != 0u && previous != inline_table) {
+            (void)call_full(rt, ctx, 0x08B61FC0u, {previous});
+            put(rt, self + 0x68u, 0u);
+        }
+    }
+    put(rt, self + 0x64u, capacity);
+    put(rt, self + 0x68u, table);
+    ctx.gpr[2] = table + (index << 3);
+}
+
 }  // namespace
 }  // namespace walls_e2
 }  // namespace gt::game
@@ -536,4 +692,6 @@ void func_08B0BCBC(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08C66844u, gt::game::walls_e2::func_08C66844, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C67F3Cu, gt::game::walls_e2::func_08C67F3C, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C677D4u, gt::game::walls_e2::func_08C677D4, gt::ReturnKind::DoubleWord);
+GT_DECOMP(0x08C7125Cu, gt::game::walls_e2::func_08C7125C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0BCBCu, gt::game::walls_e2::func_08B0BCBC, gt::ReturnKind::Word);
+GT_DECOMP(0x08B65728u, gt::game::walls_e2::func_08B65728, gt::ReturnKind::Word);
