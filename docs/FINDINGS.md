@@ -4228,3 +4228,31 @@ never returns, gets the real `ra`.
   `08C769D8` did the same and also read its string through one dereference too many (`word(word(slot))` for the asm's one
   `lw`), which its few comparable cases never noticed.
 
+
+## "Verified by cases" is only as good as the branches the cases reach (2026-12-22)
+
+A differential fuzz with loosened rules (below), run over functions already on main, found that about 1 to 2 in 100 of them did
+something else than the original on a branch no route and no synthetic case reaches. 57 were fixed in the first pass (68 with siblings that share a helper). Every
+one had passed the synthetic gate with 0 mismatches and its sabotage was pinned: a function that returns early in every case passes both.
+What the bugs have in common, and what to look at when a draft is reviewed:
+
+- **The value kept is the previous call's.** `jal T; addu $s0,$v0,$zero`: the delay slot runs before `T`, so `$s0` is the result of
+  the call before it (`08B3A710`, `08840A0C`, `08B40FD4`).
+- **An argument the C does not pass.** The callee then runs on whatever the register held. `ctx.gpr[12] = x` is `$t4`, not the fifth
+  argument (`$t0` is register 8, `08932688`). A float argument (`$f12`..`$f19`) is not covered by `tools.call_audit` at all.
+- **v1 after a helper that returns only v0** (`088DA288`, `08931D04`): the comparison of a 64-bit result saw 0 for its high word.
+- **`GuestFrame::at()` is relative to the live sp.** After `ctx.gpr[29] -= n` (an alloca) it points into the new block. Keep
+  `const u32 fp = frame.at(0u)`, or use `GuestVarFrame`. A buffer opened as a nested `GuestFrame` is gone when its scope ends, before
+  the call that reads it (`08C6F818`).
+- **A shared helper written for one member of a family** and used for all: the second virtual slot at `+offset` instead of `+0xC`
+  (`08BC7138`), a length picked with the condition the other way round (`08BF7448`).
+- **Signedness:** `slt` against `sltu`, `sra` against `srl` (`0886CB54`, `08C18650`, `08A8EF38`).
+- **A number replaced by search and replace:** 38 batch files copied from batch 214 held `2147483648.0f` with their own number in place of the
+  `214` (fixed in #1593).
+
+**What the fuzz has to loosen to be useful here.** `tools.equiv.fuzz` compares the whole RAM and every argument register at every call, so most
+functions with a changed order of independent stores fail it. For a bug hunt: compare RAM only at the exit; compare an argument register only when the
+callee reads it before writing it (and then also when the C leaves it stale, which the strict tool accepts as "unset"); let a call leave
+RAM alone; give `.rodata` its real contents; take NaN as equal to NaN. After a call the function's own frame must be readable, or every function
+with an out-parameter on its stack is rejected on every input and looks fine: count the inputs that reach the comparison. The script lives
+outside the repo for now.
