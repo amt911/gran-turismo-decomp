@@ -1193,6 +1193,19 @@ void func_08A97728(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = self;
 }
+// func_08A97728 with other constants:
+void func_08A976E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x20u);
+        const u32 flag = byte_at(rt, ctx.gpr[5] + 0x14u);
+        ctx.gpr[5] = flag != 0u ? 0x08CB22F8u : 0x08CB2300u;
+        ctx.gpr[4] = self;
+        ctx.gpr[6] = frame.at(0u);
+        call_here(rt, ctx, 0x08B85EB8u);
+    }
+    ctx.gpr[2] = self;
+}
 // Temporary at sp built by 0x08A97A6C(temp, byte at arg0+0x14 == 0); the target (arg1) is released as in 0x08A5BAD8/0x08A5B9EC.
 void func_08A97F54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1942,6 +1955,7 @@ HOT183(0x08A96A10u, func_08A96A10, Word);
 HOT183(0x08A96A58u, func_08A96A58, Word);
 HOT183(0x08A96E78u, func_08A96E78, Word);
 HOT183(0x08A97728u, func_08A97728, Word);
+HOT183(0x08A976E0u, func_08A976E0, Word);
 HOT183(0x08A97F54u, func_08A97F54, Word);
 // HOT183(0x08AA634Cu, func_08AA634C, Word);  // no comparable synthetic case yet
 // HOT183(0x08AA9070u, func_08AA9070, Word);  // no comparable synthetic case yet

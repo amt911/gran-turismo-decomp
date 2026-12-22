@@ -619,7 +619,11 @@ void func_0881E5B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 r0 = word(rt, frame.at(0x10u));
     const u32 r1 = word(rt, frame.at(0x14u));
     if (r0 != 0xFFFFFFFFu || r1 != 0xFFFFFFFFu) {
+        // 0x0881AE5C hands a1..a3 and t0 on to 0x0881AD9C: the two result words and the third one go with it.
         ctx.gpr[4] = owner;
+        ctx.gpr[6] = r0;
+        ctx.gpr[7] = r1;
+        ctx.gpr[8] = word(rt, frame.at(0xCu));
         call_here(rt, ctx, 0x0881AE5Cu);
         ctx.gpr[5] = ctx.gpr[2];
         ctx.gpr[4] = frame.at(0x0u);

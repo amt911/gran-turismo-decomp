@@ -83,6 +83,8 @@ void func_08C4FD3C(Runtime &rt, AllegrexContext &ctx) { forward_all(rt, ctx, 0x0
 // 0x08C501D8: j 0x08C50034; nop
 // 0x08C723C0: j 0x08C72194; addu a1, zero, zero
 void func_08C723C0(Runtime &rt, AllegrexContext &ctx) { forward_second_constant(rt, ctx, 0x08C72194u, 0x0u); }
+// func_08C723C0 with other constants:
+void func_0896D98C(Runtime &rt, AllegrexContext &ctx) { forward_second_constant(rt, ctx, 0x0896D850u, 0x0u); }
 
 } // namespace
 } // namespace new_batch_main_34
@@ -93,3 +95,4 @@ NEW34(0x08A3D710u, func_08A3D710, Word);
 NEW34(0x08B1A0B4u, func_08B1A0B4, Word);
 NEW34(0x08C4FD3Cu, func_08C4FD3C, Word);
 NEW34(0x08C723C0u, func_08C723C0, Word);
+NEW34(0x0896D98Cu, func_0896D98C, Word);

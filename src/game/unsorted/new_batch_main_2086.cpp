@@ -109,7 +109,7 @@ void release_temporary(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch)
     const u32 object = text - 0xCu;
     ctx.gpr[2] = kEmpty;
     if (object == kEmpty) return;
-    if (call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}) <= 0) {
+    if (static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call_set(rt, ctx, 0x08B8542Cu, {object, scratch});
     }
 }
@@ -242,6 +242,32 @@ void func_08A3B9E8(Runtime &rt, AllegrexContext &ctx) {
     if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
     ctx.fpr[12] = value;
     call_set(rt, ctx, 0x08A3A3E4u, {holder, word(rt, frame.at(0x8u))});
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
+    release_temporary(rt, ctx, word(rt, frame.at(0x8u)), frame.at(0u));
+}
+// func_08A3B9E8 with other constants:
+void func_08A3B8C4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 argument = ctx.gpr[5];
+    const u32 count = ctx.gpr[6];
+    const u32 holders = ctx.gpr[7];
+    SavedRegisters saved(ctx, {16u, 17u, 18u});
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[18] = argument;
+    ctx.gpr[17] = holders;
+    if (!signed_less(0u, count)) return;
+    float value = 3.0f;
+    if (!signed_less(count, 2u)) {
+        const u32 upper = word(rt, holders + 4u);
+        value = call_virtual_checked(rt, ctx, upper, 0x54u, 0x08CAD518u, {upper}).f0;
+    }
+    const u32 object = word(rt, holders);
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
+    call_virtual(rt, ctx, object, 0xCu, {frame.at(0x8u), object});
+    call_set(rt, ctx, 0x08A3A9D0u, {frame.at(0x4u), argument});
+    const u32 holder = word(rt, frame.at(0x4u));
+    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
+    ctx.fpr[12] = value;
+    call_set(rt, ctx, 0x08A3A434u, {holder, word(rt, frame.at(0x8u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
     release_temporary(rt, ctx, word(rt, frame.at(0x8u)), frame.at(0u));
 }
@@ -753,6 +779,7 @@ void func_08BFEFAC(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x0
 NEWM(0x08B945C4u, func_08B945C4, Word);
 NEWM(0x08BFEFACu, func_08BFEFAC, Word);
 NEWM(0x08A3B9E8u, func_08A3B9E8, Word);
+NEWM(0x08A3B8C4u, func_08A3B8C4, Word);
 NEWM(0x08C7240Cu, func_08C7240C, Word);
 NEWM(0x089A5DD0u, func_089A5DD0, Word);
 NEWM(0x08B2EEB8u, func_08B2EEB8, Word);

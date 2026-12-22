@@ -1363,7 +1363,7 @@ void func_08A92A9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08A6972Cu, {frame.at(0x20u), 0x08CF6F08u});
         const u32 entry = call_set(rt, ctx, 0x08BFE7D0u, {second, frame.at(0x20u)});
         u32 found;
-        if (entry == second + 0x4u || !(word(rt, frame.at(0x20u)) < word(rt, entry + 0x10u))) {
+        if (entry == second + 0x4u || word(rt, frame.at(0x20u)) < word(rt, entry + 0x10u)) {
             const u32 copy1 = frame.at(0xCu), copy2 = frame.at(0x2Cu), copy3 = frame.at(0x30u);
             call_set(rt, ctx, 0x08A5D438u, {copy1});
             call_set(rt, ctx, 0x08A6972Cu, {copy2, frame.at(0x20u)});
@@ -1405,21 +1405,22 @@ void func_08A92A9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (word(rt, self + 0x38u) == 0u) return;
     if (word(rt, word(rt, self + 0x38u) + 0x4u) == 0u) return;
     if (word(rt, self + 0x38u) == 0u) return;
-    call_set(rt, ctx, 0x08B5C094u, {node});
-    const u32 text = word(rt, node + 0x8u);
+    const u32 current = word(rt, holder); // read again: s0 in the asm from here on
+    call_set(rt, ctx, 0x08B5C094u, {current});
+    const u32 text = word(rt, current + 0x8u);
     if (text - 0xCu != 0x08D74FD0u) {
         if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {text - 0x4u, 0xFFFFFFFFu})) <= 0)
             call_set(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0x1u)});
     }
-    call_set(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-    const u32 pool = word(rt, self + 0x38u);
-    u32 object = word(rt, 0u);
-    if (pool != 0u && word(rt, pool + 0x4u) != 0u) object = word(rt, pool);
-    call_indirect(rt, ctx, word(rt, object + 0x11Cu), {node, first, second, holder});
+    call_set(rt, ctx, 0x08A5BC54u, {current, 0xCu, 4u});
+    // a0 of the virtual call is the pool itself (null when it is empty), v0 its vtable.
+    u32 pool = word(rt, self + 0x38u);
+    if (pool != 0u && word(rt, pool + 0x4u) == 0u) pool = 0u;
+    call_indirect(rt, ctx, word(rt, word(rt, pool) + 0x11Cu), {pool, first, second, holder});
     call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x10u), 0x08CB1FD0u, frame.at(0x4u)});
-    const u32 removed = word(rt, holder);
     const u32 record = call_set(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
     ctx.gpr[16] = record;
+    const u32 removed = word(rt, holder);
     if (record + 0x8u != 0u) call_set(rt, ctx, 0x08B88F44u, {record + 0x8u, frame.at(0x10u)});
     call_set(rt, ctx, 0x08B5C078u, {record, removed});
     const u32 written = word(rt, frame.at(0x10u));

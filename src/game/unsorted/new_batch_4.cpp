@@ -89,6 +89,8 @@ void func_08B22A3C(Runtime &rt, AllegrexContext &ctx) { destroy_then_tail(rt, ct
 void func_08B2C318(Runtime &rt, AllegrexContext &ctx) { destroy_then_tail(rt, ctx, 0x08CDA710u, 0x08B2C2C8u, 0x58u, 0x08B2C2E0u, 0x0u); }
 void func_08B32F2C(Runtime &rt, AllegrexContext &ctx) { destroy_then_tail(rt, ctx, 0x08CDA840u, 0x08B34DA0u, 0x4u, 0x08B219C0u, 0x0u); }
 void func_08A64ED0(Runtime &rt, AllegrexContext &ctx) { construct_in_two_steps(rt, ctx, 0x08CD2908u, 0x08A75A88u, 0x8u, 0x08CD3638u); }
+// func_08A64ED0 with other constants:
+void func_08C2DE50(Runtime &rt, AllegrexContext &ctx) { construct_in_two_steps(rt, ctx, 0x08CD48A8u, 0x08A5B9ECu, 0x4u, 0x08CBE7C8u); }
 void func_08A65034(Runtime &rt, AllegrexContext &ctx) { construct_in_two_steps(rt, ctx, 0x08CD2930u, 0x08A69D68u, 0x8u, 0x08CD3638u); }
 void func_08A65198(Runtime &rt, AllegrexContext &ctx) { construct_in_two_steps(rt, ctx, 0x08CD2958u, 0x08A69D68u, 0x8u, 0x08CD3638u); }
 void func_08A65F50(Runtime &rt, AllegrexContext &ctx) { construct_in_two_steps(rt, ctx, 0x08CD2BD8u, 0x08A75A88u, 0x8u, 0x08CD3638u); }
@@ -128,6 +130,7 @@ NEW4(0x08B22A3Cu, func_08B22A3C, Word);
 NEW4(0x08B2C318u, func_08B2C318, Word);
 NEW4(0x08B32F2Cu, func_08B32F2C, Word);
 NEW4(0x08A64ED0u, func_08A64ED0, Word);
+NEW4(0x08C2DE50u, func_08C2DE50, Word);
 NEW4(0x08A65034u, func_08A65034, Word);
 NEW4(0x08A65198u, func_08A65198, Word);
 NEW4(0x08A65F50u, func_08A65F50, Word);

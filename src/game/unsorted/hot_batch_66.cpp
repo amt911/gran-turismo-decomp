@@ -136,6 +136,8 @@ void func_08C08434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pa
 
 // func_XXXXXXXX (init handle): clears the first nine bytes of a0 and calls the initialiser CALLEE.
 void func_08B9D608(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9D5B4u); }
+// func_08B9D608 with other constants:
+void func_08BC5030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9CF6Cu); }
 void func_08BA257C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9DE60u); }
 void func_08BA25BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9DE60u); }
 void func_08BA25FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle(rt, ctx, 0x08B9DE60u); }
@@ -350,6 +352,7 @@ HOT66(0x08BF5E10u, func_08BF5E10, Word);
 HOT66(0x08BF3968u, func_08BF3968, Word);
 HOT66(0x08C08434u, func_08C08434, Word);
 HOT66(0x08B9D608u, func_08B9D608, Word);
+HOT66(0x08BC5030u, func_08BC5030, Word);
 HOT66(0x08BA257Cu, func_08BA257C, Word);
 HOT66(0x08BA25BCu, func_08BA25BC, Word);
 HOT66(0x08BA25FCu, func_08BA25FC, Word);

@@ -202,6 +202,19 @@ void func_088C63A8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CC33C0u);
     ctx.gpr[2] = 0x08CC33C0u;
 }
+// func_088C63A8 with other constants:
+void func_088C6354(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x10u);
+    put(rt, self, 0x08CC3348u);
+    const u32 child = word(rt, self + 4u);
+    if (child != 0u) {
+        put(rt, child, 0x08CC33A8u);
+        call(rt, ctx, 0x08B64654u, {child});
+    }
+    put(rt, self, 0x08CC33C0u);
+    ctx.gpr[2] = 0x08CC33C0u;
+}
 
 // Asks the object at **this through its vtable slot 0x34; when that answers and the object's byte at +0x525 is set, 1.
 
@@ -496,6 +509,7 @@ NEW1569(0x08B3EB30u, func_08B3EB30, Word);
 NEW1569(0x08B58464u, func_08B58464, Word);
 NEW1569(0x08895580u, func_08895580, Word);
 NEW1569(0x088C63A8u, func_088C63A8, Word);
+NEW1569(0x088C6354u, func_088C6354, Word);
 NEW1569(0x08AB859Cu, func_08AB859C, Word);
 NEW1569(0x08AB9A08u, func_08AB9A08, Word);
 NEW1569(0x08ADBB4Cu, func_08ADBB4C, Word);

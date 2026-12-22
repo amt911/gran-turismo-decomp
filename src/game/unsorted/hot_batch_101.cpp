@@ -752,9 +752,17 @@ void func_08C3131C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = sext16(ctx.gpr[5]);
     tail_call(ctx, 0x08AA19DCu, {ctx.gpr[4], ctx.gpr[5]});
 }
+// func_08C3131C with other constants:
+void func_08AB5510(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
+    ctx.gpr[5] = sext16(ctx.gpr[5]);
+    tail_call(ctx, 0x08C37B00u, {ctx.gpr[4], ctx.gpr[5]});
+}
 
 // func_08B52814(a0, a1, a2): v0 = a2.
 void func_08B52814(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = ctx.gpr[6]; }
+// func_08B52814 with other constants:
+void func_08A9E878(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = ctx.gpr[6]; }
+void func_08B362E8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = ctx.gpr[6]; }
 
 // func_0881AF28(): v0 = 0x1E.
 void func_0881AF28(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0x1Eu; }
@@ -1176,7 +1184,10 @@ HOT101(0x08B77BF4u, func_08B77BF4, DoubleWord);
 HOT101(0x08B4BAA8u, func_08B4BAA8, Word);
 HOT101(0x08C31304u, func_08C31304, Word);
 HOT101(0x08C3131Cu, func_08C3131C, Word);
+HOT101(0x08AB5510u, func_08AB5510, Word);
 HOT101(0x08B52814u, func_08B52814, Word);
+HOT101(0x08A9E878u, func_08A9E878, Word);
+HOT101(0x08B362E8u, func_08B362E8, Word);
 HOT101(0x0881AF28u, func_0881AF28, Word);
 HOT101(0x08BBC08Cu, func_08BBC08C, DoubleWord);
 // HOT101(0x08AD0974u, func_08AD0974, Word);  // HOT101: compared 0 in every run: every case is not comparable (the tail callee reaches sce* imports that block or switch threads)
