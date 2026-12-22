@@ -204,9 +204,178 @@ void func_08BCD6A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08B28BE0u, {owner});
     tail_call(ctx, 0x08B64654u, {owner});
 }
+// func_08BCD6A8 with other constants:
+void func_08BC26B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];            // s1
+    std::uint32_t owner = word(rt, self + 4u);  // s0
+    GuestFrame frame(ctx, 0x10u);
+    // The prologue's saves (s1, ra, s2, s0); the epilogue reloads them from the frame on every exit.
+    put(rt, frame.at(4u), ctx.gpr[17]);
+    put(rt, frame.at(0xCu), ctx.gpr[31]);
+    put(rt, frame.at(8u), ctx.gpr[18]);
+    put(rt, frame.at(0u), ctx.gpr[16]);
+    struct Epilogue {
+        psprecomp::Runtime &rt;
+        psprecomp::AllegrexContext &ctx;
+        GuestFrame &frame;
+        ~Epilogue() {
+            ctx.gpr[31] = word(rt, frame.at(0xCu));
+            ctx.gpr[18] = word(rt, frame.at(8u));
+            ctx.gpr[17] = word(rt, frame.at(4u));
+            ctx.gpr[16] = word(rt, frame.at(0u));
+        }
+    } epilogue{rt, ctx, frame};
+    put(rt, self, 0x08CC4310u);
+    (void)call_set(rt, ctx, 0x08B34888u, {owner});
+    if (word(rt, owner + 0x2Cu) != 0u && byte_u(rt, owner + 0x30u) == 0u) {
+        put8(rt, owner + 0x30u, 1u);
+        (void)call_set(rt, ctx, 0x08B34B2Cu, {owner});
+        put8(rt, owner + 0x30u, 0u);
+    }
+    (void)call_set(rt, ctx, 0x08B34B24u, {owner});
+    (void)call_set(rt, ctx, 0x08BBC0A0u, {self + 0x540u});
+    release_counted(rt, ctx, word(rt, self + 0x53Cu));
+    const std::uint32_t pair = word(rt, self + 0x528u + 4u);
+    if (pair != 0u) {
+        (void)call_virtual(rt, ctx, pair, 0u, {pair, word(rt, self + 0x528u)});
+        put(rt, self + 0x528u + 4u, 0u);
+        put(rt, self + 0x528u, 0u);
+    }
+    put(rt, self + 0x74u, 0x08CC5454u);
+    put(rt, self + 0x70u, 0x08CC5438u);
+    put(rt, self + 0x74u, 0x08CC4320u);
+    put(rt, self + 0x70u, 0x08CD7118u);
+    put(rt, self + 0x6Cu, 0x08CC4338u);
+    put(rt, self + 0x3Cu, 0x08CC4358u);
+    release_counted(rt, ctx, word(rt, self + 0x38u));
+    release_counted(rt, ctx, word(rt, self + 0x2Cu));
+    release_counted(rt, ctx, word(rt, self + 0x1Cu));
+    release_counted(rt, ctx, word(rt, self + 0x14u));
+    release_counted(rt, ctx, word(rt, self + 0xCu));
+    owner = word(rt, self + 4u);  // lw s0, 4(s1): reloaded, the releases may have changed it
+    (void)call_set(rt, ctx, 0x08B34888u, {owner});
+    if (word(rt, owner + 0x2Cu) != 0u) {
+        std::uint32_t released = 0u;  // s1
+        std::uint32_t block = 0u;     // s2
+        put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) - 1u);
+        if (word(rt, owner + 0x2Cu) == 0u) {
+            const std::uint32_t held = word(rt, owner + 0x34u);
+            if (held != 0u) {
+                block = word(rt, owner + 0x38u);
+                released = held;
+                put(rt, owner + 0x34u, 0u);
+                put(rt, owner + 0x38u, 0u);
+            }
+            if (byte_u(rt, owner + 0x30u) != 0u) (void)call_set(rt, ctx, 0x08B34C1Cu, {owner});
+        }
+        (void)call_set(rt, ctx, 0x08B34B24u, {owner});
+        if (released != 0u) (void)call_virtual(rt, ctx, released, 8u, {released});
+        if (block != 0u) {
+            const std::uint32_t table = word(rt, block);
+            ctx.gpr[2] = table;  // v0 at the jump: a callee that returns nothing hands it back
+            tail_call(ctx, word(rt, table), {block, released});
+            return;
+        }
+        return;  // the original returns here with the last call's v0
+    }
+    (void)call_set(rt, ctx, 0x08B34B24u, {owner});
+    const std::uint32_t held = word(rt, owner + 0x38u);
+    if (held != 0u) {
+        (void)call_virtual(rt, ctx, held, 0u, {held, word(rt, owner + 0x34u)});
+        put(rt, owner + 0x38u, 0u);
+        put(rt, owner + 0x34u, 0u);
+    }
+    (void)call_set(rt, ctx, 0x08B28BE0u, {owner});
+    tail_call(ctx, 0x08B64654u, {owner});
+}
+void func_08BCCDE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];            // s1
+    std::uint32_t owner = word(rt, self + 4u);  // s0
+    GuestFrame frame(ctx, 0x10u);
+    // The prologue's saves (s1, ra, s2, s0); the epilogue reloads them from the frame on every exit.
+    put(rt, frame.at(4u), ctx.gpr[17]);
+    put(rt, frame.at(0xCu), ctx.gpr[31]);
+    put(rt, frame.at(8u), ctx.gpr[18]);
+    put(rt, frame.at(0u), ctx.gpr[16]);
+    struct Epilogue {
+        psprecomp::Runtime &rt;
+        psprecomp::AllegrexContext &ctx;
+        GuestFrame &frame;
+        ~Epilogue() {
+            ctx.gpr[31] = word(rt, frame.at(0xCu));
+            ctx.gpr[18] = word(rt, frame.at(8u));
+            ctx.gpr[17] = word(rt, frame.at(4u));
+            ctx.gpr[16] = word(rt, frame.at(0u));
+        }
+    } epilogue{rt, ctx, frame};
+    put(rt, self, 0x08CC4310u);
+    (void)call_set(rt, ctx, 0x08B34888u, {owner});
+    if (word(rt, owner + 0x2Cu) != 0u && byte_u(rt, owner + 0x30u) == 0u) {
+        put8(rt, owner + 0x30u, 1u);
+        (void)call_set(rt, ctx, 0x08B34B2Cu, {owner});
+        put8(rt, owner + 0x30u, 0u);
+    }
+    (void)call_set(rt, ctx, 0x08B34B24u, {owner});
+    (void)call_set(rt, ctx, 0x08BBC0A0u, {self + 0x540u});
+    release_counted(rt, ctx, word(rt, self + 0x53Cu));
+    const std::uint32_t pair = word(rt, self + 0x528u + 4u);
+    if (pair != 0u) {
+        (void)call_virtual(rt, ctx, pair, 0u, {pair, word(rt, self + 0x528u)});
+        put(rt, self + 0x528u + 4u, 0u);
+        put(rt, self + 0x528u, 0u);
+    }
+    put(rt, self + 0x74u, 0x08CC5454u);
+    put(rt, self + 0x70u, 0x08CC5438u);
+    put(rt, self + 0x74u, 0x08CC4320u);
+    put(rt, self + 0x70u, 0x08CD7118u);
+    put(rt, self + 0x6Cu, 0x08CC4338u);
+    put(rt, self + 0x3Cu, 0x08CC4358u);
+    release_counted(rt, ctx, word(rt, self + 0x38u));
+    release_counted(rt, ctx, word(rt, self + 0x2Cu));
+    release_counted(rt, ctx, word(rt, self + 0x1Cu));
+    release_counted(rt, ctx, word(rt, self + 0x14u));
+    release_counted(rt, ctx, word(rt, self + 0xCu));
+    owner = word(rt, self + 4u);  // lw s0, 4(s1): reloaded, the releases may have changed it
+    (void)call_set(rt, ctx, 0x08B34888u, {owner});
+    if (word(rt, owner + 0x2Cu) != 0u) {
+        std::uint32_t released = 0u;  // s1
+        std::uint32_t block = 0u;     // s2
+        put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) - 1u);
+        if (word(rt, owner + 0x2Cu) == 0u) {
+            const std::uint32_t held = word(rt, owner + 0x34u);
+            if (held != 0u) {
+                block = word(rt, owner + 0x38u);
+                released = held;
+                put(rt, owner + 0x34u, 0u);
+                put(rt, owner + 0x38u, 0u);
+            }
+            if (byte_u(rt, owner + 0x30u) != 0u) (void)call_set(rt, ctx, 0x08B34C1Cu, {owner});
+        }
+        (void)call_set(rt, ctx, 0x08B34B24u, {owner});
+        if (released != 0u) (void)call_virtual(rt, ctx, released, 8u, {released});
+        if (block != 0u) {
+            const std::uint32_t table = word(rt, block);
+            ctx.gpr[2] = table;  // v0 at the jump: a callee that returns nothing hands it back
+            tail_call(ctx, word(rt, table), {block, released});
+            return;
+        }
+        return;  // the original returns here with the last call's v0
+    }
+    (void)call_set(rt, ctx, 0x08B34B24u, {owner});
+    const std::uint32_t held = word(rt, owner + 0x38u);
+    if (held != 0u) {
+        (void)call_virtual(rt, ctx, held, 0u, {held, word(rt, owner + 0x34u)});
+        put(rt, owner + 0x38u, 0u);
+        put(rt, owner + 0x34u, 0u);
+    }
+    (void)call_set(rt, ctx, 0x08B28BE0u, {owner});
+    tail_call(ctx, 0x08B64654u, {owner});
+}
 
 } // namespace
 } // namespace big_08BCD6A8
 } // namespace gt::game
 
 GT_DECOMP(0x08BCD6A8u, gt::game::big_08BCD6A8::func_08BCD6A8, gt::ReturnKind::Word);
+GT_DECOMP(0x08BC26B0u, gt::game::big_08BCD6A8::func_08BC26B0, gt::ReturnKind::Word);
+GT_DECOMP(0x08BCCDE4u, gt::game::big_08BCD6A8::func_08BCCDE4, gt::ReturnKind::Word);

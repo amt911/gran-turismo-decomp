@@ -443,6 +443,10 @@ void func_08B8C4A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_scaled_then_tail(rt, ctx);
 }
 // func_08B8C4A8 with other constants:
+void func_08BFC708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+// func_08B8C4A8 with other constants:
 void func_08BEB1D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_scaled_then_tail(rt, ctx);
 }
@@ -1927,6 +1931,7 @@ void func_08C792EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 #define HOT203(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_203::name, gt::ReturnKind::kind)
 // HOT203(0x08841D04u, func_08841D04, Word);  // no comparable synthetic case yet
 HOT203(0x08B8C4A8u, func_08B8C4A8, Word);
+HOT203(0x08BFC708u, func_08BFC708, Word);
 HOT203(0x08BEB1D0u, func_08BEB1D0, Word);
 HOT203(0x08BF0418u, func_08BF0418, Word);
 HOT203(0x08BF2794u, func_08BF2794, Word);

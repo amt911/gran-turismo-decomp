@@ -251,6 +251,15 @@ void func_08C5F8A8(Runtime &rt, AllegrexContext &ctx) { keyed_constructor_b(rt, 
 void func_08BEE5E0(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08B8C564u); }
 // func_08BEE5E0 with other constants:
 void func_08BEB268(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08B8C564u); }
+// func_08BEB268 with other constants:
+void func_08BEC0D8(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08B8C564u); }
+void func_08BF35B0(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08BE9040u); }
+void func_08BFC7A0(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08BF3BD0u); }
+void func_08C043B8(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08BE9040u); }
+void func_08C0BB54(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08B8C564u); }
+void func_08C0F10C(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08BF3BD0u); }
+void func_08C14014(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08BF3BD0u); }
+void func_08C2CE7C(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08BF3BD0u); }
 void func_08BEB514(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08BE9040u); }
 void func_08BF6598(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08B8C564u); }
 void func_08BF6844(Runtime &rt, AllegrexContext &ctx) { member_pair_call(rt, ctx, 0x08BE9040u); }
@@ -462,6 +471,14 @@ NEW_MAIN56(0x08C5CF34u, func_08C5CF34, Word);
 NEW_MAIN56(0x08C5F8A8u, func_08C5F8A8, Word);
 NEW_MAIN56(0x08BEE5E0u, func_08BEE5E0, Word);
 NEW_MAIN56(0x08BEB268u, func_08BEB268, Word);
+NEW_MAIN56(0x08BEC0D8u, func_08BEC0D8, Word);
+NEW_MAIN56(0x08BF35B0u, func_08BF35B0, Word);
+NEW_MAIN56(0x08BFC7A0u, func_08BFC7A0, Word);
+NEW_MAIN56(0x08C043B8u, func_08C043B8, Word);
+NEW_MAIN56(0x08C0BB54u, func_08C0BB54, Word);
+NEW_MAIN56(0x08C0F10Cu, func_08C0F10C, Word);
+NEW_MAIN56(0x08C14014u, func_08C14014, Word);
+NEW_MAIN56(0x08C2CE7Cu, func_08C2CE7C, Word);
 NEW_MAIN56(0x08BEB514u, func_08BEB514, Word);
 NEW_MAIN56(0x08BF6598u, func_08BF6598, Word);
 NEW_MAIN56(0x08BF6844u, func_08BF6844, Word);

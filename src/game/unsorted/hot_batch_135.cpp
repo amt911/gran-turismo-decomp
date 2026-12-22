@@ -342,6 +342,18 @@ void func_08817EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
     tail_call(ctx, 0x08817C2Cu, {first, second});
 }
+// func_08817EBC with other constants:
+void func_0881BC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t holder = ctx.gpr[5];
+    const std::uint32_t first = call_set(rt, ctx, 0x0881B068u, {}).v0;
+    const std::uint32_t object = word(rt, holder);
+    ctx.gpr[4] = 0x08C98EFCu;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
+    const std::uint32_t second = call_set(rt, ctx, ctx.gpr[2], {object, 0u}).v0;
+    tail_call(ctx, 0x0881B40Cu, {first, second});
+}
 
 // *target = virtual slot 0x3C of the object *a2 (when there is one); target is the word +0x1C of a1, or else the word
 // +0xC of the object at +0x18 (func_08A5BB7C reports 0x08CAF9AC when that is null).
@@ -1265,6 +1277,7 @@ HOT135(0x08A44CCCu, func_08A44CCC, Word);
 HOT135(0x08A93D24u, func_08A93D24, Word);
 HOT135(0x08A9411Cu, func_08A9411C, Word);
 HOT135(0x08817EBCu, func_08817EBC, Word);
+HOT135(0x0881BC1Cu, func_0881BC1C, Word);
 HOT135(0x08A598FCu, func_08A598FC, Void);
 HOT135(0x08891E08u, func_08891E08, Word);
 HOT135(0x08A58BB8u, func_08A58BB8, Word);

@@ -175,6 +175,31 @@ void func_08BF8408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B8CE80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
+// func_08B8CE80 with other constants:
+void func_08BF0390(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08BF3E1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08BFC928(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C05738(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C07784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C0BF88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C0F294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
+void func_08C37200(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_chain(rt, ctx);
+}
 void func_08BEB148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
@@ -1681,6 +1706,14 @@ void func_08BC3C40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // HOT199(0x0898AEA8u, func_0898AEA8, Word);  // no comparable synthetic case yet
 HOT199(0x08BF8408u, func_08BF8408, Word);
 HOT199(0x08B8CE80u, func_08B8CE80, Word);
+HOT199(0x08BF0390u, func_08BF0390, Word);
+HOT199(0x08BF3E1Cu, func_08BF3E1C, Word);
+HOT199(0x08BFC928u, func_08BFC928, Word);
+HOT199(0x08C05738u, func_08C05738, Word);
+HOT199(0x08C07784u, func_08C07784, Word);
+HOT199(0x08C0BF88u, func_08C0BF88, Word);
+HOT199(0x08C0F294u, func_08C0F294, Word);
+HOT199(0x08C37200u, func_08C37200, Word);
 HOT199(0x08BEB148u, func_08BEB148, Word);
 HOT199(0x08BEB69Cu, func_08BEB69C, Word);
 HOT199(0x08BF2464u, func_08BF2464, Word);

@@ -233,6 +233,10 @@ void func_08A5F2F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     take_virtual_buffer(rt, ctx);
 }
 // func_08A5F2F0 with other constants:
+void func_08A8BF00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    take_virtual_buffer(rt, ctx);
+}
+// func_08A5F2F0 with other constants:
 void func_08A88B80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     take_virtual_buffer(rt, ctx);
 }
@@ -2595,6 +2599,7 @@ void func_08C798FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT198(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_198::name, gt::ReturnKind::kind)
 HOT198(0x08A5F2F0u, func_08A5F2F0, Word);
+HOT198(0x08A8BF00u, func_08A8BF00, Word);
 HOT198(0x08A88B80u, func_08A88B80, Word);
 HOT198(0x08A98194u, func_08A98194, Word);
 HOT198(0x08A60B2Cu, func_08A60B2C, Word);
