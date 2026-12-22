@@ -603,70 +603,6 @@ void func_08B0BCBC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// a0 = a table of 8-byte entries (inline at +0x24, capacity +0x64, pointer +0x68), a1 = the index wanted (0x7FFFFFFF: the
-// spare entry at +0x1C / +0x20 chosen by the low byte of a2). v0 = the entry's address.
-void func_08B65728(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 inline_table = self + 0x24u;
-    ctx.gpr[20] = inline_table;
-    ctx.gpr[21] = flag;
-    ctx.gpr[19] = 8u;
-    ctx.gpr[18] = inline_table;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = index;
-    u32 capacity = 8u;
-    u32 table = inline_table;
-    if (static_cast<s32>(index) >= 8) {
-        if (index == 0x7FFFFFFFu) {
-            const u32 state = word(rt, self + 0x14u) | 1u;
-            const u32 thrown = state & word(rt, self + 0x10u);
-            put(rt, self + 0x14u, state);
-            if (thrown != 0u) {
-                (void)call_full(rt, ctx, 0x08B5AA30u, {0x08CB5BA8u});  // throws: nothing follows it
-                return;
-            }
-            put(rt, self + (flag != 0u ? 0x20u : 0x1Cu), 0u);
-            ctx.gpr[3] = 0u;
-            ctx.gpr[2] = self + 0x1Cu;
-            return;
-        }
-        capacity = index + 1u;
-        ctx.gpr[19] = capacity;
-        table = call_full(rt, ctx, 0x08B6461Cu, {capacity << 3});
-        ctx.gpr[18] = table;
-        if (index != 0xFFFFFFFFu) {
-            for (u32 i = 0u; i != capacity; ++i) {
-                put(rt, table + 8u * i, 0u);
-                put(rt, table + 8u * i + 4u, 0u);
-            }
-            ctx.gpr[3] = capacity;
-        }
-        const s32 previous_capacity = static_cast<s32>(word(rt, self + 0x64u));
-        const u32 previous = word(rt, self + 0x68u);
-        if (previous_capacity > 0) {
-            u32 offset = 0u;
-            for (s32 i = 0; i < previous_capacity; ++i, offset += 8u) {
-                const u32 first = word(rt, previous + offset);
-                const u32 second = word(rt, previous + offset + 4u);
-                put(rt, table + offset, first);
-                put(rt, table + offset + 4u, second);
-                ctx.gpr[3] = second;
-            }
-        }
-        if (previous != 0u && previous != inline_table) {
-            (void)call_full(rt, ctx, 0x08B61FC0u, {previous});
-            put(rt, self + 0x68u, 0u);
-        }
-    }
-    put(rt, self + 0x64u, capacity);
-    put(rt, self + 0x68u, table);
-    ctx.gpr[2] = table + (index << 3);
-}
-
 // Constructor shared by 0x08B04D98 and 0x08B05084: a0 = holder (pool, type object), a1 = a name (0 = none), a2 = a size
 // (0 = 0x40), a3 = a count (0 = 0x40 entries of 4 bytes). Builds a 0x120-byte pool, then tail-calls 0x08B039F8.
 void construct_pool(Runtime &rt, AllegrexContext &ctx) {
@@ -795,7 +731,6 @@ GT_DECOMP(0x08C67F3Cu, gt::game::walls_e2::func_08C67F3C, gt::ReturnKind::Double
 GT_DECOMP(0x08C677D4u, gt::game::walls_e2::func_08C677D4, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C7125Cu, gt::game::walls_e2::func_08C7125C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0BCBCu, gt::game::walls_e2::func_08B0BCBC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B65728u, gt::game::walls_e2::func_08B65728, gt::ReturnKind::Word);
 static const ::gt::DecompRegistrar gt_walls_e2_04d98{0x08B04D98u, "gt::game::walls_e2::construct_pool",
                                                      &gt::game::walls_e2::construct_pool, gt::ReturnKind::Word};
 static const ::gt::DecompRegistrar gt_walls_e2_05084{0x08B05084u, "gt::game::walls_e2::construct_pool",

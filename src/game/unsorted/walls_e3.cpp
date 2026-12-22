@@ -134,16 +134,6 @@ Insertion insert_node(Runtime &rt, u32 table, u32 slots, u32 key, u32 node) {
     return {false, 0u};
 }
 
-void func_08B3EE94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = ctx.gpr[4];
-    const u32 item = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 pool = word(rt, table + 0x2Cu);
-    const u32 key = half(rt, item);
-    const u32 node = new_node(rt, ctx, pool, item);
-    ctx.gpr[2] = insert_node(rt, table, 4u, key, node).v0;
-}
-
 constexpr u32 kLock = 0x08B344E0u;
 constexpr u32 kUnlock = 0x08B3457Cu;
 constexpr u32 kVoiceInit = 0x08B3E45Cu;
@@ -625,63 +615,12 @@ void func_08B137E0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = data;
 }
 
-constexpr u32 kEmptyString = 0x08D74FD0u;
-constexpr u32 kAssert = 0x08A5BB7Cu;
-constexpr u32 kStringFromText = 0x08B85EB8u;
-constexpr u32 kDestroyString = 0x08A5B9ECu;
-
-// The inlined destructor of a reference-counted string: the representation starts 0xC bytes before the text.
-void drop_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
-    const u32 representation = text - 0xCu;
-    if (representation == kEmptyString) return;
-    if (static_cast<s32>(call_full(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}).v0) <= 0) {
-        (void)call_full(rt, ctx, 0x08B8542Cu, {representation, allocator});
-    }
-}
-
-void func_08AA15C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x70u);
-    const u32 memory = call_full(rt, ctx, 0x08A5BC20u, {0x7Cu, 4u}).v0;
-    (void)call_full(rt, ctx, 0x08A8E85Cu, {memory});
-    put(rt, frame.at(0x10u), memory);
-    (void)call_full(rt, ctx, 0x08A8C1D4u, {frame.at(0x14u), frame.at(0x10u)});
-    (void)call_full(rt, ctx, kStringFromText, {frame.at(0xCu), 0x08C8FBD8u, frame.at(3u)});
-    (void)call_full(rt, ctx, 0x08A6B5E0u, {frame.at(0x18u), frame.at(0xCu)});
-    drop_string(rt, ctx, word(rt, frame.at(0xCu)), frame.at(1u));
-    (void)call_full(rt, ctx, 0x08A690E4u, {frame.at(0x1Cu), frame.at(0x18u)});
-    (void)call_full(rt, ctx, 0x08A76764u, {frame.at(0x2Cu), frame.at(0x1Cu)});
-    const u32 target = word(rt, frame.at(0x14u));
-    if (target == 0u) (void)call_full(rt, ctx, kAssert, {0x08CB2A4Cu});
-    (void)call_full(rt, ctx, kStringFromText, {frame.at(8u), 0x08CB2A58u, frame.at(2u)});
-    (void)call_full(rt, ctx, 0x08A76724u, {frame.at(0x20u), frame.at(8u)});
-    (void)call_full(rt, ctx, 0x08A8D1E0u, {target, frame.at(0x2Cu), frame.at(0x20u)});
-    (void)call_full(rt, ctx, 0x08A75A88u, {frame.at(0x20u)});
-    drop_string(rt, ctx, word(rt, frame.at(8u)), frame.at(0u));
-    u32 object = word(rt, frame.at(0x18u));
-    if (object == 0u) (void)call_full(rt, ctx, kAssert, {0x08CB2A68u});
-    const u32 name = call_indirect(rt, ctx, word(rt, word(rt, object) + 0xDCu), {object, 0u});
-    object = word(rt, frame.at(0x18u));
-    if (object == 0u) (void)call_full(rt, ctx, kAssert, {0x08CB2A68u});
-    const u32 length = call_indirect(rt, ctx, word(rt, word(rt, object) + 0xD8u), {object});
-    const u32 result = frame.at(4u);
-    (void)call_full(rt, ctx, 0x08A950D0u, {result, name, length, 0x10u});
-    if (out != result) (void)call_full(rt, ctx, 0x08A5BAD8u, {out, word(rt, result)});
-    (void)call_full(rt, ctx, kDestroyString, {result});
-    (void)call_full(rt, ctx, kDestroyString, {frame.at(0x34u)});
-    (void)call_full(rt, ctx, kDestroyString, {frame.at(0x1Cu)});
-    (void)call_full(rt, ctx, kDestroyString, {frame.at(0x18u)});
-    (void)call_full(rt, ctx, kDestroyString, {frame.at(0x14u)});
-}
-
 }  // namespace
 }  // namespace walls_e3
 }  // namespace gt::game
 
-GT_DECOMP(0x08B3EE94u, gt::game::walls_e3::func_08B3EE94, gt::ReturnKind::Word);
 GT_DECOMP(0x08B43014u, gt::game::walls_e3::func_08B43014, gt::ReturnKind::Word);
 GT_DECOMP(0x08B452ECu, gt::game::walls_e3::func_08B452EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC8110u, gt::game::walls_e3::func_08AC8110, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE476Cu, gt::game::walls_e3::func_08BE476C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B137E0u, gt::game::walls_e3::func_08B137E0, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA15C0u, gt::game::walls_e3::func_08AA15C0, gt::ReturnKind::Word);
