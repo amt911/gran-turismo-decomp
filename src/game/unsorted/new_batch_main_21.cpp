@@ -1752,9 +1752,9 @@ void func_08AF8CAC(Runtime &rt, AllegrexContext &ctx) {
     s32 count = static_cast<s32>(rt.memory().load8(self + 0x12u));
     const s32 limit = static_cast<s32>(word(rt, 0x08CE0A04u));
     if (limit >= 0) {
-        // `movz` picks the local byte when the limit is below it and the global's word otherwise.
+        // `slt` then `movz`: the local byte unless the limit is below it, so the smaller of the two.
         put(rt, frame.at(0x1Cu), static_cast<u32>(count));
-        count = static_cast<s32>(word(rt, limit < count ? frame.at(0x1Cu) : 0x08CE0A04u));
+        count = static_cast<s32>(word(rt, limit < count ? 0x08CE0A04u : frame.at(0x1Cu)));
     }
     if (count <= 0) {
         ctx.fpr[0] = 0.0f;
