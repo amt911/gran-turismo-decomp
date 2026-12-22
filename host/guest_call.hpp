@@ -77,7 +77,9 @@ public:
         ctx_.gpr[29] = (saved_sp_ - bytes) & ~15u;
         base_ = ctx_.gpr[29];
     }
-    ~GuestVarFrame() { ctx_.gpr[29] = saved_sp_; }
+    ~GuestVarFrame() {
+        if (!left_by_throw_) ctx_.gpr[29] = saved_sp_;
+    }
     GuestVarFrame(const GuestVarFrame &) = delete;
     GuestVarFrame &operator=(const GuestVarFrame &) = delete;
     std::uint32_t base() const { return base_; }
@@ -87,11 +89,14 @@ public:
         ctx_.gpr[29] -= (n + add) & ~((1u << align_bits) - 1u);
         return ctx_.gpr[29];
     }
+    // The body ends in a throw: sp stays lowered, as the guest unwinder expects.
+    void leave_by_throw() { left_by_throw_ = true; }
 
 private:
     psprecomp::AllegrexContext &ctx_;
     std::uint32_t saved_sp_;
     std::uint32_t base_{};
+    bool left_by_throw_{false};
 };
 
 } // namespace gt
