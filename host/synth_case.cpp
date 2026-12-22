@@ -475,7 +475,7 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
         for (std::size_t w = 1; w < words.size() && ok; ++w) {
             const std::string &word = words[w];
             if (word.rfind("reg:", 0) == 0) {
-                if (shape.has_reg) { fail("more than one reg"); ok = false; break; }
+                if (shape.regs.size() >= 4u) { fail("more than 4 regs"); ok = false; break; }
                 const std::size_t eq = word.find('=');
                 const std::string name = word.substr(4, eq == std::string::npos ? 0 : eq - 4);
                 const std::string rest = eq == std::string::npos ? "" : word.substr(eq + 1);
@@ -483,13 +483,17 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                 int found = -1;
                 for (int k = 0; k < 8; ++k) if (name == names[k]) found = k;
                 if (found < 0 || rest.rfind("struct:", 0) != 0) { fail("bad reg"); ok = false; break; }
-                shape.reg = static_cast<unsigned>(found);
-                if (!parse_u32(rest.substr(7), false, shape.size) || shape.size == 0u || shape.size > kBlockWords * 4u) {
+                RegisterShape target;
+                target.reg = static_cast<unsigned>(found);
+                if (!parse_u32(rest.substr(7), false, target.size) || target.size == 0u || target.size > kBlockWords * 4u) {
                     fail("bad size (1..1024)"); ok = false; break;
                 }
-                shape.has_reg = true;
-                slot_fields = &shape.fields;
-                slot_size = shape.size;
+                for (const RegisterShape &seen : shape.regs)
+                    if (seen.reg == target.reg) { fail("duplicate reg"); ok = false; break; }
+                if (!ok) break;
+                shape.regs.push_back(target);
+                slot_fields = &shape.regs.back().fields;
+                slot_size = target.size;
             } else if (word.rfind("global:", 0) == 0) {
                 if (shape.globals.size() >= 4u) { fail("more than 4 globals"); ok = false; break; }
                 const std::size_t eq = word.find('=');
@@ -578,7 +582,7 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
             } else { fail("unknown word"); ok = false; }
         }
         if (!ok) continue;
-        if (!shape.has_reg && shape.globals.empty()) { fail("no reg"); continue; }
+        if (shape.regs.empty() && shape.globals.empty()) { fail("no reg"); continue; }
         std::vector<bool> used(shape.objects.size(), false);
         const auto check_names = [&](const std::vector<ShapeField> &fields) {
             for (const ShapeField &field : fields) {
@@ -590,7 +594,7 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                 used[k] = true;
             }
         };
-        check_names(shape.fields);
+        for (const RegisterShape &target : shape.regs) check_names(target.fields);
         for (const GlobalShape &global : shape.globals) check_names(global.fields);
         for (const ObjectShape &object : shape.objects) check_names(object.fields);
         if (std::find(used.begin(), used.end(), false) != used.end()) { fail("an object no field points at"); ok = false; }
@@ -682,10 +686,10 @@ SynthInputs make_synth_case_v2(std::uint32_t function, unsigned index, std::uint
                     }
                 }
             };
-            if (shape.has_reg) {
-                const std::uint32_t base = fresh_slot(shape.size);
-                inputs.gpr[shape.reg] = base;
-                fill(base, shape.fields);
+            for (const RegisterShape &target : shape.regs) {
+                const std::uint32_t base = fresh_slot(target.size);
+                inputs.gpr[target.reg] = base;
+                fill(base, target.fields);
             }
             for (const GlobalShape &global : shape.globals) {  // global holders (addendum 2026-11-20): poked before both runs
                 const std::uint32_t base = fresh_slot(global.size);

@@ -819,7 +819,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             } catch (const GuestStopped &) {
                 throw;
             } catch (const std::exception &error) {  // generated inputs: the original faulted, so nothing to compare
-                char callers[160] = " from";
+                // Where it was: the function entered last and the last return address. The words after "stack" come from a scan that
+                // starts at sp, so for a function without a frame of its own they are what an earlier call left there, not its callers.
+                char callers[200];
+                std::snprintf(callers, sizeof callers, " in %08X ra %08X stack", original_ctx.pc, original_ctx.gpr[31]);
                 append_guest_callers(callers, sizeof callers, rt, original_ctx.gpr[29]);
                 g_last_stop = std::string("faulted: ") + error.what() + callers;
                 original_ran = false;

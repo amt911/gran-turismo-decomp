@@ -16,9 +16,21 @@ known contents: an object whose table is one level down, a list node that points
   also one declared later, another object or itself: depth and cycles need nothing more.
 - Errors, as for the rest of the grammar: a name used and not declared, declared twice, declared and never used, OFF outside the block, a seventh object.
 
+## Several registers in one line
+
+**Approved by the user on 2026-12-23** ("venga me parece bien"). A line may hold up to four `reg:` words, each for a different register, with its own
+size and fields. In 96 drafts the model wanted two argument objects laid out and the grammar kept one. The same register twice, or a fifth, is an error.
+
+## Where a case faulted
+
+The report of a case the original could not run now names the function entered last and the last return address. The list it printed before is a scan of
+the stack from `sp`: for a function without a frame it shows what an earlier call left there. 203 of about 310 faults named `08B33300`, which none of the
+three read by hand reaches.
+
 ## What does not change
 
-A line without `obj:` draws the same random numbers in the same order, so its cases are those of today. v1 cases, corpus recipes and the comparison are
+
+A line without `obj:` and with one `reg:` draws the same random numbers in the same order, so its cases are those of today. v1 cases, corpus recipes and the comparison are
 not touched. A shape chooses inputs only: a wrong one makes the original fault (nothing compared), never a false match.
 
 ## When it stays

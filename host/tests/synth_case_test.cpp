@@ -312,7 +312,7 @@ int main() {
                                              kDataBegin, kDataEnd);
         check(error.empty() && shapes.size() == 1u, "a global shape line parses");
         const gt::Shape &shape = shapes.at(0x08912340u);
-        check(!shape.has_reg, "a global-only line sets no register");
+        check(shape.regs.empty(), "a global-only line sets no register");
         check(shape.globals.size() == 1u && shape.globals[0].address == 0x08CF2F08u && shape.globals[0].size == 16u,
               "the global word and its slot size are kept");
         check(shape.globals[0].fields.size() == 1u && shape.globals[0].fields[0].offset == 4u &&
@@ -333,7 +333,7 @@ int main() {
         error.clear();
         const auto both = gt::parse_shapes("08912340 reg:a1=struct:16 field:+0=ptr global:0x08CF2F08=struct:16\n",
                                            &error, kDataBegin, kDataEnd);
-        check(error.empty() && both.size() == 1u && both.at(0x08912340u).has_reg && both.at(0x08912340u).globals.size() == 1u,
+        check(error.empty() && both.size() == 1u && both.at(0x08912340u).regs.size() == 1u && both.at(0x08912340u).globals.size() == 1u,
               "a line may set a register and a global");
 
         const auto rejects = [&](const char *text, const char *why) {
@@ -370,10 +370,10 @@ int main() {
         check(error.empty() && shapes.size() == 2u, "a word: field parses in a reg slot and in a global slot");
         if (shapes.size() == 2u) {
             const gt::Shape &shaped = shapes.at(0x08912340u);
-            check(shaped.fields.size() == 2u && shaped.fields[0].kind == gt::ShapeFieldKind::Word &&
-                      shaped.fields[0].offset == 0u && shaped.fields[0].value == kVtable,
+            check(shaped.regs[0].fields.size() == 2u && shaped.regs[0].fields[0].kind == gt::ShapeFieldKind::Word &&
+                      shaped.regs[0].fields[0].offset == 0u && shaped.regs[0].fields[0].value == kVtable,
                   "a word: field keeps its literal");
-            check(shaped.fields.size() == 2u && shaped.fields[1].kind == gt::ShapeFieldKind::Word && shaped.fields[1].value == 0u,
+            check(shaped.regs[0].fields.size() == 2u && shaped.regs[0].fields[1].kind == gt::ShapeFieldKind::Word && shaped.regs[0].fields[1].value == 0u,
                   "zero is a valid literal word");
             check(shapes.at(0x08912341u).globals[0].fields.size() == 1u &&
                       shapes.at(0x08912341u).globals[0].fields[0].kind == gt::ShapeFieldKind::Word,
@@ -439,7 +439,8 @@ int main() {
         rejects("08912340 reg:a0=struct:64 field:+0=int:0..4294967295\n", "a full-range int field is rejected (no zero span)");
         rejects("08912340 reg:a0=struct:64 field:+0=int:5..2\n", "an empty int range is rejected");
         rejects("08912340 reg:a0=struct:64\n08912340 reg:a1=struct:64\n", "a duplicate address is rejected");
-        rejects("08912340 reg:a0=struct:64 reg:a1=struct:64\n", "a second reg: word is rejected");
+        rejects("08912340 reg:a0=struct:64 reg:a0=struct:32\n", "the same reg: twice is rejected");
+        rejects("08912340 reg:a0=struct:16 reg:a1=struct:16 reg:a2=struct:16 reg:a3=struct:16 reg:t0=struct:16\n", "a fifth reg: is rejected");
         rejects("1089123400 reg:a0=struct:64\n", "an address above 32 bits is rejected");
         rejects("08912340 reg:a0=struct:64 field:+0x1zz=ptr\n", "garbage in a number is rejected");
         rejects("08912340 reg:a0=struct:0\n", "a zero-size struct is rejected");
@@ -447,7 +448,7 @@ int main() {
         rejects("08912340 reg:a0=struct:010 field:+0=ptr\n08912341 reg:a0=struct:abc\n", "a non-numeric size is rejected");
         std::string ok_error;
         const auto ok = gt::parse_shapes("08912340 reg:a0=struct:010 field:+4=int:0x10..0x20\n", &ok_error);
-        check(ok_error.empty() && ok.at(0x08912340u).size == 10u && ok.at(0x08912340u).fields[0].high == 0x20u, "decimal sizes (010 is ten, not octal) and 0x ranges parse");
+        check(ok_error.empty() && ok.at(0x08912340u).regs[0].size == 10u && ok.at(0x08912340u).regs[0].fields[0].high == 0x20u, "decimal sizes (010 is ten, not octal) and 0x ranges parse");
         // a shape struct never overlaps a table block
         gt::SynthLayout big = layout;
         const auto shapes2 = gt::parse_shapes("08912340 reg:a2=struct:1024 field:+0=ptr\n", &ok_error);
@@ -704,6 +705,20 @@ int main() {
         rejects("08912340 reg:a1=struct:32 field:+0x0=obj:a field:+0x4=obj:b field:+0x8=obj:c field:+0xC=obj:d field:+0x10=obj:e field:+0x14=obj:f "
                 "field:+0x18=obj:g obj:a=struct:16 obj:b=struct:16 obj:c=struct:16 obj:d=struct:16 obj:e=struct:16 obj:f=struct:16 obj:g=struct:16\n",
                 "a seventh object is rejected");
+    }
+    // several registers in one line (addendum 2026-12-23)
+    {
+        std::string error;
+        const auto shapes = gt::parse_shapes(
+            "08912340 reg:a0=struct:32 field:+0x4=int:7..7 reg:a2=struct:16 field:+0x0=word:0x08CC1C58 field:+0x8=obj:o reg:t0=struct:16 obj:o=struct:16\n", &error);
+        check(error.empty() && shapes.size() == 1u && shapes.at(0x08912340u).regs.size() == 3u, "three reg: words parse");
+        for (unsigned index = 0; index < 8u; ++index) {
+            const gt::SynthInputs made = gt::make_synth_case_v2(0x08912340u, index, 1u, layout, &shapes);
+            const auto at = [&](std::uint32_t address) { return made.arena[(address - layout.arena_base) / 4u]; };
+            const std::uint32_t a0 = made.gpr[0], a2 = made.gpr[2], t0 = made.gpr[4];
+            check(at(a0 + 4u) == 7u && at(a2) == 0x08CC1C58u, "each register points at its own fields");
+            check(a0 != a2 && a2 != t0 && a0 != t0 && (a2 + 16u <= a0 || a0 + 32u <= a2), "the registers' slots do not overlap");
+        }
     }
     return failures == 0 ? 0 : 1;
 }
