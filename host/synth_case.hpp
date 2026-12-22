@@ -131,13 +131,15 @@ struct RegisterShape {
     unsigned reg{};          // 0-7: a0-a3, t0-t3
     std::uint32_t size{};    // bytes of the arena slot the register points at
     std::vector<ShapeField> fields;
+    std::string object;      // not empty: the register holds this object's address + offset instead of a slot of its own
+    std::uint32_t offset{};
 };
 struct Shape {
     std::vector<RegisterShape> regs;   // at most 4, each register once; none: the line sets globals only
     std::vector<GlobalShape> globals;  // at most 4
     std::vector<ObjectShape> objects;  // at most 6, each named by at least one field
 };
-// `ADDRESS [reg:aX=struct:SIZE]... [global:0xADDR=struct:SIZE]... [obj:NAME=struct:SIZE]... [field:+OFFSET=ptr|int:LOW..HIGH|word:VALUE|
+// `ADDRESS [reg:aX=struct:SIZE|obj:NAME[+OFF]]... [global:0xADDR=struct:SIZE]... [obj:NAME=struct:SIZE]... [field:+OFFSET=ptr|int:LOW..HIGH|word:VALUE|
 // self:+OFF|obj:NAME[+OFF]|bytes:TEXT]...` per line, `#` comments: a `field:` belongs to the `reg:`/`global:`/`obj:` before it. A global address must lie in [globals_begin, globals_end)
 // (the ELF's .data/.bss at run time); with no range given a `global:` word is an error. A `word:` VALUE must lie in the ELF
 // image [0x08804000, 0x08DF74AC) or be 0. An error line is described in *error.

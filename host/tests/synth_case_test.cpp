@@ -720,5 +720,26 @@ int main() {
             check(a0 != a2 && a2 != t0 && a0 != t0 && (a2 + 16u <= a0 || a0 + 32u <= a2), "the registers' slots do not overlap");
         }
     }
+    // a register inside a named object: the `this` of a second base class
+    {
+        std::string error;
+        const auto shapes = gt::parse_shapes(
+            "08912340 reg:a0=obj:o+0x38 reg:a1=struct:16 field:+0x0=obj:o obj:o=struct:64 field:+0x0=word:0x08CC1C58 field:+0x38=int:5..5\n", &error);
+        check(error.empty() && shapes.size() == 1u, "reg:aX=obj:NAME+OFF parses");
+        const gt::SynthInputs made = gt::make_synth_case_v2(0x08912340u, 3u, 1u, layout, &shapes);
+        const auto at = [&](std::uint32_t address) { return made.arena[(address - layout.arena_base) / 4u]; };
+        check(at(made.gpr[0]) == 5u && at(made.gpr[0] - 0x38u) == 0x08CC1C58u && at(made.gpr[1]) == made.gpr[0] - 0x38u,
+              "the register points inside the object the fields describe");
+        const auto rejects = [&](const char *line, const char *why) {
+            std::string e;
+            gt::parse_shapes(line, &e);
+            check(!e.empty(), why);
+        };
+        rejects("08912340 reg:a0=obj:o\n", "a register that names no declared object is rejected");
+        rejects("08912340 reg:a0=obj:o+0x10 obj:o=struct:16\n", "a register outside its object is rejected");
+        rejects("08912340 reg:a0=obj:o field:+0x0=ptr obj:o=struct:16\n", "a field right after a register that names an object is rejected");
+        std::string e;
+        check(gt::parse_shapes("08912340 reg:a0=obj:o obj:o=struct:16\n", &e).size() == 1u && e.empty(), "a register is enough to use an object");
+    }
     return failures == 0 ? 0 : 1;
 }

@@ -482,17 +482,21 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                 static const char *const names[8] = {"a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3"};
                 int found = -1;
                 for (int k = 0; k < 8; ++k) if (name == names[k]) found = k;
-                if (found < 0 || rest.rfind("struct:", 0) != 0) { fail("bad reg"); ok = false; break; }
+                if (found < 0 || (rest.rfind("struct:", 0) != 0 && rest.rfind("obj:", 0) != 0)) { fail("bad reg"); ok = false; break; }
                 RegisterShape target;
                 target.reg = static_cast<unsigned>(found);
-                if (!parse_u32(rest.substr(7), false, target.size) || target.size == 0u || target.size > kBlockWords * 4u) {
+                if (rest[0] == 'o') {  // obj:NAME[+OFF]: inside a named object (the `this` of a second base class); it has no fields of its own
+                    const std::size_t plus = rest.find('+');
+                    target.object = rest.substr(4, plus == std::string::npos ? std::string::npos : plus - 4);
+                    if (plus != std::string::npos && !parse_u32(rest.substr(plus + 1), false, target.offset)) { fail("bad object offset"); ok = false; break; }
+                } else if (!parse_u32(rest.substr(7), false, target.size) || target.size == 0u || target.size > kBlockWords * 4u) {
                     fail("bad size (1..1024)"); ok = false; break;
                 }
                 for (const RegisterShape &seen : shape.regs)
                     if (seen.reg == target.reg) { fail("duplicate reg"); ok = false; break; }
                 if (!ok) break;
                 shape.regs.push_back(target);
-                slot_fields = &shape.regs.back().fields;
+                slot_fields = target.object.empty() ? &shape.regs.back().fields : nullptr;
                 slot_size = target.size;
             } else if (word.rfind("global:", 0) == 0) {
                 if (shape.globals.size() >= 4u) { fail("more than 4 globals"); ok = false; break; }
@@ -584,17 +588,21 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
         if (!ok) continue;
         if (shape.regs.empty() && shape.globals.empty()) { fail("no reg"); continue; }
         std::vector<bool> used(shape.objects.size(), false);
-        const auto check_names = [&](const std::vector<ShapeField> &fields) {
-            for (const ShapeField &field : fields) {
-                if (field.kind != ShapeFieldKind::ObjectPointer) continue;
-                std::size_t k = 0;
-                while (k < shape.objects.size() && shape.objects[k].name != field.text) ++k;
-                if (k == shape.objects.size()) { fail("no such object"); ok = false; continue; }
-                if (field.value >= shape.objects[k].size) { fail("offset outside the object"); ok = false; }
-                used[k] = true;
-            }
+        const auto check_name = [&](const std::string &name, std::uint32_t offset) {
+            std::size_t k = 0;
+            while (k < shape.objects.size() && shape.objects[k].name != name) ++k;
+            if (k == shape.objects.size()) { fail("no such object"); ok = false; return; }
+            if (offset >= shape.objects[k].size) { fail("offset outside the object"); ok = false; }
+            used[k] = true;
         };
-        for (const RegisterShape &target : shape.regs) check_names(target.fields);
+        const auto check_names = [&](const std::vector<ShapeField> &fields) {
+            for (const ShapeField &field : fields)
+                if (field.kind == ShapeFieldKind::ObjectPointer) check_name(field.text, field.value);
+        };
+        for (const RegisterShape &target : shape.regs) {
+            if (!target.object.empty()) check_name(target.object, target.offset);
+            check_names(target.fields);
+        }
         for (const GlobalShape &global : shape.globals) check_names(global.fields);
         for (const ObjectShape &object : shape.objects) check_names(object.fields);
         if (std::find(used.begin(), used.end(), false) != used.end()) { fail("an object no field points at"); ok = false; }
@@ -663,6 +671,11 @@ SynthInputs make_synth_case_v2(std::uint32_t function, unsigned index, std::uint
             // The named objects' slots come first, so any field can point at any of them; a line without objects draws nothing here.
             std::vector<std::uint32_t> object_bases;
             for (const ObjectShape &object : shape.objects) object_bases.push_back(fresh_slot(object.size));
+            const auto object_base = [&](const std::string &name) {  // the parser has checked the names
+                std::size_t k = 0;
+                while (shape.objects[k].name != name) ++k;
+                return object_bases[k];
+            };
             const auto fill = [&](std::uint32_t base, const std::vector<ShapeField> &fields) {
                 const std::uint32_t at = (base - layout.arena_base) / 4u;
                 for (const ShapeField &field : fields) {
@@ -674,10 +687,7 @@ SynthInputs make_synth_case_v2(std::uint32_t function, unsigned index, std::uint
                         break;
                     case ShapeFieldKind::Word: inputs.arena[word] = field.value; break;  // a real vtable, the same in every case
                     case ShapeFieldKind::SelfPointer: inputs.arena[word] = base + field.value; break;
-                    case ShapeFieldKind::ObjectPointer:
-                        for (std::size_t k = 0; k < shape.objects.size(); ++k)
-                            if (shape.objects[k].name == field.text) inputs.arena[word] = object_bases[k] + field.value;
-                        break;
+                    case ShapeFieldKind::ObjectPointer: inputs.arena[word] = object_base(field.text) + field.value; break;
                     case ShapeFieldKind::Bytes: {
                         auto *target = reinterpret_cast<unsigned char *>(inputs.arena.data()) + (base - layout.arena_base) + field.offset;
                         std::memcpy(target, field.text.c_str(), field.text.size() + 1u);  // little-endian host and guest
@@ -687,6 +697,10 @@ SynthInputs make_synth_case_v2(std::uint32_t function, unsigned index, std::uint
                 }
             };
             for (const RegisterShape &target : shape.regs) {
+                if (!target.object.empty()) {
+                    inputs.gpr[target.reg] = object_base(target.object) + target.offset;
+                    continue;
+                }
                 const std::uint32_t base = fresh_slot(target.size);
                 inputs.gpr[target.reg] = base;
                 fill(base, target.fields);

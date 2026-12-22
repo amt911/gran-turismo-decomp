@@ -21,6 +21,10 @@ known contents: an object whose table is one level down, a list node that points
 **Approved by the user on 2026-12-23** ("venga me parece bien"). A line may hold up to four `reg:` words, each for a different register, with its own
 size and fields. In 96 drafts the model wanted two argument objects laid out and the grammar kept one. The same register twice, or a fifth, is an error.
 
+A register may also point inside a named object, `reg:aX=obj:NAME+OFF` (added while measuring, same rules as in a field). 49 of the 331 functions still
+without a case are jumps that move `this` back (`a0 - 0x38`) to a second base class: with `struct:` a register is always the start of its block, so the
+words before it were random. Such a `reg:` has no fields of its own.
+
 ## Where a case faulted
 
 The report of a case the original could not run now names the function entered last and the last return address. The list it printed before is a scan of
