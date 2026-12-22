@@ -230,29 +230,26 @@ void func_08C6F004(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = output;
 }
 
-// s0-s7, fp and ra as the original holds them at a call. Its callees spill them, and the text reader below can read those
+// s0-s7 and fp as the original holds them at a call. Its callees spill them, and the text reader below can read those
 // dead spill slots, so they have to hold the original's values; the caller's are put back on the way out.
 struct LiveRegisters {
     explicit LiveRegisters(AllegrexContext &context) : ctx(context) {
         for (unsigned k = 0; k < 8u; ++k) saved[k] = ctx.gpr[16u + k];
         saved[8] = ctx.gpr[30];
-        saved[9] = ctx.gpr[31];
     }
     LiveRegisters(const LiveRegisters &) = delete;
     LiveRegisters &operator=(const LiveRegisters &) = delete;
     ~LiveRegisters() {
         for (unsigned k = 0; k < 8u; ++k) ctx.gpr[16u + k] = saved[k];
         ctx.gpr[30] = saved[8];
-        ctx.gpr[31] = saved[9];
     }
-    void set(std::initializer_list<u32> s, u32 fp, u32 return_address) {
+    void set(std::initializer_list<u32> s, u32 fp) {
         unsigned reg = 16u;
         for (const u32 value : s) ctx.gpr[reg++] = value;
         ctx.gpr[30] = fp;
-        ctx.gpr[31] = return_address;
     }
     AllegrexContext &ctx;
-    u32 saved[10];
+    u32 saved[9];
 };
 
 // ---- 0x08A4D0E8 ----
@@ -291,11 +288,11 @@ void func_08A4D0E8(Runtime &rt, AllegrexContext &ctx) {
         const u32 buffer = ctx.gpr[29];
         const u32 next = text + length + 1u;
         const u32 index = static_cast<u32>(line);
-        live.set({self, length, last_buffer, length, text, index, style, third}, locals, 0x08A4D1A4u);
+        live.set({self, length, last_buffer, length, text, index, style, third}, locals);
         (void)call_full(rt, ctx, 0x08B7C830u, {buffer, text, length + 1u});
         put(rt, self + 0x28u, 0u);
         put_byte(rt, buffer + length, 0u);
-        live.set({self, length, last_buffer, length, next, index, style, third}, locals, 0x08A4D1D0u);
+        live.set({self, length, last_buffer, length, next, index, style, third}, locals);
         (void)call_full(rt, ctx, 0x08A4CFCCu, {self, buffer, third, style, 1u});
         last_buffer = buffer;
         text = next;
@@ -309,10 +306,10 @@ void func_08A4D0E8(Runtime &rt, AllegrexContext &ctx) {
             put_float(rt, self + 0x28u, room - width);
         }
         if (measure_only == 0u) {
-            live.set({self, length, buffer, length, next, index, style, third}, locals, 0x08A4D25Cu);
+            live.set({self, length, buffer, length, next, index, style, third}, locals);
             (void)call_with_float(rt, ctx, 0x08A4CFCCu, {self, buffer, third, style, 0u}, scale);
         }
-        live.set({self, length, buffer, length, next, index + 1u, style, third}, locals, 0x08A4D26Cu);
+        live.set({self, length, buffer, length, next, index + 1u, style, third}, locals);
         (void)call_with_float(rt, ctx, 0x08A4CF24u, {self}, scale);
         ++line;
         if (line == lines) break;

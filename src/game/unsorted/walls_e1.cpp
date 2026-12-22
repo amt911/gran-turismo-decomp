@@ -241,7 +241,8 @@ void func_08C661C4(Runtime &rt, AllegrexContext &ctx) {
 
 // ---- 0x08C6500C -----------------------------------------------------------------------------------------------------
 void func_08C6500C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xA0u);
+    GuestVarFrame frame(ctx, 0xA0u);  // the blocks taken below move sp
+    ctx.gpr[30] = frame.base();
     const auto fp = [&](u32 offset) { return frame.at(offset); };
     const u32 iterator = ctx.gpr[5];
     const u32 ios = ctx.gpr[6];
@@ -425,7 +426,8 @@ void func_08C6500C(Runtime &rt, AllegrexContext &ctx) {
 
 // ---- 0x08C65F04 -----------------------------------------------------------------------------------------------------
 void func_08C65F04(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x190u);
+    GuestVarFrame frame(ctx, 0x190u);  // the blocks taken below move sp
+    ctx.gpr[30] = frame.base();
     const auto fp = [&](u32 offset) { return frame.at(offset); };
     const u32 result = ctx.gpr[4];
     const u32 iterator = ctx.gpr[5];

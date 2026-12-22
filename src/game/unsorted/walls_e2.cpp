@@ -342,16 +342,18 @@ class SavedRegisters {
 public:
     explicit SavedRegisters(AllegrexContext &ctx) : ctx_(ctx) {
         for (unsigned i = 0u; i != 8u; ++i) saved_[i] = ctx.gpr[16u + i];
+        saved_[8] = ctx.gpr[30];
     }
     ~SavedRegisters() {
         for (unsigned i = 0u; i != 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
+        ctx_.gpr[30] = saved_[8];
     }
     SavedRegisters(const SavedRegisters &) = delete;
     SavedRegisters &operator=(const SavedRegisters &) = delete;
 
 private:
     AllegrexContext &ctx_;
-    u32 saved_[8];
+    u32 saved_[9];
 };
 
 // The stream's virtual base (the `ios` part): object + the offset stored at table - 0xC.
@@ -677,6 +679,11 @@ void construct_pool(Runtime &rt, AllegrexContext &ctx) {
         GuestFrame frame(ctx, 0x40u);
         SavedRegisters saved(ctx);
         put(rt, frame.at(8u), name);
+        // The original's s-registers and fp at the calls: the containers fill new elements from words of their own frames
+        // that nothing wrote, where they had spilled these registers.
+        ctx.gpr[16] = count;
+        ctx.gpr[23] = size;
+        ctx.gpr[30] = holder;
         const u32 pool = call_full(rt, ctx, kOperatorNew, {0x120u});
         put(rt, frame.at(4u), 0x40u);
         put(rt, frame.at(0u), 0x100u);
@@ -684,6 +691,8 @@ void construct_pool(Runtime &rt, AllegrexContext &ctx) {
             put(rt, frame.at(4u), count);
             put(rt, frame.at(0u), count << 2);
         }
+        const u32 live[7] = {pool + 0x7Cu, pool + 0xA8u, pool + 0x44u, pool + 0x2Cu, pool + 0x60u, pool + 0x38u, pool};
+        for (unsigned i = 0u; i != 7u; ++i) ctx.gpr[16u + i] = live[i];
         const u32 all = 0xFFFFFFFFu;
         put16(rt, pool + 0xCu, all);
         put16(rt, pool + 0x1Cu, all);
