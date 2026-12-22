@@ -727,10 +727,12 @@ void func_08C0BABC(Runtime &rt, AllegrexContext &ctx) {
         const u32 second_flags = word(rt, self + 0x20u);
         receiver = value + static_cast<u32>(static_cast<s32>(second_flags) >> 1);
         if ((second_flags & 1u) != 0u) {
-            const u32 offset = word(rt, self + 0x1Cu);
-            method = word(rt, word(rt, receiver) + offset);
+            const u32 slot = word(rt, receiver) + word(rt, self + 0x1Cu);
+            method = word(rt, slot);
+            ctx.gpr[2] = slot;
         } else {
             method = word(rt, self + 0x1Cu);
+            ctx.gpr[2] = 0u;
         }
     }
     ctx.fpr[12] = amount;
