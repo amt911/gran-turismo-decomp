@@ -690,7 +690,7 @@ void func_089B1D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             ctx.gpr[21] = result;
             ctx.gpr[19] = temp;
             ctx.gpr[17] = 0u;
-            ctx.gpr[22] = 0x004A0000u;
+            ctx.gpr[22] = 0x08CA0000u;
             do {
                 const u32 slot = word(rt, begin_slot) + (i << 2u);
                 ctx.gpr[18] = slot;
@@ -914,7 +914,7 @@ void func_08A4C9A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         return signed_byte(rt, data + index);
     };
-    ctx.gpr[20] = 0x000A0000u;
+    ctx.gpr[20] = 0x08D70000u;
     if (static_cast<s32>(count) >= 2) {
         const u32 first = stream(pair + 0x0u);
         ctx.gpr[20] = text_a;
@@ -944,7 +944,7 @@ void func_08A4C9A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             ctx.gpr[17] = flags;
         }
         const u32 second = stream(pair + 0x4u);
-        ctx.gpr[20] = 0x000A0000u;
+        ctx.gpr[20] = 0x08D70000u;
         ctx.gpr[19] = empty;
         call_set(rt, ctx, word(rt, word(rt, second) + 0xCu), {text_b, second});
         call_set(rt, ctx, 0x08ACC8D8u, {state, flags, word(rt, text_b)});

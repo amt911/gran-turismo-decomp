@@ -48,7 +48,7 @@ void push_onto_list(Runtime &rt, AllegrexContext &ctx, u32 init, u32 offset) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     call(rt, ctx, init, {self, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[4] = 0x000A0000u; // lui $a0, 0xA leaves the high half in a0
+    ctx.gpr[4] = 0x08D70000u; // lui $a0, 0xA leaves the high half in a0
     const u32 head = word(rt, 0x08D77350u);
     const u32 node = self + offset;
     put(rt, node + 4u, self);

@@ -2025,7 +2025,7 @@ void func_08B321C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     {
         GuestFrame frame(ctx, 0x10u);
         SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        G[16] = 0x00090000u;
+        G[16] = 0x08D70000u;
         if (load8(0x08D6916Cu) == 0u) {
             const u32 status = call_set(rt, ctx, 0x08C7ADF8u, {0x40000u, 0x11u, 0u, 0x11u, 0u});
             if (static_cast<s32>(status) < 0) {
@@ -2045,7 +2045,7 @@ void func_08B324CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     {
         GuestFrame frame(ctx, 0x10u);
         SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        G[16] = 0x00090000u;
+        G[16] = 0x08D70000u;
         const u32 state = word(rt, 0x08D69168u);
         if (state == 1u) {
             call_here(rt, ctx, 0x08B32350u);

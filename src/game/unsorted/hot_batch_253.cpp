@@ -728,7 +728,7 @@ void func_08A52C1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = G[4];   // s2: a0
     u32 method = 0u;         // s1: the vtable method at +0x108, read before the first call
     u32 found = G[16];       // s0: the temporary at sp+4, then the released value's result
-    u32 high = 0x00250000u;  // s3: the high half of a constant used by the table registrations
+    u32 high = 0x08A50000u;  // s3: the high half of a constant used by the table registrations
     const auto sync = [&]() { G[16] = found; G[17] = method; G[18] = self; G[19] = high; };
     method = word(rt, word(rt, self) + 0x108u);
     found = frame.at(4u);

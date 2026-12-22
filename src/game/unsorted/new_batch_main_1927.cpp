@@ -453,9 +453,9 @@ void func_089763C0(Runtime &rt, AllegrexContext &ctx) {
     const GuestResult compared = call_full(rt, ctx, 0x08B36170u, {text_a, text_b, shorter});
     s32 difference = static_cast<s32>(length_a - length_b);
     const u32 rep_b = text_b - 0x0Cu;
-    if (rep_b == kEmptyRep) {
-        if (compared.v0 != 0u) difference = static_cast<s32>(compared.v0);
-    } else if (signed_of(call(rt, ctx, 0x08B60804u, {text_b - 0x04u, 0xFFFFFFFFu})) <= 0) {
+    // The comparison decides whenever it is not zero (the `movn` sits in a delay slot), the lengths otherwise.
+    if (compared.v0 != 0u) difference = static_cast<s32>(compared.v0);
+    if (rep_b != kEmptyRep && signed_of(call(rt, ctx, 0x08B60804u, {text_b - 0x04u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {rep_b, sp + 0x02u});
     }
     const u32 rep_a = text_a - 0x0Cu;

@@ -176,11 +176,11 @@ u32 chunk_reserve(Runtime &rt, AllegrexContext &ctx, u32 need, u32 slot) {
 // through func_08BB3B64 with `slot` holding the block) and the record's free chain takes the first block: the last
 // block's chain word zeroed, each block linked to the next one up, blocks total up, blocks per chunk x1.5. False when the
 // allocator had nothing, in which case the record is left as it was.
-bool refill(Runtime &rt, AllegrexContext &ctx, u32 record, u32 slot) {
+bool refill(Runtime &rt, AllegrexContext &ctx, u32 record, u32 reserve_slot, u32 slot) {
     const u32 block_size = ((word(rt, record + kRecordClass) - 1u) & ~3u) + 4u;
     const u32 blocks = word(rt, record + kRecordBlocks);
     const u32 need = (((block_size * blocks) + 7u) >> 3) + 1u;
-    const u32 pointer = chunk_reserve(rt, ctx, need, slot);
+    const u32 pointer = chunk_reserve(rt, ctx, need, reserve_slot);
     if (pointer == 0u) return false;
     put(rt, slot, pointer);
     u32 end = word(rt, record + 0x04u);
@@ -227,8 +227,9 @@ u32 take_block(Runtime &rt, u32 record) {
 // belongs: a 0x24-byte block from the pool's own free chain (a chunk refill when that is empty), initialised with the
 // pool's default blocks per chunk, its class, count, peak and chunk vector zeroed, inserted into the record array with
 // func_08BB3AE4 and cached at +0x30 next to the array's first record at +0x34. 0 when the pool could not give a block.
-u32 make_record(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 found, u32 slot) {
-    if (word(rt, pool + kRecordFree) == 0u) refill(rt, ctx, pool, slot);
+u32 make_record(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 found, const GuestFrame &frame) {
+    if (word(rt, pool + kRecordFree) == 0u) refill(rt, ctx, pool, frame.at(0x0Cu), frame.at(0x10u));
+    const u32 slot = frame.at(0x08u);
     const u32 record = take_block(rt, pool);
     if (record == 0u) return 0u;
     put(rt, record + kRecordBlocks, word(rt, pool + kPoolDefaultBlocks));
@@ -261,7 +262,8 @@ void func_08BB5D50(Runtime &rt, AllegrexContext &ctx) {
     const u32 pool = call(rt, ctx, 0x08BB1F48u);  // no arguments read: a0/a1 stay as the caller's
     put(rt, frame.at(4u), 4u);
     u32 record = word(rt, pool + 0x30u);
-    if (record == 0u || word(rt, record + kRecordClass) != 4u) {
+    const bool cached = record != 0u && word(rt, record + kRecordClass) == 4u;
+    if (!cached) {
         const u32 found = call(rt, ctx, 0x08BB1D0Cu,
                                {word(rt, pool + 0x24u), word(rt, pool + 0x28u), frame.at(4u), 0x08BB1B40u});
         record = 0u;
@@ -272,12 +274,18 @@ void func_08BB5D50(Runtime &rt, AllegrexContext &ctx) {
         if (record != 0u) {
             put(rt, pool + 0x30u, record);
         } else {
-            record = make_record(rt, ctx, pool, found, frame.at(0x0Cu));
+            record = make_record(rt, ctx, pool, found, frame);
         }
     }
     u32 block = 0u;
     if (record != 0u) {
-        if (word(rt, record + kRecordFree) == 0u) refill(rt, ctx, record, frame.at(0x10u));
+        // The original has one copy of the refill per path, each with its own two frame slots.
+        if (word(rt, record + kRecordFree) == 0u) {
+            if (cached)
+                refill(rt, ctx, record, frame.at(0x08u), frame.at(0x10u));
+            else
+                refill(rt, ctx, record, frame.at(0x10u), frame.at(0x0Cu));
+        }
         block = take_block(rt, record);
     }
     put16(rt, block + 2u, half_u(rt, key + 2u));

@@ -198,7 +198,7 @@ void func_08A25498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         {0x08CAB1E4u, 0x08A26068u}, {0x08CAB1FCu, 0x08A25FACu}, {0x08CAB214u, 0x08A25EF0u}, {0x08CAB234u, 0x08A25E34u}};
     for (const Pair &pair : kPairs) {
         const std::uint32_t target = word(rt, self);
-        ctx.gpr[5] = 0x004A0000u;  // the delay slot of the bnez
+        ctx.gpr[5] = 0x08CB0000u;  // the delay slot of the bnez
         if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAAFD4u});
         (void)call_set(rt, ctx, 0x08B86FB0u, {target, pair.name, pair.handler});
     }

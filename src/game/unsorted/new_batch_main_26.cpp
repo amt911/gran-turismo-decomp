@@ -289,7 +289,7 @@ void func_08876850(Runtime &rt, AllegrexContext &ctx) {
 // 0x08902C00 and 0x08905000 (one body, two addresses; a0 = a float pair output, a1/a2/a3/t0 = three 0x28-byte geometry
 // structs): picks the edge pair 0x08905594 reports, wraps the distance at +0x24 of the two structs into +0x48 of a local
 // record, then measures the gap: a cross product, a scale by that record's first float, a second cross product, a length,
-// and out[0] = sqrt(length) * (record[3] - 1 on the edge-pair path, record[3] on the other); out[1] = the wrapped value or
+// and out[0] = sqrt(length) * (record[1] - 1 on the edge-pair path, record[1] on the other); out[1] = the wrapped value or
 // -1 when the wrap's check fails. v0 = the output pointer.
 void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg_a2, u32 arg_a3, u32 arg_t0) {
     SavedCallee saved(ctx);
@@ -308,7 +308,8 @@ void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg
     }
     float wrapped = -1.0f;
     const float reach = float_at(rt, record);
-    if (std::fabs(reach) < std::bit_cast<float>(0x7F7FFFFFu)) {
+    // The check is on the record's third word, the factor is its first one.
+    if (std::fabs(float_at(rt, record + 8u)) < std::bit_cast<float>(0x7F7FFFFFu)) {
         const float limit = float_at(rt, arg_a3 + 0x24u);
         const float scale = float_at(rt, arg_a1 + 0x14u);
         float value = float_at(rt, arg_t0 + 0x24u);

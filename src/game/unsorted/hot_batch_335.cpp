@@ -1028,7 +1028,7 @@ void func_0881F5CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08A76AA0u, {filler});
         const u32 begin = word(rt, holder + 0x14u), finish = word(rt, vec + 0x4u), used = word(rt, frame.at(0x18u));
         const u32 size = sra(finish - begin, 2);
-        if (used < size) call_set(rt, ctx, 0x08B85798u, {vec, begin + (used << 2)});
+        if (used < size) call_set(rt, ctx, 0x08B85798u, {vec, begin + (used << 2), finish});
         else call_set(rt, ctx, 0x08B85F30u, {vec, finish, used - size, filler});
         call_set(rt, ctx, 0x08A5B9ECu, {filler});
         if (target != array) call_set(rt, ctx, 0x08A5BAD8u, {target, word(rt, array)});
@@ -1542,7 +1542,7 @@ void func_08AE70C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             }
             if (value < 0) {
                 if ((word(rt, 0x08CDFB3Cu) & 0x2u) != 0u)
-                    call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08D3FB44u), 0x08C91908u, 0x39Eu, 0x08C919DCu});
+                    call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB44u), 0x08C91908u, 0x39Eu, 0x08C919DCu});
                 aborting = true;
             } else {
                 for (u32 i = 0u; i < count; ++i)

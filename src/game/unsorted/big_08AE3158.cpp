@@ -83,7 +83,7 @@ void func_08AE3158(Runtime &rt, AllegrexContext &ctx) {
     }
     if (mode != 0u && mode != 1u) {
         if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u)
-            (void)call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08D3FB40u), 0x08C9145Cu, 0x1C3u, 0x08C914BCu, mode});
+            (void)call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C9145Cu, 0x1C3u, 0x08C914BCu, mode});
         move_to_list_end(rt, node);
         ctx.gpr[2] = 0u;
         return;

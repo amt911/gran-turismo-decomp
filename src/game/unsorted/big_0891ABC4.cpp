@@ -185,13 +185,17 @@ void func_0891ABC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const float distance = std::fabs(converted - first);
         if (psp_mul(answer, 0.5f) < distance) {
             const float step = call_setf(rt, ctx, 0x088DA460u, {other}, {}).f0;
-            if (float_at(rt, self + 0x200u) < psp_mul(step, 0.5f))
-                first -= step;
+            // The range is asked for a third time and that answer is the one applied.
+            const bool low = float_at(rt, self + 0x200u) < psp_mul(step, 0.5f);
+            const float turn = call_setf(rt, ctx, 0x088DA460u, {other}, {}).f0;
+            if (low)
+                first -= turn;
             else
-                first += step;
+                first += turn;
         }
         const float base = float_at(rt, self + 0x200u);
         first += psp_mul(base - first, float_at(rt, self + 0x204u));
+        holder = word(rt, self + 0x1F8u);
     }
     (void)call_setf(rt, ctx, 0x0891A6A0u, {holder}, {first, second});
     (void)call_setf(rt, ctx, 0x0891A87Cu, {word(rt, self + 0x1F8u)}, {third});

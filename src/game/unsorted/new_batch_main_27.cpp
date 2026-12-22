@@ -208,10 +208,11 @@ void destroy_chain_08BE(Runtime &rt, AllegrexContext &ctx) {
 void func_08BE207C(Runtime &rt, AllegrexContext &ctx) { destroy_chain_08BE(rt, ctx); }
 
 // 0x08BD9C44 / 0x08BDA004 (a0 = the object): the same chain shape with 0x168, 0x160, 0x154, 0x14C, 0x144, the string block at
-// 0x54, 0x50, 0x48 and 0x3C, then a call of 0x08BD6D84(this) and — for 0x08BDA004 only — 0x08B64654(this), whose result is v0.
+// 0x54, 0x50, 0x48 and 0x3C (the vtable 0x08CC5588 is installed first), then a call of 0x08BD6D84(this) and — for 0x08BDA004 only — 0x08B64654(this), whose result is v0.
 void destroy_chain_08BD(Runtime &rt, AllegrexContext &ctx, bool trailing) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x20u);
+    put(rt, self, 0x08CC5588u);  // the class's vtable, before the members go
     release_holder(rt, ctx, word(rt, self + 0x168u));
     release_holder(rt, ctx, word(rt, self + 0x160u));
     release_holder(rt, ctx, word(rt, self + 0x154u));

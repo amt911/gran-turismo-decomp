@@ -71,7 +71,7 @@ void func_08ADA094(Runtime &rt, AllegrexContext &ctx) {
     u32 spare = ctx.gpr[5];
     const s32 size = static_cast<s32>(ctx.gpr[6]);
     const u32 arg = ctx.gpr[7];
-    u32 found = ctx.gpr[16];  // the descriptor, or the caller's s0 while the reserve ring was empty
+    u32 found = 0u;  // the descriptor; stays 0 while the reserve ring is empty
     u32 filled = 0u;
     bool taken = false;
     u32 reserve = 0u;
@@ -187,11 +187,6 @@ describe:
     ctx.gpr[2] = word(rt, found + 8u);
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08931970 leaves its v1 = word(a0 + 0x14) (a three-instruction getter: v0 = +0x10, v1 = +0x14); the setter after it
-// takes that word as its third argument.
-u32 getter_second_word(Runtime &rt, u32 object) { return word(rt, object + 0x14u); }
-
 // 0x0884865C (object = a3, count = a2, track = a1): builds the per-track block of a scene object. count <= 0 returns
 // the entry v0; the rest picks the object at +0 of `object` through 0x08A76F20 and fills the block with the values the
 // 0x0893xxxx getters/0x088D5xxx setters move into it. Its own a0 is written before it is read.
@@ -217,8 +212,8 @@ void func_0884865C(Runtime &rt, AllegrexContext &ctx) {
         call_set(rt, ctx, 0x088D5A24u, {target, flag == 1u ? 1u : 0u});
         call_set(rt, ctx, 0x088D5AB8u, {target, call_set(rt, ctx, 0x08931790u, {block})});
         call_set(rt, ctx, 0x088D5AA8u, {target, call_set(rt, ctx, 0x089316D0u, {block})});
-        call_set(rt, ctx, 0x088D5ED0u,
-                 {target, 0u, call_set(rt, ctx, 0x08931970u, {block}), getter_second_word(rt, block), 0u});
+        const GuestResult pair = call_guest(rt, ctx, 0x08931970u, {block}, {});  // a 64-bit answer, v0 and v1
+        call_set(rt, ctx, 0x088D5ED0u, {target, 0u, pair.v0, pair.v1, 0u});
         call_set(rt, ctx, 0x088D5A8Cu, {target, call_set(rt, ctx, 0x08931784u, {block})});
         call_set(rt, ctx, 0x088D5A70u, {target, call_set(rt, ctx, 0x08931784u, {block})});
         call_set(rt, ctx, 0x088D4CC4u, {target, call_set(rt, ctx, 0x0893170Cu, {block})});
@@ -277,7 +272,7 @@ void func_0884865C(Runtime &rt, AllegrexContext &ctx) {
     if (node == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
     const u32 vtable = word(rt, node);
     const u32 result = call_indirect(rt, ctx, word(rt, vtable + 0x50u), {node});
-    call_set(rt, ctx, 0x08838E68u, {block, 0u, result, vtable});
+    call_set(rt, ctx, 0x08838E68u, {block, 0u, result, ctx.gpr[3] /* the virtual's v1 */});
     const u32 after = word(rt, holder);
     if (after == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9CFDCu});
     fill_block(call_set(rt, ctx, 0x08838DC4u, {after}));

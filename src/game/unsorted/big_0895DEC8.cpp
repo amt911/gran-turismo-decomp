@@ -1,7 +1,6 @@
 // 0x0895DEC8 (a0 = the driver object, word(a0+8) is the car, word(a0+0xC) the state block; a1 = assist mode): the gear /
-// assist state machine of a car. Returns in v0 what the original leaves in a0: a gear to select, -1 for none, the next
-// counter value, or (on the two countdown exits that jump to the epilogue without setting a0) the car pointer itself,
-// because 0x0895DC6C only reads a byte and leaves a0 alone.
+// assist state machine of a car. Returns in v0 what the original leaves in a0: a gear to select, -1 for none (also every
+// countdown exit) or the next counter value.
 // Written from tools.disasm as structured C.
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
@@ -51,16 +50,11 @@ void func_0895DEC8(Runtime &rt, AllegrexContext &ctx) {
     u32 index = byte_at(rt, car + 0x5F8u);
 
     if (countdown != 0u) {
-        // The countdown runs: one step down; the helper at 0x0895DC6C only reads a byte, so a0 (the car) survives it.
+        // The countdown runs: one step down. Every exit answers -1 (the branch after 0x0895DC6C loads it in its delay slot).
         index = (countdown - 1u) & 0xFFu;
         rt.memory().store8(car + 0x512u, static_cast<std::uint8_t>(index));
-        if (call(rt, ctx, 0x0895DC6Cu, {car}) != 2u) {
+        if (call(rt, ctx, 0x0895DC6Cu, {car}) != 2u || index != 0u || static_cast<std::int8_t>(byte_at(rt, car + 0x511u)) == 0) {
             ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        if (index != 0u || static_cast<std::int8_t>(byte_at(rt, car + 0x511u)) == 0) {
-            // Both exits jump to the epilogue without setting a0: the car pointer is what comes back.
-            ctx.gpr[2] = car;
             return;
         }
         rt.memory().store8(car + 0x512u, 1u);

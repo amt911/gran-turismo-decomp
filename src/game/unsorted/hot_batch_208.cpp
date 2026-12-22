@@ -480,12 +480,13 @@ void func_088F8688(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 out = ctx.gpr[4];
     const u32 point = ctx.gpr[5];
     const u32 matrix = ctx.gpr[6];
-    const float x = float_at(rt, point);
-    const float y = float_at(rt, point + 4u);
-    const float z = float_at(rt, point + 8u);
     float last_z = 0.0f;
     for (u32 row = 0u; row < 3u; ++row) {
         const u32 step = row * 4u;
+        // The point is read again for every row, after the previous row's store: out may be the point itself.
+        const float x = float_at(rt, point);
+        const float y = float_at(rt, point + 4u);
+        const float z = float_at(rt, point + 8u);
         const float xt = psp_mul(x, float_at(rt, matrix + 0x40u + step));
         const float yt = psp_mul(y, float_at(rt, matrix + 0x50u + step));
         const float zt = psp_mul(z, float_at(rt, matrix + 0x60u + step));
