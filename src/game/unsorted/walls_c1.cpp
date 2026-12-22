@@ -456,7 +456,7 @@ void func_08B7E8D8(Runtime &rt, AllegrexContext &ctx) {
         put(rt, kDaylight, 0u);
         put(rt, kHasDaylight, 0u);
         put(rt, kTzNames, 0x08CB600Cu);
-        ctx.gpr[2] = kTzNames;
+        ctx.gpr[2] = 0x08D70000u;  // the high half that addressed the two flags: the unlock is empty and leaves it
         (void)call_full(rt, ctx, kSetenvUnlock, {});
         return;
     }

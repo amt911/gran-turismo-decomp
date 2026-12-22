@@ -17,3 +17,5 @@
 08B2E620	thread entry, attached threads only: the detached exit never returns and is not compared
 08B33D3C	sceIoRead answered by the gate
 08B4665C	sceNetAdhocPtpRecv answered by the gate
+08A2BDF0	module loads answered by the gate
+08A5159C	glyph loop: two sceLibFont calls answered by the gate; the cases end the loop through its own flag byte

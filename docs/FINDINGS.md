@@ -4199,7 +4199,7 @@ Found: 2026-12-21 · stage 0 of `docs/superpowers/specs/2026-12-21-synth-excepti
 
 ---
 
-## Functions behind Sony imports: what it took to compare the last fifteen
+## Functions behind Sony imports: what it took to compare the last ones
 
 The scripted table held four imports, so a function that reached the font, movie, sound, network or directory imports stopped at
 the stub. It now holds 78 (`scripted_nids()`), one constant reply each, and `sceKernelStartThread` scripts itself when the kernel
@@ -4215,6 +4215,10 @@ refuses it ("start would preempt": the new thread outranks the caller). What the
 - **A fake object graph is cheap when its vtable slots are real code**: getters and return-0 / return-1 / return-a0 stubs
   (`0x0880B638`, `0x088D7F94`, `0x0885E51C`, `0x088CEF60` = `lw v0, 0xBC(a0)`). With a mount list built that way (one `global:`)
   the movie open `func_08ACDEF0` runs 17 imports deep instead of stopping at a held lock.
+- **A sleep and a wake-up the kernel refuses are scripted too** (`sceKernelSleepThread(CB)` as if woken at once, `WakeupThread` when it
+  would preempt), so a function that waits once goes on; one that waits in a loop still ends as "more than 64 recorded imports".
+- **libstdc++ number writers need no real locale**: every slot of the facet cache points at one hand-built block (digits, separator,
+  "true" / "false") and the stream buffer's `xsputn` slot is a real return-a2 stub (`0x0885D240`), which says "all written".
 - **`reply:K=imm:V` with K from 0 up** fails each import in turn: the cheapest way to every error path.
 - Weaker evidence, listed in `config/scripted.txt`: the replies are constants and output arguments are not written, so code that
   reads what an import would have written sees the caller's old stack bytes, the same in both runs.

@@ -253,6 +253,9 @@ inline const std::unordered_map<std::uint32_t, ScriptedFallback> &scripted_fallb
         {0x4E3A1105u, {"semaphore wait would block", {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelWaitSema(uid, n)
         {0x6D212BACu, {"semaphore wait would block", {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelWaitSemaCB
         {0x3F53E640u, {"semaphore signal would wake or preempt", {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelSignalSema(uid, n)
+        {0x9ACE131Eu, {"sleep would block", {0x00u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelSleepThread: as if woken at once
+        {0x82826F70u, {"sleep would block", {0x00u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelSleepThreadCB
+        {0xD59EAD2Fu, {"wakeup would preempt", {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}}},  // sceKernelWakeupThread(uid)
         // sceKernelStartThread(uid, size, args): the new thread outranks the caller. It never runs in the case, in either run.
         {0xF475845Du, {"start would preempt", {0x07u, ScriptedReply::Fixed, 0u, 0u, {{{2u, ReadLength::Register, 1u, 0u}}}, 1u, {}}}},
     };

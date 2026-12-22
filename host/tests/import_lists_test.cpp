@@ -114,6 +114,9 @@ int main() {
                   it->second.import.reads[0].pointer_reg == 2u && it->second.import.reads[0].length_reg == 1u,
               "a refused start compares uid, size and pointer, and the argument block's bytes");
     }
+    for (const std::uint32_t sleep : {0x9ACE131Eu, 0x82826F70u})
+        check(gt::scripted_fallback_nids().contains(sleep), "sceKernelSleepThread(CB) scripts itself when nobody has woken the thread");
+    check(gt::scripted_fallback_nids().contains(0xD59EAD2Fu), "sceKernelWakeupThread scripts itself when it would preempt");
     check(gt::scripted_fallback_nids().contains(0x4E3A1105u), "sceKernelWaitSema scripts itself when it would block");
 
     if (failures != 0) return 1;
