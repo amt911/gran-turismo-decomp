@@ -4047,3 +4047,152 @@ this pattern. 08B5A960, 08B5A9C8, 08B5A9FC, 08B75204, 08B6459C and 08B645B4 ship
 gate never compared them, because the original also stops when called with no handler above it) and were dropped.
 
 Found: 2026-12-16 · src/game drafts of the throw helpers and the stream-insert family, tools/equiv/extract.py
+
+## Synthetic corpus: an unaligned `arena:` value dropped its whole recipe without a message (2026-12-18)
+
+`host/synth_case.cpp` (`parse_value`) rejected an `arena:OFFSET` value that was not a multiple of 4, and
+`host/diff_harness.cpp` skips a corpus line that does not parse without printing anything, so the case never ran.
+`tools/synth_corpus.py` (`valid_recipe`) had the same rule. Hand-written cases for halfword and byte scans need such
+pointers (`reg:1=arena:0x10A` is the end of a halfword string), and agents only saw fewer cases than recipes.
+
+On main, 8 of the hand-built recipes of 08B8D5D8 and 3 of 08C55DF0 never ran. Batch b35 lost 14 of 21 recipes of
+08B5FB4C the same way before it rewrote them as absolute `imm:` addresses, which only point into the arena in the
+scene whose stack placed it there (`arena_base` is 1 MiB below the scene thread's stack).
+
+An arena value may now have any byte offset; word offsets (`word:OFFSET=`) stay 4-aligned, because the host writes
+whole words. `tools/tests/test_synth_corpus.py::test_every_committed_corpus_line_is_valid` fails on any committed
+corpus line the reader rejects, so a dropped recipe now stops the verdict instead of vanishing. Two other dead lines
+went: an unaligned word offset in 08AE4BB0 (never ran; removed) and a double space in 08B8D5D8 (the host accepted it,
+the reader did not; normalised).
+
+Found: 2026-12-18 · batch b35 report, host/synth_case.cpp, tools/synth_corpus.py
+
+## Synthetic scene: `operator new` works; agents skipped allocating functions for a wall that was not there (2026-12-19)
+
+Agent briefs since batch b17 said that `operator new` (0x08B62344) and the allocators return null in the synthetic scene
+("its heap is empty"), and agents skipped every function whose main body allocates: 126 functions carry an allocation
+reason in the skip notes, 125 of them still undecompiled (about 40 % of what was left).
+
+Measured on the registered forwarder `func_08B6461C` (a call to `operator new` and a return), with hand-built cases
+`reg:0=imm:SIZE` for sizes 0x10 to 0x40000 (`config/synth_corpus/08B6461C.txt`): all 8 compared equal in each of the
+six scenes tried (dealer, race, save_garage, circuit, buy, options). The scene heap serves real sizes. What fails is a generated size: the generator gives a size or
+a count a pointer-sized value, malloc (0x08B35840) asks `sceKernelAllocMemoryBlock` for hundreds of MB (the log shows
+`[mem] sceKernelAllocMemoryBlock(PDI:ABLOCK, type 0, 0x09ED7D00) failed`), the original prints through
+`StdioForUser` (import stub 0x08C7A920), and the case ends `not comparable`. Seen from the report, this looks like an
+allocator that always fails.
+
+So a function that allocates is reachable when its sizes, counts, capacities and lengths get small values, from shape
+lines or from corpus recipes (`imm:` values). The pool allocators (0x08B2CB18, 0x08B2BFDC) take the pool as a0: give
+them the real pool object the caller uses, not a synthetic struct. Briefs now say so.
+
+## Synthetic scene: Adhoc natives compare when `self` is a fake object with a real class vtable (2026-12-19)
+
+Agent briefs since batch b40 said to skip every function that reaches 0x08CF6ED8 (called "the Adhoc singleton holder"):
+in the synthetic scene the original never completed them. About 70 of the 288 functions left were skipped for it.
+
+What happens, from the asm (natives such as `func_08A22210`):
+- A script native is called as `(a0 = result slot, a1 = &Ref self, a2 = argc, a3 = argv)`, argv being an array of Refs.
+  It first casts `self` to its class: `func_08A22050` -> `func_08A21FA4`, which takes the class from a static getter
+  (`func_08A21E28`: the global *0x08CF64BC, set at boot) and calls isKindOf `func_08A76F20(obj, class)`.
+- isKindOf calls the object's vtable slot +0x24 (getClass) and walks the class's parent at +0x38. An Adhoc object's
+  getClass is `lw v0,0xC(a0); bnez v0; j STATIC_GETTER`: the class pointer at +0xC, else the class's static getter.
+- If the cast fails, the result is a copy of *0x08CF6ED8 (`func_08A5BAB8`, a Ref copy with add-ref), which is 0 in the
+  dealer scene (RAM dump at the synthetic start), and the native reports an error through `func_08A5BB7C`: the case is
+  `not comparable`. Generated words never pass the cast, so every case of every native failed this way.
+
+So a corpus recipe that builds `self` (and each object argument) as an arena object whose word 0 is a real vtable of the
+class and whose +0xC is 0 passes the cast in every scene, without any heap address. Value arguments (Int, Float) use a
+vtable whose value slot reads the number from a field (+0x14). Batch b49 landed 7 of 7 natives this way (#1556).
+
+Two more notes:
+- `func_08A76AB4` (and `func_08A2A218`, a jump to it) is a generic Ref copy, `dst = *src` plus add-ref, used with any
+  source; only the callers that pass the literal 0x08CF6ED8 touch the nil/holder word. A wall scan that counts every
+  call to 0x08A76AB4 as "Adhoc" over-counts.
+- The vtable for a class comes from a RAM dump (`GT_RAM_DUMP=DIR:VBLANK` at the vblank where the route's pad script
+  ends): scan the data section for vtables whose slot +0x24 is `lw v0,0xC(a0); bnez v0; nop; j GETTER`, grouped by
+  GETTER. The dump is game data and stays out of the repo; so does the table built from it.
+
+Found: 2026-12-19 · main session, RAM dump of the dealer scene, batch b49
+
+## Scripted imports in synthetic cases: what a blocking import costs the gate, and what it can and cannot prove
+
+A function whose original reaches `sceKernelDelayThread`, a held semaphore or a refused signal cannot be compared by the synthetic gate: the
+kernel refuses the call (`break_kernel_isolation`) and the case ends `not comparable`. Since this change, only inside a synthetic case
+(`g_synth_mode && g_synthetic_call`, off with `GT_SYNTH_SCRIPTED=off`) the harness answers such an import itself
+(spec `2026-12-21-synth-blocking-imports-design.md`):
+
+- `scripted_nids()` (host/import_lists.hpp): DelayThread(CB), sceIoWrite, sceIoRead. Registers in the mask, the bytes behind pointer
+  arguments (4 KiB kept, FNV-1a digest of up to 1 MiB, longer ranges make the original "fault" = not comparable) and the order of the calls are
+  compared; the reply is the table's or a recipe's `reply:K=imm:V`.
+- `scripted_fallback_nids()`: sceKernelWaitSema(CB) and SignalSema stay recordable (a satisfiable call still runs the HLE); when the kernel
+  refuses one *for blocking* (`semaphore wait would block`, `semaphore signal would wake or preempt`, both refused before any state changes), the harness clears the
+  break (`clear_kernel_isolation_break`) and answers it. LwMutex contention was not scripted: its lock/unlock are replay-safe (run for real in both runs), so
+  mixing real and scripted use of one mutex is the unsound case the spec warned about.
+- Report: `[decomp]   scripted imports: N calls in M cases (equal E)`; `tools.decomp_gate` prints the functions whose every equal case used one
+  (`scripted_only`), and `config/scripted.txt` + `tools.progress` count them as a separate, weaker tier ("the reply is ours: the code ran past a wait
+  the original would have blocked on").
+- What the pilots show: **a scripted import proves the function's own calls, not its callees'.** `func_08B10EF0` tail-jumps to original guest code that
+  reaches the DelayThread; the decompiled body can only drop or add that jump, and the gate catches both, but a changed delay argument lives in guest code
+  that runs identically in both runs. `func_08AEED10` calls the semaphore imports itself, so reordering, repeating, dropping or changing their arguments is
+  a mismatch (CTest `import_replay`, and the sabotage runs in the PR).
+- A function can also be unreachable for an unrelated reason: `func_08AEED10`'s record ring has length 0 in every scene (no route initialises it), so the
+  original hit `break 0, 7` (a divide by zero) and the runtime stopped. `scene_pokes` now sets the length for its odd cases and
+  `config/synth_shapes.txt` points the ring word at an arena slot: weaker evidence again, and written next to the shape.
+
+Found: 2026-12-21 · synthetic blocking imports pilot
+
+## Synthetic gate: per-case timeout, `global:` recipes, alloca frames, and the frame_audit blind spot
+
+- **A hang is a mismatch, not "not comparable".** Each case has a time limit (`GT_SYNTH_CASE_SECONDS`, default 3). When the
+  original returns and the decompiled body hangs, the case counts as `hung_decompiled` and mismatches; when only the original
+  hangs the case is `not comparable`. The child reports `[p]` progress lines and the parent resumes the rest of the cases in a
+  continuation child (`GT_SYNTH_RESUME=off` turns that off: then one hang ends the whole function, which is how functions
+  such as 08AD2204 and 08C53ED0 stayed uncomparable). `tools/synth_hang_check.sh` is the sabotage: a body that hangs must fail.
+- **`global:0xADDR=V` in a recipe** pokes a .data/.bss word before both runs and restores it (once per address, at most 4,
+  range-checked at parse time). Shape fields `bytes:"TEXT"` and `self:+OFF` let a holder carry text or a pointer to itself.
+  Pilot 0883976C (Adhoc table walker) still cannot compare: it needs an object of the right class in a1's holder at +0x14 and
+  the manager at 0x08CF2980; a sweep of 4096 `live:K` objects gave only faults at 0x14/0x64 and "runtime stopped". It waits for
+  a recipe built from a RAM dump of a scene that has the object. 08B7E8D8 (353 insns, a parser) was not attempted.
+- **`alloca` is a glibc macro** (`alloca.h`): a method named `alloca` fails with "too many arguments provided to
+  function-like macro". `GuestVarFrame` calls it `alloca_bytes`.
+- **`GuestVarFrame`** (host/guest_call.hpp) is for functions whose original does `addiu rd,rs,ADD; ins rd,zero,0,BITS;
+  subu sp,sp,rd` and ends `addu sp,fp,zero`. `base()` is the original's fp. The gate ignores the dead stack window, so a wrong
+  ADD/BITS passes it; only `tools.frame_audit` sees it (it compares each `frame.alloca_bytes(n, ADD, BITS)` with the asm, in order).
+- **frame_audit was vacuous for structured bodies.** Its regex wanted `psprecomp::` qualifiers and everything on one line, so
+  multi-line `GuestFrame frame(ctx, N);` bodies were never checked. Fixed; 30 pre-existing hits appeared and need triage.
+
+- **The timeout is relative for the decompiled run.** The original's run is held to `GT_SYNTH_CASE_SECONDS` (3 s). The decompiled
+  run starts its own clock when the original returns and may take `max(3 s, 20 x the original's time on that case)`, at most 8 s, and a function's hung cases together cost at most 12 s;
+  the 10 s segment limit does not cut it while it is inside that allowance. A slow body that finishes is equal (`synth_hang_check.sh`
+  case d: original 0.4 s, decompiled 4 s). The mismatch text says how long the original took and when the run was stopped.
+- **A crash read as a hang where core dumps are slow** (2026-12-21, two verdicts of #1589). `0x0895C394` indexes a two-float local
+  with the drivetrain's axle byte, unchecked; the original reads its own stack for a byte above 1, a host array faults (SIGBUS). On the
+  tower `systemd-coredump` took over 3 s to write the dump, the dead child's pipe stayed open meanwhile, and the timeout counted a hang;
+  on the desktop the same case was "ended without a report", so it did not reproduce. The pair now lives in the guest frame at its
+  original offset (compared in 8 scenes, all equal), the children do not dump core (`PR_SET_DUMPABLE`), and a crash is reported as
+  one: in the decompiled run it is a mismatch, and the function's other cases still run. **A local array indexed by a guest value
+  belongs in the guest frame.**
+- **Most "hangs" the timeout found were real bugs, not slowness** (2026-12-21, found by the merged all-function run). The old harness
+  killed the whole child after 10 s and kept the tally, so a body that loops forever on one case passed as "compared 1, equal 1":
+  - 08968770: the loop re-called `0x08965BCC` with the original a0 instead of the previous answer (`addu $a0,$v0,$zero`).
+  - 08907E44: the backward walk tested and stored `a0<<4` instead of the cell pointer (fault at 0x34), and the forward walk
+    never refreshed `a1 = s2 + a2` (`addu` in the delay slot of the exit branch), so it spun.
+  - 0885BF5C: `0x0885E4DC` takes a1 = the index (`addu $a1,$s1,$zero` in the `bnez` delay slot); without it the loop ran forever.
+  `GT_SYNTH_CASE_SECONDS=30` "fixing" 08968770 was the 10 s segment limit ending the child and keeping its first case.
+
+Found: 2026-12-21 · synth-small-gate-features
+
+## `tools.eh_audit`: 584 of the 648 judged decompiled functions with an FDE do not lay out the frame the unwinder reads (2026-12-21)
+
+`.eh_frame` has 774 FDEs; 726 of the registered decompiled functions have one (the spec's "89" was an early estimate). The audit
+(`python -m tools.eh_audit`, ~1 s) judges the 648 with a `func_ADDR` body and an sp-based frame and reports 1816 findings in
+584 of them: the frame size always agrees (0 `frame-size`), but 1592 saved-register slots (`ra`, `s0-s7`, `fp`) are never
+written (`unsaved`) and 224 bodies have no `GuestFrame` (`no-frame`). Structured rewrites keep registers in C locals, which is
+fine for the gate (it ignores the stack below the entry sp) and wrong for an unwinder. 341 of these functions reach the throw
+routine `0x08B62498` through direct calls. Notes:
+- The CFI slots agree with the prologue stores in the asm (`sw $s0, N($sp)`): 722 of 753 checked FDEs match a plain scan; the rest
+  are scan artifacts (the same register stored twice), not parser errors.
+- The call graph is direct `jal`/`j` only: a virtual call (`jalr`) that throws is not seen, so "not in a throw path" is a lower bound.
+- The FDE start is an ELF vaddr already (absptr encoding, `.rel.eh_frame` is applied by the loader): runtime = start + `0x08804000`.
+
+Found: 2026-12-21 · stage 0 of `docs/superpowers/specs/2026-12-21-synth-exceptions-design.md`

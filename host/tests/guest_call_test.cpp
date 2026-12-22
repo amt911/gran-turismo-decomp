@@ -114,6 +114,37 @@ int main() {
 
     psprecomp::Runtime empty;
     check(gt::call_guest(empty, caller, 0x08900300u, {}) == 0u && empty.stopped(), "a missing function stops");
+    // GuestVarFrame (spec 2026-12-21-synth-small-gate-features-design.md B1)
+    {
+        psprecomp::AllegrexContext ctx;
+        ctx.gpr[29] = 0x09F00000u;
+        {
+            gt::GuestVarFrame frame(ctx, 0x30u);
+            check(ctx.gpr[29] == 0x09EFFFD0u && frame.base() == 0x09EFFFD0u, "GuestVarFrame lowers sp by the (16-aligned) fixed size");
+            check(frame.at(0x18u) == 0x09EFFFE8u, "at() is relative to base()");
+            const std::uint32_t first = frame.alloca_bytes(0x11u, 0x1Eu, 4u);  // (0x11 + 0x1E) & ~0xF = 0x20
+            check(first == 0x09EFFFB0u && ctx.gpr[29] == first, "alloca lowers sp by (n + ADD) rounded down to 16");
+            check(frame.base() == 0x09EFFFD0u && frame.at(0x18u) == 0x09EFFFE8u, "base() and at() stay put after alloca");
+            const std::uint32_t second = frame.alloca_bytes(0u, 0x1Eu, 4u);  // 0x10
+            check(second == 0x09EFFFA0u, "a second alloca stacks below the first");
+        }
+        check(ctx.gpr[29] == 0x09F00000u, "the destructor restores the entry sp after two allocas");
+        const std::uint32_t expected[4] = {0x10u, 0x10u, 0x20u, 0x30u};  // n = 0, 1, 0x11, 0x20 with ADD = 0x1E, BITS = 4
+        const std::uint32_t sizes[4] = {0u, 1u, 0x11u, 0x20u};
+        for (unsigned i = 0; i < 4u; ++i) {
+            ctx.gpr[29] = 0x09F00000u;
+            gt::GuestVarFrame frame(ctx, 0u);
+            check(frame.alloca_bytes(sizes[i], 0x1Eu, 4u) == 0x09F00000u - expected[i], "the alloca rounding of the asm (ADD 0x1E, 4 bits)");
+        }
+        ctx.gpr[29] = 0x09F00000u;
+        try {
+            gt::GuestVarFrame frame(ctx, 0x40u);
+            frame.alloca_bytes(0x100u, 0x1Eu, 4u);
+            throw gt::GuestStopped{};
+        } catch (const gt::GuestStopped &) {
+        }
+        check(ctx.gpr[29] == 0x09F00000u, "the destructor restores sp when an exception unwinds the body");
+    }
     if (failures == 0) std::puts("guest_call: all tests passed");
     return failures == 0 ? 0 : 1;
 }

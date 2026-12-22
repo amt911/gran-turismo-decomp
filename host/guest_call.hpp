@@ -55,4 +55,35 @@ private:
     std::uint32_t saved_sp_;
 };
 
+// A frame whose size is known only at run time (spec 2026-12-21-synth-small-gate-features-design.md B1): the original keeps
+// `fp = sp` after its fixed frame, locals through fp, and later lowers sp again with `addiu rd,rs,ADD; ins rd,zero,0,BITS;
+// subu sp,sp,rd` (an alloca) and gives it all back with `addu sp,fp,zero`. `base()` is that fixed fp: `at(offset)` is relative
+// to it, so it stays put when `alloca` moves the live sp (GuestFrame::at is relative to the live sp). The destructor restores
+// the entry sp, which is what the epilogue does. A body keeps `ctx.gpr[30] = frame.base()` as the original does.
+// tools.frame_audit checks each `frame.alloca_bytes(n, ADD, BITS)` against the original's `addiu`/`ins` pair, in order: the gate cannot,
+// the alloca'd block lies in the dead stack window it ignores.
+class GuestVarFrame {
+public:
+    GuestVarFrame(psprecomp::AllegrexContext &ctx, std::uint32_t bytes)
+        : ctx_(ctx), saved_sp_(ctx.gpr[29]) {
+        ctx_.gpr[29] = (saved_sp_ - bytes) & ~15u;
+        base_ = ctx_.gpr[29];
+    }
+    ~GuestVarFrame() { ctx_.gpr[29] = saved_sp_; }
+    GuestVarFrame(const GuestVarFrame &) = delete;
+    GuestVarFrame &operator=(const GuestVarFrame &) = delete;
+    std::uint32_t base() const { return base_; }
+    std::uint32_t at(std::uint32_t offset) const { return base_ + offset; }
+    // sp -= (n + add) & ~((1 << align_bits) - 1); returns the new sp (the alloca'd block).
+    std::uint32_t alloca_bytes(std::uint32_t n, std::uint32_t add, unsigned align_bits) {
+        ctx_.gpr[29] -= (n + add) & ~((1u << align_bits) - 1u);
+        return ctx_.gpr[29];
+    }
+
+private:
+    psprecomp::AllegrexContext &ctx_;
+    std::uint32_t saved_sp_;
+    std::uint32_t base_{};
+};
+
 } // namespace gt

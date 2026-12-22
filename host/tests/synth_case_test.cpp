@@ -150,6 +150,29 @@ int main() {
         check(!gt::parse_recipe("08810010 12 3 reg:9=imm:1", function, parsed), "register index 8 and up is rejected");
         check(!gt::parse_recipe("08810010 12 3 word:0x3=imm:1", function, parsed), "an unaligned word offset is rejected");
         check(!gt::parse_recipe("08810010 12 3 bogus:1=imm:1", function, parsed), "unknown mutation kind is rejected");
+        {   // reply:K=imm:V (spec 2026-12-21-synth-blocking-imports-design.md): the K-th scripted call answers V
+            gt::Recipe replied;
+            std::uint32_t reply_function = 0u;
+            const std::string reply_text = "08810010 12 3 reply:0=imm:0x80010001 reply:2=imm:0x7";
+            check(gt::parse_recipe(reply_text, reply_function, replied) && gt::format_recipe(reply_function, replied) == reply_text,
+                  "reply: round trips");
+            check(!gt::parse_recipe("08810010 12 3 reply:0=arena:4", reply_function, replied), "a reply must be an immediate");
+            const gt::SynthInputs with = gt::make_recipe_case(0x08810010u, replied, rl);
+            const gt::SynthInputs without = gt::make_synth_case(0x08810010u, 12u, 3u, rl);
+            check(with.replies.size() == 2u && with.replies.at(0u) == 0x80010001u && with.replies.at(2u) == 7u, "replies reach the inputs");
+            check(with.gpr == without.gpr && with.arena == without.arena && without.replies.empty(), "a reply changes no register or arena word");
+        }
+        {
+            // An arena value may be unaligned: a byte or halfword pointer into the arena (FINDINGS: unaligned arena values were
+            // dropped without a message, so hand-written cases for halfword scans never ran). Word offsets stay aligned.
+            std::uint32_t unaligned_function = 0u;
+            gt::Recipe unaligned;
+            check(gt::parse_recipe("08810010 12 3 reg:1=arena:0x10A word:0x80=arena:0x103", unaligned_function, unaligned),
+                  "an unaligned arena value is accepted");
+            const gt::SynthInputs pointed = gt::make_recipe_case(0x08810010u, unaligned, rl);
+            check(pointed.gpr[1] == rl.arena_base + 0x10Au, "reg:arena keeps an unaligned offset");
+            check(pointed.arena[0x80u / 4u] == rl.arena_base + 0x103u, "word:arena keeps an unaligned offset");
+        }
         check(!gt::parse_recipe("zz 12 3", function, parsed), "bad address is rejected");
 
         const gt::SynthInputs base = gt::make_synth_case(0x08810010u, 12u, 3u, rl);
@@ -505,6 +528,11 @@ int main() {
         const std::string v1 = "8 8 0 0 3\nfirst\nskip\n";
         const gt::ChildReport whole = gt::parse_child_report(v1 + "[v1-end]\n[v2] 5 5 0 3 1\n", false, true);
         check(whole.ok && !whole.v2_lost && whole.compared == 13u && whole.equal == 13u && whole.v2_compared == 5u && whole.informative == 4u, "v1 + v2 reports add up");
+        const gt::ChildReport scripted = gt::parse_child_report(v1 + "[v1-end]\n[v2] 5 5 0 3 1\n[scripted] 7 3 2\n", false, true);
+        check(scripted.scripted_calls == 7u && scripted.scripted_cases == 3u && scripted.scripted_equal == 2u && scripted.other_lines.empty(),
+              "[scripted] after the v2 block is parsed, not kept as a mismatch line");
+        const gt::ChildReport scripted_off = gt::parse_child_report(v1 + "[scripted] 4 1 1\n", false, false);
+        check(scripted_off.scripted_calls == 4u && scripted_off.other_lines.empty(), "[scripted] with v2 off is parsed too");
         const gt::ChildReport hung = gt::parse_child_report(v1 + "[v1-end]\n", true, true);
         check(hung.ok && hung.v2_lost && hung.compared == 8u && hung.equal == 8u && hung.v2_compared == 0u, "killed during v2: the v1 results are kept");
         const gt::ChildReport early = gt::parse_child_report("8 8 0 0", true, true);
@@ -515,6 +543,109 @@ int main() {
         check(!off_killed.ok, "with v2 off a kill loses everything, as before");
         const gt::ChildReport mism = gt::parse_child_report(v1 + "[v1-end]\n[v2] 2 1 1 0 0\n[v2-mismatch] s0 differs\n08912340 1 2 3\n", false, true);
         check(mism.mismatched == 1u && mism.first_mismatch == "first" && mism.other_lines.size() == 1u, "v2 mismatch lines are carried");
+    }
+    // progress lines (per-case timeout, spec 2026-12-21-synth-small-gate-features-design.md B3)
+    {
+        gt::Progress p;
+        const std::string cut = "[p] start 0\n[p] done 0 1 1 0 0 0 0 0\n[p] start 1\n[p] dec 1\n[p] sta";
+        const std::string rest = gt::strip_progress(cut, p);
+        check(p.seen && p.in_flight && p.in_decompiled && p.ordinal == 1u, "progress: case 1 in flight in the decompiled run");
+        check(p.any_done && p.last_done == 0u && p.compared == 1u && p.equal == 1u, "progress: tally of the last finished case");
+        check(rest.empty(), "progress: every [p] line (and the cut one) is stripped");
+        gt::Progress q;
+        const std::string old_format = "8 8 0 0 3\nfirst\nskip\n[v1-end]\n";
+        check(gt::strip_progress(old_format, q) == old_format && !q.seen, "progress: old-format output is untouched");
+        gt::Progress r;
+        const std::string mixed = "[p] start 0\n[p] done 7 8 7 1 0 2 3 2\n8 8 0 0 3\nfirst\nskip\n[p] start 8\n[v1-end]\n";
+        const std::string stripped = gt::strip_progress(mixed, r);
+        check(stripped == "8 8 0 0 3\nfirst\nskip\n[v1-end]\n", "progress: [p] lines between report lines are dropped");
+        check(r.in_flight && !r.in_decompiled && r.ordinal == 8u && r.last_done == 7u && r.compared == 8u && r.skipped == 0u && r.mismatched == 1u && r.equal == 7u &&
+              r.informative == 2u && r.v2_compared == 3u && r.v2_equal == 2u, "progress: cumulative counters parsed");
+        check(gt::parse_child_report(stripped, false, true).ok, "progress: stripped output parses as before");
+        gt::Progress t;
+        gt::strip_progress("[p] start 2\n[p] done 2 1 1 0 0 0 0 0\n[p] mm s0 differs\n[p] sk original: step bound\n[p] case 08912340 1 2\n", t);
+        check(!t.in_flight && t.first_mismatch == "s0 differs" && t.first_skip == "original: step bound" && t.case_lines.size() == 1u,
+              "progress: texts and mismatch case lines");
+    }
+    // global: in recipes (spec 2026-12-21-synth-small-gate-features-design.md B2) and the bytes:/self: shape fields
+    {
+        constexpr std::uint32_t kDataBegin = 0x08CD8500u, kDataEnd = 0x08DF74ACu;
+        gt::SynthLayout live_layout = layout;
+        live_layout.live_objects = {0x09E10000u, 0x09E10100u, 0x09E10200u};
+        gt::Recipe recipe;
+        recipe.index = 3u;
+        recipe.seed = 7u;
+        gt::Mutation global;
+        global.kind = gt::MutationKind::Global;
+        global.where = 0x08CF2980u;
+        global.value = {gt::ValueKind::Live, 2u};
+        recipe.mutations.push_back(global);
+        const std::string text = gt::format_recipe(0x0883976Cu, recipe);
+        check(text == "0883976C 3 7 global:0x08CF2980=live:2", "a global mutation formats as global:0xADDR=VALUE");
+        std::uint32_t function = 0u;
+        gt::Recipe parsed;
+        check(gt::parse_recipe(text, function, parsed, kDataBegin, kDataEnd) && function == 0x0883976Cu && parsed.index == 3u &&
+                  parsed.mutations.size() == 1u && parsed.mutations[0] == global,
+              "a global recipe round-trips");
+        check(!gt::parse_recipe(text, function, parsed), "a global with no data range given is an error");
+        const auto bad = [&](const std::string &line, const char *why) {
+            std::uint32_t f = 0u;
+            gt::Recipe r;
+            check(!gt::parse_recipe(line, f, r, kDataBegin, kDataEnd), why);
+        };
+        bad("0883976C 3 7 global:0x09E00000=imm:1", "a global address in the arena is rejected");
+        bad("0883976C 3 7 global:0x08CD84FC=imm:1", "a global address below .data is rejected");
+        bad("0883976C 3 7 global:0x08DF74AC=imm:1", "a global address at the end of .bss is rejected");
+        bad("0883976C 3 7 global:0x08CF2982=imm:1", "an unaligned global address is rejected");
+        bad("0883976C 3 7 global:0x08CF2980=imm:1 global:0x08CF2980=imm:2", "the same global twice is rejected");
+        bad("0883976C 3 7 global:0x08CF2980=imm:1 global:0x08CF2984=imm:1 global:0x08CF2988=imm:1 global:0x08CF298C=imm:1 "
+            "global:0x08CF2990=imm:1", "a fifth global is rejected");
+        bad("0883976C 3 7 global:0x08CF2980=oops:1", "a bad global value is rejected");
+        std::uint32_t f4 = 0u;
+        gt::Recipe four;
+        check(gt::parse_recipe("0883976C 3 7 global:0x08CF2980=imm:1 global:0x08CF2984=imm:1 global:0x08CF2988=imm:1 global:0x08CF298C=imm:1",
+                               f4, four, kDataBegin, kDataEnd) && four.mutations.size() == 4u,
+              "four globals are accepted");
+
+        const gt::SynthInputs with_global = gt::make_recipe_case(0x0883976Cu, recipe, live_layout);
+        check(with_global.pokes.size() == 1u && with_global.pokes[0].address == 0x08CF2980u && with_global.pokes[0].value == 0x09E10200u,
+              "a global recipe pokes the resolved value (live:2)");
+        gt::Recipe plain = recipe;
+        plain.mutations.clear();
+        const gt::SynthInputs without = gt::make_recipe_case(0x0883976Cu, plain, live_layout);
+        check(without.pokes.empty() && without.gpr == with_global.gpr && without.arena == with_global.arena,
+              "the global changes only the pokes: the generated case is the same");
+        check(gt::format_recipe(0x0883976Cu, plain) == "0883976C 3 7", "a recipe without global: formats as before");
+        std::uint32_t f0 = 0u;
+        gt::Recipe old_style;
+        check(gt::parse_recipe("08912340 5 9 reg:1=imm:0x10 word:0x40=arena:0x80", f0, old_style) && old_style.mutations.size() == 2u,
+              "a recipe without global: parses as before, with or without a range");
+
+        std::string error;
+        const auto text_shape = gt::parse_shapes(
+            "08B7E8D8 global:0x08CE1240=struct:64 field:+0=self:+16 field:+16=bytes:\"TZ=UTC0\"\n", &error, kDataBegin, kDataEnd);
+        check(error.empty() && text_shape.size() == 1u, "a bytes: and a self: field parse");
+        const gt::GlobalShape &slot = text_shape.at(0x08B7E8D8u).globals[0];
+        check(slot.fields.size() == 2u && slot.fields[0].kind == gt::ShapeFieldKind::SelfPointer && slot.fields[0].value == 16u &&
+                  slot.fields[1].kind == gt::ShapeFieldKind::Bytes && slot.fields[1].text == "TZ=UTC0",
+              "the self: target and the bytes: text are kept");
+        const gt::SynthInputs shaped = gt::make_synth_case_v2(0x08B7E8D8u, 0u, 1u, layout, &text_shape);
+        check(shaped.pokes.size() == 1u && shaped.pokes[0].address == 0x08CE1240u, "the global holder is poked");
+        const std::uint32_t base = shaped.pokes[0].value;
+        const std::uint32_t at = (base - layout.arena_base) / 4u;
+        check(shaped.arena[at] == base + 16u, "the self: field points at its slot + 16");
+        const auto *bytes = reinterpret_cast<const unsigned char *>(shaped.arena.data()) + (base - layout.arena_base) + 16u;
+        check(std::string(reinterpret_cast<const char *>(bytes)) == "TZ=UTC0", "the bytes: text is in the slot, NUL-terminated");
+        const auto rejects = [&](const char *line, const char *why) {
+            std::string e;
+            gt::parse_shapes(line, &e, kDataBegin, kDataEnd);
+            check(!e.empty(), why);
+        };
+        rejects("08B7E8D8 global:0x08CE1240=struct:16 field:+8=bytes:\"TZ=UTC0LONGER\"\n", "bytes: past the end of the slot is rejected");
+        rejects("08B7E8D8 global:0x08CE1240=struct:256 field:+0=bytes:\"0123456789012345678901234567890123456789012345678901234567890123456789\"\n",
+                "bytes: of more than 64 characters is rejected");
+        rejects("08B7E8D8 global:0x08CE1240=struct:16 field:+0=self:+16\n", "a self: target outside the slot is rejected");
+        rejects("08B7E8D8 global:0x08CE1240=struct:16 field:+0=bytes:\"\"\n", "an empty bytes: text is rejected");
     }
     return failures == 0 ? 0 : 1;
 }

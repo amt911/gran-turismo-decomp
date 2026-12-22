@@ -44,6 +44,7 @@ struct SynthInputs {
     std::array<std::uint32_t, 8> gpr{};   // a0-a3, t0-t3
     std::array<std::uint32_t, 8> fpr{};   // f12-f19 (bits)
     std::vector<std::uint32_t> arena;     // arena_bytes / 4 words, written at arena_base
+    std::map<std::uint32_t, std::uint32_t> replies;  // scripted-import replies by call number (recipe `reply:`)
     std::vector<ScenePoke> pokes;         // global holders a v2 shape sets (empty for v1 cases and shapes without globals)
 };
 
@@ -52,9 +53,12 @@ struct SynthInputs {
 std::vector<ScenePoke> scene_pokes(std::uint32_t function, unsigned index);
 
 // Recipes (spec 2026-11-11-coverage-guided-synthetic-inputs-design.md): a generated case (index, seed) plus mutations, as one text line
-// `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:INDEX=SEED]...` with V = imm:N | arena:OFFSET | live:K | class:K. Values are
+// `ADDRESS INDEX SEED [reg:R=V] [word:OFFSET=V] [block:INDEX=SEED] [reply:K=imm:V]...` with V = imm:N | arena:OFFSET | live:K | class:K. Values are
 // arena-relative or indices, never absolute addresses, so a recipe replays in any scene (the arena sits below the thread's stack).
-enum class MutationKind { Reg, Word, Block };
+// Global: `where` is a .data/.bss address, poked before both runs of the case.
+// Reply: `reply:K=imm:V` (spec 2026-12-21-synth-blocking-imports-design.md): the K-th scripted import call of the case (counted from 0)
+// answers V in v0, instead of its table's reply. Hand-written; the coverage search does not draw it.
+enum class MutationKind { Reg, Word, Block, Reply, Global };
 enum class ValueKind { Imm, Arena, Live, Class };
 struct MutationValue {
     ValueKind kind{ValueKind::Imm};
@@ -73,7 +77,10 @@ struct Recipe {
     std::vector<Mutation> mutations;
 };
 std::string format_recipe(std::uint32_t function, const Recipe &recipe);
-bool parse_recipe(const std::string &line, std::uint32_t &function, Recipe &recipe);
+// `global:0xADDR=V` (spec 2026-12-21-synth-small-gate-features-design.md B2) sets the word at ADDR (4-aligned, in [globals_begin, globals_end), once
+// per recipe, at most 4) to V before both runs and puts it back after; with no range given a `global:` field is an error.
+bool parse_recipe(const std::string &line, std::uint32_t &function, Recipe &recipe, std::uint32_t globals_begin = 0u,
+                  std::uint32_t globals_end = 0u);
 SynthInputs make_recipe_case(std::uint32_t function, const Recipe &recipe, const SynthLayout &layout);
 struct MutationRandom {  // splitmix64, the generator's own
     std::uint64_t state;
@@ -96,12 +103,13 @@ SynthInputs make_synth_case(std::uint32_t function, unsigned index, std::uint64_
 // `word:` (addendum 2026-11-20): a literal 32-bit word written as it is in every v2 case — the address of the game's real
 // vtable in .rodata/.data, so a virtual call through the holder runs real code; a vtable pointer in the pointer-closed
 // arena faults. VALUE must lie in the ELF image [0x08804000, 0x08DF74AC) or be 0.
-enum class ShapeFieldKind { Pointer, Integer, Word };
+enum class ShapeFieldKind { Pointer, Integer, Word, Bytes, SelfPointer };
 struct ShapeField {
     std::uint32_t offset{};
     ShapeFieldKind kind{ShapeFieldKind::Pointer};  // Pointer: a pointer-closed arena slot; Integer: [low, high]; Word: value
     std::uint32_t low{}, high{};                   // Integer: the drawn range (span at most 65535)
-    std::uint32_t value{};                         // Word: the literal written at `offset`
+    std::uint32_t value{};                         // Word: the literal written at `offset`; SelfPointer: the target offset in the same slot
+    std::string text;                              // Bytes: ASCII (1..64 characters, no spaces) written at `offset`, NUL-terminated
 };
 // A global holder (addendum 2026-11-20): the 4-byte guest word at `address` (.data/.bss) points at an arena slot of `size`
 // bytes, with `fields` laid out in it, so a function that first dereferences a null holder compares. Evidence next to the

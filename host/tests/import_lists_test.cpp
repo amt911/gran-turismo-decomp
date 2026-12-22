@@ -70,6 +70,35 @@ int main() {
           "event flag wait / set are recordable (refused in a case when they would block or wake)");
     check(safe.contains(0x13A5ABEFu), "sceKernelPrintf is replay-safe");
 
+    // Scripted imports (spec 2026-12-21-synth-blocking-imports-design.md): disjoint from both real lists, every register they
+    // read, write or answer from is in their argument mask.
+    const auto &scripted = gt::scripted_nids();
+    check(scripted.size() >= 4u, "the scripted table holds DelayThread(CB), IoWrite and IoRead");
+    for (const auto &[nid, import] : scripted) {
+        check(!safe.contains(nid) && !recordable.contains(nid), "a scripted import is on neither real list");
+        const auto in_mask = [&](unsigned reg) { return (import.arg_mask >> reg & 1u) != 0u; };
+        for (unsigned i = 0; i < import.read_count; ++i) {
+            check(in_mask(import.reads[i].pointer_reg), "a read pointer register is in the mask");
+            if (import.reads[i].kind == gt::ReadLength::Register) check(in_mask(import.reads[i].length_reg), "a read length register is in the mask");
+        }
+        if (import.write.present) check(in_mask(import.write.pointer_reg) && in_mask(import.write.length_reg), "the write registers are in the mask");
+        if (import.reply_kind == gt::ScriptedReply::ArgRegister) check(in_mask(import.reply_reg), "the reply register is in the mask");
+        check(import.arg_mask != 0u || (import.read_count == 0u && !import.write.present), "no reads without arguments");
+    }
+    check(scripted.contains(0xCEADEB47u) && scripted.contains(0x68DA9E36u), "DelayThread and DelayThreadCB are scripted");
+    check(scripted.at(0xCEADEB47u).arg_mask == 0x01u, "DelayThread compares its delay (a0)");
+    check(scripted.at(0x42EC03ACu).read_count == 1u && scripted.at(0x42EC03ACu).reads[0].pointer_reg == 1u, "sceIoWrite reads the buffer in a1");
+    check(scripted.at(0x6A638D83u).write.present, "sceIoRead writes the buffer in a1");
+    // A NID on a second list is the failure the disjointness check above must catch: prove the check can see it.
+    check(recordable.contains(0x4E3A1105u) && !scripted.contains(0x4E3A1105u), "WaitSema stays recordable, not scripted");
+
+    for (const auto &[nid, fallback] : gt::scripted_fallback_nids()) {
+        check(recordable.contains(nid) && !scripted.contains(nid), "a scripted fallback is a recordable import, not a scripted one");
+        check(fallback.reason != nullptr && fallback.import.arg_mask == recordable.at(nid), "the fallback compares the arguments the record does");
+    }
+    check(gt::scripted_fallback_nids().contains(0x3F53E640u), "sceKernelSignalSema scripts itself when it would wake or preempt");
+    check(gt::scripted_fallback_nids().contains(0x4E3A1105u), "sceKernelWaitSema scripts itself when it would block");
+
     if (failures != 0) return 1;
     std::puts("import_lists: ok");
     return 0;

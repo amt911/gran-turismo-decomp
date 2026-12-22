@@ -57,6 +57,8 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   ≥ 1 equal case, 0 mismatches and `tools.decomp_gate sabotage --synth` pinned on it. That is weaker than a route case
   (the inputs are not the game's) and is counted apart. An original that faults is "not comparable"; a decompiled run
   that faults or stops where the original returned is a mismatch: it read or called what the original did not.
+  The report keeps only the first not-comparable reason; `GT_SYNTH_SKIP_LOG=1` prints every one
+  (`[decomp] skip NAME call N: original|decompiled: REASON`), for a hand-built corpus that does not compare.
   `GT_SYNTH_ROUTE=<full route>` sets the scene with another route (its full-gate length + 1200 s): script natives whose
   holders reach race objects fault in the original after `dealer` and compare after `race` (FINDINGS). A batch
   verified that way is re-checked in its verdict with the same variable. The variable takes a comma-separated list
@@ -70,11 +72,19 @@ mechanical and therefore trusted. Byte-matching survives only as optional extra 
   every other function are untouched). The report prints `v2 cases: compared N, equal M` per function and, for a global-shaped one,
   `v2 global cases: compared N, equal M` too: that evidence is weaker than a scene and counted apart.
   `.venv/bin/python -m tools.synth_v2 OFF.log ON.log` gives the per-file before/after table. v1 inputs are hash-pinned in `host/tests/synth_case_test.cpp`.
+  **Scripted imports (spec `2026-12-21-synth-blocking-imports-design.md`):** in a synthetic case a blocking import (DelayThread, IoRead/IoWrite, a
+  semaphore wait or signal the kernel would refuse) is answered by the harness; the decompiled run must make the same calls in the same order with the
+  same argument registers and the same bytes behind pointers. The report prints `scripted imports: N calls in M cases (equal E)`; a function whose
+  every equal case used one is the **scripted tier**, weaker than a plain synthetic case, listed in `config/scripted.txt` and counted apart by
+  `tools.progress`. `GT_SYNTH_SCRIPTED=off` restores today's behaviour; `reply:K=imm:V` in a recipe overrides the K-th scripted reply.
   **Corpus (spec `2026-11-11-coverage-guided-synthetic-inputs-design.md`):** `config/synth_corpus/<ADDRESS>.txt` holds recipes (a generated case plus
   mutations, no game bytes) that earlier searches found to reach new branches; the synthetic gate replays them after each function's
   normal cases (`GT_SYNTH_CORPUS=off` disables, another directory replaces). `tools.decomp_gate coverage TAG --only ... --synth --search N`
   searches (needs the coverage build; memory-bounded: 3 children, a child stops its search after 768 MB of growth) and merges the finds
   with `tools.synth_corpus`. A corpus case that mismatches is a finding, never dropped.
+  **Small gate features (2026-12-21):** a case that outlives `GT_SYNTH_CASE_SECONDS` (3 s) is `hung`: a hang of the decompiled body
+  is a mismatch. A recipe may carry `global:0xADDR=V`. A run-time-sized frame (`subu $sp,$sp,$reg`) uses `GuestVarFrame` and
+  `frame.alloca_bytes(n, ADD, BITS)`; `frame_audit` checks ADD and BITS. FINDINGS, "Synthetic gate: per-case timeout...".
   Batches over the functions no gate verified: `tools.corpus_batch plan` (batch lists), `tools/corpus_batch.sh N LIST` (search, before/after, sabotage pair, verdict);
   one batch PR open at a time, numbers = verified before/after in the dealer scene.
   `tools.decomp_gate coverage TAG --only ... --synth` reports which branches synthetic cases took (a verified function can still
@@ -192,6 +202,10 @@ never per function. Settings measured and decided by the user on 2026-10-12:
   5. **Frame audit**: `.venv/bin/python -m tools.frame_audit FILE.cpp` (no file: every `src/**/*.cpp`) must
      report 0 wrong. The gate does not see stack layout, so a `GuestFrame` size that differs from the
      original's `addiu $sp, $sp, -N` passes it and its sabotage (FINDINGS).
+  5a. **EH audit** (stage 0 of the exceptions spec): `.venv/bin/python -m tools.eh_audit FILE.cpp` flags a body of a
+     function with an `.eh_frame` FDE whose `GuestFrame` size or saved-register stores (`ra`, `s0-s7`, `fp` at the CFI's
+     slots) differ from what the guest unwinder reads. A lint, 1816 known findings at its introduction: a batch must add
+     none for its own functions that reach the throw (`[reaches throw]`).
   5b. **Call audit**: `.venv/bin/python -m tools.call_audit FILE.cpp` must report no new finding for the batch's
      functions. It flags a call that passes fewer argument registers than the original sets for a callee that reads
      them, and a read of v1 after a v0-only `call()`. Both are invisible to the gates: the callee runs on a copy of

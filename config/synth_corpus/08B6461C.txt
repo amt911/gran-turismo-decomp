@@ -1,0 +1,12 @@
+# layout 1
+# 0x08B6461C forwards to operator new (0x08B62344 -> malloc 0x08B35840). Realistic sizes 0x10..0x40000: the scene heap serves them
+# (2026-12-19: 8/8 equal in six scenes). Generated sizes are pointer-sized: malloc fails, the original prints through
+# StdioForUser and the case is not comparable, which agents misread as "operator new returns null in the scene".
+08B6461C 0 1 reg:0=imm:0x10
+08B6461C 0 1 reg:0=imm:0x40
+08B6461C 0 1 reg:0=imm:0x100
+08B6461C 0 1 reg:0=imm:0x400
+08B6461C 0 1 reg:0=imm:0x1000
+08B6461C 0 1 reg:0=imm:0x4000
+08B6461C 0 1 reg:0=imm:0x10000
+08B6461C 0 1 reg:0=imm:0x40000

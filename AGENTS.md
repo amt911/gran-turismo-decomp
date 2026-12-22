@@ -315,11 +315,12 @@ tools/setup.sh [--with-ghidra]          # pinned tools → tools/, .venv/; idemp
 # .venv/bin/python -m tools.recomp; cmake --build build -j8   (inside the cgroup)
 # build/gt_native --max-seconds 30 --trace recomp/analysis/gt.trace [--decomp off|on|diff]
 # .venv/bin/python -m tools.trace_compare recomp/analysis/ppsspp.log recomp/analysis/gt.trace
-# tools/gpu_gate.sh build recomp/analysis/gpu/run [SCALE] ["race:600 ..."]   GPU vs software GE gate (gt_play headless)
+# tools/gpu_gate.sh build recomp/analysis/gpu/run [SCALE] ["race:600 ..."]   GPU vs software GE gate
 # ctest --test-dir build
-# tools/mod_{pedals,camera,reset,drawdist,rollover,cheats}_check.sh [--without-mod|--sabotage*|--toggle-off|--pad] [--decomp off|on]   mod in-game checks (needs ../gt-mods; flags per mod in docs/MODS.md; cheats = mod API v2 + pad menu)
-# .venv/bin/python -m tools.disasm 08B54FB8 [ADDR:N]   asm of a function: relocations applied, branches as `-> ADDRESS` (read targets here, never count them by hand)
+# tools/mod_{pedals,camera,reset,drawdist,rollover,cheats}_check.sh [--without-mod|--sabotage*|--toggle-off|--pad] [--decomp off|on]   mod in-game checks (needs ../gt-mods; flags: docs/MODS.md)
+# .venv/bin/python -m tools.disasm 08B54FB8 [ADDR:N]   asm of a function, relocations applied, branches as `-> ADDRESS` (never count targets by hand)
 # .venv/bin/python -m tools.frame_audit [FILE.cpp ...]   body GuestFrame sizes vs the original prologue (the gate can't see them)
+# .venv/bin/python -m tools.eh_audit [FILE.cpp ...]   body frames vs .eh_frame FDEs (what the unwinder reads)
 # Ghidra 12.1.3 + ghidra-allegrex, headless (~154 s, inside the memory cgroup):
 systemd-run --user --scope -p MemoryHigh=11G -p MemoryMax=12G -p MemorySwapMax=0 -- \
   env JAVA_HOME=/usr/lib/jvm/java-27-openjdk MAXMEM=4G \

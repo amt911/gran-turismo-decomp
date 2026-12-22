@@ -17,12 +17,17 @@
 #include <sstream>
 #include <poll.h>
 #include <csignal>
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
 #include <sys/wait.h>
 #include <unistd.h>
 #include <algorithm>
+#include <functional>
 #include <array>
 #include <chrono>
 #include <cstdlib>
+#include <ctime>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -72,6 +77,61 @@ std::uint32_t g_sentinel = 0u;  // the running case's
 // sampled; run_synthetic_cases issues the only cases, each with g_synthetic_call set while it runs.
 bool g_synth_mode = false;
 bool g_synthetic_call = false;
+// Per-case timeout (spec 2026-12-21-synth-small-gate-features-design.md B3): a case child writes `[p]` lines (host/synth_report.hpp) to
+// g_progress_fd so the parent knows which case, and which of its two runs, was in flight when it kills the child.
+int g_progress_fd = -1;
+unsigned g_case_ordinal = 0u;
+void send_progress(const std::string &text) {
+    for (std::size_t written = 0; g_progress_fd >= 0 && written < text.size();) {
+        const ssize_t n = write(g_progress_fd, text.data() + written, text.size() - written);
+        if (n <= 0) break;
+        written += static_cast<std::size_t>(n);
+    }
+}
+// GT_SYNTH_FAULT=0xADDR:orig|dec:ORDINAL makes that case's original (or decompiled) run spin forever: the test of the timeout
+// (tools/synth_hang_check.sh), never set in a real gate run. 0xADDR:slow:ORDINAL makes the original take 0.4 s and the decompiled run
+// 4 s (longer than GT_SYNTH_CASE_SECONDS, within 20 x the original's time) and both finish: a slow body is not a hang.
+// 0xADDR:crash:ORDINAL kills the child with SIGBUS in the decompiled run, as a host array read outside its bounds does.
+struct SynthFault {
+    std::uint32_t address{};
+    bool decompiled{};
+    bool slow{};
+    bool crash{};
+    unsigned ordinal{};
+    bool active{};
+};
+const SynthFault &synth_fault() {
+    static const SynthFault fault = [] {
+        SynthFault f;
+        const char *text = std::getenv("GT_SYNTH_FAULT");
+        char side[8] = {};
+        unsigned long address = 0, ordinal = 0;
+        if (text != nullptr && std::sscanf(text, "%lx:%7[a-z]:%lu", &address, side, &ordinal) == 3) {
+            f.address = static_cast<std::uint32_t>(address);
+            f.decompiled = std::string(side) == "dec";
+            f.slow = std::string(side) == "slow";
+            f.crash = std::string(side) == "crash";
+            f.ordinal = static_cast<unsigned>(ordinal);
+            f.active = true;
+        }
+        return f;
+    }();
+    return fault;
+}
+void spin_if_faulted(std::uint32_t address, bool decompiled) {
+    const SynthFault &fault = synth_fault();
+    if (g_synthetic_call && fault.active && fault.slow && fault.address == address && fault.ordinal == g_case_ordinal) {
+        timespec length{decompiled ? 4 : 0, decompiled ? 0 : 400'000'000};
+        nanosleep(&length, nullptr);
+        return;
+    }
+    if (g_synthetic_call && fault.active && fault.crash && decompiled && fault.address == address && fault.ordinal == g_case_ordinal) {
+        std::signal(SIGBUS, SIG_DFL);  // the page tracker's handler would return from a raised signal
+        std::raise(SIGBUS);
+    }
+    if (g_synthetic_call && fault.active && !fault.slow && !fault.crash && fault.address == address && fault.decompiled == decompiled && fault.ordinal == g_case_ordinal)
+        for (volatile unsigned long spin = 0;; spin = spin + 1u) {}
+}
 constexpr std::uint64_t kMaxSteps = 1'000'000u;
 constexpr auto kMaxIsolatedTime = std::chrono::milliseconds(250);
 constexpr auto kMaxSyntheticTime = std::chrono::milliseconds(20);
@@ -81,6 +141,7 @@ constexpr std::uint32_t kDeadStackWindow = 64u * 1024u;
 struct Entry {
     DecompiledFunction info;
     psprecomp::Runtime::RecompiledFunction original{};
+    double hang_seconds{};  // wall time its killed cases cost (the per-function budget of the synthetic timeout)
     unsigned compared{};
     unsigned equal{};
     unsigned mismatched{};
@@ -88,6 +149,12 @@ struct Entry {
     unsigned informative{};   // compared cases where the original actually changed memory
     unsigned v2_compared{};   // of `compared`, the cases of generator v2 (spec 2026-11-19-synthetic-pointer-graphs-design.md)
     unsigned v2_equal{};
+    unsigned hung_original{};     // cases killed by the per-case timeout while the original ran (not comparable)
+    unsigned hung_decompiled{};   // ... while the decompiled run ran after the original returned (a mismatch)
+    // Compared cases that made scripted import calls (spec 2026-12-21-synth-blocking-imports-design.md): weaker evidence, counted apart.
+    unsigned scripted_cases{};
+    unsigned scripted_equal{};
+    std::uint64_t scripted_calls{};
     std::uint64_t calls{};    // all calls seen, to spread the compared cases over the run
     std::uint64_t next_sample{};
     std::string first_mismatch;
@@ -110,6 +177,13 @@ std::size_t g_mismatch_cases_dropped = 0;  // reported: a sabotage can't be pinn
 
 // Why the last run_to_sentinel gave up (for the report).
 std::string g_last_stop;
+
+// GT_SYNTH_SKIP_LOG=1 prints every not-comparable case, not only the first one the report keeps: which side stopped,
+// at which call, and why. Agents chasing a hand-built corpus that does not compare patched this in by hand each time.
+void log_skip(const Entry &entry, const char *side) {
+    static const bool enabled = std::getenv("GT_SYNTH_SKIP_LOG") != nullptr;
+    if (enabled) std::cerr << "[decomp] skip " << entry.info.name << " call " << entry.calls << ": " << side << ": " << g_last_stop << "\n";
+}
 
 // Compared calls: the first few, then geometrically further apart (each ~1.6x the previous call
 // index, plus a small jitter), so a function called 100,000 times is still compared late in the run
@@ -194,7 +268,17 @@ const Gate *gate_at(std::uint32_t address) {
     const auto it = g_gates.find(address);
     return it != g_gates.end() ? &it->second : nullptr;
 }
-bool allowed_in_case(const Gate *gate) { return gate != nullptr && (gate->info.replay_safe || gate->info.recordable); }
+// Scripted imports (spec 2026-12-21-synth-blocking-imports-design.md): only inside a synthetic case, and not with GT_SYNTH_SCRIPTED=off.
+const bool g_scripted_enabled = [] {
+    const char *text = std::getenv("GT_SYNTH_SCRIPTED");
+    return text == nullptr || std::string_view(text) != "off";
+}();
+std::map<std::uint32_t, std::uint32_t> g_scripted_replies;  // the running case's recipe replies, by scripted call number
+std::uint32_t g_scripted_seen = 0u;                          // scripted calls the original's run has made in this case
+bool scripted_here(const Gate *gate) { return gate != nullptr && gate->info.scripted != nullptr && g_synthetic_call && g_scripted_enabled; }
+bool allowed_in_case(const Gate *gate) {
+    return gate != nullptr && (gate->info.replay_safe || gate->info.recordable || scripted_here(gate));
+}
 
 // Continuing an aborted case live: the original returns to its case's sentinel, whose handler jumps to
 // the call's real return address and frees the sentinel.
@@ -256,6 +340,8 @@ std::array<std::uint32_t, 8> argument_registers(const psprecomp::AllegrexContext
     return {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]};
 }
 
+void record_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate, const ScriptedImport &import);
+
 // The original's run executes a recordable import and records what it did.
 void record_import(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate) {
     if (g_log.size() >= kMaxRecordsPerCase) {  // too slow to record: give the case up, resume just before
@@ -273,6 +359,15 @@ void record_import(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, cons
     auto ram_before = snapshot_ram(rt);
     const std::uint64_t generation = psprecomp::runtime_thread_switch_generation();
     gate.original(rt, ctx);
+    if (kernel_isolation_broken() && gate.info.scripted_fallback != nullptr && g_synthetic_call && g_scripted_enabled &&
+        std::string_view(kernel_isolation_reason()) == gate.info.scripted_fallback->reason) {
+        // A wait that would block: the HLE refused before changing anything, so the harness answers it (a scripted call).
+        clear_kernel_isolation_break();
+        recycle(std::move(ram_before));
+        g_before_import.reset();
+        record_scripted(rt, ctx, gate, gate.info.scripted_fallback->import);
+        return;
+    }
     if (kernel_isolation_broken()) {  // refused (it would have switched threads): nothing happened
         recycle(std::move(ram_before));
         return;
@@ -324,6 +419,40 @@ void replay_import(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, cons
     ctx.pc = ctx.gpr[31];  // the stub returns to its caller
 }
 
+// Applies a scripted record's answer: registers, the bytes it stores, and the return to the caller. No HLE, no kernel state.
+void apply_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const ImportRecord &record) {
+    apply_registers(ctx.gpr, record.gprs);
+    for (const RamRun &run : record.ram) rt.memory().copy_in(run.address, run.bytes);
+    ctx.pc = ctx.gpr[31];
+}
+
+// The original's run reaches a scripted import: the harness answers it (no HLE, no RAM snapshot) and records what it read.
+void record_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate, const ScriptedImport &import) {
+    if (g_log.size() >= kMaxRecordsPerCase) {
+        break_kernel_isolation("more than 64 recorded imports");
+        return;
+    }
+    std::optional<std::uint32_t> reply;
+    if (const auto it = g_scripted_replies.find(g_scripted_seen); it != g_scripted_replies.end()) reply = it->second;
+    ++g_scripted_seen;
+    ImportRecord record = plan_scripted_call(gate.info.address, import, argument_registers(ctx),
+                                             [&](std::uint32_t address) { return rt.memory().load8(address); }, reply);
+    apply_scripted(rt, ctx, record);
+    if (g_trace)
+        std::cerr << "[decomp-trace] scripted " << gate.info.name << " v0=" << psprecomp::hex32(ctx.gpr[2]) << "\n";
+    g_log.append(std::move(record));
+}
+
+// The decompiled run reaches a scripted import: the original's next call, with the same registers and the same bytes behind its pointers.
+void replay_scripted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Gate &gate) {
+    const auto args = argument_registers(ctx);
+    const std::vector<ReadRange> reads =
+        read_ranges(*gate.info.scripted, args, [&](std::uint32_t address) { return rt.memory().load8(address); });
+    const ImportLog::Match match = g_log.next(gate.info.address, args, &reads);
+    if (match.record == nullptr) throw ReplayMismatch(gate.info.name + ": " + match.error);
+    apply_scripted(rt, ctx, *match.record);
+}
+
 void import_gate(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const Gate *gate = gate_at(ctx.pc);
     if (gate == nullptr) {
@@ -335,6 +464,10 @@ void import_gate(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         gate->original(rt, ctx);
         return;
     case ImportPhase::Recording:
+        if (scripted_here(gate)) {
+            record_scripted(rt, ctx, *gate, *gate->info.scripted);
+            return;
+        }
         if (gate->info.recordable) {
             record_import(rt, ctx, *gate);
             return;
@@ -348,6 +481,10 @@ void import_gate(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (!kernel_isolation_broken()) g_before_import.reset();
         return;
     case ImportPhase::Replaying:
+        if (scripted_here(gate)) {
+            replay_scripted(rt, ctx, *gate);
+            return;
+        }
         if (gate->info.recordable) {
             replay_import(rt, ctx, *gate);
             return;
@@ -442,6 +579,7 @@ bool run_to_sentinel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 bool run_original_isolated(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, const Entry &entry) {
+    spin_if_faulted(entry.info.address, false);
     ctx.gpr[31] = g_sentinel;
     ctx.pc = entry.info.address;
     return run_to_sentinel(rt, ctx);
@@ -534,6 +672,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     bool original_ran;
     bool original_refused = false;  // the kernel refused an import (read before InCase clears the flag)
     g_log.clear();
+    g_scripted_seen = 0u;
     g_nested_ran.clear();
     g_before_import.reset();
     {
@@ -556,6 +695,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (!original_ran) {
         ++entry.skipped;
         if (entry.first_skip.empty()) entry.first_skip = "original: " + g_last_stop;
+        log_skip(entry, "original");
         if (g_last_stop.rfind("import stub", 0) == 0) ++g_skips_by_import[g_last_stop];
         if (g_synthetic_call) {  // never continued live nor re-run: the entry state back, and the case is over
             restore_vram();
@@ -643,6 +783,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     try {
         InCase in_case;
         PhaseScope replaying(ImportPhase::Replaying);
+        if (g_synthetic_call) {  // the original returned: a hang from here on is the decompiled body's (a mismatch)
+            send_progress("[p] dec " + std::to_string(g_case_ordinal) + "\n");
+            spin_if_faulted(entry.info.address, true);
+        }
         run_decompiled(entry, rt, decompiled_ctx);
         if (kernel_isolation_broken()) g_last_stop = std::string("kernel isolation (") + kernel_isolation_reason() + ")";
         decompiled_ran = !kernel_isolation_broken() &&
@@ -676,6 +820,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ++entry.skipped;
         // the decompiled run (or its tail target) left what the harness can replay: keep the original's
         if (entry.first_skip.empty()) entry.first_skip = "decompiled: " + g_last_stop;
+        log_skip(entry, "decompiled");
         keep_original_result();
         ctx = original_ctx;
         ctx.pc = entry_ctx.gpr[31];
@@ -685,6 +830,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const EndState decompiled = end_state(decompiled_ctx, {}, entry_ctx.gpr[29]);
 
     ++entry.compared;
+    const std::size_t scripted_in_case = g_log.scripted_count();
     // Every page either run wrote, by address; the rest of RAM is the entry state in both runs.
     std::vector<std::size_t> pages = g_pages.ever_written();
     std::sort(pages.begin(), pages.end());
@@ -710,6 +856,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (!difference && save_kernel_replay_state() != allocator_original)
         difference = "kernel state differs (memory blocks or thread priorities)";
+    if (scripted_in_case != 0u) {
+        ++entry.scripted_cases;
+        entry.scripted_calls += scripted_in_case;
+    }
     if (difference) {
         ++entry.mismatched;
         std::string mismatch_case = psprecomp::hex32(entry.info.address) + " nested ";
@@ -732,6 +882,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     } else {
         ++entry.equal;
+        if (scripted_in_case != 0u) ++entry.scripted_equal;
         for (Entry *nested : g_nested_ran)
             if (nested != &entry) ++nested->nested_equal;
     }
@@ -967,7 +1118,7 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                     if (line.rfind("# generator ", 0) == 0 && line != "# generator 1") other_generator = true;
                     std::uint32_t function = 0u;
                     Recipe recipe;
-                    if (!other_generator && parse_recipe(line, function, recipe)) corpus[function].push_back(recipe);
+                    if (!other_generator && parse_recipe(line, function, recipe, kDataSegmentBegin, kDataSegmentEnd)) corpus[function].push_back(recipe);
                 }
             }
             std::size_t total = 0u;
@@ -975,91 +1126,89 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             std::cerr << "[decomp] synthetic corpus: " << total << " recipes for " << corpus.size() << " functions\n";
         }
     }
+    // Per-case timeout (spec 2026-12-21-synth-small-gate-features-design.md B3). A child is killed when one case runs longer than
+    // GT_SYNTH_CASE_SECONDS (default 3, 0 = off; GT_SYNTH_RESUME=off too): its tally up to the last finished case is kept, the case
+    // is counted (original run: not comparable; decompiled run after the original returned: a mismatch) and a continuation child
+    // starts at the next case. At most kMaxResumes continuations per function, then the rest is skipped.
+    const double case_seconds = [] {
+        const char *text = std::getenv("GT_SYNTH_CASE_SECONDS");
+        return text != nullptr ? std::strtod(text, nullptr) : 3.0;
+    }();
+    const bool progress_enabled = case_seconds > 0.0 && [] {
+        const char *text = std::getenv("GT_SYNTH_RESUME");
+        return text == nullptr || std::string(text) != "off";
+    }();
+    constexpr unsigned kMaxResumes = 4u;
+    // A decompiled run may take kSlowFactor x the original's time on the case (at least case_seconds), never more than
+    // kMaxCaseSeconds; a function's hung cases together are held to kHangBudgetSeconds (the rest of its cases is not run). This bounds
+    // the time a looping body costs the whole scene: ~22.8k functions run side by side and a loaded machine stretches every clock.
+    const double kSlowFactor = [] { const char *t = std::getenv("GT_SYNTH_SLOW_FACTOR"); return t != nullptr ? std::strtod(t, nullptr) : 20.0; }();
+    constexpr double kMaxCaseSeconds = 8.0;
+    constexpr double kHangBudgetSeconds = 12.0;
+    std::vector<std::pair<double, std::uint32_t>> function_seconds;  // wall time of each function's children, for the slowest list
+    const auto total_ordinals = [&](std::uint32_t address) {
+        return g_cases + v2_cases + static_cast<unsigned>(corpus.count(address) != 0u ? corpus.at(address).size() : 0u);
+    };
     struct Child {
         Entry *entry;
         int fd;
         std::string output;
         std::chrono::steady_clock::time_point started;
+        std::chrono::steady_clock::time_point case_started;
+        std::size_t scanned;  // output bytes already looked at for [p] lines
+        bool in_flight;       // a case started and has not finished
+        bool in_decompiled;   // ... and its original run returned (the decompiled run is on)
+        std::chrono::steady_clock::time_point decompiled_started;
+        double original_seconds;  // how long that original run took
+        unsigned start;       // first case ordinal this child runs
+        unsigned resumes;     // continuations before it
     };
     std::map<pid_t, Child> children;
     unsigned done = 0u, hung = 0u;
+    bool spawn_failed = false;
     const auto started = std::chrono::steady_clock::now();
-    const auto finish = [&](pid_t pid, Child &child, bool killed) {
-        close(child.fd);
-        int status = 0;
-        waitpid(pid, &status, 0);
-        Entry &entry = *child.entry;
-        const ChildReport report = parse_child_report(child.output, killed, g_v2_cases != 0u);
-        if (report.ok) {
-            entry.compared += report.compared;
-            entry.equal += report.equal;
-            entry.mismatched += report.mismatched;
-            entry.skipped += report.skipped;
-            entry.informative += report.informative;
-            entry.v2_compared += report.v2_compared;
-            entry.v2_equal += report.v2_equal;
-            entry.calls += report.compared + report.skipped;
-            entry.first_mismatch = report.first_mismatch;
-            entry.first_skip = report.first_skip;
-            if (report.v2_lost) {
-                entry.skipped += g_v2_cases;
-                entry.calls += g_v2_cases;
-                if (entry.first_skip.empty()) entry.first_skip = "synthetic: the v2 cases hung or ended without a report (v1 results kept)";
-            }
-            for (const std::string &line : report.other_lines)
-                if (line.rfind("[corpus] ", 0) == 0) std::cerr << line << "\n";
-                else if (g_mismatch_cases.size() < kMaxMismatchCases) g_mismatch_cases.insert(line);
-        } else {
-            entry.skipped += g_cases;
-            entry.calls += g_cases;
-            if (entry.first_skip.empty())
-                entry.first_skip = killed ? "synthetic: hung (killed after " + std::to_string(kChildSeconds) + " s)"
-                                          : "synthetic: the case process ended without a report";
-            ++hung;
-        }
-        if (++done % 500u == 0u)
-            std::cerr << "[decomp] synthetic: " << done << " / " << g_entries.size() << " functions, "
-                      << std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - started).count()
-                      << " s\n";
-    };
-    const auto poll_children = [&](int timeout_ms) {
-        std::vector<pollfd> fds;
-        std::vector<pid_t> pids;
-        for (auto &[pid, child] : children) {
-            fds.push_back({child.fd, POLLIN, 0});
-            pids.push_back(pid);
-        }
-        poll(fds.data(), fds.size(), timeout_ms);
-        for (std::size_t i = 0; i < fds.size(); ++i) {
-            Child &child = children.at(pids[i]);
-            bool ended = false;
-            if (fds[i].revents & (POLLIN | POLLHUP)) {
-                char buffer[4096];
-                const ssize_t n = read(child.fd, buffer, sizeof buffer);
-                if (n > 0) child.output.append(buffer, static_cast<std::size_t>(n));
-                else ended = true;
-            }
-            const bool late = std::chrono::steady_clock::now() - child.started > std::chrono::seconds(kChildSeconds);
-            if (late && !ended) kill(pids[i], SIGKILL);
-            if (ended || late) {
-                finish(pids[i], child, late && !ended);
-                children.erase(pids[i]);
-            }
-        }
-    };
-    std::cerr.flush();
-    for (auto &[address, entry] : g_entries) {
-        while (children.size() >= jobs) poll_children(100);
+    const auto spawn = [&](Entry &entry, unsigned start, unsigned resumes) -> bool {
+        const std::uint32_t address = entry.info.address;
         int pipe_fds[2];
         if (pipe(pipe_fds) != 0) {
             rt.stop("synthetic cases: pipe failed");
-            return;
+            return false;
         }
         const pid_t pid = fork();
         if (pid == 0) {  // the child: this function's cases, its counters to the pipe, then _exit (no parent cleanup)
             close(pipe_fds[0]);
+#ifdef __linux__
+            // No core dump: writing one keeps the crashed child's pipe open for seconds, and the parent reads that as a hang.
+            prctl(PR_SET_DUMPABLE, 0);
+#endif
             g_mismatch_cases.clear();
-            g_case_budget = g_cases + v2_cases + static_cast<unsigned>(corpus.count(address) != 0u ? corpus[address].size() : 0u) + (can_search ? search_cases : 0u);
+            const Entry base = entry;  // earlier segments' tally is in the parent's entry: this child reports its own deltas
+            g_progress_fd = progress_enabled ? pipe_fds[1] : -1;
+            const unsigned corpus_count = static_cast<unsigned>(corpus.count(address) != 0u ? corpus[address].size() : 0u);
+            const unsigned v2_begin = g_cases + corpus_count;  // ordinals: v1 cases, corpus recipes, v2 cases
+            std::string sent_mismatch = base.first_mismatch, sent_skip = base.first_skip;
+            std::set<std::string> sent_cases;
+            const auto begin_case = [&](unsigned ord) {
+                g_case_ordinal = ord;
+                send_progress("[p] start " + std::to_string(ord) + "\n");
+            };
+            const auto end_case = [&](unsigned ord, unsigned v2c, unsigned v2e) {
+                if (g_progress_fd < 0) return;
+                const auto one_line = [](std::string text) {
+                    for (char &c : text) if (c == '\n') c = ' ';
+                    return text;
+                };
+                std::ostringstream line;
+                if (entry.first_mismatch != sent_mismatch) { sent_mismatch = entry.first_mismatch; line << "[p] mm " << one_line(sent_mismatch) << '\n'; }
+                if (entry.first_skip != sent_skip) { sent_skip = entry.first_skip; line << "[p] sk " << one_line(sent_skip) << '\n'; }
+                for (const std::string &mismatch_case : g_mismatch_cases)
+                    if (sent_cases.insert(mismatch_case).second) line << "[p] case " << one_line(mismatch_case) << '\n';
+                line << "[p] done " << ord << ' ' << entry.compared - base.compared << ' ' << entry.equal - base.equal << ' '
+                     << entry.mismatched - base.mismatched << ' ' << entry.skipped - base.skipped << ' '
+                     << entry.informative - base.informative << ' ' << v2c << ' ' << v2e << '\n';
+                send_progress(line.str());
+            };
+            g_case_budget = g_cases + v2_cases + static_cast<unsigned>(corpus.count(address) != 0u ? corpus[address].size() : 0u) + (can_search ? search_cases : 0u);  // the parent's entry already counts the cases of earlier segments
             const auto run_case = [&](const SynthInputs &inputs, unsigned index) {
                 std::memcpy(arena, inputs.arena.data(), layout.arena_bytes);  // little-endian host and guest
                 std::vector<ScenePoke> pokes = scene_pokes(address, index);
@@ -1076,11 +1225,13 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                 ctx.gpr[31] = 0u;
                 ctx.pc = address;
                 g_synthetic_call = true;
+                g_scripted_replies = inputs.replies;
                 try {
                     trampoline_body(rt, ctx);
                 } catch (...) {
                 }
                 g_synthetic_call = false;
+                g_scripted_replies.clear();
                 // reverse order, so a word poked twice (a scene poke and a global holder at the same address) ends at its original
                 for (std::size_t k = pokes.size(); k-- > 0u;) rt.memory().store32(pokes[k].address, poked_before[k]);
                 // a stop inside the original's run ends only that case (not comparable)
@@ -1096,7 +1247,11 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             std::vector<Recipe> found;  // what the search keeps: recipes that reached a new counter
             std::uint64_t seen = can_search ? non_zero_counters() : 0u;
             for (unsigned index = 0; index < g_cases && !rt.stopped(); ++index) {
-                run_case(make_synth_case(address, index, seed, layout), index);
+                if (index >= start) {
+                    begin_case(index);
+                    run_case(make_synth_case(address, index, seed, layout), index);
+                    end_case(index, 0u, 0u);
+                }
                 if (can_search) {
                     const std::uint64_t now = non_zero_counters();
                     if (now > seen) found.push_back(Recipe{index, seed, {}});
@@ -1104,9 +1259,13 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                 }
             }
             if (const auto it = corpus.find(address); it != corpus.end())
-                for (const Recipe &recipe : it->second) {
+                for (unsigned j = 0; j < it->second.size(); ++j) {
+                    const Recipe &recipe = it->second[j];
                     if (rt.stopped()) break;
+                    if (g_cases + j < start) continue;
+                    begin_case(g_cases + j);
                     run_case(make_recipe_case(address, recipe, layout), recipe.index);
+                    end_case(g_cases + j, 0u, 0u);
                     if (can_search) seen = non_zero_counters();
                     if (can_search) found.push_back(recipe);  // already known: parents for the search, not printed again
                 }
@@ -1115,7 +1274,7 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                 std::fprintf(stderr, "[search] %08X counters %zu non-zero %llu stopped %d\n", address,
                              static_cast<std::size_t>((reinterpret_cast<const std::uint64_t *>(__llvm_profile_end_counters()) - reinterpret_cast<const std::uint64_t *>(__llvm_profile_begin_counters()))),
                              static_cast<unsigned long long>(seen), rt.stopped() ? 1 : 0);
-            if (can_search && !rt.stopped()) {
+            if (can_search && start == 0u && !rt.stopped()) {  // a resumed child does not search
                 const std::uint64_t rss_start = resident_bytes();
                 constexpr std::uint64_t kSearchGrowth = 768ull << 20;  // stop a function's search after its child grew this much
                 MutationRandom random{seed * 0x9E3779B97F4A7C15ull ^ address};
@@ -1149,8 +1308,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                 }
             };
             std::ostringstream out;
-            out << entry.compared << ' ' << entry.equal << ' ' << entry.mismatched << ' ' << entry.skipped << ' '
-                << entry.informative << '\n' << entry.first_mismatch << '\n' << entry.first_skip << '\n';
+            out << entry.compared - base.compared << ' ' << entry.equal - base.equal << ' ' << entry.mismatched - base.mismatched << ' '
+                << entry.skipped - base.skipped << ' ' << entry.informative - base.informative << '\n' << entry.first_mismatch << '\n' << entry.first_skip << '\n';
             for (const std::string &mismatch_case : g_mismatch_cases) out << mismatch_case << '\n';
             for (const std::string &line : printed) out << line << '\n';
             if (v2_cases != 0u) out << "[v1-end]\n";  // the v1 results are safe from here: a kill during the v2 cases loses only those
@@ -1158,8 +1317,12 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             if (v2_cases != 0u) {  // generator v2 (spec 2026-11-19-synthetic-pointer-graphs-design.md): after the v1 report, own results
                 const Entry before = entry;
                 const std::set<std::string> known_mismatches = g_mismatch_cases;
-                for (unsigned k = 0; k < v2_cases && !rt.stopped(); ++k)
+                for (unsigned k = 0; k < v2_cases && !rt.stopped(); ++k) {
+                    if (v2_begin + k < start) continue;
+                    begin_case(v2_begin + k);
                     run_case(make_synth_case_v2(address, k, seed, layout, &shapes), g_cases + k);
+                    end_case(v2_begin + k, entry.compared - before.compared, entry.equal - before.equal);
+                }
                 std::ostringstream tail;
                 tail << "[v2] " << entry.compared - before.compared << ' ' << entry.equal - before.equal << ' ' << entry.mismatched - before.mismatched
                      << ' ' << entry.skipped - before.skipped << ' ' << entry.informative - before.informative << '\n';
@@ -1170,6 +1333,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                     if (known_mismatches.count(mismatch_case) == 0u) tail << mismatch_case << '\n';
                 send(tail.str());
             }
+            send("[scripted] " + std::to_string(entry.scripted_calls) + ' ' + std::to_string(entry.scripted_cases) + ' ' +
+                 std::to_string(entry.scripted_equal) + '\n');
             if (__llvm_profile_get_size_for_buffer != nullptr && __llvm_profile_write_buffer != nullptr) {
                 if (const char *pattern = std::getenv("LLVM_PROFILE_FILE"); pattern != nullptr) {
                     const std::string path(pattern);
@@ -1186,11 +1351,179 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
         if (pid < 0) {
             close(pipe_fds[0]);
             rt.stop("synthetic cases: fork failed");
+            return false;
+        }
+        const auto now = std::chrono::steady_clock::now();
+        children.emplace(pid, Child{&entry, pipe_fds[0], {}, now, now, 0u, false, false, now, 0.0, start, resumes});
+        return true;
+    };
+    enum class Kill { None, Segment, Case };
+    const auto finish = [&](pid_t pid, Child &child, Kill kill_kind) {
+        int status = 0;
+        waitpid(pid, &status, 0);
+        const bool killed = kill_kind != Kill::None;
+        if (killed) {  // the dead child's last lines are still in the pipe
+            char buffer[4096];
+            for (ssize_t n; (n = read(child.fd, buffer, sizeof buffer)) > 0;) child.output.append(buffer, static_cast<std::size_t>(n));
+        }
+        close(child.fd);
+        Entry &entry = *child.entry;
+        const std::uint32_t address = entry.info.address;
+        function_seconds.emplace_back(std::chrono::duration<double>(std::chrono::steady_clock::now() - child.started).count(), address);
+        Progress progress;
+        const std::string output = strip_progress(child.output, progress);
+        const unsigned total = total_ordinals(address);
+        // A child that died of a signal in the middle of a case is handled like one stopped there: its tally up to that case is
+        // kept, the case is counted by the side that was running, and the rest of the cases still run.
+        const bool crashed = !killed && WIFSIGNALED(status);
+        if ((kill_kind == Kill::Case || crashed) && progress.in_flight) {
+            entry.compared += progress.compared;
+            entry.equal += progress.equal;
+            entry.mismatched += progress.mismatched;
+            entry.skipped += progress.skipped;
+            entry.informative += progress.informative;
+            entry.v2_compared += progress.v2_compared;
+            entry.v2_equal += progress.v2_equal;
+            entry.calls += progress.compared + progress.skipped + 1u;  // the hung case too
+            if (entry.first_mismatch.empty()) entry.first_mismatch = progress.first_mismatch;
+            if (entry.first_skip.empty()) entry.first_skip = progress.first_skip;
+            for (const std::string &line : progress.case_lines)
+                if (g_mismatch_cases.size() < kMaxMismatchCases) g_mismatch_cases.insert(line);
+            const std::string ordinal_text = std::to_string(progress.ordinal);
+            if (progress.in_decompiled) {  // the original returned: a body that never does is a difference
+                ++entry.compared;
+                ++entry.mismatched;
+                ++entry.hung_decompiled;
+                if (progress.ordinal >= total - v2_cases) ++entry.v2_compared;
+                if (entry.first_mismatch.empty() && crashed)
+                    entry.first_mismatch = "decompiled run crashed (signal " + std::to_string(WTERMSIG(status)) + ") where the original returned (case " + ordinal_text + ")";
+                else if (entry.first_mismatch.empty())
+                    entry.first_mismatch = "decompiled run hung where the original returned (case " + ordinal_text + ", the original took " +
+                                           std::to_string(child.original_seconds) + " s, the decompiled run was stopped after " +
+                                           std::to_string(std::min(kMaxCaseSeconds, std::max(case_seconds, kSlowFactor * child.original_seconds))) + " s)";
+                if (g_mismatch_cases.size() < kMaxMismatchCases) g_mismatch_cases.insert(psprecomp::hex32(address) + " nested -");
+                else ++g_mismatch_cases_dropped;
+            } else {
+                ++entry.skipped;
+                ++entry.hung_original;
+                if (entry.first_skip.empty())
+                    entry.first_skip = crashed ? "original crashed (signal " + std::to_string(WTERMSIG(status)) + ", case " + ordinal_text + ")"
+                                               : "original hung (case " + ordinal_text + ")";
+            }
+            const unsigned next = progress.ordinal + 1u;
+            if (next < total) {
+                entry.hang_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - child.case_started).count();
+                if (child.resumes < kMaxResumes && entry.hang_seconds < kHangBudgetSeconds) {
+                    if (!spawn(entry, next, child.resumes + 1u)) spawn_failed = true;
+                } else {
+                    entry.skipped += total - next;
+                    entry.calls += total - next;
+                    if (entry.first_skip.empty() || entry.first_skip.rfind("original hung", 0) == 0 || entry.first_skip.rfind("original crashed", 0) == 0)
+                        entry.first_skip = "synthetic: more than " + std::to_string(child.resumes + 1u) + " cases hung or crashed (" + std::to_string(static_cast<int>(entry.hang_seconds)) + " s), the remaining " +
+                                           std::to_string(total - next) + " were not run";
+                }
+            }
             return;
         }
-        children.emplace(pid, Child{&entry, pipe_fds[0], {}, std::chrono::steady_clock::now()});
+        const ChildReport report = parse_child_report(output, killed, g_v2_cases != 0u);
+        if (report.ok) {
+            entry.compared += report.compared;
+            entry.equal += report.equal;
+            entry.mismatched += report.mismatched;
+            entry.skipped += report.skipped;
+            entry.informative += report.informative;
+            entry.v2_compared += report.v2_compared;
+            entry.v2_equal += report.v2_equal;
+            entry.scripted_calls += report.scripted_calls;
+            entry.scripted_cases += report.scripted_cases;
+            entry.scripted_equal += report.scripted_equal;
+            entry.calls += report.compared + report.skipped;
+            if (!report.first_mismatch.empty()) entry.first_mismatch = report.first_mismatch;
+            if (!report.first_skip.empty()) entry.first_skip = report.first_skip;
+            if (report.v2_lost) {
+                const unsigned v2_run = std::min(g_v2_cases, total - std::max(child.start, total - g_v2_cases));
+                entry.skipped += v2_run;
+                entry.calls += v2_run;
+                if (entry.first_skip.empty()) entry.first_skip = "synthetic: the v2 cases hung or ended without a report (v1 results kept)";
+            }
+            for (const std::string &line : report.other_lines)
+                if (line.rfind("[corpus] ", 0) == 0) std::cerr << line << "\n";
+                else if (g_mismatch_cases.size() < kMaxMismatchCases) g_mismatch_cases.insert(line);
+        } else {
+            const unsigned lost = child.start == 0u ? g_cases : total - child.start;
+            entry.skipped += lost;
+            entry.calls += lost;
+            if (entry.first_skip.empty())
+                entry.first_skip = killed ? "synthetic: hung (killed after " + std::to_string(kChildSeconds) + " s)"
+                                          : WIFSIGNALED(status) ? "synthetic: the case process ended without a report (signal " + std::to_string(WTERMSIG(status)) + ")"
+                                                     : "synthetic: the case process ended without a report";
+            ++hung;
+        }
+        if (++done % 500u == 0u)
+            std::cerr << "[decomp] synthetic: " << done << " / " << g_entries.size() << " functions, "
+                      << std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - started).count()
+                      << " s\n";
+    };
+    const auto poll_children = [&](int timeout_ms) {
+        std::vector<pollfd> fds;
+        std::vector<pid_t> pids;
+        for (auto &[pid, child] : children) {
+            fds.push_back({child.fd, POLLIN, 0});
+            pids.push_back(pid);
+        }
+        poll(fds.data(), fds.size(), timeout_ms);
+        for (std::size_t i = 0; i < fds.size(); ++i) {
+            Child &child = children.at(pids[i]);
+            bool ended = false;
+            if (fds[i].revents & (POLLIN | POLLHUP)) {
+                char buffer[4096];
+                const ssize_t n = read(child.fd, buffer, sizeof buffer);
+                if (n > 0) child.output.append(buffer, static_cast<std::size_t>(n));
+                else ended = true;
+            }
+            const bool segment_late = std::chrono::steady_clock::now() - child.started > std::chrono::seconds(kChildSeconds);
+            // [p] lines seen so far: which case is in flight, and since when
+            for (std::size_t end; (end = child.output.find('\n', child.scanned)) != std::string::npos; child.scanned = end + 1u) {
+                if (child.output.compare(child.scanned, 10u, "[p] start ") == 0) {
+                    child.in_flight = true;
+                    child.in_decompiled = false;
+                    child.case_started = std::chrono::steady_clock::now();
+                } else if (child.output.compare(child.scanned, 8u, "[p] dec ") == 0) {
+                    child.in_decompiled = true;
+                    child.decompiled_started = std::chrono::steady_clock::now();
+                    child.original_seconds = std::chrono::duration<double>(child.decompiled_started - child.case_started).count();
+                } else if (child.output.compare(child.scanned, 9u, "[p] done ") == 0) {
+                    child.in_flight = false;
+                    child.in_decompiled = false;
+                }
+            }
+            // The original's run is held to case_seconds. The decompiled run, started after the original returned, is held to
+            // max(case_seconds, kSlowFactor x the original's own time on this case), at most kMaxCaseSeconds: a body that is only
+            // slower than the original (a loaded machine, many children at once) is not a hang; one that never returns still is.
+            const auto now = std::chrono::steady_clock::now();
+            const double allowed = child.in_decompiled
+                                       ? std::min(kMaxCaseSeconds, std::max(case_seconds, kSlowFactor * child.original_seconds))
+                                       : case_seconds;
+            const double running = std::chrono::duration<double>(now - (child.in_decompiled ? child.decompiled_started : child.case_started)).count();
+            const bool case_late = progress_enabled && child.in_flight && !ended && running > allowed;
+            // the segment limit does not cut a decompiled run that is still inside its allowance
+            const bool late = segment_late && !(progress_enabled && child.in_flight && child.in_decompiled && !case_late);
+            if ((late || case_late) && !ended) kill(pids[i], SIGKILL);
+            if (ended || late || case_late) {
+                finish(pids[i], child, ended ? Kill::None : case_late ? Kill::Case : Kill::Segment);
+                children.erase(pids[i]);
+            }
+        }
+    };
+    std::cerr.flush();
+    for (auto &[address, entry] : g_entries) {
+        while (children.size() >= jobs) poll_children(100);
+        if (spawn_failed || !spawn(entry, 0u, 0u)) return;
     }
     while (!children.empty()) poll_children(100);
+    std::sort(function_seconds.begin(), function_seconds.end(), std::greater<>());
+    for (std::size_t i = 0; i < function_seconds.size() && i < 12u; ++i)
+        std::cerr << "[decomp] synthetic: slow child " << psprecomp::hex32(function_seconds[i].second) << " " << function_seconds[i].first << " s\n";
     std::cerr << "[decomp] synthetic: " << done << " functions in "
               << std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - started).count()
               << " s, " << hung << " hung or crashed\n";
@@ -1217,6 +1550,12 @@ int decomp_report() {
         // A shape's global holders are weaker evidence than a scene: the cases they made comparable are counted on their own line.
         if (g_synth_mode && g_v2_cases != 0u && g_global_shapes.count(address) != 0u && entry.v2_compared != 0u)
             std::cerr << "[decomp]   v2 global cases: compared " << entry.v2_compared << ", equal " << entry.v2_equal << "\n";
+        if (entry.hung_original + entry.hung_decompiled != 0u)
+            std::cerr << "[decomp]   hung cases: " << entry.hung_original + entry.hung_decompiled << " (original " << entry.hung_original
+                      << ", decompiled " << entry.hung_decompiled << ")\n";
+        if (g_synth_mode && entry.scripted_cases != 0u)
+            std::cerr << "[decomp]   scripted imports: " << entry.scripted_calls << " calls in " << entry.scripted_cases << " cases (equal "
+                      << entry.scripted_equal << ")\n";
         if (!entry.first_mismatch.empty()) std::cerr << "[decomp]   first mismatch: " << entry.first_mismatch << "\n";
         if (!entry.first_skip.empty()) std::cerr << "[decomp]   first not comparable: " << entry.first_skip << "\n";
         if (entry.mismatched != 0u) status = 2;

@@ -14,13 +14,13 @@ compilers are not public).
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
-> - **🧩 Decompilation:** 21,986 of 22,902 functions (96 %) are already readable C/C++ (by hand or from a
+> - **🧩 Decompilation:** 22,767 of 22,902 functions (99 %) are already readable C/C++ (by hand or from a
 >   template), checked against the original with the differential harness: each one leaves the same output and
 >   the same memory as the recompiled original on the test routes (race, dealer, garage, options, Trial
 >   Mountain…) or, where no route reaches it, on synthetic cases. 1,534 functions have their real name, each
 >   with its evidence in `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
->   Structured rewrites of the register-level functions: 6190 of ~1,990.
+>   Structured rewrites of the register-level functions: 6196 of ~1,990.
 > - **🔧 Native mods** in the style of Dusklight, without touching the game's code: in
 >   [amt911/gt-mods](https://github.com/amt911/gt-mods) (analog pedals, orbit camera, draw distance, reset to
 >   track, rollovers, cheats). In-game menu on F9. How to write one: [`docs/MODS.md`](docs/MODS.md).
@@ -31,8 +31,8 @@ compilers are not public).
 
 <!-- progress:start -->
 ```text
-FUNCTIONS   ██████████████████████████████████████░░  96.00 %  21986 / 22902
-BYTES       ██████████████████████████████████░░░░░░  85.01 %  3546968 / 4172636
+FUNCTIONS   ████████████████████████████████████████  99.41 %  22767 / 22902
+BYTES       ███████████████████████████████████████░  97.45 %  4066312 / 4172636
 NAMED       ███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   6.70 %  1534 / 22902
 ```
 <!-- progress:end -->

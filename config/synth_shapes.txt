@@ -1568,7 +1568,8 @@
 #   the axis state (byte +9, floats +0x7C, +0x84, +0x88), *(a0+0x24) the axis record (bytes +0x10, +0x12, +0x15, +0x96,
 #   floats +0x20, +0x54, +0x58, +0x5C), *(a0+0x2C) the band (floats +0x20, +0x24). a1 is only handed to 0x088BF1FC and
 #   a2 (two floats) to it as the t0 output and then written; neither is dereferenced here.
-0x088BF3BC reg:a0=struct:48 field:+0x8=ptr field:+0x14=ptr field:+0x24=ptr field:+0x2C=ptr
+# b37: word +0 goes to 0x088B1A0C (lw [[a0]+4]+0x2F8, so +0 is a pointer), word +0x20 is tested for zero (lw 0x20(s1), beql).
+0x088BF3BC reg:a0=struct:48 field:+0x0=ptr field:+0x8=ptr field:+0x14=ptr field:+0x20=int:0..1 field:+0x24=ptr field:+0x2C=ptr
 # 0x08AE991C (a0 = {begin, end}): both words are entry indices into the 0x38-byte table at 0x08D40A3C (word +0 is the
 # begin, +4 the end), kept small so the walk stays inside the table block.
 0x08AE991C reg:a0=struct:16 field:+0x0=int:0..16 field:+0x4=int:0..16
@@ -4399,3 +4400,143 @@
 # +0x188 is the head row object (`lw s0,0x188(a0)`, only tested), +0x120 selects the axis (`lw v0,0x120(a0); bnez`), +0x14C is the flag word, +0x1A4 / +0x198 / +0x1B0 / +0x1B4 the cursor and window.
 # Small indices keep the group inside the struct; the group words stay generator words (slot pointers).
 0x089D1908 reg:a0=struct:0x1D0 field:+0x120=int:0..1 field:+0x178=int:0..1 field:+0x188=ptr field:+0x14C=int:0..0x3F field:+0x1A4=int:0..3 field:+0x198=int:0..3 field:+0x1B0=int:0..3 field:+0x1B4=int:0..3 field:+0x1C4=int:0..1
+
+# 0x08AB0588: a0 = the owner, `lhu s2,0x14(a0)` (0x08AB05A4) the count multiplied by the virtual's result (mult s2,v0 0x08AB05CC); a3 = the holder, `lw s0,0(a3)` (0x08AB0590) the value object whose vtable slot 0x48 is called (0x08AB05C0..C4); a1 = the result holder (compared with sp, then passed to 0x08A5BAD8).
+# One reg per shape line: a3's object / vtable (code address 0x08A5BB7C as the virtual) is laid out by hand in config/synth_corpus/08AB0588.txt, which is what the compared cases come from.
+0x08AB0588 reg:a0=struct:32 field:+0x14=int:0..8
+# 0x08A5FDE8: the twin of 0x08AB0588 (a0 owner: `lw s2,0x14(a0)` 0x08A5FE04 the count factor; a3 holder -> value object `lw s0,0(a3)` 0x08A5FDF0; virtual at slot 0x4C 0x08A5FE20).
+# config/synth_corpus/08A5FDE8.txt lays the value object out by hand and points slot 0x4C at the getter 0x08817A54, so the count is small.
+0x08A5FDE8 reg:a0=struct:32 field:+0x14=int:0..8
+# 0x08A5E294: a0 +0x18 / +0x1C are the 64-bit factor (`lw s0,0x18(a0); lw s1,0x1C(a0)`, 0x08A5E2B4); `lw s2,0x0(a3)` (0x08A5E2B0) is the source object whose
+# vtable slot 0x50 (`lw v1,0(s2); lw v0,0x50(v1); jalr`, 0x08A5E2D0) answers a 64-bit value. a1 is the destination holder passed to 0x08A5BAD8.
+0x08A5E294 reg:a3=struct:16 field:+0x0=ptr
+
+# 0x089061F4: a0 is a holder of five member pointers at +4..+0x14 (`lw a0,0x4(a0)`, `lw a0,0x8(s0)` ... `lw a0,0x14(s0)`, 0x0890623C-0x0890625C); each member is read at +0x68
+# (`lw a1,0x68(a0)`, 0x08905984 / 0x089061D8) and that word again at +0.
+0x089061F4 reg:a0=struct:32 field:+0x4=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x14=ptr
+
+# 0x08B4AEC4: a1 and a2 are 12-byte float vectors (`lwc1 f0,0(a1); lwc1 f1,4(a1); lwc1 f2,8(a1)`, 0x08B4AEF4; the same on s0 = a2, 0x08B4AF14); a0 receives three floats (0x08B4AF68).
+0x08B4AEC4 reg:a1=struct:16
+
+# 0x0899000C: a0 is the object: `lw v0,0xE0(a0)` flags (0x08990050), the 0x80 string slots at +0x228 (`addiu s1,s7,0x228`, 0x08990044) are std::string members assigned through 0x08B855E0 (this = slot);
+# the object is over 0x4C4 bytes, so the shape covers the first 1024 and the compared cases come from config/synth_corpus/0899000C.txt (the slots laid out by hand).
+0x0899000C reg:a0=struct:1024
+
+# 0x08BA42D0: a0 is a shared_ptr-like pair: `lw v1,0x4(s1)` the control record (its count at +4 is incremented by ll/sc, 0x08BA434C-0x08BA4358) and `lw v0,0x0(s1)` the object word (0x08BA4338).
+0x08BA42D0 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr
+# 0x08909038: a0 is the convex mesh: `lhu a3,0x4(a0)` the face count (0x08909074), `lw v1,0x24(s1)` the 16-byte face table (0x0890909C: `sll a0,s3,4; addu a0,a0,v1`), `lw a1,0x1C(s1)` the plane table
+# (0x089090A4: the face's first half `lhu v0,0(a0)` indexes it at 16 bytes per plane; x/y/z at +0/+4/+8, offset at +0xC); a1 (the query point, 3 floats at +0/+4/+8, 0x089090B0..0x089090D4) stays generated.
+0x08909038 reg:a0=struct:64 field:+0x4=int:0..3 field:+0x1C=ptr field:+0x24=ptr
+
+
+# 0x08A26F3C: a0 is the timed object: its first bytes are the LwMutex work area locked by the first call (`jal 0x08B344E0`, a0 untouched: count +0x0 and owner +0x4 must be 0, +0x8 the recursive attribute 0x200),
+# `lbu s2,0x2C(s1)` (0x08A26F60) the running byte, `lbu v0,0x2D(s1)` (0x08A26F80), `lw v0,0x28(s1)` (0x08A26FE0) the attached object, `sw v1,0x34(s1)` (0x08A26FD4) the stored value.
+0x08A26F3C reg:a0=struct:64 field:+0x0=int:0..0 field:+0x4=int:0..0 field:+0x8=int:512..512 field:+0x2C=int:0..257 field:+0x28=int:0..0
+
+# 0x08A03ED8: a0 is the output vector (`swc1 f0,0x0(a0)` .. +0xC, `sw v0,0x10(a0)`, 0x08A03F10..0x08A03F20); a1 is the holder whose word +0 is the Adhoc array: `lw s0,0x0(a1)` (0x08A03F24) and its vtable slots 0x7C (count, 0x08A03F40), 0x84 (element into the
+# frame holder, 0x08A03F84) and 0x54 (the element's float, 0x08A03FAC) are called, so the vtable cannot be shaped (code addresses): the compared cases come from config/synth_corpus/08A03ED8.txt, which lays the
+# container out by hand with the real accessor functions in its vtable. The shape only gives the generated cases a plausible output block.
+0x08A03ED8 reg:a0=struct:32
+
+# 0x0897B5C0: a0 is the object: `addiu s1,s2,0x18` (0x0897B5E4) the list sentinel, `addiu s4,a0,0x20` (0x0897B5C8) the LwMutex work area locked by the first call (count +0x0 and owner +0x4 must be 0, +0x8 = the recursive attribute 0x200);
+# a1 is the out holder whose word (`lw s0,0(s3)`, 0x0897B650) is the acceptor object asked through its vtable slot 0x110. The nodes are freed (0x08A5BC54) and the acceptor's vtable holds a code address, so the compared cases
+# come from config/synth_corpus/0897B5C0.txt (hand-built list); the shape keeps the work area valid for the generated ones.
+0x0897B5C0 reg:a0=struct:64 field:+0x20=int:0..0 field:+0x24=int:0..0 field:+0x28=int:512..512
+
+# 0x08C4EB54 (twin of the 0x08B948FC family, see above): a0 is the tree header, `lw s2,0x8(a0)` the root (0x08C4EB88) and `lw v0,0xC(s5)` the leftmost
+# sentinel the descent's anchor is compared with (0x08C4EBF8); a1 is the key holder, `lw s3,0x0(a1)` the key text whose length sits at text - 0xC (0x08C4EB98).
+0x08C4EB54 reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+# 0x08C51058: ordered-tree find. `lw a2,8(a0)` is the root node (a0+4 the header), each node is read at +8/+0xC (children), +0x10 (flag byte), +0x14 (text ptr, loaded as `lw` from 0x14) and +0x18 (length); a1 is the key {+0 flag byte, +4 text ptr, +8 length} read the same way (`lbu 0(a1)`, `lw 4(a1)`, `lw 8(a1)` via a1+4).
+# The hand-built corpus (config/synth_corpus/08C51058.txt) lays out the nodes, key and texts (a1 = key {+0 flag, +4 text ptr, +8 length}); one reg per shape line, so the shape only keeps a0 valid.
+0x08C51058 reg:a0=struct:16 field:+0x8=ptr
+# 0x08B26EB8: a0 is a pool of 16-byte nodes indexed by `sll v0,idx,4; addu s6,v0` (weight word +0, halves at +4/+6/+8/+0xA/+0xC/+0xE); a1 is the symbol count, a2 the maximum code length.
+# The hand-built corpus (config/synth_corpus/08B26EB8.txt) lays out the leaves; the shape only keeps a0 a valid 1 KiB block.
+0x08B26EB8 reg:a0=struct:1024
+# 0x0895BD2C: a0 is the car's steering helper (same layout as 0x0893F088): `lw s1,8(a0)` is the car object (floats +0x530/+0x534/+0x590/+0x5E8/+0x5F0, bytes +0x5F8/+0x5F9/+0x512), `lw v0,0xC(a0)` the owner whose config block at +0x270 is read
+# (byte +0x10, half +0x48, floats +0x58+4k); a0 itself goes to 0x0895549C / 0x089491A0. The corpus (config/synth_corpus/0895BD2C.txt) fills the fields.
+0x0895BD2C reg:a0=struct:16 field:+0x8=ptr field:+0xC=ptr
+# 0x08A38D28: a0 is a rate-tracker object read and written through floats at +0x14/+0x18/+0x20/+0x2C/+0x30/+0x40, clock words +0x38/+0x3C/+0x48/+0x4C, 32 samples from +0x50 and an index at +0xD0 (`sw zero,0xD0(s0)`), so 0xD4 bytes; f12 (the limit) is a float argument.
+# The corpus (config/synth_corpus/08A38D28.txt) lays out the floats and clock words so the sampling and averaging paths run.
+0x08A38D28 reg:a0=struct:256
+# 0x08C2B7F0: a0 is a vector {+0 begin, +4 end, +8 capacity end} of 12-byte elements ({+0 handle, +4 word, +8 handle}, `addiu s0,s0,0xC`, `lw v0,8(a0)` against `lw s0,4(a0)`); a1 the insert position inside it, a2 the value element (`lw v0,0(a1)` in 0x08A6972C).
+# Only the hand-built corpus (config/synth_corpus/08C2B7F0.txt) lays the elements and the counter words their handles point to; the shape keeps a0 a valid block with its three pointers.
+0x08C2B7F0 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr
+# 0x08B1BD50: a0 = the gauge object. Evidence (asm): 0x08B344E0 / 0x08B3457C are tail stubs to the lwmutex imports 0x08C7A8B0 (Lock, a1 = 1, a2 = 0) / 0x08C7A898 (Unlock, a1 = 1) with a0 = the work area itself:
+# the HLE takes the lock only when the work area's first word (held count) is 0, so the object's word +0 and the sub-object's (a0 + 0x98, locked by 0x08B1B000) word +0x98 are 0 (else the original cannot lock).
+# lwc1/swc1 at a0+0x84,+0x88,+0x8C,+0x90 (value / pending floats); a0+0x28 stepped by 0x08B1BBEC (reads +0xC/+0x10); a0+0x78 by 0x08B1BC8C (reads +8); 0x08B1B0F4(a0+0x98) -> 0x08B1B000 reads +0x28/+0x2C
+# of the sub-object (a0+0xC0/+0xC4, a nonzero pair calls the time import 0x08B2E05C) and 0x08B1B0F4 reads +0x30/+0x34 (a0+0xC8/+0xCC: a count and its divisor). Highest word touched is a0+0xCC: 0xD0 bytes.
+0x08B1BD50 reg:a0=struct:208 field:+0x0=int:0..0 field:+0x98=int:0..0 field:+0xC0=int:0..0 field:+0xC4=int:0..0
+# 0x08B57420: a2 is a pointer to four floats (`lv.s S000..S003, 0x0..0xC(a0)` in 0x08B57E68, which gets a2 as its a0; case 11 also `lwc1 f0,0x0(a2)`): 0x10 bytes.
+0x08B57420 reg:a2=struct:16
+# 0x089C0F84: 0x08BFFAD0(0) answers the list head the word at 0x08D76D60 holds (lw v0,-0x57A0(v1)); each node's word +0x0 is the name read as a C string (lw a1,0x0(s1) -> 0x08B85EB8) and +0xC the next node (lw s1,0xC(s1)). One node named by the rodata string "HArray" (0x08CB0294).
+0x089C0F84 global:0x08D76D60=struct:16 field:+0x0=word:0x08CB0294 field:+0xC=word:0x0
+
+# 0x088ACBA0: a0 is a 0x400-byte record; lw v0,0x3D0(a0) and lw a2,0x3CC(a0) are element indexes (sll 5 + sll 3 = *0x28) into the table at
+# a0+0x284/0x294/0x29C (lwc1 f1,0x29C(v0)), so both stay small to keep the reads inside the record; a0+8 is the vector 0x08B4AC30 reads.
+0x088ACBA0 reg:a0=struct:1024 field:+0x3CC=int:0..3 field:+0x3D0=int:0..3
+
+# 0x08AD45F4: a0 = animation object. asm: `lbu s0,0x85(a0)` (record index) and `lbu v1,0x84(a0)` (flags), both bytes of the word at +0x84; record = a0 + 0x9C + (index << 4) with
+# `lw v0,0xC(s0)` (selector word, ==1 picks mode 2), `lwc1 f1,4(s0)` after the add (a step count read as int, cvt.s.w) and `lwc1 f0,0xC(s0)` (a float); the sv.q writes reach +0x7F, and the table word read at 0x08C907F8 + mode.
+# The word +0x84 stays in 0..0x203 so the index is 0..2 and the flags 0..3 reach every mode; the corpus (config/synth_corpus/08AD45F4.txt) lays the floats by hand.
+0x08AD45F4 reg:a0=struct:256 field:+0x84=int:0..0x203 field:+0x9C=int:0..1 field:+0xA0=int:0..20 field:+0xAC=int:0..1 field:+0xB0=int:0..20 field:+0xBC=int:0..1 field:+0xC0=int:0..20
+# 0x089E583C: a0 = animation holder. asm: flags word +0x150 (bit 3), float +0x164, halfwords +0x120/+0x122/+0x124/+0x126, int +0x158, float +0x140; record table: `lw v1,0x180(a0)` (index, *12) then `lw v1,0x168(a0+idx*12)` + a1*4; child pointer +0x190 with its index +0x19C, fallback child +0x15C.
+0x089E583C reg:a0=struct:432 field:+0x150=int:8..15 field:+0x158=int:0..8 field:+0x180=int:0..0 field:+0x168=ptr field:+0x190=ptr field:+0x19C=int:0..3 field:+0x15C=ptr
+# 0x088EFA1C: a0 = object (bytes +0xC8..+0xCB written, block copy to +0x24 of 0x92 bytes, state at +0xB6/+0xB7, word +0x20 (a pointer to the source object whose bytes +0x2C/+0x2D 0x088EF814 reads), vector pointer +0xCC read for +0 / +4 / +8 / +0xC); a2 = the 0x92-byte source block (or null).
+0x088EFA1C reg:a0=struct:256 field:+0xCC=ptr field:+0x20=ptr
+# 0x08885CEC (08884B98 first reads lw v0,0x48(a0): zero skips its virtual): lw a0,0x190(a0) / lw a0,0x194(s0) are owned objects released through vtable slot 0x2C (null here: beql/beqz skip them), lw a0,0x188 / 0x184 are
+# string texts (rep at text-0xC, refcount at text-4), lw s1,0x6C(s0) the shared counted object; sw v0,0x50(s0) with v0 = vtable 0x08CC1798 and jal 0x08AF86DC(a0+0x50).
+0x08885CEC reg:a0=struct:512 field:+0x48=int:0..0 field:+0x190=int:0..0 field:+0x194=int:0..0 field:+0x6C=int:0..0
+
+# 0x089E02C4: a1 is the object: lw v1,0(s0); lw v0,0x110(v1) / 0x114(v1) are virtual calls, so +0 holds a vtable whose slots 0x110/0x114 are real tiny
+# functions (0x08CB6BB8: slots 0x08A76DA8/0x08A76DB0); 0x089A8B68 reads +0xB0 (pointer) and +0xB4 (index << 6); sb to +0x118/0x150..0x152; a0+0x1E0.. floats.
+0x089E02C4 reg:a1=struct:512 field:+0x0=word:0x08CB6BB8 field:+0xB4=int:0..3
+# 0x0891E2A8: a2 is the 0x44-byte source: `lw t0,0x40(a2)` (0x0891E2C8) is the kind word (1 -> 0x0891E3E0, 2 -> 0x0891E4DC, else the default blend) and
+# lwc1 f0..f16 read the 16 floats at +0..+0x3C; a0 (destination, 0x20 bytes of swc1) and a1 (state, floats at +0x234/+0x238) are arena pointers left as generated.
+0x0891E2A8 reg:a2=struct:0x44 field:+0x40=int:0..3
+# 0x08C5C160: t3 is the stream state: `addiu a0,t3,0x6C` (0x08C5C168) and 0x08B64C80 reads the locale at +0x6C (the facet table behind it is
+# read at +0x11D of its word 0 chain, 0x08C5C254); a1 / a2 (the iterator pairs {streambuf, char}, 0x08C5C1A4..0x08C5C1B0) and the rest are left as generated. 0x6C + 4 -> 0x70.
+0x08C5C160 reg:t3=struct:0x70 field:+0x6C=ptr
+
+# 0x08915970: a0 is an owner whose word +8 is the base of 280-byte records (08955300: lw v1,8(a0); v0 = base + 0x70 + a2 * 280), so +8 is a pointer; the record is read at +0x4C (float),
+# +0x100 / +0x104 (floats), +0xE9 and +0x10C (bytes). a1 is the table row of 0x08CDD93C (sll 2) and a2 the record index: both come from the v1 case registers.
+0x08915970 reg:a0=struct:16 field:+0x8=ptr
+# 0x089C5148: 0x089A8B20(a0) returns [a0+0xB0] + [a0+0xB4]*64 + 0x10 (lw 0xB4/0xB0(a0); sll 6), the transform whose
+# floats at +0x0..+0x20 are then tested; a small +0xB4 index keeps that inside the arena.
+0x089C5148 reg:a0=struct:192 field:+0xB0=ptr field:+0xB4=int:0..2
+
+# 0x088BDEE0: a0 is the object whose words are all read as pointers: lw 0x0(a0) (088B1A0C reads [[a0+4]+0x2F8]),
+# lw 0x4/0x8(a0) (shared data / link data: lb 0x3, lw 0x4/0x0), lw 0x14 (tune: lbu 0xD/0xE, lwc1 0x98), lw 0x18 (point: lwc1 0x8/0xC/0x10),
+# lw 0x1C (the source for 088C50B8) and lw 0x24 (car: lbu 0x10/0xA5, lhu 0x48, lwc1 0x78).
+0x088BDEE0 reg:a0=struct:64 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x08901DB8 (b37): a0 is the owner whose word +0x98 points at the byte table read with lbu [[a0+0x98]+index] (088901E1C lw 0x98(a0), E30 lbu); the other registers are the node (a2), out_a (a3), out_b (t0) float blocks, and t1/t2/t3 index/level/lane.
+0x08901DB8 reg:a0=struct:256 field:+0x98=ptr
+# 0x08A6EB58: `lw s1,0(a1)` is the value object (nulled -> 0x08A5BB7C); `lw v0,0(s1); lw v1,0xC(v0); jalr v1` asks it through vtable slot 0xC for its text
+# (copy at sp+8). a0 (result holder) is only passed to 0x08A5BAD8 / stored by 0x08A6D2D4. a1 is a pointer to one cell.
+0x08A6EB58 reg:a1=struct:16 field:+0x0=ptr
+# 0x0881DD34: a1 is the source object: `lw v0,0x10(sp)` (a1) + 0x354 = the 30 entries of 8 bytes (088A5EE0 reads `lw v0,0(entry)` = a pointer whose byte +8 selects a record and whose pair at +0x38 + index * 0x180 is the entry's value). Only the first 21 entries fit the 1024-byte block; the rest are read from the arena that follows. a0 (the result handle) is overwritten by 0x08A98A70, a2 is the flag byte.
+0x0881DD34 reg:a1=struct:1024 field:+0x354=ptr field:+0x35C=ptr field:+0x364=ptr field:+0x36C=ptr field:+0x374=ptr field:+0x37C=ptr field:+0x384=ptr field:+0x38C=ptr field:+0x394=ptr field:+0x39C=ptr field:+0x3A4=ptr field:+0x3AC=ptr field:+0x3B4=ptr field:+0x3BC=ptr field:+0x3C4=ptr field:+0x3CC=ptr field:+0x3D4=ptr field:+0x3DC=ptr field:+0x3E4=ptr field:+0x3EC=ptr field:+0x3F4=ptr
+# 0x08ABAA00: a0 = object whose lock sits at +0x14 (lock offsets +0x0 waiter list, +0x4, +0x10 and +0x14 lists, +0x18 owner thread, +0x1C,
+# +0x20 count, +0x24: 08B34748 lock / 08B349C4 unlock): all zero = uncontended, taken by the current thread and released; the vtable word at
+# +0x0 is the real class vtable 0x08CD6018 (slot +0x28 = 0x08ABA630 called per zero flag); the pointer at +0x40 is a thread-like object
+# freed through 0x08B1B99C (an arena pointer faults in that free), so it stays 0.
+0x08ABAA00 reg:a0=struct:128 field:+0x0=word:0x08CD6018 field:+0x14=word:0 field:+0x18=word:0 field:+0x24=word:0 field:+0x28=word:0 field:+0x2C=word:0 field:+0x30=word:0 field:+0x34=word:0 field:+0x38=word:0 field:+0x40=word:0
+# 0x088BC0C4: a0 = path object whose vtable slot +0x1C returns the curve and whose curve slot +8 fills the query record; the vtable word is the real
+# vtable 0x08CB6C68 (slot +0x1C returns this, slot +8 = 0x08A76CF8 is a bare `jr ra`), so the curve is the object itself and every sample reads the
+# same stack words; only one reg: word per line, so a1 = mode, a2 = lane word and a3 = output vector keep their generated values.
+0x088BC0C4 reg:a0=struct:32 field:+0x0=word:0x08CB6C68
+# 0x088BEB4C: a0 = self. +0x14 inner object (floats at +0x27C/+0x288/+0x28C/+0xE4/+0xF0 read through it), +0x18 object whose lbu 0x98 gates, +0x1C the object whose vtable is called, +0x24 a record handed to 0x088BB5C4; s0=a0+4 -> +0xC/+0x10 are the object and index handed to 0x088DF13C.
+0x088BEB4C reg:a0=struct:64 field:+0xC=ptr field:+0x10=int:0..3 field:+0x14=ptr field:+0x18=ptr field:+0x1C=ptr field:+0x24=ptr
+# 0x088D63E8: a1 is a pointer to a cell holding the source record's address (088D6468 lw a2,0(s2) = [a1]; the 0x116-byte record is then read from a2
+# with lw/lhu at +0x0..+0x116), so the cell is a pointer. a0 is the holder that receives the new buffer (+0) and the static (+4).
+0x088D63E8 reg:a1=struct:16 field:+0x0=ptr
+# 0x088B4178: a0 = record: lw a0,0(s1) / lw a1,4(s1) buffer ptr + capacity (sltu s0,cap), +8 bit-vector ptr and +0xC bit length ((len+31)>>5)<<2 bytes; a1 = stream (cursor word +0 read by 0x088BA534), set by the corpus.
+0x088B4178 reg:a0=struct:32 field:+0x0=ptr field:+0x4=int:0..16 field:+0x8=ptr field:+0xC=int:0..160
+# 0x08B79074: a0 = FILE (lhu 0xC flags, lw 0x10 buffer start, 0x14 size, 0x24 write function, 0x1C cookie), a1 = request (lw 0x0 -> {data, len} entries, lw 0x8 byte count). The corpus lays out the entries, flags and a real `jr ra; li v0,1` writer.
+0x08B79074 reg:a0=struct:48 field:+0x0=ptr field:+0x4=int:0..64 field:+0x8=int:0..64 field:+0x10=ptr field:+0x14=int:0..64
+
+# 0x0881C89C: lw v0,0x0(a1) = record count (read before the call), lw a3,0x30(a1) = the record array (0x22 bytes each: lhu key, 0x20 flag bytes at +2).
+0x0881C89C reg:a1=struct:64 field:+0x0=int:1..3 field:+0x30=ptr
+
+# 0x08AEED10: `lw v1,0x500(s0)` (s0 = 0x08D41AD0) = the 32-byte record ring; `lw v1,0x504(s0)` = its length, which the original divides by (zero: `break 0,7`). No scene ever sets either, so the
+# ring word (0x08D41FD0) points at an arena slot of 8 records, and the length word (0x08D41FD4) is set to 8 by scene_pokes (host/synth_case.cpp, odd cases). Spec 2026-12-21-synth-blocking-imports-design.md (pilot).
+0x08AEED10 global:0x08D41FD0=struct:256

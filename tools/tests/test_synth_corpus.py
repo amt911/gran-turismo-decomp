@@ -8,13 +8,14 @@ GOOD = "08810010 12 3 reg:1=imm:0xFFFFFFFF word:0x80=live:1 block:3=77"
 
 
 def test_valid_recipe_accepts_all_value_kinds():
-    for line in (GOOD, "08810010 0 1", "08810010 5 1 reg:7=arena:0x40", "08810010 5 1 word:0x4=class:2"):
+    for line in (GOOD, "08810010 0 1", "08810010 5 1 reg:7=arena:0x40", "08810010 5 1 word:0x4=class:2",
+                 "08810010 5 1 reg:1=arena:0x10A word:0x80=arena:0x103"):  # unaligned arena values: byte/halfword pointers
         assert sc.valid_recipe(line), line
 
 
 @pytest.mark.parametrize("line", [
     "", "08810010 12", "8810010 12 3", "08810010 12 3 reg:8=imm:1", "08810010 12 3 word:0x3=imm:1", "08810010 12 3 bogus:1=imm:1",
-    "08810010 12 3 reg:1=imm:zz", "08810010 12 3 reg:1=arena:0x3", "0881001G 12 3", "08810010 x 3", "08810010 12 3 reg:1=imm:0x1FFFFFFFF",
+    "08810010 12 3 reg:1=imm:zz", "0881001G 12 3", "08810010 x 3", "08810010 12 3 reg:1=imm:0x1FFFFFFFF",
 ])
 def test_invalid_recipes_are_rejected(line):
     assert not sc.valid_recipe(line)
@@ -74,3 +75,53 @@ def test_the_generator_header_is_written_and_another_generator_is_skipped(tmp_pa
     (tmp_path / "08900020.txt").write_text("# layout 1\n# generator 2\n08900020 3 1\n")
     (tmp_path / "08900040.txt").write_text("# layout 1\n08900040 3 1\n")  # no generator line: v1
     assert sc.read_corpus(tmp_path) == ["08900000 3 1", "08900040 3 1"]
+
+
+def test_every_committed_corpus_line_is_valid():
+    """A line the reader rejects is dropped without a message by the host too (FINDINGS), so its case never runs."""
+    root = Path(__file__).resolve().parents[2] / "config" / "synth_corpus"
+    bad = [f"{path.name}: {line}" for path in sorted(root.glob("*.txt")) for line in path.read_text().splitlines()
+           if line.strip() and not line.startswith("#") and not sc.valid_recipe(line.strip())]
+    assert bad == []
+
+
+# ---- global: mutations (spec 2026-12-21-synth-small-gate-features-design.md B2)
+
+GLOBAL = "0883976C 3 7 global:0x08CF2980=live:2"
+
+
+def test_valid_recipe_accepts_global_mutations():
+    assert sc.valid_recipe(GLOBAL)
+    assert sc.valid_recipe("0883976C 3 7 reg:1=imm:5 global:0x08CF2980=imm:0 global:0x08CF2984=arena:0x40")
+    assert sc.valid_recipe("0883976C 3 7 " + " ".join(f"global:0x08CF29{0x80 + 4 * i:02X}=imm:1" for i in range(4)))
+
+
+@pytest.mark.parametrize("line", [
+    "0883976C 3 7 global:0x08CF2982=imm:1",                          # unaligned
+    "0883976C 3 7 global:0x08CF2980=imm:1 global:0x08CF2980=imm:2",  # the same address twice
+    "0883976C 3 7 " + " ".join(f"global:0x08CF29{0x80 + 4 * i:02X}=imm:1" for i in range(5)),  # a fifth global
+    "0883976C 3 7 global:0x08CF2980=oops:1",
+    "0883976C 3 7 global:0x1FFFFFFFF=imm:1",
+    "0883976C 3 7 global:0x08CF2980",
+])
+def test_invalid_global_mutations_are_rejected(line):
+    assert not sc.valid_recipe(line)
+
+
+def test_merge_keeps_two_recipes_that_differ_only_in_a_global():
+    other = "0883976C 3 7 global:0x08CF2980=live:3"
+    assert sc.merge([GLOBAL], [other, GLOBAL]) == [GLOBAL, other]
+
+
+def test_a_global_recipe_survives_the_corpus_round_trip(tmp_path):
+    sc.write_corpus(tmp_path, [GLOBAL, "0883976C 4 7"])
+    assert sc.read_corpus(tmp_path) == [GLOBAL, "0883976C 4 7"]
+
+
+def test_reply_mutation_is_valid_and_survives_a_merge(tmp_path):
+    line = "08810010 3 1 reply:0=imm:0x80010001 reply:1=imm:0"
+    assert sc.valid_recipe(line)
+    assert not sc.valid_recipe("08810010 3 1 reply:0=arena:4")  # a reply is an immediate
+    assert not sc.valid_recipe("08810010 3 1 reply:0=imm:0x1FFFFFFFF")
+    sc.write_corpus(tmp_path, sc.merge([], [line]))
+    assert sc.read_corpus(tmp_path) == [line]

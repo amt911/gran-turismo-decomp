@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <set>
 #include <string>
 
@@ -111,6 +112,7 @@ std::vector<ScenePoke> scene_pokes(std::uint32_t function, unsigned index) {
     if ((index & 1u) == 0u) return {};
     switch (function) {
     case 0x08945F6Cu: return {{0x08CF2F08u, 1u}};  // the flag func_0894CCB8 reads: set, so the body's mask-4 branch is taken
+    case 0x08AEED10u: return {{0x08D41FD4u, 8u}};  // the length of the record ring at 0x08D41AD0 + 0x500: zero makes the original `break` (div by zero)
     default: return {};
     }
 }
@@ -199,13 +201,13 @@ bool parse_value(const std::string &text, MutationValue &value) {
     else if (kind == "class") value.kind = ValueKind::Class;
     else return false;
     if (!parse_number(text.substr(colon + 1), value.number)) return false;
-    return value.kind != ValueKind::Arena || value.number % 4u == 0u;
+    return true;  // an arena value may be unaligned: a byte or halfword pointer into the arena
 }
 
 std::uint32_t resolve(const MutationValue &value, std::uint32_t function, const SynthLayout &layout) {
     switch (value.kind) {
     case ValueKind::Imm: return value.number;
-    case ValueKind::Arena: return layout.arena_base + (value.number % layout.arena_bytes & ~3u);
+    case ValueKind::Arena: return layout.arena_base + value.number % layout.arena_bytes;
     case ValueKind::Live:
         return layout.live_objects.empty() ? 0u : layout.live_objects[value.number % layout.live_objects.size()];
     case ValueKind::Class: {
@@ -228,12 +230,14 @@ std::string format_recipe(std::uint32_t function, const Recipe &recipe) {
         case MutationKind::Reg: std::snprintf(where, sizeof where, " reg:%u=", m.where); text += where + format_value(m.value); break;
         case MutationKind::Word: std::snprintf(where, sizeof where, " word:0x%X=", m.where); text += where + format_value(m.value); break;
         case MutationKind::Block: std::snprintf(where, sizeof where, " block:%u=%u", m.where, m.value.number); text += where; break;
+        case MutationKind::Global: std::snprintf(where, sizeof where, " global:0x%08X=", m.where); text += where + format_value(m.value); break;
+        case MutationKind::Reply: std::snprintf(where, sizeof where, " reply:%u=", m.where); text += where + format_value(m.value); break;
         }
     }
     return text;
 }
 
-bool parse_recipe(const std::string &line, std::uint32_t &function, Recipe &recipe) {
+bool parse_recipe(const std::string &line, std::uint32_t &function, Recipe &recipe, std::uint32_t globals_begin, std::uint32_t globals_end) {
     std::vector<std::string> fields;
     std::size_t at = 0u;
     while (at < line.size()) {
@@ -268,6 +272,21 @@ bool parse_recipe(const std::string &line, std::uint32_t &function, Recipe &reci
             m.kind = MutationKind::Block;
             m.value.kind = ValueKind::Imm;
             if (!parse_number(rhs, m.value.number)) return false;
+        } else if (kind == "global") {
+            m.kind = MutationKind::Global;
+            if (globals_begin >= globals_end || m.where % 4u != 0u || m.where < globals_begin ||
+                static_cast<std::uint64_t>(m.where) + 4u > globals_end || !parse_value(rhs, m.value))
+                return false;
+            std::size_t globals = 0u;
+            for (const Mutation &seen : result.mutations)
+                if (seen.kind == MutationKind::Global) {
+                    if (seen.where == m.where) return false;  // one address once per recipe
+                    ++globals;
+                }
+            if (globals >= 4u) return false;
+        } else if (kind == "reply") {
+            m.kind = MutationKind::Reply;
+            if (!parse_value(rhs, m.value) || m.value.kind != ValueKind::Imm) return false;
         } else {
             return false;
         }
@@ -289,6 +308,9 @@ SynthInputs make_recipe_case(std::uint32_t function, const Recipe &recipe, const
         case MutationKind::Word:
             if (m.where / 4u < inputs.arena.size()) inputs.arena[m.where / 4u] = resolve(m.value, function, layout);
             break;
+        case MutationKind::Reply:
+            inputs.replies[m.where] = m.value.number;
+            break;
         case MutationKind::Block: {
             Random random{static_cast<std::uint64_t>(m.value.number) * 0x2545F4914F6CDD1Dull ^ m.where};
             const std::uint32_t first = m.where * kBlockWords;
@@ -296,6 +318,9 @@ SynthInputs make_recipe_case(std::uint32_t function, const Recipe &recipe, const
                 if (!arena.is_table(i)) inputs.arena[i] = draw_word(arena, random);
             break;
         }
+        case MutationKind::Global:
+            inputs.pokes.push_back({m.where, resolve(m.value, function, layout)});
+            break;
         }
     }
     return inputs;
@@ -500,9 +525,26 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                     if (field.value != 0u && (field.value < kImageBegin || field.value >= kImageEnd)) {
                         fail("word outside the ELF image"); ok = false; break;
                     }
+                } else if (kind.rfind("self:+", 0) == 0) {  // a pointer to another offset of the same slot (the text a bytes: field wrote)
+                    field.kind = ShapeFieldKind::SelfPointer;
+                    if (!parse_u32(kind.substr(6), false, field.value)) { fail("bad self target"); ok = false; break; }
+                    if (field.value >= slot_size()) { fail("self target outside the struct"); ok = false; break; }
+                } else if (kind.rfind("bytes:", 0) == 0) {  // ASCII text for a `char *` the function reads (the environment table)
+                    field.kind = ShapeFieldKind::Bytes;
+                    std::string text = kind.substr(6);
+                    if (text.size() >= 2u && text.front() == '"' && text.back() == '"') text = text.substr(1, text.size() - 2u);
+                    if (text.empty() || text.size() > 64u) { fail("bytes text must be 1..64 characters"); ok = false; break; }
+                    for (const char c : text)
+                        if (c < 0x20 || c > 0x7E || c == '"') { fail("bytes text must be printable ASCII without quotes"); ok = false; break; }
+                    if (!ok) break;
+                    field.text = text;
                 } else { fail("bad field kind"); ok = false; break; }
-                if (field.offset % 4u != 0u) { fail("unaligned field"); ok = false; break; }
-                if (static_cast<std::uint64_t>(field.offset) + 4u > slot_size()) { fail("field outside the struct"); ok = false; break; }
+                if (field.kind == ShapeFieldKind::Bytes) {
+                    if (static_cast<std::uint64_t>(field.offset) + field.text.size() + 1u > slot_size()) { fail("field outside the struct"); ok = false; break; }
+                } else {
+                    if (field.offset % 4u != 0u) { fail("unaligned field"); ok = false; break; }
+                    if (static_cast<std::uint64_t>(field.offset) + 4u > slot_size()) { fail("field outside the struct"); ok = false; break; }
+                }
                 if (current < 0) shape.fields.push_back(field);
                 else shape.globals[static_cast<std::size_t>(current)].fields.push_back(field);
             } else { fail("unknown word"); ok = false; }
@@ -580,6 +622,12 @@ SynthInputs make_synth_case_v2(std::uint32_t function, unsigned index, std::uint
                         inputs.arena[word] = field.low + random.below(field.high - field.low + 1u);  // span <= 65536
                         break;
                     case ShapeFieldKind::Word: inputs.arena[word] = field.value; break;  // a real vtable, the same in every case
+                    case ShapeFieldKind::SelfPointer: inputs.arena[word] = base + field.value; break;
+                    case ShapeFieldKind::Bytes: {
+                        auto *target = reinterpret_cast<unsigned char *>(inputs.arena.data()) + (base - layout.arena_base) + field.offset;
+                        std::memcpy(target, field.text.c_str(), field.text.size() + 1u);  // little-endian host and guest
+                        break;
+                    }
                     }
                 }
             };

@@ -1643,19 +1643,23 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t gear = byte_u(rt, settings + 0x5F8u);
     if (call_set(rt, ctx, 0x0895BBB4u, {drive}) != 0u) gear = std::min(gear, 1u);
     const float axle_torque = psp_mul(torque, f(drive + gear * 4u + 0x58u));
-    float reaction[2] = {0.0f, 0.0f};
+    // The axles' reaction pair lives in the guest frame (+0xC front, +0x10 rear) as in the original: the drivetrain's axle byte
+    // indexes it unchecked, and a host array would be read outside its bounds for a byte above 1.
+    const auto reaction = [&](std::uint32_t axle) { return frame.at(0xCu) + axle * 4u; };
+    put_float(rt, reaction(0u), 0.0f);
+    put_float(rt, reaction(1u), 0.0f);
     for (std::uint32_t index = 0u; index < 4u; ++index) {
         const std::uint32_t axle = index >> 1;
-        const float before = reaction[axle];
-        reaction[axle] = before + f(wheel_of(index) + 0x9Cu);
+        const float before = f(reaction(axle));
+        put_float(rt, reaction(axle), before + f(wheel_of(index) + 0x9Cu));
     }
     if (byte_u(rt, drive + 4u) != 0u) {
         const std::uint32_t driven = byte_u(rt, drive + 2u);
         const std::uint32_t other = 1u - driven;
-        reaction[other] = psp_mul(reaction[other], psp_mul(f(drive + other * 4u + 0xA8u), f(drive + driven * 4u + 0xB0u)));
+        put_float(rt, reaction(other), psp_mul(f(reaction(other)), psp_mul(f(drive + other * 4u + 0xA8u), f(drive + driven * 4u + 0xB0u))));
     }
-    const float front = reaction[0];
-    const float rear = reaction[1];
+    const float front = f(reaction(0u));
+    const float rear = f(reaction(1u));
     float total = front + rear;
     const std::uint32_t layout = byte_u(rt, drive);
     float lock = 0.0f;
@@ -1874,7 +1878,7 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 put8(rt, settings + 0x5FAu, 0u);
                 locked_state = false;
             } else {
-                float slip = (reaction[1u - driven] - reaction[driven]) - axle_torque;
+                float slip = (f(reaction(1u - driven)) - f(reaction(driven))) - axle_torque;
                 if (slip < 0.0f) slip = -slip;
                 const float limit = lock_torque < 0.0f ? -lock_torque : lock_torque;
                 if (limit < slip) {
@@ -1900,7 +1904,7 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 mode = 1u;
                 flag_axle(1u - byte_u(rt, drive + 2u), 4u);
             } else {
-                total = reaction[byte_u(rt, drive + 2u)];
+                total = f(reaction(byte_u(rt, drive + 2u)));
                 mode = 0u;
             }
             lock = coupling;
@@ -2026,7 +2030,7 @@ void func_0895C394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const float old = f(spin_address);
             float step = 0.0f;
             if (!(inertia == 0.0f)) {
-                step = psp_mul(dt, (f(settings + 0x604u + axle * 4u) + reaction[axle]) / inertia);
+                step = psp_mul(dt, (f(settings + 0x604u + axle * 4u) + f(reaction(axle))) / inertia);
             }
             put_float(rt, spin_address, step + old);
             const std::uint32_t first = axle * 2u;

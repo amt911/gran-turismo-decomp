@@ -1,0 +1,6 @@
+# layout 1
+# 0x08997794 hand-built: a0 = an empty std::set<std::string> at 0x1000 (header node at +4: color 0, parent (root, +8) 0, left (+0xC) and right (+0x10) = the header itself, count (+0x14) 0). The generated words are garbage, which makes the insert (0x08BE9D90) walk garbage nodes.
+08997794 0 1 reg:0=arena:0x1000 word:0x1004=imm:0 word:0x1008=imm:0 word:0x100c=arena:0x1004 word:0x1010=arena:0x1004 word:0x1014=imm:0
+08997794 1 1 reg:0=arena:0x1000 word:0x1004=imm:0 word:0x1008=imm:0 word:0x100c=arena:0x1004 word:0x1010=arena:0x1004 word:0x1014=imm:0
+08997794 2 1 reg:0=arena:0x1000 word:0x1004=imm:0 word:0x1008=imm:0 word:0x100c=arena:0x1004 word:0x1010=arena:0x1004 word:0x1014=imm:0
+08997794 3 1 reg:0=arena:0x1000 word:0x1004=imm:0 word:0x1008=imm:0 word:0x100c=arena:0x1004 word:0x1010=arena:0x1004 word:0x1014=imm:0
