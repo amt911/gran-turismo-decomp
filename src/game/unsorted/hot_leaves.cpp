@@ -15,6 +15,26 @@
 
 namespace gt::game {
 namespace {
+// The values the original holds in s0, s1, ... while it calls (in that order), given back at the end of the block. A callee that saves those
+// registers leaves them on the stack, and some routine later reads that memory as a structure it never cleared.
+class HeldValues {
+public:
+    HeldValues(psprecomp::AllegrexContext &ctx, std::initializer_list<std::uint32_t> values) : ctx_(ctx) {
+        for (unsigned i = 0u; i < 8u; ++i) saved_[i] = ctx.gpr[16u + i];
+        unsigned reg = 16u;
+        for (const std::uint32_t value : values) ctx.gpr[reg++] = value;
+    }
+    ~HeldValues() {
+        for (unsigned i = 0u; i < 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
+    }
+    HeldValues(const HeldValues &) = delete;
+    HeldValues &operator=(const HeldValues &) = delete;
+
+private:
+    psprecomp::AllegrexContext &ctx_;
+    std::uint32_t saved_[8];
+};
+
 
 constexpr std::uint32_t kNestedLockCount = 0x08CF4C54u;  // the nesting depth of func_089B8980
 constexpr std::uint32_t kNestedLockMutex = 0x08CF4C2Cu;  // the lock it takes on the first entry
@@ -23620,14 +23640,18 @@ void func_08A56CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     {
         GuestFrame frame(ctx, 0x20u);
         std::uint32_t object = word(rt, self + 20u);
+        const HeldValues held(ctx, {object, self, holder, x});
         null_check(rt, ctx, object, 0x08CAF798u);
         if (gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 0x160u), {object}) != 0u) {
             const std::uint32_t source = word(rt, holder);
             target = word(rt, word(rt, self) + 136u);
+            ctx.gpr[16] = source;
+            ctx.gpr[18] = target;
             null_check(rt, ctx, source, 0x08CAF778u);
             first = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, source) + 0x4Cu), {source});
         } else {
             object = word(rt, self + 20u);
+            ctx.gpr[16] = object;
             null_check(rt, ctx, object, 0x08CAF798u);
             ctx.gpr[2] = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 0x164u), {object});
             if (ctx.gpr[2] == 0u) return;
@@ -24186,8 +24210,10 @@ void func_089DA468(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t part_of = word(rt, word(rt, self) + 0x1D0u);
     if (rt.memory().load8(self + 140u) != 0u) {
         const std::uint32_t count = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, self) + 0x1C8u), {self});
+        ctx.gpr[2] = count - i;
         ctx.fpr[0] = float_at(rt, call_guest(rt, ctx, part_of, {self, count - i - 1u}) + 16u);
     } else {
+        ctx.gpr[2] = part_of;  // an empty method hands its own address back
         ctx.fpr[0] = float_at(rt, call_guest(rt, ctx, part_of, {self, i}) + 12u);
     }
 }
@@ -39614,7 +39640,9 @@ void func_088A657C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t object = word(rt, self);
     {
         GuestFrame frame(ctx, 0x10u);
+        const HeldValues held(ctx, {ctx.gpr[16], self, object});
         const std::uint32_t created = call_guest(rt, ctx, 0x08B62344u, {792u});
+        ctx.gpr[16] = created;
         (void)call_guest(rt, ctx, 0x0892EFB4u, {created});
         rt.memory().store32(object + 1220u, created);
     }

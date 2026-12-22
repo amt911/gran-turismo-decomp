@@ -269,6 +269,7 @@ void func_088FC45C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[16] = b;
     ctx.gpr[5] = self;
     ctx.gpr[4] = p8;  // the delay slot of the jalr
+    ctx.gpr[2] = word(rt, self);  // the vtable: a slot that does nothing hands it back
     const std::uint32_t slot = slot_of(rt, self, 0x38u);
     ctx.gpr[3] = slot;
     (void)call_set(rt, ctx, slot, {p8, self});
