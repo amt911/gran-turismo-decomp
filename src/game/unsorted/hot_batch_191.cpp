@@ -2008,15 +2008,15 @@ void func_08B328E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[16] = s0;
 }
 // 0x08B3A710 (a0 = an object, a1 = a word): builds a 0x80-byte block, asking 0x08B3DFD0 for 1 entry of 0x40 bytes at sp + 0x30 into it, adds
-// the object and a1 through 0x08B36358, takes 0x08B3E06C's answer through 0x08B3E028 and returns that answer.
+// the object and a1 through 0x08B36358, releases the block with 0x08B3E06C and 0x08B3E028, and returns 0x08B36358's answer.
 void func_08B3A710(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4], value = ctx.gpr[5];
     GuestFrame frame(ctx, 0x80u);
     SavedRegisters saved(rt, ctx, frame, {{17u, 0x74u}, {16u, 0x70u}, {31u, 0x78u}});
     const u32 block = frame.at(0u);
     call_set(rt, ctx, 0x08B3DFD0u, {block, 1u, frame.at(0x30u), 0x40u});
-    call_set(rt, ctx, 0x08B36358u, {block, object, value});
-    const u32 answer = call_set(rt, ctx, 0x08B3E06Cu, {block});
+    const u32 answer = call_set(rt, ctx, 0x08B36358u, {block, object, value});
+    call_set(rt, ctx, 0x08B3E06Cu, {block});
     call_set(rt, ctx, 0x08B3E028u, {block});
     ctx.gpr[2] = answer;
 }
