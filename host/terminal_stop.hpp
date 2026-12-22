@@ -15,9 +15,10 @@ namespace gt {
 struct TerminalRoutine {
     std::uint32_t address{};
     std::string name;
+    unsigned arguments{};  // how many registers from a0 on it takes: the others hold what the call before it left there
 };
 
-// config/terminal_routines.txt: ADDRESS<TAB>name<TAB>evidence, `#` comments. A bad line throws std::runtime_error that
+// config/terminal_routines.txt: ADDRESS<TAB>name<TAB>arguments (0-8)<TAB>evidence, `#` comments. A bad line throws std::runtime_error that
 // names it: half a list would compare less than it says.
 std::vector<TerminalRoutine> parse_terminal_routines(std::string_view text);
 
@@ -26,8 +27,8 @@ struct TerminalInput {
     std::array<std::uint32_t, 32> gpr{};
 };
 
-// The first difference between the two runs' entries: the routine, a0-a3, t0-t3, sp, s0-s7, fp. Not v0/v1, the other temporaries
+// The first difference between the two runs' entries: the routine, its arguments (a0-a3, t0-t3, the first `arguments` of them), sp, s0-s7, fp. Not v0/v1, the other temporaries
 // (no routine reads them at entry) nor ra (a decompiled body's calls carry the harness's own).
-std::optional<std::string> terminal_difference(const TerminalInput &original, const TerminalInput &decompiled);
+std::optional<std::string> terminal_difference(const TerminalInput &original, const TerminalInput &decompiled, unsigned arguments);
 
 } // namespace gt

@@ -364,7 +364,11 @@ void install_unwind_stop(psprecomp::Runtime &runtime) {
 struct TerminalReached {
     TerminalInput input;
 };
-std::unordered_map<std::uint32_t, psprecomp::Runtime::RecompiledFunction> g_terminal;  // what each address ran before the hook
+struct TerminalHook {
+    psprecomp::Runtime::RecompiledFunction original;  // what the address ran before the hook
+    unsigned arguments{};
+};
+std::unordered_map<std::uint32_t, TerminalHook> g_terminal;
 
 bool terminal_here(std::uint32_t address) { return g_synthetic_call && g_in_case && g_terminal.contains(address); }
 
@@ -377,7 +381,7 @@ bool terminal_here(std::uint32_t address) { return g_synthetic_call && g_in_case
 
 void terminal_stop(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (terminal_here(ctx.pc)) reach_terminal(ctx);
-    g_terminal.at(ctx.pc)(rt, ctx);
+    g_terminal.at(ctx.pc).original(rt, ctx);
 }
 
 // GT_SYNTH_TERMINAL=off: no stop, so a function that ends in one of them is not comparable, as before. Called once the imports'
@@ -393,7 +397,7 @@ void install_terminal_stops(psprecomp::Runtime &runtime) {
     for (const TerminalRoutine &routine : routines) {
         const auto original = runtime.function_at(routine.address);
         if (original == nullptr) throw std::runtime_error("terminal routines: no function at " + psprecomp::hex32(routine.address));
-        g_terminal.emplace(routine.address, original);
+        g_terminal.emplace(routine.address, TerminalHook{original, routine.arguments});
         runtime.register_function(routine.address, &terminal_stop, "terminal-stop:" + routine.name);
     }
 }
@@ -996,7 +1000,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const bool unwound = original_unwound || decompiled_unwound;
     std::optional<std::string> terminal_mismatch;
     if (original_terminal && decompiled_terminal) {
-        terminal_mismatch = terminal_difference(*original_terminal, *decompiled_terminal);
+        terminal_mismatch = terminal_difference(*original_terminal, *decompiled_terminal, g_terminal.at(original_terminal->address).arguments);
     } else if (original_terminal) {
         terminal_mismatch = "the original ended in the terminal routine " + psprecomp::hex32(original_terminal->address) + ", the decompiled run did not";
     } else if (decompiled_terminal) {

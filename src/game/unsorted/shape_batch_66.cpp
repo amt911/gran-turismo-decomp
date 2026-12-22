@@ -30,53 +30,20 @@ using s32 = std::int32_t;
 // Walks a linked list of entries, copying a 0x40-byte table row into each; when an entry's count
 // is >= 0x16 and its bytes 0x13/0x14 match 0x58, refreshes those two bytes from the language string.
 void func_08805238(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const u32 language = call(rt, ctx, 0x08B49634u, {word(rt, 0x08D69524u)});
-    const u32 entry = call(rt, ctx, 0x08B35F60u, {language});
-    if (static_cast<s32>(entry) >= 2) {
-        u32 src = 0x08CDC5C8u;
-        u32 dst = 0x08CDC5B8u;
-        u32 node = word(rt, 0x08CDC5B4u);
-        while (node != 0u) {
-            call(rt, ctx, 0x08B7C830u, {node, word(rt, src), 0x40u});
-            const u32 count = call(rt, ctx, 0x08B35F60u, {node});
-            if (static_cast<s32>(count) >= 0x16) {
-                const s32 b13 = static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(node + 0x13u)));
-                if (b13 == 0x58) {
-                    const s32 b14 = static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(node + 0x14u)));
-                    if (b14 == b13) {
-                        rt.memory().store8(node + 0x13u, rt.memory().load8(entry));
-                        rt.memory().store8(node + 0x14u, rt.memory().load8(entry + 1u));
-                    }
-                }
-            }
-            src += 4u;
-            dst += 4u;
-            node = word(rt, dst);
-        }
-        return;
+    const gt::GuestFrame frame(ctx, 0x20u);
+    const u32 code = call(rt, ctx, 0x08B49634u, {word(rt, 0x08D69524u)});
+    const u32 length = call(rt, ctx, 0x08B35F60u, {code});
+    if (static_cast<s32>(length) < 2) return;
+    u32 source = 0x08CDC5C8u;
+    u32 next = 0x08CDC5B8u;
+    for (u32 text = word(rt, 0x08CDC5B4u); text != 0u; text = word(rt, next), next += 4u) {
+        call(rt, ctx, 0x08B7C830u, {text, word(rt, source), 0x40u});
+        source += 4u;
+        if (static_cast<s32>(call(rt, ctx, 0x08B35F60u, {text})) < 0x16) continue;
+        if (rt.memory().load8(text + 0x13u) != 0x58u || rt.memory().load8(text + 0x14u) != 0x58u) continue;
+        rt.memory().store8(text + 0x13u, rt.memory().load8(code));
+        rt.memory().store8(text + 0x14u, rt.memory().load8(code + 1u));
     }
-    u32 node = word(rt, 0x08CDC5B4u);
-    if (node == 0u) return;
-    u32 src = 0x08CDC5C8u;
-    u32 dst = 0x08CDC5B8u;
-    do {
-        call(rt, ctx, 0x08B7C830u, {node, word(rt, src), 0x40u});
-        const u32 count = call(rt, ctx, 0x08B35F60u, {node});
-        if (static_cast<s32>(count) >= 0x16) {
-            const s32 b13 = static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(node + 0x13u)));
-            if (b13 == 0x58) {
-                const s32 b14 = static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(node + 0x14u)));
-                if (b14 == b13) {
-                    rt.memory().store8(node + 0x13u, rt.memory().load8(entry));
-                    rt.memory().store8(node + 0x14u, rt.memory().load8(entry + 1u));
-                }
-            }
-        }
-        src += 4u;
-        dst += 4u;
-        node = word(rt, dst);
-    } while (node != 0u);
 }
 
 // Sets up an object's sub-block at +0x20, runs its virtual +0x30, then dispatches a list of
@@ -167,6 +134,6 @@ void func_08B31600(Runtime &rt, AllegrexContext &ctx) {
 
 
 #define SHAPE66(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_66::name, gt::ReturnKind::kind)
-SHAPE66(0x08805238u, func_08805238, Word);
+SHAPE66(0x08805238u, func_08805238, Void);
 SHAPE66(0x088A3988u, func_088A3988, Word);
 SHAPE66(0x08B31600u, func_08B31600, Word);

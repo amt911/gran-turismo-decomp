@@ -44,7 +44,9 @@ cannot see. This spec lists them all, designs the one cheap step (group A), and 
   not the function under test.
 - **In the harness** (`host/diff_harness.cpp`): a `TerminalReached` like `UnwindReached`, raised from a trampoline installed on the listed
   addresses in synthetic mode only. Outside a synthetic case the trampoline runs the original, so play and the route gates do not change.
-- **Compared:** the routine's address, a0-a3 and t0-t3, sp, s0-s7, fp, and RAM as in any case. The 64 KiB below the entry sp stay excluded.
+- **Compared:** the routine's address, a0-a3 and t0-t3, sp, s0-s7, fp, and RAM as in any case. Of a0-t3 only the registers the
+  routine takes (its prototype, a column of the list; added while building it: sceKernelExitGame takes none, and a0 held what the call before
+  it had left there). The 64 KiB below the entry sp stay excluded.
 - **Mismatches:** one run reaches a terminal routine and the other returns, or they reach different ones.
 - **Group B:** `break`-free endless loops. Both runs must hit the case's time bound with equal RAM at the bound; for 08B52A48 the bound is the
   stack limit, not time. If that needs more than a few lines, B goes to "accepted by reading": 36 bytes with one possible reading each.

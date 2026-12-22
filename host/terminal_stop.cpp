@@ -41,11 +41,13 @@ std::vector<TerminalRoutine> parse_terminal_routines(std::string_view text) {
         std::vector<std::string_view> fields;
         for (std::size_t tab; (tab = line.find('\t')) != std::string_view::npos; line = line.substr(tab + 1u)) fields.push_back(line.substr(0u, tab));
         fields.push_back(line);
-        if (fields.size() != 3u) bad_line(number, "not ADDRESS<TAB>name<TAB>evidence");
+        if (fields.size() != 4u) bad_line(number, "not ADDRESS<TAB>name<TAB>arguments<TAB>evidence");
 
         TerminalRoutine routine;
         if (!parse_address(fields[0], routine.address)) bad_line(number, "the address is not eight hexadecimal digits");
-        if (fields[1].empty() || fields[2].empty()) bad_line(number, "a routine needs its name and its evidence");
+        if (fields[1].empty() || fields[3].empty()) bad_line(number, "a routine needs its name and its evidence");
+        if (fields[2].size() != 1u || fields[2][0] < '0' || fields[2][0] > '8') bad_line(number, "the number of arguments is not 0 to 8");
+        routine.arguments = static_cast<unsigned>(fields[2][0] - '0');
         for (const TerminalRoutine &other : routines)
             if (other.address == routine.address) bad_line(number, "the address is on the list already");
         routine.name = fields[1];
@@ -54,13 +56,15 @@ std::vector<TerminalRoutine> parse_terminal_routines(std::string_view text) {
     return routines;
 }
 
-std::optional<std::string> terminal_difference(const TerminalInput &original, const TerminalInput &decompiled) {
+std::optional<std::string> terminal_difference(const TerminalInput &original, const TerminalInput &decompiled, unsigned arguments) {
     if (original.address != decompiled.address)
         return "terminal routine: original " + hex(original.address) + ", decompiled " + hex(decompiled.address);
-    for (const auto &[reg, name] : kCompared)
+    for (const auto &[reg, name] : kCompared) {
+        if (reg >= 4u && reg < 12u && reg - 4u >= arguments) continue;
         if (original.gpr[reg] != decompiled.gpr[reg])
             return std::string("at terminal routine ") + hex(original.address) + ", " + name + ": original " + hex(original.gpr[reg]) +
                    ", decompiled " + hex(decompiled.gpr[reg]);
+    }
     return std::nullopt;
 }
 
