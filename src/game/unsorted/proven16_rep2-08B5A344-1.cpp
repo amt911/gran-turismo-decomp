@@ -134,46 +134,47 @@ void func_08B5A344(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[16] = kState;
     rt.memory().store8(0x08D6E0F0u, 1u);  // the `sb` in the first jal's delay slot
     call_set(rt, ctx, 0x08C7A9B0u, {0u, 0x4000u});
-    call_set(rt, ctx, 0x08B36018u, {kState, 0u, 0x12F0u});
+    call_set(rt, ctx, 0x08B36018u, {ctx.gpr[16], 0u, 0x12F0u});
     const float density = float_at(rt, 0x08CB620Cu);
-    put(rt, kState + 0x70u, 0x20u);
-    put(rt, kState + 0xC0u, 4u);
-    put_float(rt, kState + 0x13Cu, density);
-    put(rt, kState + 0x78u, 2u);
-    put(rt, kState + 0xF8u, 1u);
-    put(rt, kState + 0xFCu, 0u);
-    put(rt, kState + 0x64u, 0u);
-    put_float(rt, kState + 0xC4u, density);
-    put(rt, kState + 0x138u, 0u);
-    put(rt, kState + 0x74u, 0u);
+    put(rt, ctx.gpr[16] + 0x70u, 0x20u);
+    put(rt, ctx.gpr[16] + 0xC0u, 4u);
+    put_float(rt, ctx.gpr[16] + 0x13Cu, density);
+    put(rt, ctx.gpr[16] + 0x78u, 2u);
+    put(rt, ctx.gpr[16] + 0xF8u, 1u);
+    put(rt, ctx.gpr[16] + 0xFCu, 0u);
+    put(rt, ctx.gpr[16] + 0x64u, 0u);
+    put_float(rt, ctx.gpr[16] + 0xC4u, density);
+    put(rt, ctx.gpr[16] + 0x138u, 0u);
+    put(rt, ctx.gpr[16] + 0x74u, 0u);
     for (u32 index = 0xC0u; index != 0xCCu; ++index) put(rt, kTable + (index - 0xC0u) * 4u, index << 24);
-    rt.memory().store8(kState + 0x25Du, static_cast<std::uint8_t>(-1));  // `addiu $v1, $zero, -1`
-    rt.memory().store8(kState + 0x255u, 1u);
-    put(rt, kState + 0x278u, 0u);
-    put(rt, kState + 0x27Cu, 0u);
-    put(rt, kState + 0x12E0u, 0u);
-    put(rt, kState + 0x12E4u, 0u);
+    ctx.gpr[16] = ctx.gpr[17] - 0x3200u;  // `addiu $s0, $s1, 0x900` (relocated) after the loop
+    rt.memory().store8(ctx.gpr[16] + 0x25Du, static_cast<std::uint8_t>(-1));  // `addiu $v1, $zero, -1`
+    rt.memory().store8(ctx.gpr[16] + 0x255u, 1u);
+    put(rt, ctx.gpr[16] + 0x278u, 0u);
+    put(rt, ctx.gpr[16] + 0x27Cu, 0u);
+    put(rt, ctx.gpr[16] + 0x12E0u, 0u);
+    put(rt, ctx.gpr[16] + 0x12E4u, 0u);
     call_set(rt, ctx, 0x08C7AC00u, {0u, 0x1E0u, 0x110u});
     call_set(rt, ctx, 0x08C7AC40u, {0x08C95980u, 0u, 0xFFFFFFFFu, 0u});
-    const u32 first_buffer = call_set(rt, ctx, 0x08C7AC30u);
-    put(rt, kState + 0x2Cu, first_buffer);
-    const u32 second_buffer = call_set(rt, ctx, 0x08C7AC50u);
-    put(rt, kState + 0x28u, second_buffer);
-    put(rt, kState + 0x4Cu, 1u);  // the next jal's delay slot
-    call_set(rt, ctx, 0x08C7AAB0u, {kState, 0x08CB5774u, 0x300u, 0u, 0u});
-    put(rt, kState + 0x20u, 0u);
-    put(rt, kState + 0x24u, 0u);  // the next jal's delay slot
-    call_set(rt, ctx, 0x08B84B5Cu, {0u, 0x08B5A330u, kState});
+    call_set(rt, ctx, 0x08C7AC30u);
+    put(rt, ctx.gpr[16] + 0x2Cu, ctx.gpr[2]);
+    call_set(rt, ctx, 0x08C7AC50u);
+    put(rt, ctx.gpr[16] + 0x28u, ctx.gpr[2]);
+    put(rt, ctx.gpr[16] + 0x4Cu, 1u);  // the next jal's delay slot
+    call_set(rt, ctx, 0x08C7AAB0u, {ctx.gpr[16], 0x08CB5774u, 0x300u, 0u, 0u});
+    put(rt, ctx.gpr[16] + 0x20u, 0u);
+    put(rt, ctx.gpr[16] + 0x24u, 0u);  // the next jal's delay slot
+    call_set(rt, ctx, 0x08B84B5Cu, {0u, 0x08B5A330u, ctx.gpr[16]});
     put(rt, frame.at(0u), 0x08B5A2F8u);
-    put(rt, frame.at(4u), kState);
+    put(rt, frame.at(4u), ctx.gpr[16]);
     put(rt, frame.at(8u), 0x08B5A314u);
-    put(rt, frame.at(0xCu), kState);
-    const u32 handle = call_set(rt, ctx, 0x08C7AC38u, {frame.at(0u)});
-    put(rt, kState + 0x30u, handle);
+    put(rt, frame.at(0xCu), ctx.gpr[16]);
+    call_set(rt, ctx, 0x08C7AC38u, {frame.at(0u)});
+    put(rt, ctx.gpr[16] + 0x30u, ctx.gpr[2]);
     call_set(rt, ctx, 0x08B56B70u, {0x08D6D0E0u});
-    s32 span = signed_of(word(rt, kState + 0x2Cu));
-    if (span < 0) span += 0x1FFF;  // `slti` + `movn`
-    call_set(rt, ctx, 0x08B59C90u, {0x08D6DE70u, word(rt, kState + 0x28u), static_cast<u32>(span >> 13) - 1u});
+    s32 span = signed_of(word(rt, ctx.gpr[16] + 0x2Cu));
+    if (span < 0) span += 0x1FFFu;  // `slti` + `movn`
+    call_set(rt, ctx, 0x08B59C90u, {0x08D6DE70u, word(rt, ctx.gpr[16] + 0x28u), static_cast<u32>(span >> 13) - 1u});
     // The epilogue reloads from the frame.
     ctx.gpr[31] = word(rt, frame.at(0x18u));
     ctx.gpr[17] = word(rt, frame.at(0x14u));

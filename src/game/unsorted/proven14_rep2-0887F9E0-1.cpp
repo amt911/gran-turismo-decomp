@@ -181,28 +181,35 @@ void destroy_with_vtable(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 
 // --- 0x0887F9E0: passes a float on to four members, the last one as a tail call ----------------------------------------------
 void func_0887F9E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float value = ctx.fpr[12];
-    const u32 member = self + 0x64u;
     {
         GuestFrame frame(ctx, 0x20u);
+        const u32 self = ctx.gpr[4];
+        const u32 member = self + 0x64u;
         put(rt, frame.at(0x10u), std::bit_cast<u32>(ctx.fpr[20]));
+        ctx.fpr[20] = ctx.fpr[12];
         put(rt, frame.at(4u), ctx.gpr[17]);
-        put(rt, frame.at(0u), ctx.gpr[16]);
-        put(rt, frame.at(8u), ctx.gpr[31]);
-        ctx.fpr[20] = value;  // the callees see f20, s0 and s1
         ctx.gpr[17] = member;
+        put(rt, frame.at(0u), ctx.gpr[16]);
         ctx.gpr[16] = self;
-        call_float(rt, ctx, 0x0887C5A4u, {member}, {value});
-        call_float(rt, ctx, 0x0886F82Cu, {word(rt, self + 0x74u) + 0x14u}, {value});
-        call_float(rt, ctx, 0x08885B50u, {word(rt, self + 0x74u) + 4u}, {value});
-        call_float(rt, ctx, 0x0886F86Cu, {word(rt, self + 0x74u) + 0x50u}, {value});
+        put(rt, frame.at(8u), ctx.gpr[31]);
+        ctx.gpr[4] = member;
+        call_float(rt, ctx, 0x0887C5A4u, {ctx.gpr[4]}, {ctx.fpr[12]});
+        ctx.fpr[12] = ctx.fpr[20];
+        ctx.gpr[4] = word(rt, ctx.gpr[16] + 0x74u) + 0x14u;
+        call_float(rt, ctx, 0x0886F82Cu, {ctx.gpr[4]}, {ctx.fpr[12]});
+        ctx.fpr[12] = ctx.fpr[20];
+        ctx.gpr[4] = word(rt, ctx.gpr[16] + 0x74u) + 4u;
+        call_float(rt, ctx, 0x08885B50u, {ctx.gpr[4]}, {ctx.fpr[12]});
+        ctx.fpr[12] = ctx.fpr[20];
+        ctx.gpr[4] = word(rt, ctx.gpr[16] + 0x74u) + 0x50u;
+        call_float(rt, ctx, 0x0886F86Cu, {ctx.gpr[4]}, {ctx.fpr[12]});
+        ctx.gpr[4] = ctx.gpr[17];
         ctx.gpr[31] = word(rt, frame.at(8u));
         ctx.gpr[17] = word(rt, frame.at(4u));
         ctx.gpr[16] = word(rt, frame.at(0u));
         ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x10u)));
     }
-    tail_call(ctx, 0x0887C5A4u, {member});  // f12 is whatever the last callee left
+    tail_call(ctx, 0x0887C5A4u, {ctx.gpr[4]});  // f12 is whatever the last callee left
 }
 
 // --- 0x088A24D0: swaps the placeholders of two slots through a table at +0xC -------------------------------------------------

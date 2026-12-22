@@ -224,34 +224,38 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // stores its answer at +0x1C and the byte 1 at +0x20. v0 = the object.
 // s0-s2 and ra live in the frame as in the original: the object or the record may overlap those slots.
 void func_088D3D10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
     GuestFrame frame(ctx, 0x10u);
     put(rt, frame.at(0x8u), ctx.gpr[18]);
+    ctx.gpr[18] = ctx.gpr[5];  // s2 = the record
     put(rt, frame.at(0xCu), ctx.gpr[31]);
     put(rt, frame.at(0x4u), ctx.gpr[17]);
+    ctx.gpr[17] = ctx.gpr[4];  // s1 = the object
     put(rt, frame.at(0x0u), ctx.gpr[16]);
-    ctx.gpr[18] = record;
-    ctx.gpr[17] = object;
-    call_set(rt, ctx, 0x088D2F9Cu, {object, record});
+    call_set(rt, ctx, 0x088D2F9Cu, {ctx.gpr[4], ctx.gpr[5]});
 
-    const u32 answer = call_set(rt, ctx, 0x088DA4B0u, {word(rt, record)});
+    ctx.gpr[4] = word(rt, ctx.gpr[18]);
+    call_with_floats(rt, ctx, 0x088DA4B0u, {ctx.gpr[4]}, {});
+    const u32 answer = ctx.gpr[2];
     ctx.gpr[16] = answer;
     ctx.gpr[4] = answer;
     if (answer != 0u) {
         const float value = call_with_floats(rt, ctx, 0x088FDD68u, {answer}, {});
-        put_float(rt, object + 0x18u, value);
+        put_float(rt, ctx.gpr[17] + 0x18u, value);
         ctx.fpr[12] = value;
         ctx.fpr[13] = 0.0f;
-        const u32 holder = word(rt, record);
-        ctx.gpr[2] = holder;
-        call_with_floats(rt, ctx, 0x088D390Cu, {word(rt, holder + 0x61Cu), object, object + 0xCu, 6u}, {value, 0.0f});
-        const u32 stored = call_set(rt, ctx, 0x088FD9D0u, {answer});
+        ctx.gpr[2] = word(rt, ctx.gpr[18]);
+        ctx.gpr[5] = ctx.gpr[17];
+        ctx.gpr[6] = ctx.gpr[17] + 0xCu;
+        ctx.gpr[4] = word(rt, ctx.gpr[2] + 0x61Cu);
+        ctx.gpr[7] = 6u;
+        call_with_floats(rt, ctx, 0x088D390Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {value, 0.0f});
+        ctx.gpr[4] = ctx.gpr[16];
+        call_with_floats(rt, ctx, 0x088FD9D0u, {ctx.gpr[4]}, {});
         ctx.gpr[3] = 1u;
-        put_byte(rt, object + 0x20u, 1u);
-        put(rt, object + 0x1Cu, stored);
+        put_byte(rt, ctx.gpr[17] + 0x20u, 1u);
+        put(rt, ctx.gpr[17] + 0x1Cu, ctx.gpr[2]);
     }
-    ctx.gpr[2] = object;
+    ctx.gpr[2] = ctx.gpr[17];
     ctx.gpr[31] = word(rt, frame.at(0xCu));
     ctx.gpr[18] = word(rt, frame.at(0x8u));
     ctx.gpr[17] = word(rt, frame.at(0x4u));

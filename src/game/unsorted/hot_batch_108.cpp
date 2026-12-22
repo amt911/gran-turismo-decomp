@@ -196,9 +196,10 @@ void func_088BBDB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t s = word(rt, self + 0x24u);
     const std::uint32_t f = frame.at(0u);
     (void)call_set(rt, ctx, 0x088C50B8u, {f, word(rt, self + 0x1Cu), byte_u(rt, s + 0x10u)});
-    std::uint32_t choice = byte_u(rt, s + 0x11u);
-    if (word(rt, f) == choice) choice = 0u;
-    const std::uint32_t result = call_set(rt, ctx, 0x088C5324u, {f, choice});
+    ctx.gpr[5] = byte_u(rt, s + 0x11u);
+    ctx.gpr[2] = word(rt, f) ^ ctx.gpr[5];
+    if (ctx.gpr[2] == 0u) ctx.gpr[5] = 0u;
+    const std::uint32_t result = call_set(rt, ctx, 0x088C5324u, {f, ctx.gpr[5]});
     (void)call_set(rt, ctx, 0x088C50C4u, {f, result});
 }
 

@@ -1832,19 +1832,32 @@ void func_08B3F7CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 // Under the lock at a0 + 0x12C: 0x08B3F2B8(a0 + 0x8DC) and, when it answers non-zero, 0x08B3E7FC(a1, its answer); then unlock
 // 0x08B3457C. v0 = 1 when the second call ran, else 0.
 void func_08B4043C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 lock = self + 0x12Cu;
-    call_set(rt, ctx, 0x08B344E0u, {lock, argument});
-    const u32 found = call_set(rt, ctx, 0x08B3F2B8u, {self + 0x8DCu});
-    u32 ran = 0u;
-    if (found != 0u) {
-        ran = 1u;
-        call_set(rt, ctx, 0x08B3E7FCu, {argument, found});
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    const std::uint32_t s2 = G[18];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        G[18] = G[4] + 0x12Cu;
+        G[16] = G[4];
+        G[4] = G[18];
+        G[17] = G[5];
+        call_here(rt, ctx, 0x08B344E0u);
+        G[4] = G[16] + 0x8DCu;
+        call_here(rt, ctx, 0x08B3F2B8u);
+        G[5] = G[2];
+        G[4] = G[17];
+        G[16] = 0u;
+        if (G[2] != 0u) {
+            G[16] = 1u;
+            call_here(rt, ctx, 0x08B3E7FCu);
+        }
+        G[4] = G[18];
+        call_here(rt, ctx, 0x08B3457Cu);
+        G[2] = G[16];
     }
-    call_set(rt, ctx, 0x08B3457Cu, {lock});
-    ctx.gpr[2] = ran;
+    G[16] = s0;
+    G[17] = s1;
+    G[18] = s2;
 }
 // Resets the object at a0: words +4, +8, +0x18, +0x1C, +0x20, +0x24, +0x38 and +0x40/+0x44 cleared, byte +0x3C cleared,
 // +0x28 = a1; 0x08B1FDA4(self + 0xC) in between. v0 = 1.

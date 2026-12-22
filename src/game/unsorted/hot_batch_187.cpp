@@ -1428,19 +1428,21 @@ void func_08B1F6D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B22414(a0 = self): stores the vtable 0x08CD9538 at [self], calls 0x08B2235C(the word at self+0x30) when it is set, then calls
 // 0x08C4FB20(self + 0x40) and 0x08B28DC4(self + 4); a1 = self on the way. Tail-calls 0x08B64654 with a0 = self.
 void func_08B22414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
     {
         GuestFrame frame(ctx, 0x10u);
         SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 child = word(rt, self + 0x30u);
-        put(rt, self, 0x08CD9538u);
         ctx.gpr[2] = 0x08CD9538u;
-        ctx.gpr[3] = child;
-        ctx.gpr[5] = self;
-        if (child != 0u) call_set(rt, ctx, 0x08B2235Cu, {child, self});
-        call_set(rt, ctx, 0x08C4FB20u, {self + 0x40u});
-        call_set(rt, ctx, 0x08B28DC4u, {self + 4u});
-        ctx.gpr[4] = self;
+        ctx.gpr[16] = ctx.gpr[4];
+        ctx.gpr[5] = ctx.gpr[16];
+        ctx.gpr[3] = word(rt, ctx.gpr[4] + 0x30u);
+        put(rt, ctx.gpr[16], ctx.gpr[2]);
+        ctx.gpr[4] = ctx.gpr[3];
+        if (ctx.gpr[3] != 0u) call_here(rt, ctx, 0x08B2235Cu);
+        ctx.gpr[4] = ctx.gpr[16] + 0x40u;
+        call_here(rt, ctx, 0x08C4FB20u);
+        ctx.gpr[4] = ctx.gpr[16] + 4u;
+        call_here(rt, ctx, 0x08B28DC4u);
+        ctx.gpr[4] = ctx.gpr[16];
     }
     jump(ctx, 0x08B64654u);
 }

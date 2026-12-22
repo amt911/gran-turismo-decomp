@@ -1430,28 +1430,52 @@ void func_08A4DDB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // caller, a2 = a2 of the caller), clear calls 0x08B35F60 and then 0x08A4E084 with its result as a2. Last 0x08A4E6F4 runs on the
 // object with a2 = the inverted flag and a1 = 0, then 0x08A4DF28 on the frame; v0 = the first call's result.
 void func_08A4E634(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 extra = ctx.gpr[6];
-    const u32 flagByte = ctx.gpr[7] & 0xFFu;
-    const u32 inverted = flagByte ^ 1u;
-    const u32 scratch = frame.at(0u);
-    call_set(rt, ctx, 0x08A4DEC8u, {scratch, self, inverted, flagByte});
-    const u32 wide = word(rt, self + 0x58u) & 0x1000u;
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = wide;
-    put(rt, self + 0x70u, 0xFFFFFFFFu);
-    u32 result;
-    if (wide != 0u) {
-        result = call_set(rt, ctx, 0x08B36358u, {scratch, source, extra});
-    } else {
-        const u32 converted = call_set(rt, ctx, 0x08B35F60u, {source, source, extra});
-        result = call_set(rt, ctx, 0x08A4E084u, {scratch, source, converted});
+    const std::uint32_t s0 = G[16];
+    const std::uint32_t s1 = G[17];
+    const std::uint32_t s2 = G[18];
+    const std::uint32_t s3 = G[19];
+    {
+        GuestFrame frame(ctx, 0x50u);
+        G[7] &= 0xFFu;
+        G[19] = G[7] ^ 1u;
+        G[17] = G[4];
+        G[4] = frame.at(0u);
+        G[18] = G[5];
+        G[5] = G[17];
+        G[16] = G[6];
+        G[6] = G[19];
+        call_here(rt, ctx, 0x08A4DEC8u);
+        G[2] = 0xFFFFFFFFu;
+        G[3] = word(rt, G[17] + 0x58u);
+        G[5] = G[18];
+        G[6] = G[16];
+        G[3] &= 0x1000u;
+        G[4] = frame.at(0u);
+        put(rt, G[17] + 0x70u, G[2]);
+        if (G[3] != 0u) {
+            call_here(rt, ctx, 0x08B36358u);
+            G[16] = G[2];
+        } else {
+            G[4] = G[18];
+            call_here(rt, ctx, 0x08B35F60u);
+            G[6] = G[2];
+            G[4] = frame.at(0u);
+            G[5] = G[18];
+            call_here(rt, ctx, 0x08A4E084u);
+            G[16] = G[2];
+        }
+        G[6] = G[19];
+        G[4] = G[17];
+        G[5] = 0u;
+        call_here(rt, ctx, 0x08A4E6F4u);
+        G[4] = frame.at(0u);
+        call_here(rt, ctx, 0x08A4DF28u);
+        G[2] = G[16];
     }
-    call_set(rt, ctx, 0x08A4E6F4u, {self, 0u, inverted});
-    call_set(rt, ctx, 0x08A4DF28u, {scratch});
-    ctx.gpr[2] = result;
+    G[16] = s0;
+    G[17] = s1;
+    G[18] = s2;
+    G[19] = s3;
 }
 // Sets the byte at self+0x5C to 1, then tears down the parts of the object: 0x08B28C74 on self+0x30, 0x08B2E224 and 0x08B2E28C
 // on the word at +0x2C, and 0x08B35254 on each nonzero word at +0x28, +0xC and +0x10. 0x08B344E0 runs on the 0x08CF6D34 string,

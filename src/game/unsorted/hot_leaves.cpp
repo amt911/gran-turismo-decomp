@@ -11028,14 +11028,13 @@ void func_08A00574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_0892632C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t x = ctx.gpr[5];
-    const std::uint32_t child = word(rt, self + 0x4u);
-    if (child != 0u) {
+    ctx.gpr[2] = word(rt, self + 0x4u);
+    if (ctx.gpr[2] != 0u) {
         GuestFrame frame(ctx, 0x10u);
-        (void)call_guest(rt, ctx, 0x0892632Cu, {child, x});
+        (void)call_guest(rt, ctx, 0x0892632Cu, {ctx.gpr[2], x});
     }
-    const std::uint32_t vtable = word(rt, self);
-    ctx.gpr[2] = vtable;
-    tail_call(ctx, word(rt, vtable + 0x10u), {self, x});
+    ctx.gpr[2] = word(rt, self);
+    tail_call(ctx, word(rt, ctx.gpr[2] + 0x10u), {self, x});
 }
 
 // func_088F5B6C(this, x): +0x18 = x, +0x1C = func_08AF6EA8(x, the table at 0x08CA0C3C) (-1 without x).
