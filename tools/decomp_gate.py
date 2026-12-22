@@ -53,8 +53,9 @@ ROUTES = {
 }
 # Synthetic cases (docs/superpowers/specs/2026-10-25-synthetic-cases-design.md): one short route sets the scene, then
 # gt_native runs SYNTH_CASES generated cases of every installed function and ends ("Synthetic cases done"). The wall
-# clock is only a cap: the route takes ~100 s, all 7368 functions' cases a few minutes more.
-SYNTH_EXTRA = 1200  # the synthetic phase after the route's own length (all installed functions, a few minutes)
+# clock is only a cap: the route takes ~100 s; all 35,987 functions' cases take ~1,800 s with 6 workers and ~1,000 s with 10
+# (GT_SYNTH_JOBS; desktop, 2026-12-22). A hold of the CPU lock ends at 1,800 s whatever this says.
+SYNTH_EXTRA = 1500  # the synthetic phase after the route's own length (all installed functions)
 
 
 def synth_routes(route: str | None) -> tuple[tuple[str, int], ...]:

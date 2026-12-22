@@ -116,6 +116,22 @@ def test_a_fixed_frame_body_for_an_alloca_original_is_an_error():
     assert "GuestVarFrame" in problems[0][1]
 
 
+def test_a_second_frame_of_run_time_size_is_the_alloca_and_one_of_fixed_size_is_not():
+    # 14 of the 17 bodies the audit used to report were right: they open a second GuestFrame for the block. The noise hid a wrong one,
+    # func_08C5C4B4, which kept its array under a stack pointer it had not moved (2026-12-22).
+    words = {0x08804028: ALLOCA_ORIGINAL}
+
+    def reported(block: str) -> list[int]:
+        source = multiline("GuestFrame frame(ctx, 0x30u);", block)
+        return [a for a, _ in frame_audit.alloca_problems(frame_audit.declared_bodies(source), words.get)]
+
+    assert reported("GuestFrame list(ctx, ((count << 2) + 0x1Eu) & ~0xFu);") == []
+    assert reported("GuestFrame list(ctx, scratch_bytes(word(rt, 0x08D4069Cu)));") == []
+    assert reported("std::optional<GuestFrame> padding; padding.emplace(ctx, (size + 0x1Eu) & ~15u);") == []
+    assert reported("GuestFrame text(ctx, 0x290u);") == [0x08804028]
+    assert reported("const u32 array = frame.at(0u) - (((count << 2) + 0x1Eu) & ~0xFu);") == [0x08804028]
+
+
 def test_a_matching_var_frame_is_clean_and_a_wrong_add_or_bits_or_count_is_reported():
     words = {0x08804028: ALLOCA_ORIGINAL}
 
