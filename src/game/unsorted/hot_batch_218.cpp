@@ -1360,7 +1360,7 @@ void func_08B0A83C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 kind = ctx.gpr[5];
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    ctx.gpr[18] = 0x70000u;
+    ctx.gpr[18] = 0x08D40000u;
     ctx.gpr[17] = kind;
     ctx.gpr[16] = self;
     call_set(rt, ctx, 0x08B344E0u, {0x08D473E8u});

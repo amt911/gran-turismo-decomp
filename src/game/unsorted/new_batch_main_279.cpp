@@ -149,7 +149,7 @@ void func_0899FAB0(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A36C3Cu, {cursor});
     const u32 head = word(rt, sp + 8u);
     if (head == 0u) {
-        ctx.gpr[5] = 0x4A0000u;  // the high half the `lui a1, 0x4A` in the branch delay left in a1
+        ctx.gpr[5] = 0x08CA0000u;  // the high half the `lui a1, 0x4A` in the branch delay left in a1
         call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA4A0Cu});
     }
     call_set(rt, ctx, 0x08A34DA8u, {head, 0x08CA4A14u});

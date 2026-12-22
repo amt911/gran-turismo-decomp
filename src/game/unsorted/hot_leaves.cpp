@@ -20503,12 +20503,12 @@ void func_089B82F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store8(self + 344u, 0u);
 }
 
-// func_089931C0(this): deleting destructor — vtables 0x08CC4098 / 0x08CC42F0, references +0x130 and +0x12C
+// func_089931C0(this): deleting destructor — vtables 0x08CCC098 / 0x08CCC2F0, references +0x130 and +0x12C
 // released, base func_08A0DD40, 320 bytes freed.
 void func_089931C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
-    rt.memory().store32(self, 0x08CC4098u);
-    rt.memory().store32(self + 56u, 0x08CC42F0u);
+    rt.memory().store32(self, 0x08CCC098u);
+    rt.memory().store32(self + 56u, 0x08CCC2F0u);
     {
         GuestFrame frame(ctx, 0x10u);
         if (const std::uint32_t a = word(rt, self + 304u); a != 0u) (void)call_guest(rt, ctx, kReleaseRef, {a});
