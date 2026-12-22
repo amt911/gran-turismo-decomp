@@ -68,7 +68,9 @@ cannot see. This spec lists them all, designs the one cheap step (group A), and 
 3. **D and E:** exceptions and setjmp only make sense while there is a guest stack. *Recommended: do not build stage 3; replace these 13
    functions by the host compiler's own exceptions and setjmp in the no-emulation phase, and count them as "platform" until then.*
 4. **C:** same machinery as D, so the same answer. *Recommended: with D and E.*
-5. **G:** one more look at the operand order against the VFPU manual, then park.
+5. **G:** eight versions were tried on 2026-12-20, the last ones through the same vector routines as the original. The bit that differs is
+   the payload of a NaN made from random matrices, and the host compiler picks it. *Recommended: park with F; both go away once the function is
+   plain C++ on floats and the reference is no longer the recompiled code.*
 6. **H:** take it out of the count. It is part of another function; the total becomes one lower.
 
 With the recommended answers, what stays outside is 15 runtime functions (C, D and E: exceptions and setjmp, 7,068 bytes), the two constructors
