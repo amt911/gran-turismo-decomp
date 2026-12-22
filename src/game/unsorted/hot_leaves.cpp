@@ -39499,17 +39499,16 @@ void func_08B1B900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, 0x08B2E7DCu, {frame.at(0u), ctx.gpr[4], ctx.gpr[5], ctx.gpr[7]});
 }
 
-// func_08ABBFD8(holder, x): func_08ABC000(the object *holder, holder, x) (tail call), or the virtual +0x50 of the object (object, holder, x);
-// func_08ABC000(holder, x, x) for a null holder.
+// func_08ABBFD8(holder, x): the virtual +0x50 of the object *holder (object, holder, x) (tail call). A null holder, or a null object
+// (v0 = 0), only returns: the original branches to its own `jr ra` at 0x08ABC000.
 void func_08ABBFD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = ctx.gpr[4], x = ctx.gpr[5];
     if (holder == 0u) {
-        tail_call(ctx, 0x08ABC000u, {holder, x, x});
         return;
     }
     const std::uint32_t object = word(rt, holder);
     if (object == 0u) {
-        tail_call(ctx, 0x08ABC000u, {0u, holder, x});
+        ctx.gpr[2] = 0u;
         return;
     }
     tail_call(ctx, method_of(rt, object, 80u), {object, holder, x});
