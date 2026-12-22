@@ -696,188 +696,188 @@ void func_08BD343C(Runtime &rt, AllegrexContext &ctx) {
 
 // Calls 08BE9B60 on the global object at 08D76A34 with the word at a0+8.
 void func_0896BA28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76A34u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76A34u, argument});
 }
 // func_0896BA28 with other constants:
 void func_089751AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76A68u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76A68u, argument});
 }
 void func_089751BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76A80u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76A80u, argument});
 }
 void func_0897D65C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76AA0u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76AA0u, argument});
 }
 void func_0897FC38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76AC4u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76AC4u, argument});
 }
 void func_089842C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76AECu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76AECu, argument});
 }
 void func_0898AA7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76B14u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76B14u, argument});
 }
 void func_0898FF78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76B3Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76B3Cu, argument});
 }
 void func_089941E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76B64u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76B64u, argument});
 }
 void func_089959C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76B8Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76B8Cu, argument});
 }
 void func_089978B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76BB4u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76BB4u, argument});
 }
 void func_0899A784(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76BDCu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76BDCu, argument});
 }
 void func_0899B170(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76C04u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76C04u, argument});
 }
 void func_0899E198(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76C2Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76C2Cu, argument});
 }
 void func_089A1564(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76C78u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76C78u, argument});
 }
 void func_089A1574(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76C60u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76C60u, argument});
 }
 void func_089A4C08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76C9Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76C9Cu, argument});
 }
 void func_089B3A08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76CC4u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76CC4u, argument});
 }
 void func_089B72E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76CECu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76CECu, argument});
 }
 void func_089B9C6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76D14u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76D14u, argument});
 }
 void func_089BCC48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76D3Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76D3Cu, argument});
 }
 void func_089C062C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76D64u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76D64u, argument});
 }
 void func_089C2C98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76D8Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76D8Cu, argument});
 }
 void func_089CB0B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76DB4u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76DB4u, argument});
 }
 void func_089D0348(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76DDCu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76DDCu, argument});
 }
 void func_089D7D04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76E04u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76E04u, argument});
 }
 void func_089D8EA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76E2Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76E2Cu, argument});
 }
 void func_089DB73C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76E54u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76E54u, argument});
 }
 void func_089E2ED4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76E7Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76E7Cu, argument});
 }
 void func_089E6748(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76EA4u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76EA4u, argument});
 }
 void func_089EF1E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76ECCu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76ECCu, argument});
 }
 void func_089F4630(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76EF4u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76EF4u, argument});
 }
 void func_089F6EE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76F1Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76F1Cu, argument});
 }
 void func_089F89C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76F50u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76F50u, argument});
 }
 void func_089F89D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76F68u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76F68u, argument});
 }
 void func_089F9E44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08CF5B2Cu + 0x8u);
     gt::tail_call(ctx, 0x08C0DD50u, {0x08CF5B2Cu, argument});
 }
 void func_089FD3E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76F8Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76F8Cu, argument});
 }
 void func_089FEC08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76FB4u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76FB4u, argument});
 }
 void func_089FFF5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D76FDCu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D76FDCu, argument});
 }
 void func_08A027B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D77004u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D77004u, argument});
 }
 void func_08A05BD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D77038u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D77038u, argument});
 }
 void func_08A05BE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D77050u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D77050u, argument});
 }
 void func_08A08EE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D77074u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D77074u, argument});
 }
 void func_08A0E040(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D7709Cu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D7709Cu, argument});
 }
 void func_08A10144(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D770C4u + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D770C4u, argument});
 }
 void func_08A19ED4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = word(rt, ctx.gpr[4] + 0x8u);
+    const u32 argument = word(rt, 0x08D770ECu + 0x8u);
     gt::tail_call(ctx, 0x08BE9B60u, {0x08D770ECu, argument});
 }
 

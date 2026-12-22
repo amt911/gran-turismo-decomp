@@ -1253,7 +1253,7 @@ void func_089FC944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         G[2] = 1u;
         G[3] = G[5];
         if (G[4] == 1u) {
-            G[16] = 0x08CA0000u;
+            G[16] = 0x08CB0000u;
             G[4] = 0x08CF5B74u;
             G[7] = 0x089FC8D0u;
             G[8] = 0x089FD2B4u;

@@ -262,7 +262,7 @@ void func_08B54288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // func_08B54288 with other constants:
 void func_08B54264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    gt::vfpu::load_column(rt, ctx, 0u, 0u, 0x08CB6A80u);
+    gt::vfpu::load_column(rt, ctx, 0u, 0u, 0x08CB6A70u);
     ctx.gpr[2] = kGuState;
     ctx.gpr[6] = word(rt, kGuState + 0xFE4u);
     ctx.gpr[3] = lui_of(0x08CE0DD0u);

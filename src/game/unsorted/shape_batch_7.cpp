@@ -1019,7 +1019,7 @@ void func_08B1ED2C(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = 0x12340000u;
         if (priority == 0xFFFFu) {
             ctx.gpr[2] = 0x12345678u;
-            ctx.gpr[3] = 0x08CF0000u;
+            ctx.gpr[3] = 0x08D70000u;
             put(rt, 0x08D68B2Cu, 0x12345678u);
         }
     }

@@ -872,7 +872,7 @@ void func_08BBA430(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[5];
     ctx.gpr[3] = 0x08CC3BD0u;
     if (object == 0u) {
-        ctx.gpr[2] = 0x08CC4000u;
+        ctx.gpr[2] = 0x08CC0000u;
         return;
     }
     ctx.gpr[2] = 0x08CC3E08u;

@@ -412,6 +412,8 @@ void func_08B50C8C(Runtime &rt, AllegrexContext &ctx) {
     for (u32 i = 0u; i < 8u; ++i) put(rt, sp + i * 4u, self + 0x20u + i * 4u);
     for (u32 i = 0u; i < 8u; ++i) put_float(rt, sp + 0x20u + i * 4u, values[8u + i]);
     for (u32 i = 0u; i < 8u; ++i) ctx.fpr[i] = values[8u + i];
+    ctx.gpr[2] = self + 0x20u;  // v0 and v1 go into the call as the address registers they were
+    ctx.gpr[3] = self + 0x24u;
     const GuestResult result = call_guest(
         rt, ctx, 0x08B50EFCu,
         {self, self + 4u, self + 8u, self + 0xCu, self + 0x10u, self + 0x14u, self + 0x18u, self + 0x1Cu},
