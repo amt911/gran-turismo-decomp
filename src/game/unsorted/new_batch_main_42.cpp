@@ -640,9 +640,10 @@ void func_088EE1EC(Runtime &rt, AllegrexContext &ctx) {
         const u32 slot = self + 0xC4u;  // s1
         const u32 index = call_indirect(rt, ctx, word(rt, self + 0xB0u), {word(rt, self + 0xBCu)});
         (void)call(rt, ctx, 0x08B344E0u, {slot});
-        const u32 read = byte_u(rt, record + 0x18u);
-        put16(rt, record + 2u * index, half_u(rt, record + 2u * read + 0x10u));
-        put8(rt, record + 0x18u, (read + 1u) & 3u);
+        const u32 live_record = word(rt, self + 0x11Cu);  // read again after the two calls
+        const u32 read = byte_u(rt, live_record + 0x18u);
+        put16(rt, live_record + 2u * index, half_u(rt, live_record + 2u * read + 0x10u));
+        put8(rt, live_record + 0x18u, (read + 1u) & 3u);
         (void)call(rt, ctx, 0x08B3457Cu, {slot});
     }
     const u32 lock = self + 0x4E8u;  // s4
@@ -652,6 +653,7 @@ void func_088EE1EC(Runtime &rt, AllegrexContext &ctx) {
         if (word(rt, entry_base + 0x28u) != 0u && call(rt, ctx, 0x08B3453Cu, {0x08D473E8u}) != 0u) {
             u32 first = 0u;    // fp, from the virtual word 0x70 for the entry's +0xC
             u32 stored = 0u;   // stack +0x30, from the virtual word 0x70 for the entry's +8
+            put(rt, frame.at(0x30u), 0u);
             const u32 base = self + word(rt, self + 0x4ECu) * 40u;
             const u32 entry = base + 4u;  // s5
             const u32 source = word(rt, base + 4u);  // s1
@@ -663,7 +665,7 @@ void func_088EE1EC(Runtime &rt, AllegrexContext &ctx) {
             }
             (void)call(rt, ctx, 0x08B3457Cu, {0x08D473E8u});
             const u32 second = word(rt, entry + 4u);            // s2
-            const u32 next = (word(rt, self + 0x4ECu) + 1u) & 3u;  // s7
+            const u32 next = static_cast<u32>(static_cast<s32>(word(rt, self + 0x4ECu) + 1u) % 4);  // s7
             u32 found = 0u;  // a0
             if (second == 0u) {
                 const u32 wanted = word(rt, self + 0x54Cu);
@@ -690,7 +692,7 @@ void func_088EE1EC(Runtime &rt, AllegrexContext &ctx) {
                         put(rt, entry + 0x20u, counter - 1u);
                     } else {
                         const u32 destination = self + next * 40u + 4u;
-                        for (u32 i = 0; i < 0x20u; i += 4u) put(rt, frame.at(i), word(rt, destination + i));
+                        for (u32 i = 0; i < 0x28u; i += 4u) put(rt, frame.at(i), word(rt, destination + i));
                         for (u32 i = 0; i < 0x20u; i += 4u) put(rt, destination + i, word(rt, entry + i));
                         for (u32 i = 0; i < 8u; i += 4u) put(rt, destination + 0x20u + i, word(rt, entry + 0x20u + i));
                         put(rt, frame.at(0x20u), 0x3Cu);
@@ -717,6 +719,7 @@ void func_088EE1EC(Runtime &rt, AllegrexContext &ctx) {
                 put(rt, data + 0x80u, 0u);
                 if (flag == 0u) put8(rt, node + 0x37u, 1u);
                 put(rt, entry + 0xCu, first);
+                put(rt, entry + 0x18u, word(rt, frame.at(0x30u)));
                 (void)call_indirect(rt, ctx, word(rt, self + 0xB4u), {node, entry + 4u, word(rt, self + 0xBCu)});
                 put(rt, entry + 0x24u, 0u);
                 put(rt, self + 0x4ECu, next);

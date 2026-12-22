@@ -145,7 +145,7 @@ void func_0881BAC0(Runtime &rt, AllegrexContext &ctx) {
         break;
     }
     call(rt, ctx, 0x088A79ACu, {frame.at(0u), 0u});
-    call(rt, ctx, 0x088A58A4u, {frame.at(0u), second, third});
+    call(rt, ctx, 0x088A58A4u, {frame.at(0u), ctx.gpr[5], second, third});
     call(rt, ctx, 0x088A599Cu, {frame.at(0u), word(rt, frame.at(0x10u))});
     call(rt, ctx, 0x088A6C18u, {(index << 3) + self + 0x354u, frame.at(0u)});
     call(rt, ctx, 0x088A7548u, {frame.at(0u)});

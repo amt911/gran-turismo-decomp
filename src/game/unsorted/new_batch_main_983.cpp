@@ -116,7 +116,7 @@ void func_08B43FC8(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = 0x10u;
         return;
     }
-    const u32 slot = call(rt, ctx, 0x08B3F098u, {self + 0x8DCu});
+    const u32 slot = call(rt, ctx, 0x08B3F098u, {self + 0x8DCu, ctx.gpr[5], ctx.gpr[10], ctx.gpr[11]});
     if (slot == 0u) {
         ctx.gpr[2] = slot;
         return;

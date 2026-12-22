@@ -261,10 +261,11 @@ void func_08ABF410(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
                     } while (word(rt, second) != element + 0x20u);
                 }
                 call(rt, ctx, 0x08B61FC0u, {elements - 4u});
+                // With no element array the slot's other block stays (the asm branches past both).
+                if (word(rt, first) != 0u) call(rt, ctx, 0x08B61FC0u, {word(rt, first)});
+                put(rt, second, 0u);
+                put(rt, first, 0u);
             }
-            if (word(rt, first) != 0u) call(rt, ctx, 0x08B61FC0u, {word(rt, first)});
-            put(rt, second, 0u);
-            put(rt, first, 0u);
         }
     }
     put(rt, self, 0x08CD63D8u);

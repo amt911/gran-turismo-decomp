@@ -114,7 +114,7 @@ void release_shared_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
             call_virtual(rt, ctx, word(rt, word(rt, shared) + 8u), {shared});
             const u32 weak = word(rt, shared + 8u);
             put(rt, shared + 8u, weak - 1u);
-            if (weak == 1u) call_virtual(rt, ctx, word(rt, word(rt, shared) + offset), {shared});
+            if (weak == 1u) call_virtual(rt, ctx, word(rt, word(rt, shared) + 0xCu), {shared});
         }
     }
     ctx.gpr[2] = last;

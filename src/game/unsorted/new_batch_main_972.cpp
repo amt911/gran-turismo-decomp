@@ -85,7 +85,7 @@ void func_0883F508(Runtime &rt, AllegrexContext &ctx) {
     const u32 input = ctx.gpr[5];
     u32 count = ctx.gpr[6];
     SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
+    gt::GuestVarFrame frame(ctx, 0x50u);
     ScopedStackPointer stack(ctx);
     ctx.gpr[21] = self;
     ctx.gpr[19] = input;
@@ -96,10 +96,8 @@ void func_0883F508(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = self;
         return;
     }
-    ctx.gpr[29] -= ((count * 8u + 0x1Eu) >> 4u) << 4u;  // the asm's ins clears the low 4 bits
-    const u32 array8 = ctx.gpr[29];
-    ctx.gpr[29] -= ((count * 4u + 0x1Eu) >> 4u) << 4u;
-    const u32 array4 = ctx.gpr[29];
+    const u32 array8 = frame.alloca_bytes(count * 8u, 0x1Eu, 4u);
+    const u32 array4 = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);
     if (call(rt, ctx, 0x089304D0u, {input, array8, array4, count, 0u}) == 0u ||
         static_cast<s32>(count) <= 0) {
         ctx.gpr[2] = self;

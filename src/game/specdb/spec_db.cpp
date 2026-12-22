@@ -99,7 +99,7 @@ void course_code_32_to_64(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx)
 void func_08930B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t low = ctx.gpr[4], high = ctx.gpr[5];
     const std::uint32_t record = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
+    GuestFrame frame(ctx, 0x30u);
     std::uint32_t registry = call_guest(rt, ctx, kRegistry, {});
     if (call_guest(rt, ctx, kLookupTable, {registry, 0u, low, high}) == kGenericCarTable) {
         registry = call_guest(rt, ctx, kRegistry, {});
