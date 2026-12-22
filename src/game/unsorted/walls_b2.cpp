@@ -473,6 +473,7 @@ u32 check_key_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 save) {
     const u32 vtable = word(rt, self);
     const u32 method = word(rt, vtable + 0x24u);
     ctx.gpr[2] = method;
+    ctx.gpr[3] = vtable;  // a method that returns 32 bits leaves this as the high half
     const GuestResult total = call_full(rt, ctx, method, {self});
     if (call(rt, ctx, 0x08B136A8u, {kKeyBlock, total.a1, total.v0, total.v1}) == 0u) {
         put(rt, self + 0x278u, 2u);

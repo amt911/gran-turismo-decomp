@@ -12,7 +12,6 @@
 
 #include <cstdint>
 #include <initializer_list>
-#include <optional>
 
 namespace gt::game {
 namespace walls_c1 {
@@ -79,9 +78,8 @@ void func_08C67154(Runtime &rt, AllegrexContext &ctx) {
     const u32 ios = ctx.gpr[6];
     const u32 fill = sext8(ctx.gpr[7]);
     const u32 flag = ctx.gpr[8] & 0xFFu;
-    GuestFrame frame(ctx, 0x90u);
-    const u32 fp = ctx.gpr[29];  // the alloca blocks below move sp
-    std::optional<GuestFrame> padding;
+    GuestVarFrame frame(ctx, 0x90u);
+    const u32 fp = frame.base();  // the alloca blocks below move sp
 
     const u32 flags = word(rt, ios + 0xCu) & 1u;
     const u32 failed_in = byte_u(rt, iterator + 4u);
@@ -128,7 +126,7 @@ void func_08C67154(Runtime &rt, AllegrexContext &ctx) {
     }
     put(rt, fp + 0u, length);
     if (signed_of(length) < signed_of(width)) {
-        padding.emplace(ctx, (width + 0x1Eu) >> 4 << 4);
+        (void)frame.alloca_bytes(width, 0x1Eu, 4u);
         const u32 buffer = ctx.gpr[29];
         (void)call_full(rt, ctx, 0x08C5F858u,
                         {word(rt, fp + 0x48u), fill, width, ios, buffer, text, fp + 0u});
@@ -142,7 +140,7 @@ void func_08C67154(Runtime &rt, AllegrexContext &ctx) {
     u32 status = failed;
     if (failed == 0u) status = sink_write(rt, ctx, sink, text, count) != count ? 1u : 0u;
     put8(rt, fp + 0x20u, status);
-    padding.reset();
+    ctx.gpr[29] = fp;
     put(rt, fp + 0x1Cu, sink);
     put8(rt, fp + 8u, byte_u(rt, fp + 0x20u));
     put8(rt, fp + 0x10u, status);
@@ -158,11 +156,8 @@ void func_08C67BD8(Runtime &rt, AllegrexContext &ctx) {
     const u32 fill = sext8(ctx.gpr[7]);
     const u32 value_low = ctx.gpr[8];
     const u32 value_high = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x70u);
-    const u32 fp = ctx.gpr[29];  // the alloca blocks below move sp
-    std::optional<GuestFrame> digits_frame;
-    std::optional<GuestFrame> grouped_frame;
-    std::optional<GuestFrame> padding;
+    GuestVarFrame frame(ctx, 0x70u);
+    const u32 fp = frame.base();  // the alloca blocks below move sp
 
     const u32 sink_in = word(rt, iterator);
     const u32 failed_in = byte_u(rt, iterator + 4u);
@@ -183,7 +178,7 @@ void func_08C67BD8(Runtime &rt, AllegrexContext &ctx) {
     }
 
     const u32 flags = word(rt, ios + 0xCu);
-    digits_frame.emplace(ctx, 0x40u);
+    ctx.gpr[29] -= 0x40u;
     const u32 alphabet = cache + 0x26u;
     u32 length = call_full(rt, ctx, 0x08C5B850u,
                            {ctx.gpr[29] + 0x28u, ctx.gpr[5], value_low, value_high, alphabet, flags, 0u})
@@ -193,7 +188,7 @@ void func_08C67BD8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, fp + 0u, length);
 
     if (grouping != 0u) {
-        grouped_frame.emplace(ctx, ((length << 1) + 0x20u) >> 4 << 4);
+        (void)frame.alloca_bytes(length << 1, 0x20u, 4u);
         const u32 grouped = ctx.gpr[29] + 2u;
         const u32 last = sext8(byte_u(rt, cache + 0x25u));
         const u32 group_text = word(rt, cache + 8u);
@@ -229,7 +224,7 @@ void func_08C67BD8(Runtime &rt, AllegrexContext &ctx) {
     length = word(rt, fp + 0u);
     const u32 width = word(rt, ios + 8u);
     if (signed_of(length) < signed_of(width)) {
-        padding.emplace(ctx, (width + 0x1Eu) >> 4 << 4);
+        (void)frame.alloca_bytes(width, 0x1Eu, 4u);
         const u32 buffer = ctx.gpr[29];
         (void)call_full(rt, ctx, 0x08C5F858u,
                         {word(rt, fp + 0x18u), word(rt, fp + 0x1Cu), width, ios, buffer, digits, fp + 0u});
@@ -246,9 +241,7 @@ void func_08C67BD8(Runtime &rt, AllegrexContext &ctx) {
         status = sink_write(rt, ctx, sink, digits, length) != length ? 1u : word(rt, fp + 0x10u);
     }
     put8(rt, fp + 8u, status);
-    padding.reset();
-    grouped_frame.reset();
-    digits_frame.reset();
+    ctx.gpr[29] = fp;
     const u32 result_sink = word(rt, fp + 0x14u);
     const u32 result_tail = word(rt, fp + 8u);
     put(rt, fp + 0x20u, result_sink);
@@ -262,9 +255,8 @@ constexpr u32 kReferEntry = 0x08C7A8F8u;  // import stub
 
 void func_08A2BDF0(Runtime &rt, AllegrexContext &ctx) {
     const u32 result = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x120u);
-    const u32 fp = ctx.gpr[29];  // the alloca blocks below move sp
-    std::optional<GuestFrame> names_frame;
+    GuestVarFrame frame(ctx, 0x120u);
+    const u32 fp = frame.base();  // the alloca blocks below move sp
     put(rt, fp + 0xD4u, ctx.gpr[29]);
     (void)call_full(rt, ctx, 0x08A98A70u, {fp + 0x2Cu});
     const u32 initial = word(rt, fp + 0x2Cu);
@@ -275,7 +267,7 @@ void func_08A2BDF0(Runtime &rt, AllegrexContext &ctx) {
     u32 count = word(rt, fp + 0x28u);
     if (listed >= 0) {
         put(rt, fp + 0xD8u, (count - 1u) << 2);
-        names_frame.emplace(ctx, (((count - 1u) << 2) + 0x22u) >> 4 << 4);
+        (void)frame.alloca_bytes((count - 1u) << 2, 0x22u, 4u);
         const u32 names = ctx.gpr[29];
         if (count - 1u != 0xFFFFFFFFu) {
             u32 name = names;
@@ -353,7 +345,7 @@ void func_08A2BDF0(Runtime &rt, AllegrexContext &ctx) {
             (void)call_full(rt, ctx, 0x08A5B9ECu, {name});
         }
     }
-    names_frame.reset();
+    ctx.gpr[29] = fp;
     (void)call_full(rt, ctx, 0x08A5B9ECu, {fp + 0x2Cu});
 }
 

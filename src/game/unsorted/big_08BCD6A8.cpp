@@ -187,7 +187,9 @@ void func_08BCD6A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         (void)call_set(rt, ctx, 0x08B34B24u, {owner});
         if (released != 0u) (void)call_virtual(rt, ctx, released, 8u, {released});
         if (block != 0u) {
-            tail_call(ctx, word(rt, word(rt, block)), {block, released});
+            const std::uint32_t table = word(rt, block);
+            ctx.gpr[2] = table;  // v0 at the jump: a callee that returns nothing hands it back
+            tail_call(ctx, word(rt, table), {block, released});
             return;
         }
         return;  // the original returns here with the last call's v0

@@ -356,84 +356,9 @@ private:
     u32 saved_[9];
 };
 
-// The stream's virtual base (the `ios` part): object + the offset stored at table - 0xC.
-u32 ios_of(Runtime &rt, u32 object) { return object + word(rt, word(rt, object) - 0xCu); }
-
-constexpr u32 kSetState = 0x08C54CFCu;
-
 // The 60-byte record 0x08B0EC60 fills (the original copies it 16 bytes at a time, then 12).
 void copy_record(Runtime &rt, u32 to, u32 from) {
     for (u32 i = 0u; i != 0x3Cu; i += 4u) put(rt, to + i, word(rt, from + i));
-}
-
-// a0 = stream, a2 / a3 = two arguments for the facet's virtual call. v0 = a0.
-void func_08C7125C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument2 = ctx.gpr[6];
-    const u32 argument3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(ctx);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = argument2;
-    ctx.gpr[19] = argument3;
-    (void)call_full(rt, ctx, 0x08C70314u, {frame.at(0x20u), self});
-    const u32 entered = byte_at(rt, frame.at(0x20u));
-    u32 object = word(rt, frame.at(0x24u));
-
-    if (entered != 0u) {
-        const u32 state_at = ios_of(rt, self);
-        ctx.gpr[16] = state_at;
-        u32 ios;
-        if (byte_at(rt, state_at + 0x75u) == 0u) {
-            const u32 filled = call_full(rt, ctx, 0x08C5477Cu, {state_at, 0x20u});
-            put8(rt, state_at + 0x74u, filled);
-            put8(rt, state_at + 0x75u, 1u);
-        }
-        ios = ios_of(rt, self);
-        const u32 fill = static_cast<u32>(signed_byte(rt, state_at + 0x74u));
-        const u32 base = word(rt, ios + 0xCu) & 0x4Au;
-        const u32 facet = word(rt, ios + 0x80u);
-        if (facet == 0u) {
-            (void)call_full(rt, ctx, 0x08B5A9FCu, {});  // throws: nothing follows it
-            return;
-        }
-        const bool unsigned_form = base == 0x40u || base == 8u;
-        const u32 request = frame.at(unsigned_form ? 0x18u : 0x08u);
-        const u32 iterator = word(rt, ios + 0x78u);
-        const u32 table = word(rt, facet);
-        put8(rt, request + 4u, iterator < 1u ? 1u : 0u);
-        put(rt, request, iterator);
-        ctx.gpr[3] = iterator;  // a facet that leaves v1 alone hands this back
-        const u32 answer = call_full(rt, ctx, word(rt, table + (unsigned_form ? 0x18u : 0x14u)),
-                                     {facet, request, ios, fill, argument2, argument3});
-        put(rt, frame.at(0x34u), ctx.gpr[3]);
-        const u32 bad = byte_at(rt, frame.at(0x34u));
-        put(rt, frame.at(unsigned_form ? 0x10u : 0x00u), answer);
-        put(rt, frame.at(0x30u), answer);
-        put8(rt, frame.at(unsigned_form ? 0x14u : 0x04u), bad);
-        if (bad != 0u) {
-            const u32 sub = ios_of(rt, self);
-            (void)call_full(rt, ctx, kSetState, {sub, word(rt, sub + 0x14u) | 1u});
-        }
-        object = word(rt, frame.at(0x24u));
-    }
-
-    const u32 head = ios_of(rt, object);
-    ctx.gpr[3] = head;
-    if ((word(rt, head + 0xCu) & 0x2000u) != 0u && call_full(rt, ctx, 0x08B62318u, {}) == 0u) {
-        const u32 again = word(rt, frame.at(0x24u));
-        ctx.gpr[3] = word(rt, again);
-        const u32 slot = word(rt, ios_of(rt, again) + 0x78u);
-        if (slot != 0u) {
-            const u32 synced = call_slot(rt, ctx, slot, 0x18u, {slot});
-            ctx.gpr[3] = 0xFFFFFFFFu;
-            if (synced == 0xFFFFFFFFu) {
-                const u32 last = ios_of(rt, word(rt, frame.at(0x24u)));
-                (void)call_full(rt, ctx, kSetState, {last, word(rt, last + 0x14u) | 1u});
-            }
-        }
-    }
-    ctx.gpr[2] = self;
 }
 
 // a0 = object, a1, a2, a3 = two more arguments. Loads a resource list, then walks it with a file reader per entry;
@@ -729,7 +654,6 @@ void construct_pool(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08C66844u, gt::game::walls_e2::func_08C66844, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C67F3Cu, gt::game::walls_e2::func_08C67F3C, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08C677D4u, gt::game::walls_e2::func_08C677D4, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08C7125Cu, gt::game::walls_e2::func_08C7125C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0BCBCu, gt::game::walls_e2::func_08B0BCBC, gt::ReturnKind::Word);
 static const ::gt::DecompRegistrar gt_walls_e2_04d98{0x08B04D98u, "gt::game::walls_e2::construct_pool",
                                                      &gt::game::walls_e2::construct_pool, gt::ReturnKind::Word};

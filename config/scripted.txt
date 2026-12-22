@@ -19,3 +19,9 @@
 08B4665C	sceNetAdhocPtpRecv answered by the gate
 08A2BDF0	module loads answered by the gate
 08A5159C	glyph loop: two sceLibFont calls answered by the gate; the cases end the loop through its own flag byte
+088E2F80	scene destructor: the sceKernelDelayThread while the job queue drains answered by the gate
+088E379C	deleting destructor of the same scene: as 088E2F80
+089ABDCC	one refused import (delay or thread call) answered by the gate in every compared case
+089AFA10	one refused import answered by the gate in every compared case
+08A13BE0	one refused import answered by the gate in every compared case
+08AC8110	sound feed: thread, sleep and sceAudio calls answered; the read and decode path needs a real file and is not reached

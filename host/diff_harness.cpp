@@ -256,6 +256,10 @@ PhaseScope::PhaseScope(ImportPhase phase) { g_phase = phase; }
 PhaseScope::~PhaseScope() { g_phase = ImportPhase::Live; }
 ImportLog g_log;
 constexpr std::size_t kMaxRecordsPerCase = 64u;  // each record costs two RAM snapshots
+// Refused sleeps the harness answers in one case. A guest lock that another thread holds wakes, finds it taken and sleeps again:
+// without a limit such a case ran to the 64 records (about 1 s) and 200 functions took 7 to 10 s instead of 0.3.
+constexpr unsigned kMaxScriptedSleeps = 2u;
+constexpr std::string_view kSleepRefused = "sleep would block";
 std::optional<psprecomp::AllegrexContext> g_before_import;  // the last non-recorded import's registers
 std::map<std::string, std::uint64_t> g_skips_by_import;    // not-comparable cases per blocking import
 std::uint64_t g_unsampled_no_sentinel = 0u;                 // sampled calls run unchecked: pool empty
@@ -275,6 +279,7 @@ const bool g_scripted_enabled = [] {
     return text == nullptr || std::string_view(text) != "off";
 }();
 std::map<std::uint32_t, std::uint32_t> g_scripted_replies;  // the running case's recipe replies, by scripted call number
+unsigned g_scripted_sleeps = 0u;                              // refused sleeps answered in this case
 std::uint32_t g_scripted_seen = 0u;                          // scripted calls the original's run has made in this case
 bool scripted_here(const Gate *gate) { return gate != nullptr && gate->info.scripted != nullptr && g_synthetic_call && g_scripted_enabled; }
 bool allowed_in_case(const Gate *gate) {
@@ -384,7 +389,8 @@ void record_import(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, cons
     const std::uint64_t generation = psprecomp::runtime_thread_switch_generation();
     gate.original(rt, ctx);
     if (kernel_isolation_broken() && gate.info.scripted_fallback != nullptr && g_synthetic_call && g_scripted_enabled &&
-        std::string_view(kernel_isolation_reason()) == gate.info.scripted_fallback->reason) {
+        std::string_view(kernel_isolation_reason()) == gate.info.scripted_fallback->reason &&
+        (kernel_isolation_reason() != kSleepRefused || ++g_scripted_sleeps <= kMaxScriptedSleeps)) {
         // A wait that would block: the HLE refused before changing anything, so the harness answers it (a scripted call).
         clear_kernel_isolation_break();
         recycle(std::move(ram_before));
@@ -697,6 +703,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     bool original_refused = false;  // the kernel refused an import (read before InCase clears the flag)
     g_log.clear();
     g_scripted_seen = 0u;
+    g_scripted_sleeps = 0u;
     g_nested_ran.clear();
     g_before_import.reset();
     {
