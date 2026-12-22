@@ -442,6 +442,37 @@ void func_08841D04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08B8C4A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_scaled_then_tail(rt, ctx);
 }
+// func_08B8C4A8 with other constants:
+void func_08BEB1D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08BF0418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08BF2794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08BFC708(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08C03D38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08C05A68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08C0780C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08C08A9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08C0A2FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
+void func_08C13590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    call_member_scaled_then_tail(rt, ctx);
+}
 // Stores a value from the object returned by 0x089C5850 into the string at a0 (see record_string_and_release).
 void func_089C7090(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = frame.at(8u); G[18] = G[4]; G[4] = G[19]; G[17] = frame.at(4u); call_here(rt, ctx, 0x089C5850u); G[4] = 0x08CA63A0u; G[16] = word(rt, frame.at(8u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x089C4FD4u); G[4] = G[17]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x08977AE4u); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 // Flags a subobject of a1 into the byte at a0 and tail calls 0x08C54CFC when it has a link (see object_flag_and_tail).
@@ -1897,6 +1928,16 @@ void func_08C792EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 #define HOT203(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_203::name, gt::ReturnKind::kind)
 // HOT203(0x08841D04u, func_08841D04, Word);  // no comparable synthetic case yet
 HOT203(0x08B8C4A8u, func_08B8C4A8, Word);
+HOT203(0x08BEB1D0u, func_08BEB1D0, Word);
+HOT203(0x08BF0418u, func_08BF0418, Word);
+HOT203(0x08BF2794u, func_08BF2794, Word);
+HOT203(0x08BFC708u, func_08BFC708, Word);
+HOT203(0x08C03D38u, func_08C03D38, Word);
+HOT203(0x08C05A68u, func_08C05A68, Word);
+HOT203(0x08C0780Cu, func_08C0780C, Word);
+HOT203(0x08C08A9Cu, func_08C08A9C, Word);
+HOT203(0x08C0A2FCu, func_08C0A2FC, Word);
+HOT203(0x08C13590u, func_08C13590, Word);
 // HOT203(0x089C7090u, func_089C7090, Word);  // no comparable synthetic case yet
 HOT203(0x08C70314u, func_08C70314, Word);
 HOT203(0x08C5DCF8u, func_08C5DCF8, Word);

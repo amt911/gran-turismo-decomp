@@ -153,6 +153,10 @@ void func_089338B0(Runtime &rt, AllegrexContext &ctx) {
 void func_08B1C47C(Runtime &, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B1C590u, {0x08D68A70u, ctx.gpr[5], 0xFFFFFFFBu, 0xFFFFFFFFu});
 }
+// func_08B1C47C with other constants:
+void func_08AB9610(Runtime &, AllegrexContext &ctx) {
+    tail_call(ctx, 0x08B1C820u, {0x08CFF9F0u, ctx.gpr[5], 0xFFFFFFFFu, 0xFFFFFFFFu});
+}
 
 // 0x08C7506C: the replace with a signed-byte source length (see relative_tail_with_signed_length), through 0x08C74FAC.
 void func_08C7506C(Runtime &rt, AllegrexContext &ctx) { relative_tail_with_signed_length(rt, ctx, 0x08C74FACu); }
@@ -207,6 +211,7 @@ NEW_MAIN170(0x08ACC8C0u, func_08ACC8C0, Word);
 NEW_MAIN170(0x08ACC8D8u, func_08ACC8D8, Word);
 NEW_MAIN170(0x08AD414Cu, func_08AD414C, Word);
 NEW_MAIN170(0x08B1C47Cu, func_08B1C47C, Word);
+NEW_MAIN170(0x08AB9610u, func_08AB9610, Word);
 NEW_MAIN170(0x08C7506Cu, func_08C7506C, Word);
 NEW_MAIN170(0x08C7623Cu, func_08C7623C, Word);
 NEW_MAIN170(0x08C76264u, func_08C76264, Word);

@@ -543,6 +543,72 @@ void func_089D5970(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_here(rt, ctx, 0x08B8D51Cu);
     G[31] = word(rt, frame.at(0x1Cu));
 }
+// func_089D5970 with other constants:
+void func_08A32BF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{31, 0x1Cu}, {18, 0x18u}, {17, 0x14u}, {16, 0x10u}});
+    const u32 self = G[4];   // s2: a0
+    u32 method = 0u;         // s1: the vtable method at +0x108, read before the first call
+    u32 found = G[16];       // s0: the temporary at sp+4, then the released value's result
+    const auto sync = [&]() { G[16] = found; G[17] = method; G[18] = self; };
+    method = word(rt, word(rt, self) + 0x108u);
+    found = frame.at(4u);
+    G[4] = found;
+    G[5] = 0x08CACBA8u;
+    G[6] = frame.at(1u);
+    sync();
+    call_here(rt, ctx, 0x08B85EB8u);
+    G[5] = found;
+    G[4] = self;
+    sync();
+    call_here(rt, ctx, method);
+    const u32 value = word(rt, frame.at(4u));
+    found = value - 0xCu;
+    G[4] = value - 4u;
+    G[5] = 0xFFFFFFFFu;
+    if (found != 0x08D74FD0u) {
+        sync();
+        call_here(rt, ctx, 0x08B60804u);
+        G[4] = found;
+        G[5] = frame.at(0u);
+        if (static_cast<s32>(G[2]) <= 0) {
+            sync();
+            call_here(rt, ctx, 0x08B8542Cu);
+        }
+    }
+    sync();
+    call_here(rt, ctx, 0x08A76A94u);
+    found = G[2];
+    G[4] = found;
+    if (found != 0u) {
+        sync();
+        call_here(rt, ctx, 0x08A5BA08u);
+    }
+    const u32 old = word(rt, self + 0x38u);
+    G[4] = old;
+    if (old != 0u) {
+        sync();
+        call_here(rt, ctx, 0x08A5B930u);
+    }
+    put(rt, self + 0x38u, found);
+    G[4] = self;
+    G[5] = 0x08CF6F14u;
+    G[6] = 0x08A32AE4u;
+    sync();
+    call_here(rt, ctx, 0x08B8850Cu);
+    G[4] = self;
+    G[5] = 0x08CACC0Cu;
+    G[6] = 0x08A32678u;
+    sync();
+    call_here(rt, ctx, 0x08B87108u);
+    G[4] = self;
+    G[5] = 0x08CACC14u;
+    G[6] = 0x08A327A4u;
+    G[7] = 0u;
+    sync();
+    call_here(rt, ctx, 0x08B8D51Cu);
+    G[31] = word(rt, frame.at(0x1Cu));
+}
 // Runs only when a2 >= 3. Calls the method at +0x3C of the object at word(a3), then the methods at +0x54 of the objects at
 // word(a3+4) and word(a3+8) (a null object calls 08A5BB7C with 0x08CA8B0C); the second and third results are f21 and f20.
 // 08A01338(sp, a1) then writes the object at sp; 08A01C8C(object, f21, f20, a2 = the first result, a1 = 0) runs
@@ -928,6 +994,7 @@ HOT253(0x0891C920u, func_0891C920, Word);
 HOT253(0x0899A540u, func_0899A540, Word);
 HOT253(0x089B3A9Cu, func_089B3A9C, Word);
 HOT253(0x089D5970u, func_089D5970, Word);
+HOT253(0x08A32BF4u, func_08A32BF4, Word);
 HOT253(0x08A01EE8u, func_08A01EE8, Word);
 HOT253(0x08A01FFCu, func_08A01FFC, Word);
 HOT253(0x08A38304u, func_08A38304, Word);

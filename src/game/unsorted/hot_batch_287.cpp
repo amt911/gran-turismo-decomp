@@ -540,6 +540,46 @@ void func_08995188(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     constant_call(0x08C8C1ACu, 0x8u, 0x08CF44D4u, 0x08CA422Cu);
     constant_call(0x08C8C1A4u, 0x0u, 0x08CF44C4u, 0x08CA423Cu);
 }
+// func_08995188 with other constants:
+void func_089FF260(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{17u, 0x24u}, {16u, 0x20u}});
+    put(rt, frame.at(0x28u), ctx.gpr[31]);
+    ctx.gpr[2] = 1u;
+    ctx.gpr[3] = ctx.gpr[5];
+    if (ctx.gpr[4] != 1u) return;
+    ctx.gpr[16] = 0x08CA0000u;
+    ctx.gpr[8] = 0x08A001C8u;
+    ctx.gpr[9] = 0x089FF160u;
+    ctx.gpr[4] = 0x08CF5C5Cu;
+    ctx.gpr[7] = 0x089FF13Cu;
+    ctx.gpr[2] = 0xFFFFu;
+    ctx.gpr[5] = 0x08CA89B0u;
+    ctx.gpr[6] = 0x9Cu;
+    if (ctx.gpr[3] != 0xFFFFu) return;
+    ctx.gpr[17] = 0x08CF0000u;
+    call_here(rt, ctx, 0x08A92114u);
+    ctx.gpr[6] = 0x089FFFF0u;
+    ctx.gpr[7] = 0x089FFFACu;
+    ctx.gpr[5] = 0x08CA89B0u;
+    ctx.gpr[4] = 0x08CF5C4Cu;
+    call_here(rt, ctx, 0x0897D534u);
+    // One step: the 64-bit constant at `table` goes to frame slot `slot` (low word) and slot + 4 (high word), then the call.
+    auto constant_call = [&](u32 table, u32 slot, u32 a0, u32 a1) {
+        ctx.gpr[8] = word(rt, table);
+        ctx.gpr[9] = word(rt, table + 4u);
+        ctx.gpr[4] = a0;
+        ctx.gpr[5] = a1;
+        ctx.gpr[6] = frame.at(slot);
+        ctx.gpr[7] = 0x08CF5C4Cu;
+        put(rt, frame.at(slot), ctx.gpr[8]);
+        put(rt, frame.at(slot + 4u), ctx.gpr[9]);
+        call_here(rt, ctx, 0x08C0EF64u);
+    };
+    constant_call(0x08C8DB6Cu, 0x10u, 0x08CF5C98u, 0x08CA89C0u);
+    constant_call(0x08C8DB64u, 0x8u, 0x08CF5C88u, 0x08CA89CCu);
+    constant_call(0x08C8DB5Cu, 0x0u, 0x08CF5C78u, 0x08CA89D8u);
+}
 // 0x089B6E88 (a0 = the object, a1 = a value): with the object's word +0x134 set, four frame slots are prepared — 0x08A76AA0(sp + 0xC), then for sp + 0x10 and
 // sp + 0x14 — and 0x08A76AAC(sp + 8, sp + 4) formats a text there from the value (sp + 4 takes a1). The text at sp + 0x10 takes sp + 8's (0x08A5BAD8) and sp + 8
 // is released (0x08A5B9EC); the object's word +0x138 is formatted to a text at sp (0x08A85B1C), which sp + 0x14 takes and sp is released. Then the object at
@@ -685,6 +725,7 @@ HOT287(0x08970508u, func_08970508, Word);
 HOT287(0x08970630u, func_08970630, Word);
 HOT287(0x0897F34Cu, func_0897F34C, Word);
 HOT287(0x08995188u, func_08995188, Word);
+HOT287(0x089FF260u, func_089FF260, Word);
 HOT287(0x089B6E88u, func_089B6E88, Word);
 // HOT287(0x089C8680u, func_089C8680, Word);  // no comparable synthetic case yet
 HOT287(0x08A29408u, func_08A29408, Word);

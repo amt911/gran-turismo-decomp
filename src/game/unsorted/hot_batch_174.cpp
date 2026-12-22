@@ -269,6 +269,15 @@ void func_088EB6C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_virtual(rt, ctx, word(rt, ctx.gpr[4] + 0x538u), 0xE0u);
 }
+// func_088EB6C4 with other constants:
+void func_088EB72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call_virtual(rt, ctx, word(rt, ctx.gpr[4] + 0x538u), 0xB0u);
+}
+void func_089F528C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call_virtual(rt, ctx, word(rt, ctx.gpr[4] + 0x20u), 0x178u);
+}
 void func_088EB6EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_virtual(rt, ctx, word(rt, ctx.gpr[4] + 0x538u), 0xE4u);
@@ -304,6 +313,20 @@ void func_089200CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08926AB8: copies the four floats at self+0x1E4 into dest (f0 = the last float).
 void func_08926AB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 source = ctx.gpr[4] + 0x1E4u;
+    const u32 dest = ctx.gpr[5];
+    const float x = float_at(rt, source);
+    const float y = float_at(rt, source + 4u);
+    const float z = float_at(rt, source + 8u);
+    const float w = float_at(rt, source + 0xCu);
+    put(rt, dest, bits_of(x));
+    put(rt, dest + 4u, bits_of(y));
+    put(rt, dest + 8u, bits_of(z));
+    put(rt, dest + 0xCu, bits_of(w));
+    ctx.fpr[0] = w;
+}
+// func_08926AB8 with other constants:
+void func_0889DDE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 source = ctx.gpr[4] + 0x38u;
     const u32 dest = ctx.gpr[5];
     const float x = float_at(rt, source);
     const float y = float_at(rt, source + 4u);
@@ -617,6 +640,8 @@ HOT174(0x088E89A4u, func_088E89A4, Word);
 HOT174(0x088E89E4u, func_088E89E4, Word);
 // HOT174(0x088EABA0u, func_088EABA0, Word);  // no comparable synthetic case yet
 HOT174(0x088EB6C4u, func_088EB6C4, Word);
+HOT174(0x088EB72Cu, func_088EB72C, Word);
+HOT174(0x089F528Cu, func_089F528C, Word);
 HOT174(0x088EB6ECu, func_088EB6EC, Word);
 HOT174(0x088ECB1Cu, func_088ECB1C, Word);
 HOT174(0x088ED494u, func_088ED494, Word);
@@ -632,6 +657,7 @@ HOT174(0x08918040u, func_08918040, Word);
 HOT174(0x08918148u, func_08918148, Word);
 HOT174(0x089200CCu, func_089200CC, Word);
 HOT174(0x08926AB8u, func_08926AB8, Word);
+HOT174(0x0889DDE8u, func_0889DDE8, Word);
 HOT174(0x0892B240u, func_0892B240, Word);
 HOT174(0x0892B724u, func_0892B724, Word);
 HOT174(0x089324B4u, func_089324B4, Word);

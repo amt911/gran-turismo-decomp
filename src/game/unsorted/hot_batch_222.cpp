@@ -322,6 +322,36 @@ void func_089FD0D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
 }
+// func_089FD0D8 with other constants:
+void func_08A6933C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 mode = ctx.gpr[6];
+    const u32 holder = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}, {31u, 0x20u}, {17u, 0x14u}});
+    ctx.gpr[2] = 1u;
+    ctx.gpr[19] = frame.at(0x8u);
+    ctx.gpr[18] = frame.at(0x4u);
+    ctx.gpr[16] = holder;
+    if (mode != 1u) return;
+    call_set(rt, ctx, 0x08A68F54u, {frame.at(0x8u), ctx.gpr[5]});
+    const u32 handle = word(rt, frame.at(0x8u));
+    ctx.gpr[17] = handle;
+    if (handle == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB041Cu});
+    const u32 source = word(rt, ctx.gpr[16]);
+    ctx.gpr[16] = source;
+    if (source == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB03B8u});
+    call_indirect(rt, ctx, word(rt, word(rt, source) + 0xCu), {frame.at(0x4u), source});
+    call_set(rt, ctx, 0x08A68E00u, {handle, frame.at(0x4u)});
+    const u32 data = word(rt, frame.at(0x4u));
+    const u32 header = data - 0xCu;
+    ctx.gpr[16] = header;
+    ctx.gpr[2] = 0x08D74FD0u;
+    if (header != 0x08D74FD0u) {
+        const u32 remaining = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
+        if (static_cast<s32>(remaining) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
+    }
+    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
+}
 
 void func_08BC03C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC5220u); }
 void func_08BD0230(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC53C0u); }
@@ -926,6 +956,7 @@ HOT222(0x089D2EC4u, func_089D2EC4, Word);
 HOT222(0x08970A94u, func_08970A94, Word);
 HOT222(0x08830998u, func_08830998, Word);
 HOT222(0x089FD0D8u, func_089FD0D8, Word);
+HOT222(0x08A6933Cu, func_08A6933C, Word);
 HOT222(0x08BC03C8u, func_08BC03C8, Word);
 HOT222(0x08BD0230u, func_08BD0230, Word);
 HOT222(0x08BD3B5Cu, func_08BD3B5C, Word);

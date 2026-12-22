@@ -287,6 +287,18 @@ void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     }
     tail_call(ctx, 0x08B34B24u, {self});
 }
+// func_08B19FB0 with other constants:
+void func_08B1A130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    {
+        SavedRegisters saved(ctx);
+        ctx.gpr[16] = self;
+        call_set(rt, ctx, 0x08B34888u, {self});
+        put_byte(rt, self + 0x2Du, 1u);
+        call_set(rt, ctx, 0x08B34CA0u, {self});
+    }
+    tail_call(ctx, 0x08B34B24u, {self});
+}
 
 // 0x08B2E250: a two-word local {0x08B2E230, 0} handed to 0x08B1B96C(&local, 0, 1); its result is stored at 0x08D68D84 and
 // returned.
@@ -431,6 +443,7 @@ NEW12(0x08AC0124u, func_08AC0124, Word);
 NEW12(0x08AEEEB8u, func_08AEEEB8, Word);
 NEW12(0x08B0E31Cu, func_08B0E31C, Word);
 NEW12(0x08B19FB0u, func_08B19FB0, Word);
+NEW12(0x08B1A130u, func_08B1A130, Word);
 NEW12(0x0883A45Cu, func_0883A45C, Word);
 NEW12(0x088BBE0Cu, func_088BBE0C, Float);
 NEW12(0x08A61280u, func_08A61280, Word);

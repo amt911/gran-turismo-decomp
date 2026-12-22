@@ -199,6 +199,8 @@ void func_08A358F0(Runtime &rt, AllegrexContext &ctx) {
 // 0x089B9794 / 0x08A024C8: the temporary at frame+8, the word it holds at +0x70 / +0xF8 in frame+0, the value at
 // frame+4.
 void func_089B9794(Runtime &rt, AllegrexContext &ctx) { field_insert(rt, ctx, 0x089B9660u, 0x08CA5B6Cu, 0x70u); }
+// func_089B9794 with other constants:
+void func_089B9700(Runtime &rt, AllegrexContext &ctx) { field_insert(rt, ctx, 0x089B9660u, 0x08CA5B6Cu, 0x74u); }
 void func_08A024C8(Runtime &rt, AllegrexContext &ctx) { field_insert(rt, ctx, 0x08A01338u, 0x08CA8B14u, 0xF8u); }
 
 // 0x089BA264: the temporary at frame+0, the object's virtual slot 0x114 at frame+4, the slot at frame+8.
@@ -212,6 +214,7 @@ void func_08A024C8(Runtime &rt, AllegrexContext &ctx) { field_insert(rt, ctx, 0x
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p6::name, gt::ReturnKind::kind)
 NEW532(0x089B9794u, func_089B9794, Word);
+NEW532(0x089B9700u, func_089B9700, Word);
 NEW532(0x08A024C8u, func_08A024C8, Word);
 NEW532(0x08A103E0u, func_08A103E0, Word);
 NEW532(0x08A358F0u, func_08A358F0, Word);

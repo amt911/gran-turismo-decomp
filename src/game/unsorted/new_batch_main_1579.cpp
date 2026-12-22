@@ -249,6 +249,11 @@ void func_08C4462C(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     lazy_object(rt, ctx, 0x08D74FC8u, 0x08D7729Cu, 0x08D772A8u, 0x08CD7988u);
 }
+// func_08C4462C with other constants:
+void func_08C44710(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    lazy_object(rt, ctx, 0x08D74FC8u, 0x08D7729Cu, 0x08D772A8u, 0x08CD7988u);
+}
 
 void func_08930CA8(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
@@ -393,6 +398,7 @@ NEWM(0x08B345D8u, func_08B345D8, Word);
 NEWM(0x08B8E808u, func_08B8E808, Word);
 NEWM(0x08B934E0u, func_08B934E0, Word);
 NEWM(0x08C4462Cu, func_08C4462C, Word);
+NEWM(0x08C44710u, func_08C44710, Word);
 NEWM(0x08930CA8u, func_08930CA8, Word);
 NEWM(0x0893F010u, func_0893F010, Word);
 NEWM(0x089D9E8Cu, func_089D9E8C, Word);

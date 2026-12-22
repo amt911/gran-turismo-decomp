@@ -295,6 +295,8 @@ void func_089A62D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { se
 void func_089BE400(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_from_stream(rt, ctx, 0x60u, 3u); }
 void func_089D3FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_from_stream(rt, ctx, 0x14Cu, 4u); }
 void func_089D41E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_from_stream(rt, ctx, 0x14Cu, 1u); }
+// func_089D41E0 with other constants:
+void func_08999214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_from_stream(rt, ctx, 0x12Cu, 1u); }
 // Reads a byte from the stream a1 into bit 2 of the word at self + 0x140 (the flag setter family).
 void func_089DF454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_flag_from_stream(rt, ctx, 0x140u, 2u);
@@ -1916,6 +1918,7 @@ HOT212(0x089A62D8u, func_089A62D8, Word);
 HOT212(0x089BE400u, func_089BE400, Word);
 HOT212(0x089D3FACu, func_089D3FAC, Word);
 HOT212(0x089D41E0u, func_089D41E0, Word);
+HOT212(0x08999214u, func_08999214, Word);
 HOT212(0x089DF454u, func_089DF454, Word);
 HOT212(0x08A5DAB8u, func_08A5DAB8, Word);
 // HOT212(0x08C5D020u, func_08C5D020, Word);  // no comparable synthetic case yet

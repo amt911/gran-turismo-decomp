@@ -521,6 +521,11 @@ void func_0887E290(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_slot(rt, ctx, 0x08CC0FE8u, 0x70u, 0x0886A858u);
     jump(ctx, 0x08B64654u);
 }
+// func_0887E290 with other constants:
+void func_08C3F0A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    release_slot(rt, ctx, 0x08CD7000u, 0x4u, 0x08AF20E8u);
+    jump(ctx, 0x08B64654u);
+}
 void func_0887E2F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_slot(rt, ctx, 0x08CC1020u, 0x70u, 0x0886A858u);
     jump(ctx, 0x08B64654u);
@@ -2464,6 +2469,7 @@ HOT191(0x089D75D8u, func_089D75D8, Word);
 HOT191(0x089D7640u, func_089D7640, Word);
 HOT191(0x089D8BB8u, func_089D8BB8, Word);
 HOT191(0x0887E290u, func_0887E290, Word);
+HOT191(0x08C3F0A0u, func_08C3F0A0, Word);
 HOT191(0x0887E2F8u, func_0887E2F8, Word);
 HOT191(0x0887E360u, func_0887E360, Word);
 HOT191(0x0887E3C8u, func_0887E3C8, Word);

@@ -616,6 +616,9 @@ void func_08C155C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 
 // func_XXXXXXXX (ptmf chain returned): see ptmf_chain_returned.
 void func_08C26644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08BF7C60u); }
+// func_08C26644 with other constants:
+void func_08BF8780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08BF7CA0u); }
+void func_08C154EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08BF7C60u); }
 void func_08C2E300(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_chain_returned(rt, ctx, 0x08C2C9C0u); }
 
 // func_XXXXXXXX (release strings): see release_strings.
@@ -687,6 +690,8 @@ void func_08BB10B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 
 // func_XXXXXXXX (shared callback): see shared_callback.
 void func_08BCFDEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
+// func_08BCFDEC with other constants:
+void func_08BBFF84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 void func_08BD3718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 void func_08BE08B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
 void func_08BE0EB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { shared_callback(rt, ctx); }
@@ -728,6 +733,8 @@ HOT79(0x08C1E150u, func_08C1E150, Word);
 HOT79(0x08BF8574u, func_08BF8574, Word);
 HOT79(0x08C155C4u, func_08C155C4, Word);
 HOT79(0x08C26644u, func_08C26644, Word);
+HOT79(0x08BF8780u, func_08BF8780, Word);
+HOT79(0x08C154ECu, func_08C154EC, Word);
 HOT79(0x08C2E300u, func_08C2E300, Word);
 // HOT79(0x08BBEBE4u, func_08BBEBE4, Word); // the routes never call this member (compared 0 in the fast gate: its sibling func_08C2FBF8 is the one they reach)
 HOT79(0x08C2FBF8u, func_08C2FBF8, Word);
@@ -765,6 +772,7 @@ HOT79(0x08BB0F28u, func_08BB0F28, Word);
 HOT79(0x08BB0FF0u, func_08BB0FF0, Word);
 HOT79(0x08BB10B8u, func_08BB10B8, Word);
 HOT79(0x08BCFDECu, func_08BCFDEC, Word);
+HOT79(0x08BBFF84u, func_08BBFF84, Word);
 HOT79(0x08BD3718u, func_08BD3718, Word);
 HOT79(0x08BE08B4u, func_08BE08B4, Word);
 HOT79(0x08BE0EB8u, func_08BE0EB8, Word);

@@ -109,6 +109,8 @@ void func_08A51D94(Runtime &rt, AllegrexContext &ctx) { convert_string(rt, ctx, 
 void func_08A7AF84(Runtime &rt, AllegrexContext &ctx) { convert_string(rt, ctx, 0x08A7AD98u); }
 void func_08AB4C40(Runtime &rt, AllegrexContext &ctx) { convert_string(rt, ctx, 0x08AB4A50u); }
 void func_08818430(Runtime &rt, AllegrexContext &ctx) { release_member_then_tail(rt, ctx, 0x08CBE1F0u, 0x14u, 0x08A780B0u); }
+// func_08818430 with other constants:
+void func_08869C6C(Runtime &rt, AllegrexContext &ctx) { release_member_then_tail(rt, ctx, 0x08CBF680u, 0x4u, 0x08B64654u); }
 void func_0881C2B8(Runtime &rt, AllegrexContext &ctx) { release_member_then_tail(rt, ctx, 0x08CBE450u, 0x14u, 0x08A780B0u); }
 void func_0883903C(Runtime &rt, AllegrexContext &ctx) { release_member_then_tail(rt, ctx, 0x08CBDAB8u, 0x14u, 0x08A780B0u); }
 void func_088419A0(Runtime &rt, AllegrexContext &ctx) { release_member_then_tail(rt, ctx, 0x08CBD9A8u, 0x14u, 0x08A780B0u); }
@@ -164,6 +166,7 @@ NEW5(0x08A51D94u, func_08A51D94, Word);
 NEW5(0x08A7AF84u, func_08A7AF84, Word);
 NEW5(0x08AB4C40u, func_08AB4C40, Word);
 NEW5(0x08818430u, func_08818430, Word);
+NEW5(0x08869C6Cu, func_08869C6C, Word);
 NEW5(0x0881C2B8u, func_0881C2B8, Word);
 NEW5(0x0883903Cu, func_0883903C, Word);
 NEW5(0x088419A0u, func_088419A0, Word);

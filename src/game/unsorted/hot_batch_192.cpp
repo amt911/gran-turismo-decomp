@@ -202,6 +202,107 @@ void func_0886F9B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08B64654u);
 }
+// func_0886F9B4 with other constants:
+void func_0887AC44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 link = self + 0x4u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+        put(rt, self, 0x08CBFDA8u);
+        const u32 next = word(rt, link + 4u);
+        ctx.gpr[3] = next;
+        ctx.gpr[4] = next;
+        if (next != 0u) {
+            const u32 vtable = word(rt, next);
+            ctx.gpr[3] = vtable;
+            ctx.gpr[2] = word(rt, vtable);
+            ctx.gpr[5] = word(rt, self + 0x4u);
+            call_here(rt, ctx, ctx.gpr[2]);
+            put(rt, link + 4u, 0u);
+            put(rt, self + 0x4u, 0u);
+        }
+        ctx.gpr[2] = 0x08CBFDE8u;
+        put(rt, self, ctx.gpr[2]);
+        ctx.gpr[4] = self;
+    }
+    jump(ctx, 0x08B64654u);
+}
+void func_08880808(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 link = self + 0xCu;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+        put(rt, self, 0x08CC12A0u);
+        const u32 next = word(rt, link + 4u);
+        ctx.gpr[3] = next;
+        ctx.gpr[4] = next;
+        if (next != 0u) {
+            const u32 vtable = word(rt, next);
+            ctx.gpr[3] = vtable;
+            ctx.gpr[2] = word(rt, vtable);
+            ctx.gpr[5] = word(rt, self + 0xCu);
+            call_here(rt, ctx, ctx.gpr[2]);
+            put(rt, link + 4u, 0u);
+            put(rt, self + 0xCu, 0u);
+        }
+        ctx.gpr[2] = 0x08CBF428u;
+        put(rt, self, ctx.gpr[2]);
+        ctx.gpr[4] = self;
+    }
+    jump(ctx, 0x08B64654u);
+}
+void func_08BB922C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 link = self + 0x8u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+        put(rt, self, 0x08CC3BF8u);
+        const u32 next = word(rt, link + 4u);
+        ctx.gpr[3] = next;
+        ctx.gpr[4] = next;
+        if (next != 0u) {
+            const u32 vtable = word(rt, next);
+            ctx.gpr[3] = vtable;
+            ctx.gpr[2] = word(rt, vtable);
+            ctx.gpr[5] = word(rt, self + 0x8u);
+            call_here(rt, ctx, ctx.gpr[2]);
+            put(rt, link + 4u, 0u);
+            put(rt, self + 0x8u, 0u);
+        }
+        ctx.gpr[2] = 0x08CBF518u;
+        put(rt, self, ctx.gpr[2]);
+        ctx.gpr[4] = self;
+    }
+    jump(ctx, 0x08B64654u);
+}
+void func_08BBA5F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 link = self + 0x8u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+        put(rt, self, 0x08CC3F38u);
+        const u32 next = word(rt, link + 4u);
+        ctx.gpr[3] = next;
+        ctx.gpr[4] = next;
+        if (next != 0u) {
+            const u32 vtable = word(rt, next);
+            ctx.gpr[3] = vtable;
+            ctx.gpr[2] = word(rt, vtable);
+            ctx.gpr[5] = word(rt, self + 0x8u);
+            call_here(rt, ctx, ctx.gpr[2]);
+            put(rt, link + 4u, 0u);
+            put(rt, self + 0x8u, 0u);
+        }
+        ctx.gpr[2] = 0x08CBF518u;
+        put(rt, self, ctx.gpr[2]);
+        ctx.gpr[4] = self;
+    }
+    jump(ctx, 0x08B64654u);
+}
 // Destructor step of a node whose vtable is 0x08CBF840 (link member at +0xC): destroys the next node (its destructor,
 // a1 = this link member), clears the link, sets the base vtable 0x08CBF428 and tail-jumps to 0x08B64654.
 // v0 = the base vtable on the jump; v1 = 0 without a next node, else the callee's v1.
@@ -1983,6 +2084,10 @@ void func_08C55664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT192(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_192::name, gt::ReturnKind::kind)
 HOT192(0x0886F9B4u, func_0886F9B4, Word);
+HOT192(0x0887AC44u, func_0887AC44, Word);
+HOT192(0x08880808u, func_08880808, Word);
+HOT192(0x08BB922Cu, func_08BB922C, Word);
+HOT192(0x08BBA5F0u, func_08BBA5F0, Word);
 HOT192(0x0886FB60u, func_0886FB60, Word);
 HOT192(0x0886FD0Cu, func_0886FD0C, Word);
 HOT192(0x0886FEB8u, func_0886FEB8, Word);

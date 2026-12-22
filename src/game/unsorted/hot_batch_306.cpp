@@ -178,6 +178,56 @@ void func_0898071C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
     }
 }
+// func_0898071C with other constants:
+void func_089905CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const u32 mode = ctx.gpr[6];
+    const u32 slot = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x40u);
+    SavedRegisters saved(rt, ctx, frame, {{19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}, {17u, 0x24u}, {20u, 0x30u}, {31u, 0x34u}});
+    ctx.gpr[19] = object;
+    ctx.gpr[18] = mode;
+    ctx.gpr[16] = slot;
+    if (mode == 0) {
+        ctx.gpr[18] = frame.at(0xCu);
+        call_set(rt, ctx, 0x0898E170u, {frame.at(0xCu), ctx.gpr[5]});
+        const u32 value = word(rt, frame.at(0xCu));
+        ctx.gpr[16] = frame.at(0x10u);
+        if (value == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA3CB8u});
+        ctx.gpr[17] = value;
+        call_set(rt, ctx, 0x08A6D2D4u, {frame.at(0x10u), value + 0x160u});
+        const u32 cell = word(rt, frame.at(0x10u));
+        if (object != frame.at(0x10u)) call_set(rt, ctx, 0x08A5BAD8u, {object, cell});
+        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
+        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
+    } else if (mode == 1) {
+        ctx.gpr[20] = frame.at(0x8u);
+        call_set(rt, ctx, 0x0898E170u, {frame.at(0x8u), ctx.gpr[5]});
+        const u32 self = word(rt, frame.at(0x8u));
+        ctx.gpr[19] = self;
+        if (self == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA3CB8u});
+        const u32 pointer = word(rt, slot);
+        ctx.gpr[17] = pointer;
+        if (pointer == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA3C7Cu});
+        const u32 vtable = word(rt, pointer);
+        ctx.gpr[16] = frame.at(0x4u);
+        const u32 method = word(rt, vtable + 0xCu);
+        ctx.gpr[17] = self + 0x130u;
+        call_set(rt, ctx, method, {frame.at(0x4u), pointer});
+        call_set(rt, ctx, 0x08B855E0u, {self + 0x160u, frame.at(0x4u)});
+        store8(self + 0x1B4u, mode);
+        const u32 data = word(rt, frame.at(0x4u));
+        const u32 header = data - 0xCu;
+        ctx.gpr[16] = header;
+        if (header != 0x08D74FD0u) {
+            const u32 count = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
+            if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
+        }
+        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
+    } else {
+        ctx.gpr[2] = 1u;
+    }
+}
 // 0x0898B53C (a0 = object, a2 = mode, a3 = slot): the same as 0x0898071C with 0x089896CC in place of 0x0897E844 and the other
 // panic strings of its asm (0x08CA39F0, 0x08CA39E8); mode 0 and mode 1 as there, other modes leave v0 = 1.
 void func_0898B53C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -816,6 +866,7 @@ void func_08A95220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT306(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_306::name, gt::ReturnKind::kind)
 HOT306(0x0898071Cu, func_0898071C, Word);
+HOT306(0x089905CCu, func_089905CC, Word);
 HOT306(0x0898B53Cu, func_0898B53C, Word);
 HOT306(0x08A1FCECu, func_08A1FCEC, Word);
 HOT306(0x08918998u, func_08918998, Word);

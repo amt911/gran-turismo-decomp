@@ -2070,6 +2070,19 @@ void func_08C3F7A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self, 0x08CD7118u);
     ctx.gpr[2] = 0x08CD7118u;
 }
+// func_08C3F7A8 with other constants:
+void func_08C4F9A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
+    const u32 self = ctx.gpr[4];
+    ctx.gpr[16] = self;
+    put(rt, self, 0x08CD93D8u);
+    call_set(rt, ctx, 0x08C4F124u, {word(rt, self + 0x8u), word(rt, self + 0xCu), frame.at(0u)});
+    const u32 owned = word(rt, self + 0x8u);
+    if (owned != 0u) call_set(rt, ctx, 0x08B35254u, {owned});
+    put(rt, self, 0x08CD9428u);
+    ctx.gpr[2] = 0x08CD9428u;
+}
 // 0x08BBBC8C: the 4-byte steps from a1 + 4 up to the end word at a0 + 4 (signed (end - (a1 + 4)) >> 2 of them) are copied as
 // two halfwords each to a1 upward; the end word becomes end - 4. v0 is a1.
 void func_08BBBC8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2647,6 +2660,7 @@ HOT188(0x08B85B5Cu, func_08B85B5C, Word);
 HOT188(0x08C02894u, func_08C02894, Word);
 HOT188(0x08BA56ECu, func_08BA56EC, Word);
 HOT188(0x08C3F7A8u, func_08C3F7A8, Word);
+HOT188(0x08C4F9A8u, func_08C4F9A8, Word);
 HOT188(0x08BBBC8Cu, func_08BBBC8C, Word);
 HOT188(0x08BC31A0u, func_08BC31A0, Word);
 HOT188(0x08BF0EF0u, func_08BF0EF0, Word);

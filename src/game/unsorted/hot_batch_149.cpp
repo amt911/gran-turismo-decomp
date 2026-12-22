@@ -123,6 +123,8 @@ void func_08899F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vi
 void func_08899FE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { virtual_float(rt, ctx, 0x68u); }
 void func_0889A01C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { virtual_float(rt, ctx, 0x6Cu); }
 void func_08A1B388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_field(rt, ctx, 0x08ACAFCCu, 0x8u); }
+// func_08A1B388 with other constants:
+void func_089CFE60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_field(rt, ctx, 0x089CFCCCu, 0x198u); }
 void func_08A1B390(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_field(rt, ctx, 0x08ACAFD4u, 0x8u); }
 void func_08A1B398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_field(rt, ctx, 0x08ACAFDCu, 0x8u); }
 void func_08A1B3A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_field(rt, ctx, 0x08ACAFE4u, 0x8u); }
@@ -173,6 +175,7 @@ HOT149(0x08899F70u, func_08899F70, Float);
 HOT149(0x08899FE4u, func_08899FE4, Float);
 // HOT149(0x0889A01Cu, func_0889A01C, Float);  // compared equal, but the synthetic sabotage went undetected: not verified
 HOT149(0x08A1B388u, func_08A1B388, Word);
+HOT149(0x089CFE60u, func_089CFE60, Word);
 HOT149(0x08A1B390u, func_08A1B390, Word);
 HOT149(0x08A1B398u, func_08A1B398, Word);
 HOT149(0x08A1B3A0u, func_08A1B3A0, Word);

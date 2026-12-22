@@ -242,6 +242,8 @@ void tagged_float(Runtime &rt, AllegrexContext &ctx) {
 }
 
 void func_08B8CB18(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
+// func_08B8CB18 with other constants:
+void func_08BEE09C(Runtime &rt, AllegrexContext &ctx) { tagged_int(rt, ctx, 0x08B8C590u); }
 void func_08C00610(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
 
 // 0x089B8DA0 (a0 = self, a1 = a flag, a2 = an object, a3 = an extra value): 0x08A5BA28(object); the object's +0x48 member
@@ -272,4 +274,5 @@ void func_08C00610(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
 
 #define NEW949(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_949_p15::name, gt::ReturnKind::kind)
 NEW949(0x08B8CB18u, func_08B8CB18, Word);
+NEW949(0x08BEE09Cu, func_08BEE09C, Word);
 NEW949(0x08C00610u, func_08C00610, Word);

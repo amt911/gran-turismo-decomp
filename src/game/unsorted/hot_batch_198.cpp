@@ -232,6 +232,16 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 void func_08A5F2F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     take_virtual_buffer(rt, ctx);
 }
+// func_08A5F2F0 with other constants:
+void func_08A88B80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    take_virtual_buffer(rt, ctx);
+}
+void func_08A8BF00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    take_virtual_buffer(rt, ctx);
+}
+void func_08A98194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    take_virtual_buffer(rt, ctx);
+}
 void func_08A60B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     take_virtual_buffer(rt, ctx);
 }
@@ -367,6 +377,34 @@ void func_0883DC54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[5] = ctx.gpr[3];
         ctx.gpr[4] = ctx.gpr[2];
         call_here(rt, ctx, 0x08930204u);
+        ctx.gpr[5] = ctx.gpr[2];
+        ctx.gpr[4] = frame.at(0u);
+        call_here(rt, ctx, 0x08A85B1Cu);
+        ctx.gpr[4] = ctx.gpr[17];
+        if (ctx.gpr[17] != frame.at(0u)) {
+            ctx.gpr[5] = word(rt, frame.at(0u));
+            call_here(rt, ctx, 0x08A5BAD8u);
+        }
+        ctx.gpr[4] = frame.at(0u);
+        call_here(rt, ctx, 0x08A5B9ECu);
+    }
+}
+// func_0883DC54 with other constants:
+void func_0883BB54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
+    ctx.gpr[17] = ctx.gpr[4];
+    if (static_cast<s32>(ctx.gpr[5]) > 0) {
+        ctx.gpr[16] = word(rt, ctx.gpr[6]);
+        ctx.gpr[4] = 0x08C9BD48u;
+        if (ctx.gpr[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+        ctx.gpr[3] = word(rt, ctx.gpr[16]);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x50u);
+        ctx.gpr[4] = ctx.gpr[16];
+        call_here(rt, ctx, ctx.gpr[2]);
+        ctx.gpr[5] = ctx.gpr[3];
+        ctx.gpr[4] = ctx.gpr[2];
+        call_here(rt, ctx, 0x0892FFA0u);
         ctx.gpr[5] = ctx.gpr[2];
         ctx.gpr[4] = frame.at(0u);
         call_here(rt, ctx, 0x08A85B1Cu);
@@ -2558,6 +2596,9 @@ void func_08C798FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT198(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_198::name, gt::ReturnKind::kind)
 HOT198(0x08A5F2F0u, func_08A5F2F0, Word);
+HOT198(0x08A88B80u, func_08A88B80, Word);
+HOT198(0x08A8BF00u, func_08A8BF00, Word);
+HOT198(0x08A98194u, func_08A98194, Word);
 HOT198(0x08A60B2Cu, func_08A60B2C, Word);
 HOT198(0x08A74394u, func_08A74394, Word);
 HOT198(0x08A84440u, func_08A84440, Word);
@@ -2577,6 +2618,7 @@ HOT198(0x08C7464Cu, func_08C7464C, Word);
 // HOT198(0x08804028u, func_08804028, Word);  // no comparable synthetic case yet
 HOT198(0x08833454u, func_08833454, Word);
 HOT198(0x0883DC54u, func_0883DC54, Word);
+HOT198(0x0883BB54u, func_0883BB54, Word);
 // HOT198(0x0885BF5Cu, func_0885BF5C, Word);  // no comparable synthetic case yet
 HOT198(0x0885D8CCu, func_0885D8CC, Word);
 HOT198(0x0885E360u, func_0885E360, Word);

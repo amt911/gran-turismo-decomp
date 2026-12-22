@@ -552,6 +552,16 @@ void func_08ACB1C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail != 0u) jump(ctx, tail);
 }
+// func_08ACB1C8 with other constants:
+void func_08ACF190(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    std::uint32_t tail = 0u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, frame.at(0x0u), G[31]);
+        tail = counter_step_body(rt, ctx);
+    }
+    if (tail != 0u) jump(ctx, tail);
+}
 
 // Slot release of the object at a0 from the request at a1 (see `slot_release_body`); tail-calls the release when one is due.
 void func_08B97DE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -755,6 +765,7 @@ void func_08BD7070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { st
 #define HOT228(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_228::name, gt::ReturnKind::kind)
 HOT228(0x089B3BB0u, func_089B3BB0, Word);
 HOT228(0x08ACB1C8u, func_08ACB1C8, Word);
+HOT228(0x08ACF190u, func_08ACF190, Word);
 HOT228(0x08B97DE0u, func_08B97DE0, Word);
 // HOT228(0x08BAF270u, func_08BAF270, Word);  // no comparable synthetic case yet
 HOT228(0x08A61310u, func_08A61310, Word);

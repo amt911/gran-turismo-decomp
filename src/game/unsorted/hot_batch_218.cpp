@@ -385,6 +385,8 @@ void func_0899AD34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sc
 // follows. Then 0x089F7C44u with the owner and the slot, and 0x089F9B74 with the slot.
 void func_089F9234(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x50u); put(rt, frame.at(0x38u), G[18]); put(rt, frame.at(0x30u), G[16]); put(rt, frame.at(0x3Cu), G[19]); put(rt, frame.at(0x40u), G[31]); put(rt, frame.at(0x34u), G[17]); G[18] = frame.at(4u); G[16] = 0x08D74FD0u; G[19] = G[4]; G[4] = G[18]; G[17] = G[5]; call_here(rt, ctx, 0x089FA09Cu); G[2] = G[16] + 0xCu; G[6] = word(rt, G[17]); put(rt, frame.at(0x18u), G[2]); G[3] = 0xFFFFFFFFu; G[2] = 0x08CCFCB0u; put(rt, frame.at(0x1Cu), G[3]); G[4] = G[17]; put(rt, frame.at(0x14u), G[2]); put(rt, frame.at(0x20u), G[18]); G[2] = word(rt, G[6] + 8u); G[5] = frame.at(0x14u); call_here(rt, ctx, G[2]); G[3] = word(rt, frame.at(0x18u)); G[2] = 0x08CCD990u; G[17] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; put(rt, frame.at(0x14u), G[2]); G[4] = G[3] - 4u; if (G[17] != G[16]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[19]; G[5] = G[18]; call_here(rt, ctx, 0x089F7C44u); G[4] = G[18]; call_here(rt, ctx, 0x089F9B74u); G[18] = word(rt, frame.at(0x38u)); G[16] = word(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x3Cu)); G[17] = word(rt, frame.at(0x34u)); } }
 void func_08A36364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_string_member(rt, ctx, 0x08CACEB8u, 0x08A354ECu, 0x08CACF04u, 0x08A350C4u, false); }
+// func_08A36364 with other constants:
+void func_08A45330(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_string_member(rt, ctx, 0x08CADDF4u, 0x08A449B8u, 0x08CADE28u, 0x08A44710u, false); }
 void func_08A3E350(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_string_member(rt, ctx, 0x08CAD898u, 0x08A3D8B0u, 0x08CAD8CCu, 0x08B0C174u, true); }
 // 08A5E338: Element at the owner's +0x18 / +0x1C; the 0x50 slot of the object's vtable. For the record a3 points at, asks the object it holds (vtable +50) through a0 with null message 0x08CB0080u,
 // takes the second record of the owner (+0x18 / +0x1C) and asks it the same way, calls 0x08B702B4u with both results, then
@@ -1614,6 +1616,7 @@ HOT218(0x088B3C40u, func_088B3C40, Word);
 HOT218(0x0899AD34u, func_0899AD34, Word);
 // HOT218(0x089F9234u, func_089F9234, Word);  // no comparable synthetic case yet
 HOT218(0x08A36364u, func_08A36364, Word);
+HOT218(0x08A45330u, func_08A45330, Word);
 HOT218(0x08A3E350u, func_08A3E350, Word);
 // HOT218(0x08A5E338u, func_08A5E338, Word);  // no comparable synthetic case yet
 // HOT218(0x088280F8u, func_088280F8, Word);  // no comparable synthetic case yet

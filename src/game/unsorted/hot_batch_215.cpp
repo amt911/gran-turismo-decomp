@@ -318,6 +318,13 @@ void func_08969438(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08982268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { run_component_handler(rt, ctx, 0x1F4u); }
 // 0x08991794: replace_member_object with label 0x08CA3FBC and creator 0x08A76A94 (see above).
 void func_08991794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { replace_member_object(rt, ctx, 0x08CA3FBCu, 0x08A76A94u); }
+// func_08991794 with other constants:
+void func_089C85AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { replace_member_object(rt, ctx, 0x08CA6628u, 0x089A88B8u); }
+void func_089D4D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { replace_member_object(rt, ctx, 0x08CA6CBCu, 0x089FEDFCu); }
+void func_089FE04C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { replace_member_object(rt, ctx, 0x08CA88A8u, 0x089FEDFCu); }
+void func_089FEE9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { replace_member_object(rt, ctx, 0x08CA8998u, 0x08965418u); }
+void func_08A5D0BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { replace_member_object(rt, ctx, 0x08CB0060u, 0x08A76A94u); }
+void func_08A9B808(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { replace_member_object(rt, ctx, 0x08CB2540u, 0x08A76A94u); }
 void func_089DD580(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bind_by_mode(rt, ctx, 0x089DCADCu, 0x089DCE68u); }
 // 0x08A0E0F4: apply_stream_value_twice (above) with the two calls 0x08A0D4F8 and 0x08A0D024.
 void func_08A0E0F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1853,6 +1860,12 @@ HOT215(0x0883DACCu, func_0883DACC, Word);
 HOT215(0x08969438u, func_08969438, Word);
 HOT215(0x08982268u, func_08982268, Word);
 HOT215(0x08991794u, func_08991794, Word);
+HOT215(0x089C85ACu, func_089C85AC, Word);
+HOT215(0x089D4D6Cu, func_089D4D6C, Word);
+HOT215(0x089FE04Cu, func_089FE04C, Word);
+HOT215(0x089FEE9Cu, func_089FEE9C, Word);
+HOT215(0x08A5D0BCu, func_08A5D0BC, Word);
+HOT215(0x08A9B808u, func_08A9B808, Word);
 HOT215(0x089DD580u, func_089DD580, Word);
 HOT215(0x08A0E0F4u, func_08A0E0F4, Word);
 // HOT215(0x08BF8858u, func_08BF8858, Word);  // no comparable synthetic case yet

@@ -110,6 +110,30 @@ void func_0898970C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[16] = saved_s0;
     ctx.gpr[31] = saved_ra;
 }
+// func_0898970C with other constants:
+void func_0898E210(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 saved_ra = ctx.gpr[31];
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0x10u), saved_s0);
+    put(rt, frame.at(0x14u), saved_ra);
+    call(rt, ctx, 0x0898E170u, {frame.at(0u)});
+    const u32 object = word(rt, frame.at(0u));
+    ctx.gpr[16] = object;
+    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3CB8u});
+    const u32 base = object + 0x130u;
+    // Raw words, not float values: lwc1 / swc1 move the bits unchanged, NaN payloads included.
+    const u32 first = word(rt, base + 0x40u);
+    const u32 second = word(rt, base + 0x44u);
+    put(rt, base + 0xBCu, first);
+    put(rt, base + 0xC0u, second);
+    ctx.gpr[2] = base;
+    ctx.fpr[0] = std::bit_cast<float>(first);
+    ctx.fpr[1] = std::bit_cast<float>(second);
+    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    ctx.gpr[16] = saved_s0;
+    ctx.gpr[31] = saved_ra;
+}
 
 // 0x089AB444: 0x089AB370(scope), member at +0x14, 0x089D5B30(message) as the value, 0x08978D3C(member, value).
 
@@ -182,3 +206,4 @@ void func_0898970C(Runtime &rt, AllegrexContext &ctx) {
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p16::name, gt::ReturnKind::kind)
 NEWM1616(0x0898970Cu, func_0898970C, Word);
+NEWM1616(0x0898E210u, func_0898E210, Word);

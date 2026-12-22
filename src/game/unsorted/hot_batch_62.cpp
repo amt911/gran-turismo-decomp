@@ -88,6 +88,17 @@ void func_08B8E360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (object == 0u) return;
     forward_to_method(rt, ctx, object, 4u, object);
 }
+// func_08B8E360 with other constants:
+void func_08ABEA10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t object = ctx.gpr[4];
+    if (object == 0u) return;
+    forward_to_method(rt, ctx, object, 8u, object);
+}
+void func_08C1F634(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t object = ctx.gpr[4];
+    if (object == 0u) return;
+    forward_to_method(rt, ctx, object, 4u, object);
+}
 
 // func_08BD5ED8 / func_08BD5EFC / func_08BE0668 / func_08BE068C(this): the method at vtable offset 4 of the object this[3] (tail call, a0 = that
 // object); returns 0 when this[3] is null.
@@ -99,6 +110,23 @@ void forward_member_12(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
     forward_to_method(rt, ctx, child, 4u, child);
 }
 void func_08BD5ED8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+// func_08BD5ED8 with other constants:
+void func_08B977B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08B977DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08B995F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BA3C2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BA49E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BA4DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BA53E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BA62CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BBD194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BBD51C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BBD540(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BCF828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BDB1CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BDB1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08BDB25C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
+void func_08C3C874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
 void func_08BD5EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
 void func_08BE0668(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
 void func_08BE068C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx); }
@@ -511,7 +539,25 @@ void func_08BD2F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT62(0x0887D33Cu, func_0887D33C, Word);
 HOT62(0x0887D364u, func_0887D364, Word);
 HOT62(0x08B8E360u, func_08B8E360, Word);
+HOT62(0x08ABEA10u, func_08ABEA10, Word);
+HOT62(0x08C1F634u, func_08C1F634, Word);
 HOT62(0x08BD5ED8u, func_08BD5ED8, Word);
+HOT62(0x08B977B8u, func_08B977B8, Word);
+HOT62(0x08B977DCu, func_08B977DC, Word);
+HOT62(0x08B995F4u, func_08B995F4, Word);
+HOT62(0x08BA3C2Cu, func_08BA3C2C, Word);
+HOT62(0x08BA49E4u, func_08BA49E4, Word);
+HOT62(0x08BA4DC8u, func_08BA4DC8, Word);
+HOT62(0x08BA53E8u, func_08BA53E8, Word);
+HOT62(0x08BA62CCu, func_08BA62CC, Word);
+HOT62(0x08BBD194u, func_08BBD194, Word);
+HOT62(0x08BBD51Cu, func_08BBD51C, Word);
+HOT62(0x08BBD540u, func_08BBD540, Word);
+HOT62(0x08BCF828u, func_08BCF828, Word);
+HOT62(0x08BDB1CCu, func_08BDB1CC, Word);
+HOT62(0x08BDB1F0u, func_08BDB1F0, Word);
+HOT62(0x08BDB25Cu, func_08BDB25C, Word);
+HOT62(0x08C3C874u, func_08C3C874, Word);
 HOT62(0x08BD5EFCu, func_08BD5EFC, Word);
 HOT62(0x08BE0668u, func_08BE0668, Word);
 HOT62(0x08BE068Cu, func_08BE068C, Word);

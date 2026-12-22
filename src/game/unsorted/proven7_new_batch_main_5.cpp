@@ -148,6 +148,9 @@ void store_virtual_at_14(Runtime &rt, AllegrexContext &ctx, u32 name, u32 offset
 }
 
 void func_08B86B68(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08C97DA8u, 0u, 0x3Cu, Store::Word); }
+// func_08B86B68 with other constants:
+void func_08A5F7AC(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08CB00F8u, 0u, 0x4Cu, Store::Word); }
+void func_08A8583C(Runtime &rt, AllegrexContext &ctx) { store_virtual_at_14(rt, ctx, 0x08CB181Cu, 0u, 0x3Cu, Store::Word); }
 
 // 0x08AB6F7C / 0x08AB7054 (a0 = this, a1 = a holder): the holder's word at +0xC must be non-null (0x08CB4250 names it)
 // and goes to the real call as its second argument, with this as the first. v0 = this.
@@ -392,3 +395,5 @@ NEW5(0x08B15360u, func_08B15360, Word);
 NEW5(0x08B2235Cu, func_08B2235C, Word);
 NEW5(0x08A71F1Cu, func_08A71F1C, Word);
 NEW5(0x08B86B68u, func_08B86B68, Word);
+NEW5(0x08A5F7ACu, func_08A5F7AC, Word);
+NEW5(0x08A8583Cu, func_08A8583C, Word);

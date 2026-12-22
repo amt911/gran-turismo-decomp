@@ -1018,6 +1018,41 @@ void func_089EF70C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_string(rt, ctx, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
     call_set(rt, ctx, kDestroy, {source});
 }
+// func_089EF70C with other constants:
+void func_089EF570(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t target = ctx.gpr[4];
+    const std::uint32_t second = ctx.gpr[5];
+    const std::uint32_t args = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x40u);
+    if (signed_of(ctx.gpr[6]) > 0) {
+        const std::uint32_t object = word(rt, args);
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA7E0Cu});
+        const std::uint32_t text = frame.at(0x14u);
+        const std::uint32_t source = frame.at(0x10u);
+        ctx.gpr[3] = word(rt, object);
+        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
+        call_set(rt, ctx, ctx.gpr[2], {text, object});
+        call_set(rt, ctx, 0x089EE140u, {source, second});
+        const std::uint32_t record = word(rt, source);
+        if (record == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA7EB4u});
+        put(rt, record + 0x230u, call_set(rt, ctx, 0x08B20A54u, {0x08CF586Cu, word(rt, text), 0xFFFFFFFFu}));
+        call_set(rt, ctx, kDestroy, {source});
+        release_string(rt, ctx, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
+        return;
+    }
+    const std::uint32_t source = frame.at(4u);
+    call_set(rt, ctx, 0x089EE140u, {source});
+    const std::uint32_t record = word(rt, source);
+    if (record == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA7EB4u});
+    const std::uint32_t name = call_set(rt, ctx, 0x08B20968u, {0x08CF586Cu, word(rt, record + 0x230u)});
+    const std::uint32_t text = frame.at(8u);
+    const std::uint32_t temporary = frame.at(0xCu);
+    call_set(rt, ctx, 0x08B85EB8u, {text, name, frame.at(2u)});
+    call_set(rt, ctx, 0x08A6D2D4u, {temporary, text});
+    keep_temporary(rt, ctx, target, temporary);
+    release_string(rt, ctx, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    call_set(rt, ctx, kDestroy, {source});
+}
 
 // func_08B8634C(self, position, removed, inserted): the libstdc++ copy-on-write string _M_mutate: the gap at position
 // changes from `removed` to `inserted` bytes. When the new length exceeds the capacity or the rep is shared, a new rep
@@ -2609,6 +2644,7 @@ HOT112(0x08B67418u, func_08B67418, Float);
 // HOT112(0x08B67C70u, func_08B67C70, Float);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT112(0x089ABDCCu, func_089ABDCC, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT112(0x089EF70Cu, func_089EF70C, Word);
+HOT112(0x089EF570u, func_089EF570, Word);
 HOT112(0x08B8634Cu, func_08B8634C, Word);
 HOT112(0x08A180CCu, func_08A180CC, Word);
 HOT112(0x08B6EF68u, func_08B6EF68, Float);
