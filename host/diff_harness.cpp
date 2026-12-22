@@ -4,6 +4,7 @@
 #include "fiber.hpp"
 #include "guest_call.hpp"
 #include "import_replay.hpp"
+#include "unwind_input.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 
@@ -155,6 +156,10 @@ struct Entry {
     unsigned scripted_cases{};
     unsigned scripted_equal{};
     std::uint64_t scripted_calls{};
+    // Compared cases where the original reached the unwinder (spec 2026-12-21-synth-exceptions-design.md): only the unwinder's
+    // input is compared, not a landing, so they are weaker evidence, counted apart.
+    unsigned unwound_cases{};
+    unsigned unwound_equal{};
     std::uint64_t calls{};    // all calls seen, to spread the compared cases over the run
     std::uint64_t next_sample{};
     std::string first_mismatch;
@@ -300,6 +305,47 @@ struct InCase {
         set_kernel_isolated(false);
     }
 };
+
+// The stop at a throw (spec 2026-12-21-synth-exceptions-design.md, stage 2), synthetic runs only: entry to the unwinder ends
+// a case's run, whatever call depth it is at (the recompiled and decompiled frames unwind on the host as for GuestStopped),
+// and what the guest unwinder would read is captured there. Not a std::exception: nothing else may catch it.
+struct UnwindReached {
+    UnwindInput input;
+};
+EhTable g_eh_rows;
+psprecomp::Runtime::RecompiledFunction g_unwind_original = nullptr;
+
+void unwind_stop(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    if (!g_synthetic_call || !g_in_case) {
+        g_unwind_original(rt, ctx);
+        return;
+    }
+    UnwindRegisters regs;
+    for (unsigned r = 0u; r < 32u; ++r) {
+        regs.gpr[r] = ctx.gpr[r];
+        regs.fpr[r] = ctx.fpr_bits(r);
+    }
+    for (std::size_t i = 0u; i < regs.vfpu.size(); ++i) regs.vfpu[i] = std::bit_cast<std::uint32_t>(ctx.vfpu[i]);
+    for (std::size_t i = 0u; i < regs.vfpu_ctrl.size(); ++i) regs.vfpu_ctrl[i] = static_cast<std::uint32_t>(ctx.vfpu_ctrl[i]);
+    throw UnwindReached{capture_unwind_input(g_eh_rows, regs, [&](std::uint32_t address) { return rt.memory().load32(address); })};
+}
+
+// GT_SYNTH_UNWIND=off: no stop, so a function that ends in a throw is not comparable, as before. The table is written by
+// tools.decomp_gate (GT_SYNTH_EH_ROWS names another one).
+void install_unwind_stop(psprecomp::Runtime &runtime) {
+    if (const char *off = std::getenv("GT_SYNTH_UNWIND"); off != nullptr && std::string_view(off) == "off") return;
+    const char *path = std::getenv("GT_SYNTH_EH_ROWS");
+    std::ifstream file(path != nullptr ? path : "recomp/analysis/eh_rows.tsv");
+    std::stringstream text;
+    text << file.rdbuf();
+    g_eh_rows = EhTable::parse(text.str());
+    g_unwind_original = runtime.function_at(kUnwindRaise);
+    if (g_eh_rows.size() == 0u || g_unwind_original == nullptr) {
+        std::cerr << "[decomp] unwind stop off: no unwind rows (.venv/bin/python -m tools.decomp_gate writes recomp/analysis/eh_rows.tsv)\n";
+        return;
+    }
+    runtime.register_function(kUnwindRaise, &unwind_stop, "unwind-stop");
+}
 
 // Whole-RAM snapshots, now only around a recorded import (record_import). They reuse a few 32 MiB buffers:
 // allocating (and faulting in) a fresh one per snapshot
@@ -675,12 +721,16 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     g_scripted_seen = 0u;
     g_nested_ran.clear();
     g_before_import.reset();
+    std::optional<UnwindInput> original_unwound, decompiled_unwound;
     {
         InCase in_case;
         PhaseScope recording(ImportPhase::Recording);
         if (g_synthetic_call) {
             try {
                 original_ran = run_original_isolated(rt, original_ctx, entry);
+            } catch (const UnwindReached &reached) {  // it threw: the case ends here for both runs
+                original_unwound = reached.input;
+                original_ran = true;
             } catch (const GuestStopped &) {
                 throw;
             } catch (const std::exception &error) {  // generated inputs: the original faulted, so nothing to compare
@@ -691,6 +741,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             original_ran = run_original_isolated(rt, original_ctx, entry);
         }
         original_refused = kernel_isolation_broken();
+    }
+    if (original_unwound && !unwind_can_leave(*original_unwound, g_sentinel)) {  // decided by the original alone, as before the stop
+        original_ran = false;
+        g_last_stop = "unwinder stop: no handler can be reached from this throw";
     }
     if (!original_ran) {
         ++entry.skipped;
@@ -799,6 +853,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                            ", which the original's run didn't";
             decompiled_ran = true;
         }
+    } catch (const UnwindReached &reached) {
+        decompiled_unwound = reached.input;
+        decompiled_ran = true;
+        if (const auto leftover = g_log.leftover()) replay_error = *leftover;
     } catch (const ReplayMismatch &error) {  // a different import call than the original's
         replay_error = error.what();
         decompiled_ran = true;
@@ -829,6 +887,27 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     decompiled_ctx.gpr[31] = entry_ctx.gpr[31];
     const EndState decompiled = end_state(decompiled_ctx, {}, entry_ctx.gpr[29]);
 
+    std::optional<std::string> unwind_difference;
+    if (original_unwound && decompiled_unwound) {
+        const UnwindVerdict verdict = judge_unwind(*original_unwound, *decompiled_unwound, kCallReturnSentinel, g_sentinel);
+        if (verdict.kind == UnwindVerdict::Kind::NotComparable) {
+            ++entry.skipped;
+            g_last_stop = verdict.text;
+            if (entry.first_skip.empty()) entry.first_skip = g_last_stop;
+            log_skip(entry, "unwind");
+            keep_original_result();
+            ctx = original_ctx;
+            ctx.pc = entry_ctx.gpr[31];
+            return;
+        }
+        if (verdict.kind == UnwindVerdict::Kind::Mismatch) unwind_difference = verdict.text;
+    } else if (original_unwound) {
+        unwind_difference = "the original threw (reached the unwinder), the decompiled run did not";
+    } else if (decompiled_unwound) {
+        unwind_difference = "the decompiled run threw (reached the unwinder), the original did not";
+    }
+    const bool unwound = original_unwound || decompiled_unwound;
+
     ++entry.compared;
     const std::size_t scripted_in_case = g_log.scripted_count();
     // Every page either run wrote, by address; the rest of RAM is the entry state in both runs.
@@ -845,6 +924,7 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (first_page_difference(by_original, kPage, original.ignore_begin, original.ignore_end)) ++entry.informative;
     auto difference = !replay_error.empty() ? std::optional<std::string>("import replay: " + replay_error)
                       : !decompiled_fault.empty() ? std::optional<std::string>("decompiled run faulted: " + decompiled_fault)
+                                                  : unwound ? unwind_difference
                                                   : first_difference(original, decompiled, entry.info.returns);
     if (!difference) {
         difference = first_page_difference(written, kPage, original.ignore_begin, original.ignore_end);
@@ -859,6 +939,10 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (scripted_in_case != 0u) {
         ++entry.scripted_cases;
         entry.scripted_calls += scripted_in_case;
+    }
+    if (original_unwound) {
+        ++entry.unwound_cases;
+        if (!difference) ++entry.unwound_equal;
     }
     if (difference) {
         ++entry.mismatched;
@@ -949,6 +1033,7 @@ void install_decompiled(psprecomp::Runtime &runtime, DecompMode mode, unsigned c
             g_free_sentinels.push_back(sentinel);
         }
     }
+    if (g_synth_mode) install_unwind_stop(runtime);
     // GT_DECOMP_ONLY=0xADDR,0xADDR... installs only those functions; the rest run recompiled. A batch's
     // gate and sabotage runs compare just the batch, so the game isn't slowed by ~25,000 cases of
     // functions already proven (docs/agents/decomp-workflow.md). The full gate still runs before a PR.
@@ -1205,7 +1290,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
                     if (sent_cases.insert(mismatch_case).second) line << "[p] case " << one_line(mismatch_case) << '\n';
                 line << "[p] done " << ord << ' ' << entry.compared - base.compared << ' ' << entry.equal - base.equal << ' '
                      << entry.mismatched - base.mismatched << ' ' << entry.skipped - base.skipped << ' '
-                     << entry.informative - base.informative << ' ' << v2c << ' ' << v2e << '\n';
+                     << entry.informative - base.informative << ' ' << v2c << ' ' << v2e << ' ' << entry.unwound_cases - base.unwound_cases
+                     << ' ' << entry.unwound_equal - base.unwound_equal << '\n';
                 send_progress(line.str());
             };
             g_case_budget = g_cases + v2_cases + static_cast<unsigned>(corpus.count(address) != 0u ? corpus[address].size() : 0u) + (can_search ? search_cases : 0u);  // the parent's entry already counts the cases of earlier segments
@@ -1335,6 +1421,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             }
             send("[scripted] " + std::to_string(entry.scripted_calls) + ' ' + std::to_string(entry.scripted_cases) + ' ' +
                  std::to_string(entry.scripted_equal) + '\n');
+            send("[unwound] " + std::to_string(entry.unwound_cases - base.unwound_cases) + ' ' +
+                 std::to_string(entry.unwound_equal - base.unwound_equal) + '\n');
             if (__llvm_profile_get_size_for_buffer != nullptr && __llvm_profile_write_buffer != nullptr) {
                 if (const char *pattern = std::getenv("LLVM_PROFILE_FILE"); pattern != nullptr) {
                     const std::string path(pattern);
@@ -1384,6 +1472,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             entry.informative += progress.informative;
             entry.v2_compared += progress.v2_compared;
             entry.v2_equal += progress.v2_equal;
+            entry.unwound_cases += progress.unwound_cases;
+            entry.unwound_equal += progress.unwound_equal;
             entry.calls += progress.compared + progress.skipped + 1u;  // the hung case too
             if (entry.first_mismatch.empty()) entry.first_mismatch = progress.first_mismatch;
             if (entry.first_skip.empty()) entry.first_skip = progress.first_skip;
@@ -1437,6 +1527,8 @@ void run_synthetic_cases(psprecomp::Runtime &rt, const psprecomp::AllegrexContex
             entry.scripted_calls += report.scripted_calls;
             entry.scripted_cases += report.scripted_cases;
             entry.scripted_equal += report.scripted_equal;
+            entry.unwound_cases += report.unwound_cases;
+            entry.unwound_equal += report.unwound_equal;
             entry.calls += report.compared + report.skipped;
             if (!report.first_mismatch.empty()) entry.first_mismatch = report.first_mismatch;
             if (!report.first_skip.empty()) entry.first_skip = report.first_skip;
@@ -1556,6 +1648,8 @@ int decomp_report() {
         if (g_synth_mode && entry.scripted_cases != 0u)
             std::cerr << "[decomp]   scripted imports: " << entry.scripted_calls << " calls in " << entry.scripted_cases << " cases (equal "
                       << entry.scripted_equal << ")\n";
+        if (g_synth_mode && entry.unwound_cases != 0u)
+            std::cerr << "[decomp]   unwinder stop: " << entry.unwound_cases << " cases (equal " << entry.unwound_equal << ")\n";
         if (!entry.first_mismatch.empty()) std::cerr << "[decomp]   first mismatch: " << entry.first_mismatch << "\n";
         if (!entry.first_skip.empty()) std::cerr << "[decomp]   first not comparable: " << entry.first_skip << "\n";
         if (entry.mismatched != 0u) status = 2;

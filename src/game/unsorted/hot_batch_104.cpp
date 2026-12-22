@@ -615,6 +615,10 @@ void func_08AF188C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Branches the routes do not take: see the list at the top of the file.
 void func_08B62344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
+    // The unwinder reads these slots when the throw below crosses this frame.
+    put(rt, frame.at(0x0u), ctx.gpr[16]);
+    put(rt, frame.at(0x8u), ctx.gpr[31]);
+    put(rt, frame.at(0x4u), ctx.gpr[17]);
     const std::uint32_t size = ctx.gpr[4] != 0u ? ctx.gpr[4] : 1u;
     std::uint32_t block = call_set(rt, ctx, 0x08B35DA0u, {size});
     for (;;) {
@@ -627,7 +631,9 @@ void func_08B62344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     const std::uint32_t exception = call_set(rt, ctx, 0x08B61E98u, {4u});
     put(rt, exception, 0x08CDBE58u);
-    (void)call_set(rt, ctx, 0x08B62498u, {exception, 0x08CDBE34u, 0x08B6240Cu});
+    ctx.gpr[16] = size;         // s0 and s1 (the high part of the handler's address) at the throw
+    ctx.gpr[17] = (0x08D721B4u >> 16) << 16;  // the lui of that address
+    throw_call(frame, ctx, 0x08B62498u, 0x08B623D0u, {exception, 0x08CDBE34u, 0x08B6240Cu});
 }
 
 // func_08B58B10(mode = a0): the display setter with its arguments chosen by mode (mode & 0xFF): 0 -> sceDisplaySetFrameBuf(0, 0, 0, 1) (the stub 0x08C7AC08 as a tail jump); 1 -> (D_08D6CE80, D_08D6CE98 as a halfword, D_08D6CE84, 1) taken from the graphics library's block at 0x08D6CE00; any other mode returns at once (v0 = 1).

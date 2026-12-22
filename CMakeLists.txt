@@ -103,6 +103,7 @@ add_library(gt_host_objs OBJECT
     host/synth_case.cpp
     host/synth_report.cpp
     host/import_replay.cpp
+    host/unwind_input.cpp
     host/diff_compare.cpp
     host/probes.cpp
     host/guest_call.cpp
@@ -322,6 +323,9 @@ add_executable(dirty_pages_tests host/tests/dirty_pages_test.cpp host/dirty_page
 target_include_directories(dirty_pages_tests PRIVATE host)
 target_link_libraries(dirty_pages_tests PRIVATE Threads::Threads)
 add_test(NAME dirty_pages COMMAND dirty_pages_tests)
+add_executable(unwind_input_tests host/tests/unwind_input_test.cpp host/unwind_input.cpp)
+target_include_directories(unwind_input_tests PRIVATE host)
+add_test(NAME unwind_input COMMAND unwind_input_tests)
 add_executable(import_replay_tests host/tests/import_replay_test.cpp host/import_replay.cpp)
 target_include_directories(import_replay_tests PRIVATE host)
 add_test(NAME import_replay COMMAND import_replay_tests)
