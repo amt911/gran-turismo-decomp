@@ -4355,6 +4355,14 @@ argument register before a call for one reason: the callee's prototype has it.
 **Rule.** For each `jal`/`jalr`, list the writes to f12..f19 since the previous call and look for them in the C. A survey of all of `src/`
 did that (102 calls in 43 functions with no float passed at all, then 67 direct and 9 virtual calls one by one): every other case was a helper that
 sets the register, a value still live in `ctx.fpr[12]`, or a dead one. `call_audit` stays integer-only.
+## `tools.disasm` paired a `[LO]` with the last `lui` in the text, not with the one that runs before it (2026-12-22)
+
+The note after a relocated load or `addiu` (`[LO] = 0x08D3FB40`) used the last `lui` into that register above it in the text. When a branch or a
+`j` jumps past another `lui`, that is the wrong one: 41 of the 37,668 low halves of the EBOOT were paired wrongly or not at all, usually 0x60000 off
+(one segment base for the other). Three decompiled functions had copied such an address (`08AE3158`, `08AE70C0`, `08AEE934`: they read the
+handle of a log file from a wrong global). The pairing now follows the control flow; two halves that reach one load print as `A or B`. The
+recompiled code was always right, because the recompiler takes the relocated half from each `lui`. The immediate printed on the `lui` line itself is still the
+raw one (`lui $v0, 0xA  [HI]`): the real half is (the `[LO]` address + 0x8000) >> 16.
 ### The function list came from Ghidra and lacked a third of the functions
 
 **Symptom.** The project stood at 99.7 % (63 functions left). A boundary check of one of them showed code after it that no listed
