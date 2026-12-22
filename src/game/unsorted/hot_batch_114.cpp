@@ -211,6 +211,7 @@ void func_089AECEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x7FFFFFFF; f12 = 0, f13 = 1, f14 = self->+0x2D4) with text 0x08C98778 (m = 0) or 0x08C98788, then the same call as a
 // tail jump with text 1 -> 0x08C987AC, 2 -> 0x08C987A4, 3 -> 0x08C9879C, 4 -> 0x08C98790, else 0x08C987B4.
 void func_0880F7E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t source = ctx.gpr[5];
     for (const std::uint32_t offset : {0x18Cu, 0x190u}) {
@@ -457,6 +458,7 @@ void func_088DC974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // copied. Then func_0894CFD8(self, key) = u is reset: words +0, +4, +0x14..+0x1C = 0, floats +8 = 1.0, words +0xC, +0x10 = 0
 // and four 0x24-byte entries from +0x20 (zeros, 1.0 at +4 and +0x10, bytes +0x20 / +0x21 = 0).
 void func_0894D6D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t key = ctx.gpr[5];
     const std::uint32_t source = ctx.gpr[6];
@@ -842,6 +844,7 @@ void func_088D2098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 9999999), least significant first, go to slots 0, 2 .. 12: func_089DB078(object, slot; the entry's floats from the digit's
 // entry) - or the 0x08CE29F0 floats once the number ran out - and object->+0xE0 |= 0x4000.
 void func_08810010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x40u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t object = ctx.gpr[5];
     const std::uint32_t value = ctx.gpr[6];
@@ -908,6 +911,7 @@ void func_08810010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // folded). The odd polynomial gives w = x + r; iy = 1 returns w, otherwise -1 / w with the low 12 bits of w and of the
 // quotient cleared (the usual correction); for the large range the closed form sign x (iy - 2 (x - (w w / (w + iy) - r))).
 void func_08B6DFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     float x = ctx.fpr[12];
     float y = ctx.fpr[13];
     const std::uint32_t iy = ctx.gpr[4];
@@ -1189,6 +1193,7 @@ void func_0892C4B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // byte +0x10, 0x1000 halfwords +0x14 / +0x16, buffer +0x1C, flags &~3 at +0x20, zeros) and moved to the front of the
 // list headed at 0x08D42018; its word +8 is returned.
 void func_08AF0508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t index = ctx.gpr[4];
     const std::uint32_t kind = ctx.gpr[5];
     std::uint32_t buffer = ctx.gpr[6];
@@ -1536,6 +1541,7 @@ void func_08BBF0D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // of the 11 coefficients at 0x08CB6280..0x08CB62A8 in z = x x: without a reduction (id -1) x - x (s1 + s2), else
 // atan_hi[id] - ((x (s1 + s2) - atan_lo[id]) - x) (tables 0x08C96034 / 0x08C96024), negated for a negative input.
 void func_08B65F0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     float x = ctx.fpr[12];
     const std::uint32_t hx = std::bit_cast<std::uint32_t>(x);
     const std::uint32_t ix = hx & 0x7FFFFFFFu;

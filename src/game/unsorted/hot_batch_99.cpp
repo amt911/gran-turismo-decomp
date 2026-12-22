@@ -319,6 +319,7 @@ void func_08C23E60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // The jump table is at 0x08C93A58 (7 entries). Only v0 is the result; a0 / a1 / v1 hold the intermediate values as the original leaves them (the callers do not read them).
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (index < 7u) {`; `case 2u: offset = 0x60; low = 0x50; high = 0x6F; break;`; `default: break;`; `ctx.gpr[2] = static_cast<std::uint32_t>(raised < high + 1 ? raised : high);`.
 void func_08B2E314(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     (void)rt;
     const std::uint32_t index = ctx.gpr[4];
     const std::uint32_t x = ctx.gpr[5];
@@ -421,6 +422,7 @@ void func_088B29FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // s0 is not initialised when the first loop is skipped or when middle >= last: the tail then passes the caller's s0 (or the first loop's last value), as the original does (a callee-saved register read before it is written).
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (signed_of(root_hi) < signed_of(a3)) {`; `} else if (a3 != root_hi) {`; `if (replace) {`.
 void func_08C3E4E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t first = ctx.gpr[4];
     const std::uint32_t middle = ctx.gpr[5];
     const std::uint32_t last = ctx.gpr[6];
@@ -698,6 +700,7 @@ void func_08AE1D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // The block at a0 = state[0x60] - 0x18 gets halfwords 0 at +4 / +6 and s0 at +8, and the block at a2 = state[0x60] - 0xC halfwords state[0xB0] / state[0xB2] / s0 at +4 / +6 / +8; t7 is stored at a0[0] and a2[0]. The list gets 0xD3000000 | t8 & 0xFFFFFF, 0x10000000 | (a0 >> 24) << 16, 0x01000000 | a0 & 0xFFFFFF, 0x1280011C, 0x04060002, 0xD3000000 and the pointer moves on 0x18; v0 = the old list pointer.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (limit <= product) {`.
 void func_08B58218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t mask = ctx.gpr[4];
     (void)call_set(rt, ctx, 0x08B59118u, {kGuState, 0x3Cu});
     std::uint32_t t7 = 0u;
@@ -969,6 +972,7 @@ void func_08A7D24C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08AAACF4(self = a0, ref = a1): ref[0] == 0: tail jump func_08AAAB6C(self, [0x08CDF804]). Otherwise o = ref[0]; r = o->vtable[0xEC](o); s3 = func_08AA9AC8(self, r); a null ref[0] reported (func_08A5BB7C(0x08CB30B8)) after that, r2 = ref[0]->vtable[0xEC](ref[0]); func_08AAAB6C(self, r2); and a tail jump through s3->vtable[8] with (s3, self, ref).
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (first == 0u) {`; `if (second == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});`.
 void func_08AAACF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t ref = ctx.gpr[5];
     const std::uint32_t first = word(rt, ref);
@@ -1027,6 +1031,7 @@ void func_08B7BB6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // each component of length v1 is preceded by a '/' when s4, then at most s3 (the remaining room - 1) bytes are copied with func_08B7C830 (strncpy). The loop ends when the path is used up or no room is left; the data gets its zero byte and the function ends in the tail jump func_08B1CB80(buffer).
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (s0 == 0u || capacity == 0u) {`; `std::uint32_t s4 = (sext8(byte_u(rt, path)) ^ 0x2Fu) == 0u ? 1u : 0u;`; `if (sext8(byte_u(rt, s2)) == 0u) {`; `if (signed_of(s3) > 0) {`; `if (length == 0u) break;`; `if (fits) {`; `if (!(signed_of(s3) > 0)) break;`.
 void func_08B23928(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t buffer = ctx.gpr[4];
     const std::uint32_t path = ctx.gpr[5];
     const std::uint32_t capacity = word(rt, buffer + 4u) - word(rt, buffer + 8u);
@@ -1195,6 +1200,7 @@ void func_089A932C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (the byte self[0x8C] != 0 first turns s0 into self->vtable[0x1C8](self) - s0 - 1) r = self->vtable[0x1D0](self, s0) (the slot is read before the 0x1C8 call) and *out = func_089D7294(r; f12 = f20 / f23)'s float result.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (!(signed_of(s0) < signed_of(limit))) {`; `if (f20 < ctx.fpr[0]) {`; `if (f1 < f2) {`; `if (f23 < f20) {`; `if (!(0.0f < f23)) {`.
 void func_089DA5C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t out = ctx.gpr[5];
     std::uint32_t s0 = word(rt, self + 0xA4u);
@@ -1574,6 +1580,7 @@ void func_08B52B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Then func_08B23778 skips slashes and func_08B237A0 finds the end of a component; each pair of components must have the same length and an equal func_08B7C6BC (strncmp). A path with nothing left after skipping the slashes answers 1.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (s0 == 0u || s1 == 0u || sext8(byte_u(rt, s0)) != 0x2Fu) {`; `if (prefix_length < s2) {`; `if (sext8(byte_u(rt, s0)) == 0u) {`; `if (length0 != length1) {`; `if (call_set(rt, ctx, 0x08B7C6BCu, {s0, s1, length0}) != 0u) {`; `} while (sext8(byte_u(rt, s0)) != 0u);`.
 void func_08B23FA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     std::uint32_t s0 = ctx.gpr[4];
     std::uint32_t s1 = ctx.gpr[5];
     if (s0 == 0u || s1 == 0u || sext8(byte_u(rt, s0)) != 0x2Fu) {
@@ -1619,6 +1626,7 @@ void func_08B23FA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (next/prev self, word +8 = -1, +0xC = 0), slot[0x10] = value, slot[0xC] = 1, slot[0x14] = flag; flag == 1 copies the 0x60 bytes at 0x08D409D4 to slot + 0x38. The slot is unlinked from its current list when it is linked (slot[0] != slot) and put at the head of the list whose sentinel is at 0x08D4097C; v0 = slot[8].
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `const std::uint32_t slot = signed_of(word(rt, candidate + 8u)) < 0 ? 0u : candidate;`; `if (slot == 0u) {`; `if ((word(rt, 0x08CDFB3Cu) & 2u) != 0u) {`; `if (flag == 1u) {`; `} while (from != kPool + 0xA8u);`; `if (previous != slot) {`.
 void func_08AE69F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t flag = ctx.gpr[4];
     const std::uint32_t value = ctx.gpr[5];
     constexpr std::uint32_t kPool = 0x08D4098Cu;
@@ -1683,6 +1691,7 @@ void func_08AE69F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // each child gets func_0896A254(child, 1). v0 is the last call's.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (recurse == 0u) return;`; `if (call_virtual(rt, ctx, node, 0x19Cu, {node}) == 0u) return;`; `if (child == 0u) return;`; `} while (child != 0u);`.
 void func_0896A254(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t node = ctx.gpr[4];
     const std::uint32_t recurse = ctx.gpr[5] & 0xFFu;
     bool use_09c = false;
@@ -1832,6 +1841,7 @@ void func_08AA1D7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0887E1C8(item, self) and three calls item->vtable[0x14](item, i, self[0x10 + 4 i]) for i = 0, 1, 2. v0 is the last call's.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (item == 0u) return;`; `if (!(kind < 8u)) {`.
 void func_0886AAA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t item = ctx.gpr[5];
     if (item == 0u) return;
@@ -1862,6 +1872,7 @@ void func_0886AAA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // r = the first member called on holder[0] + (adj1 >> 1) (v0 of the call); then a tail jump to the second member with a0 = r + (adj2 >> 1), a1 = s3, f12 = f20.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `const std::uint32_t target1 = (adjust1 & 1u) != 0u ? word(rt, word(rt, this1) + function1) : function1;`; `const std::uint32_t target2 = (adjust2 & 1u) != 0u ? word(rt, word(rt, this2) + function2) : function2;`; `ctx.gpr[2] = (adjust2 & 1u) != 0u ? word(rt, this2) + function2 : 0u;  // v0 = the address of the vtable entry (virtual) or the masked adjustment (0)`.
 void func_08C053E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t binding = ctx.gpr[4];
     const std::uint32_t holder = ctx.gpr[6];
     const std::uint32_t arg = ctx.gpr[8];

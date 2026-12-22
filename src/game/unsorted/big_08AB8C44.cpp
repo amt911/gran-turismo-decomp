@@ -25,6 +25,7 @@ using s32 = std::int32_t;
 constexpr u32 kSquareRoot = 0x08B49D7Cu;  // float sqrt(float), 0 for a negative argument
 
 void func_08AB8C44(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     u32 levels = ctx.gpr[4];
     u32 columns = ctx.gpr[5];
     const s32 column_count = static_cast<s32>(ctx.gpr[6]);

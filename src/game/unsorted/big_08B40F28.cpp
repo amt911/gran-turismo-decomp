@@ -36,6 +36,7 @@ u32 call_a0(Runtime &rt, AllegrexContext &ctx, u32 address, u32 a0, u32 a1 = 0u)
 } // namespace
 
 void func_08B40F28(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     const u32 handler = ctx.gpr[5];
 

@@ -146,6 +146,7 @@ void MSpecDB_getTunerLabel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 
 // MLocale.getLanguage() -> the current language's name.
 void MLocale_getLanguage(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t result = ctx.gpr[4];
     return_c_string(rt, ctx, result, call_guest(rt, ctx, kLanguageName, {rt.memory().load32(kCurrentLanguage)}));
 }
@@ -162,10 +163,12 @@ void MSystemUtility_getNickname(psprecomp::Runtime &rt, psprecomp::AllegrexConte
 
 // MProductInformation.GetVersionBranch() / GetGameProductNumberShort().
 void MProductInformation_GetVersionBranch(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t result = ctx.gpr[4];
     return_c_string(rt, ctx, result, call_guest(rt, ctx, kVersionBranch, {}));
 }
 void MProductInformation_GetGameProductNumberShort(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t result = ctx.gpr[4];
     return_c_string(rt, ctx, result, call_guest(rt, ctx, kProductNumberShort, {}));
 }

@@ -72,6 +72,7 @@ void func_08B54694(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08B55AAC(a0, a1): func_08B5596C(a0, a1, 0x08D6D048) returns a mask; it is or-ed into the words +0x27C and +0x278 of the state, and flag 0x80 is
 // set in +0x6C. v0 = mask | the old +0x278, v1 = the state.
 void func_08B55AAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t mask = call_guest(rt, ctx, 0x08B5596Cu, {ctx.gpr[4], ctx.gpr[5], 0x08D6D048u});
     const std::uint32_t high = word(rt, kGuState + 0x27Cu);
     const std::uint32_t low = word(rt, kGuState + 0x278u);
@@ -121,6 +122,7 @@ void func_08B4AD64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B57D6C(a0..): f15 = the float at 0x08CB61C8 for func_08B57E40, whose result is passed to func_08B57D40 as its only argument (a tail call).
 void func_08B57D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     ctx.gpr[2] = 0x08CB0000u;
     ctx.fpr[15] = float_at(rt, 0x08CB61C8u);
     const std::uint32_t result = call_guest(rt, ctx, 0x08B57E40u, {});
@@ -129,6 +131,7 @@ void func_08B57D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B67C24(f12 = angle, a0 = &sin, a1 = &cos): *a0 = func_08B66524(angle), *a1 = func_08B662C4(angle). f0 = the second result.
 void func_08B67C24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const float angle = ctx.fpr[12];
     const std::uint32_t sine_out = ctx.gpr[4], cosine_out = ctx.gpr[5];
     const GuestResult sine = call_guest(rt, ctx, 0x08B66524u, {}, {angle});
@@ -149,6 +152,7 @@ void func_08B67C24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // being the last one (the delay slot of the bnez stores n[0] = 0 into this[2] either way, then this[3] = 0), and this[5] == 0 (the beql's delay slot
 // stores the node in this[4]; v0 = this[5] = 0). The routes only take non-zero this[8], equal ids, a node with a successor and a non-empty tail.
 void func_08B34C1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t thread = call_guest(rt, ctx, 0x08B2E6DCu, {});
     const std::uint32_t flags = call_guest(rt, ctx, 0x08C7A888u, {});
@@ -244,12 +248,14 @@ void func_08872484(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B57780(a0, a1): func_08B57714(state, func_08B57E68(a1)) (a tail call).
 void func_08B57780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t value = call_guest(rt, ctx, 0x08B57E68u, {ctx.gpr[5]});
     tail_call(ctx, 0x08B57714u, {kGuState, value});
 }
 
 // func_08AEB930(a0): a1 = 1; when a0 is non-null, func_08C7AA08(*a0, 1) (an import). v0 = its v0, or unchanged.
 void func_08AEB930(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t handle = ctx.gpr[4];
     ctx.gpr[5] = 1u;
     if (handle != 0u) ctx.gpr[2] = call_guest(rt, ctx, 0x08C7AA08u, {word(rt, handle), 1u});
@@ -257,6 +263,7 @@ void func_08AEB930(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08AEB908(a0): the same with the import func_08C7AA20(*a0, 1, 0).
 void func_08AEB908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t handle = ctx.gpr[4];
     ctx.gpr[5] = 1u;
     ctx.gpr[6] = 0u;
@@ -276,6 +283,7 @@ void func_08B4BA68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B52E00(f15): f15 * the float at 0x08CB6184 goes to func_08B57E40; its result is stored at 0x08CE0DC8. v0 = that result.
 void func_08B52E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     ctx.fpr[0] = float_at(rt, 0x08CB6184u);
     ctx.fpr[15] = psp_mul(ctx.fpr[15], ctx.fpr[0]);
     const std::uint32_t result = call_guest(rt, ctx, 0x08B57E40u, {});
@@ -286,6 +294,7 @@ void func_08B52E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B49F3C(f12): f0 = 0x3FC90FDB (pi / 2 as a float) - func_08B49D98(...). v0 = that function's v0.
 void func_08B49F3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const GuestResult inner = call_guest(rt, ctx, 0x08B49D98u, {}, {});
     ctx.fpr[0] = std::bit_cast<float>(0x3FC90FDBu) - inner.f0;
     ctx.gpr[2] = inner.v0;
@@ -293,6 +302,7 @@ void func_08B49F3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B84270(): 0 while the word at 0x08D740F8 is 0, else func_08C7B068(0x08D74100, that word) (an import).
 void func_08B84270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t handle = word(rt, 0x08D740F8u);
     if (handle == 0u) {
         ctx.gpr[2] = 0u;
@@ -304,6 +314,7 @@ void func_08B84270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08B83C84(a0, a1, a2): 0x80420100 while the word at 0x08D740F8 is 0, 0x80420005 when a0 is 0 or not 64-aligned, else the import
 // func_08C7B058(0x08D74100, a0, a1, a2).
 void func_08B83C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
     ctx.gpr[7] = a2;
     if (word(rt, 0x08D740F8u) == 0u) {
@@ -364,6 +375,7 @@ void func_08B52D58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08AD96A0(): func_08AD95EC(0). v0 = its v0.
 void func_08AD96A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     ctx.gpr[2] = call_guest(rt, ctx, 0x08AD95ECu, {0u});
 }
 
@@ -395,6 +407,7 @@ void func_08B0C650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B89124(a0, a1, a2): func_08B88F44(a0, a1); func_08B89054(a0, a2). v0 = a0.
 void func_08B89124(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t self = ctx.gpr[4], third = ctx.gpr[6];
     (void)call_guest(rt, ctx, 0x08B88F44u, {});
     (void)call_guest(rt, ctx, 0x08B89054u, {self, third});
@@ -403,6 +416,7 @@ void func_08B89124(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08B33A24(a0): func_08B33950(a0), then func_08C7A840(a0) (an import) until it returns 0 or 0x80020323, calling func_08B2E064() after each other result.
 void func_08B33A24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t handle = ctx.gpr[4];
     (void)call_guest(rt, ctx, 0x08B33950u, {});
     std::uint32_t result;

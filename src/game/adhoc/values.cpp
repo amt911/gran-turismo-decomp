@@ -42,6 +42,7 @@ void hand_out(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint
 
 // Constructors: the base object, then the type's vtable and value.
 void construct_integer(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t object = ctx.gpr[4];
     const std::uint32_t value = ctx.gpr[5];
     (void)call_guest(rt, ctx, kObjectConstruct, {object});
@@ -50,6 +51,7 @@ void construct_integer(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
 }
 
 void construct_float(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t object = ctx.gpr[4];
     const auto value = std::bit_cast<std::uint32_t>(ctx.fpr[12]);  // $f12
     (void)call_guest(rt, ctx, kObjectConstruct, {object});
@@ -58,6 +60,7 @@ void construct_float(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 void construct_bool(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t object = ctx.gpr[4];
     const auto value = static_cast<std::uint8_t>(ctx.gpr[5]);
     (void)call_guest(rt, ctx, kObjectConstruct, {object});
@@ -66,6 +69,7 @@ void construct_bool(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 void construct_long(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t object = ctx.gpr[4];
     const std::uint32_t low = ctx.gpr[6];  // EABI: the 64-bit value in the a2:a3 pair
     const std::uint32_t high = ctx.gpr[7];

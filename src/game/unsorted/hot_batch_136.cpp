@@ -51,6 +51,7 @@ void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std
 // +0x14 subtracted; and, while the travel past +0x10 plus the spring stays negative, a damper half (table +8, scaled by
 // x / -(table +4) when x is beyond -(table +4), times the axle's +0x13D0).
 void func_089584F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t state = word(rt, ctx.gpr[4] + 0xCu);
     const std::uint32_t type = rt.memory().load8(state + 0x140Eu);
     const std::uint32_t table = 0x08CF3440u + (type << 5u) - (type << 3u);
@@ -167,6 +168,7 @@ void func_089494D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // splits by +0x129; its case 5 calls func_089475F0 with a0 still holding that case's address (the jr's target
 // register), as the original does.
 void func_089515C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t kind = ctx.gpr[5], flag = ctx.gpr[6], driven = ctx.gpr[7], mode = ctx.gpr[8];
     const std::uint32_t factor = ctx.gpr[9], weight = ctx.gpr[10];
@@ -249,6 +251,7 @@ void func_089515C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (+0x77C, +0x780, +0x784, +0x788, rows +8 / +0xC / +0x14 / +0x18, rates 0x08CF33F4 / +0x3F8 / +0x3FC twice) moves
 // toward the new row by rate * func_0895549C(a0) per call and drops its mark on arrival.
 void func_08954B78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t object = word(rt, self + 8u);
     const std::uint32_t state_at = object + 0x778u, mask_at = object + 0x779u;

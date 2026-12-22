@@ -125,6 +125,7 @@ void find_page(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // list and returns its descriptor to its descriptor block — which goes back into the heap's list
 // (by descending address) if it was full, or is freed too once all 145 descriptors are spare.
 void release_page(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     auto &memory = rt.memory();
     const std::uint32_t heap = ctx.gpr[4];
     const std::uint32_t cls = ctx.gpr[5];

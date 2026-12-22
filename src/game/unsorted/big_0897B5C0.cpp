@@ -38,6 +38,7 @@ void drop_node(Runtime &rt, AllegrexContext &ctx, u32 node) {
 }
 
 void func_0897B5C0(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     const u32 out = ctx.gpr[5];
     const u32 sentinel = self + 0x18u;

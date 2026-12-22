@@ -599,6 +599,7 @@ void func_08907E44(Runtime &rt, AllegrexContext &ctx) {
 // func_08B64494, and the block at D_08D7729C / D_08D772AC / D_08D772D8 / D_08D77300 gets its vtable word (+8), its
 // next word (+4) and a zero. v0 = D_08D77300 on the way out.
 void func_08C45068(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     if (sext8(byte_u(rt, 0x08D74F78u)) == 0 && call(rt, ctx, 0x08B6441Cu, {0x08D74F78u}) != 0u) {
         if (sext8(byte_u(rt, 0x08D74F98u)) == 0 && call(rt, ctx, 0x08B6441Cu, {0x08D74F98u}) != 0u) {
             if (sext8(byte_u(rt, 0x08D74FA8u)) == 0 && call(rt, ctx, 0x08B6441Cu, {0x08D74FA8u}) != 0u) {

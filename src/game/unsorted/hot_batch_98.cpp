@@ -178,6 +178,7 @@ void func_089C5FE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x00: func_08AE3D30(self, arg); 0x10: its negation; 0x30: func_08ADEACC(func_08AE3D30(self, arg)); 0x40: func_08AE3CD8(self, func_08AE3D30(self, arg)); 0x20: three nested evaluations (lo, hi, step) and a pick lo + rnd % (...) (func_08AD9E2C is the random generator);
 // 0x50: n = func_08AE3D30(self, arg) values (n <= 0: a1) with n weights |value| (all weights 0: every weight 1), a weighted pick by rnd % total; any other kind: 0 (and when the bit-0 debug flag at 0x08CDFB3C is set, func_08AD83B8 reports it).
 void func_08AE3DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x40u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t deflt = ctx.gpr[5];
     (void)call_keep(rt, ctx, word(rt, self + 0x2Cu), {self});
@@ -392,6 +393,7 @@ void func_08AE78E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_088E8A84(self, a1 = owner): a1 != 0 attaches: while self[0x11] is set, func_08B2E2B8(2000) is called up to 0x1388 times; then if self[4] != 0 and self[0x2C4] != 0 the answer is 0 (busy); otherwise self[0x2C4] = 1, self[0xC] = a1. a1 == 0 detaches: self[0x2C4] = 0, self[0xC] = 0, the old owner's slot 0xD0 is called, self[0x10] = 0, func_088E7EBC(self, -1), self[0x12] = 0, func_088E8A44(self, 9), self[0x1FC] = -1.
 // Both then reset the state block (self[0x13..0x22], [0x2A0..0x2D8], the three words at 0x2A4, func_088D1A90(self + 0x30)) and, with a record r = self[0x2E4] != 0 and self[0x1C] == 0, clear r[3], r[0x36], r[1], set r[0x3D] = -1, r[0x3E] = 0 and give the slot s = func_088E7EA0(self) the value (a1 != 0) plus a counter r[0x3F]; r[0x14] = (a1 != 0). v0 = 1.
 void func_088E8A84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t owner = ctx.gpr[5];
     std::uint32_t attached;
@@ -487,6 +489,7 @@ void func_08B13DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // B[0x250] != 0: A[0x51] / A[0x52] get the signs (+1 / -1) of the comparisons of d with k; A[0x38] = 1.0f and A[0x3C] = clamp(+-(d - k) * self[0xC][0x1348], -1, 1). B[0x250] == 0: with |k| below 1 degree (0.017453292f = 0x3C8E38E4): f = func_08949B04(0) and A[0x52] = sign(k vs d), f20 = 1 or 0 and A[0x51] = -1; otherwise ratios (d - k) * func_08949B04(0 or 1) / k or d divided into f20; A[0x38] = the last func_08949B04 result f1; f20 is clamped to [-1, 1], A[0x3C] = 0 when A[0x51] == 0, else f20 scaled by (d / (s7[0x100 or 0x101] * 0.27777779f)) when |d| is below that bound (s7 = 0x08CDE508). v0 = 4.
 // Branches the compared cases do not take (checked against the asm by hand): see the PR.
 void func_0894A15C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x50u);
     const std::uint32_t self = ctx.gpr[4];
     constexpr std::uint32_t kS7 = 0x08CDE508u;
     const float f25 = std::bit_cast<float>(0x3C8E38E4u);
@@ -653,6 +656,7 @@ void func_0894A15C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0880E6EC(self; f12 = x, f13 = a, f14 = b): positions the five cells of a window w = self[0x24] (nothing when null; v0 is the caller's then). When func_089DDC94(w) is not 0xA the window is prepared: w[0xE8] = 6, func_089DCCD0(w, 0xA), func_089DE054(w, 0xA), func_089DE1BC(w, 0xA), then for k = 0, 2, 4, 6, 8 func_089DAEA0(w, k; 2.0f / 17.0f, 0, 21.0f / 22.0f, 25.0f), func_089DB078(w, k; 0, 0, 1.0f, 1.0f) and func_089DB204(w, k + 1, self[0x23C] + 0xA0 / 0xA0 / 0x40 / 0x40 / 0x80).
 // Then with x' = 1.0f - x: func_089DAF14(w, 0 / 4; 2.0f, 0 / x' * 25.0f, 21.0f, x' * 25.0f / 25.0f) and func_089DB0EC(w, 0 / 4; ...), and with p = (a < b) ? 1.0f - b : 1.0f - a, q = 1.0f - b (b' = the new b) the cells 2, 6, 8 the same way; the last func_089DB0EC(w, 8; 0, b', 1.0f, 1.0f) is a tail call.
 void func_0880E6EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     float f20 = ctx.fpr[12];
     const float f26 = ctx.fpr[13];
@@ -708,6 +712,7 @@ void func_0880E6EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0880EB34(self; f12 = x, f13 = y, f14 = d): positions the five cells of a window w = self[0x38] (nothing when null; v0 is the caller's then). f25 = x / d, f27 = y / d. When func_089DDC94(w) is not 0xA the window is prepared: w[0xE8] = 6, func_089DE054(w, 0xA), func_089DE1BC(w, 0xA), func_089DCCD0(w, 0xA), w[0x140] |= 0x60, then for k = 0, 2, 4, 6, 8 func_089DAEA0(w, k; the row of the first table below), func_089DB078(w, k; the second table) and func_089DB204(w, k + 1, self[0x23C] + 0xA0 / 0x40 / 0x80 / 0x40 / 0x80).
 // Then with m = (y / d < x / d) ? y / d : x / d the cells 0 .. 6 get func_089DAF14 / func_089DB0EC pairs built from x / d * 80, m * 80, m * 2.5, x / d * 2.5, y / d * 80 and 1.0f / 2.5f / 8.0f / 3.0f / 81.0f / 82.0f; the last func_089DB0EC(w, 6; y / d * 2.5, 0, 2.5, 1.0) is a tail call.
 void func_0880EB34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     const float x = ctx.fpr[12];
     const float y = ctx.fpr[13];
@@ -1240,6 +1245,7 @@ void func_0888E81C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_088D5ED0(self + 4, ., self[0x6C0], self[0x6C4], 0) (the 64-bit pair in a2/a3, its a1 is only an output), the slot 0x28 of self[0x134] with (obj, self + 4) when that is not null, func_088D7744(self, 0), func_088D776C(self, 1), func_088D78D8(self, 1), self[0x22] = 1 and v0 = 1.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_088D78EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     std::uint32_t s4 = ctx.gpr[5];
     const std::uint32_t mode = ctx.gpr[6];
@@ -1301,6 +1307,7 @@ void func_088D78EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_088D62FC(inner) == 2: self[0x628] = self[0x62C], func_088CEF14(that, self, inner, self[0x134], self[0x14]), func_088CEF38(that, 0), func_088CEF58(that, func_088D4C50(inner)); == 4 (asked again): self[0x630] = self[0x634], func_088E7790(that, self, inner, self[0x134], self[0x14]), func_088E77A4(that, 0). v0 = func_088DC32C(self, flag, 1).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_088DFB68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t arg1 = ctx.gpr[5];
     std::uint32_t key = ctx.gpr[6];
@@ -1666,6 +1673,7 @@ inline void release_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
 // the tail call func_08B64654(self).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_0889ED00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     put(rt, self, 0x08CC2420u);
     const std::uint32_t listener = word(rt, self + 0x34u);
@@ -1828,6 +1836,7 @@ void func_08A539AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // frac < a * ((float)(100 - level) * 0.01f); else a = func_088C4A90(self) and the level steps down (by one while above 0) when frac < a * ((float)level * 0.01f). A set byte p[0xF] or p[0x6D] then clears the level; the tail call func_088C4BA4(self, level) ends it.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_088C4BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     std::uint32_t level = call_set(rt, ctx, 0x088C49FCu, {self});
     const std::uint32_t track = word(rt, self + 8u);
@@ -1859,6 +1868,7 @@ void func_088C4BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // start < 0: the first row i (from 0, up to the count) with x < row(i), else 0 (0 for an empty table). start == 0: half <= x: x <= half gives 0, else row(count - 1) <= x gives 0 and otherwise count - 1; half > x: x < row(0) gives 0 else 1.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_088C50D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t table = ctx.gpr[4];
     const std::uint32_t start = ctx.gpr[5];
     const float x = ctx.fpr[12];
@@ -1913,6 +1923,7 @@ void func_088C50D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // t = ((((k + 1.0f) * g * 2 - 1.0f) - x) * 500.0f + y * -10.0f) * 0.016668f (0x3C88AB7C); y' = y + t; x' = x + y' * 0.016668f. x' above 1.0f is 1.0f and y' becomes 0.0f; x' below -1.0f is -1.0f and y' becomes 0.0f; A[0xF8] = x', A[0xFC] = y'.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_08960D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x50u);
     const std::uint32_t self = ctx.gpr[4];
     for (std::uint32_t i = 0u; i != 4u; ++i) {
         const std::uint32_t a = call_set(rt, ctx, 0x08955300u, {self, i});
@@ -1951,6 +1962,7 @@ void func_08960D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // reaches self[0x174] + self[0x176]), the answer being -1 when b differs from self[0x174]. L <= 0.5f clears the byte and the answer is -1. v0 = the answer.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_08977904(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t pair = ctx.gpr[5];
     const std::uint32_t side = ctx.gpr[6];
@@ -2051,6 +2063,7 @@ void func_089C54B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08AFCED4(self + 4 and self + 0x20; f12..f15 = x, y, a, b), func_08AFCF50(self + 0x3C; a * c, b * d) and the tail call func_08AFCF50(self + 0x58; a * c, b * d).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_08AFD0EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x50u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t a1 = ctx.gpr[5];
     const std::uint32_t a2 = ctx.gpr[6];
@@ -2080,6 +2093,7 @@ void func_08AFD0EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // func_08AFD0EC with other constants:
 void func_08AFD2A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x50u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t a1 = ctx.gpr[5];
     const std::uint32_t a2 = ctx.gpr[6];
@@ -2138,6 +2152,7 @@ void func_088A0628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // v0 is what the asm leaves: the table slot address (0x08C907E0 + 4 * type) for types 0 .. 5, type * 4 above, the new self[0x64] after a reset.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_08AD41B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const float dt = ctx.fpr[12];
     const std::uint32_t record = word(rt, self + 0x64u);
@@ -2198,6 +2213,7 @@ void func_08AD41B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // answer 1 or 2: f1 = 0.0f, f2 = (float)(-10 * r[0x19]); other: f1 = (float)r[0x25], f2 = (float)(-10 * r[0x23]); f2 == 0 becomes -400.0f and f1 == 0 becomes 20.0f. out[0x18] = v = f2 - f1 * (float)n, then func_088D2BC8(k; f12 = v) gives a float w; func_088D390C(k, out, out + 0xC, 6; f12 = w, f13 = 0.0f); out[0x1C] = func_088D30B0(obj), out[0x20] = 1 (byte); v0 = out.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_088D3E98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t out = ctx.gpr[4];
     const std::uint32_t obj = ctx.gpr[5];
     const std::uint32_t arg2 = ctx.gpr[6];
@@ -2240,6 +2256,7 @@ void func_088D3E98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // self[0x54] = 0x08CBF428, self[0x58] = 0x08CC16A0. The counted block c = self[0x50] (null: v0 = 0x08CBF428): its strong count c[4] is decremented and, when it was 1, the slot 8 runs; then c[8] is decremented and, when it was 1, the virtual slot 0xC is the tail call (c). v0 is 1 after a decrement that did not lead to a call.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_088829A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     for (std::uint32_t i = 0u; i != 3u; ++i) {
         const std::uint32_t object = word(rt, self + 0x40u + 4u * i);
@@ -2277,6 +2294,7 @@ void func_088829A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Then the five bytes b = 0x08CDDEF8 + 0x34 .. 0x38 give the floats 0x08CF2A14 + 0 = b[0x34] * 0.1f, +4 = b[0x35] * 2.7777777f (0x4031C71D), +8 = b[0x36] * 0.1f, +0xC = b[0x37] * 2.7777777f, +0x10 = b[0x38] * 0.1f. v0 = 0x08CF2A14.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_0893BA0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     constexpr std::uint32_t kBlock = 0x08CDDEF8u;
     constexpr std::uint32_t kOut = 0x08CF2A14u;
     (void)call_set(rt, ctx, 0x0893B9C8u, {0x08CDDF03u, 0x08CDDF04u});
@@ -2395,6 +2413,7 @@ void func_0893B824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // index 1 reads the entry self[0xC][0x44] instead: its slot 8 (e, func_0887BD94(0xF)) and its slot 0x18 (e, 0x08BA5198). Then the entry's slot 0x14 (entry, self) and the tail call of its slot 0x28 (entry).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 void func_08881A68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t index = ctx.gpr[5];
     const std::uint32_t obj = ctx.gpr[6];

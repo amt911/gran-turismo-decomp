@@ -78,6 +78,7 @@ struct SavedFloats {
 // t is an object with a vtable; the groups come from the jump table at 0x08C89B10. The epilogue answers a0, so every
 // arm sets the value it returns. The other ids answer 0.
 void func_0889AD18(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4], op = ctx.gpr[5];
     const u32 a2 = word(rt, self + 4u);
     const u32 t = word(rt, a2 + 0xB04u);

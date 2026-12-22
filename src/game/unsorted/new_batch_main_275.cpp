@@ -269,6 +269,7 @@ void func_08B5156C(Runtime &rt, AllegrexContext &ctx) {
 // the two records and the three floats at +0x40 / +0x44 / +0x48 are copied to the new one; v0 = the new record + 0x40.
 // A full object changes nothing and answers the new record's offset instead (the `addiu` the test leaves in v0).
 void func_08AD156C(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     const s32 count = static_cast<s32>(word(rt, self + 0x1C0u));
     const u32 next_offset = static_cast<u32>(count + 1) * 80u + 0x80u;

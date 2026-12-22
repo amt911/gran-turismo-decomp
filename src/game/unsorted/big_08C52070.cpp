@@ -42,6 +42,7 @@ void copy_buffer(Runtime &rt, u32 buffer_slot, u32 length_slot, u32 source_buffe
 } // namespace
 
 void func_08C52070(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     const u32 other = ctx.gpr[5];
     if (self == other) {

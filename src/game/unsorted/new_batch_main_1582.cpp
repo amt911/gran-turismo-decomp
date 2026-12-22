@@ -331,6 +331,7 @@ void func_08AAD678(Runtime &rt, AllegrexContext &ctx) {
 
 // Reference-count release: decrements the count at +4 and, at one, calls the object's slot 8; then the count at +8 and a tail call to slot 0xC.
 void func_0889B624(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     const u32 s0 = word(rt, self + 4u);
     if (s0 == 0u) {

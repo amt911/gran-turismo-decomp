@@ -207,6 +207,7 @@ void func_08AD08A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0885E91C(object = a0): v0 = (func_088D7FF8(object[0][0x5AC]) != 0).
 // Branches the routes do not take (checked against the asm by hand): the callee answering zero (v0 = 0).
 void func_0885E91C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t block = word(rt, ctx.gpr[4]);
     ctx.gpr[2] = block;
     const std::uint32_t answer = call_set(rt, ctx, 0x088D7FF8u, {word(rt, block + 0x5ACu)});
@@ -290,6 +291,7 @@ void func_0892C034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0892BF7C(object = a0, count = a1 (signed byte)): object[0] = count; four blocks from func_08B6461C are stored at object[4] (count * 576 bytes asked), object[8] (the byte re-read, times 576), object[0xC] and object[0x10] (the byte itself asked); when the byte is above zero the 'count' bytes of the last two blocks are set to 0xFF. v0 = 0 after the loop, the last block (v0) when the byte is zero or negative.
 // Branches the routes do not take (checked against the asm by hand): a count byte <= 0 (the early return, v0 = the last block); only the loop that fills the last two blocks with 0xFF ran.
 void func_0892BF7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t object = ctx.gpr[4];
     const std::uint32_t count = sext8(ctx.gpr[5]);
     ctx.gpr[5] = count;
@@ -323,6 +325,7 @@ void func_0892BF7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0888AB4C(object = a0, value = a1): twenty 0xA8-byte entries: byte [0x11 + 0xA8 * i] = 0 and word [0xD20 + 4 * i] = i; object[0xD70] = 0; then for i in 0..3 func_0888A9B8(object, i, 0x08C89A84, a3, 0, 0, 1) followed by the halfwords [0x1C2A + 2i] = 0, [0x1558 + 2i] = 0xFFFF and [0x1C20 + 2i] = 0; finally byte [0x1C35] = value & 0xFF, halfwords [0x1C28] and [0x1C32] = 0, byte [0x1C34] = 0.
 // v0 is the last func_0888A9B8's answer.
 void func_0888AB4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t object = ctx.gpr[4];
     const std::uint32_t value = ctx.gpr[5] & 0xFFu;
     for (std::uint32_t i = 0u; i < 0x14u; ++i) {
@@ -386,6 +389,7 @@ void func_08930458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08935B88(a0 = target, a1 = key): the pair (v0, v1) of func_089364AC(func_089363FC(), key, 0) is looked at; when it is not (-1, -1) func_08935B10(target, key, v0, v1) answers. Otherwise the same lookup with 0x26 as the third argument; when that pair is not (-1, -1) func_08935B10(target, key, v0, v1) answers, else v0 = 0. v0 is the answer.
 // Branches the routes do not take (checked against the asm by hand): the first lookup answering (-1, -1): the whole second half (the lookup with 0x26, its call and the v0 = 0 return) never ran.
 void func_08935B88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t target = ctx.gpr[4];
     const std::uint32_t key = ctx.gpr[5];
     std::uint32_t owner = call_set(rt, ctx, 0x089363FCu, {});
@@ -410,6 +414,7 @@ void func_08935B88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08930290(a0, a1): (s0, s1) = (v0, v1) of func_08930244(); the tail jump func_0893665C(func_089363FC(), a1, s0, s1).
 void func_08930290(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t low = call_set(rt, ctx, 0x08930244u, {ctx.gpr[4], ctx.gpr[5]});  // the callee reads the caller's a0 / a1
     const std::uint32_t high = ctx.gpr[3];
     const std::uint32_t owner = call_set(rt, ctx, 0x089363FCu, {});
@@ -420,6 +425,7 @@ void func_08930290(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08897470(dest_ref = a0, source_ref = a1): both point at a block pointer. 0xB8 bytes of the source block go to the destination block: [0, 0x80) in 16-byte turns (four loads, then four stores), [0x80, 0x8C) (loads of +8, +0, +4 then stores), then the words +0x8C..+0x98, +0x9C, +0xA0..+0xB4 (all
 // loaded first, stored with +0xB4 first and +0xB0 in the delay slot of the call). Then func_08896E38(dest_ref + 8, source_ref + 8). v0 = dest_ref.
 void func_08897470(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t dest_ref = ctx.gpr[4];
     const std::uint32_t source_ref = ctx.gpr[5];
     const std::uint32_t source = word(rt, source_ref);
@@ -448,6 +454,7 @@ void func_08897470(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_088D176C(source = a0, dest = a1): 0x1CC bytes at source go to dest (16-byte turns of four loads and four stores up to 0x1C0, then three words; with swl/swr stores, i.e. byte-exact unaligned ones, when either address is not word aligned). v0 = dest + func_088D06A4() (a constant 0x1D0).
 // Branches the routes do not take (checked against the asm by hand): the unaligned arm (the swl/swr stores); source and destination were always word aligned.
 void func_088D176C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t source = ctx.gpr[4];
     const std::uint32_t dest = ctx.gpr[5];
     const bool unaligned = ((source | dest) & 3u) != 0u;
@@ -538,6 +545,7 @@ void func_08909CB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_0892EFB4(object = a0): clears object[0] .. [0x34] (fourteen words), memsets (func_08B36018) [0x38, +0x1B0) and [0x1E8, +0x60) to zero, clears the words [0x248], [0x24C], [0x250], [0x254], [0x258], [0x25C] .. [0x28C], memsets [0x290, +0x70), clears [0x300], [0x304] .. [0x314]. v0 is the last memset's answer.
 void func_0892EFB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t object = ctx.gpr[4];
     for (std::uint32_t offset = 0u; offset <= 0x34u; offset += 4u) put(rt, object + offset, 0u);
     (void)call_set(rt, ctx, 0x08B36018u, {object + 0x38u, 0u, 0x1B0u});
@@ -559,6 +567,7 @@ void func_0892EFB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_08BC264C(object = a0, a1, a2): object[0] = 0x08CC44E8 (a vtable), object[8] = a1, object[0xC] = a2, object[4] = 0; then the tail jump func_08B18DC4(func_08BBD034(), object, a2). v0 is func_08BBD034's answer (the vtable address when it sets none).
 void func_08BC264C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t object = ctx.gpr[4];
     ctx.gpr[2] = 0x08CC44E8u;
     put(rt, object + 8u, ctx.gpr[5]);
@@ -575,6 +584,7 @@ void func_08BC264C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // both nephews black -> sibling red and climb; else the far-nephew arm with at most one extra rotation; then x is painted black. v0 = the removed node (z).
 // Branches the routes do not take (checked against the asm by hand): the weakest proof of the batch (84 compared cases in the batch gates, 3,000 dense cases of the race route all equal with memory changed, but the coverage run lists most arms as never taken): z with a single left child, a successor deeper than z's right child (the y_parent / x_parent arm), z being the root, the leftmost / rightmost fix-ups, and in the fix-up loop the red-sibling arm, the inner rotation and most of the mirror (right-child) arm. Each was checked against the asm by hand (the layout is libstdc++'s erase-and-rebalance).
 void func_08B5F444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t z = ctx.gpr[4];
     const std::uint32_t header = ctx.gpr[5];
     const std::uint32_t root_ref = header + 4u;
@@ -1026,6 +1036,7 @@ void func_08B2BF20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // func_0891C35C(object = a0): object[0] = 0x08CC5CA0 (a vtable), object[4] = 0, three embedded members at +0x2C / +0x58 / +0x84 are constructed with func_089263EC(member) and get the vtable word 0x08CC6178 stored (+0x2C and +0x58 in the delay slots of the calls, +0x84 after the third), then func_08926488(member, name, 1) with the names 0x08CDDBB8 / 0x08CDDBD0 / 0x08CDDBB8; finally the tail jump func_0891AA34(object).
 void func_0891C35C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t object = ctx.gpr[4];
     const std::uint32_t member_a = object + 0x2Cu;
     const std::uint32_t member_b = object + 0x58u;
@@ -1048,6 +1059,7 @@ void func_0891C35C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (func_08B7C830(entry + 0x10, name, 0xF), byte +0x1F = 0) and v0 = the entry; no free entry (or a count <= 0) gives 0.
 // Branches the routes do not take (checked against the asm by hand): func_08AD3310 answering non-zero, a count <= 0 and a table without a free entry.
 void func_08AD337C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t table = ctx.gpr[4];
     const std::uint32_t name = ctx.gpr[5];
     const std::uint32_t known = call_set(rt, ctx, 0x08AD3310u, {table, name});
@@ -1100,6 +1112,7 @@ void func_08903958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Then 0x990 bytes from func_0894CF98(a0, a1) go to dest in 16-byte turns (four loads, then four stores; swl/swr stores, i.e. byte-exact unaligned ones, when source or dest is not word aligned). v0 = the first word of the last 16-byte block read.
 // Branches the routes do not take (checked against the asm by hand): the unaligned arm of the final copy (swl/swr stores).
 void func_0894DB6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const std::uint32_t owner = ctx.gpr[4];
     const std::uint32_t key = ctx.gpr[5];
     const std::uint32_t dest = ctx.gpr[6];

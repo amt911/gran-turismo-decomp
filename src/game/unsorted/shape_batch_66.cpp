@@ -30,6 +30,7 @@ using s32 = std::int32_t;
 // Walks a linked list of entries, copying a 0x40-byte table row into each; when an entry's count
 // is >= 0x16 and its bytes 0x13/0x14 match 0x58, refreshes those two bytes from the language string.
 void func_08805238(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 language = call(rt, ctx, 0x08B49634u, {word(rt, 0x08D69524u)});
     const u32 entry = call(rt, ctx, 0x08B35F60u, {language});
     if (static_cast<s32>(entry) >= 2) {

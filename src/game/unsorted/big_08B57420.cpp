@@ -52,6 +52,7 @@ constexpr u32 with_low24(u32 command, u32 value) { return (command & 0xFF000000u
 } // namespace
 
 void func_08B57420(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const u32 mode = ctx.gpr[4];
     const u32 selector = ctx.gpr[5];
     const u32 floats = ctx.gpr[6];

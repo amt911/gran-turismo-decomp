@@ -48,6 +48,7 @@ constexpr u32 kCommit = 0x08B08D84u;        // (world, 1)
 constexpr u32 kFinish = 0x08B089DCu;        // (world)
 
 void func_088E4EF8(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 pair = ctx.gpr[4];
     const u32 value = ctx.gpr[5];
     const u32 record = ctx.gpr[6];

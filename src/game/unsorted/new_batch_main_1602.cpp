@@ -238,6 +238,7 @@ void func_0891F110(Runtime &rt, AllegrexContext &ctx) {
 // re-initialised here on each call, the flag word included (a stale flag made the register step count up). v0 = the address
 // of the last table slot written (0x08D72644 + 4 * the last key's index), v1 = 0x08D721DC.
 void func_08B5E2CC(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     const u32 self = ctx.gpr[4];
     const u32 first_table = 0x08D72644u;
     const u32 second_table = 0x08D7267Cu;

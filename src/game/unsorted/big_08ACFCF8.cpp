@@ -113,6 +113,7 @@ void destroy_elements(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end) {
 }
 
 void func_08ACFCF8(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     put(rt, self, 0x08CD6B38u);
     call(rt, ctx, 0x08B1BFACu, {self + 0x5F8u});

@@ -81,6 +81,7 @@ void func_08B1C264(Runtime &rt, AllegrexContext &ctx) {
 
 // Virtual 64-bit result of the object at +0xB0, plus the 64-bit value at +0x920.
 void func_08B400F0(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     const u32 object = word(rt, self + 0xB0u);
     const u32 table = word(rt, object);

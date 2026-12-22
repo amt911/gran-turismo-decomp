@@ -701,6 +701,7 @@ void func_0883B950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08B1C958(reader, count) -> (v0, v1): the next count bits of the bit reader {+4: byte pointer, +8: current byte,
 // +0xC: bits left in it}, most significant first, as a 64-bit value; the reader is written back. A leaf.
 void func_08B1C958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t reader = ctx.gpr[4];
     std::uint32_t wanted = ctx.gpr[5];
     std::uint32_t current = byte_u(rt, reader + 8u);

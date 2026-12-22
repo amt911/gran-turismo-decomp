@@ -56,6 +56,7 @@ void func_0889D2A8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B0B748 (a0 = list object, a1 = callback): when the callback exists, calls it with each of the byte-swapped words at
 // +0x24 + 16 * i, i below the byte-swapped count at +0xC. v0: the incoming one with no callback, else the raw count, else the last result.
 void func_08B0B748(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 object = ctx.gpr[4];
     const u32 callback = ctx.gpr[5];
     if (callback == 0u) return;

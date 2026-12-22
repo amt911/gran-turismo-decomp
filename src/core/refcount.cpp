@@ -97,6 +97,7 @@ void func_08A5BA98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // holder_reset(holder *h, object *p): retains p, releases the previous object, stores p.
 void holder_reset(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x10u);
     const std::uint32_t holder = ctx.gpr[4];
     const std::uint32_t object = ctx.gpr[5];
     if (object != 0u) retain(rt, object);

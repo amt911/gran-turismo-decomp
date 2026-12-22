@@ -764,6 +764,7 @@ void func_088F77F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // a0 = self, f12 = threshold: n = 0x08900DE8(self, 0); then the first index i < n whose 0x08900E14(self, i, 0) value (f0) is
 // above the threshold is returned, or n when none is. Every index i < n is tried in order.
 void func_08900E70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     const float threshold = ctx.fpr[12];
     ctx.gpr[5] = 0u;

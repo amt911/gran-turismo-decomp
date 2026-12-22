@@ -488,6 +488,7 @@ bool walk_flagged_nodes(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
 }
 } // namespace
 void func_089B7CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x30u);
     u32 tail_object = 0u;
     u32 tail_argument = 0u;
     if (walk_flagged_nodes(rt, ctx, tail_object, tail_argument)) call_set(rt, ctx, 0x089B7C80u, {tail_object, tail_argument, 0u});

@@ -1645,6 +1645,7 @@ void func_0897C460(Runtime &rt, AllegrexContext &ctx) {
 // in unless the byte R[0x1C35] equals that "below" answer (an equal key is never swapped).
 // v0 = 0 on every exit (the `lbu` of the guard, and the sort's own `slt` on the way out).
 void func_088616A8(Runtime &rt, AllegrexContext &ctx) {
+    const gt::GuestFrame original_frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
     if (call_set(rt, ctx, 0x088DAA84u, {word(rt, self + 0x5ACu)}) == 0u) return;  // v0 = 0
     const u32 index = word(rt, self + 0x3E78u);
