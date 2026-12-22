@@ -4502,8 +4502,9 @@ clean: none of the cases they ran depended on that argument. The game with every
 "Guest memory access outside PSP RAM/EDRAM"), in `func_08938684`, which nobody had changed: the table it searches was built wrong earlier.
 
 - `tools.call_audit` looks for exactly this and said nothing: it knew a call helper only when its signature was written `Runtime &rt`, and the file writes
-  `psprecomp::Runtime &rt`. It audited none of the calls of those files. Fixed (#1607), it found eight more bodies on main with a dropped argument, all
+  `psprecomp::Runtime &rt`. It audited none of the calls of those files. Fixed (#1607), it found nine more bodies on main with a dropped argument, all
   "verified": `08A781D4` and `08A783B4` (a tree copied without its source: a1, a2), `0881B820` (t0), `0897BC08` (a0), `08B8D750` (t0, the comparison a
-  search calls), `08AC8110` (a1, the bytes just read, for the sound decoder), `08B46ED8` (three arguments of an import), `08BE476C` (a1, on a dead path).
+  search calls), `08AC8110` (a1, the bytes just read, for the sound decoder), `08B46ED8` (three arguments of an import), `08BE476C` (a1, on a dead path),
+  `08B4173C` (a2; its table search also compared with t2 instead of the record's halfword).
 - A backtrace names the victim, not the culprit. What found it in three rounds was running everything decompiled *except* a group of the changed functions.
 - Before a PR of rewrites is queued: run the routes with `--decomp on`, not only the comparisons.

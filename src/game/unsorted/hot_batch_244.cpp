@@ -690,8 +690,8 @@ void func_08C57324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B15268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x90u); put(rt, frame.at(0x8Cu), G[31]); put(rt, frame.at(0x88u), G[18]); G[18] = G[4]; put(rt, frame.at(0x80u), G[16]); G[16] = frame.at(0x40u); put(rt, frame.at(0x84u), G[17]); G[17] = word(rt, G[6] + 0x50u); call_here(rt, ctx, 0x08B0CE58u); G[4] = G[17]; call_here(rt, ctx, 0x08B17A98u); G[5] = G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08B1837Cu); G[8] = frame.at(0u); G[6] = frame.at(0x70u); do { G[2] = word(rt, G[16]); G[3] = word(rt, G[16] + 4u); G[4] = word(rt, G[16] + 8u); G[5] = word(rt, G[16] + 0xCu); put(rt, G[8], G[2]); G[16] += 0x10u; G[8] += 0x10u; put(rt, G[8] - 0xCu, G[3]); put(rt, G[8] - 8u, G[4]); put(rt, G[8] - 4u, G[5]); } while (G[16] != G[6]); G[2] = word(rt, G[16] + 8u); G[3] = word(rt, G[16]); G[4] = word(rt, G[16] + 4u); G[7] = frame.at(0u); put(rt, G[8] + 8u, G[2]); G[6] = G[18]; G[9] = frame.at(0x30u); put(rt, G[8], G[3]); put(rt, G[8] + 4u, G[4]); do { G[2] = word(rt, G[7]); G[3] = word(rt, G[7] + 4u); G[4] = word(rt, G[7] + 8u); G[5] = word(rt, G[7] + 0xCu); put(rt, G[6], G[2]); G[7] += 0x10u; G[6] += 0x10u; put(rt, G[6] - 0xCu, G[3]); put(rt, G[6] - 8u, G[4]); put(rt, G[6] - 4u, G[5]); } while (G[7] != G[9]); G[2] = word(rt, G[7] + 8u); G[3] = word(rt, G[7]); G[5] = word(rt, G[7] + 4u); G[4] = G[17]; put(rt, G[6] + 8u, G[2]); put(rt, G[6], G[3]); put(rt, G[6] + 4u, G[5]); call_here(rt, ctx, 0x08B17AA8u); G[2] = G[18]; G[18] = word(rt, frame.at(0x88u)); G[17] = word(rt, frame.at(0x84u)); G[16] = word(rt, frame.at(0x80u)); } } }
 // 0x08B4173C (a0 = the object, a3 = a record whose +8 word is a signed selector, t0 = a mode, t2 = a selector to match, t3 = a value for a3):
 // modes other than 0xC return 0xC. Otherwise the object's table at +0x454 is walked: byte +0x400 + i and word +0x200 + 4i are read for i below
-// word +0x480, and the first nonzero byte whose word equals the selector leads to a chain of two pointers whose +0x16 halfword clears the
-// frame's byte +0xA when nonzero. 0x08B3F098(object + 0x8DC) then runs and its answer, when nonzero, goes to 0x08B40950(object, answer, 0x2715,
+// word +0x480, and the first nonzero byte whose word equals the record's halfword +8 leads to a chain of two pointers whose +0x16 halfword clears the
+// frame's byte +0xA when nonzero. 0x08B3F098(object + 0x8DC, _, t2, t3) then runs and its answer, when nonzero, goes to 0x08B40950(object, answer, 0x2715,
 // frame, 0xC, 1).
 void func_08B4173C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4], record = ctx.gpr[7], mode = ctx.gpr[8], selector = ctx.gpr[10], replacement = ctx.gpr[11];
@@ -713,7 +713,7 @@ void func_08B4173C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store16(frame.at(0x8u), key);
     for (u32 index = 0; index != count; ++index) {
         if (load8(table + 0x400u + index) == 0u) continue;
-        if (word(rt, table + 0x200u + index * 4u) != selector) continue;
+        if (word(rt, table + 0x200u + index * 4u) != key) continue;
         const u32 slot = word(rt, table + index * 4u);
         if (slot == 0u) break;
         const u32 entry = word(rt, slot);
@@ -721,7 +721,7 @@ void func_08B4173C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (sext(load16(entry + 0x16u), 16) != 0u) store8(frame.at(0xAu), 0u);
         break;
     }
-    const u32 found = call_set(rt, ctx, 0x08B3F098u, {object + 0x8DCu});
+    const u32 found = call_set(rt, ctx, 0x08B3F098u, {object + 0x8DCu, ctx.gpr[5], selector, replacement});
     if (found == 0u) {
         ctx.gpr[2] = 0u;
         return;
