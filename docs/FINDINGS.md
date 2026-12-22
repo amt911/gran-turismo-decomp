@@ -4303,7 +4303,8 @@ Found: 2026-12-22 · host/import_lists.hpp, config/synth_corpus/08ACDEF0.txt, 08
 
 ## Three ways to find wrong C that the gate accepts (2026-12-22)
 
-The second pass of the hunt described above fixed about 65 more functions whose result was wrong, and about 60 that only left a wrong address half in a register.
+The second pass of the hunt described above fixed about 100 more functions whose result was wrong, and about 60 that only left a wrong address half in a register.
+Of the last 116 differences of the fuzz read against the asm, 69 were real. All of these functions had counted as verified.
 Besides the fuzz, two cheap checks found bugs no other one had:
 
 - **Constants the asm cannot produce.** A script lists every hexadecimal and float constant of a body that no instruction of the original can
@@ -4317,7 +4318,10 @@ Besides the fuzz, two cheap checks found bugs no other one had:
 
 More patterns, each seen several times: a call's v1 passed on as the next call's argument, where the C passes the vtable or 0 (`0883EB00`, `0882B31C`,
 `0886D3AC`); `blez` / `slti` / `sra` written unsigned (`0883F8E8`, `08ACCFF8`, `08BF6B98`); a jump into the middle of another block, which skips or
-adds the call at the join (`08AEE934`, `0894A600`, `08C78E68`); an address passed where the asm loads the word at it (`08A30594`).
+adds the call at the join (`08AEE934`, `0894A600`, `08C78E68`); an address passed where the asm loads the word at it (`08A30594`);
+the smaller of two values where the asm takes the larger, or the reverse (`movz` / `movn` after an `slt`: `08BB35FC`, `08987DC0`, `08C73B40`); a call the asm
+makes twice and the C once (`08927ED8`, `0891ABC4`); a loop with 4 entries instead of 18 (`0888329C`); a virtual call whose argument list lost one
+entry (`08C557CC`, `08C70444`); `GuestFrame::at` used after sp was lowered (`08C66844`).
 
 **The list of known mismatches hid real bugs.** Ten of the 35 functions excused as "state-dependent" in the synthetic gate were simply wrong
 (`0883B848` `08946130` `08A26C38` `08A5ED84` `08A969C8` `08AA28DC` `08AD8094` `08B0C5C0` `08C18650` `08C70A50`). Before a function goes on such a list,
