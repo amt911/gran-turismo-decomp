@@ -390,25 +390,28 @@ def sabotage_targets(source: str, targets: set[int]) -> tuple[list[str], set[int
     return names, affected, unresolved
 
 
+# the parameter types may be spelled with or without `psprecomp::` (batch 341 used `using` aliases)
+_DEFINITION = re.compile(r"^(void )(\w+)(\((?:psprecomp::)?Runtime &)(\w*)(, (?:psprecomp::)?AllegrexContext &)(\w*)(\) \{)", re.MULTILINE)
+
+
 def sabotage(source: str, names: Sequence[str]) -> tuple[str, list[str]]:
     """Inserts, as the first statement of each named function, a bump of s0 and of SABOTAGE_WORD; returns the
     names not found. s0 alone isn't enough for a function reached only nested: a caller that saves and restores
     s0 erases the bump (measured 2026-10-13); a RAM word survives it."""
-    missing = []
-    for name in names:
-        # the parameter types may be spelled with or without `psprecomp::` (batch 341 used `using` aliases)
-        pattern = re.compile(r"^(void " + re.escape(name) +
-                             r"\((?:psprecomp::)?Runtime &)(\w*)(, (?:psprecomp::)?AllegrexContext &)(\w*)(\) \{)", re.MULTILINE)
+    wanted, found = set(names), set()
 
-        def bump(match: re.Match) -> str:
-            rt = match[2] or "sabotage_rt"
-            ctx = match[4] or "ctx"  # an unnamed parameter is named for the bump
-            return (f"{match[1]}{rt}{match[3]}{ctx}{match[5]} {ctx}.gpr[16] += 1u; "
-                    f"{rt}.memory().store32(0x{SABOTAGE_WORD:08X}u, {rt}.memory().load32(0x{SABOTAGE_WORD:08X}u) + 1u);")
+    def bump(match: re.Match) -> str:
+        name = match[2]
+        if name not in wanted or name in found:
+            return match[0]
+        found.add(name)
+        rt = match[4] or "sabotage_rt"
+        ctx = match[6] or "ctx"  # an unnamed parameter is named for the bump
+        return (f"{match[1]}{name}{match[3]}{rt}{match[5]}{ctx}{match[7]} {ctx}.gpr[16] += 1u; "
+                f"{rt}.memory().store32(0x{SABOTAGE_WORD:08X}u, {rt}.memory().load32(0x{SABOTAGE_WORD:08X}u) + 1u);")
 
-        source, count = pattern.subn(bump, source, count=1)
-        if count == 0:
-            missing.append(name)
+    source = _DEFINITION.sub(bump, source)  # one pass: a pass per name took minutes for the 6,476 names of a family batch
+    missing = [name for name in names if name not in found]
     return source, missing
 
 
@@ -922,7 +925,7 @@ def _sabotage_round(tag: str, files: Sequence[Path], only: list[int], targets: s
     affected: set[int] = set()
     remaining = set(targets)
     for file, original in originals.items():
-        here = {a for a in remaining if a in {**template_functions(original), **registered_names(original)}}
+        here = remaining & ({*template_functions(original), *registered_names(original)})
         if not here:
             continue
         remaining -= here
