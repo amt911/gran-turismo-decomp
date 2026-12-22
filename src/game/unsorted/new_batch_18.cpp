@@ -952,11 +952,11 @@ void func_08BEB7BC(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, holder);
     const u32 adjust = word(rt, self + 0x14u);
     const u32 member = word(rt, self + 0x18u);
-    const u32 target = object + (member >> 1);
+    const u32 target = object + static_cast<u32>(static_cast<std::int32_t>(member) >> 1);
     const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
     const u32 answer = call_set(rt, ctx, function, {target, adjust});
     const u32 second_member = word(rt, self + 0x20u);
-    const u32 second_target = answer + (second_member >> 1);
+    const u32 second_target = answer + static_cast<u32>(static_cast<std::int32_t>(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u
                                     ? word(rt, word(rt, second_target) + word(rt, self + 0x1Cu))
                                     : word(rt, self + 0x1Cu);
@@ -979,11 +979,11 @@ void func_08C06104(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, holder);
     const u32 adjust = word(rt, self + 0x14u);
     const u32 member = word(rt, self + 0x18u);
-    const u32 target = object + (member >> 1);
+    const u32 target = object + static_cast<u32>(static_cast<std::int32_t>(member) >> 1);
     const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
     const u32 answer = call_set(rt, ctx, function, {target, adjust});
     const u32 second_member = word(rt, self + 0x20u);
-    const u32 second_target = answer + (second_member >> 1);
+    const u32 second_target = answer + static_cast<u32>(static_cast<std::int32_t>(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u
                                     ? word(rt, word(rt, second_target) + word(rt, self + 0x1Cu))
                                     : word(rt, self + 0x1Cu);
@@ -1006,11 +1006,11 @@ void func_08C07B50(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, holder);
     const u32 adjust = word(rt, self + 0x14u);
     const u32 member = word(rt, self + 0x18u);
-    const u32 target = object + (member >> 1);
+    const u32 target = object + static_cast<u32>(static_cast<std::int32_t>(member) >> 1);
     const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
     const u32 answer = call_set(rt, ctx, function, {target, adjust});
     const u32 second_member = word(rt, self + 0x20u);
-    const u32 second_target = answer + (second_member >> 1);
+    const u32 second_target = answer + static_cast<u32>(static_cast<std::int32_t>(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u
                                     ? word(rt, word(rt, second_target) + word(rt, self + 0x1Cu))
                                     : word(rt, self + 0x1Cu);
