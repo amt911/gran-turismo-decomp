@@ -95,8 +95,8 @@ void func_089B25B4(Runtime &rt, AllegrexContext &ctx) {
     if (previous != 0u) call_keep(rt, ctx, 0x08A5B930u, {previous});
     put(rt, self + 0x38u, created);
 
-    ctx.gpr[16] = 0x001A0000u;
-    ctx.gpr[17] = 0x001B0000u;
+    ctx.gpr[16] = 0x089B0000u;
+    ctx.gpr[17] = 0x089B0000u;
     const auto method_entry = [&](u32 name, u32 handler) { call_set(rt, ctx, 0x08B87108u, {self, name, handler}); };
     const auto attribute = [&](u32 name, u32 handler) { call_set(rt, ctx, 0x08B878E8u, {self, name, handler, handler}); };
 

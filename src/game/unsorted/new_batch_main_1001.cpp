@@ -266,7 +266,7 @@ void func_08B38E74(Runtime &rt, AllegrexContext &ctx) {
             return;
         }
         if (current != 0x2Du) {  // not '-'
-            vector_push_pair(rt, ctx, vector, previous, previous, frame.at(0x18u));
+            vector_push_pair(rt, ctx, vector, previous, previous, frame.at(0x0u));
         } else {
             const u32 after = call(rt, ctx, 0x08B38938u, {text});
             if (after == 0xFFFFFFFFu) {  // 08B390B4, through the result's slot 4
@@ -279,7 +279,7 @@ void func_08B38E74(Runtime &rt, AllegrexContext &ctx) {
                 vector_push_pair(rt, ctx, vector, 0x2Du, 0x2Du, frame.at(0x10u));
                 break;  // 08B38FD0 / 08B38FE0 go straight to the success path 08B390DC
             }
-            vector_push_pair(rt, ctx, vector, previous, after, frame.at(0xCu));
+            vector_push_pair(rt, ctx, vector, previous, after, frame.at(0x8u));
             current = call(rt, ctx, 0x08B38938u, {text});  // 08B39024
         }
         if (current == 0x5Du) break;
@@ -313,8 +313,7 @@ inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_ca
 // 0x08CA0700 copies the buffer through 08B7BB6C; anything else keeps the source text itself. The record
 // *(object+0x68) gets bit 0x10000 set, 0886B0A4 / 0886B0C8 fill its +8 / +4, the chosen name (and the variant) fill
 // +0xC (+0x10) with the mode byte at +0x24, then 08BA7404, object+0x188 = the middle buffer, 0886BC14 and 08885994.
-// v0 = 1, or 0 when the flag was set. The register-inherited first values of colon / percent / tail are the original's
-// own uninitialised reads on the degenerate paths (empty and one-byte text), reproduced from the caller's s1 / s3 / s6.
+// v0 = 1, or 0 when the flag was set.
 void func_08886B00(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 source = ctx.gpr[5];
@@ -333,15 +332,12 @@ void func_08886B00(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, frame.at(0u), 0u);
 
     u32 start = 0u;               // fp
-    u32 index = 0u;               // s0
-    u32 colon = ctx.gpr[17];      // s1
-    u32 percent = ctx.gpr[19];    // s3
-    u32 tail = ctx.gpr[22];       // s6
-    u32 rest = ctx.gpr[17];       // s1 on the empty-text path (the original's own uninitialised read)
+    u32 rest = 0u;                // s1: zero on the empty-text path
     if (sext8(byte_u(rt, text)) != 0u) {
-        colon = 0xFFFFFFFFu;
-        percent = 0xFFFFFFFFu;
-        index = 0u;
+        u32 colon = 0xFFFFFFFFu;    // s1
+        u32 percent = 0xFFFFFFFFu;  // s3
+        u32 index = 0u;             // s0
+        u32 tail = 0u;              // s6: zeroed by every turn of the loop, the last included
         u32 c = sext8(byte_u(rt, text));
         for (;;) {
             if (c == 0x3Au) {
@@ -352,7 +348,6 @@ void func_08886B00(Runtime &rt, AllegrexContext &ctx) {
             index += 1u;
             c = sext8(byte_u(rt, text + index));
             if (c == 0u) break;
-            tail = 0u;
         }
         if (colon != 0xFFFFFFFFu) {
             call_set(rt, ctx, 0x08B79A88u, {frame.at(0u), text, colon});

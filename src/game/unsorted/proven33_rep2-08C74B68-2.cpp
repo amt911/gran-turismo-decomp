@@ -186,8 +186,8 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
             put(rt, item + 0xCu, first_word);
             const u32 list = current + 0x18u;
             const u32 last = word(rt, list + 4u);
+            put(rt, list + 4u, item);  // the beqz's delay slot: the tail is written for an empty list too
             if (last != 0u) {
-                put(rt, list + 4u, item);
                 put(rt, last + 4u, item);
             } else {
                 put(rt, list, item);

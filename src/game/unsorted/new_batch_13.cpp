@@ -269,7 +269,7 @@ void keyed_lookup(Runtime &rt, AllegrexContext &ctx, u32 pair_of, u32 lookup) {
     SavedRegisters saved(ctx, 1u);  // s0
     GuestFrame frame(ctx, 0x20u);
     ctx.gpr[16] = destination;
-    if (count > 0) {
+    if (static_cast<s32>(count) > 0) {
         const GuestResult pair = call_keeping(rt, ctx, pair_of, {key, count});
         const u32 value = call(rt, ctx, lookup, {pair.v0, pair.v1});
         call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});

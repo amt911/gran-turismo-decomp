@@ -66,12 +66,12 @@ void flagged_ctor(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x14u, 0u);
 }
 
-// 0x08AB994C: walks the list at 0x08D7717C (object at node+4, next at node+0), virtual +0x34. Empty: v0 = 0x000A0000.
+// 0x08AB994C: walks the list at 0x08D7717C (object at node+4, next at node+0), virtual +0x34. Empty: v0 = 0x08D70000.
 
 // 0x08AB9740: the same list, virtual +0x1C.
 void func_08AB9740(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
-    walk_list_calls(rt, ctx, 0x08D7717Cu, 4u, 0u, 0x1Cu, 0x000A0000u);
+    walk_list_calls(rt, ctx, 0x08D7717Cu, 4u, 0u, 0x1Cu, 0x08D70000u);
 }
 
 // 0x08AB9FC0: walks the list at 0x08CFFA28 (object at node+0, next at node+4), virtual +0x14. Empty: v0 = 0x00020000.

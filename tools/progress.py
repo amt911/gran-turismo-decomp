@@ -4,7 +4,7 @@ Usage: .venv/bin/python -m tools.progress [--functions recomp/analysis/functions
                                           [--proven config/proven.txt] [--elf extracted/EBOOT.elf]
 
 The function list comes from Ghidra (tools/ghidra_scripts/ExportFunctions.java, "entry<TAB>size" per
-line, ELF vaddrs in hex). Decompiled functions are the GT_DECOMP(...) registrations under src/; a
+line, ELF vaddrs in hex) and is completed by config/function_list.txt (tools.function_list: the functions Ghidra never made). Decompiled functions are the GT_DECOMP(...) registrations under src/; a
 function counts as SDK/library code when its file lives under one of SDK_DIRS, otherwise as game code
 (docs/agents/decomp-workflow.md: the two numbers are reported separately, never merged).
 
@@ -41,13 +41,24 @@ _REGISTRATION = re.compile(
 )
 
 
-def load_functions(path: Path) -> dict[int, int]:
+FUNCTION_LIST = Path(__file__).resolve().parents[1] / "config" / "function_list.txt"
+
+
+def load_functions(path: Path, completed_by: Path | None = FUNCTION_LIST) -> dict[int, int]:
+    """Ghidra's list, completed by config/function_list.txt (tools.function_list) when it is the list that file was made for."""
     functions: dict[int, int] = {}
     for line in path.read_text().splitlines():
         if not line.strip():
             continue
         entry, size = line.split("\t")
         functions[int(entry, 16)] = int(size)
+    if completed_by is not None and completed_by.is_file():
+        from tools.function_list import read_list  # imported here: tools.function_list imports this module
+
+        count, fixes = read_list(completed_by)
+        if count == len(functions):
+            functions.update(fixes)
+            functions = {entry: functions[entry] for entry in sorted(functions) if functions[entry] != 0}
     return functions
 
 

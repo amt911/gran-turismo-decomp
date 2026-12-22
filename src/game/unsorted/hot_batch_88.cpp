@@ -2266,7 +2266,7 @@ void func_0886F5FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             if (acquired != 0u) {
                 ctx.gpr[20] = holder;
                 ctx.gpr[4] = guard;
-                ctx.gpr[2] = 0x08CB0000u;
+                ctx.gpr[2] = 0x08CC0000u;
                 put(rt, holder, 0x08CBF810u);
                 (void)call_keep(rt, ctx, 0x08B64494u, {guard});
             }
@@ -2552,7 +2552,7 @@ void func_0881FDEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, table);
     ctx.gpr[17] = table;
     if (word(rt, table) != 0u) {
-        ctx.gpr[19] = 0x08C90000u;
+        ctx.gpr[19] = 0x08CA0000u;
         std::uint32_t entry = table;
         for (;;) {
             const std::uint32_t target = word(rt, holder);
@@ -3600,7 +3600,7 @@ void func_08A3BD88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t object = word(rt, holder);
     ctx.gpr[16] = object;
     if (signed_of(argc) <= 0) {
-        ctx.gpr[5] = 0x08CA0000u;
+        ctx.gpr[5] = 0x08CB0000u;
         if (object == 0u) {
             ctx.gpr[4] = 0x08CAD544u;
             (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});

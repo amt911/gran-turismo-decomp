@@ -108,7 +108,8 @@ void divide_field_by_virtual(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 s
     (void)call_virtual(rt, ctx, object, slot, {object});
 
     const u32 divisor = ctx.gpr[2];
-    u32 result = 0u;
+    // Allegrex by zero: the remainder is the dividend; the quotient is -1, or 1 for a negative signed dividend.
+    u32 result = remainder ? numerator : (is_signed && static_cast<s32>(numerator) < 0 ? 1u : 0xFFFFFFFFu);
     if (divisor != 0u) {
         if (is_signed) {
             const s32 n = static_cast<s32>(numerator);
@@ -323,7 +324,8 @@ void func_08927ED8(Runtime &rt, AllegrexContext &ctx) {
     if (kind == 2u) {
         (void)call_set(rt, ctx, 0x08927148u, {self, word(rt, self + 0x1FD0u)});
     } else {
-        put(rt, self + 0x1FD0u, kind);
+        // The kind is asked for again; that answer is the one kept.
+        put(rt, self + 0x1FD0u, call_set(rt, ctx, 0x089277BCu, {self}));
         (void)call_set(rt, ctx, 0x08927148u, {self, 2u});
     }
     const u32 obj = call_set(rt, ctx, 0x089273D8u, {self});

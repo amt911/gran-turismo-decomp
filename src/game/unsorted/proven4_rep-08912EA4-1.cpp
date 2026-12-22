@@ -62,7 +62,7 @@ void dispatch_slot(Runtime &rt, AllegrexContext &ctx, u32 field) {
 // v0 is the last value the asm leaves: `lui_value` (the high half the asm loads for the slot address) when the guard
 // is already set, else the guard call's answer.
 void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u32 init, u32 guard, u32 slot,
-                       u32 vtable, u32 lui_value = 0x000A0000u) {
+                       u32 vtable, u32 lui_value = 0x08D70000u) {
     const u32 obj = call(rt, ctx, 0x08B62344u, {size});
     call(rt, ctx, init, {obj});
     put(rt, self, obj);
@@ -85,7 +85,7 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
 void func_08912EA4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     // The asm's `lui $v0` leaves v0 = 0x08D70000 (high half of the slot 0x08D76A10, whose low half is positive),
-    // so v0 on the guard-set exit is 0x08D70000, not the 0x000A0000 raw immediate the other singletons use.
+    // so v0 on the guard-set exit is 0x08D70000, not the 0x08D70000 raw immediate the other singletons use.
     guarded_singleton(rt, ctx, ctx.gpr[4], 0x0900u, 0x08912C0Cu, 0x08D76A08u, 0x08D76A10u, 0x08CC5810u, 0x08D70000u);
 }
 

@@ -278,8 +278,9 @@ void func_08944AAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
             const u32 mark = word(rt, sp + 0x08u + 4u * side);
             const u32 answer = word(rt, sp + 0x10u + 4u * side) + 0x224u;
             const float product = float_at(rt, sp + 0x30u + 4u * side);
-            // `lwc1 f1, 0x8C(sp)` at 0x0894523C starts the first side; `mov.s f1, f31` (zero) at 0x08945414 the second.
-            const float center_carry = (side == 0u) ? float_at(rt, sp + 0x8Cu) : 0.0f;
+            // `lwc1 f1, 0x8C(sp)` at 0x0894523C starts the first side; `mov.s f1, f31` at 0x08945414 the second
+            // (f31 still holds scaled_second from 0x08944F28).
+            const float center_carry = (side == 0u) ? float_at(rt, sp + 0x8Cu) : scaled_second;
             const float center = (center_carry + value_a) / value_b + object_curve;
             const float offset = lateral * object_side;
             if (kind == 2u) {

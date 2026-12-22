@@ -112,7 +112,7 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
 - [x] Caída de arranque arreglada (semáforo con máximo 0): **30 s completos sin fallos, ~1,09 M llamadas
       al sistema**.
 - [x] Informe de progreso: `tools/progress.py` (con tests) sobre la lista de funciones de Ghidra
-      (23.208 funciones, 4,17 MB). Hoy: 8 decompiladas (7 SDK, 1 juego), 0,045 % de los bytes.
+      (23.208 funciones según Ghidra, 4,17 MB; la lista completa, desde el 2026-12-22, tiene 35.954 y 4,68 MB: `tools.function_list`). Hoy: 8 decompiladas (7 SDK, 1 juego), 0,045 % de los bytes.
 - [ ] Investigar las llamadas directas entre unidades que se saltan las sustituciones (FINDINGS).
 
 ## Fase 4 — Decompilación función a función

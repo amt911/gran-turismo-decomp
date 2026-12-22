@@ -271,7 +271,7 @@ void func_089A91D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08A153C4 (a0 = a holder, a1 = min x, a2 = min y, a3 = max x, t0 = max y; v0 = sp + 0x20): rotates the four corners of the box (min x, min y) /
 // (max x, max y) and grows the box around them. With the holder's word +0 clear its float +4 is the cosine and the negated float at +8 the sine, else 1.0 and
 // 0.0. The corners' midpoints ((min + max) * 0.5) sit on the frame at +0 and +0x10, the ends at +8 / +0xC and +0x14 / +0x18 / +0x1C; the output pointers start
-// at +1000000 (the minima) and -1000000 (the maxima) and each of the four pairs (x at +0 / +0x10, y at +4 / +0x14 alternate) is rotated (x' = cos x - sin y,
+// at +999999 (the minima) and -999999 (the maxima) and each of the four pairs (x at +0 / +0x10, y at +4 / +0x14 alternate) is rotated (x' = cos x - sin y,
 // y' = sin x + cos y) and folded into the box.
 void func_08A153C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 holder = ctx.gpr[4], min_x = ctx.gpr[5], min_y = ctx.gpr[6], max_x = ctx.gpr[7], max_y = ctx.gpr[8];
@@ -288,16 +288,16 @@ void func_08A153C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float y1 = float_at(rt, max_y);
     const float mid_x = psp_mul(x0 + x1, 0.5f);
     const float mid_y = psp_mul(y0 + y1, 0.5f);
-    put_float(rt, min_x, 1000000.0f);
-    put_float(rt, max_x, -1000000.0f);
+    put_float(rt, min_x, 999999.0f);
+    put_float(rt, max_x, -999999.0f);
     put_float(rt, frame.at(0x8u), x1);
-    put_float(rt, min_y, 1000000.0f);
+    put_float(rt, min_y, 999999.0f);
     put_float(rt, frame.at(0x10u), mid_x);
     put_float(rt, frame.at(0x14u), y1);
     put_float(rt, frame.at(0x18u), x0);
     put_float(rt, frame.at(0x1Cu), mid_y);
     put_float(rt, frame.at(0x0u), mid_x);
-    put_float(rt, max_y, -1000000.0f);
+    put_float(rt, max_y, -999999.0f);
     put_float(rt, frame.at(0x4u), y0);
     put_float(rt, frame.at(0xCu), mid_y);
     const u32 end = frame.at(0x20u);

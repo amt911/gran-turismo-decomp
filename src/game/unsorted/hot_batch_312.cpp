@@ -493,7 +493,6 @@ void collect_flags(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 first_slot = frame.at(4u);
     const u32 second_slot = frame.at(8u);
     const u32 scratch_slot = frame.at(0xCu);
-    ctx.gpr[30] = second_slot;
     call_set(rt, ctx, 0x089AB370u, {first_slot, holder});
     call_set(rt, ctx, 0x08A98674u, {second_slot, holder + 4u});
     u32 object = word(rt, second_slot);

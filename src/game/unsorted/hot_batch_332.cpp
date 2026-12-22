@@ -528,9 +528,9 @@ void func_0899AAD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (first != 1u) return;
     ctx.gpr[2] = 0xFFFFu;
     if (second != 0xFFFFu) return;
-    ctx.gpr[17] = 0x004A0000u;
+    ctx.gpr[17] = 0x08CA0000u;
     call_set(rt, ctx, 0x08A92114u, {0x08CF4634u, 0x08CA45F4u, 0x130u, 0x0899A900u, 0x0899B490u, 0x0899A924u});
-    ctx.gpr[16] = 0x00020000u;
+    ctx.gpr[16] = 0x08CF0000u;
     call_set(rt, ctx, 0x0897D534u, {0x08CF4624u, 0x08CA45F4u, 0x0899B204u, 0x0899B1C0u});
     struct Entry {
         u32 table, slot, name, offset;
@@ -564,9 +564,9 @@ void func_089BA75C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (first != 1u) return;
     ctx.gpr[2] = 0xFFFFu;
     if (second != 0xFFFFu) return;
-    ctx.gpr[17] = 0x004A0000u;
+    ctx.gpr[17] = 0x08CA0000u;
     call_set(rt, ctx, 0x08A92114u, {0x08CF4CD0u, 0x08CA5C28u, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u});
-    ctx.gpr[16] = 0x00020000u;
+    ctx.gpr[16] = 0x08CF0000u;
     call_set(rt, ctx, 0x0897D534u, {0x08CF4CC0u, 0x08CA5C28u, 0x089BCE00u, 0x089BCC98u});
     struct Entry {
         u32 table, slot, name, offset;

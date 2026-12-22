@@ -398,7 +398,7 @@ void func_08C34270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[22] = frame.at(0u);
     std::uint32_t index = 0u;
     ctx.gpr[17] = 0u;
-    ctx.gpr[21] = 0x4B0000u;
+    ctx.gpr[21] = 0x08CB0000u;
     object = word(rt, ref);
     for (;;) {
         ctx.gpr[16] = object;

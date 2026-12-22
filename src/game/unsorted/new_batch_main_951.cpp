@@ -127,7 +127,7 @@ void func_08B62934(Runtime &rt, AllegrexContext &ctx) {
     const u32 sixth = ctx.gpr[10];
     const u32 record = ctx.gpr[11];
     if (word(rt, self + 4u) == word(rt, third + 4u)) {
-        const u32 category = second == fourth + first ? 6u : 1u;
+        const u32 category = sixth == fourth + first ? 6u : 1u;
         put(rt, record + 4u, second);
         put(rt, record + 0u, fourth);
         if (static_cast<s32>(first) >= 0) {

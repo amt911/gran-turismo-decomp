@@ -13,6 +13,7 @@ A changed lcs-recomp patch skips only when every file it modifies is renderer/di
          code (headers, host, harness, build, patches), and any of those runs every function as before. User 2026-11-24
          ("y no se pueden acelerar mas las verificaciones"): each scene spent 650-950 s comparing all ~17.5k functions.
 """
+import ast
 import re
 import subprocess
 import sys
@@ -27,6 +28,11 @@ SKIP = ["docs/*", "*.md", "config/pad_routes/*", "config/proven.txt", "config/fu
         "host/play_backends.cpp", "host/ge_*", "host/frame_dump*", "host/dump_bucket*", "host/tests/*"]
 PATCH_SKIP = ["lcs/host/ge_*", "lcs/host/vulkan/*", "lcs/host/display*", "lcs/host/lcs_*"]
 PATCH = re.compile(r"^tools/patches/lcs-recomp/[^/]+\.patch$")
+# The function list and the reports made from it; and the tools' own tests, which the verdict's pytest runs and nothing imports.
+SKIP += ["config/function_list.txt", "tools/function_list.py", "tools/progress_map.py", "tools/tests/*"]
+# tools/progress.py counts functions, but the recompiler and the gate read these names of it (the registrations under src/).
+PROGRESS = "tools/progress.py"
+PROGRESS_NAMES = ("LOAD_BASE", "decompiled_functions", "registered_addresses")
 
 
 def _patch_skips(path, read):
@@ -37,8 +43,39 @@ def _patch_skips(path, read):
     return bool(files) and all(any(fnmatch(f, p) for p in PATCH_SKIP) for f in files)
 
 
-def needs_synthetic(paths, read):
+def _definitions(source, names):
+    """The source text of the top-level definitions of `names` and of everything in the module they use."""
+    nodes = {}
+    for node in ast.parse(source).body:
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+        for name in [t.id for t in targets if isinstance(t, ast.Name)] or [getattr(node, "name", None)]:
+            if name:
+                nodes[name] = node
+    found, todo = {}, list(names)
+    while todo:
+        name = todo.pop()
+        if name in nodes and name not in found:
+            found[name] = ast.get_source_segment(source, nodes[name])
+            todo.extend(n.id for n in ast.walk(nodes[name]) if isinstance(n, ast.Name))
+    return found
+
+
+def _progress_skips(read_head, read_base):
+    """True when tools/progress.py changed only in what neither the recompiler nor the gate reads."""
+    head, base = read_head(PROGRESS), read_base(PROGRESS)
+    if not head or not base:
+        return False
+    try:
+        new, old = _definitions(head, PROGRESS_NAMES), _definitions(base, PROGRESS_NAMES)
+    except SyntaxError:
+        return False
+    return new == old and set(PROGRESS_NAMES) <= set(new)
+
+
+def needs_synthetic(paths, read, read_base=lambda path: None):
     for path in paths:
+        if path == PROGRESS and _progress_skips(read, read_base):
+            continue
         if PATCH.match(path):
             if not _patch_skips(path, read):
                 return True
@@ -63,7 +100,7 @@ def only_functions(paths, read_head, read_base):
     or an empty result also gives None (the safe side)."""
     found = set()
     for path in paths:
-        if any(fnmatch(path, p) for p in SKIP):
+        if any(fnmatch(path, p) for p in SKIP) or (path == PROGRESS and _progress_skips(read_head, read_base)):
             continue
         if path == SHAPES:
             head, base = read_head(path) or "", read_base(path) or ""
@@ -105,7 +142,7 @@ def main(argv):
     only_file = argv[argv.index("--only-file") + 1] if "--only-file" in argv else None
     paths = _changed(base, head)
     read = _reader(head)
-    if not needs_synthetic(paths, read):
+    if not needs_synthetic(paths, read, _reader(base)):
         print("skip")
         return 0
     only = only_functions(paths, read, _reader(base)) if only_file else None
