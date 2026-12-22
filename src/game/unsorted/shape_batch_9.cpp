@@ -2099,7 +2099,9 @@ void func_08AEB734(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     put(rt, 0x08D42038u, count);
     ctx.gpr[2] = count;
-    if (count == 0u) call(rt, ctx, 0x08C7A8A8u, {word(rt, 0x08D4203Cu)});
+    if (count != 0u) return;
+    ctx.gpr[2] = 0x08D40000u;  // the address's high half: the import returns nothing, so the original's v0 keeps it
+    ctx.gpr[2] = call(rt, ctx, 0x08C7A8A8u, {word(rt, 0x08D4203Cu)});
 }
 
 // Copies a 13-byte record that need not be aligned.

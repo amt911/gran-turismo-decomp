@@ -29,7 +29,7 @@ using s32 = std::int32_t;
 } // namespace
 
 // Resets a small record: links a1 as both head and tail, count 0 and flag 0.
-void func_08B1CB6C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1CB6C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     put(rt, self + 0x4u, a1);
@@ -39,7 +39,7 @@ void func_08B1CB6C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Fills a tagged pair record with tag 2 and the two values a2, a3.
-void func_08B1D51C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1D51C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self + 0x8u, ctx.gpr[6]);
     put(rt, self + 0xCu, ctx.gpr[7]);
@@ -48,7 +48,7 @@ void func_08B1D51C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Fills a tagged pair record with tag 3 and the two values a2, a3.
-void func_08B1D530([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1D530(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self + 0x8u, ctx.gpr[6]);
     put(rt, self + 0xCu, ctx.gpr[7]);
@@ -57,7 +57,7 @@ void func_08B1D530([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Fills a tagged pair record with tag 3 and the two values a2, a3.
-void func_08B1D544([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1D544(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self + 0x8u, ctx.gpr[6]);
     put(rt, self + 0xCu, ctx.gpr[7]);
@@ -66,7 +66,7 @@ void func_08B1D544([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Fills a tagged pair record with tag 5 and the two values a2, a3.
-void func_08B1D578([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1D578(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self + 0x8u, ctx.gpr[6]);
     put(rt, self + 0xCu, ctx.gpr[7]);
@@ -75,7 +75,7 @@ void func_08B1D578([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Fills a tagged pair record with tag 5 and the two values a2, a3.
-void func_08B1D58C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1D58C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self + 0x8u, ctx.gpr[6]);
     put(rt, self + 0xCu, ctx.gpr[7]);
@@ -84,7 +84,7 @@ void func_08B1D58C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Flips a global toggle at 0x08CE6DE0 between 0 and 1; returns the new value.
-void func_088C978C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_088C978C(Runtime &rt, AllegrexContext &ctx) {
     const u32 old = word(rt, 0x08CE6DE0u);
     const u32 next = 1u - old;
     put(rt, 0x08CE6DE0u, next);
@@ -92,7 +92,7 @@ void func_088C978C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Wraps a2 as the head of a two-word record at a0 and tail-calls the handler with (a1, record).
-void func_08AA3088([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08AA3088(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     const u32 a2 = ctx.gpr[6];
@@ -103,7 +103,7 @@ void func_08AA3088([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Stores a1 at +8 of the base at a0 plus the vtable offset -0xC; returns a0.
-void func_08C5564C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5564C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     const u32 table = word(rt, self);
@@ -113,7 +113,7 @@ void func_08C5564C([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Copies the two words at +10/+14 of the object at *(a0+8) into a1.
-void func_08C59EFC([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C59EFC(Runtime &rt, AllegrexContext &ctx) {
     const u32 a1 = ctx.gpr[5];
     const u32 obj = word(rt, ctx.gpr[4] + 0x8u);
     const u32 first = word(rt, obj + 0x10u);
@@ -125,7 +125,7 @@ void func_08C59EFC([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Copies the two words at +18/+1C of the object at *(a0+8) into a1.
-void func_08C59F14([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C59F14(Runtime &rt, AllegrexContext &ctx) {
     const u32 a1 = ctx.gpr[5];
     const u32 obj = word(rt, ctx.gpr[4] + 0x8u);
     const u32 first = word(rt, obj + 0x18u);
@@ -137,7 +137,7 @@ void func_08C59F14([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Copies the two words at +20/+24 of the object at *(a0+8) into a1.
-void func_08C59F34([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C59F34(Runtime &rt, AllegrexContext &ctx) {
     const u32 a1 = ctx.gpr[5];
     const u32 obj = word(rt, ctx.gpr[4] + 0x8u);
     const u32 first = word(rt, obj + 0x20u);
@@ -149,7 +149,7 @@ void func_08C59F34([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDBA20 and stores a flag (argument is nonzero) at +4.
-void func_08C5D218([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5D218(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[6] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDBA20u);
@@ -159,7 +159,7 @@ void func_08C5D218([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDBA20 and stores a flag (argument is nonzero) at +4.
-void func_08C5D230([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5D230(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[6] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDBA20u);
@@ -169,7 +169,7 @@ void func_08C5D230([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB900 and stores a flag (argument is nonzero) at +4.
-void func_08C5D810([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5D810(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB900u);
@@ -179,7 +179,7 @@ void func_08C5D810([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB918 and stores a flag (argument is nonzero) at +4.
-void func_08C5D828([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5D828(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB918u);
@@ -189,7 +189,7 @@ void func_08C5D828([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB918 and stores a flag (argument is nonzero) at +4.
-void func_08C5D840([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5D840(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB918u);
@@ -199,7 +199,7 @@ void func_08C5D840([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB958 and stores a flag (argument is nonzero) at +4.
-void func_08C5DAF8([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5DAF8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB958u);
@@ -209,7 +209,7 @@ void func_08C5DAF8([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB958 and stores a flag (argument is nonzero) at +4.
-void func_08C5DB10([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5DB10(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB958u);
@@ -219,7 +219,7 @@ void func_08C5DB10([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB998 and stores a flag (argument is nonzero) at +4.
-void func_08C5DB28([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5DB28(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB998u);
@@ -229,7 +229,7 @@ void func_08C5DB28([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB998 and stores a flag (argument is nonzero) at +4.
-void func_08C5DB40([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5DB40(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB998u);
@@ -239,7 +239,7 @@ void func_08C5DB40([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB9C8 and stores a flag (argument is nonzero) at +4.
-void func_08C5E068([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5E068(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB9C8u);
@@ -249,7 +249,7 @@ void func_08C5E068([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB9C8 and stores a flag (argument is nonzero) at +4.
-void func_08C5E080([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5E080(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB9C8u);
@@ -259,7 +259,7 @@ void func_08C5E080([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB9F8 and stores a flag (argument is nonzero) at +4.
-void func_08C5E098([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5E098(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB9F8u);
@@ -269,7 +269,7 @@ void func_08C5E098([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sets the vtable pointer to 0x08CDB9F8 and stores a flag (argument is nonzero) at +4.
-void func_08C5E0B0([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C5E0B0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 flag = ctx.gpr[5] != 0u ? 1u : 0u;
     put(rt, self, 0x08CDB9F8u);
@@ -279,7 +279,7 @@ void func_08C5E0B0([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Stores a1 at +4 of the base at a0 plus the vtable offset -0xC; returns a0.
-void func_08C6FF50([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C6FF50(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     const u32 table = word(rt, self);
@@ -289,7 +289,7 @@ void func_08C6FF50([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Stores a1 at +8 of the base at a0 plus the vtable offset -0xC; returns a0.
-void func_08C6FF68([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C6FF68(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     const u32 table = word(rt, self);
@@ -299,7 +299,7 @@ void func_08C6FF68([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Links the node a0 into the list head at 0x08D025BC (a1 at +0, a2 at +4, old head at +8).
-void func_08ABD1B4([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08ABD1B4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self, ctx.gpr[5]);
     put(rt, self + 0x4u, ctx.gpr[6]);
@@ -310,7 +310,7 @@ void func_08ABD1B4([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Links the node a0 into the list head at 0x08D025B8 (a1 at +0, a2 at +4, old head at +8).
-void func_08ABD1D0([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08ABD1D0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self, ctx.gpr[5]);
     put(rt, self + 0x4u, ctx.gpr[6]);
@@ -321,7 +321,7 @@ void func_08ABD1D0([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Links the node a0 into the list head at 0x08D025B8 (a1 at +0, a2 at +4, old head at +8).
-void func_08ABD1EC([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08ABD1EC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self, ctx.gpr[5]);
     put(rt, self + 0x4u, ctx.gpr[6]);
@@ -332,7 +332,7 @@ void func_08ABD1EC([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Clears the record fields and tail-calls func_08B1EB50.
-void func_08B1EC74([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1EC74(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     rt.memory().store8(self + 0xDu, 1u);
     put(rt, self, 0u);
@@ -343,7 +343,7 @@ void func_08B1EC74([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Clears the record fields and tail-calls func_08B1EB50.
-void func_08B1EC90([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1EC90(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     rt.memory().store8(self + 0xDu, 1u);
     put(rt, self, 0u);
@@ -354,7 +354,7 @@ void func_08B1EC90([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Clears the record fields and tail-calls func_08B1EB50.
-void func_08B1ECAC([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B1ECAC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     rt.memory().store8(self + 0xDu, 1u);
     put(rt, self, 0u);
@@ -365,7 +365,7 @@ void func_08B1ECAC([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Initialises the record: -1 at +0x10 and +0xC, zeroed +0, byte +4 and +8.
-void func_08B2ED98([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B2ED98(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     put(rt, self + 0x10u, 0xFFFFFFFFu);
     put(rt, self, 0u);
@@ -376,7 +376,7 @@ void func_08B2ED98([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Copies the byte at a1 to a0 when a2 == 1, else tail-calls func_08B79BAC.
-void func_08C73774([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C73774(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     const u32 a2 = ctx.gpr[6];
@@ -390,7 +390,7 @@ void func_08C73774([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Marks +4 as 1, clears +0 and tail-calls func_08A68FE4 on the sub-object at +8.
-void func_08A76A74([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08A76A74(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     ctx.gpr[2] = self;
     rt.memory().store8(self + 0x4u, 1u);
@@ -399,7 +399,7 @@ void func_08A76A74([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Copies the pair from a1 into a0 and tail-calls func_08C3C040 on the sub-object at +8 with a0.
-void func_08AB9A74([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08AB9A74(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     const u32 first = word(rt, a1 + 0x4u);
@@ -411,7 +411,7 @@ void func_08AB9A74([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Word at +0x1C of element a0 (56 bytes each) of the table at 0x08D40A3C.
-void func_08AE9F58([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08AE9F58(Runtime &rt, AllegrexContext &ctx) {
     const u32 index = ctx.gpr[4];
     const u32 table = word(rt, 0x08D40A3Cu);
     const u32 offset = ((index << 3u) - index) << 3u;
@@ -420,7 +420,7 @@ void func_08AE9F58([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Sum of the four floats at +0, +0x14, +0x28, +0x3C.
-void func_08B4DE94([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08B4DE94(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const float a = float_at(rt, self);
     const float b = float_at(rt, self + 0x14u);
@@ -430,7 +430,7 @@ void func_08B4DE94([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContex
 }
 
 // Ors a1 into the flags at +0xC of the base at a0 plus the vtable offset -0xC; returns a0.
-void func_08C70034([[maybe_unused]] Runtime &rt, [[maybe_unused]] AllegrexContext &ctx) {
+void func_08C70034(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 a1 = ctx.gpr[5];
     const u32 table = word(rt, self);

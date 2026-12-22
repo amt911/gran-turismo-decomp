@@ -44,13 +44,13 @@ void func_08C546D0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Jumps to the function passed in a1.
-void func_08C55554(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08C55554(Runtime &, AllegrexContext &ctx) {
     const u32 target = ctx.gpr[5];
     ctx.gpr[25] = target;
     gt::tail_call(ctx, target, {ctx.gpr[4], target});
 }
 // func_08C55554 with other constants:
-void func_08C6FE68(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08C6FE68(Runtime &, AllegrexContext &ctx) {
     const u32 target = ctx.gpr[5];
     ctx.gpr[25] = target;
     gt::tail_call(ctx, target, {ctx.gpr[4], target});
@@ -125,7 +125,7 @@ void func_08C73498(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // The constant 0x3FFFFFFC.
-void func_08C734A4(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08C734A4(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x3FFFFFFCu;
 }
 
@@ -149,7 +149,7 @@ void func_08869F9C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // The constant 60.0.
-void func_08886E88(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08886E88(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[1] = 0x42700000u;
     ctx.fpr[0] = std::bit_cast<float>(0x42700000u);
 }
@@ -210,7 +210,7 @@ void func_0895579C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Forwards to 0895601C with 1.0.
-void func_08956088(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08956088(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[1] = 0x3F800000u;
     ctx.fpr[12] = std::bit_cast<float>(0x3F800000u);
     gt::tail_call(ctx, 0x0895601Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
@@ -225,7 +225,7 @@ void func_089916D8(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Forwards to 089A3868 with 1 and two zero floats.
-void func_089A3F44(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_089A3F44(Runtime &, AllegrexContext &ctx) {
     ctx.fpr[12] = 0.0f;
     ctx.fpr[13] = 0.0f;
     gt::tail_call(ctx, 0x089A3868u, {ctx.gpr[4], 1u});
@@ -240,7 +240,7 @@ void func_089C4AFC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Address of the a1-th 8-byte entry at +0x1E8.
-void func_089DFA7C(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_089DFA7C(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = (ctx.gpr[5] << 3) + ctx.gpr[4] + 0x1E8u;
 }
 
@@ -276,7 +276,7 @@ void func_08AD8F78(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // The constant 8.0.
-void func_08AF48BC(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08AF48BC(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[1] = 0x41000000u;
     ctx.fpr[0] = std::bit_cast<float>(0x41000000u);
 }
@@ -290,12 +290,12 @@ void func_08B1D558(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Forwards to 08C4FD3C with an 8-byte element size and a callback.
-void func_08B2A3C0(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08B2A3C0(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08C4FD3Cu, {ctx.gpr[4], ctx.gpr[5] << 3, ctx.gpr[6], 0x08B2A2B0u});
 }
 
 // Forwards to 08B35840 with the size rounded up to 4 KiB.
-void func_08B35D84(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08B35D84(Runtime &, AllegrexContext &ctx) {
     const u32 size = (ctx.gpr[4] + 0xFFFu) & ~0xFFFu;
     gt::tail_call(ctx, 0x08B35840u, {0x1000u, size});
 }
@@ -308,7 +308,7 @@ void func_08B77AEC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // The constant -1.0.
-void func_08BAC038(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08BAC038(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[1] = 0xBF800000u;
     ctx.fpr[0] = std::bit_cast<float>(0xBF800000u);
 }
@@ -324,12 +324,12 @@ void func_08C45CC0(Runtime &, AllegrexContext &ctx) {
 }
 
 // Adjusts this by -0xD4 and jumps to 08C445A8.
-void func_08C445A0(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08C445A0(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08C445A8u, {ctx.gpr[4] - 0xD4u});
 }
 
 // Adjusts this by -0x28 and jumps to 08C45CC0.
-void func_08C45CB8(Runtime &/*rt*/, AllegrexContext &ctx) {
+void func_08C45CB8(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08C45CC0u, {ctx.gpr[4] - 0x28u});
 }
 
