@@ -4220,3 +4220,11 @@ never returns, gets the real `ra`.
 - A return address is just past its `jal`, which for a throw is often the next function's entry: look the FDE up at `ra - 1`.
 - `0x08B75B04` (rethrow) calls the unwinder from inside its own unit, so the hook does not see it: a rethrow is still not
   comparable.
+- **A throw that cannot leave the function is not comparable** (decided from the original alone, before the decompiled run).
+  A chain often ends in a callee with no FDE: the original terminates there, no register is ever restored, and comparing the
+  callee-saved registers reported 47 false mismatches in the dealer scene on bodies that keep their values in C++ locals.
+- **The stop found three real bugs on main** that no gate could see (the throwing cases were never compared): `08B62344` and
+  `08B643A8` threw with an ordinary call and wrote none of their saved slots, so no handler could ever be reached through them;
+  `08C769D8` did the same and also read its string through one dereference too many (`word(word(slot))` for the asm's one
+  `lw`), which its few comparable cases never noticed.
+

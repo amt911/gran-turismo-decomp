@@ -209,7 +209,8 @@ never per function. Settings measured and decided by the user on 2026-10-12:
   **Throwing functions** (exceptions spec, 2026-12-22): lay the frame out as the original (`put` every saved slot) and end with
   `gt::throw_call(frame, ctx, 0x08B62498, RETURN_ADDRESS, {exception, type_info, destructor})`, never `call` + return. In
   synthetic mode both runs stop at the unwinder's entry and the gate compares what it reads; a function verified only that
-  way is in the **unwinder-stop tier** (weaker: no landing is run), listed apart. The gate writes `recomp/analysis/eh_rows.tsv`;
+  way is in the **unwinder-stop tier** (weaker: no landing is run), listed apart. A case whose original could not be caught
+  outside the function (its stack ends in a callee with no FDE) is not comparable. The gate writes `recomp/analysis/eh_rows.tsv`;
   `GT_SYNTH_UNWIND=off` turns the stop off. Calls before the throw stay ordinary ones.
   5b. **Call audit**: `.venv/bin/python -m tools.call_audit FILE.cpp` must report no new finding for the batch's
      functions. It flags a call that passes fewer argument registers than the original sets for a callee that reads

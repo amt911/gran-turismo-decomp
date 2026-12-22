@@ -169,4 +169,7 @@ FDE) so that cases have a handler to be caught by. **Not recommended before stag
   the limit every decompiled frame already has (`tools.eh_audit`). The gate reports such a case as not comparable.
 - In scope: the four throw helpers and the ten 148-byte wrappers. Out: `__cxa_throw`, the terminate paths, the unwinder core,
   stage 3. Stage 2 is as above, in `host/unwind_input.*` (a capture and a verdict of its own, not an `ImportRecord`).
+- **Only throws that can leave the function are compared** (added while implementing): when the original's walk does not reach
+  the case's `ra`, the original terminates and the case stays not comparable, as before the stop. Otherwise the registers
+  compared would be ones nothing ever reads.
 
