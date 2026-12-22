@@ -26,6 +26,10 @@ using s32 = std::int32_t;
     ctx.gpr[3] = result.v1;
     return result.v0;
 }
+// The FPU's multiply with fs first: of two NaNs the first operand's stays, whichever way the compiler orders `a * b`.
+[[maybe_unused]] float mul_keeping_nan(float a, float b) {
+    return std::isnan(a) ? std::bit_cast<float>(std::bit_cast<u32>(a) | 0x00400000u) : psp_mul(a, b);
+}
 } // namespace
 
 // Float forwarder through the object at +8; 0.0 without one.
@@ -822,9 +826,9 @@ void func_0889FEF8(Runtime &rt, AllegrexContext &ctx) {
     const float leftWeight = float_at(rt, self + 0x10u);
     ctx.gpr[2] = left;
     ctx.gpr[3] = right;
-    const float rightTerm = psp_mul(rightWeight, rightValue);
-    const float leftTerm = psp_mul(leftWeight, leftValue);
-    ctx.fpr[0] = leftTerm + rightTerm;
+    const float rightTerm = mul_keeping_nan(rightWeight, rightValue);
+    const float leftTerm = mul_keeping_nan(leftWeight, leftValue);
+    ctx.fpr[0] = std::isnan(leftTerm) ? leftTerm : leftTerm + rightTerm;
 }
 void func_0889FF20(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];

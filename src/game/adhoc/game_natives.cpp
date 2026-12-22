@@ -310,11 +310,14 @@ void MRaceParameter_getDelayStartSecond(psprecomp::Runtime &rt, psprecomp::Alleg
     return_int(rt, ctx, result, call_guest(rt, ctx, kRaceParameterDelayStart, {core, int_argument(rt, ctx, argv, 0u)}));
 }
 void MRaceParameter_useLaunchData(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
+    const gt::GuestFrame frame(ctx, 0x20u);
     const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
     const std::uint32_t argv = ctx.gpr[7];
     if (argc <= 0) return;
-    const std::uint32_t core = race_parameter_core(rt, ctx);
+    const std::uint32_t holder = frame.at(0u);
+    (void)call_guest(rt, ctx, kSelfAsRaceParameter, {holder});
+    const std::uint32_t core = call_guest(rt, ctx, kRaceParameterCore, {rt.memory().load32(holder)});
+    destroy(rt, ctx, holder);
     const auto use = static_cast<std::int32_t>(int_argument(rt, ctx, argv, 0u));
     (void)call_guest(rt, ctx, kRaceParameterUseLaunchData, {core, use > 0 ? 1u : 0u});
 }
@@ -323,11 +326,14 @@ void MRaceParameter_setEventV(psprecomp::Runtime &rt, psprecomp::AllegrexContext
 }
 // MRaceParameter.setBoostParams(a0, a1, b0, b1, c0, c1): three boost settings for both sides.
 void MRaceParameter_setBoostParams(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x40u);
+    const gt::GuestFrame frame(ctx, 0x40u);
     const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
     const std::uint32_t argv = ctx.gpr[7];
     if (argc <= 5) return;
-    const std::uint32_t core = race_parameter_core(rt, ctx);
+    const std::uint32_t holder = frame.at(0u);
+    (void)call_guest(rt, ctx, kSelfAsRaceParameter, {holder});
+    const std::uint32_t core = call_guest(rt, ctx, kRaceParameterCore, {rt.memory().load32(holder)});
+    destroy(rt, ctx, holder);
     std::uint32_t value[6];
     for (std::uint32_t i = 0u; i < 6u; ++i) value[i] = int_argument(rt, ctx, argv, i);
     const std::uint32_t setters[3] = {kRaceParameterSetBoostA, kRaceParameterSetBoostB, kRaceParameterSetBoostC};
