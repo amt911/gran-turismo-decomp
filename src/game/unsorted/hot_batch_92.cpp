@@ -2027,10 +2027,10 @@ void func_08ACCFF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             }
             const std::uint32_t bumped = counter + 1u;
             ctx.gpr[3] = bumped;
-            ctx.gpr[5] = bumped < 4u ? 1u : 0u;
+            ctx.gpr[5] = static_cast<std::int32_t>(bumped) < 4 ? 1u : 0u;  // slti: signed
             if (counter != 0u) {
                 put(rt, entry + 0x10u, bumped);  // the delay slot of the bnez
-                if (!(bumped < 4u)) put(rt, entry + 0x10u, 0u);
+                if (!(static_cast<std::int32_t>(bumped) < 4)) put(rt, entry + 0x10u, 0u);
             }
             ctx.gpr[5] = i;  // the delay slot of the bne
             if (i == count) break;
