@@ -4,7 +4,8 @@ Two functions are the same code when every instruction is, apart from immediates
 (`same_code`; branches must go to the same place). A pending function that is the same code as a decompiled one gets its source: the
 registration row when the family has a macro of numbers (`GT_DECOMP_CONST(0x..u, 14808);`), else a copy of the body, each literal
 replaced by the value the member has at the same place of its words (`tools.family_members.member_values`). A value that differs and
-that no literal carries, or a literal that stands for two values that part, is refused, never guessed.
+that no literal carries, or a literal that stands for two values that part, is refused, never guessed. `x - 12u` stands for -12 and
+for 12: both must change alike. A shift amount is part of the instruction, so it never changes.
 
   .venv/bin/python -m tools.family_clone [--emitted FILE] [--skip FILE] [--max N]    # edits src/, prints what it wrote and refused
 
@@ -77,10 +78,16 @@ def clone_text(text: str, template_values: Sequence[int], member_values: Sequenc
         literal = _parse_literal(match["number"])
         if literal is None or literal not in places:
             return match[0]
-        new = places[literal]
+        before = text[:match.start()].rstrip()
+        if before.endswith(("<<", ">>", "<<=", ">>=")):
+            return match[0]
+        opposite = -literal & _M if literal else None
+        new = places[literal] | {-value & _M for value in places.get(opposite, ())}
         if len(new) > 1:
             raise Refused(f"{match[0]} stands for values that part: {sorted(hex(v) for v in new)}")
-        carried.add(literal)
+        if new != {literal} and (before.endswith(("*", "%")) or text[match.end():].lstrip().startswith("*")):
+            raise Refused(f"{match[0]} is a factor: the multiplication is in the instructions")
+        carried.update({literal, opposite} - {None})
         value = next(iter(new))
         return match[0] if value == literal else _format_like(match["number"], value)
 

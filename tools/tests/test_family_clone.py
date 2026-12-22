@@ -123,3 +123,20 @@ def test_a_template_defined_elsewhere_is_refused():
 
 def test_the_module_says_how_to_use_it():
     assert "tools.family_clone" in (fc.__doc__ or "")
+
+
+def test_a_subtracted_literal_is_the_negative_value_too():
+    # 089C0EA8: the frame slot 12 moves, the string header at data - 12 does not
+    with pytest.raises(Refused, match="values that part"):
+        clone_text("call(frame.at(0xCu)); head = data - 0xCu;", [0xC, -0xC], [4, -0xC])
+    assert clone_text("GuestFrame frame(ctx, 0x30u);", [-0x30, 0x30], [-0x40, 0x40]) == "GuestFrame frame(ctx, 0x40u);"
+
+
+def test_a_shift_amount_never_changes():
+    assert clone_text("load(self + (index << 2u) + 2u)", [2], [6]) == "load(self + (index << 2u) + 6u)"
+
+
+def test_a_factor_that_would_change_is_refused():
+    with pytest.raises(Refused, match="factor"):
+        clone_text("load(self + index * 12u + 12u)", [12], [16])
+    assert clone_text("load(self + index * 12u + 16u)", [12, 16], [12, 20]) == "load(self + index * 12u + 20u)"
