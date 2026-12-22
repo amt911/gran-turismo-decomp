@@ -54,6 +54,15 @@ def test_an_epilogue_after_a_call_that_never_returns_belongs_to_the_function():
     assert sizes(complete(two_exits, {BASE: 12}, never_return={0x476AA8})) == {BASE: 12, BASE + 12: 28}
 
 
+def test_vfpu_arithmetic_names_no_saved_register():
+    # 08AD4890 (vzero.q C110 and the like) was read as the end of 08AD47E4: the VFPU fields were taken for s0-s7
+    vzero, vmov, vadd = 0xD0068085, 0xD0308089, 0x60728580
+    assert not any(fl._reads(w) for w in (vzero, vmov, vadd))
+    assert fl._reads(0xDA010000) == {16}     # lv.q C010, 0($s0) does
+    text = Text([JR, NOP, vzero, vmov, vadd, JR, NOP], BASE)
+    assert sizes(complete(text, {BASE: 28})) == {BASE: 8, BASE + 8: 20}
+
+
 def test_never_returning_works_out_the_callers_of_a_call_that_never_returns():
     text = Text([jal(0x476AA8), NOP, NOP, NOP, jal(BASE), NOP, NOP, NOP, JR, NOP, NOP, NOP, 0x01000008, NOP, NOP, NOP], BASE)
     functions = {BASE: 16, BASE + 0x10: 16, BASE + 0x20: 16, BASE + 0x30: 16, 0x9000: 8}   # the last lies outside the text

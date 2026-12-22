@@ -6043,7 +6043,11 @@
 08AD44A4	8	pointer
 08AD44AC	8	pointer
 08AD45EC	8	pointer
-08AD47E4	1728	code after a function's end
+08AD47E4	172	code after a function's end
+08AD4890	344	code after a function's end
+08AD49E8	400	pointer
+08AD4B78	636	pointer
+08AD4DF4	176	pointer
 08AD508C	12	pointer
 08AD5098	532	code after a function's end
 08AD540C	16	pointer
@@ -7291,7 +7295,9 @@
 08B4E188	96	code after a function's end
 08B4E1E8	100	code after a function's end
 08B4E2D4	140	code after a function's end
-08B4E468	456	code after a function's end
+08B4E468	148	code after a function's end
+08B4E4FC	300	code after a function's end
+08B4E628	8	code after a function's end
 08B4E630	24	code after a function's end
 08B4E660	92	code after a function's end
 08B4E6BC	68	code after a function's end
@@ -7303,8 +7309,11 @@
 08B4ED2C	120	code after a function's end
 08B4EDA4	152	code after a function's end
 08B4EE3C	200	code after a function's end
-08B4EF04	624	code after a function's end
-08B4F174	368	size
+08B4EF04	152	code after a function's end
+08B4EF9C	280	code after a function's end
+08B4F0B4	8	code after a function's end
+08B4F0BC	184	code after a function's end
+08B4F22C	184	code after a function's end
 08B4F714	8	code after a function's end
 08B4F95C	8	code after a function's end
 08B4F964	8	code after a function's end
@@ -7384,7 +7393,7 @@
 08B53804	8	code after a function's end
 08B53814	36	code after a function's end
 08B53838	12	pointer
-08B53D2C	948	size
+08B53EFC	484	code after a function's end
 08B540F8	12	code after a function's end
 08B54180	52	code after a function's end
 08B541B4	88	code after a function's end
@@ -7401,9 +7410,9 @@
 08B55138	8	code after a function's end
 08B554D4	132	code after a function's end
 08B55558	24	code after a function's end
-08B55FB0	188	size
+08B55FD0	156	tail jump
 08B5606C	32	size
-08B56128	296	size
+08B56148	264	tail jump
 08B56250	32	size
 08B56468	64	tail jump
 08B564A8	32	size
@@ -7446,7 +7455,7 @@
 08B57E9C	64	code after a function's end
 08B57EDC	56	tail jump
 08B57F14	24	size
-08B580F0	136	size
+08B58134	68	code after a function's end
 08B58814	96	tail jump
 08B58874	216	size
 08B58E28	92	size

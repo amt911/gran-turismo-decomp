@@ -161,6 +161,10 @@ def walk(text: Text, start: int, limit: int, never_return: Collection[int]) -> W
     return Walk(frozenset(visited), returns, frozenset(tails))
 
 
+# vadd/vsub.., vmul/vdot.., vcmp/vmin.., the VFPU4 group, the prefixes and vfim, the matrix group, vflush: their fields name VFPU registers
+_VFPU_ARITHMETIC = frozenset({0x18, 0x19, 0x1B, 0x34, 0x37, 0x3C, 0x3F})
+
+
 def _reads(word: int) -> set[int]:
     """The general registers an instruction reads (enough of the instruction set to find a use of s0-s7 or fp)."""
     op, rs, rt = word >> 26, (word >> 21) & 31, (word >> 16) & 31
@@ -172,7 +176,7 @@ def _reads(word: int) -> set[int]:
         return {rs, rt}
     if op == 0x11:  # COP1: mtc1 / ctc1 read rt
         return {rt} if rs in (4, 6) else set()
-    if op in (0x12, 0x1C, 0x1F, 0x10):
+    if op in (0x12, 0x1C, 0x1F, 0x10) or op in _VFPU_ARITHMETIC:
         return set()
     return {rs}
 
