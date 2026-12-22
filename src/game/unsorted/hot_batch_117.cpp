@@ -1578,9 +1578,9 @@ void func_089525EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         if (float_at(rt, s1 + 0x530u) < f1) put_float(rt, s1 + 0x530u, f1);
         if (flag_a == 0u) return;
-        ctx.gpr[2] = byte_u(rt, s1 + 0x5F8u);
-        if (ctx.gpr[2] != 0u) return;
-        ctx.gpr[2] = 1u;
+        const std::uint32_t side = byte_u(rt, s1 + 0x5F8u);
+        ctx.gpr[2] = 1u;  // the delay slot of the branch below
+        if (side != 0u) return;
         put8(rt, s1 + 0x510u, 1u);
     };
     ctx.gpr[2] = byte_u(rt, s4 + 0xDu);

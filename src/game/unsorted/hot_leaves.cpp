@@ -4445,6 +4445,7 @@ void func_08909B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         GuestFrame frame(ctx, 0x10u);
         value = call_guest(rt, ctx, 0x08AF26F0u, {ctx.gpr[5]});
     }
+    ctx.gpr[2] = value;  // the tail call leaves it in v0
     tail_call(ctx, 0x08909AF0u, {self, value});
 }
 
