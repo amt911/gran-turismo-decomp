@@ -264,10 +264,6 @@ void func_0896DCD4(Runtime &rt, AllegrexContext &ctx) {
 void func_089C3A14(Runtime &rt, AllegrexContext &ctx) {
     report_value(rt, ctx, 0x089C39D4u, 0x08CA62A0u, Reported::Float, 0x28u, false);
 }
-// func_089C3A14 with other constants:
-void func_089C3AF4(Runtime &rt, AllegrexContext &ctx) {
-    report_value(rt, ctx, 0x089C39D4u, 0x08CA62A0u, Reported::Float, 0x24u, false);
-}
 
 // 0x089C5680 (a0 = object, a1 = value): builds a value at sp (0x08A12E38), passes it to the virtual at +0x1C of the
 // object it holds (with a1 = value), reports the pair through 0x089C160C(object, sp), releases sp; v0 = a0.
@@ -287,4 +283,3 @@ void func_089C3AF4(Runtime &rt, AllegrexContext &ctx) {
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p2::name, gt::ReturnKind::kind)
 NEWMAIN177(0x0896DCD4u, func_0896DCD4, Word);
 NEWMAIN177(0x089C3A14u, func_089C3A14, Word);
-NEWMAIN177(0x089C3AF4u, func_089C3AF4, Word);

@@ -167,8 +167,6 @@ void tagged_prepare(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 frame_si
 
 void func_08C10644(Runtime &rt, AllegrexContext &ctx) { tagged_float(rt, ctx); }
 void func_08C08D5C(Runtime &rt, AllegrexContext &ctx) { tagged_prepare(rt, ctx, 0x08BEFE08u, 0x30u); }
-// func_08C08D5C with other constants:
-void func_08BF04B0(Runtime &rt, AllegrexContext &ctx) { tagged_prepare(rt, ctx, 0x08BEFE08u, 0x30u); }
 
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x08C5D020 / 0x08C5D104 (a0 = the object, a1 = a name, a2 = a flag): a standard-exception-shaped constructor. The flag
@@ -396,5 +394,4 @@ void float_through(Runtime &rt, AllegrexContext &ctx, u32 setter) {
 #define NEW188(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_188::name, gt::ReturnKind::kind)
 NEW188(0x088EBBF8u, func_088EBBF8, Word);
 NEW188(0x08C08D5Cu, func_08C08D5C, Word);
-NEW188(0x08BF04B0u, func_08BF04B0, Word);
 NEW188(0x08C10644u, func_08C10644, Word);

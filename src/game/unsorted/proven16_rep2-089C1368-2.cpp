@@ -190,30 +190,6 @@ void func_089C1368(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
     }
 }
-// func_089C1368 with other constants:
-void func_08A89F5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A89AA0u, {frame.at(8u)});
-    const u32 first = word(rt, frame.at(8u));
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1B60u});
-    const u32 object = word(rt, source);  // read after the first assert, as the original does
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1AD4u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {frame.at(4u), object});
-    call(rt, ctx, 0x08A89F54u, {first, frame.at(4u)});
-    // The release is written out: a1 (-1 set before the branch, sp from the `bgtz` delay slot) is still live at the
-    // final destroy on the two paths that skip the free.
-    const u32 data = word(rt, frame.at(4u));
-    const u32 storage = data - 0xCu;
-    if (storage == 0x08D74FD0u) {
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u), 0xFFFFFFFFu});
-    } else if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) {
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u), frame.at(0u)});
-    } else {
-        call(rt, ctx, 0x08B8542Cu, {storage, frame.at(0u)});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    }
-}
 
 // 0x216 (0x08C49A28, a0 = container with an end pointer at +4, a1 = destination, a2 = source): copies the whole range
 // [a2, word(a0+4)) in 240-byte elements (each as fifteen 4-word chunks), appends through 0x08C47014 and shrinks the
@@ -275,4 +251,3 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p16::name, gt::ReturnKind::kind)
 NEW189(0x089C1368u, func_089C1368, Word);
-NEW189(0x08A89F5Cu, func_08A89F5C, Word);

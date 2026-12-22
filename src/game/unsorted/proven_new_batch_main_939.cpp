@@ -248,12 +248,6 @@ void func_0896DA20(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     string_of_int_getter(rt, ctx, 0x08969244u, 0x08965BCCu, 0x08CA2880u, frame, 0u, 4u, 8u);
 }
-// func_0896DA20 with other constants:
-void func_0896D994(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0x20u);
-    string_of_int_getter(rt, ctx, 0x08969244u, 0x08968A38u, 0x08CA2880u, frame, 0u, 4u, 8u);
-}
 
 // 0x0896DAAC: the same wrapper, reading through func_08968A98.
 void func_0896DAAC(Runtime &rt, AllegrexContext &ctx) {
@@ -333,6 +327,5 @@ NEW939(0x0882629Cu, func_0882629C, Word);
 NEW939(0x08826328u, func_08826328, Word);
 NEW939(0x088263B4u, func_088263B4, Word);
 NEW939(0x0896DA20u, func_0896DA20, Word);
-NEW939(0x0896D994u, func_0896D994, Word);
 NEW939(0x0896DAACu, func_0896DAAC, Word);
 NEW939(0x089C0008u, func_089C0008, Word);

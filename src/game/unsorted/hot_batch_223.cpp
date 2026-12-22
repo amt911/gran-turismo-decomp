@@ -617,18 +617,6 @@ void func_089F0F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[17] = word(rt, frame.at(0x14u));
 }
 // func_089F0F5C with other constants:
-void func_089F57A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x1Cu), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x14u), G[17]);
-    dispatch_node(rt, ctx, frame, {0x08CA82D8u, 0x089FEDFCu, 0x08B8850Cu, 0x08CF6F14u, 0x089F59B8u,
-                                   0x08B8A004u, 0x08CF6F24u, 0x089F5660u});
-    G[18] = word(rt, frame.at(0x18u));
-    G[16] = word(rt, frame.at(0x10u));
-    G[17] = word(rt, frame.at(0x14u));
-}
 void func_089F5DFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     put(rt, frame.at(0x1Cu), G[31]);
@@ -801,7 +789,6 @@ HOT223(0x0898F644u, func_0898F644, Word);
 HOT223(0x0898F95Cu, func_0898F95C, Word);
 HOT223(0x089954A0u, func_089954A0, Word);
 HOT223(0x089F0F5Cu, func_089F0F5C, Word);
-HOT223(0x089F57A8u, func_089F57A8, Word);
 HOT223(0x089F5DFCu, func_089F5DFC, Word);
 HOT223(0x089FD1BCu, func_089FD1BC, Word);
 HOT223(0x08A0EF38u, func_08A0EF38, Word);

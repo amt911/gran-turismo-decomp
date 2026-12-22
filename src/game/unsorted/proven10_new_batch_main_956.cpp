@@ -230,30 +230,6 @@ void func_08BF4728(Runtime &rt, AllegrexContext &ctx) {
     if (destination != text) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, text)});
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {text});
 }
-// func_08BF4728 with other constants:
-void func_08C054C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 argument = ctx.gpr[8];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = self;
-    ctx.gpr[19] = argument;
-    ctx.gpr[18] = destination;
-    const u32 converted = call(rt, ctx, 0x08AA2A30u, {argument});
-    ctx.gpr[19] = converted;
-    const u32 base = word(rt, source);
-    ctx.gpr[16] = base;
-    const IndexedLookup first = first_lookup(rt, self, base);
-    const u32 value = call_indirect_result(rt, ctx, first.target, {first.at, first.size, first.table, first.target}).v0;
-    const IndexedLookup second = second_lookup(rt, self, value);
-    const GuestResult picked = call_indirect_result(rt, ctx, second.target, {second.at, converted});
-    const u32 text = frame.at(0u);
-    call_floats(rt, ctx, 0x08B8C5ACu, {text}, {picked.f0});
-    if (destination != text) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, text)});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {text});
-}
 
 // 0x08BFE018: the same body as 0x08BF4728, but the second target's integer result is handed to 0x08B8C564 with the temporary.
 
@@ -274,4 +250,3 @@ void func_08C054C4(Runtime &rt, AllegrexContext &ctx) {
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p10::name, gt::ReturnKind::kind)
 
 NEW956(0x08BF4728u, func_08BF4728, Word);
-NEW956(0x08C054C4u, func_08C054C4, Word);

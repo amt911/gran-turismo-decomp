@@ -231,24 +231,6 @@ void func_08A5767C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, kDestroy, {frame.at(0u)});
     ctx.gpr[2] = first;
 }
-// func_08A5767C with other constants:
-void func_08A56A24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    if (call_virtual_at(rt, ctx, object, 0x28u, {object}) == 0u) {
-        call(rt, ctx, 0x08A76E0Cu, {first, object});
-        ctx.gpr[2] = first;
-        return;
-    }
-    call(rt, ctx, 0x08A56884u, {frame.at(0u), object});
-    const u32 value = word(rt, frame.at(0u));
-    ctx.gpr[4] = 0x08CAF778u;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08CAF778u});
-    call_virtual_at(rt, ctx, value, 0x5Cu, {first, value});
-    call(rt, ctx, kDestroy, {frame.at(0u)});
-    ctx.gpr[2] = first;
-}
 
 // 0x08A8DAB4(first, second, third): the vector at first + 0x14 gets one more element: when its end (+4) differs from its
 // limit (+8) the slot is built by func_08AAE3A8(end, first + 0x20) and the end steps by 4, otherwise func_08C2B298
@@ -296,4 +278,3 @@ void value_compare(Runtime &rt, AllegrexContext &ctx, bool equal_when_zero) {
 
 #define NEW533(address, name) GT_DECOMP(address, gt::game::new_batch_main_533::name, gt::ReturnKind::Word)
 NEW533(0x08A5767Cu, func_08A5767C);
-NEW533(0x08A56A24u, func_08A56A24);

@@ -354,8 +354,6 @@ void func_08B0E560(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08C1FF18: the object's vtable slot 0x58 (taken through a1) gives two words for +0x18 / +0x1C.
 void func_08C1FF18(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual_a1(rt, ctx, 0x08CB0284u, 0x58u); }
-// func_08C1FF18 with other constants:
-void func_08A8AD68(Runtime &rt, AllegrexContext &ctx) { store_pair_from_virtual_a1(rt, ctx, 0x08CB1BE8u, 0x58u); }
 
 // 0x08C37CC0 (a0 = an object, a1 = a word, a2 unused): the word goes to a 4-byte block on the frame, most significant
 // byte first when the word at +0x1C is zero and least significant first otherwise, then the object's vtable slot 0x108
@@ -563,7 +561,6 @@ NEW_MAIN6(0x08A1C3B0u, func_08A1C3B0, Word);
 NEW_MAIN6(0x08A94B90u, func_08A94B90, Word);
 NEW_MAIN6(0x08B0E560u, func_08B0E560, Word);
 NEW_MAIN6(0x08C1FF18u, func_08C1FF18, Word);
-NEW_MAIN6(0x08A8AD68u, func_08A8AD68, Word);
 NEW_MAIN6(0x08C750C0u, func_08C750C0, Word);
 NEW_MAIN6(0x088183D4u, func_088183D4, Word);
 NEW_MAIN6(0x0885EC98u, func_0885EC98, Word);
