@@ -68,6 +68,8 @@ special cases ([design](docs/superpowers/specs/2026-12-22-last-functions-design.
 | `08BB1534` | jumps to itself: there is nothing to compare | read, not verified |
 | `08BEFE30` | drafted, no case runs to its end yet | open |
 
+Of the rest, 276 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
+
 ## What is here and what is not
 
 - **This repo holds no game data** — no ISO, no executables (encrypted or not), no assets, no C++
