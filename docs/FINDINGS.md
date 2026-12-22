@@ -4256,3 +4256,25 @@ callee reads it before writing it (and then also when the C leaves it stale, whi
 RAM alone; give `.rodata` its real contents; take NaN as equal to NaN. After a call the function's own frame must be readable, or every function
 with an out-parameter on its stack is rejected on every input and looks fine: count the inputs that reach the comparison. The script lives
 outside the repo for now.
+
+## Three ways to find wrong C that the gate accepts (2026-12-22)
+
+The second pass of the hunt described above fixed about 65 more functions whose result was wrong, and about 60 that only left a wrong address half in a register.
+Besides the fuzz, two cheap checks found bugs no other one had:
+
+- **Constants the asm cannot produce.** A script lists every hexadecimal and float constant of a body that no instruction of the original can
+  give. It takes minutes for all of `src/`. Found: `1000.0` written as `100.0` (`088DECFC`), `0.2` as `0.1` (`08950438`), vtables of another class
+  (`089931C0`, `08B0AE94`), and address halves copied from the raw `lui` (`0x000A0000` for `0x08D70000`) or rounded down although the low half is
+  negative (`0x08C90000` for `0x08C99264`, whose `lui` gives `0x08CA0000`).
+- **The route gate over a subset of the functions.** With every function installed, a decompiled caller runs its callees inside its own
+  comparison, so the 18 routes compare about 7,000 of the 22,800 on their own. With 4,238 installed they compared 3,018. `08BE191C` failed in every route the
+  first time it was compared: the store of a list's tail sits in the delay slot of a `beqz`, so it also runs for an empty list. In the C the second
+  insertion replaced the first. `GT_DECOMP_ONLY` (or `decomp_gate full --only @list`) with other subsets is a different test, not a smaller one.
+
+More patterns, each seen several times: a call's v1 passed on as the next call's argument, where the C passes the vtable or 0 (`0883EB00`, `0882B31C`,
+`0886D3AC`); `blez` / `slti` / `sra` written unsigned (`0883F8E8`, `08ACCFF8`, `08BF6B98`); a jump into the middle of another block, which skips or
+adds the call at the join (`08AEE934`, `0894A600`, `08C78E68`); an address passed where the asm loads the word at it (`08A30594`).
+
+**The list of known mismatches hid real bugs.** Ten of the 35 functions excused as "state-dependent" in the synthetic gate were simply wrong
+(`0883B848` `08946130` `08A26C38` `08A5ED84` `08A969C8` `08AA28DC` `08AD8094` `08B0C5C0` `08C18650` `08C70A50`). Before a function goes on such a list,
+show what state it depends on.
