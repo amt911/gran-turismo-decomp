@@ -280,15 +280,11 @@ void func_08B472AC(Runtime &rt, AllegrexContext &ctx) {
             continue;
         }
         const u32 found = call(rt, ctx, 0x08B3F910u, {object + 0x1Au});
-        u32 mark = 0u;
-        bool marked = false;
-        if (found != 0u) {
-            marked = true;
-            mark = call(rt, ctx, 0x08B463D4u, {self, object + 0x1Au}) != 0u ? 1u : 0u;
-        }
+        u32 mark = 0u;  // s6 and a2: set only when 0x08B463D4 answers
+        if (found != 0u) mark = call(rt, ctx, 0x08B463D4u, {self, object + 0x1Au}) != 0u ? 1u : 0u;
         if (load8u(rt, object + 0x32u) != 0u) result = call(rt, ctx, 0x08B471FCu, {self, object, mark});
         else result = call(rt, ctx, 0x08B4665Cu, {self, object, mark});
-        if (!marked) continue;
+        if (mark == 0u) continue;
         (void)call_virtual(rt, ctx, self, 0x94u, {self, object, mark});
         result = call_virtual(rt, ctx, self, 0xA4u, {self, word(rt, object)}).v0;
     }

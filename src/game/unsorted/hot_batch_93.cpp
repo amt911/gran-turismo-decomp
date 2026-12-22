@@ -531,6 +531,7 @@ struct FillInsertRow {
     std::uint32_t assign;        // 0: the element move is func_08A5BAD8(dest, *source) (skipped when dest == source); otherwise assign(dest, source) always
     unsigned shift;              // log2 of the element size
     std::uint32_t align;         // 0: func_08A5BC20(bytes, 4) allocates; otherwise func_08B35840(align, bytes)
+    std::uint32_t frame_bytes = 0x40u, count_at = 0x10u, temp_at = 8u;  // the stack frame: its size and where count and the temporary sit
 };
 
 // vector_fill_insert<Row>(vector, position, count, value): insert `count` copies of *value before `position` into a vector of 4-byte elements {begin, end, capacity} (func_08B85F30, func_08C02A4C). Nothing happens when count == 0 (v0 untouched). With room (count <= (capacity - end) >> 2) a temporary copy of the value
@@ -543,8 +544,8 @@ void vector_fill_insert(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx)
     constexpr unsigned shift = Row.shift;
     constexpr std::uint32_t size = 1u << shift;
     const std::uint32_t vector = ctx.gpr[4], position = ctx.gpr[5], count = ctx.gpr[6], value = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x10u), count);  // the delay slot of the beqz
+    GuestFrame frame(ctx, Row.frame_bytes);
+    put(rt, frame.at(Row.count_at), count);  // the delay slot of the beqz
     if (count == 0u) return;
     const std::uint32_t end = word(rt, vector + 4u);
     const std::uint32_t room = static_cast<std::uint32_t>(signed_of(word(rt, vector + 8u) - end) >> shift);
@@ -552,7 +553,7 @@ void vector_fill_insert(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx)
         fill_insert_grow(rt, ctx, frame, vector, position, count, value, GrowRow{Row.copy_to_block, Row.fill_block, Row.destroy_range, Row.message, 0xFFFFFFFFu >> shift, shift, false, Row.align});
         return;
     }
-    const std::uint32_t temp = frame.at(8u);
+    const std::uint32_t temp = frame.at(Row.temp_at);
     (void)call_set(rt, ctx, Row.temp_construct, {temp, value});
     std::uint32_t tail = static_cast<std::uint32_t>(signed_of(end - position) >> shift);  // s3
     if (count < tail) {
@@ -1943,10 +1944,10 @@ void func_08C254A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     vector_fill_insert<FillInsertRow{0x08A6972Cu, 0x08C25238u, 0x08C24F48u, 0x08C251D0u, 0x08C2516Cu, 0x08C25298u, 0x08C25104u, 0x08C24F04u, 0x08CB0DD4u, 0x08A69D68u, 0x08A6A23Cu, 2u, 0u}>(rt, ctx);
 }
 void func_08C0729C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    vector_fill_insert<FillInsertRow{0x0896418Cu, 0x08C06694u, 0x08C06634u, 0x08C068C0u, 0x08C0685Cu, 0x08C06790u, 0x08C067F4u, 0x08C06684u, 0x08CA75D0u, 0u, 0x089641C4u, 4u, 0x10u}>(rt, ctx);
+    vector_fill_insert<FillInsertRow{0x0896418Cu, 0x08C06694u, 0x08C06634u, 0x08C068C0u, 0x08C0685Cu, 0x08C06790u, 0x08C067F4u, 0x08C06684u, 0x08CA75D0u, 0u, 0x089641C4u, 4u, 0x10u, 0x50u, 0x20u, 0x10u}>(rt, ctx);
 }
 void func_08C12BDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    vector_fill_insert<FillInsertRow{0x089FA280u, 0x08C124BCu, 0x08C1222Cu, 0x08C1251Cu, 0x08C12458u, 0x08C1238Cu, 0x08C123F0u, 0x08C12060u, 0x08CA9108u, 0x089F9B74u, 0x089FB570u, 4u, 0x10u}>(rt, ctx);
+    vector_fill_insert<FillInsertRow{0x089FA280u, 0x08C124BCu, 0x08C1222Cu, 0x08C1251Cu, 0x08C12458u, 0x08C1238Cu, 0x08C123F0u, 0x08C12060u, 0x08CA9108u, 0x089F9B74u, 0x089FB570u, 4u, 0x10u, 0x50u, 0x20u, 0xCu}>(rt, ctx);
 }
 void func_08BDDD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     fill_insert_bytes<FillInsertBytesRow{0x08BDD978u, 0x08BDDA10u, 0x08BDD948u, 0x08BDDA3Cu, 0x08BDDB70u, 0x08B8CFA8u, 0x08BDD7B8u, 0x08CA1ABCu}>(rt, ctx);

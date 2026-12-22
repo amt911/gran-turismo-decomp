@@ -851,7 +851,7 @@ void func_08BF1298(Runtime &rt, AllegrexContext &ctx) {
             block = call_set(rt, ctx, 0x08A5BC20u, {bytes, 4u});
             front = word(rt, vector);
         } else if (length != 0u) {
-            bytes = (length << 5) - (length << 2);  // 36 * length
+            bytes = (length << 5) + (length << 2);  // 36 * length
             block = call_set(rt, ctx, 0x08A5BC20u, {bytes, 4u});
             front = word(rt, vector);
         }

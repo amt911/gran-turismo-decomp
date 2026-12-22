@@ -1542,7 +1542,7 @@ void func_08AE70C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             }
             if (value < 0) {
                 if ((word(rt, 0x08CDFB3Cu) & 0x2u) != 0u)
-                    call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08D3FB44u), 0x08C91908u, 0x39Eu, 0x08C919DCu});
+                    call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB44u), 0x08C91908u, 0x39Eu, 0x08C919DCu});
                 aborting = true;
             } else {
                 for (u32 i = 0u; i < count; ++i)

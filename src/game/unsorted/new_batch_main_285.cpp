@@ -1706,10 +1706,10 @@ constexpr u32 kVectorFlagBase = 0x08CDE508u;
 
 // 0x08AA6E38 (a0 = a flag byte: zero takes the signed form, anything else the unsigned one; a1 = the format
 // character; a2 = the reader's cursor word; a3 = a word holding the destination object): reads the value the character
-// asks for out of the byte stream the cursor points at (B/b one byte, s two, i/f four, l/d eight, big-endian across the
-// bytes), formats it into a temporary string object on the frame and appends that to the destination's vector at
+// asks for out of the byte stream the cursor points at (B/b one byte, s two, i/f four, l/d eight; lower case little-endian,
+// upper case big-endian), formats it into a temporary string object on the frame and appends that to the destination's vector at
 // +0x14. Every formatter is picked by the character (0x08AB19B0 unsigned byte, 0x08A960C0 signed byte, 0x08AB022C
-// unsigned half, 0x08A7334C signed half, 0x08A5FA8C int, 0x08A5DEE8 64-bit, 0x08A85B1C unsigned, 0x08A87EEC float,
+// unsigned half, 0x08A7334C signed half, 0x08A5FA8C int, 0x08A5DEE8 / 0x08A83160 64-bit, 0x08A85B1C signed int, 0x08A87EEC float,
 // 0x08A8B098 another 64-bit); the temporary is released after the append. With the append room exhausted the vector
 // grows through 0x08B8A03C, else the write pointer advances.
 void func_08AA6E38(Runtime &rt, AllegrexContext &ctx) {
@@ -1745,12 +1745,11 @@ void func_08AA6E38(Runtime &rt, AllegrexContext &ctx) {
             break;
         }
         if (width != 0u) {
-            // The stream is big-endian for every width the table reaches (the little-endian half of the loop is dead:
-            // the shift always lands on a byte boundary, and the `srli` side of the split is zero for every one).
+            // The lower-case letter reads the value little-endian, the upper-case one big-endian (the `movz a2, t1, t3`).
             const u32 cursor = word(rt, cursor_holder);
             for (u32 index = 0u; index < width; ++index) {
                 const u32 value = byte_u(rt, cursor + index);
-                const unsigned position = 8u * (width - 1u - index);
+                const unsigned position = 8u * (format == letter ? index : width - 1u - index);
                 if (position >= 32u) high |= value << (position - 32u);
                 else low |= value << position;
                 put(rt, cursor_holder, cursor + index + 1u);
@@ -1788,7 +1787,7 @@ void func_08AA6E38(Runtime &rt, AllegrexContext &ctx) {
         case 'l': {  // 64-bit
             temporary = flags != 0u ? frame.at(0xCu) : frame.at(0x8u);
             if (flags != 0u) call_keep(rt, ctx, 0x08A5DEE8u, {temporary, leftover, low, high});
-            else call_keep(rt, ctx, 0x08A85B1Cu, {temporary, leftover, low, high});
+            else call_keep(rt, ctx, 0x08A83160u, {temporary, leftover, low, high});
             have_temporary = true;
             break;
         }
