@@ -4462,11 +4462,11 @@ wrong block, #1597); 1 had a clamp's two limits exchanged, 1 a quaternion's term
   by side), then delta debugging, because it needed two functions at once. Boot with `--decomp on` before anything else is measured.
 
 ## A list of "known mismatches" hides real bugs, and batches miss what only shows with everything installed (2026-12-22)
-- The landing script let 27 functions differ because they had always differed. Read one by one, ten of the eleven that still did were wrong C: an
+- The landing script let 27 functions differ because they had always differed. Nine of them still do in the scenes `dealer` and `dirt`, and seven of the nine were wrong C: an
   unsigned compare for `slt` (`088E1808`), a `v0` set in the delay slot of a branch that is not likely (`088C38AC`: `beqz v0, X` + `mv v0, v1`
   gives `v1` on both ways), an early return with another `v0` (`08AFEC54`, `0898DC1C`), a `v0` that goes through an empty callee (`08C41514` and
-  its four siblings), saved registers copied out by a list that overruns the frame (`08B22E94`). Only the sign or payload of a NaN is left:
-  `0893D9AC`, `08B56C94`, `088A657C`'s stale stack words apart. A function goes on such a list with its cause written, or not at all.
+  its four siblings), saved registers copied out by a list that overruns the frame (`08B22E94`), and the conversion below (`088A5C18`). Only the sign or payload of a NaN is left:
+  `0893D9AC`, `08B56C94`. The other eighteen did not differ in those two scenes and have not been read. A function goes on such a list with its cause written, or not at all.
 - **trunc.w.s saturates on both sides**: below -2^31 it gives 0x80000000. A helper that gave 0x7FFFFFFF there had been copied into 365 files, and
   40 casts had no guard at all. Use `gt::trunc_word` (`include/gt/fpu.hpp`). `clang-query` with `hasCastKind("CK_FloatingToIntegral")` lists every
   conversion in three minutes. It also found two classes that saved `f20`-`f31` in integers, so they came back without their fraction; no gate
