@@ -268,8 +268,9 @@ void MMenuGameObjectManager_start(psprecomp::Runtime &rt, psprecomp::AllegrexCon
 
 
 // --- MCarParameter / MCarDriverParameter / MRaceParameter ---
-std::int32_t trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, NaN/out of range -> 0x7FFFFFFF
-    if (!(value > -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+std::int32_t trunc_w_s(float value) {  // Allegrex trunc.w.s: toward zero, saturating
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
 void MCarParameter_getPP1000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

@@ -34,7 +34,8 @@ float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, s32 argument, fl
 }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 s32 trunc_w_s(float value) {
-    if (!(value >= -2147483648.0f && value < 2147483648.0f)) return 0x7FFFFFFF;
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<s32>(value);
 }
 // 0x08B6D6B4 (a0 = weights, a1 = out, a2 = bit, a3 = count, t0 = table index, t1 = values): a rolling-digit value. The

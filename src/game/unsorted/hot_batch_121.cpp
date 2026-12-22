@@ -349,6 +349,10 @@ void func_08B22E94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t object = ctx.gpr[5];
     const std::uint32_t params = ctx.gpr[6];
     GuestFrame frame(ctx, 0xE0u);
+    // The saved registers' slots: a local value list of more than 63 entries runs into them, and func_08B215B8 copies it all.
+    for (std::uint32_t i = 0u; i < 8u; ++i) put(rt, frame.at(0xB0u + i * 4u), ctx.gpr[16u + i]);
+    put(rt, frame.at(0xD0u), ctx.gpr[30]);
+    put(rt, frame.at(0xD4u), ctx.gpr[31]);
     const std::uint32_t bits = frame.at(0u);
     const std::uint32_t locals = frame.at(0x24u);
     const std::uint32_t values = object + 4u;
