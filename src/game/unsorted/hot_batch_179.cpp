@@ -789,6 +789,8 @@ void func_08ACA378(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08AD22D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; call_here(rt, ctx, 0x08AD2060u); G[4] = G[16] + 0x2A4u; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08C3DDB8u); }
 void func_08AD430C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4]); G[3] = word(rt, G[2] + 0x64u); G[16] = G[4]; call_here(rt, ctx, G[3]); G[2] = word(rt, G[16]); G[4] = G[16]; G[25] = word(rt, G[2] + 0x1Cu); } G[16] = s0; jump(ctx, G[25]); }
+// func_08AD430C with other constants:
+void func_08AD4388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4]); G[3] = word(rt, G[2] + 0x24u); G[16] = G[4]; call_here(rt, ctx, G[3]); G[2] = word(rt, G[16]); G[4] = G[16]; G[25] = word(rt, G[2] + 0x6Cu); } G[16] = s0; jump(ctx, G[25]); }
 // Calls 08AD023C on self, then sets self's vtable to 08CD6E20 and stores self at the global 08D404DC.
 void func_08AD43C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1584,6 +1586,7 @@ HOT179(0x08AC9208u, func_08AC9208, Word);
 HOT179(0x08ACA378u, func_08ACA378, Word);
 // HOT179(0x08AD22D4u, func_08AD22D4, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 HOT179(0x08AD430Cu, func_08AD430C, Word);
+HOT179(0x08AD4388u, func_08AD4388, Word);
 HOT179(0x08AD43C0u, func_08AD43C0, Word);
 HOT179(0x08ADA968u, func_08ADA968, Word);
 HOT179(0x08ADA9A0u, func_08ADA9A0, Word);

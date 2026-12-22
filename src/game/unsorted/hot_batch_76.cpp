@@ -580,6 +580,9 @@ void guarded_static_plain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 
 // func_XXXXXXXX (init handle with an index): see init_handle_indexed (initialiser).
 void func_08BA2534(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle_indexed(rt, ctx, 0x08B9DE60u); }
+// func_08BA2534 with other constants:
+void func_08BA24EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle_indexed(rt, ctx, 0x08B9DE60u); }
+void func_08BBA2F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle_indexed(rt, ctx, 0x08B9DE60u); }
 void func_08BA26BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle_indexed(rt, ctx, 0x08B9DE60u); }
 void func_08BA2704(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle_indexed(rt, ctx, 0x08B9DE60u); }
 void func_08BA274C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { init_handle_indexed(rt, ctx, 0x08B9DE60u); }
@@ -693,6 +696,8 @@ HOT76(0x08B55AF8u, func_08B55AF8, Word);
 HOT76(0x089CBFE4u, func_089CBFE4, Word);
 HOT76(0x089444F8u, func_089444F8, Word);
 HOT76(0x08BA2534u, func_08BA2534, Word);
+HOT76(0x08BA24ECu, func_08BA24EC, Word);
+HOT76(0x08BBA2F0u, func_08BBA2F0, Word);
 HOT76(0x08BA26BCu, func_08BA26BC, Word);
 HOT76(0x08BA2704u, func_08BA2704, Word);
 HOT76(0x08BA274Cu, func_08BA274C, Word);

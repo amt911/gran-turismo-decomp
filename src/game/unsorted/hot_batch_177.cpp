@@ -375,6 +375,11 @@ void func_08A23FD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     copy_from_member(rt, ctx, 0x68u);
 }
+// func_08A23FD8 with other constants:
+void func_08A69608(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    copy_from_member(rt, ctx, 0x4u);
+}
 void func_08A24008(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     copy_from_member(rt, ctx, 0x64u);
@@ -390,6 +395,15 @@ void func_08A75D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08A76C88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_with_key(rt, ctx, 0x08A84EE8u, 0x08CF6ED8u);
+}
+// func_08A76C88 with other constants:
+void func_08AAE3B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call_with_key(rt, ctx, 0x08AAE204u, 0x08CF6ED8u);
+}
+void func_08AF487C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    call_with_key(rt, ctx, 0x08B4E734u, 0x08D47080u);
 }
 void func_08A76CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -741,10 +755,13 @@ HOT177(0x08A075E4u, func_08A075E4, Word);
 HOT177(0x08A0B09Cu, func_08A0B09C, Word);
 HOT177(0x08A17B38u, func_08A17B38, Word);
 HOT177(0x08A23FD8u, func_08A23FD8, Word);
+HOT177(0x08A69608u, func_08A69608, Word);
 HOT177(0x08A24008u, func_08A24008, Word);
 HOT177(0x08A4CF7Cu, func_08A4CF7C, Word);
 HOT177(0x08A75D88u, func_08A75D88, Word);
 HOT177(0x08A76C88u, func_08A76C88, Word);
+HOT177(0x08AAE3B0u, func_08AAE3B0, Word);
+HOT177(0x08AF487Cu, func_08AF487C, Word);
 HOT177(0x08A76CB8u, func_08A76CB8, Word);
 HOT177(0x08A76E0Cu, func_08A76E0C, Word);
 // HOT177(0x08A8DBF8u, func_08A8DBF8, Word);  // no comparable synthetic case yet

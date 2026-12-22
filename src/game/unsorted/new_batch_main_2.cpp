@@ -49,6 +49,10 @@ void func_08817A0C(Runtime &rt, AllegrexContext &ctx) {
 void func_0881ACA0(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[4] + (ctx.gpr[5] << 2) + 0x34u;
 }
+// func_0881ACA0 with other constants:
+void func_08BB8ED0(Runtime &, AllegrexContext &ctx) {
+    ctx.gpr[2] = ctx.gpr[4] + (ctx.gpr[5] << 2) + 0x8u;
+}
 
 // 0x0885BBC8 (a0 = object, a2, a3): v0 = the word at +0; stores a2 at +0x28 and a3 at +0x2C of it.
 void func_0885BBC8(Runtime &rt, AllegrexContext &ctx) {
@@ -251,6 +255,7 @@ void func_08BB88FC(Runtime &rt, AllegrexContext &ctx) {
 #define NEWM2(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2::name, gt::ReturnKind::kind)
 NEWM2(0x08817A0Cu, func_08817A0C, Word);
 NEWM2(0x0881ACA0u, func_0881ACA0, Word);
+NEWM2(0x08BB8ED0u, func_08BB8ED0, Word);
 NEWM2(0x0885BBC8u, func_0885BBC8, Word);
 NEWM2(0x0885EF5Cu, func_0885EF5C, Word);
 NEWM2(0x08870448u, func_08870448, Word);

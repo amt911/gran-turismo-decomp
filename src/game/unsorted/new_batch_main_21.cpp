@@ -1197,11 +1197,11 @@ void func_08C4E244(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[5];
     u32 tag = word(rt, self);  // read in each `jal`'s delay slot, i.e. before the query
     if (tag == call(rt, ctx, 0x08B9DDB0u)) {
-        // float: trunc.w.s, stored back as a float
+        // float: trunc.w.s, and the integer word itself is stored (swc1 of the converted register)
         const u32 data = word(rt, self + 4u);
         if (data != 0u) {
             const float value = float_at(rt, data);
-            put_float(rt, out, static_cast<float>(static_cast<s32>(ctx.fpu_float_to_word(value, 1u))));
+            put(rt, out, static_cast<u32>(ctx.fpu_float_to_word(value, 1u)));
             ctx.gpr[2] = 1u;
             return;
         }
@@ -1752,9 +1752,9 @@ void func_08AF8CAC(Runtime &rt, AllegrexContext &ctx) {
     s32 count = static_cast<s32>(rt.memory().load8(self + 0x12u));
     const s32 limit = static_cast<s32>(word(rt, 0x08CE0A04u));
     if (limit >= 0) {
-        // `movz` picks the local byte when the limit is below it and the global's word otherwise.
+        // `slt` then `movz`: the local byte unless the limit is below it, so the smaller of the two.
         put(rt, frame.at(0x1Cu), static_cast<u32>(count));
-        count = static_cast<s32>(word(rt, limit < count ? frame.at(0x1Cu) : 0x08CE0A04u));
+        count = static_cast<s32>(word(rt, limit < count ? 0x08CE0A04u : frame.at(0x1Cu)));
     }
     if (count <= 0) {
         ctx.fpr[0] = 0.0f;

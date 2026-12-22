@@ -429,6 +429,8 @@ void func_08C0FC84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_089E3200(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_string_field(rt, ctx, 0x1A4u, 0x20Cu); }
 void func_089E3478(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_string_field(rt, ctx, 0x1ACu, 0x21Cu); }
 void func_08A94338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, {0x08CB2108u, 0x08A719ACu, 0x08A9421Cu, 0x08B8A004u, 0x08CF6F24u, 0x08A93F44u, 0x08CB2114u, 0x08A93E5Cu}); }
+// func_08A94338 with other constants:
+void func_08A6B044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { register_script_object(rt, ctx, {0x08CB056Cu, 0x08A719ACu, 0x08A6B640u, 0x08B8A004u, 0x08CF6F24u, 0x08A6B2BCu, 0x08CB057Cu, 0x08A6B160u}); }
 
 #undef G
 #undef load8
@@ -464,3 +466,4 @@ HOT231(0x0898E480u, func_0898E480, Word);
 HOT231(0x089E3200u, func_089E3200, Word);
 HOT231(0x089E3478u, func_089E3478, Word);
 HOT231(0x08A94338u, func_08A94338, Word);
+HOT231(0x08A6B044u, func_08A6B044, Word);

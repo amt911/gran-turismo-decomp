@@ -1230,6 +1230,111 @@ void func_089C36D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         tail_call(ctx, target, {object, source, self});
     }
 }
+// func_089C36D4 with other constants:
+void func_089D503C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 object = ctx.gpr[6];
+    u32 target = 0u;
+    bool forward = false;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        if (object != 0u) {
+            ctx.gpr[4] = object;
+            call_here(rt, ctx, 0x089660E8u);
+            if (ctx.gpr[2] == 0u) {
+                const u32 vtable = word(rt, object);
+                ctx.gpr[3] = vtable;
+                target = word(rt, vtable + 0x1D8u);
+                forward = true;
+            }
+        }
+        if (!forward) ctx.gpr[2] = 0u;
+    }
+    if (forward) {
+        ctx.gpr[2] = target;
+        ctx.gpr[25] = target;
+        tail_call(ctx, target, {object, source, self});
+    }
+}
+void func_089D549C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 object = ctx.gpr[6];
+    u32 target = 0u;
+    bool forward = false;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        if (object != 0u) {
+            ctx.gpr[4] = object;
+            call_here(rt, ctx, 0x089660E8u);
+            if (ctx.gpr[2] == 0u) {
+                const u32 vtable = word(rt, object);
+                ctx.gpr[3] = vtable;
+                target = word(rt, vtable + 0x1D4u);
+                forward = true;
+            }
+        }
+        if (!forward) ctx.gpr[2] = 0u;
+    }
+    if (forward) {
+        ctx.gpr[2] = target;
+        ctx.gpr[25] = target;
+        tail_call(ctx, target, {object, source, self});
+    }
+}
+void func_08A0C0A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 object = ctx.gpr[6];
+    u32 target = 0u;
+    bool forward = false;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        if (object != 0u) {
+            ctx.gpr[4] = object;
+            call_here(rt, ctx, 0x089660E8u);
+            if (ctx.gpr[2] == 0u) {
+                const u32 vtable = word(rt, object);
+                ctx.gpr[3] = vtable;
+                target = word(rt, vtable + 0x1E0u);
+                forward = true;
+            }
+        }
+        if (!forward) ctx.gpr[2] = 0u;
+    }
+    if (forward) {
+        ctx.gpr[2] = target;
+        ctx.gpr[25] = target;
+        tail_call(ctx, target, {object, source, self});
+    }
+}
+void func_08A0C500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    const u32 object = ctx.gpr[6];
+    u32 target = 0u;
+    bool forward = false;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        if (object != 0u) {
+            ctx.gpr[4] = object;
+            call_here(rt, ctx, 0x089660E8u);
+            if (ctx.gpr[2] == 0u) {
+                const u32 vtable = word(rt, object);
+                ctx.gpr[3] = vtable;
+                target = word(rt, vtable + 0x1DCu);
+                forward = true;
+            }
+        }
+        if (!forward) ctx.gpr[2] = 0u;
+    }
+    if (forward) {
+        ctx.gpr[2] = target;
+        ctx.gpr[25] = target;
+        tail_call(ctx, target, {object, source, self});
+    }
+}
 // 0x089C39D4(frame +4) first. The object there (0x08A5BB7C with 0x08CA62A0 when null) has its float at +0x28 passed to
 // 0x08A87EEC(frame +0); frame +0 is stored into self with 0x08A5BAD8 unless it is self; both slots are released with 0x08A5B9EC.
 void func_089C3A14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[17] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x089C39D4u); G[4] = 0x08CA62A0u; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); ctx.fpr[12] = float_at(rt, G[16] + 0x28u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A87EECu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -2446,6 +2551,10 @@ HOT197(0x089AC020u, func_089AC020, Word);
 // HOT197(0x089B22A4u, func_089B22A4, Word);  // no comparable synthetic case yet
 HOT197(0x089BF86Cu, func_089BF86C, Word);
 HOT197(0x089C36D4u, func_089C36D4, Word);
+HOT197(0x089D503Cu, func_089D503C, Word);
+HOT197(0x089D549Cu, func_089D549C, Word);
+HOT197(0x08A0C0A4u, func_08A0C0A4, Word);
+HOT197(0x08A0C500u, func_08A0C500, Word);
 // HOT197(0x089C3A14u, func_089C3A14, Word);  // no comparable synthetic case yet
 HOT197(0x089D8CB0u, func_089D8CB0, Word);
 HOT197(0x089E716Cu, func_089E716C, Word);

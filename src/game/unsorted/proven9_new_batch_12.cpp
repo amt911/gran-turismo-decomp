@@ -287,6 +287,18 @@ void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     }
     tail_call(ctx, 0x08B34B24u, {self});
 }
+// func_08B19FB0 with other constants:
+void func_08B1A130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    {
+        SavedRegisters saved(ctx);
+        ctx.gpr[16] = self;
+        call_set(rt, ctx, 0x08B34888u, {self});
+        put_byte(rt, self + 0x2Du, 1u);
+        call_set(rt, ctx, 0x08B34CA0u, {self});
+    }
+    tail_call(ctx, 0x08B34B24u, {self});
+}
 
 // 0x08B2E250: a two-word local {0x08B2E230, 0} handed to 0x08B1B96C(&local, 0, 1); its result is stored at 0x08D68D84 and
 // returned.

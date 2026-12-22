@@ -119,6 +119,11 @@ void member_assign(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std:
 // Templates of their families (pending members; the other members are the batch 159 rows below).
 void func_0882994C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { held_chain(rt, ctx, 0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x0885EEE0u); }
 void func_08B85348(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_ref(rt, ctx, 0x08A76AACu); }
+// func_08B85348 with other constants:
+void func_08A76FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_ref(rt, ctx, 0x08A76AACu); }
+void func_08A84EF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_ref(rt, ctx, 0x08A84EE8u); }
+void func_08AAE328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_ref(rt, ctx, 0x08AAE320u); }
+void func_08B888A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with_ref(rt, ctx, 0x08A76AACu); }
 void func_089B3484(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08A037A4u, 0x11Cu); }
 void func_08BB13A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_words(rt, ctx); }
 void func_0887D398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { field_virtual_tail(rt, ctx, 0x50u, 0x34u); }
@@ -165,6 +170,10 @@ void func_089E4D5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { of
 void func_089E4D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08A76ABCu, 0x188u); }
 void func_089E4DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08A76ABCu, 0x18Cu); }
 void func_08A3A7E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08A76ABCu, 0x30u); }
+// func_08A3A7E4 with other constants:
+void func_08BA47E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08B4E734u, 0x10u); }
+void func_08C02A20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08B88F44u, 0x150u); }
+void func_08C36C6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08B88F44u, 0x14u); }
 void func_08A3A810(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08A76ABCu, 0x34u); }
 void func_08A89B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08B88F44u, 0x14u); }
 void func_08AF32A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { offset_call(rt, ctx, 0x08B4E734u, 0x60u); }
@@ -205,6 +214,16 @@ void func_08B09790(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08B0AA68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { constant_tail(rt, ctx, 0x08D4734Cu, 0x08B0A9F4u); }
 void func_08B330D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { constant_tail(rt, ctx, 0x08D691B4u, 0x08B33080u); }
 void func_0899BB04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x38u); }
+// func_0899BB04 with other constants:
+void func_089A6A34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x34u); }
+void func_089A8864(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x28u); }
+void func_089A8880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x2Cu); }
+void func_089A889C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x30u); }
+void func_08A849B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x18u); }
+void func_08C0B3E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x14u); }
+void func_08C21C68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x18u); }
+void func_08C29C6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x18u); }
+void func_08C29C88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x1Cu); }
 void func_0899C2B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x28u); }
 void func_089D2EA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x17Cu); }
 void func_089D2FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { member_assign(rt, ctx, 0x180u); }
@@ -221,6 +240,10 @@ void func_08A34244(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { me
 #define HOT159(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_159::name, gt::ReturnKind::kind)
 // HOT159(0x0882994Cu, func_0882994C, Word);  // no comparable synthetic case yet
 HOT159(0x08B85348u, func_08B85348, Word);
+HOT159(0x08A76FF0u, func_08A76FF0, Word);
+HOT159(0x08A84EF0u, func_08A84EF0, Word);
+HOT159(0x08AAE328u, func_08AAE328, Word);
+HOT159(0x08B888A4u, func_08B888A4, Word);
 HOT159(0x089B3484u, func_089B3484, Word);
 HOT159(0x08BB13A4u, func_08BB13A4, Word);
 HOT159(0x0887D398u, func_0887D398, Word);
@@ -265,6 +288,9 @@ HOT159(0x089E4D5Cu, func_089E4D5C, Word);
 HOT159(0x089E4D88u, func_089E4D88, Word);
 HOT159(0x089E4DB4u, func_089E4DB4, Word);
 HOT159(0x08A3A7E4u, func_08A3A7E4, Word);
+HOT159(0x08BA47E0u, func_08BA47E0, Word);
+HOT159(0x08C02A20u, func_08C02A20, Word);
+HOT159(0x08C36C6Cu, func_08C36C6C, Word);
 HOT159(0x08A3A810u, func_08A3A810, Word);
 HOT159(0x08A89B20u, func_08A89B20, Word);
 HOT159(0x08AF32A8u, func_08AF32A8, Word);
@@ -305,6 +331,15 @@ HOT159(0x08B09790u, func_08B09790, Word);
 HOT159(0x08B0AA68u, func_08B0AA68, Word);
 HOT159(0x08B330D4u, func_08B330D4, Word);
 HOT159(0x0899BB04u, func_0899BB04, Word);
+HOT159(0x089A6A34u, func_089A6A34, Word);
+HOT159(0x089A8864u, func_089A8864, Word);
+HOT159(0x089A8880u, func_089A8880, Word);
+HOT159(0x089A889Cu, func_089A889C, Word);
+HOT159(0x08A849B0u, func_08A849B0, Word);
+HOT159(0x08C0B3E8u, func_08C0B3E8, Word);
+HOT159(0x08C21C68u, func_08C21C68, Word);
+HOT159(0x08C29C6Cu, func_08C29C6C, Word);
+HOT159(0x08C29C88u, func_08C29C88, Word);
 HOT159(0x0899C2B0u, func_0899C2B0, Word);
 HOT159(0x089D2EA8u, func_089D2EA8, Word);
 HOT159(0x089D2FB0u, func_089D2FB0, Word);

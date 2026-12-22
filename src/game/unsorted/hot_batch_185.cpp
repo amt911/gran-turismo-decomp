@@ -826,6 +826,16 @@ void func_089FCA20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (other != 0u) tail_call(ctx, 0x08B855E0u, {self + 0x64u, other + 0x64u});
 }
+// func_089FCA20 with other constants:
+void func_08A6C5D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 other = ctx.gpr[5];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        call(rt, ctx, 0x08A7A3D4u, {self, other});
+    }
+    if (other != 0u) tail_call(ctx, 0x08B855E0u, {self + 0x14u, other + 0x14u});
+}
 // Calls 0x08A5BA28(a1), then 0x089B8BAC and 0x089B8F30 with (self+0xE8, a1), then tail-jumps to 0x08A5B970(a1).
 void func_08A003F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4] + 0xE8u; G[4] = G[5]; call_here(rt, ctx, 0x08A5BA28u); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x089B8BACu); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x089B8F30u); G[4] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08A5B970u); }
 // Gets three floats from 0x08A0AD9C(self, out) and calls 0x08A0AF00(self, x, y, f12 as it came in).
@@ -2222,6 +2232,21 @@ void func_08BC30C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_here(rt, ctx, 0x08C7464Cu);
     ctx.gpr[2] = ctx.gpr[16];
 }
+// func_08BC30C4 with other constants:
+void func_08BC3074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+    ctx.gpr[17] = ctx.gpr[4];
+    ctx.gpr[4] = 8u;
+    call_here(rt, ctx, 0x08B62344u);
+    ctx.gpr[16] = ctx.gpr[2];
+    ctx.gpr[2] = 0x08CC4F08u;
+    put(rt, ctx.gpr[16], ctx.gpr[2]);
+    ctx.gpr[5] = ctx.gpr[17] + 4u;
+    ctx.gpr[4] = ctx.gpr[16] + 4u;
+    call_here(rt, ctx, 0x08B9432Cu);
+    ctx.gpr[2] = ctx.gpr[16];
+}
 // Allocates 0xC bytes (0x08AF1060). When that gives a block: word +0 = 0x08CC54C8, +4 = the caller's a0, +8 = the word at the caller's a1. Returns the block.
 void func_08BD2EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -2615,6 +2640,7 @@ HOT185(0x089E4E3Cu, func_089E4E3C, Float);
 HOT185(0x089E56D4u, func_089E56D4, Float);
 HOT185(0x089F6218u, func_089F6218, Word);
 HOT185(0x089FCA20u, func_089FCA20, Word);
+HOT185(0x08A6C5D0u, func_08A6C5D0, Word);
 // HOT185(0x08A003F8u, func_08A003F8, Word);  // no comparable synthetic case yet
 HOT185(0x08A0AF60u, func_08A0AF60, Word);
 HOT185(0x08A0AFB0u, func_08A0AFB0, Word);
@@ -2729,6 +2755,7 @@ HOT185(0x08BDBFE0u, func_08BDBFE0, Word);
 HOT185(0x08BDC1D8u, func_08BDC1D8, Word);
 HOT185(0x08BDC080u, func_08BDC080, Word);
 HOT185(0x08BC30C4u, func_08BC30C4, Word);
+HOT185(0x08BC3074u, func_08BC3074, Word);
 HOT185(0x08BD2EB4u, func_08BD2EB4, Word);
 HOT185(0x08BD32A8u, func_08BD32A8, Word);
 HOT185(0x08BEDE24u, func_08BEDE24, Word);

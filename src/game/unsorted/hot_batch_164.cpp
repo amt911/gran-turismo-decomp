@@ -115,9 +115,14 @@ void func_088E4718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { de
 void func_088E4DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { deref_store_two(rt, ctx, 0x1F0u, 0x1F4u); }
 void func_088E4DE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { deref_store_two(rt, ctx, 0x1F8u, 0x1FCu); }
 void func_08A5D8D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_two_late(rt, ctx, 0x18u, 0x1Cu); }
+// func_08A5D8D4 with other constants:
+void func_08B47E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_two_late(rt, ctx, 0x40u, 0x44u); }
 void func_08A8A9BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_two_late(rt, ctx, 0x18u, 0x1Cu); }
 void func_08B1AFF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_two_late(rt, ctx, 0x30u, 0x34u); }
 void func_08C312F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { byte_arg_tail(rt, ctx, 0x08AA18F0u); }
+// func_08C312F4 with other constants:
+void func_08AB5500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { byte_arg_tail(rt, ctx, 0x08C37AD4u); }
+void func_08AB5528(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { byte_arg_tail(rt, ctx, 0x08C37C38u); }
 void func_08C55410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { adjust_tail(rt, ctx, 0xFFFFFFF8u, 0x08C5541Cu); }
 void func_08C78738(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { adjust_tail(rt, ctx, 0xFFFFFFF8u, 0x08C78744u); }
 void func_08C7A724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { adjust_tail(rt, ctx, 0xFFFFFFF8u, 0x08C7A730u); }
@@ -163,9 +168,12 @@ HOT164(0x088E4718u, func_088E4718, Word);
 HOT164(0x088E4DD4u, func_088E4DD4, Word);
 HOT164(0x088E4DE8u, func_088E4DE8, Word);
 HOT164(0x08A5D8D4u, func_08A5D8D4, Word);
+HOT164(0x08B47E90u, func_08B47E90, Word);
 HOT164(0x08A8A9BCu, func_08A8A9BC, Word);
 HOT164(0x08B1AFF4u, func_08B1AFF4, Word);
 HOT164(0x08C312F4u, func_08C312F4, Word);
+HOT164(0x08AB5500u, func_08AB5500, Word);
+HOT164(0x08AB5528u, func_08AB5528, Word);
 HOT164(0x08C55410u, func_08C55410, Word);
 // HOT164(0x08C78738u, func_08C78738, Word);  // no comparable synthetic case yet
 // HOT164(0x08C7A724u, func_08C7A724, Word);  // no comparable synthetic case yet

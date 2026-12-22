@@ -90,6 +90,8 @@ void release_and_destroy(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
 // Templates of their families (the members are the batch 144 rows below).
 void func_08B9CE3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_from(rt, ctx, 0x08B9C7D4u, 0x08B9BD70u); }
 void func_08BE9AFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { name_reset(rt, ctx); }
+// func_08BE9AFC with other constants:
+void func_08BFD310(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { name_reset(rt, ctx); }
 void func_08818490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_and_destroy(rt, ctx, 0x08CBE1F0u, 0x08A780B0u); }
 
 void func_08BA0494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { handle_from(rt, ctx, 0x08BA0394u, 0x08B9CF6Cu); }
@@ -169,6 +171,7 @@ void func_08A378C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 #define HOT144(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_144::name, gt::ReturnKind::kind)
 HOT144(0x08B9CE3Cu, func_08B9CE3C, Word);
 HOT144(0x08BE9AFCu, func_08BE9AFC, Word);
+HOT144(0x08BFD310u, func_08BFD310, Word);
 HOT144(0x08818490u, func_08818490, Word);
 HOT144(0x08BA0494u, func_08BA0494, Word);
 HOT144(0x08BA05F4u, func_08BA05F4, Word);

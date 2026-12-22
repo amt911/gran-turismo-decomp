@@ -155,6 +155,7 @@ void func_08C3CEDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_08B8EB80 / func_08BD3608 / func_08BDB214 / func_08BDB238(this): the vtable method at offset 4 of the child this[3].
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null child (v0 = 0, returns).
 void func_08B8EB80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }
+// func_08B8EB80 with other constants:
 void func_08BD3608(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }
 void func_08BDB214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }
 void func_08BDB238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }

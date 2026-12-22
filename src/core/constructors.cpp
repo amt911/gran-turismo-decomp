@@ -170,6 +170,8 @@ GT_DECOMP_STRIDE_WALK(0x08C499B0u, 0x2u);
 // The rest of this shape's cluster, found by tools.shapes (2026-10-13): the same instructions with another
 // base (the jal) and table (lui/addiu, relocated by the load base). Registered: the ones a gate route reached.
 GT_DECOMP_CONSTRUCT(0x08837468u, 0x08A76ACCu, 0x08CBDBC8u);
+GT_DECOMP_CONSTRUCT(0x08C3C140u, 0x08B1FD44u, 0x08CD6008u);
+GT_DECOMP_CONSTRUCT(0x08C3E08Cu, 0x08B1F810u, 0x08CD6ED8u);
 GT_DECOMP_CONSTRUCT(0x08B14CF8u, 0x08B165ACu, 0x08CD8FA0u);
 GT_DECOMP_CONSTRUCT(0x08C3C624u, 0x08B1F810u, 0x08CD64A8u);
 GT_DECOMP_CONSTRUCT(0x08C3E138u, 0x08B2B654u, 0x08CD6FA8u);

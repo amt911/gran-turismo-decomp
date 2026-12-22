@@ -76,6 +76,10 @@ void forward_third_constant(Runtime &, AllegrexContext &ctx, u32 target, u32 val
 // implementation the caller's a0 unchanged, as the original does)
 // 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 0x1
 void func_08B2EFF0(Runtime &rt, AllegrexContext &ctx) { forward_first_constant(rt, ctx, 0x08B599E0u, 0x1u); }
+// func_08B2EFF0 with other constants:
+void func_089C4808(Runtime &rt, AllegrexContext &ctx) { forward_first_constant(rt, ctx, 0x08B54FB8u, 0x71u); }
+void func_089C48D4(Runtime &rt, AllegrexContext &ctx) { forward_first_constant(rt, ctx, 0x08B58874u, 0x77u); }
+void func_089C48DC(Runtime &rt, AllegrexContext &ctx) { forward_first_constant(rt, ctx, 0x08B54FB8u, 0x77u); }
 // 0x08B3027C: j 0x08B301C4; nop
 // 0x08B35444: j 0x08C7A928; nop  (0x08C7A928 is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628;
 // a0-a3 go to the host HLE implementation unchanged)
@@ -116,6 +120,9 @@ void func_08B35444(Runtime &rt, AllegrexContext &ctx) { forward_all(rt, ctx, 0x0
 
 #define NEW_MAIN169(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_169_p4::name, gt::ReturnKind::kind)
 NEW_MAIN169(0x08B2EFF0u, func_08B2EFF0, Word);
+NEW_MAIN169(0x089C4808u, func_089C4808, Word);
+NEW_MAIN169(0x089C48D4u, func_089C48D4, Word);
+NEW_MAIN169(0x089C48DCu, func_089C48DC, Word);
 NEW_MAIN169(0x08B35444u, func_08B35444, Word);
 
 // ---- from main-session batch 170 (draft 20572e09d5c09af9862c99ab4ddd9d7949ad91d1) ----

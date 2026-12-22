@@ -233,6 +233,10 @@ void func_08B3467C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_0886A9A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[5] < 8u ? word(rt, ctx.gpr[4] + ctx.gpr[5] * 4u + 36u) : 0u;
 }
+// func_0886A9A0 with other constants:
+void func_08C3C5A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    ctx.gpr[2] = ctx.gpr[5] < 4u ? word(rt, ctx.gpr[4] + ctx.gpr[5] * 4u + 12u) : 0u;
+}
 // func_08B6EE4C(a, b) -> 0, 1 or 2 as the 64-bit a (a1:a0) is less than, equal to or greater than b (a3:a2): signed high words, unsigned low words.
 void func_08B6EE4C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t low_a = ctx.gpr[4], low_b = ctx.gpr[6];
@@ -315,6 +319,8 @@ void func_08B4EBE0(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail
 void func_08B4E9D4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B4E994u, {ctx.gpr[4], ctx.gpr[4], ctx.gpr[5]}); }
 // func_08B77BFC(a): func_08B7DF7C(a, 0, 10).
 void func_08B77BFC(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B7DF7Cu, {ctx.gpr[4], 0u, 10u}); }
+// func_08B77BFC with other constants:
+void func_088F4088(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x088F3BC4u, {ctx.gpr[4], 0u, 4294967295u}); }
 // func_08B52D58(this): func_08B58E28(this[0], this[1], this[2], this[3]) (returns this in v0 until the callee sets it).
 void func_08B52D58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -576,6 +582,7 @@ HOT57(0x08B5C078u, func_08B5C078, Void);
 HOT57(0x08B5C094u, func_08B5C094, Void);
 HOT57(0x08B3467Cu, func_08B3467C, Word);
 HOT57(0x0886A9A0u, func_0886A9A0, Word);
+HOT57(0x08C3C5A8u, func_08C3C5A8, Word);
 HOT57(0x08B6EE4Cu, func_08B6EE4C, Word);
 HOT57(0x08C09520u, func_08C09520, Word);
 HOT57(0x08C19BECu, func_08C19BEC, Word);
@@ -588,6 +595,7 @@ HOT57(0x08B537CCu, func_08B537CC, Word);
 HOT57(0x08B4EBE0u, func_08B4EBE0, Word);
 HOT57(0x08B4E9D4u, func_08B4E9D4, Word);
 HOT57(0x08B77BFCu, func_08B77BFC, Word);
+HOT57(0x088F4088u, func_088F4088, Word);
 // HOT57(0x08B52D58u, func_08B52D58, Word);
 // HOT57(0x08B2EFDCu, func_08B2EFDC, Word);
 HOT57(0x08B52D90u, func_08B52D90, Word);
