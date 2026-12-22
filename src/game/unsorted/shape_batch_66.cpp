@@ -64,20 +64,14 @@ void func_088A3988(Runtime &rt, AllegrexContext &ctx) {
         rt.memory().store8(target + 0x43Eu, rt.memory().load8(self + 0x2F8u));
     }
     if (call(rt, ctx, 0x088A3844u, {self}) != 0u) return;
-    const u32 count = word(rt, self + 0x310u);
-    if (static_cast<s32>(count) <= 0) return;
-    u32 index = 0u;
-    u32 list = self;
-    while (index < count) {
-        const u32 handler = word(rt, list + 0x300u);
-        index += 1u;
-        if (handler != 0u) {
-            const u32 vt = word(rt, handler);
-            call_indirect(rt, ctx, word(rt, vt + 0x8u),
-                          {handler, word(rt, self + 0x18u), self, sub, self + 0x270u});
-        }
-        list += 4u;
+    s32 count = static_cast<s32>(word(rt, self + 0x310u));
+    for (s32 index = 0; index < count; ++index) {
+        const u32 handler = word(rt, self + 0x300u + static_cast<u32>(index) * 4u);
+        if (handler == 0u) continue;
+        call_indirect(rt, ctx, word(rt, word(rt, handler) + 0x8u), {handler, word(rt, self + 0x18u), self, sub, self + 0x270u});
+        count = static_cast<s32>(word(rt, self + 0x310u));  // a handler may add or remove some
     }
+    ctx.gpr[2] = 0u;  // the loop's last comparison
 }
 
 // For 0x20 slots at +0x12B0 (stride 0x418): lock a mutex, either poll the slot's descriptor or run
