@@ -39223,13 +39223,13 @@ void func_089DF398(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 void func_08973134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     rt.memory().store32(self + 116u, read_property(rt, ctx, kFloatProperty, false));
-    GuestFrame frame(ctx, 0x10u);
+    GuestFrame frame(ctx, 0x30u);
     (void)call_guest(rt, ctx, 0x08966040u, {self, 0u});
 }
 void func_089731F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     rt.memory().store32(self + 112u, read_property(rt, ctx, kFloatProperty, false));
-    GuestFrame frame(ctx, 0x10u);
+    GuestFrame frame(ctx, 0x30u);
     (void)call_guest(rt, ctx, 0x08966040u, {self, 0u});
 }
 
@@ -40089,7 +40089,7 @@ void func_08A057F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the size to its virtual +0x3C (else 128); func_08AB86B0(object + 0x14, size); the holder is assigned to out and released.
 void func_08A2240C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t out = ctx.gpr[4], n = ctx.gpr[5], x = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
+    GuestFrame frame(ctx, 0x30u);
     (void)call_guest(rt, ctx, 0x08A22304u, {frame.at(0u), n, x, ctx.gpr[7]});
     std::uint32_t object = word(rt, frame.at(0u));
     std::uint32_t size = 128u;
@@ -40503,8 +40503,9 @@ void func_088A1AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // null) with (object, &local, a, b), func_08A63F1C(this, 0); when the word +0x50 is 1: func_08A6158C(this), func_08A615D4(this, 0); the local released.
 void func_08A641F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4], a = ctx.gpr[6], b = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
+    GuestFrame frame(ctx, 0x30u);
     (void)call_guest(rt, ctx, 0x08A615D4u, {self, 1u});
+    rt.memory().store32(frame.at(0u), self);  // the source the handle at +4 is built from
     (void)call_guest(rt, ctx, 0x08A61BC0u, {frame.at(4u), frame.at(0u)});
     const std::uint32_t object = word(rt, ctx.gpr[5]);
     report_if_null(rt, ctx, object, 0x08CB0284u);
