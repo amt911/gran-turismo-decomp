@@ -333,9 +333,9 @@ u32 allocate_blocks(Runtime &rt, AllegrexContext &ctx, u32 want, u32 spare) {
                 return candidate + 8u;
             }
         }
-        // Nothing big enough: a new chunk, at most `limit` blocks, and the limit grows by half.
+        // Nothing big enough: a new chunk of at least `limit` blocks, and the limit grows by half.
         const u32 limit = word(rt, kPool + 0x18u);
-        const u32 blocks = want < limit ? want : limit;
+        const u32 blocks = want < limit ? limit : want;  // `movz s1, s3, v0` with v0 = want < limit: the larger
         const u32 chunk = call(rt, ctx, kAlignedAllocate, {0x10u, blocks << 3});
         if (chunk == 0u) return 0u;
         put(rt, spare, chunk);
@@ -353,8 +353,9 @@ u32 allocate_blocks(Runtime &rt, AllegrexContext &ctx, u32 want, u32 spare) {
         put(rt, kPool + 0x1Cu, blocks + word(rt, kPool + 0x1Cu));
         put(rt, chunk + 4u, blocks);
         const u32 payload = chunk + 8u;
-        if (payload == 0u) continue;
+        // The chunk is counted in use and then freed: the splice below takes its blocks out again.
         put(rt, kPool + 0x20u, blocks + word(rt, kPool + 0x20u));
+        if (payload == 0u) continue;
         // Splice the chunk into the address-ordered list (a new chunk is above every earlier one).
         u32 after = word(rt, kPool + 0x14u);
         for (;;) {
@@ -368,7 +369,7 @@ u32 allocate_blocks(Runtime &rt, AllegrexContext &ctx, u32 want, u32 spare) {
             if (chunk < next) break;
             after = next;
         }
-        put(rt, kPool + 0x20u, (blocks + word(rt, kPool + 0x20u)) - word(rt, chunk + 4u));
+        put(rt, kPool + 0x20u, word(rt, kPool + 0x20u) - word(rt, chunk + 4u));
         const u32 chunk_count = word(rt, chunk + 4u);
         const u32 successor = word(rt, after);
         if (chunk + (chunk_count << 3) != successor) {
@@ -421,7 +422,7 @@ void insert_at(Runtime &rt, AllegrexContext &ctx, u32 copy_words, u32 walk, u32 
     }
     // Full: the new size is one element, or twice the old one.
     const u32 old_begin = word(rt, self);
-    const u32 size = (end - old_begin) >> 2;
+    const u32 size = static_cast<u32>(static_cast<s32>(end - old_begin) >> 2);  // `sra`
     if (size == kMaxItems) (void)call(rt, ctx, kThrowLength, {kLengthError});
     u32 capacity_bytes;
     if (size == 0u) {
@@ -436,7 +437,8 @@ void insert_at(Runtime &rt, AllegrexContext &ctx, u32 copy_words, u32 walk, u32 
     const u32 fresh = allocate_blocks(rt, ctx, blocks, frame.at(4u));
     ctx.gpr[17] = fresh;    // s1
     // The head [begin, at) goes first and *value right behind it; the tail [at, end) follows.
-    ctx.gpr[2] = call(rt, ctx, copy_words, {old_begin, at, fresh, frame.at(2u)});
+    // The begin is read again here (`lw a0, 0(s2)` after the allocation).
+    ctx.gpr[2] = call(rt, ctx, copy_words, {word(rt, self), at, fresh, frame.at(2u)});
     const u32 insert_at_pointer = ctx.gpr[2];
     if (insert_at_pointer != 0u) put(rt, insert_at_pointer, word(rt, value_at));
     const u32 new_end = call(rt, ctx, copy_words, {at, word(rt, self + 4u), insert_at_pointer + 4u, frame.at(1u)});

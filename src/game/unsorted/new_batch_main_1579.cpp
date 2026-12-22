@@ -148,7 +148,7 @@ void func_08A11F30(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     if (byte_at(rt, self + 0x1Cu) != 0u) {
-        ctx.gpr[2] = self;
+        ctx.gpr[2] = 0u;  // the delay slot of the branch clears a0, the value returned
         return;
     }
     const u32 counter = word(rt, self + 0x18u) + 1u;

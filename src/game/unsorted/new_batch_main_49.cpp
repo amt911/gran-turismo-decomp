@@ -20,6 +20,7 @@
 #include "guest_call.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cstdint>
 #include <initializer_list>
 
@@ -51,10 +52,10 @@ u32 call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
 }
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-// The original reads three words of payload as four bytes each, most significant byte first.
-u32 big_endian_word(Runtime &rt, u32 address) {
-    return (byte_at(rt, address) << 24) | (byte_at(rt, address + 1u) << 16) | (byte_at(rt, address + 2u) << 8) |
-           byte_at(rt, address + 3u);
+// The original assembles each payload word (and the +0xD float) from four bytes, least significant first.
+u32 little_endian_word(Runtime &rt, u32 address) {
+    return byte_at(rt, address) | (byte_at(rt, address + 1u) << 8) | (byte_at(rt, address + 2u) << 16) |
+           (byte_at(rt, address + 3u) << 24);
 }
 // `lui $a1, 0x2` before the free of the old holder in 0x08A2E8CC: the allocation mode 0x20000, built in one step.
 constexpr u32 kAllocateMode2 = 0x2u << 16;
@@ -105,7 +106,7 @@ void func_08A2E8CC(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08C41D90: a1 = a two-word block the opcode handlers fill, a3 = the object (its +0xC is the case table, its +4 a
 // value provider with virtuals at +0x14 / +0x18), t0 = the address of the stream cursor, t1 = a mode. One record:
 //   00            end of stream (returns 0)
-//   03 04         a byte / a big-endian half into the block's second word
+//   03 04         a byte / a little-endian half into the block's second word
 //   3B 3C         the same, advancing further
 //   3E            a signed half into the block's first word
 //   47            -1 into the first word
@@ -144,7 +145,7 @@ void func_08C41D90(Runtime &rt, AllegrexContext &ctx) {
         put(rt, out + 4u, byte_at(rt, start + 1u));
         to(start + 2u);
         break;
-    case 4u:  // 0x04: a big-endian half into the second word, cursor + 3
+    case 4u:  // 0x04: a little-endian half into the second word, cursor + 3
         put(rt, out + 4u, (byte_at(rt, start + 2u) << 8) | byte_at(rt, start + 1u));
         to(start + 3u);
         break;
@@ -152,7 +153,7 @@ void func_08C41D90(Runtime &rt, AllegrexContext &ctx) {
         put(rt, out + 4u, byte_at(rt, start + 1u));
         to(start + 3u);
         break;
-    case 60u:  // 0x3C: a big-endian half into the second word, cursor + 5
+    case 60u:  // 0x3C: a little-endian half into the second word, cursor + 5
         put(rt, out + 4u, (byte_at(rt, start + 2u) << 8) | byte_at(rt, start + 1u));
         to(start + 5u);
         break;
@@ -175,29 +176,34 @@ void func_08C41D90(Runtime &rt, AllegrexContext &ctx) {
     case 8u: {  // 0x08: a 16-byte payload and an index pair
         const u32 payload = frame.at(0u);
         u32 decoded = payload;
+        float ratio = 0.0f;  // $f12 as the index virtual / 0x08AF826C receive it
         if (byte_at(rt, 0x08CE0A0Du) != 0u) {
             const u32 provider = word(rt, object + 4u);
             if (provider == 0u) {
                 for (u32 word_index = 0u; word_index != 3u; ++word_index)
-                    put(rt, payload + word_index * 4u, big_endian_word(rt, start + 1u + word_index * 4u));
+                    put(rt, payload + word_index * 4u, little_endian_word(rt, start + 1u + word_index * 4u));
             } else {
                 const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, provider) + 0x14u), {provider});
                 if (answer != 0u) {
                     decoded = answer;
                 } else {
                     for (u32 word_index = 0u; word_index != 3u; ++word_index)
-                        put(rt, payload + word_index * 4u, big_endian_word(rt, start + 1u + word_index * 4u));
+                        put(rt, payload + word_index * 4u, little_endian_word(rt, start + 1u + word_index * 4u));
                 }
             }
-            // The last word (bytes +0xD..+0x10) and the scale 0x08B5420C are read on this path only; the product is
-            // kept in $f12 and never used (the original's dead float tail).
-            (void)big_endian_word(rt, start + 0xDu);
-            call_result(rt, ctx, 0x08B5420Cu, {decoded, word(rt, 0x08CE0A08u)}, {0.0f});
+            // The float at bytes +0xD..+0x10, times 0x08B5420C's answer, times 1000: the argument of the calls below.
+            const float key = std::bit_cast<float>(little_endian_word(rt, start + 0xDu));
+            ratio = key * call_result(rt, ctx, 0x08B5420Cu, {decoded, word(rt, 0x08CE0A08u)}, {0.0f}).f0 * 1000.0f;
         }
         to(word(rt, cursor_pointer) + 0x10u);
         const u32 provider = word(rt, object + 4u);
-        const u32 index = provider == 0u ? call(rt, ctx, 0x08AF826Cu, {provider})
-                                         : call_indirect(rt, ctx, word(rt, word(rt, provider) + 0x18u), {provider});
+        u32 index;
+        if (provider == 0u) {
+            index = call_float(rt, ctx, 0x08AF826Cu, {provider}, {ratio});
+        } else {
+            index = call_float(rt, ctx, word(rt, word(rt, provider) + 0x18u), {provider}, {ratio});
+            cursor = word(rt, cursor_pointer);  // read again after the virtual
+        }
         const u32 count = byte_at(rt, cursor);
         const u32 chosen = static_cast<s32>(index) < static_cast<s32>(count) ? index : count - 1u;
         to(cursor + 1u + chosen * 2u);
@@ -272,7 +278,6 @@ void func_08C41D90(Runtime &rt, AllegrexContext &ctx) {
     default:  // +1, already stored; the out-of-range opcodes land here too (they return 1 as well)
         break;
     }
-    put(rt, cursor_pointer, cursor);
     ctx.gpr[2] = result;
 }
 
