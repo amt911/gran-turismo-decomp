@@ -9,7 +9,8 @@ A changed lcs-recomp patch skips only when every file it modifies is renderer/di
   python -m tools.verdict_scope BASE HEAD --only-file F
       -> "only N" (and the N addresses in F) when the PR changes nothing but decomp sources (src/game/**.cpp) and
          config/synth_shapes.txt (and config/synth_corpus/ADDR.txt): the synthetic gate then installs only the functions
-         those files register (and the addresses whose shape lines or corpus recipes changed). A PR cannot change what another function compares except through shared
+         those files register (and the addresses whose shape lines or corpus recipes changed). A decomp source the PR deletes
+         keeps this answer when changed sources register all its functions (they moved). A PR cannot change what another function compares except through shared
          code (headers, host, harness, build, patches), and any of those runs every function as before. User 2026-11-24
          ("y no se pueden acelerar mas las verificaciones"): each scene spent 650-950 s comparing all ~17.5k functions.
 """
@@ -139,9 +140,10 @@ def only_functions(paths, read_head, read_base):
 
     Only when every path the gate can see is a decomp source (src/game/**.cpp) or config/synth_shapes.txt: the
     registrations of those sources at HEAD (only the new ones of a source that gained functions and changed nothing else) plus
-    the addresses of shape lines HEAD has and BASE has not. A deleted source
-    or an empty result also gives None (the safe side)."""
-    found = set()
+    the addresses of shape lines HEAD has and BASE has not. A deleted decomp source is fine when every function it registered
+    is registered by a changed source (the functions moved, so they are in the list); one that takes a function with it, one
+    that registered none, or an empty result gives None (the safe side)."""
+    found, moved = set(), set()
     for path in paths:
         if any(fnmatch(path, p) for p in SKIP) or (path == PROGRESS and _progress_skips(read_head, read_base)):
             continue
@@ -160,11 +162,14 @@ def only_functions(paths, read_head, read_base):
         if NEW_HEADER.match(path) and read_base(path) is None and read_head(path) is not None:
             continue  # a header BASE does not have: only the PR's changed sources can include it (PR 721)
         text, base = read_head(path), read_base(path)
+        if text is None and base and ONLY_SOURCES.match(path) and REGISTRATION.search(base):
+            moved.update(int(a, 16) for a in REGISTRATION.findall(base))
+            continue
         gained = _gained(text, base) if text and base and ANY_SOURCE.match(path) else None
         if text is None or (gained is None and not ONLY_SOURCES.match(path)):
             return None
         found.update(gained if gained is not None else (int(a, 16) for a in REGISTRATION.findall(text)))
-    return sorted(found) or None
+    return sorted(found) if found and moved <= found else None
 
 
 def _changed(base, head):

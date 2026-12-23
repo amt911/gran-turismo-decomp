@@ -101,6 +101,32 @@ def test_deleted_file_or_nothing_registered_runs_every_function():
     assert only_functions(["README.md"], heads, bases) is None
 
 
+OLD_FILE = "GT_DECOMPILED(0x0880B000u, func_0880B000)\nGT_DECOMPILED(0x0880B0A0u, func_0880B0A0)\n"
+
+
+def _moved(*sources):
+    """Readers for a PR that deletes old.cpp and changes the given sources."""
+    head = {f"src/game/unsorted/st_{n}.cpp": text for n, text in enumerate(sources)}
+    return ["src/game/unsorted/old.cpp", *head], head.get, {"src/game/unsorted/old.cpp": OLD_FILE}.get
+
+
+def test_a_deleted_source_whose_functions_all_moved_gives_the_changed_sources_functions():
+    first, second = OLD_FILE.splitlines()
+    paths, head, base = _moved(first, second + "\nGT_DECOMPILED(0x0880C000u, func_0880C000)\n")
+    assert only_functions(paths, head, base) == [0x0880B000, 0x0880B0A0, 0x0880C000]
+
+
+def test_a_deleted_source_that_takes_a_function_with_it_runs_every_function():
+    paths, head, base = _moved(OLD_FILE.splitlines()[0])
+    assert only_functions(paths, head, base) is None
+
+
+def test_a_deleted_source_without_functions_or_outside_the_game_runs_every_function():
+    moved = {"src/game/unsorted/st_0.cpp": OLD_FILE}
+    for path, text in (("src/game/unsorted/helpers.cpp", "int shared;\n"), ("src/runtime/old.cpp", OLD_FILE)):
+        assert only_functions([path, *moved], moved.get, {path: text}.get) is None
+
+
 def test_cli_writes_the_list(tmp_path, monkeypatch):
     import tools.verdict_scope as vs
     monkeypatch.setattr(vs, "_changed", lambda base, head: ["src/game/unsorted/new_batch_main_7.cpp"])
