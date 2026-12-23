@@ -241,84 +241,6 @@ inline void assign_if_different(Runtime &rt, AllegrexContext &ctx, u32 destinati
 // releases the buffer's object unless it is the 0x08D74FD0 singleton (0x08B60804 count check, 0x08B8542C). v0 = the
 // last character read.
 
-// 0x08B5D3DC (a0 = container, a1 = a source the index comes from, a2 = the new element): 0x08B5C2B0(a1) gives the
-// slot. A slot past count-1 grows the container: 0x08B6461C allocates two `index+4`-word arrays, the old ones (at +4
-// and +0xC) are copied and zero-filled, +8 / +4 / +0xC are stored, and the old arrays freed with 0x08B61FC0. Then
-// 0x08B6085C(element+4, 1), the old slot element is released (0x08B60804(element+4, -1) == 1 -> virtual slot 4), the
-// new element is stored, and every element of the second array (+0xC) is released and cleared the same way.
-void func_08B5D3DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = ctx.gpr[4];
-    const u32 temporary = ctx.gpr[5];
-    const u32 element = ctx.gpr[6];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0xCu), ctx.gpr[19]);   // sw s3 (the caller's)
-        put(rt, frame.at(8u), ctx.gpr[18]);     // sw s2
-        put(rt, frame.at(0x1Cu), ctx.gpr[31]);  // sw ra
-        put(rt, frame.at(0x18u), ctx.gpr[22]);  // sw s6
-        put(rt, frame.at(0x14u), ctx.gpr[21]);  // sw s5
-        put(rt, frame.at(0x10u), ctx.gpr[20]);  // sw s4
-        put(rt, frame.at(4u), ctx.gpr[17]);     // sw s1
-        put(rt, frame.at(0u), ctx.gpr[16]);     // sw s0
-        if (element == 0u) return;
-        const u32 index = call_set(rt, ctx, 0x08B5C2B0u, {temporary});
-        if (word(rt, container + 8u) - 1u < index) {
-            const u32 new_count = index + 4u;
-            const u32 old_first = word(rt, container + 4u);  // lw s6, in the delay slot of the call
-            const u32 first = call_set(rt, ctx, 0x08B6461Cu, {new_count << 2u});
-            u32 old_count = word(rt, container + 8u);
-            if (old_count != 0u) {
-                const u32 source = word(rt, container + 4u);
-                for (u32 i = 0u; i < old_count; ++i) put(rt, first + 4u * i, word(rt, source + 4u * i));
-            }
-            if (old_count < new_count)
-                for (u32 i = 0u; i < new_count - old_count; ++i) put(rt, first + 4u * (old_count + i), 0u);
-            const u32 old_second = word(rt, container + 0xCu);  // lw s5, in the delay slot of the call
-            const u32 second = call_set(rt, ctx, 0x08B6461Cu, {new_count << 2u});
-            old_count = word(rt, container + 8u);
-            if (old_count != 0u) {
-                const u32 source = word(rt, container + 0xCu);
-                for (u32 i = 0u; i < old_count; ++i) put(rt, second + 4u * i, word(rt, source + 4u * i));
-            }
-            if (old_count < new_count)
-                for (u32 i = 0u; i < new_count - old_count; ++i) put(rt, second + 4u * (old_count + i), 0u);
-            put(rt, container + 8u, new_count);
-            put(rt, container + 4u, first);
-            put(rt, container + 0xCu, second);
-            if (old_first != 0u) (void)call_set(rt, ctx, 0x08B61FC0u, {old_first});
-            if (old_second != 0u) (void)call_set(rt, ctx, 0x08B61FC0u, {old_second});
-        }
-        (void)call_set(rt, ctx, 0x08B6085Cu, {element + 4u, 1u});
-        const u32 slot = word(rt, container + 4u) + (index << 2u);
-        const u32 previous = word(rt, slot);
-        ctx.gpr[2] = index << 2u;  // sll v0, s1, 2 after the call: v0 when no old element is released
-        if (previous != 0u) {
-            if (call_set(rt, ctx, 0x08B60804u, {previous + 4u, 0xFFFFFFFFu}) == 1u)
-                (void)call_virtual(rt, ctx, previous, 4u, {previous});
-        }
-        u32 limit = word(rt, container + 8u);  // a0, read before the store of the delay slot
-        put(rt, slot, element);
-        if (limit == 0u) return;
-        u32 list = word(rt, container + 0xCu);  // v1
-        u32 position = 0u;
-        for (;;) {
-            const u32 offset = position << 2u;
-            const u32 item = word(rt, list + offset);
-            ++position;
-            if (item != 0u) {
-                if (call_set(rt, ctx, 0x08B60804u, {item + 4u, 0xFFFFFFFFu}) == 1u)
-                    (void)call_virtual(rt, ctx, item, 4u, {item});
-                list = word(rt, container + 0xCu);
-                limit = word(rt, container + 8u);
-                put(rt, list + offset, 0u);
-            }
-            if (!(position < limit)) break;
-        }
-        ctx.gpr[2] = 0u;  // the sltu that ended the loop
-    }
-}
-
 // 0x0889914C (a0 = object, a1 unused, a2 = a 3-float vector, a3 = a 2-float output, t0 = a float output): asks the
 // member at a0+0xC: a virtual slot 8(target, sp) call gives the first float for [sp+0x10]; the manager's slot 0x2C
 // gives an object whose slot 0x1C is a source and whose slot 0x18(sp, 5) must accept. Then that source's virtual
@@ -333,4 +255,3 @@ void func_08B5D3DC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN23(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_23_s2::name, gt::ReturnKind::kind)
-MAIN23(0x08B5D3DCu, func_08B5D3DC, Word);

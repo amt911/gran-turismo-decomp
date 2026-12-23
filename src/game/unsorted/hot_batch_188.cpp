@@ -130,54 +130,6 @@ void func_088183D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x0885EC98: the subject is the word at +0x5AC of the object in word(a0). Calls 0x088DA0BC(subject), then 0x088DE700(subject, a1)
 // and, when that returns nonzero, 0x088A40B0(it); then tail-calls 0x088DA57C(subject, a1).
 void func_0885EC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[2] = word(rt, G[4]); G[16] = word(rt, G[2] + 0x5ACu); G[4] = G[16]; call_here(rt, ctx, 0x088DA0BCu); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x088DE700u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x088A40B0u); G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x088DA57Cu); }
-// 0x0886A2EC: sets a0's word to the vtable 0x08CBF680. A non-null object at +4 gets its vtable's first method called on it
-// (a0 = object, a1 = the word at +4); then +4 and +8 are cleared. v0 is the vtable when nothing is called.
-void func_0886A2EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 self = G[4];
-    G[16] = self;
-    G[17] = self + 4u;
-    const u32 vtable = 0x08CBF680u;
-    G[2] = vtable;
-    put(rt, self, vtable);
-    const u32 object = word(rt, self + 8u);
-    G[3] = object;
-    G[4] = object;
-    if (object != 0u) {
-        const u32 object_vtable = word(rt, object);
-        const u32 method = word(rt, object_vtable);
-        G[3] = object_vtable;
-        G[2] = method;
-        G[5] = word(rt, self + 4u);
-        call_here(rt, ctx, method);
-        put(rt, self + 8u, 0u);
-        put(rt, self + 4u, 0u);
-    }
-}
-// 0x0886B5A4: calls 0x08B344E0(0x08CE2E30), then 0x08B1FBEC(entry, a0) where entry = 0x08CE2E58 + 12 * (the word at its +0x30)
-// (v0 = 4 * that word); tail-calls 0x08B3457C(0x08CE2E30).
-void func_0886B5A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        const u32 self = G[4];
-        const u32 record = 0x08CE2E30u;
-        G[17] = high_half(record);
-        G[16] = self;
-        G[4] = record;
-        call_here(rt, ctx, 0x08B344E0u);
-        const u32 table = 0x08CE2E58u;
-        const u32 index = word(rt, table + 0x30u);
-        G[2] = index << 2;
-        G[3] = table;
-        G[4] = (index << 4) - (index << 2) + table;
-        G[5] = self;
-        call_here(rt, ctx, 0x08B1FBECu);
-        G[4] = record;
-    }
-    jump(ctx, 0x08B3457Cu);
-}
 // 0x08887180: a0 gets the pointer 0x08887094(a1, a2) returns, which it points at: its word at +0 and +4 are copied to
 // a0's, and when the second is not 0 that object's counter at +4 is incremented (ll/sc, plain here). Returns a0.
 void func_08887180(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2151,8 +2103,6 @@ void func_08C75524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT188(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_188::name, gt::ReturnKind::kind)
 // HOT188(0x088183D4u, func_088183D4, Word);  // no comparable synthetic case yet
 // HOT188(0x0885EC98u, func_0885EC98, Word);  // no comparable synthetic case yet
-HOT188(0x0886A2ECu, func_0886A2EC, Word);
-HOT188(0x0886B5A4u, func_0886B5A4, Word);
 HOT188(0x08887180u, func_08887180, Word);
 HOT188(0x088A532Cu, func_088A532C, Word);
 HOT188(0x088A5388u, func_088A5388, Word);

@@ -295,52 +295,6 @@ void rotate_current_matrix(Runtime &rt, AllegrexContext &ctx, u32 identity_colum
 // which no synthetic case reached and is left recompiled.
 void func_08B5608C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { rotate_current_matrix(rt, ctx, 0u, 1u, 9u, 2u, 22u); }
 
-void func_08B2EA38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 phase = ctx.gpr[4];
-    const u32 priority = ctx.gpr[5];
-    ctx.gpr[2] = 0xFFFFu;
-    if (phase == 1u) {
-        ctx.gpr[4] = 0x08D690C4u;
-        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28D34u, {0x08D690C4u});
-        return;
-    }
-    ctx.gpr[4] = 0u;
-    if (phase != 0u) return;
-    ctx.gpr[4] = 0x08D690C4u;
-    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28BE0u, {0x08D690C4u});
-}
-void func_08B2F120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 phase = ctx.gpr[4];
-    const u32 priority = ctx.gpr[5];
-    ctx.gpr[2] = 0xFFFFu;
-    if (phase == 1u) {
-        ctx.gpr[4] = 0x08D69138u;
-        if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C548u, {0x08D69138u});
-        return;
-    }
-    ctx.gpr[4] = 0u;
-    if (phase != 0u) return;
-    ctx.gpr[4] = 0x08D69138u;
-    if (priority == 0xFFFFu) tail_call(ctx, 0x08B1C7A8u, {0x08D69138u});
-}
-void func_08B5209C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 phase = ctx.gpr[4];
-    const u32 priority = ctx.gpr[5];
-    ctx.gpr[2] = 0xFFFFu;
-    if (phase == 1u) {
-        ctx.gpr[4] = 0x08D695B0u;
-        if (priority == 0xFFFFu) tail_call(ctx, 0x08B5BB0Cu, {0x08D695B0u});
-        return;
-    }
-    ctx.gpr[4] = 0u;
-    if (phase != 0u) return;
-    ctx.gpr[4] = 0x08D695B0u;
-    if (priority == 0xFFFFu) tail_call(ctx, 0x08B5B714u, {0x08D695B0u});
-}
-
 } // namespace
 } // namespace hot_batch_344
 } // namespace gt::game
@@ -355,6 +309,3 @@ HOT344(0x08B57DF4u, func_08B57DF4, Word);
 HOT344(0x08A4CDF4u, func_08A4CDF4, Word);
 HOT344(0x08A4F5C0u, func_08A4F5C0, DoubleWord);
 HOT344(0x08B5608Cu, func_08B5608C, Word);
-HOT344(0x08B2EA38u, func_08B2EA38, Word);
-HOT344(0x08B2F120u, func_08B2F120, Word);
-HOT344(0x08B5209Cu, func_08B5209C, Word);

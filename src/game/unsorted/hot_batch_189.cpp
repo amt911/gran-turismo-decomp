@@ -1817,26 +1817,6 @@ void func_08B39424(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[3] = member;
     G[6] = table;
 }
-// 0x08B3F980: if func_08B3F910(a0, a1) is nonzero, returns func_08B3F964(a0, a1, 4); else returns 1 when func_08B36170(a0+4, a1+4)
-// is 0, else 0.
-void func_08B3F980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
-    const u32 object = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    call_here(rt, ctx, 0x08B3F910u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = value;
-    ctx.gpr[6] = 4u;
-    if (ctx.gpr[2] != 0u) {
-        call_here(rt, ctx, 0x08B3F964u);
-    } else {
-        ctx.gpr[4] = object + 4u;
-        ctx.gpr[5] = value + 4u;
-        call_here(rt, ctx, 0x08B36170u);
-        ctx.gpr[2] = ctx.gpr[2] == 0u ? 1u : 0u;
-    }
-}
 // 0x08B52148: loops: while func_08B520F8(a0, sext8(a1)) is 0, it calls func_08B51F74(a0) and returns 0 if that is nonzero.
 // Returns 1 once func_08B520F8 succeeds.
 void func_08B52148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2462,7 +2442,6 @@ HOT189(0x08B324CCu, func_08B324CC, Word);
 // HOT189(0x08B343D0u, func_08B343D0, DoubleWord);  // no comparable synthetic case yet
 HOT189(0x08B39484u, func_08B39484, Word);
 HOT189(0x08B39424u, func_08B39424, Word);
-HOT189(0x08B3F980u, func_08B3F980, Word);
 HOT189(0x08B52148u, func_08B52148, Word);
 HOT189(0x08B521A8u, func_08B521A8, Word);
 HOT189(0x08B527B4u, func_08B527B4, Word);

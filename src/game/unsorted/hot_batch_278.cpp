@@ -137,69 +137,6 @@ std::uint32_t call_args(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08B3EBFC (a0 = the object): when the object's +0x24 count is set, finds the first byte in +0x20.. that is set (index 0 when
-// +0x20 itself is set) and walks the list at object + 4 * index: each node's first word gets 0x08B2CE7C with the object's +0x2C
-// block, then the node itself. Either way the object's +0 .. +0x2F bookkeeping is zeroed; v0 is left at object + 0x10.
-void func_08B3EBFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}});
-    put(rt, frame.at(0xCu), G[31]);
-    const u32 object = G[4];
-    G[18] = object;
-    const u32 count = word(rt, object + 0x24u);
-    if (count != 0u) {
-        bool found = false;
-        u32 index = 0u;
-        if (load8(object + 0x20u) != 0u) {
-            found = true;
-        } else {
-            for (u32 k = 1u; k != count; ++k) {
-                if (load8(object + 0x20u + k) != 0u) {
-                    found = true;
-                    index = k;
-                    break;
-                }
-            }
-        }
-        if (found) {
-            G[2] = (index << 2) + object;
-            G[17] = word(rt, G[2]);
-            if (G[17] != 0u) {
-                u32 node = G[17];
-                do {
-                    const u32 first = word(rt, node);
-                    if (first != 0u) {
-                        G[4] = word(rt, object + 0x2Cu);
-                        G[5] = first;
-                        call_here(rt, ctx, 0x08B2CE7Cu);
-                    }
-                    const u32 next = word(rt, node + 8u);
-                    G[4] = word(rt, object + 0x2Cu);
-                    G[5] = node;
-                    call_here(rt, ctx, 0x08B2CE7Cu);
-                    node = next;
-                } while (node != 0u);
-            }
-        }
-    }
-    const u32 table = object + 0x10u;
-    const u32 block = object + 0x20u;
-    G[2] = table;
-    G[3] = block;
-    put(rt, table, 0u);
-    store8(block, 0u);
-    put(rt, object + 0x28u, 0u);
-    put(rt, table + 0xCu, 0u);
-    store8(block + 3u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 4u, 0u);
-    put(rt, object + 8u, 0u);
-    put(rt, object + 0xCu, 0u);
-    put(rt, table + 4u, 0u);
-    put(rt, table + 8u, 0u);
-    store8(block + 1u, 0u);
-    store8(block + 2u, 0u);
-}
 // 0x08B7807C (a0 = the stream object; 0 = the default one, passed on to 0x08B794F4 as a tail call with this function's address).
 // Otherwise: the object's pending bytes (+0x10 to +0x0, the rest through its +0x24 write callback with a0 = +0x1C) are written; when the
 // callback stops short the object's flags get 0x40 and -1 is returned, else 0. The return value is v1 as the asm leaves it.
@@ -439,7 +376,6 @@ void func_08B1EDE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT278(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_278::name, gt::ReturnKind::kind)
-HOT278(0x08B3EBFCu, func_08B3EBFC, Word);
 HOT278(0x08B7807Cu, func_08B7807C, Word);
 HOT278(0x08806628u, func_08806628, Word);
 // HOT278(0x0884FE7Cu, func_0884FE7C, Word);  // no comparable synthetic case yet

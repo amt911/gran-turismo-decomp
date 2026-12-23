@@ -178,7 +178,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08B40B7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[25] = word(rt, G[4] + 0x98Cu); G[3] = G[4]; G[4] = G[7]; if (G[25] == 0u) return; G[2] = 0x348u; if (G[8] != G[2]) return; G[5] = word(rt, G[3] + 0x988u); jump(ctx, G[25]); }
 void func_08B48814(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); G[8] = 0x08B4880Cu; G[4] = G[5]; G[7] = 0x10u; G[5] = G[2] + 0x10u; if (G[2] == 0u) { G[2] = 0u; return; } G[6] = word(rt, G[2] + 0xCu); jump(ctx, 0x08B77C14u); }
 void func_08B52910(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -410,7 +409,6 @@ void func_08C6F530(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 } // namespace gt::game
 
 #define HOT176(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_176::name, gt::ReturnKind::kind)
-HOT176(0x08B40B7Cu, func_08B40B7C, Word);
 HOT176(0x08B48814u, func_08B48814, Word);
 HOT176(0x08B52910u, func_08B52910, Word);
 HOT176(0x08B54858u, func_08B54858, Word);

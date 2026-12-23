@@ -90,22 +90,6 @@ void func_08A55A70(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A55984u, {self, argument});
 }
 
-// 0x0880BD18 (a0 = object): base constructor 0x0896BDF8, then the primary vtable at +0 and a second one at +0x38, and
-// the words at +0xE8 / +0xEC cleared.
-void func_0880BD18(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_keep(rt, ctx, 0x0896BDF8u, {self});
-    put(rt, self, 0x08CBA148u);
-    put(rt, self + 0x38u, 0x08CBA380u);
-    put(rt, self + 0xECu, 0u);
-    put(rt, self + 0xE8u, 0u);
-    ctx.gpr[2] = 0x08CBA148u;
-    ctx.gpr[3] = 0x08CBA380u;
-}
-
 // 0x088704B0 (a0 = object, a1 = destination): reads the pointer at +0xC, copies its four floats at +0x30..+0x3C into the
 // frame, and calls 0x08B4B114(destination, source, x, y, z) -- that callee builds the matrix at a1 and never writes v0,
 // so v0 stays the source pointer.
@@ -513,7 +497,6 @@ void func_089FE344(Runtime &rt, AllegrexContext &ctx) {
 #define NEW894(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_894::name, gt::ReturnKind::kind)
 NEW894(0x08A55338u, func_08A55338, Word);
 NEW894(0x08A55A70u, func_08A55A70, Word);
-NEW894(0x0880BD18u, func_0880BD18, Word);
 NEW894(0x088704B0u, func_088704B0, Word);
 NEW894(0x08921218u, func_08921218, Word);
 NEW894(0x08921290u, func_08921290, Word);

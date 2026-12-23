@@ -378,35 +378,6 @@ void func_08C08D5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // *a1 with the object pointer advanced by +0x18 / 2. Then calls the method at +0x24 (or the one through +0x24 when +0x28 is odd) on the
 // pointer the first call returned, with a2 and the frame slot.
 void func_08C13170(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x30u); G[18] = G[6]; G[17] = G[4]; G[7] = word(rt, G[4] + 0x18u); G[5] = word(rt, G[5]); G[6] = word(rt, G[17] + 0x14u); G[4] = G[5] + static_cast<std::uint32_t>(static_cast<std::int32_t>(G[7]) >> 1); G[3] = G[7] & 1u; G[2] = G[6]; if (G[3] != 0u) G[2] = word(rt, word(rt, G[4]) + G[6]); call_here(rt, ctx, G[2]); G[4] = G[2]; G[2] = word(rt, G[17] + 0x28u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[16] = G[4] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[17] + 0x24u); G[2] = word(rt, G[16]) + G[3]; G[17] = word(rt, G[2]); } else { G[17] = word(rt, G[17] + 0x24u); G[16] = G[3] + G[4]; } G[5] = G[18]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08BEFE08u); G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, G[17]); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Scans the table at a0 + 0x354 in 8-byte steps (up to 0x1E entries): calls 0x088A5EE0 on each entry and 0x088A6164 on it, and
-// returns the index of the first entry whose key pair (a2, a3) and last word (t0) match, or -1 when a key pair is (-1, -1) or none does.
-void func_0881AD9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 wanted_key1 = ctx.gpr[6];
-    const u32 wanted_key2 = ctx.gpr[7];
-    const u32 wanted_last = ctx.gpr[8];
-    u32 probe = ctx.gpr[4] + 0x354u;
-    u32 index = 0u;
-    for (;;) {
-        const u32 key1 = call_set(rt, ctx, 0x088A5EE0u, {probe});
-        const u32 key2 = ctx.gpr[3];
-        const u32 current = probe;
-        probe += 8u;
-        const u32 match = call_set(rt, ctx, 0x088A6164u, {current});
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        if (key1 == wanted_key1 && key2 == wanted_key2 && match == wanted_last) break;
-        index += 1u;
-        if (key1 == 0xFFFFFFFFu && key2 == 0xFFFFFFFFu) {
-            index = 0xFFFFFFFFu;
-            break;
-        }
-        if (index == 0x1Eu) {
-            index = 0xFFFFFFFFu;
-            break;
-        }
-    }
-    ctx.gpr[2] = index;
-}
 // Sets up the object at a0 from the source a1: vtable 0x08CBD788, a buffer from 0x08B62344(8) that 0x08893F7C and 0x08893C40 fill,
 // stored at +0x14; the global string 0x08D751A8 (made with 0x08B6441C / 0x08B64494 while the byte at 0x08D751A0 is 0) goes to +0x18.
 void func_088455D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -970,7 +941,6 @@ HOT213(0x08AAEBF0u, func_08AAEBF0, Word);
 // HOT213(0x08ACBEB0u, func_08ACBEB0, Word);  // no comparable synthetic case yet
 // HOT213(0x08C08D5Cu, func_08C08D5C, Word);  // no comparable synthetic case yet
 // HOT213(0x08C13170u, func_08C13170, Word);  // no comparable synthetic case yet
-HOT213(0x0881AD9Cu, func_0881AD9C, Word);
 HOT213(0x088455D4u, func_088455D4, Word);
 // HOT213(0x088618E8u, func_088618E8, Word);  // no comparable synthetic case yet
 HOT213(0x08866830u, func_08866830, Word);

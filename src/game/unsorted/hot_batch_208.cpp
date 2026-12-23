@@ -554,71 +554,6 @@ void func_08B217AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// Sets the vtable 0x08CD9538 of the object a0, calls 08B28DCC on the object at +4 (a1 as it came in), stores a1 at +0x2C and a2 at +0x30,
-// calls 08C4FB18 on +0x34 and 08C4FB30 on +0x40 (both with a1 = the object, a2 = a2 as it came in), then sets the vtable 0x08D68B7C at
-// +0x5C and +0x60, clears +0x64, +0x68 and +0x6C. When the word at +0x30 is not 0 it tail-calls 0x08B221B4 with a0 = that word, a1 = the object.
-void func_08B222B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        const u32 first = ctx.gpr[5];
-        const u32 second = ctx.gpr[6];
-        put(rt, self, 0x08CD9538u);
-        ctx.gpr[4] = self + 4u;
-        call_here(rt, ctx, 0x08B28DCCu);
-        ctx.gpr[5] = self;
-        ctx.gpr[4] = self + 0x34u;
-        put(rt, self + 0x2Cu, first);
-        put(rt, self + 0x30u, second);
-        call_here(rt, ctx, 0x08C4FB18u);
-        ctx.gpr[4] = self + 0x40u;
-        call_here(rt, ctx, 0x08C4FB30u);
-        const u32 object = word(rt, self + 0x30u);
-        ctx.gpr[2] = 0x08D68B7Cu;
-        put(rt, self + 0x60u, ctx.gpr[2]);
-        put(rt, self + 0x5Cu, ctx.gpr[2]);
-        put(rt, self + 0x64u, 0u);
-        put(rt, self + 0x68u, 0u);
-        put(rt, self + 0x6Cu, 0u);
-        ctx.gpr[3] = object;
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = self;
-        tail = object != 0u;
-    }
-    if (tail) jump(ctx, 0x08B221B4u);
-}
-// Looks up an index with 08B33898 (a0 = the object) and, when it is not negative, takes the entry out of the word table at 0x08D6921C:
-// the count at 0x08D6925C drops by one, the entries after the index move down one place and the lookup's index is kept. Calls 08B34D40
-// and 08B34D80 (a0 = 0x08D69214) before and after. Returns 1 when the index was not negative, else 0.
-void func_08B33950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[4] = 0x08D69214u;
-    call_here(rt, ctx, 0x08B34D40u);
-    ctx.gpr[4] = object;
-    call_here(rt, ctx, 0x08B33898u);
-    const u32 index = ctx.gpr[2];
-    if (static_cast<s32>(index) >= 0) {
-        const u32 newcount = word(rt, 0x08D6925Cu) - 1u;
-        put(rt, 0x08D6925Cu, newcount);
-        ctx.gpr[5] = newcount;
-        if (static_cast<s32>(index) < static_cast<s32>(newcount)) {
-            const u32 moved = newcount - index;
-            ctx.gpr[6] = moved;
-            ctx.gpr[7] = (index << 2u) - ((index + 1u) << 2u);
-            u32 source = ((index + 1u) << 2u) + 0x08D6921Cu;
-            for (u32 i = 0; i != moved; ++i) {
-                put(rt, source + ctx.gpr[7], word(rt, source));
-                source += 4u;
-            }
-            ctx.gpr[5] = moved;
-        }
-    }
-    ctx.gpr[4] = 0x08D69214u;
-    call_here(rt, ctx, 0x08B34D80u);
-    ctx.gpr[2] = static_cast<s32>(index) >= 0 ? 1u : 0u;
-}
 // Finds a node of a table: the first nonzero byte at +0x20 .. +0x20 + count - 1 (index i) selects the list head word(self + 4 * i).
 // Walks that list (entries hold the object at +0, the next entry at +8) for an object whose words at +0x38 and +0x3C are a2 and a3.
 // Returns the object (v0 = v1), or 0 when there is no such byte, no head or no match.
@@ -755,8 +690,6 @@ HOT208(0x08AC4B78u, func_08AC4B78, Float);
 // HOT208(0x08AD83B8u, func_08AD83B8, Word);  // no comparable synthetic case yet
 HOT208(0x08ADC8DCu, func_08ADC8DC, Word);
 HOT208(0x08B217ACu, func_08B217AC, Word);
-HOT208(0x08B222B0u, func_08B222B0, Word);
-HOT208(0x08B33950u, func_08B33950, Word);
 HOT208(0x08B3F098u, func_08B3F098, Word);
 // HOT208(0x08B59F6Cu, func_08B59F6C, Word);  // no comparable synthetic case yet
 HOT208(0x08BEEB08u, func_08BEEB08, Word);

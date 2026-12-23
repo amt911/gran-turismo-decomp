@@ -204,31 +204,6 @@ void func_089D8C20(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5BC54u, {self, 0xA8u, 4u});
 }
 
-// 0x08869148 (a0 = the object): the members at +0x1BC and +0x1C0 each get their virtual at +0x30 (a1 = 0) and at +0x10;
-// the first also its virtual at +0; the last call is the +0x1C0 member's virtual at +0, as a tail call.
-void func_08869148(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 tail_target = 0u;
-    u32 tail_argument = 0u;
-    {
-        SavedRegisters saved(ctx, {16});
-        GuestFrame frame(ctx, 0x10u);
-        const u32 first = word(rt, self + 0x1BCu);
-        call_indirect(rt, ctx, word(rt, word(rt, first) + 0x30u), {first, 0u}, {});
-        const u32 second = word(rt, self + 0x1C0u);
-        call_indirect(rt, ctx, word(rt, word(rt, second) + 0x30u), {second, 0u}, {});
-        call_indirect(rt, ctx, word(rt, word(rt, word(rt, self + 0x1BCu)) + 0x10u), {word(rt, self + 0x1BCu)}, {});
-        call_indirect(rt, ctx, word(rt, word(rt, word(rt, self + 0x1C0u)) + 0x10u), {word(rt, self + 0x1C0u)}, {});
-        call_indirect(rt, ctx, word(rt, word(rt, word(rt, self + 0x1BCu))), {word(rt, self + 0x1BCu)}, {});
-        tail_argument = word(rt, self + 0x1C0u);
-        const u32 table = word(rt, tail_argument);
-        tail_target = word(rt, table);
-        ctx.gpr[2] = table;
-        ctx.gpr[25] = tail_target;
-    }
-    tail_call(ctx, tail_target, {tail_argument});
-}
-
 // 0x08AA9744 (a0 = the object): the vtable 0x08CD5358 at *this, 0x08C2FBF8 over the three words at +0x38 / +0x3C /
 // +0x40 (sp is its scratch), then the vector at +0x38 freed with 0x08A5BC54 (its size from the word distance, rounded
 // down to a multiple of four), the containers at +0x20 and +8 destroyed with their words at +8, and +4 with 0x08A5B9EC.
@@ -385,7 +360,6 @@ void func_08B32138(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p4::name, gt::ReturnKind::kind)
-MAIN181(0x08869148u, func_08869148, Word);
 MAIN181(0x089D8C20u, func_089D8C20, Word);
 MAIN181(0x08A5EE14u, func_08A5EE14, Word);
 MAIN181(0x08A9D8ACu, func_08A9D8AC, Word);

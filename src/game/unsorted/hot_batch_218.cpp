@@ -710,11 +710,6 @@ void func_08C55284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, base + 0x84u, 0u);
     call_set(rt, ctx, 0x08C54A7Cu, {base, argument});
 }
-// 0x08C74458: copies the value at a0 into the block the allocator 0x08C74398 returns (the length at +0, the bytes from +0xC), then
-// stores the zero word at +8 and the terminator byte (0x08CDBE28) after the bytes. A length of 1 copies one byte inline, other
-// non-zero lengths copy through 0x08B79A88. v0 = the byte area (block + 0xC).
-void func_08C74458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0xCu), G[31]); G[2] = G[5]; G[16] = G[4]; G[4] = word(rt, G[4]); G[5] = word(rt, G[16] + 4u); G[4] += G[6]; G[6] = G[2]; call_here(rt, ctx, 0x08C74398u); G[7] = word(rt, G[16]); G[18] = G[2]; G[17] = G[2] + 0xCu; if (G[7] != 0u) { G[2] = 1u; G[6] = G[7]; G[4] = G[17]; G[5] = G[16] + 0xCu; if (G[7] != G[2]) { call_here(rt, ctx, 0x08B79A88u); } else { G[2] = load8(G[16] + 0xCu); store8(G[18] + 0xCu, G[2]); } G[7] = word(rt, G[16]); } G[4] = 0x08CE0000u; G[5] = load8(0x08CDBE28u); G[3] = G[7] + G[17]; put(rt, G[18], G[7]); G[2] = G[17]; put(rt, G[18] + 8u, 0u); store8(G[3], G[5]); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } }
-
 #undef G
 #undef load8
 #undef load16
@@ -772,4 +767,3 @@ HOT218(0x08BA8B74u, func_08BA8B74, Word);
 // HOT218(0x08C206DCu, func_08C206DC, Word);  // no comparable synthetic case yet
 // HOT218(0x08C40088u, func_08C40088, Word);  // no comparable synthetic case yet
 HOT218(0x08C55284u, func_08C55284, Word);
-HOT218(0x08C74458u, func_08C74458, Word);

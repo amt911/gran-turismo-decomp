@@ -219,24 +219,6 @@ void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool
 // at +0x5AC is flipped to 1 (0x088D7214) and back to 0 (0x088DAFBC), and the member at word(word(object) + 0x3F50) + 0x7C
 // finishes as a tail call.
 
-// 0x08869D70 (a0 = an object): 0x08869CCC(object, 0), 0x08869CE8(object, 0), then the block at word(object + 4) + 0x4238 is
-// initialised twice (0x0886BFC0, 0x0886BF44) and stepped four times (0x0886B600; no argument registers read).
-void func_08869D70(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08869CCCu, {self, 0u});
-    call(rt, ctx, 0x08869CE8u, {self, 0u});
-    call(rt, ctx, 0x0886BFC0u, {word(rt, self + 4u) + 0x4238u});
-    call(rt, ctx, 0x0886BF44u, {word(rt, self + 4u) + 0x4238u, 0u});
-    u32 remaining = 4u;
-    do {
-        remaining -= 1u;
-        ctx.gpr[17] = remaining;
-        call(rt, ctx, 0x0886B600u);
-    } while (remaining != 0u);
-}
-
 // 0x08885E48 (a0 = this): the vtable 0x08CC16E8 is stored, 0x0888598C(this) runs, the owned object at +0xC is released
 // (0x08885CEC, then 0x08B64654) and cleared, then the vtable 0x08CBF428 is stored and 0x08B64654(this) finishes.
 
@@ -508,7 +490,6 @@ void func_088EABC8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p7::name, gt::ReturnKind::kind)
-NEW14(0x08869D70u, func_08869D70, Word);
 NEW14(0x08A2703Cu, func_08A2703C, Word);
 NEW14(0x08B174D4u, func_08B174D4, Word);
 NEW14(0x08C6843Cu, func_08C6843C, Word);

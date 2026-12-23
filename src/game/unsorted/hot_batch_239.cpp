@@ -124,50 +124,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// Halves a signed 64-bit delta into self+0x920 (rounded toward zero): the delta is the record's +0x10 word pair minus a
-// virtual call's result (vtable +0x1C of the object at self+0xB0), plus the record's +0x18 pair. The record's flag byte at
-// +0x20 chooses the path: zero stores -1 at self+0xBC. Every path copies the flag to self+0xB9. Early return unless t0 == 0x28.
-void func_08B40C48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[7];
-    ctx.gpr[2] = 0x28u;
-    if (ctx.gpr[8] != 0x28u) return;
-    ctx.gpr[21] = self;
-    ctx.gpr[20] = record;
-    if (load8(record + 0x20u) == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        put(rt, self + 0xBCu, 0xFFFFFFFFu);
-    } else {
-        const u32 object = word(rt, self + 0xB0u);
-        const u32 vtable = word(rt, object);
-        const u32 method = word(rt, vtable + 0x1Cu);
-        const u32 lo_a = word(rt, record + 0x10u);
-        const u32 hi_a = word(rt, record + 0x14u);
-        const u32 lo_b = word(rt, record + 0x18u);
-        const u32 hi_b = word(rt, record + 0x1Cu);
-        ctx.gpr[16] = lo_a;
-        ctx.gpr[17] = hi_a;
-        ctx.gpr[18] = lo_b;
-        ctx.gpr[19] = hi_b;
-        ctx.gpr[4] = object;
-        ctx.gpr[2] = method;
-        ctx.gpr[3] = vtable;
-        call_here(rt, ctx, method);
-        const std::uint64_t call_result = (static_cast<std::uint64_t>(ctx.gpr[3]) << 32) | ctx.gpr[2];
-        const std::uint64_t delta = ((static_cast<std::uint64_t>(hi_a) << 32) | lo_a) - call_result;
-        const std::uint64_t sum = ((static_cast<std::uint64_t>(hi_b) << 32) | lo_b) + delta;
-        const std::uint64_t rounded = sum + ((sum >> 63) != 0u ? 1u : 0u);
-        const std::uint64_t half = static_cast<std::uint64_t>(static_cast<std::int64_t>(rounded) >> 1);
-        put(rt, self + 0x920u, static_cast<u32>(half));
-        put(rt, self + 0x924u, static_cast<u32>(half >> 32));
-        ctx.gpr[3] = static_cast<u32>(half >> 32);
-    }
-    const u32 flag = load8(record + 0x20u);
-    store8(self + 0xB9u, flag);
-    ctx.gpr[2] = flag;
-}
 // Copies records of 0xAC bytes from a0 up to a1 (exclusive) into the array at a2. A record whose destination is 0 is skipped;
 // otherwise 0xA4 bytes are copied, then the word 0x08CC3528 at +0xA4 and the source's word +0xA8 at +0xA8.
 // Returns the destination pointer after the last record.
@@ -410,7 +366,6 @@ void func_089AAA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT239(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_239::name, gt::ReturnKind::kind)
-HOT239(0x08B40C48u, func_08B40C48, Word);
 // HOT239(0x08BAAAE0u, func_08BAAAE0, Word);  // no comparable synthetic case yet
 // HOT239(0x08BBF46Cu, func_08BBF46C, Word);  // no comparable synthetic case yet
 // HOT239(0x08BDEE7Cu, func_08BDEE7C, Word);  // no comparable synthetic case yet

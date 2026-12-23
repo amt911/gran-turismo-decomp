@@ -457,32 +457,6 @@ void func_08A773B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {holder});
 }
 
-// key = func_088A5EE0(a1) (v0, v1) and func_088A6164(a1); i = func_0881AD9C(self, a1, key.v0, key.v1, that) indexes
-// the 8-byte entries at self + 0x354: with i >= 0, func_088A6C18(entry, a1) and 1, otherwise 0.
-void func_0881AFA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t item = ctx.gpr[5];
-    const GuestResult key = call_set(rt, ctx, 0x088A5EE0u, {item});
-    const std::uint32_t extra = call_set(rt, ctx, 0x088A6164u, {item}).v0;
-    ctx.gpr[8] = extra;
-    ctx.gpr[4] = self;
-    ctx.gpr[6] = key.v0;
-    ctx.gpr[7] = key.v1;
-    const auto index = static_cast<std::int32_t>(call_set(rt, ctx, 0x0881AD9Cu, {}).v0);
-    const std::uint32_t entry = (static_cast<std::uint32_t>(index) << 3u) + self + 0x354u;
-    std::uint32_t result = 0u;
-    if (index >= 0) {
-        call_set(rt, ctx, 0x088A6C18u, {entry, item});
-        result = 1u;
-    } else {
-        ctx.gpr[4] = entry;
-        ctx.gpr[5] = item;
-    }
-    ctx.gpr[3] = result;
-    ctx.gpr[2] = result;
-}
-
 // key = `lookup`(a1, &key); with no object *a2 yet, *a2 gets the string `make`(&local, key) (kAssign unless a2 is the
 // local); with one, its virtual slot 0xF4(object, &string) gets `make`(&string, key). Two functions, two pairs.
 void string_from_key(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t lookup, std::uint32_t make) {
@@ -861,32 +835,6 @@ void func_0881EE14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     assign_and_destroy(rt, ctx, result, frame.at(0u));
 }
 
-// Script native (result a0, argc a2, argv a3): with arguments, func_0881BF5C(owner, argc, argv, &key, &extra) parses a
-// key; when both its words are -1 the result is false (func_08A97A6C(&local, 0)), otherwise the entry
-// func_0881AEC8(owner) finds for that key (a2, a3, t0 as the parser left them) made a value by func_08857EE4(&local,
-// entry, 0). Owner as in func_0881EE14.
-void func_0881E7D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const auto argc = static_cast<std::int32_t>(ctx.gpr[6]);
-    const std::uint32_t argv = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    if (argc <= 0) return;
-    const std::uint32_t owner = use_filled(rt, ctx, frame.at(8u), 0x0881BD98u, {frame.at(8u)}, 0x08C98F48u, 0x0881B068u);
-    call_set(rt, ctx, 0x0881BF5Cu, {owner, static_cast<std::uint32_t>(argc), argv, frame.at(0x10u), frame.at(0xCu)});
-    ctx.gpr[6] = word(rt, frame.at(0x10u));
-    ctx.gpr[7] = word(rt, frame.at(0x14u));
-    ctx.gpr[8] = word(rt, frame.at(0xCu));
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (ctx.gpr[6] == 0xFFFFFFFFu && ctx.gpr[7] == 0xFFFFFFFFu) {
-        call_set(rt, ctx, 0x08A97A6Cu, {frame.at(4u), 0u});
-        assign_and_destroy(rt, ctx, result, frame.at(4u));
-        return;
-    }
-    const std::uint32_t entry = call_set(rt, ctx, 0x0881AEC8u, {owner}).v0;
-    call_set(rt, ctx, 0x08857EE4u, {frame.at(0u), entry, 0u});
-    assign_and_destroy(rt, ctx, result, frame.at(0u));
-}
-
 // Moves a selection (self +0x1C must be 1; nothing and 1 otherwise) from `from` (a1) to `to` (a2), on the list at +0x14
 // and the view at +4. to < 0: a tail jump to func_088DA964(view, from, to). to == from: a tail jump to
 // func_08891E08(list, 0). Otherwise func_08891E08(list, 1), func_08892678(list), and the row
@@ -1119,7 +1067,6 @@ HOT135(0x08A58BB8u, func_08A58BB8, Word);
 HOT135(0x08B2A7ECu, func_08B2A7EC, Word);
 HOT135(0x08A60168u, func_08A60168, Word);
 HOT135(0x08A773B8u, func_08A773B8, Word);
-HOT135(0x0881AFA0u, func_0881AFA0, Word);
 HOT135(0x08C325E0u, func_08C325E0, Word);
 HOT135(0x08C32350u, func_08C32350, Word);
 HOT135(0x08A44614u, func_08A44614, Word);
@@ -1136,7 +1083,6 @@ HOT135(0x08851864u, func_08851864, Void);
 HOT135(0x08A54A58u, func_08A54A58, Word);
 HOT135(0x08B1B740u, func_08B1B740, DoubleWord);
 HOT135(0x0881EE14u, func_0881EE14, Void);
-HOT135(0x0881E7D0u, func_0881E7D0, Void);
 HOT135(0x0888BAF0u, func_0888BAF0, Word);
 HOT135(0x08A58794u, func_08A58794, Word);
 HOT135(0x08A1FA54u, func_08A1FA54, Void);

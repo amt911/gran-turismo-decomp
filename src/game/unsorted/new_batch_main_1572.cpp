@@ -100,27 +100,6 @@ void func_08B0B6E8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B34430 (a1-a3 unused): 0x08B3433C(sp) fills three words; a negative answer gives v0 = v1 = -1, else the 64-bit
 // product (sp+8) * (sp+0xC) * (sp+4) comes back as v0 = low, v1 = high (multu / madd accumulate).
 
-// 0x0881A968 (a0 = object, a2 / a3 / t0): 0x0881A8C0(a0, a1, a2, a3, t0) > 0 stores t0 at +0xC, a2 at +0x10 and a3 at
-// +0x14 and answers 1 (v1 = 1), otherwise 0 (v1 = 0, set in the branch's delay slot).
-void func_0881A968(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 answer = call(rt, ctx, 0x0881A8C0u, {self, ctx.gpr[5], a2, a3, t0});
-    ctx.gpr[3] = 0u;
-    if (static_cast<s32>(answer) <= 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, self + 0xCu, t0);
-    ctx.gpr[3] = 1u;
-    put(rt, self + 0x10u, a2);
-    put(rt, self + 0x14u, a3);
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08930AFC / 0x0893124C (a0 = key, a1, a2): lookup(a0, a1, a2); null answers 0 (a0 = 0), else getter(v0) gives the
 // pair (v0, v1) that goes to the tail call as a0 / a1 with a1 / a2 of this frame as a2 / a3.
 void lookup_forward_tail(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 getter, u32 tail) {
@@ -324,7 +303,6 @@ void func_08B9BAC4(Runtime &rt, AllegrexContext &ctx) { lazy_global(rt, ctx, 0x0
 NEW1572(0x08933580u, func_08933580, Word);
 NEW1572(0x089B3190u, func_089B3190, Word);
 NEW1572(0x08B0B6E8u, func_08B0B6E8, Word);
-NEW1572(0x0881A968u, func_0881A968, Word);
 NEW1572(0x08930AFCu, func_08930AFC, Word);
 NEW1572(0x0893124Cu, func_0893124C, Word);
 NEW1572(0x08AB7924u, func_08AB7924, Word);

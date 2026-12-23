@@ -831,7 +831,6 @@ void func_08B0DE3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08B343D0u); G[4] = 0u; G[5] = 0u; if (static_cast<std::int32_t>(G[3]) >= 0) { G[4] = G[2]; G[5] = G[3]; } G[2] = G[4]; G[3] = G[5]; }
 void func_08B13358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); G[4] += 0x4D8u; call_here(rt, ctx, 0x08B2EEB8u); G[4] = 0x08CB4B88u; G[5] = 0u; call_here(rt, ctx, 0x08B1D7F0u); G[4] = G[2]; } jump(ctx, 0x08C7B220u); }
 void func_08B19FF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = G[4] + 0x18u; G[3] = word(rt, G[4] + 0x18u); G[16] = G[4]; if (G[3] != 0u) { G[4] = word(rt, G[2] + 4u); call_here(rt, ctx, G[3]); } G[4] = G[16] + 0x10u; } G[16] = s0; jump(ctx, 0x08B19FECu); }
-void func_08B22C04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08B219B0u); G[2] = 0x08CD95C0u; put(rt, G[16], G[2]); put(rt, G[16] + 8u, 0u); put(rt, G[16] + 4u, 0u); } G[16] = s0; }
 // Clears the object: words +0x4, +0x8, +0xC and the 16 words from +0x10 to +0x4C, then +0x54 = -1 and +0x50 = 0.
 void func_08B2C2E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -892,7 +891,6 @@ void func_08B31918(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, ctx.gpr[16], 0u);
     }
 }
-void func_08B32A98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[6] = 0x08C93B34u; G[16] = G[4]; call_here(rt, ctx, 0x08B22C74u); G[2] = 0x08CDA820u; put(rt, G[16], G[2]); } G[16] = s0; }
 // Tail-jumps to 0x08B40B48 when t0 is 0xC and the 16-bit field at a3+8 is below 0x20 (unsigned) and the signed half at a3+0xA
 // is not negative (a2 = that half). Otherwise it returns; v0 is 0xC, or 0 when the field is out of range.
 void func_08B40BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1464,13 +1462,11 @@ HOT179(0x08B0DE3Cu, func_08B0DE3C, Word);
 // HOT179(0x08B1213Cu, func_08B1213C, DoubleWord);  // no comparable synthetic case yet
 // HOT179(0x08B13358u, func_08B13358, Word);  // no comparable synthetic case yet
 // HOT179(0x08B19FF4u, func_08B19FF4, Word);  // no comparable synthetic case yet
-HOT179(0x08B22C04u, func_08B22C04, Word);
 HOT179(0x08B2C2E0u, func_08B2C2E0, Word);
 HOT179(0x08B2C4A4u, func_08B2C4A4, Word);
 HOT179(0x08B2F1B4u, func_08B2F1B4, Word);
 HOT179(0x08B2FE44u, func_08B2FE44, Word);
 HOT179(0x08B31918u, func_08B31918, Word);
-HOT179(0x08B32A98u, func_08B32A98, Word);
 HOT179(0x08B40BE0u, func_08B40BE0, Word);
 HOT179(0x08B4BE00u, func_08B4BE00, Word);
 HOT179(0x08B4BF18u, func_08B4BF18, Word);

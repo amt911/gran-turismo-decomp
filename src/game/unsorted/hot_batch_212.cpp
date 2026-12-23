@@ -827,56 +827,6 @@ void func_08B10A7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Allocates a 0x20-byte record (0x08B62344), fills its two words from a1 with a reference count bump on the text
 // behind a1 + 4, and hands it to 0x08B1F1C4 (a1 + 0x2C) and 0x08B28C74 (a1). Returns self.
 void func_08B1A338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; G[19] = G[5]; G[18] = G[6]; call_here(rt, ctx, 0x08B1A2ACu); G[4] = G[17]; call_here(rt, ctx, 0x08B1A0B4u); G[4] = 0x20u; call_here(rt, ctx, 0x08B62344u); put(rt, G[2], 0u); G[4] = G[2] + 8u; G[16] = G[2]; put(rt, G[2] + 4u, 0u); call_here(rt, ctx, 0x08B34DA8u); G[2] = word(rt, G[17]); put(rt, G[16] + 0x10u, G[2]); G[2] = word(rt, G[17] + 4u); put(rt, G[16] + 0x14u, G[2]); if (G[2] != 0u) { G[3] = G[2] + 4u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } G[2] = word(rt, G[18] + 4u); G[3] = word(rt, G[18]); G[5] = G[16]; put(rt, G[16] + 0x1Cu, G[2]); G[4] = G[19] + 0x2Cu; put(rt, G[16] + 0x18u, G[3]); call_here(rt, ctx, 0x08B1F1C4u); G[4] = G[19]; call_here(rt, ctx, 0x08B28C74u); G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Packs the 6-byte packet at a1 (a word, then bytes at +4 and +5) into a frame record and runs through the self + 0x8F8
-// entries with 0x08B2F948. An entry whose link is set and whose word and bytes match the record goes to 0x08B31000
-// (a2 = a3 = 0) and the count is re-read.
-void func_08B31150(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 source = G[5];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        G[7] = 0u;
-        const u32 packed = load8(source) | (load8(source + 1u) << 8) | (load8(source + 2u) << 16) | (load8(source + 3u) << 24);
-        const u32 byte4 = load8(source + 4u);
-        const u32 byte5 = load8(source + 5u);
-        G[2] = packed;
-        G[3] = byte4;
-        G[4] = byte5;
-        u32 count = word(rt, self + 0x8F8u);
-        put(rt, frame.at(4u), G[7]);
-        put(rt, frame.at(0u), packed);
-        store8(frame.at(4u), byte4);
-        store8(frame.at(5u), byte5);
-        if (static_cast<s32>(count) > 0) {
-            u32 index = 0u;
-            G[5] = 0u;
-            for (;;) {
-                G[4] = self;
-                call_here(rt, ctx, 0x08B2F948u);
-                const u32 record = G[2];
-                G[5] = record;
-                const u32 link = word(rt, record + 4u);
-                index += 1u;
-                G[2] = link;
-                if (link != 0u) {
-                    if (word(rt, record + 8u) == word(rt, frame.at(0u))) {
-                        if (word(rt, record + 0xCu) == word(rt, frame.at(4u))) {
-                            G[4] = self;
-                            G[6] = 0u;
-                            G[7] = 0u;
-                            G[5] = word(rt, record);
-                            call_here(rt, ctx, 0x08B31000u);
-                            count = word(rt, self + 0x8F8u);
-                        }
-                    }
-                }
-                G[2] = static_cast<s32>(index) < static_cast<s32>(count) ? 1u : 0u;
-                if (G[2] == 0u) break;
-                G[5] = index;
-            }
-        }
-    }
-}
 // Builds a record with 0x08A98220 (from a 0x1C-byte block of 0x08A5BC20), stores the 0x08CB8CE8 method table at its
 // head, the a3 and t0 words at +0x14 and +0x18, and passes it through 0x08A69B3C, 0x08A69D68, 0x08A5D414, 0x08A7C5C8
 // and 0x08A5B9EC.
@@ -1071,7 +1021,6 @@ HOT212(0x08A8E0E8u, func_08A8E0E8, Word);
 HOT212(0x08AE0BACu, func_08AE0BAC, Word);
 // HOT212(0x08B10A7Cu, func_08B10A7C, Word);  // no comparable synthetic case yet
 // HOT212(0x08B1A338u, func_08B1A338, Word);  // no comparable synthetic case yet
-HOT212(0x08B31150u, func_08B31150, Word);
 HOT212(0x08B8782Cu, func_08B8782C, Word);
 HOT212(0x08BE84CCu, func_08BE84CC, Word);
 HOT212(0x08C2BA70u, func_08C2BA70, Word);

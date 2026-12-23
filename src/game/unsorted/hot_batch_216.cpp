@@ -350,55 +350,6 @@ void func_089E3F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ap
 void func_08C10424(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
 // 0x08C3A274: a copy of 0x08C0888C (member-function pair, float result), identical code at another address.
 void func_08C3A274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_member_float(rt, ctx); }
-// 0x0881AB64: a table of 4-byte entries (halfword key at +0, byte at +2) of up to 100 entries, ended by a zero key. Finds the last entry
-// whose key is a2 (low 16 bits) and whose byte equals a4's low byte (t0). When one is found, the entries after it move down one and the
-// last slot is cleared; the result is 1. Not found: 0.
-void func_0881AB64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[6] & 0xFFFFu;
-    const u32 tag = ctx.gpr[8] & 0xFFu;
-    const u32 table = ctx.gpr[5];
-    u32 entry = table;
-    s32 found = -1;
-    u32 index = 0u;
-    u32 last = 0x64u;
-    for (;;) {
-        const u32 entry_key = load16(entry);
-        if (entry_key == key && (load8(entry + 2u) ^ tag) == 0u) found = static_cast<s32>(index);
-        entry += 4u;
-        if (entry_key == 0u) {
-            last = index - 1u;
-            break;
-        }
-        index += 1u;
-        if (index == 0x64u) {
-            last = 0x63u;
-            break;
-        }
-    }
-    u32 result = 0u;
-    if (found >= 0) {
-        const s32 after = static_cast<s32>(last + 1u);
-        if (found < after) {
-            u32 source = table + (static_cast<u32>(found) << 2);
-            u32 dest = source;
-            const u32 count = static_cast<u32>(after - found);
-            for (u32 k = 0u; k < count; ++k) {
-                const u32 next_key = load16(source + 4u);
-                const u32 next_tag = load16(source + 6u);
-                store16(dest, next_key);
-                store16(dest + 2u, next_tag);
-                source += 4u;
-                dest += 4u;
-            }
-        }
-        const u32 cleared = table + (last << 2);
-        store8(cleared + 2u, 0u);
-        store16(cleared, 0u);
-        result = 1u;
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = result;
-}
 // 0x08850684: fills the holder slot at sp+0 through 0x088547C4 and reads its object (0x08A5BB7C with text 0x08C9D3BC when it is
 // null); 0x08854678, 0x088A6C68, 0x08B2B5E0, 0x088A748C and 0x08A44D9C take the results in turn; the holder is released
 // with 0x08A5B9EC, and the target gets the text slot's word through 0x08A5BAD8 when it is not that slot.
@@ -746,58 +697,6 @@ void func_08B3E1A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = total;
 }
-// Finds a flag: a non-zero byte at self + 0x20 (index 0), else the first non-zero byte at self + 0x21.. within the count at +0x24
-// (index = its position). Then walks the chain at self[index], calling 0x08B3F9E0 with the key (a1) on each node's record at +0x12
-// until one answers 0. Returns that record's value, or 0.
-void func_08B3F144(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 count = word(rt, self + 0x24u);
-    ctx.gpr[6] = count;
-    u32 index = 0u;
-    bool found = false;
-    if (count != 0u) {
-        if (load8(self + 0x20u) != 0u) {
-            found = true;
-        } else {
-            u32 probe = self;
-            u32 i = 0u;
-            for (;;) {
-                i += 1u;
-                if (i == count) break;
-                const u32 flag = load8(probe + 0x21u);
-                probe += 1u;
-                if (flag != 0u) {
-                    index = i;
-                    found = static_cast<s32>(i) >= 0;
-                    break;
-                }
-            }
-        }
-        ctx.gpr[7] = index;
-    }
-    u32 result = 0u;
-    if (found) {
-        u32 node = word(rt, (index << 2) + self);
-        if (node != 0u) {
-            result = word(rt, node);
-            for (;;) {
-                ctx.gpr[5] = key;
-                ctx.gpr[4] = result + 0x12u;
-                call_here(rt, ctx, 0x08B3F9E0u);
-                if (ctx.gpr[2] != 0u) break;
-                node = word(rt, node + 8u);
-                if (node == 0u) {
-                    result = 0u;
-                    break;
-                }
-                result = word(rt, node);
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // Calls 0x08B47C50 on self. When it answers non-zero, reads 6 bytes at self + 0x70 through 0x08B31AB4 and 0x08B31C14 (cleared
 // first); when those succeed, decodes them into a record and calls the handler at vtable +0x38 of self's object, then sets the
 // flag at self + 0x8C. Returns 1 when that happened, else 0.
@@ -1013,7 +912,6 @@ HOT216(0x089801B4u, func_089801B4, Word);
 HOT216(0x089E3F70u, func_089E3F70, Word);
 HOT216(0x08C10424u, func_08C10424, Word);
 HOT216(0x08C3A274u, func_08C3A274, Word);
-HOT216(0x0881AB64u, func_0881AB64, Word);
 // HOT216(0x08850684u, func_08850684, Word);  // no comparable synthetic case yet
 // HOT216(0x0888BF70u, func_0888BF70, Word);  // no comparable synthetic case yet
 // HOT216(0x088A3070u, func_088A3070, Word);  // no comparable synthetic case yet
@@ -1032,7 +930,6 @@ HOT216(0x08A6B920u, func_08A6B920, Word);
 // HOT216(0x08A882A0u, func_08A882A0, Word);  // no comparable synthetic case yet
 HOT216(0x08AF7148u, func_08AF7148, Word);
 HOT216(0x08B3E1A8u, func_08B3E1A8, Word);
-HOT216(0x08B3F144u, func_08B3F144, Word);
 HOT216(0x08B4655Cu, func_08B4655C, Word);
 // HOT216(0x08B47708u, func_08B47708, Word);  // no comparable synthetic case yet
 // HOT216(0x08B77D5Cu, func_08B77D5C, Word);  // no comparable synthetic case yet

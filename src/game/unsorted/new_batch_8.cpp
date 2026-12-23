@@ -181,25 +181,6 @@ void func_08890C38(Runtime &rt, AllegrexContext &ctx) {
 // 0x089C69FC (a0 = this): the vtable word 0x08CCD338 is stored; the object at this + 0x240, unless it is the one at this + 0x4D0, is
 // released through its vtable's first virtual (called with this + 0x240); 0x08B22AF0(this + 0x208) runs and 0x08978B04(this) finishes.
 
-// 0x0886A348 (a0 = this): the vtable word 0x08CBF680 is stored; a helper object held at this + 8 is released through its vtable's first
-// virtual (with the word at this + 4) and both fields are cleared. v0 = the call's result, or the vtable word when there is no helper.
-void func_0886A348(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self + 4u;
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CBF680u);
-    ctx.gpr[2] = 0x08CBF680u;
-    const u32 helper = word(rt, self + 8u);
-    ctx.gpr[3] = helper;
-    if (helper == 0u) return;
-    const u32 function = word(rt, word(rt, helper));
-    call_indirect(rt, ctx, function, {helper, word(rt, self + 4u)});
-    put(rt, self + 8u, 0u);
-    put(rt, self + 4u, 0u);
-}
-
 // A held helper object at `self + offset` (the object's address is the word at +4 of the slot, a value is the word at +0): released through the
 // first virtual of its vtable, called with the helper and the value, and both words cleared. The shape of many destructors.
 void release_held(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset) {
@@ -273,7 +254,6 @@ NEW8(0x08AE18A0u, func_08AE18A0, Float);
 NEW8(0x08AE18E0u, func_08AE18E0, Float);
 NEW8(0x08927AC0u, func_08927AC0, Word);
 NEW8(0x08890C38u, func_08890C38, Word);
-NEW8(0x0886A348u, func_0886A348, Word);
 NEW8(0x0886FA90u, func_0886FA90, Word);
 NEW8(0x0887AD14u, func_0887AD14, Word);
 NEW8(0x0887C5DCu, func_0887C5DC, Word);

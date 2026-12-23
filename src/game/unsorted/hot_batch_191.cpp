@@ -1552,37 +1552,6 @@ void func_08B171D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B174D4: registers 0x08D6112C through 0x08B1728C, then releases the two allocations at 0x08D62B40 and 0x08D62B3C through 0x08B1B99C,
 // clearing each pointer as it is released.
 void func_08B174D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[4] = 0x08D6112Cu; call_here(rt, ctx, 0x08B1728Cu); G[2] = word(rt, 0x08D62B40u); G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08B1B99Cu); put(rt, 0x08D62B40u, 0u); } G[2] = word(rt, 0x08D62B3Cu); G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08B1B99Cu); put(rt, 0x08D62B3Cu, 0u); } } G[16] = s0; G[17] = s1; }
-// 0x08B238C0 (a0 = a string, a1 = forwarded to 0x08B1CB80): with the string non-empty, the last '/' from its last byte back to its second byte
-// is overwritten with a zero byte; v0 = the string's end word and a1 = the byte count, or the slash address when one was found, for the tail call.
-void func_08B238C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 text = ctx.gpr[4];
-    const u32 begin = word(rt, text);
-    const u32 end = begin + word(rt, text + 0x8u);
-    ctx.gpr[2] = end;
-    if (begin != end) {
-        ctx.gpr[2] = 0x2Fu;
-        const u32 last = end - 1u;
-        if (load8(last) == 0x2Fu) {
-            store8(last, 0u);
-            ctx.gpr[5] = last;
-            jump(ctx, 0x08B1CB80u);
-            return;
-        }
-        const u32 count = last - begin;
-        u32 cursor = last;
-        for (u32 steps = 0u; steps != count; ++steps) {
-            --cursor;
-            if (load8(cursor) == 0x2Fu) {
-                store8(cursor, 0u);
-                ctx.gpr[5] = cursor;
-                jump(ctx, 0x08B1CB80u);
-                return;
-            }
-        }
-        ctx.gpr[5] = count;
-    }
-    jump(ctx, 0x08B1CB80u);
-}
 // 0x08B2C780 (a0 = a descriptor, a1 = a candidate pointer, which must sit on a 16-byte boundary): v0 = 1 when the candidate is at or above the
 // descriptor's first word and below its second, its own first word is below its second, and its words at +8 and +0xC are both -1.
 void func_08B2C780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2081,7 +2050,6 @@ HOT191(0x08B05788u, func_08B05788, Word);
 HOT191(0x08B16C5Cu, func_08B16C5C, Word);
 HOT191(0x08B171D8u, func_08B171D8, Word);
 // HOT191(0x08B174D4u, func_08B174D4, Word);  // no comparable synthetic case yet
-HOT191(0x08B238C0u, func_08B238C0, Word);
 HOT191(0x08B2C780u, func_08B2C780, Word);
 HOT191(0x08B2F70Cu, func_08B2F70C, Word);
 // HOT191(0x08B319FCu, func_08B319FC, Word);  // no comparable synthetic case yet

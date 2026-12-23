@@ -1261,9 +1261,6 @@ void func_08B286BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, out + 7u, value >> 24);
     ctx.gpr[2] = value;
 }
-// 0x08B2B118(self); when it returns a non-null object, its vtable's +0x18 is tail-called with (object, self), otherwise
-// the function returns that null.
-void func_08B2B188(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08B2B118u); G[4] = G[2]; G[5] = G[16]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x18u); tail = true; } } G[16] = s0; if (tail) jump(ctx, G[25]); }
 // 0x08B34888(0x08D68CC8), then the counter at 0x08D68CF4 grows by a0 and 0x08D68CC8 is tail-called through 0x08B34B24.
 void func_08B2B490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 amount = ctx.gpr[4];
@@ -1634,7 +1631,6 @@ HOT183(0x08B19244u, func_08B19244, Word);
 HOT183(0x08B1B620u, func_08B1B620, DoubleWord);
 HOT183(0x08B23BA8u, func_08B23BA8, Word);
 HOT183(0x08B286BCu, func_08B286BC, Word);
-HOT183(0x08B2B188u, func_08B2B188, Word);
 HOT183(0x08B2B490u, func_08B2B490, Word);
 // HOT183(0x08B2D2CCu, func_08B2D2CC, Word);  // no comparable synthetic case yet
 // HOT183(0x08B32598u, func_08B32598, Word);  // no comparable synthetic case yet

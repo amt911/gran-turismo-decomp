@@ -150,59 +150,6 @@ constexpr u32 kVoiceInit = 0x08B3E45Cu;
 constexpr u32 kVoiceTable = 0x454u;
 constexpr u32 kVoicePool = 0xCCu;
 
-void func_08B43014(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 byte_t0 = ctx.gpr[8] & 0xFFu;
-    const u32 byte_t1 = ctx.gpr[9] & 0xFFu;
-    const u32 value_t2 = ctx.gpr[10];
-    u32 flag = ctx.gpr[11] & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    u32 vtable = word(rt, self);
-    const s32 ready = static_cast<s32>(call_indirect(rt, ctx, word(rt, vtable + 0x90u), {self}));
-    if (ready < 0) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const bool check_byte = flag != 0u;
-    vtable = word(rt, self);
-    if (check_byte) flag = byte(rt, self + 0x936u) != 0u ? 1u : 0u;
-    const u32 lock = self + 0x12Cu;
-    put(rt, frame.at(0x10u), lock);
-    const u32 kind = call_indirect(rt, ctx, word(rt, vtable + 0x90u), {self}) & 0xFFFFu;
-    (void)call_full(rt, ctx, kLock, {word(rt, frame.at(0x10u))});
-    const u32 id = call_full(rt, ctx, 0x08B42204u, {self}).v0;
-    if (static_cast<s32>(id) < 0) {
-        (void)call_full(rt, ctx, kUnlock, {word(rt, frame.at(0x10u))});
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 pool = self + kVoicePool;
-    const u32 voice = call_full(rt, ctx, kAllocFromPool, {pool, 0x60u, 0x10u}).v0;
-    if (voice != 0u) {
-        put(rt, frame.at(0u), kind);
-        put(rt, frame.at(8u), 0xFFFFFFFFu);
-        put(rt, frame.at(4u), flag);
-        put(rt, frame.at(0xCu), pool);
-        const u32 short_id = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(id)));
-        (void)call_full(rt, ctx, kVoiceInit, {voice, short_id, first, value_t2, second, third, byte_t0, byte_t1});
-    }
-    vtable = word(rt, self);
-    const u32 voice_id = signed_half(rt, voice);
-    const u32 voice_group = signed_half(rt, voice + 0x28u);
-    const u32 table = self + kVoiceTable;
-    const u32 current = call_indirect(rt, ctx, word(rt, vtable + 0x90u), {self});
-    const u32 short_current = static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(current)));
-    put(rt, frame.at(0u), 0xFFFFFFFFu);
-    (void)call_full(rt, ctx, 0x08B42E74u, {self, voice_id, voice_group, short_current, 0u, 0u, value_t2, flag});
-    const u32 node = new_node(rt, ctx, pool, voice);
-    (void)insert_node(rt, table, 0x80u, id, node);
-    (void)call_full(rt, ctx, kUnlock, {word(rt, frame.at(0x10u))});
-    ctx.gpr[2] = id;
-}
-
 void func_08B452EC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 descriptor = ctx.gpr[7];
@@ -630,7 +577,6 @@ void func_08B137E0(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 GT_DECOMP(0x08B3EE94u, gt::game::walls_e3::func_08B3EE94, gt::ReturnKind::Word);
-GT_DECOMP(0x08B43014u, gt::game::walls_e3::func_08B43014, gt::ReturnKind::Word);
 GT_DECOMP(0x08B452ECu, gt::game::walls_e3::func_08B452EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC8110u, gt::game::walls_e3::func_08AC8110, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE476Cu, gt::game::walls_e3::func_08BE476C, gt::ReturnKind::Word);

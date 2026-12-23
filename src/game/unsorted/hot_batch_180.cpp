@@ -217,7 +217,6 @@ void func_089A2564(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     construct_with_two_vtables(rt, ctx, 0x08A0D658u, 0x08CBAAA8u, 0x08CBAD00u);
 }
-void func_0881FC44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[2] = high_half(0x08CE2ACCu); G[3] = high_half(0x08CE2AD0u); G[5] = word(rt, 0x08CE2ACCu); G[6] = word(rt, 0x08CE2AD0u); G[4] = frame.at(0u); G[8] = 0x0881FB5Cu; G[7] = 0x10u; put(rt, frame.at(8u), bits_of(ctx.fpr[12])); call_here(rt, ctx, 0x0881FB90u); }
 void func_08858870(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     release_slot_with_default(rt, ctx, frame.at(0x0u), 0x08858830u, 0x08C9E5D0u);
@@ -1405,7 +1404,6 @@ HOT180(0x0880A538u, func_0880A538, Word);
 HOT180(0x0880D670u, func_0880D670, Word);
 HOT180(0x0880D6ACu, func_0880D6AC, Word);
 HOT180(0x089A2564u, func_089A2564, Word);
-HOT180(0x0881FC44u, func_0881FC44, Word);
 HOT180(0x08858870u, func_08858870, Word);
 HOT180(0x08858958u, func_08858958, Word);
 HOT180(0x0885BE34u, func_0885BE34, Word);

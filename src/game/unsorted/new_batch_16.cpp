@@ -731,23 +731,6 @@ void func_08AB4724(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B2E314(3, 0), 0x08B2E134(answer) and 0x08B1BA54(&block, answer) build it (the answer is kept at +8) and
 // 0x08B2E214(answer) runs with the bytes at +0xC cleared.
 
-// 0x08B35E3C (a0 = size, a1 = a source): 0x08B35DA0(source, source) answers a block; a nonzero block and size copy
-// the source into it (0x08B79A88(block, size, source)) and a nonzero size is released (0x08B35254(size)). v0 = block.
-void func_08B35E3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 size = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = size;
-    ctx.gpr[18] = source;
-    ctx.gpr[19] = size != 0u ? 1u : 0u;
-    const u32 block = call_set(rt, ctx, 0x08B35DA0u, {source, source});
-    ctx.gpr[16] = block;
-    if (block != 0u && size != 0u) call_set(rt, ctx, 0x08B79A88u, {block, size, source});
-    if (size != 0u) call_set(rt, ctx, 0x08B35254u, {size});
-    ctx.gpr[2] = block;
-}
-
 // 0x08B5D6B0 (a0 = out, a1 = state, a2 = a value): the index 0x08B5C2B0(value) must stay below the count at state + 8
 // minus one and select a nonzero entry of the table at *(state + 4); 0x08B5D3DC(out, value, entry) finishes. Every
 // invalid index goes on in 0x08B5AFDC(0x08CB57AC), which does not return.
@@ -778,7 +761,6 @@ NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
 NEW16(0x088A117Cu, func_088A117C, Word);
 NEW16(0x088D2C8Cu, func_088D2C8C, Float);
-NEW16(0x08B35E3Cu, func_08B35E3C, Word);
 NEW16(0x08A2E748u, func_08A2E748, Word);
 NEW16(0x08A70A48u, func_08A70A48, Word);
 NEW16(0x08AA3DD0u, func_08AA3DD0, Word);

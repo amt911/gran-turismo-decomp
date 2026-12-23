@@ -134,7 +134,6 @@ void func_088CE9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_on_member(rt, ctx, 0x088D4D9Cu, 4u, 0x4u);
 }
-void func_0886B1AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); G[25] = word(rt, G[2] + 0x74u); G[2] += 0x74u; if (G[25] == 0u) return; G[4] = word(rt, G[2] + 4u); jump(ctx, G[25]); }
 void func_0886BC5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4] + 4u); call_with(rt, ctx, 0x08B1FE38u, 0x10u); G[2] = word(rt, G[2]); }
 void func_0887F7C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4] + 0x74u) + 4u; call_with(rt, ctx, 0x08886DE0u, 0x10u); }
 void func_0887F870(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -365,7 +364,6 @@ HOT172(0x08869F14u, func_08869F14, Word);
 HOT172(0x08869F44u, func_08869F44, Word);
 HOT172(0x08869FACu, func_08869FAC, Word);
 HOT172(0x088CE9DCu, func_088CE9DC, Word);
-HOT172(0x0886B1ACu, func_0886B1AC, Word);
 HOT172(0x0886BC5Cu, func_0886BC5C, Word);
 // HOT172(0x0887F7C8u, func_0887F7C8, Word);  // no comparable synthetic case yet
 HOT172(0x0887F870u, func_0887F870, Word);

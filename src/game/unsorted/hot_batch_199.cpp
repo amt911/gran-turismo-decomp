@@ -747,42 +747,6 @@ void func_08B18FA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 void func_08B26D0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[6] << 4; G[10] = G[2] + G[4]; G[9] = word(rt, G[10]); if (static_cast<std::int32_t>(G[5]) < 0) { G[7] = G[5]; G[5] = G[6]; } else { G[3] = G[4] + (G[5] << 4); G[2] = word(rt, G[3]); G[2] = G[9] < G[2] ? 1u : 0u; G[8] = G[5]; if (G[2] != 0u) { G[7] = G[5]; G[5] = G[6]; } else { for (;;) { G[7] = sext(load16(G[3] + 6u), 16); G[2] = G[7] << 4; G[3] = G[4] + G[2]; if (static_cast<std::int32_t>(G[7]) < 0) break; G[2] = word(rt, G[3]); G[2] = G[9] < G[2] ? 1u : 0u; if (G[2] != 0u) break; G[8] = G[7]; } if (static_cast<std::int32_t>(G[8]) < 0) G[5] = G[6]; else { G[2] = (G[8] << 4) + G[4]; store16(G[2] + 6u, G[6]); } } } G[2] = G[5]; store16(G[10] + 6u, G[7]); }
-// Dispatch on a0. a0 = 1 and a1 = 0xFFFF: 0x08C19CEC(0x08D691F0, 0x08CB54C0, 0), then tail call 0x08B331B0(0x08D691D8, ...).
-// a0 = 0 and a1 = 0xFFFF: 0x08B34DA0(0x08D691D8, 0xFFFF), then tail call 0x08C19DB8(0x08D691F0, 0xFFFF). Otherwise return with
-// v0 = 1 (a0 = 1) or 0xFFFF (a0 = 0) and v1 = a1.
-void func_08B33328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 kind = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    u32 target = 0u;
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = 1u;
-        ctx.gpr[3] = value;
-        if (kind == 1u) {
-            ctx.gpr[2] = 0xFFFFu;
-            if (value == 0xFFFFu) {
-                ctx.gpr[4] = 0x08D691F0u;
-                ctx.gpr[5] = 0x08CB54C0u;
-                ctx.gpr[6] = 0u;
-                call_here(rt, ctx, 0x08C19CECu);
-                ctx.gpr[4] = 0x08D691D8u;
-                target = 0x08B331B0u;
-                tail = true;
-            }
-        } else if (kind == 0u) {
-            ctx.gpr[2] = 0xFFFFu;
-            if (value == 0xFFFFu) {
-                ctx.gpr[4] = 0x08D691D8u;
-                call_here(rt, ctx, 0x08B34DA0u);
-                ctx.gpr[4] = 0x08D691F0u;
-                target = 0x08C19DB8u;
-                tail = true;
-            }
-        }
-    }
-    if (tail) tail_call(ctx, target, {ctx.gpr[4], ctx.gpr[5]});
-}
 void func_08B63A70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x30u); G[18] = G[5]; G[17] = G[4]; G[2] = word(rt, G[4] + 0xCu); put(rt, frame.at(0x10u), G[6]); G[2] -= G[7]; G[16] = G[2] - 1u; G[4] = G[16]; for (;;) { G[5] = frame.at(0u); call_here(rt, ctx, 0x08B63614u); G[16] = G[2]; G[2] = word(rt, frame.at(0u)); G[4] = G[17]; G[5] = G[2]; if (G[2] == 0u) break; call_here(rt, ctx, 0x08B63924u); G[4] = G[2]; G[5] = G[18]; G[6] = frame.at(0x10u); call_here(rt, ctx, 0x08B639D8u); G[4] = G[16]; if (G[2] != 0u) { G[2] = 1u; break; } } } G[16] = s0; G[17] = s1; G[18] = s2; }
 // Destructor-like: self's vtable becomes 0x08CC40C0 and 0x08BBB838(*(self+0x10), *(self+0x14), &tmp[1]) runs; the pointer at
 // +0x10 is released (0x08B35254) when set. Then 0x08BBBA34(*(self+4), *(self+8), &tmp[0]) runs, the pointer at +4 is released,
@@ -1115,7 +1079,6 @@ HOT199(0x08A8BC94u, func_08A8BC94, Word);
 // HOT199(0x08AAE5F0u, func_08AAE5F0, Word);  // no comparable synthetic case yet
 HOT199(0x08B18FA8u, func_08B18FA8, Word);
 // HOT199(0x08B26D0Cu, func_08B26D0C, Word);  // no comparable synthetic case yet
-HOT199(0x08B33328u, func_08B33328, Word);
 // HOT199(0x08B63A70u, func_08B63A70, Word);  // no comparable synthetic case yet
 HOT199(0x08BBBD9Cu, func_08BBBD9C, Word);
 // HOT199(0x08BBEC68u, func_08BBEC68, Word);  // no comparable synthetic case yet

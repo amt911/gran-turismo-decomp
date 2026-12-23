@@ -410,84 +410,6 @@ void func_08ADACC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = done;
 }
-// Bit-stream writer: stores the low `count` bits of a1 (count = a2 as a signed byte, 0 writes nothing and returns 1) at the
-// next free bit of the stream at a0. The buffer pointer is word(a0 + 0x80), the next free bit lb(a0 + 0x84) and the end
-// word(a0 + 0x78). A write that would start at the end returns 0 with nothing stored; a spill continues into the following
-// bytes, one per 8 bits, and returns 0 when the stream runs out there. On success the position and pointer are saved.
-void func_08B278A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // Registers the original leaves as they are on every exit, unless the write changes them.
-    u32 v0 = 1u, v1 = G[3], a0 = G[4], a1 = G[5], a2 = G[6], a3 = G[7];
-    u32 t1 = G[9], t2 = G[10];
-    const u32 bits = sext(G[6], 8);    // t0: how many bits to write
-    const u32 writer = G[4];           // t3
-    auto finish = [&] {
-        G[2] = v0; G[3] = v1; G[4] = a0; G[5] = a1; G[6] = a2; G[7] = a3;
-        G[8] = bits; G[9] = t1; G[10] = t2; G[11] = writer;
-    };
-
-    if (bits == 0u) {
-        finish();
-        return;
-    }
-    a3 = word(rt, writer + 0x80u);
-    a2 = sext(load8(writer + 0x84u), 8);
-    v1 = (1u << (bits & 31u)) - 1u;
-    a0 = load8(a3);
-    t1 = word(rt, writer + 0x78u);
-    v1 &= a1;
-    v0 = (1u << (a2 & 31u)) - 1u;
-    t2 = v0 & a0;                      // the bits of the byte below the write position
-    a1 = v1 << (a2 & 31u);             // the value, moved to the write position
-    if (a3 == t1) {
-        v0 = 0u;
-        finish();
-        return;
-    }
-    v0 = 8u - a2;
-    a0 = sext(v0, 8);                  // bits left in this byte
-    v1 = t2 | a1;
-    v0 = static_cast<std::int32_t>(a0) < static_cast<std::int32_t>(bits) ? 1u : 0u;
-    store8(a3, v1);
-    if (v0 == 0u) {
-        // Fits in this byte: the position moves on by `bits`, the pointer by whole bytes.
-        v0 = sext(bits + a2, 8);
-        v1 = sra(v0, 3);
-        a0 = a3 + v1;
-        a2 = v0 & 7u;
-    } else {
-        // Spill into the next bytes: each takes 8 more bits.
-        v0 = sext(bits - a0, 8);
-        a2 = v0 & 7u;
-        while (true) {
-            a0 = a3 + 1u;
-            v0 = sext(v0 - 8u, 8);
-            v1 = t1 < a0 ? 1u : 0u;
-            a1 = a1 >> 8;
-            if (v1 != 0u) {
-                v0 = 0u;
-                finish();
-                return;
-            }
-            store8(a3 + 1u, a1);
-            if (static_cast<std::int32_t>(v0) <= 0) break;
-            a3 = a0;
-        }
-        if (v0 == 0u) {
-            // The bits end exactly on a byte: the next free byte is the one after.
-            a0 = a3 + 2u;
-            v0 = t1 < a0 ? 1u : 0u;
-            if (v0 != 0u) {
-                v0 = 0u;
-                finish();
-                return;
-            }
-        }
-    }
-    v0 = 1u;
-    store8(writer + 0x84u, a2);
-    put(rt, writer + 0x80u, a0);
-    finish();
-}
 void func_08C0EBC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x2Cu), G[23]); G[2] = 0xAAAAAAABu; put(rt, frame.at(0x28u), G[22]); G[23] = G[4] + 4u; G[22] = G[6]; put(rt, frame.at(0x24u), G[21]); G[21] = G[4]; put(rt, frame.at(0x20u), G[20]); G[20] = G[5]; put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x30u), G[31]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); G[3] = word(rt, G[4] + 4u); G[3] -= G[6]; G[3] = sra(G[3], 2); const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[3])) * static_cast<std::int64_t>(static_cast<std::int32_t>(G[2])); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); G[19] = ctx.lo; G[17] = G[5]; if (static_cast<std::int32_t>(G[19]) > 0) { G[16] = G[6]; G[18] = 0u; do { G[18] += 1u; G[4] = G[17]; G[5] = G[16]; if (G[16] != G[17]) call_here(rt, ctx, 0x08C0E654u); G[16] += 0xCu; G[17] += 0xCu; } while (G[19] != G[18]); } G[5] = word(rt, G[23]); G[4] = G[17]; G[6] = frame.at(0u); call_here(rt, ctx, 0x08C0DCF0u); G[3] = word(rt, G[21] + 4u); G[2] = (G[22] - G[20]) & ~3u; G[3] -= G[2]; put(rt, G[21] + 4u, G[3]); G[2] = G[20]; G[23] = word(rt, frame.at(0x2Cu)); G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 // 0x08C4E874 (a0 = the allocator, a1 = a list node): walks the list from the node (next = word(node + 8)) and, for each node,
 // recursively destroys the child at +0xC (0x08C4E874 itself), releases the two counted strings at +0x14 and +0x10 (a header other
@@ -573,7 +495,6 @@ HOT265(0x08A34DBCu, func_08A34DBC, Word);
 HOT265(0x08A7761Cu, func_08A7761C, Word);
 // HOT265(0x08AB3420u, func_08AB3420, Word);  // no comparable synthetic case yet
 HOT265(0x08ADACC8u, func_08ADACC8, Word);
-HOT265(0x08B278A0u, func_08B278A0, Word);
 // HOT265(0x08C0EBC0u, func_08C0EBC0, Word);  // no comparable synthetic case yet
 HOT265(0x08C4E874u, func_08C4E874, Word);
 // HOT265(0x08BDB668u, func_08BDB668, Word);  // no comparable synthetic case yet

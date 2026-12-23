@@ -550,25 +550,6 @@ void func_0880BEF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B28DC4u, {self});
 }
 
-// func_0886A804(this): func_0886BFC0(this + 0x4238), this[0x4240] (word) = D_08CBF6E8, func_0886D88C(this + 0x4238), func_08B28DC4(this + 0x4210); the tail call is func_08875138(this + 8).
-// Branches: none (a straight line).
-void func_0886A804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[17] = self + 0x4238u;
-        ctx.gpr[16] = self;
-        (void)call_keep(rt, ctx, 0x0886BFC0u, {self + 0x4238u});
-        ctx.gpr[2] = 0x08CBF6E8u;
-        put(rt, self + 0x4240u, 0x08CBF6E8u);
-        (void)call_keep(rt, ctx, 0x0886D88Cu, {self + 0x4238u});
-        (void)call_keep(rt, ctx, 0x08B28DC4u, {self + 0x4210u});
-        ctx.gpr[4] = self + 8u;
-    }
-    tail_call(ctx, 0x08875138u, {self + 8u});
-}
-
 // func_088A5E5C(this, target): func_088A5D50(this[0]), func_0892BF7C(target, 9), then for i = 0..8: func_0892C4B8(target, (this[0])[0x4C0], i, i + 0x64, -1); the tail call is func_088A5748(this[0]).
 // Branches: none that the compared cases skip (a loop of nine, a straight line otherwise).
 void func_088A5E5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1733,7 +1714,6 @@ HOT86(0x08BEBECCu, func_08BEBECC, Word);
 HOT86(0x089E18BCu, func_089E18BC, Word);
 HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (its one call per menu route destroys the whole member tree: its cases swallow the compared calls of ~56 already decompiled descendants and of the destructors of this batch, so it is left recompiled to keep them compared): HOT86(0x0880BEF8u, func_0880BEF8, Word);
-HOT86(0x0886A804u, func_0886A804, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x088A5E5Cu, func_088A5E5C, Word);
 HOT86(0x088D9BBCu, func_088D9BBC, Word);
 HOT86(0x08A96B50u, func_08A96B50, Word);

@@ -1177,28 +1177,6 @@ void func_08B1728C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Calls 0x08B2DEE4 and 0x08B2DF58 (both on the caller's arguments) and takes the 64-bit difference of their results, until two
 // successive differences agree. Returns that difference: v0 the low word, v1 the high word.
 void func_08B2DFB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = 0xFFFFFFFFu; G[18] = 0xFFFFFFFFu; for (;;) { call_here(rt, ctx, 0x08B2DEE4u); G[16] = G[2]; G[17] = G[3]; call_here(rt, ctx, 0x08B2DF58u); G[6] = G[16] - G[2]; G[4] = G[16] < G[6] ? 1u : 0u; G[7] = G[17] - G[3]; G[7] -= G[4]; if (G[18] == G[6]) { G[2] = G[18]; if (G[19] == G[7]) break; } G[18] = G[6]; G[19] = G[7]; } G[3] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// If the byte at +5 is set: clear the byte at +6, call 0x08B2E05C, then 0x08B6F518 on its result with 1000000 and 0. The
-// 64-bit result is stored at +0x9638 and on the stack, and 0x08B308FC gets the object, the stack record, 8, 5, 1 and 1.
-void func_08B30F84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    if (load8(self + 5u) == 0u) return;
-    store8(self + 6u, 0u);
-    call_here(rt, ctx, 0x08B2E05Cu);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = ctx.gpr[3];
-    ctx.gpr[6] = 1000000u;
-    ctx.gpr[7] = 0u;
-    call_here(rt, ctx, 0x08B6F518u);
-    const u32 low = ctx.gpr[2];
-    const u32 high = ctx.gpr[3];
-    const u32 base = self + 0x10000u;
-    put(rt, base - 0x69C8u, low);
-    put(rt, base - 0x69C4u, high);
-    put(rt, frame.at(0u), low);
-    put(rt, frame.at(4u), high);
-    call_set(rt, ctx, 0x08B308FCu, {self, frame.at(0u), 8u, 5u, 1u, 1u});
-}
 // Calls 0x08B2E0B0 (on the out pointer a0), 0x08B35214, 0x08B344E0 (on the handle from 0x08B35214) and 0x08C7AF08. Then 0x08B318E4
 // with a0 = 0x2C00 stores its result at the out pointer; 0x08B3457C gets the handle and 0x08B2E0A4 the first result. v0 = 0x08C7AF08's result.
 void func_08B323E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; call_here(rt, ctx, 0x08B2E0B0u); G[19] = G[2]; call_here(rt, ctx, 0x08B35214u); G[4] = G[2]; G[16] = G[2]; call_here(rt, ctx, 0x08B344E0u); call_here(rt, ctx, 0x08C7AF08u); G[4] = 0x2C00u; G[17] = G[2]; call_here(rt, ctx, 0x08B318E4u); put(rt, G[18], G[2]); G[4] = G[16]; call_here(rt, ctx, 0x08B3457Cu); G[4] = G[19]; call_here(rt, ctx, 0x08B2E0A4u); G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -1439,7 +1417,6 @@ HOT196(0x08AFCED4u, func_08AFCED4, Word);
 // HOT196(0x08B10B38u, func_08B10B38, Word);  // no comparable synthetic case yet
 // HOT196(0x08B1728Cu, func_08B1728C, Word);  // no comparable synthetic case yet
 // HOT196(0x08B2DFB4u, func_08B2DFB4, Word);  // no comparable synthetic case yet
-HOT196(0x08B30F84u, func_08B30F84, Word);
 // HOT196(0x08B323E4u, func_08B323E4, Word);  // no comparable synthetic case yet
 HOT196(0x08B6F300u, func_08B6F300, DoubleWord);
 HOT196(0x08B9ECB4u, func_08B9ECB4, Word);

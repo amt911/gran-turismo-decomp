@@ -795,7 +795,6 @@ void func_08B2BB10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x40u, 1u);
     tail_call(ctx, 0x08B7A3BCu, {arg0, arg1, 8u, 0x08B2B8ECu});
 }
-void func_08B32EC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08B219B0u); G[2] = 0x08CDA840u; put(rt, G[16], G[2]); G[4] = G[16] + 4u; } G[16] = s0; jump(ctx, 0x08B34DA8u); }
 // Calls 0x08B34DA8 on a0, then clears the words at +0x14, +8, +0x10 and the byte at +0xC.
 void func_08B331B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1179,7 +1178,6 @@ HOT178(0x08B1D7BCu, func_08B1D7BC, Word);
 HOT178(0x08B272A0u, func_08B272A0, Word);
 HOT178(0x08B28E04u, func_08B28E04, Float);
 HOT178(0x08B2BB10u, func_08B2BB10, Word);
-HOT178(0x08B32EC4u, func_08B32EC4, Word);
 HOT178(0x08B331B0u, func_08B331B0, Word);
 HOT178(0x08B3E744u, func_08B3E744, Word);
 HOT178(0x08B40A40u, func_08B40A40, Word);

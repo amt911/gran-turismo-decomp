@@ -150,63 +150,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // and 0x08B33A7C(destination) closes. A negative answer retries the copy; an answer of zero may be replaced with
 // 0x80020321 by 0x08B2DE00. v0 = the last answer.
 
-// 0x08B44F40 (a0 = this, a1 = passed to 0x08B3F098): word(this + 0xBC) is cleared and, when the object's virtual +0xA0
-// answers, under the lock at this + 0x12C the object at word(this + 0xB0) answers its virtual +0x3C and
-// 0x08B3F098(this + 0x8DC, a1, that answer, its vtable word) decides: on success byte(v0 + 5) and byte(this + 0xB9) are
-// set and 1 returned, on failure word(this + 0xBC) becomes -1 and 0 is. Without that answer the virtual +0x1C's pair goes
-// to the stack, 0x08B429D0(this, 3, sp, 0x10, 1) runs and its refusal again sets -1. v0 = 1 or 0.
-void func_08B44F40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lock = self + 0x12Cu;  // s1
-    ctx.gpr[17] = lock;
-    const u32 table = word(rt, self);
-    put(rt, self + 0xBCu, 0u);
-    ctx.gpr[16] = self;  // s0
-    u32 result = 0u;
-    if (call_indirect(rt, ctx, word(rt, table + 0xA0u), {self}) != 0u) {
-        call_set(rt, ctx, 0x08B344E0u, {lock});
-        ctx.gpr[18] = 1u;  // s2
-        const u32 object = word(rt, self + 0xB0u);
-        ctx.gpr[16] = object;
-        const u32 object_table = word(rt, object);
-        ctx.gpr[3] = object_table;  // v1 = the vtable at the jalr
-        const GuestResult handled = call_indirect(rt, ctx, word(rt, object_table + 0x3Cu), {object}, {});
-        // a3 is the callee's v1 after the jalr (delay slot `addu $a3,$v1,$zero`), not the object's table.
-        const u32 entry = call_set(rt, ctx, 0x08B3F098u, {self + 0x8DCu, argument, handled.v0, handled.v1});
-        if (entry != 0u) {
-            put8(rt, entry + 5u, 1u);  // the store sits in the unlock's delay slot
-            call_set(rt, ctx, 0x08B3457Cu, {lock});
-            put8(rt, self + 0xB9u, 1u);
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        call_set(rt, ctx, 0x08B3457Cu, {lock});
-        put(rt, self + 0xBCu, 0xFFFFFFFFu);
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    const u32 object = word(rt, self + 0xB0u);
-    const u32 function = word(rt, word(rt, object) + 0x1Cu);
-    const GuestResult answer = call_indirect(rt, ctx, function, {object}, {});
-    put(rt, frame.at(0xCu), answer.v1);
-    put(rt, frame.at(8u), answer.v0);  // the store sits in the unlock's delay slot
-    call_set(rt, ctx, 0x08B3457Cu, {lock});
-    if (call_set(rt, ctx, 0x08B429D0u, {self, 3u, frame.at(0u), 0x10u, 1u}) != 0u) {
-        result = 1u;
-    } else {
-        put(rt, self + 0xBCu, 0xFFFFFFFFu);
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08C037D0 (a0 = this, a1 = the output string, a2 = pointer to the object): the object (word(a2)) goes to the member
 // described by this + 0x18 / + 0x14 (bit 0 of the first word selects a virtual at word(object + (word >> 1)) offset by
 // the second; otherwise the second word is the plain function) called with (object + half, first word). Its answer goes
@@ -252,4 +195,3 @@ void func_08B44F40(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p5::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08B44F40u, func_08B44F40, Word);

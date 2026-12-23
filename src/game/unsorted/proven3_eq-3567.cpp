@@ -158,38 +158,6 @@ u32 clamp_level(u32 value) {
 
 // Runs the step at 0x088DA394 while 0x088DA3EC reports work, waiting 1000 between steps while time is left.
 
-// Passes a counted pointer (a local copy of *a1) to 0x0886BB40, then drops the copy.
-void func_0886A3A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 base = word(rt, self + 4u);
-    const u32 control = word(rt, source + 4u);
-    const u32 pointer = word(rt, source);
-    put(rt, frame.at(4u), control);
-    put(rt, frame.at(0u), pointer);
-    ctx.gpr[2] = base;
-    ctx.gpr[3] = pointer;
-    if (control != 0u) {
-        atomic_add(rt, control + 4u, 1u);
-        ctx.gpr[3] = control + 4u;
-        ctx.gpr[2] = 1u;
-    }
-    call(rt, ctx, 0x0886BB40u, {base + 0x4238u, frame.at(0u), control});
-    const u32 holder = word(rt, frame.at(4u));
-    ctx.gpr[16] = holder;
-    ctx.gpr[3] = holder + 4u;
-    if (holder == 0u || !drop(rt, ctx, holder + 4u)) return;
-    u32 vtable = word(rt, holder);
-    ctx.gpr[3] = vtable;
-    call_indirect(rt, ctx, word(rt, vtable + 8u), {holder});
-    if (!drop(rt, ctx, holder + 8u)) return;
-    vtable = word(rt, holder);
-    ctx.gpr[3] = vtable;
-    call_indirect(rt, ctx, word(rt, vtable + 0xCu), {holder});
-}
-
 } // namespace
 } // namespace new_batch_main_3567_p3
 } // namespace gt::game
@@ -197,4 +165,3 @@ void func_0886A3A4(Runtime &rt, AllegrexContext &ctx) {
 #define NEW3567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3567_p3::name, gt::ReturnKind::kind)
 NEW3567(0x08B0FC00u, func_08B0FC00, Word);
 NEW3567(0x08B0FCA4u, func_08B0FCA4, Word);
-NEW3567(0x0886A3A4u, func_0886A3A4, Word);
