@@ -120,7 +120,7 @@ void func_088E7A04(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x088D414Cu, {frame.at(0u), word(rt, word(rt, self) + 0x620u), argument, 2u});
     if (rt.memory().load8(frame.at(0x20u)) == 0u) {
         // The asm's delay slot of `beqz` sets $a3 = sp + 0xC before both branches.
-        call(rt, ctx, 0x088E798Cu, {self, argument, frame.at(0u), frame.at(0xCu)});
+        callf(rt, ctx, 0x088E798Cu, {self, argument, frame.at(0u), frame.at(0xCu)}, {0.0f, 0.0f});
     } else {
         callf(rt, ctx, 0x088E7894u, {self, argument, frame.at(0u), frame.at(0xCu)}, {0.0f, 0.0f});
     }

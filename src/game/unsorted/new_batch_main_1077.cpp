@@ -241,7 +241,7 @@ void func_08C426A0(Runtime &rt, AllegrexContext &ctx) {
                 index = vcall(rt, ctx, owner, 0x18u, {owner}, {f12}).v0;
                 s0 = word(rt, cell);
             } else {
-                index = cg(rt, ctx, 0x08AF826Cu, {}).v0;
+                index = cg(rt, ctx, 0x08AF826Cu, {}, {f12}).v0;
             }
             const u32 count = byte_at(rt, s0);
             if (!(static_cast<s32>(index) < static_cast<s32>(count))) index = count - 1u;
