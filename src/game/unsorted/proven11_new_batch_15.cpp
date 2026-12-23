@@ -124,6 +124,22 @@ void func_08BC1240(Runtime &rt, AllegrexContext &ctx) { move_reference(rt, ctx);
 // --- 0x088DD870: how many of the first N entries have a type word of 1 and a field at +0x1FC that is not below -1 -----------
 
 // --- 0x088E6A9C: stores two words in the object a member lookup returns, then finishes on the member ----------------------
+void func_08879FC8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[17] = self;
+        ctx.gpr[18] = argument;
+        const u32 found = call_set(rt, ctx, 0x0886B2F4u, {word(rt, self)});
+        ctx.gpr[16] = found;
+        if (found != 0u && call_set(rt, ctx, 0x0886A950u, {found, 0x08CA008Cu}) != 0u)
+            call_set(rt, ctx, 0x0886AB7Cu, {found});
+    }
+    tail_call(ctx, 0x08879E14u, {self, argument});
+}
+
 void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 first = ctx.gpr[6];
@@ -342,6 +358,7 @@ void func_08ABAB9C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p11::name, gt::ReturnKind::kind)
 NEW15(0x08B32460u, func_08B32460, Word);
 NEW15(0x08BC1240u, func_08BC1240, Word);
+NEW15(0x08879FC8u, func_08879FC8, Word);
 NEW15(0x088E6A9Cu, func_088E6A9C, Word);
 NEW15(0x089BF71Cu, func_089BF71C, Word);
 NEW15(0x08A39B70u, func_08A39B70, Word);

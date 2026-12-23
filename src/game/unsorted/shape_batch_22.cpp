@@ -701,6 +701,87 @@ void func_089C2370(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {holder});
 }
 
+// Per-frame update of a controller: counts down a delay, accumulates time, eases a value and updates the children.
+void func_0886BD50(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 clock = ctx.gpr[5];
+    const GuestFrame frame(ctx, 0x20u);
+    u32 state = word(rt, self + 0x4u);
+    const s32 delay = static_cast<s32>(word(rt, state + 0x158u));
+    if (delay > 0) {
+        put(rt, state + 0x158u, static_cast<u32>(delay - 1));
+        state = word(rt, self + 0x4u);
+        if (word(rt, state + 0x158u) == 0u) {
+            call(rt, ctx, 0x0886BAF8u, {self, clock});
+            state = word(rt, self + 0x4u);
+        }
+    }
+    rt.memory().store8(state + 0x68u, 0u);
+    u32 table = word(rt, clock);
+    call_indirect(rt, ctx, word(rt, table + 0x1Cu), {clock});
+    const float elapsed = ctx.fpr[0];
+    const float factor = call_guest(rt, ctx, 0x0886B0F8u, {self}, {}).f0;
+    state = word(rt, self + 0x4u);
+    const float speed = psp_mul(elapsed, factor);
+    if (rt.memory().load8(state + 0x14Cu) == 0u) {
+        table = word(rt, clock);
+        float total = float_at(rt, state + 0x144u);
+        call_indirect(rt, ctx, word(rt, table + 0x1Cu), {clock});
+        total = total + ctx.fpr[0];
+        put_float(rt, state + 0x144u, total);
+        state = word(rt, self + 0x4u);
+    }
+    call_guest(rt, ctx, 0x0887D990u, {state + 0x88u}, {speed});
+    const u32 ease = word(rt, self + 0x4u) + 0x15Cu;
+    const float step = psp_mul(speed, 60.0f);
+    const float time = float_at(rt, ease + 0x1Cu);
+    const float duration = float_at(rt, ease + 0x14u);
+    if (duration <= time) {
+        const u32 flags = word(rt, ease + 0x20u);
+        const float target = float_at(rt, ease + 0x10u);
+        const u32 updated = ((flags & ~2u) | ((flags & 1u) << 1u)) & ~1u;
+        put_float(rt, ease + 0x18u, target);
+        put(rt, ease + 0x20u, updated);
+    } else {
+        const u32 flags = word(rt, ease + 0x20u);
+        float progress = time / duration;
+        if (((flags >> 2u) & 1u) != 0u) {
+            const float shifted = progress - 0.5f;
+            const float angle = psp_mul(shifted, std::bit_cast<float>(0x40490FDBu));
+            const float wave = call_guest(rt, ctx, 0x08B66524u, {}, {angle}).f0;
+            progress = psp_mul(wave + 1.0f, 0.5f);
+        }
+        const float exponent = float_at(rt, ease + 0x4u);
+        const float from = float_at(rt, ease + 0x8u);
+        const float power = call_guest(rt, ctx, 0x08B67720u, {}, {progress, exponent}).f0;
+        const float target = float_at(rt, ease + 0x10u);
+        const u32 running = flags | 2u;
+        const float range = target - from;
+        put(rt, ease + 0x20u, running);
+        put_float(rt, ease + 0x18u, from + psp_mul(power, range));
+        if ((running & 1u) != 0u) {
+            put(rt, ease + 0x20u, running & ~1u);
+        } else {
+            put_float(rt, ease + 0x1Cu, step + time);
+        }
+    }
+    state = word(rt, self + 0x4u);
+    const u32 emitter = word(rt, state + 0x44u);
+    if (emitter != 0u) {
+        call(rt, ctx, 0x08AF2654u, {emitter, state + 0x38u});
+        state = word(rt, self + 0x4u);
+        state = word(rt, state + 0x4u);
+    } else {
+        state = word(rt, state + 0x4u);
+    }
+    while (state != 0u) {
+        const u32 child = word(rt, state);
+        const u32 child_table = word(rt, child);
+        call_guest(rt, ctx, word(rt, child_table + 0x14u), {child}, {speed});
+        state = word(rt, state + 0x8u);
+    }
+}
+
 // Module start/stop: registers the class and its methods by name, or unregisters it.
 void func_08A00648(Runtime &rt, AllegrexContext &ctx) {
     const u32 initialise = ctx.gpr[4];
@@ -768,4 +849,5 @@ SHAPE22(0x0880FA20u, func_0880FA20, Void);
 SHAPE22(0x08B0C9B8u, func_08B0C9B8, Word);
 SHAPE22(0x08AD0A30u, func_08AD0A30, Void);
 SHAPE22(0x089C2370u, func_089C2370, Void);
+SHAPE22(0x0886BD50u, func_0886BD50, Void);
 SHAPE22(0x08A00648u, func_08A00648, Void);

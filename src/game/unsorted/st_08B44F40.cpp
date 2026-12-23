@@ -8,50 +8,6 @@ namespace st_08B44F40 {
 
 using namespace gt::game::structured;
 
-// Clears word(self + 0xBC). With virtual +0xA0 nonzero it looks up the +0xB0 object's +0x3C pair through 0x08B3F098 and marks the entry.
-// Otherwise it puts the object's +0x1C pair in a frame block for 0x08B429D0. Returns 1, or 0 with word(self + 0xBC) = -1.
-void func_08B44F40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lock = self + 0x12Cu;
-    put(rt, self + 0xBCu, 0u);
-    if (call_virtual(rt, ctx, self, 0xA0u, {self}) != 0u) {
-        call(rt, ctx, guest::heap_lock, {lock});
-        const u32 object = word(rt, self + 0xB0u);
-        call_virtual(rt, ctx, object, 0x3Cu, {object});
-        const u32 low = given(ctx), high = given_high(ctx);
-        // a1 is not set for this call: it is whatever the virtual left there
-        const u32 entry = call(rt, ctx, 0x08B3F098u, {self + 0x8DCu, argument(ctx, 1), low, high});
-        if (entry != 0u) {
-            put8(rt, entry + 5u, 1u);
-            call(rt, ctx, guest::heap_unlock, {lock});
-            put8(rt, self + 0xB9u, 1u);
-            give(ctx, 1u);
-            return;
-        }
-        call(rt, ctx, guest::heap_unlock, {lock});
-        put(rt, self + 0xBCu, 0xFFFFFFFFu);
-        give(ctx, 0u);
-        return;
-    }
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    call(rt, ctx, guest::heap_lock, {lock});
-    const u32 object = word(rt, self + 0xB0u);
-    call_virtual(rt, ctx, object, 0x1Cu, {object});
-    put(rt, frame.at(0xCu), given_high(ctx));
-    put(rt, frame.at(8u), given(ctx));
-    call(rt, ctx, guest::heap_unlock, {lock});
-    if (call(rt, ctx, 0x08B429D0u, {self, 3u, frame.at(0u), 0x10u, 1u}) != 0u) {
-        give(ctx, 1u);
-    } else {
-        put(rt, self + 0xBCu, 0xFFFFFFFFu);
-        give(ctx, 0u);
-    }
-}
-
 // Dispatches the record at word(object + 0x10) for self: unless the entry from 0x08B47B28 belongs to another owner (virtual +0x90),
 // calls the handler for the record's id +0x14. Then, with virtual +0xA0 nonzero and the entry live, finishes through 0x08B42A90 or 0x08B411D4.
 void func_08B456D0(Runtime &rt, AllegrexContext &ctx) {
@@ -156,6 +112,5 @@ void func_08B47F3C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B44F40
 } // namespace gt::game
 
-GT_DECOMP(0x08B44F40u, gt::game::st_08B44F40::func_08B44F40, gt::ReturnKind::Word);
 GT_DECOMP(0x08B456D0u, gt::game::st_08B44F40::func_08B456D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B47F3Cu, gt::game::st_08B44F40::func_08B47F3C, gt::ReturnKind::Word);

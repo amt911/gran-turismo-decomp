@@ -8,21 +8,6 @@ namespace st_0887894C {
 
 using namespace gt::game::structured;
 
-// Object method (a0 = object, a1 = argument): when the child found for the object's field passes the type check
-// 0x08CA008C, runs its setup 0x0886AB7C; then tail-calls 0x08879E14(object, argument).
-void func_08879FC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 found = call(rt, ctx, 0x0886B2F4u, {word(rt, self)});
-        if (found != 0u && call(rt, ctx, 0x0886A950u, {found, 0x08CA008Cu}) != 0u) {
-            call(rt, ctx, 0x0886AB7Cu, {found});
-        }
-    }
-    tail_call(ctx, 0x08879E14u, {self, value});
-}
-
 // Object method (a0 = holder): calls the virtual +0x14 and +0x18 (with f12 = 0x3C888889) of holder->field_0, then for
 // each index below holder->+0xC whose bit in the mask at +0x28 is set calls holder->field_0's virtual +0x50 and the
 // picked object's virtual +0xD8. Leaves v0 = 0.
@@ -180,7 +165,6 @@ void func_0887D33C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0887894C
 } // namespace gt::game
 
-GT_DECOMP(0x08879FC8u, gt::game::st_0887894C::func_08879FC8, gt::ReturnKind::Word);
 GT_DECOMP(0x0887AB44u, gt::game::st_0887894C::func_0887AB44, gt::ReturnKind::Word);
 GT_DECOMP(0x0887B060u, gt::game::st_0887894C::func_0887B060, gt::ReturnKind::Word);
 GT_DECOMP(0x0887B980u, gt::game::st_0887894C::func_0887B980, gt::ReturnKind::Word);

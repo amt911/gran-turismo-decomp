@@ -153,9 +153,87 @@ void func_08A25498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
+// func_088467D4(out, owner, set, value): a script property of the game condition (literal "MGameCondition"): a record of
+// a kind and three integers, func_08894100 (read) / func_0889410C (write) of func_08845798 on func_088458D0's
+// object. Reading (`set` 0) builds [kind, [v1, v2, v3]] (func_08A98C1C arrays of func_08A85B1C integers; the inner
+// array only for kinds 1-4) into `out`. Writing takes the array `value` (func_08A98674): the kind from its element 0
+// and, for kinds 1-4 and a non-empty element 1, up to three integers from element 1 through slot 0x3C of each.
+void func_088467D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[4];
+    const std::uint32_t owner = ctx.gpr[5];
+    const std::uint32_t set = ctx.gpr[6];
+    const std::uint32_t value = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x70u);
+    const auto checked = [&](std::uint32_t object, std::uint32_t message) {
+        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {message});
+        return object;
+    };
+    const auto condition = [&](std::uint32_t holder) {
+        const std::uint32_t object = checked(word(rt, holder), 0x08C9CA90u);
+        const std::uint32_t result = call_set(rt, ctx, 0x08845798u, {object});
+        (void)call_set(rt, ctx, 0x08A5B9ECu, {holder});
+        return result;
+    };
+    // array element `slot` = an integer value of `number`, built in the temporary at `temp`
+    const auto store_int = [&](std::uint32_t slot, std::uint32_t number, std::uint32_t temp) {
+        (void)call_set(rt, ctx, 0x08A85B1Cu, {temp, number});
+        if (slot != temp) (void)call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, temp)});
+        (void)call_set(rt, ctx, 0x08A5B9ECu, {temp});
+    };
+    if (set == 0u) {
+        (void)call_set(rt, ctx, 0x088458D0u, {frame.at(0x38u), owner});
+        const std::uint32_t source = condition(frame.at(0x38u));
+        const std::uint32_t outer = frame.at(0x40u);
+        const std::uint32_t record = call_set(rt, ctx, 0x08894100u, {source});
+        (void)call_set(rt, ctx, 0x08A98C1Cu, {outer, 2u});
+        store_int(word(rt, word(rt, outer) + 0x14u), word(rt, record), frame.at(0x34u));
+        const std::uint32_t kind = word(rt, record);
+        if (kind - 1u < 4u) {
+            static constexpr std::uint32_t kTemps[4][3] = {{0x30u, 0x2Cu, 0x28u}, {0x24u, 0x20u, 0x1Cu}, {0x18u, 0x14u, 0x10u}, {0xCu, 8u, 4u}};
+            const std::uint32_t inner = frame.at(0x3Cu);
+            (void)call_set(rt, ctx, 0x08A98C1Cu, {inner, 3u});
+            for (std::uint32_t k = 0u; k != 3u; ++k) {
+                const std::uint32_t slot = word(rt, word(rt, inner) + 0x14u) + 4u * k;
+                store_int(slot, word(rt, record + 4u + 4u * k), frame.at(kTemps[kind - 1u][k]));
+            }
+            const std::uint32_t slot = word(rt, word(rt, outer) + 0x14u) + 4u;
+            if (slot != inner) (void)call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, inner)});
+            (void)call_set(rt, ctx, 0x08A5B9ECu, {inner});
+        }
+        if (out != outer) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, outer)});
+        (void)call_set(rt, ctx, 0x08A5B9ECu, {outer});
+        return;
+    }
+    const std::uint32_t array = frame.at(0x3Cu);
+    (void)call_set(rt, ctx, 0x08A98674u, {array, value});
+    (void)call_set(rt, ctx, 0x088458D0u, {frame.at(0u), owner});
+    const std::uint32_t source = condition(frame.at(0u));
+    const std::uint32_t record = call_set(rt, ctx, 0x0889410Cu, {source});
+    const auto integer = [&](std::uint32_t element) {
+        const std::uint32_t object = checked(element, 0x08C9CA54u);
+        return call_set(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object});
+    };
+    const std::uint32_t kind = integer(word(rt, word(rt, word(rt, array) + 0x14u)));
+    put(rt, record, kind);
+    const std::uint32_t data = word(rt, word(rt, array) + 0x14u);
+    if (word(rt, data + 4u) != 0u && kind - 1u < 4u) {
+        const std::uint32_t inner = frame.at(0x40u);
+        (void)call_set(rt, ctx, 0x08A98674u, {inner, data + 4u});
+        for (std::uint32_t k = 0u; k != 3u; ++k) {
+            const std::uint32_t holder = checked(word(rt, inner), 0x08C9CB60u);
+            const std::uint32_t items = static_cast<std::uint32_t>(signed_of(word(rt, holder + 0x18u) - word(rt, holder + 0x14u)) >> 2);
+            if (items <= k) continue;
+            put(rt, record + 4u + 4u * k, integer(word(rt, word(rt, word(rt, inner) + 0x14u) + 4u * k)));
+        }
+        (void)call_set(rt, ctx, 0x08A5B9ECu, {inner});
+    }
+    (void)call_set(rt, ctx, 0x08A5B9ECu, {array});
+}
+
 } // namespace hot_batch_127
 } // namespace gt::game
 
 #define HOT127(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_127::name, gt::ReturnKind::kind)
 HOT127(0x089EB580u, func_089EB580, Word);
 HOT127(0x08A25498u, func_08A25498, Word);  // parked in batch 127 (0 in the full gate); compared in the fast gate in batch 132
+HOT127(0x088467D4u, func_088467D4, Word);

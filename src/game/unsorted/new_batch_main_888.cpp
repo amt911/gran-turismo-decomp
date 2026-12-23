@@ -157,6 +157,20 @@ void func_08A26D30(Runtime &rt, AllegrexContext &ctx) {
 // 0x0880BF34: three member destructors (+0x208, +0x30, +0x28 of this), then the frame is dropped and the object
 // destructor at 0x08B28DC4 runs as a tail call.
 
+// 0x0888FEB4: the callee's v0 is the base of a table at +0xDC whose entries are 32 bytes per a1 and byte-swapped
+// both ends (`wsbw v1, v1` on the base and `wsbw v0, v0` in the return delay slot).
+void func_0888FEB4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 index = ctx.gpr[5];
+    const u32 base = [&] {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        ctx.gpr[16] = index;
+        return call(rt, ctx, 0x0888F550u, {ctx.gpr[4]});
+    }();
+    const u32 table = __builtin_bswap32(word(rt, base + 0xDCu));
+    ctx.gpr[2] = __builtin_bswap32(word(rt, table + (index << 5)));
+}
+
 // 0x08892B68: memset-shaped base(this, 0, 0x26D0), then two -1 sentinels at +0x22A8 / +0x22AC; v0 is the base's.
 void func_08892B68(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -251,6 +265,7 @@ NEW888(0x089FD9B0u, func_089FD9B0, Word);
 NEW888(0x08A17C10u, func_08A17C10, Word);
 NEW888(0x08A26D30u, func_08A26D30, Word);
 NEW888(0x08A31848u, func_08A31848, Word);
+NEW888(0x0888FEB4u, func_0888FEB4, Word);
 NEW888(0x08892B68u, func_08892B68, Word);
 NEW888(0x0890B0B8u, func_0890B0B8, Word);
 NEW888(0x0892A614u, func_0892A614, Word);

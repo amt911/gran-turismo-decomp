@@ -91,17 +91,6 @@ void func_0888E7BC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 44u, 0u);
 }
 
-// Calls 0x0888F550(self) for a record, reads its byte-swapped +0xDC table and returns the byte-swapped entry at
-// index * 32.
-void func_0888FEB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 index = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = call(rt, ctx, 0x0888F550u, {self});
-    const u32 table = __builtin_bswap32(word(rt, record + 0xDCu));
-    give(ctx, __builtin_bswap32(word(rt, table + index * 32u)));
-}
-
 // Calls 0x0888FF7C(a0, a1); when non-zero, 0x0888FE78(a0, a1) runs and the answer is 1 when signed a2 is below
 // its result, else 0; when 0x0888FF7C answers 0 the answer is 0.
 void func_08890004(Runtime &rt, AllegrexContext &ctx) {
@@ -189,7 +178,6 @@ GT_DECOMP(0x0888D2E8u, gt::game::st_0888D2E8::func_0888D2E8, gt::ReturnKind::Wor
 GT_DECOMP(0x0888D82Cu, gt::game::st_0888D2E8::func_0888D82C, gt::ReturnKind::Word);
 GT_DECOMP(0x0888E77Cu, gt::game::st_0888D2E8::func_0888E77C, gt::ReturnKind::Void);
 GT_DECOMP(0x0888E7BCu, gt::game::st_0888D2E8::func_0888E7BC, gt::ReturnKind::Void);
-GT_DECOMP(0x0888FEB4u, gt::game::st_0888D2E8::func_0888FEB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08890004u, gt::game::st_0888D2E8::func_08890004, gt::ReturnKind::Word);
 GT_DECOMP(0x08890288u, gt::game::st_0888D2E8::func_08890288, gt::ReturnKind::Word);
 GT_DECOMP(0x0889095Cu, gt::game::st_0888D2E8::func_0889095C, gt::ReturnKind::Word);

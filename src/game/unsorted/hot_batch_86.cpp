@@ -181,6 +181,25 @@ void func_089E19BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fl
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
+// func_0886A804(this): func_0886BFC0(this + 0x4238), this[0x4240] (word) = D_08CBF6E8, func_0886D88C(this + 0x4238), func_08B28DC4(this + 0x4210); the tail call is func_08875138(this + 8).
+// Branches: none (a straight line).
+void func_0886A804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegs saved(ctx);
+        ctx.gpr[17] = self + 0x4238u;
+        ctx.gpr[16] = self;
+        (void)call_keep(rt, ctx, 0x0886BFC0u, {self + 0x4238u});
+        ctx.gpr[2] = 0x08CBF6E8u;
+        put(rt, self + 0x4240u, 0x08CBF6E8u);
+        (void)call_keep(rt, ctx, 0x0886D88Cu, {self + 0x4238u});
+        (void)call_keep(rt, ctx, 0x08B28DC4u, {self + 0x4210u});
+        ctx.gpr[4] = self + 8u;
+    }
+    tail_call(ctx, 0x08875138u, {self + 8u});
+}
+
 // func_088D9BBC(this, clear, stop): this[0x5B4] (byte) = 0; with `clear` (low byte) non-zero this[0x640] (word) = 0 (the old value s0 is kept); func_08B3457C(this + 0xC8); when the old value is non-zero and `stop`
 // (low byte) is zero the tail call is func_088E4160(this + 0xC8), else the function returns. v0 is func_08B3457C's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): `clear` is always 0 (the `beqz a1` at 0x088D9BE0 skips the store this[0x640] = 0; the sb of this[0x5B4] in its delay slot always runs) and the old word this[0x640] is always 0 (the `beqz s0` at 0x088D9BF4 returns after the unlock: the `bnez s1` at 0x088D9BFC and the tail call func_088E4160 at 0x088D9C0C never run).
@@ -666,6 +685,7 @@ HOT86(0x089E18BCu, func_089E18BC, Word);
 HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (its one call per menu route destroys the whole member tree: its cases swallow the compared calls of ~56 already decompiled descendants and of the destructors of this batch, so it is left recompiled to keep them compared): HOT86(0x0880BEF8u, func_0880BEF8, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x088A5E5Cu, func_088A5E5C, Word);
+HOT86(0x0886A804u, func_0886A804, Word);
 HOT86(0x088D9BBCu, func_088D9BBC, Word);
 HOT86(0x08A96B50u, func_08A96B50, Word);
 HOT86(0x08A042F4u, func_08A042F4, Word);
