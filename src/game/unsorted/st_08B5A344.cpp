@@ -8,65 +8,6 @@ namespace st_08B5A344 {
 
 using namespace gt::game::structured;
 
-// Initialises the display state block at 0x08D6CE00: clears it, fills its settings and a 12-word command table,
-// starts the display through the 0x08C7Axxx calls and sets up two buffers. No arguments.
-void func_08B5A344(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 state = 0x08D6CE00u;
-    constexpr u32 command_table = 0x08D6D048u;
-    GuestFrame frame(ctx, 0x20u);
-    put8(rt, 0x08D6E0F0u, 1u);
-    call(rt, ctx, 0x08C7A9B0u, {0u, 0x4000u});
-    call(rt, ctx, guest::memset, {state, 0u, 0x12F0u});
-
-    const float scale = float_at(rt, 0x08CB620Cu);
-    put(rt, state + 0x70u, 0x20u);
-    put(rt, state + 0xC0u, 4u);
-    put_float(rt, state + 0x13Cu, scale);
-    put(rt, state + 0x78u, 2u);
-    put(rt, state + 0xF8u, 1u);
-    put(rt, state + 0xFCu, 0u);
-    put(rt, state + 0x64u, 0u);
-    put_float(rt, state + 0xC4u, scale);
-    put(rt, state + 0x138u, 0u);
-    put(rt, state + 0x74u, 0u);
-    for (u32 command = 0xC0u; command != 0xCCu; ++command) put(rt, command_table + (command - 0xC0u) * 4u, command << 24);
-
-    put8(rt, state + 0x25Du, 0xFFu);
-    put8(rt, state + 0x255u, 1u);
-    put(rt, state + 0x278u, 0u);
-    put(rt, state + 0x27Cu, 0u);
-    put(rt, state + 0x12E0u, 0u);
-    put(rt, state + 0x12E4u, 0u);
-    give(ctx, 1u);
-    call(rt, ctx, 0x08C7AC00u, {0u, 0x1E0u, 0x110u});
-    call(rt, ctx, 0x08C7AC40u, {0x08C95980u, 0u, 0xFFFFFFFFu, 0u});
-    const u32 field_2C = call(rt, ctx, 0x08C7AC30u);
-    put(rt, state + 0x2Cu, field_2C);
-    const u32 field_28 = call(rt, ctx, 0x08C7AC50u);
-    put(rt, state + 0x28u, field_28);
-    put(rt, state + 0x4Cu, 1u);
-    give(ctx, 1u);
-    call(rt, ctx, 0x08C7AAB0u, {state, 0x08CB5774u, 0x300u, 0u, 0u});
-    put(rt, state + 0x20u, 0u);
-    put(rt, state + 0x24u, 0u);
-    call(rt, ctx, 0x08B84B5Cu, {0u, 0x08B5A330u, state});
-
-    // Two (function, argument) pairs on the stack.
-    put(rt, frame.at(0x8u), 0x08B5A314u);
-    put(rt, frame.at(0x4u), state);
-    put(rt, frame.at(0xCu), state);
-    put(rt, frame.at(0x0u), 0x08B5A2F8u);
-    give(ctx, 0x08B5A2F8u);
-    const u32 field_30 = call(rt, ctx, 0x08C7AC38u, {frame.at(0x0u)});
-    put(rt, state + 0x30u, field_30);
-    call(rt, ctx, 0x08B56B70u, {0x08D6D0E0u});
-
-    const s32 bytes = s32_at(rt, state + 0x2Cu);
-    const u32 base = word(rt, state + 0x28u);
-    give(ctx, bytes < 0 ? 1u : 0u);
-    call(rt, ctx, 0x08B59C90u, {0x08D6DE70u, base, static_cast<u32>(bytes / 0x2000 - 1)});
-}
-
 // Builds the object (a0) from the source (a1) with value a2 at +0: copies two arrays of `count` references (retaining each
 // non-null one) and duplicates up to six strings, stopping at the first null one.
 void func_08B5CFFC(Runtime &rt, AllegrexContext &ctx) {
@@ -344,7 +285,6 @@ void func_08B62E34(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B5A344
 } // namespace gt::game
 
-GT_DECOMP(0x08B5A344u, gt::game::st_08B5A344::func_08B5A344, gt::ReturnKind::Word);
 GT_DECOMP(0x08B5CFFCu, gt::game::st_08B5A344::func_08B5CFFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B60568u, gt::game::st_08B5A344::func_08B60568, gt::ReturnKind::Word);
 GT_DECOMP(0x08B615E0u, gt::game::st_08B5A344::func_08B615E0, gt::ReturnKind::Word);

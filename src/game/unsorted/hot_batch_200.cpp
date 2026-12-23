@@ -395,6 +395,14 @@ void func_08BFDF44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 target2 = (count2 & 1u) != 0u ? word(rt, word(rt, entry2) + slot) : slot;
     call_here(rt, ctx, target2);
 }
+// Calls two entries of the table at a1: the first is the half of the object's +0x18 count (odd count: the word the entry
+// points to plus the field at +0x14); its result becomes a1 for the second, the half of +0x20 (odd: indirect via +0x1C).
+// a0 = self: two selector steps over the table at +0x14. Step 1 takes the middle entry of count (+0x18) entries from a1 and
+// calls the function it selects (odd count: the function in that entry's table slot; even: the table pointer itself).
+// Step 2 does the same with count (+0x20) entries from that result, calling the function at +0x1C (odd count: through the
+// slot of the middle entry). v0 = step 2's result.
+void func_08BFF240(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[3] = word(rt, G[4] + 0x18u); G[6] = word(rt, G[4] + 0x14u); G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[4] = G[5] + G[2]; G[2] = G[3] & 1u; G[7] = G[6]; if (G[2] != 0u) { G[2] = word(rt, G[4]); G[2] += G[6]; G[7] = word(rt, G[2]); } call_here(rt, ctx, G[7]); G[5] = G[2]; G[2] = word(rt, G[16] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[16] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[16] + 0x1Cu); G[4] = G[3] + G[5]; } call_here(rt, ctx, G[2]); } G[16] = s0; }
+
 // a0 = self. 0x089BEE4C fills an object pointer into the frame; a null one is reported through 0x08A5BB7C. The object is probed by `probe`
 // (here 0x089BF228), and its (v0, v1) pair goes to 0x08A83160 with the slot at frame+4. self is released through 0x08A5BAD8 when it is not
 // the slot; the slot and then the frame are released through 0x08A5B9EC.
@@ -1341,6 +1349,7 @@ HOT200(0x08BFDF44u, func_08BFDF44, Word);
 // HOT200(0x089C0008u, func_089C0008, Word);  // no comparable synthetic case yet
 // HOT200(0x0880C020u, func_0880C020, Word);  // no comparable synthetic case yet
 // HOT200(0x0881D908u, func_0881D908, Word);  // no comparable synthetic case yet
+HOT200(0x08BFF240u, func_08BFF240, Word);
 HOT200(0x088669F8u, func_088669F8, Word);
 // HOT200(0x0888B2D4u, func_0888B2D4, Word);  // no comparable synthetic case yet
 HOT200(0x0888FEF0u, func_0888FEF0, Word);

@@ -22,43 +22,6 @@ static void release_string_022(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 
 } // namespace
 
-// Drains the ring of 132-byte messages of the object (a0) until 0x08875090(a0 + 8) answers or the ring is empty:
-// tag 0 goes to 0x088750AC, tag 1 to 0x088750C8. Returns 0 if one of those handlers answered 0, else 1.
-void func_0886A13C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x420u);
-    const u32 channel = self + 8u;
-    const u32 ring = self + 0xCu;
-    const u32 lock = self + 0x4210u;
-    u32 result = 1u;
-    call(rt, ctx, 0x08875088u, {channel});
-    while (call(rt, ctx, 0x08875090u, {channel}) == 0u) {
-        call(rt, ctx, guest::heap_lock, {lock});
-        const u32 tail = u16_at(rt, ring + 0x4202u);
-        const u32 head = u16_at(rt, ring + 0x4200u);
-        s32 tag = -1;
-        u32 value = 0u;
-        if (head != tail) {
-            const u32 entry = ring + tail * 132u;
-            call(rt, ctx, 0x08B7C830u, {frame.at(0u), entry + 5u, 0x7Eu});
-            const u32 next = (u16_at(rt, ring + 0x4202u) + 1u) & 0x7Fu;
-            value = word(rt, entry);
-            put16(rt, ring + 0x4202u, next);
-            tag = s8_at(rt, entry + 4u);
-        }
-        call(rt, ctx, guest::heap_unlock, {lock});
-        if (tag < 0) break;
-        call(rt, ctx, 0x08875108u, {channel, value});
-        if (tag == 0) {
-            if (call(rt, ctx, 0x088750ACu, {channel, frame.at(0u)}) == 0u) result = 0u;
-        } else if (tag == 1) {
-            if (call(rt, ctx, 0x088750C8u, {channel, frame.at(0u)}) == 0u) result = 0u;
-        }
-        call(rt, ctx, 0x08875108u, {channel, 0u});
-    }
-    give(ctx, result);
-}
-
 // Shuts the object (a0) down: clears the flag at +0x20, calls its virtual +8 for indexes 0..2, detaches the pointer at
 // +0x1C from the member at +4 and ends in 0x0886B5A4 on that member.
 void func_0886AB7C(Runtime &rt, AllegrexContext &ctx) {
@@ -346,7 +309,6 @@ void func_0886E7A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0886A13C
 } // namespace gt::game
 
-GT_DECOMP(0x0886A13Cu, gt::game::st_0886A13C::func_0886A13C, gt::ReturnKind::Word);
 GT_DECOMP(0x0886AB7Cu, gt::game::st_0886A13C::func_0886AB7C, gt::ReturnKind::Word);
 GT_DECOMP(0x0886AD04u, gt::game::st_0886A13C::func_0886AD04, gt::ReturnKind::Word);
 GT_DECOMP(0x0886B6F0u, gt::game::st_0886A13C::func_0886B6F0, gt::ReturnKind::Word);

@@ -50,23 +50,6 @@ void func_08B09DE4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// (self): under the mutex at self+0x48, packs the bytes of the 16-slot ring at self+8 from the index at +4 up to the index
-// at +0 into a word (first byte lowest) and returns it.
-void func_08B0A13C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 mutex = self + 0x48u;
-    u32 packed = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {mutex});
-        const u32 end = word(rt, self);
-        for (u32 index = word(rt, self + 4u); index != end; index = (index + 1u) & 0xFu)
-            packed = packed << 8 | u8_at(rt, self + index * 4u + 8u);
-        call(rt, ctx, guest::heap_unlock, {mutex});
-    }
-    give(ctx, packed);
-}
-
 // (self, a1, key): resolves the key (word at 0x08CE0A24 when key is 0) through 0x08B0A458(self, key); 1 for key 1, and
 // for key 5 a record from self's fields is handed to the resolved object's virtual +0x10, whose non-zero answer gives 1.
 void func_08B0A52C(Runtime &rt, AllegrexContext &ctx) {
@@ -229,7 +212,6 @@ void func_08B0B36C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08B09D50u, gt::game::st_08B09D50::func_08B09D50, gt::ReturnKind::Word);
 GT_DECOMP(0x08B09DE4u, gt::game::st_08B09D50::func_08B09DE4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0A13Cu, gt::game::st_08B09D50::func_08B0A13C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A52Cu, gt::game::st_08B09D50::func_08B0A52C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A79Cu, gt::game::st_08B09D50::func_08B0A79C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0AC14u, gt::game::st_08B09D50::func_08B0AC14, gt::ReturnKind::Word);

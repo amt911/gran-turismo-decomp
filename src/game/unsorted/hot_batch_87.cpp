@@ -503,6 +503,57 @@ void func_089EF8A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5BC54u, {self, 0xE70u, 4u});
 }
 
+// func_08BC0808(a0, a1, a2, a3, t0, t1): a copy c of the shared pointer pair at t1 ([0], [4]) is made at sp (the counter at c[4] + 4 incremented when c[4] is non-null, ll / sc); func_08961928(a1, a2, D_088FC2FC, a0, a3, t0, sp, a0) runs;
+// then the pair's release: s = c[4], when set: the strong counter at s + 4 is decremented (ll / sc) and, when it was 1, the virtual slot +8 of s runs on s, then the weak counter at s + 8 is decremented and, when it was 1, the slot +0xC runs on s. v0 is the last operation's.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-null pair (the `beqz v1` at 0x08BC0834 skips the counter increment; the release of the copy, 0x08BC086C-0x08BC08D0: the strong decrement, the slot +8, the weak decrement, the slot +0xC) never ran: every compared case copied an empty pair -> the increment and the release are read from the asm only.
+void func_08BC0808(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6], a3 = ctx.gpr[7], t0 = ctx.gpr[8], t1 = ctx.gpr[9];
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegs saved(ctx);
+    const std::uint32_t pair_low = word(rt, t1), pair_high = word(rt, t1 + 4u);
+    put(rt, frame.at(4u), pair_high);
+    put(rt, frame.at(0u), pair_low);
+    if (pair_high != 0u) {
+        put(rt, pair_high + 4u, word(rt, pair_high + 4u) + 1u);
+        ctx.gpr[2] = 1u;
+    }
+    ctx.gpr[4] = a1;
+    ctx.gpr[5] = a2;
+    ctx.gpr[6] = 0x088FC2FCu;
+    ctx.gpr[7] = a0;
+    ctx.gpr[8] = a3;
+    ctx.gpr[9] = t0;
+    ctx.gpr[10] = frame.at(0u);
+    ctx.gpr[11] = a0;
+    (void)call_keep(rt, ctx, 0x08961928u, {a1, a2, 0x088FC2FCu, a0, a3, t0, frame.at(0u), a0});
+    const std::uint32_t shared = word(rt, frame.at(4u));
+    ctx.gpr[16] = shared;
+    if (shared == 0u) return;
+    ctx.gpr[3] = shared + 4u;
+    const std::uint32_t strong = word(rt, shared + 4u);
+    put(rt, shared + 4u, strong - 1u);
+    ctx.gpr[2] = 1u;
+    ctx.gpr[4] = strong;
+    if (strong != 1u) return;
+    const std::uint32_t vtable = word(rt, shared);
+    const std::uint32_t function = word(rt, vtable + 8u);
+    ctx.gpr[3] = vtable;
+    ctx.gpr[2] = function;
+    (void)call_keep(rt, ctx, function, {shared});
+    ctx.gpr[3] = shared + 8u;
+    const std::uint32_t weak = word(rt, shared + 8u);
+    put(rt, shared + 8u, weak - 1u);
+    ctx.gpr[2] = 1u;
+    ctx.gpr[4] = weak;
+    if (weak != 1u) return;
+    const std::uint32_t final_vtable = word(rt, shared);
+    const std::uint32_t final_function = word(rt, final_vtable + 0xCu);
+    ctx.gpr[3] = final_vtable;
+    ctx.gpr[2] = final_function;
+    ctx.gpr[4] = shared;
+    (void)call_keep(rt, ctx, final_function, {shared});
+}
+
 // func_088A23EC(this, index): s = the signed half-word at this[0x10] + 2 index; with s < 0 nothing else happens (v0 = s * 0x430). Else func_088A3978(this[8] + s * 0x430), that half-word is set to -1, the byte this[0xC] + s = 0, this[0x1C] -= 1 and func_0892C034(this[0x60] + s * 20)
 // (the decrement is stored before the call); with the byte this[0x18] set, a tail call func_088A2364(this[0x3C], index); else v0 = 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): s < 0 (the `bltz s0` at 0x088A2430 returns with v0 = s * 0x430) and the byte this[0x18] set (the tail call func_088A2364, 0x088A248C-0x088A24AC) never ran: every compared case ended with that byte clear (v0 = 0) -> the tail call is read from the asm only.
@@ -594,6 +645,59 @@ void func_0881D450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     ctx.gpr[4] = record;
     (void)call_keep(rt, ctx, 0x088A7548u, {record});
+}
+
+// func_08BAC9EC(a0, a1, a2, a3, t0, t1, t2, t3): a copy c of the shared pointer pair at t3 ([0], [1]) is made at sp + 0x10 (the counter at c[4] + 4 incremented when c[4] is non-null, ll / sc) and sp[0] = sp + 0x10; func_08961EF0(a1, a2, a3, t0, D_0889B6B0, a0, t1, t2) runs;
+// then the pair's release: s = c[4], when set: the strong counter at s + 4 is decremented (ll / sc) and, when it was 1, the virtual slot +8 of s runs on s, then the weak counter at s + 8 is decremented and, when it was 1, the slot +0xC runs on s. v0 is the last operation's.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-null pair (the `beqz v1` at 0x08BACA20 skips the counter increment; the release of the copy, 0x08BACA5C-0x08BACAC4) never ran: every compared case copied an empty pair -> the increment and the release are read from the asm only.
+void func_08BAC9EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6], a3 = ctx.gpr[7], t0 = ctx.gpr[8], t1 = ctx.gpr[9], t2 = ctx.gpr[10], t3 = ctx.gpr[11];
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegs saved(ctx);
+    const std::uint32_t pair_low = word(rt, t3), pair_high = word(rt, t3 + 4u);
+    put(rt, frame.at(0x10u), pair_low);
+    put(rt, frame.at(0x14u), pair_high);
+    if (pair_high != 0u) {
+        put(rt, pair_high + 4u, word(rt, pair_high + 4u) + 1u);
+        ctx.gpr[2] = 1u;
+    }
+    ctx.gpr[2] = frame.at(0x10u);
+    ctx.gpr[4] = a1;
+    ctx.gpr[5] = a2;
+    ctx.gpr[6] = a3;
+    ctx.gpr[7] = t0;
+    ctx.gpr[8] = 0x0889B6B0u;
+    ctx.gpr[9] = a0;
+    ctx.gpr[10] = t1;
+    ctx.gpr[11] = t2;
+    put(rt, frame.at(0u), frame.at(0x10u));
+    (void)call_keep(rt, ctx, 0x08961EF0u, {a1, a2, a3, t0, 0x0889B6B0u, a0, t1, t2});
+    const std::uint32_t shared = word(rt, frame.at(0x14u));
+    ctx.gpr[16] = shared;
+    if (shared == 0u) return;
+    ctx.gpr[3] = shared + 4u;
+    const std::uint32_t strong = word(rt, shared + 4u);
+    put(rt, shared + 4u, strong - 1u);
+    ctx.gpr[2] = 1u;
+    ctx.gpr[4] = strong;
+    if (strong != 1u) return;
+    const std::uint32_t vtable = word(rt, shared);
+    const std::uint32_t function = word(rt, vtable + 8u);
+    ctx.gpr[3] = vtable;
+    ctx.gpr[2] = function;
+    (void)call_keep(rt, ctx, function, {shared});
+    ctx.gpr[3] = shared + 8u;
+    const std::uint32_t weak = word(rt, shared + 8u);
+    put(rt, shared + 8u, weak - 1u);
+    ctx.gpr[2] = 1u;
+    ctx.gpr[4] = weak;
+    if (weak != 1u) return;
+    const std::uint32_t final_vtable = word(rt, shared);
+    const std::uint32_t final_function = word(rt, final_vtable + 0xCu);
+    ctx.gpr[3] = final_vtable;
+    ctx.gpr[2] = final_function;
+    ctx.gpr[4] = shared;
+    (void)call_keep(rt, ctx, final_function, {shared});
 }
 
 // func_08C4A4AC(this, n): a vector of 16-bit elements (this[0] = begin, this[4] = end, this[8] = end of the capacity) grown to hold n: a negative n only calls func_08B5ADDC(D_08CB4AEC) (the length error; the original goes on with a0 clobbered, read from the asm only).
@@ -725,6 +829,7 @@ HOT87(0x08BE46A8u, func_08BE46A8, Word);
 HOT87(0x089EF8A8u, func_089EF8A8, Word);
 // Not registered (no compared case changed memory): HOT87(0x0888CFCCu, func_0888CFCC, Word);
 // Not registered (compared only with a null node (the early return: the tree walk, the shared-pointer release and the string release never ran) and no compared case changed memory): HOT87(0x08B9355Cu, func_08B9355C, Word);
+HOT87(0x08BC0808u, func_08BC0808, Word);
 HOT87N(0x088A23ECu, func_088A23EC, Word);
 // Not registered (no compared case changed memory): HOT87(0x08ABECA0u, func_08ABECA0, Word);
 // Not registered (its case swallows the compared calls of its decompiled descendants: the destructor chain of this[0xEC]): HOT87(0x0880D478u, func_0880D478, Word);
@@ -733,5 +838,6 @@ HOT87N(0x088A23ECu, func_088A23EC, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BD787Cu, func_08BD787C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BCFEF8u, func_08BCFEF8, Word);
 HOT87(0x0881D450u, func_0881D450, Word);
+HOT87(0x08BAC9ECu, func_08BAC9EC, Word);
 HOT87(0x08C4A4ACu, func_08C4A4AC, Word);
 HOT87(0x089E6520u, func_089E6520, Word);

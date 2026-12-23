@@ -412,6 +412,24 @@ void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
 // 0x08860AD8 (a0 = object, a1 = an argument, a2 = a block or 0): when the block exists and its signed byte +3 is not -1,
 // 0x08860AD0(self, a1, that code) runs; then 0x088D7560(word(word(self) + 0x5AC), a1, the block) is the tail call.
 
+// 0x08805B1C (a0 = object, a1 = an argument): 0x08B2E434(self, a1), then 0x08B36264(word(self), a1), then 0x08805C70(),
+// 0x08B19FA4() and 0x08B19F10(its answer, &local, 0) with two cleared words in front of it.
+void func_08805B1C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 argument = ctx.gpr[5];
+    SavedRegisters saved(ctx, 3u);  // s0, s1
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = argument;
+    call(rt, ctx, 0x08B2E434u, {self, argument});
+    call(rt, ctx, 0x08B36264u, {word(rt, self), argument});
+    call(rt, ctx, 0x08805C70u, {});
+    const u32 state = call(rt, ctx, 0x08B19FA4u, {});
+    put(rt, frame.at(0u), 0u);
+    put(rt, frame.at(4u), 0u);
+    call(rt, ctx, 0x08B19F10u, {state, frame.at(0u), 0u});
+}
+
 // Two functions (a0 = this): destructor - vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC released
 // twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428.
 void destroy_held_object(Runtime &rt, AllegrexContext &ctx) {
@@ -524,5 +542,6 @@ NEW13(0x08829D98u, func_08829D98, Word);
 NEW13(0x08A4CD1Cu, func_08A4CD1C, Word);
 NEW13(0x08AC7428u, func_08AC7428, Word);
 NEW13(0x08B2DD88u, func_08B2DD88, Word);
+NEW13(0x08805B1Cu, func_08805B1C, Word);
 NEW13(0x089405ACu, func_089405AC, Word);
 NEW13(0x08A35978u, func_08A35978, Word);

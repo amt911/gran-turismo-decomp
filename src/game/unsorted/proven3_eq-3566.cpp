@@ -85,6 +85,27 @@ void func_08B322CC(Runtime &rt, AllegrexContext &ctx) {
 
 
 
+void func_08B246F4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 amount = ctx.gpr[5];
+    u32 remaining;
+    {
+        Saved saved(ctx);
+        GuestFrame frame(ctx, 0x10u);
+        const u32 lock = self + 0x1Cu;
+        ctx.gpr[18] = lock;
+        ctx.gpr[17] = self;
+        ctx.gpr[16] = amount;
+        call(rt, ctx, 0x08B344E0u, {lock});
+        if (amount != 0u) call(rt, ctx, 0x08B24A60u, {self, amount});
+        const u32 total = word(rt, self + 0x18u);
+        remaining = total - word(rt, self + 0xCu);
+        ctx.gpr[16] = remaining;
+        call(rt, ctx, 0x08B3457Cu, {lock});
+    }
+    if (remaining != 0u) tail_call(ctx, 0x08B28C74u, {self + 0x70u});
+}
+
 } // namespace
 } // namespace new_batch_main_3566_p3
 } // namespace gt::game
@@ -92,3 +113,4 @@ void func_08B322CC(Runtime &rt, AllegrexContext &ctx) {
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3566_p3::name, gt::ReturnKind::Word)
 NEWM(0x089A4070u, func_089A4070);
 NEWM(0x08B322CCu, func_08B322CC);
+NEWM(0x08B246F4u, func_08B246F4);

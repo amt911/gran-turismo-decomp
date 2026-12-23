@@ -117,39 +117,6 @@ void func_088BAE08(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, last);
 }
 
-// Advances the small state machine at object[0x24]: moves its sequence to the next entry, keeps the previous value when the
-// current entry allows it, and reloads the float at state+0x1C from object[4]+0x1360 or from 0x088BDEE0(object, key).
-void func_088BE160(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 state = word(rt, self + 0x24u);
-    const u32 sequence = frame.at(0u);
-    call(rt, ctx, 0x088C50B8u, {sequence, word(rt, self + 0x1Cu), u8_at(rt, state + 0x10u)});
-    const u32 length = word(rt, sequence);
-    call(rt, ctx, 0x088BB57Cu, {state});
-    s32 previous_index = signed_of(u8_at(rt, state + 0x11u)) - 1;
-    if (previous_index < 0) previous_index = signed_of(static_cast<u32>(previous_index) + length);
-    const u32 entry = call(rt, ctx, 0x088C50C4u, {sequence, static_cast<u32>(previous_index)});
-    if (s8_at(rt, entry + 2u) >= -0x7E) {
-        const u32 kind_now = u8_at(rt, state + 0x13u);
-        const float value = float_at(rt, state + 0x1Cu);
-        put8(rt, state + 0x12u, kind_now);
-        put_float(rt, state + 0x18u, value);
-    }
-    u32 position = u8_at(rt, state + 0x11u);
-    if (position == length) position = 0u;
-    const u32 key = call(rt, ctx, 0x088C5324u, {sequence, position});
-    const u32 code = call(rt, ctx, 0x088C50C4u, {sequence, key});
-    const u32 kind = u8_at(rt, code);
-    put8(rt, state + 0x13u, kind);
-    if (kind == 0u) {
-        const u32 owner = word(rt, self + 4u);
-        put_float(rt, state + 0x1Cu, float_at(rt, owner + 0x1360u));
-    } else if (kind < 3u) {
-        put_float(rt, state + 0x1Cu, call_float(rt, ctx, 0x088BDEE0u, {self, key}));
-    }
-}
-
 // Whether the value for the object (a0) is available: returns 1 or 0, and when the float pointer a1 is not null stores the value
 // there, built from the lap counts, the object's rate virtual and the tuning curves.
 void func_088BE9C4(Runtime &rt, AllegrexContext &ctx) {
@@ -361,7 +328,6 @@ void func_088C2724(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x088B4938u, gt::game::st_088B4938::func_088B4938, gt::ReturnKind::Word);
 GT_DECOMP(0x088BAE08u, gt::game::st_088B4938::func_088BAE08, gt::ReturnKind::Word);
-GT_DECOMP(0x088BE160u, gt::game::st_088B4938::func_088BE160, gt::ReturnKind::Void);
 GT_DECOMP(0x088BE9C4u, gt::game::st_088B4938::func_088BE9C4, gt::ReturnKind::Word);
 GT_DECOMP(0x088BF978u, gt::game::st_088B4938::func_088BF978, gt::ReturnKind::Word);
 GT_DECOMP(0x088C066Cu, gt::game::st_088B4938::func_088C066C, gt::ReturnKind::Word);

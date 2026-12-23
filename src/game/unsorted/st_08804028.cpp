@@ -131,38 +131,6 @@ void func_08806558(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, table_entry);
 }
 
-// (result, a1 = pointer to text): builds a 60-byte value from the text; if its copy starts with a nonzero word,
-// assigns the string 0x08CF6ED8 to result, else assigns what 0x08A32350 produces. Returns result.
-void func_08808690(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 text_slot = argument(ctx, 1);
-    GuestFrame frame(ctx, 0xA0u);
-    const u32 built = frame.at(0x50u);
-    const u32 copy = frame.at(8u);
-    const u32 holder = frame.at(0u);
-    call(rt, ctx, 0x08B10204u, {built, word(rt, text_slot), 1u});
-    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, copy + offset, word(rt, built + offset));
-    if (word(rt, copy) != 0u) {
-        call(rt, ctx, 0x08A40C14u, {result, 0x08CF6ED8u});
-        give(ctx, result);
-        return;
-    }
-    call(rt, ctx, 0x08A32A94u, {holder});
-    const u32 source = word(rt, holder);
-    u32 item = word(rt, frame.at(0x28u));
-    if (source == 0u) {
-        call(rt, ctx, guest::null_object_check, {0x08C98024u});
-        item = word(rt, frame.at(0x28u));
-    }
-    call(rt, ctx, 0x08A32350u, {source, item, word(rt, frame.at(0x18u)), 1u});
-    call(rt, ctx, guest::free, {item});
-    const u32 published = word(rt, holder);
-    if (published == 0u) call(rt, ctx, guest::null_object_check, {0x08C98024u});
-    call(rt, ctx, 0x08A40C24u, {result, published + 0x14u});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    give(ctx, result);
-}
-
 // (owner, first, second): creates an object with the two members and hands it to the owner.
 void func_08808948(Runtime &rt, AllegrexContext &ctx) {
     create_object_300(rt, ctx);
@@ -224,16 +192,6 @@ void func_0880B41C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0xECu, global);
 }
 
-// (self, value): runs 0x0886923C and 0x088692E8 on the member at +0x30, then stores value at +0x200.
-void func_0880B5E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x0886923Cu, {self + 0x30u, self + 0x28u});
-    call(rt, ctx, 0x088692E8u, {self + 0x30u});
-    put(rt, self + 0x200u, value);
-}
-
 } // namespace st_08804028
 } // namespace gt::game
 
@@ -242,9 +200,7 @@ GT_DECOMP(0x0880451Cu, gt::game::st_08804028::func_0880451C, gt::ReturnKind::Wor
 GT_DECOMP(0x08805034u, gt::game::st_08804028::func_08805034, gt::ReturnKind::Word);
 GT_DECOMP(0x08805320u, gt::game::st_08804028::func_08805320, gt::ReturnKind::Word);
 GT_DECOMP(0x08806558u, gt::game::st_08804028::func_08806558, gt::ReturnKind::Word);
-GT_DECOMP(0x08808690u, gt::game::st_08804028::func_08808690, gt::ReturnKind::Word);
 GT_DECOMP(0x08808948u, gt::game::st_08804028::func_08808948, gt::ReturnKind::Word);
 GT_DECOMP(0x08808CC8u, gt::game::st_08804028::func_08808CC8, gt::ReturnKind::Word);
 GT_DECOMP(0x0880AFACu, gt::game::st_08804028::func_0880AFAC, gt::ReturnKind::Word);
 GT_DECOMP(0x0880B41Cu, gt::game::st_08804028::func_0880B41C, gt::ReturnKind::Word);
-GT_DECOMP(0x0880B5E8u, gt::game::st_08804028::func_0880B5E8, gt::ReturnKind::Word);

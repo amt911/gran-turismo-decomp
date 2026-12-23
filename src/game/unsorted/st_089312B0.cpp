@@ -129,28 +129,6 @@ void func_08936944(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 8u, candidate == 0xFFFFFFFFu ? 0u : candidate);
 }
 
-// Builds two text buffers on self+0xC, stores sizes at self+0x1EC/+0x1F0, returns the first size plus 0x08937CA0's answer.
-void func_08937460(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x120u);
-    const u32 first = call(rt, ctx, 0x08B62344u, {0xCu});
-    call(rt, ctx, 0x08937B44u, {first});
-    put(rt, self + 0x1ECu, first);
-    call(rt, ctx, 0x08B7BB6Cu, {frame.at(0u), self + 0xCu});
-    call(rt, ctx, 0x08B7B9ACu, {frame.at(0u), 0x08CA220Cu});
-    const u32 first_size = call(rt, ctx, 0x08937BFCu, {word(rt, self + 0x1ECu), frame.at(0u)});
-    call(rt, ctx, 0x08B7BB6Cu, {frame.at(0u), self + 0xCu});
-    call(rt, ctx, 0x08B7B9ACu, {frame.at(0u), word(rt, 0x08CDDE0Cu + word(rt, self + 8u) * 4u)});
-    const u32 second = call(rt, ctx, 0x08B62344u, {0xCu});
-    call(rt, ctx, 0x08937B44u, {second});
-    put(rt, self + 0x1F0u, second);
-    call(rt, ctx, 0x08B7B9ACu, {frame.at(0u), 0x08CA21D8u});
-    const u32 third = call(rt, ctx, 0x089372C8u, {self, self + 0xCu, 0x08CA21D8u});
-    const u32 scaled = call(rt, ctx, 0x08937AFCu, {0x10u, third});
-    const u32 answer = call(rt, ctx, 0x08937CA0u, {word(rt, self + 0x1F0u), frame.at(0u), scaled, third});
-    give(ctx, first_size + answer);
-}
-
 } // namespace st_089312B0
 } // namespace gt::game
 
@@ -163,4 +141,3 @@ GT_DECOMP(0x08935EC4u, gt::game::st_089312B0::func_08935EC4, gt::ReturnKind::Wor
 GT_DECOMP(0x08936154u, gt::game::st_089312B0::func_08936154, gt::ReturnKind::Word);
 GT_DECOMP(0x08936238u, gt::game::st_089312B0::func_08936238, gt::ReturnKind::Word);
 GT_DECOMP(0x08936944u, gt::game::st_089312B0::func_08936944, gt::ReturnKind::Word);
-GT_DECOMP(0x08937460u, gt::game::st_089312B0::func_08937460, gt::ReturnKind::Word);

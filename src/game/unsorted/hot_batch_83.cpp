@@ -1050,6 +1050,30 @@ void func_08B66524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
+// func_088693CC(this, a1, a2): with the list this locked (func_08B344E0 .. func_08B3457C) the object func_0886A020(this + 0x1B0, a1, a2) is asked through its virtual slot 6 (offset 0x18); v0 = that answer,
+// 0 when there is no object.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): no object (the `beqz` with s0 = 0: v0 = 0).
+void func_088693CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x10u);
+    (void)call_keep(rt, ctx, 0x08B344E0u, {self});
+    ctx.gpr[5] = a1;
+    ctx.gpr[4] = self + 0x1B0u;
+    const std::uint32_t object = call_keep(rt, ctx, 0x0886A020u, {self + 0x1B0u, a1, a2});
+    ctx.gpr[4] = object;
+    std::uint32_t answer = 0u;
+    if (object != 0u) {
+        const std::uint32_t vtable = word(rt, object);
+        const std::uint32_t function = word(rt, vtable + 0x18u);
+        ctx.gpr[3] = vtable;
+        ctx.gpr[2] = function;
+        answer = call_keep(rt, ctx, function, {object});
+    }
+    ctx.gpr[4] = self;
+    (void)call_keep(rt, ctx, 0x08B3457Cu, {self});
+    ctx.gpr[2] = answer;
+}
+
 }  // namespace
 }  // namespace hot_batch_83
 }  // namespace gt::game
@@ -1097,3 +1121,4 @@ HOT83(0x08BE43E4u, func_08BE43E4, Word);
 HOT83(0x0890B2F4u, func_0890B2F4, Word);
 HOT83(0x0890B218u, func_0890B218, Word);
 HOT83(0x08B66524u, func_08B66524, Float);
+HOT83(0x088693CCu, func_088693CC, Word);

@@ -118,72 +118,6 @@ void func_088691D8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08869148u, {self});
 }
 
-// Under the lock of a0, looks up an object by (a1, a2) in the member at +0x1B0 and returns its virtual +0x18, or 0 without one.
-void func_088693CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first_key = argument(ctx, 1);
-    const u32 second_key = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, guest::heap_lock, {self});
-    const u32 object = call(rt, ctx, 0x0886A020u, {self + 0x1B0u, first_key, second_key});
-    u32 answer = 0u;
-    if (object != 0u) answer = call_virtual(rt, ctx, object, 0x18u, {object});
-    call(rt, ctx, guest::heap_unlock, {self});
-    give(ctx, answer);
-}
-
-// a0 = this: resets the member at +0x90, reloads it from the source at +0x1B0 when 0x08869E84 says so, then builds a 0x30-byte
-// description of it for 0x089098B8 and passes it to the listener at +0x1C0 (virtual +0x30), refreshed under the lock.
-void func_08869514(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 state = self + 0x90u;
-    const u32 source = self + 0x1B0u;
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x0890B56Cu, {state});
-    call(rt, ctx, 0x0890B3D8u, {state});
-    if (call(rt, ctx, 0x08869E84u, {source, 0u}) != 0u) {
-        const u32 data = call(rt, ctx, 0x08869EC0u, {source, 0u});
-        const u32 count = call(rt, ctx, 0x08869ECCu, {source, 0u});
-        call(rt, ctx, 0x0890B3E0u, {state, data, 0u}, {1.0f});
-        put(rt, state + 0x30u, count);
-        if (count != 0u) {
-            const u32 has_field_FC = word(rt, state + 0xFCu) != 0u ? 1u : 0u;
-            const u32 field_8 = word(rt, state + 8u);
-            const u32 field_20 = word(rt, state + 0x20u);
-            call(rt, ctx, 0x0890B00Cu, {count, field_20, field_8, data, has_field_FC});
-        }
-    }
-    const u32 field_E0 = word(rt, state + 0xE0u);
-    const u32 current = call(rt, ctx, 0x08869ECCu, {source, 0u});
-    // All loads come before the first store into the record.
-    const u32 field_28 = word(rt, state + 0x28u);
-    const u32 field_20 = word(rt, state + 0x20u);
-    const u32 field_8 = word(rt, state + 8u);
-    const u32 field_10 = word(rt, state + 0x10u);
-    const u32 field_18 = word(rt, state + 0x18u);
-    put(rt, frame.at(4u), field_20);
-    put(rt, frame.at(8u), field_8);
-    put(rt, frame.at(0xCu), field_10);
-    put(rt, frame.at(0x10u), field_18);
-    put(rt, frame.at(0x14u), field_28);
-    put(rt, frame.at(0x18u), current);
-    put(rt, frame.at(0u), self + 0x1A0u);
-    put(rt, frame.at(0x24u), field_E0);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x20u), 0u);
-    put8(rt, frame.at(0x28u), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    call(rt, ctx, 0x089098B8u, {frame.at(0u), 0u, field_20, field_8, field_10, field_18, field_28});
-    const u32 listener = word(rt, self + 0x1C0u);
-    call_virtual(rt, ctx, listener, 0x30u, {listener, frame.at(0u)});
-    call(rt, ctx, guest::heap_lock, {self});
-    const u32 locked_listener = word(rt, self + 0x1C0u);
-    call_virtual(rt, ctx, locked_listener, 0x14u, {locked_listener});
-    call(rt, ctx, guest::heap_unlock, {self});
-    const u32 last_listener = word(rt, self + 0x1C0u);
-    call_virtual(rt, ctx, last_listener, 0x30u, {last_listener, 0u});
-}
-
 // Jumps to 0x0886B9AC for the member at +0x4238 of the object in word +4 of a0, with 0 and the constant at 0x08C9F654.
 void func_08869D58(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, argument(ctx, 0) + 4u);
@@ -316,8 +250,6 @@ GT_DECOMP(0x08865FF4u, gt::game::st_08865FF4::func_08865FF4, gt::ReturnKind::Wor
 GT_DECOMP(0x088664B4u, gt::game::st_08865FF4::func_088664B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08867D0Cu, gt::game::st_08865FF4::func_08867D0C, gt::ReturnKind::Word);
 GT_DECOMP(0x088691D8u, gt::game::st_08865FF4::func_088691D8, gt::ReturnKind::Word);
-GT_DECOMP(0x088693CCu, gt::game::st_08865FF4::func_088693CC, gt::ReturnKind::Word);
-GT_DECOMP(0x08869514u, gt::game::st_08865FF4::func_08869514, gt::ReturnKind::Word);
 GT_DECOMP(0x08869D58u, gt::game::st_08865FF4::func_08869D58, gt::ReturnKind::Word);
 GT_DECOMP(0x0886A074u, gt::game::st_08865FF4::func_0886A074, gt::ReturnKind::Word);
 GT_DECOMP(0x0886A658u, gt::game::st_08865FF4::func_0886A658, gt::ReturnKind::Word);

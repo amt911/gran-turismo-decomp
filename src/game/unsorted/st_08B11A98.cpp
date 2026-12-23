@@ -132,39 +132,6 @@ void func_08B15090(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, static_cast<u32>(code));
 }
 
-// Fills the 0x3C-byte block at sp+0x40 with 0x08B1837C(0x08B17A98(holder->+0x50)), copies it to sp and into the output
-// a0, and finishes the handle at holder (a2) with 0x08B17AA8. a1 is passed on to 0x08B0CE58; returns the output.
-void func_08B15268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 handle = word(rt, holder + 0x50u);
-    const u32 passed = call(rt, ctx, 0x08B0CE58u, {out, first, holder});
-    const u32 value = call(rt, ctx, 0x08B17A98u, {handle, passed});
-    call(rt, ctx, 0x08B1837Cu, {frame.at(0x40u), value});
-    for (u32 offset = 0u; offset != 0x30u; offset += 4u) put(rt, frame.at(offset), word(rt, frame.at(0x40u + offset)));
-    for (u32 offset = 0u; offset != 0xCu; offset += 4u) put(rt, frame.at(0x30u + offset), word(rt, frame.at(0x70u + offset)));
-    for (u32 row = 0u; row != 0x30u; row += 0x10u) {
-        const u32 word0 = word(rt, frame.at(row));
-        const u32 word1 = word(rt, frame.at(row + 4u));
-        const u32 word2 = word(rt, frame.at(row + 8u));
-        const u32 word3 = word(rt, frame.at(row + 0xCu));
-        put(rt, out + row, word0);
-        put(rt, out + row + 4u, word1);
-        put(rt, out + row + 8u, word2);
-        put(rt, out + row + 0xCu, word3);
-    }
-    const u32 tail8 = word(rt, frame.at(0x38u));
-    const u32 tail0 = word(rt, frame.at(0x30u));
-    const u32 tail4 = word(rt, frame.at(0x34u));
-    put(rt, out + 0x38u, tail8);
-    put(rt, out + 0x30u, tail0);
-    put(rt, out + 0x34u, tail4);
-    call(rt, ctx, 0x08B17AA8u, {handle, tail4, out + 0x30u, frame.at(0u) + 0x30u});
-    give(ctx, out);
-}
-
 // Runs the base constructor 0x08B0C304 on self (a0) and sets its +0x18 vtable word to 0x08B15FC0 and +0x1C to 0.
 void func_08B15988(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -206,7 +173,6 @@ GT_DECOMP(0x08B12268u, gt::game::st_08B11A98::func_08B12268, gt::ReturnKind::Wor
 GT_DECOMP(0x08B1262Cu, gt::game::st_08B11A98::func_08B1262C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B12CA8u, gt::game::st_08B11A98::func_08B12CA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15090u, gt::game::st_08B11A98::func_08B15090, gt::ReturnKind::Word);
-GT_DECOMP(0x08B15268u, gt::game::st_08B11A98::func_08B15268, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15988u, gt::game::st_08B11A98::func_08B15988, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15A98u, gt::game::st_08B11A98::func_08B15A98, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15C84u, gt::game::st_08B11A98::func_08B15C84, gt::ReturnKind::Word);

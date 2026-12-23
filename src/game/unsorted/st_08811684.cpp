@@ -74,25 +74,8 @@ void func_08818264(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08818168u, {self, frame.at(0u)});
 }
 
-// Builds a call description on the frame out of the argument registers (type 1 at +4, a1 at +0, a2 at +5, t0 at +8,
-// t2 at +0xC, t3 at +0x10), fills +0x14 with 0x08B7C830(*stack[0], 0x80) and passes it to 0x08818168(self, block).
-void func_088183D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 source = word(rt, frame.at(0xB0u));
-    put(rt, frame.at(0u), argument(ctx, 1));
-    put8(rt, frame.at(4u), 1u);
-    put8(rt, frame.at(5u), argument(ctx, 2));
-    put(rt, frame.at(8u), argument(ctx, 4));
-    put8(rt, frame.at(0xCu), argument(ctx, 6));
-    put(rt, frame.at(0x10u), argument(ctx, 7));
-    call(rt, ctx, 0x08B7C830u, {frame.at(0x14u), word(rt, source), 0x80u});
-    call(rt, ctx, 0x08818168u, {self, frame.at(0u)});
-}
-
 } // namespace st_08811684
 } // namespace gt::game
 
 GT_DECOMP(0x08812A8Cu, gt::game::st_08811684::func_08812A8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08818264u, gt::game::st_08811684::func_08818264, gt::ReturnKind::Word);
-GT_DECOMP(0x088183D4u, gt::game::st_08811684::func_088183D4, gt::ReturnKind::Word);

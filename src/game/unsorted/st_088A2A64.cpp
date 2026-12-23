@@ -36,26 +36,6 @@ static u32 swap_bytes_in_halves_319(u32 value) {
 
 } // namespace
 
-// Under the lock at self->4 + 4, copies the 0x34 bytes at `source` into self + 0x44 and sets the flag byte at self + 0x78.
-void func_088A2A64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {word(rt, self + 4u) + 4u});
-        for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
-            u32 block[4];
-            for (u32 i = 0u; i < 4u; ++i) block[i] = word(rt, source + offset + i * 4u);
-            for (u32 i = 0u; i < 4u; ++i) put(rt, self + 0x44u + offset + i * 4u, block[i]);
-        }
-        put(rt, self + 0x74u, word(rt, source + 0x30u));
-        give(ctx, 1u);
-    }
-    const u32 mutex = word(rt, self + 4u) + 4u;
-    put8(rt, self + 0x78u, 1u);
-    tail_call(ctx, guest::heap_unlock, {mutex});
-}
-
 // -1.0, or when the member at self + 0x18 is set, what 0x08945EF8 gives for it (and argument 1) divided by 1000.
 void func_088A3B24(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -230,7 +210,6 @@ void func_088A79AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_088A2A64
 } // namespace gt::game
 
-GT_DECOMP(0x088A2A64u, gt::game::st_088A2A64::func_088A2A64, gt::ReturnKind::Word);
 GT_DECOMP(0x088A3B24u, gt::game::st_088A2A64::func_088A3B24, gt::ReturnKind::Float);
 GT_DECOMP(0x088A5B3Cu, gt::game::st_088A2A64::func_088A5B3C, gt::ReturnKind::Word);
 GT_DECOMP(0x088A5E5Cu, gt::game::st_088A2A64::func_088A5E5C, gt::ReturnKind::Word);

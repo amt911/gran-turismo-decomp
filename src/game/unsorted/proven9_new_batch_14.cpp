@@ -374,6 +374,26 @@ void func_08989824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x088EABC8 (a0 = this, a1 = a byte): the member at +0x538 answers its virtual at vtable +0xA0; when that is nonzero, or its
 // virtual at +0x38 with word(this + 0xA8) is, the word at +0x560 is cleared and v0 = 2, otherwise v0 = 0.
 
+// 0x0885BDA8 (a0 = this): the member at +8 is locked (0x08B344E0); with the byte at +0x19 set the fifth argument is the word
+// at +0x88, otherwise 0; 0x088619A8(word(this + 4), word(vtable + 0x7C), word(vtable + 0x80), word(vtable + 0x84), fifth)
+// runs, the member is released (0x08B3457C) and its result is v0.
+void func_0885BDA8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
+    SavedRegisters saved(ctx);
+    const u32 self = ctx.gpr[4];
+    const u32 member = self + 8u;
+    ctx.gpr[17] = member;
+    ctx.gpr[16] = self;
+    call(rt, ctx, 0x08B344E0u, {member});
+    const u32 vtable = word(rt, self);
+    const u32 fifth = rt.memory().load8(vtable + 0x19u) != 0u ? word(rt, vtable + 0x88u) : 0u;
+    const u32 result = call(rt, ctx, 0x088619A8u,
+                            {word(rt, self + 4u), word(rt, vtable + 0x7Cu), word(rt, vtable + 0x80u),
+                             word(rt, vtable + 0x84u), fifth});
+    ctx.gpr[16] = result;
+    call(rt, ctx, 0x08B3457Cu, {member});
+    ctx.gpr[2] = result;
+}
+
 // 0x088EC13C (a0 = this): the first virtual (vtable +0xA4) runs; the member at +0x538 then answers its virtual at +0x44 and,
 // when that is nonzero, the word at +0x56C is cleared and v0 = 5, otherwise the first virtual (vtable +0x10) runs again and
 // v0 = 0.
@@ -443,6 +463,7 @@ NEW14(0x08A60FB0u, func_08A60FB0, Word);
 NEW14(0x08AEEE50u, func_08AEEE50, Word);
 NEW14(0x08B319FCu, func_08B319FC, Word);
 NEW14(0x08C66D44u, func_08C66D44, Word);
+NEW14(0x0885BDA8u, func_0885BDA8, Word);
 NEW14(0x088EC13Cu, func_088EC13C, Word);
 NEW14(0x0897E8DCu, func_0897E8DC, Word);
 NEW14(0x08989824u, func_08989824, Word);

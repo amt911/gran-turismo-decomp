@@ -186,41 +186,6 @@ void func_088DE5F4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, found);
 }
 
-// Restarts race a0: every car with byte +0x2B4 set that 0x088E85E8 accepts gets the race's 64-bit value at +0x90 converted into
-// +0x2D0, then the attached objects are told and bytes +0x21 and +0x1E cleared.
-void func_088DE740(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x088D6FD4u, {self, 0u, 0u, 0xFFFFFFFFu});
-    u32 offset = 0u;
-    for (s32 index = 0; index < signed_of(call(rt, ctx, 0x088D9F80u, {self})); ++index) {
-        const u32 car = offset + word(rt, self + 0xC0u);
-        call(rt, ctx, 0x088DE24Cu, {self, 1u, 0u});
-        const u32 pending = u8_at(rt, car + 0x2B4u);
-        offset += 0x2F8u;
-        if (pending != 0u && call(rt, ctx, 0x088E85E8u, {car}) != 0u) {
-            put(rt, car + 0x2C8u, 1u);
-            const u32 low = word(rt, self + 0x90u);
-            const u32 high = word(rt, self + 0x94u);
-            const u64 time = call_wide(rt, ctx, 0x088D9C24u, {self, 0u, low, high});
-            put(rt, car + 0x2D0u, static_cast<u32>(time));
-            put(rt, car + 0x2D4u, static_cast<u32>(time >> 32));
-            put8(rt, car + 0x2B4u, 0u);
-        }
-        call(rt, ctx, 0x088D9BBCu, {self, 0u, 0u});
-    }
-    give(ctx, 0u);  // the failed `index < count` test
-    const u32 held = word(rt, self + 0x594u);
-    if (held != 0u) call(rt, ctx, 0x088E7690u, {held, 1u, 0u});
-    call(rt, ctx, 0x088DC1B8u, {self, 3u});
-    const u32 view = word(rt, self + 0x148u);
-    call_virtual(rt, ctx, view, 0x6Cu, {view});
-    const u32 board = word(rt, self + 0x14Cu);
-    if (board != 0u) call_virtual(rt, ctx, board, 0x18u, {board});
-    put8(rt, self + 0x21u, 0u);
-    put8(rt, self + 0x1Eu, 0u);
-}
-
 } // namespace st_088DB3CC
 } // namespace gt::game
 
@@ -230,4 +195,3 @@ GT_DECOMP(0x088DC180u, gt::game::st_088DB3CC::func_088DC180, gt::ReturnKind::Wor
 GT_DECOMP(0x088DCF58u, gt::game::st_088DB3CC::func_088DCF58, gt::ReturnKind::Word);
 GT_DECOMP(0x088DD7D8u, gt::game::st_088DB3CC::func_088DD7D8, gt::ReturnKind::Word);
 GT_DECOMP(0x088DE5F4u, gt::game::st_088DB3CC::func_088DE5F4, gt::ReturnKind::Word);
-GT_DECOMP(0x088DE740u, gt::game::st_088DB3CC::func_088DE740, gt::ReturnKind::Word);

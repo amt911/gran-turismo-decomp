@@ -215,6 +215,44 @@ void func_08B644BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
+// func_08979A6C(this): this[0x1AC] = 0 and this[0x198] (byte) = 0 before func_0897999C(this); func_0897851C(this); the object func_08977260(this) answers gets its vtable slot 0x198 with (object); this[0x7C] = this[0x74] and
+// this[0x80] = this[0x78]; under the lock this + 0x20 (func_08B344E0 .. func_08B3457C) func_08BEDD64(this + 0x18) runs and this[0x18] = this[0x1C] = this + 0x18; the tail call is func_08A5BC6C.
+// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
+void func_08979A6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4];
+    const std::uint32_t lock = self + 0x20u, list = self + 0x18u;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        put(rt, self + 0x1ACu, 0u);
+        rt.memory().store8(self + 0x198u, 0u);
+        (void)call_keep(rt, ctx, 0x0897999Cu, {self});
+        ctx.gpr[4] = self;
+        (void)call_keep(rt, ctx, 0x0897851Cu, {self});
+        ctx.gpr[4] = self;
+        const std::uint32_t object = call_keep(rt, ctx, 0x08977260u, {self});
+        const std::uint32_t vtable = word(rt, object);
+        const std::uint32_t function = word(rt, vtable + 0x198u);
+        ctx.gpr[3] = vtable;
+        ctx.gpr[2] = function;
+        ctx.gpr[4] = object;
+        (void)call_keep(rt, ctx, function, {object});
+        ctx.gpr[3] = self + 0x74u;
+        ctx.gpr[2] = word(rt, self + 0x74u);
+        ctx.gpr[5] = word(rt, self + 0x78u);
+        put(rt, self + 0x7Cu, ctx.gpr[2]);
+        put(rt, self + 0x80u, ctx.gpr[5]);
+        ctx.gpr[4] = lock;
+        (void)call_keep(rt, ctx, 0x08B344E0u, {lock});
+        ctx.gpr[4] = list;
+        (void)call_keep(rt, ctx, 0x08BEDD64u, {list});
+        put(rt, self + 0x18u, list);
+        ctx.gpr[4] = lock;
+        put(rt, list + 4u, list);
+        (void)call_keep(rt, ctx, 0x08B3457Cu, {lock});
+    }
+    tail_call(ctx, 0x08A5BC6Cu, {});
+}
+
 // func_08966E24(this, first, second): when func_08966174(this) answers non-zero, the object o = this[0x80] takes the float *first at +0 when it differs from o's (a NaN counts as different) and the float *second at +4 likewise;
 // each store sets bit 2 of this[0xE4]. A null pointer skips its float. v0: 0 when func_08966174 answered 0, else what the last executed load / or left.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08966174 always answers non-zero (the early exit with v0 = 0 is not taken) and both pointers are always non-null (the skips of a null pointer are not taken).
@@ -374,6 +412,30 @@ void func_08B9D834(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store8(self + 8u, 0u);
     (void)call_keep(rt, ctx, 0x08B9D7E0u, {self, element, 0u});
     ctx.gpr[2] = self;
+}
+
+// func_08A81BF4(this, a1): func_08A818A0(holder, this, a1) fills a holder at the frame; when holder[0] is non-zero func_08C29370(this + 0x14, holder) answers a pointer and the result is whether it differs from this + 0x18;
+// func_08A5B9EC(holder) destroys the holder. v0 = the result (0 or 1).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): holder[0] is always non-zero (the answer 0 without the func_08C29370 call is not taken) and the found pointer always differs from this + 0x18 (the answer is always 1).
+void func_08A81BF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[6] = a1;
+    ctx.gpr[4] = frame.at(0u);
+    ctx.gpr[5] = self;
+    (void)call_keep(rt, ctx, 0x08A818A0u, {frame.at(0u), self, a1});
+    std::uint32_t result = 0u;
+    ctx.gpr[4] = self + 0x14u;
+    ctx.gpr[2] = word(rt, frame.at(0u));
+    ctx.gpr[5] = frame.at(0u);
+    if (ctx.gpr[2] != 0u) {
+        const std::uint32_t found = call_keep(rt, ctx, 0x08C29370u, {self + 0x14u, frame.at(0u)});
+        ctx.gpr[3] = (self + 0x18u) ^ found;
+        result = ctx.gpr[3] != 0u ? 1u : 0u;
+    }
+    ctx.gpr[4] = frame.at(0u);
+    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    ctx.gpr[2] = result;
 }
 
 // func_088AA698(this): func_0896275C(this[0]) and then the tail call func_0896275C(this[0] + 0x10).
@@ -683,6 +745,52 @@ void func_0886978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3457Cu, {self});
 }
 
+// func_0880BB94(this, p, q, f12): under the lock this (func_08B344E0 .. the tail call func_08B3457C(this)): func_08869B28(this + 0x30, *p, *q) with f12 passed on.
+// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
+void func_0880BB94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], p = ctx.gpr[5], q = ctx.gpr[6];
+    const float angle = ctx.fpr[12];
+    {
+        GuestFrame frame(ctx, 0x20u);
+        (void)call_keep(rt, ctx, 0x08B344E0u, {self});
+        ctx.fpr[12] = angle;
+        ctx.gpr[5] = word(rt, p);
+        ctx.gpr[6] = word(rt, q);
+        ctx.gpr[4] = self + 0x30u;
+        (void)call_keep(rt, ctx, 0x08869B28u, {self + 0x30u, ctx.gpr[5], ctx.gpr[6]}, {angle});
+        ctx.gpr[4] = self;
+    }
+    tail_call(ctx, 0x08B3457Cu, {self});
+}
+
+// func_0880BA98(this, a1): under the lock this (func_08B344E0 .. the tail call func_08B3457C(this)): func_0886978C(this + 0x30, a1).
+// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
+void func_0880BA98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
+    {
+        GuestFrame frame(ctx, 0x10u);
+        (void)call_keep(rt, ctx, 0x08B344E0u, {self});
+        ctx.gpr[4] = self + 0x30u;
+        ctx.gpr[5] = a1;
+        (void)call_keep(rt, ctx, 0x0886978Cu, {self + 0x30u, a1});
+        ctx.gpr[4] = self;
+    }
+    tail_call(ctx, 0x08B3457Cu, {self});
+}
+
+// func_0880B5E8(this, a1): func_0886923C(this + 0x30, this + 0x28), func_088692E8(this + 0x30) and this[0x80] (word +0x200) = a1. v0 is func_088692E8's.
+// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
+void func_0880B5E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[4] = self + 0x30u;
+    ctx.gpr[5] = self + 0x28u;
+    (void)call_keep(rt, ctx, 0x0886923Cu, {self + 0x30u, self + 0x28u});
+    ctx.gpr[4] = self + 0x30u;
+    (void)call_keep(rt, ctx, 0x088692E8u, {self + 0x30u});
+    put(rt, self + 0x200u, a1);
+}
+
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -700,6 +808,7 @@ HOT84(0x08BE4120u, func_08BE4120, Word);
 HOT84(0x08B644BCu, func_08B644BC, Word);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);
+HOT84(0x08979A6Cu, func_08979A6C, Word);
 HOT84(0x08966E24u, func_08966E24, Word);
 HOT84(0x08BF8A7Cu, func_08BF8A7C, Word);
 // Not registered (compared only on its empty-range early exit): HOT84(0x08BDD7D8u, func_08BDD7D8, Word);
@@ -708,6 +817,7 @@ HOT84(0x08C46508u, func_08C46508, Word);
 HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
 HOT84(0x08B9D834u, func_08B9D834, Word);
+HOT84(0x08A81BF4u, func_08A81BF4, Word);
 HOT84N(0x088AA698u, func_088AA698, Word);
 HOT84(0x088A3750u, func_088A3750, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
@@ -727,3 +837,6 @@ HOT84N(0x0886E008u, func_0886E008, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0886C31Cu, func_0886C31C, Word);
 HOT84N(0x08869B28u, func_08869B28, Word);
 HOT84N(0x0886978Cu, func_0886978C, Word);
+HOT84(0x0880BB94u, func_0880BB94, Word);
+HOT84(0x0880BA98u, func_0880BA98, Word);
+HOT84(0x0880B5E8u, func_0880B5E8, Word);

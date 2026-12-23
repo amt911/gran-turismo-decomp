@@ -1493,6 +1493,49 @@ void func_08B2BDB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (prev == 0u) put(rt, owner + 0x38u, next);
     else put(rt, prev + 4u, next);
 }
+// 0x08B40FD4 (a0 = an object): 0x4E9C is passed to the virtual slot +0x54 of the pointer at the object's +0xB0 (its class's method).
+// When that returns a non-negative value, the object's +0xB0 pointer gets 0x08B47AB8 on a stack record (its word +0x14 = 5), 0x08B47BC0 and
+// 0x08B47BB4 on the record, then its virtual slot +0x58 with 0x4E9B, and 0x08B47ACC on the record. v0 is 1 when the slot +0x58 call's result is not zero.
+void func_08B40FD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x540u);
+    SavedRegisters saved(rt, ctx, frame, {{16u, 0x530u}, {17u, 0x534u}, {18u, 0x538u}});
+    const u32 owner = word(rt, object + 0xB0u);
+    ctx.gpr[4] = owner;
+    ctx.gpr[5] = 0x4E9Cu;
+    ctx.gpr[6] = 0u;
+    ctx.gpr[7] = 0u;
+    ctx.gpr[3] = word(rt, owner);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
+    call_here(rt, ctx, ctx.gpr[2]);
+    u32 answer = 0u;
+    ctx.gpr[4] = frame.at(0u);
+    if (static_cast<s32>(ctx.gpr[2]) >= 0) {
+        call_here(rt, ctx, 0x08B47AB8u);
+        const u32 target_owner = word(rt, object + 0xB0u);
+        put(rt, frame.at(0x14u), 5u);
+        ctx.gpr[2] = word(rt, target_owner);
+        ctx.gpr[5] = 0u;
+        ctx.gpr[4] = frame.at(0u);
+        const u32 method = word(rt, ctx.gpr[2] + 0x58u);
+        call_here(rt, ctx, 0x08B47BC0u);
+        const u32 range = ctx.gpr[2];
+        ctx.gpr[4] = frame.at(0u);
+        call_here(rt, ctx, 0x08B47BB4u);
+        const u32 pair = ctx.gpr[2];
+        ctx.gpr[4] = target_owner;
+        ctx.gpr[5] = range;
+        ctx.gpr[6] = pair;
+        ctx.gpr[7] = 0x4E9Bu;
+        call_here(rt, ctx, method);
+        const u32 accepted = ctx.gpr[2];  // taken in the delay slot of the next call
+        ctx.gpr[4] = frame.at(0u);
+        call_here(rt, ctx, 0x08B47ACCu);
+        answer = accepted != 0u ? 1u : 0u;
+    }
+    ctx.gpr[2] = answer;
+}
+
 // 0x08B471FC (a0 = an object, a1 = a pointer to a pointer, a2 = a flag byte): 0x08B3FA98 on a record in the frame, then 0x08B3F8A0 for
 // the object's +0x8D value; 0x08C7AE50 takes the record and both results. When that is not negative and the flag is zero, the object's
 // vtable slot +0xB0 is called on the object (a1 = the record, a2 = the value, a3 = the frame word +4). v0 is 0x08C7AE50's result.
@@ -1665,6 +1708,7 @@ HOT209(0x08B0F840u, func_08B0F840, Word);
 HOT209(0x08B272D4u, func_08B272D4, Word);
 HOT209(0x08B2BDB8u, func_08B2BDB8, Word);
 // HOT209(0x08B471FCu, func_08B471FC, Word);  // no comparable synthetic case yet
+HOT209(0x08B40FD4u, func_08B40FD4, Word);
 HOT209(0x08B61010u, func_08B61010, Word);
 HOT209(0x08BE3BD0u, func_08BE3BD0, Word);
 // HOT209(0x08C20F98u, func_08C20F98, Word);  // no comparable synthetic case yet

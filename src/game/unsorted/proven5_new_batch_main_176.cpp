@@ -122,6 +122,28 @@ void func_08C4B7A0(Runtime &rt, AllegrexContext &ctx) { drain_container(rt, ctx,
 // object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
 // (first, second) through 0x08813284, and the record is released (0x08A5B9EC(sp)). v0 is that release's result.
 
+// 0x0885D010 (a0 = this): the member at +8 is locked (0x08B344E0); the byte at vtable +0x17 picks 0x0885BF5C(this) or
+// 0x0885CF00(this), the member is released (0x08B3457C) and the pick's result is v0.
+void func_0885D010(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx, 3u);  // s0, s1
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[17] = self + 8u;
+    ctx.gpr[16] = self;
+    call(rt, ctx, 0x08B344E0u, {self + 8u});
+    const u32 vtable = word(rt, self);
+    ctx.gpr[3] = vtable;
+    u32 result;
+    if (rt.memory().load8(vtable + 0x17u) != 0u) {
+        result = call(rt, ctx, 0x0885BF5Cu, {self});
+    } else {
+        result = call(rt, ctx, 0x0885CF00u, {self});
+    }
+    ctx.gpr[16] = result;
+    call(rt, ctx, 0x08B3457Cu, {self + 8u});
+    ctx.gpr[2] = result;
+}
+
 // 0x089B17B8 (a0 = this): 0x089B17AC(this) then five members are reset (0x089B0044, 0x089AB008, 0x089B05F8,
 // 0x089B08E4, 0x089AFF3C), each with a zero argument, and 0x089B0284(this, 0) finishes as the tail call.
 void func_089B17B8(Runtime &rt, AllegrexContext &ctx) {
@@ -212,6 +234,7 @@ void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p5::name, gt::ReturnKind::kind)
+NEW176(0x0885D010u, func_0885D010, Word);
 NEW176(0x0892EE54u, func_0892EE54, Word);
 NEW176(0x089B17B8u, func_089B17B8, Word);
 NEW176(0x08B58E84u, func_08B58E84, Word);

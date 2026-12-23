@@ -314,70 +314,6 @@ void func_08869254(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target, {last, 0u});
 }
 
-// Per-frame update of a menu object (argument 0, float argument = time step): updates its parts and the child at +0x1BC
-// (virtuals +0x30, +0x20, and +0x14 under the heap lock), then goes on to 0x088B0520(self+0x28).
-void func_08869444(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const float step = float_argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 name = self + 0x1A0u;
-        call(rt, ctx, 0x08AF2640u, {name});
-        put(rt, self + 0xC4u, name);
-        call(rt, ctx, 0x0886A280u, {self + 0x1B0u}, {step});
-        call(rt, ctx, 0x0887AC3Cu, {self + 0x74u, 0u}, {step});
-        call(rt, ctx, 0x08B046B8u, {self + 0x80u}, {step});
-        u32 child = word(rt, self + 0x1BCu);
-        call_virtual(rt, ctx, child, 0x30u, {child, 0u});
-        child = word(rt, self + 0x1BCu);
-        call_virtual(rt, ctx, child, 0x20u, {child}, {step});
-        call(rt, ctx, guest::heap_lock, {self});
-        child = word(rt, self + 0x1BCu);
-        call_virtual(rt, ctx, child, 0x14u, {child});
-        call(rt, ctx, guest::heap_unlock, {self});
-        child = word(rt, self + 0x1BCu);
-        call_virtual(rt, ctx, child, 0x30u, {child, 0u});
-    }
-    tail_call(ctx, 0x088B0520u, {self + 0x28u});
-}
-
-// Builds a 0x34-byte description from 0x08AFAA04(self), hands a copy of it to the part at self+0x90 and calls the
-// virtuals of the two objects in its first two words.
-void func_0886968C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 source = call(rt, ctx, 0x08AFAA04u, {self});
-    const u32 built = frame.at(0x40u);
-    const u32 copy = frame.at(0u);
-    call(rt, ctx, 0x08AF4DF4u, {built, source, 0u});
-    for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
-        const u32 word_0 = word(rt, built + offset);
-        const u32 word_1 = word(rt, built + offset + 4u);
-        const u32 word_2 = word(rt, built + offset + 8u);
-        const u32 word_3 = word(rt, built + offset + 0xCu);
-        put(rt, copy + offset, word_0);
-        put(rt, copy + offset + 4u, word_1);
-        put(rt, copy + offset + 8u, word_2);
-        put(rt, copy + offset + 0xCu, word_3);
-    }
-    const u32 last = word(rt, built + 0x30u);
-    const u32 part = self + 0x90u;
-    put(rt, copy + 0x30u, last);
-    give(ctx, last);
-    call(rt, ctx, 0x0890B4FCu, {part});
-    put(rt, part + 0xE0u, 0u);
-    call(rt, ctx, 0x08869514u, {self});
-    const u32 skip = u8_at(rt, self + 0x1C4u);
-    give(ctx, skip);
-    if (skip == 0u) call(rt, ctx, 0x08AF12D0u, {word(rt, part + 0x20u), 0u, 1u, 1u});
-    call(rt, ctx, 0x0890B92Cu, {part, copy, 0u, 0u});
-    const u32 first = word(rt, copy);
-    call_virtual(rt, ctx, first, 0x18u, {first});
-    const u32 second = word(rt, copy + 4u);
-    if (second != 0u) call_virtual(rt, ctx, second, 0x1Cu, {second});
-    call(rt, ctx, 0x0886B600u, {second});
-}
-
 // Under the heap lock of `self`, looks up (argument 1, argument 2) in the list at self+0x1B0 and passes the float
 // argument to 0x0887051C of the object behind member 4 of the entry.
 void func_08869BB4(Runtime &rt, AllegrexContext &ctx) {
@@ -409,6 +345,4 @@ GT_DECOMP(0x08866B40u, gt::game::st_08862A90::func_08866B40, gt::ReturnKind::Wor
 GT_DECOMP(0x08866CD0u, gt::game::st_08862A90::func_08866CD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08867150u, gt::game::st_08862A90::func_08867150, gt::ReturnKind::Word);
 GT_DECOMP(0x08869254u, gt::game::st_08862A90::func_08869254, gt::ReturnKind::Word);
-GT_DECOMP(0x08869444u, gt::game::st_08862A90::func_08869444, gt::ReturnKind::Word);
-GT_DECOMP(0x0886968Cu, gt::game::st_08862A90::func_0886968C, gt::ReturnKind::Word);
 GT_DECOMP(0x08869BB4u, gt::game::st_08862A90::func_08869BB4, gt::ReturnKind::Word);

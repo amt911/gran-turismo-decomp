@@ -108,11 +108,6 @@ void func_08BFDD50(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
-void func_08BFF240(Runtime &rt, AllegrexContext &ctx) {
-    call_chain_152(rt, ctx);
-}
-
-// Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
 void func_08BFF454(Runtime &rt, AllegrexContext &ctx) {
     call_chain_152(rt, ctx);
 }
@@ -207,7 +202,6 @@ void func_08C05C88(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08BFC3C0u, gt::game::st_08BFC3C0::func_08BFC3C0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFDB48u, gt::game::st_08BFC3C0::func_08BFDB48, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFDD50u, gt::game::st_08BFC3C0::func_08BFDD50, gt::ReturnKind::Word);
-GT_DECOMP(0x08BFF240u, gt::game::st_08BFC3C0::func_08BFF240, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFF454u, gt::game::st_08BFC3C0::func_08BFF454, gt::ReturnKind::Word);
 GT_DECOMP(0x08C00420u, gt::game::st_08BFC3C0::func_08C00420, gt::ReturnKind::Word);
 GT_DECOMP(0x08C01800u, gt::game::st_08BFC3C0::func_08C01800, gt::ReturnKind::DoubleWord);

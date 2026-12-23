@@ -753,6 +753,32 @@ void func_088D88A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
+// func_08B8A9E0(begin, end): for each 24-byte record from begin to end: func_08B8A644(record[8], record[0xC], &frame) runs, then the buffer record[8] (when it is not null) is freed by func_08A5BC54(record[8], size
+// rounded down to an even number, 4), size being record[0x10] - record[8]. v0 = the last call's.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a record whose buffer (record[8]) is null (the `beqz v0` back to 08B8A9FC without the free call).
+void func_08B8A9E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    std::uint32_t record = ctx.gpr[4];
+    const std::uint32_t end = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x20u);
+    while (record != end) {
+        const std::uint32_t buffer = word(rt, record + 8u), second = word(rt, record + 0xCu);
+        ctx.gpr[4] = buffer;
+        ctx.gpr[5] = second;
+        ctx.gpr[6] = frame.at(0u);
+        (void)call_keep(rt, ctx, 0x08B8A644u, {buffer, second, frame.at(0u)});
+        const std::uint32_t again = word(rt, record + 8u);
+        std::uint32_t size = word(rt, record + 0x10u);
+        record += 0x18u;
+        ctx.gpr[6] = 4u;
+        size = static_cast<std::uint32_t>(signed_of(size - again) >> 1);
+        ctx.gpr[4] = again;
+        ctx.gpr[2] = again;
+        ctx.gpr[5] = size << 1;
+        if (again == 0u) continue;
+        (void)call_keep(rt, ctx, 0x08A5BC54u, {again, size << 1, 4u});
+    }
+}
+
 // func_08C203C8(this, a1, a2): three temporaries on the stack: func_08A76ABC(tmp0, a2), func_08BF7C60(tmp1, tmp0), func_08A758BC(tmp2, a1, this, tmp1), func_08A7C5C8(this, tmp2), and the destructors
 // func_08A5B9EC(tmp2), func_08A5B9EC(tmp1), func_08A5B9EC(tmp0). v0 = the last call's.
 // Branches the routes do not take: none (a straight line).
@@ -946,6 +972,7 @@ HOT85(0x088A6494u, func_088A6494, Word);
 HOT85(0x088D88A8u, func_088D88A8, Word);
 // Not registered: every compared call had an empty list (the loop that tests, unlinks and frees nodes never ran).
 // HOT85(0x08BEE82Cu, func_08BEE82C, Word);
+HOT85(0x08B8A9E0u, func_08B8A9E0, Word);
 HOT85(0x08C203C8u, func_08C203C8, Word);
 HOT85(0x08B7DCA4u, func_08B7DCA4, Word);
 // Not registered: its one call per route is not comparable (import stub 0x08C7A900, ModuleMgrForUser).

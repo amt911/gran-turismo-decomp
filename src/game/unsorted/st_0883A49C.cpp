@@ -189,21 +189,6 @@ void func_08858830(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08858784u, {out, source});
 }
 
-// Locks the member at self+8 (guest::heap_lock), calls 0x088619A8(word(self+4), vtable+0x7C, +0x80, +0x84, and the word at
-// vtable+0x88 when the byte at vtable+0x19 is set, else 0), unlocks the member and returns that call's result.
-void func_0885BDA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 member = self + 8u;
-    call(rt, ctx, guest::heap_lock, {member});
-    const u32 vtable = word(rt, self);
-    const u32 fifth = u8_at(rt, vtable + 0x19u) != 0u ? word(rt, vtable + 0x88u) : 0u;
-    const u32 result = call(rt, ctx, 0x088619A8u, {word(rt, self + 4u), word(rt, vtable + 0x7Cu), word(rt, vtable + 0x80u),
-                                                     word(rt, vtable + 0x84u), fifth});
-    call(rt, ctx, guest::heap_unlock, {member});
-    give(ctx, result);
-}
-
 } // namespace st_0883A49C
 } // namespace gt::game
 
@@ -217,4 +202,3 @@ GT_DECOMP(0x0884C5F4u, gt::game::st_0883A49C::func_0884C5F4, gt::ReturnKind::Wor
 GT_DECOMP(0x0884CB98u, gt::game::st_0883A49C::func_0884CB98, gt::ReturnKind::Word);
 GT_DECOMP(0x0884D550u, gt::game::st_0883A49C::func_0884D550, gt::ReturnKind::Word);
 GT_DECOMP(0x08858830u, gt::game::st_0883A49C::func_08858830, gt::ReturnKind::Void);
-GT_DECOMP(0x0885BDA8u, gt::game::st_0883A49C::func_0885BDA8, gt::ReturnKind::Word);

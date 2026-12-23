@@ -46,7 +46,36 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments);
 }
+inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
+                             std::initializer_list<float> float_arguments) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    unsigned freg = 12u;
+    for (const float argument : float_arguments) {
+        if (freg <= 15u) ctx.fpr[freg++] = argument;
+    }
+    return call_keep(rt, ctx, address, arguments, float_arguments);
+}
+// `jalr` through the object's vtable: v1 = the table, v0 = the slot, then the call.
+inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
+    const u32 table = word(rt, object);
+    const u32 function = word(rt, table + offset);
+    ctx.gpr[3] = table;
+    ctx.gpr[2] = function;
+    return call_keep(rt, ctx, function, arguments);
+}
+inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
+inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
+inline u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
+inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
+// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
+inline u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
+    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
+    return (target & ~mask) | ((value << pos) & mask);
+}
 
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back. f20-f31 are callee-saved too; the versions that touch them use SavedFpr.
@@ -164,6 +193,30 @@ void func_08C7A730(Runtime &rt, AllegrexContext &ctx) {
 // 0x0886DF90 (a0 = this, a1 = a value): 0x0886A9A0(this, 6) gates a preparatory 0x0886AAA4(this, *(this + 0x70) + 0x28);
 // then 0x08874BE0(*(this + 0x70) + 0x28, value) answers 1, or answers 0 after 0x0886AA0C(this, 6). v0 = that 1 or 0.
 
+// 0x08882928 (a0 = object): stores vtable 0x08CC1460, 0x08882854(*(object + 0xC), *(object + 8)) prepares the member
+// at +0xC, the helper at +0x10 is released through its first virtual (0x08A5BA08-like arguments: its table and
+// *(object + 0xC)) and both words cleared, vtable 0x08CBF428 is stored and 0x08B64654(object) finishes.
+void func_08882928(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = self + 0xCu;
+    put(rt, self, 0x08CC1460u);  // the jal's delay slot
+    ctx.gpr[2] = 0x08CC1460u;
+    call_set(rt, ctx, 0x08882854u, {word(rt, self + 0xCu), word(rt, self + 8u)});
+    const u32 helper = word(rt, self + 0x10u);
+    if (helper != 0u) {
+        ctx.gpr[3] = word(rt, helper);
+        call_keep(rt, ctx, word(rt, word(rt, helper)), {helper, word(rt, self + 0xCu)});
+        put(rt, self + 0x10u, 0u);
+        put(rt, self + 0xCu, 0u);
+    }
+    put(rt, self, 0x08CBF428u);
+    ctx.gpr[2] = 0x08CBF428u;
+    tail_call(ctx, 0x08B64654u, {self});
+}
+
 // 0x0889844C (a0 = object): stores vtable 0x08CC20A8, releases the helpers at +0x38 and +0x30 through slot 4 of their
 // tables (their word +4) and clears the slots, 0x088F897C(object) runs and 0x08B64654(object) finishes.
 
@@ -222,33 +275,30 @@ void func_08C7A730(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08A989B4: the same body as 0x08A9893C.
 
+// 0x08A9BED4 (a0 = this, a1 / a2 = two values): under the lock at this + 0x4C, the object at *(this + 0x38)
+// (reported when null through 0x08A5BB7C(0x08CB2570)) runs 0x08A7CBA8(object, a1, a2); v0 = the unlock's answer.
+void func_08A9BED4(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 second = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    const u32 lock = self + 0x4Cu;
+    ctx.gpr[17] = lock;
+    ctx.gpr[16] = self;
+    ctx.gpr[19] = second;
+    ctx.gpr[18] = first;
+    call_set(rt, ctx, 0x08B344E0u, {lock});
+    const u32 object = word(rt, self + 0x38u);
+    ctx.gpr[16] = object;
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
+    call_set(rt, ctx, 0x08A7CBA8u, {object, first, second});
+    tail_call(ctx, 0x08B3457Cu, {lock});
+}
+
 // 0x08AC2BD8: the three registered static teardown slots (0x08CFFCA8, 0x08CFFCA4, 0x08CFFCA0). The first one's
 // function pointer (with its word +4 in a0) runs; when the second is set 0x08AC2BAC(second) finishes; otherwise the
 // third object's slot +0x58 finishes (with the object in a0).
-
-// 0x08882928 (a0 = object): stores vtable 0x08CC1460, 0x08882854(*(object + 0xC), *(object + 8)) prepares the member
-// at +0xC, the helper at +0x10 is released through its first virtual (0x08A5BA08-like arguments: its table and
-// *(object + 0xC)) and both words cleared, vtable 0x08CBF428 is stored and 0x08B64654(object) finishes.
-void func_08882928(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0xCu;
-    put(rt, self, 0x08CC1460u);  // the jal's delay slot
-    ctx.gpr[2] = 0x08CC1460u;
-    call_set(rt, ctx, 0x08882854u, {word(rt, self + 0xCu), word(rt, self + 8u)});
-    const u32 helper = word(rt, self + 0x10u);
-    if (helper != 0u) {
-        ctx.gpr[3] = word(rt, helper);
-        call_keep(rt, ctx, word(rt, word(rt, helper)), {helper, word(rt, self + 0xCu)});
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0xCu, 0u);
-    }
-    put(rt, self, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-    tail_call(ctx, 0x08B64654u, {self});
-}
 
 // 0x08AC7F94 (a0 = this): under the lock at this + 8 (0x08B34888 / 0x08B34B24), the byte at +0x566 becomes 1 and a
 // one-time record is built through 0x08B2E314(6, 1), 0x08B2E134(answer) and 0x08AC79B0(&block, answer) with the block
@@ -375,6 +425,33 @@ void func_08AC7F94(Runtime &rt, AllegrexContext &ctx) {
 // halvings goes to 0x08C3EEE0(begin, end, twice), which 0x08C3E9B0(begin, end, twice) finishes. An empty range
 // returns at once.
 
+// 0x08B0A13C (a0 = object): under the lock at +0x48, packs the bytes of the 16-slot ring at object + 8 from the
+// index at +4 up to the one at +0 into a word (byte n << 8 * n), unlocks and returns it.
+void func_08B0A13C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x10u);
+    const u32 lock = self + 0x48u;
+    ctx.gpr[18] = lock;
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = 0u;
+    call_set(rt, ctx, 0x08B344E0u, {lock});
+    u32 index = word(rt, self + 4u);
+    const u32 end = word(rt, self);
+    u32 result = 0u;
+    if (index != end) {
+        for (;;) {
+            const u32 next = (index + 1u) & 0xFu;
+            result = (result << 8u) | byte_u(rt, self + index * 4u + 8u);
+            ctx.gpr[17] = result;
+            if (next == end) break;
+            index = next;
+        }
+    }
+    call_keep(rt, ctx, 0x08B3457Cu, {lock});
+    ctx.gpr[2] = result;
+}
+
 // 0x08B10B38 (a0 = this, a1 = other): locks this + 0x14 and other + 4 (0x08B34888), 0x08B1FCD4(this + 0x4C,
 // other + 0x3C) moves the pair, other + 0xA4 is cleared, the second lock is released (0x08B34B24), 0x08B10A7C(this,
 // other) runs and 0x08B34B24(this + 0x14) finishes.
@@ -415,7 +492,9 @@ void func_08AC7F94(Runtime &rt, AllegrexContext &ctx) {
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p8::name, gt::ReturnKind::kind)
 NEW16(0x08C7A730u, func_08C7A730, Word);
 NEW16(0x08882928u, func_08882928, Word);
+NEW16(0x08A9BED4u, func_08A9BED4, Word);
 NEW16(0x08AC7F94u, func_08AC7F94, Word);
+NEW16(0x08B0A13Cu, func_08B0A13C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

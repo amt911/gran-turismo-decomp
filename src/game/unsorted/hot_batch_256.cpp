@@ -96,6 +96,12 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
+// 0x0889B394 (a0 = the object, a1 = its owner): four slots of 0xD4 bytes from +0x78 get -1 at +0xCC and zero at +0xD0 / +0xD1, then
+// 0x0889B1FC(object, owner) runs. Four times over: 0x08B569A0, 0x0889AB88(owner, index, the owner's word +0x58 -> +0x10) and
+// 0x08899D84(owner, index), an odd index sets f12 = 180 and calls 0x08B5606C, 0x08B567F4(slot + 0x14) runs, a byte at slot +0xDA sets
+// f12 = f13 = 1 and f14 = -1 and calls 0x08B562E0, and 0x08B567F4(slot + 0x54) then 0x08B56940 close the slot.
+void func_0889B394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); auto &F = ctx.fpr; put(rt, frame.at(0u), G[16]); G[16] = G[4]; G[3] = 0u; put(rt, frame.at(8u), G[18]); G[4] = 4u; G[18] = G[5]; put(rt, frame.at(0x14u), G[31]); G[5] = 0xFFFFFFFFu; G[2] = G[16] + 0x78u; put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(4u), G[17]); do { G[3] += 1u; put(rt, G[2] + 0xCCu, G[5]); store8(G[2] + 0xD0u, 0u); store8(G[2] + 0xD1u, 0u); G[2] += 0xD4u; } while (G[3] != G[4]); G[4] = G[16]; G[5] = G[18]; call_here(rt, ctx, 0x0889B1FCu); G[2] = word(rt, G[16] + 0x58u); G[20] = 0u; if (G[2] != 0u) G[20] = word(rt, G[2] + 0x10u); G[16] += 0x70u; G[17] = 0u; G[19] = 4u; do { call_here(rt, ctx, 0x08B569A0u); G[5] = G[17]; G[4] = G[18]; G[6] = G[20]; call_here(rt, ctx, 0x0889AB88u); G[5] = G[17]; G[4] = G[18]; call_here(rt, ctx, 0x08899D84u); G[2] = G[17] & 1u; G[1] = 0x43340000u; F[12] = std::bit_cast<float>(G[1]); G[17] += 1u; if (G[2] != 0u) call_here(rt, ctx, 0x08B5606Cu); G[4] = G[16] + 0x14u; call_here(rt, ctx, 0x08B567F4u); G[2] = load8(G[16] + 0xDAu); G[1] = 0x3F800000u; F[12] = std::bit_cast<float>(G[1]); G[1] = 0xBF800000u; F[14] = std::bit_cast<float>(G[1]); F[13] = F[12]; if (G[2] != 0u) call_here(rt, ctx, 0x08B562E0u); G[4] = G[16] + 0x54u; call_here(rt, ctx, 0x08B567F4u); G[16] += 0xD4u; call_here(rt, ctx, 0x08B56940u); } while (G[17] != G[19]); G[31] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
+
 // 0x088F3140 (a0 = the object, a1 = a source of three floats): 0x088F3084(object) runs first, and the block at object + 4, (source's word +0xC) << 6 bytes on,
 // gives f12 = its float at +0x14 and a scale at +8. 0x08B580F0(sp, sp + 4) then splits into two values (low at sp, high at sp + 4): their sum and difference
 // times the scale, against the source's x, y and z, fill a 3x4 matrix on the frame at +8 — rows (difference + x, sum + y, z, x - sum), (difference + y, z,
@@ -398,6 +404,7 @@ void func_08918D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT256(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_256::name, gt::ReturnKind::kind)
+HOT256(0x0889B394u, func_0889B394, Word);
 HOT256(0x088F3140u, func_088F3140, Word);
 HOT256(0x08909B60u, func_08909B60, Word);
 // HOT256(0x08938CB4u, func_08938CB4, Word);  // no comparable synthetic case yet

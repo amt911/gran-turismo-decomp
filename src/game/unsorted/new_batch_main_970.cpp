@@ -61,6 +61,15 @@ u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return call_virtual_result(rt, ctx, target, arguments, {}).v0;
 }
 
+// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
+s32 trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<s32>(value);
+}
+
+void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
+void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
 u8 byte_at(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
 
 // s0-s7 and fp are callee-saved: set where the original sets them (a callee may read them), put back at the end.
@@ -196,6 +205,58 @@ void func_08C27F70(Runtime &rt, AllegrexContext &ctx) {
 // present, 0x088DC1B8(this, 3), the virtual +0x6C of word(this + 0x148) and the virtual +0x18 of word(this + 0x14C) when
 // present finish, then the bytes this + 0x21 and this + 0x1E are cleared. v0 is the last virtual call's answer.
 
+// 0x088EAC34 (a0 = this, a1 = a flag byte): the virtual +0x9C of word(this + 0x538) decides whether to go on. The
+// 0x234-byte block at sp is cleared (0x08B36018), 0x08B08A88 / 0x08B089F8 (its answer is the byte at sp + 4) /
+// 0x08B7C830 / 0x088D4808 (a0 = sp + 5, as 0x08B7C830 left it) fill the head of it, 0x08B08AC0 and 0x08B79A88 fill the
+// 0x20-byte block at sp + 0x25 with it, and 0x08B08A70's answer goes to sp + 0x22C. sp + 0x228 is 0x088D4808's answer (the
+// value the virtual's t0 gets too) and sp + 0x230 this. Then the virtual +0x28 of the manager's vtable runs with
+// (manager, sp, word(this + 0xA8), 0x08B08AC0 answer, 0x088D4808 answer, flag); when it answers nonzero the words at
+// this + 0x560..0x574 are cleared. v0 = 1 or 0.
+void func_088EAC34(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x260u);
+    const u32 self = ctx.gpr[4];
+    const u32 flag = ctx.gpr[5] & 0xFFu;  // s5
+    ctx.gpr[20] = self;                   // s4
+    const u32 manager = word(rt, self + 0x538u);
+    const u32 accepted = call_virtual(rt, ctx, word(rt, word(rt, manager) + 0x9Cu), {manager});
+    ctx.gpr[21] = flag;
+    u32 result = 0u;
+    if (accepted != 0u) {
+        call_set(rt, ctx, 0x08B36018u, {frame.at(0u), 0u, 0x234u});
+        const u32 item = call_set(rt, ctx, 0x08B08A88u, {word(rt, self + 0xA8u)});
+        const u32 head = call_set(rt, ctx, 0x08B089F8u, {word(rt, self + 0xA8u)});
+        put(rt, frame.at(0u), item);
+        put8(rt, frame.at(4u), head);
+        call_set(rt, ctx, 0x08B7C830u, {frame.at(5u), 0x08C89F2Cu, 0x20u});
+        const u32 ready = call_set(rt, ctx, 0x088D4808u, {frame.at(5u), 0x08C89F2Cu, 0x20u});
+        const u32 described = call_set(rt, ctx, 0x08B08AC0u, {word(rt, self + 0xA8u)});
+        ctx.gpr[18] = described;  // s2
+        call_set(rt, ctx, 0x08B79A88u, {frame.at(0x25u), described, ready});
+        put(rt, frame.at(0x228u), ready);  // the delay slot of the next call
+        const u32 kind = call_set(rt, ctx, 0x08B08A70u, {word(rt, self + 0xA8u)});
+        const u32 table = word(rt, self + 0x538u);
+        ctx.gpr[17] = table;      // s1
+        ctx.gpr[16] = word(rt, self + 0xA8u);  // s0
+        put16(rt, frame.at(0x22Cu), kind);
+        put(rt, frame.at(0x230u), self);
+        const u32 handler = word(rt, word(rt, table) + 0x28u);
+        ctx.gpr[19] = handler;  // s3
+        const u32 owner = call_set(rt, ctx, 0x08B08AC0u, {ctx.gpr[16]});
+        const u32 ok = call_virtual(rt, ctx, handler,
+                                    {table, frame.at(0u), ctx.gpr[16], owner, ready, flag});
+        if (ok != 0u) {
+            put(rt, self + 0x574u, 0u);
+            put(rt, self + 0x560u, 0u);
+            put(rt, self + 0x564u, 0u);
+            put(rt, self + 0x568u, 0u);
+            put(rt, self + 0x570u, 0u);
+            result = 1u;
+        }
+    }
+    ctx.gpr[2] = result;
+}
+
 // 0x08978248 (a0 = a scratch record, a1 = a scene, a2 = a count, a3 = a four-pointer block, f12 = a value): when a2 is
 // below 4 only the release of the record at sp runs. Otherwise the four pointers at a3.. are each checked
 // (0x08A5BB7C(0x08CA2F94) for the scene, 0x08CA2F84 for a pointer) and their virtual +0x54 read into f22, f21, f20 and
@@ -309,4 +370,5 @@ void func_08BD5108(Runtime &rt, AllegrexContext &ctx) {
 
 NEW970(0x08C2605Cu, func_08C2605C, Word);
 NEW970(0x08C27F70u, func_08C27F70, Word);
+NEW970(0x088EAC34u, func_088EAC34, Word);
 NEW970(0x08BD5108u, func_08BD5108, Word);

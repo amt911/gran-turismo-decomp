@@ -190,22 +190,6 @@ void func_08A818A0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// Calls 0x08A818A0(holder, self, arg1) into a frame holder; when the holder is non-empty, asks 0x08C29370(self+0x14,
-// holder) for a pointer and returns whether it differs from self+0x18 (0 when the holder is empty). Releases the holder.
-void func_08A81BF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 arg1 = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A818A0u, {frame.at(0u), self, arg1});
-    u32 result = 0u;
-    if (word(rt, frame.at(0u)) != 0u) {
-        const u32 found = call(rt, ctx, 0x08C29370u, {self + 0x14u, frame.at(0u)});
-        result = found != self + 0x18u ? 1u : 0u;
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    give(ctx, result);
-}
-
 } // namespace st_08A781D4
 } // namespace gt::game
 
@@ -216,4 +200,3 @@ GT_DECOMP(0x08A7E6E0u, gt::game::st_08A781D4::func_08A7E6E0, gt::ReturnKind::Wor
 GT_DECOMP(0x08A80840u, gt::game::st_08A781D4::func_08A80840, gt::ReturnKind::Word);
 GT_DECOMP(0x08A81288u, gt::game::st_08A781D4::func_08A81288, gt::ReturnKind::Word);
 GT_DECOMP(0x08A818A0u, gt::game::st_08A781D4::func_08A818A0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A81BF4u, gt::game::st_08A781D4::func_08A81BF4, gt::ReturnKind::Word);

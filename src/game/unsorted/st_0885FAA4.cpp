@@ -99,25 +99,6 @@ void func_0885FF1C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x088A7548u, {header});
 }
 
-// Loads record `index` of the table at *table_pointer and passes its entry `slot` to 0x08898570.
-void func_08860B3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = argument(ctx, 0);
-    const u32 slot = argument(ctx, 1);
-    const u32 table_pointer = argument(ctx, 2);
-    GuestFrame frame(ctx, 0xC0u);
-    const u32 header = frame.at(0u);
-    const u32 entries = frame.at(0x40u);
-    const u32 table = word(rt, table_pointer);
-    const u32 record = table + index * 0x50u + 0x4120u;
-    call(rt, ctx, 0x088A79ACu, {header, 0u});
-    construct_entries_020(rt, ctx, entries);
-    const u32 key_high = word(rt, record + 0x48u);
-    call(rt, ctx, 0x08866510u, {word(rt, record + 0x44u), key_high, frame.at(8u), header, entries});
-    call(rt, ctx, 0x08898570u, {word(rt, table + 0x5B4u), index, slot, entries + slot * 0x30u});
-    destroy_entries_020(rt, ctx, entries);
-    call(rt, ctx, 0x088A7548u, {header});
-}
-
 // Stores `value` in an entry of record `index`: entry `slot`, or a new one when `slot` is not below the entry count.
 // Unless the record's byte +0x18 is set, its car also goes through 0x0885D868.
 void func_08860FF8(Runtime &rt, AllegrexContext &ctx) {
@@ -153,54 +134,6 @@ void func_08860FF8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x088661B8u, {key_low, key_high, request, header, entry_count, entries});
     destroy_entries_020(rt, ctx, entries);
     call(rt, ctx, 0x088A7548u, {header});
-}
-
-// Sets the owner's two names, opens a state (with `options` if given), records the manager's count and byte, and opens
-// a session; on success installs the callbacks. Returns the session.
-void func_088619A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 title = argument(ctx, 1);
-    const u32 first_name = argument(ctx, 2);
-    const u32 second_name = argument(ctx, 3);
-    const u32 options = argument(ctx, 4);
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 state = frame.at(0u);
-    call(rt, ctx, 0x08894098u, {word(rt, self) + 0x3F88u, first_name});
-    call(rt, ctx, 0x08893C40u, {word(rt, self) + 0x3F90u, second_name});
-    call(rt, ctx, 0x088D441Cu, {state});
-    if (options != 0u) call(rt, ctx, 0x088D44BCu, {state, options});
-    const u32 instance = call(rt, ctx, 0x08B0979Cu);
-    const u32 manager = call(rt, ctx, 0x08B0980Cu, {instance});
-    if (signed_of(call(rt, ctx, 0x08B08A0Cu, {manager, 0u})) > 0) {
-        put(rt, frame.at(0x7Cu), call(rt, ctx, 0x08B08A0Cu, {manager, 0u}));
-    }
-    const u32 flag = call(rt, ctx, 0x08B08A58u, {manager, 0u});
-    const u32 owner = word(rt, self);
-    put8(rt, frame.at(0x80u), flag);
-    call(rt, ctx, 0x088618E8u, {owner, 0u});
-    if (title != 0u) call(rt, ctx, 0x088D4824u, {word(rt, word(rt, self) + 0x5ACu) + 4u, title});
-    const u32 session = call(rt, ctx, 0x088DFA68u, {word(rt, word(rt, self) + 0x5ACu), state, 1u});
-    if (session != 0u) install_callbacks_020(rt, ctx, self);
-    call(rt, ctx, 0x088D435Cu, {state});
-    give(ctx, session);
-}
-
-// Sets the owner's two names, then asks 0x088DFB68 for a state; when non-zero installs the callbacks. Returns it.
-void func_08861B20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 title = argument(ctx, 1);
-    const u32 first_name = argument(ctx, 2);
-    const u32 second_name = argument(ctx, 3);
-    const u32 options = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08894098u, {word(rt, self) + 0x3F88u, first_name});
-    call(rt, ctx, 0x08893C40u, {word(rt, self) + 0x3F90u, second_name});
-    const u32 owner = word(rt, self);
-    const u32 found = call(rt, ctx, 0x088D6310u, {title});
-    call(rt, ctx, 0x088618E8u, {owner, found});
-    const u32 session = call(rt, ctx, 0x088DFB68u, {word(rt, word(rt, self) + 0x5ACu), title, options, 0u, 1u});
-    if (session != 0u) install_callbacks_020(rt, ctx, self);
-    give(ctx, session);
 }
 
 // Commits the four records of the owner at *self into the unused one of its two blocks and makes that block current.
@@ -243,49 +176,6 @@ void func_08861FD0(Runtime &rt, AllegrexContext &ctx) {
         put8(rt, object + 8u, i);
     }
     put16(rt, block + 0x1C32u, call(rt, ctx, 0x0885E4B8u, {self}));
-}
-
-// Builds the request for car `slot` of the owner at *self and submits it; the car's word +0x4C becomes 2, or 3 when the
-// submission fails.
-void func_08862150(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 slot = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 request = frame.at(0u);
-    const u32 owner = word(rt, self);
-    const u32 holder = word(rt, owner + 0x3F50u);
-    const u32 cars = word(rt, holder);
-    const u32 car = cars + slot * 392u;
-    const u32 found = call(rt, ctx, 0x08866434u, {owner + 0x401Cu, slot, holder, cars});
-    const u32 kind = call(rt, ctx, 0x0885D5B0u, {car});
-    put(rt, request, slot);
-    const u32 flag = u8_at(rt, car + 0x15u);
-    put8(rt, frame.at(0xAu), kind);
-    put(rt, frame.at(4u), flag != 0u ? 1u : 0u);
-    call(rt, ctx, 0x08866654u, {request, car + 4u});
-    call(rt, ctx, 0x088666B4u, {request, car});
-    put8(rt, frame.at(0xBu), word(rt, car + 0x28u));
-    const u32 key_low = word(rt, car + 0x38u);
-    const u32 key_high = word(rt, car + 0x3Cu);
-    put(rt, frame.at(0x10u), key_low);
-    put(rt, frame.at(0x14u), key_high);
-    put(rt, frame.at(0x18u), word(rt, car + 0x18u));
-    for (u32 i = 0u; i < 2u; ++i) put8(rt, frame.at(0x20u) + i, 0xFFu);
-    if (u8_at(rt, car + 0x15u) != 0u) {
-        put8(rt, frame.at(8u), 0u);
-        put8(rt, frame.at(9u), 0u);
-    } else {
-        put8(rt, frame.at(9u), 1u);
-        put8(rt, frame.at(8u), 1u);
-    }
-    const u32 extent = call(rt, ctx, 0x0885D54Cu, {car, frame.at(0x22u), 0xFFFFFFFFu, frame.at(0x22u)});
-    put(rt, car + 0x4Cu, 2u);
-    const u32 queue = call(rt, ctx, 0x08866174u);
-    call(rt, ctx, 0x088661B8u, {found, queue, request, extent, kind, car + 0x58u});
-    const u32 settings = word(rt, word(rt, self) + 0x5ACu);
-    const u32 sender = call(rt, ctx, 0x08866174u);
-    const u32 sent = call(rt, ctx, 0x088DEA1Cu, {settings, found, sender, 0u});
-    if (sent == 0u) put(rt, car + 0x4Cu, 3u);
 }
 
 // Waits, up to 900 times, until no car of the owner at *self is pending. Returns 1 then, and 0 on a car in state 3,
@@ -342,10 +232,6 @@ void func_088622CC(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x0885FAA4u, gt::game::st_0885FAA4::func_0885FAA4, gt::ReturnKind::Word);
 GT_DECOMP(0x0885FF1Cu, gt::game::st_0885FAA4::func_0885FF1C, gt::ReturnKind::Word);
-GT_DECOMP(0x08860B3Cu, gt::game::st_0885FAA4::func_08860B3C, gt::ReturnKind::Word);
 GT_DECOMP(0x08860FF8u, gt::game::st_0885FAA4::func_08860FF8, gt::ReturnKind::Word);
-GT_DECOMP(0x088619A8u, gt::game::st_0885FAA4::func_088619A8, gt::ReturnKind::Word);
-GT_DECOMP(0x08861B20u, gt::game::st_0885FAA4::func_08861B20, gt::ReturnKind::Word);
 GT_DECOMP(0x08861FD0u, gt::game::st_0885FAA4::func_08861FD0, gt::ReturnKind::Word);
-GT_DECOMP(0x08862150u, gt::game::st_0885FAA4::func_08862150, gt::ReturnKind::Word);
 GT_DECOMP(0x088622CCu, gt::game::st_0885FAA4::func_088622CC, gt::ReturnKind::Word);

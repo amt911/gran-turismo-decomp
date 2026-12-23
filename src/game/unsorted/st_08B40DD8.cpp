@@ -83,29 +83,6 @@ void func_08B40DD8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, all_clear);
 }
 
-// Asks the device of the object (a0, pointer at +0xB0) for 0x4E9C and, if it answers, sends it request 0x4E9B with a
-// block built on the stack. Returns 1 when that request's result is not zero.
-void func_08B40FD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x540u);
-    const u32 device = word(rt, object + 0xB0u);
-    const u32 status = call_virtual(rt, ctx, device, 0x54u, {device, 0x4E9Cu, 0u, 0u});
-    u32 accepted = 0u;
-    if (signed_of(status) >= 0) {
-        const u32 request = frame.at(0u);
-        call(rt, ctx, 0x08B47AB8u, {request});
-        const u32 target = word(rt, object + 0xB0u);
-        put(rt, frame.at(0x14u), 5u);
-        const u32 method = word(rt, word(rt, target) + 0x58u);
-        const u32 data = call(rt, ctx, 0x08B47BC0u, {request, 0u});
-        const u32 size = call(rt, ctx, 0x08B47BB4u, {request});
-        const u32 answer = call(rt, ctx, method, {target, data, size, 0x4E9Bu});
-        accepted = answer != 0u ? 1u : 0u;
-        call(rt, ctx, 0x08B47ACCu, {request});
-    }
-    give(ctx, accepted);
-}
-
 // When the object (a0) reports ready (virtual +0x24), sets up the record held in slot a2 with type byte t1, copies t0
 // bytes from a3 into the object. Returns 1 when it ran, 0 when not ready.
 void func_08B41084(Runtime &rt, AllegrexContext &ctx) {
@@ -409,7 +386,6 @@ void func_08B41E58(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B40DD8u, gt::game::st_08B40DD8::func_08B40DD8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B40FD4u, gt::game::st_08B40DD8::func_08B40FD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B41084u, gt::game::st_08B40DD8::func_08B41084, gt::ReturnKind::Word);
 GT_DECOMP(0x08B4115Cu, gt::game::st_08B40DD8::func_08B4115C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B411D4u, gt::game::st_08B40DD8::func_08B411D4, gt::ReturnKind::Word);

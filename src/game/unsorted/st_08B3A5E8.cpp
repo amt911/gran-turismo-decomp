@@ -144,24 +144,6 @@ void func_08B402E4(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, u16_at(rt, entry));
 }
 
-// Under the lock at a0 + 0x12C: takes what 0x08B3F2B8 finds in the list at a0 + 0x8DC and, if anything, passes it to
-// 0x08B3E7FC(a1, found). Returns 1 then, else 0.
-void func_08B4043C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 lock = object + 0x12Cu;
-    call(rt, ctx, guest::heap_lock, {lock});
-    const u32 found = call(rt, ctx, 0x08B3F2B8u, {object + 0x8DCu});
-    u32 taken = 0u;
-    if (found != 0u) {
-        taken = 1u;
-        call(rt, ctx, 0x08B3E7FCu, {record, found});
-    }
-    call(rt, ctx, guest::heap_unlock, {lock});
-    give(ctx, taken);
-}
-
 // Under the lock at a0 + 0x12C: if method +0xBC says so runs method +0x48; if method +0xA4 says so runs method +0x4C of
 // the object at +0xB0. Clears the byte at +0xB7.
 void func_08B40718(Runtime &rt, AllegrexContext &ctx) {
@@ -218,6 +200,5 @@ GT_DECOMP(0x08B3EAE4u, gt::game::st_08B3A5E8::func_08B3EAE4, gt::ReturnKind::Wor
 GT_DECOMP(0x08B3F7CCu, gt::game::st_08B3A5E8::func_08B3F7CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B40238u, gt::game::st_08B3A5E8::func_08B40238, gt::ReturnKind::Word);
 GT_DECOMP(0x08B402E4u, gt::game::st_08B3A5E8::func_08B402E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08B4043Cu, gt::game::st_08B3A5E8::func_08B4043C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B40718u, gt::game::st_08B3A5E8::func_08B40718, gt::ReturnKind::Word);
 GT_DECOMP(0x08B40A74u, gt::game::st_08B3A5E8::func_08B40A74, gt::ReturnKind::Word);
