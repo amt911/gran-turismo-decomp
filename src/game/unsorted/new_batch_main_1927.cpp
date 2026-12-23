@@ -67,8 +67,7 @@ inline void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
 
 // func_08AB8DFC(blocks = a0, count = a1, floats = a2, stride = a3, out_abs = t0, out_ratio = t1): for each of the
 // `count` pointers walks `floats >> 3` groups of eight floats (stride a3 * 32 between groups) and accumulates the
-// square of their sum; every outer row adds its total to the running one (f15 is NOT reset per row) and the running
-// maximum of the row totals is f16. Per group it also folds the pair min/max chains into f13 (max) and f14 (min);
+// square of their sum into that row's total; the running maximum of the row totals is f16. Per group it also folds the pair min/max chains into f13 (max) and f14 (min);
 // then out_abs = max(|f13|, |f14|) and out_ratio = sqrt(f16 / (float)(floats * 8)) (0 when that argument is negative).
 void func_08AB8DFC(Runtime &rt, AllegrexContext &ctx) {
     const u32 blocks = ctx.gpr[4];
@@ -84,10 +83,10 @@ void func_08AB8DFC(Runtime &rt, AllegrexContext &ctx) {
     float f16 = 0.0f;
     if (count > 0) {
         const s32 groups = static_cast<s32>(floats) >> 3;
-        float f15 = 0.0f;
         u32 row = blocks;
         s32 r = 0;
         do {
+            float f15 = 0.0f;  // cleared for every row (delay slot 0x08AB8E40)
             const u32 block = word(rt, row);
             if (groups > 0) {
                 u32 at = block;

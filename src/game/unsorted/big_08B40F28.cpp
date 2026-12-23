@@ -41,7 +41,9 @@ void func_08B40F28(Runtime &rt, AllegrexContext &ctx) {
     const u32 handler = ctx.gpr[5];
 
     const u32 source = word(rt, self + 0xB0u);
-    const u32 key_low = call_indirect(rt, ctx, word(rt, word(rt, source) + 0x3Cu), {source});
+    const u32 vtable = word(rt, source);
+    ctx.gpr[3] = vtable;  // a virtual that sets no v1 leaves the vtable there: the key's high word
+    const u32 key_low = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {source});
     const u32 key_high = ctx.gpr[3];
 
     u32 node = call_a0(rt, ctx, 0x08B3F360u, self + 0x8DCu);

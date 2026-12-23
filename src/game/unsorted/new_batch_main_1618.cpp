@@ -259,11 +259,21 @@ void func_089498F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 half = ctx.gpr[6];
     const u32 fourth = ctx.gpr[7];
     const u32 fifth = ctx.gpr[8];
+    // s0-s3 and ra are spilled above the 16-byte record 0x089494D4 fills; a longer record overwrites them and the
+    // epilogue hands what is there back to the caller.
+    const std::uint32_t slots[4] = {frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu)};
+    for (unsigned i = 0; i < 4u; ++i) rt.memory().store32(slots[i], ctx.gpr[16u + i]);
+    rt.memory().store32(frame.at(0x20u), ctx.gpr[31]);
     const u16 saved = rt.memory().load16(self + 0x150u);
     put_half(rt, self + 0x150u, half);
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = fifth;
+    ctx.gpr[18] = fourth;
+    ctx.gpr[19] = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(saved)));
     call(rt, ctx, 0x089494D4u, {self, second, frame.at(0u), 0u});
     call(rt, ctx, 0x08949730u, {byte_at(rt, self + 0x155u), frame.at(0u), fourth, fifth});
     put_half(rt, self + 0x150u, saved);
+    for (unsigned i = 0; i < 4u; ++i) ctx.gpr[16u + i] = rt.memory().load32(slots[i]);
 }
 
 // 0x08A12980 (a0 = a record of three words): (word(+8):word(+4)) * 1000000 is added to the 64-bit value

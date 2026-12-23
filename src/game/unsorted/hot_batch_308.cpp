@@ -191,7 +191,14 @@ void func_089939D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A69B3Cu, {cell4, 0x08CA4148u});
     call_set(rt, ctx, 0x08A69B3Cu, {cell8, 0x08CA4154u});
     u32 candidate = word(rt, object + 0xF4u);
+    // The callee-saved registers as the original holds them: callees spill them into frames that later callees read.
+    ctx.gpr[16] = candidate;
+    ctx.gpr[17] = object;
+    ctx.gpr[18] = skip;
+    ctx.gpr[19] = cell8;
+    ctx.gpr[20] = cell4;
     while (candidate != 0u) {
+        ctx.gpr[16] = candidate;
         if (candidate != skip) {
             if (!fill_slot(rt, ctx, object, 0x138u, candidate, cell0) &&
                 !fill_slot(rt, ctx, object, 0x13Cu, candidate, cell4)) {
@@ -200,6 +207,7 @@ void func_089939D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
         candidate = call_set(rt, ctx, 0x08968A38u, {candidate});
     }
+    ctx.gpr[16] = 0u;
     if (word(rt, object + 0x138u) != 0u) {
         call_set(rt, ctx, 0x0896A7B0u, {word(rt, object + 0x138u), 1u});
         const u32 flag = word(rt, object + 0x120u);
@@ -595,6 +603,7 @@ void func_0886F2DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             call_set(rt, ctx, 0x08AC26DCu, {cell4});
             const u32 value = word(rt, cell14);
             const u32 header = value - 0xCu;
+            ctx.gpr[2] = 0x08D75298u;  // returned for the empty string (the last call writes no v0)
             if (header != 0x08D75298u) {
                 const u32 r = call_set(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu});
                 if (static_cast<s32>(r) <= 0) call_set(rt, ctx, 0x08B93554u, {header, cell0});

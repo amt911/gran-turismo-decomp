@@ -1679,7 +1679,9 @@ void func_08B4135C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = self;
     ctx.gpr[5] = 0u;
     if (record != 0u) {
-        const u32 target = word(rt, word(rt, self) + 0x8Cu);
+        const u32 vtable = word(rt, self);
+        const u32 target = word(rt, vtable + 0x8Cu);
+        ctx.gpr[3] = vtable;  // a virtual that sets no v1 leaves the vtable there, and it is stored
         const u32 result = call_virtual(rt, ctx, target, {self, 0u});
         put(rt, record + 0x30u, result);
         put(rt, record + 0x34u, ctx.gpr[3]);
@@ -1829,6 +1831,7 @@ void func_08B92D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     {
         GuestFrame frame(ctx, 0x20u);
         const s32 entries = static_cast<s32>(end - begin) >> 3;
+        ctx.gpr[2] = entries < 0x11 ? 1u : 0u; // the sort leaves v0 alone for an empty range
         if (entries < 0x11) {
             ctx.gpr[5] = end;
             tail = true;
@@ -1845,6 +1848,8 @@ void func_08B92D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 cursor += 8u;
                 put(rt, frame.at(0u), low);
                 put(rt, frame.at(4u), high);
+                ctx.gpr[2] = low;  // the entry is loaded into v0 / v1, which the insert can leave
+                ctx.gpr[3] = high;
                 call_here(rt, ctx, 0x08B92A3Cu);
                 ctx.gpr[5] = cursor;
             }

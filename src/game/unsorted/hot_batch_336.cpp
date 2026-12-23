@@ -815,7 +815,10 @@ void func_08A29C9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 data = word(rt, made);
         const u32 header = data - 0xCu;
         ctx.gpr[16] = header;
-        if (header == empty) return;
+        if (header == empty) {
+            ctx.gpr[2] = empty;  // 08A29F8C/08A29F94: the beq to 08A29FC0 runs after addiu v0, 0x08D74FD0
+            return;
+        }
         if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu})) > 0) return;
         call_set(rt, ctx, 0x08B8542Cu, {header, free_pad});
     };

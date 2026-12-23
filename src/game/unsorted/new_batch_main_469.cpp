@@ -121,6 +121,7 @@ void func_088046AC(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[31] = saved_ra;
         tail_call(ctx, 0x08B1DDECu, {last.object, kBinding, last.second_name, object});
     } else {
+        ctx.gpr[2] = 0xFFFFu;  // the destructors write no v0
         for (u32 index = 0u; index + 1u < kRowCount; ++index)
             (void)call(rt, ctx, 0x08B1DE1Cu, {kDestroyBase + index * kDestroyStride});
         const u32 last_object = kDestroyBase + (kRowCount - 1u) * kDestroyStride;

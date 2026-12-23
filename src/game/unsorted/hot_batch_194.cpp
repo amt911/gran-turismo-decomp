@@ -545,7 +545,7 @@ void func_08BE06B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if ((flags & 1u) != 0u) {
         const u32 entry = word(rt, base + index);
         ctx.gpr[3] = word(rt, self + 0xCu);
-        u32 target = word(rt, entry + ctx.gpr[3]);
+        target = word(rt, entry + ctx.gpr[3]);
     }
     ctx.gpr[2] = target;
     call_here(rt, ctx, target);
@@ -1379,11 +1379,12 @@ void func_08A20858(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[5] = count;
         ctx.fpr[12] = 0.0f;
         if (count == 0u) return;
+        ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
         const GuestResult result = call_guest(rt, ctx, word(rt, word(rt, object) + 0x34u), {object, count}, {0.0f});
         ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
         ctx.fpr[0] = result.f0;
-        target = word(rt, word(rt, object) + 0x38u);
+        ctx.gpr[3] = word(rt, object);  // v1 = the vtable again at the `jr`
+        target = word(rt, ctx.gpr[3] + 0x38u);
     }
     tail_call(ctx, target, {object, count});
 }

@@ -4575,3 +4575,17 @@ vector or inserted at the end. With three elements the old code compares equal i
 - **A language model as a reviewer did not work**: DeepSeek V4.1 Flash read 265 functions no input reaches and reported 19 differences, all false. Given 8 functions with bugs already
   known, in their old version, it found none. Its "OK" is not evidence, so those functions stay in `UNVERIFIED.md`.
 
+
+## Inputs computed from the asm found about fifty wrong functions among the "verified" (2026-12-23)
+
+"Compared, 0 mismatches" said that one or two paths were equal. Measured over the 27,402 functions with a branch, the committed inputs took about half of the branch outcomes. A script now runs the
+original asm from a RAM dump of the `dealer` scene, remembers which input word each value comes from, and at every branch computes the input that takes the other side (a pointer that is missing gets a new
+block, a method pointer gets a small real function). It wrote 90,000 inputs in half an hour, without a language model; they take 65 % of the 155,196 branch sides, and the harness compares them in 8 minutes.
+- **What they found:** about 50 functions with a logic error, all "verified" before (and some 25 more that only left another value in `v1`, a saved register or a dead stack word, which the game may never read): a missing call (`089DC564`), a missing loop (`088DC974`), an inverted clamp (`08C437F8`, `08C7759C`), a sum not
+  reset per row (`08AB8DFC`), `pow` and `floor` (`08B685B0`, `08B6E290`), `memset` to video memory (`08B36018`), exponents after decimals in the number parser (`089868A8`), a byte stored at the wrong offset (`089905CC`).
+- **The commonest one: `v1` before a virtual call.** `lw v1, 0(object); lw v0, N(v1); jalr v0` leaves the vtable in `v1`. A method that returns one word leaves `v1` alone, so code that uses the pair as a 64-bit value
+  reads the vtable. Set `ctx.gpr[3]` to the vtable before such a call.
+- **Saved registers matter too.** Callees spill `s0`-`s7` in their frames and later callees read those stack words uninitialised (an empty stream, an unknown node type). Where that showed, the C now holds the same values.
+- **False alarms to expect:** an argument that points inside the callee's own frame; a method that returns a float used as an integer (its `v0` is whatever was there); the sign of a NaN; words nobody wrote.
+- **What helped the fix:** a trace of the original on the exact failing input, with every value it writes. With only "this function differs", half of the answers were "the C matches on reading".
+- DeepSeek V4.1 Flash fixed 17 of 48 leftover `v0` values and broke or missed the other 31. The harness decided which to keep.

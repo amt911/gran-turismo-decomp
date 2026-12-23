@@ -1755,6 +1755,7 @@ void func_08B10F7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         GuestFrame frame(ctx, 0x10u);
         G[16] = G[4];
         G[4] = 0x08D47468u;
+        G[2] = 0x08D40000u;
         G[3] = load8(0x08D47494u);
         if (G[3] != 0u) {
             call_here(rt, ctx, 0x08B34888u);

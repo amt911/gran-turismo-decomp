@@ -220,7 +220,9 @@ void build_text_from_handle(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
         representation = data - 0xCu;
         ctx.gpr[16] = representation;
     }
+    const u32 left = ctx.gpr[2];
     drop_string_reference(rt, ctx, frame, data, kEmpty, 0x08B8542Cu, 16u, 0u);
+    if (data - 0xCu == kEmpty) ctx.gpr[2] = left;  // 0x0897AE9C compares with s2: v0 is not reloaded
 }
 
 // 0x08899BE4: sets the graphics library's state up in the usual order (0x08AFBF3C first, the unit scale 1.0 for 0x08B5A838, the switches 0x08B55AAC for 3, 4, 5, 6, 0 (on) and 8,
@@ -327,7 +329,8 @@ void store_midpoint_value(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     ctx.gpr[2] = rt.memory().load8(record + 4u);
     if (ctx.gpr[2] == 0u) return;
     const u32 handle = word(rt, object + 0xB0u);
-    const u32 low = call_indirect(rt, ctx, word(rt, word(rt, handle) + 0x1Cu), {handle});
+    ctx.gpr[3] = word(rt, handle); // a method that returns only v0 hands the vtable on as the high word
+    const u32 low = call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0x1Cu), {handle});
     const u32 high = ctx.gpr[3];
     ctx.gpr[20] = low;
     ctx.gpr[21] = high;
@@ -337,7 +340,10 @@ void store_midpoint_value(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     const std::uint64_t magnitude = static_cast<std::uint64_t>(difference < 0 ? -difference : difference);
     ctx.gpr[16] = static_cast<u32>(magnitude);
     ctx.gpr[17] = static_cast<u32>(magnitude >> 32);
-    call_set(rt, ctx, 0x08B3EA3Cu, {word(rt, object + 0x930u), ctx.gpr[5], static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 32)});
+    // a1 is what the 64-bit absolute value leaves there: the borrow of its low word.
+    const u32 sign = difference < 0 ? 0xFFFFFFFFu : 0u;
+    const u32 borrow = (static_cast<u32>(difference) ^ sign) < static_cast<u32>(magnitude) ? 1u : 0u;
+    call_set(rt, ctx, 0x08B3EA3Cu, {word(rt, object + 0x930u), borrow, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 32)});
     call_set(rt, ctx, 0x08B3EA88u, {word(rt, object + 0x930u), 0x14u});
     const std::uint64_t limit = (static_cast<std::uint64_t>(ctx.gpr[3]) << 32) | ctx.gpr[2];
     if (static_cast<std::int64_t>(limit) < static_cast<std::int64_t>(magnitude)) {

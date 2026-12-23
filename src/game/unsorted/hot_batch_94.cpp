@@ -1002,6 +1002,7 @@ void func_08A18270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t cells_zero[4] = {a2, a3, t0, t1}, cells_other[4] = {a3, a2, t1, t0};
     const bool plain = word(rt, word(rt, self)) == 0u;
     const std::uint32_t *cells = plain ? cells_zero : cells_other;
+    ctx.gpr[2] = word(rt, self); // left in v0 when no cell is given
     for (unsigned i = 0u; i != 4u; ++i) {
         if (cells[i] == 0u) continue;
         if (call_set(rt, ctx, kTests[i], {target}) == 0u) continue;
@@ -1369,6 +1370,7 @@ void func_08C4BB10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, vector + 4u, grown);
         (void)call_set(rt, ctx, 0x08C4B040u, {position, end, grown, frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (tail << 2));
+        ctx.gpr[2] = tail << 2;  // the lw v1, 4(s1) the original makes last on this path
         (void)call_set(rt, ctx, 0x08C4B014u, {position, end, temp});
     }
 }
@@ -1464,6 +1466,7 @@ void func_08C0E3B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         (void)call_set(rt, ctx, 0x08C0D968u, {position, s0, grown, frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (tail << 5));
         (void)call_set(rt, ctx, 0x08C0DB4Cu, {position, s0, temp});
+        ctx.gpr[2] = tail << 5; // the sll v0, s1, 5 before the last jal, which leaves v0 alone
     }
 }
 

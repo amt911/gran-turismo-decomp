@@ -189,7 +189,7 @@ void func_08B3CA7C(Runtime &rt, AllegrexContext &ctx) {
         const u32 masks = word(rt, mask_holder);
         const u32 byte_index = static_cast<u32>((i < 0 ? i + 7 : i) >> 3);
         if (((rt.memory().load8(masks + byte_index) >> (static_cast<u32>(i) & 7u)) & 1u) == 0u) continue;
-        for (u32 entry = word(rt, self + 4u + static_cast<u32>(i) * 4u); entry != 0u; entry = word(rt, entry + 0xCu)) {
+        for (u32 entry = word(rt, word(rt, self + 4u) + static_cast<u32>(i) * 4u); entry != 0u; entry = word(rt, entry + 0xCu)) {
             const u32 owner = word(rt, entry + 4u);
             const u32 shared = word(rt, 0x08D694D4u + 4u);
             if (owner == shared) continue;

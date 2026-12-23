@@ -133,12 +133,14 @@ void func_08BA9DB8(Runtime &rt, AllegrexContext &ctx) {
         put(rt, vector + 4u, word(rt, vector + 4u) + (moved << 3));
         u32 source = old_end - (moved << 3);
         u32 target = old_end;
+        ctx.gpr[2] = moved << 3; // what the fill below finds in v0 when nothing is assigned
         const s32 middle = static_cast<s32>(source - position) >> 3;
         for (s32 step = 0; step < middle; ++step) {
             source -= 8u;
             target -= 8u;
             const u32 old_block = word(rt, target + 4u);
-            put(rt, target, word(rt, source));
+            ctx.gpr[2] = word(rt, source);
+            put(rt, target, ctx.gpr[2]);
             const u32 new_block = word(rt, source + 4u);
             if (new_block == old_block) continue;
             if (new_block != 0u) count_up(rt, ctx, new_block + 4u);
@@ -156,6 +158,7 @@ void func_08BA9DB8(Runtime &rt, AllegrexContext &ctx) {
         put(rt, vector + 4u, grown);
         (void)call_set(rt, ctx, 0x08BA90B8u, {position, old_end, grown, frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));
+        ctx.gpr[2] = after << 3; // the fill leaves v0 alone for an empty range
         (void)call_set(rt, ctx, 0x08BA9600u, {position, old_end, element});
     }
 

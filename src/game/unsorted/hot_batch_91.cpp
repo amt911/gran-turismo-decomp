@@ -2489,6 +2489,7 @@ void func_08A235F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = word(rt, p8);  // the delay slot of the beq
     if (out != p8) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, p8)});
     (void)call_set(rt, ctx, 0x08A5B9ECu, {p8});
+    ctx.gpr[2] = 0x08D74FD0u;  // lui/addiu before the empty-string test
     release_cell(rt, ctx, word(rt, p4), p0, 16u);
 }
 

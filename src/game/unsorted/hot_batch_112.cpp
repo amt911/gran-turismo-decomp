@@ -273,6 +273,7 @@ void func_08B8B33C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t last = ctx.gpr[5];
     GuestFrame frame(ctx, 0x50u);
     const std::uint32_t count = static_cast<std::uint32_t>(signed_of(last - first) >> 3) * 0xAAAAAAABu;
+    ctx.gpr[2] = signed_of(count) < 17 ? 1u : 0u; // the sort leaves v0 alone for an empty range
     if (signed_of(count) < 17) {
         call_set(rt, ctx, 0x08B8B0BCu, {first, last});
         return;
@@ -301,6 +302,7 @@ void func_08B8B33C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const std::uint32_t size = (static_cast<std::uint32_t>(signed_of(word(rt, vector + 8u) - begin) >> 1)) << 1;
         ctx.gpr[5] = size;
         ctx.gpr[6] = 4u;
+        ctx.gpr[2] = begin;
         if (begin != 0u) call_set(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
     }
 }

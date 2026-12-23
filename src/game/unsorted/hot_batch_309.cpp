@@ -605,6 +605,10 @@ void func_08830D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 out_s = frame.at(0x8u);
     const u32 out_c = frame.at(0xCu);
     const u32 out_a = frame.at(0x4u);
+    // The callees spill s0-s4 on the stack, where later stale reads find them: keep the original's values.
+    ctx.gpr[19] = object;
+    ctx.gpr[17] = pointer;
+    ctx.gpr[18] = out_s;
     ctx.gpr[4] = out_s;
     call_here(rt, ctx, 0x088297A8u);
     const u32 first = word(rt, out_s);
@@ -612,13 +616,16 @@ void func_08830D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[4] = 0x08C9A2F8u;
         call_here(rt, ctx, 0x08A5BB7Cu);
     }
+    ctx.gpr[16] = first;
     ctx.gpr[4] = first;
     call_here(rt, ctx, 0x088294D0u);
     const u32 key = ctx.gpr[2];
+    ctx.gpr[20] = key;
     ctx.gpr[4] = out_s;
     call_here(rt, ctx, 0x08A5B9ECu);
 
     const u32 probe = word(rt, pointer);
+    ctx.gpr[16] = probe;
     ctx.gpr[4] = 0x08CA0000u;
     if (probe == 0u) {
         ctx.gpr[4] = 0x08C9A2B4u;
@@ -630,11 +637,13 @@ void func_08830D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_here(rt, ctx, 0x08A76F20u);
     const bool str = ctx.gpr[2] != 0u;
     const u32 owner = word(rt, pointer);
+    ctx.gpr[16] = owner;
     if (owner == 0u) {
         ctx.gpr[4] = 0x08C9A2B4u;
         call_here(rt, ctx, 0x08A5BB7Cu);
     }
     const u32 owner_class = word(rt, owner);
+    ctx.gpr[3] = owner_class;  // a virtual that does not set v1 leaves the class as the pair's second word
 
     u32 value = 0u;
     u32 value_class = 0u;
@@ -647,18 +656,24 @@ void func_08830D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[4] = word(rt, out_c);
         value = ctx.gpr[2];
         value_class = ctx.gpr[3];
+        ctx.gpr[16] = value;
+        ctx.gpr[17] = value_class;
+        ctx.gpr[18] = ctx.gpr[4] - 12u;
         release_handle(rt, ctx, ctx.gpr[4], frame.at(0x0u));
     } else {
         ctx.gpr[4] = owner;
         call_here(rt, ctx, word(rt, owner_class + 0x50u));
         value = ctx.gpr[2];
         value_class = ctx.gpr[3];
+        ctx.gpr[16] = value;
+        ctx.gpr[17] = value_class;
     }
 
     ctx.gpr[4] = key;
     ctx.gpr[6] = value;
     ctx.gpr[7] = value_class;
     call_here(rt, ctx, 0x0885FD54u);
+    ctx.gpr[16] = out_a;
     ctx.gpr[5] = ctx.gpr[2];
     ctx.gpr[4] = out_a;
     call_here(rt, ctx, 0x08A97A6Cu);

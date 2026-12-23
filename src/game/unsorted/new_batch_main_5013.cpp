@@ -889,6 +889,7 @@ void func_08BF1298(Runtime &rt, AllegrexContext &ctx) {
                 copy_words(rt, to, from, 9u);
             }
         }
+        ctx.gpr[2] = count << 5;  // 0x08BF1410
         call_set(rt, ctx, 0x08BF0E34u, {position, position + count * kElement, temporary});
         return;
     }
@@ -897,6 +898,7 @@ void func_08BF1298(Runtime &rt, AllegrexContext &ctx) {
     const u32 new_end = word(rt, vector + 4u);
     call_set(rt, ctx, 0x08BF100Cu, {position, end, new_end, frame.at(4u)});
     put(rt, vector + 4u, word(rt, vector + 4u) + (after_units << 2));
+    ctx.gpr[2] = after_units << 2;  // 0x08BF147C
     call_set(rt, ctx, 0x08BF0E34u, {position, end, temporary});
 }
 

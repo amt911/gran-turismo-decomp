@@ -661,6 +661,7 @@ void func_08BAC714(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, vector + 4u, new_end);
         call_set(rt, ctx, 0x08BAC618u, {position, end, new_end, frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (after << 5));
+        ctx.gpr[2] = 0u;
         call_set(rt, ctx, 0x08BAC3C0u, {position, end, temporary});
         return;
     }

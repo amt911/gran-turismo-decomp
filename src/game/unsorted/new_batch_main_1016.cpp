@@ -314,6 +314,7 @@ void func_08BA86F4(Runtime &rt, AllegrexContext &ctx) {
         put(rt, vector + 4u, new_end);
         call(rt, ctx, 0x08BA7EE4u, {position, end, new_end, frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));
+        ctx.gpr[2] = after << 3;  // what the fill of an empty range leaves
         call(rt, ctx, 0x08BA7880u, {position, end, element});
     }
     const u32 element_block = word(rt, frame.at(0x10u));

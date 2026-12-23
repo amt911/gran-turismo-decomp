@@ -15,6 +15,23 @@
 
 namespace gt::game {
 namespace {
+
+// s0-s7: the original saves and restores them, so a body may set them for a callee that spills them.
+class SavedS {
+public:
+    explicit SavedS(psprecomp::AllegrexContext &ctx) : ctx_(ctx) {
+        for (unsigned i = 0u; i < 8u; ++i) saved_[i] = ctx.gpr[16u + i];
+    }
+    ~SavedS() {
+        for (unsigned i = 0u; i < 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
+    }
+    SavedS(const SavedS &) = delete;
+    SavedS &operator=(const SavedS &) = delete;
+
+private:
+    psprecomp::AllegrexContext &ctx_;
+    std::uint32_t saved_[8];
+};
 // The values the original holds in s0, s1, ... while it calls (in that order), given back at the end of the block. A callee that saves those
 // registers leaves them on the stack, and some routine later reads that memory as a structure it never cleared.
 class HeldValues {
@@ -962,13 +979,14 @@ void func_08AAD93C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t key = ctx.gpr[5];
     const std::uint32_t stamp = ctx.gpr[6];
     const std::uint32_t value = ctx.gpr[7];
+    ctx.gpr[2] = key;
     if (key == 0u) return;
     const std::uint32_t slot = cache_slot(rt, ctx.gpr[4], key, stamp);
     rt.memory().store32(slot, key);
     rt.memory().store32(slot + 0x4u, word(rt, key + 0x14u));
     {
         GuestFrame frame(ctx, 0x10u);
-        (void)call_guest(rt, ctx, kKeyCopy, {slot + 0x8u, stamp});
+        ctx.gpr[2] = call_guest(rt, ctx, kKeyCopy, {slot + 0x8u, stamp});
     }
     if (slot + 0xCu != value) tail_call(ctx, kHolderResetGame, {slot + 0xCu, word(rt, value)});
 }
@@ -17216,6 +17234,7 @@ void compare_u64_value(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
     const std::uint32_t low = word(rt, self + 0x18u), high = word(rt, self + 0x1Cu);
     GuestFrame frame(ctx, 0x30u);
     null_check(rt, ctx, object, 0x08CB0080u);
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult other = call_guest(rt, ctx, word(rt, word(rt, object) + 0x50u), {object}, {});
     const bool same = other.v0 == low && other.v1 == high;
     const bool flag = mode == '=' ? same : mode == '!' ? !same : high < other.v1 || (high == other.v1 && low < other.v0);
@@ -18770,6 +18789,9 @@ void func_08A01B7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t x = ctx.gpr[5];
     const std::uint32_t child = ctx.gpr[6];
     GuestFrame frame(ctx, 0x20u);
+    const SavedS saved(ctx);  // callees spill s0/s1 (child, x) where a later stale read finds them
+    ctx.gpr[16] = child;
+    ctx.gpr[17] = x;
     const bool ready = call_guest(rt, ctx, 0x08965CE8u, {self, x}) != 0u && call_guest(rt, ctx, 0x08966168u, {child}) != 0u;
     if (!ready && call_guest(rt, ctx, 0x08965CE8u, {child}) != 0u && call_guest(rt, ctx, 0x08968C38u, {child}) != 0u) {
         (void)call_guest(rt, ctx, 0x0896B7ACu, {child, frame.at(0u), frame.at(4u)});
@@ -19784,7 +19806,10 @@ void wrap_new4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 void func_08AF8904(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t track = ctx.gpr[5] != 0u ? ctx.gpr[5] : word(rt, self + 0x68u);
-    if (track == word(rt, 0x08D471B8u)) return;
+    if (track == word(rt, 0x08D471B8u)) {
+        ctx.gpr[2] = track;  // the value compared with
+        return;
+    }
     {
         GuestFrame frame(ctx, 0x10u);
         if (word(rt, 0x08D471B8u) != 0u) (void)call_guest(rt, ctx, 0x08AF8490u, {self, ctx.gpr[5]});
@@ -25436,6 +25461,7 @@ void func_088FBC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (object != 0u && gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 104u), {object}) != 0u &&
             gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 108u), {object}) != 0u &&
             call_guest(rt, ctx, 0x089624FCu, {word(rt, x + 8u)}) != 0u) {
+            ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
             const GuestResult id = gt::game::hot::call_indirect(rt, ctx, word(rt, word(rt, object) + 56u), {object}, {});
             usable = id.v0 != 0xFFFFFFFFu || id.v1 != 0xFFFFFFFFu;
         }
@@ -26025,9 +26051,17 @@ void func_08A625E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t stream = ctx.gpr[5];
     GuestFrame frame(ctx, 0x30u);
     const std::uint32_t text = frame.at(12u);
+    // The callees spill s0-s5 where a later stream read finds them when the stream is empty: keep the original's.
+    const SavedS saved(ctx);
+    ctx.gpr[17] = self + 20u;
+    ctx.gpr[18] = stream;
+    ctx.gpr[19] = self + 24u;
+    ctx.gpr[20] = text;
     (void)call_guest(rt, ctx, 0x08A75F54u, {self + 8u, stream});
+    ctx.gpr[21] = kEmptyStringRep;
     rt.memory().store32(text, kEmptyString);
     const auto read_into = [&](std::uint32_t value, std::uint32_t member) {
+        ctx.gpr[16] = value;
         (void)call_guest(rt, ctx, 0x08AA69A0u, {stream, text});
         (void)call_guest(rt, ctx, 0x08A69654u, {value, text});
         (void)call_guest(rt, ctx, 0x08A6A23Cu, {self + member, value});
@@ -29983,7 +30017,8 @@ void func_088C7734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 6u;
         return;
     }
-    if (gt::game::hot::call_indirect(rt, ctx, method_of(rt, self, 24u), {self, 2u}) != 0u) ctx.gpr[2] = 2u;
+    const bool allows_two = gt::game::hot::call_indirect(rt, ctx, method_of(rt, self, 24u), {self, 2u}) != 0u;
+    ctx.gpr[2] = allows_two ? 2u : 0xFFFFFFFFu;
 }
 
 // func_088A7B3C(holder *out, const handle *source, bool pooled): out = a new 1240-byte race object (pooled:

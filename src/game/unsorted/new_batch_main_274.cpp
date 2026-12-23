@@ -1380,8 +1380,9 @@ void func_08ADD674(Runtime &rt, AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08ADD504u, {self});
     }
     const u32 first = word(rt, kCounters + 0x40u);
-    ctx.gpr[2] = word(rt, kCounters + 0x44u);
+    ctx.gpr[2] = first;
     if (static_cast<s32>(first) > 0) return;
+    ctx.gpr[2] = word(rt, kCounters + 0x44u);  // the delay slot of the branch-likely
     ctx.gpr[4] = 0u;
     if (static_cast<s32>(ctx.gpr[2]) > 0) return;
     call_set(rt, ctx, 0x08ADEB40u, {0u});

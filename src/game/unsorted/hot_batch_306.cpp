@@ -216,7 +216,7 @@ void func_089905CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[17] = self + 0x130u;
         call_set(rt, ctx, method, {frame.at(0x4u), pointer});
         call_set(rt, ctx, 0x08B855E0u, {self + 0x160u, frame.at(0x4u)});
-        store8(self + 0x1B4u, mode);
+        store8(self + 0x1F4u, mode);  // 0x089906C4: s1 (self + 0x130) + 0xC4
         const u32 data = word(rt, frame.at(0x4u));
         const u32 header = data - 0xCu;
         ctx.gpr[16] = header;
@@ -304,6 +304,7 @@ void func_08A1FCEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             if (target == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
             const u32 vtable = word(rt, target);
             ctx.gpr[17] = frame.at(0xCu);
+            ctx.gpr[3] = vtable; // a method that returns only v0 hands the vtable on as the high word
             const u32 r = call_set(rt, ctx, word(rt, vtable + 0x40u), {target});
             call_set(rt, ctx, 0x08ABE178u, {r, frame.at(0xCu), 0x80u});
         } else {
@@ -322,6 +323,7 @@ void func_08A1FCEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
         const u32 data = word(rt, frame.at(0x4u));
         const u32 header = data - 0xCu;
+        ctx.gpr[2] = 0x08D74FD0u;
         if (header != 0x08D74FD0u) {
             const u32 count2 = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
             if (static_cast<s32>(count2) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
@@ -729,6 +731,7 @@ void func_08A1F8FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             if (target == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
             const u32 vtable = word(rt, target);
             ctx.gpr[17] = frame.at(0xCu);
+            ctx.gpr[3] = vtable; // a method that returns only v0 hands the vtable on as the high word
             const u32 r = call_set(rt, ctx, word(rt, vtable + 0x40u), {target});
             call_set(rt, ctx, 0x08ABE53Cu, {r, ctx.gpr[3], frame.at(0xCu), 0x80u});
         } else {

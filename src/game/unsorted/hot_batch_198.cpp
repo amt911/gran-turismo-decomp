@@ -414,6 +414,7 @@ void func_0885D8CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[18] = word(rt, table + 4u * column + 0x118u);
     ctx.gpr[4] = table + 48u * row + 0x58u;
     ctx.gpr[5] = table + 48u * column + 0xB8u;
+    ctx.gpr[2] = 0xFFFFFFFFu;
     if (ctx.gpr[18] != 0xFFFFFFFFu) {
         call_here(rt, ctx, 0x08897470u);
         put(rt, table + 4u * row + 0x44u, ctx.gpr[18]);
@@ -2189,6 +2190,7 @@ void func_08B434D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (index < 0x20u) {
             const u32 offset = sext(load16(record + 0xAu), 16);
             ctx.gpr[6] = offset;
+            ctx.gpr[2] = doubled + self;  // 0x08B43508, the branch's delay slot
             if (static_cast<s32>(offset) >= 0) {
                 const u32 entry = sext(load16(self + doubled + 0x948u), 16);
                 ctx.gpr[5] = sext(index & 0xFFFFu, 16);

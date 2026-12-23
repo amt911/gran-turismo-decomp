@@ -147,6 +147,7 @@ void func_088CCE44(Runtime &rt, AllegrexContext &ctx) {
         put_float(rt, self + 0x5E8u, e2);
         put(rt, self + 0x5D8u, index + 1u);
         put(rt, self + 0x5DCu, word(rt, self + 0x5DCu) + 1u);
+        ctx.fpr[0] = delta;  // f0 as left: 0x088CBEB0 wraps by it when the length method returns none
         call(rt, ctx, 0x088CBEB0u, {self});
         const GuestResult queued = call_keepf(
             rt, ctx, 0x088CC988u,
@@ -173,6 +174,7 @@ void func_088CCE44(Runtime &rt, AllegrexContext &ctx) {
         put_float(rt, self + 0x5E8u, e2);
         put(rt, self + 0x5D8u, word(rt, self + 0x5D8u) - 1u);
         put(rt, self + 0x5DCu, index - 1u);
+        ctx.fpr[0] = delta;  // f0 as left: 0x088CBEB0 wraps by it when the length method returns none
         call(rt, ctx, 0x088CBEB0u, {self});
         const u32 entry = self + word(rt, self + 0x5D8u) * 40u;
         const u32 t0 = word(rt, self + 0x5F8u);

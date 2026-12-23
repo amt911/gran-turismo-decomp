@@ -874,7 +874,7 @@ void func_088F1588(Runtime &rt, AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08A2EEDC (a0 = destination, a1 = argument of the work object, a2 = count, a3 = key source): builds the work object at
-// sp+0x88 (0x08B09F98), fills the descriptor at sp+0x58 twice (the same fill: halfword +0x5A = 0, bytes +0x5D = 1, +0x5E = 1,
+// sp+0x88 (0x08B09F98), clears and fills the descriptor at sp+8 / sp+0x38 / sp+0x58 twice (the same fill: halfword +0x5A = 0, bytes +0x5D = 1, +0x5E = 1,
 // +0x5F = 0, words +0x60 = +0x68 = +0x74 = 0x4000, +0x64 = 0x100000, +0x6C = +0x70 = 0xC000, +0x78 = +0x7C = 0, +0x80 = -1,
 // +0x84 = 0) with 0x08B09264 in between, and runs the key source through 0x08A6BA34 into the string at sp+4. Five keys of the
 // table 0x08CAC5B4 / 0x08CAC780 / 0x08CAC788 / 0x08CAC794 are looked up (0x08A6BE64 finds, 0x08A6BBE8 loads the element, a
@@ -894,6 +894,8 @@ void func_08A2EEDC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B09F98u, {work, argument});
     const u32 text = frame.at(4u);
     const auto fill = [&] {
+        call(rt, ctx, 0x08B36018u, {frame.at(8u), 0u, 0x30u});
+        call(rt, ctx, 0x08B36018u, {frame.at(0x38u), 0u, 0x20u});
         put16(rt, frame.at(0x5Au), 0u);
         put8(rt, frame.at(0x5Du), 1u);
         put8(rt, frame.at(0x5Eu), 1u);
@@ -914,38 +916,22 @@ void func_08A2EEDC(Runtime &rt, AllegrexContext &ctx) {
     fill();
     call(rt, ctx, 0x08B09264u, {work, 0u});
     call(rt, ctx, 0x08A6BA34u, {text, key_source});
-    // Each lookup: element = *(0x08A6BE64(text, key)); its vtable is read even when the element is null (the delay slot of the
-    // `bne`), and the null path reports and reads it again.
-    const auto lookup = [&](u32 key) {
-        const u32 slot = call(rt, ctx, 0x08A6BE64u, {text, key});
-        const u32 element = word(rt, slot);
+    // Each key is read only when the source holds it (0x08A6BE64), through the element 0x08A6BBE8 finds; its vtable is read
+    // even when the element is null (the delay slot of the `bne`), and the null path reports and reads it again.
+    const auto lookup = [&](u32 key, u32 method, auto &&store) {
+        if (call(rt, ctx, 0x08A6BE64u, {text, key}) == 0u) return;
+        const u32 element = word(rt, call(rt, ctx, 0x08A6BBE8u, {text, key}));
         u32 vtable = word(rt, element);
         if (element == 0u) {
             call(rt, ctx, 0x08A5BB7Cu, {0x08CAC378u});
             vtable = word(rt, element);
         }
-        return std::pair<u32, u32>{element, vtable};
+        store(call_indirect(rt, ctx, word(rt, vtable + method), {element}, {}).v0);
     };
-    {
-        const auto [element, vtable] = lookup(0x08CAC5B4u);
-        const GuestResult answer = call_indirect(rt, ctx, word(rt, vtable + 0x30u), {element}, {});
-        put(rt, frame.at(0x84u), answer.v0);
-    }
-    {
-        const auto [element, vtable] = lookup(0x08CAC780u);
-        const GuestResult answer = call_indirect(rt, ctx, word(rt, vtable + 0x30u), {element}, {});
-        put8(rt, frame.at(0x5Eu), answer.v0);
-    }
-    {
-        const auto [element, vtable] = lookup(0x08CAC788u);
-        const GuestResult answer = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {element}, {});
-        put(rt, frame.at(0x80u), answer.v0);
-    }
-    {
-        const auto [element, vtable] = lookup(0x08CAC794u);
-        const GuestResult answer = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {element}, {});
-        put(rt, frame.at(0x78u), answer.v0);
-    }
+    lookup(0x08CAC5B4u, 0x30u, [&](u32 value) { put(rt, frame.at(0x84u), value); });
+    lookup(0x08CAC780u, 0x30u, [&](u32 value) { put8(rt, frame.at(0x5Eu), value); });
+    lookup(0x08CAC788u, 0x3Cu, [&](u32 value) { put(rt, frame.at(0x80u), value); });
+    lookup(0x08CAC794u, 0x3Cu, [&](u32 value) { put(rt, frame.at(0x78u), value); });
     const u32 answer = call(rt, ctx, 0x08B0A52Cu, {word(rt, 0x08CF6648u), frame.at(8u), 0u});
     call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), answer});
     const u32 target = word(rt, frame.at(0xB0u));
@@ -1154,6 +1140,11 @@ void func_08B036F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
             entry += 2u;
             if (index >= candidates()) break;
         }
+    }
+    if (best == 0.0f) {  // a candidate at distance zero: no index, no outputs
+        ctx.gpr[2] = 0xFFFFFFFFu;
+        put(rt, frame.at(0xA0u), 0xFFFFFFFFu);
+        return;
     }
     const float root = std::sqrt(best);  // the original takes it in the first output test's delay slot
     if (distance_out != 0u) put_float(rt, distance_out, root);
@@ -1366,6 +1357,7 @@ void func_08A2FB84(Runtime &rt, AllegrexContext &ctx) {
     };
     u32 object = word(rt, record);
     require(object);
+    ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult first = call_keep(rt, ctx, word(rt, word(rt, object) + 0x50u), {object});
     const u32 arg_a2 = first.v0;
     const u32 arg_a3 = first.v1;

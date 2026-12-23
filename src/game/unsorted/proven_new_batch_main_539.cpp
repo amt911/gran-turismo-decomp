@@ -67,7 +67,7 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 // its v1 go on), the middle call combines the object's +0x18/+0x1C with it, `last` builds the result at sp from the
 // middle call's v0/v1, the result is assigned to a1 when a1 is not sp and destroyed.
 void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_string, u32 virtual_offset, u32 middle,
-                             u32 last) {
+                             u32 last, bool vtable_in_v1 = true) {
     const u32 self = ctx.gpr[4];
     const u32 out = ctx.gpr[5];
     const u32 source = ctx.gpr[7];
@@ -79,6 +79,7 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
     const u32 first = word(rt, self + 0x18u);
     const u32 second = word(rt, self + 0x1Cu);
     if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_string});
+    if (vtable_in_v1) ctx.gpr[3] = word(rt, object);  // a method with no high word leaves it
     const GuestResult inner = call_indirect_result(rt, ctx, word(rt, word(rt, object) + virtual_offset), {object});
     const GuestResult middle_result = call_result(rt, ctx, middle, {first, second, inner.v0, inner.v1});
     // The final call's a1 is the middle callee's leftover: the asm never sets it again before the `jal`.
@@ -91,7 +92,8 @@ void func_08A5E40C(Runtime &rt, AllegrexContext &ctx) {
     build_from_two_virtuals(rt, ctx, 0x08CB0080u, 0x50u, 0x08B708C4u, 0x08A5DEE8u);
 }
 void func_08A8B410(Runtime &rt, AllegrexContext &ctx) {
-    build_from_two_virtuals(rt, ctx, 0x08CB1BE8u, 0x58u, 0x08B71720u, 0x08A8B098u);
+    build_from_two_virtuals(rt, ctx, 0x08CB1BE8u, 0x58u, 0x08B71720u, 0x08A8B098u,
+                            false);  // the asm loads this vtable into v0, not v1
 }
 
 // 0x08A78A4C (a0 = object, a1 = pointer to a source): the source's virtual +0x10 goes through 0x08B85EB8 at sp+4,

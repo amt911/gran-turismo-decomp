@@ -105,6 +105,8 @@ void func_08AB8FD8(Runtime &rt, AllegrexContext &ctx) {
             }
             f20 = f20 + f2;
             if (f5 < f2) f5 = f2;
+            // the column pointer the walk ends on stays in v0
+            ctx.gpr[2] = base + (static_cast<s32>(columns) > 0 ? columns * stride : 0u);
         }
     }
     const float absmax = std::fabs(f4);
@@ -115,6 +117,7 @@ void func_08AB8FD8(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, ctx.gpr[9], r1);
     if (ctx.gpr[10] != 0u) {
         const s32 total = static_cast<s32>(rows) * static_cast<s32>(columns);
+        ctx.gpr[2] = static_cast<u32>(total);
         const float r2 = call_g(rt, ctx, 0x08B49D7Cu, {}, {f20 / static_cast<float>(total)}).f0;
         put_float(rt, ctx.gpr[10], r2);
     }
@@ -219,10 +222,13 @@ void func_08A768F4(Runtime &rt, AllegrexContext &ctx) {
         if (c == 0) break;
         const u32 control = static_cast<u32>(c - 7);
         if (control < 7u) {
+            ctx.gpr[2] = 0x08C8F014u + control * 4u; // v0 = the jump table slot when the handler runs
             call_g(rt, ctx, 0x08A7677Cu, {self, kControlNames[control]});
         } else if (static_cast<u32>(c - 0x20) < 0x5Fu) {
+            ctx.gpr[2] = 1u;
             call_g(rt, ctx, 0x08A767ECu, {self, 0x08CB0E2Cu});
         } else {
+            ctx.gpr[2] = 0u;
             call_g(rt, ctx, 0x08A767ECu, {self, 0x08CB0E30u});
         }
         str += 1u;

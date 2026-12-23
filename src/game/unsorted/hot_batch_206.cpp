@@ -848,7 +848,9 @@ void func_088ED4BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 vtable = word(rt, self);
     put(rt, frame.at(4u), 1u);
     put(rt, frame.at(0u), 0u);
-    call_here(rt, ctx, word(rt, vtable + 0x18u));
+    ctx.gpr[3] = vtable;  // v1: the second result of a method that writes none
+    ctx.gpr[2] = word(rt, vtable + 0x18u);
+    call_here(rt, ctx, ctx.gpr[2]);
     ctx.gpr[5] = ctx.gpr[3];
     ctx.gpr[4] = ctx.gpr[2];
     const u32 entry = self + 0x4C0u;
@@ -859,7 +861,9 @@ void func_088ED4BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, self + 0x4C8u, 3u);
     }
     const u32 object = word(rt, self + 0x538u);
-    call_set(rt, ctx, word(rt, word(rt, object) + 0xF4u), {object, 2u, state, 6u, frame.at(0u), 8u});
+    ctx.gpr[3] = word(rt, object);
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xF4u);
+    call_set(rt, ctx, ctx.gpr[2], {object, 2u, state, 6u, frame.at(0u), 8u});
 }
 // 0x08901498 (a0 = an object, a1 = a delta): adds the delta to each of the fields +0x14, +0x1C, +0x24 and +0xC that is not zero, then
 // calls 0x088FB578(word(+0x14), delta) word(+0x10) times when that count is positive (v0 is the count then, else 0).
@@ -1731,6 +1735,7 @@ void func_08B37D8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             call_here(rt, ctx, 0x08B37C24u);
             count = static_cast<s32>(word(rt, object + 0x10u));
         }
+        G[2] = index + 1 < count ? 1u : 0u; // the loop test is what v0 holds after it
     }
 }
 // 0x08B4B7B4 (a0 = out, a1 = A, a2 = B; four floats each at +0, +4, +8, +0xC): the four-component product of A and B, arithmetic

@@ -214,8 +214,8 @@ void func_08C6A6C0(Runtime &rt, AllegrexContext &ctx) {
         }
         b_char = b_value;
     }
-    // Both streams at their end: decide from the item's table lengths alone.
-    if (a_char == 0xFFFFFFFFu && b_char == 0xFFFFFFFFu) {
+    // Both streams at their end, or both with a character left: decide from the item's table lengths alone.
+    if ((a_char == 0xFFFFFFFFu) == (b_char == 0xFFFFFFFFu)) {
         if (word(rt, pattern + 0x20u) == 0u) {
             rt.memory().store8(out_ptr, 0u);
         } else if (word(rt, pattern + 0x18u) != 0u) {
@@ -303,11 +303,7 @@ void func_08C6A6C0(Runtime &rt, AllegrexContext &ctx) {
             b_compare = b_slot == 0u ? 0xFFFFFFFFu : b_value;
         }
         index += 1u;
-        if (next != 0xFFFFFFFFu) {
-            matched = 1u;
-            break;
-        }
-        if (b_compare == 0xFFFFFFFFu) matched = 1u;
+        if ((next == 0xFFFFFFFFu) == (b_compare == 0xFFFFFFFFu)) matched = 1u;
         if (matched != 0u) break;
     }
     // The scan stopped: the item matched when the table it was still tracking ended exactly at the index.

@@ -368,15 +368,26 @@ void func_08A1F7C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0xB0u);
     SavedRegisters saved(rt, ctx, frame, {{20u, 0xA0u}, {17u, 0x94u}, {31u, 0xA4u}, {19u, 0x9Cu}, {18u, 0x98u}, {16u, 0x90u}});
     if (count > 0) {
+        // The callees spill s0-s4 where later stale reads find them: keep the original's values.
+        ctx.gpr[20] = object;
+        ctx.gpr[17] = list;
         u32 middle = 0u;
         if (count >= 2) {
             const u32 second = word(rt, list + 0x4u);
+            ctx.gpr[19] = 0u;
+            ctx.gpr[16] = second;
             if (second == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
             middle = call_set(rt, ctx, word(rt, word(rt, second) + 0x3Cu), {second});
         }
+        ctx.gpr[19] = middle;
         const u32 first = word(rt, list);
+        ctx.gpr[16] = first;
         if (first == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
         const u32 vtable = word(rt, first);
+        ctx.gpr[16] = frame.at(0xCu);
+        ctx.gpr[17] = frame.at(0x4u);
+        ctx.gpr[18] = frame.at(0x8u);
+        ctx.gpr[3] = vtable;  // the v1 a virtual that sets none leaves
         const u32 res = call_set(rt, ctx, word(rt, vtable + 0x40u), {first});
         // The virtual answers 64 bits: v1 (the high word) is the second argument.
         call_set(rt, ctx, 0x08ABE3A4u, {res, ctx.gpr[3], 3u, middle, frame.at(0xCu), 0x80u});
@@ -388,6 +399,8 @@ void func_08A1F7C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
         const u32 data = word(rt, frame.at(0x4u));
         const u32 header = data - 0xCu;
+        ctx.gpr[16] = header;
+        ctx.gpr[2] = 0x08D74FD0u;  // lui/addiu before the empty-string test
         if (header != 0x08D74FD0u) {
             const u32 c = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
             if (static_cast<s32>(c) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});

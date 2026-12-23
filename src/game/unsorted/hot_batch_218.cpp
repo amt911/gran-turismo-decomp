@@ -982,7 +982,9 @@ void func_08A33644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[7]);
     ctx.gpr[16] = object;
     if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CACC6Cu});
-    const u32 converted = call_set(rt, ctx, word(rt, word(rt, object) + 0x40u), {object});
+    const u32 table = word(rt, object);
+    ctx.gpr[3] = table;  // the method may leave v1: the original keeps the vtable there
+    const u32 converted = call_set(rt, ctx, word(rt, table + 0x40u), {object});
     const u32 converted_high = ctx.gpr[3];
     call_set(rt, ctx, 0x08B1B740u, {converted, converted_high});
     const u32 packed_low = ctx.gpr[2];

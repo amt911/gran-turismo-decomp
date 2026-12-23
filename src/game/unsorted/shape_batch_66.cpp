@@ -89,8 +89,8 @@ void func_08B31600(Runtime &rt, AllegrexContext &ctx) {
         if (call(rt, ctx, 0x08B2F704u, {self, a2, a3}) != 0u) continue;
         const u32 a3b = word(rt, slot + 0xCu);
         const u32 t0 = slot + 0x10u;
-        const u32 t1 = word(rt, slot + 0x408u);
-        const u32 t2 = word(rt, slot + 0x40Cu);
+        const u32 t1 = word(rt, slot + 0x410u);
+        const u32 t2 = word(rt, slot + 0x414u);
         const u32 out = frame.at(0x10u);
         put(rt, frame.at(4u), out);
         rt.memory().store8(out, 0u);
@@ -121,6 +121,7 @@ void func_08B31600(Runtime &rt, AllegrexContext &ctx) {
             call(rt, ctx, 0x08B3457Cu, {mutex});
         }
     }
+    ctx.gpr[2] = 0x20u;  // the loop bound
 }
 
 } // namespace shape_batch_66

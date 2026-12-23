@@ -194,7 +194,9 @@ void func_0886E0E0(Runtime &rt, AllegrexContext &ctx) {
             ctx.gpr[2] = tag_of('L', 'I', 'T', 'A');
             const u32 entry = call_set(rt, ctx, 0x0886A9A0u, {object, 5u, node});
             if (entry == 0u) return;
-            put(rt, frame.at(0x50u), ins(word(rt, frame.at(0x50u)), 2u, 5u, 3u));
+            const u32 flags = ins(word(rt, frame.at(0x50u)), 2u, 5u, 3u);
+            put(rt, frame.at(0x50u), flags);
+            ctx.gpr[2] = flags;  // the callees write no v0 on this path
             call_set(rt, ctx, 0x0886F854u, {frame.at(0x50u), a1, node});
             call_set(rt, ctx, 0x0886F894u, {entry, frame.at(0x50u), node});
         } else if (tag == tag_of('L', 'I', 'T', 'A')) {
@@ -308,11 +310,12 @@ void func_08C5086C(Runtime &rt, AllegrexContext &ctx) {
         const u32 inserted = call_set(rt, ctx, 0x08C50794u, {begin, position, block, frame.at(2u)});
         ctx.gpr[16] = inserted;
         if (inserted != 0u) copy_element(inserted, source, false);
-        call_set(rt, ctx, 0x08C50794u, {position, word(rt, container + 4u), inserted + 0x10u, frame.at(1u)});
+        const u32 moved_end = call_set(rt, ctx, 0x08C50794u, {position, word(rt, container + 4u), inserted + 0x10u, frame.at(1u)});
+        ctx.gpr[16] = moved_end;
         call_set(rt, ctx, 0x08C50744u, {word(rt, container), word(rt, container + 4u), frame.at(0u)});
         if (word(rt, container) != 0u) call_set(rt, ctx, 0x08B35254u, {word(rt, container)});
         put(rt, container + 8u, block + size);
-        put(rt, container + 4u, inserted);
+        put(rt, container + 4u, moved_end);
         put(rt, container, block);
         ctx.gpr[2] = block + size;
         return;
@@ -540,17 +543,16 @@ void func_08AEDD28(Runtime &rt, AllegrexContext &ctx) {
 // zero) before taking the new one. out then takes the handle and the block (use count up), the temporary block is released and
 // 0x08BBCFA0(pair) ends it. v0 = out.
 
-// 0x08860080 (a0 = the object, a1 = flags, a2 = an index array): the record the flags select (word +0x3E78 or its complement) is
+// 0x08860080 (a0 = the object, a1 = flags): the record the flags select (word +0x3E78 or its complement) is
 // object + that * 7224 + 0x608, its +0x1C32 the count and the handle at object +0x5AC's +0x59C (0x088D9F80) the number of entries.
 // The object's +0x3E7C gets four -1 halfwords. When byte +0x1C34 is clear the entries are only listed (0x088DC90C(handle, i) == 1
 // stores i at +0x3E7C); otherwise a 2 x entries + 0x1E dynamic array goes on the stack (+8 frame) and is cleared, the index list at
-// +0x1C20 (count +0x1C28, flag byte +0x102A per entry*168) or the caller's array (count +0x1C32) fills +0x3E7C while a byte is not
+// +0x1C20 (count +0x1C28, flag byte +0x102A per entry*168) or the array at record +0x1C2A (count +0x1C32) fills +0x3E7C while a byte is not
 // set at +0x102A of the entry's record, the +0x1C35 direction byte drives a selection sort on the records' +0x20 / +0x24 words, and
 // the entries whose array slot is still zero are appended. With flag bit 1 the list is reversed in place (s3 / 2 swaps).
 void func_08860080(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     const u32 flags = ctx.gpr[5];
-    const u32 other = ctx.gpr[6];
     GuestFrame frame(ctx, 0x50u);
     SavedRegisters saved(rt, ctx, frame, {{30u, 0x40u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x44u}, {23u, 0x3Cu}, {22u, 0x38u},
                                            {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {16u, 0x20u}});
@@ -627,12 +629,12 @@ void func_08860080(Runtime &rt, AllegrexContext &ctx) {
             const u32 length = count;
             if (static_cast<s32>(length) > 0) {
                 for (u32 step = 0u, slot = 0u;; ++step, slot += 2u) {
-                    const u32 index = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(other + (step << 1)))));
+                    const u32 index = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(record + 0x1C2Au + (step << 1)))));
                     const u32 answer = call_set(rt, ctx, 0x088DC90Cu, {handle, index, record + 0x1C2Au});
                     if (answer == 1u) {
                         rt.memory().store16(word(rt, dynamic) + (index << 1), 1u);
-                        ++listed;
                         rt.memory().store16(object + (listed << 1) + 0x3E7Cu, static_cast<std::uint16_t>(index));
+                        ++listed;
                     }
                     if (step + 1u == length) break;
                 }

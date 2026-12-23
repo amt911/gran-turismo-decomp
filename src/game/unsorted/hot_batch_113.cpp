@@ -784,8 +784,7 @@ void func_089A50A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // func_0888A93C(entry, record) picks the position of the first matching entry; that entry (or a new one at the end, or the
 // spare when the list is full) is returned 0 early when its key equals the record's key or when the key order disagrees
 // with the byte self->+0x1C35. Otherwise func_0888A878(entry, record) runs and the entry index is moved towards the front
-// while the previous entries' keys order wrongly (stopping with 1 on an equal key or the right order). Returns 0, 1 or the
-// last compared key's low word.
+// while the previous entries' keys order wrongly (stopping with 1 on an equal key or the right order). Returns 0 or 1.
 void func_0888AF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x20u);
     const std::uint32_t self = ctx.gpr[4];
@@ -865,7 +864,7 @@ void func_0888AF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, slot + 4u, previous);
         slot -= 4u;
         if (position == step) {
-            ctx.gpr[2] = low;
+            ctx.gpr[2] = 1u;  // 0x0888B1A4, the delay slot of the order test
             return;
         }
     }
@@ -1126,6 +1125,7 @@ void func_088A66A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low_a, high_a});
             call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low_b, high_b});
         }
+        ctx.gpr[2] = 3u; // the pair loop's bound
         return;
     }
     const auto rekey = [&](std::uint32_t kind) {
@@ -1138,6 +1138,7 @@ void func_088A66A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const auto rewrite = [&]() {
         record = records;
         for (std::uint32_t index = 0u; index != 3u; ++index, record += 0x180u) call_set(rt, ctx, 0x089348D0u, {record, ctx.gpr[5], low, high});
+        ctx.gpr[2] = 3u;
     };
     if (!(first == low && high == 0xFFFFFFFFu)) rewrite();
     low = rekey(0x1Au);

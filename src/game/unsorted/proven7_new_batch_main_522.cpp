@@ -93,6 +93,7 @@ void func_08B094AC(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = word(rt, 0x08D4744Cu);
     GuestFrame frame(ctx, 0x10u);
     put(rt, 0x08D4744Cu, 0u);
+    ctx.gpr[2] = 0x08D40000u;  // `lui` of the slots: kept when the release writes no v0
     if (first != 0u) call(rt, ctx, 0x08B1B99Cu, {first});
     ctx.gpr[2] = call(rt, ctx, 0x08B35254u, {word(rt, 0x08D47448u)});
     put(rt, 0x08D47448u, 0u);

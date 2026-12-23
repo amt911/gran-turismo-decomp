@@ -307,7 +307,7 @@ void func_08BAB0A0(Runtime &rt, AllegrexContext &ctx) {
         const u32 wanted = existing + (existing < count ? count : existing);
         u32 new_bytes = 0u;
         u32 new_begin = 0u;
-        if (wanted != 0u) {
+        if (wanted < existing || wanted != 0u) {
             new_bytes = wanted < existing ? 0xFFFFFFF0u : wanted * 0xACu;
             new_begin = call_set(rt, ctx, 0x08B35DA0u, {new_bytes});
         }
@@ -340,7 +340,8 @@ void func_08BAB0A0(Runtime &rt, AllegrexContext &ctx) {
     if (count >= after) {
         // The tail is shorter than the inserted run: fill past the end, then move the tail after it.
         call_set(rt, ctx, 0x08BAACA0u, {finish, count - after, temporary, frame.at(5u)});
-        const u32 middle = finish + (count - after) * 0xACu;
+        const u32 middle = word(rt, self + 4u) + (count - after) * 0xACu;
+        put(rt, self + 4u, middle);  // stored before the move (the `sw` in the jal's delay slot)
         call_set(rt, ctx, 0x08BAABC8u, {position, old_finish, middle, frame.at(4u)});
         const u32 new_finish = word(rt, self + 4u) + tail_words * 4u;
         put(rt, self + 4u, new_finish);
@@ -354,8 +355,8 @@ void func_08BAB0A0(Runtime &rt, AllegrexContext &ctx) {
         // Backward copy of the elements before the split, one whole element per step.
         u32 source = split - 0xACu;
         u32 destination = old_finish - 0xACu;
-        u32 remaining = moved;
-        while (remaining != 0u) {
+        std::int32_t remaining = static_cast<std::int32_t>(moved);
+        while (remaining > 0) {  // `blez`: an end that is not a whole element can make this negative
             for (u32 offset = 0u; offset != 0xA0u; offset += 0x10u) {
                 for (u32 index = 0u; index != 4u; ++index)
                     put(rt, destination + offset + 4u * index, word(rt, source + offset + 4u * index));

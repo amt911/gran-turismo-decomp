@@ -1501,7 +1501,8 @@ void dispatch_anim(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u
     const u32 scene = word(rt, self + 0x70u);
     rt.memory().store8(scene + 0x7Cu, 0u);
     const u32 flags = word(rt, frame.at(0x40u));
-    put(rt, frame.at(0x40u), ins(flags, 2u, 5u, 3u));
+    ctx.gpr[2] = ins(flags, 2u, 5u, 3u); // stays in v0: neither call below writes it
+    put(rt, frame.at(0x40u), ctx.gpr[2]);
     call_set(rt, ctx, 0x0886F854u, {frame.at(0x40u), arg, command});
     call_set(rt, ctx, 0x0886F894u, {part5, frame.at(0x40u)});
 }
@@ -1798,7 +1799,7 @@ void func_08C7759C(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 source = word(rt, self + 0x90u);
     const u32 unit = word(rt, self + 0x7Cu);
-    const u32 count = unit < 2u ? unit - 1u : 1u;
+    const u32 count = unit < 2u ? 1u : unit - 1u;  // 0x08C77668, `movz v1, unit - 1, unit < 2`
     put(rt, frame.at(0u), count);
     if (source == 0u) {
         call_set(rt, ctx, 0x08B5A9FCu, {unit - 1u});
@@ -1958,10 +1959,10 @@ void func_08C7759C(Runtime &rt, AllegrexContext &ctx) {
             return;
         }
         if (wrote_eof != 0u) {
-            excess = 1u;
             reset(status);
             return;
         }
+        excess = 1u; // delay slot 0x08C7783C: one more byte is read on the next turn
         buffer = word(rt, self + 0x94u);
     }
 }

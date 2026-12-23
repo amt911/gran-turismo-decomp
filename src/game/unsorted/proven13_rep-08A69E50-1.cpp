@@ -216,6 +216,7 @@ void reset_global_list(Runtime &rt, AllegrexContext &ctx) {
     put(rt, head + 0x20u, 0u);
     put(rt, head + 0x24u, 0u);
     put(rt, head + 0x14u, 0u);
+    ctx.gpr[2] = head + 0xCu;  // 0x088B27C8, v0 across the call
     u32 result = call(rt, ctx, 0x08BB1304u, {word(rt, head), word(rt, head + 4u), frame.at(0u)});
     const u32 node = word(rt, head);
     if (node != 0u) result = call(rt, ctx, 0x08B35254u, {node});

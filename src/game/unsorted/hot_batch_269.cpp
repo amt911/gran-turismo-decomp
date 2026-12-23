@@ -368,6 +368,7 @@ void func_08958F20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 const u32 entry = ctx.gpr[2];
                 ctx.gpr[18] = entry;
                 const u32 value = word(rt, entry + 8u);
+                ctx.gpr[2] = value;
                 const u32 kind = sext(load8(value + 3u), 8);
                 if (kind == 4u) {
                     const u32 target = word(rt, object + 0x1Cu);

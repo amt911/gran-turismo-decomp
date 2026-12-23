@@ -1151,6 +1151,7 @@ void func_08BBB178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
             source -= 0x20u;
             for (u32 word_index = 0; word_index < 8u; ++word_index)
                 put(rt, target + 4u * word_index, word(rt, source + 4u * word_index));
+            ctx.gpr[2] = word(rt, source);  // the copy loads through v0, which the fill can leave
         }
         (void)call(rt, ctx, 0x08BBA77Cu, {position, position + (word(rt, frame.at(0x30u)) << 5), frame.at(0x0Cu)});
         return;
@@ -1162,6 +1163,7 @@ void func_08BBB178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     put(rt, vector + 4u, extended);
     (void)call(rt, ctx, 0x08BBAF0Cu, {position, finish, extended, frame.at(4u)});
     put(rt, vector + 4u, word(rt, vector + 4u) + (after << 5));
+    ctx.gpr[2] = after << 5;  // 0x08BBB318
     (void)call(rt, ctx, 0x08BBA77Cu, {position, finish, frame.at(0x0Cu)});
 }
 
@@ -1195,7 +1197,7 @@ bool tag_matches(Runtime &rt, AllegrexContext &ctx, u32 self, u32 type_function)
 // result, which is exact for every input and is what the original executes.
 float float_of_unsigned(u32 value) {
     if (static_cast<s32>(value) >= 0) return static_cast<float>(static_cast<s32>(value));
-    const float half = static_cast<float>(static_cast<s32>((value >> 1) + (value & 1u)));
+    const float half = static_cast<float>(static_cast<s32>((value >> 1) | (value & 1u)));
     return half + half;
 }
 float float_of_signed_byte(Runtime &rt, u32 address) { return static_cast<float>(static_cast<std::int8_t>(rt.memory().load8(address))); }

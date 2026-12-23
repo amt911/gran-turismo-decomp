@@ -1182,6 +1182,7 @@ void func_08A28884(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B85EB8u, {text, name, frame.at(1u)});
     call_set(rt, ctx, 0x08A6D2D4u, {temporary, text});
     keep_temporary(rt, ctx, target, temporary);
+    ctx.gpr[2] = 0x08D74FD0u;  // lui/addiu before the empty-string test
     release_string(rt, ctx, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
 }
 
@@ -2384,6 +2385,7 @@ void func_08A1FE40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B85EB8u, {text, buffer, frame.at(1u)});
     call_set(rt, ctx, 0x08A6D2D4u, {temporary, text});
     keep_temporary(rt, ctx, target, temporary);
+    ctx.gpr[2] = 0x08D74FD0u;  // lui/addiu before the empty-string test
     release_string(rt, ctx, text, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
 }
 

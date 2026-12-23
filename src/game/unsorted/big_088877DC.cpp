@@ -91,6 +91,7 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 block) {
 // reference dropped. v0 is left as the counts and the calls leave it.
 void move_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 new_block) {
     const u32 old = word(rt, slot);
+    ctx.gpr[2] = old;  // v0 on the way out when both blocks are the same (null) one
     if (new_block != old) {
         if (new_block != 0u) add_count(rt, ctx, new_block + 4u);
         if (old != 0u) release_block(rt, ctx, old);
@@ -216,7 +217,8 @@ void func_088877DC(Runtime &rt, AllegrexContext &ctx) {
                 const u32 table = word(rt, table_owner + 4u);
                 const s32 records =
                     (static_cast<s32>(word(rt, table + 0x24u)) - static_cast<s32>(word(rt, table + 0x20u))) >> 4;
-                if (!(record_index < records)) continue;
+                ctx.gpr[2] = record_index < records ? 1u : 0u;  // the slt, v0 on the way out of the last turn
+                if (ctx.gpr[2] == 0u) continue;
                 const u32 record = word(rt, table + 0x20u) + static_cast<u32>(record_index) * 16u;
                 const u32 factory = word(rt, container + 0x14u);
                 call_indirect(rt, ctx, word(rt, word(rt, factory) + 8u),

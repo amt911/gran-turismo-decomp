@@ -295,7 +295,7 @@ void func_08C5C4B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
     u32 cursor = name + compared;  // s1: the rest of the matched name
 
     // --- the rest of the name against whichever cursor carries a character (0x08C5C8B8) ---
-    while (compared != name_length) {
+    while (compared < name_length) {  // entered only below the length (`sltu`), left when it is reached
         // The first cursor's carried character (s1), refreshed when the cache holds none (0x08C5C8BC).
         u32 a_now;
         if (a.object == 0u) {

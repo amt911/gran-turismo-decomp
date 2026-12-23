@@ -146,7 +146,7 @@ void func_08B685B0(Runtime &rt, AllegrexContext &ctx) {
             const Dbl t = add(p_l, p_h);
             const Dbl tz{0u, t.hi};
             const Dbl u = mul(tz, lg2_h);
-            const Dbl v = add(mul(sub(p_l, sub(t, p_h)), lg2), mul(tz, lg2_l));
+            const Dbl v = add(mul(sub(p_l, sub(tz, p_h)), lg2), mul(tz, lg2_l));
             z = add(u, v);
             const Dbl w = sub(v, sub(z, u));
             const Dbl zz = mul(z, z);

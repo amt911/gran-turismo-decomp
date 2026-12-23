@@ -2841,6 +2841,7 @@ void func_08BDF434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                     source -= 0x1Cu;
                 }
             }
+            ctx.gpr[2] = count << 2;  // 0x08BDF638
             call_set(rt, ctx, 0x08BDEDECu, {position, position + moved_bytes, temp});
         } else {
             call_set(rt, ctx, 0x08BDE5B0u, {end, count - after, temp, frame.at(9u)});
@@ -2848,6 +2849,7 @@ void func_08BDF434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             put(rt, vector + 4u, new_end);
             call_set(rt, ctx, 0x08BDE44Cu, {position, end, new_end, frame.at(8u)});
             put(rt, vector + 4u, word(rt, vector + 4u) + (after_raw << 2));
+            ctx.gpr[2] = after_raw << 2;  // 0x08BDF6AC
             call_set(rt, ctx, 0x08BDEDECu, {position, end, temp});
         }
         call_set(rt, ctx, 0x08BDD7C8u, {word(rt, frame.at(0x20u)), word(rt, frame.at(0x24u)), frame.at(1u)});

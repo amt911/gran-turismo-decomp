@@ -70,7 +70,8 @@ void total_over_list(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u3
     u32 high_total = 0u;
     for (u32 node = word(rt, 0x08D7734Cu); node != 0u;) {
         const u32 object = word(rt, node + 4u);
-        const u32 target = word(rt, word(rt, object) + slot);
+        ctx.gpr[3] = word(rt, object); // the vtable stays in v1: a method that leaves v1 alone adds it to the high word
+        const u32 target = word(rt, ctx.gpr[3] + slot);
         const u32 low = call_indirect(rt, ctx, target, {object});
         const u32 high = ctx.gpr[3];
         node = word(rt, node);

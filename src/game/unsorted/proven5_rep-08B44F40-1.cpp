@@ -172,6 +172,7 @@ void func_08B44F40(Runtime &rt, AllegrexContext &ctx) {
         const u32 object = word(rt, self + 0xB0u);
         ctx.gpr[16] = object;
         const u32 object_table = word(rt, object);
+        ctx.gpr[3] = object_table;  // v1 = the vtable at the jalr
         const GuestResult handled = call_indirect(rt, ctx, word(rt, object_table + 0x3Cu), {object}, {});
         // a3 is the callee's v1 after the jalr (delay slot `addu $a3,$v1,$zero`), not the object's table.
         const u32 entry = call_set(rt, ctx, 0x08B3F098u, {self + 0x8DCu, argument, handled.v0, handled.v1});

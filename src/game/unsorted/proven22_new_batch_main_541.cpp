@@ -151,8 +151,11 @@ void func_08BBF7E8(Runtime &rt, AllegrexContext &ctx) {
             put(rt, slot + 4u, allocated);
             const u32 capacity_end = allocated + (static_cast<u32>(size) << 4);
             put(rt, slot, allocated);
-            const u32 copied = call(rt, ctx, 0x08BBEC68u, {source_begin, source_end, allocated, sp});
+            // The range is read again, and the capacity end is stored before the copy (delay slot 0x08BBF888).
+            const u32 from = word(rt, in + 4u);
+            const u32 to = word(rt, in + 8u);
             put(rt, slot + 8u, capacity_end);
+            const u32 copied = call(rt, ctx, 0x08BBEC68u, {from, to, allocated, sp});
             put(rt, slot + 4u, copied);
             put(rt, out + 0x10u, word(rt, in + 0x10u));
         }

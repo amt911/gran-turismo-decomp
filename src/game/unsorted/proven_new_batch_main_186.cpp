@@ -140,12 +140,20 @@ void func_088A1A3C(Runtime &rt, AllegrexContext &ctx) {
     const s32 entry = signed_half(rt, word(rt, self + 0x10u) + index);
     const u32 count = static_cast<u32>(entry > 0 ? entry : 0);
     const u32 record = word(rt, self + 8u) + count * kRecordStride + 8u;
+    // The original holds count, record and self in s0-s2 across the calls; the callees spill them.
+    const u32 saved[3] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18]};
+    ctx.gpr[16] = count;
+    ctx.gpr[17] = record;
+    ctx.gpr[18] = self;
     if (flag != 0u) {
         call(rt, ctx, 0x088A5814u, {record, value});
     } else {
         call(rt, ctx, 0x088A6C48u, {record, value});
     }
     call(rt, ctx, 0x088A6068u, {record, word(rt, self + 0x4Cu) + count * kElementStride});
+    ctx.gpr[16] = saved[0];
+    ctx.gpr[17] = saved[1];
+    ctx.gpr[18] = saved[2];
     ctx.gpr[2] = record;
 }
 

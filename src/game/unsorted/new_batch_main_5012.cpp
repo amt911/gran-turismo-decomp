@@ -829,7 +829,7 @@ bool tag_matches(Runtime &rt, AllegrexContext &ctx, u32 self, u32 type_function)
 // result, which is exact for every input and is what the original executes.
 float float_of_unsigned(u32 value) {
     if (static_cast<s32>(value) >= 0) return static_cast<float>(static_cast<s32>(value));
-    const float half = static_cast<float>(static_cast<s32>((value >> 1) + (value & 1u)));
+    const float half = static_cast<float>(static_cast<s32>((value >> 1) | (value & 1u)));
     return half + half;
 }
 float float_of_signed_byte(Runtime &rt, u32 address) { return static_cast<float>(static_cast<std::int8_t>(rt.memory().load8(address))); }

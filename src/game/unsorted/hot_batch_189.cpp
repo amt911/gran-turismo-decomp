@@ -2126,6 +2126,7 @@ void func_08B324CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
         G[16] = 0x08D70000u;
         const u32 state = word(rt, 0x08D69168u);
+        if (state != 0u) ctx.gpr[2] = state == 1u ? 1u : 2u;  // the constants the compares leave
         if (state == 1u) {
             call_here(rt, ctx, 0x08B32350u);
         } else if (state == 2u) {
