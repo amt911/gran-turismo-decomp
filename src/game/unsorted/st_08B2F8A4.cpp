@@ -96,7 +96,7 @@ void func_08B30000(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B2F1B4u, {0x08D69164u});
     const s32 status = signed_of(call(rt, ctx, 0x08C7AE70u, {pool + 0x1000u, 1u}));
     if (status < 0) {
-        const u32 error = call(rt, ctx, 0x08B2F17Cu, {0x1800u});
+        const u32 error = call(rt, ctx, 0x08B2F17Cu, {0x1800u, 1u});
         put(rt, 0x08D69164u, error);
         call(rt, ctx, guest::heap_unlock, {second});
         call(rt, ctx, 0x08B2E0A4u, {first});
@@ -161,7 +161,7 @@ void func_08B30660(Runtime &rt, AllegrexContext &ctx) {
     const u32 extra = argument(ctx, 6);
     u32 flag = argument(ctx, 7) & 0xFFu;
     const u32 incoming = frame_pointer(ctx);
-    GuestFrame frame(ctx, 0x60u);
+    GuestVarFrame frame(ctx, 0x60u);
     const u32 handle = word(rt, self + 0xCu);
     const u32 direct = u8_at(rt, incoming + 0x60u);
     const u32 done = word(rt, incoming + 0x64u);
@@ -200,7 +200,7 @@ void func_08B30660(Runtime &rt, AllegrexContext &ctx) {
                     answer = call(rt, ctx, 0x08B30538u, {self, cached.a1, position, position_high, data, size, mode});
                 }
             } else {
-                const u32 message = frame_pointer(ctx) - ((size + 0x2Au) & ~15u);
+                const u32 message = frame.alloca_bytes(size, 0x2Au, 4u);  // from here on the callees run below the message
                 const u32 key_low = word(rt, frame.at(8u));
                 const u32 key_high = word(rt, frame.at(0xCu));
                 put(rt, message, mode);

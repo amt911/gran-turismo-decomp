@@ -25,7 +25,7 @@ void func_089164E8(Runtime &rt, AllegrexContext &ctx) {
     const u32 second_quad = out + 0x10u;
     const u32 third_quad = out + 0x20u;
     const u32 fourth_quad = out + 0x30u;
-    call(rt, ctx, 0x088D32E0u, {sp + 0xCu, word(rt, holder + 4u), 6u});
+    call(rt, ctx, 0x088D32E0u, {sp + 0xCu, word(rt, holder + 4u), 6u}, {parameter});
     put(rt, sp + 0x28u, word(rt, sp + 0xCu));
     put(rt, sp + 0x2Cu, word(rt, sp + 0x10u));
     put(rt, sp + 0x30u, word(rt, sp + 0x14u));
