@@ -554,20 +554,6 @@ void func_08A444FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08A4CD1C: locks 0x08CF68F0 (0x08B2EEB8), allocates 0x2C bytes (0x08B62344) and builds them (0x08A50A7C), keeps the object at
 // self+0x78, finalises it with 0x08A50400 and stores 0x08B6461C(0x1000) at self+0x98.
 void func_08A4CD1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = 0x08CF68F0u; call_here(rt, ctx, 0x08B2EEB8u); G[4] = 0x2Cu; call_here(rt, ctx, 0x08B62344u); G[17] = G[2]; G[4] = G[2]; call_here(rt, ctx, 0x08A50A7Cu); G[4] = G[17]; put(rt, G[16] + 0x78u, G[17]); call_here(rt, ctx, 0x08A50400u); G[4] = 0x1000u; call_here(rt, ctx, 0x08B6461Cu); put(rt, G[16] + 0x98u, G[2]); } G[16] = s0; G[17] = s1; }
-// 0x08A50FCC: takes the 0x08CF6D34 guard (0x08B344E0), releases the two objects at self+0 and self+4 (0x08C7AC68 when set) and drops
-// the guard with a tail call to 0x08B3457C.
-void func_08A50FCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 self = ctx.gpr[4];
-    call_set(rt, ctx, 0x08B344E0u, {0x08CF6D34u});
-    const u32 first = word(rt, self);
-    if (first != 0u) call_set(rt, ctx, 0x08C7AC68u, {first});
-    const u32 second = word(rt, self + 4u);
-    if (second != 0u) call_set(rt, ctx, 0x08C7AC68u, {second});
-    ctx.gpr[4] = 0x08CF6D34u;
-    jump(ctx, 0x08B3457Cu);
-}
 // 0x08A5EB6C: bumps the 64-bit counter at self+0x18 / self+0x1C, passes (carry, low, high) to 0x08A5DEE8 over the local frame, pushes
 // the frame value into holder (0x08A5BAD8 when holder is not the frame) and releases the frame with 0x08A5B9EC.
 void func_08A5EB6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1354,7 +1340,6 @@ HOT189(0x08A330E0u, func_08A330E0, Word);
 HOT189(0x08A332D0u, func_08A332D0, Word);
 HOT189(0x08A444FCu, func_08A444FC, Word);
 // HOT189(0x08A4CD1Cu, func_08A4CD1C, Word);  // no comparable synthetic case yet
-HOT189(0x08A50FCCu, func_08A50FCC, Word);
 HOT189(0x08A5EB6Cu, func_08A5EB6C, Word);
 HOT189(0x08A83D10u, func_08A83D10, Word);
 HOT189(0x08A690E4u, func_08A690E4, Word);

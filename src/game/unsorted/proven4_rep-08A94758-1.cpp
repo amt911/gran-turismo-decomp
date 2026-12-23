@@ -32,36 +32,6 @@ void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, s
 
 // 08B01A9C: a lookup; when it answers nothing, a second lookup and a store of the half-word fields of the record.
 
-// 08A94758: copies the bound pair of `other` into `self`; returns self (no copy when they are the same object).
-void func_08A94758(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    if (self != other) {
-        call(rt, ctx, 0x08A781D4u, {self});
-        const u32 old = word(rt, self + 0x14u);
-        if (old != 0u) {
-            call(rt, ctx, 0x08B35254u, {old});
-        }
-        const u32 first = word(rt, other + 0x1Cu);
-        const u32 second = word(rt, other + 0x20u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, first);
-        put(rt, self + 0x1Cu, first);
-        put(rt, self + 0x20u, second); // asm: sw in the delay slot of `beqz v0`, so it runs on every path
-        if (first != 0u) {
-            const u32 made = call(rt, ctx, 0x08B35840u, {second, first});
-            put(rt, self + 0x14u, made);
-            ctx.gpr[4] = made;
-            const u32 link = word(rt, other + 0x14u);
-            if (link != 0u) {
-                call(rt, ctx, 0x08B79A88u, {made, link, word(rt, other + 0x1Cu)});
-            }
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 // 08B21F48: two lookups through the same helper; returns the bits both pointers keep (two-word result, v0/v1).
 
 // 08A9C014 / 08A9BE40: a sub-object's method table; calls slot `index` of the table at `field` (virtual call), then a
@@ -116,4 +86,3 @@ void guarded_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u3
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3460_p4::name, gt::ReturnKind::kind)
-NEWM(0x08A94758u, func_08A94758, Word);

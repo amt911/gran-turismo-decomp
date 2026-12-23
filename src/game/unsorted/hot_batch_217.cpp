@@ -820,41 +820,6 @@ void func_08A33850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // the word at table + 0x18's + 0xC (after 0x08A5BB7C with 0x08CAFB0C when that is 0), plus the offset is the a3 of 0x08A57B54
 // (a0 = frame, a1 = record + 0x38, a2 = table + 0x18); then 0x08A76ABC (self, frame) and 0x08A5B9EC (frame). v0 = self.
 void func_08A5B5C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x30u); G[20] = G[5] + 0x38u; G[19] = G[4]; G[4] = 0x08CAFB04u; G[18] = G[7]; G[16] = word(rt, G[5] + 0x38u); G[17] = G[6]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x120u); G[4] = G[16]; call_here(rt, ctx, G[2]); { const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[2])) * static_cast<std::int32_t>(G[18]); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); } G[2] = word(rt, G[17] + 0x1Cu); G[16] = ctx.lo; G[7] = G[2] + G[16]; if (G[2] == 0u) { G[18] = word(rt, G[17] + 0x18u); G[4] = 0x08CAFB0Cu; if (G[18] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, G[18] + 0xCu); G[7] = G[2] + G[16]; } G[6] = G[17] + 0x18u; G[5] = G[20]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A57B54u); G[4] = G[19]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A76ABCu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
-// 0x08A9DBE0: object constructor. 0x08A5B828 first (a0 unchanged); vtable 0x08CD48C0 at +0; the self-linked list heads at
-// +0x10 / +0x1C / +0x18 and +0x24 / +0x28 / +0x2C / +0x30 cleared or linked as the original does (+0x20, +0x14, +0x10 = 0); 0x08A76AB4
-// on +0x34, +0x38, +0x3C and +0x40 (a1 = 0x08CF6ED8); the table word 0x08D74FDC at +0x44 and +0x48, 0x08B28DCC on +0x4C (a1 left as
-// the last call left it); 0x08A98A70 on +0x74 and +0x78; byte 0 at +0x7C.
-void func_08A9DBE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    call_here(rt, ctx, 0x08A5B828u);
-    put(rt, self, 0x08CD48C0u);
-    const u32 head = self + 0xCu;
-    put(rt, head + 0x10u, self + 0x10u);
-    put(rt, head + 0x14u, 0u);
-    put(rt, head + 0x4u, 0u);
-    put(rt, head + 0x8u, 0u);
-    put(rt, head + 0xCu, self + 0x10u);
-    const u32 pair = self + 0x24u;
-    const u32 tail = self + 0x2Cu;
-    put(rt, pair + 4u, pair);
-    put(rt, self + 0x24u, pair);
-    put(rt, tail, tail);
-    put(rt, tail + 4u, tail);
-    call_set(rt, ctx, 0x08A76AB4u, {self + 0x34u, 0x08CF6ED8u});
-    call_set(rt, ctx, 0x08A76AB4u, {self + 0x38u, 0x08CF6ED8u});
-    call_set(rt, ctx, 0x08A76AB4u, {self + 0x3Cu, 0x08CF6ED8u});
-    call_set(rt, ctx, 0x08A76AB4u, {self + 0x40u, 0x08CF6ED8u});
-    const u32 table_ref = 0x08D74FD0u + 0xCu;
-    put(rt, self + 0x48u, table_ref);
-    put(rt, self + 0x44u, table_ref);
-    ctx.gpr[2] = table_ref;
-    ctx.gpr[4] = self + 0x4Cu;
-    call_here(rt, ctx, 0x08B28DCCu);
-    call_set(rt, ctx, 0x08A98A70u, {self + 0x74u});
-    call_set(rt, ctx, 0x08A98A70u, {self + 0x78u});
-    store8(self + 0x7Cu, 0u);
-}
 // 0x08AB7190: 0x08AB7054 (a0 = frame + 8, a1 = self) and 0x08AB7004 (a0 = frame + 4, a1 = self) fill two words; then 0x08A767EC
 // (a0 = record, a1 = 0x08CB4280, a2 = the first word, a3 = the second word). Each of the two words is released like the 0x08AB7190
 // pair of 0x08B60804 / 0x08B8542C (a0 = word - 0xC, the table at 0x08D74FD0 excluded; the frame's +1 and +0 are the a1 arguments).
@@ -963,7 +928,6 @@ HOT217(0x08945DB0u, func_08945DB0, Word);
 HOT217(0x089C1D64u, func_089C1D64, Word);
 HOT217(0x08A33850u, func_08A33850, Word);
 // HOT217(0x08A5B5C0u, func_08A5B5C0, Word);  // no comparable synthetic case yet
-HOT217(0x08A9DBE0u, func_08A9DBE0, Word);
 // HOT217(0x08AB7190u, func_08AB7190, Word);  // no comparable synthetic case yet
 // HOT217(0x08ACBD20u, func_08ACBD20, Word);  // no comparable synthetic case yet
 // HOT217(0x08AD2204u, func_08AD2204, Word);  // no comparable synthetic case yet

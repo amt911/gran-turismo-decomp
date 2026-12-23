@@ -50,67 +50,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
 
 // Appends a copy of every node of the source list (sentinel at source + 0x18) to the vector at (*self) + 0x14.
 
-// Builds a string from the one func_08A7C3A4 answers and assigns it to `destination`.
-void func_08A7FBE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = frame.at(4u);
-    const u32 built = frame.at(8u);
-    const u32 copy = frame.at(0x0Cu);
-
-    call(rt, ctx, 0x08A7C3A4u, {holder});
-    const u32 object = word(rt, holder);
-    ctx.gpr[4] = 0x08CB1360u;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1360u});
-    call(rt, ctx, 0x08A7F8E8u, {built, object, 0u, 0x08CB14B4u});
-    call(rt, ctx, 0x08A6D2D4u, {copy, built});
-    ctx.gpr[4] = destination;
-    if (destination != copy) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, copy)});
-    call(rt, ctx, 0x08A5B9ECu, {copy});
-    release_string(rt, ctx, built, frame.at(0u));
-    call(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
-// Takes the first free one of the six 0x1C-byte slots at 0x08CFFD90 and returns its first word; when all are busy,
-// hands the request to func_08B1B92C.
-void func_08AC79B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 request = ctx.gpr[4];
-    const u32 extra = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-
-    u32 slot = 0x08CFFD90u;
-    for (u32 index = 0u; index != 6u; ++index, slot += 0x1Cu) {
-        const u32 lock = word(rt, slot + 8u);
-        call(rt, ctx, 0x08B34888u, {lock});
-        const u32 busy = rt.memory().load8(slot + 0x0Du);
-        ctx.gpr[2] = busy;
-        ctx.gpr[4] = lock;
-        if (busy == 0u) {
-            ctx.gpr[2] = 1u;
-            rt.memory().store8(slot + 0x0Du, 1u);
-            const u32 second = word(rt, request + 4u);
-            const u32 first = word(rt, request);
-            const u32 target = word(rt, slot + 4u);
-            put(rt, slot + 0x14u, second);
-            put(rt, slot + 0x10u, first);
-            put(rt, slot + 0x18u, extra);
-            ctx.gpr[2] = first;
-            ctx.gpr[3] = second;
-            call(rt, ctx, 0x08B28C74u, {target});
-            const u32 answer = word(rt, slot);
-            call(rt, ctx, 0x08B34B24u, {lock});
-            ctx.gpr[2] = answer;
-            return;
-        }
-        call(rt, ctx, 0x08B34B24u, {lock});
-    }
-    const u32 arguments = frame.at(0u);
-    ctx.gpr[2] = 0x3000u;
-    put(rt, arguments + 4u, 0x3000u);
-    put(rt, arguments, 0u);
-    call(rt, ctx, 0x08B1B92Cu, {request, arguments, extra, 0u});
-}
-
 // Stops the object's voices (halfwords at +0x38), unlinks it and appends it to the free list at 0x08D409A4.
 
 // Marks the entry at `base + offset` empty (halfwords -1, word 0 after the second).
@@ -157,6 +96,4 @@ void func_08BBF46C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3569_p12::name, gt::ReturnKind::Word)
-NEWM(0x08A7FBE8u, func_08A7FBE8);
-NEWM(0x08AC79B0u, func_08AC79B0);
 NEWM(0x08BBF46Cu, func_08BBF46C);

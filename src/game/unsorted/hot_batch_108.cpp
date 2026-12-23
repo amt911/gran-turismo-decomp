@@ -134,18 +134,6 @@ void func_08AF9500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = element;
 }
 
-// func_08AA27A4(this, holder) -> this, after (*holder)->virtual +0xC(this, *holder); a null *holder first reports
-// through func_08A5BB7C(0x08CB2B50).
-void func_08AA27A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t object = word(rt, ctx.gpr[5]);
-    ctx.gpr[4] = 0x08CB2B50u;
-    if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2B50u});
-    (void)call_virtual_at(rt, ctx, object, 0xCu, {self, object});
-    ctx.gpr[2] = self;
-}
-
 // func_08A0F938(this, p) -> func_08B20A54(&f, *p, 0) after func_08B20920(&f, 0x08C8E004); its low 4 bits go to bits
 // 20-23 of this->+0x60.
 void func_08A0F938(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -333,7 +321,6 @@ HOT108(0x08BAE2B0u, func_08BAE2B0, Word);
 HOT108(0x089E4BC4u, func_089E4BC4, Word);
 HOT108(0x08BBBEF8u, func_08BBBEF8, Word);
 HOT108(0x08AF9500u, func_08AF9500, Word);
-HOT108(0x08AA27A4u, func_08AA27A4, Word);
 HOT108(0x08A0F938u, func_08A0F938, Word);
 HOT108(0x088DA7ACu, func_088DA7AC, Word);
 HOT108(0x089EE140u, func_089EE140, Word);

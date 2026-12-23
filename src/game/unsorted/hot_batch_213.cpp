@@ -465,30 +465,6 @@ void func_08A9ABA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08ABF30C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 table = self + 0x1Cu;
-    const u32 tail = table + 0x100u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self, 0x08CD6390u);
-        ctx.fpr[0] = 1.0f;
-        put_float(rt, self + 8u, 1.0f);
-        put(rt, self + 4u, 0u);
-        for (u32 row = 0u; row < 0x10u; ++row) {
-            for (u32 column = 0u; column < 4u; ++column) put(rt, table + 0x10u * row + 4u * column, 0u);
-        }
-        call_set(rt, ctx, 0x08B28DCCu, {tail});
-        call_set(rt, ctx, 0x08ABF694u, {self + 0x144u});
-        put(rt, self + 0x154u, 0u);
-        call_set(rt, ctx, 0x08B344E0u, {tail});
-        for (u32 row = 0u; row < 0x10u; ++row) put(rt, table + 0x10u * row, value);
-        ctx.gpr[2] = tail;
-        ctx.gpr[4] = tail;
-    }
-    jump(ctx, 0x08B3457Cu);
-}
 // Object byte +0x34 (signed) that is not negative: func_08C7AB38(byte), func_08C7A988(0x2710), the byte becomes -1, and the
 // handle at 0x08D41AD0+0x474 is released (func_08C7AA20). The halfword +0x30 then drops one of the counters at +0x48C (0x1000)
 // or +0x488 (0x1001) before func_08C7AA08 releases the handle again. Otherwise the byte is returned unchanged.
@@ -713,7 +689,6 @@ HOT213(0x089EC038u, func_089EC038, Word);
 // HOT213(0x08AB060Cu, func_08AB060C, Word);  // no comparable synthetic case yet
 // HOT213(0x08AB1D90u, func_08AB1D90, Word);  // no comparable synthetic case yet
 HOT213(0x08A9ABA0u, func_08A9ABA0, Word);
-HOT213(0x08ABF30Cu, func_08ABF30C, Word);
 HOT213(0x08AEC800u, func_08AEC800, Word);
 HOT213(0x08B1E528u, func_08B1E528, Word);
 HOT213(0x08B29798u, func_08B29798, Word);

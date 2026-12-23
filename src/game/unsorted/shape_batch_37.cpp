@@ -106,22 +106,6 @@ void func_089DDE74(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = which * 12u + 0x100u;
 }
 
-// Virtual call (slot +0x30) on the object a holder points to, or -1.
-void func_08ABC5B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    ctx.gpr[6] = argument;
-    const u32 object = holder != 0u ? word(rt, holder) : 0u;
-    if (object == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 vtable = word(rt, object);
-    const u32 method = word(rt, vtable + 0x30u);
-    ctx.gpr[2] = vtable;
-    gt::tail_call(ctx, method, {object, holder, argument});
-}
-
 // Steps through a range in blocks of 0x20 with a delay per block (only the registers change).
 void func_08ACCDCC(Runtime &rt, AllegrexContext &ctx) {
     const s32 size = static_cast<s32>(ctx.gpr[5]);
@@ -825,7 +809,6 @@ SHAPE37(0x08948CD4u, func_08948CD4, Void);
 SHAPE37(0x08955730u, func_08955730, Word);
 SHAPE37(0x089DCAACu, func_089DCAAC, Word);
 SHAPE37(0x089DDE74u, func_089DDE74, Word);
-SHAPE37(0x08ABC5B0u, func_08ABC5B0, Word);
 SHAPE37(0x08ACCDCCu, func_08ACCDCC, Word);
 SHAPE37(0x08AD1960u, func_08AD1960, Word);
 SHAPE37(0x08AE0B4Cu, func_08AE0B4C, Word);

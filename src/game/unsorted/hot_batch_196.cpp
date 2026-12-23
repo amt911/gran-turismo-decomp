@@ -283,37 +283,6 @@ void func_08A75ED8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail) jump(ctx, 0x08C25730u);
 }
-// 0x08ABF7EC (a0 = a list header with its node index at +0xC, a1 = the node array, 8-byte nodes): unlinks the node at that index in
-// both directions — a null link at +0x18 / +0x1C means an end, so the header's +0x4 / +0x8 takes the other link — and then clears the
-// node's own two links.
-void func_08ABF7EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // Unlinks the node at the list header's index (+0xC) from the 8-byte node array a1: its previous link (+0x18) or the header's
-    // head (+4) takes its next link (+0x1C), then the next node's back link takes its previous one (or the header's tail, +8).
-    const u32 header = G[4];
-    const u32 nodes = G[5];
-    u32 index = word(rt, header + 0xCu);
-    u32 node = nodes + (index << 3);
-    const u32 prev = word(rt, node + 0x18u);
-    if (prev != 0u) {
-        put(rt, (index << 3) + prev + 0x1Cu, word(rt, node + 0x1Cu));
-        index = word(rt, header + 0xCu);
-    } else {
-        put(rt, header + 4u, word(rt, node + 0x1Cu));
-    }
-    node = nodes + (index << 3);
-    const u32 next = word(rt, node + 0x1Cu);
-    if (next != 0u) {
-        put(rt, (index << 3) + next + 0x18u, word(rt, node + 0x18u));
-        index = word(rt, header + 0xCu);
-    } else {
-        put(rt, header + 8u, word(rt, node + 0x18u));
-    }
-    G[7] = index;
-    G[2] = (index << 3) + nodes;
-    put(rt, G[2] + 0x18u, 0u);
-    G[3] = (word(rt, header + 0xCu) << 3) + nodes;
-    put(rt, G[3] + 0x1Cu, 0u);
-}
 // 0x08ACC070 (a0 = an object): when 0x08B319A4(0x08D69170) is set, or 0x08B327AC(0x08D69170, 1) is, runs 0x08ACB910(object, sp) and,
 // when that gives non-zero, 0x08ACBC78(object, sp) with the word at sp + 0x30 cleared first. v0 = 0 on every path that does not reach
 // 0x08ACBC78, its result otherwise.
@@ -515,7 +484,6 @@ HOT196(0x08939178u, func_08939178, Word);
 HOT196(0x089C4590u, func_089C4590, Word);
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet
 HOT196(0x08A75ED8u, func_08A75ED8, Word);
-HOT196(0x08ABF7ECu, func_08ABF7EC, Word);
 // HOT196(0x08ACC070u, func_08ACC070, Word);  // no comparable synthetic case yet
 HOT196(0x08AE2434u, func_08AE2434, Word);
 HOT196(0x08AE0104u, func_08AE0104, Word);

@@ -817,53 +817,6 @@ void func_089101F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08A92588(map = a0, out = a1, key = a2): a lookup-or-create on a tree with two sentinel keys (the words 0x08CF6F08 and 0x08CF6F14). Key word == the first sentinel: v1 = map[0x38] when that block and its word +4 are non-zero (else 0) goes to the frame (sp + 0xC), func_08A924F0(sp + 0x10, sp + 0xC), func_08A91A38(sp + 0x14, key, sp + 0x10), func_08A5BAD8(out, *(sp + 0x14)) unless out == sp + 0x14, and func_08A5B9EC for both frame objects. Otherwise func_08A7D708() runs; out[0] != 0 returns; a key equal to the second sentinel (v0 = the lui of that address pair), a null map[0x38] block (the same v0) or one whose word +4 is zero (v0 = that zero) return; else the node s2 = map[0x38] is searched with func_08A7BCC0(s2): when its first word differs from key[0], virtual slot 0x10C of s2 (s2, out, key) is called, otherwise the same three-call construction as the first case runs on the frame (sp + 0 = s2, sp + 4, sp + 8); both end with func_08A7BEBC(map, key, out). v0 = the last callee's.
-// Branches the routes do not take (checked against the asm by hand): the first-sentinel arm (key == the word at 0x08CF6F08), the second-sentinel / null-node / empty-node returns and the equal-key construction arm; every compared case called slot 0x10C.
-void func_08A92588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40);
-    const std::uint32_t map = ctx.gpr[4], out = ctx.gpr[5], key = ctx.gpr[6];
-    const std::uint32_t sentinel = word(rt, 0x08CF6F08u);
-    const std::uint32_t key_word = word(rt, key);
-    ctx.gpr[7] = sentinel;
-    ctx.gpr[3] = key_word;
-    const auto build = [&](std::uint32_t output, std::uint32_t temporary, std::uint32_t seed_slot) {
-        (void)call_set(rt, ctx, 0x08A924F0u, {temporary, seed_slot});
-        (void)call_set(rt, ctx, 0x08A91A38u, {output, key, temporary});
-        if (out != output) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, output)});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {output});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    };
-    if (key_word == sentinel) {
-        const std::uint32_t block = word(rt, map + 0x38u);
-        std::uint32_t chosen = 0u;
-        if (block != 0u && word(rt, block + 4u) != 0u) chosen = block;
-        put(rt, frame.at(0xCu), chosen);
-        build(frame.at(0x14u), frame.at(0x10u), frame.at(0xCu));
-        return;
-    }
-    (void)call_set(rt, ctx, 0x08A7D708u, {});
-    const std::uint32_t existing = word(rt, out);
-    ctx.gpr[2] = existing;
-    if (existing != 0u) return;
-    ctx.gpr[2] = lui_of(0x08CF6F14u);
-    const std::uint32_t second_sentinel = word(rt, 0x08CF6F14u);
-    if (word(rt, key) == second_sentinel) return;
-    const std::uint32_t node = word(rt, map + 0x38u);
-    if (node == 0u) return;
-    ctx.gpr[2] = word(rt, node + 4u);
-    if (ctx.gpr[2] == 0u) return;
-    const std::uint32_t found = call_set(rt, ctx, 0x08A7BCC0u, {node});
-    if (word(rt, key) != word(rt, found)) {
-        const std::uint32_t function = word(rt, word(rt, node) + 0x10Cu);
-        ctx.gpr[2] = function;
-        (void)call_set(rt, ctx, function, {node, out, key});
-    } else {
-        put(rt, frame.at(0u), node);
-        build(frame.at(8u), frame.at(4u), frame.at(0u));
-    }
-    (void)call_set(rt, ctx, 0x08A7BEBCu, {map, key, out});
-}
-
 // func_08B31AB4(object = a0): v0 = 1 when a status read says so: the virtual slot 0x64 of the object (a0 = it) answering non-zero reads the status word with func_08C7AF30(sp) (v0 = (status == 4) when the call is not negative), otherwise slot 0x60 answering non-zero reads it with func_08C7AEF0(sp) (v0 = (status == 1)); everything else gives 0.
 // Branches the routes do not take (checked against the asm by hand): the slot-0x64 arm (status == 4) and a negative import answer.
 void func_08B31AB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1039,7 +992,6 @@ HOT102(0x0895F7C0u, func_0895F7C0, Word);
 HOT102(0x08A77940u, func_08A77940, Word);
 HOT102(0x089101F0u, func_089101F0, Word);
 // HOT102(0x08B00E90u, func_08B00E90, Word);  // HOT102: writes memory but no compared case changed it (20 sampled cases and a dense race run of 3,000 cases, all equal: the cursor halfword it stores was already there and the iterator loop never ran)
-HOT102(0x08A92588u, func_08A92588, Word);
 HOT102(0x08B31AB4u, func_08B31AB4, Word);
 HOT102(0x08B35418u, func_08B35418, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
 // HOT102(0x08B2DBF0u, func_08B2DBF0, Word);  // HOT102: compared 0 in every run: all 5 cases not comparable (the import func_08C7AF70 is not recordable)

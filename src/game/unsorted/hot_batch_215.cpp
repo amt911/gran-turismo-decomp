@@ -404,46 +404,6 @@ void func_08A98B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // vtable +0xC into the slot at sp + 4, converts that into the slot at sp + 8 (0x08A6D2D4), appends it to the list at self (0x08A76ABC),
 // releases the slot (0x08A5B9EC) and drops the string held in the slot at sp + 4. Returns self.
 void func_08AA2F1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[4]; G[4] = 0x08CB2B50u; G[18] = frame.at(4u); G[16] = word(rt, G[5]); G[17] = frame.at(8u); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[5] = G[16]; G[2] = word(rt, G[3] + 0xCu); G[4] = G[18]; call_here(rt, ctx, G[2]); G[5] = G[18]; G[4] = G[17]; call_here(rt, ctx, 0x08A6D2D4u); G[5] = G[17]; G[4] = G[19]; call_here(rt, ctx, 0x08A76ABCu); G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[2] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// 0x08AC1364: releases the array object at self. Its vtable becomes 0x08CD6530; unless its flag (bit 0 of the half at self + 0x3E) is
-// set, its elements are destroyed from the last back to the first (each through its vtable's entry 0) down to the list head at
-// self + 0x38, and the block is freed (0x08B61FC0, at the element count's header). The list head is then cleared. The half at
-// self + 0x3C is cleared, the vtable becomes 0x08CD6578 and the base release 0x08B64654 is tail-called.
-void func_08AC1364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CD6530u);
-        const u32 begin = word(rt, self + 0x38u);
-        if (begin != 0u) {
-            const bool flagged = (load16(self + 0x3Eu) & 1u) != 0u;
-            if (!flagged) {
-                const u32 count = word(rt, begin - 4u);
-                const u32 end = begin + count * 44u;
-                u32 released = end;
-                if (begin != end) {
-                    u32 element = end - 44u;
-                    do {
-                        released = element;
-                        const u32 element_vtable = word(rt, element);
-                        const u32 destructor = word(rt, element_vtable);
-                        ctx.gpr[2] = element_vtable;
-                        ctx.gpr[3] = destructor;
-                        call_set(rt, ctx, destructor, {element});
-                        element = released - 44u;
-                    } while (word(rt, self + 0x38u) != released);
-                }
-                call_set(rt, ctx, 0x08B61FC0u, {released - 4u});
-            }
-            put(rt, self + 0x38u, 0u);
-        }
-        store16(self + 0x3Cu, 0u);
-        call_set(rt, ctx, 0x08AC2680u, {self + 4u});
-        put(rt, self, 0x08CD6578u);
-        ctx.gpr[4] = self;
-        ctx.gpr[2] = 0x08CD6578u;
-    }
-    jump(ctx, 0x08B64654u);
-}
 // 0x08B11080: opens the root 0x08D47468 (0x08B34888), walks the list headed at 0x08D47460 (node + 8 is the next) and asks each node's
 // object: vtable +0x1C with (object, a0) first; when that is non-zero, vtable +0x20 with the object, and the walk stops at that
 // node. The root is closed again (0x08B34B24). Returns the stop value in v0 and the last v1 of the second call in v1.
@@ -691,7 +651,6 @@ HOT215(0x089E13FCu, func_089E13FC, Word);
 // HOT215(0x08A8DFC8u, func_08A8DFC8, Word);  // no comparable synthetic case yet
 HOT215(0x08A98B54u, func_08A98B54, Word);
 // HOT215(0x08AA2F1Cu, func_08AA2F1C, Word);  // no comparable synthetic case yet
-HOT215(0x08AC1364u, func_08AC1364, Word);
 HOT215(0x08B11080u, func_08B11080, DoubleWord);
 // HOT215(0x08B126BCu, func_08B126BC, DoubleWord);  // no comparable synthetic case yet
 HOT215(0x08B129F4u, func_08B129F4, Word);

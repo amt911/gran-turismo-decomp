@@ -123,18 +123,6 @@ void func_08ACC9A8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08ACC944u, {self});
 }
 
-// 0x08AA602C (a0 = object, a1 = half): calls 0x08AA5DB4(object, a1 & 0xFFFF); returns the object.
-void func_08AA602C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 half = ctx.gpr[5] & 0xFFFFu;
-    ctx.gpr[5] = half;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08AA5DB4u, {self, half});
-    }
-    ctx.gpr[2] = self;
-}
-
 // 0x088FDD40 (a0 = object): v0 = 0x088FD9AC(a0); f0 = the byte-swapped word at +0xC of v0 (v1 holds it too).
 void func_088FDD40(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -160,5 +148,4 @@ NEWM(0x08AA60D4u, func_08AA60D4, Word);
 NEWM(0x08AA6150u, func_08AA6150, Word);
 NEWM(0x08ACC980u, func_08ACC980, Word);
 NEWM(0x08ACC9A8u, func_08ACC9A8, Word);
-NEWM(0x08AA602Cu, func_08AA602C, Word);
 NEWM(0x088FDD40u, func_088FDD40, Float);

@@ -151,36 +151,6 @@ void func_08BB8E40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ca
 
 // --- the object and its first word / vtable slot -----------------------------------------------------------------------------
 
-// 0x08ABCC1C (a0 = object): the delay slot of the first `beqz` sets a1 = a0 on both paths, and the delay slot of the second sets
-// a0 = the first word. A null object returns with v0 untouched; a zero first word returns with v0 = 0. Otherwise v0 = the
-// vtable and slot 0x28 is tail-called with (first word, object).
-void func_08ABCC1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[5] = self;
-    if (self == 0u) return;
-    const u32 child = word(rt, self);
-    ctx.gpr[2] = child;
-    ctx.gpr[4] = child;
-    if (child == 0u) return;
-    const u32 table = word(rt, child);
-    ctx.gpr[2] = table;
-    tail_call(ctx, word(rt, table + 0x28u), {child, self});
-}
-// 0x08AC2BAC (a0 = an argument): lui v0 is overwritten by the singleton word 0x08CFFCA0. The delay slot sets a1 = the
-// argument and a0 = the singleton on both paths. A zero singleton returns with v0 = 0; otherwise slot 0x5C of its vtable is
-// tail-called with (singleton, argument).
-void func_08AC2BAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    const u32 instance = word(rt, 0x08CFFCA0u);
-    ctx.gpr[2] = instance;
-    ctx.gpr[4] = instance;
-    ctx.gpr[5] = argument;
-    if (instance == 0u) return;
-    const u32 table = word(rt, instance);
-    ctx.gpr[2] = table;
-    tail_call(ctx, word(rt, table + 0x5Cu), {instance, argument});
-}
-
 // --- the singleton's slot ----------------------------------------------------------------------------------------------------
 
 // 0x08AD08A4 shape: the first call runs under a 0x10 frame with no arguments set; then `lui v0` (0x08D00000 is the
@@ -268,8 +238,6 @@ NEW_MAIN_1609(0x08A67244u, func_08A67244, Word);
 NEW_MAIN_1609(0x08A67454u, func_08A67454, Word);
 NEW_MAIN_1609(0x08A80288u, func_08A80288, Word);
 NEW_MAIN_1609(0x08A86C50u, func_08A86C50, Word);
-NEW_MAIN_1609(0x08ABCC1Cu, func_08ABCC1C, Word);
-NEW_MAIN_1609(0x08AC2BACu, func_08AC2BAC, Word);
 NEW_MAIN_1609(0x08AD08A4u, func_08AD08A4, Word);
 NEW_MAIN_1609(0x08BB8B40u, func_08BB8B40, Word);
 NEW_MAIN_1609(0x08BB8B6Cu, func_08BB8B6C, Word);

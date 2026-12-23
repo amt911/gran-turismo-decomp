@@ -388,25 +388,6 @@ void value_add_sub(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 void func_08A5E164(Runtime &rt, AllegrexContext &ctx) { value_add_sub(rt, ctx, false); }
 void func_08A5E1FC(Runtime &rt, AllegrexContext &ctx) { value_add_sub(rt, ctx, true); }
 
-// 0x08A86078(holder, target, hole, other): func_08B67720 gets the word at holder + 0x14 (as an integer) in f12 and
-// other->+0's virtual slot 0x3C (as an integer) in f13; its answer truncates toward zero (trunc.w.s) and
-// func_08A85B1C makes the value object at frame +0 from those integer bits, which the target receives. A null other is
-// reported as 0x08CB181C.
-void func_08A86078(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    const u32 other = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const float first = static_cast<float>(signed_of(word(rt, holder + 0x14u)));
-    const u32 object = word(rt, other);
-    ctx.gpr[4] = 0x08CB181Cu;
-    if (object == 0u) call(rt, ctx, kReportNull, {0x08CB181Cu});
-    const u32 second = call_virtual_at(rt, ctx, object, 0x3Cu, {object});
-    const float answer = call_keep(rt, ctx, 0x08B67720u, {}, {first, static_cast<float>(signed_of(second))}).f0;
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), static_cast<u32>(trunc_w_s(answer))});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
 // 0x08A8DAB4(first, second, third): the vector at first + 0x14 gets one more element: when its end (+4) differs from its
 // limit (+8) the slot is built by func_08AAE3A8(end, first + 0x20) and the end steps by 4, otherwise func_08C2B298
 // grows it; then a tail jump to func_08A8D574(first, second, third).
@@ -614,27 +595,6 @@ void func_08A238A8(Runtime &rt, AllegrexContext &ctx) {
 // other->+0's virtual slot 0x38 (as an integer) in f13; its answer truncates toward zero and func_08A85B1C makes the
 // value object at frame +0 from those bits, which the target receives. A null other is reported as 0x08CB0BA8.
 
-// 0x08A7C194(first, second): a value object at frame +4 and func_08A7C0E0(frame + 8, &frame + 0 = first) builds the
-// value at frame +8; its word (null reported as 0x08CB1348) gets func_08A9D890(word, second, frame + 8), which is the
-// answer; both temporaries are destroyed.
-void func_08A7C194(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 outer = frame.at(4u);
-    const u32 inner = frame.at(8u);
-    call(rt, ctx, 0x08A9DD14u, {outer});
-    put(rt, frame.at(0u), first);
-    call(rt, ctx, 0x08A7C0E0u, {inner, frame.at(0u)});
-    const u32 value = word(rt, outer);
-    ctx.gpr[4] = 0x08CB1348u;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08CB1348u});
-    const u32 result = call(rt, ctx, 0x08A9D890u, {value, second, inner});
-    call(rt, ctx, kDestroy, {inner});
-    call(rt, ctx, kDestroy, {outer});
-    ctx.gpr[2] = result;
-}
-
 } // namespace
 } // namespace new_batch_main_11
 } // namespace gt::game
@@ -648,9 +608,7 @@ MAIN11(0x089FD040u, func_089FD040);
 MAIN11(0x08A028F4u, func_08A028F4);
 MAIN11(0x08A5E164u, func_08A5E164);
 MAIN11(0x08A5E1FCu, func_08A5E1FC);
-MAIN11(0x08A86078u, func_08A86078);
 MAIN11(0x08B10204u, func_08B10204);
 MAIN11(0x08BBB6F8u, func_08BBB6F8);
 MAIN11(0x08936C84u, func_08936C84);
 MAIN11(0x08A238A8u, func_08A238A8);
-MAIN11(0x08A7C194u, func_08A7C194);

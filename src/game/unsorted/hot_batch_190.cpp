@@ -451,44 +451,6 @@ void func_08A78D20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // jumped to with a0 = object, a1 = the caller's a1 and a2 = the caller's a2.
 void func_08AA5D2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[6]; G[17] = G[5]; G[16] = word(rt, G[4]); G[4] = 0x08CB2EB8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[4] = G[16]; G[5] = G[17]; G[2] = word(rt, G[3] + 0x10Cu); G[6] = G[18]; G[25] = G[2]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, G[25]); }
 
-// 0x08AB83CC: a string scanner (a leaf). The cursor at *(a0+4) is advanced past blanks: returns 0x3B at the end (NUL), 0x20
-// at ';', 9 at a space, 0xA at a tab, 0xD at a line feed (the cursor is not advanced there), and 0xD at a carriage return
-// (advanced). A null cursor returns with v0 unchanged. Each advance stores the cursor back at +4.
-void func_08AB83CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[5] = word(rt, ctx.gpr[4] + 0x4u);
-    if (ctx.gpr[5] == 0u) return;
-    u32 ch = sext(load8(ctx.gpr[5]), 8u);
-    ctx.gpr[3] = ch;
-    for (;;) {
-        if (ch == 0u) {
-            ctx.gpr[2] = 0x3Bu;
-            return;
-        }
-        if (ch == 0x3Bu) {
-            ctx.gpr[2] = 0x20u;
-            return;
-        }
-        if (ch == 0x20u) {
-            ctx.gpr[2] = 0x9u;
-            return;
-        }
-        if (ch == 0x9u) {
-            ctx.gpr[2] = 0xAu;
-            return;
-        }
-        if (ch == 0xAu) {
-            ctx.gpr[2] = 0xDu;
-            return;
-        }
-        ctx.gpr[2] = 0xDu;
-        ctx.gpr[5] += 1u;
-        if (ch == 0xDu) return;
-        put(rt, ctx.gpr[4] + 0x4u, ctx.gpr[5]);
-        ch = sext(load8(ctx.gpr[5]), 8u);
-        ctx.gpr[3] = ch;
-    }
-}
-
 // 0x08ABF770: a leaf that links the node a2 into the list of the object at a0. a1 is the node before it (zero: the list
 // head at +4); the successor's link goes to +0x1C of the node at a1 or to +8 (the tail). Node records are 8 bytes each,
 // indexed by the word at +0xC. Leaves v0 = the address of a2's record and v1 = the old successor.
@@ -1016,7 +978,6 @@ HOT190(0x08A413B0u, func_08A413B0, Word);
 // HOT190(0x08A6538Cu, func_08A6538C, Word);  // no comparable synthetic case yet
 // HOT190(0x08A78D20u, func_08A78D20, Word);  // no comparable synthetic case yet
 // HOT190(0x08AA5D2Cu, func_08AA5D2C, Word);  // no comparable synthetic case yet
-HOT190(0x08AB83CCu, func_08AB83CC, Word);
 HOT190(0x08ABF770u, func_08ABF770, Word);
 // HOT190(0x08ACCE9Cu, func_08ACCE9C, Word);  // no comparable synthetic case yet
 HOT190(0x08AD6D28u, func_08AD6D28, Word);

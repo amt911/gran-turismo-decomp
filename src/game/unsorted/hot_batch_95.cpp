@@ -1003,43 +1003,6 @@ void func_08A43724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A5B9ECu, {destroyed});
 }
 
-// func_08A6E974(out, source): a string *out from the text sp[0x10] that the virtual slot 0xC of *source (null: func_08A5BB7C(D_08CB06B8 (0x08CB06B8)) first) fills. With p = func_08C24530(sp + 0x10, D_08CB07C0 (0x08CB07C0), 0, 1) == -1 (no match): the literal D_08C8EDDC (0x08C8EDDC) becomes a string (func_08B85EB8(sp + 8, _, sp + 3)) and a copy
-// (func_08A6D2D4(sp + 0xC, sp + 8)) is assigned to *out (func_08A5BAD8 unless it is out) and destroyed, sp + 8 released (flag sp + 2). Otherwise q = func_08C246E4(sp + 0x10, D_08CB07C0, -1, 1), n = q - p + 1; when the string's length (the word at data - 0xC) is below p func_08B5AEDC(D_08CB07A8 (0x08CB07A8)) is called first (an out-of-range report); the
-// substring func_08B8D96C(sp + 0x14, sp + 0x10, p, n) is copied (func_08A6D2D4(sp + 4, sp + 0x14)), assigned to *out and destroyed and sp + 0x14 is released (flag sp + 1). The string sp + 0x10 is released (flag sp) on both paths. v0 = D_08D74FD0's high half (0x08D70000, the `lui v0` the asm leaves) when the releases find the shared empty cell, otherwise the last callee's.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});`; `if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0xCu))});`; `if (word(rt, word(rt, frame.at(0x10u)) - 0xCu) < first) (void)call_set(rt, ctx, 0x08B5AEDCu, {0x08CB07A8u});`; `if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});`
-void func_08A6E974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t object = word(rt, source);
-    if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-    const std::uint32_t text = frame.at(0x10u);
-    (void)call_set(rt, ctx, slot_of(rt, object, 0xCu), {text, object});
-    const std::uint32_t needle = 0x08CB07C0u;
-    const std::uint32_t first = call_set(rt, ctx, 0x08C24530u, {text, needle, 0u, 1u});
-    if (first == 0xFFFFFFFFu) {
-        const std::uint32_t made = frame.at(8u), copy = frame.at(0xCu);
-        (void)call_set(rt, ctx, 0x08B85EB8u, {made, 0x08C8EDDCu, frame.at(3u)});
-        (void)call_set(rt, ctx, 0x08A6D2D4u, {copy, made});
-        if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0xCu))});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {copy});
-        ctx.gpr[2] = 0x08D70000u;
-        release_cell(rt, ctx, word(rt, made), frame.at(2u));
-    } else {
-        const std::uint32_t last = call_set(rt, ctx, 0x08C246E4u, {text, needle, 0xFFFFFFFFu, 1u});
-        const std::uint32_t length = last - first + 1u;
-        if (word(rt, word(rt, frame.at(0x10u)) - 0xCu) < first) (void)call_set(rt, ctx, 0x08B5AEDCu, {0x08CB07A8u});
-        ctx.gpr[7] = length;
-        const std::uint32_t part = frame.at(0x14u), copy = frame.at(4u);
-        (void)call_set(rt, ctx, 0x08B8D96Cu, {part, text, first, length});
-        (void)call_set(rt, ctx, 0x08A6D2D4u, {copy, part});
-        if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {copy});
-        ctx.gpr[2] = 0x08D70000u;
-        release_cell(rt, ctx, word(rt, part), frame.at(1u));
-    }
-    release_cell(rt, ctx, word(rt, frame.at(0x10u)), frame.at(0u));
-}
-
 // func_08A7A3D4(dest, source): copies the map `source` (its tree object source[0x10]: a header whose end node is header + 4, whose first node is header[0xC]; a node: [0x10] key, [0x14] value cell, the key's word at +0x14) into a new tree object func_08A5BC20(0x240, 4) = dest[0x10] ({[4], [8] = 0, [0xC] = [0x10] = header + 4, [0x14] = 0}). Nothing happens (v0 as it was) when source is
 // null or source[0x10] is 0. For each source node n in order (func_08B5F100 steps): k = n + 0x10; h = func_08C25AF4(dest tree, k) is the insertion hint; the node is inserted with func_08C25E64(tree, h, key holder) when h is the end node or n[0x10] < h[0x10] (unsigned), the key holder being sp + 0x18 (func_08A6972C(sp + 0x18, k), a pair func_08A76AA0(sp + 4) / func_08A76ABC(sp + 0x1C, sp + 4) around it) when k[4] is non-zero
 // and sp + 0x10 (pair sp + 0 / sp + 0x14) when it is zero; the value cell of the node found or inserted (+0x14) is assigned n[0x14] (a copy func_08A77444(sp + 0xC, n[0x14]), null: func_08A5BB7C(D_08CB0E38 (0x08CB0E38)) first) in the first case and an empty holder (func_08A76AA0(sp + 8)) in the second, with func_08A5BAD8 unless it is the source itself. v0 = source header + 4 (the loop test's) when it ends.
@@ -1732,7 +1695,6 @@ HOT95(0x08A233B0u, func_08A233B0, Word);
 HOT95(0x08A26744u, func_08A26744, Word);
 HOT95(0x08A26940u, func_08A26940, Word);
 HOT95(0x08A43724u, func_08A43724, Word);
-HOT95(0x08A6E974u, func_08A6E974, Word);
 HOT95(0x08A82864u, func_08A82864, Word);
 HOT95(0x08AF9010u, func_08AF9010, Word);
 HOT95(0x08B29070u, func_08B29070, Word);

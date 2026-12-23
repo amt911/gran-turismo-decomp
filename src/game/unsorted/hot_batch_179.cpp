@@ -527,19 +527,6 @@ void func_08A76B04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0xCu, 0u);
     G[2] = vtable;
 }
-// Calls 08AA1DE8 with a1 = a two-word scratch pair in the frame, then copies the pair to the address that was passed in a1.
-void func_08AA1EAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    G[5] = frame.at(0u);
-    call_here(rt, ctx, 0x08AA1DE8u);
-    const u32 lo = word(rt, frame.at(0u));
-    const u32 hi = word(rt, frame.at(4u));
-    put(rt, out, lo);
-    put(rt, out + 4u, hi);
-    G[2] = lo;
-    G[3] = hi;
-}
 void func_08AC1028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[9] &= 0xFFu; G[3] = word(rt, G[8] + 4u); G[2] = word(rt, G[8]); G[8] = frame.at(0u); put(rt, frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[2]); put(rt, frame.at(0u), 0u); put(rt, frame.at(4u), 0u); call_here(rt, ctx, 0x08AC0F08u); }
 void func_08AC4658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08C7ACD8u); G[4] = 0x08CFFCB8u; call_here(rt, ctx, 0x08B2EE2Cu); G[4] = 0x08CFFCF4u; call_here(rt, ctx, 0x08B2B6F4u); G[4] = G[2]; } jump(ctx, 0x08B35254u); }
 // Calls 08AD55EC on self, then sets: self at +0x2C, words zero at +0x28 and +0x30, bytes zero at +0x34 and +0x35.
@@ -1109,7 +1096,6 @@ HOT179(0x08A26D68u, func_08A26D68, Word);
 HOT179(0x08A31880u, func_08A31880, Word);
 HOT179(0x08A4D764u, func_08A4D764, Word);
 HOT179(0x08A76B04u, func_08A76B04, Word);
-HOT179(0x08AA1EACu, func_08AA1EAC, Word);
 // HOT179(0x08AC1028u, func_08AC1028, Word);  // no comparable synthetic case yet
 // HOT179(0x08AC4658u, func_08AC4658, Word);  // no comparable synthetic case yet
 HOT179(0x08AC9208u, func_08AC9208, Word);

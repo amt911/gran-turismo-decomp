@@ -555,16 +555,6 @@ void func_08A76A54(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08A68FE4u, {self + 8u, 0x08CF6ED8u});
 }
 
-// Address of slot `index` (26 slots), or of the spare one when out of range.
-void func_08AAC938(Runtime &, AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[5];
-    u32 slot = ctx.gpr[4] + (index << 2);
-    const u32 inside = index < 0x1Au ? 1u : 0u;
-    ctx.gpr[5] = inside;
-    if (inside == 0u) slot = 0x08CF6FDCu;
-    ctx.gpr[2] = slot;
-}
-
 // Counts down on message 10, then jumps to the common handler.
 void func_08AB2BEC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 10u;
@@ -636,5 +626,4 @@ SHAPE34(0x089FD58Cu, func_089FD58C, Word);
 SHAPE34(0x08A4CFACu, func_08A4CFAC, Word);
 SHAPE34(0x08A5A4C8u, func_08A5A4C8, Word);
 SHAPE34(0x08A76A54u, func_08A76A54, Word);
-SHAPE34(0x08AAC938u, func_08AAC938, Word);
 SHAPE34(0x08AB2BECu, func_08AB2BEC, Word);

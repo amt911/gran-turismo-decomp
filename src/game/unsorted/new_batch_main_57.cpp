@@ -576,33 +576,6 @@ void func_08A37510(Runtime &rt, AllegrexContext &ctx) {
 // 0x08AB4090(string A, a1, answer) fills a string on the frame, 0x08A6D2D4 copies it, 0x08A76ABC(a0, copy) stores it into a0's slot, the
 // copy's scope is closed, the first string is released (empty rep 0x08D74FD0, freed by 0x08B8542C); v0 = a0.
 
-// 0x08AC8FDC (a2 = a name): 0x08AD337C(0x08D00000) gives an object (0 ends with 0); 0x08B10204(frame + 0x40, name, 1) builds a 0x3C-byte
-// block that is copied to the bottom of the frame; when its first word is zero 0x08AD35C8(the word at +0x20) runs and the object gets
-// bytes +0xC / +0xD = 1, +4 = that word, +8 = the word at +0x10; v0 = 1 then, else 0.
-void func_08AC8FDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 name = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x90u);
-    ctx.gpr[4] = 0x08D00000u;
-    const u32 object = call(rt, ctx, 0x08AD337Cu, {0x08D00000u});
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x08B10204u, {frame.at(0x40), name, 1u});
-    for (u32 offset = 0u; offset < 15u * 4u; offset += 4u) put(rt, frame.at(offset), word(rt, frame.at(0x40u + offset)));
-    if (word(rt, frame.at(0)) != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 member = word(rt, frame.at(0x20));
-    call(rt, ctx, 0x08AD35C8u, {member});
-    put_byte(rt, object + 0xDu, 1u);
-    put(rt, object + 4u, member);
-    put(rt, object + 8u, word(rt, frame.at(0x10)));
-    put_byte(rt, object + 0xCu, 1u);
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08B9355C (a0 = the owner, a1 = a tree node): like 0x08B95120 but each node also releases a shared holder (+0x18): the weak count
 // (+8) goes down and at the last one its virtual slot 0xC runs; then the string at +0x10 (empty rep 0x08D75298, freed by 0x08B93554) and
 // the node (0x08B35254); the left child (+8) goes on, the right child (+0xC) by recursion first.
@@ -909,7 +882,6 @@ NEW_MAIN57(0x08AEC61Cu, func_08AEC61C, Word);
 NEW_MAIN57(0x08B95120u, func_08B95120, Word);
 NEW_MAIN57(0x08997A4Cu, func_08997A4C, Word);
 NEW_MAIN57(0x08A37510u, func_08A37510, Word);
-NEW_MAIN57(0x08AC8FDCu, func_08AC8FDC, Word);
 NEW_MAIN57(0x08B9355Cu, func_08B9355C, Word);
 NEW_MAIN57(0x0885F46Cu, func_0885F46C, Word);
 NEW_MAIN57(0x08ABECA0u, func_08ABECA0, Word);

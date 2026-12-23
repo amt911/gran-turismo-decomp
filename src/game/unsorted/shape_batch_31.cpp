@@ -276,13 +276,6 @@ void func_08A5D054(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, object + 0x4u);
 }
 
-// Forwards with the field at +4 of the object at +0x14.
-void func_08A695FC(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x14u);
-    ctx.gpr[4] = word(rt, ctx.gpr[2] + 0x4u);
-    gt::tail_call(ctx, 0x08B77BF4u, {});
-}
-
 // Field 0x4u of the object at +0x14.
 void func_08A69994(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[4] + 0x14u);
@@ -406,7 +399,6 @@ SHAPE31(0x08957924u, func_08957924, Void);
 SHAPE31(0x08A18868u, func_08A18868, Word);
 SHAPE31(0x08A1899Cu, func_08A1899C, Word);
 SHAPE31(0x08A5D054u, func_08A5D054, Word);
-SHAPE31(0x08A695FCu, func_08A695FC, Word);
 SHAPE31(0x08A69994u, func_08A69994, Word);
 SHAPE31(0x08A6AD58u, func_08A6AD58, Word);
 SHAPE31(0x08A6BFD8u, func_08A6BFD8, Word);

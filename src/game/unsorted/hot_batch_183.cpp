@@ -821,19 +821,6 @@ void func_08AA9480(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08C31314u, {member, second & 0xFFu});
 }
 void func_08AA95A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5] & 0xFFu; G[16] = word(rt, G[4] + 4u); G[4] = 0x08CB30B0u; if (G[16] == 0u) { call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08C312F4u); }
-// Object word(arg1+0xC), or null when that is null or its word(+4) is 0, is stored in a temp slot at sp and passed
-// as a1 to 0x08AAE320 (a0 = self); returns self in v0.
-void func_08AAE358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(0u);
-    u32 object = word(rt, ctx.gpr[5] + 0xCu);
-    if (object != 0u && word(rt, object + 4u) == 0u) object = 0u;
-    put(rt, temp, object);
-    ctx.gpr[5] = temp;
-    call_here(rt, ctx, 0x08AAE320u);
-    ctx.gpr[2] = self;
-}
 void func_08AB0BC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
@@ -1309,7 +1296,6 @@ HOT183(0x08A8BD1Cu, func_08A8BD1C, Word);
 // HOT183(0x08AA9360u, func_08AA9360, Word);  // no comparable synthetic case yet
 HOT183(0x08AA9480u, func_08AA9480, Word);
 // HOT183(0x08AA95A0u, func_08AA95A0, Word);  // no comparable synthetic case yet
-HOT183(0x08AAE358u, func_08AAE358, Word);
 HOT183(0x08AB0BC4u, func_08AB0BC4, Word);
 HOT183(0x08AB0FE4u, func_08AB0FE4, Word);
 HOT183(0x08AB22E0u, func_08AB22E0, Word);

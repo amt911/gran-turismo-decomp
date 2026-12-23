@@ -91,30 +91,6 @@ void func_08C31354(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, frame.at(0u));
 }
 
-// A variable-length number from the reader func_08C24C50(a0): the first byte's leading 1 bits after the top one say
-// how many more bytes follow (UTF-8 style); each byte adds 8 bits and the mask keeps the value bits.
-void func_08A71C1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t reader = ctx.gpr[4];
-    std::uint32_t mask = 0x7Fu;
-    std::uint32_t value = call_set(rt, ctx, 0x08C24C50u, {reader}).v0;
-    if ((value & 0x80u) != 0u) {
-        std::uint32_t lead = value;
-        std::uint32_t more = 0u;
-        do {
-            const std::uint32_t next = call_set(rt, ctx, 0x08C24C50u, {reader}).v0;
-            lead <<= 1u;
-            ctx.gpr[4] = value << 8u;
-            ctx.gpr[3] = (mask >> 1u) << 8u;
-            more = lead & 0x80u;
-            ctx.gpr[5] = more;
-            value = (value << 8u) | next;
-            mask = ctx.gpr[3] | 0xFFu;
-        } while (more != 0u);
-    }
-    ctx.gpr[2] = mask & value;
-}
-
 // Reads 4 bytes through the stream's virtual slot 0x110 (self, &local, 4) and stores them in *a1 as a big-endian word
 // (zero first, as the original). Two functions with this exact body: 0x08AA1B84 and 0x08AA1C2C.
 void read_big_endian_word(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -557,7 +533,6 @@ HOT135(0x08954AE0u, func_08954AE0, Float);
 HOT135(0x0889605Cu, func_0889605C, Word);
 HOT135(0x08C24C50u, func_08C24C50, Word);
 HOT135(0x08C31354u, func_08C31354, Word);
-HOT135(0x08A71C1Cu, func_08A71C1C, Word);
 HOT135(0x08AA1B84u, read_big_endian_word, Word);
 HOT135(0x08AA9288u, func_08AA9288, Void);
 HOT135(0x08AA91F8u, func_08AA91F8, Void);

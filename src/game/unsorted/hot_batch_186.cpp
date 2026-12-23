@@ -852,26 +852,6 @@ void func_08AB18FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Runs 0x08ABB2E4, then calls the virtual at +0xC of the object of every node of the list at 0x08D77190
 // (node: +0 next, +4 object).
 void func_08ABCD8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08ABB2E4u); G[2] = high_half(0x08D77190u); G[16] = word(rt, 0x08D77190u); while (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xCu); call_here(rt, ctx, G[2]); G[16] = word(rt, G[16]); } } G[16] = s0; }
-// Stores the byte a2 at [a1] and calls 0x08AC287C(a0, a1, a2); when that returns 0, calls 0x08AC2894(a0) and stores
-// its byte at [a1]. Returns 1 when the second call ran, else 0.
-void func_08AC2910(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        set_byte(rt, out, ctx.gpr[6]);
-        call_here(rt, ctx, 0x08AC287Cu);
-        ctx.gpr[4] = owner;
-        u32 done = 0u;
-        if (ctx.gpr[2] == 0u) {
-            call_here(rt, ctx, 0x08AC2894u);
-            set_byte(rt, out, ctx.gpr[2]);
-            done = 1u;
-        }
-        ctx.gpr[3] = done;
-        ctx.gpr[2] = done;
-    }
-}
 // Zeroes f12, runs 0x08AC76E8(a0) and 0x08AC77B0(a0), clears the words at +0x5BC and +0x5C0 and runs 0x08AC718C(+0x5BC),
 // then 0x08C3CCD0(+0x578) and 0x08B0C808(+0x438); tail-calls 0x08B28BE0(+8).
 void func_08AC7820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[12] = 0.0f; const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08AC76E8u); G[4] = G[16]; call_here(rt, ctx, 0x08AC77B0u); G[4] = G[16] + 0x5BCu; put(rt, G[16], 0u); put(rt, G[16] + 4u, 0u); call_here(rt, ctx, 0x08AC718Cu); G[4] = G[16] + 0x578u; call_here(rt, ctx, 0x08C3CCD0u); G[4] = G[16] + 0x438u; call_here(rt, ctx, 0x08B0C808u); G[4] = G[16] + 8u; } G[16] = s0; jump(ctx, 0x08B28BE0u); }
@@ -1762,7 +1742,6 @@ HOT186(0x08A99198u, func_08A99198, Word);
 // HOT186(0x08AB0178u, func_08AB0178, Word);  // no comparable synthetic case yet
 // HOT186(0x08AB18FCu, func_08AB18FC, Word);  // no comparable synthetic case yet
 // HOT186(0x08ABCD8Cu, func_08ABCD8C, Word);  // no comparable synthetic case yet
-HOT186(0x08AC2910u, func_08AC2910, Word);
 // HOT186(0x08AC7820u, func_08AC7820, Word);  // no comparable synthetic case yet
 HOT186(0x08AC9240u, func_08AC9240, Word);
 HOT186(0x08ACB168u, func_08ACB168, Word);

@@ -60,22 +60,6 @@ struct Saved {
 // 0x08A5176C (a0 = argument): func_08B2E924(a0) runs, then func_08A5159C tail-runs with a0 = the argument (s0 holds it);
 // whatever the first call answered is still in v0 at the jump.
 
-// 0x08AC2F90 (a0 = a holder): when its word +4 is zero the function returns with v0 = 0; otherwise v0 = v1 = holder[0] and
-// slot 0x34 of that object's vtable is tail-jumped with a0 = the object, a1 = holder[4]. v0 is the object at the jump.
-void func_08AC2F90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 child = word(rt, holder + 4u);
-    ctx.gpr[2] = child;
-    if (child == 0u) return;
-    const u32 object = word(rt, holder);
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    ctx.gpr[5] = child;
-    ctx.gpr[4] = object;
-    ctx.gpr[2] = object;
-    tail_call(ctx, word(rt, table + 0x34u), {object, child});
-}
-
 // 0x08ACCD34 (a1 = object, a2 = value, a3 = t0 of the tail call): the word 0x08D00408 = a2, then func_08C7AD20 tail-runs with
 // a0 = object[0xB4], a1 = object[0xBC], a2 = object[0xD0], a3 = 0x08D00408 and t0 = a3. v0 = the lui 0x08D00000.
 
@@ -146,4 +130,3 @@ void tagged_object_init(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 tag) 
 } // namespace gt::game
 
 #define NEW519(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_519::name, gt::ReturnKind::kind)
-NEW519(0x08AC2F90u, func_08AC2F90, Word);

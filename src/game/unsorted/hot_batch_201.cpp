@@ -590,30 +590,6 @@ void func_08A25D14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08A5ECF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[17] = G[5]; G[16] = word(rt, G[7]); G[18] = word(rt, G[4] + 0x18u); G[19] = word(rt, G[4] + 0x1Cu); G[4] = 0x08CB0080u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x50u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[6] = G[18] & G[2]; G[4] = frame.at(0u); G[7] = G[19] & G[3]; call_here(rt, ctx, 0x08A5DEE8u); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 void func_08A886C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[16] = word(rt, G[7]); G[17] = G[5]; put_float(rt, frame.at(0x20u), ctx.fpr[20]); ctx.fpr[20] = float_at(rt, G[4] + 0x14u); G[4] = 0x08CB195Cu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = frame.at(0u); G[5] = ctx.fpr[20] <= ctx.fpr[0] ? 1u : 0u; call_here(rt, ctx, 0x08A97A6Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); ctx.fpr[20] = float_at(rt, frame.at(0x20u)); } G[16] = s0; G[17] = s1; }
-// Walks the table at word(word(a0 + 0x30) + 0x1C) (a null owner first calls 0x08A5BB7C(0x08CB1E08)) from index a1 * 4 downward: each
-// node's key (+4) >> 8 ends the walk when it is not 0, or after a1 steps. Returns that value.
-void func_08A905B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 limit = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    u32 index = limit << 2;
-    u32 count = 0u;
-    u32 result = 0u;
-    for (;;) {
-        const u32 owner = word(rt, self + 0x30u);
-        if (owner == 0u) {
-            ctx.gpr[4] = 0x08CB1E08u;
-            call_here(rt, ctx, 0x08A5BB7Cu);
-        }
-        const u32 node = word(rt, word(rt, owner + 0x1Cu) + index);
-        index -= 4u;
-        result = word(rt, node + 4u) >> 8;
-        if (limit == count) break;
-        ++count;
-        if (result != 0u) break;
-    }
-    ctx.gpr[2] = result;
-}
 void func_08A9D8AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[5] + 0x4Cu; G[17] = G[4]; G[4] = G[19]; G[18] = G[6]; G[16] = G[5]; call_here(rt, ctx, 0x08B344E0u); G[5] = 0x08CF6ED8u; G[4] = G[17]; call_here(rt, ctx, 0x08A76AB4u); G[16] = word(rt, G[16] + 0x38u); G[4] = 0x08CB2570u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[6] = G[18]; G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08A7BFD0u); G[4] = G[19]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 // a1 points at a pointer to an object: when its word at -0xC is 0 the call 0x08B88F44 is made and a0 is returned; otherwise a
 // 0x2F-keyed length from 0x08B7C9E4 fills a scratch buffer through 0x08B7BB6C and 0x08B85EB8(a0, buffer, scratch). Returns a0.
@@ -884,7 +860,6 @@ HOT201(0x0893D064u, func_0893D064, Float);
 HOT201(0x08A25D14u, func_08A25D14, Word);
 // HOT201(0x08A5ECF4u, func_08A5ECF4, Word);  // no comparable synthetic case yet
 // HOT201(0x08A886C8u, func_08A886C8, Word);  // no comparable synthetic case yet
-HOT201(0x08A905B4u, func_08A905B4, Word);
 // HOT201(0x08A9D8ACu, func_08A9D8AC, Word);  // no comparable synthetic case yet
 HOT201(0x08AA4850u, func_08AA4850, Word);
 // HOT201(0x08ABFFA0u, func_08ABFFA0, Word);  // no comparable synthetic case yet

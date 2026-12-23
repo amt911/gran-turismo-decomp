@@ -197,28 +197,6 @@ void scaled_value(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, Load
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
 
-// 0x08A738A8 also saves f20 (the number) at frame +0x20 BEFORE it reads the holder and the other object, so those
-// reads see the saved bits when they alias the slot; f20 comes back from the slot at the end.
-void func_08A738A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    const u32 other = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 saved_f20 = frame.at(0x20u);
-    rt.memory().store32(saved_f20, std::bit_cast<u32>(ctx.fpr[20]));
-    const float number = static_cast<float>(signed_half(rt, holder + 0x14u));
-    const u32 object = word(rt, other);
-    ctx.fpr[20] = number;
-    ctx.gpr[4] = 0x08CB0BA8u;
-    if (object == 0u) call(rt, ctx, kReportNull, {0x08CB0BA8u});
-    const GuestResult method = call_virtual(rt, ctx, object, 0x38u, {object});
-    const float answer = call_keep(rt, ctx, 0x08B67720u, {},
-                                   {number, static_cast<float>(signed_of(method.v0))}).f0;
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), static_cast<u32>(trunc_w_s_saturating(answer))});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, saved_f20));
-}
-
 // 0x08AC87E4: tears the global state down: stores 0 at 0x08CFFF99, releases 0x08CFFF9C, clears it, spins on
 // 0x08CFFF98 through func_08B2EFDC while it is zero, then runs the shutdown calls and tail-calls the last one with
 // 0x08CFFF58.
@@ -274,4 +252,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p20::name, gt::ReturnKind::kind)
-NEW534(0x08A738A8u, func_08A738A8, Word);

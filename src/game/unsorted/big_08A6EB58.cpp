@@ -45,42 +45,7 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 cell, u32 frame_slot) {
     (void)call_set(rt, ctx, 0x08B8542Cu, {rep, frame_slot});
 }
 
-void func_08A6EB58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(4u);
-    const u32 copy = frame.at(8u);
-    const u32 text = frame.at(0xCu);
-
-    const u32 object = word(rt, ctx.gpr[5]);
-    if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});
-    ctx.gpr[3] = word(rt, word(rt, object) + 0xCu);
-    (void)call_set(rt, ctx, ctx.gpr[3], {copy, object});
-    (void)call_set(rt, ctx, 0x08B88F44u, {text, copy});
-
-    for (const u32 pattern : {0x08CB07C4u, 0x08CB07C8u}) {
-        const u32 position = call_set(rt, ctx, 0x08C008DCu, {text, pattern, 0xFFFFFFFFu, 1u}).v0;
-        ctx.gpr[5] = position;
-        if (position == 0xFFFFFFFFu) continue;
-        const u32 length = word(rt, word(rt, text) - 0xCu);
-        if (length < position) {
-            (void)call_set(rt, ctx, 0x08B5AEDCu, {0x08CB0740u});
-            return;
-        }
-        const u32 remaining = length - position;
-        (void)call_set(rt, ctx, 0x08B8634Cu, {text, position, remaining < 2u ? remaining : 1u, 0u});
-    }
-
-    (void)call_set(rt, ctx, 0x08A6D2D4u, {temp, text});
-    ctx.gpr[5] = word(rt, temp);
-    if (holder != temp) (void)call_set(rt, ctx, 0x08A5BAD8u, {holder, ctx.gpr[5]});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {temp});
-    release(rt, ctx, text, frame.at(1u));
-    release(rt, ctx, copy, frame.at(0u));
-}
-
 } // namespace
 } // namespace big_08A6EB58
 } // namespace gt::game
 
-GT_DECOMP(0x08A6EB58u, gt::game::big_08A6EB58::func_08A6EB58, gt::ReturnKind::Word);

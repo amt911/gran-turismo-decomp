@@ -208,23 +208,6 @@ void func_08AB8AA0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out, value);
 }
 
-// 0x08AB9448 (a0 = self, a1 = size): the size is rounded up to 16; when self +4 is null, 0x08B2B4D8(0x10, size) gives the block,
-// stored at +4 with the size at +8. v0 = the block (0 when already present).
-void func_08AB9448(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 size = (ctx.gpr[5] + 0xFu) & ~0xFu;
-    GuestFrame frame(ctx, 0x10u);
-    u32 result = 0u;
-    if (word(rt, self + 4u) == 0u) {
-        ctx.gpr[4] = 0x10u;
-        ctx.gpr[5] = size;
-        result = call_regs(rt, ctx, 0x08B2B4D8u);
-        put(rt, self + 8u, size);
-        put(rt, self + 4u, result);
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08AB97E0: the list at 0x08D7717C (node: next +0, item +4); the vtable slot 0x24 of each item answering nonzero gives 1; else 0.
 void func_08AB97E0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -263,5 +246,4 @@ NEW1570(0x08999970u, func_08999970);
 NEW1570(0x089B89B4u, func_089B89B4);
 NEW1570(0x089B8A10u, func_089B8A10);
 NEW1570(0x08AB8AA0u, func_08AB8AA0);
-NEW1570(0x08AB9448u, func_08AB9448);
 NEW1570(0x08AB97E0u, func_08AB97E0);

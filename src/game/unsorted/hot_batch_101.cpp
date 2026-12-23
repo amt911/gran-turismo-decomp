@@ -584,12 +584,6 @@ void func_08C3131C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = sext16(ctx.gpr[5]);
     tail_call(ctx, 0x08AA19DCu, {ctx.gpr[4], ctx.gpr[5]});
 }
-// func_08C3131C with other constants:
-void func_08AB5510(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[5] = sext16(ctx.gpr[5]);
-    tail_call(ctx, 0x08C37B00u, {ctx.gpr[4], ctx.gpr[5]});
-}
-
 // func_08B52814(a0, a1, a2): v0 = a2.
 void func_08B52814(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = ctx.gpr[6]; }
 // func_08B52814 with other constants:
@@ -911,7 +905,6 @@ HOT101(0x08B77BF4u, func_08B77BF4, DoubleWord);
 HOT101(0x08B4BAA8u, func_08B4BAA8, Word);
 HOT101(0x08C31304u, func_08C31304, Word);
 HOT101(0x08C3131Cu, func_08C3131C, Word);
-HOT101(0x08AB5510u, func_08AB5510, Word);
 HOT101(0x08B52814u, func_08B52814, Word);
 HOT101(0x08A9E878u, func_08A9E878, Word);
 HOT101(0x08B362E8u, func_08B362E8, Word);

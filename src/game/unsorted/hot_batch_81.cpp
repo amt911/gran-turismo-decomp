@@ -908,39 +908,6 @@ void func_08C527C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08AAD700(table, key, owner_word): a 2048-entry cache of 16-byte entries {key, check, owner, holder} at `table`, indexed by ((key >> 3) ^ (*owner_word >> 4)) & 0x7FF. A non-zero key whose entry holds the same key,
-// the same check (key[5]) and the same owner word is evicted: key and check are zeroed, func_08A6A23C(entry + 8, 0x08CF6FDC) resets the owner field, a temporary holder is filled by func_08A5D414(&t,
-// 0x08CF6ED8) and assigned to the entry's holder (func_08A5BAD8(entry + 0xC, t[0]) unless they are the same address) and released. v0 is what the instructions leave on each exit.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a zero key, a different check word, a different owner word (each lands on the epilogue with v0 = the word just compared) and the holder being the entry's own slot (the `beq` skips func_08A5BAD8).
-void func_08AAD700(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t table = ctx.gpr[4], key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    if (key == 0u) return;
-    const std::uint32_t owner = word(rt, ctx.gpr[6]);
-    ctx.gpr[6] = owner;
-    const std::uint32_t index = (((static_cast<std::uint32_t>(static_cast<std::int32_t>(key) >> 3)) ^ (owner >> 4)) & 0x7FFu) << 4;
-    const std::uint32_t entry = table + index;
-    ctx.gpr[7] = entry;
-    ctx.gpr[2] = index;
-    const std::uint32_t stored_key = word(rt, entry);
-    ctx.gpr[3] = stored_key;
-    if (key != stored_key) return;
-    const std::uint32_t check = word(rt, key + 0x14u);
-    ctx.gpr[3] = check;
-    const std::uint32_t stored_check = word(rt, entry + 4u);
-    ctx.gpr[2] = stored_check;
-    if (stored_check != check) return;
-    const std::uint32_t stored_owner = word(rt, entry + 8u);
-    ctx.gpr[2] = stored_owner;
-    if (owner != stored_owner) return;
-    put(rt, entry, 0u);
-    put(rt, entry + 4u, 0u);
-    (void)call_keep(rt, ctx, 0x08A6A23Cu, {entry + 8u, 0x08CF6FDCu});
-    (void)call_keep(rt, ctx, 0x08A5D414u, {frame.at(0u), 0x08CF6ED8u});
-    if (entry + 0xCu != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {entry + 0xCu, word(rt, frame.at(0u))});
-    (void)call_keep(rt, ctx, kReleaseLocal, {frame.at(0u)});
-}
-
 // func_08AF2238(this, a1): func_08B569A0(), func_08B564A8(), func_08AF22A4(this, a1), func_08B56940(); then, when the byte this[8] is set, the tail call func_08B58218(4). v0 = that byte, or 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the byte this[8] being 0 (the `beqz` to the return, v0 = 0; the delay slot already set a0 = 4).
 void func_08AF2238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1724,7 +1691,6 @@ HOT81(0x08B4F5E0u, func_08B4F5E0, Word);
 HOT81(0x08C52868u, func_08C52868, Word);
 HOT81(0x08904A04u, func_08904A04, Word);
 HOT81(0x08C527C0u, func_08C527C0, Word);
-HOT81(0x08AAD700u, func_08AAD700, Word);
 HOT81(0x08AF2238u, func_08AF2238, Word);
 HOT81(0x08C2273Cu, func_08C2273C, Word);
 HOT81(0x08C21340u, func_08C21340, Word);

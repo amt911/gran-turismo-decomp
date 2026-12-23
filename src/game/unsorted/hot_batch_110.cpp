@@ -372,34 +372,6 @@ void func_088F90CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08A69D84(result, a1, holder) -> result: o = holder->+0 (func_08A5BB7C(0x08CB044C) first when 0) fills a frame value
-// at +4 through its virtual slot 0x5C (frame, o); a 0x18-byte block from func_08A5BC20(0x18, 4) is constructed by
-// func_08A76ACC, gets the vtable 0x08CB6B88 and func_08A6972C(block + 0x14, &value); func_08A76AB4(temp, &block) wraps it
-// in a value object at +8 handed to func_08A76ABC(result, temp); then the temporary is destroyed and func_08A69D68 ends the
-// frame value.
-void func_08A69D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t object = word(rt, ctx.gpr[6]);
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t value = frame.at(4u);
-    const std::uint32_t temporary = frame.at(8u);
-    ctx.gpr[4] = 0x08CB044Cu;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB044Cu});
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x5Cu);
-    call_set(rt, ctx, ctx.gpr[2], {value, object});
-    const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call_set(rt, ctx, 0x08A76ACCu, {block});
-    put(rt, block, 0x08CB6B88u);
-    call_set(rt, ctx, 0x08A6972Cu, {block + 0x14u, value});
-    put(rt, frame.at(0u), block);
-    call_set(rt, ctx, 0x08A76AB4u, {temporary, frame.at(0u)});
-    call_set(rt, ctx, 0x08A76ABCu, {result, temporary});
-    call_set(rt, ctx, kDestroy, {temporary});
-    call_set(rt, ctx, 0x08A69D68u, {value});
-    ctx.gpr[2] = result;
-}
-
 // A C++ pointer to member function as this compiler lays it out: the function (or vtable offset) and the adjustment << 1,
 // bit 0 set when the function is virtual. Returns the function to call for `object`, and sets `self` to the adjusted
 // object.
@@ -854,7 +826,6 @@ HOT110(0x089613A8u, func_089613A8, Word);
 HOT110(0x0888A878u, func_0888A878, Word);
 HOT110(0x088DD714u, func_088DD714, Word);
 HOT110(0x088F90CCu, func_088F90CC, Word);
-HOT110(0x08A69D84u, func_08A69D84, Word);
 HOT110(0x089547A0u, func_089547A0, Word);
 // HOT110(0x08ACB3B4u, func_08ACB3B4, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x08ACEF04u, func_08ACEF04, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

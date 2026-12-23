@@ -1373,87 +1373,6 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 u32 slot_of(Runtime &rt, u32 object, u32 offset) { return word(rt, word(rt, object) + offset); }
 
-// 0x08AA72CC(kind = a0, holder = a1, destination = a2): writes one value of the type `kind` into `destination` through
-// 0x08BEED1C(destination, bytes, size). The value comes from the object at *holder: its virtual slot 0x50 gives the pair
-// (low = v0, high = v1); 's' / 'i' / 'l' (either case) write it, 'B' / 'b' write its low word as one byte,
-// 'F' / 'f' take virtual slot 0x54 (the float whose bits go out), 'D' / 'd' take slot 0x58 (a 64-bit pair). The bytes are
-// written low byte first when the type is lower case and high byte first otherwise; an
-// unknown type writes nothing (size 0) and the object's pair goes nowhere.
-void func_08AA72CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 kind = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 destination = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    u32 low = 0u;   // $t2
-    u32 high = 0u;  // $t3
-    const u32 object = word(rt, holder);
-    if (object != 0u) {
-        low = call_virtual(rt, ctx, slot_of(rt, object, 0x50u), {object}).v0;
-        high = ctx.gpr[3];
-    }
-    u32 size = 0u;        // $t4
-    if (kind - 'B' < 0x32u) {  // 'B' .. 's' through the table at 0x08C8FDC4
-        switch (kind) {
-        case 'B':
-        case 'b':
-            size = 1u;
-            break;
-        case 'S':
-        case 's':
-            size = 2u;
-            break;
-        case 'I':
-        case 'i':
-            size = 4u;
-            break;
-        case 'L':
-        case 'l':
-            size = 8u;
-            break;
-        case 'F':
-        case 'f': {  // the float at virtual slot 0x54
-            size = 4u;
-            u32 bits = 0u;
-            const u32 floating = word(rt, holder);
-            if (floating != 0u) {
-                const GuestResult result = call_virtual(rt, ctx, slot_of(rt, floating, 0x54u), {floating});
-                bits = std::bit_cast<u32>(result.f0);
-            }
-            low = bits;
-            high = 0u;
-            break;
-        }
-        case 'D':
-        case 'd': {  // the 64-bit pair at virtual slot 0x58 (the target sits in a1 at the jalr)
-            size = 8u;
-            u32 value_low = 0u;
-            u32 value_high = 0u;
-            const u32 wide = word(rt, holder);
-            if (wide != 0u) {
-                const u32 target = slot_of(rt, wide, 0x58u);
-                value_low = call_virtual(rt, ctx, target, {wide, target}).v0;
-                value_high = ctx.gpr[3];
-            }
-            low = value_low;
-            high = value_high;
-            break;
-        }
-        default:
-            break;  // a size of 0: nothing is written and the pair from slot 0x50 goes nowhere
-        }
-    }
-    // The 64-bit shift of the pair: (low >> shift) | (high << (32 - shift)), with the high word alone from bit 32 on.
-    for (u32 index = 0u; index != size; ++index) {
-        // lower case: low byte first; upper case: high byte first
-        const u32 shift = (kind >= 'a' ? index : size - 1u - index) * 8u;
-        const u32 byte = shift >= 32u ? high >> (shift - 32u)
-                                      : (low >> shift) | (shift == 0u ? 0u : high << (32u - shift));
-        put8(rt, frame.at(index), byte);
-    }
-    if (size != 0u) ctx.gpr[7] = frame.at(size - 1u);  // the loop's last `a3 = t1 + sp`
-    ctx.gpr[2] = call(rt, ctx, 0x08BEED1Cu, {destination, frame.at(0u), size});
-}
-
 // 0x08ADC348(self = a0, selector = a1, second = a2, key = a3): an attribute of the record 0x08ADB278(self, 0x08C90EC4),
 // whose offset 0x14 is a table base. Selector 0: 0x08ADBE98(self, second, 0) names a record whose word +4 is an offset into
 // base (the table 0x08C90E14 with no offset); selector 1: 0x08ADBF4C(self, second, sp) gives a count in sp and a run of
@@ -1775,7 +1694,6 @@ void func_08AFF62C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN198(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_198::name, gt::ReturnKind::kind)
-NEWMAIN198(0x08AA72CCu, func_08AA72CC, Word);
 NEWMAIN198(0x08ADC348u, func_08ADC348, Word);
 NEWMAIN198(0x088FEB9Cu, func_088FEB9C, Word);
 NEWMAIN198(0x08C07E24u, func_08C07E24, Word);

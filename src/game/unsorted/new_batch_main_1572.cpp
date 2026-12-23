@@ -106,60 +106,6 @@ void func_08AB7924(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); 
 void func_08AB7D88(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); }
 void func_08AB7DEC(Runtime &rt, AllegrexContext &ctx) { clear_entries(rt, ctx); }
 
-// 0x08AB98E8 (a0 = argument): walks the list at 0x08D7717C; each node's +4 is asked through vtable slot 0x30 with
-// (object, a0) and a non-zero answer gives 1. The beql nullifies its `s0 = *s0` on the true answer.
-void func_08AB98E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, 0x08D7717Cu);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    for (;;) {
-        const u32 object = word(rt, node + 4u);
-        ctx.gpr[4] = object;
-        const u32 target = word(rt, word(rt, object) + 0x30u);
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[5] = argument;
-        if (call_indirect(rt, ctx, target, {object, argument}) != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        node = word(rt, node + 0u);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-}
-// func_08AB98E8 with other constants:
-void func_08AB9624(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, 0x08D7717Cu);
-    if (node == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    for (;;) {
-        const u32 object = word(rt, node + 4u);
-        ctx.gpr[4] = object;
-        const u32 target = word(rt, word(rt, object) + 0x40u);
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[5] = argument;
-        if (call_indirect(rt, ctx, target, {object, argument}) != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        node = word(rt, node + 0u);
-        if (node == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-}
-
 // 0x08ADCD84 (a0 = index, a1 = table index): the table at 0x08ADB278(a0, 0x08C90FA8); v0 = the word at +8 of entry
 // `a1` (8 bytes each) of its +0x28 array, when the array exists and 0 <= a1 <= count-1 (signed), else 0.
 void func_08ADCD84(Runtime &rt, AllegrexContext &ctx) {
@@ -235,8 +181,6 @@ NEW1572(0x0893124Cu, func_0893124C, Word);
 NEW1572(0x08AB7924u, func_08AB7924, Word);
 NEW1572(0x08AB7D88u, func_08AB7D88, Word);
 NEW1572(0x08AB7DECu, func_08AB7DEC, Word);
-NEW1572(0x08AB98E8u, func_08AB98E8, Word);
-NEW1572(0x08AB9624u, func_08AB9624, Word);
 NEW1572(0x08ADCD84u, func_08ADCD84, Word);
 NEW1572(0x08B1AD24u, func_08B1AD24, Word);
 NEW1572(0x08B8E7A4u, func_08B8E7A4, Word);

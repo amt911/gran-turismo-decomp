@@ -545,7 +545,6 @@ void func_08AA45F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     format_into_slot(rt, ctx, 0x08CB2D80u, frame.at(0x0u));
 }
 void func_08A8DB94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[8] = G[7]; G[16] = G[4]; G[7] = G[6]; G[6] = G[5] + 0x20u; call_here(rt, ctx, 0x08A8D308u); G[2] = G[16]; } G[16] = s0; }
-void func_08A9E1B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = (word(rt, G[4] + 0x24u) + 7u) & ~7u; G[3] = G[2] + 8u; put(rt, G[4] + 0x24u, G[3]); G[4] = word(rt, G[2]); G[5] = word(rt, G[2] + 4u); call_with(rt, ctx, 0x08B71EC8u, 0x10u); }
 void func_08AB2B1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -1020,7 +1019,6 @@ HOT178(0x08A6AF88u, func_08A6AF88, Word);
 HOT178(0x08A93804u, func_08A93804, Word);
 HOT178(0x08AA45F8u, func_08AA45F8, Word);
 // HOT178(0x08A8DB94u, func_08A8DB94, Word);  // no comparable synthetic case yet
-HOT178(0x08A9E1B0u, func_08A9E1B0, Word);
 HOT178(0x08AB2B1Cu, func_08AB2B1C, Word);
 HOT178(0x08AB54CCu, func_08AB54CC, Word);
 HOT178(0x08AB5EC8u, func_08AB5EC8, Word);

@@ -547,46 +547,6 @@ void func_08AC20A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object, 0x08CD6578u);
     ctx.gpr[2] = 0x08CD6578u;
 }
-// 0x08AC3490: copies 0x118 bytes from a0 + 0xC94 to a1 when a2 (signed) is at least 0x118, else returns 0 without copying. The copy
-// runs in 16-byte steps up to a0 + 0xDA4 and then the last 8 bytes; words are stored as plain words when source and destination are
-// both aligned, else byte by byte. v0 = 1 when it copied.
-void func_08AC3490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    ctx.gpr[6] = static_cast<s32>(ctx.gpr[6]) < 0x118 ? 1u : 0u;
-    ctx.gpr[2] = 0u;
-    if (ctx.gpr[6] != 0u) return;
-    const u32 source = base + 0xC94u;
-    const u32 end = base + 0xDA4u;
-    const bool unaligned = ((source | destination) & 3u) != 0u;
-    const auto store_word = [&](u32 address, u32 value) {
-        if (!unaligned) {
-            put(rt, address, value);
-            return;
-        }
-        for (u32 byte = 0u; byte < 4u; ++byte) store8(address + byte, static_cast<std::uint8_t>(value >> (8u * byte)));
-    };
-    u32 in = source;
-    u32 out = destination;
-    do {
-        const u32 w0 = word(rt, in);
-        const u32 w1 = word(rt, in + 4u);
-        const u32 w2 = word(rt, in + 8u);
-        const u32 w3 = word(rt, in + 0xCu);
-        store_word(out, w0);
-        store_word(out + 4u, w1);
-        store_word(out + 8u, w2);
-        store_word(out + 0xCu, w3);
-        in += 0x10u;
-        out += 0x10u;
-    } while (in != end);
-    const u32 tail0 = word(rt, end);
-    const u32 tail1 = word(rt, end + 4u);
-    store_word(out + 4u, tail1);
-    store_word(out, tail0);
-    ctx.gpr[6] = out;
-    ctx.gpr[2] = 1u;
-}
 // 0x08B0C8D8: builds the sub-object at self + 0x20 (0x08B0C778 on self, then 0x08B0EA48 with a1 and the sub-object) and keeps the
 // pointer at self + 8. When it is non-null: its back link (+0x54) is self, its +0x7C is a3 and its +0x94 is the fifth argument,
 // 0x08B0DE84 / 0x08B0DF0C run on it and 0x08B0C880 on self (a negative result also runs 0x08B0C358). Without it self + 4 becomes 2.
@@ -695,7 +655,6 @@ HOT214(0x08A347FCu, func_08A347FC, Word);
 // HOT214(0x08A58394u, func_08A58394, Word);  // no comparable synthetic case yet
 // HOT214(0x08AB1F0Cu, func_08AB1F0C, Word);  // no comparable synthetic case yet
 HOT214(0x08AC20A4u, func_08AC20A4, Word);
-HOT214(0x08AC3490u, func_08AC3490, Word);
 // HOT214(0x08B0C8D8u, func_08B0C8D8, Word);  // no comparable synthetic case yet
 // HOT214(0x08B48398u, func_08B48398, Word);  // no comparable synthetic case yet
 HOT214(0x08BE8588u, func_08BE8588, Word);

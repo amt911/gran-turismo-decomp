@@ -1240,15 +1240,6 @@ void func_08A84990(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[4] = destination;
     if (self + 0x18u != destination) gt::tail_call(ctx, 0x08A5BAD8u, {destination, word(rt, self + 0x18u)});
 }
-void func_08A91914(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    ctx.gpr[2] = self + 0x14u;
-    ctx.gpr[3] = self;
-    ctx.gpr[4] = destination;
-    if (self + 0x14u != destination) gt::tail_call(ctx, 0x08A5BAD8u, {destination, word(rt, self + 0x14u)});
-}
-
 // Inserts selector 0x8u in front of the four arguments.
 void func_08A1E03C(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4];
@@ -1439,36 +1430,6 @@ void func_08AC1454(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = offset;
     ctx.gpr[3] = index * 4u;
     gt::tail_call(ctx, 0x08AC2434u, {word(rt, ctx.gpr[4] + 0x38u) + offset});
-}
-
-// Virtual call through slot 0x1C with a2 = f12 in 16.16 fixed point.
-void func_08AC2520(Runtime &rt, AllegrexContext &ctx) {
-    const float scaled = psp_mul(ctx.fpr[12], 65536.0f);
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 fixed = static_cast<u32>(ctx.fpu_float_to_word(scaled, 1u));  // trunc.w.s
-    const u32 target = word(rt, table + 0x1Cu);
-    ctx.fpr[0] = 65536.0f;
-    ctx.fpr[12] = std::bit_cast<float>(fixed);
-    ctx.gpr[2] = table;
-    ctx.gpr[6] = fixed;
-    gt::tail_call(ctx, target, {});
-}
-
-// Forwards (a1, low byte of a2) when a1 is not null.
-void func_08AC4FF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = ctx.gpr[6] & 0xFFu;
-    if (object != 0u) gt::tail_call(ctx, 0x08AC4F98u, {});
-}
-// func_08AC4FF4 with other constants:
-void func_08AC76C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = ctx.gpr[6] & 0xFFu;
-    if (object != 0u) gt::tail_call(ctx, 0x08AC766Cu, {});
 }
 
 // Calls the handler at +0x80 of a global object with the two arguments.
@@ -1912,7 +1873,6 @@ SHAPE6(0x089C48B4u, func_089C48B4, Word);
 SHAPE6(0x089D6EACu, func_089D6EAC, Float);
 SHAPE6(0x08A7B42Cu, func_08A7B42C, Word);
 SHAPE6(0x08A84990u, func_08A84990, Word);
-SHAPE6(0x08A91914u, func_08A91914, Word);
 SHAPE6(0x08A1E03Cu, func_08A1E03C, Word);
 SHAPE6(0x08A1E05Cu, func_08A1E05C, Word);
 SHAPE6(0x08A1E07Cu, func_08A1E07C, Word);
@@ -1934,9 +1894,6 @@ SHAPE6(0x08A9E1E4u, func_08A9E1E4, DoubleWord);
 SHAPE6(0x08AB5FACu, func_08AB5FAC, Float);
 SHAPE6(0x08AC1434u, func_08AC1434, Word);
 SHAPE6(0x08AC1454u, func_08AC1454, Word);
-SHAPE6(0x08AC2520u, func_08AC2520, Word);
-SHAPE6(0x08AC4FF4u, func_08AC4FF4, Word);
-SHAPE6(0x08AC76C8u, func_08AC76C8, Word);
 SHAPE6(0x08AC8928u, func_08AC8928, Word);
 SHAPE6(0x08AC90D0u, func_08AC90D0, Word);
 SHAPE6(0x08AC9500u, func_08AC9500, Word);

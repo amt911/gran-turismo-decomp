@@ -125,53 +125,6 @@ void func_0883E3E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (object != handle) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, handle)});
     call_set(rt, ctx, 0x08A5B9ECu, {handle});
 }
-// 0x08AC1934 (a1 = out, a2 = a block; v0 = the last call's): out's two words are cleared, then for each of the block's
-// count (half +2) records, starting at the block plus its first half and stepping by its byte +6: 0x08AC26A4(scratch,
-// record) and 0x08AC2690(scratch) read a tag; a "TRGT" tag (0x54524754) takes 0x08AC26D4(value, 0), 0x08AC2730(key,
-// scratch, 0), 0x08AC26DC(key) and, when 0x08AC2864(value) is not negative, stores 0x08AC2900(value) in out's first word;
-// then the same with key offset 1 for out's second word; 0x08AC26DC(value) closes. Each record ends with 0x08AC26B4(scratch).
-void func_08AC1934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[5];
-    const u32 block = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}});
-    const u32 tag = frame.at(0x8u), key = frame.at(0x4u), key_first = frame.at(0x0u), value = frame.at(0xCu);
-    put(rt, out, 0u);
-    put(rt, out + 0x4u, 0u);
-    const u32 first = load16(block + 0x0u);
-    const u32 count = load16(block + 0x2u);
-    ctx.gpr[2] = first;
-    ctx.gpr[3] = count;
-    if (static_cast<s32>(count) > 0) {
-        u32 cursor = block + first;
-        u32 index = 0u;
-        do {
-            const u32 record = cursor;
-            call_set(rt, ctx, 0x08AC26A4u, {tag, record});
-            const u32 kind = call_set(rt, ctx, 0x08AC2690u, {tag});
-            ++index;
-            if (kind == 0x54524754u) { // "TRGT"
-                call_set(rt, ctx, 0x08AC26D4u, {value, 0u});
-                call_set(rt, ctx, 0x08AC2730u, {key, tag, 0u});
-                put(rt, value, word(rt, key));
-                call_set(rt, ctx, 0x08AC26DCu, {key});
-                if (static_cast<s32>(call_set(rt, ctx, 0x08AC2864u, {value})) >= 0)
-                    put(rt, out, call_set(rt, ctx, 0x08AC2900u, {value}));
-                call_set(rt, ctx, 0x08AC2730u, {key_first, tag, 1u});
-                put(rt, value, word(rt, key_first));
-                call_set(rt, ctx, 0x08AC26DCu, {key_first});
-                if (static_cast<s32>(call_set(rt, ctx, 0x08AC2864u, {value})) >= 0)
-                    put(rt, out + 0x4u, call_set(rt, ctx, 0x08AC2900u, {value}));
-                call_set(rt, ctx, 0x08AC26DCu, {value});
-            }
-            const u32 stride = load8(record + 0x6u);
-            call_set(rt, ctx, 0x08AC26B4u, {tag});
-            cursor = record + stride;
-            ctx.gpr[5] = cursor;
-        } while (static_cast<s32>(index) < static_cast<s32>(load16(block + 0x2u)));
-        ctx.gpr[2] = 0u;
-    }
-}
 // One 0x1C-byte record of the table walks below (0x08BDE2F0, 0x08BDE18C ...): `record` takes the source's first word, then two spans.
 // Each span is half the difference of two source words (arithmetic shift), allocated by 0x08B35DA0 when non-zero (0 otherwise) and
 // filled by 0x08BDD8D8 (first) or 0x08BDD910 (second); the scratch words sp+1 / sp+0 are the calls' last argument.
@@ -342,7 +295,6 @@ void func_088E4168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT317(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_317::name, gt::ReturnKind::kind)
 HOT317(0x0883E3E0u, func_0883E3E0, Word);
-HOT317(0x08AC1934u, func_08AC1934, Word);
 // HOT317(0x08BDE70Cu, func_08BDE70C, Word);  // no comparable synthetic case yet
 // HOT317(0x08BDE18Cu, func_08BDE18C, Word);  // no comparable synthetic case yet
 // HOT317(0x08BDE44Cu, func_08BDE44C, Word);  // no comparable synthetic case yet

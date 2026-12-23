@@ -118,30 +118,6 @@ void func_08AB2984(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// func_08A5F250 with other constants:
-void func_08A843A0(Runtime &rt, AllegrexContext &ctx) {
-    // Formats a field of `source` through a stream on the stack and assigns the text to `result`.
-    const u32 result = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 stream = frame.at(4u);
-    const GuestResult made = call_guest(rt, ctx, 0x08AAB5DCu, {stream}, {});
-    ctx.gpr[5] = made.a1;
-    const u32 low = word(rt, source + 0x18u);
-    const u32 high = word(rt, source + 0x1Cu);
-    // the 64-bit value goes in a2/a3; a1 is what the constructor left
-    call(rt, ctx, 0x08AAB940u, {stream, ctx.gpr[5], low, high});
-    const u32 text = call(rt, ctx, 0x08AAB540u, {stream});
-    call(rt, ctx, 0x08B88F44u, {result, text});
-    const u32 data = word(rt, frame.at(4u));
-    const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    ctx.gpr[2] = result;
-}
-
 void func_08A80FAC(Runtime &rt, AllegrexContext &ctx) {
     // Builds a 0x18-byte node from the object in a1 and hands it to the holder in a0.
     const u32 holder = ctx.gpr[4];
@@ -1022,7 +998,6 @@ SHAPE15(0x08A742F8u, func_08A742F8, Word);
 SHAPE15(0x08A9706Cu, func_08A9706C, Word);
 SHAPE15(0x08AB11D8u, func_08AB11D8, Word);
 SHAPE15(0x08AB2984u, func_08AB2984, Word);
-SHAPE15(0x08A843A0u, func_08A843A0, Word);
 SHAPE15(0x08A80FACu, func_08A80FAC, Word);
 SHAPE15(0x08AC8A58u, func_08AC8A58, Void);
 SHAPE15(0x088A16C0u, func_088A16C0, Void);

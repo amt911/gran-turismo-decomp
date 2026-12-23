@@ -207,43 +207,6 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 // callee's frame lies below it) and v0 ends as the last call's, the failing element's index, the table word, or the
 // stack word at +0 that the asm loads before the walk.
 
-// 0x08AB9B04 (no arguments): walks the global list at 0x08D7717C and inserts each node's record into the global table at
-// 0x08CFFA10 (before the first entry whose +8 value is not below the node's), then runs +0x10 on every entry and tail-calls
-// 0x08ABA264, which repeats the walk over the table at 0x08CFFA20.
-void func_08AB9B04(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kList = 0x08D7717Cu;
-    constexpr u32 kTable = 0x08CFFA10u;
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{20u, 0x10u}, {31u, 0x18u}, {21u, 0x14u}, {19u, 0x0Cu},
-                                 {18u, 0x08u}, {17u, 0x04u}, {16u, 0x00u}});
-    u32 node = word(rt, kList);
-    while (node != 0u) {
-        const u32 record = word(rt, node + 4u);
-        const u32 value = call_virtual(rt, ctx, word(rt, word(rt, record) + 8u), {record}).v0;
-        u32 entry = word(rt, kTable + 4u);
-        u32 chosen = 0u;
-        while (entry != 0u) {
-            const u32 object = word(rt, entry);
-            const u32 other = call_virtual(rt, ctx, word(rt, word(rt, object) + 8u), {object}).v0;
-            ctx.gpr[5] = entry;  // the bnez's delay slot (addu a1, s0, zero): the next virtual call sees it in a1
-            if (value < other) {
-                chosen = entry;
-                break;
-            }
-            entry = word(rt, entry + 8u);
-        }
-        call(rt, ctx, 0x08B1FC10u, {kTable, chosen, record + 0xCu});
-        node = word(rt, node);
-    }
-    u32 entry = word(rt, kTable + 4u);
-    while (entry != 0u) {
-        const u32 object = word(rt, entry);
-        call_virtual(rt, ctx, word(rt, word(rt, object) + 0x10u), {object});
-        entry = word(rt, entry + 8u);
-    }
-    tail_call(ctx, 0x08ABA264u, {});
-}
-
 // 0x0887C6AC (a0 = the new object, a1 = a value it keeps at +0): allocates a 0x368-byte container, stores a1 at its +0 and
 // clears its 24 and 48 twelve-byte records (each through 0x08AC26A4 with a zero) and the two halves at +0x364/+0x366; the
 // container goes to a0+4 and the lazily built global object at 0x08D75400 (guard byte 0x08D753F8, vtable 0x08CBFED8) to
@@ -271,4 +234,3 @@ void func_08AB9B04(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_f17::name, gt::ReturnKind::kind)
-NEW190(0x08AB9B04u, func_08AB9B04, Word);

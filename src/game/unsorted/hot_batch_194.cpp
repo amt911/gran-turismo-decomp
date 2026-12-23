@@ -456,52 +456,6 @@ void func_08ACB484(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08ACC640: the same steps as 0x08ACB484 (0x08B34888, 0x08B34B2C while the byte at self+0x8D is set, the vtable slot +0x20, 0x08B34B24).
 // v0 = the word at self+0x90.
 void func_08ACC640(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x60u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B34888u); G[2] = load8(G[16] + 0x8Du); while (G[2] != 0u) { G[4] = G[17]; call_here(rt, ctx, 0x08B34B2Cu); G[2] = load8(G[16] + 0x8Du); } G[2] = word(rt, G[16]); G[3] = word(rt, G[2] + 0x20u); G[4] = G[16]; call_here(rt, ctx, G[3]); G[16] = word(rt, G[16] + 0x90u); G[4] = G[17]; call_here(rt, ctx, 0x08B34B24u); G[2] = G[16]; } G[16] = s0; G[17] = s1; }
-// 0x08AC4E60 (a0 = self, f12 = limit): 0x08B344E0 on self+8; then +0x25A0 = 0, +0x25A8 = 1 / limit when 1/64 < limit (else 64.0), +0x25AC = 0.
-// Tail-calls 0x08B3457C. f20 carries the limit through the call and is given back as it was.
-void func_08AC4E60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float entry_f20 = ctx.fpr[20];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0x10u), bits_of(entry_f20));
-        const u32 self = ctx.gpr[4];
-        const float limit = ctx.fpr[12];
-        ctx.fpr[20] = limit;
-        ctx.gpr[4] = self + 8u;
-        call_here(rt, ctx, 0x08B344E0u);
-        // Allegrex `c.lt.s`: 1/64 < limit (false for NaN); the scale is 1/limit then, else 64.0.
-        const bool large = std::bit_cast<float>(0x3C800000u) < limit;
-        const float scale = large ? std::bit_cast<float>(0x3F800000u) / limit : std::bit_cast<float>(0x42800000u);
-        put(rt, self + 0x25A0u, 0u);
-        put_float(rt, self + 0x25A8u, scale);
-        put(rt, self + 0x25ACu, 0u);
-        ctx.gpr[4] = self + 8u;
-    }
-    ctx.fpr[20] = entry_f20;
-    jump(ctx, 0x08B3457Cu);
-}
-// 0x08AC75F8 (a0 = self, f12 = limit): 0x08B34888 on self+8; then +0x558 = 0, +0x55C = 1 / limit when 1/64 < limit (else 64.0), +0x560 = 0.
-// Tail-calls 0x08B34B24. f20 carries the limit through the call and is given back as it was.
-void func_08AC75F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float entry_f20 = ctx.fpr[20];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0x10u), bits_of(entry_f20));
-        const u32 self = ctx.gpr[4];
-        const float limit = ctx.fpr[12];
-        ctx.fpr[20] = limit;
-        ctx.gpr[4] = self + 8u;
-        call_here(rt, ctx, 0x08B34888u);
-        // Allegrex `c.lt.s`: 1/64 < limit (false for NaN); the scale is 1/limit then, else 64.0.
-        const bool large = std::bit_cast<float>(0x3C800000u) < limit;
-        const float scale = large ? std::bit_cast<float>(0x3F800000u) / limit : std::bit_cast<float>(0x42800000u);
-        put(rt, self + 0x558u, 0u);
-        put_float(rt, self + 0x55Cu, scale);
-        put(rt, self + 0x560u, 0u);
-        ctx.gpr[4] = self + 8u;
-    }
-    ctx.fpr[20] = entry_f20;
-    jump(ctx, 0x08B34B24u);
-}
 // 0x089C72A0 (a0 = owner, a1 = key): when the pointer at +0x2C is set, 0x08C00C10(key) selects a node and a result other
 // than that node's +4 base comes back as +0x14; otherwise 0x08C00C10(owner+0x14, key) searches the inline container and
 // its result +0x14 is the answer, or 0 when the result is the +0x18 slot.
@@ -843,44 +797,6 @@ void func_08A81380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08ABAB9C: calls 0x08B34888(a0 + 0x14, a1). A record (a1) whose flag byte at +0x10 is still clear gets it set and is linked at the
 // end of the list at +0x44/+0x48 of a0; then 0x08B28BE8 runs on the list head (a0 + 0x14). Ends with a tail call into 0x08B34B24 with a0 = a0 + 0x14.
 void func_08ABAB9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4] + 0x14u; G[17] = G[4]; G[4] = G[18]; G[16] = G[5]; call_here(rt, ctx, 0x08B34888u); G[2] = load8(G[16] + 0x10u); G[4] = G[18]; if (G[2] == 0u) { G[2] = 1u; store8(G[16] + 0x10u, G[2]); G[2] = word(rt, G[17] + 0x48u); if (G[2] == 0u) put(rt, G[17] + 0x44u, G[16]); else put(rt, G[2] + 4u, G[16]); put(rt, G[17] + 0x48u, G[16]); G[4] = G[18]; call_here(rt, ctx, 0x08B28BE8u); G[4] = G[18]; } } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B34B24u); }
-// 0x08AC6590: for a non-zero a1, calls 0x08AC5014(a1), 0x08B344E0(0x08CFFCCC), 0x08AC653C(a1) and 0x08B2B800(0x08CFFCF4, a1), then tail-calls
-// 0x08B3457C with a0 = 0x08CFFCCC. Zero a1 returns at once.
-void func_08AC6590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        const u32 value = ctx.gpr[5];
-        if (value != 0u) {
-            call_set(rt, ctx, 0x08AC5014u, {value});
-            call_set(rt, ctx, 0x08B344E0u, {0x08CFFCCCu});
-            call_set(rt, ctx, 0x08AC653Cu, {value});
-            call_set(rt, ctx, 0x08B2B800u, {0x08CFFCF4u, value});
-            ctx.gpr[4] = 0x08CFFCCCu;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x08B3457Cu);
-}
-// 0x08AC99F4: calls 0x08AC99A4(a0, a1); when it returns 0, allocates a 0x40-byte record (0x08B62344, initialised by 0x08AD38E4), stores
-// a0 at +0x10 and a1 at +0x14, and registers it with 0x08B1FBEC(0x08D00114, record). Returns the record, or 0 when the check fails.
-void func_08AC99F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {18u, 0x4u}, {19u, 0x8u}, {31u, 0xCu}});
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    u32 record = 0u;
-    const u32 absent = call_set(rt, ctx, 0x08AC99A4u, {self, argument});
-    ctx.gpr[4] = 0x40u;
-    if (absent == 0u) {
-        record = call_set(rt, ctx, 0x08B62344u, {0x40u});
-        call_set(rt, ctx, 0x08AD38E4u, {record});
-        put(rt, record + 0x10u, self);
-        put(rt, record + 0x14u, argument);
-        call_set(rt, ctx, 0x08B1FBECu, {0x08D00114u, record});
-    }
-    ctx.gpr[2] = record;
-}
 // 0x08AD3638: releases the three owned pointers of a0: the one at +0x1C (its vtable's slot +4 is called on it first, then it is cleared),
 // then +0x20 and +0x24 through 0x08B61FC0 (each cleared). Every release stores 0 in its slot; v0 is the last value or callee result.
 void func_08AD3638(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1257,8 +1173,6 @@ HOT194(0x08BE06B0u, func_08BE06B0, Word);
 // HOT194(0x08BD311Cu, func_08BD311C, Word);  // no comparable synthetic case yet
 // HOT194(0x08ACB484u, func_08ACB484, Word);  // no comparable synthetic case yet
 // HOT194(0x08ACC640u, func_08ACC640, Word);  // no comparable synthetic case yet
-HOT194(0x08AC4E60u, func_08AC4E60, Word);
-HOT194(0x08AC75F8u, func_08AC75F8, Word);
 HOT194(0x089C72A0u, func_089C72A0, Word);
 HOT194(0x089A0A40u, func_089A0A40, Word);
 HOT194(0x089A0AB4u, func_089A0AB4, Word);
@@ -1288,8 +1202,6 @@ HOT194(0x088EFC00u, func_088EFC00, Word);
 // HOT194(0x08A6576Cu, func_08A6576C, Word);  // no comparable synthetic case yet
 HOT194(0x08A81380u, func_08A81380, Word);
 // HOT194(0x08ABAB9Cu, func_08ABAB9C, Word);  // no comparable synthetic case yet
-HOT194(0x08AC6590u, func_08AC6590, Word);
-HOT194(0x08AC99F4u, func_08AC99F4, Word);
 HOT194(0x08AD3638u, func_08AD3638, Word);
 HOT194(0x08AD3970u, func_08AD3970, Word);
 // HOT194(0x08AD6854u, func_08AD6854, Word);  // no comparable synthetic case yet

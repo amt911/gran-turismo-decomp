@@ -730,66 +730,6 @@ void func_08889244(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (wanted != index);
 }
 
-// func_08AA5944(self): func_08A69B3C(frame, 0x08CB2E2C); a 0x38-byte block (func_08A5BC20(0x38, 4)) is initialised
-// (func_08A7E914(block, frame)), its pointer stored in the frame (+4) and handed to func_08A76AB4(self, frame + 4);
-// func_08A69D68(frame). Then with object = self->+0 (func_08A5BB7C(0x08CB2E30) first when null) a series of registrations:
-// func_08A7CC30(object, getter()) for the getters 08A88C04 / 08A6ACA8, func_08A7CE50(object, value) for values built in
-// the frame by func_08AA4468 / func_08AB6AD0, func_08B86E98(object, name, value) with values func_08A85B1C(frame, 1 / 2 / 6 / 0 /
-// 4 / 2 / 1) and names 0x08CB2E38 ... 0x08CB2E64 (each value destroyed after), again func_08A7CC30 for the getters 08AB2AA4 / 08A68CD4 /
-// 08AB5E50 / 08AB5454, and last func_08BE6098(object, 0x08CB2E68, 0x08AA593C, 0x08AA593C). Returns self.
-void func_08AA5944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    call_set(rt, ctx, 0x08A69B3Cu, {frame.at(0u), 0x08CB2E2Cu});
-    const std::uint32_t block = call_set(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    call_set(rt, ctx, 0x08A7E914u, {block, frame.at(0u)});
-    put(rt, frame.at(4u), block);
-    call_set(rt, ctx, 0x08A76AB4u, {self, frame.at(4u)});
-    call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    // The object at self->+0, func_08A5BB7C(0x08CB2E30) first when it is null (a0 holds the relocated `lui` meanwhile).
-    const auto object_of_self = [&]() {
-        const std::uint32_t object = word(rt, self);
-        ctx.gpr[4] = 0x08CB0000u;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2E30u});
-        return object;
-    };
-    const auto getter = [&](std::uint32_t address) {
-        const std::uint32_t object = object_of_self();
-        const std::uint32_t value = call_set(rt, ctx, address, {});
-        call_set(rt, ctx, 0x08A7CC30u, {object, value});
-    };
-    const auto built = [&](std::uint32_t builder, std::uint32_t temporary) {
-        const std::uint32_t object = object_of_self();
-        call_set(rt, ctx, builder, {temporary});
-        call_set(rt, ctx, 0x08A7CE50u, {object, temporary});
-        call_set(rt, ctx, kDestroy, {temporary});
-    };
-    const auto named = [&](std::uint32_t temporary, std::uint32_t number, std::uint32_t name) {
-        const std::uint32_t object = object_of_self();
-        call_set(rt, ctx, 0x08A85B1Cu, {temporary, number});
-        call_set(rt, ctx, 0x08B86E98u, {object, name, temporary});
-        call_set(rt, ctx, kDestroy, {temporary});
-    };
-    getter(0x08A88C04u);
-    getter(0x08A6ACA8u);
-    built(0x08AA4468u, frame.at(0x28u));
-    built(0x08AB6AD0u, frame.at(0x24u));
-    named(frame.at(0x20u), 1u, 0x08CB2E38u);
-    named(frame.at(0x1Cu), 2u, 0x08CB2E40u);
-    named(frame.at(0x18u), 6u, 0x08CB2E48u);
-    named(frame.at(0x14u), 0u, 0x08CB2E50u);
-    named(frame.at(0x10u), 4u, 0x08CB2E58u);
-    named(frame.at(0xCu), 2u, 0x08CB2E5Cu);
-    named(frame.at(8u), 1u, 0x08CB2E64u);
-    getter(0x08AB2AA4u);
-    getter(0x08A68CD4u);
-    getter(0x08AB5E50u);
-    getter(0x08AB5454u);
-    const std::uint32_t object = object_of_self();
-    call_set(rt, ctx, 0x08BE6098u, {object, 0x08CB2E68u, 0x08AA593Cu, 0x08AA593Cu});
-    ctx.gpr[2] = self;
-}
-
 // func_088C3118(unused, obj, out): float result f0 = f20 and *out = f21 - f20 (when out is set). With obj->+0x24 (path), +0x1C
 // (a), +0x18 (b), obj->+4 (world), obj->+8 / +0xC and the parameter block at obj + 4 all set: f21 = block->+4->+0x6C4 and, when
 // one of the path bytes +0xF / +0x6D / +0xA5 is set, f20 = world->+0x1360. Otherwise f20 = path->+0x18 and for kind byte
@@ -2476,7 +2416,6 @@ void func_089CB534(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT118(0x088AC1D4u, func_088AC1D4, Word);
 HOT118(0x08A7858Cu, func_08A7858C, Word);
 HOT118(0x08889244u, func_08889244, Word);
-HOT118(0x08AA5944u, func_08AA5944, Word);
 HOT118(0x088C3118u, func_088C3118, Float);
 HOT118(0x089DD648u, func_089DD648, Word);
 HOT118(0x088D00B0u, func_088D00B0, Word);

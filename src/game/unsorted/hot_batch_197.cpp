@@ -669,30 +669,6 @@ void func_08AB2610(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08AB2690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = load8(G[4] + 0x14u); G[4] = 0x08CB3AF0u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[18] << (G[2] & 31u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 // Scratch string = (byte >> v (arithmetic)), v = virtual +0x4C of *list (0x08A5BB7C with the klass constant when the object is null), copied to dest, scratch released.
 void func_08AB2710(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = word(rt, G[7]); G[17] = G[5]; G[18] = load8(G[4] + 0x14u); G[4] = 0x08CB3AF0u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[18]) >> (G[2] & 31u)); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Constructor: vtable 0x08CCF110 at +0, 0x08A719F0(self, arg) first, then vtable 0x08D74FDC at +0x1C and 0x08B0CC04(self+0x20);
-// +0x138 = arg, +0x13C and +0x140 = 0, and +0x144 = 0. When arg is 0, 0x08B6461C(0x1000) fills +0x138 and +0x144 becomes 1.
-void func_08A89448(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 argument = G[5];
-    GuestFrame frame(ctx, 0x10u);
-    call_here(rt, ctx, 0x08A719F0u);
-    put(rt, self, 0x08CCF110u);
-    G[2] = 0x08D74FDCu;
-    put(rt, self + 0x1Cu, G[2]);
-    G[4] = self + 0x20u;
-    call_here(rt, ctx, 0x08B0CC04u);
-    G[4] = 0x1000u;
-    put(rt, self + 0x138u, argument);
-    put(rt, self + 0x13Cu, 0u);
-    put(rt, self + 0x140u, 0u);
-    store8(self + 0x144u, 0u);
-    if (argument == 0u) {
-        call_here(rt, ctx, 0x08B6461Cu);
-        G[3] = 1u;
-        store8(self + 0x144u, G[3]);
-        put(rt, self + 0x138u, G[2]);
-    }
-}
 // Reads a value one byte at a time through 0x08AA64DC: a byte whose top bit is set continues it (each
 // step shifts the accumulator left 8 and the mask right 8, keeping 0xFF); v0 = mask & value.
 void func_08AA65E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4]; G[18] = 0x7Fu; call_here(rt, ctx, 0x08AA64DCu); G[17] = G[2]; G[2] = G[2] & 0x80u; const bool more = G[2] != 0u; G[2] = G[18] & G[17]; if (more) { G[16] = G[17]; do { G[4] = G[19]; call_here(rt, ctx, 0x08AA64DCu); G[16] <<= 1; G[3] = G[18] >> 1; G[4] = G[17] << 8; G[3] <<= 8; G[5] = G[16] & 0x80u; G[17] = G[4] | G[2]; G[18] = G[3] | 0xFFu; } while (G[5] != 0u); G[2] = G[18] & G[17]; } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -934,7 +910,6 @@ HOT197(0x08AB1C0Cu, func_08AB1C0C, Word);
 // HOT197(0x08AB2610u, func_08AB2610, Word);  // no comparable synthetic case yet
 // HOT197(0x08AB2690u, func_08AB2690, Word);  // no comparable synthetic case yet
 // HOT197(0x08AB2710u, func_08AB2710, Word);  // no comparable synthetic case yet
-HOT197(0x08A89448u, func_08A89448, Word);
 // HOT197(0x08AA65E4u, func_08AA65E4, Word);  // no comparable synthetic case yet
 // HOT197(0x08AC7488u, func_08AC7488, Word);  // no comparable synthetic case yet
 HOT197(0x08AD3CFCu, func_08AD3CFC, Word);

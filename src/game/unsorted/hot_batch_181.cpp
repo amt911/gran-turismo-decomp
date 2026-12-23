@@ -442,18 +442,6 @@ void func_089B8260(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x089B80ACu, {object, ctx.gpr[5], 1u});
     ctx.gpr[2] = 2u;
 }
-// Calls 0x08BFF624 on self; when the object it returns has no word at +0x14, tail-calls 0x0897D66C with self + 0x38.
-void func_089BCC58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, 0x08BFF624u);
-        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x14u);
-        ctx.gpr[4] = self + 0x38u;
-        if (ctx.gpr[3] != 0u) return;
-    }
-    tail_call(ctx, 0x0897D66Cu, {self + 0x38u});
-}
 void func_089BF170(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4] + 0x2B0u; G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08B344E0u); G[4] = G[16]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17] + 0x264u; } G[16] = s0; G[17] = s1; }
 // Locks the member at self + 0x2B0 (0x08B344E0), runs 0x08A19688 on self + 0x22C, then tail-calls the unlock 0x08B3457C of the lock.
 void func_089BF8EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -465,17 +453,6 @@ void func_089BF8EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call(rt, ctx, 0x08A19688u, {self + 0x22Cu});
     }
     tail_call(ctx, 0x08B3457Cu, {lock});
-}
-void func_089C063C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, 0x08BFFCE4u);
-        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x14u);
-        ctx.gpr[4] = self;
-        if (ctx.gpr[3] != 0u) return;
-    }
-    tail_call(ctx, 0x089E2EE4u, {self});
 }
 void func_089E2EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -657,7 +634,6 @@ void func_08AB137C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     construct_with_small_value(rt, ctx, ctx.gpr[5] & 0xFFu, 0x08CD3728u, 1u);
 }
-void func_08ABBB20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3] + 0x1Cu); call_here(rt, ctx, G[2]); return; } } G[2] = 0u; }
 // The word at +4 of the object. When it is negative, 0x08AC2D6C(self) decides: non-zero gives the word at +4 again, zero gives -1.
 void func_08AC2DEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1156,10 +1132,8 @@ HOT181(0x08976D54u, func_08976D54, Word);
 HOT181(0x08977610u, func_08977610, Word);
 HOT181(0x089B5048u, func_089B5048, Word);
 HOT181(0x089B8260u, func_089B8260, Word);
-HOT181(0x089BCC58u, func_089BCC58, Word);
 // HOT181(0x089BF170u, func_089BF170, Word);  // no comparable synthetic case yet
 HOT181(0x089BF8ECu, func_089BF8EC, Word);
-HOT181(0x089C063Cu, func_089C063C, Word);
 HOT181(0x089E2EE4u, func_089E2EE4, Word);
 HOT181(0x089F6EF0u, func_089F6EF0, Word);
 HOT181(0x089F89E4u, func_089F89E4, Word);
@@ -1188,7 +1162,6 @@ HOT181(0x08A9BCB0u, func_08A9BCB0, Word);
 HOT181(0x08A9BE00u, func_08A9BE00, Word);
 HOT181(0x08AAFBF8u, func_08AAFBF8, Word);
 HOT181(0x08AB137Cu, func_08AB137C, Word);
-HOT181(0x08ABBB20u, func_08ABBB20, Word);
 HOT181(0x08AC2DECu, func_08AC2DEC, Word);
 HOT181(0x08AC7508u, func_08AC7508, Word);
 HOT181(0x08AD380Cu, func_08AD380C, Word);

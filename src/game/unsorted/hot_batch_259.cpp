@@ -173,7 +173,6 @@ void func_08B64344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ct
 void func_089961CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0xFFFFFFFFu; put(rt, ctx.gpr[4] + 0x20u, 0u); }
 // func_089961CC with other constants:
 void func_089961B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 0xFFFFFFFFu; put(rt, ctx.gpr[4] + 0x20u, 0u); }
-void func_08AC69F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { constexpr u32 kScaleBits = 0x472C4400u; ctx.gpr[1] = kScaleBits; ctx.fpr[0] = std::bit_cast<float>(kScaleBits); ctx.fpr[12] = ctx.fpr[12] * ctx.fpr[0]; const u32 scaled = static_cast<u32>(trunc_w_s(ctx.fpr[12])); ctx.fpr[1] = std::bit_cast<float>(scaled); put(rt, ctx.gpr[4] + 0x5A4u, scaled); } }
 void func_08ACCD54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { G[2] = G[5]; G[7] = word(rt, G[7]); G[5] = word(rt, G[5] + 0xB8u); G[4] = word(rt, G[2] + 0xB0u); jump(ctx, 0x08C7AD78u); } }
 // 0x088E89CC: sets the two flag bytes at +0x13 and +0x14 of the object, then jumps into 0x088D08B0 with the
 // sub-object at +0x30 as a0 (tail call; v0 = the object, v1 = 1 as the asm leaves them).
@@ -214,7 +213,6 @@ HOT259(0x08C53F8Cu, func_08C53F8C, Word);
 HOT259(0x08B64344u, func_08B64344, Word);
 HOT259(0x089961CCu, func_089961CC, Word);
 HOT259(0x089961B4u, func_089961B4, Word);
-HOT259(0x08AC69F4u, func_08AC69F4, Word);
 // HOT259(0x08ACCD54u, func_08ACCD54, Word);  // no comparable synthetic case yet
 HOT259(0x088E89CCu, func_088E89CC, Word);
 HOT259(0x08C01DDCu, func_08C01DDC, Word);
