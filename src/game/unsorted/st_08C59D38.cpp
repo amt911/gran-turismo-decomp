@@ -259,6 +259,7 @@ void func_08C6EE0C(Runtime &rt, AllegrexContext &ctx) {
     const u32 second_begin = argument(ctx, 3);
     const u32 second_end = argument(ctx, 4);
     GuestFrame frame(ctx, 0x30u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     call(rt, ctx, 0x08C74968u, {frame.at(4u), argument(ctx, 1), argument(ctx, 2), frame.at(3u)});
     call(rt, ctx, 0x08C74968u, {frame.at(8u), second_begin, second_end, frame.at(2u)});
     u32 left = word(rt, frame.at(4u));
@@ -289,11 +290,15 @@ void func_08C6EE0C(Runtime &rt, AllegrexContext &ctx) {
 
 // sprintf into a0 with the format in a2 and the values in t3, a3, t0, t1, done under the "C" locale.
 void func_08C6F250(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     format_in_c_locale_210(rt, ctx);
 }
 
 // A second copy of 0x08C6F250: sprintf into a0 with the format in a2, done under the "C" locale.
 void func_08C6F354(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     format_in_c_locale_210(rt, ctx);
 }
 

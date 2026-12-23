@@ -161,7 +161,7 @@ void func_08B62038(Runtime &rt, AllegrexContext &ctx) {
             call(rt, ctx, 0x08B6202Cu, {});
             put8(rt, 0x08D721B0u, static_cast<u32>(counter));
         } else {
-            call(rt, ctx, 0x08C7A8A8u, {});
+            call(rt, ctx, 0x08C7A8A8u, {handle});
             while (s8_at(rt, 0x08D721B0u) == 0) {
                 call(rt, ctx, 0x08C7A988u, {0x64u});
                 if (s8_at(rt, 0x08D721B0u) != 0) break;

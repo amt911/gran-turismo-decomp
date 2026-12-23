@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <initializer_list>
+#include <utility>
 
 namespace gt::game::structured {
 
@@ -148,6 +149,14 @@ inline constexpr u32 with_bit_field(u32 value, u32 source, unsigned position, un
     const u32 mask = (size >= 32u ? 0xFFFFFFFFu : (1u << size) - 1u) << position;
     return (value & ~mask) | ((source << position) & mask);
 }
+// The s-registers and ra in the frame slots where the original's prologue stores them. The bodies here keep no value in them, but
+// when a callee throws, the exception unwinder reads the caller's registers back from these slots.
+class Saved {
+public:
+    Saved(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) {
+        for (const auto &[reg, offset] : slots) put(rt, frame.at(offset), ctx.gpr[reg]);
+    }
+};
 // The FPU multiply: infinity times zero is the PSP's NaN.
 using hot::psp_mul;
 

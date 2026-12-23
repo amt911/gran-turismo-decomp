@@ -10,9 +10,9 @@ using namespace gt::game::structured;
 
 // Calls 0x08AEDA20(0x08C92370) and, when it returns an object, stores the low byte of a1 into its byte at +0x3B.
 void func_08AEDC44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = argument(ctx, 1);
+    const u32 self = argument(ctx, 0), value = argument(ctx, 1);
     GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08AEDA20u, {0x08C92370u});
+    const u32 object = call(rt, ctx, 0x08AEDA20u, {self, 0x08C92370u});
     if (object != 0u) put8(rt, object + 0x3Bu, value);
 }
 

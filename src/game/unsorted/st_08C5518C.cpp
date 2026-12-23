@@ -140,6 +140,7 @@ void func_08C58450(Runtime &rt, AllegrexContext &ctx) {
     const u32 stream = argument(ctx, 0);
     const u32 destination = argument(ctx, 1);
     GuestFrame frame(ctx, 0x50u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {31u, 0x48u}});
     call(rt, ctx, 0x08C55FDCu, {frame.at(0u), stream, 0u});
     if (u8_at(rt, frame.at(0u)) == 0u) {
         give(ctx, stream);

@@ -74,6 +74,7 @@ void func_08B5CFFC(Runtime &rt, AllegrexContext &ctx) {
     const u32 source = argument(ctx, 1);
     const u32 value = argument(ctx, 2);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     u32 count = word(rt, source + 8u);
     put(rt, object, value);
     put(rt, object + 4u, 0u);

@@ -37,7 +37,7 @@ void func_08A81F80(Runtime &rt, AllegrexContext &ctx) {
     const u32 slot = frame.at(4u);
     call(rt, ctx, 0x08A818A0u, {slot, self, original});
     if (word(rt, slot) != 0u) {
-        call(rt, ctx, 0x08C2973Cu, {self + 0x14u});
+        call(rt, ctx, 0x08C2973Cu, {self + 0x14u, slot});
         if (word(rt, self + 0x28u) == 0u) {
             call(rt, ctx, 0x08A76AA0u, {scratch});
             const u32 tail = self + 0x30u;

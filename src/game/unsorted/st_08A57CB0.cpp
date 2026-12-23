@@ -75,7 +75,7 @@ void func_08A58394(Runtime &rt, AllegrexContext &ctx) {
 // from 0x08A5261C, swaps it into +0x38, then registers two callbacks and two 8-byte pairs with 0x08C1EAC0.
 void func_08A58CE8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
+    GuestFrame frame(ctx, 0x20u);
     const u32 text = frame.at(0x4u);
     call(rt, ctx, 0x08B85EB8u, {text, 0x08CAF8D8u, frame.at(0x1u)});
     call_virtual(rt, ctx, object, 0x108u, {object, text});

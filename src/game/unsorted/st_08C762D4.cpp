@@ -231,6 +231,7 @@ void func_08C79610(Runtime &rt, AllegrexContext &ctx) {
     const u32 name = argument(ctx, 1);
     const u32 mode = argument(ctx, 2);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     const u32 part = object + 0xACu;
     const u32 buffer = object + 8u;
     call(rt, ctx, 0x08B65660u, {part, name, mode, argument(ctx, 3)});
@@ -276,6 +277,7 @@ void func_08C79CD0(Runtime &rt, AllegrexContext &ctx) {
     const u32 name = argument(ctx, 1);
     const u32 mode = argument(ctx, 2);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     const u32 part = object + 0xA8u;
     const u32 buffer = object + 4u;
     call(rt, ctx, 0x08B65660u, {part, name, mode, argument(ctx, 3)});

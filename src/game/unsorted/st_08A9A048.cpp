@@ -184,12 +184,12 @@ void func_08A9DEE4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B28DC4u, {self + 0x4Cu});
     const u32 first = word(rt, self + 0x48u);
     if (first - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {first - 4u});
+        const u32 released = call(rt, ctx, 0x08B60804u, {first - 4u, 0xFFFFFFFFu});
         if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {first - 0xCu, frame.at(1u)});
     }
     const u32 second = word(rt, self + 0x44u);
     if (second - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {second - 4u});
+        const u32 released = call(rt, ctx, 0x08B60804u, {second - 4u, 0xFFFFFFFFu});
         if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {second - 0xCu, frame.at(0u)});
     }
     call(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
@@ -214,12 +214,12 @@ void func_08A9DFEC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B28DC4u, {self + 0x4Cu});
     const u32 first = word(rt, self + 0x48u);
     if (first - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {first - 4u});
+        const u32 released = call(rt, ctx, 0x08B60804u, {first - 4u, 0xFFFFFFFFu});
         if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {first - 0xCu, frame.at(1u)});
     }
     const u32 second = word(rt, self + 0x44u);
     if (second - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {second - 4u});
+        const u32 released = call(rt, ctx, 0x08B60804u, {second - 4u, 0xFFFFFFFFu});
         if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {second - 0xCu, frame.at(0u)});
     }
     call(rt, ctx, 0x08A5B9ECu, {self + 0x40u});

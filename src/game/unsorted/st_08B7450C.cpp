@@ -115,6 +115,7 @@ void func_08B753BC(Runtime &rt, AllegrexContext &ctx) {
     const u32 item = argument(ctx, 0);
     const u32 entry = argument(ctx, 1);
     GuestFrame frame(ctx, 0xA00u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x9D0u}, {17u, 0x9D4u}, {18u, 0x9D8u}, {19u, 0x9DCu}, {20u, 0x9E0u}, {21u, 0x9E4u}, {22u, 0x9E8u}, {23u, 0x9ECu}, {31u, 0x9F0u}});
     const u32 buffer = frame.at(0u);
     const u32 step = word(rt, item + 0xCu);
     const u32 step_data = word(rt, item + 0x10u);
@@ -154,6 +155,7 @@ void func_08B76150(Runtime &rt, AllegrexContext &ctx) {
     u32 parent = argument(ctx, 3);
     const s32 count = signed_of(argument(ctx, 4));
     GuestFrame frame(ctx, 0x30u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     u32 child = parent * 2u + 1u;
     give(ctx, parent * 2u);
     while (signed_of(child) < count) {

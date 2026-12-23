@@ -133,7 +133,7 @@ void func_08A2F8A8(Runtime &rt, AllegrexContext &ctx) {
             succeeded = 1u;
             break;
         }
-        call(rt, ctx, 0x08B2E2B8u, {500u});
+        call(rt, ctx, 0x08B2E2B8u, {500u, 1u});
     }
     call(rt, ctx, guest::new_bool_object, {frame.at(4u), succeeded});
     assign_and_destroy_362(rt, ctx, result, frame.at(4u));
