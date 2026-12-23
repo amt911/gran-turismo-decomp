@@ -396,7 +396,10 @@ void func_08972420(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     read_stream(rt, ctx, frame, kByteSlots, 0x08CCD9C0u);
     const u32 value = load8(frame.at(1u));
+    const u32 saved_s2 = ctx.gpr[18];
+    ctx.gpr[18] = self;  // as the asm: its saved copy below is what 0x0896A09C reads as a slot nobody wrote
     call_set(rt, ctx, 0x0896A824u, {self, value});
+    ctx.gpr[18] = saved_s2;
 }
 // Reads a byte from the stream a1 (tag 0x08CCD9C0u) and calls 0x08966050u with self in a0 and that byte in a1.
 void func_08972650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

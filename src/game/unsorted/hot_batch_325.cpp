@@ -959,7 +959,8 @@ void func_08875DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (call_set(rt, ctx, 0x0886BAECu, {word(rt, self)}) != 0u) return;
         const u32 owner = word(rt, holder);
         if (word(rt, owner + 0x28u) != word(rt, owner + 0x2Cu)) {
-            call_set(rt, ctx, 0x08875AD8u, {self});
+            // a1 = the cursor: 0x08875AD8 hands it on to 0x08AB85F0, which builds a string from it.
+            call_set(rt, ctx, 0x08875AD8u, {self, word(rt, owner + 0x28u)});
             const u32 walk = word(rt, holder);
             bool found = true;
             for (;;) {

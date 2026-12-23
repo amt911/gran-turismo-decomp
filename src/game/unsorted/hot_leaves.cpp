@@ -15760,8 +15760,10 @@ void func_089207D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = target;
     if (rt.memory().load8(word(rt, self + 0x8u) + 0x24Cu) != 0u) return;
     const float current = float_at(rt, self + 0xCu);
-    const float next = current + psp_mul(target - current, psp_mul(float_at(rt, 0x08CDDD68u), 12.0f));
+    const float delta = psp_mul(target - current, psp_mul(float_at(rt, 0x08CDDD68u), 12.0f));
+    const float next = current + delta;
     rt.memory().store32(self + 0xCu, std::bit_cast<std::uint32_t>(next));
+    ctx.fpr[0] = delta;  // the original returns with the step still in f0
     ctx.fpr[12] = next;
     tail_call(ctx, 0x08B4F3B0u, {x});
 }
@@ -18526,7 +18528,12 @@ void read_property_then(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t value = read_property(rt, ctx, vtable, byte_value);
     GuestFrame frame(ctx, 0x30u);
+    // s2 = this, as every user's prologue sets it: a callee's saved copy stays on the stack, where 0x0896A09C later
+    // reads it as a slot nobody wrote (func_08972368).
+    const std::uint32_t saved_s2 = ctx.gpr[18];
+    ctx.gpr[18] = self;
     ctx.gpr[2] = call_guest(rt, ctx, apply, {self, value});
+    ctx.gpr[18] = saved_s2;
 }
 
 // A float property handed to `apply(this, value)` in $f12.
