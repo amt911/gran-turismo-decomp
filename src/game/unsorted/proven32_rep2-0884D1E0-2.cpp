@@ -248,58 +248,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // source, count); otherwise the buffer is opened by 0x08C74B68(this, pos, 0, count) and the source (which may lie in it, moved by the
 // gap) is copied to data + pos with 0x08B79A88 (one byte directly, a source that straddles the gap in two pieces). v0 = this.
 
-// 0x0884D1E0 (a0 = result string, a1, a2 = mode, a3 = pointer to an object): with a2 > 0 the object (null reports 0x08A5BB7C) answers
-// virtual slot 0xC into a frame string, which 0x08930170 turns into a 64-bit number stored at +0x18 / +0x1C of the record 0x0884C868(a1)
-// returns; otherwise the record's 64-bit number (+0x18 / +0x1C) is formatted by 0x0892FFE0 into a 0x80-byte frame buffer, copied
-// to a string (0x08B85EB8, 0x08A6D2D4) and put into a0 (0x08A5BAD8). The frame strings are released (0x08B60804 / 0x08B8542C)
-// unless they are the shared empty string 0x08D74FD0. v0 = the last call's result, 0x08D74FD0 when the last release was skipped.
-void func_0884D1E0(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
-    GuestFrame frame(ctx, 0xC0u);
-    const u32 result = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 holder = ctx.gpr[7];
-    if (mode > 0) {
-        u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D08Cu});
-        call_virtual(rt, ctx, object, 0xCu, {frame.at(0x14u), object});
-        const GuestResult number = call_full(rt, ctx, 0x08930170u, {word(rt, frame.at(0x14u))});
-        call(rt, ctx, 0x0884C868u, {frame.at(0x10u), argument});
-        const u32 record = word(rt, frame.at(0x10u));
-        if (record == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
-        put(rt, record + 0x18u, number.v0);
-        put(rt, record + 0x1Cu, number.v1);
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-        const u32 text = word(rt, frame.at(0x14u));
-        ctx.gpr[2] = kEmptyString;
-        if (text - 0xCu != kEmptyString) {
-            const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-            if (count <= 0) call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(1u)});
-        }
-        return;
-    }
-    call(rt, ctx, 0x0884C868u, {frame.at(0xCu), argument});
-    const u32 record = word(rt, frame.at(0xCu));
-    if (record == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
-    call(rt, ctx, 0x0892FFE0u, {word(rt, record + 0x18u), word(rt, record + 0x1Cu), frame.at(0x14u), 0x80u});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), frame.at(0x14u), frame.at(2u)});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-    // The `beq`'s delay slot loads a1 = word(sp + 8) whatever the branch does: 0x08A5B9EC reads it when the
-    // assignment is skipped, and 0x08A5BAD8 takes it as its second argument.
-    const u32 loaded = word(rt, frame.at(8u));
-    ctx.gpr[5] = loaded;
-    if (result != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {result, loaded});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 text = word(rt, frame.at(4u));
-    ctx.gpr[2] = kEmptyString;
-    if (text - 0xCu != kEmptyString) {
-        const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-        if (count <= 0) call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
-    }
-}
-
 // 0x088B2E68 (a0 = this, a1 = count, a2): a constructor. Two vtable words, three empty members; with a count a block of count * 0x400 + 4
 // bytes (0x08B6461C, the count in front, each 0x400-byte slot initialised by 0x088B4DB4) at +0x2DC, a pointer array at +0x2E4
 // (count words) and a bit set at +0x2F0 ((count + 31) / 32 words, cleared by memset), generator constants at +0x2F8..+0x308, 0x088B3FC4(this + 0x310, count),
@@ -612,4 +560,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p32::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x0884D1E0u, func_0884D1E0, Word);

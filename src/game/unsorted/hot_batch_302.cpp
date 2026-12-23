@@ -124,46 +124,6 @@ void func_08A98CDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = found;
 }
-// 0x0883EB00: does nothing unless the count (a1) is positive. The first list entry (at a2) goes to func_08A6BF34's result, then
-// func_08A76F20(entry, result). When that is 0 the entry's virtual +0x50 runs, then func_0892FFE0, func_08B85EB8, func_08A6D2D4 and
-// func_08A5B9EC on the frame's pieces; the frame's header is released with func_08B60804 and func_08B8542C unless it is the empty header
-// 0x08D74FD0. Otherwise, when a2 is not the object, func_08A5BAD8(object, *a2) runs.
-void func_0883EB00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 list = ctx.gpr[6];
-    GuestFrame frame(ctx, 0xB0u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x98u}, {16u, 0x90u}, {31u, 0xA0u}, {19u, 0x9Cu}, {17u, 0x94u}});
-    if (count > 0) {
-        const u32 first = word(rt, list);
-        if (first == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-        call_here(rt, ctx, 0x08A6BF34u);
-        const u32 prev = ctx.gpr[2];
-        ctx.gpr[5] = prev;
-        const u32 r = call_set(rt, ctx, 0x08A76F20u, {first, prev});
-        if (r == 0u) {
-            const u32 element = word(rt, list);
-            if (element == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-            const u32 vtable = word(rt, element);
-            const u32 out = call_set(rt, ctx, word(rt, vtable + 0x50u), {element});
-            call_set(rt, ctx, 0x0892FFE0u, {out, ctx.gpr[3], frame.at(0xCu), 0x80u});
-            call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), frame.at(0xCu), frame.at(0x1u)});
-            call_set(rt, ctx, 0x08A6D2D4u, {frame.at(0x8u), frame.at(0x4u)});
-            const u32 extra = word(rt, frame.at(0x8u));
-            ctx.gpr[5] = extra;
-            if (object != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {object, extra});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-            const u32 data = word(rt, frame.at(0x4u));
-            const u32 header = data - 0xCu;
-            if (header != 0x08D74FD0u) {
-                const u32 c = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
-                if (static_cast<s32>(c) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-            }
-        } else if (list != object) {
-            call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, list)});
-        }
-    }
-}
 // 0x088EE010: a countdown at object+0x518. After the decrement, while the value is below 4, func_088ECF3C and func_088ECFB0 run on it
 // modulo 4 (signed). At zero the callbacks run and the countdown is reloaded with 0x3C: func_08B344E0 on +0x1C8; the virtual +0x64
 // (argument +0x120) when +0x548 is not -1, equals +0x54C and +0x124 is set; the byte flag +0x528 (virtual +0x74, argument -1); the byte
@@ -390,7 +350,6 @@ void func_088666F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT302(0x08A3676Cu, func_08A3676C, Word);  // no comparable synthetic case yet
 // HOT302(0x08A8A034u, func_08A8A034, Word);  // no comparable synthetic case yet
 HOT302(0x08A98CDCu, func_08A98CDC, Word);
-HOT302(0x0883EB00u, func_0883EB00, Word);
 HOT302(0x088EE010u, func_088EE010, Word);
 HOT302(0x08A36104u, func_08A36104, Word);
 // HOT302(0x08C2E3D8u, func_08C2E3D8, Word);  // no comparable synthetic case yet

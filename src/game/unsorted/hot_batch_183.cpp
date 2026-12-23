@@ -189,19 +189,6 @@ void func_0886AEDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = matched;
 }
-void func_08875878(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        target = call(rt, ctx, 0x0886B010u, {word(rt, self), 0u});
-        if (target != 0u) {
-            ctx.gpr[4] = word(rt, self);
-            ctx.gpr[5] = 0u;
-        }
-    }
-    if (target != 0u) tail_call(ctx, 0x0886B060u, {ctx.gpr[4], 0u});
-}
 void func_08875974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -1380,7 +1367,6 @@ HOT183(0x0885E4DCu, func_0885E4DC, Word);
 HOT183(0x088663ECu, func_088663EC, Word);
 HOT183(0x0886AEDCu, func_0886AEDC, Word);
 // HOT183(0x0886BD00u, func_0886BD00, Word);  // no comparable synthetic case yet
-HOT183(0x08875878u, func_08875878, Word);
 HOT183(0x08875974u, func_08875974, Word);
 HOT183(0x088765D4u, func_088765D4, Word);
 HOT183(0x08891708u, func_08891708, Word);

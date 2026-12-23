@@ -168,23 +168,6 @@ void relink_members(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // --- 0x0886F268: two base-class initialisers, a released reference at +0x70, then the teardown ----------------------------
 
 // --- 0x088741E4: releases the reference at +0xC, then the second vtable word and the teardown -----------------------------
-void func_088741E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 reference = word(rt, self + 0x0Cu);
-    put(rt, self, 0x08CBFA98u);  // the `jal`'s delay slot
-    call(rt, ctx, 0x088740A8u, {reference});
-    const u32 held = word(rt, self + 0x10u);
-    if (held != 0u) {
-        ctx.gpr[4] = held;
-        call_indirect(rt, ctx, word(rt, word(rt, held)), {held, word(rt, self + 0x0Cu)});
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0x0Cu, 0u);
-    }
-    put(rt, self, 0x08CBF428u);
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // --- 0x0887F9E0: passes a float on to four members, the last one as a tail call ------------------------------------------
 
 // --- 0x088A24D0: swaps the placeholders of two slots through a table at +0xC ---------------------------------------------
@@ -194,4 +177,3 @@ void func_088741E4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW931(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_931::name, gt::ReturnKind::kind)
-NEW931(0x088741E4u, func_088741E4, Word);

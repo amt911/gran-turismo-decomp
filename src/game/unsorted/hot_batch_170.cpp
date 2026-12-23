@@ -98,8 +98,6 @@ void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = targ
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 void func_0881AA7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); G[3] = G[2] << 5; G[2] = (G[2] << 1) + G[3] + 0x30u; }
-void func_0885E6F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4]) + 0x5CCu; G[5] &= 0xFFu; G[6] &= 0xFFu; G[7] &= 0xFFu; jump(ctx, 0x08918298u); }
-void func_0886B344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = word(rt, G[4] + 4u); G[2] = word(rt, G[5] + 4u); G[3] = word(rt, G[5]); put(rt, G[6] + 0x78u, G[2]); put(rt, G[6] + 0x74u, G[3]); }
 void func_08881D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0xCu); G[5] &= 0xFFu; G[2] = ins(word(rt, G[3] + 0x16ECu), G[5], 1u); put(rt, G[3] + 0x16ECu, G[2]); }
 void func_08885288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0xCu); G[5] &= 0xFFu; G[2] = ins(word(rt, G[3] + 0x78u), G[5], 14u); put(rt, G[3] + 0x78u, G[2]); }
 void func_08891488(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = load8(G[4] + 0x6Au) ^ 1u; G[2] = 0xFFFFFFFFu; G[4] = 2u; if (G[3] == 0u) G[2] = 2u; }
@@ -311,8 +309,6 @@ void func_08C76328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 
 #define HOT170(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_170::name, gt::ReturnKind::kind)
 HOT170(0x0881AA7Cu, func_0881AA7C, Word);
-HOT170(0x0885E6F8u, func_0885E6F8, Word);
-HOT170(0x0886B344u, func_0886B344, Word);
 HOT170(0x08881D28u, func_08881D28, Word);
 HOT170(0x08885288u, func_08885288, Word);
 HOT170(0x08891488u, func_08891488, Word);

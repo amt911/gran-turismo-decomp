@@ -134,65 +134,6 @@ void counted_assign(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 incoming) {
     put(rt, slot, incoming);
 }
 
-// 0x0886CBE8 (a0 = target, a1 = out, a2 = text): null text gives 0. Otherwise the text is split at the first ':' (s3, or its
-// length when none) and the first '.' (s0): with no '.' before the end, the piece [0, colon) goes to 0x0886B9A4(target, piece, 0);
-// with one, the two pieces around it go to 0x0886B9A4(target, before, after). The object that answers gets its virtual +0x28
-// called with (object, out, text + colon + 1, or 0 when there was no ':'); v0 = that answer (0 when no object).
-void func_0886CBE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];   // s5
-    const u32 out = ctx.gpr[5];      // s6
-    const u32 text = ctx.gpr[6];     // s4
-    GuestFrame frame(ctx, 0x50u);
-    u32 result = 0u;                 // s2
-    if (text == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    constexpr u32 kHolder = 0x08D75298u;
-    const u32 parts = frame.at(8u);  // s1
-    call_set(rt, ctx, 0x08B93CD8u, {parts, text, frame.at(4u)});
-    const u32 colon_found = call_set(rt, ctx, 0x08B93BCCu, {parts, 0x3Au, 0u});
-    const u32 dot_found = call_set(rt, ctx, 0x08B93BCCu, {parts, 0x2Eu, 0u});  // the delay slot copied the first answer to s3
-    u32 colon = colon_found;         // s3
-    const u32 dot = dot_found;       // s0
-    bool no_colon = false;           // s7
-    if (colon == 0xFFFFFFFFu) {
-        no_colon = true;
-        colon = word(rt, word(rt, frame.at(8u)) - 0xCu);
-    }
-    u32 value;                       // s1
-    if (dot == 0xFFFFFFFFu || !(dot < colon)) {
-        call_set(rt, ctx, 0x08B9479Cu, {frame.at(0xCu), parts, 0u, colon});
-        value = call_set(rt, ctx, 0x0886B9A4u, {target, word(rt, frame.at(0xCu)), 0u});
-        release_string(rt, ctx, word(rt, frame.at(0xCu)), kHolder, frame.at(3u), 0x08B93554u);
-    } else {
-        call_set(rt, ctx, 0x08B9479Cu, {frame.at(0xCu), parts, 0u, dot});
-        ctx.gpr[6] = dot + 1u;
-        ctx.gpr[7] = colon - dot - 1u;  // the delay slot of the compare below
-        if (word(rt, word(rt, frame.at(8u)) - 0xCu) < dot + 1u) {
-            call_set(rt, ctx, 0x08B5AEDCu, {0x08C9F728u, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        }
-        call_set(rt, ctx, 0x08B9479Cu, {frame.at(0x10u), parts, ctx.gpr[6], ctx.gpr[7]});
-        value = call_set(rt, ctx, 0x0886B9A4u, {target, word(rt, frame.at(0xCu)), word(rt, frame.at(0x10u))});
-        release_string(rt, ctx, word(rt, frame.at(0x10u)), kHolder, frame.at(2u), 0x08B93554u);
-        release_string(rt, ctx, word(rt, frame.at(0xCu)), kHolder, frame.at(1u), 0x08B93554u);
-    }
-    if (value != 0u) {
-        const u32 vtable = word(rt, value);
-        const u32 function = word(rt, vtable + 0x28u);
-        u32 third = 0u;
-        ctx.gpr[2] = vtable;
-        ctx.gpr[3] = function;
-        if (!no_colon) {
-            ctx.gpr[2] = text + colon;
-            third = text + colon + 1u;
-        }
-        result = call_set(rt, ctx, function, {value, out, third});
-    }
-    release_string(rt, ctx, word(rt, frame.at(8u)), kHolder, frame.at(0u), 0x08B93554u);
-    ctx.gpr[2] = result;
-}
-
 // 0x0883FB1C (a0 = out, a1 = mode, a2 = pair of objects): nothing for mode < 2. Otherwise the count is the first object's virtual
 // +0x7C; the second object's virtual +0xC fills a list at sp+4 (then 0x08A98A70(sp+8)). For each index below the count the first
 // object's virtual +0x84 builds a value at sp+0xC, 0x0883B7F8 and 0x08B85EB8 make a string at sp+0x10 and 0x08B36170 compares it
@@ -304,4 +245,3 @@ void func_0886CBE8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW119(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_119_p23::name, gt::ReturnKind::kind)
-NEW119(0x0886CBE8u, func_0886CBE8, Word);

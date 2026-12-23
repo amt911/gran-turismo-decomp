@@ -285,27 +285,6 @@ void func_0883BB54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {text});
 }
 void func_0885BF5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = 0u; G[16] = G[4]; G[4] = word(rt, G[4] + 4u); call_here(rt, ctx, 0x088627F4u); G[4] = 0x000493E0u; call_here(rt, ctx, 0x08B2E2B8u); G[3] = word(rt, G[16]); G[2] = 0xFFFFFFFFu; put(rt, G[3] + 0x10u, G[2]); for (;;) { G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x0885EC1Cu); G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[5] = G[17]; if (G[2] == 0u) break; G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x0885E4DCu); if (G[2] == 0u) { G[17] += 1u; continue; } G[2] = word(rt, G[16]); put(rt, G[2] + 0x10u, G[17]); break; } G[2] = 1u; } G[16] = s0; G[17] = s1; }
-// When a1 is not negative: calls 0x088DCD28 on the object's field +0x5AC and, when that is non-zero and a2 is set, 0x088A6C18; then tail-jumps to 0x088D7D04.
-void func_08861C2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 pointer = ctx.gpr[6];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-        if (static_cast<s32>(index) >= 0) {
-            const u32 found = call_set(rt, ctx, 0x088DCD28u, {word(rt, word(rt, self) + 0x5ACu), index});
-            if (found != 0u && pointer != 0u) call_set(rt, ctx, 0x088A6C18u, {pointer, found + 8u});
-            const u32 root = word(rt, self);
-            ctx.gpr[2] = root;
-            ctx.gpr[4] = word(rt, root + 0x5ACu);
-            ctx.gpr[5] = index;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x088D7D04u);
-}
 // Big-endian count scans over the table at a0, with no stores. A zero count at +4 returns 0 at once. Otherwise each entry of the
 // table (count at +0xD8, first entry at +0xDC, 0x20 bytes each) is scanned over its count at +0x10, then the count at +0xE8 and
 // the count at +0xF0 are scanned. v0 = 0; v1 = where the last scan ended (its count, or 1 when that count is not positive).
@@ -1036,7 +1015,6 @@ HOT198(0x08C7464Cu, func_08C7464C, Word);
 HOT198(0x0883DC54u, func_0883DC54, Word);
 HOT198(0x0883BB54u, func_0883BB54, Word);
 // HOT198(0x0885BF5Cu, func_0885BF5C, Word);  // no comparable synthetic case yet
-HOT198(0x08861C2Cu, func_08861C2C, Word);
 HOT198(0x088904A8u, func_088904A8, Word);
 // HOT198(0x088A2A64u, func_088A2A64, Word);  // no comparable synthetic case yet
 // HOT198(0x088A3544u, func_088A3544, Word);  // no comparable synthetic case yet

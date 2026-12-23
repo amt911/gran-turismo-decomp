@@ -636,16 +636,6 @@ inline void forward_flag_to_child(psprecomp::Runtime &rt, psprecomp::AllegrexCon
     if (child == 0u) return;
     tail_call(ctx, 0x08AB8858u, {child, ctx.gpr[5]});
 }
-// Branches the routes do not take (checked against the asm by hand): object[0][0x3F98] == 0 (the return with v0 = 0) - the shared helper forward_flag_to_child, also func_0885E7B8.
-void func_0885E794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[5] = 1u;
-    forward_flag_to_child(rt, ctx);
-}
-void func_0885E7B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[5] = 0u;
-    forward_flag_to_child(rt, ctx);
-}
-
 // func_0885E9EC(object = a0) / func_0885E9F8(object = a0): v0 = object[0]; the tail jump func_088DAD14 / func_088DAD54(v0[0x5AC]).
 void func_0885E9EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t block = word(rt, ctx.gpr[4]);
@@ -951,8 +941,6 @@ HOT101(0x0881AF28u, func_0881AF28, Word);
 HOT101(0x08BBC08Cu, func_08BBC08C, DoubleWord);
 // HOT101(0x08AD0974u, func_08AD0974, Word);  // HOT101: compared 0 in every run: every case is not comparable (the tail callee reaches sce* imports that block or switch threads)
 HOT101(0x0892C8B8u, func_0892C8B8, Word);
-HOT101(0x0885E794u, func_0885E794, Word);
-HOT101(0x0885E7B8u, func_0885E7B8, Word);
 HOT101(0x0885E9ECu, func_0885E9EC, Word);
 HOT101(0x0885E9F8u, func_0885E9F8, Word);
 // HOT101(0x08ABCC1Cu, func_08ABCC1C, Word);  // HOT101: compared 0 in every run: every case is not comparable (the virtual callee reaches sce* imports that block or switch threads)

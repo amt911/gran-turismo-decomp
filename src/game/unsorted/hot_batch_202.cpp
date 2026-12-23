@@ -405,40 +405,6 @@ void func_088333C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x088547C4(slot b) first; the handle in slot b goes through 0x08854678, 0x088A5AE4 (its f0 result goes to f12) and
 // 0x08A87EEC(slot a). The owner is compared with slot a (0x08A5BAD8 when they differ); slots b and a are released.
 void func_088512FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[17] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x088547C4u); G[4] = 0x08C9D3BCu; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[16] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; call_here(rt, ctx, 0x088A5AE4u); ctx.fpr[12] = ctx.fpr[0]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A87EECu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// For each record of the table at *a0 with a nonzero flag at +0x16 and a field at +0x1C other than -1: 0x0885EC98(*(owner+4), field).
-// Loops over the count at *a0+4; v0 is 0 after a loop and the count when there is none.
-void func_0885C2C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const s32 count = static_cast<s32>(word(rt, word(rt, owner) + 4u));
-        u32 result = static_cast<u32>(count);
-        if (count > 0) {
-            s32 index = 0;
-            u32 offset = 0u;
-            u32 table = word(rt, word(rt, owner));
-            for (;;) {
-                index += 1;
-                const u32 record = table + offset;
-                ctx.gpr[3] = static_cast<u32>(load8(record + 0x16u));
-                offset += 0x188u;
-                if (ctx.gpr[3] != 0u) {
-                    const u32 field = word(rt, record + 0x1Cu);
-                    ctx.gpr[5] = field;
-                    if (field != 0xFFFFFFFFu) {
-                        ctx.gpr[4] = word(rt, owner + 4u);
-                        call_here(rt, ctx, 0x0885EC98u);
-                    }
-                }
-                const s32 total = static_cast<s32>(word(rt, word(rt, owner) + 4u));
-                if (index >= total) break;
-                table = word(rt, word(rt, owner));
-            }
-            result = 0u;
-        }
-        ctx.gpr[2] = result;
-    }
-}
 // For each record of the table at *a0 with a nonzero flag at +0x16: when its field at +0x1C is not -1, 0x0885EA04(*(owner+4),
 // field, the field at +0x20 unless that is -1, then field). Loops over the count at *a0+4; v0 is 0 after a loop, the count otherwise.
 void func_0885D07C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[6] = word(rt, G[4]); G[2] = word(rt, G[6] + 4u); G[18] = G[4]; if (static_cast<std::int32_t>(G[2]) > 0) { G[17] = 0u; G[16] = 0u; G[2] = word(rt, G[6]); for (;;) { G[17] += 1u; G[4] = G[2] + G[16]; G[3] = load8(G[4] + 0x16u); G[16] += 0x188u; if (G[3] != 0u) { G[3] = word(rt, G[4] + 0x1Cu); G[2] = 0xFFFFFFFFu; G[5] = G[3]; if (G[3] != G[2]) { G[6] = word(rt, G[4] + 0x20u); G[4] = word(rt, G[18] + 4u); G[2] = ~(0u | G[6]); if (G[2] == 0u) G[6] = G[3]; call_here(rt, ctx, 0x0885EA04u); } } G[6] = word(rt, G[18]); G[2] = word(rt, G[6] + 4u); G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) break; G[2] = word(rt, G[6]); } } } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -1135,7 +1101,6 @@ HOT202(0x088781B4u, func_088781B4, Word);
 // HOT202(0x0882FB48u, func_0882FB48, Word);  // no comparable synthetic case yet
 // HOT202(0x088333C0u, func_088333C0, Word);  // no comparable synthetic case yet
 // HOT202(0x088512FCu, func_088512FC, Word);  // no comparable synthetic case yet
-HOT202(0x0885C2C8u, func_0885C2C8, Word);
 // HOT202(0x0885D07Cu, func_0885D07C, Word);  // no comparable synthetic case yet
 // HOT202(0x08869BB4u, func_08869BB4, Word);  // no comparable synthetic case yet
 // HOT202(0x0886CB54u, func_0886CB54, Word);  // no comparable synthetic case yet

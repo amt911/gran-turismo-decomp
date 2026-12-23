@@ -184,24 +184,6 @@ void func_08805B1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08805C0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08B1F12Cu); call_here(rt, ctx, 0x08AD0878u); call_here(rt, ctx, 0x08B0EC2Cu); call_here(rt, ctx, 0x08AD0830u); call_here(rt, ctx, 0x08B340D0u); call_here(rt, ctx, 0x08B336F0u); call_here(rt, ctx, 0x08B2DD88u); call_here(rt, ctx, 0x08B33294u); call_here(rt, ctx, 0x08AD0828u); call_here(rt, ctx, 0x08AD08D0u); } jump(ctx, 0x08AD096Cu); }
 // Calls 0x0881B820 twice on the same a0 and a1 (the second with them swapped): the first result goes to the word at a2, the second to the word at a3.
 void func_0881B950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[18] = G[6]; G[6] = 1u; G[19] = G[7]; G[17] = G[4]; G[16] = G[5]; call_here(rt, ctx, 0x0881B820u); put(rt, G[18], G[2]); G[4] = G[16]; G[5] = G[17]; G[6] = 1u; call_here(rt, ctx, 0x0881B820u); put(rt, G[19], G[2]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Dispatches on a0: a0 - 1 below 7 (unsigned) calls 0x08B18A08 with it; otherwise a0 - 8 below 8 calls 0x08B18A18 with it; otherwise
-// 0x08B18A28 is called with no argument. v0 is that call's result, or the word at 0x08CDC60C when the result is zero.
-void func_088374A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
-    const u32 first = G[4] - 1u;
-    const u32 second = G[4] - 8u;
-    if (first < 7u) {
-        G[4] = first;
-        call_here(rt, ctx, 0x08B18A08u);
-    } else if (second < 8u) {
-        G[4] = second;
-        call_here(rt, ctx, 0x08B18A18u);
-    } else {
-        call_here(rt, ctx, 0x08B18A28u);
-    }
-    if (G[2] == 0u) G[2] = word(rt, 0x08CDC60Cu);
-}
 // 0x0884D3D8 is called on a0 and a1 (the source); its result is kept in s1. The source's word is the object (0x08C9D158 is the message
 // passed to 0x08A5BB7C when that word is null), and the object's vtable slot +0xDC is called with a0 = object and a1 = 0. The result
 // of that call becomes a1 for the tail call 0x088972BC with a0 = the result of 0x0884D3D8.
@@ -224,29 +206,6 @@ void func_0885BCC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         answer = 1u;
     }
     ctx.gpr[2] = answer;
-}
-// Leaf, no calls. For the two entries i = 0 and 1 of the table at a0: when the byte at a0 + i + 0x40 is non-zero and the word at
-// a0 + 4i + 0x44 is not -1, the word becomes -1 and the byte 0. Then the two words at a0 + 0x118 and a0 + 0x11C become -1.
-// Exit registers as the asm leaves them: v0 = 2, a0 = base + 8, a1 = -1.
-void func_0885DA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 base = G[4];
-    u32 flag = base;
-    u32 slot = base;
-    u32 count = 0u;
-    do {
-        const std::uint8_t flag_byte = load8(flag + 0x40u);
-        count += 1u;
-        if (flag_byte != 0u && word(rt, slot + 0x44u) != 0xFFFFFFFFu) {
-            put(rt, slot + 0x44u, 0xFFFFFFFFu);
-            store8(flag + 0x40u, 0u);
-        }
-        flag += 1u;
-        slot += 4u;
-    } while (count != 2u);
-    for (u32 i = 0u; i < 2u; ++i) put(rt, base + 0x118u + 4u * i, 0xFFFFFFFFu);
-    G[2] = 2u;
-    G[4] = base + 8u;
-    G[5] = 0xFFFFFFFFu;
 }
 // When a2 is non-null and the signed byte at a2 + 3 is not -1, 0x08860AD0 is called with a2 = that byte (a0, a1 unchanged). Then the
 // word at word(a0) + 0x5AC becomes a0 and the tail call 0x088D7560 runs with a1 and a2 as they came in.
@@ -1031,10 +990,8 @@ void func_08C79E44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // HOT190(0x08805B1Cu, func_08805B1C, Word);  // no comparable synthetic case yet
 // HOT190(0x08805C0Cu, func_08805C0C, Word);  // no comparable synthetic case yet
 // HOT190(0x0881B950u, func_0881B950, Word);  // no comparable synthetic case yet
-HOT190(0x088374A8u, func_088374A8, Word);
 // HOT190(0x0884D550u, func_0884D550, Word);  // no comparable synthetic case yet
 HOT190(0x0885BCC0u, func_0885BCC0, Word);
-HOT190(0x0885DA18u, func_0885DA18, Word);
 // HOT190(0x08860AD8u, func_08860AD8, Word);  // no comparable synthetic case yet
 // HOT190(0x08885EB0u, func_08885EB0, Word);  // no comparable synthetic case yet
 HOT190(0x088996D8u, func_088996D8, Word);

@@ -177,7 +177,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 
 void func_08805B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); for (;;) { call_here(rt, ctx, 0x08B1A844u); if (G[2] != 0u) return; call_here(rt, ctx, 0x08B1A7A4u); if (G[2] != 0u) return; } }
 void func_0881FAF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = G[4]; G[3] = high_half(0x08CE2AD0u); G[4] <<= 4; put(rt, 0x08CE2AD0u, G[2]); call_here(rt, ctx, 0x08B6461Cu); G[3] = high_half(0x08CE2ACCu); put(rt, 0x08CE2ACCu, G[2]); }
-void func_0885D5B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = 0u; G[3] = 0u; G[6] = 2u; do { G[2] = load8(G[4] + 0x40u); G[3] += 1u; G[4] += 1u; G[2] = (G[2] ^ 1u) == 0u ? 1u : 0u; G[5] += G[2]; } while (G[3] != G[6]); G[2] = G[5]; }
 void func_08875584(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = sext(load8(G[5]), 8u); GuestFrame frame(ctx, 0x10u); G[3] = 0u; if (G[2] != 0u) { call_here(rt, ctx, 0x0887552Cu); G[3] = G[2]; } G[2] = G[3]; }
 void func_088755B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = sext(load8(G[5]), 8u); GuestFrame frame(ctx, 0x10u); G[3] = 1u; if (G[2] != 0u) { call_here(rt, ctx, 0x0887552Cu); G[3] = G[2]; } G[2] = G[3]; }
 void func_0888B640(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); G[2] = 0xFu; put(rt, frame.at(8u), G[5]); G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(0xCu), G[6]); G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x088936A4u); }
@@ -641,7 +640,6 @@ void func_08C4B20C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 #define HOT177(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_177::name, gt::ReturnKind::kind)
 HOT177(0x08805B90u, func_08805B90, Word);
 HOT177(0x0881FAF8u, func_0881FAF8, Word);
-HOT177(0x0885D5B0u, func_0885D5B0, Word);
 HOT177(0x08875584u, func_08875584, Word);
 HOT177(0x088755B4u, func_088755B4, Word);
 HOT177(0x0888B640u, func_0888B640, Word);

@@ -153,97 +153,6 @@ void func_08C30D44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     construct_copies(rt, ctx, 0x08B88F44u, 4u);
 }
-// 0x0886FAF8 (a0 = the object): a destructor: the owner at +0x0C is released through its own first virtual, called with the
-// owner and the object's +0x0C word; both words are then cleared and the object's vtable set to the base's.
-void func_0886FAF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 holder = object + 0xCu;
-    put(rt, object, 0x08CBF840u);
-    // beqz delay slot: a0 = the owner even when it is null
-    const u32 owner = word(rt, holder + 0x4u);
-    ctx.gpr[4] = owner;
-    ctx.gpr[3] = owner;
-    if (owner != 0u) {
-        // v1 = the owner's vtable, v0 = its first slot, as the asm leaves them for the call
-        const u32 vtable = word(rt, owner);
-        const u32 release = word(rt, vtable);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = release;
-        call_set(rt, ctx, release, {owner, word(rt, object + 0xCu)});
-        put(rt, object + 0xCu, 0u);
-        put(rt, holder + 0x4u, 0u);
-    }
-    put(rt, object, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-}
-void func_0886FE50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 holder = object + 0xCu;
-    put(rt, object, 0x08CBF890u);
-    const u32 owner = word(rt, holder + 0x4u);
-    ctx.gpr[4] = owner;
-    ctx.gpr[3] = owner;
-    if (owner != 0u) {
-        // v1 = the owner's vtable, v0 = its first slot, as the asm leaves them for the call
-        const u32 vtable = word(rt, owner);
-        const u32 release = word(rt, vtable);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = release;
-        call_set(rt, ctx, release, {owner, word(rt, object + 0xCu)});
-        put(rt, object + 0xCu, 0u);
-        put(rt, holder + 0x4u, 0u);
-    }
-    put(rt, object, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-}
-void func_0886FFFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 holder = object + 0xCu;
-    put(rt, object, 0x08CBF8B8u);
-    const u32 owner = word(rt, holder + 0x4u);
-    ctx.gpr[4] = owner;
-    ctx.gpr[3] = owner;
-    if (owner != 0u) {
-        // v1 = the owner's vtable, v0 = its first slot, as the asm leaves them for the call
-        const u32 vtable = word(rt, owner);
-        const u32 release = word(rt, vtable);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = release;
-        call_set(rt, ctx, release, {owner, word(rt, object + 0xCu)});
-        put(rt, object + 0xCu, 0u);
-        put(rt, holder + 0x4u, 0u);
-    }
-    put(rt, object, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-}
-void func_088701A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 holder = object + 0xCu;
-    put(rt, object, 0x08CBF8E0u);
-    const u32 owner = word(rt, holder + 0x4u);
-    ctx.gpr[4] = owner;
-    ctx.gpr[3] = owner;
-    if (owner != 0u) {
-        // v1 = the owner's vtable, v0 = its first slot, as the asm leaves them for the call
-        const u32 vtable = word(rt, owner);
-        const u32 release = word(rt, vtable);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = release;
-        call_set(rt, ctx, release, {owner, word(rt, object + 0xCu)});
-        put(rt, object + 0xCu, 0u);
-        put(rt, holder + 0x4u, 0u);
-    }
-    put(rt, object, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-}
 void func_08880980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
@@ -1344,10 +1253,6 @@ HOT191(0x08C123F0u, func_08C123F0, Word);
 HOT191(0x08C1251Cu, func_08C1251C, Word);
 HOT191(0x08C25104u, func_08C25104, Word);
 HOT191(0x08C30D44u, func_08C30D44, Word);
-HOT191(0x0886FAF8u, func_0886FAF8, Word);
-HOT191(0x0886FE50u, func_0886FE50, Word);
-HOT191(0x0886FFFCu, func_0886FFFC, Word);
-HOT191(0x088701A8u, func_088701A8, Word);
 HOT191(0x08880980u, func_08880980, Word);
 HOT191(0x08BBB0DCu, func_08BBB0DC, Word);
 HOT191(0x08A81838u, func_08A81838, Word);

@@ -223,59 +223,6 @@ void func_08806FA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {pair});
     call_set(rt, ctx, 0x08A5B9ECu, {wrapped});
 }
-// 0x0883F73C (a0 = destination string, a1 = count, a2 = pointer to a pair of holders; v0 from the last call, unchanged for a count below 2): the first holder's
-// object is compared (0x08A76F20) with the 0x08A6BF34 object. Equal: its virtual +0xC fills a string whose 0x08930308 value is the key, the string's buffer released
-// (0x08B60804(buffer - 4, -1) not positive: 0x08B8542C(buffer - 0xC, frame) unless it is the shared empty one 0x08D74FD0); different: the holder's virtual +0x50 gives the key
-// (v0 / v1). 0x08931B74(state) starts a lookup of that key with 0x08931D70; when it finds one the second holder's virtual +0x3C result is formatted with 0x0883F508 into a
-// string that replaces the destination (0x08A5BAD8 unless it already is the destination), released with 0x08A5B9EC; the state is closed with 0x08931C38 either way.
-void func_0883F73C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 holders = ctx.gpr[6];
-    const bool small = static_cast<s32>(ctx.gpr[5]) < 2;
-    ctx.gpr[5] = small ? 1u : 0u;
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x40u}, {19u, 0x3Cu}, {31u, 0x44u}, {18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
-    if (small) return;
-    const auto checked = [&](u32 object) {
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-    };
-    u32 first = word(rt, holders);
-    checked(first);
-    const u32 reference = call_set(rt, ctx, 0x08A6BF34u, {});
-    u32 key;
-    u32 key_extra;
-    if (call_set(rt, ctx, 0x08A76F20u, {first, reference}) != 0u) {
-        first = word(rt, holders);
-        checked(first);
-        call_indirect(rt, ctx, word(rt, word(rt, first) + 0xCu), {frame.at(0x8u), first});
-        key = call_set(rt, ctx, 0x08930308u, {word(rt, frame.at(0x8u))});
-        key_extra = ctx.gpr[3];
-        const u32 buffer = word(rt, frame.at(0x8u));
-        const u32 shared = buffer - 0xCu;
-        if (shared != 0x08D74FD0u && static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {buffer - 4u, 0xFFFFFFFFu})) <= 0)
-            call_set(rt, ctx, 0x08B8542Cu, {shared, frame.at(0u)});
-    } else {
-        first = word(rt, holders);
-        checked(first);
-        call_indirect(rt, ctx, word(rt, word(rt, first) + 0x50u), {first});
-        key = ctx.gpr[2];
-        key_extra = ctx.gpr[3];
-    }
-    const u32 state = frame.at(0x10u);
-    call_set(rt, ctx, 0x08931B74u, {state});
-    if (call_set(rt, ctx, 0x08931D70u, {state, ctx.gpr[5], key, key_extra}) == 0u) {
-        call_set(rt, ctx, 0x08931C38u, {state});
-        return;
-    }
-    const u32 second = word(rt, holders + 4u);
-    checked(second);
-    call_indirect(rt, ctx, word(rt, word(rt, second) + 0x3Cu), {second});
-    const u32 text = frame.at(0x4u);
-    call_set(rt, ctx, 0x0883F508u, {text, state, ctx.gpr[2]});
-    if (destination != text) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, text)});
-    call_set(rt, ctx, 0x08A5B9ECu, {text});
-    call_set(rt, ctx, 0x08931C38u, {state});
-}
 // 0x088E4C28 (a0 = the owner, a1 / t0 = the halfwords stored at +0 / +2, a2:a3 = the 64-bit key (low:high), t1 = 16 words of payload; t0 = -1 does nothing; ends with
 // the tail call 0x08B3457C(table + 0x1C8) after the table is changed): the owner's table at +0x128 holds a 0x50-byte record (halfword -1 = free; its key at +8 / +0xC) and
 // a second record at +0x178. The first record is replaced when it is free or when its key differs from the new one and the owner's byte +0x52A equals "the
@@ -897,7 +844,6 @@ void func_08A9A448(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT330(0x08B6065Cu, func_08B6065C, Word);  // no comparable synthetic case yet
 HOT330(0x08B797F0u, func_08B797F0, Word);
 HOT330(0x08806FA0u, func_08806FA0, Word);
-HOT330(0x0883F73Cu, func_0883F73C, Word);
 HOT330(0x088E4C28u, func_088E4C28, Word);
 HOT330(0x089B5E70u, func_089B5E70, Word);
 HOT330(0x08A15BA8u, func_08A15BA8, Word);

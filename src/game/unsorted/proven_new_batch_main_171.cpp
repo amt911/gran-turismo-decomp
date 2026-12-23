@@ -76,15 +76,6 @@ void func_08892084(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_set(rt, ctx, 0x08891F04u, {word(rt, ctx.gpr[4])});
 }
-// 0x08ACBBF4 (a0 = pointer to the object): 0x08ACBBA8(*a0); v0 = its result.
-// 0x08ACC624 (a0 = pointer to the object): 0x08ACC5DC(*a0); v0 = its result.
-// 0x08860FD8 (a0 = pointer to the object, a1 = index): 0x08860C80(*a0, a1, a2, -1); v0 = its result.
-void func_08860FD8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[7] = 0xFFFFFFFFu;  // a3 = -1, set before the jal
-    call_set(rt, ctx, 0x08860C80u, {word(rt, ctx.gpr[4]), ctx.gpr[5], ctx.gpr[6], 0xFFFFFFFFu});
-}
-
 // --- plain forwarders: a frame, one call, the epilogue ---------------------------------------------
 
 // 0x08B14708: 0x08B144F0(a0) with the caller's own a0; v0 = its result.
@@ -151,7 +142,6 @@ void func_08A66F3C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN171(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_171::name, gt::ReturnKind::kind)
-MAIN171(0x08860FD8u, func_08860FD8, Word);
 MAIN171(0x088750E4u, func_088750E4, Word);
 MAIN171(0x08892084u, func_08892084, Word);
 MAIN171(0x088A258Cu, func_088A258C, Word);

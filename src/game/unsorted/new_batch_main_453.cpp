@@ -64,36 +64,6 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 // vmmul.q's source register operand as the instruction encodes it: matrix 2, column 0, transposed (E200).
 constexpr u32 kTransposedMatrix2 = 0x28u;
 
-// 0x0886A704 (a0 = object): stores the vtable 0x08CBF680, the handle 0x08B62344(0x4244) at +4 and a string table at +8;
-// when the flag byte at 0x08D752D0 is clear it re-registers 0x08D752D8 first (0x08B6441C, 0x08B64494). A flag byte that
-// is set returns with v0 = v1 = the relocated `lui` 0x08D70000, not its raw 0xA0000.
-void func_0886A704(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 high = lui_of(0x08D752D8u);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = 0x08CBF680u;
-    put(rt, self, 0x08CBF680u);
-    const u32 handle = call_full(rt, ctx, 0x08B62344u, {0x4244u}).v0;
-    call_full(rt, ctx, 0x0886A5C8u, {handle});
-    put(rt, self + 4u, handle);
-    ctx.gpr[3] = high;
-    ctx.gpr[2] = high;
-    const u32 flag = static_cast<u32>(signed_byte(rt, 0x08D752D0u));
-    ctx.gpr[5] = flag;
-    ctx.gpr[4] = 0x08D752D0u;
-    if (flag != 0u) {
-        put(rt, self + 8u, 0x08D752D8u);
-        ctx.gpr[2] = high;
-        return;
-    }
-    if (call_full(rt, ctx, 0x08B6441Cu, {0x08D752D0u}).v0 != 0u) {
-        ctx.gpr[2] = 0x08CBF690u;
-        put(rt, 0x08D752D8u, 0x08CBF690u);
-        call_full(rt, ctx, 0x08B64494u, {0x08D752D0u});
-    }
-    put(rt, self + 8u, 0x08D752D8u);
-}
-
 // 0x0887336C (a0 = object): a destructor. It stamps 0x08CBFA2C at +0xC and 0x08CBFA00 at +0, releases the object at +0x60
 // through its vtable slot 0 (the string at +0x5C goes as a1; both words are cleared), re-stamps +0xC with 0x08CD7310 and
 // runs 0x08AF484C(+0xC), then leaves 0x08CBF428 in both +0 and v0.
@@ -224,7 +194,6 @@ void func_08C73A98(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN440(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_440::name, gt::ReturnKind::kind)
-MAIN440(0x0886A704u, func_0886A704, Word);
 MAIN440(0x0887336Cu, func_0887336C, Word);
 MAIN440(0x08B56D4Cu, func_08B56D4C, Word);
 MAIN440(0x08C73920u, func_08C73920, Word);

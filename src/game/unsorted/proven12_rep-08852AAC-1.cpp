@@ -76,44 +76,6 @@ void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field, bool half)
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// 0x08852AAC: the byte accessor of field 0x127, written out rather than through attribute_accessor(). The asm's
-// `lw $a1, 0($sp)` at 0x08852B84 sits in the delay slot of the `beq` at 0x08852B80, so a1 = the temporary text holds on
-// both paths: the final release at 0x08852B94 is called with it when the assignment is skipped. The shared helper does
-// not model that a1, so this function keeps it explicitly.
-void func_08852AAC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = frame.at(8u);
-        call(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 container = call(rt, ctx, 0x08854678u, {owner});
-        call(rt, ctx, 0x08A5B9ECu, {handle});
-        const u32 object = call(rt, ctx, 0x088A6608u, {container});
-        const u32 subject = word(rt, holder);
-        if (subject == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 value = call_indirect(rt, ctx, word(rt, word(rt, subject) + 0x3Cu), {subject});
-        rt.memory().store8(object + 0x127u, static_cast<std::uint8_t>(value));
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 container = call(rt, ctx, 0x08854678u, {owner});
-    call(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 object = call(rt, ctx, 0x088A65E8u, {container});
-    const u32 value = rt.memory().load8(object + 0x127u);
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-    const u32 temporary = word(rt, frame.at(0u));
-    ctx.gpr[5] = temporary;
-    if (text != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {text, temporary});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x088BC21C (a0 = object): a countdown kept at +0xA3 of the state the object points at in +0x24. While the object's
 // +0x2C is flagged odd, the count grows by one up to 180 when the squared distance between its (+0x14, +0x1C) and the
 // (+0x10, +0x14) of the object at self + 8 reaches 10000, and shrinks by one below that; the other paths borrow from
@@ -132,4 +94,3 @@ void func_08852AAC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW191(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_191_p12::name, gt::ReturnKind::kind)
-NEW191(0x08852AACu, func_08852AAC, Word);

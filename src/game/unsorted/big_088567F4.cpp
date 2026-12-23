@@ -52,69 +52,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std::initi
     return result;
 }
 
-void func_088567F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 value_cell = ctx.gpr[7];
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 text = frame.at(4u);       // the std::string
-    const u32 handle = frame.at(8u);     // the new string object's handle
-    const u32 object_slot = frame.at(0xCu);
-    const u32 float_slot = frame.at(0x10u);
-    const u32 half_slot = frame.at(0x14u);
-    const u32 buffer = frame.at(0x18u);
-
-    (void)call_keep(rt, ctx, 0x088547C4u, {object_slot, ctx.gpr[5]});
-    const u32 object = word(rt, object_slot);
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 record = call_keep(rt, ctx, 0x08854678u, {object}).v0;
-    (void)call_keep(rt, ctx, 0x088A5A48u, {record, float_slot, half_slot});
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {object_slot});
-    float power = float_at(rt, float_slot);
-    ctx.fpr[12] = power;
-
-    bool detailed = false;
-    if (count > 0) {
-        const u32 value_object = word(rt, value_cell);
-        if (value_object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9E14Cu});
-        const u32 target = word(rt, word(rt, value_object) + 0x3Cu);
-        ctx.gpr[3] = word(rt, value_object);
-        detailed = call_keep(rt, ctx, target, {value_object}).v0 != 0u;
-        power = float_at(rt, float_slot);
-        ctx.fpr[12] = power;
-    }
-
-    // `trunc.w.s f20, f20` after the conversion: the integer goes out in a3.
-    const float converted = call_keep(rt, ctx, 0x08B48F04u, {kUnitSystem}, {power}).f0;
-    const u32 unit = call_keep(rt, ctx, 0x08B48C30u, {kUnitSystem}).v0;
-    const u32 rounded = static_cast<u32>(trunc_w_s(converted));
-    if (!detailed) {
-        (void)call_keep(rt, ctx, 0x08B3767Cu, {buffer, 0x80u, 0x08C9E518u, rounded, unit});
-    } else {
-        const u32 half = word(rt, half_slot);
-        const u32 extra = call_keep(rt, ctx, 0x08B48CFCu, {kUnitSystem}).v0;
-        (void)call_keep(rt, ctx, 0x08B3767Cu, {buffer, 0x80u, 0x08C9E520u, rounded, unit, half, extra});
-    }
-
-    (void)call_keep(rt, ctx, 0x08B85EB8u, {text, buffer, frame.at(1u)});
-    (void)call_keep(rt, ctx, 0x08A6D2D4u, {handle, text});
-    const u32 made = word(rt, handle);
-    ctx.gpr[5] = made;
-    if (result != handle) (void)call_keep(rt, ctx, 0x08A5BAD8u, {result, made});
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {handle});
-
-    // The std::string's release: the shared empty rep is left alone; otherwise the count drops and a count that
-    // reaches zero destroys the rep.
-    const u32 rep = word(rt, text) - 0xCu;
-    ctx.gpr[2] = kEmptyStringRep;
-    if (rep != kEmptyStringRep) {
-        const s32 left = static_cast<s32>(call_keep(rt, ctx, 0x08B60804u, {rep + 8u, 0xFFFFFFFFu}).v0);
-        if (left <= 0) (void)call_keep(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
-    }
-}
-
 } // namespace
 } // namespace big_088567F4
 } // namespace gt::game
 
-GT_DECOMP(0x088567F4u, gt::game::big_088567F4::func_088567F4, gt::ReturnKind::Word);

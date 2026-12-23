@@ -126,53 +126,6 @@ void func_08BE7BDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = to;
 }
-// 0x08872054 (a0 = the object, f12 = a float): works on the block at +0x24, with the upper end at +0x1C and the lower at +0x14. When lower <= upper,
-// +0x18 takes the float at +0x10 and the flag word at +0x20 takes its bit 0 into bit 1 with bit 0 cleared (v0 is the flag word as read). Otherwise
-// the ratio upper / lower (minus 0.5 and offset by pi through 0x08B66524, then +1, when flag bit 2 is set) goes through 0x08B67720 with the floats at
-// +4 and +8; +0x20 gets flag | 2 and +0x18 or +0x1C takes the result, by bit 0 of the flag word.
-void func_08872054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}, {52u, 0x10u}, {53u, 0x14u}, {54u, 0x18u}});
-    const u32 self = ctx.gpr[4] + 0x24u;
-    ctx.fpr[21] = float_at(rt, self + 0x1Cu);
-    ctx.fpr[0] = float_at(rt, self + 0x14u);
-    ctx.fpr[22] = ctx.fpr[12];
-    if (ctx.fpr[0] <= ctx.fpr[21]) {
-        const u32 flags = word(rt, self + 0x20u);
-        ctx.gpr[2] = flags;
-        ctx.fpr[0] = float_at(rt, self + 0x10u);
-        ctx.gpr[3] = (flags & ~2u) | ((flags & 1u) << 1);
-        put_float(rt, self + 0x18u, ctx.fpr[0]);
-        ctx.gpr[3] &= ~1u;
-        put(rt, self + 0x20u, ctx.gpr[3]);
-        return;
-    }
-    const u32 flags = word(rt, self + 0x20u);
-    ctx.fpr[20] = std::bit_cast<float>(0x3F000000u);
-    ctx.fpr[12] = ctx.fpr[21] / ctx.fpr[0];
-    if (((flags >> 2) & 1u) != 0u) {
-        ctx.fpr[0] = ctx.fpr[12] - ctx.fpr[20];
-        ctx.fpr[12] = ctx.fpr[0] * std::bit_cast<float>(0x40490FDBu);
-        call_here(rt, ctx, 0x08B66524u);
-        ctx.fpr[0] = ctx.fpr[0] + std::bit_cast<float>(0x3F800000u);
-        ctx.fpr[12] = ctx.fpr[0] * ctx.fpr[20];
-    }
-    ctx.fpr[13] = float_at(rt, self + 4u);
-    ctx.fpr[20] = float_at(rt, self + 8u);
-    call_here(rt, ctx, 0x08B67720u);
-    const u32 out = flags | 2u;
-    ctx.gpr[3] = out;
-    ctx.gpr[2] = out & 1u;
-    ctx.fpr[1] = float_at(rt, self + 0x10u) - ctx.fpr[20];
-    put(rt, self + 0x20u, out);
-    ctx.fpr[12] = ctx.fpr[22] + ctx.fpr[21];
-    ctx.gpr[3] = out & ~1u;
-    ctx.fpr[0] = ctx.fpr[0] * ctx.fpr[1];
-    ctx.fpr[20] = ctx.fpr[20] + ctx.fpr[0];
-    put_float(rt, self + 0x18u, ctx.fpr[20]);
-    if (ctx.gpr[2] != 0u) put(rt, self + 0x20u, ctx.gpr[3]);
-    else put_float(rt, self + 0x1Cu, ctx.fpr[12]);
-}
 // 0x089106A4: fills five rows of 24 floats, 0x60 bytes apart from 0x08CE9FA8 (row r reads the signed bytes from 0x08CDD81C + 0x18 r). An entry is 0
 // when its byte is below -99 (v0 then 1), else 0x08B84954(byte * 0.05 * 2.302585) and that call's f0 (v0 is the callee's).
 void func_089106A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -283,7 +236,6 @@ void func_0899865C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT274(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_274::name, gt::ReturnKind::kind)
 HOT274(0x08BE7BDCu, func_08BE7BDC, Word);
-HOT274(0x08872054u, func_08872054, Word);
 HOT274(0x089106A4u, func_089106A4, Word);
 // HOT274(0x0890F90Cu, func_0890F90C, Word);  // no comparable synthetic case yet
 // HOT274(0x0892A698u, func_0892A698, Word);  // no comparable synthetic case yet

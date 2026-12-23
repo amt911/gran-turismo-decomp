@@ -394,28 +394,6 @@ void func_089BF4FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Locks the word at a0 + 8 (0x08B344E0 / 0x08B3457C), calls 0x088619A8(a0 = word +4 of a0, a1 = record +0x7C, a2 = +0x80, a3 = +0x84, t0 = +0x88 when the byte at +0x19 is set) with the record at *a0, then unlocks. v0 = the call's result.
 void func_0885BDA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 8u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B344E0u); G[3] = word(rt, G[16]); G[2] = load8(G[3] + 0x19u); G[8] = 0u; if (G[2] != 0u) G[8] = word(rt, G[3] + 0x88u); G[4] = word(rt, G[16] + 4u); G[7] = word(rt, G[3] + 0x84u); G[5] = word(rt, G[3] + 0x7Cu); G[6] = word(rt, G[3] + 0x80u); call_here(rt, ctx, 0x088619A8u); G[16] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[16]; } G[16] = s0; G[17] = s1; }
-// Bit a1 of the table at *(a0 + 4) + 0x32C (word a1 >> 5). a2 & 0xFF == 0 clears it and v0 = the stored word; otherwise it is set only for 0 <= a1 < 14, and v0 = the holder word when it is not.
-void func_0886B47C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 bit_index = ctx.gpr[5];
-    const u32 bit = 1u << (bit_index & 31u);
-    const u32 holder = word(rt, ctx.gpr[4] + 4u);
-    const u32 address = holder + 0x32Cu + (sra(bit_index, 5u) << 2u);
-    if ((ctx.gpr[6] & 0xFFu) == 0u) {
-        ctx.gpr[3] = address;
-        ctx.gpr[2] = word(rt, address) & ~bit;
-        put(rt, address, ctx.gpr[2]);
-        return;
-    }
-    ctx.gpr[2] = holder;
-    if (static_cast<s32>(bit_index) < 0) {
-        ctx.gpr[3] = sra(bit_index, 5u);
-        return;
-    }
-    ctx.gpr[3] = bit;
-    if (bit_index >= 14u) return;
-    ctx.gpr[2] = word(rt, address) | bit;
-    put(rt, address, ctx.gpr[2]);
-}
 // Calls 0x08890AC0(a0) and then 0x0888F548(a0). v0 is the byte-swapped word at +8 of the first result, plus the word at a0 when the byte-swapped word at +4 of the second result is 0.
 void func_08890C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; call_here(rt, ctx, 0x08890AC0u); G[4] = G[17]; G[16] = G[2]; call_here(rt, ctx, 0x0888F548u); G[3] = word(rt, G[2] + 4u); G[3] = __builtin_bswap32(G[3]); G[2] = word(rt, G[16] + 8u); if (G[3] != 0u) put(rt, frame.at(0u), G[2]); else { G[3] = word(rt, G[17]); G[2] = __builtin_bswap32(G[2]); G[2] += G[3]; G[2] = __builtin_bswap32(G[2]); put(rt, frame.at(0u), G[2]); } G[2] = word(rt, frame.at(0u)); G[2] = __builtin_bswap32(G[2]); } G[16] = s0; G[17] = s1; }
 // For the three entries at a0 + 0x44, 0x48 and 0x4C: a non-null one goes through 0x0888F3E0 and then 0x08B64654.
@@ -986,7 +964,6 @@ HOT192(0x08ACD8B4u, func_08ACD8B4, Word);
 HOT192(0x089BF490u, func_089BF490, Word);
 HOT192(0x089BF4FCu, func_089BF4FC, Word);
 // HOT192(0x0885BDA8u, func_0885BDA8, Word);  // no comparable synthetic case yet
-HOT192(0x0886B47Cu, func_0886B47C, Word);
 // HOT192(0x08890C5Cu, func_08890C5C, Word);  // no comparable synthetic case yet
 HOT192(0x08891014u, func_08891014, Word);
 HOT192(0x088C9630u, func_088C9630, Word);

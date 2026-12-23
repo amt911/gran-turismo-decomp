@@ -997,49 +997,6 @@ void func_08832FC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     keep_temporary(rt, ctx, target, array);
 }
 
-// func_088697E8(self): a destructor body: func_08869D70(self + 0x1B0), func_0887B1EC(self + 0x74), func_0886A2EC(self + 0x1B0);
-// the member at +0x1A0 gets the vtable 0x08CD70F8, func_08B8E4D0(+0x1A4, +0x1A8, frame), its buffer +0x1A4 freed by
-// func_08B35254, then the vtable 0x08CD7118; func_0890B62C(self + 0x90); the holder at +0x80 / +0x84 released through the
-// object's virtual slot 0; func_0887AD7C(self + 0x74), func_08B28BE0(self + 0x48), func_08B9355C(self + 0x30, self->+0x38);
-// the weak count (+8) of self->+0x2C steps down (virtual slot 0xC on the last); func_08B28DC4(self).
-void func_088697E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08869D70u, {self + 0x1B0u});
-    call_set(rt, ctx, 0x0887B1ECu, {self + 0x74u});
-    call_set(rt, ctx, 0x0886A2ECu, {self + 0x1B0u});
-    const std::uint32_t buffer = word(rt, self + 0x1A4u);
-    const std::uint32_t size = word(rt, self + 0x1A8u);
-    put(rt, self + 0x1A0u, 0x08CD70F8u);
-    call_set(rt, ctx, 0x08B8E4D0u, {buffer, size, frame.at(0u)});
-    if (word(rt, self + 0x1A4u) != 0u) call_set(rt, ctx, 0x08B35254u, {word(rt, self + 0x1A4u)});
-    put(rt, self + 0x1A0u, 0x08CD7118u);
-    call_set(rt, ctx, 0x0890B62Cu, {self + 0x90u});
-    const std::uint32_t object = word(rt, self + 0x84u);
-    if (object != 0u) {
-        call_virtual_at(rt, ctx, object, 0u, {object, word(rt, self + 0x80u)});
-        put(rt, self + 0x84u, 0u);
-        put(rt, self + 0x80u, 0u);
-    }
-    call_set(rt, ctx, 0x0887AD7Cu, {self + 0x74u});
-    call_set(rt, ctx, 0x08B28BE0u, {self + 0x48u});
-    call_set(rt, ctx, 0x08B9355Cu, {self + 0x30u, word(rt, self + 0x38u)});
-    const std::uint32_t shared = word(rt, self + 0x2Cu);
-    if (shared != 0u) {
-        const std::uint32_t old = word(rt, shared + 8u);
-        put(rt, shared + 8u, old - 1u);
-        ctx.gpr[3] = shared + 8u;
-        ctx.gpr[5] = old;
-        ctx.gpr[2] = 1u;
-        if (old == 1u) {
-            ctx.gpr[3] = word(rt, shared);
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
-            call_set(rt, ctx, ctx.gpr[2], {shared});
-        }
-    }
-    call_set(rt, ctx, 0x08B28DC4u, {self});
-}
-
 // The MIPS `wsbh`: the bytes of each halfword swapped.
 inline std::uint32_t swap_halves(std::uint32_t value) { return ((value & 0x00FF00FFu) << 8) | ((value >> 8) & 0x00FF00FFu); }
 
@@ -2405,7 +2362,6 @@ HOT111(0x0892063Cu, func_0892063C, Word);
 HOT111(0x088451C0u, func_088451C0, Word);
 HOT111(0x0888BC00u, func_0888BC00, Word);
 HOT111(0x08832FC4u, func_08832FC4, Word);
-HOT111(0x088697E8u, func_088697E8, Word);
 // HOT111(0x088A6FB4u, func_088A6FB4, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08A28884u, func_08A28884, Word);
 // HOT111(0x08ACD2ECu, func_08ACD2EC, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

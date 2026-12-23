@@ -125,62 +125,6 @@ void call_through(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
     ctx.fpr[0] = result.f0;
 }
 
-// Shutdown of an object: two vtable-free setup calls, a stored vtable word, one optional release of field 0x84
-// through its vtable, then the 0x2C object's reference drop (release through its slot 0xC on the last reference).
-void func_08869A10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-
-    call_through(rt, ctx, 0x08869D70u, {self + 0x1B0u});
-    call_through(rt, ctx, 0x0887B1ECu, {self + 0x74u});
-    call_through(rt, ctx, 0x0886A2ECu, {self + 0x1B0u});
-
-    const u32 a = word(rt, self + 0x1A4u);
-    const u32 b = word(rt, self + 0x1A8u);
-    ctx.gpr[2] = 0x08CD70F8u;
-    put(rt, self + 0x1A0u, 0x08CD70F8u);
-    call_through(rt, ctx, 0x08B8E4D0u, {a, b, sp});
-    const u32 held = word(rt, self + 0x1A4u);
-    ctx.gpr[2] = 0x08CD0000u;
-    if (held != 0u) {
-        call_through(rt, ctx, 0x08B35254u, {held});
-    }
-    ctx.gpr[2] = 0x08CD7118u;
-    put(rt, self + 0x1A0u, 0x08CD7118u);
-    call_through(rt, ctx, 0x0890B62Cu, {self + 0x90u});
-
-    const u32 held2 = word(rt, self + 0x84u);
-    if (held2 != 0u) {
-        const u32 vtable = word(rt, held2);
-        const u32 fn = word(rt, vtable);
-        ctx.gpr[3] = vtable;
-        call_indirect(rt, ctx, fn, {held2, word(rt, self + 0x80u)});
-        put(rt, self + 0x84u, 0u);
-        put(rt, self + 0x80u, 0u);
-    }
-
-    call_through(rt, ctx, 0x0887AD7Cu, {self + 0x74u});
-    call_through(rt, ctx, 0x08B28BE0u, {self + 0x48u});
-    call_through(rt, ctx, 0x08B9355Cu, {self + 0x30u, word(rt, self + 0x38u)});
-
-    const u32 obj = word(rt, self + 0x2Cu);
-    ctx.gpr[3] = obj + 8u;
-    if (obj != 0u) {
-        const u32 old = word(rt, obj + 8u);
-        put(rt, obj + 8u, old - 1u);
-        ctx.gpr[2] = 1u;
-        ctx.gpr[5] = old;
-        if (old == 1u) {
-            const u32 vtable = word(rt, obj);
-            ctx.gpr[3] = vtable;
-            const u32 fn = word(rt, vtable + 0xCu);
-            call_indirect(rt, ctx, fn, {obj, old});
-        }
-    }
-    call_through(rt, ctx, 0x08B28DC4u, {self});
-}
-
 // Copies a 15-word block to the stack, copies it again, and reports (as v0 and a1) whether its first word is zero;
 // on zero it clears the field at 0x1C and calls the object at 0x20 with the second argument.
 
@@ -189,7 +133,6 @@ void func_08869A10(Runtime &rt, AllegrexContext &ctx) {
 // the object at self is finished through its slot 0xC; then tail call into 0x08B3457C.
 
 #define NEWM3467(address, name) GT_DECOMP(address, gt::game::new_batch_main_3467_p16::name, gt::ReturnKind::Word)
-NEWM3467(0x08869A10u, func_08869A10);
 
 }  // namespace
 }  // namespace new_batch_main_3467_p16

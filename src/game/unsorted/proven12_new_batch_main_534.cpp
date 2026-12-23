@@ -130,25 +130,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // func_08854678 (no extra unwrap), func_088A5AA0's float kept while the temporary is destroyed, then f12 into
 // func_08A87EEC makes the value object at frame +0 that the target receives.
 
-// 0x088578B0(target): the same start; func_088A6608's word, then func_08932598 of it, gives the value object at
-// frame +0 through func_08A97A6C.
-void func_088578B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x088547C4u, {temporary, a1});
-    u32 value = word(rt, temporary);
-    ctx.gpr[4] = 0x08C9E188u;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08C9E188u});
-    value = call(rt, ctx, 0x08854678u, {value});
-    const u32 object = call(rt, ctx, 0x088A6608u, {value});
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 made = call(rt, ctx, 0x08932598u, {object});
-    call(rt, ctx, 0x08A97A6Cu, {frame.at(0u), made});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
 // 0x088A5DB8(holder, argument): when func_088A579C(word(holder)) answers 0 the object is created (flag kept) and
 // func_088A5D50 runs; then func_0892F95C(word(holder)->+0x4C0, 0x1A, argument) runs, the creation path releases with
 // func_088A5748, and v0 is 1 unless both answer words are -1 (v1 stays -1, as the listing leaves it).
@@ -251,4 +232,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p12::name, gt::ReturnKind::kind)
-NEW534(0x088578B0u, func_088578B0, Word);

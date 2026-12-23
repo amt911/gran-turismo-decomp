@@ -331,55 +331,6 @@ void func_08AB1598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Opens the object at a0 with the flag a2 and the names of a1 (see open_entry).
 void func_08C5D104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { G[2] = 0x08CE0000u; GuestFrame frame(ctx, 0x20u); G[6] = G[6] != 0u ? 1u : 0u; G[2] = 0x08CDB798u; G[17] = G[5]; G[5] = 0u; G[16] = G[4]; put(rt, G[4] + 4u, G[6]); put(rt, G[4], G[2]); put(rt, G[4] + 8u, 0u); call_here(rt, ctx, 0x08B60DB8u); G[2] = 0x08CDB930u; G[5] = 0x08CB0000u; put(rt, G[16], G[2]); G[5] = 0x08CB57E4u; G[4] = G[17]; call_here(rt, ctx, 0x08B35FD8u); G[5] = 0x08CB0000u; if (G[2] != 0u) { G[5] = 0x08CB57E8u; G[4] = G[17]; call_here(rt, ctx, 0x08B35FD8u); if (G[2] != 0u) { G[5] = G[17]; G[4] = frame.at(0u); G[6] = 0u; call_here(rt, ctx, 0x08B61B90u); G[4] = G[16]; G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08B60DB8u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B61BC8u); } } } G[16] = s0; G[17] = s1; }
-// Table search over eight 0x18-byte entries at a0 + 0x3E90 for the key pair (a2, a3). An entry holding the pair is taken
-// as it is; otherwise the entry with the largest signed u16 at +0xA becomes the target, or, failing that, the last
-// entry not below the smallest value seen. The target gets the pair, a zero at +0xA, and zeros at +0xC, +0x10, +0x12
-// when it was chosen by value. Returns the target in v0 and leaves a0 at the table base.
-void func_0885DDD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = G[4] + 0x3E90u;
-    const u32 key0 = G[6];
-    const u32 key1 = G[7];
-    u32 target = 0u;
-    u32 fallback = 0u;
-    s32 best_value = 0;
-    s32 low_value = 0;
-    bool chosen = false;
-    bool exact = false;
-    u32 offset = 0u;
-    do {
-        const u32 entry = table + offset;
-        if (word(rt, entry) == key0 && word(rt, entry + 4u) == key1) {
-            target = entry;
-            chosen = false;
-            exact = true;
-            break;
-        }
-        const s32 value = static_cast<s32>(sext(load16(entry + 0xAu), 16));
-        if (best_value < value) {
-            target = entry;
-            best_value = value;
-            chosen = true;
-        } else if (!(value < low_value)) {
-            fallback = entry;
-            low_value = value;
-        }
-        offset += 0x18u;
-    } while (offset != 0xC0u);
-    if (!exact && target == 0u) {
-        target = fallback;
-        chosen = true;
-    }
-    put(rt, target, key0);
-    put(rt, target + 4u, key1);
-    store16(target + 0xAu, 0u);
-    if (chosen) {
-        store16(target + 0x10u, 0u);
-        store16(target + 0x12u, 0u);
-        put(rt, target + 0xCu, 0u);
-    }
-    G[2] = target;
-    G[4] = table;
-}
 // Copies the 0x38-byte table at 0x08C89898 into the frame, then asks 0x08B7B8C4 whether a0 matches each of its first 14
 // words in turn (the word is the second argument). v0 is the index of the first match, or -1 when none matches.
 void func_088818A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -651,7 +602,6 @@ HOT212(0x08A975C8u, func_08A975C8, Word);
 HOT212(0x08AAFE14u, func_08AAFE14, Word);
 HOT212(0x08AB1598u, func_08AB1598, Word);
 // HOT212(0x08C5D104u, func_08C5D104, Word);  // no comparable synthetic case yet
-HOT212(0x0885DDD8u, func_0885DDD8, Word);
 HOT212(0x088818A0u, func_088818A0, Word);
 HOT212(0x088A748Cu, func_088A748C, Word);
 HOT212(0x088AB4A4u, func_088AB4A4, Word);

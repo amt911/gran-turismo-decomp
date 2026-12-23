@@ -197,22 +197,6 @@ void func_08809574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (self != slot) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, slot)});
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
-void func_0885D480(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (source == 0u) {
-            ctx.gpr[4] = self + 4u;
-            ctx.gpr[6] = 0x11u;
-        } else {
-            call(rt, ctx, 0x08B7C830u, {self + 4u, source, 0x10u});
-            set_byte(rt, self + 0x13u, 0u);
-            return;
-        }
-    }
-    tail_call(ctx, 0x08B36018u, {self + 4u, source, 0x11u});
-}
 void func_0887C89C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 size = ctx.gpr[4];
@@ -1384,7 +1368,6 @@ void func_08C78310(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 HOT184(0x08805BC0u, func_08805BC0, Word);
 HOT184(0x08809574u, func_08809574, Word);
 // HOT184(0x0880AE0Cu, func_0880AE0C, Word);  // no comparable synthetic case yet
-HOT184(0x0885D480u, func_0885D480, Word);
 HOT184(0x0887BF80u, func_0887BF80, Float);
 HOT184(0x0887C89Cu, func_0887C89C, Word);
 HOT184(0x0887D034u, func_0887D034, Word);

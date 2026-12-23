@@ -158,26 +158,6 @@ void func_088345D4(Runtime &rt, AllegrexContext &ctx) {
     keep_temporary(rt, ctx, target, frame.at(0u));
 }
 
-// 0x08841BD4(target): the temporary at frame +4 (message 0x08C9C584) built and unwrapped with func_088418B4 /
-// func_0884177C, destroyed, then func_0888EB9C of it and func_0888FC14 of that give the value object at frame +0
-// that the target receives.
-void func_08841BD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call(rt, ctx, 0x088418B4u, {temporary, a1});
-    u32 value = word(rt, temporary);
-    ctx.gpr[4] = 0x08C9C584u;
-    if (value == 0u) call(rt, ctx, kReportNull, {0x08C9C584u});
-    value = call(rt, ctx, 0x0884177Cu, {value});
-    call(rt, ctx, kDestroy, {temporary});
-    const u32 object = call(rt, ctx, 0x0888EB9Cu, {value});
-    const u32 made = call(rt, ctx, 0x0888FC14u, {object});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), made});
-    keep_temporary(rt, ctx, target, frame.at(0u));
-}
-
 // 0x08856E5C(target): the temporary at frame +4 (message 0x08C9E188) built and unwrapped with func_088547C4 /
 // func_08854678 (no extra unwrap), func_088A5AA0's float kept while the temporary is destroyed, then f12 into
 // func_08A87EEC makes the value object at frame +0 that the target receives.
@@ -358,7 +338,6 @@ NEW534(0x0882897Cu, func_0882897C, Word);
 NEW534(0x088334D8u, func_088334D8, Word);
 NEW534(0x08833E1Cu, func_08833E1C, Word);
 NEW534(0x088345D4u, func_088345D4, Word);
-NEW534(0x08841BD4u, func_08841BD4, Word);
 NEW534(0x088A5DB8u, func_088A5DB8, Word);
 NEW534(0x0885EA5Cu, func_0885EA5C, Word);
 NEW534(0x08895BFCu, func_08895BFC, Word);

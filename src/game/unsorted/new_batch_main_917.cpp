@@ -34,15 +34,6 @@ using s32 = std::int32_t;
 
 // 0x08C76264 (a0 = holder): v0 = *a0, a2 -= a1, a1 -= v0; tail call 0x08C75FF8.
 
-// 0x0885EA48 (a0 = holder): v0 = *a0; a2 = a3 = -1; tail call 0x088DA2F4(*(v0 + 0x5AC)).
-void func_0885EA48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = object;
-    ctx.gpr[6] = 0xFFFFFFFFu;
-    ctx.gpr[7] = 0xFFFFFFFFu;
-    tail_call(ctx, 0x088DA2F4u, {word(rt, object + 0x5ACu)});
-}
-
 // 0x0885F43C (a0 = holder): the object is *a0; tail call 0x0885F430(object).
 
 // 0x0886006C (a0 = holder): the object is *a0, its virtual at +0x20 is the tail call; v0 = the vtable, a0 = the object.
@@ -77,4 +68,3 @@ void func_0885EA48(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW917(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_917::name, gt::ReturnKind::kind)
-NEW917(0x0885EA48u, func_0885EA48, Word);

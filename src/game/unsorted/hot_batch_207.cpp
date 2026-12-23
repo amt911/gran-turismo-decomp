@@ -426,27 +426,6 @@ void func_0882BDB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // int, which is scaled by the float 0x38D1B717 and passed to 0x08A87EEC (sp is the temporary); a0 is assigned from sp
 // (0x08A5BAD8) unless it is sp, and sp is released (0x08A5B9EC).
 void func_0885765C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[17] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x088547C4u); G[4] = 0x08C9E188u; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[16] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; call_here(rt, ctx, 0x088A7618u); ctx.fpr[1] = std::bit_cast<float>(G[2]); G[1] = 0x38D1B717u; ctx.fpr[12] = std::bit_cast<float>(G[1]); G[4] = frame.at(0u); ctx.fpr[0] = static_cast<float>(static_cast<std::int32_t>(G[2])); ctx.fpr[12] = psp_mul(ctx.fpr[0], ctx.fpr[12]); call_here(rt, ctx, 0x08A87EECu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Two text temporaries (0x08AB85F0 and 0x08AB856C on sp+4) feed 0x08B77BFC; a0's owner is then given the count at sp+0xC
-// through 0x0886D3AC when positive, and the temporary at sp+4 is released (0x08B60804, 0x08B93554) unless it is the empty one.
-void func_088788A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = frame.at(4u);
-    call_args(rt, ctx, 0x08AB85F0u, {text});
-    const u32 first = call_args(rt, ctx, 0x08AB856Cu, {text});
-    const u32 second = call_args(rt, ctx, 0x08AB856Cu, {text});
-    const u32 number = call_args(rt, ctx, 0x08B77BFCu, {second});
-    ctx.gpr[5] = number;
-    const s32 count = static_cast<s32>(word(rt, frame.at(0xCu)));
-    if (count > 0) call_args(rt, ctx, 0x0886D3ACu, {word(rt, owner), number, first});
-    const u32 node = word(rt, text);
-    const u32 record = node - 0xCu;
-    ctx.gpr[2] = 0x08D75298u;
-    if (record != 0x08D75298u) {
-        const s32 remaining = static_cast<s32>(call_args(rt, ctx, 0x08B60804u, {node - 4u, 0xFFFFFFFFu}));
-        if (remaining <= 0) call_args(rt, ctx, 0x08B93554u, {record, frame.at(0u)});
-    }
-}
 // Two text temporaries as in 0x088788A4, then 0x088757EC and 0x08876188 take the target and the argument; the
 // count at sp+0xC is not used. The temporary at sp+4 is released as in 0x088788A4.
 void func_08878A18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x30u); G[16] = frame.at(4u); G[17] = G[4]; G[4] = G[16]; G[18] = G[5]; call_here(rt, ctx, 0x08AB85F0u); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[5] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x088757ECu); G[4] = G[17]; G[5] = G[18]; G[6] = 0u; G[7] = 0u; call_here(rt, ctx, 0x08876188u); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D75298u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u); } } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -1071,7 +1050,6 @@ HOT207(0x0880AD64u, func_0880AD64, Word);
 HOT207(0x0882BC68u, func_0882BC68, Word);
 HOT207(0x0882BDB8u, func_0882BDB8, Word);
 // HOT207(0x0885765Cu, func_0885765C, Word);  // no comparable synthetic case yet
-HOT207(0x088788A4u, func_088788A4, Word);
 // HOT207(0x08878A18u, func_08878A18, Word);  // no comparable synthetic case yet
 // HOT207(0x08878AC0u, func_08878AC0, Word);  // no comparable synthetic case yet
 HOT207(0x08884BD8u, func_08884BD8, Word);

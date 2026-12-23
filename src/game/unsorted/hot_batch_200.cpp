@@ -298,41 +298,6 @@ void func_0880C020(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x0881B068, whose result is the object for 0x08A85B1C with the handle's word. The handle is released through 0x08A5B9EC, self through
 // 0x08A5BAD8 when it is not the frame, and the frame through 0x08A5B9EC.
 void func_0881D908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[17] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x0881BD98u); G[4] = 0x08C98F48u; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x0881B068u); G[16] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); G[5] = word(rt, G[16]); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// a0 = mode, a1 = which: mode 1 sets f0 = 1.0 and v0 = 0xFFFF; when which is 0xFFFF it clears the words at 0x08CE2E0C (+4) and
-// 0x08CE2DF4 (+0, +4, +0x14 with 1.0 at +0x10, +8 and +0xC). mode 0 with which 0xFFFF calls 0x08B59ADC on the word at 0x08CE2E0C,
-// then clears its +4 and its own word, and returns that address. Any other mode returns v0 = 0xFFFF.
-void func_088669F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[4];
-    const u32 which = ctx.gpr[5];
-    constexpr u32 kSlot = 0x08CE2E0Cu;
-    constexpr u32 kBlock = 0x08CE2DF4u;
-    GuestFrame frame(ctx, 0x10u);
-    if (mode == 1u) {
-        ctx.fpr[0] = 1.0f;
-        ctx.gpr[2] = 0xFFFFu;
-        if (which == 0xFFFFu) {
-            put(rt, kSlot + 4u, 0u);
-            put_float(rt, kBlock + 0x10u, ctx.fpr[0]);
-            put(rt, kBlock + 0x14u, 0u);
-            put(rt, kSlot, 0u);
-            put(rt, kBlock, 0u);
-            put(rt, kBlock + 4u, 0u);
-            put_float(rt, kBlock + 8u, ctx.fpr[0]);
-            put_float(rt, kBlock + 0xCu, ctx.fpr[0]);
-        }
-    } else if (mode == 0u) {
-        ctx.gpr[2] = 0xFFFFu;
-        if (which == 0xFFFFu) {
-            ctx.gpr[4] = word(rt, kSlot);
-            call_here(rt, ctx, 0x08B59ADCu);
-            ctx.gpr[2] = kSlot;
-            put(rt, kSlot + 4u, 0u);
-            put(rt, kSlot, 0u);
-        }
-    } else {
-        ctx.gpr[2] = 0xFFFFu;
-    }
-}
 // a0 = self, a1 = a, a2 = b, a3 = d: a 0x30-byte object comes from 0x08B62344 (the frame's word at +0 is 0x1E); it is run through 0x08897B8C
 // and 0x088972BC (with d), its owner word self+0x18 gets it through 0x088936A4 (the frame's +0x10 holds it), and when it is not null it is
 // finished through 0x088978B4 and then 0x08B64654 (a call, not a tail jump).
@@ -920,7 +885,6 @@ HOT200(0x089E7700u, func_089E7700, Word);
 // HOT200(0x089C0008u, func_089C0008, Word);  // no comparable synthetic case yet
 // HOT200(0x0880C020u, func_0880C020, Word);  // no comparable synthetic case yet
 // HOT200(0x0881D908u, func_0881D908, Word);  // no comparable synthetic case yet
-HOT200(0x088669F8u, func_088669F8, Word);
 // HOT200(0x0888B2D4u, func_0888B2D4, Word);  // no comparable synthetic case yet
 HOT200(0x0888FEF0u, func_0888FEF0, Word);
 HOT200(0x088B6A3Cu, func_088B6A3C, Word);

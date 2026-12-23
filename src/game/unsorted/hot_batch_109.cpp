@@ -1071,25 +1071,6 @@ void func_08A3ACDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {temporary});
 }
 
-// func_08842018(target): func_088418B4 fills a value object at frame +4 (func_08A5BB7C(0x08C9C584) when its word is 0);
-// r = func_0884177C(word); that object is destroyed; e = func_0888EB9C(r); func_08A85B1C(temp, swapped(e->+0xE0)) builds
-// a value object that goes to target.
-void func_08842018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t temporary = frame.at(0u);
-    const std::uint32_t source = frame.at(4u);
-    call_set(rt, ctx, 0x088418B4u, {source});
-    const std::uint32_t value = word(rt, source);
-    ctx.gpr[4] = 0x08C9C584u;
-    if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9C584u});
-    const std::uint32_t result = call_set(rt, ctx, 0x0884177Cu, {value});
-    call_set(rt, ctx, kDestroy, {source});
-    const std::uint32_t entry = call_set(rt, ctx, 0x0888EB9Cu, {result});
-    call_set(rt, ctx, 0x08A85B1Cu, {temporary, swapped(word(rt, entry + 0xE0u))});
-    keep_temporary(rt, ctx, target, temporary);
-}
-
 // func_088DB118(self, key) -> the index of key among the first func_088D9F80(self) signed halfwords at self->+0x140, or -1
 // (also when key is negative or not below that count).
 void func_088DB118(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1294,7 +1275,6 @@ HOT109(0x08C46854u, func_08C46854, Word);
 HOT109(0x08905500u, func_08905500, Word);
 HOT109(0x089EE408u, func_089EE408, Word);
 HOT109(0x08A3ACDCu, func_08A3ACDC, Word);
-HOT109(0x08842018u, func_08842018, Word);
 HOT109(0x088DB118u, func_088DB118, Word);
 HOT109(0x08A833DCu, func_08A833DC, Word);
 HOT109(0x08B0E284u, func_08B0E284, Word);

@@ -901,37 +901,6 @@ void func_08C30AD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08843F8C(this): this registers a script class: a string made from D_08C9C7CC (func_08B85EB8) is handed to the virtual slot 0x108 of this and released; the object func_08A76A94() gives (a non-null one is passed to func_08A5BA08) replaces this[0x38] (a non-null old one is passed to func_08A5B930); func_08B8850C(this, D_08CF6F14, 0x08844338),
-// func_08B8A004(this, D_08CF6F24, 0x0884340C), four func_08B87108(this, name, handler) and five func_08B878E8(this, name, getter, setter) register the entries of its tables. v0 = the last call's result.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (made != 0u) (void)call_set(rt, ctx, 0x08A5BA08u, {made});`; `if (old != 0u) (void)call_set(rt, ctx, 0x08A5B930u, {old});`
-void func_08843F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t text = frame.at(4u);
-    const std::uint32_t slot = word(rt, word(rt, self) + 0x108u);
-    (void)call_set(rt, ctx, 0x08B85EB8u, {text, 0x08C9C7CCu, frame.at(1u)});
-    ctx.gpr[4] = self;  // the delay slot of the jalr
-    (void)call_set(rt, ctx, slot, {self, text});
-    release_cell(rt, ctx, word(rt, text), frame.at(0u));
-    const std::uint32_t made = call_set(rt, ctx, 0x08A76A94u, {});
-    if (made != 0u) (void)call_set(rt, ctx, 0x08A5BA08u, {made});
-    const std::uint32_t old = word(rt, self + 0x38u);
-    ctx.gpr[4] = old;
-    if (old != 0u) (void)call_set(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x38u, made);
-    (void)call_set(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08844338u});
-    (void)call_set(rt, ctx, 0x08B8A004u, {self, 0x08CF6F24u, 0x0884340Cu});
-    (void)call_set(rt, ctx, 0x08B87108u, {self, 0x08C9C820u, 0x08843978u});
-    (void)call_set(rt, ctx, 0x08B87108u, {self, 0x08C9C82Cu, 0x08843924u});
-    (void)call_set(rt, ctx, 0x08B87108u, {self, 0x08C9C838u, 0x088438D0u});
-    (void)call_set(rt, ctx, 0x08B87108u, {self, 0x08C9C850u, 0x08843BD0u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C864u, 0x08843D64u, 0x08843D64u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C878u, 0x08843DF4u, 0x08843838u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C890u, 0x08843E7Cu, 0x088437A0u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C8A0u, 0x08843F04u, 0x08843708u});
-    (void)call_set(rt, ctx, 0x08B878E8u, {self, 0x08C9C8B4u, 0x08843680u, 0x088435E8u});
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // take_vector(vector, destroy_at): the vector {begin, end, capacity} at `vector` is cleared (the three words zero) and its old contents handed on: destroy(begin, end, sp-slot), then a non-null block is freed with func_08A5BC54(begin, ((capacity - begin) >> 2) * 4, 4). The old words are kept at frame[`copy`..+8] like the original does (the destroy call reads the slot address).
@@ -1942,7 +1911,6 @@ void func_08C4B8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT93N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_93::name, gt::ReturnKind::kind)
 // Not registered (its only compared case, equal, changed no memory): HOT93(0x088EFA1Cu, func_088EFA1C, Word);
 HOT93(0x08C30AD0u, func_08C30AD0, Word);
-HOT93(0x08843F8Cu, func_08843F8C, Word);
 HOT93(0x089D1720u, func_089D1720, Word);
 HOT93(0x08AD8094u, func_08AD8094, Word);
 HOT93(0x0886C12Cu, func_0886C12C, Word);

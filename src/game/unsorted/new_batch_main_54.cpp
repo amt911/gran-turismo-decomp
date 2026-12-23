@@ -43,13 +43,6 @@ u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(v
 // `j 0x0885F430` with a0 = *a0 in the delay slot; the three instructions after it are not reached from this entry.
 
 // --- 24 bytes
-// v0:v1 = the two words of entry a1 (8 bytes each) in the table a0 points to, starting at +0x38.
-void func_0885BCA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry = (ctx.gpr[5] << 3) + word(rt, ctx.gpr[4]);
-    ctx.gpr[5] = entry;
-    ctx.gpr[2] = word(rt, entry + 0x38u);
-    ctx.gpr[3] = word(rt, entry + 0x3Cu);
-}
 // Copies the half at a1 to a0, then continues with a0 + 4 and the word at a1 + 4; v0 = the original a0.
 
 // --- 28 bytes
@@ -203,7 +196,6 @@ void func_08BD2D24(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN54(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_54::name, gt::ReturnKind::kind)
-NEW_MAIN54(0x0885BCA8u, func_0885BCA8, DoubleWord);
 NEW_MAIN54(0x08917918u, func_08917918, Word);
 NEW_MAIN54(0x08930E28u, func_08930E28, Word);
 NEW_MAIN54(0x08930E48u, func_08930E48, Word);

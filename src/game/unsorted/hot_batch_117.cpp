@@ -293,107 +293,6 @@ void func_08834670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {handle});
 }
 
-// func_08838990(target, key, mode, holder): nothing when mode < 5. Five objects held at holder +0..+0x10 (each checked
-// against 0x08C9BA2C) give: selector = obj0's virtual slot 0x3C; two strings in the frame (obj1 and obj3 slot 0xC, +0xC and
-// +0x10); obj2's slot 0x3C and obj4's slot 0x3C results; func_088378F0(frame temp, key) builds a value object that
-// func_08837498(temp->+0, 0) turns into a list owner whose slot 0x10(owner, obj2 result) gives a table of 0x10-byte entries
-// {halfword +0, vector of 0x1C-byte records +4}. For each entry whose halfword equals the selector, each record
-// {name +0, bytes vector +4, bytes vector +0x10}: when func_08B35FD8(func_088374A8(name), frame string) is not 0 nothing
-// happens; else the bytes vector at +4 (or the one at +0x10 when func_08B35FD8(string, 0x08C9BB38) was not 0) is searched
-// for a 2-byte element whose second byte equals obj4's result, and if missing a 2-byte element {halfword read from
-// 0x08CDC614 / 0x08CDC610, that byte} is appended (inline, or func_08B8D1C8 / func_08B8D028 when full). Finally
-// func_08A85B1C(temp2, any appended) builds the value assigned to target, and both frame strings are released.
-void func_08838990(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const std::uint32_t mode = ctx.gpr[6];
-    const std::uint32_t holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    if (signed_of(mode) < 5) return;
-    const std::uint32_t object0 = checked(rt, ctx, word(rt, holder), 0x08C9BA2Cu);
-    const std::uint32_t selector = call_virtual_at(rt, ctx, object0, 0x3Cu, {object0});
-    const std::uint32_t object1 = checked(rt, ctx, word(rt, holder + 4u), 0x08C9BA2Cu);
-    call_virtual_at(rt, ctx, object1, 0xCu, {frame.at(0xCu), object1});
-    const std::uint32_t object2 = checked(rt, ctx, word(rt, holder + 8u), 0x08C9BA2Cu);
-    const std::uint32_t second = call_virtual_at(rt, ctx, object2, 0x3Cu, {object2});
-    const std::uint32_t object3 = checked(rt, ctx, word(rt, holder + 0xCu), 0x08C9BA2Cu);
-    call_virtual_v1(rt, ctx, object3, 0xCu, {frame.at(0x10u), object3});
-    const std::uint32_t flag = call_set(rt, ctx, 0x08B35FD8u, {word(rt, frame.at(0x10u)), 0x08C9BB38u});
-    const std::uint32_t object4 = checked(rt, ctx, word(rt, holder + 0x10u), 0x08C9BA2Cu);
-    const std::uint32_t wanted = call_virtual_at(rt, ctx, object4, 0x3Cu, {object4});
-    call_set(rt, ctx, 0x088378F0u, {frame.at(8u), key});
-    const std::uint32_t built = checked(rt, ctx, word(rt, frame.at(8u)), 0x08C9BAB4u);
-    const std::uint32_t owner = call_set(rt, ctx, 0x08837498u, {built, 0u});
-    call_set(rt, ctx, kDestroy, {frame.at(8u)});
-    const std::uint32_t found_list = call_virtual_at(rt, ctx, owner, 0x10u, {owner, second});
-    const std::uint32_t table = word(rt, found_list + 4u);
-    const std::uint32_t entries = word(rt, table);
-    std::uint32_t entries_end = word(rt, table + 4u);
-    ctx.gpr[5] = 0u;
-    std::uint32_t appended = 0u;
-    // The search of a byte vector [begin, end) for a 2-byte element whose second byte is `wanted`.
-    const auto contains = [&](std::uint32_t begin, std::uint32_t end) {
-        for (std::uint32_t at = begin; at != end; at += 2u) {
-            if (byte_u(rt, at + 1u) == wanted) return true;
-        }
-        return false;
-    };
-    // Appends {halfword at `source`, wanted} to the byte vector `list` (begin +0, end +4, capacity +8 of the vector at list+4).
-    const auto append = [&](std::uint32_t list, std::uint32_t source, std::uint32_t grow) {
-        put16(rt, frame.at(2u), half_u(rt, source));
-        put8(rt, frame.at(3u), wanted);
-        ctx.gpr[5] = word(rt, list + 4u);
-        if (ctx.gpr[5] != word(rt, list + 8u)) {
-            std::uint32_t at = ctx.gpr[5];
-            if (at != 0u) {
-                put8(rt, at, byte_u(rt, frame.at(2u)));
-                put8(rt, at + 1u, byte_u(rt, frame.at(3u)));
-                at = word(rt, list + 4u);
-            }
-            put(rt, list + 4u, at + 2u);
-        } else {
-            call_set(rt, ctx, grow, {list, ctx.gpr[5], frame.at(2u)});
-        }
-        appended = 1u;
-    };
-    if (entries != entries_end) {
-        std::uint32_t entry = entries;
-        do {
-            if (half_u(rt, entry) == selector) {
-                std::uint32_t record = word(rt, entry + 4u);
-                if (word(rt, entry + 8u) != record) {
-                    const std::uint32_t list = entry + 4u;
-                    do {
-                        const std::uint32_t name = call_set(rt, ctx, 0x088374A8u, {word(rt, record)});
-                        const std::uint32_t equal = call_set(rt, ctx, 0x08B35FD8u, {name, word(rt, frame.at(0xCu))});
-                        if (equal == 0u) {
-                            if (flag != 0u) {
-                                const std::uint32_t bytes = word(rt, record + 0x10u);
-                                if (!contains(bytes, word(rt, record + 0x14u))) {
-                                    append(record + 0x10u, 0x08CDC610u, 0x08B8D028u);
-                                }
-                            } else {
-                                const std::uint32_t bytes = word(rt, record + 4u);
-                                if (!contains(bytes, word(rt, record + 8u))) {
-                                    append(record + 4u, 0x08CDC614u, 0x08B8D1C8u);
-                                }
-                            }
-                        }
-                        record += 0x1Cu;
-                    } while (word(rt, list + 4u) != record);
-                    entries_end = word(rt, table + 4u);
-                }
-            }
-            entry += 0x10u;
-        } while (entry != entries_end);
-    }
-    const std::uint32_t result = frame.at(4u);
-    call_set(rt, ctx, 0x08A85B1Cu, {result, appended});
-    keep_temporary(rt, ctx, target, result);
-    release_string(rt, ctx, frame.at(0x10u), 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
-    release_string(rt, ctx, frame.at(0xCu), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
-}
-
 // func_088541F0(registry): seven registrations of the same shape. Each builds a string from a literal (func_08A69B3C) at a
 // frame slot, a 0x5C-byte object (func_08A5BC20(0x5C, 4); func_08A54F3C(object, string, size)) wrapped by
 // func_08A52AB0 into the handle at frame +0x38, destroys the string (func_08A69D68), names the handle
@@ -2711,7 +2610,6 @@ void func_08BE7DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT117(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_117::name, gt::ReturnKind::kind)
 
 // HOT117(0x08834670u, func_08834670, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT117(0x08838990u, func_08838990, Word);
 // HOT117(0x088541F0u, func_088541F0, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT117(0x088F3BC4u, func_088F3BC4, Word);
 // HOT117(0x0890F1C0u, func_0890F1C0, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

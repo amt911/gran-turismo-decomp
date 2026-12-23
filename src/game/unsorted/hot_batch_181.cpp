@@ -238,7 +238,6 @@ void func_0885E8DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     wait_until(rt, ctx, 0x088D7FF8u);
 }
-void func_088676B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[1] = 0x3F000000u; ctx.fpr[0] = psp_mul(ctx.fpr[14], 0.5f); ctx.fpr[12] = ctx.fpr[12] - ctx.fpr[13]; ctx.fpr[1] = -ctx.fpr[0]; if (ctx.fpr[0] < ctx.fpr[12]) ctx.fpr[12] = ctx.fpr[12] - ctx.fpr[14]; else if (ctx.fpr[12] < ctx.fpr[1]) ctx.fpr[12] = ctx.fpr[12] + ctx.fpr[14]; ctx.fpr[0] = ctx.fpr[12]; }
 // Calls func_0888244C(word(self + 8), word(self + 0xC)), then stores f12 as a float at +0x16F8 of the object at word(self + 0xC). f20 is kept.
 void func_088824B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float saved = ctx.fpr[20];
@@ -1650,7 +1649,6 @@ HOT181(0x0880DB8Cu, func_0880DB8C, Word);
 HOT181(0x0885E7DCu, func_0885E7DC, Word);
 HOT181(0x0885E878u, func_0885E878, Word);
 HOT181(0x0885E8DCu, func_0885E8DC, Word);
-HOT181(0x088676B0u, func_088676B0, Float);
 HOT181(0x088824B8u, func_088824B8, Word);
 HOT181(0x08884B98u, func_08884B98, Word);
 // HOT181(0x08885B50u, func_08885B50, Word);  // no comparable synthetic case yet

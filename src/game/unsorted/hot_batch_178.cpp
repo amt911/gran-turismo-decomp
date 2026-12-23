@@ -165,23 +165,6 @@ void func_08863D58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_088646E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = word(rt, G[4]); call_here(rt, ctx, 0x08863D8Cu); G[5] = word(rt, G[16]); G[4] = word(rt, G[5] + 0x5ACu); G[5] += 0x44A0u; } G[16] = s0; jump(ctx, 0x088D8F8Cu); }
 void func_08864A40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = word(rt, G[4]); call_here(rt, ctx, 0x0886473Cu); G[5] = word(rt, G[16]); G[4] = word(rt, G[5] + 0x5ACu); G[5] += 0x44A0u; } G[16] = s0; jump(ctx, 0x088D8F8Cu); }
 void func_088659D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = word(rt, G[4]); call_here(rt, ctx, 0x08864B60u); G[5] = word(rt, G[16]); G[4] = word(rt, G[5] + 0x5ACu); G[5] += 0x44DCu; } G[16] = s0; jump(ctx, 0x088D8CA8u); }
-// Table entry at table + 4*index, table = word(a0 + 4): unless the byte at table + 0x68 is set, stores a2 at +0x50 and a3 at +0x58
-// (a3 first becomes table + 0x60 when it is 0). v0 = table + 4*index; the early return leaves v0 = table.
-void func_0886AFC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 offset = ctx.gpr[5] << 2;
-    const u32 table = word(rt, ctx.gpr[4] + 4u);
-    const u32 flag = byte_at(rt, table + 0x68u);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = flag;
-    ctx.gpr[5] = offset;
-    if (flag != 0u) return;
-    put(rt, table + offset + 0x50u, ctx.gpr[6]);
-    const u32 reloaded = word(rt, ctx.gpr[4] + 4u);
-    if (ctx.gpr[7] == 0u) ctx.gpr[7] = reloaded + 0x60u;
-    ctx.gpr[3] = reloaded + 0x60u;
-    ctx.gpr[2] = reloaded + offset;
-    put(rt, ctx.gpr[2] + 0x58u, ctx.gpr[7]);
-}
 // Bit test in a table at a0 + 0x198: for a1 (signed) in [0, 0x400), returns bit (a1 & 31) of the word at
 // a0 + 0x198 + 4*(a1 >> 5); otherwise 0. v1 = (a1 < 0x400) signed on every path.
 void func_08884D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1059,7 +1042,6 @@ HOT178(0x08835978u, func_08835978, Word);
 // HOT178(0x088646E4u, func_088646E4, Word);  // no comparable synthetic case yet
 // HOT178(0x08864A40u, func_08864A40, Word);  // no comparable synthetic case yet
 // HOT178(0x088659D0u, func_088659D0, Word);  // no comparable synthetic case yet
-HOT178(0x0886AFC8u, func_0886AFC8, Word);
 HOT178(0x08884D6Cu, func_08884D6C, Word);
 HOT178(0x088852DCu, func_088852DC, Word);
 HOT178(0x088854A8u, func_088854A8, DoubleWord);
