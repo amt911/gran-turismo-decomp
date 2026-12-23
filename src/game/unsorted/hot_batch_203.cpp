@@ -708,36 +708,6 @@ void func_0895BC94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
     store8(0x08CF35ECu, ctx.gpr[2]);
 }
-// Calls 0x08966174 with the caller's arguments. A nonzero answer stores the float at the object's +0x80 pointer (+0 into a1,
-// +4 into a2, each only when non-null) and returns; a zero answer tail-calls 0x0896A35C with a1 = a2 = 0.
-void func_0896A860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 first_out = ctx.gpr[5];
-    const u32 second_out = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, 0x08966174u);
-        ctx.gpr[4] = object;
-        ctx.gpr[7] = first_out;
-        ctx.gpr[8] = second_out;
-        ctx.gpr[5] = 0u;
-        ctx.gpr[6] = 0u;
-        if (ctx.gpr[2] != 0u) {
-            if (first_out != 0u) {
-                ctx.gpr[2] = word(rt, object + 0x80u);
-                ctx.fpr[0] = float_at(rt, ctx.gpr[2]);
-                put_float(rt, first_out, ctx.fpr[0]);
-            }
-            if (second_out != 0u) {
-                ctx.gpr[2] = word(rt, object + 0x80u);
-                ctx.fpr[0] = float_at(rt, ctx.gpr[2] + 4u);
-                put_float(rt, second_out, ctx.fpr[0]);
-            }
-            return;
-        }
-    }
-    jump(ctx, 0x0896A35Cu);
-}
 // Four 16-bit fields at +0x120, +0x122, +0x124, +0x126 of the record take a1, a2, a3, t0 in turn: a negative value is skipped, an
 // unchanged one too; otherwise the field is stored and bit 3 of the flags word at +0xE4 is set.
 void func_0899AC9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1073,7 +1043,6 @@ HOT203(0x089399B8u, func_089399B8, Word);
 HOT203(0x08940290u, func_08940290, Word);
 HOT203(0x08949B04u, func_08949B04, Float);
 HOT203(0x0895BC94u, func_0895BC94, Word);
-HOT203(0x0896A860u, func_0896A860, Word);
 HOT203(0x0899AC9Cu, func_0899AC9C, Word);
 // HOT203(0x089C83A4u, func_089C83A4, Word);  // no comparable synthetic case yet
 // HOT203(0x089FD040u, func_089FD040, Word);  // no comparable synthetic case yet

@@ -908,32 +908,6 @@ void func_08ABE090(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3767Cu, {buffer, size, 0x08CB4658u, minute, second, millis, millis});
 }
 
-// func_0896B4D4(self, size): when self->+0xD0 (o) is set, func_0896A35C(self, 0, 0, &w, &h) gives two floats; o->+0x10 =
-// size->+0 / w and o->+0x18 = size->+8 / w when w > 0, otherwise 0 and 1; the same with h for +0x14 / +0x1C from size->+4
-// and size->+0xC.
-void func_0896B4D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t size = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = frame.at(0u);
-    ctx.gpr[8] = frame.at(4u);
-    if (word(rt, self + 0xD0u) == 0u) return;
-    call_set(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, frame.at(0u), frame.at(4u)});
-    for (std::uint32_t axis = 0u; axis < 2u; ++axis) {
-        const float extent = float_at(rt, frame.at(axis * 4u));
-        if (0.0f < extent) {
-            put_float(rt, word(rt, self + 0xD0u) + 0x10u + axis * 4u, float_at(rt, size + axis * 4u) / extent);
-            put_float(rt, word(rt, self + 0xD0u) + 0x18u + axis * 4u, float_at(rt, size + 8u + axis * 4u) / float_at(rt, frame.at(axis * 4u)));
-        } else {
-            put_float(rt, word(rt, self + 0xD0u) + 0x10u + axis * 4u, 0.0f);
-            put_float(rt, word(rt, self + 0xD0u) + 0x18u + axis * 4u, 1.0f);
-        }
-        ctx.gpr[2] = word(rt, self + 0xD0u);  // v0 keeps the last load of self->+0xD0
-    }
-}
-
 // func_089EE95C(target, a1, count, holder): a value object made by func_089EE140 holds a record r (its word; func_08A5BB7C
 // (0x08CA7EB4) when 0). With count > 0, r->+0x258 = holder->+0's virtual slot 0x54 (a float; func_08A5BB7C(0x08CA7E0C)
 // first when that object is 0); otherwise func_08A85B1C(temp, trunc(r->+0x258)) builds a value object that goes to target.
@@ -1030,6 +1004,5 @@ HOT110(0x08C4624Cu, func_08C4624C, Word);
 // HOT110(0x088F19DCu, func_088F19DC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT110(0x088CFDC8u, func_088CFDC8, Word);
 HOT110(0x08ABE090u, func_08ABE090, Word);
-HOT110(0x0896B4D4u, func_0896B4D4, Word);
 HOT110(0x089EE95Cu, func_089EE95C, Word);
 // HOT110(0x08B1F2B8u, func_08B1F2B8, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

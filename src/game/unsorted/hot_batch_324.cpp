@@ -533,69 +533,6 @@ void func_08B59D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = merged;
 }
 void func_08862150(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x60u); put(rt, frame.at(0x54u), G[31]); put(rt, frame.at(0x50u), G[20]); put(rt, frame.at(0x4Cu), G[19]); put(rt, frame.at(0x48u), G[18]); put(rt, frame.at(0x44u), G[17]); put(rt, frame.at(0x40u), G[16]); G[2] = G[5] << 3; G[3] = G[5] << 6; G[20] = G[4]; G[3] = G[3] - G[2]; G[2] = G[3] << 3; G[2] = G[2] - G[3]; G[16] = G[5]; G[4] = word(rt, G[4] + 0x0u); G[6] = word(rt, G[4] + 0x3F50u); G[4] = G[4] + 0x401Cu; G[7] = word(rt, G[6] + 0x0u); G[17] = G[7] + G[2]; call_here(rt, ctx, 0x08866434u); G[4] = G[17]; G[19] = G[2]; call_here(rt, ctx, 0x0885D5B0u); put(rt, frame.at(0x0u), G[16]); G[18] = G[2]; G[4] = frame.at(0u); G[2] = load8(G[17] + 0x15u); G[5] = G[17] + 0x4u; store8(frame.at(0xAu), G[18]); G[2] = 0u < G[2] ? 1u : 0u; put(rt, frame.at(0x4u), G[2]); call_here(rt, ctx, 0x08866654u); G[4] = frame.at(0u); G[5] = G[17]; call_here(rt, ctx, 0x088666B4u); G[2] = word(rt, G[17] + 0x28u); G[5] = frame.at(0x20u); G[7] = frame.at(0x22u); store8(frame.at(0xBu), G[2]); G[6] = 0xFFFFFFFFu; G[2] = word(rt, G[17] + 0x38u); G[3] = word(rt, G[17] + 0x3Cu); put(rt, frame.at(0x10u), G[2]); put(rt, frame.at(0x14u), G[3]); G[4] = word(rt, G[17] + 0x18u); put(rt, frame.at(0x18u), G[4]); store8(G[5] + 0x0u, G[6]); L_0886220C: ; G[5] = G[5] + 0x1u; if (G[7] != G[5]) { store8(G[5] + 0x0u, G[6]); goto L_0886220C; } G[2] = load8(G[17] + 0x15u); { const bool tk = G[2] == 0u; G[2] = 0x1u; if (tk) goto L_08862230; } store8(frame.at(0x8u), 0u); store8(frame.at(0x9u), 0u); goto L_08862238; L_08862230: ; store8(frame.at(0x9u), G[2]); store8(frame.at(0x8u), G[2]); L_08862238: ; G[4] = G[17]; call_here(rt, ctx, 0x0885D54Cu); G[16] = G[2]; G[2] = 0x2u; put(rt, G[17] + 0x4Cu, G[2]); call_here(rt, ctx, 0x08866174u); G[5] = G[2]; G[7] = G[16]; G[4] = G[19]; G[6] = frame.at(0u); G[8] = G[18]; G[9] = G[17] + 0x58u; call_here(rt, ctx, 0x088661B8u); G[2] = word(rt, G[20] + 0x0u); G[16] = word(rt, G[2] + 0x5ACu); call_here(rt, ctx, 0x08866174u); G[6] = G[2]; G[4] = G[16]; G[5] = G[19]; G[7] = 0u; call_here(rt, ctx, 0x088DEA1Cu); { const bool tk = G[2] != 0u; G[3] = 0x3u; if (tk) goto L_08862298; } put(rt, G[17] + 0x4Cu, G[3]); L_08862298: ; goto exit_;  exit_: ; G[20] = word(rt, frame.at(0x50u)); G[19] = word(rt, frame.at(0x4Cu)); G[18] = word(rt, frame.at(0x48u)); G[17] = word(rt, frame.at(0x44u)); G[16] = word(rt, frame.at(0x40u)); } } if (tail != 0u) jump(ctx, tail); } }
-// 0x0894FCA8 (a0 = the object, state record = word(object + 8); v0 = as the asm leaves it): when the manager word(word(object) + 0x10) is set, its virtual +0x20 with (manager, byte(record + 0))
-// answers a count; above 0, 0x0894F514(object, frame, f12 = float(count) * 0.2777778) gives a value f1, and when it is below the float at record + 0x534 and (byte(record + 0x510) == 0) differs
-// from (byte(record + 0x5F8) == 0), f1 is stored at record + 0x534. Then with bit 2 of byte(record + 7) clear it returns 0; with the signed byte +3 or the byte +0xE non-zero it returns that;
-// otherwise 0x0894F514(object, 0, f12 = float(record + 0x6C4)) = f5 and x = float(base + 0x3A8) - float(base + 0x3B0) * float(record + 0x538) + float(base + 0x3AC) * float(record + 0x6C0)^2
-// (base = word(object)) clamped to [0, 1] gives f1 = x * f5, stored at record + 0x534 when the float at +0x530 is below it. v0 = word(object).
-void func_0894FCA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
-    ctx.gpr[17] = object;
-    const u32 record = word(rt, object + 8u);
-    ctx.gpr[16] = record;
-    const auto call_with_float = [&](u32 target, std::initializer_list<u32> arguments, float value) {
-        const GuestResult done = call_guest(rt, ctx, target, arguments, {value});
-        ctx.gpr[2] = done.v0;
-        ctx.gpr[3] = done.v1;
-        ctx.fpr[0] = done.f0;
-        return done.f0;
-    };
-    const u32 manager = word(rt, word(rt, object) + 0x10u);
-    if (manager != 0u) {
-        ctx.gpr[4] = manager;
-        const u32 count = call_indirect(rt, ctx, word(rt, word(rt, manager) + 0x20u), {manager, load8(record)});
-        if (static_cast<s32>(count) > 0) {
-            const float f1 = call_with_float(0x0894F514u, {object, frame.at(0u)}, psp_mul(static_cast<float>(static_cast<s32>(count)), std::bit_cast<float>(0x3E8E38E4u)));
-            if (f1 < float_at(rt, record + 0x534u)) {
-                const u32 flag_a = signed_byte(rt, record + 0x510u) == 0u ? 1u : 0u;
-                const u32 flag_b = load8(record + 0x5F8u) == 0u ? 1u : 0u;
-                if (flag_a != flag_b) put_float(rt, record + 0x534u, f1);
-            }
-        }
-    }
-    ctx.gpr[2] = load8(record + 7u) & 2u;
-    if (ctx.gpr[2] == 0u) return;
-    ctx.gpr[2] = signed_byte(rt, record + 3u);
-    if (ctx.gpr[2] != 0u) return;
-    ctx.gpr[2] = load8(record + 0xEu);
-    if (ctx.gpr[2] != 0u) return;
-    const float f5 = call_with_float(0x0894F514u, {object, 0u}, float_at(rt, record + 0x6C4u));
-    const u32 base = word(rt, object);
-    ctx.gpr[2] = base;
-    const float f1 = float_at(rt, record + 0x6C0u);
-    const float f4 = float_at(rt, record + 0x538u);
-    float f3 = float_at(rt, base + 0x3B0u);
-    float f1sq = psp_mul(f1, f1);
-    f3 = psp_mul(f3, f4);
-    float f2 = float_at(rt, base + 0x3ACu);
-    float f0 = float_at(rt, base + 0x3A8u);
-    f2 = psp_mul(f2, f1sq);
-    f0 = f0 - f3;
-    f0 = f0 + f2;
-    float result;
-    if (1.0f < f0) {
-        f0 = 1.0f;
-        result = psp_mul(f0, f5);
-    } else if (f0 < 0.0f) {
-        f0 = 0.0f;
-        result = psp_mul(f0, f5);
-    } else {
-        result = psp_mul(f0, f5);
-    }
-    if (float_at(rt, record + 0x530u) < result) put_float(rt, record + 0x534u, result);
-}
 // 0x089AF064 and 0x089AF1CC share this body (their last call differs, `final_call`). a2 must be 1, else v0 = 1 and nothing runs. Otherwise:
 // 0x089AB370 fills the frame's slot 4, 0x089FD934 and 0x08BF9104 find an entry (stored at slot 0), an object of 12 bytes comes from 0x08B62344
 // (and 0x08BF99BC when the entry needs it), its vtable words are set, and 0x08A76ABC, 0x08A5BB7C (when slot 4 is zero), `final_call`,
@@ -729,7 +666,6 @@ HOT324(0x08A6FA6Cu, func_08A6FA6C, Word);
 HOT324(0x08AD85F0u, func_08AD85F0, Word);
 HOT324(0x08B59D6Cu, func_08B59D6C, Word);
 // HOT324(0x08862150u, func_08862150, Word);  // no comparable synthetic case yet
-HOT324(0x0894FCA8u, func_0894FCA8, Word);
 HOT324(0x089AF064u, func_089AF064, Word);
 HOT324(0x089AF1CCu, func_089AF1CC, Word);
 HOT324(0x08B29ECCu, func_08B29ECC, Word);

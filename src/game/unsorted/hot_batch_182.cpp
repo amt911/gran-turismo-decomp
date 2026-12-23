@@ -480,24 +480,6 @@ void func_089479EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.fpr[0] = psp_mul(factor, ctx.fpr[12]);
 }
-// Calls 0x0894A520 on self, then stores (f(+0x6DC) * f(+0x6F8) * 4.0) / f0 at +0x6C0 of the object at self+8 (its float results live there).
-void func_0894A5BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
-        const u32 owner = word(rt, self + 8u);
-        ctx.gpr[16] = owner;
-        call_here(rt, ctx, 0x0894A520u);
-        ctx.fpr[3] = 4.0f;
-        ctx.fpr[1] = float_at(rt, owner + 0x6DCu);
-        ctx.fpr[2] = float_at(rt, owner + 0x6F8u);
-        ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[2]);
-        ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[3]);
-        ctx.fpr[1] = ctx.fpr[1] / ctx.fpr[0];
-        put(rt, owner + 0x6C0u, bits_of(ctx.fpr[1]));
-    }
-}
 void func_08957AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0xCu); ctx.fpr[1] = ctx.fpr[12]; ctx.fpr[0] = 0.0f; ctx.fpr[12] = float_at(rt, G[2] + 0x1410u); const bool low = ctx.fpr[1] <= ctx.fpr[12]; ctx.fpr[2] = float_at(rt, G[2] + 0x1414u); if (low) return; const bool high = ctx.fpr[2] <= ctx.fpr[1]; G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; ctx.fpr[2] = ctx.fpr[2] - ctx.fpr[12]; ctx.fpr[12] = ctx.fpr[1] - ctx.fpr[12]; if (high) return; ctx.fpr[0] = ctx.fpr[12] / ctx.fpr[2]; }
 // Sets the vtable 0x08CC6970 at self, destroys the object at self+0x20 (0x08A5B930) when there is one, then tail-calls 0x089BA380 with self.
 void func_08965A80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2169,7 +2151,6 @@ HOT182(0x089383E4u, func_089383E4, Word);
 HOT182(0x08939370u, func_08939370, Word);
 HOT182(0x0893B9C8u, func_0893B9C8, Word);
 HOT182(0x089479ECu, func_089479EC, Float);
-HOT182(0x0894A5BCu, func_0894A5BC, Word);
 HOT182(0x08957AD4u, func_08957AD4, Float);
 HOT182(0x08965A80u, func_08965A80, Word);
 HOT182(0x08966174u, func_08966174, Word);

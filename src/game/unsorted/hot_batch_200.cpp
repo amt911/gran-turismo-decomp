@@ -431,35 +431,6 @@ void func_088E7FEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // word is set, 0x089032FC does the same from the frame's second triple. The filled triple (words +0, +4, +8 of the frame) goes to out
 // (+0, +4, +8). v0 = out.
 void func_088FAD1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); G[3] = G[5]; G[16] = G[4]; G[4] = frame.at(0u); G[2] = word(rt, G[5] + 4u); G[5] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08900D94u); G[2] = word(rt, frame.at(4u)); G[4] = word(rt, frame.at(8u)); G[3] = word(rt, frame.at(0u)); put(rt, G[16] + 4u, G[2]); put(rt, G[16], G[3]); put(rt, G[16] + 8u, G[4]); } else { G[2] = word(rt, G[3]); G[4] = frame.at(0x10u); G[5] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x089032FCu); G[2] = word(rt, frame.at(0x14u)); G[4] = word(rt, frame.at(0x18u)); G[3] = word(rt, frame.at(0x10u)); put(rt, G[16] + 4u, G[2]); put(rt, G[16], G[3]); put(rt, G[16] + 8u, G[4]); } } G[2] = G[16]; } G[16] = s0; }
-// Writes two floats at a0 (out): x = self.+0xBC / ex when 0 < ex and y = self.+0xC0 / ey when 0 < ey, where (ex, ey) are the two floats
-// 0x0896A35C writes for self (a1) into the frame; a component stays 0 otherwise. v0 = out.
-void func_0896B164(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 self = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = frame.at(0u);
-    ctx.gpr[8] = frame.at(4u);
-    call_here(rt, ctx, 0x0896A35Cu);
-    const float extent_x = float_at(rt, frame.at(0u));
-    const float extent_y = float_at(rt, frame.at(4u));
-    float scale_x = 0.0f;
-    float scale_y = 0.0f;
-    if (0.0f < extent_x) {
-        ctx.fpr[0] = float_at(rt, self + 0xBCu);
-        scale_x = ctx.fpr[0] / extent_x;
-    }
-    if (0.0f < extent_y) {
-        ctx.fpr[0] = float_at(rt, self + 0xC0u);
-        scale_y = ctx.fpr[0] / extent_y;
-    }
-    put_float(rt, out, scale_x);
-    put_float(rt, out + 4u, scale_y);
-    ctx.gpr[2] = out;
-}
-
 // Stores into the field a0+0x12C a handle from one of two builders. a1 points at a word: when it is 0 the handle at frame+4 is built by
 // 0x08A399C0(handle, 0x08CF6ED8); otherwise frame+0 is built by 0x08A39AF0. The handle is stored into the field by 0x08A5BAD8 (unless
 // the field already holds it) and released by 0x08A5B9EC. v0 = the release's answer.
@@ -1086,7 +1057,6 @@ HOT200(0x0888FEF0u, func_0888FEF0, Word);
 HOT200(0x088B6A3Cu, func_088B6A3C, Word);
 HOT200(0x088E7FECu, func_088E7FEC, Word);
 // HOT200(0x088FAD1Cu, func_088FAD1C, Word);  // no comparable synthetic case yet
-HOT200(0x0896B164u, func_0896B164, Word);
 // HOT200(0x0898E268u, func_0898E268, Word);  // no comparable synthetic case yet
 HOT200(0x089CD6ACu, func_089CD6AC, Float);
 HOT200(0x089CD9C0u, func_089CD9C0, Float);

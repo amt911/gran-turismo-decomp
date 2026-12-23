@@ -735,46 +735,6 @@ void func_08974A14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, setter, {o, slot, sum});
 }
 
-// func_08969D2C(self, a, b, c, d): applies up to four optional float values to the state of self, by mode = func_08965BD4(self): 1 (the others return v0 = 1 and do nothing for any other mode): the object o = func_08965CE0(self) (nothing, v0 = 0, when null), func_08969B98(o, sp, sp + 4, sp + 0xC, sp + 8) gives (sp[0], sp[4], sp[0xC], sp[8]) and each present pointer p is turned into a fraction: a: (a[0] - sp[0]) / sp[0xC] (0.0f when sp[0xC] is not above 0.0f) for func_08965BE8(self; f12); b: (b[0] - sp[4]) / sp[8] for func_08965C14; c: c[0] / sp[0xC] (1.0f when not above 0.0f) for func_08965C40; d: d[0] / sp[8] (1.0f) for func_08965C90. Mode 2: sp[8] = sp[0xC] = 0 first and func_08969B98(o, sp + 8, sp + 0xC, 0, 0) when o is not null, then a[0] - sp[8] for func_08965BE8, b[0] - sp[0xC] for func_08965C14, c[0] for func_08965C40 and d[0] for func_08965C90 (the plain values). Mode 3: the plain values a[0], b[0], c[0], d[0] to the same four callees.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (o != 0u) (void)call_set(rt, ctx, 0x08969B98u, {o, frame.at(8u), frame.at(0xCu), 0u, 0u});`; `if (a != 0u) (void)call_setf(rt, ctx, 0x08965BE8u, {self}, {float_at(rt, a) - float_at(rt, frame.at(8u))});`; `if (b != 0u) (void)call_setf(rt, ctx, 0x08965C14u, {self}, {float_at(rt, b) - float_at(rt, frame.at(0xCu))});`; `if (c != 0u) (void)call_setf(rt, ctx, 0x08965C40u, {self}, {float_at(rt, c)});`; `if (d != 0u) (void)call_setf(rt, ctx, 0x08965C90u, {self}, {float_at(rt, d)});`; `if (mode == 3u) {`; `if (a != 0u) (void)call_setf(rt, ctx, 0x08965BE8u, {self}, {float_at(rt, a)});`; `if (b != 0u) (void)call_setf(rt, ctx, 0x08965C14u, {self}, {float_at(rt, b)});`; `if (mode != 1u) return;`; `if (o == 0u) return;`; `if (0.0f < span) f12 = minus ? (float_at(rt, p) - low) / span : float_at(rt, p) / span;`; `if (a != 0u) (void)call_setf(rt, ctx, 0x08965BE8u, {self}, {fraction(a, float_at(rt, frame.at(0u)), float_at(rt, frame.at(0xCu)...`; `if (b != 0u) (void)call_setf(rt, ctx, 0x08965C14u, {self}, {fraction(b, float_at(rt, frame.at(4u)), float_at(rt, frame.at(8u)),...`.
-void func_08969D2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a = ctx.gpr[5], b = ctx.gpr[6], c = ctx.gpr[7], d = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t mode = call_set(rt, ctx, 0x08965BD4u, {self});
-    if (mode == 2u) {
-        put(rt, frame.at(8u), 0u);
-        put(rt, frame.at(0xCu), 0u);
-        const std::uint32_t o = call_set(rt, ctx, 0x08965CE0u, {self});
-        if (o != 0u) (void)call_set(rt, ctx, 0x08969B98u, {o, frame.at(8u), frame.at(0xCu), 0u, 0u});
-        if (a != 0u) (void)call_setf(rt, ctx, 0x08965BE8u, {self}, {float_at(rt, a) - float_at(rt, frame.at(8u))});
-        if (b != 0u) (void)call_setf(rt, ctx, 0x08965C14u, {self}, {float_at(rt, b) - float_at(rt, frame.at(0xCu))});
-        if (c != 0u) (void)call_setf(rt, ctx, 0x08965C40u, {self}, {float_at(rt, c)});
-        if (d != 0u) (void)call_setf(rt, ctx, 0x08965C90u, {self}, {float_at(rt, d)});
-        return;
-    }
-    ctx.gpr[2] = 1u;
-    if (mode == 3u) {
-        if (a != 0u) (void)call_setf(rt, ctx, 0x08965BE8u, {self}, {float_at(rt, a)});
-        if (b != 0u) (void)call_setf(rt, ctx, 0x08965C14u, {self}, {float_at(rt, b)});
-        if (c != 0u) (void)call_setf(rt, ctx, 0x08965C40u, {self}, {float_at(rt, c)});
-        if (d != 0u) (void)call_setf(rt, ctx, 0x08965C90u, {self}, {float_at(rt, d)});
-        return;
-    }
-    if (mode != 1u) return;
-    const std::uint32_t o = call_set(rt, ctx, 0x08965CE0u, {self});
-    if (o == 0u) return;
-    (void)call_set(rt, ctx, 0x08969B98u, {o, frame.at(0u), frame.at(4u), frame.at(0xCu), frame.at(8u)});
-    const auto fraction = [&](std::uint32_t p, float low, float span, float otherwise, bool minus) {
-        float f12 = otherwise;
-        if (0.0f < span) f12 = minus ? (float_at(rt, p) - low) / span : float_at(rt, p) / span;
-        return f12;
-    };
-    if (a != 0u) (void)call_setf(rt, ctx, 0x08965BE8u, {self}, {fraction(a, float_at(rt, frame.at(0u)), float_at(rt, frame.at(0xCu)), 0.0f, true)});
-    if (b != 0u) (void)call_setf(rt, ctx, 0x08965C14u, {self}, {fraction(b, float_at(rt, frame.at(4u)), float_at(rt, frame.at(8u)), 0.0f, true)});
-    if (c != 0u) (void)call_setf(rt, ctx, 0x08965C40u, {self}, {fraction(c, 0.0f, float_at(rt, frame.at(0xCu)), 1.0f, false)});
-    if (d != 0u) (void)call_setf(rt, ctx, 0x08965C90u, {self}, {fraction(d, 0.0f, float_at(rt, frame.at(8u)), 1.0f, false)});
-}
-
 // func_08860890(self): walks the four slots k = 0..3 of the records at self + 0x4120 (0x50 bytes each, r = the record), nothing (v0 = 0) when self[0x3F50] is null; v0 = 4 at the end. A slot with the byte r[0x18] != 0: a = func_088F8A14(self[0x5B4], k) and, unless a is -1 or equals r[0x24], func_08860664(self, k). A slot with r[0x18] == 0: the entry e = self[0x3F50][0] + 392 * (signed halfword r[0x1E]); when the byte r[0x1A] is not 0, two rounds j = 0, 1 over the words e[0x44 + 4 * j]: a word that is -1 or k, or func_088DC90C(self[0x5AC]) not 3, is skipped; otherwise func_08860740(self, k, 0) when r[0x24] == j, func_0885D9C8(e, j), func_088A79AC(sp, 0), func_08897B8C(sp + 0x40) and (sp + 0x70), func_08866510(r[0x44], r[0x48], sp + 8, sp, sp + 0x40), the byte sp[8 + j + 0x20] = 0xFF, func_088661B8(r[0x44], r[0x48], sp + 8, sp, signed byte sp[0x12], sp + 0x40), func_088978B4(sp + 0x70) and (sp + 0x40), func_088A7548(sp). Then the halfword h = self[0x3E84 + 2 * k] != -1 gives func_088D69D0(self[0x5AC], k, h, 1) and h = 0xFFFF; and the byte self[0x3E8C + k] != 0 gives func_088DA550(self[0x5AC], k, (e + 4 * r[0x24])[0x44], r[0x24]) and the byte = 0 (only for r[0x18] == 0 slots).
 // Not registered (see its HOT97 line): every path outside the compared cases was read against the asm by hand and by an independent read-only review, none was run.
 void func_08860890(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2545,7 +2505,6 @@ HOT97(0x08928A80u, func_08928A80, Word);
 HOT97(0x08928E24u, func_08928E24, Word);
 HOT97(0x089491A0u, func_089491A0, Float);
 HOT97(0x0895E3F4u, func_0895E3F4, Word);
-HOT97(0x08969D2Cu, func_08969D2C, Word);
 HOT97(0x0896A540u, func_0896A540, Word);
 HOT97(0x08974A14u, func_08974A14, Word);
 HOT97(0x0897D118u, func_0897D118, Word);

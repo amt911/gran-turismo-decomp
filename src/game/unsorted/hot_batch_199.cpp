@@ -493,31 +493,6 @@ void func_08949B9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put_float(rt, G[4], ctx.fpr[1]);
 }
-// 0x08959180(self, ...) returns a record; if its word +0xA4 is nonzero, the record's +0x38 minus +0 is multiplied by
-// 0x55555556 (divide by 3, signed) and the result is stored at a2 with a2-word from the record at a3, and a2's
-// third output (+0xA8) at t0; returns 1 then, else 0 (v0 = a3).
-void func_089592BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 outQuotient = ctx.gpr[6];
-    const u32 outFlag = ctx.gpr[7];
-    const u32 outExtra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 record = call_set(rt, ctx, 0x08959180u, {ctx.gpr[4], ctx.gpr[5], outQuotient, outFlag, outExtra});
-    const u32 flag = word(rt, record + 0xA4u);
-    u32 found = 0u;
-    if (flag != 0u) {
-        const u32 span = word(rt, record + 0x38u) - word(rt, record);
-        const std::int64_t product = static_cast<std::int64_t>(static_cast<std::int32_t>(span)) * std::int64_t{0x55555556};
-        ctx.lo = static_cast<u32>(product);
-        ctx.hi = static_cast<u32>(static_cast<std::uint64_t>(product) >> 32);
-        const u32 sign = static_cast<u32>(static_cast<std::int32_t>(span) >> 31);
-        ctx.gpr[3] = sign;
-        found = 1u;
-        put(rt, outQuotient, ctx.hi - sign);
-        put(rt, outFlag, flag);
-        put(rt, outExtra, word(rt, record + 0xA8u));
-    }
-    ctx.gpr[2] = found;
-}
 void func_08999FC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = frame.at(0u); G[17] = frame.at(4u); call_here(rt, ctx, 0x08999AD4u); G[4] = 0x08CA4598u; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x089996B8u); ctx.fpr[12] = ctx.fpr[0]; G[4] = G[17]; call_here(rt, ctx, 0x08A87EECu); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_089C1AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     // With the object at +0x78: 0x0896A35C(object, 0, 0, sp, sp+4) fills two floats, 0x089C172C(self, [+0x78]) builds the
@@ -786,7 +761,6 @@ HOT199(0x088F7364u, func_088F7364, Word);
 HOT199(0x089274C8u, func_089274C8, Word);
 // HOT199(0x08930F8Cu, func_08930F8C, Word);  // no comparable synthetic case yet
 HOT199(0x08949B9Cu, func_08949B9C, Float);
-HOT199(0x089592BCu, func_089592BC, Word);
 // HOT199(0x08999FC0u, func_08999FC0, Word);  // no comparable synthetic case yet
 HOT199(0x089C1AE0u, func_089C1AE0, Word);
 // HOT199(0x089FCFB8u, func_089FCFB8, Word);  // no comparable synthetic case yet

@@ -791,34 +791,6 @@ void func_0895871C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 
-// func_0895EEF8(object = a0, record = a1, a2, a3): fills a float block at object from the bytes / halfwords of `record`: object[4] = byte1 * 0.01f * (pi/180)f(0x3C8EFA35), [8] = byte2 * 100.0f, [0xC] = (float)byte3, [0x1C] = 0, [0x14] = (float)half4 * 1000.0f, [0x20] = (float)a3, [0x18] = (float)half6 * 1000.0f; func_08946734(object + 0x24, 2, object + 0x14, object + 0x1C, 0, 0); [0x10] = 1.0f / (float)a3, [0x30] = 0, [0x34] = (float)(a3 + a2), [0x38] = byte8 / 100.0f, [0x3C] = byte9 / 100.0f; func_08946734(object + 0x40, 2, object + 0x30, object + 0x38, 0, 0); [0x4C] = byteA * (pi/180)f / 100.0f, [0x50] = byteB * (pi/180)f / 100.0f and the tail jump func_08946734(object + 0x54, 2, object + 0x30, object + 0x4C, 0, 0).
-void func_0895EEF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const auto as_float = [](std::uint32_t integer) { return static_cast<float>(static_cast<std::int32_t>(integer)); };
-    const std::uint32_t object = ctx.gpr[4], record = ctx.gpr[5], a2 = ctx.gpr[6], a3 = ctx.gpr[7];
-    const float thousand = std::bit_cast<float>(0x447A0000u), degrees = std::bit_cast<float>(0x3C8EFA35u), hundred = 100.0f;
-    const float f22 = as_float(a3);
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = 0u;
-    put_float(rt, object + 4u, psp_mul(psp_mul(as_float(byte_u(rt, record + 1u)), std::bit_cast<float>(0x3C23D70Au)), degrees));
-    put_float(rt, object + 8u, psp_mul(as_float(byte_u(rt, record + 2u)), hundred));
-    put_float(rt, object + 0xCu, as_float(byte_u(rt, record + 3u)));
-    put(rt, object + 0x1Cu, 0u);
-    put_float(rt, object + 0x14u, psp_mul(as_float(sext16(half_u(rt, record + 4u))), thousand));
-    put_float(rt, object + 0x20u, f22);
-    put_float(rt, object + 0x18u, psp_mul(as_float(sext16(half_u(rt, record + 6u))), thousand));
-    (void)call_set(rt, ctx, 0x08946734u, {object + 0x24u, 2u, object + 0x14u, object + 0x1Cu, 0u, 0u});
-    put(rt, object + 0x30u, 0u);
-    put_float(rt, object + 0x34u, as_float(a3 + a2));
-    put_float(rt, object + 0x10u, 1.0f / f22);
-    put_float(rt, object + 0x38u, as_float(byte_u(rt, record + 8u)) / hundred);
-    put_float(rt, object + 0x3Cu, as_float(byte_u(rt, record + 9u)) / hundred);
-    (void)call_set(rt, ctx, 0x08946734u, {object + 0x40u, 2u, object + 0x30u, object + 0x38u, 0u, 0u});
-    put_float(rt, object + 0x4Cu, psp_mul(as_float(byte_u(rt, record + 0xAu)), degrees) / hundred);
-    put_float(rt, object + 0x50u, psp_mul(as_float(byte_u(rt, record + 0xBu)), degrees) / hundred);
-    tail_call(ctx, 0x08946734u, {object + 0x54u, 2u, object + 0x30u, object + 0x4Cu, 0u, 0u});
-}
-
 // func_089572C4(object = a0): s0 = object[8] (a state block), s2 = object[0xC] (a table block), s3 = object[0] + 0x37C. func_0895549C(object); dot = s0[0x6CC] * s0[0x34] + s0[0x6D0] * s0[0x38] + s0[0x6D4] * s0[0x3C], x = s0[0x6C4]; s0[0x680] = s0[0x67C]; f22 = 1 - s0[0x67C]; f21 = func_08B4A430(dot, x) (float arguments f12 / f13); f20 = x * x * (s3[4] + (1 - s3[4]) * f22) * s2[0x1400], times func_08954AB8(object) when byte s2[0x52] is 8, negated when x >= 0 -> s0[0x684]. g = s3[8] + f22 * (1 - s3[8]); with f21 made positive: above 0.17435 the factor is 0, between 0.0869 and 0.17435 the linear ramp (0.17435 - f21) / 0.0869, else 1; s0[0x688 + 4i] = g * x * x * factor * s2[0x1404 + 4i] for i = 0, 1; tail jump func_089582AC(object).
 // Branches the routes do not take (checked against the asm by hand): byte s2[0x52] == 8 (the extra factor from func_08954AB8) and a negative x (the negation was applied in every compared case).
 void func_089572C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1513,7 +1485,6 @@ HOT102(0x0890673Cu, func_0890673C, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
 HOT102(0x0895871Cu, func_0895871C, Word);
-HOT102(0x0895EEF8u, func_0895EEF8, Word);
 HOT102(0x089572C4u, func_089572C4, Word);
 HOT102(0x08BDABCCu, func_08BDABCC, Word);
 HOT102(0x088D1BD0u, func_088D1BD0, Word);

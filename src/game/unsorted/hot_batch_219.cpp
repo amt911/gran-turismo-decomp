@@ -410,36 +410,6 @@ void func_0897F474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x089C121C: the same shape as 0x0897F474 over 0x089BEE4C, with the asserts at 0x08CA5EB4 / 0x08CA5E6C and the middle call
 // 0x08B855E0(first + 0x230, second) in place of 0x0897F34C(first, second). Names: none (no evidence).
 void func_089C121C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x20u), G[31]); G[19] = frame.at(8u); G[4] = G[19]; G[18] = frame.at(4u); G[16] = G[7]; call_here(rt, ctx, 0x089BEE4Cu); G[17] = word(rt, frame.at(8u)); G[4] = 0x08CA5EB4u; if (G[17] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, G[16]); G[4] = 0x08CA5E6Cu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[5] = G[16]; G[2] = word(rt, G[3] + 0xCu); G[4] = G[18]; call_here(rt, ctx, G[2]); G[4] = G[17] + 0x230u; G[5] = G[18]; call_here(rt, ctx, 0x08B855E0u); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } }
-// 0x0894D114 (a0 = the object, a1 = a second object): 0x0894D048(object, -1, 1) gives a value that 0x089466A0(second, value, 1) takes (empty
-// object: 0x089466A0(second, -1, 1)); then the object goes through 0x0895FE28(object) and a chain of plug-in initialisers runs with the registers as
-// they stand: 0x089594D8, 0x0894E678, 0x0895EEF8(0x08CF35F0, 0x08CDE700, 4, 2), 0x08958354, 0x08954898, 0x089513D8, 0x0895871C, 0x0895B454,
-// 0x089455E0, 0x08954F2C and 0x08951F24(object, 0). 0x0893BA0C(object's registers) is a tail call.
-void func_0894D114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], second = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    ctx.gpr[17] = object;
-    ctx.gpr[16] = second;
-    if (object != 0u) {
-        const u32 value = call_set(rt, ctx, 0x0894D048u, {object, 0xFFFFFFFFu, 0x1u});
-        call_set(rt, ctx, 0x089466A0u, {second, value, 0x1u});
-    } else {
-        call_set(rt, ctx, 0x089466A0u, {second, 0xFFFFFFFFu, 0x1u});
-    }
-    call_set(rt, ctx, 0x0895FE28u, {object});
-    call_set(rt, ctx, 0x089594D8u, {});
-    call_set(rt, ctx, 0x0894E678u, {});
-    call_set(rt, ctx, 0x0895EEF8u, {0x08CF35F0u, 0x08CDE700u, 0x4u, 0x2u});
-    call_set(rt, ctx, 0x08958354u, {});
-    call_set(rt, ctx, 0x08954898u, {});
-    call_set(rt, ctx, 0x089513D8u, {});
-    call_set(rt, ctx, 0x0895871Cu, {});
-    call_set(rt, ctx, 0x0895B454u, {});
-    call_set(rt, ctx, 0x089455E0u, {});
-    call_set(rt, ctx, 0x08954F2Cu, {});
-    call_set(rt, ctx, 0x08951F24u, {object, 0u});
-    tail_call(ctx, 0x0893BA0Cu, {});
-}
 // 0x089AEB0C (a2 = a mode word, a3 = a holder; v0 = 1 when the mode is not 1, else the last call's): only mode 1 does anything:
 // 0x089AB370(sp + 4) reads a handle into sp + 4, the holder's word (null: 0x08A5BB7C(0x08CA50BC)) has its virtual +0xC called with
 // (sp + 8, holder), then the handle read again (null: 0x08A5BB7C(0x08CA50C4)) has its virtual +0x188 called with (handle, sp + 8); the
@@ -524,5 +494,4 @@ HOT219(0x088249F8u, func_088249F8, Word);
 HOT219(0x08939AE8u, func_08939AE8, Word);
 // HOT219(0x0897F474u, func_0897F474, Word);  // no comparable synthetic case yet
 // HOT219(0x089C121Cu, func_089C121C, Word);  // no comparable synthetic case yet
-HOT219(0x0894D114u, func_0894D114, Word);
 HOT219(0x089AA9BCu, func_089AA9BC, Word);

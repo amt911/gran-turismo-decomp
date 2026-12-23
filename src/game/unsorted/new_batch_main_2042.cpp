@@ -114,57 +114,6 @@ void func_0887C0A8(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(last);
 }
 
-// 0x08950438 (self = a0, flag_a = a1, flag_b = a2, flag_c = a3, state = t0): reads (self + 0xC) + 0x270's mode byte,
-// runs self's time / count / two float getters, sets the state word, and picks the three byte flags from windows of
-// the time (1000 / 300 / 500 / 1000) and the floats (0.1f / 0.7f / 0.0f / the second float). Every exit answers 1:
-// the old draft returned 0 on the window-miss paths, which the gate saw as v0 1 against 0.
-void func_08950438(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag_a = ctx.gpr[5];
-    const u32 flag_b = ctx.gpr[6];
-    const u32 flag_c = ctx.gpr[7];
-    const u32 state = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-
-    const u32 block = word(rt, self + 0x0Cu) + 0x270u;
-    const CallResult timing = call_result(rt, ctx, 0x08949E8Cu, {self});
-    const u32 mode = rt.memory().load8(block + 0x10u);
-    const u32 count = call(rt, ctx, 0x0895534Cu, {self});
-    const float first = call_result(rt, ctx, 0x08955960u, {self}).f0;
-    const float second = call_result(rt, ctx, 0x0895596Cu, {self}).f0;
-    const s32 time = static_cast<s32>(timing.v0);
-
-    if (state != 0u) put(rt, state, 1u);
-
-    u32 window = (1u << 16) | 0x869Fu;
-    if (count != 0u && mode != count && call(rt, ctx, 0x08955760u, {self}) != 0u)
-        window = call(rt, ctx, 0x0895DD1Cu, {self, count});
-
-    const bool small = static_cast<s32>(count) < 2;
-    u32 threshold;
-    if (!small) {
-        threshold = call(rt, ctx, 0x0895DCB8u, {self, count});
-    } else if (count != 1u) {
-        threshold = 0xFFFE0000u | 0x7961u;
-    } else {
-        if (static_cast<s32>(window - 0x3E8u) < time && 0.2f < first) rt.memory().store8(flag_a, count);
-        if (time < static_cast<s32>(0xFFFE7579u)) rt.memory().store8(flag_b, 1u);
-        ctx.gpr[2] = 1u;
-        return;
-    }
-
-    if (static_cast<s32>(window - 0x12Cu) < time && 0.7f < first) rt.memory().store8(flag_a, 1u);
-    if (0.0f < first) {
-        if (time < static_cast<s32>(threshold)) rt.memory().store8(flag_b, 1u);
-    } else if (second == 0.0f) {
-        if (time < static_cast<s32>(threshold + 0x1F4u)) rt.memory().store8(flag_b, 1u);
-    } else {
-        if (time < static_cast<s32>(threshold + 0x3E8u)) rt.memory().store8(flag_b, 1u);
-        if (!small) rt.memory().store8(flag_c, 1u);
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08917300 (a0 = container, a1 = count): resets the container through 08BDC338 and releases the temporary it returned
 // on the frame; then fills the array at +0 with `count` 8-byte pairs — an object from alloc(0x18) built by 08916A50
 // (its answer is discarded: the original keeps the *allocation* in s0 and hands that to 08B8E380 and to the node at
@@ -260,6 +209,5 @@ void func_0897B364(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW2042(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2042::name, gt::ReturnKind::kind)
-NEW2042(0x08950438u, func_08950438, Word);
 NEW2042(0x0887C0A8u, func_0887C0A8, Word);
 NEW2042(0x0897B364u, func_0897B364, Word);

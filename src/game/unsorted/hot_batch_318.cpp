@@ -143,58 +143,6 @@ void func_089DE7D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, third + 0x8u, 0u);
     for (const u32 offset : {0x1B8u, 0x1B0u, 0x1BCu, 0x1B4u}) put(rt, self + offset, 0u);
 }
-// 0x0896ABF4 (a0 = the object, f12 / f13 = two scale floats; v0 = the last call's): 0x0896A178(object, 0) runs first, then
-// 0x0896A35C(object, sp, sp+4, sp+8, sp+0xC) fills four words. Each is scaled (f12 for the 1st and 3rd, f13 for the 2nd and
-// 4th) and written both to sp+0x2C..sp+0x20 and back to sp+0..sp+0xC, and 0x0896A9C4(object, sp+0x2C..sp+0x20) takes the copies;
-// 0x0896A4E0(object) then 0x08966B20(object, sp+0x10..sp+0x1C) fills four more words, each read as an int32, converted to float,
-// scaled by the same floats, given +0.5 and truncated to int32. Those four results are written back to sp+0x10..sp+0x1C and
-// passed to 0x089668D8(object, them).
-void func_0896ABF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x30u}, {31u, 0x34u}, {53u, 0x44u}, {52u, 0x40u}});
-    const float scale_x = ctx.fpr[12];
-    const float scale_y = ctx.fpr[13];
-    ctx.gpr[16] = object;
-    ctx.fpr[20] = scale_x;
-    ctx.fpr[21] = scale_y;
-    const u32 in_a = frame.at(0x0u), in_b = frame.at(0x4u), in_c = frame.at(0x8u), in_d = frame.at(0xCu);
-    const u32 out_a = frame.at(0x2Cu), out_b = frame.at(0x28u), out_c = frame.at(0x24u), out_d = frame.at(0x20u);
-    const u32 pick_a = frame.at(0x10u), pick_b = frame.at(0x14u), pick_c = frame.at(0x18u), pick_d = frame.at(0x1Cu);
-    call_set(rt, ctx, 0x0896A178u, {object, 0u});
-    call_set(rt, ctx, 0x0896A35Cu, {object, in_a, in_b, in_c, in_d});
-    const float x = psp_mul(float_at(rt, in_a), scale_x);
-    const float y = psp_mul(float_at(rt, in_b), scale_y);
-    const float z = psp_mul(scale_x, float_at(rt, in_c));
-    const float w = psp_mul(scale_y, float_at(rt, in_d));
-    put_float(rt, out_a, x);
-    put_float(rt, out_b, y);
-    put_float(rt, out_c, z);
-    put_float(rt, out_d, w);
-    put_float(rt, in_a, x);
-    put_float(rt, in_b, y);
-    put_float(rt, in_c, z);
-    put_float(rt, in_d, w);
-    call_set(rt, ctx, 0x0896A9C4u, {object, out_a, out_b, out_c, out_d});
-    call_set(rt, ctx, 0x0896A4E0u, {object});
-    call_set(rt, ctx, 0x08966B20u, {object, pick_a, pick_b, pick_c, pick_d});
-    const float half = std::bit_cast<float>(0x3F000000u);
-    const s32 raw_a = static_cast<s32>(bits_of(float_at(rt, pick_a)));
-    const s32 raw_b = static_cast<s32>(bits_of(float_at(rt, pick_b)));
-    const s32 raw_c = static_cast<s32>(bits_of(float_at(rt, pick_c)));
-    const s32 raw_d = static_cast<s32>(bits_of(float_at(rt, pick_d)));
-    const u32 count_a = trunc_to_word(psp_mul(scale_x, static_cast<float>(raw_a)) + half);
-    const u32 count_b = trunc_to_word(psp_mul(scale_x, static_cast<float>(raw_b)) + half);
-    const u32 count_c = trunc_to_word(psp_mul(scale_y, static_cast<float>(raw_c)) + half);
-    const u32 count_d = trunc_to_word(psp_mul(scale_y, static_cast<float>(raw_d)) + half);
-    ctx.fpr[20] = std::bit_cast<float>(count_b);
-    ctx.fpr[21] = std::bit_cast<float>(count_d);
-    put_float(rt, pick_b, std::bit_cast<float>(count_b));
-    put_float(rt, pick_d, std::bit_cast<float>(count_d));
-    put_float(rt, pick_a, std::bit_cast<float>(count_a));
-    put_float(rt, pick_c, std::bit_cast<float>(count_c));
-    call_set(rt, ctx, 0x089668D8u, {object, count_a, count_b, count_c, count_d});
-}
 // 0x0899FD68 (a0 = the object, a1 = a pointer kept for 0x089AF5E8 and 0x089AB114 / 0x08A76AAC). 0x08A36C3C fills frame +8 and the
 // object's first pointer goes to 0x08A34DA8 (a1 = 0x08CA4A14), then 0x08A5B9EC on frame +8. When the object's flags word at +0x13C
 // has bit 4, 0x0899D06C, 0x0899D0D0 and 0x0899D108 run first (f12 from +0x150 / +0x120). The flags get bit 3 cleared and bit 2 passed to
@@ -291,7 +239,6 @@ void func_08A12C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT318(0x08B062BCu, func_08B062BC, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT318(0x0889B0B0u, func_0889B0B0, Word);  // a synthetic case mismatched: to fix
 HOT318(0x089DE7D4u, func_089DE7D4, Word);
-HOT318(0x0896ABF4u, func_0896ABF4, Word);
 // HOT318(0x0899FD68u, func_0899FD68, Word);  // no comparable synthetic case yet
 // HOT318(0x08866B40u, func_08866B40, Word);  // no comparable synthetic case yet
 // HOT318(0x08869514u, func_08869514, Word);  // no comparable synthetic case yet

@@ -79,37 +79,6 @@ void func_089584F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = bump + (damper - psp_mul(spring, float_at(rt, block + 0x14u)));
 }
 
-// Three parameters of entry a1 of the byte tables at a0 + 0x1C8..0x1E4 (a car's settings): *a3 = 5 * byte +0x1C8
-// thousandths (10 when 0), times the percentage byte +0x1E4 when it is neither 0 nor 100; *t0 = that * byte +0x1CC * 0.05,
-// less half the signed byte +0x1E2 in units of 0.0254 when it is not 0 (bounded so the sum keeps 0.0254, and the result
-// at least 0.0127); *a2, returned, = byte +0x1CA * 0.0254 * 0.05 plus *t0 before that adjustment.
-void func_089514A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t entry = ctx.gpr[5] + ctx.gpr[4];
-    const std::uint32_t total_out = ctx.gpr[6], base_out = ctx.gpr[7], part_out = ctx.gpr[8];
-    const float inch = std::bit_cast<float>(0x3CD013A9u), twentieth = std::bit_cast<float>(0x3D4CCCCDu);
-    const std::uint32_t steps = rt.memory().load8(entry + 0x1C8u) * 5u;
-    const float units = steps == 0u ? 10.0f : static_cast<float>(static_cast<std::int32_t>(steps));
-    const float base = psp_mul(units, std::bit_cast<float>(0x3A83126Fu));
-    put_float(rt, base_out, base);
-    const float width = static_cast<float>(rt.memory().load8(entry + 0x1CCu));
-    const float extra = psp_mul(psp_mul(static_cast<float>(rt.memory().load8(entry + 0x1CAu)), inch), twentieth);
-    const float part = psp_mul(psp_mul(base, width), twentieth);
-    put_float(rt, part_out, part);
-    put_float(rt, total_out, extra + part);
-    const auto shift = static_cast<std::int8_t>(rt.memory().load8(entry + 0x1E2u));
-    if (shift != 0) {
-        float half = psp_mul(psp_mul(static_cast<float>(shift), inch), 0.5f);
-        if (extra + half < inch) half = inch - extra;
-        const float floor = std::bit_cast<float>(0x3C5013A9u);
-        const float adjusted = float_at(rt, part_out) - half;
-        put_float(rt, part_out, adjusted < floor ? floor : adjusted);
-    }
-    const std::uint32_t percent = rt.memory().load8(entry + 0x1E4u);
-    if (percent != 0u && percent != 100u)
-        put_float(rt, base_out, psp_mul(float_at(rt, base_out), static_cast<float>(static_cast<std::int32_t>(percent)) / 100.0f));
-    ctx.fpr[0] = float_at(rt, total_out);
-}
-
 // Fills the 16-bit table at a2 (entries 1..n, n = byte +0x155) from a car's settings at a0: wheel data from
 // func_089515C4(self, &b0, &b1, &b2, &b3, &w0, &w1) and func_089514A4(self, b2, &radius, &x, &y) (a3 non-zero first
 // clears byte +0x156). A gear table row (0x08CDE070 + 6 * row, row 0 below 5 gears, n - 5 below 8, else 2) gives three
@@ -161,88 +130,6 @@ void func_089494D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::int32_t average = (sum < 0 ? sum + 3 : sum) >> 2;
     rt.memory().store16(out, static_cast<std::uint16_t>(average));
     ctx.gpr[2] = static_cast<std::uint32_t>(average);
-}
-
-// Classifies a car's drivetrain from bytes +0x128 / +0x129 into *a1 (returned), *a2, *a3 and *t0, with two factors:
-// *t1 (percent byte +0x12A, adjusted per class) and *t2 (g, 9.8 times ten times byte +0x12B, or a default). Class 2
-// splits by +0x129; its case 5 calls func_089475F0 with a0 still holding that case's address (the jr's target
-// register), as the original does.
-void func_089515C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t kind = ctx.gpr[5], flag = ctx.gpr[6], driven = ctx.gpr[7], mode = ctx.gpr[8];
-    const std::uint32_t factor = ctx.gpr[9], weight = ctx.gpr[10];
-    const float g = std::bit_cast<float>(0x411CCCCDu);
-    auto& memory = rt.memory();
-    const auto set8 = [&](std::uint32_t at, std::uint32_t v) { memory.store8(at, static_cast<std::uint8_t>(v)); };
-    const auto weight_from = [&](std::uint32_t fallback) {
-        std::uint32_t value = memory.load8(self + 0x12Bu);
-        if (value == 0u) value = fallback;
-        put_float(rt, weight, psp_mul(static_cast<float>(static_cast<std::int32_t>(value * 10u)), g));
-    };
-    set8(kind, 1u);
-    set8(flag, 0u);
-    set8(driven, 0u);
-    set8(mode, 0u);
-    put(rt, factor, 0u);
-    put(rt, weight, 0u);
-    ctx.gpr[5] = self;
-    const std::uint32_t outer = memory.load8(self + 0x128u);
-    if (outer == 1u) {
-        set8(kind, 1u);
-        set8(driven, 0u);
-    } else if (outer == 2u) {
-        put_float(rt, factor, psp_mul(static_cast<float>(memory.load8(self + 0x12Au)), std::bit_cast<float>(0x3C23D70Au)));
-        set8(driven, 1u);
-        switch (memory.load8(self + 0x129u)) {
-        case 0u: set8(kind, 2u); set8(driven, 0u); set8(mode, 2u); break;
-        case 2u:
-            set8(kind, 4u);
-            set8(mode, 1u);
-            if (!(memory.load8(self + 0x12Au) < 0x32u)) put_float(rt, factor, 1.0f);
-            weight_from(8u);
-            break;
-        case 3u: {
-            set8(kind, 5u);
-            set8(mode, 2u);
-            put_float(rt, factor, psp_mul(float_at(rt, factor), std::bit_cast<float>(0x3EB851EBu)));
-            const std::uint32_t six = memory.load8(self + 0x158u) == 6u ? 1u : 0u;
-            set8(flag, six);
-            const float share = static_cast<float>(memory.load8(0x08CDE0E4u + six)) / 100.0f;
-            const float mass = psp_mul(static_cast<float>(static_cast<std::int32_t>(memory.load8(0x08CDE0E0u + six) * 10u)), g);
-            put_float(rt, factor, psp_mul(share, float_at(rt, factor)));
-            put_float(rt, weight, mass);
-            break;
-        }
-        case 4u: {
-            set8(kind, 6u);
-            set8(mode, 1u);
-            const float angle = float_at(rt, factor);
-            if (!(angle == 0.0f))
-                put_float(rt, factor, 1.0f / psp_mul(psp_mul(angle, 100.0f), std::bit_cast<float>(0x3C8EFA35u)));
-            weight_from(15u);
-            break;
-        }
-        case 5u:
-            set8(kind, 7u);
-            set8(mode, 2u);
-            call_set(rt, ctx, 0x089475F0u, {0x08951808u, self});
-            break;
-        case 6u: set8(kind, 9u); set8(driven, 0u); set8(mode, 1u); break;
-        case 7u: set8(kind, 8u); set8(mode, 2u); break;
-        case 8u:
-            set8(kind, 10u);
-            set8(mode, 2u);
-            put_float(rt, weight, psp_mul(static_cast<float>(memory.load8(self + 0x12Bu)), g));
-            break;
-        case 9u: set8(kind, 11u); set8(driven, 0u); set8(mode, 1u); weight_from(15u); break;
-        default: set8(kind, 3u); set8(mode, 2u); break;  // 1 and 10+
-        }
-    } else if (outer < 5u) {  // 0, 3, 4
-        set8(kind, 0u);
-        set8(driven, 1u);
-    }
-    ctx.gpr[2] = memory.load8(kind);
 }
 
 // The state byte +0x778 of the object *(a0 + 8) (rows of 28 bytes at 0x08CF334C, set up by func_08954AEC) steps by its
@@ -425,8 +312,6 @@ void func_08AAB0B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT136(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_136::name, gt::ReturnKind::kind)
 HOT136(0x089584F4u, func_089584F4, Float);
-HOT136(0x089514A4u, func_089514A4, Float);
 HOT136(0x089494D4u, func_089494D4, Word);
-HOT136(0x089515C4u, func_089515C4, Word);
 HOT136(0x08954B78u, func_08954B78, Void);
 HOT136(0x08AAB0B4u, func_08AAB0B4, Word);

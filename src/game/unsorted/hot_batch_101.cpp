@@ -220,20 +220,6 @@ void func_0888AB4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put8(rt, object + 0x1C34u, 0u);
 }
 
-// func_0896A4E0(object = a0): when func_08966174(object) is not zero: func_0896A35C(object, 0, 0, sp + 0, sp + 4) and func_08966E24(object, sp + 0, sp + 4) follow. v0 is the last call's (the first call's when it answered zero).
-void func_0896A4E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t found = call_set(rt, ctx, 0x08966174u, {object});
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = frame.at(0u);
-    ctx.gpr[8] = frame.at(4u);  // the delay slot of the beqz: both paths
-    if (found == 0u) return;
-    (void)call_set(rt, ctx, 0x0896A35Cu, {object, 0u, 0u, frame.at(0u), frame.at(4u)});
-    (void)call_set(rt, ctx, 0x08966E24u, {object, frame.at(0u), frame.at(4u)});
-}
-
 // func_089311EC(a0, a1, sink = a2, tail = a3): func_08930A28(a0, a1, sp + 0); when it answers zero v0 = 0. Otherwise a0 = func_089363FC()[0x1F0] and the word at sp + 0 go to func_08937D90, whose answer is handed on as func_08B7C830(sink, answer, tail); v0 is that call's.
 // Branches the routes do not take (checked against the asm by hand): func_08930A28 answering zero (v0 = 0).
 void func_089311EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -943,7 +929,6 @@ HOT101(0x08A8798Cu, func_08A8798C, Word);
 HOT101(0x088D4824u, func_088D4824, Word);
 // HOT101(0x0892C034u, func_0892C034, Word);  // HOT101: writes memory but no compared case changed it (8 cases: every block pointer was already zero)
 HOT101(0x0888AB4Cu, func_0888AB4C, Word);
-HOT101(0x0896A4E0u, func_0896A4E0, Word);
 HOT101(0x089311ECu, func_089311EC, Word);
 HOT101(0x08930458u, func_08930458, Word);
 HOT101(0x08930290u, func_08930290, Word);

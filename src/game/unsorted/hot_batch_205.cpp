@@ -735,50 +735,6 @@ void func_08958DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_args(rt, ctx, word(rt, word(rt, object) + 8u), {object, arg});
     }
 }
-// Two stages on the pair in the frame: 0x0896A35C fills the pair from a0 (args 0, the pair, 0); 0x08965D34 gives the answer from the
-// pair's first float (copied to the scratch slot); then the pair's second float takes the scratch's value and 0x0896A9C4 runs.
-// Answers 0x08965D34's v0. Both float inputs (f12, f13) are passed through unchanged.
-void func_0896B5C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float fa = ctx.fpr[12];
-    const float fb = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 scratch = frame.at(0u);
-    const u32 pair = frame.at(4u);
-    ctx.gpr[8] = 0u;
-    call_args(rt, ctx, 0x0896A35Cu, {self, 0u, pair, 0u});
-    ctx.fpr[12] = fa;
-    ctx.fpr[13] = fb;
-    put_float(rt, scratch, float_at(rt, pair));
-    const u32 answer = call_args(rt, ctx, 0x08965D34u, {scratch, 0u, pair, 0u});
-    ctx.fpr[12] = fa;
-    ctx.fpr[13] = fb;
-    put_float(rt, pair, float_at(rt, scratch));
-    call_args(rt, ctx, 0x0896A9C4u, {self, 0u, pair, 0u});
-    ctx.gpr[2] = answer;
-}
-// The same two stages as 0896B5C0 with the pair as a1 (a2 = 0): 0x0896A35C fills the pair from a0, 0x08965D34 gives the answer from the
-// scratch copy of the pair's first float, then the pair's second float takes it and 0x0896A9C4 runs (a2 = 0 again). Answers the v0 of
-// 0x08965D34. Both float inputs (f12, f13) are passed through unchanged.
-void func_0896B660(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float fa = ctx.fpr[12];
-    const float fb = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 scratch = frame.at(0u);
-    const u32 pair = frame.at(4u);
-    ctx.gpr[8] = 0u;
-    call_args(rt, ctx, 0x0896A35Cu, {self, pair, 0u, 0u});
-    ctx.fpr[12] = fa;
-    ctx.fpr[13] = fb;
-    put_float(rt, scratch, float_at(rt, pair));
-    const u32 answer = call_args(rt, ctx, 0x08965D34u, {scratch, pair, 0u, 0u});
-    ctx.fpr[12] = fa;
-    ctx.fpr[13] = fb;
-    put_float(rt, pair, float_at(rt, scratch));
-    call_args(rt, ctx, 0x0896A9C4u, {self, pair, 0u, 0u});
-    ctx.gpr[2] = answer;
-}
 // Initialises the object at a0: its vtable 0x08CB92F8 at +0 and 0x08CB9530 at +0x38 (the sub-object link), then the calls 0x08965B78 on
 // its +0x80 member and 0x08968F98 on its +0xD0 member. When the table at +0xCC is not the static one (0x08D74FD0), 0x08B60804 measures it,
 // and a non-positive answer reports through 0x08B8542C. Finally 0x08A5B9EC on +0xA0 and 0x089B8884 on +0x84 run, and 0x089BBAC8 on the object.
@@ -1334,8 +1290,6 @@ HOT205(0x08910C84u, func_08910C84, Word);
 // HOT205(0x08928880u, func_08928880, Word);  // no comparable synthetic case yet
 HOT205(0x0893A61Cu, func_0893A61C, Word);
 HOT205(0x08958DF8u, func_08958DF8, Word);
-HOT205(0x0896B5C0u, func_0896B5C0, Word);
-HOT205(0x0896B660u, func_0896B660, Word);
 HOT205(0x0896BB6Cu, func_0896BB6C, Word);
 HOT205(0x08979820u, func_08979820, Word);
 HOT205(0x0899D174u, func_0899D174, Word);

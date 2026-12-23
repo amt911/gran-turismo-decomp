@@ -341,14 +341,6 @@ void measure_gap(Runtime &rt, AllegrexContext &ctx, u32 out, u32 arg_a1, u32 arg
     ctx.gpr[2] = out;
 }
 
-void func_08902C00(Runtime &rt, AllegrexContext &ctx) {
-    measure_gap(rt, ctx, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]);
-}
-
-void func_08905000(Runtime &rt, AllegrexContext &ctx) {
-    measure_gap(rt, ctx, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]);
-}
-
 // 0x08B7E014 (a0 = an errno word to set, a1 = text, a2 = an end pointer or null, a3 = base): the 64-bit text-to-number
 // parser: it skips the class-8 (space) characters, takes a sign, resolves base 0 / 16 from a "0x" prefix, accumulates the
 // digits the class table at 0x08C96BD9 accepts, and clamps on overflow (errno = 0x22, the extreme pair). v0:v1 = the value.
@@ -450,6 +442,4 @@ void func_08977B14(Runtime &rt, AllegrexContext &ctx) {
 #define NEW26(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_26::name, gt::ReturnKind::kind)
 NEW26(0x088E5454u, func_088E5454, Word);
 NEW26(0x08876850u, func_08876850, Word);
-NEW26(0x08902C00u, func_08902C00, Word);
-NEW26(0x08905000u, func_08905000, Word);
 NEW26(0x08977B14u, func_08977B14, Void);

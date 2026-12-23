@@ -1311,51 +1311,6 @@ void func_08956B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 2u;  // the addiu v0, zero, 2 of the loop test
 }
 
-// func_0896A9C4(obj, p0, p1, p2, p3): four optional float pointers set four properties of obj, by the mode m = func_08965BD4(obj) (nothing for a mode other than 1, 2 or 3). Mode 2 hands the floats themselves: func_08965BE8(obj; f12 = *p0), func_08965C14(obj; *p1), func_08965C40(obj; *p2), func_08965C90(obj; *p3), each for a non-null pointer. Mode 1 (when func_08965CE0(obj) answers a record r) asks func_0896A35C(r, 0, 0, sp + 4, sp) for the pair {sp[0], sp[4]} and hands the ratios
-// *p0 / sp[4] (0.0f when sp[4] is not positive) to func_08965BE8, *p1 / sp[0] (0.0f otherwise) to func_08965C14, *p2 / sp[4] (1.0f otherwise) to func_08965C40 and *p3 / sp[0] (1.0f otherwise) to func_08965C90. Mode 3 zeroes sp[0], sp[4], lets func_08969B98(r, sp, sp + 4, 0, 0) fill them when r exists and hands *p0 + sp[0] to func_08965BE8, *p1 + sp[4] to func_08965C14, *p2 to func_08965C40 and *p3 to func_08965C90.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `} else if (mode == 3u) {`; `if (record != 0u) (void)call_set(rt, ctx, 0x08969B98u, {record, frame.at(0u), frame.at(4u), 0u, 0u});`; `if (p0 != 0u) deliver(0x08965BE8u, float_at(rt, p0) + float_at(rt, frame.at(0u)));`; `if (p1 != 0u) deliver(0x08965C14u, float_at(rt, p1) + float_at(rt, frame.at(4u)));`; `if (p2 != 0u) deliver(0x08965C40u, float_at(rt, p2));`; `if (p3 != 0u) deliver(0x08965C90u, float_at(rt, p3));`; `} else if (mode == 1u) {`; `if (record == 0u) return;`; `deliver(0x08965BE8u, 0.0f < divisor ? float_at(rt, p0) / divisor : 0.0f);`; `deliver(0x08965C14u, 0.0f < divisor ? float_at(rt, p1) / divisor : 0.0f);`; `if (p2 != 0u) {`; `deliver(0x08965C40u, 0.0f < divisor ? float_at(rt, p2) / divisor : 1.0f);`; `if (p3 != 0u) {`; `deliver(0x08965C90u, 0.0f < divisor ? float_at(rt, p3) / divisor : 1.0f);`
-void func_0896A9C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t obj = ctx.gpr[4], p0 = ctx.gpr[5], p1 = ctx.gpr[6], p2 = ctx.gpr[7], p3 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t mode = call_set(rt, ctx, 0x08965BD4u, {obj});
-    const auto deliver = [&](std::uint32_t target, float value) { (void)call_setf(rt, ctx, target, {obj}, {value}); };
-    if (mode == 2u) {
-        if (p0 != 0u) deliver(0x08965BE8u, float_at(rt, p0));
-        if (p1 != 0u) deliver(0x08965C14u, float_at(rt, p1));
-        if (p2 != 0u) deliver(0x08965C40u, float_at(rt, p2));
-        if (p3 != 0u) deliver(0x08965C90u, float_at(rt, p3));
-    } else if (mode == 3u) {
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        const std::uint32_t record = call_set(rt, ctx, 0x08965CE0u, {obj});
-        if (record != 0u) (void)call_set(rt, ctx, 0x08969B98u, {record, frame.at(0u), frame.at(4u), 0u, 0u});
-        if (p0 != 0u) deliver(0x08965BE8u, float_at(rt, p0) + float_at(rt, frame.at(0u)));
-        if (p1 != 0u) deliver(0x08965C14u, float_at(rt, p1) + float_at(rt, frame.at(4u)));
-        if (p2 != 0u) deliver(0x08965C40u, float_at(rt, p2));
-        if (p3 != 0u) deliver(0x08965C90u, float_at(rt, p3));
-    } else if (mode == 1u) {
-        const std::uint32_t record = call_set(rt, ctx, 0x08965CE0u, {obj});
-        if (record == 0u) return;
-        (void)call_set(rt, ctx, 0x0896A35Cu, {record, 0u, 0u, frame.at(4u), frame.at(0u)});
-        if (p0 != 0u) {
-            const float divisor = float_at(rt, frame.at(4u));
-            deliver(0x08965BE8u, 0.0f < divisor ? float_at(rt, p0) / divisor : 0.0f);
-        }
-        if (p1 != 0u) {
-            const float divisor = float_at(rt, frame.at(0u));
-            deliver(0x08965C14u, 0.0f < divisor ? float_at(rt, p1) / divisor : 0.0f);
-        }
-        if (p2 != 0u) {
-            const float divisor = float_at(rt, frame.at(4u));
-            deliver(0x08965C40u, 0.0f < divisor ? float_at(rt, p2) / divisor : 1.0f);
-        }
-        if (p3 != 0u) {
-            const float divisor = float_at(rt, frame.at(0u));
-            deliver(0x08965C90u, 0.0f < divisor ? float_at(rt, p3) / divisor : 1.0f);
-        }
-    }
-}
-
 // func_089AA708(self, f12 = dt): func_089A8920(self) runs; nothing more happens (v0 = the last value the asm loaded) when self[0xC0] is zero, the bytes self[0xFC] or self[0xFD] are zero, self[0x6D] is set or self[0xFA] is zero. Otherwise under the lock D_08CF4A2C (0x08CF4A2C, func_08B344E0, released by the tail call func_08B3457C): d1 = |self[0xE4] - self[0x7C]|, d2 = |self[0xE8] - self[0x88]|, step = dt * 60.0f * 0x3E666667.
 // d1 < 1.0f snaps self[0x7C] = self[0xE4] (self[0x74] = self[0x78] = 0), otherwise self[0x7C] = func_089A94EC(self[0xE4], self[0x7C], 8.0f, step) (and the same two zeros); d2 likewise with self[0x88] / self[0xE8] (self[0x80] = self[0x84] = 0). With both below 1.0f: e = |self[0xEC] - self[0x94]| < 1.0f snaps self[0x94] = self[0xEC] (self[0x90] = self[0x8C] = 0, self[0xFA] = 0), otherwise func_08B29034(self + 0x8C; f12 = self[0xEC], f13 = step) runs; then self[0xFB] = 1.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (ctx.gpr[2] == 0u) return;`; `if (ctx.gpr[2] != 0u) return;`; `if (d1 < one) {`; `if (d2 < one) {`; `if (d1 < one && d2 < one) {`; `if (std::fabs(target_z - float_at(rt, third + 8u)) < one) {`
@@ -2113,7 +2068,6 @@ HOT96(0x08954898u, func_08954898, Word);
 HOT96(0x08956B20u, func_08956B20, Word);
 // HOT96(0x0895B8C4u, func_0895B8C4, Word);  // HOT96: 3000 dense race cases (12,092 calls) and 83 fast-gate cases, none changed memory
 // HOT96(0x0895C140u, func_0895C140, Word);  // HOT96: 3000 dense race cases (12,088 calls) and 83 fast-gate cases, none changed memory
-HOT96(0x0896A9C4u, func_0896A9C4, Void);
 HOT96(0x089AA708u, func_089AA708, Word);
 HOT96(0x089AAD34u, func_089AAD34, Void);
 HOT96(0x089ACCA0u, func_089ACCA0, Void);

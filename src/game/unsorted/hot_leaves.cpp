@@ -20813,31 +20813,6 @@ void func_088E8778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// func_0895B668(this, float *a, float *b, int *c, int *d) -> whether the car's slip state is reportable: with
-// the world ready (func_0895B59C, kWorldFlag), a car not in mode 2 nor flagged, not at full grip (+0x564) and
-// with a slip record (+0x778): its +0xC / +0x10 and the world's +0x24 / +0x28.
-void func_0895B668(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t a = ctx.gpr[5], b = ctx.gpr[6], c = ctx.gpr[7], d = ctx.gpr[8];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[2] = call_guest(rt, ctx, kWorldReady, {self});
-    }
-    std::uint32_t result = 0u;
-    if (ctx.gpr[2] != 0u && word(rt, kWorldFlag) != 0u) {
-        const std::uint32_t state = word(rt, self + 0x8u);
-        if (static_cast<std::int8_t>(rt.memory().load8(state + 3u)) != 2 && rt.memory().load8(state + 14u) == 0u &&
-            !(float_at(rt, state + 1380u) == 1.0f) && word(rt, state + 1912u) != 0u) {
-            rt.memory().store32(a, word(rt, state + 1912u + 12u));
-            rt.memory().store32(b, word(rt, state + 1912u + 16u));
-            rt.memory().store32(c, word(rt, kWorldFlag + 36u));
-            rt.memory().store32(d, word(rt, kWorldFlag + 40u));
-            result = 1u;
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // func_089B530C(this, x) -> 1 unless this is gated (+0x60 bit 18): then each child (+0x84, next +0x54) is
 // asked (virtual +0x1AC(x), virtual +0x1B8 when it agrees); when all agreed and the retry count (+0x9C, of
 // +0x94) has room, func_089B527C(this) and 0; 0 when one refused, 1 when out of retries.
@@ -21530,7 +21505,6 @@ GT_DECOMP(0x088ABCA8u, gt::game::func_088ABCA8, gt::ReturnKind::Void);
 GT_DECOMP(0x088AB6C4u, gt::game::func_088AB6C4, gt::ReturnKind::Void);
 GT_DECOMP(0x089C4738u, gt::game::func_089C4738, gt::ReturnKind::Void);
 GT_DECOMP(0x088E8778u, gt::game::func_088E8778, gt::ReturnKind::Word);
-GT_DECOMP(0x0895B668u, gt::game::func_0895B668, gt::ReturnKind::Word);
 GT_DECOMP(0x089B530Cu, gt::game::func_089B530C, gt::ReturnKind::Word);
 // func_08AEC61C reaches kernel imports the isolated run can't replay (not comparable in all 55 cases),
 // so the gate can't check it.
@@ -27669,37 +27643,6 @@ void func_089A0E24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_0896A35C(node, float *x, float *y, float *sx, float *sy): the node's placement (+0x70..+0x7C) by its
-// anchoring (func_08965BD4): 2 as is, 3 offset by the parent's position (func_08969B98), 1 scaled by the
-// parent's scale (recursively).
-void func_0896A35C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t node = ctx.gpr[4];
-    const std::uint32_t outs[4] = {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]};
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t mode = call_guest(rt, ctx, 0x08965BD4u, {node});
-    const auto put = [&](unsigned i, float value) {
-        if (outs[i] != 0u) store_float(rt, outs[i], value);
-    };
-    const auto own = [&](unsigned i) { return float_at(rt, node + 112u + i * 4u); };
-    if (mode == 2u) {
-        for (unsigned i = 0u; i < 4u; ++i) put(i, own(i));
-    } else if (mode == 3u) {
-        rt.memory().store32(frame.at(0u), 0u);
-        rt.memory().store32(frame.at(4u), 0u);
-        if (const std::uint32_t parent = call_guest(rt, ctx, 0x08965BE0u, {node}); parent != 0u)
-            (void)call_guest(rt, ctx, 0x08969B98u, {parent, frame.at(0u), frame.at(4u), 0u, 0u});
-        put(0u, own(0u) - float_at(rt, frame.at(0u)));
-        put(1u, own(1u) - float_at(rt, frame.at(4u)));
-        put(2u, own(2u));
-        put(3u, own(3u));
-    } else if (mode == 1u) {
-        const std::uint32_t parent = call_guest(rt, ctx, 0x08965BE0u, {node});
-        if (parent == 0u) return;
-        (void)call_guest(rt, ctx, 0x0896A35Cu, {parent, 0u, 0u, frame.at(4u), frame.at(0u)});
-        for (unsigned i = 0u; i < 4u; ++i) put(i, psp_mul(own(i), float_at(rt, frame.at((i & 1u) == 0u ? 4u : 0u))));
-    }
-}
-
 // func_08B215B8(packet, short id, const u16 *a, const u8 *b, const u16 *c): builds a packet — after the
 // header (size, id), three length-prefixed fields: a (u16 count of halves), b (bit count at +0x4, padded to
 // even) and c (u16 byte length, padded to even); missing fields get their empty forms.
@@ -28188,7 +28131,6 @@ GT_DECOMP(0x08A07B70u, gt::game::func_08A07B70, gt::ReturnKind::Void);
 GT_DECOMP(0x08A07CE0u, gt::game::func_08A07CE0, gt::ReturnKind::Void);
 GT_DECOMP(0x088A42BCu, gt::game::func_088A42BC, gt::ReturnKind::Void);
 GT_DECOMP(0x089A0E24u, gt::game::func_089A0E24, gt::ReturnKind::Void);
-GT_DECOMP(0x0896A35Cu, gt::game::func_0896A35C, gt::ReturnKind::Void);
 GT_DECOMP(0x08B215B8u, gt::game::func_08B215B8, gt::ReturnKind::Void);
 GT_DECOMP(0x089567C0u, gt::game::func_089567C0, gt::ReturnKind::Void);
 GT_DECOMP(0x0895EC4Cu, gt::game::func_0895EC4C, gt::ReturnKind::Void);
@@ -31832,35 +31774,6 @@ void func_088975D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out + 192u;  // the original's copy code leaves the end of the 192-byte record in v0
 }
 
-// func_0894D2E0(world, i, a, b, const setup *source, const float *tint, const byte *colour) -> whether car i
-// was loaded: it is bound (func_089555B4), its setup copied (1680 bytes) and completed (func_08957478 with
-// func_0894D048 and the colour index, 255 without one), then func_089408D0 builds it with the tint (16
-// bytes, func_0894BF50 by default).
-void func_0894D2E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t world = ctx.gpr[4];
-    const std::uint32_t i = ctx.gpr[5];
-    const std::uint32_t a = ctx.gpr[6], b = ctx.gpr[7];
-    const std::uint32_t source = ctx.gpr[8], tint = ctx.gpr[9], colour = ctx.gpr[10];
-    ctx.gpr[2] = 0u;
-    if (!(static_cast<std::int32_t>(i) < static_cast<std::int32_t>(word(rt, world + 8u)))) return;
-    GuestFrame frame(ctx, 0x6D0u);
-    const std::uint32_t slot = call_guest(rt, ctx, 0x0894CF40u, {world, i});
-    if (word(rt, slot + 4u) == 0u) return;
-    rt.memory().store32(slot + 8u, 0u);
-    const std::uint32_t index = colour != 0u ? rt.memory().load8(colour + 1u) : 255u;
-    const std::uint32_t kind = call_guest(rt, ctx, 0x0894D2C0u, {a});
-    const std::uint32_t car = call_guest(rt, ctx, 0x0894CFF8u, {world, i});
-    (void)call_guest(rt, ctx, 0x089555B4u, {car, world, i});
-    const std::uint32_t setup = frame.at(16u);
-    for (std::uint32_t k = 0u; k < 1680u; k += 4u) rt.memory().store32(setup + k, word(rt, source + k));
-    (void)call_guest(rt, ctx, 0x08957478u, {setup, index, call_guest(rt, ctx, 0x0894D048u, {world}), 0x08CA22B4u});
-    (void)call_guest(rt, ctx, 0x0894BF50u, {frame.at(0u)});
-    if (tint != 0u)
-        for (std::uint32_t k = 0u; k < 16u; ++k) rt.memory().store8(frame.at(k), rt.memory().load8(tint + k));
-    (void)call_guest(rt, ctx, 0x089408D0u, {car, setup, kind, b, i, frame.at(0u), 0u, index});
-    ctx.gpr[2] = 1u;
-}
-
 // func_0893B2F8(this, float *grip) -> the slip factor of the car (+0x8): func_08947918 or func_0893EB68 when
 // func_08948170 / func_0893EB40 (setup +0xC +0x270) claim it; without the setup flag +0x146D or the car's
 // +0x5F9, 0 with grip 1; else the clamped |+0x5F4| over the gear's (+0x5F8) ratio blends the table at
@@ -32284,7 +32197,6 @@ GT_DECOMP(0x08993CACu, gt::game::func_08993CAC, gt::ReturnKind::Void);
 GT_DECOMP(0x08999B74u, gt::game::func_08999B74, gt::ReturnKind::Void);
 GT_DECOMP(0x08897F60u, gt::game::func_08897F60, gt::ReturnKind::Word);
 GT_DECOMP(0x088975D0u, gt::game::func_088975D0, gt::ReturnKind::Word);
-GT_DECOMP(0x0894D2E0u, gt::game::func_0894D2E0, gt::ReturnKind::Word);
 GT_DECOMP(0x0893B2F8u, gt::game::func_0893B2F8, gt::ReturnKind::Float);
 GT_DECOMP(0x08983B2Cu, gt::game::func_08983B2C, gt::ReturnKind::Void);
 GT_DECOMP(0x089D87E0u, gt::game::func_089D87E0, gt::ReturnKind::Void);

@@ -74,51 +74,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08941784 (a0, a1, a2 = three float outputs; f12 = c, f13 = a, f14 = d, f15 = b): the outputs are zeroed (a2, a1, a0 in that order),
-// then when a, b, c and d are non-zero, d > c, b > a, A = a*d - b*c > 0 and N = d*a*a - c*b*b <= 0, it writes
-// a2 = H(q), a0 = -(p*p)/q and a1 = -H(q) * H(p*p/q), where p = N/(2A), q = a*b*(b-a)/A, and H is the float helper 0x08B49D7C (f12 in, f0 out).
-void func_08941784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
-    put(rt, frame.at(0xCu), ctx.gpr[31]);
-    const u32 out0 = ctx.gpr[4];
-    const u32 out1 = ctx.gpr[5];
-    const u32 out2 = ctx.gpr[6];
-    ctx.gpr[17] = out0;
-    ctx.gpr[18] = out1;
-    ctx.gpr[16] = out2;
-    ctx.fpr[2] = 0.0f;
-    put_float(rt, out2, 0.0f);
-    put_float(rt, out1, 0.0f);
-    put_float(rt, out0, 0.0f);
-    const float c = ctx.fpr[12];
-    const float a = ctx.fpr[13];
-    const float d = ctx.fpr[14];
-    const float b = ctx.fpr[15];
-    do {
-        if (a == 0.0f || b == 0.0f || c == 0.0f || d == 0.0f) break;
-        if (d <= c) break;
-        if (b <= a) break;
-        const float determinant = a * d - b * c;
-        if (determinant <= 0.0f) break;
-        const float numerator = d * (a * a) - c * (b * b);
-        if (0.0f < numerator) break;
-        const float twice = determinant + determinant;
-        const float p = numerator / twice;
-        const float q = (a * b) * (b - a) / determinant;
-        const float p2 = p * p;
-        ctx.fpr[12] = q;
-        ctx.fpr[21] = -p2;
-        call_here(rt, ctx, 0x08B49D7Cu);
-        const float h_q = ctx.fpr[0];
-        put_float(rt, out2, h_q);
-        const float first_out = (-p2) / q;
-        put_float(rt, out0, first_out);
-        ctx.fpr[12] = -first_out;
-        call_here(rt, ctx, 0x08B49D7Cu);
-        put_float(rt, out1, (-h_q) * ctx.fpr[0]);
-    } while (false);
-}
 void func_089C8680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x30u), G[20]); put(rt, frame.at(0x28u), G[18]); put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x34u), G[31]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x20u), G[16]); G[20] = G[6]; put(rt, frame.at(0x10u), G[5]); G[5] = frame.at(0x10u); G[16] = word(rt, G[4] + 0x2Cu); G[18] = G[16] + 0x18u; G[4] = G[18]; call_here(rt, ctx, 0x08C009CCu); G[16] += 0x1Cu; G[17] = G[2]; bool insert = G[16] == G[2]; G[4] = G[2]; if (!insert) { G[6] = word(rt, frame.at(0x10u)); G[2] = word(rt, G[2] + 0x10u); G[2] = G[6] < G[2] ? 1u : 0u; insert = G[2] != 0u; G[5] = G[20]; } else G[6] = word(rt, frame.at(0x10u)); if (insert) { G[2] = 0x08D70000u; G[19] = 0x08D74FD0u; G[3] = G[19] + 0xCu; G[4] = frame.at(0xCu); G[5] = frame.at(4u); put(rt, frame.at(4u), G[3]); put(rt, frame.at(8u), G[6]); call_here(rt, ctx, 0x08B88F44u); G[4] = G[18]; G[5] = G[17]; G[6] = frame.at(8u); call_here(rt, ctx, 0x08C0154Cu); G[4] = word(rt, frame.at(0xCu)); G[16] = G[4] - 0xCu; G[17] = G[2]; if (G[16] != G[19]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(1u); call_here(rt, ctx, 0x08B8542Cu); } } G[2] = word(rt, frame.at(4u)); G[16] = G[2] - 0xCu; G[4] = G[17]; if (G[19] != G[16]) { G[4] = G[2] - 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08B8542Cu); } } G[4] = G[17]; G[5] = G[20]; } G[4] += 0x14u; call_here(rt, ctx, 0x08B855E0u); G[20] = word(rt, frame.at(0x30u)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); G[19] = word(rt, frame.at(0x2Cu)); G[16] = word(rt, frame.at(0x20u)); }  } }
 #undef G
 #undef load8
@@ -130,5 +85,4 @@ void func_089C8680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT287(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_287::name, gt::ReturnKind::kind)
-HOT287(0x08941784u, func_08941784, Word);
 // HOT287(0x089C8680u, func_089C8680, Word);  // no comparable synthetic case yet

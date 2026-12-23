@@ -120,23 +120,6 @@ void func_08B339FC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C7B110u, {});
 }
 
-// 0x089557FC (a0 = object): 0x089557AC(a0) gates the signed half at +0x74C of the object's word +8; 0 when false.
-void func_089557FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 value;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        const u32 inner = word(rt, self + 8u);  // loaded in the call's delay slot, before 0x089557AC
-        ctx.gpr[16] = inner;
-        const u32 found = call(rt, ctx, 0x089557ACu, {self});
-        value = 0u;
-        if (found != 0u) value = static_cast<u32>(signed_half(rt, inner + 0x74Cu));
-    }
-    ctx.gpr[3] = value;
-    ctx.gpr[2] = value;
-}
-
 // 0x08AE1CBC (a0 = table index, a1 = 16-bit value): 0x08ADDCD4(a0, 0x08C913AC) names the record; its half +0xEA = a1.
 void func_08AE1CBC(Runtime &rt, AllegrexContext &ctx) {
     const u32 value = ctx.gpr[5];
@@ -223,19 +206,6 @@ void func_089327A0(Runtime &rt, AllegrexContext &ctx) {
     u32 value = 0u;
     if (selector != -1) value = call(rt, ctx, 0x08932798u, {self, static_cast<u32>(selector), second});
     ctx.gpr[2] = value;
-}
-
-// 0x089556F4 (a0 = object): 0x0894D074(*a0) decides; when it answers 0, 0x08945ECC(a0). f0 = +0 either way.
-void func_089556F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 answer = call(rt, ctx, 0x0894D074u, {word(rt, self)});
-        if (answer == 0u) call(rt, ctx, 0x08945ECCu, {self});
-    }
-    ctx.fpr[0] = 0.0f;
 }
 
 // 0x08A934C4 (a0 = object): *[a0+4]'s member +0x30, reported by 0x08A5BB7C when null; v0 = that member's word +0x30.
@@ -402,7 +372,6 @@ NEW1564(0x08ADDABCu, func_08ADDABC, Word);
 NEW1564(0x08A5BB2Cu, func_08A5BB2C, Word);
 NEW1564(0x08ADDAE8u, func_08ADDAE8, Word);
 NEW1564(0x08B339FCu, func_08B339FC, Word);
-NEW1564(0x089557FCu, func_089557FC, Word);
 NEW1564(0x08AE1CBCu, func_08AE1CBC, Word);
 NEW1564(0x08AF27F4u, func_08AF27F4, Word);
 NEW1564(0x0892FABCu, func_0892FABC, Word);
@@ -410,7 +379,6 @@ NEW1564(0x089893A4u, func_089893A4, Word);
 NEW1564(0x08AF5630u, func_08AF5630, Word);
 NEW1564(0x08B49874u, func_08B49874, Float);
 NEW1564(0x089327A0u, func_089327A0, Word);
-NEW1564(0x089556F4u, func_089556F4, Float);
 NEW1564(0x08A934C4u, func_08A934C4, Word);
 NEW1564(0x08B0B4CCu, func_08B0B4CC, Word);
 NEW1564(0x08935F88u, func_08935F88, Word);

@@ -407,28 +407,6 @@ void destroy_held_object(Runtime &rt, AllegrexContext &ctx) {
 // 0x089405AC (a0, a1, a2 passed on): 0x0894052C(a0, a1, a2), 0x08940328(a0, a1, a2), 0x08940290(a0, a1), then
 // 0x08940218(a0, a1, 1) as a tail call.
 
-// 0x08961310 (a0 = a list's sentinel): every node before the sentinel hands its object at +8 to that object's virtual +0x10
-// (called with the object), then 0x08BBC0A0(sentinel) runs and the sentinel is made an empty list.
-void func_08961310(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = sentinel;
-    u32 node = word(rt, sentinel);
-    ctx.gpr[16] = node;
-    while (node != sentinel) {
-        const u32 object = word(rt, node + 8u);
-        const u32 function = word(rt, word(rt, object) + 0x10u);
-        call_indirect(rt, ctx, function, {object});
-        node = word(rt, node);
-        ctx.gpr[16] = node;
-    }
-    ctx.gpr[2] = node;  // the sentinel: an empty list's 0x08BBC0A0 leaves it
-    call(rt, ctx, 0x08BBC0A0u, {sentinel});
-    put(rt, sentinel + 4u, sentinel);
-    put(rt, sentinel, sentinel);
-}
-
 // 0x08974E9C (a0 = object): vtable word 0x08CCCF88, second vtable word 0x08CCD174 at +0x38, 0x08BE5BC0(word +0xA8, word +0xAC,
 // &local), the word at +0xA8 released by 0x08B35254 when it is set, then 0x089D8D30(self).
 
@@ -475,4 +453,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p17::name, gt::ReturnKind::kind)
-NEW13(0x08961310u, func_08961310, Word);

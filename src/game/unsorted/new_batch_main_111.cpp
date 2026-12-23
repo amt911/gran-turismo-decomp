@@ -85,80 +85,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
 void func_0892CF9C(Runtime &rt, AllegrexContext &ctx) { add_source_to_sums(rt, ctx, 0x7u, 0x8u, 0x0u, 0x2u); }
 void func_0892D1C0(Runtime &rt, AllegrexContext &ctx) { add_source_to_sums(rt, ctx, 0x9u, 0xAu, 0x4u, 0x6u); }
 
-// 0x08959C9C (a0 = the two pointers 0x08959180 needs, a1 = the packet whose first word is its id, a2 = the new id): with the
-// packet's id neither 0 nor -1 (else v0 = 1), 0x08959180(a0[0], byte of a0[8]) prepares the record; when the record's id at +4
-// differs from the packet's (else v0 = the packet's id) the 0x34 bytes at +4 move to +0x3C (the previous blob), the record's
-// +0x70 takes the old +0x38, +0x38 gets the new id, the packet's 0x34 bytes go to +4, and a -1 id at +0 is replaced. Then the
-// state at +0xA0: 0 returns -1, 3 returns 1, 1 becomes 2 (returns 2), anything else accumulates the counters at +0xA4..+0xD0
-// (signed compares throughout); v0 = the new +0xA4 count.
-void func_08959C9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 packet = ctx.gpr[5];
-    const u32 id = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = id;      // s1
-    ctx.gpr[16] = packet;  // s0
-    if (word(rt, packet) + 1u < 2u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 block = word(rt, owner + 8u);
-    ctx.gpr[2] = block;
-    const u32 record = call(rt, ctx, 0x08959180u, {word(rt, owner), byte_at(rt, block)});
-    if (word(rt, record + 4u) == word(rt, packet)) {
-        ctx.gpr[2] = word(rt, packet);
-        return;
-    }
-    put(rt, record + 0x70u, word(rt, record + 0x38u));
-    for (u32 i = 0u; i < 0x30u; i += 4u) put(rt, record + 0x3Cu + i, word(rt, record + 4u + i));
-    put(rt, record + 0x3Cu + 0x30u, word(rt, record + 0x34u));
-    put(rt, record + 0x38u, id);
-    for (u32 i = 0u; i < 0x30u; i += 4u) put(rt, record + 4u + i, word(rt, packet + i));
-    put(rt, record + 0x34u, word(rt, packet + 0x30u));
-    if (word(rt, record) == 0xFFFFFFFFu) put(rt, record, id);
-    const u32 state = word(rt, record + 0xA0u);
-    if (state == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    if (state == 3u) {
-        ctx.gpr[2] = 1u;  // 0x08959D98, the delay slot of the branch
-        return;
-    }
-    if (state == 1u) {
-        put(rt, record + 0xA0u, 2u);
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    const s32 first = swd(rt, record + 4u);
-    const s32 limit = swd(rt, record + 0x3Cu);
-    const s32 available = swd(rt, record + 0x38u);
-    const s32 previous = swd(rt, record + 0x70u);
-    if (first < limit && available > 0 && previous > 0 && first > 0 && limit > 0)
-        put(rt, record + 0xA8u, word(rt, record + 0xA8u) + 1u);
-    s32 left = available - previous;
-    if (left < 0) left = 0;
-    put(rt, record + 0xACu, word(rt, record + 0xACu) + static_cast<u32>(left));
-    if (swd(rt, record + 0xB0u) < left) put(rt, record + 0xB0u, static_cast<u32>(left));
-    if (left >= 0x258) put(rt, record + 0xB4u, word(rt, record + 0xB4u) + 1u);
-    s32 moved = static_cast<s32>(id - static_cast<u32>(first));
-    if (moved < 0) moved = 0;
-    put(rt, record + 0xB8u, word(rt, record + 0xB8u) + static_cast<u32>(moved));
-    if (swd(rt, record + 0xBCu) < moved) put(rt, record + 0xBCu, static_cast<u32>(moved));
-    if (moved >= 0x5DC) put(rt, record + 0xC0u, word(rt, record + 0xC0u) + 1u);
-    const u32 count = word(rt, record + 0xA4u);
-    if (count != 0u) {
-        const s32 earlier = swd(rt, record + 0xCCu);
-        put(rt, record + 0xC4u, word(rt, record + 0xC4u) + static_cast<u32>(earlier));
-        if (swd(rt, record + 0xC8u) < earlier) put(rt, record + 0xC8u, static_cast<u32>(earlier));
-        if (earlier >= 0x708) put(rt, record + 0xD0u, word(rt, record + 0xD0u) + 1u);
-    }
-    put(rt, record + 0xA4u, count + 1u);
-    put(rt, record + 0xCCu, static_cast<u32>(moved));
-    ctx.gpr[2] = count + 1u;
-}
-
 // 0x0895F194 (a0 = the object whose word at +8 is the track data, a1 = the segment index, a2 = the out xyz, a3 = a float out):
 // samples the 12-byte point records at data + 0x610 (xyz at +8/+0xC/+0x10). With the state byte at +0x67A equal to 20 it copies
 // the record of (byte +0x678 - index, +5 when negative) and returns (4 - index) * 20 / 80; with index 0 it runs
@@ -435,7 +361,6 @@ void func_08AF2D20(Runtime &rt, AllegrexContext &ctx) {
 #define NEW111(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_111::name, gt::ReturnKind::kind)
 NEW111(0x0892CF9Cu, func_0892CF9C, Word);
 NEW111(0x0892D1C0u, func_0892D1C0, Word);
-NEW111(0x08959C9Cu, func_08959C9C, Word);
 NEW111(0x089A4AE4u, func_089A4AE4, Word);
 NEW111(0x089B8580u, func_089B8580, Word);
 NEW111(0x089B9B48u, func_089B9B48, Word);

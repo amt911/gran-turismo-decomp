@@ -577,18 +577,6 @@ void func_088DA460(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_088E47B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; G[4] = word(rt, G[4]) + 0x1C8u; call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[17]); G[16] += G[4]; G[17] = sext(load8(G[16] + 0x4B0u), 8u); G[4] += 0x1C8u; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
 void func_08925C2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); G[3] = 0x268u; G[2] = word(rt, G[4] + 4u); G[6] = word(rt, G[4] + 0xCu); ctx.lo = G[2]; const std::uint64_t accumulator = (static_cast<std::uint64_t>(ctx.hi) << 32 | ctx.lo) + static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<std::int32_t>(G[6])) * static_cast<std::int32_t>(G[3])); ctx.lo = static_cast<std::uint32_t>(accumulator); ctx.hi = static_cast<std::uint32_t>(accumulator >> 32); G[2] = ctx.lo; G[4] = word(rt, G[2] + 0x60u) + 4u; call_here(rt, ctx, 0x08B21590u); } G[2] -= 0x80u; ctx.fpr[0] = std::bit_cast<float>(G[2]); ctx.fpr[1] = static_cast<float>(static_cast<std::int32_t>(G[2])); G[1] = 0x3C000000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[0] = psp_mul(ctx.fpr[1], ctx.fpr[0]); }
 void func_08938088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); G[6] <<= 3; G[3] = word(rt, G[2] + 4u); G[6] += G[2]; G[4] = word(rt, G[6] + 0x10u); G[3] <<= 3; G[2] += 0x10u; G[2] += G[3]; G[2] += G[4]; G[3] = load16(G[2]); G[4] = G[5]; G[5] = G[2] + 2u; G[3] -= 1u; G[6] = G[3]; G[2] = G[7] - G[3]; if (G[3] == G[7]) jump(ctx, 0x08B36170u); }
-// Calls 0x0896A35C(a0, 0, 0, 0, t0 = the frame's slot); f0 = this+0xC0 / that slot when the slot is positive, else 0.
-void func_0896B700(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, 0u, frame.at(0u)});
-    const float total = float_at(rt, frame.at(0u));
-    ctx.fpr[0] = 0.0f;
-    ctx.fpr[1] = total;
-    if (ctx.fpr[0] < ctx.fpr[1]) ctx.fpr[0] = float_at(rt, self + 0xC0u) / ctx.fpr[1];
-}
 // Calls 0x0896A35C(a0, 0, 0, a3 = the frame's slot, 0); f0 = this+0xBC / that slot when the slot is positive, else 0.
 void func_0896B97C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -1901,7 +1889,6 @@ HOT185(0x0892629Cu, func_0892629C, Word);
 // HOT185(0x08938088u, func_08938088, Word);  // no comparable synthetic case yet
 HOT185(0x08940BA8u, func_08940BA8, Word);
 HOT185(0x08949A18u, func_08949A18, Word);
-HOT185(0x0896B700u, func_0896B700, Float);
 HOT185(0x0896B97Cu, func_0896B97C, Float);
 HOT185(0x089798C0u, func_089798C0, Word);
 HOT185(0x0898944Cu, func_0898944C, Word);

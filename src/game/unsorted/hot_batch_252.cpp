@@ -138,49 +138,6 @@ void func_089FF7F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call_set(rt, ctx, 0x08A5B9ECu, {holder});
 }
-// 0x08947E60 (a0 = a record whose +8 word is a sub-record): a ratio of float fields of the sub-record, with the value
-// 0x08947BA4 returns (called with f0 = 1 - ratio) and a range test on two signed bytes at 0x08CDE05B-0x08CDE05D against the
-// byte at +0x5F8. Returns f0: -1, 0 or the scaled difference. Float arithmetic is kept in the asm's order.
-void func_08947E60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}, {53u, 0x14u}, {52u, 0x10u}});
-    const u32 record = word(rt, ctx.gpr[4] + 0x8u);
-    ctx.gpr[16] = record;
-    const float scale = static_cast<float>(static_cast<s32>(signed_half(rt, record + 0x58Eu)));
-    const float unit = std::bit_cast<float>(0x38DBC304u);
-    const float pad = float_at(rt, 0x08CF2EA4u);
-    float sum = float_at(rt, record + 0x57Cu) + float_at(rt, record + 0x580u);
-    sum = sum * scale;
-    sum = sum * unit;
-    const float mid = sum + pad;
-    const float total = pad + mid;
-    const float ratio = sum / total;
-    // the limit: +0x530 for a record whose byte at +0x5F9 is 2, else +0x534
-    float limit = load8(record + 0x5F9u) == 2u ? float_at(rt, record + 0x530u) : float_at(rt, record + 0x534u);
-    float result;
-    if (limit <= ratio) {
-        result = -1.0f;
-    } else {
-        limit = limit - ratio;
-        ctx.fpr[0] = 1.0f - ratio;
-        limit = limit + limit;
-        limit = limit / ctx.fpr[0];
-        call_here(rt, ctx, 0x08947BA4u);
-        const float scaled = limit * ctx.fpr[0];
-        const s32 byte_at_5f8 = static_cast<s32>(load8(record + 0x5F8u));
-        const bool in_range = static_cast<s32>(signed_byte(rt, 0x08CDE05Bu)) < byte_at_5f8;
-        if (!in_range) {
-            result = -1.0f;
-        } else if (1.0f < scaled) {
-            const bool low = byte_at_5f8 < static_cast<s32>(signed_byte(rt, 0x08CDE05Du));
-            const bool high = static_cast<s32>(signed_byte(rt, 0x08CDE05Cu)) < byte_at_5f8;
-            result = (low || high) ? 0.0f : scaled - 1.0f;
-        } else {
-            result = scaled - 1.0f;
-        }
-    }
-    ctx.fpr[0] = result;
-}
 // 0x08AA8E00 (a0 = 1 and a1 = 0xFFFF; otherwise v0 is 1 or 0xFFFF and nothing is copied): copies 17 words from the table at
 // 0x08CDF7D8-0x08CDF804 to 0x08CFF7D8, in the order s3, s2, s1, s0, t7..t0, a3..a0, v1, and returns 0x08CE0000.
 void func_08AA8E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -368,7 +325,6 @@ void func_08BF9DBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT252(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_252::name, gt::ReturnKind::kind)
 // HOT252(0x08969770u, func_08969770, Word);  // no comparable synthetic case yet
 HOT252(0x089FF7F4u, func_089FF7F4, Word);
-HOT252(0x08947E60u, func_08947E60, Float);
 HOT252(0x08AA8E00u, func_08AA8E00, Word);
 HOT252(0x08AC14E8u, func_08AC14E8, Word);
 // HOT252(0x08AC3A98u, func_08AC3A98, Word);  // no comparable synthetic case yet

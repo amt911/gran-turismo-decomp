@@ -190,38 +190,6 @@ void func_088CD208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = v0;
 }
 void func_088EB868(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0xCu), G[31]); put(rt, frame.at(8u), G[18]); G[18] = 0u; put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); G[16] = G[4]; G[4] = word(rt, G[4] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x90u); G[17] = G[5]; call_here(rt, ctx, G[2]); G[2] ^= G[17]; G[4] = word(rt, G[16] + 0xACu); G[2] = G[2] == 0u ? 1u : 0u; store8(G[16] + 0x522u, G[2]); G[6] = 1u; G[7] = 0u; G[5] = 0x15u; call_here(rt, ctx, 0x088EF438u); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xA0u); call_here(rt, ctx, G[2]); if (G[2] != 0u) { G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x84u); G[5] = sext(load16(G[16] + 0x558u), 16); call_here(rt, ctx, G[2]); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x84u); G[5] = sext(load16(G[16] + 0x55Cu), 16); call_here(rt, ctx, G[2]); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x58u); G[5] = word(rt, G[16] + 0xA8u); call_here(rt, ctx, G[2]); } G[3] = word(rt, G[16]); G[4] = G[16]; G[2] = word(rt, G[3] + 0x50u); G[5] = G[17]; call_here(rt, ctx, G[2]); if (G[2] != 0u) G[18] = word(rt, G[2] + 0x38u); call_here(rt, ctx, 0x08B0979Cu); G[4] = G[2]; G[5] = G[18]; G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } jump(ctx, 0x08B09FA0u); } }
-// 0x0896B324 (a0 = the object whose word +0xD0 is the two-slot float vector, a1 = a source of two floats at +0 and +8; v0 = that word):
-// the word +0xD0 must be set; 0x0896A35C(object, 0, sp, sp + 4) reads two limits into sp and sp + 4 and each slot is normalised: a positive
-// limit divides the source's +0 and +8 floats by it into the vector's +0 / +8 (each slot by four), a zero or negative one stores 0 at the
-// slot and 1.0 at its +8.
-void func_0896B324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
-    ctx.gpr[6] = 0u;
-    ctx.gpr[17] = source;
-    ctx.gpr[7] = frame.at(0u);
-    ctx.gpr[8] = frame.at(0x4u);
-    ctx.gpr[16] = self;
-    if (word(rt, self + 0xD0u) == 0u) return;
-    call_set(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, frame.at(0u), frame.at(0x4u)});
-    u32 target = word(rt, self + 0xD0u);
-    for (u32 i = 0u; i != 2u; ++i) {
-        const float limit = float_at(rt, frame.at(i * 4u));
-        target = word(rt, self + 0xD0u);
-        if (0.0f < limit) {
-            put_float(rt, target + i * 4u, float_at(rt, source + i * 4u) / limit);
-            target = word(rt, self + 0xD0u);
-            put_float(rt, target + 0x8u + i * 4u, float_at(rt, source + 0x8u + i * 4u) / float_at(rt, frame.at(i * 4u)));
-        } else {
-            put_float(rt, target + i * 4u, 0.0f);
-            target = word(rt, self + 0xD0u);
-            put_float(rt, target + 0x8u + i * 4u, 1.0f);
-        }
-    }
-    ctx.gpr[2] = target;
-}
 // Makes the 0x240-byte list at self+0x5C on first use (words +0x10 and +0xC point to block+4; +0x14, +0x4, +0x8 cleared).
 // Then func_08A7BCC0(*param), func_08A6972C(sp+8, that), func_089FCC10(sp+0xC, param), func_08BFE9FC(list, sp+8); the
 // byte of its v1 result goes to a stack temporary; then func_08A5B9EC(sp+0xC) and func_08A69D68(sp+8). Returns the last v0.
@@ -305,7 +273,6 @@ HOT239(0x08B5A878u, func_08B5A878, Word);
 // HOT239(0x0882F97Cu, func_0882F97C, Word);  // no comparable synthetic case yet
 HOT239(0x088CD208u, func_088CD208, Word);
 // HOT239(0x088EB868u, func_088EB868, Word);  // no comparable synthetic case yet
-HOT239(0x0896B324u, func_0896B324, Word);
 HOT239(0x089BB9DCu, func_089BB9DC, Word);
 // HOT239(0x089ECD64u, func_089ECD64, Word);  // no comparable synthetic case yet
 HOT239(0x089AAA94u, func_089AAA94, Word);

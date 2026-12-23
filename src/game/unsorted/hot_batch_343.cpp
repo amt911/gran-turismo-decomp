@@ -480,61 +480,6 @@ void func_088CEA7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = byte_97;   // the last byte the original loads into v0
 }
 
-// 0x08960BE8: evaluates the curve at a0 (kind word 0: 1 quadratic, 2 a curve through 0x08B49D7C, 3 an eighth-power one, else
-// the identity) at |f12|, mirrored for a negative f12; when a1 is non-zero the slope goes to its word.
-void func_08960BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 curve = ctx.gpr[4];
-    const u32 slope_out = ctx.gpr[5];
-    const float x = ctx.fpr[12];
-    ctx.gpr[17] = slope_out;
-    ctx.gpr[16] = curve;
-    const float magnitude = x < 0.0f ? -x : x;
-    float value;
-    switch (word(rt, curve)) {
-    case 1u: {
-        const float centre = float_at(rt, curve + 4u);
-        const float scale = float_at(rt, curve + 0xCu);
-        const float offset = float_at(rt, curve + 8u);
-        const float delta = magnitude - centre;
-        const float square = psp_mul(delta, scale);
-        value = psp_mul(delta, square) + offset;
-        if (slope_out != 0u) put_float(rt, slope_out, psp_mul(delta, scale + scale));
-        break;
-    }
-    case 2u: {
-        const float shaped = call_float(rt, ctx, 0x08B49D7Cu, {}, {magnitude - float_at(rt, curve + 4u)});
-        const float scale = float_at(rt, curve + 0xCu);
-        const float offset = float_at(rt, curve + 8u);
-        value = psp_mul(shaped, scale) + offset;
-        if (slope_out != 0u) {
-            const float divisor = shaped < std::bit_cast<float>(0x3C23D70Au) ? std::bit_cast<float>(0x3CA3D70Au) : shaped + shaped;
-            put_float(rt, slope_out, scale / divisor);
-        }
-        break;
-    }
-    case 3u: {
-        const float scale = float_at(rt, curve + 0xCu);
-        const float offset = float_at(rt, curve + 8u);
-        const float square = psp_mul(magnitude, magnitude);
-        const float fourth = psp_mul(square, square);
-        const float linear = psp_mul(magnitude, offset);
-        const float cube = psp_mul(magnitude, square);
-        const float high = psp_mul(fourth, psp_mul(fourth, scale));
-        value = high + linear;
-        if (slope_out != 0u) put_float(rt, slope_out, offset + psp_mul(cube, psp_mul(fourth, psp_mul(scale, std::bit_cast<float>(0x41000000u)))));
-        break;
-    }
-    default:
-        value = magnitude;
-        if (slope_out != 0u) put_float(rt, slope_out, 1.0f);
-        break;
-    }
-    if (x < 0.0f) value = -value;
-    ctx.fpr[0] = value;
-}
-
 // 0x08B6ECC4: x * 2^n for the float f12 and the integer a0: zero, infinities and NaNs come back (doubled
 // for the last two), a subnormal is scaled up by 2^25 first, the exponent field is rewritten when the result is normal, a result
 // below the smallest normal is built by scaling the exponent (+ 25) and a huge or tiny one goes through 0x08B6EE30 with a constant.
@@ -610,5 +555,4 @@ HOT343(0x0892C0C8u, func_0892C0C8, Word);
 HOT343(0x0892DD3Cu, func_0892DD3C, Word);
 HOT343(0x0893AA4Cu, func_0893AA4C, Word);
 HOT343(0x088CEA7Cu, func_088CEA7C, Word);
-HOT343(0x08960BE8u, func_08960BE8, Float);
 HOT343(0x08B6ECC4u, func_08B6ECC4, Float);
