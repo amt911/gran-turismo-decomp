@@ -64,8 +64,6 @@ u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u16 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-s32 signed_half(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 
 // The compiler's byte copies (a run of lwl/lwr pairs is one unaligned word copy).
 void copy_bytes(Runtime &rt, u32 to, u32 from, u32 bytes) {
@@ -358,36 +356,6 @@ void func_08905000(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C78E68 (a0 = a stream buffer object, a1 = a container the lookup index comes from): the buffer's underflow: looks the
 // index up twice in the container, then either takes the object's virtual at +0x14 to grow, or sets the read area up through
 // the virtuals at +0x18 / +0x10, or resets the area when no stream object is left. The element goes to +0x90.
-
-// The intrusive holder the container at +0x44AC keeps: a retain counter at +4 and a shared counter at +8; the virtuals at +8
-// and +0xC of the object run when each counter falls to zero.
-void assign_holder(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value) {
-    if (value == word(rt, slot)) return;
-    if (value != 0u) put(rt, value + 4u, word(rt, value + 4u) + 1u);
-    const u32 old = word(rt, slot);
-    if (old != 0u) {
-        const u32 count = word(rt, old + 4u);
-        put(rt, old + 4u, count - 1u);
-        if (count == 1u) {
-            call_indirect(rt, ctx, word(rt, word(rt, old) + 0x08u), {old});
-            const u32 shared = word(rt, old + 8u);
-            put(rt, old + 8u, shared - 1u);
-            if (shared == 1u) call_indirect(rt, ctx, word(rt, word(rt, old) + 0x0Cu), {old});
-        }
-    }
-    put(rt, slot, value);
-}
-
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 value) {
-    if (value == 0u) return;
-    const u32 count = word(rt, value + 4u);
-    put(rt, value + 4u, count - 1u);
-    if (count != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, value) + 0x08u), {value});
-    const u32 shared = word(rt, value + 8u);
-    put(rt, value + 8u, shared - 1u);
-    if (shared == 1u) call_indirect(rt, ctx, word(rt, word(rt, value) + 0x0Cu), {value});
-}
 
 // 0x0886473C (a0 = the owner object): the destruction of the sub-container at +0x4490 / +0x44A0: its parts are moved into a
 // stack temporary, the recorded values at +0x44AC / +0x44B4 and the two holders at +0x44B0 / +0x44B8 take what the temporary

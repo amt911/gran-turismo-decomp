@@ -237,7 +237,6 @@ void func_089860D4(Runtime &rt, AllegrexContext &ctx) {
     s32 difference = signed_of(wanted_length - current_length);
     const s32 order = signed_of(call(rt, ctx, guest::memcmp, {wanted, current, word(rt, shorter_at), wanted_length, shorter_at}));
     if (order != 0) difference = order;
-    give(ctx, 0x08D74FD0u);
     release_string_058(rt, ctx, current, frame.at(0u));
     if (difference != 0) {
         give(ctx, 0u);

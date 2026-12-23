@@ -26,8 +26,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x089DA994 (selector = a0, id = a1): an engine table setup chosen by the two arguments.
@@ -45,26 +43,6 @@ void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address
 // reporting switches at 0x08CDFB3C gate the 0x08AD83B8 messages (bit 0, bit 1). v0 = -1 on every failure path and the
 // block's word +8 on success.
 
-// Takes `node` out of the ring it links itself into (a node that links to itself is alone).
-void unlink_node(Runtime &rt, u32 node) {
-    const u32 first = word(rt, node);
-    if (first == node) return;
-    const u32 next = word(rt, node + 4u);
-    put(rt, first + 4u, next);
-    const u32 previous = word(rt, node + 4u);
-    put(rt, node + 4u, node);
-    put(rt, previous, first);
-    put(rt, node, node);
-}
-// Links the (already unlinked) `node` in before the sentinel `ring`.
-void insert_before(Runtime &rt, u32 node, u32 ring) {
-    const u32 head = word(rt, ring);
-    put(rt, node + 4u, ring);
-    put(rt, head + 4u, node);
-    const u32 back = word(rt, node + 4u);
-    put(rt, node, head);
-    put(rt, back, node);
-}
 // 0x0884865C (object = a3, count = a2, track = a1): builds the per-track block of a scene object. count <= 0 returns
 // the entry v0; the rest picks the object at +0 of `object` through 0x08A76F20 and fills the block with the values the
 // 0x0893xxxx getters/0x088D5xxx setters move into it. Its own a0 is written before it is read.

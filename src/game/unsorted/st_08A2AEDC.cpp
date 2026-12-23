@@ -28,42 +28,6 @@ static void release_string_088(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
-// Script method (result holder, argument count, arguments): runs 0x08ACBDF0 on the string of the only argument (or on null)
-// and gives a bool object saying whether it succeeded; on success 0x08A2AA84 also runs on the local state.
-void func_08A2AEDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 state = frame.at(0x10u);
-    call(rt, ctx, 0x08ACC220u, {state});
-
-    u32 succeeded;
-    if (count == 1u && word(rt, arguments) != 0u) {
-        const u32 object = word(rt, arguments);
-        call_virtual(rt, ctx, object, 0xCu, {frame.at(0xCu), object});
-        succeeded = call(rt, ctx, 0x08ACBDF0u, {state, word(rt, frame.at(0xCu))});
-        const u32 text = word(rt, frame.at(0xCu));
-        give(ctx, 0x08D74FD0u);
-        release_string_088(rt, ctx, text, frame.at(0u));
-    } else {
-        succeeded = call(rt, ctx, 0x08ACBDF0u, {state, 0u});
-    }
-
-    u32 value;
-    if (succeeded != 0u) {
-        call(rt, ctx, 0x08A2AA84u, {state});
-        value = frame.at(4u);
-        call(rt, ctx, guest::new_bool_object, {value, 1u});
-    } else {
-        value = frame.at(8u);
-        call(rt, ctx, guest::new_bool_object, {value, 0u});
-    }
-    if (result != value) call(rt, ctx, guest::holder_reset, {result, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
-    call(rt, ctx, 0x08ACC0F4u, {state});
-}
-
 // Script method (result holder, argument count, arguments): with two arguments, builds a record from the first one's string,
 // sets it with the second one's float (virtual +0x54) and gives the float 0x08C1A13C reads back.
 void func_08A2C754(Runtime &rt, AllegrexContext &ctx) {
@@ -367,7 +331,6 @@ void func_08A322A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A2AEDC
 } // namespace gt::game
 
-GT_DECOMP(0x08A2AEDCu, gt::game::st_08A2AEDC::func_08A2AEDC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2C754u, gt::game::st_08A2AEDC::func_08A2C754, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2C87Cu, gt::game::st_08A2AEDC::func_08A2C87C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2C9A4u, gt::game::st_08A2AEDC::func_08A2C9A4, gt::ReturnKind::Word);

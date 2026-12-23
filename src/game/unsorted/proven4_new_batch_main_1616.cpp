@@ -32,41 +32,10 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return call_full(rt, ctx, target, arguments).v0;
 }
 
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
 // MIPS `ins rt, rs, pos, size`: the low `size` bits of `value` replace the field at `pos` of `target`.
 u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
     const u32 mask = ((1u << size) - 1u) << position;
     return (target & ~mask) | ((value << position) & mask);
-}
-
-// The scope shape of 0x0897E884 / 0x0898970C: open(&local); the object's floats at +0xF0+0x40/+0x44 are copied to
-// +0xF0+0xBC/+0xC0; a null object asserts `message` first; close(&local).
-void scope_copy_float_pair(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 base = object + 0xF0u;
-    const float first = float_at(rt, base + 0x40u);
-    const float second = float_at(rt, base + 0x44u);
-    put_float(rt, base + 0xBCu, first);
-    put_float(rt, base + 0xC0u, second);
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// The member shape of 0x089AB444 / 0x089AB49C / 0x089AB4F4: open(&local); member = *(object + 0x14); value = getter(message);
-// action(member, value); close(&local). The message is in a0 when the getter runs, as the asm leaves it.
-void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message, u32 getter, u32 action) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 member = word(rt, object + 0x14u);
-    const u32 value = call(rt, ctx, getter, {message});
-    call(rt, ctx, action, {member, value});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
 // 0x0880BFC8 (a0 = self, a1 = value): 0x08B28DCC(self, value); block = 0x089BD4DC(value); 0x0880BEC4(self+0x28, block);

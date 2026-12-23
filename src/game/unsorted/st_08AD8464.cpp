@@ -77,7 +77,6 @@ void func_08AD8F88(Runtime &rt, AllegrexContext &ctx) {
     const u32 amount = argument(ctx, 2);
     GuestFrame frame(ctx, 0x10u);
     const u32 base = word(rt, record);
-    give(ctx, base);
     if (base != 0u && out != 0u) {
         const u32 value = base + word(rt, record + 4u);
         put(rt, out, value);
@@ -200,7 +199,6 @@ void func_08ADB3E8(Runtime &rt, AllegrexContext &ctx) {
         put(rt, header + 0x1Cu, first);
         put(rt, header + 0xCu, second);
         call(rt, ctx, 0x08AD8C18u, {first, block, count, 0x1A8u});
-        give(ctx, 1u);
         put(rt, header, 1u);
         linked = 1u;
     }

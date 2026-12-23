@@ -209,7 +209,6 @@ void func_088D3D10(Runtime &rt, AllegrexContext &ctx) {
         const float value = call_float(rt, ctx, 0x088FDD68u, {item});
         put_float(rt, object + 0x18u, value);
         const u32 head = word(rt, record);
-        give(ctx, head);
         call(rt, ctx, 0x088D390Cu, {word(rt, head + 0x61Cu), object, object + 0xCu, 6u}, {value, 0.0f});
         const u32 result = call(rt, ctx, 0x088FD9D0u, {item});
         put8(rt, object + 0x20u, 1u);

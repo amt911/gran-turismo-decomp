@@ -244,7 +244,6 @@ void func_08C47924(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C47024u, {word(rt, vector), word(rt, vector + 4u), frame.at(0u)});
     const u32 stale = word(rt, vector);
     if (stale != 0u) {
-        give(ctx, block + bytes);
         call(rt, ctx, guest::free, {stale});
     }
     put(rt, vector + 8u, block + bytes);

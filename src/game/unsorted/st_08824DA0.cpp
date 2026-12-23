@@ -120,27 +120,6 @@ void func_08826A4C(Runtime &rt, AllegrexContext &ctx) {
     move_holder_007(rt, ctx, result, frame.at(0u));
 }
 
-// Builds an array object with up to 4 entries, one per account fixed car parameter of the operator, and stores it in the holder
-// at a0.
-void func_08826C50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 operator_object = take_context_field_007(rt, ctx, frame.at(4u));
-    const u32 count = call(rt, ctx, 0x0885C2B4u, {operator_object});
-    call(rt, ctx, 0x08A98C1Cu, {frame.at(8u), count});
-    for (s32 index = 0; index < signed_of(count) && index < 4; ++index) {
-        const u32 parameter = call(rt, ctx, guest::get_account_fixed_car_parameter, {operator_object, static_cast<u32>(index)});
-        call(rt, ctx, 0x08A98C1Cu, {frame.at(0xCu), 2u});
-        const u32 array = word(rt, frame.at(8u));
-        const u32 destination = word(rt, array + 0x14u) + static_cast<u32>(index) * 4u;
-        give(ctx, array);
-        call(rt, ctx, 0x08857EE4u, {frame.at(0u), parameter, 0u});
-        move_holder_007(rt, ctx, destination, frame.at(0u));
-        call(rt, ctx, guest::holder_destroy, {frame.at(0xCu)});
-    }
-    move_holder_007(rt, ctx, result, frame.at(8u));
-}
-
 // With at least 3 arguments (a2) in the array at a3, passes their values to 0x0885C1D0 and stores a new integer object 0 in the
 // holder at a0.
 void func_08826E68(Runtime &rt, AllegrexContext &ctx) {
@@ -228,7 +207,6 @@ GT_DECOMP(0x08824DA0u, gt::game::st_08824DA0::func_08824DA0, gt::ReturnKind::Wor
 GT_DECOMP(0x08825960u, gt::game::st_08824DA0::func_08825960, gt::ReturnKind::Word);
 GT_DECOMP(0x0882650Cu, gt::game::st_08824DA0::func_0882650C, gt::ReturnKind::Word);
 GT_DECOMP(0x08826A4Cu, gt::game::st_08824DA0::func_08826A4C, gt::ReturnKind::Word);
-GT_DECOMP(0x08826C50u, gt::game::st_08824DA0::func_08826C50, gt::ReturnKind::Word);
 GT_DECOMP(0x08826E68u, gt::game::st_08824DA0::func_08826E68, gt::ReturnKind::Word);
 GT_DECOMP(0x08826FB8u, gt::game::st_08824DA0::func_08826FB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08827658u, gt::game::st_08824DA0::func_08827658, gt::ReturnKind::Word);

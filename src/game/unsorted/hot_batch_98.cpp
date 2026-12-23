@@ -1177,69 +1177,6 @@ void func_089F7F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x089F9B74u, {s4});
 }
 
-// func_0888E81C(self, a1 = first, a2 = second): n = func_0889417C(self[0xC]) (a record whose first word is a flag set), w = self[4], b = w[0x618]. Neither flag 0x10 nor flag 8 of n[0] set: v0 = 0 and nothing else. Otherwise sp[4] = (func_088DB2C8(w, first) != 0 ? first : -1) and sp[8] = (func_088DB2C8(w, second) != 0 ? second : -1);
-// for the two ids s1 = sp[4], sp[8] (negative: skipped): r = func_088DA788(w, s1) must have bytes r[0x25], r[0x27], r[0x26] clear, b[0] != 0; then n[0] & 8 clear counts the id without recording it; otherwise r2 = func_088DA788(w, index != 0 ? first : second) gives the 16 bytes at r2 + 0x1BC copied to sp[0xC..0x1B],
-// func_08B4A8D4(sp + 0xC, sp + 0xC, r + 0x1BC) is run and the id is recorded (a halfword at sp + 2 * count, count + 1) when sqrt(func_08B4A744(sp + 0xC)) * 216.0f > 30.0f and sqrt(func_08B4A744(r + 0x1BC)) > sqrt(func_08B4A744(r2 + 0x1BC)). A count <= 0 ends with v0 = 2 (the loop bound left in v0); else b[0] = 0 and the slot 0x70 of self's vtable runs with (self, w + 4, sp, count, 0, 0): its v0 is the result.
-// Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
-void func_0888E81C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t first = ctx.gpr[5];
-    const std::uint32_t second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x70u);
-    const std::uint32_t node = call_set(rt, ctx, 0x0889417Cu, {word(rt, self + 0xCu)});
-    const std::uint32_t flags = word(rt, node);
-    const std::uint32_t world = word(rt, self + 4u);
-    const std::uint32_t gate = word(rt, world + 0x618u);
-    if ((flags & 0x10u) == 0u && (flags & 8u) == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = flags;
-        return;
-    }
-    put(rt, frame.at(8u), 0xFFFFFFFFu);
-    put(rt, frame.at(4u), 0xFFFFFFFFu);
-    const std::uint32_t found_first = call_set(rt, ctx, 0x088DB2C8u, {world, first});
-    put(rt, frame.at(4u), found_first != 0u ? first : 0xFFFFFFFFu);
-    const std::uint32_t found_second = call_set(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), second});
-    put(rt, frame.at(8u), found_second != 0u ? second : 0xFFFFFFFFu);
-    std::uint32_t count = 0u;
-    for (std::uint32_t index = 0u; index != 2u; ++index) {
-        const std::uint32_t id = word(rt, frame.at(4u + 4u * index));
-        if (signed_of(id) < 0) continue;
-        const std::uint32_t record = call_set(rt, ctx, 0x088DA788u, {word(rt, self + 4u), id});
-        if (byte_u(rt, record + 0x25u) != 0u || byte_u(rt, record + 0x27u) != 0u || byte_u(rt, record + 0x26u) != 0u) continue;
-        if (byte_u(rt, gate) == 0u) continue;
-        if ((word(rt, node) & 8u) == 0u) {
-            ++count;
-            continue;
-        }
-        const std::uint32_t outer = word(rt, self + 4u);
-        put(rt, frame.at(0x20u), record + 0x1BCu);
-        const std::uint32_t other = call_set(rt, ctx, 0x088DA788u, {outer, index != 0u ? first : second, record + 0x1BCu});
-        const std::uint32_t vector = other + 0x1BCu;
-        put(rt, frame.at(0x24u), vector);
-        put(rt, frame.at(0xCu), word(rt, vector));
-        put(rt, frame.at(0x10u), word(rt, vector + 4u));
-        put(rt, frame.at(0x14u), word(rt, vector + 8u));
-        put(rt, frame.at(0x18u), word(rt, vector + 0xCu));
-        (void)call_set(rt, ctx, 0x08B4A8D4u, {frame.at(0xCu), frame.at(0xCu), word(rt, frame.at(0x20u))});
-        float length = call_keep(rt, ctx, 0x08B4A744u, {frame.at(0xCu)}, {}).f0;
-        length = psp_mul(std::sqrt(length), std::bit_cast<float>(0x43580000u));
-        if (length <= std::bit_cast<float>(0x41F00000u)) continue;
-        const float a = call_keep(rt, ctx, 0x08B4A744u, {word(rt, frame.at(0x20u))}, {}).f0;
-        const float b = call_keep(rt, ctx, 0x08B4A744u, {word(rt, frame.at(0x24u))}, {}).f0;
-        if (std::sqrt(a) <= std::sqrt(b)) continue;
-        put16(rt, frame.at(0u) + 2u * count, id);
-        ++count;
-    }
-    if (signed_of(count) <= 0) {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    put8(rt, word(rt, word(rt, self + 4u) + 0x618u), 0u);
-    const std::uint32_t slot = word(rt, word(rt, self) + 0x70u);
-    ctx.gpr[2] = call_set(rt, ctx, slot, {self, word(rt, self + 4u) + 4u, frame.at(0u), count, 0u, 0u});
-}
-
 // func_088D78EC(self, a1 = s4, a2 = mode): a one-time start. func_088D9E58(self) == 0 returns 0; self[0x30] != 3 or self[0x22] != 0 returns 1 (v1 = 1 is set in the delay slot of the first test on both paths). Then, with c = self[0x640]: c != 0 and func_088E66C0(c) != 0 clears s4; c == 0 and s4 != 0 with func_088D4C9C(s4) != 0 returns 0.
 // For i = 0..3 (n = func_088DB2C8(self, i)) and j = 0..1: the object o = func_088F8CC0(self[0x14C], i, j), when not null, gets its virtual slot 0x5C with (o, flag) where flag = (mode == 1 && n != 0). Then (s4 != 0: func_088D4988(self + 4, s4), func_088D4CDC(self + 4) fed to func_088DC974(self, .), func_088D5028(self + 4, self[0x130] + 0x5C); s4 == 0 and self[0x640] != 0: func_088D5108(self + 4, self[0x130] + 0x5C)),
 // func_088D5ED0(self + 4, ., self[0x6C0], self[0x6C4], 0) (the 64-bit pair in a2/a3, its a1 is only an output), the slot 0x28 of self[0x134] with (obj, self + 4) when that is not null, func_088D7744(self, 0), func_088D776C(self, 1), func_088D78D8(self, 1), self[0x22] = 1 and v0 = 1.
@@ -2312,40 +2249,6 @@ void func_088D414C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (built_any) (void)call_set(rt, ctx, 0x088D2FC8u, {out, record});
     if (byte_u(rt, out + 0x20u) == 0u) (void)call_set(rt, ctx, 0x088D2FC8u, {out, standard});
     ctx.gpr[2] = out;
-}
-
-// func_0893B824(self, mode = a1, a2; f12 = x): r = self[8], k = (int8)r[3]. k == 4 and mode == 0: func_089596B0(self[0], r[0]); k == 4 and mode < 2: func_0895936C(self[0], r[0]). v = mode 0: x / self[0xC][0x68]; mode 1: x * 100.0f; else x; t = trunc(v): mode 0 with t >= 4, or mode 1 with t >= 40, sets the byte r[0x74E] = 0xD.
-// A byte r[0x74A] below 0xD runs func_0893B6EC(self, mode, a2; f12 = x) (v0 is its answer, 0 otherwise). With y = x * 0.0001f (0x38D1B717): y >= 0.2f (0x3E4CCCCD) clamps y to 1.0f at most and, when r[0x74A] is 0 or r[0x744] <= y, sets r[0x74A] = 0x18 and r[0x744] = y; v0 = 0x18 whenever y >= 0.2f.
-// Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
-void func_0893B824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t mode = ctx.gpr[5];
-    const std::uint32_t arg2 = ctx.gpr[6];
-    const float x = ctx.fpr[12];
-    const std::uint32_t r = word(rt, self + 8u);
-    if (signed_of(sext8(byte_u(rt, r + 3u))) == 4 && mode == 0u) (void)call_set(rt, ctx, 0x089596B0u, {word(rt, self), byte_u(rt, r)});
-    if (signed_of(sext8(byte_u(rt, r + 3u))) == 4 && mode < 2u) (void)call_set(rt, ctx, 0x0895936Cu, {word(rt, self), byte_u(rt, r)});
-    float v;
-    if (mode == 0u) {
-        v = x / float_at(rt, word(rt, self + 0xCu) + 0x68u);
-    } else if (mode == 1u) {
-        v = psp_mul(x, std::bit_cast<float>(0x42C80000u));
-    } else {
-        v = x;
-    }
-    const std::uint32_t t = ctx.fpu_float_to_word_ct<1u>(v);
-    if (mode == 0u && signed_of(t) >= 4) put8(rt, r + 0x74Eu, 0xDu);
-    if (mode == 1u && signed_of(t) >= 0x28) put8(rt, r + 0x74Eu, 0xDu);
-    ctx.gpr[2] = byte_u(rt, r + 0x74Au) < 0xDu ? 1u : 0u;
-    if (byte_u(rt, r + 0x74Au) < 0xDu) (void)call_setf(rt, ctx, 0x0893B6ECu, {self, mode, arg2}, {x});
-    else ctx.gpr[2] = 0u;
-    float y = psp_mul(x, std::bit_cast<float>(0x38D1B717u));
-    if (!(std::bit_cast<float>(0x3E4CCCCDu) <= y)) return;
-    if (1.0f < y) y = 1.0f;
-    ctx.gpr[2] = 0x18u;
-    if (byte_u(rt, r + 0x74Au) != 0u && !(float_at(rt, r + 0x744u) <= y)) return;
-    put8(rt, r + 0x74Au, 0x18u);
-    put_float(rt, r + 0x744u, y);
 }
 
 // func_08881A68(self, index, obj): c = self[0xC] (a table of words): the object c[index + 0x10] (word index * 4 + 0x40) gets its virtual slot 0x2C and the entry is cleared, v0 = c + 4 * index. Without obj that ends it (v0 = index < 2). Otherwise (index below 2) the entry becomes obj's slot 0x18 (obj); an empty entry ends it. Index 0: the entry e gets e's slot 8 (e, func_0887BD94(6)), then the slot 0xC of the entry (e, 0x08CA052C, 0x8000FF00) and its slot 0x18 (e, 0x08BA5190);

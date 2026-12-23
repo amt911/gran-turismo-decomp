@@ -81,7 +81,6 @@ void func_08885F14(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x10u);
     put(rt, self, 0x08CC16E8u);
-    give(ctx, 0x08CC16E8u);
     call(rt, ctx, 0x0888598Cu, {self});
     const u32 held = word(rt, self + 0xCu);
     if (held != 0u) {

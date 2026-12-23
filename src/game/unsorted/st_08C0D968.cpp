@@ -188,39 +188,6 @@ void func_08C0F928(Runtime &rt, AllegrexContext &ctx) {
     make_bound_holder_154(rt, ctx, 0x08CCFE20u);
 }
 
-// Calls the member pointer of self at +0x14 on *a2, then the one at +0x1C on its result with the value from 0x08AA2A30(t0);
-// builds a holder from that answer and stores it into a1.
-void func_08C10A58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 target = argument(ctx, 1);
-    const u32 base_pointer = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 prepared = call(rt, ctx, 0x08AA2A30u,
-                              {argument(ctx, 4), target, base_pointer, argument(ctx, 3), argument(ctx, 4)});
-    const u32 adjustment = word(rt, self + 0x18u);
-    const u32 base = word(rt, base_pointer);
-    const u32 member = word(rt, self + 0x14u);
-    const u32 object = base + static_cast<u32>(signed_of(adjustment) >> 1);
-    u32 function = member;
-    if ((adjustment & 1u) != 0u) {
-        const u32 entry = word(rt, object) + member;
-        give(ctx, entry);
-        function = word(rt, entry);
-    }
-    const u32 found = call(rt, ctx, function, {object, adjustment, member, function});
-    const u32 next_adjustment = word(rt, self + 0x20u);
-    const u32 next_object = found + static_cast<u32>(signed_of(next_adjustment) >> 1);
-    u32 next_function = word(rt, self + 0x1Cu);
-    if ((next_adjustment & 1u) != 0u) next_function = word(rt, word(rt, next_object) + next_function);
-    const u32 answer = call_pointer(rt, ctx, next_function, {next_object, prepared});
-    const u32 record = frame.at(0x10u);
-    call(rt, ctx, 0x0896418Cu, {record, answer});
-    put(rt, frame.at(0x20u), word(rt, answer + 0x10u));
-    call(rt, ctx, 0x08BEFE64u, {frame.at(0u), record});
-    if (target != frame.at(0u)) call(rt, ctx, guest::holder_reset, {target, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 } // namespace st_08C0D968
 } // namespace gt::game
 
@@ -233,4 +200,3 @@ GT_DECOMP(0x08C0E258u, gt::game::st_08C0D968::func_08C0E258, gt::ReturnKind::Wor
 GT_DECOMP(0x08C0F31Cu, gt::game::st_08C0D968::func_08C0F31C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0F718u, gt::game::st_08C0D968::func_08C0F718, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0F928u, gt::game::st_08C0D968::func_08C0F928, gt::ReturnKind::Word);
-GT_DECOMP(0x08C10A58u, gt::game::st_08C0D968::func_08C10A58, gt::ReturnKind::Word);

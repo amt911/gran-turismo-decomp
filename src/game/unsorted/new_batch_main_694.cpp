@@ -23,14 +23,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// A call whose v1 (and f0) the original also reads afterwards.
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 // The callee-saved registers the original's prologue stores; restored on every exit.
 struct SavedRegisters {
     AllegrexContext &ctx;
@@ -64,25 +56,8 @@ struct SavedFloats {
         for (unsigned i = 0; i < count; ++i) ctx.fpr[regs[i]] = saved[i];
     }
 };
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
-void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
-// The compiler's word-at-a-time struct copies (`bytes` a multiple of 4).
-void copy_words(Runtime &rt, u32 dst, u32 src, u32 bytes) {
-    for (u32 i = 0; i < bytes; i += 4u) put(rt, dst + i, word(rt, src + i));
-}
-// Arithmetic shift right, as `sra`.
-s32 sar(s32 value, unsigned bits) { return static_cast<s32>(value >> bits); }
-// `mult` + `mflo`: the low 32 bits of the signed product.
-u32 mult_low(s32 a, s32 b) { return static_cast<u32>(static_cast<std::int64_t>(a) * static_cast<std::int64_t>(b)); }
 // `div` truncates toward zero; the original traps on a zero divisor, which its callers never pass.
 s32 signed_quotient(s32 value, s32 divisor) { return divisor == 0 ? 0 : value / divisor; }
-// `ll`/`addiu -1`/`sc` on a reference count: the value it had before the decrement.
-u32 decrement_refcount(Runtime &rt, u32 address) {
-    const u32 value = word(rt, address);
-    put(rt, address, value - 1u);
-    return value;
-}
 
 // ---- 0x08B376B4: variadic forwarder. The register arguments a1-a3 and t0-t3 are stored at sp+0x24, the
 // ---- 0x088F1F84: constructor. Stores the vtable at +0, initializes the base at +4 (the call takes self+4 in its
@@ -195,19 +170,6 @@ void func_08C78868(Runtime &rt, AllegrexContext &ctx) {
 // whose path keeps the +0x88 answer) v0 = 2 when the float at self+0x28 is <= the one at self+0x140, else 0. ----
 
 // ---- 0x0897837C: a1 = a descriptor, a2 = how many of the four elements the array at a3 offers (signed), a3 = the
-// array. The elements 0..min(a2, 4)-1 are read in order: each is a pointer whose virtual vtable+0x54 answers a float
-// (1.0 when the element is not requested, and a null element is the no-return 0x08A5BB7C path); element 0 also runs
-// its virtual vtable+0x3C first, and that answer is the handler call's a1. 0x08978000 builds the handler at sp from
-// the descriptor (a1), and its virtual vtable+0x138 runs with f12 = the first float, f13 / f14 the next two. The
-// handler is destroyed by 0x08A5B9EC last, whose answer is v0. ----
-float element_float(Runtime &rt, AllegrexContext &ctx, u32 element, u32 slot, float otherwise) {
-    if (element == 0u) {
-        (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CA2F84u});
-        return otherwise;
-    }
-    call_indirect(rt, ctx, word(rt, word(rt, element) + slot), {element});
-    return ctx.fpr[0];
-}
 
 // ---- 0x08B01B2C: a0 = container (words +0x60 begin, +0x64 end, +0x68 capacity, table at +0x74, selector half at
 // +0x6C), a1-a3, t0, t1 describe the 0x54-byte element built at sp+0x50. With selector -1 the element is appended
@@ -241,20 +203,6 @@ float element_float(Runtime &rt, AllegrexContext &ctx, u32 element, u32 slot, fl
 // and 0x08B35254 releases the old buffer. v0 = the value's first word when inserted, else the new capacity. ----
 
 // ---- 0x08C454D0: the static initialization chain. Each stage runs 0x08B6441C on its guard byte when that byte is
-// zero and the answer is non-zero; the 0x08D774FC.. objects then get their vtable at +8, a link at +4 and a zero at
-// +0 before 0x08B64494 marks the guard. The stages are F78, F98, FA8 (which also stores 0x08D772B8), FC8, FA0,
-// F90 and F70, and each stage's link store and unlock run even when its object already existed. v0 = 0x08D77300. ----
-bool guard_ready(Runtime &rt, AllegrexContext &ctx, u32 guard) {
-    if (rt.memory().load8(guard) != 0u) return false;
-    return call(rt, ctx, 0x08B6441Cu, {guard}) != 0u;
-}
-void create_guarded(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 object, u32 vtable, u32 link) {
-    if (!guard_ready(rt, ctx, guard)) return;
-    put(rt, object + 0x8u, vtable);
-    put(rt, object + 0x4u, link);
-    put(rt, object, 0u);
-    call(rt, ctx, 0x08B64494u, {guard});
-}
 
 } // namespace
 } // namespace new_batch_main_694

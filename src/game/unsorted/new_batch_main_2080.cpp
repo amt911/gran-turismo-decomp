@@ -50,25 +50,6 @@ void allocate_construct_sink(Runtime &rt, AllegrexContext &ctx, u32 size, u32 ct
     call(rt, ctx, sink, {self, frame.at(0u)});
 }
 
-// Two objects: init(&slot0, a1) builds slot0, build(obj1 = sp+4, &slot0, a2) builds obj1 from it, then three calls on obj1 and
-// slot0 (the sink calls with a0 = self). v0 = the last call's result.
-void chain_destroy(Runtime &rt, AllegrexContext &ctx, u32 init, u32 build) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = a2;
-    call(rt, ctx, init, {frame.at(0u), a1});
-    const u32 object = frame.at(4u);
-    ctx.gpr[16] = object;
-    call(rt, ctx, build, {object, frame.at(0u), a2});
-    call(rt, ctx, 0x08A7C5C8u, {self, object});
-    call(rt, ctx, 0x08A5B9ECu, {object});
-    call(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-}
-
 // Frame, s-registers and float helpers come from hot_common.hpp (word, put, float_at, put_float).
 
 }  // namespace

@@ -101,7 +101,6 @@ void func_088EBFDC(Runtime &rt, AllegrexContext &ctx) {
         result = 0u;
         if (ready == 0u) {
             if (limit < elapsed) {
-                give(ctx, 1u);
                 call(rt, ctx, 0x08B0A998u, {0x1Du});
                 elapsed = word(rt, self + 0x560u);
             } else {

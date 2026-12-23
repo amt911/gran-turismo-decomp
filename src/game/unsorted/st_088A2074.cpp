@@ -185,7 +185,6 @@ void func_088A3BD0(Runtime &rt, AllegrexContext &ctx) {
     if (words_out != 0u) {
         const u32 head = word(rt, frame.at(0u));
         put(rt, words_out + 0x28u, head);
-        give(ctx, head);
         // The getter of each word, in the order of the words.
         static constexpr u32 getters[] = {0x0895534Cu, 0x08955540u, 0x089554C8u, 0x08955760u, 0x0895541Cu,
                                           0x0895589Cu, 0x0895587Cu, 0x08955888u, 0x08955894u, 0x08955208u};

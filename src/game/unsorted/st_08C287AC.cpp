@@ -165,44 +165,6 @@ void func_08C2C36C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, destination);
 }
 
-// Calls two member function pointers of `binding` (+0x14/+0x18 on the object at *a2, +0x1C/+0x20 on its result) with a
-// temporary string built from t0, a2, a3, and stores the smart pointer made from the second answer in `output`.
-void func_08C2CC88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 binding = argument(ctx, 0), output = argument(ctx, 1), object_ref = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 made = frame.at(4u), converted = frame.at(8u), text = frame.at(0xCu);
-    call(rt, ctx, 0x08AA27A4u, {text, argument(ctx, 4), object_ref, argument(ctx, 3)});
-
-    // A member function pointer: bit 0 of the second word says virtual, the rest is the offset added to `this`.
-    const u32 first_step = word(rt, binding + 0x18u);
-    const u32 base = word(rt, object_ref);
-    const u32 first_member = word(rt, binding + 0x14u);
-    const u32 first_self = base + static_cast<u32>(signed_of(first_step) >> 1);
-    u32 first_target = first_member;
-    if ((first_step & 1u) != 0u) first_target = word(rt, word(rt, first_self) + first_member);
-    const u32 object = call_pointer(rt, ctx, first_target, {first_self, first_member});
-
-    const u32 second_step = word(rt, binding + 0x20u);
-    const u32 second_offset = static_cast<u32>(signed_of(second_step) >> 1);
-    u32 second_target;
-    if ((second_step & 1u) != 0u) {
-        const u32 table = word(rt, object + second_offset);
-        second_target = word(rt, table + word(rt, binding + 0x1Cu));
-    } else {
-        second_target = word(rt, binding + 0x1Cu);
-    }
-    call_pointer(rt, ctx, second_target, {made, object + second_offset, text});
-
-    call(rt, ctx, 0x08C2C9C0u, {converted, made});
-    const u32 pointer = word(rt, converted);
-    if (output != converted) call(rt, ctx, guest::holder_reset, {output, pointer});
-    call(rt, ctx, guest::holder_destroy, {converted});
-    call(rt, ctx, guest::holder_destroy, {made});
-    const u32 characters = word(rt, text);
-    give(ctx, 0x08D74FD0u);  // the empty string it is compared with
-    release_text_157(rt, ctx, characters, frame.at(0u));
-}
-
 // Makes a 0x24-byte object (vtable 0x08CD44A8) from the name a1 and the two word pairs at a2 and a3, wraps it in a
 // smart pointer and hands that to 0x08A7C5C8 on `this`.
 void func_08C2D27C(Runtime &rt, AllegrexContext &ctx) {
@@ -257,6 +219,5 @@ GT_DECOMP(0x08C2ADCCu, gt::game::st_08C287AC::func_08C2ADCC, gt::ReturnKind::Wor
 GT_DECOMP(0x08C2B500u, gt::game::st_08C287AC::func_08C2B500, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2C09Cu, gt::game::st_08C287AC::func_08C2C09C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2C36Cu, gt::game::st_08C287AC::func_08C2C36C, gt::ReturnKind::Word);
-GT_DECOMP(0x08C2CC88u, gt::game::st_08C287AC::func_08C2CC88, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2D27Cu, gt::game::st_08C287AC::func_08C2D27C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2E14Cu, gt::game::st_08C287AC::func_08C2E14C, gt::ReturnKind::Word);

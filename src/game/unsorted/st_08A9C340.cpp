@@ -72,42 +72,6 @@ void func_08A9C340(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A7BFD0u, {second, self + 0x40u, 0x08CF6FECu});
 }
 
-// Map assignment under the lock at self + 0x4C: stores `value` in the node of the string `key` in the tree at self + 0xC,
-// inserting a node when the key is not there.
-void func_08A9CB38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, guest::heap_lock, {self + 0x4Cu});
-    const u32 node = call(rt, ctx, 0x08C2FB58u, {self + 0xCu, key});
-
-    bool present = false;
-    if (self + 0x10u != node) {  // the lower bound is not the end node
-        const u32 text = word(rt, key);
-        const u32 length = word(rt, text - 0xCu);
-        const u32 node_length = word(rt, word(rt, node + 0x10u) - 0xCu);
-        const u32 shorter = node_length < length ? node_length : length;
-        s32 order = signed_of(call(rt, ctx, guest::memcmp, {text, word(rt, node + 0x10u), shorter}));
-        if (order == 0) order = signed_of(length - node_length);
-        present = order >= 0;
-    }
-
-    if (present) {
-        put(rt, node + 0x14u, value);
-    } else {
-        const u32 holder = frame.at(0xCu);
-        call(rt, ctx, 0x08B88F44u, {holder, key});
-        put(rt, frame.at(0x10u), 0u);
-        const u32 fresh = call(rt, ctx, 0x08C2FED8u, {self + 0xCu, node, holder});
-        const u32 data = word(rt, holder);
-        if (data - 0xCu == 0x08D74FD0u) give(ctx, 0x08D74FD0u);
-        release_string_102(rt, ctx, data, frame.at(0u));
-        put(rt, fresh + 0x14u, value);
-    }
-    call(rt, ctx, guest::heap_unlock, {self + 0x4Cu});
-}
-
 // Builds a string in `out` from `source` and the string at `slot`; with an empty one, `out` gets the string at 0x08C8FA68.
 // Returns `out`.
 void func_08A9CD70(Runtime &rt, AllegrexContext &ctx) {
@@ -339,7 +303,6 @@ void func_08AA0AA4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A9C340u, gt::game::st_08A9C340::func_08A9C340, gt::ReturnKind::Word);
-GT_DECOMP(0x08A9CB38u, gt::game::st_08A9C340::func_08A9CB38, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9CD70u, gt::game::st_08A9C340::func_08A9CD70, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9CEFCu, gt::game::st_08A9C340::func_08A9CEFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9E224u, gt::game::st_08A9C340::func_08A9E224, gt::ReturnKind::Word);

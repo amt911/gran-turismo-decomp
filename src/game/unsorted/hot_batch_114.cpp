@@ -102,13 +102,6 @@ constexpr std::uint32_t kUnlock = 0x08B3457Cu;
 constexpr std::uint32_t kAssign = 0x08A5BAD8u;
 constexpr std::uint32_t kDestroy = 0x08A5B9ECu;
 
-// The end of a function that built a value object in its frame at `temporary`: assigned to `target` (skipped when the
-// target is that temporary itself), then the temporary is destroyed.
-inline void keep_temporary(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t temporary) {
-    if (target != temporary) call_set(rt, ctx, kAssign, {target, word(rt, temporary)});
-    call_set(rt, ctx, kDestroy, {temporary});
-}
-
 } // namespace
 
 // The reference-count steps of a shared object: `ll/sc` on a word of guest memory (single-threaded here, the host never

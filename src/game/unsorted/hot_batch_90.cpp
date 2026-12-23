@@ -101,8 +101,6 @@ private:
 
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
-
 inline std::uint32_t byte_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load8(address); }
 
 // The ll / sc counters (one thread: a plain load and store). A decrement leaves the old value in a0, v0 = 1 (the sc's success flag) and v1 = the address; an increment leaves v0 = 1 and v1 = the address (the old value is in v0 until

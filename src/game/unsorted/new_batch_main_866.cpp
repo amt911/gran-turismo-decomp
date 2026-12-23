@@ -39,11 +39,6 @@ GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_result(rt, ctx, target, arguments, {}).v0;
 }
-// A callee with float arguments ($f12, $f13, ...): returns $f0 and keeps v0 / v1 / f0 as the `jal` leaves them.
-GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> floats) {
-    return call_result(rt, ctx, target, arguments, floats);
-}
 
 // The callee-saved registers a body keeps values in (the harness compares s0-s7, so the caller's values come back).
 class SavedRegisters {
@@ -72,15 +67,6 @@ private:
     u32 values_[8];
     unsigned count_;
 };
-
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-u32 bits_of(float value) { return std::bit_cast<u32>(value); }
 
 // =================================================================================================================
 // 0x08B56D4C (a0 = object): when bit 10 of the word at +0xD1C is set, clear it, take the matrix 0x08B56A88(object) and the

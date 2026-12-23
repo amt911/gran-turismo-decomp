@@ -32,30 +32,10 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
 // The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
 constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
@@ -1153,6 +1133,8 @@ void func_08AE68D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0x3E8u;
     ctx.gpr[3] = 0xFFFFFFFFu;
 }
+void func_08AE6E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[3] = word(rt, G[16] + 4u); for (;;) { G[2] = static_cast<std::int32_t>(word(rt, G[3] + 8u)) < 0 ? 1u : 0u; if (G[2] != 0u) G[3] = 0u; G[4] = G[3]; if (G[3] == 0u) break; call_here(rt, ctx, 0x08AE6DCCu); G[3] = word(rt, G[16] + 4u); } } G[16] = s0; }
+
 // Walks the list at word(self + 0x18) + 4: an entry whose word +8 is negative becomes null and stops it, otherwise
 // 0x08AE740C(entry) runs and the next head is reloaded; v0 = 1 when the walk stopped on that negative word.
 void func_08AE74F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1621,6 +1603,7 @@ HOT183(0x08ACA53Cu, func_08ACA53C, Word);
 // HOT183(0x08ACD86Cu, func_08ACD86C, Word);  // no comparable synthetic case yet
 HOT183(0x08AD2060u, func_08AD2060, Word);
 HOT183(0x08AE68D8u, func_08AE68D8, Word);
+HOT183(0x08AE6E4Cu, func_08AE6E4C, Word);
 HOT183(0x08AE74F4u, func_08AE74F4, Word);
 HOT183(0x08AEFD48u, func_08AEFD48, Word);
 HOT183(0x08B084A8u, func_08B084A8, Word);

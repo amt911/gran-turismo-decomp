@@ -20,13 +20,6 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
@@ -34,27 +27,12 @@ std::int32_t trunc_w_s(float value) {
     if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 // A guest call with the argument registers set like the original sets them before the jal (a0-a3, t0-t3 in order): what the callee
@@ -90,33 +68,6 @@ void drop_string_reference(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
     ctx.gpr[4] = representation;
     ctx.gpr[5] = frame.at(0u);
     if (remaining <= 0) call_set(rt, ctx, destroy, {representation, frame.at(0u)});
-}
-
-// Like call_set, with float arguments in f12, f13 (set as the original sets them before the jal).
-void call_set_floats(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target,
-                     std::initializer_list<std::uint32_t> arguments, std::initializer_list<float> floats) {
-    unsigned reg = 4u;
-    for (const std::uint32_t argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-}
-
-// The start of 0x08972E2C and 0x08972EF0: the stream's virtual +8 fills a temporary (text data at frame + 0xC, frame + 0x14 points
-// at frame + 4) under the 0x08CCD9F0 descriptor, then the text it gave is dropped (the descriptor retagged 0x08CCD990).
-void read_stream_text(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 stream) {
-    const u32 vtable = word(rt, stream);
-    put(rt, frame.at(0xCu), kEmptyStreamText + 0xCu);
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    put(rt, frame.at(8u), 0x08CCD9F0u);
-    put(rt, frame.at(0x14u), frame.at(4u));
-    call_set(rt, ctx, word(rt, vtable + 8u), {stream, frame.at(8u)});
-    const u32 data = word(rt, frame.at(0xCu));
-    put(rt, frame.at(8u), 0x08CCD990u);
-    drop_string_reference(rt, ctx, frame, data, kEmptyStreamText, 0x08B8542Cu);
 }
 
 // 0x088771CC / 0x08877290: reads a value pair into a frame slot through three calls, and when the second field of the result is

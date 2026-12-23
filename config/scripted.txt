@@ -3,7 +3,6 @@
 08B10EF0	pilot: tail path reaches sceKernelDelayThread; compared with GT_SYNTH scripted imports
 08AEED10	pilot: WaitSema x2 and SignalSema x2 on semaphores the scene leaves held; ring length poked by scene_pokes
 08A4F784	sceFont calls answered by the gate
-08A511E0	sceFont open / find / configure calls answered by the gate
 08AB7754	sceImposeSetLanguageMode answered by the gate
 08ACDEF0	movie open: file read over a fake mount list, every sceMpeg / scePsmf call answered by the gate (17 a case)
 08AEAD38	sound start-up: sceAudio, semaphore and thread calls answered by the gate
@@ -18,7 +17,6 @@
 08B33D3C	sceIoRead answered by the gate
 08B4665C	sceNetAdhocPtpRecv answered by the gate
 08A2BDF0	module loads answered by the gate
-08A5159C	glyph loop: two sceLibFont calls answered by the gate; the cases end the loop through its own flag byte
 088E2F80	scene destructor: the sceKernelDelayThread while the job queue drains answered by the gate
 088E379C	deleting destructor of the same scene: as 088E2F80
 089ABDCC	sceKernelSleepThread (NID 0x9ACE131E) answered by the gate in every compared case

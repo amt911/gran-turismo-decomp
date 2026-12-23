@@ -230,7 +230,6 @@ void func_089A5BCC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0x38u, 0x08CBAF78u);
     put(rt, object + 0x120u, 0u);
     put(rt, object + 0x124u, 0u);
-    give(ctx, 0x08CBAF78u);
     call(rt, ctx, 0x08B85EB8u, {object + 0x128u, 0x08CA4F10u, frame.at(0x0u)});
 
     const u32 empty_text = 0x08D74FDCu;
@@ -251,7 +250,6 @@ void func_089A5BCC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0x144u, 0u);
     put(rt, object + 0x148u, 0u);
     put(rt, object + 0x14Cu, 0u);
-    give(ctx, 0x08CF0000u);
     call(rt, ctx, 0x089F09DCu, {object + 0x150u, 0x08CF6ED8u, option, list});
 
     const u32 first_tree = object + 0x154u;
@@ -270,7 +268,6 @@ void func_089A5BCC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, second_tree + 0xCu, second_header);
     const u32 state = word(rt, object + 0x110u) | 1u;
     put(rt, object + 0x110u, state);
-    give(ctx, state);
     call(rt, ctx, 0x0896A824u, {object, 0u, first_header, second_header});
     const u32 options = word(rt, object + 0x60u) | 8u;
     put(rt, object + 0x60u, options);

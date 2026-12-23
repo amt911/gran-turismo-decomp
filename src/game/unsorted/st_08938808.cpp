@@ -42,29 +42,6 @@ void func_08938984(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, writer);
 }
 
-// Prepares the object a0 for a1 bytes with parameter a2: 0x08939F4C runs first; when word(a0 + 0x10) is zero the offset
-// (a1 - a1 % 8 + 0x18) is stored at +0xC and a buffer of offset * a2 bytes is allocated (0x08B35DA0) into +0x10, with
-// a1 at +4 and a2 at +8. Then 0x08939F54 and the tail call to 0x0893A2AC.
-void func_0893A31C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const s32 length = signed_of(argument(ctx, 1));
-    const u32 param = argument(ctx, 2);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08939F4Cu, {object});
-        const u32 offset = static_cast<u32>(length - (length < 0 ? length + 7 : length) / 8 * 8 + 0x18);
-        if (word(rt, object + 0x10u) == 0u) {
-            put(rt, object + 0xCu, offset);
-            const u32 buffer = call(rt, ctx, 0x08B35DA0u, {offset * param});
-            put(rt, object + 0x10u, buffer);
-            put(rt, object + 4u, argument(ctx, 1));
-            put(rt, object + 8u, param);
-        }
-        call(rt, ctx, 0x08939F54u, {object});
-    }
-    tail_call(ctx, 0x0893A2ACu, {object});
-}
-
 // Sets the value a2 for key a1 in the object a0: 0x08939F4C locks, 0x0893A174 looks the key up; a found index runs
 // 0x0893A3DC, copies the value with 0x08B79A88 and commits with 0x0893A13C; 0x08939F54 unlocks. Returns 1 if it ran.
 void func_0893A414(Runtime &rt, AllegrexContext &ctx) {
@@ -191,7 +168,6 @@ void func_089419D8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08938984u, gt::game::st_08938808::func_08938984, gt::ReturnKind::Word);
-GT_DECOMP(0x0893A31Cu, gt::game::st_08938808::func_0893A31C, gt::ReturnKind::Word);
 GT_DECOMP(0x0893A414u, gt::game::st_08938808::func_0893A414, gt::ReturnKind::Word);
 GT_DECOMP(0x089416D4u, gt::game::st_08938808::func_089416D4, gt::ReturnKind::Word);
 GT_DECOMP(0x089419D8u, gt::game::st_08938808::func_089419D8, gt::ReturnKind::Word);

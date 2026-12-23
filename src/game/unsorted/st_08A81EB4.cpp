@@ -69,28 +69,6 @@ void func_08A82FB0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Sets the holder `out` to (this[0x1C]:this[0x18] < the 64-bit value of *ptr's vtable +0x40, signed high word) through
-// 0x08A97A6C on the frame temporary, then drops the temporary.
-void func_08A83AC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 ptr = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = word(rt, ptr);
-    const u32 low = word(rt, self + 0x18u);
-    const u32 high = word(rt, self + 0x1Cu);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB168Cu});
-    const u32 vtable = word(rt, object);
-    const u32 result_lo = call(rt, ctx, word(rt, vtable + 0x40u), {object});
-    const u32 result_hi = given_high(ctx);
-    u32 flag = 0u;
-    if (signed_of(high) < signed_of(result_hi)) flag = 1u;
-    else if (high == result_hi && low < result_lo) flag = 1u;
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), flag});
-    if (out != frame.at(0u)) call(rt, ctx, guest::holder_reset, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // Bumps the 64-bit counter at self + 0x18 / +0x1C, passes (carry, old low, old high) to 0x08A83160 over the frame
 // temporary, then resets the holder `target` and drops the temporary.
 void func_08A83DD4(Runtime &rt, AllegrexContext &ctx) {
@@ -246,7 +224,6 @@ void func_08A86E70(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A81EB4u, gt::game::st_08A81EB4::func_08A81EB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A81F80u, gt::game::st_08A81EB4::func_08A81F80, gt::ReturnKind::Word);
 GT_DECOMP(0x08A82FB0u, gt::game::st_08A81EB4::func_08A82FB0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A83AC0u, gt::game::st_08A81EB4::func_08A83AC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A83DD4u, gt::game::st_08A81EB4::func_08A83DD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A83E98u, gt::game::st_08A81EB4::func_08A83E98, gt::ReturnKind::Word);
 GT_DECOMP(0x08A84048u, gt::game::st_08A81EB4::func_08A84048, gt::ReturnKind::Word);

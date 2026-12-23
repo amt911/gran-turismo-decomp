@@ -73,12 +73,6 @@ void assign_counted(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 data, u32 c
     release(rt, ctx, word(rt, slot + 4u));
     put(rt, slot + 4u, counted);
 }
-// Signed `div` (quotient in LO). The original traps on a zero divisor; the draft keeps the C defined there.
-s32 quotient(u32 numerator, u32 denominator) {
-    if (denominator == 0u) return 0;
-    return static_cast<s32>(static_cast<std::int64_t>(static_cast<s32>(numerator)) /
-                            static_cast<std::int64_t>(static_cast<s32>(denominator)));
-}
 // libstdc++'s copy-on-write string whose text starts at `text`: its representation is the 0xC bytes before it, with
 // the use count at text - 4. The shared empty representation 0x08D75298 is left alone; when the count does not stay
 // positive (0x08B60804 answers the old one) 0x08B93554 frees the representation. `tag` is the stack byte passed as a1.
@@ -87,18 +81,6 @@ void release_text(Runtime &rt, AllegrexContext &ctx, u32 text, u32 tag) {
     if (representation == 0x08D75298u) return;
     if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     (void)call(rt, ctx, 0x08B93554u, {representation, tag});
-}
-// One element of the container (four words: two shared pointers, data then count): the words are written and each
-// count taken (the asm's two ll/sc increments).
-void push_element(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    const u32 count1 = word(rt, source + 4u);
-    const u32 count2 = word(rt, source + 0xCu);
-    put(rt, destination, word(rt, source));
-    put(rt, destination + 4u, count1);
-    if (count1 != 0u) atomic_inc(rt, ctx, count1 + 4u);
-    put(rt, destination + 8u, word(rt, source + 8u));
-    put(rt, destination + 0xCu, count2);
-    if (count2 != 0u) atomic_inc(rt, ctx, count2 + 4u);
 }
 
 // The callee-saved integer registers a body keeps values in (the caller's values have to come back).

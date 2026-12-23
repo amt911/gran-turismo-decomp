@@ -249,7 +249,6 @@ void func_08883E74(Runtime &rt, AllegrexContext &ctx) {
     const u32 table = word(rt, handler);
     const u32 current = word(rt, self + 0x16F0u);
     const u32 notify = word(rt, table + 0x30u);
-    give(ctx, table);
     const u32 label = call(rt, ctx, 0x0886C31Cu, {owner, width});
     call(rt, ctx, notify, {handler, current, label});
     const u32 started = word(rt, self + 0x16F4u);

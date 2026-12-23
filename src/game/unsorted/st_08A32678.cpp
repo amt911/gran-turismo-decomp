@@ -75,31 +75,6 @@ void func_08A32BF4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B8D51Cu, {self, 0x08CACC14u, 0x08A327A4u, 0u});
 }
 
-// Adder (destination holder, source): adds the 64-bit values of the source's two operands and puts a new object holding the
-// sum into the destination.
-void func_08A3397C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u64 left = call_wide(rt, ctx, 0x08B2DFB4u, {destination, source});
-    call(rt, ctx, 0x08A33604u, {frame.at(0u), source});
-    const u32 operand = word(rt, frame.at(0u));
-    if (operand == 0u) call(rt, ctx, guest::null_object_check, {0x08CACCECu});
-    const u64 right = call_wide(rt, ctx, 0x08B1B668u, {operand + 0x14u});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-    call(rt, ctx, 0x08A337A8u, {frame.at(4u)});
-    const u32 result = word(rt, frame.at(4u));
-    if (result == 0u) call(rt, ctx, guest::null_object_check, {0x08CACCECu});
-    const u64 total = left + right;
-    const u64 value = call_wide(rt, ctx, 0x08B1B740u, {static_cast<u32>(total), static_cast<u32>(total >> 32)});
-    const u32 low = static_cast<u32>(value), high = static_cast<u32>(value >> 32);
-    put(rt, result + 0x18u, high);
-    put(rt, result + 0x14u, low);
-    give_pair(ctx, low >> 16, high >> 16);
-    if (destination != frame.at(4u)) call(rt, ctx, guest::holder_reset, {destination, word(rt, frame.at(4u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-}
-
 // Script method (-, self, argument count, argument array): calls 08A34FB8 on self's object with the value made from args[0] and
 // a float taken from args[1] (1.0 when absent).
 void func_08A36240(Runtime &rt, AllegrexContext &ctx) {
@@ -336,7 +311,6 @@ void func_08A3B330(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A32678u, gt::game::st_08A32678::func_08A32678, gt::ReturnKind::Word);
 GT_DECOMP(0x08A32BF4u, gt::game::st_08A32678::func_08A32BF4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A3397Cu, gt::game::st_08A32678::func_08A3397C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A36240u, gt::game::st_08A32678::func_08A36240, gt::ReturnKind::Word);
 GT_DECOMP(0x08A37B88u, gt::game::st_08A32678::func_08A37B88, gt::ReturnKind::Word);
 GT_DECOMP(0x08A38304u, gt::game::st_08A32678::func_08A38304, gt::ReturnKind::Word);

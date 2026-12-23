@@ -170,68 +170,6 @@ void func_08A9DD70(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, probe);  // a callee returning its v0 untouched gets the probe the asm left there
 }
 
-// Destructor of the object at self: stores the vtable 0x08CD48C0, notifies 0x08A9DCB0(1), releases +0x78, +0x74, +0x4C, the
-// two allocator blocks at +0x48 and +0x44 (unless the empty sentinel 0x08D74FD0; 0x08B8542C gets sp+1 / sp), the handles at
-// +0x40, +0x3C, +0x38, +0x34, then +0x2C, +0x24, the pair at +0xC (with +0x14) and finally 0x08A5BB5C(self).
-void func_08A9DEE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CD48C0u);
-    give(ctx, 0x08CD48C0u);
-    call(rt, ctx, 0x08A9DCB0u, {1u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x78u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x74u});
-    call(rt, ctx, 0x08B28DC4u, {self + 0x4Cu});
-    const u32 first = word(rt, self + 0x48u);
-    if (first - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {first - 4u, 0xFFFFFFFFu});
-        if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {first - 0xCu, frame.at(1u)});
-    }
-    const u32 second = word(rt, self + 0x44u);
-    if (second - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {second - 4u, 0xFFFFFFFFu});
-        if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {second - 0xCu, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x3Cu});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x38u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x34u});
-    call(rt, ctx, 0x08C2F9F0u, {self + 0x2Cu});
-    call(rt, ctx, 0x08C2F9A4u, {self + 0x24u});
-    call(rt, ctx, 0x08C301B0u, {self + 0xCu, word(rt, self + 0x14u)});
-    call(rt, ctx, 0x08A5BB5Cu, {self});
-}
-
-// Same destructor as 0x08A9DEE4 (same code), answering the result of 0x08A5BB5C(self).
-void func_08A9DFEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CD48C0u);
-    give(ctx, 0x08CD48C0u);
-    call(rt, ctx, 0x08A9DCB0u, {1u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x78u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x74u});
-    call(rt, ctx, 0x08B28DC4u, {self + 0x4Cu});
-    const u32 first = word(rt, self + 0x48u);
-    if (first - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {first - 4u, 0xFFFFFFFFu});
-        if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {first - 0xCu, frame.at(1u)});
-    }
-    const u32 second = word(rt, self + 0x44u);
-    if (second - 0xCu != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {second - 4u, 0xFFFFFFFFu});
-        if (signed_of(released) <= 0) call(rt, ctx, 0x08B8542Cu, {second - 0xCu, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x40u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x3Cu});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x38u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x34u});
-    call(rt, ctx, 0x08C2F9F0u, {self + 0x2Cu});
-    call(rt, ctx, 0x08C2F9A4u, {self + 0x24u});
-    call(rt, ctx, 0x08C301B0u, {self + 0xCu, word(rt, self + 0x14u)});
-    call(rt, ctx, 0x08A5BB5Cu, {self});
-}
-
 // Calls 0x08BEED1C on the object at self + 0x20 and answers a2 (the third argument).
 void func_08A9E32C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -253,6 +191,4 @@ GT_DECOMP(0x08A9C650u, gt::game::st_08A9A048::func_08A9C650, gt::ReturnKind::Wor
 GT_DECOMP(0x08A9C70Cu, gt::game::st_08A9A048::func_08A9C70C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9C778u, gt::game::st_08A9A048::func_08A9C778, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9DD70u, gt::game::st_08A9A048::func_08A9DD70, gt::ReturnKind::Word);
-GT_DECOMP(0x08A9DEE4u, gt::game::st_08A9A048::func_08A9DEE4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A9DFECu, gt::game::st_08A9A048::func_08A9DFEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9E32Cu, gt::game::st_08A9A048::func_08A9E32C, gt::ReturnKind::Word);

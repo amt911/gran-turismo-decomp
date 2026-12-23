@@ -165,14 +165,6 @@ void func_08950438(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// The original's atomic refcount decrement (`ll`/`sc`, single-threaded here so the `sc` always lands): answers the
-// value before the decrement.
-bool release_count(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-
 // 0x08917300 (a0 = container, a1 = count): resets the container through 08BDC338 and releases the temporary it returned
 // on the frame; then fills the array at +0 with `count` 8-byte pairs — an object from alloc(0x18) built by 08916A50
 // (its answer is discarded: the original keeps the *allocation* in s0 and hands that to 08B8E380 and to the node at

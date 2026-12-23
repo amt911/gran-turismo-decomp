@@ -24,8 +24,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
 void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
 
@@ -158,28 +156,6 @@ void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x0884CC98 (a0 = arg0, a1..t1 = args): allocates 0x28 bytes, calls the builder with the block and the args, stores
 // its result in a frame slot and passes it to the final callee with arg0; v0 = that callee's result.
-
-// The two builders below differ only in their callees: allocate 0x2C bytes, call the builder with the block and the
-// pointer/word arguments, then store its result in a frame slot and pass it to the final callee with a0.
-void build_and_store(Runtime &rt, AllegrexContext &ctx, u32 builder, u32 final_callee) {
-    const u32 arg0 = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0);
-    ctx.gpr[16] = arg1;
-    ctx.gpr[17] = a2;
-    ctx.gpr[18] = a3;
-    ctx.gpr[19] = t0;
-    ctx.gpr[20] = arg0;
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x2Cu, 4u});
-    const u32 built = call(rt, ctx, builder, {block, arg1, a2, a3, t0});
-    put(rt, sp, built);
-    call(rt, ctx, final_callee, {arg0, sp});
-}
 
 // 0x0899C7F4 and 0x0899CA0C: the same shape, calling 0x0899C6E0 / 0x0899C900 as the builder.
 

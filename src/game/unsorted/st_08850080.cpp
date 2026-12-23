@@ -127,35 +127,6 @@ void func_08856E5C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
 }
 
-// Puts into the holder a0 a new two-element array whose elements are the two values 0x088A60A8 and 0x088A60C8 give for the
-// object found from a1.
-void func_08857798(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x088547C4u, {frame.at(8u), source});
-    const u32 owner = word(rt, frame.at(8u));
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08C9E188u});
-    const u32 member = call(rt, ctx, 0x08854678u, {owner});
-    call(rt, ctx, guest::holder_destroy, {frame.at(8u)});
-    call(rt, ctx, 0x08A98C1Cu, {frame.at(0xCu), 2u});
-
-    const u32 first_element = word(rt, word(rt, frame.at(0xCu)) + 0x14u);
-    const u32 first_value = call(rt, ctx, 0x088A60A8u, {member});
-    call(rt, ctx, guest::new_integer_object, {frame.at(4u), first_value});
-    if (first_element != frame.at(4u)) call(rt, ctx, guest::holder_reset, {first_element, word(rt, frame.at(4u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-
-    const u32 second_element = word(rt, word(rt, frame.at(0xCu)) + 0x14u) + 4u;
-    const u32 second_value = call(rt, ctx, 0x088A60C8u, {member});
-    call(rt, ctx, guest::new_integer_object, {frame.at(0u), second_value});
-    if (second_element != frame.at(0u)) call(rt, ctx, guest::holder_reset, {second_element, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-
-    if (output != frame.at(0xCu)) call(rt, ctx, guest::holder_reset, {output, word(rt, frame.at(0xCu))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0xCu)});
-}
-
 // Constructor of the object a0: vtable 0x08CBD238, an 8-byte member at +0x14 built from a1 and the byte a2, and at +0x18
 // the address of the static 0x08D751E8, which is initialised the first time.
 void func_08857E1C(Runtime &rt, AllegrexContext &ctx) {
@@ -299,7 +270,6 @@ GT_DECOMP(0x08850080u, gt::game::st_08850080::func_08850080, gt::ReturnKind::Wor
 GT_DECOMP(0x088536DCu, gt::game::st_08850080::func_088536DC, gt::ReturnKind::Word);
 GT_DECOMP(0x088538E4u, gt::game::st_08850080::func_088538E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08856E5Cu, gt::game::st_08850080::func_08856E5C, gt::ReturnKind::Word);
-GT_DECOMP(0x08857798u, gt::game::st_08850080::func_08857798, gt::ReturnKind::Word);
 GT_DECOMP(0x08857E1Cu, gt::game::st_08850080::func_08857E1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08858A54u, gt::game::st_08850080::func_08858A54, gt::ReturnKind::Word);
 GT_DECOMP(0x0885C0E8u, gt::game::st_08850080::func_0885C0E8, gt::ReturnKind::Word);

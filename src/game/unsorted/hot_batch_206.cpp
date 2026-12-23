@@ -19,42 +19,13 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     const unsigned shift = 32u - bits;
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
-std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -109,13 +80,6 @@ private:
     float fpr_[12];
 };
 
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
-
 } // namespace
 
 #define G ctx.gpr
@@ -125,131 +89,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
 namespace {
-// Family 08A8B224 / 08A8B2C8 / 08A8B36C / 08A8B5D4 (they differ only in `middle`): the object's words at +0x18 and +0x1C go to `middle`
-// with the method at 0x58 of *a3 (run on the object) between; the result of 08A8B098 on a stack slot is copied to dest when dest is not that slot.
-void copy_pair_through_vtable(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 middle) {
-    const u32 object = ctx.gpr[4];
-    const u32 dest = ctx.gpr[5];
-    const u32 source = word(rt, ctx.gpr[7]);
-    const u32 pair_a = word(rt, object + 0x18u);
-    const u32 pair_b = word(rt, object + 0x1Cu);
-    ctx.gpr[16] = source;
-    ctx.gpr[17] = dest;
-    ctx.gpr[18] = pair_a;
-    ctx.gpr[19] = pair_b;
-    if (source == 0u) {
-        ctx.gpr[4] = 0x08CB1BE8u;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-    }
-    const u32 vtable = word(rt, source);
-    const u32 method = word(rt, vtable + 0x58u);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[4] = source;
-    ctx.gpr[5] = method;
-    call_here(rt, ctx, method);
-    ctx.gpr[6] = ctx.gpr[2];
-    ctx.gpr[4] = pair_a;
-    ctx.gpr[5] = pair_b;
-    ctx.gpr[7] = ctx.gpr[3];
-    call_here(rt, ctx, middle);
-    ctx.gpr[6] = ctx.gpr[2];
-    ctx.gpr[7] = ctx.gpr[3];
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08A8B098u);
-    const u32 slot = frame.at(0u);
-    if (dest != slot) {
-        ctx.gpr[4] = dest;
-        ctx.gpr[5] = word(rt, slot);
-        call_here(rt, ctx, 0x08A5BAD8u);
-    }
-    ctx.gpr[4] = slot;
-    call_here(rt, ctx, 0x08A5B9ECu);
-}
-
-// Family 08C3216C / 08C322AC / 08C3253C (they differ only in `first` and `second`): calls `first`, then either `second` and a copy
-// (link == 0) or the method at 0xF4 of the object `link` it read (link != 0), and ends with 08A5B9EC on the slot.
-void forward_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 first, u32 second) {
-    const u32 out = frame.at(4u);
-    const u32 object = ctx.gpr[6];
-    ctx.gpr[16] = object;
-    ctx.gpr[18] = out;
-    ctx.gpr[4] = ctx.gpr[5];
-    ctx.gpr[5] = frame.at(8u);
-    call_here(rt, ctx, first);
-    const u32 link = word(rt, object);
-    ctx.gpr[17] = link;
-    ctx.gpr[4] = frame.at(0u);
-    if (link == 0u) {
-        ctx.gpr[6] = word(rt, frame.at(8u));
-        ctx.gpr[7] = word(rt, frame.at(0xCu));
-        ctx.gpr[4] = out;
-        call_here(rt, ctx, second);
-        ctx.gpr[4] = object;
-        if (object != out) {
-            ctx.gpr[5] = word(rt, frame.at(4u));
-            call_here(rt, ctx, 0x08A5BAD8u);
-        }
-        ctx.gpr[4] = out;
-        call_here(rt, ctx, 0x08A5B9ECu);
-    } else {
-        ctx.gpr[6] = word(rt, frame.at(8u));
-        ctx.gpr[7] = word(rt, frame.at(0xCu));
-        const u32 method = word(rt, link + 0xF4u);
-        ctx.gpr[16] = method;
-        ctx.gpr[2] = link;
-        call_here(rt, ctx, second);
-        ctx.gpr[4] = link;
-        ctx.gpr[5] = frame.at(0u);
-        call_here(rt, ctx, method);
-        ctx.gpr[4] = frame.at(0u);
-        call_here(rt, ctx, 0x08A5B9ECu);
-    }
-}
-
-// Family 08937BFC / 08937EBC (they differ only in `finish`): 08938DC8 fills the block at sp+0x40; it is copied in 16-byte steps to sp+0,
-// its first, second and last words are stored into the caller's object `out`, and `finish` runs on it. The result is the
-// reloaded word when `finish` returns non-zero, else 0xFFFFFFFF.
-void copy_block_and_finish(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 finish) {
-    const u32 out = ctx.gpr[4];
-    u32 src = frame.at(0x40u);
-    ctx.gpr[16] = src;
-    ctx.gpr[17] = out;
-    ctx.gpr[4] = src;
-    call_here(rt, ctx, 0x08938DC8u);
-    const u32 end = frame.at(0x70u);
-    ctx.gpr[7] = end;
-    u32 dst = frame.at(0u);
-    do {
-        const u32 w0 = word(rt, src);
-        const u32 w1 = word(rt, src + 4u);
-        const u32 w2 = word(rt, src + 8u);
-        const u32 w3 = word(rt, src + 0xCu);
-        put(rt, dst, w0);
-        src += 0x10u;
-        dst += 0x10u;
-        put(rt, dst - 0xCu, w1);
-        put(rt, dst - 8u, w2);
-        put(rt, dst - 4u, w3);
-    } while (src != end);
-    ctx.gpr[6] = dst;
-    const u32 first = word(rt, src);
-    const u32 last = word(rt, src + 8u);
-    const u32 second = word(rt, src + 4u);
-    put(rt, dst, first);
-    ctx.gpr[4] = out;
-    put(rt, dst + 8u, last);
-    put(rt, dst + 4u, second);
-    const u32 s0_back = word(rt, frame.at(0x10u));
-    const u32 v0_back = word(rt, frame.at(0x20u));
-    ctx.gpr[16] = s0_back;
-    put(rt, out + 8u, s0_back);
-    put(rt, out + 4u, v0_back);
-    ctx.gpr[2] = v0_back;
-    ctx.gpr[3] = first;
-    const u32 result = call_set(rt, ctx, finish, {out, second, dst, end});
-    ctx.gpr[3] = result != 0u ? s0_back : 0xFFFFFFFFu;
-    ctx.gpr[2] = ctx.gpr[3];
-}
 
 // Family 08B7780C / 08B778B0 (they differ only in `tail`): `kind` (a0) 1 calls 08B77918; 0 calls 08C7A910; 2 calls 08C7A920; other
 // values pass through. A non-negative result goes to `tail` with (result, a1, a2), and v1 = 0xFFFFFFF7 when it is negative.

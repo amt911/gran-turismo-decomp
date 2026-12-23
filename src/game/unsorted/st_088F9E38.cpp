@@ -235,7 +235,6 @@ void func_088FC214(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 name = call_virtual(rt, ctx, object, 8u, {object});
     const u32 kind = word(rt, word(rt, entry + 4u) + 0x2Cu);
-    give(ctx, kind);
     bool direct = kind == 0u && call(rt, ctx, 0x08906398u, {entry + 0x34u}) != 0u;
     if (!direct) direct = call(rt, ctx, guest::strcmp, {name, 0x08CA0DBCu}) != 0u;
     u32 flag = 0u;

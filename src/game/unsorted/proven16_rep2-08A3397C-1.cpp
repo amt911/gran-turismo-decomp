@@ -83,22 +83,9 @@ private:
     std::array<float, 8> saved_{};
 };
 
-// A guest call; afterwards v0 holds its result (the batch files' convention).
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
 // The same, keeping v1 and f0 as the callee left them (a caller here reads the second register of a 64-bit answer).
 GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// A guest call with float arguments ($f12, $f13, ... in order); f0 is the answer.
-GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<float> arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, {}, arguments);
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
@@ -117,38 +104,6 @@ GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::init
 // ---------------------------------------------------------------------------------------------------------------
 constexpr u32 kEmptyString = 0x08D74FD0u;
 
-// The value v0 holds after the release, exactly as the asm leaves it: the previous v0 when the cell is the shared
-// empty one, the reference-count answer, or the dispose call's answer.
-u32 release_cell(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    const u32 cell = data - 0xCu;
-    if (cell == kEmptyString) return ctx.gpr[2];
-    const u32 references = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(references) > 0) return references;
-    return call(rt, ctx, 0x08B8542Cu, {cell, scratch});
-}
-
-void walk_names(Runtime &rt, AllegrexContext &ctx, u32 base, u32 first) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, base, {self});
-    u32 node = call(rt, ctx, first, {0u});
-    if (node == 0u) return;  // v0 = the list call's answer, 0
-    for (;;) {
-        call(rt, ctx, 0x08B85EB8u, {frame.at(4u), word(rt, node), frame.at(2u)});
-        call(rt, ctx, 0x08B88F44u, {frame.at(0x10u), frame.at(4u)});
-        call(rt, ctx, 0x08BE9D90u, {self, frame.at(0x10u)});
-        (void)release_cell(rt, ctx, word(rt, frame.at(0x10u)), frame.at(1u));
-        // The second temporary is re-read after the first release (that call may have replaced it), and the
-        // `lw v0, 4(sp)` the asm does at the head of the second cleanup is what v0 ends with when it is empty.
-        const u32 text = word(rt, frame.at(4u));
-        ctx.gpr[2] = text;
-        (void)release_cell(rt, ctx, text, frame.at(0u));
-        node = word(rt, node + 0xCu);
-        if (node == 0u) return;
-    }
-}
-
 
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08A3397C / 0x08A33AA8: the fixed-point pair adders.
@@ -159,36 +114,6 @@ void walk_names(Runtime &rt, AllegrexContext &ctx, u32 base, u32 first) {
 // verbatim (the asm re-inserts both halves of each word). `this` receives the target (0x08A5BAD8) unless it is the
 // temporary itself; the temporary is always released (0x08A5B9EC). v0 = the last release's answer.
 // ---------------------------------------------------------------------------------------------------------------
-void combine_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x40u);
-    const GuestResult left = call_result(rt, ctx, 0x08B2DFB4u, {self, source});
-    call(rt, ctx, 0x08A33604u, {frame.at(0u), source});
-    const u32 holder = word(rt, frame.at(0u));
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
-    const GuestResult right = call_result(rt, ctx, 0x08B1B668u, {holder + 0x14u});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A337A8u, {frame.at(4u)});
-    const u32 target = word(rt, frame.at(4u));
-    if (target == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
-    u32 low;
-    u32 high;
-    if (subtract) {
-        low = right.v0 - left.v0;
-        high = (right.v1 - left.v1) - (right.v0 < low ? 1u : 0u);
-    } else {
-        low = left.v0 + right.v0;
-        high = (left.v1 + right.v1) + (low < left.v0 ? 1u : 0u);
-    }
-    const GuestResult sum = call_result(rt, ctx, 0x08B1B740u, {low, high});
-    // The asm's ins/ext pair rebuilds each answer word from its two halves; the net value is the word itself.
-    put(rt, target + 0x18u, sum.v1);
-    put(rt, target + 0x14u, sum.v0);
-    if (self != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // The four rotation helpers.
@@ -198,19 +123,50 @@ void combine_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 // angle helper 08B4A430(x, y) once or twice depending on whether that answer is zero. The `-2.0f` variants fold the
 // negated product into the argument instead of into the angle input (`lui 0xC000` is -2.0f).
 // ---------------------------------------------------------------------------------------------------------------
-void store_float(Runtime &rt, u32 address, float value) { put_float(rt, address, value); }
-
-// `s == 0` picks the one-call arm: the first output gets 0.0f and the second the angle; otherwise the first output
-// gets the first angle and the second the second. The zero store happens before its call (the asm's delay slot).
-void two_angles(Runtime &rt, AllegrexContext &ctx, bool zero, float x1, float y1, float x2, float y2, u32 first,
-                u32 second) {
-    if (zero) {
-        store_float(rt, first, 0.0f);
-        store_float(rt, second, call_floats(rt, ctx, 0x08B4A430u, {x1, y1}).f0);
-    } else {
-        store_float(rt, first, call_floats(rt, ctx, 0x08B4A430u, {x1, y1}).f0);
-        store_float(rt, second, call_floats(rt, ctx, 0x08B4A430u, {x2, y2}).f0);
-    }
+// The adder, written out on its own: every callee's v0 / v1 / f0 is carried on, the combined pair is also stored in
+// the frame, and v0..a3 hold what the ins/ext sequence leaves when the last two calls are made. s0..s6 hold the
+// original's values at each call.
+void func_08A3397C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 source = ctx.gpr[5];
+    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
+    GuestFrame frame(ctx, 0x40u);
+    ctx.gpr[16] = source;
+    ctx.gpr[22] = self;
+    ctx.gpr[21] = frame.at(4u);
+    const GuestResult left = call_result(rt, ctx, 0x08B2DFB4u, {self, source});
+    ctx.gpr[18] = left.v0;
+    ctx.gpr[19] = left.v1;
+    call_result(rt, ctx, 0x08A33604u, {frame.at(0u), source});
+    const u32 holder = word(rt, frame.at(0u));
+    ctx.gpr[16] = holder;
+    if (holder == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
+    const GuestResult right = call_result(rt, ctx, 0x08B1B668u, {holder + 0x14u});
+    ctx.gpr[16] = right.v0;
+    ctx.gpr[17] = right.v1;
+    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+    call_result(rt, ctx, 0x08A337A8u, {frame.at(4u)});
+    const u32 target = word(rt, frame.at(4u));
+    ctx.gpr[20] = target;
+    if (target == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
+    const u32 low = left.v0 + right.v0;
+    const u32 high = (low < left.v0 ? 1u : 0u) + (left.v1 + right.v1);
+    const GuestResult sum = call_result(rt, ctx, 0x08B1B740u, {low, high});
+    // Each answer word is rebuilt from its two halves (net value: the word itself); v0 / v1 end as the high halves.
+    ctx.gpr[2] = sum.v0 >> 16u;
+    ctx.gpr[3] = sum.v1 >> 16u;
+    ctx.gpr[4] = self;
+    ctx.gpr[5] = sum.v1;
+    ctx.gpr[6] = sum.v0;
+    ctx.gpr[7] = sum.v1 & 0xFFFFu;
+    put(rt, frame.at(0x10u), sum.v0);
+    put(rt, frame.at(0x14u), sum.v1);
+    put(rt, frame.at(8u), sum.v0);
+    put(rt, frame.at(0xCu), sum.v1);
+    put(rt, target + 0x18u, sum.v1);
+    put(rt, target + 0x14u, sum.v0);
+    if (self != frame.at(4u)) call_result(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(4u))});
+    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 }
 
 // p0..p3 are the four inputs (read before any call: an output may alias a0). Each product and each difference is its
@@ -220,24 +176,6 @@ struct Quat {
     float p0p1, p0p2, p0p3, p1p2, p1p3, p2p3;
     float p0sq, p1sq, p2sq;
 };
-
-Quat load_quat(Runtime &rt, u32 base) {
-    Quat q{};
-    q.p0 = float_at(rt, base + 0u);
-    q.p1 = float_at(rt, base + 4u);
-    q.p2 = float_at(rt, base + 8u);
-    q.p3 = float_at(rt, base + 0xCu);
-    q.p0p1 = q.p0 * q.p1;
-    q.p0p2 = q.p0 * q.p2;
-    q.p0p3 = q.p0 * q.p3;
-    q.p1p2 = q.p1 * q.p2;
-    q.p1p3 = q.p1 * q.p3;
-    q.p2p3 = q.p2 * q.p3;
-    q.p0sq = q.p0 * q.p0;
-    q.p1sq = q.p1 * q.p1;
-    q.p2sq = q.p2 * q.p2;
-    return q;
-}
 
 // 0x08C52A3C: 08C5250C gets 2*(p0*p1 + p2*p3) (its answer goes to a3) and the angle inputs are the p1*p2 - p0*p3
 // diagonal pair; a1 receives 0 on the zero arm.
@@ -297,45 +235,10 @@ Quat load_quat(Runtime &rt, u32 base) {
 // this same address whose answer goes to the copy's +0xC. The node's +8 chain is copied the same way, each copy
 // linked through +8 and back through the previous copy's +4. v0 = the first copy.
 // ---------------------------------------------------------------------------------------------------------------
-u32 clone_node_list(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy) {
-    const u32 owner = ctx.gpr[4];
-    const u32 node = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    const u32 copy = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    if (copy + 0x10u != 0u) {  // the asm tests the member address, not the allocation
-        call(rt, ctx, 0x08A6972Cu, {copy + 0x10u, node + 0x10u});
-        call(rt, ctx, second_copy, {copy + 0x14u, node + 0x14u});
-    }
-    put(rt, copy + 0xCu, 0u);
-    put(rt, copy, word(rt, node));
-    put(rt, copy + 4u, value);
-    put(rt, copy + 8u, 0u);
-    const u32 child = word(rt, node + 0xCu);
-    if (child != 0u) put(rt, copy + 0xCu, call(rt, ctx, address, {owner, child, copy}));
-    u32 next = word(rt, node + 8u);
-    u32 previous = copy;
-    while (next != 0u) {
-        const u32 next_copy = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-        if (next_copy + 0x10u != 0u) {
-            call(rt, ctx, 0x08A6972Cu, {next_copy + 0x10u, next + 0x10u});
-            call(rt, ctx, second_copy, {next_copy + 0x14u, next + 0x14u});
-        }
-        put(rt, next_copy + 0xCu, 0u);
-        const u32 grandchild = word(rt, next + 0xCu);
-        put(rt, next_copy + 4u, previous);
-        put(rt, next_copy + 8u, 0u);
-        put(rt, next_copy, word(rt, next));
-        put(rt, previous + 8u, next_copy);
-        if (grandchild != 0u) put(rt, next_copy + 0xCu, call(rt, ctx, address, {owner, grandchild, next_copy}));
-        previous = next_copy;
-        next = word(rt, next + 8u);
-    }
-    ctx.gpr[2] = copy;
-    return copy;
-}
 
 } // namespace
 } // namespace new_batch_main_194_p16
 } // namespace gt::game
 
 #define NEW194(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_194_p16::name, gt::ReturnKind::kind)
+NEW194(0x08A3397Cu, func_08A3397C, Word);

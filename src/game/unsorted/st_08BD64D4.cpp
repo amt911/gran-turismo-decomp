@@ -181,7 +181,6 @@ void func_08BD75B4(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, destination);
         return;
     }
-    give(ctx, object);
     const u32 created = call(rt, ctx, 0x089625E0u, {object, extra, option});
     const u32 shared = word(rt, source + 4u);
     const u32 held = word(rt, source);
@@ -203,7 +202,6 @@ void func_08BD75B4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, slot, wrapper);
     release_block(rt, ctx, shared);
     const u32 stored = word(rt, slot);
-    give(ctx, stored);
     if (stored == 0u) call(rt, ctx, 0x0896264Cu, {held, created});
     release_block(rt, ctx, shared);
     call(rt, ctx, 0x08B8E380u, {slot, created, created});

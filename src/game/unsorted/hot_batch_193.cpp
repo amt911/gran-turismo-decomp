@@ -20,41 +20,13 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -164,13 +136,6 @@ private:
     u32 fp_;
     float fpr_[12];
 };
-
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
 
 } // namespace
 
@@ -811,30 +776,6 @@ void func_08ABAD70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08AC38AC: 0x08B344E0(self+0x18C). When the byte at self+0x1B4 is set, 0x08AC381C(self) runs and the result of
 // 0x08AC2DEC(self) is returned; otherwise the result is -1. Then 0x08B3457C(self+0x18C) runs and v0 is that result.
 void func_08AC38AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x18Cu; G[16] = G[4]; G[4] = G[17]; G[18] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B344E0u); G[4] = G[16]; G[2] = load8(G[16] + 0x1B4u); if (G[2] != 0u) { call_here(rt, ctx, 0x08AC381Cu); G[4] = G[16]; call_here(rt, ctx, 0x08AC2DECu); G[18] = G[2]; } G[4] = G[17]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Shared by 0x08ACE96C and 0x08ACEA1C: sets the flag byte at +flag_offset of `self`, calls 0x08B2E314(3, arg1, table)
-// and 0x08B2E134 on its result, then 0x08B1B92C(record, 0, ...) with the record { 0, flags, table, self } in the frame;
-// its result goes to +result_offset of `self`. The frame is the caller's (its ra and sp are the caller's).
-static void setup_record(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 self, u32 flags, u32 arg1,
-                         u32 table, u32 flag_offset, u32 result_offset) {
-    store8(self + flag_offset, 1u);
-    put(rt, frame.at(4u), flags);
-    put(rt, frame.at(0xCu), self);
-    put(rt, frame.at(8u), table);
-    put(rt, frame.at(0u), 0u);
-    G[2] = table;
-    G[3] = flags;
-    G[4] = 3u;
-    G[5] = arg1;
-    call_here(rt, ctx, 0x08B2E314u);
-    G[4] = G[2];
-    call_here(rt, ctx, 0x08B2E134u);
-    G[6] = G[2];
-    G[4] = frame.at(8u);
-    G[5] = frame.at(0u);
-    G[7] = 0u;
-    call_here(rt, ctx, 0x08B1B92Cu);
-    put(rt, self + result_offset, G[2]);
-}
 // Object at a0 (this): calls 0x08B34888(this + 8); when the float at +0x560 is 0.0 clears the byte at +0x566. Takes the
 // pointer at +0x56C and clears it, calls 0x08B34B24(this + 8) and, when that pointer was set, 0x08AC69C0(pointer). Clears +0x5A4.
 void func_08AC77B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4] + 8u; G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08B34888u); ctx.fpr[0] = 0.0f; ctx.fpr[1] = float_at(rt, G[17] + 0x560u); G[4] = G[16]; if (ctx.fpr[1] == ctx.fpr[0]) store8(G[17] + 0x566u, 0u); G[16] = word(rt, G[17] + 0x56Cu); put(rt, G[17] + 0x56Cu, 0u); call_here(rt, ctx, 0x08B34B24u); G[4] = G[16]; if (G[16] != 0u) call_here(rt, ctx, 0x08AC69C0u); put(rt, G[17] + 0x5A4u, 0u); } G[16] = s0; G[17] = s1; }

@@ -144,30 +144,6 @@ void func_0884CD28(Runtime &rt, AllegrexContext &ctx) {
     build_object_016(rt, ctx);
 }
 
-// Field +0x88 of a looked-up record: with a2 > 0 sets it from the value object in *a3, else stores it in *a0 as an integer.
-void func_0884DEA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const s32 mode = signed_of(argument(ctx, 2));
-    const u32 source = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = frame.at(4u);
-    call(rt, ctx, 0x0884D660u, {holder, argument(ctx, 1)});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D198u});
-    const u32 converted = call(rt, ctx, 0x0884D3D8u, {object});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    if (mode > 0) {
-        const u32 record = call(rt, ctx, 0x08896FB0u, {converted});
-        const u32 subject = word(rt, source);
-        if (subject == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D158u});
-        const u32 value = call_virtual(rt, ctx, subject, 0x3Cu, {subject});
-        put(rt, record + 0x88u, value);
-    } else {
-        const u32 record = call(rt, ctx, 0x08896FB0u, {converted});
-        assign_integer_016(rt, ctx, output, frame.at(0u), word(rt, record + 0x88u));
-    }
-}
-
 // The 8 bytes at +0x80 of a looked-up record: with a2 > 0 copies them from the string the value object in *a3 gives,
 // else builds a value from them and stores it in *a0.
 void func_0884EFAC(Runtime &rt, AllegrexContext &ctx) {
@@ -308,7 +284,6 @@ GT_DECOMP(0x0884AC2Cu, gt::game::st_0884AC2C::func_0884AC2C, gt::ReturnKind::Wor
 GT_DECOMP(0x0884AF5Cu, gt::game::st_0884AC2C::func_0884AF5C, gt::ReturnKind::Word);
 GT_DECOMP(0x0884CC98u, gt::game::st_0884AC2C::func_0884CC98, gt::ReturnKind::Word);
 GT_DECOMP(0x0884CD28u, gt::game::st_0884AC2C::func_0884CD28, gt::ReturnKind::Word);
-GT_DECOMP(0x0884DEA0u, gt::game::st_0884AC2C::func_0884DEA0, gt::ReturnKind::Word);
 GT_DECOMP(0x0884EFACu, gt::game::st_0884AC2C::func_0884EFAC, gt::ReturnKind::Word);
 GT_DECOMP(0x0884FE7Cu, gt::game::st_0884AC2C::func_0884FE7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08850264u, gt::game::st_0884AC2C::func_08850264, gt::ReturnKind::Word);

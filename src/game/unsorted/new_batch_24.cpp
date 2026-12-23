@@ -48,16 +48,8 @@ inline u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 sl
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-inline u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-inline s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
 
 // s0-s7 and $fp are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
@@ -78,115 +70,7 @@ private:
     u32 saved_[9];
 };
 
-// The `ll/sc` increment of a reference count (single-threaded here): v1 = the address, v0 = 1 (the successful `sc`).
-inline void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
-}
-// The `ll/sc` decrement: leaves a0 = the old value, v1 = the address and v0 = 1 (the successful `sc`); true when the old
-// value was 1 (the count reached zero).
-inline bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-// Releases one use of a shared object: its use count (+4) goes down; when that was the last use the virtual slot 8 runs,
-// then the weak count (+8) goes down and when that was the last one slot 0xC runs (a0 = the object for both).
-inline void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (!count_down(rt, ctx, object + 4u)) return;
-    call_virtual_at(rt, ctx, object, 8u, {object});
-    if (count_down(rt, ctx, object + 8u)) call_virtual_at(rt, ctx, object, 0xCu, {object});
-}
-
 // --- two sorted-list inserts of one 0x14-byte node (0x08BD0978, 0x08BE191C) -----------------------------------------
-// The list hangs at owner + 0x98 (a sentinel node whose word +0 is the first one); every node's word +8 points 0xC bytes
-// before its key. The arguments reach the compare helper func_08B36170 as (node's payload, the word the caller's a1 points
-// at, the larger of the two keys). A node whose byte +0x14 is set gets a new 0x14-byte node from func_08B62344 with the
-// vtable below, holding a3, a2's second word and a2's first word, appended at node + 0x18; otherwise the function pointer
-// in a2's first word (offset by a2's second word through the table at a3, when that word is odd) is called with
-// a3 + (a2's second word >> 1). func_08BBCFA0(owner) runs last and v0 = 1 when something was inserted or called.
-void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    const u32 key_source = ctx.gpr[5];
-    const u32 description = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 first_word = word(rt, description);
-    const u32 second_word = word(rt, description + 4u);  // the beqz's delay slot: read before the branch
-    u32 inserted = 0u;
-    ctx.gpr[22] = self;
-    ctx.gpr[17] = key_source;
-    ctx.gpr[30] = argument;
-    ctx.gpr[16] = 0u;
-    if (word(rt, self) == 0u) {
-        ctx.gpr[2] = inserted;
-        return;
-    }
-    call_set(rt, ctx, 0x08B34888u, {word(rt, self) + 0x6Cu});
-    const u32 owner = word(rt, self);
-    const u32 sentinel = owner + 0x98u;
-    u32 node = word(rt, sentinel);
-    u32 current = sentinel;
-    u32 key = 0u;
-    if (node != sentinel) {
-        const u32 key_owner = word(rt, key_source);          // s4, read once before the loop
-        const u32 wanted = word(rt, key_owner - 0xCu);       // s0
-        for (;;) {
-            current = node;
-            const u32 payload = word(rt, node + 8u);
-            key = word(rt, payload - 0xCu);
-            const u32 smaller = (wanted < key) ? wanted : key;  // `movz v0, sp, v1`: the smaller key
-            // a3..t3 are the caller's registers, passed on as they are (the callee copies t3 only to compare it with itself)
-            const u32 answer = call_set(rt, ctx, 0x08B36170u, {payload, key_owner, smaller, ctx.gpr[7], ctx.gpr[8],
-                                                               ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-            ctx.gpr[16] = wanted;
-            if (answer != 0u || key != wanted) {
-                const u32 next = word(rt, current);
-                current = next;
-                if (next == sentinel) break;
-                node = next;
-                continue;
-            }
-            break;
-        }
-    }
-    if (current != sentinel) {
-        if (byte_u(rt, current + 0x14u) != 0u) {
-            const u32 item = call_set(rt, ctx, 0x08B62344u, {0x14u});
-            put(rt, item, vtable);
-            put(rt, item + 8u, argument);
-            put(rt, item + 0x10u, second_word);
-            put(rt, item + 4u, 0u);
-            put(rt, item + 0xCu, first_word);
-            const u32 list = current + 0x18u;
-            const u32 last = word(rt, list + 4u);
-            put(rt, list + 4u, item);  // the beqz's delay slot: the tail is written for an empty list too
-            if (last != 0u) {
-                put(rt, last + 4u, item);
-            } else {
-                put(rt, list, item);
-            }
-            put(rt, item + 4u, 0u);
-            inserted = 1u;
-            const u32 count = word(rt, list + 8u) + 1u;
-            ctx.gpr[2] = count;
-            put(rt, list + 8u, count);
-        } else {
-            const u32 position = argument + (second_word >> 1);
-            u32 target = first_word;
-            if ((second_word & 1u) != 0u) target = word(rt, word(rt, position) + first_word);
-            inserted = 1u;
-            call_indirect(rt, ctx, target, {position});
-        }
-    }
-    call_set(rt, ctx, 0x08BBCFA0u, {self});
-    ctx.gpr[2] = inserted;
-}
 
 // func_0887B980(self = a0, source = a1, second = a2): a pair of shared-pointer pairs, built through func_08963418 into a
 // temporary, is assigned to self +0/+4 and +8/+0xC (use count up, the old block released: use count, virtual slot 8, weak
@@ -370,17 +254,6 @@ void func_08C3548C(Runtime &rt, AllegrexContext &ctx) {
     insert_one_element(rt, ctx, 0x08AAE214u, 0x08C35428u, 0x08C35154u, 0x08CB398Cu);
 }
 
-
-// Releases a libstdc++ copy-on-write string rep at `text` (its rep is 0xC before the data, the count at -4): nothing for
-// the empty rep D_08D75298, else func_08B60804(&count, -1) and, when the old count was not positive, func_08B93554(rep,
-// frame). v0 = the empty rep / the count step / the free call's result.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 frame_base) {
-    const u32 rep = text - 0xCu;
-    ctx.gpr[2] = 0x08D75298u;
-    if (rep == 0x08D75298u) return;
-    if (signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call_set(rt, ctx, 0x08B93554u, {rep, frame_base});
-}
 
 // func_08880BAC(self = a0): releases the two objects at self + 4 and self + 8 through their virtual slot 0x2C (each field
 // cleared), func_08880874(self), the shared object at self + 0x34, stores the vtable word 0x08CBF368 at self + 0x20 and

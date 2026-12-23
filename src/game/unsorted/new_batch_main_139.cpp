@@ -58,7 +58,6 @@ GuestResult call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initia
 inline u8 load8(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
 inline u16 load16(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
 inline void store32(Runtime &rt, u32 address, u32 value) { rt.memory().store32(address, value); }
-inline void store8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
 
 // --- 0x08948324 ---
 
@@ -279,30 +278,6 @@ void func_08948324(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08B456D0 ---
-
-// The epilogue both the armed path and every switch case reach (0x08B45DFC): an indirect call through vtable + 0xA0, then either a
-// plain return (v0 = the call's answer, or -1) or one of two tail calls selected by the id the object's record still holds.
-void finish(Runtime &rt, AllegrexContext &ctx, u32 self, u32 record, u32 entry) {
-    const u32 target = word(rt, word(rt, self) + 0xA0u);
-    const u32 answered = call_indirect(rt, ctx, target, {self});
-    if (answered == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (load8(rt, entry) == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 next = word(rt, entry + 4u);
-    store8(rt, entry, 0u);
-    const u32 id = word(rt, record + 0x14u);
-    if (next == 0xFFFFFFFFu) {
-        tail_call(ctx, 0x08B42A90u, {self, id, entry, load16(rt, record), 0u, 1u, word(rt, record + 8u),
-                                     word(rt, record + 0xCu)});
-        return;
-    }
-    tail_call(ctx, 0x08B411D4u, {self, next, id, entry, load16(rt, record), 1u});
-}
 
 } // namespace
 } // namespace new_batch_main_139

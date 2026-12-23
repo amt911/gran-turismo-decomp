@@ -37,8 +37,6 @@ u32 call_keep_a1(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
 }
 // Allegrex `ext rd, rs, pos, size`: (rs >> pos) & ((1 << size) - 1).
 u32 extract(u32 value, u32 position, u32 size) { return (value >> position) & ((1u << size) - 1u); }
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
 // 0x08B6E290 (a0 = low word, a1 = high word of a double): rounds it away from zero. A value whose fraction bits are
 // all zero returns unchanged, an exponent of 0x7FF (inf/NaN) returns x + x, and |x| < 0.5 gives 0, -0.0 or -1.0.

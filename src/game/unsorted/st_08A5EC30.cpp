@@ -162,7 +162,6 @@ void func_08A63F1C(Runtime &rt, AllegrexContext &ctx) {
     u32 current = self;
     for (;;) {
         const u32 count = static_cast<u32>(signed_of(word(rt, self + 0x28u) - word(rt, current + 0x24u)) >> 2);
-        give(ctx, count);
         if (!(limit < count)) {
             current = word(rt, current + 0x50u);
             break;

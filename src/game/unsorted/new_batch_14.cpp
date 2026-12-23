@@ -27,12 +27,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// wsbw: the bytes of a word reversed (these records are big-endian).
-u32 swapped(u32 value) { return __builtin_bswap32(value); }
-
-// A byte passed as an argument sign-extended into its 32-bit register (`seb`).
-u32 sign_extended_byte(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
-
 // s0-s3 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {
 public:
@@ -51,54 +45,6 @@ private:
 };
 
 // --- copying 36-byte records or arrays of objects ----------------------------------------------------------------
-// 0x08BF0E8C and 0x08BF100C (a0 = first, a1 = end, a2 = destination): each 36-byte record of [a0, a1) is copied (nine floats:
-// eight in pairs from +0, then the one at +0x20) to the destination when it is not null, source and destination advancing
-// together. v0 ends as the advanced destination (or a2 itself when the range is empty).
-void copy_records(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (begin == end) {
-        ctx.gpr[2] = destination;
-        return;
-    }
-    u32 source = begin;
-    do {
-        if (destination != 0u) {
-            for (unsigned i = 0u; i < 4u; ++i) {
-                put_float(rt, destination + i * 8u, float_at(rt, source + i * 8u));
-                put_float(rt, destination + i * 8u + 4u, float_at(rt, source + i * 8u + 4u));
-            }
-            put_float(rt, destination + 0x20u, float_at(rt, source + 0x20u));
-        }
-        source += 0x24u;
-        destination += 0x24u;
-    } while (source != end);
-    ctx.gpr[2] = destination;
-}
-
-// 0x08C026FC, 0x08C121C8, 0x08C25298, 0x08C2DC4C and 0x08C30A6C (a0 = first, a1 = end, a2 = destination): every element of
-// [a0, a1) — `stride` bytes each — is handed to `release` as (destination, element) when the destination is not null, both
-// pointers advancing together. v0 ends as the advanced destination (a2 when the range is empty).
-void copy_elements(Runtime &rt, AllegrexContext &ctx, u32 stride, u32 release) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (begin != end) {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[18] = end;
-        u32 source = begin;
-        do {
-            ctx.gpr[16] = source + stride;
-            ctx.gpr[17] = destination;
-            if (destination != 0u) call(rt, ctx, release, {destination, source});
-            source += stride;
-            destination += stride;
-        } while (source != end);
-    }
-    ctx.gpr[2] = destination;
-}
 
 // 0x08B89238 (a0 = first, a1 = end, a2 = destination): the same walk over 32-byte elements, where each copied element also
 // takes the word at +0x10 verbatim. v0 ends as the advanced destination.
@@ -173,29 +119,6 @@ void func_0880BDC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 // --- constructors that move two vtables of a source object into a destination ------------------------------------
-// 0x08C79E44 and 0x08C7978C (a0 = destination, a1 = source object): the primary vtable of the source is stored at the
-// destination with its secondary pointer at the displacement the vtable names (from source +0xC), the shared part is
-// initialised (0x08C786B4) with the destination's sub-object and the same for the source's second vtable (its pointer from
-// source +8 at its own displacement; 0x08C7978C also clears +4 and hands the sub-object at +8). v0 ends as the source's
-// second vtable pointer.
-void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool clear_word) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = self;
-    const u32 primary = word(rt, source);
-    put(rt, self, primary);
-    put(rt, self + word(rt, primary - 0xCu), word(rt, source + 0xCu));
-    call(rt, ctx, 0x08C786B4u, {self + sub_object});
-    const u32 secondary = word(rt, source + 4u);
-    const u32 displacement = word(rt, secondary - 0xCu);
-    put(rt, self, secondary);
-    if (clear_word) put(rt, self + 4u, 0u);
-    put(rt, self + displacement, word(rt, source + 8u));
-    ctx.gpr[2] = secondary;
-}
 
 // 0x08C7A688 (a0 = destination, a1 = source): the primary vtable with the word at source +0x20 at its displacement, the word
 // at source +0x24 at destination +8, the sub-object at destination +0xC initialised (0x08C786B4) and 0x08C553B0(destination,
@@ -468,56 +391,8 @@ void func_08B85860(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 }
 
 // --- functions that pass a five-byte record to one of two variants of a call ------------------------------------
-// 0x08C66D44 and 0x08C6843C (a0 = this, a1 = a five-byte record, a2 = ..., a3 = a signed byte, t0 = the fifth argument
-// moved to t2, t1 = moved to t3): the record {word at a1, byte at a1 + 4} is copied to the stack and handed to the callee
-// as (this, copy, a2, sext(a3), fifth, t1, t0, t1) — fifth is 0x4C for 0x08C66D44 and 0 for 0x08C6843C. Afterwards the
-// callee's v1 goes to sp + 0x14, its low byte to sp + 4, and v0/v1 come back as the result and the word at sp + 4 (which
-// reloads the low byte just written over the three bytes already there).
-void struct_copy_call(Runtime &rt, AllegrexContext &ctx, u32 callee, u32 fifth) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = sign_extended_byte(ctx.gpr[7]);
-    const u32 sixth = ctx.gpr[9];
-    ctx.gpr[16] = self;
-    put(rt, frame.at(8u), word(rt, record));
-    rt.memory().store8(frame.at(0xCu), rt.memory().load8(record + 4u));
-    const GuestResult result =
-        call_guest(rt, ctx, callee, {self, frame.at(8u), third, fourth, fifth, sixth, ctx.gpr[8], ctx.gpr[9]}, {});
-    ctx.gpr[2] = result.v0;
-    put(rt, frame.at(0x14u), result.v1);
-    rt.memory().store8(frame.at(4u), rt.memory().load8(frame.at(0x14u)));
-    const u32 low_word = word(rt, frame.at(4u));
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = low_word;
-}
 
 // --- a pointer with a new object behind it, or the answer of a construction call ---------------------------------
-// 0x088152F8, 0x0897E8DC, 0x08989764 and 0x08989824 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction
-// `construct(holder)` writes a new object to the stack (null is an error: the string `text`); then either the word at
-// object + `member` (088152F8: its owned member at +0xE8) or the object's sub-object at `member` takes (first, second)
-// through `use`, and the record is released (0x08A5B9EC(sp)). v0 = that last release's result.
-void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, u32 text, u32 use, u32 member,
-                              bool dereference) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    ctx.gpr[18] = second;
-    ctx.gpr[17] = first;
-    call(rt, ctx, construct, {frame.at(0u), ctx.gpr[5]});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {text});
-    if (dereference) {
-        call(rt, ctx, use, {word(rt, object + member), first, second});
-    } else {
-        call(rt, ctx, use, {object + member, first, second});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 // --- small actions on a member that is locked, used and released ------------------------------------------------
 // 0x0885BDA8 (a0 = this): the member at +8 is locked (0x08B344E0); with the byte at +0x19 set the fifth argument is the word

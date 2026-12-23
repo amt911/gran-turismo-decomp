@@ -144,7 +144,6 @@ void func_08869900(Runtime &rt, AllegrexContext &ctx) {
     put(rt, words, 0u);
     put(rt, words + 4u, 0u);
     put(rt, words + 8u, 0u);
-    give(ctx, 0x08CD70F8u);
     call(rt, ctx, 0x08B8EA8Cu, {words, 8u});
     call(rt, ctx, 0x0886A658u, {self + 0x1B0u});
     put8(rt, self + 0x1C4u, 1u);

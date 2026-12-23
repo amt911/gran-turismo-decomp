@@ -190,8 +190,6 @@ void func_088D81C4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x088DD144 ----
-// Byte offset of a car's 760-byte record.
-u32 car_offset(u32 index) { return ((index << 7) - (index << 5) - index) << 3; }
 
 void func_08862438(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];

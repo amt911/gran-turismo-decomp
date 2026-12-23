@@ -29,25 +29,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-         std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
-void put_byte(Runtime &rt, u32 address, u8 value) { rt.memory().store8(address, value); }
-
-// The high word of a 64-bit argument: the asm's `sra <reg>, <value>, 31`.
-u32 sign_word(u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 31); }
-
-// `(value + signbit) >> 1`, the asm's signed halving (rounds toward zero).
-s32 halve(s32 value) { return (value + (value < 0 ? 1 : 0)) >> 1; }
 
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee may read them) and the caller's
 // values come back at the end.
@@ -68,36 +49,6 @@ private:
     u32 fp_;
     u32 saved_[8];
 };
-
-// The counted block a `word + 8` record carries: the block at `pointer` (its base is pointer - 0xC) is skipped when it is
-// the shared empty block 0x08D74FD0 (and v0 keeps that constant, as the compare leaves it), or when
-// 0x08B60804(pointer - 4, -1) answers a positive count; otherwise 0x08B8542C(base, marker) frees it.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 marker) {
-    if (pointer - 0xCu == 0x08D74FD0u) {
-        ctx.gpr[2] = 0x08D74FD0u;
-        return;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {pointer - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {pointer - 0xCu, marker});
-}
-
-// The 0x40-byte identity 0x0891B64C writes at sp + 0x80: ones at +0, +0x14, +0x28, +0x3C and zeros at the other slots below
-// +0x30 (the translation column is the caller's).
-void put_identity_matrix(Runtime &rt, u32 address) {
-    put_float(rt, address, 1.0f);
-    put_float(rt, address + 0x14u, 1.0f);
-    put_float(rt, address + 0x28u, 1.0f);
-    put_float(rt, address + 0x3Cu, 1.0f);
-    put(rt, address + 0x10u, 0u);
-    put(rt, address + 0x20u, 0u);
-    put(rt, address + 4u, 0u);
-    put(rt, address + 0x24u, 0u);
-    put(rt, address + 8u, 0u);
-    put(rt, address + 0x18u, 0u);
-    put(rt, address + 0xCu, 0u);
-    put(rt, address + 0x1Cu, 0u);
-    put(rt, address + 0x2Cu, 0u);
-}
 
 // 0x0884EFAC (a0 = a destination object, a1 = passed on, a2 = a count, a3 = an object): 0x0884D660(&local, a1) answers an
 // object (0x08A5BB7C reports 0x08C9D198 when missing) that 0x0884D3D8 answers a record for, the local being released; with a

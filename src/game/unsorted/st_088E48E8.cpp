@@ -261,12 +261,10 @@ void func_088E90F0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0x28u, 0u);
     put(rt, object + 0x2Cu, 0u);
     put(rt, object + 0x1FCu, 0xFFFFFFFFu);
-    give(ctx, 9u);
     call(rt, ctx, 0x088D0578u, {object + 0x200u});
     put8(rt, object + 0x2A0u, 0xFFu);
     put8(rt, object + 0x2A1u, 0u);
     put8(rt, object + 0x2A2u, 0u);
-    give(ctx, 0xFFFFFFFFu);
     const u32 block = call(rt, ctx, 0x08B62344u, {0x3Cu});
     call(rt, ctx, 0x08B28D34u, {block});
     put(rt, block + 0x2Cu, 0u);

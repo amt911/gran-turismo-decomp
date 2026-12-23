@@ -53,58 +53,6 @@ static void construct_record_owner_004(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// Registers the script object in argument 0: names it, takes a weak reference at +0x38, then binds its callbacks by name.
-void func_0881C3E8(Runtime &rt, AllegrexContext &ctx) {
-    struct Binding {
-        u32 name, callback;
-    };
-    static constexpr Binding methods[] = {
-        {0x08C98F94u, 0x0881CDC4u}, {0x08C98F9Cu, 0x0881CEF4u}, {0x08C98FA8u, 0x0881D004u}, {0x08C98FB0u, 0x0881D18Cu},
-        {0x08C98FB8u, 0x0881D2ECu}, {0x08C98FC0u, 0x0881D450u}, {0x08C98FD0u, 0x0881D538u}, {0x08C98FD8u, 0x0881D674u},
-        {0x08C98FE4u, 0x0881DF14u}, {0x08C98FF8u, 0x0881D7ACu}, {0x08C99008u, 0x0881D7F0u}, {0x08C9901Cu, 0x0881D87Cu},
-        {0x08C99030u, 0x0881D908u}, {0x08C99044u, 0x0881DAD8u}, {0x08C99058u, 0x0881DCA8u}, {0x08C9906Cu, 0x0881E0ACu},
-        {0x08C9907Cu, 0x0881E35Cu}, {0x08C99084u, 0x0881E458u}, {0x08C99090u, 0x0881F9E4u}, {0x08C99098u, 0x0881F8A8u},
-        {0x08C990A8u, 0x0881E5B0u}, {0x08C990B8u, 0x0881E6C0u}, {0x08C990C4u, 0x0881E7D0u}, {0x08C990D0u, 0x0881E8E4u},
-        {0x08C990E4u, 0x0881E9C4u}, {0x08C990F8u, 0x0881EAD0u}, {0x08C99108u, 0x0881EBE0u}, {0x08C99118u, 0x0881ECECu},
-        {0x08C99128u, 0x0881ED80u}, {0x08C9913Cu, 0x0881EE14u}, {0x08C99154u, 0x0881EF0Cu}, {0x08C99170u, 0x0881BDD8u},
-        {0x08C9918Cu, 0x0881EFB8u}, {0x08C991A8u, 0x0881F048u},
-    };
-    static constexpr Binding paired_methods[] = {
-        {0x08C991C0u, 0x0881F0D8u}, {0x08C991C8u, 0x0881F1DCu}, {0x08C991D0u, 0x0881F2D8u},
-        {0x08C991E0u, 0x0881F3D4u}, {0x08C991F0u, 0x0881F4D0u},
-    };
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = frame.at(4u);
-    const u32 set_name = word(rt, word(rt, object) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08C98F48u, frame.at(1u)});
-    call(rt, ctx, set_name, {object, text});
-
-    // Release the temporary string unless it is the shared empty one.
-    constexpr u32 empty_header = 0x08D74FD0u;
-    const u32 characters = word(rt, text);
-    const u32 header = characters - 0xCu;
-    give(ctx, empty_header);
-    if (header != empty_header) {
-        if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-        }
-    }
-
-    const u32 reference = call(rt, ctx, 0x08A76A94u);
-    if (reference != 0u) call(rt, ctx, guest::object_retain_weak, {reference});
-    const u32 previous = word(rt, object + 0x38u);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, object + 0x38u, reference);
-
-    call(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, 0x0881CD84u});
-    call(rt, ctx, 0x08B8A004u, {object, 0x08CF6F24u, 0x0881BE7Cu});
-    for (const Binding &method : methods) call(rt, ctx, 0x08B87108u, {object, method.name, method.callback});
-    for (const Binding &method : paired_methods) {
-        call(rt, ctx, 0x08B878E8u, {object, method.name, method.callback, method.callback});
-    }
-}
-
 // Constructor of the object in argument 0 (argument 1 goes on to the base): vtable, zeroed 0x448-byte record, shared entry.
 void func_0881CAEC(Runtime &rt, AllegrexContext &ctx) {
     construct_record_owner_004(rt, ctx);
@@ -231,39 +179,11 @@ void func_0881D004(Runtime &rt, AllegrexContext &ctx) {
     hand_over_holder_004(rt, ctx, out, holder);
 }
 
-// Returns in *argument 0 the object made from a record that holds the owner's selected 64-bit id (+0x10) and color (+0xC),
-// the record being left as constructed when the id is -1.
-void func_0881D450(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 temporary = frame.at(4u);
-    const u32 record = frame.at(8u);
-    call(rt, ctx, 0x0881BD98u, {temporary});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C98F48u});
-    const u32 owner = call(rt, ctx, 0x0881B068u, {object});
-    call(rt, ctx, guest::holder_destroy, {temporary});
-    call(rt, ctx, 0x088A79ACu, {record, 0u});
-
-    const u32 low = word(rt, owner + 0x10u), high = word(rt, owner + 0x14u);
-    give(ctx, low);
-    if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) {
-        call(rt, ctx, 0x088A58A4u, {record, 0xFFFFFFFFu, low, high});
-        call(rt, ctx, guest::set_color, {record, word(rt, owner + 0xCu)});
-    }
-    const u32 holder = frame.at(0u);
-    call(rt, ctx, 0x08857EE4u, {holder, record, 0u});
-    hand_over_holder_004(rt, ctx, out, holder);
-    call(rt, ctx, 0x088A7548u, {record});
-}
-
 } // namespace st_0881C3E8
 } // namespace gt::game
 
-GT_DECOMP(0x0881C3E8u, gt::game::st_0881C3E8::func_0881C3E8, gt::ReturnKind::Word);
 GT_DECOMP(0x0881CAECu, gt::game::st_0881C3E8::func_0881CAEC, gt::ReturnKind::Word);
 GT_DECOMP(0x0881CBE8u, gt::game::st_0881C3E8::func_0881CBE8, gt::ReturnKind::Word);
 GT_DECOMP(0x0881CDC4u, gt::game::st_0881C3E8::func_0881CDC4, gt::ReturnKind::Word);
 GT_DECOMP(0x0881CEF4u, gt::game::st_0881C3E8::func_0881CEF4, gt::ReturnKind::Word);
 GT_DECOMP(0x0881D004u, gt::game::st_0881C3E8::func_0881D004, gt::ReturnKind::Word);
-GT_DECOMP(0x0881D450u, gt::game::st_0881C3E8::func_0881D450, gt::ReturnKind::Word);

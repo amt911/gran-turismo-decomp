@@ -377,10 +377,8 @@ void func_088F9970(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, part + 0x14u, 0u);
     put(rt, self + 8u, part);
     const s32 built = s8_at(rt, guard);
-    give(ctx, static_cast<u32>(built));
     if (built == 0 && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
         put(rt, instance, 0x08CC4090u);
-        give(ctx, 0x08CC4090u);
         call(rt, ctx, 0x08B64494u, {guard});
     }
     const u32 current = word(rt, self + 8u);
@@ -411,7 +409,6 @@ void func_088F9CE4(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 entry = call(rt, ctx, 0x08B03BB4u, {word(rt, word(rt, self) + 0x1Cu), id});
     const u32 options = name | first_option | second_option;
-    give(ctx, options);
     if (options == 0u) call(rt, ctx, 0x08AFFECCu, {entry});
     if ((first_option | second_option) == 0u) put16(rt, entry + 0xE2u, u16_at(rt, entry + 0xE2u) | 4u);
     const u32 packed = with_bit_field(id & 0xFFFFu, key, 16u, 15u) | 0x80000000u;

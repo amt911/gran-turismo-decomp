@@ -129,7 +129,6 @@ void func_0899B7F8(Runtime &rt, AllegrexContext &ctx) {
     call_pointer(rt, ctx, word(rt, table + 8u), {item, frame.at(8u), table});
     const u32 name = word(rt, frame.at(0xCu));
     put(rt, frame.at(8u), 0x08CCD990u);
-    give(ctx, 0x08CCD990u);
     release_string_063(rt, ctx, name, frame.at(0u));
     const u32 result = static_cast<u32>(s16_at(rt, frame.at(4u)));
     put16(rt, self + 0x126u, result);

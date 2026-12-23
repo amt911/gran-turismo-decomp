@@ -169,73 +169,6 @@ void func_0880F470(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {object_holder});
 }
 
-// Set-up of the host (a0): builds the 17-entry class table once, registers every entry with the host's object, sets two of its
-// properties and runs each subsystem's set-up.
-void func_088175B8(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kGuard = 0x08CE2A30u;
-    constexpr u32 kTable = 0x08CE2A38u;
-    constexpr u32 kBuilders[] = {0x0884D394u, 0x088586B4u, 0x08854634u, 0x0884C458u, 0x088292D0u, 0x0882462Cu,
-                                 0x088350A0u, 0x08846E0Cu, 0x08845754u, 0x088445F0u, 0x088433C0u, 0x08841738u,
-                                 0x08835934u, 0x088373F4u, 0x08838D64u, 0x0881A768u, 0x08817918u};
-    constexpr u32 kSetups[] = {
-        0x0882222Cu, 0x08822920u, 0x08823BBCu, 0x088541F0u, 0x08828D74u, 0x08834670u, 0x08834A8Cu, 0x0885B4CCu, 0x0885B5F8u,
-        0x0885B724u, 0x0885B850u, 0x0885B3A0u, 0x088592D0u, 0x088593FCu, 0x088591A4u, 0x0885A7E8u, 0x0885A914u, 0x0885AA40u,
-        0x0885AB6Cu, 0x0885AC98u, 0x0885ADC4u, 0x0885B01Cu, 0x0885B274u, 0x0885B148u, 0x0885A590u, 0x0885A464u, 0x0885A338u,
-        0x08859D5Cu, 0x08859E88u, 0x0885A20Cu, 0x08859FB4u, 0x0885A0E0u, 0x08859C30u, 0x088598ACu, 0x088599D8u, 0x08859B04u,
-        0x08859780u, 0x08859654u, 0x08859528u, 0x08859078u, 0x08858F4Cu, 0x08858E20u};
-    constexpr u32 kHostName = 0x08C98C78u;
-    const u32 host = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    if (u8_at(rt, kGuard) == 0u) {
-        if (call(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
-            give(ctx, word(rt, kTable));
-            u32 slot = kTable;
-            for (const u32 builder : kBuilders) {
-                put(rt, slot, call(rt, ctx, builder));
-                slot += 4u;
-            }
-            call(rt, ctx, 0x08B64494u, {kGuard});
-        }
-    }
-    u32 entry = word(rt, kTable);
-    for (u32 cursor = kTable; entry != 0u; cursor += 4u) {
-        const u32 object = word(rt, host);
-        give(ctx, entry);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {kHostName});
-        call(rt, ctx, 0x08A7CC30u, {object, word(rt, cursor)});
-        entry = word(rt, cursor + 4u);
-    }
-    give(ctx, 0u);
-    {
-        const u32 object = word(rt, host);
-        const u32 holder = frame.at(8u);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {kHostName});
-        call(rt, ctx, 0x0883A4D8u, {holder});
-        call(rt, ctx, 0x08A7CE50u, {object, holder});
-        call(rt, ctx, guest::holder_destroy, {holder});
-    }
-    for (const u32 setup : kSetups) call(rt, ctx, setup, {host});
-    {
-        const u32 object = word(rt, host);
-        const u32 holder = frame.at(4u);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {kHostName});
-        call(rt, ctx, guest::new_integer_object, {holder, 4u});
-        call(rt, ctx, 0x08B86E98u, {object, 0x08C98C80u, holder});
-        call(rt, ctx, guest::holder_destroy, {holder});
-    }
-    {
-        const u32 object = word(rt, host);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {kHostName});
-        const u32 holder = frame.at(0u);
-        call(rt, ctx, guest::new_integer_object, {holder, 2u});
-        call(rt, ctx, 0x08B86E98u, {object, 0x08C98C8Cu, holder});
-        call(rt, ctx, guest::holder_destroy, {holder});
-    }
-    call(rt, ctx, 0x088213BCu, {host});
-    call(rt, ctx, 0x0881FDECu, {host});
-    call(rt, ctx, 0x08820C98u, {host});
-}
-
 // (source, destination): unrolls a ring of 100 records of 0x94 bytes (first index at +0xC, count at +0x10) into a flat list
 // behind the two header words; the destination may be unaligned. Returns the end of the 100-record area.
 void func_08817B10(Runtime &rt, AllegrexContext &ctx) {
@@ -275,5 +208,4 @@ GT_DECOMP(0x0880CF40u, gt::game::st_0880CD18::func_0880CF40, gt::ReturnKind::Wor
 GT_DECOMP(0x0880DBCCu, gt::game::st_0880CD18::func_0880DBCC, gt::ReturnKind::Word);
 GT_DECOMP(0x0880F364u, gt::game::st_0880CD18::func_0880F364, gt::ReturnKind::Word);
 GT_DECOMP(0x0880F470u, gt::game::st_0880CD18::func_0880F470, gt::ReturnKind::Word);
-GT_DECOMP(0x088175B8u, gt::game::st_0880CD18::func_088175B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08817B10u, gt::game::st_0880CD18::func_08817B10, gt::ReturnKind::Word);

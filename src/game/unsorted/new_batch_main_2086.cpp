@@ -93,8 +93,6 @@ GuestResult call_virtual_checked(Runtime &rt, AllegrexContext &ctx, u32 object, 
 
 u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 bool signed_less(u32 left, u32 right) { return static_cast<s32>(left) < static_cast<s32>(right); }
 // MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
 u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {

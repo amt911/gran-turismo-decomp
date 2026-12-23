@@ -290,62 +290,6 @@ void func_089B7378(Runtime &rt, AllegrexContext &ctx) {
     give_float(ctx, static_cast<float>(s32_at(rt, frame.at(0xCu))) + total);
 }
 
-// Takes a handle for (object, value). With byte +0x15A set, builds a child item from it, resets and shows the child and
-// hands it to virtuals +0x234 / +0x230. Ends with 0x089B5C4C(object, handle).
-void func_089B7A08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 handle = call(rt, ctx, 0x089B5E10u, {object, value});
-    if (handle == 0u) return;
-    const u32 enabled = u8_at(rt, object + 0x15Au);
-    give(ctx, enabled);
-    if (enabled != 0u) {
-        const u32 text = frame.at(4u), item = frame.at(8u), name = frame.at(0xCu);
-        const u32 holder = frame.at(0x10u), child_slot = frame.at(0x14u);
-        call(rt, ctx, 0x08969160u, {holder});
-        call(rt, ctx, 0x08A69B3Cu, {name, 0x08CA59BCu});
-        call(rt, ctx, 0x08A7BFD0u, {object, holder, name});
-        call(rt, ctx, 0x08A69D68u, {name});
-        call(rt, ctx, 0x08A77444u, {item, handle});
-        call(rt, ctx, 0x08969244u, {child_slot, item});
-        call(rt, ctx, guest::holder_destroy, {item});
-
-        const u32 labelled = held_child_068(rt, ctx, child_slot);
-        const u32 set_text = word(rt, word(rt, labelled) + 0x108u);
-        call(rt, ctx, 0x08B85EB8u, {text, 0x08CA59BCu, frame.at(1u)});
-        call(rt, ctx, set_text, {labelled, text});
-        const u32 data = word(rt, text);
-        give(ctx, 0x08D74FD0u);
-        release_text_068(rt, ctx, data, frame.at(0u));
-
-        u32 child = held_child_068(rt, ctx, child_slot);
-        put(rt, frame.at(0x1Cu), 0u);
-        put(rt, frame.at(0x18u), 0u);
-        call(rt, ctx, 0x0896A9C4u, {child, frame.at(0x1Cu), frame.at(0x18u), 0u, 0u});
-        child = held_child_068(rt, ctx, child_slot);
-        call(rt, ctx, 0x089687D8u, {child, 0u});
-        child = held_child_068(rt, ctx, child_slot);
-        const u32 flags = with_bit_field(word(rt, child + 0xE0u), 0u, 17u, 1u);
-        put(rt, child + 0xE0u, flags);
-        give(ctx, flags);
-        child = held_child_068(rt, ctx, child_slot);
-        call(rt, ctx, 0x0896A824u, {child, 1u});
-        child = held_child_068(rt, ctx, child_slot);
-        call(rt, ctx, 0x089663BCu, {child, 1u});
-
-        const u32 pending = word(rt, holder);
-        if (pending != 0u) call_virtual(rt, ctx, object, 0x234u, {object, value, pending});
-        const u32 table = word(rt, object);
-        give(ctx, table);
-        call(rt, ctx, word(rt, table + 0x230u), {object, value, word(rt, child_slot), word(rt, object + 0x120u)});
-        call(rt, ctx, 0x089B6344u, {word(rt, child_slot)});
-        call(rt, ctx, guest::holder_destroy, {child_slot});
-        call(rt, ctx, guest::holder_destroy, {holder});
-    }
-    call(rt, ctx, 0x089B5C4Cu, {object, handle});
-}
-
 } // namespace st_089B4E2C
 } // namespace gt::game
 
@@ -358,4 +302,3 @@ GT_DECOMP(0x089B6408u, gt::game::st_089B4E2C::func_089B6408, gt::ReturnKind::Wor
 GT_DECOMP(0x089B6E88u, gt::game::st_089B4E2C::func_089B6E88, gt::ReturnKind::Word);
 GT_DECOMP(0x089B7230u, gt::game::st_089B4E2C::func_089B7230, gt::ReturnKind::Word);
 GT_DECOMP(0x089B7378u, gt::game::st_089B4E2C::func_089B7378, gt::ReturnKind::Word);
-GT_DECOMP(0x089B7A08u, gt::game::st_089B4E2C::func_089B7A08, gt::ReturnKind::Word);

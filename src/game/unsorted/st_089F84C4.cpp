@@ -135,34 +135,6 @@ void func_089F8E98(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x089FB570u, {next_record + 0x30u, value, argument(ctx, 2)});
 }
 
-// (object, source): the source writes itself through its virtual +8 into a stream that fills a temporary, and the
-// temporary is then applied to the object.
-void func_089F9234(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 temporary = frame.at(4u), stream = frame.at(0x14u);
-    constexpr u32 empty_header = 0x08D74FD0u;
-    call(rt, ctx, 0x089FA09Cu, {temporary, source});
-    const u32 vtable = word(rt, source);
-    put(rt, frame.at(0x18u), empty_header + 0xCu);
-    put(rt, frame.at(0x1Cu), 0xFFFFFFFFu);
-    put(rt, stream, 0x08CCFCB0u);
-    put(rt, frame.at(0x20u), temporary);
-    call_pointer(rt, ctx, word(rt, vtable + 8u), {source, stream, vtable});
-
-    const u32 text = word(rt, frame.at(0x18u));
-    const u32 header = text - 0xCu;
-    put(rt, stream, 0x08CCD990u);
-    give(ctx, 0x08CCD990u);
-    if (header != empty_header) {
-        const s32 references = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-        if (references <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    call(rt, ctx, 0x089F7C44u, {object, temporary});
-    call(rt, ctx, 0x089F9B74u, {temporary});
-}
-
 // (object): constructor. Sets the vtables, makes one block for the three pointers at +0xA8..+0xB0, initialises it from
 // temporaries and returns it.
 void func_089F967C(Runtime &rt, AllegrexContext &ctx) {
@@ -377,7 +349,6 @@ void func_089FF260(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x089F84C4u, gt::game::st_089F84C4::func_089F84C4, gt::ReturnKind::Word);
 GT_DECOMP(0x089F8D94u, gt::game::st_089F84C4::func_089F8D94, gt::ReturnKind::Word);
 GT_DECOMP(0x089F8E98u, gt::game::st_089F84C4::func_089F8E98, gt::ReturnKind::Word);
-GT_DECOMP(0x089F9234u, gt::game::st_089F84C4::func_089F9234, gt::ReturnKind::Word);
 GT_DECOMP(0x089F967Cu, gt::game::st_089F84C4::func_089F967C, gt::ReturnKind::Word);
 GT_DECOMP(0x089F9ED4u, gt::game::st_089F84C4::func_089F9ED4, gt::ReturnKind::Word);
 GT_DECOMP(0x089FAFD4u, gt::game::st_089F84C4::func_089FAFD4, gt::ReturnKind::Word);

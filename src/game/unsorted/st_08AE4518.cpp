@@ -185,45 +185,6 @@ void func_08AE655C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Releases the node func_08AE655C(a0, 0) (nothing when null): announces it to 0x08AE85E8(a0, 0x08CDFDB8), clears its
-// +0xC, runs 0x08AE6E4C on +0x28 and moves the node to the front of the circular list at 0x08D4098C.
-void func_08AE6B34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 node = call(rt, ctx, 0x08AE655Cu, {object, 0u});
-    if (node == 0u) return;
-    call(rt, ctx, 0x08AE85E8u, {object, 0x08CDFDB8u});
-    call(rt, ctx, 0x08AE6E4Cu, {node + 0x28u});
-    const u32 next = word(rt, node);
-    put(rt, node + 0xCu, 0u);
-    constexpr u32 kSentinel = 0x08D4098Cu;
-    if (next != node) {
-        const u32 previous = word(rt, node + 0x4u);
-        put(rt, next + 0x4u, previous);
-        const u32 back = word(rt, node + 0x4u);
-        put(rt, node + 0x4u, node);
-        put(rt, back, next);
-        put(rt, node, node);
-    }
-    const u32 last = word(rt, kSentinel);
-    put(rt, node + 0x4u, kSentinel);
-    put(rt, last + 0x4u, node);
-    put(rt, node, last);
-    put(rt, last, node);
-}
-
-// While the word at the list node's +0x4 has its +0x8 negative, calls 0x08AE6DCC on it and reloads the node.
-void func_08AE6E4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    for (;;) {
-        u32 node = word(rt, self + 0x4u);
-        if (static_cast<s32>(word(rt, node + 0x8u)) < 0) node = 0u;
-        if (node == 0u) break;
-        call(rt, ctx, 0x08AE6DCCu, {node});
-    }
-}
-
 // Reads the words at +4..+0x20 of the record a1, runs 0x08AE753C on a0 with the +4 word (a2 = 0) and 0x08ADC1CC on the +8
 // word; when that answers nonzero, 0x08AE7618 runs with the words (the +0xC one less 0x3E8) and a nonzero answer gets the
 // +0x10 word stored at +0x40, then 0x08ADC230 runs on the +8 word. Returns the last call's answer.
@@ -257,6 +218,4 @@ GT_DECOMP(0x08AE5878u, gt::game::st_08AE4518::func_08AE5878, gt::ReturnKind::Wor
 GT_DECOMP(0x08AE5B50u, gt::game::st_08AE4518::func_08AE5B50, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE5BA8u, gt::game::st_08AE4518::func_08AE5BA8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE655Cu, gt::game::st_08AE4518::func_08AE655C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE6B34u, gt::game::st_08AE4518::func_08AE6B34, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE6E4Cu, gt::game::st_08AE4518::func_08AE6E4C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE7CD8u, gt::game::st_08AE4518::func_08AE7CD8, gt::ReturnKind::Word);

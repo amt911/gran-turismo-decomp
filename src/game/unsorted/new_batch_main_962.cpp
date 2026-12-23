@@ -28,32 +28,7 @@ GuestResult call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     ctx.fpr[0] = result.f0;
     return result;
 }
-GuestResult call_with_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.gpr[5] = result.a1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-// A `lw v0, slot(vtable); jalr v0` call: v0 starts as the target (the callee's own address).
-GuestResult indirect(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = target;
-    return call(rt, ctx, target, arguments);
-}
 inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-void put_half(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
-
-// A call through an Itanium-ABI pointer-to-member function: the low bit of `member` set means a virtual entry at
-// `adjust` of the vtable of `object + (member >> 1)`, clear means the function pointer in `adjust` itself.
-u32 member_target(Runtime &rt, u32 object, u32 member, u32 adjust, u32 &this_pointer) {
-    this_pointer = object + static_cast<u32>(static_cast<s32>(member) >> 1);
-    if ((member & 1u) != 0u) return word(rt, word(rt, this_pointer) + adjust);
-    return adjust;
-}
 
 // s0-s7 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {

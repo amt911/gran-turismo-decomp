@@ -205,21 +205,6 @@ void func_089BF6C0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, guest::heap_unlock, {lock});
 }
 
-// Under the lock at a0 + 0x2B0, calls virtual +0x78 of the display object at a0 + 0x264 with a1.
-void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 lock = self + 0x2B0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {lock});
-        const u32 display = word(rt, self + 0x264u);
-        if (display == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5EA4u});
-        call_virtual(rt, ctx, display, 0x78u, {display, value});
-    }
-    tail_call(ctx, guest::heap_unlock, {lock});
-}
-
 // When a2 > 0: passes what virtual +0x40 of the object at *a3 returns to 0x089BF71C on the object 0x089BEE4C gives for a1.
 void func_089BF78C(Runtime &rt, AllegrexContext &ctx) {
     const u32 source = argument(ctx, 1);
@@ -303,7 +288,6 @@ GT_DECOMP(0x089BDE34u, gt::game::st_089BBC34::func_089BDE34, gt::ReturnKind::Wor
 GT_DECOMP(0x089BEA78u, gt::game::st_089BBC34::func_089BEA78, gt::ReturnKind::Word);
 GT_DECOMP(0x089BF634u, gt::game::st_089BBC34::func_089BF634, gt::ReturnKind::Word);
 GT_DECOMP(0x089BF6C0u, gt::game::st_089BBC34::func_089BF6C0, gt::ReturnKind::Word);
-GT_DECOMP(0x089BF71Cu, gt::game::st_089BBC34::func_089BF71C, gt::ReturnKind::Word);
 GT_DECOMP(0x089BF78Cu, gt::game::st_089BBC34::func_089BF78C, gt::ReturnKind::Word);
 GT_DECOMP(0x089BF86Cu, gt::game::st_089BBC34::func_089BF86C, gt::ReturnKind::Word);
 GT_DECOMP(0x089BFA78u, gt::game::st_089BBC34::func_089BFA78, gt::ReturnKind::Word);

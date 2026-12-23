@@ -36,32 +36,8 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same for a callee whose v1 the original reads after it: v0 and v1 come back as the call leaves them.
-GuestResult call_set_both(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result;
-}
 
-u8 byte_at(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
-s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-u16 half_at(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
-s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-
-// MIPS `ins rd, rs, pos, size`: `size` bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
-// MIPS `ext rd, rs, pos, size`.
-u32 extract_bits(u32 value, unsigned pos, unsigned size) { return (value >> pos) & ((size >= 32u) ? 0xFFFFFFFFu : ((1u << size) - 1u)); }
 
 // s0-s7 and fp are callee-saved: the body sets them where the original sets them (a callee may read them) and the
 // caller's values come back at the end.
@@ -103,126 +79,10 @@ private:
 };
 
 // --- the convert-and-assign family (0x0884A07C .. 0x088565D8, 11 members) --------------------------------------
-// a0 = the output object, a2 > 0 selects "set": the value is converted and handed to `set`, together with the answer
-// of the object's virtual at +0x3C (its truth when the member takes a flag); a2 <= 0 selects "get": the converted
-// value is turned into a string at sp+0, the caller's object is assigned from it and the temporary released.
-// (ctor, convert, message, second message, set, get, flag).
-void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 ctor, u32 convert, u32 message, u32 second_message,
-                        u32 set, u32 get, bool flag) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 other = ctx.gpr[7];
-    u32 passed = 0u;
-    u32 answer = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x30u);
-        ctx.gpr[17] = output;  // s1 = a0
-        ctx.gpr[18] = other;   // s2 = a3
-        if (mode > 0) {
-            const u32 temporary = frame.at(8u);  // s3 = sp + 8
-            ctx.gpr[19] = temporary;
-            call_set(rt, ctx, ctor, {temporary, ctx.gpr[5]});     // jal ctor; addu a0, s3 (a1 is still the caller's)
-            const u32 object = word(rt, temporary);               // lw s0, 8(sp)
-            ctx.gpr[16] = object;
-            if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-            const u32 converted = call_set(rt, ctx, convert, {object});
-            ctx.gpr[17] = converted;                              // addu s1, v0 (the destructor's delay slot)
-            call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-            const u32 target = word(rt, other);                   // lw s0, 0(s2)
-            ctx.gpr[16] = target;
-            if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {second_message});
-            const u32 function = word(rt, word(rt, target) + 0x3Cu);
-            const u32 result = call_indirect(rt, ctx, function, {target});
-            passed = converted;
-            answer = flag ? (result != 0u ? 1u : 0u) : result;
-        } else {
-            const u32 temporary = frame.at(4u);  // s2 = sp + 4
-            ctx.gpr[18] = temporary;
-            call_set(rt, ctx, ctor, {temporary, ctx.gpr[5]});  // a1 is still the caller's
-            const u32 object = word(rt, temporary);
-            ctx.gpr[16] = object;
-            if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-            const u32 converted = call_set(rt, ctx, convert, {object});
-            ctx.gpr[16] = converted;                              // addu s0, v0
-            call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-            const u32 text = call_set(rt, ctx, get, {converted});
-            call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-            if (output != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        }
-    }
-    if (mode > 0) tail_call(ctx, set, {passed, answer});
-}
 
 
 // --- the three-halfword setter family (0x0884AD3C, 0x0884AE4C, 0x0884AF5C) -------------------------------------
-// The converted value is split by 0x088D5D54 into three halfwords at sp+8, sp+0xA, sp+0xC. For a2 > 0 the object's
-// virtual at +0x3C answers one of them (`slot`), the answer is stored there and all three go to 0x088D5AC8 with the
-// value; for a2 <= 0 the halfword at `slot` becomes a string, assigned to a0.
-void set_three_halves(Runtime &rt, AllegrexContext &ctx, unsigned slot) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 other = ctx.gpr[7];
-    u32 halves[3]{};
-    u32 passed = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x30u);
-        const u32 temporary = frame.at(4u);  // s3 = sp + 4
-        ctx.gpr[19] = temporary;
-        ctx.gpr[20] = other;   // s4 = a3
-        ctx.gpr[21] = output;  // s5 = a0
-        ctx.gpr[18] = static_cast<u32>(mode);  // s2 = a2
-        call_set(rt, ctx, 0x08847008u, {temporary, ctx.gpr[5]});  // a1 is still the caller's
-        const u32 object = word(rt, temporary);
-        ctx.gpr[16] = object;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-        const u32 converted = call_set(rt, ctx, 0x08846E50u, {object});
-        ctx.gpr[17] = converted;  // s1
-        call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-        const u32 first = frame.at(8u);
-        call_set(rt, ctx, 0x088D5D54u, {converted, first, frame.at(0x0Au), frame.at(0x0Cu)});
-        halves[0] = half_at(rt, first);
-        halves[1] = half_at(rt, frame.at(0x0Au));
-        halves[2] = half_at(rt, frame.at(0x0Cu));
-        if (mode > 0) {
-            const u32 target = word(rt, other);
-            ctx.gpr[16] = target;
-            if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
-            const u32 function = word(rt, word(rt, target) + 0x3Cu);
-            const u32 answer = call_indirect(rt, ctx, function, {target}) & 0xFFFFu;
-            put16(rt, first + slot * 2u, answer);  // the store runs before the call below (delay slot)
-            halves[slot] = answer;
-            passed = converted;
-        } else {
-            call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), halves[slot]});
-            if (output != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        }
-    }
-    if (mode > 0) tail_call(ctx, 0x088D5AC8u, {passed, halves[0], halves[1], halves[2]});
-}
 
-
-// A guest call whose f0 the original reads afterwards (or that takes float arguments): the argument registers are
-// written like call_set and v0 / v1 / f0 come back as the call leaves them.
-GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                      std::initializer_list<float> float_arguments = {}) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 19u) ctx.fpr[freg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 
 // A shared block's release: the data pointer sits at `slot`, its control block 0xC bytes below it, and unless that is
 // the shared empty holder (0x08D74FD0) the count at data - 4 decides whether 0x08B8542C frees it (its second argument
@@ -283,43 +143,6 @@ void release_shared_last(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) 
 // any other kind does nothing. Every temporary is released; a zero object panics with 0x08CA2880.
 
 // --- the "flag or factor" family (0x08981120, 0x0898BF40, 0x0898EF54) ------------------------------------------
-// a0 = the output object, a2 > 0 selects "set": the object at word(a3) answers its virtual +0x3C, and the object found
-// at sp gets 1.0f in its float `field` when that answer is zero (0.0f otherwise); a2 <= 0 selects "get": the found
-// object's `field` becomes the flag (field <= 0.0f) assigned to a0. (finder, message, second message, field).
-void flag_or_factor(Runtime &rt, AllegrexContext &ctx, u32 finder, u32 message, u32 second_message, u32 field) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = output;        // s1
-    ctx.gpr[16] = source;        // s0
-    ctx.gpr[18] = frame.at(4u);  // s2
-    if (mode <= 0) {
-        call_set(rt, ctx, finder, {frame.at(4u)});
-        const u32 found = word(rt, frame.at(4u));
-        ctx.gpr[16] = found;
-        if (found == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-        const float value = float_at(rt, found + field);
-        const u32 temporary = frame.at(8u);
-        ctx.gpr[16] = temporary;  // s0 = sp + 8
-        call_set(rt, ctx, 0x08A85B1Cu, {temporary, value <= 0.0f ? 1u : 0u});
-        if (output != temporary) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, temporary)});
-        call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    } else {
-        call_set(rt, ctx, finder, {frame.at(0u)});
-        const u32 found = word(rt, frame.at(0u));
-        ctx.gpr[17] = found;  // s1 (the original overwrites the output with it)
-        if (found == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-        const u32 target = word(rt, source);
-        ctx.gpr[16] = target;
-        if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {second_message});
-        const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, target) + 0x3Cu), {target});
-        put_float(rt, found + field, answer == 0u ? 1.0f : 0.0f);
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
 
 // 0x08A43288 (a0 = this, a1 = passed on, a2 = passed on): 0x08A431F8(sp + 4) answers an object whose word +0x44 takes
 // 0x08B855E0(object + 0x44, a2); 0x08B88F44(sp + 0x10, a1) and 0x08A40C24(sp + 0x14, sp + 4) build two temporaries, and
@@ -409,17 +232,6 @@ void flag_or_factor(Runtime &rt, AllegrexContext &ctx, u32 finder, u32 message, 
 // (0x08CA383C). The first answers a word through its virtual +0x3C, kept at word(this + 0xE0); the other four answer
 // floats through virtual +0x54, stored at word(this + 0xE4) + 0, 4, 8 and 0xC.
 
-// 0x08B0DAB8: four scans over the global list 0x08D7734C whose nodes hold an object at +4: the object's virtual +0x1C
-// must not answer zero (else 0), the virtual +0x24 and then the virtual +0x28 must not answer zero either (the flag),
-// and no object's virtual +0x2C may answer zero. v0 = the flag, or 0 when a scan failed.
-bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
-    for (u32 node = word(rt, head); node != 0u; node = word(rt, node)) {
-        const u32 object = word(rt, node + 4u);
-        if (call_indirect(rt, ctx, word(rt, word(rt, object) + offset), {object}) == 0u) return false;
-    }
-    return true;
-}
-
 // 0x08B33D3C (a0 = destination, a1 = source, a2 = length): the 64-byte-aligned ranges of the copy are opened with
 // 0x08C7AAF0 / 0x08C7AAE8, 0x08B33AF4, 0x08B33ACC(a0) and 0x08C7A830(a0, a1, a2) copy, and 0x08B33A7C(a0) closes them.
 // A nonzero answer that is negative is retried; when the answer is zero, 0x08B2DE00() may replace it with 0x80020321.
@@ -437,15 +249,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // sp + 4 becomes the string 0x08BE9EEC(sp + 8, sp + 4), assigned to a1, and both temporaries are released (sp + 4 as a
 // shared block).
 
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-// Allegrex `wsbh` (swap the bytes of each halfword) and `wsbw` (swap the bytes of the word).
-u32 swap_halves(u32 value) { return ((value & 0x00FF00FFu) << 8) | ((value & 0xFF00FF00u) >> 8); }
-u32 swap_bytes(u32 value) { return __builtin_bswap32(value); }
 // The unrolled 16-byte copies of the batch, as one loop over words.
 void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
     for (u32 index = 0u; index < words; ++index) put(rt, destination + index * 4u, word(rt, source + index * 4u));
@@ -487,26 +290,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // 0x088E15BC (a0 = an index, a1 = this): the slot at word(this + 0x780) + 8 * index takes the index and this, and the
 // record at word(this + 0xC0) + 760 * index is started (0x088E7F94(record, word(record + 0x1C), 0, 0)) under the lock at
 // this + 0xC8. 0x08B1A338(sp, this + 0x718, sp + 8) then answers the block at sp + 4 (a shared count pair at +4 / +8).
-
-// 0x08937098 and 0x089371B0 (a0 = a builder): the text at a0 + 0xC with 0x08CA21EC (or 0x08CA21FC) is handed to
-// 0x08939D50(a0 + 0x1F4 / a0 + 0x2D0), then 0x08B0CE58(sp + 0x40) and 0x08B0EC60(sp + 0x180, sp + 0x80) fill a 60-byte
-// record that is copied down to sp and again to sp + 0x40; v0 = word(sp + 0x50).
-void copy_built_text(Runtime &rt, AllegrexContext &ctx, u32 field, u32 suffix) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x1D0u);
-    ctx.gpr[16] = frame.at(0x80u);  // s0
-    ctx.gpr[17] = self;             // s1
-    call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(0x80u), self + 0xCu});
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0x80u), suffix});
-    ctx.gpr[18] = frame.at(0x40u);  // s2
-    call_set(rt, ctx, 0x08939D50u, {self + field, frame.at(0x80u)});
-    call_set(rt, ctx, 0x08B0CE58u, {frame.at(0x40u)});
-    call_set(rt, ctx, 0x08B0EC60u, {frame.at(0x180u), frame.at(0x80u)});
-    copy_words(rt, frame.at(0u), frame.at(0x180u), 15u);  // 60 bytes, as the unrolled 4-word and 3-word copies do
-    copy_words(rt, frame.at(0x40u), frame.at(0u), 15u);
-    ctx.gpr[2] = word(rt, frame.at(0x50u));
-}
 
 // 0x089E2548 (a0 = this): the vtable words 0x08CBC4E0 (at +0) and 0x08CBC71C (at +0x38), then the six temporaries at
 // +0x220, +0x21C, +0x218, +0x214, +0x210 and +0x20C are released, then the three shared blocks at +0x1AC, +0x1A8 and
@@ -634,47 +417,6 @@ void func_08BDD028(Runtime &rt, AllegrexContext &ctx) {
         (void)call_indirect(rt, ctx, word(rt, word(rt, entry)), {entry});
     }
     tail_call(ctx, 0x08925F98u, {self});
-}
-
-// 0x0882EE14 and 0x0882EF30 (a0 = the output object): the object 0x0885E710(0x088294D0(...)) fills an array at sp + 0xC
-// with 3 (or 4) floats (0x08917F78 / 0x08917FAC), each turned into a string with 0x08A87EEC(sp, float) and assigned to the
-// same element of the array at word(sp + 8) + 0x14. The array is assigned to a0.
-void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 count) {
-    const u32 output = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 values = frame.at(0xCu);  // s5
-    const u32 array = frame.at(8u);     // s2
-    const u32 temporary = frame.at(4u); // s1
-    const u32 incoming_a1 = ctx.gpr[5];
-    ctx.gpr[22] = output;   // s6
-    ctx.gpr[17] = temporary;
-    call_set(rt, ctx, 0x088297A8u, {temporary, incoming_a1});  // a1 is still the caller's
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 converted = call_set(rt, ctx, 0x088294D0u, {object});
-    ctx.gpr[16] = converted;
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 filled = call_set(rt, ctx, 0x0885E710u, {converted});
-    call_set(rt, ctx, filler, {values, filled, 0u});
-    ctx.gpr[18] = array;
-    call_set(rt, ctx, 0x08A98C1Cu, {array, count});
-    ctx.gpr[19] = count;     // s3
-    ctx.gpr[20] = frame.at(0u);  // s4
-    u32 index = 0u;          // s1
-    do {
-        const u32 entry = word(rt, frame.at(8u)) + 0x14u;
-        const u32 offset = index << 2;
-        const u32 element = word(rt, entry) + offset;
-        ctx.gpr[16] = element;
-        ++index;
-        (void)call_setf(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {float_at(rt, values + offset)});
-        if (element != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    } while (index != count);
-    if (output != array) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, array)});
-    call_set(rt, ctx, 0x08A5B9ECu, {array});
 }
 
 // 0x08830350 (a0 = the output object): 0x0885EC1C(0x088294D0(...)) answers a count; 0x088D6294(object + 4, index) fills an

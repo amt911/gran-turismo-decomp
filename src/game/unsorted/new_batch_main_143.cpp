@@ -34,7 +34,6 @@ float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     ctx.fpr[0] = result.f0;
     return result.f0;
 }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 u32 byte_at(Runtime &rt, u32 a) { return rt.memory().load8(a); }
 float bits(u32 value) { return std::bit_cast<float>(value); }
@@ -608,11 +607,6 @@ void func_088BE248(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = result;
 }
 
-
-// Byte copy of `count` bytes (the original's word / lwl-lwr loops; the blocks never overlap).
-void copy_block(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 i = 0; i < count; ++i) rt.memory().store8(destination + i, static_cast<std::uint8_t>(rt.memory().load8(source + i)));
-}
 
 
 // Shared-pointer control blocks (the original's ll / sc loops, single thread): the use count is at +4, the weak count at +8,

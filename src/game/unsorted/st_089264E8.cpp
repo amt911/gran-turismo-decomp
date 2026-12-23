@@ -30,7 +30,6 @@ void func_08927148(Runtime &rt, AllegrexContext &ctx) {
     const u32 next = word(rt, self + index * 4u + 0x1F70u);
     put(rt, self + 0x1FB4u, previous);
     put(rt, self + 0x1FA4u, next);
-    give(ctx, next);
     const u32 object = call(rt, ctx, 0x08927120u, {self, index});
     call_virtual(rt, ctx, object, 0x14u, {object});
     put(rt, self + 0x1FACu, 0u);

@@ -39,16 +39,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     return ctx.gpr[2];
 }
 
-// The same with float arguments ($f12, $f13, ...). Returns $f0; v0 / v1 afterwards are the callee's.
-float call_with_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.f0;
-}
-
 // The callee-saved registers a body keeps values in (the harness compares s0-s7 and $f20-$f30, so the caller's values
 // have to come back).
 class SavedRegisters {
@@ -78,9 +68,6 @@ private:
     unsigned count_;
 };
 
-s32 signed_byte(Runtime &rt, u32 address) {
-    return static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address)));
-}
 void put_byte(Runtime &rt, u32 address, u32 value) {
     rt.memory().store8(address, static_cast<std::uint8_t>(value));
 }
@@ -100,21 +87,6 @@ struct LookupInsert {
     u32 null_text;  // the assert's text when the lookup found nothing
 };
 
-void lookup_insert(Runtime &rt, AllegrexContext &ctx, const LookupInsert &plan) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, plan.create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {plan.null_text});
-    const u32 found = call_set(rt, ctx, plan.lookup, {object});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 value = call_set(rt, ctx, plan.convert, {found});
-    call_set(rt, ctx, plan.insert, {frame.at(0u), value});
-    if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // create(&temporary at sp, a1) → lookup(object) → convert(object) → make(&value at sp + 4, value) → assign → destroy.
 struct PairInsert {
     u32 create;
@@ -123,40 +95,6 @@ struct PairInsert {
     u32 make;
     u32 null_text;
 };
-
-void pair_insert(Runtime &rt, AllegrexContext &ctx, const PairInsert &plan) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    call_set(rt, ctx, plan.create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {plan.null_text});
-    const u32 found = call_set(rt, ctx, plan.lookup, {object});
-    const u32 value = call_set(rt, ctx, plan.convert, {found});
-    call_set(rt, ctx, plan.make, {slot, value});
-    if (destination != slot) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
-// The same second order with a float value: `convert` returns it in $f0, and it goes to `make` in $f12.
-void pair_insert_float(Runtime &rt, AllegrexContext &ctx, u32 create, u32 lookup, u32 convert, u32 make,
-                       u32 null_text) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    call_set(rt, ctx, create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {null_text});
-    const u32 found = call_set(rt, ctx, lookup, {object});
-    const float value = call_with_floats(rt, ctx, convert, {found}, {});
-    call_with_floats(rt, ctx, make, {slot}, {value});
-    if (destination != slot) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
 
 // 0x0882F370 (a0 = the destination): 0x088297A8(sp + 4, a1), 0x088294D0(object), destroyed, 0x0885FCA4(object) and
 // 0x08A97A6C(sp, value) assigning into *a0.

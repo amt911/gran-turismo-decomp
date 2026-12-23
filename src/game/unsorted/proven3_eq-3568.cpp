@@ -28,22 +28,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     return call_full(rt, ctx, target, arguments).v0;
 }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-u32 trunc_to_word(float value) {
-    if (std::isnan(value)) return 0x7FFFFFFFu;
-    const double t = std::trunc(static_cast<double>(value));
-    if (t >= 2147483647.0) return 0x7FFFFFFFu;
-    if (t <= -2147483648.0) return 0x80000000u;
-    return static_cast<u32>(static_cast<s32>(t));
-}
-void copy_vector(Runtime &rt, u32 to, u32 from) {
-    const u32 z = word(rt, from + 8u);
-    const u32 x = word(rt, from);
-    const u32 y = word(rt, from + 4u);
-    put(rt, to + 8u, z);
-    put(rt, to, x);
-    put(rt, to + 4u, y);
-}
 
 // Once func_089A8EA8 agrees: with no current element (index < 0) the virtual +0x140 runs; with an element whose two
 // floats +8 and +0xC are both positive, virtual +0x13C runs and then virtual +0x144 with the element.

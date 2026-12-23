@@ -176,20 +176,6 @@ void func_08812A8C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x089DB204u, {window, 3u, colour});
 }
 
-// Builds a new object on the frame with 0x0880F0C0(frame, holder) (null is an error, 0x08A5BB7C), hands (first, second)
-// to its owned member at +0xE8 (0x08813284) and releases the record (0x08A5B9EC); v0 is the release's result.
-void func_088152F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 1);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x0880F0C0u, {frame.at(0u), holder});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C986F4u});
-    call(rt, ctx, 0x08813284u, {word(rt, object + 0xE8u), first, second});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // Registers an error table: with a0 == 1 gives v0 = 0xFFFF, and when a1 is also 0xFFFF it logs two messages
 // (0x08B2095C) and tail-calls 0x08A92114 with the handler table; otherwise v0 is 1 (or 0xFFFF after a0 == 1).
 void func_08817A68(Runtime &rt, AllegrexContext &ctx) {
@@ -245,7 +231,6 @@ void func_088183D4(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08811684u, gt::game::st_08811684::func_08811684, gt::ReturnKind::Word);
 GT_DECOMP(0x08812A8Cu, gt::game::st_08811684::func_08812A8C, gt::ReturnKind::Word);
-GT_DECOMP(0x088152F8u, gt::game::st_08811684::func_088152F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08817A68u, gt::game::st_08811684::func_08817A68, gt::ReturnKind::Word);
 GT_DECOMP(0x08818264u, gt::game::st_08811684::func_08818264, gt::ReturnKind::Word);
 GT_DECOMP(0x088183D4u, gt::game::st_08811684::func_088183D4, gt::ReturnKind::Word);

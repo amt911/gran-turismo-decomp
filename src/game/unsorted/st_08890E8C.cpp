@@ -90,75 +90,9 @@ void func_088917B4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0xA4u, old_first);
     put(rt, object + 0xA8u, old_second);
     put(rt, object + 4u, second);
-    give(ctx, old_first);
     call(rt, ctx, 0x0888F53Cu, {object + 8u, first, second});
     put8(rt, object + 0xACu, 1u);
     give(ctx, 1u);
-}
-
-// Builds the car of entry a2 of the data a1 for the object a0 (a3 = context for the callees, t0 = car table, t1 = owner of
-// the parts, t2 = mode): sets up its parameter, fills one part per 16-byte item of the entry, then applies the item values.
-void func_088921E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 header = argument(ctx, 1);
-    const u32 entry_offset = argument(ctx, 2) * 32u;
-    const u32 context = argument(ctx, 3);
-    const u32 table = argument(ctx, 4);
-    const u32 owner = argument(ctx, 5);
-    const u32 mode = argument(ctx, 6) & 0xFFu;
-    GuestFrame frame(ctx, 0x90u);
-    const u32 parameter = frame.at(0x0u);
-    const u32 item = frame.at(0x8u);
-    const u32 entry = __builtin_bswap32(word(rt, header + 0xDCu)) + entry_offset;
-
-    call(rt, ctx, 0x088A79ACu, {parameter, 0u, entry_offset});
-    const u32 found = call(rt, ctx, 0x088DCD28u, {table, context});
-    call(rt, ctx, 0x088A6DE4u, {parameter, __builtin_bswap32(word(rt, entry + 4u))});
-    if (mode != 0u) {
-        call(rt, ctx, guest::deep_copy, {found + 8u, parameter});
-        call(rt, ctx, 0x088A1A3Cu, {word(rt, object + 0x90u), context, parameter, 0u});
-    } else {
-        call(rt, ctx, 0x088A4068u, {found, parameter});
-    }
-
-    const u32 items = __builtin_bswap32(word(rt, entry + 0x14u));
-    u32 source = items;
-    for (s32 index = 0; index < signed_of(__builtin_bswap32(word(rt, entry + 0x10u))); ++index) {
-        const u32 part = call(rt, ctx, 0x088984C4u, {owner, context, static_cast<u32>(index)});
-        call(rt, ctx, 0x08897B8Cu, {item});
-        const u32 value = word(rt, source);
-        const u64 code = call_wide(rt, ctx, guest::car_code, {parameter});
-        call(rt, ctx, 0x08897F60u, {item, __builtin_bswap32(value), static_cast<u32>(code), static_cast<u32>(code >> 32)});
-        if (mode != 0u) {
-            call(rt, ctx, 0x08897470u, {part + 0x20u, item});
-        } else {
-            call(rt, ctx, 0x088981E0u, {part, item});
-        }
-        call(rt, ctx, 0x088978B4u, {item});
-        source += 0x10u;
-    }
-
-    if (mode == 1u) {
-        const u32 value = __builtin_bswap32(word(rt, entry + 8u));
-        call(rt, ctx, 0x088A13F4u, {word(rt, object + 0x90u), context, value});
-        call(rt, ctx, 0x088DD714u, {table, context, context});
-    }
-    call(rt, ctx, 0x088A2240u, {word(rt, object + 0x90u), context, __builtin_bswap32(word(rt, entry + 8u))});
-    if (word(rt, header + 0xE4u) != 0u) {
-        const u32 flag = word(rt, header + 0x68u);
-        const u32 value = __builtin_bswap32(word(rt, entry + 0xCu));
-        call(rt, ctx, 0x088DA7ACu, {word(rt, object + 0x8Cu), context, value, flag != 0u ? 1u : 0u});
-    }
-
-    u32 record = items;
-    s32 index = 0;
-    for (; index < signed_of(__builtin_bswap32(word(rt, entry + 0x10u))); ++index) {
-        const u32 part = call(rt, ctx, 0x088984C4u, {owner, context, static_cast<u32>(index)});
-        call_virtual(rt, ctx, part, 0x70u, {part, context, __builtin_bswap32(word(rt, record + 4u))});
-        record += 0x10u;
-    }
-    give(ctx, 0u);
-    call(rt, ctx, 0x088A7548u, {parameter, context, static_cast<u32>(index)});
 }
 
 // When 0x08891488 accepts the object, rebuilds what hangs from it (fields +0xC, +0x20, +0x34, +0x40 and +0x4C) and
@@ -389,7 +323,6 @@ void func_088951FC(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08890E8Cu, gt::game::st_08890E8C::func_08890E8C, gt::ReturnKind::Word);
 GT_DECOMP(0x08891140u, gt::game::st_08890E8C::func_08891140, gt::ReturnKind::Word);
 GT_DECOMP(0x088917B4u, gt::game::st_08890E8C::func_088917B4, gt::ReturnKind::Word);
-GT_DECOMP(0x088921E0u, gt::game::st_08890E8C::func_088921E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08892474u, gt::game::st_08890E8C::func_08892474, gt::ReturnKind::Word);
 GT_DECOMP(0x08892544u, gt::game::st_08890E8C::func_08892544, gt::ReturnKind::Word);
 GT_DECOMP(0x088931A0u, gt::game::st_08890E8C::func_088931A0, gt::ReturnKind::Word);

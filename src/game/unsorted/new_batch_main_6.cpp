@@ -53,31 +53,12 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot
     ctx.fpr[0] = result.f0;
     return result;
 }
-// `lw v0, (object); lw a1, slot(v0); jalr a1`: at the jalr v0 holds the vtable and a1 the target.
-GuestResult call_virtual_in_a1(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot,
-                               std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    ctx.gpr[2] = table;
-    ctx.gpr[5] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 float float_bits(u32 bits) { return std::bit_cast<float>(bits); }
-u32 signed_byte(u32 value) { return static_cast<u32>(static_cast<std::int8_t>(value)); }
 u32 signed_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value)); }
-// MIPS `ins rt, rs, pos, size`: `size` low bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << position;
-    return (target & ~mask) | ((value << position) & mask);
-}
 
 // The VFPU operands of the `vmmul.q M100, E200, M000` in 0x08B5661C: destination M100 (register 4), target M000 (0), and
 // the transposed source E200 (0x28: matrix 2 with bit 5 set). tools.disasm prints the mnemonic, not the vs/vt fields.
@@ -125,17 +106,6 @@ void store_pair_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u32
     put(rt, self + 0x18u, result.v0);
     put(rt, self + 0x1Cu, result.v1);
 }
-// The same shape with the slot taken through a1, so v0 holds the vtable at the jalr (the original's `lw v0, (s0)`).
-void store_pair_from_virtual_a1(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const GuestResult result = call_virtual_in_a1(rt, ctx, object, slot, {object});
-    put(rt, self + 0x18u, result.v0);
-    put(rt, self + 0x1Cu, result.v1);
-}
 // The same, reduced to a flag: a byte at +0x14, 1 when the getter's v0 is non-zero (`sltu`).
 void store_flag_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot) {
     const u32 self = ctx.gpr[4];
@@ -150,41 +120,6 @@ void store_flag_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 message, u32
 }
 
 // --- a lookup in a scope on the frame: `open` fills the frame slot, the object it produced is null-checked (assert with
-// `message`), `lookup` turns it into a value, the scope is closed and the value goes to `action` (v0 = the action's).
-void scope_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message, u32 lookup, u32 action) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 value = call(rt, ctx, lookup, {object});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-    call(rt, ctx, action, {value});
-}
-// The same scope, but the object's two floats at +0xF0+0x40 / +0x44 are copied to +0xF0+0xBC / +0xC0.
-void scope_copy_float_pair(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 base = object + 0xF0u;
-    const float first = float_at(rt, base + 0x40u);
-    const float second = float_at(rt, base + 0x44u);
-    put_float(rt, base + 0xBCu, first);
-    put_float(rt, base + 0xC0u, second);
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
-// The same scope, but the object's member at +0x14 and a no-argument getter's result go to a two-argument action
-// (a0 = the member, a1 = the getter's value; the getter is called with a0 still the assert message, as the compiler left it).
-void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 message, u32 getter, u32 action) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, open, {frame.at(0)});
-    const u32 object = word(rt, frame.at(0));
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 member = word(rt, object + 0x14u);
-    const u32 value = call(rt, ctx, getter, {message});
-    call(rt, ctx, action, {member, value});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
 
 // --- fixed-point: (value * factor) as a 32-bit product, then the compiler's signed division by 1000 (`0x10624DD3`, shift 6).
 s32 scaled_by_1000(s32 value, u32 factor) {

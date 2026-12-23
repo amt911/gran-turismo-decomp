@@ -31,24 +31,6 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same for a callee whose v1 the original reads afterwards.
-GuestResult call_set_both(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    return result;
-}
-
-u16 half_at(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
-s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-u32 swap_halves(u32 value) { return ((value & 0x00FF00FFu) << 8) | ((value & 0xFF00FF00u) >> 8); }
-u32 swap_bytes(u32 value) { return __builtin_bswap32(value); }
 
 // s0-s7 and fp are callee-saved: set where the original sets them, put back at the end.
 class SavedRegisters {
@@ -68,17 +50,6 @@ private:
     AllegrexContext &ctx_;
     u32 saved_[9];
 };
-
-// The shared-block release both 0x08C037D0 and 0x089FB48C end with: word(slot) - 0xC is the block; the sender
-// 0x08D74FD0 is left alone, a positive use count means nothing is freed, otherwise 0x08B8542C(block, sink) runs.
-void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
-    const u32 data = word(rt, slot);
-    const u32 holder = data - 0xCu;
-    if (holder == 0x08D74FD0u) return;
-    const u32 references = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(references) > 0) return;
-    call_set(rt, ctx, 0x08B8542Cu, {holder, sink});
-}
 
 // 0x08C0C518 (a0 = this, a1 = the id, a2 = pointer to the object, t0 = a block): t0 starts 0x08AA2A30 and answers the
 // second call's a1; sp receives 0x089FA424(sp, t0 + 4). Then the pairs at this + 0x18 / + 0x14 (bit 0 of the member
@@ -165,17 +136,6 @@ void func_08C0C518(Runtime &rt, AllegrexContext &ctx) {
 // 0x08CA383C) answers through its vtable: the first its virtual +0x3C, kept at word(this + 0xE0); the others their
 // virtual +0x54 as floats, stored at word(this + 0xE4) + 0, 4, 8 and 0xC (the word is re-read each time).
 
-// 0x08B0DAB8: four scans over the global list 0x08D7734C, whose nodes hold an object at +4. The object's virtual +0x1C
-// must answer nonzero (else 0); so must its +0x24 and +0x28 (the flag, 1 only when both scans finish); no object's
-// +0x2C may answer zero. v0 = the flag, or 0 when a scan failed.
-bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
-    for (u32 node = word(rt, head); node != 0u; node = word(rt, node)) {
-        const u32 object = word(rt, node + 4u);
-        if (call_indirect(rt, ctx, word(rt, word(rt, object) + offset), {object}) == 0u) return false;
-    }
-    return true;
-}
-
 // 0x08B33D3C (a0 = destination, a1 = source, a2 = length): the 64-byte-aligned ranges of the copy are opened with
 // 0x08C7AAF0 / 0x08C7AAE8, then 0x08B33AF4, 0x08B33ACC(destination) and 0x08C7A830(destination, source, length) copy
 // and 0x08B33A7C(destination) closes. A negative answer retries the copy; an answer of zero may be replaced with
@@ -227,9 +187,32 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // +8 the virtuals +8 and +0xC finish as they reach zero; the two-directory object at a1 + 0x780 reading back is a wild
 // pointer, so the caller's word stays as the asm leaves it.
 
+// 0x0880410C (a0 = the thread's argument, a1 = the other): 0x08C7A940(0x05050010) and 0x08C7A958(0x00030306) size the
+// module's memory, then 0x08C7AA18 builds a thread named 0x08C87C78 that starts at 0x08804220 with the stack size at
+// 0x08CDC59C, the priority word 0x08CDC598 shifted by 10, the attributes word 0x08CDC594 with bit 31 set and t1 = 0.
+// 0x08C7A9D0(thread, a0, a1) starts it. v0 = 0. The block after the first two calls is statically dead (both of its
+// guards read a `lui 0x0000` pointer), so only its `a0 = 0x08C87C78` survives here.
+void func_0880410C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4];
+    const u32 second = ctx.gpr[5];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = first;   // s3
+    ctx.gpr[18] = second;  // s2
+    call_set(rt, ctx, 0x08C7A940u, {0x05050010u});
+    call_set(rt, ctx, 0x08C7A958u, {0x00030306u});
+    const u32 stack_size = word(rt, 0x08CDC59Cu);
+    const u32 priority = word(rt, 0x08CDC598u) << 10;
+    const u32 attributes = word(rt, 0x08CDC594u) | 0x80000000u;
+    const u32 thread = call_set(rt, ctx, 0x08C7AA18u, {0x08C87C78u, 0x08804220u, stack_size, priority, attributes, 0u});
+    call_set(rt, ctx, 0x08C7A9D0u, {thread, first, second});
+    ctx.gpr[2] = 0u;
+}
+
 } // namespace
 } // namespace new_batch_main_550
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550::name, gt::ReturnKind::kind)
+NEWMAIN550(0x0880410Cu, func_0880410C, Word);
 NEWMAIN550(0x08C0C518u, func_08C0C518, Word);

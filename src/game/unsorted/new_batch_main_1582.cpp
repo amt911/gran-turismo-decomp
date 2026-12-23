@@ -23,7 +23,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
 // Object with a vtable: vt = [obj]; the slot is read at vt + offset.

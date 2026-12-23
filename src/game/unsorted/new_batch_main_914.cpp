@@ -30,26 +30,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-// The same with float arguments ($f12, $f13, ...).
-u32 call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-           std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
-// `lw v0, slot(v)` / `jalr v0`: the callee starts with v0 = its own address.
-u32 call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
 
 // Callee-saved registers a body keeps its arguments in and puts back.
 struct SavedS0 {
@@ -107,7 +87,6 @@ struct SavedF20 {
     ~SavedF20() { ctx.set_fpr_bits(20, bits); }
 };
 
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
 
 // `lw v0, -0xC(object); beq v0, 0x08D74FD0`: the COW string block's release (0x08B60804 answers its remaining

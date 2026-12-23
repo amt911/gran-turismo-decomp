@@ -88,24 +88,6 @@ void func_089C0360(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Has the object referenced by a3 build a string (virtual +0xC), hands it to 0x08B855E0 for the member at +0x230 of the
-// object that 0x089BEE4C yields, and releases the string.
-void func_089C121C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value_ref = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 target_holder = frame.at(8u);
-    const u32 text_slot = frame.at(4u);
-    call(rt, ctx, 0x089BEE4Cu, {target_holder});
-    const u32 target = word(rt, target_holder);
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5EB4u});
-    const u32 source = word(rt, value_ref);
-    if (source == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5E6Cu});
-    call_virtual(rt, ctx, source, 0xCu, {text_slot, source});
-    call(rt, ctx, 0x08B855E0u, {target + 0x230u, text_slot});
-    release_string_070(rt, ctx, word(rt, text_slot), frame.at(0u));
-    call(rt, ctx, guest::holder_destroy, {target_holder});
-}
-
 // Compares two 4-float vectors (a0, a1); if any component differs, runs 0x089C1EAC (with the float argument) on each
 // component pair.
 void func_089C1F00(Runtime &rt, AllegrexContext &ctx) {
@@ -213,7 +195,6 @@ void func_089C7128(Runtime &rt, AllegrexContext &ctx) {
     const u32 key = argument(ctx, 1);
     GuestFrame frame(ctx, 0x10u);
     const u32 cached = word(rt, self + 0x2Cu);
-    give(ctx, cached);
     if (cached != 0u) {
         const u32 next = call(rt, ctx, 0x08C00C10u, {cached});
         if (next != word(rt, self + 0x2Cu) + 4u) {
@@ -276,7 +257,6 @@ void func_089C7508(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089C0360u, gt::game::st_089C0360::func_089C0360, gt::ReturnKind::Word);
-GT_DECOMP(0x089C121Cu, gt::game::st_089C0360::func_089C121C, gt::ReturnKind::Word);
 GT_DECOMP(0x089C1F00u, gt::game::st_089C0360::func_089C1F00, gt::ReturnKind::Word);
 GT_DECOMP(0x089C2AC8u, gt::game::st_089C0360::func_089C2AC8, gt::ReturnKind::Void);
 GT_DECOMP(0x089C2BB0u, gt::game::st_089C0360::func_089C2BB0, gt::ReturnKind::Void);

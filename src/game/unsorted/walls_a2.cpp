@@ -43,20 +43,6 @@ u32 call_full(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_l
     return result.v0;
 }
 
-// `trunc.w.s`: NaN and out-of-range values saturate like the PSP's FPU.
-u32 trunc_to_word(float value) {
-    if (std::isnan(value)) return 0x7FFFFFFFu;
-    const double t = std::trunc(static_cast<double>(value));
-    if (t >= 2147483647.0) return 0x7FFFFFFFu;
-    if (t <= -2147483648.0) return 0x80000000u;
-    return static_cast<u32>(static_cast<s32>(t));
-}
-
-u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
 constexpr u32 kFileLock = 0x08CF6D34u;
 constexpr u32 kFileMode = 0x08D69524u;
 constexpr u32 kModeName = 0x08CAF38Cu;

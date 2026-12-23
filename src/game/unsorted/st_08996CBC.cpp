@@ -207,7 +207,6 @@ void func_0899CB44(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = word(rt, begin_slot);
     const u32 last = word(rt, end_slot);
     const u32 method = word(rt, table + 0xCCu);
-    give(ctx, table);
     call(rt, ctx, method, {target, array, static_cast<u32>(signed_of(last - first) >> 2), first});
     call(rt, ctx, guest::holder_destroy, {array});
     const u32 destroy_begin = word(rt, begin_slot);

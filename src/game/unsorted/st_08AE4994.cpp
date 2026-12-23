@@ -350,7 +350,6 @@ void func_08AEA27C(Runtime &rt, AllegrexContext &ctx) {
         ++cursor;
         if ((letter_class & 4u) == 0u && letter != '-' && letter != '+' && letter != '.') {
             if (out != 0u) {
-                give(ctx, 0u);
                 const u32 parsed = call(rt, ctx, 0x08AEA0F0u, {table, frame.at(0u), fallback});
                 put(rt, out, parsed);
             }
@@ -360,7 +359,6 @@ void func_08AEA27C(Runtime &rt, AllegrexContext &ctx) {
         byte = u8_at(rt, cursor);
     } while (byte != 0u);
     if (out != 0u) {
-        give(ctx, length);
         const u32 number = call(rt, ctx, 0x08B77BFCu, {frame.at(0u)});
         put(rt, out, number);
     }

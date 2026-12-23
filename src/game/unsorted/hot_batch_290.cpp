@@ -15,46 +15,12 @@ namespace {
 
 using namespace gt::game::hot;
 
-std::uint32_t sext(std::uint32_t value, unsigned bits) {
-    const unsigned shift = 32u - bits;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
-}
-std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
-void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 } // namespace
@@ -106,45 +72,6 @@ void func_088B67DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (-0.01f <= t_enter - t_exit) { G[2] = 0u; return; }
     }
     G[2] = 1u;
-}
-// Verdict of the object in s0 (the caller sets it): guard calls 088D9E58 and 088DA160; the record at +0x130 (s1) must
-// have half-word +4 not below half-word +0xA; the flag at +0x640 must pass calls 088E4AA8 and 088E50F4 (a record byte
-// +1 equal to 3 rejects), then 088E4A80 or 088E4A58 by the byte at +0x5BD. Finally the table at +0xC0 (stride 0x2F8)
-// counts entries with flag 1 and a non-zero byte at +0x10; the verdict is 1 when that count reaches half-word +0xA.
-// Every rejecting guard leaves v0 = 0.
-static void object_verdict(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_here(rt, ctx, 0x088D9E58u); // a0 is still the object
-    if (G[2] == 0u) { G[2] = 0u; return; }
-    G[4] = G[16];
-    call_here(rt, ctx, 0x088DA160u);
-    if (static_cast<std::int32_t>(G[2]) <= 0) { G[2] = 0u; return; }
-    G[17] = word(rt, G[16] + 0x130u);
-    if (load16(G[17] + 4u) < load16(G[17] + 0xAu)) { G[2] = 0u; return; }
-    G[4] = word(rt, G[16] + 0x640u);
-    if (G[4] != 0u) {
-        call_here(rt, ctx, 0x088E4AA8u);
-        if (G[2] == 0u) { G[2] = 0u; return; }
-        G[4] = word(rt, G[16] + 0x640u);
-        call_here(rt, ctx, 0x088E50F4u);
-        if (G[2] == 0u && load8(word(rt, G[16] + 0x130u) + 1u) == 3u) { G[2] = 0u; return; }
-        G[2] = load8(G[16] + 0x5BDu);
-        G[4] = word(rt, G[16] + 0x640u);
-        call_here(rt, ctx, G[2] != 0u ? 0x088E4A80u : 0x088E4A58u);
-        if (G[2] == 0u) { G[2] = 0u; return; }
-        G[17] = word(rt, G[16] + 0x130u);
-    }
-    G[4] = G[16];
-    call_here(rt, ctx, 0x088D9F80u);
-    const std::int32_t entries = static_cast<std::int32_t>(G[2]);
-    std::uint32_t hits = 0u;
-    std::uint32_t offset = 0u;
-    for (std::int32_t i = 0; i < entries; ++i) {
-        const std::uint32_t entry = word(rt, G[16] + 0xC0u) + offset;
-        const bool flagged = word(rt, entry + 4u) == 1u;
-        offset += 0x2F8u;
-        if (flagged && load8(entry + 0x10u) != 0u) ++hits;
-    }
-    G[2] = static_cast<std::int32_t>(hits) >= static_cast<std::int32_t>(load16(G[17] + 0xAu)) ? 1u : 0u;
 }
 // Three floats at the vector's +0x10, +0x14, +0x18 (x at +0, y at +4, z at +8). planar = sqrt(x*x + z*z) and
 // length = sqrt(planar*planar + y*y). planar == 0 gives (1, 0, 0). Otherwise 088F7A88 is called on x, then 08B662C4

@@ -43,9 +43,6 @@ u32 call_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::in
 u8 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 void put_byte(Runtime &rt, u32 address, u8 value) { rt.memory().store8(address, value); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-// `seh rd, rt`: the low half sign-extended.
-u32 sign_extend_half(u32 value) { return static_cast<u32>(static_cast<std::int16_t>(value & 0xFFFFu)); }
 
 // s0-s7 and fp are callee-saved: the body sets them where the original does (a callee reads them from the caller's
 // context) and the caller's values come back at the end.
@@ -68,25 +65,6 @@ private:
 };
 
 // --- a message object assembled from an argument (a0 = destination, a1, a2 = signed count, a3 = pointer to the value) -----
-// 0x0884F138: 0x0884D660(&temp, a1) fills a temporary; its word 0 must not be 0 (0x08A5BB7C reports it), 0x0884D3D8 answers
-// the text buffer and 0x08A5B9EC releases the temporary. With a positive count the object at word(a3) is asked through its
-// virtual +0xC for a sub-value that 0x08B7C830 copies 0x80 bytes of the text of. Without one, 0x08B85EB8(&a, text, &b) and
-// 0x08A6D2D4(&c, &a) build a temporary string, assigned to a0 (0x08A5BAD8 unless a0 is the temporary itself) and released.
-// Both paths end by handing the buffer at a0-0xC to 0x08B8542C when the header is not the static 0x08D74FD0 and
-// 0x08B60804(buffer - 4, -1) did not answer positively; v0 is that last answer (or 0x08D74FD0 on the static path).
-void release_message_buffer(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) {
-        ctx.gpr[2] = 0x08D74FD0u;
-        return;
-    }
-    const u32 answer = call_keep(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(answer) > 0) {
-        ctx.gpr[2] = answer;
-        return;
-    }
-    call_keep(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
 
 // --- a stream object's block set up from a record (a0 = this, a1 = the record) -----------------------------------------
 // 0x08B40514: this's virtual +0x9C decides whether anything runs (a zero answer returns 0). The record's word goes to this
@@ -104,30 +82,6 @@ void release_message_buffer(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scr
 // temporaries are released. v0 is the last of those releases.
 
 // --- the entries of one vector released (a0 = this) ---------------------------------------------------------------------
-// 0x088890AC: 0x088884D4(this) answers a signed count (a zero or negative one returns it). For each index the object is
-// asked through virtual +0x28 with (this + 0, this, index): the word it leaves at this + 0 is asked through its virtual +0x30
-// and released, and the object at this + 4 gets both its reference words +4 and +8 decremented (0x08B35254-style: at 1 the
-// object's virtual +8 / +0xC run). Then the object is asked through virtual +0x30 with the same arguments and the same
-// release repeats. v0 is the last call's answer.
-u32 decrement_word(Runtime &rt, u32 address) {  // ll/sc: one thread, so the load and the store cannot interleave
-    const u32 previous = word(rt, address);
-    put(rt, address, previous - 1u);
-    return previous;
-}
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    const u32 object = word(rt, holder + 4u);
-    if (object == 0u) return;
-    if (decrement_word(rt, object + 4u) != 1u) return;
-    call_object(rt, ctx, object, 8u, {object});
-    if (decrement_word(rt, object + 8u) != 1u) return;
-    call_object(rt, ctx, object, 0xCu, {object});
-}
-void release_index(Runtime &rt, AllegrexContext &ctx, u32 self, u32 holder, u32 index, u32 slot) {
-    call_object(rt, ctx, self, slot, {holder, self, index});
-    const u32 released = word(rt, holder);
-    if (released != 0u) call_object(rt, ctx, released, 0x30u, {released});
-    release_holder(rt, ctx, holder);
-}
 
 // --- 100 records copied from an array into this (a0 = this, a1 = the source) ---------------------------------------------
 // 0x08817C2C: 0x08817988(this, source) and 0x08817960(this) prepare it, the source's word 0 goes to this's, and its word +4

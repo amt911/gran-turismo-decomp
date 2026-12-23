@@ -35,7 +35,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-void set_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // The callee-saved registers s0-s7: the original saves and restores them, so the body may set them (a callee reads them
 // through the context) and they come back as they were.
@@ -199,10 +198,6 @@ void func_08B011F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0u;
 }
-
-// Nodes of 8 bytes in an array whose base is the word +0x44 of the first argument; the list starts at the signed halfword
-// +0xEC of the second (a1 in 0x08B03E1C: a2), a node's next link is the signed halfword at +6 and its other link at +2.
-u32 small_node_at(Runtime &rt, u32 table_owner, s32 index) { return word(rt, table_owner + 0x44u) + (static_cast<u32>(index) << 3); }
 
 // 0x08C47208 / 0x08C47338: the search over an array of words that unrolls by four: the first element in [a0, a1) equal to the
 // word a2 points at (its address), else a1. A range of less than four elements is looked at by its element count, so a count

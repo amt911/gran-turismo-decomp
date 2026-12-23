@@ -91,11 +91,6 @@ private:
     float saved_;
 };
 
-inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
-
-inline std::uint32_t half_u(psprecomp::Runtime &rt, std::uint32_t address) { return rt.memory().load16(address); }
-inline std::int16_t half_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // Table-driven registration functions (75 instructions, two register allocations of one function, 46 + 10 members; a reading of the shape, the classes they belong to are not named).
 //
@@ -251,63 +246,6 @@ struct TailTarget {
     bool taken = false;
 };
 
-// The part that func_0886E9FC, func_088702AC and func_088713A4 share once the new child is stored: with h = self[`container`] and c = h[`slot`] (v0 = h; a0 = `index` in the delay slot of the test): a null c returns. Otherwise
-// the id = func_0887BD94(`index`) is passed to the virtual slot 8 of c (that slot was loaded into s0 in the delay slot of the jal), c's slot 0x14 is called with (c, self), then, with h and c read again, c's slot 0x18 with
-// (c, `text`), and the function ends with a tail call to the virtual slot 0x28 of the child read once more (a0 = that child, a1 = `text`, a2 = h of the second read; v0 = its vtable, v1 = the third h).
-inline TailTarget bind_child(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t self, std::uint32_t container, std::uint32_t slot, std::uint32_t index, std::uint32_t text) {
-    const std::uint32_t holder = word(rt, self + container);
-    ctx.gpr[2] = holder;
-    const std::uint32_t child = word(rt, holder + slot);
-    ctx.gpr[17] = child;
-    ctx.gpr[4] = index;
-    if (child == 0u) return {};
-    const std::uint32_t vtable = word(rt, child);
-    ctx.gpr[2] = vtable;
-    const std::uint32_t function = word(rt, vtable + 8u);
-    ctx.gpr[16] = function;
-    const std::uint32_t id = call_keep(rt, ctx, 0x0887BD94u, {index});
-    ctx.gpr[5] = id;
-    ctx.gpr[4] = child;
-    (void)call_keep(rt, ctx, function, {child, id});
-    const std::uint32_t second_holder = word(rt, self + container);
-    ctx.gpr[2] = second_holder;
-    const std::uint32_t second = word(rt, second_holder + slot);
-    const std::uint32_t second_vtable = word(rt, second), second_function = word(rt, second_vtable + 0x14u);
-    ctx.gpr[4] = second;
-    ctx.gpr[3] = second_vtable;
-    ctx.gpr[2] = second_function;
-    ctx.gpr[5] = self;  // the delay slot of the jalr
-    (void)call_keep(rt, ctx, second_function, {second, self});
-    const std::uint32_t third_holder = word(rt, self + container);
-    ctx.gpr[6] = third_holder;
-    ctx.gpr[5] = text;
-    const std::uint32_t third = word(rt, third_holder + slot);
-    const std::uint32_t third_vtable = word(rt, third), third_function = word(rt, third_vtable + 0x18u);
-    ctx.gpr[4] = third;
-    ctx.gpr[3] = third_vtable;
-    ctx.gpr[2] = third_function;
-    (void)call_keep(rt, ctx, third_function, {third, text});
-    const std::uint32_t last_holder = word(rt, self + container);
-    ctx.gpr[3] = last_holder;
-    const std::uint32_t last = word(rt, last_holder + slot);
-    ctx.gpr[4] = last;
-    const std::uint32_t last_vtable = word(rt, last);
-    ctx.gpr[2] = last_vtable;
-    const std::uint32_t target = word(rt, last_vtable + 0x28u);
-    ctx.gpr[25] = target;
-    return {target, last, third_holder, true};
-}
-
-// The ll / sc decrement of a counter (one thread: a plain load and store): the old value is left in a0, v0 = 1 (the sc's success flag, which the delay slot of its retry branch re-sets) and v1 the address.
-inline std::uint32_t atomic_decrement(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
-    const std::uint32_t old = word(rt, address);
-    put(rt, address, old - 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    return old;
-}
-
 // func_089A0F88(out, arg, mode, third) and func_089A1084 (the same with other callees: getter / setter): a float property of the object o that func_089A0D48(holder, arg, ...) fills in (a null o: func_08A5BB7C(D_08CA4AE0) first).
 // Mode 0 (getter): value = getter(o, 0) (a float in f0), func_08B8C5AC(result, value) builds the result holder at sp+8, which func_08A5BAD8(out, [sp+8]) copies to `out` unless it is `out`; both holders are destroyed (func_08A5B9EC).
 // Mode 1 (setter): value = func_08B8C5D4(third) (a float), o is looked up with holder sp, setter(o, value) runs and the holder is destroyed. Any other mode: v0 = 1 and nothing else. f20 is saved and holds the value in mode 1.
@@ -370,65 +308,6 @@ void float_property(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std
 }
 void func_089A0F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_property(rt, ctx, 0x089A0B98u, 0x089A0A40u); }
 void func_089A1084(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_property(rt, ctx, 0x089A0BB4u, 0x089A0AB4u); }
-
-// func_08B0A458(this, kind): under the lock D_08D473E8 (func_08B344E0 .. func_08B3457C), kind 0 is replaced by the word at D_08CE0A24; c = (*this)[0x110]. With kind 5: a non-null c whose virtual slot 0x18 answers 5 is kept; a non-null c with another
-// answer, and any c with another kind, give 0; a null c with kind 5 is created: o = operator new (func_08B62344)(0x20CE0), func_08B451A0(o) and (*this)[0x110] = o (the pointer *this read before the call). v0 = c (0 for the cases above).
-// Not registered: the five compared cases (one per route) changed no memory; the only writes, the creation of the child (operator new, func_08B451A0 and the store of this[0x110], 0x08B0A4CC-0x08B0A4F4), were not reached, and the answer of the child's virtual slot 0x18 could not be told from the compare of v0 alone.
-void func_08B0A458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t kind = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    constexpr std::uint32_t kLock = 0x08D473E8u;
-    ctx.gpr[19] = 0x08D40000u;
-    ctx.gpr[18] = self;
-    ctx.gpr[16] = kind;
-    ctx.gpr[4] = kLock;
-    (void)call_keep(rt, ctx, 0x08B344E0u, {kLock});
-    if (kind == 0u) {
-        ctx.gpr[2] = 0x08CE0000u;
-        kind = word(rt, 0x08CE0A24u);
-        ctx.gpr[16] = kind;
-    }
-    const std::uint32_t object = word(rt, self);
-    ctx.gpr[2] = object;
-    ctx.gpr[3] = 5u;
-    std::uint32_t child = word(rt, object + 0x110u);
-    ctx.gpr[17] = child;
-    if (kind == 5u) {
-        if (child != 0u) {
-            const std::uint32_t vtable = word(rt, child), function = word(rt, vtable + 0x18u);
-            ctx.gpr[4] = child;
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = function;
-            const std::uint32_t answer = call_keep(rt, ctx, function, {child});
-            if (answer != kind) {
-                child = 0u;  // the delay slot of the test below clears s1 on both of its paths
-                ctx.gpr[17] = child;
-            }
-        } else {
-            ctx.gpr[4] = 0x20CE0u;
-            const std::uint32_t holder = word(rt, self);
-            ctx.gpr[17] = holder;  // the delay slot of the jal: it runs before the call
-            const std::uint32_t created = call_keep(rt, ctx, 0x08B62344u, {0x20CE0u});
-            ctx.gpr[16] = created;
-            ctx.gpr[4] = created;
-            (void)call_keep(rt, ctx, 0x08B451A0u, {created});
-            put(rt, holder + 0x110u, created);
-            const std::uint32_t again = word(rt, self);
-            ctx.gpr[2] = again;
-            child = word(rt, again + 0x110u);
-            ctx.gpr[17] = child;
-        }
-    } else {
-        ctx.gpr[4] = 0x20CE0u;
-        child = 0u;
-        ctx.gpr[17] = child;
-    }
-    ctx.gpr[4] = kLock;
-    (void)call_keep(rt, ctx, 0x08B3457Cu, {kLock});
-    ctx.gpr[2] = child;
-}
 
 
 }  // namespace

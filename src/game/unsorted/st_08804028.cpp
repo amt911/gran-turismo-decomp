@@ -42,12 +42,10 @@ void func_08804028(Runtime &rt, AllegrexContext &ctx) {
     while (constructor != 0u) {
         cursor += 4u;
         put(rt, 0x08CDC504u, cursor);
-        give(ctx, cursor);
         call(rt, ctx, constructor);
         cursor = word(rt, 0x08CDC504u);
         constructor = word(rt, cursor);
     }
-    give(ctx, 1u);
     call(rt, ctx, 0x08B76A84u, {0x08C7C430u});
     put8(rt, 0x08CE1400u, 1u);
     give(ctx, 1u);
@@ -236,24 +234,6 @@ void func_0880B5E8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x200u, value);
 }
 
-// Updates the member at self+0x30 under self's lock with a time step: the microseconds at +0xF0 of the object at
-// 0x08CFFAAC, in seconds, clamped to [1/60, 0.05].
-void func_0880B938(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 clock = word(rt, 0x08CFFAACu);
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const float shortest = float_of(0x3C888889u);
-        const float longest = float_of(0x3D4CCCCEu);
-        const float seconds = static_cast<float>(s32_at(rt, clock + 0xF0u)) * float_of(0x358637BDu);
-        float step = shortest;
-        if (!(seconds < shortest)) step = seconds < longest ? seconds : longest;
-        call(rt, ctx, guest::heap_lock, {self});
-        call(rt, ctx, 0x08869444u, {self + 0x30u}, {step});
-    }
-    tail_call(ctx, guest::heap_unlock, {self});
-}
-
 } // namespace st_08804028
 } // namespace gt::game
 
@@ -268,4 +248,3 @@ GT_DECOMP(0x08808CC8u, gt::game::st_08804028::func_08808CC8, gt::ReturnKind::Wor
 GT_DECOMP(0x0880AFACu, gt::game::st_08804028::func_0880AFAC, gt::ReturnKind::Word);
 GT_DECOMP(0x0880B41Cu, gt::game::st_08804028::func_0880B41C, gt::ReturnKind::Word);
 GT_DECOMP(0x0880B5E8u, gt::game::st_08804028::func_0880B5E8, gt::ReturnKind::Word);
-GT_DECOMP(0x0880B938u, gt::game::st_08804028::func_0880B938, gt::ReturnKind::Word);

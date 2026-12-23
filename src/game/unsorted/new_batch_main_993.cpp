@@ -46,21 +46,8 @@ inline GuestResult call_set_keep(Runtime &rt, AllegrexContext &ctx, u32 address,
 inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments) {
     return call_set_keep(rt, ctx, address, arguments).v0;
 }
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> floats) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    const GuestResult result = call_guest(rt, ctx, address, arguments, floats);
-    take(ctx, result);
-    return result;
-}
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) {
-    rt.memory().store16(address, static_cast<std::uint16_t>(value));
-}
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // s0 and $fp are callee-saved: the body sets them like the original and the caller's values come back.

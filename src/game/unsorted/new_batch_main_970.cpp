@@ -61,15 +61,6 @@ u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return call_virtual_result(rt, ctx, target, arguments, {}).v0;
 }
 
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
-
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
 u8 byte_at(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
 
 // s0-s7 and fp are callee-saved: set where the original sets them (a callee may read them), put back at the end.

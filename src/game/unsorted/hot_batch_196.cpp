@@ -19,11 +19,6 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     const unsigned shift = 32u - bits;
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
-std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
 // The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
 constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
@@ -34,16 +29,6 @@ std::int32_t trunc_w_s(float value) {
     if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
@@ -51,18 +36,9 @@ void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
 }
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
-}
 
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
-u32 call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
 // The 64-bit total of the virtual `slot` of every object on the list at 0x08D7734C (node: next at +0, object at +4); v0 = low, v1 = high.
 void total_over_list(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 slot) {
     GuestFrame frame(ctx, 0x10u);
@@ -610,6 +586,35 @@ void func_089C4590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[16] = saved_s0;
 }
+// 0x08A1FF94 (a0 = ?, a1 = a count, a2 = a holder): when the count is positive, 0x08AC32A4(a0) gives a value kept in s1 and the word at
+// a2 becomes s0 (a null one reported by 0x08A5BB7C with 0x08CAA6B4); the object's virtual +0x54 then takes s0 and its f0 goes to f12 for
+// the tail call 0x08AC337C(s1). Nothing happens when the count is not positive.
+void func_08A1FF94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    bool tail = false;
+    {
+        GuestFrame frame(ctx, 0x10u);
+        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        ctx.gpr[16] = ctx.gpr[6];
+        if (static_cast<s32>(ctx.gpr[5]) > 0) {
+            call_here(rt, ctx, 0x08AC32A4u);
+            const u32 object = word(rt, ctx.gpr[16]);
+            const u32 kept = ctx.gpr[2];
+            ctx.gpr[16] = object;
+            ctx.gpr[4] = 0x08CAA6B4u;
+            ctx.gpr[17] = kept;
+            if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
+            ctx.gpr[3] = word(rt, object);
+            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
+            ctx.gpr[4] = object;
+            call_here(rt, ctx, ctx.gpr[2]);
+            ctx.fpr[12] = ctx.fpr[0];
+            ctx.gpr[4] = kept;
+            tail = true;
+        }
+    }
+    if (tail) jump(ctx, 0x08AC337Cu);
+}
+
 // 0x08A2E7C4 (a0 = an object): stores the vtable 0x08CBE590 at its start, then, when the global 0x08CF6648 is set and its byte
 // 0x08CF664C is set too, releases it (0x08B097AC then 0x08B64654) and clears both; tail-calls 0x08A780B0(a0).
 void func_08A2E7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1177,25 +1182,6 @@ void func_08B6F300(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail) jump(ctx, 0x08B6F1B8u);
 }
-// Copies 16-byte entries from `source` to `source_end` into `out` (a0 .. a2 of the caller): words 0 and 2 as they are; words 1
-// and 3, when nonzero, are pointers whose word at +4 is raised by one (ll/sc on one thread: a plain add). Entries with a null out
-// pointer are skipped but still advance. Returns the out pointer after the last entry (v0).
-static u32 copy_refcounted(psprecomp::Runtime &rt, u32 source, u32 source_end, u32 out) {
-    for (; source != source_end; source += 0x10u) {
-        if (out != 0u) {
-            put(rt, out, word(rt, source));
-            const u32 first = word(rt, source + 4u);
-            put(rt, out + 4u, first);
-            if (first != 0u) put(rt, first + 4u, word(rt, first + 4u) + 1u);
-            put(rt, out + 8u, word(rt, source + 8u));
-            const u32 second = word(rt, source + 0xCu);
-            put(rt, out + 0xCu, second);
-            if (second != 0u) put(rt, second + 4u, word(rt, second + 4u) + 1u);
-        }
-        out += 0x10u;
-    }
-    return out;
-}
 // Calls 0x08B62344 with 0x78 for a new block, stores the vtable word 0x08CC07F8 at its start, then copies the object's words
 // from +4 up to +0x74 (the last word at +0x74 included) into the block. v0 = the block.
 void func_08B9ECB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1362,6 +1348,7 @@ HOT196(0x089776D8u, func_089776D8, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet
 HOT196(0x0899C900u, func_0899C900, Word);
 HOT196(0x089C4590u, func_089C4590, Word);
+HOT196(0x08A1FF94u, func_08A1FF94, Word);
 HOT196(0x08A2E7C4u, func_08A2E7C4, Word);
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet
 HOT196(0x08A619FCu, func_08A619FC, Word);

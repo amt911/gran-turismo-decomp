@@ -27,20 +27,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-u32 call_with_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments, float value) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {value});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-s32 trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<s32>(value);
-}
 
 // The callee-saved registers the original uses, restored on exit.
 struct Saved {
@@ -58,21 +44,6 @@ struct Saved {
         ctx.fpr[21] = f21;
     }
 };
-
-// ll / sc add of `delta` to the word at `address`; returns the old value. The sc succeeds.
-u32 atomic_add(Runtime &rt, u32 address, u32 delta) {
-    const u32 old = word(rt, address);
-    put(rt, address, old + delta);
-    return old;
-}
-
-// Drops one use of the holder: true when it was the last one (v0 = 1, v1 = the counter's address).
-bool drop(Runtime &rt, AllegrexContext &ctx, u32 counter) {
-    const u32 old = atomic_add(rt, counter, 0xFFFFFFFFu);
-    ctx.gpr[3] = counter;
-    ctx.gpr[2] = 1u;
-    return old == 1u;
-}
 
 
 // Builds a 0x3C-byte value in a local through `build`, then copies it to the result.
@@ -142,14 +113,6 @@ void func_08B0FCA4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = high;
     call(rt, ctx, 0x08B0F4E0u, {frame.at(0x10u), a1, a2, frame.at(0u), flag});
     copy_result(rt, ctx, frame.at(0x10u), result);
-}
-
-// The size of the stack block the global count asks for: 4 bytes per word, rounded up to 16.
-u32 block_size(Runtime &rt) { return ((word(rt, 0x08D4069Cu) << 2) + 0xFu) & ~0xFu; }
-u32 clamp_level(u32 value) {
-    const s32 level = static_cast<s32>(value);
-    if (level < -0x80) return 0xFFFFFF80u;
-    return level < 0x80 ? value : 0x80u;
 }
 
 

@@ -21,22 +21,6 @@ void func_088040AC(Runtime &rt, AllegrexContext &ctx) {
     // else: the target is 0 (lui 0x0), so no call is made.
 }
 
-// Sizes the module's memory (0x08C7A940, 0x08C7A958), creates a thread at 0x08C87C78 starting at 0x08804220 with the
-// configured stack size, priority and attributes, and starts it with a0 and a1. Returns 0.
-void func_0880410C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 second = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08C7A940u, {0x05050010u});
-    call(rt, ctx, 0x08C7A958u, {0x00030306u});
-    const u32 stack_size = word(rt, 0x08CDC59Cu);
-    const u32 priority = word(rt, 0x08CDC598u) << 10;
-    const u32 attributes = word(rt, 0x08CDC594u) | 0x80000000u;
-    const u32 thread = call(rt, ctx, 0x08C7AA18u, {0x08C87C78u, 0x08804220u, stack_size, priority, attributes, 0u});
-    call(rt, ctx, 0x08C7A9D0u, {thread, first, second});
-    give(ctx, 0u);
-}
-
 // Teardown chain: runs the cleanup functions in order with the object and the extra argument, then tail-calls 0x08AC4398.
 void func_088056F8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -206,7 +190,6 @@ void func_088089D4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088040ACu, gt::game::st_088040AC::func_088040AC, gt::ReturnKind::Word);
-GT_DECOMP(0x0880410Cu, gt::game::st_088040AC::func_0880410C, gt::ReturnKind::Word);
 GT_DECOMP(0x088056F8u, gt::game::st_088040AC::func_088056F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08805B1Cu, gt::game::st_088040AC::func_08805B1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08805CF4u, gt::game::st_088040AC::func_08805CF4, gt::ReturnKind::Word);

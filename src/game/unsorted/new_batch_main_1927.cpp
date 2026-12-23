@@ -36,7 +36,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 inline s32 sext8(u32 value) { return static_cast<s32>(static_cast<std::int8_t>(value)); }
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // Releases one use of a shared object: use count (+4) down, then virtual slot 8; weak count (+8) down, then slot 0xC.

@@ -282,7 +282,6 @@ void func_08B195EC(Runtime &rt, AllegrexContext &ctx) {
     const u32 pointer = word(rt, source);
     if (pointer != 0u && extra != 0u) {
         const u32 temporary = frame.at(0u);
-        give(ctx, source);
         call(rt, ctx, 0x08B194E0u, {temporary, pointer, word(rt, source + 4u), extra, option});
         call(rt, ctx, 0x08B18A58u, {destination, temporary});
         call(rt, ctx, 0x08B18A98u, {temporary});

@@ -53,11 +53,6 @@ inline float fbits(std::uint32_t bits) { return std::bit_cast<float>(bits); }
 inline std::int32_t signed_of(std::uint32_t value) { return static_cast<std::int32_t>(value); }
 inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 inline std::int16_t half_at(psprecomp::Runtime &rt, std::uint32_t address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
-// lwl / lwr pair at `address` + 3 / + 0: the little-endian word that starts at an unaligned address.
-inline std::uint32_t word_unaligned(psprecomp::Runtime &rt, std::uint32_t address) {
-    return static_cast<std::uint32_t>(rt.memory().load8(address)) | static_cast<std::uint32_t>(rt.memory().load8(address + 1u)) << 8 |
-           static_cast<std::uint32_t>(rt.memory().load8(address + 2u)) << 16 | static_cast<std::uint32_t>(rt.memory().load8(address + 3u)) << 24;
-}
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -123,26 +118,43 @@ void func_08B6441C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// func_08A9DD14(this): func_08A9DCB0(0) answers an object that is stored on the stack and func_08A5BAB8(this, &object) runs with it; when func_08A9DCB0(0) then answers an object whose byte +0x7C is 0,
-// func_08A9C340(func_08A9DCB0(0)) runs. v0 is the last call's, or that object when its byte is set.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08A9DD14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+// func_08AE6B34(this): the node func_08AE655C(this, 0) (none: v0 = 0, nothing else) gets func_08AE85E8(this, D_08CDFDB8) and func_08AE6E4C(node + 0x28), node[0xC] = 0, and is moved in its circular list:
+// when node[0] is not the node itself, it is unlinked (node[0]->[4] = node[4]; node[4]->[0] = node[0]; both links back to the node), then inserted before the sentinel D_08D4098C (node[4] = sentinel, the old
+// last node (sentinel[0] before) becomes node[0], its [4] = node, sentinel[0] = node). v0 = sentinel when the node was moved, or func_08AE6E4C's answer.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): no node (v0 = 0 and nothing else) and a node whose [0] is the node itself (the `beq a0, s1` skips the unlink).
+void func_08AE6B34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = 0u;
-    const std::uint32_t first = call_keep(rt, ctx, 0x08A9DCB0u, {0u});
+    GuestFrame frame(ctx, 0x10u);
+    ctx.gpr[5] = 0u;
+    const std::uint32_t node = call_keep(rt, ctx, 0x08AE655Cu, {self, 0u});
+    ctx.gpr[5] = 0x08CDFDB8u;
     ctx.gpr[4] = self;
-    ctx.gpr[5] = frame.at(0u);
-    put(rt, frame.at(0u), first);
-    (void)call_keep(rt, ctx, 0x08A5BAB8u, {self, frame.at(0u)});
-    ctx.gpr[4] = 0u;
-    const std::uint32_t second = call_keep(rt, ctx, 0x08A9DCB0u, {0u});
-    ctx.gpr[3] = rt.memory().load8(second + 0x7Cu);
-    ctx.gpr[4] = 0u;
-    if (ctx.gpr[3] != 0u) return;
-    const std::uint32_t third = call_keep(rt, ctx, 0x08A9DCB0u, {0u});
-    ctx.gpr[4] = third;
-    (void)call_keep(rt, ctx, 0x08A9C340u, {third});
+    if (node == 0u) return;
+    (void)call_keep(rt, ctx, 0x08AE85E8u, {self, 0x08CDFDB8u});
+    ctx.gpr[4] = node + 0x28u;
+    (void)call_keep(rt, ctx, 0x08AE6E4Cu, {node + 0x28u});
+    const std::uint32_t next = word(rt, node);
+    ctx.gpr[4] = next;
+    put(rt, node + 0xCu, 0u);
+    constexpr std::uint32_t kSentinel = 0x08D4098Cu;
+    ctx.gpr[6] = kSentinel;
+    if (next != node) {
+        const std::uint32_t previous = word(rt, node + 4u);
+        ctx.gpr[2] = previous;
+        put(rt, next + 4u, previous);
+        const std::uint32_t reloaded = word(rt, node + 4u);
+        ctx.gpr[3] = reloaded;
+        put(rt, node + 4u, node);
+        put(rt, reloaded, next);
+        put(rt, node, node);
+    }
+    const std::uint32_t last = word(rt, kSentinel);
+    ctx.gpr[3] = last;
+    put(rt, node + 4u, kSentinel);
+    put(rt, last + 4u, node);
+    ctx.gpr[2] = word(rt, node + 4u);
+    put(rt, node, last);
+    put(rt, ctx.gpr[2], node);
 }
 
 // func_08B344B0(this): this[0x24] = this[0x20] = 0 and the import sceKernelCreateLwMutex(this, D_08C93B48, 0x200, 0, 0) as the tail call (its results are the stub's).
@@ -976,6 +988,7 @@ HOT83(0x08B6441Cu, func_08B6441C, Word);
 // Not registered: installing func_08A9DD14 stops ~330 functions that run once at start-up from running at all (calls 0 instead of 1 on every
 // route), with 0 mismatches in the gate; its body matches the asm word for word, so the difference is in running its calls nested (call_guest).
 // See docs/FINDINGS.md. // HOT83(0x08A9DD14u, func_08A9DD14, Word);
+HOT83(0x08AE6B34u, func_08AE6B34, Word);
 HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);

@@ -30,9 +30,6 @@ GuestResult call_full(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     ctx.gpr[5] = result.a1;
     return result;
 }
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    return call_full(rt, ctx, target, arguments).v0;
-}
 // `lw v0, slot(vtable); jalr v0` and `lw v1, slot(v0); jalr v1`: the callee starts with the v0 / v1 the asm has at the jalr
 // (a callee that never writes v0 returns that value to its caller).
 GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, u32 v0_at_call, u32 v1_at_call,
@@ -41,9 +38,6 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 target, u32 v0_a
     ctx.gpr[3] = v1_at_call;
     return call_full(rt, ctx, target, arguments);
 }
-
-// wsbw: the bytes of a word reversed (these records are big-endian).
-u32 swapped(u32 value) { return __builtin_bswap32(value); }
 
 // s0-s3 are callee-saved: the body sets them like the original and the caller's values come back.
 class SavedRegisters {

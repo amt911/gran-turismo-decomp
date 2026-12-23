@@ -49,37 +49,6 @@ void func_08A8C6E4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {holder});
 }
 
-// self = a0, value = a1, other = a2. Builds four stack holders: first (0x08A9DD14), second from the property of the
-// object in first (0x08A9BC30, 0x08A7C0F0), third from 0x08CF6F04 and second (0x08A7B544), fourth from self and other
-// (0x08A8CE2C). Calls virtual +0x28(self) on third's object and virtual +0x1C(value) on fourth's object, releasing
-// first, then fourth, third and second.
-void func_08A8D1E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 other = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(4u);
-    const u32 third = frame.at(8u);
-    const u32 fourth = frame.at(0xCu);
-    call(rt, ctx, 0x08A9DD14u, {first});
-    const u32 object = word(rt, first);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1D6Cu});
-    const u32 property = call(rt, ctx, 0x08A9BC30u, {object});
-    call(rt, ctx, 0x08A7C0F0u, {second, property});
-    call(rt, ctx, guest::holder_destroy, {first});
-    call(rt, ctx, 0x08A7B544u, {third, 0x08CF6F04u, second});
-    const u32 wrapper = word(rt, third);
-    if (wrapper == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1D74u});
-    call_virtual(rt, ctx, wrapper, 0x28u, {wrapper, self});
-    call(rt, ctx, 0x08A8CE2Cu, {fourth, self, other});
-    const u32 result = word(rt, fourth);
-    if (result != 0u) call_virtual(rt, ctx, result, 0x1Cu, {result, value});
-    call(rt, ctx, guest::holder_destroy, {fourth});
-    call(rt, ctx, guest::holder_destroy, {third});
-    call(rt, ctx, guest::holder_destroy, {second});
-}
-
 // result = a0, self = a1, container_ref = a2, key = a3, tag = t0. Looks up key in container_ref's map at +0x24; when an
 // entry is present and (tag == 8 or the node at entry+0x14 is of tag 8) it calls 0x08AAE5F0(container, key), else
 // 0x08AAE214(result, &node) for a non-8 node. Otherwise copies a holder to frame+0x10 (0x08A5BAB8), makes a node of
@@ -217,7 +186,6 @@ void func_08A90888(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08A8C5D0u, gt::game::st_08A8C174::func_08A8C5D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8C628u, gt::game::st_08A8C174::func_08A8C628, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8C6E4u, gt::game::st_08A8C174::func_08A8C6E4, gt::ReturnKind::Word);
-GT_DECOMP(0x08A8D1E0u, gt::game::st_08A8C174::func_08A8D1E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8D308u, gt::game::st_08A8C174::func_08A8D308, gt::ReturnKind::Word);
 GT_DECOMP(0x08A907CCu, gt::game::st_08A8C174::func_08A907CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A90888u, gt::game::st_08A8C174::func_08A90888, gt::ReturnKind::Word);

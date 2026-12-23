@@ -156,16 +156,6 @@ void func_08A6D10C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {target});
 }
 
-// String "greater than": self (string at +0x14) against the string of the member in args[0]; boolean object to `out`.
-void func_08A6DA50(Runtime &rt, AllegrexContext &ctx) {
-    compare_strings_097(rt, ctx, true);
-}
-
-// String "less than or equal": self (string at +0x14) against the string of the member in args[0]; boolean object to `out`.
-void func_08A6DD60(Runtime &rt, AllegrexContext &ctx) {
-    compare_strings_097(rt, ctx, false);
-}
-
 // Character access (out, text holder, mode, args): in mode 1, stores the character of the text at the index given by
 // args[0] as an integer object; an index out of range or another mode stores what 0x08A76AA0 builds.
 void func_08A6DF48(Runtime &rt, AllegrexContext &ctx) {
@@ -295,8 +285,6 @@ void func_08A71F70(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A6CFC0u, gt::game::st_08A6CFC0::func_08A6CFC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6D10Cu, gt::game::st_08A6CFC0::func_08A6D10C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A6DA50u, gt::game::st_08A6CFC0::func_08A6DA50, gt::ReturnKind::Word);
-GT_DECOMP(0x08A6DD60u, gt::game::st_08A6CFC0::func_08A6DD60, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6DF48u, gt::game::st_08A6CFC0::func_08A6DF48, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6F704u, gt::game::st_08A6CFC0::func_08A6F704, gt::ReturnKind::Word);
 GT_DECOMP(0x08A70820u, gt::game::st_08A6CFC0::func_08A70820, gt::ReturnKind::Word);

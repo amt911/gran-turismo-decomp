@@ -44,7 +44,6 @@ GuestResult call_keeping(Runtime &rt, AllegrexContext &ctx, u32 target, std::ini
 }
 // The `lui` half of an address whose `lo` is added as a signed 16-bit immediate (the disasm prints the unrelocated half).
 constexpr u32 high_half(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
-s32 sign_extend8(u32 value) { return static_cast<s8>(value & 0xFFu); }
 s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
 // Allegrex `wsbw`: the four bytes of a word reversed (records in this engine are stored big-endian).
 u32 wsbw(u32 value) { return __builtin_bswap32(value); }
@@ -177,24 +176,6 @@ void func_08C47150(Runtime &rt, AllegrexContext &ctx) {
 // the destination. A null destination skips its first record (the asm tests the destination at the loop head only once) and
 // writes from 0x70 on; v0 = a2 + records * 0x70.
 
-// An adjustor call: 0x08C5477C(self + the vtable's -0xC word, 0xA) answers a value that 0x08B5FB4C(self, a1, a2, value) gets as
-// its fourth argument (a tail call).
-void adjusted_tail(Runtime &rt, AllegrexContext &ctx, u32 tail_target) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    u32 adjusted;
-    {
-        SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[18] = third;
-        ctx.gpr[17] = second;
-        ctx.gpr[16] = self;
-        adjusted = call(rt, ctx, 0x08C5477Cu, {self + word(rt, word(rt, self) - 0xCu), 0x0000000Au});
-    }
-    tail_call(ctx, tail_target, {self, second, third, adjusted});
-}
-
 // A table lookup by key: 0x08B5C2B0(key) answers an index; `self` holds the entries at +4 and the count at +8. The entry is
 // answered when the index is in range and set, otherwise 0x08B5A9FC throws (the original has no code after it).
 void facet(Runtime &rt, AllegrexContext &ctx, u32 key) {
@@ -216,49 +197,10 @@ void func_08C5AC7C(Runtime &rt, AllegrexContext &ctx) { facet(rt, ctx, 0x08D7748
 void func_08C5AD90(Runtime &rt, AllegrexContext &ctx) { facet(rt, ctx, 0x08D7747Cu); }
 void func_08C5ADEC(Runtime &rt, AllegrexContext &ctx) { facet(rt, ctx, 0x08D77480u); }
 
-// A call through a {word, byte} pair: the pair at a1 is copied into a local (word at +0, byte at +4) and the target gets
-// (a0, &local, a2, a3 sign-extended to a byte). Afterwards the callee's v1 low byte lands at local + 4 and is read back as the
-// word starting there (the rest of those four bytes is the frame's stale content, as in the original), s0 keeps v0, and
-// v0 = s0 / v1 = that word.
-void call_through_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
-    const u32 self = ctx.gpr[4];
-    const u32 pair = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = static_cast<u32>(sign_extend8(ctx.gpr[7]));
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[7] = fourth;
-    const u32 local = frame.at(8u);
-    rt.memory().store8(frame.at(0xCu), rt.memory().load8(pair + 4u));
-    put(rt, local, word(rt, pair));
-    const GuestResult result = call_keeping(rt, ctx, target, {self, local, third, fourth});
-    ctx.gpr[16] = result.v0;                            // s0
-    put(rt, frame.at(0x14u), result.v1);                // the callee's v1
-    rt.memory().store8(frame.at(4u), rt.memory().load8(frame.at(0x14u)));
-    ctx.gpr[2] = ctx.gpr[16];
-    ctx.gpr[3] = word(rt, frame.at(4u));
-}
-
 // --- 96-byte functions ----------------------------------------------------------------------------------------------
 
 // 0x0880BAD8 (a0 = object, a1 = a slot, a2 = a slot, f12 = a scale): 0x08B344E0 locks the object, 0x08869BB4(self + 0x30, the
 // words at a1 and a2) gets the scale as f12, and 0x08B3457C unlocks it (a tail call). f20 carries the scale over the calls.
-
-// Three functions (a0 unused, a1 = a slot, a2 = a slot): 0x088297A8 fills a local smart pointer; the object it holds is
-// 0x088294D0's argument, the local is released (0x08A5B9EC), and the object goes through a converter and then the function's own
-// second step. A null object trips the assert at 0x08A5BB7C with 0x08C9A2F8 first.
-void slot_conversion(Runtime &rt, AllegrexContext &ctx, u32 convert, u32 finish) {
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x088297A8u, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 found = call(rt, ctx, 0x088294D0u, {object});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, convert, {found});
-    call(rt, ctx, finish, {ctx.gpr[2]});
-}
 
 // Three functions (a0 = destination slot, a1 = a count, a2 = a key): for a positive count the key goes through 0x0883B848 or
 // 0x0883B950 (which answers a pair in v0/v1), the pair through the row lookup, and the result is wrapped into a local that the
@@ -474,27 +416,6 @@ void func_08AA6178(Runtime &rt, AllegrexContext &ctx) {
 // 0x08BDDC68 (a0 = first record, a1 = end): each 16-byte record of [a0, a1) is handed to 0x08BDD7D8(word +4, word +8, &local)
 // and the record's word +4, when it is still set, released by 0x08B35254.
 
-// Five functions (a0 = the list's sentinel): every node before the sentinel has its object at +8 released (0x08A5B9EC) and the
-// node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel.
-void destroy_list_nodes(Runtime &rt, AllegrexContext &ctx) {
-    const u32 sentinel = ctx.gpr[4];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = sentinel;
-    u32 node = word(rt, sentinel);
-    ctx.gpr[17] = node;
-    u32 next = word(rt, node);
-    for (;;) {
-        ctx.gpr[16] = next;
-        call(rt, ctx, 0x08A5B9ECu, {node + 8u});
-        call(rt, ctx, 0x08A5BC54u, {node, 0x0000000Cu, 4u});
-        node = next;
-        ctx.gpr[17] = node;
-        if (node == sentinel) break;
-        next = word(rt, node);
-    }
-}
-
 // 0x08C0E814 (a0 = first element, a1 = end, a2 = an element to skip): every 12-byte element of [a0, a1) except a2 goes to
 // 0x08C0E654(element, a2); v0 = the end of the walk.
 
@@ -596,27 +517,6 @@ void func_08C769D8(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x0884D550 (a0 passed on, a1 = a slot): 0x0884D3D8(a0, a1) answers an object; the slot's object - assert 0x08C9D158 when
 // null - answers its virtual +0xDC with (object, 0), and the pair (the first answer, that one) goes to 0x088972BC as a tail call.
-
-// Two functions (a0 = this): destructor - vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC released
-// twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428.
-void destroy_held_object(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    put(rt, self, 0x08CC16E8u);
-    ctx.gpr[2] = 0x08CC16E8u;
-    call(rt, ctx, 0x0888598Cu, {self});
-    const u32 held = word(rt, self + 0xCu);
-    ctx.gpr[16] = held;
-    if (held != 0u) {
-        call(rt, ctx, 0x08885CECu, {held});
-        call(rt, ctx, 0x08B64654u, {held});
-    }
-    put(rt, self + 0xCu, 0u);
-    put(rt, self, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-}
 
 // 0x0889722C (a0 = holder, a1 and a2 = two values): a1 lands at word(a0) + 0xAB and a2 at +0xA8, each 10 below 10, its low
 // byte below 201 and 200 from 201 on (the `movn` pair); the six bytes between the two are cleared.
@@ -767,22 +667,6 @@ void func_08974E9C(Runtime &rt, AllegrexContext &ctx) {
     const u32 held = word(rt, self + 0xA8u);
     if (held != 0u) call(rt, ctx, 0x08B35254u, {held});
     call(rt, ctx, 0x089D8D30u, {self});
-}
-
-// Two functions (a0 = a destination slot): 0x0898E170 / 0x08A354EC fills a local, whose object (assert 0x08CA3CB8 / 0x08CACF04
-// when null) is assigned into the destination unless the destination is the local itself, and the local is released.
-void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_text, u32 offset) {
-    const u32 destination = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = destination;
-    call(rt, ctx, fill, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_text});
-    if (destination != object + offset)
-        call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, object + offset)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
 // 0x0899315C (a0 = this): destructor - vtable word 0x08CCC098, second vtable word 0x08CCC2F0 at +0x38, the members at +0x130

@@ -22,21 +22,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-
-// func_08A7593C / func_08A84890 / func_08A95050: a block of `bytes` is allocated; `fill` gets (block, a1, a2, a3); its result
-// is stored at sp+0 and `last` gets (self, sp).
-void alloc_fill_last(Runtime &rt, AllegrexContext &ctx, u32 bytes, u32 fill, u32 last) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    const u32 result = call(rt, ctx, fill, {block, a1, a2, a3});
-    put(rt, ctx.gpr[29], result);
-    call(rt, ctx, last, {self, ctx.gpr[29]});
-}
 
 // func_08B0CC6C / func_08B0CCEC: the object at a0 gets its vtable, the 8-byte value at a1 and the byte a2; v0 = 0x08B0C9B8.
 void build_object(Runtime &rt, AllegrexContext &ctx) {
@@ -57,45 +42,6 @@ void build_object(Runtime &rt, AllegrexContext &ctx) {
     put_byte(rt, self + 0x30u, 0u);
     put(rt, self + 0x1Cu, 0u);
     ctx.gpr[2] = 0x08B0C9B8u;
-}
-
-// func_08BB1B9C / func_08BB1C2C: the buffer at a0 (its word +4 is the end) gives up the aligned span from a1 to a2; the rest is
-// handled by `fill`. v0 = a1.
-void shrink_buffer(Runtime &rt, AllegrexContext &ctx, u32 fill) {
-    const u32 self = ctx.gpr[4];
-    const u32 start = ctx.gpr[5];
-    const u32 end = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 aligned = (end - start) & ~3u;
-    const u32 remaining = word(rt, self + 4u) - end;
-    call(rt, ctx, 0x08B79BACu, {start, end, remaining});
-    call(rt, ctx, fill, {remaining + start, word(rt, self + 4u), ctx.gpr[29]});
-    put(rt, self + 4u, word(rt, self + 4u) - aligned);
-    ctx.gpr[2] = start;
-}
-
-// func_08A75C80: the (begin, end) pair at a1 sizes a block (aligned span) that is written into the record at a0; the callee
-// gets (word+0 of a1, word+4 of a1, block, sp) and its result goes to the record's +4.
-void fill_range_block(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dest = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 end = word(rt, source + 4u);
-    const u32 begin = word(rt, source);
-    put(rt, dest + 4u, 0u);
-    const u32 size = (end - begin) & ~3u;
-    put(rt, dest, 0u);
-    put(rt, dest + 8u, 0u);
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {size, 4u});
-    const u32 top = block + size;
-    put(rt, dest, block);
-    put(rt, dest + 4u, block);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    put(rt, dest + 8u, top);
-    const u32 result = call(rt, ctx, 0x08C250A0u, {first, second, block, ctx.gpr[29]});
-    put(rt, dest + 4u, result);
-    ctx.gpr[2] = result;
 }
 
 // func_08A7C054: the object at a0 answers two virtuals (slots 0x10C and 0x118) with a word at sp; v0 = that word != 0.

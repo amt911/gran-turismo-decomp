@@ -8,25 +8,6 @@ namespace st_08ACBFF0 {
 
 using namespace gt::game::structured;
 
-// Initialises the object self (a0): takes the global lock at 0x08D69170, reads the record through 0x08ACB910(self, frame),
-// and on success sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 1, or 0 when the record is not ready.
-void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x60u);
-    if (call(rt, ctx, 0x08B319A4u, {0x08D69170u}) != 0u) {
-        call(rt, ctx, 0x08ACB910u, {self, frame.at(0u)});
-        if (given(ctx) != 0u) {
-            put(rt, frame.at(0x30u), 1u);
-            call(rt, ctx, 0x08ACBC78u, {self, frame.at(0u)});
-            give(ctx, 1u);
-            return;
-        }
-        give(ctx, 0u);
-        return;
-    }
-    if (call(rt, ctx, 0x08B327ACu, {0x08D69170u, 1u}) == 0u) give(ctx, 0u);
-}
-
 // Initialises the object self (a0): sets byte +0x305, clears +0x306 and +0x304, builds a record {0, 0x08ACE964, self, 0x800},
 // gets an id from 0x08B2E314(3, 0) -> 0x08B2E134 and stores 0x08B1B92C(&record, &flags, id, 0) at self + 0x300.
 void func_08ACCCB4(Runtime &rt, AllegrexContext &ctx) {
@@ -193,38 +174,6 @@ void func_08ACECFC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Object self (a0): 0x08AF4F24(self + 0xFC, word(self + 0xF8)), token = 0x08C7AA88(), 0x08C7AA50(0, 0x10), swaps the global
-// word 0x08D00414 with 0x08B59A24(word(self + 0x18), old, 1), 0x08B1B1E4(self + 0xB8) then 0x08B1B198(self + 0xB8) whose
-// 64-bit answer goes to +0xF0/+0xF4, flips +0xF8 and calls 0x08AF4F90(self + 0xFC, new flag). When virtual slot +8(self)
-// answers nonzero calls 0x08B58E84(0). Then 0x08B2E314(6, 0) -> 0x08B2E0A4, 0x08AB978C(float(word +0xF0) * 1e-6f) and
-// tail-calls 0x08C7AA50(0, token).
-void func_08ACF390(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 token;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x08AF4F24u, {self + 0xFCu, word(rt, self + 0xF8u)});
-        token = call(rt, ctx, 0x08C7AA88u, {});
-        call(rt, ctx, 0x08C7AA50u, {0u, 0x10u});
-        const u32 old = word(rt, 0x08D00414u);
-        call(rt, ctx, 0x08B59A24u, {word(rt, self + 0x18u), old, 1u});
-        put(rt, 0x08D00414u, given(ctx));
-        call(rt, ctx, 0x08B1B1E4u, {self + 0xB8u});
-        const u64 ticks = call_wide(rt, ctx, 0x08B1B198u, {self + 0xB8u});
-        const u32 flag = word(rt, self + 0xF8u) ^ 1u;
-        put(rt, self + 0xF0u, static_cast<u32>(ticks));
-        put(rt, self + 0xF4u, static_cast<u32>(ticks >> 32));
-        put(rt, self + 0xF8u, flag);
-        call(rt, ctx, 0x08AF4F90u, {self + 0xFCu, flag});
-        if (call_virtual(rt, ctx, self, 8u, {self}) != 0u) call(rt, ctx, 0x08B58E84u, {0u});
-        call(rt, ctx, 0x08B2E314u, {6u, 0u});
-        call(rt, ctx, 0x08B2E0A4u, {given(ctx)});
-        const float scale = static_cast<float>(s32_at(rt, self + 0xF0u));
-        call(rt, ctx, 0x08AB978Cu, {}, {psp_mul(scale, float_of(0x358637BDu))});
-    }
-    tail_call(ctx, 0x08C7AA50u, {0u, token});
-}
-
 // Fills the settings record self (a0): this[0] = -2, words +0x420/+0x424/+0x428 = 1, float +0x42C = 4.0f, bytes +0x10
 // and +0xC = 1, word +8 = 0x20, bytes +4, +6, +0xD, +0xE, +0xF and words +0x414, +0x418, +0x41C, +0x430 = 0; formats the
 // name at +0x11 via 0x08B2DE38(buf, 0x20) and 0x08B37640(self + 0x11, 0x08CB49E0, buf); copies the 5 bytes at 0x08CB4A00
@@ -309,7 +258,6 @@ void func_08AD1168(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08ACBFF0
 } // namespace gt::game
 
-GT_DECOMP(0x08ACBFF0u, gt::game::st_08ACBFF0::func_08ACBFF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACCCB4u, gt::game::st_08ACBFF0::func_08ACCCB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACD55Cu, gt::game::st_08ACBFF0::func_08ACD55C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACD7F4u, gt::game::st_08ACBFF0::func_08ACD7F4, gt::ReturnKind::Word);
@@ -317,7 +265,6 @@ GT_DECOMP(0x08ACDC90u, gt::game::st_08ACBFF0::func_08ACDC90, gt::ReturnKind::Wor
 GT_DECOMP(0x08ACE898u, gt::game::st_08ACBFF0::func_08ACE898, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACEA1Cu, gt::game::st_08ACBFF0::func_08ACEA1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ACECFCu, gt::game::st_08ACBFF0::func_08ACECFC, gt::ReturnKind::Word);
-GT_DECOMP(0x08ACF390u, gt::game::st_08ACBFF0::func_08ACF390, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD04ACu, gt::game::st_08ACBFF0::func_08AD04AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD1098u, gt::game::st_08ACBFF0::func_08AD1098, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD1168u, gt::game::st_08ACBFF0::func_08AD1168, gt::ReturnKind::Word);

@@ -121,92 +121,6 @@ void func_089E82BC(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, record + 0x14u, second);
 }
 
-// Script binding setup of `self`: builds a name through its virtual +0x108, swaps the object held at +0x38, then registers
-// every property and method name with its accessor pair or handler.
-void func_089E8CF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x120u);
-
-    const u32 name_slot = frame.at(4u);
-    const u32 build_name = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {name_slot, 0x08CA7A10u, frame.at(1u)});
-    call_pointer(rt, ctx, build_name, {self, name_slot});
-
-    const u32 text = word(rt, name_slot);
-    const u32 header = text - 0xCu;
-    constexpr u32 empty_header = 0x08D74FD0u;
-    give(ctx, empty_header);
-    if (header != empty_header) {
-        if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-        }
-    }
-
-    const u32 object = call(rt, ctx, 0x0899A8ECu);
-    if (object != 0u) call(rt, ctx, guest::object_retain_weak, {object});
-    const u32 previous = word(rt, self + 0x38u);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, self + 0x38u, object);
-
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x089E9504u});
-
-    // Properties with two member-pointer pairs, copied to the stack from consecutive rodata entries.
-    struct Property {
-        u32 bind, name;
-    };
-    static constexpr Property properties[] = {
-        {0x08C09D7Cu, 0x08CA7A70u}, {0x08C09D7Cu, 0x08CA7A7Cu}, {0x08C09D7Cu, 0x08CA78ECu}, {0x08C09D7Cu, 0x08CA78F8u},
-        {0x08C09A84u, 0x08CA7904u}, {0x08C09A84u, 0x08CA7918u}, {0x08C09A84u, 0x08CA7924u}, {0x08C09C00u, 0x08CA7968u},
-        {0x08C09C00u, 0x08CA7978u}, {0x08C09C00u, 0x08CA7994u}, {0x08C09C00u, 0x08CA7980u}, {0x08C09A84u, 0x08CA7930u},
-        {0x08C09A84u, 0x08CA7940u}, {0x08C09A84u, 0x08CA7950u}, {0x08C09A84u, 0x08CA795Cu}};
-    u32 slot = 0xF8u;
-    u32 source = 0x08C8D7B8u;
-    for (const Property &property : properties) {
-        const u32 first_low = word(rt, source), first_high = word(rt, source + 4u);
-        const u32 second_low = word(rt, source - 8u), second_high = word(rt, source - 4u);
-        const u32 first = frame.at(slot);
-        const u32 second = frame.at(slot - 8u);
-        put(rt, first, first_low);
-        put(rt, first + 4u, first_high);
-        put(rt, second, second_low);
-        put(rt, second + 4u, second_high);
-        give(ctx, first_low);
-        call(rt, ctx, property.bind, {self, property.name, first, second, first_high, second_high});
-        slot -= 0x10u;
-        source -= 0x10u;
-    }
-
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA7A88u, 0x089EBB1Cu, 0x089EBB1Cu});
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA7A98u, 0x089EBC24u, 0x089EBC24u});
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA7AA8u, 0x089EBD2Cu, 0x089EBD2Cu});
-
-    struct Method {
-        u32 name, handler;
-    };
-    static constexpr Method methods[] = {
-        {0x08CA7AB8u, 0x089E9544u}, {0x08CA7AC4u, 0x089E9620u}, {0x08CA7AD0u, 0x089E96FCu}, {0x08CA7AD8u, 0x089E97D8u},
-        {0x08CA7AE4u, 0x089E6160u}, {0x08CA7AF4u, 0x089E98B4u}, {0x08CA7B04u, 0x089E8894u}, {0x08CA7B14u, 0x089E9944u},
-        {0x08CA7B24u, 0x089E7A00u}, {0x08CA7B34u, 0x089E9AC8u}, {0x08CA7B44u, 0x089E7630u}, {0x08CA7B54u, 0x089E9B94u},
-        {0x08CA7B68u, 0x089E7450u}, {0x08CA7B7Cu, 0x089E9C60u}, {0x08CA7B90u, 0x089E7270u}, {0x08CA7BA4u, 0x089E9D2Cu},
-        {0x08CA7BB4u, 0x089E709Cu}, {0x08CA7BC4u, 0x089E9DF8u}, {0x08CA7BD4u, 0x089E6D90u}, {0x08CA7BE4u, 0x089E9EC4u},
-        {0x08CA7BF8u, 0x089E6BB0u}, {0x08CA7C0Cu, 0x089E6460u}, {0x08CA7C1Cu, 0x089E6FA0u}};
-    for (const Method &method : methods) {
-        call(rt, ctx, 0x08B87108u, {self, method.name, method.handler});
-    }
-
-    constexpr u32 pair_source = 0x08C8D6C8u;
-    const u32 pair_low = word(rt, pair_source), pair_high = word(rt, pair_source + 4u);
-    const u32 pair = frame.at(8u);
-    put(rt, pair + 4u, pair_high);
-    put(rt, pair, pair_low);
-    give(ctx, pair_source);
-    call(rt, ctx, 0x08C0A010u, {self, 0x08CA7C2Cu, pair, pair_low, pair_high});
-
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA7C38u, 0x089EBB1Cu, 0x089EBB1Cu});
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA7C48u, 0x089EBC24u, 0x089EBC24u});
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA7C5Cu, 0x089EBD2Cu, 0x089EBD2Cu});
-}
-
 } // namespace st_089E7F74
 } // namespace gt::game
 
@@ -214,4 +128,3 @@ GT_DECOMP(0x089E7F74u, gt::game::st_089E7F74::func_089E7F74, gt::ReturnKind::Wor
 GT_DECOMP(0x089E80A4u, gt::game::st_089E7F74::func_089E80A4, gt::ReturnKind::Word);
 GT_DECOMP(0x089E8238u, gt::game::st_089E7F74::func_089E8238, gt::ReturnKind::Word);
 GT_DECOMP(0x089E82BCu, gt::game::st_089E7F74::func_089E82BC, gt::ReturnKind::Word);
-GT_DECOMP(0x089E8CF4u, gt::game::st_089E7F74::func_089E8CF4, gt::ReturnKind::Word);

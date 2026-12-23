@@ -74,10 +74,8 @@ void func_08882928(Runtime &rt, AllegrexContext &ctx) {
 void func_08882DC0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x10u);
-    give(ctx, 0x08CC1460u);
     call(rt, ctx, 0x08882854u, {word(rt, self + 0xCu), word(rt, self + 8u)});
     put(rt, self, 0x08CC1460u);
-    give(ctx, 0x08CC1460u);
     const u32 object = word(rt, self + 0x10u);
     if (object != 0u) {
         const u32 table = word(rt, object);

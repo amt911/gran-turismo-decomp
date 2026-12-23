@@ -50,40 +50,6 @@ void func_08A3BD88(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {holder});
 }
 
-// Fills the holder `out` (a0) with a new list that has one string object for each item of the source kept in the
-// current object (+0x14).
-void func_08A3C544(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 current = frame.at(0xCu);
-    call(rt, ctx, 0x08A3A9D0u, {current});
-    const u32 object = word(rt, current);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAD544u});
-    const u32 source = word(rt, object + 0x14u);
-    call(rt, ctx, guest::holder_destroy, {current});
-    const s32 count = signed_of(call(rt, ctx, 0x08ABCA48u, {source}));
-    const u32 list = frame.at(0x10u);
-    call(rt, ctx, 0x08A98C1Cu, {list, static_cast<u32>(count)});
-    if (count > 0) {
-        const u32 text = frame.at(4u);
-        const u32 entry = frame.at(8u);
-        s32 index = 0;
-        do {
-            const u32 element = word(rt, word(rt, list) + 0x14u) + static_cast<u32>(index) * 4u;
-            const u32 item = call(rt, ctx, 0x08ABCA74u, {source, static_cast<u32>(index)});
-            ++index;
-            call(rt, ctx, 0x08B85EB8u, {text, item, frame.at(1u)});
-            call(rt, ctx, 0x08A6D2D4u, {entry, text});
-            if (element != entry) call(rt, ctx, guest::holder_reset, {element, word(rt, entry)});
-            call(rt, ctx, guest::holder_destroy, {entry});
-            release_text_090(rt, ctx, text, frame.at(0u));
-        } while (count != index);
-    }
-    give(ctx, out);
-    if (out != list) call(rt, ctx, guest::holder_reset, {out, word(rt, list)});
-    call(rt, ctx, guest::holder_destroy, {list});
-}
-
 // Passes a named value on to the current object: `tag` (a2, 1..4) says how many of the script objects in `payload`
 // (a3: name, kind, byte, float) override the object's own kind, byte and float; a1 goes to 0x08A3A9D0.
 void func_08A3C6B8(Runtime &rt, AllegrexContext &ctx) {
@@ -330,7 +296,6 @@ void func_08A4412C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A3BD88u, gt::game::st_08A3BD88::func_08A3BD88, gt::ReturnKind::Word);
-GT_DECOMP(0x08A3C544u, gt::game::st_08A3BD88::func_08A3C544, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3C6B8u, gt::game::st_08A3BD88::func_08A3C6B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3D494u, gt::game::st_08A3BD88::func_08A3D494, gt::ReturnKind::Word);
 GT_DECOMP(0x08A3E250u, gt::game::st_08A3BD88::func_08A3E250, gt::ReturnKind::Word);

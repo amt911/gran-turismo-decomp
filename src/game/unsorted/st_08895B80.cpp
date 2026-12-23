@@ -47,7 +47,6 @@ void func_08895D88(Runtime &rt, AllegrexContext &ctx) {
     if (s8_at(rt, guard) == 0) {
         if (call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
             put(rt, pair, 0x08CC1F30u);
-            give(ctx, 0x08CC1F30u);
             call(rt, ctx, 0x08B64494u, {guard, 0x08D70000u});
         }
     }

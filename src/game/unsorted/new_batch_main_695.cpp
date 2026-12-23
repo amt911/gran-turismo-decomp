@@ -30,30 +30,9 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-// The same with float arguments ($f12, $f13, ...).
-u32 call_f(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-           std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
 // `lw v0, slot(v); jalr v0`: the callee starts with v0 = its own address.
 u32 call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
     ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
-// `lw v0, 0(a0); lw v1, slot(v0); jalr v1`: v0 still holds the vtable word when the callee starts.
-u32 call_keeping_v0(Runtime &rt, AllegrexContext &ctx, u32 v0, u32 target,
-                    std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = v0;
     const GuestResult result = call_guest(rt, ctx, target, arguments, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
@@ -123,8 +102,6 @@ struct SavedF20 {
     explicit SavedF20(AllegrexContext &c) : ctx(c), bits(c.fpr_bits(20)) {}
     ~SavedF20() { ctx.set_fpr_bits(20, bits); }
 };
-
-s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 
 // `trunc.w.s` toward zero. The routine only reaches it with values it means (a ratio times 255); an out-of-range
 // or NaN operand, which the hardware leaves undefined, answers 0 here.

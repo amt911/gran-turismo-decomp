@@ -198,62 +198,6 @@ void func_08A1C94C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object + 0x18u, descriptor);
 }
 
-// Initialises a session object from a parameter block and runs it to completion. Writes to *result 0 or the session's
-// answer at +0x84; returns 0, the error of 0x08A1CB1C, or 14 when `check` is set and the answer is not accepted.
-void func_08A1CECC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 parameters = argument(ctx, 2);
-    const u32 option = argument(ctx, 3);
-    const u32 result = argument(ctx, 4);
-    const u32 check = argument(ctx, 5) & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 session = object + 8u;
-    const u32 first_text = word(rt, parameters);
-    const u32 second_text = word(rt, parameters + 4u);
-    const u32 third_text = word(rt, parameters + 8u);
-    const u32 field_10 = word(rt, parameters + 0x10u);
-    const u32 field_0C = word(rt, parameters + 0xCu);
-    call(rt, ctx, 0x08A1CDBCu, {session});
-    put(rt, session + 0x30u, owner);
-    call(rt, ctx, 0x08B7C830u, {object + 0x44u, first_text, 0xDu});
-    call(rt, ctx, 0x08B7C830u, {object + 0x54u, second_text, 0x14u});
-    put(rt, session + 0x60u, option);
-    call(rt, ctx, 0x08B7C830u, {object + 0x6Cu, third_text, 0xDu});
-
-    const u32 source = 0x08C8E450u, key = object + 0x5E4u;
-    const u32 key_0 = word(rt, source);
-    const u32 key_1 = word(rt, source + 4u);
-    const u32 key_2 = word(rt, source + 8u);
-    const u32 key_3 = word(rt, source + 0xCu);
-    put_unaligned(rt, key, key_0);
-    put_unaligned(rt, key + 4u, key_1);
-    put_unaligned(rt, key + 8u, key_2);
-    put(rt, session + 0x74u, field_0C);
-    put(rt, session + 0x78u, field_10);
-    put(rt, session + 0x5ECu, 0u);
-    put_unaligned(rt, key + 0xCu, key_3);
-    give(ctx, key);
-    call(rt, ctx, 0x08ACB5B4u, {object, session, key_0, key_1, key_3, key_2});
-
-    while (call(rt, ctx, 0x08ACB1BCu, {object}) != 0u) {
-    }
-    const u32 error = call(rt, ctx, 0x08A1CB1Cu, {object});
-    if (error != 0u) {
-        put(rt, result, 0u);
-        give(ctx, error);
-        return;
-    }
-    const u32 answer = word(rt, session + 0x7Cu);
-    if (check != 0u && answer != 0x7530u && (word(rt, session + 0x34u) & 3u) != 1u) {
-        put(rt, result, 0u);
-        give(ctx, 0xEu);
-        return;
-    }
-    put(rt, result, answer);
-    give(ctx, 0u);
-}
-
 // Registers a script object: calls its virtual +0x108 with its name, replaces the weak reference at +0x38 with the value of
 // 0x08A76A94, then registers twelve callbacks.
 void func_08A1D728(Runtime &rt, AllegrexContext &ctx) {
@@ -299,7 +243,6 @@ GT_DECOMP(0x08A19698u, gt::game::st_08A17710::func_08A19698, gt::ReturnKind::Wor
 GT_DECOMP(0x08A1AA6Cu, gt::game::st_08A17710::func_08A1AA6C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1BCC4u, gt::game::st_08A17710::func_08A1BCC4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1C94Cu, gt::game::st_08A17710::func_08A1C94C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A1CECCu, gt::game::st_08A17710::func_08A1CECC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1D728u, gt::game::st_08A17710::func_08A1D728, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1E99Cu, gt::game::st_08A17710::func_08A1E99C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1EA50u, gt::game::st_08A17710::func_08A1EA50, gt::ReturnKind::Word);

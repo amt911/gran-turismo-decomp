@@ -74,15 +74,6 @@ inline void release_shared(Runtime &rt, AllegrexContext &ctx, u32 block) {
         if (count_down(rt, ctx, block + 8u)) (void)call_virtual_full(rt, ctx, block, 0xCu, {block});
     }
 }
-// The counted-pointer slot assignment: unless the slot already holds `block`, the new block's use count goes up, the old block is
-// released and the slot takes the new one.
-inline void assign_counted(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 block) {
-    if (word(rt, slot) == block) return;
-    if (block != 0u) count_up(rt, ctx, block + 4u);
-    const u32 old = word(rt, slot);
-    if (old != 0u) release_shared(rt, ctx, old);
-    put(rt, slot, block);
-}
 
 // ---- functions ----
 
@@ -567,17 +558,6 @@ void func_08948D04(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = f0;
 }
 
-// The null-pointer report of a counted-pointer dereference: func_08A5BB7C(message) when the pointer is null.
-inline void null_report(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 message) {
-    if (pointer == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
-}
-// The "not found" answer: a default counted pointer (func_08A5D414(slot, 0x08CF6ED8)) assigned to *out unless out is that very slot, then released.
-void answer_default(Runtime &rt, AllegrexContext &ctx, u32 out, u32 slot) {
-    call(rt, ctx, 0x08A5D414u, {slot, 0x08CF6ED8u});
-    if (out != slot) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, slot)});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-}
-
 // 0x089BD8EC (this = a0, out = a1, key = a2): looks key up in the tree at this[0x5C] (func_08BFE8D8); not found (or no tree) -> *out gets a default
 // counted pointer. Found: the entry's counted pointer (entry + 0x14, copied with func_089FCC10) is read (a null one is reported with func_08A5BB7C),
 // its member +0x68 goes to *out (func_08A5BAD8) and, when *out is still empty, a new object is built on the stack (func_089C9C34 / func_089BD660 /
@@ -585,53 +565,6 @@ void answer_default(Runtime &rt, AllegrexContext &ctx, u32 out, u32 slot) {
 // func_089C8294) and, when func_089C9CE4 accepts it, installed (func_089B8F38, func_08A7D5FC), its virtual slots 0x12C / 0x130 called, and for the flags 0x20 / 0x80
 // of this[0x60] the slots 0x150 / 0x160 with func_089BB23C / func_089BD668 answers. Every temporary is released (func_08A5B9EC, the string rep through
 // func_08B60804 / func_08B8542C). v0 = the last release's answer.
-
-// `ins rt, rs, pos, size`: the low `size` bits of rs replace the bits pos.. of rt.
-inline u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = ((1u << size) - 1u) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
-
-// One output block of func_08B07630 (block + 0xC / 0x18 / 0x24 are three sub-slots filled from the source's pieces): the pair
-// func_08BAE264(src + 0xC, T) becomes block + 0xC (func_08BAE2B0), func_08C46D64(T) becomes block + 0x18 (func_08BAE364), and the pair
-// func_08BAE264(src + 0x18, T) goes through func_08C4ACC8 (its argument is a two-word pair at sp + pair_at) into sp + 0x60 and then block + 0x24.
-void build_block(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 block, u32 source, u32 temp, u32 pair_at, bool pass_pair_twice) {
-    const GuestResult first = call_keep(rt, ctx, 0x08BAE264u, {source + 0xCu, temp});
-    if (pass_pair_twice) {
-        call(rt, ctx, 0x08BAE2B0u, {block + 0xCu, first.v0, first.v1, first.v0, first.v1});
-    } else {
-        call(rt, ctx, 0x08BAE2B0u, {block + 0xCu, first.v0, first.v1});
-    }
-    const u32 length = call(rt, ctx, 0x08C46D64u, {temp});
-    call(rt, ctx, 0x08BAE364u, {block + 0x18u, length});
-    const GuestResult second = call_keep(rt, ctx, 0x08BAE264u, {source + 0x18u, temp});
-    put(rt, frame.at(pair_at), second.v0);
-    put(rt, frame.at(pair_at + 4u), second.v1);
-    const u32 record = call(rt, ctx, 0x08C4ACC8u, {frame.at(pair_at)});
-    call(rt, ctx, 0x08BAE2B0u, {frame.at(0x60), word(rt, record), word(rt, record + 4u)});
-    call(rt, ctx, 0x08BAE364u, {block + 0x24u, frame.at(0x60)});
-}
-// The float part of the two extra blocks: the four func_08BBBEC4(block + 0 / 0xC / 0x18 / 0x24, limit) answers are summed ((a + b) + (c + d)) into block[0x64],
-// block[0x60] = value, block[0x68] = scale, and block[0x6C] gets three bit fields (12 / 10 / 10 bits) before func_08B06978(block, s3, t0, a1).
-void finish_extra_block(Runtime &rt, AllegrexContext &ctx, u32 block, float value, float scale, u32 s3, u32 t0, u32 a1_arg, u32 field0,
-                        u32 field1, u32 field2) {
-    put_float(rt, block + 0x60u, value);
-    put_float(rt, block + 0x68u, scale);
-    const float a = call_keep(rt, ctx, 0x08BBBEC4u, {block, s3 + 0x38u}).f0;
-    const float b = call_keep(rt, ctx, 0x08BBBEC4u, {block + 0xCu, s3 + 0x50u}).f0;
-    const float c = call_keep(rt, ctx, 0x08BBBEC4u, {block + 0x18u, t0 + 0x38u}).f0;
-    const float d = call_keep(rt, ctx, 0x08BBBEC4u, {block + 0x24u, t0 + 0x50u}).f0;
-    float low = a + b;
-    float high = c + d;
-    low = low + high;
-    u32 bits = word(rt, block + 0x6Cu);
-    put_float(rt, block + 0x64u, low);
-    bits = insert_bits(bits, field0, 0u, 12u);
-    bits = insert_bits(bits, field1, 12u, 10u);
-    bits = insert_bits(bits, field2, 22u, 10u);
-    put(rt, block + 0x6Cu, bits);
-    call(rt, ctx, 0x08B06978u, {block, s3, t0, a1_arg});
-}
 
 // 0x08BC728C (out = a0, pair = a1: pair[0] = the object, pair[1] = its counted block, key = a2: *key = a string, value = a3, extra = t0): under the lock
 // object + 0x6C (func_08B34888 / func_08B34B24) the circular list at object + 0x98 is searched for a node whose string (node[2]) equals *key
@@ -931,15 +864,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-// The same leaving v0/v1/f0 as the callee left them (the float helpers below read the callee's f0 and keep v0/v1).
-GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                       std::initializer_list<float> float_arguments) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
 
 // --- the conditional copy assignment (0x08A5BAD8 / 0x08A76F20 / 0x08A76AA0 / 0x08A5B9EC) ---
 // a0 = the destination holder, a1 = the source holder. The source word at +0 is the object: null moves null into the
@@ -1006,34 +930,6 @@ void assign_from_holder(Runtime &rt, AllegrexContext &ctx, u32 accessor) {
 // 0x08C012FC, point its words at +0x10 / +0xC at +0x18 and clear +8 / +0x14, run 0x089C946C, release the arrays at
 // +0x48 (0x08C01C34), +0x40, +0x3C and +0x38, release +0x30 (0x08C00980), trim +0x14 again, 0x08A780B0, and
 // continue in the tail call 0x08A5BC54(a0, 0x80, 4).
-
-// 0x08A13E70 and 0x08A13F1C (byte-identical bodies; a0 = object): store the vtable 0x08CD0418,
-// 0x08ACF184(word(0x08CFFAAC), 0), the byte at +0x41 becomes 1, then 0x08A1371C, 0x08B28C74(+0x10),
-// 0x08B1B99C(word(+0x3C)), 0x08A12AE0, 0x08ACEF04(+0x240), 0x08B28BE0(+0x200), 0x08A19DD4(+0x178),
-// 0x08A19DD4(+0x140), 0x08B241A0(+0xA0), 0x08C15D30(+0x5C), 0x08B28BE0(+0x10), and continue in the tail call
-// 0x089C16C8(a0).
-void construct_with_shared_registry(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 sub = self + 0x10u;
-        put(rt, self, 0x08CD0418u);
-        call(rt, ctx, 0x08ACF184u, {word(rt, 0x08CFFAACu), 0u});
-        rt.memory().store8(self + 0x41u, 1u);
-        call(rt, ctx, 0x08A1371Cu, {self});
-        call(rt, ctx, 0x08B28C74u, {sub});
-        call(rt, ctx, 0x08B1B99Cu, {word(rt, self + 0x3Cu)});
-        call(rt, ctx, 0x08A12AE0u, {self});
-        call(rt, ctx, 0x08ACEF04u, {self + 0x240u});
-        call(rt, ctx, 0x08B28BE0u, {self + 0x200u});
-        call(rt, ctx, 0x08A19DD4u, {self + 0x178u});
-        call(rt, ctx, 0x08A19DD4u, {self + 0x140u});
-        call(rt, ctx, 0x08B241A0u, {self + 0xA0u});
-        call(rt, ctx, 0x08C15D30u, {self + 0x5Cu});
-        call(rt, ctx, 0x08B28BE0u, {sub});
-    }
-    tail_call(ctx, 0x089C16C8u, {self});
-}
 
 // 0x08A142C8 (a0 = object, a1 = a string cell): lock 0x08B34888(object + 0xAC); the word at +0x108 is compared and
 // set to 1 with an ll/sc pair, and a non-zero word yields the lock back through 0x08B34B2C first. 0x08B7C830

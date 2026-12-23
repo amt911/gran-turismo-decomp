@@ -70,9 +70,6 @@ private:
     unsigned count_;
 };
 
-u32 signed_byte(Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 // `wsbw`: the bytes of a word reversed.
 u32 swapped(u32 value) { return __builtin_bswap32(value); }
@@ -99,41 +96,6 @@ struct LookupInsert {
     u32 null_text; // the assert's text when the lookup found nothing
 };
 
-void lookup_insert(Runtime &rt, AllegrexContext &ctx, const LookupInsert &plan) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, plan.create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {plan.null_text});
-    const u32 found = call_set(rt, ctx, plan.lookup, {object});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    u32 value = found;
-    if (plan.convert != 0u) value = call_set(rt, ctx, plan.convert, {found});
-    if (plan.kind == Value::Offset) value = value + plan.offset;
-    else if (plan.kind == Value::ByteAt) value = rt.memory().load8(value + plan.offset);
-    call_set(rt, ctx, plan.insert, {frame.at(0u), value});
-    if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// The same with a float value: `convert` returns it in $f0, and it goes to the insert in $f12.
-void lookup_insert_float(Runtime &rt, AllegrexContext &ctx, u32 create, u32 lookup, u32 convert, u32 insert,
-                         u32 null_text) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {null_text});
-    const u32 found = call_set(rt, ctx, lookup, {object});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    const float value = call_with_floats(rt, ctx, convert, {found}, {});
-    call_with_floats(rt, ctx, insert, {frame.at(0u)}, {value});
-    if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // The second order: create(sp) → lookup → convert → make the value at sp + 4 → assign → destroy(sp + 4), destroy(sp).
 struct PairInsert {
     u32 create;
@@ -143,77 +105,6 @@ struct PairInsert {
     u32 make;      // (&value, value)
     u32 null_text;
 };
-
-void pair_insert(Runtime &rt, AllegrexContext &ctx, const PairInsert &plan) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    call_set(rt, ctx, plan.create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {plan.null_text});
-    const u32 found = call_set(rt, ctx, plan.lookup, {object});
-    u32 value = found;
-    if (plan.convert != 0u) value = call_set(rt, ctx, plan.convert, {found});
-    if (plan.convert2 != 0u) value = call_set(rt, ctx, plan.convert2, {value});
-    call_set(rt, ctx, plan.make, {slot, value});
-    if (destination != slot) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
-// The second order with a float value made at sp + 4 in $f12.
-void pair_insert_float(Runtime &rt, AllegrexContext &ctx, u32 create, u32 lookup, u32 convert, u32 make,
-                       u32 null_text) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    call_set(rt, ctx, create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {null_text});
-    const u32 found = call_set(rt, ctx, lookup, {object});
-    const float value = call_with_floats(rt, ctx, convert, {found}, {});
-    call_with_floats(rt, ctx, make, {slot}, {value});
-    if (destination != slot) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
-// The second order with a 64-bit value: `convert` returns v0 / v1, and both go to the insert ($a2 / $a3; $a1 is
-// whatever the callee left, the original does not touch it).
-void pair_insert_dword(Runtime &rt, AllegrexContext &ctx, u32 create, u32 lookup, u32 convert, u32 null_text) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    call_set(rt, ctx, create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {null_text});
-    const u32 found = call_set(rt, ctx, lookup, {object});
-    const GuestResult pair = call_indirect(rt, ctx, convert, {found}, {});
-    call_set(rt, ctx, 0x08A5DEE8u, {slot, pair.a1, pair.v0, pair.v1});
-    if (destination != slot) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
-// A word of the looked-up object inserted as a value built at sp + 4, with the temporary at sp + 8.
-void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, u32 field) {
-    const u32 destination = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 temporary = frame.at(8u);
-    const u32 slot = frame.at(4u);
-    const u32 argument = frame.at(0u);
-    call_set(rt, ctx, create, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {null_text});
-    put(rt, argument, word(rt, object + field));
-    call_set(rt, ctx, 0x08A76AACu, {slot, argument});
-    if (destination != slot) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
 
 // 0x0882F370, 0x0882F52C, 0x0882F674, 0x0882FCF4, 0x0882FD88, 0x08833AFC: the same plan for the same lookup, only the
 // conversion differs (this table's values are all built by its own accessors).

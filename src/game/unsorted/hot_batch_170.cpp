@@ -17,14 +17,8 @@ using namespace gt::game::hot;
 
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
-u32 call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
 u32 byte_at(psprecomp::Runtime &rt, u32 address) { return rt.memory().load8(address); }
 u32 half_at(psprecomp::Runtime &rt, u32 address) { return rt.memory().load16(address); }
-void set_byte(psprecomp::Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void set_half(psprecomp::Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // Families of identical shape: each registration keeps its own thin function (and its own frame), the constants differ.
 u32 sign16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }

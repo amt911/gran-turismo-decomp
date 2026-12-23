@@ -89,29 +89,6 @@ void func_089C8818(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, out);
 }
 
-// Looks up the object named by the string at 0x08CA6654 in `context` (a1), passes it `value` (a2) through its virtual
-// +0x108, registers it with the object at context+0x3C and builds `out` (a0) from it. Returns out.
-void func_089C8A00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 context = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 name = frame.at(0x4u);
-    const u32 holder = frame.at(0x8u);
-    call(rt, ctx, 0x08B85EB8u, {name, 0x08CA6654u, frame.at(0x1u)});
-    call(rt, ctx, 0x089C7234u, {holder, context, name});
-    release_string_071(rt, ctx, word(rt, name), frame.at(0u));
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA665Cu});
-    call_virtual(rt, ctx, object, 0x108u, {object, value});
-    const u32 registry = word(rt, context + 0x3Cu);
-    if (registry == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6384u});
-    call(rt, ctx, 0x08A7CE50u, {registry, holder});
-    call(rt, ctx, 0x089B3840u, {out, holder});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    give(ctx, out);
-}
-
 // Only for mode (a2) 2: gets the handle of a1, asks the two objects in the pair at a3 for their strings (virtual +0xC)
 // and passes handle and strings to 0x089C8C70.
 void func_089C8EE0(Runtime &rt, AllegrexContext &ctx) {
@@ -339,7 +316,6 @@ void func_089CDA4C(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089C8680u, gt::game::st_089C8680::func_089C8680, gt::ReturnKind::Word);
 GT_DECOMP(0x089C8818u, gt::game::st_089C8680::func_089C8818, gt::ReturnKind::Word);
-GT_DECOMP(0x089C8A00u, gt::game::st_089C8680::func_089C8A00, gt::ReturnKind::Word);
 GT_DECOMP(0x089C8EE0u, gt::game::st_089C8680::func_089C8EE0, gt::ReturnKind::Word);
 GT_DECOMP(0x089C99DCu, gt::game::st_089C8680::func_089C99DC, gt::ReturnKind::Word);
 GT_DECOMP(0x089CA118u, gt::game::st_089C8680::func_089CA118, gt::ReturnKind::Word);

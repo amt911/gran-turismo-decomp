@@ -26,51 +26,6 @@ static u32 checked_container_203(Runtime &rt, AllegrexContext &ctx, u32 holder) 
 
 } // namespace
 
-// Calls the member pointer at holder+0x14 on the object word(block), passes its answer and a built string to the member
-// pointer at holder+0x1C, and stores the converted result in `output`. Arguments: holder, output, block, a3, t0.
-void func_08C2E3D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = argument(ctx, 0);
-    const u32 output = argument(ctx, 1);
-    const u32 block = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text_slot = frame.at(0xCu);
-    call(rt, ctx, 0x08AA27A4u, {text_slot, argument(ctx, 4), block, argument(ctx, 3)});
-
-    const u32 first_step = word(rt, holder + 0x18u);
-    const u32 base = word(rt, block);
-    const u32 first_method = word(rt, holder + 0x14u);
-    const u32 first_object = base + static_cast<u32>(signed_of(first_step) >> 1);
-    u32 first_target = first_method;
-    if ((first_step & 1u) != 0u) first_target = word(rt, word(rt, first_object) + first_method);
-    const u32 answer = call_pointer(rt, ctx, first_target, {first_object, first_method});
-
-    const u32 second_step = word(rt, holder + 0x20u);
-    const u32 second_object = answer + static_cast<u32>(signed_of(second_step) >> 1);
-    u32 second_target;
-    u32 value_at_call = 0u;
-    if ((second_step & 1u) != 0u) {
-        const u32 table = word(rt, second_object);
-        second_target = word(rt, table + word(rt, holder + 0x1Cu));
-        value_at_call = second_object;
-    } else {
-        second_target = word(rt, holder + 0x1Cu);
-    }
-    const u32 raw_slot = frame.at(4u);
-    const u32 converted_slot = frame.at(8u);
-    give(ctx, value_at_call);
-    call(rt, ctx, second_target, {raw_slot, second_object, text_slot});
-
-    call(rt, ctx, 0x08C2DC0Cu, {converted_slot, raw_slot});
-    const u32 converted = word(rt, converted_slot);
-    if (output != converted_slot) call(rt, ctx, guest::holder_reset, {output, converted});
-    call(rt, ctx, guest::holder_destroy, {converted_slot});
-    call(rt, ctx, guest::holder_destroy, {raw_slot});
-
-    const u32 text = word(rt, text_slot);
-    give(ctx, 0x08D74FD0u);
-    release_text_203(rt, ctx, text, frame.at(0u));
-}
-
 // Insertion sort of the 4-byte holders in [first, last); the owner's virtual +8 says whether an element goes before the
 // first one. Arguments: first, last, owner.
 void func_08C2E7C4(Runtime &rt, AllegrexContext &ctx) {
@@ -372,7 +327,6 @@ void func_08C32D1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08C2E3D8
 } // namespace gt::game
 
-GT_DECOMP(0x08C2E3D8u, gt::game::st_08C2E3D8::func_08C2E3D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2E7C4u, gt::game::st_08C2E3D8::func_08C2E7C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2E8F4u, gt::game::st_08C2E3D8::func_08C2E8F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C2EA68u, gt::game::st_08C2E3D8::func_08C2EA68, gt::ReturnKind::Word);

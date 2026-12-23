@@ -78,64 +78,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 from, u32 count) {
 // times 0x2FA0BE83 taken from the LOW word of the multiply (`mult` + `mflo`).
 
 // --- 0x08BAF270 / 0x08BC0190 / 0x08BCFFF8 (340 bytes, identical bodies): keeps the reference at +0x2C alive, invokes the
-// function at +0x30 (or, when the selector at +0x34 is odd, the entry at +0x28 + selector/2 picks) with a0 = that entry
-// and a1 = the selector, drops the object at +8 when the state object's +0xA8 and the object's own bytes +0xD / +0xE all
-// say so, then releases the reference (the last release is a tail call, v0 = the reference's vtable word).
-void release_with_virtual_call(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    u32 reference = 0u;
-    u32 tail_target = 0u;
-    bool tailed = false;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[18] = state;  // s2
-        reference = word(rt, self + 0x2Cu);
-        ctx.gpr[17] = reference;  // s1
-        if (reference != 0u) put(rt, reference + 4u, word(rt, reference + 4u) + 1u);  // the asm's ll/sc pair
-        ctx.gpr[16] = self;  // s0
-        const u32 selector = word(rt, self + 0x34u);
-        ctx.gpr[2] = 1u;
-        put_byte(rt, self + 0xCu, 1u);
-        const u32 key = word(rt, self + 0x28u);
-        put_byte(rt, self + 0xEu, 0u);
-        const u32 entry = key + static_cast<u32>(static_cast<s32>(selector) >> 1);
-        const u32 target = (selector & 1u) == 0u ? word(rt, self + 0x30u) : word(rt, word(rt, entry) + word(rt, self + 0x30u));
-        call_indirect(rt, ctx, target, {entry, selector});
-        u32 v0 = word(rt, state + 0xA8u);
-        if (v0 != 0u) {
-            v0 = byte_at(rt, self + 0xEu);
-        } else {
-            v0 = byte_at(rt, self + 0xDu);
-            if (v0 == 0u) v0 = byte_at(rt, self + 0xEu);
-        }
-        ctx.gpr[2] = v0;
-        if (v0 == 0u) {
-            const u32 object = word(rt, self + 8u);
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object, 0u});
-            ctx.gpr[2] = call(rt, ctx, 0x08AC05F4u, {self});
-            put(rt, self + 8u, 0u);
-        }
-        if (reference != 0u) {
-            const u32 old = word(rt, reference + 4u);
-            put(rt, reference + 4u, old - 1u);
-            ctx.gpr[2] = 1u;
-            if (old == 1u) {
-                call_indirect(rt, ctx, word(rt, word(rt, reference) + 8u), {reference});
-                const u32 old2 = word(rt, reference + 8u);
-                put(rt, reference + 8u, old2 - 1u);
-                ctx.gpr[2] = 1u;
-                if (old2 == 1u) {
-                    ctx.gpr[2] = word(rt, reference);
-                    tail_target = word(rt, word(rt, reference) + 0xCu);
-                    tailed = true;
-                }
-            }
-        }
-    }
-    if (tailed) tail_call(ctx, tail_target, {reference});
-}
 
 
 // --- 0x08BC0DFC (340 bytes): assigns the reference at a1 to the member at +0x28 / +0x2C, incrementing the new one and

@@ -97,12 +97,10 @@ void func_08A8BD64(Runtime &rt, AllegrexContext &ctx) {
     const u32 name_slot = frame.at(4u);
     const u32 table = word(rt, self);
     const u32 query = word(rt, table + 0x108u);
-    give(ctx, table);
     call(rt, ctx, 0x08B85EB8u, {name_slot, 0x08CB1C58u, frame.at(1u)});
     call(rt, ctx, query, {self, name_slot});
 
     const u32 chars = word(rt, name_slot);
-    give(ctx, 0x08D74FD0u);
     release_string_100(rt, ctx, chars, frame.at(0u));
 
     const u32 created = call(rt, ctx, 0x08A76A94u);
@@ -281,38 +279,6 @@ void func_08A94FEC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// Concatenates two objects into `destination`: makes a buffer of both sizes (virtual +0xD8), then appends each one's data
-// (virtual +0xDC) with the buffer's virtual +0xE0.
-void func_08A95220(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 destination = argument(ctx, 1);
-    const u32 other_slot = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 own_size = call_virtual(rt, ctx, self, 0xD8u, {self});
-    u32 other = word(rt, other_slot);
-    if (other == 0u) call(rt, ctx, guest::null_object_check, {0x08CB211Cu});
-    const u32 other_size = call_virtual(rt, ctx, other, 0xD8u, {other});
-    call(rt, ctx, 0x08A951B8u, {frame.at(0u), own_size + other_size});
-
-    u32 buffer = word(rt, frame.at(0u));
-    if (buffer == 0u) call(rt, ctx, guest::null_object_check, {0x08CB2180u});
-    u32 append = word(rt, word(rt, buffer) + 0xE0u);
-    const u32 own_data = call_virtual(rt, ctx, self, 0xDCu, {self, 0u});
-    call(rt, ctx, append, {buffer, 0u, own_data, own_size});
-
-    buffer = word(rt, frame.at(0u));
-    if (buffer == 0u) call(rt, ctx, guest::null_object_check, {0x08CB2180u});
-    const u32 buffer_table = word(rt, buffer);
-    other = word(rt, other_slot);
-    append = word(rt, buffer_table + 0xE0u);
-    if (other == 0u) call(rt, ctx, guest::null_object_check, {0x08CB211Cu});
-    const u32 other_data = call_virtual(rt, ctx, other, 0xDCu, {other, 0u});
-    call(rt, ctx, append, {buffer, own_size, other_data, other_size});
-
-    if (destination != frame.at(0u)) call(rt, ctx, guest::holder_reset, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
 // Stores in `destination` a new boolean object: whether self and the other object have the same size (virtual +0xD8) and the
 // same bytes (virtual +0xDC).
 void func_08A95378(Runtime &rt, AllegrexContext &ctx) {
@@ -356,5 +322,4 @@ GT_DECOMP(0x08A90644u, gt::game::st_08A89EB0::func_08A90644, gt::ReturnKind::Wor
 GT_DECOMP(0x08A91F88u, gt::game::st_08A89EB0::func_08A91F88, gt::ReturnKind::Word);
 GT_DECOMP(0x08A940BCu, gt::game::st_08A89EB0::func_08A940BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A94FECu, gt::game::st_08A89EB0::func_08A94FEC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A95220u, gt::game::st_08A89EB0::func_08A95220, gt::ReturnKind::Word);
 GT_DECOMP(0x08A95378u, gt::game::st_08A89EB0::func_08A95378, gt::ReturnKind::Word);

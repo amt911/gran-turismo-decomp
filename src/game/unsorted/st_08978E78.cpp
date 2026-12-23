@@ -234,39 +234,6 @@ void func_0897AFF0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {lookup});
 }
 
-// Script method (a2 = argument count, a3 = arguments): with an argument, hands a value made from 0x089788A8 of the found object
-// to virtual +0xC4 of the argument's object; then always runs 0x0897BC08 on the found object.
-void func_0897BFEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = argument(ctx, 2);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 lookup = frame.at(8u);
-    call(rt, ctx, 0x08978000u, {lookup});
-
-    if (signed_of(count) > 0) {
-        const u32 argument_lookup = frame.at(4u);
-        call(rt, ctx, 0x08A5D2D4u, {argument_lookup, arguments});
-        const u32 receiver = word(rt, argument_lookup);
-        if (receiver == 0u) call(rt, ctx, guest::null_object_check, {0x08CA32CCu});
-        const u32 table = word(rt, receiver);
-        const u32 object = word(rt, lookup);
-        const u32 method = word(rt, table + 0xC4u);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F94u});
-
-        const u32 number = call(rt, ctx, 0x089788A8u, {object});
-        const u32 holder = frame.at(0u);
-        call(rt, ctx, guest::new_integer_object, {holder, number});
-        call(rt, ctx, method, {receiver, holder});
-        call(rt, ctx, guest::holder_destroy, {holder});
-        call(rt, ctx, guest::holder_destroy, {argument_lookup});
-    }
-
-    const u32 object = word(rt, lookup);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F94u});
-    call(rt, ctx, 0x0897BC08u, {object});
-    call(rt, ctx, guest::holder_destroy, {lookup});
-}
-
 // Resets a timer of the object in a0: +0x238 gets a duration chosen by the mode at 0x08D69524, scaled by half the float at +0x200.
 // Also clears +0x205 and +0x234, and sets the byte at +0x206 to 20 when the state at +0x1EC is 3.
 void func_0897E2E0(Runtime &rt, AllegrexContext &ctx) {
@@ -335,6 +302,5 @@ GT_DECOMP(0x08979D50u, gt::game::st_08978E78::func_08979D50, gt::ReturnKind::Wor
 GT_DECOMP(0x0897A8BCu, gt::game::st_08978E78::func_0897A8BC, gt::ReturnKind::Word);
 GT_DECOMP(0x0897ABF8u, gt::game::st_08978E78::func_0897ABF8, gt::ReturnKind::Word);
 GT_DECOMP(0x0897AFF0u, gt::game::st_08978E78::func_0897AFF0, gt::ReturnKind::Word);
-GT_DECOMP(0x0897BFECu, gt::game::st_08978E78::func_0897BFEC, gt::ReturnKind::Word);
 GT_DECOMP(0x0897E2E0u, gt::game::st_08978E78::func_0897E2E0, gt::ReturnKind::Word);
 GT_DECOMP(0x0897E594u, gt::game::st_08978E78::func_0897E594, gt::ReturnKind::Word);

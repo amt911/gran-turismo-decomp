@@ -29,14 +29,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.fpr[0] = result.f0;
     return result.v0;
 }
-u32 callf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-          std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
 // A `lw v1, slot(v0); jalr v1` call: v0 keeps the vtable it held, so the callee does not start with v0 = its address.
 GuestResult call_via(Runtime &rt, AllegrexContext &ctx, u32 v0, u32 target, std::initializer_list<u32> arguments = {}) {
     ctx.gpr[2] = v0;
@@ -46,25 +38,8 @@ GuestResult call_via(Runtime &rt, AllegrexContext &ctx, u32 v0, u32 target, std:
     ctx.fpr[0] = result.f0;
     return result;
 }
-float fbits(u32 bits) { return std::bit_cast<float>(bits); }
-s32 sar(s32 value, unsigned bits) { return static_cast<s32>(value >> bits); }
 u32 wsbw(u32 value) { return __builtin_bswap32(value); }  // Allegrex wsbw: the bytes of the word reversed
 void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::uint8_t>(v)); }
-void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
-
-// The release every temporary holder goes through: one less at +4; when that was the last, slot 8 of its vtable, then
-// one less at +8 and, when that was the last too, slot 0xC.
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    if (holder == 0u) return;
-    const u32 outer = word(rt, holder + 0x4u);
-    put(rt, holder + 0x4u, outer - 1u);
-    if (outer != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x8u), {holder});
-    const u32 inner = word(rt, holder + 0x8u);
-    put(rt, holder + 0x8u, inner - 1u);
-    if (inner != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder});
-}
 
 // --- 0x0895BD2C ---
 // a0 = owner: state = word(a0+8), sub = word(a0+0xC) + 0x270. Two queries (0x0895549C, 0x0895BC94) run first; the
@@ -257,62 +232,6 @@ void func_088627F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // +0x134 object is called through slot 0x18. v0 = 0 after the walk.
 
 // --- 0x088FC794 / 0x088FCA30 (the same body, two entry points) ---
-// a0 = the object, a1 = a pair of reference-counted holders, a2 = an object, a3 = a flag byte. The vtable 0x08CC4310
-// goes to a0+0, a 0x3C-byte block is allocated and initialised at a0+4, the two holders are copied from a1 (+8/+0xC
-// and +0x10/+0x14, each non-null one's count at +4 incremented), the sub-object at a0+0x34 is built from a1 / a2 /
-// a0+4 and the ones at a0+0x3C (vtable 0x08CC5470), +0x6C and +0x528 are initialised. a2's slot 0x38 and the vtable it
-// came from land at a0+0x530 / a0+0x534, the ring at a0+0x540 is closed, and 0x08BC9A34 / 0x08BC7ED8 / 0x089312DC /
-// 0x08B3767C / 0x08BC0808 wire the rest up; each temporary holder they hand back is released (count at +4, and at +8
-// once the first hits zero, then slots 8 and 0xC of its vtable). No result register is defined.
-void construct_088FC794(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame) {
-    const u32 self = ctx.gpr[4];   // s1
-    const u32 source = ctx.gpr[5]; // s3
-    const u32 other = ctx.gpr[6];  // s2
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    put(rt, self + 0x0u, 0x08CC4310u);
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x3Cu});
-    call(rt, ctx, 0x08B28D34u, {block});
-    put(rt, block + 0x2Cu, 0u);
-    put8(rt, block + 0x30u, 0u);
-    put(rt, block + 0x34u, 0u);
-    put(rt, block + 0x38u, 0u);
-    put(rt, self + 0x4u, block);
-    put(rt, self + 0x8u, word(rt, source));
-    const u32 holder1 = word(rt, source + 0x4u);
-    put(rt, self + 0xCu, holder1);
-    if (holder1 != 0u) put(rt, holder1 + 0x4u, word(rt, holder1 + 0x4u) + 1u);
-    put(rt, self + 0x10u, word(rt, source + 0x8u));
-    const u32 holder2 = word(rt, source + 0xCu);
-    put(rt, self + 0x14u, holder2);
-    if (holder2 != 0u) put(rt, holder2 + 0x4u, word(rt, holder2 + 0x4u) + 1u);
-    const u32 self_block = self + 0x4u;  // s4
-    put8(rt, self + 0x30u, flag);
-    for (u32 offset = 0x18u; offset <= 0x2Cu; offset += 0x4u) put(rt, self + offset, 0u);
-    call(rt, ctx, 0x08906A44u, {self + 0x34u, source, other, self_block});
-    put(rt, self + 0x3Cu, 0x08CC5470u);
-    call(rt, ctx, 0x08900A38u, {self + 0x6Cu});
-    call(rt, ctx, 0x08910FA0u, {self + 0x528u});
-    const u32 vtable = word(rt, other);
-    const u32 answer = call_indirect(rt, ctx, word(rt, vtable + 0x38u), {other});
-    put(rt, self + 0x530u, answer);
-    put(rt, self + 0x534u, ctx.gpr[3]);  // v1 after the call, as the original stores it
-    put(rt, self + 0x538u, 0u);
-    put(rt, self + 0x53Cu, 0u);
-    const u32 ring = self + 0x540u;
-    put(rt, ring + 0x4u, ring);
-    put(rt, self + 0x540u, ring);
-    call(rt, ctx, 0x08BC9A34u,
-         {frame.at(0x8u), self, word(rt, self + 0x530u), word(rt, self + 0x534u), self_block});
-    call(rt, ctx, 0x08BC7ED8u, {word(rt, frame.at(0x8u))});
-    release_holder(rt, ctx, word(rt, frame.at(0xCu)));
-    const u32 pair = call(rt, ctx, 0x089312DCu, {word(rt, self + 0x530u), word(rt, self + 0x534u)});
-    call(rt, ctx, 0x08B3767Cu, {frame.at(0x10u), 0x40u, 0x08CA0F4Cu, pair});
-    put(rt, frame.at(0x0u), 0u);
-    put(rt, frame.at(0x4u), 0u);
-    call(rt, ctx, 0x08BC0808u,
-         {self + 0x538u, source, frame.at(0x10u), self_block, 0x10u, frame.at(0x0u)});
-    release_holder(rt, ctx, word(rt, frame.at(0x4u)));
-}
 
 // --- 0x089DE324 ---
 // a0 = owner (the two 12-byte vectors at +0x100 (bit 8 of +0x140 clear) and +0x10C), a1 = a pointer to the object.

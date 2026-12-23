@@ -152,7 +152,6 @@ void func_08C4FD6C(Runtime &rt, AllegrexContext &ctx) {
         const u32 position = wrapped_208(index, limit, span);
         const float scale = call_float(rt, ctx, 0x08B1EF70u, {source, second_argument});
         const u32 chosen = scaled_to_unsigned_208(scale, index + 1u);
-        give(ctx, chosen + span);
         call(rt, ctx, visitor, {object, position, wrapped_208(chosen, limit, span)});
         second_argument = argument(ctx, 1);
     }

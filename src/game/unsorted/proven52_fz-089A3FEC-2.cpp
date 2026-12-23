@@ -21,40 +21,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
-s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-
-// Clears the range of a container at the object: size = end - begin rounded down to `align` bytes, a new block from 0x08A5BC54-side
-// allocator, then the reset through 0x089D8D30. Shared by the two constructor-shaped functions below.
-void construct_range_reset(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32 vtable_member, u32 constructor, u32 shift) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = ctx.gpr[4];
-    put(rt, object, vtable);
-    put(rt, object + 0x38u, vtable_member);
-    call(rt, ctx, constructor, {word(rt, object + 0xA8u), word(rt, object + 0xACu)});
-    const u32 begin = word(rt, object + 0xA8u);
-    const s32 bytes = static_cast<s32>(word(rt, object + 0xB0u) - begin);
-    const u32 size = static_cast<u32>(bytes >> shift) << shift;
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
-    call(rt, ctx, 0x089D8D30u, {object});
-}
-
-// Shape of 0x089DA2EC / 0x089DA3E4: a0 = output, a1 = object, a2 = count. When the object's byte +0x8C is set, the count becomes
-// (r - count - 1) where r = vtable +0x1C8 of the object. Then vtable +0x1D0 runs on (object, count) and `final_call` on (output, result).
-void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    u32 count = ctx.gpr[6];
-    const u32 vtable = word(rt, other);
-    const u32 slot = word(rt, vtable + 0x1D0u);
-    if (rt.memory().load8(other + 0x8Cu) != 0u) {
-        const u32 r = call(rt, ctx, word(rt, vtable + 0x1C8u), {other, other});
-        count = r - count - 1u;
-    }
-    const u32 result = call(rt, ctx, slot, {other, count});
-    call(rt, ctx, final_call, {self, result});
-    ctx.gpr[2] = self;
-}
 
 }  // namespace
 
@@ -93,7 +59,34 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 // 0x0890BCA8 (a0 = self, a1 = argument): copies the 0x30 bytes at frame+0x40 down to frame+0 (the last word from frame+0x70 to frame+0x30),
 // after 0x08AF4DF4 filled frame+0x40; then 0x0890B92C on (self, frame, 0, 0).
 
+// 0x089A3FEC (a0 = self): fetches a pointer into the scratch word through 0x089A354C; a null pointer reports 0x08CA4D28; then 0x08A85B1C on
+// (slot, bit 9 of word +0x138), 0x08A5BAD8 when self differs from the slot, and 0x08A5B9EC on both slots.
+void func_089A3FEC(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 self = ctx.gpr[4];
+    const u32 slot = frame.at(0u);
+    const u32 out = frame.at(4u);
+    put(rt, frame.at(0x18u), ctx.gpr[18]);  // sw s2 (the caller's)
+    put(rt, frame.at(0x14u), ctx.gpr[17]);  // sw s1 (the caller's)
+    put(rt, frame.at(0x10u), ctx.gpr[16]);   // sw s0
+    put(rt, frame.at(0x1Cu), ctx.gpr[31]);   // sw ra
+    call(rt, ctx, 0x089A354Cu, {out});
+    const u32 found = word(rt, out);
+    if (found == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4D28u});
+    const u32 bit = (word(rt, found + 0x138u) >> 9) & 1u;
+    call(rt, ctx, 0x08A85B1Cu, {slot, bit});
+    if (self != slot) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, slot)});
+    call(rt, ctx, 0x08A5B9ECu, {slot});
+    call(rt, ctx, 0x08A5B9ECu, {out});
+    // The epilogue reloads ra and s0-s2 from the frame (a callee can have changed those words).
+    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
+    ctx.gpr[18] = word(rt, frame.at(0x18u));
+    ctx.gpr[17] = word(rt, frame.at(0x14u));
+    ctx.gpr[16] = word(rt, frame.at(0x10u));
+}
+
 }  // namespace new_batch_main_3459_p52
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p52::name, gt::ReturnKind::kind)
+NEWM(0x089A3FECu, func_089A3FEC, Word);

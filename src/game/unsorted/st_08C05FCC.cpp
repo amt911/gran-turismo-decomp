@@ -149,11 +149,6 @@ void func_08C0B6BC(Runtime &rt, AllegrexContext &ctx) {
     make_held_object_153(rt, ctx, 0x08CCFC00u);
 }
 
-// Two chained bound member calls (see call_bound_pair_153). Arguments: binding, object.
-void func_08C0BCDC(Runtime &rt, AllegrexContext &ctx) {
-    call_bound_pair_153(rt, ctx);
-}
-
 // Converts `value` with 0x08AA2A30, runs the two bound members of `binding` on *source, turns the answer into a holder
 // through a temporary and stores it in `result`. Arguments: binding, result, source, -, value.
 void func_08C0C414(Runtime &rt, AllegrexContext &ctx) {
@@ -274,7 +269,6 @@ GT_DECOMP(0x08C07A2Cu, gt::game::st_08C05FCC::func_08C07A2C, gt::ReturnKind::Wor
 GT_DECOMP(0x08C09C5Cu, gt::game::st_08C05FCC::func_08C09C5C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0A51Cu, gt::game::st_08C05FCC::func_08C0A51C, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0B6BCu, gt::game::st_08C05FCC::func_08C0B6BC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C0BCDCu, gt::game::st_08C05FCC::func_08C0BCDC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0C414u, gt::game::st_08C05FCC::func_08C0C414, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0C8F4u, gt::game::st_08C05FCC::func_08C0C8F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C0D458u, gt::game::st_08C05FCC::func_08C0D458, gt::ReturnKind::Word);

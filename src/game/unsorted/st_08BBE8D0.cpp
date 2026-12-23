@@ -158,7 +158,6 @@ void func_08BBF640(Runtime &rt, AllegrexContext &ctx) {
         const u32 range_end = word(rt, source + 8u);
         const u32 range_begin = word(rt, source + 4u);
         put(rt, dest + 0xCu, buffer + bytes);
-        give(ctx, buffer + bytes);
         put(rt, dest + 8u, call(rt, ctx, 0x08BBEC68u, {range_begin, range_end, buffer, frame.at(0u)}));
         put(rt, dest + 0x10u, word(rt, source + 0x10u));
     }
@@ -177,7 +176,6 @@ void func_08BBFE68(Runtime &rt, AllegrexContext &ctx) {
     const u32 block = word(rt, object + 0x10u);
     if (block != 0u && count_down(rt, ctx, block + 8u)) call_virtual(rt, ctx, block, 0xCu, {block});
     const u32 data = word(rt, object + 8u);
-    give(ctx, 0x08D75298u);
     release_text_143(rt, ctx, data, frame.at(0u));
     call(rt, ctx, guest::free, {object});
     give(ctx, field_0);

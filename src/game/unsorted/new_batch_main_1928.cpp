@@ -44,10 +44,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments).v0;
 }
-inline float call_float(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> float_arguments = {}) {
-    return call_keep(rt, ctx, address, arguments, float_arguments).f0;
-}
 
 // The callee-saved registers a body keeps values in; the caller's values come back on scope exit (the harness compares them).
 class SavedRegisters {
@@ -71,12 +67,6 @@ private:
     u32 values_[8]{};
     unsigned count_{};
 };
-
-// The original copies a stack record with `lw`/`sw` in 4-word blocks and a 3-word tail: the bytes are the same as a
-// straight word copy (its blocks and its tail never overlap the source).
-inline void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
-    for (u32 at = 0u; at < bytes; at += 4u) put(rt, destination + at, word(rt, source + at));
-}
 
 // 0x08B4D994 (a0 = out 4x4, a1 = A, a2 = B): out = A(transposed) * B over the top 3x3, row 3 copied from A. Every product
 // is a `mul.s` (psp_mul keeps the PSP's inf*0 NaN and no FMA contraction reorders it) and every sum is the original's
@@ -259,14 +249,6 @@ void func_08C458F0(Runtime &rt, AllegrexContext &ctx) {
 // 0x088865C8 (a0 = object): constructor — a vtable at +0x50 over a 0xEC block, a second vtable at +0, a 0x10 node handed to
 // 0x08B8E380, the 3.0f / 1.0f / 1/60 fields, a 0x20-word zero block at +0x198, sixteen 6-byte records at +0x2B8, three
 // container initialisers and four zeroed words. v0 ends as 2 (the last clear loop's counter).
-
-// The atomic refcount decrement the original does with `ll`/`sc` (single-threaded here: the `sc` always lands): returns
-// the value before the decrement.
-inline u32 release_count(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    return old;
-}
 
 // 0x08917300 (a0 = container, a1 = count): fills the container's array (word at +0) with `count` pairs — an object from
 // 08916A50(alloc(0x18)) and a 0x10 node (vtable 0x08CC5890, counts 1/1, +0xC = the object) assigned through 08B8E380 —

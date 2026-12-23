@@ -115,12 +115,10 @@ void func_089CF584(Runtime &rt, AllegrexContext &ctx) {
     if (made != 0u) {
         call(rt, ctx, guest::heap_lock, {lock});
         const u32 entry = call(rt, ctx, 0x089CE1F4u, {first, second});
-        give(ctx, entry + 0xCu);
         if (object != entry + 0xCu) call(rt, ctx, guest::holder_reset, {object, word(rt, entry + 0xCu)});
         call(rt, ctx, guest::heap_unlock, {lock});
         if (flag != 0u && word(rt, object) == 0u) {
             const u32 source = frame.at(0x0u);
-            give(ctx, object);
             call(rt, ctx, 0x089CD49Cu, {source, first});
             const u32 node = word(rt, source);
             const u32 name = frame.at(0x4u);

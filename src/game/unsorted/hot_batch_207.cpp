@@ -24,9 +24,6 @@ std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::
 constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
     return (value & ~(1u << position)) | ((source & 1u) << position);
 }
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
 // Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
 std::int32_t trunc_w_s(float value) {
@@ -34,27 +31,12 @@ std::int32_t trunc_w_s(float value) {
     if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
     return static_cast<std::int32_t>(value);
 }
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -141,54 +123,6 @@ void assign_string_from(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
         const s32 remaining = static_cast<s32>(call_args(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
         if (remaining <= 0) call_args(rt, ctx, 0x08B8542Cu, {representation, frame.at(0u)});
     }
-}
-// Constructor-like body: `setup(a0, a2)` first (a0 = self, a1 = a2), then the vtable at self; the shared object at self + 8 is
-// then released through 0x08B61BC8 and 0x08B61B90, after the two 0x08B35FD8 checks (a1 = other, names 0x08CB57E4 / 0x08CB57E8).
-void finish_with_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 setup, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    call_args(rt, ctx, setup, {self, ctx.gpr[6]});
-    put(rt, self, vtable);
-    call_args(rt, ctx, 0x08B35FD8u, {other, 0x08CB57E4u});
-    if (ctx.gpr[2] != 0u) {
-        call_args(rt, ctx, 0x08B35FD8u, {other, 0x08CB57E8u});
-        if (ctx.gpr[2] != 0u) {
-            call_args(rt, ctx, 0x08B61BC8u, {self + 8u});
-            call_args(rt, ctx, 0x08B61B90u, {self + 8u, other, 0u});
-        }
-    }
-}
-// Empties the list whose head sentinel is at 0x08D75F5C (`end` word at +0, first link at +4): walking back from the end, each
-// node's element goes to 0x08BB1534; then the sentinel is reset (0x08BB1324, 0x08BB1304 with link 0x08D75F68 and zeroed fields)
-// and the old head is freed by 0x08B35254 when it is not null.
-void rebuild_list(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 list = 0x08D75F5Cu;
-    GuestFrame frame(ctx, 0x20u);
-    u32 node = word(rt, list + 4u);
-    ctx.gpr[5] = word(rt, list);
-    while (node != ctx.gpr[5]) {
-        ctx.gpr[4] = word(rt, node - 4u);
-        node -= 4u;
-        call_here(rt, ctx, 0x08BB1534u);
-        ctx.gpr[5] = word(rt, list);
-    }
-    ctx.gpr[4] = list;
-    ctx.gpr[6] = word(rt, list + 4u);
-    call_here(rt, ctx, 0x08BB1324u);
-    ctx.gpr[4] = word(rt, list);
-    ctx.gpr[5] = word(rt, list + 4u);
-    ctx.gpr[2] = 0x08D75F68u;
-    ctx.gpr[6] = frame.at(0u);
-    put(rt, list + 0xCu, ctx.gpr[2]);
-    put(rt, list + 0x10u, 0u);
-    put(rt, list + 0x1Cu, 0u);
-    put(rt, list + 0x20u, 0u);
-    put(rt, list + 0x24u, 0u);
-    put(rt, list + 0x14u, 0u);
-    call_here(rt, ctx, 0x08BB1304u);
-    ctx.gpr[4] = word(rt, list);
-    if (ctx.gpr[4] != 0u) call_here(rt, ctx, 0x08B35254u);
 }
 
 } // namespace

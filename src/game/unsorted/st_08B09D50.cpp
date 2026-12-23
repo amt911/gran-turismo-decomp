@@ -115,7 +115,6 @@ void func_08B0A6E0(Runtime &rt, AllegrexContext &ctx) {
         const u32 object = call(rt, ctx, 0x08B0A5F0u, {argument(ctx, 0), mode});
         if (object != 0u) answer = call_virtual(rt, ctx, object, 0xF0u, {object, middle, third});
     }
-    give(ctx, answer);
     give_pair(ctx, answer, answer);
 }
 
@@ -140,23 +139,6 @@ void func_08B0A79C(Runtime &rt, AllegrexContext &ctx) {
         }
     }
     tail_call(ctx, guest::heap_unlock, {kMutex});
-}
-
-// (self): under the mutex at self+0x48, reads the words of the 16-slot ring at self+8 from the index at +4 up to the one
-// at +0, keeps the last one read, unlocks and returns it.
-void func_08B0A9F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 mutex = self + 0x48u;
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, guest::heap_lock, {mutex});
-        const u32 end = word(rt, self);
-        for (u32 index = word(rt, self + 4u); index != end; index = (index + 1u) & 0xFu)
-            result = word(rt, self + index * 4u + 8u);
-        call(rt, ctx, guest::heap_unlock, {mutex});
-    }
-    give(ctx, result);
 }
 
 // (which, 0xFFFF): which 1 initialises the structures 0x08D473E8 / 0x08D473C0 / 0x08D4734C and tail-calls 0x08C4C598;
@@ -266,7 +248,6 @@ GT_DECOMP(0x08B0A13Cu, gt::game::st_08B09D50::func_08B0A13C, gt::ReturnKind::Wor
 GT_DECOMP(0x08B0A52Cu, gt::game::st_08B09D50::func_08B0A52C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A6E0u, gt::game::st_08B09D50::func_08B0A6E0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0A79Cu, gt::game::st_08B09D50::func_08B0A79C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B0A9F4u, gt::game::st_08B09D50::func_08B0A9F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0AC14u, gt::game::st_08B09D50::func_08B0AC14, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0B294u, gt::game::st_08B09D50::func_08B0B294, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0B2E0u, gt::game::st_08B09D50::func_08B0B2E0, gt::ReturnKind::Word);

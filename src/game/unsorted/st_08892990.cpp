@@ -199,7 +199,6 @@ void func_088947C4(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 value = unaligned_word(rt, source);
     put(rt, object + 0x54u, value);
-    give(ctx, value);
     const u32 length = call(rt, ctx, 0x08898230u, {object, argument(ctx, 1), source});
     give(ctx, source + length);
 }
@@ -230,7 +229,6 @@ void func_08894EC4(Runtime &rt, AllegrexContext &ctx) {
         if (word(rt, object + 0x14u) == 0u) {
             const s32 count = s32_at(rt, object + 0x24u);
             if (count > 0) {
-                give(ctx, static_cast<u32>(count));
                 call(rt, ctx, 0x08894B70u, {object, static_cast<u32>(count)});
                 const u32 end = word(rt, object + 0x2Cu);
                 const u32 begin = word(rt, object + 0x28u);

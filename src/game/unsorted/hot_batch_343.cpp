@@ -40,9 +40,7 @@ float call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer
     return result.f0;
 }
 u32 byte_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-s32 signed_byte_at(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 u32 half_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-s32 signed_half_at(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
 void set_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 void set_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
@@ -64,14 +62,6 @@ private:
     u32 saved_[8];
 };
 
-// `div` followed by `mfhi`: the remainder, toward zero; INT_MIN / -1 leaves 0. The caller handles a zero divisor (the
-// original's `break 7`).
-u32 signed_remainder(u32 dividend, u32 divisor) {
-    if (divisor == 0xFFFFFFFFu) return 0u;
-    return static_cast<u32>(static_cast<s32>(dividend) % static_cast<s32>(divisor));
-}
-// The original's trap on a zero divisor (`break 7`); the recompiler stops the runtime there.
-void divide_by_zero(Runtime &rt, u32 pc) { rt.unsupported(pc, 0x000001CDu, "special? not lowered yet"); }
 void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
     for (u32 index = 0u; index < count; ++index) put(rt, destination + 4u * index, word(rt, source + 4u * index));
 }

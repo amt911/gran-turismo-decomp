@@ -27,33 +27,6 @@ static void copy_pair_101(Runtime &rt, u32 from, u32 to, u32 &low, u32 &high) {
 
 } // namespace
 
-// Comparison method (self, out, -, args): when both objects answer the same through virtual +0xD8, their virtual +0xDC data is compared
-// over that size and `out` gets a boolean object "they differ"; when the sizes differ it gets true.
-void func_08A954B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), out = argument(ctx, 1), args = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 size = call_virtual(rt, ctx, self, 0xD8u, {self});
-    u32 other = word(rt, args);
-    if (other == 0u) call(rt, ctx, guest::null_object_check, {0x08CB211Cu});
-    if (size != call_virtual(rt, ctx, other, 0xD8u, {other})) {
-        const u32 holder = frame.at(0u);
-        call(rt, ctx, guest::new_bool_object, {holder, 1u});
-        if (out != holder) call(rt, ctx, guest::holder_reset, {out, word(rt, holder)});
-        call(rt, ctx, guest::holder_destroy, {holder});
-        return;
-    }
-    const u32 data = call_virtual(rt, ctx, self, 0xDCu, {self, 0u});
-    other = word(rt, args);
-    if (other == 0u) call(rt, ctx, guest::null_object_check, {0x08CB211Cu});
-    const u32 other_data = call_virtual(rt, ctx, other, 0xDCu, {other, 0u});
-    const u32 length = call_virtual(rt, ctx, self, 0xD8u, {self});
-    const u32 order = call(rt, ctx, guest::memcmp, {data, other_data, length});
-    const u32 holder = frame.at(4u);
-    call(rt, ctx, guest::new_bool_object, {holder, order != 0u ? 1u : 0u});
-    if (out != holder) call(rt, ctx, guest::holder_reset, {out, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
-}
-
 // Sets up `object`: runs its virtual +0x108 with a temporary string, stores a new weakly held handle at +0x38, then registers two
 // handlers and seven named members, each given by an 8-byte value.
 void func_08A957C4(Runtime &rt, AllegrexContext &ctx) {
@@ -114,22 +87,6 @@ void func_08A96060(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A95AACu, {block, number});
     put(rt, frame.at(0u), block);
     call(rt, ctx, 0x08A76AB4u, {self, frame.at(0u)});
-}
-
-// Method (self, out, -, args): passes self's signed byte at +0x14 and the number args[0] answers (virtual +0x34) to 0x08B67720,
-// and gives `out` an integer object with the truncated result.
-void func_08A9661C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), out = argument(ctx, 1), args = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const float number = static_cast<float>(s8_at(rt, self + 0x14u));
-    const u32 other = word(rt, args);
-    if (other == 0u) call(rt, ctx, guest::null_object_check, {0x08CB21E8u});
-    const s32 other_number = signed_of(call_virtual(rt, ctx, other, 0x34u, {other}));
-    const float answer = call_float(rt, ctx, 0x08B67720u, {}, {number, static_cast<float>(other_number)});
-    const u32 holder = frame.at(0u);
-    call(rt, ctx, guest::new_integer_object, {holder, static_cast<u32>(gt::trunc_word(answer))});
-    if (out != holder) call(rt, ctx, guest::holder_reset, {out, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
 }
 
 // Method (result, -, args): makes a boolean object from what args[0] answers through virtual +0x30, hands it to `result`
@@ -322,10 +279,8 @@ void func_08A9C1C0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A954B8
 } // namespace gt::game
 
-GT_DECOMP(0x08A954B8u, gt::game::st_08A954B8::func_08A954B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A957C4u, gt::game::st_08A954B8::func_08A957C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A96060u, gt::game::st_08A954B8::func_08A96060, gt::ReturnKind::Word);
-GT_DECOMP(0x08A9661Cu, gt::game::st_08A954B8::func_08A9661C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A97ACCu, gt::game::st_08A954B8::func_08A97ACC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A97FF8u, gt::game::st_08A954B8::func_08A97FF8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A986F4u, gt::game::st_08A954B8::func_08A986F4, gt::ReturnKind::Word);

@@ -63,85 +63,6 @@ static void drop_owner_reference_340(Runtime &rt, AllegrexContext &ctx, u32 owne
 
 } // namespace
 
-// Builds a 0x88-byte job from `source`, `name`, six settings words and the shared pointer at *stack argument, wraps it
-// in a counted handle, passes it through the owner (*a3) under the owner's lock and drops the local references.
-void func_08961EF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 setting = argument(ctx, 2);
-    const u32 owner_cell = argument(ctx, 3);
-    const u32 field_58 = argument(ctx, 4);
-    const u32 field_5C = argument(ctx, 5);
-    const u32 field_60 = argument(ctx, 6);
-    const u32 field_64 = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 shared = word(rt, frame.at(0x50u));  // the ninth argument, on the caller's stack
-    const u32 counted = word(rt, shared + 4u);
-    const u32 first = word(rt, shared);
-    retain_block(rt, ctx, counted);
-
-    const u32 job = call(rt, ctx, 0x08B62344u, {0x88u});
-    call(rt, ctx, 0x08AC0640u, {job});
-    put(rt, job + 0x30u, 0x08BE2F7Cu);
-    put(rt, job, 0x08CC6868u);
-    put(rt, job + 0x38u, first);
-    put(rt, job + 0x20u, 0u);
-    put(rt, job + 0x24u, 0u);
-    put(rt, job + 0x28u, 0u);
-    put(rt, job + 0x2Cu, 0u);
-    put(rt, job + 0x34u, 0u);
-    put(rt, job + 0x3Cu, counted);
-    retain_block(rt, ctx, counted);
-
-    put(rt, job + 0x40u, word(rt, source));
-    const u32 first_block = word(rt, source + 4u);
-    put(rt, job + 0x44u, first_block);
-    retain_block(rt, ctx, first_block);
-    put(rt, job + 0x48u, word(rt, source + 8u));
-    const u32 second_block = word(rt, source + 0xCu);
-    put(rt, job + 0x4Cu, second_block);
-    retain_block(rt, ctx, second_block);
-
-    call(rt, ctx, 0x08B93CD8u, {job + 0x50u, name, frame.at(0u)});
-    put(rt, job + 0x58u, field_58);
-    put(rt, job + 0x54u, setting);
-    put(rt, job + 0x5Cu, field_5C);
-    put(rt, job + 0x60u, field_60);
-    put(rt, job + 0x64u, field_64);
-    put(rt, job + 0x70u, 0u);
-    put(rt, job + 0x74u, 0u);
-    put(rt, job + 0x78u, 0u);
-    put(rt, job + 0x7Cu, 0u);
-    put(rt, job + 0x80u, 0u);
-    put(rt, job + 0x84u, 0u);
-
-    const u32 owner = word(rt, owner_cell);
-    add_owner_reference_340(rt, ctx, owner);
-    put(rt, frame.at(4u), job);
-    add_owner_reference_340(rt, ctx, owner);
-    add_owner_reference_340(rt, ctx, owner);
-
-    const u32 handle = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, handle + 4u, 1u);
-    put(rt, handle + 8u, 1u);
-    put(rt, handle, 0x08CC68A8u);
-    put(rt, handle + 0xCu, job);
-    put(rt, handle + 0x10u, owner);
-    add_owner_reference_340(rt, ctx, owner);
-
-    put(rt, frame.at(8u), handle);
-    drop_owner_reference_340(rt, ctx, owner);
-    if (word(rt, frame.at(8u)) == 0u) call_virtual(rt, ctx, job, 4u, {job});
-
-    drop_owner_reference_340(rt, ctx, owner);
-    call(rt, ctx, 0x08BE079Cu, {frame.at(8u), job + 0x20u, job});
-    call(rt, ctx, 0x08BE2F7Cu, {word(rt, frame.at(4u))});
-    release_block(rt, ctx, word(rt, frame.at(8u)));
-
-    drop_owner_reference_340(rt, ctx, owner);
-    release_block(rt, ctx, counted);
-}
-
 // Looks up two cells for `object`: returns how far the first content's size exceeds 0x80 (else 0) and what 0x08BE3B38
 // answers for the second content with 0x80 (0 without content).
 void func_089626C8(Runtime &rt, AllegrexContext &ctx) {
@@ -312,7 +233,6 @@ void func_08970A94(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08961EF0
 } // namespace gt::game
 
-GT_DECOMP(0x08961EF0u, gt::game::st_08961EF0::func_08961EF0, gt::ReturnKind::Word);
 GT_DECOMP(0x089626C8u, gt::game::st_08961EF0::func_089626C8, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08962918u, gt::game::st_08961EF0::func_08962918, gt::ReturnKind::Word);
 GT_DECOMP(0x0896429Cu, gt::game::st_08961EF0::func_0896429C, gt::ReturnKind::Word);

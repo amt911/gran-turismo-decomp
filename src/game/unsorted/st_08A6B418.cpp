@@ -42,24 +42,6 @@ void func_08A6B418(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5BC54u, {self, 0x24u, 4u});
 }
 
-// Looks up `name` (a1) in the table at *this (a0): builds a temporary string and holder, asks 0x08A8220C for the
-// result, destroys the holder and releases the string; v0 = the result.
-void func_08A6BBE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = frame.at(4u);
-    const u32 holder = frame.at(8u);
-    const u32 object = word(rt, self);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB05D8u});
-    call(rt, ctx, 0x08B85EB8u, {text, name, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {holder, text});
-    const u32 result = call(rt, ctx, 0x08A8220Cu, {object, holder});
-    call(rt, ctx, 0x08A5B9ECu, {holder});
-    release_text_373(rt, ctx, word(rt, text), frame.at(0u));
-    give(ctx, result);
-}
-
 // Builds a temporary string and holder from `name` (a1) and calls the virtual +0x98 method of *this (a0) with the
 // holder; destroys the holder and releases the string; v0 = the method's result.
 void func_08A6BE64(Runtime &rt, AllegrexContext &ctx) {
@@ -249,7 +231,6 @@ void func_08A7161C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A6B418u, gt::game::st_08A6B418::func_08A6B418, gt::ReturnKind::Word);
-GT_DECOMP(0x08A6BBE8u, gt::game::st_08A6B418::func_08A6BBE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6BE64u, gt::game::st_08A6B418::func_08A6BE64, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6C620u, gt::game::st_08A6B418::func_08A6C620, gt::ReturnKind::Word);
 GT_DECOMP(0x08A6DE64u, gt::game::st_08A6B418::func_08A6DE64, gt::ReturnKind::Word);

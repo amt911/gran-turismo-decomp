@@ -32,41 +32,16 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
 // The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
 constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 
@@ -135,9 +110,6 @@ private:
 
 u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
 }
 
 } // namespace
@@ -1046,6 +1018,29 @@ void func_08AD3BA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08AD393Cu, {head, found});
 }
+// Walks the list from a0 (node: +4 next, +8 a signed value; a negative value ends the walk). When a1 is set, stores each
+// node's value at a1 + 4 * i. v0 = the number of nodes.
+void func_08AD8C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 buffer = ctx.gpr[5];
+    ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
+    ctx.gpr[4] = 0u;
+    if (!(static_cast<s32>(word(rt, ctx.gpr[3] + 8u)) < 0)) ctx.gpr[4] = ctx.gpr[3];
+    u32 count = 0u;
+    if (ctx.gpr[4] != 0u) {
+        ctx.gpr[6] = buffer;
+        do {
+            ++count;
+            if (buffer != 0u) put(rt, ctx.gpr[6], word(rt, ctx.gpr[4] + 8u));
+            ctx.gpr[3] = word(rt, ctx.gpr[4] + 4u);
+            ctx.gpr[6] += 4u;
+            if (static_cast<s32>(word(rt, ctx.gpr[3] + 8u)) < 0) ctx.gpr[3] = 0u;
+            ctx.gpr[4] = ctx.gpr[3];
+        } while (ctx.gpr[3] != 0u);
+    }
+    ctx.gpr[7] = count;
+    ctx.gpr[2] = count;
+}
+
 void func_08ADFD8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
@@ -1761,28 +1756,6 @@ void func_08C24790(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08C247E4: as 0x08C24790 with the virtual at +0x44 and a byte stored at +0x14 of a0 (v0 = the result).
 void func_08C247E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = word(rt, G[5]); G[17] = G[4]; G[4] = 0x08CB06B8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x44u); G[4] = G[16]; call_here(rt, ctx, G[2]); store8(G[17] + 0x14u, G[2]); } G[16] = s0; G[17] = s1; }
 namespace {
-// The tree search of 0x08C2AFBC and 0x08C2B010: the tree's root is the word at a0+8, a node's children are at +8 (left) and +0xC
-// (right), its key at +0x10. Returns the first node whose key is not below the key at *a1, or a0+4 when there is none;
-// v1 = that node's key (0 when none).
-u32 tree_lower_bound(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 end = ctx.gpr[4] + 4u;
-    const u32 key = word(rt, ctx.gpr[5]);
-    u32 node = word(rt, ctx.gpr[4] + 8u);
-    u32 best = end;
-    while (node != 0u) {
-        if (word(rt, node + 0x10u) < key) {
-            node = word(rt, node + 0xCu);
-        } else {
-            best = node;
-            node = word(rt, node + 8u);
-        }
-    }
-    ctx.gpr[3] = 0u;
-    if (best == end) return end;
-    const u32 best_key = word(rt, best + 0x10u);
-    ctx.gpr[3] = best_key;
-    return key < best_key ? end : best;
-}
 } // namespace
 // 0x08C2AFBC: the lower bound of the key at *a1 in the tree at a0 (see tree_lower_bound); v0 = the node, or a0+4.
 // Looks up the key at *a1 in the tree at a0+8 (nodes: left +8, right +0xC, key +0x10): the lower-bound node when its key equals it,
@@ -1921,21 +1894,6 @@ void func_08C59BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, frame.at(0x4u));
 }
 namespace {
-// The 0x08C59C3C family: calls the virtual at +`slot` of the object a0 with a1 = a frame record {the word at *a1, the byte at a1+4}
-// and a3 sign-extended from a byte. The callee's v1 is stored as a word at the frame's +0x14 and its low byte copied to +4; the
-// result is v0 = the callee's v0 and v1 = the word at frame+4.
-void call_record_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 slot) {
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}});
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    set_byte(rt, frame.at(0xCu), byte_at(rt, source + 4u));
-    put(rt, frame.at(8u), word(rt, source));
-    const u32 target = word(rt, word(rt, object) + slot);
-    call_indirect(rt, ctx, target, {object, frame.at(8u), ctx.gpr[6], sext(ctx.gpr[7] & 0xFFu, 8u)});
-    put(rt, frame.at(0x14u), ctx.gpr[3]);
-    set_byte(rt, frame.at(4u), byte_at(rt, frame.at(0x14u)));
-    ctx.gpr[3] = word(rt, frame.at(4u));
-}
 } // namespace
 // 0x08C5DB58: makes a0 a 0x08CDB7F0 object with the flag (a1 != 0) at +4 and 0 at +8; 0x08B5C274(a0, flag) sets +0x10 and
 // 0x08B610C0(a0, 0) is the result (v0 and v1 from that call).
@@ -2134,6 +2092,7 @@ HOT186(0x08ACB360u, func_08ACB360, Word);
 // HOT186(0x08ACC93Cu, func_08ACC93C, Word);  // no comparable synthetic case yet
 HOT186(0x08AD23E4u, func_08AD23E4, Float);
 HOT186(0x08AD3BA4u, func_08AD3BA4, Word);
+HOT186(0x08AD8C5Cu, func_08AD8C5C, Word);
 HOT186(0x08ADFD8Cu, func_08ADFD8C, Word);
 HOT186(0x08AE3568u, func_08AE3568, Word);
 HOT186(0x08AE3C84u, func_08AE3C84, Word);

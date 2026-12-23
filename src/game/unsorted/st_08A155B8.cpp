@@ -240,23 +240,6 @@ void func_08A1F328(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {name_one});
 }
 
-// (object, count, holder): for count > 0 calls 0x08AC32A4(object), reads the object at the holder (null check
-// 0x08CAA6B4), calls its virtual +0x54, and calls 0x08AC337C with the first result and f0 as f12.
-void func_08A1FF94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object_arg = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 holder = argument(ctx, 2);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (count <= 0) return;
-        const u32 kept = call(rt, ctx, 0x08AC32A4u, {object_arg});
-        const u32 object = word(rt, holder);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAA6B4u});
-        const float f = call_float(rt, ctx, word(rt, word(rt, object) + 0x54u), {object});
-        call(rt, ctx, 0x08AC337Cu, {kept}, {f});
-    }
-}
-
 } // namespace st_08A155B8
 } // namespace gt::game
 
@@ -268,4 +251,3 @@ GT_DECOMP(0x08A1B34Cu, gt::game::st_08A155B8::func_08A1B34C, gt::ReturnKind::Wor
 GT_DECOMP(0x08A1C5CCu, gt::game::st_08A155B8::func_08A1C5CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1CDBCu, gt::game::st_08A155B8::func_08A1CDBC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1F328u, gt::game::st_08A155B8::func_08A1F328, gt::ReturnKind::Word);
-GT_DECOMP(0x08A1FF94u, gt::game::st_08A155B8::func_08A1FF94, gt::ReturnKind::Word);

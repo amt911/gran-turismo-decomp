@@ -209,7 +209,6 @@ void func_08A065A0(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, frame.at(0x50u), 1.0f);
     put(rt, temporary, temporary_table);
     for (const u32 offset : {0x3Cu, 0x38u, 0x34u, 0x30u, 0x5Cu, 0x58u, 0x54u}) put_float(rt, frame.at(offset), 1.0f);
-    give(ctx, 0xFFFFFFFFu);
     call(rt, ctx, 0x08BE78E8u, {buffer, 0u, temporary, frame.at(0u)});
     put(rt, temporary, temporary_table);
     call(rt, ctx, 0x089D6684u, {temporary});

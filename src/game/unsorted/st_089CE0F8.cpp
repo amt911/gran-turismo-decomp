@@ -95,7 +95,6 @@ void func_089CFAB8(Runtime &rt, AllegrexContext &ctx) {
         const u32 wraps = word(rt, object + 0x14Cu) & 4u;
         ++index;
         if (wraps == 0u) {
-            give(ctx, wraps);
             const u32 count = call(rt, ctx, 0x089CE124u, {object});
             if (index == count) {
                 if ((word(rt, object + 0x14Cu) & 2u) == 0u) {
@@ -109,9 +108,7 @@ void func_089CFAB8(Runtime &rt, AllegrexContext &ctx) {
                 give(ctx, 0u);
                 return;
             }
-            give(ctx, 0u);
         } else {
-            give(ctx, wraps);
         }
         if (call(rt, ctx, 0x089CF084u, {object, index}) != 0u && call(rt, ctx, 0x089CF978u, {object, index}) == 0u) continue;
         ++taken;

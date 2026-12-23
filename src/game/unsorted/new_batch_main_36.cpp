@@ -40,16 +40,6 @@ u32 call_at(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list
     return call_set(rt, ctx, target, arguments);
 }
 
-// The same with float arguments in $f12-$f15; v0 afterwards is the callee's, f0 its float result.
-u32 call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-              std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result.v0;
-}
-
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating one (32 + its number).
 struct SavedSlot {
     unsigned reg;
@@ -85,57 +75,7 @@ private:
     float fpr_[12];
 };
 
-std::uint32_t sext(std::uint32_t value, unsigned bits) {
-    const unsigned shift = 32u - bits;
-    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
-}
-// The `lui` half of an address whose low half is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-// `ext rt, rs, position, size`: the `size` bits of rs from `position`.
-constexpr std::uint32_t ext(std::uint32_t value, unsigned position, unsigned size) {
-    return (value >> position) & (size >= 32u ? 0xFFFFFFFFu : (1u << size) - 1u);
-}
-// `ins rt, rs, position, size`: rt's `size` bits from `position` replaced by rs's low bits.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position, unsigned size) {
-    const std::uint32_t mask = (size >= 32u ? 0xFFFFFFFFu : (1u << size) - 1u) << position;
-    return (value & ~mask) | ((source << position) & mask);
-}
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// The four-character tags the original builds from a `lui` / `ori` pair, big-endian in the word ('LITD' -> 0x4C495444).
-constexpr std::uint32_t tag_of(char a, char b, char c, char d) {
-    return (static_cast<std::uint32_t>(a) << 24) | (static_cast<std::uint32_t>(b) << 16) |
-           (static_cast<std::uint32_t>(c) << 8) | static_cast<std::uint32_t>(d);
-}
-float float_bits(std::uint32_t bits) { return std::bit_cast<float>(bits); }
-
-// The counted objects of this batch (PSP libstdc++'s shared_ptr control block): two counts at +4 (strong) and +8 (weak), the object
-// below, and the vtable's +8 / +0xC slots (dispose, destroy). The original bumps a count with a `ll`/`sc` retry loop; the harness'
-// runs are single-threaded, so a plain read / write leaves the same word.
-void retain_counted(Runtime &rt, u32 object) {
-    if (object == 0u) return;
-    put(rt, object + 4u, word(rt, object + 4u) + 1u);
-}
-// A bare `ll` / `sc` bump of the word at `address`.
-void count_up(Runtime &rt, u32 address) { put(rt, address, word(rt, address) + 1u); }
-// Drops the strong count and returns the value it had: 1 means it is now zero and the object must be disposed of.
-u32 drop_strong_count(Runtime &rt, u32 object) {
-    const u32 before = word(rt, object + 4u);
-    put(rt, object + 4u, before - 1u);
-    return before;
-}
-u32 drop_weak_count(Runtime &rt, u32 object) {
-    const u32 before = word(rt, object + 8u);
-    put(rt, object + 8u, before - 1u);
-    return before;
-}
-// `if (--*strong == 0) { vtable[8](this); if (--*weak == 0) vtable[0xC](this); }`, the vtable reloaded for the second call as the asm does.
-void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) return;
-    if (drop_strong_count(rt, object) != 1u) return;
-    call_at(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-    if (drop_weak_count(rt, object) != 1u) return;
-    call_at(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-}
 
 // 0x088F20E4 (a0 = the renderer, a1 = a settings block, f12 = a scale): the point at settings +0/+4/+8 is moved back along the
 // direction at settings +0x1C/+0x20/+0x24 by `scale` (the direction, normalised through 0x08B4A720 / sqrt / 0x08B4A5E8, stays at

@@ -108,28 +108,6 @@ void func_088638B0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = call(rt, ctx, 0x0896275Cu, {self + 0x44CCu});
 }
 
-// The tail both paths of 0x088955D4 share (0x088959B8): with `refresh`, the size bookkeeping at +0xC and +0x24 is
-// rewritten first; then the counters at +8/+0x24 step, the state at *(+0x1C) is copied twice (from itself and from the
-// source), and 0x08894EC4 runs when the grown size still fits. v0 = 1 (the original returns its a1 flag, set to 1 here).
-void sync_tail(Runtime &rt, AllegrexContext &ctx, u32 self, u32 source, u32 holder, u32 pending, bool refresh) {
-    if (refresh) {
-        put(rt, self + 0x24u, 0u);
-        put(rt, self + 0xCu, word(rt, self + 0x2Cu) - word(rt, self + 0x28u) + 0x21u);
-    }
-    const u32 counter = word(rt, self + 0x24u) + 1u;
-    put(rt, self + 8u, pending + 1u);
-    put(rt, self + 0x24u, counter);
-    const u32 object = word(rt, holder);
-    call(rt, ctx, 0x0892B4B0u, {object + 0x20u, object});
-    call(rt, ctx, 0x0892B4B0u, {object, source});
-    const u32 size = word(rt, self + 0x2Cu) - word(rt, self + 0x28u) + 0x41u;
-    if (!(size < word(rt, self + 4u))) {
-        put(rt, self + 0x10u, word(rt, self + 8u));
-        call(rt, ctx, 0x08894EC4u, {self});
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08B50EFC: the inverse of a 4x4 matrix given as 16 floats — f12-f19 are rows 0 and 1, the eight stack arguments at
 // the caller's sp+0x20..0x3C (this frame's +0xA0..+0xBC) are rows 2 and 3 — written to the 16 pointers a0-a3, t0-t3 and
 // the eight stack words at this frame's +0x80..+0x9C; f0 = the determinant. The body is one straight-line cofactor

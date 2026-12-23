@@ -43,7 +43,6 @@ void func_0881A968(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     const u32 answer = call(rt, ctx, 0x0881A8C0u, {object, argument(ctx, 1), second, third, fourth});
     if (signed_of(answer) <= 0) {
-        give(ctx, 0u);
         give_pair(ctx, 0u, 0u);
         return;
     }

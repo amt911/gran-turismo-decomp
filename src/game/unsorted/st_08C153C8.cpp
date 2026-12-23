@@ -163,7 +163,6 @@ void func_08C19348(Runtime &rt, AllegrexContext &ctx) {
         const u32 rep = call(rt, ctx, 0x08B8543Cu, {length, 0u});
         characters = rep + 0xCu;
         if (length != 1u) {
-            give(ctx, 1u);
             call(rt, ctx, guest::memset, {characters, fill, length});
         } else {
             put8(rt, rep + 0xCu, fill);
@@ -281,7 +280,6 @@ void func_08C1C0A4(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 node = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
     const u32 entry = node + 0x10u;
-    give(ctx, entry);
     if (entry != 0u) {
         call(rt, ctx, 0x08B88F44u, {entry, key});
         call(rt, ctx, 0x08A40C24u, {node + 0x14u, key + 4u});
@@ -328,7 +326,6 @@ void func_08C1E634(Runtime &rt, AllegrexContext &ctx) {
         const u32 index = word(rt, self + 0x10u);
         const u32 value = frame.at(4u);
         const u32 method = word(rt, table + 0x84u);
-        give(ctx, table);
         call(rt, ctx, method, {value, object, index});
         if (second_slot != value) call(rt, ctx, guest::holder_reset, {second_slot, word(rt, value)});
         call(rt, ctx, guest::holder_destroy, {value});

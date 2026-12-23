@@ -90,26 +90,6 @@ void func_08AD8800(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// (list, out): walks the nodes (+4 next, +8 value; a negative value is the end), copying each value into `out` when it is not null.
-// Returns the number of nodes.
-void func_08AD8C5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = argument(ctx, 0);
-    u32 out = argument(ctx, 1);
-    const bool store = out != 0u;
-    u32 node = word(rt, list + 4u);
-    if (s32_at(rt, node + 8u) < 0) node = 0u;
-    u32 count = 0u;
-    while (node != 0u) {
-        ++count;
-        if (store) put(rt, out, word(rt, node + 8u));
-        u32 next = word(rt, node + 4u);
-        out += 4u;
-        if (s32_at(rt, next + 8u) < 0) next = 0u;
-        node = next;
-    }
-    give(ctx, count);
-}
-
 // Drains queue number `index` (+0 entries of 0x10 bytes, +4 count, +0xC head): sends each entry's four words through 0x08AD98F0,
 // then, under the lock, drops it and advances the head modulo the capacity.
 void func_08AD9958(Runtime &rt, AllegrexContext &ctx) {
@@ -339,7 +319,6 @@ void func_08ADD114(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08AD8294u, gt::game::st_08AD8294::func_08AD8294, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD83B8u, gt::game::st_08AD8294::func_08AD83B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD8800u, gt::game::st_08AD8294::func_08AD8800, gt::ReturnKind::Word);
-GT_DECOMP(0x08AD8C5Cu, gt::game::st_08AD8294::func_08AD8C5C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD9958u, gt::game::st_08AD8294::func_08AD9958, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD9FF0u, gt::game::st_08AD8294::func_08AD9FF0, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADA528u, gt::game::st_08AD8294::func_08ADA528, gt::ReturnKind::Word);

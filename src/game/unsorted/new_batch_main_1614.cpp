@@ -64,19 +64,6 @@ void call_copy_field_and_stamp(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CBDFD0u;
 }
 
-// Vtable stamp with a byte at +4 (the `sb`, then the word at +4 masked to its low byte is stored back by the jal's delay slot),
-// the call on this+8, then the word at +0x14 cleared.
-void stamp_and_forward(Runtime &rt, AllegrexContext &ctx, u32 byte, u32 vtable) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    rt.memory().store8(self + 4u, static_cast<std::uint8_t>(byte));
-    const u32 low = word(rt, self + 4u) & 0xFFu;
-    put(rt, self, vtable);
-    put(rt, self + 4u, low);
-    call(rt, ctx, 0x08A75D04u, {self + 8u});
-    put(rt, self + 0x14u, 0u);
-}
-
 } // namespace
 
 void func_08AAFBB8(Runtime &rt, AllegrexContext &ctx) {

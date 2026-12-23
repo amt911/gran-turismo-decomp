@@ -306,42 +306,6 @@ void func_08A2A724(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {holder});
 }
 
-// Script function (destination holder, argument count, argument array): runs 0x08ACBEB0 with the first argument's string (or
-// none) and stores a bool object telling whether it answered.
-void func_08A2ADB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    const u32 arguments = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 state = frame.at(0x10u);
-    call(rt, ctx, 0x08ACC220u, {state});
-
-    u32 answer;
-    u32 object = 0u;
-    if (count == 1u) object = word(rt, arguments);
-    if (object != 0u) {
-        const u32 text = frame.at(0xCu);
-        call_virtual(rt, ctx, object, 0xCu, {text, object});
-        answer = call(rt, ctx, 0x08ACBEB0u, {state, word(rt, text)});
-        release_string_087(rt, ctx, word(rt, text), frame.at(0u));
-    } else {
-        answer = call(rt, ctx, 0x08ACBEB0u, {state, 0u});
-    }
-
-    u32 result;
-    if (answer != 0u) {
-        result = frame.at(4u);
-        call(rt, ctx, 0x08A2AA84u, {state});
-        call(rt, ctx, guest::new_bool_object, {result, 1u});
-    } else {
-        result = frame.at(8u);
-        call(rt, ctx, guest::new_bool_object, {result, 0u});
-    }
-    if (destination != result) call(rt, ctx, guest::holder_reset, {destination, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-    call(rt, ctx, 0x08ACC0F4u, {state});
-}
-
 } // namespace st_08A243FC
 } // namespace gt::game
 
@@ -354,4 +318,3 @@ GT_DECOMP(0x08A29780u, gt::game::st_08A243FC::func_08A29780, gt::ReturnKind::Wor
 GT_DECOMP(0x08A29B1Cu, gt::game::st_08A243FC::func_08A29B1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A29C9Cu, gt::game::st_08A243FC::func_08A29C9C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2A724u, gt::game::st_08A243FC::func_08A2A724, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2ADB4u, gt::game::st_08A243FC::func_08A2ADB4, gt::ReturnKind::Word);

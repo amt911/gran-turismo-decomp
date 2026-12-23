@@ -20,41 +20,13 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
-std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -345,63 +317,6 @@ void half_angle_products(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx
     put_float(rt, out + at_d, product_d);
     put_float(rt, out + at_a, product_a);
     put_float(rt, out + at_c, product_c);
-}
-// 0x08843D64, 0x08851390 and 0x08856CB0 (they differ only in the callees and the literal): `fetch` fills the frame's first word with a
-// handle (a null one is reported by 0x08A5BB7C with `literal`); `convert(handle)` and then `wrap(result)` give the value that
-// 0x08A85B1C stores at the frame's second word. The target is released to the second word when it differs (0x08A5BAD8), and both
-// scratch words are released (0x08A5B9EC).
-void convert_wrap_into_slot(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 fetch, u32 literal, u32 convert, u32 wrap) {
-    const u32 target = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 slot = frame.at(4u);
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, fetch);
-    ctx.gpr[4] = literal;
-    const u32 handle = word(rt, frame.at(0u));
-    if (handle == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-    ctx.gpr[4] = handle;
-    call_here(rt, ctx, convert);
-    ctx.gpr[4] = ctx.gpr[2];
-    call_here(rt, ctx, wrap);
-    ctx.gpr[5] = ctx.gpr[2];
-    ctx.gpr[4] = slot;
-    call_here(rt, ctx, 0x08A85B1Cu);
-    ctx.gpr[4] = target;
-    if (target != slot) {
-        ctx.gpr[5] = word(rt, frame.at(4u));
-        call_here(rt, ctx, 0x08A5BAD8u);
-    }
-    ctx.gpr[4] = slot;
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08A5B9ECu);
-}
-// 0x08A5EE14 and 0x08A83FB8 (they differ in the callees and the literal): the object whose pointer is at a3 (null: 0x08A5BB7C with
-// `literal`) answers its virtual slot +0x50; its v0 and v1 are xored into the words at a0 +0x18 and +0x1C and passed to `combine` as
-// a2 and a3. The frame's word is then released to a1 (0x08A5BAD8, when it differs) and the scratch is released (0x08A5B9EC).
-void virtual_xor_combine(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 combine, u32 literal) {
-    const u32 slot = ctx.gpr[5];
-    const u32 handle = word(rt, ctx.gpr[7]);
-    const u32 first_word = word(rt, ctx.gpr[4] + 0x18u);
-    const u32 second_word = word(rt, ctx.gpr[4] + 0x1Cu);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[4] = literal;
-    if (handle == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-    ctx.gpr[3] = word(rt, handle);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x50u);
-    ctx.gpr[4] = handle;
-    call_here(rt, ctx, ctx.gpr[2]);
-    ctx.gpr[6] = first_word ^ ctx.gpr[2];
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[7] = second_word ^ ctx.gpr[3];
-    call_here(rt, ctx, combine);
-    ctx.gpr[4] = slot;
-    if (slot != frame.at(0u)) {
-        ctx.gpr[5] = word(rt, frame.at(0u));
-        call_here(rt, ctx, 0x08A5BAD8u);
-    }
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08A5B9ECu);
 }
 // Copies 0x10-byte blocks from `source` to `target` until source reaches `end` (at least one block); the last block's words are
 // left in v0, v1, a0 and a1.

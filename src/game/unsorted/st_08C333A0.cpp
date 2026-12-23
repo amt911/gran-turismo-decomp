@@ -63,46 +63,6 @@ void func_08C339E8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, made);
 }
 
-// Fills the container a1 from the source a2 (its first object is virtual slot 0x94, 0x08C31A00 records its kind) and walks the
-// iterator holder built by virtual slot 0xA8, appending two holder pairs per item through 0x08C34248.
-void func_08C34358(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 1), args = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_slot = frame.at(0u), second_slot = frame.at(4u), iterator_slot = frame.at(8u), holder_slot = frame.at(0xCu);
-    constexpr u32 kNull = 0x08CB30B8u, kIterNull = 0x08CB3150u;
-    u32 object = word(rt, args);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {kNull});
-    const u32 kind = call_virtual(rt, ctx, object, 0x94u, {object});
-    call(rt, ctx, 0x08C31A00u, {out, kind});
-    object = word(rt, args);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {kNull});
-    call_virtual(rt, ctx, object, 0xA8u, {iterator_slot, object});
-    for (;;) {
-        u32 holder = word(rt, iterator_slot);
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {kIterNull});
-        u32 cursor = word(rt, holder + 0x14u);
-        if (call_virtual(rt, ctx, cursor, 8u, {cursor}) == 0u) break;
-        holder = word(rt, iterator_slot);
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {kIterNull});
-        cursor = word(rt, holder + 0x14u);
-        call_virtual(rt, ctx, cursor, 0xCu, {cursor});
-        holder = word(rt, iterator_slot);
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {kIterNull});
-        const u32 item = word(rt, holder + 0x14u);
-        call(rt, ctx, 0x08A76ABCu, {holder_slot, item + 4u});
-        for (u32 flag = 0u; flag < 2u; ++flag) {
-            const u32 target = flag == 0u ? second_slot : first_slot;
-            const u32 source = word(rt, holder_slot);
-            if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {kNull});
-            call_virtual(rt, ctx, source, 0x84u, {target, source, flag});
-            call(rt, ctx, 0x08C34248u, {out, target});
-            call(rt, ctx, 0x08A5B9ECu, {target});
-        }
-        call(rt, ctx, 0x08A5B9ECu, {holder_slot});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {iterator_slot});
-}
-
 // Searches the binary tree rooted at self[8] (sentinel self + 4) for the key: the node with the same word +0x14 and the same
 // text as the key, or the sentinel when there is none.
 void func_08C34FE8(Runtime &rt, AllegrexContext &ctx) {
@@ -276,7 +236,6 @@ void func_08C35F34(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08C333A0u, gt::game::st_08C333A0::func_08C333A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08C339E8u, gt::game::st_08C333A0::func_08C339E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08C34358u, gt::game::st_08C333A0::func_08C34358, gt::ReturnKind::Word);
 GT_DECOMP(0x08C34FE8u, gt::game::st_08C333A0::func_08C34FE8, gt::ReturnKind::Word);
 GT_DECOMP(0x08C351DCu, gt::game::st_08C333A0::func_08C351DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C3564Cu, gt::game::st_08C333A0::func_08C3564C, gt::ReturnKind::Word);

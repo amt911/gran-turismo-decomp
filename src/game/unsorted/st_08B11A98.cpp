@@ -94,41 +94,6 @@ void func_08B12CA8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, static_cast<u32>(result));
 }
 
-// Looks up the slot of the object at self+0x1E0 under 0x08B344E0 / 0x08B3457C. With 0xB0000 set in 0x08B2DDF4's answer
-// the record at self+0x258..0x260 is reset to -1; otherwise 0x08B3412C gives the slot and, when it differs from the stored
-// one, the record is rewritten through 0x08B11E3C and (for a positive slot) 0x08B144F0. Returns the slot.
-void func_08B14724(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 object = self + 0x1E0u;
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08B344E0u, {object});
-    const u32 flags = call(rt, ctx, 0x08B2DDF4u, {object});
-    u32 slot = 0xFFFFFFFFu;
-    if ((flags & 0xB0000u) != 0u) {
-        put(rt, self + 0x260u, 0xFFFFFFFFu);
-        put8(rt, self + 0x258u, 0u);
-        put(rt, self + 0x25Cu, 0xFFFFFFFFu);
-    } else {
-        slot = call(rt, ctx, 0x08B3412Cu, {object});
-        if (slot != word(rt, self + 0x25Cu)) {
-            put(rt, self + 0x260u, 0xFFFFFFFFu);
-            put(rt, self + 0x25Cu, slot);
-            put8(rt, self + 0x258u, 0u);
-            call(rt, ctx, 0x08B11E3Cu, {self});
-            if (signed_of(slot) > 0) {
-                const u32 ok = call(rt, ctx, 0x08B144F0u, {self});
-                if (ok != 0u) {
-                    put8(rt, self + 0x258u, ok);
-                    put(rt, self + 0x260u, slot);
-                }
-            }
-        }
-        slot = word(rt, self + 0x260u);
-    }
-    call(rt, ctx, 0x08B3457Cu, {object});
-    give(ctx, slot);
-}
-
 // Builds the code for the link at out+8 (a1 is the output record): 0x08B17A98 on the link's owner gives the aux value;
 // link+0x7C == 1 builds a mode from link+0x94 and calls 0x08B33C0C(aux, mode, 0x1A4); 0 fills link+0xA8 from the virtual
 // +0xAC of self (a0) and gives 0x08B33C0C(aux, 1, 0) or -1. Then 0x08B17AA8 runs, and a non-negative code goes to
@@ -240,7 +205,6 @@ GT_DECOMP(0x08B11F30u, gt::game::st_08B11A98::func_08B11F30, gt::ReturnKind::Wor
 GT_DECOMP(0x08B12268u, gt::game::st_08B11A98::func_08B12268, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1262Cu, gt::game::st_08B11A98::func_08B1262C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B12CA8u, gt::game::st_08B11A98::func_08B12CA8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B14724u, gt::game::st_08B11A98::func_08B14724, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15090u, gt::game::st_08B11A98::func_08B15090, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15268u, gt::game::st_08B11A98::func_08B15268, gt::ReturnKind::Word);
 GT_DECOMP(0x08B15988u, gt::game::st_08B11A98::func_08B15988, gt::ReturnKind::Word);

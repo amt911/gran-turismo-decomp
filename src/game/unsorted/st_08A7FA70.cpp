@@ -112,7 +112,6 @@ void func_08A812D4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A86BDCu, {node, name});
     put(rt, node, 0x08CD4658u);
     put(rt, node + 0x14u, 0x08A80F14u);
-    give(ctx, 0x08A80F14u);
     const u32 wrapper = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
     call(rt, ctx, 0x08A86FA8u, {wrapper, node});
     put(rt, holder, wrapper);

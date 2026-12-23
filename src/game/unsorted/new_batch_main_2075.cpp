@@ -41,16 +41,6 @@ u32 call_float(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
     ctx.gpr[5] = result.a1;
     return result.v0;
 }
-// `lw v0, slot(v1); jalr v0`: the callee starts with v0 = its own address.
-u32 call_target(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    ctx.gpr[2] = target;
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    ctx.gpr[5] = result.a1;
-    return result.v0;
-}
 
 // Callee-saved registers a body keeps values in (bit n = s_n), put back on scope exit.
 struct SavedRegisters {
@@ -227,19 +217,6 @@ void func_08B1CF70(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x2Cu, first);
     put(rt, self + 0x30u, second);
     put(rt, self + 0x34u, 0u);
-}
-
-// The object a slot holds (at +offset+4, companion value at +offset) is released through the first virtual of its
-// vtable, called with the object and the companion word; both words are then cleared.
-void release_member(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset) {
-    const u32 object = word(rt, self + offset + 4u);
-    ctx.gpr[3] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[3] = vtable;
-    call_target(rt, ctx, word(rt, vtable), {object, word(rt, self + offset)});
-    put(rt, self + offset + 4u, 0u);
-    put(rt, self + offset, 0u);
 }
 
 // 0x08A1C49C (a0 = this): vtable 0x08CD0B38, the member at +0x14 released (object at +0x18), then 0x08A780B0(this).

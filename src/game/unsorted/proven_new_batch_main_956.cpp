@@ -25,34 +25,11 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
-// The same, keeping v1 (a caller that passes the callee's v1 on reads it after the jal).
-GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// A guest call with float arguments ($f12-$f15 in order) as well.
-GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
 // A `lw v0, slot(vtable); jalr v0` call: keeps v1 and f0 as well (a caller reads the callee's v1 or f0).
 GuestResult call_indirect_result(Runtime &rt, AllegrexContext &ctx, u32 target,
                                  std::initializer_list<u32> arguments = {}) {
     return call_indirect(rt, ctx, target, arguments, {});
 }
-
-// `sra` (arithmetic) as the asm spells it; >> on an unsigned local would be a logical shift.
-u32 sra(u32 value, unsigned bits) { return static_cast<u32>(static_cast<s32>(value) >> bits); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
 // The callee-saved registers s0-s7: the original saves and restores the ones it uses, so the body keeps them here and a nested
 // callee that reads one it never wrote sees the caller's value.
@@ -76,15 +53,6 @@ struct IndexedLookup {
     u32 table;   // the table/base word
     u32 target;  // the function to call
 };
-IndexedLookup lookup_at(Runtime &rt, u32 self, u32 base, u32 size_offset, u32 table_offset) {
-    const u32 size = word(rt, self + size_offset);
-    const u32 table = word(rt, self + table_offset);
-    const u32 at = base + sra(size, 1);
-    const u32 target = (size & 1u) != 0u ? word(rt, word(rt, at) + table) : table;
-    return {at, size, table, target};
-}
-IndexedLookup first_lookup(Runtime &rt, u32 self, u32 base) { return lookup_at(rt, self, base, 0x18u, 0x14u); }
-IndexedLookup second_lookup(Runtime &rt, u32 self, u32 base) { return lookup_at(rt, self, base, 0x20u, 0x1Cu); }
 
 // The block behind a filled string temporary: 0x08B60804 asks whether it is shared, 0x08B8542C frees it, and the shared empty
 // block at 0x08D74FD0 is never freed. v0 = the answer (the block address on the shared path, as the asm leaves it).
@@ -219,10 +187,49 @@ void func_08855B74(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C26328 (a0 = lookup object, a2 = pointer to the source object, t0 = two-word argument): fills two stack temporaries
 // from t0's two words (0x08A76ABC), calls the second indexed target with them, then releases both temporaries (sp first).
 
+// 0x0884DEA0 (a0 = the output string, a2 = count, a3 = pointer to the source object): a lookup (0x0884D660) and its
+// conversion (0x0884D3D8); a positive count stores the source object's virtual +0x3C at +0x88 of the looked-up object, a
+// non-positive one formats the stored value into the output. v0 = the stored value or the temporary's release.
+void func_0884DEA0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    const u32 count = ctx.gpr[6];
+    const u32 source = ctx.gpr[7];
+    SavedCalleeSaved saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const u32 local = frame.at(4u);
+    ctx.gpr[18] = local;
+    ctx.gpr[20] = out;
+    ctx.gpr[19] = source;
+    ctx.gpr[17] = count;
+    call(rt, ctx, 0x0884D660u, {local});
+    const u32 holder = word(rt, local);
+    ctx.gpr[16] = holder;
+    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D198u});
+    const u32 converted = call(rt, ctx, 0x0884D3D8u, {holder});
+    ctx.gpr[16] = converted;
+    call(rt, ctx, 0x08A5B9ECu, {local});
+    if (static_cast<s32>(count) > 0) {
+        const u32 target = call(rt, ctx, 0x08896FB0u, {converted});
+        ctx.gpr[17] = target;
+        const u32 object = word(rt, source);
+        ctx.gpr[16] = object;
+        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
+        const u32 value = call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object}).v0;
+        put(rt, target + 0x88u, value);
+        ctx.gpr[2] = value;
+        return;
+    }
+    const u32 target = call(rt, ctx, 0x08896FB0u, {converted});
+    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), word(rt, target + 0x88u)});
+    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
+    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
+}
+
 } // namespace
 } // namespace new_batch_main_956
 } // namespace gt::game
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956::name, gt::ReturnKind::kind)
 
+NEW956(0x0884DEA0u, func_0884DEA0, Word);
 NEW956(0x08855B74u, func_08855B74, Word);

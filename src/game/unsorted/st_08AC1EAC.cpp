@@ -186,7 +186,6 @@ void func_08AC683C(Runtime &rt, AllegrexContext &ctx) {
     u32 object = 0u;
     call(rt, ctx, guest::heap_lock, {mutex});
     const u32 available = word(rt, pool + 0x18u);
-    give(ctx, available);
     if (available != 0u) {
         object = call(rt, ctx, 0x08B2B7D8u, {pool, 0u});
         if (object != 0u) call(rt, ctx, 0x08AC6658u, {object});

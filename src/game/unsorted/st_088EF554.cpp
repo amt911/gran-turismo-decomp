@@ -201,7 +201,6 @@ void func_088F1BB8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     GuestFrame frame(ctx, 0x10u);
     put(rt, object, 0x08CC3B30u);
-    give(ctx, 0x08CC3B30u);
     call(rt, ctx, 0x08B28DCCu, {object + 4u});
     put(rt, object + 0x2Cu, 0u);
     for (u32 i = 0u; i < 2u; ++i) {
@@ -210,7 +209,6 @@ void func_088F1BB8(Runtime &rt, AllegrexContext &ctx) {
         put(rt, slot + 0x404u, 0u);
     }
     put(rt, object + 0x840u, 0x12345678u);
-    give(ctx, 0x12345678u);
     call(rt, ctx, 0x088F5AFCu, {object + 0x844u});
     put(rt, object + 0x9C8u, 0xFFFFFFFFu);
     put8(rt, object + 0x9CCu, 0u);

@@ -213,7 +213,6 @@ void func_089445D8(Runtime &rt, AllegrexContext &ctx) {
         }
         if ((u8_at(rt, record + 0xBu) & mask) == 0u) {
             if (kind == 3u) {
-                give(ctx, 2u);
                 answer = call(rt, ctx, 0x08944588u, {self, kind, self, record}) != 0u ? 1u : 0u;
             } else if (kind == 2u) {
                 answer = s8_at(rt, record + 0x541u) != 0 ? 1u : 0u;

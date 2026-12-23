@@ -49,47 +49,6 @@ void func_08B3DFD0(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, vtable);
 }
 
-// Fills the record at a0: a1 kind (half), a2 name (may be null), a3 data to copy (null: zeroed), t0 data size, t1 word,
-// t2 / t3 bytes; on the stack a half, a byte, a signed half and the heap the two data blocks come from.
-void func_08B3E45C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 kind = argument(ctx, 1);
-    const u32 name = argument(ctx, 2);
-    const u32 data = argument(ctx, 3);
-    const u32 size = argument(ctx, 4);
-    const u32 field_10 = argument(ctx, 5);
-    const u32 field_14 = argument(ctx, 6) & 0xFFu;
-    const u32 field_15 = argument(ctx, 7) & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 field_28 = static_cast<u32>(s16_at(rt, frame.at(0x48u)));
-    const u32 heap = word(rt, frame.at(0x4Cu));
-    const u32 field_8 = u8_at(rt, frame.at(0x44u));
-    const u32 field_16 = u16_at(rt, frame.at(0x40u));
-    call(rt, ctx, 0x08B3E280u, {object});
-    put16(rt, object, kind);
-    put8(rt, object + 8u, field_8);
-    put(rt, object + 0xCu, size);
-    const u32 block = call(rt, ctx, 0x08B2CB18u, {heap, size, 0x10u});
-    put(rt, object + 4u, block);
-    if (data != 0u) {
-        call(rt, ctx, guest::memcpy, {block, data, word(rt, object + 0xCu)});
-    } else {
-        call(rt, ctx, guest::memset, {block, 0u, word(rt, object + 0xCu)});
-    }
-    put(rt, object + 0x10u, field_10);
-    const u32 second_size = word(rt, object + 0xCu);
-    put8(rt, object + 0x14u, field_14);
-    put16(rt, object + 0x16u, field_16);
-    put8(rt, object + 0x15u, field_15);
-    put16(rt, object + 0x28u, field_28);
-    const u32 second_block = call(rt, ctx, 0x08B2CB18u, {heap, second_size, 0x10u});
-    const u32 length = word(rt, object + 0xCu);
-    put(rt, object + 0x58u, second_block);
-    call(rt, ctx, guest::memset, {second_block, 0u, length});
-    if (name != 0u) call(rt, ctx, 0x08B7C830u, {object + 0x34u, name, 0x20u});
-    put(rt, object + 0x5Cu, heap);
-}
-
 // Copies from a1 into the object's buffer (+4, size at +0xC), then keeps a2 and a3 at +0x18 and +0x1C.
 void func_08B3E670(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -270,7 +229,6 @@ void func_08B40A74(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08B3A5E8u, gt::game::st_08B3A5E8::func_08B3A5E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3A6ACu, gt::game::st_08B3A5E8::func_08B3A6AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3DFD0u, gt::game::st_08B3A5E8::func_08B3DFD0, gt::ReturnKind::Word);
-GT_DECOMP(0x08B3E45Cu, gt::game::st_08B3A5E8::func_08B3E45C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3E670u, gt::game::st_08B3A5E8::func_08B3E670, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3EAE4u, gt::game::st_08B3A5E8::func_08B3EAE4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B3F7CCu, gt::game::st_08B3A5E8::func_08B3F7CC, gt::ReturnKind::Word);

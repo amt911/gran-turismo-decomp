@@ -54,31 +54,9 @@ u32 bswap32(u32 v) {
     return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24);
 }
 
-// `trunc.w.s`: float to a signed word, truncating; out of range and NaN saturate as the FPU does.
-s32 trunc_word(float x) {
-    if (std::isnan(x) || x >= 2147483648.0f) return 0x7FFFFFFF;
-    if (x < -2147483648.0f) return static_cast<s32>(0x80000000u);
-    return static_cast<s32>(x);
-}
-
 // The 60-byte result block the copy helpers below move into the caller's output (15 words, in order).
 void copy_out(Runtime &rt, u32 dst, u32 src) {
     for (u32 i = 0; i < 60u; i += 4u) put(rt, dst + i, word(rt, src + i));
-}
-
-// 120 bytes: two calls-through of the same pattern (0x08B28ACC / 0x08B28B44): the first call, the vtable word, the
-// flag word cleared, then the tail call with the same arguments.
-void construct_then_tail(Runtime &rt, AllegrexContext &ctx, u32 init_call, u32 tail) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    call(rt, ctx, init_call, {self, a1, a2, a3});
-    put(rt, self, 0x08CD9678u);
-    put(rt, self + 0xA4u, 0u);
-    tail_call(ctx, tail, {self, a1, a2, a3, t0});
 }
 
 // The copy-with-temp family: a temp block of four words (the source pair at one of two offsets, zero at the other), the
@@ -95,22 +73,6 @@ void temp_pair(Runtime &rt, u32 sp, u32 src, bool pair_first) {
         put(rt, sp + 8u, word(rt, src));
         put(rt, sp + 0xCu, word(rt, src + 4u));
     }
-}
-
-// The rebase-then-copy shape of 0x08BB1B9C / 0x08BB1C2C: the first call gets the length, the second the copy, the pointer
-// field at +4 is moved back by the rounded difference.
-void rebase_then_copy(Runtime &rt, AllegrexContext &ctx, u32 copy_target) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 s2 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 s0 = (a2 - s2) & ~3u;
-    const u32 s1 = word(rt, self + 4u) - a2;
-    call(rt, ctx, 0x08B79BACu, {s2, a2, s1, ctx.gpr[7]});
-    const u32 field = word(rt, self + 4u);
-    call(rt, ctx, copy_target, {s1 + s2, field, ctx.gpr[29], ctx.gpr[7]});
-    put(rt, self + 4u, word(rt, self + 4u) - s0);
-    ctx.gpr[2] = s2;
 }
 
 }  // namespace

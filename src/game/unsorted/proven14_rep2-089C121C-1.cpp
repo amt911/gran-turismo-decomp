@@ -18,12 +18,6 @@ using psprecomp::Runtime;
 using u32 = std::uint32_t;
 using s32 = std::int32_t;
 
-// A guest call; afterwards v0 holds its result, as after the original's `jal`.
-u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
-    ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
-    return ctx.gpr[2];
-}
-
 // The same, keeping v1 (a caller that passes the callee's v1 on reads it after the jal), f0 and a1.
 GuestResult call_result(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments = {}) {
     const GuestResult result = call_guest(rt, ctx, target, arguments, {});
@@ -44,48 +38,9 @@ GuestResult call_indirect_result(Runtime &rt, AllegrexContext &ctx, u32 target,
     return result;
 }
 
-// The same with float arguments ($f12-$f15 in order).
-GuestResult call_floats(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
-                        std::initializer_list<float> floats) {
-    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-    return result;
-}
-
-// `sra` (arithmetic) as the asm spells it; >> on an unsigned local would be a logical shift.
-u32 sra(u32 value, unsigned bits) { return static_cast<u32>(static_cast<s32>(value) >> bits); }
-void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-
 // 0x08A22090 (a0, a1, a2 = a count, a3 = pointer to two objects): a temporary at sp comes from 0x08A22050 and is
 // destroyed; with a count of 2 or more the two objects' virtuals +0x54 (a float) and +0x30 run and 0x08AB87C0 gets the
 // temporary's +0x14 with them.
-
-// The shared body of 0x08A5E338 / 0x08A5E40C / 0x08A835B0 / 0x08A83684 / 0x08A8B410 (a0 = object, a1 = output, a3 =
-// pointer to the list object): the list object's virtual at `virtual_offset` runs twice (a2 = the second call's v0 and a3
-// its v1 go on), the middle call combines the object's +0x18/+0x1C with it, `last` builds the result at sp from the
-// middle call's v0/v1, the result is assigned to a1 when a1 is not sp and destroyed.
-void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_string, u32 virtual_offset, u32 middle,
-                             u32 last) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    u32 object = word(rt, source);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_string});
-    call_indirect_result(rt, ctx, word(rt, word(rt, object) + virtual_offset), {object});
-    object = word(rt, source);
-    const u32 first = word(rt, self + 0x18u);
-    const u32 second = word(rt, self + 0x1Cu);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {assert_string});
-    const GuestResult inner = call_indirect_result(rt, ctx, word(rt, word(rt, object) + virtual_offset), {object});
-    const GuestResult middle_result = call_result(rt, ctx, middle, {first, second, inner.v0, inner.v1});
-    // The final call's a1 is the middle callee's leftover: the asm never sets it again before the `jal`.
-    call_result(rt, ctx, last, {frame.at(0u), middle_result.a1, middle_result.v0, middle_result.v1});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 
 // 0x08A78A4C (a0 = object, a1 = pointer to a source): the source's virtual +0x10 goes through 0x08B85EB8 at sp+4,
@@ -160,27 +115,53 @@ void build_from_two_virtuals(Runtime &rt, AllegrexContext &ctx, u32 assert_strin
 // broken by an unsigned value compare) keeps being smaller than the count, it is copied down into the hole; the last
 // element then fills the hole when the walk ended on the last index. The work goes on in 0x08BDB598.
 
-// The shared body of 0x08BECB24 (frame 0x30) / 0x08C10B60 (frame 0x40): a0 = object, a2 = pointer to the base word,
-// t0 = the source. 0x08AA2A30 runs on t0, `make` fills sp from t0+4, and the object's two size/pointer pairs at
-// +0x14/+0x18 and +0x1C/+0x20 pick the two virtual calls (an odd size selects a word from a table of function-ish
-// entries); the second call gets the first call's v0 and the temporary at sp.
-void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u32 make) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[8];
-    GuestFrame frame(ctx, frame_bytes);
-    call(rt, ctx, 0x08AA2A30u, {argument});
-    const u32 made = call(rt, ctx, make, {frame.at(0u), argument + 4u});
-    const u32 base = word(rt, ctx.gpr[6]);
-    const u32 size1 = word(rt, self + 0x18u);
-    const u32 inner1 = word(rt, self + 0x14u);
-    const u32 at1 = base + sra(size1, 1);
-    const u32 target1 = (size1 & 1u) != 0u ? word(rt, word(rt, at1) + inner1) : inner1;
-    const u32 first = call(rt, ctx, target1, {at1, size1});
-    const u32 size2 = word(rt, self + 0x20u);
-    const u32 inner2 = word(rt, self + 0x1Cu);
-    const u32 at2 = first + sra(size2, 1);
-    const u32 target2 = (size2 & 1u) != 0u ? word(rt, word(rt, at2) + inner2) : inner2;
-    call_indirect_result(rt, ctx, target2, {at2, made, frame.at(0u)});
+// 0x089C121C (a3 = pointer to a source): a temporary at sp+8 comes from 0x089BEE4C, the source's virtual +0xC fills
+// sp+4, 0x08B855E0 turns it into the target, the head at sp+4 drops its count and the temporary at sp+8 is destroyed.
+void func_089C121C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 saved_s1 = ctx.gpr[17];
+    const u32 saved_s2 = ctx.gpr[18];
+    const u32 saved_s3 = ctx.gpr[19];
+    {
+        GuestFrame frame(ctx, 0x30u);
+        const u32 source = ctx.gpr[7];
+        rt.memory().store32(frame.at(0x1Cu), saved_s3);
+        rt.memory().store32(frame.at(0x18u), saved_s2);
+        rt.memory().store32(frame.at(0x14u), saved_s1);
+        rt.memory().store32(frame.at(0x10u), saved_s0);
+        rt.memory().store32(frame.at(0x20u), ctx.gpr[31]);
+        ctx.gpr[19] = frame.at(8u);
+        ctx.gpr[18] = frame.at(4u);
+        ctx.gpr[16] = source;
+        ctx.gpr[5] = call_result(rt, ctx, 0x089BEE4Cu, {frame.at(8u)}).a1;
+        const u32 first = word(rt, frame.at(8u));
+        ctx.gpr[17] = first;
+        if (first == 0u) ctx.gpr[5] = call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u}).a1;
+        const u32 object = word(rt, source);
+        ctx.gpr[16] = object;
+        if (object == 0u) ctx.gpr[5] = call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA5E6Cu}).a1;
+        const u32 table = word(rt, object);
+        ctx.gpr[3] = table;
+        ctx.gpr[5] = call_indirect_result(rt, ctx, word(rt, table + 0xCu), {frame.at(4u), object}).a1;
+        ctx.gpr[5] = call_result(rt, ctx, 0x08B855E0u, {first + 0x230u, frame.at(4u)}).a1;
+        const u32 temporary = word(rt, frame.at(4u));
+        const u32 head = temporary - 0xCu;
+        ctx.gpr[3] = temporary;
+        ctx.gpr[2] = 0x08D74FD0u;
+        ctx.gpr[16] = head;
+        ctx.gpr[5] = 0xFFFFFFFFu;
+        if (head != 0x08D74FD0u) {
+            const GuestResult dropped = call_result(rt, ctx, 0x08B60804u, {temporary - 4u, 0xFFFFFFFFu});
+            ctx.gpr[5] = frame.at(0u);  // the `bgtz` delay slot
+            if (static_cast<s32>(dropped.v0) <= 0)
+                ctx.gpr[5] = call_result(rt, ctx, 0x08B8542Cu, {head, frame.at(0u)}).a1;
+        }
+        ctx.gpr[5] = call_result(rt, ctx, 0x08A5B9ECu, {frame.at(8u)}).a1;
+    }
+    ctx.gpr[16] = saved_s0;
+    ctx.gpr[17] = saved_s1;
+    ctx.gpr[18] = saved_s2;
+    ctx.gpr[19] = saved_s3;
 }
 
 
@@ -189,3 +170,4 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p14::name, gt::ReturnKind::kind)
+NEW539(0x089C121Cu, func_089C121C, Word);

@@ -82,9 +82,6 @@ struct Env {
     void release_slot(u32 address) { call(0x08A5B9ECu, {address}); }
 };
 
-// The 760-byte car record offset the compiler built from shifts: ((i << 7) - (i << 5) - i) << 3.
-constexpr u32 record_offset(u32 i) { return (((i << 7) - (i << 5)) - i) << 3; }
-
 constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
 
 // 0x088B0C18 (a0 = state object): drives the object's list cursor. In state 0 or 0xDF it asks the list object at +0x38 (vtable

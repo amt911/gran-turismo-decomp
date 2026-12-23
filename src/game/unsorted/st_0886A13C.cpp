@@ -218,7 +218,6 @@ void func_0886B9AC(Runtime &rt, AllegrexContext &ctx) {
         if (block != 0u) {
             const u32 slot = index * 4u + word(rt, owner + 4u);
             put(rt, slot + 0x48u, block);
-            give(ctx, slot);
             const u32 resource = call(rt, ctx, 0x088723E8u, {block});
             call(rt, ctx, 0x0886AFC8u, {owner, index, block + 0xCu, resource});
             give(ctx, 1u);

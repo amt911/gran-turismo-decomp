@@ -93,23 +93,6 @@ void func_089A361C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {holder});
 }
 
-// Object holder (argument 0): replaces it with a new Adhoc integer holding bit 9 of the word at +0x138 of the object that 0x089A354C
-// fetches.
-void func_089A3FEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 value = frame.at(0u);
-    const u32 source = frame.at(4u);
-    call(rt, ctx, 0x089A354Cu, {source});
-    const u32 object = word(rt, source);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA4D28u});
-    const u32 flag = bit_field(word(rt, object + 0x138u), 9u, 1u);
-    call(rt, ctx, guest::new_integer_object, {value, flag});
-    if (self != value) call(rt, ctx, guest::holder_reset, {self, word(rt, value)});
-    call(rt, ctx, guest::holder_destroy, {value});
-    call(rt, ctx, guest::holder_destroy, {source});
-}
-
 // Object (argument 0), result holder (argument 1), key (argument 2): looks the key up in the map at +0x154. When the entry holds a live
 // value, stores what 0x089FE2E0 makes of it in the holder and answers 1, else 0.
 void func_089A41A8(Runtime &rt, AllegrexContext &ctx) {
@@ -293,7 +276,6 @@ void func_089AC020(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x089A1F58u, gt::game::st_089A1F58::func_089A1F58, gt::ReturnKind::Word);
 GT_DECOMP(0x089A32C4u, gt::game::st_089A1F58::func_089A32C4, gt::ReturnKind::Word);
 GT_DECOMP(0x089A361Cu, gt::game::st_089A1F58::func_089A361C, gt::ReturnKind::Word);
-GT_DECOMP(0x089A3FECu, gt::game::st_089A1F58::func_089A3FEC, gt::ReturnKind::Word);
 GT_DECOMP(0x089A41A8u, gt::game::st_089A1F58::func_089A41A8, gt::ReturnKind::Word);
 GT_DECOMP(0x089A4250u, gt::game::st_089A1F58::func_089A4250, gt::ReturnKind::Word);
 GT_DECOMP(0x089A5314u, gt::game::st_089A1F58::func_089A5314, gt::ReturnKind::Word);

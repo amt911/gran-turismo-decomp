@@ -281,7 +281,6 @@ void func_08907D6C(Runtime &rt, AllegrexContext &ctx) {
         give(ctx, 0xFFFFFFFFu);
         return;
     }
-    give(ctx, 0xFFFFFFFFu);
     const s32 count = signed_of(call(rt, ctx, 0x08907D5Cu, {self, context}));
     if (count <= 0) {
         give(ctx, 0xFFFFFFFFu);

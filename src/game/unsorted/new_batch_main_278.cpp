@@ -52,17 +52,7 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments).v0;
 }
-// A virtual call `object->slot(...)`: `lw v1, 0(object); lw v0, slot(v1); jalr v0`, both registers set like the original.
-inline u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    ctx.gpr[3] = word(rt, object);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + slot);
-    return call_set(rt, ctx, ctx.gpr[2], arguments);
-}
 inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
-inline u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value))); }
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 
 // s0-s7 and $fp are callee-saved: the body sets them like the original and the caller's values come back.
@@ -83,40 +73,6 @@ private:
     AllegrexContext &ctx_;
     u32 saved_[9];
 };
-
-// The `ll/sc` increment of a reference count (single-threaded here): v1 = the address, v0 = 1 (the successful `sc`).
-inline void count_up(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[2] = 1u;
-}
-// The `ll/sc` decrement: leaves a0 = the old value, v1 = the address and v0 = 1 (the successful `sc`); true when the old
-// value was 1 (the count reached zero).
-inline bool count_down(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    put(rt, address, old - 1u);
-    return old == 1u;
-}
-// Releases one use of a shared object: its use count (+4) goes down; when that was the last use the virtual slot 8 runs,
-// then the weak count (+8) goes down and when that was the last one slot 0xC runs (a0 = the object for both).
-inline void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (!count_down(rt, ctx, object + 4u)) return;
-    call_virtual_at(rt, ctx, object, 8u, {object});
-    if (count_down(rt, ctx, object + 8u)) call_virtual_at(rt, ctx, object, 0xCu, {object});
-}
-// Releases a libstdc++ copy-on-write string rep at `text` (its rep is 0xC before the data, the count at -4): nothing for
-// the empty rep 0x08D75298, else func_08B60804(&count, -1) and, when the old count was not positive, func_08B93554(rep,
-// frame). v0 = the empty rep / the count step / the free call's result.
-void release_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 frame_base) {
-    const u32 rep = text - 0xCu;
-    ctx.gpr[2] = 0x08D75298u;
-    if (rep == 0x08D75298u) return;
-    if (signed_of(call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call_set(rt, ctx, 0x08B93554u, {rep, frame_base});
-}
 
 // --- the graphics library's state block set up (no arguments) ----------------------------------------------------------
 // 0x08B5A344: a flag at 0x08D6E0F0 and the block at 0x08D6CE00 cleared with 0x08B36018, the fields 0x400/density/table of
@@ -331,10 +287,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     }
     return call_keep(rt, ctx, target, arguments).v0;
 }
-// The same for a callee whose v1 the original reads afterwards.
-GuestResult call_both(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
-    return call_keep(rt, ctx, target, arguments);
-}
 // A virtual call the way the compiler issues it: v1 = vtable (object[0]), v0 = the slot's function, then `jalr v0`.
 GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
     const u32 table = word(rt, object);
@@ -347,16 +299,8 @@ GuestResult call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offs
     }
     return call_keep(rt, ctx, function, arguments);
 }
-u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-u32 half_u(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-s32 signed_byte(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-u32 sext8(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<s8>(value))); }
 u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<s16>(value))); }
-// The high half a relocated `lui` leaves in its register (a `lw` through it is the [LO] the disassembly prints): the
-// value a callee that never writes v0 hands back when the original calls through another register.
-u32 address_high(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 
 // s0-s7 and fp are callee-saved: the body sets them where the original sets them and the caller's values come back.
 class SavedRegisters {
@@ -822,20 +766,7 @@ GuestResult call_setf_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::i
     return result;
 }
 
-s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
-
-// The compiler's word-at-a-time struct copy (4 bytes each, `bytes` a multiple of 4).
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
-    for (u32 offset = 0; offset < bytes; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
-}
-// MIPS `ins rd, rs, pos, size`: `size` bits of `value` replace the field at `pos` of `target`.
-u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
-    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
-    return (target & ~mask) | ((value << pos) & mask);
-}
 
 // s0-s7 and fp are callee-saved: the body sets them where the original sets them (a callee may read them) and the
 // caller's values come back at the end.
@@ -1173,24 +1104,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 constexpr u32 kTerminateCalled = 0x08D72BA8u;  // one byte: the recursion guard of the terminate handler
 
-// The per-thread stdio block (0x08B796C4 reads $k0); its word at +0xC is the stream the handler writes to.
-u32 stderr_stream(Runtime &rt, AllegrexContext &ctx) {
-    const u32 block = call(rt, ctx, 0x08B796C4u);
-    return word(rt, block + 0xCu);
-}
-
-// fwrite(text, 1, count, stream) = 0x08B79618, the stream fetched first as the asm does (a3 is set before a0-a2).
-void write_text(Runtime &rt, AllegrexContext &ctx, u32 text, u32 count) {
-    const u32 stream = stderr_stream(rt, ctx);
-    call(rt, ctx, 0x08B79618u, {text, 1u, count, stream});
-}
-
-// fputs(text, stream) = 0x08B78808.
-void write_string(Runtime &rt, AllegrexContext &ctx, u32 text) {
-    const u32 stream = stderr_stream(rt, ctx);
-    call(rt, ctx, 0x08B78808u, {text, stream});
-}
-
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B7527C — run the state pass until it or the callback answers.
@@ -1198,37 +1111,6 @@ void write_string(Runtime &rt, AllegrexContext &ctx, u32 text) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08911B80 — format two names from a source object and install two counted holders.
-
-// The ll/sc reference decrement of the counted holder: a0 = the old value, v1 = the address, v0 = 1 (the `sc` answer).
-u32 atomic_decrement(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    ctx.gpr[3] = address;
-    ctx.gpr[4] = old;
-    ctx.gpr[2] = 1u;
-    return old;
-}
-
-// The shared holder's release: the strong count at +4, then the weak count at +8; the last of either runs the
-// holder's virtual destructor (slots 8 and 0xC of the vtable at +0, re-read before each call as the asm does).
-void release_holder(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    if (holder == 0u) return;
-    if (atomic_decrement(rt, ctx, holder + 4u) != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 8u), {holder});
-    if (atomic_decrement(rt, ctx, holder + 8u) != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder});
-}
-
-// The string formatter 0x08B3767C (out, size, format, a3, t0, t1); the argument registers are set in address order.
-void format_text(Runtime &rt, AllegrexContext &ctx, u32 out, u32 format, u32 a3, u32 t0, u32 t1) {
-    ctx.gpr[6] = format;
-    ctx.gpr[4] = out;
-    ctx.gpr[5] = 0x20u;
-    ctx.gpr[7] = a3;
-    ctx.gpr[8] = t0;
-    ctx.gpr[9] = t1;
-    call(rt, ctx, 0x08B3767Cu, {out, 0x20u, format, a3, t0, t1});
-}
 
 constexpr u32 kFormatSuffix = 0x08C8A5F8u;    // the fifth/sixth argument of both format calls
 constexpr u32 kKindNames = 0x08CDD8E4u;       // word table indexed by the source's type answer (its low two bits are kept)
@@ -1424,12 +1306,6 @@ u32 call_through(Runtime &rt, AllegrexContext &ctx, u32 v0_before, u32 target, s
 }
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 s32 signed_half(Runtime &rt, u32 a) { return static_cast<std::int16_t>(rt.memory().load16(a)); }
-void put16(Runtime &rt, u32 a, u32 v) { rt.memory().store16(a, static_cast<std::uint16_t>(v)); }
-s32 sar(s32 value, unsigned bits) { return static_cast<s32>(value >> bits); }
-// `mult` + `mflo`: the low 32 bits of the signed product (the vector code's count from a byte distance).
-u32 mult_low(s32 a, s32 b) { return static_cast<u32>(static_cast<std::int64_t>(a) * static_cast<std::int64_t>(b)); }
-// `min rd, rs, rt`: the signed minimum.
-s32 signed_min(s32 a, s32 b) { return a < b ? a : b; }
 
 // The release of a string cell `data` (data - 0xC is the cell, the shared empty one being 0x08D74FD0): the count at
 // data - 4 goes down through 08B60804 and, when it reaches 0, 08B8542C frees the cell with `flag`'s address as the
@@ -1648,15 +1524,6 @@ void func_08C1CA2C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08BDF848 ---
-// a0 = destination vector (begin/end/capacity at +0/+4/+8, 0x1C-byte elements), a1 = source: copy-assigns the source
-// onto the destination, allocating a fresh buffer when the destination's capacity is shorter than the source and
-// copy-assigning in place otherwise. A count is the compiler's `sra 2` and 0xB6DB6DB7 multiply's low word. v0 = a0.
-void copy_element(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    // The first word is stored before the calls (the asm's `jal` delay slot), then the two sub-objects are copied.
-    put(rt, destination, word(rt, source));
-    call(rt, ctx, 0x08BDDFDCu, {destination + 4u, source + 4u});
-    call(rt, ctx, 0x08BDEC3Cu, {destination + 0x10u, source + 0x10u});
-}
 
 // --- 0x08A3C930 ---
 // a0 and a1 are unused, a2 = 1, 2 or 3 (which of a3's three objects take part), a3 = three object pointers: builds a
@@ -1666,100 +1533,6 @@ void copy_element(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source
 // sp+8) are released and the temporary destroyed. v0 is never written by the body.
 
 // --- 0x08ACFAF0, 0x08ACFCF8 ---
-// a0 = an object: its destructor body. Stores the vtable 0x08CD6B38, destroys the two runs of 0xD4-byte elements
-// (from +0x378 down to +0x2A4 and from +0x1D0 down to +0xFC) through their vtable's first slot, calls 08B28DC4 on
-// +0xB8 and the two 0x18-byte containers at +0xAC and +0x94 (each steps its +4 element pointer back, releasing the
-// reference-counted element it names, then frees the lists behind its -8 node's +0x80 and +0x84), and tail-calls
-// 0x08ABCF2C with a0 = the object.
-void release_element(Runtime &rt, AllegrexContext &ctx, u32 element) {
-    const u32 first = word(rt, element + 4u);
-    put(rt, element + 4u, first - 1u);
-    if (first != 1u) return;
-    const u32 target = word(rt, word(rt, element) + 8u);
-    call_through(rt, ctx, target, target, {element});
-    const u32 second = word(rt, element + 8u);
-    put(rt, element + 8u, second - 1u);
-    if (second == 1u) {
-        const u32 last = word(rt, word(rt, element) + 0xCu);
-        call_through(rt, ctx, last, last, {element});
-    }
-}
-void destroy_container(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 end = word(rt, address - 4u);
-    for (;;) {
-        if (word(rt, address + 4u) == end) break;
-        const u32 current = word(rt, address + 4u);
-        if (current == word(rt, address)) {
-            const u32 block = word(rt, current + 0x80u);
-            put(rt, address + 4u, block + 0x78u);
-            put(rt, address, block);
-        } else {
-            put(rt, address + 4u, current - 8u);
-        }
-        const u32 element = word(rt, word(rt, address + 4u) + 4u);
-        if (element != 0u) release_element(rt, ctx, element);
-    }
-    const u32 node = word(rt, address - 8u);
-    put(rt, address + 8u, 0u);
-    if (node == 0u) return;
-    u32 link = word(rt, node + 0x80u);
-    while (link != 0u) {
-        const u32 next = word(rt, link + 0x80u);
-        call(rt, ctx, 0x08B35254u, {link});
-        link = next;
-    }
-    u32 entry = node;
-    while (entry != 0u) {
-        const u32 next = word(rt, entry + 0x84u);
-        call(rt, ctx, 0x08B35254u, {entry});
-        entry = next;
-    }
-}
-void destroy_object(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, self, 0x08CD6B38u);
-        call(rt, ctx, 0x08B1BFACu, {self + 0x5F8u});
-        call(rt, ctx, 0x08B1BFACu, {self + 0x528u});
-        call(rt, ctx, 0x08AFB0F8u, {self + 0x44Cu});
-        // The two runs of 0xD4-byte elements, each destroyed from the top down.
-        const u32 stop = self + 0x2A4u;
-        if (stop != 0u && stop != self + 0x44Cu) {
-            u32 element = self + 0x44Cu - 0xD4u;
-            for (;;) {
-                const u32 target = word(rt, word(rt, element));
-                call_through(rt, ctx, target, target, {element});
-                if (element == stop) break;
-                element -= 0xD4u;
-            }
-        }
-        const u32 start = self + 0xFCu;
-        if (start != 0u && start + 0x1A8u != start) {
-            u32 element = start + 0x1A8u - 0xD4u;
-            for (;;) {
-                const u32 target = word(rt, word(rt, element));
-                call_through(rt, ctx, target, target, {element});
-                if (element == start) break;
-                element -= 0xD4u;
-            }
-        }
-        call(rt, ctx, 0x08B28DC4u, {self + 0xB8u});
-        // The two 0x18-byte containers, self + 0xAC and self + 0x94.
-        const u32 marker_end = self + 0x88u;
-        if (marker_end != 0u && marker_end != self + 0xB8u) {
-            u32 marker = self + 0xB8u;
-            u32 container = self + 0xACu;
-            for (;;) {
-                marker -= 0x18u;  // the asm steps it before looking at the container
-                destroy_container(rt, ctx, container);
-                if (marker == marker_end) break;
-                container -= 0x18u;
-            }
-        }
-    }
-    tail_call(ctx, 0x08ABCF2Cu, {self});
-}
 
 // --- 0x089CA474 ---
 // a0 = the output string cell, a1 = a name, a2 = 1 (a fixed text, 08B8A4C0 with 0x08CA668C and 8) or 2 (a string
@@ -1864,9 +1637,7 @@ GuestResult call_keepf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initi
     ctx.fpr[0] = result.f0;
     return result;
 }
-s32 signed_half(u32 value) { return static_cast<std::int16_t>(value); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // ---------------------------------------------------------------------------------------------------
 // 0x089F3D20 (a0 = object): stores the two vtables (at +0 and +0x38), destroys the eight temporaries at
@@ -2167,19 +1938,6 @@ void func_08B7B3C0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// A shared-count release (the std::__shared_count shape of this binary): the strong count at +4 goes
-// down by one and, when it was the last one, the block's vtable slot 8 runs; then the weak count at +8
-// the same way with slot 0xC. The asm does the decrement with ll/sc and retries; here nothing else can
-// run between the two instructions of a case, so the retry writes old - 1 once.
-void release_shared(Runtime &rt, AllegrexContext &ctx, u32 block) {
-    const u32 use_count = word(rt, block + 4u);
-    put(rt, block + 4u, use_count - 1u);
-    if (use_count != 1u) return;
-    call_indirect(rt, ctx, word(rt, word(rt, block) + 8u), {block});
-    const u32 weak_count = word(rt, block + 8u);
-    put(rt, block + 8u, weak_count - 1u);
-    if (weak_count == 1u) call_indirect(rt, ctx, word(rt, word(rt, block) + 0xCu), {block});
-}
 
 // 0x08ACF5DC (a0 = object): the object's destructor. The vtable 0x08CD6B38 goes in at +0, the parts at
 // +0x5F8 and +0x528 are torn down through 0x08B1BFAC and the one at +0x44C through 0x08AFB0F8; then the

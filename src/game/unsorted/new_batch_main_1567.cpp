@@ -90,19 +90,6 @@ void func_08C16084(Runtime &rt, AllegrexContext &ctx) { copy_blocks(rt, ctx); }
 
 // 0x08A58518: obj = this->+0x14 (an error call to 0x08A5BB7C when it is null); r = vtable[0x120](obj, ...); v0 = (r + 0xF) & ~0xF.
 
-// 0x08A5D888 / 0x08A82BD8 / 0x08A8A970: when this != src, 0x08A781D4(this, src) and copy src+0x18/+0x1C to this; v0 = this.
-void copy_pair(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    if (self != src) {
-        call(rt, ctx, 0x08A781D4u, {self, src});
-        put(rt, self + 0x18u, word(rt, src + 0x18u));
-        put(rt, self + 0x1Cu, word(rt, src + 0x1Cu));
-    }
-    ctx.gpr[2] = self;
-}
-
 // 0x08A66DB8: vtable = 0x08CD2E30; this+4 = 0x24 (byte store, then the masked word); 0x08A75D04(this+8); this+0x14 = 0.
 
 // 0x08A8522C: vtable = 0x08CBEA58; when this->+0x14 is set, its vtable slot 1 is called with it; tail call 0x08A780B0(this).

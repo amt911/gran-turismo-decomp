@@ -24,12 +24,6 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
-// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
-constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
-    return (value & ~(1u << position)) | ((source & 1u) << position);
-}
-// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
-constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 // `trunc.w.s` as the recompiled baseline does it: NaN and +inf give 0x7FFFFFFF, -inf 0x80000000, finite values
 // truncate toward zero and clamp to the int32 range.
@@ -41,33 +35,12 @@ std::uint32_t trunc_to_word(float value) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(t));
 }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
-// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
-std::int32_t trunc_w_s(float value) {
-    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
-    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
-    return static_cast<std::int32_t>(value);
-}
-// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
-// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
-void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
-    const auto a = static_cast<std::int32_t>(dividend);
-    const auto b = static_cast<std::int32_t>(divisor);
-    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
-    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
-    ctx.lo = static_cast<std::uint32_t>(a / b);
-    ctx.hi = static_cast<std::uint32_t>(a % b);
-}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
-}
-// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
-void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
-    GuestFrame frame(ctx, bytes);
-    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -124,25 +97,6 @@ private:
 
 u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
-
-// ll / sc decrement of the word at `address` (nothing else runs here, so the store always succeeds and v0 is 1 afterwards): true when it was 1.
-bool decrement_reaches_zero(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
-    ctx.gpr[2] = 1u;
-    return old == 1u;
-}
-
-// Drops one use of a shared holder (use count +4, weak count +8): the last use calls the virtual +8, the last weak count the virtual +0xC.
-void release_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 holder) {
-    if (!decrement_reaches_zero(rt, ctx, holder + 4u)) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 8u), {holder});
-    if (!decrement_reaches_zero(rt, ctx, holder + 8u)) return;
-    call_indirect(rt, ctx, word(rt, word(rt, holder) + 0xCu), {holder});
 }
 
 // A guest call with integer arguments (a0-a3, t0-t3) and float ones ($f12, $f13, ...), and a float result in $f0.
@@ -673,52 +627,6 @@ void func_08B80668(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call_set(rt, ctx, 0x08B823C4u, {lock_argument});
     ctx.gpr[2] = 0u;
-}
-// The lookup of 0x088DDA18: v0 = 1 / 3 / 2 for the early answers, 0 when the entry matches (see the caller).
-// Object state checks (0x088E4AA8, 0x088E4A30, 0x088DA0BC, 0x088D62FC, 0x088E6F94), then the index from 0x088DD984 picks an
-// entry of 208 bytes in the table at +0x644, and the three 16-bit values read by 0x088D5D54 are compared with its words.
-static u32 search_088DDA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFrame &frame, u32 self) {
-    if (load8(word(rt, self + 0x130u) + 0xFu) != 0u) return 0u;
-    ctx.gpr[4] = word(rt, self + 0x640u);
-    call_here(rt, ctx, 0x088E4AA8u);
-    if (ctx.gpr[2] == 0u) return 1u;
-    ctx.gpr[4] = word(rt, self + 0x640u);
-    call_here(rt, ctx, 0x088E4A30u);
-    if (ctx.gpr[2] != 0u) return 1u;
-    ctx.gpr[4] = self;
-    call_here(rt, ctx, 0x088DA0BCu);
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[4] = self + 4u;
-        call_here(rt, ctx, 0x088D62FCu);
-        if (ctx.gpr[2] == 0u) {
-            const u32 byte_12 = load8(word(rt, self + 0x130u) + 0x12u); // read before the call, as the asm does
-            ctx.gpr[4] = word(rt, self + 0x640u);
-            ctx.gpr[5] = 0xFFFFFFFFu;
-            call_here(rt, ctx, 0x088E6F94u);
-            if (static_cast<s32>(ctx.gpr[2]) < static_cast<s32>(byte_12) - 1) return 3u;
-            if (load8(self + 0x5C0u) == 0u) {
-                ctx.gpr[4] = word(rt, self + 0x640u);
-                ctx.gpr[5] = 0xFFFFFFFFu;
-                call_here(rt, ctx, 0x088E6F94u);
-                if (static_cast<s32>(ctx.gpr[2]) < 2) return 1u;
-            }
-        }
-    }
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0u;
-    call_here(rt, ctx, 0x088DD984u);
-    const s32 index = static_cast<s32>(ctx.gpr[2]);
-    if (index < 0) return 0u;
-    const u32 entry = word(rt, self + 0x644u) + static_cast<u32>(index) * 208u;
-    ctx.gpr[4] = self + 4u;
-    ctx.gpr[5] = frame.at(0u);
-    ctx.gpr[6] = frame.at(2u);
-    ctx.gpr[7] = frame.at(4u);
-    call_here(rt, ctx, 0x088D5D54u);
-    if (static_cast<s32>(u32(load16(frame.at(0u)))) < static_cast<s32>(word(rt, entry))) return 2u;
-    if (static_cast<s32>(u32(load16(frame.at(2u)))) < static_cast<s32>(word(rt, entry + 8u))) return 2u;
-    if (static_cast<s32>(u32(load16(frame.at(4u)))) < static_cast<s32>(word(rt, entry + 0x10u))) return 2u;
-    return 0u;
 }
 // 0x088DF63C (a0 = the object; v0 = 0): when 0x088D9E58(object) answers non-zero and the word +0x134 is set, walks the 0x2F8-byte slots from word(object + 0xC0) for the count that
 // 0x088D9F80(object) answers (asked again every step). With t = 0x088F8D58(word(object + 0x14C)) and the kind k = 0x088E85C4(slot): k = 4 and a clear flag byte at word(object + 0x598) + index * 8

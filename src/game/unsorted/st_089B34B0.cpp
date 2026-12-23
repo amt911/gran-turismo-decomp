@@ -61,7 +61,6 @@ void func_089B4098(Runtime &rt, AllegrexContext &ctx) {
     put(rt, object, 0x08CBB320u);
     put(rt, object + 0x38u, 0x08CBB578u);
     put(rt, object + 0x118u, 0x08D74FD0u + 0xCu);
-    give(ctx, 0x08CBB578u);
     call(rt, ctx, 0x08A03794u, {object + 0x11Cu, 0x08CF6ED8u});
     call(rt, ctx, 0x08B487ACu, {object + 0x120u});
     const u32 flags = word(rt, object + 0x60u) | 8u;

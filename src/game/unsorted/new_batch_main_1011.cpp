@@ -43,7 +43,6 @@ u32 call_virtual_at(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std
 }
 inline s32 signed_of(u32 value) { return static_cast<s32>(value); }
 inline u32 sra(u32 value, unsigned bits) { return static_cast<u32>(signed_of(value) >> bits); }
-inline s32 signed_byte_of(u32 value) { return static_cast<std::int8_t>(static_cast<std::uint8_t>(value)); }
 inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 
 // The `ll/sc` increment of a shared object's use count (single-threaded here): v1 = the address, v0 = 1 (the successful sc).

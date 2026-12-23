@@ -104,12 +104,6 @@ private:
     float fpr_[12];
 };
 
-u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
-}
-u32 signed_half(psprecomp::Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
-}
 // 0x08C74DD8 (a0 = the string object, a1 = the source bytes, a2 = the length): assign for a copy-on-write string whose buffer pointer is the word at +0
 // (length at buffer - 0xC, use count at buffer - 4). A length above 0x3FFFFFFC calls 0x08B5ADDC(0x08CB58A0). When the source lies outside the buffer, or the buffer is shared
 // (use count above 0), the tail call 0x08C74D38(object, 0, old length, source, length) is due (`tail`, made after the frame is gone). Otherwise the bytes are

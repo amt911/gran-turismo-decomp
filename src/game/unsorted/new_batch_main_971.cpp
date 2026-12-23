@@ -48,40 +48,6 @@ inline u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 address, std::initial
     }
     return call_keep(rt, ctx, address, arguments);
 }
-inline GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                             std::initializer_list<float> float_arguments) {
-    unsigned reg = 4u;
-    for (const u32 argument : arguments) {
-        if (reg <= 11u) ctx.gpr[reg++] = argument;
-    }
-    unsigned freg = 12u;
-    for (const float argument : float_arguments) {
-        if (freg <= 15u) ctx.fpr[freg++] = argument;
-    }
-    return call_keep(rt, ctx, address, arguments, float_arguments);
-}
-// `lw v1, 0(object); lw v0, off(v1); jalr v0`: v1 = the table, v0 = the slot, then the call.
-inline u32 call_virtual(Runtime &rt, AllegrexContext &ctx, u32 object, u32 offset, std::initializer_list<u32> arguments) {
-    const u32 table = word(rt, object);
-    const u32 function = word(rt, table + offset);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = function;
-    return call_keep(rt, ctx, function, arguments);
-}
-inline u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
-inline u32 sext16(u32 value) { return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(value))); }
-// `trunc.w.s`, exactly as the recompiled original converts (saturating, NaN -> INT_MAX).
-inline u32 trunc_word(AllegrexContext &ctx, float value) { return ctx.fpu_float_to_word_ct<1u>(value); }
-
-// `lw v1, 0x20(a0); bnez v1`: the reference count of a smart pointer's holder; dropping it to zero routes through
-// 0x08B60804 / 0x08B8542C unless the holder is the 0x08D74FD0 sentinel (its `- 0xC` is the vtable).
-inline void release_word(Runtime &rt, AllegrexContext &ctx, u32 head, u32 argument) {
-    if (head - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-            call_set(rt, ctx, 0x08B8542Cu, {head - 0xCu, argument});
-    }
-}
 
 // s0-s7, fp and ra are callee-saved: the body sets them where the asm sets them (a callee may read them) and the
 // caller's values come back.
@@ -247,59 +213,6 @@ void func_08ACB910(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B85EB8(sp + 8, answer, sp + 3), 0x08B88F44(sp + 0xC, sp + 8), 0x08BEED1C(sp + 0xC, 0x08CA573C, 2),
 // 0x089BD5D4(second) + 0x130 is 0x08B88F44(sp + 4, that), 0x08B89124(output, sp + 0xC, sp + 4) runs, then sp + 4, sp
 // + 0xC and sp + 8 are released. v0 = the output handle.
-
-// 0x08A44E1C / 0x08A44F5C / 0x08A95378 (a0 = this, a1 = the output handle, a3 = the other holder): the virtual +0xD8 of
-// this and of the other holder are compared. Equal: the virtual +0xDC(this, 0) and +0xDC(other, 0) answers and the
-// virtual +0xD8(this) answer go through 0x08B36170, whose answer becomes 0x08A97A6C(sp + 4, flag); otherwise
-// 0x08A97A6C(sp, mismatch_argument). The output is copied from the stack block when it is not already (0x08A5BAD8) and
-// the block released. The three differ in the panic message, in the flag (zero / non-zero) and in mismatch_argument.
-u32 compare_holders(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_on_zero, u32 mismatch_argument) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 holder = ctx.gpr[7];
-    ctx.gpr[20] = ctx.gpr[5];
-    ctx.gpr[19] = ctx.gpr[7];
-    const u32 first = call_virtual(rt, ctx, self, 0xD8u, {self});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 second = call_virtual(rt, ctx, object, 0xD8u, {object});
-    if (first != second) {
-        call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), mismatch_argument});
-        if (output != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return ctx.gpr[2];
-    }
-    const u32 table = word(rt, self);
-    const u32 dropper = word(rt, table + 0xDCu);
-    ctx.gpr[2] = dropper;
-    ctx.gpr[3] = table;
-    const GuestResult third = call_setf(rt, ctx, dropper, {self, 0u}, {});
-    ctx.gpr[21] = third.v0;
-    const u32 again = word(rt, holder);
-    if (again == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {message});
-    const u32 again_table = word(rt, again);
-    const u32 again_dropper = word(rt, again_table + 0xDCu);
-    ctx.gpr[2] = again_dropper;
-    ctx.gpr[3] = again_table;
-    const GuestResult fourth = call_setf(rt, ctx, again_dropper, {again, 0u}, {});
-    ctx.gpr[16] = fourth.v0;
-    const u32 self_table = word(rt, self);
-    const u32 self_slot = word(rt, self_table + 0xD8u);
-    ctx.gpr[2] = self_slot;
-    ctx.gpr[3] = self_table;
-    const GuestResult fifth = call_setf(rt, ctx, self_slot, {self, fourth.a1}, {});
-    ctx.gpr[17] = frame.at(4u);
-    const u32 comparison = call_set(rt, ctx, 0x08B36170u,
-                                   {third.v0, fourth.v0, fifth.v0, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9],
-                                    ctx.gpr[10], ctx.gpr[11]});
-    const u32 flag = flag_on_zero ? (comparison == 0u ? 1u : 0u) : (comparison != 0u ? 1u : 0u);
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(4u), flag});
-    if (output != frame.at(4u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(4u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    return ctx.gpr[2];
-}
 
 
 // 0x08B7527C (a0 = a callback, a1 = kept at sp + 0xEB8): 0x08B7470C(sp, sp + 0xF20, ra) sets the 0xF20-byte block up.
