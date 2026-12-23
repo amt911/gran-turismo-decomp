@@ -1072,6 +1072,7 @@ void func_088CFDC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t expected = byte_u(rt, self + 0xA4u);
     if (expected != call_set(rt, ctx, 0x08897014u, {found + 0x20u})) put(rt, self + 0xA0u, 0u);
     if (byte_u(rt, self + 0xA5u) != byte_u(rt, self + 0x95u)) put(rt, self + 0xA0u, 0u);
+    ctx.gpr[2] = byte_u(rt, self + 0x95u); // the last load stays in v0
 }
 
 // func_08ABE090(milliseconds, buffer, size): formats a time with the formatter func_08B3767C(buffer, size, pattern, ...):

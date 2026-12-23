@@ -181,6 +181,7 @@ void func_08C4C0A0(Runtime &rt, AllegrexContext &ctx) {
                 copy_words(rt, to, from, 28u);
             }
         }
+        ctx.gpr[2] = count << 4; // the fill leaves v0 alone for an empty range
         call_set(rt, ctx, 0x08C4B078u, {position, position + count * kElement, temporary});
         return;
     }
@@ -188,6 +189,7 @@ void func_08C4C0A0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, vector + 4u, word(rt, vector + 4u) + (count - after) * kElement);
     call_set(rt, ctx, 0x08C4B0D0u, {position, end, word(rt, vector + 4u), frame.at(4u)});
     put(rt, vector + 4u, word(rt, vector + 4u) + (after_units << 4));
+    ctx.gpr[2] = after_units << 4;
     call_set(rt, ctx, 0x08C4B078u, {position, end, temporary});
 }
 

@@ -310,6 +310,12 @@ void func_088DC974(Runtime &rt, AllegrexContext &ctx) {
         lowest = next;
         put(rt, frame.at(0x10u), at + 2u);
     }
+    // The permutation for the list: entry [sorted[i]] = i, byte-swapped (`wsbh`), at sp+8.
+    for (s32 i = 0; i < static_cast<s32>(call(rt, ctx, 0x088D9F80u, {owner})); ++i) {
+        const u32 slot = static_cast<u32>(sext16(load16(rt, frame.at(0u) + static_cast<u32>(i) * 2u)));
+        const u32 rank = static_cast<u32>(i);
+        store16(rt, frame.at(8u) + slot * 2u, ((rank & 0x00FF00FFu) << 8u) | ((rank >> 8u) & 0x00FF00FFu));
+    }
     (void)call(rt, ctx, 0x088D4D48u, {owner + 4u, frame.at(8u)});
 }
 

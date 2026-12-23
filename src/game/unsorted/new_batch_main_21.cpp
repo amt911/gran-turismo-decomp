@@ -942,6 +942,7 @@ void func_0887F184(Runtime &rt, AllegrexContext &ctx) {
             call(rt, ctx, 0x08AC26DCu, {frame.at(0x04u)});
             const u32 value = word(rt, frame.at(0x18u));
             const u32 object = value - 0xCu;
+            ctx.gpr[2] = 0x08D75298u; // left for the last destroy when the string is the empty rep
             if (object != 0x08D75298u &&
                 static_cast<s32>(call(rt, ctx, 0x08B60804u, {value - 0x4u, 0xFFFFFFFFu})) <= 0) {
                 call(rt, ctx, 0x08B93554u, {object, frame.at(0x00u)});

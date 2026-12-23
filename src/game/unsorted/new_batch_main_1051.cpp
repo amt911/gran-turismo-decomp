@@ -232,6 +232,9 @@ void func_08BE2F7C(Runtime &rt, AllegrexContext &ctx) {
             assign_counted(rt, ctx, self + 0x78u, value, counted);
             (void)call(rt, ctx, word(rt, self + 0x58u), {self + 0x78u, word(rt, self + 0x5Cu)});
         }
+    } else {
+        // the v0 of the state compares
+        ctx.gpr[2] = static_cast<std::int32_t>(state) < 0xA2 ? 1u : 0xCDu;
     }
     release(rt, ctx, word(rt, copy + 4u));
 }

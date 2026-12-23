@@ -2245,9 +2245,9 @@ u32 slot_of(Runtime &rt, u32 object, u32 offset) { return word(rt, word(rt, obje
 
 // 0x08AA72CC(kind = a0, holder = a1, destination = a2): writes one value of the type `kind` into `destination` through
 // 0x08BEED1C(destination, bytes, size). The value comes from the object at *holder: its virtual slot 0x50 gives the pair
-// (low = v0, high = v1); 'i' / 'l' ('s' is not in the table) reuse it, 'B' / 'b' write its low word as one byte,
+// (low = v0, high = v1); 's' / 'i' / 'l' (either case) write it, 'B' / 'b' write its low word as one byte,
 // 'F' / 'f' take virtual slot 0x54 (the float whose bits go out), 'D' / 'd' take slot 0x58 (a 64-bit pair). The bytes are
-// written from the top when the type is lower case ('f', 'l', 'd'; 'B' / 'b' both) and from the bottom otherwise; an
+// written low byte first when the type is lower case and high byte first otherwise; an
 // unknown type writes nothing (size 0) and the object's pair goes nowhere.
 void func_08AA72CC(Runtime &rt, AllegrexContext &ctx) {
     const u32 kind = ctx.gpr[4];
@@ -2262,25 +2262,26 @@ void func_08AA72CC(Runtime &rt, AllegrexContext &ctx) {
         high = ctx.gpr[3];
     }
     u32 size = 0u;        // $t4
-    bool from_top = false;  // $s0
     if (kind - 'B' < 0x32u) {  // 'B' .. 's' through the table at 0x08C8FDC4
         switch (kind) {
         case 'B':
         case 'b':
-            from_top = true;
             size = 1u;
             break;
+        case 'S':
+        case 's':
+            size = 2u;
+            break;
+        case 'I':
         case 'i':
-            from_top = true;
             size = 4u;
             break;
+        case 'L':
         case 'l':
-            from_top = true;
             size = 8u;
             break;
         case 'F':
         case 'f': {  // the float at virtual slot 0x54
-            from_top = kind == 'f';
             size = 4u;
             u32 bits = 0u;
             const u32 floating = word(rt, holder);
@@ -2294,7 +2295,6 @@ void func_08AA72CC(Runtime &rt, AllegrexContext &ctx) {
         }
         case 'D':
         case 'd': {  // the 64-bit pair at virtual slot 0x58 (the target sits in a1 at the jalr)
-            from_top = kind == 'd';
             size = 8u;
             u32 value_low = 0u;
             u32 value_high = 0u;
@@ -2314,7 +2314,8 @@ void func_08AA72CC(Runtime &rt, AllegrexContext &ctx) {
     }
     // The 64-bit shift of the pair: (low >> shift) | (high << (32 - shift)), with the high word alone from bit 32 on.
     for (u32 index = 0u; index != size; ++index) {
-        const u32 shift = (from_top ? size - 1u - index : index) * 8u;
+        // lower case: low byte first; upper case: high byte first
+        const u32 shift = (kind >= 'a' ? index : size - 1u - index) * 8u;
         const u32 byte = shift >= 32u ? high >> (shift - 32u)
                                       : (low >> shift) | (shift == 0u ? 0u : high << (32u - shift));
         put8(rt, frame.at(index), byte);

@@ -70,6 +70,7 @@ void func_089DEBD4(Runtime &rt, AllegrexContext &ctx) {
         put(rt, vector + 0x4u, 0u);
         put(rt, frame.at(0x20u), word(rt, vector + 0x8u));
         put(rt, vector + 0x8u, 0u);
+        ctx.gpr[2] = vector - 0xCu; // the destroy loop leaves v0 alone for an empty range
         (void)call(rt, ctx, 0x08BF0BF0u, {word(rt, frame.at(0x18u)), word(rt, frame.at(0x1Cu)), frame.at(0u)});
         const u32 storage = word(rt, frame.at(0x18u));
         if (storage != 0u) (void)call(rt, ctx, 0x08B35254u, {storage});

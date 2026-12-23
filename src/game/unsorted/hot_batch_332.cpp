@@ -669,6 +669,7 @@ void func_08880468(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             call_set(rt, ctx, word(rt, word(rt, old) + 0x2Cu), {old});
             put(rt, word(rt, owner + 0xCu) + slot, 0u);
         }
+        ctx.gpr[2] = word(rt, owner + 0xCu);
         if (listener == 0u) return;
         const u32 block = word(rt, owner + 0xCu);
         ctx.gpr[16] = block;

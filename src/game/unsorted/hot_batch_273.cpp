@@ -293,6 +293,7 @@ void func_08BDF33C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 source = ctx.gpr[6];
     GuestFrame frame(ctx, 0x40u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {31u, 0x30u}});
+    if (count != 0u) ctx.gpr[2] = 0xB6DB0000u; // the upper half of the divisor, left when no record is built
     for (u32 i = 0; i < count; ++i) {
         if (out != 0u) {
             store16(out, load16(source));

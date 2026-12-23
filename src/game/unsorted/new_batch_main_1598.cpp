@@ -762,11 +762,7 @@ void func_088DBF0C(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x088DB4A8u, {object, 1u});
         const u32 inner = word(rt, object + 0x130u);
         const u32 flag = byte_u(rt, inner + 0x1Au);
-        if (flag != 3u) {
-            put(rt, object + 0x5C4u, 0u);
-            ctx.gpr[2] = flag;
-            return;
-        }
+        if (flag != 3u) put(rt, object + 0x5C4u, 0u);
         ctx.gpr[2] = inner;
         return;
     }

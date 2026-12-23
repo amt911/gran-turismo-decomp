@@ -705,6 +705,7 @@ void func_08ACD2EC(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     ctx.gpr[17] = self;  // s1
     const s32 count = static_cast<s32>(word(rt, self + 0x32Cu));
+    ctx.gpr[2] = static_cast<u32>(count);
     if (count <= 0) return;
     ctx.gpr[19] = 0u;   // s3
     ctx.gpr[20] = 1u;   // s4
@@ -716,6 +717,7 @@ void func_08ACD2EC(Runtime &rt, AllegrexContext &ctx) {
             call_set(rt, ctx, 0x08B3457Cu, {lock});
             lock += 0xF0u;
         }
+        ctx.gpr[2] = 0u; // the failed loop test
         return;
     }
     u32 lock = self + 0x4A0u;
@@ -730,6 +732,7 @@ void func_08ACD2EC(Runtime &rt, AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08B28C74u, {entry});
         entry += 0xF0u;
     }
+    ctx.gpr[2] = 0u;
 }
 
 // 0x08B44698 (a0 = this, a1 = a request): 0x08B3F210(this + 0x8DC, word(a1)) or, when that answers nothing,

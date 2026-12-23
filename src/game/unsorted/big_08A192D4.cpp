@@ -50,6 +50,7 @@ u32 member_of(Runtime &rt, AllegrexContext &ctx, u32 node) {
 // Drops a reference of the string whose data pointer is `data` (representation 12 bytes before).
 void release_string(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 rep = data - 0xCu;
+    ctx.gpr[2] = kEmptyRep;  // the compare's address is the result when nothing is dropped
     if (rep == kEmptyRep) return;
     if (static_cast<s32>(call_keep(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}).v0) > 0) return;
     call_keep(rt, ctx, 0x08B8542Cu, {rep, scratch});

@@ -205,7 +205,7 @@ u32 select_entry(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 begin, u32 end
     s32 best_key = -1;
     u32 best_order = 0xFFFFFFFFu;
     u32 matched = 0u;
-    if (!(end < begin)) {
+    if (!(static_cast<s32>(end) < static_cast<s32>(begin))) {
         u32 index = begin;
         u32 entry = entry_at(rt, begin);
         for (;;) {
@@ -214,8 +214,8 @@ u32 select_entry(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 begin, u32 end
                 const bool passes = descending ? entry_key > static_cast<s32>(key) : entry_key >= static_cast<s32>(key);
                 if (passes) {
                     const u32 order = word(rt, entry + 0xCu);
-                    if (best == 0xFFFFFFFFu || entry_key > best_key ||
-                        (entry_key == best_key && !(order < best_order))) {
+                    if (static_cast<s32>(best) < 0 || entry_key > best_key ||
+                        (entry_key == best_key && !(static_cast<s32>(order) < static_cast<s32>(best_order)))) {
                         best = word(rt, entry);
                         best_key = entry_key;
                         best_order = order;
@@ -224,7 +224,7 @@ u32 select_entry(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 begin, u32 end
                 ++matched;
             }
             ++index;
-            if (end < index) break;
+            if (static_cast<s32>(end) < static_cast<s32>(index)) break;
             entry += kEntryStride;
         }
     }
@@ -242,7 +242,7 @@ u32 select_remainder(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 begin, u32
         for (;;) {
             const bool used = entry_used(rt, entry);
             const u32 next = index + 1u;
-            const bool done = end < next;
+            const bool done = static_cast<s32>(end) < static_cast<s32>(next);
             if (used && word(rt, entry + 8u) == group) {
                 ++count;
                 if (signed_half_at(rt, entry + 6u) >= static_cast<s32>(key)) ++matches;
@@ -254,7 +254,7 @@ u32 select_remainder(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 begin, u32
     }
     if (count < wanted) return call(rt, ctx, 0x08AE9798u, {pair, key});
     if (matches == 0u) return 0xFFFFFFFFu;
-    const u32 remainder = call(rt, ctx, 0x08AD9E2Cu, {}) % matches;
+    const u32 remainder = static_cast<u32>(static_cast<s32>(call(rt, ctx, 0x08AD9E2Cu, {})) % static_cast<s32>(matches));
     u32 seen = 0u;
     {
         u32 index = begin;
@@ -262,7 +262,7 @@ u32 select_remainder(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 begin, u32
         for (;;) {
             const bool used = entry_used(rt, entry);
             const u32 next = index + 1u;
-            const bool done = end < next;
+            const bool done = static_cast<s32>(end) < static_cast<s32>(next);
             if (used && word(rt, entry + 8u) == group &&
                 signed_half_at(rt, entry + 6u) >= static_cast<s32>(key)) {
                 if (remainder == seen) return word(rt, entry);
