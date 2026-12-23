@@ -639,32 +639,6 @@ void func_0886B47C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, address) | bit;
     put(rt, address, ctx.gpr[2]);
 }
-// While the count at +0x16F4 is positive, calls the virtual +0x20 of the object at +0x4C with that object; when it answers nonzero, zeroes the count and runs 0x0886BAF8(a1). Returns 1 in that case, else 0.
-void func_0888244C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    bool done = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = source;
-        if (static_cast<s32>(word(rt, self + 0x16F4u)) > 0) {
-            const u32 holder = word(rt, self + 0x4Cu);
-            if (holder != 0u) {
-                const u32 method = word(rt, word(rt, holder) + 0x20u);
-                if (call_indirect(rt, ctx, method, {holder}) != 0u) {
-                    put(rt, self + 0x16F4u, 0u);
-                    ctx.gpr[4] = source;
-                    call_here(rt, ctx, 0x0886BAF8u);
-                    ctx.gpr[2] = 1u;
-                    done = true;
-                }
-            }
-        }
-        if (!done) ctx.gpr[2] = 0u;
-    }
-}
 // Calls 0x08890AC0(a0) and then 0x0888F548(a0). v0 is the byte-swapped word at +8 of the first result, plus the word at a0 when the byte-swapped word at +4 of the second result is 0.
 void func_08890C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; call_here(rt, ctx, 0x08890AC0u); G[4] = G[17]; G[16] = G[2]; call_here(rt, ctx, 0x0888F548u); G[3] = word(rt, G[2] + 4u); G[3] = __builtin_bswap32(G[3]); G[2] = word(rt, G[16] + 8u); if (G[3] != 0u) put(rt, frame.at(0u), G[2]); else { G[3] = word(rt, G[17]); G[2] = __builtin_bswap32(G[2]); G[2] += G[3]; G[2] = __builtin_bswap32(G[2]); put(rt, frame.at(0u), G[2]); } G[2] = word(rt, frame.at(0u)); G[2] = __builtin_bswap32(G[2]); } G[16] = s0; G[17] = s1; }
 // For the three entries at a0 + 0x44, 0x48 and 0x4C: a non-null one goes through 0x0888F3E0 and then 0x08B64654.
@@ -1420,7 +1394,6 @@ HOT192(0x088D6048u, func_088D6048, Word);
 HOT192(0x08A2C248u, func_08A2C248, Word);
 // HOT192(0x0885BDA8u, func_0885BDA8, Word);  // no comparable synthetic case yet
 HOT192(0x0886B47Cu, func_0886B47C, Word);
-HOT192(0x0888244Cu, func_0888244C, Word);
 // HOT192(0x08890C5Cu, func_08890C5C, Word);  // no comparable synthetic case yet
 HOT192(0x08891014u, func_08891014, Word);
 HOT192(0x088C9630u, func_088C9630, Word);

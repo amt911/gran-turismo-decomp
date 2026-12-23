@@ -670,35 +670,6 @@ void func_0885E430(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08869D70 (a0 = the object): 0x08869CCC(object, 0) and 0x08869CE8(object, 0); then 0x0886BFC0 and 0x0886BF44 (a1 = 0) on the object's
 // word at +0x4 plus 0x4238; then 0x0886B600(that address, 0) four times.
 void func_08869D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[5] = 0u; G[16] = G[4]; call_here(rt, ctx, 0x08869CCCu); G[5] = 0u; G[4] = G[16]; call_here(rt, ctx, 0x08869CE8u); G[4] = word(rt, G[16] + 4u); G[17] = 4u; G[4] += 0x4238u; call_here(rt, ctx, 0x0886BFC0u); G[4] = word(rt, G[16] + 4u); G[5] = 0u; G[4] += 0x4238u; call_here(rt, ctx, 0x0886BF44u); do { G[17] -= 1u; call_here(rt, ctx, 0x0886B600u); } while (G[17] != 0u); } G[16] = s0; G[17] = s1; }
-// 0x0887E9B4 (a0 = the object): stores 0x08CC10C8 as the object's word at +0x0 and calls 0x0886AA0C(object, 2); then, if the handle at
-// +0x74 is set, calls its vtable's first method with (handle, the word at +0x70) and clears the handle and the word at +0x70; last
-// 0x0886A858 is tail-called with a0 = the object.
-void func_0887E9B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        const u32 object = ctx.gpr[4];
-        const u32 slot = object + 0x70u;
-        ctx.gpr[17] = slot;
-        ctx.gpr[16] = object;
-        put(rt, object, 0x08CC10C8u);
-        ctx.gpr[2] = 0x08CC10C8u;
-        call_set(rt, ctx, 0x0886AA0Cu, {object, 2u});
-        const u32 handle = word(rt, slot + 0x4u);
-        ctx.gpr[3] = handle;
-        if (handle != 0u) {
-            const u32 vtable = word(rt, handle);
-            ctx.gpr[3] = vtable;
-            const u32 method = word(rt, vtable);
-            ctx.gpr[2] = method;
-            call_set(rt, ctx, method, {handle, word(rt, object + 0x70u)});
-            put(rt, slot + 0x4u, 0u);
-            put(rt, object + 0x70u, 0u);
-        }
-        ctx.gpr[4] = object;
-    }
-    jump(ctx, 0x0886A858u);
-}
 // 0x08885E48 (a0 = the object): stores 0x08CC16E8 as the object's word at +0x0 and calls 0x0888598C(object); if the handle at +0xC is
 // set, 0x08885CEC and then 0x08B64654 are called on it; then the handle is cleared, the word at +0x0 becomes 0x08CBF428, and
 // 0x08B64654 is tail-called with a0 = the object.
@@ -2001,7 +1972,6 @@ HOT191(0x089F0054u, func_089F0054, Word);
 // HOT191(0x088EEEB8u, func_088EEEB8, Word);  // no comparable synthetic case yet
 // HOT191(0x0885E430u, func_0885E430, Word);  // no comparable synthetic case yet
 // HOT191(0x08869D70u, func_08869D70, Word);  // no comparable synthetic case yet
-HOT191(0x0887E9B4u, func_0887E9B4, Word);
 // HOT191(0x08885E48u, func_08885E48, Word);  // no comparable synthetic case yet
 HOT191(0x08894E24u, func_08894E24, Word);
 HOT191(0x088984E4u, func_088984E4, Word);

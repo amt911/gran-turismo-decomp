@@ -58,17 +58,6 @@ void forward_to_method(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 
 } // namespace
 
-// func_0887D364(this): as func_0887D33C with the method at vtable offset 36.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-null child (the tail call).
-void func_0887D364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t child = word(rt, ctx.gpr[4] + 80u);
-    if (child == 0u) return;
-    const std::uint32_t method = word(rt, word(rt, child) + 36u);
-    ctx.gpr[2] = method;
-    ctx.gpr[25] = method;
-    tail_call(ctx, method, {child});
-}
-
 // func_08B8E360(object): the method at vtable offset 4 of the object (tail call, a0 unchanged) unless it is null.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null object (returns with v0 untouched).
 void func_08B8E360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -536,7 +525,6 @@ void func_08BD2F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT62(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_62::name, gt::ReturnKind::kind)
-HOT62(0x0887D364u, func_0887D364, Word);
 HOT62(0x08B8E360u, func_08B8E360, Word);
 HOT62(0x08ABEA10u, func_08ABEA10, Word);
 HOT62(0x08C1F634u, func_08C1F634, Word);

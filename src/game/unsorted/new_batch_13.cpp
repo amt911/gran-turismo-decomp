@@ -304,23 +304,6 @@ void func_088824F8(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, word(rt, self + 0xCu) + 0xFD0u, ctx.fpr[0]);
 }
 
-// 0x088909BC (a0 = object, a1 = an index): 0x0888F550(self) answers a record; a nonzero word +4 selects the byte at +0xDC alone,
-// a zero one adds word(*self) to it; the answer is that byte-reversed value plus index * 32.
-void func_088909BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = index;
-    const u32 record = call(rt, ctx, 0x0888F550u, {self});
-    const u32 selector = wsbw(word(rt, record + 4u));
-    ctx.gpr[2] = selector;
-    const u32 base = wsbw(word(rt, record + 0xDCu));
-    ctx.gpr[3] = base;
-    ctx.gpr[2] = base + (selector == 0u ? word(rt, self) : 0u) + (index << 5);
-}
-
 // 0x08893DD0 (a0 = holder, a1 = an output record): the count at word(*a0) + 4 is stored at a1 and that many 32-byte rows of
 // word(*a0) + 8 are copied after it (0x08B79A88); v0 = a1 + 4 + count * 32.
 void func_08893DD0(Runtime &rt, AllegrexContext &ctx) {
@@ -892,7 +875,6 @@ NEW13(0x08C5ADECu, func_08C5ADEC, Word);
 NEW13(0x0883D8C8u, func_0883D8C8, Word);
 NEW13(0x0883F8E8u, func_0883F8E8, Word);
 NEW13(0x088824F8u, func_088824F8, Word);
-NEW13(0x088909BCu, func_088909BC, Word);
 NEW13(0x08893DD0u, func_08893DD0, Word);
 NEW13(0x088BBD58u, func_088BBD58, Float);
 NEW13(0x088D2BC8u, func_088D2BC8, Float);

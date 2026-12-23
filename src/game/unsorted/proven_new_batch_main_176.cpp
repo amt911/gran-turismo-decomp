@@ -85,27 +85,6 @@ private:
 // virtual of its vtable with the word at +0x260 as its argument, both words are cleared and the base at 0x08B22550 runs as
 // a tail call.
 
-// 0x08885F14 (a0 = this): destructor — the vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC
-// released twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428 (v0).
-void func_08885F14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    put(rt, self, 0x08CC16E8u);  // `sw v0, 0(a0)` in the first call's delay slot
-    ctx.gpr[2] = 0x08CC16E8u;
-    call(rt, ctx, 0x0888598Cu, {self});
-    const u32 held = word(rt, self + 0xCu);
-    ctx.gpr[16] = held;
-    if (held != 0u) {
-        call(rt, ctx, 0x08885CECu, {held});
-        call(rt, ctx, 0x08B64654u, {held});
-    }
-    ctx.gpr[2] = 0x08CBF428u;
-    put(rt, self + 0xCu, 0u);
-    put(rt, self, 0x08CBF428u);
-}
-
 // 0x08809FDC and 0x0880BD5C (a0 = this): two vtable words are stored (at +0 and +0x38), the helper at `offset` is
 // released through the first virtual of its vtable with the word at `offset` as its argument, both words are cleared and
 // `tail` finishes with this as its only argument.
@@ -287,4 +266,3 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176::name, gt::ReturnKind::kind)
 NEW176(0x08809FDCu, func_08809FDC, Word);
-NEW176(0x08885F14u, func_08885F14, Word);

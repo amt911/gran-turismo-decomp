@@ -141,36 +141,6 @@ void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field, bool half)
 }
 
 
-// 0x0886BFC0 (a0 = this): the member at +4 plus 0x88 goes to 0x0887D4E4, two named pieces are looked up with
-// 0x0886B9A4 (0x08C9F6C0 / 0x08C9F6BC with the tag 0x08C9F6B4) and released through 0x0886E088 / 0x0886EBD0,
-// 0x0886BF44 gets six more names, and the state word 0x158 at the member at +4 is set to 5, asking 0x0886BC14 for
-// that member when it is still zero. v0 = 5.
-void func_0886BFC0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = 0x08CA0000u;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x0887D4E4u, {word(rt, self + 4u) + 0x88u});
-    const u32 first = call(rt, ctx, 0x0886B9A4u, {self, 0x08C9F6C0u, 0x08C9F6B4u}).v0;
-    if (first != 0u) call(rt, ctx, 0x0886E088u, {first});
-    const u32 second = call(rt, ctx, 0x0886B9A4u, {self, 0x08C9F6BCu, 0x08C9F6B4u}).v0;
-    if (second != 0u) call(rt, ctx, 0x0886EBD0u, {second});
-    call(rt, ctx, 0x0886BF44u, {self, 0x08C9F6C4u});
-    call(rt, ctx, 0x0886BF44u, {self, 0x08C9F6C8u});
-    call(rt, ctx, 0x0886BF44u, {self, 0x08C9F6CCu});
-    call(rt, ctx, 0x0886BF44u, {self, 0x08C9F6D0u});
-    call(rt, ctx, 0x0886BF44u, {self, 0x08C9F6D4u});
-    call(rt, ctx, 0x0886BF44u, {self, 0x08C9F6D8u});
-    u32 member = word(rt, self + 4u);
-    if (word(rt, member + 0x158u) == 0u) {
-        call(rt, ctx, 0x0886BC14u, {self});
-        member = word(rt, self + 4u);
-    }
-    put(rt, member + 0x158u, 5u);
-    ctx.gpr[2] = 5u;
-}
-
 // --- 0x0896E8F0 and 0x089ADF70 ---
 // (a0 = the text) A local pair at frame + 8 is filled by `prepare`, 0x08A5BB7C reports a null one (`name`),
 // `lookup` fills two floats from it, 0x08A98C1C waits for two entries, and two scaled values (0x08A87EEC) are
@@ -457,7 +427,6 @@ void func_08C5477C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW961(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_961::name, gt::ReturnKind::kind)
-NEW961(0x0886BFC0u, func_0886BFC0, Word);
 NEW961(0x08AF8AB0u, func_08AF8AB0, Word);
 NEW961(0x08BF7448u, func_08BF7448, Word);
 NEW961(0x08C016FCu, func_08C016FC, Word);

@@ -329,34 +329,6 @@ void func_08860500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Runs 08B9AB4C on frame+4, 08B9A958 on a0+0x10 with frame+4, 08B8ED98 on frame+0x10, then 08B8FE44 on (word frame+4, word frame+8,
 // frame+0). A nonzero word frame+4 goes to 08B35254. Finally 0896275C runs on a0 and the words +0x30 and +0x2C of a0 are cleared.
 void func_0887B060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[16] = frame.at(4u); G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08B9AB4Cu); G[5] = G[16]; G[4] = G[17] + 0x10u; call_here(rt, ctx, 0x08B9A958u); G[4] = frame.at(0x10u); call_here(rt, ctx, 0x08B8ED98u); G[4] = word(rt, frame.at(4u)); G[5] = word(rt, frame.at(8u)); G[6] = frame.at(0u); call_here(rt, ctx, 0x08B8FE44u); G[2] = word(rt, frame.at(4u)); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08B35254u); G[4] = G[17]; call_here(rt, ctx, 0x0896275Cu); put(rt, G[17] + 0x30u, 0u); put(rt, G[17] + 0x2Cu, 0u); } G[16] = s0; G[17] = s1; }
-// The 16-byte record at a1 gets the four words at +0x30..+0x3C of the object returned by the virtual call (slot +0x34 of *(a0 + 0x48)) with
-// the table entry a2 (a signed half-word at a0 + 0x7C + 2 * a2) as argument, when 0 <= a2 < the half-word at a0 + 0x7A. Returns v0 = 1 if it
-// filled the record, 0 otherwise.
-void func_088854DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 record = G[5];
-        const s32 index = static_cast<s32>(G[6]);
-        G[7] = 0u;
-        G[16] = record;
-        if (index >= 0 && index < static_cast<s32>(signed_half(rt, self + 0x7Au))) {
-            const u32 object = word(rt, self + 0x48u);
-            G[4] = object;
-            G[5] = signed_half(rt, self + 0x7Cu + (static_cast<u32>(index) << 1));
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 0x34u), {});
-            const u32 source = G[2];
-            put(rt, record, word(rt, source + 0x30u));
-            put(rt, record + 4u, word(rt, source + 0x34u));
-            put(rt, record + 8u, word(rt, source + 0x38u));
-            put(rt, record + 0xCu, word(rt, source + 0x3Cu));
-            G[7] = 1u;
-        }
-        G[2] = G[7];
-    }
-    G[16] = saved_s0;
-}
 // Calls 08B344E0 on a0 + 4. When the count at +0x38 is positive, calls 088A1004 count times with a0 = (the word at +0x3C) + offset, where the
 // offset steps by 0x7C per call. Then tail-calls 08B3457C on a0 + 4.
 void func_088A117C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4] + 4u; G[16] = G[4]; G[4] = G[19]; call_here(rt, ctx, 0x08B344E0u); G[2] = word(rt, G[16] + 0x38u); if (static_cast<std::int32_t>(G[2]) > 0) { G[18] = 0u; G[17] = 0u; do { G[4] = word(rt, G[16] + 0x3Cu); G[18] += 1u; G[4] += G[17]; call_here(rt, ctx, 0x088A1004u); G[2] = word(rt, G[16] + 0x38u); G[2] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[17] += 0x7Cu; } while (G[2] != 0u); } G[4] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B3457Cu); }
@@ -1374,7 +1346,6 @@ HOT196(0x08B0D5FCu, func_08B0D5FC, DoubleWord);
 // HOT196(0x0880AF30u, func_0880AF30, Word);  // no comparable synthetic case yet
 // HOT196(0x08860500u, func_08860500, Word);  // no comparable synthetic case yet
 // HOT196(0x0887B060u, func_0887B060, Word);  // no comparable synthetic case yet
-HOT196(0x088854DCu, func_088854DC, Word);
 // HOT196(0x088A117Cu, func_088A117C, Word);  // no comparable synthetic case yet
 HOT196(0x088A6628u, func_088A6628, Word);
 // HOT196(0x088D2C8Cu, func_088D2C8C, Word);  // no comparable synthetic case yet

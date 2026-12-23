@@ -768,49 +768,6 @@ void func_08C5B850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = end - cursor;
 }
-// 0x088708E8 (a0 = the object, a1 = a handle, a2 = a byte, a3 = a pointer to 3 floats (set at +0x70, +0x74, +0x78 of word(object + 0xC)), t0 = a pointer to 3 floats (applied to the
-// record at +0x40 through 0x08B4F174 (y), 0x08B4F47C (z) and 0x08B4F2E4 (x)); v0 = the last callee's): with a handle, 0x08B945C4(record + 0x88, handle, 0x08B35F60(handle)) is called, the
-// byte goes to record + 0x8C, 0x08B4E648(record + 0x40) runs and the float sets follow. With no handle the temporary at frame + 4 (the static 0x08D752A4) is rebuilt with 0x08B958A8(&temporary,
-// record + 0x88) and released (0x08B60804 / 0x08B93554 unless it is the static 0x08D75298).
-void func_088708E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 handle = ctx.gpr[5];
-    const u32 byte = ctx.gpr[6] & 0xFFu;
-    const u32 position = ctx.gpr[7];
-    const u32 rotation = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x2Cu}, {16u, 0x10u}});
-    constexpr u32 kStatic = 0x08D75298u;
-    ctx.gpr[6] = byte;
-    if (handle != 0u) {
-        const u32 record_before = word(rt, object + 0xCu);
-        const u32 size = call_set(rt, ctx, 0x08B35F60u, {handle});
-        call_set(rt, ctx, 0x08B945C4u, {record_before + 0x88u, handle, size});
-        store8(word(rt, object + 0xCu) + 0x8Cu, byte);
-        call_set(rt, ctx, 0x08B4E648u, {word(rt, object + 0xCu) + 0x40u});
-        if (rotation != 0u) {
-            call_float(rt, ctx, 0x08B4F174u, {word(rt, object + 0xCu) + 0x40u}, {float_at(rt, rotation + 4u)});
-            call_float(rt, ctx, 0x08B4F47Cu, {word(rt, object + 0xCu) + 0x40u}, {float_at(rt, rotation + 8u)});
-            call_float(rt, ctx, 0x08B4F2E4u, {word(rt, object + 0xCu) + 0x40u}, {float_at(rt, rotation)});
-        }
-        if (position != 0u) {
-            put(rt, word(rt, object + 0xCu) + 0x70u, word(rt, position));
-            put(rt, word(rt, object + 0xCu) + 0x74u, word(rt, position + 4u));
-            ctx.gpr[3] = word(rt, object + 0xCu);
-            put(rt, word(rt, object + 0xCu) + 0x78u, word(rt, position + 8u));
-            ctx.gpr[2] = word(rt, object + 0xCu);
-        }
-        return;
-    }
-    const u32 temporary = frame.at(4u);
-    put(rt, temporary, kStatic + 0xCu);
-    ctx.gpr[2] = kStatic + 0xCu;
-    call_set(rt, ctx, 0x08B958A8u, {temporary, word(rt, object + 0xCu) + 0x88u});
-    const u32 string = word(rt, temporary);
-    if (string - 0xCu == kStatic) return;
-    if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {string - 4u, 0xFFFFFFFFu})) > 0) return;
-    call_set(rt, ctx, 0x08B93554u, {string - 0xCu, frame.at(0u)});
-}
 // 0x08952400 (a0 = a flag (low byte), f12 / f13 / f14 = floats x, y, z; v0 = a class 0-4): y = 0, or y * x above 0 with x * (y - x) below 0, answers 4 when the flag is set and x * z is above 0, else 1.
 // Otherwise x is placed against 0 and y (the limit register is 0 there: the delay slot of the branch clears it): "span" is x above 0 with y < x, or x below 0 with x < y (3 for a clear flag or
 // y * z <= 0, else 2); "compare" is x above 0 with x <= y, or x = 0 (y <= x gives the "upper" test, else 2 when x < z, else 0); "upper" is x below 0 with y <= x (0 when x <= y, else 2 when z < x, else 0).
@@ -921,6 +878,5 @@ HOT320(0x0893EEC4u, func_0893EEC4, Word);
 HOT320(0x08A265F8u, func_08A265F8, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);
 HOT320(0x08C5B850u, func_08C5B850, Word);
-HOT320(0x088708E8u, func_088708E8, Word);
 HOT320(0x08952400u, func_08952400, Word);
 HOT320(0x08A010D0u, func_08A010D0, Word);

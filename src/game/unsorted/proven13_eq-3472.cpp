@@ -189,51 +189,6 @@ void walk_pairs(Runtime &rt, AllegrexContext &ctx) {
 
 } // namespace
 
-// 0x088CF168 (a0 = self, a1 = other): n = other->vt[0x8C](other); n <= 0 gives 1. Else count, over i < n, the non-zero
-// results of other's vt[0x9C], [0x90], [0x94], [0x98]; then the first counts decide 1, 2 or the float test on self.
-void func_088CF168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 obj = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const s32 n = static_cast<s32>(call(rt, ctx, vfn(rt, obj, 0x8Cu), {obj}));
-    if (n <= 0) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    u32 hits_a = 0u;
-    u32 hits_b = 0u;
-    u32 hits_c = 0u;
-    u32 hits_d = 0u;
-    for (s32 i = 0; i < n; ++i) {
-        const u32 index = static_cast<u32>(i);
-        const u32 r1 = call(rt, ctx, vfn(rt, obj, 0x9Cu), {obj, index});
-        hits_a += r1 != 0u ? 1u : 0u;
-        const u32 r2 = call(rt, ctx, vfn(rt, obj, 0x90u), {obj, index});
-        hits_b += r2 != 0u ? 1u : 0u;
-        const u32 r3 = call(rt, ctx, vfn(rt, obj, 0x94u), {obj, index});
-        hits_c += r3 != 0u ? 1u : 0u;
-        const u32 r4 = call(rt, ctx, vfn(rt, obj, 0x98u), {obj, index});
-        hits_d += r4 != 0u ? 1u : 0u;
-    }
-    if (hits_a == 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const s32 r5 = static_cast<s32>(call(rt, ctx, vfn(rt, obj, 0x88u), {obj}));
-    if (r5 > 0) {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    const u32 count = static_cast<u32>(n);
-    if (count == hits_b || count == hits_c || count == hits_d) {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    const float level = float_at(rt, self + 0x28u);
-    const float limit = float_at(rt, self + 0x140u);
-    ctx.gpr[2] = level <= limit ? 2u : 0u;
-}
-
 
 
 
@@ -241,4 +196,3 @@ void func_088CF168(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3472_p13::name, gt::ReturnKind::kind)
-NEWM(0x088CF168u, func_088CF168, Word);

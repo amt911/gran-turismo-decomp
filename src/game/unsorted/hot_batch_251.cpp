@@ -275,53 +275,6 @@ void func_0884AF5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // -(that float) when the second is. Then f20 = -(stored float) and the virtual +0x10 result is f21 and the virtual +0x14 result is f15; the three
 // floats (f21, f20, f22) and f15 are the arguments of the tail call to 0x089202A0.
 void func_0892052C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); auto& F = ctx.fpr; put(rt, frame.at(8u), G[18]); G[2] = 0x08CF0000u; G[18] = 0x08CF0000u; put(rt, frame.at(4u), G[17]); G[17] = G[4]; put(rt, frame.at(0u), G[16]); G[16] = 0x08CF2890u; put(rt, frame.at(0xCu), G[31]); put_float(rt, frame.at(0x18u), F[22]); put_float(rt, frame.at(0x14u), F[21]); put_float(rt, frame.at(0x10u), F[20]); G[3] = sext(load8(0x08CF2890u), 8); G[4] = G[16]; if (G[3] == 0u) { call_here(rt, ctx, 0x08B6441Cu); G[4] = G[16]; if (G[2] != 0u) { G[1] = 0x3F860A92u; F[0] = std::bit_cast<float>(G[1]); put_float(rt, 0x08CF2898u, F[0]); call_here(rt, ctx, 0x08B64494u); } } G[4] = word(rt, G[17] + 8u); F[22] = 0.0f; call_here(rt, ctx, 0x089260ECu); G[3] = word(rt, G[2]); G[4] = G[2]; G[16] = G[2]; G[2] = word(rt, G[3] + 8u); G[5] = 8u; call_here(rt, ctx, G[2]); G[5] = 0x10u; G[4] = G[16]; if (G[2] != 0u) F[22] = float_at(rt, 0x08CF2898u); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 8u); call_here(rt, ctx, G[2]); G[4] = G[16]; if (G[2] != 0u) { F[0] = float_at(rt, 0x08CF2898u); F[22] = -F[0]; } G[2] = word(rt, G[16]); G[3] = word(rt, G[2] + 0x10u); F[20] = float_at(rt, 0x08CF2898u); call_here(rt, ctx, G[3]); G[3] = word(rt, G[16]); F[21] = F[0]; F[20] = -F[20]; G[2] = word(rt, G[3] + 0x14u); G[4] = G[16]; call_here(rt, ctx, G[2]); F[15] = F[0]; F[12] = F[21]; F[13] = F[20]; F[14] = F[22]; G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); F[22] = float_at(rt, frame.at(0x18u)); F[21] = float_at(rt, frame.at(0x14u)); F[20] = float_at(rt, frame.at(0x10u)); } jump(ctx, 0x089202A0u); } }
-// 0x0887EC04 (a0 = the object, a1 = a text): the object's bytes +0x50 and +0x51 start as 1 and 0 (v0 = 1; empty text returns). The text is read as
-// words ended by a space, a comma or NUL, each at most 31 bytes: 0x08B7C830 copies the word into sp and 0x08B7B8C4 compares it with the string at
-// 0x08CA0398 (equal clears +0x50) and with the string at 0x08CA039C (equal sets +0x51). A NUL ends the text (v0 = 0).
-void func_0887EC04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 cursor = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x28u}, {31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {17u, 0x24u}, {16u, 0x20u}});
-    ctx.gpr[18] = self;
-    ctx.gpr[2] = 1u;
-    store8(self + 0x50u, 1u);
-    store8(self + 0x51u, 0u);
-    if (cursor == 0u) return;
-    for (;;) {
-        u32 scan = 0u;
-        for (;;) {
-            const s32 c = static_cast<s32>(static_cast<std::int8_t>(load8(cursor + scan)));
-            if (c == 0x20 || c == 0x2C || c == 0) break;
-            ++scan;
-        }
-        const u32 terminator = cursor + scan;
-        ctx.gpr[17] = terminator;
-        const s32 length = static_cast<s32>(scan);
-        if (length > 0) {
-            const u32 len = static_cast<u32>(length < 0x1F ? length : 0x1F);
-            ctx.gpr[4] = frame.at(0x0u);
-            ctx.gpr[5] = cursor;
-            ctx.gpr[6] = len;
-            call_here(rt, ctx, 0x08B7C830u);
-            store8(frame.at(0x0u) + len, 0u);
-            ctx.gpr[4] = frame.at(0x0u);
-            ctx.gpr[5] = 0x08CA0398u;
-            call_here(rt, ctx, 0x08B7B8C4u);
-            if (ctx.gpr[2] == 0u) store8(self + 0x50u, 0u);
-            ctx.gpr[4] = frame.at(0x0u);
-            ctx.gpr[5] = 0x08CA039Cu;
-            call_here(rt, ctx, 0x08B7B8C4u);
-            if (ctx.gpr[2] == 0u) store8(self + 0x51u, 1u);
-        }
-        const s32 end = static_cast<s32>(static_cast<std::int8_t>(load8(terminator)));
-        ctx.gpr[5] = terminator + 1u;
-        ctx.gpr[2] = static_cast<u32>(end);
-        if (end == 0) break;
-        cursor = terminator + 1u;
-    }
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -341,4 +294,3 @@ HOT251(0x08C70444u, func_08C70444, Word);
 // HOT251(0x0884AE4Cu, func_0884AE4C, Word);  // no comparable synthetic case yet
 // HOT251(0x0884AF5Cu, func_0884AF5C, Word);  // no comparable synthetic case yet
 // HOT251(0x0892052Cu, func_0892052C, Word);  // no comparable synthetic case yet
-HOT251(0x0887EC04u, func_0887EC04, Word);

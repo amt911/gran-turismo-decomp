@@ -8,26 +8,6 @@ namespace st_089341A0 {
 
 using namespace gt::game::structured;
 
-// Unless the owner's 64-bit id (+0xF0/+0xF4) is all ones, looks it up and copies byte 5 of its record to owner+0x15D.
-// Answers 0 when the lookup of the id fails, 1 otherwise.
-void func_089341A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 id_low = word(rt, owner + 0xF0u);
-    const u32 id_high = word(rt, owner + 0xF4u);
-    if (id_low != 0xFFFFFFFFu || id_high != 0xFFFFFFFFu) {
-        const u32 holder = call(rt, ctx, 0x089363FCu);
-        if (call(rt, ctx, 0x089368DCu, {holder, 0u, id_low, id_high}) == 0u) {
-            give(ctx, 0u);
-            return;
-        }
-        const u32 again = call(rt, ctx, 0x089363FCu);
-        call(rt, ctx, 0x08936584u, {again, 0u, id_low, id_high, frame.at(0u)});
-        put8(rt, owner + 0x15Du, u8_at(rt, frame.at(5u)));
-    }
-    give(ctx, 1u);
-}
-
 // Looks up the record of the 64-bit id (a0, a1); when its first pair names another existing record, creates a 0xD0-byte
 // object at 0x08CF2968 and fills it from that record. Answers 1 then, else 0.
 void func_08934F78(Runtime &rt, AllegrexContext &ctx) {
@@ -300,7 +280,6 @@ void func_08938770(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089341A0
 } // namespace gt::game
 
-GT_DECOMP(0x089341A0u, gt::game::st_089341A0::func_089341A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08934F78u, gt::game::st_089341A0::func_08934F78, gt::ReturnKind::Word);
 GT_DECOMP(0x08935640u, gt::game::st_089341A0::func_08935640, gt::ReturnKind::Word);
 GT_DECOMP(0x08935D44u, gt::game::st_089341A0::func_08935D44, gt::ReturnKind::Word);

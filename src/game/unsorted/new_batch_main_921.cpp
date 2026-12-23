@@ -117,23 +117,6 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x0880BEF8 (a0 = this): releases the holders at this + 0x208, + 0x30 and + 0x28, then 0x08B28DC4(this) finishes.
 
-// 0x0887E978 (a0 = this, f12 = a scale): 0x0887C5A4(this + 0x64), then 0x0888119C(this->0x70) with f12 = the scale finishes;
-// f20 carries the scale across the first call and comes back as the caller's.
-void func_0887E978(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    const float scale = ctx.fpr[12];
-    const float saved_f20 = ctx.fpr[20];
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.fpr[20] = scale;
-        call(rt, ctx, 0x0887C5A4u, {self + 0x64u});
-        ctx.fpr[12] = ctx.fpr[20];
-        ctx.fpr[20] = saved_f20;
-    }
-    tail_call(ctx, 0x0888119Cu, {word(rt, self + 0x70u)});
-}
-
 // 0x0889968C (a0 = an output float, a1 = a holder): 0x0889968C's holder is the object at holder->0xB04; its virtual +0x74
 // is called with (holder, 1, holder) — a1 is overwritten with 1 and a2 still holds the holder — and its f0 goes to the
 // output.
@@ -168,4 +151,3 @@ void func_0887E978(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEW921(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_921::name, gt::ReturnKind::kind)
-NEW921(0x0887E978u, func_0887E978, Word);

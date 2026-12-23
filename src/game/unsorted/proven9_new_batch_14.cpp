@@ -264,26 +264,6 @@ void func_08B5A270(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // 0x08869D70 (a0 = an object): 0x08869CCC(object, 0), 0x08869CE8(object, 0), then the block at word(object + 4) + 0x4238 is
 // initialised twice (0x0886BFC0, 0x0886BF44) and stepped four times (0x0886B600; no argument registers read).
 
-// 0x08885E48 (a0 = this): the vtable 0x08CC16E8 is stored, 0x0888598C(this) runs, the owned object at +0xC is released
-// (0x08885CEC, then 0x08B64654) and cleared, then the vtable 0x08CBF428 is stored and 0x08B64654(this) finishes.
-void func_08885E48(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    put(rt, self, 0x08CC16E8u);
-    call(rt, ctx, 0x0888598Cu, {self});
-    const u32 held = word(rt, self + 0xCu);
-    ctx.gpr[16] = held;
-    if (held != 0u) {
-        call(rt, ctx, 0x08885CECu, {held});
-        call(rt, ctx, 0x08B64654u, {held});
-    }
-    put(rt, self + 0xCu, 0u);
-    put(rt, self, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x088EEEB8 (a0 = an object holding an array of 0x240/0x90 elements from +4): the member at +8 is locked
 // (0x08B344E0), each element is prepared (0x088EED18) and the member is released (0x08B3457C) as a tail call.
 
@@ -577,7 +557,6 @@ void func_089C66F4(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p9::name, gt::ReturnKind::kind)
 NEW14(0x08ACCE9Cu, func_08ACCE9C, Word);
 NEW14(0x08B5A270u, func_08B5A270, Word);
-NEW14(0x08885E48u, func_08885E48, Word);
 NEW14(0x089DA558u, func_089DA558, Float);
 NEW14(0x08A3DB74u, func_08A3DB74, Word);
 NEW14(0x08A562F0u, func_08A562F0, Word);

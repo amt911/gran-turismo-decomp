@@ -357,53 +357,6 @@ void func_0883F9A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {cell12});
 }
 void func_0887A28C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x20u), G[16]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x34u), G[31]); put(rt, frame.at(0x30u), G[20]); put(rt, frame.at(0x28u), G[18]); put(rt, frame.at(0x24u), G[17]); G[16] = frame.at(8u); G[19] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08AB85F0u); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[4] = G[16]; G[20] = G[2]; call_here(rt, ctx, 0x08AB856Cu); G[18] = G[2]; G[2] = word(rt, frame.at(0x10u)); if (static_cast<std::int32_t>(G[2]) > 0) { G[16] = word(rt, G[19]); G[4] = 0x7Cu; call_here(rt, ctx, 0x08B62344u); G[17] = G[2]; G[4] = G[2]; G[5] = G[18]; G[6] = G[16]; call_here(rt, ctx, 0x0887FFBCu); G[4] = G[17]; G[5] = 3u; call_here(rt, ctx, 0x0886A9A0u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2] + 0x10u); G[3] = 0x24u; put(rt, G[4] + 0xCu, G[3]); G[2] |= 3u; G[2] &= ~4u; put(rt, G[4] + 0x10u, G[2]); } G[5] = word(rt, G[19]); G[6] = G[20]; G[4] = frame.at(4u); call_here(rt, ctx, 0x0886C798u); G[5] = word(rt, frame.at(4u)); G[4] = G[17]; call_here(rt, ctx, 0x0887F7C8u); G[4] = G[17]; G[5] = 1u; call_here(rt, ctx, 0x0886ADECu); G[4] = word(rt, G[19]); G[5] = G[17]; call_here(rt, ctx, 0x0886B2E8u); G[4] = word(rt, frame.at(4u)); G[2] = 0x08D70000u; G[17] = 0x08D75298u; G[16] = G[4] - 0xCu; if (G[16] != G[17]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(0x1u); call_here(rt, ctx, 0x08B93554u); } } } G[4] = word(rt, frame.at(8u)); G[2] = 0x08D75298u; G[16] = G[4] - 0xCu; if (G[16] != G[2]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(0x0u); call_here(rt, ctx, 0x08B93554u); } }  G[16] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x2Cu)); G[20] = word(rt, frame.at(0x30u)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); }  } }
-// 0x0886E4D8 (a0 = the object, a1 = the key): 0x08AC26D4 on a cell, then 0x08AC2690 of the key; when it is the tag
-// 0x52455346, a fixed chain on the key's record (0x08AC2730, 0x08AC2900, 0x08AC26DC, 0x08B7B8C4) and, when that is 0, a
-// second chain (0x08AC2730, 0x08AC2A8C, 0x08AC26DC, 0x0886C798, 0x08AC28B8, 0x0886DF08) that ends with a size check
-// through 0x08B60804 / 0x08B93554. The final 0x08AC26DC releases the first cell.
-void func_0886E4D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    const u32 object = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 cell0 = frame.at(0x0u);
-    const u32 cell4 = frame.at(0x4u);
-    const u32 cell8 = frame.at(0x8u);
-    const u32 cell12 = frame.at(0xCu);
-    const u32 cell14 = frame.at(0x14u);
-    const u32 cell16 = frame.at(0x10u);
-    const u32 cell18 = frame.at(0x18u);
-    call_set(rt, ctx, 0x08AC26D4u, {cell16, 0u});
-    const u32 tag = call_set(rt, ctx, 0x08AC2690u, {key});
-    if (tag == 0x52455346u) {
-        call_set(rt, ctx, 0x08AC2730u, {cell12, key, 0u});
-        call_set(rt, ctx, 0x08AC2900u, {cell12});
-        const u32 p = call_set(rt, ctx, 0x08AC26DCu, {cell12});
-        const u32 q = call_set(rt, ctx, 0x08B7B8C4u, {p, 0x08C9F788u});
-        if (q == 0u) {
-            call_set(rt, ctx, 0x08AC2730u, {cell8, key, 2u});
-            call_set(rt, ctx, 0x08AC2A8Cu, {cell8, cell14, 0u});
-            call_set(rt, ctx, 0x08AC26DCu, {cell8});
-            const u32 n = word(rt, cell14);
-            if (n != 0u) {
-                const u32 field = word(rt, object + 0x1Cu);
-                call_set(rt, ctx, 0x0886C798u, {cell18, field, n, ctx.gpr[7], ctx.gpr[8]});
-                const u32 rec = word(rt, cell18);
-                call_set(rt, ctx, 0x08AC2730u, {cell4, key, 1u});
-                const u32 v = call_set(rt, ctx, 0x08AC28B8u, {cell4});
-                call_set(rt, ctx, 0x0886DF08u, {object, rec, v});
-                call_set(rt, ctx, 0x08AC26DCu, {cell4});
-                const u32 value = word(rt, cell18);
-                const u32 header = value - 0xCu;
-                if (header != 0x08D75298u) {
-                    const u32 r = call_set(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu});
-                    if (static_cast<s32>(r) <= 0) call_set(rt, ctx, 0x08B93554u, {header, cell0});
-                }
-            }
-        }
-    }
-    call_set(rt, ctx, 0x08AC26DCu, {cell16});
-}
 #undef G
 #undef load8
 #undef load16
@@ -423,4 +376,3 @@ HOT308(0x08827D0Cu, func_08827D0C, Word);
 // HOT308(0x08830BFCu, func_08830BFC, Word);  // no comparable synthetic case yet
 HOT308(0x0883F9A8u, func_0883F9A8, Word);
 // HOT308(0x0887A28Cu, func_0887A28C, Word);  // no comparable synthetic case yet
-HOT308(0x0886E4D8u, func_0886E4D8, Word);

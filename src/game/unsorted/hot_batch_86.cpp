@@ -89,31 +89,6 @@ inline void drop_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     (void)call_keep(rt, ctx, function, {object, argument});
 }
 
-// func_08882DC0(this): this[0] = D_08CC1460, func_08882854(this[0xC], this[8]); the object o = this[0x10], when set, has its vtable slot 0 called with (o, this[0xC]); this[0xC] = this[0x10] = 0; this[0] = D_08CBF428.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object this[0x10] is never null (the `beqz v1` at 0x08882DF4 would skip its release).
-void func_08882DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[2] = 0x08CC1460u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0xCu;
-    const std::uint32_t member = word(rt, self + 0xCu);
-    const std::uint32_t other = word(rt, self + 8u);
-    ctx.gpr[4] = member;
-    ctx.gpr[5] = other;
-    put(rt, self, 0x08CC1460u);
-    (void)call_keep(rt, ctx, 0x08882854u, {member, other});
-    const std::uint32_t object = word(rt, self + 0x10u);
-    if (object != 0u) {
-        drop_holder(rt, ctx, self + 0x10u, self + 0xCu);
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-    }
-    ctx.gpr[2] = 0x08CBF428u;
-    put(rt, self, 0x08CBF428u);
-}
-
 // func_088733F4(this): this[0xC] = D_08CBFA2C, this[0] = D_08CBFA00; the object o = this[0x60], when set, has its vtable slot 0 called with (o, this[0x5C]); this[0x60] = this[0x5C] = 0; this[0xC] = D_08CD7310, func_08AF484C(this + 0xC); this[0] = D_08CBF428.
 // Not registered: compared 0 in the fast gate.
 void func_088733F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -205,36 +180,6 @@ void func_0889844C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[4] = self;
         put(rt, self + 0x30u, 0u);
         (void)call_keep(rt, ctx, 0x088F897Cu, {self});
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
-// func_0886E980(this): this[0] = D_08CBF7D8, func_0886AA0C(this, 5), func_0886AA0C(this, 2); the object o = this[0x74], when set, has its vtable slot 0 called with (o, this[0x70]); this[0x74] = this[0x70] = 0; func_0886A858(this); the tail call is func_08B64654(this).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object this[0x74] is never null (the `beqz v1` at 0x0886E9BC would skip its release).
-void func_0886E980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[2] = 0x08CBF7D8u;
-        ctx.gpr[5] = 5u;
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x70u;
-        put(rt, self, 0x08CBF7D8u);
-        (void)call_keep(rt, ctx, 0x0886AA0Cu, {self, 5u});
-        ctx.gpr[4] = self;
-        (void)call_keep(rt, ctx, 0x0886AA0Cu, {self, 2u});
-        const std::uint32_t object = word(rt, self + 0x74u);
-        ctx.gpr[3] = object;
-        ctx.gpr[4] = object;
-        if (object != 0u) {
-            drop_holder(rt, ctx, self + 0x74u, self + 0x70u);
-            put(rt, self + 0x74u, 0u);
-            put(rt, self + 0x70u, 0u);
-        }
-        ctx.gpr[4] = self;
-        (void)call_keep(rt, ctx, 0x0886A858u, {self});
         ctx.gpr[4] = self;
     }
     tail_call(ctx, 0x08B64654u, {self});
@@ -1641,11 +1586,9 @@ void func_08827F50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT86(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_86::name, gt::ReturnKind::kind)
 #define HOT86N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_86::name, gt::ReturnKind::kind)
-HOT86(0x08882DC0u, func_08882DC0, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x088733F4u, func_088733F4, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x088A34BCu, func_088A34BC, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x0889844Cu, func_0889844C, Word);
-HOT86(0x0886E980u, func_0886E980, Word);
 HOT86(0x08BEBECCu, func_08BEBECC, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08C34270u, func_08C34270, Word);
 // Not registered (no compared case changed memory in 22097 calls' samples): HOT86(0x08872E18u, func_08872E18, Word);

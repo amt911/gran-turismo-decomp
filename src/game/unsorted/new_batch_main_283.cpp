@@ -244,125 +244,6 @@ void func_08B6AF7C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x088E1808 (a0 = race object): the per-frame pass over the race's cars that fills one 0x38-byte slot per car in the
-// table at word(race + 0x77C) + 0x38*index, for the first car whose slot is still empty (its +0x20 word is -1).
-// Skipped entirely when 0x088E4AA8(word(race+0x640)) answers 0 (no session); with the completed count
-// (word(+0x660) - word(+0x65C)) >> 4 not below 0x088DAA8C(race), the flag byte +0x5B5 is raised (through
-// 0x088DC784(race, 1) when it was clear) and 0x088D62FC(race + 4) runs. Per car: the session must exist, 0x088D9E58
-// (race) must be non-zero, the car's +0xC word non-zero and its +4 word 1, and 0x088E85E8(car) must be non-zero;
-// 0x088E4860(session, index) gives a 64-bit stamp that must be in (0, now = 0x088D9C70's v0:v1) to run the
-// 0x088E47B4 / 0x088F8A84 / 0x088E7F14 / 0x088DD714 / 0x088E4804 group. Then a car whose +0x1C word is not 1 is
-// skipped; 0x088E8394(car, frame) gates the rest, and the slot is filled when the car's +4 word is 0 and the word
-// 0x088E8394 wrote equals its +0x1C word (otherwise 0x088D6ECC(race, index) runs for a +4 word of 1). The record
-// keeps the car, word(race+0x118) and word(race+0x124) and the car's +0x1C, +0x24, +0x28, +0x2C words, its +0x19
-// byte and the index (-1 in +0x10, +0x20, +0x30 and +0x34); v0 = that byte. Without a record, v0 = the last
-// 0x088D9F80(race) count.
-void func_088E1808(Runtime &rt, AllegrexContext &ctx) {
-    const u32 race = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    // Every call below that the asm does not give an a1 sees the a1 the previous callee left (a caller-saved
-    // register walk), so it is threaded through explicitly. `tools.arg_reads` reports no callee here reading a
-    // register this file does not pass, so the few remaining ones (0x088E7F14) cannot see the difference.
-    u32 a1 = ctx.gpr[5];
-    if (call_keep(rt, ctx, 0x088E4AA8u, {word(rt, race + 0x640u)}).v0 == 0u) return;
-    const u32 completed = static_cast<u32>(static_cast<s32>(word(rt, race + 0x660u) - word(rt, race + 0x65Cu)) >> 4);
-    const GuestResult limit = call_keep(rt, ctx, 0x088DAA8Cu, {race});
-    a1 = limit.a1;
-    if (static_cast<s32>(completed) < static_cast<s32>(limit.v0)) return;  // v0 = the limit
-    if (byte_u(rt, race + 0x5B5u) == 0u) {
-        a1 = call_keep(rt, ctx, 0x088DC784u, {race, 1u}).a1;
-    }
-    put8(rt, race + 0x5B5u, 1u);
-    a1 = call_keep(rt, ctx, 0x088D62FCu, {race + 4u}).a1;
-    const GuestResult started = call_keep(rt, ctx, 0x088D9E58u, {race});
-    a1 = started.a1;
-    if (started.v0 != 0u) {
-        // 0x088D5ED0(race + 4, a1, word(session + 0x20), word(session + 0x24), 0): the leftover a1 again.
-        const u32 session = word(rt, race + 0x130u);
-        const GuestResult event = call_keep(rt, ctx, 0x088D5ED0u, {race + 4u, a1, word(rt, session + 0x20u),
-                                                                    word(rt, session + 0x24u), 0u});
-        a1 = event.a1;
-    }
-    const GuestResult now = call_keep(rt, ctx, 0x088D9C70u, {race});
-    a1 = now.a1;
-    const u32 now_lo = now.v0;  // s6
-    const u32 now_hi = now.v1;  // s7
-    for (u32 index = 0u;; ++index) {
-        const u32 count = call_keep(rt, ctx, 0x088D9F80u, {race, a1}).v0;
-        if (!(static_cast<s32>(index) < static_cast<s32>(count))) {
-            ctx.gpr[2] = count;  // the loop leaves the last count in v0
-            return;
-        }
-        const u32 car = word(rt, race + 0xC0u) + 0x2F8u * index;
-        if (word(rt, race + 0x640u) != 0u) {
-            bool eligible = false;
-            const GuestResult gate = call_keep(rt, ctx, 0x088D9E58u, {race});
-            a1 = gate.a1;
-            if (gate.v0 != 0u && word(rt, car + 0xCu) != 0u && word(rt, car + 4u) == 1u) {
-                const GuestResult passes = call_keep(rt, ctx, 0x088E85E8u, {car});
-                a1 = passes.a1;
-                eligible = passes.v0 != 0u;
-            }
-            if (eligible) {
-                const u32 session = word(rt, race + 0x640u);
-                const GuestResult stamp = call_keep(rt, ctx, 0x088E4860u, {session, index});
-                a1 = stamp.a1;
-                const u32 low = stamp.v0;
-                const u32 high = stamp.v1;
-                bool in_window = false;
-                if (static_cast<s32>(high) > 0 || (high == 0u && low != 0u)) {
-                    in_window = static_cast<s32>(high) < static_cast<s32>(now_hi) || (high == now_hi && low < now_lo);
-                }
-                if (in_window) {
-                    const u32 slot = call(rt, ctx, 0x088E47B4u, {word(rt, race + 0x640u), index});
-                    // `nor v1, zero, v0; movn a2, v0, v1`: a2 = v0 unless v0 is 0xFFFFFFFF.
-                    const u32 mapped = slot == 0xFFFFFFFFu ? 0u : slot;
-                    (void)call_keep(rt, ctx, 0x088F8A84u, {word(rt, race + 0x14Cu), index, mapped});
-                    const u32 produced = call_keep(rt, ctx, 0x088E7F14u, {car}).v0;
-                    (void)call_keep(rt, ctx, 0x088DD714u, {race, index, produced});
-                    a1 = call_keep(rt, ctx, 0x088E4804u, {word(rt, race + 0x640u), index}).a1;
-                }
-            }
-        }
-        const u32 state = word(rt, car + 0x1Cu);  // s0
-        if (state != 1u) continue;
-        const GuestResult probe = call_keep(rt, ctx, 0x088E8394u, {car, frame.at(0u)});
-        a1 = probe.a1;
-        if (probe.v0 == 0u) continue;
-        if (word(rt, car + 4u) != 0u) {
-            // A +4 word of 1 with the probe's first word clear records nothing.
-            if (word(rt, frame.at(0u)) == 0u) {
-                a1 = call_keep(rt, ctx, 0x088D6ECCu, {race, index}).a1;
-            }
-            continue;
-        }
-        if (word(rt, frame.at(0u)) != state) continue;
-        const u32 entry = word(rt, race + 0x77Cu) + 0x38u * index;
-        const u32 empty = word(rt, entry + 0x20u);
-        if (empty != 0xFFFFFFFFu) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        put(rt, entry + 0x1Cu, car);
-        put(rt, entry + 0x30u, 0xFFFFFFFFu);
-        put(rt, entry + 0x34u, 0xFFFFFFFFu);
-        put(rt, entry + 0x24u, word(rt, race + 0x118u));
-        put(rt, entry + 0x28u, race);
-        put8(rt, entry + 0x2Cu, 0u);
-        put(rt, entry, word(rt, car + 0x1Cu));
-        put(rt, entry + 4u, word(rt, race + 0x124u));
-        put(rt, entry + 8u, word(rt, car + 0x24u));
-        put(rt, entry + 0xCu, word(rt, car + 0x28u));
-        put(rt, entry + 0x10u, empty);
-        put(rt, entry + 0x14u, word(rt, car + 0x2Cu));
-        const u32 mark = byte_u(rt, car + 0x19u);
-        put8(rt, entry + 0x18u, mark);
-        put(rt, entry + 0x20u, index);
-        ctx.gpr[2] = mark;
-        return;
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08ACD920 (a0 = owner, a1 = state block): a submission/poll loop. Under the lock at state+0x80: byte +0xD4 clear
 // (else return with the unlock's result) and word +0xCC picks the path — 0 runs the 0x08C7ADD8 dispatch and its
@@ -478,7 +359,6 @@ void func_088BD288(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW_MAIN229(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_229::name, gt::ReturnKind::kind)
 NEW_MAIN229(0x088BD288u, func_088BD288, Float);
-NEW_MAIN229(0x088E1808u, func_088E1808, Word);
 NEW_MAIN229(0x08B6AF7Cu, func_08B6AF7C, Float);
 
 // ---- from main-session batch 230 (draft 553fa8869d17a2565ec6b01e66593bb392729266) ----

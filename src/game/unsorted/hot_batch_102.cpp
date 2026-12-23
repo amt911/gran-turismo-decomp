@@ -149,29 +149,6 @@ void func_0888879C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, ctx.gpr[25], {block});
 }
 
-// func_08873EA0(object = a0): the same release sequence for two shared blocks, object[0x18] (skipped when null) and object[0x10]: count +4 down (not 1: next), virtual slot 8; count +8 down (not 1: next), virtual slot 0xC. The last block (object[0x10], skipped when null) tail-jumps to slot 0xC instead of calling it. v0 = 1 when a count did not reach zero.
-// Branches the routes do not take (checked against the asm by hand): a null object[0x18] or object[0x10] block and a count that does not reach zero (the early returns with v0 = 1); every compared case destroyed both blocks and took the tail jump.
-void func_08873EA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4];
-    std::uint32_t block = word(rt, object + 0x18u);
-    if (block != 0u) {
-        if (count_down(rt, ctx, block + 4u)) {
-            (void)call_virtual_full(rt, ctx, block, 8u, {block});
-            if (count_down(rt, ctx, block + 8u)) (void)call_virtual_full(rt, ctx, block, 0xCu, {block});
-        }
-    }
-    block = word(rt, object + 0x10u);
-    if (block == 0u) return;
-    if (!count_down(rt, ctx, block + 4u)) return;
-    (void)call_virtual_full(rt, ctx, block, 8u, {block});
-    if (!count_down(rt, ctx, block + 8u)) return;
-    const std::uint32_t table = word(rt, block);
-    ctx.gpr[2] = table;
-    ctx.gpr[4] = block;
-    ctx.gpr[25] = word(rt, table + 0xCu);
-    tail_call(ctx, ctx.gpr[25], {block});
-}
-
 // func_08BD74BC(object = a0): when object[0x2C] (s1, a shared block) is not null its count at +4 goes up by one (v1 = the address, v0 = 1); object byte 0xE = 0, object[0x1C] = 0; the member-function pointer pair (object[0x28] = this adjustment base, object[0x34] = the adjustment shifted left once with bit 0 = "virtual", object[0x30] = the function or the vtable offset) is called with a0 = base + (adjustment >> 1) (arithmetic); then s0 = object[0x1C] is re-read; the block (when not null) is counted down at +4 (not 1: return) and +8 like the sequences above, with virtual calls of slot 8 and slot 0xC. v0 = s0 = object[0x1C] on every path.
 void func_08BD74BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t object = ctx.gpr[4];
@@ -1831,7 +1808,6 @@ HOT102(0x08891C54u, func_08891C54, Word);
 HOT102(0x08C4CB24u, func_08C4CB24, Word);
 HOT102(0x08C4CADCu, func_08C4CADC, Word);
 // HOT102(0x0888879Cu, func_0888879C, Word);  // HOT102: writes memory but no compared case changed it (18 sampled cases and a dense race run of 3,000 cases, all equal, none with the first block counted down: every holder[4] was empty)
-HOT102(0x08873EA0u, func_08873EA0, Word);
 // HOT102(0x08BD74BCu, func_08BD74BC, Word);  // HOT102: compared 0 in every run: all 10 cases not comparable (the member function it calls reaches a blocking import)
 HOT102(0x089D5690u, func_089D5690, Word);
 HOT102(0x0890778Cu, func_0890778C, Word);

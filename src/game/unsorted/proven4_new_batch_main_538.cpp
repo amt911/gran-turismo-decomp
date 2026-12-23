@@ -68,34 +68,6 @@ s32 trunc_w_s(float value) {
 // key) + func_08854678(holder) (the holder reported through func_08A5BB7C(0x08C9E188) when null) +
 // func_08A5B9EC(cell), then func_088A6C48(first, second) combines them. v0 = that last answer.
 
-// 0x088E5A34 (a0 = object with the owner at +0 and a member at +4): func_088E59A0(a0) and func_088E57CC(a0) clear
-// it; when the owner has a child at +0xA4, func_08B2E2B8(0x4E20) runs, the child's virtual +0x2C is called and the
-// owner's +0xA4 cleared; the member's virtual +4 runs; a non-null owner ends the function with its virtual +4 as a
-// tail call, otherwise v0 = 0.
-void func_088E5A34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x088E59A0u, {self});
-    call(rt, ctx, 0x088E57CCu, {self});
-    if (word(rt, word(rt, self) + 0xA4u) != 0u) {
-        call(rt, ctx, 0x08B2E2B8u, {0x4E20u});
-        const u32 child = word(rt, word(rt, self) + 0xA4u);
-        if (child != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, child) + 0x2Cu), {child});
-            put(rt, word(rt, self) + 0xA4u, 0u);
-        }
-        put(rt, word(rt, self) + 0xA4u, 0u);
-    }
-    const u32 member = word(rt, self + 4u);
-    if (member != 0u) call_indirect(rt, ctx, word(rt, word(rt, member) + 4u), {member});
-    const u32 owner = word(rt, self);
-    if (owner == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    tail_call(ctx, word(rt, word(rt, owner) + 4u), {owner});
-}
-
 // 0x089061F4 (a0 = a holder of five members at +4..+0x14, f12 = a value): the value is scaled by 1000, added to
 // the word accumulator at 0x08CE9F2C and stored at 0x08CE9F28; each member goes to func_08905984 and then to
 // func_089061D8; the function ends with a tail call of func_08905EB4(a0, -1) with f12 = the incoming value.
@@ -262,4 +234,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p4::name, gt::ReturnKind::kind)
-NEW538(0x088E5A34u, func_088E5A34, Word);

@@ -272,19 +272,6 @@ void func_088A155C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call(rt, ctx, 0x089591A0u, {target, limit, out, out + 4u, out + 8u, out + 0xCu, out + 0x10u, out + 0x14u});
 }
-void func_088A5748(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, self + 0x4C0u);
-    ctx.gpr[2] = object;
-    if (object != 0u) {
-        call(rt, ctx, 0x0892FBE0u, {object});
-        const u32 current = word(rt, self + 0x4C0u);
-        ctx.gpr[2] = current;
-        if (current != 0u) call_indirect(rt, ctx, word(rt, word(rt, current) + 4u), {current});
-        put(rt, self + 0x4C0u, 0u);
-    }
-}
 void func_088E732C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 argument = ctx.gpr[5];
@@ -2051,7 +2038,6 @@ HOT186(0x08884DA0u, func_08884DA0, Word);
 HOT186(0x08894770u, func_08894770, Word);
 HOT186(0x08896350u, func_08896350, Word);
 HOT186(0x088A155Cu, func_088A155C, Word);
-HOT186(0x088A5748u, func_088A5748, Word);
 HOT186(0x088A86BCu, func_088A86BC, Word);
 HOT186(0x088BB3F8u, func_088BB3F8, Word);
 HOT186(0x088D0A60u, func_088D0A60, Word);

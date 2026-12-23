@@ -527,42 +527,6 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 // 0x0885D010 (a0 = this): the member at +8 is locked (0x08B344E0); the byte at vtable +0x17 picks 0x0885BF5C(this) or
 // 0x0885CF00(this), the member is released (0x08B3457C) and the pick's result is v0.
 
-// 0x08881C38 (a0 = this, a1 = a value): the word at word(this + 0xC) + 0x16F0 must be 0 or more; then 0x0886B080(word(this
-// + 8)) names an object whose virtual at word(object) + 0x30 finishes with (object, that word, a1) as a tail call.
-void func_08881C38(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    ctx.gpr[17] = value;
-    ctx.gpr[16] = self;
-    const u32 status = word(rt, word(rt, self + 0xCu) + 0x16F0u);
-    if (static_cast<s32>(status) < 0) {
-        ctx.gpr[2] = status;
-        return;
-    }
-    const u32 object = call(rt, ctx, 0x0886B080u, {word(rt, self + 8u)});
-    const u32 slot = word(rt, word(rt, self + 0xCu) + 0x16F0u);
-    tail_call(ctx, word(rt, word(rt, object) + 0x30u), {object, slot, value});
-}
-
-// 0x0888B5CC (a0 = this, a1 = a byte, a2 = a value): when the word at +0x1C is 1 the member at +0x14 takes the byte
-// (0x08891EF8); then a three-word record {0xB, byte at +8, a2 at +0xC} goes to 0x088936A4(word(this + 0x18), record) and its
-// result is v0.
-void func_0888B5CC(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 byte = ctx.gpr[5] & 0xFFu;
-    const u32 value = ctx.gpr[6];
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = byte;
-    ctx.gpr[16] = self;
-    if (word(rt, self + 0x1Cu) == 1u) call(rt, ctx, 0x08891EF8u, {word(rt, self + 0x14u), byte});
-    put(rt, frame.at(0u), 0xBu);
-    rt.memory().store8(frame.at(8u), byte);
-    put(rt, frame.at(0xCu), value);
-    call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0u), value});
-}
-
 // 0x08890C5C (a0 = this): 0x08890AC0(this) and 0x0888F548(this) run, the word at answer + 4 (byte-reversed) selects: when it
 // is zero the word at answer + 8 (reversed) plus word(this) is the value, otherwise the word at answer + 8; the result comes
 // back byte-reversed again, in v0.
@@ -681,8 +645,6 @@ NEW14(0x08C41934u, func_08C41934, Word);
 NEW14(0x08C41A04u, func_08C41A04, Word);
 NEW14(0x0880A048u, func_0880A048, Word);
 NEW14(0x0880BDC8u, func_0880BDC8, Word);
-NEW14(0x08881C38u, func_08881C38, Word);
-NEW14(0x0888B5CCu, func_0888B5CC, Word);
 NEW14(0x088DC718u, func_088DC718, Word);
 NEW14(0x088E0BE4u, func_088E0BE4, Word);
 NEW14(0x08AA5E24u, func_08AA5E24, Word);

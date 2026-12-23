@@ -638,24 +638,6 @@ void func_08AB3FC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08AB3EB4u, {out, source});
 }
 
-// 0x08885B50 (a0 = this, f12 = a scale): 0x08885994(this->0xC, this->8), then 0x08884C80(this->0xC) with f12 = the scale
-// finishing.
-void func_08885B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const float scale = ctx.fpr[12];
-    const float saved_f20 = ctx.fpr[20];
-    ctx.fpr[20] = scale;
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters registers(ctx);
-        ctx.gpr[16] = self;
-        call_set(rt, ctx, 0x08885994u, {word(rt, self + 0xCu), word(rt, self + 8u)});
-    }
-    ctx.fpr[12] = scale;
-    ctx.fpr[20] = saved_f20;
-    tail_call(ctx, 0x08884C80u, {word(rt, self + 0xCu)});
-}
-
 // 0x088A6028 (a0 = a pointer to a holder): 1 when the current record (index * 384, as 0x088A6364 reads it) holds two -1
 // words at +8 and +0xC, else 0.
 void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -722,7 +704,6 @@ NEW12(0x08B388FCu, func_08B388FC, Word);
 NEW12(0x08B41F70u, func_08B41F70, Word);
 NEW12(0x08B56384u, func_08B56384, Word);
 NEW12(0x08B5C018u, func_08B5C018, Word);
-NEW12(0x08885B50u, func_08885B50, Word);
 NEW12(0x088A6028u, func_088A6028, Word);
 NEW12(0x089BF170u, func_089BF170, Word);
 NEW12(0x089C2238u, func_089C2238, Void);

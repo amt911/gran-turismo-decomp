@@ -238,31 +238,6 @@ static void copy_vec3_204(psprecomp::Runtime &rt, u32 dst, u32 src) {
     put_float(rt, dst + 4u, y);
     put_float(rt, dst + 8u, z);
 }
-// 0x08872548 (a0 = self, a1 = source): copies the three vectors and the float of a1 into a0, then calls vtable slot 0x18 of a1
-// with a0 = a1 and stores its float result at self + 0x70.
-void func_08872548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 src = G[5];
-        copy_vec3_204(rt, self + 0x48u, src + 0x14u);
-        copy_vec3_204(rt, self + 0x54u, src + 0x20u);
-        copy_vec3_204(rt, self + 0x60u, src + 0x2Cu);
-        ctx.fpr[0] = float_at(rt, src + 4u);
-        put_float(rt, self + 0x6Cu, ctx.fpr[0]);
-        // Argument registers as the original leaves them at the virtual call.
-        G[6] = self + 0x54u;
-        G[7] = src + 0x2Cu;
-        G[8] = self + 0x60u;
-        G[2] = word(rt, src);
-        G[3] = word(rt, G[2] + 0x18u);
-        G[4] = src;
-        call_here(rt, ctx, G[3]);
-        put_float(rt, self + 0x70u, ctx.fpr[0]);
-    }
-    G[16] = s0;
-}
 void func_088A15B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 index = ctx.gpr[5];
@@ -1168,7 +1143,6 @@ HOT204(0x08C3E840u, func_08C3E840, Word);
 // HOT204(0x088315ACu, func_088315AC, Word);  // no comparable synthetic case yet
 // HOT204(0x088345D4u, func_088345D4, Word);  // no comparable synthetic case yet
 // HOT204(0x08856E5Cu, func_08856E5C, Word);  // no comparable synthetic case yet
-HOT204(0x08872548u, func_08872548, Word);
 HOT204(0x088A15B0u, func_088A15B0, Word);
 // HOT204(0x088A5DB8u, func_088A5DB8, Word);  // no comparable synthetic case yet
 HOT204(0x088B2DB0u, func_088B2DB0, Word);

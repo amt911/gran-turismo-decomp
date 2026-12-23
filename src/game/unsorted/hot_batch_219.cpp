@@ -409,38 +409,6 @@ void func_08833D44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x0885D3A0: releases the entries (48 bytes each) of the three arrays at a0+0x118/0x128, a0+0xB8 and a0+0x58 (two entries each, walked
 // back from the end, 0x088978B4 on each) and calls 0x088A7548 on a0+0x120 after the first, then tail-calls it on a0+0x50.
 void func_0885D3A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x0u), G[16]); G[2] = G[4] + 0x128u; G[17] = G[4]; if (G[2] != 0u) { G[16] = G[4] + 0x188u; if (G[2] != G[16]) { G[18] = 2u; G[16] -= 0x30u; for (;;) { G[18] -= 1u; G[4] = G[16]; call_here(rt, ctx, 0x088978B4u); if (G[18] == 0u) break; G[16] -= 0x30u; } } } G[19] = G[17] + 0xB8u; G[4] = G[17] + 0x120u; call_here(rt, ctx, 0x088A7548u); G[2] = G[17] + 0x58u; if (G[19] != 0u) { G[16] = G[17] + 0x118u; if (G[19] != G[16]) { G[18] = 2u; G[16] -= 0x30u; for (;;) { G[18] -= 1u; G[4] = G[16]; call_here(rt, ctx, 0x088978B4u); if (G[18] == 0u) break; G[16] -= 0x30u; } } G[2] = G[17] + 0x58u; } G[4] = G[17] + 0x50u; if (G[2] != 0u) { G[16] = G[19]; if (G[2] != G[19]) { G[18] = 2u; G[16] -= 0x30u; do { G[18] -= 1u; G[4] = G[16]; call_here(rt, ctx, 0x088978B4u); G[16] -= 0x30u; } while (G[18] != 0u); G[4] = G[17] + 0x50u; } } G[17] = word(rt, frame.at(0x4u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[16] = word(rt, frame.at(0x0u)); } jump(ctx, 0x088A7548u); }
-void func_08879720(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    const u32 buffer = frame.at(0x10u);
-    ctx.gpr[16] = buffer;
-    ctx.gpr[17] = object;
-    call_set(rt, ctx, 0x08AB85F0u, {buffer});
-    call_set(rt, ctx, 0x088755E4u, {object, frame.at(0x4u), buffer, 0x3u});
-    const u32 read = call_set(rt, ctx, 0x08AB856Cu, {buffer});
-    if (!(static_cast<s32>(word(rt, frame.at(0x18u))) < 0x3)) {
-        const u32 made = call_set(rt, ctx, 0x088756F0u, {object, 0u, read, 0x3u});
-        if (made != 0u) {
-            const u32 entry = call_set(rt, ctx, 0x0886A9A0u, {made, 0x4u});
-            const u32 node = call_set(rt, ctx, 0x08B93734u, {entry});
-            if (node != 0u) {
-                ctx.fpr[12] = float_at(rt, frame.at(0x4u));
-                ctx.fpr[13] = float_at(rt, frame.at(0x8u));
-                ctx.fpr[14] = float_at(rt, frame.at(0xCu));
-                call_set(rt, ctx, 0x0887051Cu, {node});
-            }
-        }
-    }
-    const u32 data = word(rt, buffer);
-    const u32 header = data - 0xCu;
-    ctx.gpr[2] = 0x08D75298u;
-    ctx.gpr[16] = header;
-    if (header != 0x08D75298u) {
-        const u32 count = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B93554u, {header, frame.at(0u)});
-    }
-}
 // Adds a record to the object when the counter at frame + 0xC is positive: reads two values out of the vector
 // built at frame + 4, asks 0x08A517A4 for a slot from the first, then makes a record from the second
 // (0x088756F0 with a zero bound), reserves a 5-index entry and registers the slot on it. The frame string is
@@ -624,7 +592,6 @@ HOT219(0x08C29CA4u, func_08C29CA4, Word);
 HOT219(0x088249F8u, func_088249F8, Word);
 // HOT219(0x08833D44u, func_08833D44, Word);  // no comparable synthetic case yet
 // HOT219(0x0885D3A0u, func_0885D3A0, Word);  // no comparable synthetic case yet
-HOT219(0x08879720u, func_08879720, Word);
 // HOT219(0x08898570u, func_08898570, Word);  // no comparable synthetic case yet
 // HOT219(0x08938188u, func_08938188, Word);  // no comparable synthetic case yet
 HOT219(0x08939AE8u, func_08939AE8, Word);

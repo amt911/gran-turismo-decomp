@@ -167,74 +167,6 @@ void release_object_second_count(Runtime &rt, AllegrexContext &ctx, u32 object) 
 }
 
 // ---- 0x0888504C ----
-// a0 = the owner, a1 = a mode (0 or 1), a2 = a candidate object. Slot 0x190 of the container at owner + 0xC is used
-// for mode 0 and slot 0x194 for mode 1: the object already there is released through its slot 0x2C and the slot is
-// cleared; when a2 is not null the slot takes what a2's slot 0x18 builds, and that new object is named
-// (0x0887BD94(id) then slot 8), given the owner (slot 0x14), labelled (slot 0x18) and handed to its own slot 0x28
-// as the function's tail call. v0 = 1 for a mode other than 0/1, else the container word, or the last object's
-// vtable on the tail-call path. The "this" argument the virtual calls get is the object in the slot, not the owner.
-void func_0888504C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    const u32 candidate = ctx.gpr[6];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    if (mode > 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[18] = owner;
-    const bool second = mode == 1u;
-    const u32 offset = second ? 0x194u : 0x190u;
-    const u32 slot_id = second ? 0x10u : 0xBu;
-    const u32 name = second ? 0x08CA0680u : 0x08CA0670u;
-    const u32 mask = second ? 0xFF8080FFu : 0x80FF00FFu;
-    const u32 label = second ? 0x08BA60B4u : 0x08BA60ACu;
-
-    u32 container = word(rt, owner + 0xCu);
-    const u32 existing = word(rt, container + offset);
-    if (existing != 0u) {
-        const u32 vtable = word(rt, existing);
-        call_keeping_v0(rt, ctx, vtable, word(rt, vtable + 0x2Cu), {existing});
-        container = word(rt, owner + 0xCu);
-        put(rt, container + offset, 0u);
-    }
-    if (candidate == 0u) {
-        ctx.gpr[2] = word(rt, owner + 0xCu);
-        return;
-    }
-    const u32 vtable = word(rt, candidate);
-    container = word(rt, owner + 0xCu);
-    ctx.gpr[16] = container;  // s0: the slot's container, read before the call and stored into after it
-    const u32 built = call_target(rt, ctx, word(rt, vtable + 0x18u), {candidate});
-    put(rt, container + offset, built);
-    container = word(rt, owner + 0xCu);
-    const u32 stored = word(rt, container + offset);
-    if (stored == 0u) {
-        ctx.gpr[2] = container;
-        return;
-    }
-    const u32 destructor = word(rt, word(rt, stored) + 8u);  // read before the lookup, as the delay slot does
-    const u32 helper = call(rt, ctx, 0x0887BD94u, {slot_id});
-    call_keeping_v0(rt, ctx, helper, destructor, {stored, helper});
-    container = word(rt, owner + 0xCu);
-    const u32 named = word(rt, container + offset);
-    call_target(rt, ctx, word(rt, word(rt, named) + 0xCu), {named, name, mask});
-    container = word(rt, owner + 0xCu);
-    const u32 owned = word(rt, container + offset);
-    call_target(rt, ctx, word(rt, word(rt, owned) + 0x14u), {owned, owner});
-    container = word(rt, owner + 0xCu);
-    const u32 labelled = word(rt, container + offset);
-    call_target(rt, ctx, word(rt, word(rt, labelled) + 0x18u), {labelled, label});
-    container = word(rt, owner + 0xCu);
-    const u32 tail = word(rt, container + offset);
-    const u32 tail_vtable = word(rt, tail);
-    ctx.gpr[2] = tail_vtable;
-    tail_call(ctx, word(rt, tail_vtable + 0x28u), {tail});
-}
-
 // ---- 0x088C7D50 ----
 // a0 = the mesh state, a1 = an object handed to 0x08AF26F0 untouched, f12 = a ratio. f12 * 255 becomes the alpha
 // byte of two colour words at sp + 0x10 / sp + 0x14 (0xFFFF5E20 / 0xFFFFFFFF once the byte no longer fits); then
@@ -383,122 +315,6 @@ void func_08A6A6F0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x0886DB78 ----
-// Constructor of a large object (vtable 0x08CBF748, then 0x08CC6850): a 0x338-byte body is allocated with
-// 0x08B62344, its member blocks go through their constructors (0x08B93A70, 0x0887D080, 0x0890B2F4, 0x0887DE44,
-// 0x08B28DCC, 0x08B36018), its arrays and small blocks are zeroed, a 14-byte run is copied from 0x08C9F754, and the
-// body is parked at owner + 4. v0 = the body's +0x330 block.
-void func_0886DB78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = owner;  // s2
-    put(rt, owner, 0x08CBF748u);
-    const u32 body = call(rt, ctx, 0x08B62344u, {0x338u});
-    ctx.gpr[17] = body;  // s1
-    call(rt, ctx, 0x08B93A70u, {body});
-    const u32 block = body + 0x60u;
-    ctx.gpr[19] = block;  // s3
-    put(rt, body + 0xCu, 0u);
-    put(rt, body + 0x28u, 0u);
-    put(rt, body + 0x2Cu, 0u);
-    rt.memory().store8(body + 0x30u, 0u);
-    put(rt, body + 0x34u, 0u);
-    call(rt, ctx, 0x0887D080u, {body + 0x38u});
-    put(rt, body + 0x44u, 0u);
-    call(rt, ctx, 0x0890B2F4u, {block});
-    rt.memory().store8(body + 0x68u, 0u);
-    put(rt, body + 0x6Cu, 0u);
-    put(rt, body + 0x70u, 0u);
-    put(rt, body + 0x74u, 0u);
-    put(rt, body + 0x78u, 0u);
-    put(rt, body + 0x7Cu, 0u);
-    put(rt, body + 0x80u, 0u);
-    put(rt, body + 0x84u, 0u);
-    call(rt, ctx, 0x0887DE44u, {body + 0x88u, owner});
-    put(rt, body + 0xF8u, 0x08CC6838u);
-    put(rt, body + 0xECu, 0u);
-    put(rt, body + 0xF0u, 0u);
-    put(rt, body + 0xF4u, 0u);
-    put(rt, body + 0xFCu, 0u);
-    put(rt, body + 0x100u, 0u);
-    put(rt, body + 0x104u, 0u);
-    put(rt, body + 0x108u, 0u);
-    call(rt, ctx, 0x08B28DCCu, {body + 0x110u});
-    const u32 one = std::bit_cast<u32>(1.0f);
-    put(rt, body + 0x150u, 0u);
-    const u32 node = body + 0x15Cu;
-    const u32 array = body + 0x184u;
-    put(rt, body + 0xF8u, 0x08CC6850u);
-    put(rt, body + 0x138u, 0u);
-    put(rt, body + 0x13Cu, 0u);
-    put(rt, body + 0x144u, 0u);
-    put(rt, body + 0x148u, one);
-    rt.memory().store8(body + 0x14Cu, 0u);
-    put(rt, body + 0x154u, 0u);
-    put(rt, body + 0x158u, 0u);
-    put(rt, body + 0x15Cu, 0u);
-    // The 0x15C block: its flags word at +0x20 loses its low three bits, the unit value at +8 is copied to the
-    // diagonal entries +0x10 / +0x18 and the zero at +0xC to +0x14 / +0x1C.
-    const u32 flags = word(rt, node + 0x20u) & ~7u;  // `ins $v0, $zero, 0, 3`
-    put(rt, node + 8u, one);
-    put(rt, node + 0xCu, 0u);
-    const u32 copied_unit = word(rt, node + 8u);
-    const u32 copied_zero = word(rt, node + 0xCu);
-    put(rt, node + 0x20u, flags);
-    put(rt, node + 0x10u, copied_unit);
-    put(rt, node + 0x14u, copied_zero);
-    put(rt, node + 4u, one);
-    put(rt, node + 0x18u, copied_unit);
-    put(rt, node + 0x1Cu, copied_zero);
-    put(rt, body + 0x180u, 0u);
-    for (u32 i = 0; i < 16u; ++i) put(rt, array + 4u * i, 0u);
-    // Four small intrusive list nodes: 0x1C4 points its two links at 0x1C8, 0x1DC at 0x1E0 and 0x1F4 at 0x1F8.
-    const u32 node1 = body + 0x1C4u;
-    const u32 node2 = body + 0x1C8u;
-    const u32 node3 = body + 0x1E0u;
-    const u32 node4 = body + 0x1F8u;
-    put(rt, node1 + 0x14u, 0u);
-    put(rt, node1 + 0x10u, node2);
-    put(rt, node1 + 0xCu, node2);
-    put(rt, node1 + 4u, 0u);
-    put(rt, node1 + 8u, 0u);
-    put(rt, body + 0x1DCu + 0x10u, node3);
-    put(rt, body + 0x1DCu + 0xCu, node3);
-    put(rt, body + 0x1DCu + 4u, 0u);
-    put(rt, body + 0x1DCu + 0x14u, 0u);
-    put(rt, body + 0x1DCu + 8u, 0u);
-    put(rt, body + 0x1F4u + 0x10u, node4);
-    put(rt, body + 0x1F4u + 4u, 0u);
-    put(rt, body + 0x1F4u + 0x14u, 0u);
-    put(rt, body + 0x1F4u + 8u, 0u);
-    put(rt, body + 0x1F4u + 0xCu, node4);
-    put(rt, body + 0x32Cu, 0u);
-    call(rt, ctx, 0x08B36018u, {body + 0x20Cu, 0u, 0x100u});
-    call(rt, ctx, 0x08B36018u, {body + 0x30Cu, 0u, 0x20u});
-    const u32 tail = body + 0x30Cu;  // s0
-    for (u32 i = 0; i < 14u; ++i) {
-        rt.memory().store8(tail + i, rt.memory().load8(0x08C9F754u + i));
-    }
-    for (u32 i = 0; i < 3u; ++i) {
-        put(rt, body + 4u * i + 0x10u, 0u);
-        put(rt, body + 4u * i + 0x1Cu, 0u);
-    }
-    for (u32 i = 0; i < 2u; ++i) {
-        put(rt, body + 4u * i + 0x48u, 0u);
-        put(rt, body + 4u * i + 0x50u, 0u);
-        put(rt, body + 4u * i + 0x58u, block);
-    }
-    const u32 result = body + 0x330u;
-    rt.memory().store16(result, 0u);
-    rt.memory().store16(result + 4u, 0u);
-    rt.memory().store16(result + 2u, 0u);
-    put(rt, owner + 4u, body);
-    ctx.gpr[2] = result;
-}
-
 // ---- 0x08BC12AC ----
 // Class destructor: five refcounted members (0xA0, 0x98, 0x8C, 0x84, then 0x2C) released in that order, the vtable
 // moving to the base's between the fourth and the fifth, and a sixth member (0x24) released on its +8 count only.
@@ -563,9 +379,7 @@ void func_089F1850(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW695(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_695::name, gt::ReturnKind::kind)
-NEW695(0x0888504Cu, func_0888504C, Word);
 NEW695(0x088C7D50u, func_088C7D50, Word);
 NEW695(0x08A6A6F0u, func_08A6A6F0, Word);
-NEW695(0x0886DB78u, func_0886DB78, Word);
 NEW695(0x08BC12ACu, func_08BC12AC, Word);
 NEW695(0x089F1850u, func_089F1850, Word);

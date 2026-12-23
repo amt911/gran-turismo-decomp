@@ -298,44 +298,6 @@ inline TailTarget bind_child(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     return {target, last, third_holder, true};
 }
 
-// func_088702AC(this, flag, object): a non-zero flag returns at once (v0 untouched). Otherwise the child c = this[0xC][0x80], when set, has its virtual slot 0x2C called (c) and is cleared; a null `object` returns; else
-// this[0xC][0x80] = object's virtual slot 0x18 (answer of the call (object)) and bind_child(this, 0xC, 0x80, 0xD, D_08B964C4) finishes (the tail call).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the release of an existing child (this[0xC][0x80] non-null: the virtual slot 0x2C call and the clearing store, 0x088702DC-0x088702F0) never ran: the slot was empty in every compared case. A non-zero flag, a null object and a new child (the virtual slot 0x18 call, bind_child and the tail call) were compared.
-void func_088702AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], flag = ctx.gpr[5], object = ctx.gpr[6];
-    TailTarget tail;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[18] = self;
-        ctx.gpr[16] = object;
-        if (flag != 0u) return;
-        const std::uint32_t current = word(rt, word(rt, self + 0xCu) + 0x80u);
-        ctx.gpr[2] = current;
-        ctx.gpr[4] = current;
-        if (current != 0u) {
-            const std::uint32_t vtable = word(rt, current), function = word(rt, vtable + 0x2Cu);
-            ctx.gpr[2] = vtable;
-            ctx.gpr[3] = function;
-            (void)call_keep(rt, ctx, function, {current});
-            const std::uint32_t holder = word(rt, self + 0xCu);
-            ctx.gpr[2] = holder;
-            put(rt, holder + 0x80u, 0u);
-        }
-        ctx.gpr[4] = object;  // the delay slot of the test: it runs on both paths
-        if (object == 0u) return;
-        const std::uint32_t vtable = word(rt, object), function = word(rt, vtable + 0x18u);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = function;
-        const std::uint32_t holder = word(rt, self + 0xCu);
-        ctx.gpr[16] = holder;  // the delay slot of the jalr: it runs before the call
-        const std::uint32_t created = call_keep(rt, ctx, function, {object});
-        put(rt, holder + 0x80u, created);
-        tail = bind_child(rt, ctx, self, 0xCu, 0x80u, 0xDu, 0x08B964C4u);
-    }
-    if (tail.taken) tail_call(ctx, tail.target, {tail.object, 0x08B964C4u, tail.holder});
-}
-
 // The ll / sc decrement of a counter (one thread: a plain load and store): the old value is left in a0, v0 = 1 (the sc's success flag, which the delay slot of its retry branch re-sets) and v1 the address.
 inline std::uint32_t atomic_decrement(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
     const std::uint32_t old = word(rt, address);
@@ -531,7 +493,6 @@ HOT89(0x08A45788u, func_08A45788, Word);
 HOT89(0x08A45B0Cu, func_08A45B0C, Word);
 HOT89(0x08A45E90u, func_08A45E90, Word);
 HOT89(0x08A46B74u, func_08A46B74, Word);
-HOT89(0x088702ACu, func_088702AC, Word);
 HOT89(0x089A0F88u, func_089A0F88, Word);
 HOT89(0x089A1084u, func_089A1084, Word);
 // Not registered (no compared case changed memory): HOT89(0x08B0A458u, func_08B0A458, Word);

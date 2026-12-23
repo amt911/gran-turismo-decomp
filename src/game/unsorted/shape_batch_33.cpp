@@ -45,72 +45,6 @@ void func_08881D10(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = owner;
 }
 
-// Forwards to a virtual method of the member object.
-void func_08886EDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x18u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886EF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x1Cu);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886F0C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x20u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886F24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x24u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886F3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x28u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08886F5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x10u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    ctx.gpr[2] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
 // Copies a pair into the target object.
 void func_08894158(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = word(rt, ctx.gpr[4]);
@@ -542,12 +476,6 @@ void func_08C74384(Runtime &rt, AllegrexContext &ctx) {
 
 SHAPE33(0x0886B0B0u, func_0886B0B0, Void);
 SHAPE33(0x08881D10u, func_08881D10, Word);
-SHAPE33(0x08886EDCu, func_08886EDC, Word);
-SHAPE33(0x08886EF4u, func_08886EF4, Word);
-SHAPE33(0x08886F0Cu, func_08886F0C, Word);
-SHAPE33(0x08886F24u, func_08886F24, Word);
-SHAPE33(0x08886F3Cu, func_08886F3C, Word);
-SHAPE33(0x08886F5Cu, func_08886F5C, Word);
 SHAPE33(0x08894158u, func_08894158, Word);
 SHAPE33(0x08894188u, func_08894188, Word);
 SHAPE33(0x088C78C0u, func_088C78C0, Word);

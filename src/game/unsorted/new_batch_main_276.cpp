@@ -176,41 +176,6 @@ void counted_range(Runtime &rt, AllegrexContext &ctx, bool sum) {
 void func_0881888C(Runtime &rt, AllegrexContext &ctx) { counted_range(rt, ctx, false); }
 
 // -------------------------------------------------------------------------------------------------------------------------
-// 0x0888CFCC (a0 = object with a table at +4 and a reporter at +0x18, a1 = a key, a2 = a flag, a3 = a source, t0 = an
-// optional text holder): a descriptor at sp (kind 2, the key, the flag as a byte, the 64-bit result at +0x10 / +0x14)
-// goes through 0x088A5EE0(a3 + 8, key, flag, a3); a non-null t0 has 0x08896FB8(t0 + 0x20) copied into the descriptor's
-// 0x80-byte text (else the byte at sp + 0x18 is cleared); 0x088936A4(object[+0x18], &descriptor) reports it, and the
-// object 0x088DA588(object[+4], key) answers (when not null) has its virtual +0x10 called with (it, 0).
-void func_0888CFCC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] != 0u ? 1u : 0u;  // `sltu $a2, $zero, $a2`
-    const u32 third = ctx.gpr[7];
-    const u32 text_holder = ctx.gpr[8];
-    GuestFrame frame(ctx, 0xB0u);
-    put(rt, frame.at(0u), 2u);
-    put(rt, frame.at(8u), key);
-    put8(rt, frame.at(0xCu), flag);
-    const GuestResult info = callf(rt, ctx, 0x088A5EE0u, {third + 8u, key, flag, third}, {});
-    put(rt, frame.at(0x10u), info.v0);
-    put(rt, frame.at(0x14u), info.v1);
-    if (text_holder != 0u) {
-        const u32 text = call(rt, ctx, 0x08896FB8u, {text_holder + 0x20u});
-        call(rt, ctx, 0x08B7C830u, {frame.at(0x18u), text, 0x80u});
-    } else {
-        put8(rt, frame.at(0x18u), 0u);
-    }
-    call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0u)});
-    const u32 object = call(rt, ctx, 0x088DA588u, {word(rt, self + 4u), key});
-    if (object != 0u) {
-        // `lw v0, 0(object); lw v1, 0x10(v0); jalr v1`: the callee starts with v0 = the vtable, not with the slot.
-        const u32 table = word(rt, object);
-        ctx.gpr[2] = table;
-        ctx.gpr[3] = word(rt, table + 0x10u);
-        call(rt, ctx, ctx.gpr[3], {object, 0u});
-    }
-}
-
 // -------------------------------------------------------------------------------------------------------------------------
 // 0x0892A2C0 (a0 = a byte vector {begin, end}, a1 = a {count, source} pair): makes room for `count` two-byte records
 // through 0x08BDDBA0 (append at begin + 2*count) when the vector has that many, else through 0x08BDE864 (grow by
@@ -303,7 +268,6 @@ void func_08AB1E50(Runtime &rt, AllegrexContext &ctx) { divide_through(rt, ctx, 
 
 #define MAIN187(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_187::name, gt::ReturnKind::kind)
 MAIN187(0x0881888Cu, func_0881888C, Word);
-MAIN187(0x0888CFCCu, func_0888CFCC, Word);
 MAIN187(0x0892A2C0u, func_0892A2C0, Word);
 MAIN187(0x08AB1E50u, func_08AB1E50, Word);
 MAIN187(0x08C56A90u, func_08C56A90, Word);

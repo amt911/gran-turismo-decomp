@@ -233,63 +233,6 @@ void func_08806628(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_0884FE7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x1Cu), G[31]); G[17] = frame.at(4u); G[18] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x088547C4u); G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) { G[4] = 0x08C9D3BCu; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[16] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; call_here(rt, ctx, 0x088A5D0Cu); G[4] = 0x38u; G[16] = G[2]; call_here(rt, ctx, 0x08B2B5E0u); G[6] = G[2]; G[7] = G[2]; G[8] = G[16] + 0x30u; do { G[2] = word(rt, G[16]); G[3] = word(rt, G[16] + 4u); G[4] = word(rt, G[16] + 8u); G[5] = word(rt, G[16] + 0xCu); put(rt, G[7], G[2]); G[16] += 0x10u; G[7] += 0x10u; put(rt, G[7] - 0xCu, G[3]); put(rt, G[7] - 8u, G[4]); put(rt, G[7] - 4u, G[5]); } while (G[16] != G[8]); G[2] = word(rt, G[16] + 4u); G[3] = word(rt, G[16]); put(rt, G[7] + 4u, G[2]); G[8] = 0x0884F734u; put(rt, G[7], G[3]); G[4] = frame.at(0u); G[7] = 0xFFFFFFFFu; G[5] = word(rt, 0x08CE2D08u); G[9] = 0u; call_here(rt, ctx, 0x08A52AB8u); if (G[18] != frame.at(0u)) { G[4] = G[18]; G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } else G[5] = word(rt, frame.at(0u)); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = word(rt, 0x08CE2CECu); G[2] += 1u; put(rt, 0x08CE2CECu, G[2]); G[17] = word(rt, frame.at(0x14u)); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); }  } }
 void func_0885046C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x1Cu), G[31]); G[17] = frame.at(4u); G[18] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x088547C4u); G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) { G[4] = 0x08C9D3BCu; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[16] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; call_here(rt, ctx, 0x088A5D0Cu); G[16] = G[2]; G[2] = load8(G[2] + 0x300u); G[4] = 0x18u; G[17] = G[16] + 0x300u; if (G[2] != 0u) { call_here(rt, ctx, 0x08B2B5E0u); G[4] = word(rt, G[16] + 0x300u); G[5] = word(rt, G[17] + 8u); G[9] = word(rt, G[17] + 0xCu); G[11] = word(rt, G[17] + 0x14u); G[3] = word(rt, G[17] + 4u); G[10] = word(rt, G[17] + 0x10u); G[6] = G[2]; put(rt, G[2], G[4]); G[8] = 0x0884F734u; G[4] = frame.at(0u); put(rt, G[2] + 0xCu, G[9]); G[7] = 0xFFFFFFFFu; put(rt, G[2] + 4u, G[3]); G[9] = 0u; put(rt, G[2] + 8u, G[5]); put(rt, G[2] + 0x10u, G[10]); put(rt, G[2] + 0x14u, G[11]); G[5] = word(rt, 0x08CE2CF0u); call_here(rt, ctx, 0x08A52AB8u); if (G[18] != frame.at(0u)) { G[4] = G[18]; G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } else G[5] = word(rt, frame.at(0u)); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = word(rt, 0x08CE2CECu); G[2] += 1u; put(rt, 0x08CE2CECu, G[2]); } G[17] = word(rt, frame.at(0x14u)); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); }  } }
-// 0x0887C3AC (a0 = the object): the object's first count (+0x364, halfword) entries of 12 bytes from +0xC each get the virtual +0x20
-// of their first word's object (a1 = the entry); then +0x364 is cleared and, for the count at +0x366, each 12-byte record from +0x128
-// (the object at +0x128 of the record) gets its virtual +0x10, +0x14 (with a1 = +0x124), the +0x24 of the object with the record at +0x12C,
-// and +0x14 again with the first answer. +0x366 is cleared last; v0 is left as the asm leaves it.
-void func_0887C3AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}, {19, 0xCu}, {20, 0x10u}});
-    put(rt, frame.at(0x14u), ctx.gpr[31]);
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[18] = object;  // the callees see s2
-    // `lw v1, offset(table); jalr v1` / `lw v0, offset(table); jalr v0`: the table and the target are what the callee finds in v0 and v1.
-    auto method = [&](u32 target_object, u32 offset, bool target_in_v1, std::initializer_list<u32> arguments) {
-        const u32 table = word(rt, target_object);
-        const u32 target = word(rt, table + offset);
-        ctx.gpr[2] = target_in_v1 ? table : target;
-        ctx.gpr[3] = target_in_v1 ? target : table;
-        return call_args(rt, ctx, target, arguments);
-    };
-    if (static_cast<s32>(sext(load16(object + 0x364u), 16)) > 0) {
-        u32 done = 0u;
-        u32 entry = object + 0xCu;
-        bool more = true;
-        while (more) {
-            const u32 owner = word(rt, object);
-            method(owner, 0x20u, true, {owner, entry});
-            ++done;
-            entry += 0xCu;
-            more = static_cast<s32>(done) < static_cast<s32>(sext(load16(object + 0x364u), 16));
-            ctx.gpr[2] = more ? 1u : 0u;
-        }
-    }
-    const u32 span_count = sext(load16(object + 0x366u), 16);
-    ctx.gpr[2] = span_count;
-    store16(object + 0x364u, 0u);
-    if (static_cast<s32>(span_count) > 0) {
-        u32 cursor = object;
-        u32 span = object + 0x12Cu;
-        u32 done = 0u;
-        bool more = true;
-        while (more) {
-            const u32 first = word(rt, cursor + 0x128u);
-            const u32 result = method(first, 0x10u, false, {first});
-            ++done;
-            const u32 second = word(rt, cursor + 0x128u);
-            method(second, 0x14u, false, {second, word(rt, cursor + 0x124u)});
-            const u32 owner = word(rt, object);
-            method(owner, 0x24u, false, {owner, word(rt, cursor + 0x128u), span});
-            span += 0xCu;
-            const u32 third = word(rt, cursor + 0x128u);
-            method(third, 0x14u, true, {third, result});
-            cursor += 0xCu;
-            more = static_cast<s32>(done) < static_cast<s32>(sext(load16(object + 0x366u), 16));
-            ctx.gpr[2] = more ? 1u : 0u;
-        }
-    }
-    store16(object + 0x366u, 0u);
-}
 // 0x0889A19C (a0 = the object, a1 = a flag (its low byte), f12 = a float; v0 = the byte at +0xB09, or 0): with the object's byte +0x8EC set nothing happens.
 // With the flag set and the object's +0xB08 byte set the answer is its +0xB09 byte. Otherwise the object's word +0x20 leads (through its word +8) to a holder
 // whose word +0x30 (s1) must be non-null; the leading word twice more gives a node whose halfword +0x10 must be at least 6, and the node's word +0x30 plus
@@ -380,6 +323,5 @@ HOT278(0x08B7807Cu, func_08B7807C, Word);
 HOT278(0x08806628u, func_08806628, Word);
 // HOT278(0x0884FE7Cu, func_0884FE7C, Word);  // no comparable synthetic case yet
 // HOT278(0x0885046Cu, func_0885046C, Word);  // no comparable synthetic case yet
-HOT278(0x0887C3ACu, func_0887C3AC, Word);
 HOT278(0x0889A19Cu, func_0889A19C, Word);
 HOT278(0x08B1EDE8u, func_08B1EDE8, Word);

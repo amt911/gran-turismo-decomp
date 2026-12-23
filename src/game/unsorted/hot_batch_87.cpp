@@ -444,44 +444,6 @@ void func_08B8ECAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (at != last);
 }
 
-// func_0887ED48(this): this[0] = D_08CC1130, this[0x70] = D_08CC116C, func_0886AA0C(this, 5), (this, 2), (this, 4), (this, 3); the object o = this[0x78], when set, has its vtable slot 0 called with (o, this[0x74]) and this[0x78] = this[0x74] = 0;
-// this[0x70] = D_08CC1180, func_0886A858(this); the tail call is func_08B64654(this).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object this[0x78] is never null (the `beqz v1` at 0x0887EDA8 would skip its release).
-void func_0887ED48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[2] = 0x08CC116Cu;
-        ctx.gpr[17] = self + 0x74u;
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CC1130u);
-        put(rt, self + 0x70u, 0x08CC116Cu);
-        ctx.gpr[5] = 5u;
-        (void)call_keep(rt, ctx, 0x0886AA0Cu, {self, 5u});
-        ctx.gpr[4] = self;
-        (void)call_keep(rt, ctx, 0x0886AA0Cu, {self, 2u});
-        ctx.gpr[4] = self;
-        (void)call_keep(rt, ctx, 0x0886AA0Cu, {self, 4u});
-        ctx.gpr[4] = self;
-        (void)call_keep(rt, ctx, 0x0886AA0Cu, {self, 3u});
-        const std::uint32_t object = word(rt, self + 0x78u);
-        ctx.gpr[3] = object;
-        ctx.gpr[4] = object;
-        if (object != 0u) {
-            drop_holder(rt, ctx, self + 0x78u, self + 0x74u);
-            put(rt, self + 0x78u, 0u);
-            put(rt, self + 0x74u, 0u);
-        }
-        ctx.gpr[2] = 0x08CC1180u;
-        ctx.gpr[4] = self;
-        put(rt, self + 0x70u, 0x08CC1180u);
-        (void)call_keep(rt, ctx, 0x0886A858u, {self});
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // func_08898D30(this, buf, x): the four words of buf are set to 0xDEADBEEF; n = func_088F93EC(this); the object o = this[0x40] has its vtable slot 0x40 called with (o, n); v0 = func_08898874(x) + buf.
 // Branches: none that the compared cases skip (every branch took both ways).
 void func_08898D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -658,49 +620,6 @@ void func_0880D564(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     guarded_holder(rt, ctx, self + 0xECu);
 }
 
-// func_0887894C(this): a string temporary t at sp + 8 (func_08AB85F0), func_08875658(this, sp + 4, t, 1); n = func_08AB856C(t); with the word at sp + 0x10 above 0: p = func_088756F0(this, D_08CA0088, n), and a non-null p: q = func_0886A9A0(p, 2), and a non-null q: func_08881C38(q, [sp + 4]).
-// Then the string release of t (the shared empty body D_08D75298: func_08B60804(p - 4, -1), an answer <= 0 frees it with func_08B93554(body, sp)). v0 is the last call's (the shared body's address when nothing was released).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the word at sp + 0x10 is always above 0 and both lookups answer non-null (the `blez v0` at 0x08878998, the `beqz v0` at 0x088789AC and 0x088789BC would skip the rest); the shared empty body of the string is never met (`beq s0, v0` at 0x088789E0) -> read from the asm only.
-void func_0887894C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const std::uint32_t holder = frame.at(8u);
-    ctx.gpr[16] = holder;
-    ctx.gpr[17] = self;
-    ctx.gpr[4] = holder;
-    (void)call_keep(rt, ctx, 0x08AB85F0u, {holder});
-    ctx.gpr[6] = holder;
-    ctx.gpr[5] = frame.at(4u);
-    ctx.gpr[4] = self;
-    ctx.gpr[7] = 1u;
-    (void)call_keep(rt, ctx, 0x08875658u, {self, frame.at(4u), holder, 1u});
-    ctx.gpr[4] = holder;
-    const std::uint32_t name = call_keep(rt, ctx, 0x08AB856Cu, {holder});
-    ctx.gpr[6] = name;
-    const std::uint32_t count = word(rt, frame.at(0x10u));
-    ctx.gpr[2] = count;
-    ctx.gpr[5] = 0x08CA0088u;
-    ctx.gpr[4] = self;
-    if (signed_of(count) > 0) {
-        const std::uint32_t found = call_keep(rt, ctx, 0x088756F0u, {self, 0x08CA0088u, name});
-        ctx.gpr[4] = found;
-        ctx.gpr[5] = 2u;
-        if (found != 0u) {
-            const std::uint32_t converted = call_keep(rt, ctx, 0x0886A9A0u, {found, 2u});
-            ctx.gpr[4] = converted;
-            if (converted != 0u) {
-                ctx.gpr[5] = word(rt, frame.at(4u));
-                (void)call_keep(rt, ctx, 0x08881C38u, {converted, word(rt, frame.at(4u))});
-            }
-        }
-    }
-    const std::uint32_t data = word(rt, frame.at(8u));
-    ctx.gpr[3] = data;
-    ctx.gpr[2] = 0x08D75298u;
-    release_body(rt, ctx, data, 0x08D75298u, 0x08B93554u, frame.at(0u), 16u);
-}
-
 // func_0883B600(out, n, ref): a string temporary h at sp + 8 starts as the shared empty string (D_08D74FD0 + 0xC); with n > 0 and a non-null object o = *ref: o's vtable slot 0xC called with (sp + 4, o) fills a temporary t at sp + 4, func_08B855E0(sp + 8, sp + 4) copies it
 // into h and t is released (func_08B60804(p - 4, -1), an answer <= 0 frees the body with func_08B8542C(body, sp + 1)); c = func_0892EE54(h's data pointer, or 0 when n <= 0 or o is null); then h is released (the same, with sp as the free argument). v0 is the last call's.
 // Not registered: every case stops at a sleep that would block (not comparable).
@@ -738,54 +657,6 @@ void func_0883B600(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t data = word(rt, frame.at(8u));
     ctx.gpr[4] = data;
     release_body(rt, ctx, data, shared, 0x08B8542Cu, frame.at(0u), 16u);
-}
-
-// func_088797F8(this): a string temporary t at sp + 0x10 (func_08AB85F0); func_088755E4(this, sp + 4, t, 3); n = func_08AB856C(t); with the word at sp + 0x18 at least 3: p = func_088756F0(this, 0, n), a non-null p: q = func_08B93734(func_0886A9A0(p, 4)),
-// a non-null q: func_08870448(q, f12 = [sp + 4], f13 = [sp + 8], f14 = [sp + 0xC]); then the release of t (shared empty body D_08D75298, func_08B60804 / func_08B93554(body, sp)). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the word at sp + 0x18 is always at least 3 and both lookups answer non-null (the `bnez v0` at 0x08879840, the `beqz v0` at 0x08879854 and 0x0887986C would skip the rest); the shared empty body of the string is never met (`beq s0, v0` at 0x08879894).
-void func_088797F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const std::uint32_t holder = frame.at(0x10u);
-    ctx.gpr[16] = holder;
-    ctx.gpr[17] = self;
-    ctx.gpr[4] = holder;
-    (void)call_keep(rt, ctx, 0x08AB85F0u, {holder});
-    ctx.gpr[6] = holder;
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = frame.at(4u);
-    ctx.gpr[7] = 3u;
-    (void)call_keep(rt, ctx, 0x088755E4u, {self, frame.at(4u), holder, 3u});
-    ctx.gpr[4] = holder;
-    const std::uint32_t name = call_keep(rt, ctx, 0x08AB856Cu, {holder});
-    ctx.gpr[6] = name;
-    const std::uint32_t level = word(rt, frame.at(0x18u));
-    ctx.gpr[2] = signed_of(level) < 3 ? 1u : 0u;
-    if (signed_of(level) >= 3) {
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = 0u;
-        const std::uint32_t found = call_keep(rt, ctx, 0x088756F0u, {self, 0u, name});
-        ctx.gpr[4] = found;
-        if (found != 0u) {
-            ctx.gpr[5] = 4u;
-            const std::uint32_t converted = call_keep(rt, ctx, 0x0886A9A0u, {found, 4u});
-            ctx.gpr[4] = converted;
-            const std::uint32_t target = call_keep(rt, ctx, 0x08B93734u, {converted});
-            const float x = float_at(rt, frame.at(4u)), y = float_at(rt, frame.at(8u)), z = float_at(rt, frame.at(0xCu));
-            ctx.fpr[12] = x;
-            ctx.fpr[13] = y;
-            ctx.fpr[14] = z;
-            if (target != 0u) {
-                ctx.gpr[4] = target;
-                (void)call_keep(rt, ctx, 0x08870448u, {target}, {x, y, z});
-            }
-        }
-    }
-    const std::uint32_t data = word(rt, frame.at(0x10u));
-    ctx.gpr[4] = data;
-    ctx.gpr[2] = 0x08D75298u;
-    release_body(rt, ctx, data, 0x08D75298u, 0x08B93554u, frame.at(0u), 16u);
 }
 
 // func_089C1368(out, a1, a2, ref): a holder h at sp + 8 = func_089BEE4C(sp + 8) (its object o is *h, null: func_08A5BB7C(D_08CA5EB4) first); p = *ref (null: func_08A5BB7C(D_08CA5E6C) first); a string temporary t at sp + 4 is filled by p's vtable slot 0xC called with (sp + 4, p);
@@ -1362,15 +1233,12 @@ HOT87(0x08AB3774u, func_08AB3774, DoubleWord);
 HOT87N(0x0889A4F0u, func_0889A4F0, Word);
 HOT87N(0x08BD67B8u, func_08BD67B8, Word);
 // Not registered (no compared case changed memory): HOT87(0x08B8ECACu, func_08B8ECAC, Word);
-HOT87(0x0887ED48u, func_0887ED48, Word);
 HOT87(0x08898D30u, func_08898D30, Word);
 HOT87N(0x088AF1D0u, func_088AF1D0, Word);
 HOT87N(0x088A11F8u, func_088A11F8, Word);
 HOT87(0x08BE46A8u, func_08BE46A8, Word);
 // Not registered (its case swallows the compared calls of its decompiled descendants: the destructor chain of this[0xEC]; compared 4, equal 4): HOT87(0x0880D564u, func_0880D564, Word);
-HOT87(0x0887894Cu, func_0887894C, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x0883B600u, func_0883B600, Word);
-HOT87(0x088797F8u, func_088797F8, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x089C1368u, func_089C1368, Word);
 // Not registered (every case would start a thread (not comparable)): HOT87(0x089C151Cu, func_089C151C, Word);
 HOT87(0x089EF8A8u, func_089EF8A8, Word);

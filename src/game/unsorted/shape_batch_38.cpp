@@ -142,18 +142,6 @@ void func_08C730E4(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, target, {self, 0xFFFFFFFFu, top, top - 1u});
 }
 
-// Initialises a record with a 16-word table.
-void func_0888A95C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[8];
-    rt.memory().store16(self + 0x14u, static_cast<std::uint16_t>(ctx.gpr[5]));
-    put(rt, self + 0x20u, ctx.gpr[6]);
-    put(rt, self + 0x24u, ctx.gpr[7]);
-    for (u32 i = 0; i != 0x10u; ++i) put(rt, self + 0x28u + i * 4u, word(rt, source + i * 4u));
-    rt.memory().store8(self + 0x11u, 1u);
-    ctx.gpr[2] = 1u;
-}
-
 // The pending kind of the attached record, or 0 when there is nothing new.
 void func_088E864C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -895,7 +883,6 @@ SHAPE38(0x08BD2ACCu, func_08BD2ACC, Word);
 SHAPE38(0x08BD2B80u, func_08BD2B80, Word);
 SHAPE38(0x08C70D2Cu, func_08C70D2C, Word);
 SHAPE38(0x08C730E4u, func_08C730E4, Word);
-SHAPE38(0x0888A95Cu, func_0888A95C, Word);
 SHAPE38(0x088E864Cu, func_088E864C, Word);
 SHAPE38(0x088FADF0u, func_088FADF0, Word);
 SHAPE38(0x088FB050u, func_088FB050, Word);

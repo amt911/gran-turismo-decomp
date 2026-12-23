@@ -343,42 +343,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // 0x088A6C68 give a value that 0x08B2B5E0 maps; 0x088A748C(object, mapped, value) and 0x08A44D9C(frame + 4, mapped, value, 1)
 // build a frame string that is copied into the slot (unless it is the slot) and released.
 
-// 0x0888BF70 (a0 = a table owner, a1 = an index, a2 = a flag, a3 = a descriptor, t0 = an optional named object): a record
-// {3, a1, flag byte, 0x088A5EE0's pair, the name (0x08896FB8 of t0 + 0x20, copied with 0x08B7C830, or an empty string)} is built on
-// the frame; the use counter pair at owner->0x34 + 0x1560 + 0x1B0 * a1 is advanced (the second half moves to the first, the
-// first + 1 goes to the second) and 0x088936A4(owner->0x18, record) consumes the record.
-void func_0888BF70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] != 0u ? 1u : 0u;
-    const u32 descriptor = ctx.gpr[7];
-    const u32 named = ctx.gpr[8];
-    GuestFrame frame(ctx, 0xB0u);
-    ctx.gpr[6] = flag;  // `sltu $a2, $zero, $a2`: a2 holds the normalized flag from here on (callees read it)
-    put(rt, frame.at(0), 3u);
-    put_byte(rt, frame.at(0xC), flag);
-    put(rt, frame.at(8), index);
-    const GuestResult pair = call_full(rt, ctx, 0x088A5EE0u, {descriptor + 8u, index, flag, descriptor});
-    put(rt, frame.at(0x10), pair.v0);
-    put(rt, frame.at(0x14), pair.v1);
-    if (named != 0u) {
-        const u32 name = call(rt, ctx, 0x08896FB8u, {named + 0x20u});
-        call(rt, ctx, 0x08B7C830u, {frame.at(0x18), name, 0x80u});
-    } else {
-        put_byte(rt, frame.at(0x18), 0u);
-    }
-    const u32 counters = word(rt, owner + 0x34u);
-    const u32 stride = (index << 6) - (index << 4);
-    const u32 slot = counters + stride + (stride << 3) + 0x1560u;
-    if (counters != 0u) {
-        const u32 first = half_at(rt, slot);
-        const u32 second = half_at(rt, slot + 4u);
-        put_half(rt, slot + 2u, second);
-        put_half(rt, slot, first + 1u);
-    }
-    call(rt, ctx, 0x088936A4u, {word(rt, owner + 0x18u), frame.at(0)});
-}
-
 // 0x088A3070 (a0 = this): destructor: vtable 0x08CC27E8; 0x08B61FC0 frees the buffer at +0xC; the object at +8 is released
 // through its vtable slot 4; the array at +4 (count in the word before it, elements of 0x7C bytes) is destroyed last to first
 // through each element's vtable slot 0 and its header freed with 0x08B61FC0; vtable 0x08CC2990.
@@ -470,4 +434,3 @@ void func_0888BF70(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p36::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x0888BF70u, func_0888BF70, Word);

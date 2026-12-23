@@ -162,27 +162,6 @@ void destroy_with_vtable(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // --- 0x08879FC8: looks a component up by name and frees it, then finishes with the object and the argument ------------------
 
 // --- 0x0887E908: two base-class initialisers, a released reference at +0x70, then the object's teardown ---------------------
-void func_0887E908(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x70u;
-        put(rt, self, 0x08CC10C8u);
-        call_set(rt, ctx, 0x0886AA0Cu, {self, 2u});
-        const u32 held = word(rt, self + 0x74u);
-        ctx.gpr[2] = held;
-        if (held != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, held)), {held, word(rt, self + 0x70u)});
-            put(rt, self + 0x74u, 0u);
-            put(rt, self + 0x70u, 0u);
-        }
-        call_set(rt, ctx, 0x0886A858u, {self});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // --- 0x088DD870: how many of the first N entries have a type word of 1 and a field at +0x1FC that is not below -1 -----------
 
 // --- 0x088E6A9C: stores two words in the object a member lookup returns, then finishes on the member ----------------------
@@ -399,4 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p13::name, gt::ReturnKind::kind)
-NEW15(0x0887E908u, func_0887E908, Word);

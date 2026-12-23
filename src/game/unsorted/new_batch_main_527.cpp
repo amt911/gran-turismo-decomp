@@ -187,28 +187,6 @@ void relink_members(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
 // --- 0x08B40080: three handler registrations on the object held at +0xB0, the last one as a tail call ----------
 
 // --- 0x0886F268: two base-class initialisers, a released reference at +0x70, then the teardown ----------------
-void func_0886F268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x70u;
-        put(rt, self, 0x08CBF7D8u);
-        call(rt, ctx, 0x0886AA0Cu, {self, 5u});
-        call(rt, ctx, 0x0886AA0Cu, {self, 2u});
-        const u32 link = self + 0x70u;
-        const u32 held = word(rt, link + 4u);
-        ctx.gpr[2] = held;
-        if (held != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, held)), {held, word(rt, link)});
-            put(rt, link + 4u, 0u);
-            put(rt, link, 0u);
-        }
-    }
-    tail_call(ctx, 0x0886A858u, {self});
-}
-
 // --- 0x088741E4: releases the reference at +0xC, then the second vtable word and the teardown ------------------
 
 // --- 0x0887F9E0: passes a float on to four members, the last one as a tail call --------------------------------
@@ -227,4 +205,3 @@ void func_0886F268(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN527(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_527::name, gt::ReturnKind::kind)
 MAIN527(0x08AAD510u, func_08AAD510, Word);
-MAIN527(0x0886F268u, func_0886F268, Word);

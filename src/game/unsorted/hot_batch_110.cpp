@@ -882,31 +882,6 @@ void func_0885F46C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// func_0888D2E8(self, a1, keys, count, t0, t1): for each of the count halfword keys: with the key also at frame +0, when
-// func_088DB2C8(self->+4, key) finds it, func_0888D088(self, a1, key, func_088DA788(self->+4, key, &key, 1, t0 & 0xFF,
-// t1 & 0xFF)->+0x70, 1, t1 & 0xFF); otherwise self's virtual slot 0x6C runs with (self, a1, &key, 1, t0 & 0xFF, t1 & 0xFF).
-void func_0888D2E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t second = ctx.gpr[5];
-    const std::uint32_t keys = ctx.gpr[6];
-    const std::uint32_t count = ctx.gpr[7];
-    const std::uint32_t low = ctx.gpr[8] & 0xFFu;
-    const std::uint32_t high = ctx.gpr[9] & 0xFFu;
-    if (signed_of(count) <= 0) return;
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t slot = frame.at(0u);
-    for (std::uint32_t index = 0u; index != count; ++index) {
-        const std::uint32_t key = half_u(rt, keys + index * 2u);
-        put16(rt, slot, key);
-        if (call_set(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), key}) != 0u) {
-            const std::uint32_t entry = call_set(rt, ctx, 0x088DA788u, {word(rt, self + 4u), key, slot, 1u, low, high});
-            call_set(rt, ctx, 0x0888D088u, {self, second, key, word(rt, entry + 0x70u), 1u, high});
-        } else {
-            call_virtual_at(rt, ctx, self, 0x6Cu, {self, second, slot, 1u, low, high});
-        }
-    }
-}
-
 inline std::uint32_t unaligned_word(psprecomp::Runtime &rt, std::uint32_t address) {
     return byte_u(rt, address) | byte_u(rt, address + 1u) << 8 | byte_u(rt, address + 2u) << 16 | byte_u(rt, address + 3u) << 24;
 }
@@ -1113,7 +1088,6 @@ HOT110(0x08A2811Cu, func_08A2811C, Word);
 HOT110(0x08C4624Cu, func_08C4624C, Word);
 // HOT110(0x088692E8u, func_088692E8, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x0885F46Cu, func_0885F46C, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT110(0x0888D2E8u, func_0888D2E8, Word);
 // HOT110(0x088BA534u, func_088BA534, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT110(0x088F19DCu, func_088F19DC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT110(0x088CFDC8u, func_088CFDC8, Word);

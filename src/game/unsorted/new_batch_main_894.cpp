@@ -357,25 +357,6 @@ void func_08A55058(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A7D4E4u, {self});
 }
 
-// 0x0886C74C (a0 = object): takes the pointer at +4, resets the list at +0x1F4 of it around the node at its +8 (into
-// 0x08B95120), then links the list at +0x1F8: head/tail at +0x0C / +0x10 of the 0x1F4 block, next/previous cleared.
-void func_0886C74C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 base = word(rt, ctx.gpr[4] + 4u);
-    const u32 block = base + 0x1F4u;
-    const u32 node = base + 0x1F8u;
-    ctx.gpr[16] = block;
-    ctx.gpr[17] = node;
-    const u32 argument = word(rt, block + 8u);
-    const u32 result = call_keep(rt, ctx, 0x08B95120u, {block, argument}).v0;
-    put(rt, block + 0x10u, node);
-    put(rt, block + 0x14u, 0u);
-    put(rt, block + 0x0Cu, node);
-    put(rt, block + 8u, 0u);
-    ctx.gpr[2] = result;
-}
-
 // 0x088F121C (a0 = object): 0x08B498AC(a0 = frame + 4, a1 = frame, f12 = the angle at +0x34), then
 // f0 = (+0x24) * frame[0] + (+0x28) * frame[1]; v0 stays the callee's.
 void func_088F121C(Runtime &rt, AllegrexContext &ctx) {
@@ -498,7 +479,6 @@ NEW894(0x089CC760u, func_089CC760, Word);
 NEW894(0x089E4B34u, func_089E4B34, Word);
 NEW894(0x08A0E888u, func_08A0E888, Word);
 NEW894(0x08A55058u, func_08A55058, Word);
-NEW894(0x0886C74Cu, func_0886C74C, Word);
 NEW894(0x088F121Cu, func_088F121C, Word);
 NEW894(0x0890804Cu, func_0890804C, Word);
 NEW894(0x08932B28u, func_08932B28, Word);

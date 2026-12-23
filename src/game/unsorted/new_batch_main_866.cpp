@@ -87,32 +87,6 @@ u32 bits_of(float value) { return std::bit_cast<u32>(value); }
 // one at *(object + 0xD00), multiply them (vmmul.q M000, M200, M100) and store the four columns at +0x840 .. +0x870.
 // v0 = object + 0x800 either way.
 
-// 0x0888D82C (a0 = self, a1 = first, a2 = second, a3 = a flag byte): looks up the object at *(self + 4) and sets bit 0 of
-// its byte +0x198 when the flag is zero, bit 1 when it is not; only the flag-zero path also queues a 0x18-tagged record
-// (second at +8, first at +0xC) through 0x088936A4(*(self + 0x18), record). v0 = the object, or the queue call's answer.
-void func_0888D82C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    SavedRegisters saved(ctx, {16, 17, 18});
-    GuestFrame frame(ctx, 0xB0u);
-    ctx.gpr[18] = second;
-    ctx.gpr[17] = first;
-    ctx.gpr[16] = self;
-    const u32 object = call_set(rt, ctx, 0x088DA788u, {word(rt, self + 4u), first});
-    if (flag == 0u) {
-        put8(rt, object + 0x198u, byte_u(rt, object + 0x198u) | 1u);
-        ctx.gpr[2] = object;
-        return;
-    }
-    put8(rt, object + 0x198u, byte_u(rt, object + 0x198u) | 2u);
-    put(rt, frame.at(0u), 0x18u);
-    put(rt, frame.at(8u), second);
-    put(rt, frame.at(0xCu), first);
-    call_set(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0u)});
-}
-
 // 0x08A83FB8 (a0 = object, a1 = destination, a3 = pointer to the range object): the range holds the word at *a3 (an
 // assert, 0x08A5BB7C, when it is null) and the two words at +0x18 / +0x1C of a0, XORed with what the vtable slot 0x50 of
 // that object returns in v0 and v1; 0x08A83160 builds it from (a1, low ^ v0, high ^ v1), 0x08A5BAD8 assigns it into
@@ -322,7 +296,6 @@ void func_08BED6FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW866(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_866::name, gt::ReturnKind::kind)
-NEW866(0x0888D82Cu, func_0888D82C, Word);
 NEW866(0x08B42618u, func_08B42618, Word);
 NEW866(0x08BE6674u, func_08BE6674, Word);
 NEW866(0x08A5E338u, func_08A5E338, Word);

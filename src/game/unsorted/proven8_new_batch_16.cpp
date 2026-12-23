@@ -193,30 +193,6 @@ void func_08C7A730(Runtime &rt, AllegrexContext &ctx) {
 // 0x0886DF90 (a0 = this, a1 = a value): 0x0886A9A0(this, 6) gates a preparatory 0x0886AAA4(this, *(this + 0x70) + 0x28);
 // then 0x08874BE0(*(this + 0x70) + 0x28, value) answers 1, or answers 0 after 0x0886AA0C(this, 6). v0 = that 1 or 0.
 
-// 0x08882928 (a0 = object): stores vtable 0x08CC1460, 0x08882854(*(object + 0xC), *(object + 8)) prepares the member
-// at +0xC, the helper at +0x10 is released through its first virtual (0x08A5BA08-like arguments: its table and
-// *(object + 0xC)) and both words cleared, vtable 0x08CBF428 is stored and 0x08B64654(object) finishes.
-void func_08882928(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0xCu;
-    put(rt, self, 0x08CC1460u);  // the jal's delay slot
-    ctx.gpr[2] = 0x08CC1460u;
-    call_set(rt, ctx, 0x08882854u, {word(rt, self + 0xCu), word(rt, self + 8u)});
-    const u32 helper = word(rt, self + 0x10u);
-    if (helper != 0u) {
-        ctx.gpr[3] = word(rt, helper);
-        call_keep(rt, ctx, word(rt, word(rt, helper)), {helper, word(rt, self + 0xCu)});
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0xCu, 0u);
-    }
-    put(rt, self, 0x08CBF428u);
-    ctx.gpr[2] = 0x08CBF428u;
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x0889844C (a0 = object): stores vtable 0x08CC20A8, releases the helpers at +0x38 and +0x30 through slot 4 of their
 // tables (their word +4) and clears the slots, 0x088F897C(object) runs and 0x08B64654(object) finishes.
 
@@ -443,7 +419,6 @@ void func_08AC7F94(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p8::name, gt::ReturnKind::kind)
 NEW16(0x08C7A730u, func_08C7A730, Word);
-NEW16(0x08882928u, func_08882928, Word);
 NEW16(0x08AC7F94u, func_08AC7F94, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
