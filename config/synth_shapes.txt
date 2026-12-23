@@ -4615,11 +4615,9 @@
 
 # Functions no scene compared without a shape (2026-12-22; drafted by deepseek-v4.1-flash, kept only where the gate then compared equal).
 # 0x08BE7504: the same code as 0x08B89A44.
-0x08BE7504 reg:a0=struct:16
 # 0x08C08F74: the same code as 0x08B89A44.
 0x08C08F74 reg:a0=struct:16
 # 0x08C14A3C: the same code as 0x08B89A44.
-0x08C14A3C reg:a0=struct:16
 # 0x08965DA0: a1 is a {word, adj} member-function pair: lw v1,8(a1) tested for bit 0 selects virtual
 # (lw v1,4(a1) then table[word+adj] is loaded and jumped to) or direct; a0/a2 are only passed on.
 0x08965DA0 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
@@ -4698,13 +4696,10 @@
 # 0x08A521F8: the same code as 0x0880A62C.
 0x08A521F8 reg:a1=struct:16 field:+0x0=ptr
 # 0x0880F080: a1 is only passed on; a0 is forwarded to 0x08969190(a0, 0x08CF6ED8) and 0x0880EFB4.
-0x0880F080 reg:a0=struct:16
 # 0x08C38638: the same code as 0x08C38290.
 0x08C38638 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
 # 0x08C4CAD4: the same code as 0x08C4C8E8.
-0x08C4CAD4 reg:a0=struct:16
 # 0x08BAA174: the same code as 0x08BA8E60.
-0x08BAA174 reg:a0=struct:80 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr field:+0xC=ptr field:+0x10=ptr field:+0x1C=ptr
 # 0x08BF0390: a0 is the holder: lw v1,0x18(a0)/lw a2,0x14(a0) are a member-function pair (adj at +0x18, word at
 # +0x14), a1 is the object the first call is made on (lw v0,0(a1+adj)); the +0x20/+0x1C pair is called on its result.
 0x08BF0390 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
@@ -4718,7 +4713,6 @@
 # 0x08C37320: the same code as 0x08C08F7C.
 0x08C37320 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
 # 0x08869FF0: lw a0,4(a0); a0+0x4238 then tail-calls 0x0886BC7C.
-0x08869FF0 reg:a0=struct:16 field:+0x4=ptr
 # 0x08869F74: lw a0,4(a0); a0+0x4238 tail-calls 0x0886B510(a0, a1, a2&0xFFFF, a3&0xFF).
 0x08869F74 reg:a0=struct:16 field:+0x4=ptr
 # 0x08869F88: the same code as 0x08869F74.
@@ -4728,7 +4722,6 @@
 # 0x08C72DE4: the same code as 0x08B9953C.
 0x08C72DE4 reg:a0=struct:16 field:+0x0=word:0x08CC1C58
 # 0x08C30768: the same code as 0x08C3071C.
-0x08C30768 reg:a0=struct:16
 # 0x08BFDB48: a0 holder: +0x18/+0x14 member-function pair called on a1 (lw v0,0(a1+adj)); its result then gets
 # the +0x20/+0x1C pair called (adj/word).
 0x08BFDB48 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
@@ -4785,3 +4778,307 @@
 0x08B8A600 reg:a0=struct:16 field:+0x4=word:0x0880B638
 # 0x089BD5DC: call 0x089BD5D4 -> 0x089BD4DC (no argument; result from a global); lw v1,0x14C(v0) only when v0 != 0; a0 is shaped to keep the harness's random register safe.
 0x089BD5DC reg:a0=struct:16
+
+# Input shapes drafted by deepseek-v4.1-flash from the asm; each one's function was compared with it (dealer, race, buy: 0 mismatched, 2026-12-22).
+0x0880C584 reg:a0=struct:544
+0x08886F74 reg:a0=struct:16 field:+0x4=ptr
+0x0888712C reg:a1=struct:96 field:+0x54=int:0..0
+0x08889BCC reg:a0=struct:16 field:+0x0=ptr
+0x088B1A90 reg:a0=struct:1024 field:+0x330=word:0 field:+0x2DC=int:0..0 field:+0x2E0=int:0..0 field:+0x2E4=int:0..0 field:+0x2E8=int:0..0 field:+0x2F0=int:0..0 field:+0x2F4=int:0..0
+0x088ECDCC reg:a0=struct:1024
+0x088ECE38 reg:a0=struct:1024
+0x088FA8AC reg:a0=struct:16 field:+0x4=ptr
+0x088FDDD4 reg:a0=struct:32 field:+0x14=ptr global:0x08CE9EF8=struct:16
+0x0892946C reg:a0=struct:16 field:+0x8=ptr
+0x0892A3F4 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0
+0x0892A5A4 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0
+0x0892A5E4 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0
+0x0892A7E0 reg:a1=struct:16 field:+0x0=int:0..0 field:+0x4=word:0
+0x089756C0 reg:a2=struct:16 field:+0x0=int:0..0 field:+0x4=int:0..0
+0x08985DE4 reg:a0=struct:48
+0x089BE8C0 reg:a0=struct:560 field:+0x38=word:0x08CC1C58 field:+0x22C=word:0x08CC1C58
+0x089F57A8 reg:a0=struct:96
+0x089FC788 reg:a0=struct:320
+0x08A04E84 reg:a0=struct:192 field:+0x0=ptr
+0x08A4DB60 reg:a0=struct:64
+0x08A9223C reg:a1=struct:16
+0x08AB4E18 reg:a1=struct:16 field:+0x0=ptr field:+0x4=word:0x08CC1C58
+0x08AC0A44 reg:a3=struct:16
+0x08ACE768 reg:a0=struct:784
+0x08AD4344 reg:a0=struct:112 field:+0x0=word:0x08CC1C58
+0x08AE55D0 reg:a1=struct:96 field:+0x38=word:0x0880B638 field:+0x4C=int:0..0
+0x08AE7DBC reg:a1=struct:32 field:+0x10=ptr
+0x08AE7F3C reg:a0=struct:48 field:+0x1C=ptr
+0x08AF3E48 reg:a1=struct:32 field:+0x4=ptr field:+0x8=ptr
+0x08AF4010 reg:a0=struct:16 field:+0x4=ptr
+0x08AFA790 reg:a1=struct:16 field:+0x0=word:0x08CC1C58
+0x08B0C3DC reg:a0=struct:32 field:+0x18=word:0x0880B638
+0x08B0C9B8 reg:a1=struct:48 field:+0x8=ptr
+0x08B109F0 reg:a1=struct:16 field:+0xC=word:0
+0x08B193F8 reg:a1=struct:48 field:+0x8=ptr field:+0x2C=ptr
+0x08B46984 reg:a0=struct:64 field:+0x0=word:0x08CDAAB8
+0x08B47E34 reg:a1=struct:16 field:+0x0=word:0x08CC1C58
+0x08B9EF54 reg:a1=struct:16
+0x08B9F1E4 reg:a1=struct:16
+0x08B9F2AC reg:a1=struct:16
+0x08B9F4C8 reg:a1=struct:16
+0x08B9F5A0 reg:a1=struct:16
+0x08BB8F14 reg:a0=struct:1024 field:+0x30=word:0x08CC1C58
+0x08BB9BB0 reg:a1=struct:16 field:+0x0=word:0
+0x08BBD154 reg:a0=struct:32 field:+0x0=word:0x0880B638 field:+0x4=ptr field:+0xC=word:0x0880B638 field:+0x10=int:0..0
+0x08BC35D4 reg:a1=struct:16
+0x08BC3670 reg:a1=struct:16
+0x08BC3798 reg:a1=struct:16
+0x08BC382C reg:a1=struct:16
+0x08BC3CE8 reg:a1=struct:16
+0x08BC3E48 reg:a1=struct:16
+0x08BC3F18 reg:a1=struct:16
+0x08BEBB28 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+0x08BFF578 reg:a1=struct:48 field:+0x14=word:0x08894B60 field:+0x18=int:0..0 field:+0x1C=word:0x08894B60 field:+0x20=int:0..0
+0x08C06104 reg:a0=struct:48 field:+0x14=word:0x08894B60 field:+0x18=int:0..0 field:+0x1C=word:0x08894B60 field:+0x20=int:0..0
+0x08C075FC reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+0x08C08B34 reg:a1=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+0x08C09224 reg:a0=struct:16 field:+0xC=ptr
+0x08C0F87C reg:a1=struct:48 field:+0x14=word:0x08894B60 field:+0x18=int:0..0 field:+0x1C=word:0x08894B60 field:+0x20=int:0..0
+0x08C2CE7C reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+0x08C2DD8C reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+0x08C2DEF4 reg:a0=struct:48 field:+0x14=int:0..0 field:+0x18=int:0..0 field:+0x1C=int:0..0
+0x08C3070C reg:a0=struct:48 field:+0x10=word:0 field:+0x18=word:0 field:+0x1C=word:0 field:+0x20=ptr field:+0x28=word:0
+0x08C38110 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
+0x08C4D0D0 reg:a1=struct:16 field:+0x0=word:0
+0x08C4F94C reg:a2=struct:16 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr
+# 0x0880A62C: generic layout, not read from the asm: small integers and a real table at +0.
+0x0880A62C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x0880A8DC: generic layout, not read from the asm: null members, except +0xCC.
+0x0880A8DC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xCC=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x0880DA14: generic layout, not read from the asm: null members, except +0xCC.
+0x0880DA14 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xCC=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x0880F080: generic layout, not read from the asm: small integers and a real table at +0.
+0x0880F080 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x088378B0: generic layout, not read from the asm: small integers and a real table at +0.
+0x088378B0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08838EA4: generic layout, not read from the asm: small integers and a real table at +0.
+0x08838EA4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# then lw v0,0(a0); lw v1,0(v0); lw a0,8(v0); lw a3,0(a1); lw a1,8(a3); lw a2,4(a3) -> copy of 32-byte records (a1 record table).
+# fault 0x10: v1=0 (0x08CF1B30+0x3F90 word was word:0x08CF1B30 only, 0x08CF1B30+0x3F90 was random/0). a0+0 must point at an object
+# whose +0x3F90 holds a pointer to a block holding the size words (v1 -> 0 at +4 written, v0=v1 word, +8 pointer).
+0x0885EE40 reg:a0=struct:16 field:+0x0=obj:o obj:o=struct:1024 field:+0x3FC=obj:t obj:t=struct:16 field:+0x0=obj:v field:+0x8=obj:b reg:a1=struct:16 field:+0x0=obj:r obj:r=struct:16 field:+0x4=int:1..1 field:+0x8=obj:d obj:v=struct:16 field:+0x0=obj:b obj:b=struct:16 field:+0x0=obj:v obj:d=struct:16
+# 0x08869FF0: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08869FF0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08869FFC: a0->+4 = p1; p1+0x4238+0x88 = obj; obj+0x50 = v; v+0 = table; table+0x3C = virtual code ptr
+# p1 (at +0x42C0 = 0x4238+0x88) is read at +0x50, so o1 is the object; o1+0x50 -> o2; o2+0 -> vt; vt+0x3C -> code
+0x08869FFC reg:a0=struct:16 field:+0x4=obj:o1 obj:o1=struct:96 field:+0x50=obj:o2 obj:o2=struct:64 field:+0x0=obj:vt obj:vt=struct:64 field:+0x3C=word:0x0880B638
+# 0x0887C5AC: lw v0,4(a0) -> lw a0,0(v0) -> lw v1,0(a0) -> lw v0,0xC(v1) -> jr v0; three levels of pointers, v1 is a vtable with slot +0xC (0x08CC1C58 returns at once).
+0x0887C5AC reg:a0=struct:16 field:+0x4=obj:b obj:b=struct:16 field:+0x0=obj:c obj:c=struct:16 field:+0x0=word:0x08CC1C58
+# 0x0888B6C8: generic layout, not read from the asm: every member an object whose members point back at it.
+0x0888B6C8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x0888B980: generic layout, not read from the asm: every member an object whose members point back at it.
+0x0888B980 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x0889DDA4: generic layout, not read from the asm: null members, except +0x34.
+0x0889DDA4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x34=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x088EBB90: generic layout, not read from the asm: every member an object whose members point back at it.
+0x088EBB90 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x088ECBB0: generic layout, not read from the asm: every member an object whose members point back at it.
+0x088ECBB0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x088F0868: generic layout, not read from the asm: null members, except +0xCC.
+0x088F0868 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xCC=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x089175C0: generic layout, not read from the asm: every member an object whose members point back at it.
+0x089175C0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08917EC4: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08917EC4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x0892A7F0: generic layout, not read from the asm: every member an object whose members point back at it.
+0x0892A7F0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x089768CC: generic layout, not read from the asm: small integers and a real table at +0.
+0x089768CC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08976B64: generic layout, not read from the asm: null members, except 6 of them.
+0x08976B64 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08976F28: generic layout, not read from the asm: small integers and a real table at +0.
+0x08976F28 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08985DD4: a1 = 0x08CA38E0 (table), a2 = a1; tail 089EC820(a0, 0x08CA38E0, a2, a3...).
+# 089EC820: lbu v0,0x24(a0); bnez skip; lw s0,0x10(a0); if s0: 08A71AB8(s0, 9): lw v1,0(s0); lw v0,0x10C(v1);
+# jalr v0 -> s0 = a0+0x10 is an object with a vtable at +0 (slot 0x10C); +0x20 is a count (loop bound), +0x28 index.
+0x08985DD4 reg:a0=struct:48 field:+0x10=obj:o field:+0x20=int:0..0 field:+0x24=int:1..1 field:+0x28=int:0..0 obj:o=struct:32 field:+0x0=word:0x08CC1C58
+# 0x08992170: generic layout, not read from the asm: zeros and a real table at +0.
+0x08992170 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08993C14: generic layout, not read from the asm: small integers and a real table at +0.
+0x08993C14 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x0899574C: generic layout, not read from the asm: null members, except 6 of them.
+0x0899574C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x0899B004: generic layout, not read from the asm: null members, except 6 of them.
+0x0899B004 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x089B5518: generic layout, not read from the asm: small integers and a real table at +0.
+0x089B5518 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x089C5C78: generic layout, not read from the asm: small integers and a real table at +0.
+0x089C5C78 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x089D4FB8: generic layout, not read from the asm: small integers and a real table at +0.
+0x089D4FB8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x089ED354: generic layout, not read from the asm: null members, except 6 of them.
+0x089ED354 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x089ED5E0: generic layout, not read from the asm: small integers and a real table at +0.
+0x089ED5E0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x089FD58C: lw v0,0(a0); if v0==a0 return; else walk lw v0,0(v0) until back at a0: circular self list.
+0x089FD58C reg:a0=struct:16 field:+0x0=self:+0
+# 0x089FDA44: generic layout, not read from the asm: small integers and a real table at +0.
+0x089FDA44 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x089FE8F8: generic layout, not read from the asm: small integers and a real table at +0.
+0x089FE8F8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x089FE9C8: generic layout, not read from the asm: null members, except 6 of them.
+0x089FE9C8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08A0390C: generic layout, not read from the asm: null members, except 6 of them.
+0x08A0390C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08A0C9EC: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A0C9EC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A0DD78: generic layout, not read from the asm: null members, except 6 of them.
+0x08A0DD78 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08A0EA3C: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A0EA3C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A12000: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A12000 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A31690: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A31690 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A391B0: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A391B0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A3A898: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A3A898 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A3EF10: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A3EF10 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A43EC8: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A43EC8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A58DEC: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08A58DEC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08A61BD8: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A61BD8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A64E34: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A64E34 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A65328: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A65328 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A656F8: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A656F8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A65EB4: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A65EB4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A66C08: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A66C08 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A66F10: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A66F10 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+0x08A6BA4C reg:a0=struct:16 reg:a1=struct:16 field:+0x0=ptr
+0x08A8DAAC reg:a0=struct:48 field:+0x24=ptr reg:a1=struct:16 field:+0x0=ptr
+# 0x08A903FC: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A903FC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08A95DE0: generic layout, not read from the asm: small integers and a real table at +0.
+0x08A95DE0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08AABB74: generic layout, not read from the asm: small integers and a real table at +0.
+0x08AABB74 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08AAC03C: generic layout, not read from the asm: small integers and a real table at +0.
+0x08AAC03C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08AAC63C: generic layout, not read from the asm: small integers and a real table at +0.
+0x08AAC63C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08AAE4B4: generic layout, not read from the asm: null members, except +0x10.
+0x08AAE4B4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x10=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08AB3F80: generic layout, not read from the asm: small integers and a real table at +0.
+0x08AB3F80 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08ACB30C: generic layout, not read from the asm: zeros and a real table at +0.
+0x08ACB30C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08ACC4A4: generic layout, not read from the asm: every member points into a block of zeros.
+0x08ACC4A4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:s+0x20 rest=obj:s+0x20 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08AD4460: generic layout, not read from the asm: zeros and a real table at +0.
+0x08AD4460 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08AF2B20: generic layout, not read from the asm: every member an object whose members point back at it, tables that return 0.
+0x08AF2B20 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CDA7B8 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CDA7B8 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CDA7B8 rest=obj:n
+# 0x08AF41CC: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08AF41CC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08AFD2A4: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08AFD2A4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08B117B4: generic layout, not read from the asm: zeros and a real table at +0.
+0x08B117B4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08B1A644: generic layout, not read from the asm: null members, except +0x3C.
+0x08B1A644 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x3C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08B41AD0: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08B41AD0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08B447B0: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08B447B0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08B47530: generic layout, not read from the asm: zeros and a real table at +0.
+0x08B47530 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08B56804: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08B56804 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08B89A44: generic layout, not read from the asm: zeros and a real table at +0.
+0x08B89A44 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08B89A4C: generic layout, not read from the asm: zeros and a real table at +0.
+0x08B89A4C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08B89AEC: generic layout, not read from the asm: zeros and a real table at +0.
+0x08B89AEC reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08B96F90: generic layout, not read from the asm: small integers and a real table at +0.
+0x08B96F90 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08B9EFE8: generic layout, not read from the asm: small integers and a real table at +0.
+0x08B9EFE8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08BA8E60: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08BA8E60 reg:a0=obj:o+0x8 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08BA8E68: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08BA8E68 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08BAA174: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08BAA174 reg:a0=obj:o+0x8 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08BAA274: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08BAA274 reg:a0=obj:o+0x8 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08BAA27C: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08BAA27C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08BAE39C: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08BAE39C reg:a0=obj:o+0x4 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08BAE448: the same code as 0x08BAD9AC.
+0x08BAE448 reg:a0=struct:256 field:+0x84=obj:o1 field:+0x98=obj:o2 field:+0xAC=obj:o3 field:+0xC0=obj:o4 obj:o1=struct:16 field:+0x0=word:0x08CC1C58 obj:o2=struct:16 field:+0x0=word:0x08CC1C58 obj:o3=struct:16 field:+0x0=word:0x08CC1C58 obj:o4=struct:16 field:+0x0=word:0x08CC1C58
+# Body: v1 = lw p+0x48 (so a0+0x30); v0 = p + 12*v1; a0' = lw v0+0x1C (so a0+0x1C+12*v1 -> field +0x1C with v1=0);
+# a0' + 32*a1 (a1=0) -> lh 0x1C(a0'), write to a2. v1 is a small index into a pointer table at p+0x1C, so put the object pointer
+# at p+0x1C = a0+0x4. Fault 0x8A9AF38A came from a random word at +0x1C used as pointer.
+0x08BBAF7C reg:a0=struct:128 field:+0x4=obj:t field:+0x30=int:0..0 obj:t=struct:64 field:+0x1C=int:0..0
+# 0x08BBB450: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08BBB450 reg:a0=obj:o+0x18 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08BBB540: generic layout, not read from the asm: every member an object whose members point back at it.
+0x08BBB540 reg:a0=obj:o+0x18 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# 0x08BC3954: generic layout, not read from the asm: small integers and a real table at +0.
+0x08BC3954 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# 0x08BE7368: generic layout, not read from the asm: zeros and a real table at +0.
+0x08BE7368 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08BE7504: the same code as 0x08B89A44.
+0x08BE7504 reg:a0=struct:256 field:+0x64=word:0 field:+0x68=word:0 field:+0x6C=word:0 field:+0x70=word:0 field:+0x74=word:0 field:+0x7C=word:0
+# 0x08BE750C: generic layout, not read from the asm: zeros and a real table at +0.
+0x08BE750C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08BE7530: generic layout, not read from the asm: zeros and a real table at +0.
+0x08BE7530 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08BFE1D8: generic layout, not read from the asm: null members, except 6 of them.
+0x08BFE1D8 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C0AA00: generic layout, not read from the asm: null members, except 6 of them.
+0x08C0AA00 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C0AA10: generic layout, not read from the asm: null members, except 6 of them.
+0x08C0AA10 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C0AA18: generic layout, not read from the asm: null members, except 6 of them.
+0x08C0AA18 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C0EC9C: generic layout, not read from the asm: null members, except 6 of them.
+0x08C0EC9C reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C0ECA4: generic layout, not read from the asm: null members, except 6 of them.
+0x08C0ECA4 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C0ECF4: generic layout, not read from the asm: null members, except +0x64.
+0x08C0ECF4 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x64=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C0EE98: generic layout, not read from the asm: null members, except 6 of them.
+0x08C0EE98 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C0F07C: generic layout, not read from the asm: zeros and a real table at +0.
+0x08C0F07C reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08C0FDA8: generic layout, not read from the asm: null members, except 6 of them.
+0x08C0FDA8 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C100F0: generic layout, not read from the asm: null members, except 6 of them.
+0x08C100F0 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C14754: generic layout, not read from the asm: null members, except 6 of them.
+0x08C14754 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xC4=obj:s field:+0xCC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# 0x08C14A34: generic layout, not read from the asm: zeros and a real table at +0.
+0x08C14A34 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08C14A3C: the same code as 0x08B89A44.
+0x08C14A3C reg:a0=struct:256 field:+0x64=word:0 field:+0x68=word:0 field:+0x6C=word:0 field:+0x70=word:0 field:+0x74=word:0 field:+0x7C=word:0
+# 0x08C3071C: generic layout, not read from the asm: zeros and a real table at +0.
+0x08C3071C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08C30768: generic layout, not read from the asm: zeros and a real table at +0.
+0x08C30768 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08C3D7E0: generic layout, not read from the asm: zeros and a real table at +0.
+0x08C3D7E0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08C3D950: generic layout, not read from the asm: zeros and a real table at +0.
+0x08C3D950 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
+# 0x08C4CAD4: the same code as 0x08C4C8E8.
+0x08C4CAD4 reg:a0=struct:1024
+# 0x08C73724: a1 = obj+0x10 (a1[0] = inner block s; count at s-0xC; bytes at s[0]); a0->*(a0)=s; a2 index into bytes.
+0x08C73724 reg:a0=struct:16 field:+0x0=obj:s obj:s=struct:16 field:+0xC=int:1..2 field:+0x0=bytes:"abc" reg:a1=obj:b+0x10 obj:b=struct:32 field:+0xC=int:1..2 field:+0x10=obj:s
