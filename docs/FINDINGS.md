@@ -4543,3 +4543,14 @@ code in an older log: 828 without evidence, not 140. The first list was incomple
 - **An object whose virtuals return nothing gives false mismatches** in every function that hands back the virtual's v0 (`08B9A4C4`, `08AA2AB8`, `08A582D0`):
   the original leaves the slot's address in v0. A table whose slots return a value compares them all.
 
+## An unverified function was wrong: `std::string::insert` (2026-12-23)
+
+`08BAFD74` (insert `n` characters of `s` at a position) replaces through the safe path when `s` lies outside the string's own buffer, and in place when it points
+into it. The C had the second half of that test inverted: a source at a higher address than the string's end went through the in-place path, which moves the
+source pointer along with the reallocated buffer and copies from the wrong place. It was registered and played for weeks with no compared case.
+- **Input shapes can be inferred from the asm by a script.** Follow what each argument leads to, through the calls too: a loaded word used as a base is an
+  object, one whose words are called is a table, one moved back 0xC is a libstdc++ string (the shared empty one is `0x08D74FDC`), one compared with an address
+  inside its own block is a list head, two words compared with each other are a range. It compared 254 of the 538 functions left in a few minutes; the model had
+  compared 9 % to 26 % of the lines it wrote.
+- **A null string member faults at -4 in `08B60824`**: 49 functions stopped there for that one reason.
+
