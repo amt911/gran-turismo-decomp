@@ -14,9 +14,10 @@ compilers are not public).
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
-> - **🧩 Decompilation:** 35,987 of 36,009 functions (99.94 %; 99.79 % of the bytes) are readable C/C++ (by hand or from a template). The
+> - **🧩 Decompilation:** 35,987 of 36,009 functions (99.94 %; 99.79 % of the bytes) are C/C++ in `src/` (by hand or from a template); about 1,700
+>   of them still follow the original register by register and are being rewritten as structured C. The
 >   other 22 are the C++ runtime's own machinery and stay recompiled for now (below). The rest were checked against the
->   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 263 have none of the
+>   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 126 have none of the
 >   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 1,680 functions have their real name, each
 >   with its evidence in `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
@@ -69,7 +70,7 @@ special cases ([design](docs/superpowers/specs/2026-12-22-last-functions-design.
 | `08B35530` `08B35EC4` | `break 0`: the console stops there | read, not verified |
 | `08BEFE30` | drafted, no case runs to its end yet | open |
 
-Of the rest, 263 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
+Of the rest, 126 are written but not verified by anything yet: [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
 
 ## What is here and what is not
 
