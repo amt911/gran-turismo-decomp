@@ -4594,6 +4594,9 @@ block, a method pointer gets a small real function). It wrote 90,000 inputs in h
 
 3,000 rewritten bodies passed every computed input in the dealer scene; nine of the 777 that had race inputs differed there. A function needs the inputs of
 more than one scene before its new body counts as equal.
+- **Computed inputs are not enough: fuzz every new body.** 3,389 rewrites had passed those inputs in two scenes, the static audits and the sabotage. The
+  gate's own generated inputs over the eleven scenes then found 12 that differ, and five seconds of `tools.equiv.fuzz` per function found 296 (8.7 %;
+  the two lists share five). About half of the 296 differ only in a word of the stack a callee gets to see; nobody sorted them: all 303 have their old body back.
 - **A dropped argument stays invisible** while the register still holds the right value from before. Two aids showed them: garbage in every register the
   function does not take, and `tools.call_audit` (it found a reference count that was not given its `-1`, which every comparison had passed).
 - **A new body loses its proof.** The lines of `config/proven.txt`, `fuzzed.txt` and `scripted.txt` speak of the text they were made for: take them out when

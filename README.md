@@ -15,9 +15,9 @@ compilers are not public).
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
 >   settings: [`docs/COMPILAR.md`](docs/COMPILAR.md) §5b.
 > - **🧩 Decompilation:** 35,987 of 36,009 functions (99.94 %; 99.79 % of the bytes) are C/C++ in `src/` (by hand or from a template); structured
->   rewrites: 3,389 of 7,764 bodies that kept values in PSP registers are structured C now, the rest follow. The
+>   rewrites: 3,086 of 7,764 bodies that kept values in PSP registers are structured C now, the rest follow. The
 >   other 22 are the C++ runtime's own machinery and stay recompiled for now (below). The rest were checked against the
->   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 123 have none of the
+>   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 126 have none of the
 >   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 1,680 functions have their real name, each
 >   with its evidence in `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
