@@ -648,58 +648,8 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 // 0x08C335FC(this + 8, node, &other) (its +0x14 word cleared first) and the other's block released. Finally
 // 0x08A71B00(holder, word(word(node + 0x14) + 4)) runs and the local's block is released.
 
-// 0x0884EFAC (a0 = a destination object, a1 = passed on, a2 = a count, a3 = an object): 0x0884D660(&local, a1) answers an
-// object (0x08A5BB7C reports 0x08C9D198 when missing) that 0x0884D3D8 answers a record for, the local being released; with a
-// positive count the object's +0xC virtual fills a local whose 8 bytes are copied (0x08B7C830) to
-// 0x08896FB0(record) + 0x80 and released; otherwise 0x08B85EB8(&second, 0x08896FB0(record) + 0x80, &marker) and
-// 0x08A6D2D4(&third, &second) build a value the destination takes (0x08A5BAD8), and both locals are released.
-void func_0884EFAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[21] = destination;     // s5
-    ctx.gpr[20] = frame.at(0xCu);  // s4
-    ctx.gpr[18] = source;          // s2
-    ctx.gpr[17] = count;           // s1
-    call(rt, ctx, 0x0884D660u, {frame.at(0xCu), ctx.gpr[5]});
-    const u32 object = word(rt, frame.at(0xCu));
-    ctx.gpr[16] = object;  // s0
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D198u});
-    const u32 record = call(rt, ctx, 0x0884D3D8u, {object});
-    ctx.gpr[19] = record;  // s3
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    if (static_cast<s32>(count) > 0) {
-        const u32 value = word(rt, source);
-        ctx.gpr[16] = value;  // s0
-        if (value == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-        call_indirect(rt, ctx, word(rt, word(rt, value) + 0xCu), {frame.at(0x10u), value});
-        const u32 target = call(rt, ctx, 0x08896FB0u, {record});
-        call(rt, ctx, 0x08B7C830u, {target + 0x80u, word(rt, frame.at(0x10u)), 8u});
-        const u32 block = word(rt, frame.at(0x10u));
-        ctx.gpr[16] = block - 0xCu;  // s0
-        ctx.gpr[2] = 0x08D74FD0u;    // v0 stays the empty block when nothing is released
-        release_counted(rt, ctx, block, frame.at(1u));
-    } else {
-        const u32 target = call(rt, ctx, 0x08896FB0u, {record});
-        ctx.gpr[16] = frame.at(4u);  // s0
-        ctx.gpr[17] = frame.at(8u);  // s1
-        call(rt, ctx, 0x08B85EB8u, {frame.at(4u), target + 0x80u, frame.at(2u)});
-        call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-        ctx.gpr[5] = word(rt, frame.at(8u));  // loaded in the branch's delay slot, taken or not
-        if (destination != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {destination, ctx.gpr[5]});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        const u32 block = word(rt, frame.at(4u));
-        ctx.gpr[16] = block - 0xCu;  // s0
-        ctx.gpr[2] = 0x08D74FD0u;
-        release_counted(rt, ctx, block, frame.at(0u));
-    }
-}
-
 } // namespace
 } // namespace new_batch_22_p28
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p28::name, gt::ReturnKind::kind)
-NEW22(0x0884EFACu, func_0884EFAC, Word);

@@ -82,84 +82,8 @@ void destroy_array(Runtime &rt, AllegrexContext &ctx, u32 begin, u32 end, u32 si
     } while (more);
 }
 
-// 0x088845A0 (a0 = object): destructor body; releases three owned objects, two member arrays and a shared block (tail call).
-void func_088845A0(Runtime &rt, AllegrexContext &ctx) {
-    u32 tail_target = 0u;
-    u32 tail_object = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[19] = self;
-        ctx.gpr[18] = 3u;
-        u32 cursor = self;
-        for (u32 index = 0u; index != 3u;) {
-            ctx.gpr[16] = cursor;
-            const u32 owned = word(rt, cursor + 0x40u);
-            ++index;
-            ctx.gpr[17] = index;
-            ctx.gpr[2] = owned;
-            if (owned != 0u) {
-                const u32 table = word(rt, owned);
-                const u32 target = word(rt, table + 0x2Cu);
-                ctx.gpr[2] = table;
-                ctx.gpr[3] = target;
-                const GuestResult result = call_guest(rt, ctx, target, {owned}, {});
-                ctx.gpr[2] = result.v0;
-                ctx.gpr[3] = result.v1;
-                ctx.fpr[0] = result.f0;
-                put(rt, cursor + 0x40u, 0u);
-            }
-            cursor += 4u;
-        }
-        ctx.gpr[16] = cursor;
-        const u32 member = self + 0x54u;
-        const u32 first_array = self + 0xDCu;
-        ctx.gpr[18] = member;
-        put(rt, self + 0x54u, 0x08CC2590u);
-        put(rt, member + 4u, 0x08CC26B4u);
-        if (first_array != 0u) {
-            const u32 end = self + 0x12Cu;
-            ctx.gpr[16] = end;
-            ctx.gpr[17] = first_array;
-            if (end != first_array) destroy_array(rt, ctx, first_array, end, 0x14u);
-        }
-        const u32 second_array = member + 0x18u;
-        ctx.gpr[17] = second_array;
-        if (second_array != 0u) {
-            const u32 end = member + 0x88u;
-            ctx.gpr[16] = end;
-            if (second_array != end) destroy_array(rt, ctx, second_array, end, 0x1Cu);
-        }
-        put(rt, member, 0x08CBF428u);
-        put(rt, member + 4u, 0x08CC16A0u);
-        ctx.gpr[2] = 0x08CBF428u;
-        const u32 block = word(rt, self + 0x50u);
-        ctx.gpr[16] = block;
-        ctx.gpr[3] = block + 4u;
-        if (block != 0u) {
-            const u32 uses = atomic_add(rt, block + 4u, 0xFFFFFFFFu);
-            ctx.gpr[2] = 1u;
-            if (uses == 1u) {
-                virtual_call(rt, ctx, block, 8u);
-                const u32 weak = atomic_add(rt, block + 8u, 0xFFFFFFFFu);
-                ctx.gpr[3] = block + 8u;
-                ctx.gpr[2] = 1u;
-                if (weak == 1u) {
-                    const u32 table = word(rt, block);
-                    tail_target = word(rt, table + 0xCu);
-                    tail_object = block;
-                    ctx.gpr[2] = table;
-                    ctx.gpr[25] = tail_target;
-                }
-            }
-        }
-    }
-    if (tail_object != 0u) tail_call(ctx, tail_target, {tail_object});
-}
 } // namespace
 } // namespace new_batch_main_3574_p44
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3574_p44::name, gt::ReturnKind::Word)
-NEWM(0x088845A0u, func_088845A0);

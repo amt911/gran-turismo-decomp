@@ -481,74 +481,6 @@ void func_08876EC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (static_cast<s32>(remaining) <= 0) call_set(rt, ctx, 0x08B93554u, {header, frame.at(0u)});
     }
 }
-// 0x088784F0: runs 0x08AB85F0 and 0x08AB856C on a temporary at sp+4 (the object's record), then 0x08B77BF4 and 0x08B71EC8 on
-// their results, and 0x08AB856C again; its float result (f0) is kept in f20. When the word at sp+0xC is positive, 0x088756F0 runs
-// with a1 = 0x08CA0088 and, on a non-zero result, 0x0886A9A0 with a1 = 2, then 0x08881D04 with f20 as f12 on a non-zero result.
-// Last, the node at (word at sp+4) - 0xC is released by 0x08B93554 unless it is the sentinel 0x08D75298 or 0x08B60804 (-1) says
-// otherwise. f20 is given back.
-void func_088784F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float saved_f20 = ctx.fpr[20];
-    {
-        GuestFrame frame(ctx, 0x40u);
-        put(rt, frame.at(0x20u), ctx.gpr[16]);
-        put(rt, frame.at(0x24u), ctx.gpr[17]);
-        put(rt, frame.at(0x28u), ctx.gpr[31]);
-        put_float(rt, frame.at(0x30u), ctx.fpr[20]);
-        const u32 temp = frame.at(4u);
-        ctx.gpr[16] = temp;
-        ctx.gpr[17] = ctx.gpr[4];
-        ctx.gpr[4] = temp;
-        call_here(rt, ctx, 0x08AB85F0u);
-        ctx.gpr[4] = temp;
-        call_here(rt, ctx, 0x08AB856Cu);
-        ctx.gpr[4] = ctx.gpr[2];
-        call_here(rt, ctx, 0x08B77BF4u);
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.gpr[5] = ctx.gpr[3];
-        call_here(rt, ctx, 0x08B71EC8u);
-        ctx.gpr[4] = temp;
-        ctx.fpr[20] = ctx.fpr[0];
-        call_here(rt, ctx, 0x08AB856Cu);
-        ctx.gpr[6] = ctx.gpr[2];
-
-        const u32 count = word(rt, frame.at(0xCu));
-        ctx.gpr[5] = 0x08CA0000u;
-        if (static_cast<s32>(count) > 0) {
-            ctx.gpr[4] = ctx.gpr[17];
-            ctx.gpr[5] = 0x08CA0088u;
-            call_here(rt, ctx, 0x088756F0u);
-            ctx.gpr[4] = ctx.gpr[2];
-            if (ctx.gpr[2] != 0u) {
-                ctx.gpr[5] = 2u;
-                call_here(rt, ctx, 0x0886A9A0u);
-                ctx.fpr[12] = ctx.fpr[20];
-                if (ctx.gpr[2] != 0u) {
-                    ctx.gpr[4] = ctx.gpr[2];
-                    call_here(rt, ctx, 0x08881D04u);
-                }
-            }
-        }
-
-        const u32 raw = word(rt, frame.at(4u));
-        ctx.gpr[4] = raw;
-        ctx.gpr[2] = 0x08D75298u;
-        const u32 node = raw - 0xCu;
-        ctx.gpr[16] = node;
-        if (node != ctx.gpr[2]) {
-            ctx.gpr[4] = raw - 4u;
-            ctx.gpr[5] = 0xFFFFFFFFu;
-            call_here(rt, ctx, 0x08B60804u);
-            if (static_cast<s32>(ctx.gpr[2]) <= 0) {
-                ctx.gpr[4] = node;
-                ctx.gpr[5] = frame.at(0u);
-                call_here(rt, ctx, 0x08B93554u);
-            }
-        }
-        ctx.gpr[16] = word(rt, frame.at(0x20u));
-        ctx.gpr[17] = word(rt, frame.at(0x24u));
-    }
-    ctx.fpr[20] = saved_f20;
-}
 void func_08878E14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     GuestFrame frame(ctx, 0x30u);
@@ -964,7 +896,6 @@ HOT219(0x08826628u, func_08826628, Word);
 // HOT219(0x08833D44u, func_08833D44, Word);  // no comparable synthetic case yet
 // HOT219(0x0885D3A0u, func_0885D3A0, Word);  // no comparable synthetic case yet
 HOT219(0x08876EC0u, func_08876EC0, Word);
-HOT219(0x088784F0u, func_088784F0, Word);
 HOT219(0x08878E14u, func_08878E14, Word);
 HOT219(0x088794DCu, func_088794DC, Word);
 HOT219(0x08879720u, func_08879720, Word);

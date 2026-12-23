@@ -230,39 +230,6 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 // array at word(sp + 8) + 0x14. The array is assigned to a0.
 
 // --- 0x08856D40 (a0 = the output string) ----------------------------------------------------------------------
-// 0x088A5A90(0x08854678(...)) formats 0x08C9E518 with 0x08C9E52C into the 0x80-byte buffer at sp + 0x10
-// (0x08B3767C(buffer, 0x80, 0x08C9E518, answer, 0x08C9E52C)), 0x08B85EB8(sp + 4, buffer, sp + 1) converts it,
-// 0x08A6D2D4(sp + 8, sp + 4) assigns the text to a0, and sp + 4 is released as a shared block.
-void func_08856D40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 buffer = frame.at(0x10u);  // s5
-    const u32 inner = frame.at(0xCu);    // s3
-    const u32 converted_slot = frame.at(4u);  // s4
-    const u32 text = frame.at(8u);            // s1
-    ctx.gpr[19] = inner;
-    ctx.gpr[18] = output;  // s2
-    ctx.gpr[21] = buffer;
-    ctx.gpr[20] = converted_slot;
-    ctx.gpr[17] = text;
-    call_set(rt, ctx, 0x088547C4u, {inner, ctx.gpr[5]});  // a1 is still the caller's
-    const u32 object = word(rt, inner);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 converted = call_value(rt, ctx, 0x08854678u, {object});
-    ctx.gpr[16] = converted;
-    const u32 formatter = call_value(rt, ctx, 0x088A5A90u, {converted});
-    call_set(rt, ctx, 0x08B3767Cu,
-             {buffer, 0x80u, 0x08C9E518u, formatter, 0x08C9E52Cu, ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    call_set(rt, ctx, 0x08A5B9ECu, {inner});
-    call_set(rt, ctx, 0x08B85EB8u, {converted_slot, buffer, frame.at(1u)});
-    call_set(rt, ctx, 0x08A6D2D4u, {text, converted_slot});
-    if (output != text) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, text)});
-    call_set(rt, ctx, 0x08A5B9ECu, {text});
-    release_shared(rt, ctx, converted_slot, frame.at(0u));
-}
-
 // --- 0x088B0638 (a0 = the result pair, a1 = a container, a2 = a key) ------------------------------------------
 // Under the lock at a1 + 0x20 the map at a1 + 8 with the key 0x08B93CD8(sp + 4, a2, sp + 1) answers a node whose word
 // +0x18 is a counted pointer: when it exists the pair takes word(node + 0x14) and the pointer (its count at +4 rising).
@@ -337,4 +304,3 @@ void func_08856D40(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p13::name, gt::ReturnKind::kind)
 
-NEW551(0x08856D40u, func_08856D40, Word);

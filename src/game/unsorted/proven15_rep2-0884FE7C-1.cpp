@@ -407,57 +407,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 // otherwise a local at sp is built and released, and the member's virtual +0x3C answer goes to 0x088940F4 with the
 // object. v0 = the last call's result.
 
-// 0x0884FE7C (a0 = a tag): a local is built by 0x088547C4, turned into an object by 0x08854678 and released;
-// 0x088A5D0C answers a source whose first 0x38 bytes are copied into a block from 0x08B2B5E0 (0x38 bytes). The block
-// is registered in a global list with 0x08A52AB8(sp, [0x08CE2D08], block, -1, 0x0884F734, 0), the handle at sp is
-// handed to the tag and released, and the count at 0x08CE2CEC goes up. v0 = the new count.
-void func_0884FE7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    // Several calls here do not set a1: they see what the previous callee left in it.
-    const auto invoke = [&](u32 target, std::initializer_list<u32> arguments) {
-        const GuestResult result = call(rt, ctx, target, arguments);
-        ctx.gpr[5] = result.a1;
-        return result.v0;
-    };
-    ctx.gpr[17] = frame.at(4u);
-    ctx.gpr[18] = self;
-    invoke(0x088547C4u, {frame.at(4u)});
-    const u32 first = word(rt, frame.at(4u));
-    ctx.gpr[16] = first;
-    if (first == 0u) invoke(0x08A5BB7Cu, {0x08C9D3BCu});
-    ctx.gpr[16] = invoke(0x08854678u, {first});
-    invoke(0x08A5B9ECu, {frame.at(4u)});
-    const u32 source = invoke(0x088A5D0Cu, {ctx.gpr[16]});
-    ctx.gpr[16] = source;
-    const u32 block = invoke(0x08B2B5E0u, {0x38u});
-    // Four words are read before any of them is written, as in the original.
-    for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
-        const u32 word0 = word(rt, source + offset);
-        const u32 word1 = word(rt, source + offset + 4u);
-        const u32 word2 = word(rt, source + offset + 8u);
-        const u32 word3 = word(rt, source + offset + 12u);
-        put(rt, block + offset, word0);
-        put(rt, block + offset + 4u, word1);
-        put(rt, block + offset + 8u, word2);
-        put(rt, block + offset + 12u, word3);
-    }
-    const u32 last1 = word(rt, source + 0x34u);
-    const u32 last0 = word(rt, source + 0x30u);
-    put(rt, block + 0x34u, last1);
-    put(rt, block + 0x30u, last0);
-    ctx.gpr[16] = source + 0x30u;
-    invoke(0x08A52AB8u, {frame.at(0u), word(rt, 0x08CE2D08u), block, 0xFFFFFFFFu, 0x0884F734u, 0u});
-    // The beq delay slot loads a1 = [sp] on both paths.
-    ctx.gpr[5] = word(rt, frame.at(0u));
-    if (ctx.gpr[18] != frame.at(0u)) invoke(0x08A5BAD8u, {ctx.gpr[18], ctx.gpr[5]});
-    invoke(0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[3] = 0x08CE0000u; // lui v1: v1 is left at the HI part of the counter address
-    ctx.gpr[2] = word(rt, 0x08CE2CECu) + 1u;
-    put(rt, 0x08CE2CECu, ctx.gpr[2]);
-}
-
 // 0x0885046C (a0 = a tag): the same local pair and 0x088A5D0C lookup; when the object's byte at +0x300 is zero
 // nothing else happens (v0 = 0). Otherwise a 0x18-byte block from 0x08B2B5E0 gets the six words from +0x300 and is
 // registered in a global list with 0x08A52AB8(0x08CE2CF0, block, -1, 0x0884F734, 0); v0 = the count at 0x08CE2CEC
@@ -651,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p15::name, gt::ReturnKind::kind)
-NEW17(0x0884FE7Cu, func_0884FE7C, Word);

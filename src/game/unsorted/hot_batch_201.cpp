@@ -652,10 +652,6 @@ void func_0888C228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail) tail_call(ctx, 0x088D2594u, {ctx.gpr[4], value, 0u});
 }
-// Calls 0x08893AC8 four times per round on three tables (a0+0x38, a0+0x184, a0+0x2D0), each advancing by 0x3E8; clears three words at a0+0x10000-0x7BB0.
-// Clears the counters at +0x8450, +0x8454 and +0x8458 of a0, then four rows: 0x08893AC8 on the tables at +0x38, +0x184 and +0x2D0
-// (each stepping 0x3E8 per row), so every row is initialised in turn.
-void func_088931A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; G[2] = 0x10000u; { GuestFrame frame(ctx, 0x20u); G[2] = G[4] + G[2]; G[20] = 4u; G[19] = 0u; G[18] = G[4] + 0x38u; G[17] = G[4] + 0x2D0u; G[16] = G[4] + 0x184u; put(rt, G[2] - 0x7BA8u, 0u); put(rt, G[2] - 0x7BB0u, 0u); put(rt, G[2] - 0x7BACu, 0u); do { G[4] = G[18]; call_here(rt, ctx, 0x08893AC8u); G[4] = G[16]; call_here(rt, ctx, 0x08893AC8u); G[19] += 1u; G[4] = G[17]; call_here(rt, ctx, 0x08893AC8u); G[18] += 0x3E8u; G[16] += 0x3E8u; G[17] += 0x3E8u; } while (G[19] != G[20]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
 // Copies the object at a1 into a0: two words, then four bytes at +0x8..+0x1B for each of four rows, then the tail (bytes +0x1C..+0x1F and the word at +0x20).
 void func_08896E38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 source = ctx.gpr[5];
@@ -1601,7 +1597,6 @@ HOT201(0x0885F6ECu, func_0885F6EC, Word);
 HOT201(0x0886A5C8u, func_0886A5C8, Word);
 // HOT201(0x08875CD0u, func_08875CD0, Word);  // no comparable synthetic case yet
 HOT201(0x0888C228u, func_0888C228, Word);
-HOT201(0x088931A0u, func_088931A0, Word);
 HOT201(0x08896E38u, func_08896E38, Word);
 HOT201(0x088A0F44u, func_088A0F44, Word);
 HOT201(0x088A0EB4u, func_088A0EB4, Word);

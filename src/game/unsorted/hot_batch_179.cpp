@@ -398,8 +398,6 @@ void func_088E4EC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_088E7228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[3] = G[4]; G[5] = 0u; G[2] = word(rt, G[4] + 8u); G[4] = G[2]; if (G[2] != 0u) { G[5] = word(rt, G[3] + 4u); call_here(rt, ctx, 0x088DF13Cu); G[5] = word(rt, G[2] + 0x7Cu); } G[2] = G[5]; }
 void func_088E750C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[3] = G[4]; G[5] = 0u; G[2] = word(rt, G[4] + 8u); G[4] = G[2]; if (G[2] != 0u) { G[5] = word(rt, G[3] + 4u); call_here(rt, ctx, 0x088DD0E4u); G[5] = G[2]; } G[2] = G[5]; }
-// Stores the sign-extended a1 and a2 bytes at +0x2A1 and +0x2A0 of a0; when the object at +0x2E4 exists and +0x1C is null, stores a2 at its +0x3D and a1 at its +0x3E.
-void func_088E7EDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x2E4u); G[5] = sext(G[5], 8u); G[6] = sext(G[6], 8u); store8(G[4] + 0x2A1u, G[5]); store8(G[4] + 0x2A0u, G[6]); if (G[3] == 0u) return; G[2] = word(rt, G[4] + 0x1Cu); if (G[2] != 0u) return; store8(G[3] + 0x3Du, G[6]); G[2] = word(rt, G[4] + 0x2E4u); store8(G[2] + 0x3Eu, G[5]); }
 // Clears bytes +0x12 and +0x2B7 of a0 and sets word +8 to 9; when +0x1C is null and the object at +0x2E4 exists, clears its byte +3 and sets its word +0x38 to 9.
 void func_088E82AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x1Cu); G[3] = 9u; store8(G[4] + 0x12u, 0u); store8(G[4] + 0x2B7u, 0u); put(rt, G[4] + 8u, 9u); if (G[2] != 0u) return; G[2] = word(rt, G[4] + 0x2E4u); if (G[2] == 0u) return; store8(G[2] + 3u, 0u); G[2] = word(rt, G[4] + 0x2E4u); put(rt, G[2] + 0x38u, 9u); }
 void func_088EF8C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u);  call_here(rt, ctx, 0x088F0FF8u); G[16] = G[2]; call_here(rt, ctx, 0x088F0ED8u); G[16] = G[16] + G[2] + 0x18u; G[2] = G[16] & ~0xFu; } G[16] = s0; }
@@ -1574,7 +1572,6 @@ HOT179(0x088DC180u, func_088DC180, Word);
 HOT179(0x088E4EC0u, func_088E4EC0, Word);
 HOT179(0x088E7228u, func_088E7228, Word);
 HOT179(0x088E750Cu, func_088E750C, Word);
-HOT179(0x088E7EDCu, func_088E7EDC, Word);
 HOT179(0x088E82ACu, func_088E82AC, Word);
 HOT179(0x088EF8C4u, func_088EF8C4, Word);
 HOT179(0x088F1288u, func_088F1288, Word);

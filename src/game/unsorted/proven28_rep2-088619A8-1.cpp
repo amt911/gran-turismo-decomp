@@ -358,73 +358,6 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // list at +0x30 (0x08C3D12C when it is full), 0x08AC963C(record, block + 0x10, &local, entry, 0, 0) runs and the record
 // gets this at +0x28 and itself at +0x2C. v0 = record + 0x28, or 0.
 
-// 0x088619A8 (a0 = this, a1 = a name kept aside, a2 = a name, a3 = an argument, t0 = a pointer that is optional): the
-// objects at this's word + 0x3F88 and + 0x3F90 are looked up (0x08894098, 0x08893C40), a state at sp is opened
-// (0x088D441C) and given t0 when it is set (0x088D44BC); 0x08B0979C() and 0x08B0980C(object) answer a manager whose
-// 0x08B08A0C(manager, 0) count (stored at sp + 0x7C when positive) and byte (0x08B08A58, stored at sp + 0x80) are
-// recorded, 0x088618E8(this's word, 0) runs and 0x088D4824(word + 0x5AC + 4, a1) when a1 is set; 0x088DFA68(word + 0x5AC, sp,
-// 1) opens a session that, when non-null, marks this's byte +0x5A9 and sets the object at word +0x5B8's +0x30 (this), +0x2C,
-// +0x24, +0x20 and +0x28 (0x08860B3C, 0x0885F550, 0x08861FD0, 0x08860C2C) before 0x0885E7DC(this) runs. The state is
-// closed with 0x088D435C(sp) and v0 = the session.
-void func_088619A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];    // s3
-    const u32 name = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];    // s0
-    const u32 fourth = ctx.gpr[8];   // s1
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xB0u);
-    ctx.gpr[18] = self;
-    ctx.gpr[19] = first;
-    ctx.gpr[17] = fourth;
-    ctx.gpr[16] = third;
-    call(rt, ctx, 0x08894098u, {word(rt, self) + 0x3F88u, name});
-    call(rt, ctx, 0x08893C40u, {word(rt, self) + 0x3F90u, third});
-    call(rt, ctx, 0x088D441Cu, {frame.at(0u)});
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[5] = fourth;  // set before the `beqz`: 0x08B0979C sees them when the call is skipped
-    if (fourth != 0u) call(rt, ctx, 0x088D44BCu, {frame.at(0u), fourth});
-    const u32 manager = call(rt, ctx, 0x08B0980Cu, {call(rt, ctx, 0x08B0979Cu, {})});
-    ctx.gpr[16] = manager;
-    if (static_cast<s32>(call(rt, ctx, 0x08B08A0Cu, {manager, 0u})) > 0) {
-        put(rt, frame.at(0x7Cu), call(rt, ctx, 0x08B08A0Cu, {manager, 0u}));
-    } else {
-        ctx.gpr[5] = 0u;
-    }
-    const u32 flag = call(rt, ctx, 0x08B08A58u, {manager});
-    const u32 owner = word(rt, self);  // loaded before the delay slot's store
-    put_byte(rt, frame.at(0x80u), static_cast<u8>(flag));
-    call(rt, ctx, 0x088618E8u, {owner, 0u});
-    ctx.gpr[5] = first;
-    if (first != 0u) {
-        ctx.gpr[2] = word(rt, self);
-        call(rt, ctx, 0x088D4824u, {word(rt, ctx.gpr[2] + 0x5ACu) + 4u, first});
-    }
-    ctx.gpr[2] = word(rt, self);
-    const u32 session = call(rt, ctx, 0x088DFA68u, {word(rt, word(rt, self) + 0x5ACu), frame.at(0u), 1u});
-    ctx.gpr[16] = session;
-    ctx.gpr[4] = self;
-    if (session != 0u) {
-        // The original reloads this's word between the stores (a store may alias it).
-        put_byte(rt, word(rt, self) + 0x5A9u, 1u);
-        put(rt, word(rt, word(rt, self) + 0x5B8u) + 0x30u, self);
-        put(rt, word(rt, word(rt, self) + 0x5B8u) + 0x2Cu, 0x08860B3Cu);
-        const u32 target = word(rt, word(rt, self) + 0x5B8u);
-        put(rt, target + 0x24u, 0x0885F550u);
-        put(rt, target + 0x20u, 0x08861FD0u);
-        const u32 owner_again = word(rt, self);
-        const u32 last = word(rt, owner_again + 0x5B8u);
-        put(rt, last + 0x28u, 0x08860C2Cu);
-        ctx.gpr[2] = 0x08860C2Cu;
-        ctx.gpr[3] = last;
-        ctx.gpr[5] = owner_again;
-        ctx.gpr[6] = target;
-        call(rt, ctx, 0x0885E7DCu, {self});
-    }
-    call(rt, ctx, 0x088D435Cu, {frame.at(0u)});
-    ctx.gpr[2] = session;
-}
-
 // 0x08869514 (a0 = this): the state at this + 0x90 is reset (0x0890B56C, 0x0890B3D8) and, when 0x08869E84(this + 0x1B0,
 // 0) answers non-zero, 0x08869EC0(this + 0x1B0) and 0x08869ECC(this + 0x1B0, 0) answer a count that 0x0890B3E0 takes with 1.0
 // and that lands in the state's word +0x30; a non-zero count also reaches 0x0890B00C(count, state + 0x20, state + 8, count,
@@ -717,4 +650,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p28::name, gt::ReturnKind::kind)
-NEW22(0x088619A8u, func_088619A8, Word);

@@ -905,9 +905,6 @@ void func_08879670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         release_tail(rt, ctx, slot, frame.at(0u));
     }
 }
-// Sets the object's vtable (0x08CC11C8) and the member at +0x70 (0x08CC1204), runs 0x0886AA0C for 5, 2, 4, 6 and 3, then calls the
-// virtual of the object at +0x78 (its +0x74 as a1) and clears both; the member at +0x70 becomes 0x08CC1180; returns through 0x0886A858.
-void func_0887FBE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC11C8u; G[5] = 5u; G[17] = G[4] + 0x74u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CC1204u; put(rt, G[4] + 0x70u, G[2]); call_here(rt, ctx, 0x0886AA0Cu); static constexpr std::uint32_t ks[4] = {2u, 4u, 6u, 3u}; for (std::uint32_t k : ks) { G[4] = G[16]; G[5] = k; call_here(rt, ctx, 0x0886AA0Cu); } G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x74u); call_here(rt, ctx, G[2]); put(rt, G[17] + 4u, 0u); put(rt, G[16] + 0x74u, 0u); } G[2] = 0x08CC1180u; put(rt, G[16] + 0x70u, G[2]); G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x0886A858u); }
 // Compares an entry of the state at holder+0x618 with the record from 0x088DA788: for a2 = 1 the state's slots +0x210 / +0x214 against
 // the record's +0x70; otherwise the record's index (+0x30) picks a 12-byte entry and a word at +0x100 + 4 * index. a3 picks the order.
 // Returns the first difference in v0 and the second (also a3) in v1.
@@ -1932,7 +1929,6 @@ HOT209(0x08871614u, func_08871614, Word);
 HOT209(0x08878248u, func_08878248, Word);
 HOT209(0x088787F4u, func_088787F4, Word);
 HOT209(0x08879670u, func_08879670, Word);
-HOT209(0x0887FBE0u, func_0887FBE0, Word);
 // HOT209(0x0888CAFCu, func_0888CAFC, DoubleWord);  // no comparable synthetic case yet
 HOT209(0x08891B40u, func_08891B40, Word);
 HOT209(0x088A1004u, func_088A1004, Word);

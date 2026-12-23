@@ -859,88 +859,6 @@ void func_08C13880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x0u, storage);
 }
 void func_0885F938(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x30u), G[30]); put(rt, frame.at(0x2Cu), G[23]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[2] = G[5] << 4; G[3] = G[5] << 6; G[2] = G[2] + G[3]; G[22] = G[8] >> 31; G[2] = G[2] + 0x4120u; if (G[22] != 0u) G[8] = 0u; G[30] = G[10] & 0xFFu; G[23] = 0xFFFFFFFFu; G[21] = G[9] & 0xFFu; G[20] = 0u; G[19] = G[5]; G[18] = G[4] + G[2]; G[17] = G[4]; G[16] = G[6]; put(rt, frame.at(0x34u), G[31]); put(rt, frame.at(0x4u), G[7]); put(rt, frame.at(0x0u), G[8]); L_0885F9A4: ; G[4] = word(rt, G[17] + 0x5ACu); call_here(rt, ctx, 0x088D698Cu); G[5] = G[2]; { const bool tk = static_cast<std::int32_t>(G[2]) <= 0; G[4] = G[16]; if (tk) goto L_0885F9C0; } call_here(rt, ctx, 0x08897130u); L_0885F9C0: ; G[4] = G[16]; call_here(rt, ctx, 0x088977D4u); G[4] = G[16]; { const bool tk = G[2] == G[23]; G[5] = G[21]; if (tk) goto L_0885FA54; } call_here(rt, ctx, 0x0889715Cu); G[4] = G[16]; G[5] = G[22]; call_here(rt, ctx, 0x088975B4u); G[4] = word(rt, G[17] + 0x5ACu); G[4] = G[4] + 0x4u; call_here(rt, ctx, 0x088D4D9Cu); G[3] = 0x1u; if (G[2] != G[3]) { G[9] = sext(load8(G[18] + 0x4u), 8); goto L_0885FA1C; } G[2] = 0x2u; G[4] = G[16]; { const bool tk = G[19] != G[2]; G[5] = 0x1u; if (tk) goto L_0885FA18; } call_here(rt, ctx, 0x088975B4u); L_0885FA18: ; G[9] = sext(load8(G[18] + 0x4u), 8); L_0885FA1C: ; G[7] = G[16]; G[8] = G[20]; G[3] = G[9] << 6; G[2] = G[9] << 4; G[2] = G[2] + G[3]; G[4] = G[17]; G[5] = G[19]; G[2] = G[2] + G[17]; G[6] = word(rt, frame.at(0x4u)); { const bool tk = G[9] == G[23]; G[3] = G[30]; if (tk) goto L_0885FA4C; } G[3] = load8(G[2] + 0x4138u); L_0885FA4C: ; G[9] = G[3]; call_here(rt, ctx, 0x0885DF24u); L_0885FA54: ; G[20] = G[20] + 0x1u; G[3] = 0x2u; G[18] = G[18] + 0x1u; { const bool tk = G[20] != G[3]; G[16] = G[16] + 0x30u; if (tk) goto L_0885F9A4; } G[4] = word(rt, G[17] + 0x5B4u); G[6] = word(rt, frame.at(0x0u)); G[5] = G[19]; G[31] = word(rt, frame.at(0x34u)); tail = 0x088F8A84u; goto exit_;  exit_: ; G[22] = word(rt, frame.at(0x28u)); G[30] = word(rt, frame.at(0x30u)); G[23] = word(rt, frame.at(0x2Cu)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } if (tail != 0u) jump(ctx, tail); } }
-// 0x088622CC (a0 = the owner; v0 = 1 when there is nothing to wait for, 0 when a record is in state 3, or after 900 waits (0x08B1A844() non-zero ends at once, v0 = 0)): while 0x08B1A844() answers 0, up to 900 times:
-// when 0x088D4C9C(word(owner's holder + 0x5AC) + 4) answers 0 the table (word(word(owner) + 0x3F50), count +4, 0x188-byte records from word +0) is walked, else the byte at word(owner + 0x5AC) + 0x5BC is
-// checked first (zero ends with 0). In the walk a record in state 3 (word +0x4C) ends with 0; a record in state 1 whose cursor word(table + 0x10) is -1 and for which 0x0885D4CC(record) answers non-zero sets
-// that cursor to the record's word +0x1C; any other state marks the pass as waiting. A pass with no waiting record ends with 1; otherwise 0x08B2E2B8(100000) sleeps and the loop goes on.
-void func_088622CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{23u, 0x1Cu}, {19u, 0xCu}, {31u, 0x24u}, {30u, 0x20u}, {22u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[23] = 0x384u;
-    ctx.gpr[19] = owner;
-    u32 retries = 0x384u;
-    for (;;) {
-        ctx.gpr[2] = 4u;
-        if (call_set(rt, ctx, 0x08B1A844u, {}) != 0u) {
-            ctx.gpr[2] = 0u;  // the countdown after the label leaves 0
-            return;
-        }
-        const u32 holder = word(rt, owner);
-        const u32 checked = call_set(rt, ctx, 0x088D4C9Cu, {word(rt, holder + 0x5ACu) + 4u});
-        u32 table = word(rt, word(rt, owner) + 0x3F50u);
-        if (checked != 0u) {
-            const u32 flags = word(rt, word(rt, owner) + 0x5ACu);
-            if (load8(flags + 0x5BCu) == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-            table = word(rt, word(rt, owner) + 0x3F50u);
-        } else {
-            table = word(rt, word(rt, owner) + 0x3F50u);
-        }
-        const s32 count = static_cast<s32>(word(rt, table + 4u));
-        ctx.gpr[2] = static_cast<u32>(count);
-        if (count <= 0) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        u32 waiting = 0u;
-        u32 index = 0u;
-        u32 offset = 0u;
-        ctx.gpr[22] = 0u;
-        for (;;) {
-            const u32 record = word(rt, table) + offset;
-            ctx.gpr[16] = record;
-            const u32 state = word(rt, record + 0x4Cu);
-            ctx.gpr[2] = state;
-            if (state == 1u) {
-                const u32 cursor = word(rt, table + 0x10u);
-                ctx.gpr[2] = cursor;
-                if (cursor == 0xFFFFFFFFu && call_set(rt, ctx, 0x0885D4CCu, {record}) != 0u) {
-                    const u32 target = word(rt, word(rt, owner) + 0x3F50u);
-                    put(rt, target + 0x10u, word(rt, record + 0x1Cu));
-                }
-            } else {
-                waiting = 1u;
-                ctx.gpr[22] = 1u;
-                if (state == 3u) {
-                    ctx.gpr[2] = 0u;
-                    return;
-                }
-            }
-            table = word(rt, word(rt, owner) + 0x3F50u);
-            ++index;
-            ctx.gpr[18] = index;
-            const bool more = static_cast<s32>(index) < static_cast<s32>(word(rt, table + 4u));
-            ctx.gpr[2] = more ? 1u : 0u;
-            offset += 0x188u;
-            ctx.gpr[17] = offset;
-            if (!more) break;
-        }
-        if (waiting == 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        --retries;
-        ctx.gpr[23] = retries;
-        call_set(rt, ctx, 0x08B2E2B8u, {0x186A0u});
-        if (retries == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-}
 // 0x08875DB0 (a0 = self, a1 = holder of an owner pointer; s2 = 1 as the asm sets it): 0x0886B30C(word(self), word(word(holder) + 0x30)) runs first.
 // Then, while 0x0886BAEC(word(self)) answers 0: if the owner's cursor (+0x28) differs from its end (+0x2C), 0x08875AD8(self, cursor) runs and the cursor
 // walks forward (+0x28 incremented each step) until it reaches the end or passes a zero byte; otherwise the owner's slot (owner + 0x10 + 8 * byte +0x25)
@@ -1346,7 +1264,6 @@ void func_0897AD70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bu
 // HOT325(0x08BE6244u, func_08BE6244, Word);  // no comparable synthetic case yet
 HOT325(0x08C13880u, func_08C13880, Word);
 // HOT325(0x0885F938u, func_0885F938, Word);  // no comparable synthetic case yet
-HOT325(0x088622CCu, func_088622CC, Word);
 HOT325(0x08875DB0u, func_08875DB0, Word);
 // HOT325(0x088DFDA0u, func_088DFDA0, Word);  // no comparable synthetic case yet
 HOT325(0x08A98E14u, func_08A98E14, Word);

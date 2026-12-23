@@ -472,48 +472,6 @@ void func_0885DDD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = target;
     G[4] = table;
 }
-// Builds a record in the frame through 0x08AB85F0 and 0x088755E4 (a0, the frame's record, the frame's word at +4 and flag 1).
-// When the word at +0x10 is positive, looks up two strings (0x08CA0070 and 0x08CA0074) through 0x088756F0 and
-// 0x088757B0 and, when both return something, stores the float at +4 of the frame into the result's +0x44. Then the
-// record at +8 - 0xC is released through 0x08B60804 and 0x08B93554 unless it is the shared empty representation.
-void func_08876E04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = G[4];
-    const u32 record = frame.at(8u);
-    G[4] = record;
-    call_here(rt, ctx, 0x08AB85F0u);
-    G[4] = self;
-    G[6] = record;
-    G[5] = frame.at(4u);
-    G[7] = 1u;
-    call_here(rt, ctx, 0x088755E4u);
-    if (static_cast<s32>(word(rt, frame.at(0x10u))) > 0) {
-        G[5] = 0x08CA0070u;
-        G[4] = self;
-        G[6] = 0x08CA0074u;
-        call_here(rt, ctx, 0x088756F0u);
-        if (G[2] != 0u) {
-            G[5] = 0x08CA0074u;
-            G[4] = self;
-            call_here(rt, ctx, 0x088757B0u);
-            ctx.fpr[0] = float_at(rt, frame.at(4u));
-            if (G[2] != 0u) put_float(rt, G[2] + 0x44u, ctx.fpr[0]);
-        }
-    }
-    G[4] = word(rt, frame.at(8u));
-    G[2] = 0x08D75298u;
-    const u32 block = G[4] - 0xCu;
-    if (block != G[2]) {
-        G[4] = G[4] - 4u;
-        G[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08B60804u);
-        if (static_cast<s32>(G[2]) <= 0) {
-            G[4] = block;
-            G[5] = frame.at(0u);
-            call_here(rt, ctx, 0x08B93554u);
-        }
-    }
-}
 // Copies the 0x38-byte table at 0x08C89898 into the frame, then asks 0x08B7B8C4 whether a0 matches each of its first 14
 // words in turn (the word is the second argument). v0 is the index of the first match, or -1 when none matches.
 void func_088818A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1977,7 +1935,6 @@ HOT212(0x08AAFE14u, func_08AAFE14, Word);
 HOT212(0x08AB1598u, func_08AB1598, Word);
 // HOT212(0x08C5D104u, func_08C5D104, Word);  // no comparable synthetic case yet
 HOT212(0x0885DDD8u, func_0885DDD8, Word);
-HOT212(0x08876E04u, func_08876E04, Word);
 HOT212(0x088818A0u, func_088818A0, Word);
 HOT212(0x08895AC4u, func_08895AC4, Word);
 HOT212(0x088A748Cu, func_088A748C, Word);

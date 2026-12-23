@@ -414,48 +414,6 @@ GuestResult call_keep_a1(Runtime &rt, AllegrexContext &ctx, u32 target, std::ini
     return result;
 }
 
-void func_08845BA8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = ctx.gpr[7];
-    if (ctx.gpr[6] == 0u) {
-        ctx.gpr[17] = frame.at(8u);
-        call_keep_a1(rt, ctx, 0x088458D0u, {frame.at(8u)});
-        const u32 local = word(rt, frame.at(8u));
-        ctx.gpr[16] = local;
-        if (local == 0u) call_keep_a1(rt, ctx, 0x08A5BB7Cu, {0x08C9CA90u});
-        ctx.gpr[16] = call_keep_a1(rt, ctx, 0x08845798u, {local}).v0;
-        call_keep_a1(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        const u32 object = call_keep_a1(rt, ctx, 0x088940E4u, {ctx.gpr[16]}).v0;
-        ctx.gpr[16] = frame.at(4u);
-        call_keep_a1(rt, ctx, 0x08A85B1Cu, {frame.at(4u), word(rt, object)});
-        ctx.gpr[5] = word(rt, frame.at(4u));  // delay slot of the beq loads $a1 before the branch
-        if (ctx.gpr[18] != frame.at(4u)) call_keep_a1(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(4u))});
-        call_keep_a1(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-        return;
-    }
-    call_keep_a1(rt, ctx, 0x088458D0u, {frame.at(0u)});
-    const u32 local = word(rt, frame.at(0u));
-    ctx.gpr[16] = local;
-    if (local == 0u) call_keep_a1(rt, ctx, 0x08A5BB7Cu, {0x08C9CA90u});
-    const u32 object = call_keep_a1(rt, ctx, 0x08845798u, {local}).v0;
-    ctx.gpr[18] = object;
-    call_keep_a1(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    const u32 member = word(rt, ctx.gpr[17]);
-    ctx.gpr[16] = member;
-    if (member == 0u) call_keep_a1(rt, ctx, 0x08A5BB7Cu, {0x08C9CA54u});
-    // `lw $v1, 0($s0)` (the member's vtable word) runs before the jalr, so the callee sees it in $v1; the jalr
-    // itself passes only a0 = member, so the callee gets the $a1 the previous call left.
-    const u32 vtable = word(rt, member);
-    ctx.gpr[3] = vtable;
-    const GuestResult target = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {member}, {});
-    // `addu $a1, $v0, $zero` after the jalr: $a1 becomes the target's v0 for the next call.
-    ctx.gpr[5] = target.v0;
-    call_keep_a1(rt, ctx, 0x088940F4u, {ctx.gpr[18], target.v0});
-}
-
 // 0x0884FE7C (a0 = a tag): a local is built by 0x088547C4, turned into an object by 0x08854678 and released, and
 // 0x088A5D0C's answer (not kept) leads to a 0x38-byte block from 0x08B2B5E0 that the original copies onto itself
 // field by field, then registers in a global list with 0x08A52AB8(0x08CE2D08, block, -1, 0x0884F734, 0) and counts
@@ -654,4 +612,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p25::name, gt::ReturnKind::kind)
-NEW17(0x08845BA8u, func_08845BA8, Word);

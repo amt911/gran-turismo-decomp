@@ -271,7 +271,6 @@ void manage_singleton(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u
 void func_08844478(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     construct_with_singleton(rt, ctx, 0x08CBD898u, 0x88u, 0x088D4508u, 0x08D75190u, 0x08CBEC08u);
 }
-void func_088881C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[17] = G[4]; G[16] = G[4] + 0x4Cu; G[4] = G[16]; G[5] = word(rt, G[5] + 0x10u); call_here(rt, ctx, 0x08B1BF1Cu); G[3] = word(rt, G[16] + 8u); G[2] = G[3] << 4; if (static_cast<std::int32_t>(G[3]) >= 0) { G[3] <<= 2; G[2] -= G[3]; G[2] += 0x20u; G[2] = G[17] + G[2]; G[17] = G[2] + 8u; G[3] = word(rt, G[2] + 8u); G[6] = word(rt, G[17] + 4u); G[16] = 0u; for (;;) { G[2] = G[16] << 3; G[4] = G[2] + G[3]; G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[6] - G[3]) >> 3); G[2] = static_cast<std::int32_t>(G[16]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[5] = G[18]; G[16] += 1u; if (G[2] == 0u) break; G[2] = word(rt, G[4]); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x20u); call_here(rt, ctx, G[3]); G[6] = word(rt, G[17] + 4u); G[3] = word(rt, G[17]); } } } } G[16] = s0; G[17] = s1; G[18] = s2; }
 // Calls 0x08B10170 with a0 = a 0x40-byte block at frame+0x40, a1..a3 as entered and t0 = 1. Then copies frame+0x40..0x6F to
 // frame+0 and frame+0x70..0x7B to frame+0x30, stores a2 and a3 at self+4 and self+8, and calls 0x08937B0C with self, the word
 // at frame+0x74 and frame+0x30. Returns the entry a3 when that call's v0 is non-zero, else -1.
@@ -1226,7 +1225,6 @@ void func_08C793C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT211(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_211::name, gt::ReturnKind::kind)
 HOT211(0x08844478u, func_08844478, Word);
-HOT211(0x088881C8u, func_088881C8, Word);
 // HOT211(0x08937CA0u, func_08937CA0, Word);  // no comparable synthetic case yet
 HOT211(0x08970E44u, func_08970E44, Word);
 HOT211(0x08971948u, func_08971948, Word);

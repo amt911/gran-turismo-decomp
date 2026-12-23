@@ -171,63 +171,6 @@ void func_0886BFC0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 5u;
 }
 
-// 0x0888EA68 (a0 = this): when the byte at +0x1D4 is zero nothing happens (v0 = 0). Otherwise the four words at
-// +0x1A0 (0x088A7548 then 0x08B64654, each cleared), then the 4 x 2 words from +0x1B0 (0x088978B4 then 0x08B64654,
-// each cleared), then the block at +0x184 (0x08B61FC0, the pointer cleared) and the flag byte cleared.
-void func_0888EA68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[21] = self;
-    ctx.gpr[2] = rt.memory().load8(self + 0x1D4u);
-    if (ctx.gpr[2] == 0u) return;
-    ctx.gpr[19] = 4u;
-    ctx.gpr[18] = 0u;
-    u32 base = self;
-    for (u32 i = 0u; i != 4u; ++i) {
-        ctx.gpr[17] = base;
-        const u32 held = word(rt, base + 0x1A0u);
-        ctx.gpr[16] = held;
-        if (held != 0u) {
-            call(rt, ctx, 0x088A7548u, {held});
-            call(rt, ctx, 0x08B64654u, {held});
-            put(rt, base + 0x1A0u, 0u);
-        }
-        ++ctx.gpr[18];
-        base += 4u;
-    }
-    ctx.gpr[22] = 2u;
-    ctx.gpr[23] = 4u;
-    ctx.gpr[19] = 0x1B0u;
-    ctx.gpr[20] = 0u;
-    for (u32 outer = 0u; outer != 4u; ++outer) {
-        base = self + ctx.gpr[19];
-        ctx.gpr[18] = 0u;
-        for (u32 inner = 0u; inner != 2u; ++inner) {
-            ctx.gpr[17] = base;
-            const u32 held = word(rt, base);
-            ctx.gpr[16] = held;
-            if (held != 0u) {
-                call(rt, ctx, 0x088978B4u, {held});
-                call(rt, ctx, 0x08B64654u, {held});
-                put(rt, base, 0u);
-            }
-            ++ctx.gpr[18];
-            base += 4u;
-        }
-        ++ctx.gpr[20];
-        ctx.gpr[19] += 8u;
-    }
-    const u32 block = word(rt, self + 0x184u);
-    if (block == 0u) {
-        put_byte(rt, self + 0x1D4u, 0u);
-        return;
-    }
-    call(rt, ctx, 0x08B61FC0u, {block});
-    put(rt, self + 0x184u, 0u);
-    put_byte(rt, self + 0x1D4u, 0u);
-}
-
 // --- 0x0896E8F0 and 0x089ADF70 ---
 // (a0 = the text) A local pair at frame + 8 is filled by `prepare`, 0x08A5BB7C reports a null one (`name`),
 // `lookup` fills two floats from it, 0x08A98C1C waits for two entries, and two scaled values (0x08A87EEC) are
@@ -562,7 +505,6 @@ void func_08C5477C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW961(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_961::name, gt::ReturnKind::kind)
 NEW961(0x0886BFC0u, func_0886BFC0, Word);
-NEW961(0x0888EA68u, func_0888EA68, Word);
 NEW961(0x08AC800Cu, func_08AC800C, Word);
 NEW961(0x08AF8AB0u, func_08AF8AB0, Word);
 NEW961(0x08BF7448u, func_08BF7448, Word);

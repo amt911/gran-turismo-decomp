@@ -574,10 +574,6 @@ void release_slot(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 v
     call_here(rt, ctx, finish);
     ctx.gpr[4] = self;
 }
-// 0x0887E290: stamps vtable 0x08CC0FE8 on this, releases the object at this+0x70 (see release_slot), then tail-jumps to 0x08B64654.
-// 0x0887E2F8: as 0x0887E290, with vtable 0x08CC1020.
-// 0x0887E360: as 0x0887E290, with vtable 0x08CC1058.
-void func_0887E360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC1058u; G[17] = G[4] + 0x70u; G[16] = G[4]; put(rt, G[4], G[2]); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x70u); call_here(rt, ctx, G[2]); put(rt, G[17] + 0x4u, 0u); put(rt, G[16] + 0x70u, 0u); } G[4] = G[16]; call_here(rt, ctx, 0x0886A858u); G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B64654u); }
 // 0x0887E3C8: as 0x0887E290, with vtable 0x08CC1090.
 void func_0887E3C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_slot(rt, ctx, 0x08CC1090u, 0x70u, 0x0886A858u);
@@ -1120,10 +1116,6 @@ void func_088E855C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
     ctx.gpr[3] = 0u;
 }
-// 0x088EC3C4 (a0 = an index, a2 = a base): slot = base + 4 * index; 0x08B0979C(index, a1, base) gives a node; 0x08B0A340(node, the word at
-// +0x5A8 of the slot + 0xB, the word at +0x38 of that word) is called; 0x08B344E0(base + 0xEC) is called; the slot's word at +0x598 is
-// set to -1 and its word at +0x5A8 cleared; last 0x08B3457C is tail-called with a0 = base + 0xEC.
-void func_088EC3C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4] << 2; G[17] = G[6]; G[16] += G[17]; call_here(rt, ctx, 0x08B0979Cu); G[4] = G[2]; G[5] = word(rt, G[16] + 0x5A8u); G[17] += 0xECu; G[6] = word(rt, G[5] + 0x38u); G[5] += 0xBu; call_here(rt, ctx, 0x08B0A340u); G[4] = G[17]; call_here(rt, ctx, 0x08B344E0u); G[2] = 0xFFFFFFFFu; put(rt, G[16] + 0x598u, G[2]); G[4] = G[17]; put(rt, G[16] + 0x5A8u, 0u); } G[16] = s0; G[17] = s1; jump(ctx, 0x08B3457Cu); }
 // 0x088FB2D0 (a0 = float array A, a1 = float array B, a2 = first index, below 3): a leaf that builds a 2-bit code over the indices
 // from a2 up to 2. Per index: bit 0 when B[i] < A[i], else bit 1 when A[i + 3] < B[i]; the code is shifted left by 2 per index.
 // Returns the code in v0 and v1.
@@ -2469,7 +2461,6 @@ HOT191(0x089D8BB8u, func_089D8BB8, Word);
 HOT191(0x0887E290u, func_0887E290, Word);
 HOT191(0x08C3F0A0u, func_08C3F0A0, Word);
 HOT191(0x0887E2F8u, func_0887E2F8, Word);
-HOT191(0x0887E360u, func_0887E360, Word);
 HOT191(0x0887E3C8u, func_0887E3C8, Word);
 // HOT191(0x0892B974u, func_0892B974, Word);  // no comparable synthetic case yet
 // HOT191(0x089DA558u, func_089DA558, Float);  // no comparable synthetic case yet
@@ -2505,7 +2496,6 @@ HOT191(0x088D6D58u, func_088D6D58, Word);
 HOT191(0x088E0C50u, func_088E0C50, Word);
 HOT191(0x088E65E0u, func_088E65E0, Word);
 HOT191(0x088E855Cu, func_088E855C, DoubleWord);
-HOT191(0x088EC3C4u, func_088EC3C4, Word);
 HOT191(0x088FB2D0u, func_088FB2D0, Word);
 HOT191(0x0891635Cu, func_0891635C, Word);
 HOT191(0x08920064u, func_08920064, Word);

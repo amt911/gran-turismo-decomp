@@ -336,11 +336,6 @@ void func_08893884(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x845Cu, 0u);
     ctx.gpr[2] = self + 0x10000u;
 }
-// 0x088A386C (a0 = the object, a1 = a flag, a2 = a value passed on as a3): when the flag is set, the object's sub-object at +0x18 gives
-// four floats (0x08955260, 0x0895526C, 0x08955284 and 0x08955284 after a first call to 0x08955290) that form the vector f12-f15 of a call to
-// 0x088AAAE0 on +0x270 with a stack buffer; then 0x088A8420 on +0x318, and 0x088A7C14 on +0x318 with the flag and the result of 0x088AA758
-// on +0x270. When 0x088A3844 on the object returns zero, 0x088AA744 on +0x270 and 0x088A82F8 on +0x318 (+0x20, the value as a3) follow.
-void func_088A386C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x24u), G[31]); G[19] = G[5]; G[5] = frame.at(0u); G[20] = G[6]; G[18] = G[4] + 0x318u; G[17] = G[4] + 0x270u; G[16] = G[4]; put_float(rt, frame.at(0x38u), F[22]); put_float(rt, frame.at(0x34u), F[21]); put_float(rt, frame.at(0x30u), F[20]); if (G[19] != 0u) { G[4] = word(rt, G[4] + 0x18u); call_here(rt, ctx, 0x08955290u); G[4] = word(rt, G[16] + 0x18u); call_here(rt, ctx, 0x08955260u); G[4] = word(rt, G[16] + 0x18u); F[22] = F[0]; call_here(rt, ctx, 0x08955284u); G[4] = word(rt, G[16] + 0x18u); F[21] = F[0]; call_here(rt, ctx, 0x0895526Cu); F[20] = F[0]; G[4] = word(rt, G[16] + 0x18u); call_here(rt, ctx, 0x08955284u); F[15] = F[0]; F[12] = F[22]; F[13] = F[21]; F[14] = F[20]; G[5] = frame.at(0u); G[4] = G[17]; call_here(rt, ctx, 0x088AAAE0u); G[4] = G[18]; call_here(rt, ctx, 0x088A8420u); G[4] = G[17]; call_here(rt, ctx, 0x088AA758u); G[6] = G[2]; G[4] = G[18]; G[5] = G[19]; call_here(rt, ctx, 0x088A7C14u); G[4] = G[16]; call_here(rt, ctx, 0x088A3844u); G[4] = G[17]; if (G[2] == 0u) { call_here(rt, ctx, 0x088AA744u); G[6] = G[2]; G[4] = G[18]; G[5] = G[16] + 0x20u; G[7] = G[20]; call_here(rt, ctx, 0x088A82F8u); } } F[22] = float_at(rt, frame.at(0x38u)); F[21] = float_at(rt, frame.at(0x34u)); F[20] = float_at(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x1Cu)); G[20] = word(rt, frame.at(0x20u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } } }
 // 0x08952A5C (a0 = the object, a1 = a record of four floats then a kind word): resets the sub-object at +0x8 (the halfword at +0x500 moves
 // to +0x502 and +0x500 is cleared; bytes +0x50A, +0x50E, +0x50F cleared), calls 0x089525EC, stores the record's floats at +0x520, +0x530,
 // +0x534 and +0x538, calls 0x089567B4 (f12 = the record's second float), stores +0x510 = 0 and +0x53C, sets +0x510 to 1 when the kind is 2
@@ -761,7 +756,6 @@ HOT279(0x08884314u, func_08884314, Word);
 // HOT279(0x08890D80u, func_08890D80, Word);  // no comparable synthetic case yet
 HOT279(0x08893054u, func_08893054, Word);
 HOT279(0x08893884u, func_08893884, Word);
-HOT279(0x088A386Cu, func_088A386C, Word);
 HOT279(0x08952A5Cu, func_08952A5C, Word);
 HOT279(0x0899D908u, func_0899D908, Word);
 HOT279(0x089AAB80u, func_089AAB80, Word);

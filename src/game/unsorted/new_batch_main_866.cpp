@@ -246,54 +246,6 @@ void func_08877354(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B93554u, {block, frame.at(0u)});
 }
 
-// 0x0886BB40 (a0 = a holder, a1 = a source): the holder's object (*(a0 + 4)) takes *(a1) at +0xF0 and *(a1 + 4) at +0xF4,
-// the latter refcounted: when it differs from the word already there, its count at +4 is bumped and the old object's is
-// dropped (ll/sc), and an object whose count reaches zero first gets its virtual slot 8 and then, when the count at +8
-// also reaches zero, its slot 0xC. v0 keeps the holder, or 1 once a count was touched.
-void func_0886BB40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx, {16, 17, 18});
-    const u32 object = word(rt, self + 4u);
-    ctx.gpr[2] = object;               // lw v0, 0x4(a0)
-    ctx.gpr[18] = object + 0xF4u;      // addiu s2, v0, 0xF4 (the beq's delay slot)
-    const u32 value = word(rt, source);
-    const u32 current = word(rt, object + 0xF4u);
-    put(rt, object + 0xF0u, value);
-    const u32 incoming = word(rt, source + 4u);
-    ctx.gpr[17] = incoming;            // s1
-    if (incoming == current) return;   // v0 = the holder
-    if (incoming != 0u) {
-        put(rt, incoming + 4u, word(rt, incoming + 4u) + 1u);  // the ll/sc bump
-        ctx.gpr[2] = 1u;
-    }
-    ctx.gpr[16] = word(rt, object + 0xF4u);  // lw s0, 0x0(s2)
-    if (ctx.gpr[16] == 0u) {
-        put(rt, object + 0xF4u, incoming);
-        return;
-    }
-    const u32 count = word(rt, ctx.gpr[16] + 4u);
-    put(rt, ctx.gpr[16] + 4u, count - 1u);  // the ll/sc drop
-    ctx.gpr[2] = 1u;
-    if (count != 1u) {
-        put(rt, object + 0xF4u, incoming);
-        return;
-    }
-    ctx.gpr[3] = word(rt, ctx.gpr[16]);  // lw v1, 0x0(s0)
-    call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 8u), {ctx.gpr[16]});
-    const u32 second = word(rt, ctx.gpr[16] + 8u);
-    put(rt, ctx.gpr[16] + 8u, second - 1u);
-    ctx.gpr[2] = 1u;
-    if (second != 1u) {
-        put(rt, object + 0xF4u, incoming);
-        return;
-    }
-    ctx.gpr[3] = word(rt, ctx.gpr[16]);
-    call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0xCu), {ctx.gpr[16]});
-    put(rt, object + 0xF4u, incoming);
-}
-
 // 0x0888B88C (a0 = object, a1 = index): when the object's +0xC answers with a word whose bit 1 is set and 0x088DB2C8(*(a0+4))
 // answers non-zero, *(*(a0+4) + 0x618) is cleared and the object's vtable slot 0x70 runs with (a0, *(a0+4) + 4, sp, 1, 0);
 // otherwise the halfword at *(a0 + 0x34) + index * 432 + 0x1560 is bumped and 0x088936A4(*(a0 + 0x18), sp + 8) gets a
@@ -511,7 +463,6 @@ NEW866(0x08B42618u, func_08B42618, Word);
 NEW866(0x08BE6674u, func_08BE6674, Word);
 NEW866(0x0882D4BCu, func_0882D4BC, Word);
 NEW866(0x08877354u, func_08877354, Word);
-NEW866(0x0886BB40u, func_0886BB40, Word);
 NEW866(0x0888B88Cu, func_0888B88C, Word);
 NEW866(0x08A5E338u, func_08A5E338, Word);
 NEW866(0x08BDB668u, func_08BDB668, Word);

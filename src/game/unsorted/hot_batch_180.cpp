@@ -318,9 +318,6 @@ void func_0887BE64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_0887BF44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x08CBFE58u; put(rt, G[4], G[2]); G[3] = 0u; G[2] = G[4]; put(rt, G[4] + 0x14u, 0u); G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; G[4] = 4u; do { G[3] += 1u; put(rt, G[2] + 4u, G[1]); G[2] += 4u; } while (G[3] != G[4]); }
 void func_0887E978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; G[16] = G[4]; G[4] += 0x64u; call_here(rt, ctx, 0x0887C5A4u); ctx.fpr[12] = ctx.fpr[20]; G[4] = word(rt, G[16] + 0x70u); } G[16] = s0; ctx.fpr[20] = f20; jump(ctx, 0x0888119Cu); }
 void func_0888FE78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[5]; call_here(rt, ctx, 0x0888F550u); G[3] = word(rt, G[2] + 0xDCu); G[16] <<= 5; G[3] = __builtin_bswap32(G[3]) + G[16]; G[2] = __builtin_bswap32(word(rt, G[3] + 0x10u)); } G[16] = s0; }
-// 0x08891140: when the byte at self + 0xAC is set, takes the pair at self + 0xA4 / 0xA8 (clearing both) into self's first two
-// words and tail-calls 0x0888F53C(self + 8, first, second). Otherwise it only returns with a0 = self + 8.
-void func_08891140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load8(G[4] + 0xACu); G[7] = G[4]; G[4] += 8u; if (G[2] == 0u) return; G[2] = word(rt, G[7] + 0xA4u); G[3] = word(rt, G[7] + 0xA8u); put(rt, G[7] + 0xA4u, 0u); G[5] = G[2]; G[6] = G[3]; put(rt, G[7], G[2]); put(rt, G[7] + 4u, G[3]); put(rt, G[7] + 0xA8u, 0u); jump(ctx, 0x0888F53Cu); }
 // 0x08891290: when the byte at self + 0x6C is 1, the word at self + 0x50 + 4 * self->[0x74] is compared with 0x481907FF;
 // the result is 1 when it differs, and 0 otherwise (also 0 for every other type byte).
 void func_08891290(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1561,7 +1558,6 @@ HOT180(0x0887BE64u, func_0887BE64, Word);
 HOT180(0x0887BF44u, func_0887BF44, Word);
 // HOT180(0x0887E978u, func_0887E978, Word);  // no comparable synthetic case yet
 HOT180(0x0888FE78u, func_0888FE78, Word);
-HOT180(0x08891140u, func_08891140, Word);
 HOT180(0x08891290u, func_08891290, Word);
 HOT180(0x08892BA4u, func_08892BA4, Word);
 HOT180(0x08895544u, func_08895544, Word);

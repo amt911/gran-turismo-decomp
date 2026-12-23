@@ -155,63 +155,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
 // 0x08A767EC(output, 0x08CB428C, local2, this + 0x14's object)) or 0x08CB42A0 (zero: the same with local2 and the object
 // word from the entry), and the second block is released too.
 
-// 0x08821ADC (a0 and a1 = two objects): 0x08A6C410(&local, object) then the object's virtual +0xC(&other, object) answer two
-// blocks both times; 0x08B36170 is told the first block, the second and the smaller of their counts, its non-zero answer
-// becomes the count, and the count's sign bit is the result. The second block, the second local, the first block and the
-// first local are released in that order.
-void func_08821ADC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first_object = ctx.gpr[4];
-    const u32 second_object = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[22] = frame.at(0xCu);  // s6
-    ctx.gpr[17] = second_object;   // s1
-    call(rt, ctx, 0x08A6C410u, {frame.at(0xCu), first_object});
-    const u32 first_holder = word(rt, frame.at(0xCu));
-    ctx.gpr[16] = first_holder;  // s0
-    if (first_holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C99698u});
-    const u32 first_table = word(rt, first_holder);
-    ctx.gpr[3] = first_table;
-    const u32 first_method = word(rt, first_table + 0xCu);
-    ctx.gpr[21] = frame.at(4u);  // s5
-    call_indirect(rt, ctx, first_method, {frame.at(0x10u), first_holder});
-    call(rt, ctx, 0x08A6C410u, {frame.at(4u), second_object});
-    const u32 second_holder = word(rt, frame.at(4u));
-    ctx.gpr[16] = second_holder;  // s0
-    if (second_holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C99698u});
-    const u32 second_table = word(rt, second_holder);
-    ctx.gpr[3] = second_table;
-    call_indirect(rt, ctx, word(rt, second_table + 0xCu), {frame.at(8u), second_holder});
-    const u32 first_block = word(rt, frame.at(0x10u));
-    const u32 second_block = word(rt, frame.at(8u));
-    const u32 first_count = word(rt, first_block - 0xCu);
-    put(rt, frame.at(0x14u), first_count);
-    const u32 second_count = word(rt, second_block - 0xCu);
-    const bool second_smaller = second_count < first_count;
-    const u32 smaller_slot = second_smaller ? frame.at(0x18u) : frame.at(0x14u);
-    put(rt, frame.at(0x18u), second_count);
-    u32 count = first_count - second_count;
-    ctx.gpr[16] = count;                // s0
-    ctx.gpr[17] = second_count;         // s1
-    ctx.gpr[18] = second_block;         // s2
-    ctx.gpr[19] = second_block - 0xCu;  // s3
-    ctx.gpr[2] = frame.at(0x14u);
-    ctx.gpr[3] = second_smaller ? 1u : 0u;
-    const u32 grown = call(rt, ctx, 0x08B36170u, {first_block, second_block, word(rt, smaller_slot), smaller_slot});
-    if (grown != 0u) count = grown;  // movn
-    count >>= 31;                    // srl $s0, $s0, 31: the result is the sign bit
-    ctx.gpr[2] = 0x08D70000u;        // lui $v0 of the shared empty block's address
-    ctx.gpr[20] = 0x08D74FD0u;       // s4
-    ctx.gpr[16] = count;             // s0
-    release_counted(rt, ctx, second_block, frame.at(1u));
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 last_block = word(rt, frame.at(0x10u));
-    ctx.gpr[17] = last_block - 0xCu;  // s1
-    release_counted(rt, ctx, last_block, frame.at(0u));
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    ctx.gpr[2] = count;
-}
-
 // 0x08830BFC (a0 = a destination object, a1 = passed on, a2 = a kind, a3 = a holder): 0x088297A8(&local, a1) answers an
 // object, 0x088294D0(object) a value that is kept, and the local is released; kind >= 2 takes the third virtual (+0x3C) of
 // the holder's word +4 as a count (0x08A5BB7C reports a missing object), kind 1 leaves the count zero, and kind <= 0 skips
@@ -711,4 +654,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p29::name, gt::ReturnKind::kind)
-NEW22(0x08821ADCu, func_08821ADC, Word);

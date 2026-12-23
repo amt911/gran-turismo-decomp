@@ -191,58 +191,6 @@ void release_range(Runtime &rt, AllegrexContext &ctx, u32 base, u32 walk, u32 fl
 // 0x088294D0 -> 0x0885EDEC gives it, whose word +0x648 is taken as an integer, converted to a float and divided by 1000
 // (0x08A87EEC(sp, that)); a0, when it is not sp, receives the text with 0x08A5BAD8. Both paths release their slot.
 
-// 0x0886A13C (a0 = a record whose ring of 132-byte entries starts at +0x420C): 0x08875088(a0 + 8) runs once, then
-// 0x08875090(a0 + 8) until it answers nonzero (v0 = 1). Each round locks a0 + 0x4210 (0x08B344E0) and takes the ring's
-// tail halfword at +0x4202 and head halfword at +0x4200: with a difference it copies 0x7E bytes from the entry's +5 into
-// sp, keeps the entry's first word (a1 of the next calls), bumps the tail (mod 0x80) and reads the entry's signed byte +4
-// (the tag, -1 when the ring is empty); then it unlocks (0x08B3457C). A negative tag ends the loop (v0 = s6). Otherwise
-// 0x08875108(a0 + 8) runs and, for tag 0, 0x088750AC(a0 + 8, sp) — for tag 1, 0x088750C8(a0 + 8, sp) — whose zero answer
-// clears s6; any other tag keeps it. 0x08875108(a0 + 8, 0) closes the round.
-void func_0886A13C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x420u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 list = self + 8u;
-    const u32 ring = self + 0xCu;
-    const u32 lock = self + 0x4210u;
-    ctx.gpr[19] = list;
-    ctx.gpr[16] = self;
-    ctx.gpr[21] = lock;
-    ctx.gpr[18] = ring;
-    u32 result = 1u;
-    ctx.gpr[22] = result;
-    call(rt, ctx, 0x08875088u, {list});
-    for (;;) {
-        if (call(rt, ctx, 0x08875090u, {list}) != 0u) break;
-        call(rt, ctx, 0x08B344E0u, {lock});
-        const u32 tail = rt.memory().load16(ring + 0x4202u);
-        const u32 head = rt.memory().load16(ring + 0x4200u);
-        u32 value = 0u;
-        u32 tag = 0xFFFFFFFFu;
-        if (head != tail) {
-            const u32 entry = ring + tail * 132u;
-            ctx.gpr[16] = entry;
-            call(rt, ctx, 0x08B7C830u, {frame.at(0u), entry + 5u, 0x7Eu});
-            value = word(rt, entry);
-            rt.memory().store16(ring + 0x4202u, static_cast<std::uint16_t>((rt.memory().load16(ring + 0x4202u) + 1u) & 0x7Fu));
-            tag = static_cast<u32>(signed_byte_at(rt, entry + 4u));
-        }
-        ctx.gpr[20] = value;
-        ctx.gpr[17] = tag;
-        call(rt, ctx, 0x08B3457Cu, {lock});
-        ctx.gpr[5] = value;
-        if (static_cast<s32>(tag) < 0) break;
-        call(rt, ctx, 0x08875108u, {list});
-        if (tag == 0u) {
-            if (call(rt, ctx, 0x088750ACu, {list, frame.at(0u)}) == 0u) result = 0u;
-        } else if (tag == 1u) {
-            if (call(rt, ctx, 0x088750C8u, {list, frame.at(0u)}) == 0u) result = 0u;
-        }
-        ctx.gpr[22] = result;
-        call(rt, ctx, 0x08875108u, {list, 0u});
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08905BE0 (a0 = this): word(this) is stored back as this and the byte distance self - old word(self) is the argument
 // of 21 member initialisers (0x08BD2BD8 for +4, +8, +0xC, +0x10, +0x14 and +0x78, 0x08BD2C68 for +0x18, 0x08BD2BF0 for
 // +0x4C, 0x08BD2C94 for +0x64 and +0x68, 0x08BD2CB8 for +0x58, 0x08BD2C08 for +0x40, 0x08BD2CDC for +0x28..+0x3C,
@@ -439,4 +387,3 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195_f1::name, gt::ReturnKind::kind)
-NEW195(0x0886A13Cu, func_0886A13C, Word);

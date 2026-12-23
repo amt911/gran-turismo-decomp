@@ -412,62 +412,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 // field by field, then registers in a global list with 0x08A52AB8(0x08CE2D08, block, -1, 0x0884F734, 0) and counts
 // at 0x08CE2CEC. v0 = the new count.
 
-// 0x0885046C (a0 = a tag): the same local pair and 0x088A5D0C lookup; when the object's byte at +0x300 is zero
-// nothing else happens (v0 = 0). Otherwise a 0x18-byte block from 0x08B2B5E0 gets the six words from +0x300 and is
-// registered in a global list with 0x08A52AB8(0x08CE2CF0, block, -1, 0x0884F734, 0); v0 = the count at 0x08CE2CEC
-// plus one.
-void func_0885046C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = frame.at(4u);
-    ctx.gpr[18] = self;
-    // a1 is never set between most of these calls: each one hands the previous callee's a1 on.
-    const auto step = [&](u32 target, std::initializer_list<u32> arguments) {
-        const GuestResult result = call(rt, ctx, target, arguments);
-        ctx.gpr[5] = result.a1;
-        return result;
-    };
-    step(0x088547C4u, {frame.at(4u)});
-    const u32 first = word(rt, frame.at(4u));
-    ctx.gpr[16] = first;
-    if (first == 0u) step(0x08A5BB7Cu, {0x08C9D3BCu});
-    ctx.gpr[16] = step(0x08854678u, {first}).v0;
-    step(0x08A5B9ECu, {frame.at(4u)});
-    const u32 object = step(0x088A5D0Cu, {ctx.gpr[16]}).v0;
-    ctx.gpr[16] = object;
-    const u32 flag = rt.memory().load8(object + 0x300u);
-    ctx.gpr[17] = object + 0x300u;
-    ctx.gpr[2] = flag;
-    if (flag == 0u) return;
-    const u32 block = step(0x08B2B5E0u, {0x18u}).v0;
-    // All six words are read before the first store (the block may overlap the source).
-    const u32 source = ctx.gpr[17];
-    const u32 word0 = word(rt, object + 0x300u);
-    const u32 word2 = word(rt, source + 8u);
-    const u32 word3 = word(rt, source + 0xCu);
-    const u32 word5 = word(rt, source + 0x14u);
-    const u32 word1 = word(rt, source + 4u);
-    const u32 word4 = word(rt, source + 0x10u);
-    put(rt, block, word0);
-    put(rt, block + 0xCu, word3);
-    put(rt, block + 4u, word1);
-    put(rt, block + 8u, word2);
-    put(rt, block + 0x10u, word4);
-    put(rt, block + 0x14u, word5);
-    // Left in v0 / v1 / t2 / t3 at the next call, as the original has them.
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[3] = word1;
-    ctx.gpr[10] = word4;
-    ctx.gpr[11] = word5;
-    step(0x08A52AB8u, {frame.at(0u), word(rt, 0x08CE2CF0u), block, 0xFFFFFFFFu, 0x0884F734u, 0u});
-    if (ctx.gpr[18] != frame.at(0u)) step(0x08A5BAD8u, {ctx.gpr[18], word(rt, frame.at(0u))});
-    step(0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[3] = 0x08CE0000u;
-    ctx.gpr[2] = word(rt, 0x08CE2CECu) + 1u;
-    put(rt, 0x08CE2CECu, ctx.gpr[2]);
-}
-
 // 0x089D04F4 (a0 = this): the vtable words 0x08CC9D60 (at +0) and 0x08CC9FB8 (at +0x38) are stored; the members at
 // +0x188, +0x184, +0x180, +0x17C and +0x154 are released; the three 12-byte records from +0x178 down to +0x160 go
 // through 0x08C02614 and their allocations (0x08A5BC54, the count from words +0 and +8); the word +0x150's header is
@@ -656,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p15::name, gt::ReturnKind::kind)
-NEW17(0x0885046Cu, func_0885046C, Word);

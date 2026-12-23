@@ -109,62 +109,6 @@ void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// 0x088531C8: the accessor of the halfword at +0x10E, written apart from the shared helper: every call leaves v1, f0 and
-// a1 as the callee did, and s1/s2 hold the text and the holder as after the prologue.
-void func_088531C8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x1Cu}, {16u, 0x10u}});
-    const auto invoke = [&rt, &ctx](u32 target, std::initializer_list<u32> arguments) {
-        const gt::GuestResult result = gt::call_guest(rt, ctx, target, arguments, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.gpr[5] = result.a1;
-        ctx.fpr[0] = result.f0;
-        return result.v0;
-    };
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    ctx.gpr[18] = holder;
-    ctx.gpr[17] = text;
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = frame.at(8u);
-        ctx.gpr[17] = handle;
-        invoke(0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        ctx.gpr[16] = owner;
-        if (owner == 0u) invoke(0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 middle = invoke(0x08854678u, {owner});
-        ctx.gpr[16] = middle;
-        invoke(0x08A5B9ECu, {handle});
-        const u32 storage = invoke(0x088A6608u, {middle});
-        const u32 subject = word(rt, holder);
-        ctx.gpr[16] = subject;
-        ctx.gpr[17] = storage;
-        if (subject == 0u) invoke(0x08A5BB7Cu, {0x08C9D394u});
-        const u32 vtable = word(rt, subject);
-        ctx.gpr[3] = vtable;
-        const u32 value = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {subject});
-        rt.memory().store16(storage + 0x10Eu, static_cast<std::uint16_t>(value));
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    ctx.gpr[18] = handle;
-    invoke(0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    ctx.gpr[16] = owner;
-    if (owner == 0u) invoke(0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 middle = invoke(0x08854678u, {owner});
-    ctx.gpr[16] = middle;
-    invoke(0x08A5B9ECu, {handle});
-    const u32 storage = invoke(0x088A65E8u, {middle});
-    const u32 value = rt.memory().load16(storage + 0x10Eu);
-    ctx.gpr[5] = value;
-    invoke(0x08A85B1Cu, {frame.at(0u), value});
-    ctx.gpr[5] = word(rt, frame.at(0u));  // loaded in the branch's delay slot, on both paths
-    if (text != frame.at(0u)) invoke(0x08A5BAD8u, {text, ctx.gpr[5]});
-    invoke(0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- the convert-and-assign family (0x0884A07C .. 0x0884B8C0) -------------------------------------------------
 // a0 = the output text/object, a1 = a second argument the builder takes, a2 > 0 to assign and <= 0 to read, a3 = a pointer
 // to the holder. Both paths build a temporary at sp+8 (assign) or sp+4 (read) with 0x08847008, convert its object with
@@ -235,4 +179,3 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get, boo
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p27::name, gt::ReturnKind::kind)
-NEW192(0x088531C8u, func_088531C8, Word);

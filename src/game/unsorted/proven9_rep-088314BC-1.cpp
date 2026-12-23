@@ -102,42 +102,6 @@ u32 release_block(Runtime &rt, AllegrexContext &ctx, u32 address) {
 
 // --- conversion through a temporary string ---
 
-// 0x088314BC (a0 = output string, a2 = count, a3 = pointer to the source object): a lookup into a stack temporary, its
-// conversion (0x088294D0 then 0x0885EDEC), then -1 when the count is not positive, else the source object's virtual +0x3C;
-// 0x088DF324 combines both into a string that is assigned to the output. v0 = the temporary's release.
-void func_088314BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(4u);
-    ctx.gpr[17] = local;
-    ctx.gpr[20] = out;
-    ctx.gpr[19] = source;
-    ctx.gpr[18] = count;
-    call(rt, ctx, 0x088297A8u, {local});
-    const u32 holder = word(rt, local);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 raw = call(rt, ctx, 0x088294D0u, {holder});
-    ctx.gpr[16] = raw;
-    call(rt, ctx, 0x08A5B9ECu, {local});
-    const u32 converted = call(rt, ctx, 0x0885EDECu, {raw});
-    ctx.gpr[17] = converted;
-    u32 value = 0xFFFFFFFFu;
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, source);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-        value = call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object}).v0;
-    }
-    const u32 combined = call(rt, ctx, 0x088DF324u, {converted, value, 0u});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), combined});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x0884308C / 0x08855B74 (a0 = the output string): a lookup (asserted non-null with a message) and its conversion, the
 // converted object moved into a record at sp+4 through 0x08B85EB8, which 0x08A6D2D4 formats into the output; the record's
 // block is released. v0 = that release.
@@ -258,4 +222,3 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p9::name, gt::ReturnKind::kind)
 
-NEW956(0x088314BCu, func_088314BC, Word);

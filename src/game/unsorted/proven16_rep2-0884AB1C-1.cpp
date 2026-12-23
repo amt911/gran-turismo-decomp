@@ -160,52 +160,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get, boo
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// The same family, written out: the read path loads a1 = word(sp) in the delay slot of the `output == sp` branch, so the
-// last release gets it even when nothing is assigned.
-void func_0884AB1C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 holder = ctx.gpr[7];
-    ctx.gpr[17] = output;
-    ctx.gpr[18] = holder;
-    if (mode > 0) {
-        const u32 temporary = frame.at(8u);
-        ctx.gpr[19] = temporary;
-        call(rt, ctx, 0x08847008u, {temporary});
-        const u32 object = word(rt, temporary);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-        const u32 converted = call(rt, ctx, 0x08846E50u, {object});
-        ctx.gpr[17] = converted;
-        call(rt, ctx, 0x08A5B9ECu, {temporary});
-        const u32 subject = word(rt, holder);
-        ctx.gpr[16] = subject;
-        if (subject == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
-        const u32 vtable = word(rt, subject);
-        ctx.gpr[3] = vtable;
-        const u32 result = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {subject});
-        call(rt, ctx, 0x088D5A34u, {converted, result});
-        return;
-    }
-    const u32 temporary = frame.at(4u);
-    ctx.gpr[18] = temporary;
-    call(rt, ctx, 0x08847008u, {temporary});
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 converted = call(rt, ctx, 0x08846E50u, {object});
-    ctx.gpr[16] = converted;
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 value = call(rt, ctx, 0x088D5910u, {converted});
-    const u32 text = frame.at(0u);
-    call(rt, ctx, 0x08A85B1Cu, {text, value});
-    ctx.gpr[5] = word(rt, text);
-    if (output != text) call(rt, ctx, 0x08A5BAD8u, {output, ctx.gpr[5]});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-}
-
 // --- the destructors ------------------------------------------------------------------------------------------
 // 0x089D05FC (a0 = this): stores the two vtables (0 and +0x38), releases the four handles at +0x188..+0x17C, then walks the
 // two 0xC-byte elements at +0x16C and +0x160 downwards from end (+0x178) to begin (+0x160) releasing each one's block,
@@ -225,4 +179,3 @@ void func_0884AB1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p16::name, gt::ReturnKind::kind)
-NEW192(0x0884AB1Cu, func_0884AB1C, Word);

@@ -116,45 +116,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // 0x08833E1C(target): func_0885EDF8 of the value, the temporary destroyed, then func_088D9EF8 of that word gives
 // the value object at frame +0 (func_08A97A6C) that the target receives.
 
-// 0x08833FCC / 0x08834068(target): func_0885EDF8 of the value, the temporary destroyed, then 0x088D698C / 0x088D699C
-// of that word gives the value object at frame +0 (func_08A85B1C) that the target receives.
-// The value_through_two shape written out with the frame exactly as the listing makes it: `addiu $sp,$sp,-0x20` with no
-// 16-byte rounding (GuestFrame rounds), s0-s2 and ra saved at +0x10..0x1C and reloaded from there, the target kept in
-// s1 (the `beq $s1,$sp` test) and the temporary's address in s2.
-// The body below is the listing instruction for instruction (39 insns, 0x08833FCC-0x08834064, 8 calls on the
-// s0 != 0 / target != sp path). tools.equiv's DIFFERENT on it is the extractor's, not this body's: this function
-// straddles the recompiler's generated-unit boundary at 0x08834000 (unit 5 ends there), so extract.py's
-// CHAINED_DIRECT_TAIL reads the cross-unit continuation's return address at L_08833FF0 as a tail target
-// (`equiv_orig_call(rt, ctx, 0x08834008u); return;`) and the modelled original makes 2 calls and exits there,
-// while the real one continues in unit 6. The harness then fails "same number of calls" (2 vs 8), an unnumbered
-// check, which is why it cannot name the failing equality. Nothing in the C can fix that; the original's model can.
-void func_08833FCC(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[29] -= 0x20u;
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp + 0x18u, ctx.gpr[18]);
-    ctx.gpr[18] = sp + 4u;
-    put(rt, sp + 0x14u, ctx.gpr[17]);
-    ctx.gpr[17] = ctx.gpr[4];
-    put(rt, sp + 0x10u, ctx.gpr[16]);
-    put(rt, sp + 0x1Cu, ctx.gpr[31]);
-    call_keep(rt, ctx, 0x088297A8u, {ctx.gpr[18], ctx.gpr[5]});
-    ctx.gpr[16] = word(rt, sp + 4u);
-    ctx.gpr[4] = 0x08C9A2F8u;
-    if (ctx.gpr[16] == 0u) call_keep(rt, ctx, kReportNull, {0x08C9A2F8u});
-    ctx.gpr[16] = call_keep(rt, ctx, 0x088294D0u, {ctx.gpr[16]}).v0;
-    call_keep(rt, ctx, kDestroy, {ctx.gpr[18]});
-    const u32 object = call_keep(rt, ctx, 0x0885EDF8u, {ctx.gpr[16]}).v0;
-    const u32 made = call_keep(rt, ctx, 0x088D698Cu, {object}).v0;
-    call_keep(rt, ctx, 0x08A85B1Cu, {sp, made});
-    if (ctx.gpr[17] != sp) call_keep(rt, ctx, kAssign, {ctx.gpr[17], word(rt, sp)});
-    call_keep(rt, ctx, kDestroy, {sp});
-    ctx.gpr[31] = word(rt, sp + 0x1Cu);
-    ctx.gpr[18] = word(rt, sp + 0x18u);
-    ctx.gpr[17] = word(rt, sp + 0x14u);
-    ctx.gpr[16] = word(rt, sp + 0x10u);
-    ctx.gpr[29] = sp + 0x20u;
-}
-
 // 0x088345D4(target): the same start, then func_0885EDF8 of the value, the temporary destroyed, and the float
 // func_088DA460 answers becomes the value object at frame +0 (f12 into func_08A87EEC) that the target receives.
 
@@ -271,4 +232,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p36::name, gt::ReturnKind::kind)
-NEW534(0x08833FCCu, func_08833FCC, Word);

@@ -245,64 +245,8 @@ void set_three_halves(Runtime &rt, AllegrexContext &ctx, unsigned slot) {
         call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     }
 }
-// 0x0884AF5C is set_three_halves with slot 2, written out, because two details of its asm are not the helper's:
-// the `jalr` runs with whatever $a1 the previous callee (0x088D5D54) left — the asm never writes $a1 before it, so
-// call_keep carries it — and the two halfwords the final `set` call takes are read after that `jalr`
-// (0x0884B004/B008), i.e. in the memory the call left behind. The `sh v0, 0xC($sp)` of the `jalr`'s answer sits in
-// the delay slot of that `set` call. The prologue and epilogue keep $s0-$s5 and $ra only ($s6, $s7 and $fp it never
-// writes); the saves are locals here instead of a loop over $s0-$s7, since a loop only gives the formal proof
-// (tools/equiv) something to unwind.
-void func_0884AF5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 other = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    const u32 saved_s3 = ctx.gpr[19];
-    const u32 saved_s4 = ctx.gpr[20];
-    const u32 saved_s5 = ctx.gpr[21];
-    const u32 temporary = frame.at(4u);  // s3
-    ctx.gpr[19] = temporary;
-    ctx.gpr[20] = other;                   // s4
-    ctx.gpr[21] = output;                  // s5
-    ctx.gpr[18] = static_cast<u32>(mode);  // s2
-    call_keep(rt, ctx, 0x08847008u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);  // s0
-    ctx.gpr[16] = object;
-    if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 converted = call_keep(rt, ctx, 0x08846E50u, {object});
-    ctx.gpr[17] = converted;  // s1
-    call_keep(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 first = frame.at(8u);
-    call_keep(rt, ctx, 0x088D5D54u, {converted, first, frame.at(0x0Au), frame.at(0x0Cu)});
-    if (mode > 0) {
-        const u32 target = word(rt, other);
-        ctx.gpr[16] = target;
-        if (target == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
-        const u32 answer =
-            call_indirect(rt, ctx, word(rt, word(rt, target) + 0x3Cu), {target, ctx.gpr[5]}) & 0xFFFFu;
-        const u32 first_half = half_at(rt, first);             // lhu $a1, 0x8($sp), after the `jalr`
-        const u32 second_half = half_at(rt, frame.at(0x0Au));  // lhu $a2, 0xA($sp)
-        put16(rt, frame.at(0x0Cu), answer);                    // the `sh` sits in the next `jal`'s delay slot
-        call_keep(rt, ctx, 0x088D5AC8u, {converted, first_half, second_half, answer});
-    } else {
-        call_keep(rt, ctx, 0x08A85B1Cu, {frame.at(0u), half_at(rt, frame.at(0x0Cu))});
-        if (output != frame.at(0u)) call_keep(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-        call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-    ctx.gpr[21] = saved_s5;
-    ctx.gpr[20] = saved_s4;
-    ctx.gpr[19] = saved_s3;
-    ctx.gpr[18] = saved_s2;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[16] = saved_s0;
-}
-
 } // namespace
 } // namespace new_batch_main_964_p31
 } // namespace gt::game
 
 #define NEW964(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_964_p31::name, gt::ReturnKind::kind)
-NEW964(0x0884AF5Cu, func_0884AF5C, Word);

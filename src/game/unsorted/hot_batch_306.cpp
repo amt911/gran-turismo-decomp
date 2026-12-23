@@ -485,54 +485,6 @@ void func_08AAECB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = dest;
 }
-// 0x0881E458 (a0 = object, a2 = count, a3 = slot): when count > 0, takes two pointers from frame cells (0x0881BD98 fills each; a null one
-// goes through 0x08A5BB7C with 0x08C98F48), releases them with 0x0881B068 (the results) and 0x08A5B9EC, then 0x0881B950 on the results,
-// 0x08A98C1C, and the release chain 0x08A85B1C / 0x08A5BAD8 / 0x08A5B9EC on the cells the last call wrote.
-void func_0881E458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 slot = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x30u}, {17u, 0x24u}, {31u, 0x34u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}});
-    ctx.gpr[20] = object;
-    ctx.gpr[17] = slot;
-    if (static_cast<s32>(count) > 0) {
-        ctx.gpr[18] = frame.at(0xCu);
-        call_set(rt, ctx, 0x0881BD98u, {frame.at(0xCu), ctx.gpr[5]});
-        const u32 first = word(rt, frame.at(0xCu));
-        ctx.gpr[16] = first;
-        if (first == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-        const u32 r1 = call_set(rt, ctx, 0x0881B068u, {first});
-        ctx.gpr[19] = r1;
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-        ctx.gpr[18] = frame.at(0x8u);
-        call_set(rt, ctx, 0x0881BD98u, {frame.at(0x8u), slot});
-        const u32 second = word(rt, frame.at(0x8u));
-        ctx.gpr[16] = second;
-        if (second == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-        const u32 r2 = call_set(rt, ctx, 0x0881B068u, {second});
-        ctx.gpr[16] = r2;
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-        ctx.gpr[18] = frame.at(0x18u);
-        call_set(rt, ctx, 0x0881B950u, {r1, r2, frame.at(0x10u), frame.at(0x14u)});
-        call_set(rt, ctx, 0x08A98C1Cu, {frame.at(0x18u), 2u});
-        const u32 w18 = word(rt, frame.at(0x18u));
-        const u32 a1first = word(rt, frame.at(0x10u));
-        ctx.gpr[16] = frame.at(0x4u);
-        ctx.gpr[17] = word(rt, w18 + 0x14u);
-        call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0x4u), a1first});
-        if (ctx.gpr[17] != frame.at(0x4u)) call_set(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], word(rt, frame.at(0x4u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-        const u32 w18b = word(rt, frame.at(0x18u));
-        const u32 a1b = word(rt, frame.at(0x14u));
-        ctx.gpr[16] = word(rt, w18b + 0x14u) + 4u;
-        call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0x0u), a1b});
-        if (ctx.gpr[16] != frame.at(0x0u)) call_set(rt, ctx, 0x08A5BAD8u, {ctx.gpr[16], word(rt, frame.at(0x0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x0u)});
-        if (object != frame.at(0x18u)) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, frame.at(0x18u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x18u)});
-    }
-}
 // 0x089185DC (a0 = object): the same as 0x08918998 (vtable, sub-object part, vtable and +0xC of the object), then the object is passed
 // as the argument of the tail call 0x08B64654.
 void func_089185DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -878,7 +830,6 @@ HOT306(0x08A1FCECu, func_08A1FCEC, Word);
 HOT306(0x08918998u, func_08918998, Word);
 HOT306(0x08805D9Cu, func_08805D9C, Word);
 HOT306(0x08AAECB0u, func_08AAECB0, Word);
-HOT306(0x0881E458u, func_0881E458, Word);
 HOT306(0x089185DCu, func_089185DC, Word);
 HOT306(0x089B99E4u, func_089B99E4, Word);
 HOT306(0x0883E9A8u, func_0883E9A8, Word);

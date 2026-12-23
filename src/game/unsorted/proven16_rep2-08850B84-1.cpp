@@ -141,65 +141,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // conversion (0x0884D3D8); a positive count stores the source object's virtual +0x3C at +0x88 of the looked-up object, a
 // non-positive one formats the stored value into the output. v0 = the stored value or the temporary's release.
 
-// 0x08850B84 (a0 = the output string, a1 = the source object): converts the source (0x088547C4/0x08854678), takes a count and
-// that many pairs of floats through 0x088A5B3C into a 0x804-byte buffer (the count first), formats the buffer with 0x08A44D9C
-// and assigns it. v0 = the temporary's release.
-void func_08850B84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x430u);
-    // s0-s3 and ra live in the guest frame: 0x088A5B3C writes an unbounded list from sp+8 and can reach them.
-    put(rt, frame.at(0x41Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x418u), ctx.gpr[18]);
-    put(rt, frame.at(0x410u), ctx.gpr[16]);
-    put(rt, frame.at(0x420u), ctx.gpr[31]);
-    put(rt, frame.at(0x414u), ctx.gpr[17]);
-    const u32 local = frame.at(4u);
-    ctx.gpr[19] = out;
-    ctx.gpr[18] = local;
-    ctx.gpr[16] = source;
-    // Every call keeps v1 and f0: the last release returns without touching them when the string is null.
-    const u32 buffer = call_result(rt, ctx, 0x08B2B5E0u, {0x804u}).v0;
-    ctx.gpr[17] = buffer;
-    call_result(rt, ctx, 0x088547C4u, {local, source});
-    const u32 holder = word(rt, local);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 converted = call_result(rt, ctx, 0x08854678u, {holder}).v0;
-    ctx.gpr[16] = converted;
-    call_result(rt, ctx, 0x08A5B9ECu, {local});
-    call_result(rt, ctx, 0x088A5B3Cu, {converted, frame.at(8u)});
-    const u32 count = word(rt, frame.at(8u));
-    put(rt, buffer, count);
-    if (static_cast<s32>(count) > 0) {
-        u32 from = frame.at(0xCu);
-        u32 to = buffer;
-        u32 done = 0u;
-        do {
-            ctx.fpr[0] = float_at(rt, from);
-            ++done;
-            put_float(rt, to + 4u, ctx.fpr[0]);
-            ctx.fpr[1] = float_at(rt, from + 4u);
-            from += 8u;
-            put_float(rt, to + 8u, ctx.fpr[1]);
-            to += 8u;
-        } while (count != done);
-        ctx.gpr[2] = to;
-        ctx.gpr[3] = from;
-    }
-    call_result(rt, ctx, 0x08A44D9Cu, {frame.at(0u), buffer, 0x804u, 1u});
-    // `lw a1, 0(sp)` sits in the delay slot of the `beq` below: a1 holds that word on both paths.
-    const u32 first_word = word(rt, frame.at(0u));
-    ctx.gpr[5] = first_word;
-    if (out != frame.at(0u)) call_result(rt, ctx, 0x08A5BAD8u, {out, first_word});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[31] = word(rt, frame.at(0x420u));
-    ctx.gpr[19] = word(rt, frame.at(0x41Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x418u));
-    ctx.gpr[17] = word(rt, frame.at(0x414u));
-    ctx.gpr[16] = word(rt, frame.at(0x410u));
-}
-
 // 0x08851670 (a0 = the output string, a1 = the first source object, a3 = the second source object): converts both sources
 // (0x088547C4/0x08854678), combines them with 0x088A78B4 and assigns the formatted result. v0 = the release.
 
@@ -281,4 +222,3 @@ void func_08850B84(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p16::name, gt::ReturnKind::kind)
 
-NEW956(0x08850B84u, func_08850B84, Word);

@@ -109,63 +109,6 @@ void attribute_accessor(Runtime &rt, AllegrexContext &ctx, u32 field) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// 0x088539E8: the same accessor for the halfword at +0x11E, with every register a later call or the exit can see: each
-// callee's v1, f0 and a1 stay live, s1/s2 hold what the original keeps there on both paths.
-void func_088539E8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    ctx.gpr[17] = text;
-    ctx.gpr[18] = holder;
-
-    const auto invoke = [&](u32 target, std::initializer_list<u32> arguments) {
-        const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.gpr[5] = result.a1;
-        ctx.fpr[0] = result.f0;
-        return result.v0;
-    };
-    // The object behind the handle built at `handle`; the handle is released again.
-    const auto object_of = [&](u32 handle) {
-        invoke(0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        ctx.gpr[16] = owner;
-        if (owner == 0u) invoke(0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 middle = invoke(0x08854678u, {owner});
-        ctx.gpr[16] = middle;
-        invoke(0x08A5B9ECu, {handle});
-        return middle;
-    };
-
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 handle = frame.at(8u);
-        ctx.gpr[17] = handle;
-        const u32 middle = object_of(handle);
-        const u32 storage = invoke(0x088A6608u, {middle});
-        ctx.gpr[17] = storage;
-        const u32 subject = word(rt, holder);
-        ctx.gpr[16] = subject;
-        if (subject == 0u) invoke(0x08A5BB7Cu, {0x08C9D394u});
-        const u32 vtable = word(rt, subject);
-        ctx.gpr[3] = vtable;
-        const u32 value = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {subject});
-        rt.memory().store16(storage + 0x11Eu, static_cast<std::uint16_t>(value));
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    ctx.gpr[18] = handle;
-    const u32 middle = object_of(handle);
-    const u32 storage = invoke(0x088A65E8u, {middle});
-    const u32 value = rt.memory().load16(storage + 0x11Eu);
-    const u32 buffer = frame.at(0u);
-    invoke(0x08A85B1Cu, {buffer, value});
-    ctx.gpr[5] = word(rt, buffer);  // delay slot: loaded whether or not the text is assigned
-    if (text != buffer) invoke(0x08A5BAD8u, {text, ctx.gpr[5]});
-    invoke(0x08A5B9ECu, {buffer});
-}
-
 // --- the convert-and-assign family (0x0884A07C .. 0x0884B8C0) -------------------------------------------------
 // a0 = the output text/object, a1 = a second argument the builder takes, a2 > 0 to assign and <= 0 to read, a3 = a pointer
 // to the holder. Both paths build a temporary at sp+8 (assign) or sp+4 (read) with 0x08847008, convert its object with
@@ -236,4 +179,3 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get, boo
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p15::name, gt::ReturnKind::kind)
-NEW192(0x088539E8u, func_088539E8, Word);

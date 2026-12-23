@@ -431,126 +431,6 @@ void func_08B0F264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B0DCA8u, {frame.at(0u)});
     ctx.gpr[2] = dest;
 }
-// 0x0881D994 (a0 = the object, a1 = a base): 0x08A98A70 runs first; then for each of the 100 slots 0x0881ACA0(base, slot) gives an entry whose
-// half-word id is used: 0x089300C0(id) gives a key (v0, v1), and 0x0881A8C0(base, slot, key, byte at entry+2) gives a record. The object's word
-// +0x14 is the slot pointer (0x08A5BB7C is reported when the object's word is null). 0x0884CD28(sp, key, byte, record) runs, then either
-// 0x08B8A03C(slot, word, sp) or 0x08A76ABC(word, sp) and a store of the slot's word + 4 follow, and 0x08A5B9EC releases sp. Returns the object.
-void func_0881D994(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 base = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[30] = object;
-    ctx.gpr[22] = base;
-    ctx.gpr[23] = 0x64u;
-    call_here(rt, ctx, 0x08A98A70u);
-    for (u32 slot = 0; slot < 0x64u; ++slot) {
-        ctx.gpr[20] = slot;
-        const u32 entry_ptr = call_set(rt, ctx, 0x0881ACA0u, {base, slot});
-        const u32 id = load16(entry_ptr);
-        if (id == 0u) continue;
-        const u32 key = call_set(rt, ctx, 0x089300C0u, {id});
-        const u32 key_high = ctx.gpr[3];
-        ctx.gpr[8] = load8(entry_ptr + 0x2u);
-        ctx.gpr[4] = base;
-        ctx.gpr[6] = key;
-        ctx.gpr[7] = key_high;
-        ctx.gpr[18] = key;
-        ctx.gpr[19] = key_high;
-        call_here(rt, ctx, 0x0881A8C0u);
-        const u32 record = ctx.gpr[2];
-        ctx.gpr[21] = record;
-        const u32 object_entry = word(rt, object);
-        ctx.gpr[3] = 0x08CA0000u;
-        if (object_entry == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
-        const u32 slot_ptr = object_entry + 0x14u;
-        ctx.gpr[8] = load8(entry_ptr + 0x2u);
-        ctx.gpr[4] = frame.at(0u);
-        ctx.gpr[6] = key;
-        ctx.gpr[7] = key_high;
-        ctx.gpr[9] = record;
-        call_here(rt, ctx, 0x0884CD28u);
-        u32 high = word(rt, slot_ptr + 0x4u);
-        const u32 next_word = word(rt, slot_ptr + 0x8u);
-        ctx.gpr[4] = slot_ptr;
-        ctx.gpr[5] = high;
-        ctx.gpr[6] = frame.at(0u);
-        if (high == next_word) {
-            call_here(rt, ctx, 0x08B8A03Cu);
-        } else {
-            ctx.gpr[4] = high;
-            ctx.gpr[5] = frame.at(0u);
-            if (high != 0u) {
-                call_here(rt, ctx, 0x08A76ABCu);
-                high = word(rt, slot_ptr + 0x4u);
-            }
-            put(rt, slot_ptr + 0x4u, high + 0x4u);
-        }
-        ctx.gpr[4] = frame.at(0u);
-        call_here(rt, ctx, 0x08A5B9ECu);
-    }
-    ctx.gpr[2] = object;
-}
-// 0x0881DB64 (a0 = the object, a1 = a base): 0x08A98A70 runs first; then for each of the 100 slots 0x0881ACB0(base, slot) gives an entry whose
-// half-word id is used: 0x089300C0(id) gives a key (v0, v1), and 0x0881A8C0(base, slot, key, byte at entry+2) gives a record. The object's word
-// +0x14 is the slot pointer (0x08A5BB7C is reported when the object's word is null). 0x0884CD28(sp, key, byte, record) runs, then either
-// 0x08B8A03C(slot, word, sp) or 0x08A76ABC(word, sp) and a store of the slot's word + 4 follow, and 0x08A5B9EC releases sp. Returns the object.
-void func_0881DB64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 base = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[30] = object;
-    ctx.gpr[22] = base;
-    ctx.gpr[23] = 0x64u;
-    call_here(rt, ctx, 0x08A98A70u);
-    for (u32 slot = 0; slot < 0x64u; ++slot) {
-        ctx.gpr[20] = slot;
-        const u32 entry_ptr = call_set(rt, ctx, 0x0881ACB0u, {base, slot});
-        const u32 id = load16(entry_ptr);
-        if (id == 0u) continue;
-        const u32 key = call_set(rt, ctx, 0x089300C0u, {id});
-        const u32 key_high = ctx.gpr[3];
-        ctx.gpr[8] = load8(entry_ptr + 0x2u);
-        ctx.gpr[4] = base;
-        ctx.gpr[6] = key;
-        ctx.gpr[7] = key_high;
-        ctx.gpr[18] = key;
-        ctx.gpr[19] = key_high;
-        call_here(rt, ctx, 0x0881A8C0u);
-        const u32 record = ctx.gpr[2];
-        ctx.gpr[21] = record;
-        const u32 object_entry = word(rt, object);
-        ctx.gpr[3] = 0x08CA0000u;
-        if (object_entry == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99264u});
-        const u32 slot_ptr = object_entry + 0x14u;
-        ctx.gpr[8] = load8(entry_ptr + 0x2u);
-        ctx.gpr[4] = frame.at(0u);
-        ctx.gpr[6] = key;
-        ctx.gpr[7] = key_high;
-        ctx.gpr[9] = record;
-        call_here(rt, ctx, 0x0884CD28u);
-        u32 high = word(rt, slot_ptr + 0x4u);
-        const u32 next_word = word(rt, slot_ptr + 0x8u);
-        ctx.gpr[4] = slot_ptr;
-        ctx.gpr[5] = high;
-        ctx.gpr[6] = frame.at(0u);
-        if (high == next_word) {
-            call_here(rt, ctx, 0x08B8A03Cu);
-        } else {
-            ctx.gpr[4] = high;
-            ctx.gpr[5] = frame.at(0u);
-            if (high != 0u) {
-                call_here(rt, ctx, 0x08A76ABCu);
-                high = word(rt, slot_ptr + 0x4u);
-            }
-            put(rt, slot_ptr + 0x4u, high + 0x4u);
-        }
-        ctx.gpr[4] = frame.at(0u);
-        call_here(rt, ctx, 0x08A5B9ECu);
-    }
-    ctx.gpr[2] = object;
-}
 void func_08C27E30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[21] = frame.at(0xCu); G[5] = 2u; G[19] = G[4]; G[4] = G[21]; G[20] = frame.at(4u); call_here(rt, ctx, 0x08A98C1Cu); G[5] = 4u; G[2] = word(rt, frame.at(0xCu)); G[4] = 0x18u; G[17] = word(rt, G[19] + 0x24u); G[18] = word(rt, G[2] + 0x14u); call_here(rt, ctx, 0x08A5BC20u); G[4] = G[2]; G[16] = G[2]; call_here(rt, ctx, 0x08A76ACCu); G[2] = 0x08CB6B88u; G[17] += 0x10u; G[5] = G[17]; put(rt, G[16], G[2]); G[4] = G[16] + 0x14u; G[17] = frame.at(8u); call_here(rt, ctx, 0x08A6972Cu); G[4] = G[17]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[16]); call_here(rt, ctx, 0x08A76AB4u); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(8u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[2] = word(rt, G[19] + 0x24u); G[18] = word(rt, G[2] + 0x14u); G[4] = 0x08CB1358u; if (G[18] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, frame.at(0xCu)); G[3] = word(rt, G[18]); G[4] = G[20]; G[16] = word(rt, G[2] + 0x14u); G[17] = word(rt, G[3] + 0x1Cu); call_here(rt, ctx, 0x08A76AA0u); G[16] += 4u; G[4] = G[18]; G[5] = G[16]; G[6] = G[20]; call_here(rt, ctx, G[17]); G[4] = G[20]; call_here(rt, ctx, 0x08A5B9ECu); G[2] = G[19] + 4u; G[4] = G[2]; if (G[2] != G[21]) { G[5] = word(rt, frame.at(0xCu)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = word(rt, G[19] + 0x24u); call_here(rt, ctx, 0x08B5F16Cu); put(rt, G[19] + 0x24u, G[2]); G[4] = G[21]; call_here(rt, ctx, 0x08A5B9ECu); G[21] = word(rt, frame.at(0x24u)); G[19] = word(rt, frame.at(0x1Cu)); G[20] = word(rt, frame.at(0x20u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } }
 // 0x0897FFA4 (a0 = the object, a2 = a mode, a3 = a pointer): mode 0 takes a handle from 0x0897E844(sp+0xC) and passes it to 0x0897E2C8; the
 // result goes with sp+0x10 to 0x08A6D2D4, the object's handle is released (0x08A5BAD8) when it is not sp+0x10, then sp+0x10 and sp+0xC are
@@ -740,8 +620,6 @@ HOT303(0x08A4AAA4u, func_08A4AAA4, Word);
 // HOT303(0x08A95378u, func_08A95378, Word);  // no comparable synthetic case yet
 HOT303(0x08AA0528u, func_08AA0528, Word);
 HOT303(0x08B0F264u, func_08B0F264, Word);
-HOT303(0x0881D994u, func_0881D994, Word);
-HOT303(0x0881DB64u, func_0881DB64, Word);
 // HOT303(0x08C27E30u, func_08C27E30, Word);  // no comparable synthetic case yet
 HOT303(0x0897FFA4u, func_0897FFA4, Word);
 HOT303(0x089E30BCu, func_089E30BC, Word);

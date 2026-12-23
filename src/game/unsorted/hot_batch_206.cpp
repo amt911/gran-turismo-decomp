@@ -620,38 +620,6 @@ void func_0885D720(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = self;
     jump(ctx, 0x0885D5E0u);
 }
-// 0x0886B9AC (a0 = the owner, a1 = an index, a2 = a name or 0 for 0x08C9F6B4): looks the name up with 0x0886B9A4(0x08C9F6BC, name);
-// when it is found, 0x0886A9A0(entry, 2) gives a block; the block is stored at word(owner+4) + index*4 + 0x48 (through 0x088723E8),
-// then 0x0886AFC8(owner, index, block+0xC) finishes it. The result is 1 when the whole path ran, 0 otherwise.
-void func_0886B9AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
-    const u32 owner = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[17] = owner;
-    ctx.gpr[18] = index;
-    if (ctx.gpr[6] == 0u) ctx.gpr[6] = 0x08C9F6B4u;
-    ctx.gpr[5] = 0x08C9F6BCu;
-    call_here(rt, ctx, 0x0886B9A4u);
-    const u32 entry = ctx.gpr[2];
-    if (entry == 0u) { ctx.gpr[2] = 0u; return; }
-    ctx.gpr[4] = entry;
-    ctx.gpr[5] = 2u;
-    call_here(rt, ctx, 0x0886A9A0u);
-    const u32 block = ctx.gpr[2];
-    ctx.gpr[16] = block;
-    if (block == 0u) { ctx.gpr[2] = 0u; return; }
-    const u32 slot = (index << 2) + word(rt, owner + 4u);
-    ctx.gpr[4] = block;
-    put(rt, slot + 0x48u, block);
-    call_here(rt, ctx, 0x088723E8u);
-    ctx.gpr[7] = ctx.gpr[2];
-    ctx.gpr[4] = owner;
-    ctx.gpr[5] = index;
-    ctx.gpr[6] = block + 0xCu;
-    call_here(rt, ctx, 0x0886AFC8u);
-    ctx.gpr[2] = 1u;
-}
 // 0x0887F458 (a0 = an object): stores the vtable 0x08CC1130 at word(obj) and 0x08CC116C at obj+0x70, calls 0x0886AA0C(obj, k) for
 // k = 5, 2, 4, 3, then when word(obj+0x78) is not null calls its vtable entry 0 with (that object, word(obj+0x74)) and clears
 // word(obj+0x78) and word(obj+0x74). It ends with 0x08CC1180 at obj+0x70 and a jump to 0x0886A858 with a0 = obj.
@@ -2008,7 +1976,6 @@ HOT206(0x0881BDD8u, func_0881BDD8, Word);
 HOT206(0x0882B31Cu, func_0882B31C, Word);
 // HOT206(0x08833954u, func_08833954, Word);  // no comparable synthetic case yet
 HOT206(0x0885D720u, func_0885D720, Word);
-HOT206(0x0886B9ACu, func_0886B9AC, Word);
 // HOT206(0x0887F458u, func_0887F458, Word);  // no comparable synthetic case yet
 HOT206(0x08880874u, func_08880874, Word);
 HOT206(0x08891854u, func_08891854, Word);

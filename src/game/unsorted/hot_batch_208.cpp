@@ -374,28 +374,6 @@ void func_0886A658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put(rt, object + 8u, 0x08D752D8u);
 }
-// Object init with a tail call: the word at +0x18C is cleared and +0x40 = a1. When a1 is set: +0x44 = 0x08BA6000(a1, 0x08884EE8),
-// 0x08AF93DC(*unit, unit, 0x08C89A00, 2) fills its +4 with self + 0x50, 0x08AF8FF0 gets (*(+0x44), +0x78 sign-extended from 12
-// bits), +0x16C is cleared, then 0x08884DA0(self, 1) and 0x0888531C(self), and the tail jump to 0x08884EF8(self).
-// Installs the object at self + 0x40 from a1 (0 leaves it empty and returns with v0 = 0). With a1 set it creates the object at
-// +0x44 (0x08BA6000 from a1 and 0x08884EE8), sets its two fields (0x08AF93DC, 0x08AF8FF0 with the sign-extended 12-bit
-// field at +0x78), then calls 0x08884DA0 (a1 = 1) and 0x0888531C on self, and tail-jumps to 0x08884EF8 with a0 = self.
-void func_088853F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[2] = G[5]; G[16] = G[4]; G[4] = G[5]; G[5] = 0x08884EE8u; put(rt, G[16] + 0x18Cu, 0u); put(rt, G[16] + 0x40u, G[2]); if (G[2] != 0u) { call_here(rt, ctx, 0x08BA6000u); put(rt, G[16] + 0x44u, G[2]); G[6] = 0x08C89A00u; G[4] = word(rt, G[2]); G[7] = 2u; G[5] = G[2]; call_here(rt, ctx, 0x08AF93DCu); G[3] = word(rt, G[16] + 0x44u); G[2] = G[16] + 0x50u; put(rt, G[3] + 4u, G[2]); G[5] = word(rt, G[16] + 0x78u); G[4] = word(rt, G[16] + 0x44u); G[5] <<= 20; G[5] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[5]) >> 20); call_here(rt, ctx, 0x08AF8FF0u); G[4] = G[16]; put(rt, G[16] + 0x16Cu, 0u); G[5] = 1u; call_here(rt, ctx, 0x08884DA0u); G[4] = G[16]; call_here(rt, ctx, 0x0888531Cu); G[4] = G[16]; tail = true; } } G[16] = s0; if (tail) jump(ctx, 0x08884EF8u); }
-// Releases the object chain at a0: calls the virtual +8 of the first object (when set), then the object at +4 loses a use; when
-// that was the last use its virtual +8 runs and its weak count at +8 drops; when that was the last weak use, the tail jump goes to
-// its virtual +0xC with a0 = the object.
-// Releases a chain of two counted references starting at a0. The first object (at a0) gets its virtual +8 called when present.
-// The next node (at a0 + 4) drops its count at +4; at zero its virtual +8 is called, then its count at +8 drops; at zero the
-// object's virtual +0xC is tail-jumped with a0 = that node. A zero link stops the chain.
-void func_088875CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = word(rt, G[4]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 8u); call_here(rt, ctx, G[2]); } G[16] = word(rt, G[16] + 4u); if (G[16] != 0u) { G[3] = G[16] + 4u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[2]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[3] = G[16] + 8u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[2]) { G[2] = word(rt, G[16]); G[4] = G[16]; G[25] = word(rt, G[2] + 0xCu); tail = true; } } } } G[16] = s0; if (tail) jump(ctx, G[25]); }
-// Object refresh: when +0x2C is non-negative and the flag byte +0x635 is set, 0x08B344E0 and 0x08B3457C run, 0x088CD5DC runs and the flag
-// is cleared; then 0x08B344E0 runs, +0xB50 gets the word at +0x5DC and the floats at +0x610 (+4) and +0x614 (+8), 0x08B3457C runs, and
-// 0x088CB9B0(object, i) runs for i = 0 .. 0x23. v0 is the word at +0x2C when nothing runs.
-// Does nothing when the word at +0x2C is negative. Otherwise: when the byte at +0x635 is set, 0x08B344E0, 0x088CD5DC and
-// 0x08B3457C run and the byte is cleared; then 0x08B344E0 runs, the float at +0x610 goes to +0xB54, the word at +0x5DC
-// to +0xB50 and the float at +0x614 to +0xB58, 0x08B3457C runs, and 0x088CB9B0 runs for each index 0..0x23 (0x24 times).
-// v0 is what the last call left.
-void func_088CD62C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4] + 0x2Cu); G[17] = G[4]; if (static_cast<std::int32_t>(G[2]) >= 0) { G[2] = load8(G[4] + 0x635u); if (G[2] != 0u) { call_here(rt, ctx, 0x08B344E0u); G[4] = G[17]; call_here(rt, ctx, 0x088CD5DCu); store8(G[17] + 0x635u, 0u); G[4] = G[17]; call_here(rt, ctx, 0x08B3457Cu); } G[4] = G[17]; call_here(rt, ctx, 0x08B344E0u); ctx.fpr[0] = float_at(rt, G[17] + 0x610u); G[3] = G[17] + 0xB50u; G[2] = word(rt, G[17] + 0x5DCu); put_float(rt, G[3] + 4u, ctx.fpr[0]); G[4] = G[17]; G[16] = 0u; ctx.fpr[0] = float_at(rt, G[17] + 0x614u); put(rt, G[17] + 0xB50u, G[2]); G[18] = 0x24u; put_float(rt, G[3] + 8u, ctx.fpr[0]); call_here(rt, ctx, 0x08B3457Cu); G[5] = G[16]; do { G[4] = G[17]; G[16] += 1u; call_here(rt, ctx, 0x088CB9B0u); G[5] = G[16]; } while (G[16] != G[18]); } } G[16] = s0; G[17] = s1; G[18] = s2; }
 // Splits the float argument f12 against 0x088FB028 (called on a2, its result in f0): the integer n (a1, +1 when f12 is above the
 // result, -1 when f12 is negative, each after another 0x088FB028 call) goes to +0x10, +0x14, +0x18, +0x1C, and the remainder goes to
 // the floats at +0 and +4. The saved f20 is restored.
@@ -1225,9 +1203,6 @@ HOT208(0x08BC789Cu, func_08BC789C, Word);
 HOT208(0x0882B698u, func_0882B698, Word);
 HOT208(0x0883768Cu, func_0883768C, Word);
 HOT208(0x0886A658u, func_0886A658, Word);
-HOT208(0x088853F0u, func_088853F0, Word);
-HOT208(0x088875CCu, func_088875CC, Word);
-HOT208(0x088CD62Cu, func_088CD62C, Word);
 HOT208(0x088D07F0u, func_088D07F0, Word);
 // HOT208(0x088D0CCCu, func_088D0CCC, Word);  // no comparable synthetic case yet
 // HOT208(0x088E649Cu, func_088E649C, Word);  // no comparable synthetic case yet

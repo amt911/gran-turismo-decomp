@@ -914,81 +914,6 @@ void func_08BBECF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = self;
 }
-// 0x08855990 (a0 = the output handle, a1 = a key, a2 = a count, a3 = the address of an object pointer): with a2 > 0, a null object gives the
-// default handle (0x08A97A6C(temp, 0)); otherwise the object's 0x08A6BF34 / 0x08A76F20 test selects one of two lookups (0x088547C4 with the key into a
-// temporary, converted by 0x08854678 into a table), then 0x088A58A4 (with the object's virtual +0x50 result in a2:a3) or 0x088A5820 (with a
-// string built by the object's virtual +0xC, released the library way: representation 0xC below the text, count at -4 changed by 0x08B60804,
-// freed with 0x08B8542C unless it is the shared empty string 0x08D74FD0) produces a value that 0x08A97A6C turns into the result handle. The result
-// goes to the output handle (0x08A5BAD8 when it is another one) and is destroyed (0x08A5B9EC). A null object is reported first (0x08A5BB7C).
-// The callee-saved registers hold what the asm keeps in them at every call (their stores land on the stack).
-void func_08855990(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4], key = ctx.gpr[5], count = ctx.gpr[6], slot = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {31u, 0x34u}, {20u, 0x30u}, {16u, 0x20u}});
-    ctx.gpr[19] = out;
-    ctx.gpr[18] = key;
-    ctx.gpr[17] = slot;
-    if (static_cast<s32>(count) <= 0) return;
-    const u32 result = frame.at(0x4u);
-    // Gives the handle built in `temp` to the output handle and destroys it.
-    auto deliver = [&](u32 temp) {
-        if (out != temp) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, temp)});
-        call_set(rt, ctx, 0x08A5B9ECu, {temp});
-    };
-    // The object behind pointer slot `slot_at`; a null one is reported first (0x08A5BB7C).
-    auto fetch = [&](u32 slot_at, u32 report) {
-        const u32 object = word(rt, slot_at);
-        ctx.gpr[16] = object;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {report});
-        return object;
-    };
-    u32 object = word(rt, slot);
-    ctx.gpr[16] = object;
-    if (object == 0u) {
-        const u32 temp = frame.at(0x10u);
-        ctx.gpr[16] = temp;
-        call_set(rt, ctx, 0x08A97A6Cu, {temp, 0u});
-        deliver(temp);
-        return;
-    }
-    const u32 probe = call_set(rt, ctx, 0x08A6BF34u, {});
-    const bool second_form = call_set(rt, ctx, 0x08A76F20u, {object, probe}) != 0u;
-    const u32 temp = second_form ? frame.at(0x8u) : frame.at(0xCu);
-    ctx.gpr[20] = temp;
-    u32 value;
-    if (!second_form) {
-        call_set(rt, ctx, 0x088547C4u, {temp, key});
-        object = fetch(temp, 0x08C9E188u);
-        ctx.gpr[18] = call_set(rt, ctx, 0x08854678u, {object});
-        call_set(rt, ctx, 0x08A5B9ECu, {temp});
-        object = fetch(slot, 0x08C9E14Cu);
-        const u32 low = call_set(rt, ctx, word(rt, word(rt, object) + 0x50u), {object});
-        value = call_set(rt, ctx, 0x088A58A4u, {ctx.gpr[18], ctx.gpr[5], low, ctx.gpr[3]});
-        ctx.gpr[17] = value;
-    } else {
-        call_set(rt, ctx, 0x088547C4u, {temp, key});
-        object = fetch(temp, 0x08C9E188u);
-        ctx.gpr[18] = call_set(rt, ctx, 0x08854678u, {object});
-        call_set(rt, ctx, 0x08A5B9ECu, {temp});
-        object = fetch(slot, 0x08C9E14Cu);
-        const u32 text = frame.at(0x14u);
-        call_set(rt, ctx, word(rt, word(rt, object) + 0xCu), {text, object});
-        value = call_set(rt, ctx, 0x088A5820u, {ctx.gpr[18], word(rt, text)});
-        ctx.gpr[17] = value;
-        const u32 empty = 0x08D74FD0u;
-        const u32 rep = word(rt, text) - 0xCu;
-        ctx.gpr[2] = empty;
-        ctx.gpr[16] = rep;
-        if (rep != empty) {
-            if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {word(rt, text) - 0x4u, 0xFFFFFFFFu})) <= 0) {
-                call_set(rt, ctx, 0x08B8542Cu, {rep, frame.at(0x0u)});
-            }
-        }
-    }
-    ctx.gpr[16] = result;
-    call_set(rt, ctx, 0x08A97A6Cu, {result, value});
-    deliver(result);
-}
 // 0x088F13A4 (a0 = a self object, a1 = an owner with a table at +0x10 and an object at +0x18, a2 = a value, a3 = a count): 0x088F1288 runs
 // first, and a count of 0 returns 0. Else the table's entry (count - 1, with its kind byte at +0x24 when the index is below 8) goes to
 // 0x088EF910, and a 0 result returns self's word at +0. Otherwise the table's byte at +0x6B decides: 0 sets bit 0x2 of the flag byte at
@@ -1220,7 +1145,6 @@ HOT334(0x08A99E1Cu, func_08A99E1C, Word);
 HOT334(0x08A9C7B8u, func_08A9C7B8, Word);
 // HOT334(0x08B96974u, func_08B96974, Word);  // no comparable synthetic case yet
 HOT334(0x08BBECF0u, func_08BBECF0, Word);
-HOT334(0x08855990u, func_08855990, Word);
 HOT334(0x088F13A4u, func_088F13A4, Word);
 HOT334(0x0891E93Cu, func_0891E93C, Word);
 HOT334(0x08AA51E0u, func_08AA51E0, Word);

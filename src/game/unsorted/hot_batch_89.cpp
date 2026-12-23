@@ -481,62 +481,6 @@ void func_0887D4EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, tail_target, {tail_object});
 }
 
-// func_088DAEB0(this, object): this[0x148] = object; a null object returns (v0 = 0). Otherwise the object's virtual slot 0x1C is called with (object, func_088E97B0, this), then (object read again from this[0x148]) slot 0x20 with
-// (object, func_088E9804, this) and slot 0x84 with (object). A null this[0x154] returns (v0 = the slot 0x84's answer); otherwise func_088F4AA0(this[0x154]) answers x and the function ends with a tail call to the virtual slot 0x88 of
-// the object (read once more) with (object, x). func_088E97B0 and func_088E9804 are code addresses (function entries).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null `object` (the `beqz` at 0x088DAED8, target 0x088DAF5C, v0 = 0) and a null this[0x154] (the `beqz` at 0x088DAF24, target 0x088DAF5C, v0 = the slot 0x84 answer) never occurred: every compared case reached the tail call.
-void func_088DAEB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], object = ctx.gpr[5];
-    std::uint32_t tail_target = 0u, tail_object = 0u, tail_argument = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.gpr[2] = object;
-        ctx.gpr[6] = self;
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = 0x088E97B0u;
-        put(rt, self + 0x148u, object);  // the delay slot of the test: it runs on both paths
-        if (object == 0u) return;
-        const std::uint32_t vtable = word(rt, object), function = word(rt, vtable + 0x1Cu);
-        ctx.gpr[2] = vtable;
-        ctx.gpr[3] = function;
-        (void)call_keep(rt, ctx, function, {object, 0x088E97B0u, self});
-        const std::uint32_t second = word(rt, self + 0x148u);
-        const std::uint32_t second_vtable = word(rt, second), second_function = word(rt, second_vtable + 0x20u);
-        ctx.gpr[4] = second;
-        ctx.gpr[5] = 0x088E9804u;
-        ctx.gpr[3] = second_vtable;
-        ctx.gpr[2] = second_function;
-        ctx.gpr[6] = self;  // the delay slot of the jalr
-        (void)call_keep(rt, ctx, second_function, {second, 0x088E9804u, self});
-        const std::uint32_t third = word(rt, self + 0x148u);
-        const std::uint32_t third_vtable = word(rt, third), third_function = word(rt, third_vtable + 0x84u);
-        ctx.gpr[4] = third;
-        ctx.gpr[3] = third_vtable;
-        ctx.gpr[2] = third_function;
-        (void)call_keep(rt, ctx, third_function, {third});
-        const std::uint32_t pending = word(rt, self + 0x154u);
-        ctx.gpr[3] = pending;
-        ctx.gpr[4] = pending;  // the delay slot of the test: it runs on both paths
-        if (pending == 0u) return;
-        const std::uint32_t last = word(rt, self + 0x148u);
-        ctx.gpr[16] = last;
-        const std::uint32_t last_vtable = word(rt, last);
-        ctx.gpr[2] = last_vtable;
-        const std::uint32_t last_function = word(rt, last_vtable + 0x88u);
-        ctx.gpr[18] = last_function;  // s2, loaded in the delay slot of the jal
-        const std::uint32_t answer = call_keep(rt, ctx, 0x088F4AA0u, {pending});
-        ctx.gpr[5] = answer;
-        ctx.gpr[4] = last;
-        ctx.gpr[25] = last_function;
-        tail_target = last_function;
-        tail_object = last;
-        tail_argument = answer;
-    }
-    tail_call(ctx, tail_target, {tail_object, tail_argument});
-}
-
 // func_089A0F88(out, arg, mode, third) and func_089A1084 (the same with other callees: getter / setter): a float property of the object o that func_089A0D48(holder, arg, ...) fills in (a null o: func_08A5BB7C(D_08CA4AE0) first).
 // Mode 0 (getter): value = getter(o, 0) (a float in f0), func_08B8C5AC(result, value) builds the result holder at sp+8, which func_08A5BAD8(out, [sp+8]) copies to `out` unless it is `out`; both holders are destroyed (func_08A5B9EC).
 // Mode 1 (setter): value = func_08B8C5D4(third) (a float), o is looked up with holder sp, setter(o, value) runs and the holder is destroyed. Any other mode: v0 = 1 and nothing else. f20 is saved and holds the value in mode 1.
@@ -723,128 +667,6 @@ void func_08B0A458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = child;
 }
 
-// func_088D5ED0(object, a1, lo, hi, flag): b = *object. With a non-zero flag (low byte): b[0x2C] = bswap(lo), b[0x28] = bswap(hi), v0 = b. Otherwise the pair (b[0x28], b[0x2C]) is read back (bswapped) and when it already equals (hi, lo) nothing happens
-// (v0 = 0); else b[0x28] = bswap(hi), b[0x2C] = bswap(lo) and the halfword b[0x1A] gets: lo == -1 and hi == -1: 0x0800 (the halfword swap of 8; v0 = b); otherwise the swapped low byte of func_0893067C(func_088D5E80()) (v0, v1 of the first call are
-// its arguments; v0 = the swapped byte). bswap is the Allegrex wsbw.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): only calls with a zero flag were compared, so the flag setter (0x088D5EF4-0x088D5F04), the pair that differs from the old one only in its high word and the (-1, -1) halfword case (0x088D5F58-0x088D5F90, the stored 0x0800) are read from the asm only. The no-change return (v0 = 0) and the path through func_088D5E80 / func_0893067C were compared.
-void func_088D5ED0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], low = ctx.gpr[6], high = ctx.gpr[7], flag = ctx.gpr[8] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[8] = flag;
-    ctx.gpr[12] = low;
-    ctx.gpr[13] = high;
-    const std::uint32_t swapped_low = __builtin_bswap32(low);
-    ctx.gpr[5] = swapped_low;
-    ctx.gpr[16] = self;
-    if (flag != 0u) {
-        const std::uint32_t block = word(rt, self);
-        ctx.gpr[2] = block;
-        const std::uint32_t swapped_high = __builtin_bswap32(high);
-        ctx.gpr[3] = swapped_high;
-        put(rt, block + 0x2Cu, swapped_low);
-        put(rt, block + 0x28u, swapped_high);
-        return;
-    }
-    const std::uint32_t block = word(rt, self);
-    ctx.gpr[5] = block;
-    ctx.gpr[15] = swapped_low;
-    ctx.gpr[7] = 0u;
-    ctx.gpr[14] = block + 0x28u;
-    ctx.gpr[24] = 0xFFFFFFFFu;
-    const std::uint32_t old_high = __builtin_bswap32(word(rt, block + 0x28u));
-    const std::uint32_t old_low = __builtin_bswap32(word(rt, block + 0x2Cu));
-    ctx.gpr[3] = old_high;
-    ctx.gpr[6] = old_low;
-    ctx.gpr[2] = 0u;
-    ctx.gpr[9] = old_high;
-    ctx.gpr[8] = old_low;
-    if (old_low == low && old_high == high) return;  // v0 = 0
-    const std::uint32_t swapped_high = __builtin_bswap32(high);
-    ctx.gpr[2] = swapped_high;
-    put(rt, block + 0x28u, swapped_high);
-    put(rt, block + 0x2Cu, swapped_low);  // the delay slot of the next test: it runs on both paths
-    if (low == 0xFFFFFFFFu) {
-        ctx.gpr[2] = 8u;
-        ctx.gpr[3] = 0x0800u;  // the delay slot of the next test: wsbh(8)
-        if (high == 0xFFFFFFFFu) {
-            const std::uint32_t outer = word(rt, self);
-            ctx.gpr[2] = outer;
-            rt.memory().store16(outer + 0x1Au, 0x0800u);
-            return;
-        }
-    }
-    const GuestResult pair = call_keep(rt, ctx, 0x088D5E80u, {}, {});
-    ctx.gpr[4] = pair.v0;
-    ctx.gpr[5] = pair.v1;
-    const std::uint32_t outer = word(rt, self);
-    ctx.gpr[16] = outer;  // the delay slot of the jal: it runs before the call
-    const std::uint32_t byte = call_keep(rt, ctx, 0x0893067Cu, {pair.v0, pair.v1}) & 0xFFu;
-    const std::uint32_t swapped_byte = byte << 8u;  // wsbh of a value below 0x100
-    ctx.gpr[2] = swapped_byte;
-    rt.memory().store16(outer + 0x1Au, static_cast<std::uint16_t>(swapped_byte));
-}
-
-// func_0888B4E0(this, base, table, count): for each of the `count` halfwords h of `table` (while the count > 0): w = func_088D6358(base), func_088D2E78(this[4][0x620], h, w), then func_088D089C(func_088DA788(this[4], h)) (this[4] read again before each
-// call). Then, for each halfword h again, a request on the stack, {sp[0] = 9, sp[8] = h}, goes to func_088936A4(this[0x18], sp). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a count of 0 or less (the return at 0x0888B514) never occurred.
-void func_0888B4E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], base = ctx.gpr[5], table = ctx.gpr[6], count = ctx.gpr[7];
-    GuestFrame frame(ctx, 0xD0u);
-    SavedRegs saved(ctx);
-    ctx.gpr[23] = table;
-    ctx.gpr[22] = base;
-    ctx.gpr[21] = count;
-    ctx.gpr[19] = self;
-    if (signed_of(count) <= 0) return;
-    ctx.gpr[18] = table;
-    ctx.gpr[20] = 0u;
-    std::uint32_t cursor = table, done = 0u;
-    do {
-        const std::uint32_t pool = word(rt, self + 4u);
-        ctx.gpr[2] = pool;
-        const std::uint32_t id = half_u(rt, cursor);
-        ctx.gpr[17] = id;
-        ctx.gpr[4] = base;
-        const std::uint32_t head = word(rt, pool + 0x620u);
-        ctx.gpr[16] = head;  // the delay slot of the jal: it runs before the call
-        const std::uint32_t size = call_keep(rt, ctx, 0x088D6358u, {base});
-        ctx.gpr[6] = size;
-        ctx.gpr[4] = head;
-        ctx.gpr[5] = id;
-        (void)call_keep(rt, ctx, 0x088D2E78u, {head, id, size});
-        const std::uint32_t second_pool = word(rt, self + 4u);
-        ctx.gpr[4] = second_pool;
-        ctx.gpr[5] = id;
-        ++done;
-        ctx.gpr[20] = done;  // the delay slot of the jal: it runs before the call
-        const std::uint32_t found = call_keep(rt, ctx, 0x088DA788u, {second_pool, id});
-        ctx.gpr[4] = found;
-        cursor += 2u;
-        ctx.gpr[18] = cursor;  // the delay slot of the jal: it runs before the call
-        (void)call_keep(rt, ctx, 0x088D089Cu, {found});
-    } while (count != done);
-    ctx.gpr[16] = table;
-    ctx.gpr[17] = 0u;
-    ctx.gpr[18] = 9u;
-    cursor = table;
-    done = 0u;
-    do {
-        const std::uint32_t entry = half_u(rt, cursor);
-        ctx.gpr[2] = entry;
-        const std::uint32_t target = word(rt, self + 0x18u);
-        ctx.gpr[4] = target;
-        ++done;
-        ctx.gpr[17] = done;
-        ctx.gpr[5] = frame.at(0u);
-        put(rt, frame.at(8u), entry);
-        cursor += 2u;
-        ctx.gpr[16] = cursor;
-        put(rt, frame.at(0u), 9u);  // the delay slot of the jal: it runs before the call
-        (void)call_keep(rt, ctx, 0x088936A4u, {target, frame.at(0u)});
-    } while (count != done);
-}
-
 // func_088A1854(this, index, position, f12 = distance): the element e = this[8] + 1072 * (halfword this[0x10][index]); when e's virtual slot 0x7C (called with (e)) answers non-zero: the pool p = func_0894CFF8(this[0x54], index) and
 // func_0894106C(p, index, -1, -1, 1, f12..f14 = the three floats at *position, f15 = distance), then the function ends with a tail call to e's virtual slot 0x30 with (e, 0). A zero answer returns (v0 = 0).
 // f20 holds the distance and is saved.
@@ -961,11 +783,8 @@ HOT89(0x0886E9FCu, func_0886E9FC, Word);
 HOT89(0x088702ACu, func_088702AC, Word);
 HOT89(0x088713A4u, func_088713A4, Word);
 HOT89(0x0887D4ECu, func_0887D4EC, Word);
-HOT89(0x088DAEB0u, func_088DAEB0, Word);
 HOT89(0x089A0F88u, func_089A0F88, Word);
 HOT89(0x089A1084u, func_089A1084, Word);
 HOT89(0x0898CC60u, func_0898CC60, Word);
 // Not registered (no compared case changed memory): HOT89(0x08B0A458u, func_08B0A458, Word);
-HOT89(0x088D5ED0u, func_088D5ED0, Word);
-HOT89(0x0888B4E0u, func_0888B4E0, Word);
 HOT89(0x088A1854u, func_088A1854, Word);

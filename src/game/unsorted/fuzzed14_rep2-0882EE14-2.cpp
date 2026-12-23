@@ -219,55 +219,6 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
     if (output != array) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, array)});
     call_set(rt, ctx, 0x08A5B9ECu, {array});
 }
-// 0882EE14 has its own body (the helper above is shared with 0882EF30 and stays as it is). The register state is the
-// asm's at every call: s6 = a0, s1 = sp + 4 then 0 and the loop index, s2 = sp + 8 before the filler call, s5 = sp + 0xC
-// before the filler call, s4 = sp, s3 = 3, s0 = the element of each round.
-void func_0882EE14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const u32 incoming_a1 = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 values = frame.at(0xCu);   // s5
-    const u32 array = frame.at(8u);      // s2
-    const u32 temporary = frame.at(4u);  // s1
-    ctx.gpr[22] = output;                // s6
-    ctx.gpr[17] = temporary;             // s1
-    call_set(rt, ctx, 0x088297A8u, {temporary, incoming_a1});  // a1 is still the caller's
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;  // s0
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 converted = call_value(rt, ctx, 0x088294D0u, {object});
-    ctx.gpr[16] = converted;  // s0
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 filled = call_value(rt, ctx, 0x0885E710u, {converted});
-    ctx.gpr[21] = values;  // s5
-    ctx.gpr[18] = array;   // s2
-    call_set(rt, ctx, 0x08917F78u, {values, filled, 0u});
-    call_set(rt, ctx, 0x08A98C1Cu, {array, 3u});
-    ctx.gpr[20] = frame.at(0u);  // s4
-    ctx.gpr[19] = 3u;            // s3
-    u32 index = 0u;
-    ctx.gpr[17] = index;         // s1
-    do {
-        const u32 offset = index << 2;
-        ctx.gpr[2] = word(rt, array);  // lw v0, 8(sp) at the loop top: v0 is what the callee below sees
-        const u32 element = word(rt, ctx.gpr[2] + 0x14u) + offset;
-        const float value = float_at(rt, values + offset);
-        ctx.gpr[16] = element;  // s0
-        ++index;
-        ctx.gpr[17] = index;    // s1 is incremented before the call
-        (void)call_setf(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {value});
-        if (element != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    } while (index != 3u);
-    // The loop's last delay slot (lw v0, 8(sp)) and the beq's delay slot (lw a1, 8(sp)) run on both paths below.
-    const u32 array_word = word(rt, array);
-    ctx.gpr[2] = array_word;
-    ctx.gpr[5] = array_word;
-    if (output != array) call_set(rt, ctx, 0x08A5BAD8u, {output, array_word});
-    call_set(rt, ctx, 0x08A5B9ECu, {array});
-}
-
 // --- 0x08830350 (a0 = the output object) ----------------------------------------------------------------------
 // 0x0885EC1C(0x088294D0(...)) answers a count; 0x088D6294(object + 4, index) fills an array at sp + 8 with that many
 // strings, each assigned to the same element of the array at word(sp + 8) + 0x14. The array is assigned to a0.
@@ -356,4 +307,3 @@ void func_0882EE14(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_f14::name, gt::ReturnKind::kind)
 
-NEW551(0x0882EE14u, func_0882EE14, Word);

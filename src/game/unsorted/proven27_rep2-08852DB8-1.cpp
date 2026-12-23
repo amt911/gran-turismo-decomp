@@ -86,66 +86,6 @@ void call_through(Runtime &rt, AllegrexContext &ctx, u32 target, std::initialize
     ctx.fpr[0] = result.f0;
 }
 
-void func_08852DB8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 holder = ctx.gpr[7];
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    ctx.gpr[18] = holder;
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = text;
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-
-    if (mode > 0) {
-        const u32 handle = frame.at(8u);
-        ctx.gpr[17] = handle;
-        call_through(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        ctx.gpr[16] = owner;
-        if (owner == 0u) call_through(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        call_through(rt, ctx, 0x08854678u, {owner});
-        const u32 container = ctx.gpr[2];
-        ctx.gpr[16] = container;
-        call_through(rt, ctx, 0x08A5B9ECu, {handle});
-        call_through(rt, ctx, 0x088A6608u, {container});
-        const u32 object = ctx.gpr[2];
-        const u32 subject = word(rt, ctx.gpr[18]);
-        ctx.gpr[16] = subject;
-        ctx.gpr[17] = object;
-        if (subject == 0u) call_through(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 table = word(rt, subject);
-        ctx.gpr[3] = table;
-        const u32 value = call_indirect(rt, ctx, word(rt, table + 0x3Cu), {subject});
-        rt.memory().store8(object + 0x12Au, static_cast<std::uint8_t>(value));
-    } else {
-        const u32 handle = frame.at(4u);
-        ctx.gpr[18] = handle;
-        call_through(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        ctx.gpr[16] = owner;
-        if (owner == 0u) call_through(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        call_through(rt, ctx, 0x08854678u, {owner});
-        const u32 container = ctx.gpr[2];
-        ctx.gpr[16] = container;
-        call_through(rt, ctx, 0x08A5B9ECu, {handle});
-        call_through(rt, ctx, 0x088A65E8u, {container});
-        const u32 value = rt.memory().load8(ctx.gpr[2] + 0x12Au);
-        const u32 temporary = frame.at(0u);
-        call_through(rt, ctx, 0x08A85B1Cu, {temporary, value});
-        const u32 contents = word(rt, temporary);
-        ctx.gpr[5] = contents;
-        if (ctx.gpr[17] != temporary) call_through(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], contents});
-        call_through(rt, ctx, 0x08A5B9ECu, {temporary});
-    }
-
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x088BC21C (a0 = object): a countdown kept at +0xA3 of the state the object points at in +0x24. While the object's
 // +0x2C is flagged odd, the count grows by one up to 180 when the squared distance between its (+0x14, +0x1C) and the
 // (+0x10, +0x14) of the object at self + 8 reaches 10000, and shrinks by one below that; the other paths borrow from
@@ -164,4 +104,3 @@ void func_08852DB8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW191(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_191_p27::name, gt::ReturnKind::kind)
-NEW191(0x08852DB8u, func_08852DB8, Word);

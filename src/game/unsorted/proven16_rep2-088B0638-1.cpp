@@ -235,62 +235,6 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 // 0x08A6D2D4(sp + 8, sp + 4) assigns the text to a0, and sp + 4 is released as a shared block.
 
 // --- 0x088B0638 (a0 = the result pair, a1 = a container, a2 = a key) ------------------------------------------
-// Under the lock at a1 + 0x20 the map at a1 + 8 with the key 0x08B93CD8(sp + 4, a2, sp + 1) answers a node whose word
-// +0x18 is a counted pointer: when it exists the pair takes word(node + 0x14) and the pointer (its count at +4 rising).
-// The key block at sp + 4 is released as a shared block (0x08B93554 frees it) and the lock dropped with 0x08B34B24.
-// v0 = a0.
-void func_088B0638(Runtime &rt, AllegrexContext &ctx) {
-    const u32 pair = ctx.gpr[4];
-    const u32 container = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 lock = container + 0x20u;     // s4
-    const u32 key_slot = frame.at(4u);      // s1
-    ctx.gpr[19] = pair;       // s3
-    ctx.gpr[20] = lock;
-    ctx.gpr[18] = key;        // s2
-    ctx.gpr[17] = key_slot;
-    ctx.gpr[16] = container;  // s0
-    call_set(rt, ctx, 0x08B34888u, {lock});
-    call_set(rt, ctx, 0x08B93CD8u, {key_slot, key, frame.at(1u)});
-    const u32 node = call_value(rt, ctx, 0x08BAED18u, {container + 8u, key_slot});
-    const u32 end = container + 0xCu;
-    ctx.gpr[16] = end;
-    bool taken = false;
-    if (end != node) {
-        const u32 counted = word(rt, node + 0x18u);
-        ctx.gpr[7] = counted;       // a3
-        ctx.gpr[8] = node + 0x14u;  // t0
-        if (counted != 0u && word(rt, counted + 4u) != 0u) {
-            put(rt, pair + 4u, counted);
-            ctx.gpr[5] = counted + 4u;
-            // read again after the store above (the pair may overlap the count), as the ll/sc round does
-            const u32 references = word(rt, counted + 4u);
-            if (references != 0u) {
-                ctx.gpr[6] = references;  // a2: what `ll` read
-                put(rt, counted + 4u, references + 1u);
-            }
-            put(rt, pair, word(rt, node + 0x14u));
-            taken = true;
-        }
-    }
-    if (!taken) {
-        put(rt, pair, 0u);  // the pair takes no entry: both words zero
-        put(rt, pair + 4u, 0u);
-    }
-    const u32 data = word(rt, key_slot);
-    const u32 holder = data - 0xCu;
-    ctx.gpr[2] = 0x08D75298u;
-    ctx.gpr[16] = holder;
-    if (holder != 0x08D75298u) {  // this one frees through 0x08B93554, not 0x08B8542C
-        const u32 references = call_value(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(references) <= 0) call_set(rt, ctx, 0x08B93554u, {holder, frame.at(0u)});
-    }
-    call_set(rt, ctx, 0x08B34B24u, {lock});
-    ctx.gpr[2] = pair;
-}
-
 // --- 0x0897B6E4 (a0 = this) -----------------------------------------------------------------------------------
 // 0x08A76AB4(sp, 0x08CF6ED8) sets the scan up. While 0x0897B5C0(this, sp) answers a node, the node's virtual at +0x108
 // runs and the bit (word(this + 0x80) - 1) of the bitset at word(this + 0x7C) must be clear to stop (a set bit loops).
@@ -359,4 +303,3 @@ void func_088B0638(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p16::name, gt::ReturnKind::kind)
 
-NEW551(0x088B0638u, func_088B0638, Word);

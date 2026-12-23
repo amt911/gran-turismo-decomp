@@ -694,44 +694,6 @@ void func_0885C2C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // For each record of the table at *a0 with a nonzero flag at +0x16: when its field at +0x1C is not -1, 0x0885EA04(*(owner+4),
 // field, the field at +0x20 unless that is -1, then field). Loops over the count at *a0+4; v0 is 0 after a loop, the count otherwise.
 void func_0885D07C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[6] = word(rt, G[4]); G[2] = word(rt, G[6] + 4u); G[18] = G[4]; if (static_cast<std::int32_t>(G[2]) > 0) { G[17] = 0u; G[16] = 0u; G[2] = word(rt, G[6]); for (;;) { G[17] += 1u; G[4] = G[2] + G[16]; G[3] = load8(G[4] + 0x16u); G[16] += 0x188u; if (G[3] != 0u) { G[3] = word(rt, G[4] + 0x1Cu); G[2] = 0xFFFFFFFFu; G[5] = G[3]; if (G[3] != G[2]) { G[6] = word(rt, G[4] + 0x20u); G[4] = word(rt, G[18] + 4u); G[2] = ~(0u | G[6]); if (G[2] == 0u) G[6] = G[3]; call_here(rt, ctx, 0x0885EA04u); } } G[6] = word(rt, G[18]); G[2] = word(rt, G[6] + 4u); G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) break; G[2] = word(rt, G[6]); } } } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Two 0x08ABF3CC(0x08C9F618 / 0x08C9F628, 0x100) allocations stored at owner +0x1BC and +0x1C0; the vtable methods at +0xC of
-// the second, +0x0C of the first's object and +0x30 of the first are called, then the +0x30 method of the second is tail called.
-void func_08869254(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 owner = ctx.gpr[4];
-        ctx.gpr[4] = 0x08C9F618u;
-        ctx.gpr[5] = 0x100u;
-        call_here(rt, ctx, 0x08ABF3CCu);
-        ctx.gpr[4] = 0x08C9F628u;
-        put(rt, owner + 0x1BCu, ctx.gpr[2]);
-        ctx.gpr[5] = 0x100u;
-        call_here(rt, ctx, 0x08ABF3CCu);
-        const u32 first_obj = word(rt, owner + 0x1BCu);
-        put(rt, owner + 0x1C0u, ctx.gpr[2]);
-        ctx.gpr[5] = first_obj;
-        ctx.gpr[2] = word(rt, first_obj);
-        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0xCu);
-        ctx.gpr[4] = first_obj;
-        call_here(rt, ctx, ctx.gpr[3]);
-        ctx.gpr[4] = word(rt, owner + 0x1C0u);
-        ctx.gpr[3] = word(rt, ctx.gpr[4]);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xCu);
-        call_here(rt, ctx, ctx.gpr[2]);
-        ctx.gpr[4] = word(rt, owner + 0x1BCu);
-        ctx.gpr[3] = word(rt, ctx.gpr[4]);
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x30u);
-        ctx.gpr[5] = 0u;
-        call_here(rt, ctx, ctx.gpr[2]);
-        ctx.gpr[4] = word(rt, owner + 0x1C0u);
-        ctx.gpr[2] = word(rt, ctx.gpr[4]);
-        ctx.gpr[5] = 0u;
-        target = word(rt, ctx.gpr[2] + 0x30u);
-        ctx.gpr[25] = target;
-    }
-    jump(ctx, target);
-}
 // 0x08B344E0(self) first, then a fresh object is asked for by 0x0886A020(self + 0x1B0, a1, a2); a non-null answer goes through
 // 0x0886A9A0(found, 4) and 0x08B93734, and a non-null second answer through 0x0887051C(object, 0.0f, f20, 0.0f). Then
 // 0x08B3457C(self) is tail called with the saved f20 back.
@@ -2066,7 +2028,6 @@ HOT202(0x0881A7ACu, func_0881A7AC, Word);
 HOT202(0x0883C758u, func_0883C758, Word);
 HOT202(0x0885C2C8u, func_0885C2C8, Word);
 // HOT202(0x0885D07Cu, func_0885D07C, Word);  // no comparable synthetic case yet
-HOT202(0x08869254u, func_08869254, Word);
 // HOT202(0x08869BB4u, func_08869BB4, Word);  // no comparable synthetic case yet
 // HOT202(0x0886CB54u, func_0886CB54, Word);  // no comparable synthetic case yet
 HOT202(0x08870218u, func_08870218, Word);

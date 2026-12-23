@@ -173,62 +173,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
 // virtual (with its word +0) and freed (0x08B64654), the four records of this->word (0x188 bytes apart) are reset
 // (0x0885D5E0), the words +0x1C and +0x20 are set to -1, and 0x08B3457C(a0 + 8) finishes (a tail call with v0 = word(a0) + 4).
 
-// 0x08860FF8 (a0 = this, a1 = an index, a2 = a value, a3 = an argument): 0x088A79AC(sp, 0) fills a record and this->word +
-// index * 0x50 + 0x4120 is the record. Two of the three 0x30-byte locals at sp + 0x40 are built (0x08897B8C), then
-// 0x08866510(record + 0x44, record + 0x48, &local, sp, sp + 0x40) answers the entry byte at sp + 0x12 that this keeps as
-// its index when it is larger than that one (else the index becomes the byte and the byte its successor); the entry at
-// sp + 0x40 + index * 0x30 gets 0x08897470(entry, argument) and, unless the record's byte +0x18 is set, the record the
-// halfword +0x1E selects from the array of this->word + 0x3F50 (0x188 bytes apart) gets 0x0885D868(record, index, argument);
-// sp + 0x11 becomes 1 (the byte +0x11) and 0x088661B8 runs with both counts and the two locals; then 0x088978B4(sp + 0x70),
-// 0x088978B4(sp + 0x40) and 0x088A7548(sp) finish.
-void func_08860FF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xC0u);
-    ctx.gpr[20] = self;                 // s4
-    ctx.gpr[22] = frame.at(0xA0u);      // s6
-    ctx.gpr[21] = argument;             // s5
-    ctx.gpr[17] = value;                // s1
-    ctx.gpr[19] = frame.at(0x40u);      // s3
-    const u32 record = word(rt, self) + ctx.gpr[5] * 0x50u + 0x4120u;  // s2
-    ctx.gpr[18] = record;
-    call(rt, ctx, 0x088A79ACu, {frame.at(0u), 0u});
-    u32 offset = 0x40u;
-    for (;;) {
-        ctx.gpr[16] = frame.at(offset);
-        call(rt, ctx, 0x08897B8Cu, {frame.at(offset)});
-        offset += 0x30u;
-        ctx.gpr[16] = frame.at(offset);
-        if (offset == 0xA0u) break;
-    }
-    call(rt, ctx, 0x08866510u, {word(rt, record + 0x44u), word(rt, record + 0x48u), frame.at(8u),
-                                frame.at(0u), frame.at(0x40u)});
-    const s32 highest = signed_byte_at(rt, frame.at(0x12u));
-    u32 index = value;  // s1
-    if (!(static_cast<s32>(value) < highest)) {
-        put_byte(rt, frame.at(0x12u), static_cast<u8>(highest + 1));
-        index = static_cast<u32>(highest);
-    }
-    const u32 entry = frame.at(0x40u) + index * 0x30u;  // 0x30-byte locals at sp + 0x40
-    call(rt, ctx, 0x08897470u, {entry, argument});
-    if (byte_at(rt, record + 0x18u) == 0u) {
-        const s32 selected = signed_half_at(rt, record + 0x1Eu);
-        const u32 base = word(rt, word(rt, word(rt, self) + 0x3F50u));  // the table's array base
-        call(rt, ctx, 0x0885D868u, {base + static_cast<u32>(selected * 0x188), index, argument});
-    }
-    put_byte(rt, frame.at(0x11u), 1u);
-    call(rt, ctx, 0x088661B8u, {word(rt, record + 0x44u), word(rt, record + 0x48u), frame.at(8u), frame.at(0u),
-                                static_cast<u32>(signed_byte_at(rt, frame.at(0x12u))), frame.at(0x40u)});
-    // s0 walks down from the last local to sp + 0x40: 088978B4(sp + 0x70), then 088978B4(sp + 0x40).
-    ctx.gpr[16] = frame.at(0x70u);
-    call(rt, ctx, 0x088978B4u, {frame.at(0x70u)});
-    ctx.gpr[16] = frame.at(0x40u);
-    call(rt, ctx, 0x088978B4u, {frame.at(0x40u)});
-    call(rt, ctx, 0x088A7548u, {frame.at(0u)});
-}
-
 // 0x088D57A0 (a0 = a pointer to the destination pointer, a1 = the source): copies 0x60 bytes from a1 to the block word(a0)
 // points at, 0x20 bytes from a1 + 0x60 to block + 0x60 (word by word; the original's lwl/lwr and swl/swr are its
 // unaligned carries), then the two bytes a1 + 0x80 to block + 0x80; 0x088EF51C(block + 0x82) and 0x088D4800() finish.
@@ -706,4 +650,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p45::name, gt::ReturnKind::kind)
-NEW22(0x08860FF8u, func_08860FF8, Word);

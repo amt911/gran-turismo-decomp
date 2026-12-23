@@ -46,74 +46,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
     if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
-// Looks up entry `index` of self and copies the quad its virtual getter (+0x40 with the flag, else +0x38) answers.
-void func_088E060C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    // Prologue saves, as the original's `sw` before any branch: s3, s2, s1, s0, ra.
-    put(rt, frame.at(0x0Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x08u), ctx.gpr[18]);
-    put(rt, frame.at(0x04u), ctx.gpr[17]);
-    put(rt, frame.at(0x00u), ctx.gpr[16]);
-    put(rt, frame.at(0x10u), ctx.gpr[31]);
-
-    // The callees see (and may spill) the s-registers the original loads before its calls.
-    ctx.gpr[16] = index;
-    ctx.gpr[17] = out;
-    ctx.gpr[18] = self;
-    ctx.gpr[19] = flag;
-    // Epilogue: the original reloads ra and s3..s0 from its frame on every exit.
-    const auto leave = [&](u32 answer) {
-        ctx.gpr[2] = answer;
-        ctx.gpr[31] = word(rt, frame.at(0x10u));
-        ctx.gpr[19] = word(rt, frame.at(0x0Cu));
-        ctx.gpr[18] = word(rt, frame.at(0x08u));
-        ctx.gpr[17] = word(rt, frame.at(0x04u));
-        ctx.gpr[16] = word(rt, frame.at(0x00u));
-    };
-
-    if (static_cast<s32>(index) < 0) {
-        leave(0u);
-        return;
-    }
-    ctx.gpr[31] = 0x088E0640u;
-    const u32 count = call(rt, ctx, 0x088D9F80u, {self, index, out, ctx.gpr[7]});
-    if (!(static_cast<s32>(index) < static_cast<s32>(count))) {
-        leave(0u);
-        return;
-    }
-    const u32 entries = word(rt, self + 0xC0u);
-    const u32 entry = index * 760u + entries;
-    const u32 object = word(rt, entry + 0x0Cu);
-    ctx.gpr[3] = entry;
-    ctx.gpr[4] = entries;
-    ctx.gpr[16] = object;
-    if (object == 0u) {
-        leave(0u);
-        return;
-    }
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    const u32 method = word(rt, table + (flag != 0u ? 0x40u : 0x38u));
-    ctx.gpr[4] = object;
-    ctx.gpr[31] = 0x088E0678u;
-    const u32 quad = call_indirect(rt, ctx, method, {object});
-    const u32 first = word(rt, quad);
-    put(rt, out, first);
-    const u32 second = word(rt, quad + 4u);
-    put(rt, out + 4u, second);
-    const u32 third = word(rt, quad + 8u);
-    put(rt, out + 8u, third);
-    const u32 fourth = word(rt, quad + 0x0Cu);
-    put(rt, out + 0x0Cu, fourth);
-    ctx.fpr[0] = std::bit_cast<float>(third);
-    ctx.fpr[1] = std::bit_cast<float>(fourth);
-    leave(1u);
-}
-
 // Appends a copy of every node of the source list (sentinel at source + 0x18) to the vector at (*self) + 0x14.
 
 // Builds a string from the one func_08A7C3A4 answers and assigns it to `destination`.
@@ -141,4 +73,3 @@ void clear_mark(Runtime &rt, u32 base, u32 offset) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3569_p16::name, gt::ReturnKind::Word)
-NEWM(0x088E060Cu, func_088E060C);

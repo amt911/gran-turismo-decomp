@@ -127,51 +127,6 @@ void set_byte_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 byte_offset) {
     }
 }
 
-// 0x08853EFC: the same shape, byte +0x163. $a1 is carried from call to call as the original leaves it: on the second
-// path the word of the local filled by 0x08A85B1C is loaded into $a1 (a delay slot) and reaches the release of that
-// local when the assignment is skipped. The virtual call takes only the object; $v0 / $v1 hold target and vtable.
-void func_08853EFC(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const auto invoke = [&](u32 target, std::initializer_list<u32> arguments) {
-        const GuestResult result = call(rt, ctx, target, arguments);
-        ctx.gpr[5] = result.a1;
-        return result.v0;
-    };
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = ctx.gpr[4];
-    const bool positive = static_cast<s32>(ctx.gpr[6]) > 0;
-    const u32 slot = frame.at(positive ? 8u : 4u);
-    ctx.gpr[positive ? 17 : 18] = slot;
-    invoke(0x088547C4u, {slot});
-    const u32 first = word(rt, slot);
-    ctx.gpr[16] = first;
-    if (first == 0u) invoke(0x08A5BB7Cu, {0x08C9D3BCu});
-    ctx.gpr[16] = invoke(0x08854678u, {first});
-    invoke(0x08A5B9ECu, {slot});
-    if (positive) {
-        const u32 object = invoke(0x088A6608u, {ctx.gpr[16]});
-        ctx.gpr[17] = object;
-        const u32 held = word(rt, ctx.gpr[18]);
-        ctx.gpr[16] = held;
-        if (held == 0u) invoke(0x08A5BB7Cu, {0x08C9D394u});
-        const u32 table = word(rt, held);
-        const u32 function = word(rt, table + 0x3Cu);
-        ctx.gpr[3] = table;
-        const u32 value = call_indirect(rt, ctx, function, {held});
-        put_byte(rt, object + 0x163u, value);
-    } else {
-        const u32 object = invoke(0x088A65E8u, {ctx.gpr[16]});
-        const u32 byte = rt.memory().load8(object + 0x163u);
-        const u32 local = frame.at(0u);
-        invoke(0x08A85B1Cu, {local, byte});
-        const u32 held = word(rt, local);
-        ctx.gpr[5] = held;
-        if (ctx.gpr[17] != local) invoke(0x08A5BAD8u, {ctx.gpr[17], held});
-        invoke(0x08A5B9ECu, {local});
-    }
-}
-
 // 0x0886BFC0 (a0 = this): the member at +4 plus 0x88 is passed to 0x0887D4E4; two named pieces are looked up with
 // 0x0886B9A4 (0x08C9F6C0 and 0x08C9F6BC, both with the tag 0x08C9F6B4) and released through 0x0886E088 /
 // 0x0886EBD0; 0x0886BF44 is called with six more names; the member at +4 gets the state word 0x158 set to 5,
@@ -649,4 +604,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p15::name, gt::ReturnKind::kind)
-NEW17(0x08853EFCu, func_08853EFC, Word);

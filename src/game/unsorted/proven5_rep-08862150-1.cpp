@@ -68,81 +68,6 @@ u32 call_held(Runtime &rt, AllegrexContext &ctx, u32 target) {
     return result.v0;
 }
 
-// 0x08862150 (a0 = owner, a1 = slot index): builds the request of the slot's 392-byte record and submits it.
-void func_08862150(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 owner = ctx.gpr[4];
-    const u32 slot = ctx.gpr[5];
-    ctx.gpr[20] = owner;
-    ctx.gpr[16] = slot;
-    const u32 root = word(rt, owner);
-    const u32 holder = word(rt, root + 0x3F50u);
-    const u32 base = word(rt, holder);
-    const u32 record = base + slot * 392u;
-    ctx.gpr[17] = record;
-    ctx.gpr[4] = root + 0x401Cu;
-    ctx.gpr[6] = holder;
-    ctx.gpr[7] = base;
-    const u32 found = call_held(rt, ctx, 0x08866434u);
-    ctx.gpr[19] = found;
-    ctx.gpr[4] = record;
-    const u32 kind = call_held(rt, ctx, 0x0885D5B0u);
-    put(rt, frame.at(0u), slot);
-    ctx.gpr[18] = kind;
-    const u32 flag = rt.memory().load8(record + 0x15u);
-    rt.memory().store8(frame.at(0xAu), static_cast<std::uint8_t>(kind));
-    put(rt, frame.at(4u), flag != 0u ? 1u : 0u);
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[5] = record + 4u;
-    call_held(rt, ctx, 0x08866654u);
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[5] = record;
-    call_held(rt, ctx, 0x088666B4u);
-    const u32 byte_value = word(rt, record + 0x28u);
-    rt.memory().store8(frame.at(0xBu), static_cast<std::uint8_t>(byte_value));
-    const u32 low = word(rt, record + 0x38u);
-    const u32 high = word(rt, record + 0x3Cu);
-    put(rt, frame.at(0x10u), low);
-    put(rt, frame.at(0x14u), high);
-    put(rt, frame.at(0x18u), word(rt, record + 0x18u));
-    // The loop at 0x08862208 stores 0xFF at frame+0x20 and frame+0x21 and leaves $a1 = frame+0x22 (= $a3).
-    rt.memory().store8(frame.at(0x20u), 0xFFu);
-    rt.memory().store8(frame.at(0x21u), 0xFFu);
-    ctx.gpr[5] = frame.at(0x22u);
-    ctx.gpr[6] = 0xFFFFFFFFu;
-    ctx.gpr[7] = frame.at(0x22u);
-    if (rt.memory().load8(record + 0x15u) != 0u) {
-        rt.memory().store8(frame.at(8u), 0u);
-        rt.memory().store8(frame.at(9u), 0u);
-    } else {
-        rt.memory().store8(frame.at(9u), 1u);
-        rt.memory().store8(frame.at(8u), 1u);
-    }
-    ctx.gpr[4] = record;
-    const u32 extent = call_held(rt, ctx, 0x0885D54Cu);
-    ctx.gpr[16] = extent;
-    put(rt, record + 0x4Cu, 2u);
-    const u32 queue = call_held(rt, ctx, 0x08866174u);
-    ctx.gpr[5] = queue;
-    ctx.gpr[4] = found;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = extent;
-    ctx.gpr[8] = kind;
-    ctx.gpr[9] = record + 0x58u;
-    call_held(rt, ctx, 0x088661B8u);
-    const u32 target = word(rt, word(rt, owner) + 0x5ACu);
-    ctx.gpr[16] = target;
-    const u32 again = call_held(rt, ctx, 0x08866174u);
-    ctx.gpr[4] = target;
-    ctx.gpr[5] = found;
-    ctx.gpr[6] = again;
-    ctx.gpr[7] = 0u;
-    const u32 sent = call_held(rt, ctx, 0x088DEA1Cu);
-    ctx.gpr[3] = 3u;
-    if (sent == 0u) put(rt, record + 0x4Cu, 3u);
-}
-
 // Releases a reference-counted control block (use count +4, weak count +8; virtual +8 disposes, +0xC destroys).
 void release(Runtime &rt, AllegrexContext &ctx, u32 block) {
     if (atomic_add(rt, block + 4u, 0xFFFFFFFFu) != 1u) return;
@@ -173,4 +98,3 @@ void destroy_array(Runtime &rt, AllegrexContext &ctx, u32 begin, u32 end, u32 si
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3574_p5::name, gt::ReturnKind::Word)
-NEWM(0x08862150u, func_08862150);

@@ -180,38 +180,6 @@ void destroy_with_vtable(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // --- 0x088757EC: resolves two names in turn and releases the result ----------------------------------------------------------
 
 // --- 0x0887F9E0: passes a float on to four members, the last one as a tail call ----------------------------------------------
-void func_0887F9E0(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 self = ctx.gpr[4];
-        const u32 member = self + 0x64u;
-        put(rt, frame.at(0x10u), std::bit_cast<u32>(ctx.fpr[20]));
-        ctx.fpr[20] = ctx.fpr[12];
-        put(rt, frame.at(4u), ctx.gpr[17]);
-        ctx.gpr[17] = member;
-        put(rt, frame.at(0u), ctx.gpr[16]);
-        ctx.gpr[16] = self;
-        put(rt, frame.at(8u), ctx.gpr[31]);
-        ctx.gpr[4] = member;
-        call_float(rt, ctx, 0x0887C5A4u, {ctx.gpr[4]}, {ctx.fpr[12]});
-        ctx.fpr[12] = ctx.fpr[20];
-        ctx.gpr[4] = word(rt, ctx.gpr[16] + 0x74u) + 0x14u;
-        call_float(rt, ctx, 0x0886F82Cu, {ctx.gpr[4]}, {ctx.fpr[12]});
-        ctx.fpr[12] = ctx.fpr[20];
-        ctx.gpr[4] = word(rt, ctx.gpr[16] + 0x74u) + 4u;
-        call_float(rt, ctx, 0x08885B50u, {ctx.gpr[4]}, {ctx.fpr[12]});
-        ctx.fpr[12] = ctx.fpr[20];
-        ctx.gpr[4] = word(rt, ctx.gpr[16] + 0x74u) + 0x50u;
-        call_float(rt, ctx, 0x0886F86Cu, {ctx.gpr[4]}, {ctx.fpr[12]});
-        ctx.gpr[4] = ctx.gpr[17];
-        ctx.gpr[31] = word(rt, frame.at(8u));
-        ctx.gpr[17] = word(rt, frame.at(4u));
-        ctx.gpr[16] = word(rt, frame.at(0u));
-        ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x10u)));
-    }
-    tail_call(ctx, 0x0887C5A4u, {ctx.gpr[4]});  // f12 is whatever the last callee left
-}
-
 // --- 0x088A24D0: swaps the placeholders of two slots through a table at +0xC -------------------------------------------------
 
 // --- 0x088ECF3C: flags an offset's byte as consumed and clears it -------------------------------------------------------------
@@ -410,4 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p14::name, gt::ReturnKind::kind)
-NEW15(0x0887F9E0u, func_0887F9E0, Word);

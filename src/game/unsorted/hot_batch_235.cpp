@@ -175,62 +175,6 @@ void func_088A5B3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[5] = out;
     }
 }
-// Stores f12 * 100, truncated toward zero, at +0xBC of the object in a0 (kept as s0). When the word at +0xC0 (a
-// counter) is below 0x7530, it is replaced: by counter + the byte at +0x49, +0x47 or +0x45, picked by comparing the
-// truncated value with the bytes at +0x48, +0x46 and +0x44; or by counter + 0xA when it is below the +0x44 byte.
-// Then func_08B499B8 is called with f12 = f13, and f20 (the float at +0xC4) plus its f0 * f21 * 0x3C88AB7C is stored
-// back at +0xC4.
-void func_088CF5F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.fpr[0] = 100.0f;
-    ctx.fpr[12] = psp_mul(ctx.fpr[12], ctx.fpr[0]);
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), ctx.gpr[16]);
-    ctx.gpr[16] = ctx.gpr[4];
-    ctx.fpr[12] = std::bit_cast<float>(static_cast<u32>(trunc_w_s(ctx.fpr[12])));
-    put_float(rt, frame.at(0x14u), ctx.fpr[21]);
-    ctx.fpr[21] = ctx.fpr[14];
-    put(rt, frame.at(4u), ctx.gpr[31]);
-    ctx.gpr[3] = bits_of(ctx.fpr[12]);
-    put_float(rt, frame.at(0x10u), ctx.fpr[20]);
-    const u32 self = ctx.gpr[16];
-    const u32 counter = word(rt, self + 0xC0u);
-    ctx.gpr[4] = counter;
-    ctx.gpr[2] = static_cast<s32>(counter) < 0x7530 ? 1u : 0u;
-    put_float(rt, self + 0xBCu, ctx.fpr[12]);
-    if (ctx.gpr[2] != 0u) {
-        const s32 level = static_cast<s32>(ctx.gpr[3]);
-        if (level >= static_cast<s32>(load8(self + 0x48u))) {
-            ctx.gpr[2] = counter + load8(self + 0x49u);
-            put(rt, self + 0xC0u, ctx.gpr[2]);
-        } else if (level >= static_cast<s32>(load8(self + 0x46u))) {
-            ctx.gpr[2] = counter + load8(self + 0x47u);
-            put(rt, self + 0xC0u, ctx.gpr[2]);
-        } else {
-            ctx.gpr[5] = counter + 0xAu;
-            if (level < static_cast<s32>(load8(self + 0x44u))) {
-                ctx.gpr[2] = 1u;
-                put(rt, self + 0xC0u, ctx.gpr[5]);
-            } else {
-                ctx.gpr[2] = counter + load8(self + 0x45u);
-                put(rt, self + 0xC0u, ctx.gpr[2]);
-            }
-        }
-    } else {
-        ctx.gpr[2] = 0u;
-    }
-    ctx.fpr[12] = ctx.fpr[13];
-    ctx.fpr[20] = float_at(rt, self + 0xC4u);
-    call_here(rt, ctx, 0x08B499B8u);
-    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[21]);
-    ctx.gpr[1] = 0x3C88AB7Cu;
-    ctx.fpr[1] = std::bit_cast<float>(ctx.gpr[1]);
-    ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]);
-    ctx.fpr[20] = ctx.fpr[20] + ctx.fpr[0];
-    put_float(rt, ctx.gpr[16] + 0xC4u, ctx.fpr[20]);
-    ctx.gpr[16] = word(rt, frame.at(0u));
-    ctx.fpr[21] = float_at(rt, frame.at(0x14u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x10u));
-}
 // Calls the method in entry 1 of the vtable of the object at a0 (object as a0) when the slot is set.
 static void call_vtable_method(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 object) {
     ctx.gpr[4] = object;
@@ -621,7 +565,6 @@ void func_08BF48E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT235(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_235::name, gt::ReturnKind::kind)
 HOT235(0x088A5B3Cu, func_088A5B3C, Word);
-HOT235(0x088CF5F4u, func_088CF5F4, Word);
 // HOT235(0x08936ED0u, func_08936ED0, Word);  // no comparable synthetic case yet
 HOT235(0x08A082A8u, func_08A082A8, Word);
 // HOT235(0x08A084D4u, func_08A084D4, Word);  // no comparable synthetic case yet

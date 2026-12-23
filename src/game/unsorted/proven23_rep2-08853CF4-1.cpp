@@ -135,44 +135,6 @@ void call_keeping_a1(Runtime &rt, AllegrexContext &ctx, u32 target, std::initial
     ctx.gpr[5] = call(rt, ctx, target, arguments).a1;
 }
 
-void func_08853CF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = self;
-    const bool positive = static_cast<s32>(ctx.gpr[6]) > 0;
-    const u32 slot = frame.at(positive ? 8u : 4u);
-    ctx.gpr[positive ? 17u : 18u] = slot;
-    call_keeping_a1(rt, ctx, 0x088547C4u, {slot});
-    const u32 first = word(rt, slot);
-    ctx.gpr[16] = first;
-    if (first == 0u) call_keeping_a1(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    call_keeping_a1(rt, ctx, 0x08854678u, {first});
-    ctx.gpr[16] = ctx.gpr[2];
-    call_keeping_a1(rt, ctx, 0x08A5B9ECu, {slot});
-    if (positive) {
-        call_keeping_a1(rt, ctx, 0x088A6608u, {ctx.gpr[16]});
-        const u32 object = ctx.gpr[2];
-        const u32 held = word(rt, ctx.gpr[18]);
-        ctx.gpr[16] = held;
-        ctx.gpr[17] = object;
-        if (held == 0u) call_keeping_a1(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 table = word(rt, held);
-        ctx.gpr[3] = table;
-        const u32 value = call_indirect(rt, ctx, word(rt, table + 0x3Cu), {held});
-        put_byte(rt, object + 0x161u, value);
-    } else {
-        call_keeping_a1(rt, ctx, 0x088A65E8u, {ctx.gpr[16]});
-        const u32 byte = rt.memory().load8(ctx.gpr[2] + 0x161u);
-        call_keeping_a1(rt, ctx, 0x08A85B1Cu, {frame.at(0u), byte});
-        const u32 held = word(rt, frame.at(0u));
-        ctx.gpr[5] = held;
-        if (ctx.gpr[17] != frame.at(0u)) call_keeping_a1(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], held});
-        call_keeping_a1(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
-
 
 // 0x0886BFC0 (a0 = this): the member at +4 plus 0x88 is passed to 0x0887D4E4; two named pieces are looked up with
 // 0x0886B9A4 (0x08C9F6C0 and 0x08C9F6BC, both with the tag 0x08C9F6B4) and released through 0x0886E088 /
@@ -651,4 +613,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p23::name, gt::ReturnKind::kind)
-NEW17(0x08853CF4u, func_08853CF4, Word);

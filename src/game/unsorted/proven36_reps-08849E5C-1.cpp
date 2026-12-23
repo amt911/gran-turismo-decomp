@@ -155,54 +155,6 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
     if (ctx.gpr[17] != frame.at(0u)) call_keep(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], word(rt, frame.at(0u))});
     call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-// func_08849E5C, written out (the helper above is shared with five siblings and keeps their behaviour). Two asm facts
-// the helper does not carry: the first call (0x088D4C90) gets only $a0 = converted and $a1 = answer, so $a2/$a3 stay as
-// the caller left them (not the member); and the `beq $s1, $sp` in the count <= 0 path has `lw $a1, 0($sp)` in its
-// delay slot, so $a1 = word(sp+0) on both branches.
-void func_08849E5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 member_holder = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = member_holder;  // s2
-    ctx.gpr[17] = output;         // s1
-    if (count > 0) {
-        const u32 slot = frame.at(8u);  // s3
-        ctx.gpr[19] = slot;
-        call_keep(rt, ctx, 0x08847008u, {slot, ctx.gpr[5]});
-        const u32 local = word(rt, slot);  // s0
-        ctx.gpr[16] = local;
-        if (local == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-        const u32 converted = call_keep(rt, ctx, 0x08846E50u, {local});
-        ctx.gpr[17] = converted;  // s1 = v0
-        call_keep(rt, ctx, 0x08A5B9ECu, {slot});
-        const u32 member = word(rt, ctx.gpr[18]);
-        ctx.gpr[16] = member;
-        if (member == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
-        const u32 vtable = word(rt, member);  // lw $v1, 0($s0): the callee starts with $v1 = the vtable
-        ctx.gpr[3] = vtable;
-        const u32 answer = call_indirect(rt, ctx, word(rt, vtable + 0x3Cu), {member, ctx.gpr[5]});
-        // Only $a0 and $a1 are set: $a2 (the count) and $a3 (the holder) are the caller's, as in the asm.
-        call_keep(rt, ctx, 0x088D4C90u, {converted, answer});
-        return;
-    }
-    const u32 slot = frame.at(4u);  // s2
-    ctx.gpr[18] = slot;
-    call_keep(rt, ctx, 0x08847008u, {slot, ctx.gpr[5]});
-    const u32 local = word(rt, slot);
-    ctx.gpr[16] = local;
-    if (local == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 converted = call_keep(rt, ctx, 0x08846E50u, {local});
-    ctx.gpr[16] = converted;  // s0 = v0
-    call_keep(rt, ctx, 0x08A5B9ECu, {slot});
-    const u32 text = call_keep(rt, ctx, 0x088D4C84u, {converted});
-    call_keep(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-    ctx.gpr[5] = word(rt, frame.at(0u));  // the beq's delay slot loads $a1 on both branches
-    if (output != frame.at(0u)) call_keep(rt, ctx, 0x08A5BAD8u, {output, ctx.gpr[5]});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- 0x0884A07C .. 0x0884AC2C ------------------------------------------------------------------------------------
 // a0 = the output, a2 > 0 selects "set": the converted value is handed to `set` together with the member virtual +0x3C
 // answer (its truth when the thunk takes a flag); a2 <= 0 selects "get": the converted value is turned into a string at
@@ -298,4 +250,3 @@ void set_three_halves(Runtime &rt, AllegrexContext &ctx, unsigned slot) {
 } // namespace gt::game
 
 #define NEW964(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_964_p36::name, gt::ReturnKind::kind)
-NEW964(0x08849E5Cu, func_08849E5C, Word);

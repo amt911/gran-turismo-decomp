@@ -346,66 +346,6 @@ void func_088DE5F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x088D9BBCu, {self, 0u, 0u});
     ctx.gpr[2] = found;
 }
-// 0x088DF220 (a0 = the object; v0 = 1 when one entry was handled, else 0): the list at the object's +0x65C holds entries of 0x2F8 bytes between the words at
-// +0x65C and +0x660 (their distance / 16 is a count). When that count is above 0x088DAA8C(object)'s answer nothing is walked. Otherwise every entry below
-// 0x088D9F80(object) is looked at: one with its byte +0x11 set just goes through 0x088E8108(entry); one with +0x10 clear asks 0x088E7F14(entry) for a key,
-// which (unless it is -1) indexes an entry at [object + 0x65C] + (key << 4) that 0x088E884C(entry, indexed, key, object + 0x66C) takes — a non-zero answer
-// makes the result 1.
-void func_088DF220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x10u}, {17u, 0x4u}, {31u, 0x1Cu}, {22u, 0x18u}, {21u, 0x14u}, {19u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}});
-    const u32 list = self + 0x65Cu;
-    ctx.gpr[20] = list;
-    ctx.gpr[17] = self;
-    const u32 span = sra(word(rt, list + 0x4u) - word(rt, self + 0x65Cu), 4);
-    ctx.gpr[16] = span;
-    const u32 count = call_set(rt, ctx, 0x088DAA8Cu, {self});
-    if (static_cast<s32>(span) < static_cast<s32>(count)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    u32 found = 0u;
-    ctx.gpr[21] = found;
-    u32 index = 0u;
-    ctx.gpr[18] = index;
-    u32 offset = 0u;
-    ctx.gpr[19] = offset;
-    ctx.gpr[22] = 0xFFFFFFFFu;
-    while (static_cast<s32>(index) < static_cast<s32>(call_set(rt, ctx, 0x088D9F80u, {self}))) {
-        const u32 element = word(rt, self + 0xC0u) + offset;
-        ctx.gpr[16] = element;
-        if (load8(element + 0x11u) != 0u) {
-            ++index;
-            ctx.gpr[18] = index;
-            call_set(rt, ctx, 0x088E8108u, {element});
-            offset += 0x2F8u;
-            ctx.gpr[19] = offset;
-            continue;
-        }
-        if (load8(element + 0x10u) != 0u) {
-            ++index;
-            ctx.gpr[18] = index;
-            offset += 0x2F8u;
-            ctx.gpr[19] = offset;
-            continue;
-        }
-        const u32 key = call_set(rt, ctx, 0x088E7F14u, {element});
-        ctx.gpr[6] = key;
-        if (key != 0xFFFFFFFFu) {
-            const u32 indexed = word(rt, list) + (key << 4u);
-            if (call_set(rt, ctx, 0x088E884Cu, {element, indexed, key, list + 0xCu}) != 0u) {
-                found = 1u;
-                ctx.gpr[21] = found;
-            }
-        }
-        ++index;
-        ctx.gpr[18] = index;
-        offset += 0x2F8u;
-        ctx.gpr[19] = offset;
-    }
-    ctx.gpr[2] = found;
-}
 // func_0890815C (a0 = the object): unless its word +0 is the tag 0x34504552 (then v0 = the tag, v1 = the word), the object's
 // +4 becomes the object itself, its +0x24 word moves by delta = object - the old +4 word (the +0x30, +0x38, +0x40 words move
 // too) and +0x18 is cleared. Each of the +0x20 entries, 0x7C bytes apart from +0x24, goes to 0x08908098(entry, delta). With no
@@ -498,5 +438,4 @@ HOT276(0x08C2BB8Cu, func_08C2BB8C, Word);
 HOT276(0x088BD574u, func_088BD574, Float);
 HOT276(0x088CF6D8u, func_088CF6D8, Word);
 HOT276(0x088DE5F4u, func_088DE5F4, Word);
-HOT276(0x088DF220u, func_088DF220, Word);
 HOT276(0x0890815Cu, func_0890815C, Word);

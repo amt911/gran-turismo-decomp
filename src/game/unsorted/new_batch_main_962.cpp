@@ -77,42 +77,6 @@ private:
 // 0x0885EEEC and the pair (sp, that answer) into 0x08A85B1C; otherwise the member's virtual +0x3C picks between
 // 0x0885EF18 and 0x0885EF0C. v0 = the last call's answer on both paths.
 
-// 0x0883B950 (a0 = a pointer to a member): the member word must be nonnull (0x08C9BD48 reports it). 0x08A6BF34's
-// answer goes to 0x08A76F20 with that word; when it finds something the member's virtual +0xC fills the local at
-// sp+4 and 0x08931014 takes it, its header (+0xC back) released through 0x08B60804 / 0x08B8542C unless it is the
-// shared one; otherwise the word's virtual +0x50 answers v0/v1 directly.
-void func_0883B950(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = word(rt, self);
-    ctx.gpr[16] = self;
-    if (ctx.gpr[17] == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-    const u32 tag = call(rt, ctx, 0x08A6BF34u, {self}).v0;
-    const u32 found = call(rt, ctx, 0x08A76F20u, {ctx.gpr[17], tag}).v0;
-    const u32 member = word(rt, self);
-    ctx.gpr[16] = member;
-    if (found == 0u) {
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-        indirect(rt, ctx, word(rt, word(rt, member) + 0x50u), {member});
-        return;
-    }
-    if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
-    const u32 vtable = word(rt, member);
-    indirect(rt, ctx, word(rt, vtable + 0xCu), {frame.at(4u), member});
-    const u32 out = word(rt, frame.at(4u));
-    const GuestResult answer = call(rt, ctx, 0x08931014u, {out});
-    ctx.gpr[16] = answer.v0;
-    ctx.gpr[17] = answer.v1;
-    const u32 header = out - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {out - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    ctx.gpr[2] = ctx.gpr[16];
-    ctx.gpr[3] = ctx.gpr[17];
-}
-
 // 0x08845BA8 (a0, a1 (unused), a2 = a selector, a3 = a pointer to a member): a zero selector builds a local at
 // sp+8 through 0x088458D0 / 0x08845798, releases it, takes 0x088940E4's word into 0x08A85B1C with the local at sp+4
 // and releases that; otherwise the local at sp is built and released and the member's virtual +0x3C answer goes to
@@ -385,7 +349,6 @@ void func_08C268C0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
-NEW962(0x0883B950u, func_0883B950, Word);
 NEW962(0x089D04F4u, func_089D04F4, Word);
 NEW962(0x08B33790u, func_08B33790, Word);
 NEW962(0x08B5DF40u, func_08B5DF40, Word);

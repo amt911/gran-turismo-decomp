@@ -201,56 +201,6 @@ void build_value_from_temporaries(Runtime &rt, AllegrexContext &ctx, u32 accesso
 // (*+0x34) + index*432 + 0x1560 gets its halfword count bumped and func_088936A4(word(a0+0x18), sp + 8) builds a
 // 0x21 descriptor with the index at sp+0x10. v0 = the last call's answer.
 
-// 0x088BF978 (a0 = an index, a1 = a flag byte, a2 = a state object whose +0x1C is the proxy): the proxy's virtual
-// +0x24 runs with (proxy, index, owner); a -1 answer is a failure (v0 = 0). With no flag, the state's virtual-+0x24
-// answers drive the blink float at +0x20, the byte at +0x10 takes the answer and its old value goes to +0x15, and
-// func_088BF82C(owner, owner, answer) runs; with a flag only func_088BF94C(answer, owner, answer) runs. v0 = 1 when
-// the virtual answered. The last callee's f0 is what the epilogue leaves in f0 (nothing overwrites it), so both end
-// calls keep it (call_result).
-void func_088BF978(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    const u32 owner = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    // The prologue's spills and the s-registers the callees see, as the asm.
-    const u32 saved_s[4] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19]};
-    put(rt, frame.at(0xCu), saved_s[3]);
-    ctx.gpr[19] = flag;
-    put(rt, frame.at(8u), saved_s[2]);
-    ctx.gpr[18] = index;
-    put(rt, frame.at(4u), saved_s[1]);
-    ctx.gpr[17] = owner;
-    put(rt, frame.at(0x10u), ctx.gpr[31]);
-    put(rt, frame.at(0u), saved_s[0]);
-    const auto restore = [&] {
-        for (unsigned i = 0; i < 4u; ++i) ctx.gpr[16 + i] = saved_s[i];
-    };
-    const u32 proxy = word(rt, owner + 0x1Cu);
-    const u32 target = word(rt, word(rt, proxy) + 0x24u);
-    const u32 state = word(rt, owner + 0x24u);
-    ctx.gpr[16] = state;
-    const u32 answer = call_indirect_result(rt, ctx, target, {proxy, index, owner}).v0;
-    if (answer == 0xFFFFFFFFu) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;  // the asm's `addu $v1, $zero, $zero` in the branch delay slot
-        restore();
-        return;
-    }
-    if (flag == 0u) {
-        if (index == rt.memory().load8(state + 0x15u)) put_float(rt, state + 0x20u, 1.0f - float_at(rt, state + 0x20u));
-        else put_float(rt, state + 0x20u, 1.0f);
-        const u32 previous = rt.memory().load8(state + 0x10u);
-        rt.memory().store8(state + 0x10u, static_cast<std::uint8_t>(answer));
-        rt.memory().store8(state + 0x15u, static_cast<std::uint8_t>(previous));
-        call_result(rt, ctx, 0x088BF82Cu, {owner, owner, answer});
-    } else {
-        call_result(rt, ctx, 0x088BF94Cu, {answer, owner, answer});
-    }
-    restore();
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = 1u;  // the asm leaves v1 = 1 on every path that reaches the epilogue
-}
-
 // 0x089F9234 / 0x089F9308 (a0 = object, a1 = source): a temporary at sp+4 gets func_089FA09C; a stack record at
 // sp+0x14 (vtable 0x08CCFCB0, the shared empty 0x08D74FD0 + 0xC, -1, a pointer to the temporary) goes to the
 // source's virtual +8, the record's shared pointer is released through func_08B60804 / func_08B8542C, then the
@@ -283,4 +233,3 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_f14::name, gt::ReturnKind::kind)
-NEW538(0x088BF978u, func_088BF978, Word);

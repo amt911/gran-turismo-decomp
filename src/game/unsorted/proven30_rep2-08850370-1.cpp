@@ -383,54 +383,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 // --- the node insertions ---
 
 // --- the copied blocks ---
-// The copy_block_text shape for 0x290..0x300, written out so that every argument and result register the asm leaves is set
-// where the asm sets it: a2 / a3 / t0 / t1 for the allocation's consumers, a1 by the `lw` in the delay slot of the branch
-// after the 0x08A52AB8 call (it runs on both paths), v1 from the copy loop until the counter's `lui`. Every word the asm
-// loads is loaded once here too: the format word at 0x08CE2CF4 is one `lw` (0x08850410), read into `format` and used both
-// as the call's a1 and as the register the asm leaves it in.
-void func_08850370(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 text = ctx.gpr[4];
-    const u32 handle = ctx.gpr[29] + 4u;
-    call(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 middle = call(rt, ctx, 0x08854678u, {owner});
-    call(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 object = call(rt, ctx, 0x088A5D0Cu, {middle});
-    // The jal's delay slot (`addu $s0, $v0`) runs before the allocation, so the copy's source is `object`, not the new block.
-    const u32 buffer = call(rt, ctx, 0x08B2B5E0u, {0x70u});
-    ctx.gpr[6] = buffer;  // a2 = the allocation (0x088503D0)
-    for (u32 offset = 0; offset < 0x70u; offset += 0x10u) {
-        const u32 source = object + 0x290u + offset;
-        ctx.gpr[2] = word(rt, source);
-        ctx.gpr[3] = word(rt, source + 4u);
-        ctx.gpr[4] = word(rt, source + 8u);
-        ctx.gpr[5] = word(rt, source + 0xCu);
-        put(rt, buffer + offset, ctx.gpr[2]);
-        put(rt, buffer + offset + 4u, ctx.gpr[3]);
-        put(rt, buffer + offset + 8u, ctx.gpr[4]);
-        put(rt, buffer + offset + 0xCu, ctx.gpr[5]);
-    }
-    ctx.gpr[2] = 0x08CE0000u;  // lui $v0 (HI of the global)
-    const u32 format = word(rt, 0x08CE2CF4u);  // lw $a1, 0x67F4($v0)
-    ctx.gpr[5] = format;       // a1 = the global's word
-    ctx.gpr[4] = ctx.gpr[29];  // a0 = sp
-    ctx.gpr[7] = 0xFFFFFFFFu;  // a3 = -1
-    ctx.gpr[8] = 0x0884F734u;  // t0
-    ctx.gpr[9] = 0u;           // t1
-    call(rt, ctx, 0x08A52AB8u, {ctx.gpr[29], format, buffer, 0xFFFFFFFFu, 0x0884F734u, 0u});
-    const u32 line = word(rt, ctx.gpr[29]);
-    ctx.gpr[5] = line;  // the delay slot's `lw $a1, 0($sp)` runs whether or not the branch is taken
-    if (text != ctx.gpr[29]) call(rt, ctx, 0x08A5BAD8u, {text, line});
-    call(rt, ctx, 0x08A5B9ECu, {ctx.gpr[29]});
-    ctx.gpr[3] = 0x08CE0000u;  // lui $v1 (HI of the counter)
-    const u32 counter = word(rt, 0x08CE2CECu) + 1u;
-    put(rt, 0x08CE2CECu, counter);
-    ctx.gpr[2] = counter;
-}
-
 // 0x08BE78E8 (a0 = the destination elements, a1 = how many, a2 = the element copied from): each element is 0x60 bytes —
 // words 4 and 8, floats 0xC..0x1C, the vtable 0x08CCFF88 at 0 — and each half (destination + 0x20 and + 0x40) is copied with
 // 0x0896418C, the halves' word 0x10 taken from the source's 0x30 and 0x50.
@@ -456,4 +408,3 @@ void func_08850370(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p30::name, gt::ReturnKind::kind)
-NEW20(0x08850370u, func_08850370, Word);

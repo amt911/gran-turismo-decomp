@@ -528,48 +528,6 @@ void scaled_pair_value(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
 }
 
 
-// 0x08861B20 (a0 = a pointer to a holder, a1, a2, a3, t0): the holder's words are handed to 0x08894098 (at +0x3F88),
-// 0x08893C40 (at +0x3F90, with a3) and 0x088618E8 (with `a1`'s 0x088D6310 lookup); then
-// 0x088DFB68(holder[0x5AC], a1, t0, 0, 1) answers a state word, and a nonzero answer sets the byte +0x5A9, the
-// word +0x30 of holder[0x5B8] and its four callbacks (+0x2C, +0x24, +0x20, +0x28) before 0x0885E7DC(holder). v0 = the
-// state word.
-void func_08861B20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = holder;
-    ctx.gpr[18] = ctx.gpr[8];
-    ctx.gpr[17] = ctx.gpr[5];
-    ctx.gpr[16] = ctx.gpr[7];
-    // a1 is copied from a2 (addu a1, a2); a2 and a3 are never written before the calls, so they pass on as they came in.
-    call(rt, ctx, 0x08894098u, {word(rt, holder) + 0x3F88u, ctx.gpr[6], ctx.gpr[6], ctx.gpr[7]});
-    call(rt, ctx, 0x08893C40u, {word(rt, holder) + 0x3F90u, ctx.gpr[7], ctx.gpr[6], ctx.gpr[7]});
-    const u32 first = word(rt, holder);
-    const u32 tag = call(rt, ctx, 0x088D6310u, {ctx.gpr[17]}).v0;
-    call(rt, ctx, 0x088618E8u, {first, tag, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[2] = word(rt, holder); // v0 at the jal: what a callee that writes none answers
-    const u32 state = call(rt, ctx, 0x088DFB68u,
-                           {word(rt, ctx.gpr[2] + 0x5ACu), ctx.gpr[17], ctx.gpr[18], 0u, 1u})
-                          .v0;
-    ctx.gpr[16] = state;
-    if (state != 0u) {
-        // Every store goes through a fresh load of the holder's block: a store may change either pointer.
-        put_byte(rt, word(rt, holder) + 0x5A9u, 1u);
-        put(rt, word(rt, word(rt, holder) + 0x5B8u) + 0x30u, holder);
-        put(rt, word(rt, word(rt, holder) + 0x5B8u) + 0x2Cu, 0x08860B3Cu);
-        const u32 block = word(rt, word(rt, holder) + 0x5B8u);
-        put(rt, block + 0x24u, 0x0885F550u);
-        put(rt, block + 0x20u, 0x08861FD0u);
-        const u32 object = word(rt, holder);
-        const u32 tail = word(rt, object + 0x5B8u);
-        put(rt, tail + 0x28u, 0x08860C2Cu); // the jal's delay slot: stored before the callee runs
-        ctx.gpr[2] = 0x08860C2Cu;
-        ctx.gpr[3] = tail;
-        call(rt, ctx, 0x0885E7DCu, {holder, object, block});
-    }
-    ctx.gpr[2] = ctx.gpr[16];
-}
-
 
 // 0x08873260 (a0 = this, a1 = a flag byte, a2 = a name): the bit 3 of the word +0x100 of the command block at +0x5C
 // is set from the flag's low bit and four words at +0x120 are cleared. An empty name goes through a local pair
@@ -641,4 +599,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p16::name, gt::ReturnKind::kind)
-NEW17(0x08861B20u, func_08861B20, Word);

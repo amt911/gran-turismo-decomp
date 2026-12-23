@@ -162,95 +162,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // the same way through this + 0x20 / + 0x1C, called with (sp + 4, answer + half). That temporary becomes the string
 // 0x08BE9EEC(sp + 8, sp + 4), assigned to a1; the string is released and sp + 4 as a shared block (sink sp).
 
-// 0x088287C4 (a0 = the output object, a2 > 0 = set, a3 = the source): 0x088248E4(sp + 8) answers an object whose word
-// +0x14 is taken before the temporary is released. Set: a non-zero word(source) converts through 0x088435A8(sp + 4,
-// source) and 0x08843404, else the member is cleared with 0x0885BEE0(member, 0). Get: 0x0885BF50(member) becomes a
-// string at sp (0x08844530) assigned to a0.
-void func_088287C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[20] = output;  // s4
-    ctx.gpr[19] = static_cast<u32>(mode);
-    ctx.gpr[18] = source;
-    const u32 temporary = frame.at(8u);  // s1
-    ctx.gpr[17] = temporary;
-    call_set(rt, ctx, 0x088248E4u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-    const u32 member = word(rt, object + 0x14u);  // s1, read in the destructor's delay slot
-    ctx.gpr[17] = member;
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    if (mode <= 0) {
-        const u32 text = call_set(rt, ctx, 0x0885BF50u, {member});
-        call_set(rt, ctx, 0x08844530u, {frame.at(0u), text});
-        if (output != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    if (word(rt, source) == 0u) {
-        call_set(rt, ctx, 0x0885BEE0u, {member, 0u});
-        return;
-    }
-    const u32 temporary2 = frame.at(4u);  // s3 = sp + 4
-    ctx.gpr[19] = temporary2;
-    call_set(rt, ctx, 0x088435A8u, {temporary2, source});
-    const u32 converted = word(rt, temporary2);
-    ctx.gpr[16] = converted;
-    if (converted == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A1E8u});
-    const u32 text = call_set(rt, ctx, 0x08843404u, {converted});
-    ctx.gpr[16] = text;
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary2});
-    call_set(rt, ctx, 0x0885BEE0u, {member, text});
-}
-
-// 0x0882EC60 (a0 = the output object, a2 > 0 = set, a3 = the source): the object 0x0885EE58(0x088294D0(...)) carries the
-// member. Set: the source object's virtual +0x3C feeds 0x0889367C(member, answer). Get: 0x08893674(0x0885EE4C(member))
-// becomes a string (0x08A85B1C) assigned to a0.
-void func_0882EC60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = source;  // s2
-    ctx.gpr[17] = output;  // s1
-    if (mode > 0) {
-        const u32 temporary = frame.at(8u);  // s1 is reused for sp + 8
-        call_set(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
-        const u32 object = word(rt, temporary);
-        ctx.gpr[16] = object;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-        const u32 converted = call_set(rt, ctx, 0x088294D0u, {object});
-        ctx.gpr[16] = converted;
-        call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-        const u32 member = call_set(rt, ctx, 0x0885EE58u, {converted});
-        const u32 target = word(rt, source);
-        ctx.gpr[16] = target;
-        if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-        const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, target) + 0x3Cu), {target});
-        ctx.gpr[17] = member;  // s1 = the member, in the next call's delay slot
-        call_set(rt, ctx, 0x0889367Cu, {member, answer});
-        return;
-    }
-    const u32 temporary = frame.at(4u);  // s2 is reused for sp + 4
-    call_set(rt, ctx, 0x088297A8u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 converted = call_set(rt, ctx, 0x088294D0u, {object});
-    ctx.gpr[16] = converted;
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 member = call_set(rt, ctx, 0x0885EE4Cu, {converted});
-    const u32 text = call_set(rt, ctx, 0x08893674u, {member});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-    if (output != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x088330DC (a0 = the output object): the object 0x08893768(0x0885EE58(...)) answers a signed halfword at +6: that many
 // entries (its own halfwords at +0x560, stride 2) become strings through 0x08A85B1C and are assigned, one by one, to the
 // array (0x08A98C1C(sp + 8, count), elements at word(sp + 8) + 0x14) that is finally assigned to a0.
@@ -281,5 +192,3 @@ void func_0882EC60(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p11::name, gt::ReturnKind::kind)
-NEWMAIN550(0x088287C4u, func_088287C4, Word);
-NEWMAIN550(0x0882EC60u, func_0882EC60, Word);

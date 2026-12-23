@@ -391,43 +391,6 @@ void func_088782F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B93554u, {header, frame.at(0u)});
     }
 }
-// 0x0887FA54 (a0 = the object, a1 = a context, a2 = an argument): 0x08B62344(0x60) gives a block whose first word takes vtable
-// 0x08CC1218; 0x08B62344(0x10) gives a second block whose vtable 0x08CC1258 gets count 1 at +4 and +8 and the first block at +0xC,
-// and the object holds the first block at +0 and the second at +4 (0x08B8E380(object+4, block, block) registers the pair). Then
-// 0x088854A8(word(a1+0x74)+4, a2) gives a pair kept at object+0x50/+0x54 and on the frame (+0/+4, +0x10/+0x14), and
-// 0x08B4E648(block+0x10) runs. v0 = the object.
-void func_0887FA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x24u}, {31u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}});
-    ctx.gpr[17] = object;
-    ctx.gpr[20] = argument;
-    ctx.gpr[19] = value;
-    ctx.gpr[18] = object + 4u;
-    const u32 first = call_set(rt, ctx, 0x08B62344u, {0x60u});
-    ctx.gpr[16] = first;
-    put(rt, first, 0x08CC1218u);
-    put(rt, object, first);
-    const u32 second = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, second + 4u, 1u);
-    put(rt, second + 8u, 1u);
-    put(rt, second + 0xCu, first);
-    put(rt, second, 0x08CC1258u);
-    put(rt, object + 4u, second);
-    call_set(rt, ctx, 0x08B8E380u, {object + 4u, first, first, 1u, ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    const u32 block = word(rt, object);
-    const u32 pair = call_set(rt, ctx, 0x088854A8u, {word(rt, argument + 0x74u) + 4u, ctx.gpr[19]});
-    put(rt, frame.at(4u), ctx.gpr[3]);
-    put(rt, frame.at(0x10u), pair);
-    put(rt, frame.at(0u), pair);
-    put(rt, frame.at(0x14u), ctx.gpr[3]);
-    put(rt, block + 0x50u, pair);
-    put(rt, block + 0x54u, word(rt, frame.at(4u)));
-    call_set(rt, ctx, 0x08B4E648u, {block + 0x10u});
-    ctx.gpr[2] = object;
-}
 // 0x088782F8 (a0 = the object; v0 = the last call's, or 0x08D75298 when the counted string is the empty one): 0x08AB85F0 sets a vector up
 // on the frame (+4, its count at +0xC) and 0x08AB856C reads it twice (the second read kept), the first read going to
 // 0x088755B4(object, read) whose result is kept. With the count above 0, 0x088756F0(object, 0x08CA0088, second read) makes a record that
@@ -671,7 +634,6 @@ HOT221(0x0882E548u, func_0882E548, Word);
 // HOT221(0x0882E8B0u, func_0882E8B0, Word);  // no comparable synthetic case yet
 HOT221(0x08867D0Cu, func_08867D0C, Word);
 HOT221(0x088782F8u, func_088782F8, Word);
-HOT221(0x0887FA54u, func_0887FA54, Word);
 HOT221(0x088A2BF8u, func_088A2BF8, Word);
 HOT221(0x088A2B1Cu, func_088A2B1C, Word);
 HOT221(0x088B0418u, func_088B0418, Word);

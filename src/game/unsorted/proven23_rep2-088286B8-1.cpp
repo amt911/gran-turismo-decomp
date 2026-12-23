@@ -488,47 +488,6 @@ void member_pair_value(Runtime &rt, AllegrexContext &ctx, const member_pair &tar
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// Own body (not member_pair_value): the original reads the object word (local + 0x14) in the delay slot of the
-// release call, before that call runs, and passes it to the last call; the shared helper reads it after the release.
-void func_088286B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = ctx.gpr[7];
-    if (ctx.gpr[6] == 0u) {
-        ctx.gpr[17] = frame.at(0xCu);
-        call(rt, ctx, 0x088248E4u, {frame.at(0xCu)});
-        const u32 local = word(rt, frame.at(0xCu));
-        ctx.gpr[16] = local;
-        if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-        ctx.gpr[16] = word(rt, local + 0x14u);
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-        ctx.gpr[17] = frame.at(8u);  // delay slot of the jal 0x0885BEC8: s1 is set before the call runs
-        const u32 value = call(rt, ctx, 0x0885BEC8u, {ctx.gpr[16]}).v0;
-        call(rt, ctx, 0x08845694u, {frame.at(8u), value});
-        ctx.gpr[5] = word(rt, frame.at(8u));  // delay slot of the beq: loaded whether or not it branches
-        if (ctx.gpr[18] != ctx.gpr[17]) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], ctx.gpr[5]});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        return;
-    }
-    ctx.gpr[18] = frame.at(4u);
-    call(rt, ctx, 0x088248E4u, {frame.at(4u)});
-    const u32 local = word(rt, frame.at(4u));
-    ctx.gpr[16] = local;
-    if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-    const u32 object = word(rt, local + 0x14u);
-    ctx.gpr[18] = object;
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    call(rt, ctx, 0x088447E8u, {frame.at(0u), ctx.gpr[17]});
-    const u32 second = word(rt, frame.at(0u));
-    ctx.gpr[16] = second;
-    if (second == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9A1D4u});
-    const u32 made = call(rt, ctx, 0x08844634u, {second}).v0;
-    call(rt, ctx, 0x0885BEBCu, {ctx.gpr[18], made});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 
 // 0x08850264 (a0 = a tag): 0x0884FE7C's sibling: a local pair (0x088547C4 / 0x08854678, released) leads through
 // 0x088A5D0C to a 0x38-byte block from 0x08B2B5E0 whose 0x38 bytes from +0x258 are copied to its start, then it is
@@ -645,4 +604,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p23::name, gt::ReturnKind::kind)
-NEW17(0x088286B8u, func_088286B8, Word);

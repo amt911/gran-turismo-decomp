@@ -1047,12 +1047,6 @@ void func_088983DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x088F897Cu);
 }
-// Converts the first argument with 0x0894D934(first, source, source), then calls the object's virtual slot 3 (+0xC) with the converted
-// value and a frame buffer, then 0x0894D9A0(first, source, buffer); returns the slot's result.
-void func_08898744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[16] = G[5]; G[5] = G[6]; G[18] = G[4]; G[17] = G[6]; call_here(rt, ctx, 0x0894D934u); G[3] = word(rt, G[16]); G[5] = G[2]; G[4] = G[16]; G[2] = word(rt, G[3] + 0xCu); G[6] = frame.at(0u); call_here(rt, ctx, G[2]); G[16] = G[2]; G[4] = G[18]; G[5] = G[17]; G[6] = frame.at(0u); call_here(rt, ctx, 0x0894D9A0u); G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Calls 0x08B4AC0C on the object at a0+8 (both pointer arguments are that object, the third a frame buffer holding f12 and f13), then
-// eight more times on the entries of 0x44 bytes starting at a0+0x74, each with the same buffer.
-void func_088AC66C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[2] = G[4]; G[4] += 8u; G[5] = G[4]; G[6] = frame.at(0u); G[18] = 8u; G[17] = 0u; G[16] = G[2] + 0x74u; put_float(rt, frame.at(0u), ctx.fpr[12]); put_float(rt, frame.at(4u), ctx.fpr[13]); call_here(rt, ctx, 0x08B4AC0Cu); do { G[4] = G[16]; G[5] = G[16]; G[6] = frame.at(0u); G[17] += 1u; call_here(rt, ctx, 0x08B4AC0Cu); G[16] += 0x44u; } while (G[17] != G[18]); } G[16] = s0; G[17] = s1; G[18] = s2; }
 // Table lookup from a record: the record's first byte is a row (72 bytes per row, rows at a0+0xA4), its second byte the count
 // (when 0, the row's word at +0x40 is the count), and the entry is (count - 1) * 8 into the row. A first byte of 0xFF returns
 // a0+0x88 when the record's halfword is not 0x1FF, else a0+0x90. v0 is the entry (a0 too); v1 is the row (0xFF in the 0xFF case).
@@ -2527,8 +2521,6 @@ HOT193(0x08891650u, func_08891650, Word);
 HOT193(0x08892F74u, func_08892F74, Word);
 HOT193(0x08892FE4u, func_08892FE4, Word);
 HOT193(0x088983DCu, func_088983DC, Word);
-HOT193(0x08898744u, func_08898744, Word);
-HOT193(0x088AC66Cu, func_088AC66C, Word);
 HOT193(0x088B66E8u, func_088B66E8, Word);
 // HOT193(0x088E6A9Cu, func_088E6A9C, Word);  // no comparable synthetic case yet
 // HOT193(0x088E6F94u, func_088E6F94, Word);  // no comparable synthetic case yet

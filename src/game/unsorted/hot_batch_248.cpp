@@ -162,73 +162,6 @@ void func_08C5693C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, object + 4u);
 }
 
-// 0x0882AC68 (a3 = an array of three object pointers, a2 = a count): when a2 >= 3 (signed) it runs func_088297A8 into a frame word,
-// takes func_088294D0 of that word as a handle, releases the frame word through func_08A5B9EC, then calls the first object's virtual +0x3C
-// and the second and third objects' virtual +0x30 (each asserted non-null), and finally func_0885F6EC(handle, first, second, third).
-void func_0882AC68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {31u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}});
-    const u32 array = ctx.gpr[7];
-    ctx.gpr[17] = array;
-    ctx.gpr[6] = static_cast<s32>(ctx.gpr[6]) < 3 ? 1u : 0u;
-    if (ctx.gpr[6] != 0u) return;
-    call_set(rt, ctx, 0x088297A8u, {frame.at(0u)});
-    const u32 source = word(rt, frame.at(0u));
-    ctx.gpr[16] = source;
-    if (source == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 handle = call_set(rt, ctx, 0x088294D0u, {source});
-    ctx.gpr[20] = handle;
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    const u32 item0 = word(rt, array);
-    ctx.gpr[16] = item0;
-    if (item0 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 first = call_indirect(rt, ctx, word(rt, word(rt, item0) + 0x3Cu), {item0});
-    ctx.gpr[19] = first;
-    const u32 item1 = word(rt, array + 4u);
-    ctx.gpr[16] = item1;
-    if (item1 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 second = call_indirect(rt, ctx, word(rt, word(rt, item1) + 0x30u), {item1});
-    ctx.gpr[18] = second;
-    const u32 item2 = word(rt, array + 8u);
-    ctx.gpr[16] = item2;
-    if (item2 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 third = call_indirect(rt, ctx, word(rt, word(rt, item2) + 0x30u), {item2});
-    call_set(rt, ctx, 0x0885F6ECu, {handle, first, second, third});
-}
-
-// 0x0882B13C: the same as 0x0882AC68 (the count test, the frame word, the three objects) with the first object's virtual at +0x30
-// too, and func_0885E6F8(handle, first, second, third) at the end.
-void func_0882B13C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {31u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}});
-    const u32 array = ctx.gpr[7];
-    ctx.gpr[17] = array;
-    ctx.gpr[6] = static_cast<s32>(ctx.gpr[6]) < 3 ? 1u : 0u;
-    if (ctx.gpr[6] != 0u) return;
-    call_set(rt, ctx, 0x088297A8u, {frame.at(0u)});
-    const u32 source = word(rt, frame.at(0u));
-    ctx.gpr[16] = source;
-    if (source == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 handle = call_set(rt, ctx, 0x088294D0u, {source});
-    ctx.gpr[20] = handle;
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    const u32 item0 = word(rt, array);
-    ctx.gpr[16] = item0;
-    if (item0 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 first = call_indirect(rt, ctx, word(rt, word(rt, item0) + 0x30u), {item0});
-    ctx.gpr[19] = first;
-    const u32 item1 = word(rt, array + 4u);
-    ctx.gpr[16] = item1;
-    if (item1 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 second = call_indirect(rt, ctx, word(rt, word(rt, item1) + 0x30u), {item1});
-    ctx.gpr[18] = second;
-    const u32 item2 = word(rt, array + 8u);
-    ctx.gpr[16] = item2;
-    if (item2 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 third = call_indirect(rt, ctx, word(rt, word(rt, item2) + 0x30u), {item2});
-    call_set(rt, ctx, 0x0885E6F8u, {handle, first, second, third});
-}
-
 // 0x08842804 (a0 = an output block, a2 = a count, a3 = an array of object pointers): func_088418B4 fills a frame word, which is
 // checked and turned into an entry through func_0884177C; two queries (func_08AB9C, func_08AB74) bound a table index, and when the count
 // is positive the first array object's virtual +0x3C result replaces that index. The table's halfword there is byte-swapped to a signed
@@ -511,8 +444,6 @@ void func_08B61BD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT248(0x08AE5C60u, func_08AE5C60, Word);
 // HOT248(0x08BDD458u, func_08BDD458, Word);  // no comparable synthetic case yet
 HOT248(0x08C5693Cu, func_08C5693C, Word);
-HOT248(0x0882AC68u, func_0882AC68, Word);
-HOT248(0x0882B13Cu, func_0882B13C, Word);
 // HOT248(0x08842804u, func_08842804, Word);  // no comparable synthetic case yet
 // HOT248(0x0881F0D8u, func_0881F0D8, Word);  // no comparable synthetic case yet
 // HOT248(0x0896E8F0u, func_0896E8F0, Word);  // no comparable synthetic case yet

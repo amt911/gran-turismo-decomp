@@ -171,54 +171,6 @@ u32 chain(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u
     return result.v0;
 }
 
-// The same family, written on its own: the assign path keeps the holder in s2, and the read path loads a1 from sp in the
-// delay slot of the `output == sp` branch, so the release of the text gets it even when nothing is assigned.
-void func_0884AC2C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x20u}, {19u, 0x1Cu}, {16u, 0x10u}});
-    const u32 output = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    ctx.gpr[18] = holder;
-    ctx.gpr[17] = output;
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 temporary = frame.at(8u);
-        ctx.gpr[19] = temporary;
-        chain(rt, ctx, 0x08847008u, {temporary});
-        const u32 object = word(rt, temporary);
-        ctx.gpr[16] = object;
-        if (object == 0u) chain(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-        const u32 converted = chain(rt, ctx, 0x08846E50u, {object});
-        ctx.gpr[17] = converted;
-        chain(rt, ctx, 0x08A5B9ECu, {temporary});
-        const u32 subject = word(rt, holder);
-        ctx.gpr[16] = subject;
-        if (subject == 0u) chain(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
-        const u32 vtable = word(rt, subject);
-        ctx.gpr[3] = vtable;
-        const u32 method = word(rt, vtable + 0x3Cu);
-        ctx.gpr[2] = method;
-        const u32 value = chain(rt, ctx, method, {subject});
-        chain(rt, ctx, 0x088D4FB4u, {converted, value});
-        return;
-    }
-    const u32 temporary = frame.at(4u);
-    ctx.gpr[18] = temporary;
-    chain(rt, ctx, 0x08847008u, {temporary});
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;
-    if (object == 0u) chain(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 converted = chain(rt, ctx, 0x08846E50u, {object});
-    ctx.gpr[16] = converted;
-    chain(rt, ctx, 0x08A5B9ECu, {temporary});
-    const u32 number = chain(rt, ctx, 0x088D4FA8u, {converted});
-    const u32 text = frame.at(0u);
-    chain(rt, ctx, 0x08A85B1Cu, {text, number});
-    const u32 characters = word(rt, text);
-    ctx.gpr[5] = characters;
-    if (output != text) chain(rt, ctx, 0x08A5BAD8u, {output, characters});
-    chain(rt, ctx, 0x08A5B9ECu, {text});
-}
-
 // --- the destructors ------------------------------------------------------------------------------------------
 // 0x089D05FC (a0 = this): stores the two vtables (0 and +0x38), releases the four handles at +0x188..+0x17C, then walks the
 // two 0xC-byte elements at +0x16C and +0x160 downwards from end (+0x178) to begin (+0x160) releasing each one's block,
@@ -238,4 +190,3 @@ void func_0884AC2C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p16::name, gt::ReturnKind::kind)
-NEW192(0x0884AC2Cu, func_0884AC2C, Word);

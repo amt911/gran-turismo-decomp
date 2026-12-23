@@ -387,57 +387,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 // locals are released. v0 = the last release's result.
 
 
-// 0x0881F9E4 (a0, a1, a2 = a count, a3 = a pointer to a member): with a count above zero the member's virtual +0x30
-// answers a value; with a count of 2 or more the second member's virtual +0x30 answers another (0 otherwise); a
-// local is built by 0x0881BD98 and 0x0881B068, released, and 0x0881F5CC gets the result with a0, the first value and
-// the second. v0 = its result.
-void func_0881F9E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    // A callee leaves its own $a1 behind, and the next call that does not set $a1 passes it on (the asm never
-    // writes a1 between these calls): each call keeps the callee's a1 in ctx.gpr[5] for the one after it.
-    auto call_keep_a1 = [&](u32 target, std::initializer_list<u32> arguments) {
-        const GuestResult result = call(rt, ctx, target, arguments);
-        ctx.gpr[5] = result.a1;
-        return result;
-    };
-    ctx.gpr[21] = 0u;
-    ctx.gpr[20] = self;
-    ctx.gpr[19] = ctx.gpr[5];
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = count;
-    if (static_cast<s32>(count) > 0) {
-        const u32 member = word(rt, ctx.gpr[18]);
-        ctx.gpr[16] = member;
-        if (member == 0u) call_keep_a1(0x08A5BB7Cu, {0x08C98EFCu});
-        const u32 vtable = word(rt, member);
-        ctx.gpr[3] = vtable;
-        const GuestResult first = call_indirect(rt, ctx, word(rt, vtable + 0x30u), {member, ctx.gpr[5]}, {});
-        ctx.gpr[5] = first.a1;
-        ctx.gpr[21] = first.v0;
-    }
-    ctx.gpr[17] = 0u;
-    if (static_cast<s32>(count) >= 2) {
-        const u32 member = word(rt, ctx.gpr[18] + 4u);
-        ctx.gpr[16] = member;
-        if (member == 0u) call_keep_a1(0x08A5BB7Cu, {0x08C98EFCu});
-        const u32 vtable = word(rt, member);
-        ctx.gpr[3] = vtable;
-        const GuestResult second = call_indirect(rt, ctx, word(rt, vtable + 0x30u), {member, ctx.gpr[5]}, {});
-        ctx.gpr[5] = second.a1;
-        ctx.gpr[17] = second.v0;
-    }
-    call_keep_a1(0x0881BD98u, {frame.at(0u), ctx.gpr[19]});
-    const u32 local = word(rt, frame.at(0u));
-    ctx.gpr[16] = local;
-    if (local == 0u) call_keep_a1(0x08A5BB7Cu, {0x08C98F48u});
-    ctx.gpr[16] = call_keep_a1(0x0881B068u, {local}).v0;
-    call_keep_a1(0x08A5B9ECu, {frame.at(0u)});
-    call_keep_a1(0x0881F5CCu, {ctx.gpr[16], ctx.gpr[20], ctx.gpr[21], ctx.gpr[17]});
-}
-
 // 0x088341EC (a0, a1, a2 = a count, a3 = a pointer to a member): 0x088297A8 fills a local, 0x088294D0 answers an
 // object and the local is released. With a count of zero or less the object goes through 0x0885EEEC, 0x08A85B1C
 // and the local at sp is released; otherwise the member's virtual +0x3C decides between 0x0885EF18 and
@@ -651,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p34::name, gt::ReturnKind::kind)
-NEW17(0x0881F9E4u, func_0881F9E4, Word);

@@ -321,48 +321,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 
 // --- a vector transform, then a 2-float result ---
 
-// 0x08867150 (a0 = object, a1 = index, a2 = source vector of 3 floats, a3 = the 2-float output, t0 = the 1-float
-// output): two 0x08B4A774 transforms of the source vector (w = 1.0f) through the object's index-th pair of tables (0x4390
-// then 0x4290), the second result's z stored to t0 when it is non-null; a negative z zeroes the output and returns 0,
-// otherwise x/2+0.5 and 0.5-y/2 (both divided by w) are stored and 1 is returned.
-void func_08867150(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 out2 = ctx.gpr[7];
-    const u32 out1 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    Saved saved(rt, ctx, frame,
-                {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u}, {31u, 0x34u}});
-    const u32 first = (index << 6) + 0x4390u;
-    const u32 second = (index << 6) + 0x4290u;
-    const u32 temp = ctx.gpr[29] + 0x10u;
-    ctx.gpr[18] = temp;
-    ctx.gpr[19] = out2;
-    ctx.gpr[20] = out1;
-    ctx.gpr[17] = self;
-    put_float(rt, ctx.gpr[29], float_at(rt, source));
-    put_float(rt, ctx.gpr[29] + 4u, float_at(rt, source + 4u));
-    put_float(rt, ctx.gpr[29] + 8u, float_at(rt, source + 8u));
-    put_float(rt, ctx.gpr[29] + 0xCu, 1.0f);
-    call(rt, ctx, 0x08B4A774u, {temp, self + first, ctx.gpr[29]});
-    call(rt, ctx, 0x08B4A774u, {ctx.gpr[29], self + second, temp});
-    const float z = float_at(rt, ctx.gpr[29] + 8u);
-    const float w = float_at(rt, ctx.gpr[29] + 0xCu);
-    ctx.gpr[2] = 0u;
-    if (out1 != 0u) put_float(rt, out1, z);
-    if (z < 0.0f) {
-        put_float(rt, out2 + 4u, 0.0f);
-        put_float(rt, out2, 0.0f);
-        return;
-    }
-    const float x = (float_at(rt, ctx.gpr[29]) / w) * 0.5f + 0.5f;
-    const float y = 0.5f - (float_at(rt, ctx.gpr[29] + 4u) / w) * 0.5f;
-    put_float(rt, out2, x);
-    put_float(rt, out2 + 4u, y);
-    ctx.gpr[2] = 1u;
-}
-
 // --- a vector insert/erase, then a rebuild of every element ---
 
 // 0x0892A698 (a0 = the target vector {begin, end}, a1 = the source vector {count, array}): the temporary record at sp+4
@@ -398,4 +356,3 @@ void func_08867150(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW958(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_958::name, gt::ReturnKind::kind)
 NEW958(0x08B0066Cu, func_08B0066C, Word);
-NEW958(0x08867150u, func_08867150, Word);

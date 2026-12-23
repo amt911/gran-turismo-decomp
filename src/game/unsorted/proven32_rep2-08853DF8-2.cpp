@@ -128,52 +128,6 @@ void set_byte_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 byte_offset) {
 }
 
 
-// 0x08853DF8: the same shape at byte offset 0x162. The virtual call gets only a0 (a1-a3 are not set for it),
-// with the vtable left in v1.
-void func_08853DF8(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = ctx.gpr[4];
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 slot = frame.at(8u);
-        ctx.gpr[17] = slot;
-        call(rt, ctx, 0x088547C4u, {slot});
-        const u32 first = word(rt, slot);
-        ctx.gpr[16] = first;
-        if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        ctx.gpr[16] = call(rt, ctx, 0x08854678u, {first}).v0;
-        call(rt, ctx, 0x08A5B9ECu, {slot});
-        const u32 object = call(rt, ctx, 0x088A6608u, {ctx.gpr[16]}).v0;
-        ctx.gpr[17] = object;
-        const u32 held = word(rt, ctx.gpr[18]);
-        ctx.gpr[16] = held;
-        if (held == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 table = word(rt, held);
-        ctx.gpr[3] = table;
-        const u32 function = word(rt, table + 0x3Cu);
-        const u32 value = call_indirect(rt, ctx, function, {held});
-        put_byte(rt, object + 0x162u, value);
-    } else {
-        const u32 slot = frame.at(4u);
-        ctx.gpr[18] = slot;
-        call(rt, ctx, 0x088547C4u, {slot});
-        const u32 first = word(rt, slot);
-        ctx.gpr[16] = first;
-        if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        ctx.gpr[16] = call(rt, ctx, 0x08854678u, {first}).v0;
-        call(rt, ctx, 0x08A5B9ECu, {slot});
-        const u32 object = call(rt, ctx, 0x088A65E8u, {ctx.gpr[16]}).v0;
-        const u32 byte = rt.memory().load8(object + 0x162u);
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), byte});
-        const u32 held = word(rt, frame.at(0u));
-        // Loaded in the branch delay slot: a1 holds it on both sides, up to the last call.
-        ctx.gpr[5] = held;
-        if (ctx.gpr[17] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], held});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
-
 // 0x0886BFC0 (a0 = this): the member at +4 plus 0x88 is passed to 0x0887D4E4; two named pieces are looked up with
 // 0x0886B9A4 (0x08C9F6C0 and 0x08C9F6BC, both with the tag 0x08C9F6B4) and released through 0x0886E088 /
 // 0x0886EBD0; 0x0886BF44 is called with six more names; the member at +4 gets the state word 0x158 set to 5,
@@ -651,4 +605,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p32::name, gt::ReturnKind::kind)
-NEW17(0x08853DF8u, func_08853DF8, Word);

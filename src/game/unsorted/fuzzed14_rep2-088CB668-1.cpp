@@ -606,90 +606,6 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 // by this's word +0x14's +0x288 when it reaches 2, and this's word +0x18's byte +0x99 (when positive) scales it by
 // 0x089468C0(word + 0x14 + 0x2B0, (byte - 1) / 100); the output takes it and v0 = 1.
 
-// 0x088CB668 (a0 = this, a1 = a pointer to an object, a2 = an object that may be null, a3 = a 3-float output, f12 = a
-// scale): the object's virtual +0x1C(this + 0x2C) answers another whose +0x10 virtual fills sp; this's word +0x30 and
-// 0x63C word make a record at sp + 0x48 (3, the 2 when the word is 4, the word, 0, the scale, 0) that
-// word(this + 0x63C)'s +0x1C then the new object's +8 virtual take; 0x089545BC(sp + 0x10) runs with the record's floats
-// (its +0x70, +0x74, +0x78), the output gets the first, the third negated and, when present, the second after
-// 0x089545BC moved it (else the +0x1C float); a2's virtual +0x18 runs (with the record 0x40/0x44 = this's +0x5F0/+0x5F4
-// and the byte 0x3C = 1).
-void func_088CB668(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 output = ctx.gpr[7];
-    const float scale = ctx.fpr[12];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xD0u);
-    ctx.gpr[19] = frame.at(0x10u);            // s3
-    ctx.gpr[18] = output;                     // s2
-    ctx.gpr[17] = third;                      // s1
-    ctx.gpr[16] = self;                       // s0
-    // $f20-$f23 are spilled to the frame (not dead to a callee or an alias) and reloaded from it on every exit
-    put_float(rt, frame.at(0xC0u), ctx.fpr[20]);
-    ctx.fpr[20] = scale;
-    put_float(rt, frame.at(0xCCu), ctx.fpr[23]);
-    put_float(rt, frame.at(0xC8u), ctx.fpr[22]);
-    put_float(rt, frame.at(0xC4u), ctx.fpr[21]);
-    const auto restore_floats = [&] {
-        ctx.fpr[23] = float_at(rt, frame.at(0xCCu));
-        ctx.fpr[22] = float_at(rt, frame.at(0xC8u));
-        ctx.fpr[21] = float_at(rt, frame.at(0xC4u));
-        ctx.fpr[20] = float_at(rt, frame.at(0xC0u));
-    };
-    ctx.gpr[20] = word(rt, self + 0x5F0u);    // s4
-    ctx.gpr[21] = word(rt, self + 0x5F4u);    // s5
-    const u32 object = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x1Cu),
-                                    {holder, word(rt, self + 0x2Cu)});
-    if (object == 0u) {
-        restore_floats();
-        return;
-    }
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x10u), {object, frame.at(0u)});
-    const u32 kind = word(rt, self + 0x30u);
-    const u32 state = word(rt, self + 0x63Cu);  // read before the record is written
-    const u32 kind_flag = kind == 4u ? 2u : 0u;  // a1 at the state call (movn), also the record's +0x4C
-    put(rt, frame.at(0x4Cu), kind_flag);
-    put(rt, frame.at(0x50u), kind);
-    put_float(rt, frame.at(0x58u), scale);
-    put(rt, frame.at(0x48u), 3u);
-    put(rt, frame.at(0x54u), 0u);
-    put(rt, frame.at(0x5Cu), 0u);
-    const u32 state_method = word(rt, word(rt, state) + 0x1Cu);
-    ctx.fpr[21] = float_at(rt, frame.at(4u));  // lwc1 $f21 in the delay slot of the state call
-    // a0 = state, a1 = kind_flag (movn), a2 = kind (lw $a2 at 088CB6E8), a3 = state (lw $a3 at 088CB6EC)
-    const u32 inner = call_indirect(rt, ctx, state_method, {state, kind_flag, kind, state});
-    // a0 = inner, a1 = word(this + 0x63C) reloaded after the call, a2 = &record (sp + 0x48)
-    call_indirect(rt, ctx, word(rt, word(rt, inner) + 8u), {inner, word(rt, self + 0x63Cu), frame.at(0x48u)});
-    ctx.fpr[20] = float_at(rt, frame.at(0x74u));
-    ctx.fpr[22] = float_at(rt, frame.at(0x70u));
-    ctx.fpr[23] = float_at(rt, frame.at(0x78u));
-    call(rt, ctx, 0x089545BCu, {frame.at(0x10u)});
-    ctx.fpr[0] = 1.0f;  // lui/mtc1 $at = 1.0 into $f0, right after the jal
-    ctx.fpr[20] = -ctx.fpr[20];
-    ctx.fpr[21] = ctx.fpr[21] + ctx.fpr[0];
-    put_byte(rt, frame.at(0x3Cu), 1u);
-    put_float(rt, output, ctx.fpr[22]);
-    put_float(rt, output + 8u, ctx.fpr[20]);
-    put_float(rt, frame.at(0x14u), ctx.fpr[21]);
-    put(rt, frame.at(0x40u), ctx.gpr[20]);
-    put(rt, frame.at(0x44u), ctx.gpr[21]);
-    put_float(rt, frame.at(0x10u), ctx.fpr[22]);
-    put_float(rt, frame.at(0x18u), ctx.fpr[20]);
-    if (third != 0u) call_indirect(rt, ctx, word(rt, word(rt, third) + 0x18u), {third, frame.at(0x10u)});  // a1 = s3
-    // lbu $v0 leaves the byte in v0 on every path (1 here: the flag was stored above)
-    const u32 flag = byte_at(rt, frame.at(0x3Cu));
-    ctx.gpr[2] = flag;
-    if (flag != 0u) {
-        put_float(rt, output + 4u, ctx.fpr[23]);
-    } else {
-        const float loaded = float_at(rt, frame.at(0x1Cu));  // lwc1 $f0 leaves it in $f0
-        ctx.fpr[0] = loaded;
-        put_float(rt, output + 4u, loaded);
-    }
-    restore_floats();
-}
-
 // 0x088E6E14 (a0 = this, a1 = a value): 0x088E6D90(this, -1) answers a 64-bit pair that 0x088EF438(this's word 0's word
 // +0xAC, 0x50, pair) takes; then 0x088EF430(command, 3, 0x08B09974(0x08B0979C())), 0x088EF438(command, 0x18,
 // 0x08B08A88, 0), 0x088EF438(command, 5, 0x08B08A70, high), 0x088EF438(command, 6, this's +0x550, high),
@@ -735,4 +651,3 @@ void func_088CB668(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_f14::name, gt::ReturnKind::kind)
-NEW22(0x088CB668u, func_088CB668, Word);

@@ -107,47 +107,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // flag at +0x624. Set: the source object's virtual +0x3C feeds the byte (v0 = 0 / 1). Get: the byte becomes a string
 // (0x08A85B1C) assigned to a0 (0x08A5BAD8).
 
-// 0x0883932C (a0 = the output object): 0x08838FBC(sp + 4) answers a descriptor whose object is 0x08838DC4(descriptor)
-// and 0x0893205C(object) a count. For each index, 0x08932100(object, index) answers a key and 0x08A5DEE8(sp, -, key,
-// descriptor) a string (element = word(descriptor + 0x14) + index * 4) assigned over that element. Finally a0 is
-// assigned from the descriptor's own first string and sp + 8 released.
-void func_0883932C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[22] = output;        // s6
-    ctx.gpr[17] = frame.at(4u);  // s1
-    call_set(rt, ctx, 0x08838FBCu, {frame.at(4u), ctx.gpr[5]});
-    const u32 descriptor = word(rt, frame.at(4u));
-    ctx.gpr[16] = descriptor;
-    if (descriptor == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BBF8u});
-    const u32 object = call_set(rt, ctx, 0x08838DC4u, {descriptor});
-    ctx.gpr[19] = object;  // s3
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const s32 count = static_cast<s32>(call_set(rt, ctx, 0x0893205Cu, {object}));
-    ctx.gpr[18] = static_cast<u32>(count);  // s2
-    ctx.gpr[20] = frame.at(8u);             // s4
-    call_set(rt, ctx, 0x08A98C1Cu, {frame.at(8u), static_cast<u32>(count)});
-    if (count > 0) {
-        ctx.gpr[21] = frame.at(0u);  // s5
-        u32 index = 0u;              // s1
-        do {
-            const u32 table = word(rt, frame.at(8u));  // v1, clobbered by the call below
-            const u32 element = word(rt, table + 0x14u) + (index << 2);
-            ctx.gpr[16] = element;
-            const u32 current = index;
-            ++index;
-            const GuestResult keyed = call_set_both(rt, ctx, 0x08932100u, {object, current});
-            // a1 and a3 are what the callee left (a1, v1): the asm sets only a0 and a2 before this call
-            call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0u), keyed.a1, keyed.v0, keyed.v1});
-            if (element != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {element, word(rt, frame.at(0u))});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        } while (index != static_cast<u32>(count));
-    }
-    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-}
-
 // 0x088DCFD0 (a0 = a request): with word(a0 + 0x28) as the object and word(a0 + 0x20) as the id, under the lock at
 // object + 0xC8, 0x088DC8C0(object, id) decides. When it answers, the lock is dropped, the handler word(a0 + 0x24) runs
 // with (id, a0), the lock is taken again, the id and the words +0x30 / +0x34 become -1 and byte +0x2C zero, and a second
@@ -237,4 +196,3 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_f18::name, gt::ReturnKind::kind)
-NEWMAIN550(0x0883932Cu, func_0883932C, Word);

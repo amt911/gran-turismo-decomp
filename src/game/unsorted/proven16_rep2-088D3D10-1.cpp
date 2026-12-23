@@ -218,50 +218,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // its length comes from 0x08B35F60 and, while the cursor stays inside the buffer, the trailing bytes below 0x21 are
 // zeroed walking back from the end; 0x08875AD8(owner, buffer) then gets it (v0 = its answer).
 
-// 0x088D3D10 (a0 = the object, a1 = the record): 0x088D2F9C(a0, a1), then the record's word at +0 through 0x088DA4B0;
-// a null answer returns the object. Otherwise 0x088FDD68(answer) gives the float stored at +0x18 and handed to
-// 0x088D390C(the record's object's word at +0x61C, object, object + 0xC, 6, f12 = it, f13 = 0); 0x088FD9D0(answer)
-// stores its answer at +0x1C and the byte 1 at +0x20. v0 = the object.
-// s0-s2 and ra live in the frame as in the original: the object or the record may overlap those slots.
-void func_088D3D10(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, frame.at(0x8u), ctx.gpr[18]);
-    ctx.gpr[18] = ctx.gpr[5];  // s2 = the record
-    put(rt, frame.at(0xCu), ctx.gpr[31]);
-    put(rt, frame.at(0x4u), ctx.gpr[17]);
-    ctx.gpr[17] = ctx.gpr[4];  // s1 = the object
-    put(rt, frame.at(0x0u), ctx.gpr[16]);
-    call_set(rt, ctx, 0x088D2F9Cu, {ctx.gpr[4], ctx.gpr[5]});
-
-    ctx.gpr[4] = word(rt, ctx.gpr[18]);
-    call_with_floats(rt, ctx, 0x088DA4B0u, {ctx.gpr[4]}, {});
-    const u32 answer = ctx.gpr[2];
-    ctx.gpr[16] = answer;
-    ctx.gpr[4] = answer;
-    if (answer != 0u) {
-        const float value = call_with_floats(rt, ctx, 0x088FDD68u, {answer}, {});
-        put_float(rt, ctx.gpr[17] + 0x18u, value);
-        ctx.fpr[12] = value;
-        ctx.fpr[13] = 0.0f;
-        ctx.gpr[2] = word(rt, ctx.gpr[18]);
-        ctx.gpr[5] = ctx.gpr[17];
-        ctx.gpr[6] = ctx.gpr[17] + 0xCu;
-        ctx.gpr[4] = word(rt, ctx.gpr[2] + 0x61Cu);
-        ctx.gpr[7] = 6u;
-        call_with_floats(rt, ctx, 0x088D390Cu, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]}, {value, 0.0f});
-        ctx.gpr[4] = ctx.gpr[16];
-        call_with_floats(rt, ctx, 0x088FD9D0u, {ctx.gpr[4]}, {});
-        ctx.gpr[3] = 1u;
-        put_byte(rt, ctx.gpr[17] + 0x20u, 1u);
-        put(rt, ctx.gpr[17] + 0x1Cu, ctx.gpr[2]);
-    }
-    ctx.gpr[2] = ctx.gpr[17];
-    ctx.gpr[31] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(0x8u));
-    ctx.gpr[17] = word(rt, frame.at(0x4u));
-    ctx.gpr[16] = word(rt, frame.at(0x0u));
-}
-
 // 0x089ABA7C (a1 = the key, a2 = the count, a3 = the source): with a positive count 0x089A354C(sp + 4, source, count)
 // makes a value and its word is read in the destroy call's delay slot; 0x089AB370(sp, key) then makes the record at
 // sp (asserted at 0x08CA50C4) and 0x089AAB80(record, value) gets it, then sp is destroyed.
@@ -323,4 +279,3 @@ void func_088D3D10(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p16::name, gt::ReturnKind::kind)
-MAIN181(0x088D3D10u, func_088D3D10, Word);

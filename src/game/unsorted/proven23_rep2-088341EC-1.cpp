@@ -410,50 +410,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 // local is built by 0x0881BD98 and 0x0881B068, released, and 0x0881F5CC gets the result with a0, the first value and
 // the second. v0 = its result.
 
-// 0x088341EC (a0, a1, a2 = a count, a3 = a pointer to a member): 0x088297A8 fills the local at sp+4 (it reads the
-// caller's a1), 0x088294D0 answers an object and the local is released. With a count of zero or less the object goes
-// through 0x0885EEEC, the pair (sp, that answer) goes to 0x08A85B1C and the local at sp is released (through
-// 0x08A5BAD8 unless the caller's output is that very slot); otherwise the member's vtable word +0x3C decides between
-// 0x0885EF18 and 0x0885EF0C, called with the object. v0 = the last call's result; the calls leave a1 as the original's
-// jal does, so a call that does not set it passes the previous callee's on.
-void func_088341EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = frame.at(4u);
-    ctx.gpr[20] = holder;
-    ctx.gpr[21] = self;
-    ctx.gpr[19] = ctx.gpr[7];
-    ctx.gpr[18] = ctx.gpr[6];
-    call_keeping_a1(rt, ctx, 0x088297A8u, {holder});
-    const u32 local = word(rt, holder);
-    ctx.gpr[16] = local;
-    if (local == 0u) call_keeping_a1(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    ctx.gpr[17] = call_keeping_a1(rt, ctx, 0x088294D0u, {local}).v0;
-    call_keeping_a1(rt, ctx, 0x08A5B9ECu, {holder});
-    if (count <= 0) {
-        const u32 converted = call_keeping_a1(rt, ctx, 0x0885EEECu, {ctx.gpr[17]}).v0;
-        ctx.gpr[5] = converted;  // addu $a1, $v0
-        call_keeping_a1(rt, ctx, 0x08A85B1Cu, {frame.at(0u), converted});
-        const u32 head = word(rt, frame.at(0u));  // lw $a1, 0x0($sp), the beq's delay slot (both paths)
-        ctx.gpr[5] = head;
-        if (ctx.gpr[21] != frame.at(0u)) call_keeping_a1(rt, ctx, 0x08A5BAD8u, {ctx.gpr[21], head});
-        call_keeping_a1(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    const u32 member = word(rt, ctx.gpr[19]);
-    ctx.gpr[16] = member;
-    if (member == 0u) call_keeping_a1(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 vtable = word(rt, member);  // lw $v1, 0x0($s0)
-    const u32 answer = call_virtual_keeping_a1(rt, ctx, word(rt, vtable + 0x3Cu), vtable, {member}).v0;
-    if (answer != 0u) {
-        call_keeping_a1(rt, ctx, 0x0885EF18u, {ctx.gpr[17]});
-    } else {
-        call_keeping_a1(rt, ctx, 0x0885EF0Cu, {ctx.gpr[17]});
-    }
-}
-
 // 0x0883B950 (a0 = a pointer to a member): the member must be nonnull (0x08C9BD48 reports it). 0x08A6BF34's answer
 // goes to 0x08A76F20 with the member; a nonzero answer takes the member's virtual +0xC (its out parameter at sp+4)
 // through 0x08931014 and returns its result with v1 = the member's vtable; a zero answer takes the virtual +0x50 and
@@ -662,4 +618,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p23::name, gt::ReturnKind::kind)
-NEW17(0x088341ECu, func_088341EC, Word);

@@ -356,65 +356,6 @@ void release_shared_string(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scra
 // non-zero the answer is 3; otherwise the request's pair 0x088DF13C(+8, +0xC) and the request's own floats go to a tail call
 // 0x088BBED4(this, 0; f12, f13, f14) (flag set) or 0x088BDC24(this, 0; f12..f15) (flag clear).
 
-// 0x088C066C (a0 = this): a state step: 0x088BCA5C(this); when the state record (+0x24) has no pending count (+8 <= 0) and
-// the byte at this->+8 + 3 is 2, its float at +0x28 is put back, +0x24 / +0x34 cleared and 0x088BCC9C(this, 2) runs; then
-// states 7 and 9 (byte +0xA5) call 0x088BD0C4(this; f12 = 0); any other state runs 0x088BEC3C(this; f12 = 0), clears bit 0 of the word
-// the +0x2C pointer holds and calls 0x088BFE70(this, frame).
-void func_088C066C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    // The callee-saved registers are spilled and loaded as the original does: the callees see them, and the epilogue
-    // takes them back from the frame.
-    put(rt, frame.at(0x28u), ctx.gpr[18]);
-    ctx.gpr[18] = self + 4u;
-    put(rt, frame.at(0x20u), ctx.gpr[16]);
-    ctx.gpr[16] = self;
-    put(rt, frame.at(0x2Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x24u), ctx.gpr[17]);
-    put_float(rt, frame.at(0x30u), ctx.fpr[20]);
-    ctx.gpr[17] = word(rt, self + 0x24u);
-    // f20 = record+0x28 is loaded in the delay slot of the first call, before the callee runs.
-    ctx.fpr[20] = float_at(rt, ctx.gpr[17] + 0x28u);
-    call(rt, ctx, 0x088BCA5Cu, {self});
-
-    const u32 pending = word(rt, ctx.gpr[17] + 8u);
-    ctx.gpr[2] = pending;
-    if (static_cast<s32>(pending) <= 0) {
-        const u32 block = word(rt, ctx.gpr[18] + 4u);
-        const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(byte_at(rt, block + 3u))));
-        ctx.gpr[2] = block;
-        ctx.gpr[3] = 2u;
-        ctx.gpr[5] = mode;
-        if (mode == 2u) {
-            put_float(rt, ctx.gpr[17] + 0x28u, ctx.fpr[20]);
-            put(rt, ctx.gpr[17] + 0x24u, 0u);
-            put(rt, ctx.gpr[17] + 0x34u, 0u);
-            call(rt, ctx, 0x088BCC9Cu, {ctx.gpr[16], mode});
-        }
-    }
-
-    const u32 state = byte_at(rt, ctx.gpr[17] + 0xA5u);
-    ctx.gpr[3] = state;
-    ctx.gpr[2] = (state == 7u) ? 7u : 9u;
-    if (state == 7u || state == 9u) {
-        call_full(rt, ctx, 0x088BD0C4u, {ctx.gpr[16]}, {0.0f});
-    } else {
-        call_full(rt, ctx, 0x088BEC3Cu, {ctx.gpr[16]}, {0.0f});
-        const u32 flags = word(rt, ctx.gpr[16] + 0x2Cu);
-        const u32 value = word(rt, flags) & ~1u;
-        ctx.gpr[3] = flags;
-        ctx.gpr[2] = value;
-        put(rt, flags, value);
-        call(rt, ctx, 0x088BFE70u, {ctx.gpr[16], frame.at(0)});
-    }
-
-    ctx.gpr[31] = word(rt, frame.at(0x2Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x28u));
-    ctx.gpr[17] = word(rt, frame.at(0x24u));
-    ctx.gpr[16] = word(rt, frame.at(0x20u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x30u));
-}
-
 // 0x0892D520 (a1 = a record, a2 = four percentages): the unsigned half at a1+0xBA and the signed halves at +0x174, +0x176,
 // +0x164, +0x166 are multiplied by the bytes a2[3..7] and divided by 100 with the compiler's multiply-high; v0 = the
 // third result.
@@ -493,4 +434,3 @@ void func_088C066C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p16::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x088C066Cu, func_088C066C, Word);

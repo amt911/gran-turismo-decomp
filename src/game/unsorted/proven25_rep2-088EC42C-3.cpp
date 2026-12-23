@@ -436,63 +436,6 @@ void traverse_rows(Runtime &rt, AllegrexContext &ctx, u32 call_second, u32 strid
 // 0x08A6D2D4(sp + 8, sp + 4) produce the string at sp + 8, which replaces a0 (0x08A5BAD8), and sp + 8 and word(sp + 4) are
 // released.
 
-// 0x088EC42C (a0 = this): a 0x40-byte block at sp + 0x28 is cleared and this's virtual +0x18(this, 0) answers a pair
-// kept at sp + 0x48 / sp + 0x4C, with v0 set to -1 and the byte at sp + 0x32 set to 0xFF. 0x08B0979C() -- called with
-// a0 as the previous call left it, no argument of its own -- and 0x08B09974(answer) -> 0x08B7C830(sp + 0x33, text, 0x11),
-// 0x08B09F98(sp), 0x08B09528(answer, sp) and 0x08B09530(sp) (its answer goes to sp + 0x60) prepare the scene, then the
-// virtual +0x68 of word(this + 0x538) runs with (that object, the halfword at this + 0x584, 0x08CA0AC0, 0, sp + 0x28, 0).
-// Its answer is s3, the virtual +0x90 answers the index, and the virtual +0x70(s3) the value stored at
-// this + 0x5A8 + index * 4, with s3 at this + 0x598 + index * 4, under the lock at this + 0xEC. 0x08B09290(sp) releases
-// the block.
-void func_088EC42C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;             // s1 = this
-    ctx.gpr[18] = frame.at(0x28u);  // s2 = the block (t0 of the virtual +0x68 too)
-    ctx.gpr[20] = self + 0xECu;     // s4 = the lock, taken before the first call
-    call(rt, ctx, 0x08B36018u, {frame.at(0x28u), 0u, 0x40u});
-    // `lw v1, 0x0(s1); lw v0, 0x18(v1); jalr v0`: the callee starts with v1 = the table pointer, and a callee that
-    // never writes v1 leaves it, so pair.v1 below is that pointer (or what the callee wrote over it).
-    const u32 vtable = word(rt, self);
-    ctx.gpr[3] = vtable;
-    const GuestResult pair = call_indirect(rt, ctx, word(rt, vtable + 0x18u), {self, 0u}, {});
-    put(rt, frame.at(0x48u), pair.v0);
-    ctx.gpr[2] = 0xFFFFFFFFu;  // `addiu v0, zero, -1` sits between the two stores
-    put(rt, frame.at(0x4Cu), pair.v1);
-    rt.memory().store8(frame.at(0x32u), 0xFFu);
-    const u32 scene = call(rt, ctx, 0x08B0979Cu, {});  // a0 is not set: the callee gets the previous call's leftover
-    ctx.gpr[16] = scene;                               // s0, set in the jal's delay slot
-    const u32 text = call(rt, ctx, 0x08B09974u, {scene});
-    call(rt, ctx, 0x08B7C830u, {frame.at(0x33u), text, 0x11u});
-    call(rt, ctx, 0x08B09F98u, {frame.at(0u)});
-    call(rt, ctx, 0x08B09528u, {scene, frame.at(0u)});
-    const u32 last = call(rt, ctx, 0x08B09530u, {frame.at(0u)});
-    const u32 manager = word(rt, self + 0x538u);
-    put(rt, frame.at(0x60u), last);
-    const u32 manager_vtable = word(rt, manager);  // `lw v1, 0x0(a0)` before the jalr
-    ctx.gpr[3] = manager_vtable;
-    const u32 produced = call_indirect(rt, ctx, word(rt, manager_vtable + 0x68u),
-                                       {manager, static_cast<u32>(signed_half_at(rt, self + 0x584u)), 0x08CA0AC0u, 0u,
-                                        frame.at(0x28u), 0u});
-    ctx.gpr[19] = produced;  // s3
-    const u32 manager2 = word(rt, self + 0x538u);
-    const u32 manager_vtable2 = word(rt, manager2);  // `lw v1, 0x0(a0)` before the jalr
-    ctx.gpr[3] = manager_vtable2;
-    const u32 index = call_indirect(rt, ctx, word(rt, manager_vtable2 + 0x90u), {manager2});
-    const u32 manager3 = word(rt, self + 0x538u);
-    ctx.gpr[16] = self + (index << 2);  // s0 = this + index * 4, in the jalr's delay slot
-    const u32 manager_vtable3 = word(rt, manager3);  // `lw v1, 0x0(a0)` before the jalr
-    ctx.gpr[3] = manager_vtable3;
-    const u32 value = call_indirect(rt, ctx, word(rt, manager_vtable3 + 0x70u), {manager3, produced});
-    ctx.gpr[18] = value;  // s2
-    call(rt, ctx, 0x08B344E0u, {ctx.gpr[20]});
-    put(rt, ctx.gpr[16] + 0x5A8u, value);
-    put(rt, ctx.gpr[16] + 0x598u, produced);
-    call(rt, ctx, 0x08B3457Cu, {ctx.gpr[20]});
-    call(rt, ctx, 0x08B09290u, {frame.at(0u)});
-}
-
 // 0x089B4614 (a0 = an output string, a1 = an object, a2 = a container): 0x08A7BDB0(object) answers a name that
 // 0x08B85EB8(sp + 8, name, sp + 3) converts and 0x08B88F44(sp + 0xC, sp + 8) copies; 0x08BEED1C(sp + 0xC, 0x08CA573C, 2)
 // appends the separator. 0x089BD5D4(container) + 0x130 is copied to sp + 4 and 0x08B89124(a0, sp + 0xC, sp + 4) joins
@@ -561,4 +504,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p25::name, gt::ReturnKind::kind)
-NEW20(0x088EC42C, func_088EC42C, Word);

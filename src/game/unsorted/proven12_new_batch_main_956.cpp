@@ -145,40 +145,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // that many pairs of floats through 0x088A5B3C into a 0x804-byte buffer (the count first), formats the buffer with 0x08A44D9C
 // and assigns it. v0 = the temporary's release.
 
-// 0x08851670 (a0 = the output string, a1 = the first source object, a3 = the second source object): converts both sources
-// (0x088547C4/0x08854678), combines them with 0x088A78B4 and assigns the formatted result. v0 = the release.
-void func_08851670(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 first_source = ctx.gpr[5];
-    const u32 second_source = ctx.gpr[7];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first_local = frame.at(8u);
-    const u32 second_local = frame.at(4u);
-    ctx.gpr[19] = first_local;
-    ctx.gpr[20] = out;
-    ctx.gpr[21] = second_local;
-    ctx.gpr[17] = second_source;
-    call(rt, ctx, 0x088547C4u, {first_local, first_source});
-    const u32 first_holder = word(rt, first_local);
-    ctx.gpr[16] = first_holder;
-    if (first_holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 first = call(rt, ctx, 0x08854678u, {first_holder});
-    ctx.gpr[18] = first;
-    call(rt, ctx, 0x08A5B9ECu, {first_local});
-    call(rt, ctx, 0x088547C4u, {second_local, second_source});
-    const u32 second_holder = word(rt, second_local);
-    ctx.gpr[16] = second_holder;
-    if (second_holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 second = call(rt, ctx, 0x08854678u, {second_holder});
-    ctx.gpr[16] = second;
-    call(rt, ctx, 0x08A5B9ECu, {second_local});
-    const u32 combined = call(rt, ctx, 0x088A78B4u, {first, second});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), combined});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08891984 (a0 = self): fills +0x24/+0x28 from two calls over the object at +0xC, submits a whole record (the indexed entry
 // at +0x44, the words at +4..+0x18, t2 = 1) to 0x0888FBD8, runs two more helpers on the same entry and 0x0889605C/0x088963C4
 // on the value read from +0x24, then writes the command word into the indexed slot at +0x50 and sets the byte at +0x6B.
@@ -257,4 +223,3 @@ void func_08851670(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p12::name, gt::ReturnKind::kind)
 
-NEW956(0x08851670u, func_08851670, Word);

@@ -418,64 +418,6 @@ inline void guarded_holder(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 // last call's (the earlier draft answered the local flag instead of 0x0B).
 
 // ---------------------------------------------------------------------------------------------------------
-// func_0887C6AC (a0 = a holder, a1 = a value): vtable 0x08CBFE88 at the holder, func_08B62344(0x368)
-// (the object; its word 0 = a1), 0x18 12-byte slots from +4 zeroed through func_08AC26A4(slot + 8, 0), 0x30
-// more from +0x124, two halfwords at +0x364/+0x366 cleared, holder + 4 = the object, then the guarded
-// static 0x08D753F8 (0x08D75400 set to 0x08CBFED8 on the first call) goes to holder + 8. v0 is the lui
-// 0x08D70000 when the guard was already set or func_08B6441C answered 0 (the earlier draft answered the
-// unrelocated 0x000A0000), the last call's otherwise.
-void func_0887C6AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[19] = self + 4u;
-    ctx.gpr[16] = value;
-    put(rt, self, 0x08CBFE88u);
-    const u32 object = call_set(rt, ctx, 0x08B62344u, {0x368u});
-    put(rt, object, value);
-    ctx.gpr[18] = object;
-    u32 cursor = object + 4u;
-    ctx.gpr[16] = cursor;
-    for (u32 index = 0x18u; index != 0u; --index) {
-        call_set(rt, ctx, 0x08AC26A4u, {cursor + 8u, 0u});
-        cursor += 0xCu;
-        ctx.gpr[16] = cursor;
-        ctx.gpr[17] = index - 1u;
-    }
-    cursor = object + 0x124u;
-    ctx.gpr[16] = cursor;
-    for (u32 index = 0x30u; index != 0u; --index) {
-        call_set(rt, ctx, 0x08AC26A4u, {cursor + 8u, 0u});
-        cursor += 0xCu;
-        ctx.gpr[16] = cursor;
-        ctx.gpr[17] = index - 1u;
-    }
-    rt.memory().store16(object + 0x364u, 0u);
-    rt.memory().store16(object + 0x366u, 0u);
-    put(rt, self + 4u, object);
-    // The guarded static: the guard byte at 0x08D753F8, func_08B6441C / func_08B64494, holder 0x08D75400.
-    const u32 guard = 0x08D753F8u;
-    ctx.gpr[3] = 0x08D70000u;
-    ctx.gpr[16] = guard;
-    ctx.gpr[2] = signed_of(byte_u(rt, guard));
-    bool acquired = false;
-    if (ctx.gpr[2] == 0u) {
-        const u32 answer = call_set(rt, ctx, 0x08B6441Cu, {guard});
-        if (answer != 0u) acquired = true;
-        else ctx.gpr[2] = 0x08D70000u;
-    } else {
-        ctx.gpr[2] = 0x08D70000u;
-    }
-    ctx.gpr[17] = 0x08D75400u;
-    if (acquired) {
-        ctx.gpr[2] = 0x08CBFED8u;
-        put(rt, 0x08D75400u, 0x08CBFED8u);
-        call_set(rt, ctx, 0x08B64494u, {guard});
-    }
-    put(rt, self + 8u, 0x08D75400u);
-}
-
 // ---------------------------------------------------------------------------------------------------------
 // func_08875138 (a0 = a holder): with the block word(a0) set, the shared pointers of the 5-slot array at
 // block + 0x830 (8 bytes each, object at +4) are released from the last down (0x088B- style use count at
@@ -554,7 +496,6 @@ void func_0880D478(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN441(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_441::name, gt::ReturnKind::kind)
 MAIN441(0x0880D478u, func_0880D478, Word);
-MAIN441(0x0887C6ACu, func_0887C6AC, Word);
 
 // ---- from main-session batch 442 (draft 4f9ab7cda59e83ff6ff239f82a66a91fc94d4017) ----
 // Main-session batch 442: functions an earlier draft mismatched in the gate (fix_info), rewritten by hand from
@@ -1779,72 +1720,6 @@ void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x0885FAA4 -----------------------------------------------------------------------------------------------------
-// a0 = this, a1 = an index, a2 = an argument. The record this + index * 0x50 + 0x4120 is taken, 0x088A79AC(sp, 0)
-// fills the frame's first record and the two 0x30-byte records at sp + 0x40 / sp + 0x70 are built (0x08897B8C);
-// 0x08866510(record + 0x44, record + 0x48, sp + 8, sp, sp + 0x40) answers two objects the byte at sp + 0x11 selects.
-// When it is set: 0x0885F938(this, index, sp + 0x40, 0x088DCD28(this + 0x5AC, index), (a2 == -1 ? record + 0x24 : -1),
-// record + 0x1B, record + 0x18); when a2 is -1 the object 0x088F8CC0(this + 0x5B4, index, record + 0x24) gets its
-// +0x10(0) and +0x1C(0) virtuals and its byte +0xB cleared; the record's byte +0x19 becomes 1 and
-// 0x088F8A84(this + 0x5B4, index, record + 0x24) runs. Finally both 0x30-byte records are destroyed (0x088978B4 at
-// sp + 0x70, then at sp + 0x40) and 0x088A7548(sp) finishes.
-// v0 = 1 when the byte was set, else 0.
-//
-// Gate detail of the earlier draft: `RAM at 0x092486F0: original 60, decompiled 18 (7 bytes differ)`. Its cleanup loop
-// was read as a single 0x088978B4(sp + 0x70) call. The decrement sits in the *branch's* delay (0x0885FBF0), so the
-// `bne sp + 0x40` at 0x0885FBEC compares the already decremented register: the first iteration's branch is taken and
-// sp + 0x40 is destroyed too (two destructors for two constructors, as in the siblings in hot_batch_337).
-void func_0885FAA4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xD0u);
-    const u32 first_record = frame.at(0x40u);           // s5
-    const u32 second_record = frame.at(0xA0u - 0x30u);  // the constructor loop's `s0 += 0x30`
-    const u32 record_end = frame.at(0xA0u);             // s7
-    const u32 record = self + (index << 6) + (index << 4) + 0x4120u;  // a1 * 0x50, as the two shifts
-    ctx.gpr[19] = self;            // s3
-    ctx.gpr[18] = index;           // s2
-    ctx.gpr[22] = argument;        // s6
-    ctx.gpr[21] = first_record;    // s5
-    ctx.gpr[23] = record_end;      // s7
-    ctx.gpr[17] = record;          // s1
-    call_set(rt, ctx, 0x088A79ACu, {frame.at(0u), 0u});
-    ctx.gpr[16] = first_record;
-    call_set(rt, ctx, 0x08897B8Cu, {first_record});
-    ctx.gpr[16] = second_record;
-    call_set(rt, ctx, 0x08897B8Cu, {second_record});
-    ctx.gpr[16] = record_end;
-    call_set(rt, ctx, 0x08866510u, {word(rt, record + 0x44u), word(rt, record + 0x48u), frame.at(8u), frame.at(0u),
-                                first_record});
-    u32 result = 0u;  // s4
-    if (signed_byte_at(rt, frame.at(0x11u)) != 0) {
-        const u32 value = call_set(rt, ctx, 0x088DCD28u, {word(rt, self + 0x5ACu), index});
-        const u32 limit = argument == 0xFFFFFFFFu ? word(rt, record + 0x24u) : 0xFFFFFFFFu;
-        call_set(rt, ctx, 0x0885F938u, {self, index, first_record, value, limit, byte_at(rt, record + 0x1Bu),
-                                    byte_at(rt, record + 0x18u)});
-        if (argument == 0xFFFFFFFFu) {
-            const u32 object = call_set(rt, ctx, 0x088F8CC0u, {word(rt, self + 0x5B4u), index, word(rt, record + 0x24u)});
-            ctx.gpr[16] = object;
-            call_virtual(rt, ctx, object, 0x10u, {object, 0u});
-            call_virtual(rt, ctx, object, 0x1Cu, {object, 0u});
-            put_byte(rt, object + 0xBu, 0u);
-        }
-        put_byte(rt, record + 0x19u, 1u);
-        result = 1u;
-        call_set(rt, ctx, 0x088F8A84u, {word(rt, self + 0x5B4u), index, word(rt, record + 0x24u)});
-    }
-    ctx.gpr[16] = second_record;
-    for (u32 part = second_record;; part -= 0x30u) {
-        ctx.gpr[16] = part;
-        call_set(rt, ctx, 0x088978B4u, {part});
-        if (part == first_record) break;
-    }
-    ctx.gpr[16] = first_record - 0x30u;  // the last branch's delay
-    call_set(rt, ctx, 0x088A7548u, {frame.at(0u)});
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08A243FC -----------------------------------------------------------------------------------------------------
 // a0 = a destination value, a1 = a count, a2 = two source objects. Nothing when the count (signed) is below 2.
 // Otherwise the holders sp + 0x10 and sp + 0x14 are built from a2's two objects with 0x08A6C410, 0x08ABB9E8(0) answers
@@ -1941,7 +1816,6 @@ void update_through_vtable(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 argu
 } // namespace gt::game
 
 #define MAIN445(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_445::name, gt::ReturnKind::kind)
-MAIN445(0x0885FAA4u, func_0885FAA4, Word);
 MAIN445(0x08891F04u, func_08891F04, Word);
 // 0x08A9C340 stays unregistered: the routes reach this one-time setup and registering it un-verifies ~390 callees
 // (docs/FINDINGS.md, "Registering a one-shot boot function can silently un-verify what it calls"; hot_batch_310 holds an

@@ -259,60 +259,6 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // 0x08CDBE28 are stored. v0 = data + new length.
 
 // --- a constructor of two shared-pointer pairs and a 0x3C-byte member (0x0889F010) ---------------------------------------
-// func_0889F010(self = a0, first = a1, source_a = a2, source_b = a3, second = t0, third = t1): the vtable word 0x08CC2420,
-// two {pointer, control block} pairs from source_a (+0/+4, +8/+0xC) at self +4/+8 and +0xC/+0x10, two more from source_b
-// (+0/+4, +8/+0xC) at self +0x14/+0x18 and +0x1C/+0x20 (each block's count at +4 incremented with `ll/sc`), then a
-// 0x3C-byte object (func_08B62344, func_08B28D34, words +0x2C/+0x34/+0x38 and byte +0x30 cleared) built by
-// func_0889C2C0(self + 0x28, first, source_a, source_b, t0 & 0xFF, self + 0x24) and kept at self + 0x24;
-// func_08912E08(self + 0x30) runs and, unless t1 & 0xFF is set, the function ends in a tail jump to
-// func_08911D80(self + 0x30, self + 0x24, source_a, first).
-void func_0889F010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 source_a = ctx.gpr[6];
-    const u32 source_b = ctx.gpr[7];
-    const u32 second = ctx.gpr[8] & 0xFFu;
-    const u32 third = ctx.gpr[9] & 0xFFu;
-    u32 item;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x30u);
-        ctx.gpr[30] = third;
-        ctx.gpr[23] = first;
-        ctx.gpr[22] = second;
-        ctx.gpr[19] = source_a;
-        ctx.gpr[18] = source_b;
-        ctx.gpr[17] = self;
-        put(rt, self, 0x08CC2420u);
-        put(rt, self + 4u, word(rt, source_a));
-        put(rt, self + 8u, word(rt, source_a + 4u));
-        if (word(rt, source_a + 4u) != 0u) count_up(rt, ctx, word(rt, source_a + 4u) + 4u);
-        put(rt, self + 0xCu, word(rt, source_a + 8u));
-        put(rt, self + 0x10u, word(rt, source_a + 0xCu));
-        if (word(rt, source_a + 0xCu) != 0u) count_up(rt, ctx, word(rt, source_a + 0xCu) + 4u);
-        put(rt, self + 0x14u, word(rt, source_b));
-        put(rt, self + 0x18u, word(rt, source_b + 4u));
-        if (word(rt, source_b + 4u) != 0u) count_up(rt, ctx, word(rt, source_b + 4u) + 4u);
-        put(rt, self + 0x1Cu, word(rt, source_b + 8u));
-        put(rt, self + 0x20u, word(rt, source_b + 0xCu));
-        if (word(rt, source_b + 0xCu) != 0u) count_up(rt, ctx, word(rt, source_b + 0xCu) + 4u);
-        item = call_set(rt, ctx, 0x08B62344u, {0x3Cu});
-        ctx.gpr[16] = item;
-        call_set(rt, ctx, 0x08B28D34u, {item});
-        ctx.gpr[21] = self + 0x24u;
-        ctx.gpr[20] = self + 0x30u;
-        put(rt, item + 0x2Cu, 0u);
-        put8(rt, item + 0x30u, 0u);
-        put(rt, item + 0x34u, 0u);
-        put(rt, item + 0x38u, 0u);
-        put(rt, self + 0x24u, item);  // the call's delay slot
-        call_set(rt, ctx, 0x0889C2C0u, {self + 0x28u, first, source_a, source_b, ctx.gpr[22], self + 0x24u});
-        call_set(rt, ctx, 0x08912E08u, {self + 0x30u});
-        if (ctx.gpr[30] != 0u) return;
-    }
-    tail_call(ctx, 0x08911D80u, {self + 0x30u, self + 0x24u, source_a, first});
-}
-
 // --- a mode word mapped through two tables (0x08AB7754) ------------------------------------------------------------------
 // No arguments. func_08B2ED74(8, sp) writes two words; func_08ABD974 -> func_08B35FD8(that, 0x08CB42D0) answers a flag and
 // the first word picks a case from the 12-entry table at 0x08C904B4 (index 0 -> 0, 1 -> flag ? 1 : 2, 2..11 -> index + 1,
@@ -326,4 +272,3 @@ void func_0889F010(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN199(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_199_p16::name, gt::ReturnKind::kind)
-MAIN199(0x0889F010u, func_0889F010, Word);

@@ -200,52 +200,6 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
 }
 
-// Its own body: the s-registers hold what the original's hold at every call (callees spill them), a1 is the loaded word
-// even when the assignment is skipped, and v1 is the vtable at the virtual call.
-void func_08856EF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 text = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x1Cu}, {16u, 0x10u}});
-    ctx.gpr[18] = text;
-    ctx.gpr[17] = holder;
-    if (a2 == 0u) {
-        const u32 handle = frame.at(4u);
-        ctx.gpr[17] = handle;
-        call(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        ctx.gpr[16] = owner;
-        if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-        const u32 object = call(rt, ctx, 0x08854678u, {owner});
-        const u32 value = call(rt, ctx, 0x088A62C4u, {object});
-        const u32 appended = frame.at(8u);
-        ctx.gpr[16] = appended;
-        call(rt, ctx, 0x08A85B1Cu, {appended, value});
-        const u32 body = word(rt, appended);
-        ctx.gpr[5] = body;
-        if (text != appended) call(rt, ctx, 0x08A5BAD8u, {text, body});
-        call(rt, ctx, 0x08A5B9ECu, {appended});
-        call(rt, ctx, 0x08A5B9ECu, {handle});
-        return;
-    }
-    const u32 handle = frame.at(0u);
-    call(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    ctx.gpr[16] = owner;
-    if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 object = call(rt, ctx, 0x08854678u, {owner});
-    const u32 subject = word(rt, holder);
-    ctx.gpr[16] = subject;
-    ctx.gpr[18] = object;
-    if (subject == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E14Cu});
-    const u32 vtable = word(rt, subject);
-    ctx.gpr[3] = vtable;
-    const u32 value = call_virtual(rt, ctx, word(rt, vtable + 0x3Cu), {subject}).v0;
-    call(rt, ctx, 0x088A62E4u, {object, value});
-    call(rt, ctx, 0x08A5B9ECu, {handle});
-}
-
 // 0x08B05500 (a0 = the record): two indices (the signed halves at +0x1C and +0x1E) select 0xF0-byte elements of the table
 // the word at +0x24 points to; the second one walks the chain (each element's +0xE8 half indexes the next) calling
 // 0x08B05444 on every element. The function also lays out a 0x40-byte iterator on its stack (never read by anyone: the
@@ -283,4 +237,3 @@ void func_08856EF8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p27::name, gt::ReturnKind::kind)
-NEW190(0x08856EF8u, func_08856EF8, Word);

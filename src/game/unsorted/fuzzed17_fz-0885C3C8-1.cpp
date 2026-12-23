@@ -167,74 +167,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
 // word plus 0 to 0x08860500(value, word, 0, count != 0); without one it passes 0 and 1. Then 0x08A85B1C(&local, flag) runs
 // with 1 when 0x08860500 answered non-zero, the destination is assigned the local (0x08A5BAD8) and both are released.
 
-// 0x0885C3C8 (a0 = a pointer to the object pointer): 0x08B344E0(a0 + 8, a1) runs first, then the object's fields +4, +8,
-// +0xC (= 1), the bytes +0x14..+0x19 (= 0), +0x10 and +0x28/+0x2C (= -1) are set, the objects at +0x7C, +0x80, +0x84 and
-// +0x88 are released (0x088D5AFC, 0x0889406C, 0x08893D08, 0x088D43E4), the helper at +0x78 is released through its first
-// virtual (with its word +0) and freed (0x08B64654), the four records of this->word (0x188 bytes apart) are reset
-// (0x0885D5E0), the words +0x1C and +0x20 are set to -1, and 0x08B3457C(a0 + 8) finishes (a tail call with v0 = word(a0) + 4).
-void func_0885C3C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x10u), ctx.gpr[31]);  // the prologue saves ra and s0-s3 in the frame; the epilogue reloads them
-    put(rt, frame.at(0xCu), ctx.gpr[19]);
-    put(rt, frame.at(8u), ctx.gpr[18]);
-    put(rt, frame.at(4u), ctx.gpr[17]);
-    put(rt, frame.at(0u), ctx.gpr[16]);
-    ctx.gpr[17] = self;       // s1
-    ctx.gpr[19] = self + 8u;  // s3
-    call(rt, ctx, 0x08B344E0u, {self + 8u, ctx.gpr[5]});
-    // The original reloads the object pointer from this before every store (a store can alias it).
-    u32 object;
-    put(rt, word(rt, self) + 4u, 0u);
-    put(rt, word(rt, self) + 8u, 0u);
-    put(rt, word(rt, self) + 0xCu, 1u);
-    put_byte(rt, word(rt, self) + 0x14u, 0u);
-    put_byte(rt, word(rt, self) + 0x16u, 0u);
-    put_byte(rt, word(rt, self) + 0x15u, 0u);
-    put_byte(rt, word(rt, self) + 0x17u, 0u);
-    put_byte(rt, word(rt, self) + 0x18u, 0u);
-    put(rt, word(rt, self) + 0x10u, 0xFFFFFFFFu);
-    put_byte(rt, word(rt, self) + 0x19u, 0u);
-    const u32 pair = word(rt, self);
-    put(rt, pair + 0x2Cu, 0xFFFFFFFFu);
-    put(rt, pair + 0x28u, 0xFFFFFFFFu);
-    call(rt, ctx, 0x088D5AFCu, {word(rt, word(rt, self) + 0x7Cu), word(rt, self)});
-    call(rt, ctx, 0x0889406Cu, {word(rt, word(rt, self) + 0x80u)});
-    call(rt, ctx, 0x08893D08u, {word(rt, word(rt, self) + 0x84u)});
-    call(rt, ctx, 0x088D43E4u, {word(rt, word(rt, self) + 0x88u)});
-    object = word(rt, self);
-    const u32 helper = word(rt, object + 0x78u);
-    ctx.gpr[16] = helper;
-    if (helper != 0u) {
-        const u32 held = word(rt, helper + 4u);
-        if (held != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, held)), {held, word(rt, helper)});
-            put(rt, helper + 4u, 0u);
-            put(rt, helper, 0u);
-        }
-        call(rt, ctx, 0x08B64654u, {helper});
-    }
-    put(rt, word(rt, self) + 0x78u, 0u);
-    ctx.gpr[16] = 0u;
-    ctx.gpr[18] = 0x620u;
-    for (u32 offset = 0u; offset != 0x620u; offset += 0x188u) {
-        ctx.gpr[16] = offset + 0x188u;
-        call(rt, ctx, 0x0885D5E0u, {word(rt, word(rt, self)) + offset});
-    }
-    u32 address = 0u;
-    for (u32 index = 0u; index != 2u; ++index) {
-        address = word(rt, self) + index * 4u;
-        put(rt, address + 0x1Cu, 0xFFFFFFFFu);
-    }
-    ctx.gpr[2] = address;  // the asm's last v0 is word(self) + 4
-    ctx.gpr[31] = word(rt, frame.at(0x10u));
-    ctx.gpr[19] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(8u));
-    ctx.gpr[17] = word(rt, frame.at(4u));
-    ctx.gpr[16] = word(rt, frame.at(0u));
-    tail_call(ctx, 0x08B3457Cu, {self + 8u, 2u, 0xFFFFFFFFu});
-}
-
 // 0x08860FF8 (a0 = this, a1 = an index, a2 = a value, a3 = an argument): 0x088A79AC(sp, 0) fills a record and this->word +
 // index * 0x50 + 0x4120 is the record. Two of the three 0x30-byte locals at sp + 0x40 are built (0x08897B8C), then
 // 0x08866510(record + 0x44, record + 0x48, &local, sp, sp + 0x40) answers the entry byte at sp + 0x12 that this keeps as
@@ -721,4 +653,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_f17::name, gt::ReturnKind::kind)
-NEW22(0x0885C3C8u, func_0885C3C8, Word);

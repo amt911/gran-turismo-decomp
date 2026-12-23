@@ -200,56 +200,6 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
 }
 
-// The same shape as text_pair, written out: s0..s2 hold the original's values at every call and come back from the frame,
-// v1 is the vtable at the virtual call, and a1 is the appended text's word from the compare on (the `beq` delay slot).
-void func_088570F8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    ctx.gpr[18] = ctx.gpr[4];
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = ctx.gpr[7];
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    if (ctx.gpr[6] == 0u) {
-        const u32 handle = frame.at(4u);
-        ctx.gpr[17] = handle;
-        call(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        ctx.gpr[16] = owner;
-        if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-        const u32 object = call(rt, ctx, 0x08854678u, {owner});
-        const u32 value = call(rt, ctx, 0x088A6344u, {object});
-        const u32 appended = frame.at(8u);
-        ctx.gpr[16] = appended;
-        call(rt, ctx, 0x08A85B1Cu, {appended, value});
-        const u32 contents = word(rt, appended);
-        ctx.gpr[5] = contents;
-        if (ctx.gpr[18] != appended) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], contents});
-        call(rt, ctx, 0x08A5B9ECu, {appended});
-        call(rt, ctx, 0x08A5B9ECu, {handle});
-    } else {
-        const u32 handle = frame.at(0u);
-        call(rt, ctx, 0x088547C4u, {handle});
-        const u32 owner = word(rt, handle);
-        ctx.gpr[16] = owner;
-        if (owner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-        const u32 object = call(rt, ctx, 0x08854678u, {owner});
-        const u32 subject = word(rt, ctx.gpr[17]);
-        ctx.gpr[16] = subject;
-        ctx.gpr[18] = object;
-        if (subject == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9E14Cu});
-        const u32 vtable = word(rt, subject);
-        ctx.gpr[3] = vtable;
-        const u32 value = call_virtual(rt, ctx, word(rt, vtable + 0x3Cu), {subject}).v0;
-        call(rt, ctx, 0x088A6364u, {object, value});
-        call(rt, ctx, 0x08A5B9ECu, {handle});
-    }
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x08B05500 (a0 = the record): two indices (the signed halves at +0x1C and +0x1E) select 0xF0-byte elements of the table
 // the word at +0x24 points to; the second one walks the chain (each element's +0xE8 half indexes the next) calling
 // 0x08B05444 on every element. The function also lays out a 0x40-byte iterator on its stack (never read by anyone: the
@@ -287,4 +237,3 @@ void func_088570F8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p27::name, gt::ReturnKind::kind)
-NEW190(0x088570F8u, func_088570F8, Word);

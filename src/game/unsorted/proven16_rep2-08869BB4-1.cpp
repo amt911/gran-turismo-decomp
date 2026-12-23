@@ -181,40 +181,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 
 // 0x088512FC: the conversion 0x088A5AE4 answers a float in $f0, put in $f12 for func_08A87EEC(frame+0).
 
-// 0x08869BB4 (self, key, value, $f12 = amount): under the object's lock func_08B344E0(self), find the entry at +0x1B0
-// with func_0886A020, take its member 4 (func_0886A9A0), and the object func_08B93734 answers gets
-// func_0887051C($f12 = 0, $f13 = amount, $f14 = 0); the lock is released in a tail call.
-void func_08869BB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    const float amount = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x20u);
-    // The prologue's saves, and the callee-saved registers the callees see (and may spill).
-    put(rt, frame.at(8u), ctx.gpr[18]);
-    ctx.gpr[18] = self;
-    put(rt, frame.at(4u), ctx.gpr[17]);
-    ctx.gpr[17] = key;
-    put(rt, frame.at(0u), ctx.gpr[16]);
-    ctx.gpr[16] = value;
-    put(rt, frame.at(0xCu), ctx.gpr[31]);
-    put_float(rt, frame.at(0x10u), ctx.fpr[20]);
-    ctx.fpr[20] = amount;
-    call(rt, ctx, 0x08B344E0u, {self});
-    const u32 found = call(rt, ctx, 0x0886A020u, {self + 0x1B0u, key, value});
-    if (found != 0u) {
-        const u32 member = call(rt, ctx, 0x0886A9A0u, {found, 4u});
-        const u32 object = call(rt, ctx, 0x08B93734u, {member});
-        if (object != 0u) call_floats(rt, ctx, 0x0887051Cu, {object}, {0.0f, amount, 0.0f});
-    }
-    ctx.gpr[31] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(8u));
-    ctx.gpr[17] = word(rt, frame.at(4u));
-    ctx.gpr[16] = word(rt, frame.at(0u));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x10u)));
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
 // 0x088E59A0(self): each of the members at +4 (only when it exists) and +0 has its virtual slot 0x10 called and its
 // +0x530 word cleared; then func_08B08D54 / func_08B08D84 run on the first member's +0xA8, and v0 = (its virtual slot
 // 0x38 answered non-zero).
@@ -232,4 +198,3 @@ void func_08869BB4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p16::name, gt::ReturnKind::kind)
-NEW532(0x08869BB4u, func_08869BB4, Word);

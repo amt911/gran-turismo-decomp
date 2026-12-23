@@ -185,52 +185,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // (0x0885DA7C) are offered the same way and the accepted ones stored with 0x0885D8CC(record, count, index). v0 = -1 for
 // a record without id, 0 when both rounds were full, else the last call's answer.
 
-// 0x08890E8C (a0 = passed to 0x08890CC8, a1 = a source object, a2 = a flag byte): 0x0888F548(a0) answers the block that
-// the flag byte (wsbw), the word at a1 + 0x38, the pair of 0x08B2DEE4 and four 8-byte entries (0x088DF13C's words +0x70 /
-// +0x7C, 0x088DA1C8's halfword) are byte-swapped into; the block's word +0x6C comes from 0x088CEF68(word(a1 + 0x628))
-// when the flag is set (0 otherwise). v0 = that word.
-void func_08890E8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = argument;  // s0
-    ctx.gpr[22] = flag;      // s6
-    ctx.gpr[21] = 4u;        // s5
-    ctx.gpr[20] = source;    // s4
-    ctx.gpr[18] = 0u;        // s2
-    call_set(rt, ctx, 0x08890CC8u, {argument});
-    const u32 block = call_set(rt, ctx, 0x0888F548u, {argument});
-    ctx.gpr[19] = block;  // s3
-    put(rt, block + 0x64u, swap_bytes(flag));
-    ctx.gpr[17] = block + 0x70u;  // s1
-    ctx.gpr[16] = block + 0x88u;  // s0
-    put(rt, block + 0xE0u, swap_bytes(word(rt, source + 0x38u)));  // the store sits in the call's delay slot
-    const GuestResult pair = call_set_both(rt, ctx, 0x08B2DEE4u, {});
-    put(rt, block + 0x18u, swap_bytes(pair.v1));
-    put(rt, block + 0x1Cu, swap_bytes(pair.v0));
-    for (u32 entry = 0u; entry < 4u; ++entry) {
-        const u32 record = call_set(rt, ctx, 0x088DF13Cu, {source, ctx.gpr[18]});
-        put(rt, ctx.gpr[16] - 0x10u, swap_bytes(word(rt, record + 0x70u)));
-        const u32 index = ctx.gpr[18];
-        ++ctx.gpr[18];
-        const u32 second = swap_bytes(word(rt, record + 0x7Cu));
-        ctx.gpr[3] = second;
-        put(rt, ctx.gpr[16], second);  // the store sits in the call's delay slot
-        const GuestResult answer = call_set_both(rt, ctx, 0x088DA1C8u, {source, index, ctx.gpr[6], ctx.gpr[7]});
-        put16(rt, ctx.gpr[17], swap_halves(answer.v0));
-        ctx.gpr[16] += 4u;
-        ctx.gpr[17] += 2u;
-    }
-    const u32 handle = word(rt, source + 0x628u);  // the branch's delay slot: read on both paths
-    ctx.gpr[4] = handle;
-    u32 final = 0u;
-    if (flag != 0u && handle != 0u) final = swap_bytes(call_set_both(rt, ctx, 0x088CEF68u, {handle}).v0);
-    put(rt, block + 0x6Cu, final);
-    ctx.gpr[2] = final;
-}
-
 // 0x088E15BC (a0 = an index, a1 = this): the slot at word(this + 0x780) + 8 * index takes the index and this, and the
 // record at word(this + 0xC0) + 760 * index is started (0x088E7F94(record, word(record + 0x1C), 0, 0)) under the lock at
 // this + 0xC8. 0x08B1A338(sp, this + 0x718, sp + 8) then fills the shared pair at sp + 4, whose two use counts at +4 and
@@ -242,4 +196,3 @@ void func_08890E8C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p16::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08890E8Cu, func_08890E8C, Word);

@@ -540,51 +540,6 @@ void scaled_pair_value(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
 // (0x08B958A8, released by 0x08B60804 / 0x08B93554); a name goes through 0x08B35F60 and 0x08B945C4 with the block's
 // +0x10C. With the flag set, 0x08AF43D0(this + 0xC, block + 0x120) finishes.
 
-// 0x0887A600 (a0 = this): a local at sp+8 is built by 0x08AB85F0 and 0x08AB856C answers two name pointers;
-// 0x088756F0(this, 0x08CA0088, the second pointer unless it is empty) answers an object that 0x0886C798 reads a
-// value from (the value's header released by 0x08B60804 / 0x08B93554) and 0x0887EE68 sets; a failed lookup leaves
-// 0x08D70000 in v0 (the lui half of the 0x08D75298 it names). The local's header is released the same way.
-void func_0887A600(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[16] = frame.at(8u);
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08AB85F0u, {frame.at(8u), ctx.gpr[5]});
-    // The first result is left in s2 by the delay slot of the second call's jal (it is read as a2 below); the
-    // second result is v0 at the branch that follows.
-    const u32 kept = call(rt, ctx, 0x08AB856Cu, {frame.at(8u)}).v0;
-    ctx.gpr[18] = kept;
-    const u32 second = call(rt, ctx, 0x08AB856Cu, {frame.at(8u)}).v0;
-    u32 third = second;
-    if (second != 0u && static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(second))) == 0) third = 0u;
-    const u32 answer = call(rt, ctx, 0x088756F0u, {self, 0x08CA0088u, third}).v0;
-    ctx.gpr[6] = third;
-    ctx.gpr[16] = answer;
-    if (answer == 0u) {
-        ctx.gpr[17] = 0x08D75298u;
-        ctx.gpr[2] = 0x08D70000u;
-    } else {
-        call(rt, ctx, 0x0886C798u, {frame.at(4u), word(rt, self), kept});
-        call(rt, ctx, 0x0887EE68u, {answer, word(rt, frame.at(4u)), 0u});
-        ctx.gpr[6] = 0u;
-        ctx.gpr[17] = 0x08D75298u;
-        ctx.gpr[2] = 0x08D70000u;
-        const u32 first = word(rt, frame.at(4u));
-        ctx.gpr[16] = first - 0xCu;
-        if (first - 0xCu != 0x08D75298u) {
-            const u32 released = call(rt, ctx, 0x08B60804u, {first - 4u, 0xFFFFFFFFu}).v0;
-            if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B93554u, {first - 0xCu, frame.at(1u)});
-        }
-    }
-    const u32 local = word(rt, frame.at(8u));
-    ctx.gpr[16] = local - 0xCu;
-    if (local - 0xCu != 0x08D75298u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {local - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B93554u, {local - 0xCu, frame.at(0u)});
-    }
-}
-
 // 0x08890D80 (a0 = this, a1 = a word, a2, a3, t0 = a byte): the word a1 and the byte t0 are stored byte-reversed
 // (wsbw) into the structure 0x0888F548 answers, at +0xE0 and +0x64 (the record is big-endian); 0x08890CC8 and
 // 0x08B2DEE4 run first (its v1 and v0 go byte-reversed to +0x18 / +0x1C), then 0x08890068 and 0x0889095C(this, 0).
@@ -645,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p12::name, gt::ReturnKind::kind)
-NEW17(0x0887A600u, func_0887A600, Word);

@@ -135,102 +135,6 @@ s32 trunc_w_s(float value) {
 // is not positive, the object's +0x24 vector gives a length scaled by 50 / 0.2777778 that is added to the entry's +0x74 and
 // passed on through 0x0888C228 / 0x0888D088.
 
-// 0x0888E81C (a0 = object, a1 / a2 = two ids): needs bit 0x10 or 0x08 in the 0x0889417C record's flags (else v0 = 0); each non-negative
-// id whose 0x088DA788 entry has the three bytes +0x25/+0x26/+0x27 clear, with the +0x618 byte set and flag 0x08 on, and (for ids past
-// the first, entry of the other id) a vector distance (+0x1BC) above 30/216 whose two lengths do not satisfy a <= b, is collected as a
-// halfword; with at least one collected the object's +0x70 virtual gets (object, object+4+4, ids, count, 0, 0); else v0 = 2.
-void func_0888E81C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x70u);
-    const u32 object = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    // The prologue's spills; the epilogue reloads them from the frame, whatever a callee did to those words.
-    put(rt, frame.at(0x50u), ctx.gpr[30]);
-    put(rt, frame.at(0x4Cu), ctx.gpr[23]);
-    put(rt, frame.at(0x44u), ctx.gpr[21]);
-    put(rt, frame.at(0x40u), ctx.gpr[20]);
-    put(rt, frame.at(0x30u), ctx.gpr[16]);
-    put(rt, frame.at(0x54u), ctx.gpr[31]);
-    put(rt, frame.at(0x48u), ctx.gpr[22]);
-    put(rt, frame.at(0x3Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x38u), ctx.gpr[18]);
-    put(rt, frame.at(0x34u), ctx.gpr[17]);
-    put_float(rt, frame.at(0x60u), ctx.fpr[20]);
-    struct EpilogueReload {
-        Runtime &r;
-        AllegrexContext &c;
-        u32 base;
-        ~EpilogueReload() {
-            c.gpr[31] = word(r, base + 0x54u);
-            c.gpr[30] = word(r, base + 0x50u);
-            c.gpr[23] = word(r, base + 0x4Cu);
-            c.gpr[22] = word(r, base + 0x48u);
-            c.gpr[21] = word(r, base + 0x44u);
-            c.gpr[20] = word(r, base + 0x40u);
-            c.gpr[19] = word(r, base + 0x3Cu);
-            c.gpr[18] = word(r, base + 0x38u);
-            c.gpr[17] = word(r, base + 0x34u);
-            c.gpr[16] = word(r, base + 0x30u);
-            c.fpr[20] = float_at(r, base + 0x60u);
-        }
-    } epilogue_reload{rt, ctx, frame.at(0u)};
-    const u32 record = call(rt, ctx, 0x0889417Cu, {word(rt, object + 0xCu)});
-    const u32 flags = word(rt, record);
-    const u32 byte_pointer = word(rt, word(rt, object + 4u) + 0x618u);
-    if ((flags & 0x10u) == 0u && (flags & 8u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, frame.at(8u), 0xFFFFFFFFu);
-    put(rt, frame.at(4u), 0xFFFFFFFFu);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    // The slot is read back after the call (a callee may have written the frame word), as the asm does.
-    const u32 first_answer = call(rt, ctx, 0x088DB2C8u, {word(rt, object + 4u), first});
-    u32 candidate = word(rt, frame.at(4u));
-    if (first_answer != 0u) candidate = first;
-    put(rt, frame.at(4u), candidate);
-    const u32 second_answer = call(rt, ctx, 0x088DB2C8u, {word(rt, object + 4u), second});
-    candidate = word(rt, frame.at(8u));
-    if (second_answer != 0u) candidate = second;
-    put(rt, frame.at(8u), candidate);
-    s32 collected = 0;
-    for (u32 which = 0u; which != 2u; ++which) {
-        const u32 id = word(rt, frame.at(4u + 4u * which));
-        if (static_cast<s32>(id) < 0) continue;
-        const u32 entry = call(rt, ctx, 0x088DA788u, {word(rt, object + 4u), id});
-        if (rt.memory().load8(entry + 0x25u) != 0u) continue;
-        if (rt.memory().load8(entry + 0x27u) != 0u) continue;
-        if (rt.memory().load8(entry + 0x26u) != 0u) continue;
-        if (rt.memory().load8(byte_pointer) == 0u) continue;
-        if ((word(rt, record) & 8u) == 0u) {
-            ++collected;
-            continue;
-        }
-        const u32 own = entry + 0x1BCu;
-        put(rt, frame.at(0x20u), own);
-        const u32 other = call(rt, ctx, 0x088DA788u, {word(rt, object + 4u), which != 0u ? first : second});
-        const u32 vector = frame.at(0xCu);
-        put(rt, vector, word(rt, other + 0x1BCu));
-        const u32 other_vector = other + 0x1BCu;
-        put(rt, frame.at(0x24u), other_vector);
-        put(rt, vector + 4u, word(rt, other_vector + 4u));
-        put(rt, vector + 8u, word(rt, other_vector + 8u));
-        put(rt, vector + 0xCu, word(rt, other_vector + 0xCu));
-        call(rt, ctx, 0x08B4A8D4u, {vector, vector, word(rt, frame.at(0x20u))});
-        const float distance = std::sqrt(call_keepf(rt, ctx, 0x08B4A744u, {vector}, {}).f0) * 216.0f;
-        if (distance <= 30.0f) continue;
-        const float own_length = std::sqrt(call_keepf(rt, ctx, 0x08B4A744u, {word(rt, frame.at(0x20u))}, {}).f0);
-        const float other_length = std::sqrt(call_keepf(rt, ctx, 0x08B4A744u, {word(rt, frame.at(0x24u))}, {}).f0);
-        if (own_length <= other_length) continue;
-        rt.memory().store16(frame.at(0u) + 2u * static_cast<u32>(collected), static_cast<std::uint16_t>(id));
-        ++collected;
-    }
-    ctx.gpr[2] = 2u;
-    if (collected <= 0) return;
-    rt.memory().store8(word(rt, word(rt, object + 4u) + 0x618u), 0u);
-    ctx.gpr[2] = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x70u), {object, word(rt, object + 4u) + 4u, frame.at(0u), static_cast<u32>(collected), 0u, 0u});
-}
-
 // 0x0887EEF0 (a0 = object, a1 = a word, a2 = a record): finds the target (0x0886A9A0(object, 5)), offers the record to the two sub-objects at
 // +0x74 (+0x28 through 0x08870A38, +0x3C through 0x08884788; a nonzero answer is the result), then dispatches on the record's four-character
 // tag (0x08AC2690): ANIM, COSA, CRST, CWHL, INTM; an unknown tag returns the last tag constant compared against.
@@ -240,4 +144,3 @@ void func_0888E81C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW118(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_118_s2::name, gt::ReturnKind::kind)
-NEW118(0x0888E81Cu, func_0888E81C, Word);

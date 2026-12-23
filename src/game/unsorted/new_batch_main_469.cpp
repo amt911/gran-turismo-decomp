@@ -79,60 +79,6 @@ constexpr u32 kDestroyBase = 0x08CE1450u;
 constexpr u32 kDestroyStride = 0x28u;
 } // namespace registrations_088046AC
 
-void func_088046AC(Runtime &rt, AllegrexContext &ctx) {
-    using namespace registrations_088046AC;
-    GuestFrame frame(ctx, 0x10u);
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    const u32 saved_ra = ctx.gpr[31];
-    const auto leave = [&](u32 result) {
-        ctx.gpr[16] = saved_s0;
-        ctx.gpr[17] = saved_s1;
-        ctx.gpr[18] = saved_s2;
-        ctx.gpr[31] = saved_ra;
-        ctx.gpr[2] = result;
-    };
-    const u32 selector = ctx.gpr[4];
-    if (selector != 1u && selector != 0u) {
-        leave(0xFFFFu); // the `ori v0, zero, 0xFFFF` in the bnez's delay slot
-        return;
-    }
-    if (ctx.gpr[5] != 0xFFFFu) {
-        leave(0xFFFFu);
-        return;
-    }
-    if (selector == 1u) {
-        for (u32 row = 0u; row + 1u < kRowCount; ++row) {
-            const Row &entry = kRows[row];
-            const u32 object = entry.object + kRegistered;
-            if (entry.add_two) (void)call(rt, ctx, 0x08B1D4DCu, {object, entry.name});
-            else (void)call(rt, ctx, 0x08B1D5B0u, {object, entry.name});
-            (void)call(rt, ctx, 0x08B1DDECu, {entry.object, kBinding, entry.second_name, object});
-        }
-        // The last row: its registration is a `jal`, then the epilogue restores the registers and the work
-        // goes on in the tail call (its `addiu sp` sits in the `j`'s delay slot, the frame is popped below).
-        const Row &last = kRows[kRowCount - 1u];
-        const u32 object = last.object + kRegistered;
-        (void)call(rt, ctx, 0x08B1D5B0u, {object, last.name});
-        ctx.gpr[16] = saved_s0;
-        ctx.gpr[17] = saved_s1;
-        ctx.gpr[18] = saved_s2;
-        ctx.gpr[31] = saved_ra;
-        tail_call(ctx, 0x08B1DDECu, {last.object, kBinding, last.second_name, object});
-    } else {
-        ctx.gpr[2] = 0xFFFFu;  // the destructors write no v0
-        for (u32 index = 0u; index + 1u < kRowCount; ++index)
-            (void)call(rt, ctx, 0x08B1DE1Cu, {kDestroyBase + index * kDestroyStride});
-        const u32 last_object = kDestroyBase + (kRowCount - 1u) * kDestroyStride;
-        ctx.gpr[16] = saved_s0;
-        ctx.gpr[17] = saved_s1;
-        ctx.gpr[18] = saved_s2;
-        ctx.gpr[31] = saved_ra;
-        tail_call(ctx, 0x08B1DE1Cu, {last_object});
-    }
-}
-
 enum Stage : u32 {
     kStageKnotZeroF,
     kStagePermit,
@@ -175,4 +121,3 @@ enum Stage : u32 {
 } // namespace gt::game
 
 #define MAIN469(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_469::name, gt::ReturnKind::kind)
-MAIN469(0x088046ACu, func_088046AC, Word);

@@ -490,55 +490,6 @@ void member_pair_value(Runtime &rt, AllegrexContext &ctx, const member_pair &tar
 
 
 
-// 0x08850264 (a0 = a tag): 0x0884FE7C's sibling: a local pair (0x088547C4 / 0x08854678, released) leads through
-// 0x088A5D0C to an object whose 0x38 bytes from +0x258 are copied into a 0x38-byte block from 0x08B2B5E0, which is
-// registered in a global list with 0x08A52AB8(sp, [0x08CE2CF8], block, -1, 0x0884F734, 0) and counted at 0x08CE2CEC.
-// v0 = the new count, v1 = the counter's `lui` half.
-void func_08850264(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = frame.at(4u);
-    ctx.gpr[18] = self;
-    call(rt, ctx, 0x088547C4u, {frame.at(4u), ctx.gpr[5]});
-    const u32 first = word(rt, frame.at(4u));
-    ctx.gpr[16] = first;
-    if (first == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    ctx.gpr[16] = call(rt, ctx, 0x08854678u, {first}).v0;
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 object = call(rt, ctx, 0x088A5D0Cu, {ctx.gpr[16]}).v0;
-    ctx.gpr[16] = object;
-    const u32 block = call(rt, ctx, 0x08B2B5E0u, {0x38u}).v0;
-    u32 from = object + 0x258u;
-    const u32 end = object + 0x288u;
-    u32 to = block;
-    do {
-        const u32 word0 = word(rt, from);
-        const u32 word1 = word(rt, from + 4u);
-        const u32 word2 = word(rt, from + 8u);
-        const u32 word3 = word(rt, from + 12u);
-        put(rt, to, word0);
-        from += 0x10u;
-        to += 0x10u;
-        put(rt, to - 12u, word1);
-        put(rt, to - 8u, word2);
-        put(rt, to - 4u, word3);
-    } while (from != end);
-    const u32 tail1 = word(rt, from + 4u);
-    const u32 tail0 = word(rt, from);
-    put(rt, to + 4u, tail1);
-    put(rt, to, tail0);
-    ctx.gpr[16] = from;
-    call(rt, ctx, 0x08A52AB8u, {frame.at(0u), word(rt, 0x08CE2CF8u), block, 0xFFFFFFFFu, 0x0884F734u, 0u});
-    // The delay slot loads the entry into a1 on both paths: 0x08A5B9EC sees it when the assignment is skipped.
-    ctx.gpr[5] = word(rt, frame.at(0u));
-    if (ctx.gpr[18] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[18], ctx.gpr[5]});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[3] = 0x08CE0000u;
-    ctx.gpr[2] = word(rt, 0x08CE2CECu) + 1u;
-    put(rt, 0x08CE2CECu, ctx.gpr[2]);
-}
-
 // --- 0x088566E8 and 0x088569CC ---
 // (a0 = this) A local pair (0x088547C4 / 0x08854678, released) goes through `lookup`, which fills two floats at
 // sp+0xC and sp+0x10; two entries are waited for (0x08A98C1C), the first scaled value goes through 0x08A87EEC, the
@@ -649,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p17::name, gt::ReturnKind::kind)
-NEW17(0x08850264u, func_08850264, Word);

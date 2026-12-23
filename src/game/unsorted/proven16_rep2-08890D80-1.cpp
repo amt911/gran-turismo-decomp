@@ -545,52 +545,6 @@ void scaled_pair_value(Runtime &rt, AllegrexContext &ctx, u32 lookup) {
 // value from (the value's header released by 0x08B60804 / 0x08B93554) and 0x0887EE68 sets; a failed lookup leaves
 // 0x08D75298 in v0. The local's header is released the same way.
 
-// 0x08890D80 (a0 = this, a1 = a word, a2, a3, t0 = a byte): the word a1 and the byte t0 are stored byte-reversed
-// (wsbw) into the structure 0x0888F548 answers, at +0xE0 and +0x64 (the record is big-endian); 0x08890CC8 and
-// 0x08B2DEE4 run first (its v1 and v0 go byte-reversed to +0x18 / +0x1C), then 0x08890068 and 0x0889095C(this, 0).
-// 0x088DF13C(a2, a3) answers a record: its byte-reversed pointer at +0xC45 puts its word +0x7C at +0x7C, its 16 words
-// +0x80 are copied, and the word +0x7C is written byte-reversed to +0x78, +0x88 and as 0xFFFF to +0x70.
-void func_08890D80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[20] = ctx.gpr[7];
-    ctx.gpr[19] = ctx.gpr[6];
-    ctx.gpr[17] = __builtin_bswap32(ctx.gpr[5]);
-    ctx.gpr[16] = ctx.gpr[8] & 0xFFu;
-    call(rt, ctx, 0x08890CC8u, {self, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]});
-    const u32 structure = call(rt, ctx, 0x0888F548u, {self}).v0;
-    ctx.gpr[21] = structure;
-    ctx.gpr[16] = __builtin_bswap32(ctx.gpr[16]);  // s0 stays reversed: the callees below spill it
-    put(rt, structure + 0x64u, ctx.gpr[16]);
-    put(rt, structure + 0xE0u, ctx.gpr[17]);  // delay slot of the jal below: stored before the call
-    const GuestResult rest = call_with_floats(rt, ctx, 0x08B2DEE4u, {self}, {});
-    put(rt, structure + 0x18u, __builtin_bswap32(rest.v1));
-    put(rt, structure + 0x1Cu, __builtin_bswap32(rest.v0));  // delay slot of the jal below: stored before the call
-    call(rt, ctx, 0x08890068u, {self});
-    const u32 previous = call(rt, ctx, 0x0889095Cu, {self, 0u}).v0;
-    const u32 target = word(rt, previous + 0xCu);
-    const u32 record = call(rt, ctx, 0x088DF13Cu, {ctx.gpr[19], ctx.gpr[20]}).v0;
-    const u32 word_at = word(rt, record + 0x7Cu);
-    const u32 destination = __builtin_bswap32(target);
-    put(rt, destination + 0x7Cu, word_at);
-    for (u32 i = 0u; i != 0x10u; ++i) put(rt, destination + 0x80u + i * 4u, word(rt, record + 0x80u + i * 4u));
-    // v0 is the +0x7C word read before the +0x78 store, v1 the one read after it (the record may overlap).
-    const u32 first = __builtin_bswap32(word(rt, record + 0x7Cu));
-    put(rt, structure + 0x78u, first);
-    const u32 second = word(rt, record + 0x7Cu);
-    put_half(rt, structure + 0x70u, 0xFFFFFFFFu);
-    const u32 swapped = __builtin_bswap32(second);
-    put(rt, structure + 0x88u, swapped);
-    ctx.gpr[2] = first;
-    ctx.gpr[3] = swapped;
-    ctx.gpr[4] = 0xFFFFFFFFu;
-    ctx.gpr[5] = 0x10u;
-    ctx.gpr[6] = 0x10u;
-    ctx.gpr[7] = record;
-}
-
 // 0x0897AEE4 (a0, a1, a2 = a count, a3 = a pointer to a member): with a count above zero, the member's virtual +0xC
 // fills a local at sp+0x10; 0x089C9C34 builds a local at sp+8 and 0x089C4C20 looks the count word up in it, its
 // answer put through 0x08A44D9C(sp+4, answer, word at sp+0xC, 1) and released. The sp+0x10 header is released
@@ -645,4 +599,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p16::name, gt::ReturnKind::kind)
-NEW17(0x08890D80u, func_08890D80, Word);

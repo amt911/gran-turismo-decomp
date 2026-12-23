@@ -509,10 +509,6 @@ void func_088AB1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Sets up the object at a0: 0x08B34888 runs on its sub-object at +0x20; then 0x08B9355C runs on the field at +8 with a1 = its word
 // +8 (the field's own word is then set: +0x10 and +0xC to object + 0xC, +0x14 and +8 to 0). Tail-calls 0x08B34B24 with a0 = the sub-object.
 void func_088B0754(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4] + 0x20u; G[17] = G[4] + 8u; G[16] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x08B34888u); G[16] += 0xCu; G[5] = word(rt, G[17] + 8u); G[4] = G[17]; call_here(rt, ctx, 0x08B9355Cu); put(rt, G[17] + 0x10u, G[16]); G[4] = G[18]; put(rt, G[17] + 0x14u, 0u); put(rt, G[17] + 0xCu, G[16]); put(rt, G[17] + 8u, 0u); } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B34B24u); }
-// Stores a1 in the frame, runs 0x08BB0EA4 on (frame, object + 0x329), then 0x08BB0ED0 on (frame, frame + 8) and keeps the two words
-// it wrote (+8 and +0xC) at object + 0x308 and + 0x30C. Then 0x088B4178 runs on (object + 0x310, frame) and 0x08BB0EFC on
-// (frame, object + 0x32A).
-void func_088B1A24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; G[4] = frame.at(0u); put(rt, frame.at(0u), G[5]); G[5] = G[16] + 0x329u; call_here(rt, ctx, 0x08BB0EA4u); G[4] = frame.at(0u); G[5] = frame.at(8u); call_here(rt, ctx, 0x08BB0ED0u); G[2] = word(rt, frame.at(8u)); G[3] = word(rt, frame.at(0xCu)); G[5] = frame.at(0u); G[4] = G[16] + 0x310u; put(rt, G[16] + 0x308u, G[2]); put(rt, G[16] + 0x30Cu, G[3]); call_here(rt, ctx, 0x088B4178u); G[4] = frame.at(0u); G[5] = G[16] + 0x32Au; call_here(rt, ctx, 0x08BB0EFCu); } G[16] = s0; }
 // 0x088B6600: the row of a0's 72-byte table at +0xA4 that the byte at a1 selects (row = a0 + 0xA4 + byte * 72). Byte 0xFF
 // returns a0 + 0x88 when the halfword at a1 is non-zero after xor 0x1FF, else a0 + 0x90. Any other byte returns the row's slot
 // (next byte + 1 when it is below the row count at +0x40 minus 1, else 0) times 8 past the row.
@@ -2606,7 +2602,6 @@ HOT190(0x088963F0u, func_088963F0, Word);
 HOT190(0x088996D8u, func_088996D8, Word);
 HOT190(0x088AB1F0u, func_088AB1F0, Word);
 // HOT190(0x088B0754u, func_088B0754, Word);  // no comparable synthetic case yet
-HOT190(0x088B1A24u, func_088B1A24, Word);
 HOT190(0x088B6600u, func_088B6600, Word);
 HOT190(0x088CF9C4u, func_088CF9C4, Word);
 HOT190(0x088DB2E4u, func_088DB2E4, Word);

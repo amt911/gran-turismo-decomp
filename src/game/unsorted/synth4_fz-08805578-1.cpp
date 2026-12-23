@@ -466,56 +466,6 @@ void release_shared_object(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // (0x0893A814 with 0), each record is zeroed (0x08B36018 with 0x84) and three floats are set from the bytes of the table at
 // 0x08CDD700 (0x0893A854, 0x0893A8D8, 0x0893A9CC): byte / 164000.0f, then the next two bytes the same way.
 
-// 0x08805578: 0x08A9DD14(&temporary) takes the item at the global 0x08CE28A0 into a temporary that is stored there and
-// released. 0x08B36278 answers a count and 0x08B36284 a word array: for each of them a name is built from the array word
-// (0x08B85EB8 into a stack temporary) and given to the global's item (0x08A9C650), then released. 0x08A5BCF4 ends it.
-void func_08805578(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kItem = 0x08CE28A0u;
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 30u});
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[30] = 0x08CDC500u;
-    call_set(rt, ctx, 0x08A9DD14u, {frame.at(0x8u)});
-    call_set(rt, ctx, 0x08A5BAD8u, {kItem, word(rt, frame.at(0x8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-    const u32 count = call_set_value(rt, ctx, 0x08B36278u, {});
-    ctx.gpr[19] = count;
-    const u32 list = call_set_value(rt, ctx, 0x08B36284u, {});
-    if (!signed_less(0u, count)) {
-        call_set(rt, ctx, 0x08A5BCF4u, {});
-        return;
-    }
-    ctx.gpr[23] = kEmpty;
-    ctx.gpr[17] = list;
-    ctx.gpr[20] = frame.at(0x4u);
-    ctx.gpr[22] = frame.at(0x1u);
-    ctx.gpr[21] = 0x08C94000u;
-    u32 cursor = list;
-    for (u32 index = 0u;;) {
-        const u32 object = word(rt, kItem);
-        ctx.gpr[16] = object;
-        ++index;
-        ctx.gpr[18] = index;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C97C9Cu});
-        ctx.gpr[17] = cursor;
-        call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), word(rt, cursor), frame.at(0x1u)});
-        call_set(rt, ctx, 0x08A9C650u, {object, frame.at(0x4u)});
-        cursor += 4u;
-        {
-            // the release helper, with the answer of 0x08B60804 compared as signed (bgtz)
-            const u32 text = word(rt, frame.at(0x4u));
-            const u32 held = text - 0xCu;
-            ctx.gpr[2] = kEmpty;
-            if (held != kEmpty &&
-                static_cast<std::int32_t>(call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-                call_set(rt, ctx, 0x08B8542Cu, {held, frame.at(0u)});
-            }
-        }
-        if (count == index) break;
-    }
-    call_set(rt, ctx, 0x08A5BCF4u, {});
-}
-
 // 0x08818680 (a0 = a holder, a1 = a mode, a2 = a triple of holders): a mode below 3 makes a default-named empty holder
 // (0x08A76AAC with 0x08CF6ED8) that this receives. Otherwise the +0x3C virtual of each of the three objects answers, and
 // 0x08B1B2F4(second, third, first) then 0x08A5FA8C(&temporary, answer) build the result, which this receives and the
@@ -632,4 +582,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_s4::name, gt::ReturnKind::kind)
-NEW19(0x08805578u, func_08805578, Word);

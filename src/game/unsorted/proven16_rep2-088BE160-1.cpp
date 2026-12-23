@@ -143,66 +143,8 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 // 0x0885017C (a0 = output): resolves an object, copies its +0x248..+0x254 block into a 0x10-byte allocation, hands
 // it to 0x08A52AB8, then bumps the global counter at 0x08CE2CEC and returns its new value.
 
-// 0x088BE160 (a0 = object): advances the small state machine held at *(a0+0x24) from the byte fields +0x10..+0x13
-// and re-evaluates the float at +0x1C from the tables (virtual/thunk 0x08BDEE0) or from *(a0+4)+0x1360.
-void func_088BE160(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    // The prologue's spills are memory the callees see; s0-s2 are reloaded from these slots on exit.
-    put(rt, sp + 0x1Cu, ctx.gpr[31]);
-    put(rt, sp + 0x18u, ctx.gpr[18]);
-    put(rt, sp + 0x14u, ctx.gpr[17]);
-    put(rt, sp + 0x10u, ctx.gpr[16]);
-    ctx.gpr[18] = self;
-    const u32 state = word(rt, self + 0x24u);
-    ctx.gpr[16] = state;
-    const u32 source = word(rt, self + 0x1Cu);
-    call(rt, ctx, 0x088C50B8u, {sp, source, rt.memory().load8(state + 0x10u)});
-    const u32 length = word(rt, sp);
-    ctx.gpr[17] = length;
-    call(rt, ctx, 0x088BB57Cu, {state});
-    const s32 base = static_cast<s32>(rt.memory().load8(state + 0x11u)) - 1;
-    u32 argument = static_cast<u32>(base);
-    if (base < 0) argument = static_cast<u32>(base) + length;
-    const u32 entry = call(rt, ctx, 0x088C50C4u, {sp, argument});
-    if (!(signed_byte(rt, entry + 2u) < -0x7E)) {
-        const std::uint8_t previous = rt.memory().load8(state + 0x13u);
-        ctx.fpr[0] = float_at(rt, state + 0x1Cu);
-        rt.memory().store8(state + 0x12u, previous);
-        put_float(rt, state + 0x18u, ctx.fpr[0]);
-    }
-    const u32 selector = rt.memory().load8(state + 0x11u);
-    const u32 differs = length ^ selector;
-    const u32 query = differs == 0u ? 0u : selector;
-    const u32 key = call(rt, ctx, 0x088C5324u, {sp, query});
-    ctx.gpr[17] = key;
-    const u32 code = call(rt, ctx, 0x088C50C4u, {sp, key});
-    const u32 kind = rt.memory().load8(code);
-    rt.memory().store8(state + 0x13u, static_cast<std::uint8_t>(kind));
-    ctx.gpr[2] = kind < 3u ? 1u : 0u;
-    ctx.gpr[3] = kind;
-    if (kind == 0u) {
-        const u32 owner = word(rt, self + 4u);
-        ctx.gpr[2] = owner;
-        ctx.fpr[0] = float_at(rt, owner + 0x1360u);
-        put_float(rt, state + 0x1Cu, ctx.fpr[0]);
-    } else if (kind < 3u) {
-        const GuestResult result = call_guest(rt, ctx, 0x088BDEE0u, {self, key}, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-        put_float(rt, state + 0x1Cu, result.f0);
-    }
-    ctx.gpr[31] = word(rt, sp + 0x1Cu);
-    ctx.gpr[18] = word(rt, sp + 0x18u);
-    ctx.gpr[17] = word(rt, sp + 0x14u);
-    ctx.gpr[16] = word(rt, sp + 0x10u);
-}
-
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p16::name, gt::ReturnKind::kind)
-NEW541(0x088BE160u, func_088BE160, Void);
 } // namespace new_batch_main_541_p16
 } // namespace gt::game

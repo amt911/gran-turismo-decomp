@@ -171,49 +171,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // member. Set: the source object's virtual +0x3C feeds 0x0889367C(member, answer). Get: 0x08893674(0x0885EE4C(member))
 // becomes a string (0x08A85B1C) assigned to a0.
 
-// 0x088330DC (a0 = the output object): the object 0x08893768(0x0885EE58(...)) answers a signed halfword at +6: that many
-// entries (its own halfwords at +0x560, stride 2) become strings through 0x08A85B1C and are assigned, one by one, to the
-// array (0x08A98C1C(sp + 8, count), elements at word(sp + 8) + 0x14) that is finally assigned to a0.
-void func_088330DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[22] = output;        // s6
-    ctx.gpr[17] = frame.at(4u);  // s1
-    call_set(rt, ctx, 0x088297A8u, {frame.at(4u), ctx.gpr[5]});
-    const u32 object = word(rt, frame.at(4u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 converted = call_set(rt, ctx, 0x088294D0u, {object});
-    ctx.gpr[16] = converted;
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 member = call_set(rt, ctx, 0x0885EE58u, {converted});
-    const u32 table = call_set(rt, ctx, 0x08893768u, {member});
-    ctx.gpr[16] = table;  // s0
-    const s32 count = signed_half_at(rt, table + 6u);  // s3
-    ctx.gpr[19] = static_cast<u32>(count);
-    ctx.gpr[21] = frame.at(8u);  // s5
-    call_set(rt, ctx, 0x08A98C1Cu, {frame.at(8u), static_cast<u32>(count)});
-    if (count > 0) {
-        ctx.gpr[20] = frame.at(0u);  // s4
-        ctx.gpr[17] = table;         // s1 walks the halfwords
-        u32 index = 0u;              // s2
-        do {
-            const u32 array = word(rt, frame.at(8u));
-            const u32 entry = word(rt, array + 0x14u) + (index << 2);
-            const u32 value = static_cast<u32>(signed_half_at(rt, ctx.gpr[17] + 0x560u));
-            ctx.gpr[16] = entry;
-            ++index;
-            call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-            ctx.gpr[17] += 2u;
-            if (entry != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {entry, word(rt, frame.at(0u))});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        } while (index != static_cast<u32>(count));
-    }
-    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-}
-
 // 0x08857798 (a0 = the output object): 0x08854678(0x088547C4(sp + 8)) answers the object, whose two-element array
 // (0x08A98C1C(sp + 0xC, 2), elements at word(sp + 0xC) + 0x14) takes 0x088A60A8(object) then 0x088A60C8(object) as
 // strings (0x08A85B1C, 0x08A5BAD8). The array is assigned to a0 and both temporaries are released.
@@ -240,4 +197,3 @@ void func_088330DC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_f1::name, gt::ReturnKind::kind)
-NEWMAIN550(0x088330DCu, func_088330DC, Word);

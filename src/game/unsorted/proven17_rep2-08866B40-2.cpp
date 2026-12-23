@@ -187,87 +187,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
 // unaligned carries), then the two bytes a1 + 0x80 to block + 0x80; 0x088EF51C(block + 0x82) and 0x088D4800() finish.
 // v0 = the source plus 0x88... 0x088D4800 answers 0x90, so v0 = a1 + 0x90, the end of what was copied.
 
-// 0x08866B40 (a0 = this, a1 = a pointer to two words): 0x0890B3D8 and 0x0890B56C get the object at this + 0x98, which then
-// gets 0x0890B3E0(object, word a1+4, 0, 1.0f); 0x08AF2640(this + 0x4524) and 0x08916C58(this + 0x45DC, word a1) run (its
-// answer, 0 if none, is stored as (answer == 0 ? 0 : answer + 4) in the object's word +0x30); a 0x30-byte record built from
-// the object's words +0x20, +8, +0x10, +0x18, +0x28, +0xE0, that count and this + 0x4524 is handed to
-// 0x0888A0F4(this + 0x4584, &record, this + 0x45D4, word a1), and when the answer is non-zero also to
-// 0x08917060(answer, &record, ...); a three-word record (this + 0x3F98, 0, this + 0x98) reaches the two virtuals at +0x30
-// and +0x14 of this + 0x94.
-void func_08866B40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 words = ctx.gpr[5];
-    const u32 first = word(rt, words);
-    const u32 second = word(rt, words + 4u);
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x70u);
-    ctx.gpr[20] = self;            // s4
-    ctx.gpr[21] = self + 0x4524u;  // s5
-    ctx.gpr[19] = self + 0x45D4u;  // s3
-    ctx.gpr[18] = frame.at(0x14u); // s2, the record
-    ctx.gpr[17] = first;           // s1
-    ctx.gpr[16] = second;          // s0
-    call(rt, ctx, 0x0890B3D8u, {word(rt, self + 0x98u)});
-    call(rt, ctx, 0x0890B56Cu, {word(rt, self + 0x98u)});
-    call(rt, ctx, 0x0890B3E0u, {word(rt, self + 0x98u), second, 0u}, {1.0f});
-    call(rt, ctx, 0x08AF2640u, {self + 0x4524u});
-    const u32 answer = call(rt, ctx, 0x08916C58u, {self + 0x45DCu, first});
-    ctx.gpr[16] = answer;
-    const u32 count = answer == 0u ? 0u : answer + 4u;  // addiu/movz
-    put(rt, word(rt, self + 0x98u) + 0x30u, count);
-    const u32 object = word(rt, self + 0x98u);  // loaded again after the store
-    const u32 record = frame.at(0x14u);
-    const u32 word28 = word(rt, object + 0x28u);
-    const u32 wordE0 = word(rt, object + 0xE0u);
-    const u32 word20 = word(rt, object + 0x20u);
-    const u32 word08 = word(rt, object + 8u);
-    const u32 word10 = word(rt, object + 0x10u);
-    const u32 word18 = word(rt, object + 0x18u);
-    put(rt, frame.at(0x18u), word20);
-    put(rt, frame.at(0x1Cu), word08);
-    put(rt, frame.at(0x20u), word10);
-    put(rt, frame.at(0x24u), word18);
-    put(rt, frame.at(0x28u), word28);
-    put(rt, frame.at(0x2Cu), count);
-    put(rt, frame.at(0x38u), wordE0);
-    put(rt, frame.at(0x14u), self + 0x4524u);
-    put(rt, frame.at(0x30u), 0u);
-    put(rt, frame.at(0x34u), 0u);
-    put_byte(rt, frame.at(0x3Cu), 0u);
-    put(rt, frame.at(0x40u), 0u);
-    call(rt, ctx, 0x0888A0F4u, {self + 0x4584u, record, self + 0x45D4u, first});
-    // a3 is loaded again before the branch, so with no answer the first virtual below still gets it.
-    ctx.gpr[7] = first;
-    if (answer != 0u) call(rt, ctx, 0x08917060u, {answer, record, self + 0x45D4u, first});
-    const u32 state = word(rt, self + 0x98u);
-    put(rt, state + 0x34u, self + 0x4524u);
-    const u32 head = word(rt, self + 0x3F98u);
-    const u32 current = word(rt, self + 0x98u);
-    const u32 listener = word(rt, self + 0x94u);
-    put(rt, frame.at(0u), head);
-    put(rt, frame.at(8u), current);
-    put(rt, frame.at(4u), 0u);
-    const u32 table = word(rt, listener);
-    const u32 notify = word(rt, table + 0x30u);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = notify;
-    const GuestResult notified = call_guest(rt, ctx, notify, {listener, frame.at(0u), listener}, {});
-    ctx.gpr[2] = notified.v0;
-    ctx.gpr[3] = notified.v1;
-    ctx.gpr[5] = notified.a1;
-    ctx.fpr[0] = notified.f0;
-    const u32 other = word(rt, self + 0x94u);
-    const u32 other_table = word(rt, other);
-    const u32 finish = word(rt, other_table + 0x14u);
-    ctx.gpr[2] = finish;
-    ctx.gpr[3] = other_table;
-    const GuestResult finished = call_guest(rt, ctx, finish, {other}, {});
-    ctx.gpr[2] = finished.v0;
-    ctx.gpr[3] = finished.v1;
-    ctx.gpr[5] = finished.a1;
-    ctx.fpr[0] = finished.f0;
-}
-
 // 0x089CA118 (a0 = a destination object, a1 = a key, a2 = a mode, a3 = a holder): 0x089B395C(&local, 0x08CF6ED8) runs
 // first; a mode of 2 or less takes the 0x30 virtual of the holder's word +4 as the count (mode 1 leaves it at 1, 0 does
 // nothing); 0x089C5850(&other, key) answers a source that (with the holder's word 0) is assigned through its +0xC virtual
@@ -732,4 +651,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p17::name, gt::ReturnKind::kind)
-NEW22(0x08866B40u, func_08866B40, Word);

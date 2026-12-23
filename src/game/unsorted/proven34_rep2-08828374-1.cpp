@@ -265,54 +265,6 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 // 0x08A40C24(self, item + 0x14) is called; v0 = self either way.
 
 // --- 0x08828374 (a0 = this, a1/a2 = a range, a3 = an object) --------------------------------------------------
-// 0x088248E4 fills a stack temporary from (a1, a2); its item (word + 0x14) is kept and the temporary released. With a
-// non-positive count 0x0885BBD8(item) answers a word pair that 0x08A5DEE8 copies into a second temporary, which is handed
-// to this (0x08A5BAD8) and released. With a positive count an inner temporary is taken (0x08847008), released
-// (0x08846E50, 0x08A5B9EC), and the object's virtual at +0x50 decides: 0x0885BBC8(item, the virtual's a1, its answer,
-// its v1) is called. v0 = that call's answer.
-void func_08828374(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 object = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 temporary = frame.at(8u);  // s2
-    const u32 inner = frame.at(4u);      // s1
-    ctx.gpr[20] = self;    // s4
-    ctx.gpr[19] = object;  // s3
-    ctx.gpr[18] = temporary;  // s2 (set before the first jal)
-    ctx.gpr[17] = static_cast<u32>(count);  // s1 (the jal's delay slot)
-    call_set(rt, ctx, 0x088248E4u, {temporary, first, static_cast<u32>(count)});
-    const u32 owner = word(rt, temporary);
-    ctx.gpr[16] = owner;  // s0
-    if (owner == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-    const u32 item = word(rt, owner + 0x14u);
-    ctx.gpr[18] = item;  // s2 (the release's jal delay slot, before the callee runs)
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    ctx.gpr[17] = inner;  // s1 (the blez delay slot runs on both paths)
-    if (count <= 0) {
-        const GuestResult pair = call_set(rt, ctx, 0x0885BBD8u, {item});
-        call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0u), ctx.gpr[5], pair.v0, pair.v1});
-        const u32 released = word(rt, frame.at(0u));
-        ctx.gpr[5] = released;  // a1: the beq's delay slot runs whether or not the branch is taken
-        if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, released});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    call_set(rt, ctx, 0x08847008u, {inner, object});
-    const u32 held = word(rt, inner);
-    ctx.gpr[16] = held;
-    if (held == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A1B4u});
-    call_set(rt, ctx, 0x08846E50u, {held});
-    call_set(rt, ctx, 0x08A5B9ECu, {inner});
-    const u32 target = word(rt, object);
-    ctx.gpr[16] = target;  // s0: `lw s0, 0(s3)` replaces the held word, and the virtual and the calls after it see it
-    if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99B24u});
-    const GuestResult answer = call_virtual(rt, ctx, target, 0x50u, {target});
-    call_set(rt, ctx, 0x0885BBC8u, {item, answer.a1, answer.v0, answer.v1});
-}
-
 // --- 0x088BF82C (a0 = this) -----------------------------------------------------------------------------------
 // 0x088C50B8(&list, word(this + 0x1C), byte(word(this + 0x24) + 0x10)) fills a list, its first word is the count; the
 // float at 0x088DF13C(word(this + 8), word(this + 0xC))[0] is the scale. While the count is positive, the first entry
@@ -350,4 +302,3 @@ void func_08828374(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p34::name, gt::ReturnKind::kind)
 
-NEW551(0x08828374u, func_08828374, Word);

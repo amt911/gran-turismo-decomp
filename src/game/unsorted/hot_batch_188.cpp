@@ -382,9 +382,6 @@ void func_088CED68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[5] = 10u;
 }
 void func_088CF4F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[2] = 0.0f; ctx.fpr[1] = float_at(rt, G[4] + 0x150u); G[1] = 0x3F99999Au; ctx.fpr[3] = std::bit_cast<float>(G[1]); const bool positive = ctx.fpr[2] < ctx.fpr[1]; ctx.fpr[0] = ctx.fpr[2]; if (!positive) return; ctx.fpr[12] = ctx.fpr[12] / ctx.fpr[1]; G[1] = 0x3F800000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); if (ctx.fpr[3] < ctx.fpr[12]) return; const bool negative = ctx.fpr[12] < ctx.fpr[2]; ctx.fpr[0] = ctx.fpr[2]; if (negative) return; ctx.fpr[0] = ctx.fpr[12] / ctx.fpr[3]; }
-// 0x088E4804: calls 0x08B344E0(word(a0) + 0x1C8) (s0 = a1 << 3 meanwhile), then clears the words at +0x488 and +0x48C of the
-// record word(a0) + s0; tail-calls 0x08B3457C(word(a0) + 0x1C8) with v0 = v1 = 0.
-void func_088E4804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5] << 3; G[4] = word(rt, G[4]) + 0x1C8u; call_here(rt, ctx, 0x08B344E0u); G[2] = word(rt, G[17]); G[3] = 0u; G[16] += G[2]; G[2] = 0u; put(rt, G[16] + 0x488u, G[2]); put(rt, G[16] + 0x48Cu, G[3]); G[4] = word(rt, G[17]) + 0x1C8u; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B3457Cu); }
 // 0x088EAB20: calls the vtable method at +0x34 of the object a0 (a0 is also s0). A zero result clears the words at +0x560, +0x564,
 // +0x568, +0x570 and +0x574; a nonzero one leaves them, but a zero word at +0x530 becomes 3. Returns 1.
 void func_088EAB20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2582,7 +2579,6 @@ HOT188(0x088B1938u, func_088B1938, Word);
 HOT188(0x088C55FCu, func_088C55FC, Float);
 HOT188(0x088CED68u, func_088CED68, Word);
 HOT188(0x088CF4F8u, func_088CF4F8, Float);
-HOT188(0x088E4804u, func_088E4804, Word);
 HOT188(0x088EAB20u, func_088EAB20, Word);
 HOT188(0x088F8DB4u, func_088F8DB4, Word);
 HOT188(0x088FB274u, func_088FB274, Word);

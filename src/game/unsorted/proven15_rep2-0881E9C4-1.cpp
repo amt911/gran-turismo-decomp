@@ -431,48 +431,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 // word +4 cleared), 0x08C771D4 readies this + 8 with the record, 0x08C54A7C moves it in and 0x08C7835C inserts this
 // + 8 with a2 | 8; the insert's answer selects 0x08C54CFC with 0 or this + 0x14 | 4. v0 = the last call's result.
 
-// 0x0881E9C4 (a0, a1, a2, a3 = two out words): a local is built by 0x0881BD98 and 0x0881B068 and released;
-// 0x0881BF5C fills two out words at sp+0x10 and sp+0xC. When both equal -1 the local at sp+4 goes to 0x08A97A6C
-// with 0 and is released; otherwise 0x0881AD9C's answer goes to 0x08A85B1C with the local at sp. v0 = the last
-// call's result.
-void func_0881E9C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[20] = frame.at(8u);
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = ctx.gpr[6];
-    call(rt, ctx, 0x0881BD98u, {frame.at(8u), ctx.gpr[5]});
-    const u32 local = word(rt, frame.at(8u));
-    ctx.gpr[16] = local;
-    if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-    ctx.gpr[16] = call(rt, ctx, 0x0881B068u, {local}).v0;
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    call(rt, ctx, 0x0881BF5Cu, {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], frame.at(0x10u), frame.at(0xCu)});
-    const u32 first = word(rt, frame.at(0x10u));
-    const u32 second = word(rt, frame.at(0x14u));
-    // The compare's registers are still live at the next call: the two out words, the word at sp+0xC and v0 = -1.
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[6] = first;
-    ctx.gpr[7] = second;
-    ctx.gpr[8] = word(rt, frame.at(0xCu));
-    if (first != 0xFFFFFFFFu || second != 0xFFFFFFFFu) {
-        const u32 value = call(rt, ctx, 0x0881AD9Cu, {ctx.gpr[16]}).v0;
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-        ctx.gpr[5] = word(rt, frame.at(0u));
-        if (ctx.gpr[19] != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[19], ctx.gpr[5]});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    const u32 slot = frame.at(4u);
-    ctx.gpr[16] = slot;
-    call(rt, ctx, 0x08A97A6Cu, {slot, 0u});
-    ctx.gpr[5] = word(rt, slot);
-    if (ctx.gpr[19] != slot) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[19], ctx.gpr[5]});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-}
-
 // --- 0x088285AC and 0x088286B8 ---
 // (a0, a1, a2 = a selector, a3 = an argument) A local at sp+0xC (or sp+4) is built by 0x088248E4 and its object at
 // +0x14 goes through a first pair of calls, its result into another local that is released; the other path builds a
@@ -642,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p15::name, gt::ReturnKind::kind)
-NEW17(0x0881E9C4u, func_0881E9C4, Word);

@@ -135,50 +135,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 ctor, u32 convert
     if (mode > 0) tail_call(ctx, set, {passed, answer});
 }
 
-// Same shape as the family above, but the "set" path is a plain `jal` inside the frame (its `j` only reaches this
-// function's own epilogue), and the "get" path loads a1 = word(sp) in the delay slot of the self-assignment test.
-void func_08850574(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 other = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u});
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = output;  // s1 = a0
-    ctx.gpr[18] = other;   // s2 = a3
-    if (mode > 0) {
-        const u32 temporary = frame.at(8u);  // s3 = sp + 8
-        ctx.gpr[19] = temporary;
-        call(rt, ctx, 0x088547C4u, {temporary, ctx.gpr[5]});  // a1 is still the caller's
-        const u32 object = word(rt, temporary);
-        ctx.gpr[16] = object;  // s0
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 converted = call_value(rt, ctx, 0x08854678u, {object});
-        ctx.gpr[17] = converted;  // the jal's delay slot
-        call(rt, ctx, 0x08A5B9ECu, {temporary});
-        const u32 target = word(rt, other);
-        ctx.gpr[16] = target;
-        if (target == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 answer = call_member(rt, ctx, word(rt, target), 0x3Cu, {target}).v0;
-        call(rt, ctx, 0x088A5D30u, {converted, answer});
-    } else {
-        const u32 temporary = frame.at(4u);  // s2 = sp + 4
-        ctx.gpr[18] = temporary;
-        call(rt, ctx, 0x088547C4u, {temporary, ctx.gpr[5]});
-        const u32 object = word(rt, temporary);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-        const u32 converted = call_value(rt, ctx, 0x08854678u, {object});
-        ctx.gpr[16] = converted;  // addu s0, v0
-        call(rt, ctx, 0x08A5B9ECu, {temporary});
-        const u32 text = call_value(rt, ctx, 0x088A5D24u, {converted});
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-        const u32 built = word(rt, frame.at(0u));
-        ctx.gpr[5] = built;  // the branch's delay slot: loaded on both paths
-        if (output != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {output, built});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
-
 // --- holder constructors (twelve members) -------------------------------------------------------------------------
 // a0 = self, a1 = text, a2 / a3 / t0 = three pairs. 0x08A69B3C(&temp, text) builds a temporary, 0x08A5BC20(0x2C, 4)
 // allocates the holder and 0x08A98220(holder, &temp) initialises it; the vtable goes in word 0, a2[0] -> +0x14,
@@ -267,4 +223,3 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_p16::name, gt::ReturnKind::kind)
-MAIN193(0x08850574u, func_08850574, Word);

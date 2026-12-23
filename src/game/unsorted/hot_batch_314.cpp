@@ -869,8 +869,6 @@ void func_08989B34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[16] = word(rt, frame.at(0x30u));
     G[17] = word(rt, frame.at(0x34u));
 }
-// 0x08854EB4: script-binding setup on the object in a0 (helper object, release calls, then name/handler registrations).
-void func_08854EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x14u), G[17]); G[5] = 0x08C9E188u; G[6] = frame.at(1u); G[18] = G[4]; G[16] = frame.at(4u); G[2] = word(rt, G[4]); G[4] = G[16]; G[17] = word(rt, G[2] + 0x108u); call_here(rt, ctx, 0x08B85EB8u); G[5] = G[16]; G[4] = G[18]; call_here(rt, ctx, G[17]); G[2] = 0x08D74FD0u; G[3] = word(rt, frame.at(0x4u)); G[5] = 0xFFFFFFFFu; G[16] = G[3] - 0xCu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0x0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } call_here(rt, ctx, 0x08A76A94u); G[16] = G[2]; G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BA08u); G[2] = word(rt, G[18] + 0x38u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u); put(rt, G[18] + 0x38u, G[16]); G[5] = 0x08CF0000u; G[6] = 0x08850000u; put(rt, G[18] + 0x38u, G[16]); G[4] = G[18]; G[5] = 0x08CF6F14u; G[6] = 0x08855698u; call_here(rt, ctx, 0x08B8850Cu); G[5] = 0x08CF0000u; G[6] = 0x08860000u; G[4] = G[18]; G[5] = 0x08CF6F24u; G[6] = 0x08858090u; call_here(rt, ctx, 0x08B8A004u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E1C4u; G[6] = 0x088556D8u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E1D0u; G[6] = 0x088548B0u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E1D8u; G[6] = 0x0885576Cu; call_here(rt, ctx, 0x08B86FB0u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E1E0u; G[6] = 0x08854908u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E1ECu; G[6] = 0x088549C4u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E200u; G[6] = 0x088557B4u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E20Cu; G[6] = 0x088558F8u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E218u; G[6] = 0x08855990u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E224u; G[6] = 0x08855B74u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E234u; G[6] = 0x08854A78u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E248u; G[6] = 0x08854ACCu; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E258u; G[6] = 0x08855C68u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E26Cu; G[6] = 0x08855D78u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E284u; G[6] = 0x08855E54u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E298u; G[6] = 0x08855F30u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E2A8u; G[6] = 0x088554D8u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E2BCu; G[6] = 0x0885600Cu; call_here(rt, ctx, 0x08B87108u); G[6] = 0x08850000u; G[6] = 0x088560B8u; G[5] = 0x08CA0000u; G[4] = G[18]; G[7] = G[6]; G[5] = 0x08C9E2CCu; call_here(rt, ctx, 0x08B878E8u); G[6] = 0x08850000u; G[6] = 0x088561B0u; G[5] = 0x08CA0000u; G[4] = G[18]; G[7] = G[6]; G[5] = 0x08C9E2D4u; call_here(rt, ctx, 0x08B878E8u); G[6] = 0x08850000u; G[6] = 0x088562A8u; G[5] = 0x08CA0000u; G[4] = G[18]; G[7] = G[6]; G[5] = 0x08C9E2DCu; call_here(rt, ctx, 0x08B878E8u); G[6] = 0x08850000u; G[6] = 0x088563A0u; G[5] = 0x08CA0000u; G[7] = G[6]; G[4] = G[18]; G[5] = 0x08C9E2ECu; call_here(rt, ctx, 0x08B878E8u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E2F4u; G[6] = 0x088564B0u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E300u; G[6] = 0x08856544u; G[7] = 0u; call_here(rt, ctx, 0x08B8D51Cu); G[6] = 0x08850000u; G[6] = 0x088565D8u; G[5] = 0x08CA0000u; G[7] = G[6]; G[4] = G[18]; G[5] = 0x08C9E310u; call_here(rt, ctx, 0x08B878E8u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E320u; G[6] = 0x08854B20u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E338u; G[6] = 0x08854B74u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E344u; G[6] = 0x08854BC8u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E34Cu; G[6] = 0x088566E8u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E358u; G[6] = 0x088567F4u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E368u; G[6] = 0x088569CCu; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E374u; G[6] = 0x08856AD8u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E384u; G[6] = 0x08856CB0u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E390u; G[6] = 0x08856D40u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E3A0u; G[6] = 0x08856E5Cu; call_here(rt, ctx, 0x08B87108u); G[6] = 0x08850000u; G[6] = 0x08856EF8u; G[5] = 0x08CA0000u; G[4] = G[18]; G[7] = G[6]; G[5] = 0x08C9E3A8u; call_here(rt, ctx, 0x08B878E8u); G[6] = 0x08850000u; G[6] = 0x08856FF8u; G[5] = 0x08CA0000u; G[4] = G[18]; G[7] = G[6]; G[5] = 0x08C9E3B8u; call_here(rt, ctx, 0x08B878E8u); G[6] = 0x08850000u; G[6] = 0x088570F8u; G[5] = 0x08CA0000u; G[4] = G[18]; G[7] = G[6]; G[5] = 0x08C9E3CCu; call_here(rt, ctx, 0x08B878E8u); G[6] = 0x08850000u; G[6] = 0x088571F8u; G[5] = 0x08CA0000u; G[4] = G[18]; G[7] = G[6]; G[5] = 0x08C9E3E0u; call_here(rt, ctx, 0x08B878E8u); G[6] = 0x08850000u; G[6] = 0x088572F8u; G[5] = 0x08CA0000u; G[7] = G[6]; G[4] = G[18]; G[5] = 0x08C9E3F0u; call_here(rt, ctx, 0x08B878E8u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E410u; G[6] = 0x08854C1Cu; call_here(rt, ctx, 0x08B87108u); G[6] = 0x08850000u; G[6] = 0x088573F8u; G[5] = 0x08CA0000u; G[7] = G[6]; G[4] = G[18]; G[5] = 0x08C9E420u; call_here(rt, ctx, 0x08B878E8u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E42Cu; G[6] = 0x088574F0u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E438u; G[6] = 0x08857584u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E448u; G[6] = 0x08857618u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E45Cu; G[6] = 0x0885765Cu; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E46Cu; G[6] = 0x08857704u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E480u; G[6] = 0x08857798u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E48Cu; G[6] = 0x088578B0u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E494u; G[6] = 0x0885794Cu; call_here(rt, ctx, 0x08B87108u); G[16] = 0x08850000u; G[5] = 0x08CA0000u; G[4] = G[18]; G[6] = 0x088579E8u; G[5] = 0x08C9E4A0u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[4] = G[18]; G[6] = 0x088579E8u; G[5] = 0x08C9E4B8u; call_here(rt, ctx, 0x08B87108u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E4C0u; G[6] = 0x08857A78u; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; call_here(rt, ctx, 0x0884F808u); G[5] = 0x08CA0000u; G[6] = 0x08850000u; G[4] = G[18]; G[5] = 0x08C9E4CCu; G[6] = 0x0885468Cu; call_here(rt, ctx, 0x08B87108u);  G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[17] = word(rt, frame.at(0x14u)); }  } }
 // 0x089E8CF4: script-binding setup on the object in a0 (helper object, release calls, then name/handler registrations
 // and word pairs copied into frame slots, 0x089E/0x089F handlers).
 void func_089E8CF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1105,91 +1103,6 @@ void func_08A9ACC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[18] = word(rt, frame.at(0x18u));
     G[16] = word(rt, frame.at(0x10u));
 }
-// 0x0889B4A8: rebinds the lists of the link at self+0x20 (through func_08BAC46C or func_08BAC714, depending on whether
-// its count is below its length), then the pointers at self+0x30 and at self+0x40 / self+0x50 (each object's +0x68
-// field, through func_08AF93DC). Returns 1.
-void func_0889B4A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x24u), G[17]);
-    put(rt, frame.at(0x2Cu), G[31]);
-    put(rt, frame.at(0x28u), G[18]);
-    put(rt, frame.at(0x20u), G[16]);
-
-    const std::uint32_t self = G[4];
-    std::uint32_t link = word(rt, self + 0x20u);
-    if (link != 0u) {
-        const std::uint32_t owner = word(rt, link + 8u);
-        if (owner != 0u) {
-            const std::uint32_t begin = word(rt, self + 0x8E0u);
-            const std::uint32_t end = word(rt, self + 0x8E4u);
-            const std::uint32_t count = sra(end - begin, 5);
-            const std::uint32_t limit = load16(owner + 0x98u);
-            store8(frame.at(0x1Cu), 0u);
-            if (limit < count) {
-                G[4] = self + 0x8E0u;
-                G[5] = begin + (limit << 5);
-                G[6] = end;
-                call_here(rt, ctx, 0x08BAC46Cu);
-            } else {
-                G[4] = self + 0x8E0u;
-                G[5] = end;
-                G[6] = limit - count;
-                G[7] = frame.at(0u);
-                call_here(rt, ctx, 0x08BAC714u);
-            }
-        }
-    }
-
-    link = word(rt, self + 0x20u);
-    if (link != 0u) {
-        const std::uint32_t owner = word(rt, link + 8u);
-        if (owner != 0u) {
-            const std::uint32_t child = word(rt, owner + 0x68u);
-            if (child != 0u) {
-                G[4] = word(rt, child);
-                G[5] = child;
-                G[6] = 0x08C89A88u;
-                G[7] = 0xEu;
-                call_here(rt, ctx, 0x08AF93DCu);
-                put(rt, child + 4u, self + 0xB0Cu);
-            }
-        }
-    }
-
-    const std::uint32_t holder = word(rt, self + 0x30u);
-    if (holder != 0u) {
-        const std::uint32_t child = word(rt, holder + 0x68u);
-        if (child != 0u) {
-            G[4] = word(rt, child);
-            G[5] = child;
-            G[6] = 0u;
-            G[7] = 0u;
-            call_here(rt, ctx, 0x08AF93DCu);
-            put(rt, child + 4u, self + 0xB14u);
-        }
-    }
-
-    std::uint32_t index = 0u;
-    do {
-        const std::uint32_t entry = word(rt, self + (index != 0u ? 0x10u : 0u) + 0x40u);
-        index += 1u;
-        if (entry != 0u) {
-            const std::uint32_t child = word(rt, entry + 0x68u);
-            if (child != 0u) {
-                G[4] = word(rt, child);
-                G[5] = child;
-                G[6] = 0u;
-                G[7] = 0u;
-                call_here(rt, ctx, 0x08AF93DCu);
-            }
-        }
-    } while (index != 2u);
-
-    G[17] = word(rt, frame.at(0x24u));
-    G[18] = word(rt, frame.at(0x28u));
-    G[16] = word(rt, frame.at(0x20u));
-    G[2] = 1u;
-}
 void func_089CB2B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x24u), G[31]); G[2] = 0x08CC9FD8u; G[20] = G[4] + 0x12Cu; G[19] = G[4] + 0x138u; G[18] = G[4] + 0x144u; G[17] = G[4]; G[16] = G[4] + 0x150u; put(rt, G[4], G[2]); G[2] = 0x08CCA230u; put(rt, G[4] + 0x38u, G[2]); G[4] = word(rt, G[17] + 0x150u); G[5] = word(rt, G[16] + 4u); G[6] = frame.at(0x3u); call_here(rt, ctx, 0x08C01F00u); G[2] = word(rt, G[17] + 0x150u); G[5] = word(rt, G[16] + 8u); G[6] = 4u; G[4] = G[2]; G[5] -= G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BC54u); G[4] = word(rt, G[17] + 0x144u); G[5] = word(rt, G[18] + 4u); G[6] = frame.at(0x2u); call_here(rt, ctx, 0x08C01F00u); G[2] = word(rt, G[17] + 0x144u); G[5] = word(rt, G[18] + 8u); G[6] = 4u; G[4] = G[2]; G[5] -= G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BC54u); G[4] = word(rt, G[17] + 0x138u); G[5] = word(rt, G[19] + 4u); G[6] = frame.at(0x1u); call_here(rt, ctx, 0x08BEEA84u); G[2] = word(rt, G[17] + 0x138u); G[5] = word(rt, G[19] + 8u); G[6] = 4u; G[4] = G[2]; G[5] -= G[2]; G[5] = sra(G[5], 2); G[5] <<= 2; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BC54u); G[4] = word(rt, G[17] + 0x12Cu); G[5] = word(rt, G[20] + 4u); G[6] = frame.at(0x0u); call_here(rt, ctx, 0x08BEEA84u); G[2] = word(rt, G[17] + 0x12Cu); G[5] = word(rt, G[20] + 8u); G[6] = 4u; G[4] = G[2]; G[5] -= G[2]; G[5] = sra(G[5], 2); G[5] <<= 2; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BC54u); G[4] = G[17]; call_here(rt, ctx, 0x08A0DD40u); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } }
 void func_088EC42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x90u); put(rt, frame.at(0x78u), G[18]); put(rt, frame.at(0x74u), G[17]); put(rt, frame.at(0x84u), G[31]); put(rt, frame.at(0x80u), G[20]); put(rt, frame.at(0x7Cu), G[19]); put(rt, frame.at(0x70u), G[16]); G[18] = frame.at(0x28u); G[6] = 0x40u; G[5] = 0u; G[17] = G[4]; G[4] = G[18]; G[20] = G[17] + 0xECu; call_here(rt, ctx, 0x08B36018u); G[5] = 0u; G[3] = word(rt, G[17]); G[2] = word(rt, G[3] + 0x18u); G[4] = G[17]; call_here(rt, ctx, G[2]); put(rt, frame.at(0x48u), G[2]); G[2] = 0xFFFFFFFFu; put(rt, frame.at(0x4Cu), G[3]); store8(frame.at(0x32u), G[2]); call_here(rt, ctx, 0x08B0979Cu); G[4] = G[2]; G[16] = G[2]; call_here(rt, ctx, 0x08B09974u); G[5] = G[2]; G[6] = 0x11u; G[4] = frame.at(0x33u); call_here(rt, ctx, 0x08B7C830u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B09F98u); G[5] = frame.at(0u); G[4] = G[16]; call_here(rt, ctx, 0x08B09528u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B09530u); G[4] = word(rt, G[17] + 0x538u); put(rt, frame.at(0x60u), G[2]); G[8] = G[18]; G[3] = word(rt, G[4]); G[5] = sext(load16(G[17] + 0x584u), 16); G[6] = 0x08CA0AC0u; G[2] = word(rt, G[3] + 0x68u); G[7] = 0u; G[9] = 0u; call_here(rt, ctx, G[2]); G[4] = word(rt, G[17] + 0x538u); G[19] = G[2]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x90u); call_here(rt, ctx, G[2]); G[4] = word(rt, G[17] + 0x538u); G[16] = G[2]; G[5] = G[19]; G[3] = word(rt, G[4]); G[16] <<= 2; G[2] = word(rt, G[3] + 0x70u); G[16] += G[17]; call_here(rt, ctx, G[2]); G[18] = G[2]; G[4] = G[20]; call_here(rt, ctx, 0x08B344E0u); put(rt, G[16] + 0x5A8u, G[18]); G[4] = G[20]; put(rt, G[16] + 0x598u, G[19]); call_here(rt, ctx, 0x08B3457Cu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B09290u); G[18] = word(rt, frame.at(0x78u)); G[17] = word(rt, frame.at(0x74u)); G[20] = word(rt, frame.at(0x80u)); G[19] = word(rt, frame.at(0x7Cu)); G[16] = word(rt, frame.at(0x70u)); }  } }
 
@@ -1209,12 +1122,10 @@ HOT314(0x089E2860u, func_089E2860, Word);
 HOT314(0x0897EBCCu, func_0897EBCC, Word);
 HOT314(0x08A11180u, func_08A11180, Word);
 HOT314(0x08989B34u, func_08989B34, Word);
-HOT314(0x08854EB4u, func_08854EB4, Word);
 HOT314(0x089E8CF4u, func_089E8CF4, Word);
 // HOT314(0x089B25B4u, func_089B25B4, Word);  // no comparable synthetic case yet
 HOT314(0x089D31C0u, func_089D31C0, Word);
 HOT314(0x0896C088u, func_0896C088, Word);
 HOT314(0x08A9ACC8u, func_08A9ACC8, Word);
-HOT314(0x0889B4A8u, func_0889B4A8, Word);
 // HOT314(0x089CB2B4u, func_089CB2B4, Word);  // no comparable synthetic case yet
 // HOT314(0x088EC42Cu, func_088EC42C, Word);  // no comparable synthetic case yet

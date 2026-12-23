@@ -563,39 +563,6 @@ void func_08886E04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (tail) jump(ctx, 0x08886B00u);
 }
 void func_088CFA9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x40u); G[5] = frame.at(0u); G[6] = frame.at(0xCu); put(rt, frame.at(0x30u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; ctx.fpr[12] = ctx.fpr[13]; ctx.fpr[13] = 0.0f; G[7] = 6u; G[2] = word(rt, G[4]); G[16] = word(rt, G[2] + 0x61Cu); G[4] = G[16]; call_here(rt, ctx, 0x088D390Cu); ctx.fpr[12] = float_at(rt, frame.at(0x10u)); G[4] = G[16]; ctx.fpr[12] = ctx.fpr[20] - ctx.fpr[12]; call_here(rt, ctx, 0x088D2DE0u); ctx.fpr[1] = ctx.fpr[0]; ctx.fpr[0] = 0.0f; if (ctx.fpr[1] < ctx.fpr[0]) ctx.fpr[1] = -ctx.fpr[1]; ctx.fpr[0] = ctx.fpr[1]; } G[16] = s0; ctx.fpr[20] = f20; }
-// Calls 088D9B9C(self); its answer is the object s0. When word(s0 + 0x1C) is 0 and 088E85C4(s0) answers 5: calls 08B344E0(self + 0xC8),
-// 088E8A44(s0, 3) and 08B3457C(self + 0xC8). Answers 1 when those ran, else 0.
-void func_088D75E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        G[17] = G[4];
-        call_here(rt, ctx, 0x088D9B9Cu);
-        G[16] = G[2];
-        G[2] = word(rt, G[2] + 0x1Cu);
-        G[4] = G[16];
-        bool ok = false;
-        if (G[2] == 0u) {
-            G[17] += 0xC8u;
-            call_here(rt, ctx, 0x088E85C4u);
-            G[3] = 5u;
-            G[4] = G[17];
-            if (G[2] == G[3]) {
-                call_here(rt, ctx, 0x08B344E0u);
-                G[4] = G[16];
-                G[5] = 3u;
-                call_here(rt, ctx, 0x088E8A44u);
-                G[4] = G[17];
-                call_here(rt, ctx, 0x08B3457Cu);
-                ok = true;
-            }
-        }
-        G[2] = ok ? 1u : 0u;
-    }
-    G[16] = s0;
-    G[17] = s1;
-}
 // Calls 088DC858(self, a0, a2, a3) with self = a1 and s2 = frame slot 0x10. When it answers nonzero: 088E4DFC(word(self + 0x640)),
 // then 088D2594(word(self + 0x618), word(frame + 8), s2). Sets byte self + 0x28 to 1.
 void func_088DCF58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2191,7 +2158,6 @@ HOT195(0x08865F7Cu, func_08865F7C, Word);
 // HOT195(0x08882928u, func_08882928, Word);  // no comparable synthetic case yet
 HOT195(0x08886E04u, func_08886E04, Word);
 // HOT195(0x088CFA9Cu, func_088CFA9C, Float);  // no comparable synthetic case yet
-HOT195(0x088D75E0u, func_088D75E0, Word);
 HOT195(0x088DCF58u, func_088DCF58, Word);
 HOT195(0x088E6648u, func_088E6648, Word);
 HOT195(0x088E6B0Cu, func_088E6B0C, Word);

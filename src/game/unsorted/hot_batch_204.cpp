@@ -466,9 +466,6 @@ void func_08883AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail != 0u) jump(ctx, tail);
 }
-// 0x088937E0 (a0 = self): calls 0x08B344E0 and 0x08B3457C on self + 4, swaps the signed bytes at self + 1 and + 2, then when
-// the flag at self + 0x2C is 1 clears it and calls 0x0889349C(self, frame) with the frame set to 0x1A, 0, 0, 0 and a zero byte at +0x14.
-void func_088937E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0xB0u); G[16] = G[4] + 4u; G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08B344E0u); G[4] = G[16]; G[3] = sext(load8(G[17] + 1u), 8); G[2] = sext(load8(G[17] + 2u), 8); store8(G[17] + 2u, G[3]); store8(G[17] + 1u, G[2]); call_here(rt, ctx, 0x08B3457Cu); G[3] = G[17] + 0x2Cu; G[4] = word(rt, G[3]); G[2] = (G[4] ^ 1u) != 0u ? 1u : 0u; if (G[2] != 0u) G[2] = 1u; else { put(rt, G[3], G[2]); G[2] = 1u; } if (G[4] == G[2]) { G[2] = 0x1Au; G[4] = G[17]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(8u), 0u); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(0x10u), 0u); store8(frame.at(0x14u), 0u); call_here(rt, ctx, 0x0889349Cu); } } G[16] = s0; G[17] = s1; }
 // 0x08897190: 0x08931B74 and 0x08931D70 on a 0x30-byte scratch (a0 = scratch, a2/a3 kept); when the second answers non-zero, the record
 // at *a0 gets three bytes from 0x089317A8, 0x089317CC and 0x0893179C (at +0xA8, +0xAB, +0xAE) and zeros at +0xA9, +0xAA, +0xAC, +0xAD, +0xAF;
 // 0x08931C38 on the scratch closes it.
@@ -1903,7 +1900,6 @@ HOT204(0x0882ED78u, func_0882ED78, Word);
 HOT204(0x0885DB58u, func_0885DB58, Word);
 HOT204(0x08872548u, func_08872548, Word);
 HOT204(0x08883AE0u, func_08883AE0, Word);
-HOT204(0x088937E0u, func_088937E0, Word);
 HOT204(0x08897190u, func_08897190, Word);
 HOT204(0x0889A100u, func_0889A100, Word);
 HOT204(0x088A15B0u, func_088A15B0, Word);

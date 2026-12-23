@@ -137,67 +137,6 @@ std::uint32_t call_args(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08894B70 (a0 = the object, a1 = a count): a 64-bit shift-and-subtract loop over a1 - 1 (a1 of 0 or 1 gives count 0 and
-// remainder 0) finds `count` and the remainder. 0x08B1CA60 then runs twice on object + 0x28 ((-1, -1, count) and (0, 0, 1))
-// and is tail-called with (remainder, count).
-void func_08894B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0xCu), G[19]);
-        put(rt, frame.at(0x8u), G[18]);
-        put(rt, frame.at(0x0u), G[16]);
-        put(rt, frame.at(0x10u), G[31]);
-        put(rt, frame.at(0x4u), G[17]);
-        const u32 object = G[4];
-        u32 a1 = G[5];
-        u32 low = 0u;
-        u32 high = 0u;
-        u32 count = 0u;
-        if (a1 != 0u && a1 - 1u != 0u) {
-            low = a1 - 1u;
-            high = 0u;
-            a1 = 1u;
-            u32 step_lo = 1u;
-            u32 step_hi = 0u;
-            for (;;) {
-                const u32 diff_lo = low - step_lo;
-                const u32 borrow = low < diff_lo ? 1u : 0u;
-                u32 diff_hi = high - step_hi - borrow;
-                count += 1u;
-                const u32 bit = a1 << (count & 31u);
-                const bool upper = (count & 0x20u) != 0u;
-                step_hi = upper ? bit : 0u;
-                step_lo = upper ? 0u : bit;
-                low = diff_lo;
-                high = diff_hi;
-                if (high < step_hi) break;
-                if (high == step_hi && low < step_lo) break;
-            }
-        }
-        G[5] = a1;
-        const u32 table = object + 0x28u;
-        G[4] = table;
-        G[6] = 0xFFFFFFFFu;
-        G[7] = 0xFFFFFFFFu;
-        G[8] = count;
-        call_here(rt, ctx, 0x08B1CA60u);
-        G[4] = table;
-        G[6] = 0u;
-        G[7] = 0u;
-        G[8] = 1u;
-        call_here(rt, ctx, 0x08B1CA60u);
-        G[4] = table;
-        G[6] = low;
-        G[7] = high;
-        G[8] = count;
-        G[31] = word(rt, frame.at(0x10u));
-        G[19] = word(rt, frame.at(0xCu));
-        G[18] = word(rt, frame.at(0x8u));
-        G[17] = word(rt, frame.at(0x4u));
-        G[16] = word(rt, frame.at(0x0u));
-    }
-    jump(ctx, 0x08B1CA60u);
-}
 // 0x08B3EBFC (a0 = the object): when the object's +0x24 count is set, finds the first byte in +0x20.. that is set (index 0 when
 // +0x20 itself is set) and walks the list at object + 4 * index: each node's first word gets 0x08B2CE7C with the object's +0x2C
 // block, then the node itself. Either way the object's +0 .. +0x2F bookkeeping is zeroed; v0 is left at object + 0x10.
@@ -418,63 +357,6 @@ void func_0887C3AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
     store16(object + 0x366u, 0u);
-}
-// 0x08881E10 (a0 = the object, a1 = a 0x30-byte source, a2 = a flag byte): with the object's word +0x4C null nothing happens; otherwise it is asked its
-// virtual +0x20 and, when the answer is non-zero, 0x0889A968(that word + 0x28, source, object + 0x54, bit 1 of the object's +0x16EC, 1, 0, 1) runs. With the
-// flag set the same 0x30-byte block is copied from the source into a frame copy (its words at +0, +0x10, +8, +0xC, +0x18, +0x24 and the byte at +0x28, the
-// words at +0x10, +0x14, +0x1C, +0x20 and +0x2C zero) and 0x0889A968 runs again with the copy.
-void func_08881E10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], source = ctx.gpr[5], flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x40u}, {18u, 0x38u}, {17u, 0x34u}, {31u, 0x44u}, {19u, 0x3Cu}, {16u, 0x30u}});
-    ctx.gpr[20] = flag;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = source;
-    const u32 holder = word(rt, self + 0x4Cu);
-    ctx.gpr[4] = holder;
-    if (holder == 0u) return;
-    const u32 method = word(rt, word(rt, holder) + 0x20u);
-    ctx.gpr[2] = method;
-    const u32 accepted = call_set(rt, ctx, method, {holder});
-    const u32 target = self + 0x54u;
-    ctx.gpr[19] = target;
-    ctx.gpr[5] = source;
-    ctx.gpr[6] = target;
-    ctx.gpr[8] = 1u;
-    ctx.gpr[9] = 0u;
-    ctx.gpr[10] = 1u;
-    if (accepted == 0u) return;
-    const u32 block = word(rt, self + 0x4Cu) + 0x28u;
-    ctx.gpr[16] = block;
-    const u32 flags = word(rt, self + 0x16ECu);
-    ctx.gpr[4] = block;
-    ctx.gpr[7] = (flags >> 1u) & 1u;
-    call_set(rt, ctx, 0x0889A968u, {block, source, target, (flags >> 1u) & 1u, 1u, 0u, 1u});
-    ctx.gpr[5] = frame.at(0x0u);
-    ctx.gpr[6] = target;
-    ctx.gpr[8] = 1u;
-    ctx.gpr[9] = 0u;
-    ctx.gpr[10] = 1u;
-    if (flag == 0u) return;
-    const u32 second = word(rt, self + 0x16ECu);
-    ctx.gpr[7] = (second >> 1u) & 1u;
-    const u32 word_00 = word(rt, source), word_10 = word(rt, source + 0x10u);
-    const u32 word_24 = word(rt, source + 0x24u), word_18 = word(rt, source + 0x18u);
-    const u32 word_08 = word(rt, source + 0x8u), word_0C = word(rt, source + 0xCu);
-    const u32 byte_28 = load8(source + 0x28u);
-    put(rt, frame.at(0x0u), word_00);
-    put(rt, frame.at(0x4u), word_10);
-    put(rt, frame.at(0x8u), word_08);
-    put(rt, frame.at(0xCu), word_0C);
-    put(rt, frame.at(0x18u), word_18);
-    put(rt, frame.at(0x24u), word_24);
-    store8(frame.at(0x28u), byte_28);
-    put(rt, frame.at(0x10u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x20u), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    call_set(rt, ctx, 0x0889A968u, {block, frame.at(0x0u), target, (second >> 1u) & 1u, 1u, 0u, 1u});
 }
 // 0x0889A19C (a0 = the object, a1 = a flag (its low byte), f12 = a float; v0 = the byte at +0xB09, or 0): with the object's byte +0x8EC set nothing happens.
 // With the flag set and the object's +0xB08 byte set the answer is its +0xB09 byte. Otherwise the object's word +0x20 leads (through its word +8) to a holder
@@ -979,7 +861,6 @@ void func_08BD344C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT278(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_278::name, gt::ReturnKind::kind)
-HOT278(0x08894B70u, func_08894B70, Word);
 HOT278(0x08B3EBFCu, func_08B3EBFC, Word);
 HOT278(0x08B43A38u, func_08B43A38, Word);
 HOT278(0x08B7807Cu, func_08B7807C, Word);
@@ -987,7 +868,6 @@ HOT278(0x08806628u, func_08806628, Word);
 // HOT278(0x0884FE7Cu, func_0884FE7C, Word);  // no comparable synthetic case yet
 // HOT278(0x0885046Cu, func_0885046C, Word);  // no comparable synthetic case yet
 HOT278(0x0887C3ACu, func_0887C3AC, Word);
-HOT278(0x08881E10u, func_08881E10, Word);
 HOT278(0x0889A19Cu, func_0889A19C, Word);
 HOT278(0x088F6DFCu, func_088F6DFC, Word);
 HOT278(0x08902554u, func_08902554, Word);

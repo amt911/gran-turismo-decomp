@@ -140,44 +140,6 @@ void func_08855B74(Runtime &rt, AllegrexContext &ctx) {
     format_converted(rt, ctx, 0x088547C4u, 0x08C9E188u, 0x08854678u, 0x088A6184u, 0u);
 }
 
-// 0x0884DEA0 (a0 = the output string, a2 = count, a3 = pointer to the source object): a lookup (0x0884D660) and its
-// conversion (0x0884D3D8); a positive count stores the source object's virtual +0x3C at +0x88 of the looked-up object, a
-// non-positive one formats the stored value into the output. v0 = the stored value or the temporary's release.
-void func_0884DEA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(4u);
-    ctx.gpr[18] = local;
-    ctx.gpr[20] = out;
-    ctx.gpr[19] = source;
-    ctx.gpr[17] = count;
-    call(rt, ctx, 0x0884D660u, {local});
-    const u32 holder = word(rt, local);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D198u});
-    const u32 converted = call(rt, ctx, 0x0884D3D8u, {holder});
-    ctx.gpr[16] = converted;
-    call(rt, ctx, 0x08A5B9ECu, {local});
-    if (static_cast<s32>(count) > 0) {
-        const u32 target = call(rt, ctx, 0x08896FB0u, {converted});
-        ctx.gpr[17] = target;
-        const u32 object = word(rt, source);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D158u});
-        const u32 value = call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object}).v0;
-        put(rt, target + 0x88u, value);
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 target = call(rt, ctx, 0x08896FB0u, {converted});
-    call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), word(rt, target + 0x88u)});
-    if (out != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08850B84 (a0 = the output string, a1 = the source object): converts the source (0x088547C4/0x08854678), takes a count and
 // that many pairs of floats through 0x088A5B3C into a 0x804-byte buffer (the count first), formats the buffer with 0x08A44D9C
 // and assigns it. v0 = the temporary's release.
@@ -263,5 +225,4 @@ void func_0884DEA0(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956::name, gt::ReturnKind::kind)
 
-NEW956(0x0884DEA0u, func_0884DEA0, Word);
 NEW956(0x08855B74u, func_08855B74, Word);

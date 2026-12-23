@@ -172,50 +172,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 ctor, u32 convert
 // v0 = 0; otherwise the `count` (word +0xC, signed) entries at this + 0x2C (stride 0x38) are released with 0x0887B060,
 // the count and the words at +0x10 / +0x14 are cleared, bit 30 is cleared and v0 = that cleared word.
 
-// 0x088E57CC (a0 = this): twice, the child object at word(this + 4) - when it has its byte +0x521 set - gets word +0x50C
-// cleared and, if its word +0x508 is 1, waits (0x08B2E2B8(0x1F4) while it stays 1) before its virtual +0xC runs; then
-// 0x088EEEB0(word(child + 0x118)) feeds 0x088ECB14(child, answer), 0x088ED6F4(child, 0), 0x08B08D54(word(child + 0xA8))
-// with word +0x530 and byte +0x525 cleared, 0x08B08D84 and 0x08B09040 on word(child + 0xA8), and byte +0x521 is
-// cleared. Ends with a tail call of 0x08B09918(0x08B0979C()).
-void func_088E57CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 answer;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[19] = self;  // s3
-        ctx.gpr[21] = 1u;    // s5
-        ctx.gpr[20] = 0u;    // s4
-        ctx.gpr[17] = 2u;    // s1 (the loop counter)
-        call_set(rt, ctx, 0x08B2E2B8u, {0x2710u});
-        do {
-            const u32 child = word(rt, self + (ctx.gpr[17] == 2u ? 4u : 0u));  // s0: the first pass reads +4, the second +0 (the delay slot of the loop test)
-            if (child != 0u && byte_at(rt, child + 0x521u) != 0u) {
-                put(rt, child + 0x50Cu, 0u);
-                if (word(rt, child + 0x508u) == 1u) {
-                    ctx.gpr[18] = 1u;  // s2
-                    do {
-                        call_set(rt, ctx, 0x08B2E2B8u, {0x1F4u});
-                    } while (word(rt, child + 0x508u) == ctx.gpr[18]);
-                }
-                (void)call_indirect(rt, ctx, word(rt, word(rt, child) + 0xCu), {child});
-                const u32 converted = call_set(rt, ctx, 0x088EEEB0u, {word(rt, child + 0x118u)});
-                call_set(rt, ctx, 0x088ECB14u, {child, converted});
-                call_set(rt, ctx, 0x088ED6F4u, {child, 0u});
-                put(rt, child + 0x530u, 0u);
-                put8(rt, child + 0x525u, 0u);  // the delay slot of the jal stores it before the call runs
-                call_set(rt, ctx, 0x08B08D54u, {word(rt, child + 0xA8u)});
-                call_set(rt, ctx, 0x08B08D84u, {word(rt, child + 0xA8u), 0u});
-                call_set(rt, ctx, 0x08B09040u, {word(rt, child + 0xA8u), 0u});
-                put8(rt, child + 0x521u, 0u);
-            }
-            --ctx.gpr[17];
-        } while (ctx.gpr[17] != 0u);
-        answer = call_set(rt, ctx, 0x08B0979Cu, {});
-    }
-    tail_call(ctx, 0x08B09918u, {answer});
-}
-
 // 0x0892052C (a0 = this): on the first use the block 0x08CF2890 gets the float 0x08CF2898 = 1.0473... when
 // 0x08B6441C(0x08CF2890) says so (closed by 0x08B64494). Then the object 0x089260EC(word(this + 8)) is asked twice for
 // its virtual +8 (a1 = 8, then a1 = 0x10): each nonzero answer sets f22 to 0x08CF2898 (the second one negated). Its
@@ -338,4 +294,3 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_f1::name, gt::ReturnKind::kind)
-NEW965(0x088E57CCu, func_088E57CC, Word);

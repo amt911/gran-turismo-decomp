@@ -429,54 +429,6 @@ void traverse_rows(Runtime &rt, AllegrexContext &ctx, u32 call_second, u32 strid
 // the answer. Then 0x08C2DC0C(sp + 8, sp + 4) converts, the output string is replaced (0x08A5BAD8), sp + 8 and sp + 4 are
 // released and the string at sp + 0xC is released (0x08B60804 + maybe 0x08B8542C).
 
-// 0x08836FD4 (a0 = an output string, a1 = a name, a2 = a count, a3 = a pointer, t0 = a second output): with a positive
-// count the pointer's virtual +0xC(sp + 0xC, pointer) runs (0x08C9B798 when it is missing), 0x08B20A54(word(sp + 0xC),
-// 0x08CE2BCC, -1) writes to t0 and word(sp + 0xC) is released (the 0x08D74FD0 marker skipped, 0x08B60804, maybe
-// 0x08B8542C(sp + 1)). Without a count 0x08B20968(0x08CE2BCC, word(t0)) and 0x08B85EB8(sp + 4, answer, sp + 2) and
-// 0x08A6D2D4(sp + 8, sp + 4) produce the string at sp + 8, which replaces a0 (0x08A5BAD8), and sp + 8 and word(sp + 4) are
-// released.
-void func_08836FD4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 output = ctx.gpr[4];
-    const u32 second_output = ctx.gpr[8];
-    ctx.gpr[18] = output;
-    ctx.gpr[17] = second_output;
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 pointer = word(rt, ctx.gpr[7]);
-        ctx.gpr[16] = pointer;
-        if (pointer == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9B798u});
-        call_indirect(rt, ctx, word(rt, word(rt, pointer) + 0xCu), {frame.at(0xCu), pointer});
-        const GuestResult stored = call_result(rt, ctx, 0x08B20A54u, {0x08CE2BCCu, word(rt, frame.at(0xCu)), 0xFFFFFFFFu});
-        // The original loads the string before it stores the answer (t0 may point at sp + 0xC).
-        const u32 head = word(rt, frame.at(0xCu));
-        put(rt, second_output, stored.v0);
-        ctx.gpr[16] = head - 0xCu;
-        ctx.gpr[2] = 0x08D74FD0u;
-        if (head - 0xCu != 0x08D74FD0u) {
-            if (static_cast<s32>(call_result(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu}).v0) <= 0)
-                (void)call_result(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(1u)});
-        }
-        return;
-    }
-    const u32 converted = call(rt, ctx, 0x08B20968u, {0x08CE2BCCu, word(rt, second_output)});
-    ctx.gpr[16] = frame.at(4u);
-    ctx.gpr[17] = frame.at(8u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), converted, frame.at(2u)});
-    call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-    // The branch's delay slot loads a1 on both ways, so 0x08A5B9EC sees it when the assignment is skipped.
-    ctx.gpr[5] = word(rt, frame.at(8u));
-    if (output != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {output, ctx.gpr[5]});
-    (void)call_result(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 head = word(rt, frame.at(4u));
-    ctx.gpr[16] = head - 0xCu;
-    ctx.gpr[2] = 0x08D74FD0u;
-    if (head - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call_result(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu}).v0) <= 0)
-            (void)call_result(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(0u)});
-    }
-}
-
 // 0x088EC42C (a0 = this, a1 = a parameter): a 0x40-byte block at sp + 0x28 is cleared and this's virtual +0x18(this, 0)
 // answers a pair kept at sp + 0x48 / +0x4C with the byte at sp + 0x32 set to 0xFF. 0x08B0979C(), 0x08B09974() ->
 // 0x08B7C830(sp + 0x33, answer, 0x11), 0x08B09F98(sp) and 0x08B09530(sp) prepare the scene, then the virtual +0x68 of
@@ -552,4 +504,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p17::name, gt::ReturnKind::kind)
-NEW20(0x08836FD4, func_08836FD4, Word);

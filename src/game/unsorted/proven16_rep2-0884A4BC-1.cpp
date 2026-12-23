@@ -160,61 +160,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get, boo
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// As `convert_and_assign`, written out: every call also hands on the v1, f0 and a1 its callee leaves (v1 and f0 are
-// visible on exit), and s2 holds the holder across the assign path's calls, as in the original.
-void func_0884A4BC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const auto invoke = [&](u32 target, std::initializer_list<u32> arguments) {
-        const auto result = call_guest(rt, ctx, target, arguments, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.gpr[5] = result.a1;
-        ctx.fpr[0] = result.f0;
-        return result.v0;
-    };
-    const u32 output = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    ctx.gpr[18] = holder;
-    ctx.gpr[17] = output;
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        const u32 temporary = frame.at(8u);
-        ctx.gpr[19] = temporary;
-        invoke(0x08847008u, {temporary, ctx.gpr[5]});
-        const u32 object = word(rt, temporary);
-        ctx.gpr[16] = object;
-        if (object == 0u) invoke(0x08A5BB7Cu, {0x08C9CBBCu});
-        const u32 converted = invoke(0x08846E50u, {object});
-        ctx.gpr[17] = converted;
-        invoke(0x08A5B9ECu, {temporary});
-        const u32 subject = word(rt, holder);
-        ctx.gpr[16] = subject;
-        if (subject == 0u) invoke(0x08A5BB7Cu, {0x08C9CB80u});
-        const u32 vtable = word(rt, subject);
-        ctx.gpr[3] = vtable;
-        const u32 method = word(rt, vtable + 0x3Cu);
-        ctx.gpr[2] = method;
-        const u32 result = invoke(method, {subject});
-        invoke(0x088D47DCu, {converted, result != 0u ? 1u : 0u});
-        return;
-    }
-    const u32 temporary = frame.at(4u);
-    ctx.gpr[18] = temporary;
-    invoke(0x08847008u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);
-    ctx.gpr[16] = object;
-    if (object == 0u) invoke(0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 converted = invoke(0x08846E50u, {object});
-    ctx.gpr[16] = converted;
-    invoke(0x08A5B9ECu, {temporary});
-    const u32 value = invoke(0x088D47D4u, {converted});
-    invoke(0x08A85B1Cu, {frame.at(0u), value});
-    const u32 built = word(rt, frame.at(0u));
-    ctx.gpr[5] = built;
-    if (output != frame.at(0u)) invoke(0x08A5BAD8u, {output, built});
-    invoke(0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- the destructors ------------------------------------------------------------------------------------------
 // 0x089D05FC (a0 = this): stores the two vtables (0 and +0x38), releases the four handles at +0x188..+0x17C, then walks the
 // two 0xC-byte elements at +0x16C and +0x160 downwards from end (+0x178) to begin (+0x160) releasing each one's block,
@@ -234,4 +179,3 @@ void func_0884A4BC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p16::name, gt::ReturnKind::kind)
-NEW192(0x0884A4BCu, func_0884A4BC, Word);

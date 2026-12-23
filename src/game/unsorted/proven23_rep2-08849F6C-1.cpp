@@ -161,51 +161,6 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
     if (ctx.gpr[17] != frame.at(0u)) call_keep(rt, ctx, 0x08A5BAD8u, {ctx.gpr[17], word(rt, frame.at(0u))});
     call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-// 0x08849F6C, written from the asm (not through convert_member_value: its shared else path does not
-// reproduce the delay-slot `lw $a1` at 0x0884A04C, which the original runs on both branches).
-void func_08849F6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    const u32 member_holder = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = member_holder;  // s2
-    ctx.gpr[17] = output;         // s1
-    if (count > 0) {
-        const u32 slot = frame.at(8u);  // s3
-        ctx.gpr[19] = slot;
-        call_keep(rt, ctx, 0x08847008u, {slot, ctx.gpr[5]});
-        const u32 local = word(rt, slot);  // s0
-        ctx.gpr[16] = local;
-        if (local == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-        const u32 converted = call_keep(rt, ctx, 0x08846E50u, {local, ctx.gpr[5]});
-        ctx.gpr[17] = converted;  // s1 = v0 (the delay slot of the dtor call)
-        call_keep(rt, ctx, 0x08A5B9ECu, {slot, ctx.gpr[5]});
-        const u32 member = word(rt, ctx.gpr[18]);  // s0
-        ctx.gpr[16] = member;
-        if (member == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
-        const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, member) + 0x3Cu), {member, ctx.gpr[5]});
-        const u32 argument = answer != 0u ? 1u : 0u;  // sltu $a1, $zero, $v0
-        call_keep(rt, ctx, 0x088D4C0Cu, {converted, argument});
-        return;
-    }
-    const u32 slot = frame.at(4u);  // s2
-    ctx.gpr[18] = slot;
-    call_keep(rt, ctx, 0x08847008u, {slot, ctx.gpr[5]});
-    const u32 local = word(rt, slot);  // s0
-    ctx.gpr[16] = local;
-    if (local == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 converted = call_keep(rt, ctx, 0x08846E50u, {local, ctx.gpr[5]});
-    ctx.gpr[16] = converted;  // s0 = v0
-    call_keep(rt, ctx, 0x08A5B9ECu, {slot, ctx.gpr[5]});
-    const u32 text = call_keep(rt, ctx, 0x088D4BFCu, {converted, ctx.gpr[5]});
-    call_keep(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-    // lw $a1, 0($sp) sits in the delay slot of `beq $s1, $sp`: it runs whichever way the branch goes.
-    ctx.gpr[5] = word(rt, frame.at(0u));
-    if (output != frame.at(0u)) call_keep(rt, ctx, 0x08A5BAD8u, {output, ctx.gpr[5]});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u), ctx.gpr[5]});
-}
-
 // --- 0x0884A07C .. 0x0884AC2C ------------------------------------------------------------------------------------
 // a0 = the output, a2 > 0 selects "set": the converted value is handed to `set` together with the member virtual +0x3C
 // answer (its truth when the thunk takes a flag); a2 <= 0 selects "get": the converted value is turned into a string at
@@ -301,4 +256,3 @@ void set_three_halves(Runtime &rt, AllegrexContext &ctx, unsigned slot) {
 } // namespace gt::game
 
 #define NEW964(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_964_p23::name, gt::ReturnKind::kind)
-NEW964(0x08849F6Cu, func_08849F6C, Word);

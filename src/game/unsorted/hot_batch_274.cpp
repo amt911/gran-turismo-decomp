@@ -179,87 +179,6 @@ void func_08BE7BDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = to;
 }
-// Constructor: chain to the base at 0x08A76ACC, install the vtable at +0, allocate the 0x448-byte payload,
-// clear its +0x30 word, initialise thirty 8-byte entries through 0x088A79AC, zero the payload's first twelve
-// words, hang it at this + 0x14 and install the shared singleton at +0x18 behind a one-time guard byte.
-// Constructor: chain to the base at 0x08A76ACC, install the vtable at +0, allocate the 0x448-byte payload,
-// clear its +0x30 word, initialise thirty 8-byte entries through 0x088A79AC, zero the payload's first twelve
-// words, hang it at this + 0x14 and install the shared singleton at +0x18 behind a one-time guard byte.
-void func_0881CBE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[17] = 0x1Eu;
-    ctx.gpr[16] = object;
-    call_set(rt, ctx, 0x08A76ACCu, {object, argument});
-    put(rt, object, 0x08CBE450u);
-    const u32 payload = call_set(rt, ctx, 0x08B62344u, {0x448u});
-    ctx.gpr[19] = object + 0x14u;
-    ctx.gpr[18] = payload;
-    put(rt, payload + 0x30u, 0u);
-    u32 entry = payload + 0x354u;
-    ctx.gpr[16] = entry;
-    do {
-        call_set(rt, ctx, 0x088A79ACu, {entry, 0u});
-        --ctx.gpr[17];
-        entry += 0x8u;
-    } while (ctx.gpr[17] != 0u);
-    for (u32 offset = 0u; offset <= 0x2Cu; offset += 4u) put(rt, payload + offset, 0u);
-    put(rt, object + 0x14u, payload);
-    // one-time initialisation of the shared holder at 0x08D75130, guarded by the byte at 0x08D75128
-    const u32 guard = 0x08D75128u, holder = 0x08D75130u;
-    ctx.gpr[17] = guard;
-    ctx.gpr[2] = high_half(holder);
-    if (signed_byte(rt, guard) == 0) {
-        if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-            put(rt, holder, 0x08CBE560u);
-            call_set(rt, ctx, 0x08B64494u, {guard});
-        } else {
-            ctx.gpr[2] = high_half(holder); // the `lui` half the tail of the short path leaves in v0
-        }
-    }
-    ctx.gpr[16] = holder;
-    put(rt, object + 0x18u, holder);
-}
-// 0x0883F40C (a0 = the object, a1 = a signed level, a2 = a pair whose objects sit at +4 and +8): nothing below level 3. Otherwise 0x0883B848(a2)
-// gives the two words (v0, v1) that stay; each pair object answers through its vtable slot +0x3C (answer_of), and 0x0883A3DC(v0, v1, the first
-// answer, the second answer) runs. Unless it returned -1 in both halves, 0x08A5DEE8 fills a stack slot that goes to 0x08A5BAD8 (for the object,
-// unless the object is that slot) and then to 0x08A5B9EC.
-void func_0883F40C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {17u, 0x14u}, {31u, 0x28u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}});
-    ctx.gpr[5] = static_cast<s32>(ctx.gpr[5]) < 3 ? 1u : 0u;
-    if (ctx.gpr[5] != 0u) return;
-    const u32 object = ctx.gpr[4];
-    const u32 pair = ctx.gpr[6];
-    ctx.gpr[4] = pair;
-    call_here(rt, ctx, 0x0883B848u);
-    const u32 lo = ctx.gpr[2];
-    const u32 hi = ctx.gpr[3];
-    const u32 first_answer = answer_of(rt, ctx, word(rt, pair + 4u));
-    const u32 second_answer = answer_of(rt, ctx, word(rt, pair + 8u));
-    ctx.gpr[4] = lo;
-    ctx.gpr[5] = hi;
-    ctx.gpr[6] = first_answer;
-    ctx.gpr[7] = second_answer;
-    call_here(rt, ctx, 0x0883A3DCu);
-    const u32 result = ctx.gpr[2];
-    const u32 result_hi = ctx.gpr[3];
-    ctx.gpr[6] = result;
-    ctx.gpr[4] = 0xFFFFFFFFu;
-    if (!(result == 0xFFFFFFFFu && result_hi == 0xFFFFFFFFu)) {
-        ctx.gpr[7] = result_hi;
-        ctx.gpr[4] = frame.at(0u);
-        call_here(rt, ctx, 0x08A5DEE8u);
-        ctx.gpr[5] = word(rt, frame.at(0u));
-        if (object != frame.at(0u)) {
-            ctx.gpr[4] = object;
-            call_here(rt, ctx, 0x08A5BAD8u);
-        }
-        ctx.gpr[4] = frame.at(0u);
-        call_here(rt, ctx, 0x08A5B9ECu);
-    }
-}
 // 0x08872054 (a0 = the object, f12 = a float): works on the block at +0x24, with the upper end at +0x1C and the lower at +0x14. When lower <= upper,
 // +0x18 takes the float at +0x10 and the flag word at +0x20 takes its bit 0 into bit 1 with bit 0 cleared (v0 is the flag word as read). Otherwise
 // the ratio upper / lower (minus 0.5 and offset by pi through 0x08B66524, then +1, when flag bit 2 is set) goes through 0x08B67720 with the floats at
@@ -459,8 +378,6 @@ void func_08A4CFEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT274(0x08BE79E4u, func_08BE79E4, Word);
 HOT274(0x08BE7AE0u, func_08BE7AE0, Word);
 HOT274(0x08BE7BDCu, func_08BE7BDC, Word);
-HOT274(0x0881CBE8u, func_0881CBE8, Word);
-HOT274(0x0883F40Cu, func_0883F40C, Word);
 HOT274(0x08872054u, func_08872054, Word);
 HOT274(0x089106A4u, func_089106A4, Word);
 // HOT274(0x0890F90Cu, func_0890F90C, Word);  // no comparable synthetic case yet
