@@ -572,49 +572,6 @@ void func_08A97E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Calls the virtual +0x68 of every object in the list at 0x08D77184 (a node: next word at +0, object at +4), then 0x08ABA3AC(),
 // then the virtual +0x6C of every object in the list again.
 void func_08ABB2E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = 0x08D70000u; G[16] = word(rt, 0x08D77184u); if (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); for (;;) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x68u); call_here(rt, ctx, G[2]); G[16] = word(rt, G[16]); if (G[16] == 0u) break; G[4] = word(rt, G[16] + 4u); } } call_here(rt, ctx, 0x08ABA3ACu); G[16] = word(rt, 0x08D77184u); if (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); for (;;) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x6Cu); call_here(rt, ctx, G[2]); G[16] = word(rt, G[16]); if (G[16] == 0u) break; G[4] = word(rt, G[16] + 4u); } } } G[16] = s0; G[17] = s1; }
-// a0 = self, a1 = an index. The object from 0x08ADB278(self, 0x08C90E8C) (null answers 0) must have a table at +0x68 and the
-// index must lie in 0 .. word(obj+0x6C)-1 (signed); then the answer is word(obj+0x14) + the entry's word +0x10 at table + 12 *
-// index, or 0x08C90E14 when that word is null. Other cases answer 0.
-void func_08ADC0F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[5] = 0x08C90E8Cu;
-    call_here(rt, ctx, 0x08ADB278u);
-    const u32 object = ctx.gpr[2];
-    u32 answer = 0u;
-    if (object != 0u) {
-        const u32 table = word(rt, object + 0x68u);
-        const s32 count_less_one = static_cast<s32>(word(rt, object + 0x6Cu) - 1u);
-        if (table != 0u && static_cast<s32>(index) >= 0 && static_cast<s32>(index) <= count_less_one) {
-            const u32 entry = table + index * 12u;
-            const u32 base = word(rt, entry + 0x10u);
-            answer = base != 0u ? word(rt, object + 0x14u) + base : 0x08C90E14u;
-        }
-    }
-    ctx.gpr[2] = answer;
-}
-// a0 = self, a1 = an index, a2 = an out pointer. The object from 0x08ADB278(self, 0x08C90FD0) (null answers 0) must have a table at
-// +0x28 and the index must lie in 0 .. word(obj+0x30)-1 (signed); then the entry (table + 8 * index) word +8 is stored at *a2 and
-// the answer is word(obj+0x14) + the entry's word +0xC. Other cases answer 0.
-void func_08ADCEC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[5] = 0x08C90FD0u;
-    call_here(rt, ctx, 0x08ADB278u);
-    const u32 object = ctx.gpr[2];
-    u32 answer = 0u;
-    if (object != 0u) {
-        const u32 table = word(rt, object + 0x28u);
-        const s32 count_less_one = static_cast<s32>(word(rt, object + 0x30u) - 1u);
-        if (table != 0u && static_cast<s32>(index) >= 0 && static_cast<s32>(index) <= count_less_one) {
-            const u32 entry = table + index * 8u;
-            put(rt, out, word(rt, entry + 8u));
-            answer = word(rt, object + 0x14u) + word(rt, entry + 0xCu);
-        }
-    }
-    ctx.gpr[2] = answer;
-}
 // a0 = self, a1 = a count. The count times, the virtual +0x34 of self answers a byte v and the total becomes
 // total * 100 + 10 * (v >> 4) + (v & 15) (arithmetic shift). Answers the total (0 for a count <= 0).
 void func_08AE3D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1018,8 +975,6 @@ HOT198(0x08A33148u, func_08A33148, Word);
 HOT198(0x08A97DC8u, func_08A97DC8, Word);
 HOT198(0x08A97E4Cu, func_08A97E4C, Word);
 // HOT198(0x08ABB2E4u, func_08ABB2E4, Word);  // no comparable synthetic case yet
-HOT198(0x08ADC0F8u, func_08ADC0F8, Word);
-HOT198(0x08ADCEC4u, func_08ADCEC4, Word);
 HOT198(0x08AE3D30u, func_08AE3D30, Word);
 // HOT198(0x08AE753Cu, func_08AE753C, Word);  // no comparable synthetic case yet
 // HOT198(0x08AE91CCu, func_08AE91CC, Word);  // no comparable synthetic case yet

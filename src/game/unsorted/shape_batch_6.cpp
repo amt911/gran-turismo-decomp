@@ -57,14 +57,6 @@ void func_08AD6080(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08ABBEF8u, {word(rt, self + 0x28u), 1u});
 }
 
-// Forwards the object at a1+0x50 when there is one.
-void func_08B17AC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[5] + 0x50u);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x08B17AB8u, {});
-}
-
 // Swaps the bytes at base+a1 and base+a2.
 void func_08B2A3D0(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4] + ctx.gpr[5];
@@ -1335,27 +1327,6 @@ void func_08A1E97C(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08A1E4B4u, {0x0u, first, second, third, fourth});
 }
 
-// Forwards to a1 with the word at +0x38 when the flag at +0x41 is set.
-void func_08A24A2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = ctx.gpr[4] + 0x34u;
-    const u32 target_object = ctx.gpr[5];
-    const u32 flag = rt.memory().load8(member + 0xDu);
-    ctx.gpr[2] = flag;
-    ctx.gpr[3] = member;
-    ctx.gpr[4] = target_object;
-    if (flag != 0u) gt::tail_call(ctx, 0x08A24584u, {target_object, word(rt, member + 0x4u)});
-}
-// func_08A24A2C with other constants:
-void func_08A24AE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = ctx.gpr[4] + 0x10u;
-    const u32 target_object = ctx.gpr[5];
-    const u32 flag = rt.memory().load8(member + 0xDu);
-    ctx.gpr[2] = flag;
-    ctx.gpr[3] = member;
-    ctx.gpr[4] = target_object;
-    if (flag != 0u) gt::tail_call(ctx, 0x08A24584u, {target_object, word(rt, member + 0x4u)});
-}
-
 // Address of byte `a1` of the buffer at +0x14, or 0 past its size at +0x18.
 void func_08A445F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1653,7 +1624,6 @@ SHAPE6(0x08AD3BF8u, func_08AD3BF8, Word);
 SHAPE6(0x08AD3B40u, func_08AD3B40, Word);
 SHAPE6(0x08AD5990u, func_08AD5990, Word);
 SHAPE6(0x08AD6080u, func_08AD6080, Word);
-SHAPE6(0x08B17AC8u, func_08B17AC8, Word);
 SHAPE6(0x08B2A3D0u, func_08B2A3D0, Word);
 SHAPE6(0x08B2B8D0u, func_08B2B8D0, Word);
 SHAPE6(0x08B2B8ECu, func_08B2B8EC, Word);
@@ -1883,8 +1853,6 @@ SHAPE6(0x08A1E410u, func_08A1E410, Word);
 SHAPE6(0x08A1E93Cu, func_08A1E93C, Word);
 SHAPE6(0x08A1E95Cu, func_08A1E95C, Word);
 SHAPE6(0x08A1E97Cu, func_08A1E97C, Word);
-SHAPE6(0x08A24A2Cu, func_08A24A2C, Word);
-SHAPE6(0x08A24AE4u, func_08A24AE4, Word);
 SHAPE6(0x08A445F4u, func_08A445F4, Word);
 SHAPE6(0x08A94928u, func_08A94928, Word);
 SHAPE6(0x08A530B8u, func_08A530B8, Word);

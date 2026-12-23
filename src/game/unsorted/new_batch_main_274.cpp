@@ -1035,29 +1035,6 @@ void func_08918734(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// 0x08ADD674 (a0 = the object): the table at 0x08D40628's counter at +0x40 drops by one when self->+0x78 is set; when
-// self->+0x70 is set its counter at +0x48 drops by one and func_08ADD504(self) runs; then, unless +0x40 is positive or
-// +0x44 is, func_08ADEB40(0) runs. v0 is the +0x44 word (the blezl delay slot overwrites v0 on both exits), or the
-// last call's result.
-void func_08ADD674(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kCounters = 0x08D40628u;
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    if (word(rt, self + 0x78u) != 0u) put(rt, kCounters + 0x40u, word(rt, kCounters + 0x40u) - 1u);
-    if (word(rt, self + 0x70u) != 0u) {
-        const u32 dropped = word(rt, kCounters + 0x48u) - 1u;
-        put(rt, kCounters + 0x48u, dropped);
-        call_set(rt, ctx, 0x08ADD504u, {self});
-    }
-    const u32 first = word(rt, kCounters + 0x40u);
-    ctx.gpr[2] = first;
-    if (static_cast<s32>(first) > 0) return;
-    ctx.gpr[2] = word(rt, kCounters + 0x44u);  // the delay slot of the branch-likely
-    ctx.gpr[4] = 0u;
-    if (static_cast<s32>(ctx.gpr[2]) > 0) return;
-    call_set(rt, ctx, 0x08ADEB40u, {0u});
-}
-
 // 0x08ADFC64 (a0 = the object): func_08ADDCD4(a0, 0x08C9113C) answers a record; a null one leaves v0 = 0. When bit 3
 // of its byte at +0x8B is clear: func_08AEB808, bit 3 set in the bytes at +0x8A and +0x8B, func_08AEB82C. Then
 // func_08AEB808, bit 3 set in the word at +0xC, func_08AEB82C.
@@ -1200,6 +1177,5 @@ NEW180(0x088FAD1Cu, func_088FAD1C, Word);
 NEW180(0x08918734u, func_08918734, Word);
 NEW180(0x089FA398u, func_089FA398, Word);
 NEW180(0x08A05908u, func_08A05908, Word);
-NEW180(0x08ADD674u, func_08ADD674, Word);
 NEW180(0x08ADFC64u, func_08ADFC64, Word);
 

@@ -339,13 +339,6 @@ void func_08AF23B4(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(self + 0x14u, static_cast<std::uint8_t>(ctx.gpr[5]));
 }
 
-// Forwards the second argument as the first, with a null second.
-void func_08B08AAC(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = ctx.gpr[5];
-    ctx.gpr[5] = 0u;
-    gt::tail_call(ctx, 0x08B36018u, {});
-}
-
 // Forwards with the third argument, an integer, as a float.
 void func_08B57300(Runtime &, AllegrexContext &ctx) {
     ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[6]);
@@ -409,5 +402,4 @@ SHAPE31(0x08AF1268u, func_08AF1268, Word);
 SHAPE31(0x08AF1354u, func_08AF1354, Word);
 SHAPE31(0x08AF136Cu, func_08AF136C, Word);
 SHAPE31(0x08AF23B4u, func_08AF23B4, Void);
-SHAPE31(0x08B08AACu, func_08B08AAC, Word);
 SHAPE31(0x08B57300u, func_08B57300, Word);

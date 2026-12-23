@@ -51,91 +51,6 @@ void put8(Runtime &rt, u32 a, u32 v) { rt.memory().store8(a, static_cast<std::ui
 // the new value * 0x089491A0(a0, f12 = state+0x534).
 
 // --- 0x08AE5D60 ---
-// a0 = a value only the 0x80 / 0x90 cases forward, a1 = the object, a2 = a flag that suppresses the store at +0x55.
-// v0 = the first virtual slot's answer (0x2C); with bit 7 set, the slot at 0x34 answers a new code byte that is
-// written to +0x54. The byte's high nibble (hi) and low nibble (low) are range-checked against the four bytes at
-// +0x84..+0x87; inside the range the slots at 0x30 are asked for the two halves of a word handed to 0x08AE0CD8 and
-// the dispatch runs with hi = 0xB0 anyway. hi selects a handler (0x80/0x90 take a0, 0xB0 answers v0 = 0 when
-// 0x08AE5878 fails and restores +0x48/+0x4C), and every other hi logs through 0x08AD83B8 when the flag word at
-// 0x08CDFB3C has bit 0 and then calls slot 0x34. v0 = 1 except on the 0xB0 failure path.
-void func_08AE5D60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 value = ctx.gpr[4];  // s6
-    const u32 object = ctx.gpr[5]; // s2
-    const u32 flag = ctx.gpr[6];   // s7
-    const u32 saved48 = word(rt, object + 0x48u);  // s5, loaded in the jalr's delay slot
-    const u32 first = call_indirect(rt, ctx, word(rt, object + 0x2Cu), {object});
-    u32 code;
-    if ((first & 0x80u) != 0u) {
-        code = call_indirect(rt, ctx, word(rt, object + 0x34u), {object});
-        put8(rt, object + 0x54u, code);
-        code &= 0xFFu;  // s3
-    } else {
-        code = rt.memory().load8(object + 0x54u);
-    }
-    const u32 low = code & 0xFu;    // s4
-    const u32 hi = code & 0xF0u;    // s1
-    bool in_range = !(hi < rt.memory().load8(object + 0x84u));
-    if (in_range) in_range = !(rt.memory().load8(object + 0x85u) < hi);
-    if (in_range) in_range = !(low < rt.memory().load8(object + 0x86u));
-    if (in_range) in_range = !(rt.memory().load8(object + 0x87u) < low);
-    if (in_range) {
-        const u32 slot_a = word(rt, object + 0x30u);
-        const u32 high_byte = call_indirect(rt, ctx, slot_a, {object, 1u});
-        const u32 slot_b = word(rt, object + 0x30u);
-        const u32 low_byte = call_via(rt, ctx, high_byte << 8, slot_b, {object, 0u}).v0;
-        const u32 argument = (code << 16) | (high_byte << 8) | low_byte;
-        const u32 table = word(rt, word(rt, object + 0x10u) + 0x10u);
-        call(rt, ctx, 0x08AE0CD8u, {word(rt, table + 0x8u), argument});
-    }
-    if (hi == 0x80u) {
-        call(rt, ctx, 0x08AE577Cu, {value, object, low, 0u});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (hi == 0x90u) {
-        call(rt, ctx, 0x08AE577Cu, {value, object, low, 1u});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (hi == 0xB0u) {
-        if (call(rt, ctx, 0x08AE5878u, {object, low}) != 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        put(rt, object + 0x48u, saved48);
-        put(rt, object + 0x4Cu, 0u);
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (hi == 0xC0u) {
-        call(rt, ctx, 0x08AE5B50u, {object, low});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (hi == 0xD0u) {
-        call(rt, ctx, 0x08AE5BDCu, {object, low});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (hi == 0xE0u) {
-        call(rt, ctx, 0x08AE5BFCu, {object, low});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (hi == 0xF0u) {
-        call(rt, ctx, 0x08AE5C60u, {object, low});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C9145Cu, 0x9AAu, 0x08C918ECu, code});
-    }
-    if (flag != 0u) put8(rt, object + 0x55u, 1u);
-    call_indirect(rt, ctx, word(rt, object + 0x34u), {object});
-    ctx.gpr[2] = 1u;
-}
-
 // --- 0x088627F4 ---
 // a0 = owner. state = word(owner) + 0x3F80; two probes (0x08891608, 0x08891544) must answer non-zero. 0x088915C8
 // and 0x088915D4 answer two objects, three 8-byte temporaries are built at sp+0/8/0x10 and handed to 0x08861B20;
@@ -244,7 +159,6 @@ void func_088627F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace
 
 #define NEW996(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_996::name, gt::ReturnKind::kind)
-NEW996(0x08AE5D60u, func_08AE5D60, Word);
 NEW996(0x088627F4u, func_088627F4, Word);
 
 } // namespace new_batch_main_996

@@ -79,37 +79,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 // 0x08A75C80 (a0 = object, a1 = range pointer): resets the object, allocates the range size (rounded down to 4) through 0x08A5BC20,
 // and fills it through 0x08C250A0 with a3 = the frame's scratch word; v0 = that result.
 
-// 0x08AE753C (a0 = object, a1 = key, a2 = shift): walks the whole chain from object+0x1C; every node whose word +8 >> shift equals
-// the key goes to 0x08AE740C (the next link is read before the call) and the walk goes on. v0/v1 are what the last step left: the next
-// link's sign flag and the shifted value, or the callee's results; v0 = flag and v1 = link when the first link is already negative.
-void func_08AE753C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 shift = ctx.gpr[6];
-    u32 a2 = shift;
-    const u32 link = word(rt, object + 0x1Cu);
-    u32 v0 = static_cast<s32>(word(rt, link + 0x8u)) < 0 ? 1u : 0u;
-    u32 v1 = link;
-    u32 node = v0 == 0u ? link : 0u;
-    while (node != 0u) {
-        const u32 next = word(rt, node + 0x4u);
-        v1 = static_cast<u32>(static_cast<s32>(word(rt, node + 0x8u)) >> (shift & 31u));
-        v0 = static_cast<s32>(word(rt, next + 0x8u)) < 0 ? 1u : 0u;
-        const u32 following = v0 == 0u ? next : 0u;
-        if (v1 == key) {
-            const gt::GuestResult result = call_guest(rt, ctx, 0x08AE740Cu, {node, next, a2}, {});
-            v0 = result.v0;
-            v1 = result.v1;
-            a2 = 0x08D409A4u;  // 0x08AE740C always leaves its list head's address in a2
-        }
-        node = following;
-    }
-    ctx.gpr[4] = 0u;
-    ctx.gpr[3] = v1;
-    ctx.gpr[2] = v0;
-}
-
 // 0x089F86F8: the same shape as 0x089A1298 with vtable 0x08CC7C38, +0x38 0x08CC7E24, constructor 0x08BE5B74 and shift 6.
 
 // 0x089D57EC (a0 = self): fetches a pointer into the frame slot through 0x089D57AC; a null pointer makes 0x08A5BB7C report 0x08CA6DB0;
@@ -128,4 +97,3 @@ void func_08AE753C(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_f23::name, gt::ReturnKind::kind)
-NEWM(0x08AE753Cu, func_08AE753C, Word);

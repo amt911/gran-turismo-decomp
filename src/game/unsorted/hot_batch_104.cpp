@@ -377,69 +377,6 @@ void func_08B564A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// func_08AFFCF4(this = a0): recomputes the bounding box this[0x26..0x2B] of a mesh. The pairs (v0, v1) the vector helpers hand back are spilled and passed on through the stack exactly as the original does (the helpers read them through pointers into the frame): func_08C45F08(this, this + 0x20) and func_08C46184(sp + 0x44, pair) build the transform at sp + 0x44. The minimum corner this + 0x98 is set to 0x7F7FFFFF (FLT_MAX) in its three floats and the maximum corner this + 0xA4 to 0xFF7FFFFF (-FLT_MAX). Then, for each block of 0x200 bytes of the table this[0x36] + 0x80 (this[0x36] + 0x7E halfwords of them; the kind count (word +0x1FC >> 8) & 0xF names how many 16-byte entries the block holds): for each entry, func_08C45D84 / func_08C45F1C build the (transform, entry) pair, func_08C46A5C(sp + 0x34, transform, entry) transforms the entry, its three floats are copied to sp + 0x28, func_08C45E6C(min, sp + 0x28) / func_08C46594(min, pair) fold it into the minimum and func_08C45E58(max, sp + 0x28) / func_08C4653C(max, pair) into the maximum. v0 = the end of the table.
-// Branches the routes do not take: see the list at the top of the file.
-void func_08AFFCF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xE0u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t minimum = self + 0x98u, maximum = self + 0xA4u;
-    ctx.gpr[5] = self + 0x20u;
-    GuestResult pair = call_setf(rt, ctx, 0x08C45F08u, {self, self + 0x20u}, {});
-    put(rt, frame.at(0x90u), pair.v0);
-    put(rt, frame.at(0x94u), pair.v1);
-    put(rt, frame.at(0x20u), pair.v0);
-    put(rt, frame.at(0x24u), pair.v1);  // the delay slot of the jal
-    (void)call_setf(rt, ctx, 0x08C46184u, {frame.at(0x44u), pair.v0, pair.v1}, {});
-    put(rt, self + 0x98u, 0x7F7FFFFFu);
-    put(rt, minimum + 8u, 0x7F7FFFFFu);
-    put(rt, minimum + 4u, 0x7F7FFFFFu);
-    put(rt, self + 0xA4u, 0xFF7FFFFFu);
-    put(rt, maximum + 8u, 0xFF7FFFFFu);
-    put(rt, maximum + 4u, 0xFF7FFFFFu);
-    const std::uint32_t pool = word(rt, self + 0xD8u);
-    std::uint32_t block = pool + 0x80u;
-    const std::uint32_t end = block + (half_u(rt, pool + 0x7Eu) << 9);
-    put(rt, frame.at(0xA0u), end);
-    ctx.gpr[2] = end;
-    if (block == end) return;
-    for (;;) {
-        const std::uint32_t last = block + (((word(rt, block + 0x1FCu) >> 8) & 0xFu) << 4);
-        put(rt, frame.at(4u), block);
-        if (last != block) {
-            do {
-                const std::uint32_t element = call_setf(rt, ctx, 0x08C45D84u, {frame.at(4u)}, {}).v0;
-                pair = call_setf(rt, ctx, 0x08C45F1Cu, {frame.at(0x44u), element}, {});
-                put(rt, frame.at(0u), frame.at(0x18u));
-                const std::uint32_t source = word(rt, frame.at(0u));
-                put(rt, frame.at(0x18u), pair.v0);
-                put(rt, frame.at(0x1Cu), pair.v1);
-                put(rt, frame.at(0x90u), pair.v0);
-                put(rt, frame.at(0x94u), pair.v1);
-                (void)call_setf(rt, ctx, 0x08C46A5Cu, {frame.at(0x34u), word(rt, source), word(rt, source + 4u)}, {});
-                put(rt, frame.at(0x28u), word(rt, frame.at(0x34u)));
-                put(rt, frame.at(0x2Cu), word(rt, frame.at(0x38u)));
-                put(rt, frame.at(0x30u), word(rt, frame.at(0x3Cu)));  // the delay slot of the jal
-                pair = call_setf(rt, ctx, 0x08C45E6Cu, {minimum, frame.at(0x28u)}, {});
-                put(rt, frame.at(0x10u), pair.v0);
-                put(rt, frame.at(0x14u), pair.v1);
-                put(rt, frame.at(0x90u), pair.v0);
-                put(rt, frame.at(0x94u), pair.v1);  // the delay slot of the jal
-                (void)call_setf(rt, ctx, 0x08C46594u, {minimum, word(rt, frame.at(0x10u)), word(rt, frame.at(0x14u))}, {});
-                pair = call_setf(rt, ctx, 0x08C45E58u, {maximum, frame.at(0x28u)}, {});
-                put(rt, frame.at(8u), pair.v0);
-                put(rt, frame.at(0xCu), pair.v1);
-                put(rt, frame.at(0x90u), pair.v0);
-                put(rt, frame.at(0x94u), pair.v1);  // the delay slot of the jal
-                (void)call_setf(rt, ctx, 0x08C4653Cu, {maximum, word(rt, frame.at(8u)), word(rt, frame.at(0xCu))}, {});
-                put(rt, frame.at(4u), word(rt, frame.at(4u)) + 0x10u);
-            } while (last != word(rt, frame.at(4u)));
-        }
-        ctx.gpr[2] = word(rt, frame.at(0xA0u));
-        block += 0x200u;
-        if (block == word(rt, frame.at(0xA0u))) break;
-    }
-}
-
 
 // ---- end of functions ----
 }  // namespace
@@ -464,4 +401,3 @@ HOT104(0x08B1A644u, func_08B1A644, Word);
 // HOT104(0x08AC800Cu, func_08AC800C, Word);  // HOT104: compared 0: all 5 cases not comparable (kernel isolation, LwMutex contention in the pool lock)
 HOT104(0x08B568DCu, func_08B568DC, Word);
 HOT104(0x08B564A8u, func_08B564A8, Word);
-HOT104(0x08AFFCF4u, func_08AFFCF4, Word);

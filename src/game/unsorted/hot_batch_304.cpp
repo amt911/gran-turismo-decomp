@@ -183,59 +183,6 @@ void func_08A9FB90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
     ctx.gpr[3] = result;
 }
-// 0x08B0A1F0 (a0 = the owner, a1 = the argument): the owner's kind at +4 picks the path. Kind 1 calls 0x08B0980C, and when the
-// owner's text pointer at +0x14 is set and matches 0x08B089D4's result, 0x08B08D30 runs on it. Kind 2 calls 0x08B0980C and
-// 0x08B08898 and, on success, 0x08B09A04, 0x08B089D4 and 0x08B30660 with the owner's fields. Then 0x08B09538 gets a 0x20-byte
-// record (kind -1). Returns the last call's v0 (0 when a branch stops early).
-void func_08B0A1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x40u}, {16u, 0x30u}, {21u, 0x44u}, {19u, 0x3Cu}, {18u, 0x38u}, {17u, 0x34u}});
-    const u32 kind = word(rt, owner + 0x4u);
-    bool post = false;
-    if (kind == 1u) {
-        const u32 q = call_set(rt, ctx, 0x08B0980Cu, {arg});
-        const u32 z = word(rt, owner + 0x14u);
-        ctx.gpr[2] = z;
-        if (z != 0u) {
-            const u32 expected = word(rt, owner + 0x10u);
-            const u32 r = call_set(rt, ctx, 0x08B089D4u, {q});
-            if (expected == r) {
-                ctx.gpr[5] = z;
-                call_set(rt, ctx, 0x08B08D30u, {q});
-                post = true;
-            }
-        }
-    } else if (kind == 2u) {
-        const u32 q = call_set(rt, ctx, 0x08B0980Cu, {arg});
-        const u32 found = call_set(rt, ctx, 0x08B08898u, {q});
-        if (found != 0u) {
-            const u32 service = call_set(rt, ctx, 0x08B09A04u, {arg});  // kept in s0 by the next jal's delay slot
-            const u32 f2 = word(rt, owner + 0x8u);
-            const u32 f3 = word(rt, owner + 0xCu);
-            const u32 f1 = word(rt, q);
-            const u32 r = call_set(rt, ctx, 0x08B089D4u, {q});
-            put(rt, frame.at(0x0u), 0u);
-            put(rt, frame.at(0x4u), 0u);
-            call_set(rt, ctx, 0x08B30660u, {service, arg, f2, f3, f1, r, 1u, 1u});
-            post = true;
-        }
-    } else {
-        post = true;
-    }
-    if (post) {
-        put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x24u), owner);
-        put(rt, frame.at(0x10u), 0x20u);
-        put(rt, frame.at(0x14u), 0u);
-        put(rt, frame.at(0x18u), 0u);
-        put(rt, frame.at(0x1Cu), 0xFFFFFFFFu);
-        put(rt, frame.at(0x28u), 0u);
-        put(rt, frame.at(0x2Cu), 0u);
-        call_set(rt, ctx, 0x08B09538u, {frame.at(0x10u)});
-    }
-}
 // 0x08B637DC (a0 = a text, a1 = the source bytes, a2 = the output record): writes the record's pointer (+0) from a0 through
 // 0x08B726FC, reads the first byte of the source through 0x08B63574 and 0x08B636A0 (unless it is 0xFF), then stores the
 // bytes at +0x14 and +0x15 and the pointers at +0xC and +0x10 through 0x08B63614 (the length goes to its out slot).
@@ -342,6 +289,5 @@ void func_089928A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT304(0x08AFBDB0u, func_08AFBDB0, Word);
 // HOT304(0x08C2DF68u, func_08C2DF68, Word);  // no comparable synthetic case yet
 HOT304(0x08A9FB90u, func_08A9FB90, Word);
-HOT304(0x08B0A1F0u, func_08B0A1F0, Word);
 HOT304(0x08B637DCu, func_08B637DC, Word);
 HOT304(0x089928A0u, func_089928A0, Word);

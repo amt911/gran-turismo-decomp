@@ -926,24 +926,6 @@ void func_08AEF958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.fpr[0] = psp_mul(ctx.fpr[1], float_at(rt, 0x08CB6158u));
     }
 }
-// 0x08AF826C: v0 = 0 when f12 is above the float at 0x08CE0A14 (T), 1 when above T/2, 2 when above T/4, else 3.
-void func_08AF826C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float threshold = float_at(rt, 0x08CE0A14u);
-    ctx.fpr[1] = threshold;
-    ctx.gpr[1] = 0x3F000000u;
-    ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[1]);
-    ctx.gpr[2] = 0u;
-    const bool above_full = threshold < ctx.fpr[12];
-    ctx.fpr[2] = psp_mul(threshold, ctx.fpr[0]);
-    if (above_full) return;
-    const bool above_half = ctx.fpr[2] < ctx.fpr[12];
-    ctx.gpr[1] = 0x3E800000u;
-    ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[1]);
-    ctx.fpr[0] = psp_mul(threshold, ctx.fpr[0]);
-    ctx.gpr[2] = 1u;
-    if (above_half) return;
-    ctx.gpr[2] = ctx.fpr[0] < ctx.fpr[12] ? 2u : 3u;
-}
 // 0x08B0A744: 0x08B0A5F0() returns an object; its vtable entry at +0x8C is called with (object, 0) and the pair
 // (result, vtable) is returned — or (-1, -1) when the object is null or both the result and the vtable word are 0.
 void func_08B0A744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1367,7 +1349,6 @@ HOT187(0x08AEBCB8u, func_08AEBCB8, Word);
 HOT187(0x08AEF8E4u, func_08AEF8E4, Word);
 HOT187(0x08AEF958u, func_08AEF958, Float);
 HOT187(0x08AEFCF0u, func_08AEFCF0, Word);
-HOT187(0x08AF826Cu, func_08AF826C, Word);
 HOT187(0x08AF8C54u, func_08AF8C54, Word);
 HOT187(0x08B0157Cu, func_08B0157C, Word);
 HOT187(0x08B097ACu, func_08B097AC, Word);

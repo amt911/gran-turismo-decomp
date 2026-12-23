@@ -304,27 +304,6 @@ void func_08C25B2C(Runtime &rt, AllegrexContext &ctx) { tree_insert(rt, ctx, 0x0
 void func_088BA534(Runtime &rt, AllegrexContext &ctx) { read_and_advance(rt, ctx); }
 void func_088F19DC(Runtime &rt, AllegrexContext &ctx) { read_and_advance(rt, ctx); }
 
-// 0x08AD3E70: the first time the counter at 0x08D404D0 reaches 1: 0x08AD354C(1) answers a number, a text is formatted from it
-// with the format 0x08CB4A3C into a buffer on the frame, 0x08B10204 turns that into a 0x3C-byte block, which is copied to the
-// bottom of the frame, and its word at +0x20 goes to 0x08D404CC and to 0x08AD3D7C. v0 = the lui leftover 0x08D40000 when the
-// counter is not 1.
-void func_08AD3E70(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x490u);
-    const u32 count = word(rt, 0x08D404D0u) + 1u;
-    ctx.gpr[2] = (0x08D404D0u >> 16) << 16;
-    ctx.gpr[3] = count;
-    ctx.gpr[4] = 1u;
-    put(rt, 0x08D404D0u, count);
-    if (count != 1u) return;
-    const u32 number = call(rt, ctx, 0x08AD354Cu, {1u});
-    call(rt, ctx, 0x08B37640u, {frame.at(0x40), 0x08CB4A3Cu, number});
-    call(rt, ctx, 0x08B10204u, {frame.at(0x440), frame.at(0x40), 1u});
-    for (u32 offset = 0u; offset < 15u * 4u; offset += 4u) put(rt, frame.at(offset), word(rt, frame.at(0x440u + offset)));
-    const u32 value = word(rt, frame.at(0x20));
-    put(rt, 0x08D404CCu, value);
-    call(rt, ctx, 0x08AD3D7Cu, {value});
-}
-
 // 0x08B62934 (a0 = a cursor object, a1 = an offset, a2 = a value, a3 = an object, t0 / t1 / t2 = a (word, word, word) triple, t3 = the
 // result block): when the words at +4 of a0 and a3 are equal the block gets (t0, a2, a state 1 or 6, or 1 for a1 == -2) and the answer is 0;
 // when they differ and t0 == t2 and the first word equals the word at +4 of t1 the block gets a2 at +8 and the answer is 0; otherwise the
@@ -876,7 +855,6 @@ NEW_MAIN57(0x08BFE808u, func_08BFE808, Word);
 NEW_MAIN57(0x08C25B2Cu, func_08C25B2C, Word);
 NEW_MAIN57(0x088BA534u, func_088BA534, Word);
 NEW_MAIN57(0x088F19DCu, func_088F19DC, Word);
-NEW_MAIN57(0x08AD3E70u, func_08AD3E70, Word);
 NEW_MAIN57(0x08BAC46Cu, func_08BAC46C, Word);
 NEW_MAIN57(0x08AEC61Cu, func_08AEC61C, Word);
 NEW_MAIN57(0x08B95120u, func_08B95120, Word);

@@ -908,23 +908,6 @@ void func_08C527C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08AF2238(this, a1): func_08B569A0(), func_08B564A8(), func_08AF22A4(this, a1), func_08B56940(); then, when the byte this[8] is set, the tail call func_08B58218(4). v0 = that byte, or 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the byte this[8] being 0 (the `beqz` to the return, v0 = 0; the delay slot already set a0 = 4).
-void func_08AF2238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], second = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_keep(rt, ctx, 0x08B569A0u, {});
-        (void)call_keep(rt, ctx, 0x08B564A8u, {});
-        (void)call_keep(rt, ctx, 0x08AF22A4u, {self, second});
-        (void)call_keep(rt, ctx, 0x08B56940u, {});
-        ctx.gpr[2] = rt.memory().load8(self + 0x20u);
-        ctx.gpr[4] = 4u;
-        if (ctx.gpr[2] == 0u) return;
-    }
-    tail_call(ctx, 0x08B58218u, {4u});
-}
-
 // func_08C2273C(this): this[0] = vtable; the strings at this[7] and this[6] are released (a representation other than the shared empty one loses a reference, func_08B60804(data - 4, -1),
 // and is freed with func_08B8542C(rep, &frame + 1 / &frame) when the count is not positive); this[0] = the base vtable and the block is freed with func_08A5BC54(this, 0x24, 4). v0 = the free's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty strings (the `beq` lands on the next step).
@@ -1691,7 +1674,6 @@ HOT81(0x08B4F5E0u, func_08B4F5E0, Word);
 HOT81(0x08C52868u, func_08C52868, Word);
 HOT81(0x08904A04u, func_08904A04, Word);
 HOT81(0x08C527C0u, func_08C527C0, Word);
-HOT81(0x08AF2238u, func_08AF2238, Word);
 HOT81(0x08C2273Cu, func_08C2273C, Word);
 HOT81(0x08C21340u, func_08C21340, Word);
 HOT81(0x08881F18u, func_08881F18, Word);

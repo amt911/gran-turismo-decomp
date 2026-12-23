@@ -910,8 +910,6 @@ void func_08ABB250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, kListHead, link);
     ctx.gpr[2] = previous;
 }
-void func_08ACA4F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[4] = G[5]; if (G[5] != 0u) { call_here(rt, ctx, 0x08ACA4BCu); G[4] = 0x08D003E8u; if (G[2] != 0u) { call_here(rt, ctx, 0x08B2EEB8u); G[2] = 0u; return; } } G[2] = 0x80001000u; }
-void func_08ACA53C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[4] = G[5]; if (G[5] != 0u) { call_here(rt, ctx, 0x08ACA4BCu); G[4] = 0x08D003E8u; if (G[2] != 0u) { call_here(rt, ctx, 0x08B2EE2Cu); G[2] = 0u; return; } } G[2] = 0x80001000u; }
 void func_08ACC0F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08ACC0ECu); G[3] = word(rt, G[16] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16]); call_here(rt, ctx, G[2]); put(rt, G[16], 0u); put(rt, G[16] + 4u, 0u); } } G[16] = s0; }
 void func_08ACC5DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x60u; G[4] = G[17]; call_here(rt, ctx, 0x08B34888u); call_here(rt, ctx, 0x08C7B180u); G[16] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08B34B24u); G[2] = G[16] < 1u ? 1u : 0u; } G[16] = s0; G[17] = s1; }
 void func_08ACC6BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08ACC6B4u); G[3] = word(rt, G[16] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16]); call_here(rt, ctx, G[2]); put(rt, G[16], 0u); put(rt, G[16] + 4u, 0u); } } G[16] = s0; }
@@ -948,23 +946,6 @@ void func_08AE68D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0x3E8u;
     ctx.gpr[3] = 0xFFFFFFFFu;
-}
-// Walks the list at word(self + 0x18) + 4: an entry whose word +8 is negative becomes null and stops it, otherwise
-// 0x08AE740C(entry) runs and the next head is reloaded; v0 = 1 when the walk stopped on that negative word.
-void func_08AE74F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 list = ctx.gpr[4] + 0x18u;
-    u32 result = 0u;
-    for (;;) {
-        u32 entry = word(rt, list + 4u);
-        const bool negative = static_cast<s32>(word(rt, entry + 8u)) < 0;
-        if (negative) entry = 0u;
-        ctx.gpr[4] = entry;
-        result = negative ? 1u : 0u;
-        if (entry == 0u) break;
-        call(rt, ctx, 0x08AE740Cu, {entry});
-    }
-    ctx.gpr[2] = result;
 }
 // 0x08AEB808(self), then the counter at +0x3C is decremented when it was above zero, then 0x08AEB82C.
 void func_08AEFD48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1305,8 +1286,6 @@ HOT183(0x08AB2790u, func_08AB2790, Word);
 HOT183(0x08AB481Cu, func_08AB481C, Word);
 // HOT183(0x08AB70A4u, func_08AB70A4, Word);  // no comparable synthetic case yet
 HOT183(0x08ABB250u, func_08ABB250, Word);
-HOT183(0x08ACA4F4u, func_08ACA4F4, Word);
-HOT183(0x08ACA53Cu, func_08ACA53C, Word);
 // HOT183(0x08ACC0F4u, func_08ACC0F4, Word);  // no comparable synthetic case yet
 // HOT183(0x08ACC5DCu, func_08ACC5DC, Word);  // no comparable synthetic case yet
 // HOT183(0x08ACC6BCu, func_08ACC6BC, Word);  // no comparable synthetic case yet
@@ -1314,7 +1293,6 @@ HOT183(0x08ACA53Cu, func_08ACA53C, Word);
 // HOT183(0x08ACD86Cu, func_08ACD86C, Word);  // no comparable synthetic case yet
 HOT183(0x08AD2060u, func_08AD2060, Word);
 HOT183(0x08AE68D8u, func_08AE68D8, Word);
-HOT183(0x08AE74F4u, func_08AE74F4, Word);
 HOT183(0x08AEFD48u, func_08AEFD48, Word);
 HOT183(0x08B084A8u, func_08B084A8, Word);
 // HOT183(0x08B094ACu, func_08B094AC, Word);  // no comparable synthetic case yet

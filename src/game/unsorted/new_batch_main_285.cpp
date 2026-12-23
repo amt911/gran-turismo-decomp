@@ -346,123 +346,6 @@ void func_088C85E4(Runtime &rt, AllegrexContext &ctx) {
 // rebuilds the object through 08B85EB8, 08B36170 and the virtual at +0x11C. The many stack temporaries are libstdc++
 // strings and the list node; only the addresses the callees take matter.
 
-// 0x08AC9CC8(self, name, create): looks the name up (08AC99A4 over the pair 08B1CE38 returns); a hit returns
-// entry + 0x28. Without `create` (low byte) 0. Else a new entry (08AC9A68): for the name 0x08CB4948 an object per word
-// of the zero-terminated list 08C3CEDC(0x08D00120) is made (08B62344(20) + 08AD5590, named by 08B37640, through
-// 08AD5460 / 08AD542C / 08ADC988) into the vector at entry + 0x30, 08AD36AC is told the size sum and 08AC963C(entry,
-// object->+0x10, text, size, index, running sum) records each; for any other name one object is made from the name
-// (destroyed through its virtual slot 4 and the entry 08AC9240 on failure), pushed on that vector and recorded.
-// Success sets entry->+0x28 = self, entry->+0x2C = entry and returns entry + 0x28.
-void func_08AC9CC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 create = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x1040u);
-    constexpr u32 kDefaultName = 0x08CB4948u;
-    constexpr u32 kFormat = 0x08CB4950u;
-    call_set(rt, ctx, 0x08B1CE38u, {name, name});
-    const u32 pair_low = ctx.gpr[2];
-    const u32 pair_high = ctx.gpr[3];
-    const u32 found = call_set(rt, ctx, 0x08AC99A4u, {pair_low, pair_high});
-    if (found != 0u) {
-        ctx.gpr[2] = found + 0x28u;
-        return;
-    }
-    if (create == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    u32 entry;
-    const u32 text = frame.at(0x808u);
-    if (call_set(rt, ctx, 0x08B35FD8u, {name, kDefaultName}) == 0u) {
-        const u32 owner = call_set(rt, ctx, 0x08AD354Cu, {});
-        const u32 label = call_set(rt, ctx, 0x08C1A0C4u, {0x08D00138u});
-        call_set(rt, ctx, 0x08B37640u, {frame.at(8u), kFormat, owner, label});
-        const u32 list = call_set(rt, ctx, 0x08C3CEDCu, {0x08D00120u});
-        if (word(rt, list) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        u32 count = 0u;
-        for (u32 cursor = list;; cursor += 4u) {
-            ++count;
-            if (word(rt, cursor + 4u) == 0u) break;
-        }
-        entry = call_set(rt, ctx, 0x08AC9A68u, {kDefaultName});
-        const u32 objects = entry + 0x30u;
-        put(rt, frame.at(4u), 0u);
-        const u32 begin = word(rt, objects);
-        const u32 end = word(rt, objects + 4u);
-        const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
-        if (count < size) call_set(rt, ctx, 0x08C3D0C8u, {objects, begin + count * 4u, end});
-        else call_set(rt, ctx, 0x08C3D298u, {objects, end, count - size, frame.at(4u)});
-        u32 total = 0u;
-        if (signed_of(count) > 0) {
-            u32 cursor = list;
-            for (u32 index = 0u; index != count; ++index) {
-                const u32 block = call_set(rt, ctx, 0x08B62344u, {0x14u});
-                call_set(rt, ctx, 0x08AD5590u, {block});
-                put(rt, word(rt, objects) + index * 4u, block);
-                call_set(rt, ctx, 0x08B37640u, {frame.at(0x408u), kFormat, frame.at(8u), word(rt, cursor)});
-                cursor += 4u;
-                if (call_set(rt, ctx, 0x08AD5460u, {block, frame.at(0x408u)}) != 0u) {
-                    call_set(rt, ctx, 0x08AD542Cu, {block});
-                    total += call_set(rt, ctx, 0x08ADC988u, {word(rt, block + 0x10u), 0u});
-                }
-            }
-        }
-        call_set(rt, ctx, 0x08AD36ACu, {entry, total});
-        if (signed_of(count) > 0) {
-            u32 running = 0u;
-            for (u32 index = 0u; index != count; ++index) {
-                const u32 object = word(rt, word(rt, objects) + index * 4u);
-                const u32 resource = word(rt, object + 0x10u);
-                const u32 resource_size = call_set(rt, ctx, 0x08ADC988u, {resource, text});
-                call_set(rt, ctx, 0x08AC963Cu, {entry, resource, text, resource_size, index, running});
-                running += resource_size;
-            }
-        }
-    } else {
-        entry = call_set(rt, ctx, 0x08AC9A68u, {name});
-        const u32 block = call_set(rt, ctx, 0x08B62344u, {0x14u});
-        call_set(rt, ctx, 0x08AD5590u, {block});
-        if (call_set(rt, ctx, 0x08AD5460u, {block, name}) == 0u) {
-            if (block != 0u) {
-                ctx.gpr[3] = word(rt, block);
-                ctx.gpr[2] = word(rt, ctx.gpr[3] + 4u);
-                call_set(rt, ctx, ctx.gpr[2], {block});
-            }
-            call_set(rt, ctx, 0x08AC9240u, {entry});
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call_set(rt, ctx, 0x08AD542Cu, {block});
-        const u32 resource = word(rt, block + 0x10u);
-        const u32 resource_size = call_set(rt, ctx, 0x08ADC988u, {resource, text});
-        call_set(rt, ctx, 0x08AD36ACu, {entry, resource_size});
-        put(rt, frame.at(0u), block);
-        const u32 objects = entry + 0x30u;
-        u32 end = word(rt, objects + 4u);
-        if (end == word(rt, objects + 8u)) {
-            call_set(rt, ctx, 0x08C3D12Cu, {objects, end, frame.at(0u)});
-        } else {
-            if (end != 0u) {
-                put(rt, end, block);
-                end = word(rt, objects + 4u);
-            }
-            put(rt, objects + 4u, end + 4u);
-        }
-        call_set(rt, ctx, 0x08AC963Cu, {entry, resource, text, resource_size, 0u, 0u});
-    }
-    if (entry == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, entry + 0x28u, self);
-    put(rt, entry + 0x2Cu, entry);
-    ctx.gpr[2] = entry + 0x28u;
-}
-
 } // namespace
 } // namespace new_batch_main_241
 } // namespace gt::game
@@ -470,7 +353,6 @@ void func_08AC9CC8(Runtime &rt, AllegrexContext &ctx) {
 #define NEWMAIN241(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_241::name, gt::ReturnKind::kind)
 NEWMAIN241(0x0889AD18u, func_0889AD18, Word);
 NEWMAIN241(0x088C85E4u, func_088C85E4, Word);
-NEWMAIN241(0x08AC9CC8u, func_08AC9CC8, Word);
 
 // ---- from main-session batch 242 (draft 364b63d4116a2d5a2ee4381cb06964c2cd8ed6ea) ----
 // New batch, main session 242: seven functions the recompiler emitted that no src/ file defines or registers. Written

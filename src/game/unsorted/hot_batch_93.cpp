@@ -948,83 +948,6 @@ void func_089D1720(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08AD8094(this): n = max(this[0x2C], 200) is looked up in the `count` = this[0x28] records of 16 bytes at this[0x24] (halfwords r[2] and r[4] are a range): the first record whose range does not lie below n sets this[9] = its index and this[0x19] = -1, or, when the previous record's upper bound is below n and n is below this record's lower
-// bound, this[9] = index - 1 and this[0x19] = index (the index counts the records passed). Then the pair this[9] / this[0x19] is exchanged with this[0x18] / this[8] (bytes) as the original does, and for the two 16-byte entries at this + 4 (byte e[4] = old, e[5] = new): e[4] = new; a new value >= 0 asks the virtual slot 0x18 (this, old, new): a non-zero answer
-// runs func_08AD800C(this, i, n, 1) and the virtual slot 0x20 (this, i); otherwise the virtual slot 0x28 (this), func_08AD800C(this, i, n, 0), the slot 0x1C (this, e, new) and the slot 0x24 (this, i) run; a new value < 0 with an old one >= 0 runs the slot 0x28 (this, i). v0 = the last call's result, or the old byte of the last entry.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(limit) < 0xC8) limit = 0xC8u;`; `if (signed_of(count) > 0)`; `} else if (!(signed_of(sext16(half_u(rt, previous + 4u))) < signed_of(limit)))`; `if (index == count) break;`; `} else if (sext8(spare) == sext8(byte_u(rt, self + 8u)))`
-void func_08AD8094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t limit = word(rt, self + 0x2Cu);
-    const std::uint32_t count = word(rt, self + 0x28u);
-    std::uint32_t record = word(rt, self + 0x24u);
-    if (signed_of(limit) < 0xC8) limit = 0xC8u;  // the movn in the delay slot of the blez
-    if (signed_of(count) > 0) {
-        std::uint32_t previous = 0u, index = 0u;
-        for (;;) {
-            const std::uint32_t below = signed_of(limit) < signed_of(sext16(half_u(rt, record + 2u))) ? 1u : 0u;  // a1
-            if (below == 0u && !(signed_of(sext16(half_u(rt, record + 4u))) < signed_of(limit))) {
-                put8(rt, self + 9u, index);
-                put8(rt, self + 0x19u, 0xFFFFFFFFu);
-                break;
-            }
-            if (previous == 0u) {
-                ++index;
-            } else if (!(signed_of(sext16(half_u(rt, previous + 4u))) < signed_of(limit))) {
-                ++index;
-            } else if (below != 0u) {
-                index = sext8(index);
-                put8(rt, self + 9u, index - 1u);
-                put8(rt, self + 0x19u, index);
-                break;
-            } else {
-                ++index;
-            }
-            previous = record;
-            record += 0x10u;
-            if (index == count) break;
-        }
-    }
-    const std::uint32_t current = sext8(byte_u(rt, self + 9u));
-    const std::uint32_t spare = byte_u(rt, self + 0x19u);  // a0, the delay slot of the beq
-    if (sext8(byte_u(rt, self + 0x18u)) == current) {
-        put8(rt, self + 9u, spare);
-        put8(rt, self + 0x19u, current);
-    } else if (sext8(spare) == sext8(byte_u(rt, self + 8u))) {
-        put8(rt, self + 9u, spare);
-        put8(rt, self + 0x19u, current);
-    }
-    std::uint32_t i = 0u;
-    std::uint32_t entry = self + 4u;
-    for (;;) {
-        const std::uint32_t fresh = sext8(byte_u(rt, entry + 5u));
-        const std::uint32_t old = sext8(byte_u(rt, entry + 4u));
-        ctx.gpr[2] = old;
-        put8(rt, entry + 4u, fresh);
-        if (signed_of(fresh) >= 0) {
-            const std::uint32_t known = call_set(rt, ctx, slot_of(rt, self, 0x18u), {self, old, fresh});
-            if (known != 0u) {
-                (void)call_set(rt, ctx, 0x08AD800Cu, {self, i, limit, 1u});
-                ctx.gpr[2] = slot_of(rt, self, 0x20u);  // `jalr $v0`: a method without a result leaves its own address
-                (void)call_set(rt, ctx, slot_of(rt, self, 0x20u), {self, i});
-            } else {
-                (void)call_set(rt, ctx, slot_of(rt, self, 0x28u), {self, i, limit, 1u});
-                (void)call_set(rt, ctx, 0x08AD800Cu, {self, i, limit, 0u});
-                (void)call_set(rt, ctx, slot_of(rt, self, 0x1Cu), {self, entry, fresh});
-                ctx.gpr[2] = slot_of(rt, self, 0x24u);  // `jalr $v0`: a method without a result leaves its own address
-                (void)call_set(rt, ctx, slot_of(rt, self, 0x24u), {self, i});
-            }
-        } else if (signed_of(old) >= 0) {
-            ctx.gpr[5] = i;  // the delay slot of the bltz
-            ctx.gpr[2] = word(rt, self);  // v0 = the vtable at the jalr
-            (void)call_set(rt, ctx, slot_of(rt, self, 0x28u), {self, i, fresh});  // a2 is still the new index
-        }
-        ++i;
-        entry += 0x10u;
-        if (i == 2u) break;
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1912,7 +1835,6 @@ void func_08C4B8C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (its only compared case, equal, changed no memory): HOT93(0x088EFA1Cu, func_088EFA1C, Word);
 HOT93(0x08C30AD0u, func_08C30AD0, Word);
 HOT93(0x089D1720u, func_089D1720, Word);
-HOT93(0x08AD8094u, func_08AD8094, Word);
 HOT93(0x0886C12Cu, func_0886C12C, Word);
 HOT93(0x08896780u, func_08896780, Word);
 HOT93(0x08C1DD98u, func_08C1DD98, Word);

@@ -43,13 +43,6 @@ void func_08B8467C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B83CE8u, {256u});
 }
 
-// 0x08AE0814: 0x08AE0830(caller's a0-a2, 0) — the delay slot clears a3.
-void func_08AE0814(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[7] = 0u;
-    call(rt, ctx, 0x08AE0830u);
-}
-
 // 0x08AE1D50: 0x08AE1D20 with the caller's argument registers untouched.
 void func_08AE1D50(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -241,7 +234,6 @@ void func_08AA03C0(Runtime &rt, AllegrexContext &ctx) {
 #define NEW1109(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1109::name, gt::ReturnKind::kind)
 NEW1109(0x08AD96BCu, func_08AD96BC, Word);
 NEW1109(0x08B8467Cu, func_08B8467C, Word);
-NEW1109(0x08AE0814u, func_08AE0814, Word);
 NEW1109(0x08AE1D50u, func_08AE1D50, Word);
 NEW1109(0x08AEF93Cu, func_08AEF93C, Word);
 NEW1109(0x08AEF9B0u, func_08AEF9B0, Word);

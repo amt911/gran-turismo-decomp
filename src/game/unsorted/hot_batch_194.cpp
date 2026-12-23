@@ -980,29 +980,6 @@ void func_08AFAB80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = last != 0u ? 1u : 0u;
 }
 void func_08B0A9F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4] + 0x48u; G[16] = G[4]; G[4] = G[18]; G[17] = 0u; call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[16] + 4u); G[5] = word(rt, G[16]); if (G[4] != G[5]) { do { G[2] = (G[4] << 2) + G[16]; G[3] = G[4] + 1u; G[4] = G[3] % 0x10u; G[17] = word(rt, G[2] + 8u); } while (G[4] != G[5]); } G[4] = G[18]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// 0x08B0C290: calls 0x08B34D40 and 0x08B34D80 on 0x08D47454; in between it takes the pointer at +0x28 (cleared with its flag byte at +0x30)
-// when the flag is set. A non-zero pointer is tail-called into 0x08B154C0.
-void func_08B0C290(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    u32 pending = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        const u32 self = ctx.gpr[4];
-        call_set(rt, ctx, 0x08B34D40u, {0x08D47454u});
-        if (load8(self + 0x30u) != 0u) {
-            pending = word(rt, self + 0x28u);
-            store8(self + 0x30u, 0u);
-            put(rt, self + 0x28u, 0u);
-        }
-        call_set(rt, ctx, 0x08B34D80u, {0x08D47454u});
-        tail = pending != 0u;
-    }
-    if (tail) {
-        ctx.gpr[4] = pending;
-        jump(ctx, 0x08B154C0u);
-    }
-}
 void func_08B3EE18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 wanted = ctx.gpr[5];
@@ -1213,7 +1190,6 @@ HOT194(0x08AEE8C0u, func_08AEE8C0, Word);
 HOT194(0x08AEF9CCu, func_08AEF9CC, Float);
 HOT194(0x08AFAB80u, func_08AFAB80, Word);
 // HOT194(0x08B0A9F4u, func_08B0A9F4, Word);  // no comparable synthetic case yet
-HOT194(0x08B0C290u, func_08B0C290, Word);
 HOT194(0x08B3EE18u, func_08B3EE18, Word);
 HOT194(0x08B48FA0u, func_08B48FA0, Float);
 HOT194(0x08B78EC8u, func_08B78EC8, Word);

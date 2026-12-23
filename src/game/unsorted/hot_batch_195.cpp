@@ -572,110 +572,10 @@ void func_08AA2244(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // and calls 0x08B2E314(6, 1, record) then 0x08B2E134 on its answer; that answer goes through 0x08AC79B0(frame) into +0x56C,
 // and 0x08B34B24(self + 8) ends it.
 void func_08AC7F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4] + 8u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B34888u); G[2] = 1u; store8(G[16] + 0x566u, G[2]); G[2] = 0x08AC8484u; G[5] = 1u; G[4] = 6u; put(rt, frame.at(4u), G[16]); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x08B2E314u); G[4] = G[2]; call_here(rt, ctx, 0x08B2E134u); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08AC79B0u); put(rt, G[16] + 0x56Cu, G[2]); G[4] = G[17]; call_here(rt, ctx, 0x08B34B24u); } G[16] = s0; G[17] = s1; }
-// Searches the list at [a0 + 0x1C] (count [a0 + 0x18]) for the first entry whose pointer passes 0x08B35FD8(*entry, a1) with a zero
-// answer. v0 = that index, or -1 when no entry matches (or the list is empty).
-void func_08AD3A14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 count = word(rt, self + 0x18u);
-    u32 result = 0xFFFFFFFFu;
-    if (count != 0u) {
-        u32 cursor = word(rt, self + 0x1Cu);
-        u32 index = 0u;
-        for (;;) {
-            const u32 entry = word(rt, cursor);
-            cursor += 4u;
-            ctx.gpr[4] = word(rt, entry);
-            ctx.gpr[5] = arg;
-            call_here(rt, ctx, 0x08B35FD8u);
-            if (ctx.gpr[2] == 0u) {
-                result = index;
-                break;
-            }
-            index += 1u;
-            if (index == count) break;
-        }
-    }
-    ctx.gpr[2] = result;
-}
-// Flag toggle on the object at a0. Calls 0x08AE0968(halfword at +0xEA) and reads bit 1 of its answer. With the byte at +0xE8 set
-// and that bit set, adds f12 to the float at +0xFC and clears the byte; with the byte clear and the bit clear, sets the byte.
-// v0 = v1 = 1 when one of those happened, else 0. f20 is saved and restored.
-void func_08ADE52C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float addend = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x10u), bits_of(ctx.fpr[20]));
-    ctx.gpr[4] = sext(load16(self + 0xEAu), 16u);
-    call_here(rt, ctx, 0x08AE0968u);
-    const bool armed = load8(self + 0xE8u) != 0u;
-    const bool bit = (ctx.gpr[2] & 2u) != 0u;
-    u32 result = 0u;
-    if (armed) {
-        if (bit) {
-            ctx.fpr[0] = float_at(rt, self + 0xFCu);
-            store8(self + 0xE8u, 0u);
-            ctx.fpr[0] = ctx.fpr[0] + addend;
-            put_float(rt, self + 0xFCu, ctx.fpr[0]);
-            result = 1u;
-        }
-    } else if (!bit) {
-        store8(self + 0xE8u, 1u);
-        result = 1u;
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = result;
-}
-// Loops over the `count` byte pairs at +0x1C0 (count = bits 25-29 of the word at +0x1FC, re-read after each call): calls
-// 0x08B556C0(self + 16 * byte0, self + 16 * byte1) for each pair. v0 = 0 on return.
-void func_08B05370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 count = (word(rt, self + 0x1FCu) >> 25) % 0x20u;
-    if (static_cast<s32>(count) > 0) {
-        u32 entry = self + 0x1C0u;
-        u32 done = 0u;
-        do {
-            ctx.gpr[4] = self + (load8(entry) << 4u);
-            ctx.gpr[5] = self + (load8(entry + 1u) << 4u);
-            call_here(rt, ctx, 0x08B556C0u);
-            done += 1u;
-            entry += 2u;
-        } while (static_cast<s32>(done) < static_cast<s32>((word(rt, self + 0x1FCu) >> 25) % 0x20u));
-    }
-    ctx.gpr[2] = 0u;
-}
 // Update of the record at [a1 + 0x10]: when its first word is not negative, calls 0x08B33A24(that word). Adds the object's
 // +0x254 to the record's +4 when its +0x10 count is positive, then calls 0x08B11F8C(self, self + 0xAC, +8 + the new +4) and
 // stores the answer at the record's first word; the record's +0x10 becomes -1. v1 = -1 on return.
 void func_08B1297C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = word(rt, G[5] + 0x10u); G[2] = word(rt, G[16]); G[4] = G[2]; if (static_cast<std::int32_t>(G[2]) >= 0) call_here(rt, ctx, 0x08B33A24u); G[2] = word(rt, G[16] + 0x10u); G[3] = word(rt, G[16] + 4u); if (static_cast<std::int32_t>(G[2]) > 0) { G[2] = word(rt, G[17] + 0x254u); G[3] += G[2]; put(rt, G[16] + 4u, G[3]); } G[6] = word(rt, G[16] + 8u); G[4] = G[17]; G[5] = G[17] + 0xACu; G[6] = G[3] + G[6]; call_here(rt, ctx, 0x08B11F8Cu); G[3] = 0xFFFFFFFFu; put(rt, G[16] + 0x10u, G[3]); put(rt, G[16], G[2]); } G[16] = s0; G[17] = s1; }
-// Feeds `a1` bytes through 0x08B0C650(self, chunk record) in chunks of at most 0x800 (the record is 0x08D50900 and the chunk size).
-// Stops at the first negative answer, which is v0; v0 = 0 when a1 is zero.
-void func_08B158BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 remaining = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[2] = 0u;
-        if (remaining != 0u) {
-            u32 small = remaining < 0x801u ? 1u : 0u;
-            for (;;) {
-                const u32 chunk = small != 0u ? remaining : 0x800u;
-                remaining -= chunk;
-                put(rt, frame.at(0u), 0x08D50900u);
-                put(rt, frame.at(4u), chunk);
-                ctx.gpr[4] = self;
-                ctx.gpr[5] = frame.at(0u);
-                call_here(rt, ctx, 0x08B0C650u);
-                if (static_cast<s32>(ctx.gpr[2]) < 0) break;
-                small = remaining < 0x801u ? 1u : 0u;
-                ctx.gpr[3] = small;
-                if (remaining == 0u) break;
-            }
-        }
-    }
-}
 // Advances the ring of nodes at a0 (their next pointers at +0x30): moves the current index to the next node, and when that node is
 // the last one, unlinks the node after it, relinks the head, and returns 1 for a relinked ring or 0 for an emptied one. v0 = flag.
 void func_08B18CEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -843,11 +743,7 @@ HOT195(0x088F2BE8u, func_088F2BE8, Word);
 // HOT195(0x08A9BED4u, func_08A9BED4, Word);  // no comparable synthetic case yet
 HOT195(0x08AA2244u, func_08AA2244, Word);
 // HOT195(0x08AC7F94u, func_08AC7F94, Word);  // no comparable synthetic case yet
-HOT195(0x08AD3A14u, func_08AD3A14, Word);
-HOT195(0x08ADE52Cu, func_08ADE52C, Word);
-HOT195(0x08B05370u, func_08B05370, Word);
 // HOT195(0x08B1297Cu, func_08B1297C, Word);  // no comparable synthetic case yet
-HOT195(0x08B158BCu, func_08B158BC, Word);
 HOT195(0x08B18CECu, func_08B18CEC, Word);
 HOT195(0x08B1E048u, func_08B1E048, Word);
 HOT195(0x08B1F4F4u, func_08B1F4F4, Word);

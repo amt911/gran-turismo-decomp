@@ -70,33 +70,6 @@ void func_08B0B748(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08B01680 (a0 = this, a1 = value): push_back on the vector at +0xA8 (begin +0xA8, end +0xAC, limit +0xB0); a full one calls
-// 0x08C475C8(vector, end, slot, vector). The value sits in a stack slot; the object it then holds (word at the slot) gets its
-// virtual at +8 of the vtable called with this.
-void func_08B01680(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 vector = self + 0xA8u;
-    const u32 slot = frame.at(0);
-    ctx.gpr[7] = vector;
-    put(rt, slot, value);
-    u32 end = word(rt, vector + 4u);
-    const u32 limit = word(rt, vector + 8u);
-    if (end == limit) {
-        call(rt, ctx, 0x08C475C8u, {vector, end, slot, vector});
-    } else {
-        if (end != 0u) {
-            put(rt, end, value);
-            end = word(rt, vector + 4u);
-        }
-        put(rt, vector + 4u, end + 4u);
-    }
-    const u32 object = word(rt, slot);
-    const u32 vtable = word(rt, object);
-    call_indirect(rt, ctx, word(rt, vtable + 8u), {object, self});
-}
-
 // 0x08B38CF0 (a0 = this): destructor. The two members at +0x1C and +0x14 go through 0x08C50CCC; the shared object at +0x10 loses
 // a reference (word +4) and, at zero, its virtual at +4 of the vtable runs with it. v0 = 0x08CD9428 (the vtable left in this).
 void func_08B38CF0(Runtime &rt, AllegrexContext &ctx) {
@@ -765,7 +738,6 @@ NEWMAIN120(0x08ABD398u, func_08ABD398, Word);
 NEWMAIN120(0x08AC1E18u, func_08AC1E18, Word);
 NEWMAIN120(0x08AD7D5Cu, func_08AD7D5C, Word);
 NEWMAIN120(0x08AE1044u, func_08AE1044, Word);
-NEWMAIN120(0x08B01680u, func_08B01680, Word);
 NEWMAIN120(0x08B0B748u, func_08B0B748, Word);
 NEWMAIN120(0x08B2F1ECu, func_08B2F1EC, Word);
 NEWMAIN120(0x08B38CF0u, func_08B38CF0, Word);

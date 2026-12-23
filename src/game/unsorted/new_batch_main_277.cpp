@@ -1373,66 +1373,6 @@ s32 signed_byte(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.m
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
 u32 slot_of(Runtime &rt, u32 object, u32 offset) { return word(rt, word(rt, object) + offset); }
 
-// 0x08ADC348(self = a0, selector = a1, second = a2, key = a3): an attribute of the record 0x08ADB278(self, 0x08C90EC4),
-// whose offset 0x14 is a table base. Selector 0: 0x08ADBE98(self, second, 0) names a record whose word +4 is an offset into
-// base (the table 0x08C90E14 with no offset); selector 1: 0x08ADBF4C(self, second, sp) gives a count in sp and a run of
-// records {signed byte low +0x18, signed byte high +0x19, word +4 offset, word +8 stride}, the first record whose
-// [low, high] holds `key` and whose +4 is non-zero gives its offset (none gives 0); selector 2: 0x08ADBFE0(self, second,
-// key) gives a record whose +4 is the offset. Any other selector returns 0, and with bit 0 of 0x08CDFB3C set it reports the
-// bad selector through 0x08AD83B8 first (the string 0x08C90D44, line 0x446).
-void func_08ADC348(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 selector = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 key = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 record = call(rt, ctx, 0x08ADB278u, {self, 0x08C90EC4u});
-    if (record == 0u) {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 base = word(rt, record + 0x14u);
-    if (base == 0u) {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    u32 result = 0u;
-    if (selector == 0u) {
-        const u32 named = call(rt, ctx, 0x08ADBE98u, {self, second, 0u});
-        if (named != 0u) {
-            const u32 offset = word(rt, named + 4u);
-            result = offset != 0u ? word(rt, record + 0x14u) + offset : 0x08C90E14u;  // the tail re-reads the base
-        }
-    } else if (selector == 1u) {
-        const u32 table = call(rt, ctx, 0x08ADBF4Cu, {self, second, frame.at(0u)});
-        if (table != 0u) {
-            const s32 count = signed_of(word(rt, frame.at(0u)));
-            u32 cursor = table;
-            for (s32 index = 0; index < count; ++index) {
-                const s32 low = signed_byte(rt, cursor + 0x18u);
-                const s32 high = signed_byte(rt, cursor + 0x19u);
-                if (!(signed_of(key) < low) && !(high < signed_of(key)) && word(rt, cursor + 4u) != 0u) {
-                    result = word(rt, record + 0x14u) + word(rt, cursor + 4u);
-                    break;
-                }
-                cursor += word(rt, cursor + 8u);
-            }
-        }
-    } else if (selector == 2u) {
-        const u32 named = call(rt, ctx, 0x08ADBFE0u, {self, second, key});
-        if (named != 0u) {
-            const u32 offset = word(rt, named + 4u);
-            result = offset != 0u ? word(rt, record + 0x14u) + offset : 0x08C90E14u;
-        }
-    } else if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-        (void)call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90D44u, 0x446u, 0x08C90ED0u, selector});
-    }
-    ctx.gpr[3] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x088E60B4(self): a frame value of the 0x08CExxxx value library. It locks the two holders self[0] and self[4] (their
 // +0xC4), asks 0x088ECA80(self[0]) for the current object and, when that object's byte +8 is not zero, 0x088ECA38(self[0])
 // picks the path: without it the object's virtual slot 0x54(self[0], object, sp, sp + 4) makes the second value, else the
@@ -1635,69 +1575,13 @@ void func_08AE8874(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;  // the last `slti` of the loop
 }
 
-// 0x08AFF62C(self, a1, f12 = dt): one integration step; nothing when the scale self[0xD8][0x60] is zero (v0 = self[0xD8]).
-// The 64-bit values 0x08C45E40(self + 0x80; scale), 0x08C45FB8(&that, a1) and 0x08C45DC0(&that; dt) build a step through
-// 0x08C46718 / 0x08BAE2FC into frame vectors that 0x08C46508 adds to self + 0x38; then 0x08C45E40(self + 0x8C; dt)
-// through 0x08C46718 is added to self + 0x44, and 0x08C468E4(self + 0x50, 0x08C45E2C(self + 0x5C, self + 0x44)); the
-// accumulators self + 0x80 .. + 0x94 are cleared.
-void func_08AFF62C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const float step = ctx.fpr[12];
-    const u32 force = self + 0x80u;   // the accumulators the matrices add into
-    const u32 torque = self + 0x8Cu;
-    const u32 scale_holder = word(rt, self + 0xD8u);
-    const float scale = float_at(rt, scale_holder + 0x60u);
-    ctx.gpr[4] = force;  // the delay slot of the branch
-    ctx.fpr[12] = scale;
-    ctx.fpr[0] = scale;  // the `lwc1 f0, 0x60(v0)` before the compare
-    ctx.gpr[2] = scale_holder;
-    if (scale == 0.0f) return;
-    GuestFrame frame(ctx, 0xA0u);
-    const auto keep_pair = [&](u32 slot, u32 low, u32 high) {
-        put(rt, frame.at(slot), low);
-        put(rt, frame.at(slot + 4u), high);
-        put(rt, frame.at(0x50u), low);
-        put(rt, frame.at(0x54u), high);
-    };
-    u32 low = call_keep(rt, ctx, 0x08C45E40u, {force}, {scale}).v0;
-    keep_pair(0x10u, low, ctx.gpr[3]);
-    low = call_keep(rt, ctx, 0x08C45FB8u, {frame.at(0x10u), second}).v0;
-    keep_pair(0x18u, low, ctx.gpr[3]);
-    low = call_keep(rt, ctx, 0x08C45DC0u, {frame.at(0x18u)}, {step}).v0;
-    const u32 handle = ctx.gpr[3];
-    put(rt, frame.at(0x20u), low);
-    put(rt, frame.at(0x50u), low);
-    put(rt, frame.at(0x54u), handle);
-    put(rt, frame.at(0x24u), handle);
-    const u32 first = word(rt, handle);
-    (void)call(rt, ctx, 0x08C46718u, {frame.at(0x40u), first, word(rt, first + 4u)});
-    (void)call(rt, ctx, 0x08BAE2FCu, {frame.at(0x34u), frame.at(0x40u), word(rt, handle + 4u)});
-    (void)call(rt, ctx, 0x08C46718u, {frame.at(0x28u), frame.at(0x20u), frame.at(0x34u)});
-    (void)call(rt, ctx, 0x08C46508u, {self + 0x38u, frame.at(0x28u)});
-    low = call_keep(rt, ctx, 0x08C45E40u, {torque}, {step}).v0;
-    const u32 high = ctx.gpr[3];
-    put(rt, frame.at(8u), low);
-    put(rt, frame.at(0x50u), low);
-    put(rt, frame.at(0x54u), high);
-    put(rt, frame.at(0xCu), high);
-    (void)call(rt, ctx, 0x08C46718u, {frame.at(0x40u), frame.at(8u), high});
-    (void)call(rt, ctx, 0x08C46508u, {self + 0x44u, frame.at(0x40u)});
-    low = call_keep(rt, ctx, 0x08C45E2Cu, {self + 0x5Cu, self + 0x44u}).v0;
-    keep_pair(0u, low, ctx.gpr[3]);
-    (void)call(rt, ctx, 0x08C468E4u, {self + 0x50u, low, ctx.gpr[3]});
-    for (const u32 offset : {0u, 8u, 4u}) put_float(rt, force + offset, 0.0f);
-    for (const u32 offset : {0u, 8u, 4u}) put_float(rt, torque + offset, 0.0f);
-}
 } // namespace
 } // namespace new_batch_main_198
 } // namespace gt::game
 
 #define NEWMAIN198(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_198::name, gt::ReturnKind::kind)
-NEWMAIN198(0x08ADC348u, func_08ADC348, Word);
 NEWMAIN198(0x088FEB9Cu, func_088FEB9C, Word);
 NEWMAIN198(0x08C07E24u, func_08C07E24, Word);
 NEWMAIN198(0x08C070FCu, func_08C070FC, Word);
 NEWMAIN198(0x08AE8874u, func_08AE8874, Word);
-NEWMAIN198(0x08AFF62Cu, func_08AFF62C, Word);
 

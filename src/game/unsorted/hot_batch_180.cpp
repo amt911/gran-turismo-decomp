@@ -664,9 +664,6 @@ void func_08AFB204(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B64654u, {self});
 }
-void func_08AFB360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x08CD7798u; G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; put(rt, G[4], G[2]); put(rt, G[4] + 0x24u, G[1]); for (std::uint32_t offset = 4u; offset < 0x24u; offset += 4u) put(rt, G[4] + offset, 0u); }
-// func_08AFB360 with other constants:
-void func_08AFB324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = 0x08CD7798u; G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; put(rt, G[4], G[2]); put(rt, G[4] + 0x24u, G[1]); for (std::uint32_t offset = 4u; offset < 0x24u; offset += 4u) put(rt, G[4] + offset, 0u); }
 // 0x08B08AE0: clears 0x1AC bytes of the object (*self) at offset 0, then the word at +0x1A8; returns 0.
 void func_08B08AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1034,8 +1031,6 @@ HOT180(0x08AE9EFCu, func_08AE9EFC, DoubleWord);
 // HOT180(0x08AEEEB8u, func_08AEEEB8, Word);  // no comparable synthetic case yet
 HOT180(0x08AFB160u, func_08AFB160, Word);
 HOT180(0x08AFB204u, func_08AFB204, Word);
-HOT180(0x08AFB360u, func_08AFB360, Word);
-HOT180(0x08AFB324u, func_08AFB324, Word);
 HOT180(0x08B08AE0u, func_08B08AE0, Word);
 // HOT180(0x08B0E31Cu, func_08B0E31C, Word);  // no comparable synthetic case yet
 // HOT180(0x08B0EC2Cu, func_08B0EC2C, Word);  // no comparable synthetic case yet

@@ -393,7 +393,6 @@ void func_08AC8CF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B35254u, {handle});
     tail_call(ctx, 0x08AD34E0u, {0x08D00000u});
 }
-void func_08AD39E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { if (static_cast<std::int32_t>(G[5]) >= 0) { G[2] = G[5] < word(rt, G[4] + 0x18u) ? 1u : 0u; G[3] = G[5] << 2; if (G[2] != 0u) { G[2] = word(rt, G[4] + 0x1Cu) + G[3]; G[2] = word(rt, G[2]); return; } } G[2] = 0u; }
 void func_08ADA6E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     find_member_word(rt, ctx, 0x08AD9E74u, 0x08C90C58u, 0x28u);
@@ -421,7 +420,6 @@ void func_08AE1D20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     find_member_word(rt, ctx, 0x08ADDCD4u, 0x08C913CCu, 0xECu);
 }
-void func_08AE2980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x50u); G[3] = G[5]; G[2] = 0x15u; G[4] = word(rt, G[4] + 0x98u); G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(4u), G[3]); call_here(rt, ctx, 0x08AE85E8u); }
 void func_08AE2C08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
     post_command(rt, ctx, 6u, frame.at(0x0u));
@@ -669,14 +667,12 @@ HOT177(0x08A76E0Cu, func_08A76E0C, Word);
 // HOT177(0x08AA643Cu, func_08AA643C, Word);  // no comparable synthetic case yet
 // HOT177(0x08ABCE64u, func_08ABCE64, Word);  // no comparable synthetic case yet
 HOT177(0x08AC8CF0u, func_08AC8CF0, Word);
-HOT177(0x08AD39E4u, func_08AD39E4, Word);
 HOT177(0x08ADA6E8u, func_08ADA6E8, Word);
 HOT177(0x08ADA718u, func_08ADA718, Word);
 HOT177(0x08ADAB0Cu, func_08ADAB0C, Word);
 HOT177(0x08ADAEBCu, func_08ADAEBC, Word);
 HOT177(0x08ADCD54u, func_08ADCD54, Word);
 HOT177(0x08AE1D20u, func_08AE1D20, Word);
-HOT177(0x08AE2980u, func_08AE2980, Word);
 HOT177(0x08AE2C08u, func_08AE2C08, Word);
 HOT177(0x08AE2C38u, func_08AE2C38, Word);
 HOT177(0x08AECFA4u, func_08AECFA4, Word);

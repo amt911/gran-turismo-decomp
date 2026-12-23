@@ -253,23 +253,6 @@ void func_08B57780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B57714u, {kGuState, value});
 }
 
-// func_08AEB930(a0): a1 = 1; when a0 is non-null, func_08C7AA08(*a0, 1) (an import). v0 = its v0, or unchanged.
-void func_08AEB930(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t handle = ctx.gpr[4];
-    ctx.gpr[5] = 1u;
-    if (handle != 0u) ctx.gpr[2] = call_guest(rt, ctx, 0x08C7AA08u, {word(rt, handle), 1u});
-}
-
-// func_08AEB908(a0): the same with the import func_08C7AA20(*a0, 1, 0).
-void func_08AEB908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t handle = ctx.gpr[4];
-    ctx.gpr[5] = 1u;
-    ctx.gpr[6] = 0u;
-    if (handle != 0u) ctx.gpr[2] = call_guest(rt, ctx, 0x08C7AA20u, {word(rt, handle), 1u, 0u});
-}
-
 // func_08B4BA68(a0, a1): func_08B4B86C(a0, &tmp) fills three floats, copied to a1[0..2]. v0 = its v0.
 void func_08B4BA68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t out = ctx.gpr[5];
@@ -690,8 +673,6 @@ HOT76(0x08B70F28u, func_08B70F28, DoubleWord);
 HOT76(0x08AF432Cu, func_08AF432C, Word);
 HOT76(0x08872484u, func_08872484, Word);
 HOT76(0x08B57780u, func_08B57780, Word);
-HOT76(0x08AEB930u, func_08AEB930, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
-HOT76(0x08AEB908u, func_08AEB908, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
 HOT76(0x08B4BA68u, func_08B4BA68, Word);
 HOT76(0x08B52E00u, func_08B52E00, Word);
 HOT76(0x08B49F3Cu, func_08B49F3C, Float);

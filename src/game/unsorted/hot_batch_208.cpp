@@ -357,51 +357,6 @@ void func_08A142C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08A2D434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[16] = G[5]; G[19] = G[4]; call_here(rt, ctx, 0x08B0979Cu); G[4] = frame.at(0u); G[5] = G[16]; G[18] = G[2]; call_here(rt, ctx, 0x08A2D338u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CAC2A8u; G[17] = frame.at(4u); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x08A2D1B8u); G[5] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x08B0A034u); G[5] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08A97A6Cu); G[4] = G[19]; if (G[19] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 void func_08A9AF28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; G[5] += 1u; { GuestFrame frame(ctx, 0x20u); G[2] = G[5] < 2u ? 1u : 0u; G[18] = G[4]; G[16] = 1u; if (G[2] == 0u) { G[16] <<= 1; for (;;) { G[2] = G[16] < G[5] ? 1u : 0u; if (G[2] == 0u) break; G[16] <<= 1; } } G[4] = frame.at(0u); G[17] = G[18] + 0x14u; call_here(rt, ctx, 0x08A76AA0u); G[4] = word(rt, G[18] + 0x14u); G[7] = word(rt, G[17] + 4u); G[2] = G[7] - G[4]; G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 2); G[3] = G[16] < G[2] ? 1u : 0u; G[5] = G[7]; if (G[3] != 0u) { G[5] = G[16] << 2; G[5] = G[4] + G[5]; G[6] = G[7]; G[4] = G[17]; call_here(rt, ctx, 0x08B85798u); } else { G[6] = G[16] - G[2]; G[4] = G[17]; G[7] = frame.at(0u); call_here(rt, ctx, 0x08B85F30u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_08AD83B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x830u); G[16] = G[5]; G[5] = 0x2Fu; G[20] = G[4]; G[4] = G[16]; put(rt, frame.at(0x828u), G[10]); put(rt, frame.at(0x82Cu), G[11]); G[19] = G[7]; G[18] = G[6]; G[17] = frame.at(0x400u); put(rt, frame.at(0x820u), G[8]); put(rt, frame.at(0x824u), G[9]); call_here(rt, ctx, 0x08B7C9E4u); G[3] = G[2] + 1u; if (G[2] != 0u) G[16] = G[3]; G[7] = G[16]; G[8] = G[18]; G[9] = G[19]; G[6] = G[20]; G[4] = frame.at(0u); G[5] = 0x08C9084Cu; call_here(rt, ctx, 0x08B37640u); G[6] = frame.at(0x820u); G[4] = G[17]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08B373ECu); G[4] = G[17]; call_here(rt, ctx, 0x08AD8464u); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
-// obj = 0x08ADB278(a0, a1 = a3, a2). When obj and word(obj + 0x3C) are non-zero, walks 8-byte entries from word(obj + 0x3C):
-// entry k counts when bit (word(entry + 8) >> 28) of a2 is set (arithmetic shift); each counted entry, when a1 is set, writes
-// word(obj + 0x14) + word(entry + 0xC) to the output words from a1 onwards. The walk stops after word(obj + 0x40) entries.
-// v0 = the count of set bits, 0 when there was no object or no list.
-void func_08ADC8DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 a1 = G[5];
-        const u32 a2 = G[6];
-        G[5] = G[7];
-        call_here(rt, ctx, 0x08ADB278u);
-        const u32 obj = G[2];
-        G[7] = obj;
-        u32 hits = 0u;
-        bool zero = true;
-        if (obj != 0u) {
-            const u32 entry_list = word(rt, obj + 0x3Cu);
-            if (entry_list != 0u) {
-                zero = false;
-                u32 bound = word(rt, obj + 0x40u);
-                if (static_cast<s32>(bound) > 0) {
-                    u32 entry = entry_list;
-                    u32 out_ptr = a1;
-                    u32 k = 0u;
-                    for (;;) {
-                        const u32 shift = word(rt, entry + 8u) >> 28;
-                        const bool bit = ((static_cast<s32>(a2) >> (shift & 31u)) & 1u) != 0u;
-                        k += 1u;
-                        if (bit) {
-                            hits += 1u;
-                            if (a1 != 0u) {
-                                put(rt, out_ptr, word(rt, obj + 0x14u) + word(rt, entry + 0xCu));
-                                bound = word(rt, obj + 0x40u);
-                            }
-                            out_ptr += 4u;
-                        }
-                        entry += 8u;
-                        if (!(static_cast<s32>(k) < static_cast<s32>(bound))) break;
-                    }
-                }
-            }
-        }
-        G[2] = zero ? 0u : hits;
-    }
-}
 // Finds a node of a table: the first nonzero byte at +0x20 .. +0x20 + count - 1 (index i) selects the list head word(self + 4 * i).
 // Walks that list (entries hold the object at +0, the next entry at +8) for an object whose words at +0x38 and +0x3C are a2 and a3.
 // Returns the object (v0 = v1), or 0 when there is no such byte, no head or no match.
@@ -498,7 +453,6 @@ HOT208(0x08926564u, func_08926564, Word);
 // HOT208(0x08A2D434u, func_08A2D434, Word);  // no comparable synthetic case yet
 // HOT208(0x08A9AF28u, func_08A9AF28, Word);  // no comparable synthetic case yet
 // HOT208(0x08AD83B8u, func_08AD83B8, Word);  // no comparable synthetic case yet
-HOT208(0x08ADC8DCu, func_08ADC8DC, Word);
 HOT208(0x08B3F098u, func_08B3F098, Word);
 // HOT208(0x08B59F6Cu, func_08B59F6C, Word);  // no comparable synthetic case yet
 // HOT208(0x08BBB988u, func_08BBB988, Word);  // no comparable synthetic case yet

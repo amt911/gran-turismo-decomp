@@ -197,25 +197,6 @@ void func_08935F88(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08ABBAE0 (a0 = holder): the virtual +0x18 of the object *holder, called with that object; 0 for a null holder or object.
 
-// 0x08ACE9DC (a0 = base, a1 = index, a2 = value): record a0 + a1*236; when its byte +0x41D is clear, set it, store a2
-// at +0x3E0 and tail-call 0x08ACE96C(a0, record + 0x334). An already-set record answers v0 = a1.
-void func_08ACE9DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    const u32 record = base + index * 236u;
-    ctx.gpr[5] = record + 0x334u;
-    if (rt.memory().load8(record + 0x41Du) != 0u) {
-        ctx.gpr[2] = index;
-        return;
-    }
-    ctx.gpr[2] = 1u;
-    put8(rt, record + 0x41Du, 1u);
-    put(rt, record + 0x3E0u, value);
-    // a3 = the record (set before the flag test) goes along with a0/a1/a2, as the original leaves it.
-    tail_call(ctx, 0x08ACE96Cu, {base, record + 0x334u, value, record});
-}
-
 // 0x08AD1CE0 (a0 = object): with the member +0x1C set, 1 when its virtual +0x24 answers non-zero; otherwise 0.
 void func_08AD1CE0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -246,5 +227,4 @@ NEW1564(0x08B49874u, func_08B49874, Float);
 NEW1564(0x089327A0u, func_089327A0, Word);
 NEW1564(0x08B0B4CCu, func_08B0B4CC, Word);
 NEW1564(0x08935F88u, func_08935F88, Word);
-NEW1564(0x08ACE9DCu, func_08ACE9DC, Word);
 NEW1564(0x08AD1CE0u, func_08AD1CE0, Word);

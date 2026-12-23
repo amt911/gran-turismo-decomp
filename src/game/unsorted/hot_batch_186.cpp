@@ -928,37 +928,6 @@ void func_08AD8C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = count;
 }
 
-void func_08ADFD8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 arg = ctx.gpr[6];
-    u32 cursor = ctx.gpr[4];
-    u32 remaining = ctx.gpr[5];
-    if (static_cast<s32>(remaining) > 0) {
-        do {
-            ctx.gpr[4] = word(rt, cursor);
-            ctx.gpr[5] = arg;
-            remaining -= 1u;
-            call_here(rt, ctx, 0x08ADFCECu);
-            cursor += 4u;
-        } while (remaining != 0u);
-    }
-}
-void func_08AE3568(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 head = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.gpr[3] = head;
-    ctx.gpr[2] = static_cast<s32>(word(rt, head + 8u)) < 0 ? 1u : 0u;
-    u32 node = ctx.gpr[2] == 0u ? head : 0u;
-    while (node != 0u) {
-        u32 next = word(rt, node + 4u);
-        if (static_cast<s32>(word(rt, next + 8u)) < 0) next = 0u;
-        ctx.gpr[4] = node;
-        call_here(rt, ctx, 0x08AE34A8u);
-        node = next;
-    }
-}
 // Calls 0x08ADFCEC once per word from a0 on, with that word as a0 and a2 as a1, a1 times (nothing when a1 <= 0).
 // Once the word at 0x08D40930 is set: calls 0x08AD85C8 on the words at +0x24 and +0x3C of that object, then 0x08B36018 on the
 // object (a1 = 0, a2 = 0x48). When it is zero, nothing is called and v0 is the high half of the object's address.
@@ -1034,44 +1003,6 @@ void func_08B0162C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, begin, value);
     put(rt, queue + 0x4u, word(rt, queue + 0x4u) + 4u);
     ctx.gpr[2] = capacity;
-}
-// Calls the handlers of the 16-entry table at a0+0x20 (8 bytes each: function at +0xC, argument at +0x10) that are set.
-void func_08B084F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    u32 entry = ctx.gpr[4] + 0x20u;
-    u32 index = 0u;
-    do {
-        ctx.gpr[2] = word(rt, entry + 0xCu);
-        index += 1u;
-        if (ctx.gpr[2] != 0u) {
-            const u32 handler = ctx.gpr[2];
-            ctx.gpr[4] = word(rt, entry + 0x10u);
-            call_here(rt, ctx, handler);
-        }
-        entry += 8u;
-    } while (index != 0x10u);
-}
-// Calls 0x08B344E0 on the lock 0x08D473C0, then clears the byte at +0x28 of the sub-object at +0xD4 of the object at a0 when
-// its +0x29 byte is set; then tail-calls 0x08B3457C with the same lock argument.
-void func_08B09A7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kLock = 0x08D473C0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        const u32 object = ctx.gpr[4];
-        ctx.gpr[4] = kLock;
-        call_here(rt, ctx, 0x08B344E0u);
-        const u32 sub = word(rt, object) + 0xD4u;
-        ctx.gpr[3] = sub;
-        ctx.gpr[2] = byte_at(rt, sub + 0x29u);
-        ctx.gpr[4] = kLock;
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[2] = byte_at(rt, sub + 0x28u);
-            if (ctx.gpr[2] != 0u) set_byte(rt, sub + 0x28u, 0u);
-        }
-    }
-    jump(ctx, 0x08B3457Cu);
 }
 // Calls 0x08B34888 on the sub-object at +4, sets the flag byte at +0xE8 to 1, calls 0x08B34B24 on the sub-object, and returns
 // v0 = 1 when the flag was 0 before, else 0.
@@ -1750,14 +1681,10 @@ HOT186(0x08ACB360u, func_08ACB360, Word);
 HOT186(0x08AD23E4u, func_08AD23E4, Float);
 HOT186(0x08AD3BA4u, func_08AD3BA4, Word);
 HOT186(0x08AD8C5Cu, func_08AD8C5C, Word);
-HOT186(0x08ADFD8Cu, func_08ADFD8C, Word);
-HOT186(0x08AE3568u, func_08AE3568, Word);
 HOT186(0x08AE3C84u, func_08AE3C84, Word);
 HOT186(0x08AE69A0u, func_08AE69A0, Word);
 HOT186(0x08AFBAFCu, func_08AFBAFC, Word);
 HOT186(0x08B0162Cu, func_08B0162C, Word);
-HOT186(0x08B084F0u, func_08B084F0, Word);
-HOT186(0x08B09A7Cu, func_08B09A7C, Word);
 // HOT186(0x08B0DD88u, func_08B0DD88, Word);  // no comparable synthetic case yet
 HOT186(0x08B15C30u, func_08B15C30, Word);
 HOT186(0x08B21484u, func_08B21484, Word);

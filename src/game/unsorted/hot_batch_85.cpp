@@ -322,21 +322,6 @@ void func_08884420(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088824F8u, {self, 0u});
 }
 
-// func_08AD07B8(this): func_08B0CC04(this + 0x248), this[0x360] = 0, this[0x364] = 0, then a tail call of func_08B1A5B4(this + 0x368).
-// Branches the routes do not take: none (a straight line).
-void func_08AD07B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = self + 0x248u;
-        (void)call_keep(rt, ctx, 0x08B0CC04u, {self + 0x248u});
-        ctx.gpr[4] = self + 0x368u;
-        put(rt, self + 0x360u, 0u);
-        put(rt, self + 0x364u, 0u);
-    }
-    tail_call(ctx, 0x08B1A5B4u, {self + 0x368u});
-}
-
 // func_0886FC04(this): func_0887E1E0(this), this[0] = 0x08CBF868, this[0x10] = 0, this[0xC] = 0. v0 = 0x08CBF868.
 // Branches the routes do not take: none (a straight line).
 void func_0886FC04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -493,7 +478,6 @@ HOT85(0x08B52D70u, func_08B52D70, Word);
 HOT85(0x08C40554u, func_08C40554, Word);
 HOT85(0x088744FCu, func_088744FC, Word);
 HOT85(0x08884420u, func_08884420, Word);
-HOT85(0x08AD07B8u, func_08AD07B8, Word);
 HOT85(0x0886FC04u, func_0886FC04, Word);
 HOT85(0x08B7E518u, func_08B7E518, Word);
 HOT85(0x08C40C90u, func_08C40C90, Word);

@@ -152,20 +152,6 @@ void func_08AF7E54(Runtime &rt, AllegrexContext &ctx) {
     put(rt, 0x08D47288u, 0u);
 }
 
-// Gives a 12-byte slot a new key and refreshes it, unless it already has that key.
-void func_08AF8858(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[6];
-    const u32 slot = ctx.gpr[4] + ctx.gpr[5] * 12u;
-    const u32 current = word(rt, slot);
-    ctx.gpr[2] = current;
-    ctx.gpr[3] = slot;
-    ctx.gpr[4] = key;
-    if (current == key) return;
-    put(rt, slot + 0x4u, 0u);
-    put(rt, slot, key);
-    gt::tail_call(ctx, 0x08AF6CE0u, {key});
-}
-
 // Appends a node to the list at +0x1C and counts it.
 void func_08B18E78(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -813,7 +799,6 @@ SHAPE37(0x08ACCDCCu, func_08ACCDCC, Word);
 SHAPE37(0x08AD1960u, func_08AD1960, Word);
 SHAPE37(0x08AE0B4Cu, func_08AE0B4C, Word);
 SHAPE37(0x08AF7E54u, func_08AF7E54, Void);
-SHAPE37(0x08AF8858u, func_08AF8858, Word);
 SHAPE37(0x08B18E78u, func_08B18E78, Word);
 SHAPE37(0x08B2A974u, func_08B2A974, Word);
 SHAPE37(0x08B4CF50u, func_08B4CF50, Void);

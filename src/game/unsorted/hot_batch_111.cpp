@@ -336,43 +336,6 @@ void func_08A78490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// func_08AFEC54(self, a1, a2, f12 = t): nothing when s = self->+0xD8->+0x60 (a float) is 0. Otherwise the 64-bit
-// func_08C45E40(a1; f12 = s) goes through func_08C46718(&v, &it, high) into a vector v at frame +0x10, which is added by
-// func_08C46508 to self + 0x38; a2 is added to self + 0x44; func_08C468E4(self + 0x50, func_08C45E2C(self + 0x5C,
-// self + 0x44)) (64-bit); and self->+0xD4 += func_08C460C4(&v) x t.
-void func_08AFEC54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t first = ctx.gpr[5];
-    const std::uint32_t second = ctx.gpr[6];
-    const float factor = ctx.fpr[12];
-    ctx.gpr[2] = word(rt, self + 0xD8u);  // v0 on the early way out
-    const float scale = float_at(rt, ctx.gpr[2] + 0x60u);
-    ctx.gpr[4] = first;
-    ctx.fpr[12] = scale;
-    if (scale == 0.0f) return;
-    GuestFrame frame(ctx, 0x60u);
-    const std::uint32_t vector = frame.at(0x10u);
-    const std::uint32_t low = call_setf(rt, ctx, 0x08C45E40u, {first}, {scale}).v0;
-    const std::uint32_t high = ctx.gpr[3];
-    put(rt, frame.at(8u), low);
-    put(rt, frame.at(0x20u), low);
-    put(rt, frame.at(0x24u), high);
-    put(rt, frame.at(0xCu), high);
-    call_set(rt, ctx, 0x08C46718u, {vector, frame.at(8u), high});
-    call_set(rt, ctx, 0x08C46508u, {self + 0x38u, vector});
-    call_set(rt, ctx, 0x08C46508u, {self + 0x44u, second});
-    const std::uint32_t low2 = call_set(rt, ctx, 0x08C45E2Cu, {self + 0x5Cu, self + 0x44u});
-    const std::uint32_t high2 = ctx.gpr[3];
-    put(rt, frame.at(0x20u), low2);
-    put(rt, frame.at(0x24u), high2);
-    put(rt, frame.at(0u), low2);
-    put(rt, frame.at(4u), high2);
-    call_set(rt, ctx, 0x08C468E4u, {self + 0x50u, low2, high2});
-    const float before = float_at(rt, self + 0xD4u);
-    call_set(rt, ctx, 0x08C460C4u, {vector});
-    put_float(rt, self + 0xD4u, before + psp_mul(ctx.fpr[0], factor));
-}
-
 // func_08811D30(a0, a1, count, pair): nothing when count < 2. Otherwise o = the word of a value object func_0880F0C0
 // fills (func_08A5BB7C(0x08C986F4) when 0) gives r = o->+0xE8; the virtual slot 0x3C of pair->+0 and pair->+4
 // (func_08A5BB7C(0x08C986DC) when an object is 0) give x and y; func_08811684(r, r->+0x54, x, t, t, 0) when x and
@@ -2166,7 +2129,6 @@ HOT111(0x08C3DDB8u, func_08C3DDB8, Word);
 // HOT111(0x08875138u, func_08875138, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x088DE24Cu, func_088DE24C, Word);
 HOT111(0x08A78490u, func_08A78490, Word);
-HOT111(0x08AFEC54u, func_08AFEC54, Word);
 HOT111(0x08811D30u, func_08811D30, Word);
 // HOT111(0x08A32F9Cu, func_08A32F9C, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08BA0D34u, func_08BA0D34, Word);

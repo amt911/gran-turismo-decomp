@@ -284,20 +284,6 @@ void func_08BBBECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[2] = psp_mul(s, ctx.fpr[1]);
     put_float(rt, out + 8u, ctx.fpr[2]);
 }
-// func_08AF2724() -> 0, or (when func_08AF26E4() is not null) func_08AF1460(it).
-void func_08AF2724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t object = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call_set(rt, ctx, 0x08AF26E4u, {});
-        ctx.gpr[4] = object;
-    }
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    tail_call(ctx, 0x08AF1460u, {object});
-}
 // func_088CEFE8(this) -> the float at +0xDC when the mode at +0x12C is 2 or 3, else the one at +0xE4.
 void func_088CEFE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x12Cu) - 2u < 2u ? 1u : 0u;
@@ -529,7 +515,6 @@ HOT107(0x08BB16C0u, func_08BB16C0, Word);
 // HOT107(0x08BB8D28u, func_08BB8D28, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT107(0x08BB8E40u, func_08BB8E40, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT107(0x08BBBECCu, func_08BBBECC, Word);
-HOT107(0x08AF2724u, func_08AF2724, Word);
 HOT107(0x088CEFE8u, func_088CEFE8, Float);
 HOT107(0x08C4ACD0u, func_08C4ACD0, Word);
 HOT107(0x08BBBE68u, func_08BBBE68, Word);

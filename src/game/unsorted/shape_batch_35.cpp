@@ -67,16 +67,6 @@ void func_08AF86BC(Runtime &rt, AllegrexContext &ctx) {
     // The bne's delay slot adds one more on the way out.
     ctx.gpr[2] = count == 0u ? 0u : count + 1u;
 }
-// Empty loop up to the byte-swapped-halves word at a0+0xC (signed).
-void func_08B0B1B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = word(rt, ctx.gpr[4] + 0xCu);
-    const u32 limit = __builtin_bswap32(value);
-    const s32 signed_limit = static_cast<s32>(limit);
-    // Delay slot: the counter goes one past the last value compared.
-    ctx.gpr[4] = limit;
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = signed_limit > 0 ? limit + 1u : 1u;
-}
 // Sets the position and grows the end past it, then notifies.
 void func_08B207CC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -273,14 +263,6 @@ void func_08ADADA4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0u), ctx.gpr[31]);
     call(rt, ctx, 0x08ADADC8u, {self, 0u, second, third});
 }
-// 64-bit field +0x28 of record a0 (56 bytes each).
-void func_08AE9ED8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, 0x08D40A3Cu);
-    const u32 record = ctx.gpr[4] * 56u + table;
-    ctx.gpr[5] = record;
-    ctx.gpr[2] = word(rt, record + 0x28u);
-    ctx.gpr[3] = word(rt, record + 0x2Cu);
-}
 // Empty loop counting to the owner word at +0x298 (signed).
 void func_08AF1500(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = word(rt, ctx.gpr[4] + 4u);
@@ -306,37 +288,6 @@ void func_08AF9298(Runtime &rt, AllegrexContext &ctx) {
     // Delay slot: the counter goes one past the last value compared.
     ctx.gpr[2] = 0u;
     ctx.gpr[3] = count + 1u;
-}
-// Maps the mode in a1: 0x10 gives 4, 0x100 gives 5, others 1.
-void func_08B093A4(Runtime &, AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[5];
-    u32 kind = 4u;
-    if (mode != 0x10u) kind = (mode ^ 0x100u) != 0u ? 1u : 5u;
-    ctx.gpr[4] = mode ^ 0x100u;
-    ctx.gpr[2] = kind;
-    ctx.gpr[3] = kind;
-}
-// Forwards to the object at a0+4 when a1 is set.
-void func_08B0B7B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    if (flag == 0u) return;
-    const u32 object = word(rt, self + 4u);
-    ctx.gpr[2] = object;
-    if (object == 0u) return;
-    ctx.gpr[4] = object;
-    gt::tail_call(ctx, 0x08B0B748u, {object, flag});
-}
-// func_08B0B7B8 with other constants:
-void func_08B0B84C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5];
-    if (flag == 0u) return;
-    const u32 object = word(rt, self + 4u);
-    ctx.gpr[2] = object;
-    if (object == 0u) return;
-    ctx.gpr[4] = object;
-    gt::tail_call(ctx, 0x08B0B7DCu, {object, flag});
 }
 // Resets the state fields; the field at +0x14 becomes 1.
 void func_08B24A3C(Runtime &rt, AllegrexContext &ctx) {
@@ -539,7 +490,6 @@ SHAPE35(0x08AB8BBCu, func_08AB8BBC, DoubleWord);
 SHAPE35(0x08AB96A0u, func_08AB96A0, Word);
 SHAPE35(0x08AE9F38u, func_08AE9F38, Word);
 SHAPE35(0x08AF86BCu, func_08AF86BC, DoubleWord);
-SHAPE35(0x08B0B1B8u, func_08B0B1B8, DoubleWord);
 SHAPE35(0x08B207CCu, func_08B207CC, Word);
 SHAPE35(0x08B207ECu, func_08B207EC, Word);
 SHAPE35(0x08B47B5Cu, func_08B47B5C, Word);
@@ -559,13 +509,9 @@ SHAPE35(0x08909818u, func_08909818, Word);
 SHAPE35(0x0892FBBCu, func_0892FBBC, DoubleWord);
 SHAPE35(0x08AD8F54u, func_08AD8F54, DoubleWord);
 SHAPE35(0x08ADADA4u, func_08ADADA4, Word);
-SHAPE35(0x08AE9ED8u, func_08AE9ED8, DoubleWord);
 SHAPE35(0x08AF1500u, func_08AF1500, DoubleWord);
 SHAPE35(0x08AF7F10u, func_08AF7F10, Void);
 SHAPE35(0x08AF9298u, func_08AF9298, DoubleWord);
-SHAPE35(0x08B093A4u, func_08B093A4, DoubleWord);
-SHAPE35(0x08B0B7B8u, func_08B0B7B8, Word);
-SHAPE35(0x08B0B84Cu, func_08B0B84C, Word);
 SHAPE35(0x08B24A3Cu, func_08B24A3C, DoubleWord);
 SHAPE35(0x08B4AC78u, func_08B4AC78, Void);
 SHAPE35(0x08B59AECu, func_08B59AEC, Word);

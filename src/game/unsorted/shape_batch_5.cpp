@@ -345,17 +345,6 @@ void func_08AD6068(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08ABBEF8u, {member, 0u});
 }
 
-// Capacity (+0x44) minus the used span (+0x48 - +0x40).
-void func_08AE30A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 end = word(rt, self + 0x48u);
-    const u32 begin = word(rt, self + 0x40u);
-    const u32 capacity = word(rt, self + 0x44u);
-    ctx.gpr[5] = begin;
-    ctx.gpr[3] = end - begin;
-    ctx.gpr[2] = capacity - (end - begin);
-}
-
 // Half of the product of +0x14 and the argument.
 void func_08AF4918(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[1] = 0.5f;
@@ -683,7 +672,6 @@ SHAPE5(0x08ACCDB4u, func_08ACCDB4, Word);
 SHAPE5(0x08B323CCu, func_08B323CC, Word);
 SHAPE5(0x08B46868u, func_08B46868, Word);
 SHAPE5(0x08AD6068u, func_08AD6068, Word);
-SHAPE5(0x08AE30A8u, func_08AE30A8, Word);
 SHAPE5(0x08AF4918u, func_08AF4918, Float);
 SHAPE5(0x08B1C8D4u, func_08B1C8D4, Word);
 SHAPE5(0x08B1C8BCu, func_08B1C8BC, Word);

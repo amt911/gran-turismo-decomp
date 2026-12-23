@@ -635,22 +635,6 @@ void func_08AE94DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     release_global(rt, ctx, 0x08D40A38u, 4u, 0x108Cu);
 }
-// While the head of the list at 0x08D40634 (its node at +4) is not negative at +8, calls 0x08ADBA04 on that node's
-// +8 word. Returns v0 = 0 with v1 = the sign flag and a0 = the last node looked at.
-void func_08ADBAD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 head = 0x08D40634u;
-    for (;;) {
-        const u32 node = word(rt, head + 4u);
-        const bool negative = static_cast<s32>(word(rt, node + 8u)) < 0;
-        ctx.gpr[4] = node;
-        ctx.gpr[3] = negative ? 1u : 0u;
-        ctx.gpr[2] = negative ? 0u : node;
-        if (ctx.gpr[2] == 0u) break;
-        ctx.gpr[4] = word(rt, ctx.gpr[2] + 8u);
-        call_here(rt, ctx, 0x08ADBA04u);
-    }
-}
 // 0x08AE4778: builds a three-word record on the frame (0xF, a1, a2) and either hands it to 0x08AE4568(a0, record)
 // when a3 is set, or to 0x08AE85E8(sign-extended half at a0+0x1A, record) when it is not.
 void func_08AE4778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -664,35 +648,6 @@ void func_08AE4778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
     call_set(rt, ctx, 0x08AE85E8u, {signed_half(rt, ctx.gpr[4] + 0x1Au), frame.at(0x0u)});
-}
-// When the global at 0x08D41AC4 is set: 0x08AD85C8 on the word at its +4, then clear the global and its +4 and +8 words.
-void func_08AEA0A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 slot = 0x08D41AC4u;
-    ctx.gpr[2] = word(rt, slot);
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[4] = word(rt, slot + 4u);
-        call_here(rt, ctx, 0x08AD85C8u);
-        put(rt, slot, 0u);
-        put(rt, slot + 8u, 0u);
-        put(rt, slot + 4u, 0u);
-    }
-}
-// Calls 0x08AEDA20(0x08C92364, a1 as a1) and, when it returns an object, stores min(a1, 0x4000) as a halfword at its
-// +0x60A4 (1 when a1 <= 0); v0 is that value, or 0 when there is no object.
-void func_08AEDBF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 count = ctx.gpr[5];
-    ctx.gpr[5] = 0x08C92364u;
-    call_here(rt, ctx, 0x08AEDA20u);
-    const u32 object = ctx.gpr[2];
-    ctx.gpr[3] = object;
-    if (object != 0u) {
-        u32 value = static_cast<s32>(count) < 0x4000 ? count : 0x4000u;
-        if (static_cast<s32>(count) <= 0) value = 1u;
-        ctx.gpr[2] = value;
-        store16(object + 0x60A4u, value);
-    }
 }
 void func_08AFBAB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -718,28 +673,6 @@ void func_08AFBA64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 0x08CBF428u;
     }
     tail_call(ctx, 0x08AFB02Cu, {self});
-}
-// Scans the 16-byte entries at a0 .. a0 + ((word(a0+0x1FC) >> 8) & 0xF) * 16 and returns the address of the entry
-// with the smallest float at +4 (the first one on ties).
-void func_08B03124(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const u32 end = base + ((((word(rt, base + 0x1FCu) >> 8) & 0xFu)) << 4);
-    u32 best = base;
-    u32 item = base;
-    if (end != base) {
-        ctx.fpr[1] = float_at(rt, best + 4u);
-        for (;;) {
-            ctx.fpr[0] = float_at(rt, item + 4u);
-            if (ctx.fpr[0] < ctx.fpr[1]) best = item;
-            item += 0x10u;
-            if (item == end) break;
-            ctx.fpr[1] = float_at(rt, best + 4u);
-        }
-    }
-    ctx.gpr[2] = best;
-    ctx.gpr[3] = item;
-    ctx.gpr[4] = end;
-    ctx.gpr[5] = best;
 }
 void func_08B0D828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1228,13 +1161,9 @@ HOT184(0x08ADE268u, func_08ADE268, Word);
 HOT184(0x08ADB4BCu, func_08ADB4BC, Word);
 HOT184(0x08ADDF3Cu, func_08ADDF3C, Word);
 HOT184(0x08AE94DCu, func_08AE94DC, Word);
-HOT184(0x08ADBAD0u, func_08ADBAD0, Word);
 HOT184(0x08AE4778u, func_08AE4778, Word);
-HOT184(0x08AEA0A4u, func_08AEA0A4, Word);
-HOT184(0x08AEDBF8u, func_08AEDBF8, Word);
 HOT184(0x08AFBAB0u, func_08AFBAB0, Word);
 HOT184(0x08AFBA64u, func_08AFBA64, Word);
-HOT184(0x08B03124u, func_08B03124, Word);
 HOT184(0x08B0D828u, func_08B0D828, Word);
 HOT184(0x08B0D874u, func_08B0D874, Word);
 // HOT184(0x08B0D8C0u, func_08B0D8C0, Word);  // no comparable synthetic case yet

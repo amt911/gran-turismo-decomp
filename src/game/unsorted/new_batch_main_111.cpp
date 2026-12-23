@@ -203,34 +203,6 @@ void func_089DBCE8(Runtime &rt, AllegrexContext &ctx) {
     call_keep(rt, ctx, 0x0896BC0Cu, {self});
 }
 
-// 0x08AF2D20: rotates the three words of the record 0x08AF296C() answers through the three frame words at sp + 4 / +8 / +0xC (the
-// record's words are replaced by the older frame words: 0, 0 and 0 on the first round), then 0x08C3F8BC(first, second) runs and a
-// nonzero first word is released (0x08B35254); v0 = the first word (loaded just before the test) when it is zero, else the
-// release's answer.
-void func_08AF2D20(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = call(rt, ctx, 0x08AF296Cu, {});
-    ctx.gpr[6] = frame.at(0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    const u32 first = word(rt, object);
-    put(rt, frame.at(4u), first);
-    put(rt, object, 0u);
-    const u32 second = word(rt, object + 4u);
-    const u32 older_second = word(rt, frame.at(8u));
-    put(rt, frame.at(8u), second);
-    put(rt, object + 4u, older_second);
-    const u32 third = word(rt, object + 8u);
-    const u32 older_third = word(rt, frame.at(0xCu));
-    put(rt, frame.at(0xCu), third);
-    put(rt, object + 8u, older_third);
-    call_keep(rt, ctx, 0x08C3F8BCu, {word(rt, frame.at(4u)), word(rt, frame.at(8u))});
-    const u32 pending = word(rt, frame.at(4u));
-    ctx.gpr[2] = pending;
-    if (pending != 0u) call_keep(rt, ctx, 0x08B35254u, {pending});
-}
-
 } // namespace
 } // namespace new_batch_main_111
 } // namespace gt::game
@@ -245,4 +217,3 @@ NEW111(0x089D0A5Cu, func_089D0A5C, Word);
 NEW111(0x089DBCE8u, func_089DBCE8, Word);
 NEW111(0x089F88A0u, func_089F88A0, Word);
 NEW111(0x089FFE38u, func_089FFE38, Word);
-NEW111(0x08AF2D20u, func_08AF2D20, Word);

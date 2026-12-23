@@ -481,36 +481,6 @@ void func_08ABF770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Returns 1 when 0x08C7AF90(holder, a1, a2) answers 0 and then 0x08C7AFB0(holder, a2, a scratch slot) answers 0; else 0.
 // holder = a0 + 0x2C8. The second call runs only when the first answers 0.
 void func_08ACCE9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4] + 0x2C8u; G[4] = G[18]; G[16] = G[6]; call_here(rt, ctx, 0x08C7AF90u); G[4] = G[18]; G[5] = G[16]; G[6] = frame.at(0u); G[3] = 0u; if (G[2] == 0u) { call_here(rt, ctx, 0x08C7AFB0u); G[3] = G[2] == 0u ? 1u : 0u; } G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Initialises the object at a0: vtable 0x08CD6F28, scale 1.0 at +0x30, every other field zero. v0 = the vtable.
-void func_08AD6D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = G[4];
-    G[2] = 0x08CD6F28u;
-    G[1] = 0x3F800000u;
-    ctx.fpr[0] = std::bit_cast<float>(G[1]);
-    put(rt, object, G[2]);
-    put_float(rt, object + 0x30u, ctx.fpr[0]);
-    store16(object + 0x34u, 0u);
-    for (u32 offset = 0x4u; offset <= 0x18u; offset += 0x4u) put(rt, object + offset, 0u);
-    for (u32 offset = 0x1Cu; offset <= 0x23u; offset += 0x1u) store8(object + offset, 0u);
-    put(rt, object + 0x24u, 0u);
-    put(rt, object + 0x28u, 0u);
-    put(rt, object + 0x2Cu, 0u);
-}
-// func_08AD6D28 with other constants:
-void func_08AD6CC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = G[4];
-    G[2] = 0x08CD6F28u;
-    G[1] = 0x3F800000u;
-    ctx.fpr[0] = std::bit_cast<float>(G[1]);
-    put(rt, object, G[2]);
-    put_float(rt, object + 0x30u, ctx.fpr[0]);
-    store16(object + 0x34u, 0u);
-    for (u32 offset = 0x4u; offset <= 0x18u; offset += 0x4u) put(rt, object + offset, 0u);
-    for (u32 offset = 0x1Cu; offset <= 0x23u; offset += 0x1u) store8(object + offset, 0u);
-    put(rt, object + 0x24u, 0u);
-    put(rt, object + 0x28u, 0u);
-    put(rt, object + 0x2Cu, 0u);
-}
 void func_08B20C48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     first_accepting(rt, ctx);
@@ -980,8 +950,6 @@ HOT190(0x08A413B0u, func_08A413B0, Word);
 // HOT190(0x08AA5D2Cu, func_08AA5D2C, Word);  // no comparable synthetic case yet
 HOT190(0x08ABF770u, func_08ABF770, Word);
 // HOT190(0x08ACCE9Cu, func_08ACCE9C, Word);  // no comparable synthetic case yet
-HOT190(0x08AD6D28u, func_08AD6D28, Word);
-HOT190(0x08AD6CC4u, func_08AD6CC4, Word);
 HOT190(0x08B20C48u, func_08B20C48, Word);
 HOT190(0x08B28704u, func_08B28704, Word);
 HOT190(0x08B29D9Cu, func_08B29D9C, DoubleWord);

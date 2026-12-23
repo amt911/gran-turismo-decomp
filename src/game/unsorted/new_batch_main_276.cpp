@@ -822,59 +822,6 @@ private:
 // --- text-builder pairs, 4 sites ---
 
 
-// 0x08B05500 (a0 = the record): two indices (the signed halves at +0x1C and +0x1E) select 0xF0-byte elements of the table
-// the word at +0x24 points to; the second one walks the chain (each element's +0xE8 half indexes the next) calling
-// 0x08B05444 on every element. The function also lays out a 0x40-byte iterator on its stack (never read by anyone: the
-// callee's frame lies below it) and v0 ends as the last call's, the failing element's index, the table word, or the
-// stack word at +0 that the asm loads before the walk.
-void func_08B05500(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    Saved saved(rt, ctx, frame, {{31u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
-    const s32 first_index = signed_half(rt, self + 0x1Cu + 0x2u);  // the asm's `lh 0x2($a2)` with $a2 = a0 + 0x1C
-    u32 first = 0u;
-    if (first_index >= 0) {
-        const u32 table_holder = word(rt, self + 0x24u);
-        const u32 index = static_cast<u32>(first_index);
-        first = word(rt, table_holder) + ((index << 8) - (index << 4));
-    }
-    const s32 second_index = signed_half(rt, self + 0x1Cu);
-    const u32 table_holder = word(rt, self + 0x24u);
-    const u32 stale_high = word(rt, frame.at(0x10u));
-    put(rt, frame.at(0x2Cu), first);
-    put(rt, frame.at(0x20u), stale_high);
-    put(rt, frame.at(0x1Cu), first);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x14u), table_holder);
-    put(rt, frame.at(0x24u), table_holder);
-    put(rt, frame.at(0x28u), 0u);
-    u32 second = 0u;
-    if (second_index >= 0) {
-        const u32 index = static_cast<u32>(second_index);
-        second = word(rt, table_holder) + ((index << 8) - (index << 4));
-    }
-    const u32 stale_low = word(rt, frame.at(0u));
-    put(rt, frame.at(0x0Cu), 0u);
-    put(rt, frame.at(0x30u), stale_low);
-    put(rt, frame.at(0x08u), second);
-    put(rt, frame.at(0x04u), table_holder);
-    put(rt, frame.at(0x34u), table_holder);
-    put(rt, frame.at(0x38u), second);
-    put(rt, frame.at(0x3Cu), 0u);
-    ctx.gpr[2] = stale_low;
-    while (second != 0u) {
-        ctx.gpr[4] = second;
-        call(rt, ctx, 0x08B05444u, {second});
-        const s32 next_index = signed_half(rt, second + 0xE8u);
-        ctx.gpr[2] = static_cast<u32>(next_index);
-        if (next_index < 0) break;
-        const u32 base = word(rt, table_holder);
-        ctx.gpr[2] = base;
-        const u32 index = static_cast<u32>(next_index);
-        second = base + ((index << 8) - (index << 4));
-    }
-}
-
 // 0x08AB9B04 (no arguments): walks the global list at 0x08D7717C and inserts each node's record into the global table at
 // 0x08CFFA10 (before the first entry whose +8 value is not below the node's), then runs +0x10 on every entry and tail-calls
 // 0x08ABA264, which repeats the walk over the table at 0x08CFFA20.
@@ -906,7 +853,6 @@ void func_08B05500(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190::name, gt::ReturnKind::kind)
-NEW190(0x08B05500u, func_08B05500, Word);
 
 // ---- from main-session batch 191 (draft 971b69cb6591afb85c667795f63c1bacf408e80a) ----
 // New batch 191 (main session): two one-off functions no src/ file defines, plus the 21 members of the script-attribute

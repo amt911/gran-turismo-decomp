@@ -631,126 +631,6 @@ void func_08B1554C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kUnlock, {kReadLock});
     ctx.gpr[2] = result;
 }
-// func_08AFE0C4(self, a, b): 0 unless the half self->+0xE2 has bit 0 and self->+0xD0 >= 0. With origin = self + 0xB0 and
-// the vector (self->+0x20.., 1.0): returns 0 when self->+0xD8's float +0x20 is below func_08C46364(origin, vector). Else
-// func_08BAC230(self) / func_08C45F58 give a record whose negated plane + w goes (func_08C4624C) into a frame vector; the
-// distance func_08BBBEC4 adds to its fourth float. For each of self->+0xD8's half-+0x7E groups (0x200 bytes apart from
-// +0x80), each 16-byte item up to the count in the group's word +0x1FC bits 8-11 whose func_08C46364 distance is
-// negative gets an object from func_08B01D1C(a, &out, 0, b, group, item, record, -1) (the extra words on the stack):
-// its floats +0x30 = -distance, +0x24 / +0x28 = half-sums of the owner's +0x64/+0x68 and self's +0xC0/+0xC4, +0x2C =
-// owner's +0x6C x self->+0xC8. A zero object returns whether `out` is set; at the end `out` gets bit 0 on its half and
-// func_08B012D8(out, a) runs. Returns (out != 0).
-void func_08AFE0C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t first_argument = ctx.gpr[5];
-    const std::uint32_t second_argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0xD0u);
-    put(rt, frame.at(0x80u), first_argument);
-    put(rt, frame.at(0x84u), second_argument);
-    if ((half_u(rt, self + 0xE2u) & 1u) == 0u || signed_of(word(rt, self + 0xD0u)) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t bounds = self + 0x20u;
-    const std::uint32_t origin = self + 0xB0u;
-    put_float(rt, frame.at(0x40u), float_at(rt, bounds));
-    put_float(rt, frame.at(0x44u), float_at(rt, bounds + 4u));
-    put_float(rt, frame.at(0x48u), float_at(rt, bounds + 8u));
-    put_float(rt, frame.at(0x4Cu), 1.0f);
-    call_set(rt, ctx, 0x08C46364u, {origin, frame.at(0x40u)});
-    if (float_at(rt, word(rt, self + 0xD8u) + 0x20u) < ctx.fpr[0]) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t source = call_set(rt, ctx, 0x08BAC230u, {self});
-    put(rt, frame.at(0x18u), source);
-    call_set(rt, ctx, 0x08C45F58u, {frame.at(0x18u), origin});
-    const std::uint32_t record = ctx.gpr[2];
-    const std::uint32_t extra = ctx.gpr[3];
-    const std::uint32_t plane_vector = frame.at(0x50u);
-    const std::uint32_t plane = frame.at(0x60u);
-    put(rt, frame.at(0x74u), extra);
-    put(rt, frame.at(0x30u), extra);
-    put(rt, frame.at(0x70u), record);
-    put(rt, frame.at(0x2Cu), record);
-    const std::uint32_t normal = word(rt, record);
-    put_float(rt, plane, -float_at(rt, normal));
-    put_float(rt, plane + 4u, -float_at(rt, normal + 4u));
-    put_float(rt, plane + 8u, -float_at(rt, normal + 8u));
-    put_float(rt, plane + 0xCu, float_at(rt, normal + 0xCu));
-    call_set(rt, ctx, 0x08C4624Cu, {plane_vector, plane, extra});
-    put_float(rt, plane, float_at(rt, self + 0xB0u));
-    put_float(rt, plane + 4u, float_at(rt, origin + 4u));
-    put_float(rt, plane + 8u, float_at(rt, origin + 8u));
-    float offset = float_at(rt, frame.at(0x5Cu));
-    put(rt, frame.at(0x14u), origin);
-    call_set(rt, ctx, 0x08BBBEC4u, {plane, bounds});
-    offset = offset + ctx.fpr[0];
-    std::uint32_t owner = word(rt, self + 0xD8u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put_float(rt, frame.at(0x5Cu), offset);
-    const std::uint32_t cursor = frame.at(0x20u);
-    if (signed_of(half_u(rt, owner + 0x7Eu)) > 0) {
-        std::uint32_t group_index = 0u;
-        std::uint32_t group_offset = 0x80u;
-        do {
-            const std::uint32_t group = owner + group_offset;
-            const std::uint32_t end = group + (((word(rt, group + 0x1FCu) >> 8) & 0xFu) << 4);
-            put(rt, cursor, group);
-            if (end != group) {
-                std::uint32_t item_index = 0u;
-                do {
-                    const std::uint32_t item = call_set(rt, ctx, 0x08C45D84u, {cursor});
-                    call_set(rt, ctx, 0x08C46364u, {item, plane_vector});
-                    const float distance = ctx.fpr[0];
-                    if (distance < 0.0f) {
-                        const std::uint32_t entry = call_set(rt, ctx, 0x08C45D7Cu, {cursor});
-                        const std::uint32_t pair = call_set(rt, ctx, 0x08BAE278u, {self, entry});
-                        const std::uint32_t pair_extra = ctx.gpr[3];
-                        put(rt, frame.at(0x74u), pair_extra);
-                        put(rt, frame.at(0x28u), pair_extra);
-                        put(rt, frame.at(0x70u), pair);
-                        put(rt, frame.at(0x24u), pair);
-                        call_set(rt, ctx, 0x08BAC284u, {plane, pair, pair_extra});
-                        put_float(rt, frame.at(0x34u), float_at(rt, origin));
-                        put_float(rt, frame.at(0x38u), float_at(rt, origin + 4u));
-                        put_float(rt, frame.at(0x3Cu), float_at(rt, origin + 8u));
-                        put(rt, frame.at(0xCu), frame.at(0x34u));
-                        put(rt, frame.at(0x10u), origin);
-                        put(rt, frame.at(0u), 0u);
-                        put(rt, frame.at(4u), 0u);
-                        put(rt, frame.at(8u), plane);
-                        const std::uint32_t object = call_set(rt, ctx, 0x08B01D1Cu,
-                                                              {first_argument, frame.at(0x1Cu), 0u, second_argument, group_index, item_index, plane, 0xFFFFFFFFu});
-                        if (object == 0u) {
-                            ctx.gpr[2] = word(rt, frame.at(0x1Cu)) != 0u ? 1u : 0u;
-                            return;
-                        }
-                        put_float(rt, object + 0x30u, -distance);
-                        const std::uint32_t body = word(rt, self + 0xD8u);
-                        const float low = psp_mul(float_at(rt, body + 0x68u) + float_at(rt, self + 0xC4u), 0.5f);
-                        const float high = psp_mul(float_at(rt, body + 0x64u) + float_at(rt, self + 0xC0u), 0.5f);
-                        put_float(rt, object + 0x24u, low);
-                        put_float(rt, object + 0x28u, high);
-                        const std::uint32_t body_again = word(rt, self + 0xD8u);
-                        put_float(rt, object + 0x2Cu, psp_mul(float_at(rt, body_again + 0x6Cu), float_at(rt, self + 0xC8u)));
-                    }
-                    ++item_index;
-                    put(rt, cursor, word(rt, cursor) + 0x10u);
-                } while (word(rt, cursor) != end);
-            }
-            owner = word(rt, self + 0xD8u);
-            ++group_index;
-            group_offset += 0x200u;
-        } while (signed_of(group_index) < signed_of(half_u(rt, owner + 0x7Eu)));
-    }
-    const std::uint32_t out = word(rt, frame.at(0x1Cu));
-    if (out != 0u) {
-        put16(rt, out, half_u(rt, out) | 1u);
-        call_set(rt, ctx, 0x08B012D8u, {word(rt, frame.at(0x1Cu)), first_argument});
-    }
-    ctx.gpr[2] = word(rt, frame.at(0x1Cu)) != 0u ? 1u : 0u;
-}
 // func_08998838(self): func_08A02218(self); the object self->+0x154 (when set) is released (func_08A5B930) and cleared with
 // self->+0x130; func_08A76AA0(slot) / func_08A69B3C(name, 0x08CA4408) / func_08A7BFD0(self, slot, name) fill a frame value
 // and self->+0x130 takes the one func_08A01338 makes from it, its flag word +0xE0 getting bit 0x02000000. The two vector
@@ -2134,7 +2014,6 @@ HOT115(0x08A43398u, func_08A43398, Word);
 HOT115(0x089FB5B4u, func_089FB5B4, Word);
 // HOT115(0x08B13388u, func_08B13388, Word);  // batch 115: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT115(0x08B1554Cu, func_08B1554C, Word);  // batch 115: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT115(0x08AFE0C4u, func_08AFE0C4, Word);
 HOT115(0x08998838u, func_08998838, Word);
 // HOT115(0x08C4C0A0u, func_08C4C0A0, Word);  // batch 115: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT115(0x08AEE144u, func_08AEE144, Word);  // batch 115: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

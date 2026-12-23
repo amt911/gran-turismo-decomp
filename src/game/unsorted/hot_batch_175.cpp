@@ -545,7 +545,6 @@ void func_08AE3C58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (found != 0u) value = word(rt, found + 0xCu);
     ctx.gpr[2] = value;
 }
-void func_08AECFE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x2094u); G[2] = G[4]; G[4] = word(rt, G[4] + 0x2098u); G[3] += G[5]; if (G[4] == 0u) return; divide(ctx, G[3], G[4]); G[5] = ctx.hi; G[2] += G[5] + 0x20A0u; }
 void func_08AF7C8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = (G[4] << 4) + 0x08D471C4u; G[2] = high_half(0x08D471C0u); put(rt, G[4] + 0xCu, G[8]); put(rt, G[4], G[5]); put(rt, G[4] + 4u, G[6]); put(rt, G[4] + 8u, G[7]); put(rt, 0x08D471C0u, 0u); }
 // 0x08AFABF4: build a record at a1: pointer self + 0x2C, zeroes at +4/+8, and the integer interpretations of the
 // words at self + 8/+4 (taken as ints, converted to float) at +0x10/+0x0C.
@@ -585,7 +584,6 @@ void func_08B0C208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B0DBCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[4] + 0xF8u; put(rt, G[4] + 0x54u, G[3]); G[2] = 0x08B1094Cu; G[3] = 0x08B10590u; put(rt, G[4] + 0x6Cu, G[2]); put(rt, G[4] + 0x74u, G[3]); put(rt, G[4] + 0x78u, 0u); put(rt, G[4] + 0x70u, 0u); }
 void func_08B1257C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[2] = G[4] + 1u; G[4] = frame.at(0u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x08B12268u); G[3] = word(rt, frame.at(0u)); G[2] += G[3]; }
-void func_08B15A6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[4] + 0xF8u; put(rt, G[4] + 0x54u, G[3]); G[2] = 0x08B10588u; G[3] = 0x08B10590u; put(rt, G[4] + 0x6Cu, G[2]); put(rt, G[4] + 0x74u, G[3]); put(rt, G[4] + 0x78u, 0u); put(rt, G[4] + 0x70u, 0u); }
 void func_08B1B5E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[7] = (G[4] << 8) - (G[4] << 4); G[4] <<= 4; G[3] = (G[5] << 6) - (G[5] << 2); G[5] <<= 2; G[2] = (G[7] << 4) - G[7] + G[3] + G[6]; }
 // 0x08B21458: the byte at self + index + 5, or 0 when the signed index is negative or not below (byte(self + 4) + 7) >> 3.
 void func_08B21458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -702,7 +700,6 @@ HOT175(0x08AD0FACu, func_08AD0FAC, Word);
 HOT175(0x08AD0F80u, func_08AD0F80, Word);
 HOT175(0x08AD8308u, func_08AD8308, Word);
 HOT175(0x08AE3C58u, func_08AE3C58, Word);
-HOT175(0x08AECFE4u, func_08AECFE4, Word);
 HOT175(0x08AF7C8Cu, func_08AF7C8C, Word);
 HOT175(0x08AFABF4u, func_08AFABF4, Word);
 HOT175(0x08B09264u, func_08B09264, Word);
@@ -710,7 +707,6 @@ HOT175(0x08B09538u, func_08B09538, Word);
 HOT175(0x08B0C208u, func_08B0C208, Word);
 HOT175(0x08B0DBCCu, func_08B0DBCC, Word);
 HOT175(0x08B1257Cu, func_08B1257C, Word);
-HOT175(0x08B15A6Cu, func_08B15A6C, Word);
 HOT175(0x08B1B5E0u, func_08B1B5E0, Word);
 HOT175(0x08B21458u, func_08B21458, Word);
 HOT175(0x08B24AE8u, func_08B24AE8, Word);

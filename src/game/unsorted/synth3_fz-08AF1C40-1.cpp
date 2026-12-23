@@ -227,80 +227,6 @@ u32 collection_pass(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first, u32 
 // 0x26D0-byte block at self + 0xFD8 + (old self[2]) * 0x26D0 onto the one at (old self[0]) * 0x26D0. Ends with a tail call
 // of 0x08B34584(self + 4).
 
-// 0x08AF1C40(self = a0, object = a1, mask = a2): inserts `object` into every one of the self[0x298] buckets (0x14 bytes
-// each at self + 0x10, a mask word at +0x10) whose mask holds a bit of `mask`; a null mask or no buckets does nothing.
-// The bucket list at self + 0xC is a chain of 0x88-byte blocks (a slot array at +8, a next block at +0x84, a back link at
-// +0x80, the object at +4): an empty chain allocates one (0x08B35DA0(0x88), self + 4 and + 8 point at it), a chain whose
-// last block is full (self + 0x10 == block + 0x80) gets a fresh block chained at block[0x84] and made the last one, the
-// last block's object word takes `object`, the slot cursor at self + 0x10 advances by 8 (rolling over to the next block,
-// or to the first slot of self + 0xC + 0x78 when the slots run out), self + 0x14 counts up, and the bucket's own list at
-// bucket[8] + 4 takes the new entry (whose +0 is cleared) with its count at bucket[8] + 8.
-void func_08AF1C40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 mask = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    if (mask == 0u) return;
-    const s32 buckets = static_cast<s32>(word(rt, self + 0x298u));
-    if (buckets <= 0) return;  // v0 stays what the caller passed in: nothing writes it before this exit
-    for (s32 bucket = 0; bucket != buckets; ++bucket) {
-        const u32 entry = self + 0x10u + static_cast<u32>(bucket) * 0x14u;
-        const u32 hit = word(rt, entry + 0x10u) & mask;
-        ctx.gpr[2] = hit;  // v0 of the `and`: the value a skipped bucket leaves
-        if (hit == 0u) continue;
-        const u32 list = word(rt, entry + 8u);
-        u32 block = word(rt, self + 0xCu);
-        if (block == 0u) {
-            block = call(rt, ctx, 0x08B35DA0u, {0x88u});
-            put(rt, self + 0x10u, block);
-            put(rt, self + 0xCu, block);
-            put(rt, self + 4u, block);
-            put(rt, self + 8u, word(rt, self + 0x10u));
-            put(rt, block + 0x80u, 0u);
-            put(rt, block + 0x84u, 0u);
-        } else if (word(rt, self + 0x10u) == block + 0x80u) {
-            const u32 fresh = call(rt, ctx, 0x08B35DA0u, {0x88u});
-            put(rt, fresh + 0x84u, 0u);
-            put(rt, block + 0x84u, fresh);
-            put(rt, self + 0xCu, fresh);
-            put(rt, fresh + 0x80u, block);
-            put(rt, self + 0x10u, fresh);
-        }
-        const u32 last = word(rt, self + 0x10u);
-        if (last != 0u) put(rt, last + 4u, object);
-        const u32 first = word(rt, self + 0xCu);
-        const u32 advanced = word(rt, self + 0x10u) + 8u;
-        put(rt, self + 0x10u, advanced);
-        if (advanced == first + 0x80u) {
-            const u32 next = word(rt, first + 0x84u);
-            if (next != 0u) {
-                put(rt, self + 0x10u, next);
-                put(rt, self + 0xCu, next);
-            }
-        }
-        ctx.gpr[2] = word(rt, self + 0x14u) + 1u;
-        put(rt, self + 0x14u, ctx.gpr[2]);
-        const u32 cursor = word(rt, self + 0x10u);
-        u32 target;
-        if (word(rt, self + 0xCu) != cursor) {
-            target = cursor - 8u;
-        } else {
-            target = word(rt, cursor + 0x80u) + 0x78u;
-        }
-        const u32 slot = list + 4u;
-        const u32 old = word(rt, slot + 4u);
-        put(rt, slot + 4u, target);
-        if (old != 0u) put(rt, old, target);
-        else put(rt, list + 4u, target);
-        put(rt, target, 0u);
-        const u32 count = word(rt, slot + 8u) + 1u;  // v0 after the count's increment is the loop's last v0
-        put(rt, slot + 8u, count);
-        ctx.gpr[2] = count;
-        ctx.gpr[3] = slot;
-        ctx.gpr[4] = target;
-    }
-}
-
 // 0x08817C2C(self = a0, source = a1): refreshes the record block: 0x08817988(self, source) and 0x08817960(self) first,
 // self[0] takes the source's first word, then for `i` in 0 .. 99 (the source's count word at +4 decides whether a record is
 // copied — the cursor still advances) the 0x94-byte record at source + 8 + i * 0x94 goes through the stack (sp + 4) into
@@ -349,4 +275,3 @@ void func_08AF1C40(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW113(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_113_s3::name, gt::ReturnKind::kind)
-NEW113(0x08AF1C40u, func_08AF1C40, Word);

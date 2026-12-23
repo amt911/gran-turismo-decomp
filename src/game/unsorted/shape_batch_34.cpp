@@ -277,15 +277,6 @@ void func_08AF11AC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = object;
 }
 
-// Word +0x40 of the object's table when the flag is set, else 0.
-void func_08B08A3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    ctx.gpr[5] = flag;
-    u32 value = 0u;
-    if (flag != 0u) value = word(rt, word(rt, ctx.gpr[4]) + 0x40u);
-    ctx.gpr[2] = value;
-}
-
 // Constructor: points at the static buffer, capacity 0x8000.
 void func_08B15530(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -598,7 +589,6 @@ SHAPE34(0x08A61A84u, func_08A61A84, Word);
 SHAPE34(0x08ABD198u, func_08ABD198, Word);
 SHAPE34(0x08AC2B90u, func_08AC2B90, Word);
 SHAPE34(0x08AF11ACu, func_08AF11AC, Word);
-SHAPE34(0x08B08A3Cu, func_08B08A3C, Word);
 SHAPE34(0x08B15530u, func_08B15530, Word);
 SHAPE34(0x08B15B98u, func_08B15B98, Word);
 SHAPE34(0x08B1EC58u, func_08B1EC58, Word);

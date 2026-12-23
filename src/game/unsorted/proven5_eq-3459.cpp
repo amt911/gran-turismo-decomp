@@ -61,29 +61,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 // 0x08B82FFC: when the word at 0x08D72E4C is 1, calls 0x08C7ABB8 on the four words of the table at 0x08D740D8.., then clears three
 // words; v0 = 0x80440002, or 0 after the clear.
 
-// 0x08AE91CC (a0 = object): walks the chain from object+0x1C while the link's word +8 is not negative; each node is ORed with the
-// object's flags (+0xC, mask 0x160) and its halfword +0x5C takes the object's +0x10 halfword +0x70.
-void func_08AE91CC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = ctx.gpr[4];
-    const u32 link = word(rt, object + 0x1Cu);
-    u32 flag = static_cast<s32>(word(rt, link + 0x8u)) < 0 ? 1u : 0u;
-    u32 node = flag == 0u ? link : 0u;
-    u32 a0 = object;
-    while (node != 0u) {
-        const u32 bits = call(rt, ctx, 0x08AE8EACu, {node});
-        put(rt, object + 0xCu, word(rt, object + 0xCu) | (bits & 0x160u));
-        const s32 merged = signed_half(rt, word(rt, object + 0x10u) + 0x70u) | signed_half(rt, node + 0x5Cu);
-        rt.memory().store16(node + 0x5Cu, static_cast<std::uint16_t>(merged));
-        a0 = word(rt, node + 0x4u);
-        flag = static_cast<s32>(word(rt, a0 + 0x8u)) < 0 ? 1u : 0u;
-        if (flag != 0u) a0 = 0u;
-        node = a0;
-    }
-    ctx.gpr[4] = a0;
-    ctx.gpr[2] = flag;
-}
-
 // 0x08B181E0 (a0 = self): clears self+0x1874, calls 0x08B24D6C, the vtable slot +0x18, then 0x08B7B2E4 on self+0x1878. Result 2
 // returns self; result 0 calls 0x08B25968 first; then the vtable slot +0x1C with a1 = 1 gives v0.
 
@@ -117,4 +94,3 @@ void func_08AE91CC(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p5::name, gt::ReturnKind::kind)
-NEWM(0x08AE91CCu, func_08AE91CC, Word);

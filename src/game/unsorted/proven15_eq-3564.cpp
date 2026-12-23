@@ -93,15 +93,8 @@ void for_each_node(Runtime &rt, AllegrexContext &ctx, u32 head, u32 high, u32 sl
 
 // 0x08ABA314 first, then the same walk as 0x08AB9FC0 over the list at 0x08CFFA18.
 
-// Tail call of 0x08ACC8F0 with the word a0 points to.
-void func_08ACC93C(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[4] = word(rt, ctx.gpr[4]);
-    tail_call(ctx, 0x08ACC8F0u, {ctx.gpr[4]});
-}
-
 }  // namespace
 }  // namespace new_batch_main_3564_p15
 }  // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3564_p15::name, gt::ReturnKind::Word)
-NEWM(0x08ACC93Cu, func_08ACC93C);

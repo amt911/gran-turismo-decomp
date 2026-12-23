@@ -635,24 +635,6 @@ void func_08A341A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // +0x14 +4 is set, its vtable's first method is called with (link, the +0x14 word); the link and the +0x14 word are then cleared.
 // Tail-calls 0x08A780B0(object).
 void func_08A3DB74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CD13B0u; G[16] = G[4]; G[17] = G[4] + 0x14u; G[4] = word(rt, G[4] + 0x14u); put(rt, G[16], G[2]); call_here(rt, ctx, 0x08A3D718u); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x14u); call_here(rt, ctx, G[2]); put(rt, G[17] + 4u, 0u); put(rt, G[16] + 0x14u, 0u); } G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08A780B0u); }
-// 0x08A4E01C (a1 = a pointer to a string pointer): reads three decimal digits (a non-digit adds 0) advancing the pointer stored at
-// *a1 after each byte; returns the value masked to 16 bits, v1 = 2.
-void func_08A4E01C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 cursor = word(rt, G[5]);
-    u32 value = 0u;
-    for (unsigned i = 0; i < 3u; ++i) {
-        const u32 c = load8(cursor);
-        const u32 digit = (c - 0x30u) < 10u ? c - 0x30u : 0u;
-        value = digit + value * 10u;
-        cursor += 1u;
-        put(rt, G[5], cursor);
-    }
-    value &= 0xFFFFu;
-    G[7] = cursor;
-    G[2] = value;
-    G[3] = 2u;
-}
 // 0x08A562F0 (a0 = an object, a1 = a record whose word +0x14 is a handle): when the handle is zero, calls 0x08A5BB7C(0x08CAF798)
 // first. Then calls the handle's vtable +0x128 method with (handle, record) and object as its a0. Returns the object.
 void func_08A562F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4]; G[4] = 0x08CAF798u; G[16] = word(rt, G[5] + 0x14u); G[17] = G[5]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[5] = G[16]; G[6] = G[17]; G[2] = word(rt, G[3] + 0x128u); G[4] = G[18]; call_here(rt, ctx, G[2]); G[2] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -715,37 +697,6 @@ void func_08B05788(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, record + 0x10u, 0u);
     put(rt, record + 0x14u, 0u);
     ctx.gpr[2] = index;
-}
-void func_08B16C5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], target = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-        const u32 first_entry = word(rt, word(rt, object) + 0xA0u);
-        const u32 created = call_set(rt, ctx, first_entry, {object});
-        const u32 converted = call_set(rt, ctx, 0x08B17A98u, {created});
-        const u32 second_entry = word(rt, word(rt, object) + 0xB0u);
-        put(rt, target + 0xA8u, call_set(rt, ctx, second_entry, {object, converted}));
-        ctx.gpr[4] = created;
-    }
-    jump(ctx, 0x08B17AA8u);
-}
-void func_08B171D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        put(rt, object, 0x08CD91A0u);
-        call_set(rt, ctx, 0x08B28BE0u, {object + 0x19B0u});
-        call_set(rt, ctx, 0x08B28BE0u, {object + 0x1984u});
-        call_set(rt, ctx, 0x08B28BE0u, {object + 0x1958u});
-        call_set(rt, ctx, 0x08B28BE0u, {object + 0x192Cu});
-        call_set(rt, ctx, 0x08B28BE0u, {object + 0x1900u});
-        call_set(rt, ctx, 0x08B28BE0u, {object + 0x18D4u});
-        call_set(rt, ctx, 0x08B17FD8u, {object});
-        ctx.gpr[4] = object;
-    }
-    jump(ctx, 0x08B64654u);
 }
 // 0x08B090A8 (a0 = an object, a1 = a bypass flag, a2 = a half word): with the flag set nothing happens and v0 is left alone. Otherwise it takes
 // the lock word at *(a0) + 0x1A8 (`ll`/`sc` modelled as one attempt, which leaves a taken lock alone): the word becomes 1, the half goes to
@@ -1078,7 +1029,6 @@ HOT191(0x089EDEDCu, func_089EDEDC, Word);
 // HOT191(0x08A2703Cu, func_08A2703C, Word);  // no comparable synthetic case yet
 HOT191(0x08A341A4u, func_08A341A4, Word);
 // HOT191(0x08A3DB74u, func_08A3DB74, Word);  // no comparable synthetic case yet
-HOT191(0x08A4E01Cu, func_08A4E01C, DoubleWord);
 // HOT191(0x08A562F0u, func_08A562F0, Word);  // no comparable synthetic case yet
 // HOT191(0x08A60FB0u, func_08A60FB0, Word);  // no comparable synthetic case yet
 HOT191(0x08ABD724u, func_08ABD724, DoubleWord);
@@ -1087,8 +1037,6 @@ HOT191(0x08ABD724u, func_08ABD724, DoubleWord);
 // HOT191(0x08AF4294u, func_08AF4294, Word);  // no comparable synthetic case yet
 HOT191(0x08B090A8u, func_08B090A8, Word);
 HOT191(0x08B05788u, func_08B05788, Word);
-HOT191(0x08B16C5Cu, func_08B16C5C, Word);
-HOT191(0x08B171D8u, func_08B171D8, Word);
 // HOT191(0x08B174D4u, func_08B174D4, Word);  // no comparable synthetic case yet
 HOT191(0x08B2C780u, func_08B2C780, Word);
 HOT191(0x08B2F70Cu, func_08B2F70C, Word);

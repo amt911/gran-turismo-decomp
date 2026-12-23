@@ -925,48 +925,6 @@ void func_08ADB938(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
     }
 }
-// 0x08AF6FE0: initialises the record at a0: the half at +4 (is it below 2, negated) goes to +0xE, the float at word(a0+8)
-// (is it negative) to +0x14, +0xC and +0x10 become 0 and the bytes +0x16/+0x17 are 1.
-// Sets up the record at a0: the halfword at +0xE is 1 when the halfword at +4 is at least 2, bytes +0x16 and +0x17 are 1, the
-// halfword at +0xC and the word at +0x10 are 0, and the halfword at +0x14 is 1 when the float at the word at +8 is negative.
-// Returns that negative flag in v0 (v1 = 1). Leaf.
-void func_08AF6FE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 source = word(rt, record + 8u);
-    const u32 kind = half_at(rt, record + 4u);
-    ctx.gpr[5] = record;
-    ctx.gpr[4] = source;
-    set_half(rt, record + 0xEu, kind >= 2u ? 1u : 0u);
-    ctx.fpr[0] = 0.0f;
-    set_byte(rt, record + 0x17u, 1u);
-    set_half(rt, record + 0xCu, 0u);
-    put(rt, record + 0x10u, 0u);
-    set_byte(rt, record + 0x16u, 1u);
-    ctx.fpr[1] = float_at(rt, source);
-    const u32 negative = ctx.fpr[1] < ctx.fpr[0] ? 1u : 0u;
-    set_half(rt, record + 0x14u, negative);
-    ctx.gpr[2] = negative;
-    ctx.gpr[3] = 1u;
-}
-void func_08B0B87C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    ctx.gpr[6] = frame.at(0u);
-    call_here(rt, ctx, 0x08B0B34Cu);
-    const u32 object = ctx.gpr[2];
-    ctx.gpr[4] = object;
-    ctx.gpr[2] = 0u;
-    if (object != 0u) {
-        call_here(rt, ctx, 0x08B0B104u);
-        if (ctx.gpr[2] == 0u) {
-            ctx.gpr[2] = word(rt, frame.at(0u));
-        } else {
-            const u32 value = byte_at(rt, object + 4u) | (byte_at(rt, object + 5u) << 8u) | (byte_at(rt, object + 6u) << 16u) |
-                              (byte_at(rt, object + 7u) << 24u);
-            ctx.gpr[2] = 0u - value;
-        }
-    }
-}
 // Signed value for the object 0x08B0B34C returns (0 for none): when 0x08B0B104 answers 0 it is the word at the frame slot,
 // otherwise the negated word of the object's bytes +4..+7.
 // Calls 0x08B0C43C on a0; when it returns an object, tail-calls the object's virtual at +0x94 with a0 = the object and
@@ -982,44 +940,6 @@ void func_08B0CF4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B0CF9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     try_virtuals(rt, ctx, 0x3Cu, 0x5Cu);
-}
-// Creates the block 0x08B1B900 makes for the sub-object at +0x94 (value from the virtual at +0x10 of the object's vtable),
-// links it: the block's pointer at +0x90, its back pointer at +8, and its first word 0x08B102D0 at +4.
-void func_08B1039C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 self = ctx.gpr[4];
-    const u32 value = call_indirect(rt, ctx, word(rt, word(rt, self) + 0x10u), {self});
-    ctx.gpr[4] = self + 0x94u;
-    ctx.gpr[5] = value;
-    call_here(rt, ctx, 0x08B1B900u);
-    const u32 block = ctx.gpr[2];
-    put(rt, self + 0x90u, block);
-    put(rt, block + 8u, self);
-    ctx.gpr[3] = block;
-    put(rt, block + 4u, 0x08B102D0u);
-    ctx.gpr[2] = 0x08B102D0u;
-}
-// Clears the word at +0xC of a1; when it held an object, calls the object's virtual at +0x14 and tail-calls 0x08B18088
-// with a0 = the object.
-void func_08B104F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[5];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 object = word(rt, holder + 0xCu);
-        put(rt, holder + 0xCu, 0u);
-        ctx.gpr[4] = object;
-        if (object != 0u) {
-            ctx.gpr[2] = word(rt, object);
-            ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x14u);
-            call_here(rt, ctx, ctx.gpr[3]);
-            ctx.gpr[4] = object;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x08B18088u);
 }
 // Builds the two sub-objects of the object at a0: the one at +0x14 through 0x08B34888, then the one at +0x40 through
 // 0x08B1FCD4 with the argument's +0x3C; tail-calls 0x08B34B24 with a0 = the +0x14 part.
@@ -1505,13 +1425,9 @@ HOT185(0x08ACA5D4u, func_08ACA5D4, Word);
 HOT185(0x08ACA624u, func_08ACA624, Word);
 HOT185(0x08ADA4D8u, func_08ADA4D8, Word);
 HOT185(0x08ADB938u, func_08ADB938, Word);
-HOT185(0x08AF6FE0u, func_08AF6FE0, Word);
-HOT185(0x08B0B87Cu, func_08B0B87C, Word);
 HOT185(0x08B0CEFCu, func_08B0CEFC, Word);
 HOT185(0x08B0CF4Cu, func_08B0CF4C, Word);
 HOT185(0x08B0CF9Cu, func_08B0CF9C, Word);
-HOT185(0x08B1039Cu, func_08B1039C, Word);
-HOT185(0x08B104F8u, func_08B104F8, Word);
 // HOT185(0x08B10C74u, func_08B10C74, Word);  // no comparable synthetic case yet
 // HOT185(0x08B2235Cu, func_08B2235C, Word);  // no comparable synthetic case yet
 // HOT185(0x08B15360u, func_08B15360, Word);  // no comparable synthetic case yet

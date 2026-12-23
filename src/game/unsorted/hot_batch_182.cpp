@@ -804,10 +804,6 @@ void func_08ADAAC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second = base - word(rt, record + 0x40u);
     ctx.gpr[2] = static_cast<s32>(second) < static_cast<s32>(first) ? second : first;
 }
-void func_08AF322C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = -2.0f; ctx.fpr[15] = psp_mul(ctx.fpr[15], ctx.fpr[0]); ctx.fpr[13] = psp_mul(ctx.fpr[13], ctx.fpr[0]); ctx.fpr[12] = ctx.fpr[12] + ctx.fpr[12]; ctx.fpr[14] = ctx.fpr[14] + ctx.fpr[14]; G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; ctx.fpr[15] = ctx.fpr[15] + ctx.fpr[0]; ctx.fpr[12] = ctx.fpr[12] - ctx.fpr[0]; ctx.fpr[13] = ctx.fpr[13] + ctx.fpr[0]; ctx.fpr[14] = ctx.fpr[14] - ctx.fpr[0]; put(rt, G[4] + 0x10u, bits_of(ctx.fpr[15])); put(rt, G[4] + 4u, bits_of(ctx.fpr[12])); put(rt, G[4] + 8u, bits_of(ctx.fpr[13])); put(rt, G[4] + 0xCu, bits_of(ctx.fpr[14])); }
-// Calls the object's virtual slot +8 (its vtable reached through +0x54) and, when that returns nonzero, hands the
-// result to the tail call; the slot's own address is v0 as it enters the callee.
-void func_08B106AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bool tail = false; { GuestFrame frame(ctx, 0x10u); G[3] = word(rt, G[4] + 0x54u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3] + 8u); call_here(rt, ctx, G[2]); G[4] = G[2]; tail = G[2] != 0u; } } if (tail) jump(ctx, 0x08B0C290u); }
 // Initialises the block's counters: a 0x411A limit at +0x48, mode 2 at +0, +4 and +0xC set to 1, the rest zeroed.
 void func_08B1BB00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1754,8 +1750,6 @@ HOT182(0x08ACA3F4u, func_08ACA3F4, Word);
 HOT182(0x08ACB788u, func_08ACB788, Word);
 HOT182(0x08AD89ECu, func_08AD89EC, Word);
 HOT182(0x08ADAAC8u, func_08ADAAC8, Word);
-HOT182(0x08AF322Cu, func_08AF322C, Word);
-HOT182(0x08B106ACu, func_08B106AC, Word);
 HOT182(0x08B1BB00u, func_08B1BB00, Word);
 HOT182(0x08B1BABCu, func_08B1BABC, Word);
 // HOT182(0x08B32350u, func_08B32350, Word);  // no comparable synthetic case yet
