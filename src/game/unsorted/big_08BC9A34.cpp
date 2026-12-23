@@ -146,60 +146,7 @@ void release(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     if (other != 0u) call(rt, ctx, word(rt, word(rt, other)), {other, first});
 }
 
-void func_08BC9A34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    const u32 name_a = ctx.gpr[6];
-    const u32 name_b = ctx.gpr[7];
-    const u32 holder_ptr = ctx.gpr[8];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0xA4u});
-    call(rt, ctx, 0x08AC0640u, {object});
-    const u32 inner = object + 0x20u;
-    put(rt, inner, 0u);
-    put(rt, inner + 4u, 0u);
-    put(rt, object, 0x08CC5200u);
-    put(rt, object + 0x30u, 0x08BC7ED8u);
-    put(rt, object + 0x38u, arg);
-    put(rt, object + 0x28u, 0u);
-    put(rt, object + 0x2Cu, 0u);
-    put(rt, object + 0x34u, 0u);
-    put(rt, object + 0x80u, 0u);
-    put(rt, object + 0x84u, 0u);
-    put(rt, object + 0x88u, 0u);
-    put(rt, object + 0x8Cu, 0u);
-    put(rt, object + 0x94u, 0u);
-    put(rt, object + 0x98u, 0u);
-    put(rt, object + 0x9Cu, 0u);
-    put(rt, object + 0xA0u, 0u);
-    u32 name = call(rt, ctx, 0x089312DCu, {name_a, name_b});
-    call(rt, ctx, 0x08B3767Cu, {object + 0x3Cu, 0x20u, 0x08CA0F38u, name});
-    name = call(rt, ctx, 0x089312DCu, {name_a, name_b});
-    call(rt, ctx, 0x08B3767Cu, {object + 0x5Cu, 0x20u, 0x08CA0F40u, name});
-    const u32 holder = word(rt, holder_ptr);
-    bump(rt, ctx, holder);
-    put(rt, out, object);
-    bump(rt, ctx, holder);
-    bump(rt, ctx, holder);
-    const u32 counter = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, counter + 4u, 1u);
-    put(rt, counter + 8u, 1u);
-    put(rt, counter, 0x08CC5240u);
-    put(rt, counter + 0xCu, object);
-    put(rt, counter + 0x10u, holder);
-    bump(rt, ctx, holder);
-    put(rt, out + 4u, counter);
-    release(rt, ctx, holder);
-    if (word(rt, out + 4u) == 0u) call(rt, ctx, word(rt, word(rt, object) + 4u), {object});
-    release(rt, ctx, holder);
-    call(rt, ctx, 0x08BBD79Cu, {out + 4u, inner, object});
-    release(rt, ctx, holder);
-    ctx.gpr[2] = out;
-}
-
 } // namespace
 } // namespace big_08BC9A34
 } // namespace gt::game
 
-GT_DECOMP(0x08BC9A34u, gt::game::big_08BC9A34::func_08BC9A34, gt::ReturnKind::Word);

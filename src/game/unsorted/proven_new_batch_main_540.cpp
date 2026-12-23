@@ -145,38 +145,6 @@ void build_through_count(Runtime &rt, AllegrexContext &ctx, u32 make, u32 assert
 // appends through 0x08BBE6F0 and shrinks the container's size by the copied byte count with the low four bits cleared.
 // v0 = a1, v1 = the new size.
 
-// 0x08BCF9E4 (a0 = first, a1 = second, a2 = third, a3 = fourth, t0 = fifth, t1 = pointer to a pair of words): the pair
-// is copied to sp (the word at +4, when not null, has its count at +4 bumped first) and 0x08961928 is called with
-// a0-a3, t0, t1 = fifth and t2 = sp; the word at sp+4 then gives up a reference at +4 and, when that was the last, its
-// virtual +8 and the count at +8 (its virtual +0xC when that was the last as well). v0 = the call's / the virtual's,
-// or 1 when a count was not the last reference.
-void func_08BCF9E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    const u32 pair = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 second_word = word(rt, pair + 4u);
-    put(rt, frame.at(4u), second_word);
-    put(rt, frame.at(0u), word(rt, pair));
-    if (second_word != 0u) refcount_add(rt, second_word + 4u, 1);
-    call(rt, ctx, 0x08961928u, {second, third, 0x088FEFC0u, first, fourth, fifth, frame.at(0u)});
-    const u32 owned = word(rt, frame.at(4u));
-    if (owned == 0u) return;
-    if (refcount_add(rt, owned + 4u, -1) != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[2] = call_indirect_result(rt, ctx, word(rt, word(rt, owned) + 8u), {owned}).v0;
-    if (refcount_add(rt, owned + 8u, -1) != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[2] = call_indirect_result(rt, ctx, word(rt, word(rt, owned) + 0xCu), {owned}).v0;
-}
-
 // 0x08BF48E4 (a0 = object, a2 = pointer to a source word, t0 = an argument of the two 0x08AA2A30 / 0x08AA2898 calls):
 // the object's size/table pairs at +0x14/+0x18 and +0x1C/+0x20 select two indexed calls (an odd size selects a word from
 // a table), the first with the source's word plus half the size, the second with the first's answer plus half the other
@@ -240,5 +208,4 @@ void func_08A14418(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW540(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_540::name, gt::ReturnKind::kind)
-NEW540(0x08BCF9E4, func_08BCF9E4, Word);
 NEW540(0x08A14418, func_08A14418, Word);

@@ -881,15 +881,6 @@ void run_object_with_strings(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08BE03BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 holder = 0u;
-    if (destroy_holder_object(rt, ctx, holder)) {
-        const u32 vtable = word(rt, holder);
-        ctx.gpr[2] = vtable;
-        ctx.gpr[25] = word(rt, vtable + 0xCu);
-        call_set(rt, ctx, ctx.gpr[25], {holder});
-    }
-}
 void func_0889AB88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     aim_through_virtuals(rt, ctx);
 }
@@ -1049,7 +1040,6 @@ void func_08B76638(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT328(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_328::name, gt::ReturnKind::kind)
-HOT328(0x08BE03BCu, func_08BE03BC, Word);
 HOT328(0x0889AB88u, func_0889AB88, Word);
 HOT328(0x0893CA3Cu, func_0893CA3C, Word);
 HOT328(0x089CE23Cu, func_089CE23C, Word);

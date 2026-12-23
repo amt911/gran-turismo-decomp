@@ -267,44 +267,6 @@ void func_08B31328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = more ? 1u : 0u;
     }
 }
-// 0x08BCBDF4 (a0 = the object): allocates a 0x2C-byte block (0x08B62344), builds its parts with 0x08BCB55C .. 0x08BCBD68 (at +0 .. +0x24),
-// sets 1.0 at +0, then 0.5 and 0.1 alternately from +4 to +0x24, and the int at +0x28 to 0. The object's two words and its byte at +8 are
-// cleared, 0x08BC5E74(object, block, 0) is called, the byte at +8 is set to 1. Returns the object.
-void func_08BCBDF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    ctx.gpr[17] = object;
-    const u32 block = call_set(rt, ctx, 0x08B62344u, {0x2Cu});
-    ctx.gpr[16] = block;
-    call_set(rt, ctx, 0x08BCBD68u, {block});
-    call_set(rt, ctx, 0x08BCBCDCu, {block + 0x4u});
-    call_set(rt, ctx, 0x08BCBBECu, {block + 0x8u});
-    call_set(rt, ctx, 0x08BCBAFCu, {block + 0xCu});
-    call_set(rt, ctx, 0x08BCBA0Cu, {block + 0x10u});
-    call_set(rt, ctx, 0x08BCB91Cu, {block + 0x14u});
-    call_set(rt, ctx, 0x08BCB82Cu, {block + 0x18u});
-    call_set(rt, ctx, 0x08BCB73Cu, {block + 0x1Cu});
-    call_set(rt, ctx, 0x08BCB64Cu, {block + 0x20u});
-    call_set(rt, ctx, 0x08BCB55Cu, {block + 0x24u});
-    put_float(rt, block, 1.0f);
-    put_float(rt, block + 0x4u, 0.5f);
-    put_float(rt, block + 0x8u, 0.5f);
-    put_float(rt, block + 0xCu, 0.1f);
-    put_float(rt, block + 0x10u, 0.5f);
-    put_float(rt, block + 0x14u, 0.1f);
-    put_float(rt, block + 0x18u, 0.5f);
-    put_float(rt, block + 0x1Cu, 0.1f);
-    put_float(rt, block + 0x20u, 0.5f);
-    put_float(rt, block + 0x24u, 0.1f);
-    put(rt, block + 0x28u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 0x4u, 0u);
-    store8(object + 0x8u, 0u);
-    call_set(rt, ctx, 0x08BC5E74u, {object, block, 0u});
-    store8(object + 0x8u, 1u);
-    ctx.gpr[2] = object;
-}
 void func_08BE81A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x70u); put(rt, frame.at(0x68u), G[18]); G[18] = G[4] + 0xA8u; put(rt, frame.at(0x60u), G[16]); G[16] = G[4]; G[4] = frame.at(0u); put(rt, frame.at(0x64u), G[17]); put(rt, frame.at(0x6Cu), G[31]); G[17] = G[5]; call_here(rt, ctx, 0x089D76A8u); G[2] = 0xAAAA0000u; G[4] = word(rt, G[16] + 0xA8u); G[9] = word(rt, G[18] + 4u); G[2] = 0xAAAAAAABu; G[5] = G[17] << 7; G[3] = G[9] - G[4]; G[3] = sra(G[3], 5); { const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[3])) * static_cast<std::int32_t>(G[2]); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); } G[16] = 0x08CD0000u; G[2] = G[17] << 5; G[1] = 0x3F800000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); G[5] -= G[2]; G[10] = ctx.lo; G[3] = 0xFFFFFFFFu; G[2] = 0x08CCFF88u; G[8] = G[17] < G[10] ? 1u : 0u; G[5] = G[4] + G[5]; G[6] = G[9]; G[4] = G[18]; G[7] = frame.at(0u); put(rt, frame.at(0u), G[2]); put_float(rt, frame.at(0x40u), ctx.fpr[0]); put(rt, frame.at(0x50u), G[3]); put_float(rt, frame.at(0x2Cu), ctx.fpr[0]); put_float(rt, frame.at(0x28u), ctx.fpr[0]); put_float(rt, frame.at(0x24u), ctx.fpr[0]); put_float(rt, frame.at(0x20u), ctx.fpr[0]); put(rt, frame.at(0x30u), G[3]); put_float(rt, frame.at(0x4Cu), ctx.fpr[0]); put_float(rt, frame.at(0x48u), ctx.fpr[0]); put_float(rt, frame.at(0x44u), ctx.fpr[0]); if (G[8] != 0u) { call_here(rt, ctx, 0x08BE6244u); } else { G[6] = G[17] - G[10]; G[4] = G[18]; G[5] = G[9]; call_here(rt, ctx, 0x08BE7DCCu); } G[2] = 0x08CCFF88u; G[4] = frame.at(0u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x089D6684u); G[18] = word(rt, frame.at(0x68u)); G[17] = word(rt, frame.at(0x64u)); G[16] = word(rt, frame.at(0x60u)); } } }
 // 0x08BA637C (a0 = the object, a1 = the id): 0x08B569A0 and 0x08B566BC on the object's +8, then the +0x9A count: when it is positive
 // 0x08B543B4 must answer nonzero (else the function ends). The slot 0x48 of the owner is called (or the word at +0x40's halfword +0x10 is
@@ -375,7 +337,6 @@ HOT243(0x08A62908u, func_08A62908, Word);
 HOT243(0x08AB44C0u, func_08AB44C0, Word);
 HOT243(0x08B42D80u, func_08B42D80, Word);
 HOT243(0x08B31328u, func_08B31328, Word);
-HOT243(0x08BCBDF4u, func_08BCBDF4, Word);
 // HOT243(0x08BE81A0u, func_08BE81A0, Word);  // no comparable synthetic case yet
 HOT243(0x08BA637Cu, func_08BA637C, Word);
 // HOT243(0x08BED6FCu, func_08BED6FC, Word);  // no comparable synthetic case yet

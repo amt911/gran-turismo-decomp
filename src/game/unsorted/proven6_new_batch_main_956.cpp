@@ -200,72 +200,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // 0x08B429D0 with the frame as its out-parameter; v0 is the state pointer on that early exit, else the comparison flag or the
 // call's result.
 
-// 0x08BF0784 (a0 = lookup object, a1 = destination, a2 = pointer to the source object): the two indexed lookups over the
-// source object's first word; the second target's result is formatted through 0x0896418C/0x08BEFE64 (with the word at +0x10)
-// and assigned to the destination. v0 = the release.
-void func_08BF0784(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 base = word(rt, ctx.gpr[6]);
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[18] = destination;
-    ctx.gpr[16] = self;
-    const IndexedLookup first = first_lookup(rt, self, base);
-    const u32 value = call_indirect_result(rt, ctx, first.target, {first.at, first.table, base, first.size}).v0;
-    const IndexedLookup second = second_lookup(rt, self, value);
-    const u32 selected = call_indirect_result(rt, ctx, second.target, {second.at, value}).v0;
-    const u32 local = frame.at(0x10u);
-    ctx.gpr[17] = selected;
-    call(rt, ctx, 0x0896418Cu, {local, selected});
-    put(rt, frame.at(0x20u), word(rt, selected + 0x10u));
-    call(rt, ctx, 0x08BEFE64u, {frame.at(0u), local});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-// func_08BF0784 with other constants:
-void func_08C08C6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 base = word(rt, ctx.gpr[6]);
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[18] = destination;
-    ctx.gpr[16] = self;
-    const IndexedLookup first = first_lookup(rt, self, base);
-    const u32 value = call_indirect_result(rt, ctx, first.target, {first.at, first.table, base, first.size}).v0;
-    const IndexedLookup second = second_lookup(rt, self, value);
-    const u32 selected = call_indirect_result(rt, ctx, second.target, {second.at, value}).v0;
-    const u32 local = frame.at(0x10u);
-    ctx.gpr[17] = selected;
-    call(rt, ctx, 0x0896418Cu, {local, selected});
-    put(rt, frame.at(0x20u), word(rt, selected + 0x10u));
-    call(rt, ctx, 0x08BEFE64u, {frame.at(0u), local});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-// func_08BF0784 with other constants:
-void func_08C13080(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 base = word(rt, ctx.gpr[6]);
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[18] = destination;
-    ctx.gpr[16] = self;
-    const IndexedLookup first = first_lookup(rt, self, base);
-    const u32 value = call_indirect_result(rt, ctx, first.target, {first.at, first.table, base, first.size}).v0;
-    const IndexedLookup second = second_lookup(rt, self, value);
-    const u32 selected = call_indirect_result(rt, ctx, second.target, {second.at, value}).v0;
-    const u32 local = frame.at(0x10u);
-    ctx.gpr[17] = selected;
-    call(rt, ctx, 0x0896418Cu, {local, selected});
-    put(rt, frame.at(0x20u), word(rt, selected + 0x10u));
-    call(rt, ctx, 0x08BEFE64u, {frame.at(0u), local});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08BF4728 (a0 = lookup object, a1 = destination, a2 = pointer to the source object, t0 = conversion argument): converts
 // t0 (0x08AA2A30), walks the two indexed lookups of a0 on the source object and calls the second target with the conversion's
 // result, formats the returned float through 0x08B8C5AC and assigns it to the destination. v0 = the temporary's release.
@@ -288,6 +222,3 @@ void func_08C13080(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p6::name, gt::ReturnKind::kind)
 
-NEW956(0x08BF0784u, func_08BF0784, Word);
-NEW956(0x08C08C6Cu, func_08C08C6C, Word);
-NEW956(0x08C13080u, func_08C13080, Word);

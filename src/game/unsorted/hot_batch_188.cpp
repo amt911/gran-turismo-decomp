@@ -708,21 +708,6 @@ void func_08BBBC8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 4u, end - 4u);
     ctx.gpr[2] = dest;
 }
-// 0x08C12584: the list at a0 keeps its end pointer at +4. When that end is not a1 + 4, 0x08B79BAC(a1, a1 + 4, end - (a1 + 4))
-// moves the rest; then the end pointer drops by 4. Returns a1.
-void func_08C12584(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 list = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 next = first + 4u;
-    ctx.gpr[16] = first;
-    ctx.gpr[17] = list;
-    const u32 end = word(rt, list + 4u);
-    if (next != end) call_set(rt, ctx, 0x08B79BACu, {first, next, end - next});
-    put(rt, list + 4u, word(rt, list + 4u) - 4u);
-    ctx.gpr[2] = first;
-}
 // 0x08C47150: the same list step as 0x08C12584 (end pointer at a0 + 4; 0x08B79BAC moves the rest when it differs from a1 + 4).
 // Returns a1.
 void func_08C47150(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = G[5] + 4u; G[17] = G[4]; G[16] = G[5]; G[5] = G[2]; G[3] = word(rt, G[4] + 4u); G[4] = G[16]; G[6] = G[3] - G[2]; if (G[2] != G[3]) call_here(rt, ctx, 0x08B79BACu); G[3] = word(rt, G[17] + 4u); G[3] -= 4u; put(rt, G[17] + 4u, G[3]); G[2] = G[16]; } G[16] = s0; G[17] = s1; }
@@ -1018,7 +1003,6 @@ HOT188(0x08B5B714u, func_08B5B714, Word);
 HOT188(0x08C3F7A8u, func_08C3F7A8, Word);
 HOT188(0x08C4F9A8u, func_08C4F9A8, Word);
 HOT188(0x08BBBC8Cu, func_08BBBC8C, Word);
-HOT188(0x08C12584u, func_08C12584, Word);
 // HOT188(0x08C47150u, func_08C47150, Word);  // no comparable synthetic case yet
 // HOT188(0x08C15DB8u, func_08C15DB8, Word);  // no comparable synthetic case yet
 HOT188(0x08C471ACu, func_08C471AC, Word);

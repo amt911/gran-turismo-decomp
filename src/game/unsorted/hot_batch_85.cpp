@@ -177,48 +177,6 @@ void func_08C48120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 
-// func_08BD3F30(this, a1, a2, -, t0 (five words), t1): this[0] = 0x08CC54E0, this[4] = a1, bytes this[0x24] = a2 and this[0x25] = 0, then the five words of *t0 go to +0xC..+0x1C, t1 to +0x20, the
-// word at +0x24 (with the bytes just stored) gets bit 16 set and bit 17 cleared, +0x28 = 0. v0 = 0x10000.
-// Branches the routes do not take: none (a straight line).
-void func_08BD3F30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], flag = ctx.gpr[6], source = ctx.gpr[8], extra = ctx.gpr[9];
-    put(rt, self, 0x08CC54E0u);
-    put(rt, self + 4u, a1);
-    const std::uint32_t w4 = word(rt, source + 0x10u), w0 = word(rt, source), w1 = word(rt, source + 4u), w2 = word(rt, source + 8u), w3 = word(rt, source + 0xCu);
-    rt.memory().store8(self + 0x24u, static_cast<std::uint8_t>(flag));
-    rt.memory().store8(self + 0x25u, 0u);
-    std::uint32_t bits = word(rt, self + 0x24u);
-    put(rt, self + 0xCu, w0);
-    bits = (bits | 0x10000u) & ~0x20000u;
-    put(rt, self + 0x10u, w1);
-    put(rt, self + 0x14u, w2);
-    put(rt, self + 0x18u, w3);
-    put(rt, self + 0x1Cu, w4);
-    put(rt, self + 0x20u, extra);
-    put(rt, self + 0x24u, bits);
-    put(rt, self + 0x28u, 0u);
-    ctx.gpr[2] = 0x10000u;
-}
-
-// func_08BD3650(this, a1, a2, -, t0, t1): the same shape with two words: this[0] = 0x08CC54A8, bytes this[0x14] = a2 and this[0x15] = 0, the word +0x14 gets bit 16 set and bit 17 cleared, this[4] = a1,
-// +0xC = t0, +0x10 = t1, +0x18 = 0. v0 = 0x08CC54A8.
-// Branches the routes do not take: none (a straight line).
-void func_08BD3650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], flag = ctx.gpr[6], first = ctx.gpr[8], second = ctx.gpr[9];
-    rt.memory().store8(self + 0x14u, static_cast<std::uint8_t>(flag));
-    rt.memory().store8(self + 0x15u, 0u);
-    std::uint32_t bits = word(rt, self + 0x14u);
-    put(rt, self, 0x08CC54A8u);
-    bits = (bits | 0x10000u) & ~0x20000u;
-    put(rt, self + 4u, a1);
-    put(rt, self + 0xCu, first);
-    put(rt, self + 0x10u, second);
-    put(rt, self + 0x14u, bits);
-    put(rt, self + 0x18u, 0u);
-    ctx.gpr[2] = 0x08CC54A8u;
-    ctx.gpr[6] = bits;
-}
-
 // func_08B9B6E0(out, source): the three words that *source points at are copied to out[0], out[4], out[8] (the pointer is read again before each word). v0 = *source.
 // Branches the routes do not take: none (a straight line).
 void func_08B9B6E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -538,8 +496,6 @@ HOT85(0x08958354u, func_08958354, Word);
 HOT85(0x08954F2Cu, func_08954F2C, Word);
 HOT85(0x0894F438u, func_0894F438, Word);
 HOT85(0x08C48120u, func_08C48120, Word);
-HOT85(0x08BD3F30u, func_08BD3F30, Word);
-HOT85(0x08BD3650u, func_08BD3650, Word);
 HOT85(0x08B9B6E0u, func_08B9B6E0, Word);
 HOT85(0x08B3A410u, func_08B3A410, Word);
 HOT85(0x08BD2CB8u, func_08BD2CB8, Word);

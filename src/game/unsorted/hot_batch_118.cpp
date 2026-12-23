@@ -1881,58 +1881,6 @@ void func_08A189C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     release_string(rt, ctx, pair, empty, release, frame.at(0u));
 }
 
-// func_08BD25E4(result, a, b, c, shared_ptr): builds a 0xA4-byte object (func_08B62344 + func_08AC0640; vtable 0x08CC53A0, words
-// set to 0 / a / 0x08BD0C84, two func_08B7BB6C calls with b and c) and its 0x14-byte control block (vtable 0x08CC53E0, counts 1,
-// object, the owner s3 = *shared_ptr), stores {object, control} to result[0..1] under the owner's lock (func_08B34888 /
-// func_08B34B24, use count +0x2C counted up for each of the four holders) and finishes with func_08BCF958(result + 4, object +
-// 0x20, object). Each lock section drops one use: when the count reaches 0 the owner's weak state (+0x34 / +0x38) is
-// released (virtual slots 8 and 0), func_08B34C1C if byte +0x30 is set. Returns result.
-void func_08BD25E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t result = ctx.gpr[4];
-    const std::uint32_t first = ctx.gpr[5];
-    const std::uint32_t second = ctx.gpr[6];
-    const std::uint32_t third = ctx.gpr[7];
-    const std::uint32_t owner = word(rt, ctx.gpr[8]);
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t pair = result + 4u;
-    const std::uint32_t object = call_set(rt, ctx, 0x08B62344u, {0xA4u});
-    call_set(rt, ctx, 0x08AC0640u, {object});
-    const std::uint32_t inner = object + 0x20u;
-    put(rt, object + 0x20u, 0u);
-    put(rt, inner + 4u, 0u);
-    put(rt, object, 0x08CC53A0u);
-    put(rt, object + 0x30u, 0x08BD0C84u);
-    put(rt, object + 0x38u, first);
-    for (const std::uint32_t offset : {0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u, 0x88u, 0x8Cu, 0x94u, 0x98u, 0x9Cu, 0xA0u}) put(rt, object + offset, 0u);
-    call_set(rt, ctx, 0x08B7BB6Cu, {object + 0x3Cu, second});
-    call_set(rt, ctx, 0x08B7BB6Cu, {object + 0x5Cu, third});
-    lock_count_use(rt, ctx, owner);
-    put(rt, result, object);
-    call_set(rt, ctx, 0x08B34888u, {owner});
-    put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) + 1u);
-    call_set(rt, ctx, 0x08B34B24u, {owner});
-    lock_count_use(rt, ctx, owner);
-    const std::uint32_t control = call_set(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, control + 4u, 1u);
-    put(rt, control + 8u, 1u);
-    put(rt, control, 0x08CC53E0u);
-    put(rt, control + 0xCu, object);
-    put(rt, control + 0x10u, owner);
-    call_set(rt, ctx, 0x08B34888u, {owner});
-    put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) + 1u);
-    call_set(rt, ctx, 0x08B34B24u, {owner});
-    put(rt, pair, control);
-    call_set(rt, ctx, 0x08B34888u, {owner});
-    lock_drop_use(rt, ctx, owner);
-    if (word(rt, pair) == 0u) call_virtual_at(rt, ctx, object, 4u, {object});
-    call_set(rt, ctx, 0x08B34888u, {owner});
-    lock_drop_use(rt, ctx, owner);
-    call_set(rt, ctx, 0x08BCF958u, {pair, inner, object});
-    call_set(rt, ctx, 0x08B34888u, {owner});
-    lock_drop_use(rt, ctx, owner);
-    ctx.gpr[2] = result;
-}
-
 // func_08BC728C(result, holder, key, item, tag): with the owner O = *holder (result = {0, 0} when null) locked (func_08B34888(holder->+0x6C))
 // the list at O + 0x98 (nodes: next +0, string text +8) is searched for a node whose string equals the key text *key
 // (length, func_08B36170 over the shorter, then the lengths). Not found: result {0, 0}. Found with item = 0: func_08BBFE68(list,
@@ -2880,7 +2828,6 @@ HOT118(0x088D00B0u, func_088D00B0, Word);
 // HOT118(0x08867268u, func_08867268, Word);  // batch 118: mismatched in the full gate (the 0x9C branch at 0x088672BC is read backwards: a non-zero func_088CE914 jumps to 0x08867654); to rewrite
 HOT118(0x088C3D5Cu, func_088C3D5C, Word);
 HOT118(0x08A189C0u, func_08A189C0, Word);
-HOT118(0x08BD25E4u, func_08BD25E4, Word);
 // HOT118(0x08BC728Cu, func_08BC728C, Word);  // batch 118: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT118(0x0895D7CCu, func_0895D7CC, Word);
 HOT118(0x0893BE1Cu, func_0893BE1C, Float);

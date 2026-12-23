@@ -274,28 +274,6 @@ private:
 // 0x08D72BB4: kind 4 clears bit 0 of the word at table + index * 4 and stores it at table + 0x4D0 and back; every other
 // index or kind goes on in 0x08B77B04 (which does not return).
 
-// 0x08C201AC (a0 passed on, a1 = a value): 0x08A6158C(value) twice; the object at the second answer's word 0 (reported
-// when null through 0x08A5BB7C(0x08CB0284)) runs slot 0xC4 (object, first answer), then 0x08A61584(value, first
-// answer) finishes.
-void func_08C201AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = value;
-    // The first answer is s2: the second jal's delay slot (`addu $s2, $v0`) runs before the second call returns.
-    const u32 first = call_set(rt, ctx, 0x08A6158Cu, {value});
-    ctx.gpr[18] = first;
-    const u32 holder = call_set(rt, ctx, 0x08A6158Cu, {value});
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0xC4u);
-    call_keep(rt, ctx, word(rt, table + 0xC4u), {object, first});
-    tail_call(ctx, 0x08A61584u, {value, first});
-}
-
 // 0x08C79ED8 (a0 = object): vtables 0x08CDC374 (at 0) and 0x08CDC388 (at 0xA8), 0x08C786B4(object + 4), then the two
 // words at 0x08CDC35C / 0x08CDC360 are used to fix the object's own table: word 0 = first, word at first - 0xC = second,
 // vtable 0x08CDB088 at 0xA8 and 0x08B6543C(object + 0xA8) finishes.
@@ -416,7 +394,6 @@ void func_08C201AC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p11::name, gt::ReturnKind::kind)
-NEW16(0x08C201ACu, func_08C201AC, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

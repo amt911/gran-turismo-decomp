@@ -359,40 +359,6 @@ void func_08BAC46C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = destination;
 }
 
-// 0x08BDB598 (a0 = the base of 8-byte entries (word, signed word), a1 = the hole, a2 = the top, t0 / t1 = the value): the sift-up of a
-// heap push; the entry whose (high, low) is smaller than the value moves down while the hole stays above the top, the value goes
-// into the hole, v0 = the hole's address.
-void func_08BDB598(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    u32 hole = ctx.gpr[5];
-    const s32 top = static_cast<s32>(ctx.gpr[6]);
-    const u32 low = ctx.gpr[8];
-    const s32 high = static_cast<s32>(ctx.gpr[9]);
-    const auto parent_of = [](u32 index) {
-        const s32 distance = static_cast<s32>(index - 1u);
-        return static_cast<u32>((distance + static_cast<s32>(static_cast<u32>(distance) >> 31)) >> 1);
-    };
-    const auto smaller = [&](u32 entry_low, s32 entry_high) { return entry_high < high || (entry_high == high && entry_low < low); };
-    if (top < static_cast<s32>(hole)) {
-        u32 candidate = parent_of(hole);
-        u32 entry_low = word(rt, base + candidate * 8u);
-        s32 entry_high = static_cast<s32>(word(rt, base + candidate * 8u + 4u));
-        while (smaller(entry_low, entry_high)) {
-            put(rt, base + hole * 8u, entry_low);
-            put(rt, base + hole * 8u + 4u, static_cast<u32>(entry_high));
-            const u32 next = parent_of(candidate);
-            hole = candidate;
-            if (!(top < static_cast<s32>(candidate))) break;
-            entry_low = word(rt, base + next * 8u);
-            entry_high = static_cast<s32>(word(rt, base + next * 8u + 4u));
-            candidate = next;
-        }
-    }
-    put(rt, base + hole * 8u, low);
-    put(rt, base + hole * 8u + 4u, static_cast<u32>(high));
-    ctx.gpr[2] = base + hole * 8u;
-}
-
 // Erases the element at `erased` of a vector of `size`-byte elements (a0 = the vector, its end at +4): the later elements move down one place
 // (every word but the first, the vtable; the count is the compiler's division of the byte distance by `size` through the multiplicative
 // inverse `inverse` after the shift `shift`), the end drops by `size` and the virtual at slot 0 of the new last element runs on it (the
@@ -939,7 +905,6 @@ NEW_MAIN57(0x088BA534u, func_088BA534, Word);
 NEW_MAIN57(0x088F19DCu, func_088F19DC, Word);
 NEW_MAIN57(0x08AD3E70u, func_08AD3E70, Word);
 NEW_MAIN57(0x08BAC46Cu, func_08BAC46C, Word);
-NEW_MAIN57(0x08BDB598u, func_08BDB598, Word);
 NEW_MAIN57(0x08AEC61Cu, func_08AEC61C, Word);
 NEW_MAIN57(0x08B95120u, func_08B95120, Word);
 NEW_MAIN57(0x08997A4Cu, func_08997A4C, Word);

@@ -319,60 +319,6 @@ void copy_block_3C(Runtime &rt, u32 to, u32 from) {
 // one at *(object + 0xD00) (M100) are multiplied (vmmul.q M000, M200, M100); the four columns of M000 are stored at +0x840 .. +0x870.
 // v0 = object + 0x800 either way.
 
-// 0x08BE241C (a0 = the object): the deleting destructor of a class holding a chain of shared holders: vtable 0x08CC6868, the holders
-// at 0x84, 0x7C and 0x74 are released, then the string block at 0x50, then 0x4C, 0x44, 0x3C; the vtable moves to 0x08CC6888, the holder at
-// 0x2C is released, the last one at 0x24 only releases its +8 count through the +0xC virtual; the vtable ends as 0x08CC3000 and
-// 0x08B64654(object) frees the object. v0 = its answer.
-void func_08BE241C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    put(rt, self, 0x08CC6868u);
-    release_holder(rt, ctx, word(rt, self + 0x84u));
-    release_holder(rt, ctx, word(rt, self + 0x7Cu));
-    release_holder(rt, ctx, word(rt, self + 0x74u));
-    release_string(rt, ctx, word(rt, self + 0x50u), frame.at(0u));
-    release_holder(rt, ctx, word(rt, self + 0x4Cu));
-    ctx.gpr[18] = self + 0x40u;
-    release_holder(rt, ctx, word(rt, self + 0x44u));
-    release_holder(rt, ctx, word(rt, self + 0x3Cu));
-    put(rt, self, 0x08CC6888u);
-    release_holder(rt, ctx, word(rt, self + 0x2Cu));
-    const u32 last = word(rt, self + 0x24u);
-    ctx.gpr[4] = last;
-    if (last != 0u && count_down(rt, ctx, last + 8u)) call_vtable(rt, ctx, last, 0xCu);
-    put(rt, self, 0x08CC3000u);
-    ctx.gpr[4] = self;
-    call_keep(rt, ctx, 0x08B64654u, {self});
-}
-
-// 0x08BE6D44 (a0 = destination of `a1` 0x28-byte records, a2 = source record): the `lui v0` in the first branch's delay slot always
-// runs, so v0 = 0x08CD0000 even for a zero count. Each record: unless the destination is null, words +4 / +8 and the floats +0xC ..
-// +0x1C and +0x20 / +0x24 of the source are copied and the vtable 0x08CCE6E0 stored at +0; the source stays the same record.
-void func_08BE6D44(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CD0000u;
-    if (ctx.gpr[5] == 0u) return;
-    ctx.gpr[8] = 0x08CCE6E0u;
-    ctx.gpr[7] = 0u;
-    do {
-        ctx.gpr[7] += 1u;
-        if (ctx.gpr[4] != 0u) {
-            const u32 source = ctx.gpr[6];
-            const u32 destination = ctx.gpr[4];
-            ctx.gpr[2] = word(rt, source + 4u);
-            ctx.gpr[3] = word(rt, source + 8u);
-            put(rt, destination + 4u, ctx.gpr[2]);
-            put(rt, destination + 8u, ctx.gpr[3]);
-            for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
-            put(rt, destination, ctx.gpr[8]);
-            put(rt, destination + 0x20u, word(rt, source + 0x20u));
-            put(rt, destination + 0x24u, word(rt, source + 0x24u));
-        }
-        ctx.gpr[4] += 0x28u;
-    } while (ctx.gpr[5] != ctx.gpr[7]);
-}
-
 // 0x08B907F8 (a0 = object): a constructor of a 0x46A8-byte object: the base 0x08AD023C(object), the vtable 0x08CBF5E8 and the fields, then the
 // members built in place by their own constructors (+0xA0, +0xD8, +0x340, +0x5BC, ... +0x4670), two 0x1C38-byte units at +0x608, four
 // 8-byte records at +0x3FEC, a list at +0x4584 that gets the members and four table answers, and the small tables at +0x3E7C / +0x3E84 /
@@ -504,8 +450,6 @@ void copy_words_112(Runtime &rt, u32 to, u32 from, u32 count) {
 
 #define NEW112(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_112::name, gt::ReturnKind::kind)
 NEW112(0x08B1F2B8u, func_08B1F2B8, Word);
-NEW112(0x08BE241Cu, func_08BE241C, Word);
-NEW112(0x08BE6D44u, func_08BE6D44, Word);
 NEW112(0x08BE834Cu, func_08BE834C, Word);
 NEW112(0x08C1667Cu, func_08C1667C, Word);
 NEW112(0x08C3D12Cu, func_08C3D12C, Word);

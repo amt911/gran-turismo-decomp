@@ -103,42 +103,6 @@ void func_08B44698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // +0x148, +0x40 down to +0xC4): each record is 0x2C bytes, three entries per array, and the virtual method of each is called
 // with the record in a0. Then a tail call to 08925F98.
 void func_08BDD028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CC5EE0u; put(rt, frame.at(0x14u), G[21]); G[21] = G[4] + 0x148u; put(rt, frame.at(8u), G[18]); G[18] = G[4]; put(rt, frame.at(0x18u), G[31]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); put(rt, G[4], G[2]); auto destroy = [&](std::uint32_t vtable) { G[17] = vtable; G[19] = 3u; G[2] = word(rt, G[17]); do { G[16] -= 0x2Cu; G[19] -= 1u; G[3] = word(rt, G[2]); G[4] = G[16]; G[17] -= 0x2Cu; call_here(rt, ctx, G[3]); if (G[19] != 0u) G[2] = word(rt, G[17]); } while (G[19] != 0u); }; if (G[21] != 0u) { G[16] = G[4] + 0x1CCu; G[20] = G[18] + 0xC4u; if (G[21] != G[16]) { destroy(G[4] + 0x1A0u); G[20] = G[18] + 0xC4u; } } else G[20] = G[18] + 0xC4u; G[2] = G[18] + 0x40u; if (G[20] != 0u) { G[16] = G[21]; if (G[20] != G[21]) { destroy(G[18] + 0x11Cu); G[2] = G[18] + 0x40u; } } G[4] = G[18]; if (G[2] != 0u) { G[16] = G[20]; if (G[2] != G[20]) { destroy(G[18] + 0x98u); G[4] = G[18]; } } G[31] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } jump(ctx, 0x08925F98u); } }
-// 0x08BE0010 (a0 = the object; v0 = 1, the first call's result when both children are null, or the tail call's): stores the vtable
-// 0x08CC6838 at +0 and runs 0x08B28DC4(object + 0x18), then releases two reference-counted children at +0x10 and +8 (the count at +4
-// drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the virtual +0xC runs). The second child's last virtual
-// +0xC is the tail call 0x08BE0010(object), made after the frame is gone.
-void func_08BE0010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    ctx.gpr[17] = self;  // the callees see s0 and s1
-    ctx.gpr[2] = 0x08CC6838u;
-    put(rt, self, 0x08CC6838u);
-    call_set(rt, ctx, 0x08B28DC4u, {self + 0x18u});
-    // drops the use count at `slot` and reports whether it reached zero (v0 = 1, as the delay slot of the `beqz` leaves it)
-    const auto release = [&](u32 slot) {
-        const u32 count = word(rt, slot);
-        put(rt, slot, count - 1u);
-        ctx.gpr[2] = 1u;
-        return count == 1u;
-    };
-    // the child's virtual slot with the child in a0
-    const auto call_virtual = [&](u32 child, u32 slot) { call_indirect(rt, ctx, word(rt, word(rt, child) + slot), {child}); };
-    const u32 first = word(rt, self + 0x10u);
-    ctx.gpr[16] = first;
-    if (first != 0u && release(first + 0x4u)) {
-        call_virtual(first, 0x8u);
-        if (release(first + 0x8u)) call_virtual(first, 0xCu);
-    }
-    const u32 second = word(rt, self + 0x8u);
-    ctx.gpr[16] = second;
-    u32 tail_target = 0u;
-    if (second != 0u && release(second + 0x4u)) {
-        call_virtual(second, 0x8u);
-        if (release(second + 0x8u)) tail_target = word(rt, word(rt, second) + 0xCu);
-    }
-    if (tail_target != 0u) tail_call(ctx, tail_target, {second});
-}
 // Word: when the header's count (+4) is positive, walks its 0x188-byte records: each live record (flag bytes +0x16 and +0x17)
 // is visited through 08B37640 / 0885D480 (when its byte +4 is 0), 08862150 and 0885D5E0 (when that returns 0). Then 08B2E2B8
 // (0x493E0), 088622CC and 0885E6E0 run; returns the value of 088622CC.
@@ -218,7 +182,6 @@ void func_08AA97D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT255(0x08AAF720u, func_08AAF720, Word);  // no comparable synthetic case yet
 // HOT255(0x08B44698u, func_08B44698, Word);  // no comparable synthetic case yet
 // HOT255(0x08BDD028u, func_08BDD028, Word);  // no comparable synthetic case yet
-HOT255(0x08BE0010u, func_08BE0010, Word);
 // HOT255(0x0885CF00u, func_0885CF00, Word);  // no comparable synthetic case yet
 // HOT255(0x0887B0DCu, func_0887B0DC, Word);  // no comparable synthetic case yet
 HOT255(0x08894F64u, func_08894F64, Word);

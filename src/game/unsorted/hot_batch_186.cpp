@@ -1508,44 +1508,6 @@ void func_08BFE8D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const bool found = best != end && !(key < word(rt, best + 0x10u));
     ctx.gpr[2] = found ? best : end;
 }
-// Allocates a 0x14-byte object (func_08B62344) and calls func_08C19CEC on it with the word at a0+0xC and the byte at a0+0x18;
-// returns the object.
-void func_08C1A70C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 owner = word(rt, self + 0xCu);
-    ctx.gpr[18] = owner;
-    ctx.gpr[4] = 0x14u;
-    call_here(rt, ctx, 0x08B62344u);
-    const u32 object = ctx.gpr[2];
-    ctx.gpr[17] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = owner;
-    ctx.gpr[6] = byte_at(rt, self + 0x18u);
-    call_here(rt, ctx, 0x08C19CECu);
-    ctx.gpr[2] = object;
-}
-// Allocates a 0x14-byte object (func_08B62344) and calls func_08C1A5EC on it with the word at a0+0xC and the float at a0+0x18 in f12;
-// returns the object.
-void func_08C1A760(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 owner = word(rt, self + 0xCu);
-    ctx.gpr[18] = owner;
-    ctx.gpr[4] = 0x14u;
-    call_here(rt, ctx, 0x08B62344u);
-    const u32 object = ctx.gpr[2];
-    ctx.gpr[17] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = owner;
-    ctx.fpr[12] = float_at(rt, self + 0x18u);
-    call_here(rt, ctx, 0x08C1A5ECu);
-    ctx.gpr[2] = object;
-}
 void func_08C1E04C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = word(rt, G[5]); G[17] = G[4]; G[4] = 0x08CAF6D0u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); store16(G[17] + 0x14u, G[2]); } G[16] = s0; G[17] = s1; }
 void func_08C1E458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = word(rt, G[5]); G[17] = G[4]; G[4] = 0x08CAFA78u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x34u); G[4] = G[16]; call_here(rt, ctx, G[2]); store8(G[17] + 0x14u, G[2]); } G[16] = s0; G[17] = s1; }
 // 0x08C24790: calls the virtual at +0x48 of the object *a1 and stores its result as a halfword at +0x14 of a0 (v0 = the result).
@@ -1921,8 +1883,6 @@ HOT186(0x08BE13DCu, func_08BE13DC, Word);
 HOT186(0x08BE1528u, func_08BE1528, Word);
 HOT186(0x08BE7420u, func_08BE7420, Word);
 HOT186(0x08BFE8D8u, func_08BFE8D8, Word);
-HOT186(0x08C1A70Cu, func_08C1A70C, Word);
-HOT186(0x08C1A760u, func_08C1A760, Word);
 // HOT186(0x08C1E04Cu, func_08C1E04C, Word);  // no comparable synthetic case yet
 // HOT186(0x08C1E458u, func_08C1E458, Word);  // no comparable synthetic case yet
 // HOT186(0x08C24790u, func_08C24790, Word);  // no comparable synthetic case yet

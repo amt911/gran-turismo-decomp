@@ -249,29 +249,6 @@ void func_089E0E68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x089E0DE4u, {self, other, word(rt, self + 0x218u)});
 }
 
-// func_08BEFC38(this, pos, erase, count, fill): basic_string::replace(pos, erase, count, fill) with a character: the length after the edit must fit (0x3FFFFFFC - (length - erase) >= count,
-// else the length error func_08B5ADDC(0x08CA3938)); func_08B8634C(this, pos, erase, count) makes room; then `count` copies of the sign-extended character t0 go to data + pos
-// (one byte for a count of 1, func_08B36018 (memset) otherwise; nothing for 0). v0 = this.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the length error (the call does not return in practice; a0 holds the message afterwards), a count of 0 (the `beqz` to the epilogue: nothing is written) and a count above 1 (func_08B36018 / memset instead of the single byte store). The compared cases all have a count of 1.
-void func_08BEFC38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], position = ctx.gpr[5], erase = ctx.gpr[6], count = ctx.gpr[7];
-    const std::uint32_t fill = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int8_t>(ctx.gpr[8])));
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t length = word(rt, word(rt, self) - 0xCu);
-    const std::uint32_t room = 0x3FFFFFFCu - (length - erase);
-    if (room < count) {
-        ctx.gpr[4] = 0x08CA3938u;
-        (void)call_keep(rt, ctx, 0x08B5ADDCu, {0x08CA3938u});
-    }
-    (void)call_keep(rt, ctx, 0x08B8634Cu, {});
-    if (count != 0u) {
-        const std::uint32_t destination = word(rt, self) + position;
-        if (count == 1u) rt.memory().store8(destination, static_cast<std::uint8_t>(fill));
-        else (void)call_keep(rt, ctx, 0x08B36018u, {destination, fill, count});
-    }
-    ctx.gpr[2] = self;
-}
-
 // func_08BAA778(out, begin, end, functor): for_each over the circular list that starts at *begin and ends at *end (the next element of e is *(e + 4)); each element e runs the
 // pointer-to-member function {functor[2], functor[3]} (adjust bit 0: virtual, so functor[2] is an offset into the vtable) on e + (adjust >> 1) with (functor[0], functor[1]); the functor's four
 // words are then copied to out. v0 = out.
@@ -1767,7 +1744,6 @@ HOT81(0x08B864ECu, func_08B864EC, Word);
 HOT81(0x08B59508u, func_08B59508, Word);
 HOT81(0x08C436F4u, func_08C436F4, Word);
 HOT81(0x089E0E68u, func_089E0E68, Word);
-HOT81(0x08BEFC38u, func_08BEFC38, Word);
 HOT81(0x08BAA778u, func_08BAA778, Word);
 HOT81(0x08BE6154u, func_08BE6154, Word);
 HOT81(0x08B499B8u, func_08B499B8, Float);

@@ -326,52 +326,6 @@ void func_08B4B7B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, G[4] + 0xCu, w);
 }
 void func_08C0E054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[5]; G[18] = G[4]; G[17] = G[6]; if (G[4] != G[5]) { do { G[16] = word(rt, G[18] + 4u); G[2] = word(rt, G[18]); put(rt, G[17] + 4u, 0u); G[4] = 0x10u; G[16] -= G[2]; G[16] &= ~0x1Fu; G[5] = G[16]; put(rt, G[17], 0u); put(rt, G[17] + 8u, 0u); call_here(rt, ctx, 0x08B35840u); G[16] = G[2] + G[16]; put(rt, G[17], G[2]); G[6] = G[2]; G[7] = frame.at(0u); put(rt, G[17] + 4u, G[2]); G[4] = word(rt, G[18]); G[5] = word(rt, G[18] + 4u); put(rt, G[17] + 8u, G[16]); G[18] += 0xCu; call_here(rt, ctx, 0x08C0D7F8u); put(rt, G[17] + 4u, G[2]); G[17] += 0xCu; } while (G[19] != G[18]); } G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// 08C1B60C (a0 = a 0x100-byte ring record, a1 = source, a2 = count): copies at most `count` bytes, limited to the
-// space left (0x100 - word(a0+0xC)), into the buffer at a0+0x10 from the offset word(a0+4), wrapping at 0x100; the
-// offset and the fill counter are updated and the number of bytes copied answers.
-void func_08C1B60C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    u32 source = ctx.gpr[5];
-    const u32 count = word(rt, base + 0xCu);
-    const u32 space = 0x100u - count;
-    const u32 limit = ctx.gpr[6] < space ? ctx.gpr[6] : space;
-    ctx.gpr[7] = limit;
-    ctx.gpr[10] = limit;
-    ctx.gpr[9] = 0u;
-    ctx.gpr[2] = limit;
-    if (limit == 0u) return;
-    const u32 offset = word(rt, base + 4u);
-    u32 remaining = limit + offset;
-    u32 write = base + 0x10u + offset;
-    if (remaining >= 0x100u) {
-        const u32 to_end = 0x100u - offset;
-        for (u32 i = 0u; i != to_end; ++i) {
-            store8(write, load8(source));
-            source += 1u;
-            write += 1u;
-        }
-        remaining -= 0x100u;
-        write = base + 0x10u;
-        if (remaining != 0u) {
-            for (u32 i = 0u; i != remaining; ++i) {
-                store8(write, load8(source));
-                source += 1u;
-                write += 1u;
-            }
-        }
-    } else {
-        for (u32 i = 0u; i != limit; ++i) {
-            store8(write, load8(source));
-            source += 1u;
-            write += 1u;
-        }
-    }
-    ctx.gpr[2] = word(rt, base + 0xCu);
-    put(rt, base + 4u, remaining);
-    ctx.gpr[2] = limit + ctx.gpr[2];
-    put(rt, base + 0xCu, ctx.gpr[2]);
-    ctx.gpr[2] = limit;
-}
 #undef G
 #undef load8
 #undef load16
@@ -418,4 +372,3 @@ HOT206(0x08AC6F3Cu, func_08AC6F3C, Float);
 // HOT206(0x08B2D4E0u, func_08B2D4E0, Word);  // no comparable synthetic case yet
 HOT206(0x08B4B7B4u, func_08B4B7B4, Word);
 // HOT206(0x08C0E054u, func_08C0E054, Word);  // no comparable synthetic case yet
-HOT206(0x08C1B60Cu, func_08C1B60C, Word);

@@ -939,7 +939,6 @@ void func_08BDDAA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = dst;
 }
-void func_08BE9188(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[6] = frame.at(0u); G[7] = 0u; ctx.fpr[0] = float_at(rt, G[5]); ctx.fpr[1] = float_at(rt, G[5] + 4u); G[8] = 0u; G[5] = frame.at(4u); put(rt, frame.at(4u), bits_of(ctx.fpr[0])); put(rt, frame.at(0u), bits_of(ctx.fpr[1])); call_here(rt, ctx, 0x08969D2Cu); }
 void func_08BE953C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[7] = frame.at(4u); G[8] = frame.at(0u); ctx.fpr[0] = float_at(rt, G[5]); ctx.fpr[1] = float_at(rt, G[5] + 4u); G[6] = 0u; G[5] = 0u; put(rt, frame.at(4u), bits_of(ctx.fpr[0])); put(rt, frame.at(0u), bits_of(ctx.fpr[1])); call_here(rt, ctx, 0x0896A9C4u); }
 void func_08BE9574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[6] = frame.at(0u); G[7] = 0u; ctx.fpr[0] = float_at(rt, G[5]); ctx.fpr[1] = float_at(rt, G[5] + 4u); G[8] = 0u; G[5] = frame.at(4u); put(rt, frame.at(4u), bits_of(ctx.fpr[0])); put(rt, frame.at(0u), bits_of(ctx.fpr[1])); call_here(rt, ctx, 0x0896A9C4u); }
 // 0x08BF0DCC: copies 8-byte float pairs from [a0, a1) to a2, moving the words through f0/f1; v0 = a2 + (a1 - a0).
@@ -1010,60 +1009,6 @@ void func_08C066F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         dst += 8u;
     }
     G[2] = dst;
-}
-// 0x08C1A1E4: base construction with func_08B1E2D4, fixes the vtable at 0x08CD1D40, clears +0x14 and
-// tail-calls func_08B1E1C0 with a0 = this.
-void func_08C1A1E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 vtable = 0x08CD1D40u;
-        G[16] = self;
-        call_here(rt, ctx, 0x08B1E2D4u);
-        G[2] = vtable;
-        put(rt, self, vtable);
-        G[4] = self;
-        put(rt, self + 0x14u, 0u);
-    }
-    G[16] = saved_s0;
-    jump(ctx, 0x08B1E1C0u);
-}
-// 0x08C1A254: base construction with func_08B1E2D4, fixes the vtable at 0x08CD1DA0, clears +0x14 and
-// tail-calls func_08B1E1C0 with a0 = this.
-void func_08C1A254(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 vtable = 0x08CD1DA0u;
-        G[16] = self;
-        call_here(rt, ctx, 0x08B1E2D4u);
-        G[2] = vtable;
-        put(rt, self, vtable);
-        G[4] = self;
-        put(rt, self + 0x14u, 0u);
-    }
-    G[16] = saved_s0;
-    jump(ctx, 0x08B1E1C0u);
-}
-// 0x08C1A28C: base construction with func_08B1E2D4, fixes the vtable at 0x08CD1DB8, clears +0x14 and
-// tail-calls func_08B1E1C0 with a0 = this.
-void func_08C1A28C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 vtable = 0x08CD1DB8u;
-        G[16] = self;
-        call_here(rt, ctx, 0x08B1E2D4u);
-        G[2] = vtable;
-        put(rt, self, vtable);
-        G[4] = self;
-        put(rt, self + 0x14u, 0u);
-    }
-    G[16] = saved_s0;
-    jump(ctx, 0x08B1E1C0u);
 }
 // 0x08C24A38: copies (a1 - a0) bytes from a0 to a2, skipping a null destination; v0 = a2 + (a1 - a0).
 void func_08C24A38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1289,16 +1234,12 @@ HOT179(0x08BDD8D8u, func_08BDD8D8, Word);
 HOT179(0x08BDD910u, func_08BDD910, Word);
 HOT179(0x08BDDA3Cu, func_08BDDA3C, Word);
 HOT179(0x08BDDAA0u, func_08BDDAA0, Word);
-HOT179(0x08BE9188u, func_08BE9188, Word);
 HOT179(0x08BE953Cu, func_08BE953C, Word);
 HOT179(0x08BE9574u, func_08BE9574, Word);
 HOT179(0x08BF0DCCu, func_08BF0DCC, Word);
 HOT179(0x08BF114Cu, func_08BF114C, Word);
 HOT179(0x08C01F80u, func_08C01F80, Word);
 HOT179(0x08C066F4u, func_08C066F4, Word);
-HOT179(0x08C1A1E4u, func_08C1A1E4, Word);
-HOT179(0x08C1A254u, func_08C1A254, Word);
-HOT179(0x08C1A28Cu, func_08C1A28C, Word);
 HOT179(0x08C24A38u, func_08C24A38, Word);
 HOT179(0x08C2B064u, func_08C2B064, Word);
 HOT179(0x08C2B09Cu, func_08C2B09C, Word);

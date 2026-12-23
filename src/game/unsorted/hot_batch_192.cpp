@@ -923,33 +923,6 @@ void func_08BBAE34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = dst;
 }
-// Scales the float the first callee (0x0896A35C) writes at the scratch slot: f12 is kept at frame+0x10 and the callee gets
-// (self, 0, scratch, 0); then frame+0x10 = scratch * -0.5 + f12 goes to 0x0896A9C4 as (self, &frame+0x10, 0, 0, 0).
-void func_08BE9618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = G[4];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t scratch = frame.at(0u);
-    const std::uint32_t value = frame.at(0x10u);
-    put_float(rt, value, ctx.fpr[12]);
-    G[4] = self;
-    G[5] = 0u;
-    G[6] = 0u;
-    G[7] = scratch;
-    G[8] = 0u;
-    call_here(rt, ctx, 0x0896A35Cu);
-    ctx.fpr[1] = float_at(rt, scratch);
-    ctx.fpr[0] = std::bit_cast<float>(0xBF000000u);
-    ctx.fpr[1] = ctx.fpr[1] * ctx.fpr[0];
-    ctx.fpr[0] = float_at(rt, value);
-    ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0];
-    put_float(rt, value, ctx.fpr[1]);
-    G[4] = self;
-    G[5] = value;
-    G[6] = 0u;
-    G[7] = 0u;
-    G[8] = 0u;
-    call_here(rt, ctx, 0x0896A9C4u);
-}
 // Copies 0x70-byte records from a0 up to a1 (step 0x70) to the block at a2, 16 bytes at a time (loads, then stores), and
 // returns the advanced destination in v0. a2 = 0 skips the copy but the source still advances; a0 == a1 copies nothing (v0 = a2).
 void func_08C4B0D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[11] = G[5]; G[9] = G[6]; if (G[4] != G[5]) { G[8] = G[4]; for (;;) { if (G[9] != 0u) { G[6] = G[4]; G[7] = G[9]; G[10] = G[4] + 0x70u; do { G[2] = word(rt, G[6]); G[3] = word(rt, G[6] + 4u); G[4] = word(rt, G[6] + 8u); G[5] = word(rt, G[6] + 0xCu); put(rt, G[7], G[2]); G[6] += 0x10u; G[7] += 0x10u; put(rt, G[7] - 0xCu, G[3]); put(rt, G[7] - 8u, G[4]); put(rt, G[7] - 4u, G[5]); } while (G[6] != G[10]); } G[8] += 0x70u; if (G[8] == G[11]) { G[9] += 0x70u; break; } G[9] += 0x70u; G[4] = G[8]; } } G[2] = G[9]; }
@@ -1053,6 +1026,5 @@ HOT192(0x08B1ABB0u, func_08B1ABB0, Word);
 HOT192(0x08B59210u, func_08B59210, Word);
 // HOT192(0x08BAC354u, func_08BAC354, Word);  // no comparable synthetic case yet
 HOT192(0x08BBAE34u, func_08BBAE34, Word);
-HOT192(0x08BE9618u, func_08BE9618, Word);
 // HOT192(0x08C4B0D0u, func_08C4B0D0, Word);  // no comparable synthetic case yet
 HOT192(0x08C55664u, func_08C55664, Word);

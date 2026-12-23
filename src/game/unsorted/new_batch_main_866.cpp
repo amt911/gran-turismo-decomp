@@ -110,46 +110,6 @@ void func_08B42618(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-// 0x08BE6674 (a0 = a base, a1 = a count, a2 = the source): copies `count` records of 0x30 bytes from a2 to the base,
-// 0x30 apart, the two words at +4 / +8 and the float at +0xC .. +0x1C first, the vtable 0x08CCDE00 at +0 after them, then
-// +0x20 .. +0x2C; a null base skips the copy. v0 keeps the `lui` in the first branch's delay slot, or the word at +4.
-void func_08BE6674(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    u32 destination = ctx.gpr[4];
-    ctx.gpr[2] = 0x08CD0000u;  // the `lui` in the beqz's delay slot (the high half of 0x08CCDE00): it always runs
-    if (count == 0u) return;
-    ctx.gpr[11] = 0x08CCDE00u;  // t3 = the vtable
-    for (u32 done = 0u;;) {
-        ++done;  // the delay slot of the null test
-        if (destination != 0u) {
-            const u32 low = word(rt, source + 4u);
-            const u32 high = word(rt, source + 8u);
-            const u32 at0C = word(rt, source + 0xCu);
-            const u32 at10 = word(rt, source + 0x10u);
-            const u32 at14 = word(rt, source + 0x14u);
-            const u32 at18 = word(rt, source + 0x18u);
-            const u32 at1C = word(rt, source + 0x1Cu);
-            put(rt, destination + 4u, low);
-            put(rt, destination + 8u, high);
-            put(rt, destination + 0xCu, at0C);
-            put(rt, destination + 0x10u, at10);
-            put(rt, destination + 0x14u, at14);
-            put(rt, destination + 0x18u, at18);
-            put(rt, destination + 0x1Cu, at1C);
-            put(rt, destination, 0x08CCDE00u);
-            put(rt, destination + 0x20u, word(rt, source + 0x20u));
-            put(rt, destination + 0x24u, word(rt, source + 0x24u));
-            put(rt, destination + 0x28u, word(rt, source + 0x28u));
-            put(rt, destination + 0x2Cu, word(rt, source + 0x2Cu));
-            ctx.gpr[2] = low;   // lw v0, 0x4(a2)
-            ctx.gpr[3] = high;  // lw v1, 0x8(a2)
-        }
-        destination += 0x30u;
-        if (count == done) return;
-    }
-}
-
 // 0x08A5E338 (a0 = object, a1 = the destination, a3 = pointer to the range object): asserts *(a3) twice, runs that object's
 // vtable slot 0x50 twice, hands the second answer's (v0, v1) to 0x08B702B4(*(a0 + 0x18), *(a0 + 0x1C), v0, v1) and the
 // result to 0x08A5DEE8(sp, ...); the temporary goes into the destination unless it already is it, then is destroyed
@@ -231,59 +191,11 @@ void func_08BDB668(Runtime &rt, AllegrexContext &ctx) {
 // 0x08BE6244(a0 + 0xA8, *(a0+0xA8) + 96 * index, *(a0+0xAC), &value), otherwise 0x08BE7DCC(a0 + 0xA8, *(a0+0xAC),
 // index - count); 0x089D6684(&value) closes. v0 = its answer.
 
-// 0x08BED6FC (a0 = a vector of 0x30-byte elements, a1 = a position, a2 = the element to copy): when the vector is not full
-// and the position is its end, the element's words (+4, +8, +0xC .. +0x1C), the vtable 0x08CCDE00 and +0x20 .. +0x2C are
-// copied past the end and that end is advanced; anything else goes to 0x08BED390(a0, position, element, capacity).
-// v0 = *(a0) + 0x30 * index, where index = (position - *(a0)) / 48 (a multiply by 0xAAAAAAAB).
-void func_08BED6FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 element = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx, {16, 17});
-    ctx.gpr[16] = self;  // s0
-    const u32 begin = word(rt, self);
-    const u32 index = static_cast<u32>(static_cast<s32>(position - begin) >> 4) * 0xAAAAAAABu;
-    ctx.gpr[17] = index;  // s1
-    const u32 end = word(rt, self + 4u);
-    const u32 capacity = word(rt, self + 8u);
-    if (end != capacity && position == end) {
-        if (end == 0u) {
-            put(rt, self + 4u, 0x30u);
-        } else {
-            const u32 at4 = word(rt, element + 4u);
-            const u32 at8 = word(rt, element + 8u);
-            const u32 at0C = word(rt, element + 0xCu);
-            const u32 at10 = word(rt, element + 0x10u);
-            const u32 at14 = word(rt, element + 0x14u);
-            const u32 at18 = word(rt, element + 0x18u);
-            const u32 at1C = word(rt, element + 0x1Cu);
-            put(rt, end + 4u, at4);
-            put(rt, end + 8u, at8);
-            put(rt, end + 0xCu, at0C);
-            put(rt, end + 0x10u, at10);
-            put(rt, end + 0x14u, at14);
-            put(rt, end + 0x18u, at18);
-            put(rt, end + 0x1Cu, at1C);
-            put(rt, end, 0x08CCDE00u);
-            put(rt, end + 0x20u, word(rt, element + 0x20u));
-            put(rt, end + 0x24u, word(rt, element + 0x24u));
-            put(rt, end + 0x28u, word(rt, element + 0x28u));
-            put(rt, end + 0x2Cu, word(rt, element + 0x2Cu));
-            put(rt, self + 4u, word(rt, self + 4u) + 0x30u);
-        }
-    } else {
-        call_set(rt, ctx, 0x08BED390u, {self, position, element, capacity});
-    }
-    ctx.gpr[2] = word(rt, self) + index * 0x30u;
-}
 } // namespace
 } // namespace new_batch_main_866
 } // namespace gt::game
 
 #define NEW866(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_866::name, gt::ReturnKind::kind)
 NEW866(0x08B42618u, func_08B42618, Word);
-NEW866(0x08BE6674u, func_08BE6674, Word);
 NEW866(0x08A5E338u, func_08A5E338, Word);
 NEW866(0x08BDB668u, func_08BDB668, Word);
-NEW866(0x08BED6FCu, func_08BED6FC, Word);

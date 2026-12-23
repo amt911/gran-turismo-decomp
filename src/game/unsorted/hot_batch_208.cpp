@@ -482,40 +482,6 @@ void func_08B3F098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // entry has its key word at +8 and the next index at +3. The first entry whose key equals a1 (or none) decides: when found, 0x08B59BC0
 // (a0, a0 + 0x202, index) and 0x08B59D6C (a0, index) run and v0 = 1; otherwise v0 = 0. With a1 == 0, v0 = 1 and nothing runs.
 void func_08B59F6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 1u; G[17] = G[4]; if (G[5] != 0u) { G[16] = load8(G[4] + 0x202u); G[2] = 0xFFu; G[4] = G[16] << 4; bool found = false; if (G[16] != G[2]) { G[2] = G[4] + G[17]; G[3] = word(rt, G[2] + 8u); found = G[5] == G[3]; while (!found) { G[16] = load8(G[2] + 3u); G[2] = 0xFFu; G[4] = G[16] << 4; G[3] = G[4] + G[17]; if (G[16] == G[2]) break; G[2] = word(rt, G[3] + 8u); if (G[5] == G[2]) { found = true; break; } G[2] = G[4] + G[17]; } } if (found) { G[6] = G[16]; G[4] = G[17]; G[5] = G[17] + 0x202u; call_here(rt, ctx, 0x08B59BC0u); G[4] = G[17]; G[5] = G[16]; call_here(rt, ctx, 0x08B59D6Cu); G[2] = 1u; } else G[2] = 0u; } } G[16] = s0; G[17] = s1; }
-// Builds a record of 0x18 bytes on the frame: 0x08A69B3C fills the frame's record, 0x08A5BC20 (0x18, 4) allocates the object and
-// 0x08A98220 (object, record) links it; the object's vtable becomes 0x08CCE118 and its +0x14 takes t0. 0x08A69D68 (record), 0x08A5D414
-// (frame + 4, object) and 0x08A7C5C8 (a0, frame + 4) run, then 0x08A5B9EC releases frame + 4.
-// The same as the function above with a4 (not a3) as the value stored at +0x14 and the vtable 0x08CCE118.
-void func_08BEEB08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x30u);
-        const u32 self = G[4];
-        const u32 value = G[8];
-        const u32 slot8 = frame.at(8u);
-        G[4] = slot8;
-        call_here(rt, ctx, 0x08A69B3Cu);
-        G[4] = 0x18u;
-        G[5] = 4u;
-        call_here(rt, ctx, 0x08A5BC20u);
-        const u32 fresh = G[2];
-        G[4] = fresh;
-        G[5] = slot8;
-        call_here(rt, ctx, 0x08A98220u);
-        put(rt, fresh, 0x08CCE118u);
-        G[4] = slot8;
-        put(rt, fresh + 0x14u, value);
-        call_here(rt, ctx, 0x08A69D68u);
-        G[4] = frame.at(4u);
-        G[5] = frame.at(0u);
-        put(rt, frame.at(0u), fresh);
-        call_here(rt, ctx, 0x08A5D414u);
-        G[4] = self;
-        G[5] = frame.at(4u);
-        call_here(rt, ctx, 0x08A7C5C8u);
-        G[4] = frame.at(4u);
-        call_here(rt, ctx, 0x08A5B9ECu);
-    }
-}
 void func_08BBB988(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[5] <<= 2; G[16] = G[6]; G[2] = word(rt, G[4] + 4u); G[4] = word(rt, G[4] + 0x1Cu); G[17] = G[2] + G[5]; G[5] = sext(load16(G[17]), 16); call_here(rt, ctx, 0x08B03BB4u); G[3] = load16(G[2] + 0xE2u); G[4] = load16(G[17] + 2u); G[5] = G[2] + 0xB0u; G[3] &= 1u; G[4] <<= 17; if (G[3] == 0u) G[5] = 0u; G[4] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[4]) >> 17); G[3] = G[2] + 0x50u; G[6] = G[2] + 0x20u; G[7] = G[2] + 0x38u; put(rt, G[16] + 0x14u, G[3]); store16(G[16], G[4]); put(rt, G[16] + 8u, G[6]); put(rt, G[16] + 0xCu, G[5]); put(rt, G[16] + 0x10u, G[7]); store16(G[16] + 2u, 0u); put(rt, G[16] + 4u, G[2]); G[3] = load16(G[2] + 0xE2u) & 4u; G[8] = 0u; if (G[3] != 0u) { G[2] = load16(G[17] + 2u) & 0x8000u; if (G[2] != 0u) G[8] = 1u; } G[2] = G[8]; } G[16] = s0; G[17] = s1; }
 // Walks the ring of nodes from the word at a0 + 0x98 (the sentinel is a0 + 0x98 itself). For each node, a2 is the smaller of the two
 // words at (word(node + 8) - 0xC) and (word(a1) - 0xC) (both stored in the frame); 0x08B36170 (word(node + 8), a1, a2) decides whether the
@@ -574,7 +540,6 @@ HOT208(0x08AC4B78u, func_08AC4B78, Float);
 HOT208(0x08ADC8DCu, func_08ADC8DC, Word);
 HOT208(0x08B3F098u, func_08B3F098, Word);
 // HOT208(0x08B59F6Cu, func_08B59F6C, Word);  // no comparable synthetic case yet
-HOT208(0x08BEEB08u, func_08BEEB08, Word);
 // HOT208(0x08BBB988u, func_08BBB988, Word);  // no comparable synthetic case yet
 // HOT208(0x08BD5D54u, func_08BD5D54, Word);  // no comparable synthetic case yet
 // HOT208(0x08BDA6D8u, func_08BDA6D8, Word);  // no comparable synthetic case yet

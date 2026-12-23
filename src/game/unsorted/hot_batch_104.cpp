@@ -139,65 +139,6 @@ void func_08BE3F0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// func_08BE3C80(list = a0, x = a1, align = a2): the first node of the list list[1] (next at +8) whose limit node[6] is at least size = (x + align - 1) & ~(align - 1) and which, after its start node[5] is padded up to the alignment (pad = ((align - 1 + node[5]) & ~(align - 1)) - node[5]), still holds size + pad. With a pad, func_08BE3BD0(list, node, pad) splits it (null answers 0); when the limit is not exactly size, func_08BE3BD0(list, node, size) cuts it down (its answer becomes the node, null answers 0). The node is then unlinked from its neighbours (node[1] = previous, node[0] = the list head slot), reset (node[0] = list + 8, node[1] = 0, node[2] = list[2]) and pushed on the list[2] chain. Answers the node, or 0.
-void func_08BE3C80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t mask_low = ctx.gpr[6] - 1u;  // a3
-    const std::uint32_t mask = ~mask_low;            // t0
-    ctx.gpr[7] = mask_low;
-    ctx.gpr[8] = mask;
-    ctx.gpr[5] = mask_low + ctx.gpr[5];
-    const std::uint32_t size = ctx.gpr[5] & mask;  // s1
-    const std::uint32_t chain = self + 8u;         // s3
-    std::uint32_t node = word(rt, self + 4u);
-    while (node != 0u) {
-        const std::uint32_t limit = word(rt, node + 0x18u);
-        if (limit < size) {
-            node = word(rt, node + 8u);
-            continue;
-        }
-        const std::uint32_t start = word(rt, node + 0x14u);
-        const std::uint32_t pad = ((mask_low + start) & mask) - start;
-        if (limit < size + pad) {
-            node = word(rt, node + 8u);
-            continue;
-        }
-        if (pad != 0u) {
-            ctx.gpr[7] = mask_low;
-            if (call_set(rt, ctx, 0x08BE3BD0u, {self, node, pad}) == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-        const std::uint32_t current_limit = word(rt, node + 0x18u);
-        if (size != current_limit) {
-            node = call_set(rt, ctx, 0x08BE3BD0u, {self, node, size});
-            if (node == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-        const std::uint32_t previous = word(rt, node + 4u);
-        if (previous != 0u) {
-            put(rt, previous + 8u, word(rt, node + 8u));
-        } else {
-            put(rt, word(rt, node), word(rt, node + 8u));
-        }
-        const std::uint32_t next = word(rt, node + 8u);
-        if (next != 0u) put(rt, next + 4u, word(rt, node + 4u));
-        put(rt, node, chain);
-        put(rt, node + 4u, 0u);
-        put(rt, node + 8u, word(rt, self + 8u));
-        const std::uint32_t chain_head = word(rt, self + 8u);
-        if (chain_head != 0u) put(rt, chain_head + 4u, node);
-        put(rt, self + 8u, node);
-        ctx.gpr[2] = node;
-        return;
-    }
-    ctx.gpr[2] = 0u;
-}
-
 
 // func_089593DC(this = a0, index = a1): initialises records of 0xD4 bytes of the pool this (record i is func_08959180(this, i); this[2] is the count). An index outside [-1, count) counts as -1; -1 initialises every record 0 .. count - 1 (each cleared with func_08B36018 first), any other index only that record (not cleared). Each record then gets [0x74] = 1, [0x9C] = [0] = [4] = [0x38] = [0x3C] = [0x70] = -1, the bytes [0x75..0x78] = 0 and func_089593B8(record). v0 = 1 after a loop, otherwise the compare result the early exit leaves (-1 for an index below the count, 0 for one at or above it).
 void func_089593DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -364,31 +305,6 @@ void func_08B62344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     throw_call(frame, ctx, 0x08B62498u, 0x08B623D0u, {exception, 0x08CDBE34u, 0x08B6240Cu});
 }
 
-// func_08BF3EA4(out = a0, first = a2, second = a3, third = t0): builds a bound-call node. func_08A69B3C(sp + 8), then a 0x2C-byte object from func_08A5BC20(0x2C, 4) initialised by func_08A98220(object, sp + 8), with vtable 0x08CCE4F8, object[5] = first[0], object[6] = first[1], object[7] = second[0], [8] = second[1], [9] = third[0], [10] = third[1]; func_08A69D68(sp + 8) releases the temporary, the object goes into a counted pointer on the stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and func_08A5B9EC releases the pointer. (When first[0] is the function 0x08B867AC and first[1] is 0, object[6] is stored as 0: the same value.) v0 is the last release's.
-void func_08BF3EA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const std::uint32_t out = ctx.gpr[4], first = ctx.gpr[6], second = ctx.gpr[7], third = ctx.gpr[8];
-    put(rt, frame.at(0x10u), out);
-    const std::uint32_t s2 = word(rt, first), s3 = word(rt, first + 4u);
-    const std::uint32_t s7 = word(rt, second), fp = word(rt, third), s5 = word(rt, second + 4u);
-    const std::uint32_t s6 = word(rt, third + 4u);
-    (void)call_set(rt, ctx, 0x08A69B3Cu, {frame.at(8u)});
-    const std::uint32_t object = call_set(rt, ctx, 0x08A5BC20u, {0x2Cu, 4u});
-    (void)call_set(rt, ctx, 0x08A98220u, {object, frame.at(8u)});
-    put(rt, object, 0x08CCE4F8u);
-    put(rt, object + 0x18u, s3);
-    put(rt, object + 0x14u, s2);
-    put(rt, object + 0x20u, s5);
-    put(rt, object + 0x1Cu, s7);
-    put(rt, object + 0x28u, s6);
-    put(rt, object + 0x24u, fp);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08A69D68u, {frame.at(8u)});
-    put(rt, frame.at(0u), object);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u)});
-    (void)call_set(rt, ctx, 0x08A7C5C8u, {word(rt, frame.at(0x10u)), frame.at(4u)});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 // func_08B1A3F4(this = a0): func_08B19F60(this), then every node func_08B1F2B8(this + 0x2C) answers is taken apart: func_08B1A174(node), the counted pointer node[5] (when not null) loses a reference (at +4 and, at zero, virtual slot 8, then +8 and slot 0xC), func_08B34DA0(node + 8) and the node is freed with func_08B64654. At the end func_08B34DA0 runs on this + 0x54, + 0x44 and + 0x34 and the tail jump func_08B28BE0(this) finishes. v0 is the tail's.
 void func_08B1A3F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t self;
@@ -535,7 +451,6 @@ void func_08AFFCF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // HOT104REGS
 HOT104(0x08BE3F0Cu, func_08BE3F0C, Word);
-HOT104(0x08BE3C80u, func_08BE3C80, Word);
 // HOT104(0x0896275Cu, func_0896275C, Word);  // HOT104: writes memory but no compared case changed it (16 cases, every owner pointer was null)
 HOT104(0x089593DCu, func_089593DC, Word);
 HOT104(0x08B79F58u, func_08B79F58, Word);
@@ -544,7 +459,6 @@ HOT104(0x0887B2ECu, func_0887B2EC, Word);
 HOT104(0x0887AF08u, func_0887AF08, Word);
 HOT104(0x08B62344u, func_08B62344, Word);
 // HOT104(0x08B58B10u, func_08B58B10, Word);  // HOT104: compared 0 in the fast gate: no call reached the registration (5 boot-time calls per route in the probe)
-HOT104(0x08BF3EA4u, func_08BF3EA4, Word);
 HOT104(0x08B1A3F4u, func_08B1A3F4, Word);
 HOT104(0x08B1A644u, func_08B1A644, Word);
 // HOT104(0x08AC800Cu, func_08AC800C, Word);  // HOT104: compared 0: all 5 cases not comparable (kernel isolation, LwMutex contention in the pool lock)

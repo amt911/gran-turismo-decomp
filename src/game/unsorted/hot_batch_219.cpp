@@ -325,37 +325,6 @@ void func_08C25D8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { in
 void func_08C2BC8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08C2BB8Cu, false); }
 // 0x08C35350: the unique tree insert (insert 0x08C35280, unsigned keys); see insert_unique.
 void func_08C35350(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { insert_unique(rt, ctx, 0x08C35280u, false); }
-// Calls two members of a base class reached through a computed-offset descriptor: the first offset word at
-// +0x18 selects the base (its low bit meaning "look the slot up in the base's table, at +0x14"), the result
-// plus the second offset at +0x20 then selects the one at +0x1C, whose call takes the frame slots as its two
-// arguments. The two temporaries at frame + 0 and + 4 are passed to 0x08BF7C60 and released.
-// Calls two members of a base class reached through a computed-offset descriptor: the first offset word at
-// +0x18 selects the base (its low bit meaning "look the slot up in the base's table, at +0x14"), the result
-// plus the second offset at +0x20 then selects the one at +0x1C, whose call takes the frame slots as its two
-// arguments. The two temporaries at frame + 0 and + 4 are passed to 0x08BF7C60 and released.
-void func_08C29CA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], destination = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
-    ctx.gpr[17] = destination;
-    ctx.gpr[16] = object;
-    const u32 table = word(rt, ctx.gpr[6]);
-    const u32 member_offset = word(rt, object + 0x14u);
-    const u32 base_offset = word(rt, object + 0x18u);
-    const u32 slot_address = table + sra(base_offset, 1);
-    u32 target = member_offset;
-    if ((base_offset & 1u) != 0u) target = word(rt, word(rt, slot_address) + member_offset);
-    const u32 member = call_set(rt, ctx, target, {slot_address, member_offset});
-    const u32 second_offset = word(rt, object + 0x20u);
-    const u32 second_address = member + sra(second_offset, 1);
-    u32 second_target = word(rt, object + 0x1Cu);
-    if ((second_offset & 1u) != 0u) second_target = word(rt, word(rt, second_address) + second_target);
-    call_set(rt, ctx, second_target, {frame.at(0u), second_address});
-    call_set(rt, ctx, 0x08BF7C60u, {frame.at(0x4u), frame.at(0u)});
-    if (destination != frame.at(0x4u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0x4u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 void func_08C10B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x28u), G[18]); put(rt, frame.at(0x20u), G[16]); put(rt, frame.at(0x30u), G[31]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x24u), G[17]); G[18] = G[4]; G[4] = G[8]; G[16] = G[8]; G[17] = G[6]; call_here(rt, ctx, 0x08AA2A30u); G[4] = frame.at(0u); G[5] = G[16] + 4u; G[19] = G[2]; call_here(rt, ctx, 0x08A03ED8u); G[5] = word(rt, G[18] + 0x18u); G[17] = word(rt, G[17]); G[6] = word(rt, G[18] + 0x14u); G[4] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[5]) >> 1); G[3] = G[5] & 1u; G[7] = G[6]; G[4] = G[17] + G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); G[2] += G[6]; G[7] = word(rt, G[2]); } call_here(rt, ctx, G[7]); G[5] = G[2]; G[2] = word(rt, G[18] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[18] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[18] + 0x1Cu); G[4] = G[3] + G[5]; } G[5] = G[19]; G[6] = frame.at(0u); call_here(rt, ctx, G[2]); G[18] = word(rt, frame.at(0x28u)); G[16] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x2Cu)); G[17] = word(rt, frame.at(0x24u)); } }
 void func_088249F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { apply_member_values_with_tail(rt, ctx); }
 // 0x08833D44: calls 0x08A2DA98 on the frame slot sp+4 and 0x088297A8 (sp, a1) into sp+0; the word at sp+0 goes to 0x088294D0 and
@@ -484,7 +453,6 @@ HOT219(0x08C01474u, func_08C01474, DoubleWord);
 HOT219(0x08C25D8Cu, func_08C25D8C, DoubleWord);
 // HOT219(0x08C2BC8Cu, func_08C2BC8C, DoubleWord);  // no comparable synthetic case yet
 // HOT219(0x08C35350u, func_08C35350, DoubleWord);  // no comparable synthetic case yet
-HOT219(0x08C29CA4u, func_08C29CA4, Word);
 // HOT219(0x08C10B60u, func_08C10B60, Word);  // no comparable synthetic case yet
 HOT219(0x088249F8u, func_088249F8, Word);
 // HOT219(0x08833D44u, func_08833D44, Word);  // no comparable synthetic case yet

@@ -508,37 +508,6 @@ void func_08A56F80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
-// Two calls through C++ member-function pointers (function or vtable offset, and an adjustment whose low bit marks a
-// virtual one): the first (+0x14, +0x18) on the object *a2, the second (+0x1C, +0x20) on what the first returns, with a
-// string local built from t0 (func_08A76ABC).
-void func_08C2626C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t object_holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08A76ABCu, {frame.at(0u), ctx.gpr[8]});
-    const std::uint32_t adjust = word(rt, self + 0x18u);
-    const std::uint32_t pointer = word(rt, self + 0x14u);
-    const std::uint32_t object = word(rt, object_holder) + static_cast<std::uint32_t>(static_cast<std::int32_t>(adjust) >> 1);
-    ctx.gpr[3] = adjust & 1u;
-    std::uint32_t function = pointer;
-    if ((adjust & 1u) != 0u) {
-        ctx.gpr[2] = word(rt, object) + pointer;
-        function = word(rt, ctx.gpr[2]);
-    }
-    const std::uint32_t result = call_set(rt, ctx, function, {object, adjust, pointer, function}).v0;
-    const std::uint32_t adjust2 = word(rt, self + 0x20u);
-    const std::uint32_t object2 = result + static_cast<std::uint32_t>(static_cast<std::int32_t>(adjust2) >> 1);
-    std::uint32_t function2 = word(rt, self + 0x1Cu);
-    ctx.gpr[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(adjust2) >> 1);
-    if ((adjust2 & 1u) != 0u) {
-        ctx.gpr[3] = function2;
-        function2 = word(rt, word(rt, object2) + function2);
-    }
-    ctx.gpr[2] = function2;
-    call_set(rt, ctx, function2, {object2, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // XORs `length` bytes at `data` in place with two generators: per 32-bit word (the word read and written byte-reversed,
 // wsbw), word = x ^ (y + word), x = func_08B1EEF0(a2), y = func_08B3A37C(a3); then per remaining byte the same with
 // bytes.
@@ -977,7 +946,6 @@ HOT135(0x08C32350u, func_08C32350, Word);
 HOT135(0x08A44614u, func_08A44614, Word);
 HOT135(0x088382DCu, func_088382DC, Word);
 HOT135(0x08A56F80u, func_08A56F80, Word);
-HOT135(0x08C2626Cu, func_08C2626C, Word);
 HOT135(0x08C4FE98u, func_08C4FE98, Void);
 HOT135(0x08AA99DCu, func_08AA99DC, Word);
 HOT135(0x08C33268u, func_08C33268, Word);

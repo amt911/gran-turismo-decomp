@@ -558,80 +558,6 @@ void func_08B9ECB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = block;
 }
 void func_08BE4008(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4] + 0xCu; G[17] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[17] + 4u); while (G[4] != 0u) { G[16] = word(rt, G[4] + 8u); call_here(rt, ctx, 0x08B64654u); G[4] = G[16]; } G[4] = word(rt, G[17] + 8u); put(rt, G[17] + 4u, 0u); while (G[4] != 0u) { G[16] = word(rt, G[4] + 8u); call_here(rt, ctx, 0x08B64654u); G[4] = G[16]; } put(rt, G[17] + 8u, 0u); G[4] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B3457Cu); }
-// Copies a run of 40-byte records from a0 up to a1 to the destination in a3 (a2 is the first source, a3 the first destination; a zero
-// destination is skipped). Each copy writes the constant 0x08CCE6E0 (t0) at +0, the words at +4 / +8 and the floats of +0xC..+0x1C, +0x20 and +0x24
-// (source's). v0 = a3 after the last record (on every exit path).
-void func_08BE6BD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 destination = ctx.gpr[6];
-    ctx.gpr[7] = destination;
-    if (ctx.gpr[4] != ctx.gpr[5]) {
-        const u32 stop = ctx.gpr[5];
-        ctx.gpr[8] = 0x08CCE6E0u;
-        u32 source = ctx.gpr[4];
-        ctx.gpr[6] = source;
-        u32 next = source;
-        do {
-            next = source + 0x28u;
-            ctx.gpr[4] = next;
-            if (destination != 0u) {
-                ctx.gpr[2] = word(rt, source + 4u);
-                ctx.gpr[3] = word(rt, source + 8u);
-                ctx.fpr[0] = float_at(rt, source + 0xCu);
-                ctx.fpr[1] = float_at(rt, source + 0x10u);
-                ctx.fpr[2] = float_at(rt, source + 0x14u);
-                ctx.fpr[3] = float_at(rt, source + 0x18u);
-                ctx.fpr[4] = float_at(rt, source + 0x1Cu);
-                put(rt, destination + 4u, ctx.gpr[2]);
-                put(rt, destination + 8u, ctx.gpr[3]);
-                put_float(rt, destination + 0xCu, ctx.fpr[0]);
-                put_float(rt, destination + 0x10u, ctx.fpr[1]);
-                put_float(rt, destination + 0x14u, ctx.fpr[2]);
-                put_float(rt, destination + 0x18u, ctx.fpr[3]);
-                put_float(rt, destination + 0x1Cu, ctx.fpr[4]);
-                ctx.fpr[1] = float_at(rt, source + 0x24u);
-                ctx.fpr[0] = float_at(rt, source + 0x20u);
-                put(rt, destination, ctx.gpr[8]);
-                put_float(rt, destination + 0x20u, ctx.fpr[0]);
-                put_float(rt, destination + 0x24u, ctx.fpr[1]);
-            }
-            ctx.gpr[6] = next;
-            source = next;
-            destination += 0x28u;
-        } while (next != stop);
-    }
-    ctx.gpr[7] = destination;
-    ctx.gpr[2] = destination;
-}
-// Calls 0x08B88F44 and then 0x08AA2D50 (a0 = the entry a0) with a local word at sp+4 as the pointer. Then it reads that local back and,
-// unless the object is 0x08D74FD0 + 0xC, calls 0x08B60804 with (object - 4, -1) and, when its result is <= 0, 0x08B8542C with (object - 0xC, sp).
-// v0 = the entry a0 on every exit.
-void func_08BE9EEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 entry = ctx.gpr[4];
-    const u32 local = frame.at(4u);
-    ctx.gpr[17] = entry;
-    ctx.gpr[16] = local;
-    ctx.gpr[4] = local;
-    call_here(rt, ctx, 0x08B88F44u);
-    ctx.gpr[5] = local;
-    ctx.gpr[4] = entry;
-    call_here(rt, ctx, 0x08AA2D50u);
-    const u32 object = word(rt, frame.at(4u));
-    const u32 node = object - 0xCu;
-    ctx.gpr[3] = object;
-    ctx.gpr[2] = 0x08D74FD0u;
-    ctx.gpr[16] = node;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[4] = object - 4u;
-    if (node != ctx.gpr[2]) {
-        call_here(rt, ctx, 0x08B60804u);
-        ctx.gpr[4] = node;
-        ctx.gpr[5] = frame.at(0u);
-        if (static_cast<s32>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
-    }
-    ctx.gpr[2] = entry;
-}
 // Stores the count at +8 of the object (a0) into v1 and, when it is positive, calls 0x08A6159C with (a1, count) and reads the count
 // again. A positive count then sets v0 = count + 1 (the asm spins v0 up to the count: a busy delay that only ends for odd counts;
 // this keeps the emitter's result). Then 0x08A85B1C (sp, count), 0x08A61584 (a1, sp) and 0x08A5B9EC (sp) are called; ra is kept at +0x18.
@@ -718,8 +644,6 @@ HOT196(0x08AFA974u, func_08AFA974, Word);
 HOT196(0x08B6F300u, func_08B6F300, DoubleWord);
 HOT196(0x08B9ECB4u, func_08B9ECB4, Word);
 // HOT196(0x08BE4008u, func_08BE4008, Word);  // no comparable synthetic case yet
-HOT196(0x08BE6BD4u, func_08BE6BD4, Word);
-HOT196(0x08BE9EECu, func_08BE9EEC, Word);
 // HOT196(0x08C20AD0u, func_08C20AD0, Word);  // no comparable synthetic case yet
 // HOT196(0x08C24A70u, func_08C24A70, Word);  // no comparable synthetic case yet
 HOT196(0x08C596A4u, func_08C596A4, Word);

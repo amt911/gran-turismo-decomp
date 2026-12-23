@@ -285,25 +285,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 // one at 0x08D6CE00 + 0x2D4 when it is null. 0x08C7AC40(word(object + 8), 0, word(0x08D6CE00 + 0x30), 0) answers a handle that
 // 0x08D6CE00 + 0x34 keeps.
 
-// 0x08BDDC68 (a0 = first record, a1 = end): each 16-byte record of [a0, a1) is handed to 0x08BDD7D8(word +4, word +8, &local)
-// and the record's word +4, when it is still set, released by 0x08B35254.
-void func_08BDDC68(Runtime &rt, AllegrexContext &ctx) {
-    u32 current = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = end;
-    while (current != end) {
-        ctx.gpr[16] = current;
-        call(rt, ctx, 0x08BDD7D8u, {word(rt, current + 4u), word(rt, current + 8u), frame.at(0u)});
-        const u32 held = word(rt, current + 4u);
-        ctx.gpr[2] = held;  // lw v0 / addu a0, v0: the loop test leaves both
-        ctx.gpr[4] = held;
-        current += 0x10u;
-        if (held != 0u) call(rt, ctx, 0x08B35254u, {held});
-    }
-}
-
 // Five functions (a0 = the list's sentinel): every node before the sentinel has its object at +8 released (0x08A5B9EC) and the
 // node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel.
 void destroy_list_nodes(Runtime &rt, AllegrexContext &ctx) {
@@ -472,4 +453,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_f1::name, gt::ReturnKind::kind)
-NEW13(0x08BDDC68u, func_08BDDC68, Word);

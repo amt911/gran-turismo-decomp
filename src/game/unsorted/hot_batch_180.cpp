@@ -976,98 +976,6 @@ void func_08BC33EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     clone_small(rt, ctx, 0x08CC5100u, false);
 }
-// Allocates 8 bytes (0x08B62344) holding the vtable 0x08CC4FE0 and a copy of the byte member at +4 of self.
-void func_08BC34DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = call(rt, ctx, 0x08B62344u, {8u});
-        put(rt, object, 0x08CC4FE0u);
-        set_byte(rt, object + 4u, load8(self + 4u));
-    }
-    ctx.gpr[16] = saved_s0;
-}
-// Stores the vtable 0x08CC6CE0 at self, calls 0x08965A3C(self), then tail-calls 0x08A5BC54(self, 0x34, 4).
-void func_08BE72E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CC6CE0u);
-        call(rt, ctx, 0x08965A3Cu, {self});
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08A5BC54u, {self, 0x34u, 4u});
-}
-// Copies the two floats at `source` into a stack pair and calls 0x089762F4(self, &pair); returns self.
-void func_08BE90D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 first = bits_of(float_at(rt, source));
-        const u32 second = bits_of(float_at(rt, source + 4u));
-        put(rt, frame.at(0x0u), first);
-        put(rt, frame.at(0x4u), second);
-        call(rt, ctx, 0x089762F4u, {self, frame.at(0u)});
-        ctx.gpr[2] = self;
-    }
-    ctx.gpr[16] = saved_s0;
-}
-// Base constructor 0x08B1E334(self, a1, a2 & 0xFF), vtable 0x08CD1D40 at self, self+0x14 = 0, then tail-call 0x08B1E1C0(self).
-void func_08C1A47C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[6] &= 0xFFu;
-        call(rt, ctx, 0x08B1E334u, {self});
-        put(rt, self, 0x08CD1D40u);
-        put(rt, self + 0x14u, 0u);
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08B1E1C0u, {self});
-}
-// Base constructor 0x08B1E334(self, a1, a2 & 0xFF), vtable 0x08CD0E18 at self, self+0x14 = 0, then tail-call 0x08B1E1C0(self).
-void func_08C1A4FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[6] &= 0xFFu;
-        call(rt, ctx, 0x08B1E334u, {self});
-        put(rt, self, 0x08CD0E18u);
-        put(rt, self + 0x14u, 0u);
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08B1E1C0u, {self});
-}
-// Stores the vtable 0x08CD4610 at self, calls 0x08A86D24(self), then tail-calls 0x08A5BC54(self, 0x14, 4).
-void func_08C2D8E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CD4610u);
-        call(rt, ctx, 0x08A86D24u, {self});
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08A5BC54u, {self, 0x14u, 4u});
-}
-// Stores the vtable 0x08CB7440 at self, calls 0x08A7D4E4(self), then tail-calls 0x08A5BC54(self, 0x38, 4).
-void func_08C306D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CB7440u);
-        call(rt, ctx, 0x08A7D4E4u, {self});
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08A5BC54u, {self, 0x38u, 4u});
-}
 // Base constructor 0x08B1E334(self, a1, a2 & 0xFF), vtable 0x08CD1DB8 at self, self+0x14 = 0, then tail-call 0x08B1E1C0(self).
 void func_08C3C1F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1272,13 +1180,6 @@ HOT180(0x08B9EEBCu, func_08B9EEBC, Word);
 HOT180(0x08B9EEF8u, func_08B9EEF8, Word);
 HOT180(0x08BC33B0u, func_08BC33B0, Word);
 HOT180(0x08BC33ECu, func_08BC33EC, Word);
-HOT180(0x08BC34DCu, func_08BC34DC, Word);
-HOT180(0x08BE72E0u, func_08BE72E0, Word);
-HOT180(0x08BE90D8u, func_08BE90D8, Word);
-HOT180(0x08C1A47Cu, func_08C1A47C, Word);
-HOT180(0x08C1A4FCu, func_08C1A4FC, Word);
-HOT180(0x08C2D8E0u, func_08C2D8E0, Word);
-HOT180(0x08C306D0u, func_08C306D0, Word);
 HOT180(0x08C3C1F4u, func_08C3C1F4, Word);
 HOT180(0x08C3DF3Cu, func_08C3DF3C, Word);
 HOT180(0x08C5250Cu, func_08C5250C, Word);

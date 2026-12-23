@@ -109,30 +109,6 @@ struct SavedFloat20 {
 void copy_element_2c(Runtime &rt, u32 destination, u32 source) {
     for (u32 offset = 0u; offset < 0x2Cu; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
 }
-void func_08C16480(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(ctx);
-    const u32 first = ctx.gpr[4];
-    u32 hole = ctx.gpr[5];
-    const u32 top = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    const u32 compare = ctx.gpr[8];
-    u32 parent = static_cast<u32>(divide_by_two(static_cast<s32>(hole - 1u)));
-    if (static_cast<s32>(top) < static_cast<s32>(hole)) {  // `slt`, signed
-        for (;;) {
-            const u32 parent_element = first + 44u * parent;
-            // 0x08A15D54 calls the comparator object with the two elements.
-            if (call(rt, ctx, 0x08A15D54u, {compare, parent_element, value}) == 0u) break;
-            copy_element_2c(rt, first + 44u * hole, parent_element);
-            hole = parent;
-            parent = static_cast<u32>(divide_by_two(static_cast<s32>(hole - 1u)));
-            if (!(static_cast<s32>(top) < static_cast<s32>(hole))) break;
-        }
-    }
-    copy_element_2c(rt, first + 44u * hole, value);
-    ctx.gpr[2] = word(rt, value + 0x28u);
-}
-
 // --- 0x08C47728 ---
 // A vector of 6-byte elements (1.5 words: two halfwords and a halfword, copied with lwl/lwr): a0 = the vector
 // (begin/end/capacity at +0/+4/+8), a1 = the insertion position, a2 = the element. With room it copies the last
@@ -319,5 +295,4 @@ void destroy_container(Runtime &rt, AllegrexContext &ctx, u32 address) {
 } // namespace gt::game
 
 #define NEW983(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_983::name, gt::ReturnKind::kind)
-NEW983(0x08C16480u, func_08C16480, Word);
 NEW983(0x08C47728u, func_08C47728, Word);

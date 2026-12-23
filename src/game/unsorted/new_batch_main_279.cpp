@@ -2038,95 +2038,6 @@ void func_0895C140(Runtime &rt, AllegrexContext &ctx) {
 // (word(rt, frame.at(4u)) / word(rt, frame.at(0u))) before each use, as the original does.
 
 // ---------------------------------------------------------------------------------------------------
-// 0x08C2E514 (a0 = first, a1 = middle, a2 = last, pointers to 4-byte reference-counted elements): the
-// gcd-cycle rotate. first == middle returns with v0 untouched; last == middle returns v0 = last - first.
-// Otherwise k = (middle - first) / 4 and l = (last - first) / 4 - k; k == l is swap_ranges(first, middle,
-// middle) through 0x08C2E14C (which returns the moved-to end) and returns its v0. Else d = gcd(n, k)
-// (0x08BF8BD4) and the classic cycle loop runs d times: a temporary built from *first by 0x08A76ABC, then,
-// for k < l, l / d steps of `if (p > first + l) { *p = *(p - l); p -= l; } *p = *(p + k); p += k;` and
-// otherwise k / d - 1 steps of `if (p < last - k) { *p = *(p + k); p += k; } *p = *(p - l); p -= l;`,
-// ending with *p = temporary; first and first + l advance one element per cycle. Every element store is the
-// 0x08A5BAD8(destination, *source) assignment and the temporary is destroyed by 0x08A5B9EC; v0 ends as the
-// last 0x08A5B9EC answer.
-void func_08C2E514(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4], middle = ctx.gpr[5], last = ctx.gpr[6];
-    if (first == middle) return;
-    if (last == middle) {
-        ctx.gpr[2] = last - first;
-        return;
-    }
-    {
-        GuestFrame frame(ctx, 0x60u);
-        SavedRegs saved(ctx);
-        ctx.gpr[19] = first;
-        ctx.gpr[16] = last;
-        const s32 total = static_cast<s32>(last - first) >> 2;
-        const s32 k = static_cast<s32>(middle - first) >> 2;
-        const s32 l = total - k;
-        put(rt, frame.at(0x1Cu), static_cast<u32>(k));
-        put(rt, frame.at(0x18u), static_cast<u32>(l));
-        if (k == l) {
-            (void)call_keep(rt, ctx, 0x08C2E14Cu, {first, middle, middle});
-            return;
-        }
-        const s32 divisor = static_cast<s32>(call_keep(rt, ctx, 0x08BF8BD4u, {static_cast<u32>(total), static_cast<u32>(k)}).v0);
-        if (divisor <= 0) return;
-        const bool forwards = k < l;
-        const u32 step = static_cast<u32>(k) << 2, other_step = static_cast<u32>(l) << 2;
-        put(rt, frame.at(0x14u), 0u);                        // the cycle counter
-        put(rt, frame.at(0x10u), last - step);               // last - k
-        put(rt, frame.at(0x20u), forwards ? 1u : 0u);
-        u32 cursor = first;                                  // the element each cycle starts from
-        u32 end_of_forward_range = first + other_step;       // first + l
-        do {
-            (void)call_keep(rt, ctx, 0x08A76ABCu, {frame.at(0u), cursor});
-            u32 resting = cursor;
-            u32 p = cursor;
-            if (forwards) {
-                // k < l: l / d steps from p, walking forward by k and back by l.
-                const s32 cycles = l / divisor;
-                if (cycles > 0) {
-                    for (s32 j = 0; j != cycles; ++j) {
-                        if (end_of_forward_range < p) {
-                            const u32 source = p - other_step;
-                            if (source != p) (void)call_keep(rt, ctx, 0x08A5BAD8u, {p, word(rt, source)});
-                            p = source;
-                        }
-                        const u32 next = p + step;
-                        if (next != p) (void)call_keep(rt, ctx, 0x08A5BAD8u, {p, word(rt, next)});
-                        p = next;
-                    }
-                    resting = p;
-                }
-            } else {
-                // k >= l: k / d - 1 steps from p, walking forward by k and back by l.
-                const s32 cycles = k / divisor - 1;
-                if (cycles > 0) {
-                    for (s32 j = 0; j != cycles; ++j) {
-                        const u32 box = word(rt, frame.at(0x10u));
-                        const u32 next = p + step;
-                        if (p < box) {
-                            if (p != next) (void)call_keep(rt, ctx, 0x08A5BAD8u, {p, word(rt, next)});
-                            p = next;
-                        }
-                        const u32 back = p - other_step;
-                        if (p != back) (void)call_keep(rt, ctx, 0x08A5BAD8u, {p, word(rt, back)});
-                        p = back;
-                    }
-                    resting = p;
-                }
-            }
-            if (resting != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {resting, word(rt, frame.at(0u))});
-            const u32 cycle = word(rt, frame.at(0x14u)) + 1u;
-            ctx.gpr[19] = cursor + 4u;
-            put(rt, frame.at(0x14u), cycle);
-            (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-            cursor += 4u;
-            end_of_forward_range += 4u;
-        } while (static_cast<u32>(divisor) != word(rt, frame.at(0x14u)));
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------
 // 0x08A01C8C (a0 = owner, a1 = a byte flag, a2 = a step, f12 / f13 = two floats): 0x08A01014(owner, sp,
 // sp + 4) answers n; with the flag set s3 = step and s2 = (n - 1) / step, without it s2 = step and
@@ -2260,6 +2171,5 @@ void func_08C356C8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW210(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_210::name, gt::ReturnKind::kind)
 NEW210(0x0895C140u, func_0895C140, Word);
-NEW210(0x08C2E514u, func_08C2E514, Word);
 NEW210(0x08C356C8u, func_08C356C8, Word);
 

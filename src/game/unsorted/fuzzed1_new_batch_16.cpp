@@ -161,34 +161,6 @@ private:
 // into the destination (word +0 = vtable 0x08CCE6E0), skipping the copy for a destination of zero. A count of zero
 // returns immediately with v0 = 0x4D0000; otherwise v0 = the last word read from source + 4.
 
-// 0x08C2C46C (a0 = first, a1 = end, a2 = output): copies 0x0C-byte records from a0 up to a1 into a2 (0x08A6972C
-// prepares each, its word +4 is copied and 0x08A76ABC copies +8). The output pointer is returned; a destination of
-// zero skips the copy but still advances, and a0 == a1 returns the output untouched.
-void func_08C2C46C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    u32 source = begin;
-    u32 destination = out;
-    if (begin != end) {
-        do {
-            ctx.gpr[20] = destination;
-            ctx.gpr[17] = source;
-            if (destination != 0u) {
-                call_set(rt, ctx, 0x08A6972Cu, {destination, source});
-                const u32 word4 = word(rt, source + 4u);
-                put(rt, destination + 4u, word4);
-                call_set(rt, ctx, 0x08A76ABCu, {destination + 8u, source + 8u});
-            }
-            source += 0xCu;       // the loop branch's delay slot
-            destination += 0xCu;
-        } while (end != source);
-    }
-    ctx.gpr[2] = destination;
-}
-
 // 0x08C48FC4 (a0 = the end of a halfword array, a1 = an index, a2 = two pointers): insertion of a1 into the sorted
 // halfword run that ends at a0, using the floats at 0x98 of the records *(a2) and *(a2 + 4) index by record index.
 // The run is walked backwards; the answer's slot is the first one whose float is not below the new one's.
@@ -422,7 +394,6 @@ void func_08C2C46C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_f1::name, gt::ReturnKind::kind)
-NEW16(0x08C2C46Cu, func_08C2C46C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

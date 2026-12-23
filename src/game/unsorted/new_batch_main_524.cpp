@@ -149,26 +149,6 @@ void slot_conversion(Runtime &rt, AllegrexContext &ctx, u32 convert, u32 finish)
 // 0x08C0E814 (a0 = first element, a1 = end, a2 = an element to skip): every 12-byte element of [a0, a1) except a2 goes to
 // 0x08C0E654(element, a2); v0 = the end of the walk (an early a0 == a1 leaves the caller's v0 alone).
 
-// 0x08C15DB8 (a0 = this): constructor - vtable word 0x08CD04B0, field +0x14 cleared (in the first call's delay slot), two
-// members set up (0x08B28BE0 at +0xD8 and +0xAC), 0x08A1A9A0 at +0x18, the base (0x08A2A4B0), and a release of 0x1B0
-// bytes with alignment 4 as a tail call.
-void func_08C15DB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, 1u);  // s0
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[2] = 0x08CD04B0u;
-        put(rt, self, 0x08CD04B0u);
-        put(rt, self + 0x14u, 0u);
-        call(rt, ctx, 0x08B28BE0u, {self + 0xD8u});
-        call(rt, ctx, 0x08B28BE0u, {self + 0xACu});
-        call(rt, ctx, 0x08A1A9A0u, {self + 0x18u});
-        call(rt, ctx, 0x08A2A4B0u, {self});
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x000001B0u, 4u});
-}
-
 // Two functions (a0 = the list's sentinel): every node before the sentinel has its object at +8 released (0x08A5B9EC) and
 // the node itself freed by 0x08A5BC54(node, 0xC, 4), until the walk returns to the sentinel. The successor is read before
 // the calls, as the asm does.
@@ -242,5 +222,4 @@ void func_08C67778(Runtime &rt, AllegrexContext &ctx) { call_through_pair(rt, ct
 } // namespace gt::game
 
 #define NEW524(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_524::name, gt::ReturnKind::kind)
-NEW524(0x08C15DB8u, func_08C15DB8, Word);
 NEW524(0x08C67778u, func_08C67778, DoubleWord);

@@ -186,32 +186,8 @@ void two_temporary_lookup(Runtime &rt, AllegrexContext &ctx, u32 frame_bytes, u3
     call_indirect_result(rt, ctx, target2, {at2, made, frame.at(0u)});
 }
 
-// 0x08BECB24 (frame 0x30): the same shape as two_temporary_lookup, which 0x08C10B60 still shares. The first virtual
-// call is made with a2 = the inner word and a3 = the target (the asm sets both before its `jalr`).
-void func_08BECB24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[8];
-    const u32 base_pointer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    // s3 takes this v0 in the delay slot of the next `jal`: it is 0x08AA2A30's result, not 0x089761DC's.
-    const u32 prepared = call(rt, ctx, 0x08AA2A30u, {argument});
-    call(rt, ctx, 0x089761DCu, {frame.at(0u), argument + 4u});
-    const u32 size1 = word(rt, self + 0x18u);
-    const u32 base = word(rt, base_pointer);
-    const u32 inner1 = word(rt, self + 0x14u);
-    const u32 at1 = base + sra(size1, 1);
-    const u32 target1 = (size1 & 1u) != 0u ? word(rt, word(rt, at1) + inner1) : inner1;
-    const u32 first = call(rt, ctx, target1, {at1, size1, inner1, target1});
-    const u32 size2 = word(rt, self + 0x20u);
-    const u32 inner2 = word(rt, self + 0x1Cu);
-    const u32 at2 = first + sra(size2, 1);
-    const u32 target2 = (size2 & 1u) != 0u ? word(rt, word(rt, at2) + inner2) : inner2;
-    call_indirect_result(rt, ctx, target2, {at2, prepared, frame.at(0u)});
-}
-
 } // namespace
 } // namespace new_batch_main_539_p8
 } // namespace gt::game
 
 #define NEW539(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_539_p8::name, gt::ReturnKind::kind)
-NEW539(0x08BECB24u, func_08BECB24, Word);

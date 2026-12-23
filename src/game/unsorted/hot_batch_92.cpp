@@ -1187,41 +1187,6 @@ inline void assign_counted_pointer(psprecomp::Runtime &rt, psprecomp::AllegrexCo
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08BD4118(this): this[0] = D_08CC5530; the counted object this[0x84] (when non-zero) is released (release_counted); this[0] = D_08CC5550; the counted object this[0x2C] is released the same way; the object a = this[0x24] (when non-zero) loses one reference at a + 8 and, when that was the last, its virtual slot 0xC runs;
-// this[0] = D_08CC3000 and the tail call func_08B64654(this).
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (first != 0u) release_counted(rt, ctx, first)`; `if (second != 0u) release_counted(rt, ctx, second)`; `if (third != 0u)`; `if (atomic_decrement(rt, ctx, third + 8u) == 1u)`
-void func_08BD4118(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[17] = self;
-        ctx.gpr[2] = 0x08CC5530u;
-        const std::uint32_t first = word(rt, self + 0x84u);
-        ctx.gpr[16] = first;
-        put(rt, self, 0x08CC5530u);  // the delay slot of the beqz
-        if (first != 0u) release_counted(rt, ctx, first);
-        const std::uint32_t second = word(rt, self + 0x2Cu);
-        ctx.gpr[16] = second;
-        ctx.gpr[2] = 0x08CC5550u;
-        put(rt, self, 0x08CC5550u);  // the delay slot of the beqz
-        if (second != 0u) release_counted(rt, ctx, second);
-        const std::uint32_t third = word(rt, self + 0x24u);
-        ctx.gpr[4] = third;
-        if (third != 0u) {
-            ctx.gpr[3] = third + 8u;
-            if (atomic_decrement(rt, ctx, third + 8u) == 1u) {
-                ctx.gpr[2] = 1u;
-                (void)call_set_v0(rt, ctx, slot_of(rt, third, 0xCu), {third});
-            }
-        }
-        ctx.gpr[2] = 0x08CC3000u;
-        put(rt, self, 0x08CC3000u);
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1359,6 +1324,5 @@ HOT92(0x088A26E0u, func_088A26E0, Word);
 // Not registered (calls 0 on all five routes of the fast gate although the batch-89 probe counted 1 hit: the original is only called from code the dispatcher does not see, so nothing is compared): HOT92(0x088FEB9Cu, func_088FEB9C, Word);
 // Not registered (its 2 compared cases, equal, changed no memory): HOT92(0x088F9F00u, func_088F9F00, Word);
 // Not registered (its 1 compared case, equal, changed no memory): HOT92(0x088F024Cu, func_088F024C, Word);
-HOT92(0x08BD4118u, func_08BD4118, Word);
 // Not registered (3 compared cases, all equal, none changed memory (its writes live in callees that did not write in those cases)): HOT92(0x0898BDB4u, func_0898BDB4, Word);
 HOT92(0x08C3029Cu, func_08C3029C, Word);

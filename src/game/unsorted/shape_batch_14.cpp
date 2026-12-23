@@ -280,62 +280,6 @@ void func_08B59728(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = last_bit;
 }
 
-// func_08B9EFE8 with other constants:
-void func_08BC3CE8(Runtime &rt, AllegrexContext &ctx) {
-    // Allocates a holder for the value at a2 and swaps it into *a1, destroying the old one.
-    const u32 slot = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u, slot, source});
-    put(rt, object, 0x08CC4D00u);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 third = word(rt, source + 8u);
-    put(rt, object + 4u, first);
-    put(rt, object + 8u, second);
-    put(rt, object + 0xCu, third);
-    rt.memory().store8(object + 0x10u, rt.memory().load8(source + 0xCu));
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    ctx.gpr[2] = vtable;
-    const u32 destroy = word(rt, vtable + 4u);
-    ctx.gpr[25] = destroy;
-    gt::tail_call(ctx, destroy, {old, third});
-}
-
-void func_08BC3F18(Runtime &rt, AllegrexContext &ctx) {
-    // Allocates a holder for the four words at a2 and swaps it into *a1, destroying the old one.
-    const u32 slot = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x14u, slot, source});
-    put(rt, object, 0x08CC4458u);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 fourth = word(rt, source + 0xCu);
-    const u32 third = word(rt, source + 8u);
-    put(rt, object + 8u, second);
-    put(rt, object + 4u, first);
-    put(rt, object + 0xCu, third);
-    put(rt, object + 0x10u, fourth);
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    ctx.gpr[2] = vtable;
-    const u32 destroy = word(rt, vtable + 4u);
-    ctx.gpr[25] = destroy;
-    gt::tail_call(ctx, destroy, {old, third, fourth});
-}
-
 void func_0889AA94(Runtime &rt, AllegrexContext &ctx) {
     // Adds the duration (f12 seconds, in milliseconds) to the clock and tells the attached listeners.
     const u32 self = ctx.gpr[4];
@@ -605,36 +549,6 @@ void func_08BB8F14(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08B28DC4u, {self + 4u});
     }
     gt::tail_call(ctx, 0x08AF20E8u, {self});
-}
-
-void func_08BC3D94(Runtime &rt, AllegrexContext &ctx) {
-    // Allocates a holder for the five words at a2 and swaps it into *a1, destroying the old one.
-    const u32 slot = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x18u, slot, source});
-    put(rt, object, 0x08CC4970u);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 fifth = word(rt, source + 0x10u);
-    const u32 third = word(rt, source + 8u);
-    const u32 fourth = word(rt, source + 0xCu);
-    put(rt, object + 8u, second);
-    put(rt, object + 4u, first);
-    put(rt, object + 0xCu, third);
-    put(rt, object + 0x10u, fourth);
-    put(rt, object + 0x14u, fifth);
-    const u32 old = word(rt, slot);
-    put(rt, slot, object);
-    if (old == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    const u32 vtable = word(rt, old);
-    ctx.gpr[2] = vtable;
-    const u32 destroy = word(rt, vtable + 4u);
-    ctx.gpr[25] = destroy;
-    gt::tail_call(ctx, destroy, {old, third, fourth, fifth});
 }
 
 void func_08C214B4(Runtime &rt, AllegrexContext &ctx) {
@@ -1185,8 +1099,6 @@ SHAPE14(0x08A53134u, func_08A53134, Word);
 SHAPE14(0x08A802E0u, func_08A802E0, Word);
 SHAPE14(0x08AFA7E8u, func_08AFA7E8, Word);
 SHAPE14(0x08B59728u, func_08B59728, Word);
-SHAPE14(0x08BC3CE8u, func_08BC3CE8, Word);
-SHAPE14(0x08BC3F18u, func_08BC3F18, Word);
 SHAPE14(0x0889AA94u, func_0889AA94, Word);
 SHAPE14(0x08989314u, func_08989314, Word);
 SHAPE14(0x089D6730u, func_089D6730, Float);
@@ -1198,7 +1110,6 @@ SHAPE14(0x088BBBACu, func_088BBBAC, Float);
 SHAPE14(0x08AC4C24u, func_08AC4C24, DoubleWord);
 SHAPE14(0x08B595C8u, func_08B595C8, Word);
 SHAPE14(0x08BB8F14u, func_08BB8F14, Word);
-SHAPE14(0x08BC3D94u, func_08BC3D94, Word);
 SHAPE14(0x08C214B4u, func_08C214B4, Word);
 SHAPE14(0x08804578u, func_08804578, Word);
 SHAPE14(0x08880760u, func_08880760, Word);

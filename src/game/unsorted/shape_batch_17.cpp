@@ -744,39 +744,6 @@ void func_08BC22FC(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B64654u, {self});
 }
 
-// Reads a float and passes it through two member-function pointers into a string for a1.
-void func_08BF28C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    const u32 source = ctx.gpr[8];
-    gt::GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0u);
-    const GuestResult read = call_guest(rt, ctx, 0x08AA2898u, {source}, {});
-    ctx.gpr[2] = read.v0;
-    ctx.gpr[3] = read.v1;
-    const float amount = read.f0;
-    const u32 delta = word(rt, self + 0x18u);
-    const u32 base = word(rt, holder);
-    const u32 pointer = word(rt, self + 0x14u);
-    const u32 object = base + static_cast<u32>(static_cast<s32>(delta) >> 1);
-    u32 method = pointer;
-    if ((delta & 1u) != 0u) method = word(rt, word(rt, object) + pointer);
-    const u32 first = call_indirect(rt, ctx, method, {object, delta, pointer, method});
-    const u32 second_delta = word(rt, self + 0x20u);
-    const u32 second = first + static_cast<u32>(static_cast<s32>(second_delta) >> 1);
-    u32 target;
-    if ((second_delta & 1u) != 0u)
-        target = word(rt, word(rt, second) + word(rt, self + 0x1Cu));
-    else
-        target = word(rt, self + 0x1Cu);
-    ctx.fpr[12] = amount;
-    const u32 value = call_indirect(rt, ctx, target, {second, first}, {amount}).v0;
-    call(rt, ctx, 0x08B8C564u, {sp, value});
-    if (out != sp) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp)});
-    call(rt, ctx, 0x08A5B9ECu, {sp});
-}
-
 // Clears slot `index` of a 56-byte-entry table and counts the live entries down.
 void func_0887B1F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -920,7 +887,6 @@ SHAPE17(0x089976ACu, func_089976AC, Word);
 SHAPE17(0x08BBB540u, func_08BBB540, Word);
 SHAPE17(0x08BC2214u, func_08BC2214, Word);
 SHAPE17(0x08BC22FCu, func_08BC22FC, Word);
-SHAPE17(0x08BF28C0u, func_08BF28C0, Word);
 SHAPE17(0x0887B1F4u, func_0887B1F4, Word);
 SHAPE17(0x089C4CD0u, func_089C4CD0, Word);
 SHAPE17(0x08A20424u, func_08A20424, Word);

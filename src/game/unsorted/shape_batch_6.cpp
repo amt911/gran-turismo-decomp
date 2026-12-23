@@ -1119,20 +1119,6 @@ void func_08B9B594(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = first;
 }
 
-// Virtual call through slot 0x38 with the arguments reshuffled.
-void func_08BE8C18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 count = ctx.gpr[6] - 1u;
-    const u32 data = ctx.gpr[7];
-    const u32 target = word(rt, table + 0x38u);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = count;
-    ctx.gpr[6] = data;
-    ctx.gpr[7] = count;
-    ctx.gpr[8] = data + 0x4u;
-    gt::tail_call(ctx, target, {});
-}
-
 // Stores a2 into slot `index` (below 4) of the word array at +0xC.
 void func_08C3C584(Runtime &rt, AllegrexContext &ctx) {
     const u32 index = ctx.gpr[5];
@@ -2075,7 +2061,6 @@ SHAPE6(0x08C30CC8u, func_08C30CC8, Word);
 SHAPE6(0x08C30CF8u, func_08C30CF8, Word);
 SHAPE6(0x08C30D28u, func_08C30D28, Word);
 SHAPE6(0x08B9B594u, func_08B9B594, Word);
-SHAPE6(0x08BE8C18u, func_08BE8C18, Word);
 SHAPE6(0x08C3C584u, func_08C3C584, Word);
 SHAPE6(0x08C4F94Cu, func_08C4F94C, Word);
 SHAPE6(0x08876B8Cu, func_08876B8C, Word);

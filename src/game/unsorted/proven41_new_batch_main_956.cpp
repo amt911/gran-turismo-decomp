@@ -210,42 +210,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 
 // 0x08BFE018: the same body as 0x08BF4728, but the second target's integer result is handed to 0x08B8C564 with the temporary.
 
-// 0x08C0CA90 (a0 = container, a1 = record buffer): copies (end - (a1+0x40)) / 0x40 records of 0x40 bytes from a1+0x40 down
-// to a1 (a word at +4 and +8, five floats, two objects via 0x089FB570), then shrinks the container's end by one record and
-// destroys that record through its vtable's first virtual. v0 = a1, the buffer.
-void func_08C0CA90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[21] = source;
-    ctx.gpr[20] = container;
-    const u32 end = word(rt, container + 4u);
-    const s32 count = static_cast<s32>(end - (source + 0x40u)) >> 6;
-    ctx.gpr[19] = static_cast<u32>(count);
-    if (source + 0x40u != end && count > 0) {
-        u32 from = source + 0x40u;
-        u32 to = source;
-        for (s32 i = 0; i < count; ++i) {
-            put(rt, to + 8u, word(rt, from + 8u));
-            put_float(rt, to + 0xCu, float_at(rt, from + 0xCu));
-            put_float(rt, to + 0x10u, float_at(rt, from + 0x10u));
-            put_float(rt, to + 0x14u, float_at(rt, from + 0x14u));
-            put_float(rt, to + 0x18u, float_at(rt, from + 0x18u));
-            put_float(rt, to + 0x1Cu, float_at(rt, from + 0x1Cu));
-            put(rt, to + 4u, word(rt, from + 4u));
-            call(rt, ctx, 0x089FB570u, {to + 0x20u, from + 0x20u});
-            call(rt, ctx, 0x089FB570u, {to + 0x30u, from + 0x30u});
-            from += 0x40u;
-            to += 0x40u;
-        }
-    }
-    const u32 last = word(rt, container + 4u) - 0x40u;
-    put(rt, container + 4u, last);
-    call_indirect_result(rt, ctx, word(rt, word(rt, last)), {last});
-    ctx.gpr[2] = source;
-}
-
 // 0x08C07510 (a0 = lookup object, a2 = pointer to the source object, t0 = three-word argument): converts the three words at
 // t0 (0x08AA2AFC), then tail-calls the second indexed target with them in a1-a3.
 
@@ -258,4 +222,3 @@ void func_08C0CA90(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p41::name, gt::ReturnKind::kind)
 
-NEW956(0x08C0CA90u, func_08C0CA90, Word);

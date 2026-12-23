@@ -545,31 +545,6 @@ void func_08C25B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08C35280(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { append_with_member(rt, ctx, 0x08AAE214u); }
 // Calls a bound member with the query's truth value (see bound_member_with_query).
 void func_08C0AAE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bound_member_with_query(rt, ctx, 0x089EE140u, 0x08A85940u, 0x08CA7EC0u, 0x08A855E8u, QueryUse::kNonZero); }
-void func_08C194B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    const u32 holder = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 outer = frame.at(4u);
-    ctx.gpr[4] = outer;
-    const u32 pointer = word(rt, holder);
-    const u32 adjustment = word(rt, holder + 4u);
-    if (static_cast<s32>(count) <= 0) return;
-    call_set(rt, ctx, 0x08A23C8Cu, {outer, ctx.gpr[5]});
-    const u32 self = word(rt, outer) + sra(adjustment, 1);
-    u32 member = pointer;
-    if ((adjustment & 1u) != 0u) member = word(rt, word(rt, self) + pointer);
-    call_set(rt, ctx, 0x08A87CD8u, {frame.at(0u), argument});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[4] = 0x08CAACD0u;
-    if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-    call_set(rt, ctx, 0x08A87824u, {object});
-    ctx.fpr[12] = ctx.fpr[0];
-    ctx.gpr[4] = self;
-    call_here(rt, ctx, member);
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {outer});
-}
 // 0x08C194B8: for a count a2 > 0, builds an object through 0x08A23C8C in the slot at sp + 4 and resolves the bound member
 // {pointer or vtable offset *t0, adjustment *(t0 + 4)} against it; a second object is made through 0x08A87CD8 (slot at sp, a3 as
 // argument) and asked through 0x08A87824 for a float (passed in f12); the member is called with (self, that float); both slots are
@@ -1027,7 +1002,6 @@ HOT217(0x08C1D2DCu, func_08C1D2DC, Word);
 // HOT217(0x08C25B2Cu, func_08C25B2C, Word);  // no comparable synthetic case yet
 HOT217(0x08C35280u, func_08C35280, Word);
 HOT217(0x08C0AAE0u, func_08C0AAE0, Word);
-HOT217(0x08C194B8u, func_08C194B8, Word);
 HOT217(0x08C196F4u, func_08C196F4, Word);
 HOT217(0x08C1AE00u, func_08C1AE00, Word);
 HOT217(0x08C3A340u, func_08C3A340, Word);

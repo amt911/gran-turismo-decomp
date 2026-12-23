@@ -240,44 +240,6 @@ void func_0890F90C(Runtime &rt, AllegrexContext &ctx) {
 // 0x08BFAD84 (a0 = object, a1 = value): builds three temporaries (sp+8 and sp+0xC with 0x08272AA0, sp+4 from the value at sp with 0x08272AAC),
 // asks the object at +0x1C (virtual +0xCC with sp+0xC, 1, sp+8) and returns the virtual +0x30 of the object the call left at sp+0xC.
 
-// 0x08C219C4 (a0 = vector {begin, end, capacity end}, a1 = count): reserve: more than 0x3FFFFFFF elements calls 0x08356DDC(0x08CB02C0) (a0 is then that
-// string, as in the original); when the capacity (+8 - +0) in words is below the count, allocates count words (0x08257C20(count * 4, 4)), moves the
-// elements (0x083816F4), destroys the old range (0x083816B0), frees the old block (0x08257C54) and stores {new, new + size, new + count * 4}.
-void func_08C219C4(Runtime &rt, AllegrexContext &ctx) {
-    u32 vector = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 owner = vector;
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = owner;
-    if (0x3FFFFFFFu < count) {
-        call(rt, ctx, 0x08B5ADDCu, {0x08CB02C0u});
-        vector = 0x08CB02C0u;
-    }
-    const u32 begin = word(rt, vector);
-    const u32 capacity = static_cast<u32>(static_cast<s32>(word(rt, vector + 8u) - begin) >> 2);
-    ctx.gpr[18] = begin;
-    if (!(capacity < count)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 end = word(rt, vector + 4u);
-    const u32 bytes = count << 2;
-    const u32 size_words = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-    const u32 fresh = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    ctx.gpr[19] = fresh;
-    call(rt, ctx, 0x08B856F4u, {begin, end, fresh, frame.at(0x0u)});
-    call(rt, ctx, 0x08B856B0u, {word(rt, owner), word(rt, owner + 4u), frame.at(0x1u)});
-    const u32 old = word(rt, owner);
-    const u32 old_words = static_cast<u32>(static_cast<s32>(word(rt, owner + 8u) - old) >> 2);
-    ctx.gpr[2] = old_words;
-    if (old != 0u) call(rt, ctx, 0x08A5BC54u, {old, old_words << 2, 4u});
-    put(rt, owner + 8u, fresh + bytes);
-    put(rt, owner + 4u, fresh + (size_words << 2));
-    put(rt, owner, fresh);
-    ctx.gpr[2] = fresh + (size_words << 2);
-}
-
 // 0x0885D110 (a0 = pointer to a holder {array of 0x188-byte entries, count at +4}, the object at +4 of a0): for every entry whose byte +0x16 is set and
 // whose word +0x1C is not -1: 0x0805AC80(*(a0 + 4), word, 0x0805954C(entry)), then for i = 0, 1: 0x0805956C(entry, i) and, when it answers non-zero,
 // 0x0805AD58(*(a0 + 4), word, i, answer).
@@ -285,57 +247,6 @@ void func_08C219C4(Runtime &rt, AllegrexContext &ctx) {
 // 0x08BCFEF8 (a0 = this, a1 = value): takes a reference on the counted object at +0x2C (atomic +1 of its word +4), stores a1 at +0x18, clears byte +0xE
 // and word +0x1C, calls the pointer-to-member (+0x30 / +0x34, bit 0 = virtual) on the object at +0x28, clears +0x18, and puts the reference back
 // (atomic -1 of +4 -> virtual +8, atomic -1 of +8 -> virtual +0xC). Returns the word +0x1C the call left (v0).
-
-// 0x08BDD458 (a0 = this): destructor of a class with arrays of 0x2C-byte members: stores the vtable 0x08CC5FC0, destroys three members through their virtual
-// (the first array ends at +0x2E8, the second at +0x264), stores 0x08CC6130 at +0x10 and eight more offsets, and tail-calls 0x08121F98(this).
-void func_08BDD458(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        const u32 end_b = self + 0x264u;
-        ctx.gpr[16] = self;
-        ctx.gpr[20] = end_b;
-        put(rt, self, 0x08CC5FC0u);
-        if (end_b != 0u) {
-            u32 cursor = self + 0x2E8u;
-            if (end_b != cursor) {
-                u32 slot = self + 0x2BCu;
-                for (u32 left = 3u; left != 0u; --left) {
-                    const u32 table = word(rt, slot);
-                    cursor -= 0x2Cu;
-                    slot -= 0x2Cu;
-                    vcall(rt, ctx, word(rt, table), {cursor});
-                }
-            }
-        }
-        u32 first_end = self + 0x1E0u;
-        ctx.gpr[2] = first_end;
-        if (first_end != 0u && first_end != end_b) {
-            u32 cursor = end_b;
-            u32 slot = self + 0x238u;
-            for (u32 left = 3u; left != 0u; --left) {
-                const u32 table = word(rt, slot);
-                cursor -= 0x2Cu;
-                slot -= 0x2Cu;
-                vcall(rt, ctx, word(rt, table), {cursor});
-            }
-        }
-        const u32 vtable = 0x08CC6130u;
-        ctx.gpr[2] = vtable;
-        put(rt, self + 0x10u, vtable);
-        put(rt, self + 0x1A0u, vtable);
-        put(rt, self + 0x174u, vtable);
-        put(rt, self + 0x144u, vtable);
-        put(rt, self + 0x118u, vtable);
-        put(rt, self + 0xECu, vtable);
-        put(rt, self + 0xC0u, vtable);
-        put(rt, self + 0x94u, vtable);
-        put(rt, self + 0x68u, vtable);
-        put(rt, self + 0x3Cu, vtable);
-    }
-    tail_call(ctx, 0x08925F98u, {self});
-}
 
 // 0x08C48EC4 (a0 = list object, a1 = range {w0, w1, w2, w3}, a2 = range/holder): copies a1's four words to sp[0..0xC]; when word +0xC of a2 is zero,
 // 0x08444CDC(a0, sp, a2, a3) answers; else when a2's word +8 equals w2 it returns; otherwise 0x08442DAC runs for the node at +0xC of a0 (when set, with
@@ -526,8 +437,6 @@ NEW58(0x089ECD64u, func_089ECD64, Word);
 NEW58(0x08B33E50u, func_08B33E50, Word);
 NEW58(0x08C2A444u, func_08C2A444, Word);
 NEW58(0x0890F90Cu, func_0890F90C, Word);
-NEW58(0x08C219C4u, func_08C219C4, Word);
-NEW58(0x08BDD458u, func_08BDD458, Word);
 NEW58(0x08ACF390u, func_08ACF390, Word);
 NEW58(0x0897AAB4u, func_0897AAB4, Word);
 NEW58(0x089AEF20u, func_089AEF20, Word);

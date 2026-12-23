@@ -113,30 +113,6 @@ void func_0889FC10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = updated;
 }
 
-// func_08C20060(-, key): the object o = *func_08A6158C(key) and the argument b = func_08A61594(key); an o of 0 first runs func_08A5BB7C(D_08CB0284); the tail call is o's vtable slot 0xC4 with (o, b).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object is never null (that path calls func_08A5BB7C and then reads through address 0).
-void func_08C20060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t key = ctx.gpr[5];
-    std::uint32_t object, argument, function;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = key;
-        const std::uint32_t holder = call_keep(rt, ctx, 0x08A6158Cu, {key});
-        ctx.gpr[4] = key;
-        argument = call_keep(rt, ctx, 0x08A61594u, {key});
-        object = word(rt, holder);
-        ctx.gpr[4] = 0x08CB0284u;
-        if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB0284u});
-        const std::uint32_t vtable = word(rt, object);
-        function = word(rt, vtable + 0xC4u);
-        ctx.gpr[2] = vtable;
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = argument;
-        ctx.gpr[25] = function;
-    }
-    tail_call(ctx, function, {object, argument});
-}
-
 // func_08B644BC(size): the C++ allocator: n = size or 1; func_08B35DA0(n) answers the block; while it answers 0 the new-handler word at 0x08D721B4 is called when set (otherwise v0 = 0) and the allocation retried.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): size is never 0 (n = 1 is not taken) and the allocation never fails: the new-handler loop (handler call, retry, v0 = 0 without a handler) is read from the asm only.
 void func_08B644BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -389,7 +365,6 @@ HOT84(0x08966BF0u, func_08966BF0, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E268u, func_08B6E268, DoubleWord);
 HOT84(0x0889FBA0u, func_0889FBA0, Word);
 HOT84(0x0889FC10u, func_0889FC10, Word);
-HOT84(0x08C20060u, func_08C20060, Word);
 HOT84(0x08B644BCu, func_08B644BC, Word);
 // Not registered (compared only on its op 0 early exit): HOT84(0x08A1F520u, func_08A1F520, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);

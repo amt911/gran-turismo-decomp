@@ -200,35 +200,6 @@ void func_08AF0E9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = low + sra((high - low) * fraction, 3);
 }
-// Appends a 40-byte record to the vector at a0 (begin +0, end +4, capacity +8). When a1 is the end and there is room, it
-// builds the record from a2 (vtable 0x08CCE6E0, then a2's words; an end of 0 gets no record) and moves the end on by
-// 0x28; otherwise it grows the vector through 0x08BF5120. Answers the address of element (a1 - begin) / 40.
-void func_08BF5450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 vector = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    const u32 index = sra(position - word(rt, vector), 3) * 0xCCCCCCCDu;
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[16] = vector;
-    ctx.gpr[17] = index;
-    const u32 end = word(rt, vector + 4u);
-    if (end != word(rt, vector + 8u) && end == position) {
-        if (end != 0u) {
-            put(rt, end + 4u, word(rt, source + 4u));
-            put(rt, end + 8u, word(rt, source + 8u));
-            for (u32 offset = 0xCu; offset <= 0x1Cu; offset += 4u) put(rt, end + offset, word(rt, source + offset));
-            put(rt, end, 0x08CCE6E0u);
-            put(rt, end + 0x24u, word(rt, source + 0x24u));
-            put(rt, end + 0x20u, word(rt, source + 0x20u));
-        }
-        put(rt, vector + 4u, end + 0x28u);
-    } else {
-        call_here(rt, ctx, 0x08BF5120u);
-    }
-    ctx.gpr[2] = word(rt, vector) + index * 40u;
-    ctx.gpr[3] = index << 5;
-}
 // Runs 0x08B65660 on the block at +0xB0 of the object, then writes the table at 0x08CDC420's entries into the object and
 // the block (vtable words, and the sub-record words at the offsets the table gives), clears the block's +0x70..+0x84 fields,
 // runs 0x08C771D4 on the +0xC record and answers 0x08C54A7C on the block with the record.
@@ -330,6 +301,5 @@ HOT237(0x0882A954u, func_0882A954, Word);
 // HOT237(0x089FB48Cu, func_089FB48C, Word);  // no comparable synthetic case yet
 // HOT237(0x08A083F0u, func_08A083F0, Word);  // no comparable synthetic case yet
 HOT237(0x08AF0E9Cu, func_08AF0E9C, Word);
-HOT237(0x08BF5450u, func_08BF5450, Word);
 HOT237(0x08C7A14Cu, func_08C7A14C, Word);
 HOT237(0x08C56804u, func_08C56804, Word);

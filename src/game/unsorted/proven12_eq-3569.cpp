@@ -152,37 +152,6 @@ void func_08BBF46C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = from;
 }
 
-// Calls the member function pointer at t0 on the object func_08A23C8C answers (it fills a string) and assigns the
-// string to `destination`.
-void func_08C19A58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 member = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = frame.at(4u);
-    const u32 built = frame.at(8u);
-    const u32 copy = frame.at(0x0Cu);
-
-    const u32 adjust = word(rt, member + 4u);
-    const u32 function = word(rt, member);
-    call(rt, ctx, 0x08A23C8Cu, {holder});
-    const u32 object = word(rt, holder) + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    ctx.gpr[3] = word(rt, holder);
-    u32 target = function;
-    if ((adjust & 1u) != 0u) {
-        const u32 entry = word(rt, object) + function;
-        ctx.gpr[2] = entry;
-        target = word(rt, entry);
-    }
-    ctx.gpr[8] = target;
-    call(rt, ctx, target, {built, object});
-    call(rt, ctx, 0x08A6D2D4u, {copy, built});
-    ctx.gpr[4] = destination;
-    if (destination != copy) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, copy)});
-    call(rt, ctx, 0x08A5B9ECu, {copy});
-    release_string(rt, ctx, built, frame.at(0u));
-    call(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
 } // namespace
 } // namespace new_batch_main_3569_p12
 } // namespace gt::game
@@ -191,4 +160,3 @@ void func_08C19A58(Runtime &rt, AllegrexContext &ctx) {
 NEWM(0x08A7FBE8u, func_08A7FBE8);
 NEWM(0x08AC79B0u, func_08AC79B0);
 NEWM(0x08BBF46Cu, func_08BBF46C);
-NEWM(0x08C19A58u, func_08C19A58);

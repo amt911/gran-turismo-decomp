@@ -306,31 +306,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // 0x08B3E7FC(sp + 8, entry)), 0x08B42A90(this, 0x4E25, sp, 0x58, 0, 1, 0, 0) sends it and 0x08B41F70(this, the entry's
 // halfword) follows, then 0x08B402AC(this) and 0x08B43A38(this). v0 = 1 or 0.
 
-// 0x08BDD028 (a0 = this): the vtable word 0x08CC5EE0 at +0 and three runs of three objects of 0x2C bytes destroyed through
-// their first virtual: at this + 0x1A0, this + 0x11C and this + 0x98 (each run down to this + 0x148, +0xC4 and +0x40).
-// Ends with 0x08925F98(this).
-void func_08BDD028(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[21] = self + 0x148u;  // s5 (the end of the first two runs)
-    ctx.gpr[18] = self;           // s2
-    put(rt, self, 0x08CC5EE0u);
-    for (u32 index = 0u; index < 3u; ++index) {
-        const u32 entry = self + 0x1A0u - index * 0x2Cu;
-        (void)call_indirect(rt, ctx, word(rt, word(rt, entry)), {entry});
-    }
-    for (u32 index = 0u; index < 3u; ++index) {
-        const u32 entry = self + 0x11Cu - index * 0x2Cu;
-        (void)call_indirect(rt, ctx, word(rt, word(rt, entry)), {entry});
-    }
-    for (u32 index = 0u; index < 3u; ++index) {
-        const u32 entry = self + 0x98u - index * 0x2Cu;
-        (void)call_indirect(rt, ctx, word(rt, word(rt, entry)), {entry});
-    }
-    tail_call(ctx, 0x08925F98u, {self});
-}
-
 // 0x08830350 (a0 = the output object): 0x0885EC1C(0x088294D0(...)) answers a count; 0x088D6294(object + 4, index) fills an
 // array at sp + 8 with that many strings, each assigned to the same element of the array at word(sp + 8) + 0x14. The
 // array is assigned to a0.
@@ -374,38 +349,6 @@ void func_08BDD028(Runtime &rt, AllegrexContext &ctx) {
 // +0x980) whose first two words are not both zero are collected as three words each. 0x08B308FC(this, sp, the distance of
 // the collected part, 4, 1, 1) takes them, sp = fp restoring the frame.
 
-// 0x08BF6B98 (a0 = this, a1 = the output string, a2 = pointer to the object): the object (word(a2)) goes to the member
-// described by the pair at this + 0x14 / +0x18 (bit 0 of the second word = a virtual whose vtable is at
-// word(object + (pair >> 1)); +0x14 is the adjust, called with (object, adjust)), whose answer feeds the pair at
-// this + 0x1C / +0x20 the same way, called with (answer + (pair >> 1), pair). That answer becomes a string
-// (0x08B88F44(sp + 4, answer), then 0x08BE9EEC(sp + 8, sp + 4)) assigned to a1, and sp + 4 is released as a shared block.
-void func_08BF6B98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = output;  // s2
-    ctx.gpr[16] = self;    // s0
-    const u32 object = word(rt, holder);
-    const u32 adjust = word(rt, self + 0x14u);
-    const u32 member = word(rt, self + 0x18u);
-    const u32 target = object + static_cast<u32>(static_cast<std::int32_t>(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
-    const u32 answer = call_set(rt, ctx, function, {target, adjust});
-    const u32 second_member = word(rt, self + 0x20u);
-    const u32 second_target = answer + static_cast<u32>(static_cast<std::int32_t>(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u
-                                    ? word(rt, word(rt, second_target) + word(rt, self + 0x1Cu))
-                                    : word(rt, self + 0x1Cu);
-    ctx.gpr[16] = frame.at(4u);  // s0 = sp + 4
-    const u32 result = call_set(rt, ctx, second_function, {second_target, second_member});
-    call_set(rt, ctx, 0x08B88F44u, {frame.at(4u), result});
-    call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
-    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
-}
 // func_08BF6B98 with other constants:
 void func_08BEB7BC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -461,35 +404,6 @@ void func_08C06104(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
     release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
 }
-// func_08BF6B98 with other constants:
-void func_08C07B50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = output;  // s2
-    ctx.gpr[16] = self;    // s0
-    const u32 object = word(rt, holder);
-    const u32 adjust = word(rt, self + 0x14u);
-    const u32 member = word(rt, self + 0x18u);
-    const u32 target = object + static_cast<u32>(static_cast<std::int32_t>(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(rt, word(rt, target) + adjust) : adjust;
-    const u32 answer = call_set(rt, ctx, function, {target, adjust});
-    const u32 second_member = word(rt, self + 0x20u);
-    const u32 second_target = answer + static_cast<u32>(static_cast<std::int32_t>(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u
-                                    ? word(rt, word(rt, second_target) + word(rt, self + 0x1Cu))
-                                    : word(rt, self + 0x1Cu);
-    ctx.gpr[16] = frame.at(4u);  // s0 = sp + 4
-    const u32 result = call_set(rt, ctx, second_function, {second_target, second_member});
-    call_set(rt, ctx, 0x08B88F44u, {frame.at(4u), result});
-    call_set(rt, ctx, 0x08BE9EECu, {frame.at(8u), frame.at(4u)});
-    if (output != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    release_shared_last(rt, ctx, frame.at(4u), frame.at(0u));
-}
-
 // 0x08BFF7B8: the same as 0x08BF6B98, byte for byte.
 void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -525,9 +439,6 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW18(address, name, kind) GT_DECOMP(address, gt::game::new_batch_18::name, gt::ReturnKind::kind)
 
-NEW18(0x08BDD028u, func_08BDD028, Word);
-NEW18(0x08BF6B98u, func_08BF6B98, Word);
 NEW18(0x08BEB7BCu, func_08BEB7BC, Word);
 NEW18(0x08C06104u, func_08C06104, Word);
-NEW18(0x08C07B50u, func_08C07B50, Word);
 NEW18(0x08BFF7B8u, func_08BFF7B8, Word);

@@ -566,7 +566,6 @@ void func_08BEF150(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_08BF8BD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = G[4]; if (G[5] == 0u) return; for (;;) { divide(ctx, G[2], G[5]); G[3] = ctx.hi; G[2] = G[5]; if (G[3] == 0u) return; G[5] = G[3]; } }
 void func_08BF8D94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = 0u; if (G[5] == 0u) return; do { const bool skip = G[4] == 0u; G[3] += 1u; if (!skip) { G[2] = word(rt, G[6]); put(rt, G[4], G[2]); } G[4] += 4u; } while (G[5] != G[3]); }
 void func_08BF9218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = 0u; if (G[5] == 0u) return; do { const bool skip = G[4] == 0u; G[3] += 1u; if (!skip) { G[2] = word(rt, G[6]); put(rt, G[4], G[2]); } G[4] += 4u; } while (G[5] != G[3]); }
-void func_08C1A114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x14u); G[5] &= 0xFFu; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0xCu); jump(ctx, G[25]); }
 void func_08C3CF6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[4]; G[6] = word(rt, G[6]); if (G[5] == 0u) return; G[3] = 0u; do { G[3] += 1u; put(rt, G[2], G[6]); G[2] += 4u; } while (G[3] != G[5]); }
 void func_08C3D074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = word(rt, G[6]); G[2] = G[4]; if (G[5] == 0u) return; G[3] = 0u; do { G[3] += 1u; put(rt, G[2], G[6]); G[2] += 4u; } while (G[5] != G[3]); }
 // 0x08C3FB94: same as 0x08BD2A58 — copies three floats from the object word(source) reads into dest, re-reading
@@ -711,7 +710,6 @@ HOT174(0x08BEF150u, func_08BEF150, Word);
 HOT174(0x08BF8BD4u, func_08BF8BD4, Word);
 HOT174(0x08BF8D94u, func_08BF8D94, Word);
 HOT174(0x08BF9218u, func_08BF9218, Word);
-HOT174(0x08C1A114u, func_08C1A114, Word);
 HOT174(0x08C3CF6Cu, func_08C3CF6C, Word);
 HOT174(0x08C3D074u, func_08C3D074, Word);
 HOT174(0x08C3FB94u, func_08C3FB94, Word);

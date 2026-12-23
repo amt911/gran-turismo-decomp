@@ -122,53 +122,6 @@ void func_08B33790(Runtime &rt, AllegrexContext &ctx) {
 // record's first word and the lookup. The five words are then copied into the destination. v0 = the destination,
 // v1 = the record's first word.
 
-// 0x08BDD558 (a0 = this): vtable word 0x08CC5FC0 stored; the three objects at +0x2BC, +0x290, +0x264 and the three
-// at +0x238, +0x20C, +0x1E0 are released through their vtable's first entry; the vtable word 0x08CC6130 is stored at
-// ten offsets, 0x08925F98(this) runs and 0x08B64654(this) is the tail.
-void func_08BDD558(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[20] = self + 0x264u;
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CC5FC0u);
-        ctx.gpr[2] = 0x08CC5FC0u;
-        ctx.gpr[17] = self + 0x2E8u;
-        if (self + 0x264u != 0u && self + 0x264u != self + 0x2E8u) {
-            u32 object = self + 0x2BCu;
-            for (unsigned index = 0u; index != 3u; ++index) {
-                const u32 vtable = word(rt, object);
-                ctx.gpr[2] = vtable;
-                call(rt, ctx, word(rt, vtable), {object});
-                object -= 0x2Cu;
-            }
-        }
-        if (self + 0x1E0u != 0u && self + 0x1E0u != self + 0x264u) {
-            u32 object = self + 0x238u;
-            for (unsigned index = 0u; index != 3u; ++index) {
-                const u32 vtable = word(rt, object);
-                ctx.gpr[2] = vtable;
-                call(rt, ctx, word(rt, vtable), {object});
-                object -= 0x2Cu;
-            }
-        }
-        const u32 vtable = 0x08CC6130u;
-        put(rt, self + 0x10u, vtable);
-        put(rt, self + 0x1A0u, vtable);
-        put(rt, self + 0x174u, vtable);
-        put(rt, self + 0x144u, vtable);
-        put(rt, self + 0x118u, vtable);
-        put(rt, self + 0xECu, vtable);
-        put(rt, self + 0xC0u, vtable);
-        put(rt, self + 0x94u, vtable);
-        put(rt, self + 0x68u, vtable);
-        put(rt, self + 0x3Cu, vtable);
-        call(rt, ctx, 0x08925F98u, {self});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
-
 // 0x08BE5CB8 (a0 = state, a1 = destination records, a2 = source records): (a0[1] - a2) / 0x40 records are copied
 // (word +4, +8, five floats +0xC..+0x1C, then the two 16-byte blocks at +0x20 / +0x30 through 0x089FB570);
 // 0x08BE5988 then finishes with a0[1] and sp, a0[1] drops by (a2 - a1) & ~0x3F and v0 = the destination.
@@ -226,7 +179,6 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
 NEW962(0x08B33790u, func_08B33790, Word);
-NEW962(0x08BDD558u, func_08BDD558, Word);
 NEW962(0x08C0C0E4u, func_08C0C0E4, Word);
 NEW962(0x08C27344u, func_08C27344, Word);
 NEW962(0x08C27B50u, func_08C27B50, Word);
