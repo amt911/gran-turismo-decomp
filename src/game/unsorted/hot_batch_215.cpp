@@ -425,43 +425,6 @@ void func_089E13FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { wr
 // (a1 = -1), and when the count drops to zero or below 0x08B8542C frees it (a0 = its representation, a1 = sp + 1 or sp + 0). Finally
 // 0x089E2430 runs on self.
 void func_089EF980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { G[2] = 0x08CBF080u; GuestFrame frame(ctx, 0x20u); G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CBF2BCu; put(rt, G[16] + 0x38u, G[2]); G[4] += 0x244u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x240u; call_here(rt, ctx, 0x08A5B9ECu); G[18] = 0x08D74FD0u; G[2] = word(rt, G[16] + 0x23Cu); G[5] = 0xFFFFFFFFu; G[17] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[17] != G[18]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(1u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[2] = word(rt, G[16] + 0x238u); G[5] = 0xFFFFFFFFu; G[17] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[17] != G[18]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[16]; call_here(rt, ctx, 0x089E2430u); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// 0x08A19728: a1 = out (a byte flag is written there), a2 = limit, a3 = third, t0 = fourth (0x08CA9D14 when 0). 0x08A19698 runs first
-// (a0 unchanged) and its result x is measured by 0x08B35F60; then 0x08B35F60 on a3 and on the fourth. When the sum of the three measures
-// is below the unsigned limit, the byte at out is cleared and 0x08B7B9AC copies x, a3 and the fourth into out. Returns 1 in that case, else 0.
-void func_08A19728(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[5];
-    const u32 limit = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    u32 fourth = ctx.gpr[8];
-    if (fourth == 0u) fourth = 0x08CA9D14u;
-    GuestFrame frame(ctx, 0x20u);
-    call_here(rt, ctx, 0x08A19698u);
-    const u32 x = ctx.gpr[2];
-    ctx.gpr[4] = x;
-    call_here(rt, ctx, 0x08B35F60u);
-    const u32 first_measure = ctx.gpr[2];
-    ctx.gpr[4] = third;
-    call_here(rt, ctx, 0x08B35F60u);
-    const u32 second_measure = ctx.gpr[2];
-    ctx.gpr[4] = fourth;
-    call_here(rt, ctx, 0x08B35F60u);
-    const u32 sum = first_measure + second_measure + ctx.gpr[2];
-    const bool below = sum < limit;
-    ctx.gpr[2] = 0u;
-    if (below) {
-        ctx.gpr[4] = out;
-        ctx.gpr[5] = x;
-        store8(out, 0u);
-        call_here(rt, ctx, 0x08B7B9ACu);
-        ctx.gpr[4] = out;
-        ctx.gpr[5] = third;
-        call_here(rt, ctx, 0x08B7B9ACu);
-        ctx.gpr[4] = out;
-        ctx.gpr[5] = fourth;
-        call_here(rt, ctx, 0x08B7B9ACu);
-        ctx.gpr[2] = 1u;
-    }
-}
 // 0x08A8DFC8: a0 = self. The count at self + 0x48 drops by one entry; the object at word(self + 0x50) is released through 0x08C2BA70
 // (a1 = its word + 8) and 0x08B64654 when it is set; then self + 0x50 takes the last entry (0 when the list is empty). When the entry's
 // byte +0x20 was set and the list was not empty, 0x08A8BFE8 runs on self and 0x08A67DE4 on the object at self + 0x60's +8, and the
@@ -842,7 +805,6 @@ HOT215(0x08910D2Cu, func_08910D2C, Word);
 HOT215(0x089E1334u, func_089E1334, Word);
 HOT215(0x089E13FCu, func_089E13FC, Word);
 // HOT215(0x089EF980u, func_089EF980, Word);  // no comparable synthetic case yet
-HOT215(0x08A19728u, func_08A19728, Word);
 // HOT215(0x08A8DFC8u, func_08A8DFC8, Word);  // no comparable synthetic case yet
 HOT215(0x08A98B54u, func_08A98B54, Word);
 // HOT215(0x08AA2F1Cu, func_08AA2F1C, Word);  // no comparable synthetic case yet

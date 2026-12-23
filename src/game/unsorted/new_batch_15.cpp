@@ -350,20 +350,6 @@ void func_08C70078(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x089DA370: whether the entry a virtual answers has a nonzero word at +8 (or, reversed, is empty) --------------------------
 
 // --- 0x08A2B5DC: drains a subsystem into a temporary and clears the flag byte the accessor reports ------------------------------
-void func_08A2B5DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    ctx.gpr[16] = self;
-    const u32 first = call_set(rt, ctx, 0x08B0979Cu, {self});
-    const u32 second = call_set(rt, ctx, 0x08B09A04u, {first});
-    if (rt.memory().load8(second + 4u) != 0u) call_set(rt, ctx, 0x08B3027Cu, {second});
-    const u32 value = call_set(rt, ctx, 0x08B327ACu, {0x08D69170u, 0u});
-    call_set(rt, ctx, 0x08A97A6Cu, {frame.at(0u), value});
-    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- 0x08A4D508: creates the object kept at 0x08CF68E8 once, then finishes on it with a name -----------------------------------
 void func_08A4D508(Runtime &rt, AllegrexContext &ctx) {
     u32 object;
@@ -498,7 +484,6 @@ NEW15(0x08AC38ACu, func_08AC38AC, Word);
 NEW15(0x08B33688u, func_08B33688, Word);
 NEW15(0x08B34060u, func_08B34060, Word);
 NEW15(0x08C70078u, func_08C70078, Word);
-NEW15(0x08A2B5DCu, func_08A2B5DC, Word);
 NEW15(0x08A4D508u, func_08A4D508, Word);
 NEW15(0x08A6576Cu, func_08A6576C, Word);
 NEW15(0x08A656F8u, func_08A656F8, Word);

@@ -162,53 +162,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get, boo
 
 
 // --- the destructors ------------------------------------------------------------------------------------------
-// 0x089D05FC (a0 = this): stores the two vtables (0 and +0x38), releases the four handles at +0x188..+0x17C, then walks the
-// two 0xC-byte elements at +0x16C and +0x160 downwards from end (+0x178) to begin (+0x160) releasing each one's block,
-// releases +0x154, then the block at +0x150 (unless it is the empty sentinel 0x08D74FD0) and finally 0x08995714(this).
-void func_089D05FC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    const u32 begin = self + 0x160u;
-    ctx.gpr[18] = begin;
-    put(rt, self, 0x08CC9D60u);
-    put(rt, self + 0x38u, 0x08CC9FB8u);
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x188u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x184u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x180u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x17Cu});
-    if (begin != 0u) {
-        u32 cursor = self + 0x178u;
-        while (begin != cursor) {
-            cursor -= 0xCu;
-            const u32 first = word(rt, cursor);
-            const u32 last = word(rt, cursor + 4u);
-            ctx.gpr[5] = last;  // a1 = [s0+4] and a2 = s3 (sp+1) are what the original leaves for this call
-            ctx.gpr[6] = frame.at(1u);
-            call(rt, ctx, 0x08C02614u, {first, last, frame.at(1u)});
-            const u32 block = word(rt, cursor);
-            const u32 capacity = word(rt, cursor + 8u);
-            const u32 bytes = static_cast<u32>(static_cast<s32>(capacity - block) >> 2) << 2;
-            ctx.gpr[5] = bytes;  // the original's a1 after the sll (a1 = bytes), a2 = 4 set before the release call
-            ctx.gpr[6] = 4u;
-            if (block != 0u) call(rt, ctx, 0x08A5BC54u, {block, bytes, 4u});
-        }
-    }
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x154u});
-    const u32 stored = word(rt, self + 0x150u);
-    const u32 minus_twelve = stored - 0xCu;
-    ctx.gpr[16] = minus_twelve;
-    if (minus_twelve != 0x08D74FD0u) {
-        ctx.gpr[5] = 0xFFFFFFFFu;  // addiu a1, zero, -1 in the delay slot of the 0x08B60804 call
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {stored - 4u, 0xFFFFFFFFu})) <= 0) {
-            ctx.gpr[5] = frame.at(0u);  // addu a1, sp, zero in the delay slot of the 0x08B8542C call
-            call(rt, ctx, 0x08B8542Cu, {minus_twelve, frame.at(0u)});
-        }
-    }
-    call(rt, ctx, 0x08995714u, {self});
-}
-
 // 0x08A9DFEC (a0 = this): stores the vtable at 0, tells 0x08A9DCB0(1), releases +0x78, +0x74, +0x4C, then the allocator
 // blocks at +0x48 and +0x44 (each unless it is the empty sentinel 0x08D74FD0; 0x08B8542C takes the block with sp+1 or sp as
 // its second argument), the handles at +0x40, +0x3C, +0x38, +0x34, then +0x2C and +0x24, the pair at +0xC (+0x14 as the
@@ -223,4 +176,3 @@ void func_089D05FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p45::name, gt::ReturnKind::kind)
-NEW192(0x089D05FCu, func_089D05FC, Word);

@@ -778,35 +778,6 @@ void func_08A02A24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = updated;
     }
 }
-// With a0 == 1 and a1 == 0xFFFF: 0x08A92114(0x08CF64A8, 0x08CAAA50, 0x18, 0x08A21E3C, 0x08A2310C, 0x08A21E60), then
-// 0x08B2095C(0x08CF64CC, 0x08C8E518, 0xA), and 0x08B2095C(0x08CF64C4, 0x08C8E4D8, 8) is tail called. v0 = 1 for another a0,
-// 0xFFFF for another a1.
-void func_08A21EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[4];
-    const u32 kind = ctx.gpr[5];
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
-        if (mode != 1u) {
-            ctx.gpr[2] = 1u;
-        } else {
-            ctx.gpr[2] = 0xFFFFu;
-            if (kind == 0xFFFFu) {
-                ctx.gpr[4] = 0x08CF64A8u;
-                ctx.gpr[5] = 0x08CAAA50u;
-                ctx.gpr[6] = 0x18u;
-                ctx.gpr[7] = 0x08A21E3Cu;
-                ctx.gpr[8] = 0x08A2310Cu;
-                ctx.gpr[9] = 0x08A21E60u;
-                call_here(rt, ctx, 0x08A92114u);
-                call_args(rt, ctx, 0x08B2095Cu, {0x08CF64CCu, 0x08C8E518u, 0xAu});
-                target = 0x08B2095Cu;
-            }
-        }
-    }
-    if (target != 0u) tail_call(ctx, target, {0x08CF64C4u, 0x08C8E4D8u, 8u});
-}
 // When the vector at a0 (begin +0x14, end +0x18) is not empty: 0x08C2EF40 is called on (begin, end, a1) with a
 // log2-style count of the element span as a2, then 0x08C2E8F4 is tail called on (begin, end, a1).
 void func_08A997D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = word(rt, G[4] + 0x18u); G[16] = word(rt, G[4] + 0x14u); G[18] = G[5]; if (G[16] != G[17]) { G[2] = G[17] - G[16]; G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 2); G[2] = 1u; G[6] = 0u; if (G[3] != G[2]) { do { G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[6] += 1u; } while (G[3] != G[2]); G[6] <<= 1; } G[4] = G[16]; G[5] = G[17]; G[7] = G[18]; call_here(rt, ctx, 0x08C2EF40u); G[4] = G[16]; G[5] = G[17]; G[6] = G[18]; tail = true; } } G[16] = s0; G[17] = s1; G[18] = s2; if (tail) jump(ctx, 0x08C2E8F4u); }
@@ -1188,7 +1159,6 @@ HOT202(0x089DD4ECu, func_089DD4EC, Word);
 HOT202(0x089DEF28u, func_089DEF28, Word);
 HOT202(0x089DEFBCu, func_089DEFBC, Word);
 HOT202(0x08A02A24u, func_08A02A24, Word);
-HOT202(0x08A21EE4u, func_08A21EE4, Word);
 // HOT202(0x08A997D0u, func_08A997D0, Word);  // no comparable synthetic case yet
 // HOT202(0x08AAE994u, func_08AAE994, Word);  // no comparable synthetic case yet
 // HOT202(0x08ABFDD0u, func_08ABFDD0, Word);  // no comparable synthetic case yet

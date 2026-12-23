@@ -566,19 +566,6 @@ void func_089CC678(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = member;
     ctx.gpr[2] = 0x08CCF240u;
 }
-// Calls 0x0896A35C with a1 = a2 = 0, a3/t0 = sp + 0 (a3 when word(self + 0x120) is non-zero, else t0); returns the float at sp + 0 as f0.
-void func_089CD978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 slot = frame.at(0u);
-    const u32 field = word(rt, ctx.gpr[4] + 0x120u);
-    ctx.gpr[2] = field;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = field != 0u ? slot : 0u;
-    ctx.gpr[8] = field != 0u ? 0u : slot;
-    call_here(rt, ctx, 0x0896A35Cu);
-    ctx.fpr[0] = float_at(rt, slot);
-}
 // Element of the array at word(self + entry) with index word(self + 0x178) << 2 (entry = self + 12 * count + 0x160), after 0x089CE170 (v0 = count << 2): word(word(entry) + (result << 2)).
 void func_089CE1F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -632,22 +619,6 @@ void func_08A0E8D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, self + 0x1Du, 0u);
     put(rt, self + 0x14u, 0u);
     set_byte(rt, self + 0x1Cu, 0u);
-}
-// Virtual call of slot 0x1A4 on self; then tail-calls the slot 0x1A8 method (read before the call) with a0 = self, a1 = (result ^ 1) & 0xFF, v0 = result ^ 1.
-void func_08A0F16C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 tail = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        const u32 vtable = word(rt, self);
-        tail = word(rt, vtable + 0x1A8u);
-        const u32 answer = call_indirect(rt, ctx, word(rt, vtable + 0x1A4u), {self});
-        ctx.gpr[2] = answer ^ 1u;
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = ctx.gpr[2] & 0xFFu;
-        ctx.gpr[25] = tail;
-    }
-    jump(ctx, tail);
 }
 // 0x08A11BF0(slot, 0, 0) into a slot at sp + 0; then 0x08A5BAD8(self, word(slot)) unless self is the slot, then 0x08A5B9EC(slot).
 void func_08A11C60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1484,13 +1455,11 @@ HOT183(0x089ADF28u, func_089ADF28, Word);
 HOT183(0x089C1FDCu, func_089C1FDC, Word);
 // HOT183(0x089C6B90u, func_089C6B90, Word);  // no comparable synthetic case yet
 HOT183(0x089CC678u, func_089CC678, Word);
-HOT183(0x089CD978u, func_089CD978, Float);
 HOT183(0x089CE1F4u, func_089CE1F4, Word);
 HOT183(0x089CEFE8u, func_089CEFE8, Word);
 HOT183(0x089F59B8u, func_089F59B8, Word);
 HOT183(0x08A0BEB8u, func_08A0BEB8, Word);
 HOT183(0x08A0E8D0u, func_08A0E8D0, Word);
-HOT183(0x08A0F16Cu, func_08A0F16C, Word);
 HOT183(0x08A11C60u, func_08A11C60, Word);
 HOT183(0x08A128FCu, func_08A128FC, Word);
 // HOT183(0x08A13654u, func_08A13654, Word);  // no comparable synthetic case yet

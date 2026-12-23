@@ -291,28 +291,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // record at word(this + 0xC0) + 760 * index is started (0x088E7F94(record, word(record + 0x1C), 0, 0)) under the lock at
 // this + 0xC8. 0x08B1A338(sp, this + 0x718, sp + 8) then answers the block at sp + 4 (a shared count pair at +4 / +8).
 
-// 0x089E2548 (a0 = this): the vtable words 0x08CBC4E0 (at +0) and 0x08CBC71C (at +0x38), then the six temporaries at
-// +0x220, +0x21C, +0x218, +0x214, +0x210 and +0x20C are released, then the three shared blocks at +0x1AC, +0x1A8 and
-// +0x1A4 (sinks sp + 2, sp + 1 and sp), and 0x08A08B2C(this) finishes.
-void func_089E2548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;  // s0
-    put(rt, self, 0x08CBC4E0u);
-    put(rt, self + 0x38u, 0x08CBC71Cu);
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x220u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x21Cu});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x218u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x214u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x210u});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x20Cu});
-    release_shared(rt, ctx, self + 0x1ACu, frame.at(2u));
-    release_shared(rt, ctx, self + 0x1A8u, frame.at(1u));
-    release_shared(rt, ctx, self + 0x1A4u, frame.at(0u));
-    call_set(rt, ctx, 0x08A08B2Cu, {self});
-}
-
 // 0x08A4AE9C (a0 = the output object, a1 > 0, a2 = pointer to a source object): the source (word(a2)) is passed to its
 // virtual third function with sp + 8, that temporary becomes a 60-byte record (0x08B0EC60(sp + 0x50, sp + 8)) copied to
 // sp + 0x10, and the flag (word(sp + 0x10) == 0) is assigned to a0. Both temporaries are released (sp + 8 as a shared
@@ -613,7 +591,6 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW18(address, name, kind) GT_DECOMP(address, gt::game::new_batch_18::name, gt::ReturnKind::kind)
 
-NEW18(0x089E2548u, func_089E2548, Word);
 NEW18(0x08A4AE9Cu, func_08A4AE9C, Word);
 NEW18(0x08ACD2ECu, func_08ACD2EC, Word);
 NEW18(0x08BDD028u, func_08BDD028, Word);

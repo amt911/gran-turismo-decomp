@@ -545,29 +545,6 @@ void func_08966434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08994DC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC8EC0u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CC9118u; put(rt, G[16] + 0x38u, G[2]); G[4] += 0x11Cu; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x118u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x08A0298Cu); }
 void func_089E8848(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[6]; G[17] = G[4]; G[16] = G[5]; call_here(rt, ctx, 0x089BD668u); G[5] = G[2]; G[4] = G[17]; G[6] = G[16]; G[7] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x089E8408u); }
-// Copies the float at a1 + 4 * a2 + 0x20 into a frame block, then calls 0x08A87EEC(block) with f12 = that float,
-// 0x08A76ABC(a0, block) and 0x08A5B9EC(block); returns a0 in v0.
-void func_08A03ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[6] <<= 2;
-        ctx.gpr[5] += ctx.gpr[6];
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[16] = self;
-        const u32 block = frame.at(0u);
-        ctx.gpr[4] = block;
-        ctx.fpr[12] = float_at(rt, ctx.gpr[5] + 0x20u);
-        call_here(rt, ctx, 0x08A87EECu);
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = block;
-        call_here(rt, ctx, 0x08A76ABCu);
-        ctx.gpr[4] = block;
-        call_here(rt, ctx, 0x08A5B9ECu);
-        ctx.gpr[2] = self;
-    }
-    ctx.gpr[16] = saved_s0;
-}
 // Calls 0x0896422C with a0 unchanged, then tail-jumps to 0x08B2A034 with its result as a0 and the original a1..a3.
 void func_08A135B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x10u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B34888u); G[4] = G[17]; G[18] = word(rt, G[16] + 0x1C0u); call_here(rt, ctx, 0x08B34B24u); G[2] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_08A139E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x10u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B34888u); G[4] = G[17]; G[18] = load8(G[16] + 0x782u); call_here(rt, ctx, 0x08B34B24u); G[2] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -1843,7 +1820,6 @@ HOT184(0x08966370u, func_08966370, Word);
 HOT184(0x08966434u, func_08966434, Word);
 // HOT184(0x08994DC4u, func_08994DC4, Word);  // no comparable synthetic case yet
 // HOT184(0x089E8848u, func_089E8848, Word);  // no comparable synthetic case yet
-HOT184(0x08A03ABCu, func_08A03ABC, Word);
 // HOT184(0x08A135B8u, func_08A135B8, Word);  // no comparable synthetic case yet
 // HOT184(0x08A139E4u, func_08A139E4, Word);  // no comparable synthetic case yet
 // HOT184(0x08A17CD8u, func_08A17CD8, Word);  // no comparable synthetic case yet

@@ -328,33 +328,6 @@ void func_089C4590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[16] = saved_s0;
 }
-// 0x08A2E7C4 (a0 = an object): stores the vtable 0x08CBE590 at its start, then, when the global 0x08CF6648 is set and its byte
-// 0x08CF664C is set too, releases it (0x08B097AC then 0x08B64654) and clears both; tail-calls 0x08A780B0(a0).
-void func_08A2E7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-        ctx.gpr[2] = 0x08CBE590u;
-        put(rt, ctx.gpr[4], ctx.gpr[2]);
-        const u32 self = ctx.gpr[4];
-        const u32 held = word(rt, 0x08CF6648u);
-        ctx.gpr[16] = held;
-        ctx.gpr[17] = self;
-        if (held != 0u) {
-            ctx.gpr[2] = load8(0x08CF664Cu);
-            ctx.gpr[4] = held;
-            if (ctx.gpr[2] != 0u) {
-                call_here(rt, ctx, 0x08B097ACu);
-                ctx.gpr[4] = held;
-                call_here(rt, ctx, 0x08B64654u);
-                put(rt, 0x08CF6648u, 0u);
-                store8(0x08CF664Cu, 0u);
-            }
-        }
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08A780B0u);
-}
 // 0x08A4D308 (a0 = an object): releases the member at +0x98 (0x08B61FC0 when set), has 0x08A5058C drop the one at +0x78, frees that
 // member (its +0x14 passed with its +8 word to 0x08C1CC2C, then 0x08B64654), clears +0x78 and has 0x08B2EE2C release 0x08CF68F0;
 // tail-calls 0x08A50AB0(a0).
@@ -1051,7 +1024,6 @@ HOT196(0x0891C8A4u, func_0891C8A4, Word);
 HOT196(0x08939178u, func_08939178, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet
 HOT196(0x089C4590u, func_089C4590, Word);
-HOT196(0x08A2E7C4u, func_08A2E7C4, Word);
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet
 HOT196(0x08A619FCu, func_08A619FC, Word);
 HOT196(0x08A75ED8u, func_08A75ED8, Word);

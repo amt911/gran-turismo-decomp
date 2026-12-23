@@ -110,50 +110,6 @@ void func_08A124FC(Runtime &rt, AllegrexContext &ctx) {
 void func_089FD9B0(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CB8D28u, 0x18u, 0x14u); }
 void func_08A31848(Runtime &rt, AllegrexContext &ctx) { construct(rt, ctx, 0x08A76ACCu, 0x08CD14C0u, 0x18u, 0x14u); }
 
-// 0x089FAF9C: base(a1) — the `addu a0, a1, zero` sits in the call's delay slot, so the callee sees a0 = a1 and a1
-// unchanged — then (this, base's v0), and v0 = this.
-void func_089FAF9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 built = call(rt, ctx, 0x089FAEC0u, {argument});
-    call(rt, ctx, 0x089F9ED4u, {self, built});
-    ctx.gpr[2] = self;
-}
-
-// 0x08A17C10: base(this), then five words zeroed (+0x14 first); v0 stays the base call's result.
-void func_08A17C10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 result = call(rt, ctx, 0x08A17B28u, {self});
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x04u, 0u);
-    put(rt, self + 0x08u, 0u);
-    put(rt, self + 0x0Cu, 0u);
-    put(rt, self + 0x10u, 0u);
-    ctx.gpr[2] = result;
-}
-
-// 0x08A26D30: base(this), then +0x34 and +0x28 zeroed as words, +0x2C / +0x2D as bytes and +0x30 as a word; v0 is
-// the base call's result.
-void func_08A26D30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 result = call(rt, ctx, 0x08B28DCCu, {self});
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x28u, 0u);
-    rt.memory().store8(self + 0x2Cu, 0u);
-    rt.memory().store8(self + 0x2Du, 0u);
-    put(rt, self + 0x30u, 0u);
-    ctx.gpr[2] = result;
-}
-
 // 0x0880BF34: three member destructors (+0x208, +0x30, +0x28 of this), then the frame is dropped and the object
 // destructor at 0x08B28DC4 runs as a tail call.
 
@@ -195,9 +151,6 @@ NEW888(0x0887E8B8u, func_0887E8B8, Word);
 NEW888(0x0891C5DCu, func_0891C5DC, Word);
 NEW888(0x08991634u, func_08991634, Word);
 NEW888(0x08A124FCu, func_08A124FC, Word);
-NEW888(0x089FAF9Cu, func_089FAF9C, Word);
 NEW888(0x089FD9B0u, func_089FD9B0, Word);
-NEW888(0x08A17C10u, func_08A17C10, Word);
-NEW888(0x08A26D30u, func_08A26D30, Word);
 NEW888(0x08A31848u, func_08A31848, Word);
 NEW888(0x0888FEB4u, func_0888FEB4, Word);

@@ -363,39 +363,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // 0x089ECE50 (a0 = self): a destructor - stores the vtable word, runs 0x089EC798, frees the vector at +0x14 through
 // 0x08C0A850/0x08A5BC54, releases +0x10 and the two blocks at +8 and +4 and finishes with 0x08B64654.
 
-// 0x089FB168 (a0 = vector of 0x20-byte elements, a1 = new count): shrinks to a1 (0x08C0DBBC) or grows by the difference
-// (0x08C0E3B8, a default element at sp); with one element already there and two or more wanted, every new element is a copy of
-// the first (0x089641C4 and its +0x10 word). v0 = 1 when nothing was filled and the count was not below 2, else 0.
-void func_089FB168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[20] = self;
-    ctx.gpr[19] = count;
-    for (u32 offset = 0u; offset <= 0xCu; offset += 4u) put_float(rt, frame.at(offset), 1.0f);
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    const s32 current = static_cast<s32>(word(rt, self + 4u) - word(rt, self)) >> 5;
-    ctx.gpr[16] = static_cast<u32>(current);
-    const bool below_two = static_cast<s32>(count) < 2;
-    if (count < static_cast<u32>(current))
-        call(rt, ctx, 0x08C0DBBCu, {self, word(rt, self) + (count << 5), word(rt, self + 4u), word(rt, self)});
-    else
-        call(rt, ctx, 0x08C0E3B8u, {self, word(rt, self + 4u), count - static_cast<u32>(current), frame.at(0u)});
-    if (current != 1 || below_two) {
-        ctx.gpr[2] = below_two ? 0u : 1u;
-        return;
-    }
-    for (u32 index = 1; index < count; ++index) {
-        const u32 base = word(rt, self);
-        const u32 destination = base + (index << 5);
-        if (destination != base) {
-            call(rt, ctx, 0x089641C4u, {destination, base});
-            put(rt, destination + 0x10u, word(rt, base + 0x10u));
-        }
-    }
-    ctx.gpr[2] = 0u;
-}
 // 0x08A08A38 (a0 = self): a destructor - two vtable words (+0 and +0x38), 0x089F9B74 on +0x10C, the two lists at +0x100 and
 // +0xF4 and +0xE8 through 0x08C12060/0x08BEEA84 and 0x08B35254/0x08A5BC54, then 0x0896BC0C on self.
 
@@ -497,4 +464,3 @@ void release_counted_and_dispatch(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19_p55::name, gt::ReturnKind::kind)
-NEW19(0x089FB168u, func_089FB168, Word);

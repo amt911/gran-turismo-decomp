@@ -311,42 +311,6 @@ void func_08B67100(Runtime &rt, AllegrexContext &ctx) {
     finish();
 }
 
-// Updates an object through one of three hooks and calls one of its five virtual or plain handlers, by the kind in bits 20..23.
-void func_08A0F1B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 kind = (word(rt, self + 0x60u) >> 20u) & 0xFu;
-    ctx.gpr[2] = kind * 4u + 0x08C8E090u;
-    ctx.gpr[3] = 0x08C8E090u;
-    if (kind == 0u) return;
-    u32 slot = 0u;
-    u32 direct = 0u;
-    {
-        gt::GuestFrame frame(ctx, 0x10u);
-        if (kind <= 5u) {
-            call(rt, ctx, 0x08A0F0BCu, {self});
-        } else if (kind <= 10u) {
-            call(rt, ctx, 0x08A0F15Cu, {self});
-        } else {
-            call(rt, ctx, 0x08A0F16Cu, {self});
-        }
-    }
-    switch (kind) {
-    case 1u: case 6u: case 11u: slot = 0x1B0u; break;
-    case 2u: case 7u: case 12u: slot = 0x1B4u; break;
-    case 3u: case 8u: case 13u: slot = 0x1B8u; break;
-    case 4u: case 9u: case 14u: direct = 0x08A0F0CCu; break;
-    default: direct = 0x08A0F114u; break;
-    }
-    if (slot != 0u) {
-        const u32 table = word(rt, self);
-        ctx.gpr[2] = table;
-        ctx.gpr[25] = word(rt, table + slot);
-        gt::tail_call(ctx, ctx.gpr[25], {self});
-    } else {
-        gt::tail_call(ctx, direct, {self});
-    }
-}
-
 // Sets up the video system: memory blocks, the display set-up, callbacks and the first task.
 void func_08AC864C(Runtime &rt, AllegrexContext &ctx) {
     gt::GuestFrame frame(ctx, 0x260u);
@@ -605,7 +569,6 @@ SHAPE21(0x089DBB68u, func_089DBB68, Word);
 SHAPE21(0x088A6DECu, func_088A6DEC, Word);
 SHAPE21(0x08A92F60u, func_08A92F60, Word);
 SHAPE21(0x08B67100u, func_08B67100, Float);
-SHAPE21(0x08A0F1B4u, func_08A0F1B4, Word);
 SHAPE21(0x08AC864Cu, func_08AC864C, Word);
 SHAPE21(0x08957930u, func_08957930, Float);
 SHAPE21(0x08A1C704u, func_08A1C704, Word);

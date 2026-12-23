@@ -100,22 +100,6 @@ void func_08B62450(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B61DF4u, {self});
 }
 
-// 0x08A17CD8 (a0 = a holder, a1..t1 = five words): the flag is *(*a0); zero shifts the five arguments down one
-// register, non-zero sends them as (a1, t0, t1, a2, a3) instead. Tail call 0x08966B20 either way.
-void func_08A17CD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    const u32 flag = word(rt, word(rt, ctx.gpr[4]));
-    if (flag == 0u) {
-        tail_call(ctx, 0x08966B20u, {first, second, third, fourth, fifth});
-        return;
-    }
-    tail_call(ctx, 0x08966B20u, {first, fourth, fifth, second, third});
-}
-
 // 0x08B63574 (a0 = a format byte, a1 = the object): 0x20 / 0x30 / 0x40 hand a1 to a reader; 0xFF, 0x00, 0x10 and 0x50
 // answer 0. For 0x60 / 0x70 the format is reported once, and only if the report's answer differs is it reported again
 // and the 0x40 reader tail-called (the comparison is against that answer, not the 0x10 the call overwrote).
@@ -788,7 +772,6 @@ void func_088DBF0C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW1598(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1598::name, gt::ReturnKind::kind)
 NEW1598(0x08B56674u, func_08B56674, Word);
 NEW1598(0x08B62450u, func_08B62450, Word);
-NEW1598(0x08A17CD8u, func_08A17CD8, Word);
 NEW1598(0x08B63574u, func_08B63574, Word);
 NEW1598(0x0892FCE0u, func_0892FCE0, Word);
 NEW1598(0x08B0EC60u, func_08B0EC60, Word);

@@ -555,38 +555,6 @@ void func_089B8DA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // and the node is released through 0x08B5F100. The ring head is then reset and 0x08C01C34 runs on the list at self + 0x48.
 // Ends in a tail call to 0x08B3457C with a0 = 0x08CF4E98.
 void func_089C946C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; { GuestFrame frame(ctx, 0x20u); G[21] = 0x08CF0000u; G[16] = G[4]; G[4] = 0x08CF4E98u; G[19] = G[16] + 0x48u; G[18] = G[16] + 0x4Cu; call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[19] + 0xCu); G[16] = G[4]; if (G[4] != G[18]) { G[20] = 0x08CA0000u; do { G[17] = word(rt, G[4] + 0x14u); G[4] = 0x08CA638Cu; if (G[17] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[17]; call_here(rt, ctx, 0x089F0AFCu); G[4] = G[16]; call_here(rt, ctx, 0x08B5F100u); G[16] = G[2]; G[4] = G[2]; } while (G[18] != G[2]); } G[5] = word(rt, G[19] + 8u); G[4] = G[19]; call_here(rt, ctx, 0x08C01C34u); put(rt, G[19] + 0x10u, G[18]); G[4] = 0x08CF4E98u; put(rt, G[19] + 0x14u, 0u); put(rt, G[19] + 0xCu, G[18]); put(rt, G[19] + 8u, 0u); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; jump(ctx, 0x08B3457Cu); }
-// Walks the list at self + 0xF4 through 0x08968A38. Each node without flag 0x1000 is measured by 0x0896A35C, and the two float
-// values a1 and a2 keep the larger of their current value and the measured ones. Returns the number of nodes measured.
-void func_08A01014(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 out_a = ctx.gpr[5];
-    const u32 out_b = ctx.gpr[6];
-    u32 count = 0u;
-    u32 node = word(rt, self + 0xF4u);
-    while (node != 0u) {
-        const u32 flags = word(rt, node + 0xE0u);
-        if ((flags & 0x1000u) == 0u) {
-            count += 1u;
-            ctx.gpr[4] = node;
-            ctx.gpr[5] = 0u;
-            ctx.gpr[6] = 0u;
-            ctx.gpr[7] = frame.at(0u);
-            ctx.gpr[8] = frame.at(4u);
-            call_here(rt, ctx, 0x0896A35Cu);
-            const float current_a = float_at(rt, out_a);
-            const float measured_a = float_at(rt, frame.at(0u));
-            const float measured_b = float_at(rt, frame.at(4u));
-            put_float(rt, out_a, current_a < measured_a ? measured_a : current_a);
-            const float current_b = float_at(rt, out_b);
-            put_float(rt, out_b, current_b < measured_b ? measured_b : current_b);
-        }
-        ctx.gpr[4] = node;
-        call_here(rt, ctx, 0x08968A38u);
-        node = ctx.gpr[2];
-    }
-    ctx.gpr[2] = count;
-}
 // Bits 6-7 of the word at self + 0x1A0 take the low two bits of the word that the stream a1 yields (tag 0x08CCD978).
 void func_08A0AA60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     constexpr StreamSlots kWordSlots{4u, 8u, 0xCu};
@@ -816,7 +784,6 @@ HOT212(0x089727C0u, func_089727C0, Word);
 HOT212(0x089A6160u, func_089A6160, Word);
 // HOT212(0x089B8DA0u, func_089B8DA0, Word);  // no comparable synthetic case yet
 // HOT212(0x089C946Cu, func_089C946C, Word);  // no comparable synthetic case yet
-HOT212(0x08A01014u, func_08A01014, Word);
 HOT212(0x08A0AA60u, func_08A0AA60, Word);
 HOT212(0x08A10F4Cu, func_08A10F4C, Word);
 HOT212(0x08A110C4u, func_08A110C4, Word);

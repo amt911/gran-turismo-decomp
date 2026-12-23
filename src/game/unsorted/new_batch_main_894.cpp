@@ -115,36 +115,6 @@ void func_088704B0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08985EE8 (a0 = object): base 0x089ECAE0, vtable at +0, a second table at +0x30 (+0xC into 0x08D74FD0) and the word
 // at +0x34 cleared.
 
-// 0x089F531C (a0 = object, a1 = source): base 0x089E4AEC, vtable at +0, and the word at +0x14C of the source copied to
-// +0x20.
-void func_089F531C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = source;
-    call_keep(rt, ctx, 0x089E4AECu, {self});
-    put(rt, self, 0x08CCFB80u);
-    put(rt, self + 0x20u, word(rt, source + 0x14Cu));
-    ctx.gpr[2] = 0x08CCFB80u;
-}
-
-// 0x08A2150C (a0 = object): base 0x08A76ACC, vtable at +0, 1.0f at +0x1C, the words at +0x14 / +0x18 cleared.
-void func_08A2150C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_keep(rt, ctx, 0x08A76ACCu, {self});
-    ctx.fpr[0] = 1.0f;
-    put_float(rt, self + 0x1Cu, 1.0f);
-    put(rt, self, 0x08CD0808u);
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x18u, 0u);
-    ctx.gpr[2] = 0x08CD0808u;
-}
-
 // 0x08A3EB50 (a0 = object): base 0x08A76ACC, vtable at +0, then a tail call of 0x08B215B8(member at +0x18, 0, 0, 0, 0).
 void func_08A3EB50(Runtime &rt, AllegrexContext &ctx) {
     SavedRegisters saved(ctx);
@@ -173,39 +143,6 @@ void func_089CC760(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = 0x08D74FD0u + 0xCu;
 }
 
-// 0x089E4B34 (a0 = object): base 0x089FE2F8, vtable at +0, 1.0f at +0x18 and +0x1C, zero halfwords at +0x12 / +0x14.
-void func_089E4B34(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_keep(rt, ctx, 0x089FE2F8u, {self, ctx.gpr[5]});
-    ctx.fpr[0] = 1.0f;
-    put_float(rt, self + 0x1Cu, 1.0f);
-    put(rt, self, 0x08CCF8B0u);
-    put16(rt, self + 0x12u, 0u);
-    put16(rt, self + 0x14u, 0u);
-    put_float(rt, self + 0x18u, 1.0f);
-    ctx.gpr[2] = 0x08CCF8B0u;
-}
-
-// 0x08A0E888 (a0 = object): base 0x08A76ACC, vtable at +0, 1.0f at +0x18, the word at +0x14 and the bytes at +0x1C /
-// +0x1D cleared.
-void func_08A0E888(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_keep(rt, ctx, 0x08A76ACCu, {self});
-    ctx.fpr[0] = 1.0f;
-    put(rt, self, 0x08CC6BD0u);
-    put_float(rt, self + 0x18u, 1.0f);
-    put8(rt, self + 0x1Du, 0u);
-    put(rt, self + 0x14u, 0u);
-    put8(rt, self + 0x1Cu, 0u);
-    ctx.gpr[2] = 0x08CC6BD0u;
-}
-
 // 0x08A55058 (a0 = object): vtable 0x08CB75B8 at +0, 0x08C1D728(member at +0x38, the word at +0x40 of the object), then
 // the vtable 0x08CB7440 and a tail call of 0x08A7D4E4 with the object.
 void func_08A55058(Runtime &rt, AllegrexContext &ctx) {
@@ -222,23 +159,6 @@ void func_08A55058(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A7D4E4u, {self});
 }
 
-// 0x089FE344 (a0 = object, a1 = a word): base 0x08A5B828, the flag byte 1 at +0x11, vtable 0x08CCFD98 at +0, the word
-// at +0xC and a zero byte at +0x10.
-void func_089FE344(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = argument;
-    call_keep(rt, ctx, 0x08A5B828u, {self});
-    ctx.gpr[3] = 1u;
-    put8(rt, self + 0x11u, 1u);
-    put(rt, self, 0x08CCFD98u);
-    put(rt, self + 0xCu, argument);
-    put8(rt, self + 0x10u, 0u);
-    ctx.gpr[2] = 0x08CCFD98u;
-}
 } // namespace
 } // namespace new_batch_main_894
 } // namespace gt::game
@@ -247,11 +167,6 @@ void func_089FE344(Runtime &rt, AllegrexContext &ctx) {
 NEW894(0x08A55338u, func_08A55338, Word);
 NEW894(0x08A55A70u, func_08A55A70, Word);
 NEW894(0x088704B0u, func_088704B0, Word);
-NEW894(0x089F531Cu, func_089F531C, Word);
-NEW894(0x08A2150Cu, func_08A2150C, Word);
 NEW894(0x08A3EB50u, func_08A3EB50, Word);
 NEW894(0x089CC760u, func_089CC760, Word);
-NEW894(0x089E4B34u, func_089E4B34, Word);
-NEW894(0x08A0E888u, func_08A0E888, Word);
 NEW894(0x08A55058u, func_08A55058, Word);
-NEW894(0x089FE344u, func_089FE344, Word);

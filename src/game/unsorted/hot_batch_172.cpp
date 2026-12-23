@@ -264,9 +264,6 @@ void func_0895F174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_089892EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t old = load8(G[4] + 0x1E9u); G[5] &= 0xFFu; G[2] = 1u; if (old == G[5]) return; store8(G[4] + 0x1B4u, 1u); store8(G[4] + 0x1E9u, G[5]); }
 void func_0899FCC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x13Cu) & 8u; if (G[2] != 0u) return; jump(ctx, 0x0899FAB0u); }
-void func_089C172C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[4]; put(rt, G[7] + 0x78u, G[5]); G[4] = G[5]; G[8] = G[7] + 0x8Cu; G[5] = G[7] + 0x80u; G[6] = G[7] + 0x84u; G[7] += 0x88u; jump(ctx, 0x0896A35Cu); }
-void func_089D842C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load8(G[4] + 0x8Cu); put(rt, G[4] + (G[2] == 0u ? 0x84u : 0x88u), bits_of(ctx.fpr[12])); G[2] = word(rt, G[4]); G[25] = word(rt, G[2] + 0x198u); jump(ctx, G[25]); }
-void func_089D844C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load8(G[4] + 0x8Cu); put(rt, G[4] + (G[2] == 0u ? 0x88u : 0x84u), bits_of(ctx.fpr[12])); G[2] = word(rt, G[4]); G[25] = word(rt, G[2] + 0x198u); jump(ctx, G[25]); }
 // Stores the two floats at a2/a2+4 into the 8-byte record at 0x1E0 + index*8 of self (the index being a1);
 // then jumps to func_089E00E4 with v0 = that record, f0 the second float and f1 the first.
 void func_089E0550(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -418,9 +415,6 @@ HOT172(0x08959180u, func_08959180, Word);
 HOT172(0x0895F174u, func_0895F174, Word);
 HOT172(0x089892ECu, func_089892EC, Word);
 HOT172(0x0899FCC8u, func_0899FCC8, Word);
-HOT172(0x089C172Cu, func_089C172C, Word);
-HOT172(0x089D842Cu, func_089D842C, Word);
-HOT172(0x089D844Cu, func_089D844C, Word);
 HOT172(0x089E0550u, func_089E0550, Word);
 // HOT172(0x08A1C0FCu, func_08A1C0FC, Word);  // no comparable synthetic case yet
 HOT172(0x08A34D78u, func_08A34D78, Word);

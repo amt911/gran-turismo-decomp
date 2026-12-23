@@ -118,25 +118,6 @@ private:
 
 // --- lookups through a vtable that answer a float ----------------------------------------------------------------
 
-// 0x08A2703C (a0 = this): the callback at +0x30, when present, runs with a0 = this and its answer (0 or a value) is kept;
-// the member at +0x30 is locked (0x08B344E0), the byte answer goes to +0x2D, a nonzero answer arms the timer 0x000F4240 at
-// +0x34, the byte +0x2C becomes 1 and 0x08B3457C(this) finishes.
-void func_08A2703C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    u32 answer = 0u;
-    const u32 callback = word(rt, self + 0x30u);
-    if (callback != 0u) answer = call_indirect(rt, ctx, callback, {self, ctx.gpr[5]});
-    ctx.gpr[17] = answer;
-    call(rt, ctx, 0x08B344E0u, {self});
-    rt.memory().store8(self + 0x2Du, answer);
-    if (answer != 0u) put(rt, self + 0x34u, 0x000F4240u);
-    ctx.gpr[2] = 1u;
-    rt.memory().store8(self + 0x2Cu, ctx.gpr[2]);
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
 // 0x08A60FB0 (a0 = an object): a smart pointer is filled from 0x08A60D90(sp) (null is an error, 0x08CB01D8), the object is
 // looked up (0x08A60BF4) and, unless it is `self`, released (0x08A5BAD8(self, its word)); the temporary is released
 // (0x08A5B9EC(sp)). v0 = that last release's result.
@@ -311,7 +292,6 @@ void func_08989764(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p7::name, gt::ReturnKind::kind)
-NEW14(0x08A2703Cu, func_08A2703C, Word);
 NEW14(0x08B174D4u, func_08B174D4, Word);
 NEW14(0x08C6843Cu, func_08C6843C, Word);
 NEW14(0x08989764u, func_08989764, Word);

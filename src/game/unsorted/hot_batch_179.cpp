@@ -558,7 +558,6 @@ void func_08A12AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     release_member(rt, ctx, 0x44u, 0x08B35254u);
 }
-void func_08A1845C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[6] = frame.at(0u); G[7] = frame.at(4u); G[8] = frame.at(8u); G[9] = frame.at(0xCu); put(rt, frame.at(0u), bits_of(ctx.fpr[12])); put(rt, frame.at(4u), bits_of(ctx.fpr[13])); put(rt, frame.at(8u), bits_of(ctx.fpr[14])); put(rt, frame.at(0xCu), bits_of(ctx.fpr[15])); call_here(rt, ctx, 0x08A18270u); }
 // Calls 08B28DCC on self, then clears its fields: words at +0x28, +0x30, +0x34, bytes at +0x2C and +0x2D.
 void func_08A26D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1388,7 +1387,6 @@ HOT179(0x089A0120u, func_089A0120, Word);
 HOT179(0x089CFC5Cu, func_089CFC5C, Float);
 HOT179(0x089CFC94u, func_089CFC94, Float);
 HOT179(0x08A12AE0u, func_08A12AE0, Word);
-HOT179(0x08A1845Cu, func_08A1845C, Word);
 HOT179(0x08A26D68u, func_08A26D68, Word);
 HOT179(0x08A31880u, func_08A31880, Word);
 HOT179(0x08A3420Cu, func_08A3420C, Word);

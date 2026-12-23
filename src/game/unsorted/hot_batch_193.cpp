@@ -178,51 +178,6 @@ void func_08B0D790(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08A5A28C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[5] + 0x1Cu); G[17] = G[6]; G[16] = G[2]; if (G[2] == 0u) { G[16] = word(rt, G[5] + 0x18u); G[4] = 0x08CAFA9Cu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, G[16] + 0xCu); } G[3] = word(rt, G[17]); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3] + 0x34u); call_here(rt, ctx, G[2]); store8(G[16], G[2]); } } G[16] = s0; G[17] = s1; }
 // 0x08AAC738: same as 0x08A5A28C with the constant 0x08CB32D4 and vtable[0x30]() in place of vtable[0x34]() (see there).
 void func_08AAC738(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[5] + 0x1Cu); G[17] = G[6]; G[16] = G[2]; if (G[2] == 0u) { G[16] = word(rt, G[5] + 0x18u); G[4] = 0x08CB32D4u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, G[16] + 0xCu); } G[3] = word(rt, G[17]); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3] + 0x30u); call_here(rt, ctx, G[2]); store8(G[16], G[2]); } } G[16] = s0; G[17] = s1; }
-// Returns word(a0+0xA8) + 96*i + 0x40, where i = word(a0+0xA4). When byte a0+0x8C is set, i = (the virtual at +0x1C8 of the object,
-// called with a0 = object) - word(a0+0xA4) - 1 instead. Leaves a0 = i << 5 and v1 = 96*i, as the asm does.
-void func_08A04F44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-GuestFrame frame(ctx, 0x10u);
-SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
-const u32 self = ctx.gpr[4];
-ctx.gpr[16] = self;
-ctx.gpr[17] = self + 0xA8u;
-u32 index = 0u;
-if (load8(self + 0x8Cu) != 0u) {
-    const u32 vtable = word(rt, self);
-    const u32 current = call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {self});
-    index = current - word(rt, self + 0xA4u) - 1u;
-} else {
-    index = word(rt, self + 0xA4u);
-}
-const u32 table = word(rt, self + 0xA8u);
-const u32 offset = index * 96u;
-ctx.gpr[2] = table + offset + 0x40u;
-ctx.gpr[3] = offset;
-ctx.gpr[4] = index << 5;
-}
-// Returns word(a0+0xA8) + 96*i + 0x20, where i = word(a0+0xA4). When byte a0+0x8C is set, i = (the virtual at +0x1C8 of the object,
-// called with a0 = object) - word(a0+0xA4) - 1 instead. Leaves a0 = i << 5 and v1 = 96*i, as the asm does.
-void func_08A051A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-GuestFrame frame(ctx, 0x10u);
-SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
-const u32 self = ctx.gpr[4];
-const u32 table = self + 0xA8u;
-ctx.gpr[16] = self;
-ctx.gpr[17] = table;
-u32 index;
-if (load8(self + 0x8Cu) != 0u) {
-    const u32 vtable = word(rt, self);
-    ctx.gpr[2] = word(rt, vtable + 0x1C8u);  // an empty method hands its own address back
-    ctx.gpr[3] = vtable;
-    call_here(rt, ctx, ctx.gpr[2]);
-    index = ctx.gpr[2] - word(rt, self + 0xA4u) - 1u;
-} else {
-    index = word(rt, self + 0xA4u);
-}
-ctx.gpr[4] = index << 5;
-ctx.gpr[3] = (index << 7) - (index << 5);
-ctx.gpr[2] = word(rt, table) + ctx.gpr[3] + 0x20u;
-}
 // Stores the halfword that the virtual at +0x38 of the object word(a2) returns (called with a0 = object) at `dest`, when the object is not null.
 // dest = word(a1+0x1C); when that is null, dest = word(word(a1+0x18)+0xC), and a null word(a1+0x18) first calls 0x08A5BB7C with a0 = 0x08CAF6F4.
 void func_08A55B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1053,8 +1008,6 @@ HOT193(0x08C58D28u, func_08C58D28, Word);
 // HOT193(0x08B0D790u, func_08B0D790, Word);  // no comparable synthetic case yet
 // HOT193(0x08A5A28Cu, func_08A5A28C, Word);  // no comparable synthetic case yet
 // HOT193(0x08AAC738u, func_08AAC738, Word);  // no comparable synthetic case yet
-HOT193(0x08A04F44u, func_08A04F44, Word);
-HOT193(0x08A051A4u, func_08A051A4, Word);
 HOT193(0x08A55B48u, func_08A55B48, Word);
 HOT193(0x08AABDA4u, func_08AABDA4, Word);
 HOT193(0x0885BEE0u, func_0885BEE0, Word);

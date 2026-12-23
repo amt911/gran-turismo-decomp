@@ -600,25 +600,6 @@ u32 record_address(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 
     ctx.gpr[3] = index << 6;
     return word(rt, self + 0xA8u) + ctx.gpr[3] + tail;
 }
-// 0x089F0054 (a0 = the object): 0x08B855E0 on the object's +0x23C part; then 0x089E4C14 with a scratch slot (sp+0) and 0x08CF6ED8;
-// 0x08A5BAD8 releases the +0x244 entry unless it is the slot itself (a1 = the slot's word); 0x08A5B9EC on the slot; bit 7 of the
-// object's word at +0x60 is cleared.
-void func_089F0054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
-    const u32 object = ctx.gpr[4];
-    const u32 slot = frame.at(0u);
-    ctx.gpr[17] = object;
-    call_set(rt, ctx, 0x08B855E0u, {object + 0x23Cu});
-    const u32 entry = object + 0x244u;
-    ctx.gpr[16] = entry;
-    call_set(rt, ctx, 0x089E4C14u, {slot, 0x08CF6ED8u});
-    if (entry != slot) call_set(rt, ctx, 0x08A5BAD8u, {entry, word(rt, slot)});
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    const u32 flags = ins(word(rt, object + 0x60u), 0u, 7u);
-    put(rt, object + 0x60u, flags);
-    ctx.gpr[2] = flags;
-}
 // 0x088EEEB8 (a0 = the object): 0x08B344E0 on the object's +0x8 part; then 0x088EED18 on each of the four 0x90-byte entries of the
 // table at the word at +0x4 (a0 = that word plus the entry offset); last 0x08B3457C is tail-called with a0 = the +0x8 part.
 void func_088EEEB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4] + 8u; G[17] = G[4]; G[4] = G[19]; G[18] = 0x240u; G[16] = 0u; call_here(rt, ctx, 0x08B344E0u); do { G[4] = word(rt, G[17] + 4u); G[4] += G[16]; G[16] += 0x90u; call_here(rt, ctx, 0x088EED18u); } while (G[16] != G[18]); G[4] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B3457Cu); }
@@ -809,28 +790,6 @@ void func_089C4BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08A7D24Cu);
 }
-// 0x089CD910 (a0 = the object): calls 0x0896A35C(object, 0, 0, a3, t0) with the frame's first word as the out pointer: a3 when
-// word(obj+0x120) is zero, t0 otherwise (the other one is 0). Returns out + (-2.0f) * float(obj+0x124) as a float (f0).
-void func_089CD910(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = ctx.gpr[4];
-    const u32 out = frame.at(0u);
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    if (word(rt, object + 0x120u) == 0u) {
-        ctx.gpr[7] = out;
-        ctx.gpr[8] = 0u;
-    } else {
-        ctx.gpr[7] = 0u;
-        ctx.gpr[8] = out;
-    }
-    call_here(rt, ctx, 0x0896A35Cu);
-    ctx.fpr[0] = float_at(rt, object + 0x124u);
-    ctx.fpr[1] = std::bit_cast<float>(0xC0000000u);
-    ctx.fpr[2] = float_at(rt, out);
-    ctx.fpr[0] = ctx.fpr[0] * ctx.fpr[1];
-    ctx.fpr[0] = ctx.fpr[2] + ctx.fpr[0];
-}
 // 0x089EDEDC (a0 = the object, a1 = a point count): sets the byte at obj+0xA68 to 1, then for each pair of neighbouring 8-byte
 // points from obj+0x268 (count - 1 pairs) stores the distance between them at obj+0xA6C + 4 * i; then clears the byte.
 // v0 = the address of the last point (obj+0x268 when there are no pairs).
@@ -860,30 +819,6 @@ void func_089EDEDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[3] = point;
     }
     store8(object + 0xA68u, 0u);
-}
-// 0x08A0D51C (a0 = the object, a1 / a2 / a3 / t0 = four arguments): calls 0x08A0D4B0(object, a1), 0x08A0D4D4(object, a2) and
-// 0x08A0D4F8(object, a3), then tail-calls 0x08A0D024(object, t0).
-void func_08A0D51C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = first;
-        call_here(rt, ctx, 0x08A0D4B0u);
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = second;
-        call_here(rt, ctx, 0x08A0D4D4u);
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = third;
-        call_here(rt, ctx, 0x08A0D4F8u);
-    }
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = fourth;
-    jump(ctx, 0x08A0D024u);
 }
 // 0x08A1C11C (a0 = the object): classifies 0x08B2D2B4(): 0 gives 2, any other value except 1 gives -1; for 1, calls 0x08B2D2C0()
 // and gives 0 when it returns 1, 1 when it returns 5 or 0, and -2 otherwise. The result is returned in v0 and v1.
@@ -1681,7 +1616,6 @@ HOT191(0x08C0D9E0u, func_08C0D9E0, Word);
 HOT191(0x08B08D84u, func_08B08D84, Word);
 HOT191(0x08B09110u, func_08B09110, Word);
 HOT191(0x08B08EB4u, func_08B08EB4, Word);
-HOT191(0x089F0054u, func_089F0054, Word);
 // HOT191(0x088EEEB8u, func_088EEEB8, Word);  // no comparable synthetic case yet
 // HOT191(0x0885E430u, func_0885E430, Word);  // no comparable synthetic case yet
 // HOT191(0x08869D70u, func_08869D70, Word);  // no comparable synthetic case yet
@@ -1695,9 +1629,7 @@ HOT191(0x08938AA4u, func_08938AA4, Word);
 HOT191(0x08968770u, func_08968770, Word);
 // HOT191(0x089BF568u, func_089BF568, Word);  // no comparable synthetic case yet
 HOT191(0x089C4BB0u, func_089C4BB0, Word);
-HOT191(0x089CD910u, func_089CD910, Float);
 HOT191(0x089EDEDCu, func_089EDEDC, Word);
-HOT191(0x08A0D51Cu, func_08A0D51C, Word);
 HOT191(0x08A1C11Cu, func_08A1C11C, Word);
 // HOT191(0x08A2703Cu, func_08A2703C, Word);  // no comparable synthetic case yet
 HOT191(0x08A341A4u, func_08A341A4, Word);

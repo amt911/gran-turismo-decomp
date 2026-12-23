@@ -141,34 +141,6 @@ void func_089CBA20(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 2u;
 }
 
-// 0x089FA008 (a0 = object): zeroes three words, allocates 0x20 bytes (0x10 items), stores the block, its end and
-// four 1.0 floats in a frame area, calls the initialiser, then sets +4 to the end and +0xC to -1; v0 = the end.
-void func_089FA008(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = frame.at(0);
-    ctx.gpr[16] = self;
-    put(rt, self + 0x0u, 0u);
-    put(rt, self + 0x4u, 0u);
-    put(rt, self + 0x8u, 0u);
-    const u32 block = call(rt, ctx, 0x08B35840u, {0x10u, 0x20u});
-    const u32 end = block + 0x20u;
-    put(rt, self + 0x0u, block);
-    put(rt, self + 0x4u, block);
-    put(rt, self + 0x8u, end);
-    put(rt, sp + 0x20u, 0xFFFFFFFFu);
-    put_float(rt, sp + 0x10u, 1.0f);
-    put_float(rt, sp + 0x1Cu, 1.0f);
-    put_float(rt, sp + 0x18u, 1.0f);
-    put_float(rt, sp + 0x14u, 1.0f);
-    call(rt, ctx, 0x08BE6028u, {block, 1u, sp + 0x10u, sp});
-    put(rt, self + 0xCu, 0xFFFFFFFFu);
-    const u32 new_end = word(rt, self) + 0x20u;
-    put(rt, self + 0x4u, new_end);
-    ctx.gpr[2] = new_end;
-}
-
 // 0x08B56FD8 (a0 = a 4x4 float matrix, with the rows at +0, +4 ... +0x2C): copies twelve of its floats into a frame
 // block with the constant at 0x08CB61C0 and three zeroed words, then calls 0x08B566BC with that block and a1..a3.
 void func_08B56FD8(Runtime &rt, AllegrexContext &ctx) {
@@ -291,36 +263,6 @@ void func_08B4F82C(Runtime &rt, AllegrexContext &ctx) {
     lerp_pair(rt, ctx, ctx.gpr[5], 0x08C524CCu, 0x08C52718u, 0x08C52670u, 0x08B4C6BCu);
 }
 
-// 0x08A24DAC (a0 = object): calls two member initialisers on the object and on object+0x10 / +0x34, sets the vtables
-// and float fields, then the final call on 0 that gives the object's +0x58 member; v0 = that result.
-void func_08A24DAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08AB9270u, {self});
-    call(rt, ctx, 0x08AB9284u, {self + 0x10u});
-    call(rt, ctx, 0x08AB9284u, {self + 0x34u});
-    put(rt, self + 0x68u, 0x08D74FDCu);
-    put_float(rt, self + 0x88u, 1.0f);
-    put(rt, self + 0x58u, 0u);
-    put(rt, self + 0x5Cu, 0u);
-    put(rt, self + 0x60u, 0u);
-    put(rt, self + 0x64u, 0x08D74FDCu);
-    put(rt, self + 0x6Cu, 0u);
-    put(rt, self + 0x70u, 0u);
-    put_float(rt, self + 0x74u, 1.0f);
-    put(rt, self + 0x78u, 0u);
-    put_float(rt, self + 0x7Cu, 1.0f);
-    put_float(rt, self + 0x80u, 1.0f);
-    put(rt, self + 0x84u, 0u);
-    const u32 result = call(rt, ctx, 0x08ABB9E8u, {0u});
-    put(rt, self + 0x58u, result);
-    put(rt, self + 0x20u, self);
-    put(rt, self + 0x44u, self);
-    ctx.gpr[2] = result;
-}
-
 // 0x08B4AE1C (f12 = t, a0 = out, a1 / a2 = two points): the lerp of the two points by t and 1 - t through
 // 0x08B4A560 and 0x08B4AC0C, written to out; void.
 void func_08B4AE1C(Runtime &rt, AllegrexContext &ctx) {
@@ -363,12 +305,10 @@ void func_08B4AE1C(Runtime &rt, AllegrexContext &ctx) {
 NEW1620(0x08A5102Cu, func_08A5102C, Word);
 NEW1620(0x08AC2168u, func_08AC2168, Word);
 NEW1620(0x089CBA20u, func_089CBA20, Word);
-NEW1620(0x089FA008u, func_089FA008, Word);
 NEW1620(0x08B56FD8u, func_08B56FD8, Word);
 NEW1620(0x088F78CCu, func_088F78CC, Float);
 NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);
 NEW1620(0x08AFB74Cu, func_08AFB74C, Word);
 NEW1620(0x08B4F548u, func_08B4F548, Word);
 NEW1620(0x08B4F82Cu, func_08B4F82C, Word);
-NEW1620(0x08A24DACu, func_08A24DAC, Word);
 NEW1620(0x08B4AE1Cu, func_08B4AE1C, Void);

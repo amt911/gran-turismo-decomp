@@ -214,41 +214,6 @@ u32 clone_nodes(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy)
 // (0x08A5BB7C(0x08CA2F94) for the scene, 0x08CA2F84 for a pointer) and their virtual +0x54 read: the four floats go to
 // 0x089772E0(the scratch object's word, f12..f15) and then the scratch object is released with 0x08A5B9EC(sp).
 
-// 0x089CDC0C (a0 = this, a1 = an object, a2 = a key): with a key, 0x089BB6C0(sp + 8, key) then 0x08969244(sp + 0xC, sp + 8)
-// and the release of sp + 8; the object at sp + 0xC must be there (0x08A5BB7C(0x08CA6984) otherwise) and 0x0896A7B0 takes
-// it with 1, 0x089CDA4C(this, object, sp + 0xC) and 0x089CD49C(sp + 4, this) run, the object at sp + 4 is released with
-// 0x0896A35C(sp + 4, 0, 0, this + 0x158, this + 0x15C) after its 0x08CA6984 check, and sp + 4 and sp + 0xC are released.
-// Without a key 0x08969188(sp, 0x08CF6ED8), 0x089CDA4C(this, object, sp) and the release of sp run. v0 is the last
-// 0x08A5B9EC answer.
-void func_089CDC0C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 key = ctx.gpr[6];
-    ctx.gpr[18] = object;
-    ctx.gpr[17] = self;
-    if (key != 0u) {
-        call(rt, ctx, 0x089BB6C0u, {frame.at(8u), key, 0u, 0u});  // a2 = a3 = 0, set in the prologue
-        call(rt, ctx, 0x08969244u, {frame.at(0xCu), frame.at(8u)});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        const u32 held = word(rt, frame.at(0xCu));
-        if (held == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6984u});
-        call(rt, ctx, 0x0896A7B0u, {held, 1u});
-        call(rt, ctx, 0x089CDA4Cu, {self, object, frame.at(0xCu)});
-        call(rt, ctx, 0x089CD49Cu, {frame.at(4u), self});
-        const u32 other = word(rt, frame.at(4u));
-        if (other == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6984u});
-        call(rt, ctx, 0x0896A35Cu, {other, 0u, 0u, self + 0x158u, self + 0x15Cu});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    } else {
-        call(rt, ctx, 0x08969188u, {frame.at(0u), 0x08CF6ED8u});
-        call(rt, ctx, 0x089CDA4Cu, {self, object, frame.at(0u)});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
-
 // 0x08B3E908 (a0 = this): the 0x320 bytes at this are copied to this + 0x320, then the word(this + 0x644) - 1 entries
 // after it are ordered: entry i's (word, word + 4) is compared with the entries after it as `sign-extended word i` against
 // their 64-bit (low, high) pair, the first one that is not below it is moved to slot i (its low word and sign), and entry
@@ -533,4 +498,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p10::name, gt::ReturnKind::kind)
-NEW20(0x089CDC0C, func_089CDC0C, Word);

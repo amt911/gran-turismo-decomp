@@ -32,21 +32,8 @@ struct Saved {
     ~Saved() { ctx.gpr[16] = s0; }
 };
 
-// 0x08A14D6C: jal 0x08B2E924 with a0 = self (s0 = self in the delay slot); a0 = self again; j 0x08A14B14 (tail call).
-void func_08A14D6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08B2E924u, {self});
-    }
-    tail_call(ctx, 0x08A14B14u, {self});
-}
-
 } // namespace
 } // namespace new_batch_main_3920_p22
 } // namespace gt::game
 
 #define NEW3920(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3920_p22::name, gt::ReturnKind::kind)
-NEW3920(0x08A14D6Cu, func_08A14D6C, Word);

@@ -466,28 +466,6 @@ void func_089CD6AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = float_at(rt, frame.at(0u));
 }
 
-// Same as 089CD6AC with the flag's sides swapped: flag == 0 gives a3 = frame+0 and t0 = 0.
-void func_089CD9C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 flag = word(rt, self + 0x120u);
-    const u32 object = word(rt, self + 0x188u);
-    ctx.gpr[4] = 0x08CA6984u;
-    if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    if (flag == 0u) {
-        ctx.gpr[7] = frame.at(0u);
-        ctx.gpr[8] = 0u;
-    } else {
-        ctx.gpr[7] = 0u;
-        ctx.gpr[8] = frame.at(0u);
-    }
-    call_here(rt, ctx, 0x0896A35Cu);
-    ctx.fpr[0] = float_at(rt, frame.at(0u));
-}
-
 // 0x08A70424(a0, a1, a2) decides; when it answers non-zero the result is 0. Otherwise the object at a0+0x14 (asserted, 0x08CB08FC) is
 // tail-called through its virtual +0x10C with (object, a1, a2). A zero method does not jump.
 void func_08A7043C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1059,7 +1037,6 @@ HOT200(0x088E7FECu, func_088E7FEC, Word);
 // HOT200(0x088FAD1Cu, func_088FAD1C, Word);  // no comparable synthetic case yet
 // HOT200(0x0898E268u, func_0898E268, Word);  // no comparable synthetic case yet
 HOT200(0x089CD6ACu, func_089CD6AC, Float);
-HOT200(0x089CD9C0u, func_089CD9C0, Float);
 // HOT200(0x089FA398u, func_089FA398, Word);  // no comparable synthetic case yet
 HOT200(0x08A7043Cu, func_08A7043C, Word);
 HOT200(0x08A7BD0Cu, func_08A7BD0C, Word);

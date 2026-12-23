@@ -635,56 +635,6 @@ void func_089CFD28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // vtable + 0x1C8 (offset by a1, one back) and the float at its + 0xC is the result; otherwise the virtual at vtable + 0x1D0
 // alone gives the entry and the float at its + 0x10.
 void func_089DA4E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[2] = load8(G[4] + 0x8Cu); G[17] = G[4]; if (G[2] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1C8u); G[16] = word(rt, G[3] + 0x1D0u); call_here(rt, ctx, G[2]); G[2] -= G[18]; G[4] = G[17]; G[5] = G[2] - 1u; call_here(rt, ctx, G[16]); ctx.fpr[0] = float_at(rt, G[2] + 0xCu); } else { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1D0u); call_here(rt, ctx, G[2]); ctx.fpr[0] = float_at(rt, G[2] + 0x10u); } } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Constructor body: 0x08A0FDD8(self), the two vtables at self and self + 0x38, 1.0 at + 0x80, 2.0 at + 0x88, and the fields
-// + 0x78, + 0x7C, + 0x84, + 0x8C, + 0x90, + 0x94, + 0x9C, + 0x98 and + 0x99 cleared.
-void func_089F61A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {});
-    ctx.gpr[16] = self;
-    call_here(rt, ctx, 0x08A0FDD8u);
-    ctx.gpr[2] = 0x08CC7E40u;  // v0 / v1 as the original leaves them
-    ctx.gpr[3] = 0x08CC800Cu;
-    put(rt, self, 0x08CC7E40u);
-    put(rt, self + 0x38u, 0x08CC800Cu);
-    put_float(rt, self + 0x80u, 1.0f);
-    put_float(rt, self + 0x88u, 2.0f);
-    put(rt, self + 0x9Cu, 0u);
-    put(rt, self + 0x78u, 0u);
-    put(rt, self + 0x7Cu, 0u);
-    put(rt, self + 0x84u, 0u);
-    put(rt, self + 0x8Cu, 0u);
-    put(rt, self + 0x90u, 0u);
-    put(rt, self + 0x94u, 0u);
-    store8(self + 0x98u, 0u);
-    store8(self + 0x99u, 0u);
-}
-// When a1 > 0: the object at *a2 (asserted), its virtual at vtable + 0x30 called on itself, and the answer picks the tail
-// target 0x08A4CD0C when it is nonzero or 0x08A4CD14 otherwise.
-void func_08A1ED00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[5];
-    const u32 slot = ctx.gpr[6];
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {});
-        if (static_cast<s32>(count) > 0) {
-            const u32 object = word(rt, slot);
-            ctx.gpr[16] = object;
-            if (object == 0u) {
-                ctx.gpr[4] = 0x08CAA480u;
-                call_here(rt, ctx, 0x08A5BB7Cu);
-            }
-            const u32 vtable = word(rt, object);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[4] = object;
-            ctx.gpr[2] = word(rt, vtable + 0x30u);
-            call_here(rt, ctx, ctx.gpr[2]);
-            target = ctx.gpr[2] != 0u ? 0x08A4CD0Cu : 0x08A4CD14u;
-        }
-    }
-    if (target != 0u) tail_call(ctx, target, {ctx.gpr[4], ctx.gpr[5]});
-}
 // Destructor: set the vtable and run 0x08A3D718 on the buffer at self + 0x14; when the body at self + 0x18 is set, release it
 // through its first virtual and clear both slots; then 0x08A780B0(self) and the tail free of self (0x1C bytes, alignment 4).
 void func_08A3DBDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CD13B0u; G[16] = G[4]; G[17] = G[4] + 0x14u; G[4] = word(rt, G[4] + 0x14u); put(rt, G[16], G[2]); call_here(rt, ctx, 0x08A3D718u); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x14u); call_here(rt, ctx, G[2]); put(rt, G[17] + 4u, 0u); put(rt, G[16] + 0x14u, 0u); } G[4] = G[16]; call_here(rt, ctx, 0x08A780B0u); G[4] = G[16]; G[5] = 0x1Cu; G[6] = 4u; } G[16] = s0; G[17] = s1; jump(ctx, 0x08A5BC54u); }
@@ -1186,8 +1136,6 @@ HOT195(0x0895C0C8u, func_0895C0C8, Word);
 HOT195(0x089C1E34u, func_089C1E34, Word);
 // HOT195(0x089CFD28u, func_089CFD28, Word);  // no comparable synthetic case yet
 // HOT195(0x089DA4E0u, func_089DA4E0, Float);  // no comparable synthetic case yet
-HOT195(0x089F61A0u, func_089F61A0, Word);
-HOT195(0x08A1ED00u, func_08A1ED00, Word);
 // HOT195(0x08A3DBDCu, func_08A3DBDC, Word);  // no comparable synthetic case yet
 // HOT195(0x08A41414u, func_08A41414, Word);  // no comparable synthetic case yet
 HOT195(0x08A43180u, func_08A43180, Word);

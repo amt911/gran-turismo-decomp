@@ -992,29 +992,6 @@ void func_08C3D298(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self, block);
 }
 
-// func_08A18270(self, target, a2, a3, t0, t1): four optional float cells are written through func_0896A9C4(target, ...) after the matching test func_08966FB0 / func_08966FEC / func_08967028 / func_08967064(target) answers non-zero; each call passes the float (copied to sp[0] first) in one of the four pointer arguments (a1, a2, a3, t0), the others zero.
-// Which cell feeds which test depends on *(*self): zero maps (a2, a3, t0, t1) to the tests in order, otherwise (a3, a2, t1, t0). v0 = the last call's answer (the mask test or the setter).
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (call_set(rt, ctx, kTests[i], {target}) == 0u) continue;`
-void func_08A18270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], target = ctx.gpr[5], a2 = ctx.gpr[6], a3 = ctx.gpr[7], t0 = ctx.gpr[8], t1 = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x30u);
-    static constexpr std::uint32_t kTests[4] = {0x08966FB0u, 0x08966FECu, 0x08967028u, 0x08967064u};
-    const std::uint32_t cells_zero[4] = {a2, a3, t0, t1}, cells_other[4] = {a3, a2, t1, t0};
-    const bool plain = word(rt, word(rt, self)) == 0u;
-    const std::uint32_t *cells = plain ? cells_zero : cells_other;
-    ctx.gpr[2] = word(rt, self); // left in v0 when no cell is given
-    for (unsigned i = 0u; i != 4u; ++i) {
-        if (cells[i] == 0u) continue;
-        if (call_set(rt, ctx, kTests[i], {target}) == 0u) continue;
-        const std::uint32_t bits = word(rt, cells[i]);
-        ctx.fpr[0] = std::bit_cast<float>(bits);
-        put(rt, frame.at(0u), bits);  // the delay slot of the jal
-        std::uint32_t arguments[4] = {0u, 0u, 0u, 0u};
-        arguments[i] = frame.at(0u);
-        (void)call_set(rt, ctx, 0x0896A9C4u, {target, arguments[0], arguments[1], arguments[2], arguments[3]});
-    }
-}
-
 // func_08C4DA5C(self, value): a typed cell {type, pointer} receives `value`: the first of twelve type ids (each answered by a function: func_08B9DDB0 float, func_08C4D18C 64-bit through func_08B71CE0(value), func_08BC473C / func_08BC48B4 byte, func_08BC45C4 / func_08BC444C halfword, func_08BC42D4 / func_08B9E8D4 word, func_08BC415C / func_08BC3FE4 sign-extended 64-bit,
 // func_08B9CEBC / func_08BC4A2C boolean byte) that equals self[0] while self[4] is non-null stores it there. v0 = 1 when a store happened, else 0.
 void func_08C4DA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1837,7 +1814,6 @@ HOT94(0x08A2982Cu, func_08A2982C, Word);
 HOT94(0x089E9F90u, func_089E9F90, Word);
 HOT94(0x08BD5870u, func_08BD5870, Word);
 HOT94(0x08C3D298u, func_08C3D298, Word);
-HOT94(0x08A18270u, func_08A18270, Word);
 HOT94(0x08C4DA5Cu, func_08C4DA5C, Word);
 HOT94(0x0886CE44u, func_0886CE44, Word);
 HOT94(0x088A4D18u, func_088A4D18, Word);

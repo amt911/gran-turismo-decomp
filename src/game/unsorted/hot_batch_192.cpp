@@ -474,30 +474,6 @@ void func_089BF4FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     locked_query(rt, ctx, 0x68u);
 }
-// One-time setup of the entry at 0x08CF65B0 gated by the byte at 0x08CF65A8: while that byte is 0, 0x08B6441C(flag) decides and, when it answers nonzero, 0x08AA3034(entry), 0x08B64494(flag) and 0x08B77B1C(0x08A2C240) run. v0 = entry.
-void func_08A2C248(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 flag = 0x08CF65A8u;
-    const u32 entry = 0x08CF65B0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = flag;
-        if (sext(load8(flag), 8u) == 0u) {
-            ctx.gpr[4] = flag;
-            call_here(rt, ctx, 0x08B6441Cu);
-            const bool go = ctx.gpr[2] != 0u;
-            if (go) {
-                ctx.gpr[4] = entry;
-                call_here(rt, ctx, 0x08AA3034u);
-                ctx.gpr[4] = flag;
-                call_here(rt, ctx, 0x08B64494u);
-                ctx.gpr[4] = 0x08A2C240u;
-                call_here(rt, ctx, 0x08B77B1Cu);
-            }
-        }
-        ctx.gpr[2] = entry;
-    }
-}
 // Locks the word at a0 + 8 (0x08B344E0 / 0x08B3457C), calls 0x088619A8(a0 = word +4 of a0, a1 = record +0x7C, a2 = +0x80, a3 = +0x84, t0 = +0x88 when the byte at +0x19 is set) with the record at *a0, then unlocks. v0 = the call's result.
 void func_0885BDA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 8u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B344E0u); G[3] = word(rt, G[16]); G[2] = load8(G[3] + 0x19u); G[8] = 0u; if (G[2] != 0u) G[8] = word(rt, G[3] + 0x88u); G[4] = word(rt, G[16] + 4u); G[7] = word(rt, G[3] + 0x84u); G[5] = word(rt, G[3] + 0x7Cu); G[6] = word(rt, G[3] + 0x80u); call_here(rt, ctx, 0x088619A8u); G[16] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[16]; } G[16] = s0; G[17] = s1; }
 // Bit a1 of the table at *(a0 + 4) + 0x32C (word a1 >> 5). a2 & 0xFF == 0 clears it and v0 = the stored word; otherwise it is set only for 0 <= a1 < 14, and v0 = the holder word when it is not.
@@ -1198,7 +1174,6 @@ HOT192(0x08A40FB0u, func_08A40FB0, Word);
 HOT192(0x08A4101Cu, func_08A4101C, Word);
 HOT192(0x089BF490u, func_089BF490, Word);
 HOT192(0x089BF4FCu, func_089BF4FC, Word);
-HOT192(0x08A2C248u, func_08A2C248, Word);
 // HOT192(0x0885BDA8u, func_0885BDA8, Word);  // no comparable synthetic case yet
 HOT192(0x0886B47Cu, func_0886B47C, Word);
 // HOT192(0x08890C5Cu, func_08890C5C, Word);  // no comparable synthetic case yet

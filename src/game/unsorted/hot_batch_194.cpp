@@ -871,59 +871,6 @@ void func_089D8474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // +0x1C8 first (index = result - index - 1); then calls the method at vtable slot +0x1D0 and returns the word at +8 of its result,
 // or, when the byte at +0x8C is set, 1 if that word is 0 and 0 otherwise.
 void func_089DA370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; G[3] = word(rt, G[4]); G[2] = load8(G[4] + 0x8Cu); G[18] = word(rt, G[3] + 0x1D0u); if (G[2] != 0u) { G[2] = word(rt, G[3] + 0x1C8u); call_here(rt, ctx, G[2]); G[2] -= G[17]; G[17] = G[2] - 1u; } G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, G[18]); G[2] = word(rt, G[2] + 8u); G[4] = load8(G[16] + 0x8Cu); G[3] = G[2] < 1u ? 1u : 0u; if (G[4] != 0u) G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// 0x08A20858: takes the pair at +0x14 (object) and +0x18 (count) of the object at a0, clearing both. With a nonzero count it calls the
-// object's vtable slot +0x34 with (object, count) and f12 = 0.0, then tail-calls its vtable slot +0x38 with the same arguments.
-void func_08A20858(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 object = 0u;
-    u32 count = 0u;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object = word(rt, self + 0x14u);
-        count = word(rt, self + 0x18u);
-        ctx.gpr[16] = object;
-        ctx.gpr[17] = count;
-        put(rt, self + 0x18u, 0u);
-        put(rt, self + 0x14u, 0u);
-        ctx.gpr[5] = count;
-        ctx.fpr[12] = 0.0f;
-        if (count == 0u) return;
-        ctx.gpr[3] = word(rt, object);  // v1 = the vtable at the jalr: a method with no high word leaves it
-        const GuestResult result = call_guest(rt, ctx, word(rt, word(rt, object) + 0x34u), {object, count}, {0.0f});
-        ctx.gpr[2] = result.v0;
-        ctx.fpr[0] = result.f0;
-        ctx.gpr[3] = word(rt, object);  // v1 = the vtable again at the `jr`
-        target = word(rt, ctx.gpr[3] + 0x38u);
-    }
-    tail_call(ctx, target, {object, count});
-}
-// 0x08A23F64: sets the vtable of the object at a0 to 0x08CD06F8 and calls 0x08A23A2C on it. When the member at +0x18 is set, calls its
-// vtable slot 0 with the member and the word at +0x14 as a1, then clears the member and the word at +0x14. Then calls 0x08A780B0 on
-// the object and tail-calls 0x08A5BC54 on it with a1 = 0x1C and a2 = 4.
-void func_08A23F64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD06F8u);
-        call_here(rt, ctx, 0x08A23A2Cu);
-        const u32 member = word(rt, self + 0x18u);
-        if (member != 0u) {
-            ctx.gpr[17] = self + 0x14u;
-            ctx.gpr[4] = member;
-            ctx.gpr[5] = word(rt, self + 0x14u);
-            call_here(rt, ctx, word(rt, word(rt, member)));
-            put(rt, self + 0x18u, 0u);
-            put(rt, self + 0x14u, 0u);
-        }
-        ctx.gpr[4] = self;
-        call_here(rt, ctx, 0x08A780B0u);
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x1Cu, 4u});
-}
 // 0x08A580A4: calls vtable slot +0xD8 of the object at a0 with a1 (the count) and returns: 0 when the count is not below the result;
 // otherwise the word at +0x1C of the object plus the count when that word is set; otherwise the word at +0xC of the object at +0x18
 // plus the count (0x08A5BB7C is called first, with 0x08CAF7A0, when that object is 0).
@@ -1503,8 +1450,6 @@ HOT194(0x08944304u, func_08944304, Word);
 // HOT194(0x089C12F4u, func_089C12F4, Word);  // no comparable synthetic case yet
 // HOT194(0x089D8474u, func_089D8474, Word);  // no comparable synthetic case yet
 // HOT194(0x089DA370u, func_089DA370, Word);  // no comparable synthetic case yet
-HOT194(0x08A20858u, func_08A20858, Word);
-HOT194(0x08A23F64u, func_08A23F64, Word);
 HOT194(0x08A580A4u, func_08A580A4, Word);
 // HOT194(0x08A60E5Cu, func_08A60E5C, Word);  // no comparable synthetic case yet
 // HOT194(0x08A6576Cu, func_08A6576C, Word);  // no comparable synthetic case yet

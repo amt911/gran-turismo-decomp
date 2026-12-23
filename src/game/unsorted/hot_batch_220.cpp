@@ -193,43 +193,6 @@ void func_089E9620(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_089E96FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x24u), G[31]); G[20] = frame.at(4u); G[19] = G[4]; G[4] = G[20]; G[16] = G[6]; G[18] = 1u; G[17] = G[7]; call_here(rt, ctx, 0x089E5E50u); if (static_cast<std::int32_t>(G[16]) > 0) { G[16] = word(rt, G[17]); G[4] = 0x08CA78D8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[18] = G[2]; } G[16] = word(rt, frame.at(4u)); G[4] = 0x08CA7A10u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; G[5] = G[18]; call_here(rt, ctx, 0x089E7E4Cu); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[19]; if (G[19] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[20]; call_here(rt, ctx, 0x08A5B9ECu); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[16] = word(rt, frame.at(0x10u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); } }
 // 0x089E97D8: as 0x089E9544, with 0x089E7D1C(object, value) in place of 0x089E80A4.
 void func_089E97D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x24u), G[31]); G[20] = frame.at(4u); G[19] = G[4]; G[4] = G[20]; G[16] = G[6]; G[18] = 1u; G[17] = G[7]; call_here(rt, ctx, 0x089E5E50u); if (static_cast<std::int32_t>(G[16]) > 0) { G[16] = word(rt, G[17]); G[4] = 0x08CA78D8u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[18] = G[2]; } G[16] = word(rt, frame.at(4u)); G[4] = 0x08CA7A10u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; G[5] = G[18]; call_here(rt, ctx, 0x089E7D1Cu); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[19]; if (G[19] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[20]; call_here(rt, ctx, 0x08A5B9ECu); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[16] = word(rt, frame.at(0x10u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); } }
-// 0x08A208CC (a0 = holder, a1 = which, a2 = count byte, f12 / f13 = floats; f14 = the float at holder + 0x1C): when the holder's
-// word +0x18 is nonzero its virtual +0x34 and +0x38 are called with (holder, that word); otherwise, when the holder's word +0x14 is
-// null, nothing else is done and v0 = 0. Else the holder's object virtual +0x2C gets (holder, which, count, 0) and f12, f13, f14, its
-// result is stored at holder + 0x18 and v0 = (result != 0). f20 / f21 are the caller's f12 / f13 and are given back on return.
-void func_08A208CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder_self = ctx.gpr[4];
-    const u32 which = ctx.gpr[5];
-    const u32 count = ctx.gpr[6] & 0xFFu;
-    const float arg_f12 = ctx.fpr[12];
-    const float arg_f13 = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}, {52u, 0x20u}, {53u, 0x24u}});
-    ctx.fpr[20] = arg_f12;
-    ctx.fpr[21] = arg_f13;
-    ctx.fpr[12] = 0.0f;
-    const u32 link = word(rt, holder_self + 0x18u);
-    const u32 holder = word(rt, holder_self + 0x14u);
-    ctx.gpr[17] = link;
-    ctx.gpr[16] = holder;
-    bool go = true;
-    if (link != 0u) {
-        call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x34u), {holder, link});
-        call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x38u), {holder, link});
-    } else {
-        ctx.gpr[2] = 0u;
-        if (holder == 0u) go = false;
-    }
-    if (go) {
-        ctx.fpr[12] = arg_f12;
-        ctx.fpr[13] = arg_f13;
-        ctx.fpr[14] = float_at(rt, holder_self + 0x1Cu);
-        const GuestResult result = call_indirect(rt, ctx, word(rt, word(rt, holder) + 0x2Cu), {holder, which, count, 0u},
-                                                 {arg_f12, arg_f13, float_at(rt, holder_self + 0x1Cu)});
-        put(rt, holder_self + 0x18u, result.v0);
-        ctx.gpr[2] = result.v0 != 0u ? 1u : 0u;
-    }
-}
 // 0x08A33330 (a0 = output object, a1 = value): a leaf that splits the value into the fixed-point digits the asm computes with the
 // multu / msub pairs (multiplies by 0x31B5D43B, 0x95217CB1, 0x45E7B273 and 0x10624DD3 and subtracts 0x05265C00, 0x0036EE80, 0xEA60).
 // It stores 0x76C (halfword) at +0x14, the quotients at +0x17 / +0x18 / +0x19 / +0x1A, a zero byte at +0x16 and 1000 * remainder
@@ -496,7 +459,6 @@ HOT220(0x08855F30u, func_08855F30, Word);
 // HOT220(0x089E9620u, func_089E9620, Word);  // no comparable synthetic case yet
 // HOT220(0x089E96FCu, func_089E96FC, Word);  // no comparable synthetic case yet
 // HOT220(0x089E97D8u, func_089E97D8, Word);  // no comparable synthetic case yet
-HOT220(0x08A208CCu, func_08A208CC, Word);
 HOT220(0x08A33330u, func_08A33330, Word);
 // HOT220(0x08A52EC4u, func_08A52EC4, Word);  // no comparable synthetic case yet
 // HOT220(0x08A58EF0u, func_08A58EF0, Word);  // no comparable synthetic case yet

@@ -160,61 +160,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, unsigned header_register,
     if (static_cast<s32>(ctx.gpr[2]) <= 0) call_keep(rt, ctx, 0x08B8542Cu, {header, marker});
 }
 
-// 0x089DA994 (selector = a0, id = a1; only compared, never dereferenced): any selector but 1 answers v0 = 0xFFFF (the `ori` sits in
-// the delay slot of the selector test) except selector 0 with id 0xFFFF, which destroys 0x08CF5400 with 0x08B28DC4 and tail-calls the
-// same destructor for 0x08CF5428. Selector 1 with id 0xFFFF constructs the statics 0x08CF5428 / 0x08CF5400 (0x08B28DCC), hands the
-// 0x1C0-byte descriptor 0x08CF531C to 0x08A92114, copies eleven words 0x08C8CC28 down to 0x08C8CC00 into every other word of
-// 0x08CDEAB8, passes that table to 0x08B2095C, registers a callback pair with 0x0897D534 and then twelve (name, text, pair) entries
-// through 0x08C0645C (each pair is copied into a frame slot first); v0 is the last registration's result. s1 = 0x08CA0000 and
-// s0 = 0x08CF0000 while the body runs.
-void func_089DA994(Runtime &rt, AllegrexContext &ctx) {
-    const u32 selector = ctx.gpr[4];
-    const u32 id = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x70u);
-        if (selector != 1u) {
-            ctx.gpr[2] = 0xFFFFu;
-            if (selector != 0u || id != 0xFFFFu) return;
-            call_keep(rt, ctx, 0x08B28DC4u, {0x08CF5400u});
-        } else {
-            ctx.gpr[2] = 0xFFFFu;
-            if (id != 0xFFFFu) return;
-            call_keep(rt, ctx, 0x08B28DCCu, {0x08CF5428u});
-            call_keep(rt, ctx, 0x08B28DCCu, {0x08CF5400u});
-            ctx.gpr[17] = 0x08CA0000u;
-            call_keep(rt, ctx, 0x08A92114u, {0x08CF531Cu, 0x08CA7434u, 0x1C0u, 0x089DA8C4u, 0x089DBB5Cu, 0x089DA8E8u});
-            for (u32 index = 0u; index != 0xBu; ++index)
-                put(rt, 0x08CDEAB8u + 8u * index, word(rt, 0x08C8CC28u - 4u * index));
-            ctx.gpr[16] = 0x08CF0000u;
-            call_keep(rt, ctx, 0x08B2095Cu, {0x08CF53F8u, 0x08CDEAB8u, 0x0Bu});
-            call_keep(rt, ctx, 0x0897D534u, {0x08CF530Cu, 0x08CA7434u, 0x089DC0ECu, 0x089DB78Cu});
-            struct Registration {
-                u32 name;
-                u32 text;
-                u32 pair;
-            };
-            static constexpr Registration kRegistrations[] = {
-                {0x08CF53E8u, 0x08CA7440u, 0x08C8D364u}, {0x08CF53D8u, 0x08CA744Cu, 0x08C8D35Cu},
-                {0x08CF53C8u, 0x08CA7454u, 0x08C8D354u}, {0x08CF53B8u, 0x08CA745Cu, 0x08C8D34Cu},
-                {0x08CF53A8u, 0x08CA7468u, 0x08C8D344u}, {0x08CF5398u, 0x08CA7474u, 0x08C8D33Cu},
-                {0x08CF5388u, 0x08CA7480u, 0x08C8D334u}, {0x08CF5378u, 0x08CA7490u, 0x08C8D32Cu},
-                {0x08CF5368u, 0x08CA749Cu, 0x08C8D324u}, {0x08CF5358u, 0x08CA74A8u, 0x08C8D31Cu},
-                {0x08CF5348u, 0x08CA74B4u, 0x08C8D314u}, {0x08CF5338u, 0x08CA74BCu, 0x08C8D30Cu},
-            };
-            for (u32 index = 0u; index != 0xCu; ++index) {
-                const Registration &entry = kRegistrations[index];
-                const u32 slot = frame.at(0x58u - 8u * index);
-                put(rt, slot, word(rt, entry.pair));
-                put(rt, slot + 4u, word(rt, entry.pair + 4u));
-                call_keep(rt, ctx, 0x08C0645Cu, {entry.name, entry.text, slot, 0x08CF530Cu});
-            }
-            return;
-        }
-    }
-    tail_call(ctx, 0x08B28DC4u, {0x08CF5428u});
-}
-
 // 0x089DBCE8 (a0 = this): the vtable words 0x08CBC738 (at +0) and 0x08CBC970 (at +0x38) are stored, this + 0x13C and + 0x138 are
 // released (0x08A5B9EC), the counted block at this + 0x134 is freed, then three ranges of two 0xC-byte elements — the range
 // ending at this + 0x134 through 0x08C06684, the ones ending at +0x11C and +0x104 through 0x08BF0BF0 — are destroyed from the last
@@ -365,7 +310,6 @@ NEW111(0x089A4AE4u, func_089A4AE4, Word);
 NEW111(0x089B8580u, func_089B8580, Word);
 NEW111(0x089B9B48u, func_089B9B48, Word);
 NEW111(0x089D0A5Cu, func_089D0A5C, Word);
-NEW111(0x089DA994u, func_089DA994, Word);
 NEW111(0x089DBCE8u, func_089DBCE8, Word);
 NEW111(0x089F88A0u, func_089F88A0, Word);
 NEW111(0x089FFE38u, func_089FFE38, Word);

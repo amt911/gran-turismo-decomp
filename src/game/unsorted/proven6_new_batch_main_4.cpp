@@ -164,20 +164,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x089E8848 (a0, a1, a2): 0x089BD668(a0, a1, a2) gives the second argument of a tail call to 0x089E8408.
 
-// 0x08A135B8 (a0 = object): locks object + 0x10, reads the word at +0x1C0 (in the second call's delay slot, so before
-// it), unlocks and returns it.
-void func_08A135B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 inner = self + 0x10u;
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B34888u, {inner});
-    const u32 value = word(rt, self + 0x1C0u);
-    call(rt, ctx, 0x08B34B24u, {inner});
-    ctx.gpr[2] = value;
-}
-
 // 0x08A139E4: the same with the byte at +0x782.
 
 // 0x08A17CD8 (a0 = a holder, a1..a3, t0, t1): when word(word(a0)) is zero the tail call to 0x08966B20 gets
@@ -258,5 +244,4 @@ void func_08A66DB8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN4(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_4_p6::name, gt::ReturnKind::kind)
-MAIN4(0x08A135B8u, func_08A135B8, Word);
 MAIN4(0x08A66DB8u, func_08A66DB8, Word);

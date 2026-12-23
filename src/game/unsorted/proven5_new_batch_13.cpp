@@ -433,31 +433,6 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 // 0x0899315C (a0 = this): destructor - vtable word 0x08CCC098, second vtable word 0x08CCC2F0 at +0x38, the members at +0x130
 // and +0x12C released by 0x08A5B930 when set, then 0x08A0DD40(self) as a tail call.
 
-// 0x08A23F00 (a0 = this): vtable word 0x08CD06F8, the base setup 0x08A23A2C(self), the helper held at +0x18 (with the word at
-// +0x14) released through its first virtual and both words cleared, then 0x08A780B0(self) as a tail call.
-void func_08A23F00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self + 0x14u;
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD06F8u);
-        ctx.gpr[2] = 0x08CD06F8u;
-        call(rt, ctx, 0x08A23A2Cu, {self});
-        const u32 holder = self + 0x14u;
-        const u32 held = word(rt, holder + 4u);
-        ctx.gpr[3] = held;
-        if (held != 0u) {
-            const u32 function = word(rt, word(rt, held));
-            call_indirect(rt, ctx, function, {held, word(rt, holder)});
-            put(rt, holder + 4u, 0u);
-            put(rt, holder, 0u);
-        }
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // 0x08A4D37C: the singleton at 0x08CF68E8, when it is set: 0x08A4DD4C(it), the word is cleared and the instance (read again)
 // goes to 0x08A4D308 and then to 0x08B64654 as a tail call (the release chain).
 
@@ -515,6 +490,5 @@ void func_08A65328(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p5::name, gt::ReturnKind::kind)
 NEW13(0x0882A278u, func_0882A278, Word);
-NEW13(0x08A23F00u, func_08A23F00, Word);
 NEW13(0x08A6538Cu, func_08A6538C, Word);
 NEW13(0x08A65328u, func_08A65328, Word);

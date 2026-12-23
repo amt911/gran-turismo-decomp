@@ -186,24 +186,6 @@ void func_08B11434(Runtime &rt, AllegrexContext &ctx) { relink_members(rt, ctx, 
 // --- 0x089BFB70: tears down a member it may still hold, between two locks of the block at +0x2B0 ------------------------------
 
 // --- 0x089C12F4: hands an argument to the member at +0x230, then lets the held object see +0x22C -------------------------------
-void func_089C12F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        ctx.gpr[18] = self + 0x2B0u;
-        call_set(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
-        call_set(rt, ctx, 0x08B855E0u, {self + 0x230u, argument});
-        const u32 member = word(rt, self + 0x264u);
-        ctx.gpr[4] = member;
-        if (member != 0u) call_indirect(rt, ctx, word(rt, word(rt, member) + 0x1Cu), {member, self + 0x22Cu});
-    }
-    tail_call(ctx, 0x08B3457Cu, {self + 0x2B0u});
-}
-
 // --- 0x089D8474: stores a float at +0x1C of the entry a virtual answers ------------------------------------------------------
 
 // --- 0x089DA370: whether the entry a virtual answers has a nonzero word at +8 (or, reversed, is empty) --------------------------
@@ -263,7 +245,6 @@ void func_08AB1A10(Runtime &rt, AllegrexContext &ctx) {
 NEW15(0x08ACB548u, func_08ACB548, Word);
 NEW15(0x08B10CC4u, func_08B10CC4, Word);
 NEW15(0x08B11434u, func_08B11434, Word);
-NEW15(0x089C12F4u, func_089C12F4, Word);
 NEW15(0x08A733ACu, func_08A733AC, Word);
 NEW15(0x08A96120u, func_08A96120, Word);
 NEW15(0x08AB028Cu, func_08AB028C, Word);

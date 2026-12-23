@@ -228,43 +228,6 @@ void func_0890F90C(Runtime &rt, AllegrexContext &ctx) {
 // (the temporary's words +4, +8 and the frame), 0x08331254 runs when the word at sp+8 is set, and each of the `count` words of the array is
 // copied into element i (0x0812658C(begin + i * 16, array[i])). v0 = 0.
 
-// 0x089E68F8 (a0 = this): destructor: vtables 0x08CC93B0 at +0 and 0x08CC9608 at +0x38; the reference-counted string at +0x1E0 (header at
-// pointer - 0xC, count 0x08B60804 at pointer - 4, 0x08B8542C when it is not above zero); members +0x190 / +0x18C / +0x188 / +0x184
-// (0x08A5B9EC); two vectors at +0x168 and +0x174 (0x083FE614 over [begin, end), 0x08A5BC54 with the byte size when allocated); member
-// +0x15C; then 0x08196FCC(this).
-void func_089E68F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = word(rt, self + 0x1E0u);
-    put(rt, self, 0x08CC93B0u);
-    u32 header = text - 0xCu;
-    put(rt, self + 0x38u, 0x08CC9608u);
-    if (header != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x1u)});
-    }
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x190u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x18Cu});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x188u});
-    const u32 stop = self + 0x168u;
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x184u});
-    ctx.gpr[18] = stop;
-    u32 cursor = self + 0x180u;
-    if (stop != 0u) {
-        while (cursor != stop) {
-            cursor -= 0xCu;
-            call(rt, ctx, 0x08C02614u, {word(rt, cursor), word(rt, cursor + 4u), frame.at(0x0u)});
-            const u32 begin = word(rt, cursor);
-            const u32 bytes = static_cast<u32>(static_cast<s32>(word(rt, cursor + 8u) - begin) >> 2) << 2;
-            ctx.gpr[2] = begin;
-            if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, bytes, 4u});
-        }
-    }
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x15Cu});
-    call(rt, ctx, 0x0899AFCCu, {self});
-}
-
 // 0x08B484CC (a0 = this, a1 = key): virtual +0x14 of this; walks the list headed at *(this + 0x30) (nodes {item, ?, next at +8}): every node whose item's
 // first word equals the key (all nodes when key == -1) gets the virtual +0xAC(this, item), the item's word +0x40 and the item itself are released
 // through 0x08328E7C(word +0x28, ..), the node is unlinked (0x0831BC48(this + 0x2C, node)) and released; with a key the walk ends at the first match.
@@ -599,7 +562,6 @@ NEW58(0x089ECD64u, func_089ECD64, Word);
 NEW58(0x08B33E50u, func_08B33E50, Word);
 NEW58(0x08C2A444u, func_08C2A444, Word);
 NEW58(0x0890F90Cu, func_0890F90C, Word);
-NEW58(0x089E68F8u, func_089E68F8, Word);
 NEW58(0x08C219C4u, func_08C219C4, Word);
 NEW58(0x08A32F9Cu, func_08A32F9C, Word);
 NEW58(0x08BDD458u, func_08BDD458, Word);

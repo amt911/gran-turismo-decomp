@@ -197,28 +197,6 @@ private:
 // (0x08A5BA08), releases the old one at +0x40 (0x08A5B930), stores the new one, announces it (0x089AFE84(object, new))
 // and unlocks (0x08B3457C(0x08CF4ACC)). v0 = the unlock's answer.
 
-// 0x089CFD28 (a0 = this, a1 = a value, a2 = another): 0x08969188(&local, &word) prepares a stack pair (the word is the
-// third argument), 0x089CDDF8(this, value, &local) runs, the local is released (0x08A5B9EC(&local)) and
-// 0x089CFCCC(this, *(this + 0x198)) answers the state word stored at +0x1A0 (with +0x1C0 = 2).
-void func_089CFD28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 other = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 local = frame.at(4u);
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = local;
-    put(rt, frame.at(0u), other);
-    call_set(rt, ctx, 0x08969188u, {local, frame.at(0u)});
-    call_set(rt, ctx, 0x089CDDF8u, {self, value, local});
-    call_set(rt, ctx, 0x08A5B9ECu, {local});
-    const u32 state = call_set(rt, ctx, 0x089CFCCCu, {self, word(rt, self + 0x198u)});
-    put(rt, self + 0x1C0u, 2u);
-    put(rt, self + 0x1A0u, state);
-}
-
 // 0x089DA4E0 (a0 = this, a1 = a value): when the byte at +0x8C is set, slot 0x1C8(this) answers a frame, slot 0x1D0
 // (this, answer - value - 1) a record and f0 = its float at +0xC; otherwise slot 0x1D0(this) answers a record and f0 =
 // its float at +0x10.
@@ -433,7 +411,6 @@ void func_08C79ED8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p5::name, gt::ReturnKind::kind)
-NEW16(0x089CFD28u, func_089CFD28, Word);
 NEW16(0x08C79ED8u, func_08C79ED8, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot

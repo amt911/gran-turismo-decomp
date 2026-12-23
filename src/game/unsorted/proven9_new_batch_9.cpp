@@ -130,23 +130,6 @@ void release_member_then_base(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 // 0x0887EA1C (a0 = this): vtable 0x08CC10C8, the member built (0x0886AA0C(this, 2)), the object held at +0x70 released,
 // then 0x0886A858(this) finishes (tail call).
 
-// 0x08A23E9C (a0 = this): vtable 0x08CD06F8, 0x08A23A2C(this), the object held at +0x14 released (object at +0x18), then
-// 0x08A780B0(this) finishes (tail call).
-void func_08A23E9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, kS0S1); // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x14u;
-        ctx.gpr[2] = 0x08CD06F8u;
-        put(rt, self, 0x08CD06F8u); // the call's delay slot
-        call(rt, ctx, 0x08A23A2Cu, {self});
-        release_member(rt, ctx, self, 0x14u);
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // 0x08A1C49C (a0 = this): vtable 0x08CD0B38, the object held at +0x14 released (object at +0x18), 0x08A780B0(this) finishes.
 
 // 0x089F1120 (a0 = this): vtable 0x08CBA5F8, the pointer range at +0x20..+0x28 released (0x08B856B0, then the range with
@@ -180,4 +163,3 @@ void func_08A23E9C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p9::name, gt::ReturnKind::kind)
-NEW9(0x08A23E9Cu, func_08A23E9C, Word);

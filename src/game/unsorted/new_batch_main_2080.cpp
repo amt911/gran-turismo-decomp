@@ -122,28 +122,6 @@ void func_08AB62EC(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08A7C9E8: as 0x08A7C8A4 with the init 0x08A69B3C and the build 0x08A74A4C.
 
-// 0x08A2DE64 (a0 = this): call 0x08A76ACC(this); vtable 0x08CBE590; the singleton at 0x08CF6648 is created once
-// (0x08B62344(8) then 0x08B0ACDC(instance), flag byte 0x08CF664C = 1); v0 = the singleton's word, or 0x08CF0000 when created.
-void func_08A2DE64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CBE590u);
-    const u32 existing = word(rt, 0x08CF6648u);
-    if (existing == 0u) {
-        const u32 instance = call(rt, ctx, 0x08B62344u, {8u});
-        ctx.gpr[16] = instance;
-        call(rt, ctx, 0x08B0ACDCu, {instance});
-        put(rt, 0x08CF6648u, instance);
-        rt.memory().store8(0x08CF664Cu, 1u);
-        ctx.gpr[2] = 0x08CF0000u;
-    } else {
-        ctx.gpr[2] = existing;
-    }
-}
-
 // 0x08C7A730 (a0 = this, a1): vtable 0x08CDC454, +8 = 0x08CDC468, +0xB0 = 0x08CDC47C; call 0x08C786B4(this+0xC, a1);
 // call 0x08C553B0(this, 0x08CDC424); +0xB0 = 0x08CDB088; tail call 0x08B6543C(this+0xB0), with v0 = 0x08CDB088.
 
@@ -157,4 +135,3 @@ void func_08A2DE64(Runtime &rt, AllegrexContext &ctx) {
 #define NEW2080(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2080::name, gt::ReturnKind::kind)
 NEW2080(0x08AB59A8u, func_08AB59A8, Word);
 NEW2080(0x08AB62ECu, func_08AB62EC, Word);
-NEW2080(0x08A2DE64u, func_08A2DE64, Word);

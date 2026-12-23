@@ -208,41 +208,6 @@ void func_0897767C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (tail) jump(ctx, target);
 }
 void func_0899E2A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CCB5F8u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CCB850u; put(rt, G[16] + 0x38u, G[2]); G[4] += 0x16Cu; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x168u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x164u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x160u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x089A29E4u); }
-// 0x089C3CF0: f12 *= 0.0f (0x3C8EFA35); calls 0x08B49F68(a0) and multiplies by its f0: self += (k * x, k * y) into the
-// words at +0xC and +0x10 from +0 and +4; f0 = k * y.
-void func_089C3CF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.fpr[12] = psp_mul(ctx.fpr[12], std::bit_cast<float>(0x3C8EFA35u));
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    const u32 self = G[4];
-    G[16] = self;
-    call_here(rt, ctx, 0x08B49F68u);
-    const float scale = ctx.fpr[0];
-    const float x = float_at(rt, self + 0x0u);
-    const float y = float_at(rt, self + 0x4u);
-    const float vx = float_at(rt, self + 0xCu);
-    const float vy = float_at(rt, self + 0x10u);
-    ctx.fpr[0] = psp_mul(scale, y);
-    put_float(rt, self + 0xCu, vx + psp_mul(scale, x));
-    put_float(rt, self + 0x10u, vy + ctx.fpr[0]);
-}
-// 0x089C3D4C: as 0x089C3CF0 with the offsets swapped: reads +0xC and +0x10 as x and y, writes the words at +0 and +4.
-void func_089C3D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.fpr[12] = psp_mul(ctx.fpr[12], std::bit_cast<float>(0x3C8EFA35u));
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    const u32 self = G[4];
-    G[16] = self;
-    call_here(rt, ctx, 0x08B49F68u);
-    const float scale = ctx.fpr[0];
-    const float x = float_at(rt, self + 0xCu);
-    const float y = float_at(rt, self + 0x10u);
-    const float vx = float_at(rt, self + 0x0u);
-    const float vy = float_at(rt, self + 0x4u);
-    ctx.fpr[0] = psp_mul(scale, y);
-    put_float(rt, self + 0x0u, vx + psp_mul(scale, x));
-    put_float(rt, self + 0x4u, vy + ctx.fpr[0]);
-}
 // 0x089C6A58 (a0 = object): the object's word 0 becomes the vtable 0x08CCD338. When its pointer at +0x240 is set and is neither
 // the object's end pointer (+0x4D0, kept in a1 as the asm does) nor zero, the function at the first word of that pointer is called
 // with the +0x240 address. Then 0x08B22AF0(object + 0x208) runs and the object tail-calls 0x08978B04.
@@ -1546,8 +1511,6 @@ HOT188(0x088FDFE0u, func_088FDFE0, Word);
 // HOT188(0x088FE308u, func_088FE308, Word);  // no comparable synthetic case yet
 HOT188(0x0897767Cu, func_0897767C, Word);
 // HOT188(0x0899E2A8u, func_0899E2A8, Word);  // no comparable synthetic case yet
-HOT188(0x089C3CF0u, func_089C3CF0, Word);
-HOT188(0x089C3D4Cu, func_089C3D4C, Word);
 // HOT188(0x089C6A58u, func_089C6A58, Word);  // no comparable synthetic case yet
 HOT188(0x089CE09Cu, func_089CE09C, Word);
 HOT188(0x089CE508u, func_089CE508, Word);

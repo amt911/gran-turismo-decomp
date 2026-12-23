@@ -66,42 +66,6 @@ private:
 // nothing else happens and v0 = 0. Otherwise a 0x18-byte block from 0x08B2B5E0 gets the six words from +0x300 and is
 // registered in the global list 0x08CE2CF0 with 0x08A52AB8; v0 = the count at 0x08CE2CEC plus one, stored back.
 
-// 0x089D04F4 (a0 = this): vtable words 0x08CC9D60 (at +0) and 0x08CC9FB8 (at +0x38) are stored; the members at
-// +0x188, +0x184, +0x180, +0x17C and +0x154 are released; the two 12-byte records at +0x16C and +0x160 go through
-// 0x08C02614 and their allocation (0x08A5BC54, byte count from words +8 and +0); the word +0x150's header is
-// released (0x08B60804 / 0x08B8542C) and 0x08995714(this) finishes. v0 = its answer.
-void func_089D04F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = self + 0x160u;
-    put(rt, self, 0x08CC9D60u);
-    ctx.gpr[2] = 0x08CC9D60u;
-    put(rt, self + 0x38u, 0x08CC9FB8u);
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x188u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x184u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x180u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x17Cu});
-    if (self + 0x160u != 0u && self + 0x160u != self + 0x178u) {
-        for (u32 record = self + 0x178u - 0xCu;; record -= 0xCu) {
-            call(rt, ctx, 0x08C02614u, {word(rt, record), word(rt, record + 4u), frame.at(1u)});
-            const u32 begin = word(rt, record);
-            const u32 bytes = static_cast<u32>(static_cast<s32>(word(rt, record + 8u) - begin) >> 2) << 2;
-            if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, bytes, 4u});
-            if (record == self + 0x160u) break;
-        }
-    }
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x154u});
-    const u32 header = word(rt, self + 0x150u);
-    const u32 object = header - 0xCu;
-    if (object != 0x08D74FD0u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08B8542Cu, {object, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08995714u, {self});
-}
-
 // 0x08A6DB54 (a0 = this, a1 = a pair, a3 = pointer to a member): the member's virtual +0xC fills the local at
 // sp+4; the two 12-byte headers below this[+0x14] and below that answer are compared by 0x08B36170 (a nonzero answer
 // replaces their difference, the smaller header passed as the fourth argument), the complement's sign bit becomes
@@ -261,7 +225,6 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
-NEW962(0x089D04F4u, func_089D04F4, Word);
 NEW962(0x08B33790u, func_08B33790, Word);
 NEW962(0x08BDD558u, func_08BDD558, Word);
 NEW962(0x08C0C0E4u, func_08C0C0E4, Word);

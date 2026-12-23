@@ -606,42 +606,6 @@ void func_08A37510(Runtime &rt, AllegrexContext &ctx) {
 // byte, the halfword +0x52, the two floats +0x30 and -(+0x34) truncated plus one), the width byte rounded up to a multiple of 4, and the
 // halfword +0x12 = ((width / 2) * the byte at +5 + 15) & ~15; v0 = 1.
 
-// 0x08A1EC18 (a0 = a buffer, a1 = a length, a2 / a3 / t0 / t1 = four output words, all cleared): 0x08AF6CE8 must answer non-zero (else 0);
-// the length is reduced by the word at +0x20 of the buffer when that is set (the reduction is the tail), the head (length - tail bytes)
-// goes to a block from 0x08B2B5E0 (copied by 0x08B79A88) and its pointer / size to a2 / a3, the tail, when there is one, to a block from
-// 0x08B59AC8 (pointer in t0, size in t1); v0 = 1.
-void func_08A1EC18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 buffer = ctx.gpr[4];
-    u32 length = ctx.gpr[5];
-    const u32 head_out = ctx.gpr[6];
-    const u32 head_size_out = ctx.gpr[7];
-    const u32 tail_out = ctx.gpr[8];
-    const u32 tail_size_out = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, head_out, 0u);
-    put(rt, head_size_out, 0u);
-    put(rt, tail_out, 0u);
-    put(rt, tail_size_out, 0u);
-    if (call(rt, ctx, 0x08AF6CE8u, {buffer, length, head_out, head_size_out, tail_out, tail_size_out}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 reduction = word(rt, buffer + 0x20u);
-    const u32 tail = reduction != 0u ? length - reduction : 0u;
-    length -= tail;
-    put(rt, head_size_out, length);
-    const u32 head = call(rt, ctx, 0x08B2B5E0u, {length});
-    put(rt, head_out, head);
-    call(rt, ctx, 0x08B79A88u, {head, buffer, word(rt, head_size_out)});
-    if (tail != 0u) {
-        const u32 block = call(rt, ctx, 0x08B59AC8u, {tail});
-        put(rt, tail_out, block);
-        put(rt, tail_size_out, tail);
-        call(rt, ctx, 0x08B79A88u, {word(rt, tail_out), buffer + length, tail});
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08AB4168 (a0 = the result string slot, a1 = a value, a2 = a holder): the holder's object (null-checked) answers its virtual slot 0x3C,
 // 0x08AB4090(string A, a1, answer) fills a string on the frame, 0x08A6D2D4 copies it, 0x08A76ABC(a0, copy) stores it into a0's slot, the
 // copy's scope is closed, the first string is released (empty rep 0x08D74FD0, freed by 0x08B8542C); v0 = a0.
@@ -980,7 +944,6 @@ NEW_MAIN57(0x08AEC61Cu, func_08AEC61C, Word);
 NEW_MAIN57(0x08B95120u, func_08B95120, Word);
 NEW_MAIN57(0x08997A4Cu, func_08997A4C, Word);
 NEW_MAIN57(0x08A37510u, func_08A37510, Word);
-NEW_MAIN57(0x08A1EC18u, func_08A1EC18, Word);
 NEW_MAIN57(0x08AC8FDCu, func_08AC8FDC, Word);
 NEW_MAIN57(0x08B9355Cu, func_08B9355C, Word);
 NEW_MAIN57(0x0885F46Cu, func_0885F46C, Word);

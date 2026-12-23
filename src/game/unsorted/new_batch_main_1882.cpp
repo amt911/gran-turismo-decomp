@@ -143,26 +143,6 @@ void func_08A44C7C(Runtime &rt, AllegrexContext &ctx) {
     allocate_construct_register(rt, ctx, 0x20u, 0x08A44460u, 0x08A76AB4u);
 }
 
-// 0x089FE4A8 (this = a0, argument = a1): base constructor func_08A0D658(this, argument), vtable words 0x08CC84E0 at
-// +0 and 0x08CC8738 at +0x38, then a tail call to func_08A17B10(this + 0x120, argument); v0 = 0x08CC8738.
-void func_089FE4A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    u32 sub_object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedS saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        (void)call(rt, ctx, 0x08A0D658u, {self, argument});
-        put(rt, self, 0x08CC84E0u);
-        put(rt, self + 0x38u, 0x08CC8738u);
-        sub_object = self + 0x120u;
-        ctx.gpr[2] = 0x08CC8738u;
-    }
-    tail_call(ctx, 0x08A17B10u, {sub_object, argument});
-}
-
 // 0x08A4DE78 (a0 = object, a1 = member stored at +0x20, a2 = byte stored at +0x24): base construct func_08B36290,
 // vtable 0x08CD1EF8 at +0, the member, and the byte (a2 & 0xFF); v0 = 0x08CD1EF8.
 void func_08A4DE78(Runtime &rt, AllegrexContext &ctx) {
@@ -191,61 +171,6 @@ void func_08A4DE78(Runtime &rt, AllegrexContext &ctx) {
 // 0x08935044 (a0 = object): func_08934F78(word +0, word +4), then the four words at +0xC0..+0xCC of the global
 // 0x08CF2968 are copied into +0x58..+0x64; v0 = the first copied word and the tail call func_0893388C gets the last
 // two (a0/a1 as the asm leaves them).
-
-// 0x089FF1C0 (a0 = object): base construct func_08A0FDD8, vtable words 0x08CC73A8 at +0 and 0x08CC7588 at +0x38, a
-// member built at +0x78 from this, the word 1 at +0x94 and a zero byte at +0x98; v0 = 1.
-void func_089FF1C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedS saved(ctx);
-    ctx.gpr[16] = self;
-    (void)call(rt, ctx, 0x08A0FDD8u, {self});
-    put(rt, self, 0x08CC73A8u);
-    put(rt, self + 0x38u, 0x08CC7588u);
-    (void)call(rt, ctx, 0x089B883Cu, {self + 0x78u, self});
-    put(rt, self + 0x94u, 1u);
-    rt.memory().store8(self + 0x98u, 0u);
-    ctx.gpr[2] = 1u;
-}
-
-// 0x08A03D58 (a0 = object): base construct func_08A76ACC, vtable 0x08CBBE10 at +0, four floats of 1.0 at
-// +0x20..+0x2C and the word -1 at +0x30; v0 = -1 and f0 = 1.0.
-void func_08A03D58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedS saved(ctx);
-    ctx.gpr[16] = self;
-    (void)call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CBBE10u);
-    const u32 v1 = self + 0x20u;
-    put_float(rt, v1 + 0xCu, 1.0f);
-    put_float(rt, v1 + 0x8u, 1.0f);
-    put_float(rt, v1 + 0x4u, 1.0f);
-    put_float(rt, self + 0x20u, 1.0f);
-    put(rt, v1 + 0x10u, 0xFFFFFFFFu);
-    ctx.fpr[0] = 1.0f;
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
-// 0x08A1A8C0 (a0 = object): base construct func_08AD023C, vtable 0x08CD0698 at +0, +0x64 and +0x90 cleared, members
-// built at +0x68 and +0x44, then the tail call func_08ABFF0C(this + 0x30, 1); v0 is that member's constructor.
-void func_08A1A8C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedS saved(ctx);
-        ctx.gpr[16] = self;
-        (void)call(rt, ctx, 0x08AD023Cu, {self});
-        put(rt, self, 0x08CD0698u);
-        put(rt, self + 0x64u, 0u);
-        (void)call(rt, ctx, 0x08B28DCCu, {self + 0x68u});
-        put(rt, self + 0x90u, 0u);
-        result = call(rt, ctx, 0x08ABFF0Cu, {self + 0x44u, 1u});
-        ctx.gpr[2] = result;
-    }
-    tail_call(ctx, 0x08ABFF0Cu, {self + 0x30u, 1u});
-}
 
 // 0x08A32B74 (a0 = object): base construct func_08A76ACC, vtable 0x08CB8AC8 at +0, +0x14 built, +0x18 built from it,
 // +0x42C cleared; v0 is the second constructor's answer.
@@ -281,7 +206,6 @@ NEW1615(0x089B9828u, func_089B9828, Word);
 NEW1615(0x089CC710u, func_089CC710, Word);
 NEW1615(0x089D08B0u, func_089D08B0, Word);
 NEW1615(0x089E23E0u, func_089E23E0, Word);
-NEW1615(0x089FE4A8u, func_089FE4A8, Word);
 NEW1615(0x08A37CBCu, func_08A37CBC, Word);
 NEW1615(0x08A393ECu, func_08A393EC, Word);
 NEW1615(0x08A39CCCu, func_08A39CCC, Word);
@@ -295,7 +219,4 @@ NEW1615(0x08A41118u, func_08A41118, Word);
 NEW1615(0x08A43BC8u, func_08A43BC8, Word);
 NEW1615(0x08A44C7Cu, func_08A44C7C, Word);
 NEW1615(0x08A4DE78u, func_08A4DE78, Word);
-NEW1615(0x089FF1C0u, func_089FF1C0, Word);
-NEW1615(0x08A03D58u, func_08A03D58, Word);
-NEW1615(0x08A1A8C0u, func_08A1A8C0, Word);
 NEW1615(0x08A32B74u, func_08A32B74, Word);

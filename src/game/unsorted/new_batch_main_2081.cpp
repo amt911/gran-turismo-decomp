@@ -229,29 +229,6 @@ void func_08AA462C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x089D6418: stores the vtable and the arguments in the object at a0; calls 0x08965984 first, and 0x08A5BA08 when a2 is set.
-void func_089D6418(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const float f12 = ctx.fpr[12];
-    const float f13 = ctx.fpr[13];
-    call_result_f(rt, ctx, 0x08965984u, {self, ctx.gpr[5], a2, a3}, {f12, f13});
-    put(rt, self, 0x08CC9628u);
-    put(rt, self + 0x24u, a2);
-    u32 ret = 0x08CC9628u;
-    if (a2 != 0u) ret = call(rt, ctx, 0x08A5BA08u, {a2});
-    put_float(rt, self + 0x38u, f13);
-    put(rt, self + 0x28u, a3);
-    put(rt, self + 0x2Cu, t0);
-    put(rt, self + 0x30u, t1);
-    put_float(rt, self + 0x34u, f12);
-    ctx.gpr[2] = ret;
-}
-
 // 0x08890A1C: looks up a word-swapped field through the table at +0xDC of the record a0 holds; the result is that value
 // plus (a2 << 4). The branches add the object's own word at +0 when the record's first table entry is zero.
 void func_08890A1C(Runtime &rt, AllegrexContext &ctx) {
@@ -379,7 +356,6 @@ NEW2081(0x08B2B55Cu, func_08B2B55C, Word);
 NEW2081(0x0893215Cu, func_0893215C, Word);
 NEW2081(0x089FA1F4u, func_089FA1F4, Word);
 NEW2081(0x08AA462Cu, func_08AA462C, Word);
-NEW2081(0x089D6418u, func_089D6418, Word);
 NEW2081(0x08890A1Cu, func_08890A1C, Word);
 NEW2081(0x08B0FAECu, func_08B0FAEC, Word);
 NEW2081(0x08B0F3A4u, func_08B0F3A4, Word);

@@ -145,53 +145,6 @@ void release_record(Runtime &rt, AllegrexContext &ctx, u32 record) {
 // 0x307, 0x383, 0x385 and 0x3C7 are not immediates of the asm: they are the single values of the ranges the tree
 // narrows around 0x306 / 0x308, 0x382 / 0x384, 0x384 / 0x386 and 0x3C6 / 0x3C8.
 constexpr u32 kind_code(u32 low) { return 0x80110000u | low; }
-void func_08A1CB1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = object;
-    call(rt, ctx, 0x08ACB4F8u, {object});
-    u32 result = 0xDu;
-    switch (word(rt, object + 0x24u)) {
-    case 0x00000000u: result = 0u; break;
-    case 0x00000001u: result = 1u; break;
-    case 0x00000002u: result = 2u; break;
-    case kind_code(0x301u): result = 3u; break;
-    case kind_code(0x302u): result = 4u; break;
-    case kind_code(0x305u): result = 7u; break;
-    case kind_code(0x306u): result = 8u; break;
-    case kind_code(0x306u) + 1u: result = 9u; break;
-    case kind_code(0x308u): result = 0xAu; break;
-    case kind_code(0x309u): result = 0xCu; break;
-    case kind_code(0x30Bu): result = 0xBu; break;
-    case kind_code(0x341u): result = 3u; break;
-    case kind_code(0x342u): result = 4u; break;
-    case kind_code(0x344u): result = 6u; break;
-    case kind_code(0x345u): result = 7u; break;
-    case kind_code(0x347u): result = 9u; break;
-    case kind_code(0x348u): result = 0xAu; break;
-    case kind_code(0x34Bu): result = 0xBu; break;
-    case kind_code(0x381u): result = 3u; break;
-    case kind_code(0x382u): result = 4u; break;
-    case kind_code(0x382u) + 1u: result = 5u; break;
-    case kind_code(0x384u): result = 6u; break;
-    case kind_code(0x384u) + 1u: result = 7u; break;
-    case kind_code(0x386u): result = 8u; break;
-    case kind_code(0x388u): result = 0xAu; break;
-    case kind_code(0x38Bu): result = 0xBu; break;
-    case kind_code(0x3C1u): result = 3u; break;
-    case kind_code(0x3C2u): result = 4u; break;
-    case kind_code(0x3C5u): result = 7u; break;
-    case kind_code(0x3C6u): result = 8u; break;
-    case kind_code(0x3C6u) + 1u: result = 9u; break;
-    case kind_code(0x3C8u): result = 0xAu; break;
-    case kind_code(0x3CBu): result = 0xBu; break;
-    default: break;
-    }
-    ctx.gpr[5] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x08B114CC (a0 = the caller's object, a1 = the state object): 0x08B0DD88(a1) first; when it answers 0 nothing else
 // runs. The word at +0x7C of the state object picks a virtual (0x4C / 0x50 / 0x64 / 0x54 / 0x58 / 0x5C / 0x60 / 0x70
 // with (a0, a1), or 0x48 checked first for states 0 / 1), and everything but the 0 / 1 failure path also calls
@@ -205,4 +158,3 @@ void func_08A1CB1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN209(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_209_p5::name, gt::ReturnKind::kind)
-MAIN209(0x08A1CB1Cu, func_08A1CB1C, Word);

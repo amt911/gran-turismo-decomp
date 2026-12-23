@@ -318,36 +318,6 @@ u32 release_block(Runtime &rt, AllegrexContext &ctx, u32 address) {
 // 0x089ECE50 (a0 = self): a destructor - stores the vtable word, runs 0x089EC798, frees the vector at +0x14 through
 // 0x08C0A850/0x08A5BC54, releases +0x10 and the two blocks at +8 and +4 and finishes with 0x08B64654.
 
-// 0x089FB168 (a0 = vector of 0x20-byte elements, a1 = new count): shrinks to a1 (0x08C0DBBC) or grows by the difference
-// (0x08C0E3B8, a default element at sp); with one element already there and two or more wanted, every new element is a copy of
-// the first (0x089641C4 and its +0x10 word). v0 = 1 when nothing was filled and the count was not below 2, else 0.
-// 0x08A08A38 (a0 = self): a destructor - two vtable words (+0 and +0x38), 0x089F9B74 on +0x10C, the two lists at +0x100 and
-// +0xF4 and +0xE8 through 0x08C12060/0x08BEEA84 and 0x08B35254/0x08A5BC54, then 0x0896BC0C on self.
-void func_08A08A38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self + 0xE8u;
-    ctx.gpr[17] = self + 0xF4u;
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CBC288u);
-    put(rt, self + 0x38u, 0x08CBC4C0u);
-    call(rt, ctx, 0x089F9B74u, {self + 0x10Cu});
-    call(rt, ctx, 0x08C12060u, {word(rt, self + 0x100u), word(rt, self + 0x104u), frame.at(2u)});
-    if (word(rt, self + 0x100u) != 0u) call(rt, ctx, 0x08B35254u, {word(rt, self + 0x100u)});
-    const u32 second_vector = self + 0xF4u;
-    const u32 first_vector = self + 0xE8u;
-    call(rt, ctx, 0x08BEEA84u, {word(rt, second_vector), word(rt, second_vector + 4u), frame.at(1u)});
-    const u32 second_base = word(rt, second_vector);
-    if (second_base != 0u)
-        call(rt, ctx, 0x08A5BC54u, {second_base, (word(rt, second_vector + 8u) - second_base) >> 2 << 2, 4u});
-    call(rt, ctx, 0x08BEEA84u, {word(rt, first_vector), word(rt, first_vector + 4u), frame.at(0u)});
-    const u32 first_base = word(rt, first_vector);
-    if (first_base != 0u)
-        call(rt, ctx, 0x08A5BC54u, {first_base, (word(rt, first_vector + 8u) - first_base) >> 2 << 2, 4u});
-    ctx.gpr[2] = call(rt, ctx, 0x0896BC0Cu, {self});
-}
-
 // 0x08A7531C (a0 = output string, a1 = the object): builds the string at sp+4 through 0x08AAB5DC/0x08AABA8C with three literals,
 // the text of 0x08A5D454 and the word at +4 of the object at +0x14, then 0x08B88F44 writes it to the output. v0 = the output.
 void func_08A7531C(Runtime &rt, AllegrexContext &ctx) {
@@ -459,7 +429,6 @@ void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_disp
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19::name, gt::ReturnKind::kind)
-NEW19(0x08A08A38u, func_08A08A38, Word);
 NEW19(0x08A7531Cu, func_08A7531C, Word);
 NEW19(0x08B44B24u, func_08B44B24, Word);
 NEW19(0x08B79E68u, func_08B79E68, Word);

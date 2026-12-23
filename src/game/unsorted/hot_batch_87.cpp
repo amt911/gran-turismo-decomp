@@ -377,33 +377,6 @@ void func_08BE46A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {record});
 }
 
-// func_089EF8A8(this): this[0] = D_08CBF080, this[0x38] = D_08CBF2BC; func_08A5B9EC(this + 0x244), func_08A5B9EC(this + 0x240); the string bodies of this[0x23C] and this[0x238] are released (shared empty body D_08D74FD0: func_08B60804(p - 4, -1), an answer <= 0 frees it with
-// func_08B8542C(body, sp + 1) for the first and (body, sp) for the second); func_089E2430(this); the tail-position call func_08A5BC54(this, 0xE70, 4). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty body of either string (the `beq s1, s2` skips at 0x089EF8FC and 0x089EF92C) is never met -> only the release of non-shared bodies ran.
-void func_089EF8A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CBF080u);
-    put(rt, self + 0x38u, 0x08CBF2BCu);
-    ctx.gpr[4] = self + 0x244u;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {self + 0x244u});
-    ctx.gpr[4] = self + 0x240u;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {self + 0x240u});
-    ctx.gpr[18] = 0x08D74FD0u;
-    ctx.gpr[3] = word(rt, self + 0x23Cu);
-    release_body(rt, ctx, word(rt, self + 0x23Cu), 0x08D74FD0u, 0x08B8542Cu, frame.at(1u), 17u);
-    ctx.gpr[2] = word(rt, self + 0x238u);
-    release_body(rt, ctx, word(rt, self + 0x238u), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u), 17u);
-    ctx.gpr[4] = self;
-    (void)call_keep(rt, ctx, 0x089E2430u, {self});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0xE70u;
-    ctx.gpr[6] = 4u;
-    (void)call_keep(rt, ctx, 0x08A5BC54u, {self, 0xE70u, 4u});
-}
-
 // func_0881D450(out): a holder h at sp + 4 = func_0881BD98(sp + 4) (its object o = *h, null: func_08A5BB7C(D_08C98F48) first); r = func_0881B068(o); func_08A5B9EC(sp + 4); a record at sp + 8 = func_088A79AC(sp + 8, 0); with r[0x10] and r[0x14] not both -1 (the pair r[0x10]:r[0x14]):
 // func_088A58A4(sp + 8, -1, r[0x10], r[0x14]) and func_088A599C(sp + 8, r[0xC]); func_08857EE4(sp, sp + 8, 0); unless `out` is sp func_08A5BAD8(out, [sp]); func_08A5B9EC(sp) and func_088A7548(sp + 8). v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object (the assertion call skipped by `bnez s0` at 0x0881D484), a pair other than -1:-1 (the `bne v0, a1` at 0x0881D4C8 / `beql v1` at 0x0881D4D0 would run func_088A58A4 and func_088A599C, 0x0881D4D8-0x0881D4E8: read from the asm only) and `out` being sp (the copy skipped by `beq s3, sp`).
@@ -455,51 +428,6 @@ void func_0881D450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x088A7548u, {record});
 }
 
-// func_089E6520(this): func_08A02218(this); the words at byte offsets 0x1D4, 0x19C, 0x1A0, 0x1AC, 0x1B0, 0x1BC, 0x1C4 and 0x1CC = -1 and at 0x1B8, 0x1C8, 0x1C0 = 0 (0x1D0 = 0 in the delay slot of the next call); m = func_089BD4DC(this), with m set func_08B855E0(this + 0x1E0, m + 0x128);
-// then three string lookups: t = func_08A69B3C(sp + 8, D_08CA7A1C), func_08A7BFD0(this, this + 0x184, t), func_08A69D68(t); the same with sp + 4 / D_08CA7A2C / this + 0x188 and sp / D_08CA7A3C / this + 0x18C. v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null m = func_089BD4DC(this) (the `beqz v0` at 0x089E6584 skips func_08B855E0) never ran.
-void func_089E6520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[18] = frame.at(4u);
-    ctx.gpr[17] = frame.at(8u);
-    ctx.gpr[16] = self;
-    (void)call_keep(rt, ctx, 0x08A02218u, {self});
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[4] = self;
-    put(rt, self + 0x1D4u, 0xFFFFFFFFu);
-    put(rt, self + 0x19Cu, 0xFFFFFFFFu);
-    put(rt, self + 0x1A0u, 0xFFFFFFFFu);
-    put(rt, self + 0x1ACu, 0xFFFFFFFFu);
-    put(rt, self + 0x1B0u, 0xFFFFFFFFu);
-    put(rt, self + 0x1B8u, 0u);
-    put(rt, self + 0x1BCu, 0xFFFFFFFFu);
-    put(rt, self + 0x1C8u, 0u);
-    put(rt, self + 0x1CCu, 0xFFFFFFFFu);
-    put(rt, self + 0x1C0u, 0u);
-    put(rt, self + 0x1C4u, 0xFFFFFFFFu);
-    put(rt, self + 0x1D0u, 0u);
-    const std::uint32_t source = call_keep(rt, ctx, 0x089BD4DCu, {self});
-    ctx.gpr[5] = source + 0x128u;
-    ctx.gpr[4] = self + 0x1E0u;
-    if (source != 0u) (void)call_keep(rt, ctx, 0x08B855E0u, {self + 0x1E0u, source + 0x128u});
-    static constexpr std::uint32_t kNames[3] = {0x08CA7A1Cu, 0x08CA7A2Cu, 0x08CA7A3Cu};
-    static constexpr std::uint32_t kFields[3] = {0x184u, 0x188u, 0x18Cu};
-    const std::uint32_t temps[3] = {frame.at(8u), frame.at(4u), frame.at(0u)};
-    for (unsigned i = 0u; i < 3u; ++i) {
-        ctx.gpr[4] = temps[i];
-        ctx.gpr[5] = kNames[i];
-        (void)call_keep(rt, ctx, 0x08A69B3Cu, {temps[i], kNames[i]});
-        ctx.gpr[6] = temps[i];
-        ctx.gpr[5] = self + kFields[i];
-        ctx.gpr[4] = self;
-        (void)call_keep(rt, ctx, 0x08A7BFD0u, {self, self + kFields[i], temps[i]});
-        ctx.gpr[4] = temps[i];
-        (void)call_keep(rt, ctx, 0x08A69D68u, {temps[i]});
-    }
-}
-
 }  // namespace
 }  // namespace hot_batch_87
 }  // namespace gt::game
@@ -519,7 +447,6 @@ HOT87(0x08BE46A8u, func_08BE46A8, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x0883B600u, func_0883B600, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x089C1368u, func_089C1368, Word);
 // Not registered (every case would start a thread (not comparable)): HOT87(0x089C151Cu, func_089C151C, Word);
-HOT87(0x089EF8A8u, func_089EF8A8, Word);
 // Not registered (no compared case changed memory): HOT87(0x0888CFCCu, func_0888CFCC, Word);
 // Not registered (compared only with a null node (the early return: the tree walk, the shared-pointer release and the string release never ran) and no compared case changed memory): HOT87(0x08B9355Cu, func_08B9355C, Word);
 // Not registered (no compared case changed memory): HOT87(0x08ABECA0u, func_08ABECA0, Word);
@@ -529,4 +456,3 @@ HOT87(0x089EF8A8u, func_089EF8A8, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BD787Cu, func_08BD787C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08BCFEF8u, func_08BCFEF8, Word);
 HOT87(0x0881D450u, func_0881D450, Word);
-HOT87(0x089E6520u, func_089E6520, Word);

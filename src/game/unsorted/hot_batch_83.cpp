@@ -425,35 +425,6 @@ void func_08C30E0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (count != index);
 }
 
-// func_08A0BA5C(a0, a1, object): nothing (v0 = 0) for a null object; func_089660E8(object) answering non-zero also gives 0; otherwise the virtual slot 0x7E (offset 0x1F8) of the object runs as the tail call
-// with (object, a1, a0).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object and a non-zero func_089660E8 answer (both leave with v0 = 0).
-void func_08A0BA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5], object = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = object;
-        if (object == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const std::uint32_t answer = call_keep(rt, ctx, 0x089660E8u, {object});
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = a1;
-        ctx.gpr[6] = a0;
-        if (answer != 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const std::uint32_t vtable = word(rt, object);
-        const std::uint32_t function = word(rt, vtable + 0x1F8u);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = function;
-        ctx.gpr[25] = function;
-    }
-    tail_call(ctx, ctx.gpr[25], {object, a1, a0});
-}
-
 // func_08A34DA8(this): f12 = this's float at +0x24, f13 = 0.0, f14 = 1.0 and the tail call func_08A34D78(this).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08A34DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -736,7 +707,6 @@ HOT83(0x08B8D96Cu, func_08B8D96C, Word);
 HOT83(0x08B89054u, func_08B89054, Word);
 HOT83(0x08B7C9E4u, func_08B7C9E4, Word);
 HOT83(0x08C30E0Cu, func_08C30E0C, Word);
-HOT83(0x08A0BA5Cu, func_08A0BA5C, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08C3C6D4u, func_08C3C6D4, Word);
 HOT83(0x08B18A58u, func_08B18A58, Word);

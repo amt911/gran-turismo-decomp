@@ -363,27 +363,6 @@ void func_088B43E8(Runtime &rt, AllegrexContext &ctx) {
     call_indirect(rt, ctx, word(rt, word(rt, object) + 0x18u), {object, first});
 }
 
-void func_08A17428(Runtime &rt, AllegrexContext &ctx) {
-    // Under the lock, reports or releases the request in a1.
-    const u32 request = ctx.gpr[5];
-    if (request == 0u) return;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B344E0u, {0x08CF6250u});
-        const bool busy = rt.memory().load8(request + 0xE9u) != 0u;
-        const u32 buffer = word(rt, request + 0xC8u);
-        if (!busy && word(rt, request + 0xA8u) == 0u) {
-            const u32 listener = word(rt, 0x08CF6248u);
-            const u32 size = word(rt, request + 0xB8u);
-            ctx.gpr[8] = listener;
-            call_indirect(rt, ctx, word(rt, word(rt, listener) + 0x1Cu), {listener, buffer, size, 1u});
-        } else if (buffer != 0u) {
-            call(rt, ctx, 0x08B35254u, {buffer});
-        }
-    }
-    tail_call(ctx, 0x08B3457Cu, {0x08CF6250u});
-}
-
 void func_08AE56D8(Runtime &rt, AllegrexContext &ctx) {
     // Steps the object in a1 until its done flag or delay stops the loop.
     const u32 owner = ctx.gpr[4];
@@ -1101,7 +1080,6 @@ SHAPE15(0x089D5A90u, func_089D5A90, Void);
 SHAPE15(0x08A9223Cu, func_08A9223C, Void);
 SHAPE15(0x08B17744u, func_08B17744, Word);
 SHAPE15(0x088B43E8u, func_088B43E8, Word);
-SHAPE15(0x08A17428u, func_08A17428, Void);
 SHAPE15(0x08AE56D8u, func_08AE56D8, Void);
 SHAPE15(0x08AE61C4u, func_08AE61C4, Void);
 SHAPE15(0x08B9F2ACu, func_08B9F2AC, Void);
