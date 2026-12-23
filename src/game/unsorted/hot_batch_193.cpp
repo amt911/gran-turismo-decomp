@@ -314,38 +314,6 @@ void func_088E6F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // inner object at +0xC is set, its virtual slot 0 is called with the word at +8 as argument and both links are cleared (the
 // inner pointer at +0xC and the word at +8). Tail-calls 0x08B64654 on the holder.
 void func_088F1CC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC3B48u; G[17] = G[4] + 8u; G[16] = G[4]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x088F1C98u); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 8u); call_here(rt, ctx, G[2]); put(rt, G[17] + 4u, 0u); } put(rt, G[16] + 8u, 0u); G[2] = 0x08CBF518u; put(rt, G[16], G[2]); G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B64654u); }
-// Scales the 3-float vector at a0 to unit length: with d = |v| * (f12 * f14) + 1 (f14 is first scaled by f13), each component
-// is divided by d when d is non-zero, and f0 = (its y component) - f14 is stored back as y and returned.
-void func_088F6A74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 vec = ctx.gpr[4];
-    const float y = float_at(rt, vec + 4u);
-    const float x = float_at(rt, vec);
-    const float z = float_at(rt, vec + 8u);
-    const float xx = x * x;
-    const float yy = y * y;
-    const float zz = z * z;
-    const float len_sq = xx + yy;
-    const float len_sq_z = len_sq + zz;
-    const float length = __builtin_sqrtf(len_sq_z);
-    const float k12 = ctx.fpr[12] * ctx.fpr[14];
-    const float scaled = k12 * length;
-    const float d = scaled + 1.0f;
-    ctx.gpr[1] = 0x3F800000u;
-    ctx.fpr[14] = ctx.fpr[14] * ctx.fpr[13];
-    const float scale = ctx.fpr[14];
-    float ny = y;
-    if (d != 0.0f) {
-        put_float(rt, vec + 8u, z / d);
-        put_float(rt, vec, x / d);
-        ny = y / d;
-        put_float(rt, vec + 4u, ny);
-    }
-    const float result = ny - scale;
-    put_float(rt, vec + 4u, result);
-    ctx.fpr[0] = result;
-    ctx.fpr[12] = d;
-    ctx.fpr[14] = scale;
-}
 void func_08906160(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     u32 handle;
@@ -898,7 +866,6 @@ HOT193(0x08892FE4u, func_08892FE4, Word);
 // HOT193(0x088E6A9Cu, func_088E6A9C, Word);  // no comparable synthetic case yet
 // HOT193(0x088E6F94u, func_088E6F94, Word);  // no comparable synthetic case yet
 // HOT193(0x088F1CC0u, func_088F1CC0, Word);  // no comparable synthetic case yet
-HOT193(0x088F6A74u, func_088F6A74, Word);
 HOT193(0x08906160u, func_08906160, Word);
 // HOT193(0x08909928u, func_08909928, Word);  // no comparable synthetic case yet
 HOT193(0x08911ED8u, func_08911ED8, Word);

@@ -790,108 +790,6 @@ void func_08AA5944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
-// func_088FD0F0(self, a, b): a record is built (func_08B62344(0x548) + func_088FCA30(record, a, b, 1), vtable 0x08CC51A8) and
-// shared (a 0x10-byte block, func_08B8E380(frame + 4, record, record, 1)); the pair is swapped with self->+0x10 / +0x14 (the old
-// block released). The 64-bit pair at 0x08C8A4E0 goes through func_08BBC08C(frame + 8, pair.high, pair.low, self->+0x10) giving
-// a member pointer (v0 = function or offset, v1 = adjustment). With p = self->+0x10->+4 (shared, counted twice): when
-// p->+0x2C is 0 the member function is called on self->+0x10 + adj >> 1 (virtual when adj & 1: [[this] + v0]); otherwise a
-// 0x14-byte node {vtable 0x08CC51D0, self->+0x10, shared, v0, v1} (func_08B62344) replaces the one at p->+0x34 (the old one's
-// virtual slot 0 runs first) and p->+0x34 + 4 gets the static object 0x08D76498 (initialised under a guard,
-// func_08B6441C / func_08B64494). Last func_08B34B24(p) and the two uses of the shared pointer are released.
-void func_088FD0F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t first = ctx.gpr[5];
-    const std::uint32_t second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    std::uint32_t block = call_set(rt, ctx, 0x08B62344u, {0x548u});
-    call_set(rt, ctx, 0x088FCA30u, {block, first, second, 1u});
-    put(rt, block, 0x08CC51A8u);
-    put(rt, frame.at(0u), block);
-    const std::uint32_t counter = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, counter + 4u, 1u);
-    put(rt, counter, 0x08CC51B8u);
-    put(rt, counter + 8u, 1u);
-    put(rt, counter + 0xCu, block);
-    put(rt, frame.at(4u), counter);
-    call_set(rt, ctx, 0x08B8E380u, {frame.at(4u), block, block, 1u});
-    {
-        const std::uint32_t old_object = word(rt, self + 0x10u);
-        const std::uint32_t new_object = word(rt, frame.at(0u));
-        const std::uint32_t old_block = word(rt, self + 0x14u);
-        const std::uint32_t new_block = word(rt, frame.at(4u));
-        put(rt, frame.at(0u), old_object);
-        ctx.gpr[7] = new_object;
-        put(rt, self + 0x14u, new_block);
-        put(rt, self + 0x10u, new_object);
-        put(rt, frame.at(4u), old_block);
-        if (old_block != 0u) release_shared(rt, ctx, old_block);
-        ctx.gpr[7] = word(rt, self + 0x10u);
-    }
-    const std::uint32_t pair_low = word(rt, 0x08C8A4E0u);
-    const std::uint32_t pair_high = word(rt, 0x08C8A4E4u);
-    put(rt, frame.at(0xCu), pair_high);
-    put(rt, frame.at(8u), pair_low);
-    const std::uint32_t object = ctx.gpr[7];
-    const GuestResult member = call_setf(rt, ctx, 0x08BBC08Cu, {frame.at(8u), pair_high, pair_low, object}, {});
-    const std::uint32_t shared = word(rt, self + 0x14u);
-    put(rt, frame.at(0x10u), member.v0);
-    put(rt, frame.at(0x14u), member.v1);
-    put(rt, frame.at(0x20u), member.v0);
-    put(rt, frame.at(0x24u), member.v1);
-    const std::uint32_t target = word(rt, self + 0x10u);
-    if (shared != 0u) count_up(rt, ctx, shared + 4u);
-    const std::uint32_t owner = word(rt, object + 4u);
-    const std::uint32_t adjust = word(rt, frame.at(0x14u));
-    const std::uint32_t function = word(rt, frame.at(0x10u));
-    if (shared != 0u) count_up(rt, ctx, shared + 4u);
-    call_set(rt, ctx, 0x08B34888u, {owner});
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        const std::uint32_t receiver = target + static_cast<std::uint32_t>(signed_of(adjust) >> 1);
-        std::uint32_t function_address = function;
-        if ((adjust & 1u) != 0u) function_address = word(rt, word(rt, receiver) + function);
-        ctx.gpr[2] = function_address;
-        call_set(rt, ctx, function_address, {receiver});
-    } else {
-        const std::uint32_t slot = owner + 0x34u;
-        if (shared != 0u) count_up(rt, ctx, shared + 4u);
-        const std::uint32_t node = call_set(rt, ctx, 0x08B62344u, {0x14u});
-        put(rt, node, 0x08CC51D0u);
-        put(rt, node + 4u, target);
-        put(rt, node + 8u, shared);
-        if (shared != 0u) count_up(rt, ctx, shared + 4u);
-        put(rt, node + 0x10u, adjust);
-        put(rt, node + 0xCu, function);
-        if (word(rt, slot) != node) {
-            const std::uint32_t previous = word(rt, slot + 4u);
-            if (previous == 0u) {
-                put(rt, slot, node);
-            } else {
-                ctx.gpr[3] = word(rt, previous);
-                ctx.gpr[2] = word(rt, ctx.gpr[3]);
-                call_set(rt, ctx, ctx.gpr[2], {previous});
-                put(rt, slot + 4u, 0u);
-                put(rt, slot, 0u);
-                put(rt, slot, node);
-            }
-            std::uint32_t statics = 0x08D76498u;
-            if (byte_u(rt, 0x08D761B8u) == 0u) {
-                const std::uint32_t guard = 0x08D761B8u;
-                if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-                    put(rt, statics, 0x08CC51E8u);
-                    call_set(rt, ctx, 0x08B64494u, {guard});
-                }
-            }
-            put(rt, slot + 4u, statics);
-        }
-        if (shared != 0u) release_shared(rt, ctx, shared);
-    }
-    call_set(rt, ctx, 0x08B34B24u, {owner});
-    if (shared != 0u) {
-        release_shared(rt, ctx, shared);
-        release_shared(rt, ctx, shared);
-    }
-}
-
 // func_088C3118(unused, obj, out): float result f0 = f20 and *out = f21 - f20 (when out is set). With obj->+0x24 (path), +0x1C
 // (a), +0x18 (b), obj->+4 (world), obj->+8 / +0xC and the parameter block at obj + 4 all set: f21 = block->+4->+0x6C4 and, when
 // one of the path bytes +0xF / +0x6D / +0xA5 is set, f20 = world->+0x1360. Otherwise f20 = path->+0x18 and for kind byte
@@ -2674,7 +2572,6 @@ HOT118(0x088AC1D4u, func_088AC1D4, Word);
 HOT118(0x08A7858Cu, func_08A7858C, Word);
 HOT118(0x08889244u, func_08889244, Word);
 HOT118(0x08AA5944u, func_08AA5944, Word);
-HOT118(0x088FD0F0u, func_088FD0F0, Word);
 HOT118(0x088C3118u, func_088C3118, Float);
 HOT118(0x089DD648u, func_089DD648, Word);
 HOT118(0x088D00B0u, func_088D00B0, Word);

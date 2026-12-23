@@ -486,85 +486,6 @@ void func_08A03FFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_0890673C(holder = a0, source = a1): holder[0] is a block h, source[0] a table whose pointer at +0x48 is t: func_08BD3400(h + 0x1C, t[4]); func_089099B8(h + 0x28, t[0x28]); h[0x3C] = 3, h[0x44] = the largest float, (h + 0x1C)[0x24] |= 0x20000; func_08BD31D4(h + 0x48, t[4]) and (h + 0x48)[0x14] |= 0x20000; func_08BD31D4(h + 0x64, t[0xC]); func_08BD31D4(h + 0x80, t[8]); func_08BD3400(h + 0x9C, t[0x10]); func_089099B8(h + 0xA8, t[0x2C]); func_08BD31D4(h + 0xC8, t[0x14]); func_08BD3400(h + 0xE4, t[4]); func_089099B8(h + 0xF0, func_08BD2D68(t[0x34], t[0x28])); func_08BD3400(h + 0x110, t[0x10]); func_089099B8(h + 0x11C, func_08BD2D68(t[0x3C], t[0x2C])); then h[0x14] = source[0] and the counted pointer h[0x18] takes source[4]. Every object pointer is re-read before each call, as the original.
-void func_0890673C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t holder = ctx.gpr[4], source = ctx.gpr[5];
-    const auto table = [&]() { return word(rt, word(rt, source) + 0x48u); };
-    const auto block = [&]() { return word(rt, holder); };
-    constexpr std::uint32_t kFlag = 0x20000u;
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x08BD3400u, {block() + 0x1Cu, word(rt, t + 4u)});
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x089099B8u, {block() + 0x28u, word(rt, t + 0x28u)});
-    }
-    put(rt, block() + 0x3Cu, 3u);
-    put(rt, block() + 0x44u, 0x7F7FFFFFu);
-    {
-        const std::uint32_t base = block() + 0x1Cu;
-        put(rt, base + 0x24u, word(rt, base + 0x24u) | kFlag);
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x08BD31D4u, {block() + 0x48u, word(rt, t + 4u)});
-    }
-    {
-        const std::uint32_t base = block() + 0x48u;
-        put(rt, base + 0x14u, word(rt, base + 0x14u) | kFlag);
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x08BD31D4u, {block() + 0x64u, word(rt, t + 0xCu)});
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x08BD31D4u, {block() + 0x80u, word(rt, t + 8u)});
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x08BD3400u, {block() + 0x9Cu, word(rt, t + 0x10u)});
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x089099B8u, {block() + 0xA8u, word(rt, t + 0x2Cu)});
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x08BD31D4u, {block() + 0xC8u, word(rt, t + 0x14u)});
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x08BD3400u, {block() + 0xE4u, word(rt, t + 4u)});
-    }
-    {
-        const std::uint32_t t = table();
-        const std::uint32_t target = block() + 0xF0u;
-        const std::uint32_t value = call_set(rt, ctx, 0x08BD2D68u, {word(rt, t + 0x34u), word(rt, t + 0x28u)});
-        (void)call_set(rt, ctx, 0x089099B8u, {target, value});
-    }
-    {
-        const std::uint32_t t = table();
-        (void)call_set(rt, ctx, 0x08BD3400u, {block() + 0x110u, word(rt, t + 0x10u)});
-    }
-    {
-        const std::uint32_t t = table();
-        const std::uint32_t target = block() + 0x11Cu;
-        const std::uint32_t value = call_set(rt, ctx, 0x08BD2D68u, {word(rt, t + 0x3Cu), word(rt, t + 0x2Cu)});
-        (void)call_set(rt, ctx, 0x089099B8u, {target, value});
-    }
-    const std::uint32_t base = block();
-    const std::uint32_t previous = word(rt, base + 0x18u);
-    const std::uint32_t object = word(rt, source);
-    ctx.gpr[2] = base;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = previous;
-    put(rt, base + 0x14u, object);
-    assign_counted(rt, ctx, base + 0x18u, word(rt, source + 4u), previous);
-}
-
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
 // Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of the frame).
 void func_08951304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1306,7 +1227,6 @@ HOT102(0x08BDBB44u, func_08BDBB44, Word);
 HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
 HOT102(0x08B51D60u, func_08B51D60, Word);
 HOT102(0x08A03FFCu, func_08A03FFC, Word);
-HOT102(0x0890673Cu, func_0890673C, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
 HOT102(0x0895871Cu, func_0895871C, Word);

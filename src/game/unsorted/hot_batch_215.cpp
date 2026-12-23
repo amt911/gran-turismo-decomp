@@ -308,36 +308,6 @@ void func_088A5F60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = copied;
 }
-// 0x088CF8B0: the interpolated value +0x58 of a0 over the signed index at +0xC0, between the column +0x4C and the row +0x4E:
-// at or above the row it is the value itself, inside the column it runs from +0x54 to +0x58, and below the column (down to the
-// minimum +0x4A) it continues from +0x50 with a step of 1.0 per index.
-void func_088CF8B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const s32 index = static_cast<s32>(word(rt, G[4] + 0xC0u));
-    const s32 high = static_cast<s32>(sext(load16(G[4] + 0x4Eu), 16));
-    if (index >= high) {
-        ctx.fpr[0] = float_at(rt, G[4] + 0x58u);
-        return;
-    }
-    const s32 low = static_cast<s32>(sext(load16(G[4] + 0x4Cu), 16));
-    const float fraction = static_cast<float>(index - low);
-    const float span = static_cast<float>(high - low);
-    if (index >= low) {
-        const float base = float_at(rt, G[4] + 0x54u);
-        const float end = float_at(rt, G[4] + 0x58u);
-        ctx.fpr[0] = base + psp_mul(end - base, fraction) / span;
-        return;
-    }
-    const s32 minimum = static_cast<s32>(sext(load16(G[4] + 0x4Au), 16));
-    if (minimum < index) {
-        const float base = float_at(rt, G[4] + 0x50u);
-        const float end = float_at(rt, G[4] + 0x54u);
-        ctx.fpr[0] = base + psp_mul(end - base, static_cast<float>(index - minimum)) /
-                                static_cast<float>(low - minimum);
-        return;
-    }
-    const float base = float_at(rt, G[4] + 0x50u);
-    ctx.fpr[0] = 1.0f + psp_mul(base - 1.0f, static_cast<float>(index)) / static_cast<float>(minimum);
-}
 // 0x088E8394: when a0's link at +0x2E4 is valid (its byte +0 is not -1, its byte +0x37 is set, a0's kind at +4 is not 3) and the object
 // 0x088E7EA0 returns (byte +5 set) has the link's +0x14 word as its first word, not equal to the kind: stores that word into *a1 and
 // returns 1, unless the word is 1, where it returns 1 only when the object's byte +4 equals the link's byte +0x3F. Otherwise 0.
@@ -736,7 +706,6 @@ HOT215(0x08A0E1BCu, func_08A0E1BC, Word);
 // HOT215(0x08C1370Cu, func_08C1370C, Word);  // no comparable synthetic case yet
 // HOT215(0x08C5F9A8u, func_08C5F9A8, Word);  // no comparable synthetic case yet
 HOT215(0x088A5F60u, func_088A5F60, Word);
-HOT215(0x088CF8B0u, func_088CF8B0, Float);
 HOT215(0x088E8394u, func_088E8394, Word);
 // HOT215(0x088EBAC8u, func_088EBAC8, Word);  // no comparable synthetic case yet
 // HOT215(0x08908F70u, func_08908F70, DoubleWord);  // no comparable synthetic case yet

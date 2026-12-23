@@ -237,35 +237,6 @@ void func_088AA074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out + 8u, w2);
 }
 
-// func_088FA224(dest = a0, src = a1): packs seven answers of src's virtual slots into the bit fields of dest[0]: slot 0x8 -> bit 0, 0x14 -> bit 1, 0x18 -> bit 2, 0x1C -> bit 3, 0x20 -> bit 4 (one bit each), slot 0xC -> bits 5-12, slot 0x10 -> bits 13-20 (eight bits each).
-// dest[0] is re-read after every call (the other fields stay). The first call is the `lw v1, 0(a1); lw v0, 8(v1); jalr v0` shape (v1 = vtable), the others load the vtable into a1 and the function into v0; v0 is the last answer.
-// Branches the routes do not take: none (the coverage run took every outcome).
-void func_088FA224(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t dest = ctx.gpr[4];
-    const std::uint32_t src = ctx.gpr[5];
-    std::uint32_t answer = call_virtual(rt, ctx, src, 0x8u, {src});
-    std::uint32_t packed = insert_bits(word(rt, dest), answer, 0u, 1u);
-    put(rt, dest, packed);
-    struct Field {
-        std::uint32_t slot;
-        unsigned pos;
-        unsigned size;
-    };
-    static constexpr std::array<Field, 6> kFields{{{0x14u, 1u, 1u}, {0x18u, 2u, 1u}, {0x1Cu, 3u, 1u}, {0x20u, 4u, 1u}, {0xCu, 5u, 8u}, {0x10u, 13u, 8u}}};
-    for (const Field &field : kFields) {
-        const std::uint32_t table = word(rt, src);
-        const std::uint32_t function = word(rt, table + field.slot);
-        ctx.gpr[5] = table;
-        ctx.gpr[3] = packed;
-        ctx.gpr[2] = function;
-        answer = call_set(rt, ctx, function, {src});
-        packed = insert_bits(word(rt, dest), answer, field.pos, field.size);
-        put(rt, dest, packed);
-    }
-    ctx.gpr[3] = packed;
-}
-
 // func_08AF2D20(a0 = holder): p = func_08AF296C(a0) (holder[0] + 0x40) points at three words; they are moved into a stack triple (the first into sp+4, the others swapped through sp+8 / sp+0xC, which start as zero), p's words become 0, the stack pair is handed to func_08C3F8BC(sp[4], sp[8], sp) and sp[4] (the old first
 // word) is released with func_08B35254 when it is not zero. v0 = that call's, or sp[4] (zero) when there was none.
 void func_08AF2D20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1097,7 +1068,6 @@ void func_08BDD7D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT100(0x08A4D57Cu, func_08A4D57C, Word);
 HOT100(0x08B5F2B8u, func_08B5F2B8, Word);
 HOT100(0x088AA074u, func_088AA074, Word);
-HOT100(0x088FA224u, func_088FA224, Word);
 // HOT100(0x08AF2D20u, func_08AF2D20, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)
 // HOT100(0x08A9DD14u, func_08A9DD14, Word);  // HOT100: NOT registered — installing it stops ~330 start-up functions from running with a green gate (FINDINGS "A decompiled function can switch off code the gate never sees"; batch 83 unregistered it, review of #237 found this re-registration by the drop of compared functions 5,201 → 4,915)
 // HOT100(0x08BE6D44u, func_08BE6D44, Word);  // HOT100: compared cases never changed memory and never ran the body (empty range / count zero / null destination paths only; a dense run of the race route changed nothing either)

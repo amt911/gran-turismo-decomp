@@ -242,41 +242,6 @@ void func_088E52CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, target + 0x19u, flag);
 }
 void func_088F0F68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = load16(G[4]); G[3] = 0u; if (G[2] == 0u) { G[2] = load8(G[4] + 2u); G[3] = 1u; if (G[2] == 0u) { G[2] = load8(G[4] + 3u) & 8u; if (G[2] != 0u) { G[2] = G[3]; return; } } G[3] = 0u; } G[2] = G[3]; }
-// Float at index a2 of the table at word(a0 + 0x48) (entries 8 bytes, the second word points at floats indexed by a1 * 4).
-// f0 = 0.0 unless a2 < the count at +0x44 (signed). v0 = 1 when in range, else 0 (and 0 is returned).
-void func_08900E14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[6];
-    const u32 count = word(rt, self + 0x44u);
-    const u32 scaled_index = index << 3;
-    const u32 offset = ctx.gpr[5] << 2;
-    const bool in_range = static_cast<s32>(index) < static_cast<s32>(count);
-    ctx.gpr[2] = in_range ? 1u : 0u;
-    ctx.gpr[3] = scaled_index;
-    ctx.gpr[5] = offset;
-    ctx.fpr[0] = 0.0f;
-    if (!in_range) return;
-    ctx.gpr[2] = word(rt, self + 0x48u) + scaled_index;
-    ctx.gpr[3] = word(rt, ctx.gpr[2] + 4u) + offset;
-    ctx.fpr[0] = float_at(rt, ctx.gpr[3]);
-}
-// func_08900E14 with other constants:
-void func_08900F20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[6];
-    const u32 count = word(rt, self + 0x10u);
-    const u32 scaled_index = index << 3;
-    const u32 offset = ctx.gpr[5] << 2;
-    const bool in_range = static_cast<s32>(index) < static_cast<s32>(count);
-    ctx.gpr[2] = in_range ? 1u : 0u;
-    ctx.gpr[3] = scaled_index;
-    ctx.gpr[5] = offset;
-    ctx.fpr[0] = 0.0f;
-    if (!in_range) return;
-    ctx.gpr[2] = word(rt, self + 0x14u) + scaled_index;
-    ctx.gpr[3] = word(rt, ctx.gpr[2] + 4u) + offset;
-    ctx.fpr[0] = float_at(rt, ctx.gpr[3]);
-}
 // Reset of the record at a0: unless its key (word at a0) already equals a1, sets key = a1, zeroes +0x10 and stores
 // the largest finite float (0x7F7FFFFF) at +4, +8 and +0xC. f0 = that float on every path; v0 = the old key.
 void func_089099B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1039,8 +1004,6 @@ HOT178(0x088D9F2Cu, func_088D9F2C, Word);
 HOT178(0x088E412Cu, func_088E412C, Word);
 HOT178(0x088E52CCu, func_088E52CC, Word);
 HOT178(0x088F0F68u, func_088F0F68, Word);
-HOT178(0x08900E14u, func_08900E14, Float);
-HOT178(0x08900F20u, func_08900F20, Float);
 HOT178(0x089099B8u, func_089099B8, Word);
 HOT178(0x0890E370u, func_0890E370, Word);
 // HOT178(0x089167B4u, func_089167B4, Word);  // no comparable synthetic case yet

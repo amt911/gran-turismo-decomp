@@ -533,59 +533,6 @@ void func_088DA2F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B099A4's answer). Otherwise: 0 after a 0x08B0A998 report (0x2E when the call at +0xB8 is non-zero; 0x2D when 60 * count is below
 // the word at +0x560), and 3 when neither applies.
 void func_088EC09C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08B0979Cu); G[4] = G[2]; G[5] = 0u; call_here(rt, ctx, 0x08B099A4u); G[4] = word(rt, G[16] + 0x538u); G[5] = G[2] << 6; G[2] <<= 2; G[3] = word(rt, G[4]); G[17] = G[5] - G[2]; G[2] = word(rt, G[3] + 0xACu); call_here(rt, ctx, G[2]); G[3] = 4u; if (G[2] == 0u) { G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xB8u); call_here(rt, ctx, G[2]); G[4] = 0x2Eu; bool call = true; if (G[2] == 0u) { G[2] = word(rt, G[16] + 0x560u); G[4] = 0x2Du; G[2] = G[17] < G[2] ? 1u : 0u; G[3] = 3u; if (G[2] == 0u) call = false; } if (call) { call_here(rt, ctx, 0x08B0A998u); G[3] = 0u; } } G[2] = G[3]; } G[16] = s0; G[17] = s1; }
-// Walks the list at a1 (its count from 0x088D46B8; 0x088D4768 finds each element into a scratch slot, and the walk stops at the first
-// one it does not find). Answers 1 when 0x08B09C78 passes for every element found, else 0.
-void func_088ED3F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 scratch = frame.at(0u);
-    const u32 count = call_args(rt, ctx, 0x088D46B8u, {source});
-    call_args(rt, ctx, 0x08B09F98u, {scratch});
-    u32 misses = 0u;
-    u32 index = 0u;
-    if (static_cast<s32>(count) > 0) {
-        do {
-            ctx.gpr[6] = 0xFFFFFFFFu;
-            ++index;
-            const u32 found = call_args(rt, ctx, 0x088D4768u, {source, scratch});
-            if (found == 0u) break;
-            const u32 unit = call_args(rt, ctx, 0x08B0979Cu, {});
-            const u32 checked = call_args(rt, ctx, 0x08B09C78u, {unit, scratch});
-            if (checked == 0u) ++misses;
-        } while (count != index);
-    }
-    call_args(rt, ctx, 0x08B09290u, {scratch});
-    ctx.gpr[2] = misses == 0u ? 1u : 0u;
-}
-// Builds the object at a0's pointer (the owner): a 0x3C block from 0x08B62344, initialised by 0x08B083E4, gets the vtable 0x08CC3A20,
-// the owner at +0x38 and a link to itself in the owner's +0. Then four 0x90-byte entries from a 0x240 block (0x08B6461C) are cleared
-// (their +0 and +0x88 bytes, 0x08B36018 on +0x48 with 0x40 bytes); the block is linked at the owner's +4, and the tail call
-// 0x08B28DCC runs with a0 = owner + 8.
-void func_088EEF20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 first = call_args(rt, ctx, 0x08B62344u, {0x3Cu});
-        call_args(rt, ctx, 0x08B083E4u, {first});
-        put(rt, first, 0x08CC3A20u);
-        put(rt, first + 0x38u, owner);
-        put(rt, owner, first);
-        const u32 block = call_args(rt, ctx, 0x08B6461Cu, {0x240u});
-        u32 entry = block;
-        u32 remaining = 4u;
-        do {
-            put(rt, entry, 0u);
-            store8(entry + 0x88u, 0u);
-            --remaining;
-            ctx.gpr[6] = 0x40u;
-            call_args(rt, ctx, 0x08B36018u, {entry + 0x48u, 0u});
-            entry += 0x90u;
-        } while (remaining != 0u);
-        put(rt, owner + 4u, block);
-        ctx.gpr[4] = owner + 8u;
-    }
-    jump(ctx, 0x08B28DCCu);
-}
 // Dot product of the vector at a1 with the plane at a2 (normal +0 / +4 / +8, offset +0xC) against the point at a0: answers 1 when
 // the plane value and the point value pass the sign tests of asm 088F7B48, else 0.
 void func_088F7B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -611,47 +558,6 @@ void func_088F7B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
     if (!(point_value <= 0.0f)) ctx.gpr[2] = 0u;
-}
-// Three components at a0 (+0, +4, +8) from the pair at a1 / a2 at index a3 and the parameter f12: the weights alpha (on a2) and beta
-// (on a1) come from the index's pair; the component at index a3 is the parameter itself, the others are beta * a1 + alpha * a2.
-// The parameter is answered back in f12 when index 2 (the component unchanged).
-void func_088FB338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 index = ctx.gpr[7];
-    const float parameter = ctx.fpr[12];
-    const u32 offset = index << 2;
-    ctx.gpr[2] = offset + second;
-    ctx.gpr[3] = offset + first;
-    ctx.fpr[1] = float_at(rt, offset + first);
-    ctx.fpr[2] = float_at(rt, offset + second);
-    ctx.gpr[1] = 0x3F800000u;
-    ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[1]);
-    ctx.fpr[5] = parameter;
-    ctx.fpr[3] = ctx.fpr[2] - ctx.fpr[1];
-    ctx.fpr[2] = ctx.fpr[2] - parameter;
-    ctx.fpr[1] = parameter - ctx.fpr[1];
-    ctx.gpr[3] = out + 4u;
-    ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[3];
-    ctx.fpr[3] = parameter;
-    ctx.fpr[4] = psp_mul(ctx.fpr[0], ctx.fpr[1]);
-    ctx.fpr[2] = psp_mul(ctx.fpr[0], ctx.fpr[2]);
-    float component[3] = {parameter, parameter, parameter};
-    for (u32 k = 0u; k < 3u; ++k) {
-        if (index != k) {
-            ctx.fpr[1] = float_at(rt, first + 4u * k);
-            ctx.fpr[0] = float_at(rt, second + 4u * k);
-            ctx.fpr[1] = psp_mul(ctx.fpr[2], ctx.fpr[1]);
-            ctx.fpr[0] = psp_mul(ctx.fpr[4], ctx.fpr[0]);
-            component[k] = ctx.fpr[1] + ctx.fpr[0];
-        }
-        put_float(rt, out + 4u * k, component[k]);
-    }
-    ctx.fpr[3] = component[0];
-    ctx.fpr[5] = component[1];
-    ctx.fpr[12] = component[2];
-    ctx.gpr[2] = 2u;
 }
 // Drops the reference held at a0 + 0x14 (both holder fields cleared): when the object's count at +4 falls to 0, its virtual +8 runs;
 // when its count at +8 then falls to 0, its virtual +0xC runs. The holder's flag bytes +1 and +0 are cleared last.
@@ -1154,10 +1060,7 @@ HOT205(0x089CD228u, func_089CD228, Word);
 HOT205(0x088CF554u, func_088CF554, Float);
 HOT205(0x088DA2F4u, func_088DA2F4, Word);
 // HOT205(0x088EC09Cu, func_088EC09C, Word);  // no comparable synthetic case yet
-HOT205(0x088ED3F4u, func_088ED3F4, Word);
-HOT205(0x088EEF20u, func_088EEF20, Word);
 HOT205(0x088F7B48u, func_088F7B48, Word);
-HOT205(0x088FB338u, func_088FB338, Word);
 HOT205(0x08910C84u, func_08910C84, Word);
 // HOT205(0x08928880u, func_08928880, Word);  // no comparable synthetic case yet
 HOT205(0x0893A61Cu, func_0893A61C, Word);

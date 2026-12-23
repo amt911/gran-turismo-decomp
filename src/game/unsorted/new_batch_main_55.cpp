@@ -221,18 +221,6 @@ void func_08897130(Runtime &rt, AllegrexContext &ctx) {
         put_byte(rt, again + 0xB0u, ctx.gpr[5]);
     }
 }
-// 0x088BF94C: resets a record at a1->+0x24 (a byte from a0 at +0x15 and +0x10, zeros at +0x20/0x54/0x7C/0x80/0x84), tail call on a1.
-// 0x088D09E8: v0 = 1 when the words at +0x78 and +0x7C are equal and are not 0x481907FF.
-void func_088D09E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = word(rt, ctx.gpr[4] + 0x7Cu);
-    const u32 first = word(rt, ctx.gpr[4] + 0x78u);
-    u32 result = 1u;
-    if (first != second) result = 0u;
-    else if (first == 0x481907FFu) result = 0u;
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = first;
-    ctx.gpr[4] = result;
-}
 // 0x0891FEF0: a call on this, then -1 at +0x248.
 void func_0891FEF0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -455,7 +443,6 @@ NEW_MAIN55(0x0885C1D0u, func_0885C1D0, Word);
 NEW_MAIN55(0x0885D29Cu, func_0885D29C, Word);
 NEW_MAIN55(0x0888B670u, func_0888B670, Word);
 NEW_MAIN55(0x08897130u, func_08897130, Word);
-NEW_MAIN55(0x088D09E8u, func_088D09E8, Word);
 NEW_MAIN55(0x0891FEF0u, func_0891FEF0, Word);
 NEW_MAIN55(0x08A61714u, func_08A61714, Word);
 NEW_MAIN55(0x08A65128u, func_08A65128, Word);

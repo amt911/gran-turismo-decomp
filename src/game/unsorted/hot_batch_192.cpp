@@ -491,33 +491,6 @@ void func_088EABC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x088EC13C (a0 = the object): virtual +0xA4 of the object runs first. Then virtual +0x44 of the object's part at +0x538 decides:
 // non-zero clears the word at +0x56C and returns 5; zero calls the object's virtual +0x10 and returns 0.
 void func_088EC13C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4]); G[3] = word(rt, G[2] + 0xA4u); G[16] = G[4]; call_here(rt, ctx, G[3]); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x44u); call_here(rt, ctx, G[2]); G[4] = G[16]; G[3] = 5u; if (G[2] != 0u) put(rt, G[16] + 0x56Cu, 0u); else { G[2] = word(rt, G[16]); G[3] = word(rt, G[2] + 0x10u); call_here(rt, ctx, G[3]); G[3] = 0u; } G[2] = G[3]; } G[16] = s0; }
-// 0x088F2078 (a0 = the object): stores the vtable 0x08CC3B48 at the object, runs 0x088F1C98 on it, then, when the handler at +0xC
-// is set, calls the handler's virtual (a0 = the handler's object, a1 = the word +0x8, which is cleared) and clears +0xC.
-// Finally the object's word becomes 0x08CBF518.
-void func_088F2078(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = 0x08CC3B48u;
-        put(rt, self, ctx.gpr[2]);
-        call_here(rt, ctx, 0x088F1C98u);
-        const u32 record = self + 0x8u;
-        const u32 handler_slot = record + 0x4u;
-        const u32 handler = word(rt, handler_slot);
-        ctx.gpr[3] = handler;
-        ctx.gpr[4] = handler;
-        if (handler != 0u) {
-            ctx.gpr[3] = word(rt, handler);
-            ctx.gpr[2] = word(rt, ctx.gpr[3]);
-            ctx.gpr[5] = word(rt, self + 0x8u);
-            call_here(rt, ctx, ctx.gpr[2]);
-            put(rt, self + 0x8u, 0u);
-            put(rt, handler_slot, 0u);
-        }
-        ctx.gpr[2] = 0x08CBF518u;
-        put(rt, self, ctx.gpr[2]);
-    }
-}
 // 0x089176EC (a0 = the object, a1 = a holder): when the holder's word +4 is a source object, the source's virtual +0x58 fills three
 // floats in the frame (a1 = the frame), and the object's three floats (+0, +4, +8) get them. Otherwise the three words are zeroed.
 // Returns the object.
@@ -956,7 +929,6 @@ HOT192(0x088E5C1Cu, func_088E5C1C, Word);
 // HOT192(0x088E66C0u, func_088E66C0, Word);  // no comparable synthetic case yet
 // HOT192(0x088EABC8u, func_088EABC8, Word);  // no comparable synthetic case yet
 // HOT192(0x088EC13Cu, func_088EC13C, Word);  // no comparable synthetic case yet
-HOT192(0x088F2078u, func_088F2078, Word);
 // HOT192(0x089176ECu, func_089176EC, Word);  // no comparable synthetic case yet
 HOT192(0x08947AD8u, func_08947AD8, Float);
 HOT192(0x089B5D48u, func_089B5D48, Word);

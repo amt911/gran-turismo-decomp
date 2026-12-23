@@ -470,43 +470,6 @@ void func_08866CB0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = result;
 }
 
-// Forwards to the object at +0xC, when there is one.
-void func_088A9504(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0xCu);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x0893A808u, {object});
-}
-
-// A 64-bit field of the object at +4, 0 without one.
-void func_088CE3CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[4] = object;
-    u32 low = 0u;
-    u32 high = 0u;
-    if (object != 0u) {
-        low = word(rt, object + 8u);
-        high = word(rt, object + 0xCu);
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
-// A 64-bit field of the object at +4, 0 without one.
-void func_088CE50C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 4u);
-    ctx.gpr[4] = object;
-    u32 low = 0u;
-    u32 high = 0u;
-    if (object != 0u) {
-        low = word(rt, object + 0x10u);
-        high = word(rt, object + 0x14u);
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
 // Calls the routine on the object at +0x5C8 of the one at +4.
 void func_088CE828(Runtime &rt, AllegrexContext &ctx) {
     const GuestFrame frame(ctx, 0x10u);
@@ -664,9 +627,6 @@ SHAPE34(0x08C70A34u, func_08C70A34, Word);
 SHAPE34(0x08C73758u, func_08C73758, Word);
 SHAPE34(0x08C73F64u, func_08C73F64, Word);
 SHAPE34(0x08866CB0u, func_08866CB0, Word);
-SHAPE34(0x088A9504u, func_088A9504, Word);
-SHAPE34(0x088CE3CCu, func_088CE3CC, DoubleWord);
-SHAPE34(0x088CE50Cu, func_088CE50C, DoubleWord);
 SHAPE34(0x088CE828u, func_088CE828, Word);
 SHAPE34(0x088CEA14u, func_088CEA14, Word);
 SHAPE34(0x089097C0u, func_089097C0, Word);

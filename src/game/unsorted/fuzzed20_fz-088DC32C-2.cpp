@@ -213,66 +213,6 @@ u32 collection_pass(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first, u32 
 // scale = yaw + t * start[+0x2C] / radius when the radius is not zero. Both paths store position[2] (and, with a
 // position, the z at +8 interpolated through the start's +0xC) at the end.
 
-// 0x088DC32C(self = a0, flag = a1 byte, force = a2 byte): a null flag or a null self[0x640] answers 1. Otherwise, while
-// 0x088E4AA8(self[0x640]) is 0: with 0x088E4A20(self[0x640]) 0 the object at self[0x148] answers through its vtable slot
-// 0x70 and 0x088E49D0(self[0x640], answer) takes it, self[0x5BC] is cleared and the answer is 0; otherwise 0x08B1A844()
-// non-zero answers 0 and 0x08B2E2B8(0x3E8) waits. Once the first loop is done, 0x088D9C70(self)'s pair goes to self[0x130]
-// + 0x48 / + 0x4C. With `force` clear it waits until the byte self[0x130][0] is 0xFF (0x088E4A20 / 0x08B1A844 /
-// 0x08B2E2B8 in the same order). Then 0x088D5E80(self + 4)'s pair goes to 0x088E6A9C(self[0x640], -, pair) and self[0x5B5]
-// becomes 1, v0 = 1.
-void func_088DC32C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    const bool force = (ctx.gpr[6] & 0xFFu) != 0u;
-    GuestFrame frame(ctx, 0x10u);
-    if (flag == 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (word(rt, self + 0x640u) == 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    while (call(rt, ctx, 0x088E4AA8u, {word(rt, self + 0x640u)}) == 0u) {
-        if (call(rt, ctx, 0x088E4A20u, {word(rt, self + 0x640u)}) == 0u) {
-            const u32 object = word(rt, self + 0x148u);
-            const u32 queue = word(rt, self + 0x640u);  // s0: the virtual call's delay slot
-            const u32 blocker = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x70u), {object});
-            (void)call(rt, ctx, 0x088E49D0u, {queue, blocker});
-            rt.memory().store8(self + 0x5BCu, 0u);
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (call(rt, ctx, 0x08B1A844u) != 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        (void)call(rt, ctx, 0x08B2E2B8u, {0x3E8u});
-    }
-    const u32 target = word(rt, self + 0x130u);
-    const GuestResult done = call_full(rt, ctx, 0x088D9C70u, {self});
-    put(rt, target + 0x48u, done.v0);
-    put(rt, target + 0x4Cu, done.v1);
-    if (!force) {
-        while (rt.memory().load8(word(rt, self + 0x130u)) == 0xFFu) {
-            if (call(rt, ctx, 0x088E4A20u, {word(rt, self + 0x640u)}) == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-            if (call(rt, ctx, 0x08B1A844u) != 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-            (void)call(rt, ctx, 0x08B2E2B8u, {0x3E8u});
-        }
-    }
-    const u32 queue = word(rt, self + 0x640u);  // s0, loaded before the call (a callee may change the field)
-    const GuestResult view = call_full(rt, ctx, 0x088D5E80u, {self + 4u});
-    (void)call(rt, ctx, 0x088E6A9Cu, {queue, 0u, view.v0, view.v1});
-    rt.memory().store8(self + 0x5B5u, 1u);
-    ctx.gpr[2] = 1u;
-}
-
 // 0x088934C4(self = a0): under the lock at self + 4 (0x08B344EC) swaps the index bytes self[0] and self[2] (each read as a
 // signed byte when used below), then for each of the signed byte self[3] planes (1000 bytes apart) copies the 0x14C-byte
 // row at self + 0x38 + plane * 1000 + (old self[2]) * 0x14C onto the one at (old self[0]) * 0x14C, and finally copies the
@@ -336,4 +276,3 @@ void func_088DC32C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW113(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_113_f20::name, gt::ReturnKind::kind)
-NEW113(0x088DC32Cu, func_088DC32C, Word);

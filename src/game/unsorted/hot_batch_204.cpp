@@ -264,27 +264,6 @@ void func_088E5DC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 0u;
 }
-// 0x088EC28C (a0 = an index, a1 = a first argument, a2 = a count, a3 = a block): locks block + 0xEC (0x08B344E0), then,
-// when the object at block + index * 4 + 0x5A8 exists, 0x08B36018(a1, 0, count) and 0x08B7C830(a1, object + 0xB,
-// min(count - 1, 0x10)) run; 0x08B3457C(block + 0xEC) finishes.
-void func_088EC28C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 block = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
-    const u32 region = block + 0xECu;
-    call_args(rt, ctx, 0x08B344E0u, {region});
-    const u32 object = word(rt, block + index * 4u + 0x5A8u);
-    if (object != 0u) {
-        call_args(rt, ctx, 0x08B36018u, {first, 0u, count});
-        call_args(rt, ctx, 0x08B7C830u, {first, object + 0xBu, count < 0x11u ? count - 1u : 0x10u});
-    }
-    ctx.gpr[4] = region;
-    jump(ctx, 0x08B3457Cu);
-}
 // 0x08907874 (a0 = a table whose first word is the entry count, f12 = a key): binary-searches the lowest of the count
 // 8-byte entries whose +4 float is not below f12, then interpolates between the floats at +8, +0xC and +0x10 around that
 // entry into f0; v0 ends at count - 1 and a0 at count - 2.
@@ -910,7 +889,6 @@ HOT204(0x088A15B0u, func_088A15B0, Word);
 // HOT204(0x088A5DB8u, func_088A5DB8, Word);  // no comparable synthetic case yet
 HOT204(0x088B2DB0u, func_088B2DB0, Word);
 HOT204(0x088E5DC4u, func_088E5DC4, Word);
-HOT204(0x088EC28Cu, func_088EC28C, Word);
 HOT204(0x08907874u, func_08907874, Float);
 HOT204(0x0892B558u, func_0892B558, Word);
 HOT204(0x08930C0Cu, func_08930C0C, Word);

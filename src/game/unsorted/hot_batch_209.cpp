@@ -912,36 +912,6 @@ void func_088A1004(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // a1 = the word at +0 plus the index; then 0x088BA424 on the +8 block (size (+0xC + 0x1F) / 32 * 4), 0x08BB1610 at +0x12 and 0x08BB163C
 // at +0x13 on its result.
 void func_088B3D38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[5]; G[16] = G[4]; G[2] = word(rt, G[4] + 4u); G[4] = G[5]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x08BB15E4u); G[3] = word(rt, G[16] + 4u); if (G[3] != 0u) { G[17] = 0u; G[5] = word(rt, G[16]); for (;;) { G[4] = G[18]; G[5] += G[17]; call_here(rt, ctx, 0x08BB1610u); G[3] = word(rt, G[16] + 4u); G[17] += 1u; G[3] = G[17] < G[3] ? 1u : 0u; if (G[3] == 0u) break; G[5] = word(rt, G[16]); } } G[6] = word(rt, G[16] + 0xCu); G[5] = word(rt, G[16] + 8u); G[4] = G[18]; G[6] += 0x1Fu; G[6] >>= 5; G[6] <<= 2; call_here(rt, ctx, 0x088BA424u); G[4] = G[18]; G[5] = G[16] + 0x12u; call_here(rt, ctx, 0x08BB1610u); G[4] = G[2]; G[5] = G[16] + 0x13u; call_here(rt, ctx, 0x08BB163Cu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Returns 0 when the byte at +0x34 is clear or the count at +0x2C is zero. Otherwise the value a2 goes through 0x088FAE64 and 0x088FB17C
-// (floats from the record's +0 and +4), and its result through 0x088D0C80; when the byte at a1 is set, 0x088D0934 runs with a3, and the
-// result is stored at +0x140.
-void func_088D1034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 record = G[4];
-    const u32 pointer = G[5];
-    const u32 value = G[6];
-    const u32 extra = G[7];
-    if (load8(record + 0x34u) == 0u) {
-        G[2] = 0u;
-        return;
-    }
-    const u32 count = word(rt, record + 0x2Cu);
-    if (count == 0u) {
-        G[2] = 0u;
-        return;
-    }
-    const GuestResult a = call_with_floats(rt, ctx, 0x088FAE64u, {value, count - 1u, 0u}, {});
-    const GuestResult b = call_with_floats(rt, ctx, 0x088FB17Cu, {value, G[5], G[6], G[7]},
-                                           {a.f0, float_at(rt, record + 4u), float_at(rt, record + 0u)});
-    const GuestResult c = call_with_floats(rt, ctx, 0x088D0C80u, {record, pointer, G[6], G[7]}, {b.f0});
-    const u32 converted = c.v0;
-    if (load8(pointer) != 0u) {
-        call_args(rt, ctx, 0x088D0934u, {record, extra, converted});
-    } else {
-        G[2] = 0u;
-    }
-    put(rt, record + 0x140u, converted);
-}
 // Calls the virtual at +0x74 of the object at +0x538 (its a0), then, when the object's +0xB4 is set, 0x088EDD5C on a 0x1C-byte record
 // built on the frame; the object at +0x538 then calls its virtual at +0xA0 and, when that answers nonzero, 0x088EE154 runs on a1.
 void func_088EC56C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[17] = G[4]; G[2] = word(rt, G[6] + 0x538u); G[3] = word(rt, G[2]); G[4] = G[2]; G[2] = word(rt, G[3] + 0x74u); G[16] = G[6]; call_here(rt, ctx, G[2]); G[7] = G[2]; G[5] = G[2]; G[2] = word(rt, G[16] + 0xB4u); G[4] = G[16]; G[6] = frame.at(0u); if (G[2] != 0u) { G[3] = word(rt, G[16] + 0xC0u); G[2] = 1u; put(rt, frame.at(0u), G[2]); G[2] = 0xFFFFFFFFu; put(rt, frame.at(4u), G[3]); put(rt, frame.at(8u), 0u); G[3] = word(rt, G[7] + 0x10u); put(rt, frame.at(0x10u), G[2]); put(rt, frame.at(0xCu), G[3]); put(rt, frame.at(0x14u), 0u); store8(frame.at(0x18u), 0u); call_here(rt, ctx, 0x088EDD5Cu); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xA0u); call_here(rt, ctx, G[2]); G[4] = G[16]; G[5] = G[17]; if (G[2] != 0u) call_here(rt, ctx, 0x088EE154u); } } G[16] = s0; G[17] = s1; }
@@ -1550,7 +1520,6 @@ HOT209(0x08879670u, func_08879670, Word);
 HOT209(0x08891B40u, func_08891B40, Word);
 HOT209(0x088A1004u, func_088A1004, Word);
 // HOT209(0x088B3D38u, func_088B3D38, Word);  // no comparable synthetic case yet
-HOT209(0x088D1034u, func_088D1034, Word);
 // HOT209(0x088EC56Cu, func_088EC56C, Word);  // no comparable synthetic case yet
 HOT209(0x089116D0u, func_089116D0, Word);
 HOT209(0x08928D74u, func_08928D74, Word);

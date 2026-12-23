@@ -285,42 +285,6 @@ void func_0882B698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_0883768C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_after_two_virtuals(rt, ctx, 0x0892B92Cu, false);
 }
-// Splits the float argument f12 against 0x088FB028 (called on a2, its result in f0): the integer n (a1, +1 when f12 is above the
-// result, -1 when f12 is negative, each after another 0x088FB028 call) goes to +0x10, +0x14, +0x18, +0x1C, and the remainder goes to
-// the floats at +0 and +4. The saved f20 is restored.
-void func_088D07F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    ctx.fpr[20] = ctx.fpr[12];
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[6];
-    const u32 index = ctx.gpr[5];
-    u32 n = index;
-    call_args(rt, ctx, 0x088FB028u, {source});
-    ctx.gpr[4] = source;
-    const bool below = ctx.fpr[0] < ctx.fpr[20];
-    ctx.fpr[1] = ctx.fpr[20];
-    if (below) {
-        n = index + 1u;
-        call_here(rt, ctx, 0x088FB028u);
-        ctx.fpr[1] = ctx.fpr[20] - ctx.fpr[0];
-    }
-    ctx.fpr[0] = 0.0f;
-    const bool negative = ctx.fpr[20] < ctx.fpr[0];
-    ctx.gpr[4] = source;
-    if (negative) {
-        n -= 1u;
-        call_here(rt, ctx, 0x088FB028u);
-        ctx.fpr[1] = ctx.fpr[20] + ctx.fpr[0];
-    }
-    put(rt, self + 0x10u, n);
-    put_float(rt, self, ctx.fpr[1]);
-    put_float(rt, self + 4u, ctx.fpr[1]);
-    put(rt, self + 0x1Cu, n);
-    put(rt, self + 0x18u, n);
-    put(rt, self + 0x14u, n);
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-}
 // Calls the object that 0x088DCD28(a2) returns: its virtual +0x8C gives a count; for each i below the count its virtual +0x90 (object, i)
 // is asked, and every non-zero answer adds one to the word at +0x5C of self. The byte at +0x5B is 1 when every answer was non-zero, else 0.
 void func_088D0CCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = G[6]; G[20] = 1u; call_here(rt, ctx, 0x088DCD28u); G[4] = G[2]; G[3] = word(rt, G[2]); G[16] = G[2]; G[2] = word(rt, G[3] + 0x8Cu); call_here(rt, ctx, G[2]); G[19] = G[2]; if (static_cast<std::int32_t>(G[2]) > 0) { G[17] = 0u; G[3] = word(rt, G[16]); do { G[5] = G[17]; G[2] = word(rt, G[3] + 0x90u); G[4] = G[16]; call_here(rt, ctx, G[2]); if (G[2] != 0u) { G[2] = word(rt, G[18] + 0x5Cu); G[2] += 1u; put(rt, G[18] + 0x5Cu, G[2]); } else G[20] = 0u; G[17] += 1u; if (G[19] == G[17]) break; G[3] = word(rt, G[16]); } while (true); } store8(G[18] + 0x5Bu, G[20]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
@@ -525,7 +489,6 @@ HOT208(0x08BC789Cu, func_08BC789C, Word);
 // HOT208(0x0881EF0Cu, func_0881EF0C, Word);  // no comparable synthetic case yet
 HOT208(0x0882B698u, func_0882B698, Word);
 HOT208(0x0883768Cu, func_0883768C, Word);
-HOT208(0x088D07F0u, func_088D07F0, Word);
 // HOT208(0x088D0CCCu, func_088D0CCC, Word);  // no comparable synthetic case yet
 // HOT208(0x088E649Cu, func_088E649C, Word);  // no comparable synthetic case yet
 HOT208(0x088F8688u, func_088F8688, Word);

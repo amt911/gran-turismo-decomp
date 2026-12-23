@@ -139,23 +139,6 @@ void func_08BBBEF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08BBBECCu, {out, v, frame.at(0u)});
 }
 
-// func_089032FC(out, obj, index) -> out, filled from the 12-byte entry *index of obj->+0x78: out[0] = obj->+0x84,
-// out[1] = obj->+0x8C + (word8 & 0xFFFFFF) x 2, out[2] = out[1] + (word8 >> 24) x 2.
-void func_089032FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], obj = ctx.gpr[5];
-    const std::uint32_t index = word(rt, ctx.gpr[6]);
-    const std::uint32_t entry = (index << 4) - (index << 2) + word(rt, obj + 0x78u);
-    ctx.gpr[7] = word(rt, obj + 0x84u);
-    const std::uint32_t packed = word(rt, entry + 8u);
-    put(rt, out, ctx.gpr[7]);
-    const std::uint32_t first = word(rt, obj + 0x8Cu) + ((packed & 0x00FFFFFFu) << 1);
-    ctx.gpr[6] = first;
-    ctx.gpr[3] = first + ((packed >> 24) << 1);
-    ctx.gpr[2] = out;
-    put(rt, out + 8u, ctx.gpr[3]);
-    put(rt, out + 4u, first);
-}
-
 // func_08AF9500(this) -> this->+0x30 + 48 x func_08AF94CC(this), or 0 when that index is negative.
 void func_08AF9500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -341,22 +324,6 @@ void func_08B2213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = (r1 & (r1 ^ r2)) != 0u ? 1u : 0u;
 }
 
-// func_088FDC18(this) -> func_088FDB9C(this, n - 1) when func_088FDA84(this, n - 1) is not 0, else 0.0; n =
-// func_088FDA60().
-void func_088FDC18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t last = 0u, ok = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        last = call_set(rt, ctx, 0x088FDA60u, {self}) - 1u;
-        ok = call_set(rt, ctx, 0x088FDA84u, {self, last});
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = last;
-    }
-    if (ok != 0u) return tail_call(ctx, 0x088FDB9Cu, {});
-    ctx.fpr[0] = 0.0f;
-}
-
 // func_08893D4C(this, i, record): copies the 32-byte record to entry i of (*this)->+8 (all eight words are read before
 // any is written) and raises (*this)->+4 to i when it was below.
 void func_08893D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -382,7 +349,6 @@ HOT108(0x08925CD4u, func_08925CD4, Word);
 HOT108(0x08BAE2B0u, func_08BAE2B0, Word);
 HOT108(0x089E4BC4u, func_089E4BC4, Word);
 HOT108(0x08BBBEF8u, func_08BBBEF8, Word);
-HOT108(0x089032FCu, func_089032FC, Word);
 HOT108(0x08AF9500u, func_08AF9500, Word);
 HOT108(0x08AA27A4u, func_08AA27A4, Word);
 HOT108(0x08A0F938u, func_08A0F938, Word);
@@ -402,6 +368,5 @@ HOT108(0x088FDCF4u, func_088FDCF4, Float);
 // HOT108(0x08918B48u, func_08918B48, Word);  // batch 108: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT108(0x089962B8u, func_089962B8, Word);
 HOT108(0x08B2213Cu, func_08B2213C, Word);
-HOT108(0x088FDC18u, func_088FDC18, Float);
 HOT108(0x08893D4Cu, func_08893D4C, Word);
 // HOT108(0x088D2C30u, func_088D2C30, Word);  // batch 108: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

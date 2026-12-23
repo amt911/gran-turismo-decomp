@@ -127,10 +127,7 @@ void func_088CE070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_088CE404(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     linked_word(rt, ctx, 0x4u, 0x18u, 0u);
 }
-void func_088AF2F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4] + 0x10u); G[2] = G[5] << 10; G[5] = (G[5] << 6) + G[2]; G[4] += G[5]; jump(ctx, 0x088AB45Cu); }
 void func_088B3D20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[3] = ((G[4] + 0x1Fu) >> 5) << 2; G[2] = G[4] + G[3] + 6u; }
-void func_088C547C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x10u); G[5] = (G[5] << 2) + G[2]; G[3] = word(rt, G[5]); G[2] = word(rt, G[3]); }
-void func_088C5494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x10u); G[5] = (G[5] << 2) + G[2]; G[2] = word(rt, G[5]) + 0x40u; }
 void func_088D04FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = float_at(rt, G[5] + 4u); ctx.fpr[1] = float_at(rt, G[5]); G[2] = G[4]; put(rt, G[4] + 4u, bits_of(ctx.fpr[0])); put(rt, G[4], bits_of(ctx.fpr[1])); }
 void func_088DAAC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     pair_nonzero(rt, ctx, 0x38u);
@@ -147,10 +144,7 @@ void func_088E4860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     entry_pair(rt, ctx, 0x488u);
 }
 void func_088E845C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x2E4u); G[2] = word(rt, G[4] + 0x2E0u); if (G[3] != 0u) G[2] = word(rt, G[3] + 0x30u); }
-void func_088E8A0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = (G[5] << 2) + G[4]; G[2] = word(rt, G[5] + 0x2A4u) + 1u; put(rt, G[5] + 0x2A4u, G[2]); }
-void func_088EEE98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); G[3] = G[5] << 7; G[5] = (G[5] << 4) + G[3]; G[2] += G[5]; }
 void func_088F1B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x9C8u); put(rt, G[4] + 0x9C8u, G[5]); G[2] = (G[2] ^ G[5]) != 0u ? 1u : 0u; store8(G[4] + 0x9CCu, G[2]); }
-void func_088F89FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = (((G[5] << 1) + G[6]) << 2) + G[4]; G[2] = word(rt, G[5] + 4u); }
 void func_08900F7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); G[5] += G[2]; if (G[2] != 0u) put(rt, G[4] + 4u, G[5]); }
 void func_08905984(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = 0u; if (G[4] == 0u) return; G[5] = word(rt, G[4] + 0x68u); jump(ctx, 0x08AF8174u); }
 void func_08915D9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x10u) ^ 2u; G[2] = 8u; G[4] = 5u; if (G[3] != 0u) G[2] = 5u; }
@@ -320,10 +314,7 @@ HOT170(0x088CE040u, func_088CE040, Word);
 HOT170(0x088CE058u, func_088CE058, Word);
 HOT170(0x088CE070u, func_088CE070, Word);
 HOT170(0x088CE404u, func_088CE404, Word);
-HOT170(0x088AF2F8u, func_088AF2F8, Word);
 HOT170(0x088B3D20u, func_088B3D20, Word);
-HOT170(0x088C547Cu, func_088C547C, Word);
-HOT170(0x088C5494u, func_088C5494, Word);
 HOT170(0x088D04FCu, func_088D04FC, Word);
 HOT170(0x088DAAC4u, func_088DAAC4, Word);
 HOT170(0x088DAADCu, func_088DAADC, Word);
@@ -332,10 +323,7 @@ HOT170(0x088DAADCu, func_088DAADC, Word);
 HOT170(0x088E472Cu, func_088E472C, DoubleWord);
 HOT170(0x088E4860u, func_088E4860, DoubleWord);
 HOT170(0x088E845Cu, func_088E845C, Word);
-HOT170(0x088E8A0Cu, func_088E8A0C, Word);
-HOT170(0x088EEE98u, func_088EEE98, Word);
 HOT170(0x088F1B60u, func_088F1B60, Word);
-HOT170(0x088F89FCu, func_088F89FC, Word);
 HOT170(0x08900F7Cu, func_08900F7C, Word);
 HOT170(0x08905984u, func_08905984, Word);
 HOT170(0x08915D9Cu, func_08915D9C, Word);

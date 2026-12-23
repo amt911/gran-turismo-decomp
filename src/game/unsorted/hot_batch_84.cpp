@@ -189,21 +189,6 @@ void func_08B9D834(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
-// func_088AA698(this): func_0896275C(this[0]) and then the tail call func_0896275C(this[0] + 0x10).
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_088AA698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t second;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = word(rt, self);
-        (void)call_keep(rt, ctx, 0x0896275Cu, {ctx.gpr[4]});
-        second = word(rt, self) + 0x10u;
-        ctx.gpr[4] = second;
-    }
-    tail_call(ctx, 0x0896275Cu, {second});
-}
-
 // func_08A03BB8(this, other): func_08A76ACC(this); this[0] = D_08CBBE10; func_0896418C(this + 0x20, other); this[0x30] = other[0x10]. v0 is func_0896418C's.
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08A03BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -251,40 +236,6 @@ void func_089B82A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x0896F9DCu, {});
 }
 
-// func_088B07B8(this): this[0] = this[4] = 0, this[8] = 0 ... a list head set up: this[0xC] = this[0x10] = 0 (words +4 / +8 of the record at +8), this[0x14] = this[0x18] = this + 0xC, this[0x1C] = 0; the tail call is func_08B28D34(this + 0x20).
-// Branches: none (a straight line).
-void func_088B07B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    ctx.gpr[3] = self + 8u;
-    ctx.gpr[5] = self + 0xCu;
-    ctx.gpr[2] = self;
-    put(rt, self, 0u);
-    ctx.gpr[4] = self + 0x20u;
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0x18u, self + 0xCu);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, self + 0xCu);
-    tail_call(ctx, 0x08B28D34u, {self + 0x20u});
-}
-// func_088B07B8 with other constants:
-void func_088B07E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    ctx.gpr[3] = self + 8u;
-    ctx.gpr[5] = self + 0xCu;
-    ctx.gpr[2] = self;
-    put(rt, self, 0u);
-    ctx.gpr[4] = self + 0x20u;
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0x18u, self + 0xCu);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, self + 0xCu);
-    tail_call(ctx, 0x08B28D34u, {self + 0x20u});
-}
-
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -303,13 +254,10 @@ HOT84(0x08C46508u, func_08C46508, Word);
 HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
 HOT84(0x08B9D834u, func_08B9D834, Word);
-HOT84N(0x088AA698u, func_088AA698, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
 HOT84(0x08A03BB8u, func_08A03BB8, Word);
 HOT84(0x08A03CFCu, func_08A03CFC, Word);
 HOT84(0x089B82A0u, func_089B82A0, Word);
-HOT84N(0x088B07B8u, func_088B07B8, Word);
-HOT84N(0x088B07E8u, func_088B07E8, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0886C31Cu, func_0886C31C, Word);

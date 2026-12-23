@@ -404,30 +404,6 @@ void func_088DA0CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0xA8u, low);
     put(rt, self + 0xACu, ctx.gpr[3] + static_cast<std::uint32_t>(wide) + carry);
 }
-void func_088E5B9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, self);
-    ctx.gpr[3] = word(rt, object + 0x534u);
-    u32 result = 0u;
-    if (ctx.gpr[3] == 1u) {
-        result = 1u;
-    } else {
-        ctx.gpr[3] = word(rt, object + 0x548u);
-        if (ctx.gpr[3] == 0xFFFFFFFFu) {
-            result = 0u;
-        } else if (ctx.gpr[3] != word(rt, object + 0x54Cu)) {
-            result = 1u;
-        } else if (static_cast<s32>(word(rt, object + 0x550u)) < 2) {
-            result = 0u;
-        } else {
-            ctx.gpr[4] = word(rt, object + 0xA8u);
-            call_here(rt, ctx, 0x08B08A58u);
-            result = ctx.gpr[2] != 0u ? 1u : load8(word(rt, self) + 0x524u);
-        }
-    }
-    ctx.gpr[2] = result;
-}
 void func_088EB644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 other = ctx.gpr[5];
@@ -486,38 +462,6 @@ void func_088ED374(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         result = ctx.gpr[3] + (index << 5);
     }
     ctx.gpr[2] = result;
-}
-void func_088EF2C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    u32 last_v1 = 0u;
-    u32 last_a1 = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = self + 4u;
-        call_here(rt, ctx, 0x08B344E0u);
-        u32 from = source;
-        u32 to = self + 0x160u;
-        const u32 end = source + 0x120u;
-        do {
-            const u32 w0 = word(rt, from);
-            const u32 w1 = word(rt, from + 4u);
-            const u32 w2 = word(rt, from + 8u);
-            const u32 w3 = word(rt, from + 0xCu);
-            put(rt, to, w0);
-            put(rt, to + 4u, w1);
-            put(rt, to + 8u, w2);
-            put(rt, to + 0xCu, w3);
-            last_v1 = w1;
-            last_a1 = w3;
-            from += 0x10u;
-            to += 0x10u;
-        } while (from != end);
-        store8(self + 0x280u, 1u);
-        ctx.gpr[2] = 1u;
-    }
-    ctx.gpr[3] = last_v1;
-    tail_call(ctx, 0x08B3457Cu, {self + 4u, last_a1});
 }
 void func_088F6678(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 point = ctx.gpr[4];
@@ -1096,10 +1040,8 @@ HOT197(0x08974698u, func_08974698, Word);
 // HOT197(0x0888B360u, func_0888B360, Word);  // no comparable synthetic case yet
 // HOT197(0x0889D6B8u, func_0889D6B8, Word);  // no comparable synthetic case yet
 HOT197(0x088DA0CCu, func_088DA0CC, Word);
-HOT197(0x088E5B9Cu, func_088E5B9C, Word);
 HOT197(0x088EB644u, func_088EB644, Word);
 HOT197(0x088ED374u, func_088ED374, Word);
-HOT197(0x088EF2C4u, func_088EF2C4, Word);
 HOT197(0x088F6678u, func_088F6678, Word);
 HOT197(0x088F8804u, func_088F8804, Word);
 // HOT197(0x08918068u, func_08918068, Word);  // no comparable synthetic case yet

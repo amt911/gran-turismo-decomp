@@ -428,39 +428,6 @@ void func_088BC9A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = answer;
 }
-// 0x088CB26C (a0 = an object; nothing, or 0x08B3457C's answer when it tails into it): with the words at +0xC, +0x10
-// and +0x14 and the byte at +8 all set, locks the mutex at +0x38 (0x08B344E0) and, when the object at +0x10 answers a
-// code below 0xA (0x088FDA60), stores that code at +0x28, runs 0x088CAB30 and 0x088CB1CC and clears the byte; the lock
-// is then released by a tail call to 0x08B3457C. Every other path answers 0.
-void func_088CB26C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 mutex = self + 0x38u;
-    bool locked = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {});
-        if (word(rt, self + 0xCu) != 0u && word(rt, self + 0x10u) != 0u && word(rt, self + 0x14u) != 0u &&
-            load8(self + 8u) != 0u) {
-            call_set(rt, ctx, 0x08B344E0u, {mutex});
-            locked = true;
-            const u32 object = word(rt, self + 0x10u);
-            if (object != 0u) {
-                if (static_cast<s32>(call_set(rt, ctx, 0x088FDA60u, {object})) < 0xA) {
-                    put(rt, self + 0x28u, call_set(rt, ctx, 0x088FDA60u, {word(rt, self + 0x10u)}));
-                    call_set(rt, ctx, 0x088CAB30u, {self});
-                    call_set(rt, ctx, 0x088CB1CCu, {self});
-                    store8(self + 8u, 0u);
-                }
-            }
-        }
-    }
-    if (!locked) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[4] = mutex;
-    jump(ctx, 0x08B3457Cu);
-}
 // 0x088CDE3C (a0 = an object, a1 = another one; v0 = the last virtual's answer): calls the virtual at +0x14 of a1 with
 // (a1, a0), then the ones at +0x10, +0x18, +0x1C and +0x20 of a1 with a0 and the out-params at +0x10, +0x1C, +0x28 and
 // +0x34; a zero answer from the last clears the 16 bytes at +0x34.
@@ -705,7 +672,6 @@ HOT210(0x0887AE54u, func_0887AE54, Word);
 HOT210(0x0887BCD4u, func_0887BCD4, Word);
 HOT210(0x0887C2F8u, func_0887C2F8, Word);
 HOT210(0x088BC9A8u, func_088BC9A8, Float);
-HOT210(0x088CB26Cu, func_088CB26C, Word);
 HOT210(0x088CDE3Cu, func_088CDE3C, Word);
 HOT210(0x088D5108u, func_088D5108, Word);
 // HOT210(0x088E5A34u, func_088E5A34, Word);  // no comparable synthetic case yet

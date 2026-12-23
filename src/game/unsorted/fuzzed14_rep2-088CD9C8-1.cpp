@@ -121,67 +121,6 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 // released through 0x08A5BAD8). The object is released against the container and the container dropped; v0 = the last
 // drop's answer.
 
-// 0x088CD9C8 (a0 = the record, a1 = the source object, a2 = count): copies the source object's virtual getters into
-// the record: the byte from slot 0x8 at +1, eight one-bit flags in the word at +0 (slots 0xC, 0x10, 0x14, 0x3C,
-// 0x40, 0x44, 0x48, 0x4C in bits 0..7), the byte from 0x18 at +2, the half from 0x1C at +4, the words from 0x20 /
-// 0x24 / 0x28 / 0x2C / 0x30 at +8 / +0xC / +0x10 / +0x14 / +0x18, the float from 0x50 at +0x9C, the byte from 0x58
-// at +0xA1 and two more one-bit flags in the word at +0xA0 (slot 0x54 in bit 0, slot 0x5C in bit 16, slot 0x60 in
-// bit 17); then, for each of `count` indices, [+0x1C] = slot 0x34(index) and [+0x5C] = slot 0x38(index) with the
-// record advancing 4 bytes per index. v0 = the last getter's answer (the 0x60 one when the loop does not run).
-void func_088CD9C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const s32 count = static_cast<s32>(ctx.gpr[6]);
-    GuestFrame frame(ctx, 0x20u);
-    // `lw a1, 0(s0)` then `lw v0, offset(a1)`: a1 = the source's vtable, a0 = source.
-    const auto call_a1 = [&](u32 offset) {
-        ctx.gpr[5] = word(rt, source);
-        return call_virtual(rt, ctx, source, offset, {source});
-    };
-    // The call's answer is the argument, so it is computed before this runs and the word is read after the call
-    // (`lw v1` follows the `jalr`). `ins v1, v0, bit, 1` then `sw v1`: v1 keeps the new word.
-    const auto insert_into = [&](u32 address, u32 bit, u32 value) {
-        const u32 updated = insert_bit(word(rt, address), value, bit);
-        put(rt, address, updated);
-        ctx.gpr[3] = updated;
-    };
-    put8(rt, record + 1u, call_virtual(rt, ctx, source, 0x08u, {source}));
-    insert_into(record, 0u, call_virtual(rt, ctx, source, 0x0Cu, {source}));
-    insert_into(record, 1u, call_a1(0x10u));
-    insert_into(record, 2u, call_a1(0x14u));
-    insert_into(record, 3u, call_a1(0x3Cu));
-    insert_into(record, 4u, call_a1(0x40u));
-    insert_into(record, 5u, call_a1(0x44u));
-    insert_into(record, 6u, call_a1(0x48u));
-    insert_into(record, 7u, call_a1(0x4Cu));
-    put8(rt, record + 2u, call_a1(0x18u));
-    put16(rt, record + 4u, call_virtual(rt, ctx, source, 0x1Cu, {source}));
-    put(rt, record + 8u, call_virtual(rt, ctx, source, 0x20u, {source}));
-    put(rt, record + 0x0Cu, call_virtual(rt, ctx, source, 0x24u, {source}));
-    put(rt, record + 0x10u, call_virtual(rt, ctx, source, 0x28u, {source}));
-    put(rt, record + 0x14u, call_virtual(rt, ctx, source, 0x2Cu, {source}));
-    put(rt, record + 0x18u, call_virtual(rt, ctx, source, 0x30u, {source}));
-    // `lw v0, 0(s0)` (v0 = vtable), `lw v1, 0x50(v0)` (v1 = slot), `jalr v1`: the slot's f0 goes to +0x9C.
-    const u32 table = word(rt, source);
-    const u32 slot_function = word(rt, table + 0x50u);
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = slot_function;
-    put_float(rt, record + 0x9Cu, call_keep(rt, ctx, slot_function, {source}).f0);
-    insert_into(record + 0xA0u, 0u, call_virtual(rt, ctx, source, 0x54u, {source}));
-    put8(rt, record + 0xA1u, call_a1(0x58u));
-    insert_into(record + 0xA0u, 16u, call_virtual(rt, ctx, source, 0x5Cu, {source}));
-    insert_into(record + 0xA0u, 17u, call_a1(0x60u));
-    if (count <= 0) return;
-    u32 row = record;
-    s32 index = 0;
-    do {
-        put(rt, row + 0x1Cu, call_virtual(rt, ctx, source, 0x34u, {source, static_cast<u32>(index)}));
-        put(rt, row + 0x5Cu, call_virtual(rt, ctx, source, 0x38u, {source, static_cast<u32>(index)}));
-        ++index;
-        row += 4u;
-    } while (index != count);
-}
-
 // 0x088D8CA8 (a0 = the destination record, a1 = the source record): the record's four refcounted members. The plain
 // words at +0x678 / +0x680 / +0x688 / +0x690 come from the source's +0 / +8 / +0x10 / +0x18, and the pointers at
 // +0x67C / +0x684 / +0x68C / +0x694 from the source's +4 / +0xC / +0x14 / +0x1C through the counted assignment (the
@@ -235,4 +174,3 @@ void func_088CD9C8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace new_batch_main_561_f14
 } // namespace gt::game
 #define NEW561(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_561_f14::name, gt::ReturnKind::kind)
-NEW561(0x088CD9C8u, func_088CD9C8, Word);

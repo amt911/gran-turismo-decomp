@@ -219,37 +219,6 @@ void func_088BBD58(Runtime &rt, AllegrexContext &ctx) { float_field_copy(rt, ctx
 // 0x088E4754 (a0 = object holding a lock at +0, a1 = an offset): the lock at word(self) + 0x1C8 is taken (0x08B344E0), the signed
 // byte at a1 + word(self) + 0x460 is read and cleared, the lock is released (0x08B3457C); v0 = that byte, sign-extended.
 
-// 0x088F2D38 (a0 = an array header {unused, rows at +4, first index at +8 as a halfword}): walks the rows of 64 bytes: a row's
-// product of its floats at +0xC and +0x10 replaces the smallest so far (start 1e7) and the row's index is the answer; the next
-// index is the row's word +0 sign-extended from 13 bits, and the walk ends on a negative one. v0 = the smallest row's index.
-void func_088F2D38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    s32 index = signed_half_at(rt, self + 8u);
-    if (index < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 rows = word(rt, self + 4u);
-    s32 best = 0;
-    ctx.fpr[2] = 10000000.0f;
-    for (;;) {
-        const u32 row = rows + (static_cast<u32>(index) * 64u);  // `sll v0, index, 6`: 64-byte rows
-        ctx.fpr[1] = float_at(rt, row + 0x10u);
-        ctx.fpr[0] = float_at(rt, row + 0xCu);
-        const s32 next = static_cast<s32>(word(rt, row) << 19) >> 19;
-        ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]);
-        if (ctx.fpr[0] < ctx.fpr[2]) {
-            ctx.fpr[2] = ctx.fpr[0];
-            best = index;
-        }
-        ctx.gpr[3] = static_cast<u32>(next);
-        ctx.gpr[5] = static_cast<u32>(next);
-        if (next < 0) break;
-        index = next;
-    }
-    ctx.gpr[2] = static_cast<u32>(best);
-}
-
 // 0x08978080 (a1 = a count, a2 = a slot): a count of zero or less answers 1. Otherwise the object at word(a2) - assert
 // 0x08CA2F84 when it is null - answers its virtual +0x54 as a number of minutes: v0 = trunc(f0 * 60), which 0x089C4558 gets
 // as its argument (a tail call).
@@ -490,7 +459,6 @@ NEW13(0x0883D8C8u, func_0883D8C8, Word);
 NEW13(0x0883F8E8u, func_0883F8E8, Word);
 NEW13(0x088824F8u, func_088824F8, Word);
 NEW13(0x088BBD58u, func_088BBD58, Float);
-NEW13(0x088F2D38u, func_088F2D38, Word);
 NEW13(0x08C4B568u, func_08C4B568, Word);
 NEW13(0x08C4B800u, func_08C4B800, Word);
 NEW13(0x08C4B860u, func_08C4B860, Word);

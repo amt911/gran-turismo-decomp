@@ -451,124 +451,12 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 payload) {
 
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// 0x088D7214 (a0 = object, a1 = flag byte): waits for the object's workers to drain, runs the three-phase shutdown and clears
-// its state; 1 when it ran, 0 when a phase refused.
-void func_088D7214(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 wait = ctx.gpr[5] & 0xFFu;
-    call(rt, ctx, 0x088DC7C0u, {self, 0u});
-    const u32 busy = word(rt, self + 0x640u);
-    rt.memory().store8(self + 0x5BCu, 0u);
-    if (busy != 0u) {
-        do {
-            call(rt, ctx, 0x08B2E2B8u, {0x3E8u});
-        } while (word(rt, self + 0x640u) != 0u);
-    }
-    ctx.gpr[3] = 1u;
-    if (rt.memory().load8(self + 0x5B5u) == 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (call(rt, ctx, 0x088DAA84u, {self}) != 0u) {
-        if (wait != 0u) {
-            for (;;) {
-                if (call(rt, ctx, 0x088D6FD4u, {self, 0u, 0u, 0xFFFFFFFFu}) != 0u) break;
-                if (call(rt, ctx, 0x08B1A844u) != 0u) break;
-                call(rt, ctx, 0x08B2E2B8u, {0x7D0u});
-            }
-            while (call(rt, ctx, 0x088DAA84u, {self}) != 0u) {
-                if (call(rt, ctx, 0x08B1A844u) != 0u) break;
-                call(rt, ctx, 0x08B2E2B8u, {0x7D0u});
-            }
-        } else {
-            if (call(rt, ctx, 0x088D6FD4u, {self, 0u, 0u, 0xFFFFFFFFu}) == 0u) {
-                ctx.gpr[3] = 0u;
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-    }
-    if (call(rt, ctx, 0x088D9E58u, {self}) != 0u) call(rt, ctx, 0x088D6E9Cu, {self});
-    const s32 pending = static_cast<s32>(call(rt, ctx, 0x088DA168u, {self}));
-    bool shut_down = true;
-    if (pending > 0) {
-        bool quiet;
-        do {
-            call(rt, ctx, 0x08B2E2B8u, {0x3E8u});
-            quiet = true;
-            s32 index = 0;
-            u32 stride = 0u;
-            for (;;) {
-                const s32 total = static_cast<s32>(call(rt, ctx, 0x088D9F80u, {self}));
-                const bool inside = index < total;
-                const u32 at = index;
-                ++index;
-                if (!inside) break;
-                const u32 entry = word(rt, self + 0xC0u) + stride;
-                stride += 0x2F8u;
-                if (word(rt, entry + 4u) != 3u) {
-                    if (call(rt, ctx, 0x088DE8D4u, {self, at}) == 0u) quiet = false;
-                }
-            }
-        } while (!quiet);
-        if (wait == 0u) {
-            shut_down = false;
-        } else {
-            s32 ticks = 0;
-            for (;;) {
-                if (static_cast<s32>(call(rt, ctx, 0x088DA168u, {self})) <= 0) break;
-                ++ticks;
-                if (ticks == 500 * (ticks / 500)) {
-                    s32 index = 0;
-                    for (;;) {
-                        const s32 total = static_cast<s32>(call(rt, ctx, 0x088D9F80u, {self}));
-                        const bool inside = index < total;
-                        const u32 at = index;
-                        ++index;
-                        if (!inside) break;
-                        call(rt, ctx, 0x088DE8D4u, {self, at});
-                    }
-                }
-                if (call(rt, ctx, 0x08B1A844u) != 0u) {
-                    put(rt, self + 0x11Cu, 0u);
-                    put(rt, self + 0x134u, 0u);
-                    call(rt, ctx, 0x08B2E2B8u, {0x3E80u});
-                    break;
-                }
-                call(rt, ctx, 0x08B2E2B8u, {0x7D0u});
-            }
-        }
-    }
-    if (!shut_down) {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x088D1E78u, {word(rt, self + 0x618u)});
-    if (word(rt, self + 0x628u) != 0u) put(rt, self + 0x628u, 0u);
-    if (word(rt, self + 0x630u) != 0u) put(rt, self + 0x630u, 0u);
-    call(rt, ctx, 0x088E0C50u, {self});
-    call(rt, ctx, 0x08B043D8u, {word(rt, self + 0x5D0u)});
-    call(rt, ctx, 0x088D5AFCu, {self + 4u});
-    call(rt, ctx, 0x088D5AFCu, {self + 0xCu});
-    call(rt, ctx, 0x088D4D24u, {self + 4u});
-    rt.memory().store8(self + 0x5B5u, 0u);
-    put(rt, self + 0x80u, 0u);
-    put(rt, self + 0x84u, 0u);
-    put(rt, self + 0x59Cu, 0u);
-    rt.memory().store8(self + 0x5C0u, 0u);
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
 } // namespace
 } // namespace new_batch_main_127
 } // namespace gt::game
 
 #define NEW127(address, name) GT_DECOMP(address, gt::game::new_batch_main_127::name, gt::ReturnKind::Word)
 NEW127(0x088BDC24u, func_088BDC24);
-NEW127(0x088D7214u, func_088D7214);
 NEW127(0x08830FCCu, func_08830FCC);
 NEW127(0x08884788u, func_08884788);
 NEW127(0x08A5AD68u, func_08A5AD68);

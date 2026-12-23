@@ -105,21 +105,6 @@ void store_record_byte(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 
 // --- functions ----------------------------------------------------------------------------------------------------
 
-// 0x088D5A8C (a0 = object holding a pointer at +0, a1 = a requested count): counts of 5 or more become 4; the count
-// (byte-swapped inside its halfwords, left in a1) is stored as a halfword at that pointer + 0x18; v0 = 4, v1 = (count < 5).
-void func_088D5A8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    const u32 requested = ctx.gpr[5];
-    const u32 below_five = requested < 5u ? 1u : 0u;
-    const u32 count = below_five != 0u ? requested : 4u;
-    const u32 swapped = swap_bytes_in_halfwords(count);
-    ctx.gpr[6] = object;
-    ctx.gpr[3] = below_five;
-    ctx.gpr[5] = swapped;
-    ctx.gpr[2] = 4u;
-    rt.memory().store16(object + 0x18u, static_cast<std::uint16_t>(swapped));
-}
-
 // 0x089833AC (a0 = object): f0 = (float at +0xA0 + 21.0) * float at +0xC0; at = 0x41A80000 (21.0), f1 = 21.0, f2 = scale.
 void func_089833AC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -228,7 +213,6 @@ void func_08A66AD0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1607::name, gt::ReturnKind::kind)
-NEWM(0x088D5A8Cu, func_088D5A8C, Word);
 NEWM(0x089833ACu, func_089833AC, Float);
 NEWM(0x08A4D2D4u, func_08A4D2D4, Word);
 NEWM(0x0885E2D4u, func_0885E2D4, Word);

@@ -371,28 +371,6 @@ void func_088F3400(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, to + 0x4u, float_at(rt, from + 0x4u) + dy * scale);
     put_float(rt, to + 0x8u, float_at(rt, from + 0x8u) + dz * scale);
 }
-// a0 = object: when the array at +0xC is set and the byte at +0x14 was set, its element count (word at -4, 0x10C bytes each)
-// is used to find the start and the array is released by 0x08B61FC0(start - 4, array). The byte at +0x14 and the words at
-// +0x4, +0x8, +0xC, +0x10 are then cleared.
-void func_088F60DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 array = word(rt, self + 0xCu);
-        ctx.gpr[5] = array;
-        if (array != 0u) {
-            if (load8(self + 0x14u) != 0u) {
-                ctx.gpr[4] = array - 4u;
-                call_here(rt, ctx, 0x08B61FC0u);
-            }
-        }
-        store8(self + 0x14u, 0u);
-        put(rt, self + 0x4u, 0u);
-        put(rt, self + 0x8u, 0u);
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-    }
-}
 // a0 = point (x, y, z floats at +0/+4/+8), f12, f13, f14 = parameters. x and z are negated and scaled by f12 (z also written
 // back); y is compared to 0 and the result (+-(y +- f14) or -0.0) times f13 is written to +4. v0 = 1 when that result is -0.0,
 // otherwise 0.
@@ -1022,7 +1000,6 @@ HOT198(0x088B6758u, func_088B6758, Word);
 // HOT198(0x088DB018u, func_088DB018, DoubleWord);  // no comparable synthetic case yet
 // HOT198(0x088E6D90u, func_088E6D90, DoubleWord);  // no comparable synthetic case yet
 HOT198(0x088F3400u, func_088F3400, Word);
-HOT198(0x088F60DCu, func_088F60DC, Word);
 HOT198(0x088F77F4u, func_088F77F4, Word);
 HOT198(0x0891A344u, func_0891A344, Word);
 // HOT198(0x089A1214u, func_089A1214, Word);  // no comparable synthetic case yet

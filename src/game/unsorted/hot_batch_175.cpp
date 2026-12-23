@@ -193,28 +193,12 @@ void func_088CFA28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 base = call(rt, ctx, 0x088CF978u, {self});
     ctx.gpr[2] = word(rt, self + 0xB4u) + base;
 }
-// 0x088D0590: copy the 16 floats at self to self + 0x40, then tail-call 0x088D04FC with self + 0x90 as self
-// and self + 0x88 as the second argument.
-void func_088D0590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    for (u32 i = 0; i < 0x10u; ++i) {
-        const float value = float_at(rt, self + i * 4u);
-        ctx.fpr[0] = value;
-        put(rt, self + 0x40u + i * 4u, bits_of(value));
-    }
-    ctx.gpr[3] = 0x10u;
-    ctx.gpr[2] = self + 0x40u;
-    ctx.gpr[5] = self + 0x88u;
-    ctx.gpr[4] = self + 0x90u;
-    jump(ctx, 0x088D04FCu);
-}
 void func_088D097C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
     const u32 extra = word(rt, self + 0x70u);
     put(rt, self + 0x78u, call(rt, ctx, 0x088D0974u, {self, ctx.gpr[5], extra}));
 }
-void func_088D2674(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] += 0x23Cu; G[3] = 0u; G[6] = 0x10u; do { G[2] = word(rt, G[4]); G[3] += 1u; G[4] += 0xCu; put(rt, G[5], G[2]); G[5] += 4u; } while (G[3] != G[6]); }
 void func_088D6958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 found = call(rt, ctx, 0x088F8D58u, {word(rt, ctx.gpr[4] + 0x14Cu)});
@@ -237,7 +221,6 @@ void func_088E84B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, target + 0x18u, ctx.gpr[6]);
     put(rt, target + 0x1Cu, ctx.gpr[7]);
 }
-void func_088EB35C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); G[4] = word(rt, G[4] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x44u); call_here(rt, ctx, G[2]); } G[2] = 1u; }
 // 0x088ECA54: when the table at self + 0x11C exists, mark its entry at index a1 (a halfword) as 0xFFFF and clear
 // the byte at the table's +0x1A; always clear the byte at self + a1 + 0x4B8.
 void func_088ECA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -679,12 +662,9 @@ HOT175(0x0888B71Cu, func_0888B71C, Word);
 // HOT175(0x088BF94Cu, func_088BF94C, Word);  // no comparable synthetic case yet
 HOT175(0x088CEA34u, func_088CEA34, Word);
 HOT175(0x088CFA28u, func_088CFA28, Word);
-HOT175(0x088D0590u, func_088D0590, Word);
 HOT175(0x088D097Cu, func_088D097C, Word);
-HOT175(0x088D2674u, func_088D2674, Word);
 HOT175(0x088D6958u, func_088D6958, Word);
 HOT175(0x088E84B8u, func_088E84B8, Word);
-HOT175(0x088EB35Cu, func_088EB35C, Word);
 HOT175(0x088ECA54u, func_088ECA54, Word);
 HOT175(0x08900DE8u, func_08900DE8, Word);
 HOT175(0x08900EF4u, func_08900EF4, Word);

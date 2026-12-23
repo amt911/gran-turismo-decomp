@@ -256,7 +256,6 @@ void func_088B1214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     clear_low_bits_and_zero(rt, ctx);
 }
 void func_088BBE0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[4] = G[5]; G[16] = G[5]; call_here(rt, ctx, 0x088BBC40u); G[4] = G[16]; ctx.fpr[0] = 0.0f; if (G[2] != 0u) { call_here(rt, ctx, 0x088BBDB8u); ctx.fpr[0] = float_at(rt, G[2] + 0x14u); } } G[16] = s0; }
-void func_088CF2E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = 1000.0f; ctx.fpr[12] = ctx.fpr[12] / ctx.fpr[0]; G[1] = 0x3C88AB7Cu; ctx.fpr[1] = std::bit_cast<float>(G[1]); ctx.fpr[2] = float_at(rt, G[4] + 0x154u); ctx.fpr[0] = float_at(rt, G[4] + 0xCCu); ctx.fpr[3] = float_at(rt, G[4] + 0xD4u); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[2]; put(rt, G[4] + 0xCCu, bits_of(ctx.fpr[0])); ctx.fpr[12] = ctx.fpr[12] / ctx.fpr[1]; ctx.fpr[2] = psp_mul(ctx.fpr[2], ctx.fpr[12]); ctx.fpr[3] = ctx.fpr[3] + ctx.fpr[2]; put(rt, G[4] + 0xD4u, bits_of(ctx.fpr[3])); }
 // Records sample `value` (a2) in slot `index` (a1) of the table at self: slot + 0x100 = value, slot + 0xC0 = value - word(self + 0x70)
 // (minus slot + 0xBC when index > 0). slot + 0x144 takes that delta when it is smaller (unsigned); v0 = 1 when it did.
 void func_088D0934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -272,20 +271,6 @@ void func_088D0934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (static_cast<std::int32_t>(index) > 0) delta = sample - word(rt, slot + 0xBCu);
     ctx.gpr[2] = delta < word(rt, slot + 0x144u) ? 1u : 0u;
     if (ctx.gpr[2] != 0u) put(rt, slot + 0x144u, delta);
-}
-// Sets the byte at +0x4E of the table object word(self) to 1, then copies four halfwords from a1 into its table at +0x40.
-void func_088D4D48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    set_byte(rt, table + 0x4Eu, 1u);
-    u32 source = ctx.gpr[5];
-    for (u32 i = 0u; i < 4u; ++i) {
-        set_half(rt, table + 0x40u + 2u * i, half_at(rt, source));
-        source += 2u;
-    }
-    ctx.gpr[2] = table;
-    ctx.gpr[3] = table + 6u;
-    ctx.gpr[5] = source;
-    ctx.gpr[6] = 4u;
 }
 // Entry `index` (a1) of the table at word(self) + 0x218, 144 bytes each. When its signed halfword at +2 is positive: marks it
 // (+0x88 = 1, +0x89 = 0, +0x84 = word(table + 0x51C)) and returns that word; otherwise returns 1.
@@ -1623,9 +1608,7 @@ HOT181(0x08884B98u, func_08884B98, Word);
 HOT181(0x088B11D4u, func_088B11D4, Word);
 HOT181(0x088B1214u, func_088B1214, Word);
 // HOT181(0x088BBE0Cu, func_088BBE0C, Float);  // no comparable synthetic case yet
-HOT181(0x088CF2E0u, func_088CF2E0, Word);
 HOT181(0x088D0934u, func_088D0934, Word);
-HOT181(0x088D4D48u, func_088D4D48, Word);
 HOT181(0x088E4BC8u, func_088E4BC8, Word);
 HOT181(0x088F6804u, func_088F6804, Word);
 HOT181(0x088F6348u, func_088F6348, Word);

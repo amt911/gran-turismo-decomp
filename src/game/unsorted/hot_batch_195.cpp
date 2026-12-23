@@ -477,34 +477,6 @@ void func_088E6B0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     jump(ctx, 0x08B3457Cu);
 }
 void func_088E798C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x40u); G[7] = 6u; G[18] = G[4]; G[17] = G[5]; G[5] = frame.at(0u); G[16] = frame.at(0xCu); G[6] = G[16]; put(rt, frame.at(0x30u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[13]; ctx.fpr[13] = 0.0f; G[2] = word(rt, G[4]); G[4] = word(rt, G[2] + 0x61Cu); call_here(rt, ctx, 0x088D390Cu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[18]; G[5] = G[17]; G[6] = frame.at(0u); G[7] = G[16]; call_here(rt, ctx, 0x088E7894u); } G[16] = s0; G[17] = s1; G[18] = s2; ctx.fpr[20] = f20; }
-// Per-frame update of the pair at self+0x9B8 / +0x9C0 with the factor f12: the scaled float at +0x9BC raises +0x9C0 when it is
-// larger, and the sum of the difference and +0x9B8 goes to func_088F5DF0 (f12) when positive, after which +0x9B8 is cleared.
-// The call sees a0 = self + 0x844. f20 is 0 during the body and restored at the end.
-void func_088F1AE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float f20 = ctx.fpr[20];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0x10u), bits_of(f20));
-        ctx.fpr[20] = 0.0f;
-        ctx.fpr[2] = ctx.fpr[20];
-        ctx.fpr[0] = float_at(rt, self + 0x9BCu) * ctx.fpr[12];
-        ctx.fpr[1] = float_at(rt, self + 0x9C0u);
-        if (ctx.fpr[1] < ctx.fpr[0]) {
-            ctx.fpr[2] = ctx.fpr[0] - ctx.fpr[1];
-            put_float(rt, self + 0x9C0u, ctx.fpr[0]);
-        }
-        ctx.gpr[4] = self + 0x844u;
-        ctx.fpr[0] = float_at(rt, self + 0x9B8u);
-        ctx.fpr[0] = ctx.fpr[2] + ctx.fpr[0];
-        ctx.fpr[12] = ctx.fpr[0];
-        if (ctx.fpr[20] < ctx.fpr[0]) {
-            call_here(rt, ctx, 0x088F5DF0u);
-            put_float(rt, self + 0x9B8u, ctx.fpr[20]);
-        }
-    }
-    ctx.fpr[20] = f20;
-}
 // Table init for the record at a0: halfwords +8 = -1 and +0xA = 0. Each of the 255 words of the table at word(self+4), one
 // 0x40-byte row apart, keeps its high bits and takes the row index (1..255) in its low 13 bits. The word at table+0x3FC0 gets
 // its low 13 bits set, six words at self+0xC..+0x20 are cleared, and self+0x198 = 0x1234 (v0 = 0x1234, v1 = that table word).
@@ -926,7 +898,6 @@ HOT195(0x088758FCu, func_088758FC, Word);
 // HOT195(0x088CFA9Cu, func_088CFA9C, Float);  // no comparable synthetic case yet
 HOT195(0x088E6B0Cu, func_088E6B0C, Word);
 // HOT195(0x088E798Cu, func_088E798C, Word);  // no comparable synthetic case yet
-HOT195(0x088F1AE8u, func_088F1AE8, Word);
 HOT195(0x088F2BE8u, func_088F2BE8, Word);
 HOT195(0x08949128u, func_08949128, Word);
 HOT195(0x0895C0C8u, func_0895C0C8, Word);

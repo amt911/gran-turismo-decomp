@@ -319,22 +319,6 @@ void func_08AF2724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08AF1460u, {object});
 }
-// func_088CFA54(this) -> this->+0xB0 unless +0x9C is set and the mode at +0x12C is neither 2 nor 3; then
-// func_088CFA28(this).
-void func_088CFA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    ctx.gpr[3] = self;
-    ctx.gpr[2] = word(rt, self + 0x9Cu);
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[5] = word(rt, self + 0x12Cu);
-        ctx.gpr[2] = 3u;
-        if (ctx.gpr[5] != 3u) {
-            ctx.gpr[2] = 2u;
-            if (ctx.gpr[5] != 2u) return tail_call(ctx, 0x088CFA28u, {});
-        }
-    }
-    ctx.gpr[2] = word(rt, self + 0xB0u);
-}
 // func_088CEFE8(this) -> the float at +0xDC when the mode at +0x12C is 2 or 3, else the one at +0xE4.
 void func_088CEFE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x12Cu) - 2u < 2u ? 1u : 0u;
@@ -392,17 +376,6 @@ void func_08AD58D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08AD7DF8u, {self});
 }
-// func_088DAF90(this) -> -1 unless this->+0x14 is set and the byte at +0x1E is not 0; then func_088FE620(+0x14).
-void func_088DAF90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    ctx.gpr[3] = self;
-    ctx.gpr[4] = word(rt, self + 0x14u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (ctx.gpr[4] == 0u) return;
-    ctx.gpr[3] = byte_u(rt, self + 0x1Eu);
-    if (ctx.gpr[3] == 0u) return;
-    tail_call(ctx, 0x088FE620u, {});
-}
 // func_08A04C14(this) -> func_08A105B8(this), then this->+0xB4 = 0.
 void func_08A04C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -423,17 +396,6 @@ void func_088A2240(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     (void)call_set(rt, ctx, 0x0894D6D0u, {word(rt, ctx.gpr[4] + 0x54u)});
     ctx.gpr[2] = base + call_set(rt, ctx, 0x088A1954u, {});
-}
-// func_088D08B8(this, flag): the byte at +0x25 = 1; when the low byte of flag is 1, +0x27 = 1 and +0x74 = +0x78.
-void func_088D08B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = 1u;
-    ctx.gpr[5] &= 0xFFu;
-    ctx.gpr[3] = 1u;
-    put8(rt, ctx.gpr[4] + 0x25u, 1u);
-    if (ctx.gpr[5] != 1u) return;
-    ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x78u);
-    put8(rt, ctx.gpr[4] + 0x27u, ctx.gpr[5]);
-    put(rt, ctx.gpr[4] + 0x74u, ctx.gpr[2]);
 }
 // func_088221BC(this) -> this, after func_08A53224(this, &(the word at 0x08CE2B14)) with the word copied to a frame.
 void func_088221BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -462,15 +424,6 @@ void byte_reversed_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 void func_08895074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { byte_reversed_member(rt, ctx, 0x18u); }
 void func_08895098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { byte_reversed_member(rt, ctx, 0xCu); }
 void func_088950BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { byte_reversed_member(rt, ctx, 8u); }
-// func_088D4D24(this): clears the four bytes at (*this)+0x58.
-void func_088D4D24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[5] = 4u;
-    for (std::uint32_t i = 0u; i < 4u; ++i) {
-        ctx.gpr[2] = word(rt, ctx.gpr[4]) + i;
-        put8(rt, ctx.gpr[2] + 0x58u, 0u);
-    }
-    ctx.gpr[3] = 4u;
-}
 // func_08890478(a0, a1): func_088D57A0(a1, the byte-reversed word at +0xA0 of func_0888F550(a0, a1)).
 void func_08890478(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t second = ctx.gpr[5];
@@ -525,13 +478,6 @@ void func_088DA030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     (void)call_set(rt, ctx, 0x088D2098u, {word(rt, ctx.gpr[4] + 0x618u)});
     ctx.gpr[2] = base + call_set(rt, ctx, 0x088D9FD8u, {});
-}
-// func_088DA088(this): when this->+0x5CC is set, its virtual +0x48.
-void func_088DA088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x5CCu);
-    ctx.gpr[4] = ctx.gpr[2];
-    if (ctx.gpr[2] == 0u) return;
-    tail_virtual(rt, ctx, ctx.gpr[2], 0x48u);
 }
 // func_088FDD68() -> (f0) the byte-reversed word at +8 of func_088FD9AC().
 void func_088FDD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -616,24 +562,20 @@ HOT107(0x08BB16C0u, func_08BB16C0, Word);
 HOT107(0x08BBBECCu, func_08BBBECC, Word);
 HOT107(0x08925CA0u, func_08925CA0, Word);
 HOT107(0x08AF2724u, func_08AF2724, Word);
-HOT107(0x088CFA54u, func_088CFA54, Word);
 HOT107(0x088CEFE8u, func_088CEFE8, Float);
 HOT107(0x08C4ACD0u, func_08C4ACD0, Word);
 HOT107(0x0894F1A0u, func_0894F1A0, Float);
 HOT107(0x08BBBE68u, func_08BBBE68, Word);
 HOT107(0x08BAE364u, func_08BAE364, Word);
 // HOT107(0x08AD58D8u, func_08AD58D8, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT107(0x088DAF90u, func_088DAF90, Word);
 HOT107(0x08A04C14u, func_08A04C14, Word);
 HOT107(0x08BE9070u, func_08BE9070, Word);
 HOT107(0x088A2240u, func_088A2240, Word);
-HOT107(0x088D08B8u, func_088D08B8, Word);
 HOT107(0x088221BCu, func_088221BC, Word);
 HOT107(0x08BABD2Cu, func_08BABD2C, Word);
 HOT107(0x08895074u, func_08895074, Word);
 HOT107(0x08895098u, func_08895098, Word);
 HOT107(0x088950BCu, func_088950BC, Word);
-HOT107(0x088D4D24u, func_088D4D24, Word);
 HOT107(0x08890478u, func_08890478, Word);
 HOT107(0x08896564u, func_08896564, Word);
 HOT107(0x08945EF8u, func_08945EF8, Float);
@@ -641,7 +583,6 @@ HOT107(0x08945EF8u, func_08945EF8, Float);
 HOT107(0x088FDA60u, func_088FDA60, Word);
 HOT107(0x088A19CCu, func_088A19CC, Word);
 HOT107(0x088DA030u, func_088DA030, Word);
-HOT107(0x088DA088u, func_088DA088, Word);
 // HOT107(0x088FDD68u, func_088FDD68, Float);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT107(0x088CEF14u, func_088CEF14, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT107(0x08AC0C38u, func_08AC0C38, Word);

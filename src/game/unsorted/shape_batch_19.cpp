@@ -250,43 +250,6 @@ void func_08BC1048(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B64654u, {self});
 }
 
-// Builds a message, sends it to the handler (the given one or the static default) and applies the reply.
-void func_089005B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    gt::GuestFrame frame(ctx, 0x50u);
-    const u32 name = frame.at(0xCu);
-    const u32 message = frame.at(0x18u);
-    call(rt, ctx, 0x08BBD250u, {name, self + 0xCu});
-    call(rt, ctx, 0x08B196B8u, {message, name, argument, 0u});
-    call(rt, ctx, 0x08B18A98u, {name});
-    const u32 handler = word(rt, target);
-    u32 receiver = 0x08D75878u;
-    if (handler != 0u) {
-        receiver = call_indirect(rt, ctx, word(rt, word(rt, handler) + 8u), {handler});
-    } else if (rt.memory().load8(0x08D75290u) == 0u) {
-        if (call(rt, ctx, 0x08B6441Cu, {0x08D75290u}) != 0u) {
-            put(rt, 0x08D75878u + 4u, 0u);
-            put(rt, 0x08D75878u + 8u, 0u);
-            put(rt, 0x08D75878u, 0u);
-            call(rt, ctx, 0x08B64494u, {0x08D75290u});
-        }
-    }
-    const u32 reply = call(rt, ctx, 0x08B18F18u, {receiver});
-    if (reply != 0u) {
-        const u32 result = frame.at(0u);
-        call(rt, ctx, 0x08B19244u, {result, reply, target});
-        call(rt, ctx, 0x08B18BF0u, {message, result});
-        call(rt, ctx, 0x08B18A98u, {result});
-    } else {
-        ctx.gpr[5] = reply;
-        ctx.gpr[6] = target;
-    }
-    call(rt, ctx, 0x089000CCu, {self});
-    call(rt, ctx, 0x08B18A98u, {message});
-}
-
 // Destructor: frees the four buffers, destroys the 1 KiB element array backwards and frees the object.
 void func_088B230C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -705,7 +668,6 @@ SHAPE19(0x0884509Cu, func_0884509C, Void);
 SHAPE19(0x08BC23E8u, func_08BC23E8, Word);
 SHAPE19(0x088FBF58u, func_088FBF58, Word);
 SHAPE19(0x08BC1048u, func_08BC1048, Word);
-SHAPE19(0x089005B0u, func_089005B0, Word);
 SHAPE19(0x088B230Cu, func_088B230C, Word);
 SHAPE19(0x08AC6D38u, func_08AC6D38, Word);
 SHAPE19(0x0892A7F0u, func_0892A7F0, Word);

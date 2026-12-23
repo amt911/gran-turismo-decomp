@@ -94,30 +94,6 @@ void release_ref(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 re
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// Releases the object at a0: the references in its slots +0x50 and +0x58 are each dropped (see release_ref), those
-// slots and the byte at +0x2DC are cleared, and it tail-calls 0x08B3457C with a0 = a0 + 0x20, after 0x08B344E0(a0 + 0x20).
-void func_088AAF00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 object = ctx.gpr[4];
-    const u32 inner = object + 0x20u;
-    ctx.gpr[4] = inner;
-    call_here(rt, ctx, 0x08B344E0u);
-
-    const u32 first = word(rt, object + 0x50u);
-    put(rt, object + 0x4Cu, 0u);
-    put(rt, object + 0x50u, 0u);
-    if (first != 0u) release_ref(rt, ctx, first);
-
-    const u32 second = word(rt, object + 0x58u);
-    put(rt, object + 0x54u, 0u);
-    put(rt, object + 0x58u, 0u);
-    if (second != 0u) release_ref(rt, ctx, second);
-
-    store8(object + 0x2DCu, 0u);
-    ctx.gpr[4] = inner;
-    jump(ctx, 0x08B3457Cu);
-}
 #undef G
 #undef load8
 #undef load16
@@ -128,4 +104,3 @@ void func_088AAF00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT283(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_283::name, gt::ReturnKind::kind)
-HOT283(0x088AAF00u, func_088AAF00, Word);

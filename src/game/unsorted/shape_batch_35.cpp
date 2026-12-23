@@ -233,19 +233,6 @@ void func_088CB3F0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = old;
     put(rt, slot, flipped);
 }
-// Stores a2 and a3, then forwards to the object at a0+0x640.
-void func_088D9F88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 object = word(rt, self + 0x640u);
-    ctx.gpr[2] = object;
-    put(rt, self + 0x80u, third);
-    put(rt, self + 0x84u, fourth);
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    gt::tail_call(ctx, 0x088E642Cu, {object, ctx.gpr[5], third, fourth});
-}
 // Toggles the byte at a0+1 while the word at a0+0xC is zero.
 void func_08909818(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -588,7 +575,6 @@ SHAPE35(0x08C75580u, func_08C75580, Word);
 SHAPE35(0x08864718u, func_08864718, Word);
 SHAPE35(0x0889D30Cu, func_0889D30C, Word);
 SHAPE35(0x088CB3F0u, func_088CB3F0, DoubleWord);
-SHAPE35(0x088D9F88u, func_088D9F88, Word);
 SHAPE35(0x08909818u, func_08909818, Word);
 SHAPE35(0x0892FBBCu, func_0892FBBC, DoubleWord);
 SHAPE35(0x08933844u, func_08933844, Word);

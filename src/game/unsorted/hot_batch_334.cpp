@@ -344,85 +344,6 @@ void func_08BBECF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = self;
 }
-// 0x088F13A4 (a0 = a self object, a1 = an owner with a table at +0x10 and an object at +0x18, a2 = a value, a3 = a count): 0x088F1288 runs
-// first, and a count of 0 returns 0. Else the table's entry (count - 1, with its kind byte at +0x24 when the index is below 8) goes to
-// 0x088EF910, and a 0 result returns self's word at +0. Otherwise the table's byte at +0x6B decides: 0 sets bit 0x2 of the flag byte at
-// self+0x4F. Else 0x088DCD90(the owner's word at +0, value) gives an object whose virtual +0x8C is its count n; each virtual +0x94 (with the
-// index) gives hits, and bit 0x2 is set unless n > 0 and hits == n. Then the object at owner+4 gets its virtual +0x14 (a float, halved and
-// compared with the float at self+0x14, which gains it when smaller) and its virtual +0x3C with a scratch float; a 0 result or a float
-// that is not greater ends the path. Bit 0x2 is cleared at the end, after 0x088F10BC and 0x088F1098 when the table's byte +0x50 is 0.
-// v0 = self's word at +0, or 0 for a count of 0. The callee-saved registers hold what the asm keeps in them (their stores land on the stack).
-void func_088F13A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], owner = ctx.gpr[5], value = ctx.gpr[6], count = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}, {52u, 0x30u}});
-    const u32 flags = self + 0x4Fu;
-    auto set_flag = [&] { store8(flags, load8(flags) | 0x2u); };
-    auto clear_flag = [&] { store8(flags, load8(flags) & ~0x2u); };
-
-    call_here(rt, ctx, 0x088F1288u);
-    if (count == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-
-    const u32 table = word(rt, owner + 0x10u);
-    const u32 index = count - 1u;
-    u32 kind = 0u;
-    if (index < 8u) kind = load8(table + (index << 3) + 0x24u);
-    ctx.gpr[7] = index;
-    ctx.gpr[4] = word(rt, owner + 0x18u);
-    call_here(rt, ctx, 0x088EF910u);
-    if (ctx.gpr[2] == 0u) {
-        ctx.gpr[2] = word(rt, self);
-        return;
-    }
-    if (load8(table + 0x6Bu) == 0u) {
-        set_flag();
-        ctx.gpr[2] = word(rt, self);
-        return;
-    }
-
-    const u32 object = call_set(rt, ctx, 0x088DCD90u, {word(rt, owner), value});
-    if (object == 0u) {
-        clear_flag();
-        ctx.gpr[2] = word(rt, self);
-        return;
-    }
-    const u32 n = call_set(rt, ctx, word(rt, word(rt, object) + 0x8Cu), {object});
-    u32 hits = 0u;
-    for (u32 k = 0u; static_cast<s32>(n) > 0 && k != n; ++k) {
-        const u32 hit = call_set(rt, ctx, word(rt, word(rt, object) + 0x94u), {object, k});
-        if (hit != 0u) ++hits;
-    }
-    if (static_cast<s32>(n) <= 0 || hits != n) {
-        set_flag();
-        ctx.gpr[2] = word(rt, self);
-        return;
-    }
-
-    const u32 second = word(rt, owner + 0x4u);
-    call_set(rt, ctx, word(rt, word(rt, second) + 0x14u), {second});
-    const float scalar = ctx.fpr[0];
-    float lo = float_at(rt, self + 0x14u);
-    if (lo < psp_mul(scalar, 0.5f)) lo = lo + scalar;
-
-    call_set(rt, ctx, word(rt, word(rt, second) + 0x3Cu), {second, frame.at(0x0u)});
-    if (ctx.gpr[2] != 0u) {
-        const float written = float_at(rt, frame.at(0x0u));
-        if (!(lo < written)) {
-            set_flag();
-            ctx.gpr[2] = word(rt, self);
-            return;
-        }
-    }
-    if ((load8(flags) & 0x2u) != 0u && load8(self + 0x50u) == 0u) {
-        const u32 r3 = call_set(rt, ctx, 0x088F10BCu, {kind, 0x64u});
-        call_set(rt, ctx, 0x088F1098u, {self, r3, 5u});
-    }
-    clear_flag();
-    ctx.gpr[2] = word(rt, self);
-}
 // 0x08AA51E0 (a0 = a result, a1 = a text pointer, a2 = a handle to an object): when the object's word at -0xC is 0, or 0x08AA43CC on the
 // handle answers non-zero, 0x08B88F44(result, handle) runs. Else the text is read through once more when 0x08AA43CC answered 0. A letter-led
 // name in the text (letters and digits) followed by ':' starts the section after it. The handle's object is scanned the same way (a ':' after its
@@ -502,6 +423,5 @@ HOT334(0x088B3DE8u, func_088B3DE8, Word);
 HOT334(0x08A9C7B8u, func_08A9C7B8, Word);
 // HOT334(0x08B96974u, func_08B96974, Word);  // no comparable synthetic case yet
 HOT334(0x08BBECF0u, func_08BBECF0, Word);
-HOT334(0x088F13A4u, func_088F13A4, Word);
 HOT334(0x08AA51E0u, func_08AA51E0, Word);
 // HOT334(0x08B437C0u, func_08B437C0, Word);  // no comparable synthetic case yet

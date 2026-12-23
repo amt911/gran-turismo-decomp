@@ -1695,15 +1695,6 @@ void func_088A9060(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Asks the object at +0x10, or answers a constant string without one.
-void func_088A9464(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x10u);
-    ctx.gpr[2] = 0x08C89CDCu;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) gt::tail_call(ctx, 0x088A6088u, {});
-}
-
 // Forwards to the object held by +8 with the word at +4, or answers 0.0.
 void func_088A96D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1988,5 +1979,4 @@ SHAPE6(0x08896204u, func_08896204, Word);
 SHAPE6(0x088A365Cu, func_088A365C, Word);
 SHAPE6(0x088A3680u, func_088A3680, Word);
 SHAPE6(0x088A9060u, func_088A9060, Float);
-SHAPE6(0x088A9464u, func_088A9464, Word);
 SHAPE6(0x088A96D8u, func_088A96D8, Float);

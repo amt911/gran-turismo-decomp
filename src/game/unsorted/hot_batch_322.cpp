@@ -251,52 +251,6 @@ void func_08B03170(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B03CE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x60u); put(rt, frame.at(0x50u), G[20]); put(rt, frame.at(0x4Cu), G[19]); put(rt, frame.at(0x54u), G[31]); put(rt, frame.at(0x48u), G[18]); put(rt, frame.at(0x44u), G[17]); put(rt, frame.at(0x40u), G[16]); auto &F = ctx.fpr; G[9] = G[4]; G[10] = G[5]; G[20] = G[6]; G[2] = sext(load16(G[7] + 0x4u), 16); { const bool tk = static_cast<std::int32_t>(G[2]) < 0; G[19] = G[8]; if (tk) goto L_08B03DFC; } G[3] = G[2] << 4; G[2] = G[2] << 2; G[5] = word(rt, G[4] + 0x60u); G[3] = G[3] - G[2]; G[7] = word(rt, G[4] + 0x0u); G[2] = G[3] << 3; G[6] = word(rt, frame.at(0x10u)); G[2] = G[2] - G[3]; G[4] = G[10] << 8; G[3] = G[10] << 4; G[5] = G[5] + G[2]; G[4] = G[4] - G[3]; G[17] = G[9] + 0x60u; G[18] = G[7] + G[4]; G[16] = G[5]; put(rt, frame.at(0x30u), G[6]); put(rt, frame.at(0x1Cu), 0u); put(rt, frame.at(0x18u), G[5]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x20u), G[6]); put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x28u), G[5]); put(rt, frame.at(0x2Cu), 0u); put(rt, frame.at(0x0u), G[6]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x8u), G[5]); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(0x34u), G[17]); put(rt, frame.at(0x38u), G[5]); put(rt, frame.at(0x3Cu), 0u); goto L_08B03DE0; L_08B03D94: ; G[2] = load8(G[16] + 0x50u); G[2] = G[2] < 0x3u ? 1u : 0u; if (G[2] == 0u) { G[5] = sext(load16(G[16] + 0x52u), 16); goto L_08B03DC0; } G[3] = word(rt, G[19] + 0x0u); F[12] = float_at(rt, G[16] + 0x34u); F[13] = float_at(rt, G[16] + 0x24u); G[2] = word(rt, G[3] + 0x8u); { const std::uint32_t tg = G[2]; F[14] = float_at(rt, G[16] + 0x2Cu); call_here(rt, ctx, tg); } G[5] = sext(load16(G[16] + 0x52u), 16); L_08B03DC0: ; G[2] = G[5] << 4; G[3] = G[5] << 2; G[2] = G[2] - G[3]; G[4] = G[2] << 3; { const bool tk = static_cast<std::int32_t>(G[5]) < 0; G[4] = G[4] - G[2]; if (tk) goto L_08B03DFC; } G[2] = word(rt, G[17] + 0x0u); G[16] = G[2] + G[4]; L_08B03DE0: ; G[7] = G[16] + 0x18u; G[8] = G[16] + 0xCu; G[9] = G[16]; G[4] = G[19]; G[5] = G[18]; { const bool tk = G[16] != 0u; G[6] = G[20]; if (tk) goto L_08B03D94; } L_08B03DFC: ; goto exit_;  exit_: ; G[20] = word(rt, frame.at(0x50u)); G[19] = word(rt, frame.at(0x4Cu)); G[18] = word(rt, frame.at(0x48u)); G[17] = word(rt, frame.at(0x44u)); G[16] = word(rt, frame.at(0x40u)); } } if (tail != 0u) jump(ctx, tail); } }
 void func_08B047D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x60u); put(rt, frame.at(0x50u), G[20]); put(rt, frame.at(0x4Cu), G[19]); put(rt, frame.at(0x54u), G[31]); put(rt, frame.at(0x48u), G[18]); put(rt, frame.at(0x44u), G[17]); put(rt, frame.at(0x40u), G[16]); auto &F = ctx.fpr; G[9] = G[4]; G[20] = G[5]; G[10] = G[6]; G[2] = sext(load16(G[7] + 0x4u), 16); { const bool tk = static_cast<std::int32_t>(G[2]) < 0; G[19] = G[8]; if (tk) goto L_08B048E8; } G[3] = G[2] << 4; G[2] = G[2] << 2; G[5] = word(rt, G[4] + 0x60u); G[3] = G[3] - G[2]; G[7] = word(rt, G[4] + 0x0u); G[2] = G[3] << 3; G[2] = G[2] - G[3]; G[4] = G[6] << 8; G[3] = G[10] << 4; G[6] = word(rt, frame.at(0x10u)); G[5] = G[5] + G[2]; G[4] = G[4] - G[3]; G[17] = G[9] + 0x60u; G[18] = G[7] + G[4]; G[16] = G[5]; put(rt, frame.at(0x30u), G[6]); put(rt, frame.at(0x1Cu), 0u); put(rt, frame.at(0x18u), G[5]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x20u), G[6]); put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x28u), G[5]); put(rt, frame.at(0x2Cu), 0u); put(rt, frame.at(0x0u), G[6]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x8u), G[5]); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(0x34u), G[17]); put(rt, frame.at(0x38u), G[5]); put(rt, frame.at(0x3Cu), 0u); goto L_08B048CC; L_08B04880: ; G[2] = load8(G[16] + 0x50u); G[2] = G[2] < 0x3u ? 1u : 0u; if (G[2] == 0u) { G[5] = sext(load16(G[16] + 0x52u), 16); goto L_08B048AC; } G[3] = word(rt, G[19] + 0x0u); F[12] = float_at(rt, G[16] + 0x34u); F[13] = float_at(rt, G[16] + 0x24u); G[2] = word(rt, G[3] + 0x8u); { const std::uint32_t tg = G[2]; F[14] = float_at(rt, G[16] + 0x2Cu); call_here(rt, ctx, tg); } G[5] = sext(load16(G[16] + 0x52u), 16); L_08B048AC: ; G[2] = G[5] << 4; G[3] = G[5] << 2; G[2] = G[2] - G[3]; G[4] = G[2] << 3; { const bool tk = static_cast<std::int32_t>(G[5]) < 0; G[4] = G[4] - G[2]; if (tk) goto L_08B048E8; } G[2] = word(rt, G[17] + 0x0u); G[16] = G[2] + G[4]; L_08B048CC: ; G[7] = G[16] + 0xCu; G[8] = G[16] + 0x18u; G[9] = G[16]; G[4] = G[19]; G[5] = G[20]; { const bool tk = G[16] != 0u; G[6] = G[18]; if (tk) goto L_08B04880; } L_08B048E8: ; goto exit_;  exit_: ; G[20] = word(rt, frame.at(0x50u)); G[19] = word(rt, frame.at(0x4Cu)); G[18] = word(rt, frame.at(0x48u)); G[17] = word(rt, frame.at(0x44u)); G[16] = word(rt, frame.at(0x40u)); } } if (tail != 0u) jump(ctx, tail); } }
-// 0x088DEDE0 (a0 = the object, a1 = the slot index, a2 = flag (low byte)): when 0x088DE24C(object, 0, 0) answers non-zero, the slot is the record at
-// word(object + 0xC0) + index * 0x2F8 (state word +4). A state-1 slot first asks 0x088DE3F0(object, index): on 0 the slot is released with 0x088D9BBC(object, 0, 0) and
-// v0 = 0. Unless the state (re-read) is 3: the callback at object + 0x11C, when set, is called (index, &block) with the block {slot word 0, slot word 0x1C,
-// object word 0x128, 0} on the frame; with the flag set and the object at +0x640 set, the virtual +0x2C of the object at +0x148 gets the index and
-// 0x088E5FE4(object +0x640, slot word 0x2E4) runs; then 0x088E8184(slot). Last 0x088D9BBC(object, 0, 0); v0 = 1.
-void func_088DEDE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x20u}, {18u, 0x18u}});
-    ctx.gpr[6] = 0u;
-    ctx.gpr[5] = 0u;
-    if (call_set(rt, ctx, 0x088DE24Cu, {object, 0u, 0u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 slot = word(rt, object + 0xC0u) + index * 0x2F8u;
-    u32 state = word(rt, slot + 4u);
-    if (state == 1u) {
-        if (call_set(rt, ctx, 0x088DE3F0u, {object, index}) == 0u) {
-            call_set(rt, ctx, 0x088D9BBCu, {object, 0u, 0u});
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        state = word(rt, slot + 4u);
-    }
-    if (state != 3u) {
-        const u32 callback = word(rt, object + 0x11Cu);
-        if (callback != 0u) {
-            put(rt, frame.at(0u), word(rt, slot));
-            put(rt, frame.at(8u), word(rt, object + 0x128u));
-            put(rt, frame.at(4u), word(rt, slot + 0x1Cu));
-            put(rt, frame.at(0xCu), 0u);
-            call_virtual(rt, ctx, callback, {index, frame.at(0u), callback});
-        }
-        if (flag != 0u && word(rt, object + 0x640u) != 0u) {
-            const u32 owner = word(rt, object + 0x148u);
-            call_virtual(rt, ctx, word(rt, word(rt, owner) + 0x2Cu), {owner, index});
-            call_set(rt, ctx, 0x088E5FE4u, {word(rt, object + 0x640u), word(rt, slot + 0x2E4u)});
-        }
-        call_set(rt, ctx, 0x088E8184u, {slot});
-    }
-    call_set(rt, ctx, 0x088D9BBCu, {object, 0u, 0u});
-    ctx.gpr[2] = 1u;
-}
 // 0x0893EB68 (a0 = the object, a1 = the float out; result in f0, v0 as left): with state = word(object + 8): when the floats at state + 0x538 or state + 0x5EC are 0
 // *out = 1.0 and the result is 0 (v0 = state). Otherwise the side s = byte(word(object + 0xC) + 0x272) * 2 and its pair s ^ 1 index two 0x08955300(object, n)
 // records: r = (value +0x34 of both added) / 2 (made positive) goes to *out as r * the constant 0x3C449BA5 + the constant 0x3E99999A, and the result is the
@@ -647,7 +601,6 @@ HOT322(0x0894E87Cu, func_0894E87C, Word);
 HOT322(0x08B03170u, func_08B03170, Word);
 // HOT322(0x08B03CE4u, func_08B03CE4, Word);  // no comparable synthetic case yet
 // HOT322(0x08B047D0u, func_08B047D0, Word);  // no comparable synthetic case yet
-HOT322(0x088DEDE0u, func_088DEDE0, Word);
 HOT322(0x0893EB68u, func_0893EB68, Word);
 HOT322(0x0896DD54u, func_0896DD54, Word);
 HOT322(0x0896DE90u, func_0896DE90, Word);

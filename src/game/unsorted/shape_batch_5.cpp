@@ -593,14 +593,6 @@ void func_088EB1D4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x594u, 0x64u);
 }
 
-// Halfword tick count as seconds (60 per second).
-void func_088F0F4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 ticks = rt.memory().load16(ctx.gpr[4]);
-    ctx.gpr[4] = ticks;
-    ctx.fpr[1] = static_cast<float>(ticks);
-    ctx.fpr[0] = ctx.fpr[1] / 60.0f;
-}
-
 // Resets the state flags, with the first one set.
 void func_088F8958(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -692,7 +684,6 @@ SHAPE5(0x088CE330u, func_088CE330, Word);
 SHAPE5(0x088EAB7Cu, func_088EAB7C, Word);
 SHAPE5(0x088EB218u, func_088EB218, Word);
 SHAPE5(0x088EB1D4u, func_088EB1D4, Word);
-SHAPE5(0x088F0F4Cu, func_088F0F4C, Float);
 SHAPE5(0x088F8958u, func_088F8958, Word);
 SHAPE5(0x088FA33Cu, func_088FA33C, Word);
 SHAPE5(0x088FA358u, func_088FA358, Word);

@@ -68,47 +68,6 @@ void func_088A99E0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Forwards to the object at +8 with the id at +4; -1 without one.
-void func_088E70C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, self + 0x8u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = self;
-    if (object != 0u) gt::tail_call(ctx, 0x088DB6E4u, {object, word(rt, self + 0x4u)});
-}
-// func_088E70C0 with other constants:
-void func_088E7154(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, self + 0x8u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = self;
-    if (object != 0u) gt::tail_call(ctx, 0x088DA1C8u, {object, word(rt, self + 0x4u)});
-}
-void func_088E7544(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, self + 0x8u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = self;
-    if (object != 0u) gt::tail_call(ctx, 0x088DC858u, {object, word(rt, self + 0x4u)});
-}
-
-// Forwards to the object at +8 with the id at +4; 0 without one.
-void func_088E7260(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, self + 0x8u);
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = self;
-    if (object != 0u) gt::tail_call(ctx, 0x088DF160u, {object, word(rt, self + 0x4u)});
-}
-
 // Stores two fields and caches the word at +8 of the object a2 points to.
 void func_088EF9F8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1485,10 +1444,6 @@ void func_088B460C(Runtime &rt, AllegrexContext &ctx) {
 SHAPE7(0x088A98FCu, func_088A98FC, Float);
 SHAPE7(0x088A9920u, func_088A9920, Float);
 SHAPE7(0x088A99E0u, func_088A99E0, Float);
-SHAPE7(0x088E70C0u, func_088E70C0, Word);
-SHAPE7(0x088E7154u, func_088E7154, Word);
-SHAPE7(0x088E7544u, func_088E7544, Word);
-SHAPE7(0x088E7260u, func_088E7260, Word);
 SHAPE7(0x088EF9F8u, func_088EF9F8, Word);
 SHAPE7(0x08944A7Cu, func_08944A7C, Word);
 SHAPE7(0x0895F128u, func_0895F128, Word);
