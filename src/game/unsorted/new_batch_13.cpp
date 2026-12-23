@@ -538,44 +538,6 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08961310 (a0 = a list's sentinel): every node before the sentinel hands its object at +8 to that object's virtual +0x10
 // (called with the object), then 0x08BBC0A0(sentinel) runs and the sentinel is made an empty list.
 
-// 0x08974E9C (a0 = object): vtable word 0x08CCCF88, second vtable word 0x08CCD174 at +0x38, 0x08BE5BC0(word +0xA8, word +0xAC,
-// &local), the word at +0xA8 released by 0x08B35254 when it is set, then 0x089D8D30(self).
-void func_08974E9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    const u32 first = word(rt, self + 0xA8u);
-    const u32 second = word(rt, self + 0xACu);
-    put(rt, self, 0x08CCCF88u);
-    ctx.gpr[2] = 0x08CCCF88u;
-    put(rt, self + 0x38u, 0x08CCD174u);
-    call(rt, ctx, 0x08BE5BC0u, {first, second, frame.at(0u)});
-    const u32 held = word(rt, self + 0xA8u);
-    if (held != 0u) call(rt, ctx, 0x08B35254u, {held});
-    call(rt, ctx, 0x089D8D30u, {self});
-}
-
-// 0x0899315C (a0 = this): destructor - vtable word 0x08CCC098, second vtable word 0x08CCC2F0 at +0x38, the members at +0x130
-// and +0x12C released by 0x08A5B930 when set, then 0x08A0DD40(self) as a tail call.
-void func_0899315C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, 1u);  // s0
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CCC098u);
-        put(rt, self + 0x38u, 0x08CCC2F0u);
-        const u32 first = word(rt, self + 0x130u);
-        ctx.gpr[2] = first;
-        if (first != 0u) call(rt, ctx, 0x08A5B930u, {first});
-        const u32 second = word(rt, self + 0x12Cu);
-        ctx.gpr[2] = second;
-        if (second != 0u) call(rt, ctx, 0x08A5B930u, {second});
-    }
-    tail_call(ctx, 0x08A0DD40u, {self});
-}
-
 // 0x08A23F00 (a0 = this): vtable word 0x08CD06F8, the base setup 0x08A23A2C(self), the helper held at +0x18 (with the word at
 // +0x14) released through its first virtual and both words cleared, then 0x08A780B0(self) as a tail call.
 
@@ -656,7 +618,5 @@ NEW13(0x08C769D8u, func_08C769D8, Word);
 NEW13(0x0889722Cu, func_0889722C, Word);
 NEW13(0x088F9C80u, func_088F9C80, Word);
 NEW13(0x088FD9F0u, func_088FD9F0, Word);
-NEW13(0x08974E9Cu, func_08974E9C, Word);
-NEW13(0x0899315Cu, func_0899315C, Word);
 NEW13(0x08AA5D2Cu, func_08AA5D2C, Word);
 NEW13(0x08AC4398u, func_08AC4398, Word);

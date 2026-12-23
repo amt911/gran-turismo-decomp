@@ -452,27 +452,6 @@ void func_08BDD028(Runtime &rt, AllegrexContext &ctx) {
 // node's virtual +0x108 runs and the bit (word(this + 0x7C) - 1) of the bitset at word(this + 0x7C) + 8 must be clear to
 // stop (a set bit loops). Then 0x08977260(this) with 0x089ABF68 / 0x089A9570 and byte +0x1B5 cleared.
 
-// 0x089A5AB0 (a0 = this): the vtable words 0x08CBAD20 at +0 and 0x08CBAF78 at +0x38, then the parts at +0x16C
-// (0x08BF7980), +0x154 (0x08BF738C), +0x150, the object at +0x144 (0x08A5B930), +0x13C (0x08BF5ADC), the three shared
-// blocks at +0x130 (sink sp + 2), +0x12C (sink sp + 1) and +0x128 (sink sp), and 0x089A29E4(this).
-void func_089A5AB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;  // s0
-    put(rt, self, 0x08CBAD20u);
-    put(rt, self + 0x38u, 0x08CBAF78u);
-    call_set(rt, ctx, 0x08BF7980u, {self + 0x16Cu, word(rt, self + 0x174u)});
-    call_set(rt, ctx, 0x08BF738Cu, {self + 0x154u, word(rt, self + 0x15Cu)});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x150u});
-    if (word(rt, self + 0x144u) != 0u) call_set(rt, ctx, 0x08A5B930u, {word(rt, self + 0x144u)});
-    call_set(rt, ctx, 0x08BF5ADCu, {self + 0x13Cu});
-    release_shared(rt, ctx, self + 0x130u, frame.at(2u));
-    release_shared(rt, ctx, self + 0x12Cu, frame.at(1u));
-    release_shared(rt, ctx, self + 0x128u, frame.at(0u));
-    call_set(rt, ctx, 0x089A29E4u, {self});
-}
-
 // 0x08AF5A4C (a0 = a tree, a1 = an index, a2 = a destination, a3 = a base, t0 = a source): the record at word(a0 + 0x9C) +
 // 128 * a1: its signed halfword +8 names a sub tree that is walked first (0x08B4E734(destination, a2) prepares it), a
 // text is built with 0x08AF5830(a2, t0 + 24 * a1, record + 0x40, t0 + 24 * a1 + 0xC, byte(record + 0xC)) and copied to
@@ -638,7 +617,6 @@ NEW18(0x089E2548u, func_089E2548, Word);
 NEW18(0x08A4AE9Cu, func_08A4AE9C, Word);
 NEW18(0x08ACD2ECu, func_08ACD2EC, Word);
 NEW18(0x08BDD028u, func_08BDD028, Word);
-NEW18(0x089A5AB0u, func_089A5AB0, Word);
 NEW18(0x08BF6B98u, func_08BF6B98, Word);
 NEW18(0x08BEB7BCu, func_08BEB7BC, Word);
 NEW18(0x08C06104u, func_08C06104, Word);

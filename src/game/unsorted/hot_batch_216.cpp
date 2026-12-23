@@ -486,51 +486,6 @@ void func_089513D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = end;
     ctx.gpr[3] = out_d;
 }
-// 0x089B48E0: the object's +0x234 float is the value 0x08A38BE0 (when +0x230 is set) or 0x08A38C1C answers for the handle at +0x22C, or
-// 0 when that handle is null. Then 0x08968F20(object, sp) runs with the value and 1.0, and 0x089E0550 runs twice (on the value, with the
-// frame's 3-float rows: a1 = 1, then a1 = 2) before 0x089E0620(object, a1).
-void func_089B48E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {52u, 0x30u}});
-    const u32 object = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = argument;
-    const u32 handle = word(rt, object + 0x22Cu);
-    if (handle == 0u) {
-        put(rt, object + 0x234u, 0u);
-    } else {
-        ctx.gpr[4] = handle;
-        if (load8(object + 0x230u) != 0u) call_here(rt, ctx, 0x08A38BE0u);
-        else call_here(rt, ctx, 0x08A38C1Cu);
-        put_float(rt, object + 0x234u, ctx.fpr[0]);
-    }
-    const float value = float_at(rt, object + 0x234u);
-    ctx.fpr[20] = std::bit_cast<float>(0x3F800000u);
-    ctx.fpr[0] = value;
-    put_float(rt, frame.at(0u), value);
-    put_float(rt, frame.at(4u), ctx.fpr[20]);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = frame.at(0u);
-    call_here(rt, ctx, 0x08968F20u);
-    const float current = float_at(rt, object + 0x234u);
-    ctx.fpr[0] = current;
-    ctx.gpr[6] = frame.at(8u);
-    put_float(rt, frame.at(0x10u), current);
-    put_float(rt, frame.at(8u), current);
-    put_float(rt, frame.at(0x14u), ctx.fpr[20]);
-    put(rt, frame.at(0xCu), 0u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = 1u;
-    call_here(rt, ctx, 0x089E0550u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = 2u;
-    ctx.gpr[6] = frame.at(0x10u);
-    call_here(rt, ctx, 0x089E0550u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = argument;
-    call_here(rt, ctx, 0x089E0620u);
-}
 // 0x08A50AC0: 0x08A50634 (a0 = a1, a1 = a2, a2 = sp, a3 = sp + 4) answers two words, which become the object's +0x84 / +0x88 pair
 // (written and passed to 0x08B544B0 with the strings at 0x08CF6930 / 0x08C8E8D0 when either changed). Then 0x08A50328(a1, a2) answers a
 // pointer that replaces the object's +0x8C pointer when it differs (0x08B54694 and 0x08B55B90 on the new one). v0 is the +0x8C pointer
@@ -899,7 +854,6 @@ HOT216(0x088F6518u, func_088F6518, Word);
 HOT216(0x089418ACu, func_089418AC, Word);
 HOT216(0x08950314u, func_08950314, Word);
 HOT216(0x089513D8u, func_089513D8, Word);
-HOT216(0x089B48E0u, func_089B48E0, Word);
 // HOT216(0x08A50AC0u, func_08A50AC0, Word);  // no comparable synthetic case yet
 HOT216(0x08A6B920u, func_08A6B920, Word);
 // HOT216(0x08A79354u, func_08A79354, Word);  // no comparable synthetic case yet

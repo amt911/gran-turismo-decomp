@@ -349,16 +349,6 @@ void func_08A0E4AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 value = word(rt, frame.at(4u));
     call_set(rt, ctx, 0x08A0D4B0u, {self, value});
 }
-void func_08972420(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    read_stream(rt, ctx, frame, kByteSlots, 0x08CCD9C0u);
-    const u32 value = load8(frame.at(1u));
-    const u32 saved_s2 = ctx.gpr[18];
-    ctx.gpr[18] = self;  // as the asm: its saved copy below is what 0x0896A09C reads as a slot nobody wrote
-    call_set(rt, ctx, 0x0896A824u, {self, value});
-    ctx.gpr[18] = saved_s2;
-}
 // Reads a byte from the stream a1 (tag 0x08CCD9C0u) and calls 0x08966050u with self in a0 and that byte in a1.
 void func_08972650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
@@ -750,7 +740,6 @@ HOT211(0x08A2DC28u, func_08A2DC28, Word);
 HOT211(0x089711DCu, func_089711DC, Word);
 HOT211(0x08A0E3F4u, func_08A0E3F4, Word);
 HOT211(0x08A0E4ACu, func_08A0E4AC, Word);
-HOT211(0x08972420u, func_08972420, Word);
 HOT211(0x08972650u, func_08972650, Word);
 HOT211(0x089A0558u, func_089A0558, Word);
 // HOT211(0x08978BBCu, func_08978BBC, Word);  // no comparable synthetic case yet

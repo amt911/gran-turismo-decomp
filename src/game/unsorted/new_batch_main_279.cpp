@@ -1427,83 +1427,6 @@ void func_08A7ED20(Runtime &rt, AllegrexContext &ctx) {
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x0897C460: the distance-driven trigger of a record
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-// a0 = the offset added to a1 to reach the record (s2 = a1 + a0), a2 = the object asked for its record (0x089AAC8C; a zero
-// answer leaves v0 = 0 and nothing else happens), a3 and t0 = the two signed integers of the distance. The record's +0x138 bit
-// 0x20 picks k = 1 (bit set: s0 = 1, the divisor s1 = 8) or k = 2 (s0 = 2, s1 = 4).
-// The length is sqrt(x * x + y * y) of the two integers as floats; 0 gives v0 = 0 at once. The angle is
-// 0x08B66FBC(a2, f12 = t0 / length, f13 = a3 / length) (f13 takes a3, f12 takes t0) and the index
-//     trunc((angle * 180 / pi + 180 + k * 22.5) / (k * 45))
-// is kept in s5 (times k) only when it differs from s1 (8 for k = 1, 4 for k = 2): the `mult` in the branch's delay slot runs
-// either way, `mflo` is only read on the path that keeps it. When the signed byte at +0x149 differs from s5 the counter byte at
-// +0x148 is reset to 5; then it advances by trunc(length / 10) + 1 and, if the sign-extended byte is still below 10, the function
-// answers 0 after storing s5 at +0x149.
-// Otherwise 0x089AA95C(a2, sp + 8, sp + 0xC) gives two floats, a 0x40-byte block is allocated (0x08A5BC20), constructed by
-// 0x089D6378(block, a2, record, 0x08CDE768 + 4 * s5, a1, 0, the two floats), given the vtable 0x08CC9758 and a zero byte at +0x3C,
-// held in a smart pointer at sp + 4 (0x089D5E8C(sp + 4, sp), with the block at sp) and handed to the callback 0x0897783C(a0, sp + 4) - a0 is the
-// function's own a0, which the epilogue never overwrites. The smart pointer is destroyed, the counter byte reset and v0 = 1.
-void func_0897C460(Runtime &rt, AllegrexContext &ctx) {
-    const u32 origin = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    const u32 asked = ctx.gpr[6];
-    const u32 x_input = ctx.gpr[7];
-    const u32 y_input = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 record_object = call_set(rt, ctx, 0x089AAC8Cu, {asked});
-    if (record_object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const float x = cvt_sw(x_input);
-    const float y = cvt_sw(y_input);
-    const float length = std::sqrt(psp_mul(x, x) + psp_mul(y, y));
-    if (!(0.0f < length)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const float normalized_x = x / length;
-    const float normalized_y = y / length;
-    const u32 flags = word(rt, record_object + 0x138u);
-    const u32 scale = (flags & 0x20u) != 0u ? 1u : 2u;   // s0
-    const u32 span = (flags & 0x20u) != 0u ? 8u : 4u;    // s1
-    const float angle = call_setf(rt, ctx, 0x08B66FBCu, {asked}, {normalized_y, normalized_x}).f0;  // f12 = t0, f13 = a3
-    const float degrees = psp_mul(angle, 180.0f) / 3.14159274101257324f;  // 0x4334 / 0x40490FDB
-    const float biased = degrees + 180.0f + psp_mul(static_cast<float>(scale), 22.5f);
-    const float divisor = psp_mul(static_cast<float>(scale), 45.0f);
-    const u32 quotient = static_cast<u32>(gt::trunc_word(biased / divisor));  // trunc.w.s (the PSP saturates, not wraps)
-    u32 direction = 0u;
-    const u32 scaled = quotient * scale;  // the `mult` of the branch's delay slot: v0 * s0
-    if (span != quotient) direction = scaled;
-    const u32 record = offset + origin;  // s2
-    if (byte_s(rt, record + 0x149u) != signed_of(direction)) put8(rt, record + 0x148u, 5u);
-    const u32 advance = static_cast<u32>(gt::trunc_word(length / 10.0f));  // trunc.w.s
-    const u32 counter = sext8(advance + byte_u(rt, record + 0x148u) + 1u);
-    put8(rt, record + 0x148u, counter);
-    if (signed_of(counter) < 10) {
-        put8(rt, record + 0x149u, direction);
-        ctx.gpr[2] = 0u;  // a0 = 0 in the asm, `addu v0, a0, zero` at the exit
-        return;
-    }
-    const u32 pair_low = frame.at(8u);
-    const u32 pair_high = frame.at(0xCu);
-    (void)call_set(rt, ctx, 0x089AA95Cu, {asked, pair_low, pair_high});
-    const float first = fbits(word(rt, pair_low));
-    const float second = fbits(word(rt, pair_high));
-    const u32 table_entry = word(rt, 0x08CDE768u + 4u * direction);
-    const u32 block = call_set(rt, ctx, 0x08A5BC20u, {0x40u, 4u});
-    (void)call_setf(rt, ctx, 0x089D6378u, {block, asked, record_object, table_entry, offset, 0u}, {first, second});
-    ctx.gpr[2] = 0x08CC9758u;  // the asm builds the vtable address in v0 before storing it (the block is s1)
-    put(rt, block, 0x08CC9758u);
-    put8(rt, block + 0x3Cu, 0u);
-    const u32 holder = frame.at(4u);
-    put(rt, frame.at(0u), block);  // the pointer 0x089D5E8C takes into the holder
-    (void)call_set(rt, ctx, 0x089D5E8Cu, {holder, frame.at(0u)});
-    (void)call_set(rt, ctx, 0x0897783Cu, {origin, holder});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {holder});
-    put8(rt, record + 0x148u, 0u);
-    put8(rt, record + 0x149u, direction);
-    ctx.gpr[2] = 1u;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x088BD6BC: the float weight of a record
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1747,7 +1670,6 @@ NEW208(0x0897A588u, func_0897A588, Void);   // MUpdateContext::unloadGpb
 NEW208(0x089C9238u, func_089C9238, Void);   // MManager::unloadGpb, the same body with four other constants
 NEW208(0x089B06B0u, func_089B06B0, Word);   // v0 = 0 when the lock is busy, else 0x08B3457C's answer
 NEW208(0x08A7ED20u, func_08A7ED20, Word);   // v0 is the last callee's on every path
-NEW208(0x0897C460u, func_0897C460, Word);   // 0 or 1
 NEW208(0x088616A8u, func_088616A8, Word);   // 0 on every exit
 NEW208(0x089C9CE4u, func_089C9CE4, Word);   // 0 or 1
 NEW208(0x08A7A3D4u, func_08A7A3D4, Word);   // v0 = source header + 4 at the end, as the loop test leaves it

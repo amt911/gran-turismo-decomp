@@ -173,32 +173,6 @@ void func_08A78D20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // 0x089B17B8 (a0 = this): 0x089B17AC(this), then five members are reset (0x089B0044, 0x089AB008, 0x089B05F8, 0x089B08E4,
 // 0x089AFF3C), each with a zero argument, and 0x089B0284(this, 0) finishes.
 
-// 0x089BF568 (a0 = this, f12 = a scale): the member at +0x2B0 is locked (0x08B344E0), the scale is kept at +0x244 and in
-// f20, the object at +0x264 runs its virtual at +0x6C with the scale in f12, then the member is released (0x08B3457C). f20
-// comes back as the caller left it; v0 is the held object (0 when there is none).
-void func_089BF568(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const float scale = ctx.fpr[12];
-    SavedFloat saved_f20(ctx, 20u);
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[17] = self + 0x2B0u;
-        ctx.gpr[16] = self;
-        ctx.fpr[20] = scale;
-        call(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
-        ctx.fpr[12] = scale;
-        const u32 held = word(rt, self + 0x264u);
-        ctx.gpr[2] = held;
-        put_float(rt, self + 0x244u, scale);
-        if (held != 0u) {
-            const u32 function = word(rt, word(rt, held) + 0x6Cu);
-            ctx.fpr[12] = scale;
-            call_indirect(rt, ctx, function, {held});
-        }
-    }
-    tail_call(ctx, 0x08B3457Cu, {self + 0x2B0u});
-}
-
 // 0x089DA558 (a0 = this, a1 = an index): the byte at +0x8C may first correct the index through the virtual at vtable +0x1C8
 // (answer - index - 1), then the virtual at +0x1D0(this, index) names an object whose float at +0x14 is the answer, in f0.
 
@@ -221,5 +195,4 @@ void func_089BF568(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW929(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_929::name, gt::ReturnKind::kind)
-NEW929(0x089BF568u, func_089BF568, Word);
 NEW929(0x08A78D20u, func_08A78D20, Word);

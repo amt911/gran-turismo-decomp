@@ -209,19 +209,6 @@ void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
     tail_call(ctx, tail, {self});
 }
 
-void func_08993F1C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 member = word(rt, self + 0x144u);
-    put(rt, self, 0x08CC89D0u);
-    put(rt, self + 0x38u, 0x08CC8C28u);
-    ctx.gpr[2] = member;
-    if (member != 0u) ctx.gpr[2] = call(rt, ctx, 0x08A5B930u, {member});
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08A0DD40u, {self});
-}
-
 // 0x08A612C0 (a0 = this): the vtable at +0, 0x08C1F510(this + 0x18), 0x08A5B9EC(this + 0x14), 0x08A780B0(this), then
 // the release of the whole object in a tail call.
 
@@ -378,4 +365,3 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p5::name, gt::ReturnKind::kind)
-NEW5(0x08993F1Cu, func_08993F1C, Word);

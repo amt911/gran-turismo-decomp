@@ -790,38 +790,6 @@ void func_08968770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     while (node != 0u && (word(rt, node + 0xE0u) & 0x1000u) != 0u) node = call_set(rt, ctx, 0x08965BCCu, {node});
     ctx.gpr[2] = node;
 }
-// 0x08989060 (a0 = the object, f12 / f13 = scale factors x, y): calls 0x0896ABF4 with f20 = x and f21 = y; then, with self = object + 0xF0,
-// y * [self+0x44] and x * [self+0x40] go to self+0x40 (x) / +0x44 (y) and to self+0xBC (x) / +0xC0 (y); [self+0xC4] = 1 and v0 = 1.
-void func_08989060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const float entry_f20 = ctx.fpr[20];
-    const float entry_f21 = ctx.fpr[21];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 self = ctx.gpr[4] + 0xF0u;
-        const float x = ctx.fpr[12];
-        const float y = ctx.fpr[13];
-        G[16] = self;
-        put(rt, frame.at(0x14u), bits_of(entry_f21));
-        put(rt, frame.at(0x10u), bits_of(entry_f20));
-        ctx.fpr[21] = y;                     // the callee reads the factors in f20 / f21
-        ctx.fpr[20] = x;
-        call_here(rt, ctx, 0x0896ABF4u);
-        ctx.gpr[2] = 1u;
-        ctx.fpr[0] = float_at(rt, self + 0x44u);
-        ctx.fpr[1] = float_at(rt, self + 0x40u);
-        store8(self + 0xC4u, ctx.gpr[2]);
-        const float scaled_y = ctx.fpr[21] * ctx.fpr[0];
-        const float scaled_x = ctx.fpr[20] * ctx.fpr[1];
-        put_float(rt, self + 0xC0u, scaled_y);
-        put_float(rt, self + 0xBCu, scaled_x);
-        put_float(rt, self + 0x40u, scaled_x);
-        put_float(rt, self + 0x44u, scaled_y);
-    }
-    G[16] = s0;
-    ctx.fpr[20] = entry_f20;
-    ctx.fpr[21] = entry_f21;
-}
 // 0x089BF568 (a0 = the object, f12 = a value): calls 0x08B344E0 on the object's +0x2B0 sub-object with f12 and stores the value
 // at +0x244; when the pointer at +0x264 is set, calls its vtable slot +0x6C with that pointer (and f12). Tail-calls 0x08B3457C.
 void func_089BF568(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4] + 0x2B0u; G[16] = G[4]; G[4] = G[17]; put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; call_here(rt, ctx, 0x08B344E0u); ctx.fpr[12] = ctx.fpr[20]; G[2] = word(rt, G[16] + 0x264u); put_float(rt, G[16] + 0x244u, ctx.fpr[20]); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x6Cu); call_here(rt, ctx, G[3]); } G[4] = G[17]; } G[16] = s0; G[17] = s1; ctx.fpr[20] = f20; jump(ctx, 0x08B3457Cu); }
@@ -1725,7 +1693,6 @@ HOT191(0x0891635Cu, func_0891635C, Word);
 HOT191(0x08920064u, func_08920064, Word);
 HOT191(0x08938AA4u, func_08938AA4, Word);
 HOT191(0x08968770u, func_08968770, Word);
-HOT191(0x08989060u, func_08989060, Word);
 // HOT191(0x089BF568u, func_089BF568, Word);  // no comparable synthetic case yet
 HOT191(0x089C4BB0u, func_089C4BB0, Word);
 HOT191(0x089CD910u, func_089CD910, Float);

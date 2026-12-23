@@ -370,59 +370,6 @@ void func_08C7240C(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x089A5DD0 -------------------------------------------------------------------------------------------------------------
-// 0x089A5DD0 (a0 = this): 0x089A2528(this) first; the vtables 0x08CBAD20 (word 0) and 0x08CBAF78 (+0x38) are stored; the
-// name 0x08CA4F10 is built into this + 0x128 (0x08B85EB8 with a stack word); the flag word at +0x138 gets bits 4 and 8
-// set and bits 0..3, 5, 6 and 9 cleared, with bit 7 taken from byte 0x08CF38F0; this + 0x12C / +0x130 point at the empty
-// string 0x08D74FDC; 0x089F09DC(this + 0x150, 0x08CF6ED8, that byte, this + 0x13C) runs; two small lists are linked at
-// +0x154 and +0x16C; word(this + 0x110) gets bit 0 and 0x0896A824(this, 0) runs; word(this + 0x60) gets bit 3 and is the
-// answer.
-void func_089A5DD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x089A2528u, {self});
-    put(rt, self, 0x08CBAD20u);
-    put(rt, self + 0x38u, 0x08CBAF78u);
-    put(rt, self + 0x120u, 0u);
-    put(rt, self + 0x124u, 0u);
-    call_set(rt, ctx, 0x08B85EB8u, {self + 0x128u, 0x08CA4F10u, frame.at(0u)});
-    const u32 mode = ((word(rt, self + 0x138u) & ~0xFu) | 0x10u) & ~0x60u;
-    put(rt, self + 0x138u, mode);
-    const u32 empty = 0x08D74FDCu;
-    put(rt, self + 0x130u, empty);
-    put(rt, self + 0x12Cu, empty);
-    const u32 flag = byte_u(rt, 0x08CF38F0u);
-    const u32 block = self + 0x13Cu;
-    put(rt, self + 0x134u, 0u);
-    put(rt, self + 0x13Cu, block);
-    put(rt, self + 0x138u, (insert_bits(mode, flag, 7u, 1u) | 0x100u) & ~0x200u);
-    put(rt, self + 0x140u, block);
-    put(rt, self + 0x144u, 0u);
-    put(rt, self + 0x148u, 0u);
-    put(rt, self + 0x14Cu, 0u);
-    call_set(rt, ctx, 0x089F09DCu, {self + 0x150u, 0x08CF6ED8u, flag, block});
-    const u32 list = self + 0x154u;
-    const u32 list_end = self + 0x158u;
-    const u32 other = self + 0x16Cu;
-    const u32 other_end = self + 0x170u;
-    put(rt, list + 0x14u, 0u);
-    put(rt, list + 0x10u, list_end);
-    put(rt, list + 0x4u, 0u);
-    put(rt, list + 0x8u, 0u);
-    put(rt, list + 0xCu, list_end);
-    put(rt, other + 0x10u, other_end);
-    put(rt, other + 0x4u, 0u);
-    put(rt, other + 0x14u, 0u);
-    put(rt, other + 0x8u, 0u);
-    put(rt, other + 0xCu, other_end);
-    put(rt, self + 0x110u, word(rt, self + 0x110u) | 1u);
-    call_set(rt, ctx, 0x0896A824u, {self, 0u});
-    const u32 result = word(rt, self + 0x60u) | 8u;
-    put(rt, self + 0x60u, result);
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08AEEFD4 -------------------------------------------------------------------------------------------------------------
 // --- 0x08A510B4 -------------------------------------------------------------------------------------------------------------
 // --- 0x08C2EA68 -------------------------------------------------------------------------------------------------------------
@@ -552,7 +499,6 @@ NEWM(0x08BFEFACu, func_08BFEFAC, Word);
 NEWM(0x08A3B9E8u, func_08A3B9E8, Word);
 NEWM(0x08A3B8C4u, func_08A3B8C4, Word);
 NEWM(0x08C7240Cu, func_08C7240C, Word);
-NEWM(0x089A5DD0u, func_089A5DD0, Word);
 NEWM(0x08B2EEB8u, func_08B2EEB8, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);

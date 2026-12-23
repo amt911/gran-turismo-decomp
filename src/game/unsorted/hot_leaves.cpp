@@ -3702,17 +3702,6 @@ void func_08AF8BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     else tail_call(ctx, kDrawFallback, {self, ctx.gpr[5], 0u, 0u, 0u});
 }
 
-// func_089660A0(this) -> the virtual +0x20C.
-void func_089660A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // v0 = the vtable and t9 = the target, as the original leaves them for a target that writes no v0 (synthetic cases
-    // with a class-matched this: v0 0x08CBC288 vs 0).
-    const std::uint32_t table = word(rt, ctx.gpr[4]);
-    const std::uint32_t target = word(rt, table + 0x20Cu);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {ctx.gpr[4]});
-}
-
 // func_089A8D0C / func_089A8C40(this, arg): the delegate at +0x64 / +0x11C, virtual +0x8 / +0x24.
 void func_089A8D0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_to_delegate(rt, ctx, 0x64u, 0x8u); }
 void func_089A8C40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_to_delegate(rt, ctx, 0x11Cu, 0x24u); }
@@ -3793,7 +3782,6 @@ GT_DECOMP(0x089641C4u, gt::game::func_089641C4, gt::ReturnKind::Word);
 GT_DECOMP(0x0896418Cu, gt::game::func_0896418C, gt::ReturnKind::Word);
 GT_DECOMP(0x08964154u, gt::game::func_08964154, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8BB4u, gt::game::func_08AF8BB4, gt::ReturnKind::Word);
-GT_DECOMP(0x089660A0u, gt::game::func_089660A0, gt::ReturnKind::Word);
 GT_DECOMP(0x089A8D0Cu, gt::game::func_089A8D0C, gt::ReturnKind::Word);
 GT_DECOMP(0x089A8C40u, gt::game::func_089A8C40, gt::ReturnKind::Word);
 GT_DECOMP(0x0896B0A8u, gt::game::func_0896B0A8, gt::ReturnKind::Word);
@@ -8365,14 +8353,6 @@ void func_08B1E1C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (ctx.gpr[3] != 0u) tail_call(ctx, 0x08B1E14Cu, {});
 }
 
-// func_08977658(this, x): the callback at +0x1AC (x) when it is set.
-void func_08977658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t callback = word(rt, ctx.gpr[4] + 0x1ACu);
-    ctx.gpr[25] = callback;
-    ctx.gpr[4] = ctx.gpr[5];
-    if (callback != 0u) tail_call(ctx, callback, {});
-}
-
 // Small readers: func_08945628 (1), func_088F8A14(this, i) (the signed byte i at +0x24), func_08B2080C
 // (+0x8 minus +0x4), func_089499F8 (whether the byte at +0x158 is 9).
 void func_08945628(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = 1u; }
@@ -8639,7 +8619,6 @@ GT_DECOMP(0x088D09A8u, gt::game::func_088D09A8, gt::ReturnKind::Word);
 GT_DECOMP(0x088D1010u, gt::game::func_088D1010, gt::ReturnKind::Word);
 GT_DECOMP(0x088D0580u, gt::game::func_088D0580, gt::ReturnKind::Void);
 GT_DECOMP(0x08B1E1C0u, gt::game::func_08B1E1C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08977658u, gt::game::func_08977658, gt::ReturnKind::Word);
 GT_DECOMP(0x08945628u, gt::game::func_08945628, gt::ReturnKind::Word);
 GT_DECOMP(0x088F8A14u, gt::game::func_088F8A14, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2080Cu, gt::game::func_08B2080C, gt::ReturnKind::Word);
@@ -20894,25 +20873,6 @@ void func_088F927C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08966B20(this, int *a, int *b, int *c, int *d): the transform block's halfwords +0x28..+0x2E when
-// func_08966174 allows, else 0, into the outputs given.
-void func_08966B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t outs[4] = {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]};
-    bool live;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        live = call_guest(rt, ctx, 0x08966174u, {self}) != 0u;
-    }
-    for (std::uint32_t i = 0; i < 4u; ++i) {
-        if (outs[i] == 0u) continue;
-        const std::uint32_t value = live ? static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(
-                                              rt.memory().load16(word(rt, self + 0x80u) + 40u + 2u * i))))
-                                         : 0u;
-        rt.memory().store32(outs[i], value);
-    }
-}
-
 // func_088B6B48(const id *a, const id *b, course) -> the distance between the two points func_088B6698 finds
 // (func_08B49D7C of the squared sum) plus |half the course span (+0x80 - +0x84) - a's x|.
 void func_088B6B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -21511,7 +21471,6 @@ GT_DECOMP(0x089B530Cu, gt::game::func_089B530C, gt::ReturnKind::Word);
 // GT_DECOMP(0x08AEC61Cu, gt::game::func_08AEC61C, gt::ReturnKind::Word);
 GT_DECOMP(0x08948B78u, gt::game::func_08948B78, gt::ReturnKind::Void);
 GT_DECOMP(0x088F927Cu, gt::game::func_088F927C, gt::ReturnKind::Void);
-GT_DECOMP(0x08966B20u, gt::game::func_08966B20, gt::ReturnKind::Void);
 GT_DECOMP(0x088B6B48u, gt::game::func_088B6B48, gt::ReturnKind::Float);
 GT_DECOMP(0x08A774B0u, gt::game::func_08A774B0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFAD8Cu, gt::game::func_08AFAD8C, gt::ReturnKind::Word);

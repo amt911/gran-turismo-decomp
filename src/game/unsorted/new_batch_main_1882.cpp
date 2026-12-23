@@ -192,25 +192,6 @@ void func_08A4DE78(Runtime &rt, AllegrexContext &ctx) {
 // 0x08CF2968 are copied into +0x58..+0x64; v0 = the first copied word and the tail call func_0893388C gets the last
 // two (a0/a1 as the asm leaves them).
 
-// 0x0899A984 (a0 = object): base construct func_089946BC, vtable words 0x08CC9138 at +0 and 0x08CC9390 at +0x38, six
-// halfwords cleared at +0x120..+0x12A; v0 = 0x08CC9138.
-void func_0899A984(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedS saved(ctx);
-    ctx.gpr[16] = self;
-    (void)call(rt, ctx, 0x089946BCu, {self});
-    put(rt, self, 0x08CC9138u);
-    put(rt, self + 0x38u, 0x08CC9390u);
-    rt.memory().store16(self + 0x12Au, 0u);
-    rt.memory().store16(self + 0x120u, 0u);
-    rt.memory().store16(self + 0x122u, 0u);
-    rt.memory().store16(self + 0x124u, 0u);
-    rt.memory().store16(self + 0x126u, 0u);
-    rt.memory().store16(self + 0x128u, 0u);
-    ctx.gpr[2] = 0x08CC9138u;
-}
-
 // 0x089FF1C0 (a0 = object): base construct func_08A0FDD8, vtable words 0x08CC73A8 at +0 and 0x08CC7588 at +0x38, a
 // member built at +0x78 from this, the word 1 at +0x94 and a zero byte at +0x98; v0 = 1.
 void func_089FF1C0(Runtime &rt, AllegrexContext &ctx) {
@@ -314,7 +295,6 @@ NEW1615(0x08A41118u, func_08A41118, Word);
 NEW1615(0x08A43BC8u, func_08A43BC8, Word);
 NEW1615(0x08A44C7Cu, func_08A44C7C, Word);
 NEW1615(0x08A4DE78u, func_08A4DE78, Word);
-NEW1615(0x0899A984u, func_0899A984, Word);
 NEW1615(0x089FF1C0u, func_089FF1C0, Word);
 NEW1615(0x08A03D58u, func_08A03D58, Word);
 NEW1615(0x08A1A8C0u, func_08A1A8C0, Word);

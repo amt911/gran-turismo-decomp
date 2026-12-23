@@ -272,17 +272,6 @@ void func_08966050(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08966074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_nibble(rt, ctx, 4u, 0xBu);
 }
-// Read the four floats at self+0x1C8..0x1D4 out to the four pointer arguments (loads and stores interleaved as in
-// the original; f0 gets the third).
-void func_089772F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    put(rt, ctx.gpr[5], bits_of(float_at(rt, self + 0x1C8u)));
-    put(rt, ctx.gpr[6], bits_of(float_at(rt, self + 0x1CCu)));
-    const float third = float_at(rt, self + 0x1D0u);
-    ctx.fpr[0] = third;
-    put(rt, ctx.gpr[7], bits_of(third));
-    put(rt, ctx.gpr[8], bits_of(float_at(rt, self + 0x1D4u)));
-}
 void func_08985D14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 raw = call(rt, ctx, 0x08B7DF7Cu, {ctx.gpr[4], 0u, 0xAu});
@@ -551,7 +540,6 @@ HOT173(0x089593B8u, func_089593B8, Word);
 HOT173(0x089596B0u, func_089596B0, Word);
 HOT173(0x08966050u, func_08966050, Word);
 HOT173(0x08966074u, func_08966074, Word);
-HOT173(0x089772F4u, func_089772F4, Word);
 HOT173(0x08985D14u, func_08985D14, Word);
 HOT173(0x08985D38u, func_08985D38, Word);
 HOT173(0x08985D5Cu, func_08985D5C, Word);

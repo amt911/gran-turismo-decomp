@@ -70,55 +70,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x089A2074 (a0 = a holder, a1 = an index): when the index is below the count that the vtable's slot 0x1C8 returns (a0 = holder),
-// the list entry at the holder's +0xA8 list + index * 0x28 goes to 0x08BF5450 (a0 = list, a1 = entry + 0x28, a2 = entry).
-// Otherwise a new entry is built on the frame by 0x089D76A8; it is copied to the list's current slot (or 0x08BF5120 is called
-// when the list is full, and the slot is left as it is) and 0x089D6684 takes the frame.
-void func_089A2074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x34u}, {16u, 0x30u}, {31u, 0x38u}});
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = index;
-    bool in_range = false;
-    if (static_cast<s32>(index) >= 0) {
-        call_here(rt, ctx, word(rt, word(rt, self) + 0x1C8u));
-        in_range = static_cast<s32>(index) < static_cast<s32>(ctx.gpr[2]);
-    }
-    if (in_range) {
-        const u32 base = word(rt, self + 0xA8u);
-        const u32 entry = base + (index << 5u) + (index << 3u);
-        ctx.gpr[4] = self + 0xA8u;
-        ctx.gpr[5] = entry + 0x28u;
-        ctx.gpr[6] = entry;
-        call_here(rt, ctx, 0x08BF5450u);
-        return;
-    }
-    const u32 list = self + 0xA8u;
-    ctx.gpr[16] = list;
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x089D76A8u);
-    const u32 cursor = word(rt, list + 4u);
-    const u32 end = word(rt, list + 8u);
-    put(rt, frame.at(0u), 0x08CCE6E0u);
-    put(rt, frame.at(0x20u), 0u);
-    put(rt, frame.at(0x24u), 0u);
-    if (cursor == end) {
-        ctx.gpr[4] = list;
-        ctx.gpr[5] = cursor;
-        ctx.gpr[6] = frame.at(0u);
-        call_here(rt, ctx, 0x08BF5120u);
-    } else {
-        if (cursor != 0u) {
-            for (u32 offset = 0u; offset <= 0x24u; offset += 4u) put(rt, cursor + offset, word(rt, frame.at(offset)));
-        }
-        put(rt, list + 4u, cursor + 0x28u);
-    }
-    ctx.gpr[4] = frame.at(0u);
-    put(rt, frame.at(0u), 0x08CCE6E0u);
-    call_here(rt, ctx, 0x089D6684u);
-}
 // 0x08A153C4 (a0 = a holder, a1 = min x, a2 = min y, a3 = max x, t0 = max y; v0 = sp + 0x20): rotates the four corners of the box (min x, min y) /
 // (max x, max y) and grows the box around them. With the holder's word +0 clear its float +4 is the cosine and the negated float at +8 the sine, else 1.0 and
 // 0.0. The corners' midpoints ((min + max) * 0.5) sit on the frame at +0 and +0x10, the ends at +8 / +0xC and +0x14 / +0x18 / +0x1C; the output pointers start
@@ -182,5 +133,4 @@ void func_08A153C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT281(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_281::name, gt::ReturnKind::kind)
-HOT281(0x089A2074u, func_089A2074, Word);
 HOT281(0x08A153C4u, func_08A153C4, Word);

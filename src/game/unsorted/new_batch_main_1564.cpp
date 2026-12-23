@@ -156,20 +156,6 @@ void func_0892FABC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = (result.v0 != 0xFFFFFFFFu || result.v1 != 0xFFFFFFFFu) ? 1u : 0u;
 }
 
-// 0x089893A4 (a0 = object): its member +0x1E0, reported by 0x08A5BB7C when null, is handed to 0x089CC068.
-void func_089893A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 member;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        member = word(rt, self + 0x1E0u);
-        ctx.gpr[16] = member;
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA39B4u});
-    }
-    tail_call(ctx, 0x089CC068u, {member});
-}
-
 // 0x08AF5630 (a0 = record, a1 = value): 0x08C3FD78(*[a0+0xA0], u16[a0+0x9A], 4, a1) gives an entry whose word +0 is
 // the answer (0 when null).
 void func_08AF5630(Runtime &rt, AllegrexContext &ctx) {
@@ -375,7 +361,6 @@ NEW1564(0x08B339FCu, func_08B339FC, Word);
 NEW1564(0x08AE1CBCu, func_08AE1CBC, Word);
 NEW1564(0x08AF27F4u, func_08AF27F4, Word);
 NEW1564(0x0892FABCu, func_0892FABC, Word);
-NEW1564(0x089893A4u, func_089893A4, Word);
 NEW1564(0x08AF5630u, func_08AF5630, Word);
 NEW1564(0x08B49874u, func_08B49874, Float);
 NEW1564(0x089327A0u, func_089327A0, Word);

@@ -90,31 +90,6 @@ void slot_conversion(Runtime &rt, AllegrexContext &ctx, u32 convert, u32 finish)
 // the signed byte at a1 + word(self) + 0x460 is read and cleared, the lock is released (0x08B3457C); v0 = that byte,
 // sign-extended.
 
-// 0x08978080 (a1 = a count, a2 = a slot): a count of zero or less answers 1. Otherwise the object at word(a2) - assert
-// 0x08CA2F84 when it is null - answers its virtual +0x54 as a number of minutes: v0 = trunc(f0 * 60), which 0x089C4558
-// gets as its argument (a tail call).
-void func_08978080(Runtime &rt, AllegrexContext &ctx) {
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 slot = ctx.gpr[6];
-    u32 minutes = 1u;
-    {
-        SavedRegisters saved(ctx, 1u);  // s0
-        GuestFrame frame(ctx, 0x10u);
-        if (count > 0) {
-            ctx.gpr[16] = word(rt, slot);
-            const u32 object = ctx.gpr[16];
-            if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2F84u});
-            const u32 vtable = word(rt, object);
-            ctx.gpr[3] = vtable;
-            const u32 method = word(rt, vtable + 0x54u);
-            call_indirect(rt, ctx, method, {object});
-            minutes = static_cast<u32>(trunc_w_s(psp_mul(ctx.fpr[0], 60.0f)));
-            ctx.fpr[0] = std::bit_cast<float>(minutes);  // `trunc.w.s` leaves the integer's bits in f0
-        }
-    }
-    tail_call(ctx, 0x089C4558u, {minutes});
-}
-
 // 0x08A4CD1C (a0 = object): 0x08B2EEB8(0x08CF68F0) sets a resource up, 0x08B62344(0x2C) answers a block that 0x08A50A7C
 // initializes and the object keeps at +0x78, then 0x08A50400 runs it and 0x08B6461C(0x1000) answers a second block kept
 // at +0x98 (its answer is the function's v0).
@@ -236,7 +211,6 @@ void destroy_held_object(Runtime &rt, AllegrexContext &ctx) {
 } // namespace
 
 #define NEW928(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_928::name, gt::ReturnKind::kind)
-NEW928(0x08978080u, func_08978080, Word);
 NEW928(0x08C4B740u, func_08C4B740, Word);
 } // namespace new_batch_main_928
 } // namespace gt::game

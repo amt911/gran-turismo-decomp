@@ -310,31 +310,6 @@ void func_08B118A4(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x98u, 0u);
 }
 
-// 0x089BB87C (a0 = this, a1 = 0x08CF6FDC for the subobject build): the subobject is built first, then vtable 0x08CB8F58
-// at +0, 0x08CB90F4 at +0x38, the words +0x3C..+0x54 cleared, +0x58 initialized, +0x5C cleared and the low ten bits of
-// the word at +0x60 dropped (`ins v0, zero, 0, 10`); v0 = that word.
-void func_089BB87C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, kS0);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08A7E88Cu, {self, 0x08CF6FDCu});
-    put(rt, self, 0x08CB8F58u);
-    put(rt, self + 0x38u, 0x08CB90F4u);
-    put(rt, self + 0x3Cu, 0u);
-    put(rt, self + 0x40u, 0u);
-    put(rt, self + 0x44u, 0u);
-    put(rt, self + 0x48u, 0u);
-    put(rt, self + 0x4Cu, 0u);
-    put(rt, self + 0x50u, 0u);
-    put(rt, self + 0x54u, 0u);
-    call(rt, ctx, 0x08A696E4u, {self + 0x58u});
-    put(rt, self + 0x5Cu, 0u);
-    const u32 flags = word(rt, self + 0x60u) & ~((1u << 10) - 1u);
-    put(rt, self + 0x60u, flags);
-    ctx.gpr[2] = flags;
-}
-
 // 0x088F200C (a0 = this): vtable 0x08CC3B48, 0x088F1C98(this), the member at +8 released (object at +0xC), then the
 // base vtable 0x08CBF518 goes to *this; v0 = 0x08CBF518.
 
@@ -426,7 +401,6 @@ NEW2075(0x08B3A584u, func_08B3A584, Word);
 NEW2075(0x08C73A28u, func_08C73A28, Word);
 NEW2075(0x08B2FEB4u, func_08B2FEB4, Word);
 NEW2075(0x08B118A4u, func_08B118A4, Word);
-NEW2075(0x089BB87Cu, func_089BB87C, Word);
 NEW2075(0x089CC068u, func_089CC068, Word);
 NEW2075(0x08A6B518u, func_08A6B518, Word);
 NEW2075(0x08B21BF8u, func_08B21BF8, Word);

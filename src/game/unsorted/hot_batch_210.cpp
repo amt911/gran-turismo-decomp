@@ -272,28 +272,6 @@ void func_0899D3D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // 0x08842148: as 0x08841ECC with the record words at +0xF8/+0xFC. No synthetic case yet.
 void func_08842148(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[17] = frame.at(4u); G[18] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x088418B4u); G[4] = 0x08C9C584u; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x0884177Cu); G[16] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; call_here(rt, ctx, 0x0888EB9Cu); G[6] = word(rt, G[2] + 0xF8u); G[8] = word(rt, G[2] + 0xFCu); G[9] = 0u; G[6] = __builtin_bswap32(G[6]); G[8] = __builtin_bswap32(G[8]); G[7] = G[6]; G[6] = 0u; G[4] = frame.at(0u); G[6] |= G[8]; G[7] |= G[9]; call_here(rt, ctx, 0x08A83160u); G[4] = G[18]; if (G[18] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// 0x0899D48C: classifies a1 by the answer of 0x0899D3CC. Non-zero answer: 1 for a1 = 0xFEE7, for 0xFF53 or 0xFF98 when
-// a1 is above 0xFEE7 (signed), for 0xFEE5 when below. Zero answer: 1 for a1 = 0xFF54, for 0xFF99 when above it, for
-// 0xFEE6 or 0xFEE7 when below (a1 - 0xFEE6 < 2). Else 0.
-void func_0899D48C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 value = ctx.gpr[5];
-    ctx.gpr[16] = value;
-    call_here(rt, ctx, 0x0899D3CCu);
-    const s32 signed_value = static_cast<s32>(value);
-    u32 answer;
-    if (ctx.gpr[2] != 0u) {
-        if (value == 0xFEE7u) answer = 1u;
-        else if (signed_value > 0xFEE7) answer = value == 0xFF53u || value == 0xFF98u ? 1u : 0u;
-        else answer = value == 0xFEE5u ? 1u : 0u;
-    } else {
-        if (value == 0xFF54u) answer = 1u;
-        else if (signed_value > 0xFF54) answer = value == 0xFF99u ? 1u : 0u;
-        else answer = value - 0xFEE6u < 2u ? 1u : 0u;
-    }
-    ctx.gpr[2] = answer;
-}
 // 0x088062D0: a0 points at a word; for each of three constant pairs (0x08C97E24/0x08806FA0, 0x08C97E30/0x0880714C,
 // 0x08C97E3C/0x0880602C) it calls 0x08A5BB7C first when that word is 0 (a0 = 0x08C97DCC), then 0x08B87108 with the word
 // as a0 and the pair as a1/a2; the third call is a tail jump.
@@ -719,7 +697,6 @@ HOT210(0x0899B744u, func_0899B744, Word);
 // HOT210(0x08841ECCu, func_08841ECC, Word);  // no comparable synthetic case yet
 HOT210(0x0899D3D8u, func_0899D3D8, Word);
 // HOT210(0x08842148u, func_08842148, Word);  // no comparable synthetic case yet
-HOT210(0x0899D48Cu, func_0899D48C, Word);
 // HOT210(0x088062D0u, func_088062D0, Word);  // no comparable synthetic case yet
 // HOT210(0x08821558u, func_08821558, Word);  // no comparable synthetic case yet
 HOT210(0x0882160Cu, func_0882160C, Word);

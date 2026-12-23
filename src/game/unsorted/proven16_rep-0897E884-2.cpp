@@ -81,32 +81,6 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 // 0x0897851C (a0 = self): two intrusive list heads at +0x184 and +0x18C, each initialised by 0x08BEDDC4 and made its own
 // successor. v0 is the second call's.
 
-// 0x0897E884: 0x0897E844(scope), the object's floats +0xF0 +0x40 / +0x44 to +0xBC / +0xC0 (message 0x08CA3400 if null).
-// The asm saves s0 at sp+0x10 and ra at sp+0x14 before its first call and leaves them there; both slots are written
-// here so the memory at each call matches the original. Inline, not via scope_copy_float_pair, which 0x0898970C shares.
-void func_0897E884(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_ra = ctx.gpr[31];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x10u), saved_s0);
-    put(rt, frame.at(0x14u), saved_ra);
-    call(rt, ctx, 0x0897E844u, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;  // s0 holds the object across the later calls
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3400u});
-    const u32 base = object + 0xF0u;
-    const float first = float_at(rt, base + 0x40u);
-    const float second = float_at(rt, base + 0x44u);
-    ctx.gpr[2] = base;
-    ctx.fpr[0] = first;
-    ctx.fpr[1] = second;
-    put_float(rt, base + 0xBCu, first);
-    put_float(rt, base + 0xC0u, second);
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[16] = word(rt, frame.at(0x10u));  // restored from the frame, as the epilogue does
-    ctx.gpr[31] = word(rt, frame.at(0x14u));
-}
-
 // 0x0898970C: the same with 0x089896CC(scope) and the message 0x08CA39F0.
 
 // 0x089AB444: 0x089AB370(scope), member at +0x14, 0x089D5B30(message) as the value, 0x08978D3C(member, value).
@@ -179,4 +153,3 @@ void func_0897E884(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p16::name, gt::ReturnKind::kind)
-NEWM1616(0x0897E884u, func_0897E884, Word);

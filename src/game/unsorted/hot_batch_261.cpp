@@ -157,23 +157,6 @@ void func_0898D854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store8(object + 0x4C0u, 1u);
     ctx.gpr[2] = 1u;
 }
-// 0x089963EC: polls 0x0899639C(a0) until it returns 2, and between polls runs 0x08B1A844() and 0x089C4558(1); the
-// function returns the 2 it stopped on.
-void func_089963EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[17] = 2u;
-    ctx.gpr[16] = object;
-    u32 status;
-    for (;;) {
-        status = call_set(rt, ctx, 0x0899639Cu, {object});
-        if (status == 2u) break;
-        call_set(rt, ctx, 0x08B1A844u, {});
-        call_set(rt, ctx, 0x089C4558u, {1u});
-    }
-    ctx.gpr[2] = status;
-}
 void func_08B1A174(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[4] = G[4] + 0x10u; jump(ctx, 0x08B1A16Cu); } }
 // 0x08B52320: for a0 < 11 the value comes from the jump table at 0x08C955B8 indexed by a0: the four cases give 8, 0x10,
 // 0x20 and 4, every other entry gives 0. a0 >= 11 gives 0. a0 becomes the table entry; v1 is the table base (0x08C90000
@@ -275,7 +258,6 @@ HOT261(0x089010A0u, func_089010A0, Float);
 HOT261(0x0894D5F0u, func_0894D5F0, Word);
 HOT261(0x0895FF70u, func_0895FF70, Word);
 HOT261(0x0898D854u, func_0898D854, Word);
-HOT261(0x089963ECu, func_089963EC, Word);
 // HOT261(0x08B1A174u, func_08B1A174, Word);  // no comparable synthetic case yet
 HOT261(0x08B52320u, func_08B52320, Word);
 HOT261(0x08965C40u, func_08965C40, Word);

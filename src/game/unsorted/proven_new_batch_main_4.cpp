@@ -160,21 +160,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x088B160C: the same with the block {0x08CC3050, 5, word a1}.
 
-// 0x08994DC4 (a0 = object): a destructor — two vtable words, two member releases, then a tail call with the object.
-void func_08994DC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CC8EC0u);
-        put(rt, self + 0x38u, 0x08CC9118u);
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x11Cu});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x118u});
-    }
-    tail_call(ctx, 0x08A0298Cu, {self});
-}
-
 // 0x089E8848 (a0, a1, a2): 0x089BD668(a0, a1, a2) gives the second argument of a tail call to 0x089E8408.
 
 // 0x08A135B8 (a0 = object): locks object + 0x10, reads the word at +0x1C0 (in the second call's delay slot, so before
@@ -248,4 +233,3 @@ void func_08994DC4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN4(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_4::name, gt::ReturnKind::kind)
-MAIN4(0x08994DC4u, func_08994DC4, Word);

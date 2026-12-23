@@ -120,49 +120,6 @@ void func_08ADAB7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(std::min(room, until));
 }
 
-// 0x089AB5D8: when a2 is zero: 0x089AB370 fills a handle in the frame, a null handle reports through 0x08A5BB7C, 0x0897BB68
-// takes its field +0x14 and 0x08A5B9EC releases the frame's handle. v0 is untouched when a2 is non-zero.
-void func_089AB5D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 mode = ctx.gpr[6];
-    ctx.gpr[4] = frame.at(0u);
-    if (mode != 0u) return;
-    call(rt, ctx, 0x089AB370u, {frame.at(0u), ctx.gpr[5], mode});
-    const u32 handle = word(rt, frame.at(0u));
-    ctx.gpr[16] = handle;
-    ctx.gpr[4] = 0x08CA50C4u;
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50C4u});
-    call(rt, ctx, 0x0897BB68u, {word(rt, handle + 0x14u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// 0x089AFE00: when a2 is 1: 0x089A354C fills a handle at frame + 4 from a3, 0x089AB370 one at frame + 0 from a1; a null
-// handle reports through 0x08A5BB7C, 0x089AFC78 takes both and both are released with 0x08A5B9EC. v0 is 1 otherwise.
-void func_089AFE00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 source = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    const u32 second = frame.at(4u);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[17] = second;
-    ctx.gpr[16] = source;
-    ctx.gpr[4] = second;
-    ctx.gpr[5] = argument;
-    if (mode != 1u) return;
-    call(rt, ctx, 0x089A354Cu, {second, argument});
-    call(rt, ctx, 0x089AB370u, {frame.at(0u), source});
-    const u32 handle = word(rt, frame.at(0u));
-    ctx.gpr[16] = handle;
-    ctx.gpr[4] = 0x08CA50C4u;
-    if (handle == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50C4u});
-    call(rt, ctx, 0x089AFC78u, {handle, word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {second});
-}
-
 // Nodes of 84 bytes in an array whose base is the container's word +0x60; a node's next link is the signed halfword at +0x52
 // (an index, negative at the end of the list) and the list starts at the halfword at +4 of the holder.
 constexpr u32 kNodeTable = 0x60u;
@@ -386,8 +343,6 @@ void func_089F63BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT342(0x08B33AF4u, func_08B33AF4, Word);
 HOT342(0x08ADAA34u, func_08ADAA34, Word);
 HOT342(0x08ADAB7Cu, func_08ADAB7C, Word);
-HOT342(0x089AB5D8u, func_089AB5D8, Word);
-HOT342(0x089AFE00u, func_089AFE00, Word);
 HOT342(0x08B011F0u, func_08B011F0, Word);
 HOT342(0x08C47208u, func_08C47208, Word);
 HOT342(0x08C47338u, func_08C47338, Word);

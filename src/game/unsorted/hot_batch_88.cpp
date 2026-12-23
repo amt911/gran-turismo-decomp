@@ -172,47 +172,6 @@ void func_08B2068C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = old != position ? 1u : 0u;
 }
 
-// func_08972AB0(this, ref): a string temporary at sp+4 (vtable D_08CCD9C0, data D_08D74FD0 + 0xC (the shared empty body), a -1 and the address sp+1) is filled by the virtual slot 8 of *ref called with (ref, sp+4); the temporary's vtable becomes D_08CCD990 and its body is released
-// (unless it is the shared empty one: func_08B60804(data - 4, -1) and, when that answers <= 0, func_08B8542C(body, sp)); then func_08965DDC(this, byte at sp+1). v0 = that call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty body (0x08972B20) and a remaining reference (func_08B60804 answering > 0, which skips the free, 0x08972B34) never occurred: the body was always released and freed.
-void func_08972AB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], ref = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    ctx.gpr[16] = 0x08D74FD0u;
-    ctx.gpr[18] = self;
-    put(rt, frame.at(8u), 0x08D74FD0u + 0xCu);
-    put(rt, frame.at(0xCu), 0xFFFFFFFFu);
-    put(rt, frame.at(0x10u), frame.at(1u));
-    put(rt, frame.at(4u), 0x08CCD9C0u);
-    const std::uint32_t vtable = word(rt, ref);
-    const std::uint32_t function = word(rt, vtable + 8u);
-    ctx.gpr[4] = ref;
-    ctx.gpr[5] = frame.at(4u);
-    ctx.gpr[6] = vtable;
-    ctx.gpr[3] = frame.at(1u);
-    ctx.gpr[2] = function;
-    (void)call_keep(rt, ctx, function, {ref, frame.at(4u)});
-    const std::uint32_t data = word(rt, frame.at(8u));
-    const std::uint32_t body = data - 0xCu;
-    ctx.gpr[3] = data;
-    ctx.gpr[17] = body;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    put(rt, frame.at(4u), 0x08CCD990u);
-    ctx.gpr[2] = 0x08CCD990u;
-    ctx.gpr[4] = data - 4u;
-    if (body != 0x08D74FD0u) {
-        const std::uint32_t references = call_keep(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        ctx.gpr[4] = body;
-        ctx.gpr[5] = frame.at(0u);
-        if (signed_of(references) <= 0) (void)call_keep(rt, ctx, 0x08B8542Cu, {body, frame.at(0u)});
-    }
-    const std::uint32_t byte = byte_u(rt, frame.at(1u));
-    ctx.gpr[5] = byte;
-    ctx.gpr[4] = self;
-    (void)call_keep(rt, ctx, 0x08965DDCu, {self, byte});
-}
-
 // func_08BB9C24 / func_08BB9E4C (a family: only the second guarded static differs): the pointer a0 (null: v0 = 0) holds an object o; its virtual slot 8 answers a type key (null o: the key is the holder D_08D75878, a guarded static zeroed on first use
 // through func_08B6441C / func_08B64494 with the guard D_08D75290); a second guarded static `second_object` (guard `second_guard`) is zeroed the same way; v0 = *a0 + 4 when the key equals that second static, else 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null a0 (v0 = 0), a null first object (the guarded static holder D_08D75878, its acquire and zeroing, 0x08BB9C68-0x08BB9CA8), the first-use initialisation of the second guarded static (0x08BB9CC8-0x08BB9CE8) and a key different from the second static (v0 = 0, 0x08BB9CF0) never ran: the key was always the virtual answer and equal to the second static.
@@ -578,7 +537,6 @@ HOT88(0x08B2068Cu, func_08B2068C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088941A0u, func_088941A0, Word);
 // Not registered (never reached by the routes (calls 0) in the fast gates): HOT88(0x088A1A3Cu, func_088A1A3C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088D7158u, func_088D7158, Word);
-HOT88(0x08972AB0u, func_08972AB0, Word);
 // Not registered (every case reaches an import stub (not comparable: sceUtility)): HOT88(0x08AB9B04u, func_08AB9B04, Word);
 HOT88(0x08BB9C24u, func_08BB9C24, Word);
 HOT88(0x08BB9E4Cu, func_08BB9E4C, Word);

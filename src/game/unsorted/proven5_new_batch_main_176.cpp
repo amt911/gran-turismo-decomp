@@ -122,22 +122,6 @@ void func_08C4B7A0(Runtime &rt, AllegrexContext &ctx) { drain_container(rt, ctx,
 // object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
 // (first, second) through 0x08813284, and the record is released (0x08A5B9EC(sp)). v0 is that release's result.
 
-// 0x089B17B8 (a0 = this): 0x089B17AC(this) then five members are reset (0x089B0044, 0x089AB008, 0x089B05F8,
-// 0x089B08E4, 0x089AFF3C), each with a zero argument, and 0x089B0284(this, 0) finishes as the tail call.
-void func_089B17B8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x089B17ACu, {self});
-    call(rt, ctx, 0x089B0044u, {self, 0u});
-    call(rt, ctx, 0x089AB008u, {self, 0u});
-    call(rt, ctx, 0x089B05F8u, {self, 0u});
-    call(rt, ctx, 0x089B08E4u, {self, 0u});
-    call(rt, ctx, 0x089AFF3Cu, {self, 0u});
-    tail_call(ctx, 0x089B0284u, {self, 0u});
-}
-
 // 0x08B180F4 (a0 = this): the first virtual (vtable +0x1C) runs with a1 = 0, the record at this + 0x1860 + index * 8
 // (index at +0x1874) goes to 0x08B24D84(this, second, third), the index flips between 0 and 1, and the second virtual
 // (vtable +0x18) finishes with this as the tail call.
@@ -191,6 +175,5 @@ void func_08B58E84(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p5::name, gt::ReturnKind::kind)
-NEW176(0x089B17B8u, func_089B17B8, Word);
 NEW176(0x08B58E84u, func_08B58E84, Word);
 NEW176(0x08C4B7A0u, func_08C4B7A0, Word);

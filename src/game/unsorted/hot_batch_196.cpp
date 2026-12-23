@@ -296,63 +296,10 @@ void func_08939178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, record + 0x30u);
     ctx.gpr[2] = word(rt, copy + 0x20u);
 }
-// Only for a0 = 1 and a1 = 0xFFFF: calls func_08A92114 with its tables, then tail-jumps to func_08B2095C. Other
-// arguments return at once (v0 = 1 or 0xFFFF, v1 = a1).
-void func_089776D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
-        ctx.gpr[2] = 1u;
-        ctx.gpr[3] = ctx.gpr[5];
-        if (ctx.gpr[4] == 1u) {
-            ctx.gpr[2] = 0xFFFFu;
-            ctx.gpr[4] = 0x08CF404Cu;
-            ctx.gpr[5] = 0x08CA2F48u;
-            ctx.gpr[6] = 0x210u;
-            ctx.gpr[7] = 0x08977228u;
-            ctx.gpr[8] = 0x0897A238u;
-            ctx.gpr[9] = 0x0897724Cu;
-            if (ctx.gpr[3] == ctx.gpr[2]) {
-                call_here(rt, ctx, 0x08A92114u);
-                ctx.gpr[4] = 0x08CF4068u;
-                ctx.gpr[5] = 0x08C8BDACu;
-                ctx.gpr[6] = 2u;
-                tail = true;
-            }
-        }
-    }
-    if (tail) jump(ctx, 0x08B2095Cu);
-}
 // Sets the vtable 0x08CCE1A8 at +0 of the object. Unless the entry before the head of the list at +0x30 is the sentinel
 // 0x08D74FD0, calls func_08B60804(head - 4, -1) and, when it returns <= 0, func_08B8542C(entry, frame). Then func_089ECC78
 // and func_08B64654 on the object.
 void func_08986058(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[3] = 0x08CCE1A8u; G[16] = G[4]; G[5] = 0xFFFFFFFFu; G[2] = word(rt, G[4] + 0x30u); G[4] = G[2] - 4u; G[17] = G[2] - 0xCu; G[2] = 0x08D74FD0u; put(rt, G[16], G[3]); if (G[17] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[16]; call_here(rt, ctx, 0x089ECC78u); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } G[16] = s0; G[17] = s1; }
-// Calls func_089B9EA4 on the object, sets its vtable 0x08CBCAB0 and the word +0x20 = a2; calls func_08A5BA08 on a2 when it is
-// set; calls func_08A76ABC on +0x24 with a3; then tail-jumps to func_08A983E8 on +0x28 with t0 as a1.
-void func_0899C900(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        const u32 self = ctx.gpr[4];
-        const u32 extra = ctx.gpr[6];
-        const u32 third = ctx.gpr[7];
-        const u32 fourth = ctx.gpr[8];
-        call_here(rt, ctx, 0x089B9EA4u);
-        put(rt, self, 0x08CBCAB0u);
-        put(rt, self + 0x20u, extra);
-        if (extra != 0u) {
-            ctx.gpr[4] = extra;
-            call_here(rt, ctx, 0x08A5BA08u);
-        }
-        ctx.gpr[4] = self + 0x24u;
-        ctx.gpr[5] = third;
-        call_here(rt, ctx, 0x08A76ABCu);
-        ctx.gpr[4] = self + 0x28u;
-        ctx.gpr[5] = fourth;
-    }
-    jump(ctx, 0x08A983E8u);
-}
 void func_089C4590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 saved_s0 = G[16];
     {
@@ -1102,9 +1049,7 @@ HOT196(0x0891C7C4u, func_0891C7C4, Word);
 HOT196(0x0891C8A4u, func_0891C8A4, Word);
 // HOT196(0x08927A0Cu, func_08927A0C, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 HOT196(0x08939178u, func_08939178, Word);
-HOT196(0x089776D8u, func_089776D8, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet
-HOT196(0x0899C900u, func_0899C900, Word);
 HOT196(0x089C4590u, func_089C4590, Word);
 HOT196(0x08A2E7C4u, func_08A2E7C4, Word);
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet

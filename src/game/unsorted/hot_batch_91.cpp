@@ -164,34 +164,6 @@ inline std::uint32_t call_set(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     (void)call_set(rt, ctx, 0x08A5B9ECu, {p8});
 }
 
-// func_08991490(this): func_08A69B3C(sp, D_08CA3F0C); o = func_08A5BC20(0x38, 4); func_08A7E914(o, sp); the word o is stored at sp + 4 and func_08A76AB4(this, sp + 4) runs; func_08A69D68(sp). With h = this[0] (re-read before each, null: func_08A5BB7C(D_08CA3F18) first) func_08B86FB0(h, name, callback)
-// registers five pairs: (D_08CA3F20, 0x08A11E08), (D_08CA3F28, 0x08A11E10), (D_08CA3F2C, 0x08A11E18), (D_08CA3F34, 0x08A11E20), (D_08CA3F44, 0x08A11E28). v0 = this.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the null check of this[0] (0x089914EC, 0x0899151C, 0x0899154C, 0x0899157C, 0x089915AC; null-case call D_08CA3F18) never fired.
-void func_08991490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    const std::uint32_t p0 = frame.at(0u), p4 = frame.at(4u);
-    ctx.gpr[17] = self;
-    (void)call_set(rt, ctx, 0x08A69B3Cu, {p0, 0x08CA3F0Cu});
-    const std::uint32_t object = call_set(rt, ctx, 0x08A5BC20u, {0x38u, 4u});
-    ctx.gpr[16] = object;  // the delay slot of the next jal
-    (void)call_set(rt, ctx, 0x08A7E914u, {object, p0});
-    put(rt, p4, object);  // the delay slot of the jal below
-    (void)call_set(rt, ctx, 0x08A76AB4u, {self, p4});
-    (void)call_set(rt, ctx, 0x08A69D68u, {p0});
-    const struct Pair {
-        std::uint32_t name, callback;
-    } pairs[] = {{0x08CA3F20u, 0x08A11E08u}, {0x08CA3F28u, 0x08A11E10u}, {0x08CA3F2Cu, 0x08A11E18u}, {0x08CA3F34u, 0x08A11E20u}, {0x08CA3F44u, 0x08A11E28u}};
-    for (const Pair &pair : pairs) {
-        const std::uint32_t holder = word(rt, self);
-        ctx.gpr[16] = holder;
-        if (holder == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA3F18u});
-        (void)call_set(rt, ctx, 0x08B86FB0u, {holder, pair.name, pair.callback});
-    }
-    ctx.gpr[2] = self;
-}
-
 // The release of a string cell whose data pointer is `data`: nothing happens when data - 0xC is D_08D74FD0 (the shared empty cell), otherwise func_08B60804(data - 4, -1) and, when its result is not positive, func_08B8542C(data - 0xC, flag). Leaves a0 and s0 (or the register `holder`) like the loops below do.
 inline void release_cell(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t data, std::uint32_t flag, unsigned holder) {
     ctx.gpr[holder] = data - 0xCu;
@@ -682,7 +654,6 @@ void func_08826C50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT91(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_91::name, gt::ReturnKind::kind)
 #define HOT91N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_91::name, gt::ReturnKind::kind)
 // Not registered (every case stops on 'kernel isolation (LwMutex contention)': 17 not comparable cases in the fast gate, compared 0): HOT91(0x089B439Cu, func_089B439C, Word);
-HOT91(0x08991490u, func_08991490, Word);
 HOT91(0x08A3C544u, func_08A3C544, Word);
 HOT91(0x08B8AD88u, func_08B8AD88, Word);
 HOT91(0x08BFBB38u, func_08BFBB38, Word);

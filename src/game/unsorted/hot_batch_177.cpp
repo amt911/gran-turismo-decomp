@@ -315,7 +315,6 @@ void func_0898D9E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = below ? 1u : 0u;
 }
 void func_0899D0D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[1] = float_at(rt, G[4] + 0x124u); if (!(ctx.fpr[12] < ctx.fpr[1])) ctx.fpr[1] = ctx.fpr[12]; ctx.fpr[0] = float_at(rt, G[4] + 0x128u); if (!(ctx.fpr[0] < ctx.fpr[1])) ctx.fpr[0] = ctx.fpr[1]; put(rt, G[4] + 0x148u, bits_of(ctx.fpr[0])); }
-void func_089A8D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x64u); G[2] = G[4]; G[6] = G[5]; G[4] = G[3]; G[5] = G[2]; if (G[3] == 0u) return; G[2] = word(rt, G[3]); G[25] = word(rt, G[2] + 0xCu); jump(ctx, G[25]); }
 // 0x089BA9B4: first node of the list at a0 + 0x4C whose word at +0x60 has bit 3 set; 0 when the list ends.
 void func_089BA9B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t node = word(rt, ctx.gpr[4] + 0x4Cu);
@@ -685,7 +684,6 @@ HOT177(0x08930140u, func_08930140, Word);
 HOT177(0x08977760u, func_08977760, Word);
 HOT177(0x0898D9E8u, func_0898D9E8, Word);
 HOT177(0x0899D0D0u, func_0899D0D0, Word);
-HOT177(0x089A8D3Cu, func_089A8D3C, Word);
 HOT177(0x089BA9B4u, func_089BA9B4, Word);
 HOT177(0x089BAADCu, func_089BAADC, Word);
 HOT177(0x089D72D0u, func_089D72D0, Word);

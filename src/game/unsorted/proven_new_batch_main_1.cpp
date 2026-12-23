@@ -109,23 +109,6 @@ void initialise_three_arguments(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08931D70u, {self, ctx.gpr[5], second, third});
 }
 
-// 0x089B7124 (21): vtable 0x08CCAC10, second vtable 0x08CCAE6C at +0x38, 0x08A5B9EC on +0x134, +0x130 and +0x12C,
-// tail 0x089A29E4(this).
-void func_089B7124(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CCAC10u);
-        put(rt, self + 0x38u, 0x08CCAE6Cu);
-        call_set(rt, ctx, 0x08A5B9ECu, {self + 0x134u});
-        call_set(rt, ctx, 0x08A5B9ECu, {self + 0x130u});
-        call_set(rt, ctx, 0x08A5B9ECu, {self + 0x12Cu});
-    }
-    tail_call(ctx, 0x089A29E4u, {self});
-}
-
 // 0x088C6454 (22): vtable 0x08CC3348, then a 0x18-byte block from 0x08B62344(0x18) filled with vtable 0x08CC3420, five zero
 // words, a zero byte at +0x14, and stored at word(this + 4). v0 = the block.
 
@@ -145,4 +128,3 @@ void func_089B7124(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN1(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1::name, gt::ReturnKind::kind)
-MAIN1(0x089B7124u, func_089B7124, Word);

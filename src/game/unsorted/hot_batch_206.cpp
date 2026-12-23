@@ -224,42 +224,6 @@ void func_088ED4BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // where state = word(object+0x1F8). It stores the value at word(state)+8, calls 0x0892632C(state, object+0x10), and finishes with
 // 0x08B4A774(object+0x1E4, object+0x10, sp) after writing the stack words (0, 0, 0) and the float 1.0 at sp+0xC.
 void func_0891AB20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[5]; G[18] = G[4] + 0x10u; G[16] = G[4]; G[17] = word(rt, G[4] + 0x1F8u); G[4] = G[17]; call_here(rt, ctx, 0x0891A698u); G[1] = 0x3E4CCCCDu; ctx.fpr[12] = std::bit_cast<float>(G[1]); ctx.fpr[12] = ctx.fpr[0] + ctx.fpr[12]; ctx.fpr[13] = 0.0f; G[4] = G[17]; call_here(rt, ctx, 0x0891A6A0u); G[2] = word(rt, G[16] + 0x1F8u); G[5] = G[18]; put(rt, G[2] + 8u, G[19]); G[4] = word(rt, G[16] + 0x1F8u); call_here(rt, ctx, 0x0892632Cu); G[4] = G[16] + 0x1E4u; G[5] = G[18]; G[6] = frame.at(0u); G[1] = 0x3F800000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); put_float(rt, frame.at(0xCu), ctx.fpr[0]); put(rt, frame.at(0u), 0u); put(rt, frame.at(4u), 0u); put(rt, frame.at(8u), 0u); call_here(rt, ctx, 0x08B4A774u); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// 0x0897F134 (a0 = an object, a1 = an owner): calls 0x08B344E0(0x08CF4100) and 0x08B88F44(sp+4, word(owner+0x1E4)+8), then
-// 0x08B85EB8(object, word(sp+4), sp+1). Unless the pointer read back from sp+4 minus 0xC is the table at 0x08D74FD0, it calls
-// 0x08B60804(that pointer - 4, -1) and, when that is not positive, 0x08B8542C(node, sp). It ends with 0x08B3457C(0x08CF4100) and returns the object.
-void func_0897F134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = owner;
-    ctx.gpr[4] = 0x08CF4100u;
-    call_here(rt, ctx, 0x08B344E0u);
-    ctx.gpr[4] = frame.at(4u);
-    ctx.gpr[5] = word(rt, owner + 0x1E4u) + 8u;
-    call_here(rt, ctx, 0x08B88F44u);
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = word(rt, frame.at(4u));
-    ctx.gpr[6] = frame.at(1u);
-    call_here(rt, ctx, 0x08B85EB8u);
-    const u32 stored = word(rt, frame.at(4u));
-    const u32 node = stored - 0xCu;
-    ctx.gpr[16] = node;
-    if (node != 0x08D74FD0u) {
-        ctx.gpr[4] = stored - 4u;
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08B60804u);
-        if (static_cast<s32>(ctx.gpr[2]) <= 0) {
-            ctx.gpr[4] = node;
-            ctx.gpr[5] = frame.at(0u);
-            call_here(rt, ctx, 0x08B8542Cu);
-        }
-    }
-    ctx.gpr[4] = 0x08CF4100u;
-    call_here(rt, ctx, 0x08B3457Cu);
-    ctx.gpr[2] = self;
-}
 // 0x08A06ED8 (a0 = object): sets bit 2 of +0x1A0, asks 0x089FA8A0 for a count and, while the item that
 // 0x089F9B34 returns has its +0xC below 1.0f, clears bit 2 again; f20 is kept in the frame at 0x20.
 // 0x08A22210 (a0 = out, a2 = count, a3 = object): 0x08A22050 puts a reference at sp+0; when a2 > 0 the object's
@@ -524,7 +488,6 @@ HOT206(0x0880461Cu, func_0880461C, Word);
 // HOT206(0x088EC328u, func_088EC328, Word);  // no comparable synthetic case yet
 HOT206(0x088ED4BCu, func_088ED4BC, Word);
 // HOT206(0x0891AB20u, func_0891AB20, Word);  // no comparable synthetic case yet
-HOT206(0x0897F134u, func_0897F134, Word);
 // HOT206(0x08A22210u, func_08A22210, Word);  // no comparable synthetic case yet
 HOT206(0x08A38A70u, func_08A38A70, Word);
 // HOT206(0x08A69E50u, func_08A69E50, Word);  // no comparable synthetic case yet

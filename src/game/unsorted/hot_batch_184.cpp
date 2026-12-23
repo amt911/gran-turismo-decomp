@@ -543,26 +543,6 @@ void func_08966434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     state_has_all(rt, ctx, 0x140u);
 }
-// Calls 0x08A5B9EC on a0 + 0x24 when a0 is not 0, then jumps to 0x08A5BC54 with a0, a1 = 0x2C and a2 = 4.
-void func_08968F98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[16] = self;
-        ctx.gpr[4] = self + 0x24u;
-        if (self != 0u) {
-            call_here(rt, ctx, 0x08A5B9ECu);
-            ctx.gpr[4] = self;
-            ctx.gpr[5] = 0x2Cu;
-            ctx.gpr[6] = 4u;
-            tail = true;
-        }
-    }
-    ctx.gpr[16] = saved_s0;
-    if (tail) jump(ctx, 0x08A5BC54u);
-}
 void func_08994DC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC8EC0u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CC9118u; put(rt, G[16] + 0x38u, G[2]); G[4] += 0x11Cu; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x118u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x08A0298Cu); }
 void func_089E8848(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[6]; G[17] = G[4]; G[16] = G[5]; call_here(rt, ctx, 0x089BD668u); G[5] = G[2]; G[4] = G[17]; G[6] = G[16]; G[7] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x089E8408u); }
 // Copies the float at a1 + 4 * a2 + 0x20 into a frame block, then calls 0x08A87EEC(block) with f12 = that float,
@@ -1861,7 +1841,6 @@ HOT184(0x08959AC0u, func_08959AC0, Float);
 HOT184(0x08959B0Cu, func_08959B0C, Float);
 HOT184(0x08966370u, func_08966370, Word);
 HOT184(0x08966434u, func_08966434, Word);
-HOT184(0x08968F98u, func_08968F98, Word);
 // HOT184(0x08994DC4u, func_08994DC4, Word);  // no comparable synthetic case yet
 // HOT184(0x089E8848u, func_089E8848, Word);  // no comparable synthetic case yet
 HOT184(0x08A03ABCu, func_08A03ABC, Word);

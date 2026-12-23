@@ -76,35 +76,6 @@ bool drop(Runtime &rt, AllegrexContext &ctx, u32 counter) {
     return old == 1u;
 }
 
-void func_08962980(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    bool last = false;
-    u32 tail_target = 0u;
-    u32 holder = 0u;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08B28BE0u, {self + 0x40u});
-        call(rt, ctx, 0x08BE4084u, {self + 8u});
-        holder = word(rt, self + 4u);
-        ctx.gpr[16] = holder;
-        ctx.gpr[3] = holder + 4u;
-        if (holder != 0u && drop(rt, ctx, holder + 4u)) {
-            const u32 vtable = word(rt, holder);
-            ctx.gpr[3] = vtable;
-            call_indirect(rt, ctx, word(rt, vtable + 8u), {holder});
-            if (drop(rt, ctx, holder + 8u)) {
-                const u32 table = word(rt, holder);
-                ctx.gpr[2] = table;
-                tail_target = word(rt, table + 0xCu);
-                last = true;
-            }
-        }
-    }
-    if (last) tail_call(ctx, tail_target, {holder});
-}
-
 // Builds a 0x3C-byte value in a local through `build`, then copies it to the result.
 void copy_result(Runtime &rt, AllegrexContext &ctx, u32 source, u32 result) {
     u32 from = source;
@@ -154,4 +125,3 @@ u32 clamp_level(u32 value) {
 } // namespace gt::game
 
 #define NEW3567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3567_p4::name, gt::ReturnKind::kind)
-NEW3567(0x08962980u, func_08962980, Word);

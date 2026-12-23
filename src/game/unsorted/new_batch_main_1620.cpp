@@ -39,29 +39,6 @@ struct SavedS {
     }
 };
 
-// 0x0897D930 (a0 = object, a1 = source of 9 words): the vtable, a call, then the source words copied to +0x14..+0x34.
-void func_0897D930(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = src;
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CB8E48u);
-    const u32 dst = self + 0x14u;
-    put(rt, dst + 0x00u, word(rt, src + 0x00u));
-    put(rt, dst + 0x0Cu, word(rt, src + 0x0Cu));
-    put(rt, dst + 0x18u, word(rt, src + 0x18u));
-    put(rt, dst + 0x04u, word(rt, src + 0x04u));
-    put(rt, dst + 0x10u, word(rt, src + 0x10u));
-    put(rt, dst + 0x1Cu, word(rt, src + 0x1Cu));
-    put(rt, dst + 0x08u, word(rt, src + 0x08u));
-    put(rt, dst + 0x14u, word(rt, src + 0x14u));
-    put(rt, dst + 0x20u, word(rt, src + 0x20u));
-    ctx.gpr[2] = 0x08CB8E48u;
-}
-
 // 0x08A5102C (a0 = object): clears the header and the flag bytes, stores 0x400 at +0x1C, then calls the member at +0x30;
 // v0 = that call's result.
 void func_08A5102C(Runtime &rt, AllegrexContext &ctx) {
@@ -314,32 +291,6 @@ void func_08B4F82C(Runtime &rt, AllegrexContext &ctx) {
     lerp_pair(rt, ctx, ctx.gpr[5], 0x08C524CCu, 0x08C52718u, 0x08C52670u, 0x08B4C6BCu);
 }
 
-// 0x0898D3DC (a0 = object): the base constructor and two embedded members, a float pair (256.0 / 24.0) in the frame,
-// then the final initialiser; v0 = its result.
-void func_0898D3DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = frame.at(0);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x0896BDF8u, {self});
-    put(rt, self, 0x08CBC030u);
-    put(rt, self + 0x38u, 0x08CBC26Cu);
-    call(rt, ctx, 0x08984824u, {self + 0xF0u});
-    call(rt, ctx, 0x089CC6C0u, {self + 0x1E0u});
-    put(rt, self + 0x1F4u, 0x08D74FDCu);
-    put(rt, self + 0x1E4u, 0u);
-    put8(rt, self + 0x1E8u, 0u);
-    put8(rt, self + 0x1E9u, 0u);
-    put8(rt, self + 0x1EAu, 0u);
-    put8(rt, self + 0x1EBu, 0u);
-    put(rt, self + 0x1ECu, 0u);
-    put(rt, self + 0x1F0u, 0u);
-    put_float(rt, sp + 0x4u, 256.0f);
-    put_float(rt, sp + 0x0u, 24.0f);
-    call(rt, ctx, 0x0896A9C4u, {self, 0u, 0u, sp + 4u, sp});
-}
-
 // 0x08A24DAC (a0 = object): calls two member initialisers on the object and on object+0x10 / +0x34, sets the vtables
 // and float fields, then the final call on 0 that gives the object's +0x58 member; v0 = that result.
 void func_08A24DAC(Runtime &rt, AllegrexContext &ctx) {
@@ -409,7 +360,6 @@ void func_08B4AE1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1620(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1620::name, gt::ReturnKind::kind)
-NEW1620(0x0897D930u, func_0897D930, Word);
 NEW1620(0x08A5102Cu, func_08A5102C, Word);
 NEW1620(0x08AC2168u, func_08AC2168, Word);
 NEW1620(0x089CBA20u, func_089CBA20, Word);
@@ -420,6 +370,5 @@ NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);
 NEW1620(0x08AFB74Cu, func_08AFB74C, Word);
 NEW1620(0x08B4F548u, func_08B4F548, Word);
 NEW1620(0x08B4F82Cu, func_08B4F82C, Word);
-NEW1620(0x0898D3DCu, func_0898D3DC, Word);
 NEW1620(0x08A24DACu, func_08A24DAC, Word);
 NEW1620(0x08B4AE1Cu, func_08B4AE1C, Void);

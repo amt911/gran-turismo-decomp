@@ -215,26 +215,6 @@ void func_08B862D8(Runtime &rt, AllegrexContext &ctx) {
 // 0x088E798C (a0 = this, a1 = a value, f13 = a float): 0x088D390C(*(this + 0x61C), &first, &second, 6) primes a pair,
 // then 0x088E7894(this, value, &first, &second) runs with f12 = the float argument.
 
-// 0x089B0044 (a0 = object, a1 = a new pointer): under the lock at 0x08CF4ACC, keeps one reference of the new pointer
-// (0x08A5BA08), releases the old one at +0x40 (0x08A5B930), stores the new one, announces it (0x089AFE84(object, new))
-// and unlocks (0x08B3457C(0x08CF4ACC)). v0 = the unlock's answer.
-void func_089B0044(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    constexpr u32 kLock = 0x08CF4ACCu;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = value;
-    call_set(rt, ctx, 0x08B344E0u, {kLock});
-    if (value != 0u) call_set(rt, ctx, 0x08A5BA08u, {value});
-    const u32 old = word(rt, self + 0x40u);
-    if (old != 0u) call_set(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x40u, value);
-    call_set(rt, ctx, 0x089AFE84u, {self, value});
-    tail_call(ctx, 0x08B3457Cu, {kLock});
-}
-
 // 0x089CFD28 (a0 = this, a1 = a value, a2 = another): 0x08969188(&local, &word) prepares a stack pair (the word is the
 // third argument), 0x089CDDF8(this, value, &local) runs, the local is released (0x08A5B9EC(&local)) and
 // 0x089CFCCC(this, *(this + 0x198)) answers the state word stored at +0x1A0 (with +0x1C0 = 2).
@@ -621,7 +601,6 @@ void func_08AB4724(Runtime &rt, AllegrexContext &ctx) {
 NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
 NEW16(0x08B862D8u, func_08B862D8, Word);
-NEW16(0x089B0044u, func_089B0044, Word);
 NEW16(0x089DA4E0u, func_089DA4E0, Float);
 NEW16(0x08A93500u, func_08A93500, Word);
 NEW16(0x08A9893Cu, func_08A9893C, Word);

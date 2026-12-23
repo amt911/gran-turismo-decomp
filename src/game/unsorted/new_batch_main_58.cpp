@@ -319,36 +319,6 @@ void func_08C219C4(Runtime &rt, AllegrexContext &ctx) {
 // whose word +0x1C is not -1: 0x0805AC80(*(a0 + 4), word, 0x0805954C(entry)), then for i = 0, 1: 0x0805956C(entry, i) and, when it answers non-zero,
 // 0x0805AD58(*(a0 + 4), word, i, answer).
 
-// 0x08995794 (a0 = object): builds a string temporary (0x08381EB8 with 0x08CA4294) and passes it to the virtual +0x108; releases the temporary (the
-// reference-counted header at pointer - 0xC), stores the result of 0x08190488 at +0x38 after freeing the old one (0x08257A08 / 0x08257930), and
-// registers two callbacks through 0x083838E8 (0x08CA42A4 -> 0x089955D4 and 0x08CA423C -> 0x089954A0, each as getter and setter).
-void func_08995794(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 temp = frame.at(0x4u);
-    ctx.gpr[18] = self;
-    const u32 method = word(rt, word(rt, self) + 0x108u);
-    ctx.gpr[17] = method;
-    call(rt, ctx, 0x08B85EB8u, {temp, 0x08CA4294u, frame.at(0x1u)});
-    vcall(rt, ctx, method, {self, temp});
-    const u32 text = word(rt, frame.at(0x4u));
-    const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x0u)});
-    }
-    const u32 fresh = call(rt, ctx, 0x08994488u);
-    ctx.gpr[16] = fresh;
-    if (fresh != 0u) call(rt, ctx, 0x08A5BA08u, {fresh});
-    const u32 old = word(rt, self + 0x38u);
-    ctx.gpr[2] = old;
-    if (old != 0u) call(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x38u, fresh);
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA42A4u, 0x089955D4u, 0x089955D4u});
-    call(rt, ctx, 0x08B878E8u, {self, 0x08CA423Cu, 0x089954A0u, 0x089954A0u});
-}
-
 // 0x08A32F9C (a0 = object): pops the top of the stack kept at +0x408 (end pointer at +0x40C): when 0x0822E33C(a0) answers non-zero, the element
 // before the end (0x0823CC24 -> sp+8; its object +0x44 receives a string built by 0x08381EB8 from the answer, 0x083815E0) is released; the object's bytes
 // +0 and +8 and word +4 are cleared and the end pointer moves back one word (the removed word is destroyed with 0x08A5B9EC).
@@ -631,7 +601,6 @@ NEW58(0x08C2A444u, func_08C2A444, Word);
 NEW58(0x0890F90Cu, func_0890F90C, Word);
 NEW58(0x089E68F8u, func_089E68F8, Word);
 NEW58(0x08C219C4u, func_08C219C4, Word);
-NEW58(0x08995794u, func_08995794, Word);
 NEW58(0x08A32F9Cu, func_08A32F9C, Word);
 NEW58(0x08BDD458u, func_08BDD458, Word);
 NEW58(0x08ACF390u, func_08ACF390, Word);

@@ -224,27 +224,6 @@ void func_08A8B108(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B4E734(value, number) receives; f12 becomes pi / 2 and, when the byte at this + 0x2107 is set, 0x08B4F47C(value)
 // finishes. Otherwise v0 = that byte.
 
-// 0x08986058 (a0 = object): stores vtable 0x08CCE1A8, releases the string at +0x30 unless it is the shared empty
-// representation 0x08D74FD0 (0x08B60804(data - 4, -1); at zero or below also 0x08B8542C(data - 0xC, sp)), then
-// 0x089ECC78(object) and 0x08B64654(object).
-void func_08986058(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    const u32 data = word(rt, self + 0x30u);
-    const u32 count = data - 0xCu;
-    ctx.gpr[17] = count;
-    put(rt, self, 0x08CCE1A8u);
-    ctx.gpr[3] = 0x08CCE1A8u;  // the asm keeps the vtable in v1 (the store's source)
-    if (count != 0x08D74FD0u) {
-        const s32 remaining = static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-        if (remaining <= 0) call_set(rt, ctx, 0x08B8542Cu, {count, frame.at(0u)});
-    }
-    call_set(rt, ctx, 0x089ECC78u, {self});
-    call_set(rt, ctx, 0x08B64654u, {self});
-}
-
 // 0x08A4D308 (a0 = object): the member at +0x98, when set, runs 0x08B61FC0; the member at +0x78 is released
 // (0x08A5058C, and 0x08C1CC2C(member + 0x14, member[0x1C]) then 0x08B64654(member)), cleared, and 0x08B2EE2C(
 // 0x08CF68F0) runs before 0x08A50AB0(object) finishes.
@@ -271,4 +250,3 @@ void func_08986058(Runtime &rt, AllegrexContext &ctx) {
 NEW933(0x08A56F08u, func_08A56F08, Word);
 NEW933(0x08A78F54u, func_08A78F54, Word);
 NEW933(0x08A8B108u, func_08A8B108, Word);
-NEW933(0x08986058u, func_08986058, Word);

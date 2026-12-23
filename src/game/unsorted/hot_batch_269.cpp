@@ -141,47 +141,6 @@ void func_088BCA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put_float(rt, self + 0x30u, ctx.fpr[0]);
     }
 }
-// 0x089ACBB4 (a0 = the object, a1 = the source record): when the source's pending pointer at +0xC0 is set, 0x089DFAAC fills two stack words
-// and, if the byte at +0xFC is set, a text chosen by the words at +0xF0 and +0xF4 is written into the object with 0x08B85EB8 at the frame word
-// it names; otherwise (no pending pointer, or the byte clear) the plain text 0x08C8C74C is written. v0 = the object.
-void func_089ACBB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[17] = object;
-    ctx.gpr[16] = source;
-    const u32 pending = word(rt, source + 0xC0u);
-    bool plain = true;
-    if (pending != 0u && load8(source + 0xFCu) != 0u) {
-        plain = false;
-        ctx.gpr[4] = pending;
-        ctx.gpr[5] = frame.at(8u);
-        ctx.gpr[6] = frame.at(0xCu);
-        call_here(rt, ctx, 0x089DFAACu);
-        const bool first_set = word(rt, source + 0xF0u) != 0u;
-        const bool second_set = word(rt, source + 0xF4u) != 0u;
-        u32 text = 0u, off = 0u;
-        if (!first_set) {
-            if (second_set) { text = 0x08CA5114u; off = 3u; }
-            else { text = 0x08CA510Cu; off = 4u; }
-        } else {
-            if (second_set) { text = 0x08CA5128u; off = 1u; }
-            else { text = 0x08CA511Cu; off = 2u; }
-        }
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = text;
-        ctx.gpr[6] = frame.at(off);
-        call_here(rt, ctx, 0x08B85EB8u);
-    }
-    if (plain) {
-        ctx.gpr[5] = 0x08C8C74Cu;
-        ctx.gpr[4] = object;
-        ctx.gpr[6] = frame.at(0u);
-        call_here(rt, ctx, 0x08B85EB8u);
-    }
-    ctx.gpr[2] = object;
-}
 void func_08AA5E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 writer = ctx.gpr[4];
     const u32 value = ctx.gpr[5];
@@ -290,7 +249,6 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT269(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_269::name, gt::ReturnKind::kind)
 HOT269(0x088BCA94u, func_088BCA94, Word);
-HOT269(0x089ACBB4u, func_089ACBB4, Word);
 HOT269(0x08AA5E90u, func_08AA5E90, Word);
 HOT269(0x08B50D70u, func_08B50D70, Word);
 HOT269(0x08B4E72Cu, func_08B4E72C, Word);

@@ -426,66 +426,6 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // +0x20 (30.0 and 1.0 when clear, else 1.5) settle the scale; 0x08AB8970(a1, a0's byte +0x28, scale) runs and
 // 0x08AB8768(a1, that scale) finishes (a tail call).
 
-// 0x089B8F38 (a0 = this, a1 = a list node, a2 = a holder): 0x08A5BA28(node, node) runs and the node's word +0x48, when
-// set, goes through 0x089B8BAC(node + 0x48, node); this's word +4 gets its virtual +0x18C(node, holder) while
-// 0x08B344EC(0x08CF4C2C) holds a lock, the node is spliced between holder's neighbours (word +0x50 and +0x54: the two ends
-// are rewired, this's words +0xC and +0x10 take the node when they are missing, and the node's +0x50/+0x54 take the
-// holder's, which are cleared) with 0x089BA6CC(node, this) and 0x089BA6CC(holder, 0) on either side;
-// 0x08B34584(0x08CF4C2C) releases the lock, 0x08A7DE18(this's word +4, 0x08A7BCC0(holder)) registers, 0x08A5B970(holder)
-// and 0x08A7BDB0(node) run, a local description (0x08B85EB8(&local, 0x08A7BDB0(node), &marker)) is handed to
-// word(0x08A7BDB0(node) + 0x108), the local's block is released and this's word +4 gets virtual +0x188(node).
-void func_089B8F38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 node = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[20] = self;    // s4
-    ctx.gpr[19] = node;    // s3
-    ctx.gpr[18] = holder;  // s2
-    call(rt, ctx, 0x08A5BA28u, {node, node});
-    if (word(rt, node + 0x48u) != 0u) call(rt, ctx, 0x089B8BACu, {word(rt, node + 0x48u), node});
-    const u32 manager = word(rt, self + 4u);
-    call_indirect(rt, ctx, word(rt, word(rt, manager) + 0x18Cu), {manager, holder});
-    call(rt, ctx, 0x08B344ECu, {0x08CF4C2Cu});
-    const u32 next = word(rt, holder + 0x50u);
-    const u32 previous = word(rt, holder + 0x54u);  // the asm tests this before the stores below
-    if (next != 0u) {
-        put(rt, next + 0x54u, node);
-    } else {
-        put(rt, self + 0xCu, node);
-    }
-    if (previous != 0u) {
-        put(rt, previous + 0x50u, node);
-    } else {
-        put(rt, self + 0x10u, node);
-    }
-    // The asm reloads both holder words after those stores, then stores them into node before the call.
-    const u32 holder_previous = word(rt, holder + 0x54u);
-    const u32 holder_next = word(rt, holder + 0x50u);
-    put(rt, node + 0x54u, holder_previous);
-    put(rt, node + 0x50u, holder_next);
-    call(rt, ctx, 0x089BA6CCu, {node, self});
-    put(rt, holder + 0x50u, 0u);
-    put(rt, holder + 0x54u, 0u);
-    call(rt, ctx, 0x089BA6CCu, {holder, 0u});
-    call(rt, ctx, 0x08B34584u, {0x08CF4C2Cu});
-    const u32 object = word(rt, self + 4u);
-    const u32 described = call(rt, ctx, 0x08A7BCC0u, {holder});
-    call(rt, ctx, 0x08A7DE18u, {object, described});
-    call(rt, ctx, 0x08A5B970u, {holder});
-    // The asm loads the function from node's vtable before 0x08A7BDB0 runs (its delay slot), not from the answer.
-    const u32 function = word(rt, word(rt, node) + 0x108u);
-    const u32 registry = call(rt, ctx, 0x08A7BDB0u, {node});
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), registry, frame.at(1u)});
-    // `jalr $s0` (9040) does not load v0: the callee starts with v0 = 0x08B85EB8's answer, so this is a plain `call`,
-    // not `call_indirect` (which would put the target in v0).
-    call(rt, ctx, function, {node, frame.at(4u)});
-    release_counted(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-    const u32 other = word(rt, self + 4u);
-    call_indirect(rt, ctx, word(rt, word(rt, other) + 0x188u), {other, node});
-}
-
 // 0x08ABEF54 (a0 = this): the vtable word 0x08CD6390 is stored, 0x08ABF6C0(this + 0x144) and 0x08B28DC4(this + 0x11C) run,
 // and the 16 entries this + 0x110 / +0x114 / +0x118 (0x10 bytes apart, downwards from the highest) whose +0x118 word is set
 // are destroyed: the +0x110 word cleared, the array of 0x20-byte elements at +0x114 (their count in its word -4) each
@@ -710,4 +650,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p32::name, gt::ReturnKind::kind)
-NEW22(0x089B8F38u, func_089B8F38, Word);

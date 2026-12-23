@@ -143,30 +143,6 @@ void func_08A430A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
 }
 
-// func_089A5614(this, a1, a2, a3, t0): v0 = 1 unless the flags this[0x138] & 5 are exactly 1, a2 (as a byte) is zero, a3 and t0 (bytes) are non-zero and func_089A4250(this) answers 0; then a holder
-// on the frame is filled by func_089E4C2C(&holder, this) (none: func_08A5BB7C(D_08CA4F08), the library's assertion), its virtual slot 6 runs with a1 and, when it answers non-zero, func_089A54A0(this, a1, &holder);
-// the holder is destroyed with func_08A5B9EC and v0 is that call's answer. A non-zero answer of func_089A4250 is returned as is.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the three early exits after the flags test (a2 non-zero, a3 zero, t0 zero: the `bnez` / `beql` to the epilogue with v0 = 1), a null holder (func_08A5BB7C(D_08CA4F08)) and a virtual slot 6 that answers 0 (func_089A54A0 skipped); a flags test that fails (v0 = 1) and a non-zero answer of func_089A4250 are taken.
-void func_089A5614(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], target = ctx.gpr[5];
-    const std::uint32_t a2 = ctx.gpr[6] & 0xFFu, a3 = ctx.gpr[7] & 0xFFu, t0 = ctx.gpr[8] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[6] = a2;
-    ctx.gpr[7] = a3;
-    ctx.gpr[8] = t0;
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = word(rt, self + 0x138u) & 5u;
-    if (ctx.gpr[3] != 1u) return;
-    if (a2 != 0u || a3 == 0u || t0 == 0u) return;
-    if (call_keep(rt, ctx, 0x089A4250u, {self}) != 0u) return;
-    const std::uint32_t holder = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x089E4C2Cu, {holder, self});
-    const std::uint32_t object = word(rt, holder);
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA4F08u});
-    if (call_keep(rt, ctx, word(rt, word(rt, object) + 0x18u), {object, target}) != 0u) (void)call_keep(rt, ctx, 0x089A54A0u, {self, target, holder});
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
 // func_08C21C84(this, object): func_08A76AA0(&a); the owner of the object's table [[object + 0x34] + 0x30] must exist (none: func_08A5BB7C(D_08CB02A4)); when its word +0x34 is 7 or more and
 // func_08A6158C(object) answers something other than &a, func_08A5BAD8(&a, *answer) copies it. func_08A61624(object) answers s0; func_08A76ABC(&b, &a), func_08C203C8(s0, this + 8, &b) and the
 // destructors func_08A5B9EC(&b) / func_08A5B9EC(&a) follow.
@@ -1257,7 +1233,6 @@ void func_08C1CFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT82(0x08C20838u, func_08C20838, Word);
 HOT82(0x0895BFC4u, func_0895BFC4, Word);
 HOT82(0x08A430A8u, func_08A430A8, Word);
-HOT82(0x089A5614u, func_089A5614, Word);
 // Not registered (every compared case stopped at the sceIoRead import (not comparable)): HOT82(0x08B33E50u, func_08B33E50, Word);
 HOT82(0x08C21C84u, func_08C21C84, Word);
 HOT82(0x08B661E8u, func_08B661E8, Float);

@@ -72,27 +72,6 @@ void forward_to_object(Runtime &rt, AllegrexContext &ctx, u32 slot_offset) {
 // Looks up the entry keyed by a1 in self's table at +0x54 (count at +0x2A, four-byte entries). The key is stored at
 // the frame's first word for the callee (a2 = its address) and the entry's half-word +4 is compared against it.
 
-// Sets the object at self (vtable, +0x20 = a2), calls func_08A5BA08 when a2 is set, then func_08A76ABC on +0x24 and
-// tail-calls func_08A983E8 on +0x28 with t0. func_089B9EA4 first gets a0..a3 as they came in.
-void func_0899C884(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x089B9EA4u, {self, a1, a2, a3});
-        put(rt, self, 0x08CBCAB0u);
-        put(rt, self + 0x20u, a2);
-        if (a2 != 0u) {
-            call(rt, ctx, 0x08A5BA08u, {a2});
-        }
-        call(rt, ctx, 0x08A76ABCu, {self + 0x24u, a3});
-    }
-    tail_call(ctx, 0x08A983E8u, {self + 0x28u, t0});
-}
-
 // Calls func_08B4E648 and func_08B4E734 on two stack buffers (sp+0x40 and sp), then func_08AF5A4C with five arguments.
 
 // Setup of the object at self: vtable, a sub-object from func_08B62344(1) at +0x14, and a one-time registration of a
@@ -114,4 +93,3 @@ void func_0899C884(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3442_p4::name, gt::ReturnKind::kind)
-NEWM(0x0899C884u, func_0899C884, Word);
