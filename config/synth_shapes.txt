@@ -476,7 +476,7 @@
 0x0899FAB0 reg:a0=struct:368 field:+0x158=ptr field:+0x160=int:0..0
 # 0x08B4235C: a0 is the object (byte +0xAD, lock at +0x12C, records at +0xB0 .. +0x990); a1, the setup block, is read
 # at +0, +2, +8, +0x10, +0x11 and +0x14.
-# read from the asm: the object, its job (+0xB0) and their tables. Showed +0xC8 holding a call's answer instead of the block's address.
+# read from the asm: the object with its table, and the setup block. Showed +0xC8 holding a call's answer instead of the block's address.
 0x08B4235C reg:a0=obj:o reg:a1=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x08C5F1C8: a2 is the holder whose container at +0x6C is indexed by the type 0x08D77478 and by 0x08B64C80; a1 (the
 # pair) is only read as a word and a byte, t0 / t1 / t2 are values.
