@@ -185,23 +185,6 @@ void func_08B4F8C4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08B20168: 0x08B200F0 answers the singleton record; v1 = its first word (the vtable) and the tail call is the
-// vtable's slot 8 with a0 = the record. v0 stays the record, as the original leaves it before `jr $t9`.
-void func_08B20168(Runtime &rt, AllegrexContext &ctx) {
-    GuestResult got;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        got = call_set(rt, ctx, 0x08B200F0u, {});
-    }
-    const u32 record = got.v0;
-    const u32 table = word(rt, record);
-    const u32 target = word(rt, table + 8u);
-    ctx.gpr[3] = table;
-    ctx.gpr[5] = got.a1;  // a1 as 0x08B200F0 left it reaches the virtual
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {record});
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08B4D480 (a0 = destination matrix, a1 = source matrix): 0x08B4D434 copies the source's nine floats into the frame
 // in row-major order, then the frame is copied to a0 in the same order.
@@ -292,6 +275,5 @@ NEW1128(0x08A5CFFCu, func_08A5CFFC, Word);
 NEW1128(0x08B4FFDCu, func_08B4FFDC, Word);
 NEW1128(0x08B4CE38u, func_08B4CE38, Word);
 NEW1128(0x08B4F8C4u, func_08B4F8C4, Word);
-NEW1128(0x08B20168u, func_08B20168, Word);
 NEW1128(0x08B4D480u, func_08B4D480, Word);
 NEW1128(0x08B50174u, func_08B50174, Word);

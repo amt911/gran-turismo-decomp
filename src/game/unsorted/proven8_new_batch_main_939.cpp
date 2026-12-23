@@ -218,25 +218,6 @@ void string_of_chain(Runtime &rt, AllegrexContext &ctx, u32 producer, u32 messag
 // jump to func_08B2E064. Otherwise the byte is set, func_08B17924 runs, and the lists at 0x08D77350 (next at +0, value at
 // +4 through func_08B10E58) and at 0x08D47460 (next at +8, value at +0 through func_08B10598) are walked. v0 = 0.
 
-// 0x08B14E34 (a0 = the target record, a2, a3, t0, t1 & 0xFF = the fields; a1 is not read): func_08B18534 builds a
-// 0x3C-byte record in the frame out of (a2, a3, t0, t1 & 0xFF) and it is copied to a0. v0 = a0.
-void func_08B14E34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 third = ctx.gpr[8];
-    const u32 flag = ctx.gpr[9] & 0xFFu;
-    SavedRegisters saved(ctx, {16});
-    GuestFrame frame(ctx, 0x50u);
-    call_set(rt, ctx, 0x08B18534u, {frame.at(0u), first, second, third, flag});
-    for (u32 i = 0u; i != 0x30u; i += 4u) put(rt, target + i, word(rt, frame.at(i)));
-    const u32 tail = target + 0x30u;
-    put(rt, tail + 8u, word(rt, frame.at(0x30u) + 8u));
-    put(rt, tail, word(rt, frame.at(0x30u)));
-    put(rt, tail + 4u, word(rt, frame.at(0x30u) + 4u));
-    ctx.gpr[2] = target;
-}
-
 // 0x08B87CAC (a0 = the object, a destructor): the vtable 0x08CB88A8 is stored at *this, the block at +0x44 (its -0xC
 // not being 0x08D74FD0) released through func_08B60804(block - 4, -1) and, unless that answered positive,
 // func_08B8542C(block - 0xC, sp); then func_08B87B60(this + 0x2C, word +0x34), func_08B87AB0(this + 0x14, word +0x1C) and
@@ -269,4 +250,3 @@ void func_08B14E34(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW939(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_939_p8::name, gt::ReturnKind::kind)
-NEW939(0x08B14E34u, func_08B14E34, Word);

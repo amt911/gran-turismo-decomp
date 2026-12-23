@@ -456,31 +456,6 @@ void func_08C3C6D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = 0x08B10590u;
 }
 
-// func_08B18A58(out, source): copies the pair source[0], source[4] and the byte source[8] to out; when the byte is set the object source[0] gets its virtual slot 6 (offset 0x18) called as the tail call
-// with (object, source[4]); v0 = out otherwise.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the byte source[8] set (the virtual slot 6 tail call): every compared source had it clear and left with v0 = out.
-void func_08B18A58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], source = ctx.gpr[5];
-    const std::uint32_t object = word(rt, source);
-    const std::uint32_t flag = rt.memory().load8(source + 8u);
-    const std::uint32_t second = word(rt, source + 4u);
-    rt.memory().store8(out + 8u, static_cast<std::uint8_t>(flag));
-    put(rt, out, object);
-    put(rt, out + 4u, second);
-    ctx.gpr[7] = object;
-    ctx.gpr[6] = flag;
-    ctx.gpr[3] = second;
-    ctx.gpr[2] = out;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = second;
-    if (flag == 0u) return;
-    const std::uint32_t vtable = word(rt, object);
-    const std::uint32_t function = word(rt, vtable + 0x18u);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {object, second});
-}
-
 // func_088A8B14(this, a1, a2, f12): this[0] = D_08CC2C68; the two pointers swap roles when the first is 0 (a3 = a1 or a2, a2 = a2 or a1 when a2 is 0); this[0x18] = a2 + 0xAC (0 for a null a2),
 // this[4] = a3, this[0xC] = 1.0f - f12, this[0x10] = f12, this[0x14] = D_08CC4110, this[8] = a2. v0 = D_08CC4110, v1 = this[0x18].
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a1 == 0 (a3 takes a2), a2 == 0 (a2 takes a1) and a null final a2 (this[0x18] = 0).
@@ -709,7 +684,6 @@ HOT83(0x08B7C9E4u, func_08B7C9E4, Word);
 HOT83(0x08C30E0Cu, func_08C30E0C, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
 HOT83(0x08C3C6D4u, func_08C3C6D4, Word);
-HOT83(0x08B18A58u, func_08B18A58, Word);
 HOT83(0x088A8B14u, func_088A8B14, Word);
 HOT83(0x088A8AC4u, func_088A8AC4, Word);
 HOT83(0x08C1ED14u, func_08C1ED14, Word);

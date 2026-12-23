@@ -762,29 +762,6 @@ void func_08B11E3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B36018u, {word(rt, self + 0x26Cu), 0u, word(rt, self + 0x264u)});
 }
-// 0x08B1222C: for i < count (a2): dst[i] = table[src[i]] (bytes), table = 0x08C92BC0; t0 = dst, t1 = table.
-void func_08B1222C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    ctx.gpr[8] = destination;
-    if (count == 0u) return;
-    const u32 table = 0x08C92BC0u;
-    ctx.gpr[9] = table;
-    u32 i = 0u;
-    u32 index = 0u;
-    u32 value = 0u;
-    do {
-        index = byte_at(rt, source + i);
-        value = byte_at(rt, table + index);
-        set_byte(rt, destination + i, value);
-        ++i;
-    } while (i != count);
-    ctx.gpr[2] = value;
-    ctx.gpr[3] = table + index;
-    ctx.gpr[4] = destination + count - 1u;
-    ctx.gpr[7] = count;
-}
 void func_08B19390(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 third = ctx.gpr[6];
@@ -1333,7 +1310,6 @@ HOT180(0x08B08AE0u, func_08B08AE0, Word);
 // HOT180(0x08B10474u, func_08B10474, Word);  // no comparable synthetic case yet
 HOT180(0x08B10A40u, func_08B10A40, Word);
 HOT180(0x08B11E3Cu, func_08B11E3C, Word);
-HOT180(0x08B1222Cu, func_08B1222C, Word);
 HOT180(0x08B19390u, func_08B19390, Word);
 // HOT180(0x08B19FB0u, func_08B19FB0, Word);  // no comparable synthetic case yet
 HOT180(0x08B1C7A8u, func_08B1C7A8, Word);

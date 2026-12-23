@@ -1348,44 +1348,6 @@ void func_08AE942C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = answer;
 }
-// 0x08B0F840 (a2 = a 2-word value, a3 = a pair of ranges, t0 = a byte): 0x08B0EA48 returns an object (v0); when it is set, the object's
-// vtable slot +8 builds the new item (a0 = word +0x54 of the object), which takes the byte at +0x14, the value at +0x28 / +0x2C and
-// clears +0x30. The record's +0x7C clears, and each non-empty range of the pair is copied into +0x6C/+0x70 and +0x74/+0x78.
-// v0 is the record (0 when 0x08B0EA48 finds none).
-void func_08B0F840(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[8] & 0xFFu;
-    const u32 value = ctx.gpr[6];
-    const u32 ranges = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}});
-    call_here(rt, ctx, 0x08B0EA48u);
-    const u32 record = ctx.gpr[2];
-    if (record != 0u) {
-        ctx.gpr[4] = word(rt, record + 0x54u);
-        const u32 vtable = word(rt, ctx.gpr[4]);
-        ctx.gpr[3] = vtable;
-        const u32 builder = word(rt, vtable + 8u);
-        ctx.gpr[2] = builder;
-        call_here(rt, ctx, builder);
-        const u32 item = ctx.gpr[2];
-        store8(item + 0x30u, 0u);
-        const u32 value_low = word(rt, value);
-        const u32 value_high = word(rt, value + 4u);
-        store8(item + 0x14u, mode);
-        put(rt, item + 0x28u, value_low);
-        put(rt, item + 0x2Cu, value_high);
-        put(rt, record + 0x7Cu, 0u);
-        if (word(rt, ranges) != 0u) {
-            put(rt, record + 0x6Cu, word(rt, ranges));
-            put(rt, record + 0x70u, word(rt, ranges + 4u));
-        }
-        if (word(rt, ranges + 8u) != 0u) {
-            put(rt, record + 0x74u, word(rt, ranges + 8u));
-            put(rt, record + 0x78u, word(rt, ranges + 0xCu));
-        }
-    }
-    ctx.gpr[2] = record;
-}
 // 0x08B272D4 (a0 = an object, a1 = a byte value): takes the next free slot (the 15-bit counter at +0x1C, plus one) for the value. Its
 // index entry (a half pair at table + 4 * slot, table = word +0x18) and the value-to-slot half (at values + 2 * value, values = word +0x14)
 // are rewired: a counted free list (+0x1E) is used first; else an old slot that the value's table points to is cleared. The slot's byte
@@ -1634,7 +1596,6 @@ HOT209(0x08AD6950u, func_08AD6950, Word);
 HOT209(0x08AD6A08u, func_08AD6A08, Word);
 HOT209(0x08AE21E8u, func_08AE21E8, Word);
 HOT209(0x08AE942Cu, func_08AE942C, Word);
-HOT209(0x08B0F840u, func_08B0F840, Word);
 HOT209(0x08B272D4u, func_08B272D4, Word);
 HOT209(0x08B2BDB8u, func_08B2BDB8, Word);
 // HOT209(0x08B471FCu, func_08B471FC, Word);  // no comparable synthetic case yet

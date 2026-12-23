@@ -1100,27 +1100,6 @@ void func_08B2F70C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B319FC (no arguments; v0 = a state code): asks 0x08C7AEF0 for a state in a 0x20-byte frame; a negative answer maps to 3 when it is
 // 0x80410B08 and 0 otherwise, and a non-negative one maps the frame's word to 1, 2, 0 or 4 when it is 1, 2, 0 or anything else.
 void func_08B319FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08C7AEF0u); G[3] = G[2]; if (static_cast<std::int32_t>(G[2]) < 0) { G[2] = 0x80410B08u; G[4] = G[3] == G[2] ? 3u : 0u; } else { G[3] = word(rt, frame.at(0u)); G[2] = 1u; G[4] = 1u; if (G[3] != G[2]) { G[2] = 2u; G[4] = 2u; if (G[3] != G[2]) G[4] = G[3] != 0u ? 4u : 0u; } } G[2] = G[4]; } }
-// 0x08B328E8 (a0 = an object): installs the vtable at 0x08CDA730, clears the words at +4 and +8, takes 0x2C00 bytes from 0x08B318E4 and stores
-// the pointer at +0x18, and clears the nine bytes at +0xC through +0x14 (v1 = the object + 0xC).
-void func_08B328E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 object = ctx.gpr[4];
-        G[16] = object;
-        ctx.gpr[2] = 0x08CDA730u;            // the vtable
-        put(rt, object, ctx.gpr[2]);
-        ctx.gpr[4] = 0x2C00u;
-        put(rt, object + 4u, 0u);
-        put(rt, object + 8u, 0u);
-        call_here(rt, ctx, 0x08B318E4u);
-        ctx.gpr[3] = object + 0xCu;
-        store8(object + 0xCu, 0u);
-        put(rt, object + 0x18u, ctx.gpr[2]);
-        for (u32 offset = 1u; offset <= 8u; ++offset) store8(object + 0xCu + offset, 0u);
-    }
-    G[16] = s0;
-}
 // 0x08B3A710 (a0 = an object, a1 = a word): builds a 0x80-byte block, asking 0x08B3DFD0 for 1 entry of 0x40 bytes at sp + 0x30 into it, adds
 // the object and a1 through 0x08B36358, releases the block with 0x08B3E06C and 0x08B3E028, and returns 0x08B36358's answer.
 void func_08B3A710(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1522,7 +1501,6 @@ HOT191(0x08B171D8u, func_08B171D8, Word);
 HOT191(0x08B2C780u, func_08B2C780, Word);
 HOT191(0x08B2F70Cu, func_08B2F70C, Word);
 // HOT191(0x08B319FCu, func_08B319FC, Word);  // no comparable synthetic case yet
-HOT191(0x08B328E8u, func_08B328E8, Word);
 HOT191(0x08B3A710u, func_08B3A710, Word);
 HOT191(0x08B3F360u, func_08B3F360, Word);
 HOT191(0x08B426A8u, func_08B426A8, Word);

@@ -1007,34 +1007,6 @@ void func_08B27E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store8(G[5] + 1u, row);
     store8(G[5], G[2]);
 }
-// Destructor: sets the vtables at +0 and +0xC, destroys the members at +0x1C and +0x14, then drops the
-// reference count of the object at +0x10 (releasing it through its virtual at +4 when it reaches 0).
-void func_08B38D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        put(rt, self, 0x08CDA928u);
-        G[4] = self + 0x1Cu;
-        call_here(rt, ctx, 0x08C50CCCu);
-        G[4] = self + 0x14u;
-        call_here(rt, ctx, 0x08C50CCCu);
-        const u32 counted = word(rt, self + 0x10u);
-        put(rt, self + 0xCu, 0x08CDA8F8u);
-        if (counted != 0u) {
-            const u32 references = word(rt, counted + 4u) - 1u;
-            put(rt, counted + 4u, references);
-            if (references == 0u) {
-                const u32 release = word(rt, word(rt, counted) + 4u);
-                G[4] = counted;
-                call_here(rt, ctx, release);
-            }
-        }
-        G[2] = 0x08CD9428u;
-        put(rt, self, G[2]);
-    }
-    G[16] = s0;
-}
 // Sets a slot: the virtual at self+0x14 of self's vtable, then 0x08B2CB18(self+0x28, 0xC, 0x10) gives a
 // buffer (0x08C52354(buffer, a1) when not null) that goes to 0x08B1FBEC(self+0x2C); then the virtual at
 // +0x18 of the vtable.
@@ -1377,7 +1349,6 @@ HOT197(0x08AD3CFCu, func_08AD3CFC, Word);
 HOT197(0x08AE6920u, func_08AE6920, Word);
 // HOT197(0x08B26D94u, func_08B26D94, Word);  // no comparable synthetic case yet
 HOT197(0x08B27E00u, func_08B27E00, Word);
-HOT197(0x08B38D70u, func_08B38D70, Word);
 // HOT197(0x08B46904u, func_08B46904, Word);  // no comparable synthetic case yet
 HOT197(0x08B78430u, func_08B78430, Word);
 HOT197(0x08B7AD4Cu, func_08B7AD4C, Word);

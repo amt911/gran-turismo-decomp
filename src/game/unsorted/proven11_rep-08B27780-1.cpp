@@ -372,41 +372,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // 0x08A7531C (a0 = output string, a1 = the object): builds the string at sp+4 through 0x08AAB5DC/0x08AABA8C with three literals,
 // the text of 0x08A5D454 and the word at +4 of the object at +0x14, then 0x08B88F44 writes it to the output. v0 = the output.
 
-// 0x08B27780 (a0 = self): clamps three settings of the objects at +0x40, +0x48 and +0x50 (0x08B26EB8 with their ranges), stores
-// the clamped halves at +0x44, +0x4C and +0x54 (the last from the byte table at 0x08CE0C76 indexed by its +0x50 object), and
-// runs 0x08B276BC/0x08B276B4. v0 = 1 when the last setting was below 4.
-void func_08B27780(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    u32 value = call(rt, ctx, 0x08B26EB8u, {word(rt, self + 0x40u), 0x11Eu, 0xFu}) + 1u;
-    // asm: value < 0x101 (signed) stores 0x101 and leaves a2 = 0x101; otherwise stores value and leaves a2 = value.
-    const u32 clamped = static_cast<s32>(value) < 0x101 ? 0x101u : value;
-    put16(rt, self + 0x44u, clamped);
-    call(rt, ctx, 0x08B276BCu, {self, word(rt, self + 0x40u), clamped});
-    value = call(rt, ctx, 0x08B26EB8u, {word(rt, self + 0x48u), 0x1Eu, 0xFu}) + 1u;
-    // asm: value > 0 (signed) stores value and leaves a2 = value; otherwise stores 1 and leaves a2 = 1.
-    const u32 stored = static_cast<s32>(value) > 0 ? value : 1u;
-    put16(rt, self + 0x4Cu, stored);
-    call(rt, ctx, 0x08B276BCu, {self, word(rt, self + 0x48u), stored});
-    call(rt, ctx, 0x08B276B4u, {self});
-    call(rt, ctx, 0x08B26EB8u, {word(rt, self + 0x50u), 0x13u, 7u});
-    const u32 base = word(rt, self + 0x50u);
-    u32 table = 0x08CE0C76u;
-    u32 index = 0x12u;
-    for (;;) {
-        const u32 at = (static_cast<u32>(rt.memory().load8(table)) << 4) + base;
-        if (word(rt, at) != 0u) break;
-        table -= 1u;
-        index -= 1u;
-        if (index == 0xFFFFFFFFu) break;
-    }
-    const u32 found = index + 1u;
-    const bool below_four = static_cast<s32>(found) < 4;
-    put16(rt, self + 0x54u, below_four ? 4u : (found & 0xFFFFu));
-    ctx.gpr[2] = below_four ? 1u : 0u;
-}
 // 0x08B2C62C (a0 = tree, a1 = node, a2 = hint, a3 = an alignment mask): inserts the node below its masked parent (or
 // rebalances through 0x08B2C42C/0x08B2C504 when the gap is not below the tree's +0x54 limit), links it and rebalances again
 // when the inserted node's +4 is not below the limit. v0 = the inserted node.
@@ -499,4 +464,3 @@ void release_counted_and_dispatch(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19_p11::name, gt::ReturnKind::kind)
-NEW19(0x08B27780u, func_08B27780, Word);

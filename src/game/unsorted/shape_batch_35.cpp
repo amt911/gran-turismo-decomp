@@ -459,18 +459,6 @@ void func_08B0B84C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[4] = object;
     gt::tail_call(ctx, 0x08B0B7DCu, {object, flag});
 }
-// Virtual call on the member object, if any.
-void func_08B22D68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x4u);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0xCu);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object});
-}
 // Resets the state fields; the field at +0x14 becomes 1.
 void func_08B24A3C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -710,7 +698,6 @@ SHAPE35(0x08AF9298u, func_08AF9298, DoubleWord);
 SHAPE35(0x08B093A4u, func_08B093A4, DoubleWord);
 SHAPE35(0x08B0B7B8u, func_08B0B7B8, Word);
 SHAPE35(0x08B0B84Cu, func_08B0B84C, Word);
-SHAPE35(0x08B22D68u, func_08B22D68, Word);
 SHAPE35(0x08B24A3Cu, func_08B24A3C, DoubleWord);
 SHAPE35(0x08B4AC78u, func_08B4AC78, Void);
 SHAPE35(0x08B59AECu, func_08B59AEC, Word);

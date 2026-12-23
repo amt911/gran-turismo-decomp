@@ -200,67 +200,6 @@ void func_08AF0E9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = low + sra((high - low) * fraction, 3);
 }
-// Runs 0x08B0CE58 and 0x08B15C84 on the temporary at sp+0, then 0x08B0EA48 with the record at a1. A record it answers gets
-// the words of a2 (+0 and +4) into the temporary, 0x08B0DE3C, its +0x7C word cleared, and its +0xA8 block copied into the object
-// (0x3C bytes), then 0x08B0EA58 on the record. 0x08B159F4 runs on the temporary last and the object is answered.
-void func_08B15CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 pair = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x150u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x14Cu}, {18u, 0x148u}, {17u, 0x144u}, {16u, 0x140u}});
-    call_here(rt, ctx, 0x08B0CE58u);
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08B15C84u);
-    ctx.gpr[5] = source;
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08B0EA48u);
-    const u32 record = ctx.gpr[2];
-    if (record != 0u) {
-        const u32 pair_high = word(rt, pair + 4u);
-        const u32 pair_low = word(rt, pair);
-        ctx.gpr[4] = record;
-        ctx.gpr[2] = 1u;
-        put(rt, frame.at(0x124u), pair_high);
-        put(rt, frame.at(0x120u), pair_low);
-        store8(frame.at(0x10Cu), 1u);
-        store8(frame.at(0x128u), 0u);
-        put(rt, record + 0x7Cu, 0u);
-        call_here(rt, ctx, 0x08B0DE3Cu);
-        u32 from = record + 0xA8u;
-        u32 to = object;
-        const u32 end = record + 0xD8u;
-        do {
-            const u32 w0 = word(rt, from);
-            const u32 w1 = word(rt, from + 4u);
-            const u32 w2 = word(rt, from + 8u);
-            const u32 w3 = word(rt, from + 0xCu);
-            put(rt, to, w0);
-            from += 0x10u;
-            to += 0x10u;
-            put(rt, to - 0xCu, w1);
-            put(rt, to - 8u, w2);
-            put(rt, to - 4u, w3);
-        } while (from != end);
-        const u32 tail_end = word(rt, from + 8u);
-        const u32 tail_first = word(rt, from);
-        const u32 tail_second = word(rt, from + 4u);
-        put(rt, to + 8u, tail_end);
-        put(rt, to, tail_first);
-        put(rt, to + 4u, tail_second);
-        ctx.gpr[2] = tail_end;
-        ctx.gpr[3] = tail_first;
-        ctx.gpr[4] = record;
-        ctx.gpr[5] = tail_second;
-        ctx.gpr[6] = from;
-        ctx.gpr[7] = to;
-        ctx.gpr[8] = end;
-        call_here(rt, ctx, 0x08B0EA58u);
-    }
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08B159F4u);
-    ctx.gpr[2] = object;
-}
 // Runs 0x08B36018 on the frame with a1 = 0 and a2 = 0x4E8, then 0x08B7394C on the frame's 0x4E8 record (the object +1 is
 // stored at sp+0x4D0). When that fails, or the word at sp+0xE90 is 2, the answer is 0. Otherwise the record's bytes at
 // sp+0x4EC (8 bytes each, flags 1 and 2 take the word after them) are walked into the object at a1 (bytes at +0x4E0, words
@@ -434,7 +373,6 @@ HOT237(0x0882A954u, func_0882A954, Word);
 // HOT237(0x089FB48Cu, func_089FB48C, Word);  // no comparable synthetic case yet
 // HOT237(0x08A083F0u, func_08A083F0, Word);  // no comparable synthetic case yet
 HOT237(0x08AF0E9Cu, func_08AF0E9C, Word);
-HOT237(0x08B15CB8u, func_08B15CB8, Word);
 HOT237(0x08B73CB8u, func_08B73CB8, Word);
 HOT237(0x08BF5450u, func_08BF5450, Word);
 HOT237(0x08C7A14Cu, func_08C7A14C, Word);

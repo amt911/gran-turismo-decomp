@@ -258,42 +258,6 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 self, u32 block_offset
 // stored and the cursor reloaded and advanced by two (a null cursor becomes 2, as the branch-likely pair leaves it) —
 // and the bits 0x2084 are cleared, that being v0. A clear bit changes nothing and answers 0.
 
-// 0x08B10D34 (a0 = the object): the word at +0x5C's first word through 0x08B0DD88 decides; when it answers zero
-// nothing else runs and v0 = 0. Otherwise the object's virtual at +0x6C(self, inner), 0x08B10CC4(self, inner),
-// 0x08B10A40(inner), 0x08B0E31C(inner) and a tail call of inner's virtual at +0x24.
-void func_08B10D34(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 inner = 0u;
-    u32 tail_target = 0u;
-    bool tail = false;
-    {
-        SavedRegisters saved(ctx, {16, 17});
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self;
-        const u32 holder = word(rt, self + 0x5Cu);
-        ctx.gpr[2] = holder;
-        inner = word(rt, holder);
-        ctx.gpr[16] = inner;
-        if (call_set(rt, ctx, 0x08B0DD88u, {inner}) != 0u) {
-            const u32 methods = word(rt, self);
-            const u32 method = word(rt, methods + 0x6Cu);
-            ctx.gpr[2] = methods;
-            ctx.gpr[3] = method;
-            call_indirect(rt, ctx, method, {self, inner}, {});
-            call_set(rt, ctx, 0x08B10CC4u, {self, inner});
-            call_set(rt, ctx, 0x08B10A40u, {inner});
-            call_set(rt, ctx, 0x08B0E31Cu, {inner});
-            const u32 table = word(rt, inner);
-            tail_target = word(rt, table + 0x24u);
-            ctx.gpr[2] = table;
-            ctx.gpr[25] = tail_target;
-            tail = true;
-        }
-    }
-    // The original's `jr $t9` runs whatever the slot holds, zero included.
-    if (tail) tail_call(ctx, tail_target, {inner});
-}
-
 // 0x08B11EA0 (a0 = the object, a2 = the destination, a3 = the limit): the object's virtual at +0x9C(self),
 // 0x08B17A98 and 0x08B35F60 turn into an amount; below the limit 0x08B7BB6C(destination, member) runs and s4 = 1, else
 // 0; 0x08B17AA8 releases the first result and v0 = s4.
@@ -316,4 +280,3 @@ void func_08B10D34(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B5AA30 was left out: its failing path jumps back into 0x08B62498 (an assert that does not return) and then
 // into the same block again, so the body has no exit the C can mirror.
 #define MAIN181(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_181_p14::name, gt::ReturnKind::kind)
-MAIN181(0x08B10D34u, func_08B10D34, Word);

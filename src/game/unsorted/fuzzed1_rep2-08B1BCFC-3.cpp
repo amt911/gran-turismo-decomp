@@ -35,33 +35,6 @@ s32 trunc_w_s(float value) {
     return static_cast<s32>(value);
 }
 
-// Four member calls, then the float counter at +0x90 goes up by one.
-void func_08B1BCFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_ra = ctx.gpr[31];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        // sw $s0, 0($sp); sw $ra, 4($sp): the original's save slots are in guest memory before the first call.
-        put(rt, frame.at(0u), saved_s0);
-        put(rt, frame.at(4u), saved_ra);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08B344E0u, {self});
-        call(rt, ctx, 0x08B1B1E4u, {self + 0x98u});
-        call(rt, ctx, 0x08B1BC20u, {self + 0x78u});
-        call(rt, ctx, 0x08B1BB44u, {self + 0x28u});
-        const float counter = float_at(rt, self + 0x90u) + 1.0f;
-        ctx.fpr[0] = counter;
-        ctx.gpr[1] = 0x3F800000u;  // lui $at, 0x3F80: the constant 1.0f goes through $at ...
-        ctx.fpr[1] = 1.0f;         // ... into f1 (mtc1 $at, $f1)
-        put_float(rt, self + 0x90u, counter);
-        // lw $s0, 0($sp); lw $ra, 4($sp): reload the save slots, as the original does before the frame closes.
-        ctx.gpr[16] = word(rt, frame.at(0u));
-        ctx.gpr[31] = word(rt, frame.at(4u));
-    }
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
 // Asks the object held at a1+8 (virtual +0x20, argument a2) for a child and forwards to the child's virtual
 // +0x20 with a3; no child gives 0.0f.
 
@@ -86,4 +59,3 @@ void func_08B1BCFC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3565(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3565_f1::name, gt::ReturnKind::kind)
-NEW3565(0x08B1BCFCu, func_08B1BCFC, Word);

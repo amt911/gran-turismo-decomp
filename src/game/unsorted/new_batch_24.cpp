@@ -441,78 +441,6 @@ void func_08C75FF8(Runtime &rt, AllegrexContext &ctx) {
 // the value did not change, its slot 0x18 and func_08AB8A04(list, index, sp+8) run, else func_08AB8720(list, index). Each
 // step ends with func_08AB897C(list, index, 0, 1.0).
 
-// func_08B27C28(self = a0): a validation pass: func_08B27874(self, word(self + 0x64) + 6) then func_08B278A0 checks --
-// (byte +0x58, 1), (2, 2), (half +0x44 - 0x101, 5), (half +0x4C - 1, 5), (half +0x54 - 4, 4) -- each ending the function
-// with 0 when it answers 0. With half +0x54 positive, every entry of the byte table at 0x08CE0C64 is an index into the
-// 0x10-byte records at word self + 0x50, whose halfword +0xE is checked with 3; then the byte stream [self + 0x34,
-// self + 0x38) is walked: each byte picks a record whose halfword +0xC and signed byte +0xE are checked with 3, and an
-// opcode 0x10, 0x11 or 0x12 also checks the next byte (with 2, 3, 7). func_08B27AE8(self) finishes. v0 = its answer, or 0.
-void func_08B27C28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x08B27874u, {self, word(rt, self + 0x64u) + 6u});
-    if (call_set(rt, ctx, 0x08B278A0u, {self, byte_u(rt, self + 0x58u), 1u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (call_set(rt, ctx, 0x08B278A0u, {self, 2u, 2u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (call_set(rt, ctx, 0x08B278A0u, {self, half_u(rt, self + 0x44u) - 0x101u, 5u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (call_set(rt, ctx, 0x08B278A0u, {self, half_u(rt, self + 0x4Cu) - 1u, 5u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (call_set(rt, ctx, 0x08B278A0u, {self, half_u(rt, self + 0x54u) - 4u, 4u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 table = 0x08CE0C64u;
-    const s32 entries = signed_of(half_u(rt, self + 0x54u));
-    if (entries > 0) {
-        for (s32 i = 0; i < entries; ++i) {
-            const u32 record = word(rt, self + 0x50u) + (byte_u(rt, table + static_cast<u32>(i)) << 4);
-            if (call_set(rt, ctx, 0x08B278A0u, {self, half_u(rt, record + 0xEu), 3u}) == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-    }
-    u32 cursor = word(rt, self + 0x34u);
-    const u32 end = word(rt, self + 0x38u);
-    if (cursor != end) {
-        for (;;) {
-            const u32 opcode = byte_u(rt, cursor);
-            const u32 record = word(rt, self + 0x50u) + (opcode << 4);
-            u32 next = cursor + 1u;
-            if (call_set(rt, ctx, 0x08B278A0u, {self, half_u(rt, record + 0xCu), sext8(byte_u(rt, record + 0xEu))}) == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-            u32 width = 0u;
-            if (opcode == 0x11u) width = 3u;
-            else if (opcode == 0x12u) width = 7u;
-            else if (opcode == 0x10u) width = 2u;
-            if (width != 0u) {
-                next = cursor + 2u;
-                if (call_set(rt, ctx, 0x08B278A0u, {self, byte_u(rt, cursor + 1u), width}) == 0u) {
-                    ctx.gpr[2] = 0u;
-                    return;
-                }
-            }
-            if (end == next) break;
-            cursor = next;
-        }
-    }
-    call_set(rt, ctx, 0x08B27AE8u, {self});
-}
-
 
 // func_08C6F818(self = a0, other = a1): the same record update as func_08C72614 with `other`'s string as the piece: when
 // the byte frame +0 is set, other's length (word -0xC of its data) is compared with self's record count (word +8 at self +
@@ -823,7 +751,6 @@ NEW24(0x08C2B298u, func_08C2B298, Word);
 NEW24(0x08C3548Cu, func_08C3548C, Word);
 NEW24(0x08C72614u, func_08C72614, Word);
 NEW24(0x08C75FF8u, func_08C75FF8, Word);
-NEW24(0x08B27C28u, func_08B27C28, Word);
 NEW24(0x08C6F818u, func_08C6F818, Word);
 NEW24(0x08B5853Cu, func_08B5853C, Word);
 NEW24(0x08C55FDCu, func_08C55FDC, Word);

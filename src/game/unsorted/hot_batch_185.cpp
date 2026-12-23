@@ -989,31 +989,6 @@ void func_08B0B87C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-void func_08B0C4B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 self = ctx.gpr[4];
-        call_here(rt, ctx, 0x08B0C43Cu);
-        const u32 object = ctx.gpr[2];
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = self;
-        if (object != 0u) {
-            ctx.gpr[3] = word(rt, object);
-            target = word(rt, ctx.gpr[3] + 0x94u);
-            ctx.gpr[2] = target;
-            tail = true;
-        } else {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-        }
-    }
-    if (tail) {
-        ctx.gpr[25] = target;
-        jump(ctx, target);
-    }
-}
 // Signed value for the object 0x08B0B34C returns (0 for none): when 0x08B0B104 answers 0 it is the word at the frame slot,
 // otherwise the negated word of the object's bytes +4..+7.
 // Calls 0x08B0C43C on a0; when it returns an object, tail-calls the object's virtual at +0x94 with a0 = the object and
@@ -1585,7 +1560,6 @@ HOT185(0x08ADA4D8u, func_08ADA4D8, Word);
 HOT185(0x08ADB938u, func_08ADB938, Word);
 HOT185(0x08AF6FE0u, func_08AF6FE0, Word);
 HOT185(0x08B0B87Cu, func_08B0B87C, Word);
-HOT185(0x08B0C4B8u, func_08B0C4B8, Word);
 HOT185(0x08B0CEFCu, func_08B0CEFC, Word);
 HOT185(0x08B0CF4Cu, func_08B0CF4C, Word);
 HOT185(0x08B0CF9Cu, func_08B0CF9C, Word);

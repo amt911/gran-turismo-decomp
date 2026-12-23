@@ -1000,62 +1000,6 @@ void func_08AE9540(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (first + second) - clamp(f14, -f13 .. f13) * f12, where the clamp is f14 limited to [-f13, f13] (f13 is the width, f12 the scale).
 // f20-f23 are saved in the frame and restored.
 void func_08B05F9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); put_float(rt, frame.at(0x14u), ctx.fpr[21]); ctx.fpr[21] = ctx.fpr[13]; G[17] = G[4]; G[16] = G[5]; G[5] += 0x38u; put_float(rt, frame.at(0x1Cu), ctx.fpr[23]); ctx.fpr[23] = ctx.fpr[12]; put_float(rt, frame.at(0x18u), ctx.fpr[22]); ctx.fpr[22] = ctx.fpr[14]; put_float(rt, frame.at(0x10u), ctx.fpr[20]); call_here(rt, ctx, 0x08BBBEC4u); G[4] = G[17] + 0xCu; G[5] = G[16] + 0x50u; ctx.fpr[20] = ctx.fpr[0]; call_here(rt, ctx, 0x08BBBEC4u); ctx.fpr[1] = -ctx.fpr[21]; const bool low = ctx.fpr[22] < ctx.fpr[1]; ctx.fpr[20] = ctx.fpr[20] + ctx.fpr[0]; if (!low) ctx.fpr[1] = ctx.fpr[22]; if (!(ctx.fpr[1] < ctx.fpr[21])) ctx.fpr[1] = ctx.fpr[21]; ctx.fpr[0] = ctx.fpr[1] * ctx.fpr[23]; ctx.fpr[0] = ctx.fpr[20] - ctx.fpr[0]; ctx.fpr[23] = float_at(rt, frame.at(0x1Cu)); ctx.fpr[22] = float_at(rt, frame.at(0x18u)); ctx.fpr[21] = float_at(rt, frame.at(0x14u)); ctx.fpr[20] = float_at(rt, frame.at(0x10u)); } G[16] = s0; G[17] = s1; }
-// Copies 0xC0 bytes from a1 to a0+0xE4, 16 bytes per step (each step reads its four words before writing them): word by word when both
-// addresses are 4-aligned, byte by byte otherwise. Leaves the destination and source ends in a2 and a3, and the last words in v0, v1, a0, a1.
-void func_08B088F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 source = G[5];
-    const u32 destination = G[4] + 0xE4u;
-    const u32 end = source + 0xC0u;
-    const bool aligned = ((source | destination) & 3u) == 0u;
-    u32 from = source;
-    u32 to = destination;
-    u32 chunk[4] = {0u, 0u, 0u, 0u};
-    do {
-        for (u32 k = 0; k < 4u; ++k) {
-            const u32 address = from + 4u * k;
-            if (aligned) {
-                chunk[k] = word(rt, address);
-            } else {
-                chunk[k] = static_cast<u32>(load8(address)) | (static_cast<u32>(load8(address + 1u)) << 8) |
-                           (static_cast<u32>(load8(address + 2u)) << 16) | (static_cast<u32>(load8(address + 3u)) << 24);
-            }
-        }
-        for (u32 k = 0; k < 4u; ++k) {
-            if (aligned) {
-                put(rt, to + 4u * k, chunk[k]);
-            } else {
-                for (u32 b = 0; b < 4u; ++b) store8(to + 4u * k + b, chunk[k] >> (8u * b));
-            }
-        }
-        from += 0x10u;
-        to += 0x10u;
-    } while (from != end);
-    G[2] = chunk[0];
-    G[3] = chunk[1];
-    G[4] = chunk[2];
-    G[5] = chunk[3];
-    G[6] = to;
-    G[7] = from;
-    G[8] = end;
-}
-void func_08B1F5DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 expected_first = ctx.gpr[5];
-    const u32 desired_first = ctx.gpr[6];
-    const u32 expected_second = ctx.gpr[7];
-    const u32 desired_second = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = self + 8u;
-    call_here(rt, ctx, 0x08B34D40u);
-    bool swapped = false;
-    if (word(rt, self) == expected_first && word(rt, self + 4u) == expected_second) {
-        put(rt, self, desired_first);
-        swapped = true;
-        put(rt, self + 4u, desired_second);
-    }
-    call_args(rt, ctx, 0x08B34D80u, {self + 8u});
-    ctx.gpr[2] = swapped ? 1u : 0u;
-}
 // Through the chain of owners at +0x30 (each null one reported with its text): the counter at +0x18 of the second link is read and
 // stored incremented in the same place reached again from a0; answers the old value.
 // Calls the slot +0x48 of the object at a0+0xB0 with a1 = the word at +0xC0. When it answers 1, calls the slot +0x68 of the same object with
@@ -1313,8 +1257,6 @@ HOT205(0x08A8C384u, func_08A8C384, Word);
 HOT205(0x08ADFCECu, func_08ADFCEC, Word);
 HOT205(0x08AE9540u, func_08AE9540, Word);
 // HOT205(0x08B05F9Cu, func_08B05F9C, Float);  // a synthetic case mismatched: two NaN inputs, the payload of the add.s depends on the host operand order (FINDINGS, NaN payload)
-HOT205(0x08B088F0u, func_08B088F0, Word);
-HOT205(0x08B1F5DCu, func_08B1F5DC, Word);
 HOT205(0x08B408B0u, func_08B408B0, Word);
 HOT205(0x08B47E9Cu, func_08B47E9C, Word);
 // HOT205(0x08B47FD8u, func_08B47FD8, Word);  // no comparable synthetic case yet

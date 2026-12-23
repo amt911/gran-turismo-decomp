@@ -181,20 +181,6 @@ void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // that both 0x08D69170 arguments come from holds the .data base (0x08D69170 + 0x3390); the middle call sets no a0, so it runs
 // with the caller's.
 
-// 0x08B0E31C (a0 = this): 0x08B34888(this + 4), the byte at this + 0xE8 cleared, 0x08B34B24(this + 4) finishing.
-void func_08B0E31C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 member = self + 4u;
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = member;
-        call_set(rt, ctx, 0x08B34888u, {member});
-        put_byte(rt, self + 0xE8u, 0u);
-    }
-    tail_call(ctx, 0x08B34B24u, {member});
-}
-
 // 0x08B0EBF0: five no-argument initializers in order, then 0x08B0E9DC(...) finishing. None of the calls sets a0 after the
 // first, so they all run with the caller's a0 (the original's is whatever the previous callee left).
 
@@ -202,20 +188,6 @@ void func_08B0E31C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x08B10474 (a0 = this): the byte at this + 0x9C set to 1, 0x08B28C74(this + 0x64), 0x08B2E224(this->0x90) and
 // 0x08B103EC(this) finishing.
-
-// 0x08B19FB0 (a0 = this): 0x08B34888(this), the byte at this + 0x2C set to 1, 0x08B34CA0(this) and 0x08B34B24(this)
-// finishing.
-void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        call_set(rt, ctx, 0x08B34888u, {self});
-        put_byte(rt, self + 0x2Cu, 1u);
-        call_set(rt, ctx, 0x08B34CA0u, {self});
-    }
-    tail_call(ctx, 0x08B34B24u, {self});
-}
 
 // 0x08B2E250: a two-word local {0x08B2E230, 0} handed to 0x08B1B96C(&local, 0, 1); its result is stored at 0x08D68D84 and
 // returned.
@@ -310,5 +282,3 @@ void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p9::name, gt::ReturnKind::kind)
 NEW12(0x08C6FEA8u, func_08C6FEA8, Word);
 NEW12(0x08B1213Cu, func_08B1213C, DoubleWord);
-NEW12(0x08B0E31Cu, func_08B0E31C, Word);
-NEW12(0x08B19FB0u, func_08B19FB0, Word);

@@ -223,31 +223,6 @@ void func_08ADCD84(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = value;
 }
 
-// 0x08B0C454 (a0 = object, a1): 0x08B0C43C(a0, a1); a null answer gives 0, else the tail call through vtable slot
-// 0x98 with (object, a0, a1).
-void func_08B0C454(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    u32 object;
-    u32 target;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = call(rt, ctx, 0x08B0C43Cu, {self, a1});
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = self;
-        ctx.gpr[6] = a1;
-        if (object == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        ctx.gpr[3] = word(rt, object);
-        target = word(rt, ctx.gpr[3] + 0x98u);
-        ctx.gpr[2] = target;
-        ctx.gpr[25] = target;
-    }
-    tail_call(ctx, target, {object, self, a1});
-}
-
 // 0x08B1AD24 (a0 = out, a1 = u16 source, a2 = count): 0x08B1AC90(out, *source, 1) `count` times, source stepping two
 // bytes (the count down in the call's delay slot), then a zero byte at the end; v0 = a0.
 void func_08B1AD24(Runtime &rt, AllegrexContext &ctx) {
@@ -311,7 +286,6 @@ NEW1572(0x08AB7DECu, func_08AB7DEC, Word);
 NEW1572(0x08AB98E8u, func_08AB98E8, Word);
 NEW1572(0x08AB9624u, func_08AB9624, Word);
 NEW1572(0x08ADCD84u, func_08ADCD84, Word);
-NEW1572(0x08B0C454u, func_08B0C454, Word);
 NEW1572(0x08B1AD24u, func_08B1AD24, Word);
 NEW1572(0x08B8E7A4u, func_08B8E7A4, Word);
 NEW1572(0x08B9B5B0u, func_08B9B5B0, Word);

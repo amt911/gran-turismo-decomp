@@ -131,56 +131,6 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
 void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt, ctx); }
 
 // --- 08B20330: initializes a state block: -1 at +0 and zeros at +4..+0xC, two 0x100-byte tables copied in at +0x10
-// and +0x114 (with a zero word between them), the 0x20-byte table at +0x214 (then zeroed), and the fields at
-// +0x234..+0x24C. Returns 5.
-void func_08B20330(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0xFFFFFFFFu);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0u);
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x10u + i, word(rt, 0x08C9366Cu + i));
-    put(rt, self + 0x110u, 0u);
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x114u + i, word(rt, 0x08C9356Cu + i));
-    for (u32 i = 0u; i < 0x20u; i += 4u) put(rt, self + 0x214u + i, word(rt, 0x08C9354Cu + i));
-    call(rt, ctx, 0x08B36018u, {self + 0x214u, 0u, 0x20u});
-    put(rt, self + 0x234u, 0x14u);
-    put(rt, self + 0x238u, 5u);
-    put(rt, self + 0x24Cu, 0u);
-    put(rt, self + 0x23Cu, 0u);
-    put(rt, self + 0x240u, 0u);
-    put(rt, self + 0x244u, 0u);
-    put(rt, self + 0x248u, 0u);
-    ctx.gpr[2] = 5u;
-}
-// func_08B20330 with other constants:
-void func_08B201E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0xFFFFFFFFu);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0u);
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x10u + i, word(rt, 0x08C9366Cu + i));
-    put(rt, self + 0x110u, 0u);
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(rt, self + 0x114u + i, word(rt, 0x08C9356Cu + i));
-    for (u32 i = 0u; i < 0x20u; i += 4u) put(rt, self + 0x214u + i, word(rt, 0x08C9354Cu + i));
-    call(rt, ctx, 0x08B36018u, {self + 0x214u, 0u, 0x20u});
-    put(rt, self + 0x234u, 0x14u);
-    put(rt, self + 0x238u, 5u);
-    put(rt, self + 0x24Cu, 0u);
-    put(rt, self + 0x23Cu, 0u);
-    put(rt, self + 0x240u, 0u);
-    put(rt, self + 0x244u, 0u);
-    put(rt, self + 0x248u, 0u);
-    ctx.gpr[2] = 5u;
-}
-
 // --- 08B3265C: starts a subsystem: asks 0x08B321C8 whether it is available, opens 0x08D69110, then copies this's 9-byte
 // descriptor at +0xC into a local (its first word goes to 0x08B2E0B0), allocates a 0x2C00-byte pool (0x08C7AF18) and
 // registers this with 0x08C7AED0. Returns 1 on success, 0 otherwise.
@@ -292,7 +242,5 @@ void func_08B93734(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW972(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_972::name, gt::ReturnKind::kind)
 NEW972(0x0898325Cu, func_0898325C, Void);
-NEW972(0x08B20330u, func_08B20330, Word);
-NEW972(0x08B201E0u, func_08B201E0, Word);
 NEW972(0x08B57968u, func_08B57968, Word);
 NEW972(0x08B93734u, func_08B93734, Word);

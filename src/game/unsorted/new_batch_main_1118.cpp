@@ -197,22 +197,6 @@ void func_08A80244(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx
 void func_08A86C0C(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx, 0x08A5D5A0u, 0x08CD42B8u); }
 
 // --- the assignment constructor and the two container constructors --------------------------------------------------
-// 0x08B09220 (a0 = this): a 0x1AC-byte block is allocated by 0x08B62344 and initialised by 0x08B09F98(block+0x10), the
-// block is stored at +0 and 0x08B08AE0(this) runs as the tail call.
-void func_08B09220(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, {16u, 17u});
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self;
-        const u32 block = call(rt, ctx, 0x08B62344u, {0x1ACu});
-        ctx.gpr[16] = block;
-        call(rt, ctx, 0x08B09F98u, {block + 0x10u});
-        put(rt, self, block);
-    }
-    tail_call(ctx, 0x08B08AE0u, {self});
-}
-
 // 0x08B3FE20 and 0x08B3FE64 (a0 = this, a1): the members are cleared by 0x08B3F838(this), a1 goes to 0x08B3F7B4(this,
 // a1), and 0x08B3F7A8(this, 2) runs as the tail call (it writes v0 = 2 and the byte at +1).
 void func_08B3FE20(Runtime &rt, AllegrexContext &ctx) {
@@ -270,6 +254,5 @@ NEW1118(0x08AAFC38u, func_08AAFC38, Word);
 NEW1118(0x08AAFC7Cu, func_08AAFC7C, Word);
 NEW1118(0x08AB13BCu, func_08AB13BC, Word);
 NEW1118(0x08AB1400u, func_08AB1400, Word);
-NEW1118(0x08B09220u, func_08B09220, Word);
 NEW1118(0x08B3FE20u, func_08B3FE20, Word);
 NEW1118(0x08B3FE64u, func_08B3FE64, Word);

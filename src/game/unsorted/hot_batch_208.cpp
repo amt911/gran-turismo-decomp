@@ -439,32 +439,6 @@ void func_08ADC8DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         G[2] = zero ? 0u : hits;
     }
 }
-// Raises the byte at a0 + 4 to a2 + a4 when it is lower (signed), then for i = 0 .. a2 - 1 calls 0x08B21410 (a1, a3 + i) and
-// 0x08B21758 (a0, a4 + i, the first call's result). v0 is the compare when no call runs, v1 = a2 + a4 unless a call changed it.
-void func_08B217AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 base = ctx.gpr[7];
-    const u32 offset = ctx.gpr[8];
-    const u32 end = count + offset;
-    ctx.gpr[3] = end;
-    ctx.gpr[2] = static_cast<s32>(load8(object + 4u)) < static_cast<s32>(end) ? 1u : 0u;
-    if (ctx.gpr[2] != 0u) store8(object + 4u, static_cast<std::uint8_t>(end));
-    if (static_cast<s32>(count) > 0) {
-        for (u32 i = 0u; i != count; ++i) {
-            ctx.gpr[4] = source;
-            ctx.gpr[5] = base + i;
-            call_here(rt, ctx, 0x08B21410u);
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = offset + i;
-            ctx.gpr[6] = ctx.gpr[2];
-            call_here(rt, ctx, 0x08B21758u);
-            ctx.gpr[5] = base + (i + 1u);
-        }
-    }
-}
 // Finds a node of a table: the first nonzero byte at +0x20 .. +0x20 + count - 1 (index i) selects the list head word(self + 4 * i).
 // Walks that list (entries hold the object at +0, the next entry at +8) for an object whose words at +0x38 and +0x3C are a2 and a3.
 // Returns the object (v0 = v1), or 0 when there is no such byte, no head or no match.
@@ -598,7 +572,6 @@ HOT208(0x08926564u, func_08926564, Word);
 HOT208(0x08AC4B78u, func_08AC4B78, Float);
 // HOT208(0x08AD83B8u, func_08AD83B8, Word);  // no comparable synthetic case yet
 HOT208(0x08ADC8DCu, func_08ADC8DC, Word);
-HOT208(0x08B217ACu, func_08B217AC, Word);
 HOT208(0x08B3F098u, func_08B3F098, Word);
 // HOT208(0x08B59F6Cu, func_08B59F6C, Word);  // no comparable synthetic case yet
 HOT208(0x08BEEB08u, func_08BEEB08, Word);

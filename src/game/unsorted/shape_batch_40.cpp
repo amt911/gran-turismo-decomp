@@ -752,65 +752,6 @@ void func_08AF6F6C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(lowest);
 }
 
-// Records where each zero-terminated group of 8-byte records starts.
-void func_08B22B80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    u32 out = ctx.gpr[7];
-    const u32 records = ctx.gpr[8];
-    put(rt, self + 0x10u, ctx.gpr[9]);
-    put(rt, self, a1);
-    put(rt, self + 0x4u, a2);
-    put(rt, self + 0x8u, out);
-    put(rt, self + 0xCu, records);
-    u32 start = 0u;
-    for (;;) {
-        u32 record = records + (start << 3);
-        u32 next = start;
-        u32 used;
-        do {
-            used = rt.memory().load16(record) | rt.memory().load16(record + 0x2u) | rt.memory().load16(record + 0x4u) |
-                   rt.memory().load16(record + 0x6u);
-            ++next;
-            record += 0x8u;
-        } while (used != 0u);
-        if (start + 1u == next) break;
-        rt.memory().store16(out + 0x2u, static_cast<std::uint16_t>(start));
-        out += 0x4u;
-        start = next;
-    }
-}
-// func_08B22B80 with other constants:
-void func_08B22E20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    u32 out = ctx.gpr[7];
-    const u32 records = ctx.gpr[8];
-    put(rt, self + 0x10u, ctx.gpr[9]);
-    put(rt, self, a1);
-    put(rt, self + 0x4u, a2);
-    put(rt, self + 0x8u, out);
-    put(rt, self + 0xCu, records);
-    u32 start = 0u;
-    for (;;) {
-        u32 record = records + (start << 3);
-        u32 next = start;
-        u32 used;
-        do {
-            used = rt.memory().load16(record) | rt.memory().load16(record + 0x2u) | rt.memory().load16(record + 0x4u) |
-                   rt.memory().load16(record + 0x6u);
-            ++next;
-            record += 0x8u;
-        } while (used != 0u);
-        if (start + 1u == next) break;
-        rt.memory().store16(out + 0x2u, static_cast<std::uint16_t>(start));
-        out += 0x4u;
-        start = next;
-    }
-}
-
 // Returns a 0x28-byte structure built by the callee.
 void func_08B354AC(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[4];
@@ -1215,8 +1156,6 @@ SHAPE40(0x08AF8BE4u, func_08AF8BE4, Word);
 SHAPE40(0x08AB4E18u, func_08AB4E18, Void);
 SHAPE40(0x08ADC868u, func_08ADC868, Word);
 SHAPE40(0x08AF6F6Cu, func_08AF6F6C, Word);
-SHAPE40(0x08B22B80u, func_08B22B80, Void);
-SHAPE40(0x08B22E20u, func_08B22E20, Void);
 SHAPE40(0x08B354ACu, func_08B354AC, Word);
 SHAPE40(0x08B49944u, func_08B49944, Float);
 SHAPE40(0x08B8E510u, func_08B8E510, Word);

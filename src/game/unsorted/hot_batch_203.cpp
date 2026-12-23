@@ -785,30 +785,6 @@ void func_08AEFD90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_args(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xF1Fu, 0x08C925B8u, report, static_cast<u32>(index)});
     ctx.gpr[2] = 0u;
 }
-// When the byte at 0x08D47494 is set, calls 0x08B34888 on the table 0x08D47468, finds the first node of the list at 0x08D4745C
-// (node +4 is the head, +8 the next; the key is the object's word +0x10) whose word +0x10 is not below that key, and calls 0x08B1FC10
-// with the list head, a2 = object + 4. Then tail-calls 0x08B34B24 with a0 = 0x08D47468. Answers 0x08D40000 when the byte is clear.
-void func_08B10E58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    constexpr u32 kTable = 0x08D47468u;
-    constexpr u32 kList = 0x08D4745Cu;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
-        ctx.gpr[2] = 0x08D40000u;
-        ctx.gpr[16] = object;  // the callees see s0 and s1
-        const u32 enabled = load8(0x08D47494u);
-        ctx.gpr[3] = enabled;
-        if (enabled == 0u) return;
-        ctx.gpr[17] = 0x08D40000u;
-        call_args(rt, ctx, 0x08B34888u, {kTable});
-        u32 node = word(rt, kList + 4u);
-        const s32 key = static_cast<s32>(word(rt, object + 0x10u));
-        while (node != 0u && !(key < static_cast<s32>(word(rt, word(rt, node) + 0x10u)))) node = word(rt, node + 8u);
-        call_args(rt, ctx, 0x08B1FC10u, {kList, node, object + 4u});
-    }
-    tail_call(ctx, 0x08B34B24u, {kTable});
-}
 // When the byte at 0x08D47494 is clear, tail-calls 0x08B2E064 (answer 0x08D40000). Otherwise it calls 0x08B105D0 on the
 // first word of each node of the list at 0x08D47460 (next at +8), then 0x08B10F7C on the first word of each node of the list at
 // 0x08D77350 (next at +0), then 0x08B174D4, and clears the byte.
@@ -921,7 +897,6 @@ HOT203(0x08A2F3FCu, func_08A2F3FC, Word);
 // HOT203(0x08AA6908u, func_08AA6908, Word);  // no comparable synthetic case yet
 // HOT203(0x08ABBE60u, func_08ABBE60, Word);  // no comparable synthetic case yet
 HOT203(0x08AEFD90u, func_08AEFD90, Word);
-HOT203(0x08B10E58u, func_08B10E58, Word);
 // HOT203(0x08B10FE8u, func_08B10FE8, Word);  // no comparable synthetic case yet
 HOT203(0x08B1B6A8u, func_08B1B6A8, Word);
 // HOT203(0x08B2D584u, func_08B2D584, Word);  // no comparable synthetic case yet

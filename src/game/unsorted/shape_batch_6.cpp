@@ -57,18 +57,6 @@ void func_08AD6080(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08ABBEF8u, {word(rt, self + 0x28u), 1u});
 }
 
-// Virtual call through slot 0x88 with a2 = 1, t0 = t1 = 0.
-void func_08B104C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 target = word(rt, table + 0x88u);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = table;
-    ctx.gpr[6] = 1u;
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = 0u;
-    gt::tail_call(ctx, target, {});
-}
-
 // Forwards the object at a1+0x50 when there is one.
 void func_08B17AC8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = word(rt, ctx.gpr[5] + 0x50u);
@@ -1881,7 +1869,6 @@ SHAPE6(0x08AD3BF8u, func_08AD3BF8, Word);
 SHAPE6(0x08AD3B40u, func_08AD3B40, Word);
 SHAPE6(0x08AD5990u, func_08AD5990, Word);
 SHAPE6(0x08AD6080u, func_08AD6080, Word);
-SHAPE6(0x08B104C4u, func_08B104C4, Word);
 SHAPE6(0x08B17AC8u, func_08B17AC8, Word);
 SHAPE6(0x08B2A3D0u, func_08B2A3D0, Word);
 SHAPE6(0x08B2B8D0u, func_08B2B8D0, Word);

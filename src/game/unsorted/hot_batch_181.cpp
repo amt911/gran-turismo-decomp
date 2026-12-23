@@ -1339,44 +1339,6 @@ void func_08B273CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Calls 0x08B26CA8 on the words at self + 0x40 (with 0x11E) and self + 0x48 (with 0x1E), then tail-calls it on self + 0x50 (with 0x13).
 void func_08B2797C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[5] = 0u; G[2] = load8(G[4] + 0x84u); G[3] = 1u; G[6] = sext(8u - G[2], 8u); if (G[2] != 0u) { call_here(rt, ctx, 0x08B278A0u); G[3] = G[2]; } G[2] = G[3]; }
-// Swaps `count` (a3) bytes between the buffer at a2 and the one at t0 + a0, walking both forward; v0 is the last byte read from the second buffer, v1 the end pointer.
-void func_08B2A330(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 destination = ctx.gpr[6];
-    u32 source = ctx.gpr[8] + ctx.gpr[4];
-    const u32 count = ctx.gpr[7];
-    if (count == 0u) return;
-    const u32 end = destination + count;
-    u32 last = 0u;
-    do {
-        const u32 from_destination = load8(destination);
-        last = load8(source);
-        store8(destination, last);
-        store8(source, from_destination);
-        ++destination;
-        ++source;
-    } while (destination != end);
-    ctx.gpr[2] = last;
-    ctx.gpr[3] = end;
-}
-// Scales the signed difference a1 - a3 by f12 (negative differences go through their halved form, twice) and truncates it to an int; the result is t0 and the walk 0x08B2A330 runs next.
-void func_08B2A370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 diff = ctx.gpr[5] - ctx.gpr[7];
-    const u32 odd_or_half = (diff & 1u) | (diff >> 1);
-    ctx.gpr[2] = diff;
-    ctx.gpr[3] = odd_or_half;
-    ctx.fpr[1] = std::bit_cast<float>(diff);
-    ctx.fpr[0] = static_cast<float>(static_cast<std::int32_t>(diff));
-    if (static_cast<std::int32_t>(diff) < 0) {
-        ctx.fpr[1] = std::bit_cast<float>(odd_or_half);
-        ctx.fpr[0] = static_cast<float>(static_cast<std::int32_t>(odd_or_half));
-        ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[0];
-    }
-    const std::uint32_t scaled = static_cast<std::uint32_t>(trunc_w_s(psp_mul(ctx.fpr[0], ctx.fpr[12])));
-    ctx.gpr[8] = scaled;
-    ctx.fpr[0] = std::bit_cast<float>(scaled);
-    jump(ctx, 0x08B2A330u);
-}
 // Entry lookup: the table at a1 + 4 is indexed by word(a1) with its low bits cleared. If the entry is a2, a1 gets word(entry) + base + 4 and word(entry + 4) and v0 = a1; otherwise a1 = v0 = 0.
 void func_08B2BEE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 out = ctx.gpr[5];
@@ -1871,8 +1833,6 @@ HOT181(0x08B1CB80u, func_08B1CB80, Word);
 HOT181(0x08B23D68u, func_08B23D68, Word);
 HOT181(0x08B273CCu, func_08B273CC, Word);
 HOT181(0x08B2797Cu, func_08B2797C, Word);
-HOT181(0x08B2A330u, func_08B2A330, Word);
-HOT181(0x08B2A370u, func_08B2A370, Word);
 HOT181(0x08B2BEE0u, func_08B2BEE0, Word);
 HOT181(0x08B2E1ACu, func_08B2E1AC, Word);
 // HOT181(0x08B2E9F8u, func_08B2E9F8, Word);  // no comparable synthetic case yet

@@ -205,46 +205,6 @@ void scaled_parameter(Runtime &rt, AllegrexContext &ctx, u32 collect, u32 high_a
     call_float(rt, ctx, 0x08AE0F64u, {scratch.at(0u), collected, integer}, {second});
 }
 
-// 0x08B29CBC (a0 = state, a1 = out, a2 = in, a3 = length, t0/t1 = key halves): sets the cipher up with
-// 0x08B2933C(state, out, (t1 << 26) | (t0 >> 6), t1 >> 6), fills a 0x40-byte keystream with 0x08B2936C(state, buffer) and
-// XORs `length` bytes of `in` into `out`, starting at t0 & 0x3F and regenerating the stream (0x08B29348) when it wraps.
-// v0 = 0 with no bytes, else buffer + the keystream index.
-void func_08B29CBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 state = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 in = ctx.gpr[6];
-    const u32 length = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x60u);
-    call(rt, ctx, 0x08B2933Cu, {state, out, (t1 << 26) | (t0 >> 6), t1 >> 6});
-    call(rt, ctx, 0x08B2936Cu, {state, frame.at(0u)});
-    const u32 end = in + length;
-    u32 index = t0 & 0x3Fu;
-    if (in < end) {
-        u32 source = in;
-        u32 dest = out;
-        for (;;) {
-            const u32 key = rt.memory().load8(frame.at(0u) + index);
-            const u32 data = rt.memory().load8(source);
-            ++index;
-            const bool more = index < 0x40u;
-            put_byte(rt, dest, data ^ key);
-            ++source;
-            if (!more) {
-                call(rt, ctx, 0x08B29348u, {state});
-                index = 0u;
-                call(rt, ctx, 0x08B2936Cu, {state, frame.at(0u)});
-            }
-            ++dest;
-            if (source == end) break;
-        }
-        ctx.gpr[2] = frame.at(0u) + index;
-    } else {
-        ctx.gpr[2] = 0u;
-    }
-}
-
 // 0x08BE0DD8 (a0 = self): the base destructor: vtable 0x08CC6888, then the holder at +0x2C (use count +4, weak count
 // +8; its virtuals +8 / +0xC run when each count reaches zero), then the holder at +0x24 (only its +8 count and virtual
 // +0xC), and the vtable becomes 0x08CC3000.
@@ -516,7 +476,6 @@ NEW1591(0x0886E888u, func_0886E888, Word);
 NEW1591(0x0886F51Cu, func_0886F51C, Word);
 NEW1591(0x0888A6ACu, func_0888A6AC, Word);
 NEW1591(0x0888A78Cu, func_0888A78C, Word);
-NEW1591(0x08B29CBCu, func_08B29CBC, Word);
 NEW1591(0x088DECFCu, func_088DECFC, Word);
 NEW1591(0x08917D38u, func_08917D38, Word);
 NEW1591(0x0886057Cu, func_0886057C, Word);

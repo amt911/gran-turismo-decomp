@@ -368,34 +368,6 @@ private:
 // +0x19F8, sp at +0x19E0, bytes +0x19DC / +0x19EC / +0x19F0 / +0x19FC zero) and the six members at +0x18D4 .. +0x19B0
 // are primed (0x08B28C74); 0x08B0C808(sp) finishes.
 
-// 0x08B2DFB4: 0x08B2DEE4() answers a 64-bit value in v0 / v1 and 0x08B2DF58() another; the loop repeats until the
-// 64-bit difference is the same twice in a row, then returns the low word in v0 and the high one in v1. The previous
-// difference starts at -1 / -1.
-void func_08B2DFB4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    u32 low = 0xFFFFFFFFu;
-    u32 high = 0xFFFFFFFFu;
-    for (;;) {
-        const GuestResult first = call_keep(rt, ctx, 0x08B2DEE4u, {}, {});
-        ctx.gpr[16] = first.v0;
-        ctx.gpr[17] = first.v1;
-        const GuestResult second = call_keep(rt, ctx, 0x08B2DF58u, {}, {});
-        const u32 delta_low = first.v0 - second.v0;
-        const u32 borrow = first.v0 < delta_low ? 1u : 0u;
-        const u32 delta_high = first.v1 - second.v1 - borrow;
-        if (low == delta_low) {
-            ctx.gpr[2] = low;  // the delay slot of the comparison
-            if (high == delta_high) {
-                ctx.gpr[3] = high;
-                return;
-            }
-        }
-        low = delta_low;
-        high = delta_high;
-    }
-}
-
 // 0x08B323E4 (a0 = out): 0x08B2E0B0(), the lock 0x08B35214(), under it 0x08B344E0(lock) and 0x08C7AF08(), then
 // 0x08B318E4(0x2C00) answers a block kept at *out, the lock is released (0x08B3457C) and 0x08B2E0A4(lock) finishes.
 // v0 = the 0x08C7AF08 answer.
@@ -422,7 +394,6 @@ void func_08B2DFB4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p38::name, gt::ReturnKind::kind)
-NEW16(0x08B2DFB4u, func_08B2DFB4, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

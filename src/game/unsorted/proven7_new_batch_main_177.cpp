@@ -187,30 +187,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // 0x08AA2494 (a0 = out, a1 = a holder): slot 0x3C answers a word, reported through 0x08A85B1C and handed to out by
 // 0x08A76ABC; v0 = out.
 
-// 0x08B2DEE4: 0x08C7B008(sp) and 0x08C7B010(sp+0x10, sp+8) gate the body — a nonzero answer either time returns -1 in
-// v0 and v1; 0x08C7B000(sp, sp+8) runs in between and 0x08B2DE94(sp+0x10) finishes, its 64-bit answer returned.
-void func_08B2DEE4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(8u);
-    const u32 third = frame.at(0x10u);
-    ctx.gpr[18] = third;
-    ctx.gpr[16] = second;
-    if (call_set(rt, ctx, 0x08C7B008u, {first}) != 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        return;
-    }
-    call_set(rt, ctx, 0x08C7B000u, {first, second});
-    if (call_set(rt, ctx, 0x08C7B010u, {third, second}) != 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        return;
-    }
-    call_keep(rt, ctx, 0x08B2DE94u, {third});
-}
-
 // 0x08B62498 (a0 = a block + 0x50, a1 / a2 = two words): fills the exception record at a0 - 0x50 (vtable 0x08B62450 at
 // +0x38, the two words, the globals 0x08CE0E08 / 0x08CE0E54 and the constants 0x432B2B00 / 0x474E5543 at +0x30), then
 // calls 0x08B758A4(record + 0x30, a1, a2, record), 0x08B62198(record + 0x30) and 0x08B6459C(). The last one does not
@@ -300,4 +276,3 @@ void func_08AA3568(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p7::name, gt::ReturnKind::kind)
 NEWMAIN177(0x08AA3568u, func_08AA3568, Word);
-NEWMAIN177(0x08B2DEE4u, func_08B2DEE4, DoubleWord);

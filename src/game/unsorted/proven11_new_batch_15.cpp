@@ -59,22 +59,6 @@ private:
 // --- 0x08B2E98C: creates a singleton once (`0x08D690F8` keeps the handle) -----------------------------------------------------
 
 // --- 0x08B32460: resets a handle field, drains a queued value -----------------------------------------------------------------
-void func_08B32460(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    put(rt, self + 4u, 0u);
-    const u32 handle = word(rt, 0x08CE0C84u);
-    if (static_cast<s32>(handle) >= 0) call_set(rt, ctx, 0x08C7AEE8u, {handle});
-    const s32 status = static_cast<s32>(call_set(rt, ctx, 0x08C7AEF0u, {frame.at(0u)}));
-    const u32 value = word(rt, frame.at(0u));
-    ctx.gpr[2] = value;  // the `bltz` delay slot loads it
-    if (status >= 0 && value != 0u) call_set(rt, ctx, 0x08C7AED8u, {});
-    call_set(rt, ctx, 0x08B323E4u, {self + 0x18u});
-    call_set(rt, ctx, 0x08C7AE40u, {});
-}
-
 // --- 0x08B3252C: shuts down three subsystems when the flag byte is set --------------------------------------------------------
 
 // --- 0x08B48CFC: a name string chosen by a state word -------------------------------------------------------------------------
@@ -257,7 +241,6 @@ void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p11::name, gt::ReturnKind::kind)
-NEW15(0x08B32460u, func_08B32460, Word);
 NEW15(0x08BC1240u, func_08BC1240, Word);
 NEW15(0x08879FC8u, func_08879FC8, Word);
 NEW15(0x089BF71Cu, func_089BF71C, Word);

@@ -63,19 +63,6 @@ u32 signed_remainder(u32 dividend, u32 divisor) {
 // The original's trap on a zero divisor (`break 7`); the recompiler stops the runtime there.
 void divide_by_zero(Runtime &rt, u32 pc) { rt.unsupported(pc, 0x000001CDu, "special? not lowered yet"); }
 
-// 0x08B33AF4: polls 0x08B2DE00 (a0 as passed the first time, 100000 afterwards) and calls 0x08B2E2B8 while it answers non-zero.
-void func_08B33AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    ctx.gpr[16] = 0x10000u;
-    u32 busy = call(rt, ctx, 0x08B2DE00u);
-    ctx.gpr[4] = 100000u;
-    while (busy != 0u) {
-        call(rt, ctx, 0x08B2E2B8u);
-        busy = call(rt, ctx, 0x08B2DE00u);
-    }
-}
-
 
 // Nodes of 84 bytes in an array whose base is the container's word +0x60; a node's next link is the signed halfword at +0x52
 // (an index, negative at the end of the list) and the list starts at the halfword at +4 of the holder.
@@ -268,7 +255,6 @@ void func_089F63BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT342(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_342::name, gt::ReturnKind::kind)
-HOT342(0x08B33AF4u, func_08B33AF4, Word);
 HOT342(0x08C47208u, func_08C47208, Word);
 HOT342(0x08C47338u, func_08C47338, Word);
 HOT342(0x08B94A58u, func_08B94A58, Word);

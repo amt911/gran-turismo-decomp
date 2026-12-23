@@ -405,49 +405,6 @@ void traverse_rows(Runtime &rt, AllegrexContext &ctx, u32 call_second, u32 strid
     }
 }
 
-// 0x08B136A8 (a0 = a 0x40-byte output record, a1 = a name, a2 and a3 kept in the record): a 0x10-byte request at sp + 0x58
-// (buffer sp + 0x64, size 0x80, count 0) goes through 0x08B1262C and 0x08B23A70(0x08CB4BD4) and 0x08C7A848(sp) reads it;
-// a negative answer answers 0. Otherwise the record is cleared (0x08B36018) and filled with word(sp + 8), word(sp + 0x10),
-// +0x14, +0x18, +0x1C, +0x24 = word(sp + 0xC) and +0x30..+0x3C, then a2 and a3. A 60-byte hash loop over the table
-// 0x08CD7EC8 (word(table + 4 * (byte ^ (hash >> 24))), hash = that ^ (hash << 8)) ends with the byte-swapped hash at
-// the record's +0x3C. Answers 1, or 0 when the read failed.
-void func_08B136A8(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x100u);
-    const u32 record = ctx.gpr[4];
-    ctx.gpr[16] = record;
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    put(rt, frame.at(0x58u), frame.at(0x64u));
-    put(rt, frame.at(0x5Cu), 0x80u);
-    put(rt, frame.at(0x60u), 0u);
-    rt.memory().store8(frame.at(0x64u), 0u);
-    const u32 prepared = call(rt, ctx, 0x08B1262Cu, {frame.at(0x58u), ctx.gpr[5]});
-    call(rt, ctx, 0x08B23A70u, {prepared, 0x08CB4BD4u});
-    if (static_cast<s32>(call(rt, ctx, 0x08C7A848u, {word(rt, frame.at(0x58u)), frame.at(0u)})) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x08B36018u, {record, 0u, 0x40u});
-    put(rt, record + 0x20u, word(rt, frame.at(8u)));
-    put(rt, record, word(rt, frame.at(0x10u)));
-    put(rt, record + 4u, word(rt, frame.at(0x14u)));
-    put(rt, record + 0x24u, word(rt, frame.at(0xCu)));
-    put(rt, record + 8u, word(rt, frame.at(0x18u)));
-    put(rt, record + 0xCu, word(rt, frame.at(0x1Cu)));
-    put(rt, record + 0x10u, word(rt, frame.at(0x30u)));
-    put(rt, record + 0x14u, word(rt, frame.at(0x34u)));
-    put(rt, record + 0x18u, word(rt, frame.at(0x38u)));
-    put(rt, record + 0x1Cu, word(rt, frame.at(0x3Cu)));
-    put(rt, record + 0x28u, first);
-    put(rt, record + 0x2Cu, second);
-    u32 hash = 0u;
-    for (u32 i = 0u; i < 0x3Cu; ++i)
-        hash = word(rt, 0x08CD7EC8u + 4u * ((rt.memory().load8(record + i) ^ (hash >> 24)) & 0xFFu)) ^ (hash << 8);
-    put(rt, record + 0x3Cu, __builtin_bswap32(hash));
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08BA7990 (a0 = this): the vtable 0x08CC1918 is stored, the records of 0xC below this + 0x4C are walked from the end
 // with 0x08BA76B8(record, record + 4, &flag) and each held object released with 0x08B35254; then the vtable 0x08CC18E0,
 // the counts at node + 4 and node + 8 of word(this + 0x1C) (each virtual +8 / +0xC run when one drops to zero),
@@ -547,4 +504,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p6::name, gt::ReturnKind::kind)
-NEW20(0x08B136A8, func_08B136A8, Word);

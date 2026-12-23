@@ -528,25 +528,6 @@ void func_08B0A3A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, block + 0x1Cu, 0u);
     call_set(rt, ctx, 0x08B09538u, {block});
 }
-// 0x08B0CD6C: calls 0x08B0CBCC(a0), then sets the vtable at +0 to 0x08CD7B68, the vtable-like word at +0x18 to 0x08B0C9B8,
-// and clears the words at +0x1C, +0x20, +0x24, +0x28, +0x2C and the byte at +0x30. v0 = 0x08CD7B68 on exit.
-void func_08B0CD6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 self = G[4];
-    G[16] = self;
-    call_here(rt, ctx, 0x08B0CBCCu);
-    put(rt, self + 0x18u, 0x08B0C9B8u);
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    put(rt, self, 0x08CD7B68u);
-    put(rt, self + 0x28u, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    store8(self + 0x30u, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    G[2] = 0x08CD7B68u;
-    G[3] = 0u;
-}
 // 0x08B0DEB0: when the callback at +0x48 is set, clears it and calls it with a0 = word +0x4C and a1 = this. Then, when the
 // function pointer at +0x30 is set, clears it and tail-calls it with a0 = word +0x34 and a1 = this.
 void func_08B0DEB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -575,30 +556,6 @@ void func_08B0DEB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
     if (tail) jump(ctx, handler);
-}
-// 0x08B11D7C: stores the vtables 0x08CD7D60 at +0 and 0x08CD7E40 at +0xA0, calls 0x08B2B910(a0 + 0x280), 0x08B28DC4(a0 + 0x1E0),
-// 0x08B28DC4(a0 + 0x1B8) and 0x08B0CEB4(a0 + 0xA0), then tail-calls 0x08B11918(a0).
-void func_08B11D7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        const u32 self = G[4];
-        G[16] = self;
-        G[2] = 0x08CD7D60u;
-        put(rt, self, G[2]);
-        G[2] = 0x08CD7E40u;
-        put(rt, self + 0xA0u, G[2]);
-        G[4] = self + 0x280u;
-        call_here(rt, ctx, 0x08B2B910u);
-        G[4] = self + 0x1E0u;
-        call_here(rt, ctx, 0x08B28DC4u);
-        G[4] = self + 0x1B8u;
-        call_here(rt, ctx, 0x08B28DC4u);
-        G[4] = self + 0xA0u;
-        call_here(rt, ctx, 0x08B0CEB4u);
-        G[4] = self;
-    }
-    jump(ctx, 0x08B11918u);
 }
 // 0x08B1ED7C: seeds the 624-word state at a0 with the seed a1 (Mersenne Twister init_genrand): word 0 = seed, word i =
 // i + 1812433253 * (word i-1 ^ (word i-1 >> 30)) for i = 1..623. The seed is kept at +0x9C4; the index at +0x9C0 is 1 while the
@@ -1191,9 +1148,7 @@ HOT188(0x08AA623Cu, func_08AA623C, DoubleWord);
 // HOT188(0x08AF1068u, func_08AF1068, Word);  // no comparable synthetic case yet
 // HOT188(0x08B053E8u, func_08B053E8, Word);  // a synthetic case mismatched: to fix
 HOT188(0x08B0A3A4u, func_08B0A3A4, Word);
-HOT188(0x08B0CD6Cu, func_08B0CD6C, Word);
 HOT188(0x08B0DEB0u, func_08B0DEB0, Word);
-HOT188(0x08B11D7Cu, func_08B11D7C, Word);
 HOT188(0x08B1ED7Cu, func_08B1ED7C, Word);
 // HOT188(0x08B1FC78u, func_08B1FC78, Word);  // no comparable synthetic case yet
 HOT188(0x08B20008u, func_08B20008, Word);

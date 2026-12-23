@@ -252,28 +252,6 @@ void func_08B09EF4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-void func_08B1D124(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 fn = ctx.gpr[8];
-    const u32 member = self + 4u;
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B344E0u, {member, a1});
-    const s32 index = static_cast<s32>(call(rt, ctx, 0x08B1D080u, {self, a1, a2, a3}));
-    u32 result = 0u;
-    if (index >= 0) {
-        const u32 entry = word(rt, self + 0x2Cu) + (static_cast<u32>(index) << 4);
-        result = 1u;
-        const u32 arg0 = word(rt, entry + 8u);
-        const u32 arg1 = word(rt, entry + 0xCu);
-        call(rt, ctx, fn, {arg0, arg1});
-    }
-    call(rt, ctx, 0x08B3457Cu, {member});
-    ctx.gpr[2] = result;
-}
-
 void func_08896AA0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -408,7 +386,6 @@ NEW3(0x08B0FA54u, func_08B0FA54, Word);
 NEW3(0x089069ACu, func_089069AC, Word);
 NEW3(0x08A90E90u, func_08A90E90, Word);
 NEW3(0x08B09EF4u, func_08B09EF4, Word);
-NEW3(0x08B1D124u, func_08B1D124, Word);
 NEW3(0x08896AA0u, func_08896AA0, Word);
 NEW3(0x08987BE0u, func_08987BE0, Word);
 NEW3(0x08987D24u, func_08987D24, Word);

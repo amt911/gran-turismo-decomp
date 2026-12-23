@@ -189,34 +189,6 @@ void func_08966E24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0xE4u, ctx.gpr[2]);
 }
 
-// func_08B1BC98(this): func_08B28DCC(this), func_08B1BB00(this + 0x28), func_08B1BC10(this + 0x78); this[0x84], [0x88], [0x8C], [0x90] = 0; func_08B1AFB8(this + 0x98); the tail call is func_08B1AFF4(this + 0x98, a1, 0x411A, 0).
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08B1BC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t inner = self + 0x98u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t saved_s0 = ctx.gpr[16];
-        ctx.gpr[16] = self;  // as in func_0880BF70: the original keeps this in s0 across func_08B28DCC
-        (void)call_keep(rt, ctx, 0x08B28DCCu, {self});
-        ctx.gpr[4] = self + 0x28u;
-        (void)call_keep(rt, ctx, 0x08B1BB00u, {self + 0x28u});
-        ctx.gpr[4] = self + 0x78u;
-        (void)call_keep(rt, ctx, 0x08B1BC10u, {self + 0x78u});
-        ctx.gpr[4] = inner;
-        put(rt, self + 0x84u, 0u);
-        put(rt, self + 0x88u, 0u);
-        put(rt, self + 0x8Cu, 0u);
-        put(rt, self + 0x90u, 0u);
-        (void)call_keep(rt, ctx, 0x08B1AFB8u, {inner});
-        ctx.gpr[4] = inner;
-        ctx.gpr[6] = 0x411Au;
-        ctx.gpr[7] = 0u;
-        ctx.gpr[16] = saved_s0;
-    }
-    tail_call(ctx, 0x08B1AFF4u, {inner, ctx.gpr[5], 0x411Au, 0u});
-}
-
 // func_08C46508(a, b): a vector of three floats: a[i] += b[i] (a[0] first, then a[1], then a[2]).
 // Branches: none (a straight line).
 void func_08C46508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -423,7 +395,6 @@ HOT84(0x08B644BCu, func_08B644BC, Word);
 // Not registered (every case stops at a blocking import (not comparable)): HOT84(0x089C4C20u, func_089C4C20, Word);
 HOT84(0x08966E24u, func_08966E24, Word);
 // Not registered (compared only on its empty-range early exit): HOT84(0x08BDD7D8u, func_08BDD7D8, Word);
-HOT84(0x08B1BC98u, func_08B1BC98, Word);
 HOT84(0x08C46508u, func_08C46508, Word);
 HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);

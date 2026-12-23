@@ -122,14 +122,6 @@ void func_08B4E758(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B4DFF4u, {self});
 }
 
-// 0x08B1007C: a2 / a3 become the two-word block on the stack, a3 is t0 & 0xFF.
-void func_08B1007C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), ctx.gpr[6]);
-    put(rt, frame.at(4u), ctx.gpr[7]);
-    call(rt, ctx, 0x08B10048u, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), ctx.gpr[8] & 0xFFu});
-}
-
 // 0x08B1BA7C: a zeroed two-word block goes to the callee as a0; v0 is the callee's.
 void func_08B1BA7C(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -171,7 +163,6 @@ NEW1110(0x08AAB5B4u, func_08AAB5B4, Word);
 NEW1110(0x08AAB654u, func_08AAB654, Word);
 NEW1110(0x08AAB738u, func_08AAB738, Word);
 NEW1110(0x08AC097Cu, func_08AC097C, Word);
-NEW1110(0x08B1007Cu, func_08B1007C, Word);
 NEW1110(0x08B11A70u, func_08B11A70, Word);
 NEW1110(0x089F78A4u, func_089F78A4, Word);
 NEW1110(0x08B1BA7Cu, func_08B1BA7C, Word);

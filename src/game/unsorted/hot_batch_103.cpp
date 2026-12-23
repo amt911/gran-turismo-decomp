@@ -350,34 +350,6 @@ void func_08B34B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, lock + 0x24u, ctx.gpr[3]);
 }
 
-// func_08B33B30(fd = a0, -, offset low = a2, offset high = a3, whence = t0): a seek that retries when it was interrupted. Each round: func_08B33AF4(), func_08B33ACC(fd), the import sceIoLseek (0x08C7A880, a 64-bit answer in v0:v1 = s0:s1), func_08B33A7C(fd) (non-zero = retry later: s3); with no retry pending and func_08B2DE00() non-zero the answer becomes 0x80020321:0. A negative high word with a retry pending starts another round; otherwise the answer is returned (v0:v1 = s0:s1).
-// Branches the routes do not take (checked against the asm by hand): a retry pending with func_08B33A7C == 0 and func_08B2DE00() non-zero (the answer 0x80020321:0), and a negative high word with a retry pending (another round): every compared case answers at once with a retry flag set and a non-negative high word.
-void func_08B33B30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t fd = ctx.gpr[4], offset_low = ctx.gpr[6], offset_high = ctx.gpr[7], whence = ctx.gpr[8];
-    std::uint32_t low = 0u, high = 0u;
-    for (;;) {
-        (void)call_set(rt, ctx, 0x08B33AF4u, {});
-        (void)call_set(rt, ctx, 0x08B33ACCu, {fd});
-        const GuestResult seek = call_setf(rt, ctx, 0x08C7A880u, {fd, ctx.gpr[5], offset_low, offset_high, whence}, {});
-        low = seek.v0;
-        high = seek.v1;
-        const bool retry = call_set(rt, ctx, 0x08B33A7Cu, {fd}) != 0u;
-        if (!retry && call_set(rt, ctx, 0x08B2DE00u, {}) != 0u) {
-            low = 0x80020321u;
-            high = 0u;
-            break;
-        }
-        if (signed_of(high) < 0 && retry) {
-            ctx.gpr[2] = low;
-            continue;
-        }
-        break;
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
 // func_08B31C14(-, out = a1, length = a2): the console's MAC address: with length >= 6 sceWlanGetEtherAddr (0x08C7B1F0) fills a 6-byte buffer on the stack and, when it answers 0, the six bytes are copied to out; v0 = 1 then, else 0.
 // Branches the routes do not take (checked against the asm by hand): length < 6 (v0 = 0 with no import call) and sceWlanGetEtherAddr answering non-zero (v0 = 0, nothing copied).
 void func_08B31C14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -853,7 +825,6 @@ HOT103(0x08BF738Cu, func_08BF738C, Word);
 // HOT103(0x088B0520u, func_088B0520, Word);  // HOT103: writes memory but no compared case changed it (77 sampled cases and a dense dealer run of 3,000 cases, all equal: the list func_088AFB3C walks is empty at every call, only the lock is taken and released)
 HOT103(0x08B8FE44u, func_08B8FE44, Word);
 // HOT103(0x08B34B2Cu, func_08B34B2C, Word);  // HOT103: compared 0 in every run: all 101 sampled cases are not comparable (the caller owns the lock in every case and the thread sleeps: kernel isolation, sleep would block; 15,000-55,000 calls per route)
-HOT103(0x08B33B30u, func_08B33B30, Word);
 HOT103(0x08B31C14u, func_08B31C14, Word);
 HOT103(0x08B84B5Cu, func_08B84B5C, Word);
 HOT103(0x0896BF44u, func_0896BF44, Word);

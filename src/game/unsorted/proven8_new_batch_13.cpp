@@ -271,30 +271,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 // 0x08B098A8 (a0 = object): while the word at 0x08D4744C is nonzero, 0x08B2EFDC(-1, -1) runs and, if the word is still nonzero,
 // 0x08B09824(self) runs; the word is the loop's only condition.
 
-// 0x08B2DD88: a handle at 0x08CE0C78 that is not negative is closed (0x08C7AF68) and set to -1, then a positive counter at
-// 0x08D68D64 is released (0x08C7A9C0) and cleared.
-void func_08B2DD88(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kHandle = 0x08CE0C78u;
-    constexpr u32 kCount = 0x08D68D64u;
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = high_half(kHandle);
-    ctx.gpr[17] = high_half(kCount);
-    const s32 handle = static_cast<s32>(word(rt, kHandle));
-    ctx.gpr[2] = static_cast<u32>(handle);
-    if (handle >= 0) {
-        call(rt, ctx, 0x08C7AF68u, {static_cast<u32>(handle)});
-        put(rt, kHandle, 0xFFFFFFFFu);
-        ctx.gpr[3] = 0xFFFFFFFFu;
-    }
-    const s32 count = static_cast<s32>(word(rt, kCount));
-    ctx.gpr[2] = static_cast<u32>(count);
-    if (count > 0) {
-        call(rt, ctx, 0x08C7A9C0u, {static_cast<u32>(count)});
-        put(rt, kCount, 0u);
-    }
-}
-
 // 0x08B343D0: 0x08B3433C(&local) fills a 16-byte block; for a negative answer v0 / v1 = -1, otherwise v0 / v1 is a 64-bit
 // product of the block's words (word +8 * word +0xC, then that low word times word +4 with word +0xC * the high word added).
 
@@ -464,5 +440,4 @@ void func_08A35978(Runtime &rt, AllegrexContext &ctx) { assign_from_local(rt, ct
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p8::name, gt::ReturnKind::kind)
 NEW13(0x08C555D8u, func_08C555D8, Word);
 NEW13(0x08829D98u, func_08829D98, Word);
-NEW13(0x08B2DD88u, func_08B2DD88, Word);
 NEW13(0x08A35978u, func_08A35978, Word);

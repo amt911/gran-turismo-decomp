@@ -724,22 +724,6 @@ void func_08B0CB94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[3] = 1u;
 }
 void func_08B0DD50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = G[4]; G[8] = G[5]; G[4] = word(rt, G[4] + 0x38u); G[5] = G[2]; G[7] = G[6]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x74u); G[6] = G[8]; call_here(rt, ctx, G[2]); }
-// Calls the virtual slot +8 of the object at a0, then tail-calls its slot +0x10 with a0 = self.
-void func_08B0DE3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 slot = word(rt, word(rt, self) + 0x8u);
-        call_here(rt, ctx, slot);
-        const u32 vtable = word(rt, self);
-        G[2] = vtable;
-        G[4] = self;
-        target = word(rt, vtable + 0x10u);
-    }
-    G[25] = target;
-    jump(ctx, G[25]);
-}
 void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08B343D0u); G[4] = 0u; G[5] = 0u; if (static_cast<std::int32_t>(G[3]) >= 0) { G[4] = G[2]; G[5] = G[3]; } G[2] = G[4]; G[3] = G[5]; }
 void func_08B13358(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); G[4] += 0x4D8u; call_here(rt, ctx, 0x08B2EEB8u); G[4] = 0x08CB4B88u; G[5] = 0u; call_here(rt, ctx, 0x08B1D7F0u); G[4] = G[2]; } jump(ctx, 0x08C7B220u); }
 void func_08B19FF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = G[4] + 0x18u; G[3] = word(rt, G[4] + 0x18u); G[16] = G[4]; if (G[3] != 0u) { G[4] = word(rt, G[2] + 4u); call_here(rt, ctx, G[3]); } G[4] = G[16] + 0x10u; } G[16] = s0; jump(ctx, 0x08B19FECu); }
@@ -1351,7 +1335,6 @@ HOT179(0x08B0A0CCu, func_08B0A0CC, Word);
 HOT179(0x08B0CBCCu, func_08B0CBCC, Word);
 HOT179(0x08B0CB94u, func_08B0CB94, Word);
 // HOT179(0x08B0DD50u, func_08B0DD50, Word);  // no comparable synthetic case yet
-HOT179(0x08B0DE3Cu, func_08B0DE3C, Word);
 // HOT179(0x08B1213Cu, func_08B1213C, DoubleWord);  // no comparable synthetic case yet
 // HOT179(0x08B13358u, func_08B13358, Word);  // no comparable synthetic case yet
 // HOT179(0x08B19FF4u, func_08B19FF4, Word);  // no comparable synthetic case yet

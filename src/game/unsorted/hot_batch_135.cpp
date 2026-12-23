@@ -392,29 +392,6 @@ void func_08A58BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// n = func_08B2A680(a2, a3, t0, 0) with f12 = 0x3EA770CA, f13 = 0x3F5BC524 (bit patterns); n < 0 gives 0, otherwise
-// func_08B79A88(self, a2 + 8, n) and 1.
-void func_08B2A7EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t source = ctx.gpr[6];
-    ctx.fpr[12] = std::bit_cast<float>(0x3EA770CAu);
-    ctx.fpr[13] = std::bit_cast<float>(0x3F5BC524u);
-    const auto n = static_cast<std::int32_t>(
-        call_set(rt, ctx, 0x08B2A680u, {source, ctx.gpr[7], ctx.gpr[8], 0u}, {ctx.fpr[12], ctx.fpr[13]}).v0);
-    std::uint32_t result = 0u;
-    if (n >= 0) {
-        call_set(rt, ctx, 0x08B79A88u, {self, source + 8u, static_cast<std::uint32_t>(n)});
-        result = 1u;
-    } else {
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = source + 8u;
-        ctx.gpr[6] = static_cast<std::uint32_t>(n);
-    }
-    ctx.gpr[3] = result;
-    ctx.gpr[2] = result;
-}
-
 
 // *a1 = the string func_08A97A6C makes from (self's word +0x14 differs from virtual slot 0x4C of the object *a3)
 // (func_08A5BB7C reports 0x08CB00F8 when that object is null).
@@ -993,7 +970,6 @@ HOT135(0x0881BC1Cu, func_0881BC1C, Word);
 HOT135(0x08A598FCu, func_08A598FC, Void);
 HOT135(0x08891E08u, func_08891E08, Word);
 HOT135(0x08A58BB8u, func_08A58BB8, Word);
-HOT135(0x08B2A7ECu, func_08B2A7EC, Word);
 HOT135(0x08A60168u, func_08A60168, Word);
 HOT135(0x08A773B8u, func_08A773B8, Word);
 HOT135(0x08C325E0u, func_08C325E0, Word);

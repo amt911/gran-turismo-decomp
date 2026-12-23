@@ -117,20 +117,6 @@ void call_then_tail_with_argument(Runtime &rt, AllegrexContext &ctx, u32 tail_ta
 void func_08808908(Runtime &rt, AllegrexContext &ctx) { call_then_tail_with_argument(rt, ctx, 0x0880881Cu); }
 void func_0881BF1C(Runtime &rt, AllegrexContext &ctx) { call_then_tail_with_argument(rt, ctx, 0x0881BCECu); }
 
-// 0x08B23D28 (a0 = this): the vtable word is stored, 0x08B1FA64(0x08D68C8C, this + 0x2C) runs and the base at this + 4 finishes (0x08B28DC4).
-void func_08B23D28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD95E0u);
-        ctx.gpr[2] = 0x08CD95E0u;
-        call(rt, ctx, 0x08B1FA64u, {0x08D68C8Cu, self + 0x2Cu});
-    }
-    tail_call(ctx, 0x08B28DC4u, {self + 4u});
-}
-
 // 0x08931EC0 and 0x08931F04 (the same code twice; a0 = this, a1 = an argument): the vtable word 0x08CC67A8 is stored, 0x0893168C(this) runs,
 // then 0x08931E54(this, argument) finishes.
 void construct_with_argument(Runtime &rt, AllegrexContext &ctx) {
@@ -150,34 +136,6 @@ void construct_with_argument(Runtime &rt, AllegrexContext &ctx) {
 void func_08931EC0(Runtime &rt, AllegrexContext &ctx) { construct_with_argument(rt, ctx); }
 void func_08931F04(Runtime &rt, AllegrexContext &ctx) { construct_with_argument(rt, ctx); }
 
-// 0x08B32AD0 (a0 = this, a1 passed on): 0x08B22C74(this, a1, 0x08C93B34) runs, then the vtable word 0x08CDA820 is stored; v0 = that word.
-void func_08B32AD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B22C74u, {self, second, 0x08C93B34u});
-    put(rt, self, 0x08CDA820u);
-    ctx.gpr[2] = 0x08CDA820u;
-}
-
-// 0x08B1C7E4 (a0 = this, a1 passed on): the vtable word 0x08CD9340 is stored, 0x08B1C68C(this, a1, -1, -1) runs and the member at this + 4
-// finishes (0x08B34DA0).
-void func_08B1C7E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD9340u);
-        ctx.gpr[2] = 0x08CD9340u;
-        call(rt, ctx, 0x08B1C68Cu, {self, second, 0xFFFFFFFFu, 0xFFFFFFFFu});
-    }
-    tail_call(ctx, 0x08B34DA0u, {self + 4u});
-}
-
 } // namespace
 } // namespace new_batch_7
 } // namespace gt::game
@@ -190,9 +148,6 @@ NEW7(0x08931F04u, func_08931F04, Word);
 NEW7(0x08AE1BF0u, func_08AE1BF0, Word);
 NEW7(0x08AE1C2Cu, func_08AE1C2C, Word);
 NEW7(0x08AE1C74u, func_08AE1C74, Word);
-NEW7(0x08B1C7E4u, func_08B1C7E4, Word);
-NEW7(0x08B23D28u, func_08B23D28, Word);
-NEW7(0x08B32AD0u, func_08B32AD0, Word);
 NEW7(0x08B83EB8u, func_08B83EB8, Word);
 NEW7(0x08B841D0u, func_08B841D0, Word);
 NEW7(0x08B843F8u, func_08B843F8, Word);

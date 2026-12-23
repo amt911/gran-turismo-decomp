@@ -457,34 +457,6 @@ void func_08C4C9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08C4C964u, {self});
 }
 
-// func_08B2A594(this, limit, source, length, extra): answers 0 at once when limit < length + 8 (unsigned); otherwise func_08B79A88(this + 8, source, length) runs and then func_08B2A438(this, length, extra, 0)
-// with f12 = 0x3EA770CA and f13 = 0x3F5BC524; v0 = 1.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): limit < length + 8 (the `bnez` to 08B2A608: v0 = 0 without any call); every compared call takes the copy.
-void func_08B2A594(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], limit = ctx.gpr[5], source = ctx.gpr[6], length = ctx.gpr[7], extra = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    const bool too_small = limit < length + 8u;
-    ctx.gpr[2] = too_small ? 1u : 0u;
-    ctx.gpr[5] = source;
-    ctx.gpr[6] = length;
-    ctx.gpr[4] = self + 8u;
-    ctx.gpr[3] = 0u;
-    if (too_small) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    (void)call_keep(rt, ctx, 0x08B79A88u, {self + 8u, source, length});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = length;
-    ctx.gpr[6] = extra;
-    ctx.fpr[12] = fbits(0x3EA770CAu);
-    ctx.fpr[13] = fbits(0x3F5BC524u);
-    ctx.gpr[7] = 0u;
-    (void)call_keep(rt, ctx, 0x08B2A438u, {self, length, extra, 0u}, {fbits(0x3EA770CAu), fbits(0x3F5BC524u)});
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
 // func_08B93F38(this, force_left, parent, key): a tree node insertion: a 24-byte node (func_08B35DA0) takes the key (+0x10 = *key, byte +0x14 = key byte 4) and func_08B5F2B8(left, node, parent, this + 4)
 // links it; this[0x14] counts one more. `left` is 1 when force_left is non-zero, the parent is the header (this + 4), or *key < parent[0x10] (signed), else 0. v0 = the node.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): force_left != 0 (the `bnez` to 08B93F8C), the comparison `*key < parent[0x10]` (the parent is always the header, so `beq a2, s1` takes the left flag), and a failed allocation (slot == 0 is impossible here: node + 0x10).
@@ -661,7 +633,6 @@ HOT85(0x08B7E518u, func_08B7E518, Word);
 HOT85(0x08C40C90u, func_08C40C90, Word);
 HOT85(0x08C40B9Cu, func_08C40B9C, Word);
 HOT85(0x08C4C9DCu, func_08C4C9DC, Word);
-HOT85(0x08B2A594u, func_08B2A594, Word);
 HOT85(0x08B93F38u, func_08B93F38, Word);
 // Not registered: every compared range was shorter than 0x88 bytes (only the tail call to func_08BDA574 ran; the insertion loop never did).
 // HOT85(0x08BDA64Cu, func_08BDA64C, Word);

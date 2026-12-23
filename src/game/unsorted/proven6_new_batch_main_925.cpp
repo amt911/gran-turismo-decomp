@@ -138,25 +138,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B17240 (a0 = object): locks 0x08D61100, stores 0x08D51100 at object + 0x10 (the second call's delay slot),
 // calls 0x08B181E0(object), then unlocks 0x08D61100 in a tail call.
 
-// 0x08B1AB08: locks 0x08D689E4, loads the byte at 0x08D68A2E in a0 and sets the byte at 0x08D68A2D (the branch's
-// delay slot, so the store always happens); when the loaded byte was clear, calls 0x08B1A9E4 with that a0. Then
-// unlocks 0x08D689E4 in a tail call.
-void func_08B1AB08(Runtime &rt, AllegrexContext &ctx) {
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = high_half(0x08D689E4u);
-        call_set(rt, ctx, 0x08B344E0u, {0x08D689E4u});
-        const u32 flag = rt.memory().load8(0x08D68A2Eu);
-        ctx.gpr[4] = flag;
-        ctx.gpr[3] = 1u;
-        ctx.gpr[2] = high_half(0x08D68A2Du);
-        rt.memory().store8(0x08D68A2Du, 1u);
-        if (flag == 0u) call_set(rt, ctx, 0x08B1A9E4u, {});
-    }
-    tail_call(ctx, 0x08B3457Cu, {0x08D689E4u});
-}
-
 // 0x08B2D78C (a0 = a handle): 0x08C7A828(handle, 0x03416102, {1}, 4, 0, 0); a negative answer sets 0x08D68CF8 to 7
 // (v0 stays the answer).
 
@@ -192,5 +173,4 @@ void func_08B5A4FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW925(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_925_p6::name, gt::ReturnKind::kind)
-NEW925(0x08B1AB08u, func_08B1AB08, Word);
 NEW925(0x08B5A4FCu, func_08B5A4FC, Word);

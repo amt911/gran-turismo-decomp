@@ -149,26 +149,6 @@ void func_08ABE044(Runtime &rt, AllegrexContext &ctx) { walk_list(rt, ctx, 0x08D
 // 0x08B2D78C (a0 = a handle): 0x08C7A828(handle, 0x03416102, {1}, 4, 0, 0); a negative answer sets 0x08D68CF8 to 7
 // (v0 stays the answer).
 
-// 0x08B2D7D8: the same with the block holding 2.
-void func_08B2D7D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handle = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = handle;
-    ctx.gpr[5] = 0x03416102u;
-    ctx.gpr[2] = 2u;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = 4u;
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = 0u;
-    put(rt, frame.at(0u), 2u);
-    const u32 result = call_set(rt, ctx, 0x08C7A828u, {handle, 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (static_cast<s32>(result) < 0) {
-        ctx.gpr[4] = 7u;
-        ctx.gpr[3] = high_half(0x08D68CF8u);
-        put(rt, 0x08D68CF8u, 7u);
-    }
-}
-
 // 0x08B5A4FC: resets the graphics library's state block 0x08D6CE00 — 0x08C7AA38(state), 0x08C7AC28(state[0x30]),
 // 0x08B84B5C(state[0x24], 0, 0) — and clears the byte at 0x08D6E0F0 in the jr's delay slot. v0 is the last call's.
 
@@ -207,6 +187,5 @@ void func_08C24790(Runtime &rt, AllegrexContext &ctx) {
 NEW925(0x08B0D8C0u, func_08B0D8C0, Word);
 NEW925(0x08AB96F4u, func_08AB96F4, Word);
 NEW925(0x08ABE044u, func_08ABE044, Word);
-NEW925(0x08B2D7D8u, func_08B2D7D8, Word);
 NEW925(0x08C2AB98u, func_08C2AB98, Word);
 NEW925(0x08C24790u, func_08C24790, Word);

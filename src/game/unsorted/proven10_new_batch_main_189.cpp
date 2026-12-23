@@ -106,36 +106,6 @@ void copy_elements_and_shrink(Runtime &rt, AllegrexContext &ctx, u32 element_cop
 // (0x08B61E98), runs 0x08B5B4F4(object, &text), drops the string's storage (0x08B60804 / 0x08C74884, the shared empty
 // representation 0x08D77498) and throws the object with 0x08B62498(object, 0x08CDAE10, 0x08B5B5FC). Nothing returns.
 
-// 0x196 (0x08B0C8D8, a0 = self, a1..a3 and t0 as given): 0x08B0C778 with all five, then 0x08B0EA48(self + 0x20, a1)
-// stored at self+8. A null block leaves mode 2 at +4 and answers -1; otherwise block+0x54 = self, 0x08B0DE84(block),
-// block+0x7C = a3, block+0x94 = t0, 0x08B0DF0C(block), then 0x08B0C880(self) and - when negative - 0x08B0C358(self).
-// v0 = that status (-1 when the block was refused).
-void func_08B0C8D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08B0C778u, {self, first, second, third, fourth});
-    const u32 block = call(rt, ctx, 0x08B0EA48u, {self + 0x20u, first});
-    put(rt, self + 8u, block);
-    u32 status;
-    if (block == 0u) {
-        put(rt, self + 4u, 2u);
-        status = 0xFFFFFFFFu;
-    } else {
-        put(rt, block + 0x54u, self);
-        call(rt, ctx, 0x08B0DE84u, {word(rt, self + 8u), second});  // a1 = second, set in the beqz delay slot
-        put(rt, word(rt, self + 8u) + 0x7Cu, third);
-        put(rt, word(rt, self + 8u) + 0x94u, fourth);
-        call(rt, ctx, 0x08B0DF0Cu, {word(rt, self + 8u)});
-        status = call(rt, ctx, 0x08B0C880u, {self});
-        if (static_cast<s32>(status) < 0) call(rt, ctx, 0x08B0C358u, {self});
-    }
-    ctx.gpr[2] = status;
-}
-
 // 0x196 (0x08C122C8, a0 = vector with its end pointer at +4, a1 = destination, a2 = source): moves
 // (word(a0+4) - a2) / 0x10 records of 0x10 bytes from a2 on to a1 through 0x089FB570, then 0x08C12284(next, end, &temp)
 // and shrinks the end pointer by (source - destination) with the low four bits cleared. v0 = the destination.
@@ -269,5 +239,4 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
 } // namespace gt::game
 
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189_p10::name, gt::ReturnKind::kind)
-NEW189(0x08B0C8D8u, func_08B0C8D8, Word);
 NEW189(0x08C122C8u, func_08C122C8, Word);

@@ -90,23 +90,6 @@ private:
 
 // --- 92-byte functions ----------------------------------------------------------------------------------------------
 
-// 0x08B340D0: a counter at 0x08D69274: while it is positive, the block (0x08CB54FC, 0x02415822, &local, 4, 0, 0) is finished by
-// 0x08C7A820 and the counter's value is released by 0x08C7A9C0, then the counter is cleared.
-void func_08B340D0(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kCounter = 0x08D69274u;
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = high_half(kCounter);  // s0: the relocated lui half, used only for the counter
-    const s32 count = static_cast<s32>(word(rt, kCounter));
-    ctx.gpr[2] = static_cast<u32>(count);
-    if (count > 0) {
-        put(rt, frame.at(0u), static_cast<u32>(count));
-        call(rt, ctx, 0x08C7A820u, {0x08CB54FCu, 0x02415822u, frame.at(0u), 4u, 0u, 0u});
-        call(rt, ctx, 0x08C7A9C0u, {word(rt, kCounter)});
-        put(rt, kCounter, 0u);
-    }
-}
-
 // 0x08B3EA88 (a0 = object, a1 = a value): index = trunc(100 * a1 / word(a0 + 0x644)) clamped to [.., count - 1], 1 when not
 // positive; v0 / v1 = the pair at a0 + 0x320 + index * 8 (the arithmetic is the FPU's: divide, multiply, truncate toward zero).
 
@@ -480,7 +463,6 @@ void func_0898E41C(Runtime &rt, AllegrexContext &ctx) { assign_from_local(rt, ct
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p9::name, gt::ReturnKind::kind)
-NEW13(0x08B340D0u, func_08B340D0, Word);
 NEW13(0x08C572C8u, func_08C572C8, Word);
 NEW13(0x08829DF8u, func_08829DF8, Word);
 NEW13(0x08805C0Cu, func_08805C0C, Word);

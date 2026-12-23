@@ -88,90 +88,6 @@ inline std::int8_t byte_at(psprecomp::Runtime &rt, std::uint32_t address) { retu
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B1CA60(this, value (a2:a3), count (t0)): the bit writer of a stream object. this[4] = the output pointer, this[8] = the byte being filled, this[0xC] = the bits already in it (0-7). The `count` top bits of the 64-bit value (the value is first
-// shifted left by 64 - count) are appended, most significant first, a byte at a time: each round takes min(8 - bits, count left) bits; a full byte is stored at the pointer and the pointer moves on. After the last round a partly filled byte is stored at the
-// pointer without moving it, and the three fields are written back. v0 = the byte being filled (low 8 bits).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a count that outgrows the byte in progress (`room < left`: the byte is completed and stored, the pointer advances, 0x08B1CB14-0x08B1CB20, and a second round runs) never occurred: every compared call added its bits to the byte in one round and only the partly filled byte was stored.
-void func_08B1CA60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::int32_t count = signed_of(ctx.gpr[8]);
-    std::uint32_t pending = byte_u(rt, self + 8u);
-    std::uint32_t cursor = word(rt, self + 4u);
-    std::uint32_t bits = word(rt, self + 0xCu);
-    std::uint64_t value = (static_cast<std::uint64_t>(ctx.gpr[7]) << 32u | ctx.gpr[6]) << ((0x40u - ctx.gpr[8]) & 63u);
-    std::int32_t left = count;
-    if (left != 0) {
-        do {
-            const std::int32_t room = 8 - signed_of(bits);
-            std::uint32_t chunk;
-            if (room < left) {
-                chunk = static_cast<std::uint32_t>(room);
-                left -= room;
-            } else {
-                chunk = static_cast<std::uint32_t>(left);
-                left = 0;
-            }
-            pending |= static_cast<std::uint32_t>(value >> ((bits + 0x38u) & 63u));
-            bits += chunk;
-            if (bits == 8u) {
-                rt.memory().store8(cursor, static_cast<std::uint8_t>(pending));
-                bits = 0u;
-                ++cursor;
-                pending = 0u;
-            }
-            value <<= (chunk & 63u);
-        } while (left != 0);
-    }
-    ctx.gpr[2] = pending & 0xFFu;
-    if (bits != 0u) rt.memory().store8(cursor, static_cast<std::uint8_t>(pending));
-    put(rt, self + 0xCu, bits);
-    put(rt, self + 4u, cursor);
-    rt.memory().store8(self + 8u, static_cast<std::uint8_t>(ctx.gpr[2]));
-}
-
-// func_08B2068C(this, delta): a position this[0] moved by `delta` inside the range [this[4], this[8]) (empty range: nothing happens, v0 = 0). With this[0xC] set the position wraps around (this[0xD] = 1 when the new position was outside the range) by
-// adding or subtracting the range length until it is inside; with this[0xC] clear it is clamped to this[4] .. this[8] - 1. v0 = 1 when the position changed, else 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the empty range (0x08B20694), the wrap-around mode (this[0xC] set: the outside flag at this[0xD], the add loop 0x08B206E8-0x08B206F8 and the subtract loop 0x08B2070C-0x08B20720) and both clamps (position below the low end 0x08B2072C, at or above the high end 0x08B20740) never ran, and the answer was always 0 (the position unchanged): the clamp mode was only compared with the position already inside the range -> the wrap and clamp paths are read from the asm only.
-void func_08B2068C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::int32_t low = signed_of(word(rt, self + 4u)), high = signed_of(word(rt, self + 8u));
-    ctx.gpr[7] = static_cast<std::uint32_t>(low);
-    ctx.gpr[8] = static_cast<std::uint32_t>(high);
-    if (low == high) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::int32_t old = signed_of(word(rt, self));
-    std::int32_t position = static_cast<std::int32_t>(static_cast<std::uint32_t>(old) + ctx.gpr[5]);
-    put(rt, self, static_cast<std::uint32_t>(position));
-    if (byte_u(rt, self + 0xCu) != 0u) {
-        rt.memory().store8(self + 0xDu, (position < low || position >= high) ? 1u : 0u);
-        const std::uint32_t length = static_cast<std::uint32_t>(high) - static_cast<std::uint32_t>(low);
-        if (position < low) {
-            do {
-                position = static_cast<std::int32_t>(static_cast<std::uint32_t>(position) + length);
-                put(rt, self, static_cast<std::uint32_t>(position));
-            } while (position < low);
-        }
-        if (position >= high) {
-            position = static_cast<std::int32_t>(static_cast<std::uint32_t>(position) - length);
-            while (position >= high) position = static_cast<std::int32_t>(static_cast<std::uint32_t>(position) - length);
-            put(rt, self, static_cast<std::uint32_t>(position));
-        }
-    } else {
-        if (position < low) {
-            position = low;
-            put(rt, self, static_cast<std::uint32_t>(low));
-        }
-        if (position >= high) {
-            position = high - 1;
-            put(rt, self, static_cast<std::uint32_t>(position));
-        }
-    }
-    ctx.gpr[6] = static_cast<std::uint32_t>(position);
-    ctx.gpr[2] = old != position ? 1u : 0u;
-}
-
 // func_08BB9C24 / func_08BB9E4C (a family: only the second guarded static differs): the pointer a0 (null: v0 = 0) holds an object o; its virtual slot 8 answers a type key (null o: the key is the holder D_08D75878, a guarded static zeroed on first use
 // through func_08B6441C / func_08B64494 with the guard D_08D75290); a second guarded static `second_object` (guard `second_guard`) is zeroed the same way; v0 = *a0 + 4 when the key equals that second static, else 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null a0 (v0 = 0), a null first object (the guarded static holder D_08D75878, its acquire and zeroing, 0x08BB9C68-0x08BB9CA8), the first-use initialisation of the second guarded static (0x08BB9CC8-0x08BB9CE8) and a key different from the second static (v0 = 0, 0x08BB9CF0) never ran: the key was always the virtual answer and equal to the second static.
@@ -476,8 +392,6 @@ void func_0884A6DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { bo
 
 #define HOT88(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_88::name, gt::ReturnKind::kind)
 #define HOT88N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_88::name, gt::ReturnKind::kind)
-HOT88(0x08B1CA60u, func_08B1CA60, Word);
-HOT88(0x08B2068Cu, func_08B2068C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088941A0u, func_088941A0, Word);
 // Not registered (never reached by the routes (calls 0) in the fast gates): HOT88(0x088A1A3Cu, func_088A1A3C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088D7158u, func_088D7158, Word);

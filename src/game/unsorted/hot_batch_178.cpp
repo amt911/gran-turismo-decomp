@@ -728,7 +728,6 @@ void func_08B0CE24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = self;
     tail_call(ctx, 0x08B17E84u, {self + 0x24u});
 }
-void func_08B10048(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[7] &= 0xFFu; G[8] = G[7]; G[7] = frame.at(0u); for (std::uint32_t offset = 0u; offset < 0x10u; offset += 4u) put(rt, frame.at(offset), 0u); call_here(rt, ctx, 0x08B0F840u); }
 // When word(self+0x38) is non-null, calls 0x08B0DF0C on the object first; then tail-calls 0x08B0DEB0
 // with the same object.
 void func_08B1029C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1131,7 +1130,6 @@ HOT178(0x08AF7FF8u, func_08AF7FF8, Word);
 HOT178(0x08B09320u, func_08B09320, Word);
 HOT178(0x08B0B120u, func_08B0B120, Word);
 HOT178(0x08B0CE24u, func_08B0CE24, Word);
-HOT178(0x08B10048u, func_08B10048, Word);
 HOT178(0x08B1029Cu, func_08B1029C, Word);
 // HOT178(0x08B14EC0u, func_08B14EC0, Word);  // no comparable synthetic case yet
 // HOT178(0x08B14F64u, func_08B14F64, Word);  // no comparable synthetic case yet

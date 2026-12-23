@@ -392,55 +392,6 @@ void func_089B7CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 tail_argument = 0u;
     if (walk_flagged_nodes(rt, ctx, tail_object, tail_argument)) call_set(rt, ctx, 0x089B7C80u, {tail_object, tail_argument, 0u});
 }
-// 0x08B2D314 (a1 = a pointer whose word +4 holds event bits; v0 = 0): the state word 0x08D68D40 and the handle word 0x08D68D58 of a worker, the busy byte 0x08D68D4C. Unless the state word
-// 0x08D68CF8 is 1 the busy byte is set; bits without 0x80 clear it again. Bit 1 starts the worker: state = 1, the handle 0x08C7AA18(0x08CB53E8, 0x08B2D824, 0x20, 0x1000, 0x200000, 0,
-// stack word 0xFF) is stored (a negative one sets the state 2 and leaves the byte set), else 0x08C7A9D0(handle, 4, &0xFF) runs. The other bits set the state 3 (bit 2), 4 (0x40),
-// 5 (0x20), 6 (8), 7 (0x10) or 8, in that order of priority.
-void func_08B2D314(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kState = 0x08D68D40u;
-    constexpr u32 kBusy = 0x08D68D4Cu;
-    constexpr u32 kHandle = 0x08D68D58u;
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x18u}, {17u, 0x14u}});
-    ctx.gpr[2] = 1u;
-    ctx.gpr[10] = 1u;
-    const u32 running = word(rt, 0x08D68CF8u);
-    store8(kBusy, 1u);
-    ctx.gpr[2] = 0u;
-    if (running == 1u) {
-        store8(kBusy, 0u);
-        return;
-    }
-    const u32 events = word(rt, ctx.gpr[5] + 4u);
-    ctx.gpr[5] = events;
-    if ((events & 0x80u) == 0u) {
-        store8(kBusy, 0u);
-        return;
-    }
-    if ((events & 1u) != 0u) {
-        put(rt, frame.at(0u), 0xFFu);
-        put(rt, kState, 1u);
-        const s32 handle = static_cast<s32>(call_set(rt, ctx, 0x08C7AA18u, {0x08CB53E8u, 0x08B2D824u, 0x20u, 0x1000u, 0x00200000u, 0u}));
-        put(rt, kHandle, static_cast<u32>(handle));
-        if (handle < 0) {
-            put(rt, kState, 2u);
-        } else {
-            call_set(rt, ctx, 0x08C7A9D0u, {static_cast<u32>(handle), 4u, frame.at(0u)});
-            store8(kBusy, 0u);
-        }
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    u32 state = 8u;
-    if ((events & 2u) != 0u) state = 3u;
-    else if ((events & 0x40u) != 0u) state = 4u;
-    else if ((events & 0x20u) != 0u) state = 5u;
-    else if ((events & 8u) != 0u) state = 6u;
-    else if ((events & 0x10u) != 0u) state = 7u;
-    put(rt, kState, state);
-    store8(kBusy, 0u);
-    ctx.gpr[2] = 0u;
-}
 // 0x08C72194 (a0 = the stream, a1 = a character (low byte, sign-extended); v0 = a0): `ostream::put`. A sentry is built on the stack by 0x08C70314(frame, stream) (byte at frame + 0 = ok, the
 // stream pointer it keeps at frame + 4). When it is ok the stream buffer (word at stream + virtual-base offset + 0x78; the offset is word(vtable - 0xC)) takes the byte: room (put pointer +0x14
 // below the end +0x18) stores it and moves the pointer, otherwise the buffer's virtual +0x34 (overflow) answers, and -1 sets the error bit with 0x08C54CFC(stream part, state | 1).
@@ -718,7 +669,6 @@ HOT320(0x08B76940u, func_08B76940, Word);
 HOT320(0x08C696CCu, func_08C696CC, Word);
 HOT320(0x08C69864u, func_08C69864, Word);
 HOT320(0x089B7CF8u, func_089B7CF8, Word);
-HOT320(0x08B2D314u, func_08B2D314, Word);
 HOT320(0x08C72194u, func_08C72194, Word);
 HOT320(0x08A265F8u, func_08A265F8, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);

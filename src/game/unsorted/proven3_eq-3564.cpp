@@ -103,16 +103,6 @@ void func_08ABB1B8(Runtime &rt, AllegrexContext &ctx) { for_each_node(rt, ctx, 0
 void func_08B0D178(Runtime &rt, AllegrexContext &ctx) { for_each_node(rt, ctx, 0x08D7734Cu, 0x08D70000u, 0x8u); }
 void func_08B0D1C4(Runtime &rt, AllegrexContext &ctx) { for_each_node(rt, ctx, 0x08D7734Cu, 0x08D70000u, 0xCu); }
 
-// 0x08ABA314 first, then the same walk as 0x08AB9FC0 over the list at 0x08CFFA18.
-void func_08AB9588(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    invoke(rt, ctx, 0x08ABA314u, {});
-    ctx.gpr[2] = 0x08D00000u;
-    ctx.gpr[16] = word(rt, 0x08CFFA18u);
-    walk_array_list(rt, ctx, 4u, 0x14u);
-}
-
 // Tail call of 0x08ACC8F0 with the word a0 points to.
 
 }  // namespace
@@ -128,4 +118,3 @@ NEWM(0x08ABB16Cu, func_08ABB16C);
 NEWM(0x08ABB1B8u, func_08ABB1B8);
 NEWM(0x08B0D178u, func_08B0D178);
 NEWM(0x08B0D1C4u, func_08B0D1C4);
-NEWM(0x08AB9588u, func_08AB9588);

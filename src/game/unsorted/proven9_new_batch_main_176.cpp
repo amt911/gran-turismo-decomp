@@ -228,26 +228,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 // 0x089B17B8 (a0 = this): 0x089B17AC(this) then five members are reset (0x089B0044, 0x089AB008, 0x089B05F8,
 // 0x089B08E4, 0x089AFF3C), each with a zero argument, and 0x089B0284(this, 0) finishes as the tail call.
 
-// 0x08B180F4 (a0 = this): the first virtual (vtable +0x1C) runs with a1 = 0, the record at this + 0x1860 + index * 8
-// (index at +0x1874) goes to 0x08B24D84(this, second, third), the index flips between 0 and 1, and the second virtual
-// (vtable +0x18) finishes with this as the tail call.
-void func_08B180F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 vtable = word(rt, self);
-    const u32 entry = word(rt, vtable + 0x1Cu);
-    ctx.gpr[2] = vtable;  // the callee starts with v0 = the vtable, not the entry
-    call(rt, ctx, entry, {self, 0u});
-    const u32 record = self + word(rt, self + 0x1874u) * 8u + 0x1860u;
-    call_keep(rt, ctx, 0x08B24D84u, {self, word(rt, record + 4u), word(rt, record + 8u)});
-    put(rt, self + 0x1874u, word(rt, self + 0x1874u) ^ 1u);
-    const u32 vtable_after = word(rt, self);
-    ctx.gpr[3] = vtable_after;
-    tail_call(ctx, word(rt, vtable_after + 0x18u), {self});
-}
-
 // 0x08B09448 (a0 stored in the record at sp + 0xC): a four-word record {0, 0x2000, 0x08B098A8, a0} is built on the
 // stack, 0x08B2E314(3, -6) and 0x08B2E134 feed 0x08B2E7DC(record + 8, record, size), and its result is stored to the
 // global 0x08D4744C and handed to 0x08B2E214 (the store happens before that call). v0 = the last call's result.
@@ -285,4 +265,3 @@ void func_08B180F4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p9::name, gt::ReturnKind::kind)
-NEW176(0x08B180F4u, func_08B180F4, Word);

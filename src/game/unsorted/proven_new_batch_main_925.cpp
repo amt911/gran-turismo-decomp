@@ -135,24 +135,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B0D90C: the same list with the virtual at +8.
 
-// 0x08B17240 (a0 = object): locks 0x08D61100, stores 0x08D51100 at object + 0x10 (the second call's delay slot),
-// calls 0x08B181E0(object), then unlocks 0x08D61100 in a tail call.
-void func_08B17240(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved_s0(ctx);
-        SavedS1 saved_s1(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = high_half(0x08D61100u);
-        call_set(rt, ctx, 0x08B34888u, {0x08D61100u});
-        ctx.gpr[4] = self;
-        put(rt, self + 0x10u, 0x08D51100u);
-        call_set(rt, ctx, 0x08B181E0u, {self});
-    }
-    tail_call(ctx, 0x08B34B24u, {0x08D61100u});
-}
-
 // 0x08B1AB08: locks 0x08D689E4, loads the byte at 0x08D68A2E in a0 and sets the byte at 0x08D68A2D (the branch's
 // delay slot, so the store always happens); when the loaded byte was clear, calls 0x08B1A9E4 with that a0. Then
 // unlocks 0x08D689E4 in a tail call.
@@ -181,4 +163,3 @@ void func_08B17240(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW925(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_925::name, gt::ReturnKind::kind)
-NEW925(0x08B17240u, func_08B17240, Word);

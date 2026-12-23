@@ -255,28 +255,6 @@ private:
 // 0x08AF2D20: rotates the three words of the record 0x08AF296C() answers through the three stack words at sp, then
 // 0x08C3F8BC(first, second) runs and a nonzero first word is released (0x08B35254).
 
-// 0x08B1297C (a0 = this, a1 = a holder): the state record at *(holder + 0x10); a non-negative first word is released
-// (0x08B33A24), a positive word +0x10 adds this[0x254] to word +4, and 0x08B11F8C(this, this + 0xAC,
-// word + 4 + word + 8) answers: word +0x10 becomes -1 and word 0 the answer.
-void func_08B1297C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    const u32 state = word(rt, ctx.gpr[5] + 0x10u);
-    ctx.gpr[16] = state;
-    const s32 handle = static_cast<s32>(word(rt, state));
-    if (handle >= 0) call_set(rt, ctx, 0x08B33A24u, {static_cast<u32>(handle)});
-    u32 size = word(rt, state + 4u);
-    if (static_cast<s32>(word(rt, state + 0x10u)) > 0) {
-        size += word(rt, self + 0x254u);
-        put(rt, state + 4u, size);
-    }
-    const u32 answer = call_set(rt, ctx, 0x08B11F8Cu, {self, self + 0xACu, size + word(rt, state + 8u)});
-    put(rt, state + 0x10u, 0xFFFFFFFFu);
-    put(rt, state, answer);
-}
-
 // 0x08B32228 (a0 = a value): one-time path behind the byte at 0x08D6916C. A nonzero byte returns 1; zero runs
 // 0x08B2EEB8(0x08D69124), and 0x08B321C8(value) answers: nonzero finishes 0x08B2EEB8(0x08D69110) and returns 1,
 // zero finishes 0x08B2EE2C(0x08D69124) and returns 0.
@@ -416,7 +394,6 @@ void func_08B1297C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p9::name, gt::ReturnKind::kind)
-NEW16(0x08B1297Cu, func_08B1297C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

@@ -133,28 +133,6 @@ void func_0880BDC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B2E314(3, -6) and 0x08B2E134 feed 0x08B2E7DC(record + 8, record, size), and its result is stored to the global
 // 0x08D4744C and handed to 0x08B2E214 (the store happens before that call). v0 = the last call's result.
 
-// 0x08B0C6B8 (a0 = a name, a1 = a value): the name is looked up (0x08B0C43C); with an object found, its second virtual
-// (vtable +0x80) finishes the work with (object, name, value) as a tail call, otherwise v0 = -1.
-void func_08B0C6B8(psprecomp::Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    u32 function = 0u;
-    u32 found = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = value;
-        found = call(rt, ctx, 0x08B0C43Cu, {self});
-        if (found == 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        function = word(rt, word(rt, found) + 0x80u);
-    }
-    tail_call(ctx, function, {found, self, value});
-}
-
 // 0x08B5A270 (a0 = a table, a1 = a value): the table's slot number comes from 0x08B5A018(a0); unless it is 0xFF the record
 // is prepared (0x08B59B38(table, table + 0x202, 2, slot)) and the word at table + slot * 16 + 8 is the answer. v0 = 0 for
 // slot 0xFF.
@@ -279,28 +257,6 @@ void func_08A563E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // vtable + 8 with (self, object); without one, a record is built (0x08B4E648(sp)) and applied (0x08B4E734(self, record)).
 // v0 = self.
 
-// 0x08B0C650 (a0 = a name, a1 = a value): 0x08B0C43C(name) looks the object up; found, its third virtual (vtable + 0x84)
-// runs with (object, name, value, 1) as a tail call; otherwise v0 = -1.
-void func_08B0C650(psprecomp::Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    u32 found = 0u;
-    u32 function = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = value;
-        found = call(rt, ctx, 0x08B0C43Cu, {self});
-        if (found == 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        function = word(rt, word(rt, found) + 0x84u);
-    }
-    tail_call(ctx, function, {found, self, value, 1u});
-}
-
 // 0x08B174D4: the table 0x08D6112C is prepared (0x08B1728C) and the two globals 0x08D62B40 and 0x08D62B3C are released
 // (0x08B1B99C) and cleared when present. v0 ends as the last value loaded (0) or as the second release's result.
 
@@ -400,12 +356,10 @@ void func_08AA5E24(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14::name, gt::ReturnKind::kind)
-NEW14(0x08B0C6B8u, func_08B0C6B8, Word);
 NEW14(0x08C3D0C8u, func_08C3D0C8, Word);
 NEW14(0x088EF470u, func_088EF470, Word);
 NEW14(0x089DA768u, func_089DA768, Float);
 NEW14(0x08A563E8u, func_08A563E8, Word);
-NEW14(0x08B0C650u, func_08B0C650, Word);
 NEW14(0x08B85860u, func_08B85860, Word);
 NEW14(0x08C4130Cu, func_08C4130C, Word);
 NEW14(0x08C41374u, func_08C41374, Word);

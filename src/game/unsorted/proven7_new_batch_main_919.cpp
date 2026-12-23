@@ -171,18 +171,6 @@ void func_08ACCD34(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08B114A4: func_08B11434(a0) runs with s0 = a1, then func_08B10A40(a1) takes over.
 
-// 0x08B120E0: func_08C7B200(this) runs under a 0x10 frame with s0 = this, then func_08B2EE2C(this + 0x4D8) takes over.
-void func_08B120E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08C7B200u, {self});
-    }
-    tail_call(ctx, 0x08B2EE2Cu, {self + 0x4D8u});
-}
-
 // 0x08B1B99C: func_08B2E224(this) then func_08B2E28C(this), both with this in a0.
 
 // 0x08B31960: v0 = 1 when func_08C7B1F8(a0) answered exactly 1 (`xori v0, v0, 1` then `sltiu v0, v0, 1`).
@@ -207,5 +195,4 @@ void func_08B322A0(Runtime &rt, AllegrexContext &ctx) {
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p7::name, gt::ReturnKind::kind)
 NEW919(0x08A64E60u, func_08A64E60, Word);
 NEW919(0x08ACCD34u, func_08ACCD34, Word);
-NEW919(0x08B120E0u, func_08B120E0, Word);
 NEW919(0x08B322A0u, func_08B322A0, Word);

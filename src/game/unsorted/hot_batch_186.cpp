@@ -1148,32 +1148,6 @@ void func_08B09A7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08B3457Cu);
 }
-// Calls 0x08B0C43C on a0. An object returned there gets its vtable's virtual at +0x8C tail-called with a0 = the object and
-// a1 = the original a0; a null result returns v0 = v1 = -1.
-void func_08B0C56C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    bool tail = false;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        call_here(rt, ctx, 0x08B0C43Cu);
-        const u32 object = ctx.gpr[2];
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = self;
-        if (object != 0u) {
-            ctx.gpr[3] = word(rt, object);
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x8Cu);
-            target = ctx.gpr[2];
-            ctx.gpr[25] = target;
-            tail = true;
-        } else {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            ctx.gpr[3] = 0xFFFFFFFFu;
-        }
-    }
-    if (tail) jump(ctx, target);
-}
 // Calls 0x08B34888 on the sub-object at +4, sets the flag byte at +0xE8 to 1, calls 0x08B34B24 on the sub-object, and returns
 // v0 = 1 when the flag was 0 before, else 0.
 void func_08B0DD88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 4u; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08B34888u); G[2] = 1u; G[18] = load8(G[16] + 0xE8u); G[4] = G[17]; store8(G[16] + 0xE8u, G[2]); call_here(rt, ctx, 0x08B34B24u); G[2] = G[18] ^ 1u; } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -2061,7 +2035,6 @@ HOT186(0x08AFBAFCu, func_08AFBAFC, Word);
 HOT186(0x08B0162Cu, func_08B0162C, Word);
 HOT186(0x08B084F0u, func_08B084F0, Word);
 HOT186(0x08B09A7Cu, func_08B09A7C, Word);
-HOT186(0x08B0C56Cu, func_08B0C56C, DoubleWord);
 // HOT186(0x08B0DD88u, func_08B0DD88, Word);  // no comparable synthetic case yet
 HOT186(0x08B15C30u, func_08B15C30, Word);
 HOT186(0x08B21484u, func_08B21484, Word);

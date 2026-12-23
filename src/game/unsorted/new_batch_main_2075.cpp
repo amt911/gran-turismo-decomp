@@ -144,64 +144,7 @@ void initialise_three_arguments(Runtime &rt, AllegrexContext &ctx) {
 void func_08931F48(Runtime &rt, AllegrexContext &ctx) { initialise_three_arguments(rt, ctx); }
 void func_08931F9C(Runtime &rt, AllegrexContext &ctx) { initialise_three_arguments(rt, ctx); }
 
-// 0x08B2C9B0 (a0 = this, a1, a2): vtable 0x08CDA710, 0x08B2C2C8(this + 0x58), then 0x08B2C8A0(this, a1, a2) (tail call).
-void func_08B2C9B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    {
-        SavedRegisters saved(ctx, kS0S1S2);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = first;
-        ctx.gpr[18] = second;
-        put(rt, self, 0x08CDA710u);
-        call(rt, ctx, 0x08B2C2C8u, {self + 0x58u});
-    }
-    tail_call(ctx, 0x08B2C8A0u, {self, first, second});
-}
-
-// 0x08B1CF70 (a0 = this, a1, a2): vtable 0x08CD9350, 0x08B28DCC(this + 4, a1, a2), then a1 at +0x2C, a2 at +0x30 and a
-// zero at +0x34; v0 = the constructor's result.
-void func_08B1CF70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    SavedRegisters saved(ctx, kS0S1S2);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = first;
-    ctx.gpr[18] = second;
-    put(rt, self, 0x08CD9350u);
-    call(rt, ctx, 0x08B28DCCu, {self + 0x4u, first, second});
-    put(rt, self + 0x2Cu, first);
-    put(rt, self + 0x30u, second);
-    put(rt, self + 0x34u, 0u);
-}
-
 // 0x08A1C49C (a0 = this): vtable 0x08CD0B38, the member at +0x14 released (object at +0x18), then 0x08A780B0(this).
-
-// 0x08AB9F60 (a0 = this, a1 = a value): vtable 0x08CD5FB8, the list node at +4 linked in front of the global list head
-// 0x08D77180, 0x08C3C138(this + 0xC, this, 0x08D70000) (the relocated `lui a2, 0xA` half), then a1 at +0x18;
-// v0 = the call's result.
-void func_08AB9F60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedRegisters saved(ctx, kS0S1);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = value;
-    put(rt, self, 0x08CD5FB8u);
-    const u32 node = self + 0x4u;
-    ctx.gpr[2] = node;
-    const u32 previous = word(rt, 0x08D77180u);
-    put(rt, node + 4u, self);
-    put(rt, node, previous);
-    put(rt, 0x08D77180u, node);
-    const u32 relocated_high = (0x08D77180u >> 16) << 16;  // what the relocated `lui a2, 0xA` holds
-    call(rt, ctx, 0x08C3C138u, {self + 0xCu, self, relocated_high});
-    put(rt, self + 0x18u, value);
-}
 
 // 0x08B3A584 (a0, a1 passed on): 0x08B3DF80(this, a1, 2, 1) builds it; when the hook word 0x08D694F0 is set it runs
 // (this, a1, 1) as a tail call. v0 is the relocated `lui v0, 0x9` half 0x08D70000 either way.
@@ -268,55 +211,12 @@ void func_08B2FEB4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B28DC4u, {self + 0x8FCu});
 }
 
-// 0x08B118A4 (a0 = this): vtable 0x08CD7CA8, then each member initialized in turn: +4 (with this), +0x14, +0x40, +0x4C,
-// +0x58, +0x64; the word at +0x10 and the four words +0x90..+0x9C cleared. v0 = the last initializer's result.
-void func_08B118A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, kS0);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CD7CA8u);
-    call(rt, ctx, 0x08C4C88Cu, {self + 0x4u, self});
-    put(rt, self + 0x10u, 0u);
-    call(rt, ctx, 0x08B28D34u, {self + 0x14u});
-    call(rt, ctx, 0x08C4C82Cu, {self + 0x40u});
-    call(rt, ctx, 0x08C4C82Cu, {self + 0x4Cu});
-    call(rt, ctx, 0x08C4C82Cu, {self + 0x58u});
-    call(rt, ctx, 0x08B28D34u, {self + 0x64u});
-    put_byte(rt, self + 0x9Cu, 0u);
-    put(rt, self + 0x90u, 0u);
-    put(rt, self + 0x94u, 0u);
-    put(rt, self + 0x98u, 0u);
-}
-
 // 0x088F200C (a0 = this): vtable 0x08CC3B48, 0x088F1C98(this), the member at +8 released (object at +0xC), then the
 // base vtable 0x08CBF518 goes to *this; v0 = 0x08CBF518.
 
 // 0x088E642C (a0 = this holding the object, a2 and a3 passed on): the object's member at +0xEC is locked, its virtual at
 // +0x50 (called with the object and -1) answers a record that receives a2 at +0x30 and a3 at +0x34 (skipped when the
 // answer is null, `beql`); the object's member at +0xEC is unlocked (0x08B3457C, tail call).
-
-// 0x08B21BF8 (a0 = this): vtable 0x08CD9538, the member at +4 initialized, +0x2C / +0x30 cleared, 0x08C4FB18(this+0x34,
-// this) and 0x08C4FB30(this + 0x40), then the shared block address 0x08D68B7C at +0x60 and +0x5C and zeros at +0x6C,
-// +0x64 and +0x68; v0 = 0x08D68B7C.
-void func_08B21BF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, kS0);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CD9538u);
-    call(rt, ctx, 0x08B28DCCu, {self + 0x4u});
-    put(rt, self + 0x2Cu, 0u);
-    put(rt, self + 0x30u, 0u);
-    call(rt, ctx, 0x08C4FB18u, {self + 0x34u, self});
-    call(rt, ctx, 0x08C4FB30u, {self + 0x40u});
-    put(rt, self + 0x60u, 0x08D68B7Cu);
-    put(rt, self + 0x6Cu, 0u);
-    put(rt, self + 0x5Cu, 0x08D68B7Cu);
-    put(rt, self + 0x64u, 0u);
-    put(rt, self + 0x68u, 0u);
-    ctx.gpr[2] = 0x08D68B7Cu;
-}
 
 } // namespace
 } // namespace new_batch_main_2075
@@ -329,11 +229,6 @@ NEW2075(0x0899485Cu, func_0899485C, Word);
 NEW2075(0x089947C4u, func_089947C4, Word);
 NEW2075(0x08931F48u, func_08931F48, Word);
 NEW2075(0x08931F9Cu, func_08931F9C, Word);
-NEW2075(0x08B2C9B0u, func_08B2C9B0, Word);
-NEW2075(0x08B1CF70u, func_08B1CF70, Word);
-NEW2075(0x08AB9F60u, func_08AB9F60, Word);
 NEW2075(0x08B3A584u, func_08B3A584, Word);
 NEW2075(0x08C73A28u, func_08C73A28, Word);
 NEW2075(0x08B2FEB4u, func_08B2FEB4, Word);
-NEW2075(0x08B118A4u, func_08B118A4, Word);
-NEW2075(0x08B21BF8u, func_08B21BF8, Word);

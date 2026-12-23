@@ -131,20 +131,6 @@ void call_then_store(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
 // 0x08AC1164 (t0 = pointer to two words, a0-a3 pass through, t1 = a byte): the two words go to a stack block with zeros at +8 and
 // +0xC, then func_08AC0F08(a0, a1, a2, a3, block, byte).
 
-// 0x08B09618 (a0 = object, a1 = argument): func_08B09264(object) runs, then func_08B0957C(object, argument) is a tail call.
-void func_08B09618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        (void)call_keep(rt, ctx, 0x08B09264u, {self});
-    }
-    tail_call(ctx, 0x08B0957Cu, {self, argument});
-}
-
 // 0x08B0FBC8 (a0-a2 pass through, a3 = pointer to two words, t0 = a byte): the two words go to a stack block with zeros at 0 and 4,
 // then func_08B0F840(a0, a1, a2, block, byte).
 
@@ -214,39 +200,11 @@ void func_08BBD380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// 0x08B102D0 (a0 = object): func_08B2E924(object) runs, then slot 0x3C of the object's vtable is a tail call with the object
-// (v0 = the vtable when it starts).
-void func_08B102D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        (void)call_set(rt, ctx, 0x08B2E924u, {self});
-    }
-    const std::uint32_t table = word(rt, self);
-    ctx.gpr[2] = table;
-    tail_call(ctx, word(rt, table + 0x3Cu), {self});
-}
-
 // 0x08B1202C (a0, a1): func_08B26B74(&buffer[0x1840], a0, a1, 0) fills the buffer, which func_08B24DB4(&buffer) then releases.
 void func_08B1202C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x1840u);
     (void)call_set(rt, ctx, 0x08B26B74u, {frame.at(0u), ctx.gpr[4], ctx.gpr[5], 0u});
     (void)call_set(rt, ctx, 0x08B24DB4u, {frame.at(0u)});
-}
-
-// 0x08B28CD4 (a0 = object): func_08B34880(object), func_08B28C04(object), then func_08B34B1C(object) as a tail call.
-void func_08B28CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        (void)call_set(rt, ctx, 0x08B34880u, {self});
-        (void)call_set(rt, ctx, 0x08B28C04u, {self});
-    }
-    tail_call(ctx, 0x08B34B1Cu, {self});
 }
 
 // 0x08BEF08C (a0 = source, a1 = end, a2 = destination): copies floats from source to destination while the source advances
@@ -299,13 +257,10 @@ void func_088D5D54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define NEW1610(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1610::name, gt::ReturnKind::kind)
 NEW1610(0x08AD9708u, func_08AD9708, Float);
-NEW1610(0x08B09618u, func_08B09618, Word);
 NEW1610(0x08AF75DCu, func_08AF75DC, Word);
 NEW1610(0x08B48BFCu, func_08B48BFC, Word);
 NEW1610(0x08BBD380u, func_08BBD380, Word);
-NEW1610(0x08B102D0u, func_08B102D0, Word);
 NEW1610(0x08B1202Cu, func_08B1202C, Word);
-NEW1610(0x08B28CD4u, func_08B28CD4, Word);
 NEW1610(0x08BEF08Cu, func_08BEF08C, Word);
 NEW1610(0x088D5AC8u, func_088D5AC8, Word);
 NEW1610(0x088D5D54u, func_088D5D54, Word);

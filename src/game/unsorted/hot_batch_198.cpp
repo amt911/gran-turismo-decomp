@@ -740,47 +740,6 @@ void func_08B1815C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08B7B2E4(self + 0x1878); unless that answers 2 (answering 0 runs 0x08B25968(self) first) the virtual at +0x1C is
 // called with 1.
 void func_08B181E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(4u), G[4]); put(rt, G[4] + 0x1874u, 0u); call_here(rt, ctx, 0x08B24D6Cu); G[4] = word(rt, frame.at(4u)); G[3] = word(rt, G[4]); put(rt, frame.at(0u), G[4]); G[2] = word(rt, G[3] + 0x18u); call_here(rt, ctx, G[2]); G[2] = word(rt, frame.at(4u)); G[4] = G[2] + 0x1878u; call_here(rt, ctx, 0x08B7B2E4u); G[3] = G[2]; G[4] = word(rt, frame.at(0u)); bool call = true; if (G[2] == 0u) { call_here(rt, ctx, 0x08B25968u); G[2] = word(rt, frame.at(4u)); } else { G[2] = 2u; const bool two = G[3] == G[2]; if (two) call = false; else G[2] = word(rt, frame.at(4u)); } if (call) { G[3] = word(rt, G[2]); G[4] = G[2]; G[2] = word(rt, G[3] + 0x1Cu); G[5] = 1u; call_here(rt, ctx, G[2]); } } }
-// 0x08B2D45C (a0 = an argument for 0x08C7B160): the state word at 0x08D68CFC picks what is closed: 2 closes both
-// 0x08CB5400 and 0x08CB541C (0x08C7B158), 3 first runs 0x08C7B160(a0) and then closes both, 1 closes only 0x08CB541C;
-// the state word is cleared and v0 = the last 0x08C7B158 answer (0 when nothing was closed).
-void func_08B2D45C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = ctx.gpr[16];
-    const u32 argument = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = 0x08D70000u;
-    const u32 state = word(rt, 0x08D68CFCu);
-    bool close_first = false;
-    bool close_second = false;
-    u32 result = 0;
-    if (state == 2u) {
-        close_first = true;
-        close_second = true;
-    } else if (state == 3u) {
-        ctx.gpr[4] = argument;
-        call_here(rt, ctx, 0x08C7B160u);
-        close_first = true;
-        close_second = true;
-    } else {
-        ctx.gpr[4] = 0u;
-        close_second = state == 1u;
-    }
-    if (close_first) {
-        ctx.gpr[4] = 0x08CB5400u;
-        ctx.gpr[5] = 0u;
-        ctx.gpr[6] = 0u;
-        call_here(rt, ctx, 0x08C7B158u);
-    }
-    if (close_second) {
-        ctx.gpr[4] = 0x08CB541Cu;
-        ctx.gpr[5] = 0u;
-        ctx.gpr[6] = 0u;
-        call_here(rt, ctx, 0x08C7B158u);
-        result = ctx.gpr[2];
-    }
-    put(rt, 0x08D68CFCu, 0u);
-    ctx.gpr[2] = result;
-    ctx.gpr[16] = s0;
-}
 // 0x08B322CC (a0 = ?): 0x08B321C8 decides; when it answers non-zero the driver is set up (0x08B2EEB8(0x08D690FC)) and
 // three system calls (0x08C7AF50, 0x08C7AF48(0x8000, 0x11), 0x08C7AF38(0x08B322C4, 0)) must all answer non-negative;
 // the last answer is then stored at 0x08CE0C88 and v0 = 1, otherwise v0 = 0.
@@ -1202,7 +1161,6 @@ HOT198(0x08AF4930u, func_08AF4930, Float);
 // HOT198(0x08B09824u, func_08B09824, Word);  // no comparable synthetic case yet
 // HOT198(0x08B1815Cu, func_08B1815C, Word);  // no comparable synthetic case yet
 // HOT198(0x08B181E0u, func_08B181E0, Word);  // no comparable synthetic case yet
-HOT198(0x08B2D45Cu, func_08B2D45C, Word);
 // HOT198(0x08B322CCu, func_08B322CC, Word);  // no comparable synthetic case yet
 HOT198(0x08B38DF0u, func_08B38DF0, Word);
 HOT198(0x08B3E280u, func_08B3E280, Word);

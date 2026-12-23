@@ -248,28 +248,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 // 0x08C7AC48(0) run, then 0x08C7AC40(object + 8, 0, word(0x08D6CE00 + 0x30), 0) answers the word stored at
 // 0x08D6CE00 + 0x34; v0 = that answer.
 
-// 0x08B098A8 (a0 = a handle): while the word 0x08D4744C is non-zero, 0x08B2EFDC(-1, -1) runs; when the word is still
-// non-zero the handle goes to 0x08B09824, and the loop repeats. v0 is the word that ended the loop (0 on every exit).
-void func_08B098A8(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kFlag = 0x08D4744Cu;
-    const u32 handle = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = high_half(kFlag);
-    ctx.gpr[17] = handle;
-    u32 flag = word(rt, kFlag);
-    ctx.gpr[2] = flag;
-    while (flag != 0u) {
-        call_keep(rt, ctx, 0x08B2EFDCu, {0xFFFFFFFFu, 0xFFFFFFFFu});
-        flag = word(rt, kFlag);
-        ctx.gpr[2] = flag;
-        if (flag == 0u) break;
-        call(rt, ctx, 0x08B09824u, {handle});
-        flag = word(rt, kFlag);
-        ctx.gpr[2] = flag;
-    }
-}
-
 // 0x08978080 (a0 unused, a1 = a count, a2 = the holder): with count > 0 the object at a2[0] (null reports through
 // 0x08A5BB7C(0x08CA2F84)) is asked for its float with the virtual at vtable +0x54 and a0 = trunc(f0 * 60.0f);
 // otherwise a0 = 1. It ends in the tail jump 0x089C4558(a0).
@@ -288,4 +266,3 @@ void func_08B098A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p49::name, gt::ReturnKind::kind)
-NEW176(0x08B098A8u, func_08B098A8, Word);

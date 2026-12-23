@@ -142,27 +142,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 // delay slot, so the store always happens); when the loaded byte was clear, calls 0x08B1A9E4 with that a0. Then
 // unlocks 0x08D689E4 in a tail call.
 
-// 0x08B2D78C (a0 = a handle): 0x08C7A828(handle, 0x03416102, {1}, 4, 0, 0); a negative answer sets 0x08D68CF8 to 7
-// (v0 stays the answer).
-void func_08B2D78C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 handle = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[4] = handle;
-    ctx.gpr[5] = 0x03416102u;
-    ctx.gpr[2] = 1u;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = 4u;
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = 0u;
-    put(rt, frame.at(0u), 1u);
-    const u32 result = call_set(rt, ctx, 0x08C7A828u, {handle, 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (static_cast<s32>(result) < 0) {
-        ctx.gpr[4] = 7u;
-        ctx.gpr[3] = high_half(0x08D68CF8u);
-        put(rt, 0x08D68CF8u, 7u);
-    }
-}
-
 // 0x08B2D7D8: the same with the block holding 2.
 
 // 0x08B5A4FC: resets the graphics library's state block 0x08D6CE00 — 0x08C7AA38(state), 0x08C7AC28(state[0x30]),
@@ -186,6 +165,5 @@ void func_08C2AB4C(Runtime &rt, AllegrexContext &ctx) { clear_circular_list(rt, 
 } // namespace gt::game
 
 #define NEW925(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_925_p8::name, gt::ReturnKind::kind)
-NEW925(0x08B2D78Cu, func_08B2D78C, Word);
 NEW925(0x08C00980u, func_08C00980, Word);
 NEW925(0x08C2AB4Cu, func_08C2AB4C, Word);

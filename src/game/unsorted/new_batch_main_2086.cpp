@@ -215,61 +215,6 @@ void func_08B945C4(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 0x08B5xxxx / 0x08A3B9E8 ------------------------------------------------------------------------------------------------
 // --- 0x08B2EEB8 -------------------------------------------------------------------------------------------------------------
-// 0x08B2EEB8 (a0 = a state object): three states. Word 0 is 1: word(this + 8) is turned into a path in a 0x100-byte stack
-// buffer (0x08B23928 with 0x08CB5488, 0x08B23A70 with word(this + 8), 0x08B1CD8C with 0x08C93A74, then 0x08B0EB48 copies
-// it to sp), the path is opened by 0x08C7A900(sp, 0, 0) - failures retry after 0x08B2E064(failure) - the handle goes to
-// this + 0x10 (0x08C7A8E8 with zeros), byte(this + 4) = 1 and v0 = that call's answer; word(this + 8) == 0 returns 0.
-// Word 0 is 2: 0x08C7B168(word(this + 0xC)) answers a code - 0x80111102 returns 0x80020000, 0x80020139 returns itself, a
-// non-negative code sets byte(this + 4) = 1 and returns 0x80020139. Any other state returns 2.
-void func_08B2EEB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u});
-    GuestFrame frame(ctx, 0x220u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = 1u;
-    const u32 state = word(rt, self);
-    if (state == 2u) {
-        const u32 code = call_set_value(rt, ctx, 0x08C7B168u, {word(rt, self + 0xCu)});
-        if (code == 0x80111102u) {
-            ctx.gpr[2] = 0x80020000u;
-            return;
-        }
-        ctx.gpr[2] = 0x80020139u;
-        if (code == 0x80020139u) return;
-        if (static_cast<s32>(code) >= 0) put8(rt, self + 4u, 1u);
-        return;
-    }
-    if (state != 1u) {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    if (word(rt, self + 8u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 builder = frame.at(0x100u);
-    put(rt, builder + 4u, 0x100u);
-    put(rt, builder, frame.at(0x10Cu));
-    put(rt, builder + 8u, 0u);
-    put8(rt, frame.at(0x10Cu), 0u);
-    call_set(rt, ctx, 0x08B23928u, {builder, 0x08CB5488u});
-    call_set(rt, ctx, 0x08B23A70u, {builder, word(rt, self + 8u)});
-    call_set(rt, ctx, 0x08B1CD8Cu, {builder, 0x08C93A74u});
-    call_set(rt, ctx, 0x08B0EB48u, {word(rt, builder), frame.at(0u), 0x100u});
-    u32 handle;
-    for (;;) {
-        const u32 opened = call_set_value(rt, ctx, 0x08C7A900u, {frame.at(0u), 0u, 0u});
-        if (signed_less(0u, opened)) {
-            handle = opened;
-            break;
-        }
-        call_set(rt, ctx, 0x08B2E064u, {opened});
-    }
-    put(rt, self + 0x10u, handle);
-    call_set(rt, ctx, 0x08C7A8E8u, {handle, 0u, 0u, 0u, 0u});
-    put8(rt, self + 4u, 1u);
-}
-
 // --- 0x08C7240C -------------------------------------------------------------------------------------------------------------
 // 0x08C7240C (a0 = this, a1 = passed to the virtual, a2 = a key): 0x08C70314(&probe, this, key) settles whether a lookup
 // happened. With byte(probe) set, the object at word(base + 0x78) (base = this + word(word(this) - 0xC), the
@@ -404,6 +349,5 @@ void func_08BFEFAC(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x0
 NEWM(0x08B945C4u, func_08B945C4, Word);
 NEWM(0x08BFEFACu, func_08BFEFAC, Word);
 NEWM(0x08C7240Cu, func_08C7240C, Word);
-NEWM(0x08B2EEB8u, func_08B2EEB8, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);

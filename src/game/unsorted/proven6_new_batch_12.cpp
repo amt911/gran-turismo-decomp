@@ -202,20 +202,6 @@ void func_08AC4658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x08B0EC2C: as 0x08B0EBF0 with four initializers (0x08B17F10, 0x08B17F00, 0x08B10FE8, 0x08B17F08) and 0x08B17F18 finishing.
 
-// 0x08B10474 (a0 = this): the byte at this + 0x9C set to 1, 0x08B28C74(this + 0x64), 0x08B2E224(this->0x90) and
-// 0x08B103EC(this) finishing.
-void func_08B10474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        put_byte(rt, self + 0x9Cu, 1u);
-        call_set(rt, ctx, 0x08B28C74u, {self + 0x64u});
-        call_set(rt, ctx, 0x08B2E224u, {word(rt, self + 0x90u)});
-    }
-    tail_call(ctx, 0x08B103ECu, {self});
-}
-
 // 0x08B19FB0 (a0 = this): 0x08B34888(this), the byte at this + 0x2C set to 1, 0x08B34CA0(this) and 0x08B34B24(this)
 // finishing.
 
@@ -334,5 +320,4 @@ void func_08B617A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p6::name, gt::ReturnKind::kind)
 NEW12(0x08AC4658u, func_08AC4658, Word);
-NEW12(0x08B10474u, func_08B10474, Word);
 NEW12(0x08B617A8u, func_08B617A8, Word);

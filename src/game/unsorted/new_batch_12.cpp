@@ -120,22 +120,6 @@ void func_08B0DD50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_indirect(rt, ctx, word(rt, word(rt, object) + 0x74u), {object, self, first, second});
 }
 
-// 0x08B19FF4 (a0 = this): when the handler word at this + 0x18 is set it runs with this->0x1C; then 0x08B19FEC(this + 0x10)
-// finishes. v0 = this + 0x18 when no handler ran, else the handler's v0.
-void func_08B19FF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        const u32 slot = self + 0x18u;
-        const u32 handler = word(rt, slot);
-        ctx.gpr[2] = slot;
-        if (handler != 0u) call_keeping_v0(rt, ctx, slot, handler, {word(rt, slot + 4u)});
-    }
-    tail_call(ctx, 0x08B19FECu, {self + 0x10u});
-}
-
 // 0x08B49688 (a0 = a category): 2 for 14 and above, 0 for the categories 0, 10, 11 and 12 (the mask 0x1C01), 1 otherwise.
 void func_08B49688(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     const u32 category = ctx.gpr[4];
@@ -323,7 +307,6 @@ void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 NEW12(0x08C766B4u, func_08C766B4, Word);
 NEW12(0x088DC1B8u, func_088DC1B8, Word);
 NEW12(0x08B0DD50u, func_08B0DD50, Word);
-NEW12(0x08B19FF4u, func_08B19FF4, Word);
 NEW12(0x08B49688u, func_08B49688, Word);
 NEW12(0x08B93AE8u, func_08B93AE8, Word);
 NEW12(0x088757B0u, func_088757B0, Word);

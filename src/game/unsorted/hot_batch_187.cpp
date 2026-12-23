@@ -996,28 +996,6 @@ void func_08B153B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B173EC: calls 0x08B28C44(a0 = self + 0x18D4) and, while the byte at self+0x19DC is not zero, 0x08B17240(self) then 0x08B28C74(self + 0x1900)
 // and repeats the first call.
 void func_08B173EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x18D4u; G[16] = G[4]; for (;;) { G[4] = G[17]; call_here(rt, ctx, 0x08B28C44u); G[2] = load8(G[16] + 0x19DCu); G[4] = G[16]; if (G[2] == 0u) break; call_here(rt, ctx, 0x08B17240u); G[4] = G[16] + 0x1900u; call_here(rt, ctx, 0x08B28C74u); } } G[16] = s0; G[17] = s1; }
-// 0x08B194E0(a0 = out, a3 = an object, t0): when a3 is set, calls the object's virtual at +0x14 with (out, object, a2, t0);
-// otherwise zeroes the record at out (two words and a byte). Returns out.
-void func_08B194E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 third = ctx.gpr[6];
-    const u32 object = ctx.gpr[7];
-    const u32 fifth = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    if (object != 0u) {
-        const u32 vtable = word(rt, object);
-        const u32 method = word(rt, vtable + 0x14u);
-        ctx.gpr[2] = vtable;
-        ctx.gpr[3] = method;
-        call_set(rt, ctx, method, {out, object, third, fifth});
-    } else {
-        put(rt, out, 0u);
-        put(rt, out + 4u, 0u);
-        set_byte(rt, out + 8u, 0u);
-    }
-    ctx.gpr[2] = out;
-}
 void func_08B1C08C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B1C03Cu, {ctx.gpr[4], 0xFFFFFFFFu});
 }
@@ -1519,7 +1497,6 @@ HOT187(0x08B0DA08u, func_08B0DA08, Word);
 // HOT187(0x08B0DA60u, func_08B0DA60, Word);  // no comparable synthetic case yet
 HOT187(0x08B153B0u, func_08B153B0, Word);
 // HOT187(0x08B173ECu, func_08B173EC, Word);  // no comparable synthetic case yet
-HOT187(0x08B194E0u, func_08B194E0, Word);
 HOT187(0x08B1C08Cu, func_08B1C08C, Word);
 HOT187(0x08B1C2B4u, func_08B1C2B4, Word);
 HOT187(0x08B1E220u, func_08B1E220, Word);

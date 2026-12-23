@@ -766,42 +766,6 @@ void func_08A8D308(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // result (0x08A98674 into a third temporary, then 0x08A5BAD8 unless it already is a0) and the answer is 1, else 0.
 // Every temporary is destroyed with 0x08A5B9EC.
 void func_08A9FE54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x20u), G[16]); G[16] = frame.at(0xCu); G[6] = frame.at(0x1u); put(rt, frame.at(0x30u), G[20]); G[20] = G[4] + 0u; G[4] = G[16] + 0u; put(rt, frame.at(0x38u), G[31]); put(rt, frame.at(0x2Cu), G[19]); G[19] = G[5] + 0u; put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x34u), G[21]); put(rt, frame.at(0x28u), G[18]); call_here(rt, ctx, 0x08B85EB8u); G[4] = G[16] + 0u; call_here(rt, ctx, 0x08A69530u); G[4] = word(rt, frame.at(0xCu)); G[17] = G[2] + 0u; G[2] = high_half(0x08D74FD0u); G[16] = G[4] - 0xCu; G[2] = 0x08D74FD0u; { const bool tk = G[16] == G[2]; G[4] = G[4] - 0x4u; if (tk) goto L_08A9FEC8; } G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); { const bool tk = static_cast<std::int32_t>(G[2]) > 0; G[4] = G[16] + 0u; if (tk) goto L_08A9FEC8; } G[5] = G[29] + 0u; call_here(rt, ctx, 0x08B8542Cu); L_08A9FEC8: ; { const bool tk = G[17] == 0u; G[16] = 0u + 0u; if (tk) goto L_08A9FFA8; } G[21] = frame.at(0x10u); G[4] = G[21] + 0u; G[18] = frame.at(0x14u); call_here(rt, ctx, 0x08A9DD14u); G[4] = G[18] + 0u; call_here(rt, ctx, 0x08A76AA0u); G[16] = word(rt, frame.at(0x10u)); { const bool tk = G[16] != 0u; G[4] = high_half(0x08CB277Cu); if (tk) goto L_08A9FEFC; } G[4] = 0x08CB277Cu; call_here(rt, ctx, 0x08A5BB7Cu); L_08A9FEFC: ; G[4] = G[16] + 0u; call_here(rt, ctx, 0x08A9BD30u); G[17] = word(rt, G[2] + 0x0u); { const bool tk = G[17] != 0u; G[16] = frame.at(0x8u); if (tk) goto L_08A9FF20; } G[4] = high_half(0x08CB2784u); G[4] = 0x08CB2784u; call_here(rt, ctx, 0x08A5BB7Cu); G[16] = frame.at(0x8u); L_08A9FF20: ; G[4] = G[16] + 0u; G[5] = G[19] + 0u; call_here(rt, ctx, 0x08A69B3Cu); G[6] = G[16] + 0u; G[4] = G[17] + 0u; G[5] = G[18] + 0u; call_here(rt, ctx, 0x08A7BFD0u); G[4] = G[16] + 0u; call_here(rt, ctx, 0x08A69D68u); G[16] = word(rt, frame.at(0x14u)); if (G[16] == 0u) { G[16] = 0u + 0u; goto L_08A9FF98; } call_here(rt, ctx, 0x08A98330u); G[5] = G[2] + 0u; G[4] = G[16] + 0u; call_here(rt, ctx, 0x08A76F20u); { const bool tk = G[2] == 0u; G[16] = 0u + 0u; if (tk) goto L_08A9FF98; } G[16] = frame.at(0x4u); G[4] = G[16] + 0u; G[5] = G[18] + 0u; call_here(rt, ctx, 0x08A98674u); { const bool tk = G[20] == G[16]; G[5] = word(rt, frame.at(0x4u)); if (tk) goto L_08A9FF8C; } G[4] = G[20] + 0u; call_here(rt, ctx, 0x08A5BAD8u); L_08A9FF8C: ; G[4] = G[16] + 0u; call_here(rt, ctx, 0x08A5B9ECu); G[16] = 0x1u; L_08A9FF98: ; G[4] = G[18] + 0u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[21] + 0u; call_here(rt, ctx, 0x08A5B9ECu); L_08A9FFA8: ; G[2] = G[16] + 0u; G[31] = word(rt, frame.at(0x38u)); G[21] = word(rt, frame.at(0x34u)); G[20] = word(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x2Cu)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); goto exit_; goto exit_; exit_: ; } } if (tail != 0u) jump(ctx, tail); } }
-// 0x08B16ECC (a0 = a provider object, a1 = the target object; v0 = 1 when the record was stored, 0 when only its first word was): when the word at target + 0x7C is 1, 0x08B0CE58(frame) builds a 0x3C-byte record
-// (words +0x10 / +0x14 set to -1 / 0) and it is copied to target + 0xA8; v0 = 1. Otherwise the provider's virtual +0xAC builds one at frame + 0x40 for (provider, target) and it is copied to frame:
-// a non-zero first word is stored alone at target + 0xA8 (v0 = 0), a zero one lets the whole record be copied there (v0 = 1).
-void func_08B16ECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 provider = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x84u}, {31u, 0x88u}, {16u, 0x80u}});
-    ctx.gpr[17] = target;
-    const auto copy_record = [&](u32 from, u32 to) {
-        for (u32 i = 0u; i < 15u; ++i) put(rt, to + i * 4u, word(rt, from + i * 4u));
-    };
-    if (word(rt, target + 0x7Cu) == 1u) {
-        call_set(rt, ctx, 0x08B0CE58u, {frame.at(0u)});
-        put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-        put(rt, frame.at(0x14u), 0u);
-        copy_record(frame.at(0u), target + 0xA8u);
-        ctx.gpr[5] = 1u;
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[16] = frame.at(0x40u);
-    ctx.gpr[5] = provider;
-    call_indirect(rt, ctx, word(rt, word(rt, provider) + 0xACu), {frame.at(0x40u), provider, target});
-    copy_record(frame.at(0x40u), frame.at(0u));
-    const u32 first = word(rt, frame.at(0u));
-    ctx.gpr[5] = 0u;
-    if (first != 0u) {
-        put(rt, target + 0xA8u, first);
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    copy_record(frame.at(0u), target + 0xA8u);
-    ctx.gpr[5] = 1u;
-    ctx.gpr[2] = 1u;
-}
 // 0x08AD2E04 (a0 = an object with a lock at +0x40B0 and a list at +0x29C / +0x2A4): locks it (0x08B344E0), begins the
 // list pass (0x08AD5EC8 of the word at +0x29C), walks the nodes from the index halfword at +0x2A4 (0x30-byte stride 0x7C,
 // each node's next index at +0x6, while it is not negative) calling 0x08AD22D4, ends the pass (0x08AD5ED0), unlocks
@@ -864,7 +828,6 @@ HOT335(0x08AC8E2Cu, func_08AC8E2C, Word);
 // HOT335(0x08AD2E04u, func_08AD2E04, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT335(0x08AF1E98u, func_08AF1E98, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT335(0x08B04B40u, func_08B04B40, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
-HOT335(0x08B16ECCu, func_08B16ECC, Word);
 HOT335(0x08B27AE8u, func_08B27AE8, Word);
 HOT335(0x08B3772Cu, func_08B3772C, Word);
 // HOT335(0x08B45054u, func_08B45054, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
