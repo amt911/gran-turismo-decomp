@@ -300,11 +300,11 @@ void func_08BAFD74(Runtime &rt, AllegrexContext &ctx) {
 // (a0 = a vector {begin, finish, end} of 4-byte slots, a1 = the position, a2 = the source object): with room at the end
 // (finish != end) the slot after finish is move-constructed from finish - 4 so finish can advance, the new element is
 // move-constructed from the source into a frame slot, the slots from the position up are shifted by one (assign at
-// destination/src pairs four bytes apart; the original skips the assign when the two coincide) and the frame slot is
+// destination/source pairs four bytes apart) and the frame slot is
 // assigned to the position and destroyed. Without room the vector is doubled (4 bytes when empty, 0xFFFFFFFC on overflow),
 // allocated with func_08A5BC20, the head copied into it, the element move-constructed, the tail copied after it, the old
-// range destroyed (copy_tail() on it) and its block freed (func_08A5BC54); begin/finish/end are updated.
-void insert_one_element(Runtime &rt, AllegrexContext &ctx, u32 move_element, u32 copy_range, u32 copy_tail, u32 message) {
+// range destroyed (destroy_range on it) and its block freed (func_08A5BC54); begin/finish/end are updated.
+void insert_one_element(Runtime &rt, AllegrexContext &ctx, u32 move_element, u32 copy_range, u32 destroy_range, u32 message) {
     const u32 self = ctx.gpr[4];
     const u32 position = ctx.gpr[5];
     const u32 source = ctx.gpr[6];
@@ -330,9 +330,9 @@ void insert_one_element(Runtime &rt, AllegrexContext &ctx, u32 move_element, u32
         const u32 head = call_set(rt, ctx, copy_range, {begin, position, buffer, frame.at(2u)});
         ctx.gpr[17] = head;
         if (head != 0u) call_set(rt, ctx, move_element, {head, source});
-        const u32 tail = call_set(rt, ctx, copy_tail, {position, word(rt, self + 4u), head + 4u, frame.at(1u)});
+        const u32 tail = call_set(rt, ctx, copy_range, {position, word(rt, self + 4u), head + 4u, frame.at(1u)});
         ctx.gpr[17] = tail;
-        call_set(rt, ctx, copy_tail, {word(rt, self), word(rt, self + 4u), frame.at(0u)});
+        call_set(rt, ctx, destroy_range, {word(rt, self), word(rt, self + 4u), frame.at(0u)});
         const u32 old_begin = word(rt, self);
         const u32 old_bytes = static_cast<u32>(signed_of(word(rt, self + 8u) - old_begin) >> 2) << 2;
         if (old_begin != 0u) call_set(rt, ctx, 0x08A5BC54u, {old_begin, old_bytes, 4u});
@@ -346,19 +346,18 @@ void insert_one_element(Runtime &rt, AllegrexContext &ctx, u32 move_element, u32
     put(rt, self + 4u, grown + 4u);
     call_set(rt, ctx, move_element, {frame.at(4u), source});
     const u32 new_finish = word(rt, self + 4u);
-    u32 destination = new_finish - 0xCu;  // the loop head's first decrement
+    u32 destination = new_finish - 8u;
     u32 from = new_finish - 0xCu;
     const s32 count = signed_of((new_finish - 8u) - position) >> 2;
-    if (count > 0) {
-        ctx.gpr[20] = destination + 4u;
-        for (s32 i = 0;;) {
-            if (destination != from) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, from)});
-            ++i;
-            if (count == i) break;
-            destination -= 4u;
-            from -= 4u;
-            ctx.gpr[20] = destination;
-        }
+    ctx.gpr[20] = frame.at(4u);
+    ctx.gpr[19] = static_cast<u32>(count);
+    for (s32 i = 0; i < count; ++i) {  // shift [position, finish - 2) up by one, back to front
+        ctx.gpr[18] = static_cast<u32>(i);
+        ctx.gpr[17] = from;
+        ctx.gpr[16] = destination;
+        call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, from)});
+        destination -= 4u;
+        from -= 4u;
     }
     if (position != frame.at(4u)) call_set(rt, ctx, 0x08A5BAD8u, {position, word(rt, frame.at(4u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});

@@ -22340,6 +22340,10 @@ void func_08995DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t x = ctx.gpr[5];
     GuestFrame frame(ctx, 0x30u);
+    // s0 / s1 hold this and x across the calls: a callee saves them in its frame, and one reads that slot.
+    const std::uint32_t saved16 = ctx.gpr[16], saved17 = ctx.gpr[17];
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = x;
     if (word(rt, self + 304u) != 0u) {
         (void)call_guest(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, frame.at(0u), frame.at(4u)});
         (void)call_guest(rt, ctx, 0x0896A35Cu, {word(rt, self + 304u), frame.at(8u), frame.at(12u), 0u, 0u});
@@ -22353,6 +22357,8 @@ void func_08995DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         rt.memory().store32(self + 328u, std::bit_cast<std::uint32_t>(f(4u) - f(20u)));
     }
     ctx.gpr[2] = call_guest(rt, ctx, 0x08A00C58u, {self, x});
+    ctx.gpr[16] = saved16;
+    ctx.gpr[17] = saved17;
 }
 
 // func_08AE3828(this, const request *r): func_08AE3604(this, r's +0x4), then for a valid handle (func_08ADC1CC on
@@ -40215,7 +40221,12 @@ void func_08AB3690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t index = word(rt, self + 44u);
     const std::uint32_t entry = word(rt, word(rt, self + 40u) + (index << 2));
     if (entry != 0u && static_cast<std::int32_t>(index) < static_cast<std::int32_t>(word(rt, self + 36u))) {
-        const GuestResult result = gt::game::hot::call_indirect(rt, ctx, method_of(rt, entry, 64u), {entry}, {});
+        // The callee starts with v1 = the vtable and s0 = this, and hands v1 back if it does not write it.
+        ctx.gpr[3] = word(rt, entry);
+        const std::uint32_t saved16 = ctx.gpr[16];
+        ctx.gpr[16] = self;
+        const GuestResult result = gt::game::hot::call_indirect(rt, ctx, method_of(rt, entry, 64u), {entry, index, 0u, 0u}, {});
+        ctx.gpr[16] = saved16;
         index = word(rt, self + 44u);
         low = result.v0;
         high = result.v1;

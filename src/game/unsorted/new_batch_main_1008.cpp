@@ -233,8 +233,8 @@ void func_08C4C0A0(Runtime &rt, AllegrexContext &ctx) {
 // value compared with the index (frame +0x24), an optional holder at collection + 0x24 fills frame +0x20, and the
 // object's virtual 0x10 runs with seven arguments (a1 = the call's a1, a2 = the 0x20 answer, a3 = the 0x24 answer,
 // t0 = the key, t1 = +0x20, t2 = +0x24). A global object (0x08CFFAAC) then gets the item's pair by address through its
-// virtual 0x1C, and both counted references (the copy and the item's) are released. v0 ends as the collection's vtable
-// word (the loop's last load) or the count when it is not positive. The earlier draft ran the body even when the 0x20
+// virtual 0x1C, and both counted references (the copy and the item's) are released. v0 ends as the last value the
+// final pass left there (a callee's answer, 1 after a counter drop, 0 for no object) or the count when not positive. The earlier draft ran the body even when the 0x20
 // answer was zero.
 void func_088871DC(Runtime &rt, AllegrexContext &ctx) {
     const u32 collection = ctx.gpr[4];
@@ -246,12 +246,23 @@ void func_088871DC(Runtime &rt, AllegrexContext &ctx) {
     const u32 count =
         call_slot(rt, ctx, word(rt, word(rt, collection) + 0x24u), {collection, argument, source, key});
     if (signed_of(count) <= 0) return;  // v0 = the count
+    // v0 follows the original: each `ll / sc` drop leaves 1 there, and the last bnel does not run its delay slot.
+    const auto release_pair = [&](u32 object) {
+        ctx.gpr[2] = 1u;
+        if (drop_count(rt, object, 4u) != 1u) return;
+        (void)call_slot(rt, ctx, word(rt, word(rt, object) + 8u), {object});
+        ctx.gpr[2] = 1u;
+        if (drop_count(rt, object, 8u) != 1u) return;
+        (void)call_slot(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
+    };
     u32 index = 0u;
     while (index != count) {
         (void)call_slot(rt, ctx, word(rt, word(rt, collection) + 0x28u), {frame.at(0x10u), collection, index, key});
         const u32 item = word(rt, frame.at(0x10u));
         bool body = false;
-        if (item != 0u) {
+        if (item == 0u) {
+            ctx.gpr[2] = 0u;
+        } else {
             const u32 entry = call_slot(rt, ctx, word(rt, word(rt, source) + 0x18u), {source, index, index, key});
             if (call_slot(rt, ctx, word(rt, word(rt, entry) + 0xCu), {entry, index, index, key}) != 0u &&
                 call_slot(rt, ctx, word(rt, word(rt, entry) + 0x10u), {entry, index, index, key}) != 0u)
@@ -271,7 +282,7 @@ void func_088871DC(Runtime &rt, AllegrexContext &ctx) {
                     (void)call_slot(rt, ctx, word(rt, word(rt, holder) + 0xCu), {frame.at(8u), holder, index});
                     put(rt, frame.at(0x20u), word(rt, frame.at(8u)));
                     const u32 temporary = word(rt, frame.at(0xCu));
-                    if (temporary != 0u) release_object(rt, ctx, temporary);
+                    if (temporary != 0u) release_pair(temporary);
                 }
                 const u32 first = word(rt, frame.at(0x10u));
                 (void)call_slot(rt, ctx, word(rt, word(rt, first) + 0x10u),
@@ -284,14 +295,13 @@ void func_088871DC(Runtime &rt, AllegrexContext &ctx) {
                 if (counted != 0u) put(rt, counted + 4u, word(rt, counted + 4u) + 1u);
                 (void)call_slot(rt, ctx, word(rt, word(rt, manager) + 0x1Cu), {manager, frame.at(0u)});
                 const u32 temporary = word(rt, frame.at(4u));
-                if (temporary != 0u) release_object(rt, ctx, temporary);
+                if (temporary != 0u) release_pair(temporary);
             }
         }
         const u32 item_counted = word(rt, frame.at(0x14u));
-        if (item_counted != 0u) release_object(rt, ctx, item_counted);
+        if (item_counted != 0u) release_pair(item_counted);
         ++index;
     }
-    ctx.gpr[2] = word(rt, collection);  // the last load of the loop's delay slot (`lw v0, 0(s3)`)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------

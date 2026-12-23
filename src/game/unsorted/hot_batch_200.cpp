@@ -1693,7 +1693,8 @@ void func_08AC1654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const u32 has_flag = word(rt, record + 8u);
             offset += 0x2Cu;
             if (has_flag != 0u) put(rt, record + 0x20u, word(rt, record + 0x20u) | 2u);
-            if (index >= load16(self + 0x3Cu)) break;
+            G[2] = index < load16(self + 0x3Cu) ? 1u : 0u;  // v0 = the loop test, 0 on exit
+            if (G[2] == 0u) break;
             G[4] = word(rt, self + 0x38u);
         }
     }
@@ -2268,6 +2269,8 @@ void func_08BA62F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[5] = word(rt, self + 0x0Cu);
     G[6] = frame.at(0u);
     G[4] = frame.at(0u);
+    G[2] = (index << 6) - (index << 4);  // v0 / v1 as the original leaves them; the callee may hand them back
+    G[3] = record + 4u;
     put_float(rt, frame.at(4u), second);
     put_float(rt, frame.at(0u), first);
     put_float(rt, frame.at(8u), third);

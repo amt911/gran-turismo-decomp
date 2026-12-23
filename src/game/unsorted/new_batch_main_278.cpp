@@ -618,11 +618,18 @@ void func_08C48CDC(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = first_a;
         return;
     }
+    // v0 at every call and on exit follows the original: the callee chain hands back what it does not write.
+    constexpr u32 kFifteenth = 0xEEEEEEEFu;  // the multiplier the original leaves in v0
+    const auto offset_left = [&](s32 offset) -> u32 {
+        return offset < 0 ? static_cast<u32>(offset) : word(rt, frame.at(0x14u));
+    };
     u32 node = first_c;
     if (word(rt, self + 0xCu) != 0u) {
+        ctx.gpr[2] = first_c != 0u ? kFifteenth : 0u;
         call(rt, ctx, 0x08C46DACu, {word(rt, self + 0xCu), index_of(first_c), self, second_b});
     }
     put(rt, frame.at(0x1Cu), first_c);  // the step call's delay slot
+    ctx.gpr[2] = first_c;
     const u32 step = call(rt, ctx, 0x08C46D74u, {first_c, frame.at(0x10u), first_c});
     const s32 first_offset = static_cast<s16>(static_cast<u16>(step));
     u32 following = 0u;
@@ -631,12 +638,17 @@ void func_08C48CDC(Runtime &rt, AllegrexContext &ctx) {
         following = base + static_cast<u32>(first_offset) * 0xF0u;
     }
     put(rt, frame.at(0x18u), following);
+    u32 left = offset_left(first_offset);
     if (following != second_c) {
+        u32 product_stale = 0xEEEE0000u;  // v0 at the first round's lookup when the node is null
         u32 previous = first_c;
         node = following;
         for (;;) {
             put(rt, frame.at(0x1Cu), word(rt, frame.at(0x18u)));  // the lookup call's delay slot
+            ctx.gpr[2] = node != 0u ? static_cast<u32>(static_cast<s32>(node - word(rt, word(rt, self + 4u))) >> 4) * kFifteenth
+                                    : product_stale;
             call(rt, ctx, 0x08C46DACu, {previous, index_of(node), self, node});
+            ctx.gpr[2] = word(rt, frame.at(0x18u));
             const u32 answer = call(rt, ctx, 0x08C46D74u, {word(rt, frame.at(0x18u)), frame.at(0x10u), node});
             const s32 offset = static_cast<s16>(static_cast<u16>(answer));
             u32 next = 0u;
@@ -645,12 +657,15 @@ void func_08C48CDC(Runtime &rt, AllegrexContext &ctx) {
                 next = base + static_cast<u32>(offset) * 0xF0u;
             }
             put(rt, frame.at(0x18u), next);
+            left = offset_left(offset);
+            product_stale = left;
             if (next == second_c) break;
             previous = node;
             node = next;
         }
     }
     const u32 end_index = word(rt, self + 8u) == 0u ? 0xFFFFFFFFu : base_of(word(rt, self + 8u));
+    ctx.gpr[2] = word(rt, self + 8u) != 0u ? kFifteenth : left;
     call(rt, ctx, 0x08C46DACu, {node, end_index, self, node});
 }
 
