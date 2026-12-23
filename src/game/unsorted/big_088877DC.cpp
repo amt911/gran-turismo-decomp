@@ -91,6 +91,7 @@ void release_block(Runtime &rt, AllegrexContext &ctx, u32 block) {
 // reference dropped. v0 is left as the counts and the calls leave it.
 void move_block(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 new_block) {
     const u32 old = word(rt, slot);
+    ctx.gpr[2] = old;  // v0 on the way out when both blocks are the same (null) one
     if (new_block != old) {
         if (new_block != 0u) add_count(rt, ctx, new_block + 4u);
         if (old != 0u) release_block(rt, ctx, old);

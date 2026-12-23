@@ -963,7 +963,7 @@ void locale_digit_step(Runtime &rt, AllegrexContext &ctx) {
                         if (advance) put(rt, state + 8u, cursor + 1u);
                         return value;
                     }
-                    return call_virtual_at(rt, ctx, state, 0x24u, {state});
+                    return call_virtual_at(rt, ctx, state, advance ? 0x28u : 0x24u, {state});  // consuming has its own method
                 };
                 u32 character = next_character(false);
                 u32 table = word(rt, text + word(rt, word(rt, text) - 0xCu) + 0x7Cu);

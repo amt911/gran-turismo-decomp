@@ -727,7 +727,7 @@ void func_088DBF0C(Runtime &rt, AllegrexContext &ctx) {
             ctx.gpr[2] = 2u;
             return;
         }
-        ctx.gpr[2] = 0u;
+        ctx.gpr[2] = limit_high != now.v1 ? 2u : 0u;  // the 2 is loaded before the high words are compared
         return;
     }
     case 2u: {
