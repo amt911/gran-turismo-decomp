@@ -127,6 +127,85 @@ def test_a_deleted_source_without_functions_or_outside_the_game_runs_every_funct
         assert only_functions([path, *moved], moved.get, {path: text}.get) is None
 
 
+SHARED = """#include "a.hpp"
+namespace {
+// Toward zero.
+constexpr u32 trunc_w(float value) {
+    return static_cast<u32>(value);
+}
+u32 byte_of(u32 a) { return a & 0xFFu; }
+template <typename T>
+T twice(T value) {
+    return value + value;
+}
+}  // namespace
+void func_0880B000(Runtime &rt,
+                   AllegrexContext &ctx) {
+    G[2] = trunc_w(1.0f) + twice(2u);
+}
+void func_0880B0A0(Runtime &rt, AllegrexContext &ctx) {
+    G[2] = byte_of(G[4]);
+}
+GT_DECOMPILED(0x0880B000u, func_0880B000);
+GT_DECOMPILED(0x0880B0A0u, func_0880B0A0);
+"""
+MOVED_ONE = "GT_DECOMPILED(0x0880B000u, func_0880B000);\n"
+
+
+def _cut(source, *parts):
+    for part in parts:
+        assert source.count(part) == 1
+        source = source.replace(part, "")
+    return source
+
+
+FIRST_BODY = SHARED[SHARED.index("void func_0880B000"):SHARED.index("void func_0880B0A0")]
+TRUNC = SHARED[SHARED.index("// Toward zero."):SHARED.index("u32 byte_of")]
+TWICE = SHARED[SHARED.index("template"):SHARED.index("}  // namespace")]
+
+
+def _lost(head_text, new=MOVED_ONE):
+    paths = ["src/game/unsorted/shared.cpp", "src/game/unsorted/st_0.cpp"]
+    return only_functions(paths, {paths[0]: head_text, paths[1]: new}.get, {paths[0]: SHARED}.get)
+
+
+def test_a_source_that_only_lost_functions_and_their_helpers_leaves_its_others_alone():
+    assert _lost(_cut(SHARED, FIRST_BODY, MOVED_ONE)) == [0x0880B000]
+    assert _lost(_cut(SHARED, FIRST_BODY, MOVED_ONE, TRUNC, TWICE)) == [0x0880B000]
+
+
+def test_a_source_that_lost_a_function_nobody_registers_runs_every_function():
+    assert _lost(_cut(SHARED, FIRST_BODY, MOVED_ONE), "GT_DECOMPILED(0x0880C000u, func_0880C000);\n") is None
+
+
+def test_a_lost_helper_whose_name_is_still_used_gives_every_registration_of_the_file():
+    # another overload (here or in a header) takes its place: the functions that stay may do something else
+    head = _cut(SHARED, FIRST_BODY, MOVED_ONE, "u32 byte_of(u32 a) { return a & 0xFFu; }\n")
+    assert _lost(head) == [0x0880B000, 0x0880B0A0]
+
+
+def test_a_loss_beside_any_other_change_gives_every_registration_of_the_file():
+    head = _cut(SHARED, FIRST_BODY, MOVED_ONE).replace("byte_of(G[4])", "byte_of(G[5])")
+    assert _lost(head) == [0x0880B000, 0x0880B0A0]
+    for line in ("using namespace other;\n", "bool operator==(A a, A b) { return true; }\n", "    G[2] = byte_of(G[4]);\n"):
+        base = SHARED.replace("}  // namespace\n", "}  // namespace\n" + line) if line[0] != " " else SHARED
+        head = _cut(base, FIRST_BODY, MOVED_ONE, line)
+        paths = ["src/game/unsorted/shared.cpp", "src/game/unsorted/st_0.cpp"]
+        assert only_functions(paths, {paths[0]: head, paths[1]: MOVED_ONE}.get, {paths[0]: base}.get) == [0x0880B000, 0x0880B0A0]
+
+
+def test_a_list_longer_than_one_environment_string_runs_every_function():
+    # the gate hands the list over in GT_DECOMP_ONLY, 11 bytes an address; Linux takes 128 KiB (verdict 1617 started nothing)
+    from tools.decomp_gate import gate_env
+    from tools.verdict_scope import MOST_FUNCTIONS
+    rows = [f"GT_DECOMPILED(0x{0x08804000 + 4 * n:08X}u, f{n});\n" for n in range(MOST_FUNCTIONS + 1)]
+    path = "src/game/unsorted/st_0.cpp"
+    most = only_functions([path], {path: "".join(rows[:-1])}.get, {}.get)
+    assert len(most) == MOST_FUNCTIONS
+    assert len("GT_DECOMP_ONLY=" + gate_env("full", most, None, {})["GT_DECOMP_ONLY"]) < 128 * 1024
+    assert only_functions([path], {path: "".join(rows)}.get, {}.get) is None
+
+
 def test_cli_writes_the_list(tmp_path, monkeypatch):
     import tools.verdict_scope as vs
     monkeypatch.setattr(vs, "_changed", lambda base, head: ["src/game/unsorted/new_batch_main_7.cpp"])

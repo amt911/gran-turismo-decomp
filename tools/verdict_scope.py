@@ -10,7 +10,8 @@ A changed lcs-recomp patch skips only when every file it modifies is renderer/di
       -> "only N" (and the N addresses in F) when the PR changes nothing but decomp sources (src/game/**.cpp) and
          config/synth_shapes.txt (and config/synth_corpus/ADDR.txt): the synthetic gate then installs only the functions
          those files register (and the addresses whose shape lines or corpus recipes changed). A decomp source the PR deletes
-         keeps this answer when changed sources register all its functions (they moved). A PR cannot change what another function compares except through shared
+         keeps this answer when changed sources register all its functions (they moved); one that only lost functions which moved
+         adds none of those it keeps. A PR cannot change what another function compares except through shared
          code (headers, host, harness, build, patches), and any of those runs every function as before. User 2026-11-24
          ("y no se pueden acelerar mas las verificaciones"): each scene spent 650-950 s comparing all ~17.5k functions.
 """
@@ -135,6 +136,69 @@ def _gained(head, base):
     return new if new and left is not None and left == _without(base, set()) else None
 
 
+DEFINED = re.compile(r"([A-Za-z_]\w*)\s*[(={;\[]")
+UNNAMED_USE = re.compile(r"\boperator\b|^using namespace\b|^(alignas|decltype|__attribute__)\b")
+
+
+def _items(source):
+    """The top-level items of a source without blank and comment lines: a definition with its body, a registration row, a directive, a
+    namespace line. None when the braces do not come out even (a brace in a string)."""
+    items, current, depth = [], [], 0
+    for line in source.splitlines():
+        if (not line.strip() or line.lstrip().startswith("//")) and not (current and current[-1].endswith("\\")):
+            continue
+        if not current and (line.startswith("}") or line.startswith("namespace")):
+            items.append(line)
+            continue
+        current.append(line)
+        if current[0].startswith("#"):
+            if not line.endswith("\\"):
+                items.append("\n".join(current))
+                current = []
+            continue
+        code = re.sub(r"\s*//.*$", "", line)
+        depth += code.count("{") - code.count("}")
+        if depth < 0:
+            return None
+        if depth == 0 and (code.endswith((";", "}")) or REGISTRATION.match(current[0])):
+            items.append("\n".join(current))
+            current = []
+    return None if current else items
+
+
+def _lost(head, base):
+    """The addresses `base` registers and `head` does not when `head` is `base` without some whole items, else None: a function that is
+    still there is the same text and compares what it compared before. A lost item other than a registration row must leave no
+    trace of its name, or what still uses the name now finds another one (an overload here, the same name in a header)."""
+    old, new = _items(base), _items(head)
+    if old is None or new is None:
+        return None
+    gone, k = [], 0
+    for item in old:
+        if k < len(new) and new[k] == item:
+            k += 1
+        else:
+            gone.append(item)
+    if k < len(new) or not gone:
+        return None
+    rows, code = set(), "\n".join(new)
+    for item in gone:
+        row = REGISTRATION.match(item)
+        if row:
+            rows.add(int(row.group(1), 16))
+            continue
+        text = re.sub(r"^template\s*<[^{}()]*>\s*|^\[\[[^\]]*\]\]\s*", "", item)
+        name = re.match(r"#define\s+(\w+)", text) if text.startswith("#") else None if UNNAMED_USE.search(text.split("{")[0]) else DEFINED.search(text)
+        if name is None or re.search(rf"\b{name.group(1)}\b", code):
+            return None
+    return rows
+
+
+# The gate hands the list to the harness in one environment string (GT_DECOMP_ONLY, 11 bytes an address); Linux takes 128 KiB for
+# one. A longer list starts no route at all (verdict 1617, 16,004 functions): every function is installed instead, without a list.
+MOST_FUNCTIONS = (128 * 1024 - len("GT_DECOMP_ONLY=") - 1) // 11
+
+
 def only_functions(paths, read_head, read_base):
     """The functions the synthetic gate must install for these changed paths, or None for every registered one.
 
@@ -142,7 +206,8 @@ def only_functions(paths, read_head, read_base):
     registrations of those sources at HEAD (only the new ones of a source that gained functions and changed nothing else) plus
     the addresses of shape lines HEAD has and BASE has not. A deleted decomp source is fine when every function it registered
     is registered by a changed source (the functions moved, so they are in the list); one that takes a function with it, one
-    that registered none, or an empty result gives None (the safe side)."""
+    that registered none, or an empty result gives None (the safe side). A source that only lost functions and helpers adds none
+    of its others, and the same rule holds for what it lost. A list longer than MOST_FUNCTIONS gives None too."""
     found, moved = set(), set()
     for path in paths:
         if any(fnmatch(path, p) for p in SKIP) or (path == PROGRESS and _progress_skips(read_head, read_base)):
@@ -165,11 +230,15 @@ def only_functions(paths, read_head, read_base):
         if text is None and base and ONLY_SOURCES.match(path) and REGISTRATION.search(base):
             moved.update(int(a, 16) for a in REGISTRATION.findall(base))
             continue
+        lost = _lost(text, base) if text and base and ONLY_SOURCES.match(path) else None
+        if lost is not None:
+            moved.update(lost)
+            continue
         gained = _gained(text, base) if text and base and ANY_SOURCE.match(path) else None
         if text is None or (gained is None and not ONLY_SOURCES.match(path)):
             return None
         found.update(gained if gained is not None else (int(a, 16) for a in REGISTRATION.findall(text)))
-    return sorted(found) if found and moved <= found else None
+    return sorted(found) if found and moved <= found and len(found) <= MOST_FUNCTIONS else None
 
 
 def _changed(base, head):
