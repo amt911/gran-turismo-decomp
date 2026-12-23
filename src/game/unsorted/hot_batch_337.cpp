@@ -256,6 +256,45 @@ void func_08B99D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     append_fill(rt, ctx, 0x08C9FFB4u, 0x08B951FCu, 0x08CBF760u);
 }
 
+// 0x08861168
+void func_08861168(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    const u32 self = ctx.gpr[4];
+    const u32 name = ctx.gpr[5];
+    const u32 index = ctx.gpr[6];
+    const u32 slot = ctx.gpr[7];
+    const u32 exclusive = ctx.gpr[8] & 0xFFu;
+    u32 flag = exclusive ^ 1u;
+    if (slot != 0u) {
+        const u32 list = word(rt, self + 0x3F50u);
+        const s32 wanted = static_cast<std::int8_t>(byte_at(rt, self + index * 0x50u + 0x4120u + slot + 4u));
+        const s32 count = static_cast<s32>(word(rt, list + 4u));
+        flag = 0u;
+        u32 record = word(rt, list);
+        for (s32 position = 1; position <= count; ++position, record += 0x188u) {
+            const u32 primary = word(rt, record + 0x2Cu);
+            const u32 secondary = word(rt, record + 0x1Cu);
+            const u32 chosen = primary != 0xFFFFFFFFu ? primary : secondary;
+            if ((primary != 0xFFFFFFFFu || secondary != 0xFFFFFFFFu) && chosen == index && static_cast<u32>(wanted) == secondary) {
+                flag = 1u;
+                break;
+            }
+        }
+    }
+    const u32 object = call(rt, ctx, 0x08B62344u, {0x120u});
+    call(rt, ctx, 0x08896A08u, {object, word(rt, self + 0x5F4u), index});
+    if (flag != 0u) {
+        const u32 first = call(rt, ctx, 0x0889779Cu, {name});
+        const u32 second = call(rt, ctx, 0x0889717Cu, {name});
+        u32 base = 0u;
+        if (second == 0u && exclusive == 0u) base = self + first * 0x268u + 0xD8u;
+        call(rt, ctx, 0x08895E74u, {object, word(rt, self + 0x5B8u), base, first});
+    } else {
+        call(rt, ctx, 0x08895E74u, {object, 0u, 0u, 0xFFFFFFFFu});
+    }
+    ctx.gpr[2] = object;
+}
+
 } // namespace
 
 } // namespace hot_batch_337
@@ -269,3 +308,4 @@ HOT337(0x08A1511Cu, func_08A1511C, Word);
 HOT337(0x08B83B50u, func_08B83B50, Word);
 HOT337(0x08B86598u, func_08B86598, Word);
 HOT337(0x08B99D6Cu, func_08B99D6C, Word);
+HOT337(0x08861168u, func_08861168, Word);

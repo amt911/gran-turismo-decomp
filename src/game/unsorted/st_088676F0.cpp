@@ -143,20 +143,6 @@ void func_0886A3A4(Runtime &rt, AllegrexContext &ctx) {
     release_block(rt, ctx, word(rt, frame.at(4u)));
 }
 
-// (self): initialises the sub-object at +0x4238 (0x0886BFC0, vtable word 0x08CBF6E8 at +0x4240, 0x0886D88C) and +0x4210
-// (0x08B28DC4); tail-calls 0x08875138(self + 8).
-void func_0886A804(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call(rt, ctx, 0x0886BFC0u, {self + 0x4238u});
-        put(rt, self + 0x4240u, 0x08CBF6E8u);
-        (void)call(rt, ctx, 0x0886D88Cu, {self + 0x4238u});
-        (void)call(rt, ctx, 0x08B28DC4u, {self + 0x4210u});
-        tail_call(ctx, 0x08875138u, {self + 8u});
-    }
-}
-
 // (self, object): tail-calls the object's virtual at +0x20 with (object, self + 0x64); v0 is the vtable when object is null.
 void func_0886A9E0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -201,7 +187,6 @@ GT_DECOMP(0x08869D70u, gt::game::st_088676F0::func_08869D70, gt::ReturnKind::Wor
 GT_DECOMP(0x0886A2ECu, gt::game::st_088676F0::func_0886A2EC, gt::ReturnKind::Word);
 GT_DECOMP(0x0886A348u, gt::game::st_088676F0::func_0886A348, gt::ReturnKind::Word);
 GT_DECOMP(0x0886A3A4u, gt::game::st_088676F0::func_0886A3A4, gt::ReturnKind::Word);
-GT_DECOMP(0x0886A804u, gt::game::st_088676F0::func_0886A804, gt::ReturnKind::Word);
 GT_DECOMP(0x0886A9E0u, gt::game::st_088676F0::func_0886A9E0, gt::ReturnKind::Word);
 GT_DECOMP(0x0886B1ACu, gt::game::st_088676F0::func_0886B1AC, gt::ReturnKind::Word);
 GT_DECOMP(0x0886B5A4u, gt::game::st_088676F0::func_0886B5A4, gt::ReturnKind::Word);

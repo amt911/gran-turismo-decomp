@@ -189,48 +189,6 @@ void func_08860C80(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Builds an object of 0x120 bytes with 0x08896A08(object, self->[0x5F4], index) and hands it to 0x08895E74: with the
-// port base (self + first*0x268 + 0xD8, first from 0x0889779C(name)) when `slot` matches an entry of the list at
-// self->[0x3F50] and name's 0x0889717C is 0 and exclusive (t0) is 0; with a null base otherwise. Returns the object.
-void func_08861168(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = argument(ctx, 0);
-    const u32 name = argument(ctx, 1);
-    const u32 index = argument(ctx, 2);
-    const u32 slot = argument(ctx, 3);
-    const u32 exclusive = argument(ctx, 4) & 0xFFu;
-    u32 flag = exclusive ^ 1u;
-    if (slot != 0u) {
-        const u32 list = word(rt, self + 0x3F50u);
-        const s32 wanted = s8_at(rt, self + index * 0x50u + 0x4120u + slot + 4u);
-        const s32 count = static_cast<s32>(word(rt, list + 4u));
-        flag = 0u;
-        u32 record = word(rt, list);
-        for (s32 position = 1; position <= count; ++position, record += 0x188u) {
-            const u32 primary = word(rt, record + 0x2Cu);
-            const u32 secondary = word(rt, record + 0x1Cu);
-            const u32 chosen = primary != 0xFFFFFFFFu ? primary : secondary;
-            if ((primary != 0xFFFFFFFFu || secondary != 0xFFFFFFFFu) && chosen == index &&
-                static_cast<u32>(wanted) == secondary) {
-                flag = 1u;
-                break;
-            }
-        }
-    }
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x120u});
-    call(rt, ctx, 0x08896A08u, {object, word(rt, self + 0x5F4u), index});
-    if (flag != 0u) {
-        const u32 first = call(rt, ctx, 0x0889779Cu, {name});
-        const u32 second = call(rt, ctx, 0x0889717Cu, {name});
-        u32 base = 0u;
-        if (second == 0u && exclusive == 0u) base = self + first * 0x268u + 0xD8u;
-        call(rt, ctx, 0x08895E74u, {object, word(rt, self + 0x5B8u), base, first});
-    } else {
-        call(rt, ctx, 0x08895E74u, {object, 0u, 0u, 0xFFFFFFFFu});
-    }
-    give(ctx, object);
-}
-
 // Tail-calls 0x08861168 with the fifth argument cut to a byte.
 void func_088612B8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08861168u, {argument(ctx, 0), argument(ctx, 1), argument(ctx, 2), argument(ctx, 3),
@@ -404,7 +362,6 @@ GT_DECOMP(0x0885F938u, gt::game::st_0885F66C::func_0885F938, gt::ReturnKind::Wor
 GT_DECOMP(0x08860058u, gt::game::st_0885F66C::func_08860058, gt::ReturnKind::Word);
 GT_DECOMP(0x08860AD8u, gt::game::st_0885F66C::func_08860AD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08860C80u, gt::game::st_0885F66C::func_08860C80, gt::ReturnKind::Word);
-GT_DECOMP(0x08861168u, gt::game::st_0885F66C::func_08861168, gt::ReturnKind::Word);
 GT_DECOMP(0x088612B8u, gt::game::st_0885F66C::func_088612B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08861538u, gt::game::st_0885F66C::func_08861538, gt::ReturnKind::Word);
 GT_DECOMP(0x08861CB0u, gt::game::st_0885F66C::func_08861CB0, gt::ReturnKind::Word);

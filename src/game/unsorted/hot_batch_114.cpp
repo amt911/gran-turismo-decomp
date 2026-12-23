@@ -1639,6 +1639,119 @@ void func_08A20010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = target;
 }
 
+// func_0881BF5C(owner, mode, args, out64, out32): the object a = args[0] is classified by func_08A76F20(a, type) against the
+// types func_08A5D70C() / func_08A82A5C() (slot 0x50 of a gives the 64-bit pair to *out64), func_08A85448() / func_08A5F374()
+// (index = slot 0x3C of a; when it is in 0..owner->+0 the 0x100-byte frame buffer func_0893119C(index, buffer, 0x100)
+// then func_08930170(buffer) gives the pair, else the pair is -1 and *out32 = -1 with mode 2) or func_08854634() (the pair
+// from func_088A5EE0 of the object func_08854678(func_088547C4(args)) and *out32 = func_088A6164 of it, result 1). For the
+// first two kinds the mode (< 2 gives *out32 = -1 and result 1, else *out32 = slot 0x3C of args[1] and result 2). The pair
+// is then checked with func_08935B10 on a frame context (func_0893600C, destroyed by func_08932448): a failed check
+// sets the pair to -1 and *out32 = 0. Returns the result (0 for an unknown type). A null object runs
+// func_08A5BB7C(0x08C98EFC) first at every load.
+void func_0881BF5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t owner = ctx.gpr[4];
+    std::uint32_t mode = ctx.gpr[5];
+    const std::uint32_t args = ctx.gpr[6];
+    const std::uint32_t out64 = ctx.gpr[7];
+    const std::uint32_t out32 = ctx.gpr[8];
+    GuestFrame frame(ctx, 0x2B0u);
+    constexpr std::uint32_t kNull = 0x08C98EFCu;
+    const auto reload = [&]() {
+        const std::uint32_t object = word(rt, args);
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {kNull});
+        return object;
+    };
+    const auto is_a = [&](std::uint32_t object, std::uint32_t type_getter) {
+        const std::uint32_t type = call_set(rt, ctx, type_getter, {});
+        return call_set(rt, ctx, 0x08A76F20u, {object, type}) != 0u;
+    };
+    const auto second_slot = [&]() {
+        const std::uint32_t object = word(rt, args + 4u);
+        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {kNull});
+        return call_virtual_at(rt, ctx, object, 0x3Cu, {object});
+    };
+    const auto finish = [&]() {
+        const std::uint32_t context = frame.at(0x108u);
+        call_set(rt, ctx, 0x0893600Cu, {context});
+        const std::uint32_t low = word(rt, out64);
+        const std::uint32_t high = word(rt, out64 + 4u);
+        if (call_set(rt, ctx, 0x08935B10u, {context, ctx.gpr[5], low, high}) == 0u) {
+            put(rt, out64, 0xFFFFFFFFu);
+            put(rt, out64 + 4u, 0xFFFFFFFFu);
+            put(rt, out32, 0u);
+        }
+        call_set(rt, ctx, 0x08932448u, {context});
+        ctx.gpr[2] = mode;
+    };
+    const auto tail_pair = [&]() {
+        if (signed_of(mode) < 2) {
+            mode = 1u;
+            put(rt, out32, 0xFFFFFFFFu);
+        } else {
+            const std::uint32_t value = second_slot();
+            mode = 2u;
+            put(rt, out32, value);
+        }
+    };
+    std::uint32_t object = word(rt, args);
+    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {kNull});
+    bool direct = is_a(object, 0x08A5D70Cu);
+    if (!direct) {
+        object = reload();
+        direct = is_a(object, 0x08A82A5Cu);
+    }
+    if (direct) {
+        object = reload();
+        call_virtual_at(rt, ctx, object, 0x50u, {object});
+        put(rt, out64, ctx.gpr[2]);
+        put(rt, out64 + 4u, ctx.gpr[3]);
+        tail_pair();
+        return finish();
+    }
+    object = reload();
+    bool indexed = is_a(object, 0x08A85448u);
+    if (!indexed) {
+        object = reload();
+        indexed = is_a(object, 0x08A5F374u);
+    }
+    if (indexed) {
+        object = reload();
+        const std::uint32_t index = call_virtual_at(rt, ctx, object, 0x3Cu, {object});
+        if (signed_of(index) < 0 || !(signed_of(index) < signed_of(word(rt, owner)))) {
+            put(rt, out64, 0xFFFFFFFFu);
+            put(rt, out64 + 4u, 0xFFFFFFFFu);
+            mode = 2u;
+            put(rt, out32, 0xFFFFFFFFu);
+            return finish();
+        }
+        const std::uint32_t buffer = frame.at(4u);
+        call_set(rt, ctx, 0x0893119Cu, {index, buffer, 0x100u});
+        call_set(rt, ctx, 0x08930170u, {buffer});
+        put(rt, out64, ctx.gpr[2]);
+        put(rt, out64 + 4u, ctx.gpr[3]);
+        tail_pair();
+        return finish();
+    }
+    object = reload();
+    mode = 0u;
+    const std::uint32_t type = call_set(rt, ctx, 0x08854634u, {});
+    if (call_set(rt, ctx, 0x08A76F20u, {object, type}) != 0u) {
+        const std::uint32_t holder = frame.at(0u);
+        call_set(rt, ctx, 0x088547C4u, {holder, args});
+        const std::uint32_t inner = word(rt, holder);
+        if (inner == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98F58u});
+        const std::uint32_t resolved = call_set(rt, ctx, 0x08854678u, {inner});
+        call_set(rt, ctx, kDestroy, {holder});
+        call_set(rt, ctx, 0x088A5EE0u, {resolved});
+        put(rt, out64, ctx.gpr[2]);
+        put(rt, out64 + 4u, ctx.gpr[3]);
+        mode = 1u;
+        const std::uint32_t extra = call_set(rt, ctx, 0x088A6164u, {resolved});
+        put(rt, out32, extra);
+    }
+    finish();
+}
+
 // func_08A6A40C(result, source): *result = the C string at source->+4 as an identifier: a working string (frame +4, starts
 // as the empty rep 0x08D74FD0) gets every character appended (reserve func_08B864EC(string, length + 1) when the capacity is
 // too small or the string shared); letters, digits and '_' as they are, any other character (a backslash first for ') marks
@@ -1734,4 +1847,5 @@ HOT114(0x0899EFFCu, func_0899EFFC, Word);
 // HOT114(0x08BBF0D0u, func_08BBF0D0, Word);  // batch 114: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT114(0x08B65F0Cu, func_08B65F0C, Float);
 // HOT114(0x08A20010u, func_08A20010, Word);  // batch 114: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
+HOT114(0x0881BF5Cu, func_0881BF5C, Word);
 HOT114(0x08A6A40Cu, func_08A6A40C, Word);

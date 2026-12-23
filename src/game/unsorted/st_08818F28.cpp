@@ -146,102 +146,6 @@ void func_0881AFA0(Runtime &rt, AllegrexContext &ctx) {
     give_pair(ctx, result, result);
 }
 
-// Resolves args[0] (the pointer array at a2) to a 64-bit key written to *out64 (a3) and an extra word to *out32 (t0):
-// kind A (0x08A5D70C / 0x08A82A5C) takes slot 0x50, kind B (0x08A85448 / 0x08A5F374) slot 0x3C as an index into owner (a0)
-// and 0x0893119C/0x08930170 give the key, kind C (0x08854634) resolves args[0] through 0x088547C4/0x08854678 and
-// 0x088A5EE0/0x088A6164. The key is then checked by 0x08935B10 on a 0x0893600C context; a failed check sets the key to -1
-// and *out32 to 0. Returns 1 (2 when slot 0x3C of args[1] was read, 0 for an unknown kind); mode (a1) < 2 gives
-// *out32 = -1.
-void func_0881BF5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    u32 mode = argument(ctx, 1);
-    const u32 args = argument(ctx, 2);
-    const u32 out64 = argument(ctx, 3);
-    const u32 out32 = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x2B0u);
-    const auto reload = [&]() { return checked_holder_505(rt, ctx, args, 0x08C98EFCu); };
-    const auto is_a = [&](u32 object, u32 type_getter) {
-        const u32 type = call(rt, ctx, type_getter, {});
-        return call(rt, ctx, 0x08A76F20u, {object, type}) != 0u;
-    };
-    const auto finish = [&]() {
-        const u32 context = frame.at(0x108u);
-        call(rt, ctx, 0x0893600Cu, {context});
-        const u32 low = word(rt, out64);
-        const u32 high = word(rt, out64 + 4u);
-        if (call(rt, ctx, 0x08935B10u, {context, argument(ctx, 1), low, high}) == 0u) {
-            put(rt, out64, 0xFFFFFFFFu);
-            put(rt, out64 + 4u, 0xFFFFFFFFu);
-            put(rt, out32, 0u);
-        }
-        call(rt, ctx, 0x08932448u, {context});
-        give(ctx, mode);
-    };
-    const auto tail_pair = [&]() {
-        if (signed_of(mode) < 2) {
-            mode = 1u;
-            put(rt, out32, 0xFFFFFFFFu);
-        } else {
-            const u32 second = checked_holder_505(rt, ctx, args + 4u, 0x08C98EFCu);
-            const u32 value = call_virtual(rt, ctx, second, 0x3Cu, {second});
-            mode = 2u;
-            put(rt, out32, value);
-        }
-    };
-
-    u32 object = reload();
-    bool direct = is_a(object, 0x08A5D70Cu);
-    if (!direct) direct = is_a(reload(), 0x08A82A5Cu);
-    if (direct) {
-        object = reload();
-        const GuestResult pair = call_full(rt, ctx, word(rt, word(rt, object) + 0x50u), {object});
-        put(rt, out64, pair.v0);
-        put(rt, out64 + 4u, pair.v1);
-        tail_pair();
-        finish();
-        return;
-    }
-    bool indexed = is_a(reload(), 0x08A85448u);
-    if (!indexed) indexed = is_a(reload(), 0x08A5F374u);
-    if (indexed) {
-        object = reload();
-        const u32 index = call_virtual(rt, ctx, object, 0x3Cu, {object});
-        if (signed_of(index) < 0 || !(signed_of(index) < signed_of(word(rt, owner)))) {
-            put(rt, out64, 0xFFFFFFFFu);
-            put(rt, out64 + 4u, 0xFFFFFFFFu);
-            mode = 2u;
-            put(rt, out32, 0xFFFFFFFFu);
-            finish();
-            return;
-        }
-        const u32 buffer = frame.at(4u);
-        call(rt, ctx, 0x0893119Cu, {index, buffer, 0x100u});
-        const GuestResult pair = call_full(rt, ctx, 0x08930170u, {buffer});
-        put(rt, out64, pair.v0);
-        put(rt, out64 + 4u, pair.v1);
-        tail_pair();
-        finish();
-        return;
-    }
-    object = reload();
-    mode = 0u;
-    const u32 type = call(rt, ctx, 0x08854634u, {});
-    if (call(rt, ctx, 0x08A76F20u, {object, type}) != 0u) {
-        const u32 holder = frame.at(0u);
-        call(rt, ctx, 0x088547C4u, {holder, args});
-        const u32 inner = checked_holder_505(rt, ctx, holder, 0x08C98F58u);
-        const u32 resolved = call(rt, ctx, 0x08854678u, {inner});
-        call(rt, ctx, guest::holder_destroy, {holder});
-        const GuestResult pair = call_full(rt, ctx, 0x088A5EE0u, {resolved});
-        put(rt, out64, pair.v0);
-        put(rt, out64 + 4u, pair.v1);
-        mode = 1u;
-        const u32 extra = call(rt, ctx, 0x088A6164u, {resolved});
-        put(rt, out32, extra);
-    }
-    finish();
-}
-
 // Script native (result holder a0, argc a2, argv a3): with arguments, parses a key with 0x0881BF5C(owner, argc, argv,
 // &key, &extra) where owner comes from 0x0881BD98/0x0881B068. A key of (-1, -1) makes the result a false boolean
 // (0x08A97A6C), otherwise the entry 0x0881AEC8 finds for the key (a2, a3, t0) becomes the value (0x08857EE4).
@@ -316,7 +220,6 @@ GT_DECOMP(0x0881A968u, gt::game::st_08818F28::func_0881A968, gt::ReturnKind::Wor
 GT_DECOMP(0x0881AB64u, gt::game::st_08818F28::func_0881AB64, gt::ReturnKind::Word);
 GT_DECOMP(0x0881AD9Cu, gt::game::st_08818F28::func_0881AD9C, gt::ReturnKind::Word);
 GT_DECOMP(0x0881AFA0u, gt::game::st_08818F28::func_0881AFA0, gt::ReturnKind::Word);
-GT_DECOMP(0x0881BF5Cu, gt::game::st_08818F28::func_0881BF5C, gt::ReturnKind::Word);
 GT_DECOMP(0x0881E7D0u, gt::game::st_08818F28::func_0881E7D0, gt::ReturnKind::Void);
 GT_DECOMP(0x0881FB90u, gt::game::st_08818F28::func_0881FB90, gt::ReturnKind::Word);
 GT_DECOMP(0x0881FC44u, gt::game::st_08818F28::func_0881FC44, gt::ReturnKind::Word);

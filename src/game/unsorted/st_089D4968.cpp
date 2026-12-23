@@ -147,36 +147,6 @@ void func_089DC10C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
 }
 
-// Resizes the active vector of 16-byte elements (bit 9 of +0x140 picks it) to `want` elements, then copies `want` elements
-// from the source array into it.
-void func_089DCD6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    const u32 want = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const float one = 1.0f;
-    put_float(rt, frame.at(0u), one);
-    put_float(rt, frame.at(4u), one);
-    put_float(rt, frame.at(8u), one);
-    put_float(rt, frame.at(0xCu), one);
-    const u32 active = bit_field(word(rt, self + 0x140u), 9u, 1u);
-    const u32 vector = self + 0x110u + 12u * active + 0xCu;
-    const u32 begin = word(rt, vector);
-    const u32 end = word(rt, vector + 4u);
-    const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 4);
-    if (want < count) {
-        call(rt, ctx, 0x08C06570u, {vector, begin + (want << 4), end, begin});
-    } else {
-        call(rt, ctx, 0x08C0729Cu, {vector, end, want - count, frame.at(0u)});
-    }
-    for (u32 index = 0u; index < want; ++index) {
-        const u32 active_now = bit_field(word(rt, self + 0x140u), 9u, 1u);
-        const u32 element_offset = index << 4;
-        const u32 data = word(rt, self + 12u * active_now + 0x11Cu);
-        call(rt, ctx, 0x089641C4u, {data + element_offset, source + index * 0x10u, element_offset});
-    }
-}
-
 // Mode a2 0 passes the object 0x089DB3B4 builds in the frame to 0x089DDCC4 with the output slot sp, copies the slot into a0
 // (08A5BAD8) when a0 is not the slot and releases it; mode 1 passes the object and a3 to 0x089DEBD4. Releases the object.
 void func_089DF050(Runtime &rt, AllegrexContext &ctx) {
@@ -209,5 +179,4 @@ GT_DECOMP(0x089D86E8u, gt::game::st_089D4968::func_089D86E8, gt::ReturnKind::Wor
 GT_DECOMP(0x089DA210u, gt::game::st_089D4968::func_089DA210, gt::ReturnKind::Word);
 GT_DECOMP(0x089DA838u, gt::game::st_089D4968::func_089DA838, gt::ReturnKind::Float);
 GT_DECOMP(0x089DC10Cu, gt::game::st_089D4968::func_089DC10C, gt::ReturnKind::Word);
-GT_DECOMP(0x089DCD6Cu, gt::game::st_089D4968::func_089DCD6C, gt::ReturnKind::Word);
 GT_DECOMP(0x089DF050u, gt::game::st_089D4968::func_089DF050, gt::ReturnKind::Word);

@@ -251,6 +251,78 @@ void func_08C4AA0C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B64654u, {self});
 }
 
+// With a positive count reads four float values from the source's children into out+0xC..+0x18 (0 for a missing
+// fourth); otherwise builds an array of the four floats and assigns them to the source's children and `result`.
+void func_088362AC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 result = ctx.gpr[4];
+    const s32 count = static_cast<s32>(ctx.gpr[6]);
+    const u32 source = ctx.gpr[7];
+    const u32 values = ctx.gpr[8];
+    GuestFrame frame(ctx, 0x40u);
+    const u32 holder = frame.at(0x10u);
+    if (count > 0) {
+        call(rt, ctx, 0x08A98674u, {holder, source});
+        const auto read = [&](u32 offset) {
+            const u32 child = word(rt, word(rt, word(rt, holder) + 0x14u) + offset);
+            if (child == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9B798u});
+            call_indirect(rt, ctx, word(rt, word(rt, child) + 0x54u), {child});
+            return ctx.fpr[0];
+        };
+        put_float(rt, values + 0xCu, read(0u));
+        put_float(rt, values + 0x10u, read(4u));
+        put_float(rt, values + 0x14u, read(8u));
+        const u32 array = word(rt, holder);
+        if (array == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9B7F0u});
+        const u32 first = word(rt, array + 0x14u);
+        const u32 last = word(rt, array + 0x18u);
+        float fourth = 0.0f;
+        if (static_cast<u32>(static_cast<s32>(last - first) >> 2) >= 4u) fourth = read(0xCu);
+        put_float(rt, values + 0x18u, fourth);
+        call(rt, ctx, 0x08A5B9ECu, {holder});
+        return;
+    }
+    call(rt, ctx, 0x08A98C1Cu, {holder, 4u});
+    const auto assign = [&](u32 target, u32 temporary) {
+        if (target != temporary) call(rt, ctx, 0x08A5BAD8u, {target, word(rt, temporary)});
+        call(rt, ctx, 0x08A5B9ECu, {temporary});
+    };
+    const auto make = [&](u32 temporary, float value) {
+        const GuestResult made = call_guest(rt, ctx, 0x08A87EECu, {temporary}, {value});
+        ctx.gpr[2] = made.v0;
+        ctx.gpr[3] = made.v1;
+    };
+    {
+        const u32 array = word(rt, holder);
+        const float value = float_at(rt, values + 0xCu);
+        const u32 target = word(rt, array + 0x14u);
+        make(frame.at(0xCu), value);
+        assign(target, frame.at(0xCu));
+    }
+    {
+        const u32 array = word(rt, holder);
+        const float value = float_at(rt, values + 0x10u);
+        const u32 target = word(rt, array + 0x14u) + 4u;
+        make(frame.at(0x8u), value);
+        assign(target, frame.at(0x8u));
+    }
+    {
+        const u32 array = word(rt, holder);
+        const float value = float_at(rt, values + 0x14u);
+        const u32 target = word(rt, array + 0x14u) + 8u;
+        make(frame.at(0x4u), value);
+        assign(target, frame.at(0x4u));
+    }
+    {
+        const u32 array = word(rt, holder);
+        const float value = float_at(rt, values + 0x18u);
+        const u32 target = word(rt, array + 0x14u) + 0xCu;
+        make(frame.at(0x0u), value);
+        assign(target, frame.at(0x0u));
+    }
+    if (result != holder) call(rt, ctx, 0x08A5BAD8u, {result, word(rt, holder)});
+    call(rt, ctx, 0x08A5B9ECu, {holder});
+}
+
 // Script binding: resolves the target object, reads a 64-bit argument (a number or a name) and applies it, then
 // lets up to two optional listeners from the argument array contribute.
 void func_0884ED44(Runtime &rt, AllegrexContext &ctx) {
@@ -459,6 +531,7 @@ SHAPE24(0x088FA8ACu, func_088FA8AC, Word);
 SHAPE24(0x08A14B14u, func_08A14B14, Void);
 SHAPE24(0x08A19834u, func_08A19834, Void);
 SHAPE24(0x08C4AA0Cu, func_08C4AA0C, Void);
+SHAPE24(0x088362ACu, func_088362AC, Void);
 SHAPE24(0x0884ED44u, func_0884ED44, Void);
 SHAPE24(0x088612C0u, func_088612C0, Void);
 SHAPE24(0x08BD5394u, func_08BD5394, Void);
