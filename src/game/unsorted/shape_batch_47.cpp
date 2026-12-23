@@ -69,6 +69,10 @@ void func_08C71D00(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x50u);
     for (u32 saved = 0u; saved < 6u; ++saved) put(rt, frame.at(0x30u + saved * 4u), ctx.gpr[16u + saved]);
     put(rt, frame.at(0x48u), ctx.gpr[31]);
+    // s0-s5 as the original keeps them: a throw's unwinder reads them.
+    const u32 kept[] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20], ctx.gpr[21]};
+    ctx.gpr[18] = stream;
+    ctx.gpr[21] = value;
     const auto ios_of = [&rt](u32 object) { return object + word(rt, word(rt, object) - 0xCu); };
     const u32 sentry = frame.at(0x10u);
 
@@ -76,11 +80,15 @@ void func_08C71D00(Runtime &rt, AllegrexContext &ctx) {
     if (rt.memory().load8(sentry) != 0u) {
         const u32 ios = ios_of(stream);
         const u32 facet = word(rt, ios + 0x80u);
+        ctx.gpr[16] = ios;
+        ctx.gpr[17] = facet;
         if (facet == 0u) {
             gt::throw_call(frame, ctx, 0x08B5A9FCu, 0x08C71E90u, {});
             return;
         }
         const u32 buffer = word(rt, ios + 0x78u);
+        ctx.gpr[19] = buffer;
+        ctx.gpr[20] = buffer == 0u ? 1u : 0u;
         if (rt.memory().load8(ios + 0x75u) == 0u) {
             const u32 fill = call(rt, ctx, 0x08C5477Cu, {ios, 0x20u});
             rt.memory().store8(ios + 0x74u, static_cast<std::uint8_t>(fill));
@@ -115,6 +123,7 @@ void func_08C71D00(Runtime &rt, AllegrexContext &ctx) {
             }
         }
     }
+    for (u32 index = 0u; index < 6u; ++index) ctx.gpr[16u + index] = kept[index];
     ctx.gpr[2] = stream;
 }
 

@@ -78,7 +78,10 @@ void toLong(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return_holder(rt, ctx, result, [&](std::uint32_t out) { (void)call_guest(rt, ctx, kNewSignedLong, {out, 0u, value.v0, value.v1}); });
     };
     convert(rt, ctx,
-        [&](std::uint32_t self) { hand_out(call_guest(rt, ctx, virtual_function(rt, self, kToLongSlot), {self}, {})); },
+        [&](std::uint32_t self) {
+            ctx.gpr[3] = rt.memory().load32(self);  // the vtable: a method that returns no high word leaves it
+            hand_out(call_guest(rt, ctx, virtual_function(rt, self, kToLongSlot), {self}, {}));
+        },
         [&](std::uint32_t string, std::uint32_t base) { hand_out(call_guest(rt, ctx, kStringToLongBase, {string, base}, {})); });
 }
 void toULong(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -87,7 +90,10 @@ void toULong(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return_holder(rt, ctx, result, [&](std::uint32_t out) { (void)call_guest(rt, ctx, kNewUnsignedLong, {out, 0u, value.v0, value.v1}); });
     };
     convert(rt, ctx,
-        [&](std::uint32_t self) { hand_out(call_guest(rt, ctx, virtual_function(rt, self, kToULongSlot), {self}, {})); },
+        [&](std::uint32_t self) {
+            ctx.gpr[3] = rt.memory().load32(self);  // the vtable: a method that returns no high word leaves it
+            hand_out(call_guest(rt, ctx, virtual_function(rt, self, kToULongSlot), {self}, {}));
+        },
         [&](std::uint32_t string, std::uint32_t base) { hand_out(call_guest(rt, ctx, kStringToULongBase, {string, base}, {})); });
 }
 

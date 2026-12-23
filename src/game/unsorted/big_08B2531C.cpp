@@ -107,13 +107,19 @@ void func_08B2531C(Runtime &rt, AllegrexContext &ctx) {
     stream.load();
     const u32 mask_1 = (1u << (static_cast<u32>(root_bits_1) & 31u)) - 1u;
     const u32 mask_2 = (1u << (static_cast<u32>(root_bits_2) & 31u)) - 1u;
+    // The original keeps these four in its frame and reads them back inside the loop, so output that runs over the
+    // stack changes what is decoded next.
+    put(rt, frame.at(0x0u), table_1 + 4u);
+    put(rt, frame.at(0x4u), mask_2);
+    put(rt, frame.at(0x8u), static_cast<u32>(root_bits_2));
+    put(rt, frame.at(0xCu), static_cast<u32>(root_bits_1));
     u32 result = 0u;
     for (;;) {
-        u32 entry = table_1 + 4u + ((stream.bits & mask_1) << 2);
+        u32 entry = word(rt, frame.at(0x0u)) + ((stream.bits & mask_1) << 2);
         s32 e = signed_byte(rt, entry + 2u);
         u32 value = half_at(rt, entry);
         if (e > 0) {
-            u32 previous = static_cast<u32>(root_bits_1);
+            u32 previous = word(rt, frame.at(0xCu));
             for (;;) {
                 stream.drop(previous);
                 const u32 sub_mask = (1u << (static_cast<u32>(e) & 31u)) - 1u;
@@ -149,11 +155,11 @@ void func_08B2531C(Runtime &rt, AllegrexContext &ctx) {
         stream.drop(extra_bits);
         if (length == 0u) break;
         // Its distance code.
-        entry = table_2 + 4u + ((stream.bits & mask_2) << 2);
+        entry = table_2 + 4u + ((stream.bits & word(rt, frame.at(0x4u))) << 2);
         e = signed_byte(rt, entry + 2u);
         value = half_at(rt, entry);
         if (e > 0) {
-            u32 previous = static_cast<u32>(root_bits_2);
+            u32 previous = word(rt, frame.at(0x8u));
             for (;;) {
                 stream.drop(previous);
                 const u32 sub_mask = (1u << (static_cast<u32>(e) & 31u)) - 1u;

@@ -332,6 +332,7 @@ void func_0887B060(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B8ED98u, {frame.at(0x10u)});
     call_set(rt, ctx, 0x08B8FE44u, {word(rt, frame.at(4u)), word(rt, frame.at(8u)), frame.at(0u)});
     const u32 pending = word(rt, frame.at(4u));
+    ctx.gpr[2] = pending;  // 0 reaches 0x0896275C's caller when it writes no result
     if (pending != 0u) call_set(rt, ctx, 0x08B35254u, {pending});
     call_set(rt, ctx, 0x0896275Cu, {self});
     put(rt, self + 0x30u, 0u);

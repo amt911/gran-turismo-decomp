@@ -89,13 +89,15 @@ void holder_cast(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
     const std::uint32_t cls = call_guest(rt, ctx, instance.class_of, {out, 0u});
-    if (call_guest(rt, ctx, kIsInstanceOf, {object, cls}) != 0u) {
+    const GuestResult is = call_guest(rt, ctx, kIsInstanceOf, {object, cls}, {});
+    if (is.v0 != 0u) {
         (void)call_guest(rt, ctx, kHolderReset, {out, memory.load32(source)});
         ctx.gpr[2] = 1u;
         return;
     }
     GuestFrame frame(ctx, 0x10u);
     const std::uint32_t made = frame.at(0u);
+    ctx.gpr[3] = is.v1;  // a conversion that makes a 64-bit value can pass it on as the high word
     (void)call_guest(rt, ctx, instance.fallback, {made, instance.fallback_takes_source ? source : cls});
     std::uint32_t holds = 0u;
     if (const std::uint32_t value = memory.load32(made); value != 0u) {

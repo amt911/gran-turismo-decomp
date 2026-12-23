@@ -582,6 +582,7 @@ void func_08B76274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     const u32 remaining = count - 1u;
     ctx.gpr[18] = remaining;
+    ctx.gpr[2] = remaining << 2;  // the blez's delay slot: v0 when nothing is left to swap
     if (static_cast<s32>(remaining) <= 0) return;
     const u32 last = items + (remaining << 2);
     for (u32 index = 0u; index != remaining; ++index) {
@@ -589,6 +590,7 @@ void func_08B76274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 high = word(rt, entry), low = word(rt, items);
         put(rt, items, high);
         put(rt, entry, low);
+        ctx.gpr[2] = high;
         call_set(rt, ctx, 0x08B76150u, {first, second, items, 0u, remaining - index});
     }
 }

@@ -207,6 +207,7 @@ void func_08B4485C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[17] = self;
     ctx.gpr[16] = flags & 0xFFu;
     const u32 member = word(rt, self + 0xB0u);
+    ctx.gpr[3] = word(rt, member);  // the vtable: the stamp's high word when the method returns none
     const GuestResult stamp = call_indirect_result(rt, ctx, word(rt, word(rt, member) + 0x1Cu), {member, flags});
     const u32 low_old = word(rt, self + 0x910u);
     const u32 high_old = word(rt, self + 0x914u);

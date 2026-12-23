@@ -1347,14 +1347,17 @@ void func_08BB43C8(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 new_end = word(rt, vector + 4u);
     const u32 shifted = (new_end - 8u) - position;
-    result = shifted;
+    result = new_end - 4u;  // the blez's delay slot
     const s32 steps = static_cast<s32>(shifted) >> 2;
     if (steps > 0) {
         u32 source = new_end - 0xCu;
         u32 target = new_end - 8u;
         for (s32 left = steps; left > 0; --left) {
             const u32 moved = word(rt, source);
-            if (moved != 0u) put(rt, moved + 0x10u, word(rt, moved + 0x10u) + 1u);
+            if (moved != 0u) {
+                result = word(rt, moved + 0x10u) + 1u;
+                put(rt, moved + 0x10u, result);
+            }
             const u32 overwritten = word(rt, target);
             put(rt, target, moved);
             if (overwritten != 0u) result = release_counted(rt, ctx, key_slot, overwritten);
