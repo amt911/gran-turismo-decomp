@@ -6078,3 +6078,541 @@
 0x08AA2AB8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08C70190: generic layout, not read from the asm: every member points back at the object, own table, every slot returns its first argument.
 0x08C70190 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=self:+0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x0881FAEC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x0881FAEC reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08889F58: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08889F58 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x8=obj:p rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x0888A048: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x0888A048 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v field:+0x8=obj:p rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x088B1B5C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088B1B5C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 field:+0x2E4=obj:p field:+0x2F0=obj:p field:+0x310=obj:p field:+0x318=obj:p field:+0x330=obj:r rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x088B21A0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088B21A0 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s field:+0x8=obj:p rest=word:0 obj:r=struct:1024 field:+0x8=obj:p field:+0x310=obj:p field:+0x318=obj:p rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x088C2A94: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088C2A94 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q field:+0x4=obj:p field:+0x8=obj:p field:+0xC=obj:p field:+0x14=obj:r field:+0x18=obj:p field:+0x1C=obj:s field:+0x24=obj:p rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:r=struct:1024 field:+0xB8=obj:p field:+0xBC=obj:p field:+0xC4=obj:p field:+0xC8=obj:p field:+0x164=obj:p field:+0x168=obj:p rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x088CD73C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088CD73C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x088DC718: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088DC718 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x130=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x088FCCCC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088FCCCC reg:a0=obj:o reg:a1=obj:q reg:a2=obj:r reg:a3=obj:p obj:o=struct:1024 field:+0x28=obj:s rest=word:0 obj:q=struct:1024 field:+0x4=obj:p field:+0xC=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:p field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x0890673C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x0890673C reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s field:+0x4=obj:p rest=word:0 obj:r=struct:1024 field:+0x18=obj:p rest=word:0 obj:s=struct:1024 field:+0x48=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x0891FDE8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x0891FDE8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x250=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08927758: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08927758 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x089408D0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089408D0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:p field:+0x8=obj:p field:+0xC=obj:q rest=word:0 obj:q=struct:1024 field:+0x174=obj:p field:+0x178=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08971294: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08971294 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x80=obj:p rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08971F10: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08971F10 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x80=obj:p rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08972E2C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08972E2C reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x80=obj:p rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08972EF0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08972EF0 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x80=obj:p rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08977E7C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08977E7C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x18=self:+0x18 field:+0x1C=self:+0x18 field:+0x180=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08984DE0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08984DE0 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08985C60: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08985C60 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089A04A0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089A04A0 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089BF818: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089BF818 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089D3EF0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089D3EF0 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089D43F8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089D43F8 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x150=word:0x08D74FDC rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089D4968: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089D4968 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089DF510: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089DF510 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089E4558: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089E4558 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089E4854: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089E4854 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089EC1B8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089EC1B8 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089F0304: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089F0304 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x23C=word:0x08D74FDC field:+0x244=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x089F059C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089F059C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A0311C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A0311C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A0A4EC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A0A4EC reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A0E284: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A0E284 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A0E33C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A0E33C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A10F4C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A10F4C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A29780: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A29780 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:o reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A2B004: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A2B004 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s field:+0x4=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A554BC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A554BC reg:a0=obj:p reg:a1=obj:o reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x18=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0xC=obj:p rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A563E8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A563E8 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x14=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A56F80: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A56F80 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x14=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A5FAEC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A5FAEC reg:a0=obj:p reg:a1=obj:p reg:a2=obj:o reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A5FF2C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A5FF2C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A73298: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A73298 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x08A76734: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A76734 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r field:+0x4=obj:s+0x4 rest=word:0 obj:q=struct:1024 field:+0x0=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:p field:+0x4=obj:p field:+0x8=obj:p rest=word:0 obj:s=struct:1024 field:+0x0=obj:p field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08A789D8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A789D8 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A79214: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A79214 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A82594: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A82594 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x18=obj:q field:+0x20=self:+0x18 rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x08A831D0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A831D0 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:o reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A8AD68: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A8AD68 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A94BE8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A94BE8 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x14=obj:p rest=word:0 obj:q=struct:1024 field:+0x0=obj:r rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A968C4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A968C4 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A96BF8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A96BF8 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A96C78: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A96C78 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AA2330: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AA2330 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AA23A8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AA23A8 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AA2420: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AA2420 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AA36DC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AA36DC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AA3D54: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AA3D54 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AA3EC8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AA3EC8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AB1C0C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AB1C0C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AB4CEC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AB4CEC reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AC4050: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AC4050 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08AC78E8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AC78E8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08ACE6E0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08ACE6E0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08AE5BFC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AE5BFC reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08AE5C60: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08AE5C60 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08B06C10: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B06C10 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:o obj:o=struct:1024 field:+0xD8=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B1A130: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B1A130 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B1A16C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B1A16C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B2FA04: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B2FA04 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0
+# 0x08B43A38: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B43A38 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xB0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08B5C054: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B5C054 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=self:+0x0 field:+0x4=self:+0x0 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B5CFFC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B5CFFC reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0
+# 0x08B639D8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B639D8 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:r reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x08B85860: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B85860 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x14=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x4=word:0x08D74FDC rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08B85A90: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B85A90 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B884FC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B884FC reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B88504: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B88504 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B88A48: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B88A48 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B88A50: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B88A50 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B88EF0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B88EF0 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B88EF8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B88EF8 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B896D4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B896D4 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B896DC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B896DC reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08B8AFE8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B8AFE8 reg:a0=obj:o+0x28 reg:a1=obj:q reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:q=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B8E594: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B8E594 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x4=obj:s rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BA8D90: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA8D90 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BAA70C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BAA70C reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0
+# 0x08BAAD78: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BAAD78 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0
+# 0x08BAB7E4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BAB7E4 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x18C=obj:q field:+0x194=obj:r field:+0x198=obj:p field:+0x19C=obj:s field:+0x1A0=obj:p rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BAD540: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BAD540 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 field:+0x28=obj:r field:+0x30=obj:p rest=word:0 obj:r=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BAF588: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BAF588 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BBD5F8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BBD5F8 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BBFE68: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BBFE68 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:p field:+0x4=obj:p field:+0x8=word:0x08D74FDC field:+0x10=obj:p field:+0x18=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BBFF84: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BBFF84 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BC0090: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BC0090 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BC0750: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BC0750 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BC0F50: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BC0F50 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BCF86C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BCF86C reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BCF8E0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BCF8E0 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BD6054: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BD6054 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BD60C8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BD60C8 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BD6860: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BD6860 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BD6A6C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BD6A6C reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BD6E64: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BD6E64 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BD7070: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BD7070 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BDBFE0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BDBFE0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BE09C0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BE09C0 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BE0FC4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BE0FC4 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BE16D0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BE16D0 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BE5364: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BE5364 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:r reg:a3=obj:p obj:o=struct:1024 field:+0x68=obj:s rest=word:0 obj:q=struct:1024 field:+0x14=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v field:+0x50=obj:p field:+0x54=obj:p rest=word:0 obj:s=struct:1024 field:+0x0=obj:v field:+0x28=obj:p rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BE9114: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BE9114 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x08BEC0D8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BEC0D8 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BECC44: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BECC44 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BECC4C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BECC4C reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BEEEC8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BEEEC8 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x120=word:0x08D74FDC field:+0x1E0=word:0x08D74FDC field:+0x1E4=self:+0x1E4 field:+0x1E8=self:+0x1E4 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BEF028: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BEF028 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x120=word:0x08D74FDC field:+0x1E0=word:0x08D74FDC field:+0x1E4=self:+0x1E4 field:+0x1E8=self:+0x1E4 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BEFE08: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BEFE08 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BF0628: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF0628 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x120=word:0x08D74FDC field:+0x1F4=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF0874: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF0874 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x120=word:0x08D74FDC field:+0x1F4=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF1A5C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF1A5C reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF1A64: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF1A64 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF2E78: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF2E78 reg:a0=obj:p reg:a1=obj:v reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BF35B0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF35B0 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BF4A08: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF4A08 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF4A10: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF4A10 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF7A30: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF7A30 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC field:+0x128=word:0x08D74FDC field:+0x12C=word:0x08D74FDC field:+0x130=word:0x08D74FDC field:+0x13C=self:+0x13C field:+0x140=self:+0x13C rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF7A38: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF7A38 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC field:+0x128=word:0x08D74FDC field:+0x12C=word:0x08D74FDC field:+0x130=word:0x08D74FDC field:+0x13C=self:+0x13C field:+0x140=self:+0x13C rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF8920: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF8920 reg:a0=obj:p reg:a1=obj:v reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BF8A38: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF8A38 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x10=self:+0x8 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF8A48: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF8A48 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x10=self:+0x8 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF8B04: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF8B04 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x10=self:+0x8 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF8B14: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF8B14 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x10=self:+0x8 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BF8D48: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BF8D48 reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BFBD4C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFBD4C reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BFC3C0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFC3C0 reg:a0=obj:p reg:a1=obj:v reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BFD300: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFD300 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC field:+0x118=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BFD308: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFD308 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC field:+0x118=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BFD540: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFD540 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x1A4=word:0x08D74FDC field:+0x1A8=word:0x08D74FDC field:+0x1AC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BFD548: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFD548 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x1A4=word:0x08D74FDC field:+0x1A8=word:0x08D74FDC field:+0x1AC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BFF174: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFF174 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BFFC00: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFFC00 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x1A4=word:0x08D74FDC field:+0x1A8=word:0x08D74FDC field:+0x1AC=word:0x08D74FDC field:+0x230=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08BFFC08: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFFC08 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x1A4=word:0x08D74FDC field:+0x1A8=word:0x08D74FDC field:+0x1AC=word:0x08D74FDC field:+0x230=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C02258: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C02258 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C02260: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C02260 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0247C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0247C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x10=self:+0x8 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0248C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0248C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x10=self:+0x8 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C02658: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C02658 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C035AC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C035AC reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC field:+0x150=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C035B4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C035B4 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC field:+0x150=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C04F54: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C04F54 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C04F5C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C04F5C reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C05FCC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C05FCC reg:a0=obj:p reg:a1=obj:v reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C070EC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C070EC reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x134=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C070F4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C070F4 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x134=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C096EC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C096EC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x10=self:+0x8 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C096FC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C096FC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x10=self:+0x8 rest=obj:n obj:n=struct:256 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C09954: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C09954 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC field:+0x1E0=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0995C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0995C reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x104=word:0x08D74FDC field:+0x1E0=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0B360: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0B360 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x1A4=word:0x08D74FDC field:+0x1A8=word:0x08D74FDC field:+0x1AC=word:0x08D74FDC field:+0x238=word:0x08D74FDC field:+0x23C=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0B368: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0B368 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x1A4=word:0x08D74FDC field:+0x1A8=word:0x08D74FDC field:+0x1AC=word:0x08D74FDC field:+0x238=word:0x08D74FDC field:+0x23C=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0B468: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0B468 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x1A4=word:0x08D74FDC field:+0x1A8=word:0x08D74FDC field:+0x1AC=word:0x08D74FDC field:+0x22C=word:0x08D74FDC field:+0x230=word:0x08D74FDC field:+0x234=word:0x08D74FDC field:+0x238=word:0x08D74FDC field:+0x23C=word:0x08D74FDC field:+0x240=word:0x08D74FDC field:+0x244=word:0x08D74FDC field:+0x248=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0B470: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0B470 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC field:+0x1A4=word:0x08D74FDC field:+0x1A8=word:0x08D74FDC field:+0x1AC=word:0x08D74FDC field:+0x22C=word:0x08D74FDC field:+0x230=word:0x08D74FDC field:+0x234=word:0x08D74FDC field:+0x238=word:0x08D74FDC field:+0x23C=word:0x08D74FDC field:+0x240=word:0x08D74FDC field:+0x244=word:0x08D74FDC field:+0x248=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0C640: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0C640 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0C648: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0C648 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C0DCF0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0DCF0 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0
+# 0x08C10C80: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C10C80 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C10C88: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C10C88 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0x78=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C12AE8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C12AE8 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C12AF0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C12AF0 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v field:+0xCC=word:0x08D74FDC rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# 0x08C14014: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C14014 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C159E4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C159E4 reg:a0=obj:p reg:a1=obj:v reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C267E8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C267E8 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C269C8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C269C8 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C2AD44: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C2AD44 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C31BB0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C31BB0 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C32350: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C32350 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:q reg:a3=obj:p obj:o=struct:1024 field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C37540: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C37540 reg:a0=obj:p reg:a1=obj:v reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C37F8C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C37F8C reg:a0=obj:v reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C3A274: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C3A274 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C3A340: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C3A340 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C3A410: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C3A410 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C3A744: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C3A744 reg:a0=obj:v reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C3BACC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C3BACC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C47024: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C47024 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0
+# 0x08C49E40: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C49E40 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0
+# 0x08C50794: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C50794 reg:a0=obj:p reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:p=struct:1024 rest=word:0
+# 0x08C55490: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C55490 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x74=self:+0x30 field:+0x78=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C55504: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C55504 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q+0xC field:+0x4=obj:r+0xC field:+0xC=obj:s+0xC rest=word:0 obj:q=struct:1024 rest=word:0 obj:r=struct:1024 rest=word:0 obj:s=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C565F4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C565F4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q+0xC rest=word:0 obj:q=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C5894C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C5894C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C589DC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C589DC reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C703AC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C703AC reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q+0xC rest=word:0 obj:q=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C76554: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C76554 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:r reg:a3=obj:p obj:o=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0 obj:q=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0 obj:r=struct:1024 field:+0x0=obj:s+0xC rest=word:0 obj:s=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C78744: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C78744 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x28=obj:p field:+0x118=self:+0xD4 field:+0x11C=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08836288: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08836288 reg:a0=obj:o reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x0886E9FC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x0886E9FC reg:a0=obj:o reg:a2=obj:q obj:o=struct:1024 field:+0x70=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x0887B1F4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x0887B1F4 reg:a0=obj:o obj:o=struct:1024 rest=word:0
+# 0x0887B2E4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x0887B2E4 reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 rest=word:0
+# 0x08881A68: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08881A68 reg:a0=obj:o reg:a2=obj:q obj:o=struct:1024 field:+0xC=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x40=obj:s field:+0x44=obj:p rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x088A045C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088A045C reg:a0=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x8=obj:p field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x088A1854: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088A1854 reg:a0=obj:o reg:a2=obj:p obj:o=struct:1024 field:+0x8=obj:q field:+0x10=obj:p field:+0x54=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x4=obj:s rest=word:0 obj:s=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x088E4804: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x088E4804 reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08900D94: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08900D94 reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p obj:o=struct:1024 field:+0x88=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08958E98: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08958E98 reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 rest=word:0
+# 0x089CC7A8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x089CC7A8 reg:a0=obj:o obj:o=struct:1024 field:+0x14=word:0x08D74FDC rest=word:0
+# 0x08A03C80: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A03C80 reg:a0=obj:p reg:a2=obj:o obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08A32D14: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08A32D14 reg:a0=obj:o reg:a2=obj:q obj:o=struct:1024 rest=word:0 obj:q=struct:1024 field:+0x0=obj:p field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B37C24: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B37C24 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:s rest=word:0 obj:s=struct:1024 field:+0x4=obj:p field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B380C4: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B380C4 reg:a0=obj:o reg:a3=obj:q obj:o=struct:1024 field:+0x4=obj:p rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B60568: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B60568 reg:a0=obj:p reg:a2=obj:o obj:o=struct:1024 field:+0x0=obj:q+0xC rest=word:0 obj:q=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B85B5C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B85B5C reg:a0=obj:o reg:a1=obj:o+0x4 reg:a2=obj:q obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08B8E5D8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B8E5D8 reg:a0=obj:o reg:a1=obj:o+0x8 obj:o=struct:1024 field:+0x0=obj:q field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x4=obj:s rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08B8F7A0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B8F7A0 reg:a0=obj:o reg:a1=obj:o+0x10 reg:a2=obj:p obj:o=struct:1024 field:+0x4=obj:p field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08B9479C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08B9479C reg:a0=obj:p reg:a1=obj:o obj:o=struct:1024 field:+0x0=obj:q+0xC rest=word:0 obj:q=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BA76B8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA76B8 reg:a0=obj:o reg:a1=obj:o+0x18 obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BA7770: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA7770 reg:a0=obj:o reg:a1=obj:o+0x8 reg:a2=obj:q obj:o=struct:1024 field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BA7880: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA7880 reg:a0=obj:o reg:a1=obj:o+0x8 reg:a2=obj:q obj:o=struct:1024 field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BA7AC8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA7AC8 reg:a0=obj:o reg:a1=obj:o+0x8 obj:o=struct:1024 field:+0x0=obj:q field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:r=struct:1024 field:+0x4=obj:s rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BA7F84: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA7F84 reg:a0=obj:o reg:a1=obj:o+0x10 reg:a2=obj:p obj:o=struct:1024 field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BA8074: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA8074 reg:a0=obj:o reg:a1=obj:o+0x8 reg:a2=obj:p obj:o=struct:1024 field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BA9158: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA9158 reg:a0=obj:o reg:a1=obj:o+0x10 reg:a2=obj:p obj:o=struct:1024 field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BA91A8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA91A8 reg:a0=obj:o reg:a1=obj:o+0x10 reg:a2=obj:p obj:o=struct:1024 field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BA92E8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BA92E8 reg:a0=obj:o reg:a1=obj:o+0x10 reg:a2=obj:p obj:o=struct:1024 field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BBD954: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BBD954 reg:a0=obj:o reg:a1=obj:o+0x10 reg:a2=obj:q obj:o=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0 obj:q=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0
+# 0x08BBEF50: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BBEF50 reg:a0=obj:o reg:a1=obj:o+0x10 reg:a2=obj:p obj:o=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BDA87C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BDA87C reg:a0=obj:o+0x8 reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:p field:+0x8=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BDC0D0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BDC0D0 reg:a0=obj:o reg:a1=obj:o+0x18 obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BDC228: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BDC228 reg:a0=obj:o reg:a1=obj:o+0x8 reg:a2=obj:q obj:o=struct:1024 field:+0x4=obj:r rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08BDEDEC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BDEDEC reg:a0=obj:o reg:a1=obj:o+0x1C reg:a2=obj:q obj:o=struct:1024 field:+0x4=obj:p field:+0x8=obj:p field:+0x10=obj:p field:+0x14=obj:p rest=word:0 obj:q=struct:1024 field:+0x4=obj:p field:+0x8=obj:p field:+0x10=obj:p field:+0x14=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08BFA8F8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08BFA8F8 reg:a0=obj:o+0x10 reg:a1=obj:o+0x20 obj:o=struct:1024 field:+0x0=obj:p field:+0x10=obj:p field:+0x18=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C0E258: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C0E258 reg:a0=obj:o reg:a1=obj:o+0xC reg:a2=obj:p obj:o=struct:1024 field:+0x0=obj:p field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C124BC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C124BC reg:a0=obj:o reg:a1=obj:o+0x10 reg:a2=obj:p obj:o=struct:1024 field:+0x0=obj:p field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C211D0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C211D0 reg:a0=obj:p reg:a1=obj:o obj:o=struct:1024 field:+0x3C=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:r rest=word:0 obj:r=struct:1024 field:+0x0=obj:s rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C23038: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C23038 reg:a1=obj:o obj:o=struct:1024 field:+0x28=obj:q+0x4 field:+0x2C=obj:p field:+0x3C=obj:r rest=word:0 obj:q=struct:1024 rest=word:0 obj:r=struct:1024 field:+0x0=obj:s rest=word:0 obj:s=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C2516C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C2516C reg:a0=obj:o reg:a1=obj:o+0x4 reg:a2=obj:p obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C25238: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C25238 reg:a0=obj:o reg:a1=obj:o+0x4 reg:a2=obj:p obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C2ADCC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C2ADCC reg:a0=obj:o reg:a1=obj:o+0xC obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C2B234: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C2B234 reg:a0=obj:o reg:a1=obj:o+0x4 reg:a2=obj:p obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C2B500: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C2B500 reg:a0=obj:o reg:a1=obj:o+0xC obj:o=struct:1024 field:+0x0=obj:q field:+0x8=obj:r rest=word:0 obj:q=struct:1024 field:+0x4=word:0x08D74FDC rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C2C36C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C2C36C reg:a0=obj:o reg:a1=obj:o+0xC reg:a2=obj:p obj:o=struct:1024 field:+0x0=obj:p field:+0x8=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C2E14C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C2E14C reg:a0=obj:o reg:a1=obj:o+0x4 reg:a2=obj:q obj:o=struct:1024 field:+0x0=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C30E74: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C30E74 reg:a0=obj:o reg:a1=obj:o+0x4 reg:a2=obj:p obj:o=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C351DC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C351DC reg:a0=obj:o reg:a1=obj:o+0x4 obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
+# 0x08C3564C: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C3564C reg:a0=obj:o reg:a1=obj:o+0xC reg:a2=obj:p obj:o=struct:1024 field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C3BB54: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C3BB54 reg:a0=obj:o reg:a1=obj:o+0x4 reg:a2=obj:p obj:o=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C73FE0: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C73FE0 reg:a0=obj:o reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:r+0xC rest=word:0 obj:q=struct:1024 field:+0x0=obj:s+0xC rest=word:0 obj:r=struct:1024 rest=word:0 obj:s=struct:1024 rest=word:0
+# 0x08C742D8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C742D8 reg:a0=obj:o reg:a1=obj:p obj:o=struct:1024 field:+0x0=obj:q+0xC rest=word:0 obj:q=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C74458: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C74458 reg:a0=obj:o obj:o=struct:1024 rest=word:0
+# 0x08C75840: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C75840 reg:a0=obj:o obj:o=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0
+# 0x08C75AF8: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C75AF8 reg:a0=obj:o reg:a1=obj:p obj:o=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0 obj:p=struct:1024 rest=word:0
+# 0x08C75C94: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
+0x08C75C94 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x0=word:0x08D74FDC rest=word:0 obj:q=struct:1024 field:+0x0=obj:r+0xC rest=word:0 obj:r=struct:1024 rest=word:0
+# 0x08BAFD74: std::string::insert(pos, s, n) with s inside the string's own buffer and one owner (rep at -0xC: length 32, capacity 896, refs 0): the in-place path.
+0x08BAFD74 reg:a0=obj:o reg:a2=obj:d+0x10 obj:o=struct:16 field:+0x0=obj:d+0xC rest=word:0 obj:d=struct:1024 field:+0x0=int:32..32 field:+0x4=int:896..896 field:+0x8=word:0 rest=int:97..122
+# 0x0888C03C: 088936A4(a0->+0x18) does lw a0,0(a0); then 0889349C(a0). So a0->+0x18 must be a pointer
+# whose +0 word is a valid object pointer (list head): a0=obj:o field:+0x18=obj:h obj:h=struct:16 field:+0x0=obj:t
+# obj:t=struct:16 rest=word:0; also a0->+0x2C is a code ptr (jalr) -> 0x08804514, +0x30 its arg.
+0x0888C03C reg:a0=obj:o obj:o=struct:64 field:+0x2C=word:0x0880B638 field:+0x30=obj:t field:+0x18=obj:h rest=word:0 obj:h=struct:16 field:+0x0=obj:t rest=word:0 obj:t=struct:16 rest=word:0
+# 08B28C44 -> 08B34888 (fault 0x40000000 in 08B347A4: it dereferences a pointer field of the block at
+# a0+0x6B4 (+0x6B4 > 1024-16 limit for a field in a0; a0 block is 1024 bytes of zeros, so +0x6B4 reads 0
+# -> null passed to 08B34888; if it still faults there the +0x6B4 word is beyond the expressible range).
+0x088D8764 reg:a0=struct:1024 rest=word:0
+# compares with class=*(0x08CF64E8) (08A2397C returns that). Slot +0x24=word:0x08A2397C returns the same class
+# (poke 0x08CF64E8 so it is nonzero); true -> sp=s0; then 08A25054(s0) loads a0=*(s0+0x14) -> t (+0x58=0 early
+# return of 08A24E54); holder_destroy releases s0 (count 1 -> retain 2 -> release 1). Fault at 0x14 was s0=0.
+0x08A2505C reg:a1=struct:16 field:+0x0=obj:o global:0x08CF64E8=struct:16 obj:o=struct:32 field:+0x0=obj:v field:+0x4=int:1..1 field:+0x14=obj:t rest=word:0 obj:v=struct:64 field:+0x24=word:0x08A2397C rest=word:0x0880B638 obj:t=struct:128 rest=word:0
+# 0x08A61958: 8AA63CC passes a0=orig a1 to 8AA61D8 (lw s0,0(a0); deref s0 vtable +0x110). a1+0 must be ptr to obj with vtable; a0+8 is out block written by 8AA63CC.
+0x08A61958 reg:a0=struct:32 field:+0x8=obj:p reg:a1=struct:16 field:+0x0=obj:o obj:o=struct:16 field:+0x0=obj:v obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:16 rest=word:0
+# 0x08A61978: same path; 8AA623C reads 8 bytes at a0=orig a1, then 8AA61D8 derefs a1+0 as ptr to obj with vtable.
+0x08A61978 reg:a0=struct:32 field:+0x8=obj:p reg:a1=struct:16 field:+0x0=obj:o obj:o=struct:16 field:+0x0=obj:v obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:16 rest=word:0
+# 0x08A81F34: same singleton_action with 08A810F4(&sp, a1) casting holder a1; class getter 08A80ED0 returns
+# *(0x08CFF4AC) (poke it), vtable slot +0x24=word:0x08A80ED0 returns the same class -> true; 08A81EB4(s0) needs
+# s0+0x1C=0 (list) and s0+0x30=0 (holder word) - rest word:0; holder_destroy releases (count 1 -> 2 -> 1).
+0x08A81F34 reg:a1=struct:16 field:+0x0=obj:o global:0x08CFF4AC=struct:16 obj:o=struct:64 field:+0x0=obj:v field:+0x4=int:1..1 rest=word:0 obj:v=struct:64 field:+0x24=word:0x08A80ED0 rest=word:0x0880B638
+# then 08BEE8B8(str, stack+0x14) walks a circular list at +0x14 of the string rep (empty: self:+0x14) and
+# 08B60804(str+4) when not equal -> shared empty rep 0x08D74FD0 (str = 0x08D74FDC) avoids it. Both subobjects
+# at o+0x38 and o+0x130 need a table with a harmless slot +0xC returning v0=0 (cleanup skips release); use obj:v with rest=word:0.
+0x08BF08A0 reg:a0=obj:o+0x38 obj:o=struct:368 field:+0x38=word:0x08CCCA9C field:+0x130=word:0x08CCCA9C rest=word:0
+# 0x08C32AAC -> 08AA99DC: a0+0x44 count <0xE; a0+4 = obj s1 passed to 08A71C1C; then a1 (a0) -> 08C313B4 -> 08AA1F40 which derefs a0? fault in 08AA19C8 via ra 08C24C60: lw v1,0(a0) with a0=0, i.e. 08AA1F40's caller path; give a0 struct:48 with +4 obj
+0x08C32AAC reg:a0=obj:o reg:a1=struct:64 rest=word:0 obj:o=struct:80 field:+0x44=word:0 field:+0x4=obj:p rest=word:0 obj:p=struct:64 field:+0x0=word:0x08CC1C58 rest=word:0
+# 0x08C76930: lw v0,0(a1); lw v1,-0xC(v0) = string length at data-0xC. a1 is a holder whose +0 is the data
+# pointer t; a0 is the result out pointer (08C768C8 sw v0,0(s0)). t placed 0xC into obj:t so t-0xC = obj:t+0 =
+# length int 1..3 (a2 is the position, a3 the count; pointer-sized a2 takes the throw path, small a2 the copy).
+0x08C76930 reg:a0=struct:16 reg:a1=struct:16 field:+0x0=obj:t+0xC obj:t=struct:64 field:+0x0=int:1..3 rest=word:0
