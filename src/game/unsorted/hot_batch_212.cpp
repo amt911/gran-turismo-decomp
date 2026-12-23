@@ -573,46 +573,6 @@ void func_08A110C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { se
 // Remainder of the signed halfword at self + 0x14 divided by the value of the second getter (+0x38 of the objects behind
 // a3): the remainder goes to 0x08A85B1C, the result is stored through the target a1, and the temporary is released.
 void func_08A737EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[16] = word(rt, G[7]); G[18] = G[4]; G[4] = 0x08CB0BA8u; G[19] = G[5]; G[17] = G[7]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[16] = word(rt, G[17]); G[4] = 0x08CB0BA8u; G[17] = sext(load16(G[18] + 0x14u), 16); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); { const std::int32_t dividend = static_cast<std::int32_t>(G[17]); const std::int32_t divisor = static_cast<std::int32_t>(G[2]); if (divisor == 0) { ctx.lo = dividend >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = static_cast<std::uint32_t>(dividend); } else if (dividend == static_cast<std::int32_t>(0x80000000u) && divisor == -1) { ctx.lo = 0x80000000u; ctx.hi = 0u; } else { ctx.lo = static_cast<std::uint32_t>(dividend / divisor); ctx.hi = static_cast<std::uint32_t>(dividend % divisor); } } G[4] = frame.at(0u); G[5] = ctx.hi; call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[19]; if (G[19] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Appends a 0x24-byte record to the list at self + 0x44 (end pointer at +4, capacity at +8): the record's key byte is a1,
-// its fields come from the object at self + 0x50. When the list is full it grows through 0x08C2ABE4. self + 0x50 gets the
-// record's last value.
-void func_08A8E0E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5] & 0xFFu;
-    ctx.gpr[4] = 0x24u;
-    call_here(rt, ctx, 0x08B62344u);
-    const u32 record = ctx.gpr[2];
-    const u32 source = word(rt, self + 0x50u);
-    const u32 list = self + 0x44u;
-    store8(record + 0x20u, key);
-    store8(record + 0x21u, 0u);
-    put(rt, record + 0x1Cu, word(rt, source + 0x1Cu));
-    put(rt, record + 0x10u, record + 4u);
-    put(rt, record + 0x18u, word(rt, source + 0x18u));
-    put(rt, record + 0x14u, 0u);
-    put(rt, record + 4u, 0u);
-    put(rt, record + 8u, 0u);
-    put(rt, record + 0xCu, record + 4u);
-    put(rt, frame.at(0u), record);
-    u32 end = word(rt, list + 4u);
-    const u32 capacity = word(rt, list + 8u);
-    if (end == capacity) {
-        ctx.gpr[4] = list;
-        ctx.gpr[5] = end;
-        ctx.gpr[6] = frame.at(0u);
-        ctx.gpr[7] = record + 4u;
-        ctx.gpr[8] = record;
-        call_here(rt, ctx, 0x08C2ABE4u);
-        end = word(rt, list + 4u);
-    } else {
-        if (end != 0u) put(rt, end, record);
-        end += 4u;
-        put(rt, list + 4u, end);
-    }
-    ctx.gpr[2] = word(rt, end - 4u);
-    put(rt, self + 0x50u, ctx.gpr[2]);
-}
 // Remainder of the signed byte at self + 0x14 divided by the value of the second getter (+0x34 of the objects behind a3):
 // the remainder goes to 0x08A85B1C, the result is stored through the target a1, and the temporary is released.
 void func_08A96560(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[16] = word(rt, G[7]); G[18] = G[4]; G[4] = 0x08CB21E8u; G[19] = G[5]; G[17] = G[7]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x34u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[16] = word(rt, G[17]); G[4] = 0x08CB21E8u; G[17] = sext(load8(G[18] + 0x14u), 8); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x34u); G[4] = G[16]; call_here(rt, ctx, G[2]); { const std::int32_t dividend = static_cast<std::int32_t>(G[17]); const std::int32_t divisor = static_cast<std::int32_t>(G[2]); if (divisor == 0) { ctx.lo = dividend >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = static_cast<std::uint32_t>(dividend); } else if (dividend == static_cast<std::int32_t>(0x80000000u) && divisor == -1) { ctx.lo = 0x80000000u; ctx.hi = 0u; } else { ctx.lo = static_cast<std::uint32_t>(dividend / divisor); ctx.hi = static_cast<std::uint32_t>(dividend % divisor); } } G[4] = frame.at(0u); G[5] = ctx.hi; call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[19]; if (G[19] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -763,7 +723,6 @@ HOT212(0x08A0AA60u, func_08A0AA60, Word);
 HOT212(0x08A10F4Cu, func_08A10F4C, Word);
 HOT212(0x08A110C4u, func_08A110C4, Word);
 // HOT212(0x08A737ECu, func_08A737EC, Word);  // no comparable synthetic case yet
-HOT212(0x08A8E0E8u, func_08A8E0E8, Word);
 // HOT212(0x08A96560u, func_08A96560, Word);  // no comparable synthetic case yet
 // HOT212(0x08AB06CCu, func_08AB06CC, Word);  // no comparable synthetic case yet
 // HOT212(0x08AB1E50u, func_08AB1E50, Word);  // no comparable synthetic case yet

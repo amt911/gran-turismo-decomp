@@ -242,40 +242,6 @@ void func_08B862D8(Runtime &rt, AllegrexContext &ctx) {
 // answers through slot 0x58, 0x08A8B098(&word, a1, answer, table) builds a stack word, 0x08A76ABC(out, &word) copies it
 // and 0x08A5B9EC(&word) releases it. v0 = out.
 
-// 0x08A93500 (a0 = this, a1 = a holder): the object at *(holder + 4)[0x30] (reported when null through
-// 0x08A5BB7C(0x08CB204C)), 0x08B88F44(this, object + 0x28) runs, and when *this[0xC] is zero 0x08B8A4C0(this,
-// 0x08CB2074, 9) reports it. v0 = this.
-void func_08A93500(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    const u32 object = word(rt, word(rt, ctx.gpr[5] + 4u) + 0x30u);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB204Cu});
-    call_set(rt, ctx, 0x08B88F44u, {self, object + 0x28u});
-    if (word(rt, word(rt, self) - 0xCu) == 0u)
-        call_set(rt, ctx, 0x08B8A4C0u, {self, 0x08CB2074u, 9u});
-    ctx.gpr[2] = self;
-}
-
-// 0x08A9893C (a0 = this): stores vtable 0x08CB7108, 0x08B856B0(*this[0x14], this[0x18], sp) prepares the vector at
-// this + 0x14; when its base is nonzero its byte size (0x08A5BC54(base, ((this[0x1C] - base) >> 2) << 2, 4)) is
-// released and 0x08A780B0(this) finishes.
-void func_08A9893C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = self + 0x14u;
-    put(rt, self, 0x08CB7108u);
-    call_set(rt, ctx, 0x08B856B0u, {word(rt, self + 0x14u), word(rt, self + 0x18u), frame.at(0u)});
-    const u32 base = word(rt, self + 0x14u);
-    const u32 size = static_cast<u32>(static_cast<s32>(word(rt, self + 0x1Cu) - base) >> 2) << 2u;
-    if (base != 0u) call_set(rt, ctx, 0x08A5BC54u, {base, size, 4u});
-    call_set(rt, ctx, 0x08A780B0u, {self});
-}
-
 // 0x08A989B4: the same body as 0x08A9893C.
 
 // 0x08A9BED4 (a0 = this, a1 / a2 = two values): under the lock at this + 0x4C, the object at *(this + 0x38)
@@ -429,26 +395,6 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 // (0x08A5058C, and 0x08C1CC2C(member + 0x14, member[0x1C]) then 0x08B64654(member)), cleared, and 0x08B2EE2C(
 // 0x08CF68F0) runs before 0x08A50AB0(object) finishes.
 
-// 0x08A70A48 (a0 = object): the same string release as 0x08B862D8 on the word at +0x18, vtable 0x08CCD860, then
-// 0x08A5B9EC(object + 0x14) and 0x08A780B0(object).
-void func_08A70A48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    const u32 data = word(rt, self + 0x18u);
-    const u32 count = data - 0xCu;
-    ctx.gpr[17] = count;
-    put(rt, self, 0x08CCD860u);
-    ctx.gpr[3] = 0x08CCD860u;  // the asm keeps the vtable in v1 (the store's source)
-    if (count != 0x08D74FD0u) {
-        const s32 remaining = static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-        if (remaining <= 0) call_set(rt, ctx, 0x08B8542Cu, {count, frame.at(0u)});
-    }
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x14u});
-    call_set(rt, ctx, 0x08A780B0u, {self});
-}
-
 // 0x08AA3568 (a0 = out, a2 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB2BB8))
 // answers through slot 0x54; 0x08B66524(f0) -> f12, 0x08A87EEC(&word) with f12 = the answer, and unless out is the
 // stack itself 0x08A5BAD8(out, word) copies it; 0x08A5B9EC(&word) releases it.
@@ -459,48 +405,7 @@ void func_08A70A48(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08AA3CD8: the same as 0x08AA3568 with slot 0x54 and 0x08B6759C.
 
-// 0x08AA3DD0: the same as 0x08AA3568 with slot 0x54 and 0x08B663B4.
-void func_08AA3DD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 holder = word(rt, ctx.gpr[6]);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2BB8u});
-    const u32 table = word(rt, holder);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x54u);
-    call_keep(rt, ctx, word(rt, table + 0x54u), {holder});
-    ctx.fpr[12] = ctx.fpr[0];
-    call_setf(rt, ctx, 0x08B663B4u, {}, {ctx.fpr[0]});
-    ctx.fpr[12] = ctx.fpr[0];
-    call_setf(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {ctx.fpr[12]});
-    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08AA3E4C: the same as 0x08AA3568 with slot 0x54 and 0x08B664A0.
-
-// 0x08AB4724 (a0 = object): the same string release on the word at +0x24, vtable 0x08CD4A58, then
-// 0x08B1E9F0(object + 0x14) and 0x08A780B0(object).
-void func_08AB4724(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    const u32 data = word(rt, self + 0x24u);
-    const u32 count = data - 0xCu;
-    ctx.gpr[17] = count;
-    put(rt, self, 0x08CD4A58u);
-    ctx.gpr[3] = 0x08CD4A58u;  // the asm keeps the vtable in v1 (the store's source)
-    if (count != 0x08D74FD0u) {
-        const s32 remaining = static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-        if (remaining <= 0) call_set(rt, ctx, 0x08B8542Cu, {count, frame.at(0u)});
-    }
-    call_set(rt, ctx, 0x08B1E9F0u, {self + 0x14u});
-    call_set(rt, ctx, 0x08A780B0u, {self});
-}
 
 // 0x08ACC070 (a0 = this): when the word at 0x08D69170 is zero, 0x08B327AC(0x08D69170, 1) must open it; then
 // 0x08ACB910(this, &block) must answer nonzero for 0x08ACBC78(this, &block) to run with the block word at +0x30
@@ -551,14 +456,9 @@ void func_08AB4724(Runtime &rt, AllegrexContext &ctx) {
 NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
 NEW16(0x08B862D8u, func_08B862D8, Word);
-NEW16(0x08A93500u, func_08A93500, Word);
-NEW16(0x08A9893Cu, func_08A9893C, Word);
 NEW16(0x08B32228u, func_08B32228, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
-NEW16(0x08A70A48u, func_08A70A48, Word);
-NEW16(0x08AA3DD0u, func_08AA3DD0, Word);
-NEW16(0x08AB4724u, func_08AB4724, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

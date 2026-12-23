@@ -84,67 +84,6 @@ void func_08AAC67C(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx,
 void func_08AAF634(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08AAF588u); }
 void func_08AAF674(Runtime &rt, AllegrexContext &ctx) { probe_then_tail(rt, ctx, 0x08A76AB4u, 0x08AAF588u); }
 
-// 0x08A95A6C: X(this, a1) (a1 raw at the call; s0 = sign-extended a1 in the delay slot); sb s0 at +0x14; vtable at +0;
-// v0 is left as the vtable word, which the asm loaded into v0 for the store.
-void func_08A95A6C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedPair saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(value)));
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08A76ACCu, {self, value});
-    rt.memory().store8(self + 0x14u, static_cast<std::uint8_t>(ctx.gpr[16]));
-    put(rt, self, 0x08CD21A8u);
-    ctx.gpr[2] = 0x08CD21A8u;
-}
-
-// 0x08A9737C: X(this, a1); sb (a1 & 0xFF) at +0x14; vtable at +0; v0 = the vtable word.
-void func_08A9737C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedPair saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = value & 0xFFu;
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08A76ACCu, {self, value});
-    rt.memory().store8(self + 0x14u, static_cast<std::uint8_t>(ctx.gpr[16]));
-    put(rt, self, 0x08CBCC00u);
-    ctx.gpr[2] = 0x08CBCC00u;
-}
-
-// 0x08A876C8: constructor. f20 = f12 (the float argument); X(this) with f12 passed through; f20 stored at +0x14 then the
-// vtable at +0; f20 is restored on exit and v0 is the vtable word.
-void func_08A876C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float value = ctx.fpr[12];
-    const float saved_f20 = ctx.fpr[20];
-    SavedPair saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.fpr[20] = value;
-    ctx.gpr[16] = self;
-    const auto result = call_guest(rt, ctx, 0x08A76ACCu, {self}, {value});
-    ctx.gpr[2] = result.v0;
-    ctx.fpr[0] = result.f0;
-    put_float(rt, self + 0x14u, value);
-    put(rt, self, 0x08CBBF20u);
-    ctx.gpr[2] = 0x08CBBF20u;
-    ctx.fpr[20] = saved_f20;
-}
-
-// 0x08AA2D10: a stack record at sp: X(sp); Y(this, sp); Z(sp); v0 = this.
-void func_08AA2D10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedPair saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 record = frame.at(0u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08A6D2D4u, {record});
-    call(rt, ctx, 0x08A76ABCu, {self, record});
-    call(rt, ctx, 0x08A5B9ECu, {record});
-    ctx.gpr[2] = self;
-}
-
 void func_08A9BBF0(Runtime &rt, AllegrexContext &ctx) { member_calls_then_offset(rt, ctx, 0x34u); }
 void func_08A9BC70(Runtime &rt, AllegrexContext &ctx) { member_calls_then_offset(rt, ctx, 0x3Cu); }
 void func_08A9BCF0(Runtime &rt, AllegrexContext &ctx) { member_calls_then_offset(rt, ctx, 0x40u); }
@@ -155,16 +94,13 @@ void func_08A9BD70(Runtime &rt, AllegrexContext &ctx) { member_calls_then_offset
 } // namespace gt::game
 
 #define NEW1612(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1612::name, gt::ReturnKind::kind)
-NEW1612(0x08A876C8u, func_08A876C8, Word);
 NEW1612(0x08A87D18u, func_08A87D18, Word);
 NEW1612(0x08A89AE0u, func_08A89AE0, Word);
 NEW1612(0x08A8A5A0u, func_08A8A5A0, Word);
 NEW1612(0x08A8C2D8u, func_08A8C2D8, Word);
 NEW1612(0x08A90534u, func_08A90534, Word);
 NEW1612(0x08A90574u, func_08A90574, Word);
-NEW1612(0x08A95A6Cu, func_08A95A6C, Word);
 NEW1612(0x08A95F3Cu, func_08A95F3C, Word);
-NEW1612(0x08A9737Cu, func_08A9737C, Word);
 NEW1612(0x08A986B4u, func_08A986B4, Word);
 NEW1612(0x08A9B9A8u, func_08A9B9A8, Word);
 NEW1612(0x08A9B9E8u, func_08A9B9E8, Word);
@@ -172,7 +108,6 @@ NEW1612(0x08A9BBF0u, func_08A9BBF0, Word);
 NEW1612(0x08A9BC70u, func_08A9BC70, Word);
 NEW1612(0x08A9BCF0u, func_08A9BCF0, Word);
 NEW1612(0x08A9BD70u, func_08A9BD70, Word);
-NEW1612(0x08AA2D10u, func_08AA2D10, Word);
 NEW1612(0x08AABC8Cu, func_08AABC8C, Word);
 NEW1612(0x08AAC154u, func_08AAC154, Word);
 NEW1612(0x08AAC67Cu, func_08AAC67C, Word);

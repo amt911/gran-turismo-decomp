@@ -393,7 +393,6 @@ void func_08A8DC58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 void func_08A8DC88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[6] = G[5]; G[7] = 0u; G[5] = G[4]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A8DB94u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); }
 void func_08AA5DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[3] = G[5] & 0xFFFFu; G[2] = G[3] >> 8; G[5] = frame.at(0u); G[6] = 2u; store8(frame.at(1u), G[2]); store8(frame.at(0u), G[3]); call_here(rt, ctx, 0x08AA5D2Cu); }
 void func_08AA643C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[5] = frame.at(0u); G[6] = 2u; call_here(rt, ctx, 0x08AA61D8u); G[2] = load8(frame.at(1u)); G[3] = load8(frame.at(0u)); G[2] = (G[2] << 8) | G[3]; }
-void func_08ABBB60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08C905F4u); if (G[4] != 0u) { G[2] = word(rt, G[4]); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x30u); jump(ctx, G[25]); return; } } G[2] = 0x08C905F4u; }
 void func_08ABCE64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); call_here(rt, ctx, 0x08ABCD8Cu); call_here(rt, ctx, 0x08ABBBB8u); G[2] = high_half(0x08CFFAA8u); G[4] = word(rt, 0x08CFFAA8u); call_here(rt, ctx, 0x08ABC584u); } jump(ctx, 0x08ABC69Cu); }
 // 0x08AC8CF0: 0x08B2B6F4(0x08CFFFC8) makes a handle, 0x08B35254(handle) releases it, and 0x08AD34E0(0x08D00000)
 // runs as a tail call. The first `lui a0` is hoisted above the prologue in the asm; only its value matters.
@@ -704,7 +703,6 @@ HOT177(0x08A76E0Cu, func_08A76E0C, Word);
 // HOT177(0x08A8DC88u, func_08A8DC88, Word);  // no comparable synthetic case yet
 // HOT177(0x08AA5DB4u, func_08AA5DB4, Word);  // no comparable synthetic case yet
 // HOT177(0x08AA643Cu, func_08AA643C, Word);  // no comparable synthetic case yet
-HOT177(0x08ABBB60u, func_08ABBB60, Word);
 // HOT177(0x08ABCE64u, func_08ABCE64, Word);  // no comparable synthetic case yet
 HOT177(0x08AC8CF0u, func_08AC8CF0, Word);
 HOT177(0x08AD39E4u, func_08AD39E4, Word);

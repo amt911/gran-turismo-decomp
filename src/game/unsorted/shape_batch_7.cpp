@@ -269,34 +269,6 @@ void func_089F9170(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Calls the callback at +0x14, if set, with the remaining arguments.
-void func_08A97260(Runtime &rt, AllegrexContext &ctx) {
-    const u32 callback = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 argument0 = ctx.gpr[5];
-    const u32 argument1 = ctx.gpr[6];
-    const u32 argument2 = ctx.gpr[7];
-    ctx.gpr[4] = argument0;
-    ctx.gpr[5] = argument1;
-    ctx.gpr[6] = argument2;
-    ctx.gpr[25] = callback;
-    if (callback != 0u) gt::tail_call(ctx, callback, {argument0, argument1, argument2});
-}
-
-// Calls the callback at +0x14, if set, with the remaining arguments.
-void func_08A9718C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 callback = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 argument0 = ctx.gpr[5];
-    const u32 argument1 = ctx.gpr[6];
-    const u32 argument2 = ctx.gpr[7];
-    const u32 argument3 = ctx.gpr[8];
-    ctx.gpr[4] = argument0;
-    ctx.gpr[5] = argument1;
-    ctx.gpr[6] = argument2;
-    ctx.gpr[7] = argument3;
-    ctx.gpr[25] = callback;
-    if (callback != 0u) gt::tail_call(ctx, callback, {argument0, argument1, argument2, argument3});
-}
-
 // 16.16 fixed-point distance from a1 (integer) to the field at +0x24.
 void func_08AC243C(Runtime &rt, AllegrexContext &ctx) {
     const u32 difference = word(rt, ctx.gpr[4] + 0x24u) - (ctx.gpr[5] << 16u);
@@ -1617,8 +1589,6 @@ SHAPE7(0x089D6A28u, func_089D6A28, Float);
 SHAPE7(0x089D7824u, func_089D7824, Float);
 SHAPE7(0x089D7848u, func_089D7848, Float);
 SHAPE7(0x089F9170u, func_089F9170, Word);
-SHAPE7(0x08A97260u, func_08A97260, Void);
-SHAPE7(0x08A9718Cu, func_08A9718C, Void);
 SHAPE7(0x08AC243Cu, func_08AC243C, Float);
 SHAPE7(0x08AC960Cu, func_08AC960C, Word);
 SHAPE7(0x08AF7374u, func_08AF7374, Word);

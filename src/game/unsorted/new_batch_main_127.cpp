@@ -313,61 +313,6 @@ void clear_and_notify(Runtime &rt, AllegrexContext &ctx, u32 self, u32 record, u
     rt.memory().store8(entry + 0x20u, static_cast<std::uint8_t>(saved));
 }
 
-void func_08A90034(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    const u32 key = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    const u32 reference = ctx.gpr[8];
-    const u32 list_slot = frame.at(0u);
-    const u32 held_slot = frame.at(4u);
-    const u32 item_slot = frame.at(8u);
-    const u32 marker = word(rt, 0x08CF6FDCu);
-    const u32 chosen = (word(rt, reference) != marker) ? reference : value;
-    call(rt, ctx, 0x08A6972Cu, {list_slot, chosen});
-    call(rt, ctx, 0x08A8CE2Cu, {held_slot, self, key});
-    const u32 held = word(rt, held_slot);
-    if (held == 0u) {
-        const u32 settings = word(rt, self + 0x70u);
-        if (rt.memory().load8(settings + 8u) == 0u && word(rt, value) != word(rt, 0x08CF6FA0u) && flag == 0u)
-            call(rt, ctx, 0x08A8FA4Cu, {self, list_slot, 8u});
-    } else {
-        vcall(rt, ctx, held, 0x18u, {item_slot, held});
-        const u32 item = word(rt, item_slot);
-        if (item != 0u) {
-            if (word(rt, value) != word(rt, 0x08CF6FA0u)) {
-                const u32 found = call(rt, ctx, 0x08C2B010u, {item + 0x24u, value});
-                const u32 again = word(rt, item_slot);
-                if (again == 0u) call(rt, ctx, kAssert, {0x08CB1D54u});
-                if (again + 0x28u == found) {
-                    const u32 settings = word(rt, self + 0x70u);
-                    if (rt.memory().load8(settings + 8u) == 0u && flag == 0u) call(rt, ctx, 0x08A8FA4Cu, {self, list_slot, 8u});
-                } else {
-                    const u32 owner = word(rt, self + 0x20u);
-                    if (owner == 0u) call(rt, ctx, kAssert, {0x08CB1D54u});
-                    call(rt, ctx, 0x08AAE678u, {owner, list_slot, found + 0x14u});
-                    if (flag == 0u) clear_and_notify(rt, ctx, self, found, list_slot);
-                }
-            } else {
-                const u32 tail = item + 0x28u;
-                u32 node = word(rt, item + 0x30u);
-                while (node != tail) {
-                    const u32 owner = word(rt, self + 0x20u);
-                    if (owner == 0u) call(rt, ctx, kAssert, {0x08CB1D54u});
-                    const u32 slot = node + 0x10u;
-                    call(rt, ctx, 0x08AAE678u, {owner, slot, node + 0x14u});
-                    if (flag == 0u) clear_and_notify(rt, ctx, self, node, slot);
-                    node = call(rt, ctx, 0x08B5F100u, {node});
-                }
-            }
-        }
-        call(rt, ctx, kRelease, {item_slot});
-    }
-    call(rt, ctx, kRelease, {held_slot});
-    call(rt, ctx, 0x08A69D68u, {list_slot});
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08A5AD68 (a0 = destination, a1 = source object, a2 = layout object): copies the source's items into the destination, one
 // block built from the layout (byte at +0x40 set) or item by item (the +0x3C items at +0x38).
@@ -710,4 +655,3 @@ NEW127(0x088D7214u, func_088D7214);
 NEW127(0x08830FCCu, func_08830FCC);
 NEW127(0x08884788u, func_08884788);
 NEW127(0x08A5AD68u, func_08A5AD68);
-NEW127(0x08A90034u, func_08A90034);

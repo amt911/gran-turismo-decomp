@@ -189,20 +189,6 @@ void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // 0x08A7CB20 (a0 = this): fills a 0x20-byte local (0x08A91A38), hands it to 0x08A7C5C8(this, &local) and releases it
 // (0x08A5B9EC).
 
-// 0x08AA6298 (a0 = this, a1 = an output pair): 0x08AA623C(this) answers a 64-bit value that is stored at *a1 and +4; v0 =
-// this.
-void func_08AA6298(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = out;
-    const GuestResult result = call_keep(rt, ctx, 0x08AA623Cu, {self});
-    put(rt, out, result.v0);
-    put(rt, out + 4u, result.v1);
-    ctx.gpr[2] = self;
-}
-
 // 0x08AC0124 (a0 = this): stores the vtable word 0x08CD6450, 0x08AC00D8(this), 0x08B28BE0(this + 4) and 0x08B64654(this)
 // finishing.
 void func_08AC0124(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
@@ -358,7 +344,6 @@ void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 NEW12(0x08C6FEA8u, func_08C6FEA8, Word);
 NEW12(0x08AC1028u, func_08AC1028, Word);
 NEW12(0x08B1213Cu, func_08B1213C, DoubleWord);
-NEW12(0x08AA6298u, func_08AA6298, Word);
 NEW12(0x08AC0124u, func_08AC0124, Word);
 NEW12(0x08AEEEB8u, func_08AEEEB8, Word);
 NEW12(0x08B0E31Cu, func_08B0E31C, Word);

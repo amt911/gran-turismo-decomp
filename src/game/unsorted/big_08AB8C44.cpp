@@ -24,49 +24,7 @@ using s32 = std::int32_t;
 
 constexpr u32 kSquareRoot = 0x08B49D7Cu;  // float sqrt(float), 0 for a negative argument
 
-void func_08AB8C44(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    u32 levels = ctx.gpr[4];
-    u32 columns = ctx.gpr[5];
-    const s32 column_count = static_cast<s32>(ctx.gpr[6]);
-    const s32 sample_count = static_cast<s32>(ctx.gpr[7]);
-    const u32 stride = ctx.gpr[8] << 2;
-    const u32 max_abs_out = ctx.gpr[9];
-    const u32 rms_out = ctx.gpr[10];
-
-    float lowest = 0.0f;
-    float highest = 0.0f;
-    float level_sum = 0.0f;
-    for (s32 column = 0; column < column_count; ++column) {
-        u32 track = word(rt, columns);
-        float square_sum = 0.0f;
-        for (s32 sample = 0; sample < sample_count; ++sample) {
-            const float value = float_at(rt, track);
-            track += stride;
-            square_sum = square_sum + psp_mul(value, value);
-            if (!(lowest < value)) lowest = value;
-            if (highest < value) highest = value;
-        }
-        // The level: a quarter of this column's square sum plus three quarters of the old level (a column without
-        // samples blends nothing: its square sum, hence the first term, is 0).
-        const float level = psp_mul(square_sum, 0.25f) + psp_mul(float_at(rt, levels), 0.75f);
-        put_float(rt, levels, level);
-        level_sum = level_sum + level;
-        columns += 4u;
-        levels += 4u;
-    }
-    const float low_abs = std::fabs(lowest);
-    float peak = std::fabs(highest);
-    if (peak < low_abs) peak = low_abs;
-    put_float(rt, max_abs_out, peak);
-    const float total = static_cast<float>(static_cast<s32>(static_cast<std::uint32_t>(column_count) *
-                                                            static_cast<std::uint32_t>(sample_count)));
-    const float mean = level_sum / total;
-    put_float(rt, rms_out, call_guest(rt, ctx, kSquareRoot, {}, {mean}).f0);
-}
-
 } // namespace
 } // namespace big_08AB8C44
 } // namespace gt::game
 
-GT_DECOMP(0x08AB8C44u, gt::game::big_08AB8C44::func_08AB8C44, gt::ReturnKind::Void);

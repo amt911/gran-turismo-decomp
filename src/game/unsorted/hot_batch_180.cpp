@@ -627,22 +627,6 @@ void func_08A44424(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x14u, 0u);
     put(rt, self + 0x18u, 0u);
 }
-// 0x08A68E00: runs the virtual at vtable+0x108(self, word(a1), word(word(a1) - 0xC)); then tail-calls
-// 0x08A68D78(self, 0xA).
-void func_08A68E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 arg = word(rt, ctx.gpr[5]);
-        const u32 target = word(rt, word(rt, self) + 0x108u);
-        ctx.gpr[5] = arg;
-        ctx.gpr[6] = word(rt, arg - 0xCu);
-        call_indirect(rt, ctx, target, {self, arg, ctx.gpr[6]});
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08A68D78u, {self, 0xAu});
-}
 // 0x08A7CB20: builds an object in a 0x20-byte frame — 0x08A91A38(slot), then 0x08A7C5C8(self, slot), then
 // 0x08A5B9EC(slot) to drop it.
 void func_08A7CB20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A91A38u); G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08A7C5C8u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
@@ -659,22 +643,6 @@ void func_08A9AAD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = in_range ? 1u : 0u;
     if (!in_range) return;
     tail_call(ctx, 0x08C2E0ACu, {begin, first + (index << 2)});
-}
-// 0x08A9E268: passes the next word of the stream at a1+0x24 to 0x08B85EB8(self, word, sp); v0 = self.
-void func_08A9E268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[6] = frame.at(0u);
-        const u32 cursor = word(rt, ctx.gpr[5] + 0x24u);
-        ctx.gpr[2] = cursor + 4u;
-        put(rt, ctx.gpr[5] + 0x24u, cursor + 4u);
-        ctx.gpr[5] = word(rt, cursor);
-        call_here(rt, ctx, 0x08B85EB8u);
-        ctx.gpr[2] = self;
-    }
-    ctx.gpr[16] = saved_s0;
 }
 // 0x08AA6298: 0x08AA623C(self) returns a 64-bit value; stores its two words at out[0] and out[4] and returns self.
 void func_08AA6298(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; call_here(rt, ctx, 0x08AA623Cu); put(rt, G[16], G[2]); G[2] = G[17]; put(rt, G[16] + 4u, G[3]); } G[16] = s0; G[17] = s1; }
@@ -1385,10 +1353,8 @@ HOT180(0x08A3EA24u, func_08A3EA24, Word);
 HOT180(0x08A3EADCu, func_08A3EADC, Word);
 HOT180(0x08A44460u, func_08A44460, Word);
 HOT180(0x08A44424u, func_08A44424, Word);
-HOT180(0x08A68E00u, func_08A68E00, Word);
 // HOT180(0x08A7CB20u, func_08A7CB20, Word);  // no comparable synthetic case yet
 HOT180(0x08A9AAD4u, func_08A9AAD4, Word);
-HOT180(0x08A9E268u, func_08A9E268, Word);
 // HOT180(0x08AA6298u, func_08AA6298, Word);  // no comparable synthetic case yet
 // HOT180(0x08AC0124u, func_08AC0124, Word);  // no comparable synthetic case yet
 HOT180(0x08ACA460u, func_08ACA460, Word);

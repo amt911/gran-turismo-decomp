@@ -615,62 +615,6 @@ void func_08AA1EAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = lo;
     G[3] = hi;
 }
-void func_08ABB7B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x60u); jump(ctx, G[25]); }
-// func_08ABB7B8 with other constants:
-void func_08ABB7F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x64u); jump(ctx, G[25]); }
-void func_08ABB828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x68u); jump(ctx, G[25]); }
-void func_08ABC064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x5Cu); jump(ctx, G[25]); }
-void func_08ABC09C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x60u); jump(ctx, G[25]); }
-void func_08ABC0D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x64u); jump(ctx, G[25]); }
-// Virtual call: a0 points at an object pointer. Tail-calls the slot at +0x1C of that object with a0 = the object, a1 = a0, a2 = a1, a3 = a2 & 0xFF. Returns 0 when a0 or the object is null.
-void func_08ABC958(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    G[3] = arg1;
-    G[7] = arg2 & 0xFFu;
-    if (holder == 0u) {
-        G[2] = 0u;
-        return;
-    }
-    const u32 object = word(rt, holder);
-    G[5] = holder;
-    G[6] = arg1;
-    G[4] = object;
-    if (object == 0u) {
-        G[2] = 0u;
-        return;
-    }
-    const u32 vtable = word(rt, object);
-    G[2] = vtable;
-    G[25] = word(rt, vtable + 0x1Cu);
-    jump(ctx, G[25]);
-}
-// Virtual call: a0 points at an object pointer. Tail-calls the slot at +0x34 of that object with a0 = the object, a1 = a0, a2 = a1, a3 = a2 & 0xFF. Returns 0 when a0 or the object is null.
-void func_08ABCA10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    G[3] = arg1;
-    G[7] = arg2 & 0xFFu;
-    if (holder == 0u) {
-        G[2] = 0u;
-        return;
-    }
-    const u32 object = word(rt, holder);
-    G[5] = holder;
-    G[6] = arg1;
-    G[4] = object;
-    if (object == 0u) {
-        G[2] = 0u;
-        return;
-    }
-    const u32 vtable = word(rt, object);
-    G[2] = vtable;
-    G[25] = word(rt, vtable + 0x34u);
-    jump(ctx, G[25]);
-}
-void func_08ABCBB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[5]; G[7] = G[6]; if (G[4] == 0u) return; G[2] = word(rt, G[4]); G[5] = G[4]; G[6] = G[3]; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[25] = word(rt, G[2] + 0x20u); jump(ctx, G[25]); }
 void func_08AC1028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[9] &= 0xFFu; G[3] = word(rt, G[8] + 4u); G[2] = word(rt, G[8]); G[8] = frame.at(0u); put(rt, frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[2]); put(rt, frame.at(0u), 0u); put(rt, frame.at(4u), 0u); call_here(rt, ctx, 0x08AC0F08u); }
 void func_08AC11E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); G[8] &= 0xFFu; G[3] = word(rt, G[7] + 4u); G[2] = word(rt, G[7]); G[7] = frame.at(0u); put(rt, frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[2]); put(rt, frame.at(0u), 0u); put(rt, frame.at(4u), 0u); call_here(rt, ctx, 0x08AC1060u); }
 // func_08AC11E4 with other constants:
@@ -1393,15 +1337,6 @@ HOT179(0x08A3420Cu, func_08A3420C, Word);
 HOT179(0x08A4D764u, func_08A4D764, Word);
 HOT179(0x08A76B04u, func_08A76B04, Word);
 HOT179(0x08AA1EACu, func_08AA1EAC, Word);
-HOT179(0x08ABB7B8u, func_08ABB7B8, Word);
-HOT179(0x08ABB7F0u, func_08ABB7F0, Word);
-HOT179(0x08ABB828u, func_08ABB828, Word);
-HOT179(0x08ABC064u, func_08ABC064, Word);
-HOT179(0x08ABC09Cu, func_08ABC09C, Word);
-HOT179(0x08ABC0D4u, func_08ABC0D4, Word);
-HOT179(0x08ABC958u, func_08ABC958, Word);
-HOT179(0x08ABCA10u, func_08ABCA10, Word);
-HOT179(0x08ABCBB4u, func_08ABCBB4, Word);
 // HOT179(0x08AC1028u, func_08AC1028, Word);  // no comparable synthetic case yet
 HOT179(0x08AC11E4u, func_08AC11E4, Word);
 HOT179(0x08AC0A44u, func_08AC0A44, Word);

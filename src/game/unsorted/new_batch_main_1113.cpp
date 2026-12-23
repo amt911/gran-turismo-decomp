@@ -135,17 +135,6 @@ void func_08BEECE8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out, result);
 }
 
-void func_08A64668(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08A644FCu, {self, 0x1Cu, second});
-    put(rt, self, 0x08CD2CF0u);
-    ctx.gpr[2] = 0x08CD2CF0u;
-}
-
 } // namespace
 } // namespace new_batch_main_1113
 } // namespace gt::game
@@ -181,4 +170,3 @@ NEW1113(0x08B4CA60u, func_08B4CA60, Word);
 NEW1113(0x08B4CBA8u, func_08B4CBA8, Word);
 NEW1113(0x08B4CCF0u, func_08B4CCF0, Word);
 NEW1113(0x08BEECE8u, func_08BEECE8, Word);
-NEW1113(0x08A64668u, func_08A64668, Word);

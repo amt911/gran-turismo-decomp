@@ -226,19 +226,6 @@ void func_08965C90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // that object's vtable with a0 = that object and a1 = word(object+0x260)+0x40. Finally clears the word at the address
 // stored at object+0x260.
 void func_0892B9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0u), G[16]); G[16] = G[4]; G[4] = G[5]; put(rt, frame.at(4u), G[31]); G[5] = G[16]; call_here(rt, ctx, 0x08B2235Cu); G[2] = word(rt, G[16] + 0x2Cu); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[5] = word(rt, G[16] + 0x260u); G[3] = word(rt, G[2] + 0xCu); G[5] = G[5] + 0x40u; call_here(rt, ctx, G[3]); } G[2] = word(rt, G[16] + 0x260u); put(rt, G[2], 0u); G[16] = word(rt, frame.at(0u)); } }
-// 0x08A6872C: allocates 0x10 bytes with 0x08A5BC14, initialises them with 0x08A68700(block, ?, a0, a1) and returns
-// the block. 0x08A68700 reads only a0, a2 and a3; a1 is whatever the allocator left behind.
-void func_08A6872C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}});
-    const u32 object = ctx.gpr[4], index = ctx.gpr[5];
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = index;
-    const u32 block = call_set(rt, ctx, 0x08A5BC14u, {0x10u});
-    ctx.gpr[18] = block;
-    call_set(rt, ctx, 0x08A68700u, {block, ctx.gpr[5], object, index});
-    ctx.gpr[2] = block;
-}
 // 0x089190BC: calls 0x088DF13C(a1, a2) and takes its v0 as a pointer: word +0x18 becomes a1 and the float at +0 becomes
 // f12 of 0x08918FB0(object, a1, f12). That call's f0 is stored at a3 (the caller's out-pointer), and the function
 // tail-jumps to 0x08918C84 with f12 = that float, a0 = object and a1 = word(object+0x1F8).
@@ -263,5 +250,4 @@ HOT261(0x08B52320u, func_08B52320, Word);
 HOT261(0x08965C40u, func_08965C40, Word);
 HOT261(0x08965C90u, func_08965C90, Word);
 // HOT261(0x0892B9DCu, func_0892B9DC, Word);  // no comparable synthetic case yet
-HOT261(0x08A6872Cu, func_08A6872C, Word);
 // HOT261(0x089190BCu, func_089190BC, Word);  // no comparable synthetic case yet

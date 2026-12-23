@@ -196,43 +196,6 @@ void func_08A80244(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx
 // 0x08A86C0C: 0x08A5D5A0(this, a1), vtable 0x08CD42B8.
 void func_08A86C0C(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx, 0x08A5D5A0u, 0x08CD42B8u); }
 
-// 0x08A98B10 (a0 = this): 0x08A76ACC(this), vtable 0x08CB7108, the words at +0x14 / +0x18 / +0x1C and the byte at
-// +0x20 cleared; v0 is the vtable word.
-void func_08A98B10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, {16u});
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08A76ACCu, {self});
-        put(rt, self, 0x08CB7108u);
-        const u32 member = self + 0x14u;
-        put(rt, member, 0u);
-        put(rt, member + 8u, 0u);
-        put(rt, member + 4u, 0u);
-        rt.memory().store8(self + 0x20u, 0u);
-        ctx.gpr[2] = 0x08CB7108u;
-    }
-}
-
-// 0x08A9E0F4 (a0 = this, a1): 0x08A9E820(this), vtable 0x08CD48E0, a1 stored at +0x20 and +0x24 cleared; v0 is the
-// vtable word.
-void func_08A9E0F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx, {16u, 17u});
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = value;
-        call(rt, ctx, 0x08A9E820u, {self});
-        put(rt, self, 0x08CD48E0u);
-        put(rt, self + 0x20u, value);
-        put(rt, self + 0x24u, 0u);
-        ctx.gpr[2] = 0x08CD48E0u;
-    }
-}
-
 // 0x08AB92C8 (a0 = this): 0x08AB94A4(this), vtable 0x08CD5F28, the words at +0x20 and +0x10..+0x1C cleared; v0 is the
 // vtable word.
 void func_08AB92C8(Runtime &rt, AllegrexContext &ctx) {
@@ -253,23 +216,6 @@ void func_08AB92C8(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- the assignment constructor and the two container constructors --------------------------------------------------
-// 0x08AA2134 (a0 = this, a1 = a signed byte): a temporary is built on the frame by 0x08A85B1C(sp, (int8)a1), moved
-// into this by 0x08A76ABC(this, sp), released by 0x08A5B9EC(sp); v0 = this.
-void func_08AA2134(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 byte_argument = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[5])));
-    const u32 result = self;
-    {
-        SavedRegisters saved(ctx, {16u});
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), byte_argument});
-        call(rt, ctx, 0x08A76ABCu, {self, frame.at(0u)});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        ctx.gpr[2] = result;
-    }
-}
-
 // 0x08ABFD8C (a0 = this, a1 = the base's word, a2, a3): 0x08C3C654(this, a1) (0x08B1FD24 stores a1 at +0 and clears
 // +4 / +8), a3 stored at +0x10 and a2 at +0xC; v0 is that call's result.
 void func_08ABFD8C(Runtime &rt, AllegrexContext &ctx) {
@@ -359,9 +305,6 @@ NEW1118(0x08A95AECu, func_08A95AEC, Word);
 NEW1118(0x08A95B30u, func_08A95B30, Word);
 NEW1118(0x08A973FCu, func_08A973FC, Word);
 NEW1118(0x08A97440u, func_08A97440, Word);
-NEW1118(0x08A98B10u, func_08A98B10, Word);
-NEW1118(0x08A9E0F4u, func_08A9E0F4, Word);
-NEW1118(0x08AA2134u, func_08AA2134, Word);
 NEW1118(0x08AAFC38u, func_08AAFC38, Word);
 NEW1118(0x08AAFC7Cu, func_08AAFC7C, Word);
 NEW1118(0x08AB13BCu, func_08AB13BC, Word);

@@ -182,41 +182,6 @@ void func_08BE0724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B64654u, {self});
 }
 
-// func_08AB3774(this): i = this[0x2C]; o = this[0x28][i] (a table of pointers); v0:v1 = 0 unless o is set and i < this[0x24] (signed): then v0:v1 = the vtable slot 0x58 of o called with (o); this[0x2C] = i + 1 (read again after the call); the result is v0:v1.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the entry o is never null and the index is always below this[0x24] (the `beqz v1` at 0x08AB379C and the `beqz v0` at 0x08AB37AC would skip the call and leave v0:v1 = 0, the final increment of this[0x2C] still runs).
-void func_08AB3774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[16] = self;
-    std::uint32_t index = word(rt, self + 0x2Cu);
-    const std::uint32_t object = word(rt, word(rt, self + 0x28u) + index * 4u);
-    std::uint32_t lo = 0u, hi = 0u;
-    ctx.gpr[5] = index;
-    ctx.gpr[3] = object;
-    if (object != 0u) {
-        ctx.gpr[2] = signed_of(index) < signed_of(word(rt, self + 0x24u)) ? 1u : 0u;
-        ctx.gpr[4] = object;
-        if (signed_of(index) < signed_of(word(rt, self + 0x24u))) {
-            const std::uint32_t vtable = word(rt, object);
-            const std::uint32_t function = word(rt, vtable + 0x58u);
-            ctx.gpr[2] = vtable;
-            ctx.gpr[5] = function;
-            const GuestResult result = call_keep(rt, ctx, function, {object}, {});
-            lo = result.v0;
-            hi = result.v1;
-            index = word(rt, self + 0x2Cu);
-            ctx.gpr[5] = index;
-        }
-    }
-    ctx.gpr[6] = lo;
-    ctx.gpr[7] = hi;
-    ctx.gpr[4] = index + 1u;
-    put(rt, self + 0x2Cu, index + 1u);
-    ctx.gpr[2] = lo;
-    ctx.gpr[3] = hi;
-}
-
 // func_08BD67B8(this): this[0] = D_08CC55E0; s = this[0x14]; when set: the strong counter at s + 4 is decremented (ll / sc), and when it was 1 the virtual slot +8 of s runs on s, then the weak counter at s + 8 is decremented and, when it was 1, the slot +0xC runs on s;
 // then func_08BAEF88(this) and a tail call to func_08B64654(this).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared pointer s is never null (the `beqz s0` at 0x08BD67D8 skips the counters) and its strong counter is never 1 (the virtual slot +8, the weak counter and the slot +0xC, 0x08BD6804-0x08BD683C, never ran) -> read from the asm only.
@@ -437,7 +402,6 @@ void func_0881D450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT87(0x0894D934u, func_0894D934, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x08AC2BD8u, func_08AC2BD8, Word);
 HOT87(0x08BE0724u, func_08BE0724, Word);
-HOT87(0x08AB3774u, func_08AB3774, DoubleWord);
 HOT87N(0x08BD67B8u, func_08BD67B8, Word);
 // Not registered (no compared case changed memory): HOT87(0x08B8ECACu, func_08B8ECAC, Word);
 HOT87(0x08A83AC0u, func_08A83AC0, Word);

@@ -82,24 +82,6 @@ private:
 // is asked). Same shape as 0x08A5A28C with the slot at 0x30.
 
 // --- 0x08AAD510: tears down 26 sub-objects of a block at +0x68 ------------------------------------------------
-void func_08AAD510(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08AACE40u, {self, 0u});
-    const u32 member = self + 0x68u;
-    ctx.gpr[16] = member;
-    call(rt, ctx, 0x08B28DC4u, {self + 0x84u});
-    call(rt, ctx, 0x08C345A8u, {member, word(rt, member + 8u)});
-    if (self == 0u || self == member) return;
-    u32 cursor = member - 4u;
-    for (u32 remaining = 0x1Au; remaining != 0u; --remaining) {
-        call(rt, ctx, 0x08A69D68u, {cursor});
-        cursor -= 4u;
-    }
-}
-
 // --- 0x08AC77B0: clears a flag when a float member is zero, then drops the held block at +0x56C ---------------
 
 // --- 0x08ACE96C: builds a rendering object and keeps it at +0xE4 of a1 ----------------------------------------
@@ -128,4 +110,3 @@ void func_08AAD510(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN527(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_527::name, gt::ReturnKind::kind)
-MAIN527(0x08AAD510u, func_08AAD510, Word);

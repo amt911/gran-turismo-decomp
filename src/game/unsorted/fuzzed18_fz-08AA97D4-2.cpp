@@ -252,56 +252,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // the object 0x08C1C1A8(this + 0x2C, sp + 0x10) answers a word (sp + 8 and sp + 0x20) and a byte (sp + 0xC). Every
 // temporary is released (sp + 0x14 through 0x08A5B9EC, sp + 0x10 as a shared block, sp + 4 through 0x08A5B9EC).
 
-// 0x08AA97D4 (a0 = this): every node of the intrusive list at this + 0x14 (the end sentinel is this + 0xC, the next node
-// comes from 0x08B5F100) has its object at node + 0x14 dispatched through the vtable's second function, and the node
-// released. Then both lists (this + 8 ... 0x18 and this + 0x20 ... 0x34) are reset to empty, and the block at
-// this + 0x38 is handed to 0x08C2FBF8(sp) with its buffer (sp + 4, sp + 0xC) freed through 0x08A5BC54 at element size 4.
-void func_08AA97D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 head = self + 8u;        // s2
-    const u32 sentinel = self + 0xCu;  // s1
-    ctx.gpr[18] = head;
-    ctx.gpr[17] = sentinel;
-    ctx.gpr[19] = self;  // s3
-    u32 node = word(rt, self + 0x14u);
-    if (node != sentinel) {
-        do {
-            const u32 object = word(rt, node + 0x14u);
-            if (object != 0u) (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 4u), {object});
-            node = call_set(rt, ctx, 0x08B5F100u, {node});
-        } while (node != sentinel);
-    }
-    call_set(rt, ctx, 0x08C3295Cu, {head, word(rt, self + 0x10u)});
-    const u32 second = self + 0x20u;  // s0 = this + 0x20 (set in the call's delay slot)
-    put(rt, self + 0x18u, sentinel);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x14u, sentinel);
-    call_set(rt, ctx, 0x08C32A04u, {second, word(rt, second + 8u)});
-    put(rt, second + 0x10u, self + 0x24u);
-    put(rt, second + 0x14u, 0u);
-    put(rt, second + 0xCu, self + 0x24u);
-    put(rt, second + 8u, 0u);
-    const u32 begin = word(rt, self + 0x38u);
-    const u32 middle = word(rt, self + 0x3Cu);
-    const u32 end = word(rt, self + 0x40u);
-    put(rt, self + 0x38u, 0u);
-    put(rt, self + 0x40u, 0u);
-    put(rt, self + 0x3Cu, 0u);
-    put(rt, frame.at(4u), begin);
-    put(rt, frame.at(0xCu), end);
-    put(rt, frame.at(8u), middle);  // the store sits in the jal's delay slot
-    call_set(rt, ctx, 0x08C2FBF8u, {begin, middle, frame.at(0u)});
-    const u32 freed = word(rt, frame.at(4u));
-    const u32 words = static_cast<u32>(static_cast<s32>(word(rt, frame.at(0xCu)) - freed) >> 2);  // sra v0, 2
-    ctx.gpr[2] = words;  // sra v0, 2 runs in the beqz's delay slot; a callee that writes no v0 leaves it
-    if (freed != 0u) {
-        call_set(rt, ctx, 0x08A5BC54u, {freed, words << 2, 4u});
-    }
-}
-
 // 0x08AC3A98 (a0 = this, a1 = an output string, a2 = a length limit): when word(this + 0xC98) is negative and
 // 0x08AC391C() answers nothing, nothing happens. Otherwise, under the lock at this + 0xB68, 0x08AC39B0(this + 0x9DC,
 // word(this + 0xC98), sp, 0x100) reads a name into the stack (an empty answer ends it too); a name of 5 bytes or more
@@ -345,4 +295,3 @@ void func_08AA97D4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_f18::name, gt::ReturnKind::kind)
-NEW965(0x08AA97D4u, func_08AA97D4, Word);

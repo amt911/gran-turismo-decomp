@@ -43,39 +43,6 @@ struct Saved {
     }
 };
 
-// Destructor: releases the objects of the pointer list at +0x24 from the back, then the list and the other members.
-void func_08A6397C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 list = self + 0x24u;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = list;
-    put(rt, self, 0x08CCB980u);
-    while ((static_cast<s32>(word(rt, list + 4u) - word(rt, self + 0x24u)) >> 2) != 0) {
-        const u32 object = word(rt, word(rt, list + 4u) - 4u);
-        ctx.gpr[16] = object;
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {object, self});
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 4u), {object});
-        const u32 end = word(rt, list + 4u) - 4u;
-        ctx.gpr[2] = end;
-        put(rt, list + 4u, end);
-    }
-    call(rt, ctx, 0x08A72B94u, {word(rt, self + 0x3Cu), self});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x54u});
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x4Cu});
-    const u32 end = word(rt, list + 4u);
-    call(rt, ctx, 0x08C1FBC4u, {word(rt, self + 0x24u), end, frame.at(0u)});
-    const u32 limit = word(rt, list + 8u);
-    const u32 begin = word(rt, self + 0x24u);
-    const s32 capacity = static_cast<s32>(limit - begin) >> 2;
-    ctx.gpr[2] = static_cast<u32>(capacity);
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(capacity) << 2, 4u});
-    const u32 member = word(rt, self + 0x1Cu);
-    if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
-    call(rt, ctx, 0x08A780B0u, {self});
-}
-
 // Destructor: drops two reference-counted strings (+0x2C, +0x28) and the vector at +0x1C.
 
 // Reads items from the source in a1 into a temporary string until it answers -1 or 0x7D ('}').
@@ -102,4 +69,3 @@ void func_08A6397C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3571_p41::name, gt::ReturnKind::Word)
-NEWM(0x08A6397Cu, func_08A6397C);

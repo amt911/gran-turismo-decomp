@@ -239,23 +239,6 @@ void func_08AC12E4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC0F08u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], sp, sp + 0x8u, flag});
 }
 
-// 0x08A67074: *this = 0x26 in the byte at +4 and the vtable 0x08CD2E80 at +0; the word at +4 is the byte 0x26 with the
-// rest cleared; jal 0x08A75D04(this + 8); then the word at +0x14 = 0. v0 = 0x08CD2E80 before the call.
-void func_08A67074(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    rt.memory().store8(self + 0x4u, 0x26u);
-    ctx.gpr[2] = 0x08CD2E80u;
-    rt.memory().store32(self, 0x08CD2E80u);
-    const u32 flags = word(rt, self + 0x4u) & 0xFFu;
-    ctx.gpr[3] = flags;
-    rt.memory().store32(self + 0x4u, flags);
-    call(rt, ctx, 0x08A75D04u, {self + 0x8u});
-    rt.memory().store32(self + 0x14u, 0u);
-}
-
 // 0x08ABB16C is skipped: its v0 on the empty-list path comes from a lui whose relocated value the draft could not pin.
 
 // Registration: the function address, its body, and what the return value is (v0 is the result on every path).
@@ -279,7 +262,6 @@ NEWM(0x08ACB5BCu, func_08ACB5BC, Word);
 NEWM(0x08ACC9D0u, func_08ACC9D0, Word);
 NEWM(0x08AC1264u, func_08AC1264, Word);
 NEWM(0x08AC12E4u, func_08AC12E4, Word);
-NEWM(0x08A67074u, func_08A67074, Word);
 
 } // namespace new_batch_main_3450
 } // namespace gt::game

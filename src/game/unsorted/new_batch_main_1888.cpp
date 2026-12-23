@@ -70,17 +70,6 @@ private:
 // this + 0x14 and 0x08A780B0(this) finishes. ----
 
 // ---- 0x08A8DB4C (a0 = this): fills a 0x20-byte local (0x08A75BDC(local, a1)), 0x08A8DAB4(this, local, 1), then
-// releases the local (0x08A75A88(local)); v0 is the last call's. ----
-void func_08A8DB4C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 local = frame.at(0u);
-    call(rt, ctx, 0x08A75BDCu, {local, ctx.gpr[5]});
-    call(rt, ctx, 0x08A8DAB4u, {self, local, 1u});
-    call(rt, ctx, 0x08A75A88u, {local});
-}
-
 // ---- 0x08AB57A4: copy 0x08A7026C, cast 0x08AB56F8. ----
 
 // ---- 0x08B2E064: r = 0x08C7A9E8(); r == 0x80020064 tails to 0x08B32A34(0x7D0), otherwise 0x08C7A988(0x7D0).
@@ -140,4 +129,3 @@ void func_08A8DB4C(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEW922(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1888::name, gt::ReturnKind::kind)
-NEW922(0x08A8DB4Cu, func_08A8DB4C, Word);

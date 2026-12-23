@@ -182,18 +182,6 @@ void func_08AC4658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x0891C724 (a0 = this): 0x08926C2C(this), then this + 0x224 = -1, +0x22C (byte) = 0 and +0x218, +0x21C, +0x228 = 0.
 
-// 0x08A7CB20 (a0 = this): fills a 0x20-byte local (0x08A91A38), hands it to 0x08A7C5C8(this, &local) and releases it
-// (0x08A5B9EC).
-void func_08A7CB20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 local = frame.at(0u);
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x08A91A38u, {local, ctx.gpr[5], ctx.gpr[6]});
-    call_set(rt, ctx, 0x08A7C5C8u, {self, local});
-    call_set(rt, ctx, 0x08A5B9ECu, {local});
-}
-
 // 0x08AA6298 (a0 = this, a1 = an output pair): 0x08AA623C(this) answers a 64-bit value that is stored at *a1 and +4; v0 =
 // this.
 
@@ -346,6 +334,5 @@ void func_08B617A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p6::name, gt::ReturnKind::kind)
 NEW12(0x08AC4658u, func_08AC4658, Word);
-NEW12(0x08A7CB20u, func_08A7CB20, Word);
 NEW12(0x08B10474u, func_08B10474, Word);
 NEW12(0x08B617A8u, func_08B617A8, Word);

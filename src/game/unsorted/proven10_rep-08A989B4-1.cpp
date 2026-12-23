@@ -57,32 +57,6 @@ struct SavedRegisters {
 
 // Looks up an id/handle pair and dispatches to the handler; returns 1 on success, 0 otherwise.
 
-// Destructor: installs the vtable, releases the pointer range held by the object, and finishes the base teardown.
-void func_08A989B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, kS0S1); // s0, s1
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self; // s1
-    const u32 s0 = self + 0x14u;
-    ctx.gpr[16] = s0; // s0
-    put(rt, self, 0x08CB7108u);
-    ctx.gpr[2] = 0x08CB7108u;
-    call(rt, ctx, 0x08B856B0u, {word(rt, s0), word(rt, s0 + 0x4u), frame.at(0)});
-    const u32 begin = word(rt, s0);
-    const u32 end = word(rt, s0 + 0x8u);
-    const u32 bytes = static_cast<u32>(static_cast<s32>(end - begin) >> 2) << 2;  // `sra` then `sll`: an arithmetic shift
-    ctx.gpr[2] = begin;
-    // The asm sets a0 = begin, a1 = bytes and a2 = 4 before the branch (the sra/sll and the addiu sit in its path,
-    // the sll in the delay slot), so they hold on the path that skips the call as well.
-    ctx.gpr[4] = begin;
-    ctx.gpr[5] = bytes;
-    ctx.gpr[6] = 0x4u;
-    if (begin != 0) {
-        call(rt, ctx, 0x08A5BC54u, {begin, bytes, 0x4u});
-    }
-    call(rt, ctx, 0x08A780B0u, {self});
-}
-
 // Initializes the object: vtable, base subobject, two embedded subobjects, and default state fields.
 
 // Destructor: frees the global singleton when both its pointer and live flag are set, then chains to the base destructor.
@@ -194,4 +168,3 @@ void release_member_then_base(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p10::name, gt::ReturnKind::kind)
-NEW9(0x08A989B4u, func_08A989B4, Word);

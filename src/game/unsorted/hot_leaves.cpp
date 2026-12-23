@@ -6847,28 +6847,6 @@ void func_08AD569C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail
 void func_089CBFD4(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x08B855E0u, {ctx.gpr[4] + 0xCu}); }
 void func_08969160(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { tail_call(ctx, 0x089BAC44u, {ctx.gpr[4], kLookupTable}); }
 
-// func_08A92114(this, a, -, b, c, d): stores a, b, c, d and a cleared word, then func_08A920E0 with the
-// same arguments.
-void func_08A92114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    rt.memory().store32(self + 0x0u, ctx.gpr[5]);
-    rt.memory().store32(self + 0x4u, ctx.gpr[7]);
-    rt.memory().store32(self + 0x8u, ctx.gpr[8]);
-    rt.memory().store32(self + 0xCu, ctx.gpr[9]);
-    rt.memory().store32(self + 0x10u, 0u);
-    tail_call(ctx, 0x08A920E0u, {});
-}
-// func_08A92114 with other constants:
-void func_08A920FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    rt.memory().store32(self + 0x0u, ctx.gpr[5]);
-    rt.memory().store32(self + 0x4u, ctx.gpr[7]);
-    rt.memory().store32(self + 0x8u, ctx.gpr[8]);
-    rt.memory().store32(self + 0xCu, ctx.gpr[9]);
-    rt.memory().store32(self + 0x10u, 0u);
-    tail_call(ctx, 0x08A920E0u, {});
-}
-
 // Initialisers: func_08B24D6C(this) (the halfword at +0x20 = 0xFFF0, three cleared words),
 // func_089582F8(this) (zeroed, then the byte at +0x14 = 1).
 void func_08B24D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -7072,8 +7050,6 @@ GT_DECOMP(0x08B29E00u, gt::game::func_08B29E00, gt::ReturnKind::Word);
 GT_DECOMP(0x08AD569Cu, gt::game::func_08AD569C, gt::ReturnKind::Word);
 GT_DECOMP(0x089CBFD4u, gt::game::func_089CBFD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08969160u, gt::game::func_08969160, gt::ReturnKind::Word);
-GT_DECOMP(0x08A92114u, gt::game::func_08A92114, gt::ReturnKind::Word);
-GT_DECOMP(0x08A920FCu, gt::game::func_08A920FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B24D6Cu, gt::game::func_08B24D6C, gt::ReturnKind::Word);
 GT_DECOMP(0x089582F8u, gt::game::func_089582F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1753Cu, gt::game::func_08B1753C, gt::ReturnKind::Word);
@@ -8002,31 +7978,6 @@ void func_08973CC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// func_08ABC990(holder, a, b, u8 c) -> the virtual +0x18 of *holder (object, holder, a, b, c), 0 when
-// either is null.
-void func_08ABC990(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t holder = ctx.gpr[4];
-    const std::uint32_t a = ctx.gpr[5];
-    const std::uint32_t b = ctx.gpr[6];
-    const std::uint32_t c = ctx.gpr[7] & 0xFFu;
-    ctx.gpr[3] = a;
-    ctx.gpr[9] = b;
-    ctx.gpr[8] = c;
-    const std::uint32_t object = holder != 0u ? word(rt, holder) : 0u;
-    if (object == 0u) {
-        if (holder != 0u) {
-            ctx.gpr[4] = 0u;
-            ctx.gpr[5] = holder;
-            ctx.gpr[6] = a;
-            ctx.gpr[7] = b;
-        }
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[2] = word(rt, object);
-    tail_call(ctx, word(rt, word(rt, object) + 0x18u), {object, holder, a, b, c});
-}
-
 // Field forwarders: func_08A4D2D4(this) -> func_08A50758(the object at +0x78); func_08A4D2F8(this) ->
 // func_08A503C8(the same object); func_089F0AF4(this) -> func_08B0B8CC(this + 0xC);
 // func_08B18A28(x) -> func_08B20968(the object at 0x08D688A0, x); func_0893273C(pair) ->
@@ -8236,7 +8187,6 @@ GT_DECOMP(0x08B0B06Cu, gt::game::func_08B0B06C, gt::ReturnKind::Void);
 GT_DECOMP(0x08B0B04Cu, gt::game::func_08B0B04C, gt::ReturnKind::Void);
 GT_DECOMP(0x08B0CE58u, gt::game::func_08B0CE58, gt::ReturnKind::Word);
 GT_DECOMP(0x08973CC4u, gt::game::func_08973CC4, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABC990u, gt::game::func_08ABC990, gt::ReturnKind::Word);
 // Not registered: it reaches a kernel import the isolated diff run cannot replay ("not comparable" in
 // all 18 cases), so the gate can't check it.
 // func_08A4D2D4 was not compared in the isolated runs (never called on the pad routes, or it blocks), so the gate can't check it.
@@ -14838,17 +14788,6 @@ void func_08A80750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, object);
     tail_call(ctx, word(rt, ctx.gpr[2] + 0x34u), {object, a, self + 0x14u, b, c});
 }
-void func_08A74ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t b = ctx.gpr[6], c = ctx.gpr[7], d = ctx.gpr[8];
-    const std::uint32_t object = word(rt, ctx.gpr[5]);
-    if (object == 0u) {
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[2] = call_guest(rt, ctx, 0x08A5BB7Cu, {0x08CB0C8Cu});
-    }
-    tail_call(ctx, 0x08A62DC8u, {object, self + 0x14u, b, c, d});
-}
-
 // func_08B2C248(this, key): under the mutex at this, drops one reference (bit 0 counted in steps of 2) of
 // key's entry (func_08B2B9BC) and one from +0x4C.
 void func_08B2C248(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -15104,7 +15043,6 @@ GT_DECOMP(0x088DAAF4u, gt::game::func_088DAAF4, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x088CC7B0u, gt::game::func_088CC7B0, gt::ReturnKind::Void);
 GT_DECOMP(0x08A806D0u, gt::game::func_08A806D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A80750u, gt::game::func_08A80750, gt::ReturnKind::Word);
-GT_DECOMP(0x08A74ABCu, gt::game::func_08A74ABC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B2C248u, gt::game::func_08B2C248, gt::ReturnKind::Word);
 GT_DECOMP(0x08A81B74u, gt::game::func_08A81B74, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8631Cu, gt::game::func_08A8631C, gt::ReturnKind::Void);
@@ -18915,22 +18853,6 @@ void func_08A16D08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (float_at(rt, extent + 0x4u) < bottom) rt.memory().store32(extent + 0x4u, std::bit_cast<std::uint32_t>(bottom));
 }
 
-// func_08A74CF4(this, out, a, b, c): out = func_08A64008(object, this + 0x14, a, b, c) for the object
-// func_08A62AB8 gives.
-void func_08A74CF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    const std::uint32_t a = ctx.gpr[6], b = ctx.gpr[7], c = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    (void)call_guest(rt, ctx, 0x08A62AB8u, {frame.at(4u)});
-    const std::uint32_t object = word(rt, frame.at(4u));
-    null_check(rt, ctx, object, 0x08CB0C8Cu);
-    (void)call_guest(rt, ctx, 0x08A64008u, {frame.at(0u), object, self + 0x14u, a, b, c});
-    if (out != frame.at(0u)) (void)call_guest(rt, ctx, kAssignSmart, {out, word(rt, frame.at(0u))});
-    (void)call_guest(rt, ctx, kReleaseLocal, {frame.at(0u)});
-    ctx.gpr[2] = call_guest(rt, ctx, kReleaseLocal, {frame.at(4u)});
-}
-
 // func_08A62C54(this, x) -> the index of a new 8-byte scope {0x08CD36A0, the previous +0x30} pushed on the
 // vector at +0x24 (func_08C22ED8 grows it); +0x30 = x, then func_08A615D4(this, 3).
 void func_08A62C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -19305,7 +19227,6 @@ GT_DECOMP(0x08ADF460u, gt::game::func_08ADF460, gt::ReturnKind::Word);
 GT_DECOMP(0x0895BBD8u, gt::game::func_0895BBD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A90FE4u, gt::game::func_08A90FE4, gt::ReturnKind::Void);
 GT_DECOMP(0x08A16D08u, gt::game::func_08A16D08, gt::ReturnKind::Void);
-GT_DECOMP(0x08A74CF4u, gt::game::func_08A74CF4, gt::ReturnKind::Void);
 GT_DECOMP(0x08A62C54u, gt::game::func_08A62C54, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF771Cu, gt::game::func_08AF771C, gt::ReturnKind::Void);
 GT_DECOMP(0x08AC9A8Cu, gt::game::func_08AC9A8C, gt::ReturnKind::Word);
@@ -19715,19 +19636,6 @@ void func_08A92734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_guest(rt, ctx, 0x08A9C0A8u, {frame.at(4u), registry, 0u});
     if (out != frame.at(4u)) (void)call_guest(rt, ctx, kAssignSmart, {out, word(rt, frame.at(4u))});
     (void)call_guest(rt, ctx, kReleaseLocal, {frame.at(4u)});
-    ctx.gpr[2] = call_guest(rt, ctx, kReleaseLocal, {frame.at(0u)});
-}
-
-// func_08A77C54(this, a, key, c, d): the object func_08A774B0(this, &o, key) finds gets its virtual +0xCC(a,
-// c, d).
-void func_08A77C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t a = ctx.gpr[5], key = ctx.gpr[6], c = ctx.gpr[7], d = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    (void)call_guest(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    (void)call_guest(rt, ctx, 0x08A774B0u, {self, frame.at(0u), key});
-    if (const std::uint32_t object = word(rt, frame.at(0u)); object != 0u)
-        (void)call_guest(rt, ctx, word(rt, word(rt, object) + 0xCCu), {object, a, c, d});
     ctx.gpr[2] = call_guest(rt, ctx, kReleaseLocal, {frame.at(0u)});
 }
 
@@ -20348,7 +20256,6 @@ GT_DECOMP(0x08A86218u, gt::game::func_08A86218, gt::ReturnKind::Void);
 GT_DECOMP(0x08A86298u, gt::game::func_08A86298, gt::ReturnKind::Void);
 GT_DECOMP(0x08A85DF8u, gt::game::func_08A85DF8, gt::ReturnKind::Void);
 GT_DECOMP(0x08A92734u, gt::game::func_08A92734, gt::ReturnKind::Void);
-GT_DECOMP(0x08A77C54u, gt::game::func_08A77C54, gt::ReturnKind::Void);
 GT_DECOMP(0x08969380u, gt::game::func_08969380, gt::ReturnKind::Void);
 GT_DECOMP(0x08968E00u, gt::game::func_08968E00, gt::ReturnKind::Void);
 GT_DECOMP(0x08993DECu, gt::game::func_08993DEC, gt::ReturnKind::Void);
@@ -21975,27 +21882,6 @@ void func_089CC3D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, kFreeAligned, {self, 24u, 4u});
 }
 
-// func_08A64008(holder *out, machine, a, b, c, d) -> out: runs the script machine (func_08A62DC8 sets it up)
-// step by step (func_08A63F1C): state 2 pushes a fresh value (func_08A61E3C), 1 returns func_08A6158C's result,
-// 0 func_08A615C4's.
-void func_08A64008(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t machine = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    (void)call_guest(rt, ctx, 0x08A62DC8u, {machine, ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9]});
-    (void)call_guest(rt, ctx, 0x08A76AA0u, {out});
-    std::uint32_t state;
-    while ((state = call_guest(rt, ctx, 0x08A63F1Cu, {machine, 0u})) != 1u && state != 0u) {
-        if (state != 2u) continue;
-        (void)call_guest(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-        (void)call_guest(rt, ctx, 0x08A61E3Cu, {machine, frame.at(0u)});
-        (void)call_guest(rt, ctx, kReleaseLocal, {frame.at(0u)});
-    }
-    const std::uint32_t result = call_guest(rt, ctx, state == 1u ? 0x08A6158Cu : 0x08A615C4u, {machine});
-    if (out != result) (void)call_guest(rt, ctx, kAssignSmart, {out, word(rt, result)});
-    ctx.gpr[2] = out;
-}
-
 // func_08A9997C(holder *out, const x *x, holder) -> out: x's method (+0x84 of its +0x0) applied to the held
 // object's virtual +0x4C; an out whose virtual +0x28 holds is then replaced by its virtual +0x60 value.
 void func_08A9997C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -22683,7 +22569,6 @@ GT_DECOMP(0x08A7DA34u, gt::game::func_08A7DA34, gt::ReturnKind::Word);
 GT_DECOMP(0x08A90950u, gt::game::func_08A90950, gt::ReturnKind::Void);
 GT_DECOMP(0x08AE3828u, gt::game::func_08AE3828, gt::ReturnKind::Void);
 GT_DECOMP(0x089CC3D4u, gt::game::func_089CC3D4, gt::ReturnKind::Void);
-GT_DECOMP(0x08A64008u, gt::game::func_08A64008, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9997Cu, gt::game::func_08A9997C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5B3F0u, gt::game::func_08A5B3F0, gt::ReturnKind::Word);
 GT_DECOMP(0x0898555Cu, gt::game::func_0898555C, gt::ReturnKind::Void);
@@ -39356,30 +39241,6 @@ void func_08AD36AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store32(self + 36u, call_guest(rt, ctx, 0x08B6461Cu, {n << 2}));
 }
 
-// func_08AB3690(this) -> the 64-bit result of the virtual +0x40 of the entry (array +0x28) at the index +0x2C when that is below
-// +0x24 and set (else 0); the index is incremented.
-void func_08AB3690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    std::uint32_t low = 0u, high = 0u;
-    std::uint32_t index = word(rt, self + 44u);
-    const std::uint32_t entry = word(rt, word(rt, self + 40u) + (index << 2));
-    if (entry != 0u && static_cast<std::int32_t>(index) < static_cast<std::int32_t>(word(rt, self + 36u))) {
-        // The callee starts with v1 = the vtable and s0 = this, and hands v1 back if it does not write it.
-        ctx.gpr[3] = word(rt, entry);
-        const std::uint32_t saved16 = ctx.gpr[16];
-        ctx.gpr[16] = self;
-        const GuestResult result = gt::game::hot::call_indirect(rt, ctx, method_of(rt, entry, 64u), {entry, index, 0u, 0u}, {});
-        ctx.gpr[16] = saved16;
-        index = word(rt, self + 44u);
-        low = result.v0;
-        high = result.v1;
-    }
-    rt.memory().store32(self + 44u, index + 1u);
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-}
-
 // func_08820C98(this): func_08B86FB0(the object *this, 0x08C99394, 0x08820C0C) and then (tail call) (the object, 0x08C993A8,
 // 0x08820BD4); func_08A5BB7C(message) when the object is null.
 void func_08820C98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -39800,7 +39661,6 @@ GT_DECOMP(0x08A327A4u, gt::game::func_08A327A4, gt::ReturnKind::Void);
 GT_DECOMP(0x08A44D9Cu, gt::game::func_08A44D9C, gt::ReturnKind::Void);
 GT_DECOMP(0x08A7EAD8u, gt::game::func_08A7EAD8, gt::ReturnKind::Void);
 GT_DECOMP(0x08AD36ACu, gt::game::func_08AD36AC, gt::ReturnKind::Void);
-GT_DECOMP(0x08AB3690u, gt::game::func_08AB3690, gt::ReturnKind::DoubleWord);
 GT_DECOMP(0x08820C98u, gt::game::func_08820C98, gt::ReturnKind::Void);
 GT_DECOMP(0x0891E220u, gt::game::func_0891E220, gt::ReturnKind::Void);
 GT_DECOMP(0x089187BCu, gt::game::func_089187BC, gt::ReturnKind::Void);

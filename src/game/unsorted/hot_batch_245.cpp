@@ -389,33 +389,6 @@ void func_08A349BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = 1u;
 }
-// Blends two four-float vectors element by element: when all four floats of the first vector already equal the
-// second's it returns untouched; otherwise each element goes through 0x089C1FDC with (first + i, second + i), the
-// per-element factor read from the third vector, and the blend strength in f13 -- the last element as a tail call.
-void func_089C2024(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4], second = ctx.gpr[5], factors = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {52u, 0x10u}, {31u, 0xCu}});
-    ctx.fpr[13] = ctx.fpr[12];
-    ctx.gpr[18] = factors;
-    ctx.gpr[17] = first;
-    ctx.gpr[16] = second;
-    ctx.fpr[20] = ctx.fpr[12];
-    if (float_at(rt, first) == float_at(rt, second)
-        && float_at(rt, first + 0x4u) == float_at(rt, second + 0x4u)
-        && float_at(rt, first + 0x8u) == float_at(rt, second + 0x8u)
-        && float_at(rt, first + 0xCu) == float_at(rt, second + 0xCu)) {
-        return;
-    }
-    for (u32 offset = 0u; offset < 0xCu; offset += 4u) {
-        ctx.fpr[13] = ctx.fpr[20];
-        ctx.fpr[12] = float_at(rt, factors + offset);
-        call_set(rt, ctx, 0x089C1FDCu, {first + offset, second + offset});
-    }
-    ctx.fpr[13] = ctx.fpr[20];
-    ctx.fpr[12] = float_at(rt, factors + 0xCu);
-    tail_call(ctx, 0x089C1FDCu, {first + 0xCu, second + 0xCu});
-}
 // Destructor of the object at a0: sets its vtable words (0x08CC93B0 at +0, 0x08CC9608 at +0x38). Unless the last record of
 // the array at +0x1E0 (minus 0xC) is the 0x08D74FD0 sentinel, it calls 0x08B60804(array end - 4, -1) and, when that is not
 // positive, 0x08B8542C(last record, sp+1). It then releases the members at +0x190, +0x18C, +0x188 and +0x184 and, while the
@@ -442,5 +415,4 @@ HOT245(0x08999784u, func_08999784, Word);
 HOT245(0x089B04FCu, func_089B04FC, Word);
 HOT245(0x08A348C0u, func_08A348C0, Word);
 HOT245(0x08A349BCu, func_08A349BC, Word);
-HOT245(0x089C2024u, func_089C2024, Word);
 // HOT245(0x089E68F8u, func_089E68F8, Word);  // no comparable synthetic case yet

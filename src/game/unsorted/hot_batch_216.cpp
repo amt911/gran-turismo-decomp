@@ -491,51 +491,6 @@ void func_089513D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // pointer that replaces the object's +0x8C pointer when it differs (0x08B54694 and 0x08B55B90 on the new one). v0 is the +0x8C pointer
 // read, or the callee's answer when it was replaced.
 void func_08A50AC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[17] = G[5]; G[7] = frame.at(4u); G[5] = G[6]; G[18] = G[6]; G[6] = frame.at(0u); G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08A50634u); G[4] = 0x08CF0000u; G[8] = word(rt, frame.at(0u)); G[2] = word(rt, G[16] + 0x84u); G[5] = 0x08C90000u; G[6] = G[8]; G[4] = 0x08CF6930u; G[5] = 0x08C8E8D0u; bool upd = true; if (G[2] == G[8]) { G[3] = word(rt, frame.at(4u)); G[2] = word(rt, G[16] + 0x88u); G[7] = G[3]; if (G[2] == G[3]) upd = false; } else { G[3] = word(rt, frame.at(4u)); G[7] = G[3]; } if (upd) { put(rt, G[16] + 0x84u, G[8]); put(rt, G[16] + 0x88u, G[3]); call_here(rt, ctx, 0x08B544B0u); } G[4] = G[17]; G[5] = G[18]; call_here(rt, ctx, 0x08A50328u); G[3] = G[2]; G[2] = word(rt, G[16] + 0x8Cu); G[5] = 0x08CF0000u; G[4] = G[3]; G[5] = 0x08CF6930u; if (G[3] != G[2]) { put(rt, G[16] + 0x8Cu, G[3]); call_here(rt, ctx, 0x08B54694u); call_here(rt, ctx, 0x08B55B90u); } } G[16] = s0; G[17] = s1; G[18] = s2; }
-// 0x08A6B920: copies count bytes from a1 into the object's buffer (the buffer at +0x1C, its capacity at -0xC and its used size at -4):
-// each byte goes to buffer + offset, the offset is the object's +0x20 (incremented per byte and stored back). A byte past the capacity
-// goes through 0x08BEED1C; a buffer with a non-negative size first gets 0x08B88FF8 (a1 = source, a2 = count) before the copy.
-// Answers the count (v0).
-void func_08A6B920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 slot = object + 0x1Cu;
-    ctx.gpr[17] = object;
-    ctx.gpr[18] = count;
-    ctx.gpr[21] = source;
-    if (count != 0u) {
-        u32 index = 0u;
-        do {
-            const u32 buffer = word(rt, slot);
-            const u32 capacity = word(rt, buffer - 0xCu);
-            const u32 offset = word(rt, object + 0x20u);
-            ctx.gpr[6] = count;
-            if (offset < capacity) {
-                const u32 used = word(rt, buffer - 4u);
-                u32 target = buffer;
-                if (static_cast<s32>(used) >= 0) {
-                    ctx.gpr[2] = used;
-                    ctx.gpr[3] = buffer;
-                    ctx.gpr[4] = slot;
-                    ctx.gpr[5] = source;
-                    call_here(rt, ctx, 0x08B88FF8u);
-                    target = word(rt, slot);
-                }
-                const u32 byte = load8(source + index);
-                store8(target + offset, byte);
-            } else {
-                ctx.gpr[4] = slot;
-                ctx.gpr[5] = source;
-                call_here(rt, ctx, 0x08BEED1Cu);
-            }
-            put(rt, object + 0x20u, word(rt, object + 0x20u) + 1u);
-            index += 1u;
-        } while (count != index);
-    }
-    ctx.gpr[2] = count;
-}
 // 0x08A79354: a new 0x18-byte object (0x08A5BC20(0x18, 4)) gets the vtable 0x08CB6B88 and 0x08A76ACC's setup, its +0x14 part is set with
 // 0x08A6972C from a slot (sp + 4) made by the holder's virtual +0x5C (a1 = holder). 0x08A76AB4 takes the object as the word at sp, then
 // the holder slot (sp + 8) is copied into the target when it differs (0x08A5BAD8), and 0x08A5B9EC / 0x08A69D68 release the two slots.
@@ -855,7 +810,6 @@ HOT216(0x089418ACu, func_089418AC, Word);
 HOT216(0x08950314u, func_08950314, Word);
 HOT216(0x089513D8u, func_089513D8, Word);
 // HOT216(0x08A50AC0u, func_08A50AC0, Word);  // no comparable synthetic case yet
-HOT216(0x08A6B920u, func_08A6B920, Word);
 // HOT216(0x08A79354u, func_08A79354, Word);  // no comparable synthetic case yet
 // HOT216(0x08A7D418u, func_08A7D418, Word);  // no comparable synthetic case yet
 // HOT216(0x08A83758u, func_08A83758, Word);  // no comparable synthetic case yet

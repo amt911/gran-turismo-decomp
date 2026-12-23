@@ -87,49 +87,6 @@ private:
 // 0x088D7158, 0x0885EBDC, 0x08B2E2B8 (retry), 0x088D6E9C, 0x0885E9B8, 0x08B1C47C, 0x088D5ED0, 0x088DE9CC, 0x088D9FB4
 // (only when 0x088DE9CC returns non-zero) and 0x088D8154. Returns 1.
 void func_0885FD54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[20]); G[2] = 1u; G[5] = 0u; put(rt, frame.at(0xCu), G[19]); G[19] = G[7]; put(rt, frame.at(8u), G[18]); G[18] = G[6]; put(rt, frame.at(0u), G[16]); G[16] = G[4]; put(rt, frame.at(0x14u), G[31]); put(rt, frame.at(4u), G[17]); G[3] = word(rt, G[4]); G[17] = word(rt, G[3] + 0x5ACu); store8(G[3] + 0x3FDBu, 1u); G[4] = G[17]; G[20] = G[17] + 4u; call_here(rt, ctx, 0x088D7158u); for (;;) { G[4] = G[16]; call_here(rt, ctx, 0x0885EBDCu); G[4] = 0x3E80u; if (G[2] == 0u) break; call_here(rt, ctx, 0x08B2E2B8u); } G[4] = G[17]; call_here(rt, ctx, 0x088D6E9Cu); for (;;) { G[4] = G[16]; call_here(rt, ctx, 0x0885E9B8u); G[4] = 0x3E80u; if (G[2] == 0u) break; call_here(rt, ctx, 0x08B2E2B8u); } call_here(rt, ctx, 0x08B1C47Cu); G[4] = G[20]; G[6] = G[18]; G[7] = G[19]; G[8] = 0u; call_here(rt, ctx, 0x088D5ED0u); G[4] = G[17]; call_here(rt, ctx, 0x088DE9CCu); G[4] = G[17]; if (G[2] != 0u) { G[5] = G[20]; call_here(rt, ctx, 0x088D9FB4u); G[4] = G[17]; } G[5] = 1u; call_here(rt, ctx, 0x088D8154u); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); G[2] = 1u; } } }
-// 0x08A7111C (a0 = the object, a1 = the destination buffer, a2 = a count): 0x08A71064(object, destination, count) is tried first and a nonzero
-// answer returns 0. Otherwise the object's buffer at +0x18 is copied backwards into the destination one byte at a time, at most count bytes; when
-// the buffer empties first, the object's next node at +0x14 (0x08A5BB7C(0x08CB09F4) when null) runs its virtual +0x110(node, destination +
-// written, count - written) and the total written is returned.
-void func_08A7111C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], destination = ctx.gpr[5], count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0x14u}, {20u, 0x10u}, {16u, 0x0u}});
-    ctx.gpr[19] = destination;
-    ctx.gpr[18] = object;
-    ctx.gpr[17] = count;
-    if (call_set(rt, ctx, 0x08A71064u, {object, destination, count}) != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (count == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 buffer = object + 0x18u;
-    u32 written = 0u;
-    while (word(rt, buffer + 0x4u) != word(rt, buffer)) {
-        const u32 cursor = word(rt, buffer + 0x4u);
-        const u32 byte = load8(cursor - 0x1u);
-        put(rt, buffer + 0x4u, cursor - 0x1u);
-        store8(destination + written, byte);
-        ++written;
-        if (count == written) {
-            ctx.gpr[2] = written;
-            return;
-        }
-    }
-    const u32 node = word(rt, object + 0x14u);
-    u32 vtable;
-    if (node != 0u) {
-        vtable = word(rt, node);
-    } else {
-        call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB09F4u});
-        vtable = word(rt, node);
-    }
-    const u32 result = call_set(rt, ctx, word(rt, vtable + 0x110u), {node, destination + written, count - written});
-    ctx.gpr[2] = written + result;
-}
 // Stream input of one byte: clears the object's +4 "read" flag, runs the sentry, then -- when the sentry's
 // byte is set -- takes the next character either from the stream's read buffer at +0x78 (advancing its
 // pointer, answering 0xFFFFFFFF at the end) or through its virtual reader at vtable + 0x28, storing a
@@ -185,6 +142,5 @@ void func_08B15268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT244(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_244::name, gt::ReturnKind::kind)
 // HOT244(0x0885FD54u, func_0885FD54, Word);  // no comparable synthetic case yet
-HOT244(0x08A7111Cu, func_08A7111C, Word);
 HOT244(0x08C57324u, func_08C57324, Word);
 // HOT244(0x08B15268u, func_08B15268, Word);  // no comparable synthetic case yet

@@ -541,45 +541,6 @@ void func_08A717EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, tail_block + 4u, 0u);
     ctx.gpr[2] = tail_block;
 }
-void func_08A726B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 sum_1 = first + ctx.gpr[6];
-    const u32 sum_2 = sum_1 + ctx.gpr[7];
-    const u32 sum_3 = sum_2 + ctx.gpr[8];
-    put(rt, self + 8u, first);
-    put(rt, self + 0xCu, sum_1);
-    put(rt, self + 0x1Cu, sum_2);
-    put(rt, self, 0u);
-    put(rt, self + 4u, sum_3);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, sum_2);
-    put(rt, self + 0x18u, 0u);
-    ctx.gpr[2] = first;
-    if (static_cast<s32>(sum_3) <= 0) return;
-    put(rt, self, self + 0x20u);
-    tail_call(ctx, 0x08B36018u, {self + 0x20u, 0u, sum_3 << 2});
-}
-// func_08A726B0 with other constants:
-void func_08A727C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 sum_1 = first + ctx.gpr[6];
-    const u32 sum_2 = sum_1 + ctx.gpr[7];
-    const u32 sum_3 = sum_2 + ctx.gpr[8];
-    put(rt, self + 8u, first);
-    put(rt, self + 0xCu, sum_1);
-    put(rt, self + 0x1Cu, sum_2);
-    put(rt, self, 0u);
-    put(rt, self + 4u, sum_3);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, sum_2);
-    put(rt, self + 0x18u, 0u);
-    ctx.gpr[2] = first;
-    if (static_cast<s32>(sum_3) <= 0) return;
-    put(rt, self, self + 0x20u);
-    tail_call(ctx, 0x08B36018u, {self + 0x20u, 0u, sum_3 << 2});
-}
 void counter_step_wrapped(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, unsigned width, u32 delta, bool is_signed) {
     GuestFrame frame(ctx, 0x20u);
     const u32 self = ctx.gpr[4];
@@ -1567,8 +1528,6 @@ HOT187(0x08A5EACCu, func_08A5EACC, Word);
 HOT187(0x08A83C70u, func_08A83C70, Word);
 HOT187(0x08A70B1Cu, func_08A70B1C, Word);
 HOT187(0x08A717ECu, func_08A717EC, Word);
-HOT187(0x08A726B0u, func_08A726B0, Word);
-HOT187(0x08A727C0u, func_08A727C0, Word);
 HOT187(0x08A73D2Cu, func_08A73D2C, Word);
 HOT187(0x08A73D84u, func_08A73D84, Word);
 HOT187(0x08A7D53Cu, func_08A7D53C, Word);

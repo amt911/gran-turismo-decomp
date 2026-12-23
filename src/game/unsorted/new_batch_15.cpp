@@ -354,46 +354,6 @@ void func_08C70078(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08A60E5C: resets a list head at +0x18 and links it to itself -----------------------------------------------------------
 
 // --- 0x08A6576C: builds an entry with a type byte of 0xB and two member blocks, the second one as a tail call --------------------
-void func_08A6576C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second_argument = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = first;
-        ctx.gpr[18] = second;
-        rt.memory().store8(self + 4u, 0xBu);
-        put(rt, self, 0x08CD2A48u);
-        put(rt, self + 4u, word(rt, self + 4u) & 0xFFu);
-        call_set(rt, ctx, 0x08A75D04u, {self + 8u, second_argument});
-        call_set(rt, ctx, 0x08A6972Cu, {self + 0x14u, first});
-    }
-    tail_call(ctx, 0x08A6972Cu, {self + 0x18u, second});
-}
-// func_08A6576C with other constants:
-void func_08A656F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second_argument = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = first;
-        ctx.gpr[18] = second;
-        rt.memory().store8(self + 4u, 0xBu);
-        put(rt, self, 0x08CD2A48u);
-        put(rt, self + 4u, word(rt, self + 4u) & 0xFFu);
-        call_set(rt, ctx, 0x08A75D04u, {self + 8u, second_argument});
-        call_set(rt, ctx, 0x08A6972Cu, {self + 0x14u, first});
-    }
-    tail_call(ctx, 0x08A6972Cu, {self + 0x18u, second});
-}
-
 // --- a family of wrappers around the property bag -----------------------------------------------------------------------------
 // a0 = destination, the holder is a1 (or a2 in the 08A733AC/08A96120/08AB* ones): the holder's object is asked through its
 // virtual at `member_offset`, the answer is wrapped into a temporary at sp, applied with 0x08A76ABC, and the temporary
@@ -467,8 +427,6 @@ NEW15(0x08AC38ACu, func_08AC38AC, Word);
 NEW15(0x08B33688u, func_08B33688, Word);
 NEW15(0x08B34060u, func_08B34060, Word);
 NEW15(0x08C70078u, func_08C70078, Word);
-NEW15(0x08A6576Cu, func_08A6576C, Word);
-NEW15(0x08A656F8u, func_08A656F8, Word);
 NEW15(0x08A78FCCu, func_08A78FCC, Word);
 NEW15(0x08A790B4u, func_08A790B4, Word);
 NEW15(0x08AA25F0u, func_08AA25F0, Word);

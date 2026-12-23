@@ -443,37 +443,6 @@ void func_088FAD1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // (self, arg, candidate); a nonzero answer ends the walk, else 0x08965CE0 gives the next candidate. v0 = the last answer (0 if none).
 void func_0898E268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[17] = G[4] + 0x12Cu; G[2] = word(rt, G[5]); G[4] = G[18]; if (G[2] == 0u) { G[5] = 0x08CF6ED8u; call_here(rt, ctx, 0x08A399C0u); G[4] = G[17]; if (G[17] != G[18]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[4] = frame.at(0u); call_here(rt, ctx, 0x08A39AF0u); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } } G[16] = s0; G[17] = s1; G[18] = s2; }
 
-// 0x08A70424(a0, a1, a2) decides; when it answers non-zero the result is 0. Otherwise the object at a0+0x14 (asserted, 0x08CB08FC) is
-// tail-called through its virtual +0x10C with (object, a1, a2). A zero method does not jump.
-void func_08A7043C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1_in = ctx.gpr[5];
-    const u32 a2_in = ctx.gpr[6];
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, 0x08A70424u);
-        ctx.gpr[4] = 0x08CB0000u;
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[2] = 0u;
-        } else {
-            const u32 owner = word(rt, self + 0x14u);
-            ctx.gpr[4] = 0x08CB08FCu;
-            if (owner == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-            const u32 vptr = word(rt, owner);
-            const u32 method = word(rt, vptr + 0x10Cu);
-            ctx.gpr[3] = vptr;
-            ctx.gpr[4] = owner;
-            ctx.gpr[5] = a1_in;
-            ctx.gpr[6] = a2_in;
-            ctx.gpr[2] = method;
-            ctx.gpr[25] = method;
-            target = method;
-        }
-    }
-    if (target != 0u) jump(ctx, target);
-}
-
 // a0 == 1 and a1 == 0xFFFF: 0x08B28DCC(0x08CFF450), then a tail call of 0x08A92114 with (0x08CFF434, 0x08CB131C, 0x38, 0x08A7BC90,
 // 0x08A7F134, 0x08A7BCB4). a0 == 0 and a1 == 0xFFFF: tail call of 0x08B28DC4(0x08CFF450, 0xFFFF). Otherwise nothing.
 void func_08A7BD0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1014,7 +983,6 @@ HOT200(0x088E7FECu, func_088E7FEC, Word);
 // HOT200(0x088FAD1Cu, func_088FAD1C, Word);  // no comparable synthetic case yet
 // HOT200(0x0898E268u, func_0898E268, Word);  // no comparable synthetic case yet
 // HOT200(0x089FA398u, func_089FA398, Word);  // no comparable synthetic case yet
-HOT200(0x08A7043Cu, func_08A7043C, Word);
 HOT200(0x08A7BD0Cu, func_08A7BD0C, Word);
 HOT200(0x08A8091Cu, func_08A8091C, Word);
 HOT200(0x08A809A8u, func_08A809A8, Word);

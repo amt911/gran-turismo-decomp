@@ -274,32 +274,6 @@ void func_08A5EF7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (destination != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-void func_08AB4090(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], block_arg = ctx.gpr[5], index = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x1Cu}, {16u, 0x10u}});
-    const u32 text = frame.at(0x4u);
-    const u32 empty = 0x08D74FD0u;
-    ctx.gpr[18] = empty;
-    ctx.gpr[17] = object;
-    put(rt, object, empty + 0xCu);
-    if (static_cast<s32>(index) < static_cast<s32>(word(rt, block_arg + 0x18u))) {
-        const u32 entry = word(rt, block_arg + 0x1Cu) + (index << 3);
-        const u32 begin = word(rt, word(rt, block_arg + 0x24u) - 0xCu);
-        const u32 first = word(rt, entry);
-        const u32 second = word(rt, entry + 0x4u);
-        if (begin < first) call_set(rt, ctx, 0x08B5AEDCu, {0x08CB3D90u, block_arg + 0x24u, first, second - first});
-        call_set(rt, ctx, 0x08B8D96Cu, {text, block_arg + 0x24u, first, second - first});
-        call_set(rt, ctx, 0x08B855E0u, {object, text});
-        const u32 data = word(rt, text);
-        const u32 header = data - 0xCu;
-        if (header != empty) {
-            const u32 count = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
-            if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-        }
-    }
-    ctx.gpr[2] = object;
-}
 // Formats one table entry into a text object: it stamps the shared empty header plus 0xC at the object and, when the
 // index is below the count at the block's +0x18, takes the 8-byte entry at +0x1C (first/second words) and checks the
 // entry's start against the block's +0x24 buffer start (asserting 0x08CB3D90 on overflow), builds the text with
@@ -464,7 +438,6 @@ HOT220(0x08A33330u, func_08A33330, Word);
 // HOT220(0x08A58EF0u, func_08A58EF0, Word);  // no comparable synthetic case yet
 // HOT220(0x08A5EEA4u, func_08A5EEA4, Word);  // no comparable synthetic case yet
 HOT220(0x08A5EF7Cu, func_08A5EF7C, Word);
-HOT220(0x08AB4090u, func_08AB4090, Word);
 // HOT220(0x08ACC504u, func_08ACC504, Word);  // no comparable synthetic case yet
 // HOT220(0x08ACE4F4u, func_08ACE4F4, Word);  // no comparable synthetic case yet
 HOT220(0x08AD230Cu, func_08AD230C, Word);

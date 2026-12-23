@@ -232,33 +232,6 @@ void func_08AB2A20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Reads an 8-byte big-endian value the callee writes into a scratch buffer and stores it at a1 as two words (low, then high).
 void func_08AA1CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[6] = 8u; G[16] = G[5]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x110u); G[5] = frame.at(0u); call_here(rt, ctx, G[2]); G[2] = 0u; G[3] = 0u; put(rt, G[16], G[2]); G[6] = 0u; G[7] = 0u; put(rt, G[16] + 4u, G[3]); G[8] = frame.at(0u); G[9] = frame.at(8u); do { G[4] = G[6] >> 24; G[3] = G[7] << 8; G[3] |= G[4]; G[4] = load8(G[8]); G[2] = G[6] << 8; G[8] += 1u; G[2] |= G[4]; G[6] = G[2]; G[7] = G[3]; } while (G[9] != G[8]); put(rt, G[16], G[2]); put(rt, G[16] + 4u, G[3]); } G[16] = s0; }
-// Same as the batch's 0x08AA1CF8 (identical code at another address): an 8-byte big-endian read into the words at a1.
-void func_08AA1DE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    ctx.gpr[16] = destination;
-    const u32 buffer = frame.at(0u);
-    ctx.gpr[6] = 8u;
-    ctx.gpr[5] = buffer;
-    call_set(rt, ctx, word(rt, word(rt, object) + 0x110u), {object, buffer, 8u});
-    ctx.gpr[2] = 0u;
-    ctx.gpr[3] = 0u;
-    put(rt, destination, 0u);
-    put(rt, destination + 4u, 0u);
-    u32 low = 0u;
-    u32 high = 0u;
-    for (u32 i = 0u; i < 8u; ++i) {
-        const u32 byte = load8(buffer + i);
-        high = (high << 8) | (low >> 24);
-        low = (low << 8) | byte;
-    }
-    ctx.gpr[2] = low;
-    ctx.gpr[3] = high;
-    put(rt, destination, low);
-    put(rt, destination + 4u, high);
-}
 // Calls 0x08B8634C, then when the count is non-zero stores one byte at *a0 + a1 (count 1) or copies count bytes there (0x08B79A88); returns a0.
 void func_08B8A43C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[7]; G[7] = G[8]; G[16] = G[8]; G[18] = G[4]; G[17] = G[5]; call_here(rt, ctx, 0x08B8634Cu); G[5] = G[19]; if (G[16] != 0u) { G[2] = word(rt, G[18]); G[6] = G[16]; G[3] = G[2] + G[17]; G[2] = 1u; G[4] = G[3]; if (G[16] != G[2]) call_here(rt, ctx, 0x08B79A88u); else { G[2] = load8(G[19]); store8(G[3], G[2]); } } G[2] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 // Walks the list from a0 up to a1 (4-byte entries): each entry's block is released through 0x08B60804 and 0x08B93554 unless it is the shared empty block 0x08D75298.
@@ -1152,7 +1125,6 @@ HOT198(0x08A97108u, func_08A97108, Word);
 HOT198(0x08AB1274u, func_08AB1274, Word);
 HOT198(0x08AB2A20u, func_08AB2A20, Word);
 // HOT198(0x08AA1CF8u, func_08AA1CF8, Word);  // no comparable synthetic case yet
-HOT198(0x08AA1DE8u, func_08AA1DE8, Word);
 // HOT198(0x08B8A43Cu, func_08B8A43C, Word);  // no comparable synthetic case yet
 // HOT198(0x08B9688Cu, func_08B9688C, Word);  // no comparable synthetic case yet
 // HOT198(0x08BBE6F0u, func_08BBE6F0, Word);  // no comparable synthetic case yet

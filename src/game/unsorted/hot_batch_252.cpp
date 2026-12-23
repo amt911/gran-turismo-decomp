@@ -138,28 +138,6 @@ void func_089FF7F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call_set(rt, ctx, 0x08A5B9ECu, {holder});
 }
-// 0x08AA8E00 (a0 = 1 and a1 = 0xFFFF; otherwise v0 is 1 or 0xFFFF and nothing is copied): copies 17 words from the table at
-// 0x08CDF7D8-0x08CDF804 to 0x08CFF7D8, in the order s3, s2, s1, s0, t7..t0, a3..a0, v1, and returns 0x08CE0000.
-void func_08AA8E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[2] = 1u;
-    if (ctx.gpr[4] != 1u) return;
-    ctx.gpr[2] = 0xFFFFu;
-    if (ctx.gpr[5] != 0xFFFFu) return;
-    static constexpr std::uint8_t order[17] = {19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3};
-    static constexpr std::uint32_t from[17] = {0x08CDF804u, 0x08CDF7FCu, 0x08CDF7F8u, 0x08CDF7F4u, 0x08CDF7F0u,
-                                               0x08CDF7DCu, 0x08CDF7D4u, 0x08CDF7D0u, 0x08CDF7CCu, 0x08CDF7C8u,
-                                               0x08CDF7C4u, 0x08CDF800u, 0x08CDF7ECu, 0x08CDF7E8u, 0x08CDF7E4u,
-                                               0x08CDF7E0u, 0x08CDF7D8u};
-    const u32 destination = 0x08CFF7D8u;
-    ctx.gpr[24] = destination;
-    ctx.gpr[25] = 0x08D00000u;
-    ctx.gpr[2] = 0x08CE0000u;
-    ctx.gpr[3] = 0x08CE0000u;
-    for (unsigned i = 0; i < 17; ++i) ctx.gpr[order[i]] = word(rt, from[i]);
-    for (unsigned i = 0; i < 17; ++i) put(rt, destination + 4u * i, ctx.gpr[order[i]]);
-}
 // 0x08AC14E8 (a0 = a record with a count at +0x3C and a flag bit 0 at +0x3E, a1 = an object): with the flag set, the pointer at
 // +0x38 goes to 0x08AC22EC and the result is 1 (0 when the pointer is null). Otherwise the record's items (0x2C bytes each,
 // from +0x38) are tried in order: the object's vtable +8 and the item tests 0x08AC242C / 0x08B7B8C4 (and vtable +0xC with
@@ -325,7 +303,6 @@ void func_08BF9DBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT252(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_252::name, gt::ReturnKind::kind)
 // HOT252(0x08969770u, func_08969770, Word);  // no comparable synthetic case yet
 HOT252(0x089FF7F4u, func_089FF7F4, Word);
-HOT252(0x08AA8E00u, func_08AA8E00, Word);
 HOT252(0x08AC14E8u, func_08AC14E8, Word);
 // HOT252(0x08AC3A98u, func_08AC3A98, Word);  // no comparable synthetic case yet
 // HOT252(0x08AEE490u, func_08AEE490, Word);  // no comparable synthetic case yet

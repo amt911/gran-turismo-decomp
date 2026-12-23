@@ -661,48 +661,6 @@ void func_08B7DCA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B7DCE4u, {a0, a1, reentrant + 0x5Cu, 1u});
 }
 
-// func_08A62D08(this, value): a 12-byte node (func_08A5BC20(0xC, 4)) = { +0 = 0x08CD3660, +4 = value, +8 = this[0x3C][0x1C] } is appended to the pointer array at this + 0x24 {begin +0, end +4, capacity
-// +8}: a full array grows through func_08C22ED8(array, end, &node), otherwise the node pointer is stored at the end (when it is not null) and the end moves on by 4; then func_08A615D4(this, 3).
-// v0 = the number of entries before the append.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a full array (the `beq a3, v1` to 08A62D98: func_08C22ED8 grows it) and a null end pointer (`beql a3, zero`); every compared call stores at a non-null end below the capacity.
-void func_08A62D08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t owner = word(rt, self + 0x3Cu);
-    ctx.gpr[2] = owner;
-    ctx.gpr[5] = 4u;
-    ctx.gpr[4] = 0xCu;
-    const std::uint32_t shared = word(rt, owner + 0x1Cu);
-    const std::uint32_t node = call_keep(rt, ctx, 0x08A5BC20u, {0xCu, 4u});
-    put(rt, node + 4u, value);
-    const std::uint32_t array = self + 0x24u;
-    put(rt, node, 0x08CD3660u);
-    put(rt, node + 8u, shared);
-    std::uint32_t end = word(rt, array + 4u);
-    const std::uint32_t begin = word(rt, self + 0x24u), capacity = word(rt, array + 8u);
-    const std::uint32_t count = static_cast<std::uint32_t>(signed_of(end - begin) >> 2);
-    put(rt, frame.at(0u), node);
-    ctx.gpr[4] = array;
-    ctx.gpr[5] = end;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = end;
-    ctx.gpr[8] = array;
-    ctx.gpr[9] = node;
-    if (end == capacity) {
-        (void)call_keep(rt, ctx, 0x08C22ED8u, {array, end, frame.at(0u)});
-    } else {
-        if (end != 0u) {
-            put(rt, end, node);
-            end = word(rt, array + 4u);
-        }
-        put(rt, array + 4u, end + 4u);
-    }
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 3u;
-    (void)call_keep(rt, ctx, 0x08A615D4u, {self, 3u});
-    ctx.gpr[2] = count;
-}
-
 // func_08ADDE30(this): sets up a pool at 0x08D40674: memset(pool, 0, 0x2BC); func_08AD8960(this, 0x08C9100C, &count, 0x20) answers the number of blocks; pool[0x2C] = pool[0x30] = 0x1000 and 32 slots
 // (+0x34, +0x38 = 0x1000, +0x134 = 0, +0x138 = count - 1, 8 bytes apart); pool[0x28] = count; a buffer func_08AD84B4(count << 8, 1) goes to pool[0x24]; without one the answer is 0; otherwise two list heads
 // (pool + 4 and pool + 0x14) are made empty and func_08AD8C18(pool + 0x14, buffer, count, 0x100) fills the free list, pool[0] = 1 and the answer is 1.
@@ -815,5 +773,4 @@ HOT85(0x08B7DCA4u, func_08B7DCA4, Word);
 // HOT85(0x08AD5460u, func_08AD5460, Word);
 // Not registered: its one call per route is not comparable (import stub 0x08C7B168, sceUtility).
 // HOT85(0x08B32228u, func_08B32228, Word);
-HOT85(0x08A62D08u, func_08A62D08, Word);
 HOT85(0x08ADDE30u, func_08ADDE30, Word);

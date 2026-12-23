@@ -386,43 +386,6 @@ void func_08B65DE0(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx,
 
 // --- 0x08AD31E0 -------------------------------------------------------------------------------------------------------------
 // --- 0x08A74B34 -------------------------------------------------------------------------------------------------------------
-// 0x08A74B34 (a0 = an object, a1 = a formatter state): builds the string at sp + 4 with 0x08AAB5DC(sp + 4, a1) and
-// 0x08AABA8C(sp + 4, 0x08CB0C94). The word at a1 + 0x14 is resolved (a zero one is reported through
-// 0x08A5BB7C(0x08CB0CA4) first) to its word + 0x14, which 0x08A7BDB0 turns into text; the pieces are appended with
-// 0x08AABA8C, 0x08A5D454(a1) and 0x08AABA8C, and 0x08B88F44(a0, 0x08AAB540(sp + 4)) finishes. The word at sp + 4, unless
-// it is the empty-string marker 0x08D74FD0, is released with 0x08B60804(word - 4, -1) and, when that answers <= 0,
-// 0x08B8542C(word - 0xC, sp). Answers a0.
-void func_08A74B34(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    ctx.gpr[20] = self;
-    ctx.gpr[18] = state;
-    const u32 buffer = frame.at(4u);
-    ctx.gpr[19] = buffer;
-    call(rt, ctx, 0x08AAB5DCu, {buffer, state});
-    const u32 text = call(rt, ctx, 0x08AABA8Cu, {buffer, 0x08CB0C94u});
-    const u32 held = word(rt, state + 0x14u);
-    if (held == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0CA4u});
-    u32 object = word(rt, held + 0x14u);
-    if (object != 0u && word(rt, object + 4u) == 0u) object = 0u;
-    const u32 first = call(rt, ctx, 0x08A7BDB0u, {object});
-    const u32 second = call(rt, ctx, 0x08AABA8Cu, {text, first});
-    const u32 third = call(rt, ctx, 0x08AABA8Cu, {second, 0x08CB0CACu});
-    const u32 fourth = call(rt, ctx, 0x08A5D454u, {state});
-    const u32 fifth = call(rt, ctx, 0x08AABA8Cu, {third, fourth});
-    call(rt, ctx, 0x08AABA8Cu, {fifth, 0x08CB0CB0u});
-    const u32 seventh = call(rt, ctx, 0x08AAB540u, {buffer});
-    call(rt, ctx, 0x08B88F44u, {self, seventh});
-    const u32 head = word(rt, frame.at(4u));
-    if (head - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(0u)});
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- 0x089396F8 -------------------------------------------------------------------------------------------------------------
 // 0x089396F8 (a0 = a reader, a1 = a packed bit source, a2 = the byte destination): the top two bits of the byte at a1
 // pick the path. Kind 1 ends in a jump to 0x08B79A88(destination, a1 + 1, word(reader's + 4's + 0x18)); kinds 0 and 2
@@ -444,4 +407,3 @@ NEWM(0x08C7240Cu, func_08C7240C, Word);
 NEWM(0x08B2EEB8u, func_08B2EEB8, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);
-NEWM(0x08A74B34u, func_08A74B34, Word);

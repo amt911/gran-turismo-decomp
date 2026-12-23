@@ -143,27 +143,6 @@ void copy_field_at_14(Runtime &rt, AllegrexContext &ctx, Field kind) {
 
 // 0x08A72E00: copy the halfword at +0x14 of a1 to a0; v0 = a0.
 
-// 0x08A877D0: if a0 != a1, jal 0x08A781D4(a0, a1); then the float at +0x14 of a1 is copied (lwc1/swc1) to a0 and
-// f0 holds it. The frame saves s0 at +0, s1 at +4 and ra at +8 on every path (guest memory, read back on exit); v0 = a0.
-void func_08A877D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 dst = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    rt.memory().store32(frame.at(0x0u), saved.s0);
-    rt.memory().store32(frame.at(0x4u), saved.s1);
-    rt.memory().store32(frame.at(0x8u), ctx.gpr[31]);
-    ctx.gpr[16] = dst;
-    ctx.gpr[17] = src;
-    if (dst != src) {
-        call(rt, ctx, 0x08A781D4u, {dst, src});
-        ctx.fpr[0] = std::bit_cast<float>(word(rt, src + 0x14u));
-        // swc1 stores f0 back from the float register, as the original does (not the integer that was loaded).
-        rt.memory().store32(dst + 0x14u, std::bit_cast<u32>(ctx.fpr[0]));
-    }
-    ctx.gpr[2] = dst;
-}
-
 // 0x08985EE8: jal 0x089ECAE0(this); then *this = 0x08CCE1A8, this+0x30 = 0x08D74FDC, this+0x34 = 0; v0 = 0x08CCE1A8.
 
 // 0x08B8FF64: jal 0x08B8FE44(*this, this+4 word, sp); then the object *this, when non-null, goes to 0x08B35254. v0 = the object.
@@ -182,7 +161,6 @@ void func_08A877D0(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: the function address, its body, and what the return value is (v0 is the result on every path).
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3450_p16::name, gt::ReturnKind::kind)
-NEWM(0x08A877D0u, func_08A877D0, Word);
 
 } // namespace new_batch_main_3450_p16
 } // namespace gt::game

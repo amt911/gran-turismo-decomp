@@ -68,15 +68,6 @@ void func_08954AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = float_at(rt, 0x08CF33CCu);
 }
 
-// Virtual slot 0x110 of the object `*a0` points to, with a2 = 1 (a tail jump: a0 and a1 pass through).
-void func_08AA19C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[3] = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x110u);
-    ctx.gpr[25] = ctx.gpr[2];
-    ctx.gpr[6] = 1u;
-    tail_call(ctx, ctx.gpr[25], {});
-}
-
 // Clears the word +0xEC and the byte +0xF0, then tail-jumps to func_08895AC4(self + 0xB4); v0 = self.
 void func_0889605C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -515,32 +506,6 @@ void func_088382DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     call_set(rt, ctx, 0x08837DB0u, {value, frame.at(4u), 0u});
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
-// A string of n bytes read from the stream: n = func_08A71C1C(stream) (nothing when 0), the string *a1 sized by
-// func_08B86674(a1, n, 0) and made unique (func_08B88FF8) unless its count (word before the body) is negative, then a
-// tail jump to the stream's virtual slot 0x110(stream, body, n).
-void func_08AA1F40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    const std::uint32_t stream = ctx.gpr[4];
-    const std::uint32_t text = ctx.gpr[5];
-    const std::uint32_t n = call_set(rt, ctx, 0x08A71C1Cu, {stream}).v0;
-    ctx.gpr[4] = text;
-    ctx.gpr[5] = n;
-    ctx.gpr[6] = 0u;
-    if (n == 0u) return;
-    call_set(rt, ctx, 0x08B86674u, {text, n, 0u});
-    std::uint32_t body = word(rt, text);
-    ctx.gpr[3] = word(rt, stream);
-    const std::uint32_t method = word(rt, ctx.gpr[3] + 0x110u);
-    ctx.gpr[2] = word(rt, body - 4u);
-    ctx.gpr[4] = text;
-    if (static_cast<std::int32_t>(ctx.gpr[2]) >= 0) {
-        call_set(rt, ctx, 0x08B88FF8u, {text});
-        body = word(rt, text);
-    }
-    ctx.gpr[25] = method;
-    tail_call(ctx, method, {stream, body, n});
 }
 
 // The object at +0x14 of a1 (func_08A5BB7C reports 0x08CAF798 when null) runs its virtual slot 0x148(self, it, a1,
@@ -1003,7 +968,6 @@ void func_08853AEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ha
 HOT135(0x088A57F4u, func_088A57F4, Word);
 HOT135(0x08B2A3B0u, func_08B2A3B0, Word);
 HOT135(0x08954AE0u, func_08954AE0, Float);
-HOT135(0x08AA19C8u, func_08AA19C8, Void);
 HOT135(0x0889605Cu, func_0889605C, Word);
 HOT135(0x088A65E8u, func_088A65E8, Word);
 HOT135(0x088963C4u, func_088963C4, Word);
@@ -1036,7 +1000,6 @@ HOT135(0x08C325E0u, func_08C325E0, Word);
 HOT135(0x08C32350u, func_08C32350, Word);
 HOT135(0x08A44614u, func_08A44614, Word);
 HOT135(0x088382DCu, func_088382DC, Word);
-HOT135(0x08AA1F40u, func_08AA1F40, Word);
 HOT135(0x08A56F80u, func_08A56F80, Word);
 HOT135(0x08C2626Cu, func_08C2626C, Word);
 HOT135(0x08C4FE98u, func_08C4FE98, Void);

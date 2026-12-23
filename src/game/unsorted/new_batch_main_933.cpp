@@ -104,50 +104,6 @@ private:
 // 0x08A5BB7C(0x08CB0080)) answers through slot 0x50, 0x08A5DEE8(&word, table) builds a stack word,
 // 0x08A76ABC(out, &word) copies it and 0x08A5B9EC(&word) releases it. v0 = out.
 
-// 0x08A78F54 (a0 = this, a1 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0E38))
-// answers through slot 0x40, 0x08A83160(&word, answer, table) builds a stack word, and unless this is the stack
-// itself 0x08A5BAD8(this, word) copies it; 0x08A5B9EC(&word) releases it.
-void func_08A78F54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 helper = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = helper;
-    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
-    const u32 table = word(rt, helper);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x40u);
-    const u32 answer = call_keep(rt, ctx, word(rt, table + 0x40u), {helper});
-    call_set(rt, ctx, 0x08A83160u, {frame.at(0u), other, answer, ctx.gpr[3]});  // a3 = v1 as the callee left it
-    if (self != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
-// 0x08A8B108 (a0 = out, a1 = a decided value, a2 = a holder): the helper at *holder (reported when null through
-// 0x08A5BB7C(0x08CB1BE8)) answers through slot 0x58 (called through a1), 0x08A8B098(&word, answer, table) builds a
-// stack word, 0x08A76ABC(out, &word) copies it and 0x08A5B9EC(&word) releases it. v0 = out.
-void func_08A8B108(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = out;
-    const u32 helper = word(rt, ctx.gpr[6]);
-    ctx.gpr[16] = helper;
-    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB1BE8u});
-    const u32 table = word(rt, helper);
-    const u32 function = word(rt, table + 0x58u);
-    ctx.gpr[2] = table;
-    ctx.gpr[5] = function;  // `jalr a1`
-    const u32 answer = call_keep(rt, ctx, function, {helper});
-    call_set(rt, ctx, 0x08A8B098u, {frame.at(0u), other, answer, ctx.gpr[3]});  // a3 = v1 as the callee left it
-    call_set(rt, ctx, 0x08A76ABCu, {out, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = out;
-}
-
 // 0x08A9BED4 (a0 = this, a1 / a2 = two values): under the lock at this + 0x4C, the object at *(this + 0x38)
 // (reported when null through 0x08A5BB7C(0x08CB2570)) runs 0x08A7CBA8(object, a1, a2); v0 = the unlock's answer.
 
@@ -226,5 +182,3 @@ void func_08A8B108(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW933(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_933::name, gt::ReturnKind::kind)
-NEW933(0x08A78F54u, func_08A78F54, Word);
-NEW933(0x08A8B108u, func_08A8B108, Word);

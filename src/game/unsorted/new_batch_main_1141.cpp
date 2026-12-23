@@ -58,21 +58,6 @@ void func_08A85ABC(Runtime &rt, AllegrexContext &ctx) {
     alloc_build_store(rt, ctx, 0x18u, 0x08A854CCu, ctx.gpr[5], 0x08A76AB4u);
 }
 
-// 0x08B70F28 turns the float in f12 into the two words of a promoted double (v0 low, v1 high). The formatter is
-// variadic: its va_list is built from a3 (the alignment slot before the 8-byte value) and t0-t3, so the value's words
-// are passed as t0/t1 and the caller's t2/t3 follow.
-void func_08AAB9D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 pad = ctx.gpr[7];
-    const u32 t2 = ctx.gpr[10], t3 = ctx.gpr[11];
-    GuestFrame frame(ctx, 0x30u);
-    const GuestResult value = call_keep(rt, ctx, 0x08B70F28u, {self});
-    call(rt, ctx, 0x08B3767Cu, {frame.at(0u), 0x20u, 0x08CB31A8u, pad, value.v0, value.v1, t2, t3});
-    const u32 measured = call(rt, ctx, 0x08B35F60u, {frame.at(0u)});
-    call(rt, ctx, 0x08BEED1Cu, {self, frame.at(0u), measured});
-    ctx.gpr[2] = self;
-}
-
 // `addu a1, a2` before the first call: 0x08AF8904 gets the third argument as its a1 (it reads +0x28 of it), not the
 // caller's a1. The second call gets the inner object, the caller's a1/a2 and a3 = 0.
 void func_08AF9F58(Runtime &rt, AllegrexContext &ctx) {
@@ -91,5 +76,4 @@ void func_08AF9F58(Runtime &rt, AllegrexContext &ctx) {
 NEW1141(0x08A732ECu, func_08A732EC, Word);
 NEW1141(0x08A8516Cu, func_08A8516C, Word);
 NEW1141(0x08A85ABCu, func_08A85ABC, Word);
-NEW1141(0x08AAB9D8u, func_08AAB9D8, Word);
 NEW1141(0x08AF9F58u, func_08AF9F58, Word);

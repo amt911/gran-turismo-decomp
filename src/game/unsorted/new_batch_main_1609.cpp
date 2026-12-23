@@ -245,20 +245,6 @@ void func_08AA5DB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x0888B85C (a0, a1, a2): a 0x1C-byte record at sp gets 0x1C, a1 at +8 and a2 at +0xC; func_088936A4(a0[0x18], &record) runs
 // and its result is the return value. The delay slot loads a0[0x18] before the jump; v0 = 0x1C is the last value set before it.
 
-// 0x08A98250 (a0 = object): func_08A5D5A0(object) runs; then the object's first word becomes the vtable 0x08CD4730, and v0 is
-// that vtable too (the `lui v0` / `addiu` pair is the last write to v0).
-void func_08A98250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        (void)call_set(rt, ctx, 0x08A5D5A0u, {self, ctx.gpr[5]});
-    }
-    put(rt, self, 0x08CD4730u);
-    ctx.gpr[2] = 0x08CD4730u;
-}
-
 // 0x08AD96D8 (f12 = a value): func_08AD95A0(f12) runs, then func_08AD95EC(0, f12) with the same value (kept in f20, which
 // comes back); v0 = the second call's result.
 void func_08AD96D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -297,6 +283,5 @@ NEW_MAIN_1609(0x08A8DBF8u, func_08A8DBF8, Word);
 NEW_MAIN_1609(0x08A8DC28u, func_08A8DC28, Word);
 NEW_MAIN_1609(0x08A8DC58u, func_08A8DC58, Word);
 NEW_MAIN_1609(0x08A8DC88u, func_08A8DC88, Word);
-NEW_MAIN_1609(0x08A98250u, func_08A98250, Word);
 NEW_MAIN_1609(0x08AA5DB4u, func_08AA5DB4, Word);
 NEW_MAIN_1609(0x08AD96D8u, func_08AD96D8, Word);

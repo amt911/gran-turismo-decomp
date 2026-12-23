@@ -986,36 +986,6 @@ void func_08C7388C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// Scales a matrix given as arrays of column pointers: dst[c][r * t1] = src[c][r * t0] * f12.
-void func_08AB8B10(Runtime &rt, AllegrexContext &ctx) {
-    u32 sources = ctx.gpr[4];
-    u32 targets = ctx.gpr[5];
-    const s32 columns = static_cast<s32>(ctx.gpr[6]);
-    const s32 rows = static_cast<s32>(ctx.gpr[7]);
-    const u32 source_step = ctx.gpr[8] << 2;
-    const u32 target_step = ctx.gpr[9] << 2;
-    const float scale = ctx.fpr[12];
-    if (columns <= 0) return;
-    s32 column = 0;
-    do {
-        u32 source = word(rt, sources);
-        u32 target = word(rt, targets);
-        if (rows > 0) {
-            s32 row = 0;
-            do {
-                const float value = float_at(rt, source);
-                ++row;
-                source += source_step;
-                put_float(rt, target, psp_mul(value, scale));
-                target += target_step;
-            } while (rows != row);
-        }
-        ++column;
-        sources += 4u;
-        targets += 4u;
-    } while (columns != column);
-}
-
 // True when the s16 entry `index` (< 0x20) matches what virtual +0x90 reports.
 void func_08B4080C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1615,7 +1585,6 @@ SHAPE39(0x08B7296Cu, func_08B7296C, Word);
 SHAPE39(0x08B83080u, func_08B83080, Word);
 SHAPE39(0x08C55504u, func_08C55504, Void);
 SHAPE39(0x08C7388Cu, func_08C7388C, Word);
-SHAPE39(0x08AB8B10u, func_08AB8B10, Void);
 SHAPE39(0x08B4080Cu, func_08B4080C, Word);
 SHAPE39(0x08B4EB1Cu, func_08B4EB1C, Void);
 SHAPE39(0x08B82A1Cu, func_08B82A1C, Word);

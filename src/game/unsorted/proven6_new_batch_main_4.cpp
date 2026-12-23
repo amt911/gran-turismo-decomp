@@ -175,21 +175,6 @@ void clear_circular_list(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A35848 (a0 = object): a destructor — vtable 0x08CCE588, the base at 0x08A35114, three member releases, then a
 // tail call with the object.
 
-// 0x08A66DB8 (a0 = object): a constructor — byte 0x24 at +4 (its low byte kept in the word), vtable 0x08CD2E30, the
-// member at +8 constructed, +0x14 cleared.
-void func_08A66DB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS0 saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    rt.memory().store8(self + 4u, 0x24u);
-    const u32 flags = word(rt, self + 4u) & 0xFFu;  // ins $v1, $zero, 8, 24
-    put(rt, self, 0x08CD2E30u);
-    put(rt, self + 4u, flags);
-    call(rt, ctx, 0x08A75D04u, {self + 8u});
-    put(rt, self + 0x14u, 0u);
-}
-
 // 0x08ABA360: for every node of the global list 0x08CFFA24 (next at +8), calls the virtual at +0x10 of the vtable of
 // the object at node[0], with that object in a0.
 
@@ -244,4 +229,3 @@ void func_08A66DB8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN4(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_4_p6::name, gt::ReturnKind::kind)
-MAIN4(0x08A66DB8u, func_08A66DB8, Word);

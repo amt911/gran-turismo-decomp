@@ -332,76 +332,6 @@ void func_08B5C018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // to the shared empty holder 0x08CF6ED8, then the class's checked cast(out, source) fills it in as a tail call. The instances
 // differ only in the copy and the cast (src/game/adhoc/as_class.cpp carries the same pairs in its table).
 
-// 0x08A68F54: copy 0x08A7026C, cast 0x08A68EA8.
-void func_08A68F54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A7026Cu, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08A68EA8u, {out, source});
-}
-
-// 0x08A89AA0: copy 0x08A76AB4, cast 0x08A899F4.
-void func_08A89AA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08A899F4u, {out, source});
-}
-
-// 0x08A8AE70: copy 0x08A76AB4, cast 0x08A8ADC0.
-void func_08A8AE70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08A8ADC0u, {out, source});
-}
-
-// 0x08AB2D80: copy 0x08A70EC8, cast 0x08AB2CD4.
-void func_08AB2D80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A70EC8u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08AB2CD4u, {out, source});
-}
-
-// 0x08AB3FC0: copy 0x08A76AB4, cast 0x08AB3EB4.
-void func_08AB3FC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08AB3EB4u, {out, source});
-}
-
 // 0x088A6028 (a0 = a pointer to a holder): 1 when the current record (index * 384, as 0x088A6364 reads it) holds two -1
 // words at +8 and +0xC, else 0.
 void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -410,21 +340,6 @@ void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 vacant = 0u;
     if (word(rt, record + 8u) == 0xFFFFFFFFu && word(rt, record + 0xCu) == 0xFFFFFFFFu) vacant = 1u;
     ctx.gpr[2] = vacant;
-}
-
-// 0x08A8A690 (a0 = this): stores the vtable word 0x08CD3438, releases the holders at this + 0x1C and + 0x18 and
-// 0x08A5D354(this) finishes.
-void func_08A8A690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD3438u);
-        call_set(rt, ctx, 0x08A5B9ECu, {self + 0x1Cu});
-        call_set(rt, ctx, 0x08A5B9ECu, {self + 0x18u});
-    }
-    tail_call(ctx, 0x08A5D354u, {self});
 }
 
 } // namespace
@@ -450,9 +365,3 @@ NEW12(0x08B41F70u, func_08B41F70, Word);
 NEW12(0x08B56384u, func_08B56384, Word);
 NEW12(0x08B5C018u, func_08B5C018, Word);
 NEW12(0x088A6028u, func_088A6028, Word);
-NEW12(0x08A68F54u, func_08A68F54, Void);
-NEW12(0x08A89AA0u, func_08A89AA0, Void);
-NEW12(0x08A8A690u, func_08A8A690, Word);
-NEW12(0x08A8AE70u, func_08A8AE70, Void);
-NEW12(0x08AB2D80u, func_08AB2D80, Void);
-NEW12(0x08AB3FC0u, func_08AB3FC0, Void);

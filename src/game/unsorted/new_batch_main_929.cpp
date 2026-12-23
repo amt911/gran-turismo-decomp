@@ -123,21 +123,6 @@ void copy_elements(Runtime &rt, AllegrexContext &ctx, u32 stride, u32 release) {
 // 0x08A6538C (a0 = this, a2 passed on): the byte 7 at +4 and the table word 0x08CD29A8 at +0, the members at +8 (0x08A6972C)
 // and +0xC (0x08A75D04 with a2) set up, and 0x08A5D438(self + 0x18) as the tail call.
 
-// 0x08A78D20 (a0 = a destination slot, a1 = a slot holding the object): the object at word(a1) - assert 0x08CB0E38 when
-// null - goes to 0x08A77444(&local, object); the destination receives the local's word unless it is the local itself, and the
-// local is released.
-void func_08A78D20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    const u32 destination = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    ctx.gpr[17] = destination;
-    const u32 object = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
-    call(rt, ctx, 0x08A77444u, {frame.at(0u), object});
-    if (destination != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, frame.at(0u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08ACCE9C (a0 = object, a2 = a value): the member at this + 0x2C8 is offered 0x08C7AF90 with a0 only (a1 as it came);
 // when that answers 0, 0x08C7AFB0 gets (member, the value, scratch at sp). v0 = 1 only when both answered 0.
 
@@ -195,4 +180,3 @@ void func_08A78D20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW929(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_929::name, gt::ReturnKind::kind)
-NEW929(0x08A78D20u, func_08A78D20, Word);

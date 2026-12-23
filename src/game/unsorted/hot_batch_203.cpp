@@ -763,39 +763,6 @@ void func_08A92850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // is non-zero: 0x08B86674 on the object (a1 = answer, a2 = 0), 0x08B88FF8 on it first when the table word at -4 is not negative,
 // then 0x08AA61D8 with the object's table word, a2 = answer. Answers the object.
 void func_08AA6908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[18] = G[5]; call_here(rt, ctx, 0x08AA65E4u); G[17] = G[2]; G[5] = G[2]; G[2] = 0x08D74FD0u; G[3] = 0x08D74FDCu; G[4] = G[16]; G[6] = 0u; put(rt, G[16], G[3]); if (G[17] != 0u) { call_here(rt, ctx, 0x08B86674u); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] - 4u); G[4] = G[16]; if (static_cast<std::int32_t>(G[2]) >= 0) { call_here(rt, ctx, 0x08B88FF8u); G[3] = word(rt, G[16]); } G[4] = G[18]; G[5] = G[3]; G[6] = G[17]; call_here(rt, ctx, 0x08AA61D8u); } G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Stores the vtable 0x08CD5358 into the object, then tears down its parts: 0x08C2FBF8 on the list at +0x38 (a2 = frame slot),
-// 0x08A5BC54 on its begin pointer when set (byte span, element size 4), 0x08C32A04 at +0x20, 0x08C3295C at +8, 0x08A5B9EC at +4,
-// and 0x08B64654 on the object.
-void func_08AA961C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
-    const u32 list = self + 0x38u;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = list;
-    put(rt, self, 0x08CD5358u);
-    ctx.gpr[5] = word(rt, list + 4u);
-    ctx.gpr[4] = word(rt, list);
-    ctx.gpr[6] = frame.at(0u);
-    call_here(rt, ctx, 0x08C2FBF8u);
-    const u32 begin = word(rt, list);
-    const u32 span = static_cast<u32>(static_cast<s32>(word(rt, list + 8u) - begin) >> 2) << 2;
-    ctx.gpr[4] = begin;
-    ctx.gpr[5] = span;
-    ctx.gpr[6] = 4u;
-    if (begin != 0u) call_here(rt, ctx, 0x08A5BC54u);
-    const u32 part = self + 0x20u;
-    ctx.gpr[4] = part;
-    ctx.gpr[5] = word(rt, part + 8u);
-    call_here(rt, ctx, 0x08C32A04u);
-    ctx.gpr[4] = self + 8u;
-    ctx.gpr[5] = word(rt, self + 0x10u);
-    call_here(rt, ctx, 0x08C3295Cu);
-    ctx.gpr[4] = self + 4u;
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[4] = self;
-    call_here(rt, ctx, 0x08B64654u);
-}
 // Walks the list rooted at the word 0x08D7718C (node: object at +4, next at +0): each object's method at vtable +0x38 is called
 // with a0 = object, a1 = a0, a2 = a1, a3 = a2, t0 = a3 (the entry values). The first call that answers non-zero ends the walk with
 // answer 1. When none does, the byte at a0 is cleared and the answer is 0.
@@ -1042,7 +1009,6 @@ HOT203(0x08A2F3FCu, func_08A2F3FC, Word);
 // HOT203(0x08A927B8u, func_08A927B8, Word);  // no comparable synthetic case yet
 // HOT203(0x08A92850u, func_08A92850, Word);  // no comparable synthetic case yet
 // HOT203(0x08AA6908u, func_08AA6908, Word);  // no comparable synthetic case yet
-HOT203(0x08AA961Cu, func_08AA961C, Word);
 // HOT203(0x08ABBE60u, func_08ABBE60, Word);  // no comparable synthetic case yet
 HOT203(0x08AE3B24u, func_08AE3B24, Word);
 HOT203(0x08AEDB60u, func_08AEDB60, Word);

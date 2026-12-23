@@ -296,53 +296,6 @@ void func_08A2C594(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = object;
 }
-void func_08A9D0D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 name = ctx.gpr[6];
-    const u32 value = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(rt, ctx, frame, {{30u, 0x50u}, {22u, 0x48u}, {23u, 0x4Cu}, {19u, 0x3Cu}, {31u, 0x54u}, {21u, 0x44u}, {20u, 0x40u}, {18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
-    put(rt, frame.at(0x20u), value);
-    call_set(rt, ctx, 0x08A90470u, {frame.at(0x14u), 0x08CF6ED8u});
-    const u32 length = word(rt, word(rt, name) - 0xCu);
-    u32 kept = 0u;
-    if (static_cast<s32>(length) >= 4) {
-        if (length < length - 4u) call_set(rt, ctx, 0x08B5AEDCu, {0x08CB2680u, 0x08CF6ED8u, length - 4u, 0x4u});
-        call_set(rt, ctx, 0x08B8D96Cu, {frame.at(0x10u), name, length - 4u, 0x4u});
-        call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), 0x08CB2698u, frame.at(0x2u)});
-        const u32 first = word(rt, frame.at(0x10u));
-        const u32 second = word(rt, frame.at(0x4u));
-        const u32 first_length = word(rt, first - 0xCu);
-        const u32 second_length = word(rt, second - 0xCu);
-        put(rt, frame.at(0x18u), first_length);
-        put(rt, frame.at(0x1Cu), second_length);
-        // 0x08B36170 compares the shorter of the two counts, handed to it as an address on the frame
-        const u32 slot = second_length < first_length ? frame.at(0x1Cu) : frame.at(0x18u);
-        const u32 common = call_set(rt, ctx, 0x08B36170u,
-                                    {first, second, word(rt, slot), first_length, slot, ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-        kept = first_length - second_length;
-        if (common != 0u) kept = common;
-        if (second - 0xCu != 0x08D74FD0u) {
-            if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {second - 0x4u, 0xFFFFFFFFu})) <= 0)
-                call_set(rt, ctx, 0x08B8542Cu, {second - 0xCu, frame.at(0x1u)});
-        }
-        if (first - 0xCu != 0x08D74FD0u) {
-            if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {first - 0x4u, 0xFFFFFFFFu})) <= 0)
-                call_set(rt, ctx, 0x08B8542Cu, {first - 0xCu, frame.at(0u)});
-        }
-        if (kept == 0u) {
-            call_set(rt, ctx, 0x08A9C7B8u, {frame.at(0xCu), text, name});
-            call_set(rt, ctx, 0x08A5BAD8u, {frame.at(0x14u), word(rt, frame.at(0xCu))});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-        }
-    }
-    call_set(rt, ctx, 0x08A76AA0u, {frame.at(0x8u)});
-    call_set(rt, ctx, 0x08A9C1C0u, {object, text, frame.at(0x14u), word(rt, frame.at(0x20u)), frame.at(0x8u), 0u, 0u});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-    ctx.gpr[2] = object;
-}
 // 0x089CA288 (a0 = the object, a1 = the target, a2/a3 = two arguments of a text; v0 = 1 when the second part ran): the text is
 // built on the frame (0x089C8818(sp + 0xC, a2, a3)), copied (0x08A69654(sp + 4, sp + 0xC)) and put in a string on a 0x38-byte
 // block (0x08A5BC20(0x38, 4), then 0x08A7E914(block, sp + 4)); a handle for it is made at sp + 0x10 (0x08A76AB4(sp + 0x10,
@@ -386,6 +339,5 @@ HOT315(0x08AA0690u, func_08AA0690, Word);
 HOT315(0x08C77B74u, func_08C77B74, Word);
 // HOT315(0x089AE3C4u, func_089AE3C4, Word);  // no comparable synthetic case yet
 HOT315(0x08A2C594u, func_08A2C594, Word);
-HOT315(0x08A9D0D4u, func_08A9D0D4, Word);
 // HOT315(0x089CA288u, func_089CA288, Word);  // no comparable synthetic case yet
 // HOT315(0x089C9F24u, func_089C9F24, Word);  // no comparable synthetic case yet

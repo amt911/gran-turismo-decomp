@@ -161,24 +161,6 @@ void func_0886A804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08875138u, {self + 8u});
 }
 
-// func_08A96B50(this, out): c = (int8) this[0x14]; this[0x14] = c + 1; func_08A85B1C(holder, c) fills the frame holder; unless `out` is the holder func_08A5BAD8(out, holder[0]) copies it; func_08A5B9EC(holder) destroys it. v0 is that call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): `out` is never the holder at sp: the copy func_08A5BAD8 always runs (the `beq s0, sp` at 0x08A96B7C would skip it).
-void func_08A96B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[16] = out;
-    const std::uint32_t c = static_cast<std::uint32_t>(static_cast<std::int32_t>(byte_at(rt, self + 0x14u)));
-    ctx.gpr[6] = c;
-    rt.memory().store8(self + 0x14u, static_cast<std::uint8_t>(c + 1u));
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A85B1Cu, {frame.at(0u), c});
-    ctx.gpr[4] = out;
-    if (out != frame.at(0u)) (void)call_keep(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // func_08B712B0(a, b, c, d): the four words are stored at the frame (sp + 0 .. 0xC); func_08B72314(sp, sp + 0x10), func_08B72314(sp + 8, sp + 0x28); the word sp[0x2C] is flipped (^ 1) and func_08B70F70(sp + 0x10, sp + 0x28, sp + 0x40);
 // the answer goes through func_08B72030. v0 is that call's.
 // Branches: none (a straight line).
@@ -475,7 +457,6 @@ HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (its one call per menu route destroys the whole member tree: its cases swallow the compared calls of ~56 already decompiled descendants and of the destructors of this batch, so it is left recompiled to keep them compared): HOT86(0x0880BEF8u, func_0880BEF8, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x088A5E5Cu, func_088A5E5C, Word);
 HOT86(0x0886A804u, func_0886A804, Word);
-HOT86(0x08A96B50u, func_08A96B50, Word);
 HOT86(0x08B712B0u, func_08B712B0, DoubleWord);
 // Not registered (its only caller case, func_08B043D8, is unregistered; compared 0 and no memory change): HOT86N(0x08C49930u, func_08C49930, Word);
 // Not registered (every compared case has count 0): HOT86(0x08BE78E8u, func_08BE78E8, Word);

@@ -310,27 +310,6 @@ void func_088F2D38(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A4CD1C (a0 = object): 0x08B2EEB8(0x08CF68F0) sets a resource up, 0x08B62344(0x2C) answers a block that 0x08A50A7C
 // initializes and the object keeps at +0x78, then 0x08A50400 runs it and 0x08B6461C(0x1000) answers a second block kept at +0x98.
 
-// 0x08AA6178 (a0 = object, a1 = a slot): 0x08AA5E90(self, word(word(slot) - 0xC)) runs first; then the word at
-// word(slot) - 0xC is the third argument of the tail call 0x08AA5D2C(self, word(slot), it). A zero third argument answers 0.
-void func_08AA6178(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 slot = ctx.gpr[5];
-    u32 object;
-    u32 offset;
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = self;
-        ctx.gpr[16] = slot;
-        call(rt, ctx, 0x08AA5E90u, {self, word(rt, word(rt, slot) - 0xCu)});
-        object = word(rt, slot);
-        offset = word(rt, object - 0xCu);
-        ctx.gpr[2] = offset;
-        if (offset == 0u) return;
-    }
-    tail_call(ctx, 0x08AA5D2Cu, {self, object, offset});
-}
-
 // 0x08AC7428 (a0 = object, a1 = an argument): the lock is taken (0x08B344E0(self)), 0x08C7AB58(word(self + 0x2C), a1) decides:
 // a negative answer marks the object (byte +0x28 = 1) and answers 0, anything else answers 1; the lock is released.
 
@@ -551,28 +530,6 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
 // goes to 0x08A77444(&local, object); the destination receives the local's word unless it is the local itself, and the local is
 // released.
 
-// 0x08AA5D2C (a0 = holder, a1 and a2 passed on): the object at word(holder) - assert 0x08CB2EB8 when null - answers its virtual
-// +0x10C, which is the tail call with (object, a1, a2); v0 = the virtual's address, as the `jr $t9` leaves it.
-void func_08AA5D2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    u32 object;
-    u32 function;
-    {
-        SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[18] = third;
-        ctx.gpr[17] = argument;
-        object = word(rt, self);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB2EB8u});
-        function = word(rt, word(rt, object) + 0x10Cu);
-    }
-    ctx.gpr[2] = function;
-    tail_call(ctx, function, {object, argument, third});
-}
-
 // 0x08AC4398: the block at 0x08CFFCB0 is created once: when it is unset, 0x08B62344(8) answers a block, 0x08AC42FC(block) runs
 // and the block is kept, then 0x08AC3308(block) is the tail call. A block already there answers the caller's v0 untouched.
 void func_08AC4398(Runtime &rt, AllegrexContext &ctx) {
@@ -610,7 +567,6 @@ NEW13(0x0883F8E8u, func_0883F8E8, Word);
 NEW13(0x088824F8u, func_088824F8, Word);
 NEW13(0x088BBD58u, func_088BBD58, Float);
 NEW13(0x088F2D38u, func_088F2D38, Word);
-NEW13(0x08AA6178u, func_08AA6178, Word);
 NEW13(0x08C4B568u, func_08C4B568, Word);
 NEW13(0x08C4B800u, func_08C4B800, Word);
 NEW13(0x08C4B860u, func_08C4B860, Word);
@@ -618,5 +574,4 @@ NEW13(0x08C769D8u, func_08C769D8, Word);
 NEW13(0x0889722Cu, func_0889722C, Word);
 NEW13(0x088F9C80u, func_088F9C80, Word);
 NEW13(0x088FD9F0u, func_088FD9F0, Word);
-NEW13(0x08AA5D2Cu, func_08AA5D2C, Word);
 NEW13(0x08AC4398u, func_08AC4398, Word);

@@ -182,21 +182,6 @@ void func_089327A0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = value;
 }
 
-// 0x08A934C4 (a0 = object): *[a0+4]'s member +0x30, reported by 0x08A5BB7C when null; v0 = that member's word +0x30.
-void func_08A934C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 member;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        const u32 owner = word(rt, self + 4u);
-        member = word(rt, owner + 0x30u);
-        ctx.gpr[16] = member;
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB204Cu});
-    }
-    ctx.gpr[2] = word(rt, member + 0x30u);
-}
-
 // 0x08B0B4CC (a0 = holder): with word[+0] zero, 0x08B0B448(word[+4], a1, a2, a3) gives v0; otherwise 0.
 void func_08B0B4CC(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -225,36 +210,6 @@ void func_08935F88(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // 0x08ABBAE0 (a0 = holder): the virtual +0x18 of the object *holder, called with that object; 0 for a null holder or object.
-
-// 0x08ABC9D0 (a0 = holder, a1, a2, a3): inner = *holder; a0 = inner, a1 = holder, a2 = a1, a3 = a2, t0 = a3 & 0xFF;
-// then the virtual +0x30 of inner's vtable. A null holder or inner answers 0.
-void func_08ABC9D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    ctx.gpr[3] = second;
-    ctx.gpr[9] = third;
-    ctx.gpr[8] = flag;
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 inner = word(rt, object);
-    ctx.gpr[5] = object;
-    ctx.gpr[6] = second;
-    ctx.gpr[4] = inner;
-    ctx.gpr[7] = third;
-    if (inner == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 table = word(rt, inner);
-    const u32 function = word(rt, table + 0x30u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {inner, object, second, third, flag});
-}
 
 // 0x08ACE9DC (a0 = base, a1 = index, a2 = value): record a0 + a1*236; when its byte +0x41D is clear, set it, store a2
 // at +0x3E0 and tail-call 0x08ACE96C(a0, record + 0x334). An already-set record answers v0 = a1.
@@ -351,10 +306,8 @@ NEW1564(0x0892FABCu, func_0892FABC, Word);
 NEW1564(0x08AF5630u, func_08AF5630, Word);
 NEW1564(0x08B49874u, func_08B49874, Float);
 NEW1564(0x089327A0u, func_089327A0, Word);
-NEW1564(0x08A934C4u, func_08A934C4, Word);
 NEW1564(0x08B0B4CCu, func_08B0B4CC, Word);
 NEW1564(0x08935F88u, func_08935F88, Word);
-NEW1564(0x08ABC9D0u, func_08ABC9D0, Word);
 NEW1564(0x08ACE9DCu, func_08ACE9DC, Word);
 NEW1564(0x08AD1700u, func_08AD1700, Word);
 NEW1564(0x08AD1CE0u, func_08AD1CE0, Word);

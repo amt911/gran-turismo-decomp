@@ -166,38 +166,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---- 0x08AA9028: obj = this->+4 (checked, 0x08CB30B0 when null); tail 0x08C3139C(obj, a1). ----
 
 // ---- 0x08AA9070: obj = this->+4 (checked); tail 0x08C31394(obj) with the original $f12. ----
-void func_08AA9070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float f = ctx.fpr[12];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_ra = ctx.gpr[31];
-    const float saved_f20 = ctx.fpr[20];
-    u32 object = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put_float(rt, frame.at(0x10u), saved_f20);  // swc1 $f20, 0x10($sp)
-        ctx.fpr[20] = f;                            // mov.s $f20, $f12
-        put(rt, frame.at(4u), saved_ra);            // sw $ra, 4($sp)
-        put(rt, frame.at(0u), saved_s0);            // sw $s0, 0($sp)
-        object = word(rt, self + 4u);               // lw $s0, 4($a0)
-        ctx.gpr[16] = object;
-        if (object == 0u) {
-            // The registers the callee leaves reach the tail callee (and the exit), so keep them all.
-            const GuestResult checked = call_guest(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u}, {f});
-            ctx.gpr[2] = checked.v0;
-            ctx.gpr[3] = checked.v1;
-            ctx.gpr[5] = checked.a1;
-            ctx.fpr[0] = checked.f0;
-        }
-        ctx.fpr[12] = f;                            // mov.s $f12, $f20 (f20 still holds f here)
-        ctx.gpr[4] = object;                        // addu $a0, $s0, $zero
-        ctx.gpr[31] = word(rt, frame.at(4u));       // lw $ra, 4($sp)
-        ctx.gpr[16] = word(rt, frame.at(0u));       // lw $s0, 0($sp)
-        ctx.fpr[20] = float_at(rt, frame.at(0x10u)); // lwc1 $f20, 0x10($sp)
-    }
-    tail_call(ctx, 0x08C31394u, {object});
-}
-
 // ---- 0x08AA90B8: obj = this->+4 (checked); tail 0x08C3138C(obj, a1). ----
 
 // ---- 0x08AA9360: obj = this->+4 (checked); tail 0x08C3132C(obj, a1 & 0xFFFF). ----
@@ -238,4 +206,3 @@ void func_08AA9070(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN3(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3_p16::name, gt::ReturnKind::kind)
-NEWMAIN3(0x08AA9070u, func_08AA9070, Word);
