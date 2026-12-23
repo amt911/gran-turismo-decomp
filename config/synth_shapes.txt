@@ -4864,10 +4864,10 @@
 0x0887C5AC reg:a0=struct:16 field:+0x4=obj:b obj:b=struct:16 field:+0x0=obj:c obj:c=struct:16 field:+0x0=word:0x08CC1C58
 # 0x0888B6C8: generic layout, not read from the asm: every member an object whose members point back at it.
 0x0888B6C8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
-# 0x0888B980: generic layout, not read from the asm: every member an object whose members point back at it.
-0x0888B980 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
-# 0x0889DDA4: generic layout, not read from the asm: null members, except +0x34.
-0x0889DDA4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x34=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0888B980 reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q field:+0x18=obj:r rest=word:0 obj:q=struct:1024 rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0889DDA4 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x4=obj:v field:+0x34=obj:r rest=word:0 obj:q=struct:1024 field:+0x0=obj:s rest=word:0 obj:r=struct:1024 rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x088EBB90: generic layout, not read from the asm: every member an object whose members point back at it.
 0x088EBB90 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
 # 0x088ECBB0: generic layout, not read from the asm: every member an object whose members point back at it.
@@ -4876,8 +4876,8 @@
 0x088F0868 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0xCC=obj:s rest=word:0 obj:p=struct:256 rest=word:0 obj:s=struct:256 rest=word:0
 # 0x089175C0: generic layout, not read from the asm: every member an object whose members point back at it.
 0x089175C0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
-# 0x08917EC4: generic layout, not read from the asm: every member an object whose members point back at it.
-0x08917EC4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08917EC4 reg:a0=obj:o obj:o=struct:1024 field:+0x8=obj:q rest=word:0 obj:q=struct:1024 rest=word:0
 # 0x0892A7F0: generic layout, not read from the asm: every member an object whose members point back at it.
 0x0892A7F0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:256 field:+0x0=word:0x08CC1C58 rest=obj:n
 # 0x089768CC: generic layout, not read from the asm: small integers and a real table at +0.
@@ -4998,8 +4998,8 @@
 0x08B89A4C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
 # 0x08B89AEC: generic layout, not read from the asm: zeros and a real table at +0.
 0x08B89AEC reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:256 rest=word:0
-# 0x08B96F90: generic layout, not read from the asm: small integers and a real table at +0.
-0x08B96F90 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08B96F90 reg:a1=obj:o obj:o=struct:1024 field:+0x104=word:0x08D74FDC field:+0x108=word:0x08D74FDC field:+0x10C=word:0x08D74FDC rest=word:0
 # 0x08B9EFE8: generic layout, not read from the asm: small integers and a real table at +0.
 0x08B9EFE8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:256 rest=word:0
 # 0x08BA8E60: generic layout, not read from the asm: every member an object whose members point back at it.
@@ -5140,10 +5140,10 @@
 0x0886C638 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s+0x20 field:+0xC=obj:s+0x20 field:+0x14=obj:s+0x20 field:+0x1C=obj:s+0x20 field:+0x24=obj:s+0x20 field:+0x2C=obj:s+0x20 field:+0x34=obj:s+0x20 field:+0x3C=obj:s+0x20 field:+0x44=obj:s+0x20 field:+0x4C=obj:s+0x20 field:+0x54=obj:s+0x20 field:+0x5C=obj:s+0x20 field:+0x64=obj:s+0x20 field:+0x6C=obj:s+0x20 field:+0x74=obj:s+0x20 field:+0x7C=obj:s+0x20 field:+0x84=obj:s+0x20 field:+0x8C=obj:s+0x20 field:+0x94=obj:s+0x20 field:+0x9C=obj:s+0x20 field:+0xA4=obj:s+0x20 field:+0xAC=obj:s+0x20 field:+0xB4=obj:s+0x20 field:+0xBC=obj:s+0x20 field:+0xC4=obj:s+0x20 field:+0xCC=obj:s+0x20 field:+0xD4=obj:s+0x20 field:+0xDC=obj:s+0x20 field:+0xE4=obj:s+0x20 field:+0xEC=obj:s+0x20 field:+0xF4=obj:s+0x20 field:+0xFC=obj:s+0x20 field:+0x104=obj:s+0x20 field:+0x10C=obj:s+0x20 field:+0x114=obj:s+0x20 field:+0x11C=obj:s+0x20 field:+0x124=obj:s+0x20 field:+0x12C=obj:s+0x20 field:+0x134=obj:s+0x20 field:+0x13C=obj:s+0x20 field:+0x144=obj:s+0x20 field:+0x14C=obj:s+0x20 field:+0x154=obj:s+0x20 field:+0x15C=obj:s+0x20 field:+0x164=obj:s+0x20 field:+0x16C=obj:s+0x20 field:+0x174=obj:s+0x20 field:+0x17C=obj:s+0x20 field:+0x184=obj:s+0x20 field:+0x18C=obj:s+0x20 field:+0x194=obj:s+0x20 field:+0x19C=obj:s+0x20 field:+0x1A4=obj:s+0x20 field:+0x1AC=obj:s+0x20 field:+0x1B4=obj:s+0x20 field:+0x1BC=obj:s+0x20 field:+0x1C4=obj:s+0x20 field:+0x1CC=obj:s+0x20 field:+0x1D4=obj:s+0x20 field:+0x1DC=obj:s+0x20 field:+0x1E4=obj:s+0x20 field:+0x1EC=obj:s+0x20 field:+0x1F4=obj:s+0x20 field:+0x1FC=obj:s+0x20 rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x0886DF08: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0886DF08 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08876B7C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x08876B7C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x0887B1EC: generic layout, not read from the asm: null and all-zero-object members in turns.
-0x0887B1EC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08876B7C reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x4=obj:r rest=word:0 obj:r=struct:1024 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0887B1EC reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:r field:+0x4=obj:s field:+0x2C=obj:p field:+0x30=obj:p field:+0x34=obj:p field:+0x38=obj:p field:+0x3C=obj:p field:+0x40=obj:p field:+0x4C=obj:p field:+0x54=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x0887E360: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0887E360 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x0887FBE0: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5156,12 +5156,12 @@
 0x08899F00 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08899F70: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08899F70 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x0889DDE0: generic layout, not read from the asm: null and all-zero-object members in turns.
-0x0889DDE0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0889DDE0 reg:a0=obj:o obj:o=struct:1024 field:+0x34=obj:q rest=int:0..3 obj:q=struct:1024 field:+0xD8=obj:p field:+0xE0=obj:r field:+0xE8=obj:s field:+0xF0=obj:p field:+0xF8=obj:p field:+0x100=obj:p field:+0x108=obj:p field:+0x110=obj:p rest=int:0..3 obj:r=struct:1024 field:+0x0=obj:v rest=int:0..3 obj:s=struct:1024 field:+0x0=obj:v rest=int:0..3 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x088A2544: generic layout, not read from the asm: every member an object with a real table.
 0x088A2544 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:512 rest=word:0
-# 0x088B1C8C: generic layout, not read from the asm: every member an object whose members point back at it.
-0x088B1C8C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x088B1C8C reg:a0=obj:o reg:a1=obj:p obj:o=struct:1024 field:+0x4=obj:q rest=int:0..3 obj:q=struct:1024 field:+0x310=obj:p field:+0x318=obj:p rest=int:0..3 obj:p=struct:1024 rest=word:0
 # 0x088D8F8C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x088D8F8C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x088E469C: generic layout, not read from the asm: no table of its own, every member an object whose members point back at it.
@@ -5172,10 +5172,10 @@
 0x088E4A58 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
 # 0x088EB530: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
 0x088EB530 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x088EBCFC: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x088EBCFC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x088EBEB8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x088EBEB8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x088EBCFC reg:a2=obj:o obj:o=struct:1024 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x088EBEB8 reg:a0=obj:o obj:o=struct:1024 rest=word:0
 # 0x088EEEB8: generic layout, not read from the asm: null and all-zero-object members in turns.
 0x088EEEB8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x088EF0A8: generic layout, not read from the asm: null and all-zero-object members in turns.
@@ -5188,8 +5188,8 @@
 0x089061D0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x0891C674: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0891C674 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x0891E93C: generic layout, not read from the asm: every member an object whose members point back at it.
-0x0891E93C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0891E93C reg:a0=obj:p reg:a1=obj:o reg:a2=obj:q obj:o=struct:1024 field:+0x1E0=obj:r rest=word:0 obj:q=struct:1024 rest=word:0 obj:r=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
 # 0x0892A794: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0892A794 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x0895EE04: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5354,8 +5354,8 @@
 0x08AC2C8C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08AC2FB8: generic layout, not read from the asm: no table of its own, every member an object whose members point back at it.
 0x08AC2FB8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
-# 0x08AC3324: generic layout, not read from the asm: no table of its own, every member an object whose members point back at it.
-0x08AC3324 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08AC3324 reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 rest=word:0
 # 0x08AC4794: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08AC4794 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08ACC8F0: generic layout, not read from the asm: null and all-zero-object members in turns.
@@ -5386,8 +5386,8 @@
 0x08B1A088 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08B1B0F4: generic layout, not read from the asm: an object of zeros.
 0x08B1B0F4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=word:0 obj:p=struct:512 rest=word:0
-# 0x08B1F7B4: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
-0x08B1F7B4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08B1F7B4 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x4=obj:q+0x0 rest=word:0 obj:q=struct:1024 rest=word:0
 # 0x08B415E4: generic layout, not read from the asm: small integers and a real table at +0.
 0x08B415E4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:512 rest=word:0
 # 0x08B41954: generic layout, not read from the asm: zeros and a table of its own, every slot returns 0.
@@ -5426,16 +5426,16 @@
 0x08BA4828 reg:a0=obj:o+0x70 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08BA4A50: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08BA4A50 reg:a0=obj:o+0x70 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08BAABC8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x08BAABC8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08BAABC8 reg:a0=obj:p reg:a1=obj:p+0xAC reg:a2=obj:p obj:p=struct:1024 rest=word:0
 # 0x08BADE6C: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
 0x08BADE6C reg:a0=obj:o+0x4 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08BADE74: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
 0x08BADE74 reg:a0=obj:o+0x4 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08BAE078: generic layout, not read from the asm: every member an object whose members point back at it.
 0x08BAE078 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
-# 0x08BAE394: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x08BAE394 reg:a0=obj:o+0x4 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08BAE394 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p obj:o=struct:1024 field:+0x100=obj:q field:+0x104=obj:p rest=word:0 obj:q=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
 # 0x08BAED0C: generic layout, not read from the asm: every member an object with a real table.
 0x08BAED0C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08BB0F28: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5462,18 +5462,18 @@
 0x08BDDFDC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08BDEC3C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08BDEC3C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08BE4084: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
-0x08BE4084 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08BE4084 reg:a0=obj:o obj:o=struct:1024 field:+0x8=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
 # 0x08BE5F04: generic layout, not read from the asm: every member an object whose members point back at it.
 0x08BE5F04 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
 # 0x08BE7394: generic layout, not read from the asm: null and all-zero-object members in turns.
 0x08BE7394 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08BE7730: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08BE7730 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08BE79E4: generic layout, not read from the asm: every member an object whose members point back at it.
-0x08BE79E4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
-# 0x08BE7CD8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x08BE7CD8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08BE79E4 reg:a0=obj:p reg:a1=obj:p+0x60 reg:a2=obj:p obj:p=struct:1024 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08BE7CD8 reg:a0=obj:p reg:a1=obj:p+0x60 reg:a2=obj:p obj:p=struct:1024 rest=word:0
 # 0x08BE9F70: generic layout, not read from the asm: null and all-zero-object members in turns.
 0x08BE9F70 reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08BEA1E8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5584,8 +5584,8 @@
 0x08C0FDFC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08C103C8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08C103C8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08C111CC: generic layout, not read from the asm: null and all-zero-object members in turns.
-0x08C111CC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s+0x20 field:+0xC=obj:s+0x20 field:+0x14=obj:s+0x20 field:+0x1C=obj:s+0x20 field:+0x24=obj:s+0x20 field:+0x2C=obj:s+0x20 field:+0x34=obj:s+0x20 field:+0x3C=obj:s+0x20 field:+0x44=obj:s+0x20 field:+0x4C=obj:s+0x20 field:+0x54=obj:s+0x20 field:+0x5C=obj:s+0x20 field:+0x64=obj:s+0x20 field:+0x6C=obj:s+0x20 field:+0x74=obj:s+0x20 field:+0x7C=obj:s+0x20 field:+0x84=obj:s+0x20 field:+0x8C=obj:s+0x20 field:+0x94=obj:s+0x20 field:+0x9C=obj:s+0x20 field:+0xA4=obj:s+0x20 field:+0xAC=obj:s+0x20 field:+0xB4=obj:s+0x20 field:+0xBC=obj:s+0x20 field:+0xC4=obj:s+0x20 field:+0xCC=obj:s+0x20 field:+0xD4=obj:s+0x20 field:+0xDC=obj:s+0x20 field:+0xE4=obj:s+0x20 field:+0xEC=obj:s+0x20 field:+0xF4=obj:s+0x20 field:+0xFC=obj:s+0x20 field:+0x104=obj:s+0x20 field:+0x10C=obj:s+0x20 field:+0x114=obj:s+0x20 field:+0x11C=obj:s+0x20 field:+0x124=obj:s+0x20 field:+0x12C=obj:s+0x20 field:+0x134=obj:s+0x20 field:+0x13C=obj:s+0x20 field:+0x144=obj:s+0x20 field:+0x14C=obj:s+0x20 field:+0x154=obj:s+0x20 field:+0x15C=obj:s+0x20 field:+0x164=obj:s+0x20 field:+0x16C=obj:s+0x20 field:+0x174=obj:s+0x20 field:+0x17C=obj:s+0x20 field:+0x184=obj:s+0x20 field:+0x18C=obj:s+0x20 field:+0x194=obj:s+0x20 field:+0x19C=obj:s+0x20 field:+0x1A4=obj:s+0x20 field:+0x1AC=obj:s+0x20 field:+0x1B4=obj:s+0x20 field:+0x1BC=obj:s+0x20 field:+0x1C4=obj:s+0x20 field:+0x1CC=obj:s+0x20 field:+0x1D4=obj:s+0x20 field:+0x1DC=obj:s+0x20 field:+0x1E4=obj:s+0x20 field:+0x1EC=obj:s+0x20 field:+0x1F4=obj:s+0x20 field:+0x1FC=obj:s+0x20 rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08C111CC reg:a0=obj:o reg:a1=obj:p obj:o=struct:1024 field:+0x4=obj:q+0x60 rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x08C1296C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08C1296C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08C144DC: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5594,12 +5594,12 @@
 0x08C1475C reg:a0=obj:o+0x38 reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08C15C70: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08C15C70 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08C1C4B8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x08C1C4B8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08C1C4B8 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:o+0x4 obj:o=struct:1024 field:+0xC=obj:q+0x0 rest=word:0 obj:q=struct:1024 rest=word:0
 # 0x08C1F298: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08C1F298 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08C1F830: generic layout, not read from the asm: small integers and a real table at +0.
-0x08C1F830 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=int:0..3 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08C1F830 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x8=obj:r rest=word:0 obj:q=struct:1024 rest=word:0 obj:r=struct:1024 rest=word:0
 # 0x08C1FC90: generic layout, not read from the asm: null and all-zero-object members in turns.
 0x08C1FC90 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s+0x20 field:+0xC=obj:s+0x20 field:+0x14=obj:s+0x20 field:+0x1C=obj:s+0x20 field:+0x24=obj:s+0x20 field:+0x2C=obj:s+0x20 field:+0x34=obj:s+0x20 field:+0x3C=obj:s+0x20 field:+0x44=obj:s+0x20 field:+0x4C=obj:s+0x20 field:+0x54=obj:s+0x20 field:+0x5C=obj:s+0x20 field:+0x64=obj:s+0x20 field:+0x6C=obj:s+0x20 field:+0x74=obj:s+0x20 field:+0x7C=obj:s+0x20 field:+0x84=obj:s+0x20 field:+0x8C=obj:s+0x20 field:+0x94=obj:s+0x20 field:+0x9C=obj:s+0x20 field:+0xA4=obj:s+0x20 field:+0xAC=obj:s+0x20 field:+0xB4=obj:s+0x20 field:+0xBC=obj:s+0x20 field:+0xC4=obj:s+0x20 field:+0xCC=obj:s+0x20 field:+0xD4=obj:s+0x20 field:+0xDC=obj:s+0x20 field:+0xE4=obj:s+0x20 field:+0xEC=obj:s+0x20 field:+0xF4=obj:s+0x20 field:+0xFC=obj:s+0x20 field:+0x104=obj:s+0x20 field:+0x10C=obj:s+0x20 field:+0x114=obj:s+0x20 field:+0x11C=obj:s+0x20 field:+0x124=obj:s+0x20 field:+0x12C=obj:s+0x20 field:+0x134=obj:s+0x20 field:+0x13C=obj:s+0x20 field:+0x144=obj:s+0x20 field:+0x14C=obj:s+0x20 field:+0x154=obj:s+0x20 field:+0x15C=obj:s+0x20 field:+0x164=obj:s+0x20 field:+0x16C=obj:s+0x20 field:+0x174=obj:s+0x20 field:+0x17C=obj:s+0x20 field:+0x184=obj:s+0x20 field:+0x18C=obj:s+0x20 field:+0x194=obj:s+0x20 field:+0x19C=obj:s+0x20 field:+0x1A4=obj:s+0x20 field:+0x1AC=obj:s+0x20 field:+0x1B4=obj:s+0x20 field:+0x1BC=obj:s+0x20 field:+0x1C4=obj:s+0x20 field:+0x1CC=obj:s+0x20 field:+0x1D4=obj:s+0x20 field:+0x1DC=obj:s+0x20 field:+0x1E4=obj:s+0x20 field:+0x1EC=obj:s+0x20 field:+0x1F4=obj:s+0x20 field:+0x1FC=obj:s+0x20 rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08C2700C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5614,8 +5614,8 @@
 0x08C280A0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08C2A294: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08C2A294 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08C2BD64: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x08C2BD64 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08C2BD64 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:o+0x4 obj:o=struct:1024 field:+0xC=obj:q+0x0 rest=word:0 obj:q=struct:1024 rest=word:0
 # 0x08C2C09C: generic layout, not read from the asm: null and all-zero-object members in turns.
 0x08C2C09C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08C3062C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5662,8 +5662,8 @@
 0x08C3AAC4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08C3AF98: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08C3AF98 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08C3BBB8: generic layout, not read from the asm: null and all-zero-object members in turns.
-0x08C3BBB8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08C3BBB8 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:r obj:o=struct:1024 field:+0x8=obj:p rest=word:0 obj:q=struct:1024 rest=word:0 obj:r=struct:1024 rest=word:0 obj:p=struct:1024 rest=word:0
 # 0x08C3BF2C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08C3BF2C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08C3C7F0: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5692,12 +5692,12 @@
 0x08C5A3D0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08C6EE0C: generic layout, not read from the asm: every member an object whose members point back at it.
 0x08C6EE0C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
-# 0x08C700E8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x08C700E8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08C700E8 reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:r+0xC rest=word:0 obj:r=struct:1024 rest=word:0
 # 0x08C72FC4: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08C72FC4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x0880D1E0: generic layout, not read from the asm: every member an object with a real table.
-0x0880D1E0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0880D1E0 reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q obj:q=struct:1024 field:+0x150=obj:r obj:r=struct:1024 field:+0x10=obj:p obj:p=struct:1024 rest=word:0
 # 0x0881FDEC: generic layout, not read from the asm: no table of its own, every member an object whose members point back at it.
 0x0881FDEC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
 # 0x08820C98: generic layout, not read from the asm: no table of its own, every member an object whose members point back at it.
@@ -5736,24 +5736,24 @@
 0x0886DE00 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x0886EBD0: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0886EBD0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08876BAC: generic layout, not read from the asm: every member an object whose members point back at it.
-0x08876BAC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
-# 0x08878FF8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x08878FF8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08876BAC reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08878FF8 reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x4=obj:r rest=word:0 obj:r=struct:1024 rest=word:0
 # 0x0887E7C0: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0887E7C0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x0888B29C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0888B29C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x0888B3E0: generic layout, not read from the asm: null and all-zero-object members in turns.
-0x0888B3E0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s+0x20 field:+0xC=obj:s+0x20 field:+0x14=obj:s+0x20 field:+0x1C=obj:s+0x20 field:+0x24=obj:s+0x20 field:+0x2C=obj:s+0x20 field:+0x34=obj:s+0x20 field:+0x3C=obj:s+0x20 field:+0x44=obj:s+0x20 field:+0x4C=obj:s+0x20 field:+0x54=obj:s+0x20 field:+0x5C=obj:s+0x20 field:+0x64=obj:s+0x20 field:+0x6C=obj:s+0x20 field:+0x74=obj:s+0x20 field:+0x7C=obj:s+0x20 field:+0x84=obj:s+0x20 field:+0x8C=obj:s+0x20 field:+0x94=obj:s+0x20 field:+0x9C=obj:s+0x20 field:+0xA4=obj:s+0x20 field:+0xAC=obj:s+0x20 field:+0xB4=obj:s+0x20 field:+0xBC=obj:s+0x20 field:+0xC4=obj:s+0x20 field:+0xCC=obj:s+0x20 field:+0xD4=obj:s+0x20 field:+0xDC=obj:s+0x20 field:+0xE4=obj:s+0x20 field:+0xEC=obj:s+0x20 field:+0xF4=obj:s+0x20 field:+0xFC=obj:s+0x20 field:+0x104=obj:s+0x20 field:+0x10C=obj:s+0x20 field:+0x114=obj:s+0x20 field:+0x11C=obj:s+0x20 field:+0x124=obj:s+0x20 field:+0x12C=obj:s+0x20 field:+0x134=obj:s+0x20 field:+0x13C=obj:s+0x20 field:+0x144=obj:s+0x20 field:+0x14C=obj:s+0x20 field:+0x154=obj:s+0x20 field:+0x15C=obj:s+0x20 field:+0x164=obj:s+0x20 field:+0x16C=obj:s+0x20 field:+0x174=obj:s+0x20 field:+0x17C=obj:s+0x20 field:+0x184=obj:s+0x20 field:+0x18C=obj:s+0x20 field:+0x194=obj:s+0x20 field:+0x19C=obj:s+0x20 field:+0x1A4=obj:s+0x20 field:+0x1AC=obj:s+0x20 field:+0x1B4=obj:s+0x20 field:+0x1BC=obj:s+0x20 field:+0x1C4=obj:s+0x20 field:+0x1CC=obj:s+0x20 field:+0x1D4=obj:s+0x20 field:+0x1DC=obj:s+0x20 field:+0x1E4=obj:s+0x20 field:+0x1EC=obj:s+0x20 field:+0x1F4=obj:s+0x20 field:+0x1FC=obj:s+0x20 rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0888B3E0 reg:a0=obj:v obj:v=struct:1024 rest=word:0x08894B60
 # 0x0888B488: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0888B488 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x0888B828: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0888B828 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x0888B85C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0888B85C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x0888D82C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x0888D82C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0888D82C reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q field:+0x18=obj:r rest=word:0 obj:q=struct:1024 field:+0xC0=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x08893E30: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08893E30 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08896658: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5788,34 +5788,34 @@
 0x088E9054 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08906160: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
 0x08906160 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08906A44: generic layout, not read from the asm: every member an object whose members point back at it.
-0x08906A44 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08906A44 reg:a0=obj:o reg:a1=obj:q reg:a3=obj:r obj:o=struct:1024 field:+0x4=obj:s rest=word:0 obj:q=struct:1024 field:+0x4=obj:p field:+0xC=obj:p rest=word:0 obj:r=struct:1024 field:+0x0=obj:p rest=word:0 obj:s=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x08909CB4: generic layout, not read from the asm: null and all-zero-object members in turns.
 0x08909CB4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x0890B62C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0890B62C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x089262EC: generic layout, not read from the asm: every member an object with a real table.
 0x089262EC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:512 rest=word:0
-# 0x0892A1F4: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x0892A1F4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0892A1F4 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x0=obj:p field:+0x4=obj:p rest=int:0..3 obj:q=struct:1024 field:+0x4=obj:p rest=int:0..3 obj:p=struct:1024 rest=word:0
 # 0x0892F0A8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0892F0A8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08941510: generic layout, not read from the asm: no table of its own, every member an object whose members point back at it.
-0x08941510 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
-# 0x089626C8: generic layout, not read from the asm: every member an object with a real table.
-0x089626C8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08941510 reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:q field:+0x8=obj:p field:+0xC=obj:p field:+0x10=obj:p field:+0x14=obj:p rest=word:0 obj:q=struct:1024 field:+0x4=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x089626C8 reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:q field:+0x8=obj:r rest=word:0 obj:q=struct:1024 field:+0x54=obj:p rest=word:0 obj:r=struct:1024 field:+0xC=obj:p rest=word:0 obj:p=struct:1024 rest=word:0
 # 0x08977EE8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08977EE8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08992E7C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08992E7C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x0899A540: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x0899A540 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x0899A540 reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:v field:+0x38=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:p rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
 # 0x0899C2CC: generic layout, not read from the asm: zeros and a table of its own, every slot returns 0.
 0x0899C2CC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x0880B638 obj:p=struct:512 rest=word:0
 # 0x0899C6E0: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x0899C6E0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x089BF2A0: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
-0x089BF2A0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x089BF2A0 reg:a0=obj:o obj:o=struct:1024 field:+0x264=obj:q obj:q=struct:1024 field:+0x0=obj:v obj:v=struct:1024 rest=word:0x08894B60
 # 0x089C593C: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x089C593C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x089E5E90: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -5832,8 +5832,8 @@
 0x08A2A724 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:p=struct:512 rest=word:0
 # 0x08A352F4: generic layout, not read from the asm: every member an object with a real table.
 0x08A352F4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CC1C58 rest=word:0 obj:p=struct:512 rest=word:0
-# 0x08A430A8: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
-0x08A430A8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08A430A8 reg:a0=obj:o reg:a1=obj:q reg:a2=obj:r obj:o=struct:1024 field:+0x34=self:+0x30 field:+0x38=obj:p obj:q=struct:1024 field:+0x0=obj:s+0xC obj:r=struct:1024 field:+0x0=obj:p obj:s=struct:1024 obj:p=struct:1024 rest=word:0
 # 0x08A449B8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08A449B8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08A47388: generic layout, not read from the asm: no table of its own, every member an object whose members point back at it.
@@ -5870,8 +5870,8 @@
 0x08AC0448 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08AC2460: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08AC2460 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08AC4850: generic layout, not read from the asm: null and all-zero-object members in turns.
-0x08AC4850 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08AC4850 reg:a0=obj:o obj:o=struct:1024 rest=word:0
 # 0x08AC7140: generic layout, not read from the asm: an object of zeros.
 0x08AC7140 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=word:0 obj:p=struct:512 rest=word:0
 # 0x08AC7E5C: generic layout, not read from the asm: null and all-zero-object members in turns.
@@ -5882,8 +5882,8 @@
 0x08B0E234 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08B19814: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08B19814 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08B1A3F4: generic layout, not read from the asm: null and all-zero-object members in turns.
-0x08B1A3F4 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CC1C58 field:+0x4=obj:s field:+0xC=obj:s field:+0x14=obj:s field:+0x1C=obj:s field:+0x24=obj:s field:+0x2C=obj:s field:+0x34=obj:s field:+0x3C=obj:s field:+0x44=obj:s field:+0x4C=obj:s field:+0x54=obj:s field:+0x5C=obj:s field:+0x64=obj:s field:+0x6C=obj:s field:+0x74=obj:s field:+0x7C=obj:s field:+0x84=obj:s field:+0x8C=obj:s field:+0x94=obj:s field:+0x9C=obj:s field:+0xA4=obj:s field:+0xAC=obj:s field:+0xB4=obj:s field:+0xBC=obj:s field:+0xC4=obj:s field:+0xCC=obj:s field:+0xD4=obj:s field:+0xDC=obj:s field:+0xE4=obj:s field:+0xEC=obj:s field:+0xF4=obj:s field:+0xFC=obj:s field:+0x104=obj:s field:+0x10C=obj:s field:+0x114=obj:s field:+0x11C=obj:s field:+0x124=obj:s field:+0x12C=obj:s field:+0x134=obj:s field:+0x13C=obj:s field:+0x144=obj:s field:+0x14C=obj:s field:+0x154=obj:s field:+0x15C=obj:s field:+0x164=obj:s field:+0x16C=obj:s field:+0x174=obj:s field:+0x17C=obj:s field:+0x184=obj:s field:+0x18C=obj:s field:+0x194=obj:s field:+0x19C=obj:s field:+0x1A4=obj:s field:+0x1AC=obj:s field:+0x1B4=obj:s field:+0x1BC=obj:s field:+0x1C4=obj:s field:+0x1CC=obj:s field:+0x1D4=obj:s field:+0x1DC=obj:s field:+0x1E4=obj:s field:+0x1EC=obj:s field:+0x1F4=obj:s field:+0x1FC=obj:s rest=word:0 obj:s=struct:256 rest=word:0 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08B1A3F4 reg:a0=obj:o obj:o=struct:1024 field:+0x3C=self:+0x4C rest=word:0
 # 0x08B24278: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
 0x08B24278 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08B28BBC: generic layout, not read from the asm: every member an object whose members point back at it, tables that return 0.
@@ -5910,8 +5910,8 @@
 0x08BBA8C0 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=word:0x08CDA7B8 rest=obj:n obj:n=struct:512 field:+0x0=word:0x08CDA7B8 rest=obj:n obj:p=struct:512 rest=word:0
 # 0x08BC1E90: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
 0x08BC1E90 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08BE40AC: generic layout, not read from the asm: zeros and a table of its own, every slot returns its first argument.
-0x08BE40AC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08BE40AC reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q field:+0x8=obj:p obj:q=struct:1024 field:+0x8=obj:r obj:r=struct:1024 field:+0x8=obj:s obj:s=struct:1024 field:+0x0=obj:p field:+0xC=obj:p obj:p=struct:1024 rest=word:0
 # 0x08BEA080: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
 0x08BEA080 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08BEA0C8: generic layout, not read from the asm: every member an object whose members point back at it, own table, every slot returns its first argument.
@@ -6080,8 +6080,8 @@
 0x088E6A14 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
 # 0x08AA2AB8: generic layout, not read from the asm: no table of its own, every member an object whose members point back at it, every slot returns its first argument.
 0x08AA2AB8 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
-# 0x08C70190: generic layout, not read from the asm: every member points back at the object, own table, every slot returns its first argument.
-0x08C70190 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:512 field:+0x0=obj:v rest=self:+0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 rest=word:0
+# read from the asm by a script (what each argument leads to); replaces a generic layout.
+0x08C70190 reg:a0=obj:o obj:o=struct:1024 field:+0x4=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:r+0xC rest=word:0 obj:r=struct:1024 rest=word:0
 # 0x0881FAEC: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
 0x0881FAEC reg:a0=obj:p reg:a1=obj:o reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:q rest=word:0 obj:q=struct:1024 field:+0x0=obj:v rest=word:0 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x0880B638
 # 0x08889F58: laid out from its asm by a script (objects, tables, strings and list heads it and its callees use).
@@ -6620,3 +6620,37 @@
 # pointer t; a0 is the result out pointer (08C768C8 sw v0,0(s0)). t placed 0xC into obj:t so t-0xC = obj:t+0 =
 # length int 1..3 (a2 is the position, a3 the count; pointer-sized a2 takes the throw path, small a2 the copy).
 0x08C76930 reg:a0=struct:16 reg:a1=struct:16 field:+0x0=obj:t+0xC obj:t=struct:64 field:+0x0=int:1..3 rest=word:0
+# the owner (+0 of a1) holds the text to run at +0x80, its cursor +0x28 and end +0x2C; +0x30 points at other text, which the C passed on by mistake.
+0x08875DB0 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x0=obj:g rest=word:0 obj:g=struct:16 field:+0x4=obj:h rest=word:0 obj:h=struct:1024 rest=word:0 obj:q=struct:16 field:+0x0=obj:r rest=word:0 obj:r=struct:256 field:+0x28=self:+0x80 field:+0x2C=self:+0x83 field:+0x30=self:+0xC0 field:+0x80=bytes:abc field:+0xC0=bytes:zz rest=word:0
+# read from the asm by a script (what each argument leads to).
+0x088A2AE8 reg:a0=obj:o reg:a2=obj:p obj:o=struct:1024 field:+0x4=obj:p rest=int:0..3 obj:p=struct:1024 rest=word:0
+# read from the asm by a script (what each argument leads to).
+0x088D3E98 reg:a0=obj:p reg:a1=obj:o obj:o=struct:1024 field:+0x0=obj:q field:+0x4=obj:r obj:q=struct:1024 field:+0x4=obj:p obj:r=struct:1024 field:+0x0=obj:p obj:p=struct:1024 rest=word:0
+# read from the asm by a script (what each argument leads to).
+0x0898DA54 reg:a0=obj:o reg:a2=obj:q obj:o=struct:1024 field:+0x38=obj:v field:+0x40=self:+0x3C field:+0x130=obj:v field:+0x138=self:+0x134 obj:q=struct:1024 field:+0x0=obj:r+0xC obj:r=struct:1024 obj:v=struct:1024 rest=word:0x08894B60
+# read from the asm by a script (what each argument leads to).
+0x089940BC reg:a0=obj:o obj:o=struct:1024 field:+0x8=obj:q rest=int:0..3 obj:q=struct:1024 field:+0x8=obj:o+0x4 field:+0x10=obj:r+0xC rest=int:0..3 obj:r=struct:1024 rest=int:0..3
+# read from the asm by a script (what each argument leads to).
+0x089F877C reg:a0=obj:o obj:o=struct:1024 field:+0x8=obj:q rest=int:0..3 obj:q=struct:1024 field:+0x8=obj:o+0x4 field:+0x10=obj:r+0xC rest=int:0..3 obj:r=struct:1024 rest=int:0..3
+# 08AA19C8, which loads a0+0x0 again and jumps through +0x110: the object at a0+0x4 must have a
+# vtable at +0 with a harmless +0x110 slot. 0x08894B60 returns its argument (valid object).
+# a1 is passed on to 08AA95E8/08B855E0/08B8542C; give it a zeroed block.
+0x08AA99DC reg:a0=struct:128 field:+0x4=obj:o field:+0x44=int:0..0 rest=word:0 reg:a1=struct:64 rest=word:0 obj:o=struct:32 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# 0x08BBF3A8: beq a1,a0 returns at once; otherwise loops lw a0,4(s1); lw a1,8(s1) -> 08BBEBE4 walks s1..a1 in 0x10 steps
+# reading lw v0,0(s1) -> v0-0xC -> 08B60804 (lw 0(s0), 0xFFFFFFFC fault from v0=0). Make a0==a1 (same block) -> beq path.
+0x08BBF3A8 reg:a0=obj:o reg:a1=obj:o obj:o=struct:32 rest=word:0
+# 08B60804 derefs s0 -> +4/+8 must be valid ptrs) and 08B35254 (+0x14 lhu). Node +0 is passed as v0-4 to 08B60804
+# (fault 0xFFFFFFFC was unlisted +0). Set +0=0x08D752A4 so v0-0xC==0x08D75298 and the loop beq skips 08B60804.
+# a2=a1 makes the outer beq skip the loop.
+0x08BBF734 reg:a0=obj:o reg:a1=obj:o+0x14 reg:a2=obj:o+0x14 obj:o=struct:32 field:+0x0=word:0x08D752A4 field:+0x4=obj:p field:+0x8=obj:p rest=word:0 obj:p=struct:32 field:+0x14=int:0..2 rest=word:0
+# The callee loads 0x0(a1) and derefs +0x1C on it (fault 0x1C: a1 word was 0/random). Both span words
+# must be pointers: +4=+8=q (diff=0, count=0) then a0=a1=q; q+0 is loaded and derefed at +0x1C, so
+# q+0 points at r, a 32-byte block. a1=a0+0x10 makes the loop run once.
+0x08BDEF64 reg:a0=obj:s reg:a1=obj:s+0x10 reg:a2=obj:d obj:s=struct:32 field:+0x4=obj:q field:+0x8=obj:q obj:q=struct:32 field:+0x0=obj:r rest=word:0 obj:r=struct:32 rest=word:0 obj:d=struct:16 rest=word:0
+# 0x08C35C80: a0==a1 -> count 0 < 0x11 -> 08C35A60(a0,a1); beq a0,a1 there returns at once (fault 0x14 was
+# lw s1,0x14(s1) where s1 = word at a0+0xC was 0). Same block for a0 and a1.
+0x08C35C80 reg:a0=obj:o reg:a1=obj:o obj:o=struct:32 rest=word:0
+# read from the asm by a script (what each argument leads to).
+0x08C6EDBC reg:a1=obj:p reg:a2=obj:p reg:a3=obj:o obj:o=struct:1024 field:+0x6C=obj:q obj:q=struct:1024 field:+0x4=obj:r field:+0xC=obj:s obj:r=struct:1024 field:+0x0=obj:p obj:s=struct:1024 field:+0x0=obj:p obj:p=struct:1024 rest=word:0
+# read from the asm by a script (what each argument leads to).
+0x08C76860 reg:a0=obj:p reg:a1=obj:o obj:o=struct:1024 field:+0x0=obj:q+0xC obj:q=struct:1024 obj:p=struct:1024 rest=word:0
