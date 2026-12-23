@@ -167,85 +167,9 @@ void func_08B8D1C8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, storage);
 }
 
-void func_088F0B90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = self;
-    put(rt, self, 0x08CC3A50u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x18u, 0u);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0x20u, 0u);
-    ctx.gpr[2] = 0xFFFFFFFEu;
-    ctx.gpr[3] = self + 4u;
-    run(rt, ctx, 0x088AFAF0u, {self + 0xBCu});
-    rt.memory().store8(self + 0xC8u, 8u);
-    ctx.gpr[18] = 1u;
-    ctx.gpr[20] = self + 0xCCu;
-    put(rt, self + 0xC4u, 0u);
-    rt.memory().store8(self + 0xCBu, 0u);
-    const u32 holder = run(rt, ctx, 0x08B62344u, {0x10u}).v0;
-    put(rt, holder, 0u);
-    ctx.gpr[16] = holder;
-    put(rt, holder + 4u, 1u);
-    const u32 first = run(rt, ctx, 0x08B6461Cu, {0x54u}).v0;
-    ctx.gpr[17] = first;
-    run(rt, ctx, 0x088F1310u, {first});
-    put(rt, holder, first);
-    put(rt, holder + 0xCu, 1u);
-    put(rt, holder + 8u, 0u);
-    const u32 second = run(rt, ctx, 0x08B6461Cu, {8u}).v0;
-    ctx.gpr[17] = second;
-    run(rt, ctx, 0x088F0EF4u, {second});
-    put(rt, holder + 8u, second);
-    constexpr u32 kGuard = 0x08D75FF8u;
-    constexpr u32 kSingleton = 0x08D76000u;
-    put(rt, self + 0xCCu, holder);
-    const std::int8_t built = static_cast<std::int8_t>(rt.memory().load8(kGuard));
-    ctx.gpr[2] = static_cast<u32>(static_cast<s32>(built));
-    ctx.gpr[3] = 0x08D7C500u;
-    ctx.gpr[17] = kGuard;
-    if (built == 0 && run(rt, ctx, 0x08B6441Cu, {kGuard}).v0 != 0u) {
-        ctx.gpr[3] = 0x08D7C500u;
-        ctx.gpr[18] = kSingleton;
-        ctx.gpr[2] = 0x08CC3B00u;
-        put(rt, kSingleton, 0x08CC3B00u);
-        run(rt, ctx, 0x08B64494u, {kGuard});
-    }
-    ctx.gpr[18] = kSingleton;
-    ctx.gpr[16] = 1u;
-    put(rt, self + 0xD0u, kSingleton);
-    ctx.gpr[17] = self + 0xDCu;
-    put(rt, self + 0xD8u, 1u);
-    put(rt, self + 0xD4u, 0u);
-    const u32 byte_buffer = run(rt, ctx, 0x08B6461Cu, {1u}).v0;
-    put(rt, self + 0xD4u, byte_buffer);
-    put(rt, self + 0xDCu, 0u);
-    put(rt, self + 0xE0u, 1u);
-    const u32 buffer = run(rt, ctx, 0x08B6461Cu, {2u}).v0;
-    put(rt, self + 0xE8u, 0u);
-    rt.memory().store8(self + 0xC9u, 0u);
-    rt.memory().store8(self + 0xCAu, 0u);
-    const u32 length = word(rt, self + 0xE0u);
-    put(rt, self + 0xDCu, buffer);
-    const u32 buffer_end = buffer + (length << 1);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    put(rt, frame.at(0u), 0xFFFFFFFFu);
-    run(rt, ctx, 0x08BB8760u, {buffer, buffer_end, frame.at(0u)});
-    const u32 filled = word(rt, self + 0xDCu);
-    ctx.gpr[2] = filled;
-    put(rt, self + 0xE4u, filled);
-}
-
 }  // namespace
 }  // namespace new_batch_main_3576_p13
 }  // namespace gt::game
 
 #define NEW3576(address, name) GT_DECOMP(address, gt::game::new_batch_main_3576_p13::name, gt::ReturnKind::Word)
 NEW3576(0x08B8D1C8u, func_08B8D1C8);
-NEW3576(0x088F0B90u, func_088F0B90);

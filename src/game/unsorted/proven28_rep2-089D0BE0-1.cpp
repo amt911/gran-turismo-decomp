@@ -297,58 +297,6 @@ void release_string_0BE0(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mar
     call(rt, ctx, 0x08B8542Cu, {base, marker});
 }
 
-// 0x089D0BE0 (a0 = a destination object, a1 = passed on, a2 = a kind, a3 = a pointer to a pointer): 0x089CD62C(&local)
-// runs first. Kind 0: the local's object, 0x089CD884(&local, object) and 0x08A6D2D4(&other, &local), then the other is
-// assigned into a0 when it is not itself (0x08A5BAD8) and released; kind 1: a3's pointer's virtual +0xC(&local, pointer)
-// and 0x089CD344(a2, &local). Both then release a counted block (`word + 8 - 0xC`): unless it is the shared empty block
-// 0x08D74FD0 or 0x08B60804(block + 4, -1) answers a positive count, 0x08B8542C(block, &marker) frees it. v0 = the last
-// release call's.
-void func_089D0BE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 kind = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[18] = self;             // s2
-    ctx.gpr[19] = frame.at(0x10u);  // s3
-    ctx.gpr[16] = kind;             // s0
-    ctx.gpr[17] = holder;           // s1
-    call(rt, ctx, 0x089CD62Cu, {frame.at(0x10u)});
-    ctx.gpr[2] = 1u;  // the delay slot of the kind test, on every path
-    if (kind == 0u) {
-        const u32 local = word(rt, frame.at(0x10u));
-        ctx.gpr[17] = local;
-        ctx.gpr[16] = frame.at(8u);
-        if (local == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA69B8u});
-        ctx.gpr[17] = frame.at(0xCu);
-        call(rt, ctx, 0x089CD884u, {frame.at(8u), local});
-        call(rt, ctx, 0x08A6D2D4u, {frame.at(0xCu), frame.at(8u)});
-        const u32 text = word(rt, frame.at(0xCu));
-        ctx.gpr[5] = text;  // loaded in the delay slot, also when the assignment is skipped
-        if (self != frame.at(0xCu)) call(rt, ctx, 0x08A5BAD8u, {self, text});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-        release_string_0BE0(rt, ctx, word(rt, frame.at(8u)), frame.at(1u));
-    } else {
-        const u32 object = word(rt, frame.at(0x10u));
-        ctx.gpr[18] = object;  // s2: loaded in the delay slot, for every kind but 0
-        if (kind == 1u) {
-            if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA69B8u});
-            const u32 pointer = word(rt, holder);
-            ctx.gpr[17] = pointer;
-            if (pointer == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA697Cu});
-            const u32 table = word(rt, pointer);
-            ctx.gpr[16] = frame.at(4u);
-            ctx.gpr[3] = table;
-            const u32 function = word(rt, table + 0xCu);
-            ctx.gpr[5] = pointer;
-            call_indirect(rt, ctx, function, {frame.at(4u), pointer});
-            call(rt, ctx, 0x089CD344u, {object, frame.at(4u)});
-            release_string_0BE0(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-        }
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0x10u)});
-}
-
 // The release 0x0887A28C ends with: the block at `pointer` (its base is pointer - 0xC) is skipped when it is the shared
 // empty block 0x08D75298 or 0x08B60804(pointer - 4, -1) answers a positive count; otherwise 0x08B93554(base, marker) frees
 // it.
@@ -715,4 +663,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p28::name, gt::ReturnKind::kind)
-NEW22(0x089D0BE0u, func_089D0BE0, Word);

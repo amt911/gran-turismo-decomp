@@ -838,9 +838,6 @@ void func_089C3634(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self, ctx.gpr[2]);
     put_float(rt, self + 0x24u, x);
 }
-// Calls 0x08B20920(scratch, 0x08C8D174), then 0x08B20A54(scratch, word at a1, 0), where scratch is the frame's first
-// slot, and stores the second result at self+0x7C.
-void func_089D86E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[16] = G[5]; G[5] = 0x08C8D174u; G[17] = G[4]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08B20920u); G[4] = frame.at(0u); G[5] = word(rt, G[16]); G[6] = 0u; call_here(rt, ctx, 0x08B20A54u); put(rt, G[17] + 0x7Cu, G[2]); } G[16] = s0; G[17] = s1; }
 // Calls 0x0896A35C(self, 0, 0, 0, out) to fill the float out, then returns out minus the integer sum of the
 // signed halves at self+0x124 and self+0x126 (v0 = the sum, v1 = the +0x126 half).
 void func_089E4E3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -887,9 +884,6 @@ void func_089E56D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[1] = whole;
     ctx.fpr[0] = out - whole;
 }
-// Stores a1 at self+0x78, then calls 0x08A06E14(self, a1) and 0x08A76F20(a1, v0). If the second result is nonzero,
-// copies self+0x78 to self+0x9C and returns it in v0; otherwise v0 is that second result.
-void func_089F6218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; put(rt, G[17] + 0x78u, G[5]); call_here(rt, ctx, 0x08A06E14u); G[5] = G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08A76F20u); if (G[2] != 0u) { G[2] = word(rt, G[17] + 0x78u); put(rt, G[17] + 0x9Cu, G[2]); } } G[16] = s0; G[17] = s1; }
 void func_089FCA20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 other = ctx.gpr[5];
@@ -2650,10 +2644,8 @@ HOT185(0x089C3634u, func_089C3634, Word);
 HOT185(0x089CC7A8u, func_089CC7A8, Word);
 HOT185(0x089CF7C8u, func_089CF7C8, Word);
 HOT185(0x089D7530u, func_089D7530, Word);
-HOT185(0x089D86E8u, func_089D86E8, Word);
 HOT185(0x089E4E3Cu, func_089E4E3C, Float);
 HOT185(0x089E56D4u, func_089E56D4, Float);
-HOT185(0x089F6218u, func_089F6218, Word);
 HOT185(0x089FCA20u, func_089FCA20, Word);
 HOT185(0x08A6C5D0u, func_08A6C5D0, Word);
 // HOT185(0x08A003F8u, func_08A003F8, Word);  // no comparable synthetic case yet

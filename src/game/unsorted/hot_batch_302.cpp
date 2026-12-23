@@ -352,11 +352,6 @@ void func_088EE010(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (tail) jump(ctx, 0x088EDEB4u);
 }
-// 0x089BCE20: a tree walk of the node at a1 (child at +0x4C). Writes the empty header (+0xC) into *a0; unless the child is 0 or a2, it
-// recurses on the child with frame+4, then func_08B88F44(frame+8, frame+4), func_08B35F60(a3), func_08BEED1C(frame+8, a3, that)
-// and func_08B855E0(a0, frame+8) run, and frame+8 and frame+4 are released as in the other batches. Then func_08A7BDB0(a1), func_08B35F60
-// and func_08BEED1C(a0, ...) run, and the function returns a0.
-void func_089BCE20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[2] = 0x08D70000u; G[20] = 0x08D74FD0u; G[2] = G[20] + 0xCu; G[21] = G[5]; G[19] = G[7]; put(rt, G[4], G[2]); G[2] = word(rt, G[5] + 0x4Cu); G[18] = G[4]; if (G[2] != 0u) { G[17] = frame.at(4u); G[5] = G[2]; G[16] = frame.at(8u); G[4] = G[17]; if (G[6] != G[2]) { call_here(rt, ctx, 0x089BCE20u); G[5] = G[17]; G[4] = G[16]; call_here(rt, ctx, 0x08B88F44u); G[4] = G[19]; call_here(rt, ctx, 0x08B35F60u); G[6] = G[2]; G[4] = G[16]; G[5] = G[19]; call_here(rt, ctx, 0x08BEED1Cu); G[5] = G[16]; G[4] = G[18]; call_here(rt, ctx, 0x08B855E0u); G[3] = word(rt, frame.at(8u)); G[5] = 0xFFFFFFFFu; G[16] = G[3] - 0xCu; G[4] = G[3] - 4u; if (G[16] != G[20]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(1u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[2] = word(rt, frame.at(4u)); G[5] = 0xFFFFFFFFu; G[16] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[20] != G[16]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } } } G[4] = G[21]; call_here(rt, ctx, 0x08A7BDB0u); G[4] = G[2]; G[16] = G[2]; call_here(rt, ctx, 0x08B35F60u); G[6] = G[2]; G[4] = G[18]; G[5] = G[16]; call_here(rt, ctx, 0x08BEED1Cu); G[2] = G[18]; G[20] = word(rt, frame.at(0x20u)); G[21] = word(rt, frame.at(0x24u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); }  } }
 // 0x08A1F7C0: does nothing unless the count (a1) is positive. With two or more, the virtual +0x3C of the second list entry gives a
 // value (a3); the first entry's virtual +0x40 gives a result that goes with a3 to func_08ABE3A4. Then func_08B85EB8, func_08A6D2D4,
 // func_08A5BAD8 (object, *frame+8) and func_08A5B9EC run on the frame's pieces, and the header is released with func_08B60804 and
@@ -655,7 +650,6 @@ HOT302(0x0883EB00u, func_0883EB00, Word);
 HOT302(0x088DC1F0u, func_088DC1F0, Word);
 HOT302(0x088E5C88u, func_088E5C88, Word);
 HOT302(0x088EE010u, func_088EE010, Word);
-HOT302(0x089BCE20u, func_089BCE20, Word);
 HOT302(0x08A1F7C0u, func_08A1F7C0, Word);
 HOT302(0x08A2E128u, func_08A2E128, Word);
 HOT302(0x08A36104u, func_08A36104, Word);

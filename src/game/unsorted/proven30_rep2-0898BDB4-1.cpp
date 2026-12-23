@@ -176,81 +176,6 @@ void copy_blocks(Runtime &rt, u32 source, u32 destination, u32 chunks, bool tail
 // write cursor sits at the end of the block), advancing the cursor by 8 and the element count at +0x14, then links a node (cursor or
 // the previous block's) into the entry's list (head +4, tail +8, count +0xC) of the record the entry points to at +8.
 
-// 0x0898BDB4 (a0 = out string, a2 = mode, a3 = pointer to a source): works on the state object that 0x089896CC fills at sp+8
-// (a null state raises through 0x08A5BB7C(0x08CA39F0)). Mode 0 builds a text at sp (byte +0x128 clear: 0x08A85B1C(sp, -1); set:
-// 0x08A85B1C(sp+4, word +0x12C)) and copies it into a0 (0x08A5BAD8) unless a0 is that very buffer, then releases it (0x08A5B9EC). Mode 1
-// calls vtable slot 0x3C of *a3 (a null source raises through 0x08A5BB7C(0x08CA39E8)); a negative answer clears the byte +0x128, otherwise
-// the byte is set to 1 and the answer stored at +0x12C. Modes 0 and 1 release the state (0x08A5B9EC(sp+8)) and answer its result; other modes answer 1.
-void func_0898BDB4(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 destination = ctx.gpr[4];
-    const u32 mode = ctx.gpr[6];
-    const u32 source_cell = ctx.gpr[7];
-    const u32 state_slot = frame.at(8u);
-    const u32 null_state_message = 0x08CA39F0u;
-    // The callees see the registers the original holds: s0 = mode, s1 = source cell, s2 = destination.
-    ctx.gpr[16] = mode;
-    ctx.gpr[17] = source_cell;
-    ctx.gpr[18] = destination;
-    if (mode != 0u) ctx.gpr[2] = 1u;
-    if (mode > 1u) {
-        return;
-    }
-    ctx.gpr[19] = state_slot;
-    call(rt, ctx, 0x089896CCu, {state_slot});
-    if (mode == 0u) {
-        u32 state = word(rt, state_slot);
-        ctx.gpr[16] = state;
-        if (state == 0u) call(rt, ctx, 0x08A5BB7Cu, {null_state_message});
-        const u32 flag = byte_at(rt, state + 0x128u);
-        state = word(rt, state_slot);
-        ctx.gpr[16] = state;
-        ctx.gpr[2] = flag;
-        u32 text;
-        if (flag == 0u) {
-            text = frame.at(0u);
-            call(rt, ctx, 0x08A85B1Cu, {text, 0xFFFFFFFFu});
-        } else {
-            if (state == 0u) call(rt, ctx, 0x08A5BB7Cu, {null_state_message});
-            const u32 value = word(rt, state + 0x12Cu);
-            text = frame.at(4u);
-            ctx.gpr[16] = text;
-            call(rt, ctx, 0x08A85B1Cu, {text, value});
-        }
-        const u32 built = word(rt, text);
-        ctx.gpr[5] = built; // delay slot: a1 holds the text even when the copy is skipped
-        if (destination != text) call(rt, ctx, 0x08A5BAD8u, {destination, built});
-        call(rt, ctx, 0x08A5B9ECu, {text});
-    } else {
-        const u32 source = word(rt, source_cell);
-        ctx.gpr[17] = source;
-        if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA39E8u});
-        const u32 table = word(rt, source);
-        const u32 method = word(rt, table + 0x3Cu);
-        ctx.gpr[2] = method;
-        ctx.gpr[3] = table;
-        const u32 answer = call(rt, ctx, method, {source});
-        ctx.gpr[18] = answer;
-        if (static_cast<s32>(answer) < 0) {
-            const u32 state = word(rt, state_slot);
-            ctx.gpr[16] = state;
-            if (state == 0u) call(rt, ctx, 0x08A5BB7Cu, {null_state_message});
-            put8(rt, state + 0x128u, 0u);
-        } else {
-            u32 state = word(rt, state_slot);
-            ctx.gpr[17] = state;
-            if (state == 0u) call(rt, ctx, 0x08A5BB7Cu, {null_state_message});
-            put8(rt, state + 0x128u, mode);
-            state = word(rt, state_slot);
-            ctx.gpr[16] = state;
-            if (state == 0u) call(rt, ctx, 0x08A5BB7Cu, {null_state_message});
-            put(rt, state + 0x12Cu, answer);
-        }
-    }
-    call(rt, ctx, 0x08A5B9ECu, {state_slot});
-}
-
 // 0x08BD44C4 (a0 = record, a1 = context): after the lock 0x08909B30(record + 0xC), the kind word +0x20 picks the path: 3 ->
 // 0x08AF2978(context, record, float +0x28); other than 2 -> 0x08AF213C(record, context, 0); 2 -> 0x08BD2E04 and 0x08BD2DDC(context, signed byte +0x24)
 // then 0x089099A0(record + 0xC) says how to continue: zero ends; 1 -> 0x08906304(first, table +0x30 of **(record + 4) + 48 * 0x089099FC() + 4)
@@ -314,4 +239,3 @@ void free_table(Runtime &rt, AllegrexContext &ctx, u32 owner, u32 table_offset, 
 } // namespace gt::game
 
 #define NEW117(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_117_p30::name, gt::ReturnKind::kind)
-NEW117(0x0898BDB4u, func_0898BDB4, Word);

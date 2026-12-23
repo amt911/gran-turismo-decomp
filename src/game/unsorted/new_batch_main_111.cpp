@@ -385,72 +385,6 @@ void release_string(Runtime &rt, AllegrexContext &ctx, unsigned header_register,
     if (static_cast<s32>(ctx.gpr[2]) <= 0) call_keep(rt, ctx, 0x08B8542Cu, {header, marker});
 }
 
-// 0x089A54A0 (a0 = this, a1 = a key, a2 = an output): nothing (v0 = 0) when the output's first word is null; with this + 0x16C as
-// the map, 0x08BF63A8(map) must answer this + 0x170 (the end), else v0 is its answer. 0x08BF6308(map, key) answers the record;
-// when it is the end, or when the key's block (word [key]) compares smaller than the record's block (word +0x10) through 0x08B36170
-// (the difference of their counts at -0xC, the call's non-zero answer replacing it), a local pair is built (0x08A5BAB8(&local,
-// 0x08CF6ED8), 0x08B88F44(&other, key), 0x089FE2F0(&third, &local)) and 0x08BF76A8(map, record, &other) inserts, then the temporaries
-// are released and the record becomes the insertion's answer. The record's word +0x14 is finally assigned the output's word unless
-// that is the same address.
-void func_089A54A0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 output = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[20] = output;  // s4
-    ctx.gpr[19] = key;     // s3
-    ctx.gpr[2] = word(rt, output);
-    ctx.gpr[16] = self;    // s0
-    if (ctx.gpr[2] == 0u) return;
-    const u32 map = self + 0x16Cu;
-    ctx.gpr[18] = map;     // s2
-    call_keep(rt, ctx, 0x08BF63A8u, {map});
-    ctx.gpr[16] = self + 0x170u;
-    if (ctx.gpr[2] != self + 0x170u) return;
-    const u32 found = call(rt, ctx, 0x08BF6308u, {map, key});
-    ctx.gpr[22] = found;   // s6
-    u32 target = found + 0x14u;  // a0 at the final compare
-    bool insert = found == self + 0x170u;
-    if (!insert) {
-        ctx.gpr[21] = found;  // s5
-        const u32 key_block = word(rt, key);
-        const u32 key_count = word(rt, key_block - 0xCu);
-        ctx.gpr[16] = key_count;
-        put(rt, frame.at(8u), key_count);
-        const u32 record_block = word(rt, found + 0x10u);
-        const u32 record_count = word(rt, record_block - 0xCu);
-        ctx.gpr[17] = record_count;
-        const u32 smaller = record_count < key_count ? record_count : key_count;
-        put(rt, frame.at(0xCu), record_count);
-        s32 difference = static_cast<s32>(key_count - record_count);
-        ctx.gpr[16] = static_cast<u32>(difference);
-        const u32 compared = call(rt, ctx, 0x08B36170u, {key_block, word(rt, found + 0x10u), smaller});
-        if (compared != 0u) difference = static_cast<s32>(compared);
-        ctx.gpr[16] = static_cast<u32>(difference);
-        insert = difference < 0;
-    }
-    if (insert) {
-        const u32 local = frame.at(4u);
-        const u32 other = frame.at(0x10u);
-        const u32 third = frame.at(0x14u);
-        ctx.gpr[21] = local;  // s5
-        ctx.gpr[17] = other;  // s1
-        call_keep(rt, ctx, 0x08A5BAB8u, {local, 0x08CF6ED8u});
-        ctx.gpr[16] = third;  // s0
-        call_keep(rt, ctx, 0x08B88F44u, {other, key});
-        call_keep(rt, ctx, 0x089FE2F0u, {third, local});
-        const u32 inserted = call(rt, ctx, 0x08BF76A8u, {map, found, other});
-        ctx.gpr[17] = inserted;
-        call_keep(rt, ctx, 0x08A5B9ECu, {third});
-        release_string(rt, ctx, 16u, word(rt, other), frame.at(0u));
-        call_keep(rt, ctx, 0x08A5B9ECu, {local});
-        ctx.gpr[21] = inserted;
-        target = inserted + 0x14u;
-    }
-    if (output != target) call_keep(rt, ctx, 0x08A5BAD8u, {target, word(rt, output)});
-}
-
 // 0x089DA994 (selector = a0, id = a1; only compared, never dereferenced): any selector but 1 answers v0 = 0xFFFF (the `ori` sits in
 // the delay slot of the selector test) except selector 0 with id 0xFFFF, which destroys 0x08CF5400 with 0x08B28DC4 and tail-calls the
 // same destructor for 0x08CF5428. Selector 1 with id 0xFFFF constructs the statics 0x08CF5428 / 0x08CF5400 (0x08B28DCC), hands the
@@ -999,59 +933,6 @@ void func_08AF2D20(Runtime &rt, AllegrexContext &ctx) {
     if (pending != 0u) call_keep(rt, ctx, 0x08B35254u, {pending});
 }
 
-// 0x089CA118 (a0 = a destination object, a1 = a key, a2 = a mode, a3 = a holder): 0x089B395C(&local, 0x08CF6ED8) runs first; a mode
-// of 0 or below only releases that local. Else 0x089C5850(&other, key) answers into `other`; the count is 1, or for mode 2 the
-// 0x30 virtual of the object at holder[+4]; the source is `other`'s word (a missing one is reported at 0x08CA63A0), the holder's
-// object [holder] (missing: 0x08CA6304) fills a third local through its +0xC virtual, 0x089C9F24(source, &local, &third, count) runs,
-// the third local's string, the destination assignment (0x08A5BAD8 from the local, unless it is the local itself), `other` and the
-// local are released.
-void func_089CA118(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 holder = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 local = frame.at(8u);
-    const u32 other = frame.at(0xCu);
-    const u32 third = frame.at(4u);
-    ctx.gpr[20] = local;        // s4
-    ctx.gpr[17] = key;          // s1
-    ctx.gpr[21] = destination;  // s5
-    ctx.gpr[16] = static_cast<u32>(mode);  // s0
-    ctx.gpr[19] = holder;       // s3
-    call_keep(rt, ctx, 0x089B395Cu, {local, 0x08CF6ED8u});
-    ctx.gpr[23] = other;        // s7
-    if (mode > 0) {
-        call_keep(rt, ctx, 0x089C5850u, {other, key});
-        u32 count = 1u;
-        ctx.gpr[22] = count;    // s6
-        if (mode == 2) {
-            const u32 counted = word(rt, holder + 4u);
-            ctx.gpr[16] = counted;
-            if (counted == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA6304u});
-            ctx.gpr[3] = word(rt, counted);
-            count = call_indirect(rt, ctx, word(rt, word(rt, counted) + 0x30u), {counted});
-            ctx.gpr[22] = count;
-        }
-        const u32 source = word(rt, other);
-        ctx.gpr[18] = source;   // s2
-        ctx.gpr[17] = word(rt, holder);
-        if (source == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA63A0u});
-        const u32 object = word(rt, holder);
-        ctx.gpr[17] = object;
-        if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA6304u});
-        ctx.gpr[16] = third;
-        ctx.gpr[3] = word(rt, object);
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCu), {third, object});
-        call_keep(rt, ctx, 0x089C9F24u, {source, local, third, count});
-        release_string(rt, ctx, 16u, word(rt, third), frame.at(0u));
-        if (destination != local) call_keep(rt, ctx, 0x08A5BAD8u, {destination, word(rt, local)});
-        call_keep(rt, ctx, 0x08A5B9ECu, {other});
-    }
-    call_keep(rt, ctx, 0x08A5B9ECu, {local});
-}
-
 } // namespace
 } // namespace new_batch_main_111
 } // namespace gt::game
@@ -1063,10 +944,8 @@ NEW111(0x0893B160u, func_0893B160, Word);
 NEW111(0x08959C9Cu, func_08959C9C, Word);
 NEW111(0x0895FA54u, func_0895FA54, Word);
 NEW111(0x089A4AE4u, func_089A4AE4, Word);
-NEW111(0x089A54A0u, func_089A54A0, Word);
 NEW111(0x089B8580u, func_089B8580, Word);
 NEW111(0x089B9B48u, func_089B9B48, Word);
-NEW111(0x089CA118u, func_089CA118, Word);
 NEW111(0x089D0A5Cu, func_089D0A5C, Word);
 NEW111(0x089DA994u, func_089DA994, Word);
 NEW111(0x089DBCE8u, func_089DBCE8, Word);

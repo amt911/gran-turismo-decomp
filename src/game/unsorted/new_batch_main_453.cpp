@@ -668,66 +668,6 @@ inline void register_names(Runtime &rt, AllegrexContext &ctx, u32 base, u32 head
 // the spilled float at +0x18, the word at +0x1C, byte +0x20 = 1. v0 = the record.
 
 // --- 0x089EC820 -----------------------------------------------------------------------------------------------------
-// (a0 = self, a1 = the destination buffer, a2..t3 = the variadic arguments, spilled into the frame at sp + 0x238) The
-// byte at self + 0x24 picks the first half: when it is set and the count at self + 0x20 is positive, each round takes
-// the stream at self + 0x10 (asserting when it is null, 0x08A5BB7C(0x08CA7CD0)), passes it to 0x08A71AB8(stream, 9) and
-// bumps self + 0x28 by one. 0x08B375C8(buffer, 0x200, a1, &arguments) then formats the text (its length is s2), the
-// stream's virtual slot 0x10C receives (stream, buffer, length), self + 0x28 grows by the length and
-// 0x08B35F60(buffer) answers the number of bytes to skip: the byte at self + 0x24 becomes (buffer[used - 1] == '\n').
-// v0 = buffer + used.
-void func_089EC820(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 buffer = ctx.gpr[5];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x250u);
-    ctx.gpr[19] = buffer;  // s3
-    ctx.gpr[17] = self;    // s1
-    const u32 finished = byte_u(rt, self + 0x24u);
-    put(rt, frame.at(0x238u), ctx.gpr[6]);
-    put(rt, frame.at(0x23Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x240u), ctx.gpr[8]);
-    put(rt, frame.at(0x244u), ctx.gpr[9]);
-    put(rt, frame.at(0x248u), ctx.gpr[10]);
-    put(rt, frame.at(0x24Cu), ctx.gpr[11]);
-    u32 rounds = 0u;  // s2
-    if (finished != 0u && static_cast<s32>(word(rt, self + 0x20u)) > 0) {
-        for (;;) {
-            const u32 stream = word(rt, self + 0x10u);
-            ++rounds;
-            ctx.gpr[16] = stream;  // s0
-            if (stream == 0u) {
-                ctx.gpr[4] = 0x08CA7CD0u;
-                (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA7CD0u});
-            }
-            (void)call_set(rt, ctx, 0x08A71AB8u, {stream, 9u});
-            put(rt, self + 0x28u, word(rt, self + 0x28u) + 1u);
-            if (!(static_cast<s32>(rounds) < static_cast<s32>(word(rt, self + 0x20u)))) break;
-        }
-    }
-    ctx.gpr[20] = frame.at(4u);  // s4
-    ctx.gpr[6] = buffer;         // a2 = s3, in the format call's delay slot
-    put(rt, frame.at(0u), frame.at(0x238u));
-    const u32 length = call_set_value(rt, ctx, 0x08B375C8u,
-                                      {frame.at(4u), 0x200u, buffer, frame.at(0x238u)});
-    ctx.gpr[18] = length;  // s2
-    const u32 stream = word(rt, self + 0x10u);
-    ctx.gpr[16] = stream;  // s0
-    if (stream == 0u) {
-        ctx.gpr[4] = 0x08CA7CD0u;
-        (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA7CD0u});
-    }
-    const u32 table = word(rt, stream);
-    ctx.gpr[3] = table;
-    (void)call_indirect(rt, ctx, word(rt, table + 0x10Cu), {stream, frame.at(4u), length});
-    const u32 advanced = length + word(rt, self + 0x28u);
-    put(rt, self + 0x28u, advanced);
-    const u32 used = call_set_value(rt, ctx, 0x08B35F60u, {buffer});
-    const u32 end = buffer + used;
-    const s32 last = sext8(byte_u(rt, end - 1u));
-    rt.memory().store8(self + 0x24u, static_cast<std::uint8_t>(last == 0xA ? 1u : 0u));
-    ctx.gpr[2] = end;
-}
-
 // --- 0x08B03CE4 -----------------------------------------------------------------------------------------------------
 // (a0 = the object (its table at +0x60, its base at +0), a1 = an index into a 240-byte stride, a2 = an argument passed
 // on, a3 = a record whose signed halfword at +4 is an index, t0 = an object with a vtable) A negative index ends the
@@ -877,7 +817,6 @@ void func_08B34748(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN442(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_442::name, gt::ReturnKind::kind)
-MAIN442(0x089EC820u, func_089EC820, Word);
 MAIN442(0x08B03CE4u, func_08B03CE4, Word);
 MAIN442(0x08B34748u, func_08B34748, Word);
 

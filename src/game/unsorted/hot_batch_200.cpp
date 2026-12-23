@@ -511,14 +511,6 @@ void func_0896DAAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08A76AAC(slot, &frame+4) follows. When the caller's a0 differs from the slot, 0x08A5BAD8(a0, word at +8) runs.
 // Both slots are then released with 0x08A5B9EC.
 void func_0896DB38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = frame.at(0u); G[17] = frame.at(8u); call_here(rt, ctx, 0x08969244u); G[4] = 0x08CA2880u; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x08968770u); G[4] = G[17]; G[5] = frame.at(4u); put(rt, frame.at(4u), G[2]); call_here(rt, ctx, 0x08A76AACu); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(8u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
-// 0x089BB3A8 fills frame +0 (an object, non-null) and frame +8 (a slot). 0x089BD4DC(object) gives a value, stored at frame +4;
-// 0x08A76AAC(slot, &frame+4) follows. When the caller's a0 differs from the slot, 0x08A5BAD8(a0, word at +8) runs.
-// Both slots are then released with 0x08A5B9EC.
-// a0 = self: opens an object into the frame slot at sp+0 (0x089BB3A8 fills it and the reference at sp+8). The object gets
-// 0x08A5BB7C(0x08CA5CB0) first when the slot came back null; then 0x089BD4DC(object) and 0x089A32B4(reference, sp+4, where the
-// first result is stored). self != reference: 0x08A5BAD8(self, the word at the reference). Finally both the reference and the
-// object are released with 0x08A5B9EC.
-void func_089BDF0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[4] = frame.at(0u); G[17] = frame.at(8u); call_here(rt, ctx, 0x089BB3A8u); G[4] = 0x08CA5CB0u; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x089BD4DCu); G[4] = G[17]; G[5] = frame.at(4u); put(rt, frame.at(4u), G[2]); call_here(rt, ctx, 0x089A32B4u); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(8u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 // 0x088248E4 fills frame +4 with an object (non-null, else 0x08A5BB7C). Its field +0x14 is the argument of 0x0885BCC0; the
 // result, with frame +0, goes to 0x08A97A6C. Frame +4 is released first (0x08A5B9EC); a0 is released through 0x08A5BAD8 when it
 // differs from frame +0, then frame +0 is released.
@@ -1086,13 +1078,6 @@ void func_0899F5CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_here(rt, ctx, 0x08A5B9ECu);
     }
 }
-
-// a2 > 0: 0x089B3840 builds an object in frame+0 (asserted, 0x08CA567C); the object behind *a3 (asserted, 0x08CA5650) has its virtual
-// +0x3C called; 0x089B34B0(owner, answer != 0) follows; frame+0 is released by 0x08A5B9EC.
-// a3 = a pointer to an object pointer, a2 = count. When count > 0: 0x089B3840 fills the frame slot sp+0 (the first object);
-// both objects are checked against null (0x08A5BB7C with 0x08CA567C and 0x08CA5650), the second's virtual at +0x3C is called on
-// it, and 0x089B34B0(first, result != 0) follows. The slot is released with 0x08A5B9EC.
-void func_089B3880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[4] = frame.at(0u); G[16] = G[7]; if (static_cast<std::int32_t>(G[6]) > 0) { call_here(rt, ctx, 0x089B3840u); G[17] = word(rt, frame.at(0u)); G[4] = 0x08CA567Cu; if (G[17] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, G[16]); G[4] = 0x08CA5650u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2] != 0u ? 1u : 0u; G[4] = G[17]; call_here(rt, ctx, 0x089B34B0u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } } G[16] = s0; G[17] = s1; }
 
 // a2 > 0: 0x089BEE4C builds an object in frame+0 (asserted, 0x08CA5EB4); the object behind *a3 (asserted, 0x08CA5E6C) has its virtual
 // +0x54 called; its float result (f12) and the frame object go to 0x089BF5D0; frame+0 is released by 0x08A5B9EC.
@@ -2467,7 +2452,6 @@ HOT200(0x089BF78Cu, func_089BF78C, Word);
 HOT200(0x08A23E10u, func_08A23E10, Word);
 // HOT200(0x0896DAACu, func_0896DAAC, Word);  // no comparable synthetic case yet
 // HOT200(0x0896DB38u, func_0896DB38, Word);  // no comparable synthetic case yet
-HOT200(0x089BDF0Cu, func_089BDF0C, Word);
 // HOT200(0x0882629Cu, func_0882629C, Word);  // no comparable synthetic case yet
 // HOT200(0x08826328u, func_08826328, Word);  // no comparable synthetic case yet
 // HOT200(0x088263B4u, func_088263B4, Word);  // no comparable synthetic case yet
@@ -2496,7 +2480,6 @@ HOT200(0x0896545Cu, func_0896545C, Word);
 HOT200(0x0896B164u, func_0896B164, Word);
 // HOT200(0x0898E268u, func_0898E268, Word);  // no comparable synthetic case yet
 HOT200(0x0899F5CCu, func_0899F5CC, Word);
-HOT200(0x089B3880u, func_089B3880, Word);
 HOT200(0x089BAB88u, func_089BAB88, Word);
 HOT200(0x089BF634u, func_089BF634, Word);
 HOT200(0x08A3B4B4u, func_08A3B4B4, Word);

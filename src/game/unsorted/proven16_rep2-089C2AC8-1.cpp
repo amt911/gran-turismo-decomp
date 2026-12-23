@@ -106,58 +106,6 @@ void take_result_089C2AC8(AllegrexContext &ctx, const GuestResult &result) {
     ctx.gpr[5] = result.a1;
 }
 
-// 0x089C2AC8 (a0 = out, a2 = selector, a3 = source): the same float-member accessor as float_member, at +0x90.
-// Written out in full so that v1, f0, f12 and a1 follow the asm on each path.
-void func_089C2AC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    // Prologue spills: callees see them in memory, and keep s0-s2 as the asm sets them.
-    put(rt, sp + 0x14u, ctx.gpr[17]);
-    ctx.gpr[17] = out;
-    put(rt, sp + 0x10u, ctx.gpr[16]);
-    ctx.gpr[16] = source;
-    put(rt, sp + 0x1Cu, ctx.gpr[31]);
-    put(rt, sp + 0x18u, ctx.gpr[18]);
-    if (static_cast<s32>(ctx.gpr[6]) > 0) {
-        ctx.gpr[18] = sp + 8u;
-        take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x089C2238u, {sp + 8u}, {}));
-        const u32 object = word(rt, sp + 8u);
-        ctx.gpr[17] = object;
-        if (object == 0u) take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x08A5BB7Cu, {0x08CA6164u}, {}));
-        const u32 node = word(rt, source);
-        ctx.gpr[16] = node;
-        if (node == 0u) take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x08A5BB7Cu, {0x08CA6138u}, {}));
-        const u32 vtable = word(rt, node);
-        const u32 target = word(rt, vtable + 0x54u);
-        ctx.gpr[2] = target;
-        ctx.gpr[3] = vtable;
-        const GuestResult result = call_guest(rt, ctx, target, {node}, {});
-        take_result_089C2AC8(ctx, result);
-        put_float(rt, object + 0x90u, result.f0);
-        take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x08A5B9ECu, {sp + 8u}, {}));
-    } else {
-        take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x089C2238u, {sp}, {}));
-        const u32 object = word(rt, sp);
-        ctx.gpr[16] = object;
-        if (object == 0u) take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x08A5BB7Cu, {0x08CA6164u}, {}));
-        const float value = float_at(rt, object + 0x90u);
-        ctx.fpr[12] = value;
-        ctx.gpr[16] = sp + 4u;
-        take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x08A87EECu, {sp + 4u}, {value}));
-        // The delay slot of `beq out, sp+4` loads a1 on both paths.
-        ctx.gpr[5] = word(rt, sp + 4u);
-        if (out != sp + 4u) take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x08A5BAD8u, {out, word(rt, sp + 4u)}, {}));
-        take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x08A5B9ECu, {sp + 4u}, {}));
-        take_result_089C2AC8(ctx, call_guest(rt, ctx, 0x08A5B9ECu, {sp}, {}));
-    }
-    ctx.gpr[31] = word(rt, sp + 0x1Cu);
-    ctx.gpr[18] = word(rt, sp + 0x18u);
-    ctx.gpr[17] = word(rt, sp + 0x14u);
-    ctx.gpr[16] = word(rt, sp + 0x10u);
-}
-
 // 0x08A41554 (a0 = object returned and read at +0, a1 = list): walks the list from *(a1+0x38) to the sentinel
 // a1+0x30; for each node builds a temporary from its +0x10 and pushes it into the vector at (*(a0))+0x14.
 
@@ -208,6 +156,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p16::name, gt::ReturnKind::kind)
-NEW541(0x089C2AC8u, func_089C2AC8, Void);
 } // namespace new_batch_main_541_p16
 } // namespace gt::game

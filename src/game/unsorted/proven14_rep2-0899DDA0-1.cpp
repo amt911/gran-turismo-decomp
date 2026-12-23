@@ -446,53 +446,6 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
     callf(rt, ctx, 0x0899D214u, {holder}, {value});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-// 0x0899DDA0 itself, with the registers a nested call leaves (v0, v1, f0, a1) kept for the exit and the next call, and
-// s0-s2 / f20 / ra spilled, held and reloaded as the original's frame does.
-void func_0899DDA0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const auto invoke = [&](u32 target, u32 argument, std::initializer_list<float> floats = {}) {
-        const GuestResult result = callf(rt, ctx, target, {argument}, floats);
-        ctx.gpr[5] = result.a1;
-        return result;
-    };
-    const u32 count = ctx.gpr[6];
-    const u32 object_pointer = ctx.gpr[7];
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    ctx.gpr[18] = object_pointer;
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = count;
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x20u), std::bit_cast<u32>(ctx.fpr[20]));
-
-    invoke(0x0899DD60u, frame.at(0u));
-    u32 holder = word(rt, frame.at(0u));
-    ctx.gpr[16] = holder;
-    if (holder == 0u) invoke(0x08A5BB7Cu, 0x08CA496Cu);
-    float value = invoke(0x0899D164u, holder).f0;
-    ctx.fpr[20] = value;
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, object_pointer);
-        ctx.gpr[16] = object;
-        if (object == 0u) invoke(0x08A5BB7Cu, 0x08CA485Cu);
-        const GuestResult answer = call_slot(rt, ctx, object, 0x54u, {object});
-        ctx.gpr[5] = answer.a1;
-        value = answer.f0;
-        ctx.fpr[20] = value;
-    }
-    holder = word(rt, frame.at(0u));
-    ctx.gpr[16] = holder;
-    if (holder == 0u) invoke(0x08A5BB7Cu, 0x08CA496Cu);
-    invoke(0x0899D214u, holder, {value});
-    invoke(0x08A5B9ECu, frame.at(0u));
-
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x20u)));
-}
-
 // 0x08A58394 (a0 = self, a1 = an owner): 0x08A76ACC(self), vtable 0x08CB7730 at self, 0x08A52A98(self+0x14, owner), the
 // owner's virtual at +0x120, 0x08A5BC20(0x18, 4), 0x08A56018(block, 0, answer, 0, 0), then 0x08A5BAB8(self+0x18, &block) and
 // self+0x1C = 0.
@@ -514,4 +467,3 @@ void func_0899DDA0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p14::name, gt::ReturnKind::kind)
-NEW15(0x0899DDA0u, func_0899DDA0, Word);

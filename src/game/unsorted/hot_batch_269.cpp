@@ -226,11 +226,6 @@ void func_088CF328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, self + 0x138u, ctx.fpr[0]);
     put(rt, self + 0xE4u, 0u);
 }
-// 0x08928794 (a0 = the object, returns a float): 0x089277BC gives a kind; kind 3 takes the vector path: four stack words are cleared, the
-// object's record is fetched (0x089277B4, 0x08926AB8), the difference of two points is formed component by component and 0x08928194
-// normalises it, then the length comes from 0x08B4A720 and the result is the larger of two candidates against sqrt(length) - 2.0 (the
-// first candidate is stored at the frame's word 0). Any other kind reads the float at record+0xA8.
-void func_08928794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); auto &F = ctx.fpr; put(rt, frame.at(0x34u), G[17]); G[17] = frame.at(8u); put(rt, frame.at(0x30u), G[16]); put(rt, frame.at(0x38u), G[31]); G[16] = G[4]; call_here(rt, ctx, 0x089277BCu); G[3] = 3u; G[4] = G[16]; if (G[2] != G[3]) { call_here(rt, ctx, 0x089277B4u); F[0] = float_at(rt, G[2] + 0xA8u); } else { for (std::uint32_t off = 0x14u; off <= 0x20u; off += 4u) put(rt, frame.at(off), 0u); call_here(rt, ctx, 0x089277B4u); G[4] = G[2]; G[5] = frame.at(0x14u); call_here(rt, ctx, 0x08926AB8u); G[5] = G[16]; G[4] = G[17]; call_here(rt, ctx, 0x08928194u); F[3] = float_at(rt, frame.at(8u)); F[0] = float_at(rt, frame.at(0x14u)); F[2] = float_at(rt, frame.at(0xCu)); F[1] = float_at(rt, frame.at(0x10u)); F[3] = F[3] - F[0]; F[0] = float_at(rt, frame.at(0x18u)); G[4] = G[17]; F[2] = F[2] - F[0]; F[0] = float_at(rt, frame.at(0x1Cu)); put_float(rt, frame.at(8u), F[3]); F[1] = F[1] - F[0]; G[1] = 0x3F800000u; F[0] = std::bit_cast<float>(G[1]); put_float(rt, frame.at(0xCu), F[2]); put_float(rt, frame.at(0x10u), F[1]); put_float(rt, frame.at(4u), F[0]); call_here(rt, ctx, 0x08B4A720u); F[0] = std::sqrt(F[0]); G[1] = 0x40000000u; F[1] = std::bit_cast<float>(G[1]); F[2] = float_at(rt, frame.at(4u)); G[2] = frame.at(0u); F[0] = F[0] - F[1]; const bool lt = F[2] < F[0]; put_float(rt, frame.at(0u), F[0]); if (!lt) G[2] = frame.at(4u); F[0] = float_at(rt, G[2]); } G[17] = word(rt, frame.at(0x34u)); G[16] = word(rt, frame.at(0x30u)); } } }
 // 0x08958F20 (a0 = the object): loops over the count at object+8, calling 0x0894CF40(object, index) and, when the
 // element's +8 is non-null, 0x0894CFF8(object, index) then reading the +3 byte of its +8 word. When that byte is 4, it
 // calls the object's +0x1C virtual slot with (index, frame) and, when that returns non-zero, 0x08958D40/0x08959C9C; then
@@ -562,7 +557,6 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT269(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_269::name, gt::ReturnKind::kind)
 HOT269(0x088BCA94u, func_088BCA94, Word);
 HOT269(0x088CF328u, func_088CF328, Word);
-HOT269(0x08928794u, func_08928794, Float);
 HOT269(0x08958F20u, func_08958F20, Word);
 HOT269(0x089ACBB4u, func_089ACBB4, Word);
 HOT269(0x08A205FCu, func_08A205FC, Word);

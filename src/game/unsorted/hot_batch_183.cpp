@@ -474,7 +474,6 @@ void func_08939F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 8u, unset);
     ctx.gpr[2] = unset;
 }
-void func_08947B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CF2EC0u); ctx.fpr[1] = float_at(rt, 0x08CF2EC0u); G[3] = word(rt, G[4] + 8u); G[4] = 0x64u; ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[12]); G[6] = G[3] + 0x778u; G[2] = sext(load8(G[6] + 5u), 8u); G[3] = static_cast<std::uint32_t>(trunc_w_s(ctx.fpr[1])); ctx.fpr[0] = std::bit_cast<float>(G[3]); G[2] += G[3]; G[3] = static_cast<std::int32_t>(G[2]) < 0x65 ? 1u : 0u; G[5] = sext(G[2], 8u); G[2] = static_cast<std::int32_t>(G[2]) < -0x64 ? 1u : 0u; if (G[3] != 0u) { G[4] = 0xFFFFFF9Cu; if (G[2] == 0u) G[4] = G[5]; } store8(G[6] + 5u, G[4]); }
 // With a1 zero: 0x08A97A6C(slot), then 0x08A5BAD8(self, word(slot)) unless self is the slot, then 0x08A5B9EC(slot); slot = sp + 0. Otherwise nothing.
 void func_0896457C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -1931,7 +1930,6 @@ HOT183(0x0893205Cu, func_0893205C, Word);
 HOT183(0x08936894u, func_08936894, Word);
 HOT183(0x08939FA4u, func_08939FA4, Word);
 HOT183(0x08939F5Cu, func_08939F5C, Word);
-HOT183(0x08947B50u, func_08947B50, Word);
 HOT183(0x0896457Cu, func_0896457C, Word);
 HOT183(0x0896716Cu, func_0896716C, Word);
 HOT183(0x089671B4u, func_089671B4, Word);

@@ -1275,9 +1275,6 @@ void func_0896B1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = dc;
     ctx.fpr[1] = ba;
 }
-// Calls the object's virtual slot 0x114 (vtable word + 0x114) with the object. When it returns non-zero, calls 0x08A69654 on a frame
-// block with the second argument, then 0x08A7BFD0 with the returned object, the object's +0x24 and the block, then 0x08A69D68 on the block.
-void func_0899C2CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x114u); G[16] = G[5]; call_here(rt, ctx, G[2]); G[17] = G[2]; G[5] = G[16]; G[4] = frame.at(0u); if (G[2] != 0u) { call_here(rt, ctx, 0x08A69654u); G[4] = G[17]; G[5] = G[18] + 0x24u; G[6] = frame.at(0u); call_here(rt, ctx, 0x08A7BFD0u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A69D68u); } } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_089AC0A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const float sum_x = ctx.fpr[12] + ctx.fpr[14];
@@ -2535,7 +2532,6 @@ HOT193(0x08938018u, func_08938018, Word);
 HOT193(0x0893A2ACu, func_0893A2AC, Word);
 HOT193(0x08947C04u, func_08947C04, Float);
 HOT193(0x0896B1F0u, func_0896B1F0, Word);
-HOT193(0x0899C2CCu, func_0899C2CC, Word);
 HOT193(0x089AC0A0u, func_089AC0A0, Word);
 HOT193(0x089B4098u, func_089B4098, Word);
 HOT193(0x089B601Cu, func_089B601C, Word);

@@ -384,8 +384,6 @@ void func_088DA6A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (object != 0u) call_set(rt, ctx, word(rt, word(rt, object) + 0x94u), {object, ctx.gpr[5], ctx.gpr[6], flag});
     ctx.gpr[2] = 1u;
 }
-// Moves a slot of a byte table (entries at +0x54 and +0x58, the slot at a0+a1): when the byte at +0x58 is not a2, a3 == -1 means a1, and the entry at +0x54 is swapped into the slot at a0 + that byte. Then stores a2 at +0x58.
-void func_088DC180(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[8] = G[5] + G[4]; G[3] = sext(load8(G[8] + 0x58u), 8u); G[2] = ~G[7]; if (G[2] == 0u) G[7] = G[5]; if (G[3] == G[6]) return; G[2] = sext(load8(G[8] + 0x54u), 8u); G[4] += G[2]; if (G[7] != G[2]) { store8(G[4] + 0x54u, G[2]); store8(G[4] + 0x58u, 0u); store8(G[8] + 0x54u, G[7]); } store8(G[8] + 0x58u, G[6]); }
 void func_088DC1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x30u); G[6] = G[4]; if (G[3] != G[5]) { G[3] = G[5]; put(rt, G[6] + 0x30u, G[5]); } G[2] = word(rt, G[6] + 0x130u); store8(G[2] + 1u, G[3]); G[3] = word(rt, G[6] + 0x640u); G[4] = G[3]; if (G[3] == 0u) return; G[5] = load8(G[6] + 0x30u); jump(ctx, 0x088E649Cu); }
 // 0x088E4EC0: 0x08B0979C() makes a handle; with a handle, 0x08B099A4(handle, 3) runs as a tail call; with none
 // the function returns 0x5A itself.
@@ -1567,7 +1565,6 @@ HOT179(0x088D1DCCu, func_088D1DCC, Word);
 HOT179(0x088D5FA4u, func_088D5FA4, Word);
 HOT179(0x088DA3ECu, func_088DA3EC, Word);
 HOT179(0x088DA6A8u, func_088DA6A8, Word);
-HOT179(0x088DC180u, func_088DC180, Word);
 // HOT179(0x088DC1B8u, func_088DC1B8, Word);  // no comparable synthetic case yet
 HOT179(0x088E4EC0u, func_088E4EC0, Word);
 HOT179(0x088E7228u, func_088E7228, Word);

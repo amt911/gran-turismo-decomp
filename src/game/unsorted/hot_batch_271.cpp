@@ -206,106 +206,7 @@ void func_08903208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B79BACu, {frame.at(0x24u), source, 0xCu});
     call_set(rt, ctx, 0x08908A14u, {destination, object, frame.at(0x18u)});
 }
-// 0x08935D44 (a0, a1, a2): 0x0893273C(a0) answers a limit that a1 must stay below. The word at +0x1DC of
-// 0x089363FC() then passes through 0x08936578 and 0x089386DC to find a1's index, and the entries from there on
-// (0x08938984, one per step while 0x0893273C()'s count holds) are checked against a2's +4 word up to index
-// a1 + 1; answers 1 on a match, 0 otherwise.
-void func_08935D44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], first = ctx.gpr[5], second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}, {31u, 0x18u}, {21u, 0x14u}, {17u, 0x4u}});
-    ctx.gpr[4] = object;
-    call_here(rt, ctx, 0x0893273Cu);
-    const u32 limit = ctx.gpr[2];
-    if (static_cast<s32>(first) >= static_cast<s32>(limit)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_here(rt, ctx, 0x089363FCu);
-    ctx.gpr[4] = object;
-    const u32 table = word(rt, ctx.gpr[2] + 0x1DCu);
-    call_here(rt, ctx, 0x08932730u);
-    const u32 offset = ctx.gpr[3], base = ctx.gpr[2];
-    call_here(rt, ctx, 0x089363FCu);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[7] = offset;
-    ctx.gpr[6] = base;
-    call_here(rt, ctx, 0x08936578u);
-    ctx.gpr[5] = ctx.gpr[2];
-    ctx.gpr[4] = table;
-    call_here(rt, ctx, 0x089386DCu);
-    const u32 found = ctx.gpr[2];
-    const u32 target = first + 1u;
-    u32 result = 0u;
-    if (found != 0xFFFFFFFFu && static_cast<s32>(limit) > 0) {
-        u32 index = 0u;
-        for (;;) {
-            ctx.gpr[4] = table;
-            ctx.gpr[5] = found + index;
-            ctx.gpr[6] = second;
-            call_here(rt, ctx, 0x08938984u);
-            const u32 entry = word(rt, second + 4u);
-            ++index;
-            if (entry == target) {
-                result = 1u;
-                break;
-            }
-            if (limit == index) break;
-        }
-    }
-    ctx.gpr[2] = result;
-}
 void func_0898A220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t target = 0u; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(8u), G[18]); G[18] = G[5]; put(rt, frame.at(4u), G[17]); G[17] = G[4]; put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0u), G[16]); G[16] = word(rt, G[4] + 0x1E0u); G[4] = 0x08CA39B4u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; G[5] = G[18]; call_here(rt, ctx, 0x089CBFDCu); G[3] = word(rt, G[18]); G[2] = word(rt, G[3] - 0xCu); G[4] = G[17]; if (G[2] != 0u) { call_here(rt, ctx, 0x089BD4DCu); G[16] = word(rt, G[17] + 0x1E0u); G[4] = 0x08CA39B4u; G[19] = G[2]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x089CBF68u); G[5] = G[2]; G[4] = G[19]; G[6] = G[18]; call_here(rt, ctx, 0x08968668u); G[5] = G[2]; G[4] = G[17]; if (G[2] != 0u) target = 0x0898A0CCu; else { G[5] = G[18]; target = 0x0898952Cu; } } G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } if (target != 0u) jump(ctx, target); } }
-// 0x089CE820 (a0 = the object, a1 = the requested index): the index kept at +0x198 is clamped into
-// 0x089CE0F8's count (zero when negative, count - 1 when not below it) unless flag 4 of +0x14C is set, +0x1C0
-// is set to 1, and when 0x089CE03C accepts the stored index and +0x1A0 is negative the function tail-calls
-// 0x089CE694(object, index, +0x14C & 1).
-void func_089CE820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 requested = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}});
-    const u32 previous = word(rt, object + 0x198u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = previous;
-    call_here(rt, ctx, 0x089CE03Cu);
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[2] = word(rt, object + 0x1A0u);
-        if (static_cast<s32>(ctx.gpr[2]) < 0) {
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = previous;
-            ctx.gpr[6] = 0u;
-            call_here(rt, ctx, 0x089CE694u);
-        }
-    }
-    const u32 flags = word(rt, object + 0x14Cu);
-    put(rt, object + 0x198u, requested);
-    if ((flags & 4u) == 0u) {
-        ctx.gpr[4] = object;
-        call_here(rt, ctx, 0x089CE0F8u);
-        const u32 count = ctx.gpr[2];
-        if (static_cast<s32>(requested) < 0) {
-            if (static_cast<s32>(count) > 0) put(rt, object + 0x198u, 0u);
-        } else if (!(static_cast<s32>(requested) < static_cast<s32>(count))) {
-            put(rt, object + 0x198u, count - 1u);
-        }
-    }
-    const u32 index = word(rt, object + 0x198u);
-    put(rt, object + 0x1C0u, 1u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = index;
-    call_here(rt, ctx, 0x089CE03Cu);
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[2] = word(rt, object + 0x1A0u);
-        if (static_cast<s32>(ctx.gpr[2]) < 0) {
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = index;
-            ctx.gpr[6] = flags & 1u;
-            jump(ctx, 0x089CE694u);
-        }
-    }
-}
 // 0x089CFAB8 (a0 = the object, a1 = how many entries to try): 0x089CE124's limit moves the +0x198 index one
 // step forward (flag 4 of +0x14C skips that step) and 0x089CF084/0x089CF978 walk an entry per accepted round,
 // up to a1 of them; answers 1 when a different index was reached and 0x089CE914 moved to it, else 0.
@@ -802,9 +703,7 @@ void func_08AF92E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT271(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_271::name, gt::ReturnKind::kind)
 HOT271(0x088E1310u, func_088E1310, Word);
 HOT271(0x08903208u, func_08903208, Word);
-HOT271(0x08935D44u, func_08935D44, Word);
 // HOT271(0x0898A220u, func_0898A220, Word);  // no comparable synthetic case yet
-HOT271(0x089CE820u, func_089CE820, Word);
 HOT271(0x089CFAB8u, func_089CFAB8, Word);
 // HOT271(0x089FB168u, func_089FB168, Word);  // no comparable synthetic case yet
 HOT271(0x08A08D14u, func_08A08D14, Word);

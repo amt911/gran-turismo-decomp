@@ -939,9 +939,6 @@ void func_088FA58C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // The entry at a0 + 4 * a1 holds a handle at +8. Answers 1 when 0x089277BC(handle) is 0 and the object 0x08918040(a0, 0) gives has
 // a zero word at +0x9C; otherwise 0 when 0x089277BC(handle) is nonzero, else 1 when 0x0891FF94(handle) is nonzero, else 0.
 void func_08918068(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[5] = (G[5] << 2) + G[4]; G[16] = G[4]; G[17] = word(rt, G[5] + 8u); G[4] = G[17]; call_here(rt, ctx, 0x089277BCu); G[4] = G[16]; G[5] = 0u; bool done = false; if (G[2] == 0u) { call_here(rt, ctx, 0x08918040u); G[3] = word(rt, G[2] + 0x9Cu); G[2] = 1u; if (G[3] == 0u) done = true; } if (!done) { G[4] = G[17]; call_here(rt, ctx, 0x089277BCu); G[4] = G[17]; if (G[2] != 0u) G[2] = 0u; else { call_here(rt, ctx, 0x0891FF94u); G[2] = G[2] != 0u ? 1u : 0u; } } } G[16] = s0; G[17] = s1; }
-// Stores the vtable 0x08CC5DC8 at a0, then for the 13 words at a0 + 0x250 + 4 i: a nonzero object is destroyed through its
-// vtable slot +4 (called with the object) and its word cleared. Tail-calls 0x08925FF8(a0).
-void func_0891FDE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CC5DC8u; G[19] = G[4]; G[18] = 0xDu; G[17] = 0u; G[16] = G[4]; put(rt, G[4], G[2]); do { G[2] = word(rt, G[16] + 0x250u); G[17] += 1u; G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 4u); call_here(rt, ctx, G[3]); put(rt, G[16] + 0x250u, 0u); } G[16] += 4u; } while (G[17] != G[18]); G[4] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08925FF8u); }
 // Answers 1 only when a2 is not negative, 0x088DC90C(a1, a2) is 1, the object 0x088DCD90(a1, a2) gives is not null and its virtual
 // +0x7C returns nonzero; otherwise 0. v0 and v1 both carry the answer.
 void func_089261BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2539,7 +2536,6 @@ HOT197(0x088F6678u, func_088F6678, Word);
 HOT197(0x088F8804u, func_088F8804, Word);
 HOT197(0x088FA58Cu, func_088FA58C, Word);
 // HOT197(0x08918068u, func_08918068, Word);  // no comparable synthetic case yet
-HOT197(0x0891FDE8u, func_0891FDE8, Word);
 HOT197(0x089261BCu, func_089261BC, Word);
 HOT197(0x08930888u, func_08930888, Word);
 HOT197(0x08934120u, func_08934120, Word);

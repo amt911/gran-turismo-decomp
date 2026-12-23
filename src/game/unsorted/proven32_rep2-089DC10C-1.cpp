@@ -272,80 +272,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // cleared and, with an object at +0x130, a frame string made of a1 is passed to its virtual slot 0xCC (object, string, 1, string).
 // v0 = the last call's result (0 without the object).
 
-// 0x089DC10C (a0 = result string, a2 = mode, a3 = pointer to an object): the frame object at sp + 0xC is made by 0x089DB3B4. Mode 0 reads a
-// number from the member at +0xE8 of it (0x08B20920 / 0x08B20968) and formats it into a0 (0x08B85EB8, 0x08A6D2D4, 0x08A5BAD8); mode 1
-// takes the object (null reports 0x08A5BB7C), asks slot 0xC for a string and parses it into +0xE8 (0x08B20A54); other modes do nothing.
-// Frame strings are released (0x08B60804 / 0x08B8542C) unless they are the shared empty string. v0 = 0x08A5B9EC's result.
-void func_089DC10C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
-    GuestFrame frame(ctx, 0x50u);
-    const u32 result = ctx.gpr[4];
-    const u32 mode = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    call(rt, ctx, 0x089DB3B4u, {frame.at(0xCu)});
-    // `addiu v0, zero, 1` in the delay slot of the `bnez` below: every path leaves v0 = 1 (the callees inherit it).
-    ctx.gpr[2] = 1u;
-    // Each argument register the asm leaves set is mirrored into ctx before the call that inherits it: a callee's
-    // a1/a2 at its return are the caller's (call() passes only the listed arguments), so a later call that reads
-    // them without setting them must see the value the asm set.
-    if (mode == 0u) {
-        ctx.gpr[5] = 0x08CDEAB8u;
-        call(rt, ctx, 0x08B20920u, {frame.at(0x1Cu), 0x08CDEAB8u});
-        const u32 object = word(rt, frame.at(0xCu));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
-        const u32 slot = word(rt, object + 0xE8u);
-        ctx.gpr[5] = slot;
-        const u32 value = call(rt, ctx, 0x08B20968u, {frame.at(0x1Cu), slot});
-        if (value != 0u) {
-            ctx.gpr[5] = value;
-            ctx.gpr[6] = frame.at(2u);
-            call(rt, ctx, 0x08B85EB8u, {frame.at(4u), value, frame.at(2u)});
-            ctx.gpr[5] = frame.at(4u);
-            call(rt, ctx, 0x08A6D2D4u, {frame.at(8u), frame.at(4u)});
-            ctx.gpr[5] = word(rt, frame.at(8u));
-            if (result != frame.at(8u)) call(rt, ctx, 0x08A5BAD8u, {result, word(rt, frame.at(8u))});
-            call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-            const u32 text = word(rt, frame.at(4u));
-            ctx.gpr[2] = kEmptyString;
-            if (text - 0xCu != kEmptyString) {
-                ctx.gpr[5] = 0xFFFFFFFFu;
-                const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-                if (count <= 0) {
-                    ctx.gpr[5] = frame.at(1u);
-                    call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(1u)});
-                }
-            }
-        }
-    } else if (mode == 1u) {
-        u32 source = word(rt, holder);
-        if (source == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA74F8u});
-        ctx.gpr[5] = source;
-        call_virtual(rt, ctx, source, 0xCu, {frame.at(0x10u), source});
-        const u32 object = word(rt, frame.at(0xCu));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
-        ctx.gpr[5] = 0x08CDEAB8u;
-        call(rt, ctx, 0x08B20920u, {frame.at(0x14u), 0x08CDEAB8u});
-        const u32 parsed_text = word(rt, frame.at(0x10u));
-        const u32 parsed_format = word(rt, 0x08C8CC04u);
-        ctx.gpr[6] = parsed_format;
-        ctx.gpr[5] = parsed_text;
-        ctx.gpr[2] = 0x08CA0000u;  // `lui v0, 0x49`: the high half of the format's address, still in v0 at the call
-        const u32 parsed = call(rt, ctx, 0x08B20A54u, {frame.at(0x14u), parsed_text, parsed_format});
-        put(rt, object + 0xE8u, parsed);
-        const u32 text = word(rt, frame.at(0x10u));
-        ctx.gpr[2] = kEmptyString;
-        if (text - 0xCu != kEmptyString) {
-            ctx.gpr[5] = 0xFFFFFFFFu;
-            const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-            if (count <= 0) {
-                ctx.gpr[5] = frame.at(0u);
-                call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
-            }
-        }
-    }
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-}
-
 // 0x08ABEAEC (a0 = this): a pool allocator. After 0x08B344E0(this + 0x11C) (lock) the 16 pools of four words at this + 0x1C (capacity,
 // used, storage, free list) are tried in turn for one with used < capacity; its first use allocates the storage (0x08B6461C(capacity * 0x20 + 4),
 // each 0x20-byte slot made by 0x08AD408C) and the free list (capacity words, slot addresses); the entry at free_list[used] is taken and
@@ -635,4 +561,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p32::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x089DC10Cu, func_089DC10C, Word);

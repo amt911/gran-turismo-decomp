@@ -503,53 +503,6 @@ void func_08C19348(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[19] = s3;
 }
 void func_0880461C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = 0u; G[5] = 0xFFFFu; jump(ctx, 0x08804578u); }
-// 0881BDD8 (a2 = a count, a3 = the address of an object pointer): when a2 > 0, 0881BD98 fills the sp+0 slot, its
-// pointer (0x08C98F48 is logged through 08A5BB7C when null) passes through 0881B068 and the slot is released with
-// 08A5B9EC; then the object read from *a3 (0x08C98EFC logged when null) answers its vtable's 0xDC with 0, and
-// 0881B660 runs on (handle, that answer).
-void func_0881BDD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = ctx.gpr[16];
-    const u32 s1 = ctx.gpr[17];
-    const u32 s2 = ctx.gpr[18];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 slot = frame.at(0u);
-        ctx.gpr[17] = ctx.gpr[7];
-        if (static_cast<s32>(ctx.gpr[6]) > 0) {
-            ctx.gpr[4] = slot;
-            call_here(rt, ctx, 0x0881BD98u);
-            const u32 object = word(rt, slot);
-            ctx.gpr[16] = object;
-            if (object == 0u) {
-                ctx.gpr[4] = 0x08C98F48u;
-                call_here(rt, ctx, 0x08A5BB7Cu);
-            }
-            ctx.gpr[4] = object;
-            call_here(rt, ctx, 0x0881B068u);
-            const u32 handle = ctx.gpr[2];
-            ctx.gpr[18] = handle;
-            ctx.gpr[4] = slot;
-            call_here(rt, ctx, 0x08A5B9ECu);
-            const u32 target = word(rt, ctx.gpr[17]);
-            ctx.gpr[16] = target;
-            if (target == 0u) {
-                ctx.gpr[4] = 0x08C98EFCu;
-                call_here(rt, ctx, 0x08A5BB7Cu);
-            }
-            ctx.gpr[3] = word(rt, target);
-            ctx.gpr[4] = target;
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xDCu);
-            ctx.gpr[5] = 0u;
-            call_here(rt, ctx, ctx.gpr[2]);
-            ctx.gpr[5] = ctx.gpr[2];
-            ctx.gpr[4] = handle;
-            call_here(rt, ctx, 0x0881B660u);
-        }
-    }
-    ctx.gpr[16] = s0;
-    ctx.gpr[17] = s1;
-    ctx.gpr[18] = s2;
-}
 // 0x0882B31C (a2 = a count, a3 = the address of an object pointer): when a2 > 0, calls 0x088297A8 with a local (sp+0) as a0 and
 // takes that local as an object (0x08C9A2F8 is logged through 0x08A5BB7C when it is null), passes the object to 0x088294D0 and keeps
 // the result as the handle, then calls 0x08A5B9EC on the local. It then calls the vtable entry 0x50 of the object read from the a3
@@ -889,39 +842,6 @@ void func_08929FD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (node != 0u);
     ctx.gpr[2] = visited == 1u ? word(rt, word(rt, first + 4u) + 4u) : 0u;
 }
-// 0x0894DCF8 (a0 = a table, a1 = an index, a2 = a, a3 = b): returns 0 unless the index is below word(table+8). Then
-// 0x0894CF40(table, index) gives an entry; with its word(+4) zero it returns 0. Otherwise 0x0894CFF8(table, index) gives a block,
-// 0x08941D74(word(block+0xC), b, a, 0) and 0x08942548(word(block+0xC), a, 0) run, and it returns 1.
-void func_0894DCF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 arg_a = ctx.gpr[6];
-    const u32 arg_b = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[19] = arg_a;
-    ctx.gpr[18] = arg_b;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = index;
-    if (!(static_cast<s32>(index) < static_cast<s32>(word(rt, self + 8u)))) { ctx.gpr[2] = 0u; return; }
-    call_here(rt, ctx, 0x0894CF40u);
-    const u32 entry = ctx.gpr[2];
-    if (word(rt, entry + 4u) == 0u) { ctx.gpr[2] = 0u; return; }
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = index;
-    call_here(rt, ctx, 0x0894CFF8u);
-    const u32 node = word(rt, ctx.gpr[2] + 0xCu);
-    ctx.gpr[4] = node;
-    ctx.gpr[5] = arg_b;
-    ctx.gpr[6] = arg_a;
-    ctx.gpr[7] = 0u;
-    call_here(rt, ctx, 0x08941D74u);
-    ctx.gpr[4] = node;
-    ctx.gpr[5] = arg_a;
-    ctx.gpr[6] = 0u;
-    call_here(rt, ctx, 0x08942548u);
-    ctx.gpr[2] = 1u;
-}
 // 0x0897F134 (a0 = an object, a1 = an owner): calls 0x08B344E0(0x08CF4100) and 0x08B88F44(sp+4, word(owner+0x1E4)+8), then
 // 0x08B85EB8(object, word(sp+4), sp+1). Unless the pointer read back from sp+4 minus 0xC is the table at 0x08D74FD0, it calls
 // 0x08B60804(that pointer - 4, -1) and, when that is not positive, 0x08B8542C(node, sp). It ends with 0x08B3457C(0x08CF4100) and returns the object.
@@ -991,37 +911,6 @@ void func_089BFCA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_here(rt, ctx, 0x08A5B9ECu);
     ctx.gpr[4] = frame.at(0u);
     call_here(rt, ctx, 0x08A5B9ECu);
-}
-void func_089E0F48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = ctx.gpr[16];
-    const u32 s1 = ctx.gpr[17];
-    const u32 s2 = ctx.gpr[18];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = ctx.gpr[4];
-    ctx.gpr[4] = frame.at(0u);
-    const u32 out_x = ctx.gpr[5];
-    ctx.gpr[17] = out_x;
-    ctx.gpr[5] = ctx.gpr[16];
-    const u32 out_y = ctx.gpr[6];
-    ctx.gpr[18] = out_y;
-    call_here(rt, ctx, 0x089E0570u);
-    const u32 reference = word(rt, frame.at(0u));
-    ctx.gpr[4] = ctx.gpr[16];
-    ctx.gpr[7] = out_x;
-    ctx.gpr[8] = out_y;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    if (reference == 0u) {
-        call_here(rt, ctx, 0x0896A35Cu);
-    } else {
-        if (out_x != 0u) put_float(rt, out_x, static_cast<float>(static_cast<s32>(sext(load16(reference + 0x12u), 16u))));
-        if (out_y != 0u) put_float(rt, out_y, static_cast<float>(static_cast<s32>(sext(load16(reference + 0x14u), 16u))));
-    }
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[16] = s0;
-    ctx.gpr[17] = s1;
-    ctx.gpr[18] = s2;
 }
 void func_08A06ED8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 s0 = ctx.gpr[16];
@@ -1972,7 +1861,6 @@ HOT206(0x08B778B0u, func_08B778B0, Word);
 // HOT206(0x08B94288u, func_08B94288, Word);  // no comparable synthetic case yet
 HOT206(0x08C19348u, func_08C19348, Word);
 HOT206(0x0880461Cu, func_0880461C, Word);
-HOT206(0x0881BDD8u, func_0881BDD8, Word);
 HOT206(0x0882B31Cu, func_0882B31C, Word);
 // HOT206(0x08833954u, func_08833954, Word);  // no comparable synthetic case yet
 HOT206(0x0885D720u, func_0885D720, Word);
@@ -1989,10 +1877,8 @@ HOT206(0x088ED4BCu, func_088ED4BC, Word);
 HOT206(0x08901498u, func_08901498, Word);
 // HOT206(0x0891AB20u, func_0891AB20, Word);  // no comparable synthetic case yet
 HOT206(0x08929FD8u, func_08929FD8, Word);
-HOT206(0x0894DCF8u, func_0894DCF8, Word);
 HOT206(0x0897F134u, func_0897F134, Word);
 HOT206(0x089BFCA8u, func_089BFCA8, Word);
-HOT206(0x089E0F48u, func_089E0F48, Word);
 HOT206(0x08A06ED8u, func_08A06ED8, Word);
 // HOT206(0x08A22210u, func_08A22210, Word);  // no comparable synthetic case yet
 HOT206(0x08A38A70u, func_08A38A70, Word);

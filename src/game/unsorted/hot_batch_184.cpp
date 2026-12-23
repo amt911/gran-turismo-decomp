@@ -720,73 +720,6 @@ void func_089A5314(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[16] = saved_s0;
     ctx.gpr[17] = saved_s1;
 }
-void func_089A56E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0x170u; G[16] = G[4] + 0x16Cu; G[4] = G[16]; G[5] = word(rt, G[16] + 8u); call_here(rt, ctx, 0x08BF7980u); put(rt, G[16] + 0x10u, G[17]); put(rt, G[16] + 0x14u, 0u); put(rt, G[16] + 0xCu, G[17]); put(rt, G[16] + 8u, 0u); } G[16] = s0; G[17] = s1; }
-// Calls 0x08B344E0 and 0x08B3457C on the global 0x08CF4994, with the word at +0x18 of a0 read between them; returns it in v0.
-void func_089A6EA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kGlobal = 0x08CF4994u;
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[16] = high_half(kGlobal);
-        ctx.gpr[17] = self;
-        ctx.gpr[4] = kGlobal;
-        call_here(rt, ctx, 0x08B344E0u);
-        ctx.gpr[4] = kGlobal;
-        ctx.gpr[18] = word(rt, self + 0x18u);
-        call_here(rt, ctx, 0x08B3457Cu);
-        ctx.gpr[2] = ctx.gpr[18];
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-}
-// Calls 0x08B344E0 and 0x08B3457C on the global 0x08CF4994, with the word at +0x1C of a0 read between them; returns it in v0.
-void func_089A6F38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kGlobal = 0x08CF4994u;
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[16] = high_half(kGlobal);
-        ctx.gpr[17] = self;
-        ctx.gpr[4] = kGlobal;
-        call_here(rt, ctx, 0x08B344E0u);
-        ctx.gpr[4] = kGlobal;
-        ctx.gpr[18] = word(rt, self + 0x1Cu);
-        call_here(rt, ctx, 0x08B3457Cu);
-        ctx.gpr[2] = ctx.gpr[18];
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-}
-// Calls 0x08B344E0 and 0x08B3457C on the global 0x08CF4994, with the word at +0x14 of a0 read between them; returns it in v0.
-void func_089A70D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kGlobal = 0x08CF4994u;
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[16] = high_half(kGlobal);
-        ctx.gpr[17] = self;
-        ctx.gpr[4] = kGlobal;
-        call_here(rt, ctx, 0x08B344E0u);
-        ctx.gpr[4] = kGlobal;
-        ctx.gpr[18] = word(rt, self + 0x14u);
-        call_here(rt, ctx, 0x08B3457Cu);
-        ctx.gpr[2] = ctx.gpr[18];
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-}
 // Calls 0x08B344E0 on the global 0x08CF5134u, then 0x089CDFC4u on a0 and keeps its result; that result is then passed through 0x08B3457C on the
 // global again, and returned in v0.
 void func_089CDFF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2703,10 +2636,6 @@ HOT184(0x08994D78u, func_08994D78, Word);
 // HOT184(0x08994DC4u, func_08994DC4, Word);  // no comparable synthetic case yet
 HOT184(0x08996308u, func_08996308, Float);
 HOT184(0x089A5314u, func_089A5314, Word);
-HOT184(0x089A56E0u, func_089A56E0, Word);
-HOT184(0x089A6EA4u, func_089A6EA4, Word);
-HOT184(0x089A6F38u, func_089A6F38, Word);
-HOT184(0x089A70D4u, func_089A70D4, Word);
 HOT184(0x089CDFF0u, func_089CDFF0, Word);
 HOT184(0x089CE124u, func_089CE124, Word);
 // HOT184(0x089E8848u, func_089E8848, Word);  // no comparable synthetic case yet

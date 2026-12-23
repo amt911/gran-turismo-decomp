@@ -201,55 +201,6 @@ void func_08C10A58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // slot words are set (+4 cleared), 08C771D4 is called on the object's +8 slot, then 08C54A7C, and 08C7835C decides whether the
 // object's flag word is updated through 08C54CFC (with a1 = 0 or with its own +0x14 | 4).
 void func_08C794CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x14u), G[21]); G[21] = G[5] + 4u; put(rt, frame.at(0x10u), G[20]); G[20] = G[5] + 8u; put(rt, frame.at(0xCu), G[19]); G[19] = G[6]; put(rt, frame.at(8u), G[18]); G[18] = G[7]; put(rt, frame.at(4u), G[17]); G[17] = G[4] + 8u; put(rt, frame.at(0u), G[16]); G[16] = G[4]; put(rt, frame.at(0x18u), G[31]); G[3] = word(rt, G[5] + 4u); G[8] = word(rt, G[5]); G[9] = word(rt, G[5] + 0xCu); G[2] = word(rt, G[3] - 0xCu); put(rt, G[4] + 4u, 0u); G[2] = G[4] + G[2]; G[3] = word(rt, G[8] - 0xCu); G[4] = word(rt, G[5] + 8u); G[3] = G[16] + G[3]; put(rt, G[2], G[4]); G[4] = G[17]; put(rt, G[16], G[8]); put(rt, G[3], G[9]); call_here(rt, ctx, 0x08C771D4u); G[2] = word(rt, G[16]); G[5] = G[17]; G[4] = word(rt, G[2] - 0xCu); G[4] = G[16] + G[4]; call_here(rt, ctx, 0x08C54A7Cu); G[4] = G[17]; G[5] = G[19]; G[6] = G[18] | 8u; call_here(rt, ctx, 0x08C7835Cu); if (G[2] != 0u) { G[2] = word(rt, G[16]); G[5] = 0u; G[4] = word(rt, G[2] - 0xCu); G[4] = G[16] + G[4]; call_here(rt, ctx, 0x08C54CFCu); } else { G[2] = word(rt, G[16]); G[4] = word(rt, G[2] - 0xCu); G[4] = G[16] + G[4]; G[5] = word(rt, G[4] + 0x14u); G[5] |= 4u; call_here(rt, ctx, 0x08C54CFCu); } G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
-// Two-stage update of the record at a0: 0881A8C0 and 0881A8F0 give the first and second counts; when the first is positive, 0881A880
-// returns a slot whose byte at +2 is decremented, the record's +4 word (when the second count is 1) and +8 word are decremented, and when
-// the first count is exactly 1, 0881AE5C, 0881AC4C and 0881AC30 finish it. Returns 1 when the first count was positive, else 0.
-void func_0881B9B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}, {31u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {17u, 0x4u}});
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[6];
-    const u32 tag = ctx.gpr[7];
-    const u32 extra = ctx.gpr[8];
-    call_here(rt, ctx, 0x0881A8C0u);
-    const u32 first = ctx.gpr[2];
-    ctx.gpr[4] = self;
-    ctx.gpr[6] = key;
-    ctx.gpr[7] = tag;
-    call_here(rt, ctx, 0x0881A8F0u);
-    const u32 second = ctx.gpr[2];
-    ctx.gpr[4] = self;
-    ctx.gpr[6] = key;
-    ctx.gpr[7] = tag;
-    u32 result = 0u;
-    if (static_cast<std::int32_t>(first) > 0) {
-        call_here(rt, ctx, 0x0881A880u);
-        const u32 slot = ctx.gpr[2] + extra;
-        store8(slot + 2u, load8(slot + 2u) - 1u);
-        ctx.gpr[5] = 1u;
-        ctx.gpr[4] = self;
-        ctx.gpr[6] = key;
-        ctx.gpr[7] = tag;
-        ctx.gpr[8] = extra;
-        if (second == 1u) put(rt, self + 4u, word(rt, self + 4u) - 1u);
-        put(rt, self + 8u, word(rt, self + 8u) - 1u);
-        result = 1u;
-        if (first == 1u) {
-            call_here(rt, ctx, 0x0881AE5Cu);
-            ctx.gpr[4] = self;
-            ctx.gpr[6] = key;
-            ctx.gpr[7] = tag;
-            ctx.gpr[8] = extra;
-            call_here(rt, ctx, 0x0881AC4Cu);
-            ctx.gpr[4] = self;
-            ctx.gpr[6] = key;
-            ctx.gpr[7] = tag;
-            ctx.gpr[8] = extra;
-            call_here(rt, ctx, 0x0881AC30u);
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // Runs 0881BD98 into a temporary, then 0881B068 on its pointer (with 08C98F48 as the message when it is null), frees the temporary and
 // calls 0881BF5C with the two arguments. When both of its results are -1 the pointer is released through 08A97A6C, 08A5BAD8 and 08A5B9EC;
 // otherwise 0881AD9C and 08A85B1C handle the pair.
@@ -316,61 +267,6 @@ void func_088BA30C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
     if (next_low_again != 1u || next_high_again != 0u) return;
     tail_call(ctx, 0x08BB1F48u, {});
-}
-// Stores the argument (f12) and its square-based terms as three floats at a0, then runs the double-precision helpers 08B70F28 / 08B71394 /
-// 08B71720 / 08B71EC8 on the constants 0x400921FB54442D18 (pi), 4.0 and 3.0 (the 0x40080000 word) and writes the results back at a0+8 and +0xC.
-void func_088F63C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{53u, 0x14u}, {52u, 0x10u}, {18u, 0x8u}, {31u, 0xCu}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 out = ctx.gpr[4];
-    const float x = ctx.fpr[14];
-    const float a = ctx.fpr[12];
-    const float square = psp_mul(x, x);
-    ctx.fpr[0] = x + x;
-    put_float(rt, out, a);
-    put_float(rt, out + 4u, ctx.fpr[13]);
-    put_float(rt, out + 0x10u, ctx.fpr[0]);
-    ctx.fpr[12] = psp_mul(x, square);
-    call_here(rt, ctx, 0x08B70F28u);
-    ctx.gpr[6] = 0x54442D18u;
-    ctx.gpr[7] = 0x400921FBu;
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = ctx.gpr[3];
-    call_here(rt, ctx, 0x08B71394u);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = ctx.gpr[3];
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0x40100000u;
-    call_here(rt, ctx, 0x08B71394u);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = ctx.gpr[3];
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0x40080000u;
-    call_here(rt, ctx, 0x08B71720u);
-    ctx.fpr[12] = a;
-    const u32 lo = ctx.gpr[2];
-    const u32 hi = ctx.gpr[3];
-    call_here(rt, ctx, 0x08B70F28u);
-    ctx.gpr[6] = ctx.gpr[2];
-    ctx.gpr[7] = ctx.gpr[3];
-    ctx.gpr[4] = lo;
-    ctx.gpr[5] = hi;
-    call_here(rt, ctx, 0x08B71394u);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = ctx.gpr[3];
-    call_here(rt, ctx, 0x08B71EC8u);
-    ctx.fpr[12] = square;
-    put_float(rt, out + 8u, ctx.fpr[0]);
-    call_here(rt, ctx, 0x08B70F28u);
-    ctx.gpr[6] = 0x54442D18u;
-    ctx.gpr[7] = 0x400921FBu;
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = ctx.gpr[3];
-    call_here(rt, ctx, 0x08B71394u);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[5] = ctx.gpr[3];
-    call_here(rt, ctx, 0x08B71EC8u);
-    put_float(rt, out + 0xCu, ctx.fpr[0]);
 }
 // Advances the 0x80-capped counter at a1+0x1AC (store value kept in a0) and clears the three words at a0. For a counter index >= 0 the
 // records at a1+0x1B0 are walked down from the top entry (each 0xC bytes): 08B4AA34 runs on each, and the three floats of the record
@@ -448,11 +344,9 @@ HOT250(0x08C00EB8u, func_08C00EB8, Word);
 // HOT250(0x08C268C0u, func_08C268C0, Word);  // no comparable synthetic case yet
 // HOT250(0x08C10A58u, func_08C10A58, Word);  // no comparable synthetic case yet
 // HOT250(0x08C794CCu, func_08C794CC, Word);  // no comparable synthetic case yet
-HOT250(0x0881B9B4u, func_0881B9B4, Word);
 // HOT250(0x0881E9C4u, func_0881E9C4, Word);  // no comparable synthetic case yet
 // HOT250(0x088566E8u, func_088566E8, Word);  // no comparable synthetic case yet
 // HOT250(0x0887A600u, func_0887A600, Word);  // no comparable synthetic case yet
 // HOT250(0x088569CCu, func_088569CC, Word);  // no comparable synthetic case yet
 HOT250(0x088BA30Cu, func_088BA30C, Word);
-HOT250(0x088F63C8u, func_088F63C8, Word);
 HOT250(0x08911594u, func_08911594, Word);

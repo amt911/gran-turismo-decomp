@@ -169,71 +169,6 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C98408 and 0x08C98410 through 0x08A69B3C/0x08969160/0x08A7BFD0, each released afterwards, then the ready byte.
 
 // --- 0896275C: releases the two reference-counted members at +0 and +8 (each with the sub-object at +0x6C / +0x40 and a
-// pair of counters at +4 / +8 whose last release runs the virtual at +8 / +0xC); the last release is a tail call.
-void func_0896275C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 tail_target = 0u;
-    u32 tail_reference = 0u;
-    {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    if (word(rt, self) != 0u) {
-        call(rt, ctx, 0x08B34888u, {word(rt, self) + 0x6Cu});
-        const u32 object = word(rt, self);
-        const u32 reference = word(rt, self + 4u);
-        ctx.gpr[17] = reference;
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);  // delay slot of the jal
-        call(rt, ctx, 0x08B34B24u, {object + 0x6Cu});
-        ctx.gpr[3] = reference + 4u;  // delay slot of the beqz: set even for a null reference
-        if (reference != 0u) {
-            u32 old = word(rt, reference + 4u);
-            put(rt, reference + 4u, old - 1u);
-            ctx.gpr[2] = 1u;
-            if (old == 1u) {
-                ctx.gpr[3] = word(rt, reference);
-                call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 8u), {reference});
-                ctx.gpr[3] = reference + 8u;
-                old = word(rt, reference + 8u);
-                put(rt, reference + 8u, old - 1u);
-                ctx.gpr[2] = 1u;
-                if (old == 1u) {
-                    ctx.gpr[3] = word(rt, reference);
-                    call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 0xCu), {reference});
-                }
-            }
-        }
-    }
-    const u32 member = word(rt, self + 8u);
-    if (member == 0u) return;
-    call(rt, ctx, 0x08B34888u, {member + 0x40u});
-    const u32 object = word(rt, self + 8u);
-    const u32 reference = word(rt, self + 0xCu);
-    ctx.gpr[17] = reference;
-    put(rt, self + 8u, 0u);
-    put(rt, self + 0xCu, 0u);  // delay slot of the jal
-    call(rt, ctx, 0x08B34B24u, {object + 0x40u});
-    ctx.gpr[3] = reference + 4u;
-    if (reference == 0u) return;
-    u32 old = word(rt, reference + 4u);
-    put(rt, reference + 4u, old - 1u);
-    ctx.gpr[2] = 1u;
-    if (old != 1u) return;
-    ctx.gpr[3] = word(rt, reference);
-    call_indirect(rt, ctx, word(rt, ctx.gpr[3] + 8u), {reference});
-    ctx.gpr[3] = reference + 8u;
-    old = word(rt, reference + 8u);
-    put(rt, reference + 8u, old - 1u);
-    ctx.gpr[2] = 1u;
-    if (old != 1u) return;
-    ctx.gpr[2] = word(rt, reference);
-    tail_target = word(rt, ctx.gpr[2] + 0xCu);
-    tail_reference = reference;
-    }
-    if (tail_reference != 0u) tail_call(ctx, tail_target, {tail_reference});
-}
-
 // --- 08ADD8D8: looks `name` (a1) up in the table behind a0 (guarding a negative a0 and an empty a1), optionally
 // switching to the entry's alternative text when the first match is not usable; writes the found text to *a2.
 
@@ -449,4 +384,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p16::name, gt::ReturnKind::kind)
-NEW21(0x0896275Cu, func_0896275C, Void);

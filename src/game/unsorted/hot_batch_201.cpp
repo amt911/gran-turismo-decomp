@@ -912,10 +912,6 @@ void func_089B527C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         G[2] = node;
     }
 }
-// Makes a 0x2C block (0x08A5BC20, align 4), fills it through 0x089C3684 with a1, a2 and the entry's float arguments, stores
-// that result in the frame and calls 0x08965854(a0, frame) with the entry a0. Returns that call's v0.
-// Allocates 0x2C bytes (0x08A5BC20), calls 0x089C3684(block, a1, a2) with f12 / f13 as they came in, then 0x08965854(a0, &result).
-void func_089C3C04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x40u); put_float(rt, frame.at(0x34u), ctx.fpr[21]); ctx.fpr[21] = ctx.fpr[13]; put_float(rt, frame.at(0x30u), ctx.fpr[20]); ctx.fpr[20] = ctx.fpr[12]; G[19] = G[4]; G[4] = 0x2Cu; G[17] = G[5]; G[5] = 4u; G[18] = G[6]; call_here(rt, ctx, 0x08A5BC20u); ctx.fpr[12] = ctx.fpr[20]; ctx.fpr[13] = ctx.fpr[21]; G[4] = G[2]; G[5] = G[17]; G[6] = G[18]; G[16] = G[2]; call_here(rt, ctx, 0x089C3684u); G[4] = G[19]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[16]); call_here(rt, ctx, 0x08965854u); ctx.fpr[21] = float_at(rt, frame.at(0x34u)); ctx.fpr[20] = float_at(rt, frame.at(0x30u)); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 void func_089D8C20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CBCDE0u; G[16] = G[4]; G[5] = 0xFFFFFFFFu; G[3] = word(rt, G[4] + 0x78u); put(rt, G[16], G[2]); G[4] = G[3] - 4u; G[17] = G[3] - 0xCu; G[3] = 0x08CBCFCCu; G[2] = 0x08D74FD0u; put(rt, G[16] + 0x38u, G[3]); if (G[17] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[17]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08A101F8u); G[4] = G[16]; G[5] = 0xA8u; G[6] = 4u; call_here(rt, ctx, 0x08A5BC54u); } G[16] = s0; G[17] = s1; }
 // Key loop: while the key is nonzero, 0x08A00448(self, key) nonzero tail-calls 0x0896726C(key, a2, a3); otherwise
 // 0x08968A38(key, key) gives the next key. Ends with v0 = 0 when the loop runs out.
@@ -1610,7 +1606,6 @@ HOT201(0x0896429Cu, func_0896429C, Word);
 // HOT201(0x089ABA7Cu, func_089ABA7C, Word);  // no comparable synthetic case yet
 // HOT201(0x089B3F78u, func_089B3F78, Word);  // no comparable synthetic case yet
 HOT201(0x089B527Cu, func_089B527C, Word);
-HOT201(0x089C3C04u, func_089C3C04, Word);
 // HOT201(0x089D8C20u, func_089D8C20, Word);  // no comparable synthetic case yet
 HOT201(0x089FBB78u, func_089FBB78, Word);
 // HOT201(0x08A13900u, func_08A13900, Word);  // no comparable synthetic case yet

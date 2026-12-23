@@ -405,126 +405,6 @@ void func_0889A19C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (flag != 0u) store8(self + 0xB08u, 1u);
     ctx.gpr[2] = load8(self + 0xB09u);
 }
-// 0x088F6DFC (a0 = the object, a1..a3 and f12, f13 = the parameters): 0x088F63C8 and 0x088F7364 fill a scratch block on the
-// stack; from its three floats the object's block at +0x34 gets f13, 27.0, a quotient (with 0.5) through 0x088F6C54 on
-// +0x50, -0.2 and f12. Then bit 11 of the word at +0x100 is cleared, bit 10 set and its low byte zeroed. The constants are the
-// ones the asm loads.
-void func_088F6DFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    auto &F = ctx.fpr;
-    GuestFrame frame(ctx, 0x50u);
-    put(rt, frame.at(0x28u), G[18]);
-    put(rt, frame.at(0x24u), G[17]);
-    put(rt, frame.at(0x20u), G[16]);
-    put(rt, frame.at(0x30u), G[31]);
-    put(rt, frame.at(0x2Cu), G[19]);
-    put_float(rt, frame.at(0x44u), F[21]);
-    put_float(rt, frame.at(0x40u), F[20]);
-    const u32 object = G[4];
-    const u32 a1_in = G[5];
-    const u32 a2_in = G[6];
-    const u32 a3_in = G[7];
-    const float f12_in = F[12];
-    const float f13_in = F[13];
-
-    F[14] = std::bit_cast<float>(0x3A83126Fu);
-    F[12] = std::bit_cast<float>(0x45F61000u);
-    F[13] = std::bit_cast<float>(0x40266666u);
-    G[4] = frame.at(0u);
-    call_here(rt, ctx, 0x088F63C8u);
-    G[4] = object;
-    G[5] = a1_in;
-    G[6] = a2_in;
-    G[7] = frame.at(0u);
-    call_here(rt, ctx, 0x088F7364u);
-
-    const u32 block = object + 0x34u;
-    F[1] = float_at(rt, frame.at(0xCu));
-    F[0] = 0.5f;
-    F[2] = float_at(rt, frame.at(8u));
-    F[1] = F[1] * F[0];
-    F[0] = float_at(rt, frame.at(4u));
-    put_float(rt, block, f13_in);
-    F[1] = F[1] * F[0];
-    F[0] = std::bit_cast<float>(0x41D80000u);
-    put_float(rt, block + 4u, F[0]);
-    F[1] = F[1] / F[2];
-    G[5] = a3_in;
-    G[4] = object + 0x50u;
-    put_float(rt, block + 0x18u, F[1]);
-    call_here(rt, ctx, 0x088F6C54u);
-    F[0] = std::bit_cast<float>(0xBE60389Bu);
-    put_float(rt, block + 0x3Cu, F[0]);
-    put_float(rt, block + 0x38u, f12_in);
-    G[2] = word(rt, object + 0x100u);
-    G[2] &= ~(1u << 11);
-    G[2] |= 0x400u;
-    put(rt, object + 0x100u, G[2]);
-    store8(object + 0x100u, 0u);
-    G[31] = word(rt, frame.at(0x30u));
-}
-// 0x08902554 (a0 = the object, a1 = a pointer, a2 = a pointer to a float triple): returns 0 when the pair's first float is
-// below the object's +0x24 float. Otherwise it takes the smaller of the object's +0x30 float and the pair's first float, and
-// calls 0x08908A14 when the +0x8C or +0x90 word of the object is zero; if both are set, it calls 0x08901DB8 with the
-// +0x94 count minus one.
-void func_08902554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x30u), G[31]);
-    const u32 object = G[4];
-    const u32 input_a1 = G[5];
-    const u32 pair = G[6];
-    float f0 = float_at(rt, pair + 4u);
-    const float limit = float_at(rt, object + 0x24u);
-    G[2] = 0u;
-    if (!(f0 < limit)) {
-        G[2] = word(rt, object + 0x8Cu);
-        bool path_b = false;
-        if (G[2] != 0u) {
-            G[2] = word(rt, object + 0x90u);
-            path_b = G[2] != 0u;
-        }
-        if (!path_b) {
-            const float object_f1 = float_at(rt, object + 0x30u);
-            if (!(f0 < object_f1)) f0 = object_f1;
-            const float pair_f2 = float_at(rt, pair);
-            const float pair_f1 = float_at(rt, pair + 8u);
-            put_float(rt, frame.at(0x1Cu), f0);
-            put_float(rt, frame.at(0x18u), pair_f2);
-            put_float(rt, frame.at(0x28u), -1.0f);
-            put(rt, frame.at(0x24u), 0u);
-            put(rt, frame.at(0x2Cu), 0u);
-            put_float(rt, frame.at(0x20u), pair_f1);
-            G[4] = input_a1;
-            G[5] = object;
-            G[6] = frame.at(0x18u);
-            G[7] = pair;
-            G[8] = input_a1;
-            call_here(rt, ctx, 0x08908A14u);
-        } else {
-            float f1 = f0;
-            const float object_f0 = float_at(rt, object + 0x30u);
-            const float pair_f3 = float_at(rt, pair);
-            put_float(rt, frame.at(0x0u), pair_f3);
-            if (!(f1 < object_f0)) f1 = object_f0;
-            const u32 count = word(rt, object + 0x94u) - 1u;
-            const float pair_f0 = float_at(rt, pair + 8u);
-            put_float(rt, frame.at(0x4u), f1);
-            put_float(rt, frame.at(0xCu), pair_f3);
-            put_float(rt, frame.at(0x10u), limit);
-            put_float(rt, frame.at(0x14u), pair_f0);
-            put_float(rt, frame.at(0x8u), pair_f0);
-            G[4] = object;
-            G[5] = input_a1;
-            G[6] = object + 0x20u;
-            G[7] = frame.at(0x0u);
-            G[8] = frame.at(0xCu);
-            G[9] = 0u;
-            G[10] = count;
-            G[11] = 0u;
-            call_here(rt, ctx, 0x08901DB8u);
-        }
-    }
-    G[31] = word(rt, frame.at(0x30u));
-}
 // 0x0892B7E8 (a0 = the object, a1 = a value, a2 = a record): the record's +0x24 word, with the object's old word cleared, becomes the
 // object's new word; bits 4, 5, 6 go to the object's +0x14, +0x15, +0x16 flags, and bits 4 and 6 call 0x0892B778 and 0x0892B7D0.
 // The record's +0x34 word plus bit 7 minus bit 8 is the count; when it is set, 0x0892B768 runs and, with a non-zero result, 0x0892B7E0's
@@ -869,8 +749,6 @@ HOT278(0x08806628u, func_08806628, Word);
 // HOT278(0x0885046Cu, func_0885046C, Word);  // no comparable synthetic case yet
 HOT278(0x0887C3ACu, func_0887C3AC, Word);
 HOT278(0x0889A19Cu, func_0889A19C, Word);
-HOT278(0x088F6DFCu, func_088F6DFC, Word);
-HOT278(0x08902554u, func_08902554, Word);
 HOT278(0x0892B7E8u, func_0892B7E8, Word);
 HOT278(0x089DB454u, func_089DB454, Word);
 HOT278(0x08A02110u, func_08A02110, Word);

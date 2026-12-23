@@ -543,12 +543,6 @@ void func_08938554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x20u, 0u);
 }
 void func_0893C4F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[1] = 0x40490FDBu; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[3] = float_at(rt, G[4]); ctx.fpr[1] = std::bit_cast<float>(bits_of(ctx.fpr[3]) & 0x7FFFFFFFu); ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[0]; G[1] = 0x40C90FDBu; ctx.fpr[2] = std::bit_cast<float>(G[1]); ctx.fpr[0] = 0.0f; ctx.fpr[4] = ctx.fpr[2]; ctx.fpr[1] = ctx.fpr[1] / ctx.fpr[2]; const bool negative = ctx.fpr[3] < ctx.fpr[0]; ctx.fpr[0] = std::bit_cast<float>(static_cast<std::uint32_t>(trunc_w_s(ctx.fpr[1]))); if (!negative) { G[1] = 0xC0C90FDBu; ctx.fpr[4] = std::bit_cast<float>(G[1]); } ctx.fpr[0] = static_cast<float>(static_cast<std::int32_t>(bits_of(ctx.fpr[0]))); ctx.fpr[0] = psp_mul(ctx.fpr[4], ctx.fpr[0]); ctx.fpr[0] = ctx.fpr[3] + ctx.fpr[0]; }
-// 0x089424EC: with n = the byte at a0+0x149D (n > 0), sums c[i] * (a[i]^2 + b[i]^2) over the floats of a1, a2, a3 (a1 + 4i, ...).
-// Returns (f13 - sum) * f12 + sum; with n <= 0 the sum is 0.
-void func_089424EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[9] = load8(G[4] + 0x149Du); ctx.fpr[3] = 0.0f; if (static_cast<std::int32_t>(G[9]) > 0) { G[8] = 0u; G[4] = 0u; do { G[2] = G[5] + G[4]; G[3] = G[4] + G[6]; ctx.fpr[1] = float_at(rt, G[2]); ctx.fpr[2] = float_at(rt, G[3]); G[2] = G[7] + G[4]; ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[1]); ctx.fpr[2] = psp_mul(ctx.fpr[2], ctx.fpr[2]); ctx.fpr[0] = float_at(rt, G[2]); G[8] += 1u; G[4] += 4u; ctx.fpr[1] = ctx.fpr[1] + ctx.fpr[2]; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[1]); ctx.fpr[3] = ctx.fpr[3] + ctx.fpr[0]; } while (G[9] != G[8]); } ctx.fpr[0] = ctx.fpr[13] - ctx.fpr[3]; ctx.fpr[0] = psp_mul(ctx.fpr[0], ctx.fpr[12]); ctx.fpr[0] = ctx.fpr[0] + ctx.fpr[3]; }
-// 0x08950714: clears the two bytes at a1; with a0 < 12 (unsigned) it sets them from the bits of 1 << a0: bytes at +1 when
-// (bit & 0x81), both when (bit & 0xF7C), and byte at +0 when (bit & 2).
-void func_08950714(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = 1u; G[2] = G[6] << (G[4] & 31u); G[4] = G[4] < 0xCu ? 1u : 0u; G[3] = G[2] & 0x81u; store8(G[5], 0u); store8(G[5] + 1u, 0u); if (G[4] == 0u) return; G[4] = G[2] & 0xF7Cu; if (G[3] != 0u) { store8(G[5] + 1u, G[6]); return; } G[2] &= 2u; if (G[4] != 0u) { store8(G[5] + 1u, G[6]); store8(G[5], G[6]); return; } if (G[2] != 0u) store8(G[5], G[6]); }
 // 0x08956758: saves f20 = f12; for i = 0..3 calls 0x08955300(a0, i) and stores f20 at the result's +0x84.
 void func_08956758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -1021,10 +1015,6 @@ void func_089CFCCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B3457Cu, {0x08CF5134u});
     ctx.gpr[2] = result;
 }
-// 0x08A03C80 (a0 = table, a1 = index, a2 = pointer to an object word): the float at table + 0x20 + 4 * index becomes the result of
-// the object's virtual slot 0x54, called with the object. A null object first runs 0x08A5BB7C(0x08CA8D38). The asm shifts a1 in place
-// (a1 = index * 4) and the callees see that value.
-void func_08A03C80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = G[4] + 0x20u; G[5] <<= 2; G[16] = word(rt, G[6]); G[4] = 0x08CA8D38u; G[17] = G[2] + G[5]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); put_float(rt, G[17], ctx.fpr[0]); } G[16] = s0; G[17] = s1; }
 // 0x08A13A7C (a0 = object, f12 = a float): 0x08B34888(object + 0x10) first; f12 is then the float again, and when the byte at +0x1F6
 // is set 0x08ACD174(object + 0x240) runs. Last, it tail-calls 0x08B34B24 with a0 = object + 0x10.
 void func_08A13A7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4] + 0x10u; G[16] = G[4]; G[4] = G[17]; put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; call_here(rt, ctx, 0x08B34888u); G[4] = G[16] + 0x240u; G[2] = load8(G[16] + 0x1F6u); ctx.fpr[12] = ctx.fpr[20]; if (G[2] != 0u) call_here(rt, ctx, 0x08ACD174u); G[4] = G[17]; } G[16] = s0; G[17] = s1; ctx.fpr[20] = f20; jump(ctx, 0x08B34B24u); }
@@ -2589,8 +2579,6 @@ HOT188(0x089320A4u, func_089320A4, DoubleWord);
 HOT188(0x08932100u, func_08932100, DoubleWord);
 HOT188(0x08938554u, func_08938554, Word);
 HOT188(0x0893C4F0u, func_0893C4F0, Float);
-HOT188(0x089424ECu, func_089424EC, Float);
-HOT188(0x08950714u, func_08950714, Word);
 HOT188(0x08956758u, func_08956758, Word);
 HOT188(0x0895B5B0u, func_0895B5B0, Word);
 HOT188(0x0895B60Cu, func_0895B60C, Word);
@@ -2621,7 +2609,6 @@ HOT188(0x089CF8C8u, func_089CF8C8, Word);
 HOT188(0x089CF978u, func_089CF978, Word);
 HOT188(0x089CFC00u, func_089CFC00, Word);
 HOT188(0x089CFCCCu, func_089CFCCC, Word);
-HOT188(0x08A03C80u, func_08A03C80, Word);
 HOT188(0x08A13A7Cu, func_08A13A7C, Word);
 // HOT188(0x08A13AD8u, func_08A13AD8, Word);  // no comparable synthetic case yet
 HOT188(0x08A18EB8u, func_08A18EB8, Word);

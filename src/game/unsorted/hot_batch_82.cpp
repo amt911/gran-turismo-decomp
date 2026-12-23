@@ -1013,43 +1013,6 @@ void func_08C218D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {first});
 }
 
-// func_08933FB8(this): asks func_089368DC(func_089363FC(), -, this[0x36], this[0x37]); when it answers 0 the result is 0. Otherwise func_08936584(func_089363FC(), -, this[0x36], this[0x37], &frame)
-// fills five byte pairs on the frame and four func_089324EC(this, 1, high, low) calls (bytes 7/4, 0xD/0xA, 0x12/0xF, 0x18/0x15) store their answers as bytes to this[0x14F .. 0x152]; v0 = 1.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_089368DC answering 0 (v0 = v1 = 0, the byte stores skipped).
-void func_08933FB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t first = word(rt, self + 0xD8u);
-    const std::uint32_t second = word(rt, self + 0xDCu);
-    std::uint32_t source = call_keep(rt, ctx, 0x089363FCu, {self});
-    if (call_keep(rt, ctx, 0x089368DCu, {source, ctx.gpr[5], first, second}) == 0u) {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    source = call_keep(rt, ctx, 0x089363FCu, {self});
-    (void)call_keep(rt, ctx, 0x08936584u, {source, ctx.gpr[5], first, second, frame.at(0u)});
-    const auto byte_of = [&](std::uint32_t offset) { return static_cast<std::uint32_t>(rt.memory().load8(frame.at(offset))); };
-    ctx.gpr[6] = byte_of(7u);
-    ctx.gpr[7] = byte_of(4u);
-    std::uint32_t answer = call_keep(rt, ctx, 0x089324ECu, {self, 1u, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[6] = byte_of(0xDu);
-    ctx.gpr[7] = byte_of(0xAu);
-    rt.memory().store8(self + 0x14Fu, static_cast<std::uint8_t>(answer));
-    answer = call_keep(rt, ctx, 0x089324ECu, {self, 1u, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[6] = byte_of(0x12u);
-    ctx.gpr[7] = byte_of(0xFu);
-    rt.memory().store8(self + 0x150u, static_cast<std::uint8_t>(answer));
-    answer = call_keep(rt, ctx, 0x089324ECu, {self, 1u, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[6] = byte_of(0x18u);
-    ctx.gpr[7] = byte_of(0x15u);
-    rt.memory().store8(self + 0x151u, static_cast<std::uint8_t>(answer));
-    answer = call_keep(rt, ctx, 0x089324ECu, {self, 1u, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[3] = 1u;
-    rt.memory().store8(self + 0x152u, static_cast<std::uint8_t>(answer));
-    ctx.gpr[2] = 1u;
-}
-
 // func_08C15E8C(vector, first, last): erase for 0x2C-byte elements. The elements from last to the end (count = ((end - last) >> 2) * 0xBA2E8BA3, the inverse of 11) move down to first; each
 // element copies words 0 and 1, words 2..5 and 6..9 (skipped when source and destination are the same), then word 10. func_08C15E7C(new end, end, &frame) destroys the tail and the end
 // pointer vector[1] loses (last - first) & ~3 bytes. v0 = first.
@@ -1734,7 +1697,6 @@ HOT82(0x08C1BE44u, func_08C1BE44, Word);
 HOT82(0x08C338D4u, func_08C338D4, Word);
 HOT82(0x08C33F44u, func_08C33F44, Word);
 HOT82(0x08C218D0u, func_08C218D0, Word);
-HOT82(0x08933FB8u, func_08933FB8, Word);
 // Not registered (no compared case changed memory (the erased range was empty or moved onto itself), so the gate cannot see its stores): HOT82(0x08C15E8Cu, func_08C15E8C, Word);
 HOT82(0x08BEDE74u, func_08BEDE74, Word);
 HOT82(0x08B89DD4u, func_08B89DD4, Word);

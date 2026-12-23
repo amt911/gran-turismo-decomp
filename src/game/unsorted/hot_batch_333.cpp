@@ -138,50 +138,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x089B00BC (a0 = an owner): under the lock at 0x08CF4A04 (0x08B3453C / 0x08B3457C; nothing happens when the lock is not taken) it fetches two
-// handles of the owner (0x089AA48C -> A, 0x089AB068 -> B; each is referenced with 0x08A5BA08 when it exists). Whichever of the two has
-// a non-null +4 is "live". When the live ones differ: a live A is copied to a temporary (0x089F5948) and passed to 0x0897783C with the owner's
-// +0x14, then B (live or not) is handed to 0x089B0044(owner, live B), and a live B goes through the same copy (0x089F5F9C -> 0x0897783C).
-// Both handles are released (0x08A5B930) at the end. v0 = the unlock call's result (0 when the lock was not taken).
-void func_089B00BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x24u}, {19u, 0x1Cu}, {31u, 0x28u}, {20u, 0x20u}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    const u32 lock = 0x08CF4A04u;
-    ctx.gpr[21] = 0x08CF0000u;
-    ctx.gpr[19] = owner;
-    if (call_set(rt, ctx, 0x08B3453Cu, {lock}) == 0u) return;
-    const u32 handle_a = call_set(rt, ctx, 0x089AA48Cu, {owner});
-    ctx.gpr[18] = handle_a;
-    if (handle_a != 0u) call_set(rt, ctx, 0x08A5BA08u, {handle_a});
-    const u32 handle_b = call_set(rt, ctx, 0x089AB068u, {owner});
-    ctx.gpr[17] = handle_b;
-    if (handle_b != 0u) call_set(rt, ctx, 0x08A5BA08u, {handle_b});
-    // A handle counts only when it is non-null and its +4 is set.
-    const bool live_a = handle_a != 0u && word(rt, handle_a + 0x4u) != 0u;
-    const bool live_b = handle_b != 0u && word(rt, handle_b + 0x4u) != 0u;
-    if ((live_a ? handle_a : 0u) != (live_b ? handle_b : 0u)) {
-        if (live_a) {
-            ctx.gpr[20] = word(rt, owner + 0x14u);
-            ctx.gpr[6] = handle_a;
-            ctx.gpr[16] = frame.at(0x4u);
-            call_set(rt, ctx, 0x089F5948u, {frame.at(0x4u), owner, handle_a});
-            call_set(rt, ctx, 0x0897783Cu, {ctx.gpr[20], frame.at(0x4u)});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-        }
-        call_set(rt, ctx, 0x089B0044u, {owner, live_b ? handle_b : 0u});
-        if (live_b) {
-            ctx.gpr[6] = handle_b;
-            ctx.gpr[16] = word(rt, owner + 0x14u);
-            call_set(rt, ctx, 0x089F5F9Cu, {frame.at(0x0u), owner, handle_b});
-            call_set(rt, ctx, 0x0897783Cu, {ctx.gpr[16], frame.at(0x0u)});
-            call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x0u)});
-        }
-    }
-    if (handle_b != 0u) call_set(rt, ctx, 0x08A5B930u, {handle_b});
-    if (handle_a != 0u) call_set(rt, ctx, 0x08A5B930u, {handle_a});
-    call_set(rt, ctx, 0x08B3457Cu, {lock});
-}
 // 0x08B7AE14 (a0 = an object): tears the object's nodes down. An object equal to the global at 0x08CE0E60 stops it at
 // once. The block at +0x40 gets its +4 / +8 filled from +0x44 and is released (0x08B82318(object, block)), then the list
 // at +0x48 the same way, the 15-bucket table at +0x4C bucket by bucket and its base (0x08B354A4(object, node)), the list
@@ -965,7 +921,6 @@ void func_088E44BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT333(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_333::name, gt::ReturnKind::kind)
-HOT333(0x089B00BCu, func_089B00BC, Word);
 // HOT333(0x08B7AE14u, func_08B7AE14, Word);  // no comparable synthetic case yet
 HOT333(0x0894C294u, func_0894C294, Word);
 // HOT333(0x089CDDF8u, func_089CDDF8, Word);  // no comparable synthetic case yet

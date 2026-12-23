@@ -93,65 +93,6 @@ private:
     float saved_[12];
 };
 
-// 0x0881BAC0 (a0 = this, a1..a3 and t0 = a key plus a destination index): the 30 records of 8 bytes from this + 0x354 are
-// scanned; 0x088A5EE0(record) answers two words and 0x088A6164(record) a third. A record whose pair is (-1, -1) ends the
-// search at index s3 (0x1D through 0x0881ACC0(this, 1, 1) when that index is negative), one whose words are (a2, a3) and
-// whose third is the saved t0 answers 0, and an exhausted scan reports through 0x0881ACC0 too and uses index 0x1D. Then
-// 0x088A79AC(sp, 0), 0x088A58A4(sp, a2, a3), 0x088A599C(sp, t0), 0x088A6C18(this + 0x354 + index * 8, sp) and
-// 0x088A7548(sp) run and v0 = 1.
-void func_0881BAC0(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    ctx.gpr[30] = self;
-    ctx.gpr[23] = 0x1Eu;
-    ctx.gpr[22] = 0xFFFFFFFFu;
-    ctx.gpr[21] = third;
-    ctx.gpr[20] = second;
-    ctx.gpr[19] = 0u;
-    ctx.gpr[18] = self + 0x354u;
-    put(rt, frame.at(0x10u), fourth);
-    u32 index = 0u;
-    for (;;) {
-        const GuestResult pair = call_result(rt, ctx, 0x088A5EE0u, {ctx.gpr[18], first, second, third});
-        const u32 left = pair.v0;
-        const u32 right = pair.v1;
-        ctx.gpr[16] = left;
-        ctx.gpr[17] = right;
-        const u32 probe = call(rt, ctx, 0x088A6164u, {ctx.gpr[18], first, second, third});
-        ctx.gpr[18] += 8u;
-        if (left == 0xFFFFFFFFu && right == 0xFFFFFFFFu) {
-            if (static_cast<s32>(ctx.gpr[19]) >= 0) {
-                index = ctx.gpr[19];
-            } else {
-                call(rt, ctx, 0x0881ACC0u, {self, 1u, 1u});
-                index = 0x1Du;
-            }
-            break;
-        }
-        const u32 scanned = ctx.gpr[19] + 1u;
-        ctx.gpr[19] = scanned;
-        if (left == second && right == third && word(rt, frame.at(0x10u)) == probe) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        if (scanned != 0x1Eu) continue;
-        call(rt, ctx, 0x0881ACC0u, {self, 1u, 1u});
-        index = 0x1Du;
-        break;
-    }
-    call(rt, ctx, 0x088A79ACu, {frame.at(0u), 0u});
-    call(rt, ctx, 0x088A58A4u, {frame.at(0u), ctx.gpr[5], second, third});
-    call(rt, ctx, 0x088A599Cu, {frame.at(0u), word(rt, frame.at(0x10u))});
-    call(rt, ctx, 0x088A6C18u, {(index << 3) + self + 0x354u, frame.at(0u)});
-    call(rt, ctx, 0x088A7548u, {frame.at(0u)});
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08B66D54 (f12 = a value): 0x08B6A1AC(f12) answers f21. With the mode word at 0x08C96698 not -1 and 0x08B6ECB0(f12)
 // answering 0, 0x08B663A4(f12) is compared with the float at 0x08CB62B4: above it the 0x28-byte request at sp is built (1
 // at +0, 0x08CB5E3C at +4, 0 at +0x20, then 0x08B70F28(f12)'s answer at +8 and +0x10, 1 at +0xC and +0x14, 0 at +0x18 and
@@ -467,7 +408,6 @@ void func_08BD48FC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1624(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1886::name, gt::ReturnKind::kind)
-NEW1624(0x0881BAC0u, func_0881BAC0, Word);
 NEW1624(0x08B66D54u, func_08B66D54, Float);
 NEW1624(0x08B73D9Cu, func_08B73D9C, Word);
 NEW1624(0x08996CBCu, func_08996CBC, Float);

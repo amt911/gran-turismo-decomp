@@ -644,10 +644,6 @@ void func_08907874(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float last = float_at(rt, next + 8u);
     ctx.fpr[0] = first + (last - first) * (ctx.fpr[12] - below) / (above - below);
 }
-// 0x0891A8F0 (a0 = a record, a1 = an output block, a2 = an owner): 0x088D390C(owner->+0x61C, frame, frame + 0xC, 6) with
-// f12 = the record's +0xC and f13 = 0 fills the frame; its six floats become the block's +0x40 and +0x50 triples, then
-// 0x088D2BC8(owner->+0x61C) answers f0, stored at the record's +0xC.
-void func_0891A8F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x30u); ctx.fpr[13] = 0.0f; G[7] = 6u; G[18] = G[6]; G[17] = G[4]; G[16] = G[5]; G[5] = frame.at(0u); G[4] = word(rt, G[6] + 0x61Cu); ctx.fpr[12] = float_at(rt, G[17] + 0xCu); G[6] = frame.at(0xCu); call_here(rt, ctx, 0x088D390Cu); ctx.fpr[4] = float_at(rt, frame.at(4u)); ctx.fpr[1] = float_at(rt, frame.at(8u)); ctx.fpr[3] = float_at(rt, frame.at(0xCu)); ctx.fpr[5] = float_at(rt, frame.at(0x10u)); ctx.fpr[2] = float_at(rt, frame.at(0x14u)); ctx.fpr[0] = float_at(rt, frame.at(0u)); G[2] = G[16] + 0x40u; G[3] = G[16] + 0x50u; put_float(rt, G[16] + 0x40u, ctx.fpr[0]); put_float(rt, G[2] + 8u, ctx.fpr[1]); put_float(rt, G[2] + 4u, ctx.fpr[4]); put_float(rt, G[16] + 0x50u, ctx.fpr[3]); put_float(rt, G[3] + 8u, ctx.fpr[2]); put_float(rt, G[3] + 4u, ctx.fpr[5]); G[4] = word(rt, G[18] + 0x61Cu); ctx.fpr[12] = float_at(rt, G[17] + 0xCu); call_here(rt, ctx, 0x088D2BC8u); put_float(rt, G[17] + 0xCu, ctx.fpr[0]); } G[16] = s0; G[17] = s1; G[18] = s2; }
 // 0x0892B558 (a0 = a record): clears the frame bytes +0x16..+0x1F and +3, has 0x08948B54(sp) fill the frame, then copies the
 // eight bytes at sp + 0x16 to the record's +0x16, the frame bytes +0x1E and +0x1F to +0x1E and +0x1F and the frame byte +3 to
 // +3; v0 ends at the record + 0x16.
@@ -1908,7 +1904,6 @@ HOT204(0x088B2DB0u, func_088B2DB0, Word);
 HOT204(0x088E5DC4u, func_088E5DC4, Word);
 HOT204(0x088EC28Cu, func_088EC28C, Word);
 HOT204(0x08907874u, func_08907874, Float);
-HOT204(0x0891A8F0u, func_0891A8F0, Word);
 HOT204(0x0892B558u, func_0892B558, Word);
 HOT204(0x08930C0Cu, func_08930C0C, Word);
 HOT204(0x08936D20u, func_08936D20, Word);

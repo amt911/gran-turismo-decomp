@@ -59,77 +59,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
     call_slot(rt, ctx, object, 0xCu);
 }
 
-// func_088FED3C(this = a0): func_088FE308(this), then func_08963418(&result, &{0x03200000, 0x05A00000}) answers two
-// (value, shared object) pairs that are assigned to the holders at this[0] + 0x10 and + 0x18; the temporaries are
-// released and the byte this + 0xB is set. v0 = 1.
-void func_088FED3C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    for (unsigned i = 0; i < 5u; ++i) put(rt, frame.at(0x20u + 4u * i), ctx.gpr[16u + i]);
-    put(rt, frame.at(0x34u), ctx.gpr[31]);
-
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[20] = self;
-    call(rt, ctx, 0x088FE308u, {self});
-
-    const u32 target = word(rt, self);
-    ctx.gpr[16] = target;
-    put(rt, frame.at(0u), 0x03200000u);
-    ctx.gpr[2] = 0x05A00000u;
-    put(rt, frame.at(4u), 0x05A00000u);
-    call(rt, ctx, 0x08963418u, {frame.at(8u), frame.at(0u)});
-
-    const u32 holders = target + 0x10u;
-    ctx.gpr[18] = holders;
-    const u32 first_value = word(rt, frame.at(8u));
-    const u32 first_current = word(rt, target + 0x14u);
-    const u32 first_object = word(rt, frame.at(0xCu));
-    const u32 first_cell = target + 0x14u;
-    ctx.gpr[17] = first_object;
-    ctx.gpr[19] = first_cell;
-    ctx.gpr[3] = first_current;
-    ctx.gpr[2] = first_value;
-    put(rt, target + 0x10u, first_value);
-    if (first_object != first_current) {
-        if (first_object != 0u) count_up(rt, ctx, first_object + 4u);
-        const u32 old_object = word(rt, first_cell);
-        ctx.gpr[16] = old_object;
-        if (old_object != 0u) release_shared(rt, ctx, old_object);
-        put(rt, first_cell, first_object);
-    }
-
-    const u32 second_value = word(rt, frame.at(0x10u));
-    const u32 second_current = word(rt, holders + 0xCu);
-    const u32 second_object = word(rt, frame.at(0x14u));
-    const u32 second_cell = holders + 0xCu;
-    ctx.gpr[16] = second_object;
-    ctx.gpr[19] = second_cell;
-    ctx.gpr[3] = second_current;
-    ctx.gpr[2] = second_value;
-    put(rt, holders + 8u, second_value);
-    u32 second_temporary = second_object;
-    if (second_object != second_current) {
-        if (second_object != 0u) count_up(rt, ctx, second_object + 4u);
-        const u32 old_object = word(rt, second_cell);
-        ctx.gpr[17] = old_object;
-        if (old_object != 0u) release_shared(rt, ctx, old_object);
-        put(rt, second_cell, second_object);
-        second_temporary = word(rt, frame.at(0x14u));
-        ctx.gpr[16] = second_temporary;
-    }
-
-    ctx.gpr[3] = second_temporary + 4u;
-    if (second_temporary != 0u) release_shared(rt, ctx, second_temporary);
-    const u32 first_temporary = word(rt, frame.at(0xCu));
-    ctx.gpr[16] = first_temporary;
-    ctx.gpr[3] = first_temporary + 4u;
-    if (first_temporary != 0u) release_shared(rt, ctx, first_temporary);
-
-    ctx.gpr[2] = 1u;
-    rt.memory().store8(self + 0xBu, 1u);
-    ctx.gpr[31] = word(rt, frame.at(0x34u));
-    for (unsigned i = 0; i < 5u; ++i) ctx.gpr[16u + i] = word(rt, frame.at(0x20u + 4u * i));
-}
-
 // func_08B30660(this = a0, a1, offset = a2:a3, data = t0, size = t1, t2, flag = t3; stack: byte, byte pointer):
 // a read-or-write request. With the stack byte set it goes straight to func_08B30538; otherwise func_08B2F704 is asked
 // first, and then a message built on the stack is sent through the import 0x08C7AEC0 on the handle this[3]; on success
@@ -140,4 +69,3 @@ void func_088FED3C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3582_f1::name, gt::ReturnKind::kind)
-NEWM(0x088FED3Cu, func_088FED3C, Word);

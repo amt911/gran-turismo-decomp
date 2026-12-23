@@ -255,68 +255,6 @@ u32 virtual_call(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::i
     return call_indirect(rt, ctx, word(rt, word(rt, object) + slot), arguments);
 }
 
-// 0x0890F664 (a0 = first, a1 = list, a2 = holder): holder's virtual +8 answers one count and 0x08AB8718(list) the other; the
-// smaller (signed) is the count and for every index below it holder's virtual +0xC(holder, index, 0) selects an object (0 when
-// it is null or when its +8 does not answer above zero; then the object is its +0xC(selected, 0)), the object's +0x24 answers the
-// value stored at first + 0x80 + 4 * index (the previous one is kept), its +0x10 fills sp + 8 and 0x08AB8A28(list, index, sp + 8)
-// runs, its +0x14 fills sp + 0x14 and 0x08AB8930(list, index, sp + 0x14) runs; an unchanged value runs its +0x18(object, sp + 8)
-// and 0x08AB8A04(list, index, sp + 8), else 0x08AB8720(list, index). Each step ends with 0x08AB897C(list, index, 0, 1.0).
-void func_0890F664(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 scratch = frame.at(8u);
-    ctx.gpr[22] = holder;
-    ctx.gpr[21] = list;
-    ctx.gpr[16] = first;
-    const u32 from_holder = virtual_call(rt, ctx, holder, 8u, {holder});
-    put(rt, frame.at(4u), from_holder);
-    const u32 from_list = call(rt, ctx, 0x08AB8718u, {list});
-    put(rt, frame.at(0u), from_list);
-    // the original re-reads sp + 4 after the call (a callee may have changed it through a pointer)
-    const u32 holder_count = word(rt, frame.at(4u));
-    const s32 count = static_cast<s32>(from_list) < static_cast<s32>(holder_count) ? static_cast<s32>(from_list) : static_cast<s32>(holder_count);
-    ctx.gpr[30] = static_cast<u32>(count);
-    ctx.gpr[2] = static_cast<s32>(from_list) < static_cast<s32>(holder_count) ? 1u : 0u;  // the slt left in v0
-    if (count <= 0) return;
-    ctx.gpr[20] = first;
-    ctx.gpr[23] = scratch;
-    u32 index = 0u;
-    u32 out = first;
-    while (static_cast<s32>(index) != count) {
-        ctx.gpr[19] = index;
-        u32 object = 0u;
-        ctx.gpr[18] = 0u;
-        const u32 selected = virtual_call(rt, ctx, holder, 0xCu, {holder, index, 0u});
-        ctx.gpr[16] = selected;
-        if (selected != 0u && static_cast<s32>(virtual_call(rt, ctx, selected, 8u, {selected})) > 0) {
-            object = virtual_call(rt, ctx, selected, 0xCu, {selected, 0u});
-            ctx.gpr[18] = object;
-        }
-        const u32 value = virtual_call(rt, ctx, object, 0x24u, {object});
-        const u32 previous = word(rt, out + 0x80u);
-        put(rt, out + 0x80u, value);
-        ctx.gpr[17] = previous;
-        ctx.gpr[16] = value;
-        virtual_call(rt, ctx, object, 0x10u, {object, scratch});
-        call(rt, ctx, 0x08AB8A28u, {list, index, scratch});
-        virtual_call(rt, ctx, object, 0x14u, {object, frame.at(0x14u)});
-        call(rt, ctx, 0x08AB8930u, {list, index, frame.at(0x14u)});
-        if (value == previous) {
-            virtual_call(rt, ctx, object, 0x18u, {object, scratch});
-            call(rt, ctx, 0x08AB8A04u, {list, index, scratch});
-        } else {
-            call(rt, ctx, 0x08AB8720u, {list, index});
-        }
-        call_floats(rt, ctx, 0x08AB897Cu, {list, index, 0u}, {1.0f});
-        ++index;
-        out += 4u;
-        ctx.gpr[20] = out;
-    }
-}
-
 // An `lbu / ori / sb` setter: the byte at `address` gets `bits` set and v0 is the new byte.
 void set_byte_bits(Runtime &rt, AllegrexContext &ctx, u32 address, u32 bits) {
     ctx.gpr[2] = rt.memory().load8(address) | bits;
@@ -508,4 +446,3 @@ void construct_object(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW110(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_110_s3::name, gt::ReturnKind::kind)
-NEW110(0x0890F664u, func_0890F664, Word);

@@ -232,51 +232,9 @@ void source_record_into_object(Runtime &rt, AllegrexContext &ctx, u32 target) {
     ctx.gpr[2] = call(rt, ctx, 0x089F9B74u, {frame.at(4u)});
 }
 
-// 0x089F9234 on its own, so 0x089F9308 (which shares the helper) keeps its body. It follows the asm exactly: s0-s3 and
-// ra are saved in the frame and reloaded from it, the s-registers hold the same values during the calls, the source's
-// vtable is read before the record is stored, and v0/v1/f0 of the last call are the exit values.
-void func_089F9234(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    put(rt, frame.at(0x38u), ctx.gpr[18]);
-    ctx.gpr[18] = frame.at(4u);  // the temporary
-    put(rt, frame.at(0x30u), ctx.gpr[16]);
-    ctx.gpr[16] = 0x08D74FD0u;  // the shared empty header
-    put(rt, frame.at(0x3Cu), ctx.gpr[19]);
-    ctx.gpr[19] = ctx.gpr[4];  // the object
-    put(rt, frame.at(0x40u), ctx.gpr[31]);
-    put(rt, frame.at(0x34u), ctx.gpr[17]);
-    ctx.gpr[17] = ctx.gpr[5];  // the source
-    call(rt, ctx, 0x089FA09Cu, {ctx.gpr[18], ctx.gpr[17]});
-
-    const u32 source = ctx.gpr[17];
-    const u32 vtable = word(rt, source);
-    put(rt, frame.at(0x18u), ctx.gpr[16] + 0xCu);
-    put(rt, frame.at(0x1Cu), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), 0x08CCFCB0u);
-    put(rt, frame.at(0x20u), ctx.gpr[18]);
-    call_indirect_result(rt, ctx, word(rt, vtable + 8u), {source, frame.at(0x14u), vtable});
-
-    const u32 header = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = header - 0xCu;
-    put(rt, frame.at(0x14u), 0x08CCD990u);
-    if (ctx.gpr[17] != ctx.gpr[16]) {
-        const u32 remaining = call(rt, ctx, 0x08B60804u, {header - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {ctx.gpr[17], frame.at(0u)});
-    }
-    call(rt, ctx, 0x089F7C44u, {ctx.gpr[19], ctx.gpr[18]});
-    call_result(rt, ctx, 0x089F9B74u, {ctx.gpr[18]});
-
-    ctx.gpr[31] = word(rt, frame.at(0x40u));
-    ctx.gpr[19] = word(rt, frame.at(0x3Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x38u));
-    ctx.gpr[17] = word(rt, frame.at(0x34u));
-    ctx.gpr[16] = word(rt, frame.at(0x30u));
-}
-
 } // namespace
 } // namespace new_batch_main_538_p14
 } // namespace gt::game
 
 #define NEW538(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_538_p14::name, gt::ReturnKind::kind)
-NEW538(0x089F9234u, func_089F9234, Word);

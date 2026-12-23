@@ -372,21 +372,6 @@ void func_08BFAA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // 08C576B4: 0x08C55FDC, then the handle call through vtable slot +0x30 (see null_handle_call).
 void func_08C576B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x30u), G[16]); G[16] = G[4]; G[6] = 0u; put(rt, frame.at(0x34u), G[17]); G[4] = frame.at(0u); G[17] = G[5]; put(rt, frame.at(0x38u), G[31]); G[5] = G[16]; call_here(rt, ctx, 0x08C55FDCu); G[2] = load8(frame.at(0u)); const bool ok = G[2] != 0u; G[2] = G[16]; if (ok) { G[3] = word(rt, G[16]); put(rt, frame.at(4u), 0u); G[2] = word(rt, G[3] - 0xCu); G[7] = G[16] + G[2]; G[4] = word(rt, G[7] + 0x84u); G[3] = 0xFFFFFFFFu; if (G[4] == 0u) { call_here(rt, ctx, 0x08B5A9FCu); } else { G[2] = word(rt, G[7] + 0x78u); G[10] = word(rt, G[4]); put(rt, frame.at(0x18u), G[2]); G[9] = G[17]; G[5] = frame.at(0x18u); put(rt, frame.at(0x14u), G[3]); G[6] = frame.at(0x10u); put(rt, frame.at(0x1Cu), G[3]); put(rt, frame.at(0x10u), 0u); G[2] = word(rt, G[10] + 0x30u); G[8] = frame.at(4u); call_here(rt, ctx, G[2]); put(rt, frame.at(8u), G[2]); put(rt, frame.at(0xCu), G[3]); put(rt, frame.at(0x20u), G[2]); put(rt, frame.at(0x24u), G[3]); G[3] = word(rt, frame.at(4u)); G[2] = G[16]; if (G[3] != 0u) { G[2] = word(rt, G[16]); G[4] = word(rt, G[2] - 0xCu); G[4] = G[16] + G[4]; G[5] = word(rt, G[4] + 0x14u) | G[3]; call_here(rt, ctx, 0x08C54CFCu); G[2] = G[16]; } } } G[17] = word(rt, frame.at(0x34u)); G[16] = word(rt, frame.at(0x30u)); } }
-// 089F5660: list call pair (see pair_setup).
-void func_089F5660(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    G[2] = 2u;
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x20u), G[31]);
-    put(rt, frame.at(0x1Cu), G[19]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x14u), G[17]);
-    if (G[6] == 2u) pair_setup(rt, ctx, frame, G[7], 0x089F5620u, 0x08CA82D8u);
-    G[19] = word(rt, frame.at(0x1Cu));
-    G[18] = word(rt, frame.at(0x18u));
-    G[17] = word(rt, frame.at(0x14u));
-    G[16] = word(rt, frame.at(0x10u));
-}
 // 089C5394: copy of 0890E7DC (see subdivide_pairs).
 void func_089C5394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x50u);
@@ -482,7 +467,6 @@ void func_08C585C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT232(0x0890E7DCu, func_0890E7DC, Word);
 HOT232(0x08BFAA94u, func_08BFAA94, Word);
 // HOT232(0x08C576B4u, func_08C576B4, Word);  // mismatched: the null-buffer path throws (func_08B5A9FC) and the original catch handler is not modelled
-HOT232(0x089F5660u, func_089F5660, Word);
 HOT232(0x089C5394u, func_089C5394, Word);
 HOT232(0x08AF5040u, func_08AF5040, Word);
 // HOT232(0x08BFB9D8u, func_08BFB9D8, Word);  // no comparable synthetic case yet

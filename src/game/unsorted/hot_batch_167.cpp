@@ -725,101 +725,7 @@ void func_088E77B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 // func_088E77B4 with other constants:
 void func_08C734B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = positive(word(rt, G[4] + 0x8u)) ? 1u : 0u; }
 void func_088EF918(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = positive(sext(rt.memory().load8(G[4] + 0xCBu), 8u)) ? 1u : 0u; }
-void func_088FDA54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = __builtin_bswap32(word(rt, G[4] + 0x10u)); }  // wsbw
-void func_08910C18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD8A0u); ctx.fpr[0] = float_at(rt, 0x08CDD8A0u); }
-// func_08910C18 with other constants:
-void func_088AB3A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD110u); ctx.fpr[0] = float_at(rt, 0x08CDD110u); }
-void func_088AB3B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CE301Cu); ctx.fpr[0] = float_at(rt, 0x08CE301Cu); }
-void func_088AB3F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD108u); ctx.fpr[0] = float_at(rt, 0x08CDD108u); }
-void func_088AB408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD104u); ctx.fpr[0] = float_at(rt, 0x08CDD104u); }
-void func_088AB420(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD100u); ctx.fpr[0] = float_at(rt, 0x08CDD100u); }
-void func_088CB4D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CE7414u); ctx.fpr[0] = float_at(rt, 0x08CE7414u); }
-void func_088CB4F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CE7418u); ctx.fpr[0] = float_at(rt, 0x08CE7418u); }
-void func_08949AAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDE08Cu); ctx.fpr[0] = float_at(rt, 0x08CDE08Cu); }
-void func_08949AB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDE088u); ctx.fpr[0] = float_at(rt, 0x08CDE088u); }
-void func_08B540F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CE0DD0u); ctx.fpr[0] = float_at(rt, 0x08CE0DD0u); }
-void func_08910C30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD89Cu); ctx.fpr[0] = float_at(rt, 0x08CDD89Cu); }
-void func_08910C48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD898u); ctx.fpr[0] = float_at(rt, 0x08CDD898u); }
-void func_08910C60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08CDD894u); ctx.fpr[0] = float_at(rt, 0x08CDD894u); }
-void func_089316D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 4u); G[2] = rt.memory().load16(G[3] + 0x58u); }
-// func_089316D0 with other constants:
-void func_0889FFB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 12u); G[2] = rt.memory().load16(G[3] + 0xAB4u); }
-void func_0889FFC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 12u); G[2] = rt.memory().load16(G[3] + 0xAB6u); }
-void func_08931970(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x10u); G[3] = word(rt, G[4] + 0x14u); }
-// func_08931970 with other constants:
-void func_08A5D920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[3] = word(rt, G[4] + 0x1Cu); }
-void func_08A5D944(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[3] = word(rt, G[4] + 0x1Cu); }
-void func_08A82C70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[3] = word(rt, G[4] + 0x1Cu); }
-void func_08A82C94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[3] = word(rt, G[4] + 0x1Cu); }
-void func_08A8AB78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[3] = word(rt, G[4] + 0x1Cu); }
-void func_08B11E78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x210u); G[3] = word(rt, G[4] + 0x214u); }
-void func_08B47DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x40u); G[3] = word(rt, G[4] + 0x44u); }
-void func_08BA4C44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x8u); G[3] = word(rt, G[4] + 0xCu); }
-// func_08BA4C44 with other constants:
-void func_08932564(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x8u); G[3] = word(rt, G[4] + 0xCu); }
-void func_08A5D8E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[3] = word(rt, G[4] + 0x1Cu); }
-void func_08A82C38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[3] = word(rt, G[4] + 0x1Cu); }
-void func_08A8A9D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x18u); G[3] = word(rt, G[4] + 0x1Cu); }
-void func_08C3CC40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x120u); G[3] = word(rt, G[4] + 0x124u); }
-void func_08950770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = rt.memory().load8(G[4] + 0x13u) != 0u ? 1u : 0u; }
-// func_08950770 with other constants:
-void func_08A974D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = rt.memory().load8(G[4] + 0x14u) != 0u ? 1u : 0u; }
-void func_08AB14A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = rt.memory().load8(G[4] + 0x14u) != 0u ? 1u : 0u; }
-void func_08AD62EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = rt.memory().load8(G[4] + 0x1Du) != 0u ? 1u : 0u; }
-void func_0895DC6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08CDE234u); G[2] = rt.memory().load8(0x08CDE234u); }
-// func_0895DC6C with other constants:
-void func_08AF7F58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08D47214u); G[2] = rt.memory().load8(0x08D47214u); }
-void func_08AF7F94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08D47212u); G[2] = rt.memory().load8(0x08D47212u); }
-void func_08AF7FAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08D47259u); G[2] = rt.memory().load8(0x08D47259u); }
-void func_08B1A8C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08D68A24u); G[2] = rt.memory().load8(0x08D68A24u); }
-// func_0895DC6C with other constants:
-void func_08B10380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08D47495u); G[2] = rt.memory().load8(0x08D47495u); }
-void func_0899D044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = (word(rt, G[4] + 0x13Cu) >> 1) & 1u; }
-void func_0899D3CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x13Cu) & 1u; }
-// func_0899D3CC with other constants:
-void func_0896615C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0xE0u) & 1u; }
-// func_0896615C with other constants:
-void func_08C54BF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x14u) & 1u; }
-void func_08B87F7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x110u) & 1u; }
-void func_08BF0B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x12Cu) & 1u; }
-void func_08C02330(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x14Cu) & 1u; }
-void func_08C095D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x150u) & 1u; }
-void func_08C13D98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x28u) & 15u; }
-void func_08A76DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-// func_08A76DC8 with other constants:
-void func_08B0D088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08B0D094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08B0D0A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08B0D0AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08B10548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08B10554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08BA4CE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08C52374(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08C52380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08A76DEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08A76E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = 0u; G[3] = 0u; }
-void func_08AC2230(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = (word(rt, G[4] + 0x20u) >> 1) & 1u; }
-// func_08AC2230 with other constants:
-void func_08C54C04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = (word(rt, G[4] + 0x14u) >> 1) & 1u; }
-// func_08AC2230 with other constants:
-void func_08C02350(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = (word(rt, G[4] + 0x14Cu) >> 1) & 1u; }
-void func_08C095F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = (word(rt, G[4] + 0x150u) >> 1) & 1u; }
-void func_08AC26BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4]); G[2] = rt.memory().load16(G[3] + 4u); }
-// func_08AC26BC with other constants:
-void func_08AB86F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4]); G[2] = rt.memory().load16(G[3] + 624u); }
-void func_08AB8700(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4]); G[2] = rt.memory().load16(G[3] + 626u); }
-void func_08AB870C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4]); G[2] = rt.memory().load16(G[3] + 628u); }
-void func_08B08ACC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4]); G[2] = rt.memory().load16(G[3] + 420u); }
-void func_08AE4BA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = G[4] != 0u ? G[4] : G[5]; }  // movn
-void func_08AF7FEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = sext(rt.memory().load16(G[4] + 0xEu), 16u) >> 31; }
-void func_08B1F4DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); }
-void func_08B1F4E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); }
-void func_08B47B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[2] = G[4] + 0x18u + G[5]; }
-void func_08B47BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = rt.memory().load16(G[4]) + 0x1Cu; }
-
-#undef G
-
-} // namespace hot_batch_167
+// namespace hot_batch_167
 } // namespace gt::game
 
 #define HOT167(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_167::name, gt::ReturnKind::kind)
@@ -1225,7 +1131,6 @@ HOT167(0x08B6202Cu, func_08B6202C, Word);
 HOT167(0x088E77B4u, func_088E77B4, Word);
 HOT167(0x08C734B0u, func_08C734B0, Word);
 HOT167(0x088EF918u, func_088EF918, Word);
-HOT167(0x088FDA54u, func_088FDA54, Word);
 HOT167(0x08910C18u, func_08910C18, Float);
 HOT167(0x088AB3A4u, func_088AB3A4, Float);
 HOT167(0x088AB3B0u, func_088AB3B0, Float);

@@ -98,63 +98,6 @@ void float_member(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 assert_obje
     }
 }
 
-// 0x089C2BB0 (a0 = output, a2 = selector, a3 = pointer to the source object): selector > 0 stores the source's virtual
-// slot 0x54 result at +0x94 of the looked-up object; else turns +0x94 into the output through 0x08A87EEC. The prologue
-// saves s0-s2 and ra, and the s-registers hold the asm's values at every call (callees save them on the stack).
-void func_089C2BB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 selector = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp + 0x14u, saved_s1);
-    put(rt, sp + 0x10u, saved_s0);
-    put(rt, sp + 0x1Cu, ctx.gpr[31]);
-    put(rt, sp + 0x18u, saved_s2);
-    // The last release's v0, v1 and f0 are what this function returns.
-    const auto release_last = [&](u32 holder) {
-        const GuestResult result = call_guest(rt, ctx, 0x08A5B9ECu, {holder}, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-    };
-    ctx.gpr[17] = out;
-    ctx.gpr[16] = source;
-    if (static_cast<s32>(selector) > 0) {
-        ctx.gpr[18] = sp + 8u;
-        call(rt, ctx, 0x089C2238u, {sp + 8u});
-        const u32 object = word(rt, sp + 8u);
-        ctx.gpr[17] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6164u});
-        const u32 node = word(rt, source);
-        ctx.gpr[16] = node;
-        if (node == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6138u});
-        const u32 vtable = word(rt, node);
-        ctx.gpr[3] = vtable;
-        const float value = call_virtual_float(rt, ctx, word(rt, vtable + 0x54u), {node});
-        put_float(rt, object + 0x94u, value);
-        release_last(sp + 8u);
-    } else {
-        call(rt, ctx, 0x089C2238u, {sp});
-        const u32 object = word(rt, sp);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6164u});
-        const float member = float_at(rt, object + 0x94u);
-        ctx.gpr[16] = sp + 4u;
-        (void)call_guest(rt, ctx, 0x08A87EECu, {sp + 4u}, {member});
-        ctx.gpr[5] = word(rt, sp + 4u);
-        if (out != sp + 4u) call(rt, ctx, 0x08A5BAD8u, {out, ctx.gpr[5]});
-        call(rt, ctx, 0x08A5B9ECu, {sp + 4u});
-        release_last(sp);
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-}
-
 // 0x08A41554 (a0 = object returned and read at +0, a1 = list): walks the list from *(a1+0x38) to the sentinel
 // a1+0x30; for each node builds a temporary from its +0x10 and pushes it into the vector at (*(a0))+0x14.
 
@@ -205,6 +148,5 @@ void property_pair(Runtime &rt, AllegrexContext &ctx, u32 get_fn, u32 set_fn) {
 } // namespace
 
 #define NEW541(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_541_p16::name, gt::ReturnKind::kind)
-NEW541(0x089C2BB0u, func_089C2BB0, Void);
 } // namespace new_batch_main_541_p16
 } // namespace gt::game

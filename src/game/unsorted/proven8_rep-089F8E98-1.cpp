@@ -184,52 +184,6 @@ void wait_pair_value(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u
 // the record's word +8 is 1 and the next record's is 0, the next callback is this function's tail. v0 = the
 // record's address when it is not in the second state, 0 when the count ends, else the next record's state.
 
-// 0x089F8E98 (a0 = this, a1 = index, a2 = value): the same walk with the states inverted and the callbacks at
-// +0x30: the record must be in state 1 and the predecessor in state 0; the next record must be in state 1 for the
-// tail call. v0 = the record's address when it is not in the first state, 0 at the end of the table, 1 when the
-// next record is not in the second state.
-void func_089F8E98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    u32 tail_record = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[16] = self;
-        ctx.gpr[20] = self + 0xA8u;
-        ctx.gpr[19] = value;
-        ctx.gpr[18] = index << 6;
-        ctx.gpr[17] = index;
-        call(rt, ctx, 0x089FB570u, {word(rt, self + 0xA8u) + (index << 6) + 0x30u, value, ctx.gpr[6]});
-        const u32 table = word(rt, self + 0xA8u);
-        ctx.gpr[16] = table;
-        if (word(rt, table + (index << 6) + 8u) == 1u) {
-            const s32 previous = static_cast<s32>(index) - 1;
-            if (previous >= 0) {
-                const u32 before = table + (static_cast<u32>(previous) << 6);
-                if (word(rt, before + 8u) == 0u) call(rt, ctx, 0x089FB570u, {before + 0x30u, value, ctx.gpr[6]});
-            }
-        }
-        const u32 base = word(rt, self + 0xA8u);
-        ctx.gpr[16] = base;
-        ctx.gpr[2] = base + (index << 6);
-        if (word(rt, ctx.gpr[2] + 8u) != 0u) return;
-        // slt in the asm: both operands signed.
-        const s32 count = static_cast<s32>(word(rt, ctx.gpr[20] + 4u) - base) >> 6;
-        const s32 next = static_cast<s32>(index + 1u);
-        if (!(next < count)) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        tail_record = base + (static_cast<u32>(next) << 6);
-        const u32 state = word(rt, tail_record + 8u);
-        ctx.gpr[2] = 1u;
-        if (state != 1u) return;
-    }
-    tail_call(ctx, 0x089FB570u, {tail_record + 0x30u, value, ctx.gpr[6]});
-}
-
 // --- 0x08A6DA50, 0x08A6DD60, 0x08A6DB54 ---
 // (a0 = this, a1 = pair, a3 = pointer to a member) The member at `a3` is asked for two pointers through its virtual
 // +0xC; the two 12-byte headers below them are compared with 0x08B36170 (whose answer, when nonzero, becomes the
@@ -646,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p8::name, gt::ReturnKind::kind)
-NEW17(0x089F8E98u, func_089F8E98, Word);

@@ -1062,9 +1062,6 @@ void func_089BFA78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_here(rt, ctx, 0x08A5B9ECu);
     }
 }
-// Sets a0's vtable to 08D74FDC, then walks the list 089F9E54 gives (node + 0x10 links) up to its end: a node whose +4 link
-// is a1 is released through 08B855E0 and the walk stops; other nodes are released through 08B5F100. Returns a0.
-void func_089F9ED4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08D74FDCu; G[19] = G[4]; G[18] = G[5]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x089F9E54u); G[16] = word(rt, G[2] + 0xCu); call_here(rt, ctx, 0x089F9E54u); G[17] = G[2] + 4u; G[5] = G[16] + 0x10u; while (G[16] != G[17]) { G[2] = word(rt, G[5] + 4u); if (G[18] == G[2]) { G[4] = G[19]; call_here(rt, ctx, 0x08B855E0u); break; } G[4] = G[16]; call_here(rt, ctx, 0x08B5F100u); G[16] = G[2]; G[5] = G[2] + 0x10u; } G[2] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 // Initialises the object at a0 (its +0x10 and +0x34 links are inserted through 08AB9270 and 08AB9284), sets its vtable
 // (08D74FDC) and fields, runs 08ABB9E8 (its result is stored at +0x58), then links both to the object.
 void func_08A24D04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1981,7 +1978,6 @@ HOT207(0x089A41A8u, func_089A41A8, Word);
 HOT207(0x089AC200u, func_089AC200, Word);
 HOT207(0x089BD844u, func_089BD844, Word);
 HOT207(0x089BFA78u, func_089BFA78, Word);
-HOT207(0x089F9ED4u, func_089F9ED4, Word);
 HOT207(0x08A24D04u, func_08A24D04, Word);
 HOT207(0x08A38B2Cu, func_08A38B2C, Word);
 HOT207(0x08A41824u, func_08A41824, Word);

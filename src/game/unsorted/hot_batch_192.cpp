@@ -1188,31 +1188,6 @@ void func_08906038(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // floats in the frame (a1 = the frame), and the object's three floats (+0, +4, +8) get them. Otherwise the three words are zeroed.
 // Returns the object.
 void func_089176EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[16] = G[4]; G[2] = word(rt, G[5] + 4u); G[5] = frame.at(0u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x58u); call_here(rt, ctx, G[3]); ctx.fpr[1] = float_at(rt, frame.at(4u)); ctx.fpr[2] = float_at(rt, frame.at(8u)); ctx.fpr[0] = float_at(rt, frame.at(0u)); put_float(rt, G[16] + 4u, ctx.fpr[1]); put_float(rt, G[16], ctx.fpr[0]); put_float(rt, G[16] + 8u, ctx.fpr[2]); } else { put(rt, G[16], 0u); put(rt, G[16] + 4u, 0u); put(rt, G[16] + 8u, 0u); } G[2] = G[16]; } G[16] = s0; }
-// 0x08931E54 (a0 = the object, a1 = a value): 0x089363FC(a0, a1) gives a handle; 0x089364AC(handle, a1, 0x23) returns a pair (v0, v1).
-// A pair of -1, -1 gives 0 (t0 = 0); otherwise 0x08931D70(object, -1, the pair, t0) decides. Returns t0.
-void func_08931E54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, 0x089363FCu);
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.gpr[5] = value;
-        ctx.gpr[6] = 0x23u;
-        call_here(rt, ctx, 0x089364ACu);
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        ctx.gpr[4] = self;
-        ctx.gpr[6] = ctx.gpr[2];
-        ctx.gpr[7] = ctx.gpr[3];
-        // The beq's delay slot sets t0 = 0 whenever v0 is -1.
-        if (ctx.gpr[2] == 0xFFFFFFFFu) ctx.gpr[8] = 0u;
-        if (ctx.gpr[2] != 0xFFFFFFFFu || ctx.gpr[3] != 0xFFFFFFFFu) {
-            call_here(rt, ctx, 0x08931D70u);
-            ctx.gpr[8] = ctx.gpr[2];
-        }
-        ctx.gpr[2] = ctx.gpr[8];
-    }
-}
 // 0x08931FF0 (a0 = the object, a1..a3 = values): 0x08931B20 runs on the arguments; 0x089363FC(a0) gives a handle that 0x08936748 takes
 // with a2, a3 and t0 = the frame. A non-zero result is stored at the object's +0x18 and the function returns 1; zero returns 0.
 void func_08931FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2143,7 +2118,6 @@ HOT192(0x088E5C1Cu, func_088E5C1C, Word);
 HOT192(0x088F2078u, func_088F2078, Word);
 HOT192(0x08906038u, func_08906038, Word);
 // HOT192(0x089176ECu, func_089176EC, Word);  // no comparable synthetic case yet
-HOT192(0x08931E54u, func_08931E54, Word);
 HOT192(0x08931FF0u, func_08931FF0, Word);
 HOT192(0x08947AD8u, func_08947AD8, Float);
 HOT192(0x0894F5D0u, func_0894F5D0, Word);

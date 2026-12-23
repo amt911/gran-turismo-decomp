@@ -153,70 +153,6 @@ void func_08832E2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_08A4037C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x14u), G[17]); G[5] = 0x08CADA50u; G[6] = frame.at(1u); G[18] = G[4]; G[16] = frame.at(4u); G[2] = word(rt, G[4]); G[4] = G[16]; G[17] = word(rt, G[2] + 0x108u); call_here(rt, ctx, 0x08B85EB8u); G[5] = G[16]; G[4] = G[18]; call_here(rt, ctx, G[17]); G[2] = 0x08D74FD0u; G[3] = word(rt, frame.at(0x4u)); G[5] = 0xFFFFFFFFu; G[16] = G[3] - 0xCu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0x0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } call_here(rt, ctx, 0x08A76A94u); G[16] = G[2]; G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BA08u); G[2] = word(rt, G[18] + 0x38u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u); put(rt, G[18] + 0x38u, G[16]); G[4] = G[18]; G[5] = 0x08CF6F14u; G[6] = 0x08A40294u; call_here(rt, ctx, 0x08B8850Cu); G[4] = G[18]; G[5] = 0x08CADA94u; G[6] = 0x08A3F7ACu; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; G[5] = 0x08CADA9Cu; G[6] = 0x08A3FC30u; G[7] = 0x08A40A54u; call_here(rt, ctx, 0x08B878E8u); G[4] = G[18]; G[5] = 0x08CADAA8u; G[6] = 0x08A3FCB0u; G[7] = 0u; call_here(rt, ctx, 0x08B8D51Cu); G[4] = G[18]; G[5] = 0x08CADAB0u; G[6] = 0x08A3FD58u; G[7] = 0u; call_here(rt, ctx, 0x08B8D51Cu); G[4] = G[18]; G[5] = 0x08CADAB8u; G[6] = 0x08A3FE08u; G[7] = 0u; call_here(rt, ctx, 0x08B8D51Cu); G[4] = G[18]; G[5] = 0x08CADAC0u; G[6] = 0x08A3F6C4u; call_here(rt, ctx, 0x08B86FB0u); G[4] = G[18]; G[5] = 0x08CADAD8u; G[6] = 0x08A3F258u; call_here(rt, ctx, 0x08B86FB0u);  G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[17] = word(rt, frame.at(0x14u)); }  } }
 void func_08844EF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x14u), G[17]); G[5] = 0x08C9C948u; G[6] = frame.at(1u); G[18] = G[4]; G[16] = frame.at(4u); G[2] = word(rt, G[4]); G[4] = G[16]; G[17] = word(rt, G[2] + 0x108u); call_here(rt, ctx, 0x08B85EB8u); G[5] = G[16]; G[4] = G[18]; call_here(rt, ctx, G[17]); G[2] = 0x08D74FD0u; G[3] = word(rt, frame.at(0x4u)); G[5] = 0xFFFFFFFFu; G[16] = G[3] - 0xCu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0x0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } call_here(rt, ctx, 0x08A76A94u); G[16] = G[2]; G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5BA08u); G[2] = word(rt, G[18] + 0x38u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u); put(rt, G[18] + 0x38u, G[16]); G[4] = G[18]; G[5] = 0x08CF6F14u; G[6] = 0x08845494u; call_here(rt, ctx, 0x08B8850Cu); G[4] = G[18]; G[5] = 0x08C9C9A0u; G[6] = 0x0884463Cu; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; G[5] = 0x08C9C9ACu; G[6] = 0x08844644u; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; G[5] = 0x08C9C9B8u; G[6] = 0x08844924u; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; G[5] = 0x08C9C9C0u; G[6] = 0x08844C88u; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; G[5] = 0x08C9C9CCu; G[6] = 0x08844D1Cu; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; G[5] = 0x08C9C9D4u; G[6] = 0x08844828u; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; G[5] = 0x08C9C9E0u; G[6] = 0x088451C0u; call_here(rt, ctx, 0x08B87108u); G[4] = G[18]; G[5] = 0x08C9C9F8u; G[6] = 0x0884509Cu; call_here(rt, ctx, 0x08B87108u);  G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[17] = word(rt, frame.at(0x14u)); }  } }
 // Method at +0x108 of the record in a0 (with a stack buffer), a compare-and-cleanup chain, then a table of nine calls.
-void func_089F4360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x1Cu), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x14u), G[17]);
-
-    const std::uint32_t object = G[4];
-    const std::uint32_t out = frame.at(4u);
-    G[5] = 0x08CA8158u;
-    G[6] = frame.at(1u);
-    G[2] = word(rt, object);
-    G[4] = out;
-    const std::uint32_t method = word(rt, G[2] + 0x108u);
-    call_here(rt, ctx, 0x08B85EB8u);
-    G[5] = out;
-    G[4] = object;
-    call_here(rt, ctx, method);
-
-    G[2] = 0x08D74FD0u;
-    G[3] = word(rt, frame.at(4u));
-    G[5] = 0xFFFFFFFFu;
-    const std::uint32_t item = G[3] - 0xCu;
-    G[4] = G[3] - 4u;
-    if (item != G[2]) {
-        call_here(rt, ctx, 0x08B60804u);
-        G[4] = item;
-        G[5] = frame.at(0u);
-        if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
-    }
-    call_here(rt, ctx, 0x089DF9E4u);
-    const std::uint32_t result = G[2];
-    G[4] = result;
-    if (result != 0u) call_here(rt, ctx, 0x08A5BA08u);
-    G[2] = word(rt, object + 0x38u);
-    G[4] = G[2];
-    if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u);
-    put(rt, object + 0x38u, result);
-
-    G[4] = object;
-    G[5] = 0x08CF6F14u;
-    G[6] = 0x089F3C90u;
-    call_here(rt, ctx, 0x08B8850Cu);
-    static constexpr std::uint32_t kPairs[][2] = {
-        {0x08CA81D8u, 0x089F2A10u},
-        {0x08CA81E8u, 0x089F2A98u},
-        {0x08CA81F8u, 0x089F2B20u},
-        {0x08CA8208u, 0x089F2BA8u},
-        {0x08CA8218u, 0x089F2C30u},
-        {0x08CA8228u, 0x089F2CB8u},
-        {0x08CA8238u, 0x089F2D40u},
-        {0x08CA8248u, 0x089F2558u},
-    };
-    for (const auto &pair : kPairs) {
-        G[4] = object;
-        G[5] = pair[0];
-        G[6] = pair[1];
-        call_here(rt, ctx, 0x08B87108u);
-    }
-    G[18] = word(rt, frame.at(0x18u));
-    G[16] = word(rt, frame.at(0x10u));
-    G[17] = word(rt, frame.at(0x14u));
-}
-// Method at +0x108 of the record in a0 (with a stack buffer), a compare-and-cleanup chain, then a table of nine calls.
 void func_08A1BCC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     put(rt, frame.at(0x1Cu), G[31]);
@@ -540,7 +476,6 @@ HOT311(0x08A6DF48u, func_08A6DF48, Word);
 // HOT311(0x08832E2Cu, func_08832E2C, Word);  // no comparable synthetic case yet
 // HOT311(0x08A4037Cu, func_08A4037C, Word);  // no comparable synthetic case yet
 // HOT311(0x08844EF0u, func_08844EF0, Word);  // no comparable synthetic case yet
-HOT311(0x089F4360u, func_089F4360, Word);
 HOT311(0x08A1BCC4u, func_08A1BCC4, Word);
 HOT311(0x08A823E4u, func_08A823E4, Word);
 HOT311(0x08A71370u, func_08A71370, Word);

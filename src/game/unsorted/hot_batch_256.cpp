@@ -581,67 +581,6 @@ void func_08918D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, destination + 0xB8u, float_at(rt, source + 0x14u));
     put_float(rt, destination + 0x94u, float_at(rt, source + 0x20u));
 }
-// 0x089B3DC0 (a0 = the destination, a2 = a count, a3 = the source holder): with a positive count 0x089B3840(frame + 0x10) gives an owned
-// object, the object at the source's word asks its virtual +0xC into frame + 0xC, 0x089B3A9C(owned, frame + 0xC) answers, the buffer at
-// frame + 0xC is released through 0x08B60804 / 0x08B8542C unless it is the 0x08D74FD0 sentinel, and 0x089A32B4(frame + 8, answer) goes to
-// the destination through 0x08A5BAD8 unless it lives there; both frames are released by 0x08A5B9EC.
-void func_089B3DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 target = ctx.gpr[4], count = ctx.gpr[6], source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x2Cu}, {16u, 0x20u}, {31u, 0x34u}, {20u, 0x30u}, {18u, 0x28u}, {17u, 0x24u}});
-    if (static_cast<s32>(count) > 0) {
-        const u32 first = frame.at(0x10u);
-        const u32 second = frame.at(0xCu);
-        const u32 third = frame.at(8u);
-        ctx.gpr[4] = first;
-        call_here(rt, ctx, 0x089B3840u);
-        const u32 owned = word(rt, first);
-        if (owned == 0u) {
-            ctx.gpr[4] = 0x08CA567Cu;
-            call_here(rt, ctx, 0x08A5BB7Cu);
-        }
-        const u32 object = word(rt, source);
-        if (object == 0u) {
-            ctx.gpr[4] = 0x08CA5650u;
-            call_here(rt, ctx, 0x08A5BB7Cu);
-        }
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0xCu);
-        ctx.gpr[4] = second;
-        ctx.gpr[5] = object;
-        call_here(rt, ctx, method);
-        ctx.gpr[4] = owned;
-        ctx.gpr[5] = second;
-        call_here(rt, ctx, 0x089B3A9Cu);
-        const u32 answer = ctx.gpr[2];
-        const u32 storage = word(rt, second);
-        if (storage - 0xCu != 0x08D74FD0u) {
-            ctx.gpr[4] = storage - 4u;
-            ctx.gpr[5] = 0xFFFFFFFFu;
-            call_here(rt, ctx, 0x08B60804u);
-            if (static_cast<s32>(ctx.gpr[2]) <= 0) {
-                ctx.gpr[4] = storage - 0xCu;
-                ctx.gpr[5] = frame.at(0u);
-                call_here(rt, ctx, 0x08B8542Cu);
-            }
-        }
-        ctx.gpr[4] = third;
-        ctx.gpr[5] = frame.at(4u);
-        put(rt, frame.at(4u), answer);
-        call_here(rt, ctx, 0x089A32B4u);
-        const u32 taken = word(rt, third);
-        if (target != third) {
-            ctx.gpr[4] = target;
-            ctx.gpr[5] = taken;
-            call_here(rt, ctx, 0x08A5BAD8u);
-        }
-        ctx.gpr[4] = third;
-        call_here(rt, ctx, 0x08A5B9ECu);
-        ctx.gpr[4] = first;
-        call_here(rt, ctx, 0x08A5B9ECu);
-    }
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -667,4 +606,3 @@ HOT256(0x08BBFE68u, func_08BBFE68, Word);
 // HOT256(0x0885CA48u, func_0885CA48, Word);  // no comparable synthetic case yet
 // HOT256(0x08890E8Cu, func_08890E8C, Word);  // no comparable synthetic case yet
 HOT256(0x08918D88u, func_08918D88, Word);
-HOT256(0x089B3DC0u, func_089B3DC0, Word);

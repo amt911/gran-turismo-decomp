@@ -171,46 +171,6 @@ void wait_pair_value(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name, u
     call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
 }
 
-// 0x089ADF70 (a0 = destination) has the same shape with its own register layout, and releases the prepared local
-// only once, right after the lookup (not again at the end).
-void func_089ADF70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 prepared = frame.at(8u);
-    const u32 entries = frame.at(0x14u);
-    const u32 first_value = frame.at(4u);
-    const u32 second_value = frame.at(0u);
-    ctx.gpr[18] = prepared;
-    ctx.gpr[20] = destination;
-    ctx.gpr[19] = entries;
-    ctx.gpr[17] = first_value;
-    call(rt, ctx, 0x089AB370u, {prepared, ctx.gpr[5]});
-    const u32 object = word(rt, prepared);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA50C4u});
-    call(rt, ctx, 0x089AA95Cu, {object, frame.at(0xCu), frame.at(0x10u)});
-    call(rt, ctx, 0x08A5B9ECu, {prepared});
-    call(rt, ctx, 0x08A98C1Cu, {entries, 2u});
-
-    u32 holder = word(rt, entries);
-    const float first_scale = float_at(rt, frame.at(0xCu));
-    ctx.gpr[16] = word(rt, holder + 0x14u);
-    call_with_floats(rt, ctx, 0x08A87EECu, {first_value}, {first_scale});
-    if (ctx.gpr[16] != first_value) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[16], word(rt, first_value)});
-    call(rt, ctx, 0x08A5B9ECu, {first_value});
-
-    holder = word(rt, entries);
-    const float second_scale = float_at(rt, frame.at(0x10u));
-    ctx.gpr[16] = word(rt, holder + 0x14u) + 4u;
-    call_with_floats(rt, ctx, 0x08A87EECu, {second_value}, {second_scale});
-    if (ctx.gpr[16] != second_value) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[16], word(rt, second_value)});
-    call(rt, ctx, 0x08A5B9ECu, {second_value});
-
-    if (destination != entries) call(rt, ctx, 0x08A5BAD8u, {destination, word(rt, entries)});
-    call(rt, ctx, 0x08A5B9ECu, {entries});
-}
-
 // 0x089D9A84 (a0 = this): 0x089D83F4 answers the float stored at +0x98 (and the word +0x94 is cleared), the virtual
 // +0x1C8 answers a count, the count is walked from the index at +0xA4: the virtual +0x1D4 answers an object whose
 // three floats at +0xC..+0x14 are summed onto the float at +0x98 and stored there; the walk stops when the float
@@ -644,4 +604,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p30::name, gt::ReturnKind::kind)
-NEW17(0x089ADF70u, func_089ADF70, Word);

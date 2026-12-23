@@ -136,85 +136,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x089B7378 (a0 = the object; v0 = the word +0x124 when no child is visited, else 0; f0 = the child count's float sum): the owner is word +0x124. 0x08A0D048(owner, 0, 0, frame + 8, frame + 0xC) gives two integer words (+8, +0xC) and
-// 0x0896A35C(object, 0, 0, frame + 0x10, 0) a float (+0x10, the starting offset f21). Each child of the owner (first = the word +0xF4 of the owner, next = 0x08968A38(child) until null) whose flag word +0xE0 does not have bit 0x1000 is placed:
-// 0x0896A824(child, 1), 0x089663BC(child, 1), 0x0896A9C4(child, 0, 0, frame + 0x10, 0), 0x08966E24(child, frame + 0x10, 0) (each with +0x10 = f21 set before the call); when the object's flag word +0xE0 has bit 0x800000 and the child's has not,
-// the child gets it and is described (0x08B85EB8(text, 0x08C8C974, sp + 1), 0x08968F90(child, text), the text released: unless it is the empty header 0x08D74FD0 its count 0x08B60804(data - 4, -1) drops and 0x08B8542C(header, sp) frees it
-// when none is left). From the second child on, f20 grows by the float of the owner's integer word +0x128; then +0x10 = f20, 0x0896A9C4(child, 0, frame + 0x10, 0, 0) and 0x0896A35C(child, 0, 0, 0, frame + 0x10) run, f20 grows by the
-// float at +0x10 and the counter by 1. f20 starts as the float of the integer at +8. The result is the float of the integer at +0xC plus f20.
-void func_089B7378(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x3Cu}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {17u, 0x24u}, {53u, 0x44u}, {52u, 0x40u}});
-    const u32 offset_frame = frame.at(0x10u);
-    ctx.gpr[18] = self;
-    ctx.gpr[19] = offset_frame;
-    call_set(rt, ctx, 0x08A0D048u, {word(rt, self + 0x124u), 0u, 0u, frame.at(0x8u), frame.at(0xCu)});
-    call_set(rt, ctx, 0x0896A35Cu, {self, 0u, 0u, offset_frame, 0u});
-    const u32 owner = word(rt, self + 0x124u);
-    float step = float_at(rt, offset_frame);
-    ctx.fpr[0] = float_at(rt, frame.at(0x8u));
-    ctx.fpr[21] = step;
-    u32 child = word(rt, owner + 0xF4u);
-    float total = static_cast<float>(static_cast<s32>(word(rt, frame.at(0x8u))));
-    ctx.fpr[20] = total;
-    ctx.gpr[16] = child;
-    ctx.gpr[2] = owner;
-    if (child != 0u) {
-        const u32 empty = 0x08D74FD0u;
-        const u32 text = frame.at(0x4u);
-        u32 counter = 0u;
-        ctx.gpr[22] = empty;
-        ctx.gpr[20] = 0u;
-        ctx.gpr[21] = text;
-        for (;;) {
-            if ((word(rt, child + 0xE0u) & 0x1000u) == 0u) {
-                call_set(rt, ctx, 0x0896A824u, {child, 1u});
-                call_set(rt, ctx, 0x089663BCu, {child, 1u});
-                put_float(rt, offset_frame, step);
-                call_set(rt, ctx, 0x0896A9C4u, {child, 0u, 0u, offset_frame, 0u});
-                put_float(rt, offset_frame, step);
-                call_set(rt, ctx, 0x08966E24u, {child, offset_frame, 0u});
-                if ((word(rt, self + 0xE0u) & 0x800000u) != 0u) {
-                    const u32 flags = word(rt, child + 0xE0u);
-                    if ((flags & 0x800000u) == 0u) {
-                        put(rt, child + 0xE0u, flags | 0x800000u);
-                        call_set(rt, ctx, 0x08B85EB8u, {text, 0x08C8C974u, frame.at(0x1u)});
-                        call_set(rt, ctx, 0x08968F90u, {child, text});
-                        const u32 data = word(rt, text);
-                        const u32 header = data - 0xCu;
-                        ctx.gpr[17] = header;
-                        if (header != empty) {
-                            const u32 count = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
-                            if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-                        }
-                    }
-                }
-                if (static_cast<s32>(counter) > 0) {
-                    const u32 grown = word(rt, word(rt, self + 0x124u) + 0x128u);
-                    ctx.fpr[0] = std::bit_cast<float>(grown);
-                    ctx.fpr[1] = static_cast<float>(static_cast<s32>(grown));
-                    total = total + ctx.fpr[1];
-                    ctx.fpr[20] = total;
-                }
-                put_float(rt, offset_frame, total);
-                call_set(rt, ctx, 0x0896A9C4u, {child, 0u, offset_frame, 0u, 0u});
-                call_set(rt, ctx, 0x0896A35Cu, {child, 0u, 0u, 0u, offset_frame});
-                ctx.fpr[0] = float_at(rt, offset_frame);
-                ++counter;
-                ctx.gpr[20] = counter;
-                total = total + ctx.fpr[0];
-                ctx.fpr[20] = total;
-            }
-            const u32 next = call_set(rt, ctx, 0x08968A38u, {child});
-            ctx.gpr[16] = next;
-            if (next == 0u) break;
-            child = next;
-        }
-    }
-    ctx.fpr[1] = float_at(rt, frame.at(0xCu));
-    ctx.fpr[0] = static_cast<float>(static_cast<s32>(word(rt, frame.at(0xCu)))) + total;
-}
 // 0x088B73D0 (a0 = the object, a1 = the source; v0 = the last call's): sets up the object's matrices from the source. 0x08B498AC(frame, frame + 4) with f12 = the source's float +0x10 gives (frame +0, +4) two floats (sine / cosine style): the 3 x 4 matrix at
 // the object (+0x00..+0x2C: rows (-b, 0, a, 0), (0, 1, 0, 0), (-a, 0, -b, 0) with a = frame +0 and b = frame +4) and its translation row +0x30 = the source's floats +4, +8, +0xC and 1.0. The 0x40 bytes are copied to +0x40
 // and that copy is inverted in place: the translation becomes minus its product with the rotation rows (each sum in the order row0 + row1 + row2) and the rotation is transposed (words +4 <-> +0x10, +8 <-> +0x20, +0x18 <-> +0x24; +0xC, +0x1C, +0x2C
@@ -576,164 +497,6 @@ void func_08B06978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, frame.at(0x40u));
     ctx.gpr[4] = ctx.gpr[2] + ctx.gpr[4];
     call_here(rt, ctx, 0x08B057F0u);
-}
-// 0x08996A18 (a0 = out, a1 = src, f12 = t): blends src's pairs of floats through a tree of calls on frame blocks. Each leaf
-// copies a pair from src (+0, +4, +8, +0xC, +0x10, +0x14, +0x18, +0x1C) into the frame and scales it by t or by 1 - t
-// (0x08B4A560); each node adds two blocks into a new one (0x08B4AC0C). The root goes to out's first two floats, and v0 = out.
-// f20 = 1 - t and f21 = t are kept across the calls, as the original does.
-void func_08996A18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 src = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xC0u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x90u}, {17u, 0x94u}, {18u, 0x98u}, {19u, 0x9Cu}, {20u, 0xA0u}, {21u, 0xA4u},
-                                          {22u, 0xA8u}, {52u, 0xB0u}, {53u, 0xB4u}});
-    put(rt, frame.at(0xACu), ctx.gpr[31]);
-    float &inv = ctx.fpr[20];
-    float &t = ctx.fpr[21];
-    inv = 1.0f - ctx.fpr[12];
-    t = ctx.fpr[12];
-    ctx.gpr[22] = frame.at(0x20u);
-    ctx.gpr[20] = out;
-    ctx.gpr[16] = src;
-    ctx.gpr[21] = src + 0x10u;
-    ctx.gpr[17] = frame.at(0x50u);
-    ctx.gpr[18] = src + 0x8u;
-    ctx.gpr[19] = frame.at(0x40u);
-
-    // leaf 1: src[0..1] at +0x58, scaled by 1 - t
-    put_float(rt, frame.at(0x58u), float_at(rt, src));
-    put_float(rt, frame.at(0x5Cu), float_at(rt, src + 0x4u));
-    ctx.gpr[4] = frame.at(0x58u);
-    ctx.fpr[12] = inv;
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // leaf 2: src[8..0xC] at +0x50, scaled by t
-    put_float(rt, frame.at(0x54u), float_at(rt, src + 0xCu));
-    put_float(rt, frame.at(0x50u), float_at(rt, src + 0x8u));
-    ctx.fpr[12] = t;
-    ctx.gpr[4] = frame.at(0x50u);
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // node 1: block +0x60 = leaf 1 (+ leaf 2 into it), via 0x08B4AC0C(dst, dst, leaf 2)
-    put_float(rt, frame.at(0x60u), float_at(rt, frame.at(0x58u)));
-    put_float(rt, frame.at(0x64u), float_at(rt, frame.at(0x5Cu)));
-    ctx.gpr[4] = frame.at(0x60u);
-    ctx.gpr[5] = frame.at(0x60u);
-    ctx.gpr[6] = frame.at(0x50u);
-    ctx.gpr[17] = frame.at(0x30u);
-    call_here(rt, ctx, 0x08B4AC0Cu);
-
-    // leaf 3: src[8..0xC] again at +0x48 (+0x4C), scaled by 1 - t
-    put_float(rt, frame.at(0x4Cu), float_at(rt, src + 0xCu));
-    put_float(rt, frame.at(0x48u), float_at(rt, src + 0x8u));
-    ctx.gpr[18] = frame.at(0x10u);
-    ctx.fpr[12] = inv;
-    ctx.gpr[4] = frame.at(0x48u);
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // leaf 4: src[0x10..0x14] at +0x40, scaled by t
-    put_float(rt, frame.at(0x40u), float_at(rt, src + 0x10u));
-    put_float(rt, frame.at(0x44u), float_at(rt, src + 0x14u));
-    ctx.fpr[12] = t;
-    ctx.gpr[4] = frame.at(0x40u);
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // node 2: block +0x68 = leaf 3 + leaf 4
-    put_float(rt, frame.at(0x68u), float_at(rt, frame.at(0x48u)));
-    put_float(rt, frame.at(0x6Cu), float_at(rt, frame.at(0x4Cu)));
-    ctx.gpr[4] = frame.at(0x68u);
-    ctx.gpr[5] = frame.at(0x68u);
-    ctx.gpr[6] = frame.at(0x40u);
-    call_here(rt, ctx, 0x08B4AC0Cu);
-
-    // leaf 5: src[0x14..0x10] at +0x38, scaled by 1 - t
-    put_float(rt, frame.at(0x3Cu), float_at(rt, src + 0x14u));
-    put_float(rt, frame.at(0x38u), float_at(rt, src + 0x10u));
-    ctx.fpr[12] = inv;
-    ctx.gpr[4] = frame.at(0x38u);
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // leaf 6: src[0x18..0x1C] at +0x30, scaled by t
-    put_float(rt, frame.at(0x34u), float_at(rt, src + 0x1Cu));
-    put_float(rt, frame.at(0x30u), float_at(rt, src + 0x18u));
-    ctx.fpr[12] = t;
-    ctx.gpr[4] = ctx.gpr[17];
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // node 3: block +0x70 = leaf 5 + leaf 6
-    put_float(rt, frame.at(0x70u), float_at(rt, frame.at(0x38u)));
-    put_float(rt, frame.at(0x74u), float_at(rt, frame.at(0x3Cu)));
-    ctx.gpr[4] = frame.at(0x70u);
-    ctx.gpr[5] = frame.at(0x70u);
-    ctx.gpr[6] = ctx.gpr[17];
-    call_here(rt, ctx, 0x08B4AC0Cu);
-
-    // leaf 7: block +0x60 (node 1) at +0x28, scaled by 1 - t
-    put_float(rt, frame.at(0x28u), float_at(rt, frame.at(0x60u)));
-    put_float(rt, frame.at(0x2Cu), float_at(rt, frame.at(0x64u)));
-    ctx.fpr[12] = inv;
-    ctx.gpr[4] = frame.at(0x28u);
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // leaf 8: node 2 at +0x20, scaled by t
-    put_float(rt, frame.at(0x20u), float_at(rt, frame.at(0x68u)));
-    put_float(rt, frame.at(0x24u), float_at(rt, frame.at(0x6Cu)));
-    ctx.fpr[12] = t;
-    ctx.gpr[4] = ctx.gpr[22];
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // node 4: block +0x78 = leaf 7 + leaf 8
-    put_float(rt, frame.at(0x78u), float_at(rt, frame.at(0x28u)));
-    put_float(rt, frame.at(0x7Cu), float_at(rt, frame.at(0x2Cu)));
-    ctx.gpr[4] = frame.at(0x78u);
-    ctx.gpr[5] = frame.at(0x78u);
-    ctx.gpr[6] = ctx.gpr[22];
-    call_here(rt, ctx, 0x08B4AC0Cu);
-
-    // leaf 9: node 2 at +0x18, scaled by 1 - t
-    put_float(rt, frame.at(0x18u), float_at(rt, frame.at(0x68u)));
-    put_float(rt, frame.at(0x1Cu), float_at(rt, frame.at(0x6Cu)));
-    ctx.fpr[12] = inv;
-    ctx.gpr[4] = frame.at(0x18u);
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // leaf 10: node 3 at +0x10, scaled by t
-    put_float(rt, frame.at(0x10u), float_at(rt, frame.at(0x70u)));
-    put_float(rt, frame.at(0x14u), float_at(rt, frame.at(0x74u)));
-    ctx.fpr[12] = t;
-    ctx.gpr[4] = ctx.gpr[18];
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // node 5: block +0x80 = leaf 9 + leaf 10
-    put_float(rt, frame.at(0x80u), float_at(rt, frame.at(0x18u)));
-    put_float(rt, frame.at(0x84u), float_at(rt, frame.at(0x1Cu)));
-    ctx.gpr[4] = frame.at(0x80u);
-    ctx.gpr[5] = frame.at(0x80u);
-    ctx.gpr[6] = ctx.gpr[18];
-    call_here(rt, ctx, 0x08B4AC0Cu);
-
-    // leaf 11: node 4 at +0x08, scaled by 1 - t
-    put_float(rt, frame.at(0x08u), float_at(rt, frame.at(0x78u)));
-    put_float(rt, frame.at(0x0Cu), float_at(rt, frame.at(0x7Cu)));
-    ctx.fpr[12] = inv;
-    ctx.gpr[4] = frame.at(0x08u);
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // leaf 12: node 5 at +0x00, scaled by t
-    put_float(rt, frame.at(0x00u), float_at(rt, frame.at(0x80u)));
-    put_float(rt, frame.at(0x04u), float_at(rt, frame.at(0x84u)));
-    ctx.fpr[12] = t;
-    ctx.gpr[4] = frame.at(0x00u);
-    call_here(rt, ctx, 0x08B4A560u);
-
-    // root: out = leaf 11 + leaf 12
-    put_float(rt, out, float_at(rt, frame.at(0x08u)));
-    put_float(rt, out + 0x4u, float_at(rt, frame.at(0x0Cu)));
-    ctx.gpr[4] = out;
-    ctx.gpr[5] = out;
-    ctx.gpr[6] = frame.at(0x00u);
-    call_here(rt, ctx, 0x08B4AC0Cu);
-    ctx.gpr[2] = out;
 }
 // 0x08B063FC (a0 = object, a1..a3 and t0 = arguments, f12 / f13 = floats): fills the object's three sub-blocks (+0x0, +0x70,
 // +0xE0; each with a 0x08B05F9C pass and a packed word at +0x6C). It calls 0x08BAC270, 0x08C4AC98 and 0x08BAC428 to set up
@@ -1227,7 +990,6 @@ void func_088CAC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT319(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_319::name, gt::ReturnKind::kind)
-HOT319(0x089B7378u, func_089B7378, Word);
 HOT319(0x088B73D0u, func_088B73D0, Word);
 // HOT319(0x088CFEB0u, func_088CFEB0, Word);  // no comparable synthetic case yet
 HOT319(0x08B4DBC4u, func_08B4DBC4, Word);
@@ -1235,7 +997,6 @@ HOT319(0x08886814u, func_08886814, Word);
 // HOT319(0x088CD9C8u, func_088CD9C8, Word);  // no comparable synthetic case yet
 // HOT319(0x08AFF7E0u, func_08AFF7E0, Word);  // no comparable synthetic case yet
 HOT319(0x08B06978u, func_08B06978, Word);
-HOT319(0x08996A18u, func_08996A18, Word);
 HOT319(0x08B063FCu, func_08B063FC, Word);
 // HOT319(0x08B066B8u, func_08B066B8, Word);  // no comparable synthetic case yet
 // HOT319(0x089164E8u, func_089164E8, Word);  // no comparable synthetic case yet

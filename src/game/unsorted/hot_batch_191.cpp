@@ -699,11 +699,6 @@ u32 record_address(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 
     ctx.gpr[3] = index << 6;
     return word(rt, self + 0xA8u) + ctx.gpr[3] + tail;
 }
-// 0x089F7CB4: record_address with tail 0x30.
-void func_089F7CB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0xA8u; G[16] = G[4]; G[2] = load8(G[4] + 0x8Cu); if (G[2] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1C8u); call_here(rt, ctx, G[2]); G[3] = word(rt, G[16] + 0xA4u); G[2] -= G[3]; G[3] = G[2] - 1u; } else G[3] = word(rt, G[4] + 0xA4u); G[2] = word(rt, G[17]); G[3] <<= 6; G[2] += G[3]; G[2] += 0x30u; } G[16] = s0; G[17] = s1; }
-// 0x089F7EFC: record_address with tail 0x20.
-void func_089F7EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4] + 0xA8u; G[16] = G[4]; G[2] = load8(G[4] + 0x8Cu); if (G[2] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1C8u); call_here(rt, ctx, G[2]); G[3] = word(rt, G[16] + 0xA4u); G[2] -= G[3]; G[3] = G[2] - 1u; } else G[3] = word(rt, G[4] + 0xA4u); G[2] = word(rt, G[17]); G[3] <<= 6; G[2] += G[3]; G[2] += 0x20u; } G[16] = s0; G[17] = s1; }
-
 // 0x089EFEB4: calls 0x08B855E0 on this+0x238, then 0x089E4C14 on a local at sp+0 (a1 = 0x08CF6ED8); if this+0x240 is not that local,
 // 0x08A5BAD8 runs on it with the word at the local; then 0x08A5B9EC runs on the local. Finally bit 7 of the word at this+0x60 is cleared.
 void func_089EFEB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -756,9 +751,6 @@ void func_089F0054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x088EEEB8 (a0 = the object): 0x08B344E0 on the object's +0x8 part; then 0x088EED18 on each of the four 0x90-byte entries of the
 // table at the word at +0x4 (a0 = that word plus the entry offset); last 0x08B3457C is tail-called with a0 = the +0x8 part.
 void func_088EEEB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4] + 8u; G[17] = G[4]; G[4] = G[19]; G[18] = 0x240u; G[16] = 0u; call_here(rt, ctx, 0x08B344E0u); do { G[4] = word(rt, G[17] + 4u); G[4] += G[16]; G[16] += 0x90u; call_here(rt, ctx, 0x088EED18u); } while (G[16] != G[18]); G[4] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B3457Cu); }
-// 0x088EF0A8 (a0 = the object): 0x08B344E0 on the object's +0x8 part; then 0x088EEDD8 on each of the four 0x90-byte entries of the
-// table at the word at +0x4 (a0 = that word plus the entry offset); last 0x08B3457C is tail-called with a0 = the +0x8 part.
-void func_088EF0A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4] + 8u; G[17] = G[4]; G[4] = G[19]; G[18] = 0x240u; G[16] = 0u; call_here(rt, ctx, 0x08B344E0u); do { G[4] = word(rt, G[17] + 4u); G[4] += G[16]; G[16] += 0x90u; call_here(rt, ctx, 0x088EEDD8u); } while (G[16] != G[18]); G[4] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B3457Cu); }
 // 0x0885E430 (a0 = the object): 0x08916474 on the object, 0x08916194 on its result, then 0x088C7F64 (a0 = the first result) and
 // 0x088C78B4 on that result; 0x088D7214 (a1 = 1) and 0x088DAFBC (a1 = 0) take the word at (the object's word at +0x0) +0x5AC; last
 // the word at +0x7C of the word at +0x3F50 of the object's word is passed to 0x088D4D24, tail-called.
@@ -2473,12 +2465,9 @@ HOT191(0x08C0D9E0u, func_08C0D9E0, Word);
 HOT191(0x08B08D84u, func_08B08D84, Word);
 HOT191(0x08B09110u, func_08B09110, Word);
 HOT191(0x08B08EB4u, func_08B08EB4, Word);
-HOT191(0x089F7CB4u, func_089F7CB4, Word);
-HOT191(0x089F7EFCu, func_089F7EFC, Word);
 HOT191(0x089EFEB4u, func_089EFEB4, Word);
 HOT191(0x089F0054u, func_089F0054, Word);
 // HOT191(0x088EEEB8u, func_088EEEB8, Word);  // no comparable synthetic case yet
-HOT191(0x088EF0A8u, func_088EF0A8, Word);
 // HOT191(0x0885E430u, func_0885E430, Word);  // no comparable synthetic case yet
 // HOT191(0x08869D70u, func_08869D70, Word);  // no comparable synthetic case yet
 HOT191(0x08875658u, func_08875658, Word);

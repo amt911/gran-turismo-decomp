@@ -1092,11 +1092,6 @@ void func_089739EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[2] = (G[2] & 0xFFF7FFFFu) | ((G[3] & 1u) << 19);
     put(rt, self + 0xE0u, G[2]);
 }
-// Clears the flag byte at self + 0x205 and sets the float at self + 0x238 from the mode word at 0x08D69524: 6.0 for mode 10,
-// 7.0 for mode 0, 5.0 for modes 11 and 12, 11.25 otherwise (negative modes too). Then the float at self + 0x238 becomes that
-// value times half the float at self + 0x200, the word at self + 0x234 is cleared, and the byte at self + 0x206 is 20 when the
-// word at self + 0x1EC is 3, else 0.
-void func_0897E2E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store8(G[4] + 0x205u, 0u); G[2] = 0x08D70000u; G[3] = 0xAu; G[5] = word(rt, 0x08D69524u); if (G[5] == G[3]) { G[2] = static_cast<std::int32_t>(G[5]) < 0xB ? 1u : 0u; G[1] = 0x40C00000u; } else { G[2] = static_cast<std::int32_t>(G[5]) < 0xB ? 1u : 0u; const bool lo = G[2] != 0u; G[2] = static_cast<std::int32_t>(G[5]) < 0xD ? 1u : 0u; if (lo) G[1] = G[5] == 0u ? 0x40E00000u : 0x41340000u; else G[1] = G[2] != 0u ? 0x40A00000u : 0x41340000u; } ctx.fpr[0] = std::bit_cast<float>(G[1]); put_float(rt, G[4] + 0x238u, ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[4] + 0x200u); G[1] = 0x3F000000u; ctx.fpr[0] = std::bit_cast<float>(G[1]); ctx.fpr[2] = float_at(rt, G[4] + 0x238u); ctx.fpr[1] = psp_mul(ctx.fpr[1], ctx.fpr[0]); G[3] = word(rt, G[4] + 0x1ECu); G[2] = 3u; put(rt, G[4] + 0x234u, 0u); ctx.fpr[2] = psp_mul(ctx.fpr[2], ctx.fpr[1]); put_float(rt, G[4] + 0x238u, ctx.fpr[2]); if (G[3] == G[2]) { G[2] = 0x14u; store8(G[4] + 0x206u, G[2]); } else store8(G[4] + 0x206u, 0u); }
 // Initialises the sub-record at a0 + 0xF0 (its word at +0xAC cleared, its byte at +0xC4 set to 1). First, when the word at
 // a0 + 0x1E0 is null, 0x08A5BB7C runs with 0x08CA39B4; then 0x08B85EB8 fills a temporary in the frame from a1 and the
 // flag byte, and 0x089CC2C4 runs on that temporary with the word at +0x1E0 as object. The temporary's string is released
@@ -1952,7 +1947,6 @@ HOT212(0x089724D8u, func_089724D8, Word);
 HOT212(0x089727C0u, func_089727C0, Word);
 HOT212(0x089729F4u, func_089729F4, Word);
 HOT212(0x089739ECu, func_089739EC, Word);
-HOT212(0x0897E2E0u, func_0897E2E0, Word);
 HOT212(0x0898A0CCu, func_0898A0CC, Word);
 HOT212(0x089A0610u, func_089A0610, Word);
 HOT212(0x089A6160u, func_089A6160, Word);

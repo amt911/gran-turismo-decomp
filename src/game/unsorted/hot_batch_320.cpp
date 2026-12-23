@@ -642,84 +642,6 @@ void func_088F6C78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float base_z = psp_mul(gain, float_at(rt, table + 0x18u)) + push_z;
     put_float(rt, vector + 8u, shrunk_z + psp_mul(step, base_z));
 }
-// 0x08926AE0 (a0 = the object, a1 / a2 / a3 = arguments passed on; v0 = as the asm leaves it): 0x08926008(object + 0x10) runs, the four floats at object + 0x50 are copied to object + 0xB0, the counter at +0x1F4
-// goes up by one and the object's virtual +0x48 is called with (object, a1, a2, a3). When the byte at object + 0xC0 is set the four floats at +0x70 become 0. Otherwise the vector of floats +0x50..+0x5C
-// is passed through 0x08B4A8D4(frame, frame, object + 0xB0) and 0x08B4A6D4(frame + 0x10, f12 = the float at 0x08CDDD68) and stored at object + 0x70..+0x7C.
-void func_08926AE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x30u}, {31u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    const u32 source = object + 0x50u;
-    const u32 copy = object + 0xB0u;
-    const u32 result = object + 0x70u;
-    ctx.gpr[20] = object;
-    ctx.gpr[21] = source;
-    ctx.gpr[19] = third;
-    ctx.gpr[18] = second;
-    ctx.gpr[17] = fourth;
-    call_set(rt, ctx, 0x08926008u, {object + 0x10u});
-    ctx.gpr[16] = copy;
-    put_float(rt, copy, float_at(rt, source));
-    ctx.gpr[7] = fourth;
-    ctx.gpr[5] = second;
-    ctx.gpr[6] = third;
-    ctx.gpr[4] = object;
-    put_float(rt, copy + 4u, float_at(rt, source + 4u));
-    put_float(rt, copy + 8u, float_at(rt, source + 8u));
-    put_float(rt, copy + 0xCu, float_at(rt, source + 0xCu));
-    const u32 counter = word(rt, object + 0x1F4u) + 1u;
-    const u32 vtable = word(rt, object);
-    put(rt, object + 0x1F4u, counter);
-    ctx.gpr[2] = counter;
-    const u32 target = word(rt, vtable + 0x48u);
-    ctx.gpr[3] = target;
-    ctx.gpr[17] = result;
-    {
-        const GuestResult done = call_guest(rt, ctx, target, {object, second, third, fourth}, {});
-        ctx.gpr[2] = done.v0;
-        ctx.gpr[3] = done.v1;
-        ctx.fpr[0] = done.f0;
-    }
-    ctx.gpr[2] = load8(object + 0xC0u);
-    if (ctx.gpr[2] != 0u) {
-        put(rt, result, 0u);
-        put(rt, result + 0xCu, 0u);
-        put(rt, result + 4u, 0u);
-        put(rt, result + 8u, 0u);
-        return;
-    }
-    const float f3 = float_at(rt, source + 0xCu);
-    const float f2 = float_at(rt, source + 8u);
-    const float f0 = float_at(rt, source);
-    const float f1 = float_at(rt, source + 4u);
-    put_float(rt, frame.at(8u), f2);
-    put_float(rt, frame.at(0xCu), f3);
-    put_float(rt, frame.at(0u), f0);
-    put_float(rt, frame.at(4u), f1);
-    call_set(rt, ctx, 0x08B4A8D4u, {frame.at(0u), frame.at(0u), copy});
-    const float g0 = float_at(rt, frame.at(0u));
-    const float g1 = float_at(rt, frame.at(4u));
-    const float scale = float_at(rt, 0x08CDDD68u);
-    put_float(rt, frame.at(0x10u), g0);
-    const float g2 = float_at(rt, frame.at(8u));
-    put_float(rt, frame.at(0x14u), g1);
-    const float g3 = float_at(rt, frame.at(0xCu));
-    put_float(rt, frame.at(0x18u), g2);
-    put_float(rt, frame.at(0x1Cu), g3);
-    ctx.gpr[2] = 0x08CE0000u;  // the lui that addresses the scale: the callee writes no v0, so the function returns it
-    call_float(rt, ctx, 0x08B4A6D4u, {frame.at(0x10u)}, {scale});
-    const float h2 = float_at(rt, frame.at(0x14u));
-    const float h3 = float_at(rt, frame.at(0x18u));
-    const float h1 = float_at(rt, frame.at(0x1Cu));
-    const float h0 = float_at(rt, frame.at(0x10u));
-    put_float(rt, result, h0);
-    put_float(rt, result + 0xCu, h1);
-    put_float(rt, result + 4u, h2);
-    put_float(rt, result + 8u, h3);
-}
 // 0x0893EEC4 (a0 = the object; v0 = 1 when the tables were filled, else the value that stopped it): when 0x0893ECA4(object) answers non-zero the record at word(object + 8) + 0x778 is
 // reset (word 0, float +4 = 1.0, bytes +8 / +9 = 0) and, when 0x0893ECA4 still answers non-zero and the byte 0x08CF2AAC is 0, the class byte [word(object + 0xC) + 0x282] equal to 3 fills
 // the tables once: n = min(the halfword at +0x170 + 1, 12) is stored as the halfword 0x08CDDF3C, the words 0x08CF2A7C / 0x08CF2A4C are cleared and for n - 1 entries i the float
@@ -1190,7 +1112,6 @@ HOT320(0x08AA9BECu, func_08AA9BEC, Word);
 HOT320(0x08B2D314u, func_08B2D314, Word);
 HOT320(0x08C72194u, func_08C72194, Word);
 HOT320(0x088F6C78u, func_088F6C78, Word);
-HOT320(0x08926AE0u, func_08926AE0, Word);
 HOT320(0x0893EEC4u, func_0893EEC4, Word);
 HOT320(0x08A265F8u, func_08A265F8, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);

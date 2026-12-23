@@ -149,101 +149,6 @@ private:
 // func_088CD9C8(record, that answer, other's virtual at vtable +0x3C). v0 = 0.
 
 // --- 0x089C8818 ---------------------------------------------------------------------------------------------------
-// (out = a0, first = a1, second = a2): *first / *second are std::string-like: the word before the data pointer holds
-// the length. func_08B88F44(frame + 0xC, first) builds a temporary first. When *first is shorter than *second the
-// asm jumps straight to func_08B89054(frame + 0xC, second). Otherwise func_08B8D96C(frame + 8, first,
-// len(*first) - len(*second), len(*second)) slices *first, func_08B36170(*second, that slice, the smaller length, that
-// length's slot) compares them, the slice is released (unless it is the empty representation 0x08D74FD0, and unless
-// func_08B60804(slice - 4, -1) answers above zero: func_08B8542C(slice - 0xC, frame + 2)), and func_08B89054 runs when
-// the compare answered non-zero or the lengths differ. Unless func_08AA43CC(frame + 0xC) answers non-zero:
-// func_08A5CC40(out), func_08B89124(frame + 4, it, frame + 0xC), func_08B855E0(frame + 0xC, frame + 4) and the release
-// of frame + 4. func_08AA58D4(out, frame + 0xC) and the release of frame + 0xC finish. v0 = out on every exit.
-void func_089C8818(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 temporary = frame.at(0xCu);
-    ctx.gpr[22] = out;
-    ctx.gpr[20] = temporary;
-    ctx.gpr[19] = second;
-    ctx.gpr[17] = first;
-    const u32 inside_first = word(rt, first);
-    const u32 inside_second = word(rt, second);
-    const u32 length_first = word(rt, inside_first - 0xCu);
-    const u32 length_second = word(rt, inside_second - 0xCu);
-    ctx.gpr[2] = inside_first;
-    ctx.gpr[3] = inside_second;
-    ctx.gpr[18] = length_first;
-    ctx.gpr[16] = length_second;
-    call(rt, ctx, 0x08B88F44u, {temporary, first});
-    bool run_assign = true;
-    if (static_cast<s32>(length_first) < static_cast<s32>(length_second)) {
-        ctx.gpr[2] = address_high(0x08D74FD0u);
-        ctx.gpr[17] = 0x08D74FD0u;
-    } else {
-        const u32 difference = length_first - length_second;
-        const u32 inside_first_now = word(rt, first);  // read again after the call above
-        const bool out_of_range = word(rt, inside_first_now - 0xCu) < difference;
-        ctx.gpr[3] = inside_first_now;
-        ctx.gpr[2] = out_of_range ? 1u : 0u;
-        ctx.gpr[5] = first;
-        ctx.gpr[6] = difference;
-        if (out_of_range) call(rt, ctx, 0x08B5AEDCu, {0x08CA663Cu, first, difference});
-        call(rt, ctx, 0x08B8D96Cu, {frame.at(8u), first, difference, length_second});
-        const u32 inside_second_now = word(rt, second);
-        const u32 produced = word(rt, frame.at(8u));
-        const u32 length_second_now = word(rt, inside_second_now - 0xCu);
-        const u32 rep = produced - 0xCu;
-        put(rt, frame.at(0x10u), length_second_now);
-        const u32 length_produced = word(rt, rep);
-        const bool produced_shorter = length_produced < length_second_now;
-        const u32 slot = produced_shorter ? frame.at(0x14u) : frame.at(0x10u);
-        put(rt, frame.at(0x14u), length_produced);
-        ctx.gpr[17] = length_second_now;
-        ctx.gpr[18] = rep;
-        ctx.gpr[16] = length_produced;
-        ctx.gpr[2] = frame.at(0x10u);
-        ctx.gpr[3] = produced_shorter ? 1u : 0u;
-        const u32 compared = call(rt, ctx, 0x08B36170u, {inside_second_now, produced, word(rt, slot), slot});
-        run_assign = compared != 0u || length_second_now != length_produced;
-        ctx.gpr[21] = run_assign ? 1u : 0u;
-        ctx.gpr[17] = 0x08D74FD0u;
-        ctx.gpr[2] = address_high(0x08D74FD0u);
-        if (rep != 0x08D74FD0u) {
-            if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {rep + 8u, 0xFFFFFFFFu})) <= 0) {
-                call(rt, ctx, 0x08B8542Cu, {rep, frame.at(2u)});
-            }
-        }
-    }
-    if (run_assign) call(rt, ctx, 0x08B89054u, {temporary, second});
-    if (call(rt, ctx, 0x08AA43CCu, {temporary}) == 0u) {
-        ctx.gpr[4] = out;  // the delay slot of the branch on the answer above
-        const u32 holder = call(rt, ctx, 0x08A5CC40u, {out});
-        ctx.gpr[16] = frame.at(4u);
-        call(rt, ctx, 0x08B89124u, {frame.at(4u), holder, temporary});
-        call(rt, ctx, 0x08B855E0u, {temporary, frame.at(4u)});
-        const u32 text = word(rt, frame.at(4u));
-        ctx.gpr[16] = text - 0xCu;
-        if (text - 0xCu != 0x08D74FD0u) {
-            if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-                call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(1u)});
-            }
-        }
-    }
-    call(rt, ctx, 0x08AA58D4u, {out, temporary});
-    const u32 tail = word(rt, frame.at(0xCu));
-    ctx.gpr[16] = tail - 0xCu;
-    ctx.gpr[2] = out;
-    if (tail - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {tail - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {tail - 0xCu, frame.at(0u)});
-        }
-    }
-    ctx.gpr[2] = out;
-}
-
 // --- 0x08B0029C ---------------------------------------------------------------------------------------------------
 // (self = a0, record = a1, pair = a2, quad = a3, triple = t0, triple_b = t1, flag_a = t2, flag_b = t3, then the
 // caller's stack words at +0, +4, +8): quad's four floats go to self + 0..+0xC, pair's three to self + 0x20, triple's
@@ -329,4 +234,3 @@ void func_089C8818(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN200(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_200_f15::name, gt::ReturnKind::kind)
-MAIN200(0x089C8818u, func_089C8818, Word);

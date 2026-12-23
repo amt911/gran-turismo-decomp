@@ -740,9 +740,6 @@ void func_08A2E39C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08B0A79Cu);
 }
-// 0x089C7128 (a0 = self, a1 = key): member = word(self+0x2C). When it is set, 0x08C00C10(member) gives r; direct = r != word(self+0x2C)+4
-// and the result is r+0x14 then. Otherwise 0x08C00B08(self+0x14, key) gives r and the result is r+0x14 when word(self+0x18) != r, else 0. v0 = result.
-void func_089C7128(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; G[2] = word(rt, G[4] + 0x2Cu); G[4] = G[2]; bool direct = false; if (G[2] != 0u) { call_here(rt, ctx, 0x08C00C10u); G[3] = word(rt, G[16] + 0x2Cu) + 4u; G[4] = G[2] + 0x14u; direct = G[2] != G[3]; } if (!direct) { G[4] = G[16] + 0x14u; G[5] = G[17]; call_here(rt, ctx, 0x08C00B08u); G[3] = (G[16] + 0x18u) ^ G[2]; G[4] = 0u; G[2] += 0x14u; if (G[3] != 0u) G[4] = G[2]; } G[2] = G[4]; } G[16] = s0; G[17] = s1; }
 // 0x089C72A0 (a0 = owner, a1 = key): when the pointer at +0x2C is set, 0x08C00C10(key) selects a node and a result other
 // than that node's +4 base comes back as +0x14; otherwise 0x08C00C10(owner+0x14, key) searches the inline container and
 // its result +0x14 is the answer, or 0 when the result is the +0x18 slot.
@@ -2370,7 +2367,6 @@ HOT194(0x08A2E660u, func_08A2E660, Word);
 HOT194(0x08A2E6D4u, func_08A2E6D4, Word);
 HOT194(0x08A2E328u, func_08A2E328, Word);
 HOT194(0x08A2E39Cu, func_08A2E39C, Word);
-HOT194(0x089C7128u, func_089C7128, Word);
 HOT194(0x089C72A0u, func_089C72A0, Word);
 HOT194(0x089A0A40u, func_089A0A40, Word);
 HOT194(0x089A0AB4u, func_089A0AB4, Word);

@@ -330,56 +330,6 @@ void func_089377C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // Word: makes a fresh record (08955300 returns it) with scale 1.0 at +0x5C, cleared fields at +0xA4..+0xB9, then reads the
 // block at the object's pointer +0x64 (08895EA38 / 08895EA44 tests) and sets the record's +0x5C, +0xB0, +0xB9 from it.
 void func_08940A98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); auto &F = ctx.fpr; put(rt, frame.at(8u), G[18]); put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); put(rt, frame.at(0xCu), G[31]); G[16] = G[4]; call_here(rt, ctx, 0x08955300u); G[1] = 0x3F800000u; F[0] = std::bit_cast<float>(G[1]); put_float(rt, G[2] + 0x5Cu, F[0]); G[17] = G[2]; put(rt, G[2] + 0xA4u, 0u); put_float(rt, G[2] + 0xA8u, F[0]); put(rt, G[2] + 0xB4u, 0u); store8(G[2] + 0xB9u, 0u); store8(G[2] + 0xB8u, 0u); put(rt, G[2] + 0xACu, 0u); put(rt, G[2] + 0xB0u, 0u); G[16] = word(rt, G[16]); G[18] = G[16] + 0x64u; G[4] = G[18]; call_here(rt, ctx, 0x0895EA38u); G[4] = G[18]; if (G[2] != 0u) { F[0] = float_at(rt, G[16] + 0x64u); put_float(rt, G[17] + 0xB4u, F[0]); call_here(rt, ctx, 0x0895EA44u); if (G[2] == 0u) { F[1] = float_at(rt, G[17] + 0xB4u); F[0] = 0.0f; if (F[1] < F[0]) { G[2] = 0xFFFFFFC1u; store8(G[17] + 0xB9u, G[2]); } else store8(G[17] + 0xB9u, 0u); } F[1] = float_at(rt, G[18] + 4u); G[1] = 0x3F800000u; F[0] = std::bit_cast<float>(G[1]); F[0] = F[0] - F[1]; put_float(rt, G[17] + 0x5Cu, F[0]); } G[4] = G[18]; call_here(rt, ctx, 0x0895EA44u); F[0] = 0.0f; if (G[2] != 0u) { F[1] = float_at(rt, G[18] + 0x50u); put_float(rt, G[17] + 0xB0u, F[1]); if (F[1] < F[0]) { G[2] = 0xFFFFFFC1u; store8(G[17] + 0xB9u, G[2]); } else store8(G[17] + 0xB9u, 0u); F[2] = float_at(rt, G[18] + 0x54u); G[1] = 0x3F800000u; F[0] = std::bit_cast<float>(G[1]); F[1] = float_at(rt, G[17] + 0x5Cu); F[0] = F[0] - F[2]; F[1] = psp_mul(F[1], F[0]); put_float(rt, G[17] + 0x5Cu, F[1]); } G[31] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
-// 0x08946C70 (a0 = the object): four records 0x70 bytes apart are set up — 0x08955300(object, index) gives each one, its floats at +0x30 and +0x2C squared and
-// summed into 0x08B49D7C (with f12; the object in a0 as the original leaves it). Above 2.7778 the result at the record's +0x70 is 1.0, otherwise it is 0.0 when
-// the sum is at most 0.2778 and (sum - 0.2778) * 0.4 above it. A non-zero value runs 0x08B4A430 (with f12 = -the record's +0x2C, f13 = its +0x30) and its
-// answer goes to the record's +0x28, else 0.0 does.
-void func_08946C70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {55u, 0x2Cu}, {54u, 0x28u}, {31u, 0x14u}, {18u, 0x8u}, {16u, 0x0u}, {53u, 0x24u}, {52u, 0x20u}});
-    ctx.gpr[20] = 4u;
-    ctx.gpr[19] = self;
-    ctx.gpr[17] = 0u;
-    ctx.fpr[23] = std::bit_cast<float>(0x3ECCCCCDu);
-    ctx.fpr[22] = std::bit_cast<float>(0x4031C71Du);
-    do {
-        const u32 record = call_set(rt, ctx, 0x08955300u, {self, ctx.gpr[17]});
-        const u32 pair = record + 0x70u;
-        ctx.gpr[18] = pair;
-        ctx.gpr[16] = record;
-        ctx.fpr[21] = float_at(rt, record + 0x30u);
-        ctx.fpr[20] = float_at(rt, record + 0x2Cu);
-        const float first = psp_mul(ctx.fpr[21], ctx.fpr[21]);
-        const float second = psp_mul(ctx.fpr[20], ctx.fpr[20]);
-        ctx.gpr[17] += 1u;
-        ctx.fpr[12] = second + first;
-        call_set(rt, ctx, 0x08B49D7Cu, {self});
-        const bool far = ctx.fpr[22] <= ctx.fpr[0];
-        ctx.fpr[4] = std::bit_cast<float>(0x3E8E38E4u);
-        ctx.fpr[12] = -ctx.fpr[20];
-        ctx.fpr[2] = 0.0f;
-        ctx.fpr[1] = 1.0f;
-        ctx.fpr[13] = ctx.fpr[21];
-        if (!far) {
-            const bool near = ctx.fpr[0] <= ctx.fpr[4];
-            ctx.fpr[3] = ctx.fpr[0] - ctx.fpr[4];
-            ctx.fpr[1] = ctx.fpr[2];
-            if (!near) ctx.fpr[1] = psp_mul(ctx.fpr[3], ctx.fpr[23]);
-        }
-        put_float(rt, pair, ctx.fpr[1]);
-        if (!(ctx.fpr[1] == ctx.fpr[2])) {
-            call_set(rt, ctx, 0x08B4A430u, {});
-            ctx.fpr[2] = ctx.fpr[0];
-        }
-        put_float(rt, ctx.gpr[16] + 0x28u, ctx.fpr[2]);
-    } while (ctx.gpr[17] != ctx.gpr[20]);
-}
-// Word: with a nonzero third argument, builds a record in the frame through 089BB6C0, 08969244, 089E5E90 and 089E5D98, runs
-// 0896A35C on its member, and releases the temporaries (08A5B9EC); with a zero third argument it does the same chain through
-// 08969188 and 089E5E90 with a fixed string, and releases the frame temporary.
-void func_089E6050(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); G[2] = G[6]; put(rt, frame.at(0x10u), G[16]); G[16] = frame.at(8u); G[7] = 0u; put(rt, frame.at(0x20u), G[20]); G[6] = 0u; G[20] = frame.at(4u); put(rt, frame.at(0x1Cu), G[19]); G[19] = frame.at(0xCu); put(rt, frame.at(0x18u), G[18]); G[18] = G[5]; G[5] = G[2]; put(rt, frame.at(0x14u), G[17]); G[17] = G[4]; G[4] = G[16]; put(rt, frame.at(0x24u), G[31]); if (G[2] != 0u) { call_here(rt, ctx, 0x089BB6C0u); G[5] = G[16]; G[4] = G[19]; call_here(rt, ctx, 0x08969244u); G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[17]; G[5] = G[18]; G[6] = G[19]; call_here(rt, ctx, 0x089E5E90u); G[4] = G[20]; G[5] = G[17]; call_here(rt, ctx, 0x089E5D98u); G[16] = word(rt, frame.at(4u)); G[4] = 0x08CA7A08u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[8] = G[17] + 0x164u; G[4] = G[16]; G[5] = 0u; G[6] = 0u; G[7] = G[17] + 0x160u; call_here(rt, ctx, 0x0896A35Cu); G[4] = G[20]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[5] = 0x08CF6ED8u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08969188u); G[4] = G[17]; G[5] = G[18]; G[6] = frame.at(0u); call_here(rt, ctx, 0x089E5E90u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[31] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 // Word: sets up the object's +0x54 / +0x48 / +0x50 / +0x4C / +0x1BC fields from the rate word at +0x1B8, allocates a block
 // (08B2B4D8, 0x40) of the computed size, clears it (08B36018), carves two sub-ranges with 08B24D20, stores the start at
 // +0x58, runs 08ACCF00 on the block and tail-calls 08ACCF90 with 0x80, 0 and 0x2000.
@@ -625,8 +575,6 @@ HOT255(0x08894F64u, func_08894F64, Word);
 // HOT255(0x088E57CCu, func_088E57CC, Word);  // no comparable synthetic case yet
 // HOT255(0x089377C4u, func_089377C4, Word);  // no comparable synthetic case yet
 HOT255(0x08940A98u, func_08940A98, Word);
-HOT255(0x08946C70u, func_08946C70, Word);
-HOT255(0x089E6050u, func_089E6050, Word);
 HOT255(0x08A12E88u, func_08A12E88, Word);
 HOT255(0x08A1CDBCu, func_08A1CDBC, Word);
 // HOT255(0x08A43288u, func_08A43288, Word);  // no comparable synthetic case yet

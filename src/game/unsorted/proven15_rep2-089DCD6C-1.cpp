@@ -100,60 +100,6 @@ void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
 
 // 08BEC948: as 08C2A304, first call through t0 returns the object, the result is a float pair printed through a helper.
 
-// 089DCD6C: resizes the active vector of 16-byte elements (bit 9 of +0x140 picks it) to `want` elements, then
-// copies `want` elements from the source array into it.
-void func_089DCD6C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 want = ctx.gpr[6];
-    const u32 sp = ctx.gpr[29];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 saved_s2 = ctx.gpr[18];
-    const u32 saved_s3 = ctx.gpr[19];
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = want;
-    ctx.fpr[0] = 1.0f;
-    const u32 bit = (word(rt, self + 0x140u) >> 9) & 1u;
-    put_float(rt, sp, 1.0f);
-    const u32 offset = 0x110u + 12u * bit;
-    put_float(rt, sp + 0xCu, 1.0f);
-    const u32 vector = self + offset + 0xCu;
-    put_float(rt, sp + 8u, 1.0f);
-    put_float(rt, sp + 4u, 1.0f);
-    const u32 begin = word(rt, vector);
-    const u32 end = word(rt, vector + 4u);
-    const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 4);
-    const bool shrink = want < count;
-    ctx.gpr[16] = source;
-    ctx.gpr[2] = count;
-    ctx.gpr[3] = shrink ? 1u : 0u;
-    if (shrink) {
-        call_full(rt, ctx, 0x08C06570u, {vector, begin + (want << 4), end, begin});
-    } else {
-        call_full(rt, ctx, 0x08C0729Cu, {vector, end, want - count, sp});
-    }
-    if (want != 0u) {
-        ctx.gpr[17] = 0u;
-        do {
-            const u32 active = (word(rt, self + 0x140u) >> 9) & 1u;
-            const u32 element_offset = ctx.gpr[17] << 4;
-            const u32 from = ctx.gpr[16];
-            ctx.gpr[3] = active << 2;
-            ctx.gpr[2] = 12u * active + self;
-            const u32 data = word(rt, ctx.gpr[2] + 0x11Cu);
-            ++ctx.gpr[17];
-            ctx.gpr[16] += 0x10u;
-            call_full(rt, ctx, 0x089641C4u, {element_offset + data, from, element_offset});
-        } while (ctx.gpr[17] != want);
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[18] = saved_s2;
-    ctx.gpr[19] = saved_s3;
-}
-
 // 08BFAD84: two list operations through a0, then a virtual call on the object at +0x1C; v0 is that call's result.
 
 // 0892A698: sets up a range of 16-byte elements from a list header and calls the element helpers.
@@ -172,4 +118,3 @@ void func_089DCD6C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_p15::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x089DCD6Cu, func_089DCD6C, Word);

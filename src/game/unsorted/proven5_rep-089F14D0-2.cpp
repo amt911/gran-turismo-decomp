@@ -53,40 +53,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x088E6C80: the same first half as 0x088E6C00; v0 = 1 when the answer has byte+6 set, else 0.
 
-// 0x089F14D0: allocates 0x2C bytes (align 4) with 0x08A5BC20, runs 0x089F12C4(block, a1, a2, a3) and passes the block in the
-// stack slot to 0x089FDAB0(a0, sp).
-void func_089F14D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    // Prologue spills, before the first call, as the original stores them: s0 at +0x10, s1 +0x14,
-    // s2 +0x18, s3 +0x1C, s4 +0x20, ra +0x24 (the caller's values at entry).
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x20u), ctx.gpr[20]);
-    put(rt, frame.at(0x24u), ctx.gpr[31]);
-    // s-registers hold the arguments across the calls (callees spill them).
-    ctx.gpr[20] = first;
-    ctx.gpr[17] = a1;
-    ctx.gpr[19] = a3;
-    ctx.gpr[18] = a2;
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x2Cu, 4u});
-    ctx.gpr[16] = block;
-    call(rt, ctx, 0x089F12C4u, {block, a1, a2, a3});
-    put(rt, ctx.gpr[29], ctx.gpr[16]);
-    call(rt, ctx, 0x089FDAB0u, {first, ctx.gpr[29]});
-    ctx.gpr[31] = word(rt, frame.at(0x24u));
-    ctx.gpr[20] = word(rt, frame.at(0x20u));
-    ctx.gpr[19] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x08B9688C: for each word p from a0 up to a1 (exclusive, step 4): v = *p, if v-0xC is not 0x08D75298 and 0x08B60804(v-4, -1) is
 // <= 0, calls 0x08B93554(v-0xC, sp). v0 = the last v read.
 
@@ -100,4 +66,3 @@ void func_089F14D0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN_3457(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3457_p5::name, gt::ReturnKind::kind)
-NEW_MAIN_3457(0x089F14D0u, func_089F14D0, Word);

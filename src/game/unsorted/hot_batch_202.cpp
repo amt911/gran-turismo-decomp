@@ -415,12 +415,6 @@ void func_08A5DD38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// a0 = begin, a1 = item count: 0x08A76AA0(scratch) first; the records at begin+0x20 are split at records = (end - first) >> 2:
-// 0x08B85798 when count < records, else 0x08B85F30 on the rest (count - records). The scratch is released (0x08A5B9EC).
-// a0 = list owner (list at +0x20), a1 = count: 0x08A76AA0 fills the scratch first. records = (end - first) >> 2 with first and
-// end the list's ends; when count < records, 0x08B85798(list, first + 4 * count, end, scratch), else 0x08B85F30(list, end,
-// count - records, scratch). The scratch is released (0x08A5B9EC) last.
-void func_089F1550(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4] + 0x20u; G[16] = G[4]; G[4] = frame.at(0u); G[17] = G[5]; call_here(rt, ctx, 0x08A76AA0u); G[5] = G[17] << 2; G[2] = word(rt, G[16] + 0x20u); G[3] = word(rt, G[18] + 4u); G[4] = G[18]; G[5] = G[2] + G[5]; G[2] = G[3] - G[2]; G[8] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 2); G[2] = G[17] < G[8] ? 1u : 0u; G[6] = G[3]; G[7] = frame.at(0u); if (G[2] != 0u) call_here(rt, ctx, 0x08B85798u); else { G[6] = G[17] - G[8]; G[4] = G[18]; G[5] = G[3]; call_here(rt, ctx, 0x08B85F30u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 // 0x089B9660(slot c) first; the handle in slot c gets its field +0x70 stored in slot a and 0x08A76AAC(slot b, slot a) runs.
 // The owner is compared with slot b (0x08A5BAD8 with slot b's word when they differ); slots b and c are released (0x08A5B9EC).
 void func_089B9794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = frame.at(8u); G[18] = G[4]; G[4] = G[19]; G[17] = frame.at(4u); call_here(rt, ctx, 0x089B9660u); G[4] = 0x08CA5B6Cu; G[16] = word(rt, frame.at(8u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, G[16] + 0x70u); G[4] = G[17]; G[5] = frame.at(0u); put(rt, frame.at(0u), G[2]); call_here(rt, ctx, 0x08A76AACu); G[4] = G[18]; if (G[18] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -976,9 +970,6 @@ void func_08909A5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// 0x0890EFC0() and then one reference of *(self + 4) is dropped: the count at +4 is decremented and virtual +8 called when it
-// was the last, the count at +8 is decremented and virtual +0xC tail called when that was the last too.
-void func_0890F10C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; std::uint32_t target = 0u; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x0890EFC0u); G[16] = word(rt, G[16] + 4u); G[3] = G[16] + 4u; if (G[16] != 0u) { G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[2]) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[3] = G[16] + 8u; G[4] = word(rt, G[3]); G[2] = G[4] - 1u; put(rt, G[3], G[2]); G[2] = 1u; if (G[4] == G[2]) { G[2] = word(rt, G[16]); G[4] = G[16]; G[25] = word(rt, G[2] + 0xCu); target = G[25]; } } } } G[16] = s0; if (target != 0u) jump(ctx, target); }
 // 0x08938684(self) answers a starting index; from the one before it backwards, the elements of *(self + 4) (0x8-byte stride,
 // key at +0x10, count at +8) are compared with a1 and the scan stops at the first one that differs, when the index leaves the
 // table, or after start + 1 steps. v0 = the index it stopped on, or -1 when nothing started the scan.
@@ -2006,7 +1997,6 @@ HOT202(0x08BE65E0u, func_08BE65E0, Word);
 HOT202(0x08B64DB0u, func_08B64DB0, Word);
 HOT202(0x08B16824u, func_08B16824, Word);
 HOT202(0x08A5DD38u, func_08A5DD38, Word);
-HOT202(0x089F1550u, func_089F1550, Word);
 // HOT202(0x089B9794u, func_089B9794, Word);  // no comparable synthetic case yet
 HOT202(0x08877964u, func_08877964, Word);
 // HOT202(0x0884BA94u, func_0884BA94, Word);  // no comparable synthetic case yet
@@ -2043,7 +2033,6 @@ HOT202(0x088F65E4u, func_088F65E4, Word);
 HOT202(0x088FC630u, func_088FC630, Word);
 HOT202(0x08904970u, func_08904970, Word);
 HOT202(0x08909A5Cu, func_08909A5C, Word);
-HOT202(0x0890F10Cu, func_0890F10C, Word);
 HOT202(0x089386DCu, func_089386DC, Word);
 HOT202(0x0893D0F4u, func_0893D0F4, Word);
 // HOT202(0x089BA264u, func_089BA264, Word);  // no comparable synthetic case yet

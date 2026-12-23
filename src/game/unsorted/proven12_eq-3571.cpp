@@ -61,43 +61,6 @@ struct Saved {
 // Forwards to 08B01D1C with eight register and four stack arguments; when a3 >= t3 the two ranges are passed swapped, with a
 // value built from the fourth stack argument.
 
-// Builds a string from the name 0x08CA6654, passes the argument to the object it names and hands the result to a0 (returned).
-void func_089C8A00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 context = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 name = frame.at(4u);
-    const u32 holder = frame.at(8u);
-    ctx.gpr[18] = context;
-    ctx.gpr[16] = name;
-    ctx.gpr[20] = out;
-    ctx.gpr[19] = value;
-    ctx.gpr[17] = holder;
-    call(rt, ctx, 0x08B85EB8u, {name, 0x08CA6654u, frame.at(1u)});
-    call(rt, ctx, 0x089C7234u, {holder, context, name});
-    const u32 data = word(rt, name);
-    const u32 string = data - 0xCu;
-    ctx.gpr[16] = string;
-    ctx.gpr[2] = 0x08D74FD0u;
-    if (string != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {string, frame.at(0u)});
-    }
-    u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA665Cu});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x108u), {object, value});
-    object = word(rt, context + 0x3Cu);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-    call(rt, ctx, 0x08A7CE50u, {object, holder});
-    call(rt, ctx, 0x089B3840u, {out, holder});
-    call(rt, ctx, 0x08A5B9ECu, {holder});
-    ctx.gpr[2] = out;
-}
-
 // Walks the null-terminated list at a1, building a 0x3C-byte record per entry; answers the flag byte pointer (a2) of the first
 // entry whose record starts with 0, else 0.
 
@@ -106,4 +69,3 @@ void func_089C8A00(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3571_p12::name, gt::ReturnKind::Word)
-NEWM(0x089C8A00u, func_089C8A00);

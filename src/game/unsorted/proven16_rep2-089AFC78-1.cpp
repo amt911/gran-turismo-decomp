@@ -621,71 +621,6 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 // 0x088EF430(command, 0x2E, 0x08B08AA0), 0x088EF438(command, 2, this's +0x54C, high) and 0x088EF438(command, 0x17, a1,
 // high) run, and 0x088EF440(command) finishes (a tail call).
 
-// 0x089AFC78 (a0 = this, a1 = an object): 0x08B344E0(0x08CF4A04) locks, 0x08A5BA28(object) runs, object's word +0x138 gets
-// bit 9 set, 0x089AFA10(this, this + 0x30, this + 0x18) runs and a node record at sp (0x08CCFD88, the local twice) answers
-// 0x089B9E60's key that 0x08BF9104(&tree, &key) looks up: the end node, or one with a bigger key (0x10), gets a new node through
-// 0x08BF99BC(&tree, node, {key, 0}). A 0xC-byte block (0x08CCEA88, 0x08BF8A7C, 0) goes to the node's word +0x14,
-// 0x089A931C(this, 0x08CCEA78) and object's virtual +0x164(this) run, then 0x089A9314(this, 0x08CCEA78), 0x08A5B970(object),
-// 0x08A5BC6C() and 0x089FD82C(0x08CCEA78) and 0x08B3457C(0x08CF4A04) finish.
-void func_089AFC78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[21] = 0x08CF4A04u;      // s5
-    ctx.gpr[20] = self;             // s4
-    ctx.gpr[18] = second;           // s2
-    ctx.gpr[17] = frame.at(0x10u);  // s1
-    // Every direct call also keeps the callee's f0, as the original's registers do.
-    const auto run = [&](u32 target, std::initializer_list<u32> arguments) {
-        return call(rt, ctx, target, arguments, {});
-    };
-    run(0x08B344E0u, {0x08CF4A04u});
-    run(0x08A5BA28u, {second});
-    put(rt, second + 0x138u, word(rt, second + 0x138u) | 0x200u);
-    run(0x089AFA10u, {self, self + 0x30u, self + 0x18u});
-    const u32 local = frame.at(0x14u);  // s0
-    put(rt, frame.at(0xCu), 0x08CCFD88u);
-    put(rt, frame.at(0x24u), 0u);
-    put(rt, frame.at(0x14u), 0u);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x1Cu), local);
-    put(rt, frame.at(0x20u), local);
-    ctx.gpr[16] = local;  // s0
-    const u32 answer = run(0x089B9E60u, {self});
-    put(rt, frame.at(0u), answer);
-    const u32 found = run(0x08BF9104u, {frame.at(0x10u), frame.at(0u)});
-    ctx.gpr[19] = found;  // s3
-    ctx.gpr[5] = found;   // move a1, v0: still there at the allocation when nothing is inserted
-    u32 node = found;
-    const u32 key = word(rt, frame.at(0u));  // read back from the stack, after the lookup
-    if (local == found || key < word(rt, found + 0x10u)) {
-        put(rt, frame.at(4u), key);
-        put(rt, frame.at(8u), 0u);
-        node = run(0x08BF99BCu, {frame.at(0x10u), found, frame.at(4u)});
-        ctx.gpr[19] = node;
-    }
-    const u32 block = run(0x08B62344u, {0xCu});
-    ctx.gpr[17] = frame.at(0xCu);  // s1
-    put(rt, block, 0x08CCEA88u);
-    put(rt, block + 4u, 0x08BF8A7Cu);
-    put(rt, block + 8u, 0u);
-    put(rt, node + 0x14u, block);
-    put(rt, frame.at(0xCu), 0x08CCEA78u);
-    ctx.gpr[16] = 0x08CCEA78u;  // s0
-    put(rt, frame.at(0x28u), second);  // delay slot: before the call
-    run(0x089A931Cu, {self, frame.at(0xCu)});
-    const u32 listener = word(rt, second);
-    ctx.gpr[3] = listener;
-    call_indirect(rt, ctx, word(rt, listener + 0x164u), {second, self});
-    run(0x089A9314u, {self, frame.at(0xCu)});
-    run(0x08A5B970u, {second});
-    run(0x08A5BC6Cu, {});
-    put(rt, frame.at(0xCu), 0x08CCEA78u);
-    run(0x089FD82Cu, {frame.at(0xCu)});
-    run(0x08B3457Cu, {0x08CF4A04u});
-}
-
 // 0x08A243FC (a0 = a destination object, a1 = a count, a2 = two objects): nothing when the count (signed) is 2 or more;
 // 0x08A6C410(&first, a2) and 0x08A6C410(&second, a2 + 4) then 0x08ABB9E8(0) answer a record that the first's +0xC virtual
 // fills a local with, the second's +0xC virtual a second local, 0x08ABBAE0(record, &first-local, &second-local) answers
@@ -717,4 +652,3 @@ void func_089AFC78(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p16::name, gt::ReturnKind::kind)
-NEW22(0x089AFC78u, func_089AFC78, Word);

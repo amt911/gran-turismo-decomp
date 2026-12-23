@@ -544,70 +544,6 @@ void float_property(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std
 void func_089A0F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_property(rt, ctx, 0x089A0B98u, 0x089A0A40u); }
 void func_089A1084(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_property(rt, ctx, 0x089A0BB4u, 0x089A0AB4u); }
 
-// func_0898CC60(out, a1, mode, args): mode 0 (getter): o = the object that func_089896CC(sp+4) fills in (null: func_08A5BB7C(D_08CA39F0) first), func_08A87EEC(sp+8, func_089833AC(o + 0xF0)) builds the result holder (the float from
-// func_089833AC is the argument in f12), which func_08A5BAD8(out, [sp+8]) copies to `out` unless it is `out`; both holders are destroyed (func_08A5B9EC). Mode 1 (setter): func_089896CC(sp) is asked and its object (null: func_08A5BB7C(D_08CA39F0))
-// is only checked; the argument object *args (null: func_08A5BB7C(D_08CA39E8) first) has its virtual slot 0x54 called with (argument) and the holder is destroyed. Any other mode: v0 = 1, nothing else.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): only the getter (mode 0) was compared, one case: the setter (mode 1, 0x0898CCE0-0x0898CD3C), the other modes (v0 = 1, 0x0898CCE0), the null-object assertion of the getter (0x0898CC98) and `out` being the result holder (0x0898CCB8) are read from the asm only.
-void func_0898CC60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], mode = ctx.gpr[6], args = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[17] = out;
-    ctx.gpr[16] = args;
-    if (mode == 0u) {
-        const std::uint32_t holder = frame.at(4u);
-        ctx.gpr[18] = holder;
-        ctx.gpr[4] = holder;
-        (void)call_keep(rt, ctx, 0x089896CCu, {holder});
-        const std::uint32_t object = word(rt, holder);
-        ctx.gpr[16] = object;
-        ctx.gpr[4] = 0x08CA0000u;  // the delay slot of the test: it runs on both paths
-        if (object == 0u) {
-            ctx.gpr[4] = 0x08CA39F0u;
-            (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA39F0u});
-        }
-        ctx.gpr[4] = object + 0xF0u;
-        const GuestResult value = call_keep(rt, ctx, 0x089833ACu, {object + 0xF0u}, {});
-        ctx.fpr[12] = value.f0;
-        const std::uint32_t result = frame.at(8u);
-        ctx.gpr[16] = result;
-        ctx.gpr[4] = result;
-        (void)call_keep(rt, ctx, 0x08A87EECu, {result}, {value.f0});
-        ctx.gpr[5] = word(rt, result);  // the delay slot of the compare: it runs on both paths
-        if (out != result) (void)call_keep(rt, ctx, 0x08A5BAD8u, {out, word(rt, result)});
-        ctx.gpr[4] = result;
-        (void)call_keep(rt, ctx, 0x08A5B9ECu, {result});
-        ctx.gpr[4] = holder;
-        (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder});
-        return;
-    }
-    ctx.gpr[2] = 1u;
-    if (mode != 1u) return;
-    const std::uint32_t holder = frame.at(0u);
-    ctx.gpr[4] = holder;
-    (void)call_keep(rt, ctx, 0x089896CCu, {holder});
-    const std::uint32_t object = word(rt, holder);
-    ctx.gpr[2] = object;
-    if (object == 0u) {
-        ctx.gpr[4] = 0x08CA39F0u;
-        (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA39F0u});
-    }
-    const std::uint32_t argument = word(rt, args);
-    ctx.gpr[16] = argument;
-    if (argument == 0u) {
-        ctx.gpr[4] = 0x08CA39E8u;
-        (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA39E8u});
-    }
-    const std::uint32_t vtable = word(rt, argument);
-    const std::uint32_t function = word(rt, vtable + 0x54u);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = function;
-    ctx.gpr[4] = argument;
-    (void)call_keep(rt, ctx, function, {argument});
-    ctx.gpr[4] = holder;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder});
-}
-
 // func_08B0A458(this, kind): under the lock D_08D473E8 (func_08B344E0 .. func_08B3457C), kind 0 is replaced by the word at D_08CE0A24; c = (*this)[0x110]. With kind 5: a non-null c whose virtual slot 0x18 answers 5 is kept; a non-null c with another
 // answer, and any c with another kind, give 0; a null c with kind 5 is created: o = operator new (func_08B62344)(0x20CE0), func_08B451A0(o) and (*this)[0x110] = o (the pointer *this read before the call). v0 = c (0 for the cases above).
 // Not registered: the five compared cases (one per route) changed no memory; the only writes, the creation of the child (operator new, func_08B451A0 and the store of this[0x110], 0x08B0A4CC-0x08B0A4F4), were not reached, and the answer of the child's virtual slot 0x18 could not be told from the compare of v0 alone.
@@ -785,6 +721,5 @@ HOT89(0x088713A4u, func_088713A4, Word);
 HOT89(0x0887D4ECu, func_0887D4EC, Word);
 HOT89(0x089A0F88u, func_089A0F88, Word);
 HOT89(0x089A1084u, func_089A1084, Word);
-HOT89(0x0898CC60u, func_0898CC60, Word);
 // Not registered (no compared case changed memory): HOT89(0x08B0A458u, func_08B0A458, Word);
 HOT89(0x088A1854u, func_088A1854, Word);

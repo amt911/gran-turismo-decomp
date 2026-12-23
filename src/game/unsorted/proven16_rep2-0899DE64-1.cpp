@@ -446,46 +446,6 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
     callf(rt, ctx, 0x0899D214u, {holder}, {value});
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-// 0x0899DE64 (a0 = self, a2 = a count, a3 = a pointer to an object): 0x0899DD60(&temporary), 0x0899D164(temporary) as a float;
-// with a positive count the object's virtual at +0x54 replaces it; then 0x0899D174(temporary, float) - not 0x0899D214, which
-// 0x0899DDA0 calls - and the temporary is released.
-void func_0899DE64(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 count = ctx.gpr[6];
-    const u32 object_pointer = ctx.gpr[7];
-    // The prologue's saves, and the callee-saved registers as the callees see them (they save them on their own stacks).
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    ctx.gpr[18] = object_pointer;
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    ctx.gpr[17] = count;
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    call(rt, ctx, 0x0899DD60u, {frame.at(0u)});
-    u32 holder = word(rt, frame.at(0u));
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA496Cu});
-    float value = callf(rt, ctx, 0x0899D164u, {holder}, {}).f0;
-    ctx.fpr[20] = value;
-    if (static_cast<s32>(count) > 0) {
-        const u32 object = word(rt, object_pointer);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA485Cu});
-        value = call_slot(rt, ctx, object, 0x54u, {object}).f0;
-        ctx.fpr[20] = value;
-    }
-    holder = word(rt, frame.at(0u));
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA496Cu});
-    callf(rt, ctx, 0x0899D174u, {holder}, {value});
-    callf(rt, ctx, 0x08A5B9ECu, {frame.at(0u)}, {});
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x20u));
-}
-
 // 0x08A58394 (a0 = self, a1 = an owner): 0x08A76ACC(self), vtable 0x08CB7730 at self, 0x08A52A98(self+0x14, owner), the
 // owner's virtual at +0x120, 0x08A5BC20(0x18, 4), 0x08A56018(block, 0, answer, 0, 0), then 0x08A5BAB8(self+0x18, &block) and
 // self+0x1C = 0.
@@ -507,4 +467,3 @@ void func_0899DE64(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p16::name, gt::ReturnKind::kind)
-NEW15(0x0899DE64u, func_0899DE64, Word);

@@ -332,49 +332,6 @@ void release_temporary_signed(Runtime &rt, AllegrexContext &ctx, u32 text, u32 s
     }
 }
 
-void func_089C8680(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    constexpr u32 kEmptyHigh = 0x08D70000u;  // the `lui v0` that precedes kEmpty's `addiu`
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[20] = value;
-    put(rt, frame.at(0x10u), key);
-    ctx.gpr[16] = word(rt, self + 0x2Cu);
-    ctx.gpr[18] = ctx.gpr[16] + 0x18u;
-    const u32 found = call_set_value(rt, ctx, 0x08C009CCu, {ctx.gpr[18], frame.at(0x10u)});
-    ctx.gpr[16] += 0x1Cu;
-    ctx.gpr[17] = found;
-    bool insert = ctx.gpr[16] == found;
-    if (!insert) {
-        ctx.gpr[4] = found;
-        ctx.gpr[6] = word(rt, frame.at(0x10u));
-        insert = ctx.gpr[6] < word(rt, found + 0x10u);
-    } else {
-        ctx.gpr[6] = word(rt, frame.at(0x10u));
-    }
-    ctx.gpr[2] = kEmptyHigh;
-    if (insert) {
-        const u32 searched = ctx.gpr[6];
-        ctx.gpr[19] = kEmpty;
-        ctx.gpr[3] = kEmpty + 0xCu;
-        put(rt, frame.at(0x4u), kEmpty + 0xCu);
-        put(rt, frame.at(0x8u), searched);
-        call_set(rt, ctx, 0x08B88F44u, {frame.at(0xCu), frame.at(0x4u)});
-        const u32 inserted = call_set_value(rt, ctx, 0x08C0154Cu, {ctx.gpr[18], ctx.gpr[17], frame.at(0x8u)});
-        const u32 text = word(rt, frame.at(0xCu));
-        ctx.gpr[4] = text;
-        ctx.gpr[17] = inserted;
-        release_temporary_signed(rt, ctx, text, frame.at(0x1u));
-        const u32 pair_text = word(rt, frame.at(0x4u));
-        ctx.gpr[2] = pair_text;
-        release_temporary_signed(rt, ctx, pair_text, frame.at(0u));
-    }
-    call_set(rt, ctx, 0x08B855E0u, {ctx.gpr[17] + 0x14u, ctx.gpr[20]});
-}
-
 // 0x08A2ADB4 (a0 = this, a1 = a mode, a2 = a holder): 0x08ACC220(&state) sets the state up. With mode 1 and a holder
 // holding an object, the object's +0xC virtual writes a stack temporary, 0x08ACBEB0(&state, temporary) answers, and the
 // temporary is released. Any other case answers 0x08ACBEB0(&state, 0). A zero answer converts to the stack holder at sp +
@@ -639,4 +596,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p16::name, gt::ReturnKind::kind)
-NEW19(0x089C8680u, func_089C8680, Word);

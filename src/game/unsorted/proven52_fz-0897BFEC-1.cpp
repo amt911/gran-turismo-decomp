@@ -229,57 +229,8 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 // object's +0x4C, and when it produced an object decrements the counters at +4 and +8 (stopping at one the first time) and
 // runs its virtuals +8 and +0xC. v0 = 0 without an object, 1 when a counter was not the last, else the last virtual's.
 
-// 0x0897BFEC (a0 unused, a1 unused, a2 = count, a3 = argument): a lookup at 0x08978000 into sp+8; with a positive count also
-// one at 0x08A5D2D4 into sp+4, whose object's virtual +0xC4 receives a temporary string (0x089788A8/0x08A85B1C); then
-// 0x0897BC08 on the first lookup and its release. v0 = that release.
-void func_0897BFEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x20u), ctx.gpr[20]);  // sw s4
-    put(rt, frame.at(0x1Cu), ctx.gpr[19]);  // sw s3
-    put(rt, frame.at(0x14u), ctx.gpr[17]);  // sw s1
-    put(rt, frame.at(0x10u), ctx.gpr[16]);  // sw s0
-    put(rt, frame.at(0x24u), ctx.gpr[31]);  // sw ra
-    put(rt, frame.at(0x18u), ctx.gpr[18]);  // sw s2
-    const u32 local = frame.at(8u);
-    const u32 second_local = frame.at(4u);
-    call(rt, ctx, 0x08978000u, {local});
-    ctx.gpr[5] = argument;  // the asm's `addu $a1, $s0, $zero` in the delay-slot position after the jal: a1 = the argument
-    if (static_cast<s32>(count) > 0) {
-        call(rt, ctx, 0x08A5D2D4u, {second_local, argument});
-        const u32 holder = word(rt, second_local);
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA32CCu});
-        const u32 target = word(rt, word(rt, holder) + 0xC4u);
-        const u32 inner = word(rt, local);
-        if (inner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2F94u});
-        const u32 text = call(rt, ctx, 0x089788A8u, {inner});
-        call(rt, ctx, 0x08A85B1Cu, {frame.at(0u), text});
-        // `jalr $s2` with v0 still the 0x08A85B1C result (call_virtual would preset v0 to the target, which the asm never does here)
-        const GuestResult virtual_result = call_guest(rt, ctx, target, {holder, frame.at(0u)}, {});
-        ctx.gpr[2] = virtual_result.v0;
-        ctx.gpr[3] = virtual_result.v1;
-        ctx.gpr[5] = virtual_result.a1;
-        ctx.fpr[0] = virtual_result.f0;
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        call(rt, ctx, 0x08A5B9ECu, {second_local});
-    }
-    const u32 inner = word(rt, local);
-    if (inner == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2F94u});
-    call(rt, ctx, 0x0897BC08u, {inner});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {local});
-    // The epilogue reloads ra and s0-s4 from the frame (a callee can have changed those words).
-    ctx.gpr[31] = word(rt, frame.at(0x24u));
-    ctx.gpr[20] = word(rt, frame.at(0x20u));
-    ctx.gpr[19] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 } // namespace
 } // namespace new_batch_main_190_p52
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p52::name, gt::ReturnKind::kind)
-NEW190(0x0897BFECu, func_0897BFEC, Word);

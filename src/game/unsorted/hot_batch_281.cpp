@@ -125,69 +125,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08938984 (a0 = the owner, a1 = an index, a2 = a text; v0 = the owner's word +4's writer handle): with the index below the count at the owner's word +4's
-// +8, the entry's word +0x10 (8 bytes each; -1 when the index is negative or past the count) is taken, and under the lock at owner + 0x3C (0x08B344E0)
-// 0x0893A61C(owner + 0x28, entry, index, text) is tried first; a zero answer writes the text: with bit 0 of the table's halfword +4 set
-// 0x08938940(owner, owner's word +0x24 + the entry's word +0x14, text), else 0x08B79A88(text, that address, the table's word +0xC) copies it. Either way
-// 0x0893A4AC(owner + 0x28, entry, index, text) commits and 0x08B3457C releases the lock.
-void func_08938984(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{22u, 0x18u}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x1Cu}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}});
-    const u32 owner = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 text = ctx.gpr[6];
-    ctx.gpr[17] = owner;
-    ctx.gpr[16] = index;
-    ctx.gpr[18] = text;
-    ctx.gpr[22] = 0u;
-    const u32 table = word(rt, owner + 4u);
-    const u32 count = word(rt, table + 8u);
-    if (index >= count) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = table;
-        return;
-    }
-    const u32 writer = word(rt, table + 0xCu);
-    ctx.gpr[22] = writer;
-    u32 record = 0xFFFFFFFFu;
-    if (static_cast<s32>(index) >= 0 && static_cast<s32>(index) < static_cast<s32>(count)) {
-        record = word(rt, table + (index << 3u) + 0x10u);
-    }
-    const u32 lock = owner + 0x3Cu;
-    const u32 slot = owner + 0x28u;
-    ctx.gpr[4] = lock;
-    call_here(rt, ctx, 0x08B344E0u);
-    ctx.gpr[4] = slot;
-    ctx.gpr[5] = record;
-    ctx.gpr[6] = index;
-    ctx.gpr[7] = text;
-    call_here(rt, ctx, 0x0893A61Cu);
-    if (ctx.gpr[2] == 0u) {
-        const u32 table_now = word(rt, owner + 4u);
-        const u32 entry = table_now + (index << 3u);
-        const u32 base = word(rt, owner + 0x24u);
-        const u32 target = base + word(rt, entry + 0x14u);
-        if ((load16(table_now + 4u) & 1u) != 0u) {
-            ctx.gpr[4] = owner;
-            ctx.gpr[5] = target;
-            ctx.gpr[6] = text;
-            call_here(rt, ctx, 0x08938940u);
-        } else {
-            ctx.gpr[4] = text;
-            ctx.gpr[5] = target;
-            ctx.gpr[6] = writer;
-            call_here(rt, ctx, 0x08B79A88u);
-        }
-        ctx.gpr[4] = slot;
-        ctx.gpr[5] = record;
-        ctx.gpr[6] = index;
-        ctx.gpr[7] = text;
-        call_here(rt, ctx, 0x0893A4ACu);
-    }
-    ctx.gpr[4] = lock;
-    call_here(rt, ctx, 0x08B3457Cu);
-    ctx.gpr[2] = writer;
-}
 // 0x089A2074 (a0 = a holder, a1 = an index): when the index is below the count that the vtable's slot 0x1C8 returns (a0 = holder),
 // the list entry at the holder's +0xA8 list + index * 0x28 goes to 0x08BF5450 (a0 = list, a1 = entry + 0x28, a2 = entry).
 // Otherwise a new entry is built on the frame by 0x089D76A8; it is copied to the list's current slot (or 0x08BF5120 is called
@@ -578,7 +515,6 @@ void func_08A87558(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT281(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_281::name, gt::ReturnKind::kind)
-HOT281(0x08938984u, func_08938984, Word);
 HOT281(0x089A2074u, func_089A2074, Word);
 HOT281(0x089A91D4u, func_089A91D4, Word);
 HOT281(0x08A153C4u, func_08A153C4, Word);

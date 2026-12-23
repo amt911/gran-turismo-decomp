@@ -289,78 +289,6 @@ void relink_members(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
 // --- 0x089C12F4: hands an argument to the member at +0x230, then lets the held object see +0x22C -------------------------------
 
 // --- 0x089D8474: stores a float at +0x1C of the entry a virtual answers ------------------------------------------------------
-void func_089D8474(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    // The saves go to the frame before the object is read, and come back from it after the last store: both reads and that
-    // store may alias these slots.
-    put(rt, frame.at(0x4u), ctx.gpr[17]);
-    ctx.gpr[17] = index;
-    put(rt, frame.at(0x0u), ctx.gpr[16]);
-    ctx.gpr[16] = self;
-    put_float(rt, frame.at(0x10u), ctx.fpr[20]);
-    ctx.fpr[20] = ctx.fpr[12];
-    put(rt, frame.at(0xCu), ctx.gpr[31]);
-    put(rt, frame.at(0x8u), ctx.gpr[18]);
-    const u32 vtable = word(rt, self);
-    const u32 flag = rt.memory().load8(self + 0x8Cu);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = flag;
-    ctx.gpr[18] = word(rt, vtable + 0x1D4u);
-    if (flag != 0u) {
-        const u32 count = call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {self, index});
-        ctx.gpr[2] = count - ctx.gpr[17];
-        ctx.gpr[17] = ctx.gpr[2] - 1u;
-    }
-    const GuestResult entry = call_guest(rt, ctx, ctx.gpr[18], {ctx.gpr[16], ctx.gpr[17]}, {});
-    ctx.gpr[2] = entry.v0;
-    ctx.gpr[3] = entry.v1;
-    ctx.fpr[0] = entry.f0;
-    put_float(rt, entry.v0 + 0x1Cu, ctx.fpr[20]);
-    ctx.gpr[31] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(0x8u));
-    ctx.gpr[17] = word(rt, frame.at(0x4u));
-    ctx.gpr[16] = word(rt, frame.at(0x0u));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x10u)));
-}
-// func_089D8474 with other constants:
-void func_089DA210(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    // The saves go to the frame before the object is read, and come back from it after the last store: both reads and that
-    // store may alias these slots.
-    put(rt, frame.at(0x4u), ctx.gpr[17]);
-    ctx.gpr[17] = index;
-    put(rt, frame.at(0x0u), ctx.gpr[16]);
-    ctx.gpr[16] = self;
-    put_float(rt, frame.at(0x10u), ctx.fpr[20]);
-    ctx.fpr[20] = ctx.fpr[12];
-    put(rt, frame.at(0xCu), ctx.gpr[31]);
-    put(rt, frame.at(0x8u), ctx.gpr[18]);
-    const u32 vtable = word(rt, self);
-    const u32 flag = rt.memory().load8(self + 0x8Cu);
-    ctx.gpr[3] = vtable;
-    ctx.gpr[2] = flag;
-    ctx.gpr[18] = word(rt, vtable + 0x1D4u);
-    if (flag != 0u) {
-        const u32 count = call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {self, index});
-        ctx.gpr[2] = count - ctx.gpr[17];
-        ctx.gpr[17] = ctx.gpr[2] - 1u;
-    }
-    const GuestResult entry = call_guest(rt, ctx, ctx.gpr[18], {ctx.gpr[16], ctx.gpr[17]}, {});
-    ctx.gpr[2] = entry.v0;
-    ctx.gpr[3] = entry.v1;
-    ctx.fpr[0] = entry.f0;
-    put_float(rt, entry.v0 + 0x18u, ctx.fpr[20]);
-    ctx.gpr[31] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(0x8u));
-    ctx.gpr[17] = word(rt, frame.at(0x4u));
-    ctx.gpr[16] = word(rt, frame.at(0x0u));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x10u)));
-}
-
 // --- 0x089DA370: whether the entry a virtual answers has a nonzero word at +8 (or, reversed, is empty) --------------------------
 
 // --- 0x08A2B5DC: drains a subsystem into a temporary and clears the flag byte the accessor reports ------------------------------
@@ -450,5 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p16::name, gt::ReturnKind::kind)
-NEW15(0x089D8474u, func_089D8474, Word);
-NEW15(0x089DA210u, func_089DA210, Word);

@@ -1352,71 +1352,6 @@ void func_08AE2D38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// func_089C6370(this): a block of 0x4D0 bytes (func_08A5BC20(0x4D0, 4)) gets func_089C4180(block, this); a holder at sp + 8 is built from the block pointer stored at sp + 4 (func_08977AE4(sp + 8, sp + 4)) and copied to this + 0x38 with func_08A5BAD8
-// (skipped when it is this + 0x38 itself), then destroyed (func_08A5B9EC). func_08A9DD14(sp) fills the holder at sp; its object o (null: func_08A5BB7C(D_08CA6398) first) gives func_08A9BC30(o), which func_08A7C0F0(sp + 0xC, answer) turns into the holder at
-// sp + 0xC; sp is destroyed. The object p of sp + 0xC (null: func_08A5BB7C(D_08CA6384) first) is passed to func_08A7CBE4(p, D_08CA63AC, this + 0x3C), then, read again (null: the same assertion), to func_08A7CBE4(p, D_08CA63BC, this + 0x40); sp + 0xC is destroyed. v0 is that last call's.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the three null-object assertion calls (func_08A5BB7C at 0x089C63F8, 0x089C642C and 0x089C6458) never ran and the holder at sp + 8 was never this + 0x38 (0x089C63C8 never branched to 0x089C63D8).
-void func_089C6370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    const std::uint32_t holder0 = frame.at(0u), value_slot = frame.at(4u), holder8 = frame.at(8u), holderC = frame.at(0xCu);
-    ctx.gpr[19] = self;
-    ctx.gpr[20] = holderC;
-    ctx.gpr[18] = holder8;
-    ctx.gpr[5] = 4u;
-    ctx.gpr[4] = 0x4D0u;
-    const std::uint32_t block = call_keep(rt, ctx, 0x08A5BC20u, {0x4D0u, 4u});
-    ctx.gpr[17] = block;
-    ctx.gpr[4] = block;
-    ctx.gpr[5] = self;
-    ctx.gpr[16] = self + 0x38u;  // the delay slot of the jal: it runs before the call
-    (void)call_keep(rt, ctx, 0x089C4180u, {block, self});
-    ctx.gpr[4] = holder8;
-    ctx.gpr[5] = value_slot;
-    put(rt, value_slot, block);  // the delay slot of the jal: it runs before the call
-    (void)call_keep(rt, ctx, 0x08977AE4u, {holder8, value_slot});
-    ctx.gpr[4] = self + 0x38u;  // the delay slot of the test: it runs on both paths
-    if (self + 0x38u != holder8) {
-        const std::uint32_t source = word(rt, holder8);
-        ctx.gpr[5] = source;
-        (void)call_keep(rt, ctx, 0x08A5BAD8u, {self + 0x38u, source});
-    }
-    ctx.gpr[4] = holder8;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder8});
-    ctx.gpr[4] = holder0;
-    (void)call_keep(rt, ctx, 0x08A9DD14u, {holder0});
-    std::uint32_t object = word(rt, holder0);
-    ctx.gpr[16] = object;
-    ctx.gpr[4] = 0x08CA6398u;  // the delay slot of the test: it runs on both paths
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA6398u});
-    ctx.gpr[4] = object;
-    const std::uint32_t answer = call_keep(rt, ctx, 0x08A9BC30u, {object});
-    ctx.gpr[5] = answer;
-    ctx.gpr[4] = holderC;
-    (void)call_keep(rt, ctx, 0x08A7C0F0u, {holderC, answer});
-    ctx.gpr[4] = holder0;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {holder0});
-    object = word(rt, holderC);
-    ctx.gpr[16] = object;
-    ctx.gpr[4] = 0x08CA6384u;
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-    ctx.gpr[5] = 0x08CA63ACu;
-    ctx.gpr[4] = object;
-    ctx.gpr[6] = self + 0x3Cu;
-    (void)call_keep(rt, ctx, 0x08A7CBE4u, {object, 0x08CA63ACu, self + 0x3Cu});
-    object = word(rt, holderC);
-    ctx.gpr[16] = object;
-    ctx.gpr[4] = 0x08CA6384u;
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CA6384u});
-    ctx.gpr[5] = 0x08CA63BCu;
-    ctx.gpr[4] = object;
-    ctx.gpr[6] = self + 0x40u;
-    (void)call_keep(rt, ctx, 0x08A7CBE4u, {object, 0x08CA63BCu, self + 0x40u});
-    ctx.gpr[4] = holderC;
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {holderC});
-}
-
 // func_08BA9498(vector, destination, first): n = (vector[4] - first) >> 3 elements of 8 bytes (a word and a pointer to a reference-counted object, as in assign_counted: strong counter at +4, weak counter at +8) are moved down from `first` to `destination`: for each
 // element the word is copied; when the pointer differs from the destination's, the new object (non-null) has its strong counter incremented, the old one (non-null) has its strong counter decremented (when it was 1 the vtable word at offset 8 is called, then the weak counter is
 // decremented and when it was 1 the one at offset 0xC is), and the pointer is stored. Then func_08BA8F6C(destination end, vector[4], sp) and vector[4] -= (first - destination) rounded down to a multiple of 8; v0 = destination.
@@ -2195,7 +2130,6 @@ HOT90(0x08979B08u, func_08979B08, Word);
 HOT90(0x08BB6BFCu, func_08BB6BFC, Word);
 HOT90(0x088D53FCu, func_088D53FC, Word);
 HOT90(0x08AE2D38u, func_08AE2D38, Word);
-HOT90(0x089C6370u, func_089C6370, Word);
 // Not registered (no compared case changed memory: 3000 dense cases on the race route, 12231 calls, none wrote): HOT90(0x08BA9498u, func_08BA9498, Word);
 HOT90(0x08BE449Cu, func_08BE449C, Word);
 HOT90(0x089B139Cu, func_089B139C, Word);

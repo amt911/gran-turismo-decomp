@@ -296,73 +296,6 @@ void func_088B5414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
     ctx.gpr[16] = word(rt, frame.at(0u));
 }
-// 0x089A90B4 (a0 = the object, a1 = the entries, a2 = count, a3 = the values): makes an 8-byte-per-entry temporary
-// (0x08B6461C), copies the entries in (0x08B4AC54), runs the object's vtable+0x10C method over them with the values
-// table and frees the temporary (0x08B61FC0) when it is not null.
-void func_089A90B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = ctx.gpr[4], source = ctx.gpr[5], count = ctx.gpr[6], values = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x18u), ctx.gpr[22]);
-    put(rt, frame.at(0x14u), ctx.gpr[21]);
-    put(rt, frame.at(0x10u), ctx.gpr[20]);
-    put(rt, frame.at(8u), ctx.gpr[18]);
-    put(rt, frame.at(0u), ctx.gpr[16]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    put(rt, frame.at(0x0Cu), ctx.gpr[19]);
-    put(rt, frame.at(4u), ctx.gpr[17]);
-    ctx.gpr[22] = object;
-    ctx.gpr[21] = values;
-    ctx.gpr[18] = count;
-    ctx.gpr[16] = source;
-
-    ctx.gpr[4] = count << 3;
-    call_here(rt, ctx, 0x08B6461Cu);
-    ctx.gpr[20] = ctx.gpr[2];
-
-    if (ctx.gpr[18] != 0u) {
-        std::uint32_t spin = 1u;
-        for (;;) {
-            const bool more = spin != ctx.gpr[18];
-            spin += 1u;
-            if (!more) break;
-        }
-    }
-
-    if (static_cast<std::int32_t>(ctx.gpr[18]) > 0) {
-        ctx.gpr[17] = ctx.gpr[16];
-        ctx.gpr[19] = 0u;
-        ctx.gpr[16] = ctx.gpr[20];
-        do {
-            ctx.gpr[4] = ctx.gpr[16];
-            ctx.gpr[5] = ctx.gpr[17];
-            ctx.gpr[6] = ctx.gpr[21];
-            ctx.gpr[19] += 1u;
-            call_here(rt, ctx, 0x08B4AC54u);
-            ctx.gpr[16] += 8u;
-            ctx.gpr[17] += 8u;
-        } while (ctx.gpr[18] != ctx.gpr[19]);
-    }
-
-    const std::uint32_t head = word(rt, ctx.gpr[22]);
-    ctx.gpr[5] = word(rt, 0x08C8CC10u);
-    ctx.gpr[4] = ctx.gpr[22];
-    ctx.gpr[6] = ctx.gpr[18];
-    ctx.gpr[7] = ctx.gpr[20];
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = 0u;
-    call_here(rt, ctx, word(rt, head + 0x10Cu));
-
-    const std::uint32_t temporary = ctx.gpr[20];
-    ctx.gpr[22] = word(rt, frame.at(0x18u));
-    ctx.gpr[21] = word(rt, frame.at(0x14u));
-    ctx.gpr[20] = word(rt, frame.at(0x10u));
-    ctx.gpr[19] = word(rt, frame.at(0x0Cu));
-    ctx.gpr[18] = word(rt, frame.at(8u));
-    ctx.gpr[17] = word(rt, frame.at(4u));
-    ctx.gpr[16] = word(rt, frame.at(0u));
-    ctx.gpr[4] = temporary;
-    if (temporary != 0u) jump(ctx, 0x08B61FC0u);
-}
 // 0x089D04F4 (a0 = the object): its destructor body: writes the two vtable words (+0 and +0x38), destroys the four smart
 // pointers at +0x17C..+0x188 and the element array at +0x160 (0x08C02614 per element plus its buffer), then the
 // container at +0x154, the refcounted +0x150 and the base destructor 0x08995714.
@@ -763,7 +696,6 @@ HOT249(0x08C6F354u, func_08C6F354, Word);
 // HOT249(0x08A6DB54u, func_08A6DB54, Word);  // no comparable synthetic case yet
 // HOT249(0x0881F9E4u, func_0881F9E4, Word);  // no comparable synthetic case yet
 HOT249(0x088B5414u, func_088B5414, Word);
-HOT249(0x089A90B4u, func_089A90B4, Word);
 // HOT249(0x089D04F4u, func_089D04F4, Word);  // no comparable synthetic case yet
 HOT249(0x08A123E8u, func_08A123E8, Word);
 // HOT249(0x08A9DEE4u, func_08A9DEE4, Word);  // no comparable synthetic case yet

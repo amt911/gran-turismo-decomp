@@ -136,54 +136,6 @@ void construct_testing(Runtime &rt, AllegrexContext &ctx, u32 base_constructor, 
 // then func_088BA424(sink, word at +8, (word at +0xC + 0x1F) >> 5 << 2), func_08BB1610(sink, +0x12) and
 // func_08BB163C(that answer, +0x13). v0 = the last answer.
 
-// 0x088EC56C (a0 = the caller's first argument, a2 = the object): func_088EDD5C gets a 0x1C-byte stack descriptor
-// built from the object's words at +0xC0 and the first answer's at +0x10 when the object's word at +0xB4 exists;
-// the object's own virtual at vtable +0xA0 answers, and a non-zero answer runs func_088EE154(a0 = object, a1 =
-// the caller's a0). v0 = 0 on the paths that do not call.
-void func_088EC56C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[4];
-    const u32 object = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x24u), ctx.gpr[17]);
-    put(rt, frame.at(0x20u), ctx.gpr[16]);
-    put(rt, frame.at(0x28u), ctx.gpr[31]);
-    ctx.gpr[17] = argument;
-    const u32 container = word(rt, object + 0x538u);
-    const u32 target = word(rt, word(rt, container) + 0x74u);
-    ctx.gpr[16] = object;  // the jalr's delay slot: the callee already sees s0 = object
-    const u32 first = call_virtual(rt, ctx, target, {container});
-    // asm 0x088EC598-0x088EC5AC: v0 is copied to a1 and a3, the object to a0 and the frame to a2, before the test
-    ctx.gpr[5] = first;
-    ctx.gpr[7] = first;
-    ctx.gpr[4] = object;
-    ctx.gpr[6] = frame.at(0u);
-    if (word(rt, object + 0xB4u) == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[17] = word(rt, frame.at(0x24u));
-        ctx.gpr[16] = word(rt, frame.at(0x20u));
-        return;
-    }
-    const u32 value = word(rt, object + 0xC0u);  // read before the first descriptor store
-    put(rt, frame.at(0u), 1u);
-    put(rt, frame.at(4u), value);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), word(rt, first + 0x10u));
-    put(rt, frame.at(0x10u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), 0u);
-    rt.memory().store8(frame.at(0x18u), 0u);
-    call_set(rt, ctx, 0x088EDD5Cu, {object, first, frame.at(0u), first});  // a3 = first, as the asm's delay path
-    const u32 second = word(rt, object + 0x538u);
-    if (call_virtual(rt, ctx, word(rt, word(rt, second) + 0xA0u), {second}) == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[17] = word(rt, frame.at(0x24u));
-        ctx.gpr[16] = word(rt, frame.at(0x20u));
-        return;
-    }
-    ctx.gpr[2] = call_set(rt, ctx, 0x088EE154u, {object, argument});
-    ctx.gpr[17] = word(rt, frame.at(0x24u));
-    ctx.gpr[16] = word(rt, frame.at(0x20u));
-}
-
 // 0x0893A4AC (a0 = object, a1, a2, a3): func_08939F4C(a0), func_0893A210(a0) gives a handle, func_0893A0D0(a0, it)
 // stores a1 in it, func_0893A3A4(a0, it) stores a2, func_0893A104(a0, it) answers the slot where 1 is stored through
 // func_0893A3DC(a0, it), and func_08B79A88 copies a3 into that slot's object with a2 = the object's word at +4; the
@@ -320,4 +272,3 @@ void print_int64(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 } // namespace gt::game
 
 #define NEW537(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_537_p14::name, gt::ReturnKind::kind)
-NEW537(0x088EC56Cu, func_088EC56C, Word);

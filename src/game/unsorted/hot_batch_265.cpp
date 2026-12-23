@@ -201,72 +201,6 @@ void func_08B71F2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out + 0xCu, fraction);
     exit_with_registers();
 }
-// Calls 0x0895E3F4 and returns at once when it gives -1. Otherwise it sets the flags at +0x5F9 / +0x5F8 of the object at
-// word(a0 + 8) (a state machine, with a call to 0x0895BBB4 on the object at word(a0 + 0xC) + 0x270) and the byte at +0x74F, then
-// tail-calls 0x0895DCAC with a1 = the first call's result.
-void func_08949F44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        put(rt, frame.at(0xCu), G[19]);
-        G[19] = 0xFFFFFFFFu;
-        put(rt, frame.at(8u), G[18]);
-        G[18] = G[4];
-        put(rt, frame.at(4u), G[17]);
-        put(rt, frame.at(0x10u), G[31]);
-        put(rt, frame.at(0u), G[16]);
-        G[16] = word(rt, G[4] + 8u);
-        call_here(rt, ctx, 0x0895E3F4u);
-        G[17] = G[2];
-        auto restore = [&] {
-            G[19] = word(rt, frame.at(0xCu));
-            G[18] = word(rt, frame.at(8u));
-            G[17] = word(rt, frame.at(4u));
-            G[16] = word(rt, frame.at(0u));
-        };
-        if (G[2] == G[19]) {
-            restore();
-            return;
-        }
-
-        const u32 object = G[16];
-        const u32 result = G[17];
-        G[2] = load8(object + 0x5F9u);
-        G[4] = G[18];
-        if (G[2] != 0u) {
-            bool mark = true;
-            if (result != 0u) {
-                G[2] = load8(object + 0x5F8u);
-                mark = G[2] == 0u;
-            }
-            G[2] = 2u;
-            if (mark) {
-                store8(object + 0x5F9u, G[2]);
-            } else {
-                G[4] = word(rt, G[18] + 0xCu);
-                G[4] = G[4] + 0x270u;
-                call_here(rt, ctx, 0x0895BBB4u);
-                if (G[2] == 0u) {
-                    G[2] = 3u;
-                    store8(object + 0x5F9u, G[2]);
-                }
-                G[3] = load8(object + 0x5F8u);
-                const bool less = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(result);
-                const bool greater = static_cast<std::int32_t>(result) < static_cast<std::int32_t>(G[3]);
-                if (less) {
-                    G[2] = 1u;
-                    store8(object + 0x74Fu, G[2]);
-                } else {
-                    G[2] = greater ? 1u : 0u;
-                    if (greater) store8(object + 0x74Fu, G[19]);
-                }
-            }
-            G[4] = G[18];
-        }
-        G[5] = G[17];
-        restore();
-    }
-    jump(ctx, 0x0895DCACu);
-}
 // Walks the list at word(a0 + 0x18) (next link at +0x2C; keys at +0x34 and +0x30 against a3 and a2). Entries that stay ahead of
 // the key keep their place; the others are unlinked onto a second list. 0x08B34D40 runs on a0 + 4 first, 0x08B34D80 on it after
 // the walk, and the second list is freed node by node with 0x08B28D04.
@@ -431,7 +365,6 @@ void run_pair(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, GuestFram
 }
 } // namespace
 
-void func_0896A09C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { auto &F = ctx.fpr; GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[17]); G[17] = G[5] & 0xFFu; put(rt, frame.at(0x20u), G[16]); put(rt, frame.at(0x28u), G[31]); G[16] = G[4]; call_here(rt, ctx, 0x08965BD4u); G[3] = 1u; G[6] = frame.at(4u); if (G[2] != G[3]) { G[7] = frame.at(8u); G[8] = frame.at(0xCu); G[5] = frame.at(0u); G[4] = G[16]; call_here(rt, ctx, 0x08969B98u); G[4] = G[16]; G[5] = 1u; call_here(rt, ctx, 0x08966040u); F[0] = float_at(rt, frame.at(0u)); F[1] = float_at(rt, frame.at(4u)); G[4] = G[16]; put_float(rt, frame.at(0x1Cu), F[0]); G[5] = frame.at(0x1Cu); G[6] = frame.at(0x18u); put_float(rt, frame.at(0x18u), F[1]); G[7] = frame.at(0x14u); G[8] = frame.at(0x10u); F[0] = float_at(rt, frame.at(8u)); F[1] = float_at(rt, frame.at(0xCu)); put_float(rt, frame.at(0x14u), F[0]); put_float(rt, frame.at(0x10u), F[1]); call_here(rt, ctx, 0x08969D2Cu); } if (G[17] != 0u) { G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x19Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); if (G[2] != 0u) { G[16] = word(rt, G[16] + 0xF4u); while (G[16] != 0u) { G[4] = G[16]; G[5] = 1u; call_here(rt, ctx, 0x0896A09Cu); G[4] = G[16]; call_here(rt, ctx, 0x08968A38u); G[16] = G[2]; } } } G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); } }
 // Records of 80 bytes at object + 0x4120 + 0x50 * index: a link offset at +0x24, a busy byte at +0x18 and a signed half at +0x1E
 // that names a 392-byte node of the table at word(word(object + 0x3F50)). Stores the offset a2 as the link of record a1. A record
 // that the old link points to (a1 when that record's index is -1) gets -1 at +0x30 of its node when it is not busy; the record
@@ -742,12 +675,10 @@ void func_08C4B284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT265(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_265::name, gt::ReturnKind::kind)
 HOT265(0x08B71F2Cu, func_08B71F2C, Word);
-HOT265(0x08949F44u, func_08949F44, Word);
 HOT265(0x08B1C68Cu, func_08B1C68C, Word);
 HOT265(0x08965DF8u, func_08965DF8, Word);
 HOT265(0x088858B0u, func_088858B0, Word);
 HOT265(0x089590A4u, func_089590A4, Word);
-HOT265(0x0896A09Cu, func_0896A09C, Word);
 HOT265(0x08860664u, func_08860664, Word);
 HOT265(0x0881ACC0u, func_0881ACC0, Word);
 HOT265(0x0896A178u, func_0896A178, Word);

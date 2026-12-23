@@ -301,51 +301,6 @@ void func_088CF6D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object + 0xD4u, 0u);
     put_float(rt, object + 0xD0u, first + second);
 }
-// 0x088DE5F4 (a0 = the object; v0 = the slot taken, or -1): 0x088DE24C(object, 1, 0) runs first and 0x088D9F80(object)'s count drives the walk: from the
-// object's word +0xC4, each step adds one to it and takes the remainder modulo the count as a slot at object's word +0xC0, (slot * 760) bytes on.
-// 0x088E7F6C(entry) accepting it, or with the object's word +0x640 set 0x088E4B48(that) accepting it, skips to the next turn. Otherwise 0x088E8A84(entry, 0)
-// then 0x088E7F1C(entry) take it, the object's +0xC4 word becomes (slot + 1) modulo the count and the answer is the slot; after the count turns (or with no
-// count at all) it is -1. 0x088D9BBC(object, 0, 0) closes.
-void func_088DE5F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {31u, 0x14u}, {18u, 0x8u}, {20u, 0x10u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[19] = self;
-    call_set(rt, ctx, 0x088DE24Cu, {self, 1u, 0u});
-    const u32 count = call_set(rt, ctx, 0x088D9F80u, {self});
-    ctx.gpr[18] = count;
-    u32 found = 0xFFFFFFFFu;
-    if (static_cast<s32>(count) > 0) {
-        u32 cursor = word(rt, self + 0xC4u);
-        ctx.gpr[20] = 0u;
-        for (;;) {
-            const u32 base = word(rt, self + 0xC0u);
-            const u32 slot = static_cast<u32>(static_cast<s32>(ctx.gpr[20] + cursor) % static_cast<s32>(count));
-            ctx.gpr[20] += 1u;
-            ctx.gpr[16] = slot;
-            const u32 entry = base + (((slot << 7u) - (slot << 5u)) - slot) * 8u;
-            ctx.gpr[17] = entry;
-            const u32 taken = call_set(rt, ctx, 0x088E7F6Cu, {entry});
-            ctx.gpr[5] = slot;
-            bool skip = taken != 0u;
-            if (!skip) {
-                const u32 other = word(rt, self + 0x640u);
-                if (other != 0u) skip = call_set(rt, ctx, 0x088E4B48u, {other}) != 0u;
-            }
-            if (!skip) {
-                call_set(rt, ctx, 0x088E8A84u, {entry, 0u});
-                call_set(rt, ctx, 0x088E7F1Cu, {entry});
-                put(rt, self + 0xC4u, static_cast<u32>(static_cast<s32>(slot + 1u) % static_cast<s32>(count)));
-                found = slot;
-                break;
-            }
-            if (count == ctx.gpr[20]) break;
-            cursor = word(rt, self + 0xC4u);
-        }
-    }
-    call_set(rt, ctx, 0x088D9BBCu, {self, 0u, 0u});
-    ctx.gpr[2] = found;
-}
 // func_0890815C (a0 = the object): unless its word +0 is the tag 0x34504552 (then v0 = the tag, v1 = the word), the object's
 // +4 becomes the object itself, its +0x24 word moves by delta = object - the old +4 word (the +0x30, +0x38, +0x40 words move
 // too) and +0x18 is cleared. Each of the +0x20 entries, 0x7C bytes apart from +0x24, goes to 0x08908098(entry, delta). With no
@@ -437,5 +392,4 @@ HOT276(0x08C2BB8Cu, func_08C2BB8C, Word);
 // HOT276(0x0886BFC0u, func_0886BFC0, Word);  // no comparable synthetic case yet
 HOT276(0x088BD574u, func_088BD574, Float);
 HOT276(0x088CF6D8u, func_088CF6D8, Word);
-HOT276(0x088DE5F4u, func_088DE5F4, Word);
 HOT276(0x0890815Cu, func_0890815C, Word);

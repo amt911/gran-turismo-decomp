@@ -156,50 +156,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // scale and adds the scale in 0x088BB5C4, otherwise the value it leaves in the frame is clamped to [-1, 1], scaled by the float
 // at +0x28C of that object, offset by the scale and floored at 0.1. f0 = the angle.
 
-// 0x089C0270 (a0 = the output string, a2 = count, a3 = pointer to the source object): for a positive count the source
-// object's virtual +0x3C (as a flag) is stored at +0x243 of the looked-up object; otherwise that flag is formatted into the
-// output. v0 = the last release.
-void func_089C0270(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = out;
-    ctx.gpr[16] = source;
-    if (static_cast<s32>(count) > 0) {
-        const u32 local = frame.at(8u);
-        ctx.gpr[18] = local;
-        call(rt, ctx, 0x089BEE4Cu, {local});
-        const u32 holder = word(rt, local);
-        ctx.gpr[17] = holder;
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u});
-        const u32 object = word(rt, source);
-        ctx.gpr[16] = object;
-        ctx.gpr[17] = holder + 0x22Cu;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5E6Cu});
-        const u32 flag = call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0x3Cu), {object}).v0;
-        put8(rt, holder + 0x22Cu + 0x17u, flag != 0u ? 1u : 0u);
-        ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {local});
-        return;
-    }
-    call(rt, ctx, 0x089BEE4Cu, {frame.at(0u)});
-    const u32 holder = word(rt, frame.at(0u));
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA5EB4u});
-    const u32 flag = rt.memory().load8(holder + 0x243u);
-    const u32 text = frame.at(4u);
-    ctx.gpr[16] = text;
-    call(rt, ctx, 0x08A85B1Cu, {text, flag != 0u ? 1u : 0u});
-    // The asm loads word(text) into a1 in a delay slot before the branch, so a1 still holds it at the release below when
-    // no assignment call was made (and the call's own a1 otherwise).
-    const u32 text_value = word(rt, text);
-    ctx.gpr[5] = text_value;
-    if (out != text) call(rt, ctx, 0x08A5BAD8u, {out, text_value});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08A2D840 (a0 = the output string): a lookup and two conversions build a record into sp+8; a string is formatted from it
 // into the output and the record is released (0x08B60804/0x08B8542C unless it is the shared empty block). v0 = the first
 // temporary's release.
@@ -266,4 +222,3 @@ void func_089C0270(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p8::name, gt::ReturnKind::kind)
 
-NEW956(0x089C0270u, func_089C0270, Word);

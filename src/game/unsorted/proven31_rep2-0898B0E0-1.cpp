@@ -212,54 +212,6 @@ void release_range(Runtime &rt, AllegrexContext &ctx, u32 base, u32 walk, u32 fl
 // word(a1) entries, 0x0892A37C(word(a0) + i * 28, word(word(a1 + 4) + i * 4)) runs; v0 is the count word when the loop is
 // skipped, else the last call's answer.
 
-// 0x0898B0E0 (a0 = an output string, a1 = a holder): 0x089896CC(sp + 0xC, a1) answers the record at sp + 0xC
-// (0x08CA39F0 reports a missing one) whose floats +0x1EC (f20) and +0x1F0 (f21) are kept. 0x08A98C1C(sp + 8, 2) formats
-// f20 into sp + 8, the output is assigned it (0x08A5BAD8 unless it is sp + 8) and sp + 8 is released. Then word(a0) —
-// the holder object, 0x08CA39E8 reported when null — is asked for the virtual at +0x88 of its vtable: 0x08A87EEC(sp + 4,
-// f20) and that virtual(holder, 0, sp + 4), sp + 4 released; the same with f21 into sp and the virtual(holder, 1, sp),
-// then sp, sp + 8 and sp + 0xC released.
-void func_0898B0E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(ctx);
-    SavedFloats floats(ctx);
-    const u32 output = ctx.gpr[4];
-    ctx.gpr[18] = output;
-    ctx.gpr[20] = frame.at(0xCu);
-    ctx.gpr[19] = frame.at(4u);
-    ctx.gpr[17] = frame.at(8u);
-    call_result(rt, ctx, 0x089896CCu, {frame.at(0xCu), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    const u32 record = word(rt, frame.at(0xCu));
-    ctx.gpr[16] = record;
-    if (record == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA39F0u});
-    const float second = float_at(rt, record + 0x1F0u);
-    ctx.fpr[21] = second;
-    const float first = float_at(rt, record + 0x1ECu);
-    ctx.fpr[20] = first;
-    call_result(rt, ctx, 0x08A98C1Cu, {frame.at(8u), 2u, ctx.gpr[6], ctx.gpr[7]});
-    if (output != frame.at(8u)) call_result(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(8u))});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    const u32 holder = word(rt, output);
-    ctx.gpr[17] = holder;
-    if (holder == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA39E8u});
-    const u32 first_vtable = word(rt, holder);
-    ctx.gpr[2] = first_vtable;
-    const u32 first_handler = word(rt, first_vtable + 0x88u);
-    ctx.gpr[16] = first_handler;
-    call_floats(rt, ctx, 0x08A87EECu, {frame.at(4u)}, {first});
-    call_indirect(rt, ctx, first_handler, {holder, 0u, frame.at(4u)});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 holder2 = word(rt, output);
-    ctx.gpr[17] = holder2;
-    if (holder2 == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA39E8u});
-    const u32 second_vtable = word(rt, holder2);
-    ctx.gpr[2] = second_vtable;
-    const u32 second_handler = word(rt, second_vtable + 0x88u);
-    ctx.gpr[16] = second_handler;
-    call_floats(rt, ctx, 0x08A87EECu, {frame.at(0u)}, {second});
-    call_indirect(rt, ctx, second_handler, {holder2, 1u, frame.at(0u)});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-}
-
 // 0x0899000C (a0 = this): bit 14 of word(this + 0xE0) is taken out and kept (fp), the words +0x220 and +0x224 cleared,
 // the block +0x4A8..+0x4BC zeroed (the word +0x4B4 is 1), the byte +0x4C0 cleared, the bytes +0x1F4 and +0x166 set to 1,
 // the byte +0x168 and the word +0x16C cleared, the word +0x120 set to 1 and 0x40000 ORed into +0xE0. Then each of the
@@ -436,4 +388,3 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195_p31::name, gt::ReturnKind::kind)
-NEW195(0x0898B0E0u, func_0898B0E0, Word);

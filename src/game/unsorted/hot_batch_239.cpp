@@ -407,7 +407,6 @@ void func_0896B324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = target;
 }
-void func_089965F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x30u), G[16]); G[6] = 0u; G[7] = frame.at(0u); put(rt, frame.at(0x34u), G[31]); G[8] = frame.at(4u); G[5] = 0u; G[2] = word(rt, G[4] + 0x130u); G[16] = G[4]; if (G[2] != 0u) { call_here(rt, ctx, 0x0896A35Cu); G[4] = word(rt, G[16] + 0x130u); put(rt, frame.at(0x20u), 0u); put(rt, frame.at(0x24u), 0u); put(rt, frame.at(0x28u), 0u); put(rt, frame.at(0x2Cu), 0u); call_here(rt, ctx, 0x08A008BCu); G[4] = frame.at(0x10u); if (static_cast<std::int32_t>(G[2]) > 0) { G[5] = word(rt, G[16] + 0x130u); call_here(rt, ctx, 0x08A00D00u); ctx.fpr[0] = float_at(rt, frame.at(0x10u)); ctx.fpr[1] = float_at(rt, frame.at(0x14u)); put_float(rt, frame.at(0x20u), ctx.fpr[0]); put_float(rt, frame.at(0x24u), ctx.fpr[1]); ctx.fpr[0] = float_at(rt, frame.at(0x18u)); ctx.fpr[1] = float_at(rt, frame.at(0x1Cu)); put_float(rt, frame.at(0x28u), ctx.fpr[0]); put_float(rt, frame.at(0x2Cu), ctx.fpr[1]); } else { ctx.fpr[0] = float_at(rt, frame.at(0u)); ctx.fpr[1] = float_at(rt, frame.at(4u)); put(rt, frame.at(0x20u), 0u); put_float(rt, frame.at(0x28u), ctx.fpr[0]); put_float(rt, frame.at(0x2Cu), ctx.fpr[1]); put(rt, frame.at(0x24u), 0u); } G[4] = word(rt, G[16] + 0x130u); G[5] = frame.at(0x20u); G[6] = frame.at(0x24u); G[7] = frame.at(0x28u); G[8] = frame.at(0x2Cu); call_here(rt, ctx, 0x0896A9C4u); ctx.fpr[0] = float_at(rt, frame.at(0x28u)); ctx.fpr[2] = float_at(rt, frame.at(0u)); ctx.fpr[1] = float_at(rt, frame.at(4u)); ctx.fpr[3] = float_at(rt, frame.at(0x24u)); ctx.fpr[2] = ctx.fpr[2] - ctx.fpr[0]; ctx.fpr[0] = float_at(rt, frame.at(0x2Cu)); ctx.fpr[1] = ctx.fpr[1] - ctx.fpr[0]; ctx.fpr[0] = float_at(rt, frame.at(0x20u)); put_float(rt, G[16] + 0x138u, ctx.fpr[3]); put_float(rt, G[16] + 0x134u, ctx.fpr[0]); put_float(rt, G[16] + 0x148u, ctx.fpr[1]); put_float(rt, G[16] + 0x144u, ctx.fpr[2]); } G[16] = word(rt, frame.at(0x30u)); } } }
 // Makes the 0x240-byte list at self+0x5C on first use (words +0x10 and +0xC point to block+4; +0x14, +0x4, +0x8 cleared).
 // Then func_08A7BCC0(*param), func_08A6972C(sp+8, that), func_089FCC10(sp+0xC, param), func_08BFE9FC(list, sp+8); the
 // byte of its v1 result goes to a stack temporary; then func_08A5B9EC(sp+0xC) and func_08A69D68(sp+8). Returns the last v0.
@@ -497,7 +496,6 @@ HOT239(0x088CD208u, func_088CD208, Word);
 HOT239(0x088D6ECCu, func_088D6ECC, Word);
 // HOT239(0x088EB868u, func_088EB868, Word);  // no comparable synthetic case yet
 HOT239(0x0896B324u, func_0896B324, Word);
-HOT239(0x089965F0u, func_089965F0, Word);
 HOT239(0x089BB9DCu, func_089BB9DC, Word);
 // HOT239(0x089ECD64u, func_089ECD64, Word);  // no comparable synthetic case yet
 HOT239(0x08AC683Cu, func_08AC683C, Word);

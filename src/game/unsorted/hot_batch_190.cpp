@@ -956,20 +956,6 @@ void func_089E83A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 entry = call_set(rt, ctx, 0x089E5A1Cu, {self, index});
     ctx.fpr[0] = float_at(rt, entry + 0x18u);
 }
-// 0x089B49AC (a0 = an owner, a1 = a record): a temporary is built at sp from the record (0x08A39198 with 0x08CF6ED8 when the
-// record's first word is null, else 0x08A391F0), kept in step with the owner's +0x22C field (0x08A5BAD8) when they differ, and
-// destroyed (0x08A5B9EC).
-// 0x089BEA14 (a0 = an object, a1 = a value): 0x08B344E0(object + 0x2B0), then the virtual at +0x7C of the object held at
-// word(object + 0x264) (when there is one) with a0 = that object and a1 = the value; tail-calls 0x08B3457C(object + 0x2B0).
-// 0x089BF39C: the same as 0x089BEA14 with the byte of a1 and the virtual at +0x60.
-// 0x089BF5D0 (a0 = an object, f12 = a float): 0x08B344E0(object + 0x2B0), then the virtual at +0x70 of the object held at
-// word(object + 0x264) with a0 = that object and f12 = the float; tail-calls 0x08B3457C(object + 0x2B0).
-// 0x089E8340 (a0 = a state): 0x089E4DE0(state) gives an index; when it is not negative and below 0x089E6B00(state)'s count,
-// the entry 0x089E5A1C(state, index) is the result and its +0x1C float is returned; otherwise state's +0x164 float.
-// 0x089E83A4: the same as 0x089E8340 with the entry's +0x18 float and state's +0x160 as the fallback.
-// 0x089EC7BC (a0 = an object, a1 = a value): the object at +0x10 is checked (0x08A5BB7C with 0x08CA7CD0 when null) and handed
-// to 0x08A71AB8 with the value, then the counter at +0x28 is incremented.
-void func_089EC7BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[16] = G[4]; G[17] = word(rt, G[4] + 0x10u); G[4] = 0x08CA7CD0u; if (G[17] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[17]; G[5] = G[18]; call_here(rt, ctx, 0x08A71AB8u); G[2] = word(rt, G[16] + 0x28u) + 1u; put(rt, G[16] + 0x28u, G[2]); } G[16] = s0; G[17] = s1; G[18] = s2; }
 // 0x089F9D1C: 0x08C0DC90 fills the temporary at sp from 0x08CF5B20's two words, then the table there is released with
 // 0x08A5BC54(table, word(+8) - table words, 4) when it is not empty.
 void func_089F9D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2630,7 +2616,6 @@ HOT190(0x089BF39Cu, func_089BF39C, Word);
 HOT190(0x089BF5D0u, func_089BF5D0, Word);
 HOT190(0x089E8340u, func_089E8340, Float);
 HOT190(0x089E83A4u, func_089E83A4, Float);
-HOT190(0x089EC7BCu, func_089EC7BC, Word);
 HOT190(0x089F9D1Cu, func_089F9D1C, Word);
 HOT190(0x08A00BF4u, func_08A00BF4, Word);
 HOT190(0x08A1256Cu, func_08A1256C, Word);

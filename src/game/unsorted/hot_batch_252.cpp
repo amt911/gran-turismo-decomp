@@ -125,63 +125,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08930918 (a0 = the object): looks up a pair (v0, v1) with 0x089363FC / 0x089364AC (mode 0, then mode 0x26 when the first
-// pair is (-1, -1)); a pair equal to (-1, -1) after the second lookup returns 0. Otherwise a fixed call chain (0x089368DC,
-// 0x08936584, 0x089365F8) runs on the pair, and its last result is returned.
-void func_08930918(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x50u}, {19u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
-    ctx.gpr[19] = ctx.gpr[4];  // s3: the object
-    ctx.gpr[18] = 0xFFFFFFFFu;  // s2: the "none" marker
-    const u32 none = ctx.gpr[18];
-    // one lookup: 0x089363FC gives a key, 0x089364AC takes it with the object and a mode; the pair stays in s0 / s1
-    auto lookup = [&](u32 mode) {
-        call_here(rt, ctx, 0x089363FCu);
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.gpr[5] = ctx.gpr[19];
-        ctx.gpr[6] = mode;
-        call_here(rt, ctx, 0x089364ACu);
-        ctx.gpr[16] = ctx.gpr[2];
-        ctx.gpr[17] = ctx.gpr[3];
-    };
-    lookup(0u);
-    if (ctx.gpr[2] == none && ctx.gpr[3] == none) {
-        lookup(0x26u);
-        if (ctx.gpr[2] == none && ctx.gpr[3] == none) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call_here(rt, ctx, 0x089363FCu);
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.gpr[6] = ctx.gpr[16];
-        ctx.gpr[7] = ctx.gpr[17];
-        call_here(rt, ctx, 0x089368DCu);
-        if (ctx.gpr[2] == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        call_here(rt, ctx, 0x089363FCu);
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.gpr[6] = ctx.gpr[16];
-        ctx.gpr[7] = ctx.gpr[17];
-        ctx.gpr[8] = frame.at(0u);
-        call_here(rt, ctx, 0x08936584u);
-        ctx.gpr[16] = word(rt, frame.at(0u));
-        ctx.gpr[17] = word(rt, frame.at(4u));
-    }
-    // with the pair (s0, s1) final: 0x08936584 runs with the out-pointer sp+0x18, then 0x089365F8 runs on the pair
-    call_here(rt, ctx, 0x089363FCu);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[6] = ctx.gpr[16];
-    ctx.gpr[7] = ctx.gpr[17];
-    ctx.gpr[8] = frame.at(0x18u);
-    call_here(rt, ctx, 0x08936584u);
-    call_here(rt, ctx, 0x089363FCu);
-    ctx.gpr[4] = ctx.gpr[2];
-    ctx.gpr[6] = ctx.gpr[16];
-    ctx.gpr[7] = ctx.gpr[17];
-    call_here(rt, ctx, 0x089365F8u);
-}
 // 0x08969770 (a0 = out-pointer, a1, a2 = mode, a3): fills a word pair at sp+0 by 0x08969244, then for mode 2 calls
 // 0x089AB370 and 0x08A0FD80 and dispatches the object at sp+0 through its vtable (+0x1C4); for mode 1 calls 0x08A0FD80 and
 // the vtable dispatch with a1 = 0. Both finish by releasing sp+8 (and sp+4 for mode 2) through 0x08A5B9EC, then sp+0.
@@ -692,7 +635,6 @@ void func_08BF9DBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT252(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_252::name, gt::ReturnKind::kind)
-HOT252(0x08930918u, func_08930918, Word);
 // HOT252(0x08969770u, func_08969770, Word);  // no comparable synthetic case yet
 HOT252(0x089FF7F4u, func_089FF7F4, Word);
 HOT252(0x08947E60u, func_08947E60, Float);

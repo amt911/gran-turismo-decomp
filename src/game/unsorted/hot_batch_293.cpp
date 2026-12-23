@@ -177,60 +177,6 @@ void func_08C34990(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x14u, word(rt, self + 0x14u) + 1u);
     ctx.gpr[2] = made;
 }
-// 0x0881B820 (a0 = the owner, a1 = a table: its row count at +0 and 0x22-byte rows from +0x30, a2 = a limit byte): for each row and each
-// of its 32 entries whose flag nibble (byte +2 of the entry) is set, 0x0892C810 is asked first, with the row's key (the half at the row
-// start); a zero answer then goes to 0x0881A8C0, and a not-positive answer counts the entry, with a zero limit also sending it to
-// 0x0881B758. A nonzero answer from 0x0892C810 ends the row. Returns the count.
-void func_0881B820(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 table = ctx.gpr[5];
-    const u32 limit = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{21u, 0x24u}, {20u, 0x20u}, {31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    ctx.gpr[21] = self;
-    ctx.gpr[20] = table;
-    ctx.gpr[6] = limit;
-    const u32 rows = word(rt, table);
-    put(rt, frame.at(0x0u), rows);
-    u32 counter = 0u;
-    put(rt, frame.at(0x4u), counter);
-    put(rt, frame.at(0x8u), limit);
-    if (static_cast<s32>(rows) > 0) {
-        ctx.gpr[22] = high_half(0x08C98F20u);
-        ctx.gpr[23] = 0x20u;
-        u32 row = 0u;
-        u32 offset = 0u;
-        do {
-            ctx.gpr[30] = row;
-            ctx.gpr[19] = offset;
-            u32 entry = 0u;
-            do {
-                ctx.gpr[18] = entry;
-                const u32 base = word(rt, table + 0x30u) + offset;
-                const u32 flags = static_cast<u32>(load8(base + entry + 0x2u)) & 0xFu;
-                if (static_cast<s32>(flags) > 0) {
-                    const u32 key = static_cast<u32>(load16(base));
-                    ctx.gpr[16] = key;
-                    ctx.gpr[17] = 0u;
-                    const u32 answer = call_set(rt, ctx, 0x0892C810u, {0x08C98F20u, base, key, 0u});
-                    if (answer != 0u) break;
-                    const u32 verdict = call_set(rt, ctx, 0x0881A8C0u, {self, base, key, 0u, entry});
-                    if (static_cast<s32>(verdict) <= 0) {
-                        counter += 1u;
-                        put(rt, frame.at(0x4u), counter);
-                        if (word(rt, frame.at(0x8u)) == 0u) call_set(rt, ctx, 0x0881B758u, {self, base, key, 0u, entry});
-                    }
-                }
-                ++entry;
-            } while (entry != 0x20u);
-            ++row;
-            offset += 0x22u;
-        } while (row != rows);
-    }
-    ctx.gpr[2] = counter;
-}
-
 // 0x088E7ABC (a0 = the owner, whose +0 is an object with a count (0x088D9F80) and an item source (0x088DCD28)): sets the owner's +0x14..+0x2C
 // words and 20 words from +0x30 to 0x481907FF. Then for each item i below the count, a nonzero item gets +0x50(0), +0x74(1), +0x5C for i < 2,
 // and +0x50(1), +0x74(0), +0x60 and 0x088E7A04(owner, i) for the rest. Returns 0.
@@ -277,60 +223,6 @@ void func_088E7ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ++i;
     }
 }
-// 0x08927BE4 (a0 = the owner, a1 = the list, a2 / a3 = two flag bytes; v0 = 1 or 0): when the entry at list's word +0 indexed by the list's word +8 (8 bytes
-// each) is null, the list is walked from that index for its word +4 entries: 0x08927BC8(owner, entry's word +4) ending the walk when it answers non-zero
-// (the index read again first). Each step moves the index by -1 (a3 set) or +1, a2 = 1 forces it to 0, an index at or above the count becomes 0 and a negative
-// one becomes the count - 1. When the index moved from where it started the list is handed to 0x089274C8(owner, list) and the answer is 0, else 1.
-void func_08927BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], list = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6] & 0xFFu, direction = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{22u, 0x18u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}, {31u, 0x1Cu}, {21u, 0x14u}, {17u, 0x4u}});
-    ctx.gpr[20] = self;
-    ctx.gpr[19] = mode;
-    ctx.gpr[18] = direction;
-    ctx.gpr[16] = list;
-    u32 index = word(rt, list + 0x8u);
-    const u32 first = word(rt, list);
-    ctx.gpr[22] = index;
-    u32 result = 1u;
-    if (word(rt, first + (index << 3u)) == 0u) {
-        u32 step = 0u;
-        ctx.gpr[21] = 1u;
-        for (;;) {
-            const u32 count = word(rt, list + 0x4u);
-            const bool more = static_cast<s32>(step) < static_cast<s32>(count);
-            ctx.gpr[17] = step + 1u;
-            if (!more) break;
-            const u32 entry = word(rt, list) + (index << 3u);
-            const u32 blocked = call_set(rt, ctx, 0x08927BC8u, {self, word(rt, entry + 0x4u)});
-            index = word(rt, list + 0x8u);
-            if (blocked != 0u) break;
-            if (direction != 0u) index -= 1u;
-            else index += 1u;
-            put(rt, list + 0x8u, index);
-            if (mode == ctx.gpr[21]) {
-                put(rt, list + 0x8u, 0u);
-                index = 0u;
-            }
-            if (!(static_cast<s32>(index) < static_cast<s32>(word(rt, list + 0x4u)))) {
-                index = 0u;
-                put(rt, list + 0x8u, 0u);
-            } else if (static_cast<s32>(index) < 0) {
-                index = word(rt, list + 0x4u) - 1u;
-                put(rt, list + 0x8u, index);
-            }
-            step = ctx.gpr[17];
-        }
-    }
-    if (ctx.gpr[22] != index) {
-        call_set(rt, ctx, 0x089274C8u, {self, list});
-        result = 0u;
-    }
-    ctx.gpr[2] = result;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -342,6 +234,4 @@ void func_08927BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT293(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_293::name, gt::ReturnKind::kind)
 HOT293(0x08C34990u, func_08C34990, Word);
-HOT293(0x0881B820u, func_0881B820, Word);
 HOT293(0x088E7ABCu, func_088E7ABC, Word);
-HOT293(0x08927BE4u, func_08927BE4, Word);

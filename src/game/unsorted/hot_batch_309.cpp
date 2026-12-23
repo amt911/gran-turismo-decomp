@@ -202,94 +202,6 @@ void func_08A34BAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B878E8u, {object, 0x08CACEA0u, 0x08A348C0u, 0x08A348C0u});
     call_set(rt, ctx, 0x08B878E8u, {object, 0x08CACEACu, 0x08A349BCu, 0x08A349BCu});
 }
-// 0x0897ABF8 (a0 = the owner, a1 = a pointer, a2 = a count, a3 = a slot): a count below 2 (signed) returns at once. Otherwise
-// 0x08A449B8(sp+0x10, a3 + 4) and 0x089C9C34(sp+0xC) fill two frame cells. Each cell's word must be non-null (0x08A5BB7C asserts
-// otherwise), and the record at a3 must be non-null. Its virtual +0xC is called with the receiver cell sp+8, then 0x089C4BA8 gives a result
-// from the cells and the record's +0x18 word. The receiver cell is released (0x08B60804 / 0x08B8542C) unless it is the empty header
-// 0x08D74FD0, and the cells are released through 0x08A5B9EC, 0x08A85B1C and 0x08A5BAD8.
-void func_0897ABF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x30u}, {16u, 0x20u}, {31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}});
-    const u32 object = ctx.gpr[4];
-    const u32 slot = ctx.gpr[7];
-    ctx.gpr[6] = static_cast<s32>(ctx.gpr[6]) < 2 ? 1u : 0u;
-    if (ctx.gpr[6] != 0u) return;
-
-    const u32 out_a = frame.at(0x10u);
-    const u32 out_b = frame.at(0xCu);
-    ctx.gpr[4] = out_a;
-    ctx.gpr[5] = slot + 4u;
-    call_here(rt, ctx, 0x08A449B8u);
-    ctx.gpr[4] = out_b;
-    call_here(rt, ctx, 0x089C9C34u);
-
-    const u32 cell_b = word(rt, out_b);
-    if (cell_b == 0u) {
-        ctx.gpr[4] = 0x08CA3268u;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-    }
-    const u32 record = word(rt, slot);
-    if (record == 0u) {
-        ctx.gpr[4] = 0x08CA2F84u;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-    }
-    const u32 receiver = frame.at(0x8u);
-    ctx.gpr[4] = receiver;
-    ctx.gpr[5] = record;
-    call_here(rt, ctx, word(rt, word(rt, record) + 0xCu));
-
-    u32 cell_a = word(rt, out_a);
-    u32 mid = cell_a;
-    if (cell_a == 0u) {
-        ctx.gpr[4] = 0x08CA3274u;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-        cell_a = word(rt, out_a);
-    }
-    mid = word(rt, mid + 0x14u);
-    if (cell_a == 0u) {
-        ctx.gpr[4] = 0x08CA3274u;
-        call_here(rt, ctx, 0x08A5BB7Cu);
-    }
-    ctx.gpr[4] = cell_b;
-    ctx.gpr[5] = receiver;
-    ctx.gpr[6] = mid;
-    ctx.gpr[7] = word(rt, cell_a + 0x18u);
-    call_here(rt, ctx, 0x089C4BA8u);
-    const u32 result = ctx.gpr[2];
-
-    const u32 handle = word(rt, receiver);
-    const u32 header = handle - 0xCu;
-    if (header != 0x08D74FD0u) {
-        ctx.gpr[4] = handle - 4u;
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08B60804u);
-        if (static_cast<s32>(ctx.gpr[2]) <= 0) {
-            ctx.gpr[4] = header;
-            ctx.gpr[5] = frame.at(0x0u);
-            call_here(rt, ctx, 0x08B8542Cu);
-        }
-    }
-    const u32 out_c = frame.at(0x4u);
-    ctx.gpr[4] = out_b;
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[5] = result;
-    ctx.gpr[4] = out_c;
-    call_here(rt, ctx, 0x08A85B1Cu);
-    ctx.gpr[5] = word(rt, frame.at(0x4u));
-    if (object != out_c) {
-        ctx.gpr[4] = object;
-        call_here(rt, ctx, 0x08A5BAD8u);
-    }
-    ctx.gpr[4] = out_c;
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[4] = out_a;
-    call_here(rt, ctx, 0x08A5B9ECu);
-}
-// 0x089A7414 (a0 = the owner, a1 = a second argument): 0x089A717C(a0, a1) gives an object, or 0 and nothing more. For an object, 0x08B344E0
-// is called on the global 0x08CF4994 and the state at +0x18 (with the sub-state at +0x1C) moves on once: from 0 to 1, when the child at +0x20
-// has no flag 0x40000 in its word at +0x60 (its virtual +0x1B0 is called first when the sub-state is 0), and from 2 to 3 the same way on the child
-// at +0x24. The state is stored at +0x38 and, unless it is 3, 0x089A8978(a1, object) runs. The global is then tail-called through 0x08B3457C.
-void func_089A7414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { bool tail = false; { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); G[18] = G[5]; G[16] = G[4]; call_here(rt, ctx, 0x089A717Cu); G[17] = G[2]; if (G[2] != 0u) { G[19] = 0x08CF0000u; G[4] = 0x08CF4994u; call_here(rt, ctx, 0x08B344E0u); G[3] = word(rt, G[16] + 0x18u); G[2] = 2u; if (G[3] == 0u) { G[3] = word(rt, G[16] + 0x1Cu); G[2] = 1u; if (G[3] == 0u) { G[4] = word(rt, G[16] + 0x20u); G[3] = 1u; put(rt, G[16] + 0x1Cu, G[3]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1B0u); call_here(rt, ctx, G[2]); } G[3] = word(rt, G[16] + 0x1Cu); G[2] = 1u; } if (G[3] == G[2]) { G[2] = word(rt, G[16] + 0x20u); bool ok = true; if (G[2] != 0u) { G[2] = word(rt, G[2] + 0x60u); G[3] = 0x40000u; G[2] &= G[3]; ok = G[2] == 0u; } if (ok) { G[3] = 1u; put(rt, G[16] + 0x18u, G[3]); put(rt, G[16] + 0x1Cu, 0u); } else G[3] = word(rt, G[16] + 0x18u); } else G[3] = word(rt, G[16] + 0x18u);  } else if (G[3] == G[2]) { G[3] = word(rt, G[16] + 0x1Cu); G[2] = 1u; if (G[3] == 0u) { G[4] = word(rt, G[16] + 0x24u); G[3] = 1u; put(rt, G[16] + 0x1Cu, G[3]); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1B0u); call_here(rt, ctx, G[2]); } G[3] = word(rt, G[16] + 0x1Cu); G[2] = 1u; } if (G[3] == G[2]) { G[2] = word(rt, G[16] + 0x24u); bool ok = true; if (G[2] != 0u) { G[2] = word(rt, G[2] + 0x60u); G[3] = 0x40000u; G[2] &= G[3]; ok = G[2] == 0u; } if (ok) { G[3] = 3u; G[2] = 2u; put(rt, G[16] + 0x1Cu, G[2]); put(rt, G[16] + 0x18u, G[3]); } else G[3] = word(rt, G[16] + 0x18u); } else G[3] = word(rt, G[16] + 0x18u);  } G[2] = 3u; put(rt, G[16] + 0x38u, G[3]); if (G[3] != G[2]) { G[4] = G[18]; G[5] = G[17]; call_here(rt, ctx, 0x089A8978u); } G[4] = 0x08CF4994u; tail = true; } G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); G[19] = word(rt, frame.at(0xCu)); } if (tail) jump(ctx, 0x08B3457Cu); } } }
 // Releases a handle the way the asm does: the empty header 0x08D74FD0 (the handle minus 0xC) is skipped; otherwise 0x08B60804(handle - 4, -1)
 // drops a count and, with none left (v0 <= 0), 0x08B8542C(header, out) frees it.
 static void release_handle(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 handle, u32 out) {
@@ -617,8 +529,6 @@ void func_08A6EE88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT309(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_309::name, gt::ReturnKind::kind)
 HOT309(0x08A3972Cu, func_08A3972C, Word);
 HOT309(0x08A34BACu, func_08A34BAC, Word);
-HOT309(0x0897ABF8u, func_0897ABF8, Word);
-HOT309(0x089A7414u, func_089A7414, Word);
 HOT309(0x08AA53C4u, func_08AA53C4, Word);
 HOT309(0x08AA575Cu, func_08AA575C, Word);
 HOT309(0x08A7FA70u, func_08A7FA70, Word);

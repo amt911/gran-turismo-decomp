@@ -201,52 +201,6 @@ u32 clone_nodes(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy)
 // 1/60, is compared with zero: above it 0x088CF5F4(this, f12, f22, f14) runs, else this + 0xBC is cleared. Answers the
 // scaled product (or zero) in f0.
 
-// 0x088DE740 (a0 = this): 0x088D6FD4(this, 0, 0, -1) starts it, then the loop asks 0x088D9F80(this) for the count while
-// the counter is below it: each entry at word(this + 0xC0) + index * 0x2F8 whose byte + 0x2B4 is set and that
-// 0x088E85E8 accepts gets this's word + 0x90 and + 0x94 through 0x088D9C24, its +0x2C8 set to 1, the answers at +0x2D0
-// and +0x2D4 and the byte cleared, then 0x088D9BBC(this, 0, 0) runs. 0x088E7690(word(this + 0x594)) when present,
-// 0x088DC1B8(this, 3), the virtual +0x6C of word(this + 0x148) and the virtual +0x18 of word(this + 0x14C) when present
-// finish, then bytes this + 0x21 and this + 0x1E are cleared. v0 is the last virtual call's answer.
-void func_088DE740(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[20] = 1u;
-    ctx.gpr[19] = 0u;
-    ctx.gpr[18] = 0u;
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x088D6FD4u, {self, 0u, 0u, 0xFFFFFFFFu});
-    for (;;) {
-        const u32 count = call(rt, ctx, 0x088D9F80u, {self});
-        const bool again = static_cast<s32>(ctx.gpr[18]) < static_cast<s32>(count);
-        ctx.gpr[18] += 1u;
-        if (!again) break;
-        const u32 entry = word(rt, self + 0xC0u) + ctx.gpr[19];
-        call(rt, ctx, 0x088DE24Cu, {self, 1u, 0u});
-        if (rt.memory().load8(entry + 0x2B4u) != 0u) {
-            if (call(rt, ctx, 0x088E85E8u, {entry, 1u, 0u}) != 0u) {
-                put(rt, entry + 0x2C8u, 1u);
-                const GuestResult answer = call_result(rt, ctx, 0x088D9C24u,
-                                                       {self, 1u, word(rt, self + 0x90u), word(rt, self + 0x94u)});
-                put(rt, entry + 0x2D0u, answer.v0);
-                put(rt, entry + 0x2D4u, answer.v1);
-                rt.memory().store8(entry + 0x2B4u, 0u);
-            }
-        }
-        ctx.gpr[19] += 0x2F8u;
-        call(rt, ctx, 0x088D9BBCu, {self, 0u, 0u});
-    }
-    const u32 held = word(rt, self + 0x594u);
-    if (held != 0u) call(rt, ctx, 0x088E7690u, {held, 1u, 0u});
-    call(rt, ctx, 0x088DC1B8u, {self, 3u});
-    const u32 first_object = word(rt, self + 0x148u);
-    call_indirect(rt, ctx, word(rt, word(rt, first_object) + 0x6Cu), {first_object, 3u, 0u});
-    const u32 second_object = word(rt, self + 0x14Cu);
-    if (second_object != 0u) call_indirect(rt, ctx, word(rt, word(rt, second_object) + 0x18u), {second_object, 3u, 0u});
-    rt.memory().store8(self + 0x21u, 0u);
-    rt.memory().store8(self + 0x1Eu, 0u);
-}
-
 // 0x088EAC34 (a0 = this, a1 = a flag byte): 0x538's virtual +0x9C decides whether to go on. The 0x234-byte block at sp is
 // cleared (0x08B36018), 0x08B08A88/0x08B089F8/0x08B08AC0/0x08B08A70 on word(this + 0xA8) fill the head of it (the word at
 // sp, the byte at sp + 4, a 0x20-byte string at sp + 5 through 0x08B7C830 and 0x088D4808, a copy at sp + 0x25 through
@@ -550,4 +504,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_f22::name, gt::ReturnKind::kind)
-NEW20(0x088DE740, func_088DE740, Word);
