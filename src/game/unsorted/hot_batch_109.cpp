@@ -485,19 +485,6 @@ void func_0888B5CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), message});
 }
 
-// func_088BB44C(self, a1, list, a3, t0): func_088BAE08(self, a1, a3, t0), func_088BB3F8(self, list); when
-// func_08949A08(list->+0) is nonzero, self->+8 (float) is scaled by 0.95.
-void func_088BB44C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t list = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x088BAE08u, {self, ctx.gpr[5], ctx.gpr[7], ctx.gpr[8]});
-    call_set(rt, ctx, 0x088BB3F8u, {self, list});
-    if (call_set(rt, ctx, 0x08949A08u, {word(rt, list)}) != 0u) {
-        put_float(rt, self + 8u, psp_mul(float_at(rt, self + 8u), std::bit_cast<float>(0x3F733333u)));
-    }
-}
-
 // func_088DB0AC(self, index): when self->+0x134 (an object) is set and the signed byte self->+(0x78 + index) is not -1,
 // the object's virtual slot 0x44 runs with (object, self + 4, &index as a halfword, 1) and that byte becomes -1.
 void func_088DB0AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1324,7 +1311,6 @@ HOT109(0x08BEEAA8u, func_08BEEAA8, Word);
 HOT109(0x088988B4u, func_088988B4, Word);
 // HOT109(0x088F9C80u, func_088F9C80, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x0888B5CCu, func_0888B5CC, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT109(0x088BB44Cu, func_088BB44C, Word);
 HOT109(0x088DB0ACu, func_088DB0AC, Word);
 // HOT109(0x088E0BE4u, func_088E0BE4, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x08AC45F4u, func_08AC45F4, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

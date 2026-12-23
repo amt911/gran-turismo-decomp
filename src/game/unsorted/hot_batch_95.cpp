@@ -1711,57 +1711,6 @@ void func_08C233D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A5B9ECu, {holder});
 }
 
-// func_08C29370(this, key): a lower-bound search in the tree whose end node is this + 4 and whose root is this[8] (a node: [8] left, [0xC] right, [0x10] a value), ordered by a predicate object p = this[0][0x2C] (null: func_08A5BB7C(D_08CB15A0 (0x08CB15A0)) first): for every compared pair two holders are made at sp + 4 / sp + 8 (func_08A76AA0 each, after one at sp), the pair's two values are assigned
-// into them (func_08A5BAD8, skipped when the destination is the source's own address), p's virtual slot 0xCC runs with (sp, 2, sp + 4) and the holder sp[0]'s virtual slot 0x30 (null: D_08CB15A0) answers; the three holders are destroyed (func_08A5B9EC, sp + 8, sp + 4, sp). Descent: the pair (node value, key); a non-zero answer goes right (node[0xC]), zero remembers the node and goes left (node[8]).
-// Afterwards, unless the remembered node is the end node, the pair (key, remembered value) is asked once more: a non-zero answer returns the end node and zero the remembered node. v0 = the node returned.
-// Branches the routes do not take must be read against the asm: the swapped pair of the second ask (holder 1 = key, holder 2 = the remembered node's value).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (first != a) (void)call_set(rt, ctx, 0x08A5BAD8u, {first, word(rt, a)});`; `if (second != b) (void)call_set(rt, ctx, 0x08A5BAD8u, {second, word(rt, b)});`; `if (predicate == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});`; `if (ask(key, best + 0x10u) != 0u) result = word(rt, frame.at(0x10u));`
-void func_08C29370(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    const std::uint32_t end = self + 4u, outer = frame.at(0u), first = frame.at(4u), second = frame.at(8u), after = frame.at(0xCu);
-    // One ask of the predicate: `a` is assigned to the first holder and `b` to the second (both are addresses of values).
-    const auto ask = [&](std::uint32_t a, std::uint32_t b) {
-        const std::uint32_t owner = word(rt, self);
-        (void)call_set(rt, ctx, 0x08A76AA0u, {outer});
-        for (std::uint32_t cell = first; cell != after; cell += 4u) (void)call_set(rt, ctx, 0x08A76AA0u, {cell});
-        if (first != a) (void)call_set(rt, ctx, 0x08A5BAD8u, {first, word(rt, a)});
-        if (second != b) (void)call_set(rt, ctx, 0x08A5BAD8u, {second, word(rt, b)});
-        std::uint32_t predicate = word(rt, owner + 0x2Cu);
-        if (predicate == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
-        (void)call_set(rt, ctx, slot_of(rt, predicate, 0xCCu), {predicate, outer, 2u, first});
-        predicate = word(rt, outer);
-        if (predicate == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
-        const std::uint32_t answer = call_set(rt, ctx, slot_of(rt, predicate, 0x30u), {predicate});
-        std::uint32_t cell = after;
-        do {
-            cell -= 4u;
-            (void)call_set(rt, ctx, 0x08A5B9ECu, {cell});
-        } while (cell != first);
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {outer});
-        return answer;
-    };
-    std::uint32_t best = end, node = word(rt, self + 8u);
-    put(rt, frame.at(0x10u), end);
-    while (node != 0u) {
-        std::uint32_t next;
-        if (ask(node + 0x10u, key) != 0u) {
-            next = word(rt, node + 0xCu);
-        } else {
-            next = word(rt, node + 8u);
-            best = node;
-        }
-        node = next;
-    }
-    std::uint32_t result = best;
-    if (best != end) {
-        if (ask(key, best + 0x10u) != 0u) result = word(rt, frame.at(0x10u));
-    } else {
-        result = word(rt, frame.at(0x10u));
-    }
-    ctx.gpr[2] = result;
-}
-
 // func_08C34C58(tree, hint, value): the hinted insertion of hinted_insert for nodes ordered by a word first (node[0x14], compared unsigned with value[1]) and, on equal words, by the string (node[0x10] against value[0], func_08B36170 as compare_keys). The search is func_08C34ABC(tree, value), the insertion func_08C34990(tree, left, parent, value),
 // the neighbours func_08B5F174 (previous) and func_08B5F100 (next). hint == end: an empty tree or a key not above the rightmost node searches, otherwise it is appended below the rightmost node. Otherwise key < hint: the leftmost hint inserts before itself (left = parent = hint); else with p = previous node: key not above p searches, p with a right child inserts before the hint, else below p; key >= hint (words equal: compare_keys(key, hint) >= 0 and then compare_keys(hint, key) >= 0
 // returns the hint): the rightmost hint appends below itself; else with n = next node: key not below n searches, a hint with a right child inserts before n (left = parent = n), otherwise below the hint. The word compare and the string compare keep the asm's operand order at every site. v0 = the node.
@@ -1871,5 +1820,4 @@ HOT95(0x08C2FED8u, func_08C2FED8, Word);
 HOT95(0x08C33C44u, func_08C33C44, Word);
 HOT95(0x08C23660u, func_08C23660, Word);
 HOT95(0x08C233D0u, func_08C233D0, Word);
-HOT95(0x08C29370u, func_08C29370, Word);
 HOT95(0x08C34C58u, func_08C34C58, Word);

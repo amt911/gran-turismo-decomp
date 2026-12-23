@@ -187,42 +187,6 @@ void func_088A2B1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         } while (count != ctx.gpr[3]);
     }
 }
-// 0x088B0418 (a0 = the object, a1 and a2 = two holders of whose word +4 the object keeps a reference; v0 = 0x08D752A4): the base
-// constructor 0x08AC0640(object, a1, a2) runs, then the object takes the vtables 0x088B0C18 at +0x30 and 0x08CC2FC0 at +0, clears the words
-// +0x20..+0x2C and +0x34, stores the first holder's words at +0x38 / +0x3C and the second's at +0x48 / +0x4C (each second word's count at
-// +4 bumped when it is set), and puts 0x08D752A4 at +0x58 with +0x5C / +0x50 / +0x54 cleared.
-void func_088B0418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    ctx.gpr[18] = second;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = first;
-    call_set(rt, ctx, 0x08AC0640u, {self, first, second});
-    put(rt, self + 0x30u, 0x088B0C18u);
-    put(rt, self, 0x08CC2FC0u);
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    put(rt, self + 0x28u, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x38u, word(rt, first));
-    const u32 one = word(rt, first + 0x4u);
-    put(rt, self + 0x3Cu, one);
-    if (one != 0u) put(rt, one + 0x4u, word(rt, one + 0x4u) + 1u);
-    put(rt, self + 0x48u, word(rt, second));
-    const u32 two = word(rt, second + 0x4u);
-    put(rt, self + 0x4Cu, two);
-    if (two != 0u) put(rt, two + 0x4u, word(rt, two + 0x4u) + 1u);
-    const u32 marker = 0x08D75298u + 0xCu;
-    put(rt, self + 0x58u, marker);
-    put(rt, self + 0x5Cu, 0u);
-    put(rt, self + 0x50u, 0u);
-    put(rt, self + 0x54u, 0u);
-    ctx.gpr[2] = marker;
-}
 // Sets up the object at a0 (vtables 0x08CCCF88 and 0x08CCD174, a 0x10-byte block from 0x08B35840 linked at +0xA8),
 // calls 0x089D76A8 and 0x08BE6674 on it, then 0x089D6684 on the frame's cell; returns the +0xA8 value.
 void func_08975A54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -333,7 +297,6 @@ HOT221(0x08A06B1Cu, func_08A06B1C, Word);
 // HOT221(0x0882E8B0u, func_0882E8B0, Word);  // no comparable synthetic case yet
 HOT221(0x088A2BF8u, func_088A2BF8, Word);
 HOT221(0x088A2B1Cu, func_088A2B1C, Word);
-HOT221(0x088B0418u, func_088B0418, Word);
 HOT221(0x08975A54u, func_08975A54, Word);
 HOT221(0x08975978u, func_08975978, Word);
 // HOT221(0x089C0EA8u, func_089C0EA8, Word);  // no comparable synthetic case yet

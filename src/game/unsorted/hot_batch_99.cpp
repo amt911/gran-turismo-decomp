@@ -1307,97 +1307,6 @@ void func_08B49D98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = f2;
 }
 
-// func_08C468E4(out = a0, m = a1, in = a2): out = in * m for a 3x3 float matrix (rows at m + 0 / 0xC / 0x18): out.x = ((in.x * m[0] + 0) + in.y * m[3]) + in.z * m[6], out.y likewise with m[1] / m[4] / m[7], out.z with m[2] / m[5] / m[8] (the "+ 0.0f" is real: it turns -0 into +0).
-// out == in: all three inputs are read first and the results stored x, z (via the stack), y at the end; otherwise each component is stored before the next one's inputs are read, as the original does.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (out == in) {`.
-void func_08C468E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t m = ctx.gpr[5];
-    const std::uint32_t in = ctx.gpr[6];
-    const float zero = 0.0f;
-    if (out == in) {
-        const float x = float_at(rt, out);
-        const float m2 = float_at(rt, m + 8u);
-        const float m0 = float_at(rt, m);
-        const float m1 = float_at(rt, m + 4u);
-        const float y = float_at(rt, out + 4u);
-        float f1 = psp_mul(x, m0);
-        float f2 = psp_mul(x, m1);
-        float f4 = psp_mul(x, m2);
-        const float m3 = float_at(rt, m + 0xCu);
-        const float m4 = float_at(rt, m + 0x10u);
-        const float m5 = float_at(rt, m + 0x14u);
-        f4 = f4 + zero;
-        f1 = f1 + zero;
-        const float f6 = psp_mul(y, m5);
-        const float f8 = psp_mul(y, m3);
-        f2 = f2 + zero;
-        const float f5 = psp_mul(y, m4);
-        const float m8 = float_at(rt, m + 0x20u);
-        const float z = float_at(rt, out + 8u);
-        const float m6 = float_at(rt, m + 0x18u);
-        const float m7 = float_at(rt, m + 0x1Cu);
-        f4 = f4 + f6;
-        const float f7a = psp_mul(z, m8);
-        const float f3 = psp_mul(z, m6);
-        f1 = f1 + f8;
-        f2 = f2 + f5;
-        const float f0 = psp_mul(z, m7);
-        const float f7 = f4 + f7a;
-        f1 = f1 + f3;
-        f2 = f2 + f0;
-        put_float(rt, out, f1);
-        put_float(rt, out + 8u, f7);
-        put_float(rt, out + 4u, f2);
-        return;
-    }
-    {
-        const float m0 = float_at(rt, m);
-        float f1 = float_at(rt, in);
-        const float m3 = float_at(rt, m + 0xCu);
-        float f2 = float_at(rt, in + 4u);
-        f1 = psp_mul(f1, m0);
-        float f0 = float_at(rt, in + 8u);
-        f2 = psp_mul(f2, m3);
-        const float m6 = float_at(rt, m + 0x18u);
-        f1 = f1 + zero;
-        f0 = psp_mul(f0, m6);
-        f1 = f1 + f2;
-        f1 = f1 + f0;
-        put_float(rt, out, f1);
-    }
-    {
-        const float m1 = float_at(rt, m + 4u);
-        float f0 = float_at(rt, in);
-        const float m4 = float_at(rt, m + 0x10u);
-        float f2 = float_at(rt, in + 4u);
-        f0 = psp_mul(f0, m1);
-        float f1 = float_at(rt, in + 8u);
-        f2 = psp_mul(f2, m4);
-        const float m7 = float_at(rt, m + 0x1Cu);
-        f0 = f0 + zero;
-        f1 = psp_mul(f1, m7);
-        f0 = f0 + f2;
-        f0 = f0 + f1;
-        put_float(rt, out + 4u, f0);
-    }
-    {
-        const float m2 = float_at(rt, m + 8u);
-        float f1 = float_at(rt, in);
-        float f2 = float_at(rt, in + 4u);
-        const float m5 = float_at(rt, m + 0x14u);
-        f1 = psp_mul(f1, m2);
-        float f0 = float_at(rt, in + 8u);
-        f2 = psp_mul(f2, m5);
-        const float m8 = float_at(rt, m + 0x20u);
-        f1 = f1 + zero;
-        f0 = psp_mul(f0, m8);
-        f1 = f1 + f2;
-        f0 = f1 + f0;
-        put_float(rt, out + 8u, f0);
-    }
-}
-
 // func_08BEF574(this = a0, other = a1): assignment of a vector of 4-byte elements (begin / end / capacity-end words at +0 / +4 / +8); v0 = this. n = other's element count s5. this == other: nothing. Capacity < n: a new block func_08A5BC20(n * 4, 4), func_08BEF08C(other.begin, other.end, block, sp) copies, func_08BEEA84(begin, end, sp+3) destroys the old range,
 // the old block is released with func_08A5BC54(begin, capacity bytes, 4) when it exists, begin = block, capacity-end = block + n * 4, end = begin + n * 4. Size >= n: func_08B79BAC(begin, other.begin, n * 4) (a memmove), func_08BEF140(begin + n * 4, end, sp+2) destroys the tail, end = begin + n * 4.
 // Size < n: func_08B79BAC(begin, other.begin, size * 4), then func_08BEF08C(other.begin + ((end - begin) & ~3), other.end, end, sp+1) copies the rest; end = begin + n * 4.
@@ -1946,7 +1855,6 @@ HOT99(0x08B6D564u, func_08B6D564, Float);
 HOT99(0x089A932Cu, func_089A932C, Word);
 HOT99(0x089DA5C0u, func_089DA5C0, Word);
 HOT99(0x08B49D98u, func_08B49D98, Float);
-HOT99(0x08C468E4u, func_08C468E4, Word);
 HOT99(0x08BEF574u, func_08BEF574, Word);
 HOT99(0x08B509ECu, func_08B509EC, Word);
 HOT99(0x08B52B70u, func_08B52B70, Word);

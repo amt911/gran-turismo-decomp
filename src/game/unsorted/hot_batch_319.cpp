@@ -87,68 +87,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x088B73D0 (a0 = the object, a1 = the source; v0 = the last call's): sets up the object's matrices from the source. 0x08B498AC(frame, frame + 4) with f12 = the source's float +0x10 gives (frame +0, +4) two floats (sine / cosine style): the 3 x 4 matrix at
-// the object (+0x00..+0x2C: rows (-b, 0, a, 0), (0, 1, 0, 0), (-a, 0, -b, 0) with a = frame +0 and b = frame +4) and its translation row +0x30 = the source's floats +4, +8, +0xC and 1.0. The 0x40 bytes are copied to +0x40
-// and that copy is inverted in place: the translation becomes minus its product with the rotation rows (each sum in the order row0 + row1 + row2) and the rotation is transposed (words +4 <-> +0x10, +8 <-> +0x20, +0x18 <-> +0x24; +0xC, +0x1C, +0x2C
-// cleared). The source's floats +0x20 / +0x24 go to +0x80 / +0x84 and +0x188 is cleared. 0x088B6758(object, frame + 8, ...) then takes the negated floats +0x64, +0x68, +0x6C of the source (frame +8, +0xC, +0x10).
-void func_088B73D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = self;
-    ctx.fpr[12] = float_at(rt, source + 0x10u);
-    call_set(rt, ctx, 0x08B498ACu, {frame.at(0u), frame.at(0x4u)});
-    const float sine = float_at(rt, frame.at(0x0u)), cosine = float_at(rt, frame.at(0x4u));
-    put_float(rt, self + 0x4u, 0.0f);
-    put_float(rt, self + 0x0u, -cosine);
-    put_float(rt, self + 0x8u, sine);
-    put_float(rt, self + 0xCu, 0.0f);
-    put_float(rt, self + 0x10u, 0.0f);
-    put_float(rt, self + 0x1Cu, 0.0f);
-    put_float(rt, self + 0x14u, 1.0f);
-    put_float(rt, self + 0x18u, 0.0f);
-    put_float(rt, self + 0x20u, -sine);
-    put_float(rt, self + 0x28u, -cosine);
-    put_float(rt, self + 0x2Cu, 0.0f);
-    put_float(rt, self + 0x24u, 0.0f);
-    const u32 translation = self + 0x30u, origin = source + 0x4u;
-    put_float(rt, translation, float_at(rt, origin));
-    put_float(rt, translation + 0x4u, float_at(rt, origin + 0x4u));
-    put_float(rt, translation + 0x8u, float_at(rt, origin + 0x8u));
-    put_float(rt, translation + 0xCu, 1.0f);
-    const u32 matrix = self + 0x40u;
-    for (u32 offset = 0; offset < 0x40u; offset += 4u) put(rt, matrix + offset, word(rt, self + offset));
-    auto at = [&](u32 offset) { return float_at(rt, matrix + offset); };
-    const float t_x = at(0x30u), t_y = at(0x34u), t_z = at(0x38u);
-    const float x = -(psp_mul(at(0x0u), t_x) + psp_mul(at(0x4u), t_y) + psp_mul(at(0x8u), t_z));
-    const float y = -(psp_mul(at(0x10u), t_x) + psp_mul(at(0x14u), t_y) + psp_mul(at(0x18u), t_z));
-    const float z = -(psp_mul(at(0x20u), t_x) + psp_mul(at(0x24u), t_y) + psp_mul(at(0x28u), t_z));
-    const u32 row = matrix + 0x30u;
-    put_float(rt, row, x);
-    put_float(rt, row + 0xCu, 1.0f);
-    put_float(rt, row + 0x4u, y);
-    put_float(rt, row + 0x8u, z);
-    const float m10 = at(0x10u), m20 = at(0x20u), m24 = at(0x24u), m4 = at(0x4u), m8 = at(0x8u), m18 = at(0x18u);
-    put_float(rt, matrix + 0x4u, m10);
-    put_float(rt, matrix + 0x18u, m24);
-    put_float(rt, matrix + 0x10u, m4);
-    put_float(rt, matrix + 0x8u, m20);
-    put_float(rt, matrix + 0x20u, m8);
-    put_float(rt, matrix + 0x24u, m18);
-    put(rt, matrix + 0xCu, 0u);
-    put(rt, matrix + 0x2Cu, 0u);
-    put(rt, matrix + 0x1Cu, 0u);
-    put_float(rt, self + 0x80u, float_at(rt, source + 0x20u));
-    put_float(rt, self + 0x84u, float_at(rt, source + 0x24u));
-    put(rt, self + 0x188u, 0u);
-    const u32 direction = source + 0x64u;
-    put_float(rt, frame.at(0x8u), -float_at(rt, direction));
-    put_float(rt, frame.at(0xCu), -float_at(rt, direction + 0x4u));
-    put_float(rt, frame.at(0x10u), -float_at(rt, direction + 0x8u));
-    call_set(rt, ctx, 0x088B6758u, {self, frame.at(0x8u)});
-}
 // 0x088CFEB0 (a0 = self, a1 = an object with a vtable): refreshes the transform of self. The record of self (0x088DA788) and its
 // owner (0x088FE518, then the object's vtable +0x38 gives the two sub-results placed by 0x088FAB84 and 0x088FAC80), a placement by
 // 0x088D390C, then the floats at +0x148..+0x158 come from the object's vtable (+0x3C, +0x18) and the two float helpers 0x088D2DE0
@@ -309,7 +247,6 @@ void func_088CAC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT319(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_319::name, gt::ReturnKind::kind)
-HOT319(0x088B73D0u, func_088B73D0, Word);
 // HOT319(0x088CFEB0u, func_088CFEB0, Word);  // no comparable synthetic case yet
 HOT319(0x08B4DBC4u, func_08B4DBC4, Word);
 // HOT319(0x088CD9C8u, func_088CD9C8, Word);  // no comparable synthetic case yet

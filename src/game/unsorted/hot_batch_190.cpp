@@ -274,22 +274,6 @@ void func_088996D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out + 8u, z);
     ctx.fpr[0] = z;
 }
-// Zeroes the object at a0: its word at +0, then the words at +4 to +0x1C; 0x08B28DCC runs on the sub-object at +0x20. Then the word at
-// +0x48 becomes -1, the byte at +0x2DC 0, and the words at +0x4C to +0x58 0.
-void func_088AB1F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 object = G[4];
-    G[16] = object;
-    put(rt, object, 0u);
-    G[4] = object + 0x20u;
-    for (u32 offset = 0x4u; offset <= 0x1Cu; offset += 4u) put(rt, object + offset, 0u);
-    call_here(rt, ctx, 0x08B28DCCu);
-    G[2] = 0xFFFFFFFFu;
-    put(rt, object + 0x48u, G[2]);
-    store8(object + 0x2DCu, 0u);
-    for (u32 offset = 0x4Cu; offset <= 0x58u; offset += 4u) put(rt, object + offset, 0u);
-}
 // Sets up the object at a0: 0x08B34888 runs on its sub-object at +0x20; then 0x08B9355C runs on the field at +8 with a1 = its word
 // +8 (the field's own word is then set: +0x10 and +0xC to object + 0xC, +0x14 and +8 to 0). Tail-calls 0x08B34B24 with a0 = the sub-object.
 void func_088B0754(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4] + 0x20u; G[17] = G[4] + 8u; G[16] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x08B34888u); G[16] += 0xCu; G[5] = word(rt, G[17] + 8u); G[4] = G[17]; call_here(rt, ctx, 0x08B9355Cu); put(rt, G[17] + 0x10u, G[16]); G[4] = G[18]; put(rt, G[17] + 0x14u, 0u); put(rt, G[17] + 0xCu, G[16]); put(rt, G[17] + 8u, 0u); } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08B34B24u); }
@@ -2218,7 +2202,6 @@ HOT190(0x0885DA18u, func_0885DA18, Word);
 // HOT190(0x08860AD8u, func_08860AD8, Word);  // no comparable synthetic case yet
 // HOT190(0x08885EB0u, func_08885EB0, Word);  // no comparable synthetic case yet
 HOT190(0x088996D8u, func_088996D8, Word);
-HOT190(0x088AB1F0u, func_088AB1F0, Word);
 // HOT190(0x088B0754u, func_088B0754, Word);  // no comparable synthetic case yet
 HOT190(0x088B6600u, func_088B6600, Word);
 HOT190(0x088CF9C4u, func_088CF9C4, Word);

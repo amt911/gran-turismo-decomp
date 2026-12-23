@@ -536,27 +536,6 @@ void func_0889722C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = record;
 }
 
-// 0x088B0754 (a0 = this): the sub-object at +0x20 is set up (0x08B34888), the bytes at +8 are prepared from word +0x10
-// (0x08B9355C), the four words +0x10..+0x1C describe an empty buffer of self + 0xC, and 0x08B34B24(self + 0x20) finishes.
-void func_088B0754(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[18] = self + 0x20u;
-        ctx.gpr[17] = self + 8u;
-        ctx.gpr[16] = self;
-        const u32 base = self + 8u;
-        call(rt, ctx, 0x08B34888u, {self + 0x20u});
-        call(rt, ctx, 0x08B9355Cu, {base, word(rt, base + 8u)});
-        put(rt, base + 0x10u, self + 0xCu);
-        put(rt, base + 0x14u, 0u);
-        put(rt, base + 0xCu, self + 0xCu);
-        put(rt, base + 8u, 0u);
-    }
-    tail_call(ctx, 0x08B34B24u, {self + 0x20u});
-}
-
 // 0x088F9C80 (a0 = holder of a table, a1 = a key): the table's records are at word(holder) + 4 .. + 8, four bytes each with a
 // signed halfword key at +0 and a value at +2. v0 = the value (its low 17 bits sign-extended) of the first record whose key is
 // `key`, -1 when none is.
@@ -754,7 +733,6 @@ NEW13(0x08C4B800u, func_08C4B800, Word);
 NEW13(0x08C4B860u, func_08C4B860, Word);
 NEW13(0x08C769D8u, func_08C769D8, Word);
 NEW13(0x0889722Cu, func_0889722C, Word);
-NEW13(0x088B0754u, func_088B0754, Word);
 NEW13(0x088F9C80u, func_088F9C80, Word);
 NEW13(0x088FD9F0u, func_088FD9F0, Word);
 NEW13(0x0891C840u, func_0891C840, Word);

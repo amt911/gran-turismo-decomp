@@ -324,34 +324,6 @@ void func_08898D30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result + buffer;
 }
 
-// func_088AF1D0(this): the buffers this[0xC] and this[8], when set, are freed with func_08B61FC0 (this[4] = 0 first, this[0xC] = 0 / this[8] = 0 after each); the array this[0x10], when set, is destroyed from its last element to the first (0x440-byte elements: the vtable
-// slot 0 called with the element, the count at array[-1]) and its block freed with func_08B61FC0(first - 4); this[0x10] = 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the blocks this[0xC] and this[8] and the array this[0x10] are never null (the `beqz a0` at 0x088AF1EC, the `beql a0` at 0x088AF204 and the `beqz a1` at 0x088AF21C skip them) and the array is never empty (the count 0: `beq a1, s0` at 0x088AF23C goes straight to the free).
-void func_088AF1D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[18] = self;
-    const std::uint32_t first_block = word(rt, self + 0xCu);
-    ctx.gpr[4] = first_block;
-    put(rt, self + 4u, 0u);
-    if (first_block != 0u) {
-        (void)call_keep(rt, ctx, 0x08B61FC0u, {first_block});
-        put(rt, self + 0xCu, 0u);
-    }
-    const std::uint32_t second_block = word(rt, self + 8u);
-    ctx.gpr[4] = second_block;
-    if (second_block != 0u) {
-        (void)call_keep(rt, ctx, 0x08B61FC0u, {second_block});
-        put(rt, self + 8u, 0u);
-    }
-    const std::uint32_t array = word(rt, self + 0x10u);
-    ctx.gpr[5] = array;
-    if (array == 0u) return;
-    destroy_elements(rt, ctx, self + 0x10u, array, 0x440u);
-    put(rt, self + 0x10u, 0u);
-}
-
 // func_08BE46A8(this): s = this[0xC]; a null s leaves v0 alone; else func_08BE427C(s + 0x98), func_08B28BE0(s + 0x6C), func_08B2C3BC(s + 8); the shared object p = s[1], when set: its strong counter at p + 4 is decremented (ll / sc, one thread: a plain load and store) and, when it was 1,
 // the virtual slot +8 of p runs on p, then the weak counter at p + 8 is decremented the same way and, when it was 1, the slot +0xC runs on p; the tail call is func_08B64654(s).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null this[0xC] (the `beqz s0` at 0x08BE46BC returns with v0 untouched), a null shared pointer (`beqz s1` at 0x08BE46E0) and a strong or weak counter above 1 (`bne` at 0x08BE46FC and 0x08BE472C) never ran: every compared case released both counters and ran the slots +8 and +0xC.
@@ -584,7 +556,6 @@ HOT87N(0x08BD67B8u, func_08BD67B8, Word);
 // Not registered (no compared case changed memory): HOT87(0x08B8ECACu, func_08B8ECAC, Word);
 HOT87(0x08A83AC0u, func_08A83AC0, Word);
 HOT87(0x08898D30u, func_08898D30, Word);
-HOT87N(0x088AF1D0u, func_088AF1D0, Word);
 HOT87(0x08BE46A8u, func_08BE46A8, Word);
 // Not registered (its case swallows the compared calls of its decompiled descendants: the destructor chain of this[0xEC]; compared 4, equal 4): HOT87(0x0880D564u, func_0880D564, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x0883B600u, func_0883B600, Word);

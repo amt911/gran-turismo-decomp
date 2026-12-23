@@ -112,31 +112,6 @@ void func_088183D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x0885EC98: the subject is the word at +0x5AC of the object in word(a0). Calls 0x088DA0BC(subject), then 0x088DE700(subject, a1)
 // and, when that returns nonzero, 0x088A40B0(it); then tail-calls 0x088DA57C(subject, a1).
 void func_0885EC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[2] = word(rt, G[4]); G[16] = word(rt, G[2] + 0x5ACu); G[4] = G[16]; call_here(rt, ctx, 0x088DA0BCu); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x088DE700u); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x088A40B0u); G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x088DA57Cu); }
-// 0x088B1938: sets the object's word to the vtable 0x08CC30D0. A member at +4 gets its vtable's method at +4 called on it
-// (a0 = member). Then +4 is cleared, the word becomes 0x08CC3138 and 0x08B64654(object) is tail-called with v0 = 0x08CC3138.
-void func_088B1938(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        const u32 self = G[4];
-        G[16] = self;
-        put(rt, self, 0x08CC30D0u);
-        const u32 member = word(rt, self + 4u);
-        if (member != 0u) {
-            const u32 vtable = word(rt, member);
-            const u32 method = word(rt, vtable + 4u);
-            G[2] = vtable;
-            G[3] = method;
-            G[4] = member;
-            call_here(rt, ctx, method);
-        }
-        put(rt, self + 4u, 0u);
-        put(rt, self, 0x08CC3138u);
-        G[4] = self;
-        G[2] = 0x08CC3138u;
-    }
-    jump(ctx, 0x08B64654u);
-}
 // 0x088C55FC: the table from 0x088C541C(a0, 4). When it exists and 0 <= a1 + 3 < the word at the table, f0 is the float at +0x14 of
 // its entry (a1 + 3), 64-byte entries from table + 0x40; otherwise f0 = 0.0.
 void func_088C55FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2000,7 +1975,6 @@ void func_08C75524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT188(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_188::name, gt::ReturnKind::kind)
 // HOT188(0x088183D4u, func_088183D4, Word);  // no comparable synthetic case yet
 // HOT188(0x0885EC98u, func_0885EC98, Word);  // no comparable synthetic case yet
-HOT188(0x088B1938u, func_088B1938, Word);
 HOT188(0x088C55FCu, func_088C55FC, Float);
 HOT188(0x088CED68u, func_088CED68, Word);
 HOT188(0x088CF4F8u, func_088CF4F8, Float);

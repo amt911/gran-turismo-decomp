@@ -245,7 +245,6 @@ void destroy_reference_members(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
     ctx.gpr[2] = v0;
 }
 void func_08B987B8(Runtime &rt, AllegrexContext &ctx) { destroy_reference_members(rt, ctx, 0x08CC2F78u); }
-void func_08B99ED0(Runtime &rt, AllegrexContext &ctx) { destroy_reference_members(rt, ctx, 0x08CC2F78u); }
 void func_08BAFF8C(Runtime &rt, AllegrexContext &ctx) { destroy_reference_members(rt, ctx, 0x08CC2F78u); }
 
 // --- 0x08C2EF40 ---
@@ -962,7 +961,6 @@ void func_0887F184(Runtime &rt, AllegrexContext &ctx) {
 MAIN21(0x089A71C8u, func_089A71C8, Word);
 MAIN21(0x08B01B2Cu, func_08B01B2C, Word);
 MAIN21(0x08B987B8u, func_08B987B8, Word);
-MAIN21(0x08B99ED0u, func_08B99ED0, Word);
 MAIN21(0x08BAFF8Cu, func_08BAFF8C, Word);
 MAIN21(0x08C2EF40u, func_08C2EF40, Word);
 MAIN21(0x08C35D44u, func_08C35D44, Word);

@@ -498,29 +498,6 @@ void func_08890CC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-void func_088B5534(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source_slot = ctx.gpr[5];
-    ctx.gpr[3] = self + 0x28u;
-    ctx.gpr[6] = self + 0x34u;
-    ctx.gpr[7] = self + 0x40u;
-    ctx.gpr[8] = self + 0x64u;
-    auto field = [&](u32 offset) { return float_at(rt, word(rt, source_slot + 4u) + offset); };
-    put_float(rt, self + 0x28u, field(0x10u));
-    put_float(rt, self + 0x2Cu, field(0x18u));
-    put_float(rt, self + 0x30u, -field(0x14u));
-    put_float(rt, self + 0x34u, -field(0x28u));
-    put_float(rt, self + 0x38u, -field(0x30u));
-    put_float(rt, self + 0x3Cu, field(0x2Cu));
-    put_float(rt, self + 0x40u, field(0x1Cu));
-    put_float(rt, self + 0x44u, field(0x24u));
-    put_float(rt, self + 0x48u, -field(0x20u));
-    put_float(rt, self + 0x64u, field(0x6CCu));
-    put_float(rt, self + 0x68u, field(0x6D4u));
-    ctx.fpr[0] = -field(0x6D0u);
-    put_float(rt, self + 0x6Cu, ctx.fpr[0]);
-    ctx.gpr[2] = word(rt, source_slot + 4u);
-}
 // 0x088E7A04: fills a 0x40-byte frame through 0x088D414C (with the object's +0x620 word as a1, a2 = a1, a3 = 2), then
 // calls 0x088E7894 or 0x088E798C on the object with a double 0.0 in f12/f13, takes the object returned by 0x088F8D58 and
 // calls its slots 0x1C and 0x10 with a1 = 1.
@@ -799,7 +776,6 @@ HOT211(0x08857BECu, func_08857BEC, Word);
 // HOT211(0x0887F704u, func_0887F704, Word);  // no comparable synthetic case yet
 // HOT211(0x0888B748u, func_0888B748, Word);  // no comparable synthetic case yet
 HOT211(0x08890CC8u, func_08890CC8, Word);
-HOT211(0x088B5534u, func_088B5534, Word);
 // HOT211(0x088E7A04u, func_088E7A04, Word);  // no comparable synthetic case yet
 HOT211(0x0890EFC0u, func_0890EFC0, Word);
 // HOT211(0x089BA420u, func_089BA420, Word);  // no comparable synthetic case yet

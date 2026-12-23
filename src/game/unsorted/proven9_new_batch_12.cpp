@@ -357,20 +357,6 @@ void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // 0x088A6028 (a0 = a pointer to a holder): 1 when the current record (index * 384, as 0x088A6364 reads it) holds two -1
 // words at +8 and +0xC, else 0.
 
-// 0x088BBE0C (a0 ignored, a1 = a key): 0x088BBC40(key); when it finds something, 0x088BBDB8(key) answers an object and f0 =
-// its float at +0x14, otherwise f0 = 0.
-void func_088BBE0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 key = ctx.gpr[5];
-    ctx.gpr[16] = key;
-    const u32 found = call_set(rt, ctx, 0x088BBC40u, {key});
-    ctx.fpr[0] = 0.0f;
-    if (found != 0u) {
-        const u32 object = call_set(rt, ctx, 0x088BBDB8u, {key});
-        ctx.fpr[0] = float_at(rt, object + 0x14u);
-    }
-}
-
 // 0x089BF170 (a0 = this): 0x08B344E0(this + 0x2B0), 0x08B3457C(this + 0x2B0). v0 = this + 0x264.
 
 // 0x08A61280 (a0 = this): stores the vtable word 0x08CD2468, 0x08C1F510(this + 0x18), releases the holder at this + 0x14 and
@@ -407,5 +393,4 @@ NEW12(0x08AC0124u, func_08AC0124, Word);
 NEW12(0x08AEEEB8u, func_08AEEEB8, Word);
 NEW12(0x08B0E31Cu, func_08B0E31C, Word);
 NEW12(0x08B19FB0u, func_08B19FB0, Word);
-NEW12(0x088BBE0Cu, func_088BBE0C, Float);
 NEW12(0x08A61280u, func_08A61280, Word);

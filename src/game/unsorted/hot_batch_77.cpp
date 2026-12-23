@@ -382,20 +382,13 @@ void func_08BBA094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { gu
 void func_08BC5B70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D76280u, 0x08D76788u, 0x08CA0E48u, 0x08BC5A9Cu, 4u, 0x08CC4918u, 0x08BC5AE0u); }
 void func_08BC624C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D76278u, 0x08D7681Cu, 0x08CA0E8Cu, 0x08BC6178u, 4u, 0x08CC4400u, 0x08BC61BCu); }
 
-// func_XXXXXXXX (counted assign): see counted_assign.
-void func_08BBD79C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
 void func_08BD368C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
 void func_08BD6600(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
-void func_08BD668C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
-void func_08BE079C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
 void func_08BE0828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { counted_assign(rt, ctx); }
 
 // func_XXXXXXXX (member-function-pointer call, then a float tail call): see ptmf_call_float.
 void func_08BEB08C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
-void func_08BF2650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
 void func_08C03BF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
-void func_08C05924(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
-void func_08C0A1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000028u, 0x00000024u); }
 void func_08C0BA00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ptmf_call_float(rt, ctx, 0x00000020u, 0x0000001Cu); }
 
 // func_XXXXXXXX (tree lower bound): see tree_lower_bound.
@@ -482,17 +475,11 @@ HOT77(0x08BA1704u, func_08BA1704, Word);
 HOT77(0x08BBA094u, func_08BBA094, Word);
 HOT77(0x08BC5B70u, func_08BC5B70, Word);
 HOT77(0x08BC624Cu, func_08BC624C, Word);
-HOT77(0x08BBD79Cu, func_08BBD79C, Word);
 HOT77(0x08BD368Cu, func_08BD368C, Word);
 HOT77(0x08BD6600u, func_08BD6600, Word);
-HOT77(0x08BD668Cu, func_08BD668C, Word);
-HOT77(0x08BE079Cu, func_08BE079C, Word);
 HOT77(0x08BE0828u, func_08BE0828, Word);
 HOT77(0x08BEB08Cu, func_08BEB08C, Word);
-HOT77(0x08BF2650u, func_08BF2650, Word);
 HOT77(0x08C03BF4u, func_08C03BF4, Word);
-HOT77(0x08C05924u, func_08C05924, Word);
-HOT77(0x08C0A1B8u, func_08C0A1B8, Word);
 HOT77(0x08C0BA00u, func_08C0BA00, Word);
 HOT77(0x08BF6164u, func_08BF6164, Word);
 HOT77(0x08BF6308u, func_08BF6308, Word);

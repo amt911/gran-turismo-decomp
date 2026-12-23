@@ -1572,91 +1572,6 @@ void insert(Runtime &rt, u32 block) {
 }
 } // namespace pool
 
-void func_088B3834(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 argument1 = ctx.gpr[5];
-    const u32 argument2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u},
-                                           {31u, 0x2Cu}, {16u, 0x10u}});
-    ctx.gpr[22] = argument2;
-    ctx.gpr[21] = argument1;
-    ctx.gpr[19] = out;
-    put(rt, out, 0x08CC30D0u);
-    put(rt, out + 4u, 0u);
-    pool::initialize(rt, ctx);
-    // 2 units from the free list; a node with fewer units is skipped (the walk stops back at the head), and a chunk is created
-    // and inserted when nothing fits. Each pass re-reads the head (after an insert the head is the insert position).
-    u32 block = 0u;
-    bool taken = false;
-    u32 prev = word(rt, pool::kState + 0x14u);
-    u32 node = word(rt, prev);
-    for (;;) {
-        const u32 units = word(rt, node + 4u);
-        if (units >= 2u) {
-            if (units == 2u) {
-                put(rt, prev, word(rt, node));
-            } else {
-                const u32 rest = units - 2u;
-                put(rt, node + 4u, rest);
-                node += rest * pool::kUnitBytes;
-                put(rt, node + 4u, 2u);
-            }
-            put(rt, pool::kState + 0x14u, prev);
-            const u32 used = word(rt, pool::kState + 0x20u) + 2u;
-            if (word(rt, pool::kState + 0x24u) < used) put(rt, pool::kState + 0x24u, used);
-            put(rt, pool::kState + 0x20u, used);
-            block = node + 8u;
-            taken = true;
-            break;
-        }
-        if (word(rt, pool::kState + 0x14u) == node) {
-            // The head node has fewer than 2 units and the walk came full circle: create a chunk of the current size.
-            u32 chunk_units = word(rt, pool::kState + 0x18u);
-            u32 chunk_bytes = chunk_units << 3;
-            if (chunk_units < 3u) {
-                chunk_units = 2u;
-                chunk_bytes = 0x10u;
-            }
-            const u32 chunk = call_set(rt, ctx, 0x08B2B4D8u, {0x10u, chunk_bytes});
-            if (chunk == 0u) {
-                taken = false;
-                break;
-            }
-            put(rt, frame.at(0u), chunk);
-            const u32 chunk_size = word(rt, pool::kState + 0x18u);
-            put(rt, pool::kState + 0x18u, chunk_size + (chunk_size >> 1));
-            const u32 begin = word(rt, pool::kState + 0x04u);
-            if (begin == word(rt, pool::kState + 0x08u)) {
-                call_set(rt, ctx, 0x08BB13D4u, {pool::kState, begin, frame.at(0u)});
-            } else {
-                if (begin != 0u) put(rt, begin, chunk);
-                put(rt, pool::kState + 0x04u, begin + 4u);
-            }
-            put(rt, pool::kState + 0x1Cu, word(rt, pool::kState + 0x1Cu) + chunk_units);
-            put(rt, chunk + 4u, chunk_units);
-            const u32 used = word(rt, pool::kState + 0x20u) + chunk_units;
-            put(rt, pool::kState + 0x20u, used);
-            // The asm tests `chunk + 8` for zero here (never true) before inserting.
-            pool::insert(rt, chunk);
-            prev = word(rt, pool::kState + 0x14u);
-            if (prev == 0u) {
-                taken = false;
-                break;
-            }
-            node = word(rt, prev);
-            continue;
-        }
-        prev = node;
-        node = word(rt, prev);
-    }
-    pool::initialize(rt, ctx);
-    if (taken) pool::insert(rt, block - 8u);   // the 2 units go straight back
-    const u32 object = call_set(rt, ctx, 0x08B62344u, {0x338u});
-    call_set(rt, ctx, 0x088B301Cu, {object, argument1, argument2});
-    put(rt, out + 4u, object);
-}
-
 // --- 0x088FCCCC ---
 // A shared_ptr-shaped assignment: a0's +0x28 pair is replaced. A 0x548-byte object is built (vtable 0x08CC4300, 0x088FCA30 with
 // a1 / a2 and 1) and a control block {vtable 0x08CC4370, strong 1, weak 1, object} follows (0x08B62344); the pair on the stack
@@ -1898,7 +1813,6 @@ void func_08C7759C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN251(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_251::name, gt::ReturnKind::kind)
-NEWMAIN251(0x088B3834u, func_088B3834, Word);
 NEWMAIN251(0x08C7759Cu, func_08C7759C, Word);
 
 // ---- from main-session batch 252 (draft c757722ae1a663f2f387838df0df7df3a10626bd) ----

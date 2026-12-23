@@ -182,57 +182,6 @@ void func_0887A600(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 088A5A48 and 08A98C1C / 08A87EEC with a float argument from the temporary, releases the two sub-records and the temporary through
 // 08A5BAD8 / 08A5B9EC, and runs 08A85B1C for the last one.
 void func_088569CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x28u), G[18]); G[18] = frame.at(8u); put(rt, frame.at(0x30u), G[20]); G[20] = G[4]; G[4] = G[18]; put(rt, frame.at(0x2Cu), G[19]); G[19] = frame.at(0x14u); put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x20u), G[16]); put(rt, frame.at(0x34u), G[31]); G[17] = frame.at(4u); call_here(rt, ctx, 0x088547C4u); G[16] = word(rt, frame.at(8u)); G[4] = 0x08C9E188u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[4] = G[2]; G[6] = frame.at(0x10u); G[5] = frame.at(0xCu); call_here(rt, ctx, 0x088A5A6Cu); G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); G[5] = 2u; G[4] = G[19]; call_here(rt, ctx, 0x08A98C1Cu); G[2] = word(rt, frame.at(0x14u)); ctx.fpr[12] = float_at(rt, frame.at(0xCu)); G[4] = G[17]; G[16] = word(rt, G[2] + 0x14u); call_here(rt, ctx, 0x08A87EECu); G[4] = G[16]; if (G[16] != G[17]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); G[2] = word(rt, frame.at(0x14u)); G[5] = word(rt, frame.at(0x10u)); G[4] = frame.at(0u); G[16] = word(rt, G[2] + 0x14u); call_here(rt, ctx, 0x08A85B1Cu); G[16] += 4u; G[4] = G[16]; if (G[16] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[20]; if (G[20] != G[19]) { G[5] = word(rt, frame.at(0x14u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[20] = word(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x2Cu)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); G[16] = word(rt, frame.at(0x20u)); } } }
-// 0x088BA30C (a0 = 1 and a1 = 0xFFFF are required; v0 = 1, 0xFFFF, or the tail target's): a one-shot guard. Anything but a0 = 1 returns 1; a1 other than 0xFFFF
-// returns 0xFFFF. Otherwise the 64-bit counter at 0x08D75F48 / 0x08D75F4C is advanced, and when it becomes exactly (1, 0) the byte 0x08D75F50, if clear and
-// 0x08B6441C(0x08D75F50) answers non-zero, has the block at 0x08D75F5C set up (+0x18 = 0x1001, +0xC and +0x14 = 0x08D75F68, the other words 0) and released
-// (0x08B64494(0x08D75F50) with the block's first word zeroed before it), then 0x08B77B1C(0x088B8234) runs. Either way the counter at 0x08D75F88 / 0x08D75F8C
-// is advanced too and, when it is exactly (1, 0), the function ends in a jump to 0x08BB1F48 with the registers as they stand; otherwise it returns 1.
-void func_088BA30C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 command = ctx.gpr[4], value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[8] = command;
-    if (command != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    if (value != 0xFFFFu) {
-        ctx.gpr[2] = 0xFFFFu;
-        return;
-    }
-    const u32 low = word(rt, 0x08D75F48u), high = word(rt, 0x08D75F4Cu);
-    const u32 next_low = low + 1u;
-    const u32 next_high = (next_low < low ? 1u : 0u) + high;
-    put(rt, 0x08D75F48u, next_low);
-    put(rt, 0x08D75F4Cu, next_high);
-    if (next_low == command && next_high == 0u) {
-        const u32 prepared = signed_byte(rt, 0x08D75F50u);
-        ctx.gpr[16] = 0x08D75F50u;
-        if (prepared == 0u && call_set(rt, ctx, 0x08B6441Cu, {0x08D75F50u}) != 0u) {
-            const u32 block = 0x08D75F5Cu;
-            put(rt, block + 0x18u, 0x1001u);
-            put(rt, block + 0xCu, 0x08D75F68u);
-            put(rt, block + 0x10u, 0u);
-            put(rt, block + 0x4u, 0u);
-            put(rt, block + 0x8u, 0u);
-            put(rt, block + 0x14u, 0x08D75F68u);
-            put(rt, block + 0x1Cu, 0u);
-            put(rt, block + 0x20u, 0u);
-            put(rt, block + 0x24u, 0u);
-            put(rt, block, 0u);
-            call_set(rt, ctx, 0x08B64494u, {0x08D75F50u});
-            call_set(rt, ctx, 0x08B77B1Cu, {0x088B8234u});
-        }
-    }
-    const u32 low_again = word(rt, 0x08D75F88u), high_again = word(rt, 0x08D75F8Cu);
-    const u32 next_low_again = low_again + 1u;
-    const u32 next_high_again = (next_low_again < low_again ? 1u : 0u) + high_again;
-    put(rt, 0x08D75F88u, next_low_again);
-    put(rt, 0x08D75F8Cu, next_high_again);
-    ctx.gpr[2] = 1u;
-    if (next_low_again != 1u || next_high_again != 0u) return;
-    tail_call(ctx, 0x08BB1F48u, {});
-}
 #undef G
 #undef load8
 #undef load16
@@ -254,4 +203,3 @@ HOT250(0x08C00EB8u, func_08C00EB8, Word);
 // HOT250(0x088566E8u, func_088566E8, Word);  // no comparable synthetic case yet
 // HOT250(0x0887A600u, func_0887A600, Word);  // no comparable synthetic case yet
 // HOT250(0x088569CCu, func_088569CC, Word);  // no comparable synthetic case yet
-HOT250(0x088BA30Cu, func_088BA30C, Word);

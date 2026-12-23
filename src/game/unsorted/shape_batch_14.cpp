@@ -825,45 +825,6 @@ void func_088A0148(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = track_b + 8u;
 }
 
-void func_088B51AC(Runtime &rt, AllegrexContext &ctx) {
-    // Forwards to the handler's virtual once every required member is set; otherwise answers 0.0.
-    const u32 self = ctx.gpr[4];
-    for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x28u, 0x2Cu, 0x30u}) {
-        if (word(rt, self + offset) == 0u) {
-            ctx.gpr[2] = 0u;
-            ctx.fpr[0] = 0.0f;
-            return;
-        }
-    }
-    const u32 handler = word(rt, self + 0x38u);
-    const u32 vtable = word(rt, handler);
-    const u32 target = word(rt, vtable + 0x24u);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = vtable;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {handler, self + 4u});
-}
-
-void func_088B52DC(Runtime &rt, AllegrexContext &ctx) {
-    // Forwards to the handler's virtual once every required member is set; otherwise answers 0.0.
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x28u, 0x2Cu, 0x30u}) {
-        if (word(rt, self + offset) == 0u) {
-            ctx.gpr[2] = 0u;
-            ctx.fpr[0] = 0.0f;
-            return;
-        }
-    }
-    const u32 handler = word(rt, self + 0x38u);
-    const u32 vtable = word(rt, handler);
-    const u32 target = word(rt, vtable + 0x2Cu);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = vtable;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {handler, self + 4u, argument});
-}
-
 void func_08921944(Runtime &rt, AllegrexContext &ctx) {
     // Static initialiser of five 4-float constants.
     const u32 construct = ctx.gpr[4];
@@ -1327,8 +1288,6 @@ SHAPE14(0x08804578u, func_08804578, Word);
 SHAPE14(0x08880760u, func_08880760, Word);
 SHAPE14(0x08892140u, func_08892140, Word);
 SHAPE14(0x088A0148u, func_088A0148, Void);
-SHAPE14(0x088B51ACu, func_088B51AC, Float);
-SHAPE14(0x088B52DCu, func_088B52DC, Float);
 SHAPE14(0x08921944u, func_08921944, Word);
 SHAPE14(0x08954E80u, func_08954E80, Float);
 SHAPE14(0x08A0C424u, func_08A0C424, Word);

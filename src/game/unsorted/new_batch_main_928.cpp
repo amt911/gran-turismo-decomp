@@ -86,28 +86,6 @@ void slot_conversion(Runtime &rt, AllegrexContext &ctx, u32 convert, u32 finish)
 // untouched. Otherwise the key goes through 0x0883B848 (a pair in v0/v1), the pair through 0x08930DD8, and the result is
 // wrapped into a local that the destination receives (0x08A5BAD8) unless it is the local itself; the local is released.
 
-// 0x088BBCF8 (a0 unused, a1 = an object, a2 = an output float or 0): 0x088BBC40(a1) decides; when it answers, an output
-// is asked for through 0x088BBC70(a1, 1) and the entry's float at +0x14 copied to it, and f0 = the float at
-// word(a1 + 0x24) + 0x1C. Nothing found leaves v0 = 0 and f0 = 0.
-void func_088BBCF8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = out;
-    const u32 found = call(rt, ctx, 0x088BBC40u, {object});
-    ctx.fpr[0] = 0.0f;
-    if (found == 0u) return;
-    if (out != 0u) {
-        const u32 entry = call(rt, ctx, 0x088BBC70u, {object, 1u});
-        put_float(rt, out, float_at(rt, entry + 0x14u));
-    }
-    const u32 holder = word(rt, object + 0x24u);
-    ctx.gpr[2] = holder;
-    ctx.fpr[0] = float_at(rt, holder + 0x1Cu);
-}
-
 // 0x088E4754 (a0 = object holding a lock at +0, a1 = an offset): the lock at word(self) + 0x1C8 is taken (0x08B344E0),
 // the signed byte at a1 + word(self) + 0x460 is read and cleared, the lock is released (0x08B3457C); v0 = that byte,
 // sign-extended.
@@ -258,7 +236,6 @@ void destroy_held_object(Runtime &rt, AllegrexContext &ctx) {
 } // namespace
 
 #define NEW928(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_928::name, gt::ReturnKind::kind)
-NEW928(0x088BBCF8u, func_088BBCF8, Float);
 NEW928(0x08978080u, func_08978080, Word);
 NEW928(0x08C4B740u, func_08C4B740, Word);
 } // namespace new_batch_main_928

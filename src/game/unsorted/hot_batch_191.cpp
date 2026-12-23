@@ -673,31 +673,6 @@ void func_088984E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 handler = word(rt, word(rt, object) + 0x14u);
     call_set(rt, ctx, handler, {object, second, built, alpha});
 }
-// 0x088AFB3C (a0 = the object): walks the list that starts at the word at +0x14 (sentinel: the object + 0xC): a node whose next node
-// (its word at +0x18) is null, or whose next node's word at +0x4 is null, ends the walk; otherwise 0x08B5F100(node, node) gives the
-// next node, and the sentinel ends it too. The result is the last node, or the sentinel.
-void func_088AFB3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 object = ctx.gpr[4];
-    const u32 sentinel = object + 0xCu;
-    ctx.gpr[16] = sentinel;
-    u32 result = sentinel;
-    u32 node = word(rt, object + 0x14u);
-    if (node != sentinel) {
-        for (;;) {
-            const u32 next = word(rt, node + 0x18u);
-            if (next == 0u || word(rt, next + 0x4u) == 0u) {
-                result = node;
-                break;
-            }
-            node = call_set(rt, ctx, 0x08B5F100u, {node, node});
-            if (node == sentinel) break;
-        }
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = result;
-}
 // 0x088D6294 (a0 = the object, a1 = a key): 0x088D4D88 on the object; if it returns a table, the key is searched in its first four
 // halfwords, read big-endian and sign-extended; the result is the index of the first match, -1 if none, or the key when the table is null.
 void func_088D6294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1857,7 +1832,6 @@ HOT191(0x089F0054u, func_089F0054, Word);
 // HOT191(0x08869D70u, func_08869D70, Word);  // no comparable synthetic case yet
 // HOT191(0x08885E48u, func_08885E48, Word);  // no comparable synthetic case yet
 HOT191(0x088984E4u, func_088984E4, Word);
-HOT191(0x088AFB3Cu, func_088AFB3C, Word);
 HOT191(0x088D6294u, func_088D6294, Word);
 HOT191(0x088D6AD0u, func_088D6AD0, Word);
 HOT191(0x088E0C50u, func_088E0C50, Word);

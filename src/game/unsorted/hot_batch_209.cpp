@@ -672,7 +672,6 @@ void func_08A26498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08A26548(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     convert_and_assign_string(rt, ctx, 0x08B48BFCu, 0x08D6950Cu);
 }
-void func_08B93430(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08B93430u); }
 void func_08B9A4C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08B9A4C4u); }
 void func_08BA3AD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_in_tree(rt, ctx, 0x08BA3AD4u); }
 // Walks the children of a node (child pointers at +4, a pointer list of extra words at +8, ended by a zero)
@@ -1587,7 +1586,6 @@ HOT209(0x08A26290u, func_08A26290, Word);
 HOT209(0x08A263E8u, func_08A263E8, Word);
 HOT209(0x08A26498u, func_08A26498, Word);
 HOT209(0x08A26548u, func_08A26548, Word);
-HOT209(0x08B93430u, func_08B93430, Word);
 HOT209(0x08B9A4C4u, func_08B9A4C4, Word);
 HOT209(0x08BA3AD4u, func_08BA3AD4, Word);
 HOT209(0x08BA4830u, func_08BA4830, Word);

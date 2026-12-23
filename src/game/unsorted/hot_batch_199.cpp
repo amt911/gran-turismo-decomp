@@ -157,10 +157,6 @@ void func_0898AEA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08BF8408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
-// func_08BF8408 with other constants:
-void func_08B8CE80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_member_chain(rt, ctx);
-}
 // func_08B8CE80 with other constants:
 void func_08BF0390(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
@@ -265,9 +261,6 @@ void func_089F2CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Same as func_089F2CB8, with 0x089F175C for the conversion.
 void func_089F2D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[17] = G[4]; G[4] = G[18]; call_here(rt, ctx, 0x089F2518u); G[4] = 0x08CA8158u; G[16] = word(rt, frame.at(4u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x089F175Cu); G[5] = G[2]; G[4] = frame.at(0u); call_here(rt, ctx, 0x08A6D2D4u); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; }
 void func_08C02570(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    call_member_chain(rt, ctx);
-}
-void func_08C104F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_member_chain(rt, ctx);
 }
 void func_08C13DF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -956,7 +949,6 @@ void func_08BC3C40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // HOT199(0x08979738u, func_08979738, Word);  // no comparable synthetic case yet
 // HOT199(0x0898AEA8u, func_0898AEA8, Word);  // no comparable synthetic case yet
 HOT199(0x08BF8408u, func_08BF8408, Word);
-HOT199(0x08B8CE80u, func_08B8CE80, Word);
 HOT199(0x08BF0390u, func_08BF0390, Word);
 HOT199(0x08BF3E1Cu, func_08BF3E1C, Word);
 HOT199(0x08BFC928u, func_08BFC928, Word);
@@ -1004,7 +996,6 @@ HOT199(0x08B71980u, func_08B71980, Word);
 // HOT199(0x089F2CB8u, func_089F2CB8, Word);  // no comparable synthetic case yet
 // HOT199(0x089F2D40u, func_089F2D40, Word);  // no comparable synthetic case yet
 HOT199(0x08C02570u, func_08C02570, Word);
-HOT199(0x08C104F0u, func_08C104F0, Word);
 HOT199(0x08C13DF0u, func_08C13DF0, Word);
 HOT199(0x08C13F8Cu, func_08C13F8C, Word);
 HOT199(0x08C140E0u, func_08C140E0, Word);
