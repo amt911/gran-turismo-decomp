@@ -110,32 +110,6 @@ void format_text(Runtime &rt, AllegrexContext &ctx, u32 out, u32 format, u32 a3,
 constexpr u32 kFormatSuffix = 0x08C8A5F8u;    // the fifth/sixth argument of both format calls
 constexpr u32 kKindNames = 0x08CDD8E4u;       // word table indexed by the source's whole second answer (not masked: asm `sll $v0, $s3, 2`)
 
-void func_08911B80(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument1 = ctx.gpr[5];
-    const u32 argument2 = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 out = frame.at(0x10u);
-    const u32 first = call_indirect(rt, ctx, word(rt, word(rt, source) + 0x108u), {source});
-    const u32 second = call_indirect(rt, ctx, word(rt, word(rt, source) + 0x10Cu), {source});
-    const u32 kind = second & 3u;
-    // The byte stored at +0x31 is the masked answer; the name table below is indexed by the unmasked answer.
-    rt.memory().store8(self + 0x31u, static_cast<std::uint8_t>(kind));
-    format_text(rt, ctx, out, 0x08CA19BCu, first, kFormatSuffix, ctx.gpr[9]);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    call(rt, ctx, 0x08BC0808u, {self + 0x34u, argument2, out, argument1, 0x10u, frame.at(8u)});
-    release_holder(rt, ctx, word(rt, frame.at(0xCu)));
-    ctx.gpr[3] = kKindNames;  // asm: `lui v1` / `addiu v1, v1, 0x13E4` on every path into the table lookup
-    const u32 kind_name = word(rt, kKindNames + second * 4u);
-    format_text(rt, ctx, out, 0x08CA19D4u, kind_name, first, kFormatSuffix);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    call(rt, ctx, 0x08BC0808u, {self + 0x3Cu, argument2, out, argument1, 0x10u, frame.at(0u)});
-    release_holder(rt, ctx, word(rt, frame.at(4u)));
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B01934 / 0x08B0225C — the record of one key in the object's two member containers.
 //
@@ -218,4 +192,3 @@ u32 member_record(Runtime &rt, AllegrexContext &ctx, const Member &member, u32 f
 } // namespace gt::game
 
 #define MAIN202(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_202_p37::name, gt::ReturnKind::kind)
-MAIN202(0x08911B80u, func_08911B80, Word);

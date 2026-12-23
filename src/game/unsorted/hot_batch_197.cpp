@@ -1404,51 +1404,6 @@ void func_08C2F2E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = begin + (index << 2);
 }
-// Calls the virtual at +0x18 of the member at +0x78 of the (base-adjusted) object with the member as this; when it returns
-// -1 the object is released through 0x08C54CFC(this, flags | 1). Returns the object (v0).
-void func_08C70238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 base = self + word(rt, word(rt, self) - 0xCu);
-    const u32 member = word(rt, base + 0x78u);
-    G[2] = self;
-    if (member != 0u) {
-        G[4] = member;
-        G[3] = word(rt, member);
-        const u32 result = call_indirect(rt, ctx, word(rt, G[3] + 0x18u), {});
-        G[3] = 0xFFFFFFFFu;
-        if (result == 0xFFFFFFFFu) {
-            G[2] = word(rt, self);
-            G[4] = self + word(rt, G[2] - 0xCu);
-            G[5] = word(rt, G[4] + 0x14u) | 1u;
-            call_here(rt, ctx, 0x08C54CFCu);
-        }
-    }
-    G[2] = self;
-}
-// Constructor of the object at a0 (its member at +4): 0x08B65660(member), then the vtables 0x08CDBDA8 (member) and
-// 0x08CDBD94 (self), the member's fields at +0x70..+0x84 cleared, and 0x08C54A7C(member, a1).
-void func_08C708E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = G[4];
-    const u32 member = self + 4u;
-    const u32 value = G[5];
-    G[4] = member;
-    call_here(rt, ctx, 0x08B65660u);
-    put(rt, self + 4u, 0x08CDBDA8u);
-    store8(member + 0x74u, 0u);
-    put(rt, self, 0x08CDBD94u);
-    put(rt, member + 0x70u, 0u);
-    store8(member + 0x75u, 0u);
-    put(rt, member + 0x78u, 0u);
-    put(rt, member + 0x7Cu, 0u);
-    put(rt, member + 0x80u, 0u);
-    put(rt, member + 0x84u, 0u);
-    G[2] = 0x08CDBD94u;
-    G[4] = member;
-    G[5] = value;
-    call_here(rt, ctx, 0x08C54A7Cu);
-}
 // Constructor of the object at a0: its vtable becomes 0x08D77498 + 0xC; then 0x08C75840(self, word(source vtable - 0xC) + 1),
 // 0x08C7598C(self, sign-extended byte a1, 1) and 0x08C75D90(self, source). Returns self.
 void func_08C76488(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1624,7 +1579,5 @@ HOT197(0x08B8D750u, func_08B8D750, Word);
 HOT197(0x08BD5B6Cu, func_08BD5B6C, Word);
 HOT197(0x08C139E8u, func_08C139E8, Word);
 HOT197(0x08C2F2E4u, func_08C2F2E4, Word);
-HOT197(0x08C70238u, func_08C70238, Word);
-HOT197(0x08C708E8u, func_08C708E8, Word);
 HOT197(0x08C76488u, func_08C76488, Word);
 // HOT197(0x08C79FA4u, func_08C79FA4, Word);  // no comparable synthetic case yet

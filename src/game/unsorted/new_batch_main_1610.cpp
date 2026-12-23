@@ -197,17 +197,6 @@ void call_const_then_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 // 0x0890F838 (a0 = first, a1 = second, a3 = third): func_0890F664(first, second, third) runs, func_08AB8774(second, 0) runs,
 // then func_08AB8768(second) is a tail call with f12 = 30.0.
 
-// 0x08917F78 (a0 = object, a1 = table, a2 = index): func_08928194(object, word at table + index * 4 + 8) runs; v0 = object.
-void func_08917F78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t entry = ctx.gpr[5] + (ctx.gpr[6] << 2);
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    (void)call_keep(rt, ctx, 0x08928194u, {self, word(rt, entry + 8u)});
-    ctx.gpr[2] = self;
-}
-
 // 0x08AC0194 (a0 = object): object[0] = 0x08CD6450, func_08AC00D8(object) runs, then func_08B28BE0(object + 4) is a tail call.
 void func_08AC0194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -336,7 +325,6 @@ NEW1610(0x08AD9708u, func_08AD9708, Float);
 NEW1610(0x08B09618u, func_08B09618, Word);
 NEW1610(0x08ADB0D8u, func_08ADB0D8, Word);
 NEW1610(0x08AF75DCu, func_08AF75DC, Word);
-NEW1610(0x08917F78u, func_08917F78, Word);
 NEW1610(0x08AC0194u, func_08AC0194, Word);
 NEW1610(0x08B48BFCu, func_08B48BFC, Word);
 NEW1610(0x08BBD380u, func_08BBD380, Word);

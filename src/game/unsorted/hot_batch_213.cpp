@@ -846,44 +846,6 @@ void func_08BE7828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         cursor += 0x40u;
     } while (dest_end != cursor);
 }
-// Calls func_08C3E840 on its arguments, then for the range a1..a2 (step 8) with a float below the base's float at +4 moves the
-// base's pair into the slot and calls func_08C3E6F0(base, 0, count, sp) with the slot's pair on the stack. Ends by tail-calling
-// func_08C3ED78(base, a1).
-void func_08C3EE20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 base = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 limit = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x30u);
-        call_set(rt, ctx, 0x08C3E840u, {base, first, limit});
-        if (first < limit) {
-            const u32 count = static_cast<u32>(static_cast<s32>(first - base) >> 3);
-            u32 slot = first;
-            do {
-                ctx.gpr[4] = base;
-                ctx.gpr[5] = 0u;
-                ctx.gpr[6] = count;
-                ctx.gpr[7] = frame.at(0u);
-                const float f1 = float_at(rt, slot + 4u);
-                const float f0 = float_at(rt, base + 4u);
-                if (f1 < f0) {
-                    const u32 element = word(rt, slot);
-                    put_float(rt, frame.at(4u), f1);
-                    put(rt, frame.at(0u), element);
-                    const u32 w0 = word(rt, base);
-                    const u32 w1 = word(rt, base + 4u);
-                    put(rt, slot, w0);
-                    put(rt, slot + 4u, w1);
-                    call_set(rt, ctx, 0x08C3E6F0u, {base, 0u, count, frame.at(0u)});
-                }
-                slot += 8u;
-            } while (slot < limit);
-        }
-    }
-    ctx.gpr[4] = base;
-    ctx.gpr[5] = first;
-    jump(ctx, 0x08C3ED78u);
-}
 // Copy constructor of a class with virtual bases: the three vtable displacements of the source (words at -0xC of its vtables)
 // place the copied fields in the destination, the destination's own vtable is written, and func_08C54A7C runs on the base
 // found through the new vtable (a1 = the caller's a2).
@@ -949,5 +911,4 @@ HOT213(0x08B38B40u, func_08B38B40, Word);
 HOT213(0x08B429D0u, func_08B429D0, Word);
 HOT213(0x08BBE958u, func_08BBE958, Word);
 HOT213(0x08BE7828u, func_08BE7828, Word);
-HOT213(0x08C3EE20u, func_08C3EE20, Word);
 // HOT213(0x08C5518Cu, func_08C5518C, Word);  // no comparable synthetic case yet

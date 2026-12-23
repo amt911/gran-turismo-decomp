@@ -171,18 +171,6 @@ void func_0888FEB4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = __builtin_bswap32(word(rt, table + (index << 5)));
 }
 
-// 0x0890B0B8: s0 = word(a0) is the object whose bit `call(a1)` names is tested; v0 = (bit != 0), one or zero.
-void func_0890B0B8(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[16] = object;
-    const u32 bit = call(rt, ctx, 0x0890B06Cu, {ctx.gpr[5]});
-    const u32 bits = word(rt, object);
-    const u32 mask = 1u << (bit & 31u);
-    ctx.gpr[2] = (bits & mask) != 0u ? 1u : 0u;
-}
-
 // 0x0892A614 / 0x0892A650 (same body): base(this + 4), then the tail call gets (this, a1) again.
 void func_0892A614(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -254,7 +242,6 @@ NEW888(0x08A17C10u, func_08A17C10, Word);
 NEW888(0x08A26D30u, func_08A26D30, Word);
 NEW888(0x08A31848u, func_08A31848, Word);
 NEW888(0x0888FEB4u, func_0888FEB4, Word);
-NEW888(0x0890B0B8u, func_0890B0B8, Word);
 NEW888(0x0892A614u, func_0892A614, Word);
 NEW888(0x0892A650u, func_0892A650, Word);
 NEW888(0x089326F4u, func_089326F4, Word);

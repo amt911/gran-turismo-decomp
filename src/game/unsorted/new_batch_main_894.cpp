@@ -327,22 +327,6 @@ void func_08A55058(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A7D4E4u, {self});
 }
 
-// 0x0890804C (a0 = object, a1 = an index, a2 = passed as both a1 and a2): v0 = the word at +0x30 plus
-// index * 48 (index = 0x08907D64(a0, a2, a2) + a1), v1 = index << 4.
-void func_0890804C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = offset;
-    const u32 base = call_keep(rt, ctx, 0x08907D64u, {self, third, third}).v0;
-    const u32 index = base + offset;
-    ctx.gpr[3] = index << 4;
-    ctx.gpr[2] = word(rt, self + 0x30u) + ((index << 6) - (index << 4));
-}
-
 // 0x08932B28 (a0 = object): 0x08936584(0x089363FC(), a2 = +0x30, a3 = +0x34, t0 = frame), then
 // 0x08937D90(word at +0x1EC of 0x089363FC(), the word at frame + 8).
 void func_08932B28(Runtime &rt, AllegrexContext &ctx) {
@@ -431,7 +415,6 @@ NEW894(0x089CC760u, func_089CC760, Word);
 NEW894(0x089E4B34u, func_089E4B34, Word);
 NEW894(0x08A0E888u, func_08A0E888, Word);
 NEW894(0x08A55058u, func_08A55058, Word);
-NEW894(0x0890804Cu, func_0890804C, Word);
 NEW894(0x08932B28u, func_08932B28, Word);
 NEW894(0x08936370u, func_08936370, Word);
 NEW894(0x08973BE0u, func_08973BE0, Word);

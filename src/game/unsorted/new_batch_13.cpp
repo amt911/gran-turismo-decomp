@@ -303,21 +303,6 @@ void func_088F2D38(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(best);
 }
 
-// 0x08905F54 (a0 = object, a1 passed on): the words at +4, +8, +0xC and +0x10 are each handed to 0x08905F30 with a1, and the
-// word at +0x14 goes to it as a tail call (each read happens after the previous call, as in the asm).
-void func_08905F54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        for (u32 offset = 4u; offset <= 0x10u; offset += 4u) call(rt, ctx, 0x08905F30u, {word(rt, self + offset), argument});
-    }
-    tail_call(ctx, 0x08905F30u, {word(rt, self + 0x14u), argument});
-}
-
 // 0x08978080 (a1 = a count, a2 = a slot): a count of zero or less answers 1. Otherwise the object at word(a2) - assert
 // 0x08CA2F84 when it is null - answers its virtual +0x54 as a number of minutes: v0 = trunc(f0 * 60), which 0x089C4558 gets
 // as its argument (a tail call).
@@ -689,7 +674,6 @@ NEW13(0x0883F8E8u, func_0883F8E8, Word);
 NEW13(0x088824F8u, func_088824F8, Word);
 NEW13(0x088BBD58u, func_088BBD58, Float);
 NEW13(0x088F2D38u, func_088F2D38, Word);
-NEW13(0x08905F54u, func_08905F54, Word);
 NEW13(0x08AA6178u, func_08AA6178, Word);
 NEW13(0x08C4B568u, func_08C4B568, Word);
 NEW13(0x08C4B800u, func_08C4B800, Word);

@@ -86,25 +86,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08918BB8 (a0 = the object): calls 0x08926384 with f12 = 0.0 and a0 = the object + 0x20C, then with a0 = the object + each of
-// 0x268, 0x2C4, 0x2F0, 0x31C, 0x348, 0x374 (f12 = 0.0 before each), and tail-calls it with a0 = the object + 0x3A0.
-void func_08918BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[16] = object;
-    ctx.fpr[12] = 0.0f;
-    ctx.gpr[4] = object + 0x20Cu;
-    call_here(rt, ctx, 0x08926384u);
-    for (const u32 offset : {0x268u, 0x2C4u, 0x2F0u, 0x31Cu, 0x348u, 0x374u}) {
-        ctx.fpr[12] = 0.0f;
-        ctx.gpr[4] = object + offset;
-        call_here(rt, ctx, 0x08926384u);
-    }
-    ctx.fpr[12] = 0.0f;
-    ctx.gpr[4] = object + 0x3A0u;
-    jump(ctx, 0x08926384u);
-}
 // 0x08926140 (f12 = x): calls 0x08B66604 with x / 2 * 0x3C8EFA35 (pi / 180); takes 1 / its result, times 0x3ED1F42C and
 // 0x4013CD46, as 1 / that, the argument of 0x08B65F0C; answers twice that result times 0x42652EE1 (180 / pi).
 void func_08926140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -146,31 +127,6 @@ void func_08949D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B2F774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[5] < 0xEu ? ctx.gpr[5] : 0u;
-}
-// 0x0890AD68 (a0 = the object, a1 = a word pointer, a2 = a third value; v0 = the object or 0): the word at a1 is cleared; the global at 0x08CE9F68
-// (none: 0) goes to 0x08AB7EC4(global, a2) for a handle, and a handle makes the object's word +0 = 1, +4 = the handle and +8 = 0x20, the word at a1
-// = 0x08AB7F5C(word(0x08CE9F68), a2), and answers the object; anything else answers 0.
-void func_0890AD68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], word_pointer = ctx.gpr[5], third = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
-    ctx.gpr[18] = word_pointer;
-    ctx.gpr[17] = third;
-    ctx.gpr[16] = object;
-    put(rt, word_pointer, 0u);
-    const u32 global = word(rt, 0x08CE9F68u);
-    u32 result = 0u;
-    if (global != 0u) {
-        const u32 handle = call_set(rt, ctx, 0x08AB7EC4u, {global, third});
-        if (handle != 0u) {
-            put(rt, object, 0x1u);
-            put(rt, object + 0x4u, handle);
-            put(rt, object + 0x8u, 0x20u);
-            put(rt, word_pointer, call_set(rt, ctx, 0x08AB7F5Cu, {word(rt, 0x08CE9F68u), third}));
-            result = object;
-        }
-    }
-    ctx.gpr[2] = result;
 }
 // 0x08B2F774: the 14-entry jump table at 0x08C93A78 (read from the ELF's .rodata) sends a1 below 14 to the handler
 // that returns its own index — entry 13 goes to 0x08B2F798, which returns 13 — so the function returns a1 itself
@@ -215,9 +171,7 @@ void func_08B56E20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT263(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_263::name, gt::ReturnKind::kind)
-HOT263(0x08918BB8u, func_08918BB8, Word);
 HOT263(0x08926140u, func_08926140, Float);
 HOT263(0x08949D40u, func_08949D40, Float);
 HOT263(0x08B2F774u, func_08B2F774, Word);
-HOT263(0x0890AD68u, func_0890AD68, Word);
 HOT263(0x08B56E20u, func_08B56E20, Word);

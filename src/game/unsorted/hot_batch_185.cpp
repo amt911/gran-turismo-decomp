@@ -1772,35 +1772,6 @@ void func_08C2815C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08A5B9ECu, {self + 4u});
 }
-// Leaf, no frame. Rounds the word at +4 of the struct at a0 up to 128 bytes and the word at +0xC the same way. Adds a1 (signed)
-// times the rounded +0xC to the rounded +4 in the 64-bit hi:lo accumulator. Returns the low word when it is below the sum of the
-// unrounded +4 and +8 words, else 0. a0 = 1 or 0 accordingly, a1 = the word at +8.
-void func_08C3C3C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 multiplier = ctx.gpr[5];
-    ctx.gpr[6] = multiplier;
-    ctx.gpr[3] = object;
-    if (static_cast<s32>(multiplier) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 first = word(rt, object + 4u);
-    const u32 second = word(rt, object + 0xCu);
-    const u32 third = word(rt, object + 8u);
-    const u32 rounded_first = (first + 0x7Fu) & ~0x7Fu;
-    const u32 rounded_second = (second + 0x7Fu) & ~0x7Fu;
-    const std::int64_t product = static_cast<std::int64_t>(static_cast<s32>(multiplier)) * static_cast<s32>(rounded_second);
-    const std::uint64_t accumulator =
-        ((static_cast<std::uint64_t>(ctx.hi) << 32) | rounded_first) + static_cast<std::uint64_t>(product);
-    ctx.lo = static_cast<std::uint32_t>(accumulator);
-    ctx.hi = static_cast<std::uint32_t>(accumulator >> 32);
-    const u32 low = ctx.lo;
-    const bool below = low < first + third;
-    ctx.gpr[5] = third;
-    ctx.gpr[3] = low;
-    ctx.gpr[4] = below ? 1u : 0u;
-    ctx.gpr[2] = below ? low : 0u;
-}
 void func_08C4F218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     release_range(rt, ctx);
@@ -1842,8 +1813,6 @@ void func_08C6D258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x08C6E03C: forwards two pairs of words — {a1[0], a1[4]} at sp+0x10 and {a2[0], a2[4]} at sp+8 — to 0x08C6D2A8 as
 // its second and third arguments; a0 is kept. v0 / v1 / f0 are that call's.
 void func_08C6E03C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x40u); G[11] = word(rt, G[6]); G[2] = word(rt, G[5] + 4u); G[3] = word(rt, G[5]); G[10] = word(rt, G[6] + 4u); G[5] = frame.at(0x10u); G[6] = frame.at(8u); put(rt, frame.at(0x14u), G[2]); put(rt, frame.at(0x10u), G[3]); put(rt, frame.at(0xCu), G[10]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, 0x08C6D2A8u); } }
-// 0x08C6EDBC: the same pair forwarding as func_08C6E03C, calling 0x08C6E08C.
-void func_08C6EDBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x40u); G[11] = word(rt, G[6]); G[2] = word(rt, G[5] + 4u); G[3] = word(rt, G[5]); G[10] = word(rt, G[6] + 4u); G[5] = frame.at(0x10u); G[6] = frame.at(8u); put(rt, frame.at(0x14u), G[2]); put(rt, frame.at(0x10u), G[3]); put(rt, frame.at(0xCu), G[10]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, 0x08C6E08Cu); } }
 // 0x08C73CA4: calls 0x08B35F60(a1, a1, a2), then tail-calls 0x08C735D0(a0, a1, a2, result) with the caller's own arguments.
 void func_08C73CA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -2059,7 +2028,6 @@ HOT185(0x08BC30C4u, func_08BC30C4, Word);
 HOT185(0x08BC3074u, func_08BC3074, Word);
 // HOT185(0x08C24F48u, func_08C24F48, Word);  // no comparable synthetic case yet
 HOT185(0x08C2815Cu, func_08C2815C, Word);
-HOT185(0x08C3C3C8u, func_08C3C3C8, Word);
 HOT185(0x08C4F218u, func_08C4F218, Word);
 // HOT185(0x08C50744u, func_08C50744, Word);  // no comparable synthetic case yet
 HOT185(0x08C5457Cu, func_08C5457C, Word);
@@ -2069,7 +2037,6 @@ HOT185(0x08C6A670u, func_08C6A670, Word);
 // HOT185(0x08C6C51Cu, func_08C6C51C, Word);  // no comparable synthetic case yet
 // HOT185(0x08C6D258u, func_08C6D258, Word);  // no comparable synthetic case yet
 // HOT185(0x08C6E03Cu, func_08C6E03C, Word);  // no comparable synthetic case yet
-HOT185(0x08C6EDBCu, func_08C6EDBC, Word);
 HOT185(0x08C73CA4u, func_08C73CA4, Word);
 // HOT185(0x08C751C8u, func_08C751C8, Word);  // no comparable synthetic case yet
 // HOT185(0x08C75218u, func_08C75218, Word);  // no comparable synthetic case yet

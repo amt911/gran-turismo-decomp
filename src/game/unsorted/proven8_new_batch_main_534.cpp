@@ -192,31 +192,6 @@ void scaled_value(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, Load
 // float there then either wraps the temporary at frame +4 (holder's word 0, assigned to the holder) or is taken by
 // func_08B8C5AC and the holder's object's +0xF4 virtual runs with the frame; the frame object is destroyed.
 
-// 0x08C5B9A4(a0-a3, t0-t3): the byte a1 (sign-extended from a3) is stored through func_08C5942C and the tail after it
-// is copied with func_08B79A88. s1 = t0 - t2, or word(t3) when t0 is 0; s0 = t1; the new cursor (t1 + the bytes
-// written) goes back through t3 and v0 is the copy's answer (the insert's when t0 is 0).
-void func_08C5B9A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    const u32 fourth = ctx.gpr[7];
-    const u32 count = ctx.gpr[8];
-    const u32 base = ctx.gpr[9];
-    const u32 t2 = ctx.gpr[10];
-    const u32 cursor = ctx.gpr[11];
-    GuestFrame frame(ctx, 0x20u);
-    u32 s1 = count - t2;
-    if (count == 0u) s1 = word(rt, cursor);
-    const GuestResult inserted = call_keep(rt, ctx, 0x08C5942Cu,
-                                          {base, sign_extended_byte(fourth), second, third, t2, s1 + t2});
-    u32 written = inserted.v0 - base;
-    if (count != 0u) {
-        const u32 span = word(rt, cursor) - s1;
-        call(rt, ctx, 0x08B79A88u, {inserted.v0, count, span});
-        written += word(rt, cursor) - s1;
-    }
-    put(rt, cursor, written);
-}
-
 // 0x088288DC / 0x0882897C / 0x08828A1C(target, a1, guard): func_088248E4 builds the temporary at frame +4
 // (message 0x08C99B4C); its word's +0x14 is the handle and the temporary is destroyed right away; a positive guard
 // leaves at once, otherwise the getter turns the handle into the value object at frame +0 that the target receives.
@@ -256,4 +231,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p8::name, gt::ReturnKind::kind)
-NEW534(0x08C5B9A4u, func_08C5B9A4, Word);

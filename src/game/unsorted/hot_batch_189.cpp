@@ -1802,28 +1802,6 @@ void func_08C3E7E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // For each 8-byte slot from a0 up to a1: call the first vtable method of the object in the slot with (object, a2). v0 is a2.
 void func_08C3EB78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[17] = G[6]; G[16] = G[4]; if (G[4] != G[5]) { G[4] = word(rt, G[16]); for (;;) { G[5] = G[17]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3]); G[16] += 8u; call_here(rt, ctx, G[2]); if (G[18] == G[16]) break; G[4] = word(rt, G[16]); } } G[2] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Set the vtable word at a0 to 0x08CD7000; if the object at +8 is set, call its first vtable method with (object, word(a0+4)) and
-// clear the links at +4 and +8. Then tail-call 0x08AF20E8(a0).
-void func_08C3F180(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[2] = 0x08CD7000u;
-    put(rt, self, ctx.gpr[2]);
-    const u32 object = word(rt, self + 8u);
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) {
-        ctx.gpr[3] = word(rt, object);
-        ctx.gpr[2] = word(rt, ctx.gpr[3]);
-        ctx.gpr[5] = word(rt, self + 4u);
-        call_here(rt, ctx, ctx.gpr[2]);
-        put(rt, self + 8u, 0u);
-        put(rt, self + 4u, 0u);
-    }
-    ctx.gpr[4] = self;
-    jump(ctx, 0x08AF20E8u);
-}
 // Binary search over the pointer table from a0 to a1 (4 bytes an entry, the halfword at +4 of each entry is the key): v0 is the
 // first entry whose key is not below word(a2) (signed compare). a3 is stored at byte 0 of the frame.
 void func_08C422AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2074,7 +2052,6 @@ HOT189(0x08C25238u, func_08C25238, Word);
 HOT189(0x08C2BB2Cu, func_08C2BB2C, Word);
 HOT189(0x08C3E7E0u, func_08C3E7E0, Word);
 // HOT189(0x08C3EB78u, func_08C3EB78, Word);  // no comparable synthetic case yet
-HOT189(0x08C3F180u, func_08C3F180, Word);
 HOT189(0x08C422ACu, func_08C422AC, Word);
 HOT189(0x08C4AFB4u, func_08C4AFB4, Word);
 HOT189(0x08C7452Cu, func_08C7452C, Word);

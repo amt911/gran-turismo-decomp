@@ -1158,28 +1158,6 @@ void func_08BE9618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Copies 0x70-byte records from a0 up to a1 (step 0x70) to the block at a2, 16 bytes at a time (loads, then stores), and
 // returns the advanced destination in v0. a2 = 0 skips the copy but the source still advances; a0 == a1 copies nothing (v0 = a2).
 void func_08C4B0D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[11] = G[5]; G[9] = G[6]; if (G[4] != G[5]) { G[8] = G[4]; for (;;) { if (G[9] != 0u) { G[6] = G[4]; G[7] = G[9]; G[10] = G[4] + 0x70u; do { G[2] = word(rt, G[6]); G[3] = word(rt, G[6] + 4u); G[4] = word(rt, G[6] + 8u); G[5] = word(rt, G[6] + 0xCu); put(rt, G[7], G[2]); G[6] += 0x10u; G[7] += 0x10u; put(rt, G[7] - 0xCu, G[3]); put(rt, G[7] - 8u, G[4]); put(rt, G[7] - 4u, G[5]); } while (G[6] != G[10]); } G[8] += 0x70u; if (G[8] == G[11]) { G[9] += 0x70u; break; } G[9] += 0x70u; G[4] = G[8]; } } G[2] = G[9]; }
-// Recursive list teardown over the list at a1, linked by +8. Each node first tears down its child at +0xC (recursion with
-// the same a0), then frees its owned pointer at +0x14 through 0x08B61FC0 when set, then releases the node (0x08B35254).
-void func_08C512F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t owner = G[4];
-    std::uint32_t node = G[5];
-    GuestFrame frame(ctx, 0x10u);
-    while (node != 0u) {
-        G[5] = word(rt, node + 0xCu);
-        G[4] = owner;
-        call_here(rt, ctx, 0x08C512F4u);
-        const std::uint32_t owned = word(rt, node + 0x14u);
-        const std::uint32_t next = word(rt, node + 8u);
-        G[2] = owned;
-        if (owned != 0u) {
-            G[4] = owned;
-            call_here(rt, ctx, 0x08B61FC0u);
-        }
-        G[4] = node;
-        call_here(rt, ctx, 0x08B35254u);
-        node = next;
-    }
-}
 // Constructor body: the object at a0 gets vtable 0x08CDB174 and clears +4; its sub-object at a0 + 8 is initialised by
 // 0x08B65660 first, then gets vtable 0x08CDB188 at its own +0 and its flags (+0x74, +0x75) and words (+0x70..+0x84) cleared. v0 = 0x08CDB174.
 void func_08C55664(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1292,5 +1270,4 @@ HOT192(0x08B8509Cu, func_08B8509C, Word);
 HOT192(0x08BBAE34u, func_08BBAE34, Word);
 HOT192(0x08BE9618u, func_08BE9618, Word);
 // HOT192(0x08C4B0D0u, func_08C4B0D0, Word);  // no comparable synthetic case yet
-HOT192(0x08C512F4u, func_08C512F4, Word);
 HOT192(0x08C55664u, func_08C55664, Word);

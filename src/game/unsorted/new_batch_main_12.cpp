@@ -545,39 +545,6 @@ void destroy_range(Runtime &rt, AllegrexContext &ctx) {
 // a0-4 downward; a non-zero answer destroys the slot (0x08A5BAD8) and loops, a zero answer stops and
 // tail-calls 0x08A5BAD8 with the end slot.
 
-// 0x08C5942C (a0, a1 = byte, a2 = source, a3, t0, t1): insert the byte a1 before a2 when the source
-// byte is in range and positive (recurse), then copy [a2 or t1-byte, t1) forward; v0 = the end cursor.
-void func_08C5942C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const u32 s2 = static_cast<u32>(sext8(a1));
-    const s32 span = static_cast<s32>(t1 - t0);
-    const s32 value = static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(a2)));
-    u32 source = t0;
-    u32 destination = a0;
-    if (value < span && value > 0) {
-        const u32 bit = (a3 ^ 1u) != 0u ? 1u : 0u;
-        const u32 t1v = t1 - static_cast<u32>(value);
-        const u32 result = call(rt, ctx, 0x08C5942Cu, {a0, s2, a2 + bit, a3 - bit, t0, t1v, ctx.gpr[10], ctx.gpr[11]});
-        destination = result + 1u;
-        rt.memory().store8(result, static_cast<std::uint8_t>(s2));
-        source = t1 - static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(a2))));
-    }
-    u32 from = source;
-    u32 to = destination;
-    while (from != t1) {
-        rt.memory().store8(to, rt.memory().load8(from));
-        ++from;
-        ++to;
-    }
-    ctx.gpr[2] = to;
-}
-
 // 0x08C74D38 (a0 = destination, a1 = offset, a2 = length, a3 = source, t0 = count): run 0x08C74B68,
 // then copy `t0` bytes from a3 to word(a0)+a1 (one byte directly when t0 is 1); v0 = a0.
 
@@ -791,7 +758,6 @@ NEW12(0x08AD1F9Cu, func_08AD1F9C, Word);
 NEW12(0x08B05F9Cu, func_08B05F9C, Word);
 NEW12(0x08B1D860u, func_08B1D860, Word);
 NEW12(0x08B72704u, func_08B72704, Word);
-NEW12(0x08C5942Cu, func_08C5942C, Word);
 NEW12(0x088EB7C4u, func_088EB7C4, Word);
 NEW12(0x089C4C20u, func_089C4C20, Word);
 NEW12(0x08B26E14u, func_08B26E14, Word);

@@ -244,21 +244,6 @@ void func_088DC784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x08918B48 (a0 = this): this's virtual +0x44, then the byte at this + 0x3FC set to 1 and the words at +0x404 and +0x40C
-// cleared. v0 = 1.
-void func_08918B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 vtable = word(rt, self);
-    call_keeping_v0(rt, ctx, vtable, word(rt, vtable + 0x44u), {self});
-    put_byte(rt, self + 0x3FCu, 1u);
-    put(rt, self + 0x404u, 0u);
-    put(rt, self + 0x40Cu, 0u);
-    ctx.gpr[2] = 1u;
-}
-
 // 0x0891C724 (a0 = this): 0x08926C2C(this), then this + 0x224 = -1, +0x22C (byte) = 0 and +0x218, +0x21C, +0x228 = 0.
 void func_0891C724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -654,7 +639,6 @@ NEW12(0x088757B0u, func_088757B0, Word);
 NEW12(0x088A6364u, func_088A6364, Word);
 NEW12(0x088D5A34u, func_088D5A34, Word);
 NEW12(0x088DC784u, func_088DC784, Word);
-NEW12(0x08918B48u, func_08918B48, Word);
 NEW12(0x0891C724u, func_0891C724, Word);
 NEW12(0x08AD083Cu, func_08AD083C, Word);
 NEW12(0x08B2E250u, func_08B2E250, Word);

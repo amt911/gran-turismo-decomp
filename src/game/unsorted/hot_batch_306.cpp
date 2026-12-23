@@ -85,98 +85,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08918998 (a0 = object): sets the object's vtable to 0x08CC58E0; when its sub-object (+8) is set, fills the sub-object's vtables and
-// function slots, calls 0x08925AE4, 0x08925B48, 0x0891C6B0, 0x0891A724, 0x08925FF8 (x5), 0x0891A344 (x2), 0x0891A5B8, 0x0891A4C4, 0x0891C588,
-// 0x0891FDE8 and 0x08B64654 on its parts, and clears +8; then sets the object's vtable to 0x08CC5A98 and clears +0xC.
-void func_08918998(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[17] = object;
-    put(rt, object, 0x08CC58E0u);
-    const u32 sub = word(rt, object + 0x8u);
-    ctx.gpr[16] = sub;
-    if (sub != 0) {
-        put(rt, sub + 0x2174u, 0x08CC5950u);
-        put(rt, sub + 0x216Cu, 0x08CC2760u);
-        put(rt, sub + 0x2164u, 0x08CC5978u);
-        put(rt, sub + 0x2160u, 0x08CBF428u);
-        put(rt, sub + 0x2010u, 0x08CC5990u);
-        call_set(rt, ctx, 0x08925AE4u, {sub + 0x2010u});
-        call_set(rt, ctx, 0x08925B48u, {sub + 0x1FD4u});
-        call_set(rt, ctx, 0x0891C6B0u, {sub + 0x1D30u});
-        call_set(rt, ctx, 0x0891A724u, {sub + 0x1B20u});
-        put(rt, sub + 0x1920u, 0x08CC5B40u);
-        call_set(rt, ctx, 0x08925FF8u, {sub + 0x1920u});
-        put(rt, sub + 0x1720u, 0x08CC6020u);
-        call_set(rt, ctx, 0x08925FF8u, {sub + 0x1720u});
-        put(rt, sub + 0x1520u, 0x08CC59D0u);
-        call_set(rt, ctx, 0x08925FF8u, {sub + 0x1520u});
-        put(rt, sub + 0x1320u, 0x08CC5A28u);
-        call_set(rt, ctx, 0x08925FF8u, {sub + 0x1320u});
-        call_set(rt, ctx, 0x0891A344u, {sub + 0xF00u});
-        put(rt, sub + 0xD00u, 0x08CC5D18u);
-        call_set(rt, ctx, 0x08925FF8u, {sub + 0xD00u});
-        call_set(rt, ctx, 0x0891A5B8u, {sub + 0xB00u});
-        call_set(rt, ctx, 0x0891A4C4u, {sub + 0x900u});
-        call_set(rt, ctx, 0x0891A344u, {sub + 0x4E0u});
-        call_set(rt, ctx, 0x0891C588u, {sub + 0x290u});
-        call_set(rt, ctx, 0x0891FDE8u, {sub});
-        call_set(rt, ctx, 0x08B64654u, {sub});
-        put(rt, object + 0x8u, 0u);
-    }
-    put(rt, object, 0x08CC5A98u);
-    put(rt, object + 0x1Cu, 0x08CC5A80u);
-    put(rt, object + 0xCu, 0u);
-    ctx.gpr[2] = 0x08CC5A98u;
-    ctx.gpr[3] = 0x08CC5A80u;
-}
-// 0x089185DC (a0 = object): the same as 0x08918998 (vtable, sub-object part, vtable and +0xC of the object), then the object is passed
-// as the argument of the tail call 0x08B64654.
-void func_089185DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-        ctx.gpr[17] = object;
-        put(rt, object, 0x08CC58E0u);
-        const u32 sub = word(rt, object + 0x8u);
-        ctx.gpr[16] = sub;
-        if (sub != 0) {
-            put(rt, sub + 0x2174u, 0x08CC5950u);
-            put(rt, sub + 0x216Cu, 0x08CC2760u);
-            put(rt, sub + 0x2164u, 0x08CC5978u);
-            put(rt, sub + 0x2160u, 0x08CBF428u);
-            put(rt, sub + 0x2010u, 0x08CC5990u);
-            call_set(rt, ctx, 0x08925AE4u, {sub + 0x2010u});
-            call_set(rt, ctx, 0x08925B48u, {sub + 0x1FD4u});
-            call_set(rt, ctx, 0x0891C6B0u, {sub + 0x1D30u});
-            call_set(rt, ctx, 0x0891A724u, {sub + 0x1B20u});
-            put(rt, sub + 0x1920u, 0x08CC5B40u);
-            call_set(rt, ctx, 0x08925FF8u, {sub + 0x1920u});
-            put(rt, sub + 0x1720u, 0x08CC6020u);
-            call_set(rt, ctx, 0x08925FF8u, {sub + 0x1720u});
-            put(rt, sub + 0x1520u, 0x08CC59D0u);
-            call_set(rt, ctx, 0x08925FF8u, {sub + 0x1520u});
-            put(rt, sub + 0x1320u, 0x08CC5A28u);
-            call_set(rt, ctx, 0x08925FF8u, {sub + 0x1320u});
-            call_set(rt, ctx, 0x0891A344u, {sub + 0xF00u});
-            put(rt, sub + 0xD00u, 0x08CC5D18u);
-            call_set(rt, ctx, 0x08925FF8u, {sub + 0xD00u});
-            call_set(rt, ctx, 0x0891A5B8u, {sub + 0xB00u});
-            call_set(rt, ctx, 0x0891A4C4u, {sub + 0x900u});
-            call_set(rt, ctx, 0x0891A344u, {sub + 0x4E0u});
-            call_set(rt, ctx, 0x0891C588u, {sub + 0x290u});
-            call_set(rt, ctx, 0x0891FDE8u, {sub});
-            call_set(rt, ctx, 0x08B64654u, {sub});
-            put(rt, object + 0x8u, 0u);
-        }
-        put(rt, object + 0x1Cu, 0x08CC5A80u);
-        put(rt, object, 0x08CC5A98u);
-        put(rt, object + 0xCu, 0u);
-    }
-    tail_call(ctx, 0x08B64654u, {object});
-}
 void func_08A95220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x14u), G[17]); G[22] = G[5]; G[20] = G[7]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xD8u); G[18] = G[4]; call_here(rt, ctx, G[2]); G[16] = word(rt, G[20]); G[19] = G[2]; if (G[16] == 0u) { G[4] = 0x08CB211Cu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0xD8u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[19] + G[2]; G[4] = frame.at(0u); G[21] = G[2]; call_here(rt, ctx, 0x08A951B8u); G[17] = word(rt, frame.at(0u)); if (G[17] == 0u) { G[4] = 0x08CB2180u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[18]); G[5] = word(rt, G[17]); G[4] = G[18]; G[2] = word(rt, G[3] + 0xDCu); G[16] = word(rt, G[5] + 0xE0u); G[5] = 0u; call_here(rt, ctx, G[2]); G[6] = G[2]; G[4] = G[17]; G[5] = 0u; G[7] = G[19]; call_here(rt, ctx, G[16]); G[17] = word(rt, frame.at(0u)); if (G[17] == 0u) { G[4] = 0x08CB2180u; call_here(rt, ctx, 0x08A5BB7Cu); } G[2] = word(rt, G[17]); G[16] = word(rt, G[20]); G[18] = word(rt, G[2] + 0xE0u); if (G[16] == 0u) { G[4] = 0x08CB211Cu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[4] = G[16]; G[2] = word(rt, G[3] + 0xDCu); G[5] = 0u; call_here(rt, ctx, G[2]); G[6] = G[2]; G[4] = G[17]; G[5] = G[19]; G[7] = G[21]; call_here(rt, ctx, G[18]); G[5] = word(rt, frame.at(0u)); if (G[22] != frame.at(0u)) { G[4] = G[22]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[22] = word(rt, frame.at(0x28u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[21] = word(rt, frame.at(0x24u)); G[17] = word(rt, frame.at(0x14u)); }  } }
 
 #undef G
@@ -189,6 +97,4 @@ void func_08A95220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT306(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_306::name, gt::ReturnKind::kind)
-HOT306(0x08918998u, func_08918998, Word);
-HOT306(0x089185DCu, func_089185DC, Word);
 // HOT306(0x08A95220u, func_08A95220, Word);  // no comparable synthetic case yet

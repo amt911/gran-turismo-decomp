@@ -39,55 +39,6 @@ void func_08856FF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_088570F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x10u), G[16]); G[18] = G[4]; G[17] = G[7]; if (G[6] == 0u) { G[17] = frame.at(4u); G[4] = G[17]; call_here(rt, ctx, 0x088547C4u); G[16] = word(rt, frame.at(4u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C9E188u; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[4] = G[2]; call_here(rt, ctx, 0x088A6344u); G[16] = frame.at(8u); G[5] = G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08A85B1Cu); G[5] = word(rt, frame.at(8u)); if (G[18] != G[16]) { G[4] = G[18]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[4] = frame.at(0u); call_here(rt, ctx, 0x088547C4u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C9E188u; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[16] = word(rt, G[17]); G[18] = G[2]; if (G[16] == 0u) { G[4] = 0x08C9E14Cu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x088A6364u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } }
 // Mode 0: 088547C4 fills a frame slot, 08854678 takes its word; 088A63D4 gives a value that 08A85B1C stores into sp+8; sp+8 is released by 08A5BAD8 when the input differs, then both slots by 08A5B9EC. Other modes: 088547C4 on sp+0, 08854678 on that word, then the object's vtable slot 0x3C runs on the object and 088A63F4 gets its result; sp+0 is released.
 void func_088572F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x10u), G[16]); G[18] = G[4]; G[17] = G[7]; if (G[6] == 0u) { G[17] = frame.at(4u); G[4] = G[17]; call_here(rt, ctx, 0x088547C4u); G[16] = word(rt, frame.at(4u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C9E188u; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[4] = G[2]; call_here(rt, ctx, 0x088A63D4u); G[16] = frame.at(8u); G[5] = G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08A85B1Cu); G[5] = word(rt, frame.at(8u)); if (G[18] != G[16]) { G[4] = G[18]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[16]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[4] = frame.at(0u); call_here(rt, ctx, 0x088547C4u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C9E188u; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[16] = word(rt, G[17]); G[18] = G[2]; if (G[16] == 0u) { G[4] = 0x08C9E14Cu; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x088A63F4u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } }
-void func_08C4E950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0x2Cu), G[31]);
-    const std::uint32_t head = G[4] + 4u;
-    const std::uint32_t key_ref = G[5];
-    std::uint32_t found = head;
-    std::uint32_t node = word(rt, G[4] + 8u);
-    if (node != 0u) {
-        const std::uint32_t key = word(rt, key_ref);
-        do {
-            const std::uint32_t node_data = word(rt, node + 0x10u);
-            G[5] = key;
-            const std::uint32_t node_len = word(rt, node_data - 0xCu);
-            put(rt, frame.at(4u), node_len);
-            const std::uint32_t key_len = word(rt, key - 0xCu);
-            put(rt, frame.at(0u), key_len);
-            std::uint32_t diff = node_len - key_len;
-            G[6] = word(rt, key_len < node_len ? frame.at(0u) : frame.at(4u));
-            G[4] = node_data;
-            call_here(rt, ctx, 0x08B36170u);
-            if (G[2] != 0u) diff = G[2];
-            std::uint32_t next;
-            if (static_cast<std::int32_t>(diff) < 0) {
-                next = word(rt, node + 0xCu);
-            } else {
-                next = word(rt, node + 8u);
-                found = node;
-            }
-            node = next;
-        } while (node != 0u);
-    }
-    if (found != head) {
-        const std::uint32_t key = word(rt, key_ref);
-        const std::uint32_t key_len = word(rt, key - 0xCu);
-        put(rt, frame.at(0u), key_len);
-        const std::uint32_t node_data = word(rt, found + 0x10u);
-        const std::uint32_t node_len = word(rt, node_data - 0xCu);
-        put(rt, frame.at(4u), node_len);
-        G[6] = word(rt, node_len < key_len ? frame.at(4u) : frame.at(0u));
-        G[4] = key;
-        G[5] = node_data;
-        call_here(rt, ctx, 0x08B36170u);
-        std::uint32_t diff = key_len - node_len;
-        if (G[2] != 0u) diff = G[2];
-        G[2] = static_cast<std::int32_t>(diff) >= 0 ? found : head;
-    } else {
-        G[2] = head;
-    }
-}
 // Mode 0: a word from a frame slot goes through 0899DD60 and 0899D0C8 (value in f12); 08A87EEC gets the frame's sp+0 slot. The old object is released by 08A5BAD8 when it differs from that slot; both slots are then released by 08A5B9EC. Mode 1: the same first call; the object's vtable slot 0x54 runs on it, its f0 goes to 0899D0D0, then the slot is released. Other modes return v0 = 1.
 // Mode 0: a word from a frame slot goes through 0899DD60 and 0899D100 (value in f12); 08A87EEC gets the frame's sp+0 slot. The old object is released by 08A5BAD8 when it differs from that slot; both slots are then released by 08A5B9EC. Mode 1: the same first call; the object's vtable slot 0x54 runs on it, its f0 goes to 0899D108, then the slot is released. Other modes return v0 = 1.
 // Mode 0: a word from a frame slot goes through 0899DD60 and 0899D164 (value in f12); 08A87EEC gets the frame's sp+0 slot. The old object is released by 08A5BAD8 when it differs from that slot; both slots are then released by 08A5B9EC. Mode 1: the same first call; the object's vtable slot 0x54 runs on it, its f0 goes to 0899D16C, then the slot is released. Other modes return v0 = 1.
@@ -113,4 +64,3 @@ void func_08C4E950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT227(0x08856FF8u, func_08856FF8, Word);  // no comparable synthetic case yet
 // HOT227(0x088570F8u, func_088570F8, Word);  // no comparable synthetic case yet
 // HOT227(0x088572F8u, func_088572F8, Word);  // no comparable synthetic case yet
-HOT227(0x08C4E950u, func_08C4E950, Word);

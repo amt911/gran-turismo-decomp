@@ -159,32 +159,6 @@ void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
 // +0x28 of the object a0 points at — the count at +0x30 is re-read after each call and the array base too — then
 // 0x08B3457C on it (a tail call).
 
-// 0x08918068 (a0 = array of 4-byte entries, a1 = index): the entry at a0 + a1 * 4 + 8 is looked up twice through
-// 0x089277BC (a1 = the entry's address the first time, 0 after). When the first lookup answers 0 and the object
-// 0x08918040(array, 0) returns has a null word at +0x9C the answer is 1; otherwise the answer is 1 only when the second
-// lookup answers 0 and 0x0891FF94(entry) answers non-zero.
-void func_08918068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 array = ctx.gpr[4];
-    const u32 address = array + (ctx.gpr[5] << 2u);
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = array;
-    const u32 entry = word(rt, address + 8u);
-    ctx.gpr[17] = entry;
-    u32 result = 0u;
-    if (call_set(rt, ctx, 0x089277BCu, {entry, address}) == 0u) {
-        const u32 found = call_set(rt, ctx, 0x08918040u, {array, 0u});
-        if (word(rt, found + 0x9Cu) == 0u) {
-            ctx.gpr[2] = 1u;
-            return;
-        }
-    }
-    if (call_set(rt, ctx, 0x089277BCu, {entry, 0u}) == 0u) {
-        if (call_set(rt, ctx, 0x0891FF94u, {entry, 0u}) != 0u) result = 1u;
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x0896DCD4 (a0 = the caller's holder): 0x08969244 builds the object at sp + 4, its word at +0x8C is reported as a
 // word, the value is moved to the holder unless it is the temporary, and both temporaries are released.
 
@@ -228,5 +202,4 @@ void func_089B22A4(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177::name, gt::ReturnKind::kind)
 NEWMAIN177(0x08805C70u, func_08805C70, Word);
-NEWMAIN177(0x08918068u, func_08918068, Word);
 NEWMAIN177(0x089B22A4u, func_089B22A4, Word);

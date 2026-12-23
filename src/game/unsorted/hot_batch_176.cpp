@@ -294,8 +294,6 @@ void func_08C01F54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08C12194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[5] = 0u; G[16] = G[4]; call_here(rt, ctx, 0x089FA280u); G[2] = G[16]; } G[16] = s0; }
 void func_08C1A13C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x14u); ctx.fpr[0] = 0.0f; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 8u); G[25] = G[3]; jump(ctx, G[25]); }
-// func_08C1A13C with other constants:
-void func_0891768C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x4u); ctx.fpr[0] = 0.0f; G[4] = G[2]; if (G[2] == 0u) return; G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 72u); G[25] = G[3]; jump(ctx, G[25]); }
 void func_08C1A18C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x14u); G[2] = 0u; G[4] = G[3]; if (G[3] == 0u) return; G[3] = word(rt, G[3]); G[2] = word(rt, G[3] + 8u); G[25] = G[2]; jump(ctx, G[25]); }
 void func_08C1FBD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     uninitialized_copy(rt, ctx, 4u);
@@ -367,8 +365,6 @@ void func_08C4B014(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         dest += 4u;
     }
 }
-void func_08C6F530(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = word(rt, G[4] + 0x20u); call_here(rt, ctx, 0x08B79698u); put(rt, G[16] + 0x24u, G[2]); } G[16] = s0; }
-
 #undef G
 #undef load8
 #undef load16
@@ -415,7 +411,6 @@ HOT176(0x08C01E78u, func_08C01E78, Word);
 HOT176(0x08C01F54u, func_08C01F54, Word);
 // HOT176(0x08C12194u, func_08C12194, Word);  // no comparable synthetic case yet
 HOT176(0x08C1A13Cu, func_08C1A13C, Float);
-HOT176(0x0891768Cu, func_0891768C, Float);
 HOT176(0x08C1A18Cu, func_08C1A18C, Word);
 HOT176(0x08C1FBD4u, func_08C1FBD4, Word);
 HOT176(0x08C31490u, func_08C31490, Word);
@@ -433,4 +428,3 @@ HOT176(0x08C49904u, func_08C49904, Word);
 HOT176(0x08C499C0u, func_08C499C0, Word);
 HOT176(0x08C499FCu, func_08C499FC, Word);
 HOT176(0x08C4B014u, func_08C4B014, Word);
-HOT176(0x08C6F530u, func_08C6F530, Word);

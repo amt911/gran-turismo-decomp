@@ -1280,13 +1280,6 @@ void func_08C39CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = value;
     ctx.gpr[2] = value;
 }
-// 0x08C2B09C: a lookup in the tree hanging at a0 + 8, comparing the unsigned key at a1's address with each node's
-// +0x10 key: below it the walk goes left (remembering the node's own +4 slot), otherwise right; answers that slot.
-// 0x08C39AF8: has a0's vtable entry +0x108 fill the stack slot at a1 (a2 = 1); answers that byte, sign-extended, when
-// the entry answered 1, and 0 otherwise.
-// 0x08C39CD8: the same call as 0x08C39AF8, but the byte it fills is read unsigned.
-void func_08C3C4E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[7] = G[6]; G[6] = 8u; G[16] = G[4]; call_here(rt, ctx, 0x08B24954u); G[2] = 0x08CD6350u; put(rt, G[16], G[2]); } G[16] = s0; }
-void func_08C3CC64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[7] = G[6]; G[6] = 0x1000u; G[16] = G[4]; call_here(rt, ctx, 0x08B24954u); G[2] = 0x08CD6708u; put(rt, G[16], G[2]); } G[16] = s0; }
 // 0x08C3EB40: copies the 8-byte elements of [a0, a1) to a2 (null skips the stores); answers the destination's end.
 void func_08C3EB40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     copy_word_elements(rt, ctx);
@@ -1467,8 +1460,6 @@ HOT179(0x08C2B064u, func_08C2B064, Word);
 HOT179(0x08C2B09Cu, func_08C2B09C, Word);
 HOT179(0x08C39AF8u, func_08C39AF8, Word);
 HOT179(0x08C39CD8u, func_08C39CD8, Word);
-HOT179(0x08C3C4E0u, func_08C3C4E0, Word);
-HOT179(0x08C3CC64u, func_08C3CC64, Word);
 HOT179(0x08C3EB40u, func_08C3EB40, Word);
 HOT179(0x08C46744u, func_08C46744, Word);
 HOT179(0x08C4B040u, func_08C4B040, Word);

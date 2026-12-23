@@ -357,47 +357,6 @@ void func_08BA637C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     jump(ctx, 0x08B56940u);
 }
 void func_08BED6FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { G[9] = word(rt, G[4]); G[2] = 0xAAAAAAABu; G[3] = G[5] - G[9]; G[3] = sra(G[3], 4); { GuestFrame frame(ctx, 0x10u); { const std::int64_t p = static_cast<std::int64_t>(static_cast<std::int32_t>(G[3])) * static_cast<std::int32_t>(G[2]); ctx.lo = static_cast<std::uint32_t>(p); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(p) >> 32); } put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); G[17] = ctx.lo; put(rt, frame.at(8u), G[31]); G[8] = word(rt, G[4] + 4u); G[7] = word(rt, G[4] + 8u); G[16] = G[4]; if (G[8] != G[7] && G[5] == G[8]) { G[2] = G[8] + 0x30u; if (G[8] != 0u) { G[2] = word(rt, G[6] + 4u); ctx.fpr[0] = float_at(rt, G[6] + 0xCu); ctx.fpr[1] = float_at(rt, G[6] + 0x10u); G[3] = word(rt, G[6] + 8u); ctx.fpr[2] = float_at(rt, G[6] + 0x14u); ctx.fpr[3] = float_at(rt, G[6] + 0x18u); ctx.fpr[4] = float_at(rt, G[6] + 0x1Cu); put(rt, G[8] + 4u, G[2]); G[2] = 0x08CCDE00u; put(rt, G[8] + 8u, G[3]); put_float(rt, G[8] + 0xCu, ctx.fpr[0]); put_float(rt, G[8] + 0x10u, ctx.fpr[1]); put_float(rt, G[8] + 0x14u, ctx.fpr[2]); put_float(rt, G[8] + 0x18u, ctx.fpr[3]); put_float(rt, G[8] + 0x1Cu, ctx.fpr[4]); put(rt, G[8], G[2]); ctx.fpr[0] = float_at(rt, G[6] + 0x20u); put_float(rt, G[8] + 0x20u, ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[6] + 0x24u); put_float(rt, G[8] + 0x24u, ctx.fpr[1]); ctx.fpr[0] = float_at(rt, G[6] + 0x28u); put_float(rt, G[8] + 0x28u, ctx.fpr[0]); ctx.fpr[1] = float_at(rt, G[6] + 0x2Cu); put_float(rt, G[8] + 0x2Cu, ctx.fpr[1]); G[8] = word(rt, G[4] + 4u); G[9] = word(rt, G[4]); G[2] = G[8] + 0x30u; } put(rt, G[16] + 4u, G[2]); } else { call_here(rt, ctx, 0x08BED390u); G[9] = word(rt, G[16]); } G[2] = G[17] << 6; G[3] = G[17] << 4; G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); G[2] -= G[3]; G[2] = G[9] + G[2]; } } }
-// 0x08C57470 (a0 = the stream object; v0 = the byte read, or -1): clears the object's word +4 and lets 0x08C55FDC(sp, object, 1) read a
-// byte: when it is nonzero (the byte at sp) the stream at object + word(-0xC) + 0x78 gives the next byte — from its buffer at +8 when that is
-// below +0xC, else through its virtual +0x28 — which goes to s1; a byte of -1 leaves the flags at 2, any other byte sets the object's word
-// +4 and answers it. When the word +4 is clear the flags take 4 and 0x08C54CFC(object + offset, word(object + offset + 0x14) | flags)
-// reports them. v0 is s1 either way.
-void func_08C57470(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    ctx.gpr[16] = self;
-    ctx.gpr[6] = 1u;
-    ctx.gpr[17] = 0xFFFFFFFFu;
-    put(rt, self + 0x4u, 0u);
-    call_set(rt, ctx, 0x08C55FDCu, {frame.at(0u), self, 1u});
-    u32 flags = 0u;
-    if (load8(frame.at(0u)) != 0u) {
-        const u32 offset = word(rt, word(rt, self) - 0xCu);
-        const u32 stream = word(rt, self + offset + 0x78u);
-        const u32 position = word(rt, stream + 0x8u);
-        if (position < word(rt, stream + 0xCu)) {
-            ctx.gpr[17] = load8(position);
-            put(rt, stream + 0x8u, position + 1u);
-        } else {
-            ctx.gpr[17] = call_indirect(rt, ctx, word(rt, word(rt, stream) + 0x28u), {stream});
-        }
-        if (ctx.gpr[17] == 0xFFFFFFFFu) {
-            flags = 2u;
-        } else {
-            put(rt, self + 0x4u, 1u);
-            flags = 0u;
-        }
-    }
-    if (word(rt, self + 0x4u) == 0u) flags |= 4u;
-    ctx.gpr[2] = ctx.gpr[17];
-    if (flags != 0u) {
-        const u32 offset = word(rt, word(rt, self) - 0xCu);
-        call_set(rt, ctx, 0x08C54CFCu, {self + offset, word(rt, self + offset + 0x14u) | flags});
-        ctx.gpr[2] = ctx.gpr[17];
-    }
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -420,4 +379,3 @@ HOT243(0x08BCBDF4u, func_08BCBDF4, Word);
 // HOT243(0x08BE81A0u, func_08BE81A0, Word);  // no comparable synthetic case yet
 HOT243(0x08BA637Cu, func_08BA637C, Word);
 // HOT243(0x08BED6FCu, func_08BED6FC, Word);  // no comparable synthetic case yet
-HOT243(0x08C57470u, func_08C57470, Word);

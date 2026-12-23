@@ -1583,35 +1583,6 @@ void func_08C471AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08C4AD04: copies the 0x70-byte blocks from a0 up to a1 (a1 exclusive) to a2 and onward, in 16-byte chunks; a zero destination
 // skips the copy but still advances it by 0x70. Returns the destination after the last block.
 void func_08C4AD04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[10] = G[5]; G[9] = G[6]; if (G[4] != G[5]) { do { G[8] = G[4] + 0x70u; if (G[9] != 0u) { G[6] = G[4]; G[7] = G[9]; do { G[2] = word(rt, G[6]); G[3] = word(rt, G[6] + 4u); G[4] = word(rt, G[6] + 8u); G[5] = word(rt, G[6] + 0xCu); put(rt, G[7], G[2]); G[6] += 0x10u; G[7] += 0x10u; put(rt, G[7] - 0xCu, G[3]); put(rt, G[7] - 8u, G[4]); put(rt, G[7] - 4u, G[5]); } while (G[6] != G[8]); } G[9] += 0x70u; G[4] = G[8]; } while (G[10] != G[8]); } G[2] = G[9]; }
-// 0x08C4AEAC: copies the 0x18-byte record at a2 to a0, then to each following 0x18-byte slot, a1 times (a zero slot pointer skips
-// its copy). Each copy reads the six words before it writes them; afterwards v0-a3 hold the words of the last copy.
-void func_08C4AEAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 count = G[5];
-    const u32 source = G[6];
-    G[11] = count;
-    G[9] = source;
-    if (count != 0u) {
-        u32 slot = G[4];
-        u32 done = 0u;
-        do {
-            done += 1u;
-            if (slot != 0u) {
-                u32 words[6];
-                for (unsigned k = 0; k < 6u; ++k) words[k] = word(rt, source + 4u * k);
-                for (unsigned k = 0; k < 6u; ++k) put(rt, slot + 4u * k, words[k]);
-                G[2] = words[0];
-                G[3] = words[1];
-                G[4] = words[2];
-                G[5] = words[3];
-                G[6] = words[4];
-                G[7] = words[5];
-            }
-            slot += 0x18u;
-        } while (done != count);
-        G[8] = slot;
-        G[10] = done;
-    }
-}
 // 0x08C5068C: sets the vtable 0x08CDA8F8 on the object at a0; when its pointer at +4 is set, that owner's count (+4) drops by one
 // and at zero the owner's vtable slot +4 runs on it. Tail-calls 0x08B64654(a0).
 void func_08C5068C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1800,41 +1771,6 @@ void func_08C6F78C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = result;
     put(rt, object + 0x24u, 0xFFFFFFFFu);
 }
-// 0x08C73830: the byte buffer is the word a0 points at, its length the word at -0xC. Starting at index a2, it advances while the
-// byte equals the sign-extended a1 and returns the first index whose byte differs, or -1 once the range runs out (v1 = that index,
-// or the length when it ran out). An a2 outside the buffer returns -1 at once.
-void func_08C73830(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 buffer = word(rt, ctx.gpr[4]);
-    const u32 length = word(rt, buffer - 0xCu);
-    const u32 character = sext(ctx.gpr[5] & 0xFFu, 8u);
-    const u32 start = ctx.gpr[6];
-    ctx.gpr[3] = length;
-    if (start >= length) {
-        ctx.gpr[6] = 0xFFFFFFFFu;
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    u32 address = buffer + start;
-    if (sext(load8(address), 8u) != character) {
-        ctx.gpr[3] = start;
-        ctx.gpr[2] = start;
-        return;
-    }
-    u32 index = start;
-    for (;;) {
-        index += 1u;
-        ctx.gpr[3] = index;
-        if (index == length) {
-            ctx.gpr[6] = 0xFFFFFFFFu;
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        address += 1u;
-        if (sext(load8(address), 8u) != character) break;
-    }
-    ctx.gpr[6] = index;
-    ctx.gpr[2] = index;
-}
 // 0x08C75524: with the word at a0 pointing at the 0x08D77498 descriptor (its -0xC header) nothing is done and v0 keeps the
 // descriptor. Otherwise a positive count at the word's -4 starts 0x08C74B68(a0, 0, 0, 0), the word is reloaded and the count reset
 // to -1; v0 ends -1 either way.
@@ -1965,7 +1901,6 @@ HOT188(0x08C12584u, func_08C12584, Word);
 // HOT188(0x08C15DB8u, func_08C15DB8, Word);  // no comparable synthetic case yet
 HOT188(0x08C471ACu, func_08C471AC, Word);
 // HOT188(0x08C4AD04u, func_08C4AD04, Word);  // no comparable synthetic case yet
-HOT188(0x08C4AEACu, func_08C4AEAC, Word);
 HOT188(0x08C5068Cu, func_08C5068C, Word);
 HOT188(0x08C506E8u, func_08C506E8, Word);
 HOT188(0x08C50C70u, func_08C50C70, Word);
@@ -1979,5 +1914,4 @@ HOT188(0x08C5921Cu, func_08C5921C, Word);
 HOT188(0x08C67B7Cu, func_08C67B7C, DoubleWord);
 // HOT188(0x08C67EE0u, func_08C67EE0, DoubleWord);  // no comparable synthetic case yet
 HOT188(0x08C6F78Cu, func_08C6F78C, Word);
-HOT188(0x08C73830u, func_08C73830, Word);
 HOT188(0x08C75524u, func_08C75524, Word);

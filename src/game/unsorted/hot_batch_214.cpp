@@ -686,109 +686,6 @@ void func_08BE8588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // to the output a2. A null output only skips its record. Otherwise the output gets a count, a new buffer from 0x08B6461C that takes
 // the source bytes, and the flags and word. Returns the output after the last record.
 void func_08C4F268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[17] = G[4]; G[16] = G[6]; if (G[4] != G[5]) { do { if (G[16] == 0u) G[17] += 0x10u; else { put(rt, G[16] + 4u, 0u); G[4] = word(rt, G[17] + 4u); put(rt, G[16], 0u); put(rt, G[16] + 4u, G[4]); if (static_cast<std::int32_t>(G[4]) > 0) { call_here(rt, ctx, 0x08B6461Cu); G[3] = word(rt, G[16] + 4u); put(rt, G[16], G[2]); if (static_cast<std::int32_t>(G[3]) > 0) { G[5] = 0u; G[2] = word(rt, G[17]); do { G[3] = word(rt, G[16]); G[2] += G[5]; G[4] = load8(G[2]); G[3] += G[5]; G[5] += 1u; store8(G[3], G[4]); G[2] = word(rt, G[16] + 4u); G[2] = static_cast<std::int32_t>(G[5]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) break; G[2] = word(rt, G[17]); } while (true); } } G[2] = load8(G[17] + 8u); G[3] = load8(G[17] + 9u); G[4] = word(rt, G[17] + 0xCu); store8(G[16] + 8u, G[2]); store8(G[16] + 9u, G[3]); put(rt, G[16] + 0xCu, G[4]); G[17] += 0x10u; } G[16] += 0x10u; } while (G[18] != G[17]); } G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-void func_08C566EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self + 4u, 0u);
-    ctx.gpr[5] = self;
-    ctx.gpr[6] = 1u;
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08C55FDCu);
-    if (load8(frame.at(0u)) != 0u) {
-        const u32 offset = word(rt, word(rt, self) - 0xCu);
-        const u32 stream = word(rt, self + offset + 0x78u);
-        bool fail = false;
-        u32 tail_offset = 0u;
-        if (stream == 0u) {
-            fail = true;
-            tail_offset = offset;
-        } else {
-            const u32 current = word(rt, stream + 4u);
-            const u32 end = word(rt, stream + 8u);
-            u32 value = 0u;
-            if (current < end) {
-                put(rt, stream + 8u, end - 1u);
-                value = load8(end - 1u);
-            } else {
-                const u32 table = word(rt, stream);
-                ctx.gpr[3] = table;
-                ctx.gpr[4] = stream;
-                value = call_set(rt, ctx, word(rt, table + 0x2Cu), {stream, 0xFFFFFFFFu});
-            }
-            ctx.gpr[3] = value;
-            if (value == 0xFFFFFFFFu) {
-                fail = true;
-                tail_offset = word(rt, word(rt, self) - 0xCu);
-            }
-        }
-        if (fail) {
-            ctx.gpr[4] = self + tail_offset;
-            ctx.gpr[5] = word(rt, self + tail_offset + 0x14u) | 1u;
-            call_here(rt, ctx, 0x08C54CFCu);
-        }
-    }
-    ctx.gpr[2] = self;
-}
-void func_08C56B9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self + 4u, 0u);
-    ctx.gpr[5] = self;
-    ctx.gpr[6] = 1u;
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08C55FDCu);
-    u32 result = 0xFFFFFFFFu;
-    if (load8(frame.at(0u)) != 0u) {
-        const u32 offset = word(rt, word(rt, self) - 0xCu);
-        const u32 stream = word(rt, self + offset + 0x78u);
-        const u32 current = word(rt, stream + 8u);
-        const u32 end = word(rt, stream + 0xCu);
-        ctx.gpr[3] = current;
-        if (current < end) {
-            result = load8(current);
-        } else {
-            const u32 table = word(rt, stream);
-            ctx.gpr[3] = table;
-            ctx.gpr[4] = stream;
-            call_here(rt, ctx, word(rt, table + 0x24u));
-            result = ctx.gpr[2];
-        }
-        if (result == 0xFFFFFFFFu) {
-            const u32 tail_offset = word(rt, word(rt, self) - 0xCu);
-            ctx.gpr[4] = self + tail_offset;
-            ctx.gpr[5] = word(rt, self + tail_offset + 0x14u) | 2u;
-            call_here(rt, ctx, 0x08C54CFCu);
-        }
-    }
-    ctx.gpr[2] = result;
-}
-// func_08C6F564(record = a0, object = a1, input = a2): copies the 8-word `input` block to the frame and calls the object's
-// virtual slot +0x10 with a0 = a 0x20-byte buffer at sp+0x20 (an output block) and a2 / a3 = input[0] / input[1]; the 8
-// words the callee wrote there are then copied into `record`. a3 has no other use (it reaches the call in t1). v0 = `record`.
-void func_08C6F564(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 input = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    u32 block[8];
-    for (unsigned i = 0; i < 8u; ++i) block[i] = word(rt, input + 4u * i);
-    for (unsigned i = 0; i < 8u; ++i) put(rt, frame.at(4u * i), block[i]);
-    const u32 output = frame.at(0x20u);
-    const u32 handler = word(rt, word(rt, object) + 0x10u);
-    // the temporaries the original leaves for the callee: v0 = input[2], t1 = a3, t2..t4 / t6 = input[4..7]
-    ctx.gpr[2] = block[2];
-    ctx.gpr[9] = argument;
-    ctx.gpr[10] = block[4];
-    ctx.gpr[11] = block[5];
-    ctx.gpr[12] = block[6];
-    ctx.gpr[13] = handler;
-    ctx.gpr[14] = block[7];
-    (void)call_set(rt, ctx, handler, {output, object, block[0], block[1], 0u});
-    for (unsigned i = 0; i < 8u; ++i) block[i] = word(rt, output + 4u * i);
-    for (unsigned i = 0; i < 8u; ++i) put(rt, record + 4u * i, block[i]);
-    ctx.gpr[2] = record;
-}
 // func_08C746F0(count = a0, character = a1 & 0xFF): a counted string of `count` copies of the byte `character`, at the end
 // of a block from func_08C74398(count, 0): block[0] = count, block[8] = 0, a single character is stored inline (the jal's
 // delay slot) instead of letting func_08B36018(chars, character, count) fill it, and the byte at 0x08CDBE28 terminates it.
@@ -889,7 +786,4 @@ HOT214(0x08AC3490u, func_08AC3490, Word);
 HOT214(0x08B7564Cu, func_08B7564C, Word);
 HOT214(0x08BE8588u, func_08BE8588, Word);
 // HOT214(0x08C4F268u, func_08C4F268, Word);  // no comparable synthetic case yet
-HOT214(0x08C566ECu, func_08C566EC, Word);
-HOT214(0x08C56B9Cu, func_08C56B9C, Word);
-HOT214(0x08C6F564u, func_08C6F564, Word);
 HOT214(0x08C746F0u, func_08C746F0, Word);

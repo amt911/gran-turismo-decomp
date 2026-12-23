@@ -97,24 +97,6 @@ void first_word_then_tail(Runtime &rt, AllegrexContext &ctx, u32 first_call, u32
     const u32 child = word(rt, self);
     tail_call(ctx, tail, {word(rt, child + 0x5ACu), child + offset});
 }
-// 0x089167B4 (a0 = object): func_089164E8(object, object + 0x60, object[0x18]) runs, then object[0x18] is read
-// again into f0 and stored at object + 0xA0. The result is the float in f0.
-void func_089167B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 entry_ra = ctx.gpr[31];
-    const u32 entry_s0 = ctx.gpr[16];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    // The prologue stores s0 at 0($sp) and ra at 4($sp); they stay in the frame after the return.
-    put(rt, frame.at(0u), entry_s0);
-    put(rt, frame.at(4u), entry_ra);
-    ctx.gpr[16] = self;
-    (void)call_pair(rt, ctx, 0x089164E8u, {self, self + 0x60u}, {float_at(rt, self + 0x18u)});
-    ctx.gpr[31] = entry_ra;  // the epilogue reloads ra from 4($sp)
-    ctx.fpr[0] = float_at(rt, self + 0x18u);
-    put_float(rt, self + 0xA0u, ctx.fpr[0]);  // swc1 stores f0, through the float register as the original does
-}
-
 // --- list walks and small builders ----------------------------------------------------------------------------
 
 // 0x08961374 (a0 = list header, a1 = wanted): walks the circular list from the header's first word (a node equal to
@@ -171,4 +153,3 @@ void call_through_second(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p16::name, gt::ReturnKind::kind)
-NEW520(0x089167B4u, func_089167B4, Float);

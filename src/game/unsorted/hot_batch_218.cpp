@@ -608,40 +608,6 @@ void func_08BA8B74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08C206DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[21] = G[5]; G[19] = G[4]; G[5] = word(rt, G[4] + 8u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A98C1Cu); G[5] = word(rt, G[19] + 8u); G[4] = G[21]; call_here(rt, ctx, 0x08A6159Cu); G[6] = G[2]; G[2] = word(rt, G[19] + 8u); G[4] = G[21]; if (static_cast<std::int32_t>(G[2]) > 0) { G[17] = G[6]; G[18] = 0u; G[20] = 0x08CB0000u; do { G[16] = word(rt, frame.at(0u)); G[4] = 0x08CB0294u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, G[16]); G[5] = G[18]; G[6] = G[17]; G[3] = word(rt, G[2] + 0x88u); G[4] = G[16]; G[18] += 1u; call_here(rt, ctx, G[3]); G[2] = word(rt, G[19] + 8u); G[2] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[17] += 4u; } while (G[2] != 0u); G[4] = G[21]; } G[5] = frame.at(0u); call_here(rt, ctx, 0x08A61584u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[21] = word(rt, frame.at(0x24u)); G[19] = word(rt, frame.at(0x1Cu)); G[20] = word(rt, frame.at(0x20u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } }
 void func_08C40088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x30u), G[30]); put(rt, frame.at(0x2Cu), G[23]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x34u), G[31]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x10u), G[16]); G[2] = load8(G[7] + 8u); G[23] = G[4]; G[22] = G[6]; G[17] = G[5]; put(rt, frame.at(0u), G[2]); G[18] = word(rt, G[7]); G[30] = word(rt, G[7] + 4u); if (G[5] != G[6]) { G[20] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[30]) >> 1); G[21] = G[30] & 1u; G[19] = G[2] & 0xFFu; G[16] = G[5] + G[20]; G[4] = G[17] + G[20]; do { G[5] = G[19]; G[17] += 0x20u; G[2] = G[18]; if (G[21] != 0u) { G[2] = word(rt, G[16]); G[4] = G[16]; G[2] += G[18]; G[2] = word(rt, G[2]); } G[16] += 0x20u; call_here(rt, ctx, G[2]); G[4] = G[17] + G[20]; } while (G[22] != G[17]); } put(rt, G[23], G[18]); G[2] = G[23]; put(rt, G[23] + 4u, G[30]); G[3] = word(rt, frame.at(0u)); store8(G[23] + 8u, G[3]); G[30] = word(rt, frame.at(0x30u)); G[23] = word(rt, frame.at(0x2Cu)); G[22] = word(rt, frame.at(0x28u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[16] = word(rt, frame.at(0x10u)); } }
-// Constructs a stream object: initialises the +0xC part with 0x08B65660, clears its +0x74 byte, installs the two
-// base-class sub-objects the type table at 0x08CDB0E0 describes (the words at its +8 / +0x10 stored at the offsets
-// their -0xC entries give), stamps the three type words 0x08CDB10C / 0x08CDB120 / 0x08CDB134 at +0, +8 and +0xC,
-// clears the tail fields at +0x70 .. +0x84 and finishes the part with 0x08C54A7C (part, argument).
-void func_08C55284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {20u, 0x10u}, {18u, 0x8u}, {19u, 0xCu}, {16u, 0x0u}, {31u, 0x14u}});
-    const u32 base = object + 0xCu;
-    ctx.gpr[17] = base;
-    ctx.gpr[18] = object;
-    ctx.gpr[16] = argument;
-    ctx.gpr[19] = object + 0x8u;
-    call_set(rt, ctx, 0x08B65660u, {base, argument});
-    const u32 table = 0x08CDB0E0u;
-    const u32 first = word(rt, table + 0x4u);
-    const u32 second = word(rt, table + 0xCu);
-    const u32 first_value = word(rt, table + 0x8u);
-    const u32 second_value = word(rt, table + 0x10u);
-    store8(base + 0x74u, 0u);
-    put(rt, object + 0x4u, 0u);
-    put(rt, object + word(rt, first - 0xCu), first_value);
-    put(rt, object + 0x8u + word(rt, second - 0xCu), second_value);
-    put(rt, object, 0x08CDB10Cu);
-    put(rt, object + 0x8u, 0x08CDB120u);
-    put(rt, object + 0xCu, 0x08CDB134u);
-    put(rt, base + 0x70u, 0u);
-    store8(base + 0x75u, 0u);
-    put(rt, base + 0x78u, 0u);
-    put(rt, base + 0x7Cu, 0u);
-    put(rt, base + 0x80u, 0u);
-    put(rt, base + 0x84u, 0u);
-    call_set(rt, ctx, 0x08C54A7Cu, {base, argument});
-}
 #undef G
 #undef load8
 #undef load16
@@ -697,4 +663,3 @@ HOT218(0x08AC71B4u, func_08AC71B4, Word);
 HOT218(0x08BA8B74u, func_08BA8B74, Word);
 // HOT218(0x08C206DCu, func_08C206DC, Word);  // no comparable synthetic case yet
 // HOT218(0x08C40088u, func_08C40088, Word);  // no comparable synthetic case yet
-HOT218(0x08C55284u, func_08C55284, Word);

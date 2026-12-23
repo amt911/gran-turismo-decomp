@@ -59,20 +59,6 @@ void func_08BF7AB0(Runtime &rt, AllegrexContext &ctx) { init_with_zero_then_self
 
 // --- a value taken from a pointer, then a tail call ----------------------------------------------------------
 
-// 0x08909B30 (a0 = object, a1 = pointer): func_08AF26F0(a1[0], a1) answers a value (a0 is a1's first word, in
-// the call's delay slot); func_08909AF0(object, value) is a tail call.
-void func_08909B30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    u32 answer;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        answer = call(rt, ctx, 0x08AF26F0u, {word(rt, source), source});
-    }
-    tail_call(ctx, 0x08909AF0u, {self, answer});
-}
 // 0x0891A660 (a0 = object): slot 0x44 of the vtable (the object's first word, left in v0) is called with the
 // object, then the word at +0x1F8 is tail-called in func_089262EC; v0 is the virtual call's result.
 // 0x08AA643C (a0 = object): func_08AA61D8(a0, &two_bytes, 2) fills a two-byte frame buffer; v0 = the 16-bit value
@@ -257,7 +243,6 @@ void func_08C55560(Runtime &rt, AllegrexContext &ctx) { call_through_second(rt, 
 
 #define NEW520(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_520_p5::name, gt::ReturnKind::kind)
 NEW520(0x08BF7AB0u, func_08BF7AB0, Word);
-NEW520(0x08909B30u, func_08909B30, Word);
 NEW520(0x08ABCE64u, func_08ABCE64, Word);
 NEW520(0x08C31B2Cu, func_08C31B2C, Word);
 NEW520(0x08C31D3Cu, func_08C31D3C, Word);

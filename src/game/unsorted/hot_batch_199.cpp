@@ -649,29 +649,6 @@ void func_08BBEC68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Copies a run of 16-byte records from [a0, a1) to the buffer at a2. For each record, 0x08B9432C(dest, source) runs when dest is
 // not null, then the record's words at +0xC, +4 and +8 are stored at dest. Returns (v0) the destination after the last record.
 void func_08BBF048(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[5]; G[17] = G[4]; G[16] = G[6]; if (G[4] != G[5]) { G[18] = G[4]; do { G[4] = G[16]; G[5] = G[17]; G[18] += 0x10u; if (G[16] != 0u) { call_here(rt, ctx, 0x08B9432Cu); G[2] = word(rt, G[17] + 0xCu); G[3] = word(rt, G[17] + 4u); G[4] = word(rt, G[17] + 8u); put(rt, G[16] + 0xCu, G[2]); put(rt, G[16] + 4u, G[3]); put(rt, G[16] + 8u, G[4]); } G[17] = G[18]; G[16] += 0x10u; } while (G[19] != G[18]); } G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Sets the vtable at a0 to 0x08CD5E58. When the node at (a0 + 0x14) - 0xC is not the sentinel 0x08D74FD0, 0x08B60804(node - 4, -1)
-// runs and, if it returns <= 0, 0x08B8542C(node, frame slot). Then the vtable becomes 0x08CD5E30 and 0x08A5B9EC(self + 0xC) and
-// 0x08A5BB5C(self) run.
-void func_08C3BFB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CD5E58u);
-    const u32 end = word(rt, self + 0x14u);
-    const u32 node = end - 0xCu;
-    if (node != 0x08D74FD0u) {
-        ctx.gpr[4] = end - 4u;
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08B60804u);
-        ctx.gpr[4] = node;
-        ctx.gpr[5] = frame.at(0u);
-        if (static_cast<std::int32_t>(ctx.gpr[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu);
-    }
-    put(rt, self, 0x08CD5E30u);
-    ctx.gpr[4] = self + 0xCu;
-    call_here(rt, ctx, 0x08A5B9ECu);
-    ctx.gpr[4] = self;
-    call_here(rt, ctx, 0x08A5BB5Cu);
-}
 // Partition step of a sort over 8-byte records (float key at +4), from a0 up to a1, with the pivot key read from a2 + 4. Keys below
 // the pivot are scanned up from the front and keys above it down from the back; each crossing pair is swapped. Returns (v0) the
 // first record of the upper part.
@@ -711,36 +688,6 @@ void func_08C3EA44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put_float(rt, scan + 4u, low_key);
     }
     ctx.gpr[2] = low;
-}
-// Teardown: sets the vtable at a0 to 0x08CDB7F0, then 0x08B5C274 runs and is compared with the pointer that was at +0x10 before it;
-// when they differ and that pointer is set, 0x08B61FC0 releases it. The object at +8, when set, gets the function at its vtable's
-// +4 called with a0 = object. 0x08B61BC8(self + 0xC) and 0x08B5C280(self) run, and the function tail calls 0x08B64654(self).
-void func_08C5A1C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CDB7F0u);
-        const u32 old_pointer = word(rt, self + 0x10u);
-        call_here(rt, ctx, 0x08B5C274u);
-        if (old_pointer != ctx.gpr[2]) {
-            ctx.gpr[4] = word(rt, self + 0x10u);
-            if (ctx.gpr[4] != 0u) call_here(rt, ctx, 0x08B61FC0u);
-        }
-        const u32 member = word(rt, self + 8u);
-        ctx.gpr[4] = member;
-        if (member != 0u) {
-            const u32 vtable = word(rt, member);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = word(rt, vtable + 4u);
-            call_here(rt, ctx, ctx.gpr[2]);
-        }
-        ctx.gpr[4] = self + 0xCu;
-        call_here(rt, ctx, 0x08B61BC8u);
-        ctx.gpr[4] = self;
-        call_here(rt, ctx, 0x08B5C280u);
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08B64654u);
 }
 // Flag-record helper: the word at a2 + 0xC gets its bits masked with 0xFFFFBFA5 and or'ed with 0x208 while 0x08C67404 runs on a
 // frame copy of the word and byte from a1 (a3 is the sign-extended byte). The record's word is then restored, and v0 is the
@@ -863,8 +810,6 @@ HOT199(0x08B18FA8u, func_08B18FA8, Word);
 // HOT199(0x08B63A70u, func_08B63A70, Word);  // no comparable synthetic case yet
 // HOT199(0x08BBEC68u, func_08BBEC68, Word);  // no comparable synthetic case yet
 // HOT199(0x08BBF048u, func_08BBF048, Word);  // no comparable synthetic case yet
-HOT199(0x08C3BFB8u, func_08C3BFB8, Word);
 HOT199(0x08C3EA44u, func_08C3EA44, Word);
-HOT199(0x08C5A1C4u, func_08C5A1C4, Word);
 // HOT199(0x08C676F0u, func_08C676F0, DoubleWord);  // no comparable synthetic case yet
 // HOT199(0x08BC3C40u, func_08BC3C40, Word);  // no comparable synthetic case yet

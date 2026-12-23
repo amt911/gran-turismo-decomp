@@ -110,94 +110,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
 // vtable of the former. With no such pair the function returns with the unlock's v0.
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x08C5F3E4 (a0 = object, a1 = fill byte, a2 = destination, a3 = source, t0 = fill end, t1 = copy length, t2 = selector):
-// a range transcoder. The object's word +0xC, masked with 0xB0, picks the shape: 0x20 copies `t1` bytes first and fills the
-// other (t0 - t1) after them; 0x10 with a non-zero t2 goes through the decoder state 0x08B64C80(object + 0x6C) answers (its byte
-// +0x1C says whether the table is already up: 0 builds it, virtual slot 0x1C over a 256-byte identity table, sets the flag to 1
-// (2 when the table differs from the identity one) and virtual slot 0x18 answers the mapped value of a selector; the bytes at
-// +0x4A / +0x48 / +0x4D / +0x95 / +0x75 are the mapped values once the table is up). The source's first byte is tried against
-// them in that order and, with at least two source bytes, the second one too; a matched leading byte (or two) is written to the
-// destination. Everything after that is the plain shape: fill (t0 - t1) bytes with a1, then copy t1 (minus the bytes already
-// taken) from the source.
-void func_08C5F3E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 filler = static_cast<std::int8_t>(ctx.gpr[5]);  // seb: the memset value
-    const u32 dest_in = ctx.gpr[6];                           // s2
-    const u32 source = ctx.gpr[7];                            // s3
-    const u32 fill_end = ctx.gpr[8];                          // t0
-    const u32 copy_bytes = ctx.gpr[9];                        // t1 / s4
-    const u32 selector = ctx.gpr[10] & 0xFFu;                 // t2
-    const u32 length = fill_end - copy_bytes;                 // s5
-    u32 matched = ctx.gpr[23];  // s7: read before any of its writes on the "table already up" path
-    SavedRegs saved(ctx);
-    GuestFrame frame(ctx, 0x130u);
-    const u32 shape = word(rt, self + 0xCu) & 0xB0u;
-    if (shape == 0x20u) {
-        (void)call(rt, ctx, 0x08B79A88u, {dest_in, source, copy_bytes});
-        (void)call(rt, ctx, 0x08B36018u, {dest_in + copy_bytes, static_cast<u32>(filler), length});
-        return;
-    }
-    u32 dest = dest_in;
-    u32 skipped = 0u;  // s1: source bytes the copy does not repeat
-    u32 copied = 0u;   // s0: source offset the copy starts at
-    if (shape == 0x10u && selector != 0u) {
-        const u32 state = call(rt, ctx, 0x08B64C80u, {self + 0x6Cu});
-        // The state's table, built once: identity table, virtual slot 0x1C over it, the flag, then virtual slot 0x18 with
-        // `code`; the answer is the mapped value sign-extended (seb).
-        const auto select_code = [&](u32 code) -> s32 {
-            for (u32 index = 0u; index != 0x100u; ++index) put8(rt, frame.at(index), index);
-            const u32 table = state + 0x1Du;
-            (void)call_indirect(rt, ctx, word(rt, word(rt, state) + 0x1Cu),
-                                {state, frame.at(0u), frame.at(0x100u), table});
-            put8(rt, state + 0x1Cu, 1u);
-            if (call(rt, ctx, 0x08B36170u, {frame.at(0u), table, 0x100u}) != 0u) put8(rt, state + 0x1Cu, 2u);
-            return sign8(call_indirect(rt, ctx, word(rt, word(rt, state) + 0x18u), {state, code}));
-        };
-        const s32 first = sign8(byte_u(rt, source));
-        const s32 mapped = byte_u(rt, state + 0x1Cu) != 0u ? signed_byte(rt, state + 0x4Au) : select_code(0x2Du);
-        if (mapped == first) {
-            matched = 1u;
-        } else if (byte_u(rt, state + 0x1Cu) != 0u) {
-            if (signed_byte(rt, state + 0x48u) == first) matched = 1u;
-        } else if (select_code(0x2Bu) == first) {
-            matched = 1u;
-        }
-        bool wide = false;  // the destination takes the source's first two bytes
-        const bool pair = byte_u(rt, state + 0x1Cu) == 0u ? select_code(0x30u) == first
-                                                          : signed_byte(rt, state + 0x4Du) == first;
-        if (pair && static_cast<s32>(copy_bytes) >= 2) {
-            const s32 second = signed_byte(rt, source + 1u);
-            if (byte_u(rt, state + 0x1Cu) != 0u) {
-                wide = signed_byte(rt, state + 0x95u) == second;
-            } else {
-                wide = select_code(0x78u) == second;
-            }
-            if (!wide) {
-                if (byte_u(rt, state + 0x1Cu) != 0u) {
-                    wide = signed_byte(rt, state + 0x75u) == second;
-                } else {
-                    wide = select_code(0x58u) == second;
-                }
-            }
-            if (wide) {
-                put8(rt, dest, byte_u(rt, source));
-                put8(rt, dest + 1u, byte_u(rt, source + 1u));
-                dest += 2u;
-                skipped = 2u;
-                copied = 2u;
-            }
-        }
-        if (!wide && matched != 0u) {
-            put8(rt, dest, byte_u(rt, source));
-            dest += 1u;
-            skipped = 1u;
-            copied = 1u;
-        }
-    }
-    (void)call(rt, ctx, 0x08B36018u, {dest, static_cast<u32>(filler), length});
-    (void)call(rt, ctx, 0x08B79A88u, {dest + length, source + copied, copy_bytes - skipped});
-}
-
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x0890F1C0 (a0 = out, a1 = owner, a2 = key) -> 0 or 1: 0x08B0EC60(frame +0x60, owner) fills a 0x3C-byte record that is copied
 // to frame +0x18; a non-zero first word returns 0. 0x089624EC(key) answers its argument, a pair {object +0, counted block +4} (an
@@ -226,7 +138,6 @@ void func_08C5F3E4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW253(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_253::name, gt::ReturnKind::kind)
-NEW253(0x08C5F3E4u, func_08C5F3E4, Word);
 
 // ---- from main-session batch 254 (draft b1de6376269b6fdb9404042db669f21a9df9cbda) ----
 // New batch main 254: four large functions (956-1204 bytes) the recompiler emits and no src/ file defines or

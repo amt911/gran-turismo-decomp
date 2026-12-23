@@ -415,27 +415,6 @@ void func_08B7E518(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B7E564u, {result, a0, a1, a2});
 }
 
-// func_08C46DDC(this, at): the 16-bit item at `at` is removed from the array whose end is this[4]: the items after it (this[4] - (at + 2) bytes) are moved down by func_08B79BAC(at, at + 2, bytes) unless
-// `at + 2` is the end; this[4] -= 2. v0 = at.
-// Branches the routes do not take: none that the compared cases skip (the `beq` took both ways).
-void func_08C46DDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], at = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t next = at + 2u;
-    std::uint32_t end = word(rt, self + 4u);
-    ctx.gpr[2] = next;
-    ctx.gpr[3] = end;
-    ctx.gpr[4] = at;
-    ctx.gpr[5] = next;
-    ctx.gpr[6] = end - next;
-    if (next != end) {
-        (void)call_keep(rt, ctx, 0x08B79BACu, {at, next, end - next});
-        end = word(rt, self + 4u);
-    }
-    put(rt, self + 4u, end - 2u);
-    ctx.gpr[2] = at;
-}
-
 // func_08C40C90(tree, index, key) and func_08C40B9C(tree, index, key): the key is kept on the stack; end = tree + index * 8; for a non-null tree, found = LOOKUP(tree, end, &key) (func_08C40C04 / func_08C40B10);
 // a result other than `end` whose first word passes func_08B35FD8(found[0], key) == 0 is the answer, else 0 (a null tree answers 0 too).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null tree (the `beqz` to 08C40CDC / 08C40BE8), a lookup that answers `end` (the `beq`) and func_08B35FD8 answering non-zero (the final `beqz`): every compared call finds the entry (answer = the entry).
@@ -809,7 +788,6 @@ HOT85(0x08884420u, func_08884420, Word);
 HOT85(0x08AD07B8u, func_08AD07B8, Word);
 HOT85(0x0886FC04u, func_0886FC04, Word);
 HOT85(0x08B7E518u, func_08B7E518, Word);
-HOT85(0x08C46DDCu, func_08C46DDC, Word);
 HOT85(0x08C40C90u, func_08C40C90, Word);
 HOT85(0x08C40B9Cu, func_08C40B9C, Word);
 HOT85(0x08C4C9DCu, func_08C4C9DC, Word);

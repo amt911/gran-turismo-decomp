@@ -1033,14 +1033,7 @@ void func_08C55560(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08C55594(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[2] = word(rt, G[4]); G[4] = word(rt, G[2] - 0xCu) + G[16]; call_here(rt, ctx, G[5]); G[2] = G[16]; } G[16] = s0; }
 void func_08C6FE74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[2] = word(rt, G[4]); G[4] = word(rt, G[2] - 0xCu) + G[16]; call_here(rt, ctx, G[5]); G[2] = G[16]; } G[16] = s0; }
 void func_08C6FEA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[2] = word(rt, G[4]); G[4] = word(rt, G[2] - 0xCu) + G[16]; call_here(rt, ctx, G[5]); G[2] = G[16]; } G[16] = s0; }
-void func_08C747B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = sext(G[6], 8u); G[6] = G[7]; call_here(rt, ctx, 0x08C746F0u); put(rt, G[16], G[2]); } G[16] = s0; }
-void func_08C747E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = sext(G[6], 8u); G[6] = G[7]; call_here(rt, ctx, 0x08C746F0u); put(rt, G[16], G[2]); } G[16] = s0; }
-void func_08C7481C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[6] = G[5]; G[16] = G[4]; G[5] = 0u; G[4] = 0u; call_here(rt, ctx, 0x08C746F0u); put(rt, G[16], G[2]); } G[16] = s0; }
-void func_08C74850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[6] = G[5]; G[16] = G[4]; G[5] = 0u; G[4] = 0u; call_here(rt, ctx, 0x08C746F0u); put(rt, G[16], G[2]); } G[16] = s0; }
-void func_08C74968(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = G[6]; G[6] = G[7]; call_here(rt, ctx, 0x08C7488Cu); put(rt, G[16], G[2]); } G[16] = s0; }
 void func_08C74ACC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = G[6]; G[6] = G[7]; call_here(rt, ctx, 0x08C7488Cu); put(rt, G[16], G[2]); } G[16] = s0; }
-void func_08C7499C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = G[6] + G[5]; G[6] = G[7]; call_here(rt, ctx, 0x08C7488Cu); put(rt, G[16], G[2]); } G[16] = s0; }
-void func_08C749D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = G[6] + G[5]; G[6] = G[7]; call_here(rt, ctx, 0x08C7488Cu); put(rt, G[16], G[2]); } G[16] = s0; }
 void func_08C766B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = G[6]; G[6] = G[7]; call_here(rt, ctx, 0x08C765E8u); put(rt, G[16], G[2]); } G[16] = s0; }
 void func_08C7671C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = G[6]; G[6] = G[7]; call_here(rt, ctx, 0x08C765E8u); put(rt, G[16], G[2]); } G[16] = s0; }
 void func_08C7682C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = G[5]; G[5] = G[6]; G[6] = G[7]; call_here(rt, ctx, 0x08C76750u); put(rt, G[16], G[2]); } G[16] = s0; }
@@ -1184,14 +1177,7 @@ HOT178(0x08C4AD60u, func_08C4AD60, Word);
 // HOT178(0x08C55594u, func_08C55594, Word);  // no comparable synthetic case yet
 // HOT178(0x08C6FE74u, func_08C6FE74, Word);  // no comparable synthetic case yet
 // HOT178(0x08C6FEA8u, func_08C6FEA8, Word);  // no comparable synthetic case yet
-HOT178(0x08C747B4u, func_08C747B4, Word);
-HOT178(0x08C747E8u, func_08C747E8, Word);
-HOT178(0x08C7481Cu, func_08C7481C, Word);
-HOT178(0x08C74850u, func_08C74850, Word);
-HOT178(0x08C74968u, func_08C74968, Word);
 HOT178(0x08C74ACCu, func_08C74ACC, Word);
-HOT178(0x08C7499Cu, func_08C7499C, Word);
-HOT178(0x08C749D0u, func_08C749D0, Word);
 // HOT178(0x08C766B4u, func_08C766B4, Word);  // no comparable synthetic case yet
 HOT178(0x08C7671Cu, func_08C7671C, Word);
 HOT178(0x08C7682Cu, func_08C7682C, Word);

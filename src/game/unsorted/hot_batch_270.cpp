@@ -86,36 +86,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x089011E4 (a0 = the object, f12 / f13 / f14 = three floats; v0 = -1, 0 or 1): three angles come from 0x089010A0(object, 0) — with f12 = f14,
-// then (f12 = f13, f13 = f12's first value), then (f12 = f14, f13 = the same) — giving r1, r2 and r3. When 0 < r1 and r2 < 0 and 0 <= r3 the answer
-// is 1; when r1 < 0 and 0 < r2 and r3 <= 0 it is -1; else 0.
-void func_089011E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const float first = ctx.fpr[12], second = ctx.fpr[13], third = ctx.fpr[14];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{54u, 0x18u}, {52u, 0x10u}, {31u, 0x4u}, {16u, 0x0u}, {55u, 0x1Cu}, {53u, 0x14u}});
-    ctx.gpr[16] = object;
-    ctx.fpr[22] = first;
-    ctx.fpr[20] = second;
-    ctx.fpr[21] = third;
-    ctx.fpr[12] = third;
-    call_set(rt, ctx, 0x089010A0u, {object, 0u});
-    const float r1 = ctx.fpr[0];
-    ctx.fpr[12] = second;
-    ctx.fpr[13] = first;
-    call_set(rt, ctx, 0x089010A0u, {object, 0u});
-    const float r2 = ctx.fpr[0];
-    ctx.fpr[12] = third;
-    ctx.fpr[13] = first;
-    call_set(rt, ctx, 0x089010A0u, {object, 0u});
-    const float r3 = ctx.fpr[0];
-    ctx.gpr[2] = 0u;
-    if (0.0f < r1 && r2 < 0.0f && 0.0f <= r3) {
-        ctx.gpr[2] = 0x1u;
-    } else if (r1 < 0.0f && 0.0f < r2 && r3 <= 0.0f) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-    }
-}
 // 0x08A17014 (a1 = object, f12-f15 = four floats): four probes func_08966FB0 / 08966FEC / 08967028 / 08967064 on the object; each
 // that returns non-zero calls func_0896A9C4 with the object and a pointer to its float (the 1st, 2nd, 3rd or 4th float).
 void func_08A17014(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -265,7 +235,6 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT270(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_270::name, gt::ReturnKind::kind)
-HOT270(0x089011E4u, func_089011E4, Word);
 HOT270(0x08A17014u, func_08A17014, Word);
 // HOT270(0x08AC35F0u, func_08AC35F0, Word);  // no comparable synthetic case yet
 HOT270(0x08AF8750u, func_08AF8750, Word);

@@ -82,29 +82,6 @@ private:
 // 0x088EC13C (a0 = this): the virtual at vtable +0xA4 runs; the member at +0x538 then answers its virtual at +0x44 and, when
 // that is nonzero, the word at +0x56C is cleared and v0 = 5, otherwise the virtual at vtable +0x10 runs and v0 = 0.
 
-// 0x089176EC (a0 = a three-float destination, a1 = a holder): the holder's object at +4 fills three floats on the stack
-// through its virtual at vtable +0x58 (with (object, sp, a2)); they are copied into the destination (which is zeroed when
-// there is no object). v0 = the destination.
-void func_089176EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 destination = ctx.gpr[4];
-    const u32 object = word(rt, ctx.gpr[5] + 4u);
-    ctx.gpr[16] = destination;
-    if (object != 0u) {
-        const u32 vtable = word(rt, object);
-        call_virtual(rt, ctx, word(rt, vtable + 0x58u), vtable, word(rt, vtable + 0x58u),
-                     {object, frame.at(0u), ctx.gpr[6]});
-        put_float(rt, destination + 4u, float_at(rt, frame.at(4u)));
-        put_float(rt, destination, float_at(rt, frame.at(0u)));
-        put_float(rt, destination + 8u, float_at(rt, frame.at(8u)));
-    } else {
-        put(rt, destination, 0u);
-        put(rt, destination + 4u, 0u);
-        put(rt, destination + 8u, 0u);
-    }
-    ctx.gpr[2] = destination;
-}
-
 // 0x0892EE54 (a0 = this): 0x08936DBC(this) and 0x089363FC() run and 0x089378D4(answer, word(0x08D69524), this) follows; then the
 // two-word arrays at 0x08CF297C and 0x08CF296C are cleared. v0 ends as 0x08CF2984 (the loop's upper bound).
 
@@ -206,6 +183,5 @@ void func_08AF4294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW930(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_930::name, gt::ReturnKind::kind)
-NEW930(0x089176ECu, func_089176EC, Word);
 NEW930(0x089C6AB4u, func_089C6AB4, Word);
 NEW930(0x08AF4294u, func_08AF4294, Word);

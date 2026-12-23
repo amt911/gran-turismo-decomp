@@ -1194,29 +1194,6 @@ void func_08C39D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// The object at a0 (its record at +8 is initialised by 0x08B65660(a0 + 8, a1), its vtable words are set, its fields cleared),
-// then 0x08C54A7C(a0 + 8, a1) runs and its result is returned.
-void func_08C55C74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 entry_a1 = ctx.gpr[5];
-    const u32 record = self + 8u;
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[4] = record;
-    call_here(rt, ctx, 0x08B65660u);
-    put(rt, self + 8u, 0x08CDB188u);
-    store8(record + 0x74u, 0u);
-    ctx.gpr[5] = entry_a1;
-    ctx.gpr[4] = record;
-    put(rt, self, 0x08CDB174u);
-    put(rt, self + 4u, 0u);
-    put(rt, record + 0x70u, 0u);
-    store8(record + 0x75u, 0u);
-    put(rt, record + 0x78u, 0u);
-    put(rt, record + 0x7Cu, 0u);
-    put(rt, record + 0x80u, 0u);
-    put(rt, record + 0x84u, 0u);
-    call_here(rt, ctx, 0x08C54A7Cu);
-}
 // The object at a0: its first word becomes 0x08CDC314 and its word at +0xAC 0x08CDC328; 0x08C786B4(a0 + 8) runs. Then the entry at
 // 0x08CDC2F8 supplies the word stored at a0 (its +4 word) and the value stored at a0 + the displacement read from that word's
 // type record (-0xC). Its +0xAC becomes 0x08CDB088 and 0x08B6543C(a0 + 0xAC, value) runs; tail-calls 0x08B64654(a0).
@@ -1341,5 +1318,4 @@ HOT198(0x08C37BB4u, func_08C37BB4, Word);
 HOT198(0x08C37D18u, func_08C37D18, Word);
 HOT198(0x08C39B30u, func_08C39B30, Word);
 HOT198(0x08C39D10u, func_08C39D10, Word);
-HOT198(0x08C55C74u, func_08C55C74, Word);
 // HOT198(0x08C798FCu, func_08C798FC, Word);  // no comparable synthetic case yet

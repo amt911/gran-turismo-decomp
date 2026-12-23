@@ -181,21 +181,6 @@ void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // 0x088DC784 (a0 = this, a1 = a bit count): sets bits 0..count-1 of the byte at this->0x130 + 0xE (an `sllv`, so only the low
 // five bits of the count index a bit). v0 = the byte it wrote last.
 
-// 0x0891352C (a0 = this): 0x08B344E0(this), 0x08912F40(this), 0x08AB93B4(this + 0xB0), the byte at this + 0x29 cleared and
-// 0x08B3457C(this) finishing.
-void func_0891352C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        call_set(rt, ctx, 0x08B344E0u, {self});
-        call_set(rt, ctx, 0x08912F40u, {self});
-        call_set(rt, ctx, 0x08AB93B4u, {self + 0xB0u});
-        put_byte(rt, self + 0x29u, 0u);
-    }
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
 // 0x08918B48 (a0 = this): this's virtual +0x44, then the byte at this + 0x3FC set to 1 and the words at +0x404 and +0x40C
 // cleared. v0 = 1.
 
@@ -387,7 +372,6 @@ void func_08A61280(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 NEW12(0x08C6FEA8u, func_08C6FEA8, Word);
 NEW12(0x08AC1028u, func_08AC1028, Word);
 NEW12(0x08B1213Cu, func_08B1213C, DoubleWord);
-NEW12(0x0891352Cu, func_0891352C, Word);
 NEW12(0x08AA6298u, func_08AA6298, Word);
 NEW12(0x08AC0124u, func_08AC0124, Word);
 NEW12(0x08AEEEB8u, func_08AEEEB8, Word);

@@ -198,37 +198,6 @@ void func_08BFD224(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = found;
 }
 
-// func_08C3E24C(pool, address): the slot number of an address in a pool of equal slots: pool[1] is the first slot (rounded up to 4), pool[2] the size of the area, pool[3] the slot size (rounded up to 4);
-// the number is (address - first) / size when the address lies in the area and (address - first) % size is 0, else -1. v0 = the number, v1 as the instructions leave it.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an address below the first slot, one at or past the end of the area, a zero slot size (lo = -1, hi = the offset) and a non-zero remainder (v0 = -1).
-void func_08C3E24C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t pool = ctx.gpr[4], address = ctx.gpr[5];
-    const std::uint32_t start = word(rt, pool + 4u);
-    ctx.gpr[6] = start;
-    std::uint32_t first = (start + 3u) & ~3u;
-    ctx.gpr[3] = first;
-    ctx.gpr[7] = 0xFFFFFFFFu;
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (address < first) return;
-    const std::uint32_t limit = start + word(rt, pool + 8u);
-    ctx.gpr[2] = limit;
-    first = address - first;
-    ctx.gpr[3] = first;
-    if (!(address < limit)) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const std::uint32_t size = (word(rt, pool + 0xCu) + 3u) & ~3u;
-    std::uint32_t quotient = 0xFFFFFFFFu, remainder = first;
-    if (size != 0u) {
-        quotient = first / size;
-        remainder = first % size;
-    }
-    ctx.gpr[3] = remainder;
-    ctx.gpr[2] = remainder == 0u ? quotient : 0xFFFFFFFFu;
-    ctx.gpr[7] = ctx.gpr[2];
-}
-
 // func_08C3DB68(pool): takes the slot at pool[2] (the first free one, as a signed halfword) of a pool of 124-byte slots starting at pool + 0xC: with index = -1 nothing (v0 = 0). The slot's [8] halfword becomes
 // the next free index (pool[2]), the previous head pool[1] is stored in its [4] halfword, its [6] and [8] halfwords are -1; pool[0] takes the index when it was negative, the slot named by pool[1] (if any)
 // links back with its [0x12], pool[1] = index, pool[4] += 1. v0 = the slot (pool + 0xC + index * 124).
@@ -413,49 +382,6 @@ void func_08B89054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         rt.memory().store8(representation + total, static_cast<std::uint8_t>(terminator));
     }
     ctx.gpr[2] = self;
-}
-
-// func_08C49140(first, last, comparator): a sort of the 16-bit values [first, last) with the comparator pair (comparator[0], comparator[1]) copied to the stack: func_08C49038(first, last, &copy) alone when the
-// range holds at most 16 values; otherwise the first 16 are sorted by func_08C49038(first, first + 0x20, &copy) and every following value is inserted with func_08C48FC4(&value, value, &copy) (the copy
-// rebuilt on the stack as {comparator[0], the second word reloaded from the first copy}).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a range over 16 values (the first-16 sort, the insertion loop and the `beq s0, s1` leave): every compared range was small, the long path was read from the asm only (the copy of the comparator rebuilt as {comparator[0], the second word reloaded after the first call}, the loop's delay slots: a0 = the old cursor, the cursor +2 before the call).
-void func_08C49140(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t first = ctx.gpr[4], last = ctx.gpr[5], comparator = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const bool small = signed_of(last - first) >> 1 < 0x11;
-    const std::uint32_t second_word = word(rt, comparator + 4u);
-    const std::uint32_t first_word = word(rt, comparator);
-    put(rt, frame.at(0xCu), second_word);
-    put(rt, frame.at(8u), first_word);
-    ctx.gpr[3] = second_word;
-    // v0 is the `slti` result (1 for a short range) when func_08C49038 is called: a callee that sets no v0 on its path hands it on, and the Driving
-    // Challenges route (a one-value range) compared v0 original 1, decompiled 2 until it was set here.
-    ctx.gpr[2] = small ? 1u : 0u;
-    if (small) {
-        ctx.gpr[5] = last;
-        ctx.gpr[6] = frame.at(8u);
-        (void)call_keep(rt, ctx, 0x08C49038u, {first, last, frame.at(8u)});
-        return;
-    }
-    std::uint32_t cursor = first + 0x20u;
-    ctx.gpr[5] = cursor;
-    ctx.gpr[6] = frame.at(8u);
-    (void)call_keep(rt, ctx, 0x08C49038u, {first, cursor, frame.at(8u)});
-    const std::uint32_t reloaded = word(rt, frame.at(0xCu));
-    ctx.gpr[2] = reloaded;  // `lw $v0, 0xC($sp)` before the `beq`
-    put(rt, frame.at(0u), first_word);
-    put(rt, frame.at(4u), reloaded);
-    if (cursor == last) return;
-    do {
-        const std::uint32_t at = cursor;
-        const std::uint32_t value = static_cast<std::uint32_t>(static_cast<std::int32_t>(half_at(rt, at)));
-        ctx.gpr[5] = value;
-        ctx.gpr[4] = at;
-        ctx.gpr[6] = frame.at(0u);
-        cursor += 2u;
-        (void)call_keep(rt, ctx, 0x08C48FC4u, {at, value, frame.at(0u)});
-        ctx.gpr[5] = cursor;
-    } while (last != cursor);
 }
 
 // func_08B7C9E4(string, character): the last occurrence of `character` in the string, by repeated func_08B7BA50(position, character) (the first-occurrence search): v0 = the last non-zero answer, or 0
@@ -803,13 +729,11 @@ HOT83(0x08AE6B34u, func_08AE6B34, Word);
 HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
-HOT83(0x08C3E24Cu, func_08C3E24C, Word);
 HOT83(0x08C3DB68u, func_08C3DB68, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
 HOT83(0x08C465ECu, func_08C465EC, Word);
 HOT83(0x08B8D96Cu, func_08B8D96C, Word);
 HOT83(0x08B89054u, func_08B89054, Word);
-HOT83(0x08C49140u, func_08C49140, Word);
 HOT83(0x08B7C9E4u, func_08B7C9E4, Word);
 HOT83(0x08C30E0Cu, func_08C30E0C, Word);
 HOT83(0x08A0BA5Cu, func_08A0BA5C, Word);

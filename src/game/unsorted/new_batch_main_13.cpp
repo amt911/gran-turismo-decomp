@@ -528,39 +528,6 @@ void func_08BBB790(Runtime &rt, AllegrexContext &ctx) {
 // vtable +0x110 with a0 = the object, a1 = the record's word at +0x14 and a2 = the holder's word at +8. The output
 // is released when it is not sp, then the record: v0 = that destruction's answer.
 
-// 0x08C74068 (a0 = a holder, a1 = an offset, a2 = a limit, a3 = another holder, t0 = an offset, t1 = a limit): a
-// bounded lexicographic compare of the two strings those holders point at (length at -0xC). A length below its
-// offset calls func_08B5AEDC(0x08CB5830) — the original does not come back from there. v0 = func_08B36170's answer,
-// or the difference of the two remaining lengths when that answer is 0.
-void func_08C74068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 lhs_offset = ctx.gpr[5];
-    const u32 lhs_limit = ctx.gpr[6];
-    const u32 rhs_holder = ctx.gpr[7];
-    const u32 rhs_offset = ctx.gpr[8];
-    const u32 rhs_limit = ctx.gpr[9];
-    const u32 lhs_holder = word(rt, ctx.gpr[4]);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lhs_length = word(rt, lhs_holder - 0xCu);
-    if (lhs_length < lhs_offset) {
-        ctx.gpr[2] = call_set(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});
-        return;
-    }
-    const u32 rhs = word(rt, rhs_holder);
-    const u32 rhs_length = word(rt, rhs - 0xCu);
-    if (rhs_length < rhs_offset) {
-        ctx.gpr[2] = call_set(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});
-        return;
-    }
-    const u32 lhs_room = lhs_length - lhs_offset;
-    const u32 rhs_room = rhs_length - rhs_offset;
-    const u32 lhs_compared = lhs_limit < lhs_room ? lhs_limit : lhs_room;
-    const u32 rhs_compared = rhs_limit < rhs_room ? rhs_limit : rhs_room;
-    const u32 shortest = rhs_compared < lhs_compared ? rhs_compared : lhs_compared;
-    const u32 compared = call_set(rt, ctx, 0x08B36170u,
-                                {lhs_holder + lhs_offset, rhs + rhs_offset, shortest, rhs, ctx.gpr[8], ctx.gpr[9], ctx.gpr[5], lhs_holder});
-    ctx.gpr[2] = compared != 0u ? compared : (lhs_compared - rhs_compared);
-}
-
 // 0x0881EF0C (a0 = the output holder): func_0881BD98 builds a handle at sp (checked against 0x08C98F48),
 // func_0881B068 resolves it, func_0881AA7C reads a value, func_08A950D0 builds a 0x10-byte record at sp+4 from that
 // value, and func_0881B324 takes the resolved object with the record's word at +0x14. The output is released when it
@@ -800,7 +767,6 @@ NEW13(0x08896BE0u, func_08896BE0, Word);
 NEW13(0x08958D50u, func_08958D50, Word);
 NEW13(0x08A99728u, func_08A99728, Word);
 NEW13(0x08BBB790u, func_08BBB790, DoubleWord);
-NEW13(0x08C74068u, func_08C74068, Word);
 NEW13(0x08835B2Cu, func_08835B2C, Word);
 NEW13(0x088434FCu, func_088434FC, Word);
 NEW13(0x0888879Cu, func_0888879C, Word);

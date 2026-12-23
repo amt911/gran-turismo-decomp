@@ -2267,8 +2267,6 @@ void func_08C709F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Calls 0x08C5477C(self + self->vtoff, 0xA), passes that result to 0x08C72194(self), then tail-calls 0x08C7030C with it.
 void func_08C723C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[5] = 0xAu; G[16] = G[4]; G[2] = word(rt, G[4]); G[4] = word(rt, G[2] - 0xCu) + G[16]; call_here(rt, ctx, 0x08C5477Cu); G[5] = G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08C72194u); G[4] = G[2]; } G[16] = s0; jump(ctx, 0x08C7030Cu); }
-void func_08C73F80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08D77498u; G[16] = G[4]; if (G[4] != G[2]) { G[4] += 8u; G[5] = 1u; call_here(rt, ctx, 0x08B6085Cu); } G[2] = G[16] + 0xCu; } G[16] = s0; }
-
 #undef G
 #undef load8
 #undef load16
@@ -2471,4 +2469,3 @@ HOT182(0x08C5E3F8u, func_08C5E3F8, Word);
 HOT182(0x08C7089Cu, func_08C7089C, Word);
 HOT182(0x08C709F0u, func_08C709F0, Word);
 // HOT182(0x08C723C8u, func_08C723C8, Word);  // no comparable synthetic case yet
-HOT182(0x08C73F80u, func_08C73F80, Word);

@@ -1070,28 +1070,6 @@ void func_08C40EBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08C41BE4(a0, array, count): the twin of func_08C40EBC. func_08C4130C(a0) runs; with *array zero it ends (v0 = that call's answer). Otherwise for i = 0 .. count - 1:
-// func_08C412A4(a0, *array + 4 * i) and func_08AF98C0((*array)[i], a0), the pointer read again after the first call. v0 as the last call leaves it.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything past the first test: every compared case has *array == 0. The loop (func_08C412A4(a0, *array + 4 * i), then func_08AF98C0((*array)[i], a0)) is read from the asm only; a count of 0 leaves v0 as func_08C4130C answered (a1 holds the array pointer), the last iteration returns the call's answer (the `bnel` delay slot reloads the pointer only when it continues).
-void func_08C41BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t first = ctx.gpr[4], array = ctx.gpr[5], count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_keep(rt, ctx, 0x08C4130Cu, {first});
-    std::uint32_t base = word(rt, array);
-    ctx.gpr[5] = base;
-    if (base == 0u || count == 0u) return;
-    for (std::uint32_t i = 0;;) {
-        (void)call_keep(rt, ctx, 0x08C412A4u, {first, base + 4u * i});
-        const std::uint32_t element = word(rt, word(rt, array) + 4u * i);
-        ++i;
-        ctx.gpr[5] = first;
-        (void)call_keep(rt, ctx, 0x08AF98C0u, {element, first});
-        if (i == count) break;
-        base = word(rt, array);  // the delay slot of the `bnel` reloads it only when the loop goes on
-        ctx.gpr[5] = base;
-    }
-}
-
 // func_08B85D54(object): a deleting destructor. The vtable D_08CB6FE0 goes into object[0]; the 26 pointers from object[0x28] down to object[0xF] (offsets 0xA0 .. 0x3C) are released with
 // func_08A5B930 when non-zero (the asm walks them downwards); object[0xE] is released the same way, func_08A7D4E4(object) follows and the tail call is func_08A5BC54(object, 0xA4, 4).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the loop's pointer slots all being zero (func_08A5B930 is never called for them: the asm skips a zero pointer with the `beqz`), a non-zero object[0xE] (released with func_08A5B930) and the two guards at the top (a null object + 0x3C, and the header equal to object + 0xA4, both go straight to the object[0xE] release).
@@ -1334,7 +1312,6 @@ HOT82(0x08B882FCu, func_08B882FC, Word);
 HOT82(0x08BE764Cu, func_08BE764C, Word);
 HOT82(0x08C25CCCu, func_08C25CCC, Word);
 HOT82(0x08C40EBCu, func_08C40EBC, Word);
-HOT82(0x08C41BE4u, func_08C41BE4, Word);
 HOT82(0x08B85D54u, func_08B85D54, Word);
 HOT82(0x08C34520u, func_08C34520, Word);
 HOT82(0x08C1DA0Cu, func_08C1DA0C, Word);

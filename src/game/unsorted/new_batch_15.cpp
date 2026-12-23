@@ -198,26 +198,6 @@ void func_088390FC(Runtime &rt, AllegrexContext &ctx) { destroy_with_vtable(rt, 
 
 // --- 0x088F1CC0: two vtable words around a released reference at +8 -----------------------------------------------------------
 // --- 0x08909928: calls a sink for each of up to three members, the last one as a tail call ---------------------------------
-void func_08909928(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    u32 last;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = argument;
-        call_set(rt, ctx, 0x08AF12A4u, {word(rt, self + 4u), argument});
-        const u32 second = word(rt, self + 8u);
-        ctx.gpr[2] = second;
-        if (second != 0u) call_set(rt, ctx, 0x08AF12A4u, {second, argument});
-        last = word(rt, self + 0xCu);
-        ctx.gpr[2] = last;
-        if (last == 0u) return;
-    }
-    tail_call(ctx, 0x08AF12A4u, {last, argument});
-}
-
 // --- 0x0886F268: two base-class initialisers, a released reference at +0x70, then the teardown --------------------------------
 
 // --- 0x088741E4: releases the reference at +0xC, then the second vtable word and the teardown --------------------------------
@@ -359,22 +339,6 @@ void func_08C70078(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08C73368: a setup call, a virtual and a member call, answering a0 ------------------------------------------------------
-void func_08C73368(Runtime &rt, AllegrexContext &ctx) {
-    const u32 answer = ctx.gpr[4];
-    const u32 self = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = argument;
-    ctx.gpr[18] = self + 0x1Cu;
-    ctx.gpr[19] = answer;
-    call_set(rt, ctx, 0x08B5C450u, {answer, self + 0x1Cu});
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 8u), {self, argument});
-    call_set(rt, ctx, 0x08B5D1E0u, {self + 0x1Cu, argument});
-    ctx.gpr[2] = answer;
-}
-
 // --- 0x08927278: calls the virtual at +0x10 of 13 objects in a row, then parks the counter at -1 -------------------------------
 
 // --- 0x089BFB70: tears down a member it may still hold, between two locks of the block at +0x2B0 ------------------------------
@@ -528,14 +492,12 @@ NEW15(0x08B48CFCu, func_08B48CFC, Word);
 NEW15(0x08BAC354u, func_08BAC354, Word);
 NEW15(0x08C4B3C0u, func_08C4B3C0, Word);
 NEW15(0x088390FCu, func_088390FC, Word);
-NEW15(0x08909928u, func_08909928, Word);
 NEW15(0x08947A30u, func_08947A30, Float);
 NEW15(0x08AC0584u, func_08AC0584, Word);
 NEW15(0x08AC38ACu, func_08AC38AC, Word);
 NEW15(0x08B33688u, func_08B33688, Word);
 NEW15(0x08B34060u, func_08B34060, Word);
 NEW15(0x08C70078u, func_08C70078, Word);
-NEW15(0x08C73368u, func_08C73368, Word);
 NEW15(0x08A2B5DCu, func_08A2B5DC, Word);
 NEW15(0x08A4D508u, func_08A4D508, Word);
 NEW15(0x08A6576Cu, func_08A6576C, Word);
