@@ -88,35 +88,6 @@ void func_08AC09DC(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC0880u, {ctx.gpr[4], sp, sp + 8u});
 }
 
-// 0x08AC0BB8 / 0x08AC12AC: t0 is a byte; the 8-byte value at a3 is copied to the frame, a3 = frame, a4 = t0 (byte).
-void func_08AC0BB8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 flags = ctx.gpr[8] & 0xFFu;
-    const u32 src = ctx.gpr[7];
-    const u32 lo = word(rt, src);
-    const u32 hi = word(rt, src + 4u);
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp, lo);
-    put(rt, sp + 4u, hi);
-    put(rt, sp + 8u, 0u);
-    put(rt, sp + 0xCu, 0u);
-    call(rt, ctx, 0x08AC0A14u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], sp, flags});
-}
-
-void func_08AC12AC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 flags = ctx.gpr[8] & 0xFFu;
-    const u32 src = ctx.gpr[7];
-    const u32 lo = word(rt, src);
-    const u32 hi = word(rt, src + 4u);
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp, lo);
-    put(rt, sp + 4u, hi);
-    put(rt, sp + 8u, 0u);
-    put(rt, sp + 0xCu, 0u);
-    call(rt, ctx, 0x08AC1060u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], sp, flags});
-}
-
 // 0x08AC0D00: a3 is a byte; the 8-byte value at a2 is copied to the frame, a2 = frame.
 void func_08AC0D00(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -292,10 +263,8 @@ NEW1114(0x08AA64A4u, func_08AA64A4, Word);
 NEW1114(0x08AA6500u, func_08AA6500, Word);
 NEW1114(0x08AA6570u, func_08AA6570, Word);
 NEW1114(0x08AC09DCu, func_08AC09DC, Word);
-NEW1114(0x08AC0BB8u, func_08AC0BB8, Word);
 NEW1114(0x08AC0D00u, func_08AC0D00, Word);
 NEW1114(0x08AC10C4u, func_08AC10C4, Word);
-NEW1114(0x08AC12ACu, func_08AC12AC, Word);
 NEW1114(0x08AC132Cu, func_08AC132C, Word);
 NEW1114(0x08AC91D0u, func_08AC91D0, Word);
 NEW1114(0x08AD43F8u, func_08AD43F8, Word);

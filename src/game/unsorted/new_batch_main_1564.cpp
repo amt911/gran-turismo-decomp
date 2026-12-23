@@ -108,20 +108,6 @@ void func_08B339FC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C7B110u, {});
 }
 
-// 0x08AE1CBC (a0 = table index, a1 = 16-bit value): 0x08ADDCD4(a0, 0x08C913AC) names the record; its half +0xEA = a1.
-void func_08AE1CBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[5];
-    u32 found;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = value;
-        found = call(rt, ctx, 0x08ADDCD4u, {ctx.gpr[4], 0x08C913ACu});
-        if (found != 0u) put16(rt, found + 0xEAu, value);
-    }
-    ctx.gpr[2] = found;
-}
-
 // 0x08AF27F4 (a0 = object): 0x08AF27B4(a0) gives an object whose word +4 has the answer at +0x2B8 via 0x08AF1280;
 // a null answer gives v0 = 0.
 void func_08AF27F4(Runtime &rt, AllegrexContext &ctx) {
@@ -230,19 +216,6 @@ void func_08ACE9DC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08ACE96Cu, {base, record + 0x334u, value, record});
 }
 
-// 0x08AD1700 (a0 = object): clears its word +0x1C0, 0x08AD1528(a0), then tail-calls 0x08AD1660(a0).
-void func_08AD1700(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self + 0x1C0u, 0u);  // the call's delay slot
-        call(rt, ctx, 0x08AD1528u, {self});
-    }
-    tail_call(ctx, 0x08AD1660u, {self});
-}
-
 // 0x08AD1CE0 (a0 = object): with the member +0x1C set, 1 when its virtual +0x24 answers non-zero; otherwise 0.
 void func_08AD1CE0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -256,40 +229,6 @@ void func_08AD1CE0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = value;
 }
 
-// 0x08AD384C (a0 = object): 0x08AD3638(a0); with the member +0x30 set, 0x08B64654(that) is tail-called, else v0 = 0.
-void func_08AD384C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 member;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08AD3638u, {self});
-        member = word(rt, self + 0x30u);
-    }
-    if (member == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[2] = member;
-    tail_call(ctx, 0x08B64654u, {member});
-}
-
-// 0x08ADFDE0 (a0 = table index, a1 = value): 0x08ADDCD4(a0, 0x08C91144) names the record; 0x08ADFCEC(record, a1)
-// when set. v0 = that answer (0 when the name is not found).
-void func_08ADFDE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[5];
-    u32 found;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = value;
-        found = call(rt, ctx, 0x08ADDCD4u, {ctx.gpr[4], 0x08C91144u});
-        if (found != 0u) found = call(rt, ctx, 0x08ADFCECu, {found, value});
-    }
-    ctx.gpr[2] = found;
-}
-
 } // namespace
 } // namespace new_batch_main_1564
 } // namespace gt::game
@@ -300,7 +239,6 @@ NEW1564(0x089C7274u, func_089C7274, Word);
 NEW1564(0x08ADDABCu, func_08ADDABC, Word);
 NEW1564(0x08ADDAE8u, func_08ADDAE8, Word);
 NEW1564(0x08B339FCu, func_08B339FC, Word);
-NEW1564(0x08AE1CBCu, func_08AE1CBC, Word);
 NEW1564(0x08AF27F4u, func_08AF27F4, Word);
 NEW1564(0x0892FABCu, func_0892FABC, Word);
 NEW1564(0x08AF5630u, func_08AF5630, Word);
@@ -309,7 +247,4 @@ NEW1564(0x089327A0u, func_089327A0, Word);
 NEW1564(0x08B0B4CCu, func_08B0B4CC, Word);
 NEW1564(0x08935F88u, func_08935F88, Word);
 NEW1564(0x08ACE9DCu, func_08ACE9DC, Word);
-NEW1564(0x08AD1700u, func_08AD1700, Word);
 NEW1564(0x08AD1CE0u, func_08AD1CE0, Word);
-NEW1564(0x08AD384Cu, func_08AD384C, Word);
-NEW1564(0x08ADFDE0u, func_08ADFDE0, Word);

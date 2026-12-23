@@ -50,28 +50,6 @@ private:
 };
 
 // --- 0x08ACB548: hands a value to a member, resets a counter and flags a byte, then finishes on the member ------------------
-void func_08ACB548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 member = self + 0x60u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = value;
-        ctx.gpr[18] = member;
-        call_set(rt, ctx, 0x08B34888u, {member});
-        call_set(rt, ctx, 0x08ACB484u, {self});
-        const u32 vtable = word(rt, self);
-        put(rt, self + 0x94u, value);
-        put(rt, self + 0x90u, 0u);
-        ctx.gpr[3] = vtable;
-        call_indirect(rt, ctx, word(rt, vtable + 0x1Cu), {self});
-        rt.memory().store8(self + 0x8Cu, 1u);
-    }
-    tail_call(ctx, 0x08B34B24u, {member});
-}
-
 // --- 0x08AD2108: rotates two bytes of every entry of a 124-byte-strided chain of a table --------------------------------------
 
 // --- 0x08ADC27C: looks an object up by a name, then runs a member while the object still has entries ------------------------
@@ -242,7 +220,6 @@ void func_08AB1A10(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p9::name, gt::ReturnKind::kind)
-NEW15(0x08ACB548u, func_08ACB548, Word);
 NEW15(0x08B10CC4u, func_08B10CC4, Word);
 NEW15(0x08B11434u, func_08B11434, Word);
 NEW15(0x08A733ACu, func_08A733AC, Word);

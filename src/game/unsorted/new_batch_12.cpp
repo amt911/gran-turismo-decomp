@@ -110,20 +110,6 @@ void func_088DC1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (pending != 0u) tail_call(ctx, 0x088E649Cu, {pending, byte_at(rt, self + 0x30u)});
 }
 
-// 0x08AD22D4 (a0 = this, a1 = a value): 0x08AD2060(this), then 0x08C3DDB8(this + 0x2A4, value) finishes.
-void func_08AD22D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = value;
-        call_set(rt, ctx, 0x08AD2060u, {self, value});
-    }
-    tail_call(ctx, 0x08C3DDB8u, {self + 0x2A4u, value});
-}
-
 // 0x08B0DD50 (a0 = this, a1, a2): the object at this + 0x38's virtual +0x74, called with (object, this, a1, a2).
 void func_08B0DD50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -231,19 +217,6 @@ void func_088DC784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x08AD083C: 0x08B32228(0x08D69170, 0), 0x08ABDC6C(...) and 0x08B319B8(0x08D69170, its result) finishing. The `lui s0, 0x9`
-// that both 0x08D69170 arguments come from holds the .data base (0x08D69170 + 0x3390); the middle call sets no a0, so it runs
-// with the caller's.
-void func_08AD083C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    constexpr u32 kTable = 0x08D69170u;
-    SavedRegisters saved(ctx);
-    ctx.gpr[16] = kTable + 0x3390u;
-    call_set(rt, ctx, 0x08B32228u, {kTable, 0u});
-    const u32 found = call_set(rt, ctx, 0x08ABDC6Cu, {ctx.gpr[4]});
-    tail_call(ctx, 0x08B319B8u, {kTable, found});
-}
-
 // 0x08B2E250: a two-word local {0x08B2E230, 0} handed to 0x08B1B96C(&local, 0, 1); its result is stored at 0x08D68D84 and
 // returned.
 void func_08B2E250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -349,7 +322,6 @@ void func_088A6028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
 NEW12(0x08C766B4u, func_08C766B4, Word);
 NEW12(0x088DC1B8u, func_088DC1B8, Word);
-NEW12(0x08AD22D4u, func_08AD22D4, Word);
 NEW12(0x08B0DD50u, func_08B0DD50, Word);
 NEW12(0x08B19FF4u, func_08B19FF4, Word);
 NEW12(0x08B49688u, func_08B49688, Word);
@@ -358,7 +330,6 @@ NEW12(0x088757B0u, func_088757B0, Word);
 NEW12(0x088A6364u, func_088A6364, Word);
 NEW12(0x088D5A34u, func_088D5A34, Word);
 NEW12(0x088DC784u, func_088DC784, Word);
-NEW12(0x08AD083Cu, func_08AD083C, Word);
 NEW12(0x08B2E250u, func_08B2E250, Word);
 NEW12(0x08B388FCu, func_08B388FC, Word);
 NEW12(0x08B41F70u, func_08B41F70, Word);

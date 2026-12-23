@@ -338,71 +338,6 @@ void func_08B8D1C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_08C4F48C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     insert_aux(rt, ctx, InsertAux{8u, 3u, 0x1FFFFFFFu, 0x08CB539Cu, 0x08C4F17Cu, 0x08C4F16Cu});
 }
-// 0x08AD1374 (a0 = the state, f12 = the time step): a level follower in decibels. A zero rate (+0xC) sets the level (+0x4) to 1.0. Otherwise the
-// target is 0x08B84A2C(+0x0, -rate) x +0x8 (at most 1000), the level rises with the attack (+0x14) or falls with the release (+0x10) speed:
-// both are converted to dB (20 log10 via 0x08B847A8 x 0.30103, floored at -120), mixed by min(speed x step, 1), and turned back
-// (0x08B84954 of dB x 0.05 x ln 10); the result is capped at +0x1C / +0x0.
-void func_08AD1374(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 state = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}, {57u, 0x24u}, {56u, 0x20u}, {55u, 0x1Cu}, {54u, 0x18u}, {53u, 0x14u}, {52u, 0x10u}});
-    auto &F = ctx.fpr;
-    ctx.gpr[16] = state;
-    F[0] = 0.0f;
-    F[13] = float_at(rt, state + 0xCu);
-    ctx.set_fpu_condition(F[13] == F[0]);
-    F[25] = F[12];
-    if (ctx.fpu_condition()) {
-        F[0] = 1.0f;
-        put_float(rt, state + 0x4u, 1.0f);
-        return;
-    }
-    F[12] = float_at(rt, state + 0x0u);
-    F[1] = 1.0f;
-    ctx.set_fpu_condition(F[0] <= F[12]);
-    if (ctx.fpu_condition()) {
-        F[13] = -F[13];
-        call_set(rt, ctx, 0x08B84A2Cu, {state});
-        F[2] = 1000.0f;
-        F[1] = psp_mul(F[0], float_at(rt, state + 0x8u));
-        ctx.set_fpu_condition(F[1] < F[2]);
-        if (!ctx.fpu_condition()) F[1] = F[2];
-    }
-    F[0] = float_at(rt, state + 0x4u);
-    ctx.set_fpu_condition(F[0] < F[1]);
-    F[24] = ctx.fpu_condition() ? float_at(rt, state + 0x14u) : float_at(rt, state + 0x10u);
-    F[22] = std::bit_cast<float>(0x3E9A209Bu);
-    F[23] = 20.0f;
-    F[21] = -120.0f;
-    F[12] = F[1];
-    call_set(rt, ctx, 0x08B847A8u, {state});
-    F[0] = psp_mul(F[0], F[22]);
-    F[20] = psp_mul(F[0], F[23]);
-    ctx.set_fpu_condition(F[20] < F[21]);
-    if (ctx.fpu_condition()) F[20] = F[21];
-    F[12] = float_at(rt, state + 0x4u);
-    call_set(rt, ctx, 0x08B847A8u, {state});
-    F[0] = psp_mul(psp_mul(F[0], F[22]), F[23]);
-    ctx.set_fpu_condition(F[0] < F[21]);
-    if (ctx.fpu_condition()) F[0] = F[21];
-    F[12] = psp_mul(F[24], F[25]);
-    F[2] = 1.0f;
-    ctx.set_fpu_condition(F[12] < F[2]);
-    F[1] = F[20] - F[0];
-    if (!ctx.fpu_condition()) F[12] = F[2];
-    F[12] = psp_mul(F[12], F[1]);
-    F[1] = std::bit_cast<float>(0x40135D8Eu);
-    F[12] = F[0] + F[12];
-    F[0] = std::bit_cast<float>(0x3D4CCCCDu);
-    F[12] = psp_mul(psp_mul(F[12], F[0]), F[1]);
-    call_set(rt, ctx, 0x08B84954u, {state});
-    F[2] = F[0];
-    F[1] = float_at(rt, state + 0x1Cu) / float_at(rt, state + 0x0u);
-    F[0] = float_at(rt, state + 0x0u);
-    ctx.set_fpu_condition(F[2] < F[1]);
-    if (!ctx.fpu_condition()) F[2] = F[1];
-    put_float(rt, state + 0x4u, F[2]);
-}
 // 0x08B5CE18 (a0 = the object, a1 = the source, a2 = a value): object +0 = the value; three tables are allocated (0x08B6461C) with the
 // source's count (+8) entries, then the source's first two arrays are copied into the first two tables (0x08B6085C on each non-null element).
 // A 6-word table is allocated and zeroed; for each element of the source's third array until a null one: 0x08B35F60 on the element, a new
@@ -466,7 +401,6 @@ HOT329(0x08B81F40u, func_08B81F40, Word);
 HOT329(0x08B8D028u, func_08B8D028, Word);
 // HOT329(0x08B8D1C8u, func_08B8D1C8, Word);  // no comparable synthetic case yet
 HOT329(0x08C4F48Cu, func_08C4F48C, Word);
-HOT329(0x08AD1374u, func_08AD1374, Word);
 // HOT329(0x08B5CE18u, func_08B5CE18, Word);  // no comparable synthetic case yet
 HOT329(0x08B81D9Cu, func_08B81D9C, Word);
 // HOT329(0x089275B0u, func_089275B0, Word);  // no comparable synthetic case yet

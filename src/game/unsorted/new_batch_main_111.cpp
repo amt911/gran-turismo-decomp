@@ -203,74 +203,6 @@ void func_089DBCE8(Runtime &rt, AllegrexContext &ctx) {
     call_keep(rt, ctx, 0x0896BC0Cu, {self});
 }
 
-// 0x08AD17C4 (a0 = this, a1 = four floats): the four floats fill the four rows of a local 4x4 matrix; each row goes to 0x08B4A6A0
-// with f12 = its component * -2 (f20 holds -2 and is restored at the end); the diagonal terms get 1 added, the three top-right terms
-// and the bottom row's first three are zeroed, and the result (also copied to this + 0x40) goes to 0x08B4E994(this, this + 0x40,
-// this + 0x80 + this[+0x1C0] * 80). v0 holds this[+0x1C0] * 64 at that call (the callee does not set it, so it is also the answer).
-void func_08AD17C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    const float saved_f20 = ctx.fpr[20];
-    GuestFrame frame(ctx, 0x60u);
-    const u32 matrix = self + 0x40u;
-    ctx.gpr[18] = self;    // s2
-    ctx.gpr[17] = source;  // s1
-    ctx.gpr[16] = matrix;  // s0
-    ctx.fpr[20] = -2.0f;
-    const float w = float_at(rt, source);
-    const float x = float_at(rt, source + 4u);
-    const float y = float_at(rt, source + 8u);
-    const float z = float_at(rt, source + 0xCu);
-    for (u32 row = 0u; row < 0x40u; row += 0x10u) {
-        put_float(rt, frame.at(row), w);
-        put_float(rt, frame.at(row + 4u), x);
-        put_float(rt, frame.at(row + 8u), y);
-        put_float(rt, frame.at(row + 0xCu), z);
-    }
-    const auto call_row = [&](u32 row, float component) {
-        const GuestResult result = call_guest(rt, ctx, 0x08B4A6A0u, {frame.at(row)}, {psp_mul(component, ctx.fpr[20])});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-    };
-    call_row(0x00u, w);
-    call_row(0x10u, float_at(rt, source + 4u));
-    call_row(0x20u, float_at(rt, source + 8u));
-    call_row(0x30u, float_at(rt, source + 0xCu));
-    const float one = 1.0f;
-    const float m00 = float_at(rt, frame.at(0x00u)) + one;
-    const float m11 = float_at(rt, frame.at(0x14u)) + one;
-    const float m22 = float_at(rt, frame.at(0x28u)) + one;
-    put_float(rt, matrix + 0x00u, m00);
-    put_float(rt, matrix + 0x04u, float_at(rt, frame.at(0x04u)));
-    put_float(rt, matrix + 0x08u, float_at(rt, frame.at(0x08u)));
-    put_float(rt, matrix + 0x10u, float_at(rt, frame.at(0x10u)));
-    put_float(rt, matrix + 0x14u, m11);
-    put_float(rt, matrix + 0x18u, float_at(rt, frame.at(0x18u)));
-    put_float(rt, matrix + 0x20u, float_at(rt, frame.at(0x20u)));
-    put_float(rt, matrix + 0x24u, float_at(rt, frame.at(0x24u)));
-    put_float(rt, matrix + 0x28u, m22);
-    put_float(rt, matrix + 0x2Cu, 0.0f);
-    put_float(rt, matrix + 0x30u, float_at(rt, frame.at(0x30u)));
-    put_float(rt, matrix + 0x34u, float_at(rt, frame.at(0x34u)));
-    put_float(rt, frame.at(0x00u), m00);
-    put_float(rt, frame.at(0x14u), m11);
-    put_float(rt, frame.at(0x28u), m22);
-    put_float(rt, frame.at(0x3Cu), one);
-    put(rt, frame.at(0x0Cu), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    put_float(rt, matrix + 0x0Cu, 0.0f);
-    put_float(rt, matrix + 0x1Cu, 0.0f);
-    put_float(rt, matrix + 0x38u, float_at(rt, frame.at(0x38u)));
-    put_float(rt, matrix + 0x3Cu, one);
-    const u32 index = word(rt, self + 0x1C0u);
-    ctx.gpr[2] = index << 6;
-    call_keep(rt, ctx, 0x08B4E994u, {self, matrix, self + index * 80u + 0x80u});
-    ctx.fpr[20] = saved_f20;
-}
-
 // 0x08AF2D20: rotates the three words of the record 0x08AF296C() answers through the three frame words at sp + 4 / +8 / +0xC (the
 // record's words are replaced by the older frame words: 0, 0 and 0 on the first round), then 0x08C3F8BC(first, second) runs and a
 // nonzero first word is released (0x08B35254); v0 = the first word (loaded just before the test) when it is zero, else the
@@ -313,5 +245,4 @@ NEW111(0x089D0A5Cu, func_089D0A5C, Word);
 NEW111(0x089DBCE8u, func_089DBCE8, Word);
 NEW111(0x089F88A0u, func_089F88A0, Word);
 NEW111(0x089FFE38u, func_089FFE38, Word);
-NEW111(0x08AD17C4u, func_08AD17C4, Word);
 NEW111(0x08AF2D20u, func_08AF2D20, Word);

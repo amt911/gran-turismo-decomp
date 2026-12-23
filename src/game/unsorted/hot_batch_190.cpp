@@ -558,82 +558,9 @@ void func_08ABF770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, ctx.gpr[2] + 0x1Cu, successor);
 }
 
-// 0x08ACAD3C: a0 = a1. A null a1 or a failed 0x08ACA4BC gives 0x80001000; otherwise 0x08B3412C runs on a0 and the result
-// is xor'ed with the word at a1+4 and turned into 0x80001005 (or 0 when equal).
-void func_08ACAD3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 handle = ctx.gpr[5];
-    ctx.gpr[16] = handle;
-    ctx.gpr[4] = handle;
-    bool fail = handle == 0u;
-    if (!fail) {
-        call_here(rt, ctx, 0x08ACA4BCu);
-        fail = ctx.gpr[2] == 0u;
-    }
-    if (fail) {
-        ctx.gpr[2] = 0x80001000u;
-        return;
-    }
-    call_here(rt, ctx, 0x08B3412Cu);
-    ctx.gpr[3] = word(rt, handle + 0x4u);
-    ctx.gpr[4] = 0x80001005u;
-    ctx.gpr[2] ^= ctx.gpr[3];
-    if (ctx.gpr[2] == 0u) ctx.gpr[4] = 0u;
-    ctx.gpr[2] = ctx.gpr[4];
-}
 // Returns 1 when 0x08C7AF90(holder, a1, a2) answers 0 and then 0x08C7AFB0(holder, a2, a scratch slot) answers 0; else 0.
 // holder = a0 + 0x2C8. The second call runs only when the first answers 0.
 void func_08ACCE9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[4] + 0x2C8u; G[4] = G[18]; G[16] = G[6]; call_here(rt, ctx, 0x08C7AF90u); G[4] = G[18]; G[5] = G[16]; G[6] = frame.at(0u); G[3] = 0u; if (G[2] == 0u) { call_here(rt, ctx, 0x08C7AFB0u); G[3] = G[2] == 0u ? 1u : 0u; } G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Copies the vector at a2 (x, y, z, 0) to the stack, calls 0x08B4A774(result, a0, vector) and stores the result's x, y, z at a1
-// (+0, +4, +8). f2, f0, f1 end as the result's x, y, z (the registers the asm reloads last).
-void func_08AD15FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {31u, 0x24u}});
-    const u32 out = G[5];
-    const u32 source = G[6];
-    G[16] = out;
-    G[5] = G[4];
-    ctx.fpr[0] = float_at(rt, source);
-    ctx.fpr[1] = float_at(rt, source + 4u);
-    ctx.fpr[2] = float_at(rt, source + 8u);
-    G[4] = frame.at(0x10u);
-    G[6] = frame.at(0u);
-    put_float(rt, frame.at(0u), ctx.fpr[0]);
-    put_float(rt, frame.at(4u), ctx.fpr[1]);
-    put_float(rt, frame.at(8u), ctx.fpr[2]);
-    put(rt, frame.at(0xCu), 0u);
-    call_here(rt, ctx, 0x08B4A774u);
-    ctx.fpr[1] = float_at(rt, frame.at(0x18u));
-    ctx.fpr[2] = float_at(rt, frame.at(0x10u));
-    ctx.fpr[0] = float_at(rt, frame.at(0x14u));
-    put_float(rt, out + 8u, ctx.fpr[1]);
-    put_float(rt, out + 4u, ctx.fpr[0]);
-    put_float(rt, out, ctx.fpr[2]);
-}
-// Does nothing when a1 is 0. Otherwise r = 0x08C3E24C(a0, a1), 0x08B2A934(a0 + 0x1C, r, 0), then tail-calls 0x08B2B800(a0, a1).
-void func_08AD6334(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        const u32 object = G[4];
-        const u32 arg = G[5];
-        G[16] = object;
-        G[17] = arg;
-        if (arg != 0u) {
-            call_here(rt, ctx, 0x08C3E24Cu);
-            G[5] = G[2];
-            G[4] = object + 0x1Cu;
-            G[6] = 0u;
-            call_here(rt, ctx, 0x08B2A934u);
-            G[4] = object;
-            G[5] = arg;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x08B2B800u);
-}
 // Initialises the object at a0: vtable 0x08CD6F28, scale 1.0 at +0x30, every other field zero. v0 = the vtable.
 void func_08AD6D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = G[4];
@@ -663,30 +590,6 @@ void func_08AD6CC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object + 0x24u, 0u);
     put(rt, object + 0x28u, 0u);
     put(rt, object + 0x2Cu, 0u);
-}
-// Looks up the object 0x08ADB278(a0, 0x08C90E80); returns the word at index a1 of its table (+0x50, count +0x54, slot +8),
-// or 0 when there is no object, the index is negative or past the count.
-void func_08ADC094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 index = G[5];
-    G[16] = index;
-    G[5] = 0x08C90E80u;
-    call_here(rt, ctx, 0x08ADB278u);
-    const u32 object = G[2];
-    G[5] = 0u;
-    if (object != 0u) {
-        const u32 table = word(rt, object + 0x50u);
-        G[4] = table;
-        if (table != 0u) {
-            G[3] = index << 2;
-            if (static_cast<s32>(index) >= 0) {
-                G[3] += table;
-                if (static_cast<s32>(word(rt, object + 0x54u) - 1u) >= static_cast<s32>(index)) G[5] = word(rt, G[3] + 8u);
-            }
-        }
-    }
-    G[2] = G[5];
 }
 // Polls the word at a0 up to ten times, calling 0x08C7A988(100000) between polls; v0 is the word when it turns non-zero,
 // else the last wait's answer.
@@ -1387,13 +1290,9 @@ HOT190(0x08A413B0u, func_08A413B0, Word);
 // HOT190(0x08AA5D2Cu, func_08AA5D2C, Word);  // no comparable synthetic case yet
 HOT190(0x08AB83CCu, func_08AB83CC, Word);
 HOT190(0x08ABF770u, func_08ABF770, Word);
-HOT190(0x08ACAD3Cu, func_08ACAD3C, Word);
 // HOT190(0x08ACCE9Cu, func_08ACCE9C, Word);  // no comparable synthetic case yet
-HOT190(0x08AD15FCu, func_08AD15FC, Word);
-HOT190(0x08AD6334u, func_08AD6334, Word);
 HOT190(0x08AD6D28u, func_08AD6D28, Word);
 HOT190(0x08AD6CC4u, func_08AD6CC4, Word);
-HOT190(0x08ADC094u, func_08ADC094, Word);
 HOT190(0x08AEE6E0u, func_08AEE6E0, Word);
 HOT190(0x08B093D4u, func_08B093D4, Word);
 HOT190(0x08B0A340u, func_08B0A340, Word);

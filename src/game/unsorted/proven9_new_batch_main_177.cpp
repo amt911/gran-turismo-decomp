@@ -200,40 +200,6 @@ void report_value(Runtime &rt, AllegrexContext &ctx, u32 constructor, u32 error_
 // 0x088C9780(v0), 0x08916474, 0x08916194(v0), 0x088C7F64, 0x088C78B4(v0), 0x08B1C47C. The calls whose a0 the asm does
 // not set pass the previous answer, the closest model of a scratch register the harness does not replay.
 
-// 0x08AC2BD8: the three registered static teardown slots (0x08CFFCA8, 0x08CFFCA4, 0x08CFFCA0). The first one's
-// function pointer (with its word +4 in a0) runs; when the second is set 0x08AC2BAC(second) finishes (a tail call);
-// otherwise the third object's vtable slot 0x58 finishes (with the object in a0).
-void func_08AC2BD8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first = word(rt, 0x08CFFCA8u);
-    if (first != 0u) {
-        const u32 function = word(rt, first);
-        if (function != 0u) {
-            ctx.gpr[2] = first;
-            ctx.gpr[3] = function;
-            call_through(rt, ctx, function, {word(rt, first + 4u)});
-        }
-    }
-    const u32 second = word(rt, 0x08CFFCA4u);
-    ctx.gpr[3] = second;
-    ctx.gpr[4] = second;
-    if (second != 0u) {
-        tail_call(ctx, 0x08AC2BACu, {second});
-        return;
-    }
-    const u32 third = word(rt, 0x08CFFCA0u);
-    ctx.gpr[4] = third;
-    if (third == 0u) {
-        ctx.gpr[2] = third;
-        return;
-    }
-    const u32 table = word(rt, third);
-    const u32 function = word(rt, table + 0x58u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {third});
-}
-
 // 0x08B75204 (a0 = table, a1 = state): 0x08B7450C(table) runs first; the index at state + 0x9BC, while it is below
 // 0x133 and the byte table 0x08D72BB4 selects kind 4, picks an entry of the table (a0 + index * 4) whose low bit is
 // cleared and stored both in it and at table + 0x4D0; every other index goes on in 0x08B77B04, which does not return.
@@ -305,4 +271,3 @@ void func_08AC2BD8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN177(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_177_p9::name, gt::ReturnKind::kind)
-NEWMAIN177(0x08AC2BD8u, func_08AC2BD8, Word);

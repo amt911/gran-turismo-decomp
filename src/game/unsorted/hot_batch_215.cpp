@@ -501,38 +501,6 @@ void func_08AC1364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08B64654u);
 }
-// 0x08ACA880: moves up to a3 bytes from the source a2 through 0x08C7A830 (handle a1, at most 0x4000 bytes a call) and stores the
-// total moved at *t0. A negative result is passed on through 0x08ACA144 after the total is stored. Returns 0x80001000 without a call
-// when a1 is negative, a2 or a3 is 0, or t0 is 0; otherwise the last call's v0 (0 when all bytes were moved).
-void func_08ACA880(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 handle = ctx.gpr[5];
-    u32 source = ctx.gpr[6];
-    u32 remaining = ctx.gpr[7];
-    const u32 moved_slot = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    if (static_cast<s32>(handle) < 0 || source == 0u || remaining == 0u || moved_slot == 0u) {
-        ctx.gpr[2] = 0x80001000u;
-        return;
-    }
-    u32 moved = 0u;
-    for (;;) {
-        const u32 chunk = remaining < 0x4001u ? remaining : 0x4000u;
-        const u32 done = call_set(rt, ctx, 0x08C7A830u, {handle, source, chunk});
-        remaining -= done;
-        if (static_cast<s32>(done) == 0) break;
-        source += done;
-        if (static_cast<s32>(done) < 0) {
-            const u32 result = call_set(rt, ctx, 0x08ACA144u, {done});
-            put(rt, moved_slot, moved);
-            ctx.gpr[2] = result;
-            return;
-        }
-        moved += done;
-        if (remaining == 0u) break;
-    }
-    put(rt, moved_slot, moved);
-    ctx.gpr[2] = 0u;
-}
 // 0x08B11080: opens the root 0x08D47468 (0x08B34888), walks the list headed at 0x08D47460 (node + 8 is the next) and asks each node's
 // object: vtable +0x1C with (object, a0) first; when that is non-zero, vtable +0x20 with the object, and the walk stops at that
 // node. The root is closed again (0x08B34B24). Returns the stop value in v0 and the last v1 of the second call in v1.
@@ -809,7 +777,6 @@ HOT215(0x089E13FCu, func_089E13FC, Word);
 HOT215(0x08A98B54u, func_08A98B54, Word);
 // HOT215(0x08AA2F1Cu, func_08AA2F1C, Word);  // no comparable synthetic case yet
 HOT215(0x08AC1364u, func_08AC1364, Word);
-HOT215(0x08ACA880u, func_08ACA880, Word);
 HOT215(0x08B11080u, func_08B11080, DoubleWord);
 // HOT215(0x08B126BCu, func_08B126BC, DoubleWord);  // no comparable synthetic case yet
 HOT215(0x08B129F4u, func_08B129F4, Word);

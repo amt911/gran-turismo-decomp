@@ -410,19 +410,6 @@ void func_08BAE364(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put_float(rt, ctx.gpr[4] + 4u * i, value);
     }
 }
-// func_08ABB5F0(holder): when holder and *holder are set, the virtual +0x38 of *holder (a1 = holder).
-void func_08ABB5F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t holder = ctx.gpr[4];
-    if (holder == 0u) return;
-    const std::uint32_t object = word(rt, holder);
-    ctx.gpr[2] = object;
-    if (object == 0u) return;
-    const std::uint32_t table = word(rt, object);
-    const std::uint32_t function = word(rt, table + 0x38u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {object, holder});
-}
 // func_08AD58D8(this): sets the vtable 0x08CD6EA0, func_08AD5834(this), then func_08AD7DF8(this).
 void func_08AD58D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -494,21 +481,6 @@ void func_08BABD2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const std::uint32_t delta = call_set(rt, ctx, 0x08894D88u, {ctx.gpr[4], p});
     put16(rt, p, before + delta);
-}
-// func_08ABCBEC(holder, flag): when holder and *holder are set, the virtual +0x24 of *holder (a1 = holder, a2 = flag's
-// low byte).
-void func_08ABCBEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t holder = ctx.gpr[4];
-    const std::uint32_t flag = ctx.gpr[5] & 0xFFu;
-    if (holder == 0u) return;
-    const std::uint32_t object = word(rt, holder);
-    ctx.gpr[2] = object;
-    if (object == 0u) return;
-    const std::uint32_t table = word(rt, object);
-    const std::uint32_t function = word(rt, table + 0x24u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {object, holder, flag});
 }
 // func_08895074 / func_08895098 / func_088950BC() -> the byte-reversed word at +0x18 / +0xC / +8 of func_08894B68().
 void byte_reversed_member(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t offset) {
@@ -682,7 +654,6 @@ HOT107(0x08C4ACD0u, func_08C4ACD0, Word);
 HOT107(0x0894F1A0u, func_0894F1A0, Float);
 HOT107(0x08BBBE68u, func_08BBBE68, Word);
 HOT107(0x08BAE364u, func_08BAE364, Word);
-HOT107(0x08ABB5F0u, func_08ABB5F0, Word);
 // HOT107(0x08AD58D8u, func_08AD58D8, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT107(0x088DAF90u, func_088DAF90, Word);
 HOT107(0x08A04C14u, func_08A04C14, Word);
@@ -691,7 +662,6 @@ HOT107(0x088A2240u, func_088A2240, Word);
 HOT107(0x088D08B8u, func_088D08B8, Word);
 HOT107(0x088221BCu, func_088221BC, Word);
 HOT107(0x08BABD2Cu, func_08BABD2C, Word);
-HOT107(0x08ABCBECu, func_08ABCBEC, Word);
 HOT107(0x08895074u, func_08895074, Word);
 HOT107(0x08895098u, func_08895098, Word);
 HOT107(0x088950BCu, func_088950BC, Word);

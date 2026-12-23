@@ -890,32 +890,6 @@ void func_08A88948(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08A94B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4] + 0x14u); G[16] = word(rt, G[6]); G[4] = 0x08CB211Cu; G[17] = G[2] + G[5]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); store8(G[17], G[2]); } G[16] = s0; G[17] = s1; }
 void func_08AA91A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[7]; G[16] = G[6]; G[18] = word(rt, G[4] + 4u); G[4] = 0x08CB30B0u; if (G[18] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[18]; G[6] = G[16]; G[7] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x08C31374u); }
-// Saves f20 and a0 in s0, calls the virtual at +0x48 (object's vtable) and then the one at +0x44 with a0 = object, and
-// tail-jumps through the vtable slot +0x28 of the object with a0 = object and f12 = the original f20.
-void func_08ABFA60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const float argument = ctx.fpr[20];
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        put(rt, frame.at(0x10u), bits_of(argument));
-        const u32 first_vtable = word(rt, object);
-        const u32 first_method = word(rt, first_vtable + 0x48u);
-        ctx.gpr[3] = first_vtable;
-        call_indirect(rt, ctx, first_method, {object});
-        const u32 second_vtable = word(rt, object);
-        const u32 second_method = word(rt, second_vtable + 0x44u);
-        ctx.gpr[3] = second_vtable;
-        call_indirect(rt, ctx, second_method, {object});
-        const u32 vtable = word(rt, object);
-        target = word(rt, vtable + 0x28u);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[4] = object;
-        ctx.gpr[25] = target;
-    }
-    jump(ctx, target);
-}
 // 0x08AD1040: sums the float triples at a0+0x40 and a0+0x4C (the sums go to f15..f17), then calls 0x08B509EC with f0 = the float at a0+0x60 stored at sp+0.
 void func_08AD1040(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -1546,7 +1520,6 @@ HOT187(0x08AA8FD0u, func_08AA8FD0, Word);
 HOT187(0x08AAF838u, func_08AAF838, Word);
 HOT187(0x08ABAB44u, func_08ABAB44, Word);
 HOT187(0x08ABBBB8u, func_08ABBBB8, Word);
-HOT187(0x08ABFA60u, func_08ABFA60, Word);
 HOT187(0x08AC2A8Cu, func_08AC2A8C, Word);
 HOT187(0x08ACC2BCu, func_08ACC2BC, Word);
 HOT187(0x08ACC4ACu, func_08ACC4AC, Word);

@@ -300,46 +300,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // +0x24 through 0x08A7BDB0, 0x08CB3A48, the text at source + 0x14, 0x08CB3A58, the word at source + 0x18, 0x08CB3A5C (all
 // through 0x08AABA8C / 0x08AAB710 / 0x08AAB8F0) and assigns 0x08AAB540(sp + 4) to a0, releasing sp + 4.
 
-// 0x08ACD2EC (a0 = this, a1 = a flag byte): for a nonzero flag every entry (count word(this + 0x32C), stride 0xF0) gets
-// byte +0x50C set to 1 under its own lock at +0x4A0; for a zero flag they are cleared instead and each entry at
-// this + 0x448 is finished with 0x08B28C74.
-void func_08ACD2EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 flag = ctx.gpr[5] & 0xFFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;  // s1
-    const s32 count = static_cast<s32>(word(rt, self + 0x32Cu));
-    ctx.gpr[2] = static_cast<u32>(count);
-    if (count <= 0) return;
-    ctx.gpr[19] = 0u;   // s3
-    ctx.gpr[20] = 1u;   // s4
-    if (flag != 0u) {
-        u32 lock = self + 0x4A0u;  // s0
-        for (s32 index = 0; index < count; ++index) {
-            call_set(rt, ctx, 0x08B344E0u, {lock});
-            put8(rt, self + static_cast<u32>(index) * 0xF0u + 0x50Cu, 1u);
-            call_set(rt, ctx, 0x08B3457Cu, {lock});
-            lock += 0xF0u;
-        }
-        ctx.gpr[2] = 0u; // the failed loop test
-        return;
-    }
-    u32 lock = self + 0x4A0u;
-    for (s32 index = 0; index < count; ++index) {
-        call_set(rt, ctx, 0x08B344E0u, {lock});
-        put8(rt, self + static_cast<u32>(index) * 0xF0u + 0x50Cu, 0u);
-        call_set(rt, ctx, 0x08B3457Cu, {lock});
-        lock += 0xF0u;
-    }
-    u32 entry = self + 0x448u;
-    for (s32 index = 0; index < count; ++index) {
-        call_set(rt, ctx, 0x08B28C74u, {entry});
-        entry += 0xF0u;
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08B44698 (a0 = this, a1 = a request): 0x08B3F210(this + 0x8DC, word(a1)) or, when that answers nothing,
 // 0x08B3F144(this + 0x8DC, a1 + 0x1A) answers the entry; when the entry's word +8 differs from word(a1) the answer is 0.
 // Otherwise, with the object's virtual +0xA0 answering, the entry is filled (0x08B3F478(sp + 8), 0x08B36018(sp, 0, 0x58),
@@ -565,7 +525,6 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW18(address, name, kind) GT_DECOMP(address, gt::game::new_batch_18::name, gt::ReturnKind::kind)
 
-NEW18(0x08ACD2ECu, func_08ACD2EC, Word);
 NEW18(0x08BDD028u, func_08BDD028, Word);
 NEW18(0x08BF6B98u, func_08BF6B98, Word);
 NEW18(0x08BEB7BCu, func_08BEB7BC, Word);

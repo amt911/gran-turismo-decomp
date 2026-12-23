@@ -144,27 +144,6 @@ void initialise_three_arguments(Runtime &rt, AllegrexContext &ctx) {
 void func_08931F48(Runtime &rt, AllegrexContext &ctx) { initialise_three_arguments(rt, ctx); }
 void func_08931F9C(Runtime &rt, AllegrexContext &ctx) { initialise_three_arguments(rt, ctx); }
 
-// 0x08ABA064 (a0 = this): vtable 0x08CD5FB8, a list node at +4 linked in front of the global list head 0x08D77180 (its
-// link word at +4, its own address at +8), then 0x08C3C138(this + 0xC, this, 0x08D70000) — the relocated `lui a2, 0xA`
-// half is what a2 holds at the call — word(this + 0x18) = -1 and v0 = -1.
-void func_08ABA064(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, kS0);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CD5FB8u);
-    const u32 node = self + 0x4u;
-    const u32 previous = word(rt, 0x08D77180u);
-    ctx.gpr[3] = previous;
-    put(rt, node + 4u, self);
-    put(rt, node, previous);
-    put(rt, 0x08D77180u, node);
-    const u32 relocated_high = (0x08D77180u >> 16) << 16;  // what the relocated `lui a2, 0xA` holds
-    call(rt, ctx, 0x08C3C138u, {self + 0xCu, self, relocated_high});
-    put(rt, self + 0x18u, 0xFFFFFFFFu);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
 // 0x08B2C9B0 (a0 = this, a1, a2): vtable 0x08CDA710, 0x08B2C2C8(this + 0x58), then 0x08B2C8A0(this, a1, a2) (tail call).
 void func_08B2C9B0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -350,7 +329,6 @@ NEW2075(0x0899485Cu, func_0899485C, Word);
 NEW2075(0x089947C4u, func_089947C4, Word);
 NEW2075(0x08931F48u, func_08931F48, Word);
 NEW2075(0x08931F9Cu, func_08931F9C, Word);
-NEW2075(0x08ABA064u, func_08ABA064, Word);
 NEW2075(0x08B2C9B0u, func_08B2C9B0, Word);
 NEW2075(0x08B1CF70u, func_08B1CF70, Word);
 NEW2075(0x08AB9F60u, func_08AB9F60, Word);

@@ -340,66 +340,6 @@ void func_08C4CD2C(Runtime &rt, AllegrexContext &ctx) {
 // at +8 while below +0xC, else virtual slot 0x24 to peek and 0x28 to consume) and tests bit 8 of each character through the
 // table at the record's +0x7C; the flags step then ends in the tail call 0x08C54CFC with the record's +0x14 word, or answers 1.
 
-// 0x08ACAA20 (path = a1, records = a2, limit = a3, count_out = t0): parses up to 0x80 lines of the file at a1 through
-// 0x08C7A858; a line that passes the field tests is copied (0x40 bytes plus the word at the record's +8) into the 0x44-byte
-// record at records + n and the count is stored through t0. v0 = 0, or 0x80001000 for a bad argument.
-void func_08ACAA20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 path = ctx.gpr[5];
-    const u32 records = ctx.gpr[6];
-    const u32 limit = ctx.gpr[7];
-    const u32 count_out = ctx.gpr[8];
-    const bool bounded = records != 0u;
-    GuestFrame frame(ctx, 0x190u);
-    if (path == 0u) {
-        ctx.gpr[2] = 0x80001000u;
-        return;
-    }
-    if ((bounded && limit == 0u) || count_out == 0u) {
-        ctx.gpr[2] = 0x80001000u;
-        return;
-    }
-    put(rt, count_out, 0u);
-    const u32 handle = call(rt, ctx, 0x08C7A850u, {path});
-    if (static_cast<s32>(handle) < 0) {
-        ctx.gpr[2] = call(rt, ctx, 0x08ACA144u, {handle});
-        return;
-    }
-    const u32 buffer = frame.at(0x58u);
-    u32 stored = 0u;
-    u32 lines = 0u;
-    for (;;) {
-        put(rt, frame.at(0x158u), 0u);
-        const u32 status = call(rt, ctx, 0x08C7A858u, {handle, frame.at(0u)});
-        if (static_cast<s32>(status) < 0) break;
-        if (status == 0u) {
-            put(rt, count_out, stored);
-            break;
-        }
-        bool keep = call(rt, ctx, 0x08B35FD8u, {buffer, 0x08CB49C0u}) != 0u;
-        if (keep) keep = call(rt, ctx, 0x08B35FD8u, {buffer, 0x08CB49C4u}) != 0u;
-        if (keep) keep = (word(rt, frame.at(0u)) & 0xF000u) == 0x2000u;
-        u32 value = 0u;
-        if (keep) {
-            value = call(rt, ctx, 0x08B35F60u, {buffer});
-            keep = value >= 8u;
-            if (keep) keep = call(rt, ctx, 0x08B7C598u, {buffer, 0x08CB49C8u, 3u}) == 0u;
-            if (keep) {
-                keep = call(rt, ctx, 0x08B7C598u, {frame.at(0u) + value + 0x53u, 0x08CB49CCu, 5u}) == 0u;
-            }
-        }
-        if (keep && (!bounded || stored < limit)) {
-            const u32 target = records + stored * 0x44u;
-            call(rt, ctx, 0x08B7C830u, {target, buffer, 0x40u});
-            put(rt, target + 0x40u, word(rt, frame.at(8u)));
-            ++stored;
-        }
-        ++lines;
-        if (lines >= 0x80u) break;
-    }
-    call(rt, ctx, 0x08C7A860u, {handle});
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08B5A018 (self = a0, count = a1): the first-fit block list of self +0x200 / +0x204; when the free bytes at +0x208 are
 // enough the found block is split out through 0x08B59BC0 / 0x08B59D6C, otherwise the largest free run is recomputed over the
 // list at +0x206 and a block taken from it. v0 = the block index (0xFF when none).
@@ -490,5 +430,4 @@ NEW981(0x088763E8u, func_088763E8, Word);
 NEW981(0x088855A0u, func_088855A0, Word);
 NEW981(0x088B6C1Cu, func_088B6C1C, Word);
 NEW981(0x08A1F5D4u, func_08A1F5D4, Word);
-NEW981(0x08ACAA20u, func_08ACAA20, Word);
 NEW981(0x08C4CD2Cu, func_08C4CD2C, Word);

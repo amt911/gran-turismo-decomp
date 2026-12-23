@@ -187,64 +187,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // +8 value is not below the record's) into the global table at 0x08CFFA10, then runs +0x10 on every remaining entry and
 // tail-calls 0x08ABA264.
 
-// 0x08AC35F0 (a0 = source, a1 = output record, a2 = a value): clears the record and, when the source's first word is negative
-// or the value is below its +8 field, prepares the source (0x08AC2D10, 0x08AC3570); 0x08C7A858 then writes into the record
-// and a positive answer bumps the counter at +8. v0 = 1 when it was written, else 0.
-void func_08AC35F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = out;
-    ctx.gpr[17] = value;
-    ctx.gpr[16] = self;
-    put(rt, out, 0u);
-    put(rt, out + 8u, 0u);
-    put(rt, out + 0xCu, 0u);
-    put8(rt, out + 0x58u, 0u);
-    if (static_cast<s32>(word(rt, self)) < 0) {
-        if (call(rt, ctx, 0x08AC2D10u, {self}) == 0u) {
-            ctx.gpr[2] = 0u;
-            ctx.gpr[3] = 0u;
-            return;
-        }
-    }
-    u32 current = word(rt, self + 8u);
-    if (static_cast<s32>(value) < static_cast<s32>(current)) {
-        if (call(rt, ctx, 0x08AC2D10u, {self}) == 0u) {
-            ctx.gpr[2] = 0u;
-            ctx.gpr[3] = 0u;
-            return;
-        }
-        current = word(rt, self + 8u);
-    }
-    // The asm tests `current < value` on every path (the slt in the delay slot of the first branch and again after the
-    // reload), so the 0x08AC3570 call also happens when value > current without the first call.
-    if (static_cast<s32>(current) < static_cast<s32>(value) &&
-        call(rt, ctx, 0x08AC3570u, {self, value - current}) == 0u) {
-        call(rt, ctx, 0x08AC2CDCu, {self});
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    const u32 status = call(rt, ctx, 0x08C7A858u, {word(rt, self), out});
-    if (static_cast<s32>(status) < 0) {
-        call(rt, ctx, 0x08AC2CDCu, {self});
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    if (status == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    put(rt, self + 8u, word(rt, self + 8u) + 1u);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = 1u;
-}
-
 // 0x08AF3084 (a0 = object, a1 = record): the record's +4 (or, when that is null, +8) is an object whose virtual +8 fills a
 // stack vector; with a non-zero +0x14 the vector is scaled by sqrt(+0x14 * pi/360) * +0x10, then an angle is derived from
 // +0xC/+0x18 and the vector is handed to 0x08B4E734. The no-object path calls 0x08AF4294 and returns a0.
@@ -280,4 +222,3 @@ void func_08AC35F0(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p7::name, gt::ReturnKind::kind)
 
-NEW956(0x08AC35F0u, func_08AC35F0, Word);

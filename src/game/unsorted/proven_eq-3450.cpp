@@ -217,28 +217,6 @@ void func_08AC1264(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC1060u, {ctx.gpr[4], ctx.gpr[5], sp, sp + 0x8u, flag});
 }
 
-// 0x08AC12E4 (a3 = source, a4 = flag): as 0x08AC1264 but the callee is 0x08AC0F08 and the flag goes in a5.
-void func_08AC12E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = ctx.gpr[29];
-    const u32 flag = ctx.gpr[8] & 0xFFu;
-    ctx.gpr[9] = flag;
-    const u32 source = ctx.gpr[7];
-    const u32 low = word(rt, source);
-    const u32 high = word(rt, source + 4u);
-    ctx.gpr[3] = high;
-    ctx.gpr[2] = low;
-    rt.memory().store32(sp + 0x8u, low);
-    rt.memory().store32(sp + 0xCu, high);
-    rt.memory().store32(sp + 0x0u, 0u);
-    rt.memory().store32(sp + 0x4u, 0u);
-    rt.memory().store32(sp + 0x10u, 0u);
-    rt.memory().store32(sp + 0x14u, 0u);
-    ctx.gpr[8] = sp + 0x8u;
-    ctx.gpr[7] = sp;
-    call(rt, ctx, 0x08AC0F08u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], sp, sp + 0x8u, flag});
-}
-
 // 0x08ABB16C is skipped: its v0 on the empty-list path comes from a lui whose relocated value the draft could not pin.
 
 // Registration: the function address, its body, and what the return value is (v0 is the result on every path).
@@ -261,7 +239,6 @@ NEWM(0x08ACC13Cu, func_08ACC13C, Word);
 NEWM(0x08ACB5BCu, func_08ACB5BC, Word);
 NEWM(0x08ACC9D0u, func_08ACC9D0, Word);
 NEWM(0x08AC1264u, func_08AC1264, Word);
-NEWM(0x08AC12E4u, func_08AC12E4, Word);
 
 } // namespace new_batch_main_3450
 } // namespace gt::game

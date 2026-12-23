@@ -229,23 +229,6 @@ void store_byte_from_virtual(Runtime &rt, AllegrexContext &ctx, u32 member_offse
 // --- 0x08AC77B0: clears a flag when a float member is zero, then drops the held block at +0x56C --------------------------------
 
 // --- 0x08ACE96C: builds a rendering object and keeps it at +0xE4 ---------------------------------------------------------------
-void func_08ACE96C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = argument;
-    rt.memory().store8(argument + 0xE8u, 1u);
-    put(rt, frame.at(4u), 0x800u);
-    put(rt, frame.at(0xCu), argument);
-    put(rt, frame.at(8u), 0x08ACD7E8u);
-    put(rt, frame.at(0u), 0u);
-    const u32 first = call_set(rt, ctx, 0x08B2E314u, {3u, 0xFFFFFFFEu, third});
-    const u32 second = call_set(rt, ctx, 0x08B2E134u, {first});
-    const u32 created = call_set(rt, ctx, 0x08B1B92Cu, {frame.at(8u), frame.at(0u), second, 0u});
-    put(rt, argument + 0xE4u, created);
-}
-
 // --- 0x08B0D510 and 0x08B0D790: sums (a virtual's 64-bit size >> 10) over a linked list --------------------------------------
 // The virtual answers in v0:v1 (a 64-bit byte count); the page count is its value + 0x3FF shifted right by 10.
 u32 sum_pages_of_list(Runtime &rt, AllegrexContext &ctx, u32 member_offset) {
@@ -395,4 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p7::name, gt::ReturnKind::kind)
-NEW15(0x08ACE96Cu, func_08ACE96C, Word);

@@ -193,22 +193,6 @@ void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08AC38AC: releases the block at +0x18C, after a teardown the flag byte at +0x1B4 asks for -------------------------------
 
 // --- 0x08AC77B0: clears a flag when a float member is zero, then drops the held block at +0x56C --------------------------------
-void func_08AC77B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self + 8u;
-    ctx.gpr[17] = self;
-    call_set(rt, ctx, 0x08B34888u, {self + 8u});
-    if (float_at(rt, self + 0x560u) == 0.0f) rt.memory().store8(self + 0x566u, 0u);
-    const u32 pending = word(rt, self + 0x56Cu);
-    ctx.gpr[16] = pending;
-    put(rt, self + 0x56Cu, 0u);
-    call_set(rt, ctx, 0x08B34B24u, {self + 8u});
-    if (pending != 0u) call_set(rt, ctx, 0x08AC69C0u, {pending});
-    put(rt, self + 0x5A4u, 0u);
-}
-
 // --- 0x08ACE96C: builds a rendering object and keeps it at +0xE4 ---------------------------------------------------------------
 
 // --- 0x08B0D510 and 0x08B0D790: sums (a virtual's 64-bit size >> 10) over a linked list --------------------------------------
@@ -264,31 +248,6 @@ void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
 // --- a family of wrappers around the property bag -----------------------------------------------------------------------------
 
 // --- 0x08ABAB9C: links a node into the list at +0x44/+0x48 once, then finishes on the lock at +0x14 ---------------------------
-void func_08ABAB9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 node = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = node;
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = self + 0x14u;
-        call_set(rt, ctx, 0x08B34888u, {self + 0x14u});
-        if (rt.memory().load8(node + 0x10u) == 0u) {
-            rt.memory().store8(node + 0x10u, 1u);
-            const u32 last = word(rt, self + 0x48u);
-            if (last == 0u) {
-                put(rt, self + 0x44u, node);
-            } else {
-                put(rt, last + 4u, node);
-            }
-            put(rt, self + 0x48u, node);
-            call_set(rt, ctx, 0x08B28BE8u, {self + 0x14u});
-        }
-    }
-    tail_call(ctx, 0x08B34B24u, {self + 0x14u});
-}
-
 // --- 0x08ACB484 and 0x08ACC640: waits out a flag byte, runs the object's virtual at +0x20, answers its word at +0x90 ---------
 
 // @@APPEND@@
@@ -302,6 +261,4 @@ NEW15(0x08B32460u, func_08B32460, Word);
 NEW15(0x08BC1240u, func_08BC1240, Word);
 NEW15(0x08879FC8u, func_08879FC8, Word);
 NEW15(0x089BF71Cu, func_089BF71C, Word);
-NEW15(0x08AC77B0u, func_08AC77B0, Word);
 NEW15(0x08B40080u, func_08B40080, Word);
-NEW15(0x08ABAB9Cu, func_08ABAB9C, Word);

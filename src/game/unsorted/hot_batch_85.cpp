@@ -526,37 +526,6 @@ void func_08B93F38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x14u, count + 1u);
 }
 
-// func_08AD97D8(index): the object at 0x08D405D0 has a current index at +0x14: for index < 3, v0 = the old one, and a different index is stored (before func_08AE2160(index) runs, as the delay slot of the call
-// does); for larger indexes an error is logged by func_08AD83B8(the word at 0x08CDFB40, 0x08C9085C, 0x43C, 0x08C90A18, index) when bit 0 of the word at 0x08CDFB3C is set. v0 = -1 in that case.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an index of 3 or more (the `beqz v1` to 08AD981C: the error log by func_08AD83B8 when bit 0 of the word at 0x08CDFB3C is set, else v0 = -1); every compared call has an index below 3.
-void func_08AD97D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t state = 0x08D405D0u;
-    const std::uint32_t index = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[5] = state;
-    const std::uint32_t previous = word(rt, state + 0x14u);
-    if (index < 3u) {
-        ctx.gpr[3] = 1u;
-        if (previous != index) {
-            put(rt, state + 0x14u, index);
-            (void)call_keep(rt, ctx, 0x08AE2160u, {index, state});
-        }
-        ctx.gpr[2] = previous;
-        return;
-    }
-    const std::uint32_t flags = word(rt, 0x08CDFB3Cu);
-    ctx.gpr[3] = flags & 1u;
-    ctx.gpr[5] = 0x08C9085Cu;
-    ctx.gpr[7] = 0x08C90A18u;
-    ctx.gpr[8] = index;
-    ctx.gpr[6] = 0x43Cu;
-    if ((flags & 1u) != 0u) {
-        ctx.gpr[2] = 0x08CE0000u;
-        (void)call_keep(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C9085Cu, 0x43Cu, 0x08C90A18u, index});
-    }
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
 // func_08BB3AE4(this, at, value): this = {begin +0, end +4, capacity +8} of 4-byte items. When the array is full (end == capacity) or `at` is not the end, func_08BB35FC(this, at, value) inserts; otherwise the
 // word *value is stored at the end (when the end is not null) and the end moves on by 4. v0 = begin (re-read after the call) + ((at - begin) >> 2) * 4.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the append in place (`end != capacity` and `end == at`: 08BB3B28 stores *value at the end, with the null-end case): the array is full in every compared call, so func_08BB35FC always runs.
@@ -661,63 +630,6 @@ void func_08B7DCA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B7DCE4u, {a0, a1, reentrant + 0x5Cu, 1u});
 }
 
-// func_08ADDE30(this): sets up a pool at 0x08D40674: memset(pool, 0, 0x2BC); func_08AD8960(this, 0x08C9100C, &count, 0x20) answers the number of blocks; pool[0x2C] = pool[0x30] = 0x1000 and 32 slots
-// (+0x34, +0x38 = 0x1000, +0x134 = 0, +0x138 = count - 1, 8 bytes apart); pool[0x28] = count; a buffer func_08AD84B4(count << 8, 1) goes to pool[0x24]; without one the answer is 0; otherwise two list heads
-// (pool + 4 and pool + 0x14) are made empty and func_08AD8C18(pool + 0x14, buffer, count, 0x100) fills the free list, pool[0] = 1 and the answer is 1.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08AD84B4 answering 0 (the `beqz` to 08ADDF20: v0 = 0 before the two list heads and func_08AD8C18); every compared call gets a buffer.
-void func_08ADDE30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t pool = 0x08D40674u;
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0x2BCu;
-    (void)call_keep(rt, ctx, 0x08B36018u, {pool, 0u, 0x2BCu});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0x08C9100Cu;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = 0x20u;
-    (void)call_keep(rt, ctx, 0x08AD8960u, {self, 0x08C9100Cu, frame.at(0u), 0x20u});
-    const std::uint32_t count = word(rt, frame.at(0u));
-    put(rt, pool + 0x30u, 0x1000u);
-    put(rt, pool + 0x2Cu, 0x1000u);
-    for (std::uint32_t slot = 0; slot < 32u; ++slot) {
-        put(rt, pool + slot * 8u + 0x34u, 0x1000u);
-        put(rt, pool + slot * 8u + 0x38u, 0x1000u);
-        put(rt, pool + slot * 8u + 0x134u, 0u);
-        put(rt, pool + slot * 8u + 0x138u, count - 1u);
-    }
-    put(rt, pool + 0x28u, count);
-    ctx.gpr[4] = count << 8;
-    ctx.gpr[5] = 1u;
-    const std::uint32_t buffer = call_keep(rt, ctx, 0x08AD84B4u, {count << 8, 1u});
-    put(rt, pool + 0x24u, buffer);
-    ctx.gpr[3] = 0u;
-    if (buffer == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t head_a = pool + 4u, head_b = pool + 0x14u;
-    ctx.gpr[8] = 0xFFFFFFFFu;
-    ctx.gpr[5] = buffer;
-    const std::uint32_t pool_count = word(rt, pool + 0x28u);
-    put(rt, pool + 4u, head_a);
-    ctx.gpr[4] = head_b;
-    ctx.gpr[6] = pool_count;
-    ctx.gpr[7] = 0x100u;
-    put(rt, head_a + 0xCu, 0u);
-    put(rt, head_b + 8u, 0xFFFFFFFFu);
-    put(rt, head_a + 4u, head_a);
-    put(rt, head_a + 8u, 0xFFFFFFFFu);
-    put(rt, pool + 0x14u, head_b);
-    put(rt, head_b + 4u, head_b);
-    ctx.gpr[3] = head_b;
-    put(rt, head_b + 0xCu, 0u);
-    (void)call_keep(rt, ctx, 0x08AD8C18u, {head_b, buffer, pool_count, 0x100u});
-    put(rt, pool, 1u);
-    ctx.gpr[3] = 1u;
-    ctx.gpr[2] = 1u;
-}
-
 }  // namespace
 }  // namespace hot_batch_85
 }  // namespace gt::game
@@ -753,7 +665,6 @@ HOT85(0x08B2A594u, func_08B2A594, Word);
 HOT85(0x08B93F38u, func_08B93F38, Word);
 // Not registered: every compared range was shorter than 0x88 bytes (only the tail call to func_08BDA574 ran; the insertion loop never did).
 // HOT85(0x08BDA64Cu, func_08BDA64C, Word);
-HOT85(0x08AD97D8u, func_08AD97D8, Word);
 // Not registered: the compared cases erase at the end of the array (nothing moves, no memory changed).
 // HOT85(0x08BBB6F8u, func_08BBB6F8, Word);
 // Not registered: the compared cases erase at the end of the array (nothing moves, no memory changed).
@@ -773,4 +684,3 @@ HOT85(0x08B7DCA4u, func_08B7DCA4, Word);
 // HOT85(0x08AD5460u, func_08AD5460, Word);
 // Not registered: its one call per route is not comparable (import stub 0x08C7B168, sceUtility).
 // HOT85(0x08B32228u, func_08B32228, Word);
-HOT85(0x08ADDE30u, func_08ADDE30, Word);

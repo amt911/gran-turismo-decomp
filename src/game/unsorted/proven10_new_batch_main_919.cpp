@@ -152,21 +152,6 @@ void swap_into_tail(Runtime &rt, AllegrexContext &ctx, u32 tail) {
 // 0x08ACCD34 (a0, a1 = object, a2 = a word, a3 = an argument): a2 is stored at the global 0x08D00408 and its address becomes
 // a3; the tail call func_08C7AD20 gets word(a1+0xB4), word(a1+0xBC), word(a1+0xD0), 0x08D00408 and a3 as t0.
 
-// 0x08AD0878: func_08B2F0D4(a0..a3) runs under a 0x10 frame, then slot 0x24 of the vtable of the singleton word 0x08CFFAAC
-// is tail-called with the singleton as a0.
-void func_08AD0878(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B2F0D4u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    }
-    const u32 object = word(rt, 0x08CFFAACu);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x24u);
-    ctx.gpr[3] = table;
-    ctx.gpr[25] = target;
-    tail_call(ctx, target, {object});
-}
-
 // 0x08AD08D8: func_08B1A8D4(a0) and then func_08B1AB08(a0) run under a 0x10 frame; v0 = 0.
 
 // 0x08B114A4: func_08B11434(a0) runs with s0 = a1, then func_08B10A40(a1) takes over.
@@ -188,4 +173,3 @@ void func_08AD0878(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW919(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_919_p10::name, gt::ReturnKind::kind)
-NEW919(0x08AD0878u, func_08AD0878, Word);

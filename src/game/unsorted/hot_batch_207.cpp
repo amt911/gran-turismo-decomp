@@ -754,35 +754,6 @@ void func_08A99728(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Locks self's head object +0xA8, marks it (0x08ACBC10), and when its +0xA5 and +0xA4 bytes are both clear calls
 // 0x08ACB788 on it, runs its virtual +0x1C and sets +0xA5; then unlocks and returns 1 or, when either byte was set, 0.
 void func_08ACBC78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = 0u; G[17] = G[5]; G[16] = G[4]; G[2] = word(rt, G[4]); G[18] = G[2] + 0xA8u; G[4] = G[18]; call_here(rt, ctx, 0x08B34888u); G[4] = word(rt, G[16]); call_here(rt, ctx, 0x08ACBC10u); G[3] = word(rt, G[16]); G[2] = load8(G[3] + 0xA5u); G[5] = G[17]; if (G[2] == 0u) { G[2] = load8(G[3] + 0xA4u); G[4] = G[3]; if (G[2] == 0u) { G[19] = 1u; call_here(rt, ctx, 0x08ACB788u); G[4] = word(rt, G[16]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x1Cu); call_here(rt, ctx, G[2]); G[3] = word(rt, G[16]); G[2] = 1u; store8(G[3] + 0xA5u, G[2]); } } G[4] = G[18]; call_here(rt, ctx, 0x08B34B24u); G[2] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Looks up slot `index` in the table at 0x08D40674 (count at +0x28, base at +0x24, 0x100 bytes per slot): a valid index
-// whose slot's +0xC bit 0 is set and whose +0x8B byte lacks bit 1 owns the slot, which is returned; anything else reports
-// through 0x08AD83B8 when `report` is set (0x08CDFB3C bit 1 selects it) and gives 0.
-void func_08ADDD88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 index = G[4];
-    const u32 report = G[5];
-    const u32 table = 0x08D40674u;
-    if (static_cast<s32>(index) >= 0 && static_cast<s32>(word(rt, table + 0x28u) - 1u) >= static_cast<s32>(index)) {
-        const u32 slot = word(rt, table + 0x24u) + (index << 8);
-        if ((word(rt, slot + 0xCu) & 1u) != 0u && (load8(slot + 0x8Bu) & 2u) == 0u) {
-            G[2] = slot;
-            return;
-        }
-    }
-    if (report != 0u) {
-        G[2] = 0x08CE0000u;
-        G[5] = 0x08C90FE4u;
-        G[6] = 0x6Au;
-        G[7] = 0x08C90FF0u;
-        G[9] = index;
-        if ((word(rt, 0x08CDFB3Cu) & 2u) != 0u) {
-            G[4] = word(rt, 0x08CDFB44u);
-            call_here(rt, ctx, 0x08AD83B8u);
-        }
-    }
-    G[5] = 0u;
-    G[2] = 0u;
-}
 // Under the lock at self+4, adds the f0 of every node reached through self+0xFC's +8 link (each node's virtual +0x14) onto
 // the count at self+0x108 converted to float, then divides by the count at self+0x104 (1.0 when it is zero) and unlocks.
 // f0 = the ratio; f20 / f21 are kept in the frame across the calls, as the original spills them.
@@ -1151,7 +1122,6 @@ HOT207(0x0898D484u, func_0898D484, Word);
 HOT207(0x08A38B2Cu, func_08A38B2C, Word);
 // HOT207(0x08A99728u, func_08A99728, Word);  // no comparable synthetic case yet
 // HOT207(0x08ACBC78u, func_08ACBC78, Word);  // no comparable synthetic case yet
-HOT207(0x08ADDD88u, func_08ADDD88, Word);
 // HOT207(0x08B0E4B8u, func_08B0E4B8, Float);  // no comparable synthetic case yet
 HOT207(0x08B1BB44u, func_08B1BB44, Word);
 HOT207(0x08B2B828u, func_08B2B828, Word);

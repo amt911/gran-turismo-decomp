@@ -269,48 +269,6 @@ void func_08A563E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // looked up (0x08A60BF4) and, unless it is `self`, released (0x08A5BAD8(self, its word)); the temporary is released
 // (0x08A5B9EC(sp)). v0 = that last release's result.
 
-// 0x08AC0290 (a0 unused, a1 = holder): 0x08B0C880(holder) fails with v0 < 0; otherwise the table at word(holder + 8) has
-// its callback at +0x130 run with its context at +0x134 (or -1 without one), the holder is released (0x08B0C71C) and v0 is
-// the answer.
-void func_08AC0290(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 holder = ctx.gpr[5];
-    const u32 table = word(rt, holder + 8u);
-    ctx.gpr[17] = holder;
-    ctx.gpr[18] = table;
-    const u32 first = call(rt, ctx, 0x08B0C880u, {holder});
-    ctx.gpr[16] = first;
-    u32 result = first;
-    if (static_cast<s32>(first) >= 0) {
-        const u32 callback = word(rt, table + 0x130u);
-        result = 0xFFFFFFFFu;
-        if (callback != 0u) result = call_indirect(rt, ctx, callback, {word(rt, table + 0x134u)});
-        call(rt, ctx, 0x08B0C71Cu, {holder});
-    }
-    ctx.gpr[2] = result;
-}
-
-// 0x08AC03E0 (a0 = this, a1 = first, a2 = second, a3 = flag in its byte): with the flag the pair goes to 0x08B1554C(object,
-// first, second, flag), without it a two-word record {first, second} goes to 0x08B0C650(object, record), object being the word
-// at word(this + 8) + 0x54; the answer is kept at +0x1C and v0 = 1 when it is 0 or positive, else 0.
-void func_08AC03E0(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    ctx.gpr[16] = self;
-    const u32 object = word(rt, word(rt, self + 8u) + 0x54u);
-    if (flag != 0u) {
-        put(rt, self + 0x1Cu, call(rt, ctx, 0x08B1554Cu, {object, first, second, flag}));
-    } else {
-        put(rt, frame.at(0u), first);
-        put(rt, frame.at(4u), second);
-        put(rt, self + 0x1Cu, call(rt, ctx, 0x08B0C650u, {object, frame.at(0u)}));
-    }
-    ctx.gpr[2] = static_cast<s32>(word(rt, self + 0x1Cu)) >= 0 ? 1u : 0u;
-}
-
 // 0x08AEEE50 (a0 = this, a1 = a count, a2 = a value): 0x08AEEEF4(this, count, value) sets the scene, then the seven-argument
 // 0x08AEED10(this, 1, count, value, 0, 0, 0) and 0x08AEEFD4(this, 1) finish. v0 = the last call's result.
 
@@ -447,8 +405,6 @@ NEW14(0x08C3D0C8u, func_08C3D0C8, Word);
 NEW14(0x088EF470u, func_088EF470, Word);
 NEW14(0x089DA768u, func_089DA768, Float);
 NEW14(0x08A563E8u, func_08A563E8, Word);
-NEW14(0x08AC0290u, func_08AC0290, Word);
-NEW14(0x08AC03E0u, func_08AC03E0, Word);
 NEW14(0x08B0C650u, func_08B0C650, Word);
 NEW14(0x08B85860u, func_08B85860, Word);
 NEW14(0x08C4130Cu, func_08C4130C, Word);

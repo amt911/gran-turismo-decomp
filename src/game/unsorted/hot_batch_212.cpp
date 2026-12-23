@@ -582,29 +582,6 @@ void func_08AB06CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Remainder of the byte (unsigned) at self + 0x14 divided by the second getter's value (+0x44 of the objects behind a3):
 // the remainder goes to 0x08A85B1C, the result is stored through the target a1, and the temporary is released.
 void func_08AB1E50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[16] = word(rt, G[7]); G[18] = G[4]; G[4] = 0x08CB3AF0u; G[19] = G[5]; G[17] = G[7]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x44u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[16] = word(rt, G[17]); G[4] = 0x08CB3AF0u; G[17] = load8(G[18] + 0x14u); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x44u); G[4] = G[16]; call_here(rt, ctx, G[2]); if (G[2] == 0u) { ctx.lo = 0xFFFFFFFFu; ctx.hi = G[17]; } else { ctx.lo = G[17] / G[2]; ctx.hi = G[17] % G[2]; } G[4] = frame.at(0u); G[5] = ctx.hi; call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[19]; if (G[19] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Looks up the record that 0x08ADDCD4 finds (key 0x08C9121C). When it exists, the record's byte (signed), halfword (signed),
-// word, word and byte (unsigned) go to the pointers a1..t1 that are set; returns 1 when found, else 0.
-void func_08AE0BAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 out_byte = ctx.gpr[5];
-    const u32 out_half = ctx.gpr[6];
-    const u32 out_word = ctx.gpr[7];
-    const u32 out_word2 = ctx.gpr[8];
-    const u32 out_byte2 = ctx.gpr[9];
-    ctx.gpr[5] = 0x08C9121Cu;
-    call_here(rt, ctx, 0x08ADDCD4u);
-    const u32 record = ctx.gpr[2];
-    ctx.gpr[3] = record;
-    ctx.gpr[2] = 0u;
-    if (record != 0u) {
-        if (out_byte != 0u) put(rt, out_byte, sext(load8(record + 0x10u), 8));
-        if (out_half != 0u) put(rt, out_half, sext(load16(record + 0x12u), 16));
-        if (out_word != 0u) put(rt, out_word, word(rt, record + 0x14u));
-        if (out_word2 != 0u) put(rt, out_word2, word(rt, record + 0x18u));
-        if (out_byte2 != 0u) put(rt, out_byte2, load8(record + 0x11u));
-        ctx.gpr[2] = 1u;
-    }
-}
 // Virtual call on the object in t1 (vtable +0x40) with a1 = 0; the other argument registers and the caller's two stack
 // slots stay as they are. Its result becomes t1, and the function tail-calls 0x08B52B00 with self + 0x2C as a0.
 // Builds the float pair from the flag at self + 0xE2 (bit 2 set: (0, 1, 0, 1), clear: (1, 0, 0, 1)) for 0x08B5A838,
@@ -726,7 +703,6 @@ HOT212(0x08A110C4u, func_08A110C4, Word);
 // HOT212(0x08A96560u, func_08A96560, Word);  // no comparable synthetic case yet
 // HOT212(0x08AB06CCu, func_08AB06CC, Word);  // no comparable synthetic case yet
 // HOT212(0x08AB1E50u, func_08AB1E50, Word);  // no comparable synthetic case yet
-HOT212(0x08AE0BACu, func_08AE0BAC, Word);
 // HOT212(0x08B10A7Cu, func_08B10A7C, Word);  // no comparable synthetic case yet
 // HOT212(0x08B1A338u, func_08B1A338, Word);  // no comparable synthetic case yet
 HOT212(0x08B8782Cu, func_08B8782C, Word);

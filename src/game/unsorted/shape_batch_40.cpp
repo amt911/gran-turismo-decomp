@@ -411,22 +411,6 @@ void func_088F6A0C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Finds an entry and applies the operation to it, -1 when absent.
-void func_08ADD0AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 third = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    const GuestResult found = call_guest(rt, ctx, 0x08ADBE98u, {self, name, 0u}, {});
-    ctx.gpr[2] = found.v0;
-    ctx.gpr[3] = found.v1;
-    u32 result = 0xFFFFFFFFu;
-    if (found.v0 != 0u) result = call(rt, ctx, 0x08ADCF48u, {found.v0, found.a1, first, second, third});
-    ctx.gpr[2] = result;
-}
-
 // Index of the active entry with the given id.
 void func_08AEFAD8(Runtime &rt, AllegrexContext &ctx) {
     const u32 id = ctx.gpr[4];
@@ -1212,7 +1196,6 @@ SHAPE40(0x08BBC7A0u, func_08BBC7A0, Word);
 SHAPE40(0x08BBD9D4u, func_08BBD9D4, Word);
 SHAPE40(0x088F6758u, func_088F6758, Void);
 SHAPE40(0x088F6A0Cu, func_088F6A0C, Void);
-SHAPE40(0x08ADD0ACu, func_08ADD0AC, Word);
 SHAPE40(0x08AEFAD8u, func_08AEFAD8, Word);
 SHAPE40(0x08B19DC8u, func_08B19DC8, Word);
 SHAPE40(0x08B5168Cu, func_08B5168C, Word);

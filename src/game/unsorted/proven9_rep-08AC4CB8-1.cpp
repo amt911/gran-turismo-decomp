@@ -186,65 +186,6 @@ void destroy_with_vectors(Runtime &rt, AllegrexContext &ctx) {
 // v0 = 0x08D70000 (a lui leftover) when no release call ran, else the last call's result.
 // Unsure (asm): the a1 a callee leaves in the position-past-the-end path, taken as the found position.
 
-// 0x08AC4CB8 (a0, a1 = stream object, a2 = lower bound, a3 = span, t0 = optional flag byte): reads a range (offset, length, position)
-// from 0x08C7AD00(a0, ...) and checks it lies inside [a2, a2 + a3]; the stream's size (virtual slot 0x1C answers an object holding a
-// 64-bit size at +0xB8 / +0xBC) must exceed the 32-bit position; then slot 0x14 seeks (a high word < 0 fails), slot 0x10 reads
-// `length` bytes at offset; the flag byte is set to 1 when fewer than `length` came back and a positive count goes to
-// 0x08C7ACC8(a0, count) (a negative answer fails). v0 = the count, 0 for nothing to read, -1 for a failure.
-void func_08AC4CB8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 file = ctx.gpr[4];
-    const u32 stream = ctx.gpr[5];
-    const u32 lower = ctx.gpr[6];
-    const u32 span = ctx.gpr[7];
-    const u32 flag = ctx.gpr[8];
-    s32 count = -1;
-    if (flag != 0u) put_byte(rt, flag, 0u);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    const s32 status = static_cast<s32>(call(rt, ctx, 0x08C7AD00u, {file, frame.at(0u), frame.at(4u), frame.at(8u)}));
-    ctx.gpr[2] = static_cast<u32>(-1);
-    if (status >= 0) {
-        const u32 offset = word(rt, frame.at(0u));
-        const u32 length = word(rt, frame.at(4u));
-        const u32 upper = span + lower;
-        if (offset == 0u) {
-            count = 0;
-        } else if (length == 0u) {
-            count = 0;
-        } else if (offset >= lower && offset < upper && offset + length >= lower && offset + length <= upper) {
-            // a1, a2 stay as they are; a3 is upper (set by the asm at 08AC4D30, not the entry span)
-            const GuestResult info = call_virtual(rt, ctx, stream, 0x1Cu, {stream, ctx.gpr[5], ctx.gpr[6], upper});
-            const u32 position = word(rt, frame.at(8u));
-            const u32 size_low = word(rt, info.v0 + 0xB8u);
-            const u32 size_high = word(rt, info.v0 + 0xBCu);
-            const u32 position_high = static_cast<u32>(static_cast<s32>(position) >> 31);
-            bool inside = false;
-            if (static_cast<s32>(position) >= 0) {
-                if (position_high < size_high) inside = true;
-                else if (position_high == size_high && position < size_low) inside = true;
-            }
-            if (inside) {
-                if (static_cast<s32>(word(rt, frame.at(4u))) <= 0) {
-                    count = 0;
-                } else {
-                    const GuestResult sought = call_virtual(rt, ctx, stream, 0x14u, {stream, 0u, position, position_high});
-                    if (static_cast<s32>(sought.v1) >= 0) {
-                        const u32 got = call_virtual(rt, ctx, stream, 0x10u, {stream, word(rt, frame.at(0u)), word(rt, frame.at(4u))}).v0;
-                        if (static_cast<s32>(got) >= 0) {
-                            count = static_cast<s32>(got);
-                            if (flag != 0u && count < static_cast<s32>(word(rt, frame.at(4u)))) put_byte(rt, flag, 1u);
-                            if (count > 0 && static_cast<s32>(call(rt, ctx, 0x08C7ACC8u, {file, static_cast<u32>(count)})) < 0) count = -1;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    ctx.gpr[2] = static_cast<u32>(count);
-}
-
 // 0x08B22894 (a0 = object): with the ring object at +0x64 (zero: v0 = 0, nothing else), after 0x08B344E0(this + 4) copies as many
 // 0xF8-byte records as the count at +0x4C says: from the read position of the block at this + 0x40 (base + index * stride, words
 // +0x10, +8, +0x14) into the write position of the ring (+0x10, +4, +0x14), each followed by 0x08B21C74(destination),
@@ -619,4 +560,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p9::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08AC4CB8u, func_08AC4CB8, Word);

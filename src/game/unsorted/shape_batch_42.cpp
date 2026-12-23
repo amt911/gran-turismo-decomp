@@ -362,37 +362,6 @@ void func_08A1BE70(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 0x14u + 0x4u, 0x08D77110u);
 }
 
-// Soft knee over several channels: divides each sample by 1 + a gain that grows above the threshold.
-void func_08AB8D4C(Runtime &rt, AllegrexContext &ctx) {
-    u32 sources = ctx.gpr[4];
-    u32 destinations = ctx.gpr[5];
-    const s32 channels = static_cast<s32>(ctx.gpr[6]);
-    const s32 count = static_cast<s32>(ctx.gpr[7]);
-    const u32 source_step = ctx.gpr[8] << 2;
-    const u32 destination_step = ctx.gpr[9] << 2;
-    const float knee = ctx.fpr[13], curve = ctx.fpr[14];
-    const float inverse_threshold = 1.0f / ctx.fpr[12];
-    if (channels <= 0) return;
-    for (s32 channel = 0; channel != channels; ++channel, sources += 4u, destinations += 4u) {
-        u32 source = word(rt, sources);
-        u32 destination = word(rt, destinations);
-        if (count <= 0) continue;
-        for (s32 index = 0; index != count; ++index) {
-            const float sample = float_at(rt, source);
-            float over = psp_mul(inverse_threshold, std::fabs(sample)) - 1.0f;
-            float square = 0.0f;
-            if (over < 0.0f) over = 0.0f;
-            else square = psp_mul(over, over);
-            const float shaped = psp_mul(curve, square);
-            float gain = psp_mul(over, knee) + shaped;
-            if (!(gain < over)) gain = over;
-            source += source_step;
-            put_float(rt, destination, sample / (gain + 1.0f));
-            destination += destination_step;
-        }
-    }
-}
-
 // Copies a 0x1484-byte record from a1 to a0.
 void func_08AB7CD4(Runtime &rt, AllegrexContext &ctx) {
     const u32 to = ctx.gpr[4];
@@ -927,7 +896,6 @@ SHAPE42(0x08B4B348u, func_08B4B348, Void);
 SHAPE42(0x08BAD568u, func_08BAD568, Word);
 SHAPE42(0x08858BE0u, func_08858BE0, Void);
 SHAPE42(0x08A1BE70u, func_08A1BE70, Void);
-SHAPE42(0x08AB8D4Cu, func_08AB8D4C, Void);
 SHAPE42(0x08AD75A8u, func_08AD75A8, Void);
 SHAPE42(0x08AE1A50u, func_08AE1A50, Word);
 SHAPE42(0x08AB7CD4u, func_08AB7CD4, Word);

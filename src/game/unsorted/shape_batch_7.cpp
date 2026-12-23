@@ -276,24 +276,6 @@ void func_08AC243C(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = psp_mul(static_cast<float>(static_cast<s32>(difference)), std::bit_cast<float>(0x37800000u));
 }
 
-// Dispatches on the flag byte of a1's object: direct handler or the virtual at +0x70.
-void func_08AC960C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = word(rt, ctx.gpr[5] + 0x4u);
-    const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(object + 0x35u))));
-    ctx.gpr[3] = object;
-    if (flag == 0u) {
-        const u32 table = word(rt, self);
-        const u32 method = word(rt, table + 0x70u);
-        ctx.gpr[2] = table;
-        ctx.gpr[25] = method;
-        gt::tail_call(ctx, method, {});
-    } else {
-        ctx.gpr[2] = flag;
-        gt::tail_call(ctx, 0x08AD57F8u, {object});
-    }
-}
-
 // Sets or clears bit 5 of the flag byte at +8.
 void func_08AF7374(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1084,37 +1066,6 @@ void func_089D6F88(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = ctx.fpr[13] - psp_mul(ctx.fpr[14], curve);
 }
 
-// Virtual call (+0x40) on the object held through a1's node.
-void func_08ABA964(Runtime &rt, AllegrexContext &ctx) {
-    const u32 node = word(rt, ctx.gpr[5] + 0x8u);
-    ctx.gpr[2] = node;
-    ctx.gpr[5] = node;
-    if (node != 0u) {
-        const u32 object = word(rt, node);
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x40u);
-        ctx.gpr[2] = object;
-        ctx.gpr[3] = table;
-        ctx.gpr[25] = method;
-        gt::tail_call(ctx, method, {object, node});
-    }
-}
-// func_08ABA964 with other constants:
-void func_08ABA9D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 node = word(rt, ctx.gpr[5] + 0x8u);
-    ctx.gpr[2] = node;
-    ctx.gpr[5] = node;
-    if (node != 0u) {
-        const u32 object = word(rt, node);
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x3Cu);
-        ctx.gpr[2] = object;
-        ctx.gpr[3] = table;
-        ctx.gpr[25] = method;
-        gt::tail_call(ctx, method, {object, node});
-    }
-}
-
 // Whether field +8 of the 44-byte entry a1 of the array at +0x38 is zero.
 void func_08AC1A8C(Runtime &rt, AllegrexContext &ctx) {
     const u32 index = ctx.gpr[5];
@@ -1590,7 +1541,6 @@ SHAPE7(0x089D7824u, func_089D7824, Float);
 SHAPE7(0x089D7848u, func_089D7848, Float);
 SHAPE7(0x089F9170u, func_089F9170, Word);
 SHAPE7(0x08AC243Cu, func_08AC243C, Float);
-SHAPE7(0x08AC960Cu, func_08AC960C, Word);
 SHAPE7(0x08AF7374u, func_08AF7374, Word);
 SHAPE7(0x08B1DD50u, func_08B1DD50, Word);
 SHAPE7(0x08B1DD2Cu, func_08B1DD2C, Word);
@@ -1660,8 +1610,6 @@ SHAPE7(0x0891AA0Cu, func_0891AA0C, Word);
 SHAPE7(0x089C5120u, func_089C5120, Word);
 SHAPE7(0x089D66D8u, func_089D66D8, Float);
 SHAPE7(0x089D6F88u, func_089D6F88, Float);
-SHAPE7(0x08ABA964u, func_08ABA964, Word);
-SHAPE7(0x08ABA9D8u, func_08ABA9D8, Word);
 SHAPE7(0x08AC1A8Cu, func_08AC1A8C, Word);
 SHAPE7(0x08AC4690u, func_08AC4690, Word);
 SHAPE7(0x08ACFF00u, func_08ACFF00, Word);

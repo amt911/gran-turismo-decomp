@@ -76,49 +76,6 @@ void func_08B33AF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// 0x08ADAA34: with the object 0x08AD9E74 finds for (a0, 0x08C90CA0): its field +0x28 plus (field +0x3C + a1) modulo its
-// size (+0x2C); 0 when there is none.
-void func_08ADAA34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 offset = ctx.gpr[5];
-    ctx.gpr[16] = offset;
-    const u32 object = call(rt, ctx, 0x08AD9E74u, {ctx.gpr[4], 0x08C90CA0u});
-    ctx.gpr[6] = object;
-    ctx.gpr[2] = 0u;
-    if (object == 0u) return;
-    const u32 position = word(rt, object + 0x3Cu) + offset;
-    const u32 size = word(rt, object + 0x2Cu);
-    ctx.gpr[2] = position;
-    if (size == 0u) {
-        divide_by_zero(rt, 0x08ADAA70u);
-        return;
-    }
-    ctx.gpr[2] = word(rt, object + 0x28u) + signed_remainder(position, size);
-}
-
-
-// 0x08ADAB7C: the same lookup (0x08C90CCC), answering the smaller of (size - position modulo size) and (field +0x40 - a1).
-void func_08ADAB7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 offset = ctx.gpr[5];
-    ctx.gpr[16] = offset;
-    const u32 object = call(rt, ctx, 0x08AD9E74u, {ctx.gpr[4], 0x08C90CCCu});
-    ctx.gpr[6] = object;
-    ctx.gpr[2] = 0u;
-    if (object == 0u) return;
-    const u32 position = word(rt, object + 0x3Cu) + offset;
-    const u32 size = word(rt, object + 0x2Cu);
-    ctx.gpr[2] = position;
-    if (size == 0u) {
-        divide_by_zero(rt, 0x08ADABB4u);
-        return;
-    }
-    const s32 until = static_cast<s32>(word(rt, object + 0x40u) - offset);
-    const s32 room = static_cast<s32>(size - signed_remainder(position, size));
-    ctx.gpr[2] = static_cast<u32>(std::min(room, until));
-}
 
 // Nodes of 84 bytes in an array whose base is the container's word +0x60; a node's next link is the signed halfword at +0x52
 // (an index, negative at the end of the list) and the list starts at the halfword at +4 of the holder.
@@ -341,8 +298,6 @@ void func_089F63BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT342(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_342::name, gt::ReturnKind::kind)
 HOT342(0x08B33AF4u, func_08B33AF4, Word);
-HOT342(0x08ADAA34u, func_08ADAA34, Word);
-HOT342(0x08ADAB7Cu, func_08ADAB7C, Word);
 HOT342(0x08B011F0u, func_08B011F0, Word);
 HOT342(0x08C47208u, func_08C47208, Word);
 HOT342(0x08C47338u, func_08C47338, Word);

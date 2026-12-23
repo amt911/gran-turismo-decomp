@@ -66,21 +66,6 @@ private:
 // source + 4) finishing. v0 = that last call's result.
 
 // --- small forwarding shapes ---------------------------------------------------------------------------------------
-// 0x08ACCE9C (a0 = object, a2 = a value): the member at this + 0x2C8 is offered the first import with (a0, a1) as they came;
-// when that answers 0 the second import gets (member, the value, and a 16-byte scratch above the frame). v0 = 1 only when
-// both answered 0.
-void func_08ACCE9C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 member = ctx.gpr[4] + 0x2C8u;
-    const u32 value = ctx.gpr[6];
-    ctx.gpr[18] = member;
-    ctx.gpr[16] = value;
-    const u32 first = call(rt, ctx, 0x08C7AF90u, {member});
-    u32 result = 0u;
-    if (first == 0u) result = call(rt, ctx, 0x08C7AFB0u, {member, value, frame.at(0u)}) == 0u ? 1u : 0u;
-    ctx.gpr[2] = result;
-}
-
 // 0x08B09448 (a0 stored in the record at sp + 0xC): a four-word record {0, 0x2000, 0x08B098A8, a0} is built on the stack,
 // 0x08B2E314(3, -6) and 0x08B2E134 feed 0x08B2E7DC(record + 8, record, size), and its result is stored to the global
 // 0x08D4744C and handed to 0x08B2E214 (the store happens before that call). v0 = the last call's result.
@@ -364,7 +349,6 @@ void func_08989824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p9::name, gt::ReturnKind::kind)
-NEW14(0x08ACCE9Cu, func_08ACCE9C, Word);
 NEW14(0x08B5A270u, func_08B5A270, Word);
 NEW14(0x089DA558u, func_089DA558, Float);
 NEW14(0x08A562F0u, func_08A562F0, Word);

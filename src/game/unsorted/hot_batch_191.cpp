@@ -982,51 +982,6 @@ void func_08ABD724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = low;
     ctx.gpr[3] = high;
 }
-// 0x08AD98F0 (a0 = a flag word, a1 = a callback, a2 = an object, a3 = an argument): a nonzero a0 returns it with a0 = a2. Otherwise calls
-// 0x08AE0968(a2) and, when its result has bit 0 set, calls the callback with (a2, a3); the result is then the callback's v0. A clear bit
-// returns 0.
-void func_08AD98F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = G[4];
-    const u32 callback = G[5];
-    const u32 object = G[6];
-    const u32 argument = G[7];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    G[16] = object;
-    G[17] = argument;
-    G[18] = callback;
-    G[2] = first;
-    G[4] = object;
-    if (first != 0u) return;
-    call_here(rt, ctx, 0x08AE0968u);
-    G[2] &= 1u;
-    if (G[2] == 0u) return;
-    G[4] = object;
-    G[5] = argument;
-    call_here(rt, ctx, callback);
-}
-// 0x08AE0CD8 (a0 = the object, a1 = an argument): calls 0x08ADDCD4(object, 0). A zero result returns 0. Otherwise the word at +0xD0 of
-// that result is the next object: a zero one returns 0, a nonzero one tail-calls 0x08AD9A04(0, 0, it, object, argument) and returns its v0.
-void func_08AE0CD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = G[4];
-    const u32 argument = G[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    G[16] = object;
-    G[17] = argument;
-    G[5] = 0u;
-    call_here(rt, ctx, 0x08ADDCD4u);
-    if (G[2] == 0u) return;
-    const u32 inner = word(rt, G[2] + 0xD0u);
-    G[2] = inner;
-    G[6] = inner;
-    G[7] = object;
-    G[8] = argument;
-    G[4] = 0u;
-    G[5] = 0u;
-    if (inner == 0u) return;
-    call_here(rt, ctx, 0x08AD9A04u);
-}
 // 0x08AEEE50 (a0 = an object, a1 and a2 = two arguments): calls 0x08AEEEF4 with its arguments unchanged, then 0x08AEED10(object, 1,
 // a1, a2, 0, 0, 0), then 0x08AEEFD4(object, 1). Returns the v0 of the last call.
 void func_08AEEE50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[4]; G[17] = G[6]; G[16] = G[5]; call_here(rt, ctx, 0x08AEEEF4u); G[6] = G[16]; G[7] = G[17]; G[4] = G[18]; G[8] = 0u; G[9] = 0u; G[10] = 0u; G[5] = 1u; call_here(rt, ctx, 0x08AEED10u); G[4] = G[18]; G[5] = 1u; call_here(rt, ctx, 0x08AEEFD4u); } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -1570,8 +1525,6 @@ HOT191(0x08A50634u, func_08A50634, Word);
 // HOT191(0x08A562F0u, func_08A562F0, Word);  // no comparable synthetic case yet
 // HOT191(0x08A60FB0u, func_08A60FB0, Word);  // no comparable synthetic case yet
 HOT191(0x08ABD724u, func_08ABD724, DoubleWord);
-HOT191(0x08AD98F0u, func_08AD98F0, Word);
-HOT191(0x08AE0CD8u, func_08AE0CD8, Word);
 // HOT191(0x08AEEE50u, func_08AEEE50, Word);  // no comparable synthetic case yet
 // HOT191(0x08AF0910u, func_08AF0910, Word);  // no comparable synthetic case yet
 // HOT191(0x08AF4294u, func_08AF4294, Word);  // no comparable synthetic case yet

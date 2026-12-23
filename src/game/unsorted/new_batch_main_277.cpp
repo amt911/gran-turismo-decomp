@@ -951,63 +951,6 @@ void func_0894419C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// 0x08AC50DC (a0 = object): the object's frame loop. While the byte at +0x25B3 is set and the byte at +0x25B1 clear it
-// keeps running the pass at +0x30: func_08B34888(stream), the amount (+0x25C0[0x10] + +0x25C0[8] * +0x25C0[0x14]) and the
-// count +0x25C0[0xC], func_08B34B24(stream); a zero count jumps to the tail. Otherwise the product of the four floats at
-// +0x2598, +0x259C, +0x25A0 and +0x25A4 goes to func_08AF0A74(+0x25E0) as $f12 and $f13, func_08AF0B78(+0x25E0, amount,
-// 0x1000, 1) runs, then func_08B34888, func_08B24A60(+0x25C0, 1), and when +0x25DC is set it is cleared and
-// func_08B34C1C(stream) runs. func_08B34B24(stream), func_08AC4B78(object, $f12 = 0.023200...) and
-// func_08AC508C(object, 0x400) end the pass, and the loop repeats while +0x25B3 is set and +0x25B1 clear. A cleared
-// +0x25B3 leaves the function; otherwise func_08B2EFDC(-1, -1) runs first. v0 is 0.
-void func_08AC50DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 stream = self + 0x30u;
-    const u32 list = self + 0x25C0u;
-    ctx.gpr[19] = stream;
-    ctx.gpr[18] = list;
-    ctx.gpr[17] = self;
-    const auto pass = [&]() -> bool {
-        call_value(rt, ctx, 0x08B34888u, {stream});
-        const u32 base = word(rt, list + 0x10u);
-        const u32 factor = word(rt, list + 8u);
-        const u32 other = word(rt, list + 0x14u);
-        const u32 count = word(rt, list + 0xCu);
-        const u32 amount = base + factor * other;
-        call_value(rt, ctx, 0x08B34B24u, {stream});
-        if (count == 0u) return false;
-        float value = psp_mul(float_at(rt, self + 0x2598u), float_at(rt, self + 0x259Cu));
-        value = psp_mul(value, float_at(rt, self + 0x25A0u));
-        value = psp_mul(value, float_at(rt, self + 0x25A4u));
-        call_full(rt, ctx, 0x08AF0A74u, {word(rt, self + 0x25E0u)}, {value, value});
-        call_value(rt, ctx, 0x08AF0B78u, {word(rt, self + 0x25E0u), amount, 0x1000u, 1u});
-        call_value(rt, ctx, 0x08B34888u, {stream});
-        call_value(rt, ctx, 0x08B24A60u, {list, 1u});
-        if (rt.memory().load8(self + 0x25DCu) != 0u) {
-            rt.memory().store8(self + 0x25DCu, 0u);
-            call_value(rt, ctx, 0x08B34C1Cu, {stream});
-        }
-        call_value(rt, ctx, 0x08B34B24u, {stream});
-        call_full(rt, ctx, 0x08AC4B78u, {self}, {std::bit_cast<float>(0x3CBE37C6u)});
-        call_value(rt, ctx, 0x08AC508Cu, {self, 0x400u});
-        return true;
-    };
-    for (;;) {
-        if (rt.memory().load8(self + 0x25B3u) == 0u) break;
-        if (rt.memory().load8(self + 0x25B1u) == 0u) {
-            for (;;) {
-                if (!pass()) break;
-                if (rt.memory().load8(self + 0x25B3u) == 0u) break;
-                if (rt.memory().load8(self + 0x25B1u) != 0u) break;
-            }
-        }
-        if (rt.memory().load8(self + 0x25B3u) == 0u) break;
-        call_value(rt, ctx, 0x08B2EFDCu, {0xFFFFFFFFu, 0xFFFFFFFFu});
-    }
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace
 } // namespace new_batch_main_196
 } // namespace gt::game
@@ -1017,7 +960,6 @@ MAIN196(0x08965ED4u, func_08965ED4, Word);
 MAIN196(0x08B82420u, func_08B82420, Word);
 MAIN196(0x08AEF714u, func_08AEF714, Word);
 MAIN196(0x0894419Cu, func_0894419C, Word);
-MAIN196(0x08AC50DCu, func_08AC50DC, Word);
 
 // ---- from main-session batch 197 (draft 3630eb6494b9e60c6d57b3a793e50534d30593b2) ----
 // Main-session batch 197: structured C from tools.disasm, one function at a time.

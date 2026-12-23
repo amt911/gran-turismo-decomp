@@ -41,57 +41,6 @@ struct Saved {
     }
 };
 
-void func_08AD9404(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kHi = 0x08CE0000u;  // relocated lui of the flag words
-    constexpr u32 kState = 0x08D405D0u;
-    constexpr u32 kFlags = 0x08CDFB3Cu;
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 first = word(rt, kState);
-    ctx.gpr[17] = 0x08D40000u;
-    ctx.gpr[16] = kState;
-    ctx.gpr[2] = first;
-    if (first == 0u) {
-        const u32 flags = word(rt, kFlags);
-        ctx.gpr[3] = kHi;
-        ctx.gpr[2] = kHi;
-        if ((flags & 1u) != 0u) {
-            run(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C9085Cu, 0x335u, 0x08C909B8u});
-        }
-        return;
-    }
-    ctx.gpr[18] = kHi;
-    const u32 flags = word(rt, kFlags);
-    ctx.gpr[3] = 1u;
-    put(rt, kState + 4u, 1u);
-    ctx.gpr[2] = flags & 4u;
-    if ((flags & 4u) != 0u) run(rt, ctx, 0x08AD8464u, {0x08C909D0u});
-    run(rt, ctx, 0x08ADFC20u, {0u});
-    ctx.fpr[12] = 0.0f;
-    run(rt, ctx, 0x08AD96D8u, {}, {0.0f});
-    run(rt, ctx, 0x08ADBAD0u);
-    run(rt, ctx, 0x08AEB320u);
-    run(rt, ctx, 0x08AEA0A4u);
-    run(rt, ctx, 0x08ADDF3Cu);
-    run(rt, ctx, 0x08AE2EB4u);
-    run(rt, ctx, 0x08AE687Cu);
-    run(rt, ctx, 0x08ADB4BCu);
-    run(rt, ctx, 0x08AD9FF0u);
-    run(rt, ctx, 0x08AEB3BCu);
-    u32 object = word(rt, kState + 0x28u);
-    if (object != 0u) run(rt, ctx, 0x08AEB8C8u, {object});
-    object = word(rt, kState + 0x24u);
-    if (object != 0u) run(rt, ctx, 0x08AEB8C8u, {object});
-    object = word(rt, kState + 0x18u);
-    if (object != 0u) run(rt, ctx, 0x08AD85C8u, {object});
-    const u32 last_flags = word(rt, kFlags);
-    put(rt, kState, 0u);
-    ctx.gpr[2] = last_flags & 4u;
-    put(rt, kState + 0x28u, 0u);
-    for (u32 offset = 4u; offset <= 0x24u; offset += 4u) put(rt, kState + offset, 0u);
-    if ((last_flags & 4u) != 0u) run(rt, ctx, 0x08AD8464u, {0x08C909F4u});
-}
-
 // The null check the smart-pointer dereferences share: the assert is called and the read goes on.
 u32 checked(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 message) {
     const u32 object = word(rt, holder);
@@ -129,4 +78,3 @@ void copy_pair(Runtime &rt, u32 to, u32 from) {
 }  // namespace gt::game
 
 #define NEW3576(address, name) GT_DECOMP(address, gt::game::new_batch_main_3576_p16::name, gt::ReturnKind::Word)
-NEW3576(0x08AD9404u, func_08AD9404);

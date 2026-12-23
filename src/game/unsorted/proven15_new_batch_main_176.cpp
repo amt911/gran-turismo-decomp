@@ -239,21 +239,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 // 0x0892EE54: 0x08936DBC and 0x089363FC set the table up and 0x089378D4(answer, word(0x08D69524), this) runs; then the
 // two register arrays at 0x08CF296C and 0x08CF297C (2 words each) are cleared. v0 ends as the loop's bound 0x08CF2984.
 
-// 0x08AC45F4: 0x08C1A1B8(0x08CFFD10) gives a count, count * 0x9A00 bytes are obtained (0x08B2B4D8(0x80, size)) and filled
-// (0x08B2B760(0x08CFFCF4, buffer, size, 0x9A00)); 0x08B2EEB8(0x08CFFCB8) then 0x08C7ACD0(0x08CFFCB8) finish as the tail
-// call.
-void func_08AC45F4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x10u);
-    const u32 count = call(rt, ctx, 0x08C1A1B8u, {0x08CFFD10u});
-    const u32 size = static_cast<u32>(static_cast<s64>(static_cast<s32>(count)) * 0x9A00);
-    ctx.gpr[16] = size;
-    const u32 buffer = call(rt, ctx, 0x08B2B4D8u, {0x80u, size});
-    call(rt, ctx, 0x08B2B760u, {0x08CFFCF4u, buffer, size, 0x9A00u});
-    call(rt, ctx, 0x08B2EEB8u, {0x08CFFCB8u});
-    tail_call(ctx, 0x08C7ACD0u, {0x08CFFCB8u});
-}
-
 // 0x08B58E84 (a0 = an object or 0): the object is a0, or the one the graphics state keeps at 0x08D6CE00 + 0x2D4 when a0
 // is null (s0 holds the `lui` half until the add that sits in the first call's delay slot). 0x08C7AAD8() and
 // 0x08C7AC48(0) run, then 0x08C7AC40(object + 8, 0, word(0x08D6CE00 + 0x30), 0) answers the word stored at
@@ -280,4 +265,3 @@ void func_08AC45F4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176_p15::name, gt::ReturnKind::kind)
-NEW176(0x08AC45F4u, func_08AC45F4, Word);

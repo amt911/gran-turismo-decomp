@@ -53,27 +53,6 @@ private:
 // --- 0x08AD2108: rotates two bytes of every entry of a 124-byte-strided chain of a table --------------------------------------
 
 // --- 0x08ADC27C: looks an object up by a name, then runs a member while the object still has entries ------------------------
-void func_08ADC27C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const bool nonzero = ctx.gpr[5] != 0u;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = nonzero ? 1u : 0u;
-    const u32 found = call_set(rt, ctx, 0x08ADB278u, {object, 0x08C90EA4u});
-    ctx.gpr[17] = found;
-    if (found == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.fpr[12] = 0.0f;  // `mtc1 zero, f12`
-    for (;;) {
-        const s32 remaining = static_cast<s32>(word(rt, found + 0x198u));
-        ctx.gpr[2] = remaining > 0 ? 1u : 0u;
-        if (!nonzero || remaining <= 0) return;
-        call_set(rt, ctx, 0x08AD96D8u, {object});
-    }
-}
-
 // --- 0x08AEC1A4: tears down the sound state block when it is up ---------------------------------------------------------------
 
 // --- 0x08B2E98C: creates a singleton once (`0x08D690F8` keeps the handle) -----------------------------------------------------
@@ -236,44 +215,7 @@ void func_08947A30(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08AAD510: tears down 26 sub-objects of a block at +0x68 ----------------------------------------------------------------
 
 // --- 0x08AC0584: fills a cached id, and answers whether the cached id is nonnegative -----------------------------------------
-void func_08AC0584(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    const u32 object = word(rt, self + 0x18u);
-    const u32 field = word(rt, word(rt, object + 0x14u) + 0xCu);
-    if (flag != 0u) {
-        put(rt, self + 0x1Cu, call_set(rt, ctx, 0x08B1554Cu, {word(rt, object), first, field}));
-    } else {
-        put(rt, frame.at(0u), first);
-        put(rt, frame.at(4u), field);
-        put(rt, self + 0x1Cu, call_set(rt, ctx, 0x08B0C650u, {word(rt, object), frame.at(0u)}));
-    }
-    ctx.gpr[2] = static_cast<s32>(word(rt, self + 0x1Cu)) >= 0 ? 1u : 0u;
-}
-
 // --- 0x08AC38AC: releases the block at +0x18C, after a teardown the flag byte at +0x1B4 asks for -------------------------------
-void func_08AC38AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 member = self + 0x18Cu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = member;
-    ctx.gpr[18] = 0xFFFFFFFFu;
-    u32 result = 0xFFFFFFFFu;
-    call_set(rt, ctx, 0x08B344E0u, {member});
-    if (rt.memory().load8(self + 0x1B4u) != 0u) {
-        call_set(rt, ctx, 0x08AC381Cu, {self});
-        result = call_set(rt, ctx, 0x08AC2DECu, {self});
-    }
-    call_set(rt, ctx, 0x08B3457Cu, {member});
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08AC77B0: clears a flag when a float member is zero, then drops the held block at +0x56C --------------------------------
 
 // --- 0x08ACE96C: builds a rendering object and keeps it at +0xE4 ---------------------------------------------------------------
@@ -415,15 +357,12 @@ void func_08A790B4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15::name, gt::ReturnKind::kind)
-NEW15(0x08ADC27Cu, func_08ADC27C, Word);
 NEW15(0x08B2E98Cu, func_08B2E98C, Word);
 NEW15(0x08B48CFCu, func_08B48CFC, Word);
 NEW15(0x08BAC354u, func_08BAC354, Word);
 NEW15(0x08C4B3C0u, func_08C4B3C0, Word);
 NEW15(0x088390FCu, func_088390FC, Word);
 NEW15(0x08947A30u, func_08947A30, Float);
-NEW15(0x08AC0584u, func_08AC0584, Word);
-NEW15(0x08AC38ACu, func_08AC38AC, Word);
 NEW15(0x08B33688u, func_08B33688, Word);
 NEW15(0x08B34060u, func_08B34060, Word);
 NEW15(0x08C70078u, func_08C70078, Word);

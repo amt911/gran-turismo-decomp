@@ -75,62 +75,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // offset + 1, with the filler byte stored at rotated + offset first) and 0x08B7C6BC(text, scratch, length) compares it with
 // the text: equal answers 1, different retries. v0 = 0 when the candidates run out.
 
-// 0x08AC972C(object = a0, destination = a1, size = a2, table = a3, index = t0): searches the entries of the array
-// [word(table + 4) + 0x30, + 0x34) (each a pointer, null ones skipped) for the one whose 0x08ADC988(element at +0x10) range
-// [running, running + count) holds `index`. Found: the element pointers are collected by 0x08ADC988(element, buffer) into a
-// scratch buffer of count * 4 + 0x1E bytes rounded down to 16 below the frame, the `index - running`-th is copied to
-// `destination` by 0x08B7C830(destination, element, size), the byte at destination + size - 1 is cleared and v0 = 1.
-// Not found (or the array is empty): the byte at `destination` is cleared and v0 = 0.
-void func_08AC972C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[5];
-    const u32 size = ctx.gpr[6];
-    const u32 table = ctx.gpr[7];
-    const s32 index = static_cast<s32>(ctx.gpr[8]);
-    GuestFrame frame(ctx, 0x40u);
-    // The prologue spills every s-register, fp and ra; the epilogue reloads them from the frame.
-    static constexpr unsigned kSaved[10] = {16, 17, 18, 19, 20, 21, 22, 23, 30, 31};
-    for (unsigned i = 0; i < 10u; ++i) put(rt, frame.at(0x10u + 4u * i), ctx.gpr[kSaved[i]]);
-    auto reload = [&]() {
-        for (unsigned i = 0; i < 10u; ++i) ctx.gpr[kSaved[i]] = word(rt, frame.at(0x10u + 4u * i));
-    };
-    const u32 array = word(rt, table + 4u);
-    const u32 begin = array + 0x30u;
-    u32 cursor = word(rt, begin);
-    u32 end = word(rt, begin + 4u);  // v0: reloaded after each counted element, stale on a null one
-    if (cursor == end) {
-        rt.memory().store8(destination, 0u);
-        ctx.gpr[2] = 0u;
-        reload();
-        return;
-    }
-    s32 running = 0;
-    for (; cursor != end; cursor += 4u) {
-        const u32 element = word(rt, cursor);
-        if (element == 0u) continue;
-        const u32 inner = word(rt, element + 0x10u);
-        const u32 count = call(rt, ctx, 0x08ADC988u, {inner, 0u});
-        if (index < running || index >= running + static_cast<s32>(count)) {
-            running += static_cast<s32>(count);
-            end = word(rt, begin + 4u);
-            continue;
-        }
-        const u32 slot = (count * 4u + 0x1Eu) & ~15u;
-        const u32 top = ctx.gpr[29];
-        ctx.gpr[29] = top - slot;
-        (void)call(rt, ctx, 0x08ADC988u, {inner, ctx.gpr[29]});
-        const u32 chosen = word(rt, ctx.gpr[29] + static_cast<u32>(index - running) * 4u);
-        call(rt, ctx, 0x08B7C830u, {destination, chosen, size});
-        rt.memory().store8(destination + size - 1u, 0u);
-        ctx.gpr[29] = top;
-        ctx.gpr[2] = 1u;
-        reload();
-        return;
-    }
-    rt.memory().store8(destination, 0u);
-    ctx.gpr[2] = 0u;
-    reload();
-}
-
 // 0x08B34748(lock = a0, save_state = a1): one attempt at taking the recursive lock behind 0x08B34B2C. The thread is
 // 0x08B2E6DC(lock) (asked once). Each attempt masks the interrupts (sceKernelCpuSuspendIntr, 0x08C7A888) and looks at the
 // pending word lock[0x20]: empty means no wait (lock[0x18] = thread, lock[0x20] = 1, queued = 0); held by this thread means
@@ -333,4 +277,3 @@ u32 collection_pass(Runtime &rt, AllegrexContext &ctx, u32 self, u32 first, u32 
 } // namespace gt::game
 
 #define NEW113(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_113_f20::name, gt::ReturnKind::kind)
-NEW113(0x08AC972Cu, func_08AC972C, Word);

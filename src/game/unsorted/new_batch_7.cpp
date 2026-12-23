@@ -99,19 +99,6 @@ void func_08AE1C2C(Runtime &rt, AllegrexContext &ctx) { lookup_index_then_call(r
 void func_08AE1C74(Runtime &rt, AllegrexContext &ctx) { lookup_index_then_call(rt, ctx, 0x08C9139Cu, 0x08ADAB0Cu); }
 
 // --- objects with a held pointer ---------------------------------------------------------------------------------------------------
-// 0x08ABD144 (a0 = first node of a list: function pointer, argument, next): calls every node's function with its argument.
-void func_08ABD144(Runtime &rt, AllegrexContext &ctx) {
-    u32 node = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = node;
-    if (node == 0u) return;
-    do {
-        call_indirect(rt, ctx, word(rt, node), {word(rt, node + 4u)});
-        node = word(rt, node + 8u);
-        ctx.gpr[16] = node;
-    } while (node != 0u);
-}
 // --- constructors and destructors that pass their arguments on -----------------------------------------------------------------------
 // 0x08808908 and 0x0881BF1C (a0 = this, a1 = an argument): 0x08A76AB4(this, 0x08CF6ED8), then the work goes on in a tail call with
 // (this, argument).
@@ -200,7 +187,6 @@ NEW7(0x08808908u, func_08808908, Word);
 NEW7(0x0881BF1Cu, func_0881BF1C, Word);
 NEW7(0x08931EC0u, func_08931EC0, Word);
 NEW7(0x08931F04u, func_08931F04, Word);
-NEW7(0x08ABD144u, func_08ABD144, Word);
 NEW7(0x08AE1BF0u, func_08AE1BF0, Word);
 NEW7(0x08AE1C2Cu, func_08AE1C2C, Word);
 NEW7(0x08AE1C74u, func_08AE1C74, Word);

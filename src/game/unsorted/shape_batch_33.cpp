@@ -250,36 +250,6 @@ void func_08ABD12C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = larger ? 1u : 0u;
 }
 
-// Forwards to a virtual method of the member object.
-void func_08AD3FBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x28u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08AD3FD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x2Cu);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
-// Forwards to a virtual method of the member object.
-void func_08AD3FE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x14u);
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + 0x34u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {object});
-}
-
 // Sets the float and clears the four words after it.
 void func_08AD733C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -479,9 +449,6 @@ SHAPE33(0x08A90344u, func_08A90344, Word);
 SHAPE33(0x08AA3010u, func_08AA3010, Word);
 SHAPE33(0x08AAC958u, func_08AAC958, Word);
 SHAPE33(0x08ABD12Cu, func_08ABD12C, Word);
-SHAPE33(0x08AD3FBCu, func_08AD3FBC, Word);
-SHAPE33(0x08AD3FD0u, func_08AD3FD0, Word);
-SHAPE33(0x08AD3FE4u, func_08AD3FE4, Word);
 SHAPE33(0x08AD733Cu, func_08AD733C, Void);
 SHAPE33(0x08AF2118u, func_08AF2118, Word);
 SHAPE33(0x08AF7ED4u, func_08AF7ED4, Word);

@@ -400,70 +400,10 @@ void func_08ABF7EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     G[3] = (word(rt, header + 0xCu) << 3) + nodes;
     put(rt, G[3] + 0x1Cu, 0u);
 }
-// 0x08AC3FD4 (a0 = an object, a1 = an id): when 0x08B35F60(id) gives a value below 0x80, 0x08AC3030(a0 + 0xC94) runs, 0x08B7BB6C
-// (a0 + 0xCAC, id) builds a name, and 0x08AC3DDC(a0 + 0x9DC, name) decides: v0 = 1 when it returns non-zero, 0 otherwise (and 0 when
-// the id is not below 0x80).
-void func_08AC3FD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 self = ctx.gpr[4];
-    const u32 id = ctx.gpr[5];
-    const u32 name = self + 0xCACu;
-    ctx.gpr[18] = name;
-    ctx.gpr[17] = id;
-    ctx.gpr[16] = self;
-    ctx.gpr[4] = id;
-    call_here(rt, ctx, 0x08B35F60u);
-    const bool below = ctx.gpr[2] < 0x80u;
-    ctx.gpr[4] = self + 0xC94u;
-    u32 result = 0u;
-    ctx.gpr[3] = 0u;
-    if (below) {
-        call_here(rt, ctx, 0x08AC3030u);
-        ctx.gpr[5] = id;
-        ctx.gpr[4] = name;
-        call_here(rt, ctx, 0x08B7BB6Cu);
-        ctx.gpr[4] = self + 0x9DCu;
-        ctx.gpr[5] = name;
-        call_here(rt, ctx, 0x08AC3DDCu);
-        result = ctx.gpr[2] != 0u ? 1u : 0u;
-        ctx.gpr[3] = result;
-    }
-    ctx.gpr[2] = result;
-}
 // 0x08ACC070 (a0 = an object): when 0x08B319A4(0x08D69170) is set, or 0x08B327AC(0x08D69170, 1) is, runs 0x08ACB910(object, sp) and,
 // when that gives non-zero, 0x08ACBC78(object, sp) with the word at sp + 0x30 cleared first. v0 = 0 on every path that does not reach
 // 0x08ACBC78, its result otherwise.
 void func_08ACC070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x60u); G[17] = G[4]; G[4] = 0x08D69170u; call_here(rt, ctx, 0x08B319A4u); G[4] = 0x08D69170u; G[5] = 1u; bool go = G[2] != 0u; if (!go) { call_here(rt, ctx, 0x08B327ACu); go = G[2] != 0u; if (!go) G[2] = 0u; } if (go) { G[4] = G[17]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08ACB910u); G[4] = G[17]; G[5] = frame.at(0u); if (G[2] == 0u) G[2] = 0u; else { put(rt, frame.at(0x30u), 0u); call_here(rt, ctx, 0x08ACBC78u); } } } G[16] = s0; G[17] = s1; }
-// 0x08AD1E98 (a0 = an object, a1 = a record): sets the record's byte +0x5B, and when its signed halfword at +0xA is clear, runs
-// 0x08B344E0(a0 + 0x40B0) and 0x08C3DBEC(a0 + 0x2A4, record) before the tail call 0x08B3457C(a0 + 0x40B0). v0 = 1 when it does.
-void func_08AD1E98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-        const u32 self = ctx.gpr[4];
-        const u32 record = ctx.gpr[5];
-        const u32 member = self + 0x40B0u;
-        ctx.gpr[2] = 1u;
-        ctx.gpr[18] = member;
-        ctx.gpr[17] = self;
-        ctx.gpr[4] = member;
-        ctx.gpr[16] = record;
-        const u32 count = sext(load16(record + 0xAu), 16u);
-        ctx.gpr[3] = count;
-        store8(record + 0x5Bu, 1u);
-        if (count == 0u) {
-            call_here(rt, ctx, 0x08B344E0u);
-            ctx.gpr[4] = self + 0x2A4u;
-            ctx.gpr[5] = record;
-            call_here(rt, ctx, 0x08C3DBECu);
-            ctx.gpr[4] = member;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x08B3457Cu);
-}
 // 0x08AE2434 (a0 = an object, a1 = a first value, a2 = a second one): clamps both to [-0x80, 0x80], converts them with 0x08ADFC5C
 // (the first result kept in s0) and hands them to 0x08AE22E8(object, first, second).
 void func_08AE2434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -874,9 +814,7 @@ HOT196(0x089C4590u, func_089C4590, Word);
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet
 HOT196(0x08A75ED8u, func_08A75ED8, Word);
 HOT196(0x08ABF7ECu, func_08ABF7EC, Word);
-HOT196(0x08AC3FD4u, func_08AC3FD4, Word);
 // HOT196(0x08ACC070u, func_08ACC070, Word);  // no comparable synthetic case yet
-HOT196(0x08AD1E98u, func_08AD1E98, Word);
 HOT196(0x08AE2434u, func_08AE2434, Word);
 HOT196(0x08AE0104u, func_08AE0104, Word);
 HOT196(0x08AE87F8u, func_08AE87F8, Word);

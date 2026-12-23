@@ -47,29 +47,6 @@ struct SavedS {
 
 // 0x089FA30C (a0 = object, a1 = pair): as 0x089FA1F4, but the last word is the pair's word at +0xC and v0 = that word.
 
-// 0x08AC2168 (a0 = out slot, a1 = argument): allocates a 0x44-byte object, stores it in *a0, builds a second object
-// (vtable 0x08CD65D8) and stores it at +4 of a0 before the final call; v0 = a0.
-void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = out;
-    ctx.gpr[18] = arg;
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x44u});
-    ctx.gpr[16] = block;
-    call(rt, ctx, 0x08AC1EACu, {block, arg});
-    put(rt, out, block);
-    const u32 block2 = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, block2 + 0x4u, 1u);
-    put(rt, block2 + 0xCu, block);
-    put(rt, block2 + 0x0u, 0x08CD65D8u);
-    put(rt, block2 + 0x8u, 1u);
-    put(rt, out + 0x4u, block2);
-    call(rt, ctx, 0x08B8E380u, {out + 0x4u, block, block});
-    ctx.gpr[2] = out;
-}
-
 // 0x0884CC98 (a0 = arg0, a1..t1 = args): allocates 0x28 bytes, calls the builder with the block and the args, stores
 // its result in a frame slot and passes it to the final callee with arg0; v0 = that callee's result.
 
@@ -239,7 +216,6 @@ void func_08B4AE1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1620(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1620::name, gt::ReturnKind::kind)
-NEW1620(0x08AC2168u, func_08AC2168, Word);
 NEW1620(0x08B56FD8u, func_08B56FD8, Word);
 NEW1620(0x088F78CCu, func_088F78CC, Float);
 NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);

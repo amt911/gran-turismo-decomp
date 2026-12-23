@@ -308,28 +308,6 @@ private:
 // 0x08AB4724 (a0 = object): the same string release on the word at +0x24, vtable 0x08CD4A58, then
 // 0x08B1E9F0(object + 0x14) and 0x08A780B0(object).
 
-// 0x08ACC070 (a0 = this): when the word at 0x08D69170 is zero, 0x08B327AC(0x08D69170, 1) must open it; then
-// 0x08ACB910(this, &block) must answer nonzero for 0x08ACBC78(this, &block) to run with the block word at +0x30
-// cleared. Every failing gate returns 0 in v0.
-void func_08ACC070(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[17] = self;
-    if (call_set(rt, ctx, 0x08B319A4u, {0x08D69170u}) == 0u) {
-        if (call_set(rt, ctx, 0x08B327ACu, {0x08D69170u, 1u}) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    if (call_set(rt, ctx, 0x08ACB910u, {self, frame.at(0u)}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, frame.at(0x30u), 0u);
-    call_set(rt, ctx, 0x08ACBC78u, {self, frame.at(0u)});
-}
-
 // 0x08AF1124 (a0 = a begin / end pair): the element count ((end - begin) >> 3) is halved to one; twice the number of
 // halvings goes to 0x08C3EEE0(begin, end, twice), which 0x08C3E9B0(begin, end, twice) finishes. An empty range
 // returns at once.
@@ -371,7 +349,6 @@ void func_08ACC070(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p10::name, gt::ReturnKind::kind)
-NEW16(0x08ACC070u, func_08ACC070, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

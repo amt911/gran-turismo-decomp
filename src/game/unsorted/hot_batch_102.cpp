@@ -525,87 +525,6 @@ void func_08A03FFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_08ADC4E0(owner = a0, key = a1, out1 = a2, out2 = a3, out3 = t0): looks a name up in a sorted table. An empty key (null or a zero first byte) returns 0 at once. func_08ADC1CC(owner, key) must answer non-zero and func_08ADB278(owner, 0x08C90EEC) must give a block s3 whose table pointer s3[0x3C] is not null; then out1 = -1 and out2 / out3 = 0 (each only when not null) and a binary search over s3[0x40] entries of 8 bytes (the name for entry i is the string at s3[0x14] + the word at entry(i + 1) + 4, compared with func_08B35FD8) finds the key; on a hit the entry's type nibble (the top four bits of the word at +8 of the entry, else of the entry itself when that nibble is 0 and the neighbouring entries carry the same name, or of the entry two further on) picks the answer: types 3-6 store 0 / 0x10 / 0x11 / 0x12 in out1 and the halfword at +0 in out2; types 1 and 2 store the type in out1, the low 12 bits of the signed halfword at +2 in out2 and the halfword at +0 in out3; the flag word becomes 1. func_08ADC230(owner) always runs after the lookup; v0 = the flag.
-// Branches the routes do not take (checked against the asm by hand): everything after a hit: the neighbour-entry checks, the type nibble switch (types 1-6 with their out1 / out2 / out3 stores), the empty-key return and the failure returns before the search.
-void func_08ADC4E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x40u);
-    const std::uint32_t owner = ctx.gpr[4], key = ctx.gpr[5], out1 = ctx.gpr[6], out2 = ctx.gpr[7], out3 = ctx.gpr[8];
-    std::uint32_t flag = 0u;
-    if (key == 0u || byte_u(rt, key) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const auto finish = [&]() {
-        (void)call_set(rt, ctx, 0x08ADC230u, {owner});
-        ctx.gpr[2] = flag;
-    };
-    if (call_set(rt, ctx, 0x08ADC1CCu, {owner, key}) == 0u) return finish();
-    const std::uint32_t block = call_set(rt, ctx, 0x08ADB278u, {owner, 0x08C90EECu});
-    if (block == 0u) return finish();
-    if (word(rt, block + 0x3Cu) == 0u) return finish();
-    if (out1 != 0u) put(rt, out1, 0xFFFFFFFFu);
-    if (out2 != 0u) put(rt, out2, 0u);
-    if (out3 != 0u) put(rt, out3, 0u);
-    std::int32_t high = signed_of(word(rt, block + 0x40u)) - 1;
-    std::int32_t low = 0;
-    if (high < 0) return finish();
-    const auto compare = [&](std::uint32_t entry) { return signed_of(call_set(rt, ctx, 0x08B35FD8u, {word(rt, block + 0x14u) + word(rt, entry + 4u), key})); };
-    std::uint32_t middle = 0u, scaled = 0u;
-    while (true) {
-        middle = static_cast<std::uint32_t>(low) + static_cast<std::uint32_t>((high - low) >> 1);
-        scaled = middle << 3;
-        const std::uint32_t entry = word(rt, block + 0x3Cu) + scaled;
-        const std::int32_t order = compare(entry + 8u);
-        if (order > 0) {
-            high = static_cast<std::int32_t>(middle) - 1;
-        } else {
-            low = static_cast<std::int32_t>(middle) + 1;
-            if (order == 0) break;
-        }
-        if (high < low) return finish();
-    }
-    const std::uint32_t entry = word(rt, block + 0x3Cu) + scaled;
-    std::uint32_t cursor = entry + 8u;
-    std::uint32_t kind = word(rt, cursor) >> 28;
-    if (kind == 0u) {
-        bool chosen = false;
-        if (signed_of(middle) > 0) {
-            cursor = word(rt, block + 0x3Cu) + scaled;
-            if (compare(cursor) == 0) {
-                kind = word(rt, cursor) >> 28;
-                chosen = true;
-            }
-        }
-        if (!chosen) {
-            if (!(signed_of(middle) < signed_of(word(rt, block + 0x40u)) - 1)) return finish();
-            cursor = word(rt, block + 0x3Cu) + scaled + 0x10u;
-            if (compare(cursor) != 0) return finish();
-            kind = word(rt, cursor) >> 28;
-        }
-    }
-    if (kind >= 7u) return finish();
-    switch (kind) {
-    case 1u:
-    case 2u:
-        if (out1 != 0u) put(rt, out1, kind);
-        if (out2 != 0u) put(rt, out2, sext16(half_u(rt, cursor + 2u)) & 0xFFFu);
-        if (out3 != 0u) put(rt, out3, half_u(rt, cursor));
-        flag = 1u;
-        break;
-    case 3u:
-    case 4u:
-    case 5u:
-    case 6u:
-        if (out1 != 0u) put(rt, out1, kind == 3u ? 0u : 0xCu + kind);
-        if (out2 != 0u) put(rt, out2, half_u(rt, cursor));
-        flag = 1u;
-        break;
-    default:
-        break;
-    }
-    finish();
-}
-
 // func_0890673C(holder = a0, source = a1): holder[0] is a block h, source[0] a table whose pointer at +0x48 is t: func_08BD3400(h + 0x1C, t[4]); func_089099B8(h + 0x28, t[0x28]); h[0x3C] = 3, h[0x44] = the largest float, (h + 0x1C)[0x24] |= 0x20000; func_08BD31D4(h + 0x48, t[4]) and (h + 0x48)[0x14] |= 0x20000; func_08BD31D4(h + 0x64, t[0xC]); func_08BD31D4(h + 0x80, t[8]); func_08BD3400(h + 0x9C, t[0x10]); func_089099B8(h + 0xA8, t[0x2C]); func_08BD31D4(h + 0xC8, t[0x14]); func_08BD3400(h + 0xE4, t[4]); func_089099B8(h + 0xF0, func_08BD2D68(t[0x34], t[0x28])); func_08BD3400(h + 0x110, t[0x10]); func_089099B8(h + 0x11C, func_08BD2D68(t[0x3C], t[0x2C])); then h[0x14] = source[0] and the counted pointer h[0x18] takes source[4]. Every object pointer is re-read before each call, as the original.
 void func_0890673C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const gt::GuestFrame original_frame(ctx, 0x20u);
@@ -1480,7 +1399,6 @@ HOT102(0x08BDBB44u, func_08BDBB44, Word);
 HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
 HOT102(0x08B51D60u, func_08B51D60, Word);
 HOT102(0x08A03FFCu, func_08A03FFC, Word);
-HOT102(0x08ADC4E0u, func_08ADC4E0, Word);
 HOT102(0x0890673Cu, func_0890673C, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);

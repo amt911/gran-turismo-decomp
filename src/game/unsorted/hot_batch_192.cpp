@@ -784,21 +784,6 @@ void func_08AC41F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08AC30ACu, {self + 0xC94u});
 }
-// 0x08ACA30C (a1 and a2 = two pointers): both non-zero runs 0x08ABDD54, whose answer becomes t0 for
-// 0x08B3767C(a1, a2, 0x08CB49A4, 0x08CB49AC), and leaves v0 = 0; otherwise v0 is 0x80001000.
-void func_08ACA30C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5], second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    u32 answer = 0x80001000u;
-    if (first != 0u && second != 0u) {
-        const u32 extra = call_set(rt, ctx, 0x08ABDD54u, {});
-        call_set(rt, ctx, 0x08B3767Cu, {first, second, 0x08CB49A4u, 0x08CB49ACu, extra, ctx.gpr[9], ctx.gpr[10],
-                                        ctx.gpr[11]});
-        answer = 0u;
-    }
-    ctx.gpr[2] = answer;
-}
 // 0x08ACB548 (a0 = the object, a1 = stored at +0x94): the lock at +0x60 is taken, 0x08ACB484 runs on the object, +0x94 takes a1
 // and +0x90 is cleared, the object's virtual +0x1C is called, its byte +0x8C is set to 1 and the lock released (tail call
 // 0x08B34B24).
@@ -1121,7 +1106,6 @@ HOT192(0x08A39BE0u, func_08A39BE0, Word);
 HOT192(0x08AA1C8Cu, func_08AA1C8C, Word);
 // HOT192(0x08AA5E24u, func_08AA5E24, Word);  // no comparable synthetic case yet
 HOT192(0x08AC41F4u, func_08AC41F4, Word);
-HOT192(0x08ACA30Cu, func_08ACA30C, Word);
 // HOT192(0x08ACB548u, func_08ACB548, Word);  // no comparable synthetic case yet
 // HOT192(0x08AD2108u, func_08AD2108, Word);  // no comparable synthetic case yet
 HOT192(0x08AD34E0u, func_08AD34E0, Word);

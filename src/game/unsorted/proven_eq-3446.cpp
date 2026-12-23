@@ -86,22 +86,6 @@ void func_08B2BCA0(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08AC1130 (a0..a2, a3, a4 = byte): 0x08AC1060(a0, a1, a2, &block, a4 & 0xFF) with block = {0, 0, 0, 0} (16 bytes at sp).
 
-// 0x08AC1164 (t0 = source record, a0..a3, t1 = byte): copies the two words of the record into a local block with zeros
-// after them and calls 0x08AC0F08(a0, a1, a2, a3, &block, t1 & 0xFF).
-void func_08AC1164(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 source = ctx.gpr[8];
-    const u32 flag = ctx.gpr[9] & 0xFFu;
-    const u32 w1 = word(rt, source + 4u);
-    const u32 w0 = word(rt, source);
-    const u32 block = ctx.gpr[29];
-    put(rt, block + 4u, w1);
-    put(rt, block, w0);
-    put(rt, block + 8u, 0u);
-    put(rt, block + 0xCu, 0u);
-    call(rt, ctx, 0x08AC0F08u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], block, flag});
-}
-
 // 0x08B0FBC8 (a0..a2, a3 = record, t0 = byte): copies the two words of the record into a local block and calls
 // 0x08B0F840(a0, a1, a2, &block, t0 & 0xFF) with two zero words before them.
 void func_08B0FBC8(Runtime &rt, AllegrexContext &ctx) {
@@ -238,7 +222,6 @@ NEWM(0x08B494D8u, func_08B494D8, Word);
 NEWM(0x08AA5FA8u, func_08AA5FA8, Word);
 NEWM(0x08AB4B48u, func_08AB4B48, Word);
 NEWM(0x08B2BCA0u, func_08B2BCA0, Word);
-NEWM(0x08AC1164u, func_08AC1164, Word);
 NEWM(0x08B0FBC8u, func_08B0FBC8, Word);
 NEWM(0x08AA646Cu, func_08AA646C, Word);
 NEWM(0x08AA6538u, func_08AA6538, Word);

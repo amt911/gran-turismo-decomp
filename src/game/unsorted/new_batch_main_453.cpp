@@ -696,95 +696,11 @@ void func_08B2A0EC(Runtime &rt, AllegrexContext &ctx) {
 // 64-bit modulo of 0x08B6FBA4, and a positive count that lands inside the range moves it by that many range lengths.
 constexpr u32 kModulo64 = 0x08B6FBA4u;
 
-void func_08ADCF48(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 value_lo = ctx.gpr[6];
-    const u32 value_hi = ctx.gpr[7];
-    const u32 flags = ctx.gpr[8];
-    const u32 ceiling = word(rt, record + 0x20u);
-    u32 base = word(rt, record + 0x24u);  // the asm's load order: +0x20, +0x24, then +0x28 in the branch's delay slot
-    u32 limit = word(rt, record + 0x28u);
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    if ((flags & 0x10u) != 0u) {
-        base = 0u;
-        limit = ceiling;
-    }
-    if ((flags & 0x20u) != 0u) {
-        base = 0xFFFFFFFFu;
-        limit = 0xFFFFFFFFu;
-    }
-    const s32 ceiling_high = static_cast<s32>(ceiling) >> 31;
-    const s32 value_high = static_cast<s32>(value_hi);
-    // The ceiling clamp (the shared tail of both range shapes): the accumulator, or the ceiling word when it is above it.
-    const auto capped = [&]() -> u32 {
-        if (value_high > ceiling_high) return ceiling;
-        if (value_high < ceiling_high) return value_lo;
-        return ceiling < value_lo ? ceiling : value_lo;
-    };
-    if (static_cast<s32>(~(limit | base)) >= 0) {  // either bound has bit 31 set: not a forward interval
-        ctx.gpr[2] = capped();
-        return;
-    }
-    if (!(static_cast<s32>(base) < static_cast<s32>(limit))) {
-        ctx.gpr[2] = capped();
-        return;
-    }
-    const s32 limit_high = static_cast<s32>(limit) >> 31;
-    const u32 length = limit - base;
-    if (value_high < limit_high) {
-        ctx.gpr[2] = value_lo;
-        return;
-    }
-    if (value_high == limit_high && value_lo < limit) {
-        ctx.gpr[2] = value_lo;
-        return;
-    }
-    const s32 base_high = static_cast<s32>(base) >> 31;
-    // The step count's modulo path: base + ((value - base) % length), the 64-bit signed remainder of 0x08B6FBA4.
-    const auto rebased = [&]() -> u32 {
-        const u32 difference_lo = value_lo - base;
-        const u32 borrow = value_lo < base ? 1u : 0u;
-        const u32 difference_hi = value_hi - static_cast<u32>(base_high) - borrow;
-        const u32 remainder = call(rt, ctx, kModulo64,
-                                   {difference_lo, difference_hi, length, static_cast<u32>(static_cast<s32>(length) >> 31)});
-        return base + remainder;
-    };
-    // The wrapped path: limit + low(value_lo - length * steps).
-    const auto unrolled = [&](s32 steps) -> u32 {
-        const s64 product = static_cast<s64>(static_cast<s32>(length)) * steps;
-        return limit + (value_lo - static_cast<u32>(product));
-    };
-    const s32 steps = static_cast<std::int8_t>(rt.memory().load8(record + 0xAu));
-    if (steps == 0) {
-        ctx.gpr[2] = rebased();
-        return;
-    }
-    if (steps < 0) {
-        ctx.gpr[2] = unrolled(steps + 1);
-        return;
-    }
-    const s64 product = static_cast<s64>(static_cast<s32>(length)) * steps;
-    const u32 sum_lo = limit + static_cast<u32>(product);
-    const u32 carry = sum_lo < static_cast<u32>(product) ? 1u : 0u;
-    const u32 sum_hi = static_cast<u32>(limit_high) + static_cast<u32>(static_cast<u64>(product) >> 32u) + carry;
-    if (value_high < static_cast<s32>(sum_hi)) {
-        ctx.gpr[2] = rebased();
-        return;
-    }
-    if (value_high != static_cast<s32>(sum_hi) || value_lo >= sum_lo) {
-        ctx.gpr[2] = unrolled(steps + 1);
-        return;
-    }
-    ctx.gpr[2] = rebased();
-}
-
 } // namespace
 } // namespace new_batch_main_443
 } // namespace gt::game
 
 #define NEW443(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_443::name, gt::ReturnKind::kind)
-NEW443(0x08ADCF48u, func_08ADCF48, Word);
 NEW443(0x08B2A0ECu, func_08B2A0EC, Word);
 
 // ---- from main-session batch 444 (draft e497f4c2bd35f02220287fbf3cb1b965220ef271) ----

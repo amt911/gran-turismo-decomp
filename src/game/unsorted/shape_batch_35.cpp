@@ -53,17 +53,6 @@ void func_08AB96A0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out, first);
     gt::tail_call(ctx, 0x08C3C040u, {out + 8u, out, first});
 }
-// Virtual call on the global object with a byte argument.
-void func_08ABCE94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[4] & 0xFFu;
-    const u32 object = word(rt, 0x08CFFAACu);
-    ctx.gpr[3] = object;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x40u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object, value});
-}
 // Word +0x18 of record a0 (56 bytes each) in the global table.
 void func_08AE9F38(Runtime &rt, AllegrexContext &ctx) {
     const u32 table = word(rt, 0x08D40A3Cu);
@@ -382,30 +371,6 @@ void func_08933868(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[5] = all_ones;
     ctx.gpr[2] = all_ones;
 }
-// Virtual call on the member object, if any.
-void func_08ABFA18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x58u);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x8u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object});
-}
-// Virtual call on the member object, if any.
-void func_08ABFA3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x58u);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0xCu);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object});
-}
 // Aligns the start a1 up to a2 and resets the used size.
 void func_08AD8F54(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -705,7 +670,6 @@ SHAPE35(0x08C45CE0u, func_08C45CE0, Word);
 SHAPE35(0x08AB8B9Cu, func_08AB8B9C, DoubleWord);
 SHAPE35(0x08AB8BBCu, func_08AB8BBC, DoubleWord);
 SHAPE35(0x08AB96A0u, func_08AB96A0, Word);
-SHAPE35(0x08ABCE94u, func_08ABCE94, Word);
 SHAPE35(0x08AE9F38u, func_08AE9F38, Word);
 SHAPE35(0x08AF86BCu, func_08AF86BC, DoubleWord);
 SHAPE35(0x08B0B1B8u, func_08B0B1B8, DoubleWord);
@@ -737,8 +701,6 @@ SHAPE35(0x08909818u, func_08909818, Word);
 SHAPE35(0x0892FBBCu, func_0892FBBC, DoubleWord);
 SHAPE35(0x08933844u, func_08933844, Word);
 SHAPE35(0x08933868u, func_08933868, Word);
-SHAPE35(0x08ABFA18u, func_08ABFA18, Word);
-SHAPE35(0x08ABFA3Cu, func_08ABFA3C, Word);
 SHAPE35(0x08AD8F54u, func_08AD8F54, DoubleWord);
 SHAPE35(0x08ADADA4u, func_08ADADA4, Word);
 SHAPE35(0x08AE9ED8u, func_08AE9ED8, DoubleWord);

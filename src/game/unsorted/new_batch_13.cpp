@@ -530,26 +530,6 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
 // goes to 0x08A77444(&local, object); the destination receives the local's word unless it is the local itself, and the local is
 // released.
 
-// 0x08AC4398: the block at 0x08CFFCB0 is created once: when it is unset, 0x08B62344(8) answers a block, 0x08AC42FC(block) runs
-// and the block is kept, then 0x08AC3308(block) is the tail call. A block already there answers the caller's v0 untouched.
-void func_08AC4398(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kSingleton = 0x08CFFCB0u;
-    u32 block;
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = high_half(kSingleton);
-        block = word(rt, kSingleton);
-        ctx.gpr[2] = block;
-        if (block != 0u) return;
-        block = call(rt, ctx, 0x08B62344u, {8u});
-        ctx.gpr[16] = block;
-        call(rt, ctx, 0x08AC42FCu, {block});
-        put(rt, kSingleton, block);
-    }
-    tail_call(ctx, 0x08AC3308u, {block});
-}
-
 } // namespace
 } // namespace new_batch_13
 } // namespace gt::game
@@ -574,4 +554,3 @@ NEW13(0x08C769D8u, func_08C769D8, Word);
 NEW13(0x0889722Cu, func_0889722C, Word);
 NEW13(0x088F9C80u, func_088F9C80, Word);
 NEW13(0x088FD9F0u, func_088FD9F0, Word);
-NEW13(0x08AC4398u, func_08AC4398, Word);

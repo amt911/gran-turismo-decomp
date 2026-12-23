@@ -892,43 +892,6 @@ void func_08ACB788(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, destination, last);
     ctx.gpr[2] = last;
 }
-// Calls the object's helper at 0x08AD5358, then, when the flag byte at +0xC is set, releases the pointer at +0x4 and
-// clears the flag and the two words beside it.
-void func_08AD5394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08AD5358u, {self});
-        ctx.gpr[16] = self;
-        const u32 owned = byte_at(rt, self + 0xCu);
-        ctx.gpr[2] = owned;
-        if (owned != 0u) {
-            call(rt, ctx, 0x08B35254u, {word(rt, self + 4u)});
-            set_byte(rt, self + 0xCu, 0u);
-            put(rt, self + 8u, 0u);
-            put(rt, self + 4u, 0u);
-        }
-    }
-    ctx.gpr[16] = saved_s0;
-}
-// Releases what two calls on the object yield, releases the pointer at +0x20 when set, then tail-calls 0x08C3E128 with
-// the object.
-void func_08AD690C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 handle = call(rt, ctx, 0x08B2B6F4u, {self});
-        call(rt, ctx, 0x08B35254u, {handle});
-        const u32 extra = word(rt, self + 0x20u);
-        ctx.gpr[2] = extra;
-        if (extra != 0u) call(rt, ctx, 0x08B64654u, {extra});
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08C3E128u, {self});
-}
 // Bounded string copy: at most count-1 characters of src into dst, stopping at the first zero byte, then a terminator.
 void func_08AD89EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 dst = ctx.gpr[4];
@@ -2086,8 +2049,6 @@ HOT182(0x08AC322Cu, func_08AC322C, Word);
 HOT182(0x08AC43FCu, func_08AC43FC, Word);
 HOT182(0x08ACA3F4u, func_08ACA3F4, Word);
 HOT182(0x08ACB788u, func_08ACB788, Word);
-HOT182(0x08AD5394u, func_08AD5394, Word);
-HOT182(0x08AD690Cu, func_08AD690C, Word);
 HOT182(0x08AD89ECu, func_08AD89EC, Word);
 HOT182(0x08ADAAC8u, func_08ADAAC8, Word);
 HOT182(0x08AED98Cu, func_08AED98C, Word);

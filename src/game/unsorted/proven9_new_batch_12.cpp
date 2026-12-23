@@ -111,18 +111,6 @@ void func_08C6FEA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // and 0x08ABCDE0(...) finishes. The second and third calls set no a0: they run with what the previous callee left there (this
 // passes the caller's a0, the only value the decompiled context keeps).
 
-// 0x08AC1028 (a0-a3, t0 = a two-word source, t1 = a flag): builds a 16-byte block at sp (the source's two words at +8 and
-// +0xC, zeros at +0 and +4), passes it in t0 with t1 masked to a byte, and calls 0x08AC0F08.
-void func_08AC1028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    const u32 source = ctx.gpr[8];
-    const u32 block = frame.at(0u);
-    put(rt, block + 0xCu, word(rt, source + 4u));
-    put(rt, block + 8u, word(rt, source));
-    put(rt, block, 0u);
-    put(rt, block + 4u, 0u);
-    call_set(rt, ctx, 0x08AC0F08u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], block, ctx.gpr[9] & 0xFFu});
-}
-
 // 0x08AC4658 (an initializer): 0x08C7ACD8(), 0x08B2EE2C(0x08CFFCB8), 0x08B2B6F4(0x08CFFCF4) and 0x08B35254(its result).
 
 // 0x08AD22D4 (a0 = this, a1 = a value): 0x08AD2060(this), then 0x08C3DDB8(this + 0x2A4, value) finishes.
@@ -188,20 +176,6 @@ void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x08A7CB20 (a0 = this): fills a 0x20-byte local (0x08A91A38), hands it to 0x08A7C5C8(this, &local) and releases it
 // (0x08A5B9EC).
-
-// 0x08AC0124 (a0 = this): stores the vtable word 0x08CD6450, 0x08AC00D8(this), 0x08B28BE0(this + 4) and 0x08B64654(this)
-// finishing.
-void func_08AC0124(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD6450u);
-        call_set(rt, ctx, 0x08AC00D8u, {self, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-        call_set(rt, ctx, 0x08B28BE0u, {self + 4u});
-    }
-    tail_call(ctx, 0x08B64654u, {self});
-}
 
 // 0x08AD083C: 0x08B32228(0x08D69170, 0), 0x08ABDC6C(...) and 0x08B319B8(0x08D69170, its result) finishing. The `lui s0, 0x9`
 // that both 0x08D69170 arguments come from holds the .data base (0x08D69170 + 0x3390); the middle call sets no a0, so it runs
@@ -342,9 +316,7 @@ void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p9::name, gt::ReturnKind::kind)
 NEW12(0x08C6FEA8u, func_08C6FEA8, Word);
-NEW12(0x08AC1028u, func_08AC1028, Word);
 NEW12(0x08B1213Cu, func_08B1213C, DoubleWord);
-NEW12(0x08AC0124u, func_08AC0124, Word);
 NEW12(0x08AEEEB8u, func_08AEEEB8, Word);
 NEW12(0x08B0E31Cu, func_08B0E31C, Word);
 NEW12(0x08B19FB0u, func_08B19FB0, Word);

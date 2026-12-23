@@ -81,40 +81,6 @@ s32 signed_quotient(s32 value, s32 divisor) { return divisor == 0 ? 0 : value / 
 // when it answered 0. ----
 
 // ---- 0x08AD9C18: a0 = format (0..17), a1 = width, a3 = a third value, t1 = a size. A negative size comes back
-// unchanged; otherwise the size is divided by the format's unit. The 18-word table at 0x08C90A90 gives the unit:
-// formats 3, 5 and 6 scale the quotient (28, 6 and 3*512 bytes per unit), 16 and 17 use four bytes per unit, and
-// every other format (and anything past the table) two. ----
-void func_08AD9C18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 format = ctx.gpr[4];
-    const s32 width = static_cast<s32>(ctx.gpr[5]);
-    const s32 third = static_cast<s32>(ctx.gpr[7]);
-    const s32 size = static_cast<s32>(ctx.gpr[9]);
-    if (size < 0) {
-        ctx.gpr[2] = static_cast<u32>(size);
-        return;
-    }
-    if (format < 0x12u) {
-        switch (format) {
-        case 3u:
-            ctx.gpr[2] = static_cast<u32>(signed_quotient(size, width << 4)) * 28u;
-            return;
-        case 5u:
-            ctx.gpr[2] = static_cast<u32>(signed_quotient(size, width << 2)) * 6u;
-            return;
-        case 6u:
-            ctx.gpr[2] = (static_cast<u32>(signed_quotient(size, third)) * 3u) << 9;
-            return;
-        case 16u:
-        case 17u:
-            ctx.gpr[2] = static_cast<u32>(signed_quotient(size, width << 2));
-            return;
-        default:
-            break;
-        }
-    }
-    ctx.gpr[2] = static_cast<u32>(signed_quotient(size, width << 1));
-}
-
 // ---- 0x08BAC46C: a0 = a holder (its +4 word is the end of a run of 0x20-byte records), a1 = destination, a2 = the
 // source record. Copies ((end - a2) >> 5) records of 0x20 bytes (seven words and one byte) from a2 to a1, then
 // 0x08BAC45C(a1 advanced past the copies, word(a0+4), sp) runs with an unset third pointer at sp. The end shrinks
@@ -209,5 +175,4 @@ void func_08C78868(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW694(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_694::name, gt::ReturnKind::kind)
-NEW694(0x08AD9C18u, func_08AD9C18, Word);
 NEW694(0x08C78868u, func_08C78868, Word);

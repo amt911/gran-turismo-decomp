@@ -184,18 +184,6 @@ void func_08AC0DC0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC0AACu, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), byte});
 }
 
-// 0x08AC10FC: t0 is a byte moved to t1, the stack block goes in t0; call func_08AC0F08.
-void func_08AC10FC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 byte = ctx.gpr[8] & 0xFFu;
-    put(rt, frame.at(0x0u), 0u);
-    put(rt, frame.at(0x4u), 0u);
-    put(rt, frame.at(0x8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    call(rt, ctx, 0x08AC0F08u,
-         {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], frame.at(0u), byte});
-}
-
 // 0x08AC1130: a3 is a byte moved to t0, the stack block goes in a3; call func_08AC1060.
 
 // 0x08AC84E4: base constructor, vtable 0x08CD67A0 at +0, zero at +0x18; v0 = the vtable.
@@ -318,7 +306,6 @@ NEW1112(0x08AB5E94u, func_08AB5E94, Word);
 NEW1112(0x08AC09A8u, func_08AC09A8, Word);
 NEW1112(0x08AC0B84u, func_08AC0B84, Word);
 NEW1112(0x08AC0DC0u, func_08AC0DC0, Word);
-NEW1112(0x08AC10FCu, func_08AC10FC, Word);
 NEW1112(0x08AC84E4u, func_08AC84E4, Word);
 NEW1112(0x08AC8518u, func_08AC8518, Word);
 NEW1112(0x08AD07ECu, func_08AD07EC, Word);

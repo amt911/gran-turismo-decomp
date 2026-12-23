@@ -187,14 +187,6 @@ void func_08AC119C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC1060u, {ctx.gpr[4], ctx.gpr[5], frame.at(0u), frame.at(8u), flag});
 }
 
-// 0x08AC121C (72 B): copies the pair at a3 to sp+0x10, calls 0x08AC0F08(a0, a1, a2, sp, sp+8, t0 & 0xFF).
-void func_08AC121C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 flag = ctx.gpr[8] & 0xFFu;
-    fill_block(rt, frame, ctx.gpr[7], 0x10u);
-    call(rt, ctx, 0x08AC0F08u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], frame.at(0u), frame.at(8u), flag});
-}
-
 // 0x08AC1264 (72 B): copies the pair at a2 to sp+8, calls 0x08AC1060(a0, a1, sp, sp+8, a3 & 0xFF).
 
 // 0x08AC12E4 (72 B): copies the pair at a3 to sp+8, calls 0x08AC0F08(a0, a1, a2, sp, sp+8, t0 & 0xFF).
@@ -313,7 +305,6 @@ NEWM(0x08AC0C70u, func_08AC0C70, Word);
 NEWM(0x08AC0CB8u, func_08AC0CB8, Word);
 NEWM(0x08AC0D38u, func_08AC0D38, Word);
 NEWM(0x08AC119Cu, func_08AC119C, Word);
-NEWM(0x08AC121Cu, func_08AC121C, Word);
 NEWM(0x08AF49ECu, func_08AF49EC, Float);
 NEWM(0x08AF4A34u, func_08AF4A34, Float);
 NEWM(0x08AF4A7Cu, func_08AF4A7C, Float);

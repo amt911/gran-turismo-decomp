@@ -652,7 +652,6 @@ void func_08AC0160(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08AC263C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x20u) & ~3u; G[3] = 0x08CD65F0u; put(rt, G[4] + 0x20u, G[2]); put(rt, G[4], G[3]); for (std::uint32_t offset = 8u; offset < 0x20u; offset += 4u) put(rt, G[4] + offset, 0u); }
 // func_08AC263C with other constants:
 void func_08AC2608(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x20u) & ~3u; G[3] = 0x08CD65F0u; put(rt, G[4] + 0x20u, G[2]); put(rt, G[4], G[3]); for (std::uint32_t offset = 8u; offset < 0x20u; offset += 4u) put(rt, G[4] + offset, 0u); }
-void func_08AC2F5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 4u); G[6] = 1u; G[5] = G[2]; if (G[2] == 0u) return; G[3] = word(rt, G[4]); G[2] = 1u; store8(G[4] + 8u, 1u); G[2] = word(rt, G[3]); G[25] = word(rt, G[2] + 0x30u); G[4] = G[3]; jump(ctx, G[25]); }
 // Searches the six-entry table at 0x08CFFD90 (stride 0x1C) for a0 == entry[0]: on a hit tail-calls
 // 0x08B28C44 with the entry's +8 field, after six misses tail-calls 0x08B1B99C.
 void func_08AC69C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = 0x08CFFD90u; G[3] = 0u; G[6] = 6u; for (;;) { G[2] = word(rt, G[5]); G[3] += 1u; if (G[4] == G[2]) { G[4] = word(rt, G[5] + 8u); jump(ctx, 0x08B28C44u); return; } G[5] += 0x1Cu; if (G[3] == G[6]) break; } jump(ctx, 0x08B1B99Cu); }
@@ -1123,7 +1122,6 @@ HOT178(0x08AB5EC8u, func_08AB5EC8, Word);
 // HOT178(0x08AC0160u, func_08AC0160, Word);  // no comparable synthetic case yet
 HOT178(0x08AC263Cu, func_08AC263C, Word);
 HOT178(0x08AC2608u, func_08AC2608, Word);
-HOT178(0x08AC2F5Cu, func_08AC2F5C, Word);
 // HOT178(0x08AC69C0u, func_08AC69C0, Word);  // no comparable synthetic case yet
 HOT178(0x08AD393Cu, func_08AD393C, Word);
 HOT178(0x08AE87C4u, func_08AE87C4, Word);

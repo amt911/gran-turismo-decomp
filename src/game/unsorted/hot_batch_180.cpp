@@ -649,21 +649,6 @@ void func_08AA6298(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08AC0124: installs the vtable 0x08CD6450, runs 0x08AC00D8(self) and 0x08B28BE0(self + 4), then tail-calls the
 // base destructor 0x08B64654(self).
 void func_08AC0124(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CD6450u; G[16] = G[4]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x08AC00D8u); G[4] = G[16] + 4u; call_here(rt, ctx, 0x08B28BE0u); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x08B64654u); }
-// 0x08ACA460: stores the tag 0x43554F56 at self, clears +4, runs 0x08ACA300(self + 8), then tail-calls
-// 0x08ACA3B8(self + 0x22C).
-void func_08ACA460(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x43554F56u);
-        ctx.gpr[2] = 0x43554F56u;
-        put(rt, self + 4u, 0u);
-        call_set(rt, ctx, 0x08ACA300u, {self + 8u});
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08ACA3B8u, {self + 0x22Cu});
-}
 void func_08AD1DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -1357,7 +1342,6 @@ HOT180(0x08A44424u, func_08A44424, Word);
 HOT180(0x08A9AAD4u, func_08A9AAD4, Word);
 // HOT180(0x08AA6298u, func_08AA6298, Word);  // no comparable synthetic case yet
 // HOT180(0x08AC0124u, func_08AC0124, Word);  // no comparable synthetic case yet
-HOT180(0x08ACA460u, func_08ACA460, Word);
 HOT180(0x08AD1DB0u, func_08AD1DB0, Word);
 HOT180(0x08AD1DECu, func_08AD1DEC, Word);
 HOT180(0x08AFB0BCu, func_08AFB0BC, Word);

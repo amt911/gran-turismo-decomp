@@ -226,26 +226,6 @@ void func_08C7A730(Runtime &rt, AllegrexContext &ctx) {
 // function pointer (with its word +4 in a0) runs; when the second is set 0x08AC2BAC(second) finishes; otherwise the
 // third object's slot +0x58 finishes (with the object in a0).
 
-// 0x08AC7F94 (a0 = this): under the lock at this + 8 (0x08B34888 / 0x08B34B24), the byte at +0x566 becomes 1 and a
-// one-time record is built through 0x08B2E314(6, 1), 0x08B2E134(answer) and 0x08AC79B0(&block, answer) with the block
-// {0x08AC8484, this}; the answer is kept at +0x56C.
-void func_08AC7F94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 8u;
-    call_set(rt, ctx, 0x08B34888u, {self + 8u});
-    put8(rt, self + 0x566u, 1u);
-    put(rt, frame.at(4u), self);
-    put(rt, frame.at(0u), 0x08AC8484u);
-    const u32 first = call_set(rt, ctx, 0x08B2E314u, {6u, 1u});
-    const u32 second = call_set(rt, ctx, 0x08B2E134u, {first});
-    const u32 result = call_set(rt, ctx, 0x08AC79B0u, {frame.at(0u), second});
-    put(rt, self + 0x56Cu, result);
-    call_set(rt, ctx, 0x08B34B24u, {self + 8u});
-}
-
 // 0x08AF2D20: rotates the three words of the record 0x08AF296C() answers through the three stack words at sp, then
 // 0x08C3F8BC(first, second) runs and a nonzero first word is released (0x08B35254).
 
@@ -390,7 +370,6 @@ void func_08AC7F94(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p8::name, gt::ReturnKind::kind)
 NEW16(0x08C7A730u, func_08C7A730, Word);
-NEW16(0x08AC7F94u, func_08AC7F94, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

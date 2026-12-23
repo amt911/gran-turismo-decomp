@@ -268,27 +268,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 // 0x08AA6178 (a0 = object, a1 = a slot): 0x08AA5E90(self, word(word(slot) - 0xC)) runs first; then the word at
 // word(slot) - 0xC is the third argument of the tail call 0x08AA5D2C(self, word(slot), it). A zero third argument answers 0.
 
-// 0x08AC7428 (a0 = object, a1 = an argument): the lock is taken (0x08B344E0(self)), 0x08C7AB58(word(self + 0x2C), a1) decides:
-// a negative answer marks the object (byte +0x28 = 1) and answers 0, anything else answers 1; the lock is released.
-void func_08AC7428(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = argument;
-    call(rt, ctx, 0x08B344E0u, {self});
-    const s32 answer = static_cast<s32>(call(rt, ctx, 0x08C7AB58u, {word(rt, self + 0x2Cu), argument}));
-    u32 result = 1u;
-    if (answer < 0) {
-        rt.memory().store8(self + 0x28u, 1u);
-        ctx.gpr[2] = 1u;
-        result = 0u;
-    }
-    call(rt, ctx, 0x08B3457Cu, {self});
-    ctx.gpr[2] = result;
-}
-
 // 0x08B098A8 (a0 = object): while the word at 0x08D4744C is nonzero, 0x08B2EFDC(-1, -1) runs and, if the word is still nonzero,
 // 0x08B09824(self) runs; the word is the loop's only condition.
 
@@ -485,6 +464,5 @@ void func_08A35978(Runtime &rt, AllegrexContext &ctx) { assign_from_local(rt, ct
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p8::name, gt::ReturnKind::kind)
 NEW13(0x08C555D8u, func_08C555D8, Word);
 NEW13(0x08829D98u, func_08829D98, Word);
-NEW13(0x08AC7428u, func_08AC7428, Word);
 NEW13(0x08B2DD88u, func_08B2DD88, Word);
 NEW13(0x08A35978u, func_08A35978, Word);

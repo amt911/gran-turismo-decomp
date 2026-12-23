@@ -151,16 +151,6 @@ void func_08B09618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x0880BF34 (a0 = object): func_08A5B9EC(object + 0x208), func_088697E8(object + 0x30) and func_0880BEE8(object + 0x28) run,
 // then func_08B28DC4(object) is a tail call.
 
-// 0x08ADB0D8 (no arguments): func_08AEB808() runs; s0 = func_08AD8C5C(0x08D40610, 0), func_08AEB82C() runs, and v0 = s0.
-void func_08ADB0D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_keep(rt, ctx, 0x08AEB808u, {});
-    ctx.gpr[16] = call_set(rt, ctx, 0x08AD8C5Cu, {0x08D40610u, 0u});
-    (void)call_keep(rt, ctx, 0x08AEB82Cu, {});
-    ctx.gpr[2] = ctx.gpr[16];
-}
-
 // 0x08AF75DC (a0 = object): func_08C3FF20(base, base + (index << 5), block) with base = object[+0x1C], index = the halfword at +0x16
 // and block = { 0x08AF7290, 0 } on the stack.
 void func_08AF75DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -196,19 +186,6 @@ void call_const_then_tail(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 
 // 0x0890F838 (a0 = first, a1 = second, a3 = third): func_0890F664(first, second, third) runs, func_08AB8774(second, 0) runs,
 // then func_08AB8768(second) is a tail call with f12 = 30.0.
-
-// 0x08AC0194 (a0 = object): object[0] = 0x08CD6450, func_08AC00D8(object) runs, then func_08B28BE0(object + 4) is a tail call.
-void func_08AC0194(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD6450u);
-        (void)call_set(rt, ctx, 0x08AC00D8u, {self});
-    }
-    tail_call(ctx, 0x08B28BE0u, {self + 4u});
-}
 
 // 0x08B48BFC (a0 = pointer to a word): the word 0 gives 0x08CB5668, 1 gives 0x08CB5660, any other value 0x08CB5664; v0 = that.
 void func_08B48BFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -323,9 +300,7 @@ void func_088D5D54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define NEW1610(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1610::name, gt::ReturnKind::kind)
 NEW1610(0x08AD9708u, func_08AD9708, Float);
 NEW1610(0x08B09618u, func_08B09618, Word);
-NEW1610(0x08ADB0D8u, func_08ADB0D8, Word);
 NEW1610(0x08AF75DCu, func_08AF75DC, Word);
-NEW1610(0x08AC0194u, func_08AC0194, Word);
 NEW1610(0x08B48BFCu, func_08B48BFC, Word);
 NEW1610(0x08BBD380u, func_08BBD380, Word);
 NEW1610(0x08B102D0u, func_08B102D0, Word);

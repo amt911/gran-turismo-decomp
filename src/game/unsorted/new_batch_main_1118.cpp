@@ -196,46 +196,7 @@ void func_08A80244(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx
 // 0x08A86C0C: 0x08A5D5A0(this, a1), vtable 0x08CD42B8.
 void func_08A86C0C(Runtime &rt, AllegrexContext &ctx) { base_ctor_vtable(rt, ctx, 0x08A5D5A0u, 0x08CD42B8u); }
 
-// 0x08AB92C8 (a0 = this): 0x08AB94A4(this), vtable 0x08CD5F28, the words at +0x20 and +0x10..+0x1C cleared; v0 is the
-// vtable word.
-void func_08AB92C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, {16u});
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        call(rt, ctx, 0x08AB94A4u, {self});
-        put(rt, self, 0x08CD5F28u);
-        put(rt, self + 0x20u, 0u);
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, 0u);
-        put(rt, self + 0x1Cu, 0u);
-        ctx.gpr[2] = 0x08CD5F28u;
-    }
-}
-
 // --- the assignment constructor and the two container constructors --------------------------------------------------
-// 0x08ABFD8C (a0 = this, a1 = the base's word, a2, a3): 0x08C3C654(this, a1) (0x08B1FD24 stores a1 at +0 and clears
-// +4 / +8), a3 stored at +0x10 and a2 at +0xC; v0 is that call's result.
-void func_08ABFD8C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    u32 result;
-    {
-        SavedRegisters saved(ctx, {16u, 17u, 18u});
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = third;
-        ctx.gpr[18] = second;
-        result = call(rt, ctx, 0x08C3C654u, {self, ctx.gpr[5]});
-        put(rt, self + 0x10u, third);
-        put(rt, self + 0xCu, second);
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08B09220 (a0 = this): a 0x1AC-byte block is allocated by 0x08B62344 and initialised by 0x08B09F98(block+0x10), the
 // block is stored at +0 and 0x08B08AE0(this) runs as the tail call.
 void func_08B09220(Runtime &rt, AllegrexContext &ctx) {
@@ -309,8 +270,6 @@ NEW1118(0x08AAFC38u, func_08AAFC38, Word);
 NEW1118(0x08AAFC7Cu, func_08AAFC7C, Word);
 NEW1118(0x08AB13BCu, func_08AB13BC, Word);
 NEW1118(0x08AB1400u, func_08AB1400, Word);
-NEW1118(0x08AB92C8u, func_08AB92C8, Word);
-NEW1118(0x08ABFD8Cu, func_08ABFD8C, Word);
 NEW1118(0x08B09220u, func_08B09220, Word);
 NEW1118(0x08B3FE20u, func_08B3FE20, Word);
 NEW1118(0x08B3FE64u, func_08B3FE64, Word);

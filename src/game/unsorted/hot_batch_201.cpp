@@ -723,59 +723,10 @@ void func_08AA4850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Under the lock at a0+0xC (0x08B344E0 / 0x08B3457C): walks the list headed at a0+4 (node: value +0, next +8); for each node
 // calls the callback a1 with the value, f12 = the float argument, between the lock calls. Ends with a tail call to 0x08B3457C.
 void func_08ABFFA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[18] = G[4] + 0xCu; G[16] = G[4]; G[4] = G[18]; G[19] = G[5]; put_float(rt, frame.at(0x20u), ctx.fpr[20]); ctx.fpr[20] = ctx.fpr[12]; call_here(rt, ctx, 0x08B344E0u); G[2] = word(rt, G[16] + 4u); while (G[2] != 0u) { G[4] = G[18]; G[16] = word(rt, G[2]); G[17] = word(rt, G[2] + 8u); call_here(rt, ctx, 0x08B3457Cu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[16]; call_here(rt, ctx, G[19]); G[4] = G[18]; call_here(rt, ctx, 0x08B344E0u); G[2] = G[17]; } G[4] = G[18]; ctx.fpr[20] = float_at(rt, frame.at(0x20u)); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B3457Cu); }
-// a1 < 0 or a2 == 0 gives 0x80001000. Otherwise 0x08C7A880 measures a1 (mode 2); when its v1 is not negative, the result is
-// stored at a2 and 0x08C7A880 runs again on a1 (mode 0). The answer is 0x80001063 when that second v1 is negative, else 0.
-void func_08ACAE20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 source = ctx.gpr[5];
-    const u32 out = ctx.gpr[6];
-    ctx.gpr[2] = 0x80001000u;
-    if (static_cast<s32>(source) < 0) return;
-    if (out == 0u) return;
-    ctx.gpr[4] = source;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0u;
-    ctx.gpr[8] = 2u;
-    call_here(rt, ctx, 0x08C7A880u);
-    const u32 first = ctx.gpr[2];
-    ctx.gpr[2] = 0x80001063u;
-    if (static_cast<s32>(ctx.gpr[3]) < 0) return;
-    put(rt, out, first);
-    ctx.gpr[4] = source;
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0u;
-    ctx.gpr[8] = 0u;
-    call_here(rt, ctx, 0x08C7A880u);
-    ctx.gpr[2] = static_cast<s32>(ctx.gpr[3]) < 0 ? 0x80001063u : 0u;
-}
 // Under the lock at +0x80: a pending object at +0xE8 (cleared) is released (0x08B344E0 / 0x08B3457C on the lock, 0x08B28C74 on
 // +0x28, 0x08B1B99C on the object). Then 0x08AF07C8(0, 1); the object at +0xE4, if any, goes through 0x08B35254 and is cleared.
 // v0 is that object when there is none.
 void func_08ACDC00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5] + 0x80u; G[4] = G[17]; G[16] = G[5]; G[18] = word(rt, G[5] + 0xE8u); put(rt, G[5] + 0xE8u, 0u); if (G[18] != 0u) { call_here(rt, ctx, 0x08B344E0u); G[4] = G[17]; store8(G[16] + 0xEDu, 0u); call_here(rt, ctx, 0x08B3457Cu); G[4] = G[16] + 0x28u; call_here(rt, ctx, 0x08B28C74u); G[4] = G[18]; call_here(rt, ctx, 0x08B1B99Cu); } G[4] = 0u; G[5] = 1u; call_here(rt, ctx, 0x08AF07C8u); G[2] = word(rt, G[16] + 0xE4u); G[4] = G[2]; if (G[2] != 0u) { call_here(rt, ctx, 0x08B35254u); put(rt, G[16] + 0xE4u, 0u); } } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Looks up the entry 0x08AD9E74 gives for (a0, 0x08C90D1C, a2, a3, t0). With one, under the lock (0x08AEB808 / 0x08AEB82C)
-// it stores a1, a2, t0 and a3 clamped to [0, the entry's word at +0x2C] at +0x48, +0x50, +0x4C, +0x54, then runs 0x08ADB03C on it.
-void func_08ADAFAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 key = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    ctx.gpr[5] = 0x08C90D1Cu;
-    call_here(rt, ctx, 0x08AD9E74u);
-    const u32 entry = ctx.gpr[2];
-    if (entry == 0u) return;
-    const s32 limit = static_cast<s32>(word(rt, entry + 0x2Cu));
-    const s32 bound = limit < static_cast<s32>(third) ? limit : static_cast<s32>(third);
-    const u32 count = bound > 0 ? static_cast<u32>(bound) : 0u;
-    call_here(rt, ctx, 0x08AEB808u);
-    put(rt, entry + 0x48u, key);
-    put(rt, entry + 0x50u, second);
-    put(rt, entry + 0x4Cu, fourth);
-    put(rt, entry + 0x54u, count);
-    call_here(rt, ctx, 0x08AEB82Cu);
-    ctx.gpr[4] = entry;
-    call_here(rt, ctx, 0x08ADB03Cu);
-}
 // Gives the byte at +0x16 when it is positive; otherwise [+0x48] when that is 0, and 1 when [+0x54] < [+0x40]. Else it bumps
 // the byte at +0x16 around the lock (0x08AEB808 / 0x08AEB82C), calls the callback [+0x48] with ([+0x50], [+0x4C]), and drops it again.
 void func_08ADB03C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1029,9 +980,7 @@ HOT201(0x08A905B4u, func_08A905B4, Word);
 // HOT201(0x08A9D8ACu, func_08A9D8AC, Word);  // no comparable synthetic case yet
 HOT201(0x08AA4850u, func_08AA4850, Word);
 // HOT201(0x08ABFFA0u, func_08ABFFA0, Word);  // no comparable synthetic case yet
-HOT201(0x08ACAE20u, func_08ACAE20, Word);
 // HOT201(0x08ACDC00u, func_08ACDC00, Word);  // no comparable synthetic case yet
-HOT201(0x08ADAFACu, func_08ADAFAC, Word);
 HOT201(0x08ADB03Cu, func_08ADB03C, Word);
 HOT201(0x08AE3678u, func_08AE3678, Word);
 // HOT201(0x08AF8500u, func_08AF8500, Word);  // no comparable synthetic case yet
