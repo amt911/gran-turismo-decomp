@@ -830,7 +830,7 @@ void propagate_payload(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
     }
     ctx.gpr[2] = stride + base;
     if (word(rt, stride + base + 8u) == 1u) {
-        const s32 previous = index - 1;
+        const s32 previous = static_cast<s32>(static_cast<u32>(index) - 1u);  // wraps: INT_MIN - 1 is the last element
         ctx.gpr[2] = static_cast<u32>(previous) << 7;
         if (previous >= 0) {
             const u32 element = base + static_cast<u32>(previous) * 0x60u;
@@ -849,7 +849,7 @@ void propagate_payload(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
         return;
     }
     const u32 count = static_cast<u32>(static_cast<s32>(word(rt, table + 4u) - base) >> 5) * 0xAAAAAAABu;
-    const s32 next = index + 1;
+    const s32 next = static_cast<s32>(static_cast<u32>(index) + 1u);
     ctx.gpr[2] = 0xAAAAAAABu;
     if (!(next < static_cast<s32>(count))) return;
     const u32 next_element = base + static_cast<u32>(next) * 0x60u;

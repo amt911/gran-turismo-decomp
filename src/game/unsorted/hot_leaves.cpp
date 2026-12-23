@@ -15,6 +15,23 @@
 
 namespace gt::game {
 namespace {
+
+// s0-s7: the original saves and restores them, so a body may set them for a callee that spills them.
+class SavedS {
+public:
+    explicit SavedS(psprecomp::AllegrexContext &ctx) : ctx_(ctx) {
+        for (unsigned i = 0u; i < 8u; ++i) saved_[i] = ctx.gpr[16u + i];
+    }
+    ~SavedS() {
+        for (unsigned i = 0u; i < 8u; ++i) ctx_.gpr[16u + i] = saved_[i];
+    }
+    SavedS(const SavedS &) = delete;
+    SavedS &operator=(const SavedS &) = delete;
+
+private:
+    psprecomp::AllegrexContext &ctx_;
+    std::uint32_t saved_[8];
+};
 // The values the original holds in s0, s1, ... while it calls (in that order), given back at the end of the block. A callee that saves those
 // registers leaves them on the stack, and some routine later reads that memory as a structure it never cleared.
 class HeldValues {
@@ -18772,6 +18789,9 @@ void func_08A01B7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t x = ctx.gpr[5];
     const std::uint32_t child = ctx.gpr[6];
     GuestFrame frame(ctx, 0x20u);
+    const SavedS saved(ctx);  // callees spill s0/s1 (child, x) where a later stale read finds them
+    ctx.gpr[16] = child;
+    ctx.gpr[17] = x;
     const bool ready = call_guest(rt, ctx, 0x08965CE8u, {self, x}) != 0u && call_guest(rt, ctx, 0x08966168u, {child}) != 0u;
     if (!ready && call_guest(rt, ctx, 0x08965CE8u, {child}) != 0u && call_guest(rt, ctx, 0x08968C38u, {child}) != 0u) {
         (void)call_guest(rt, ctx, 0x0896B7ACu, {child, frame.at(0u), frame.at(4u)});
@@ -26031,9 +26051,17 @@ void func_08A625E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t stream = ctx.gpr[5];
     GuestFrame frame(ctx, 0x30u);
     const std::uint32_t text = frame.at(12u);
+    // The callees spill s0-s5 where a later stream read finds them when the stream is empty: keep the original's.
+    const SavedS saved(ctx);
+    ctx.gpr[17] = self + 20u;
+    ctx.gpr[18] = stream;
+    ctx.gpr[19] = self + 24u;
+    ctx.gpr[20] = text;
     (void)call_guest(rt, ctx, 0x08A75F54u, {self + 8u, stream});
+    ctx.gpr[21] = kEmptyStringRep;
     rt.memory().store32(text, kEmptyString);
     const auto read_into = [&](std::uint32_t value, std::uint32_t member) {
+        ctx.gpr[16] = value;
         (void)call_guest(rt, ctx, 0x08AA69A0u, {stream, text});
         (void)call_guest(rt, ctx, 0x08A69654u, {value, text});
         (void)call_guest(rt, ctx, 0x08A6A23Cu, {self + member, value});

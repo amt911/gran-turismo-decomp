@@ -355,8 +355,8 @@ void func_08BAB0A0(Runtime &rt, AllegrexContext &ctx) {
         // Backward copy of the elements before the split, one whole element per step.
         u32 source = split - 0xACu;
         u32 destination = old_finish - 0xACu;
-        u32 remaining = moved;
-        while (remaining != 0u) {
+        std::int32_t remaining = static_cast<std::int32_t>(moved);
+        while (remaining > 0) {  // `blez`: an end that is not a whole element can make this negative
             for (u32 offset = 0u; offset != 0xA0u; offset += 0x10u) {
                 for (u32 index = 0u; index != 4u; ++index)
                     put(rt, destination + offset + 4u * index, word(rt, source + offset + 4u * index));

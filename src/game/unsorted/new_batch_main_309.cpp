@@ -193,7 +193,7 @@ s32 trunc_w_s(float value) {
 // original applies): 0x66666667 with a shift of 2 is `value / 10`, 0x2AAAAAAB with a shift of 0 is `value / 6`.
 s32 divide_magic(s32 value, u32 magic, unsigned shift) {
     const s32 high = static_cast<s32>((static_cast<std::int64_t>(value) * static_cast<s32>(magic)) >> 32);
-    return (high >> shift) - (value < 0 ? 1 : 0);
+    return (high >> shift) + (value < 0 ? 1 : 0);
 }
 
 // ---- 0x088107A4 ----

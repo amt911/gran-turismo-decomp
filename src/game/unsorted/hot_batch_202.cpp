@@ -1679,7 +1679,9 @@ void func_08B4135C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = self;
     ctx.gpr[5] = 0u;
     if (record != 0u) {
-        const u32 target = word(rt, word(rt, self) + 0x8Cu);
+        const u32 vtable = word(rt, self);
+        const u32 target = word(rt, vtable + 0x8Cu);
+        ctx.gpr[3] = vtable;  // a virtual that sets no v1 leaves the vtable there, and it is stored
         const u32 result = call_virtual(rt, ctx, target, {self, 0u});
         put(rt, record + 0x30u, result);
         put(rt, record + 0x34u, ctx.gpr[3]);

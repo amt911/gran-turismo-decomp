@@ -188,7 +188,7 @@ void frame_pair_assign(Runtime &rt, AllegrexContext &ctx, u32 first_maker, u32 f
 
 // 0x0885FCA4 (a0 = a holder): the object at the holder's word + 0x5AC is set up by func_088D6AD0, then at most 0x1C2
 // rounds wait for it: func_088D6B38 answers 1 (return 1), func_08B1A844 answers non-zero (return 0), the poll
-// func_088D4C9C on its block at +4 non-zero with its byte at +0x5BC non-zero returns 0, and func_08B2E2B8(0x186A0)
+// func_088D4C9C on its block at +4 non-zero with its byte at +0x5BC zero returns 0, and func_08B2E2B8(0x186A0)
 // ends each round. A loop that runs out answers 0.
 void func_0885FCA4(Runtime &rt, AllegrexContext &ctx) {
     const u32 holder = ctx.gpr[4];
@@ -209,7 +209,7 @@ void func_0885FCA4(Runtime &rt, AllegrexContext &ctx) {
         const u32 owner = word(rt, word(rt, holder) + 0x5ACu);
         if (call(rt, ctx, 0x088D4C9Cu, {owner + 4u}) != 0u) {
             const u32 field = word(rt, word(rt, holder) + 0x5ACu);
-            if (byte_at(rt, field + 0x5BCu) != 0u) {
+            if (byte_at(rt, field + 0x5BCu) == 0u) {
                 ctx.gpr[2] = 0u;
                 return;
             }
