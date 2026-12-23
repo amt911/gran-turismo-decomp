@@ -158,53 +158,6 @@ void func_08B9D834(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = self;
 }
 
-// func_08A03BB8(this, other): func_08A76ACC(this); this[0] = D_08CBBE10; func_0896418C(this + 0x20, other); this[0x30] = other[0x10]. v0 is func_0896418C's.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08A03BB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_keep(rt, ctx, 0x08A76ACCu, {self});
-    ctx.gpr[2] = 0x08CBBE10u;
-    put(rt, self, 0x08CBBE10u);
-    ctx.gpr[4] = self + 0x20u;
-    ctx.gpr[5] = other;
-    (void)call_keep(rt, ctx, 0x0896418Cu, {self + 0x20u, other});
-    ctx.gpr[2] = word(rt, other + 0x10u);
-    put(rt, self + 0x30u, ctx.gpr[2]);
-}
-// func_08A03BB8 with other constants:
-void func_08A03CFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    (void)call_keep(rt, ctx, 0x08A76ACCu, {self});
-    ctx.gpr[2] = 0x08CBBE10u;
-    put(rt, self, 0x08CBBE10u);
-    ctx.gpr[4] = self + 0x20u;
-    ctx.gpr[5] = other;
-    (void)call_keep(rt, ctx, 0x0896418Cu, {self + 0x20u, other});
-    ctx.gpr[2] = word(rt, other + 0x10u);
-    put(rt, self + 0x30u, ctx.gpr[2]);
-}
-
-// func_089B82A0(this): when this[0x124] is 0 the tail call is func_0896F9DC. Otherwise a zero byte this[0x158] runs func_089B7574 and a non-zero one func_089B80AC (both with the same registers); v0 = 2.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this[0x124] is always non-zero (the tail call func_0896F9DC is not taken) and the byte this[0x158] is always 0 (func_089B80AC is not taken).
-void func_089B82A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = word(rt, self + 0x124u);
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[2] = rt.memory().load8(self + 0x158u);
-            ctx.gpr[6] = 0u;
-            if (ctx.gpr[2] == 0u) (void)call_keep(rt, ctx, 0x089B7574u, {});
-            else (void)call_keep(rt, ctx, 0x089B80ACu, {});
-            ctx.gpr[2] = 2u;
-            return;
-        }
-    }
-    tail_call(ctx, 0x0896F9DCu, {});
-}
-
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -223,9 +176,6 @@ HOT84(0x088F6844u, func_088F6844, Word);
 HOT84(0x08BAE7A0u, func_08BAE7A0, Word);
 HOT84(0x08B9D834u, func_08B9D834, Word);
 // Not registered (the tail call reaches func_088A599C, CarParameter::set_color, registered Void and nested: its decompiled run leaves the entry v0 where the original leaves 1, and this function hands that v0 on; 3 full-gate cases mismatched on v0): HOT84(0x08881C38u, func_08881C38, Word);
-HOT84(0x08A03BB8u, func_08A03BB8, Word);
-HOT84(0x08A03CFCu, func_08A03CFC, Word);
-HOT84(0x089B82A0u, func_089B82A0, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0886C31Cu, func_0886C31C, Word);

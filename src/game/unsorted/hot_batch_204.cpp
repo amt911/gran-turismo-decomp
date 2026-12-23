@@ -499,32 +499,6 @@ void func_089B5B3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = static_cast<u32>(position);
 }
-// Replaces `count` (a3) elements at `position` (a2) of the string whose data pointer is *a0 (size word at data - 0xC) when the range
-// fits (position + count <= size, unsigned); 0x08B8D5D8 gets (data + position, data + size, a1, count + a1, 0x08B8D5C4) and the answer
-// is its result as an offset from data, -1 when it does not fit or when it stopped at the end with a non-empty count.
-// 0x089C4810 (a1 = a mode): 1 and 0 run 0x08B58874(0x8002), 0x08B584D0(0x400, 0x302, 1 or 0x303) and
-// 0x08B58744(6, 0, 0xFF) and finish at 0x08B58874; 2 runs 0x08B54FB8(0x8002) and finishes there; both ends get a0 = 0x6F,
-// and any other mode answers 2.
-void func_089C4810(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mode = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
-    u32 target = 0u;
-    if (mode == 1u || mode == 0u) {
-        call_args(rt, ctx, 0x08B58874u, {0x8002u});
-        call_args(rt, ctx, 0x08B584D0u, {0x400u, 0x302u, mode == 1u ? 1u : 0x303u});
-        call_args(rt, ctx, 0x08B58744u, {6u, 0u, 0xFFu});
-        target = 0x08B58874u;
-    } else if (mode == 2u) {
-        call_args(rt, ctx, 0x08B54FB8u, {0x8002u});
-        target = 0x08B54FB8u;
-    } else {
-        ctx.gpr[2] = 2u;
-        return;
-    }
-    ctx.gpr[4] = 0x6Fu;
-    jump(ctx, target);
-}
 // Initialises the object: vtable 0x08CD6FC8, 0xC8 at +0x2C, 1.0 at +0x34 and +0x38, zeroes elsewhere up to +0x44, then its two
 // 16-byte sub-objects at +4 and +0x14 (0x08AD7CA0 each, their first word cleared afterwards).
 // 0x089C95D4 (a0 = an object): vtable 0x08CBB888, its +0x14 sub-object's slots cleared around 0x08C012FC, 0x089C946C on the
@@ -875,7 +849,6 @@ HOT204(0x089A6C20u, func_089A6C20, Word);
 HOT204(0x089AD9FCu, func_089AD9FC, Word);
 HOT204(0x089AF974u, func_089AF974, Word);
 HOT204(0x089B5B3Cu, func_089B5B3C, Word);
-HOT204(0x089C4810u, func_089C4810, Word);
 // HOT204(0x089C95D4u, func_089C95D4, Word);  // no comparable synthetic case yet
 // HOT204(0x089D60F4u, func_089D60F4, Word);  // no comparable synthetic case yet
 HOT204(0x08A0B1A4u, func_08A0B1A4, Word);

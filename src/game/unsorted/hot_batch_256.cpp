@@ -82,61 +82,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08909B60 (a0 = the grid, f12 / f13 / f14 = a point): the row and column come from (f12 - grid+0x18) * grid+0x28 and (f14 - grid+0x1C) *
-// grid+0x2C, each scaled by the grid's +0x10 / +0x12 counts and truncated, then clamped inside those counts; the cell list at
-// [grid+0x14 + 4 * (row + rows * column)] is walked and its node at +4 / +8 / +0xC nearest the point wins (v0, v1 = the node, v0 = 0 for none).
-void func_08909B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const float x = ctx.fpr[12], y = ctx.fpr[13], z = ctx.fpr[14];
-    const u32 rows = load16(self + 0x10u);
-    const u32 columns = load16(self + 0x12u);
-    const auto truncated = [](float value) { return static_cast<u32>(trunc_w_s(value)); };
-    const auto multiply = [&](u32 left, u32 right) {
-        const std::int64_t product = static_cast<std::int64_t>(static_cast<s32>(left)) * static_cast<s32>(right);
-        ctx.lo = static_cast<u32>(product);
-        ctx.hi = static_cast<u32>(static_cast<std::uint64_t>(product) >> 32);
-    };
-    u32 row = truncated(psp_mul(psp_mul(x - float_at(rt, self + 0x18u), static_cast<float>(static_cast<s32>(rows))), float_at(rt, self + 0x28u)));
-    u32 column = truncated(psp_mul(psp_mul(z - float_at(rt, self + 0x1Cu), static_cast<float>(static_cast<s32>(columns))), float_at(rt, self + 0x2Cu)));
-    if (static_cast<s32>(row) < 0) {
-        row = 0u;
-    } else {
-        const u32 last = rows - 1u;
-        row = static_cast<s32>(row) < static_cast<s32>(last) ? row : last;
-    }
-    u32 cell = 0u;
-    if (static_cast<s32>(column) >= 0) {
-        const u32 last = columns - 1u;
-        const bool beyond = static_cast<s32>(last) < static_cast<s32>(column);
-        multiply(rows, last);
-        if (!beyond) multiply(rows, column);
-        cell = ctx.lo;
-    }
-    u32 cursor = word(rt, word(rt, self + 0x14u) + 4u * (row + cell));
-    u32 best = word(rt, cursor);
-    u32 chosen = best;
-    if (best != 0u) {
-        ctx.gpr[1] = 0x7F7FFFFFu;
-        float nearest = std::bit_cast<float>(ctx.gpr[1]);
-        float left = float_at(rt, best + 4u);
-        for (;;) {
-            const float up = float_at(rt, best + 8u) - y;
-            const float depth = float_at(rt, best + 0xCu) - z;
-            left -= x;
-            const float distance = psp_mul(left, left) + psp_mul(up, up) + psp_mul(depth, depth);
-            cursor += 4u;
-            if (distance < nearest) {
-                nearest = distance;
-                chosen = best;
-            }
-            best = word(rt, cursor);
-            if (best == 0u) break;
-            left = float_at(rt, best + 4u);
-        }
-    }
-    ctx.gpr[3] = chosen;
-    ctx.gpr[2] = chosen;
-}
 // 0x08938CB4 (a0 = the object, a1 = a key, a2 = a value): 0x08B344E0(object + 0x3C) runs, then 0x0893A414(object + 0x28, key, value) says
 // whether the entry is already known (its word +0x2C then answers); 0x08938684(object, key) gives an index into the table at object->word +4
 // and, inside its count, the record at +0x14 / +0xC (its word +4's low bit picks 0x08938940(object, object+0x24 + offset, value) or
@@ -277,7 +222,6 @@ void func_08918D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT256(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_256::name, gt::ReturnKind::kind)
-HOT256(0x08909B60u, func_08909B60, Word);
 // HOT256(0x08938CB4u, func_08938CB4, Word);  // no comparable synthetic case yet
 HOT256(0x0895FE5Cu, func_0895FE5C, Word);
 HOT256(0x089785BCu, func_089785BC, Word);

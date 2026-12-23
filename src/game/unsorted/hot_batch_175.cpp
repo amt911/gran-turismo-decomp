@@ -342,8 +342,6 @@ void func_0896147C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, self + 0x48u, 1u);
 }
 void func_089CDFC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x178u); G[3] = (G[2] << 4) - (G[2] << 2) + 0x160u; G[2] <<= 2; G[4] += G[3]; G[5] = word(rt, G[4]); G[2] = sra(word(rt, G[4] + 4u) - G[5], 2u); }
-void func_089E6B00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x180u); G[3] = (G[2] << 4) - (G[2] << 2) + 0x160u; G[2] <<= 2; G[4] += G[3]; G[5] = word(rt, G[4] + 8u); G[2] = sra(word(rt, G[4] + 0xCu) - G[5], 2u); }
-void func_089FAEC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[4]); G[3] = 1u; G[2] = sra(word(rt, G[4] + 4u) - G[5], 5u); if (G[2] != G[3]) { G[2] = word(rt, G[4] + 0xCu); return; } G[2] = word(rt, G[5] + 0x10u); }
 void func_08A0AD70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_with_member(rt, ctx, 0x089F9ED4u, 0x10u);
@@ -675,8 +673,6 @@ HOT175(0x089281B8u, func_089281B8, Word);
 HOT175(0x0892A92Cu, func_0892A92C, Word);
 HOT175(0x0896147Cu, func_0896147C, Word);
 HOT175(0x089CDFC4u, func_089CDFC4, Word);
-HOT175(0x089E6B00u, func_089E6B00, Word);
-HOT175(0x089FAEC0u, func_089FAEC0, Word);
 HOT175(0x08A0AD70u, func_08A0AD70, Word);
 // HOT175(0x08A61714u, func_08A61714, Word);  // no comparable synthetic case yet
 HOT175(0x08A644FCu, func_08A644FC, Word);

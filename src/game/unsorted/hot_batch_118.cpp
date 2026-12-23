@@ -1538,101 +1538,6 @@ void func_088C3D5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out + 0x44u, f3);
 }
 
-// func_08A189C0(self, other): copies the string self->+4 twice and compares it with two literals (func_08B85EB8 builds each
-// literal, func_08B36170(a, b, min length) compares, ties broken by the length difference; the strings are released through
-// the empty-rep check / func_08B60804 / func_08B8542C). When the first literal (0x08CA9C48) equals it: nothing more (v0 left
-// by the releases). When the second (0x08CA9C4C) equals it too: a value string is built on other's stream (func_08987A74(other,
-// frame) twice; on 0x102 func_08AA4748(frame + 0x34, other + 4), func_08BEED1C with 0x08CA9C58 / 0x08CA9C5C, func_08B89054,
-// func_089C9CE4(frame, self->+0xC) and the flag 0x10 set in that object's word +0x60, func_0898682C(other, 1)). When they differ: func_08987A74
-// (other, frame) and a keyed lookup func_089C9C34 / func_089C719C whose result goes to self->+0xC (func_08A5BAD8), then the
-// object's virtual slot 0x128 and a loop of func_08987A74 until -1 (0x7D ends it) that offers each item to the object at
-// +0x38 (slot 8) and calls func_0898682C(other, 0) when it refuses.
-void func_08A189C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x70u);
-    const std::uint32_t source = self + 4u;
-    const std::uint32_t empty = 0x08D74FD0u;
-    const std::uint32_t release = 0x08B8542Cu;
-    // The string compare of the text at `first_slot` with the one at `second_slot`: the lengths are spilled to the frame, then
-    // func_08B36170(first, second, min length); a tie gives the difference.
-    const auto compare = [&](std::uint32_t first_slot, std::uint32_t second_slot, bool first_pair) {
-        const std::uint32_t first = word(rt, first_slot);
-        const std::uint32_t second = word(rt, second_slot);
-        const std::uint32_t first_length = word(rt, first - 0xCu);
-        const std::uint32_t second_length = word(rt, second - 0xCu);
-        const std::uint32_t lower = first_pair ? frame.at(0x28u) : frame.at(0x2Cu);
-        const std::uint32_t upper = first_pair ? frame.at(0x2Cu) : frame.at(0x28u);
-        put(rt, upper, first_length);
-        put(rt, lower, second_length);
-        const bool shorter = second_length < first_length;
-        const std::uint32_t chosen = shorter ? lower : upper;
-        const std::uint32_t result = call_set(rt, ctx, 0x08B36170u, {first, second, word(rt, chosen)});
-        return result != 0u ? result : first_length - second_length;
-    };
-    call_set(rt, ctx, 0x08B88F44u, {frame.at(0x24u), source});
-    call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x10u), 0x08CA9C48u, frame.at(9u)});
-    std::uint32_t difference = compare(frame.at(0x24u), frame.at(0x10u), true);
-    release_string(rt, ctx, frame.at(0x10u), empty, release, frame.at(8u));
-    release_string(rt, ctx, frame.at(0x24u), empty, release, frame.at(7u));
-    if (difference == 0u) return;
-    call_set(rt, ctx, 0x08B88F44u, {frame.at(0x20u), source});
-    call_set(rt, ctx, 0x08B85EB8u, {frame.at(0xCu), 0x08CA9C4Cu, frame.at(6u)});
-    difference = compare(frame.at(0x20u), frame.at(0xCu), false);
-    release_string(rt, ctx, frame.at(0xCu), empty, release, frame.at(5u));
-    release_string(rt, ctx, frame.at(0x20u), empty, release, frame.at(4u));
-    const std::uint32_t pair = frame.at(0x34u);
-    const std::uint32_t text = frame.at(0x30u);
-    if (difference == 0u) {
-        put(rt, text, empty + 0xCu);
-        call_set(rt, ctx, 0x08987A74u, {other, text});
-        if (call_set(rt, ctx, 0x08987A74u, {other, text}) == 0x102u) {
-            call_set(rt, ctx, 0x08AA4748u, {pair, other + 4u});
-            call_set(rt, ctx, 0x08BEED1Cu, {pair, 0x08CA9C58u, 1u});
-            call_set(rt, ctx, 0x08B89054u, {pair, text});
-            call_set(rt, ctx, 0x08BEED1Cu, {pair, 0x08CA9C5Cu, 8u});
-            if (call_set(rt, ctx, 0x089C9CE4u, {pair, word(rt, self + 0xCu)}) != 0u) {
-                const std::uint32_t object = word(rt, word(rt, self + 0xCu));
-                if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA9C68u});
-                put(rt, object + 0x60u, word(rt, object + 0x60u) | 0x10u);
-            }
-            call_set(rt, ctx, 0x0898682Cu, {other, 1u});
-            release_string(rt, ctx, pair, empty, release, frame.at(3u));
-        }
-        release_string(rt, ctx, text, empty, release, frame.at(2u));
-        return;
-    }
-    put(rt, pair, empty + 0xCu);
-    call_set(rt, ctx, 0x08987A74u, {other, pair});
-    const std::uint32_t target = word(rt, self + 0xCu);
-    call_set(rt, ctx, 0x089C9C34u, {frame.at(0x18u)});
-    std::uint32_t key = word(rt, frame.at(0x18u));
-    if (key == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA9C70u});
-    call_set(rt, ctx, 0x08B88F44u, {frame.at(0x14u), source});
-    call_set(rt, ctx, 0x089C719Cu, {frame.at(0x1Cu), key, frame.at(0x14u)});
-    if (target != frame.at(0x1Cu)) call_set(rt, ctx, kAssign, {target, word(rt, frame.at(0x1Cu))});
-    call_set(rt, ctx, kDestroy, {frame.at(0x1Cu)});
-    release_string(rt, ctx, frame.at(0x14u), empty, release, frame.at(1u));
-    call_set(rt, ctx, kDestroy, {frame.at(0x18u)});
-    ctx.gpr[2] = word(rt, self + 0xCu);  // v0 on exit when there is no object
-    const std::uint32_t object = word(rt, ctx.gpr[2]);
-    if (object != 0u) {
-        call_virtual_at(rt, ctx, object, 0x128u, {object});
-        for (;;) {
-            const std::uint32_t code = call_set(rt, ctx, 0x08987A74u, {other, pair});
-            if (code == 0xFFFFFFFFu) break;
-            ctx.gpr[4] = 0x08CA9C68u;
-            if (code == 0x7Du) break;
-            std::uint32_t holder = word(rt, word(rt, self + 0xCu));
-            if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {});
-            ctx.gpr[3] = word(rt, holder + 0x38u);
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 8u);
-            if (call_set(rt, ctx, ctx.gpr[2], {holder + 0x38u, other, pair}) == 0u) call_set(rt, ctx, 0x0898682Cu, {other, 0u});
-        }
-    }
-    release_string(rt, ctx, pair, empty, release, frame.at(0u));
-}
-
 // func_08BC728C(result, holder, key, item, tag): with the owner O = *holder (result = {0, 0} when null) locked (func_08B34888(holder->+0x6C))
 // the list at O + 0x98 (nodes: next +0, string text +8) is searched for a node whose string equals the key text *key
 // (length, func_08B36170 over the shorter, then the lengths). Not found: result {0, 0}. Found with item = 0: func_08BBFE68(list,
@@ -2577,7 +2482,6 @@ HOT118(0x089DD648u, func_089DD648, Word);
 HOT118(0x088D00B0u, func_088D00B0, Word);
 // HOT118(0x08867268u, func_08867268, Word);  // batch 118: mismatched in the full gate (the 0x9C branch at 0x088672BC is read backwards: a non-zero func_088CE914 jumps to 0x08867654); to rewrite
 HOT118(0x088C3D5Cu, func_088C3D5C, Word);
-HOT118(0x08A189C0u, func_08A189C0, Word);
 // HOT118(0x08BC728Cu, func_08BC728C, Word);  // batch 118: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT118(0x0895D7CCu, func_0895D7CC, Word);
 HOT118(0x0893BE1Cu, func_0893BE1C, Float);

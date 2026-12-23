@@ -197,18 +197,6 @@ void func_089D7848(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = psp_mul(root, ctx.fpr[14]) + ctx.fpr[13];
 }
 
-// Forwards to the 64-byte element a1 of the array at +0xA8; negative indexes do nothing.
-void func_089F9170(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[2] = self;
-    ctx.gpr[3] = index << 6u;
-    ctx.gpr[4] = self + 0xA8u;
-    if (static_cast<s32>(index) >= 0) {
-        gt::tail_call(ctx, 0x08C0CA90u, {self + 0xA8u, word(rt, self + 0xA8u) + (index << 6u)});
-    }
-}
-
 // 16.16 fixed-point distance from a1 (integer) to the field at +0x24.
 void func_08AC243C(Runtime &rt, AllegrexContext &ctx) {
     const u32 difference = word(rt, ctx.gpr[4] + 0x24u) - (ctx.gpr[5] << 16u);
@@ -1440,7 +1428,6 @@ SHAPE7(0x089C1A88u, func_089C1A88, Word);
 SHAPE7(0x089D6A28u, func_089D6A28, Float);
 SHAPE7(0x089D7824u, func_089D7824, Float);
 SHAPE7(0x089D7848u, func_089D7848, Float);
-SHAPE7(0x089F9170u, func_089F9170, Word);
 SHAPE7(0x08AC243Cu, func_08AC243C, Float);
 SHAPE7(0x08AF7374u, func_08AF7374, Word);
 SHAPE7(0x08B1DD50u, func_08B1DD50, Word);

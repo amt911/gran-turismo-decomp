@@ -412,7 +412,6 @@ void func_089A3FEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // vtable 0x08CCE7C0 at the frame is linked to self, then the virtual at +0x134 of self's vtable is called with (self, frame),
 // then 0x089A3130(self) and, when it answers zero, 0x089A3868(self, 1) with f12 = f13 = 0.
 void func_089A4070(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4] + 0x13Cu; G[16] = G[4]; G[4] = G[17]; call_here(rt, ctx, 0x08BF5ADCu); put(rt, G[17] + 4u, G[17]); G[2] = 0x08CCE7C0u; G[5] = frame.at(0u); G[3] = word(rt, G[16]); put(rt, frame.at(0u), G[2]); put(rt, G[16] + 0x13Cu, G[17]); put(rt, frame.at(4u), G[16]); G[2] = word(rt, G[3] + 0x134u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[4] = G[16]; call_here(rt, ctx, 0x089A3130u); ctx.fpr[12] = 0.0f; G[4] = G[16]; G[5] = 1u; ctx.fpr[13] = ctx.fpr[12]; if (G[2] == 0u) call_here(rt, ctx, 0x089A3868u); } G[16] = s0; G[17] = s1; }
-void func_089A94EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; ctx.fpr[1] = ctx.fpr[12] - ctx.fpr[13]; ctx.fpr[0] = std::fabs(ctx.fpr[1]); const bool near = ctx.fpr[0] < ctx.fpr[14]; ctx.fpr[0] = ctx.fpr[1] * ctx.fpr[15]; if (near) { ctx.fpr[0] = 0.0f; const bool up = ctx.fpr[0] < ctx.fpr[1]; ctx.fpr[14] = ctx.fpr[14] * ctx.fpr[15]; if (up) ctx.fpr[13] = ctx.fpr[13] + ctx.fpr[14]; else ctx.fpr[13] = ctx.fpr[13] - ctx.fpr[14]; ctx.fpr[0] = ctx.fpr[12] - ctx.fpr[13]; ctx.fpr[0] = std::fabs(ctx.fpr[0]); if (ctx.fpr[0] <= ctx.fpr[14]) ctx.fpr[13] = ctx.fpr[12]; ctx.fpr[0] = ctx.fpr[13]; return; } G[1] = 0x3C23D70Au; ctx.fpr[1] = std::bit_cast<float>(G[1]); ctx.fpr[2] = std::fabs(ctx.fpr[0]); const bool tiny = ctx.fpr[2] < ctx.fpr[1]; ctx.fpr[13] = ctx.fpr[13] + ctx.fpr[0]; if (tiny) ctx.fpr[13] = ctx.fpr[12]; ctx.fpr[0] = ctx.fpr[13]; }
 // a0 = out: 0x089D57AC(slot0) fills slot0 with an object (slot1 = scratch); its flag at +0x3C (0 when no object, after
 // 0x08A5BB7C(0x08CA6DB0)) goes to 0x08A85B1C(slot1, flag != 0); when out != slot1, 0x08A5BAD8(out, [slot1]); then
 // 0x08A5B9EC(slot1) and 0x08A5B9EC(slot0).
@@ -976,7 +975,6 @@ HOT198(0x088F77F4u, func_088F77F4, Word);
 // HOT198(0x089A1214u, func_089A1214, Word);  // no comparable synthetic case yet
 // HOT198(0x089A3FECu, func_089A3FEC, Word);  // no comparable synthetic case yet
 // HOT198(0x089A4070u, func_089A4070, Word);  // no comparable synthetic case yet
-HOT198(0x089A94ECu, func_089A94EC, Float);
 // HOT198(0x089D57ECu, func_089D57EC, Word);  // no comparable synthetic case yet
 // HOT198(0x089D6070u, func_089D6070, Word);  // no comparable synthetic case yet
 HOT198(0x089E6B2Cu, func_089E6B2C, Word);

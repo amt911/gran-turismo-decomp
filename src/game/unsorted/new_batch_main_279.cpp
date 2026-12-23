@@ -106,68 +106,6 @@ inline u32 trunc_word(AllegrexContext &ctx, float value) { return ctx.fpu_float_
 
 // ---- functions ----
 
-// 0x0899FAB0 (a0 = the owner, a1 = an argument): rebuilds the owner's list through 0x08A36C3C when 0x0899D044 and
-// 0x0899D3CC both accept it (two orders of the three 0x0896A9C4 / 0x0896A35C list steps, chosen by 0x0899D3CC), then
-// walks the list: a missing head logs through 0x08A5BB7C, 0x08A34DA8 and 0x08A5B9EC close it, the flags at + 0x13C
-// get bit 3 set and bit 4 cleared, and when the object at + 0x160 exists the argument goes through 0x08A76AAC and that
-// object's virtual at + 0xCC receives the two temporary holders. Then 0x089AA910's result sets flag bit 2, and
-// 0x089AF5E8 / 0x089AB114 finish with the word at + 0x154; the float at + 0x120 is copied to + 0x150, which is also
-// what f0 holds at the exit.
-void func_0899FAB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sp = frame.at(0u);
-    const u32 cursor = sp + 8u;
-    if (call_set(rt, ctx, 0x0899D044u, {owner}) != 0u) {
-        if (call_set(rt, ctx, 0x0899D3CCu, {owner}) != 0u) {
-            put(rt, sp + 0xCu, 0u);
-            call_set(rt, ctx, 0x0896A9C4u, {word(rt, owner + 0x158u), sp + 0xCu, 0u, 0u, 0u});
-            const u32 holder = word(rt, owner + 0x158u);
-            call_set(rt, ctx, 0x0896A35Cu, {owner, 0u, 0u, sp + 0xCu, 0u});
-            call_set(rt, ctx, 0x0896A9C4u, {holder, 0u, 0u, sp + 0xCu, 0u});
-        } else {
-            put(rt, sp + 0xCu, 0u);
-            call_set(rt, ctx, 0x0896A9C4u, {word(rt, owner + 0x158u), 0u, sp + 0xCu, 0u, 0u});
-            const u32 holder = word(rt, owner + 0x158u);
-            call_set(rt, ctx, 0x0896A35Cu, {owner, 0u, 0u, 0u, sp + 0xCu});
-            call_set(rt, ctx, 0x0896A9C4u, {holder, 0u, 0u, 0u, sp + 0xCu});
-        }
-    }
-    call_set(rt, ctx, 0x08A36C3Cu, {cursor});
-    const u32 head = word(rt, sp + 8u);
-    if (head == 0u) {
-        ctx.gpr[5] = 0x08CA0000u;  // the high half the `lui a1, 0x4A` in the branch delay left in a1
-        call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA4A0Cu});
-    }
-    call_set(rt, ctx, 0x08A34DA8u, {head, 0x08CA4A14u});
-    call_set(rt, ctx, 0x08A5B9ECu, {cursor});
-    put(rt, owner + 0x13Cu, (word(rt, owner + 0x13Cu) | 8u) & ~0x10u);
-    if (word(rt, owner + 0x160u) != 0u) {
-        const u32 first = sp + 0x10u;
-        const u32 second = sp + 0x14u;
-        const u32 temporary = sp + 4u;
-        call_set(rt, ctx, 0x08A76AA0u, {first});
-        call_set(rt, ctx, 0x08A76AA0u, {second});
-        put(rt, sp, argument);
-        call_set(rt, ctx, 0x08A76AACu, {temporary, sp});
-        if (second != temporary) call_set(rt, ctx, 0x08A5BAD8u, {second, word(rt, sp + 4u)});
-        call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-        const u32 target = word(rt, owner + 0x160u);
-        if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA485Cu});
-        call_virtual(rt, ctx, target, 0xCCu, {target, first, 1u, second});
-        call_set(rt, ctx, 0x08A5B9ECu, {second});
-        call_set(rt, ctx, 0x08A5B9ECu, {first});
-    }
-    const u32 state = call_set(rt, ctx, 0x089AA910u, {argument});
-    put(rt, owner + 0x13Cu, (word(rt, owner + 0x13Cu) & ~4u) | ((state & 1u) << 2));
-    call_set(rt, ctx, 0x089AF5E8u, {argument, 0u});
-    call_set(rt, ctx, 0x089AB114u, {argument, word(rt, owner + 0x154u)});
-    const float moved = float_at(rt, owner + 0x120u);
-    put_float(rt, owner + 0x150u, moved);
-    ctx.fpr[0] = moved;
-}
-
 // 0x08B144F0 (a0 = the object, a1 = an argument handed on to 0x08B136A8): checks the 0x40-byte block its virtual at
 // vtable + 0x24 identifies. That virtual's two words seed 0x08B136A8 (which fills sp + 8); the name from 0x08B1262C is
 // looked up by 0x08B23A70 and 0x08C7A848 returns a status and a length; 0x08B33F44 then reads the block into a 64-byte
@@ -343,7 +281,6 @@ void func_08B4235C(Runtime &rt, AllegrexContext &ctx) {
 // v0 is compared for the Word ones, both halves for the pair 0x08C5F1C8 returns.
 #define NEW205(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_205::name, gt::ReturnKind::kind)
 NEW205(0x0895A0D8u, func_0895A0D8, Word);
-NEW205(0x0899FAB0u, func_0899FAB0, Word);
 NEW205(0x08B4235Cu, func_08B4235C, Word);
 
 } // namespace new_batch_main_205

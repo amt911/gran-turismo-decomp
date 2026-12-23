@@ -25,31 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 u32 swapped(Runtime &rt, u32 address) { return __builtin_bswap32(word(rt, address)); }
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 
-// 0x089B3190 (a0 = out vector, a1, a2 = source vector): zeroes a 16-byte stack block, 0x089B30F8(sp, a1, a2) fills it,
-// then the four floats are copied out in the asm's order (+0, +0xC, +4, +8) — skipped when out is already sp.
-// v0 is the callee's.
-void func_089B3190(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0), 0u);
-    put(rt, frame.at(4), 0u);
-    put(rt, frame.at(8), 0u);
-    put(rt, frame.at(0xC), 0u);
-    ctx.gpr[6] = out;
-    ctx.gpr[4] = frame.at(0);
-    call(rt, ctx, 0x089B30F8u, {frame.at(0), a1, out});
-    if (out == ctx.gpr[29]) return;
-    const float first = float_at(rt, frame.at(0));
-    const float last = float_at(rt, frame.at(0xC));
-    put_float(rt, out + 0u, first);
-    put_float(rt, out + 0xCu, last);
-    const float second = float_at(rt, frame.at(4));
-    const float third = float_at(rt, frame.at(8));
-    put_float(rt, out + 4u, second);
-    put_float(rt, out + 8u, third);
-}
-
 // 0x089B34F8 (a0 = object): walks +0xF4 and then each 0x08968E68 result while bit 0x10 of +0x60 is clear;
 // 1 when a node has the bit, 0 when the chain is empty or ends. The bnel loads +0x60 before the null test.
 
@@ -254,7 +229,6 @@ void func_08B9BAC4(Runtime &rt, AllegrexContext &ctx) { lazy_global(rt, ctx, 0x0
 } // namespace gt::game
 
 #define NEW1572(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1572::name, gt::ReturnKind::kind)
-NEW1572(0x089B3190u, func_089B3190, Word);
 NEW1572(0x08B0B6E8u, func_08B0B6E8, Word);
 NEW1572(0x08930AFCu, func_08930AFC, Word);
 NEW1572(0x0893124Cu, func_0893124C, Word);

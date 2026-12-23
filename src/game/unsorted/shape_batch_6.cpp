@@ -1223,15 +1223,6 @@ void func_089D6EAC(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = psp_mul(psp_mul(change, t), rest) + base;
 }
 
-// Assigns the word at +0x14 to a1 unless a1 is that very member.
-void func_08A18E28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    ctx.gpr[2] = self + 0x14u;
-    ctx.gpr[3] = self;
-    ctx.gpr[4] = destination;
-    if (self + 0x14u != destination) gt::tail_call(ctx, 0x08A5BAD8u, {destination, word(rt, self + 0x14u)});
-}
 // func_08A18E28 with other constants:
 void func_08A7B42C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1932,7 +1923,6 @@ SHAPE6(0x088CE2A0u, func_088CE2A0, DoubleWord);
 SHAPE6(0x08979154u, func_08979154, Word);
 SHAPE6(0x089C48B4u, func_089C48B4, Word);
 SHAPE6(0x089D6EACu, func_089D6EAC, Float);
-SHAPE6(0x08A18E28u, func_08A18E28, Word);
 SHAPE6(0x08A7B42Cu, func_08A7B42C, Word);
 SHAPE6(0x08A84990u, func_08A84990, Word);
 SHAPE6(0x08A91914u, func_08A91914, Word);

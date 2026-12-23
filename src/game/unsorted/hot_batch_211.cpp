@@ -480,28 +480,6 @@ void func_088E7A04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x089BA420: two guarded virtual calls on the object (vtable slots 0x178, 0x16C), each followed by a call on the
 // argument's object (slots 0x17C, 0x170). The last one is a tail call to the slot read from the argument's object.
 void func_089BA420(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x178u); G[17] = G[4]; call_here(rt, ctx, G[2]); G[4] = G[17]; if (G[2] != 0u) { G[3] = word(rt, G[17]); G[5] = word(rt, G[18]); G[2] = word(rt, G[3] + 0x178u); G[16] = word(rt, G[5] + 0x17Cu); call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[18]; call_here(rt, ctx, G[16]); } G[3] = word(rt, G[17]); G[2] = word(rt, G[3] + 0x16Cu); G[4] = G[17]; call_here(rt, ctx, G[2]); G[4] = G[17]; if (G[2] != 0u) { G[3] = word(rt, G[17]); G[5] = word(rt, G[18]); G[2] = word(rt, G[3] + 0x16Cu); G[17] = word(rt, G[5] + 0x170u); call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[18]; G[25] = G[17]; tail = true; } } G[16] = s0; G[17] = s1; G[18] = s2; if (tail) jump(ctx, G[25]); }
-// 0x089DB14C: 0x08B344E0 on the 0x08CF5400 record, then the low byte of a1 / a2 / a3 each OR a flag (0x400, 0x800,
-// 0x1000) into the word at +0x140 of the object; when any flag is set, +0x1BC becomes 1. Tail-calls 0x08B3457C.
-void func_089DB14C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 self = G[4];
-        const bool set400 = (G[5] & 0xFFu) != 0u;
-        const bool set800 = (G[6] & 0xFFu) != 0u;
-        const bool set1000 = (G[7] & 0xFFu) != 0u;
-        G[4] = 0x08CF5400u;
-        call_here(rt, ctx, 0x08B344E0u);
-        if (set400) put(rt, self + 0x140u, word(rt, self + 0x140u) | 0x400u);
-        if (set800) put(rt, self + 0x140u, word(rt, self + 0x140u) | 0x800u);
-        if (set1000) put(rt, self + 0x140u, word(rt, self + 0x140u) | 0x1000u);
-        G[4] = 0x08CF5400u;
-        if (set400 || set800 || set1000) {
-            G[2] = 1u;
-            put(rt, self + 0x1BCu, G[2]);
-        }
-    }
-    jump(ctx, 0x08B3457Cu);
-}
 // 0x08A33C70: calls 0x08B2DEE4, then 0x08B1B740 on its two results (a1 = the second one). Both words are stored in a
 // 0x30-byte frame twice, 0x08A337A8 is called on the frame, then the object it returns gets the two words at +0x14/+0x18;
 // 0x08A5BAD8 is called when the frame is not the argument, and 0x08A5B9EC releases the frame.
@@ -704,7 +682,6 @@ HOT211(0x08857BECu, func_08857BEC, Word);
 // HOT211(0x0888B748u, func_0888B748, Word);  // no comparable synthetic case yet
 // HOT211(0x088E7A04u, func_088E7A04, Word);  // no comparable synthetic case yet
 // HOT211(0x089BA420u, func_089BA420, Word);  // no comparable synthetic case yet
-HOT211(0x089DB14Cu, func_089DB14C, Word);
 // HOT211(0x08A33C70u, func_08A33C70, Word);  // no comparable synthetic case yet
 // HOT211(0x08A3523Cu, func_08A3523C, Word);  // no comparable synthetic case yet
 // HOT211(0x08AB5620u, func_08AB5620, Word);  // no comparable synthetic case yet

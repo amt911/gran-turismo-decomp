@@ -342,21 +342,6 @@ void func_08B0E560(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B34B24u, {lock});
 }
 
-// func_089969BC(self, flag): when flag, func_089966DC(self, flag, &x, &y) fills two floats that go (copied, y first in
-// the frame's second pair) to func_0896A9C4(self->+0x130, &x', &y', 0, 0).
-void func_089969BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t flag = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[7] = frame.at(4u);
-    if (flag == 0u) return;
-    call_set(rt, ctx, 0x089966DCu, {self, flag, frame.at(0u), frame.at(4u)});
-    put(rt, frame.at(0xCu), word(rt, frame.at(0u)));
-    put(rt, frame.at(8u), word(rt, frame.at(4u)));
-    call_set(rt, ctx, 0x0896A9C4u, {word(rt, self + 0x130u), frame.at(0xCu), frame.at(8u), 0u, 0u});
-}
-
 // func_08B8DA64(a0, holder): nothing when holder is 0; when holder->+4 is set its virtual slot 0 runs with holder->+0 and
 // both words are cleared; then a tail jump to func_08B64654(holder).
 void func_08B8DA64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1214,7 +1199,6 @@ HOT109(0x08AAB604u, func_08AAB604, Word);
 // HOT109(0x08862BF8u, func_08862BF8, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x0885EC28u, func_0885EC28, Word);
 // HOT109(0x08B0E560u, func_08B0E560, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT109(0x089969BCu, func_089969BC, Word);
 // HOT109(0x08B8DA64u, func_08B8DA64, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x088909BCu, func_088909BC, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x08AD2848u, func_08AD2848, Word);

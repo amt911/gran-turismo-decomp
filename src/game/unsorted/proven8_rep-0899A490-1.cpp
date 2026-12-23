@@ -209,23 +209,6 @@ void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
     tail_call(ctx, tail, {self});
 }
 
-// 0x0899A490 (a0 = this): the vtable at +0, the member at +0x138 is released (0x08A5B930) unless it is null, and the
-// word 0x08CCBE00 is stored at +0x38 (the asm's delay slot, before the branch's call), then a tail call of 0x089FC750
-// with a0 = this. The original leaves v1 = 0x08CCBBA8 and a1 = 0x08CCBE00 set on every path; v0 = the member on the
-// null path.
-void func_0899A490(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CCBBA8u);
-    const u32 member = word(rt, self + 0x138u);
-    ctx.gpr[2] = member;
-    put(rt, self + 0x38u, 0x08CCBE00u);
-    ctx.gpr[3] = 0x08CCBBA8u;
-    ctx.gpr[5] = 0x08CCBE00u;
-    if (member != 0u) call(rt, ctx, 0x08A5B930u, {member});
-    ctx.gpr[4] = self;
-    tail_call(ctx, 0x089FC750u, {self});
-}
-
 // 0x08A612C0 (a0 = this): the vtable at +0, 0x08C1F510(this + 0x18), 0x08A5B9EC(this + 0x14), 0x08A780B0(this), then
 // the release of the whole object in a tail call.
 
@@ -382,4 +365,3 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p8::name, gt::ReturnKind::kind)
-NEW5(0x0899A490u, func_0899A490, Word);

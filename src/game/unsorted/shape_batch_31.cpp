@@ -33,12 +33,6 @@ void func_088C22C0(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x088C12B0u, {});
 }
 
-// Forwards with a null fourth argument.
-void func_089B8EDC(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[7] = 0u;
-    gt::tail_call(ctx, 0x089B8DA0u, {});
-}
-
 // Adjustor thunk: moves the second argument back to the object start.
 void func_08BA4694(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[5] -= 0x70u;
@@ -372,7 +366,6 @@ void func_08B57300(Runtime &, AllegrexContext &ctx) {
 #define SHAPE31(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_31::name, gt::ReturnKind::kind)
 
 SHAPE31(0x088C22C0u, func_088C22C0, Word);
-SHAPE31(0x089B8EDCu, func_089B8EDC, Word);
 SHAPE31(0x08BA4694u, func_08BA4694, Word);
 SHAPE31(0x08BA4A48u, func_08BA4A48, Word);
 SHAPE31(0x08BA8E48u, func_08BA8E48, Word);

@@ -2095,47 +2095,6 @@ void func_08B93734(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B93430u, {object, type, 0x08D752B8u, 0u});
 }
 
-// func_08A01A24(a0, a1, mode, args): mode 2 or 3 calls the record's virtual slot 0x23C, the record being the word of the
-// value object func_08A01338 fills (func_08A5BB7C(0x08CA8B14) when 0): mode 2 with (record, 0, x, y) from
-// func_08969244(&args[0]) and func_08969244(&args[1]); mode 3 with (record, func_089AB370(&args[0]), func_08969244(&args[1]),
-// func_08969244(&args[2])). All value objects are destroyed after (v0 = 3 for other modes).
-void func_08A01A24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t mode = ctx.gpr[6];
-    const std::uint32_t args = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    const auto call_slot = [&](std::uint32_t record, std::initializer_list<std::uint32_t> arguments) {
-        ctx.gpr[2] = word(rt, record);
-        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0x23Cu);
-        call_set(rt, ctx, ctx.gpr[3], arguments);
-    };
-    if (mode == 2u) {
-        call_set(rt, ctx, 0x08A01338u, {frame.at(8u)});
-        call_set(rt, ctx, 0x08969244u, {frame.at(4u), args});
-        call_set(rt, ctx, 0x08969244u, {frame.at(0u), args + 4u});
-        const std::uint32_t record = word(rt, frame.at(8u));
-        if (record == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8B14u});
-        call_slot(record, {record, 0u, word(rt, frame.at(4u)), word(rt, frame.at(0u))});
-        call_set(rt, ctx, kDestroy, {frame.at(0u)});
-        call_set(rt, ctx, kDestroy, {frame.at(4u)});
-        call_set(rt, ctx, kDestroy, {frame.at(8u)});
-        return;
-    }
-    ctx.gpr[2] = 3u;
-    ctx.gpr[4] = frame.at(0u);
-    if (mode != 3u) return;
-    call_set(rt, ctx, 0x08A01338u, {frame.at(0u)});
-    call_set(rt, ctx, 0x089AB370u, {frame.at(4u), args});
-    call_set(rt, ctx, 0x08969244u, {frame.at(8u), args + 4u});
-    call_set(rt, ctx, 0x08969244u, {frame.at(0xCu), args + 8u});
-    const std::uint32_t record = word(rt, frame.at(0u));
-    if (record == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8B14u});
-    call_slot(record, {record, word(rt, frame.at(4u)), word(rt, frame.at(8u)), word(rt, frame.at(0xCu))});
-    call_set(rt, ctx, kDestroy, {frame.at(0xCu)});
-    call_set(rt, ctx, kDestroy, {frame.at(8u)});
-    call_set(rt, ctx, kDestroy, {frame.at(4u)});
-    call_set(rt, ctx, kDestroy, {frame.at(0u)});
-}
-
 // func_088FA42C(self, point, key, f12 = radius) -> 1 when the point (x +0, z +8) lies within radius of one of the segments
 // that func_088FAD1C(&range, self->+4, &key, point) selects: halfword node indices [begin, end) into 16-byte nodes
 // {x, z at +8, link at +0xC}, each segment running from a node to node + 1, or back by the negative link. The test is the
@@ -2264,5 +2223,4 @@ HOT111(0x08AF07C8u, func_08AF07C8, Word);
 // HOT111(0x08BBEA18u, func_08BBEA18, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT111(0x08A1FE40u, func_08A1FE40, Word);
 // HOT111(0x08B93734u, func_08B93734, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT111(0x08A01A24u, func_08A01A24, Word);
 HOT111(0x088FA42Cu, func_088FA42C, Word);

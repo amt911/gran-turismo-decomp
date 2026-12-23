@@ -410,36 +410,6 @@ void func_08B51D60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08A03FFC(a0, key = a1, count = a2, items = a3): four floats start at 1.0; for each of the first `count` (up to four) pointers items[i], virtual slot 0x54 of that object (a0 = it) answers the float (a null pointer first reports through func_08A5BB7C(0x08CA8D38) and then reads through it anyway, as the original). func_08A03E58(sp, key) fills a pointer s0 at sp + 0 (null: func_08A5BB7C(0x08CA8D40)); the four floats go to the frame at sp + 0x10, -1 at sp + 0x20, func_089641C4(s0 + 0x20, sp + 0x10) copies them (skipped when the two addresses are equal), s0[0x10] = the word at sp + 0x20, func_08A5B9EC(sp) ends it. v0 = its answer.
-// Branches the routes do not take (checked against the asm by hand): a null item pointer (the func_08A5BB7C reports), a null frame pointer and the equal-address case of the copy.
-void func_08A03FFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x60);
-    const std::uint32_t key = ctx.gpr[5], count = ctx.gpr[6], items = ctx.gpr[7];
-    float values[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    for (std::uint32_t i = 0u; i < 4u; ++i) {
-        if (signed_of(count) < static_cast<std::int32_t>(i + 1u)) continue;
-        const std::uint32_t object = word(rt, items + 4u * i);
-        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8D38u});
-        values[i] = call_virtual_full(rt, ctx, object, 0x54u, {object}).f0;
-    }
-    ctx.gpr[5] = key;
-    (void)call_set(rt, ctx, 0x08A03E58u, {frame.at(0u), key});
-    std::uint32_t target = word(rt, frame.at(0u));
-    if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA8D40u});
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    target += 0x20u;
-    put_float(rt, frame.at(0x10u), values[0]);
-    put_float(rt, frame.at(0x14u), values[1]);
-    put_float(rt, frame.at(0x18u), values[2]);
-    put_float(rt, frame.at(0x1Cu), values[3]);
-    put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-    if (target != frame.at(0x10u)) {  // beq s0, a1 at 0x08A04168 skips the call and the store both
-        (void)call_set(rt, ctx, 0x089641C4u, {target, frame.at(0x10u)});
-        put(rt, target + 0x10u, word(rt, frame.at(0x20u)));
-    }
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
 // Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of the frame).
 void func_08951304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1061,7 +1031,6 @@ HOT102(0x08C3EEE0u, func_08C3EEE0, Word);
 HOT102(0x08BDBB44u, func_08BDBB44, Word);
 HOT102(0x08BB1D9Cu, func_08BB1D9C, Word);
 HOT102(0x08B51D60u, func_08B51D60, Word);
-HOT102(0x08A03FFCu, func_08A03FFC, Word);
 HOT102(0x08951304u, func_08951304, Word);
 HOT102(0x089594D8u, func_089594D8, Word);
 HOT102(0x08BDABCCu, func_08BDABCC, Word);

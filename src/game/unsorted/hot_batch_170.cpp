@@ -177,7 +177,6 @@ void func_08947AA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_089557CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 8u); G[2] = sext(load16(G[3] + 0x74Cu), 16u); if (static_cast<std::int32_t>(G[2]) <= 0) store16(G[3] + 0x74Cu, G[5]); }
 void func_0899D0B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x13Cu); put(rt, G[4] + 0x12Cu, bits_of(ctx.fpr[12])); G[2] |= 0x40u; put(rt, G[4] + 0x13Cu, G[2]); put(rt, G[4] + 0x124u, bits_of(ctx.fpr[12])); }
 void func_0899D14C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x13Cu); put(rt, G[4] + 0x130u, bits_of(ctx.fpr[12])); G[2] |= 0x40u; put(rt, G[4] + 0x13Cu, G[2]); put(rt, G[4] + 0x128u, bits_of(ctx.fpr[12])); }
-void func_089BAF28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08CF6FDCu); G[2] = word(rt, G[4] + 0x58u); G[4] = word(rt, 0x08CF6FDCu); G[2] = (G[2] ^ G[4]) != 0u ? 1u : 0u; }
 void func_089C5700(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = 0x08D74FDCu; G[2] = G[4]; put(rt, G[4], G[3]); }
 void func_089E0428(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = (G[5] << 3) + 0x1E0u; G[2] = G[4] + G[5]; put(rt, G[2] + 0xCu, bits_of(ctx.fpr[13])); put(rt, G[2] + 8u, bits_of(ctx.fpr[12])); jump(ctx, 0x089E00E4u); }
 void func_089FB374(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = 0xFFFFFFFFu; put(rt, G[4] + 0xCu, G[3]); put(rt, G[4], 0u); put(rt, G[4] + 4u, 0u); put(rt, G[4] + 8u, 0u); jump(ctx, 0x089FB344u); }
@@ -328,7 +327,6 @@ HOT170(0x08947AA0u, func_08947AA0, Float);
 HOT170(0x089557CCu, func_089557CC, Word);
 HOT170(0x0899D0B0u, func_0899D0B0, Word);
 HOT170(0x0899D14Cu, func_0899D14C, Word);
-HOT170(0x089BAF28u, func_089BAF28, Word);
 HOT170(0x089C5700u, func_089C5700, Word);
 HOT170(0x089E0428u, func_089E0428, Word);
 HOT170(0x089FB374u, func_089FB374, Word);

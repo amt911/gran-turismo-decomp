@@ -119,53 +119,8 @@ void add_to_keyed_list(Runtime &rt, AllegrexContext &ctx, u32 head_offset, u32 m
 
 // 0x08885B90 (a0 = object): destructor; releases the two owned objects, two strings and a shared object.
 
-// 0x089C8B14 (a0 = result string, a2 = pointer to a name): v0 = a0; the result is empty when the lookup fails.
-void func_089C8B14(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 result = ctx.gpr[4];
-    const u32 empty_text = kEmptyRep + 0xCu;
-    put(rt, frame.at(8u), empty_text);
-    call(rt, ctx, 0x08B10204u, {frame.at(0x50u), word(rt, ctx.gpr[6]), 1u});
-    u32 from = frame.at(0x50u);
-    u32 to = frame.at(0x10u);
-    for (int block = 0; block < 3; ++block) {
-        const u32 a = word(rt, from);
-        const u32 b = word(rt, from + 4u);
-        const u32 c = word(rt, from + 8u);
-        const u32 d = word(rt, from + 0xCu);
-        put(rt, to, a);
-        put(rt, to + 4u, b);
-        put(rt, to + 8u, c);
-        put(rt, to + 0xCu, d);
-        from += 0x10u;
-        to += 0x10u;
-    }
-    const u32 last = word(rt, from + 8u);
-    const u32 head = word(rt, from);
-    const u32 middle = word(rt, from + 4u);
-    put(rt, to + 8u, last);
-    put(rt, to, head);
-    put(rt, to + 4u, middle);
-    // The copy's end pointers stay in a2/a3: the failure path's release call still carries them.
-    ctx.gpr[6] = to;
-    ctx.gpr[7] = from;
-    if (word(rt, frame.at(0x10u)) != 0u) {
-        put(rt, result, empty_text);
-    } else {
-        const u32 found = word(rt, frame.at(0x30u));
-        call(rt, ctx, 0x08C00AD4u, {frame.at(4u), found, word(rt, frame.at(0x20u)), frame.at(2u)});
-        call(rt, ctx, 0x08B855E0u, {frame.at(8u), frame.at(4u)});
-        release_string(rt, ctx, word(rt, frame.at(4u)), kEmptyRep, 0x08B8542Cu, frame.at(1u));
-        call(rt, ctx, 0x08B35254u, {found});
-        call(rt, ctx, 0x08B88F44u, {result, frame.at(8u)});
-    }
-    release_string(rt, ctx, word(rt, frame.at(8u)), kEmptyRep, 0x08B8542Cu, frame.at(0u));
-    ctx.gpr[2] = result;
-}
-
 } // namespace
 } // namespace new_batch_main_3573_p16
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3573_p16::name, gt::ReturnKind::Word)
-NEWM(0x089C8B14u, func_089C8B14);

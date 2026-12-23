@@ -624,22 +624,6 @@ void func_08968770(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x089BF568 (a0 = the object, f12 = a value): calls 0x08B344E0 on the object's +0x2B0 sub-object with f12 and stores the value
 // at +0x244; when the pointer at +0x264 is set, calls its vtable slot +0x6C with that pointer (and f12). Tail-calls 0x08B3457C.
 void func_089BF568(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4] + 0x2B0u; G[16] = G[4]; G[4] = G[17]; put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; call_here(rt, ctx, 0x08B344E0u); ctx.fpr[12] = ctx.fpr[20]; G[2] = word(rt, G[16] + 0x264u); put_float(rt, G[16] + 0x244u, ctx.fpr[20]); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2]); G[3] = word(rt, G[2] + 0x6Cu); call_here(rt, ctx, G[3]); } G[4] = G[17]; } G[16] = s0; G[17] = s1; ctx.fpr[20] = f20; jump(ctx, 0x08B3457Cu); }
-// 0x089C4BB0 (a0 = the object): calls 0x089C4BB0 (itself) on every item of every group in the object's +0x44 list (groups link
-// through +0x18, the items of a group start at its +0xC and link through +0x54), then tail-calls 0x08A7D24C(object).
-void func_089C4BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        for (u32 group = word(rt, object + 0x44u); group != 0u; group = word(rt, group + 0x18u)) {
-            for (u32 item = word(rt, group + 0xCu); item != 0u; item = word(rt, item + 0x54u)) {
-                ctx.gpr[4] = item;
-                call_here(rt, ctx, 0x089C4BB0u);
-            }
-        }
-        ctx.gpr[4] = object;
-    }
-    jump(ctx, 0x08A7D24Cu);
-}
 // 0x089EDEDC (a0 = the object, a1 = a point count): sets the byte at obj+0xA68 to 1, then for each pair of neighbouring 8-byte
 // points from obj+0x268 (count - 1 pairs) stores the distance between them at obj+0xA6C + 4 * i; then clears the byte.
 // v0 = the address of the last point (obj+0x268 when there are no pairs).
@@ -669,32 +653,6 @@ void func_089EDEDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[3] = point;
     }
     store8(object + 0xA68u, 0u);
-}
-// 0x08A1C11C (a0 = the object): classifies 0x08B2D2B4(): 0 gives 2, any other value except 1 gives -1; for 1, calls 0x08B2D2C0()
-// and gives 0 when it returns 1, 1 when it returns 5 or 0, and -2 otherwise. The result is returned in v0 and v1.
-void func_08A1C11C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_here(rt, ctx, 0x08B2D2B4u);
-    const u32 first = ctx.gpr[2];
-    s32 value;
-    if (first == 0u) {
-        value = 2;
-    } else if (first != 1u) {
-        value = -1;
-    } else {
-        call_here(rt, ctx, 0x08B2D2C0u);
-        const u32 second = ctx.gpr[2];
-        ctx.gpr[4] = second;
-        if (second == 1u) {
-            value = 0;
-        } else if (second == 5u || second == 0u) {
-            value = 1;
-        } else {
-            value = -2;
-        }
-    }
-    ctx.gpr[2] = static_cast<u32>(value);
-    ctx.gpr[3] = static_cast<u32>(value);
 }
 // 0x08A2703C (a0 = the object): status = the result of the callback at obj+0x30 (called with the object) when it is set, else 0.
 // Calls 0x08B344E0(object), stores status as a byte at obj+0x2D; when status is nonzero sets the word at obj+0x34 to 1000000.
@@ -1232,9 +1190,7 @@ HOT191(0x088FB2D0u, func_088FB2D0, Word);
 HOT191(0x08938AA4u, func_08938AA4, Word);
 HOT191(0x08968770u, func_08968770, Word);
 // HOT191(0x089BF568u, func_089BF568, Word);  // no comparable synthetic case yet
-HOT191(0x089C4BB0u, func_089C4BB0, Word);
 HOT191(0x089EDEDCu, func_089EDEDC, Word);
-HOT191(0x08A1C11Cu, func_08A1C11C, Word);
 // HOT191(0x08A2703Cu, func_08A2703C, Word);  // no comparable synthetic case yet
 HOT191(0x08A341A4u, func_08A341A4, Word);
 HOT191(0x08A3AAB8u, func_08A3AAB8, Word);

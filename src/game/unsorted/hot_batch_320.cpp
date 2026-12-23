@@ -146,48 +146,6 @@ u32 call_virtual(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 ta
 // word(self+0x7C) decides: when it is set, the node's word +8 (0x08A5BB7C with 0x08CA2F7C first when it is 0) gets the vtable call
 // at +0x108. The walk ends with 0x08BEDD64(head).
 void func_08978D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x24u), G[31]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); G[17] = G[4] + 0x20u; G[18] = G[4]; G[4] = G[17]; G[16] = G[5]; put(rt, frame.at(0x0u), frame.at(0u)); put(rt, frame.at(0x4u), frame.at(0u)); call_here(rt, ctx, 0x08B344E0u); G[5] = G[16]; G[6] = frame.at(0u); G[4] = G[18] + 0x18u; call_here(rt, ctx, 0x08BEDF34u); G[4] = G[17]; call_here(rt, ctx, 0x08B3457Cu); G[17] = word(rt, frame.at(0x0u)); { const bool tk = frame.at(0u) == G[17]; G[20] = G[18] + 0x74u; if (tk) goto L_08978E10; } G[19] = G[18] + 0x7Cu; G[6] = word(rt, G[18] + 0x7Cu); L_08978DA0: ; G[2] = word(rt, G[18] + 0x74u); G[4] = word(rt, G[20] + 0x4u); { const bool tk = G[2] != G[6]; G[3] = word(rt, G[19] + 0x4u); if (tk) goto L_08978E38; } { const bool tk = G[4] != G[3]; G[2] = G[3] + 0xFFFFFFFFu; if (tk) goto L_08978E3C; } G[17] = word(rt, G[17] + 0x0u); goto L_08978E08; L_08978DC0: ; G[3] = G[3] + 0xFFFFFFFCu; L_08978DC4: ; G[3] = word(rt, G[3] + 0x0u); G[2] = 0x1u; G[2] = G[2] << (G[4] & 31u); G[2] = G[2] & G[3]; if (G[2] == 0u) { G[17] = word(rt, G[17] + 0x0u); goto L_08978E08; } G[16] = word(rt, G[17] + 0x8u); if (G[16] != 0u) { G[3] = word(rt, G[16] + 0x0u); goto L_08978DF8; } G[4] = 0x08CA0000u; G[4] = 0x08CA2F7Cu; call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16] + 0x0u); L_08978DF8: ; G[2] = word(rt, G[3] + 0x108u); { const std::uint32_t tg = G[2]; G[4] = G[16]; call_here(rt, ctx, tg); } G[17] = word(rt, G[17] + 0x0u); L_08978E08: ; if (frame.at(0u) != G[17]) { G[6] = word(rt, G[18] + 0x7Cu); goto L_08978DA0; } L_08978E10: ; G[4] = frame.at(0u); call_here(rt, ctx, 0x08BEDD64u); goto exit_; L_08978E38: ; G[2] = G[3] + 0xFFFFFFFFu; L_08978E3C: ; G[5] = sra(G[2], 31); G[4] = static_cast<std::int32_t>(G[2]) < 0 ? 1u : 0u; G[5] = G[5] >> 27; G[3] = G[3] + 0x1Eu; if (G[4] == 0u) G[3] = G[2]; G[2] = G[2] + G[5]; G[3] = sra(G[3], 5); G[2] = G[2] & 0x1Fu; G[2] = G[2] - G[5]; G[3] = G[3] << 2; G[3] = G[6] + G[3]; { const bool tk = static_cast<std::int32_t>(G[2]) >= 0; G[4] = G[2]; if (tk) goto L_08978DC4; } G[4] = G[2] + 0x20u; goto L_08978DC0;  exit_: ; G[17] = word(rt, frame.at(0x14u)); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); } } if (tail != 0u) jump(ctx, tail); } }
-// 0x089D15E0 (a0 = the destination object, a1 unused, a2 = mode, a3 = a pointer to a handle): mode 0 makes a handle at frame + 4 with 0x089CD62C (the string 0x08CA69B8
-// reports a missing object through 0x08A5BB7C), converts the float at object + 0x138 with 0x08A87EEC(&temporary, f12) into a temporary at frame + 0, assigns it over the
-// destination (0x08A5BAD8) unless it is that temporary, and releases both with 0x08A5B9EC. Mode 1 makes the handle at frame + 4 and stores the virtual +0x54 results of
-// the object word(a3) (the string 0x08CA697C reports a missing one) at object + 0x138 and + 0x13C, then releases the handle. Any other mode returns v0 = 1; v0 otherwise is the
-// last callee's.
-void func_089D15E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 mode = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x20u}, {19u, 0x1Cu}, {16u, 0x10u}});
-    if (mode == 0u) {
-        const u32 holder = frame.at(4u);
-        const u32 temporary = frame.at(0u);
-        call_set(rt, ctx, 0x089CD62Cu, {holder});
-        const u32 object = word(rt, holder);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA69B8u});
-        call_float(rt, ctx, 0x08A87EECu, {temporary}, {float_at(rt, object + 0x138u)});
-        ctx.gpr[5] = word(rt, temporary);
-        if (destination != temporary) call_set(rt, ctx, 0x08A5BAD8u, {destination, ctx.gpr[5]});
-        call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-        call_set(rt, ctx, 0x08A5B9ECu, {holder});
-    } else if (mode == 1u) {
-        const u32 holder = frame.at(4u);
-        call_set(rt, ctx, 0x089CD62Cu, {holder});
-        const auto virtual_float = [&]() {
-            u32 owner = word(rt, holder);
-            if (owner == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA69B8u});
-            const u32 object = word(rt, source);
-            if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA697Cu});
-            call_virtual(rt, ctx, word(rt, word(rt, object) + 0x54u), {object});
-            return owner;
-        };
-        u32 owner = virtual_float();
-        put_float(rt, owner + 0x138u, ctx.fpr[0]);
-        owner = virtual_float();
-        put_float(rt, owner + 0x13Cu, ctx.fpr[0]);
-        call_set(rt, ctx, 0x08A5B9ECu, {holder});
-    } else {
-        ctx.gpr[2] = 1u;
-    }
-}
 // 0x08959B58 (a0 = the object; v0 = the last record address): for i = 0, 1, 2: a target value (i = 0: 0x089564E4(object); 1: 0x089564D8(object); 2: the float at
 // word(object + 8) + 0x6E0) and the record 0x08959180(word(object), byte [word(object + 8)]) + i * 4 whose floats +0x7C (position) and +0x8C (rate) are advanced: with
 // the gains g1 = [0x08CF3570 + i * 4] and g2 = [0x08CF3588 + i * 4], d = (g1 * (target - position) - g2 * rate) * k (k = the constant 0x3C88AB7C): rate += d, position += rate * k.
@@ -476,7 +434,6 @@ void func_08A010D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT320(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_320::name, gt::ReturnKind::kind)
 // HOT320(0x08978D3Cu, func_08978D3C, Word);  // no comparable synthetic case yet
-HOT320(0x089D15E0u, func_089D15E0, Word);
 HOT320(0x08959B58u, func_08959B58, Word);
 HOT320(0x08C696CCu, func_08C696CC, Word);
 HOT320(0x08C69864u, func_08C69864, Word);

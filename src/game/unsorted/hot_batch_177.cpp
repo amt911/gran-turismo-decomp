@@ -336,8 +336,6 @@ void func_089D72D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, self + 0x1Cu, float_at(rt, entry + 8u));
     ctx.gpr[2] = 0x08CDE8CCu;
 }
-void func_08A075E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[1] = float_at(rt, G[4] + 0x13Cu); G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; G[3] = ctx.fpr[1] == ctx.fpr[0] ? 1u : 0u; G[2] = ins(word(rt, G[4] + 0x1A0u), G[3], 3u); put(rt, G[4] + 0x1A0u, G[2]); }
-void func_08A17B38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = G[5]; call_with(rt, ctx, 0x089670A0u, 0x10u); G[3] = G[2] - 2u < 2u ? 1u : 0u; G[2] = 2u; G[4] = 1u; if (G[3] == 0u) G[2] = 1u; }
 void func_08A23FD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     copy_from_member(rt, ctx, 0x68u);
@@ -654,8 +652,6 @@ HOT177(0x0899D0D0u, func_0899D0D0, Word);
 HOT177(0x089BA9B4u, func_089BA9B4, Word);
 HOT177(0x089BAADCu, func_089BAADC, Word);
 HOT177(0x089D72D0u, func_089D72D0, Word);
-HOT177(0x08A075E4u, func_08A075E4, Word);
-HOT177(0x08A17B38u, func_08A17B38, Word);
 HOT177(0x08A23FD8u, func_08A23FD8, Word);
 HOT177(0x08A69608u, func_08A69608, Word);
 HOT177(0x08A24008u, func_08A24008, Word);

@@ -82,24 +82,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 // 0x08AE753C (a0 = object, a1 = key, a2 = shift): walks the chain from object+0x1C; a node whose word +8 >> shift equals the key
 // goes to 0x08AE740C on (node, next, shift) and its result is v0. Otherwise v0 is the sign flag of the last link.
 
-// 0x089F86F8: the same shape as 0x089A1298 with vtable 0x08CC7C38, +0x38 0x08CC7E24, constructor 0x08BE5B74 and shift 6.
-// Written out here, not through construct_range_reset: the asm sets a1 = size and a2 = 4 in the delay slot of the beqz, so both hold
-// on the path that skips the 0x08A5BC54 call too, and the final call to 0x089D8D30 sees that a1.
-void func_089F86F8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = ctx.gpr[4];
-    put(rt, object, 0x08CC7C38u);
-    put(rt, object + 0x38u, 0x08CC7E24u);
-    call(rt, ctx, 0x08BE5B74u, {word(rt, object + 0xA8u), word(rt, object + 0xACu)});
-    const u32 begin = word(rt, object + 0xA8u);
-    const s32 bytes = static_cast<s32>(word(rt, object + 0xB0u) - begin);
-    const u32 size = static_cast<u32>(bytes >> 6) << 6;
-    ctx.gpr[5] = size;
-    ctx.gpr[6] = 4u;
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
-    call(rt, ctx, 0x089D8D30u, {object});
-}
-
 // 0x089D57EC (a0 = self): fetches a pointer into the frame slot through 0x089D57AC; a null pointer makes 0x08A5BB7C report 0x08CA6DB0;
 // then 0x08A85B1C on (slot, the byte +0x3C != 0), 0x08A5BAD8 on (self, word) when the slot differs from self, and 0x08A5B9EC twice.
 
@@ -116,4 +98,3 @@ void func_089F86F8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p4::name, gt::ReturnKind::kind)
-NEWM(0x089F86F8u, func_089F86F8, Word);

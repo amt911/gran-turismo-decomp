@@ -361,51 +361,6 @@ void func_0897F474(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x089C121C: the same shape as 0x0897F474 over 0x089BEE4C, with the asserts at 0x08CA5EB4 / 0x08CA5E6C and the middle call
 // 0x08B855E0(first + 0x230, second) in place of 0x0897F34C(first, second). Names: none (no evidence).
 void func_089C121C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x20u), G[31]); G[19] = frame.at(8u); G[4] = G[19]; G[18] = frame.at(4u); G[16] = G[7]; call_here(rt, ctx, 0x089BEE4Cu); G[17] = word(rt, frame.at(8u)); G[4] = 0x08CA5EB4u; if (G[17] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, G[16]); G[4] = 0x08CA5E6Cu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[5] = G[16]; G[2] = word(rt, G[3] + 0xCu); G[4] = G[18]; call_here(rt, ctx, G[2]); G[4] = G[17] + 0x230u; G[5] = G[18]; call_here(rt, ctx, 0x08B855E0u); G[3] = word(rt, frame.at(4u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[5] = 0xFFFFFFFFu; G[4] = G[3] - 4u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } }
-// 0x089AEB0C (a2 = a mode word, a3 = a holder; v0 = 1 when the mode is not 1, else the last call's): only mode 1 does anything:
-// 0x089AB370(sp + 4) reads a handle into sp + 4, the holder's word (null: 0x08A5BB7C(0x08CA50BC)) has its virtual +0xC called with
-// (sp + 8, holder), then the handle read again (null: 0x08A5BB7C(0x08CA50C4)) has its virtual +0x188 called with (handle, sp + 8); the
-// counted string at sp + 8 is released (unless its header is the empty 0x08D74FD0 its count at data - 4 drops with 0x08B60804 and, at
-// zero or below, 0x08B8542C frees it) and 0x08A5B9EC frees the handle at sp + 4.
-// 0x089BDE34 (a1 = an argument, a2 = a mode word, a3 = a holder whose word +0 is a source; v0 = 1 or the last call's): only mode 1 does
-// anything: 0x08A5D438(sp + 8) and 0x089BB3A8(sp + 4, a1) fill two temporaries, the word at sp + 4 (null: 0x08A5BB7C(0x08CA5CB0)) is
-// used, the source (null: 0x08A5BB7C(0x08CA5CA8)) has its virtual +0x5C called with (sp, source) and 0x089BD8EC(the word at sp + 4, sp + 8,
-// sp) runs; 0x08A69D68(sp), 0x08A5B9EC(sp + 4) and 0x08A5B9EC(sp + 8) free the temporaries.
-// 0x089AA9BC: stores the float inputs f12 and f13 into the object at a0 (+0xE4, +0xE8) where the byte flag at +0xF8 / +0xF9 is 0,
-// calls 0x089A8A78(object, &E4, &E8) after 0x08B344E0(0x08CF4A2C) (f20 / f21 hold f12 / f13 across it). Then, for each flag that is 0,
-// its channel is reset: words 0 at +0x74 and +0x78, the float from +0xE4 at +0x7C (flag +0xF8), or the same at +0x80 with +0xE8 (flag +0xF9).
-// The byte at +0xFA is 1 when either flag is 0. Ends with a tail call 0x08B3457C(0x08CF4A2C). Names: none (no evidence).
-void func_089AA9BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16, 0x0u}, {17, 0x4u}, {31, 0x8u}, {52, 0x10u}, {53, 0x14u}});
-    const u32 record = ctx.gpr[4];
-    ctx.gpr[4] = 0x08CF4A2Cu;
-    ctx.fpr[21] = ctx.fpr[13];
-    ctx.fpr[20] = ctx.fpr[12];
-    call_here(rt, ctx, 0x08B344E0u);
-    if (load8(record + 0xF8u) == 0u) put_float(rt, record + 0xE4u, ctx.fpr[20]);
-    if (load8(record + 0xF9u) == 0u) put_float(rt, record + 0xE8u, ctx.fpr[21]);
-    call_set(rt, ctx, 0x089A8A78u, {record, record + 0xE4u, record + 0xE8u});
-    if (load8(record + 0xF8u) == 0u) {
-        ctx.fpr[0] = float_at(rt, record + 0xE4u);
-        put(rt, record + 0x74u, 0u);
-        put(rt, record + 0x78u, 0u);
-        put_float(rt, record + 0x7Cu, ctx.fpr[0]);
-    }
-    if (load8(record + 0xF9u) == 0u) {
-        ctx.fpr[0] = float_at(rt, record + 0xE8u);
-        put(rt, record + 0x80u, 0u);
-        put(rt, record + 0x84u, 0u);
-        put_float(rt, record + 0x88u, ctx.fpr[0]);
-    }
-    const u32 flag_a = load8(record + 0xF8u);
-    const u32 flag_b = load8(record + 0xF9u);
-    ctx.gpr[2] = flag_a != 0u ? flag_a : flag_b;
-    ctx.gpr[3] = (flag_a != 0u || flag_b != 0u) ? 1u : 0u;
-    store8(record + 0xFAu, ctx.gpr[3]);
-    ctx.gpr[4] = 0x08CF4A2Cu;
-    jump(ctx, 0x08B3457Cu);
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -443,4 +398,3 @@ HOT219(0x088249F8u, func_088249F8, Word);
 // HOT219(0x08938188u, func_08938188, Word);  // no comparable synthetic case yet
 // HOT219(0x0897F474u, func_0897F474, Word);  // no comparable synthetic case yet
 // HOT219(0x089C121Cu, func_089C121C, Word);  // no comparable synthetic case yet
-HOT219(0x089AA9BCu, func_089AA9BC, Word);

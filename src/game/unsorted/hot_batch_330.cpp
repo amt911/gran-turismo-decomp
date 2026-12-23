@@ -286,115 +286,6 @@ void func_088E4C28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = table + 0x1C8u;
     jump(ctx, 0x08B3457Cu);
 }
-// 0x089B5E70 (a0 = the object, a1 = the step; v0 = 1 when the cursor moved to the position a search found, 0 when it was restored, or the plain 0x08B2068C result): without
-// the object's cursor (+0x124 zero or the byte +0x158 zero) the list at +0x138 simply advances with 0x08B2068C(list, step). Otherwise, when it advances, the next position
-// is searched forward (0x089B5BD8(object, old head) for a positive step, 0x089B5B3C(object) otherwise): a position (not negative) is taken with 0x08B207A4(list, position),
-// else the old head is put back. Then 0x089B5E10 gives a node and 0x08969B98 its bounds; the scroll pair at +0x168 / +0x174 (the zero word at +0x168 and +0x16C,
-// the new offset in +0x170 / +0x174) is updated when the node's top lies below the window start (+0x160) or its bottom beyond the window end (+0x164).
-void func_089B5E70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 step = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}});
-    const u32 list = object + 0x138u;
-    if (word(rt, object + 0x124u) == 0u || load8(object + 0x158u) == 0u) {
-        ctx.gpr[4] = list;
-        ctx.gpr[2] = call_set(rt, ctx, 0x08B2068Cu, {list, step});
-        return;
-    }
-    const u32 old_head = word(rt, object + 0x138u);
-    u32 moved = 0u;
-    if (call_set(rt, ctx, 0x08B2068Cu, {list, ctx.gpr[5]}) != 0u) {
-        u32 position;
-        if (static_cast<s32>(step) > 0) position = call_set(rt, ctx, 0x089B5BD8u, {object, word(rt, object + 0x138u)});
-        else position = call_set(rt, ctx, 0x089B5B3Cu, {object, word(rt, object + 0x138u)});
-        if (static_cast<s32>(position) >= 0) {
-            call_set(rt, ctx, 0x08B207A4u, {list, position, ctx.gpr[6]});
-            moved = 1u;
-        } else {
-            call_set(rt, ctx, 0x08B207A4u, {list, old_head, ctx.gpr[6]});
-        }
-    }
-    ctx.gpr[2] = moved;
-    const u32 node = call_set(rt, ctx, 0x089B5E10u, {object});
-    if (node == 0u) {
-        ctx.gpr[2] = moved;
-        return;
-    }
-    const auto bounds = [&](u32 target, u32 at) {
-        call_set(rt, ctx, 0x08969B98u, {target, frame.at(at), frame.at(at + 4u), frame.at(at + 8u), frame.at(at + 0xCu)});
-    };
-    const u32 scroll = object + 0x168u;
-    bounds(node, 0x0u);
-    const float top = float_at(rt, frame.at(0x4u));
-    const float window_start = float_at(rt, object + 0x160u);
-    const float bottom = float_at(rt, frame.at(0xCu));
-    if (top < window_start) {
-        bounds(word(rt, object + 0x120u), 0x10u);
-        const float other = float_at(rt, frame.at(0x14u));
-        put(rt, scroll + 4u, 0u);
-        put_float(rt, scroll + 8u, other);
-        const float start_again = float_at(rt, object + 0x160u);
-        put(rt, object + 0x168u, 0u);
-        put_float(rt, object + 0x174u, (start_again - float_at(rt, frame.at(0x4u))) + other);
-    } else if (float_at(rt, object + 0x164u) < top + bottom) {
-        ctx.gpr[2] = moved;
-        bounds(word(rt, object + 0x120u), 0x10u);
-        const float height = float_at(rt, frame.at(0xCu));
-        const float other = float_at(rt, frame.at(0x14u));
-        const float node_top = float_at(rt, frame.at(0x4u));
-        put_float(rt, scroll + 8u, other);
-        put(rt, scroll + 4u, 0u);
-        const float window_end = float_at(rt, object + 0x164u);
-        put(rt, object + 0x168u, 0u);
-        put_float(rt, object + 0x174u, other - ((node_top + height) - window_end));
-    }
-    ctx.gpr[2] = moved;
-}
-// 0x08A15BA8 (a1 / a2 = pointers to two entries; v0 = 1 when the first sorts before the second, 0 otherwise): the owner of each entry (0x08965CE0 of its first word) is
-// compared. The same owner: the signed words at +0x28, then the unsigned words at +0. Different owners: the bounds of the owners (0x08969B98 into top / left pairs) are
-// compared top first (frame +4 against +0xC), then left (+0 against +8); a tie there repeats the comparison with the bounds of the entries themselves and ends on the
-// unsigned words at +0. Equal floats (or NaN) fall to the next key.
-void func_08A15BA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x28u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {21u, 0x24u}, {20u, 0x20u}});
-    const u32 owner_first = call_set(rt, ctx, 0x08965CE0u, {word(rt, first)});
-    const u32 owner_second = call_set(rt, ctx, 0x08965CE0u, {word(rt, second)});
-    const auto by_word = [&]() -> u32 { return word(rt, first) < word(rt, second) ? 1u : 0u; };
-    if (owner_first == owner_second) {
-        const s32 a = static_cast<s32>(word(rt, first + 0x28u));
-        const s32 b = static_cast<s32>(word(rt, second + 0x28u));
-        if (a < b) { ctx.gpr[2] = 1u; return; }
-        if (b < a) { ctx.gpr[2] = 0u; return; }
-        ctx.gpr[2] = by_word();
-        return;
-    }
-    const u32 near_pair = frame.at(0u);   // top at +4, left at +0
-    const u32 far_pair = frame.at(8u);
-    const auto bounds = [&](u32 target, u32 at) { call_set(rt, ctx, 0x08969B98u, {target, at, at + 4u, 0u, 0u}); };
-    // Both rounds compare the same four floats; `final` says what a tie on all of them answers.
-    const auto compare = [&](bool final) -> bool {
-        const float top_a = float_at(rt, frame.at(0x4u));
-        const float top_b = float_at(rt, frame.at(0xCu));
-        if (top_a < top_b) { ctx.gpr[2] = 1u; return true; }
-        if (top_b < top_a) { ctx.gpr[2] = 0u; return true; }
-        const float left_a = float_at(rt, frame.at(0u));
-        const float left_b = float_at(rt, frame.at(0x8u));
-        if (left_a < left_b) { ctx.gpr[2] = 1u; return true; }
-        if (left_b < left_a) { ctx.gpr[2] = 0u; return true; }
-        if (final) ctx.gpr[2] = by_word();
-        else ctx.gpr[2] = 0u;
-        return final;
-    };
-    bounds(owner_first, near_pair);
-    bounds(owner_second, far_pair);
-    if (compare(false)) return;
-    bounds(word(rt, first), near_pair);
-    bounds(word(rt, second), far_pair);
-    compare(true);
-}
 // 0x08B9CC90 (a0 = the object, a1 = the string argument; v0 = 0 or the last virtual's result): 0x08B9BD68 gives the source (none: return) and 0x08B19154(list, source) fills a
 // list on the frame (+0x34, its count at +0x38). For each index the object's virtual +0xC is asked (object, a slot word on the frame, the word at +8 of the list's
 // element holder +0x40); an answer makes a string from the argument (0x08B9CC58, 0x08B196B8) and a second string through the holder's virtual +0xC and that object's virtual +0xC
@@ -787,8 +678,6 @@ void func_08A9A448(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT330(0x08B797F0u, func_08B797F0, Word);
 HOT330(0x08806FA0u, func_08806FA0, Word);
 HOT330(0x088E4C28u, func_088E4C28, Word);
-HOT330(0x089B5E70u, func_089B5E70, Word);
-HOT330(0x08A15BA8u, func_08A15BA8, Word);
 HOT330(0x08B9CC90u, func_08B9CC90, Word);
 // HOT330(0x08C252FCu, func_08C252FC, Word);  // no comparable synthetic case yet
 HOT330(0x08C779C8u, func_08C779C8, Word);

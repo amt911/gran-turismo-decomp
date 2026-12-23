@@ -58,13 +58,6 @@ void func_08B77AC8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C7AB00u);
 }
 
-// 0x089C6760 (a0-a2 pass through): calls 0x089C6610 with a3 = the frame's sp; returns its v0.
-void func_089C6760(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[7] = frame.at(0u);
-    call(rt, ctx, 0x089C6610u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
 // 0x08805AF8: v0 = 0x08B19FA4(); then 0x08B19F60(v0); tail call 0x08805C0C.
 void func_08805AF8(Runtime &rt, AllegrexContext &ctx) {
     {
@@ -160,7 +153,6 @@ NEWM(0x08B1A06Cu, func_08B1A06C, Word);
 NEWM(0x08B779F0u, func_08B779F0, Word);
 NEWM(0x08B77AACu, func_08B77AAC, Word);
 NEWM(0x08B77AC8u, func_08B77AC8, Word);
-NEWM(0x089C6760u, func_089C6760, Word);
 NEWM(0x08805AF8u, func_08805AF8, Word);
 NEWM(0x08874BE0u, func_08874BE0, Word);
 NEWM(0x08874FC4u, func_08874FC4, Word);

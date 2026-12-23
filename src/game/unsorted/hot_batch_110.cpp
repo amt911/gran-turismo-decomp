@@ -187,28 +187,6 @@ void func_08C46CB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 
-// func_089AFF8C(a0, a1, mode, holder): nothing unless mode is 1 (v0 = 1). func_089AB370 fills a value object at frame +0
-// whose word w (func_08A5BB7C(0x08CA50C4) when 0) gets func_089AFF3C(w, x): x = 0 when holder->+0 is 0, otherwise the word
-// of the value object func_08969244(temp, holder) fills at +4 (destroyed after). The first object is destroyed last.
-void func_089AFF8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t holder = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t first = frame.at(0u);
-    const std::uint32_t second = frame.at(4u);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[4] = first;
-    if (ctx.gpr[6] != 1u) return;
-    call_set(rt, ctx, 0x089AB370u, {first});
-    const bool empty = word(rt, holder) == 0u;
-    if (!empty) call_set(rt, ctx, 0x08969244u, {second, holder});
-    const std::uint32_t value = word(rt, first);
-    ctx.gpr[4] = 0x08CA50C4u;
-    if (value == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA50C4u});
-    call_set(rt, ctx, 0x089AFF3Cu, {value, empty ? 0u : word(rt, second)});
-    if (!empty) call_set(rt, ctx, kDestroy, {second});
-    call_set(rt, ctx, kDestroy, {first});
-}
-
 // func_08AC7EDC(self): a worker loop: func_08B2E0B0(), then func_08B28C44(self->+4) waits; it ends when the byte self->+0xC
 // is clear. Each round takes (function +0x10, argument +0x14, value +0x18) under the lock self->+8, runs
 // func_08B2E0EC(value) and function(argument) when set, then under the lock clears the byte +0xD and signals
@@ -898,7 +876,6 @@ HOT110(0x08C008DCu, func_08C008DC, Word);
 HOT110(0x088CF00Cu, func_088CF00C, Word);
 HOT110(0x088E1ADCu, func_088E1ADC, Word);
 HOT110(0x08C46CB0u, func_08C46CB0, Word);
-HOT110(0x089AFF8Cu, func_089AFF8C, Word);
 // HOT110(0x08AC7EDCu, func_08AC7EDC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT110(0x08894CC8u, func_08894CC8, Word);
 HOT110(0x089613A8u, func_089613A8, Word);

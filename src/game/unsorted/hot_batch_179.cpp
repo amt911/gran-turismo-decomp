@@ -471,7 +471,6 @@ void func_0899166C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, self + 0x18u, 0u);
     put(rt, self + 0x14u, 0u);
 }
-void func_089A0120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4] + 0x13Cu); G[3] = G[2] | 0x10u; G[2] &= 8u; G[7] = 0u; if (G[2] != 0u) { put(rt, G[4] + 0x13Cu, G[3]); call_here(rt, ctx, 0x0899FD68u); G[7] = 2u; } G[2] = G[7]; }
 // Calls 089CEFE8 on self; returns the float at +0x18 of its result, or +0x1C when the word at +0x120 of self is zero.
 void func_089CFC5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1117,7 +1116,6 @@ HOT179(0x08967234u, func_08967234, Float);
 HOT179(0x089893DCu, func_089893DC, Word);
 HOT179(0x08989414u, func_08989414, Word);
 HOT179(0x0899166Cu, func_0899166C, Word);
-HOT179(0x089A0120u, func_089A0120, Word);
 HOT179(0x089CFC5Cu, func_089CFC5C, Float);
 HOT179(0x089CFC94u, func_089CFC94, Float);
 HOT179(0x08A12AE0u, func_08A12AE0, Word);

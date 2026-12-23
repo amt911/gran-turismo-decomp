@@ -151,45 +151,6 @@ void func_08869220(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x0886A464u, {ctx.gpr[4] + 0x1B0u, ctx.gpr[5], 1u, 0u});
 }
 
-// func_08A17A28(key = a0): under the lock D_08CF6250 (func_08B344E0 / the tail jump func_08B3457C with a0 = the lock): when the registered key D_08CF6248 equals `key`, the object D_08CF6240 (when not null) gets its virtual slot 0xC with (object, 1); otherwise the list func_08A17698() answers is walked (an empty list, node[0] == the list itself, ends it) for the first node whose word +0xC equals `key`, and func_08C18DDC(func_08A17698(), node) is called for it.
-// Branches the routes do not take (checked against the asm by hand): the key-equal arm (D_08CF6248 == key: the virtual slot 0xC call and the null-object skip) and the whole list walk (the list is empty in every compared case, func_08A17698 answers a list whose first node is itself), so the node loop, its end-of-list exit and the found arm (func_08C18DDC) never ran.
-void func_08A17A28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t key = ctx.gpr[4];
-    constexpr std::uint32_t lock = 0x08CF6250u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_set(rt, ctx, 0x08B344E0u, {lock});
-        if (word(rt, 0x08CF6248u) == key) {
-            const std::uint32_t object = word(rt, 0x08CF6240u);
-            ctx.gpr[4] = lock;  // the delay slot of the beql
-            if (object != 0u) (void)call_virtual_full(rt, ctx, object, 0xCu, {object, 1u});
-        } else {
-            std::uint32_t list = call_set(rt, ctx, 0x08A17698u, {});
-            ctx.gpr[3] = word(rt, list);
-            if (ctx.gpr[3] != list) {
-                (void)call_set(rt, ctx, 0x08A17698u, {});
-                const std::uint32_t second = ctx.gpr[2];
-                std::uint32_t node = word(rt, second);
-                const std::uint32_t head = call_set(rt, ctx, 0x08A17698u, {});
-                ctx.gpr[3] = head;
-                if (node != head) {
-                    for (;;) {
-                        if (word(rt, node + 0xCu) == key) {
-                            const std::uint32_t holder = call_set(rt, ctx, 0x08A17698u, {});
-                            (void)call_set(rt, ctx, 0x08C18DDCu, {holder, node});
-                            break;
-                        }
-                        node = word(rt, node);
-                        if (node == head) break;
-                    }
-                }
-            }
-        }
-        ctx.gpr[4] = lock;
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 // func_08BF738C(tree = a0, node = a1): frees a binary tree post-order, right subtree first (func_08BF738C(tree, node[3])), then for each node on the left spine: the holder node[5] (when not null) gets func_08A5B930, the string node[4] is released (release_cell), and the node block (0x18 bytes, align 4) is freed with func_08A5BC54; the loop continues with node[2]. v0 = the last free's answer; a null node returns with v0 untouched.
 // Branches the routes do not take (checked against the asm by hand): a null holder at node[5] (the func_08A5B930 call skipped) and the string cell arms release_cell lists (the shared empty cell, and a reference count that drops to zero: func_08B8542C never ran).
 void func_08BF738C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -769,7 +730,6 @@ HOT103(0x08B845E8u, func_08B845E8, Word);
 HOT103(0x08B84564u, func_08B84564, Word);
 HOT103(0x08B2E28Cu, func_08B2E28C, Word);
 HOT103(0x08869220u, func_08869220, Word);
-HOT103(0x08A17A28u, func_08A17A28, Word);
 HOT103(0x08BF738Cu, func_08BF738C, Word);
 // HOT103(0x088B0520u, func_088B0520, Word);  // HOT103: writes memory but no compared case changed it (77 sampled cases and a dense dealer run of 3,000 cases, all equal: the list func_088AFB3C walks is empty at every call, only the lock is taken and released)
 HOT103(0x08B8FE44u, func_08B8FE44, Word);

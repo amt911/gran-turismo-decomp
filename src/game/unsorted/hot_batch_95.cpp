@@ -532,78 +532,6 @@ void func_0899CB44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// func_089B02F0(this, f12): stores f12 at this[0x110]; then, when func_08B3453C(D_08CF4A7C) (0x08CF4A7C) returns non-zero (a lock whose release func_08B3457C(D_08CF4A7C) comes before the checks below, except on the path that skips the block), and the byte this[0x3C] is non-zero: that byte is cleared, k = func_089AAC8C(this),
-// func_08B344E0(D_08CF4A54) (0x08CF4A54), the range this[0x24] .. this[0x18] handed to func_08BFBB38 when the two addresses (this + 0x24, this + 0x18) differ, func_08B3457C(D_08CF4A54), and when func_089AAC8C(this) answers something else than k: o = this[0x14], func_0897BB18(o, func_089D5B30()), o[0x1B0] = 0, the two bits of this[0x70] clear
-// func_08977390(o, 0) / func_08977390(o, 1); with the new answer m non-zero the bytes this[0xF8] / this[0xF9] get bit 7 of m[0x138] inverted and m[0x120] (1: func_089AF5E8(this, 0); 2: func_089AF5E8(this, 1)) picks the call, then func_089AFF3C(this, 0), func_089B0284(this, 0), func_089B00BC(this). Then (the byte this[0x6D] clear) func_089A8978(this, element) for every word
-// of the range this[0x24] .. this[0x28]; r = func_089AB0C8(this) and, when non-zero, func_089BD4DC(r) compared with func_089AAC8C(this): when they differ func_08A0BE48(sp, this, r), func_0897783C(this[0x14], sp), func_08A5B9EC(sp), func_089AB114(this, 0). v0 = func_089AB274(this)'s.
-// The delay slots: s0 = k and s3 = the second answer are set before the next calls; a0 = this at the jal of func_089AFF3C, a2 = r at the beq after func_089BD4DC (both paths).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (call_set(rt, ctx, 0x08B3453Cu, {lock}) != 0u) {`; `if (byte_u(rt, self + 0x3Cu) != 0u) {`; `if (range != other) (void)call_set(rt, ctx, 0x08BFBB38u, {range, other});`; `if (before != after) {`; `if ((bits & 1u) != 0u) (void)call_set(rt, ctx, 0x08977390u, {owner, 0u});`; `if ((bits & 2u) != 0u) (void)call_set(rt, ctx, 0x08977390u, {owner, 1u});`; `if (after != 0u) {`; `if (mode == 1u) (void)call_set(rt, ctx, 0x089AF5E8u, {self, 0u});`; `else if (mode == 2u) (void)call_set(rt, ctx, 0x089AF5E8u, {self, 1u});`; `if (flag == 0u) {`; `if (found != 0u) {`; `if (expected != current) {`
-void func_089B02F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    put_float(rt, self + 0x110u, ctx.fpr[12]);
-    const std::uint32_t lock = 0x08CF4A7Cu, queue_lock = 0x08CF4A54u;
-    std::uint32_t flag;
-    if (call_set(rt, ctx, 0x08B3453Cu, {lock}) != 0u) {
-        if (byte_u(rt, self + 0x3Cu) != 0u) {
-            put8(rt, self + 0x3Cu, 0u);
-            const std::uint32_t before = call_set(rt, ctx, 0x089AAC8Cu, {self});
-            (void)call_set(rt, ctx, 0x08B344E0u, {queue_lock});
-            const std::uint32_t range = self + 0x24u, other = self + 0x18u;
-            if (range != other) (void)call_set(rt, ctx, 0x08BFBB38u, {range, other});
-            (void)call_set(rt, ctx, 0x08B3457Cu, {queue_lock});
-            const std::uint32_t after = call_set(rt, ctx, 0x089AAC8Cu, {self});
-            if (before != after) {
-                const std::uint32_t owner = word(rt, self + 0x14u);  // the delay slot of the jal
-                const std::uint32_t shared = call_set(rt, ctx, 0x089D5B30u, {});
-                (void)call_set(rt, ctx, 0x0897BB18u, {owner, shared});
-                put(rt, owner + 0x1B0u, 0u);
-                const std::uint32_t bits = word(rt, self + 0x70u);
-                if ((bits & 1u) != 0u) (void)call_set(rt, ctx, 0x08977390u, {owner, 0u});
-                if ((bits & 2u) != 0u) (void)call_set(rt, ctx, 0x08977390u, {owner, 1u});
-                if (after != 0u) {
-                    const std::uint32_t inverted = ((word(rt, after + 0x138u) >> 7) & 1u) ^ 1u;
-                    put8(rt, self + 0xF8u, inverted);
-                    put8(rt, self + 0xF9u, inverted);
-                    const std::uint32_t mode = word(rt, after + 0x120u);
-                    if (mode == 1u) (void)call_set(rt, ctx, 0x089AF5E8u, {self, 0u});
-                    else if (mode == 2u) (void)call_set(rt, ctx, 0x089AF5E8u, {self, 1u});
-                }
-                (void)call_set(rt, ctx, 0x089AFF3Cu, {self, 0u});
-                (void)call_set(rt, ctx, 0x089B0284u, {self, 0u});
-                (void)call_set(rt, ctx, 0x089B00BCu, {self});
-            }
-        }
-        (void)call_set(rt, ctx, 0x08B3457Cu, {lock});
-    }
-    flag = byte_u(rt, self + 0x6Du);
-    if (flag == 0u) {
-        const std::uint32_t end = word(rt, self + 0x28u);
-        std::uint32_t cursor = word(rt, self + 0x24u);
-        if (cursor != end) {
-            do {
-                const std::uint32_t element = word(rt, cursor);
-                cursor += 4u;
-                (void)call_set(rt, ctx, 0x089A8978u, {self, element});
-            } while (end != cursor);
-        }
-    }
-    const std::uint32_t found = call_set(rt, ctx, 0x089AB0C8u, {self});
-    if (found != 0u) {
-        const std::uint32_t expected = call_set(rt, ctx, 0x089BD4DCu, {found});
-        const std::uint32_t current = call_set(rt, ctx, 0x089AAC8Cu, {self});
-        ctx.gpr[6] = found;  // the delay slot of the beq
-        if (expected != current) {
-            const std::uint32_t owner = word(rt, self + 0x14u);
-            (void)call_set(rt, ctx, 0x08A0BE48u, {frame.at(0u), self, found});
-            (void)call_set(rt, ctx, 0x0897783Cu, {owner, frame.at(0u)});
-            (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-            (void)call_set(rt, ctx, 0x089AB114u, {self, 0u});
-        }
-    }
-    (void)call_set(rt, ctx, 0x089AB274u, {self});
-}
-
 // func_089B90B4(this, object): func_089B8BA0(this[0xC]); with this[8] negative a string holder at sp + 4 is made (func_089BAC14), the record at sp + 8 ({0x08CCED90, sp[0xC] = D_08D74FD0 + 0xC (the shared empty cell), sp[0x10] = -1, sp[0x14] = sp + 4}) goes to func_08A189C0(sp + 8, object) and func_089B8C6C(this[0xC], sp[4], s2) with s2 = this[0xC][0xC]
 // (read before the first call), the cell sp[0xC] is released (release_cell, flag sp + 1) and the holder at sp + 4 destroyed. With this[8] non-negative the same record is built per round (sp[0xC] = D_08D74FD0 + 0xC) and the virtual slot 8 of `object` runs with (object, sp + 8); the cell is released (flag sp), then, until object[0x34] is 0x103, a non-empty sp[4]
 // gives func_089B8C6C(this[0xC], sp[4], s2) and the holder is destroyed, the next round starting at func_089BAC14; when it is 0x103 the holder is destroyed and func_089EC958(object, 0x7D) ends it. v0 = the last callee's.
@@ -1796,7 +1724,6 @@ HOT95(0x0899BEC0u, func_0899BEC0, Word);
 // (3 bytes differ)". Not reproduced since (fast gate, two full gates, the clean verdict of #486 after it: 0 mismatched), the cause is not
 // known (the C matches the asm read line by line; the 250 ms case bound, a stale frame slot and a refcount ordering were considered), so it
 // counts as real until a case shows the bytes (the RAM-mismatch text now lists the entry sp and the first differing bytes).
-HOT95(0x089B02F0u, func_089B02F0, Word);
 HOT95(0x089B90B4u, func_089B90B4, Word);
 HOT95(0x089BACACu, func_089BACAC, Word);
 HOT95(0x089D2C68u, func_089D2C68, Word);

@@ -344,8 +344,6 @@ void func_089E4EC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     divide(ctx, numerator, denominator);
     ctx.gpr[2] = ctx.hi;
 }
-void func_089E5814(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x180u); G[5] <<= 2; G[2] = (G[3] << 4) - (G[3] << 2) + G[4]; G[3] = word(rt, G[2] + 0x168u) + G[5]; G[2] = word(rt, G[3]); }
-void func_089E5A1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4] + 0x180u); G[5] <<= 2; G[2] = (G[3] << 4) - (G[3] << 2) + G[4]; G[3] = word(rt, G[2] + 0x168u) + G[5]; G[2] = word(rt, G[3]); }
 void func_08A24A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4] + 0x14u); jump(ctx, 0x08A24A2Cu); }
 void func_08A24B04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = word(rt, G[4] + 0x14u); jump(ctx, 0x08A24AE4u); }
 void func_08A4CE38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -603,8 +601,6 @@ HOT174(0x0892B724u, func_0892B724, Word);
 HOT174(0x0898D9C0u, func_0898D9C0, Word);
 HOT174(0x089E4EA0u, func_089E4EA0, Word);
 HOT174(0x089E4EC8u, func_089E4EC8, Word);
-HOT174(0x089E5814u, func_089E5814, Word);
-HOT174(0x089E5A1Cu, func_089E5A1C, Word);
 HOT174(0x08A24A4Cu, func_08A24A4C, Word);
 HOT174(0x08A24B04u, func_08A24B04, Word);
 HOT174(0x08A4CE38u, func_08A4CE38, Word);
