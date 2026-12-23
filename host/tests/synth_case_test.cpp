@@ -312,7 +312,7 @@ int main() {
                                              kDataBegin, kDataEnd);
         check(error.empty() && shapes.size() == 1u, "a global shape line parses");
         const gt::Shape &shape = shapes.at(0x08912340u);
-        check(!shape.has_reg, "a global-only line sets no register");
+        check(shape.regs.empty(), "a global-only line sets no register");
         check(shape.globals.size() == 1u && shape.globals[0].address == 0x08CF2F08u && shape.globals[0].size == 16u,
               "the global word and its slot size are kept");
         check(shape.globals[0].fields.size() == 1u && shape.globals[0].fields[0].offset == 4u &&
@@ -333,7 +333,7 @@ int main() {
         error.clear();
         const auto both = gt::parse_shapes("08912340 reg:a1=struct:16 field:+0=ptr global:0x08CF2F08=struct:16\n",
                                            &error, kDataBegin, kDataEnd);
-        check(error.empty() && both.size() == 1u && both.at(0x08912340u).has_reg && both.at(0x08912340u).globals.size() == 1u,
+        check(error.empty() && both.size() == 1u && both.at(0x08912340u).regs.size() == 1u && both.at(0x08912340u).globals.size() == 1u,
               "a line may set a register and a global");
 
         const auto rejects = [&](const char *text, const char *why) {
@@ -370,10 +370,10 @@ int main() {
         check(error.empty() && shapes.size() == 2u, "a word: field parses in a reg slot and in a global slot");
         if (shapes.size() == 2u) {
             const gt::Shape &shaped = shapes.at(0x08912340u);
-            check(shaped.fields.size() == 2u && shaped.fields[0].kind == gt::ShapeFieldKind::Word &&
-                      shaped.fields[0].offset == 0u && shaped.fields[0].value == kVtable,
+            check(shaped.regs[0].fields.size() == 2u && shaped.regs[0].fields[0].kind == gt::ShapeFieldKind::Word &&
+                      shaped.regs[0].fields[0].offset == 0u && shaped.regs[0].fields[0].value == kVtable,
                   "a word: field keeps its literal");
-            check(shaped.fields.size() == 2u && shaped.fields[1].kind == gt::ShapeFieldKind::Word && shaped.fields[1].value == 0u,
+            check(shaped.regs[0].fields.size() == 2u && shaped.regs[0].fields[1].kind == gt::ShapeFieldKind::Word && shaped.regs[0].fields[1].value == 0u,
                   "zero is a valid literal word");
             check(shapes.at(0x08912341u).globals[0].fields.size() == 1u &&
                       shapes.at(0x08912341u).globals[0].fields[0].kind == gt::ShapeFieldKind::Word,
@@ -439,7 +439,8 @@ int main() {
         rejects("08912340 reg:a0=struct:64 field:+0=int:0..4294967295\n", "a full-range int field is rejected (no zero span)");
         rejects("08912340 reg:a0=struct:64 field:+0=int:5..2\n", "an empty int range is rejected");
         rejects("08912340 reg:a0=struct:64\n08912340 reg:a1=struct:64\n", "a duplicate address is rejected");
-        rejects("08912340 reg:a0=struct:64 reg:a1=struct:64\n", "a second reg: word is rejected");
+        rejects("08912340 reg:a0=struct:64 reg:a0=struct:32\n", "the same reg: twice is rejected");
+        rejects("08912340 reg:a0=struct:16 reg:a1=struct:16 reg:a2=struct:16 reg:a3=struct:16 reg:t0=struct:16\n", "a fifth reg: is rejected");
         rejects("1089123400 reg:a0=struct:64\n", "an address above 32 bits is rejected");
         rejects("08912340 reg:a0=struct:64 field:+0x1zz=ptr\n", "garbage in a number is rejected");
         rejects("08912340 reg:a0=struct:0\n", "a zero-size struct is rejected");
@@ -447,7 +448,7 @@ int main() {
         rejects("08912340 reg:a0=struct:010 field:+0=ptr\n08912341 reg:a0=struct:abc\n", "a non-numeric size is rejected");
         std::string ok_error;
         const auto ok = gt::parse_shapes("08912340 reg:a0=struct:010 field:+4=int:0x10..0x20\n", &ok_error);
-        check(ok_error.empty() && ok.at(0x08912340u).size == 10u && ok.at(0x08912340u).fields[0].high == 0x20u, "decimal sizes (010 is ten, not octal) and 0x ranges parse");
+        check(ok_error.empty() && ok.at(0x08912340u).regs[0].size == 10u && ok.at(0x08912340u).regs[0].fields[0].high == 0x20u, "decimal sizes (010 is ten, not octal) and 0x ranges parse");
         // a shape struct never overlaps a table block
         gt::SynthLayout big = layout;
         const auto shapes2 = gt::parse_shapes("08912340 reg:a2=struct:1024 field:+0=ptr\n", &ok_error);
@@ -665,6 +666,111 @@ int main() {
         gt::Progress progress;
         gt::strip_progress("[p] start 0\n[p] done 0 2 2 0 0 1 0 0 0 0 2 1\n[p] start 1\n", progress);
         check(progress.any_done && progress.terminal_cases == 2u && progress.terminal_equal == 1u, "a killed child keeps the terminal-stop counts");
+    }
+    // objects inside objects (spec 2026-12-23-two-level-shapes-design.md)
+    {
+        std::string error;
+        const auto shapes = gt::parse_shapes(
+            "08912340 reg:a1=struct:16 field:+0x4=obj:node obj:node=struct:32 field:+0x8=word:0x08CC1C58 field:+0xC=obj:node+0x8 field:+0x10=obj:tail "
+            "obj:tail=struct:16 field:+0x0=obj:node field:+0x4=int:3..3\n"
+            "08912344 reg:a1=struct:16 field:+0x4=int:1..9\n", &error);
+        check(error.empty() && shapes.size() == 2u, "obj: blocks and fields that name them parse, declared before or after their use");
+        const gt::Shape &shape = shapes.at(0x08912340u);
+        check(shape.objects.size() == 2u && shape.objects[0].name == "node" && shape.objects[0].fields.size() == 3u && shape.objects[1].size == 16u,
+              "each object keeps its name, size and fields");
+        for (unsigned index = 0; index < 8u; ++index) {
+            const gt::SynthInputs made = gt::make_synth_case_v2(0x08912340u, index, 1u, layout, &shapes);
+            const auto at = [&](std::uint32_t address) { return made.arena[(address - layout.arena_base) / 4u]; };
+            const std::uint32_t node = at(made.gpr[1] + 4u), tail = at(node + 0x10u);
+            check(node % 16u == 0u && node != made.gpr[1] && at(node + 8u) == 0x08CC1C58u, "the register's field leads to the object's known word");
+            check(at(node + 0xCu) == node + 8u, "obj:NAME+OFF is an address inside the object, itself included");
+            check(tail != node && at(tail) == node && at(tail + 4u) == 3u, "an object can point back at the one that points at it");
+        }
+        std::string plain_error;
+        const auto plain = gt::parse_shapes("08912344 reg:a1=struct:16 field:+0x4=int:1..9\n", &plain_error);
+        const gt::SynthInputs a = gt::make_synth_case_v2(0x08912344u, 2u, 1u, layout, &shapes), b = gt::make_synth_case_v2(0x08912344u, 2u, 1u, layout, &plain);
+        check(a.gpr == b.gpr && a.arena == b.arena, "a line without obj: makes the case it made before");
+        const auto rejects = [&](const char *line, const char *why) {
+            std::string e;
+            gt::parse_shapes(line, &e);
+            check(!e.empty(), why);
+        };
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:node\n", "a name that no obj: declares is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=ptr obj:node=struct:16\n", "an object nothing points at is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:n obj:n=struct:16 obj:n=struct:16\n", "the same name twice is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:n+0x10 obj:n=struct:16\n", "an offset outside the object is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:n obj:n=struct:0\n", "an empty object is rejected");
+        rejects("08912340 reg:a1=struct:16 field:+0x4=obj:N! obj:N!=struct:16\n", "a name with other characters is rejected");
+        rejects("08912340 obj:n=struct:16 field:+0x0=obj:n\n", "a line with objects and neither a register nor a global is rejected");
+        rejects("08912340 reg:a1=struct:32 field:+0x0=obj:a field:+0x4=obj:b field:+0x8=obj:c field:+0xC=obj:d field:+0x10=obj:e field:+0x14=obj:f "
+                "field:+0x18=obj:g obj:a=struct:16 obj:b=struct:16 obj:c=struct:16 obj:d=struct:16 obj:e=struct:16 obj:f=struct:16 obj:g=struct:16\n",
+                "a seventh object is rejected");
+    }
+    // several registers in one line (addendum 2026-12-23)
+    {
+        std::string error;
+        const auto shapes = gt::parse_shapes(
+            "08912340 reg:a0=struct:32 field:+0x4=int:7..7 reg:a2=struct:16 field:+0x0=word:0x08CC1C58 field:+0x8=obj:o reg:t0=struct:16 obj:o=struct:16\n", &error);
+        check(error.empty() && shapes.size() == 1u && shapes.at(0x08912340u).regs.size() == 3u, "three reg: words parse");
+        for (unsigned index = 0; index < 8u; ++index) {
+            const gt::SynthInputs made = gt::make_synth_case_v2(0x08912340u, index, 1u, layout, &shapes);
+            const auto at = [&](std::uint32_t address) { return made.arena[(address - layout.arena_base) / 4u]; };
+            const std::uint32_t a0 = made.gpr[0], a2 = made.gpr[2], t0 = made.gpr[4];
+            check(at(a0 + 4u) == 7u && at(a2) == 0x08CC1C58u, "each register points at its own fields");
+            check(a0 != a2 && a2 != t0 && a0 != t0 && (a2 + 16u <= a0 || a0 + 32u <= a2), "the registers' slots do not overlap");
+        }
+    }
+    // a register inside a named object: the `this` of a second base class
+    {
+        std::string error;
+        const auto shapes = gt::parse_shapes(
+            "08912340 reg:a0=obj:o+0x38 reg:a1=struct:16 field:+0x0=obj:o obj:o=struct:64 field:+0x0=word:0x08CC1C58 field:+0x38=int:5..5\n", &error);
+        check(error.empty() && shapes.size() == 1u, "reg:aX=obj:NAME+OFF parses");
+        const gt::SynthInputs made = gt::make_synth_case_v2(0x08912340u, 3u, 1u, layout, &shapes);
+        const auto at = [&](std::uint32_t address) { return made.arena[(address - layout.arena_base) / 4u]; };
+        check(at(made.gpr[0]) == 5u && at(made.gpr[0] - 0x38u) == 0x08CC1C58u && at(made.gpr[1]) == made.gpr[0] - 0x38u,
+              "the register points inside the object the fields describe");
+        const auto rejects = [&](const char *line, const char *why) {
+            std::string e;
+            gt::parse_shapes(line, &e);
+            check(!e.empty(), why);
+        };
+        rejects("08912340 reg:a0=obj:o\n", "a register that names no declared object is rejected");
+        rejects("08912340 reg:a0=obj:o+0x10 obj:o=struct:16\n", "a register outside its object is rejected");
+        rejects("08912340 reg:a0=obj:o field:+0x0=ptr obj:o=struct:16\n", "a field right after a register that names an object is rejected");
+        std::string e;
+        check(gt::parse_shapes("08912340 reg:a0=obj:o obj:o=struct:16\n", &e).size() == 1u && e.empty(), "a register is enough to use an object");
+    }
+    // the reason reported for a function with a shape is its shape's, not the one of the first random case
+    {
+        const gt::ChildReport r = gt::parse_child_report("0 0 0 0 3\n\noriginal: random\n[v1-end]\n[v2] 0 0 0 8 0\n[v2-skip] original: shaped\n", false, true);
+        check(r.ok && r.first_skip == "original: shaped", "[v2-skip] replaces the v1 cases' reason");
+    }
+    // rest=KIND: the words of a block that no field names
+    {
+        std::string error;
+        const auto shapes = gt::parse_shapes(
+            "08912340 reg:a0=obj:o+0x8 obj:o=struct:32 field:+0x0=word:0x08CC1C58 rest=obj:n+0x4 field:+0x10=int:6..6 obj:n=struct:16 rest=word:0\n"
+            "08912344 reg:a0=obj:o obj:o=struct:16 field:+0x4=bytes:\"abcde\" rest=word:0\n", &error);
+        check(error.empty() && shapes.size() == 2u, "rest= parses, before or after the fields of its block");
+        const gt::SynthInputs made = gt::make_synth_case_v2(0x08912340u, 1u, 1u, layout, &shapes);
+        const auto at = [&](std::uint32_t address) { return made.arena[(address - layout.arena_base) / 4u]; };
+        const std::uint32_t o = made.gpr[0] - 8u, n = at(o + 4u) - 4u;
+        check(at(o) == 0x08CC1C58u && at(o + 0x10u) == 6u, "the named fields keep their values");
+        check(at(o + 8u) == n + 4u && at(o + 0x14u) == n + 4u && at(o + 0x1Cu) == n + 4u, "every other word of the block takes the rest");
+        check(at(n) == 0u && at(n + 4u) == 0u && at(n + 12u) == 0u, "each block has its own rest");
+        const gt::SynthInputs text = gt::make_synth_case_v2(0x08912344u, 1u, 1u, layout, &shapes);
+        const std::uint32_t t = (text.gpr[0] - layout.arena_base) / 4u;
+        check(text.arena[t] == 0u && text.arena[t + 1u] == 0x64636261u && (text.arena[t + 2u] & 0xFFFFu) == 0x65u && text.arena[t + 3u] == 0u, "a text is not overwritten");
+        const auto rejects = [&](const char *line, const char *why) {
+            std::string e;
+            gt::parse_shapes(line, &e);
+            check(!e.empty(), why);
+        };
+        rejects("08912340 rest=word:0 reg:a0=struct:16\n", "a rest= before any block is rejected");
+        rejects("08912340 reg:a0=struct:16 rest=word:0 rest=ptr\n", "a second rest= of the same block is rejected");
+        rejects("08912340 reg:a0=struct:16 rest=bytes:\"a\"\n", "rest= takes no text");
+        rejects("08912340 reg:a0=struct:16 rest=obj:n\n", "a rest= that names no object is rejected");
     }
     return failures == 0 ? 0 : 1;
 }

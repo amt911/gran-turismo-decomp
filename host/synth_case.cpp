@@ -443,7 +443,12 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
     const auto fail = [&](const char *what) {
         if (error != nullptr && error->empty()) *error = "shapes line " + std::to_string(line_number) + ": " + what;
     };
-    constexpr int kNoSlot = -2;  // the slot a `field:` belongs to: kNoSlot, -1 (the register), or an index in shape.globals
+    const auto object_name = [](const std::string &name) {
+        if (name.empty() || name.size() > 8u) return false;
+        for (const char c : name)
+            if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) return false;
+        return true;
+    };
     while (begin <= text.size()) {
         std::size_t end = text.find('\n', begin);
         if (end == std::string::npos) end = text.size();
@@ -463,26 +468,36 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
         std::uint32_t address = 0u;
         if (!parse_u32(words[0], true, address)) { fail("bad address"); continue; }
         Shape shape;
-        int current = kNoSlot;
+        // The slot a `field:` belongs to: the last reg:, global: or obj: of the line (none yet: null). Set again after each push_back.
+        std::vector<ShapeField> *slot_fields = nullptr;
+        std::uint32_t slot_size = 0u;
         bool ok = true;
-        const auto slot_size = [&] { return current < 0 ? shape.size : shape.globals[static_cast<std::size_t>(current)].size; };
         for (std::size_t w = 1; w < words.size() && ok; ++w) {
             const std::string &word = words[w];
             if (word.rfind("reg:", 0) == 0) {
-                if (shape.has_reg) { fail("more than one reg"); ok = false; break; }
+                if (shape.regs.size() >= 4u) { fail("more than 4 regs"); ok = false; break; }
                 const std::size_t eq = word.find('=');
                 const std::string name = word.substr(4, eq == std::string::npos ? 0 : eq - 4);
                 const std::string rest = eq == std::string::npos ? "" : word.substr(eq + 1);
                 static const char *const names[8] = {"a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3"};
                 int found = -1;
                 for (int k = 0; k < 8; ++k) if (name == names[k]) found = k;
-                if (found < 0 || rest.rfind("struct:", 0) != 0) { fail("bad reg"); ok = false; break; }
-                shape.reg = static_cast<unsigned>(found);
-                if (!parse_u32(rest.substr(7), false, shape.size) || shape.size == 0u || shape.size > kBlockWords * 4u) {
+                if (found < 0 || (rest.rfind("struct:", 0) != 0 && rest.rfind("obj:", 0) != 0)) { fail("bad reg"); ok = false; break; }
+                RegisterShape target;
+                target.reg = static_cast<unsigned>(found);
+                if (rest[0] == 'o') {  // obj:NAME[+OFF]: inside a named object (the `this` of a second base class); it has no fields of its own
+                    const std::size_t plus = rest.find('+');
+                    target.object = rest.substr(4, plus == std::string::npos ? std::string::npos : plus - 4);
+                    if (plus != std::string::npos && !parse_u32(rest.substr(plus + 1), false, target.offset)) { fail("bad object offset"); ok = false; break; }
+                } else if (!parse_u32(rest.substr(7), false, target.size) || target.size == 0u || target.size > kBlockWords * 4u) {
                     fail("bad size (1..1024)"); ok = false; break;
                 }
-                shape.has_reg = true;
-                current = -1;
+                for (const RegisterShape &seen : shape.regs)
+                    if (seen.reg == target.reg) { fail("duplicate reg"); ok = false; break; }
+                if (!ok) break;
+                shape.regs.push_back(target);
+                slot_fields = target.object.empty() ? &shape.regs.back().fields : nullptr;
+                slot_size = target.size;
             } else if (word.rfind("global:", 0) == 0) {
                 if (shape.globals.size() >= 4u) { fail("more than 4 globals"); ok = false; break; }
                 const std::size_t eq = word.find('=');
@@ -502,13 +517,35 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                     if (seen.address == global.address) { fail("duplicate global"); ok = false; break; }
                 if (!ok) break;
                 shape.globals.push_back(global);
-                current = static_cast<int>(shape.globals.size()) - 1;
-            } else if (word.rfind("field:+", 0) == 0) {
-                if (current == kNoSlot) { fail("field before a reg or global"); ok = false; break; }
+                slot_fields = &shape.globals.back().fields;
+                slot_size = global.size;
+            } else if (word.rfind("obj:", 0) == 0) {
+                if (shape.objects.size() >= 6u) { fail("more than 6 objects"); ok = false; break; }
+                const std::size_t eq = word.find('=');
+                const std::string rest = eq == std::string::npos ? "" : word.substr(eq + 1);
+                ObjectShape object;
+                object.name = word.substr(4, eq == std::string::npos ? 0 : eq - 4);
+                if (!object_name(object.name) || rest.rfind("struct:", 0) != 0) { fail("bad object"); ok = false; break; }
+                if (!parse_u32(rest.substr(7), false, object.size) || object.size == 0u || object.size > kBlockWords * 4u) {
+                    fail("bad size (1..1024)"); ok = false; break;
+                }
+                for (const ObjectShape &seen : shape.objects)
+                    if (seen.name == object.name) { fail("duplicate object"); ok = false; break; }
+                if (!ok) break;
+                shape.objects.push_back(object);
+                slot_fields = &shape.objects.back().fields;
+                slot_size = object.size;
+            } else if (word.rfind("field:+", 0) == 0 || word.rfind("rest=", 0) == 0) {
+                if (slot_fields == nullptr) { fail("field before a reg, global or obj"); ok = false; break; }
                 const std::size_t eq = word.find('=');
                 if (eq == std::string::npos) { fail("bad field"); ok = false; break; }
                 ShapeField field;
-                if (!parse_u32(word.substr(7, eq - 7), false, field.offset)) { fail("bad field offset"); ok = false; break; }
+                field.rest = word[0] == 'r';
+                if (!field.rest && !parse_u32(word.substr(7, eq - 7), false, field.offset)) { fail("bad field offset"); ok = false; break; }
+                if (field.rest)
+                    for (const ShapeField &seen : *slot_fields)
+                        if (seen.rest) { fail("duplicate rest"); ok = false; break; }
+                if (!ok) break;
                 const std::string kind = word.substr(eq + 1);
                 if (kind == "ptr") {
                     field.kind = ShapeFieldKind::Pointer;
@@ -528,7 +565,12 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                 } else if (kind.rfind("self:+", 0) == 0) {  // a pointer to another offset of the same slot (the text a bytes: field wrote)
                     field.kind = ShapeFieldKind::SelfPointer;
                     if (!parse_u32(kind.substr(6), false, field.value)) { fail("bad self target"); ok = false; break; }
-                    if (field.value >= slot_size()) { fail("self target outside the struct"); ok = false; break; }
+                    if (field.value >= slot_size) { fail("self target outside the struct"); ok = false; break; }
+                } else if (kind.rfind("obj:", 0) == 0) {  // the address of a named object, checked once the whole line is read
+                    field.kind = ShapeFieldKind::ObjectPointer;
+                    const std::size_t plus = kind.find('+');
+                    field.text = kind.substr(4, plus == std::string::npos ? std::string::npos : plus - 4);
+                    if (plus != std::string::npos && !parse_u32(kind.substr(plus + 1), false, field.value)) { fail("bad object offset"); ok = false; break; }
                 } else if (kind.rfind("bytes:", 0) == 0) {  // ASCII text for a `char *` the function reads (the environment table)
                     field.kind = ShapeFieldKind::Bytes;
                     std::string text = kind.substr(6);
@@ -540,17 +582,54 @@ std::map<std::uint32_t, Shape> parse_shapes(const std::string &text, std::string
                     field.text = text;
                 } else { fail("bad field kind"); ok = false; break; }
                 if (field.kind == ShapeFieldKind::Bytes) {
-                    if (static_cast<std::uint64_t>(field.offset) + field.text.size() + 1u > slot_size()) { fail("field outside the struct"); ok = false; break; }
+                    if (field.rest) { fail("rest takes no text"); ok = false; break; }
+                    if (static_cast<std::uint64_t>(field.offset) + field.text.size() + 1u > slot_size) { fail("field outside the struct"); ok = false; break; }
                 } else {
                     if (field.offset % 4u != 0u) { fail("unaligned field"); ok = false; break; }
-                    if (static_cast<std::uint64_t>(field.offset) + 4u > slot_size()) { fail("field outside the struct"); ok = false; break; }
+                    if (static_cast<std::uint64_t>(field.offset) + 4u > slot_size) { fail("field outside the struct"); ok = false; break; }
                 }
-                if (current < 0) shape.fields.push_back(field);
-                else shape.globals[static_cast<std::size_t>(current)].fields.push_back(field);
+                slot_fields->push_back(field);
             } else { fail("unknown word"); ok = false; }
         }
         if (!ok) continue;
-        if (!shape.has_reg && shape.globals.empty()) { fail("no reg"); continue; }
+        const auto expand_rest = [](std::vector<ShapeField> &fields, std::uint32_t size) {
+            const auto rest = std::find_if(fields.begin(), fields.end(), [](const ShapeField &field) { return field.rest; });
+            if (rest == fields.end()) return;
+            ShapeField each = *rest;
+            each.rest = false;
+            fields.erase(rest);
+            std::vector<bool> covered(size / 4u, false);
+            for (const ShapeField &field : fields) {
+                const std::uint32_t bytes = field.kind == ShapeFieldKind::Bytes ? static_cast<std::uint32_t>(field.text.size()) + 1u : 4u;
+                for (std::uint32_t at = field.offset / 4u; at <= (field.offset + bytes - 1u) / 4u && at < covered.size(); ++at) covered[at] = true;
+            }
+            for (each.offset = 0u; each.offset / 4u < covered.size(); each.offset += 4u)
+                if (!covered[each.offset / 4u]) fields.push_back(each);
+        };
+        for (RegisterShape &target : shape.regs) expand_rest(target.fields, target.size);
+        for (GlobalShape &global : shape.globals) expand_rest(global.fields, global.size);
+        for (ObjectShape &object : shape.objects) expand_rest(object.fields, object.size);
+        if (shape.regs.empty() && shape.globals.empty()) { fail("no reg"); continue; }
+        std::vector<bool> used(shape.objects.size(), false);
+        const auto check_name = [&](const std::string &name, std::uint32_t offset) {
+            std::size_t k = 0;
+            while (k < shape.objects.size() && shape.objects[k].name != name) ++k;
+            if (k == shape.objects.size()) { fail("no such object"); ok = false; return; }
+            if (offset >= shape.objects[k].size) { fail("offset outside the object"); ok = false; }
+            used[k] = true;
+        };
+        const auto check_names = [&](const std::vector<ShapeField> &fields) {
+            for (const ShapeField &field : fields)
+                if (field.kind == ShapeFieldKind::ObjectPointer) check_name(field.text, field.value);
+        };
+        for (const RegisterShape &target : shape.regs) {
+            if (!target.object.empty()) check_name(target.object, target.offset);
+            check_names(target.fields);
+        }
+        for (const GlobalShape &global : shape.globals) check_names(global.fields);
+        for (const ObjectShape &object : shape.objects) check_names(object.fields);
+        if (std::find(used.begin(), used.end(), false) != used.end()) { fail("an object no field points at"); ok = false; }
+        if (!ok) continue;
         if (!shapes.emplace(address, shape).second) fail("duplicate address");
     }
     return shapes;
@@ -612,6 +691,14 @@ SynthInputs make_synth_case_v2(std::uint32_t function, unsigned index, std::uint
                     return base;
                 }
             };
+            // The named objects' slots come first, so any field can point at any of them; a line without objects draws nothing here.
+            std::vector<std::uint32_t> object_bases;
+            for (const ObjectShape &object : shape.objects) object_bases.push_back(fresh_slot(object.size));
+            const auto object_base = [&](const std::string &name) {  // the parser has checked the names
+                std::size_t k = 0;
+                while (shape.objects[k].name != name) ++k;
+                return object_bases[k];
+            };
             const auto fill = [&](std::uint32_t base, const std::vector<ShapeField> &fields) {
                 const std::uint32_t at = (base - layout.arena_base) / 4u;
                 for (const ShapeField &field : fields) {
@@ -623,6 +710,7 @@ SynthInputs make_synth_case_v2(std::uint32_t function, unsigned index, std::uint
                         break;
                     case ShapeFieldKind::Word: inputs.arena[word] = field.value; break;  // a real vtable, the same in every case
                     case ShapeFieldKind::SelfPointer: inputs.arena[word] = base + field.value; break;
+                    case ShapeFieldKind::ObjectPointer: inputs.arena[word] = object_base(field.text) + field.value; break;
                     case ShapeFieldKind::Bytes: {
                         auto *target = reinterpret_cast<unsigned char *>(inputs.arena.data()) + (base - layout.arena_base) + field.offset;
                         std::memcpy(target, field.text.c_str(), field.text.size() + 1u);  // little-endian host and guest
@@ -631,16 +719,21 @@ SynthInputs make_synth_case_v2(std::uint32_t function, unsigned index, std::uint
                     }
                 }
             };
-            if (shape.has_reg) {
-                const std::uint32_t base = fresh_slot(shape.size);
-                inputs.gpr[shape.reg] = base;
-                fill(base, shape.fields);
+            for (const RegisterShape &target : shape.regs) {
+                if (!target.object.empty()) {
+                    inputs.gpr[target.reg] = object_base(target.object) + target.offset;
+                    continue;
+                }
+                const std::uint32_t base = fresh_slot(target.size);
+                inputs.gpr[target.reg] = base;
+                fill(base, target.fields);
             }
             for (const GlobalShape &global : shape.globals) {  // global holders (addendum 2026-11-20): poked before both runs
                 const std::uint32_t base = fresh_slot(global.size);
                 inputs.pokes.push_back({global.address, base});
                 fill(base, global.fields);
             }
+            for (std::size_t k = 0; k < shape.objects.size(); ++k) fill(object_bases[k], shape.objects[k].fields);
         }
     }
     return inputs;
