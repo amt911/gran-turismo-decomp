@@ -4554,3 +4554,13 @@ source pointer along with the reallocated buffer and copies from the wrong place
   compared 9 % to 26 % of the lines it wrote.
 - **A null string member faults at -4 in `08B60824`**: 49 functions stopped there for that one reason.
 
+## Comparing every function again, with inputs read from its asm, found wrong ones among the "verified" (2026-12-23)
+
+A function counted as verified once any case compared equal, and its first shapes often took only one path. Every registered function was compared again in `dealer`
+with a layout worked out from its asm. The first two layouts gave 34 differences: 3 wrong functions (`08BF95F0`, `08B4235C`, `08C51360`) and 31 leftover registers.
+- **Delay slots of `blez`/`beqz` are where the wrong ones hide**: the store in the slot also runs on the path that skips the body.
+- **A stack word nobody wrote is an input too**: `0896A09C` reads a slot that holds `s2` as another function saved it, so a C that does not set `s2` stores something else.
+- **`call_audit` over all of `src/` found one more**: `08875DB0` (runs the commands in a text) called `08875AD8` without `a1`, the cursor, and the old `a1` pointed at other
+  text. The other 46 hits were read one by one and are false: imports with fewer arguments than assumed, registers that still hold the caller's own argument, and helpers
+  that pass a list.
+
