@@ -282,29 +282,6 @@ void func_0892D3E0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(quotient_174);
 }
 
-// 0x08A3523C (a0 = an object, a1, a2, a3, t0 = a byte, f12 = a float): the member at +0x18 (asserted non-null, message
-// 0x08CACEC8) runs 0x08A3A73C(member, a1, 0); then, with the member read again, the tail call 0x08A3A5BC(member, a2, a3,
-// t0 & 0xFF) with f12 unchanged.
-void func_08A3523C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8] & 0xFFu;
-    const float amount = ctx.fpr[12];
-    u32 member = 0u;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        const u32 first_member = word(rt, self + 0x18u);
-        if (first_member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACEC8u});
-        call(rt, ctx, 0x08A3A73Cu, {first_member, first, 0u});
-        member = word(rt, self + 0x18u);
-        if (member == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACEC8u});
-    }
-    ctx.fpr[12] = amount;
-    tail_call(ctx, 0x08A3A5BCu, {member, second, third, fourth});
-}
-
 // 0x08A5A28C (a1 = a holder, a2 = a pointer to an object): the byte at the holder's +0x1C member (else the +0x18 member's
 // +0xC member, asserted, message 0x08CAFA9C) is set from the object's virtual slot 0x34 when the pointer is non-null.
 void func_08A5A28C(Runtime &rt, AllegrexContext &ctx) {
@@ -574,7 +551,6 @@ NEW_FIX1(0x08877CCCu, func_08877CCC, Word);
 NEW_FIX1(0x0888EC10u, func_0888EC10, Word);
 NEW_FIX1(0x08925C2Cu, func_08925C2C, Float);
 NEW_FIX1(0x0892D3E0u, func_0892D3E0, Word);
-NEW_FIX1(0x08A3523Cu, func_08A3523C, Word);
 NEW_FIX1(0x08A5A28Cu, func_08A5A28C, Word);
 NEW_FIX1(0x08A8350Cu, func_08A8350C, Word);
 NEW_FIX1(0x08AA9AC8u, func_08AA9AC8, Word);

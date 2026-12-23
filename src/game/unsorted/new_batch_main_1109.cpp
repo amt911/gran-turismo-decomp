@@ -222,18 +222,6 @@ void func_08B28BBC(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 40 bytes ---
 
-// 0x08A5CC60 (a0 = a word): 0x08A5CB28(caller's a0) answers a slot and a0 is stored there; s0 carries a0 across the call
-// and comes back as the caller's. v0 stays the call's answer.
-void func_08A5CC60(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    ctx.gpr[16] = self;
-    const u32 slot = call(rt, ctx, 0x08A5CB28u);
-    ctx.gpr[16] = saved_s0;
-    put(rt, slot, self);
-}
-
 // 0x08AA03C0 (a0 = an object, f12 = a value): f12 goes to a local float at sp, 0x08AA027C(&local, object, f12) runs and
 // f0 is the float the callee left in that local.
 void func_08AA03C0(Runtime &rt, AllegrexContext &ctx) {
@@ -277,5 +265,4 @@ NEW1109(0x08ADA4B4u, func_08ADA4B4, Word);
 NEW1109(0x08AFC460u, func_08AFC460, Word);
 NEW1109(0x08B21CE0u, func_08B21CE0, Word);
 NEW1109(0x08B28BBCu, func_08B28BBC, Word);
-NEW1109(0x08A5CC60u, func_08A5CC60, Word);
 NEW1109(0x08AA03C0u, func_08AA03C0, Float);

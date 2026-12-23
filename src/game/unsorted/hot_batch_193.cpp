@@ -178,33 +178,6 @@ void func_08B0D790(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08A5A28C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[5] + 0x1Cu); G[17] = G[6]; G[16] = G[2]; if (G[2] == 0u) { G[16] = word(rt, G[5] + 0x18u); G[4] = 0x08CAFA9Cu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, G[16] + 0xCu); } G[3] = word(rt, G[17]); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3] + 0x34u); call_here(rt, ctx, G[2]); store8(G[16], G[2]); } } G[16] = s0; G[17] = s1; }
 // 0x08AAC738: same as 0x08A5A28C with the constant 0x08CB32D4 and vtable[0x30]() in place of vtable[0x34]() (see there).
 void func_08AAC738(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[5] + 0x1Cu); G[17] = G[6]; G[16] = G[2]; if (G[2] == 0u) { G[16] = word(rt, G[5] + 0x18u); G[4] = 0x08CB32D4u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, G[16] + 0xCu); } G[3] = word(rt, G[17]); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3] + 0x30u); call_here(rt, ctx, G[2]); store8(G[16], G[2]); } } G[16] = s0; G[17] = s1; }
-// Stores the halfword that the virtual at +0x38 of the object word(a2) returns (called with a0 = object) at `dest`, when the object is not null.
-// dest = word(a1+0x1C); when that is null, dest = word(word(a1+0x18)+0xC), and a null word(a1+0x18) first calls 0x08A5BB7C with a0 = 0x08CAF6F4.
-void func_08A55B48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-GuestFrame frame(ctx, 0x10u);
-SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
-const u32 arg1 = ctx.gpr[5];
-const u32 arg2 = ctx.gpr[6];
-ctx.gpr[17] = arg2;
-u32 dest = word(rt, arg1 + 0x1Cu);
-ctx.gpr[2] = dest;
-if (dest == 0u) {
-    dest = word(rt, arg1 + 0x18u);
-    ctx.gpr[4] = 0x08CAF6F4u;
-    if (dest == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-    dest = word(rt, dest + 0xCu);
-}
-ctx.gpr[16] = dest;
-const u32 object = word(rt, arg2);
-ctx.gpr[3] = object;
-if (object != 0u) {
-    const u32 vtable = word(rt, object);
-    ctx.gpr[4] = object;
-    ctx.gpr[3] = vtable;
-    const u32 value = call_indirect(rt, ctx, word(rt, vtable + 0x38u), {object});
-    store16(dest, value);
-}
-}
 // Stores the halfword that the virtual at +0x48 of the object word(a2) returns (called with a0 = object) at `dest`, when the object is not null.
 // dest = word(a1+0x1C); when that is null, dest = word(word(a1+0x18)+0xC), and a null word(a1+0x18) first calls 0x08A5BB7C with a0 = 0x08CB31E0.
 void func_08AABDA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1008,7 +981,6 @@ HOT193(0x08C58D28u, func_08C58D28, Word);
 // HOT193(0x08B0D790u, func_08B0D790, Word);  // no comparable synthetic case yet
 // HOT193(0x08A5A28Cu, func_08A5A28C, Word);  // no comparable synthetic case yet
 // HOT193(0x08AAC738u, func_08AAC738, Word);  // no comparable synthetic case yet
-HOT193(0x08A55B48u, func_08A55B48, Word);
 HOT193(0x08AABDA4u, func_08AABDA4, Word);
 HOT193(0x0885BEE0u, func_0885BEE0, Word);
 HOT193(0x08871568u, func_08871568, Word);

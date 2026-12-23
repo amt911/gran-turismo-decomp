@@ -39,39 +39,6 @@ struct SavedS {
     }
 };
 
-// 0x08A5102C (a0 = object): clears the header and the flag bytes, stores 0x400 at +0x1C, then calls the member at +0x30;
-// v0 = that call's result.
-void func_08A5102C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 v1 = self + 0x14u;
-    put(rt, self + 0x00u, 0u);
-    put(rt, self + 0x04u, 0u);
-    put8(rt, self + 0x08u, 0u);
-    put8(rt, self + 0x09u, 0u);
-    put8(rt, self + 0x0Au, 0u);
-    put8(rt, self + 0x0Bu, 0u);
-    put(rt, self + 0x0Cu, 0u);
-    put(rt, self + 0x10u, 0u);
-    put8(rt, self + 0x14u, 0u);
-    put16(rt, v1 + 0x06u, 0u);
-    put8(rt, v1 + 0x01u, 0u);
-    put8(rt, v1 + 0x02u, 0u);
-    put8(rt, v1 + 0x03u, 0u);
-    put16(rt, v1 + 0x04u, 0u);
-    put16(rt, self + 0x1Cu, 0x400u);
-    put16(rt, self + 0x1Eu, 0u);
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    put(rt, self + 0x28u, 0u);
-    put(rt, self + 0x2Cu, 0u);
-    call(rt, ctx, 0x08B28D34u, {self + 0x30u});
-    put8(rt, self + 0x5Du, 0u);
-    put8(rt, self + 0x5Cu, 0u);
-}
-
 // 0x08808CC8 (a0 = arg0, a1, a2 = passed on): allocates 0x1C bytes, sets the vtable and three members, then calls
 // the last member's callee with arg0 and the new object's pointer in a 4-byte frame slot; v0 = that result.
 
@@ -110,36 +77,6 @@ void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x089C3B74 (a0 = out, a1, a2 = args, f12 / f13 = floats): allocates 0x2C bytes, calls the builder with the block,
 // a1, a2 and the two floats, stores its result for the final callee (a0 = out, a1 = frame slot); f20 / f21 kept.
-
-// 0x089CBA20 (a0 = object): the base constructor, then the vtable, four sub-objects at +0x12C / +0x138 / +0x144 / +0x150
-// with their vtable-less headers zeroed; v0 = 2.
-void func_089CBA20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08A0D658u, {self});
-    put(rt, self, 0x08CC9FD8u);
-    put(rt, self + 0x38u, 0x08CCA230u);
-    put(rt, self + 0x120u, 2u);
-    put(rt, self + 0x124u, 0u);
-    put(rt, self + 0x128u, 0u);
-    put(rt, self + 0x12Cu, 0u);
-    put(rt, self + 0x134u, 0u);
-    put(rt, self + 0x130u, 0u);
-    put(rt, self + 0x140u, 0u);
-    put(rt, self + 0x13Cu, 0u);
-    put(rt, self + 0x138u, 0u);
-    put(rt, self + 0x144u, 0u);
-    put(rt, self + 0x14Cu, 0u);
-    put(rt, self + 0x148u, 0u);
-    put(rt, self + 0x158u, 0u);
-    put(rt, self + 0x154u, 0u);
-    put(rt, self + 0x150u, 0u);
-    put(rt, self + 0x160u, 0u);
-    put(rt, self + 0x15Cu, 0u);
-    ctx.gpr[2] = 2u;
-}
 
 // 0x08B56FD8 (a0 = a 4x4 float matrix, with the rows at +0, +4 ... +0x2C): copies twelve of its floats into a frame
 // block with the constant at 0x08CB61C0 and three zeroed words, then calls 0x08B566BC with that block and a1..a3.
@@ -302,9 +239,7 @@ void func_08B4AE1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1620(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1620::name, gt::ReturnKind::kind)
-NEW1620(0x08A5102Cu, func_08A5102C, Word);
 NEW1620(0x08AC2168u, func_08AC2168, Word);
-NEW1620(0x089CBA20u, func_089CBA20, Word);
 NEW1620(0x08B56FD8u, func_08B56FD8, Word);
 NEW1620(0x088F78CCu, func_088F78CC, Float);
 NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);

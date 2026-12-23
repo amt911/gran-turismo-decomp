@@ -217,37 +217,6 @@ void func_089F8F9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                                         {{0x20u, 0x08C8DAD8u, 0x08CA8584u, 0x08C0C758u}, {0x18u, 0x08C8DAD0u, 0x08CA8594u, 0x08C0C9FCu},
                                          {0x10u, 0x08C8DAC8u, 0x08CA85A4u, 0x08C0C758u}, {0x08u, 0x08C8DAC0u, 0x08CA85B0u, 0x08C0C9FCu}}});
 }
-void func_089C6BD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x210u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x204u}, {16u, 0x200u}, {18u, 0x208u}, {31u, 0x20Cu}});
-    u32 from = frame.at(0x110u);
-    const u32 source_end = frame.at(0x1F8u);
-    ctx.gpr[18] = object;
-    ctx.gpr[16] = from;
-    call_set(rt, ctx, 0x08B32FDCu, {from, 0x08D691B4u});
-    u32 to = frame.at(0x22u);
-    u32 half = 0u;
-    do {
-        const u32 first = load16(from), second = load16(from + 0x2u);
-        const u32 third = load16(from + 0x4u);
-        half = load16(from + 0x6u);
-        store16(to, first);
-        store16(to + 0x2u, second);
-        store16(to + 0x4u, third);
-        store16(to + 0x6u, half);
-        from += 0x8u;
-        to += 0x8u;
-    } while (from != source_end);
-    store16(to, load16(from));
-    store16(to + 0x2u, load16(from + 0x2u));
-    store8(to + 0x4u, load8(from + 0x4u));
-    const u32 virtual_target = word(rt, word(rt, 0x08D691B4u) + 0x10u);
-    const u32 reader = call_set(rt, ctx, virtual_target, {0x08D691B4u, half});
-    const u32 text = call_set(rt, ctx, reader, {load16(frame.at(0x24u)), frame.at(0x1u), 0x20u});
-    call_set(rt, ctx, 0x08B85EB8u, {object, text != 0u ? text : 0x08C8CC2Cu, frame.at(0u)});
-    ctx.gpr[2] = object;
-}
 // 0x08ADD800 (a0 key, a1 value): a byte from a table of ids, found by string. A key >= 0 with a non-empty per-record
 // table (the count at 0x08D4062C + 0x40, i.e. 0x08D40668) looks the id up in 0x08ADB278's record; the record's list at
 // +0x78 is searched by 0x08ADD6FC(record + 0x78, value, &out0, &out1) whose first word is the byte offset and whose
@@ -467,7 +436,6 @@ void func_08C6F6B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT234(0x089757A4u, func_089757A4, Word);
 HOT234(0x089A1AFCu, func_089A1AFC, Word);
 HOT234(0x089F8F9Cu, func_089F8F9C, Word);
-HOT234(0x089C6BD8u, func_089C6BD8, Word);
 HOT234(0x08ADD800u, func_08ADD800, Word);
 // HOT234(0x08AEE608u, func_08AEE608, Word);  // no comparable synthetic case yet
 HOT234(0x08B31B3Cu, func_08B31B3C, Word);

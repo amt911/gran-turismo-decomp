@@ -214,62 +214,6 @@ void func_08B945C4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08B5xxxx / 0x08A3B9E8 ------------------------------------------------------------------------------------------------
-// 0x08A3B9E8 (a1 = passed on, a2 = a count, a3 = a pair of holders): a count of zero or less returns with v0 untouched.
-// The float argument starts at 3.0f and with two or more units becomes the +0x54 float of word(a3 + 4). word(a3)'s +0xC
-// virtual fills a stack temporary, 0x08A3A9D0(&holder, a1) answers an object that 0x08A3A3E4 receives with the temporary's
-// word and the float, and both temporaries are released.
-void func_08A3B9E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 holders = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = argument;
-    ctx.gpr[17] = holders;
-    if (!signed_less(0u, count)) return;
-    float value = 3.0f;
-    if (!signed_less(count, 2u)) {
-        const u32 upper = word(rt, holders + 4u);
-        value = call_virtual_checked(rt, ctx, upper, 0x54u, 0x08CAD518u, {upper}).f0;
-    }
-    const u32 object = word(rt, holders);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
-    call_virtual(rt, ctx, object, 0xCu, {frame.at(0x8u), object});
-    call_set(rt, ctx, 0x08A3A9D0u, {frame.at(0x4u), argument});
-    const u32 holder = word(rt, frame.at(0x4u));
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
-    ctx.fpr[12] = value;
-    call_set(rt, ctx, 0x08A3A3E4u, {holder, word(rt, frame.at(0x8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-    release_temporary(rt, ctx, word(rt, frame.at(0x8u)), frame.at(0u));
-}
-// func_08A3B9E8 with other constants:
-void func_08A3B8C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 argument = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 holders = ctx.gpr[7];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = argument;
-    ctx.gpr[17] = holders;
-    if (!signed_less(0u, count)) return;
-    float value = 3.0f;
-    if (!signed_less(count, 2u)) {
-        const u32 upper = word(rt, holders + 4u);
-        value = call_virtual_checked(rt, ctx, upper, 0x54u, 0x08CAD518u, {upper}).f0;
-    }
-    const u32 object = word(rt, holders);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
-    call_virtual(rt, ctx, object, 0xCu, {frame.at(0x8u), object});
-    call_set(rt, ctx, 0x08A3A9D0u, {frame.at(0x4u), argument});
-    const u32 holder = word(rt, frame.at(0x4u));
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
-    ctx.fpr[12] = value;
-    call_set(rt, ctx, 0x08A3A434u, {holder, word(rt, frame.at(0x8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-    release_temporary(rt, ctx, word(rt, frame.at(0x8u)), frame.at(0u));
-}
-
 // --- 0x08B2EEB8 -------------------------------------------------------------------------------------------------------------
 // 0x08B2EEB8 (a0 = a state object): three states. Word 0 is 1: word(this + 8) is turned into a path in a 0x100-byte stack
 // buffer (0x08B23928 with 0x08CB5488, 0x08B23A70 with word(this + 8), 0x08B1CD8C with 0x08C93A74, then 0x08B0EB48 copies
@@ -496,8 +440,6 @@ void func_08BFEFAC(Runtime &rt, AllegrexContext &ctx) { make_holder(rt, ctx, 0x0
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2086::name, gt::ReturnKind::kind)
 NEWM(0x08B945C4u, func_08B945C4, Word);
 NEWM(0x08BFEFACu, func_08BFEFAC, Word);
-NEWM(0x08A3B9E8u, func_08A3B9E8, Word);
-NEWM(0x08A3B8C4u, func_08A3B8C4, Word);
 NEWM(0x08C7240Cu, func_08C7240C, Word);
 NEWM(0x08B2EEB8u, func_08B2EEB8, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);

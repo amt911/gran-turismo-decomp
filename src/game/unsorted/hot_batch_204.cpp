@@ -646,43 +646,6 @@ void func_08A3A520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // came in) fills a stack slot with an object, 0x08A3A4CC takes that object with the scale in f12, and 0x08A5B9EC releases the slot.
 // f20 is restored on exit.
 void func_08A3AC40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[17] = G[5]; put_float(rt, frame.at(0x20u), ctx.fpr[20]); ctx.fpr[20] = 0.0f; if (static_cast<std::int32_t>(G[6]) > 0) { G[16] = word(rt, G[7]); G[4] = 0x08CAD518u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[2]); ctx.fpr[20] = ctx.fpr[0]; } G[4] = frame.at(0u); G[5] = G[17]; call_here(rt, ctx, 0x08A3A9D0u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CAD544u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[16]; call_here(rt, ctx, 0x08A3A4CCu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); ctx.fpr[20] = float_at(rt, frame.at(0x20u)); } G[16] = s0; G[17] = s1; }
-// 0x08A50038: stores 0x80460007 at the slot in t1 and returns 0 in v0. When a1 is set, it reads the three words of the pair at a1
-// (+0, +4, +8): amount = a3 * t0 (low word), capped at word(+8) - word(+4); 0x08B79A88 gets a1 = word(+0) + word(+4) and a2 = amount.
-// Then lo = amount / a3 and hi = amount % a3 (lo is v0; a3 = 0 gives lo = 0xFFFFFFFF, hi = amount), word(+4) becomes amount + word(+4),
-// and the slot in t1 is set to 0.
-void func_08A50038(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 pair = ctx.gpr[5];
-    const u32 out_slot = ctx.gpr[9];
-    const u32 divisor = ctx.gpr[7];
-    ctx.gpr[4] = ctx.gpr[6];
-    put(rt, out_slot, 0x80460007u);
-    ctx.gpr[2] = 0u;
-    if (pair != 0u) {
-        const std::int64_t product = static_cast<std::int64_t>(static_cast<std::int32_t>(divisor)) * static_cast<std::int32_t>(ctx.gpr[8]);
-        u32 amount = static_cast<u32>(product);
-        const u32 part_a = word(rt, pair);
-        const u32 part_b = word(rt, pair + 4u);
-        const u32 part_c = word(rt, pair + 8u);
-        const u32 span = part_c - part_b;
-        if (span < amount) amount = span;
-        ctx.gpr[5] = part_a + part_b;
-        ctx.gpr[6] = amount;
-        call_here(rt, ctx, 0x08B79A88u);
-        if (divisor == 0u) {
-            ctx.lo = 0xFFFFFFFFu;
-            ctx.hi = amount;
-        } else {
-            ctx.lo = amount / divisor;
-            ctx.hi = amount % divisor;
-        }
-        const u32 after = word(rt, pair + 4u);
-        ctx.gpr[3] = after;
-        put(rt, pair + 4u, amount + after);
-        put(rt, out_slot, 0u);
-        ctx.gpr[2] = ctx.lo;
-    }
-}
 // 0x08A738A8: f20 = (float) the signed half at a0 + 0x14. The object at word(a3) gets its method at +0x38 called (its v0 is an int);
 // 0x08B67720 takes f12 = f20 and f13 = (float) v0; the truncated f0 is the value for 0x08A85B1C (stack slot), then 0x08A5BAD8 when a1
 // differs from the slot, and 0x08A5B9EC releases the slot. f20 is restored on exit.
@@ -1019,7 +982,6 @@ HOT204(0x08A0B1A4u, func_08A0B1A4, Word);
 // HOT204(0x08A33BD4u, func_08A33BD4, Word);  // no comparable synthetic case yet
 HOT204(0x08A3A520u, func_08A3A520, Word);
 // HOT204(0x08A3AC40u, func_08A3AC40, Word);  // no comparable synthetic case yet
-HOT204(0x08A50038u, func_08A50038, Word);
 // HOT204(0x08A738A8u, func_08A738A8, Word);  // no comparable synthetic case yet
 // HOT204(0x08A83824u, func_08A83824, Word);  // no comparable synthetic case yet
 // HOT204(0x08A9661Cu, func_08A9661C, Word);  // no comparable synthetic case yet

@@ -63,32 +63,7 @@ private:
     u32 ra_;
 };
 
-// 0x08A55338 (a0 = object, a1 = argument): 0x08A52AB0(a0, 0x08CF6ED8), then a tail call of 0x08A5524C with the two
-// arguments it was given.
-void func_08A55338(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    ctx.gpr[16] = argument;
-    ctx.gpr[17] = self;
-    call_keep(rt, ctx, 0x08A52AB0u, {self, 0x08CF6ED8u});
-    tail_call(ctx, 0x08A5524Cu, {self, argument});
-}
-
 // 0x08A55A30: the same shape as 0x08A55338, tail-calling 0x08A55984.
-
-// 0x08A55A70: identical body to 0x08A55A30.
-void func_08A55A70(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    ctx.gpr[16] = argument;
-    ctx.gpr[17] = self;
-    call_keep(rt, ctx, 0x08A52AB0u, {self, 0x08CF6ED8u});
-    tail_call(ctx, 0x08A55984u, {self, argument});
-}
 
 // 0x088704B0 (a0 = object, a1 = destination): reads the pointer at +0xC, copies its four floats at +0x30..+0x3C into the
 // frame, and calls 0x08B4B114(destination, source, x, y, z) -- that callee builds the matrix at a1 and never writes v0,
@@ -115,58 +90,9 @@ void func_088704B0(Runtime &rt, AllegrexContext &ctx) {
 // 0x08985EE8 (a0 = object): base 0x089ECAE0, vtable at +0, a second table at +0x30 (+0xC into 0x08D74FD0) and the word
 // at +0x34 cleared.
 
-// 0x08A3EB50 (a0 = object): base 0x08A76ACC, vtable at +0, then a tail call of 0x08B215B8(member at +0x18, 0, 0, 0, 0).
-void func_08A3EB50(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_keep(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CD1190u);
-    ctx.gpr[2] = 0x08CD1190u;
-    tail_call(ctx, 0x08B215B8u, {self + 0x18u, 0u, 0u, 0u, 0u});
-}
-
-// 0x089CC760 (a0 = object): base 0x08A5B828, vtable at +0 and the table 0x08D74FDC (0xC into 0x08D74FD0) at +0xC,
-// +0x10 and +0x14.
-void func_089CC760(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_keep(rt, ctx, 0x08A5B828u, {self});
-    put(rt, self + 0x14u, 0x08D74FD0u + 0xCu);
-    put(rt, self, 0x08CCF240u);
-    put(rt, self + 0x0Cu, 0x08D74FD0u + 0xCu);
-    put(rt, self + 0x10u, 0x08D74FD0u + 0xCu);
-    ctx.gpr[2] = 0x08CCF240u;
-    ctx.gpr[3] = 0x08D74FD0u + 0xCu;
-}
-
-// 0x08A55058 (a0 = object): vtable 0x08CB75B8 at +0, 0x08C1D728(member at +0x38, the word at +0x40 of the object), then
-// the vtable 0x08CB7440 and a tail call of 0x08A7D4E4 with the object.
-void func_08A55058(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 member = ctx.gpr[4] + 0x38u;
-    ctx.gpr[16] = self;
-    put(rt, self, 0x08CB75B8u);
-    const u32 argument = word(rt, member + 8u);
-    call_keep(rt, ctx, 0x08C1D728u, {member, argument});
-    put(rt, self, 0x08CB7440u);
-    ctx.gpr[2] = 0x08CB7440u;
-    tail_call(ctx, 0x08A7D4E4u, {self});
-}
-
 } // namespace
 } // namespace new_batch_main_894
 } // namespace gt::game
 
 #define NEW894(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_894::name, gt::ReturnKind::kind)
-NEW894(0x08A55338u, func_08A55338, Word);
-NEW894(0x08A55A70u, func_08A55A70, Word);
 NEW894(0x088704B0u, func_088704B0, Word);
-NEW894(0x08A3EB50u, func_08A3EB50, Word);
-NEW894(0x089CC760u, func_089CC760, Word);
-NEW894(0x08A55058u, func_08A55058, Word);

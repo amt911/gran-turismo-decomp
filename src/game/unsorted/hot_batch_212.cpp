@@ -570,31 +570,6 @@ void func_08A0AA60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08A10F4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_from_stream(rt, ctx, 0x60u, 16u); }
 // Bit 17 of the word at self + 0x60 takes the low bit of the byte that the stream a1 yields.
 void func_08A110C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_from_stream(rt, ctx, 0x60u, 17u); }
-// Calls 0x08A5BBD4 with the entry arguments. When it returns nonzero, 0x08A5CD48 runs on the temporary with the arguments
-// shifted one register (self, then the entry a1..t0), 0x08B097A4 takes the temporary's string, and the string is released.
-void func_08A5CEB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    const u32 arg3 = ctx.gpr[7];
-    const u32 arg4 = ctx.gpr[8];
-    call_here(rt, ctx, 0x08A5BBD4u);
-    if (ctx.gpr[2] != 0u) {
-        ctx.gpr[4] = frame.at(4u);
-        ctx.gpr[5] = self;
-        ctx.gpr[6] = arg1;
-        ctx.gpr[7] = arg2;
-        ctx.gpr[8] = arg3;
-        ctx.gpr[9] = arg4;
-        call_here(rt, ctx, 0x08A5CD48u);
-        ctx.gpr[4] = word(rt, frame.at(4u));
-        ctx.gpr[5] = 1u;
-        call_here(rt, ctx, 0x08B097A4u);
-        ctx.gpr[2] = 0x08D74FD0u;
-        release_text(rt, ctx, frame, word(rt, frame.at(4u)));
-    }
-}
 // Remainder of the signed halfword at self + 0x14 divided by the value of the second getter (+0x38 of the objects behind
 // a3): the remainder goes to 0x08A85B1C, the result is stored through the target a1, and the temporary is released.
 void func_08A737EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[16] = word(rt, G[7]); G[18] = G[4]; G[4] = 0x08CB0BA8u; G[19] = G[5]; G[17] = G[7]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); G[16] = word(rt, G[17]); G[4] = 0x08CB0BA8u; G[17] = sext(load16(G[18] + 0x14u), 16); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x38u); G[4] = G[16]; call_here(rt, ctx, G[2]); { const std::int32_t dividend = static_cast<std::int32_t>(G[17]); const std::int32_t divisor = static_cast<std::int32_t>(G[2]); if (divisor == 0) { ctx.lo = dividend >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = static_cast<std::uint32_t>(dividend); } else if (dividend == static_cast<std::int32_t>(0x80000000u) && divisor == -1) { ctx.lo = 0x80000000u; ctx.hi = 0u; } else { ctx.lo = static_cast<std::uint32_t>(dividend / divisor); ctx.hi = static_cast<std::uint32_t>(dividend % divisor); } } G[4] = frame.at(0u); G[5] = ctx.hi; call_here(rt, ctx, 0x08A85B1Cu); G[4] = G[19]; if (G[19] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -787,7 +762,6 @@ HOT212(0x089A6160u, func_089A6160, Word);
 HOT212(0x08A0AA60u, func_08A0AA60, Word);
 HOT212(0x08A10F4Cu, func_08A10F4C, Word);
 HOT212(0x08A110C4u, func_08A110C4, Word);
-HOT212(0x08A5CEB8u, func_08A5CEB8, Word);
 // HOT212(0x08A737ECu, func_08A737EC, Word);  // no comparable synthetic case yet
 HOT212(0x08A8E0E8u, func_08A8E0E8, Word);
 // HOT212(0x08A96560u, func_08A96560, Word);  // no comparable synthetic case yet

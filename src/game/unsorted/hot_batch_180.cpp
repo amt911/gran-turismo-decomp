@@ -569,21 +569,6 @@ void func_08A20A68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x14u, 0u);
     put(rt, self + 0x18u, 0u);
 }
-// 0x08A34F08: when self->[0x18] is null, report 0x08CACEC8 through 0x08A5BB7C; then run self->[0x18] through
-// 0x08A3A788. v0 = that last call's.
-void func_08A34F08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 value = word(rt, self + 0x18u);
-        ctx.gpr[4] = 0x08CACEC8u;
-        if (value == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-        ctx.gpr[4] = value;
-        call_here(rt, ctx, 0x08A3A788u);
-    }
-    ctx.gpr[16] = saved_s0;
-}
 // 0x08A35088: when self->[0x1C] is null, report 0x08CACEC8 through 0x08A5BB7C; then tail-call
 // 0x08A3A4CC(self->[0x1C]) with f12 = 0.
 void func_08A35088(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -641,25 +626,6 @@ void func_08A44424(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_byte(rt, self + 0x1Cu, 0u);
     put(rt, self + 0x14u, 0u);
     put(rt, self + 0x18u, 0u);
-}
-// 0x08A4455C: when the flag at +0x1C is set, releases the member at +0x14 (0x08B35254) and clears the flag, the
-// pointer at +0x14 and the word at +0x18.
-void func_08A4455C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 flag = byte_at(rt, self + 0x1Cu);
-        ctx.gpr[2] = flag;
-        if (flag != 0u) {
-            ctx.gpr[4] = word(rt, self + 0x14u);
-            put(rt, self + 0x14u, 0u);
-            call_here(rt, ctx, 0x08B35254u);
-            set_byte(rt, self + 0x1Cu, 0u);
-            put(rt, self + 0x18u, 0u);
-        }
-    }
-    ctx.gpr[16] = saved_s0;
 }
 // 0x08A68E00: runs the virtual at vtable+0x108(self, word(a1), word(word(a1) - 0xC)); then tail-calls
 // 0x08A68D78(self, 0xA).
@@ -1412,7 +1378,6 @@ HOT180(0x089FE390u, func_089FE390, Word);
 HOT180(0x08A035DCu, func_08A035DC, Word);
 HOT180(0x08A1804Cu, func_08A1804C, Word);
 HOT180(0x08A20A68u, func_08A20A68, Word);
-HOT180(0x08A34F08u, func_08A34F08, Word);
 HOT180(0x08A35088u, func_08A35088, Word);
 HOT180(0x08A37D94u, func_08A37D94, Word);
 HOT180(0x08A38BE0u, func_08A38BE0, Float);
@@ -1420,7 +1385,6 @@ HOT180(0x08A3EA24u, func_08A3EA24, Word);
 HOT180(0x08A3EADCu, func_08A3EADC, Word);
 HOT180(0x08A44460u, func_08A44460, Word);
 HOT180(0x08A44424u, func_08A44424, Word);
-HOT180(0x08A4455Cu, func_08A4455C, Word);
 HOT180(0x08A68E00u, func_08A68E00, Word);
 // HOT180(0x08A7CB20u, func_08A7CB20, Word);  // no comparable synthetic case yet
 HOT180(0x08A9AAD4u, func_08A9AAD4, Word);

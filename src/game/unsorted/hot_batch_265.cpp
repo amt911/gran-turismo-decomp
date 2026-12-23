@@ -250,36 +250,6 @@ void func_0896A178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     SavedRegisters saved(rt, ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
     run_pair(rt, ctx, frame, 0x0896A178u, 2u, 2u);
 }
-// 0x08A34DBC (a0 = the object, a1 = the owner, f12/f13/f14 = three values): the object at +0x20 is released (0x08ABBEF8) and the word cleared; with an
-// owner, 0x08ABC430(owner, frame +0, frame +4) must succeed for 0x08ABBE00(word +0, word +4) to give a new object, which takes the three values in f12
-// (0x08ABBFAC, 0x08ABBF54 with f13 = 1.0f, 0x08ABBF80), gets 0x08ABC1A8 and goes to +0x20. Any failing step leaves the object's +0x20 cleared.
-void func_08A34DBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], owner = ctx.gpr[5];
-    const float first_value = ctx.fpr[12], second_value = ctx.fpr[13], third_value = ctx.fpr[14];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {54u, 0x28u}, {53u, 0x24u}, {52u, 0x20u}, {31u, 0x18u}});
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = owner;
-    const u32 old = word(rt, self + 0x20u);
-    if (old != 0u) {
-        call_set(rt, ctx, 0x08ABBEF8u, {old, 0u});
-        put(rt, self + 0x20u, 0u);
-    }
-    if (owner == 0u) return;
-    if (call_set(rt, ctx, 0x08ABC430u, {owner, frame.at(0x0u), frame.at(0x4u)}) == 0u) return;
-    const u32 object = call_set(rt, ctx, 0x08ABBE00u, {word(rt, frame.at(0x0u)), word(rt, frame.at(0x4u))});
-    ctx.gpr[16] = object;
-    if (object == 0u) return;
-    ctx.fpr[12] = first_value;
-    call_set(rt, ctx, 0x08ABBFACu, {object});
-    ctx.fpr[12] = second_value;
-    ctx.fpr[13] = 1.0f;
-    call_set(rt, ctx, 0x08ABBF54u, {object});
-    ctx.fpr[12] = third_value;
-    call_set(rt, ctx, 0x08ABBF80u, {object});
-    call_set(rt, ctx, 0x08ABC1A8u, {object});
-    put(rt, self + 0x20u, object);
-}
 // Calls 0x08A5D438 on a word at sp + 4 (the object's a1 as a1), then the virtual method at +0x18 of the object with (object,
 // sp + 4, a1). When the word at sp + 4 is then non-zero it calls 0x08A76AAC on (sp + 8, sp), and 0x08A5BB7C when the handle it
 // reads back is null; the handle's virtual method at +0x20 runs with (handle, sp + 8, a2), then 0x08A5B9EC on sp + 8. v0 is 1
@@ -379,7 +349,6 @@ HOT265(0x08965DF8u, func_08965DF8, Word);
 HOT265(0x08860664u, func_08860664, Word);
 HOT265(0x0881ACC0u, func_0881ACC0, Word);
 HOT265(0x0896A178u, func_0896A178, Word);
-HOT265(0x08A34DBCu, func_08A34DBC, Word);
 HOT265(0x08A7761Cu, func_08A7761C, Word);
 // HOT265(0x08AB3420u, func_08AB3420, Word);  // no comparable synthetic case yet
 HOT265(0x08ADACC8u, func_08ADACC8, Word);

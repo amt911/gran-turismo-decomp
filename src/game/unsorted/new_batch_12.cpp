@@ -332,76 +332,6 @@ void func_08B5C018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // to the shared empty holder 0x08CF6ED8, then the class's checked cast(out, source) fills it in as a tail call. The instances
 // differ only in the copy and the cast (src/game/adhoc/as_class.cpp carries the same pairs in its table).
 
-// 0x08A33604: copy 0x08A76AB4, cast 0x08A33558.
-void func_08A33604(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08A33558u, {out, source});
-}
-
-// 0x08A3D8B0: copy 0x08A76AB4, cast 0x08A3D804.
-void func_08A3D8B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08A3D804u, {out, source});
-}
-
-// 0x08A3F684: copy 0x08A76AB4, cast 0x08A3F1AC.
-void func_08A3F684(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08A3F1ACu, {out, source});
-}
-
-// 0x08A3F76C: copy 0x08A76AB4, cast 0x08A3F320.
-void func_08A3F76C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08A3F320u, {out, source});
-}
-
-// 0x08A5DCF8: copy 0x08A76AB4, cast 0x08A5DC48.
-void func_08A5DCF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08A76AB4u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x08A5DC48u, {out, source});
-}
-
 // 0x08A68F54: copy 0x08A7026C, cast 0x08A68EA8.
 void func_08A68F54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -520,11 +450,6 @@ NEW12(0x08B41F70u, func_08B41F70, Word);
 NEW12(0x08B56384u, func_08B56384, Word);
 NEW12(0x08B5C018u, func_08B5C018, Word);
 NEW12(0x088A6028u, func_088A6028, Word);
-NEW12(0x08A33604u, func_08A33604, Void);
-NEW12(0x08A3D8B0u, func_08A3D8B0, Void);
-NEW12(0x08A3F684u, func_08A3F684, Void);
-NEW12(0x08A3F76Cu, func_08A3F76C, Void);
-NEW12(0x08A5DCF8u, func_08A5DCF8, Void);
 NEW12(0x08A68F54u, func_08A68F54, Void);
 NEW12(0x08A89AA0u, func_08A89AA0, Void);
 NEW12(0x08A8A690u, func_08A8A690, Word);

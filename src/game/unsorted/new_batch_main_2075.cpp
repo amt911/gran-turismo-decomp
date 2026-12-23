@@ -313,29 +313,6 @@ void func_08B118A4(Runtime &rt, AllegrexContext &ctx) {
 // 0x088F200C (a0 = this): vtable 0x08CC3B48, 0x088F1C98(this), the member at +8 released (object at +0xC), then the
 // base vtable 0x08CBF518 goes to *this; v0 = 0x08CBF518.
 
-// 0x089CC068 (a0 passed to 0x089CC040, which answers an object in the local at sp + 4): 0x08B1ABB0(object) answers the
-// result; then the block at object - 0xC is freed: nothing when it is the shared empty block 0x08D74FD0, otherwise only
-// when 0x08B60804(object - 4, -1) is <= 0 (0x08B8542C(block, sp)). v0 = that first result.
-void func_089CC068(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result;
-    {
-        SavedRegisters saved(ctx, kS0S1);
-        GuestFrame frame(ctx, 0x20u);
-        call(rt, ctx, 0x089CC040u, {frame.at(0x4u), self});
-        result = call(rt, ctx, 0x08B1ABB0u, {word(rt, frame.at(0x4u))});
-        ctx.gpr[17] = result;
-        const u32 pointer = word(rt, frame.at(0x4u));
-        const u32 block = pointer - 0xCu;
-        ctx.gpr[16] = block;
-        if (block != 0x08D74FD0u &&
-            static_cast<s32>(call(rt, ctx, 0x08B60804u, {pointer - 0x4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {block, frame.at(0x0u)});
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08A6B518 (a0 = this): vtable 0x08CD2338, 0x08A6AFBC(this), then the block held at +0x1C is freed the same way as in
 // func_089CC068 (block = word(this + 0x1C) - 0xC, skipped when it is 0x08D74FD0, freed when 0x08B60804(...) <= 0), and
 // 0x08A72308(this) finishes; v0 = its result.
@@ -401,6 +378,5 @@ NEW2075(0x08B3A584u, func_08B3A584, Word);
 NEW2075(0x08C73A28u, func_08C73A28, Word);
 NEW2075(0x08B2FEB4u, func_08B2FEB4, Word);
 NEW2075(0x08B118A4u, func_08B118A4, Word);
-NEW2075(0x089CC068u, func_089CC068, Word);
 NEW2075(0x08A6B518u, func_08A6B518, Word);
 NEW2075(0x08B21BF8u, func_08B21BF8, Word);

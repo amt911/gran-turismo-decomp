@@ -100,27 +100,6 @@ private:
 // 0x08A41414 (a0 passed on, a1 / a3 = two values): 0x08A40E90(&local, a3) and 0x08A40CF8(&object, a1) prepare a pair,
 // an empty object is reported (0x08A5BB7C(0x08CADBCC)), 0x08A413B0(object, &local) runs and both locals are released.
 
-// 0x08A56F08 (a0 = this, a1 = a holder, a2 = a value): the helper at *holder (reported when null through
-// 0x08A5BB7C(0x08CAF778)) answers through slot 0x5C into a stack word; 0x08A565C0(this, &word, value) then
-// 0x08A69D68(&word) release it.
-void func_08A56F08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = self;
-    const u32 helper = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = helper;
-    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF778u});
-    const u32 table = word(rt, helper);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x5Cu);
-    call_keep(rt, ctx, word(rt, table + 0x5Cu), {frame.at(0u), helper});
-    call_set(rt, ctx, 0x08A565C0u, {self, frame.at(0u), value});
-    call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-}
-
 // 0x08A5DF58 (a0 = out, a1 = a decided value, a2 = a holder): the helper at *holder (reported when null through
 // 0x08A5BB7C(0x08CB0080)) answers through slot 0x50, 0x08A5DEE8(&word, table) builds a stack word,
 // 0x08A76ABC(out, &word) copies it and 0x08A5B9EC(&word) releases it. v0 = out.
@@ -247,6 +226,5 @@ void func_08A8B108(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW933(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_933::name, gt::ReturnKind::kind)
-NEW933(0x08A56F08u, func_08A56F08, Word);
 NEW933(0x08A78F54u, func_08A78F54, Word);
 NEW933(0x08A8B108u, func_08A8B108, Word);

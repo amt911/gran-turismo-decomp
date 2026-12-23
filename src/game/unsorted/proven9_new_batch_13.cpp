@@ -462,27 +462,6 @@ void func_0898E41C(Runtime &rt, AllegrexContext &ctx) { assign_from_local(rt, ct
 // 0x08A23F00 (a0 = this): vtable word 0x08CD06F8, the base setup 0x08A23A2C(self), the helper held at +0x18 (with the word at
 // +0x14) released through its first virtual and both words cleared, then 0x08A780B0(self) as a tail call.
 
-// 0x08A4D37C: the singleton at 0x08CF68E8, when it is set: 0x08A4DD4C(it), the word is cleared and the instance (read again)
-// goes to 0x08A4D308 and then to 0x08B64654 as a tail call (the release chain).
-void func_08A4D37C(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kSingleton = 0x08CF68E8u;
-    u32 instance;
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = high_half(kSingleton);
-        instance = word(rt, kSingleton);
-        ctx.gpr[2] = instance;
-        if (instance == 0u) return;
-        call(rt, ctx, 0x08A4DD4Cu, {instance});
-        instance = word(rt, kSingleton);
-        ctx.gpr[16] = instance;
-        put(rt, kSingleton, 0u);
-        call(rt, ctx, 0x08A4D308u, {instance});
-    }
-    tail_call(ctx, 0x08B64654u, {instance});
-}
-
 // 0x08A6538C (a0 = this, a2 passed on): the class word 7 is stored at +4 and the table word 0x08CD29A8 at +0, then the members at
 // +8 (0x08A6972C) and +0xC (0x08A75D04 with a2) are set up and 0x08A5D438(self + 0x18) is the tail call.
 
@@ -507,4 +486,3 @@ NEW13(0x08829DF8u, func_08829DF8, Word);
 NEW13(0x08805C0Cu, func_08805C0C, Word);
 NEW13(0x08885EB0u, func_08885EB0, Word);
 NEW13(0x0898E41Cu, func_0898E41C, Word);
-NEW13(0x08A4D37Cu, func_08A4D37C, Word);

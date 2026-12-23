@@ -265,23 +265,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 // 0x08CA2F84 when it is null - answers its virtual +0x54 as a number of minutes: v0 = trunc(f0 * 60), which 0x089C4558 gets
 // as its argument (a tail call).
 
-// 0x08A4CD1C (a0 = object): 0x08B2EEB8(0x08CF68F0) sets a resource up, 0x08B62344(0x2C) answers a block that 0x08A50A7C
-// initializes and the object keeps at +0x78, then 0x08A50400 runs it and 0x08B6461C(0x1000) answers a second block kept at +0x98.
-void func_08A4CD1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B2EEB8u, {0x08CF68F0u});
-    const u32 block = call(rt, ctx, 0x08B62344u, {0x0000002Cu});
-    ctx.gpr[17] = block;
-    call(rt, ctx, 0x08A50A7Cu, {block});
-    put(rt, self + 0x78u, block);
-    call(rt, ctx, 0x08A50400u, {block});
-    ctx.gpr[2] = call(rt, ctx, 0x08B6461Cu, {0x00001000u});
-    put(rt, self + 0x98u, ctx.gpr[2]);
-}
-
 // 0x08AA6178 (a0 = object, a1 = a slot): 0x08AA5E90(self, word(word(slot) - 0xC)) runs first; then the word at
 // word(slot) - 0xC is the third argument of the tail call 0x08AA5D2C(self, word(slot), it). A zero third argument answers 0.
 
@@ -502,7 +485,6 @@ void func_08A35978(Runtime &rt, AllegrexContext &ctx) { assign_from_local(rt, ct
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p8::name, gt::ReturnKind::kind)
 NEW13(0x08C555D8u, func_08C555D8, Word);
 NEW13(0x08829D98u, func_08829D98, Word);
-NEW13(0x08A4CD1Cu, func_08A4CD1C, Word);
 NEW13(0x08AC7428u, func_08AC7428, Word);
 NEW13(0x08B2DD88u, func_08B2DD88, Word);
 NEW13(0x08A35978u, func_08A35978, Word);

@@ -143,24 +143,6 @@ void func_08A44C7C(Runtime &rt, AllegrexContext &ctx) {
     allocate_construct_register(rt, ctx, 0x20u, 0x08A44460u, 0x08A76AB4u);
 }
 
-// 0x08A4DE78 (a0 = object, a1 = member stored at +0x20, a2 = byte stored at +0x24): base construct func_08B36290,
-// vtable 0x08CD1EF8 at +0, the member, and the byte (a2 & 0xFF); v0 = 0x08CD1EF8.
-void func_08A4DE78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 member = ctx.gpr[5];
-    const u32 byte = ctx.gpr[6] & 0xFFu;
-    GuestFrame frame(ctx, 0x10u);
-    SavedS saved(ctx);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = byte;
-    ctx.gpr[18] = member;
-    (void)call(rt, ctx, 0x08B36290u, {self, member, ctx.gpr[6]});
-    rt.memory().store8(self + 0x24u, static_cast<std::uint8_t>(byte));
-    put(rt, self, 0x08CD1EF8u);
-    put(rt, self + 0x20u, member);
-    ctx.gpr[2] = 0x08CD1EF8u;
-}
-
 // 0x08B10C24 (a0 = object, a1 = the body's argument): lock func_08B34888(this + 0x14), body func_08B10A7C(this, a1),
 // then the tail call is the unlock func_08B34B24(this + 0x14); v0 is the body's answer.
 
@@ -171,22 +153,6 @@ void func_08A4DE78(Runtime &rt, AllegrexContext &ctx) {
 // 0x08935044 (a0 = object): func_08934F78(word +0, word +4), then the four words at +0xC0..+0xCC of the global
 // 0x08CF2968 are copied into +0x58..+0x64; v0 = the first copied word and the tail call func_0893388C gets the last
 // two (a0/a1 as the asm leaves them).
-
-// 0x08A32B74 (a0 = object): base construct func_08A76ACC, vtable 0x08CB8AC8 at +0, +0x14 built, +0x18 built from it,
-// +0x42C cleared; v0 is the second constructor's answer.
-void func_08A32B74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedS saved(ctx);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0x14u;
-    (void)call(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CB8AC8u);
-    (void)call(rt, ctx, 0x08A431F8u, {self + 0x14u});
-    const u32 result = call(rt, ctx, 0x08A32A14u, {self + 0x18u, self + 0x14u});
-    put(rt, self + 0x42Cu, 0u);
-    ctx.gpr[2] = result;
-}
 
 // 0x08B1BCFC (a0 = object): base construct func_08B344E0, members at +0x98, +0x78 and +0x28 constructed, then the
 // float at +0x90 is incremented by 1.0 and the tail call func_08B3457C(this) runs; v0 is the last constructor's
@@ -218,5 +184,3 @@ NEW1615(0x08A402D4u, func_08A402D4, Word);
 NEW1615(0x08A41118u, func_08A41118, Word);
 NEW1615(0x08A43BC8u, func_08A43BC8, Word);
 NEW1615(0x08A44C7Cu, func_08A44C7C, Word);
-NEW1615(0x08A4DE78u, func_08A4DE78, Word);
-NEW1615(0x08A32B74u, func_08A32B74, Word);

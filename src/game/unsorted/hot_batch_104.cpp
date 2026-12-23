@@ -441,39 +441,6 @@ void func_08B1A644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// func_08A52AB8(result = a0, x = a1, name = a2, count = a3, p = t0, q = t1): func_08A52AA8(sp + 0x14, &x) builds a counted pointer on the stack; with a count >= 0 a 0x44-byte object (func_08A5BC20(0x44, 4)) is set up by func_08A5B70C(object, sp + 0x14, count), put into a second counted pointer (func_08A52AB0(sp + 0xC, &object)) and assigned over the first (func_08A5BAD8 when they differ) before the second is released (func_08A5B9EC). The first pointer must not be null (func_08A5BB7C reports 0x08CAF4A8 otherwise); its virtual slot 0x124 is called, a 0x18-byte object is built by func_08A56018(object, name, 0, p, q), kept in a pointer (func_08A5BAB8(sp + 8, &object)) and func_08A57B54(result, sp + 0x14, sp + 8, 0) fills the result; both pointers are released. v0 = result.
-// Branches the routes do not take: see the list at the top of the file.
-void func_08A52AB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const std::uint32_t result = ctx.gpr[4], x = ctx.gpr[5], name = ctx.gpr[6], count = ctx.gpr[7];
-    const std::uint32_t p = ctx.gpr[8], q = ctx.gpr[9];
-    put(rt, frame.at(0x10u), x);
-    const std::uint32_t first = frame.at(0x14u), second_slot = frame.at(0xCu), third = frame.at(8u);
-    (void)call_set(rt, ctx, 0x08A52AA8u, {first, frame.at(0x10u)});
-    ctx.gpr[4] = 0x44u;
-    ctx.gpr[5] = 4u;
-    if (signed_of(count) >= 0) {
-        const std::uint32_t object = call_set(rt, ctx, 0x08A5BC20u, {0x44u, 4u});
-        (void)call_set(rt, ctx, 0x08A5B70Cu, {object, first, count});
-        put(rt, frame.at(4u), object);  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08A52AB0u, {second_slot, frame.at(4u)});
-        if (first != second_slot) (void)call_set(rt, ctx, 0x08A5BAD8u, {first, word(rt, second_slot)});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {second_slot});
-    }
-    const std::uint32_t pointer = word(rt, first);
-    ctx.gpr[4] = 0x08CAF4A8u;
-    if (pointer == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF4A8u});
-    (void)call_virtual_full(rt, ctx, pointer, 0x124u, {pointer});
-    const std::uint32_t built = call_set(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    (void)call_set(rt, ctx, 0x08A56018u, {built, name, 0u, p, q});
-    put(rt, frame.at(0u), built);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08A5BAB8u, {third, frame.at(0u)});
-    (void)call_set(rt, ctx, 0x08A57B54u, {result, first, third, 0u});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {third});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {first});
-    ctx.gpr[2] = result;
-}
-
 // func_08B568DC(matrix = a0): the graphics library's flag word D_08D6CE6C gets bit 2 and the tail jump func_08B56858(0x08D6D0E0, matrix) follows (v1 = 0x08D6CE00, v0 = the new flags).
 void func_08B568DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t flags = word(rt, kGuFlags) | 2u;
@@ -581,7 +548,6 @@ HOT104(0x08BF3EA4u, func_08BF3EA4, Word);
 HOT104(0x08B1A3F4u, func_08B1A3F4, Word);
 HOT104(0x08B1A644u, func_08B1A644, Word);
 // HOT104(0x08AC800Cu, func_08AC800C, Word);  // HOT104: compared 0: all 5 cases not comparable (kernel isolation, LwMutex contention in the pool lock)
-HOT104(0x08A52AB8u, func_08A52AB8, Word);
 HOT104(0x08B568DCu, func_08B568DC, Word);
 HOT104(0x08B564A8u, func_08B564A8, Word);
 HOT104(0x08AFFCF4u, func_08AFFCF4, Word);

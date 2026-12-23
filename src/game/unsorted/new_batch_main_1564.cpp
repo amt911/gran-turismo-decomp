@@ -81,18 +81,6 @@ void func_08ADDABC(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B1A890 (a0 ignored by both callees): 0x08B1A844() until it answers non-zero, 0x08B2E064() after each zero;
 // the packet stub 0x08C7A9E8 inside it receives the static object 0x08D689D0 that 0x08B1A844 leaves in a0.
 
-// 0x08A5BB2C (a0 = destination, a1 = source holder): when they differ, 0x08A5BAD8(a0, *a1); v0 = a0.
-void func_08A5BB2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        if (ctx.gpr[4] != ctx.gpr[5]) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[4], word(rt, ctx.gpr[5])});
-    }
-    ctx.gpr[2] = self;
-}
-
 // 0x08AB4B48 (a0, a1): when they differ, 0x08A781D4(a0, a1); v0 = a0.
 
 // 0x08ADDAE8 (a0 = tagged record): v0 = 0x08ADB314(a0)'s word +0xC with bit 31 cleared, -1 when the tag does not match.
@@ -355,7 +343,6 @@ void func_08ADFDE0(Runtime &rt, AllegrexContext &ctx) {
 NEW1564(0x0890B454u, func_0890B454, Word);
 NEW1564(0x089C7274u, func_089C7274, Word);
 NEW1564(0x08ADDABCu, func_08ADDABC, Word);
-NEW1564(0x08A5BB2Cu, func_08A5BB2C, Word);
 NEW1564(0x08ADDAE8u, func_08ADDAE8, Word);
 NEW1564(0x08B339FCu, func_08B339FC, Word);
 NEW1564(0x08AE1CBCu, func_08AE1CBC, Word);

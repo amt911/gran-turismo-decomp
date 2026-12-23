@@ -258,30 +258,6 @@ void func_089C0EA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // releases the value at the cell through 0x08B60804 and 0x08B8542C (unless it is the static 0x08D74FD0), calls 0x089C5680
 // on a0 + 0x22C and 0x08A5BAD8 / 0x08A5B9EC on the a0 + 0x264 region, and finishes with 0x08B3457C on the sub-object.
 void func_089C1440(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x24u), G[31]); put(rt, frame.at(0x1Cu), G[19]); G[20] = G[4] + 0x2B0u; G[18] = G[4]; G[4] = G[20]; G[17] = frame.at(8u); G[16] = G[6]; call_here(rt, ctx, 0x08B344E0u); G[5] = G[16]; G[4] = G[17]; G[6] = frame.at(1u); call_here(rt, ctx, 0x08B85EB8u); G[5] = G[17]; G[4] = G[18] + 0x230u; call_here(rt, ctx, 0x08B855E0u); G[3] = word(rt, frame.at(8u)); G[2] = 0x08D74FD0u; G[16] = G[3] - 0xCu; G[19] = frame.at(4u); G[4] = G[3] - 4u; G[5] = 0xFFFFFFFFu; G[17] = G[18] + 0x264u; if (G[16] != G[2]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[19]; G[5] = G[18] + 0x22Cu; call_here(rt, ctx, 0x089C5680u); G[4] = G[17]; if (G[17] != G[19]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[19]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[20]; call_here(rt, ctx, 0x08B3457Cu); G[20] = word(rt, frame.at(0x20u)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0x1Cu)); } }
-// 0x089CC4C0 (a0 = the object; v0 = the last call's): stores the vtable 0x08CCF240 at +0 and releases the counted strings at +0x14, +0x10
-// and +0x0C (unless the header at data - 0xC is the empty 0x08D74FD0 its count at data - 4 drops with 0x08B60804 and, at zero or below,
-// 0x08B8542C frees it, with sp + 2 / +1 / +0); then 0x08A5BB5C(object) runs.
-void func_089CC4C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
-    ctx.gpr[18] = 0x08D74FD0u;
-    ctx.gpr[17] = self;
-    put(rt, self, 0x08CCF240u);
-    const auto drop_string = [&](u32 address, u32 pad) {
-        const u32 data = word(rt, address);
-        const u32 header = data - 0xCu;
-        ctx.gpr[16] = header;
-        if (header == 0x08D74FD0u) return;
-        const u32 count = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, pad});
-    };
-    drop_string(self + 0x14u, frame.at(0x2u));
-    drop_string(self + 0x10u, frame.at(0x1u));
-    drop_string(self + 0xCu, frame.at(0u));
-    call_set(rt, ctx, 0x08A5BB5Cu, {self});
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -301,4 +277,3 @@ HOT221(0x08975A54u, func_08975A54, Word);
 HOT221(0x08975978u, func_08975978, Word);
 // HOT221(0x089C0EA8u, func_089C0EA8, Word);  // no comparable synthetic case yet
 // HOT221(0x089C1440u, func_089C1440, Word);  // no comparable synthetic case yet
-HOT221(0x089CC4C0u, func_089CC4C0, Word);

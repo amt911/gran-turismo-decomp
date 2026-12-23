@@ -184,24 +184,6 @@ void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3457Cu, {self + 0x2B0u});
 }
 
-void func_08A39B70(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    call_set(rt, ctx, 0x08A39AF0u, {frame.at(0u), ctx.gpr[5]});  // a1 = the caller's own second argument
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAD480u});
-    const u32 member = object + 0x124u;
-    ctx.gpr[17] = member;
-    ctx.gpr[16] = object + 0x14u;
-    call_set(rt, ctx, 0x08B344E0u, {member});
-    put(rt, object + 0x20u, 0u);
-    put(rt, object + 0x18u, 0u);
-    put(rt, object + 0x1Cu, 0u);
-    ctx.gpr[4] = member;
-    call_set(rt, ctx, 0x08B3457Cu, {member});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- 0x08A5A28C and 0x08AAC738: stores a virtual's byte answer at the entry a property bag holds -------------------------------
 
 // --- 0x08AAD510: tears down 26 sub-objects of a block at +0x68 ----------------------------------------------------------------
@@ -277,23 +259,6 @@ void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08A4D508: creates the object kept at 0x08CF68E8 once, then finishes on it with a name -----------------------------------
 
 // --- 0x08A60E5C: resets a list head at +0x18 and links it to itself -----------------------------------------------------------
-void func_08A60E5C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = self + 0x18u;
-    call_set(rt, ctx, 0x08A77FF8u, {self});
-    const u32 slot = self + 0x14u;
-    ctx.gpr[16] = slot;
-    call_set(rt, ctx, 0x08A61BC0u, {frame.at(0u), 0x08CF6ED8u});
-    if (slot != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call_set(rt, ctx, 0x08C1F510u, {self + 0x18u});
-    put(rt, self + 0x18u, self + 0x18u);
-    put(rt, self + 0x1Cu, self + 0x18u);
-}
-
 // --- 0x08A6576C: builds an entry with a type byte of 0xB and two member blocks, the second one as a tail call --------------------
 
 // --- a family of wrappers around the property bag -----------------------------------------------------------------------------
@@ -337,8 +302,6 @@ NEW15(0x08B32460u, func_08B32460, Word);
 NEW15(0x08BC1240u, func_08BC1240, Word);
 NEW15(0x08879FC8u, func_08879FC8, Word);
 NEW15(0x089BF71Cu, func_089BF71C, Word);
-NEW15(0x08A39B70u, func_08A39B70, Word);
 NEW15(0x08AC77B0u, func_08AC77B0, Word);
 NEW15(0x08B40080u, func_08B40080, Word);
-NEW15(0x08A60E5Cu, func_08A60E5C, Word);
 NEW15(0x08ABAB9Cu, func_08ABAB9C, Word);

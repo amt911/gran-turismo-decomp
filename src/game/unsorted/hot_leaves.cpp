@@ -31199,24 +31199,6 @@ void func_08A640EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = handed;
 }
 
-// func_08A56018(this, data, size, name, allocate): constructor of a buffer — base func_08A5B828, vtable
-// 0x08CD2100, +0xC data, +0x10 size, +0x14 name; without data it allocates size cleared bytes (allocate(16,
-// size) or func_08B35840), and a missing name then becomes 0x08B35254.
-void func_08A56018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t data = ctx.gpr[5], size = ctx.gpr[6], name = ctx.gpr[7], allocate = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_guest(rt, ctx, 0x08A5B828u, {self, data, size, name, allocate});
-    rt.memory().store32(self, 0x08CD2100u);
-    rt.memory().store32(self + 20u, name);
-    rt.memory().store32(self + 12u, data);
-    rt.memory().store32(self + 16u, size);
-    if (data != 0u || size == 0u) return;
-    rt.memory().store32(self + 12u, call_guest(rt, ctx, allocate != 0u ? allocate : 0x08B35840u, {16u, size}));
-    (void)call_guest(rt, ctx, 0x08B36018u, {word(rt, self + 12u), 0u, size});
-    if (word(rt, self + 20u) == 0u) rt.memory().store32(self + 20u, 0x08B35254u);
-}
-
 // func_08A35AA4(holder *out, a, n, holder): the target func_08A354EC gives; with n > 0 its float +0x24 takes
 // the held object's (virtual +0x54), else out = func_08A87EEC of it.
 void func_08A35AA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -32103,7 +32085,6 @@ GT_DECOMP(0x08AC0090u, gt::game::func_08AC0090, gt::ReturnKind::Void);
 GT_DECOMP(0x08A96194u, gt::game::func_08A96194, gt::ReturnKind::Word);
 GT_DECOMP(0x08A850C8u, gt::game::func_08A850C8, gt::ReturnKind::Void);
 GT_DECOMP(0x08A640ECu, gt::game::func_08A640EC, gt::ReturnKind::Word);
-GT_DECOMP(0x08A56018u, gt::game::func_08A56018, gt::ReturnKind::Void);
 GT_DECOMP(0x08A35AA4u, gt::game::func_08A35AA4, gt::ReturnKind::Void);
 GT_DECOMP(0x089EE874u, gt::game::func_089EE874, gt::ReturnKind::Void);
 GT_DECOMP(0x08A32824u, gt::game::func_08A32824, gt::ReturnKind::Void);

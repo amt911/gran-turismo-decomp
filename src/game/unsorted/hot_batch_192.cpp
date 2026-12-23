@@ -414,58 +414,6 @@ void func_08ACD8B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     if (again) tail_call(ctx, 0x08B28C74u, {object + 0x54u});
 }
-// Calls 0x08C1B954(a1 + 0x2C, a2); then 0x08A40C24(a0, v0 + 0x14) when v0 != a1 + 0x30, else 0x08A40C14(a0, 0x08CF6ED8). v0 = a0.
-void func_08A40FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[17] = owner;
-        ctx.gpr[16] = list + 0x30u;
-        ctx.gpr[4] = list + 0x2Cu;
-        ctx.gpr[5] = value;
-        call_here(rt, ctx, 0x08C1B954u);
-        const u32 end = ctx.gpr[2];
-        ctx.gpr[5] = end + 0x14u;
-        ctx.gpr[4] = owner;
-        if (ctx.gpr[16] != end) {
-            call_here(rt, ctx, 0x08A40C24u);
-        } else {
-            ctx.gpr[5] = 0x08CF6ED8u;
-            ctx.gpr[4] = owner;
-            call_here(rt, ctx, 0x08A40C14u);
-        }
-        ctx.gpr[2] = owner;
-    }
-}
-// Calls 0x08C1BB98(a1 + 0x14, a2); then 0x08A40C44(a0, v0 + 0x14) when v0 != a1 + 0x18, else 0x08A40C34(a0, 0x08CF6ED8). v0 = a0.
-void func_08A4101C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[17] = owner;
-        ctx.gpr[16] = list + 0x18u;
-        ctx.gpr[4] = list + 0x14u;
-        ctx.gpr[5] = value;
-        call_here(rt, ctx, 0x08C1BB98u);
-        const u32 end = ctx.gpr[2];
-        ctx.gpr[5] = end + 0x14u;
-        ctx.gpr[4] = owner;
-        if (ctx.gpr[16] != end) {
-            call_here(rt, ctx, 0x08A40C44u);
-        } else {
-            ctx.gpr[5] = 0x08CF6ED8u;
-            ctx.gpr[4] = owner;
-            call_here(rt, ctx, 0x08A40C34u);
-        }
-        ctx.gpr[2] = owner;
-    }
-}
 void func_089BF490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     locked_query(rt, ctx, 0x64u);
@@ -788,32 +736,6 @@ void func_08A39BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B344E0u, {lock});
     const u32 result = call_set(rt, ctx, 0x08C1B56Cu, {self + 0x14u, argument1, argument2});
     call_set(rt, ctx, 0x08B3457Cu, {lock});
-    ctx.gpr[2] = result;
-}
-// 0x08A501E4 (a1 = a count, a2 and a3 = the arguments, t0 = a factor, t1 = out): *t1 is set to 0x80460007 and v0 = 0; with a
-// non-zero count, sp holds (a2, a3 * t0) for 0x08B0C650, *t1 is cleared and v0 is 0x08B0C650's answer divided (unsigned) by a3 —
-// the quotient, with lo 0xFFFFFFFF and hi the dividend when a3 is zero.
-void func_08A501E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[5], second = ctx.gpr[6], third = ctx.gpr[7];
-    const u32 factor = ctx.gpr[8], out = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    put(rt, out, 0x80460007u);
-    u32 result = 0u;
-    if (count != 0u) {
-        put(rt, frame.at(0u), second);
-        put(rt, frame.at(4u), third * factor);
-        const u32 value = call_set(rt, ctx, 0x08B0C650u, {count, frame.at(0u)});
-        if (third == 0u) {
-            ctx.lo = 0xFFFFFFFFu;
-            ctx.hi = value;
-        } else {
-            ctx.lo = value / third;
-            ctx.hi = value % third;
-        }
-        put(rt, out, 0u);
-        result = ctx.lo;
-    }
     ctx.gpr[2] = result;
 }
 // 0x08A9C70C (a0 = the object, a1 = a key): under the object's lock at +0x4C, 0x08C2FA50 looks the key up in the container at
@@ -1170,8 +1092,6 @@ HOT192(0x08B6543Cu, func_08B6543C, Word);
 HOT192(0x08B654BCu, func_08B654BC, Word);
 HOT192(0x08ACD4F0u, func_08ACD4F0, Word);
 HOT192(0x08ACD8B4u, func_08ACD8B4, Word);
-HOT192(0x08A40FB0u, func_08A40FB0, Word);
-HOT192(0x08A4101Cu, func_08A4101C, Word);
 HOT192(0x089BF490u, func_089BF490, Word);
 HOT192(0x089BF4FCu, func_089BF4FC, Word);
 // HOT192(0x0885BDA8u, func_0885BDA8, Word);  // no comparable synthetic case yet
@@ -1197,7 +1117,6 @@ HOT192(0x08A0B114u, func_08A0B114, Word);
 HOT192(0x08A17698u, func_08A17698, Word);
 HOT192(0x08A2DED0u, func_08A2DED0, Word);
 HOT192(0x08A39BE0u, func_08A39BE0, Word);
-HOT192(0x08A501E4u, func_08A501E4, Word);
 // HOT192(0x08A9C70Cu, func_08A9C70C, Word);  // no comparable synthetic case yet
 HOT192(0x08AA1C8Cu, func_08AA1C8C, Word);
 // HOT192(0x08AA5E24u, func_08AA5E24, Word);  // no comparable synthetic case yet

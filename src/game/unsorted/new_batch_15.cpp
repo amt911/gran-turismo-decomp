@@ -351,23 +351,6 @@ void func_08C70078(Runtime &rt, AllegrexContext &ctx) {
 
 // --- 0x08A2B5DC: drains a subsystem into a temporary and clears the flag byte the accessor reports ------------------------------
 // --- 0x08A4D508: creates the object kept at 0x08CF68E8 once, then finishes on it with a name -----------------------------------
-void func_08A4D508(Runtime &rt, AllegrexContext &ctx) {
-    u32 object;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        const u32 existing = word(rt, 0x08CF68E8u);
-        ctx.gpr[2] = existing;
-        if (existing != 0u) return;
-        object = call_set(rt, ctx, 0x08B62344u, {0xA8u});
-        ctx.gpr[16] = object;
-        call_set(rt, ctx, 0x08A4D420u, {object});
-        put(rt, 0x08CF68E8u, object);
-        call_set(rt, ctx, 0x08A4CD1Cu, {object});
-    }
-    tail_call(ctx, 0x08A4DDB8u, {object, 0x08CAF14Cu});
-}
-
 // --- 0x08A60E5C: resets a list head at +0x18 and links it to itself -----------------------------------------------------------
 
 // --- 0x08A6576C: builds an entry with a type byte of 0xB and two member blocks, the second one as a tail call --------------------
@@ -484,7 +467,6 @@ NEW15(0x08AC38ACu, func_08AC38AC, Word);
 NEW15(0x08B33688u, func_08B33688, Word);
 NEW15(0x08B34060u, func_08B34060, Word);
 NEW15(0x08C70078u, func_08C70078, Word);
-NEW15(0x08A4D508u, func_08A4D508, Word);
 NEW15(0x08A6576Cu, func_08A6576C, Word);
 NEW15(0x08A656F8u, func_08A656F8, Word);
 NEW15(0x08A78FCCu, func_08A78FCC, Word);

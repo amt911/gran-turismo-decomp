@@ -892,48 +892,12 @@ void func_08A3AAB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08A76AA0u);
 }
-void func_08A3D720(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    G[16] = object;
-    const u32 found = call_set(rt, ctx, 0x08B0B36Cu, {G[5], G[6], frame.at(0u), frame.at(4u)});
-    if (found != 0u) {
-        call_set(rt, ctx, 0x08A44D9Cu, {object, found, word(rt, frame.at(4u)), load8(frame.at(0u))});
-    } else {
-        call_set(rt, ctx, 0x08A44960u, {object, 0x08CF6ED8u});
-    }
-    G[2] = object;
-}
 // 0x08A3D720 (a0 = the object, a1 and a2 = two arguments): calls 0x08B0B36C(a1, a2, sp, sp+4). A nonzero result goes to
 // 0x08A44D9C(object, result, the word at sp+4, the byte at sp); zero goes to 0x08A44960(object, 0x08CF6ED8). Returns the object.
 // 0x08A3DB74 (a0 = the object): sets its first word to 0x08CD13B0 and calls 0x08A3D718 with its +0x14 word. When the link at
 // +0x14 +4 is set, its vtable's first method is called with (link, the +0x14 word); the link and the +0x14 word are then cleared.
 // Tail-calls 0x08A780B0(object).
 void func_08A3DB74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CD13B0u; G[16] = G[4]; G[17] = G[4] + 0x14u; G[4] = word(rt, G[4] + 0x14u); put(rt, G[16], G[2]); call_here(rt, ctx, 0x08A3D718u); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x14u); call_here(rt, ctx, G[2]); put(rt, G[17] + 4u, 0u); put(rt, G[16] + 0x14u, 0u); } G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08A780B0u); }
-// 0x08A41348 (a0 = the object, a1 = a pointer-sized argument): calls 0x08A4101C(sp), which fills the word at sp. A zero result calls
-// 0x08A40C14(object, 0x08CF6ED8, 0); otherwise 0x08A41258(object, result, 0). Then 0x08A5B9EC(sp). Returns the object.
-void func_08A41348(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    G[16] = object;
-    G[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08A4101Cu);
-    const u32 result = word(rt, frame.at(0u));
-    G[5] = 0x08CF6ED8u;
-    G[4] = object;
-    G[6] = 0u;
-    if (result == 0u) {
-        call_here(rt, ctx, 0x08A40C14u);
-    } else {
-        G[5] = result;
-        call_here(rt, ctx, 0x08A41258u);
-    }
-    G[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08A5B9ECu);
-    G[2] = object;
-}
 // 0x08A4DFB4 (a1 = a pointer to a string pointer): reads up to eight hex digits from the string, advancing the pointer stored
 // at *a1 after each byte, and returns their value (a non-hex byte contributes 0xF). Leaf; no frame.
 void func_08A4DFB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1634,9 +1598,7 @@ HOT191(0x08A1C11Cu, func_08A1C11C, Word);
 // HOT191(0x08A2703Cu, func_08A2703C, Word);  // no comparable synthetic case yet
 HOT191(0x08A341A4u, func_08A341A4, Word);
 HOT191(0x08A3AAB8u, func_08A3AAB8, Word);
-HOT191(0x08A3D720u, func_08A3D720, Word);
 // HOT191(0x08A3DB74u, func_08A3DB74, Word);  // no comparable synthetic case yet
-HOT191(0x08A41348u, func_08A41348, Word);
 HOT191(0x08A4DFB4u, func_08A4DFB4, Word);
 HOT191(0x08A4E01Cu, func_08A4E01C, DoubleWord);
 HOT191(0x08A50634u, func_08A50634, Word);

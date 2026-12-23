@@ -57,41 +57,6 @@ void func_08A3E4F8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A3D710u, {member, arg});
 }
 
-// 0x08A560DC (a0 = this, a1, a2, a3, t0): base 0x08A5B828, vtable 0x08CD2100, this+0xC/0x10/0x14 filled from a1/a2/a3;
-// when a1 is null and a2 is not, the 0x10-byte block comes from t0(a1 = a2) or 0x08B35840, then 0x08B36018 fills it and
-// a still-null this+0x14 becomes 0x08B35254. v0 = 0x08CD2100 on the skipped paths, else the last call's result (0x08B35254
-// when this+0x14 was null).
-void func_08A560DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08A5B828u, {self, a1, a2, a3, t0});
-    put(rt, self, 0x08CD2100u);
-    put(rt, self + 0x14u, a3);
-    put(rt, self + 0xCu, a1);
-    put(rt, self + 0x10u, a2);
-    u32 result = 0x08CD2100u;
-    ctx.gpr[2] = result;
-    if (a1 == 0u && a2 != 0u) {
-        u32 allocated;
-        if (t0 != 0u) {
-            allocated = call(rt, ctx, t0, {0x10u, a2});
-        } else {
-            allocated = call(rt, ctx, 0x08B35840u, {0x10u, a2});
-        }
-        put(rt, self + 0xCu, allocated);
-        result = call(rt, ctx, 0x08B36018u, {allocated, 0u, a2});
-        if (word(rt, self + 0x14u) == 0u) {
-            put(rt, self + 0x14u, 0x08B35254u);
-            result = 0x08B35254u;
-        }
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08AC1FE0 (a0 = this): vtable 0x08CD6530 first (it sits in the beqz delay slot); when this+0x38 holds a vector, the
 // element count is at head-4 and the elements are 0x2C apart, each destroyed through vtable slot 0 from the end, the loop
 // continuing while word(this+0x38) differs from the element just destroyed; then 0x08B61FC0(head-4). Bit 0 of the half at
@@ -660,7 +625,6 @@ void func_08AF9CB0(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW1589(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1589::name, gt::ReturnKind::kind)
 NEW1589(0x08A3E4F8u, func_08A3E4F8, Word);
-NEW1589(0x08A560DCu, func_08A560DC, Word);
 NEW1589(0x08AC1FE0u, func_08AC1FE0, Word);
 NEW1589(0x088A7A74u, func_088A7A74, Word);
 NEW1589(0x08910DF4u, func_08910DF4, Word);

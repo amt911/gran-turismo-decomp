@@ -428,46 +428,11 @@ void func_08A2AA84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-void func_08A34B50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = self;
-    ctx.gpr[2] = 0x08CD1B20u;
-    const u32 owner = word(rt, self + 0x14u);
-    ctx.gpr[3] = owner;
-    put(rt, self, 0x08CD1B20u);
-    if (owner != 0u) call_set(rt, ctx, 0x08B2E28Cu, {owner});
-    call_set(rt, ctx, 0x08A5B9ECu, {self + 0x18u});
-    call_set(rt, ctx, 0x08A780B0u, {self});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0x24u;
-    ctx.gpr[6] = 4u;
-    ctx.pc = 0x08A5BC54u;
-}
 // 0x08A34B50: installs the vtable 0x08CD1B20, releases the pointer at +0x14 when set, clears the queue at +0x18
 // and the owner, then tail-calls 0x08A5BC54(self, 0x24, 4).
 // 0x08A35894: installs the vtable 0x08CCE588, runs 0x08A35114(self), clears the queues at +0x1C, +0x18 and +0x14
 // and the owner, then tail-calls 0x08A5BC54(self, 0x28, 4).
 void func_08A35894(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CCE588u; G[16] = G[4]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x08A35114u); G[4] = G[16] + 0x1Cu; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x18u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16] + 0x14u; call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[16]; call_here(rt, ctx, 0x08A780B0u); G[4] = G[16]; G[5] = 0x28u; G[6] = 4u; } G[16] = s0; jump(ctx, 0x08A5BC54u); }
-// 0x08A3F258: when a1 is positive, takes the pointer at a2's first word (0x08CADA48 is the assert file when it is
-// null) and tail-calls 0x08B21404 with the result of its virtual at +0x3C. Otherwise it returns the caller's v0.
-void func_08A3F258(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    if (static_cast<s32>(ctx.gpr[5]) > 0) {
-        const u32 object = word(rt, ctx.gpr[6]);
-        ctx.gpr[16] = object;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADA48u});
-        const u32 entry = word(rt, object);
-        const u32 target = word(rt, entry + 0x3Cu);
-        ctx.gpr[3] = entry;
-        ctx.gpr[2] = target;
-        call_set(rt, ctx, target, {object});
-        ctx.gpr[4] = ctx.gpr[2];
-        ctx.pc = 0x08B21404u;
-    }
-}
 // 0x08A4CD7C: parses the run of ASCII digits at a0 into a1, returning the first non-digit; a1 is only cleared and
 // the run read when a0 starts with a digit.
 void func_08A4CD7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -486,69 +451,6 @@ void func_08A4CD7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[4] = address;
     ctx.gpr[2] = address;
-}
-// 0x08A4FC60: runs 0x08A4F6EC(self), then on the object at self's first word minus its 0x0C header drops the
-// reference count (0x08B60804) and frees the object (0x08B93554) when the count does not stay positive.
-void func_08A4FC60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x08A4F6ECu, {self});
-    const u32 base = word(rt, self);
-    const u32 object = base - 0xCu;
-    ctx.gpr[16] = object;
-    ctx.gpr[3] = base;
-    ctx.gpr[2] = 0x08D75298u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[4] = base - 0x4u;
-    if (object != 0x08D75298u) {
-        const s32 count = static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {base - 0x4u}));
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = frame.at(0u);
-        if (count <= 0) call_set(rt, ctx, 0x08B93554u, {object, frame.at(0u)});
-    }
-}
-// 0x08A57F78: installs the vtable 0x08CD2100, runs the release hook at +0x14 on the pointer at +0x0C when both
-// are set, clears the owner (0x08A5BB5C) and tail-calls 0x08A5BC54(self, 0x18, 4).
-void func_08A57F78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = self;
-    ctx.gpr[2] = 0x08CD2100u;
-    const u32 release = word(rt, self + 0x14u);
-    ctx.gpr[3] = release;
-    put(rt, self, 0x08CD2100u);
-    if (release != 0u) {
-        const u32 argument = word(rt, self + 0xCu);
-        ctx.gpr[2] = argument;
-        if (argument != 0u) call_set(rt, ctx, release, {argument});
-    }
-    call_set(rt, ctx, 0x08A5BB5Cu, {self});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0x18u;
-    ctx.gpr[6] = 4u;
-    ctx.pc = 0x08A5BC54u;
-}
-// 0x08A5D544: installs the vtable 0x08CD2578, releases the pointer at +0x10 when set, clears the queue at +0x0C
-// and the owner, then tail-calls 0x08A5BC54(self, 0x14, 4).
-void func_08A5D544(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[16] = self;
-    ctx.gpr[2] = 0x08CD2578u;
-    const u32 object = word(rt, self + 0x10u);
-    ctx.gpr[3] = object;
-    put(rt, self, 0x08CD2578u);
-    if (object != 0u) call_set(rt, ctx, 0x08A5B930u, {object});
-    call_set(rt, ctx, 0x08A69D68u, {self + 0xCu});
-    call_set(rt, ctx, 0x08A5BB5Cu, {self});
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 0x14u;
-    ctx.gpr[6] = 4u;
-    ctx.pc = 0x08A5BC54u;
 }
 // 0x08A64198: fills the local at sp with 0x08A61C18(sp, a1), asserts the result non-null (0x08CB02D0), then runs
 // 0x08A640EC(object, a0) and clears the local (0x08A5B9EC).
@@ -1529,13 +1431,8 @@ HOT188(0x089CFCCCu, func_089CFCCC, Word);
 // HOT188(0x08A13AD8u, func_08A13AD8, Word);  // no comparable synthetic case yet
 HOT188(0x08A18EB8u, func_08A18EB8, Word);
 HOT188(0x08A2AA84u, func_08A2AA84, Word);
-HOT188(0x08A34B50u, func_08A34B50, Word);
 // HOT188(0x08A35894u, func_08A35894, Word);  // no comparable synthetic case yet
-HOT188(0x08A3F258u, func_08A3F258, Word);
 HOT188(0x08A4CD7Cu, func_08A4CD7C, Word);
-HOT188(0x08A4FC60u, func_08A4FC60, Word);
-HOT188(0x08A57F78u, func_08A57F78, Word);
-HOT188(0x08A5D544u, func_08A5D544, Word);
 // HOT188(0x08A64198u, func_08A64198, Word);  // no comparable synthetic case yet
 HOT188(0x08A70D40u, func_08A70D40, Word);
 HOT188(0x08A7810Cu, func_08A7810C, Word);

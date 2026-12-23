@@ -155,86 +155,6 @@ void counted_assign(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 incoming) {
 // 0x088DF13C and reports through 0x088BF978(6 or 7, 0, object); 4 ends at once; otherwise the owner's byte +3 / +0xE / +0x69E and the
 // flags decide between nothing and 0x088BF94C(member virtual +0x24(3), object).
 
-// 0x08A31244 (a0 = out, a1 = flag, a2 = holder): with flag > 0 the object at word(a2) answers its virtual +0x30 (s0, else 0).
-// 0x08B31C14(0x08D69170, sp+0x2C, 6) over six zeroed bytes: when it answers, a non-zero s0 turns the six bytes into a 48-bit value
-// (shifted left by 8) and 0x08A5DEE8 builds a string that is assigned to out (0x08A5BAD8) and released (0x08A5B9EC); a zero s0 formats
-// the bytes with 0x08B3767C(.., 0x12, 0x08CAC968, six byte arguments) after a 0x08B36018 clear, makes a string (0x08B85EB8, 0x08A6D2D4)
-// and assigns / releases it. When it does not answer: with s0 a 0x08A5DEE8(.., a1, 0, 0) string, else the text 0x08C8E67C. All
-// the strings are released at the end (v0 = the last call, or 0x08D74FD0).
-void func_08A31244(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];  // s2
-    const s32 flag = static_cast<s32>(ctx.gpr[5]);
-    const u32 holder_slot = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x60u);
-    u32 object = 0u;  // s0
-    if (flag > 0) {
-        object = word(rt, holder_slot);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAC844u});
-        object = virtual_call(rt, ctx, object, 0x30u);
-    }
-    const u32 bytes = frame.at(0x2Cu);  // s1
-    for (u32 i = 0u; i < 6u; ++i) put8(rt, bytes + i, 0u);
-    const u32 found = call_set(rt, ctx, 0x08B31C14u, {0x08D69170u, bytes, 6u});
-    if (found != 0u) {
-        if (object != 0u) {
-            u32 cursor = bytes;  // t0
-            u32 low = 0u;        // a2
-            u32 high = 0u;       // a3
-            u32 merged = 0u;     // a0
-            do {
-                const u32 next = byte_at(rt, cursor);
-                high <<= 8;
-                ++cursor;
-                merged = low | next;
-                high = (merged >> 24) | high;
-                low = merged << 8;
-            } while (cursor != frame.at(0x32u));
-            ctx.gpr[4] = merged;
-            ctx.gpr[6] = low;
-            ctx.gpr[7] = high;
-            ctx.gpr[8] = cursor;
-            ctx.gpr[9] = frame.at(0x32u);
-            const u32 text = frame.at(0x28u);  // s0
-            call_set(rt, ctx, 0x08A5DEE8u, {text, ctx.gpr[5], low, high, cursor, frame.at(0x32u)});
-            if (out != text) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0x28u))});
-            call_set(rt, ctx, 0x08A5B9ECu, {text});
-            return;
-        }
-        const u32 tail = frame.at(0x32u);  // s1
-        call_set(rt, ctx, 0x08B36018u, {tail, 0u, 0x12u});
-        const u32 b0 = byte_at(rt, frame.at(0x2Cu));
-        const u32 b1 = byte_at(rt, frame.at(0x2Du));
-        const u32 b2 = byte_at(rt, frame.at(0x2Eu));
-        const u32 b3 = byte_at(rt, frame.at(0x2Fu));
-        const u32 b4 = byte_at(rt, frame.at(0x30u));
-        const u32 b5 = byte_at(rt, frame.at(0x31u));
-        put(rt, frame.at(0u), b5);  // the ninth argument, stored in the delay slot of the call
-        call_set(rt, ctx, 0x08B3767Cu, {tail, 0x12u, 0x08CAC968u, b0, b1, b2, b3, b4});
-        const u32 text = frame.at(0x20u);   // s0
-        call_set(rt, ctx, 0x08B85EB8u, {text, tail, frame.at(0x13u)});
-        const u32 assigned = frame.at(0x24u);  // s1
-        call_set(rt, ctx, 0x08A6D2D4u, {assigned, text});
-        if (out != assigned) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0x24u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {assigned});
-        release_string(rt, ctx, word(rt, frame.at(0x20u)), kEmptyString, frame.at(0x11u), 0x08B8542Cu, true);
-        return;
-    }
-    if (object != 0u) {
-        const u32 text = frame.at(0x1Cu);  // s0
-        call_set(rt, ctx, 0x08A5DEE8u, {text, ctx.gpr[5], 0u, 0u});
-        if (out != text) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0x1Cu))});
-        call_set(rt, ctx, 0x08A5B9ECu, {text});
-        return;
-    }
-    const u32 text = frame.at(0x14u);  // s0
-    const u32 assigned = frame.at(0x18u);  // s1
-    call_set(rt, ctx, 0x08B85EB8u, {text, 0x08C8E67Cu, frame.at(0x12u)});
-    call_set(rt, ctx, 0x08A6D2D4u, {assigned, text});
-    if (out != assigned) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0x18u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {assigned});
-    release_string(rt, ctx, word(rt, frame.at(0x14u)), kEmptyString, frame.at(0x10u), 0x08B8542Cu, true);
-}
-
 // 0x088D4988 (a0 = holder of the destination record, a1 = holder of the source record): copies the fields of the source record
 // (halfwords at +4 +6 +8 +0xA +0xC +0xE and four at +0x40, +0x66 and +0x7A; words at +0x10 +0x14; bytes at +0x24 +0x25 +0x48 +0x4A
 // +0x4B +0x4E +0x50 +0x55 +0x4D, four at +0x58 and +0x61, and +0x60 +0x6E +0x6F +0x70 +0x72 +0x73 +0x74 +0x71 +0x76 +0x77) to the
@@ -323,4 +243,3 @@ void func_08A31244(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW119(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_119_p13::name, gt::ReturnKind::kind)
-NEW119(0x08A31244u, func_08A31244, Word);

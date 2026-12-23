@@ -641,36 +641,6 @@ void func_08A3DBDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Build a handle: 0x08A40E90(sp + 4, a3) and 0x08A40CF8(sp, a1) produce it, 0x08A413B0(object at sp, sp + 4) uses it, and
 // both frame slots are released with 0x08A5B9EC.
 void func_08A41414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = frame.at(4u); G[4] = G[17]; G[16] = G[5]; G[5] = G[7]; call_here(rt, ctx, 0x08A40E90u); G[4] = frame.at(0u); G[5] = G[16]; call_here(rt, ctx, 0x08A40CF8u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CADBCCu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[5] = G[17]; G[4] = G[16]; call_here(rt, ctx, 0x08A413B0u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[4] = G[17]; call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; }
-// Constructor body: 0x08A76ACC(self), the vtable at self, two empty list headers at self + 0x14 and self + 0x2C (each
-// pointing at its own body, self + 0x18 and self + 0x30) and the shared sentinel at self + 0x44.
-void func_08A43180(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first_list = self + 0x14u;
-    const u32 first_body = self + 0x18u;
-    const u32 second_list = self + 0x2Cu;
-    const u32 second_body = self + 0x30u;
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {});
-    ctx.gpr[16] = self;
-    call_here(rt, ctx, 0x08A76ACCu);
-    put(rt, self, 0x08CB88A8u);
-    ctx.gpr[3] = first_list;
-    ctx.gpr[4] = second_list;
-    ctx.gpr[5] = first_body;
-    ctx.gpr[6] = second_body;
-    put(rt, first_list + 0x14u, 0u);
-    put(rt, first_list + 0x10u, first_body);
-    put(rt, first_list + 4u, 0u);
-    put(rt, first_list + 8u, 0u);
-    put(rt, first_list + 0xCu, first_body);
-    put(rt, second_list + 0x10u, second_body);
-    put(rt, second_list + 4u, 0u);
-    put(rt, second_list + 0x14u, 0u);
-    put(rt, second_list + 8u, 0u);
-    put(rt, second_list + 0xCu, second_body);
-    ctx.gpr[2] = 0x08D74FD0u + 0xCu;
-    put(rt, self + 0x44u, ctx.gpr[2]);
-}
 // Forward a0 to the virtual at vtable + 0x5C of the object at *a1 (asserted), with a frame slot as its output, then
 // 0x08A565C0(self, slot, a2) and the slot is released.
 void func_08A56F08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = G[6]; G[17] = G[4]; G[4] = 0x08CAF778u; G[16] = word(rt, G[5]); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[5] = G[16]; G[2] = word(rt, G[3] + 0x5Cu); G[4] = frame.at(0u); call_here(rt, ctx, G[2]); G[4] = G[17]; G[5] = frame.at(0u); G[6] = G[18]; call_here(rt, ctx, 0x08A565C0u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A69D68u); } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -1138,7 +1108,6 @@ HOT195(0x089C1E34u, func_089C1E34, Word);
 // HOT195(0x089DA4E0u, func_089DA4E0, Float);  // no comparable synthetic case yet
 // HOT195(0x08A3DBDCu, func_08A3DBDC, Word);  // no comparable synthetic case yet
 // HOT195(0x08A41414u, func_08A41414, Word);  // no comparable synthetic case yet
-HOT195(0x08A43180u, func_08A43180, Word);
 // HOT195(0x08A56F08u, func_08A56F08, Word);  // no comparable synthetic case yet
 HOT195(0x08A6B4A0u, func_08A6B4A0, Word);
 // HOT195(0x08A78F54u, func_08A78F54, Word);  // no comparable synthetic case yet

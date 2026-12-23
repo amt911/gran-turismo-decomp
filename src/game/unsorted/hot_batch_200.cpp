@@ -443,29 +443,6 @@ void func_088FAD1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // (self, arg, candidate); a nonzero answer ends the walk, else 0x08965CE0 gives the next candidate. v0 = the last answer (0 if none).
 void func_0898E268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x20u); G[18] = frame.at(4u); G[17] = G[4] + 0x12Cu; G[2] = word(rt, G[5]); G[4] = G[18]; if (G[2] == 0u) { G[5] = 0x08CF6ED8u; call_here(rt, ctx, 0x08A399C0u); G[4] = G[17]; if (G[17] != G[18]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[4] = frame.at(0u); call_here(rt, ctx, 0x08A39AF0u); G[4] = G[17]; if (G[17] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } } G[16] = s0; G[17] = s1; G[18] = s2; }
 
-// The word at self+0x120 picks which of a3 / t0 gets frame+0 (the other is 0); the object at self+0x188 is asserted (0x08CA6984)
-// and passed to 0x0896A35C. v0 = the call's answer, f0 = the float at frame+0.
-void func_089CD6AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 flag = word(rt, self + 0x120u);
-    const u32 object = word(rt, self + 0x188u);
-    ctx.gpr[4] = 0x08CA6984u;
-    if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0u;
-    if (flag == 0u) {
-        ctx.gpr[7] = 0u;
-        ctx.gpr[8] = frame.at(0u);
-    } else {
-        ctx.gpr[7] = frame.at(0u);
-        ctx.gpr[8] = 0u;
-    }
-    call_here(rt, ctx, 0x0896A35Cu);
-    ctx.fpr[0] = float_at(rt, frame.at(0u));
-}
-
 // 0x08A70424(a0, a1, a2) decides; when it answers non-zero the result is 0. Otherwise the object at a0+0x14 (asserted, 0x08CB08FC) is
 // tail-called through its virtual +0x10C with (object, a1, a2). A zero method does not jump.
 void func_08A7043C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1036,7 +1013,6 @@ HOT200(0x088B6A3Cu, func_088B6A3C, Word);
 HOT200(0x088E7FECu, func_088E7FEC, Word);
 // HOT200(0x088FAD1Cu, func_088FAD1C, Word);  // no comparable synthetic case yet
 // HOT200(0x0898E268u, func_0898E268, Word);  // no comparable synthetic case yet
-HOT200(0x089CD6ACu, func_089CD6AC, Float);
 // HOT200(0x089FA398u, func_089FA398, Word);  // no comparable synthetic case yet
 HOT200(0x08A7043Cu, func_08A7043C, Word);
 HOT200(0x08A7BD0Cu, func_08A7BD0C, Word);

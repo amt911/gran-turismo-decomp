@@ -1656,83 +1656,6 @@ void func_08A17104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A17014u, {self, obj}, {x, y, w, h});
 }
 
-// func_08A4D79C(self, text, a2, a3, a4): lays out a text block. s5 = self[0x3C] (restored at the end when a4 & 0xFF is 0), self[0x34] = self[0x38] = 0; with a4 & 0xFF == 0, func_08A4CF6C(self) and func_08A50AB8(self, self[0x3C]) run first. With bit 0x100 of the flags self[0x58]: lines = 1 + the '\n' count of text (a string; flags & 0x200 with a null text gives 0), f3 = (float)lines (1.0f without bit 0x200, 0.0f for a null text);
-// f12 = (self[0x68] + 14.0f (0x41600000)) * self[0x24], self[0x38] = f12 * f3, self[0x2C] = self[0x24] * 11.5f (0x41380000) moved by the alignment bits 2..3 of the byte self[0x58] (1: + (self[0x54] - self[0x4C] - self[0x38]) * 0.5f, 2: + (self[0x54] - self[0x4C] - self[0x38])); then, by the bits 0..1: none: self[0x28] = 0, func_08A4CFCC(self, text, a2, a3 & 0xFF, a4 & 0xFF) and self[0x34] = self[0x28]; else with bit 0x200 func_08A4D0E8(self, text, a2, lines, a3 & 0xFF, a4 & 0xFF; f12) and without it func_08A4CFEC(self, text, a2, a3 & 0xFF, a4 & 0xFF; f12).
-// Without bit 0x100: o = self[0x2C], func_08A4CFCC(...), func_08A4D764(self) when self[0x28] > 0.0f, self[0x34] = self[0x50] - self[0x48] and self[0x38] = self[0x2C] - o.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (text != 0u) {`; `if ((low & 0xCu) == 0u) {`; `} else if (mode == 2u) {`
-void func_08A4D79C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t self = ctx.gpr[4], text = ctx.gpr[5], a2 = ctx.gpr[6], s4 = ctx.gpr[7] & 0xFFu, s2 = ctx.gpr[8] & 0xFFu;
-    const std::uint32_t saved = word(rt, self + 0x3Cu);
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x38u, 0u);
-    if (s2 == 0u) {
-        (void)call_set(rt, ctx, 0x08A4CF6Cu, {self});
-        (void)call_set(rt, ctx, 0x08A50AB8u, {self, word(rt, self + 0x3Cu)});
-    }
-    const std::uint32_t flags = word(rt, self + 0x58u);
-    if ((flags & 0x100u) != 0u) {
-        float f3 = 1.0f;
-        std::uint32_t lines = 1u;
-        if ((flags & 0x200u) != 0u) {
-            lines = 0u;
-            f3 = 0.0f;
-            if (text != 0u) {
-                lines = 1u;
-                for (std::uint32_t p = text;;) {
-                    const std::uint32_t c = sext8(byte_u(rt, p));
-                    ++p;
-                    if (c == 0u) break;
-                    if (c == 10u) ++lines;
-                }
-                f3 = static_cast<float>(static_cast<std::int32_t>(lines));
-            }
-        }
-        const float f1 = float_at(rt, self + 0x68u) + std::bit_cast<float>(0x41600000u);
-        const float f2 = float_at(rt, self + 0x24u);
-        const std::uint32_t low = byte_u(rt, self + 0x58u);
-        const float f4 = psp_mul(f2, std::bit_cast<float>(0x41380000u));
-        const float f12 = psp_mul(f1, f2);
-        const float height = psp_mul(f12, f3);
-        put_float(rt, self + 0x38u, height);
-        if ((low & 0xCu) == 0u) {
-            put_float(rt, self + 0x2Cu, f4);
-        } else {
-            float f0 = float_at(rt, self + 0x54u) - float_at(rt, self + 0x4Cu);
-            const std::uint32_t mode = (low >> 2u) & 3u;
-            if (mode == 1u) {
-                f0 = f0 - height;
-                f0 = psp_mul(f0, std::bit_cast<float>(0x3F000000u));
-                put_float(rt, self + 0x2Cu, f4 + f0);
-            } else if (mode == 2u) {
-                f0 = f0 - height;
-                put_float(rt, self + 0x2Cu, f4 + f0);
-            }
-        }
-        if ((low & 3u) == 0u) {
-            put(rt, self + 0x28u, 0u);
-            (void)call_set(rt, ctx, 0x08A4CFCCu, {self, text, a2, s4, s2});
-            put(rt, self + 0x34u, word(rt, self + 0x28u));
-        } else if ((flags & 0x200u) != 0u) {
-            (void)call_setf(rt, ctx, 0x08A4D0E8u, {self, text, a2, lines, s4, s2}, {f12});
-        } else {
-            (void)call_setf(rt, ctx, 0x08A4CFECu, {self, text, a2, s4, s2}, {f12});
-        }
-    } else {
-        const float old = float_at(rt, self + 0x2Cu);  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08A4CFCCu, {self, text, a2, s4, s2});
-        if (0.0f < float_at(rt, self + 0x28u)) (void)call_set(rt, ctx, 0x08A4D764u, {self});
-        const float top = float_at(rt, self + 0x50u) - float_at(rt, self + 0x48u);
-        const float span = float_at(rt, self + 0x2Cu) - old;
-        put_float(rt, self + 0x34u, top);
-        put_float(rt, self + 0x38u, span);
-    }
-    if (s2 == 0u) {
-        (void)call_set(rt, ctx, 0x08A4CF7Cu, {self});
-        put(rt, self + 0x3Cu, saved);
-    }
-}
-
 // func_08AD2B50(self, f12 = dt): under the lock self + 0x40B0 (func_08B344E0, released by the tail call func_08B3457C). With the byte self[0x279] set it is cleared and the chain of 124-byte records starting at index (signed halfword) self[0x2A4 + 6] (record k at self + 0x2A4 + 0xC + 124 * k, the next index is the signed halfword at +0xE, the chain ends at a negative one) runs the virtual slot 0x58 of every record.
 // Then p = self + 0x1D0: func_08AD1040(p), s5 = the byte p[0x79] (cleared before func_08AD2204(self)), func_08AD2438(self, 0; f12 = dt, f13 = (self[0x278] ? 1.0f : 0.0f) * p[0x70]); the bit set s4 = func_08AD6EBC(self[0x29C]) and func_08AD5EC8(self[0x29C]); for every index s1 >= 0 of s4 (func_08B2A868(s4, 0), then (s4, s1 + 1)): q = func_08C3DCC4(self[0x29C] + 8, s1), func_08AD28A8(self, q) and, when the byte q[0x21] is zero, the virtual slot 0x10 of q answers a float (f0) added squared to f20.
 // self[0x26C] = sqrt(f20); with s5 non-zero func_08AD11C4(self + 0x27C); self[0x27C] = self[0x26C]; func_08AD1374(self + 0x27C; f12 = dt); func_08AD665C(self[0x29C]; f12 = self[0x280] * self[0x264]), func_08AD5ED0(self[0x29C]), func_08AD2108(self) and the unlock.
@@ -2028,7 +1951,6 @@ HOT96(0x089AAD34u, func_089AAD34, Void);
 HOT96(0x089F6748u, func_089F6748, Word);
 HOT96(0x08A07E28u, func_08A07E28, Word);
 HOT96(0x08A17104u, func_08A17104, Word);
-HOT96(0x08A4D79Cu, func_08A4D79C, Void);
 HOT96(0x08AD2B50u, func_08AD2B50, Void);
 HOT96(0x08AD6EBCu, func_08AD6EBC, Word);
 HOT96(0x08B49F68u, func_08B49F68, Float);

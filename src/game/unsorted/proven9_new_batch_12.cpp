@@ -344,20 +344,6 @@ void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 
 // 0x089BF170 (a0 = this): 0x08B344E0(this + 0x2B0), 0x08B3457C(this + 0x2B0). v0 = this + 0x264.
 
-// 0x08A61280 (a0 = this): stores the vtable word 0x08CD2468, 0x08C1F510(this + 0x18), releases the holder at this + 0x14 and
-// 0x08A780B0(this) finishes.
-void func_08A61280(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD2468u);
-        call_set(rt, ctx, 0x08C1F510u, {self + 0x18u});
-        call_set(rt, ctx, 0x08A5B9ECu, {self + 0x14u});
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // 0x08A8A690 (a0 = this): stores the vtable word 0x08CD3438, releases the holders at this + 0x1C and + 0x18 and
 // 0x08A5D354(this) finishes.
 
@@ -377,4 +363,3 @@ NEW12(0x08AC0124u, func_08AC0124, Word);
 NEW12(0x08AEEEB8u, func_08AEEEB8, Word);
 NEW12(0x08B0E31Cu, func_08B0E31C, Word);
 NEW12(0x08B19FB0u, func_08B19FB0, Word);
-NEW12(0x08A61280u, func_08A61280, Word);

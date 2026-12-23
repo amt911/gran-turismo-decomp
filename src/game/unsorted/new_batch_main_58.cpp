@@ -282,42 +282,6 @@ void func_08C219C4(Runtime &rt, AllegrexContext &ctx) {
 // whose word +0x1C is not -1: 0x0805AC80(*(a0 + 4), word, 0x0805954C(entry)), then for i = 0, 1: 0x0805956C(entry, i) and, when it answers non-zero,
 // 0x0805AD58(*(a0 + 4), word, i, answer).
 
-// 0x08A32F9C (a0 = object): pops the top of the stack kept at +0x408 (end pointer at +0x40C): when 0x0822E33C(a0) answers non-zero, the element
-// before the end (0x0823CC24 -> sp+8; its object +0x44 receives a string built by 0x08381EB8 from the answer, 0x083815E0) is released; the object's bytes
-// +0 and +8 and word +4 are cleared and the end pointer moves back one word (the removed word is destroyed with 0x08A5B9EC).
-void func_08A32F9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 stack = self + 0x408u;
-    const u32 temp_8 = frame.at(0x8u);
-    const u32 temp_4 = frame.at(0x4u);
-    const u32 answer = call(rt, ctx, 0x08A3233Cu, {self});
-    ctx.gpr[16] = answer;
-    if (answer != 0u) {
-        call(rt, ctx, 0x08A40C24u, {temp_8, word(rt, stack + 4u) - 4u});
-        const u32 holder = word(rt, temp_8);
-        ctx.gpr[19] = holder;
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CACC60u});
-        call(rt, ctx, 0x08B85EB8u, {temp_4, answer, frame.at(0x1u)});
-        call(rt, ctx, 0x08B855E0u, {holder + 0x44u, temp_4});
-        const u32 text = word(rt, temp_4);
-        const u32 header = text - 0xCu;
-        ctx.gpr[16] = header;
-        if (header != 0x08D74FD0u) {
-            const u32 count = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-            if (static_cast<s32>(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0x0u)});
-        }
-        call(rt, ctx, 0x08A5B9ECu, {temp_8});
-    }
-    rt.memory().store8(self, 0u);
-    rt.memory().store8(self + 8u, 0u);
-    put(rt, self + 4u, 0u);
-    const u32 last = word(rt, stack + 4u) - 4u;
-    put(rt, stack + 4u, last);
-    call(rt, ctx, 0x08A5B9ECu, {last});
-}
-
 // 0x08BCFEF8 (a0 = this, a1 = value): takes a reference on the counted object at +0x2C (atomic +1 of its word +4), stores a1 at +0x18, clears byte +0xE
 // and word +0x1C, calls the pointer-to-member (+0x30 / +0x34, bit 0 = virtual) on the object at +0x28, clears +0x18, and puts the reference back
 // (atomic -1 of +4 -> virtual +8, atomic -1 of +8 -> virtual +0xC). Returns the word +0x1C the call left (v0).
@@ -563,7 +527,6 @@ NEW58(0x08B33E50u, func_08B33E50, Word);
 NEW58(0x08C2A444u, func_08C2A444, Word);
 NEW58(0x0890F90Cu, func_0890F90C, Word);
 NEW58(0x08C219C4u, func_08C219C4, Word);
-NEW58(0x08A32F9Cu, func_08A32F9C, Word);
 NEW58(0x08BDD458u, func_08BDD458, Word);
 NEW58(0x08ACF390u, func_08ACF390, Word);
 NEW58(0x0897AAB4u, func_0897AAB4, Word);

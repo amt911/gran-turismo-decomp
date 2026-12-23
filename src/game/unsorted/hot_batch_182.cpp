@@ -605,22 +605,6 @@ void func_08A31AC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     assign_from_holder(rt, ctx, ctx.gpr[4], frame.at(0x0u), 0x08A85B1Cu, 0u);
 }
-// Calls 0x08A76ACC on self, stores vtable 0x08CD1190 at self, then tail-calls 0x08B215B8 on the sub-object at self+0x18 with a1..t0 = 0.
-void func_08A3EB94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call_here(rt, ctx, 0x08A76ACCu);
-        ctx.gpr[2] = 0x08CD1190u;
-        put(rt, self, ctx.gpr[2]);
-        ctx.gpr[4] = self + 0x18u;
-        ctx.gpr[5] = 0u;
-        ctx.gpr[6] = 0u;
-        ctx.gpr[7] = 0u;
-        ctx.gpr[8] = 0u;
-    }
-    jump(ctx, 0x08B215B8u);
-}
 void func_08A6D290(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 argument = ctx.gpr[5];
@@ -2071,7 +2055,6 @@ HOT182(0x08A29AD8u, func_08A29AD8, Word);
 HOT182(0x08A30D18u, func_08A30D18, Word);
 HOT182(0x08A30EE0u, func_08A30EE0, Word);
 HOT182(0x08A31AC8u, func_08A31AC8, Word);
-HOT182(0x08A3EB94u, func_08A3EB94, Word);
 HOT182(0x08A6D290u, func_08A6D290, Word);
 HOT182(0x08A73420u, func_08A73420, Word);
 HOT182(0x08A744ACu, func_08A744AC, Word);

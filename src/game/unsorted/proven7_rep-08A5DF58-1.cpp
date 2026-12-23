@@ -219,31 +219,6 @@ private:
 // 0x08A5BB7C(0x08CAF778)) answers through slot 0x5C into a stack word; 0x08A565C0(this, &word, value) then
 // 0x08A69D68(&word) release it.
 
-// 0x08A5DF58 (a0 = out, a2 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0080))
-// answers through slot 0x50, 0x08A5DEE8(&word, a1, answer, table) builds a stack word, 0x08A76ABC(out, &word) copies it
-// and 0x08A5B9EC(&word) releases it. v0 = out.
-void func_08A5DF58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = out;
-    const u32 helper = word(rt, ctx.gpr[6]);
-    ctx.gpr[16] = helper;
-    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB0080u});
-    const u32 table = word(rt, helper);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x50u);
-    const GuestResult method = call_keep(rt, ctx, word(rt, table + 0x50u), {helper}, {});
-    const u32 answer = method.v0;
-    // The jal 0x08A5DEE8 delay slot passes a3 = v1 as the callee left it (not the table): the asm reads v1 after the jalr.
-    const u32 table_after_call = method.v1;
-    call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0u), other, answer, table_after_call});
-    call_set(rt, ctx, 0x08A76ABCu, {out, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[2] = out;
-}
-
 // 0x08A78F54 (a0 = this, a1 = a holder): the helper at *holder (reported when null through 0x08A5BB7C(0x08CB0E38))
 // answers through slot 0x40, 0x08A83160(&word, a1, answer, table) builds a stack word, and unless this is the stack
 // itself 0x08A5BAD8(this, word) copies it; 0x08A5B9EC(&word) releases it.
@@ -419,7 +394,6 @@ void func_08A5DF58(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p7::name, gt::ReturnKind::kind)
-NEW16(0x08A5DF58u, func_08A5DF58, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

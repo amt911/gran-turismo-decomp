@@ -291,32 +291,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // record at word(this + 0xC0) + 760 * index is started (0x088E7F94(record, word(record + 0x1C), 0, 0)) under the lock at
 // this + 0xC8. 0x08B1A338(sp, this + 0x718, sp + 8) then answers the block at sp + 4 (a shared count pair at +4 / +8).
 
-// 0x08A4AE9C (a0 = the output object, a1 > 0, a2 = pointer to a source object): the source (word(a2)) is passed to its
-// virtual third function with sp + 8, that temporary becomes a 60-byte record (0x08B0EC60(sp + 0x50, sp + 8)) copied to
-// sp + 0x10, and the flag (word(sp + 0x10) == 0) is assigned to a0. Both temporaries are released (sp + 8 as a shared
-// block). Without a1 > 0 nothing happens.
-void func_08A4AE9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 enabled = static_cast<s32>(ctx.gpr[5]);
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xA0u);
-    ctx.gpr[17] = output;  // s1
-    if (enabled <= 0) return;
-    const u32 source = word(rt, holder);
-    ctx.gpr[16] = source;  // s0 = sp + 0x50 later
-    if (source == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
-    const u32 function = word(rt, word(rt, source) + 0xCu);
-    (void)call_indirect(rt, ctx, function, {frame.at(8u), source});
-    call_set(rt, ctx, 0x08B0EC60u, {frame.at(0x50u), word(rt, frame.at(8u))});
-    copy_words(rt, frame.at(0x10u), frame.at(0x50u), 15u);
-    const u32 temporary = frame.at(4u);
-    call_set(rt, ctx, 0x08A85B1Cu, {temporary, word(rt, frame.at(0x10u)) == 0u ? 1u : 0u});
-    if (output != temporary) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, temporary)});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-    release_shared_last(rt, ctx, frame.at(8u), frame.at(0u));
-}
-
 // 0x08A9DDCC (a0 = this): the vtable word 0x08CD48C0 at +0, 0x08A9DCB0(1), then the temporaries at +0x78, +0x74 and the
 // block at +0x4C (0x08B28DC4) are released, then the shared blocks at +0x48 (sink sp + 1) and +0x44 (sink sp), the four
 // temporaries at +0x40, +0x3C, +0x38 and +0x34, the blocks at +0x2C (0x08C2F9F0) and +0x24 (0x08C2F9A4), the list at
@@ -591,7 +565,6 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW18(address, name, kind) GT_DECOMP(address, gt::game::new_batch_18::name, gt::ReturnKind::kind)
 
-NEW18(0x08A4AE9Cu, func_08A4AE9C, Word);
 NEW18(0x08ACD2ECu, func_08ACD2EC, Word);
 NEW18(0x08BDD028u, func_08BDD028, Word);
 NEW18(0x08BF6B98u, func_08BF6B98, Word);

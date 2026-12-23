@@ -347,28 +347,6 @@ void func_08929ADC(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08A3EC10 (348 bytes): copies the 0xED-byte state of the object at this+0x14 (read through its slot +8 into the
-// frame) into this+0x18; with no such object it clears the destination through 0x08B215B8. v0 is the byte at the state's
-// +0xEC when the destination is word-aligned and the word at +0xE8 when it is not (the two copies the original compiles).
-void func_08A3EC10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x1F0u);
-    ctx.gpr[17] = self;  // s1
-    const u32 source = word(rt, self + 0x14u);
-    if (source == 0u) {
-        ctx.gpr[2] = call(rt, ctx, 0x08B215B8u, {self + 0x18u, 0u, 0u, 0u, 0u});
-        return;
-    }
-    const u32 staging = frame.at(0xF0u);
-    ctx.gpr[16] = staging;  // s0
-    call_indirect(rt, ctx, word(rt, word(rt, source) + 8u), {staging, source});
-    const u32 state = frame.at(0u);
-    constexpr u32 kStateBytes = 0xE0u + 0xCu + 1u;  // 0xED bytes, tail byte at +0xEC
-    copy_bytes(rt, state, staging, kStateBytes);
-    copy_bytes(rt, self + 0x18u, state, kStateBytes);
-    ctx.gpr[2] = ((self + 0x18u) & 3u) == 0u ? byte_at(rt, state + 0xE0u + 0xCu) : word(rt, state + 0xE8u);
-}
-
 // --- 0x08ABD44C (87 insns): walks the list at this+0x20 while the word at +0xC is set, accumulating a transform into the
 // --- 0x08B196B8 (87 insns): parses the dot-separated / bracketed string at a2 into `self` (a0), copying the object at a1
 // and using a3 as the separator fallback. An empty string (or a failed parse) clears self through 0x08B18A58 and returns
@@ -449,5 +427,4 @@ NEW973(0x08847B38u, func_08847B38, Word);
 NEW973(0x08AF56D8u, func_08AF56D8, Word);
 NEW973(0x08C50F00u, func_08C50F00, Word);
 NEW973(0x08929ADCu, func_08929ADC, Void);
-NEW973(0x08A3EC10u, func_08A3EC10, Word);
 NEW973(0x08B196B8u, func_08B196B8, Word);

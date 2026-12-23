@@ -167,39 +167,6 @@ void func_08A4CDF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = packed;
 }
 
-// 0x08A4F5C0: classifies the character code a0 (16 bits): a search (0x08B77C14) in the table at 0x08CDF570 (word 0x08CDF56C records of 6
-// bytes, compared by 0x08A4F4A8) for the key (code, code + 1, halfword 0x08CDF648) finds a record that gives the converted code
-// (code - record halfword +0 + halfword +4), else ranges of codes (0x3131..0x318E, 0x3200..0x321C, 0x3260..0x327B, 0x327F, 0xAC00..0xD7A3,
-// 0xFFE6) answer category 3 and every other code category 1. The result pair is v0 = converted << 16 | code and v1 = category (0 when found).
-void func_08A4F5C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(ctx);
-    const u32 character = ctx.gpr[4];
-    const u32 signed_character = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(character)));
-    const u32 low = character & 0xFFFFu;
-    ctx.gpr[17] = signed_character;
-    ctx.gpr[16] = character;
-    ctx.gpr[20] = low;
-    const u32 tail = half_at(rt, 0x08CDF648u);
-    const u32 count = word(rt, 0x08CDF56Cu);
-    const u32 key = frame.at(6u);
-    set_half(rt, key + 4u, tail);
-    set_half(rt, key + 2u, signed_character + 1u);
-    set_half(rt, key, low);
-    const u32 found = call(rt, ctx, 0x08B77C14u, {key, 0x08CDF570u, count, 6u, 0x08A4F4A8u});
-    u32 converted = 0u;
-    u32 category = 1u;
-    if (found != 0u) {
-        converted = (signed_character - half_at(rt, found) + half_at(rt, found + 4u)) & 0xFFFFu;
-        category = 0u;
-    } else if (character - 0x3131u < 0x5Eu || character - 0x3200u < 0x1Du || character - 0x3260u < 0x1Cu || character == 0x327Fu ||
-               character - 0xAC00u < 0x2BA4u || character == 0xFFE6u) {
-        category = 3u;
-    }
-    ctx.gpr[2] = (converted << 16) | low;
-    ctx.gpr[3] = category;
-}
-
 // The state block of the graphics library (a table of matrix pointers at +0xD00, the stack index at +0xD10, dirty words at +0xD18 /
 // +0xD1C merged with the words at +0xD20 / +0xD24): multiplies the current matrix by a rotation about one axis through the angle f12
 // (degrees; the angle is reduced modulo 4 turns of 0.25 with vf2iz, then vrot builds sine and cosine into two columns of the identity)
@@ -245,5 +212,4 @@ HOT344(0x08B08B60u, func_08B08B60, Word);
 HOT344(0x0896422Cu, func_0896422C, Word);
 HOT344(0x08B57DF4u, func_08B57DF4, Word);
 HOT344(0x08A4CDF4u, func_08A4CDF4, Word);
-HOT344(0x08A4F5C0u, func_08A4F5C0, DoubleWord);
 HOT344(0x08B5608Cu, func_08B5608C, Word);

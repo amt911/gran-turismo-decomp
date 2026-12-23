@@ -176,31 +176,6 @@ private:
 // (this, answer - value - 1) a record and f0 = its float at +0xC; otherwise slot 0x1D0(this) answers a record and f0 =
 // its float at +0x10.
 
-// 0x08A3DBDC (a0 = object): stores vtable 0x08CD13B0, 0x08A3D718(*(object + 0x14)) and the helper at +0x18 is released
-// through its first virtual (with *(object + 0x14)), both words cleared; 0x08A780B0(object) runs and
-// 0x08A5BC54(object, 0x1C, 4) finishes.
-void func_08A3DBDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0x14u;
-    put(rt, self, 0x08CD13B0u);  // the jal's delay slot
-    ctx.gpr[2] = 0x08CD13B0u;
-    call_set(rt, ctx, 0x08A3D718u, {word(rt, self + 0x14u)});
-    const u32 helper = word(rt, self + 0x18u);
-    if (helper != 0u) {
-        const u32 table = word(rt, helper);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = word(rt, table);
-        call_keep(rt, ctx, word(rt, table), {helper, word(rt, self + 0x14u)});
-        put(rt, self + 0x18u, 0u);
-        put(rt, self + 0x14u, 0u);
-    }
-    call_set(rt, ctx, 0x08A780B0u, {self});
-    tail_call(ctx, 0x08A5BC54u, {self, 0x1Cu, 4u});
-}
-
 // 0x08A41414 (a0 passed on, a1 / a3 = two values): 0x08A40E90(&local, a3) and 0x08A40CF8(&object, a1) prepare a pair,
 // an empty object is reported (0x08A5BB7C(0x08CADBCC)), 0x08A413B0(object, &local) runs and both locals are released.
 
@@ -396,7 +371,6 @@ void func_08ACC070(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p10::name, gt::ReturnKind::kind)
-NEW16(0x08A3DBDCu, func_08A3DBDC, Word);
 NEW16(0x08ACC070u, func_08ACC070, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot

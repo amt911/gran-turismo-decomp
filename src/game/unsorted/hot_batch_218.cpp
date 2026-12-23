@@ -443,46 +443,6 @@ void func_089DADCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { wr
 // 0x089DAFA4: the same with bit 8 and the table at +0x104.
 void func_089DAFA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { write_four_pairs(rt, ctx, 8u, 0x104u); }
 void func_08A22090(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x1Cu), G[31]); put_float(rt, frame.at(0x20u), ctx.fpr[20]); G[4] = frame.at(0u); G[18] = G[7]; G[17] = G[6]; call_here(rt, ctx, 0x08A22050u); G[16] = word(rt, frame.at(0u)); G[4] = 0x08CAAA84u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[2] = static_cast<std::int32_t>(G[17]) < 2 ? 1u : 0u; G[17] = G[16] + 0x14u; if (G[2] == 0u) { G[16] = word(rt, G[18]); G[4] = 0x08CAAA48u; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[2] = word(rt, G[16]); G[3] = word(rt, G[2] + 0x54u); G[4] = G[16]; call_here(rt, ctx, G[3]); G[16] = word(rt, G[18] + 4u); G[4] = 0x08CAAA48u; ctx.fpr[20] = ctx.fpr[0]; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x30u); G[4] = G[16]; call_here(rt, ctx, G[2]); ctx.fpr[12] = ctx.fpr[20]; G[4] = G[17]; G[5] = G[2]; call_here(rt, ctx, 0x08AB87C0u); } G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } ctx.fpr[20] = f20; }
-// 0x08A33644 (a1 = the value, a2 = a count, a3 = a pointer to the object): when the count is positive, packs the pair a
-// virtual call returns. The object's word (0x08A5BB7C(0x08CACC6C) when null) is called through its vtable slot 0x40; the
-// pair it returns goes through 0x08B1B740, and the two words come back rebuilt from their halves in the stale frame words
-// at +0x10 and +0x14 (both fully overwritten). They are stored on the frame at +4 and +8 and at +0x10 and +0x14, and
-// 0x08A33604(frame, value) builds the result object (0x08A5BB7C(0x08CACCEC) when null), which takes the pair's words at
-// +0x14 and +0x18; the frame is released by 0x08A5B9EC. Its result is returned.
-void func_08A33644(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x24u}, {31u, 0x28u}, {16u, 0x20u}});
-    ctx.gpr[17] = value;
-    if (static_cast<s32>(ctx.gpr[6]) <= 0) return;
-    const u32 object = word(rt, ctx.gpr[7]);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CACC6Cu});
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;  // the method may leave v1: the original keeps the vtable there
-    const u32 converted = call_set(rt, ctx, word(rt, table + 0x40u), {object});
-    const u32 converted_high = ctx.gpr[3];
-    call_set(rt, ctx, 0x08B1B740u, {converted, converted_high});
-    const u32 packed_low = ctx.gpr[2];
-    const u32 packed_high = ctx.gpr[3];
-    u32 first = word(rt, frame.at(0x10u));
-    u32 second = word(rt, frame.at(0x14u));
-    first = (first & 0xFFFF0000u) | (packed_low & 0xFFFFu);
-    second = (second & 0xFFFF0000u) | (packed_high & 0xFFFFu);
-    first = (first & 0xFFFFu) | ((packed_low >> 16) << 16);
-    second = (second & 0xFFFFu) | ((packed_high >> 16) << 16);
-    put(rt, frame.at(4u), first);
-    put(rt, frame.at(8u), second);
-    put(rt, frame.at(0x10u), first);
-    put(rt, frame.at(0x14u), second);
-    call_set(rt, ctx, 0x08A33604u, {frame.at(0u), value, first, second});
-    const u32 result_object = word(rt, frame.at(0u));
-    ctx.gpr[16] = result_object;
-    if (result_object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CACCECu});
-    put(rt, result_object + 0x18u, word(rt, frame.at(8u)));
-    put(rt, result_object + 0x14u, word(rt, frame.at(4u)));
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 // 0x08A2F1C8 (a0 = the object, a2 = a mode word, a3 = a holder whose word +0 is a source; v0 = the last call's): with mode 1, the source
 // (null: 0x08A5BB7C(0x08CAC378)) has its virtual +0x3C called and 0x08B0A83C(word 0x08CF6648, its result) selects a record that
 // 0x08A97A6C(sp + 4, record) stores at sp + 4; any other mode selects through 0x08B0A83C(word 0x08CF6648, 0) into sp. When the object and
@@ -627,7 +587,6 @@ HOT218(0x088299A4u, func_088299A4, Word);
 HOT218(0x089DADCCu, func_089DADCC, Word);
 HOT218(0x089DAFA4u, func_089DAFA4, Word);
 // HOT218(0x08A22090u, func_08A22090, Word);  // no comparable synthetic case yet
-HOT218(0x08A33644u, func_08A33644, Word);
 // HOT218(0x08A78A4Cu, func_08A78A4C, Word);  // no comparable synthetic case yet
 // HOT218(0x08A8B410u, func_08A8B410, Word);  // no comparable synthetic case yet
 // HOT218(0x08AB6E80u, func_08AB6E80, Word);  // no comparable synthetic case yet

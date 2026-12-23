@@ -813,66 +813,6 @@ void locale_digit_step(Runtime &rt, AllegrexContext &ctx) {
 void func_08C55FDC(Runtime &rt, AllegrexContext &ctx) { locale_digit_step(rt, ctx); }
 
 
-// func_08A4C580(out = a0, count = a1, holder = a2): with count above zero and holder's object (func_08A5BB7C(0x08CAED38)
-// when null): func_08A76F20(object, func_08A85448()) chooses; nonzero asks the object's virtual slot 0x3C, serialises the
-// answer (func_08B29E88(0, frame +0xC, 4)), builds the value with func_08A85B1C(frame +8, that), assigns it to `out`
-// (func_08A5BAD8 unless it is the frame slot) and destroys the slot. Zero tries func_08A76F20(object,
-// func_08A82A5C()) instead: nonzero asks slot 0x40 and serialises 8 bytes (frame +0x10) the same way through frame +4; a
-// zero there asks slot 0xDC, then slot 0xD8 of the object (reloaded from holder), serialises that with func_08B29E88(0,
-// slot 0xDC's answer, slot 0xD8's answer), builds the value at the frame and assigns it to `out` the same way.
-void func_08A4C580(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 holder = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[18] = out;
-    ctx.gpr[17] = holder;
-    if (signed_of(count) <= 0) return;
-    u32 object = word(rt, holder);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
-    if (call_set(rt, ctx, 0x08A76F20u, {object, call_set(rt, ctx, 0x08A85448u, {})}) != 0u) {
-        object = word(rt, holder);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
-        const u32 value = call_virtual_at(rt, ctx, object, 0x3Cu, {object});
-        put(rt, frame.at(0xCu), value);
-        const u32 serialised = call_set(rt, ctx, 0x08B29E88u, {0u, frame.at(0xCu), 4u});
-        call_set(rt, ctx, 0x08A85B1Cu, {frame.at(8u), serialised});
-        if (out != frame.at(8u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(8u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-        return;
-    }
-    object = word(rt, holder);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
-    if (call_set(rt, ctx, 0x08A76F20u, {object, call_set(rt, ctx, 0x08A82A5Cu, {})}) != 0u) {
-        object = word(rt, holder);
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
-        const u32 vtable = word(rt, object);
-        const u32 value = word(rt, vtable + 0x40u);
-        ctx.gpr[2] = value;
-        ctx.gpr[3] = vtable; // a method that returns only v0 hands the vtable on as the high word
-        const GuestResult answer = call_keep(rt, ctx, value, {object});
-        put(rt, frame.at(0x10u), answer.v0);
-        put(rt, frame.at(0x14u), answer.v1);
-        const u32 serialised = call_set(rt, ctx, 0x08B29E88u, {0u, frame.at(0x10u), 8u});
-        call_set(rt, ctx, 0x08A85B1Cu, {frame.at(4u), serialised});
-        if (out != frame.at(4u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-        return;
-    }
-    object = word(rt, holder);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
-    const u32 first = call_virtual_at(rt, ctx, object, 0xDCu, {object, 0u});
-    ctx.gpr[19] = first;
-    object = word(rt, holder);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAED38u});
-    const u32 second = call_virtual_at(rt, ctx, object, 0xD8u, {object});
-    const u32 serialised = call_set(rt, ctx, 0x08B29E88u, {0u, first, second});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), serialised});
-    if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 } // namespace
 } // namespace new_batch_24
 } // namespace gt::game
@@ -887,4 +827,3 @@ NEW24(0x08B27C28u, func_08B27C28, Word);
 NEW24(0x08C6F818u, func_08C6F818, Word);
 NEW24(0x08B5853Cu, func_08B5853C, Word);
 NEW24(0x08C55FDCu, func_08C55FDC, Word);
-NEW24(0x08A4C580u, func_08A4C580, Word);

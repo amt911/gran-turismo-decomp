@@ -951,70 +951,6 @@ void func_0894419C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// 0x08A4FA18 (a0 = record, a1 / a2 = arguments of func_08A4F8B4): builds the index array. The record count is
-// (u16)a0[0x10] * (u16)a0[0x12]; func_08B35840(0x10, count) gives the block stored at a0 + 8 (null answers 0), and
-// func_08B6461C((u16)a0[0x10] * 8) the entry block stored at a0 + 0xC (also null answers 0) whose (u16)a0[0x10]
-// 8-byte entries are zeroed. func_08A4F8B4(a0, a1, a2) must answer non-null (else 0), and then for each row of the
-// global table at 0x08CDF570 (0x08CDF56C rows of {u16 from, u16 to, u16 pad}) every index in [from, to) goes through
-// func_08A4F784(a0, built, index) — `to` is re-read from the row on every round. func_08A4F76C(a0, built) ends it and the
-// answer is 1.
-void func_08A4FA18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first_argument = ctx.gpr[5];
-    const u32 second_argument = ctx.gpr[6];
-    Saved saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = self;
-    ctx.gpr[19] = first_argument;
-    ctx.gpr[17] = second_argument;
-    const u32 count = static_cast<u32>(rt.memory().load16(self + 0x10u)) * rt.memory().load16(self + 0x12u);
-    const u32 block = call_value(rt, ctx, 0x08B35840u, {0x10u, count});
-    put(rt, self + 8u, block);
-    if (block == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 entries = rt.memory().load16(self + 0x10u);
-    const u32 table = call_value(rt, ctx, 0x08B6461Cu, {entries * 8u});
-    if (entries != 0u) {
-        u32 at = table;
-        for (u32 index = 0u; index < entries; ++index) {
-            for (u32 byte = 0u; byte < 4u; ++byte) rt.memory().store8(at + byte, 0u);
-            rt.memory().store16(at + 4u, 0u);
-            rt.memory().store16(at + 6u, 0u);
-            at += 8u;
-        }
-    }
-    put(rt, self + 0xCu, table);
-    if (table == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 built = call_value(rt, ctx, 0x08A4F8B4u, {self, first_argument, second_argument});
-    if (built == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (static_cast<s32>(word(rt, 0x08CDF56Cu)) > 0) {
-        for (u32 row = 0u;; ++row) {
-            const u32 row_at = 0x08CDF56Cu + 4u + 6u * row;
-            u32 from = rt.memory().load16(row_at);
-            const u32 to = rt.memory().load16(row_at + 2u);
-            if (static_cast<s32>(from) < static_cast<s32>(to)) {
-                for (;;) {
-                    call_value(rt, ctx, 0x08A4F784u, {self, built, from});
-                    const u32 limit = rt.memory().load16(row_at + 2u);
-                    from += 1u;
-                    if (!(static_cast<s32>(from) < static_cast<s32>(limit))) break;
-                }
-            }
-            if (!(static_cast<s32>(row + 1u) < static_cast<s32>(word(rt, 0x08CDF56Cu)))) break;
-        }
-    }
-    call_value(rt, ctx, 0x08A4F76Cu, {self, built});
-    ctx.gpr[2] = 1u;
-}
-
 // 0x08AC50DC (a0 = object): the object's frame loop. While the byte at +0x25B3 is set and the byte at +0x25B1 clear it
 // keeps running the pass at +0x30: func_08B34888(stream), the amount (+0x25C0[0x10] + +0x25C0[8] * +0x25C0[0x14]) and the
 // count +0x25C0[0xC], func_08B34B24(stream); a zero count jumps to the tail. Otherwise the product of the four floats at
@@ -1081,7 +1017,6 @@ MAIN196(0x08965ED4u, func_08965ED4, Word);
 MAIN196(0x08B82420u, func_08B82420, Word);
 MAIN196(0x08AEF714u, func_08AEF714, Word);
 MAIN196(0x0894419Cu, func_0894419C, Word);
-MAIN196(0x08A4FA18u, func_08A4FA18, Word);
 MAIN196(0x08AC50DCu, func_08AC50DC, Word);
 
 // ---- from main-session batch 197 (draft 3630eb6494b9e60c6d57b3a793e50534d30593b2) ----

@@ -98,29 +98,9 @@ void func_08B03408(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A67074(this): vtable 0x08CD2E80 at +0, the byte 0x26 at +4 widened back to a word, func_08A75D04(this + 8), and +0x14
 // cleared.
 
-// 0x08A5D888(this, other): func_08A781D4(this, other) and the two words at +0x18 / +0x1C copied over, unless this is
-// other; v0 = this either way.
-void func_08A5D888(Runtime &rt, AllegrexContext &ctx) {
-    Saved saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = other;
-        if (self != other) {
-            (void)call(rt, ctx, 0x08A781D4u, {self, other});
-            put(rt, self + 0x18u, word(rt, other + 0x18u));
-            put(rt, self + 0x1Cu, word(rt, other + 0x1Cu));
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 } // namespace
 } // namespace new_batch_main_2078
 } // namespace gt::game
 
 #define NEW2078(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2078::name, gt::ReturnKind::kind)
 NEW2078(0x08B03408u, func_08B03408, Word);
-NEW2078(0x08A5D888u, func_08A5D888, Word);

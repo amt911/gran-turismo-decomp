@@ -433,21 +433,6 @@ void func_089916A4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = stopped;
 }
 
-// Packs four bytes (a1, a2, a3, t0) into the colour word.
-void func_08A4CE88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 colour = (ctx.gpr[5] & 0xFFu) | ((ctx.gpr[6] & 0xFFu) << 8) | ((ctx.gpr[7] & 0xFFu) << 16) | (ctx.gpr[8] << 24);
-    put(rt, ctx.gpr[4] + 0x44u, colour);
-}
-// func_08A4CE88 with other constants:
-void func_08A4D6C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 colour = (ctx.gpr[5] & 0xFFu) | ((ctx.gpr[6] & 0xFFu) << 8) | ((ctx.gpr[7] & 0xFFu) << 16) | (ctx.gpr[8] << 24);
-    put(rt, ctx.gpr[4] + 0x3Cu, colour);
-}
-void func_08A4D6F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 colour = (ctx.gpr[5] & 0xFFu) | ((ctx.gpr[6] & 0xFFu) << 8) | ((ctx.gpr[7] & 0xFFu) << 16) | (ctx.gpr[8] << 24);
-    put(rt, ctx.gpr[4] + 0x40u, colour);
-}
-
 // Appends a node to the list (head at +0, tail at +4).
 void func_08AA2FE4(Runtime &rt, AllegrexContext &ctx) {
     const u32 list = ctx.gpr[4];
@@ -782,9 +767,6 @@ SHAPE36(0x089612E4u, func_089612E4, Word);
 SHAPE36(0x08984178u, func_08984178, Void);
 SHAPE36(0x089841A4u, func_089841A4, Void);
 SHAPE36(0x089916A4u, func_089916A4, Void);
-SHAPE36(0x08A4CE88u, func_08A4CE88, Void);
-SHAPE36(0x08A4D6C8u, func_08A4D6C8, Void);
-SHAPE36(0x08A4D6F4u, func_08A4D6F4, Void);
 SHAPE36(0x08AA2FE4u, func_08AA2FE4, Void);
 SHAPE36(0x08AA6124u, func_08AA6124, Word);
 SHAPE36(0x08ABA75Cu, func_08ABA75C, Word);

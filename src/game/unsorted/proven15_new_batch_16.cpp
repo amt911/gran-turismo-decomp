@@ -295,28 +295,6 @@ private:
 // 0x08CF664C are set, 0x08B097AC(object) and 0x08B64654(object) run and both globals are cleared; then
 // 0x08A780B0(object) finishes.
 
-// 0x08A4D308 (a0 = object): the member at +0x98, when set, runs 0x08B61FC0; the member at +0x78 is released
-// (0x08A5058C, and 0x08C1CC2C(member + 0x14, member[0x1C]) then 0x08B64654(member)), cleared, and 0x08B2EE2C(
-// 0x08CF68F0) runs before 0x08A50AB0(object) finishes.
-void func_08A4D308(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    const u32 first = word(rt, self + 0x98u);
-    if (first != 0u) call_set(rt, ctx, 0x08B61FC0u, {first});
-    call_set(rt, ctx, 0x08A5058Cu, {word(rt, self + 0x78u)});
-    const u32 object = word(rt, self + 0x78u);
-    ctx.gpr[16] = object;
-    if (object != 0u) {
-        call_set(rt, ctx, 0x08C1CC2Cu, {object + 0x14u, word(rt, object + 0x1Cu)});
-        call_set(rt, ctx, 0x08B64654u, {object});
-    }
-    put(rt, self + 0x78u, 0u);
-    call_set(rt, ctx, 0x08B2EE2Cu, {0x08CF68F0u});
-    tail_call(ctx, 0x08A50AB0u, {self});
-}
-
 // 0x08A70A48 (a0 = object): the same string release as 0x08B862D8 on the word at +0x18, vtable 0x08CCD860, then
 // 0x08A5B9EC(object + 0x14) and 0x08A780B0(object).
 
@@ -381,7 +359,6 @@ void func_08A4D308(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p15::name, gt::ReturnKind::kind)
-NEW16(0x08A4D308u, func_08A4D308, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

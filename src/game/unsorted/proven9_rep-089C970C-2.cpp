@@ -123,40 +123,6 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
 // func_088E16D4: looks up entry a1 in the table at self+0xC0 (760-byte records), checks it, and returns a 64-bit
 // difference of a product and a callee's 64-bit result, or -1 on every failure exit.
 
-// func_089C970C: builds a 0x80-byte record on the stack, links it into the global list and returns 1 when the list head moved.
-void func_089C970C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0xB0u);
-    const u32 sp = frame.at(0);
-    call(rt, ctx, 0x08B344E0u, {0x08CF4E98u});
-    const u32 r = call(rt, ctx, 0x08B49634u, {word(rt, 0x08D69524u)});
-    ctx.gpr[8] = r;
-    ctx.gpr[9] = word(rt, a3);
-    call(rt, ctx, 0x08B3767Cu, {sp + 8u, 0x80u, 0x08CA6664u, word(rt, a2)});
-    call(rt, ctx, 0x08B85EB8u, {sp + 4u, sp + 8u, sp + 1u});
-    const u32 node = call(rt, ctx, 0x08C00EB8u, {self + 0x48u, sp + 4u});
-    const u32 v1 = word(rt, sp + 4u);
-    const u32 owned = v1 - 0xCu;
-    ctx.gpr[5] = 0xFFFFFFFFu; // asm: addiu $a1, $zero, -1 runs on every path, before the beq
-    if (owned != 0x08D74FD0u) {
-        const s32 verdict = static_cast<s32>(call(rt, ctx, 0x08B60804u, {v1 - 4u, 0xFFFFFFFFu}));
-        ctx.gpr[5] = sp; // asm: bgtz delay slot sets $a1 = sp on both paths
-        if (verdict <= 0) call(rt, ctx, 0x08B8542Cu, {owned, sp});
-    }
-    u32 flag = 0u;
-    ctx.gpr[2] = self + 0x4Cu; // asm: v0 and v1 as left for the calls below
-    ctx.gpr[3] = node + 0x14u;
-    if (node != self + 0x4Cu) {
-        flag = 1u;
-        if (node + 0x14u != a1) call(rt, ctx, 0x08A5BAD8u, {a1, word(rt, node + 0x14u)});
-    }
-    call(rt, ctx, 0x08B3457Cu, {0x08CF4E98u});
-    ctx.gpr[2] = flag;
-}
-
 // func_08B04908: a2 < 0 or a1 < a2 or not, calls func_08B01804 on *a0; on a non-zero answer tail-calls one of three
 // callees with the scaled values (240 * a1 or 240 * a2 added to the field at **a0).
 
@@ -169,4 +135,3 @@ void func_089C970C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_p9::name, gt::ReturnKind::Word)
-NEWM(0x089C970Cu, func_089C970C);

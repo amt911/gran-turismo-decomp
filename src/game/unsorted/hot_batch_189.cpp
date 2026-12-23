@@ -859,57 +859,6 @@ void func_08A50FCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = 0x08CF6D34u;
     jump(ctx, 0x08B3457Cu);
 }
-// 0x08A56824: makes the object at self+0x14 sure to exist (0x08A5BB7C(0x08CAF798) when it is null) and tail-calls its vtable entry
-// +0x12C with (object, self, second).
-void func_08A56824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 object = word(rt, self + 0x14u);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;  // what the tail call leaves when its target does not write v0
-    const u32 entry = word(rt, vtable + 0x12Cu);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = self;
-    ctx.gpr[6] = second;
-    ctx.gpr[25] = entry;
-    jump(ctx, entry);
-}
-// func_08A56824 with other constants:
-void func_08A5623C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 object = word(rt, self + 0x14u);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;  // what the tail call leaves when its target does not write v0
-    const u32 entry = word(rt, vtable + 0x12Cu);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = self;
-    ctx.gpr[6] = second;
-    ctx.gpr[25] = entry;
-    jump(ctx, entry);
-}
-void func_08A569C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 object = word(rt, self + 0x14u);
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;  // what the tail call leaves when its target does not write v0
-    const u32 entry = word(rt, vtable + 0x150u);
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = self;
-    ctx.gpr[6] = second;
-    ctx.gpr[25] = entry;
-    jump(ctx, entry);
-}
 // 0x08A5EB6C: bumps the 64-bit counter at self+0x18 / self+0x1C, passes (carry, low, high) to 0x08A5DEE8 over the local frame, pushes
 // the frame value into holder (0x08A5BAD8 when holder is not the frame) and releases the frame with 0x08A5B9EC.
 void func_08A5EB6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1988,9 +1937,6 @@ HOT189(0x08A332D0u, func_08A332D0, Word);
 HOT189(0x08A444FCu, func_08A444FC, Word);
 // HOT189(0x08A4CD1Cu, func_08A4CD1C, Word);  // no comparable synthetic case yet
 HOT189(0x08A50FCCu, func_08A50FCC, Word);
-HOT189(0x08A56824u, func_08A56824, Word);
-HOT189(0x08A5623Cu, func_08A5623C, Word);
-HOT189(0x08A569C4u, func_08A569C4, Word);
 HOT189(0x08A5EB6Cu, func_08A5EB6C, Word);
 HOT189(0x08A83D10u, func_08A83D10, Word);
 HOT189(0x08A690E4u, func_08A690E4, Word);

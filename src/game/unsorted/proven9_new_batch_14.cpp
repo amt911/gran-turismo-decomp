@@ -55,26 +55,6 @@ private:
 // --- the "advance a pointer inside a range pair" family ----------------------------------------------------------
 
 // --- objects whose inline member is released through its vtable ---------------------------------------------------
-// 0x08A3DB74 (a0 = this): like the four above with the member at +0x14, but the vtable 0x08CD13B0 is stored and the member's
-// pointer first goes through 0x08A3D718(this + 0x14's object) before the release.
-void func_08A3DB74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 member = self + 0x14u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = member;
-    const u32 prepare = word(rt, member);
-    put(rt, self, 0x08CD13B0u);
-    call(rt, ctx, 0x08A3D718u, {prepare});
-    const u32 held = word(rt, member + 4u);
-    if (held != 0u) {
-        const u32 inner = word(rt, held);
-        call_indirect(rt, ctx, word(rt, inner), {held, word(rt, member)});
-        put(rt, member + 4u, 0u);
-        put(rt, member, 0u);
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
 // 0x0880ABAC (a0 = this, a1 = a pointer to a value): when the word pointed at exists, the name from 0x0880AA4C(this) is
 // looked up on it (0x08A76F20); found, 0x08A5BAD8(this, the word pointed at) runs and v0 = 1, otherwise v0 = 0.
 
@@ -202,22 +182,6 @@ void forward_virtual(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     ctx.gpr[2] = answer;
 }
 void func_08A562F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_virtual(rt, ctx, 0x128u); }
-
-// 0x08A60FB0 (a0 = an object): a smart pointer is filled from 0x08A60D90(sp) (null is an error, 0x08CB01D8), the object is
-// looked up (0x08A60BF4) and, unless it is `self`, released (0x08A5BAD8(self, its word)); the temporary is released
-// (0x08A5B9EC(sp)). v0 = that last release's result.
-void func_08A60FB0(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08A60D90u, {frame.at(0u), ctx.gpr[5]});
-    const u32 held = word(rt, frame.at(0u));
-    ctx.gpr[16] = held;
-    if (held == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB01D8u});
-    const u32 found = call(rt, ctx, 0x08A60BF4u, {held});
-    if (found != self) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, found)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
 
 // 0x08AC0290 (a0 unused, a1 = holder): 0x08B0C880(holder) fails with v0 < 0; otherwise the table at word(holder + 8) has
 // its callback at +0x130 run with its context at +0x134 (or -1 without one), the holder is released (0x08B0C71C) and v0 is
@@ -381,21 +345,6 @@ void func_08989824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x0892EE54: 0x08936DBC and 0x089363FC set the table up and 0x089378D4(answer, word(0x08D69524), this) runs; then the two
 // register arrays at 0x08CF296C and 0x08CF297C (2 words each) are cleared. v0 ends as the loop's upper bound 0x08CF2984.
 
-// 0x089C66F4 (a0 = this, a1 = first, a2 = second): 0x089C6610(first, second, sp, sp + 4) fills two stack words; when it
-// answers 0, 0x08A44960(this, 0x08CF6ED8) runs, otherwise 0x08A44D9C(this, answer, word(sp + 4), byte(sp)). v0 = this.
-void func_089C66F4(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 answer = call(rt, ctx, 0x089C6610u, {ctx.gpr[5], ctx.gpr[6], frame.at(0u), frame.at(4u)});
-    if (answer == 0u) {
-        call(rt, ctx, 0x08A44960u, {self, 0x08CF6ED8u});
-    } else {
-        call(rt, ctx, 0x08A44D9Cu, {self, answer, word(rt, frame.at(4u)), rt.memory().load8(frame.at(0u))});
-    }
-    ctx.gpr[2] = self;
-}
-
 // 0x089C6AB4 (a0 = this): the vtable 0x08CCD338 is stored and the member at +0x240 released through its first virtual (the
 // guard skips the empty range); 0x08B22AF0(this + 0x208) and 0x08978B04(this) run, then 0x08A5BC54(this, 0x4D0, 4) finishes.
 
@@ -418,12 +367,9 @@ void func_089C66F4(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 NEW14(0x08ACCE9Cu, func_08ACCE9C, Word);
 NEW14(0x08B5A270u, func_08B5A270, Word);
 NEW14(0x089DA558u, func_089DA558, Float);
-NEW14(0x08A3DB74u, func_08A3DB74, Word);
 NEW14(0x08A562F0u, func_08A562F0, Word);
-NEW14(0x08A60FB0u, func_08A60FB0, Word);
 NEW14(0x08AEEE50u, func_08AEEE50, Word);
 NEW14(0x08B319FCu, func_08B319FC, Word);
 NEW14(0x08C66D44u, func_08C66D44, Word);
 NEW14(0x0897E8DCu, func_0897E8DC, Word);
 NEW14(0x08989824u, func_08989824, Word);
-NEW14(0x089C66F4u, func_089C66F4, Word);

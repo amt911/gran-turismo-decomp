@@ -190,23 +190,6 @@ void func_08C55C24(Runtime &rt, AllegrexContext &ctx) {
 // 0x08A35114 (a0 = object): 0x08A34E98(object, 0), 0x08A35088(object), then a tail call with the word at +0x1C (a
 // null one trips the assert).
 
-// 0x08A35848 (a0 = object): a destructor — vtable 0x08CCE588, the base at 0x08A35114, three member releases, then a
-// tail call with the object.
-void func_08A35848(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CCE588u);  // the first jal's delay slot
-        call(rt, ctx, 0x08A35114u, {self});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x1Cu});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x18u});
-        call(rt, ctx, 0x08A5B9ECu, {self + 0x14u});
-    }
-    tail_call(ctx, 0x08A780B0u, {self});
-}
-
 // 0x08A66DB8 (a0 = object): a constructor — byte 0x24 at +4 (its low byte kept in the word), vtable 0x08CD2E30, the
 // member at +8 constructed, +0x14 cleared.
 
@@ -264,5 +247,4 @@ void func_08A35848(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN4(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_4_p5::name, gt::ReturnKind::kind)
-MAIN4(0x08A35848u, func_08A35848, Word);
 MAIN4(0x08C55C24u, func_08C55C24, Word);
