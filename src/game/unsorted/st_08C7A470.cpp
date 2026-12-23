@@ -16,6 +16,7 @@ void func_08C7A470(Runtime &rt, AllegrexContext &ctx) {
     const u32 mode = argument(ctx, 2);
     const u32 ios = stream + 0xB0u;
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     call(rt, ctx, 0x08B65660u, {ios});
 
     // Construction vtables from the table of vtables, placed at the virtual-base offsets each of them names.

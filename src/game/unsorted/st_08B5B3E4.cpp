@@ -38,6 +38,7 @@ namespace {
 void func_08B5B3E4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = word(rt, self + 4u);
     const u32 node = link - 0xCu;
     put(rt, self, 0x08CDAE40u);

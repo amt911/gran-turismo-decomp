@@ -48,6 +48,7 @@ void func_08C762D4(Runtime &rt, AllegrexContext &ctx) {
     u32 length = 0u;
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{31u, 0x0u}});
         const u32 text = word(rt, argument(ctx, 3));
         const u32 size = word(rt, text - 0xCu);
         if (size < position) {
@@ -69,6 +70,7 @@ void func_08C76554(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     const u32 source = argument(ctx, 2);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     call(rt, ctx, 0x08C7464Cu, {object, argument(ctx, 1), source, argument(ctx, 3)});
     call(rt, ctx, 0x08C75D90u, {object, source});
     give(ctx, object);
@@ -81,6 +83,7 @@ void func_08C7835C(Runtime &rt, AllegrexContext &ctx) {
     const u32 name = argument(ctx, 1);
     const u32 mode = argument(ctx, 2);
     GuestFrame frame(ctx, 0x60u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {31u, 0x50u}});
     const u32 file = buffer + 0x24u;
     if (call(rt, ctx, 0x08B61534u, {file}) != 0u) {
         give(ctx, 0u);
@@ -125,6 +128,7 @@ void func_08C78744(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         put(rt, object, 0x08CDC454u);
         put(rt, object + 0xB0u, 0x08CDC47Cu);
         put(rt, object + 8u, 0x08CDC468u);
@@ -145,6 +149,7 @@ void func_08C78960(Runtime &rt, AllegrexContext &ctx) {
     const u32 area = argument(ctx, 1);
     const u32 size = argument(ctx, 2);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     if (call(rt, ctx, 0x08B61534u, {buffer + 0x24u}) == 0u) {
         if (area != 0u) {
             if (signed_of(size) > 0) {
@@ -164,6 +169,7 @@ void func_08C792EC(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     const u32 record = argument(ctx, 1);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
     const u32 second = word(rt, record + 4u);
     const u32 first = word(rt, record);
     const u32 fourth = word(rt, record + 0xCu);
@@ -187,6 +193,7 @@ void func_08C792EC(Runtime &rt, AllegrexContext &ctx) {
 void func_08C793C0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
     const u32 part = object + 0xACu;
     const u32 buffer = object + 8u;
     call(rt, ctx, 0x08B65660u, {part, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3)});
@@ -204,6 +211,7 @@ void func_08C794CC(Runtime &rt, AllegrexContext &ctx) {
     const u32 name = argument(ctx, 2);
     const u32 mode = argument(ctx, 3);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     const u32 second = word(rt, record + 4u);
     const u32 first = word(rt, record);
     const u32 fourth = word(rt, record + 0xCu);
@@ -251,6 +259,7 @@ void func_08C79B94(Runtime &rt, AllegrexContext &ctx) {
     const u32 name = argument(ctx, 2);
     const u32 mode = argument(ctx, 3);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     const u32 first = word(rt, record);
     const u32 second = word(rt, record + 4u);
     const u32 fourth = word(rt, record + 0xCu);

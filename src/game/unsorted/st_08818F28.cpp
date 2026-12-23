@@ -265,7 +265,7 @@ void func_0881E7D0(Runtime &rt, AllegrexContext &ctx) {
         move_holder_505(rt, ctx, result, slot);
         return;
     }
-    const u32 entry = call(rt, ctx, 0x0881AEC8u, {owner, key_low, key_high, extra});
+    const u32 entry = call(rt, ctx, 0x0881AEC8u, {owner, 0u, key_low, key_high, extra});
     call(rt, ctx, 0x08857EE4u, {frame.at(0u), entry, 0u});
     move_holder_505(rt, ctx, result, frame.at(0u));
 }

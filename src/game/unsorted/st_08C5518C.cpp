@@ -37,6 +37,7 @@ void func_08C5518C(Runtime &rt, AllegrexContext &ctx) {
     const u32 source = argument(ctx, 1);
     const u32 option = argument(ctx, 2);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     // Every source word is read before the first store through an offset (the objects may overlap).
     const u32 second_table = word(rt, source + 4u);
     const u32 first_table = word(rt, source);
@@ -72,6 +73,7 @@ void func_08C55490(Runtime &rt, AllegrexContext &ctx) {
         const u32 member_table = word(rt, layout + 0xCu);
         const u32 main_table = word(rt, layout + 4u);
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const u32 member_offset = word(rt, member_table - 0xCu);
         const u32 main_offset = word(rt, main_table - 0xCu);
         const u32 main_value = word(rt, layout + 8u);
@@ -95,6 +97,7 @@ void func_08C55490(Runtime &rt, AllegrexContext &ctx) {
 void func_08C565F4(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     call(rt, ctx, 0x08C55FDCu, {frame.at(0u), object, 1u});
     if (u8_at(rt, frame.at(0u)) == 0u) {
         give(ctx, 0xFFFFFFFFu);
@@ -121,6 +124,7 @@ void func_08C575B8(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     const u32 source = argument(ctx, 1);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     call(rt, ctx, 0x08C55FDCu, {frame.at(0u), object, 0u});
     bool failed = source == 0u;
     if (u8_at(rt, frame.at(0u)) != 0u && source != 0u) {

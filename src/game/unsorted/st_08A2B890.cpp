@@ -218,7 +218,7 @@ GT_DECOMP(0x08A2B890u, gt::game::st_08A2B890::func_08A2B890, gt::ReturnKind::Wor
 GT_DECOMP(0x08A2D068u, gt::game::st_08A2B890::func_08A2D068, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2D5A0u, gt::game::st_08A2B890::func_08A2D5A0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2D610u, gt::game::st_08A2B890::func_08A2D610, gt::ReturnKind::Word);
-GT_DECOMP(0x08A2E128u, gt::game::st_08A2B890::func_08A2E128, gt::ReturnKind::Word);
+/*RW 08A2E128*/
 GT_DECOMP(0x08A2E264u, gt::game::st_08A2B890::func_08A2E264, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E328u, gt::game::st_08A2B890::func_08A2E328, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2E39Cu, gt::game::st_08A2B890::func_08A2E39C, gt::ReturnKind::Word);

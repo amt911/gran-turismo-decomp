@@ -16,6 +16,7 @@ void func_08B5FB4C(Runtime &rt, AllegrexContext &ctx) {
     const s32 size = signed_of(argument(ctx, 2));
     const u32 delimiter = argument(ctx, 3) & 0xFFu;
     GuestFrame frame(ctx, 0x30u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
     put(rt, self + 4u, 0u);
     call(rt, ctx, 0x08C55FDCu, {frame.at(0u), self, 1u});
     u32 buffer = buffer_first;
@@ -328,6 +329,7 @@ void func_08B64CD0(Runtime &rt, AllegrexContext &ctx) {
 // (a1, a0, its argument) until the end of the list.
 void func_08B6534C(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const u32 self = argument(ctx, 0);
     const u32 value = argument(ctx, 1);
     for (u32 node = word(rt, self + 0x18u); node != 0u; node = word(rt, node)) {

@@ -25,6 +25,7 @@ void func_08C741BC(Runtime &rt, AllegrexContext &ctx) {
     const u32 other = argument(ctx, 3);
     const u32 number = argument(ctx, 4);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 data = word(rt, string);
     const u32 length = string_length_212(rt, data);
     put(rt, frame.at(0u), count);
@@ -51,6 +52,7 @@ void func_08C742D8(Runtime &rt, AllegrexContext &ctx) {
     const u32 count = argument(ctx, 2);
     const u32 position = argument(ctx, 3);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const u32 data = word(rt, string);
     const u32 length = string_length_212(rt, data);
     if (length < position) {
@@ -83,6 +85,7 @@ void func_08C74FAC(Runtime &rt, AllegrexContext &ctx) {
     const u32 length = argument(ctx, 3);
     const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 4))));
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     const u32 data = word(rt, string);
     const u32 room = 0x3FFFFFFCu - (string_length_212(rt, data) - offset);
     if (length > room) {
@@ -109,6 +112,7 @@ void func_08C7546C(Runtime &rt, AllegrexContext &ctx) {
     const u32 length = call(rt, ctx, guest::strlen, {count});
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         tail_call(ctx, 0x08C752BCu, {string, position, count, length});
     }
 }
@@ -121,6 +125,7 @@ void func_08C7598C(Runtime &rt, AllegrexContext &ctx) {
     const u32 count = argument(ctx, 1);
     const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 2))));
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     if (count != 0u) {
         u32 data = word(rt, string);
         const u32 length = string_length_212(rt, data);
@@ -159,6 +164,7 @@ void func_08C75AF8(Runtime &rt, AllegrexContext &ctx) {
     u32 source = argument(ctx, 1);
     const u32 count = argument(ctx, 2);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     if (count != 0u) {
         u32 data = word(rt, string);
         const u32 length = string_length_212(rt, data);
@@ -205,6 +211,7 @@ void func_08C75C94(Runtime &rt, AllegrexContext &ctx) {
     const u32 position = argument(ctx, 2);
     const u32 count = argument(ctx, 3);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
     u32 source = word(rt, other);
     const u32 other_length = string_length_212(rt, source);
     if (other_length < position) {
@@ -248,6 +255,7 @@ void func_08C75D90(Runtime &rt, AllegrexContext &ctx) {
     const u32 string = argument(ctx, 0);
     const u32 other = argument(ctx, 1);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     u32 text = word(rt, other);
     const u32 length = string_length_212(rt, text);
     if (length != 0u) {

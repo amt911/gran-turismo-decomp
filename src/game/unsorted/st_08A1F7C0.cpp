@@ -209,7 +209,7 @@ void func_08A4AAA4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A1F7C0u, gt::game::st_08A1F7C0::func_08A1F7C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A1F8FCu, gt::game::st_08A1F7C0::func_08A1F8FC, gt::ReturnKind::Word);
+/*RW 08A1F8FC*/
 GT_DECOMP(0x08A1FBA0u, gt::game::st_08A1F7C0::func_08A1FBA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1FCECu, gt::game::st_08A1F7C0::func_08A1FCEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A235F8u, gt::game::st_08A1F7C0::func_08A235F8, gt::ReturnKind::Word);

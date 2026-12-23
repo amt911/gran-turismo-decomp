@@ -301,6 +301,7 @@ void func_08B61DF4(Runtime &rt, AllegrexContext &ctx) {
     const u32 block = argument(ctx, 0);
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (block >= pool_begin && block < pool_end) {
             const u32 offset = block - pool_begin;
             const u32 slot = offset >> 9;

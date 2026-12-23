@@ -104,6 +104,7 @@ void func_08C700E8(Runtime &rt, AllegrexContext &ctx) {
     u32 state = 0u;
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (!sentry_flush_failed_211(rt, ctx, sentry)) return;
         const u32 stream = word(rt, sentry + 4u);
         const u32 table = word(rt, stream);
@@ -121,6 +122,7 @@ void func_08C70190(Runtime &rt, AllegrexContext &ctx) {
     u32 state = 0u;
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (!sentry_flush_failed_211(rt, ctx, sentry)) return;
         const u32 stream = word(rt, sentry + 4u);
         const u32 table = word(rt, stream);
@@ -137,6 +139,7 @@ void func_08C70314(Runtime &rt, AllegrexContext &ctx) {
     u32 state = 0u;
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         if (open_sentry_211(rt, ctx, argument(ctx, 0), argument(ctx, 1), ios, state)) return;
     }
     tail_call(ctx, 0x08C54CFCu, {ios, state});
@@ -148,6 +151,7 @@ void func_08C703AC(Runtime &rt, AllegrexContext &ctx) {
     u32 state = 0u;
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         if (open_sentry_211(rt, ctx, argument(ctx, 0), argument(ctx, 1), ios, state)) return;
     }
     tail_call(ctx, 0x08C54CFCu, {ios, state});
@@ -211,6 +215,7 @@ void func_08C73FE0(Runtime &rt, AllegrexContext &ctx) {
     const u32 position = argument(ctx, 1);
     const u32 count = argument(ctx, 2);
     GuestFrame frame(ctx, 0x30u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     const u32 data = word(rt, argument(ctx, 0));
     const u32 length = word(rt, data - 0xCu);
     if (length < position) {
@@ -232,6 +237,7 @@ void func_08C74110(Runtime &rt, AllegrexContext &ctx) {
     const u32 count = argument(ctx, 2);
     const u32 text = argument(ctx, 3);
     GuestFrame frame(ctx, 0x40u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u}, {31u, 0x34u}});
     const u32 data = word(rt, argument(ctx, 0));
     const u32 length = word(rt, data - 0xCu);
     if (length < position) {

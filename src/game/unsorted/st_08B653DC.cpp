@@ -53,6 +53,7 @@ void func_08B6553C(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         put(rt, object, 0x08CDC1B8u);
         give(ctx, 0x08CDC1B8u);
         call(rt, ctx, 0x08B6534Cu, {object, 0u});
@@ -74,6 +75,7 @@ void func_08B65608(Runtime &rt, AllegrexContext &ctx) {
     const u32 field_4 = argument(ctx, 1);
     const u32 field_8 = argument(ctx, 2);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const u32 node = call(rt, ctx, 0x08B62344u, {0x10u});
     const u32 head = word(rt, list + 0x18u);
     put(rt, node + 4u, field_4);

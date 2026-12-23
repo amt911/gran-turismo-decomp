@@ -15,6 +15,7 @@ void func_08C74458(Runtime &rt, AllegrexContext &ctx) {
     const u32 allocator = argument(ctx, 1);
     const u32 extra = argument(ctx, 2);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const u32 block = call(rt, ctx, 0x08C74398u, {word(rt, string) + extra, word(rt, string + 4u), allocator});
     u32 length = word(rt, string);
     const u32 area = block + 0xCu;
@@ -44,6 +45,7 @@ void func_08C75840(Runtime &rt, AllegrexContext &ctx) {
     const u32 string = argument(ctx, 0);
     const u32 requested = argument(ctx, 1);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     const u32 data = word(rt, string);
     if (word(rt, data - 8u) == requested) {
         const u32 flag = word(rt, data - 4u);
@@ -69,6 +71,7 @@ void func_08C758FC(Runtime &rt, AllegrexContext &ctx) {
     const u32 string = argument(ctx, 0);
     const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 1))));
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     u32 data = word(rt, string);
     u32 length = word(rt, data - 0xCu);
     const u32 new_length = length + 1u;

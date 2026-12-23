@@ -130,6 +130,7 @@ void func_08C61010(Runtime &rt, AllegrexContext &ctx) {
     const u32 flags = argument(ctx, 4);
     const u32 extra_argument = argument(ctx, 5);
     GuestFrame frame(ctx, 0x70u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu}, {30u, 0x60u}, {31u, 0x64u}});
     const u32 left_stream = word(rt, left_range);
     const u32 right_stream = word(rt, right_range);
     const u32 left_position = word(rt, left_range + 4u);
@@ -191,6 +192,7 @@ void func_08C64BB4(Runtime &rt, AllegrexContext &ctx) {
     const u32 flags = argument(ctx, 5);
     const u32 last_value = argument(ctx, 6);
     GuestFrame frame(ctx, 0x60u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u}, {31u, 0x58u}});
     const u32 first_position = word(rt, first_range + 4u);
     const u32 first_stream = word(rt, first_range);
     const u32 second_stream = word(rt, second_range);
@@ -227,6 +229,7 @@ void func_08C69534(Runtime &rt, AllegrexContext &ctx) {
     const u32 flags = argument(ctx, 4);
     const u32 last_value = argument(ctx, 5);
     GuestFrame frame(ctx, 0x70u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu}, {31u, 0x60u}});
     const u32 second_stream = word(rt, second_range);
     const u32 first_position = word(rt, first_range + 4u);
     const u32 first_stream = word(rt, first_range);

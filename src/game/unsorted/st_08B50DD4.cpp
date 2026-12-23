@@ -98,6 +98,7 @@ void func_08B5C2F8(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = argument(ctx, 0), handle = argument(ctx, 1);
     const u32 index = argument(ctx, 2) * 4u;
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     put(rt, 0x08D6E12Cu, call(rt, ctx, 0x08C7A888u));
     const u32 slot = word(rt, owner + 0xCu) + index;
     if (word(rt, slot) == 0u) {
@@ -116,6 +117,7 @@ void func_08B5C2F8(Runtime &rt, AllegrexContext &ctx) {
 void func_08B5D3DC(Runtime &rt, AllegrexContext &ctx) {
     const u32 container = argument(ctx, 0), temporary = argument(ctx, 1), element = argument(ctx, 2);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     if (element == 0u) return;
     const u32 index = call(rt, ctx, 0x08B5C2B0u, {temporary});
     if (word(rt, container + 8u) - 1u < index) {
@@ -209,6 +211,7 @@ void func_08C74398(Runtime &rt, AllegrexContext &ctx) {
     const u32 capacity = argument(ctx, 0);
     const u32 length = argument(ctx, 1);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (capacity > 0x3FFFFFFCu) {
         call(rt, ctx, 0x08B5ADDCu, {0x08CB585Cu});
         call(rt, ctx, 0x08B75710u);

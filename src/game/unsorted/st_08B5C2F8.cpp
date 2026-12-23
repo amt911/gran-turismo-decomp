@@ -14,6 +14,7 @@ using namespace gt::game::structured;
 void func_08B5D1E0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0), other = argument(ctx, 1);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     call(rt, ctx, 0x08B6085Cu, {word(rt, other), 1u});
     const u32 old = word(rt, self);
     if (call(rt, ctx, 0x08B60804u, {old, 0xFFFFFFFFu}) == 1u && old != 0u) {
@@ -30,6 +31,7 @@ void func_08B5D2BC(Runtime &rt, AllegrexContext &ctx) {
     const u32 pointer = word(rt, argument(ctx, 0));
     {
         GuestFrame frame(ctx, 0x10u);
+        const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (call(rt, ctx, 0x08B60804u, {pointer, 0xFFFFFFFFu}) != 1u || pointer == 0u) return;
         call(rt, ctx, 0x08B5CC1Cu, {pointer});
     }
@@ -40,6 +42,7 @@ void func_08B5D2BC(Runtime &rt, AllegrexContext &ctx) {
 void func_08B5D72C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0), value = argument(ctx, 1), list = argument(ctx, 2);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     u32 element = word(rt, list);
     if (element == 0u) return;
     u32 cursor = list + 4u;
@@ -57,6 +60,7 @@ void func_08B5D72C(Runtime &rt, AllegrexContext &ctx) {
 void func_08B5DF40(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0), pointer = argument(ctx, 1);
     GuestFrame frame(ctx, 0x30u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     call(rt, ctx, 0x08B5DE48u, {self, pointer});
     put(rt, 0x08D6E134u, call(rt, ctx, 0x08C7A888u));
     const u32 previous = word(rt, 0x08D6E120u);
@@ -82,6 +86,7 @@ void func_08B5DF40(Runtime &rt, AllegrexContext &ctx) {
 void func_08B5E0EC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     put(rt, self, 0u);
     call(rt, ctx, 0x08B5DE48u, {self});
     put(rt, 0x08D6E134u, call(rt, ctx, 0x08C7A888u));
@@ -97,6 +102,7 @@ void func_08B5E0EC(Runtime &rt, AllegrexContext &ctx) {
 void func_08B5E1DC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x10u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     put(rt, self, 0u);
     call(rt, ctx, 0x08B5DE48u, {self});
     put(rt, 0x08D6E134u, call(rt, ctx, 0x08C7A888u));
@@ -113,6 +119,7 @@ void func_08B5E1DC(Runtime &rt, AllegrexContext &ctx) {
 void func_08B5E950(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = word(rt, self + 4u);
     const u32 node = link - 0xCu;
     put(rt, self, 0x08CDAEE0u);
@@ -129,6 +136,7 @@ void func_08B5E950(Runtime &rt, AllegrexContext &ctx) {
 void func_08B5ED58(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
     GuestFrame frame(ctx, 0x20u);
+    const Saved callers(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = word(rt, self + 4u);
     const u32 node = link - 0xCu;
     put(rt, self, 0x08CDAEC8u);
