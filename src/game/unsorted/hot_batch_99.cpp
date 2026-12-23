@@ -417,60 +417,6 @@ void func_088B29FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x088B2994u, {word(rt, ctx.gpr[4] + 4u)});
 }
 
-// func_08C3E4E8(first = a0, middle = a1, last = a2): the heap-building and replacement step of a partial sort over 8-byte records (a signed high word at +4, an unsigned low word at +0). With s5 = (middle - first) bytes >= 0x10 a heap is built over the first s5 / 8 records by calling func_08C3E380(first, i, count, a3, rec.lo, rec.hi, &rec) from the middle node
-// (s2 = (count - 2) / 2) down to 0; then every record from `middle` below `last` that orders before the root (high word less, or equal with a smaller low word) is swapped with the root (root = record, func_08C3E380(first, 0, count, a3, old.lo, old.hi, &record)); it ends in a tail jump func_08C3E450(first, middle, s0).
-// s0 is not initialised when the first loop is skipped or when middle >= last: the tail then passes the caller's s0 (or the first loop's last value), as the original does (a callee-saved register read before it is written).
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (signed_of(root_hi) < signed_of(a3)) {`; `} else if (a3 != root_hi) {`; `if (replace) {`.
-void func_08C3E4E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t first = ctx.gpr[4];
-    const std::uint32_t middle = ctx.gpr[5];
-    const std::uint32_t last = ctx.gpr[6];
-    const std::uint32_t bytes = middle - first;
-    std::uint32_t s0 = ctx.gpr[16];
-    if (!(signed_of(bytes) < 0x10)) {
-        const std::uint32_t count = static_cast<std::uint32_t>(signed_of(bytes) >> 3);
-        const std::uint32_t minus2 = count - 2u;
-        const std::uint32_t s2 = static_cast<std::uint32_t>(signed_of((minus2 >> 31) + minus2) >> 1);
-        s0 = first + (s2 << 3);
-        std::uint32_t s1 = 0u;
-        for (;;) {
-            const std::uint32_t lo = word(rt, s0);
-            const std::uint32_t hi = word(rt, s0 + 4u);
-            (void)call_set(rt, ctx, 0x08C3E380u, {first, s2 - s1, count, ctx.gpr[7], lo, hi, s0});
-            s0 -= 8u;
-            if (s2 == s1) break;
-            ++s1;
-        }
-    }
-    if (middle < last) {
-        const std::uint32_t count = static_cast<std::uint32_t>(signed_of(bytes) >> 3);
-        s0 = middle;
-        do {
-            const std::uint32_t a3 = word(rt, s0 + 4u);
-            const std::uint32_t root_hi = word(rt, first + 4u);
-            bool replace;
-            if (signed_of(root_hi) < signed_of(a3)) {
-                replace = true;
-            } else if (a3 != root_hi) {
-                replace = false;
-            } else {
-                replace = word(rt, first) < word(rt, s0);
-            }
-            if (replace) {
-                const std::uint32_t root_lo = word(rt, first);
-                const std::uint32_t lo = word(rt, s0);
-                const std::uint32_t hi = word(rt, s0 + 4u);
-                put(rt, s0, root_lo);
-                put(rt, s0 + 4u, root_hi);
-                (void)call_set(rt, ctx, 0x08C3E380u, {first, 0u, count, a3, lo, hi, s0});
-            }
-            s0 += 8u;
-        } while (s0 < last);
-    }
-    tail_call(ctx, 0x08C3E450u, {first, middle, s0});
-}
-
 // func_08B58874(mode = a0): one bit of the graphics library's dirty set per mode, handed to func_08B58814(state, 1 << n) as a tail jump (a0 = 0x08D6CE00, a1 = 1 << n; every other argument register stays the caller's). n = mode - 0x64 for modes 0x64..0x6A and 0x6C..0x75 (v0 = 1 for the first range,
 // 0 for 0x6C..0x6D, 1 for 0x6F..0x75), 7 for mode 2, 10 for mode 0x8002 (v0 = 0x8002). Modes 0x77 and 0x78 set a byte (state[0x148] / state[0x240] = 1) and a flag in the word at state + 0x6C (|= 8 / |= 0x200) and answer v0 = state. Every other mode (0, 1, 3..0x63, 0x6B, 0x6E, 0x76, 0x79..) returns with v0 = 0 (0x8002 for the modes above 0x78 that are not 0x8002).
 // v1 is the shift (mode - 0x64) or the new flag word as the original leaves it; the tail callee sets a2 / a3 itself before it reads them.
@@ -1722,39 +1668,6 @@ void func_0886AAA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08C053E8(binding = a0, a1, holder = a2, a3, arg = t0; f12 result of nothing): two pointer-to-member-function pairs (function word / adjustment word: binding[0x14] / [0x18] and [0x1C] / [0x20]; an odd adjustment means "virtual": the function word is an offset into the vtable of the adjusted object). s3 = func_08AA2A30(arg); f20 = func_08AA2898(arg + 4)'s float;
-// r = the first member called on holder[0] + (adj1 >> 1) (v0 of the call); then a tail jump to the second member with a0 = r + (adj2 >> 1), a1 = s3, f12 = f20.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `const std::uint32_t target1 = (adjust1 & 1u) != 0u ? word(rt, word(rt, this1) + function1) : function1;`; `const std::uint32_t target2 = (adjust2 & 1u) != 0u ? word(rt, word(rt, this2) + function2) : function2;`; `ctx.gpr[2] = (adjust2 & 1u) != 0u ? word(rt, this2) + function2 : 0u;  // v0 = the address of the vtable entry (virtual) or the masked adjustment (0)`.
-void func_08C053E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t binding = ctx.gpr[4];
-    const std::uint32_t holder = ctx.gpr[6];
-    const std::uint32_t arg = ctx.gpr[8];
-    (void)call_set(rt, ctx, 0x08AA2A30u, {arg});
-    const std::uint32_t s3 = ctx.gpr[2];
-    (void)call_keep(rt, ctx, 0x08AA2898u, {arg + 4u}, {});
-    const float f20 = ctx.fpr[0];
-    const std::uint32_t adjust1 = word(rt, binding + 0x18u);
-    const std::uint32_t function1 = word(rt, binding + 0x14u);
-    const std::uint32_t object = word(rt, holder);
-    const std::uint32_t this1 = object + static_cast<std::uint32_t>(signed_of(adjust1) >> 1);
-    const std::uint32_t target1 = (adjust1 & 1u) != 0u ? word(rt, word(rt, this1) + function1) : function1;
-    // The member is entered with v1 = adjust1 & 1 (andi at 0x08C05434) and, on the virtual arm, v0 = the address of the
-    // vtable entry (0x08C05454-58); on the other arm v0 is still func_08AA2898's. A member that never writes v0 returns them.
-    ctx.gpr[3] = adjust1 & 1u;
-    if ((adjust1 & 1u) != 0u) ctx.gpr[2] = word(rt, this1) + function1;
-    const std::uint32_t result = call_set(rt, ctx, target1, {this1, adjust1, function1, target1});
-    const std::uint32_t adjust2 = word(rt, binding + 0x20u);
-    const std::uint32_t function2 = word(rt, binding + 0x1Cu);
-    const std::uint32_t this2 = result + static_cast<std::uint32_t>(signed_of(adjust2) >> 1);
-    const std::uint32_t target2 = (adjust2 & 1u) != 0u ? word(rt, word(rt, this2) + function2) : function2;
-    ctx.fpr[12] = f20;
-    ctx.gpr[2] = (adjust2 & 1u) != 0u ? word(rt, this2) + function2 : 0u;  // v0 = the address of the vtable entry (virtual) or the masked adjustment (0)
-    ctx.gpr[3] = (adjust2 & 1u) != 0u ? function2 : static_cast<std::uint32_t>(signed_of(adjust2) >> 1);
-    ctx.gpr[25] = target2;
-    tail_call(ctx, target2, {this2, s3});
-}
-
 // @@END
 
 }  // namespace
@@ -1781,7 +1694,6 @@ HOT99(0x08B2E314u, func_08B2E314, Word);
 HOT99(0x08B5596Cu, func_08B5596C, Word);
 HOT99(0x08B7C830u, func_08B7C830, Word);
 HOT99(0x088B29FCu, func_088B29FC, Word);
-HOT99(0x08C3E4E8u, func_08C3E4E8, Word);
 HOT99(0x08B58874u, func_08B58874, Word);
 HOT99(0x08B52578u, func_08B52578, Word);
 // HOT99(0x08B57968u, func_08B57968, Word);  // HOT99: 109 compared cases all take the f12 == constant arm of kind 7 (idempotent writes, none changed memory); the other four arms never ran
@@ -1810,7 +1722,6 @@ HOT99(0x08C1BF48u, func_08C1BF48, DoubleWord);
 // HOT99(0x08978080u, func_08978080, Word);  // HOT99: compared 0 in every run (all 25 cases not comparable: the tail callee func_089C4558 reaches the sceDisplay import)
 HOT99(0x08AA1D7Cu, func_08AA1D7C, Word);
 HOT99(0x0886AAA4u, func_0886AAA4, Word);
-HOT99(0x08C053E8u, func_08C053E8, Word);
 // HOT99(0x08B948FCu, func_08B948FC, DoubleWord);  // no comparable synthetic case yet
 HOT99(0x08BAF940u, func_08BAF940, DoubleWord);
 // HOT99(0x08BF6F58u, func_08BF6F58, DoubleWord);  // no comparable synthetic case yet

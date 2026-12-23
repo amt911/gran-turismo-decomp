@@ -166,59 +166,6 @@ struct IndexedLookup {
 // a1 (five floats, a word at +8 and two objects via 0x089FB570), then shrinks the container's end by one record and destroys
 // that record through its vtable's first virtual. v0 = a1, the buffer.
 
-// 0x08C581D0 (a0 = self, a1 = output word): fills a stack scratch through 0x08C55FDC and, when its first byte is set, asks the
-// base object's handler at +0x84 (virtual +0xC with out-parameters in the frame) for a value, stores it at *a1 and, when the
-// handler's flags are set, ors them into the object's +0x14. v0 = self; a missing handler throws through 0x08B5A9FC.
-void func_08C581D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = out;
-    call(rt, ctx, 0x08C55FDCu, {frame.at(0u), self, 0u});
-    if (rt.memory().load8(frame.at(0u)) == 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    put(rt, frame.at(4u), 0u);
-    const u32 base = self + word(rt, word(rt, self) - 0xCu);
-    const u32 handler = word(rt, base + 0x84u);
-    if (handler == 0u) {
-        call(rt, ctx, 0x08B5A9FCu, {});
-        ctx.gpr[2] = self;
-        return;
-    }
-    const u32 table = word(rt, handler);
-    put(rt, frame.at(0x1Cu), word(rt, base + 0x78u));
-    put(rt, frame.at(0x18u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x20u), 0xFFFFFFFFu);
-    put(rt, frame.at(0x14u), 0u);
-    const u32 method = word(rt, table + 0xCu);
-    ctx.gpr[2] = method;
-    ctx.gpr[10] = table;
-    const GuestResult result = call_indirect_result(rt, ctx, method,
-                                                    {handler, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u),
-                                                     frame.at(8u)});
-    put(rt, frame.at(0xCu), result.v0);
-    put(rt, frame.at(0x10u), result.v1);
-    put(rt, frame.at(0x30u), result.v0);
-    put(rt, frame.at(0x34u), result.v1);
-    u32 flags = word(rt, frame.at(4u));
-    if ((flags & 4u) != 0u) {
-        flags |= 4u;
-        put(rt, frame.at(4u), flags);  // this path jumps over the store of the value
-    } else {
-        put(rt, out, word(rt, frame.at(8u)));
-    }
-    if (flags == 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    const u32 object = self + word(rt, word(rt, self) - 0xCu);
-    call(rt, ctx, 0x08C54CFCu, {object, word(rt, object + 0x14u) | flags});
-    ctx.gpr[2] = self;
-}
 // The smart-pointer temporary the asm releases: a header word at `address`, whose -0xC word is the shared empty block
 // (0x08D74FD0, not released); otherwise 0x08B60804 settles the reference count and 0x08B8542C frees it when it is not positive.
 u32 release_block(Runtime &rt, AllegrexContext &ctx, u32 address) {
@@ -357,4 +304,3 @@ void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_disp
 NEW19(0x08A7531Cu, func_08A7531C, Word);
 NEW19(0x08BD74BCu, func_08BD74BC, Word);
 NEW19(0x08BD787Cu, func_08BD787C, Word);
-NEW19(0x08C581D0u, func_08C581D0, Word);

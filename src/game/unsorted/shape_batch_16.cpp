@@ -70,45 +70,6 @@ void func_08B5927C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// Calls a member-pointer getter for a float and an object, then tail-calls a member-pointer setter with both.
-void func_08C38110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 pointer = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    const GuestResult first = call_guest(rt, ctx, 0x08AA2898u, {ctx.gpr[8]}, {});
-    ctx.gpr[2] = first.v0;
-    ctx.gpr[3] = first.v1;
-    const float value = first.f0;
-    const u32 getAdjust = word(rt, self + 0x18u);
-    const u32 base = word(rt, pointer);
-    const u32 getEntry = word(rt, self + 0x14u);
-    const u32 object = base + static_cast<u32>(static_cast<s32>(getAdjust) >> 1);
-    u32 getter = getEntry;
-    if ((getAdjust & 1u) != 0u) {
-        const u32 slot = word(rt, object) + getEntry;
-        ctx.gpr[2] = slot;
-        getter = word(rt, slot);
-    }
-    const u32 target = call(rt, ctx, getter, {object, getAdjust, getEntry, getter});
-    const u32 setAdjust = word(rt, self + 0x20u);
-    const u32 shift = static_cast<u32>(static_cast<s32>(setAdjust) >> 1);
-    const u32 receiver = target + shift;
-    u32 setter = 0u;
-    ctx.gpr[2] = setAdjust & 1u;
-    ctx.gpr[3] = shift;
-    if ((setAdjust & 1u) != 0u) {
-        const u32 entry = word(rt, self + 0x1Cu);
-        const u32 slot = word(rt, receiver) + entry;
-        ctx.gpr[3] = entry;
-        ctx.gpr[2] = slot;
-        setter = word(rt, slot);
-    } else {
-        setter = word(rt, self + 0x1Cu);
-    }
-    ctx.fpr[12] = value;
-    gt::tail_call(ctx, setter, {receiver, target});
-}
-
 // Scales the integer at +0xF0 to seconds, hands it to four setters of one global object and finishes the screen setup.
 void func_08ACF2D4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -974,7 +935,6 @@ void func_08805090(Runtime &rt, AllegrexContext &ctx) {
 #define SHAPE16(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_16::name, gt::ReturnKind::kind)
 
 SHAPE16(0x08B5927Cu, func_08B5927C, Word);
-SHAPE16(0x08C38110u, func_08C38110, Word);
 SHAPE16(0x08ACF2D4u, func_08ACF2D4, Word);
 SHAPE16(0x08AE8118u, func_08AE8118, Word);
 SHAPE16(0x08974558u, func_08974558, Void);

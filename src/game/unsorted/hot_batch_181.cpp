@@ -1589,45 +1589,6 @@ void func_08C470B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = destination;
 }
-// Drops a reference: a0 gets the vtable 0x08CDA8F8 and the object at word(a0 + 4) loses one count (stored at its +4). When that reaches zero, the object's
-// virtual at +4 is tail-called with the object as `this`.
-void func_08C50CCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[4];
-    const u32 object = word(rt, slot + 4u);
-    put(rt, slot, 0x08CDA8F8u);
-    ctx.gpr[2] = 0x08CDA8F8u;
-    ctx.gpr[3] = object;
-    if (object == 0u) return;
-    const u32 count = word(rt, object + 4u) - 1u;
-    put(rt, object + 4u, count);
-    ctx.gpr[2] = count;
-    ctx.gpr[4] = object;
-    if (count != 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 destructor = word(rt, vtable + 4u);
-    ctx.gpr[25] = destructor;
-    tail_call(ctx, destructor, {object});
-}
-// func_08C50CCC with other constants:
-void func_08C50D0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[4];
-    const u32 object = word(rt, slot + 4u);
-    put(rt, slot, 0x08CDA8F8u);
-    ctx.gpr[2] = 0x08CDA8F8u;
-    ctx.gpr[3] = object;
-    if (object == 0u) return;
-    const u32 count = word(rt, object + 4u) - 1u;
-    put(rt, object + 4u, count);
-    ctx.gpr[2] = count;
-    ctx.gpr[4] = object;
-    if (count != 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 destructor = word(rt, vtable + 4u);
-    ctx.gpr[25] = destructor;
-    tail_call(ctx, destructor, {object});
-}
 void func_08C74EE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     const u32 second = ctx.gpr[5];
@@ -1861,8 +1822,6 @@ HOT181(0x08C1FC50u, func_08C1FC50, Word);
 HOT181(0x08C3C800u, func_08C3C800, Word);
 HOT181(0x08C46324u, func_08C46324, Float);
 HOT181(0x08C470B4u, func_08C470B4, Word);
-HOT181(0x08C50CCCu, func_08C50CCC, Word);
-HOT181(0x08C50D0Cu, func_08C50D0C, Word);
 HOT181(0x08C74EE4u, func_08C74EE4, Word);
 HOT181(0x08C74F6Cu, func_08C74F6C, Word);
 HOT181(0x08C75170u, func_08C75170, Word);

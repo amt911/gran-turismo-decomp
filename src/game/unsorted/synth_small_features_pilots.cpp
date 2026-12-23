@@ -138,83 +138,9 @@ void func_08C53ED0(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08C64D48 (a0 = the owner, a1 / a2 = pointers to two word pairs, a3 = a flag byte, t0 = the context object, t1 = a
-// scratch pointer the helper fills, t2 = the destination the copy goes to): runs the helper 0x08C637BC (flag set) or
-// 0x08C61C54 (flag clear) on the pairs, keeping its two-word answer in the frame, then reads the length stored before the
-// answer's text (word at [frame+4] - 0xC) and copies that many bytes through a block it allocates on the stack
-// (`alloca`: (length + 0x1E) rounded down to 16, kept in s7 as the block): through the virtual slot 0x1C of the context's
-// object (0x08B64C80 answers it) in mode 2 and 3.., straight 0x08B79A88 in mode 1, and for mode 0 after the object filled
-// the 256-byte identity table in the frame and compared it (0x08B36170) with the object's own. 0x08C74DD8 then copies
-// the block to t2. The text header is released (0x08B60804 / 0x08C74884) unless it is the shared empty one (0x08D77498).
-// v0:v1 = the helper's answer, read back from the frame.
-void func_08C64D48(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmptyText = 0x08D77498u;
-    GuestVarFrame frame(ctx, 0x190u);
-    SavedRegs saved(ctx);
-    ctx.gpr[30] = frame.base();  // the original keeps fp = sp after its fixed frame
-    const u32 self = ctx.gpr[4];
-    const u32 pair_a = ctx.gpr[5];
-    const u32 pair_b = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    const u32 owner = ctx.gpr[8];
-    const u32 scratch = ctx.gpr[9];
-    const u32 a_high = word(rt, pair_a + 4u);
-    const u32 a_low = word(rt, pair_a);
-    const u32 b_low = word(rt, pair_b);
-    const u32 b_high = word(rt, pair_b + 4u);
-    put(rt, frame.at(0x144u), ctx.gpr[10]);
-    put(rt, frame.at(0x1Cu), a_high);
-    put(rt, frame.at(0x18u), a_low);
-    put(rt, frame.at(0x14u), b_high);
-    put(rt, frame.at(0x10u), b_low);
-    const u32 object = call(rt, ctx, 0x08B64C80u, {owner + 0x6Cu});  // s3
-    put(rt, frame.at(4u), kEmptyText + 0xCu);
-    const GuestResult answer = call_pair(rt, ctx, flag != 0u ? 0x08C637BCu : 0x08C61C54u,
-                                         {self, frame.at(0x18u), frame.at(0x10u), owner, scratch, frame.at(4u)});
-    u32 text = word(rt, frame.at(4u));  // s2: the helper may have replaced it
-    put(rt, frame.at(0x20u), answer.v0);
-    put(rt, frame.at(0x24u), answer.v1);
-    put(rt, frame.at(0x130u), answer.v0);
-    put(rt, frame.at(0x134u), answer.v1);
-    const u32 length = word(rt, text - 0xCu);  // s1
-    u32 low_word = word(rt, frame.at(0x20u));
-    if (length != 0u) {
-        const s32 mode = signed_byte_at(rt, object + 0x1Cu);
-        const u32 block = frame.alloca_bytes(length, 0x1Eu, 4u);  // s7 = sp
-        put(rt, frame.at(0x140u), text + length);
-        if (mode == 1) {
-            call(rt, ctx, 0x08B79A88u, {block, text, word(rt, frame.at(0x140u)) - text});
-        } else {
-            bool second = false;
-            if (mode == 0) {
-                for (u32 i = 0u; i < 0x100u; ++i) put_byte(rt, frame.at(0x28u) + i, i);  // the identity table
-                call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, frame.at(0x28u), frame.at(0x128u), object + 0x1Du});
-                put_byte(rt, object + 0x1Cu, 1u);
-                second = call(rt, ctx, 0x08B36170u, {frame.at(0x28u), object + 0x1Du, 0x100u}) != 0u;
-            }
-            if (second) put_byte(rt, object + 0x1Cu, 2u);
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 0x1Cu), {object, text, word(rt, frame.at(0x140u)), block});
-        }
-        call(rt, ctx, 0x08C74DD8u, {word(rt, frame.at(0x144u)), block, length});
-        text = word(rt, frame.at(4u));
-        low_word = word(rt, frame.at(0x20u));
-    }
-    const u32 high_word = word(rt, frame.at(0x24u));
-    const u32 header = text - 0xCu;  // s0
-    put(rt, frame.at(8u), low_word);
-    put(rt, frame.at(0xCu), high_word);
-    if (kEmptyText != header) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08C74884u, {header, frame.base()});
-    }
-    ctx.gpr[2] = word(rt, frame.at(8u));
-    ctx.gpr[3] = word(rt, frame.at(0xCu));
-}
-
 } // namespace
 } // namespace synth_small_features
 } // namespace gt::game
 
 GT_DECOMP(0x08AD2204u, gt::game::synth_small_features::func_08AD2204, gt::ReturnKind::Word);
 GT_DECOMP(0x08C53ED0u, gt::game::synth_small_features::func_08C53ED0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C64D48u, gt::game::synth_small_features::func_08C64D48, gt::ReturnKind::DoubleWord);

@@ -178,50 +178,6 @@ void func_08B59508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B59210u, {self, 0x40u, word(rt, self + 0x2E0u + 0xD08u)});
 }
 
-// func_08C436F4(this, a1, index, a3, t0): entry `index` of the table at this[0xC] (stride 0x30; the count is the halfword this[4]) with a non-null handle at +0x18 (stored to the
-// frame): s = a3, or this[0x1A] when a3 is 0. The entry is used when its byte +0x13 is 0, or s[10] has bit 0 set, or (bit 1 of s[10]: func_08B542AC(handle, entry[0x14])
-// / else func_08B543B4(handle, entry[0x14])) answers non-zero; then func_08C426A0(this, a1, index, s, &handle, t0) runs until it answers 0 and the result is 1.
-// Every other path answers 0 (index out of range, no handle, or the check refuses).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an index at or above the count and a null handle (both end with v0 = 0; the handle is stored to the frame in the delay slot before the test), the owner taken from this[0x1A] (a3 == 0), and every case with a non-zero byte at entry + 0x13: bit 0 of the owner's word at +0x28 skips the checks, bit 1 picks func_08B542AC (else func_08B543B4) called with the byte (v1 holds the `lbu`, not the handle) and entry[0x14], and a zero answer ends with v0 = 0. The compared cases all have that byte 0.
-void func_08C436F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], second = ctx.gpr[5], index = ctx.gpr[6], third = ctx.gpr[7], fifth = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    if (!(index < rt.memory().load16(self + 0x10u))) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t entry = word(rt, self + 0x30u) + index * 0x30u;
-    const std::uint32_t handle = word(rt, entry + 0x18u);
-    put(rt, frame.at(0u), handle);
-    if (handle == 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    const std::uint32_t owner = third == 0u ? word(rt, self + 0x68u) : third;
-    const std::uint32_t kind = rt.memory().load8(entry + 0x13u);  // v1 now holds this byte, not the handle: the checks below are called with it
-    ctx.gpr[3] = kind;
-    if (kind != 0u) {
-        const std::uint32_t flags = word(rt, owner + 0x28u);
-        if ((flags & 1u) == 0u) {
-            const std::uint32_t extra = word(rt, entry + 0x14u);
-            std::uint32_t answer;
-            if ((flags & 2u) != 0u) {
-                answer = call_keep(rt, ctx, 0x08B542ACu, {kind, extra});
-            } else {
-                answer = call_keep(rt, ctx, 0x08B543B4u, {kind, extra});
-            }
-            if (answer == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-    }
-    while (call_keep(rt, ctx, 0x08C426A0u, {self, second, index, owner, frame.at(0u), fifth}) != 0u) {
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // func_089E0E68(this, a1): three optional children at this[0x210], this[0x220] and this[0x218]: the first one must answer its virtual slot 0x28 (else the function ends with
 // v0 = 0); then func_089E0D60(this, a1, second) when the second exists and answers slot 0x28; func_089E0B3C(this, a1, first) always; and the tail call
 // func_089E0DE4(this, a1, third) when the third exists and answers slot 0x28.
@@ -1742,7 +1698,6 @@ void func_08B84A2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT81(0x08B54FB8u, func_08B54FB8, Word);
 HOT81(0x08B864ECu, func_08B864EC, Word);
 HOT81(0x08B59508u, func_08B59508, Word);
-HOT81(0x08C436F4u, func_08C436F4, Word);
 HOT81(0x089E0E68u, func_089E0E68, Word);
 HOT81(0x08BAA778u, func_08BAA778, Word);
 HOT81(0x08BE6154u, func_08BE6154, Word);

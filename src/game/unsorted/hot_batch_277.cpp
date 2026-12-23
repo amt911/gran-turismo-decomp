@@ -138,53 +138,6 @@ void func_08B4B6B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, out + 0x8u, ((fa(0x0u) * fb(0x4u) - fb(0x0u) * fa(0x4u)) + fb(0xCu) * fa(0x8u)) + fa(0xCu) * fb(0x8u));
     put_float(rt, out + 0xCu, ((fa(0xCu) * fb(0xCu) - fa(0x0u) * fb(0x0u)) - fa(0x4u) * fb(0x4u)) - fa(0x8u) * fb(0x8u));
 }
-// 0x08C44434 (a0 = the object, a1, a2 = index, a3, t0, t1): returns 0 when index is not below the object's halfword +0x10, or
-// when the entry at object +0x30 + index * 48 has no word at +0x18. Otherwise the entry's flags (+0x13, and +0x28 of the
-// object's +0x68 word when a3 is 0) pick a gate: 0x08B543B4 or 0x08B542AC must pass unless the flags allow the call directly. Then
-// 0x08C437F8(object, a1, index, a3, sp, t1) runs until it returns 0, and v0 = 1.
-void func_08C44434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 index = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    if (!(index < load16(object + 0x10u))) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 entry = word(rt, object + 0x30u) + ((index << 6) - (index << 4));
-    const u32 link = word(rt, entry + 0x18u);
-    put(rt, frame.at(0u), link);
-    if (link == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 s1 = a3 == 0u ? word(rt, object + 0x68u) : a3;
-    const u32 kind = load8(entry + 0x13u);
-    const u32 entry14 = word(rt, entry + 0x14u);
-    if (kind != 0u) {
-        const u32 flags = word(rt, s1 + 0x28u);
-        if ((flags & 1u) == 0u) {
-            if ((flags & 2u) == 0u) {
-                if (call_set(rt, ctx, 0x08B543B4u, {kind, entry14}) == 0u) {
-                    ctx.gpr[2] = 0u;
-                    return;
-                }
-            } else if (call_set(rt, ctx, 0x08B542ACu, {kind, entry14}) == 0u) {
-                ctx.gpr[2] = 0u;
-                return;
-            }
-        }
-    }
-    u32 r = 0u;
-    do {
-        r = call_set(rt, ctx, 0x08C437F8u, {object, a1, index, s1, frame.at(0u), t0});
-    } while (r != 0u);
-    ctx.gpr[2] = 1u;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -198,4 +151,3 @@ void func_08C44434(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT277(0x089D9A84u, func_089D9A84, Word);  // no comparable synthetic case yet
 HOT277(0x08ADE3A8u, func_08ADE3A8, Word);
 HOT277(0x08B4B6B0u, func_08B4B6B0, Word);
-HOT277(0x08C44434u, func_08C44434, Word);

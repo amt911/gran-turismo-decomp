@@ -149,107 +149,6 @@ void func_08C67154(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, fp + 8u);
 }
 
-void func_08C67BD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 iterator = ctx.gpr[5];
-    const u32 ios = ctx.gpr[6];
-    const u32 fill = sext8(ctx.gpr[7]);
-    const u32 value_low = ctx.gpr[8];
-    const u32 value_high = ctx.gpr[9];
-    GuestVarFrame frame(ctx, 0x70u);
-    const u32 fp = frame.base();  // the alloca blocks below move sp
-
-    const u32 sink_in = word(rt, iterator);
-    const u32 failed_in = byte_u(rt, iterator + 4u);
-    put(rt, fp + 0x18u, out);
-    put(rt, fp + 0x1Cu, fill);
-    put(rt, fp + 0x14u, sink_in);
-    put(rt, fp + 0x10u, failed_in);
-    const u32 index = call_full(rt, ctx, 0x08B5C2B0u, {kLocaleIdWord}).v0;
-    const u32 locale = word(rt, ios + 0x6Cu);
-    put(rt, fp + 0x20u, 0u);
-    const u32 slot = word(rt, locale + 0xCu) + (index << 2);
-    u32 cache = word(rt, slot);
-    put(rt, fp + 0x24u, 0u);
-    if (cache == 0u) {
-        const u32 locale_slot = ios + 0x6Cu;
-        (void)build_cache(rt, ctx, locale_slot, index);
-        cache = word(rt, slot);
-    }
-
-    const u32 flags = word(rt, ios + 0xCu);
-    ctx.gpr[29] -= 0x40u;
-    const u32 alphabet = cache + 0x26u;
-    u32 length = call_full(rt, ctx, 0x08C5B850u,
-                           {ctx.gpr[29] + 0x28u, ctx.gpr[5], value_low, value_high, alphabet, flags, 0u})
-                     .v0;
-    const u32 grouping = byte_u(rt, cache + 0x10u);
-    u32 digits = ctx.gpr[29] - length + 0x28u;
-    put(rt, fp + 0u, length);
-
-    if (grouping != 0u) {
-        (void)frame.alloca_bytes(length << 1, 0x20u, 4u);
-        const u32 grouped = ctx.gpr[29] + 2u;
-        const u32 last = sext8(byte_u(rt, cache + 0x25u));
-        const u32 group_text = word(rt, cache + 8u);
-        const u32 group_size = word(rt, cache + 0xCu);
-        (void)call_full(rt, ctx, 0x08C59E34u,
-                        {word(rt, fp + 0x18u), group_text, group_size, last, ios, grouped, digits, fp + 0u});
-        digits = grouped;
-    }
-
-    const u32 base = flags & 0x4Au;
-    if (base == 0x40u) {
-        if ((flags & 0x200u) != 0u && (value_low | value_high) != 0u) {
-            length = word(rt, fp + 0u);
-            const u32 zero = byte_u(rt, alphabet + 4u);
-            digits -= 1u;
-            length += 1u;
-            put8(rt, digits, zero);
-            put(rt, fp + 0u, length);
-        }
-    } else if (base == 8u) {
-        if ((flags & 0x200u) != 0u && (value_low | value_high) != 0u) {
-            const u32 letter = byte_u(rt, alphabet + ((flags >> 14) & 1u) + 2u);
-            length = word(rt, fp + 0u);
-            put8(rt, digits - 1u, letter);
-            length += 2u;
-            digits -= 2u;
-            const u32 zero = byte_u(rt, alphabet + 4u);
-            put(rt, fp + 0u, length);
-            put8(rt, digits, zero);
-        }
-    }
-
-    length = word(rt, fp + 0u);
-    const u32 width = word(rt, ios + 8u);
-    if (signed_of(length) < signed_of(width)) {
-        (void)frame.alloca_bytes(width, 0x1Eu, 4u);
-        const u32 buffer = ctx.gpr[29];
-        (void)call_full(rt, ctx, 0x08C5F858u,
-                        {word(rt, fp + 0x18u), word(rt, fp + 0x1Cu), width, ios, buffer, digits, fp + 0u});
-        length = word(rt, fp + 0u);
-        digits = buffer;
-    }
-
-    const u32 failed = word(rt, fp + 0x10u);
-    put(rt, ios + 8u, 0u);
-    u32 status = failed;
-    if (failed == 0u) {
-        const u32 sink = word(rt, fp + 0x14u);
-        ctx.gpr[7] = failed;
-        status = sink_write(rt, ctx, sink, digits, length) != length ? 1u : word(rt, fp + 0x10u);
-    }
-    put8(rt, fp + 8u, status);
-    ctx.gpr[29] = fp;
-    const u32 result_sink = word(rt, fp + 0x14u);
-    const u32 result_tail = word(rt, fp + 8u);
-    put(rt, fp + 0x20u, result_sink);
-    put(rt, fp + 0x24u, result_tail);
-    ctx.gpr[2] = word(rt, fp + 0x20u);
-    ctx.gpr[3] = word(rt, fp + 0x24u);
-}
-
 constexpr u32 kWaitList = 0x08C7A8F0u;    // import stub
 constexpr u32 kReferEntry = 0x08C7A8F8u;  // import stub
 
@@ -529,6 +428,5 @@ void func_08B7E8D8(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 GT_DECOMP(0x08C67154u, gt::game::walls_c1::func_08C67154, gt::ReturnKind::Word);
-GT_DECOMP(0x08C67BD8u, gt::game::walls_c1::func_08C67BD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2BDF0u, gt::game::walls_c1::func_08A2BDF0, gt::ReturnKind::Void);
 GT_DECOMP(0x08B7E8D8u, gt::game::walls_c1::func_08B7E8D8, gt::ReturnKind::Word);

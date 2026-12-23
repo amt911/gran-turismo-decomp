@@ -237,53 +237,6 @@ void func_08C7A14C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08C771D4u, {record, slot_c, w0c, w14, w18});
     call_set(rt, ctx, 0x08C54A7Cu, {block, record});
 }
-// 0x08C56804 (a0 = the object, a1 = a signed byte): the object's +4 word is cleared and 0x08C55FDC(frame, object, 1) is run; when the frame's first
-// byte is zero the object is returned. Otherwise the object's stream at +0x78 (through the object's vtable's -0xC adjust) is inspected: with room
-// left (word +4 < word +8) the byte before the end is dropped when it matches the argument; when not, the stream's virtual +0x2C is called with the
-// argument's low byte. A -1 answer from it runs 0x08C54CFC(object + adjust, word +0x14 | 1) first. The object is the return value.
-void func_08C56804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 value = sext(ctx.gpr[5], 8);
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    ctx.gpr[16] = object;
-    ctx.gpr[17] = value;
-    put(rt, object + 0x4u, 0u);
-    call_set(rt, ctx, 0x08C55FDCu, {frame.at(0x0u), object, 0x1u});
-    if (load8(frame.at(0x0u)) == 0u) {
-        ctx.gpr[2] = object;
-        return;
-    }
-    const u32 vtable = word(rt, object);
-    const u32 adjust = word(rt, vtable - 0xCu);
-    const u32 stream = word(rt, object + adjust + 0x78u);
-    // A stream with no room left calls its virtual +0x2C; a null one only runs the failure path.
-    const auto fail = [&](u32 slot) {
-        const u32 base = object + slot;
-        call_set(rt, ctx, 0x08C54CFCu, {base, word(rt, base + 0x14u) | 0x1u});
-        ctx.gpr[2] = object;
-    };
-    if (stream == 0u) {
-        fail(adjust);
-        return;
-    }
-    const u32 position = word(rt, stream + 0x4u);
-    const u32 end = word(rt, stream + 0x8u);
-    if (position < end) {
-        if (sext(load8(end - 1u), 8) == value) {
-            put(rt, stream + 0x8u, end - 1u);
-            ctx.gpr[2] = object;
-            return;
-        }
-    }
-    const u32 result = call_set(rt, ctx, word(rt, word(rt, stream) + 0x2Cu), {stream, value & 0xFFu});
-    if (result == 0xFFFFFFFFu) {
-        fail(word(rt, word(rt, object) - 0xCu));
-        return;
-    }
-    ctx.gpr[2] = object;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -302,4 +255,3 @@ HOT237(0x0882A954u, func_0882A954, Word);
 // HOT237(0x08A083F0u, func_08A083F0, Word);  // no comparable synthetic case yet
 HOT237(0x08AF0E9Cu, func_08AF0E9C, Word);
 HOT237(0x08C7A14Cu, func_08C7A14C, Word);
-HOT237(0x08C56804u, func_08C56804, Word);

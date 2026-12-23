@@ -198,53 +198,6 @@ void func_08BFD224(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = found;
 }
 
-// func_08C3DB68(pool): takes the slot at pool[2] (the first free one, as a signed halfword) of a pool of 124-byte slots starting at pool + 0xC: with index = -1 nothing (v0 = 0). The slot's [8] halfword becomes
-// the next free index (pool[2]), the previous head pool[1] is stored in its [4] halfword, its [6] and [8] halfwords are -1; pool[0] takes the index when it was negative, the slot named by pool[1] (if any)
-// links back with its [0x12], pool[1] = index, pool[4] += 1. v0 = the slot (pool + 0xC + index * 124).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): index < 0 (the `bltz` to the return: v0 = 0).
-void func_08C3DB68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t pool = ctx.gpr[4];
-    const std::int32_t index = half_at(rt, pool + 4u);
-    ctx.gpr[5] = pool;
-    ctx.gpr[8] = 0xFFFFFFFFu;
-    ctx.gpr[7] = 0u;
-    ctx.gpr[4] = static_cast<std::uint32_t>(index);
-    ctx.gpr[3] = static_cast<std::uint32_t>(index) << 2;
-    ctx.gpr[2] = static_cast<std::uint32_t>(index) * 124u;
-    if (index < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t slot = pool + static_cast<std::uint32_t>(index) * 124u + 0xCu;
-    ctx.gpr[2] = pool + static_cast<std::uint32_t>(index) * 124u;
-    ctx.gpr[7] = slot;
-    const std::uint32_t next = rt.memory().load16(slot + 8u);
-    const std::uint32_t head = rt.memory().load16(pool + 2u);
-    ctx.gpr[3] = next;
-    ctx.gpr[2] = head;
-    rt.memory().store16(pool + 4u, static_cast<std::uint16_t>(next));
-    rt.memory().store16(slot + 4u, static_cast<std::uint16_t>(head));
-    rt.memory().store16(slot + 8u, 0xFFFFu);
-    rt.memory().store16(slot + 6u, 0xFFFFu);
-    const std::int32_t first = half_at(rt, pool);
-    ctx.gpr[2] = static_cast<std::uint32_t>(first);
-    const std::uint32_t narrow = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(index)));
-    ctx.gpr[6] = narrow;
-    if (first < 0) rt.memory().store16(pool, static_cast<std::uint16_t>(narrow));
-    const std::int32_t head_index = half_at(rt, pool + 2u);
-    ctx.gpr[2] = static_cast<std::uint32_t>(head_index);
-    const std::uint32_t head_slot = static_cast<std::uint32_t>(head_index) * 124u + pool;
-    ctx.gpr[3] = head_slot;
-    ctx.gpr[4] = static_cast<std::uint32_t>(head_index) << 2;
-    if (head_index >= 0) rt.memory().store16(head_slot + 0x12u, static_cast<std::uint16_t>(narrow));
-    std::uint32_t count = rt.memory().load16(pool + 8u);
-    rt.memory().store16(pool + 2u, static_cast<std::uint16_t>(narrow));
-    count += 1u;
-    ctx.gpr[2] = count;
-    rt.memory().store16(pool + 8u, static_cast<std::uint16_t>(count));
-    ctx.gpr[2] = slot;
-}
-
 // func_08BAC284(out, quaternion, vector): the vector (a2[0..2]) rotated by the quaternion {x, y, z, w} (a1[0..3]) as 2 * (R * v) with R built from half-sized products, written to out[0], out[2], out[1] in that
 // order (note the swap: the first result goes to +0, the second to +8, the third to +4). The temporaries keep the asm's register names; every multiply is the PSP's.
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
@@ -605,7 +558,6 @@ HOT83(0x08AE6B34u, func_08AE6B34, Word);
 HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
-HOT83(0x08C3DB68u, func_08C3DB68, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
 HOT83(0x08C465ECu, func_08C465EC, Word);
 HOT83(0x08B7C9E4u, func_08B7C9E4, Word);

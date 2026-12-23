@@ -1361,19 +1361,6 @@ void func_08C5457C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08C545EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     destroy_two_parts(rt, ctx);
 }
-// 0x08C6A670: copies a1's two words to sp+0x10/sp+0x14 and a2's two words to sp+8/sp+0xC (s0 and s1 are saved but unused)
-// and calls 0x08C699FC(a0, sp+0x10, sp+8); v0 is that call's result.
-void func_08C6A670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
-    const u32 left_low = word(rt, ctx.gpr[5]), left_high = word(rt, ctx.gpr[5] + 0x4u);
-    const u32 right_low = word(rt, ctx.gpr[6]), right_high = word(rt, ctx.gpr[6] + 0x4u);
-    put(rt, frame.at(0x10u), left_low);
-    put(rt, frame.at(0x14u), left_high);
-    put(rt, frame.at(0x8u), right_low);
-    put(rt, frame.at(0xCu), right_high);
-    call_set(rt, ctx, 0x08C699FCu, {ctx.gpr[4], frame.at(0x10u), frame.at(0x8u), ctx.gpr[7], ctx.gpr[8], ctx.gpr[9]});
-}
 // Copies the two words at a1 and the two at a2 into the frame (a1 copy at sp+0x10, a2 copy at sp+8), then calls 0x08C6AC7C with
 // a1 = sp+0x10 and a2 = sp+8. s0 and s1 are saved but unused.
 void func_08C6B8AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x40u); G[11] = word(rt, G[6]); G[2] = word(rt, G[5] + 4u); G[3] = word(rt, G[5]); G[10] = word(rt, G[6] + 4u); G[5] = frame.at(0x10u); G[6] = frame.at(8u); put(rt, frame.at(0x14u), G[2]); put(rt, frame.at(0x10u), G[3]); put(rt, frame.at(0xCu), G[10]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, 0x08C6AC7Cu); } }
@@ -1582,7 +1569,6 @@ HOT185(0x08C4F218u, func_08C4F218, Word);
 // HOT185(0x08C50744u, func_08C50744, Word);  // no comparable synthetic case yet
 HOT185(0x08C5457Cu, func_08C5457C, Word);
 HOT185(0x08C545ECu, func_08C545EC, Word);
-HOT185(0x08C6A670u, func_08C6A670, Word);
 // HOT185(0x08C6B8ACu, func_08C6B8AC, Word);  // no comparable synthetic case yet
 // HOT185(0x08C6C51Cu, func_08C6C51C, Word);  // no comparable synthetic case yet
 // HOT185(0x08C6D258u, func_08C6D258, Word);  // no comparable synthetic case yet

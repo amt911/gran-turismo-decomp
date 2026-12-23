@@ -526,71 +526,6 @@ void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
 // &state, entry, size) runs; an entry longer than what is left stops it, 0x08B79A88(packet + 0x40, entry, left) filling the
 // packet's word +0x34 unless that is already set.
 
-// 0x08C58700 (a0 = this): 0x08B5C450(&state, this + word(this's first word - 0xC) + 0x6C), 0x08B64C80(&state) and
-// 0x08B5D34C(&state) answer a table whose word +0x18 holds character classes; the reader at this + word(-0xC) + 0x78 gives a
-// character (its byte +8 while below its byte +0xC, else its virtual +0x24). A 0xFF marks the end: this's +0x14 word gets
-// bit 1 through 0x08C54CFC and the answer is this; otherwise the character's class byte (signed) with bit 3 clear answers
-// this too, and while it is set the next character is taken the same way (its position advanced) until a 0xFF or a class
-// without bit 3.
-void func_08C58700(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08B5C450u, {frame.at(0u), self + word(rt, word(rt, self) - 0xCu) + 0x6Cu});
-    const u32 table = call(rt, ctx, 0x08B64C80u, {frame.at(0u)});
-    ctx.gpr[18] = table;  // s2 is set in the delay slot of the next call, from this call's v0
-    call(rt, ctx, 0x08B5D34Cu, {frame.at(0u)});
-    const u32 reader = word(rt, self + word(rt, word(rt, self) - 0xCu) + 0x78u);
-    ctx.gpr[16] = reader;
-    // A character is a byte, or 0xFFFFFFFF (end) when the virtual +0x24 / +0x28 says so.
-    u32 character;
-    const u32 first = word(rt, reader + 8u);
-    if (first < word(rt, reader + 0xCu)) {
-        character = byte_at(rt, first);  // peeked, position not advanced
-    } else {
-        character = call_indirect(rt, ctx, word(rt, word(rt, reader) + 0x24u), {reader});
-    }
-    bool at_end = (character == 0xFFFFFFFFu);
-    if (!at_end) {
-        if ((static_cast<u32>(signed_byte_at(rt, word(rt, table + 0x18u) + (character & 0xFFu))) & 8u) == 0u) {
-            ctx.gpr[2] = self;
-            return;
-        }
-        for (;;) {
-            const u32 position = word(rt, reader + 8u);
-            u32 current;
-            if (position < word(rt, reader + 0xCu)) {
-                current = byte_at(rt, position);
-                put(rt, reader + 8u, position + 1u);
-            } else {
-                current = call_indirect(rt, ctx, word(rt, word(rt, reader) + 0x28u), {reader});
-            }
-            if (current == 0xFFFFFFFFu) {
-                at_end = true;
-                break;
-            }
-            const u32 peek = word(rt, reader + 8u);
-            if (peek < word(rt, reader + 0xCu)) {
-                current = byte_at(rt, peek);
-            } else {
-                current = call_indirect(rt, ctx, word(rt, word(rt, reader) + 0x24u), {reader});
-            }
-            if (current == 0xFFFFFFFFu) {
-                at_end = true;
-                break;
-            }
-            if ((static_cast<u32>(signed_byte_at(rt, word(rt, table + 0x18u) + (current & 0xFFu))) & 8u) == 0u) {
-                ctx.gpr[2] = self;
-                return;
-            }
-        }
-    }
-    const u32 base = self + word(rt, word(rt, self) - 0xCu);
-    call(rt, ctx, 0x08C54CFCu, {base, word(rt, base + 0x14u) | 2u});
-    ctx.gpr[2] = self;
-}
-
 // 0x088ACBA0 (a0 = this, a1 = an argument of 0x08B4AD90, a2 = a vector, a3 = a vector + 8): 0x08B4AD90(&a, a2,
 // a3 + this's word +0x3D0 * 0x28 + 0x284) and 0x08B4AC30(&a, &a, this + 8) run, then 0x08B4AC0C(&b, &b, &a) and
 // 0x08B4AD90(&c, a1, this + this's word +0x3CC * 0x28 + 0x294) with 0x08B4ABCC(&c, &b) answering a float that takes this's
@@ -717,4 +652,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_f1::name, gt::ReturnKind::kind)
-NEW22(0x08C58700u, func_08C58700, Word);

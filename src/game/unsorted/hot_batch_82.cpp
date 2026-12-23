@@ -1121,36 +1121,6 @@ void func_08BE6098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {pointer});
 }
 
-// func_08C31FB4(a0, target, source): source[0] must be set (none: func_08A5BB7C(D_08CB30B8)); its virtual slot 0x36 answers n, func_08C31A00(target, n) runs, source[0] (checked again) slot 0x37 answers m
-// (called with a1 = 0), and target[1] (none: func_08A5BB7C(D_08CB30B0)) takes the tail call through its virtual slot 0x43 with (target[1], m, n).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the three null-object asserts (func_08A5BB7C with D_08CB30B8 for the source twice and D_08CB30B0 for the target).
-void func_08C31FB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = ctx.gpr[5], source = ctx.gpr[6];
-    std::uint32_t destination, method;
-    std::uint32_t second;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        std::uint32_t object = word(rt, source);
-        ctx.gpr[4] = 0x08CB30B8u;
-        if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-        const std::uint32_t first = call_keep(rt, ctx, word(rt, word(rt, object) + 0xD8u), {object});
-        ctx.gpr[5] = first;
-        (void)call_keep(rt, ctx, 0x08C31A00u, {target, first});
-        object = word(rt, source);
-        ctx.gpr[4] = 0x08CB30B8u;
-        if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-        second = call_keep(rt, ctx, word(rt, word(rt, object) + 0xDCu), {object, 0u});
-        destination = word(rt, target + 4u);
-        ctx.gpr[4] = 0x08CB30B0u;
-        if (destination == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-        method = word(rt, word(rt, destination) + 0x10Cu);
-        ctx.gpr[6] = first;
-    }
-    ctx.gpr[2] = method;
-    ctx.gpr[25] = method;
-    tail_call(ctx, method, {destination, second, ctx.gpr[6]});
-}
-
 // func_08BC7744(out, a1, source): a counted-reference pair. A 0xC-byte object (func_08B62344(0xC)) gets the vtable D_08CC5270, [1] = a1, [2] = *source and is stored to out[0]; a 0x10-byte control
 // block (func_08B62344(0x10)) gets the vtable D_08CC52A0, counts 1 and 1 and the object at +0xC and is stored to out[1]; func_08B8E380(out + 4, object, object) links them. v0 = out.
 void func_08BC7744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1280,6 +1250,5 @@ HOT82(0x08B85D54u, func_08B85D54, Word);
 HOT82(0x08C34520u, func_08C34520, Word);
 HOT82(0x08C1DA0Cu, func_08C1DA0C, Word);
 HOT82(0x08BE6098u, func_08BE6098, Word);
-HOT82(0x08C31FB4u, func_08C31FB4, Word);
 HOT82(0x08BC7744u, func_08BC7744, Word);
 HOT82(0x08C1CFD0u, func_08C1CFD0, DoubleWord);

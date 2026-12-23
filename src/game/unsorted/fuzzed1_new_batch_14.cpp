@@ -207,24 +207,6 @@ void copy_object_vtables(Runtime &rt, AllegrexContext &ctx, u32 sub_object, bool
 // 0x08C3D0C8 (a0 = object, a1 = first, a2 = second): 0x08B79BAC(first, second, word(object + 4) - second) fills the tail
 // and the object's length word shrinks by the 4-byte rounded span (second - first). v0 = first.
 
-// 0x08C52288 (a0 = a circular list's head): every node's member at +0x14 is released (0x08B61FC0) when present and the node
-// itself is freed (0x08B35254), walking the ring until the next node is the head again. v0 ends as the last free's result
-// (or the head's first word when the ring is empty).
-void func_08C52288(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 head = ctx.gpr[4];
-    ctx.gpr[18] = head;
-    u32 node = word(rt, head);
-    while (node != head) {
-        const u32 inner = word(rt, node + 0x14u);
-        const u32 next = word(rt, node);
-        if (inner != 0u) call(rt, ctx, 0x08B61FC0u, {inner});
-        ctx.gpr[16] = next;
-        call(rt, ctx, 0x08B35254u, {node});
-        node = next;
-    }
-}
-
 // 0x08C76340 (a0 = object, a1 = first, a2 = second, a3 = a helper object): the helper is asked for the base word of the
 // object (0x08B35F60) and the work finishes in a tail call with (object, first - word(object), second - first, helper, the
 // helper's answer).
@@ -460,4 +442,3 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_f1::name, gt::ReturnKind::kind)
-NEW14(0x08C52288u, func_08C52288, Word);

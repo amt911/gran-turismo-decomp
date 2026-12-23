@@ -1684,55 +1684,6 @@ bool node_below_key(Runtime &rt, AllegrexContext &ctx, u32 frame_base, u32 node,
     return difference < 0;
 }
 
-// 0x08C34ABC (a0 = tree, a1 = key record: string pointer at +0, secondary key at +4): the insert-unique
-// position search followed by the insert. v0 = the node (the found one, or the new one), v1 = the word
-// the asm reads back from the byte it stores at sp+0xC (1 inserted, 0 not).
-// When the tree is empty the asm reads s0 without ever setting it: that flag is the caller's s0.
-// The descent ends where the walk found a null child (incoming s0 on the empty tree, otherwise key <
-// node for the left child and node <= key for the right one); a "less" position first steps back to the
-// node's predecessor (0x08B5F174) unless the node is the leftmost, which inserts directly.
-void func_08C34ABC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 frame_base = frame.at(0);
-    const u32 tree = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 key_secondary = word(rt, key + 4u);
-    u32 node = word(rt, tree + 8u);
-    bool less = ctx.gpr[16] != 0u;
-    u32 last = tree + 4u;
-    while (node != 0u) {
-        const u32 node_secondary = word(rt, node + 0x14u);
-        if (key_secondary < node_secondary) less = true;
-        else if (node_secondary < key_secondary) less = false;
-        else less = key_string_less(rt, ctx, frame_base, key, node);
-        const u32 child = word(rt, node + (less ? 8u : 0xCu));
-        if (child == 0u) {
-            last = node;
-            break;
-        }
-        node = child;
-    }
-    u32 current = last;
-    bool insert;
-    if (!less) {
-        insert = node_below_key(rt, ctx, frame_base, last, key, key_secondary);
-    } else if (last == word(rt, tree + 0xCu)) {
-        insert = true;
-    } else {
-        current = call(rt, ctx, 0x08B5F174u, {last});
-        insert = node_below_key(rt, ctx, frame_base, current, key, key_secondary);
-    }
-    u32 result = current;
-    if (insert) {
-        result = call(rt, ctx, 0x08C34990u, {tree, 0u, last, key});
-        put_byte(rt, frame.at(0xCu), 1u);
-    } else {
-        put_byte(rt, frame.at(0xCu), 0u);
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = word(rt, frame.at(0xCu));
-}
-
 // ---------------------------------------------------------------------------------------------------
 // 0x088AC6DC (a0 = self, a1 = other, f0 ignored): 1 when the segment from self to other crosses the ring
 // of eight 0x44-byte records each object holds from +0x64 (the pairs wrap around: record 7 to record 0
@@ -1967,5 +1918,4 @@ void func_08B7B3C0(Runtime &rt, AllegrexContext &ctx) {
 #define NEW204(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_204::name, gt::ReturnKind::kind)
 NEW204(0x08B7B3C0u, func_08B7B3C0, Word);
 NEW204(0x088AC6DCu, func_088AC6DC, Word);
-NEW204(0x08C34ABCu, func_08C34ABC, DoubleWord);
 

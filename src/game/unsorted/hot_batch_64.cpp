@@ -139,19 +139,6 @@ void func_08B8A654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = destination;
 }
 
-// func_08C3CEDC(this): tail-calls the vtable method at offset 8 of the object this[5] (a0 = that object); 0 when null.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null child (v0 = 0, a0 = 0 from the delay slot, returns).
-void func_08C3CEDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t child = word(rt, ctx.gpr[4] + 20u);
-    ctx.gpr[2] = 0u;
-    if (child == 0u) return;
-    const std::uint32_t table = word(rt, child);
-    const std::uint32_t method = word(rt, table + 8u);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = method;
-    tail_call(ctx, method, {child});
-}
-
 // func_08B8EB80 / func_08BD3608 / func_08BDB214 / func_08BDB238(this): the vtable method at offset 4 of the child this[3].
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null child (v0 = 0, returns).
 void func_08B8EB80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_member_12(rt, ctx, 4u); }
@@ -328,7 +315,6 @@ HOT64(0x08BB0C78u, func_08BB0C78, Word);
 HOT64(0x08B8E4E0u, func_08B8E4E0, Word);
 HOT64(0x08BEF0ECu, func_08BEF0EC, Word);
 HOT64(0x08B8A654u, func_08B8A654, Word);
-HOT64(0x08C3CEDCu, func_08C3CEDC, Word);
 HOT64(0x08B8EB80u, func_08B8EB80, Word);
 HOT64(0x08BD3608u, func_08BD3608, Word);
 HOT64(0x08BDB214u, func_08BDB214, Word);

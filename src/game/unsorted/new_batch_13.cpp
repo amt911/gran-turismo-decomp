@@ -119,22 +119,6 @@ void func_08B3EA88(Runtime &rt, AllegrexContext &ctx) {
 // 0x08C15DB8 (a0 = this): constructor - vtable word 0x08CD04B0, field +0x14 cleared, two members set up (0x08B28BE0 at +0xD8 and
 // +0xAC), 0x08A1A9A0 at +0x18, the base (0x08A2A4B0), and a release of 0x1B0 bytes with alignment 4 as a tail call.
 
-// 0x08C47150 (a0 = container with an end pointer at +4, a1 = an element): when the container's end is not a1 + 4, the range
-// [a1 + 4, end) is moved down over a1 (0x08B79BAC), then the end shrinks by one element; v0 = a1.
-void func_08C47150(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = ctx.gpr[4];
-    const u32 element = ctx.gpr[5];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = element;
-    ctx.gpr[17] = container;
-    const u32 next = element + 4u;
-    const u32 end = word(rt, container + 4u);
-    if (end != next) call(rt, ctx, 0x08B79BACu, {element, next, end - next});
-    put(rt, container + 4u, word(rt, container + 4u) - 4u);
-    ctx.gpr[2] = element;
-}
-
 // 0x08C4AD04 (a0 = source, a1 = end, a2 = destination): copies records of 0x70 bytes from [a0, a1) to a2 and answers the end of
 // the destination. A null destination skips its first record (the asm tests the destination at the loop head only once) and
 // writes from 0x70 on; v0 = a2 + records * 0x70.
@@ -499,7 +483,6 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13::name, gt::ReturnKind::kind)
 NEW13(0x08B3EA88u, func_08B3EA88, DoubleWord);
-NEW13(0x08C47150u, func_08C47150, Word);
 NEW13(0x08C5AC7Cu, func_08C5AC7C, Word);
 NEW13(0x08C5AD90u, func_08C5AD90, Word);
 NEW13(0x08C5ADECu, func_08C5ADEC, Word);

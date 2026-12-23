@@ -466,48 +466,6 @@ void func_08B059D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 0u;
     }
 }
-// 0x08C5B850 (a0 = the end of the buffer, a2 / a3 = the low / high word of the value, t0 = the digit table, t1 = the flags; v0 = the length written): writes the digits of the 64-bit value
-// backwards from a0 down: flags & 0x4A equal to 0x40 give octal (table + 4 + the low 3 bits), equal to 8 hexadecimal (table + 4, or table + 0x14 with the flag 0x4000, + the low nibble),
-// anything else decimal (0x08B708C4 gives the remainder and 0x08B702B4 the quotient of the value by 10, the digit at table + 4 + the remainder). At least one digit is written.
-void func_08C5B850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 end = ctx.gpr[4];
-    u32 low = ctx.gpr[6];
-    u32 high = ctx.gpr[7];
-    const u32 table = ctx.gpr[8];
-    const u32 flags = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x14u}, {18u, 0x8u}});
-    const u32 kind = flags & 0x4Au;
-    u32 cursor = end;
-    if (kind == 0x40u || kind == 8u) {
-        const unsigned shift = (kind == 0x40u) ? 3u : 4u;
-        const u32 mask = (1u << shift) - 1u;
-        u32 base = table + 4u;
-        if (kind == 8u && (flags & 0x4000u) != 0u) base = table + 0x14u;
-        u32 value;
-        do {
-            const u32 digit = load8(base + (low & mask));
-            low = (high << (32u - shift)) | (low >> shift);
-            high >>= shift;
-            --cursor;
-            value = low | high;
-            store8(cursor, digit);
-        } while (value != 0u);
-    } else {
-        do {
-            const u32 remainder = call_set(rt, ctx, 0x08B708C4u, {low, high, 10u, 0u});
-            const u32 digit = load8(table + remainder + 4u);
-            --cursor;
-            store8(cursor, digit);
-            const u32 quotient_low = call_set(rt, ctx, 0x08B702B4u, {low, high, 10u, 0u});
-            const u32 quotient_high = ctx.gpr[3];
-            low = quotient_low;
-            high = quotient_high;
-            ctx.gpr[2] = quotient_low | quotient_high;
-        } while (ctx.gpr[2] != 0u);
-    }
-    ctx.gpr[2] = end - cursor;
-}
 // 0x08952400 (a0 = a flag (low byte), f12 / f13 / f14 = floats x, y, z; v0 = a class 0-4): y = 0, or y * x above 0 with x * (y - x) below 0, answers 4 when the flag is set and x * z is above 0, else 1.
 // Otherwise x is placed against 0 and y (the limit register is 0 there: the delay slot of the branch clears it): "span" is x above 0 with y < x, or x below 0 with x < y (3 for a clear flag or
 // y * z <= 0, else 2); "compare" is x above 0 with x <= y, or x = 0 (y <= x gives the "upper" test, else 2 when x < z, else 0); "upper" is x below 0 with y <= x (0 when x <= y, else 2 when z < x, else 0).
@@ -613,6 +571,5 @@ HOT320(0x089B7CF8u, func_089B7CF8, Word);
 HOT320(0x08C72194u, func_08C72194, Word);
 HOT320(0x08A265F8u, func_08A265F8, Word);
 HOT320(0x08B059D0u, func_08B059D0, Word);
-HOT320(0x08C5B850u, func_08C5B850, Word);
 HOT320(0x08952400u, func_08952400, Word);
 HOT320(0x08A010D0u, func_08A010D0, Word);

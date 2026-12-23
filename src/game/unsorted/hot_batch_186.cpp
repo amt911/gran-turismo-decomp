@@ -1632,27 +1632,6 @@ void func_08C5541C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CDB088u;
     tail_call(ctx, 0x08B6543Cu, {self + 0xCu, a1, a2, link_a});
 }
-// 0x08C59BE8: builds the two-word record (word(a1), byte at a1+4) on the frame and dispatches to the vtable entry at +0xC
-// of the object a0's word points at, with a0 = the object, a1 = the record, a2 unchanged and a3 sign-extended to a byte
-// (t1 and t2 keep word(a0) and word(a1), as the asm leaves them). The callee's v1 goes through sp+0x14 into the byte
-// at sp+4, whose word the function returns in v1 beside the call's v0.
-void func_08C59BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}});
-    const u32 flag = sext(ctx.gpr[7] & 0xFFu, 8u);
-    const u32 object = ctx.gpr[4];
-    const u32 vtable = word(rt, object);
-    const u32 tag = load8(ctx.gpr[5] + 0x4u);
-    const u32 value = word(rt, ctx.gpr[5]);
-    put(rt, frame.at(0x8u), value);
-    store8(frame.at(0xCu), tag);
-    ctx.gpr[3] = tag;  // v1: a callee that returns no second word leaves the tag
-    const u32 result = call_set(rt, ctx, word(rt, vtable + 0xCu), {object, frame.at(0x8u), ctx.gpr[6], flag, ctx.gpr[8], vtable, value, ctx.gpr[11]});
-    put(rt, frame.at(0x14u), ctx.gpr[3]);
-    store8(frame.at(0x4u), load8(frame.at(0x14u)));
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = word(rt, frame.at(0x4u));
-}
 namespace {
 } // namespace
 // 0x08C5DB58: makes a0 a 0x08CDB7F0 object with the flag (a1 != 0) at +4 and 0 at +8; 0x08B5C274(a0, flag) sets +0x10 and
@@ -1893,7 +1872,6 @@ HOT186(0x08C3DAA0u, func_08C3DAA0, Word);
 HOT186(0x08C5201Cu, func_08C5201C, Word);
 HOT186(0x08C55090u, func_08C55090, Word);
 HOT186(0x08C5541Cu, func_08C5541C, Word);
-HOT186(0x08C59BE8u, func_08C59BE8, DoubleWord);
 HOT186(0x08C5DB58u, func_08C5DB58, Word);
 HOT186(0x08C5DBC0u, func_08C5DBC0, Word);
 HOT186(0x08C5DC28u, func_08C5DC28, Word);

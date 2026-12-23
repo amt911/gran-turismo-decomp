@@ -565,30 +565,6 @@ void func_08C20AD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Moves the field at +4 of the object (a0) down by the delta (a2 - a1): calls 0x08B79BAC (a0 = a1, a1 = a2, a2 = word(+4) - a2), then
 // 0x08C24A18 (a0 = that value + a1, a1 = word(+4), a2 = sp), then subtracts the delta from word(+4). v0 = a1.
 void func_08C24A70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[4]; G[18] = G[5]; G[17] = G[6] - G[18]; G[16] = word(rt, G[4] + 4u); G[4] = G[5]; G[5] = G[6]; G[16] -= G[6]; G[6] = G[16]; call_here(rt, ctx, 0x08B79BACu); G[5] = word(rt, G[19] + 4u); G[4] = G[16] + G[18]; G[6] = frame.at(0u); call_here(rt, ctx, 0x08C24A18u); G[3] = word(rt, G[19] + 4u); G[2] = G[18]; G[3] -= G[17]; put(rt, G[19] + 4u, G[3]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Sets the header of the object at a0 to 0x08CDBAD8. When the byte at +0x64 is set, the non-null pointers at +0x8, +0x14 and +0x1C go to
-// 0x08B61FC0. Then 0x08B5C280 runs on the object, and the function tail-jumps to 0x08B64654 with a0 = the object.
-void func_08C596A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        ctx.gpr[2] = 0x08CDBAD8u;
-        ctx.gpr[16] = object;
-        ctx.gpr[3] = load8(object + 0x64u);
-        put(rt, object, ctx.gpr[2]);
-        if (ctx.gpr[3] != 0u) {
-            for (const u32 offset : {0x8u, 0x14u, 0x1Cu}) {
-                ctx.gpr[2] = word(rt, object + offset);
-                ctx.gpr[4] = ctx.gpr[2];
-                if (ctx.gpr[2] != 0u) call_here(rt, ctx, 0x08B61FC0u);
-            }
-        }
-        ctx.gpr[4] = object;
-        call_here(rt, ctx, 0x08B5C280u);
-        ctx.gpr[4] = object;
-    }
-    jump(ctx, 0x08B64654u);
-}
 // Builds the object at a0: 0x08CDC314 at +0 and 0x08CDC328 at +0xAC, then calls 0x08C786B4 on a0 + 8. Then it reads the table at 0x08CDC2F8:
 // p = word(+4), q = word(+8). p goes to +0, q to (object + word(p - 0xC)), +4 is cleared, and 0x08CDB088 goes to +0xAC. The function
 // tail-jumps to 0x08B6543C with a0 = object + 0xAC.
@@ -646,5 +622,4 @@ HOT196(0x08B9ECB4u, func_08B9ECB4, Word);
 // HOT196(0x08BE4008u, func_08BE4008, Word);  // no comparable synthetic case yet
 // HOT196(0x08C20AD0u, func_08C20AD0, Word);  // no comparable synthetic case yet
 // HOT196(0x08C24A70u, func_08C24A70, Word);  // no comparable synthetic case yet
-HOT196(0x08C596A4u, func_08C596A4, Word);
 // HOT196(0x08C79828u, func_08C79828, Word);  // no comparable synthetic case yet

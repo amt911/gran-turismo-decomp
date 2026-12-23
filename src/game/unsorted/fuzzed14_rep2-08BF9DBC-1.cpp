@@ -93,74 +93,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // 0x08B88F44(sp + 0xC, a1) fills and 0x08C0DEF8(object, sp + 0xC, end) converts. The block at word(sp + 0xC) is then
 // released the shared way (sink sp) with v0 = word(sp + 4) as 0x08C0DEF8 left it, 0x08D74FD0 when nothing is freed.
 
-// 0x08BF9DBC (first1 = a0, last1 = a1, first2 = a2, last2 = a3, out = t0): merges two sorted ranges of 8-byte elements
-// (a pointer and a word); the element whose pointed-to object has the smaller signed word at +0x134 goes first, equal
-// keys compare their second words (signed), and the rest of each range is copied. v0 = the end of the output.
-void func_08BF9DBC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 last1 = ctx.gpr[5];
-    const u32 last2 = ctx.gpr[7];
-    u32 left = ctx.gpr[4];
-    u32 right = ctx.gpr[6];
-    u32 out = ctx.gpr[8];
-    // v1 as the original leaves it: its last write on the path taken (untouched when no write runs).
-    u32 v1 = ctx.gpr[3];
-    if (left != last1 && right != last2) {
-        for (;;) {
-            const u32 right_value = word(rt, right);
-            const u32 left_value = word(rt, left);
-            const u32 right_key = word(rt, right_value + 0x134u);
-            const u32 left_key = word(rt, left_value + 0x134u);
-            v1 = left_key;  // 0x08BF9E24 loads it; the next compare reads it
-            bool take_right;
-            if (static_cast<s32>(right_key) < static_cast<s32>(left_key)) {
-                v1 = word(rt, right + 4u);  // 0x08BF9E30, the bnel's delay slot
-                take_right = true;
-            } else if (static_cast<s32>(left_key) < static_cast<s32>(right_key)) {
-                take_right = false;
-            } else {
-                v1 = word(rt, right + 4u);  // 0x08BF9DD4
-                take_right = static_cast<s32>(v1) < static_cast<s32>(word(rt, left + 4u));
-            }
-            if (take_right) {
-                put(rt, out, right_value);
-                put(rt, out + 4u, word(rt, right + 4u));
-                right += 8u;
-            } else {
-                put(rt, out, left_value);
-                put(rt, out + 4u, word(rt, left + 4u));
-                left += 8u;
-            }
-            out += 8u;
-            if (left == last1) break;
-            if (right == last2) break;
-        }
-    }
-    s32 count = static_cast<s32>(last1 - left) >> 3;
-    while (count > 0) {
-        const u32 value = word(rt, left);
-        const u32 second = word(rt, left + 4u);  // 0x08BF9E40 / 0x08BF9E74: each copy loads it into v1
-        put(rt, out, value);
-        put(rt, out + 4u, second);
-        v1 = second;
-        left += 8u;
-        out += 8u;
-        --count;
-    }
-    count = static_cast<s32>(last2 - right) >> 3;
-    while (count > 0) {
-        const u32 value = word(rt, right);
-        const u32 second = word(rt, right + 4u);
-        put(rt, out, value);
-        put(rt, out + 4u, second);
-        v1 = second;
-        right += 8u;
-        out += 8u;
-        --count;
-    }
-    ctx.gpr[3] = v1;
-    ctx.gpr[2] = out;
-}
-
 // 0x0880410C (a0 = the thread's argument, a1 = the other): 0x08C7A940(0x05050010) and 0x08C7A958(0x00030306) size the
 // module's memory, then 0x08C7AA18 builds a thread named 0x08C87C78 that starts at 0x08804220 with the stack size at
 // 0x08CDC59C, the priority word 0x08CDC598 shifted by 10, the attributes word 0x08CDC594 with bit 31 set and t1 = 0.
@@ -265,4 +197,3 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_f14::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08BF9DBCu, func_08BF9DBC, Word);

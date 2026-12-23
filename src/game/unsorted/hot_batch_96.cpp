@@ -1887,39 +1887,6 @@ void func_08B4FC34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, out + 8u, word(rt, sum + 8u));
 }
 
-// func_08C46A5C(out, m, v): the product of the 4-float vector v with the 4x4 float matrix m, out[k] = (((v[0] * m[k] + 0.0f) + v[1] * m[4 + k]) + v[2] * m[8 + k]) + v[3] * m[12 + k] (m indexed in floats; the `+ 0.0f` turns -0.0 into +0.0). When out == v (a0 == a2) all four sums are computed before any store (the stores are out[0], out[1], out[3], out[2] at the end); otherwise each out[k] is stored right after its sum, in order, so that out == m also behaves as the original.
-// In the in-place arm v0 = the bits of out[0], v1 = the bits of out[1], a0 = the bits of out[3], a1 = the bits of out[2] stay behind (the asm reloads them from its spill slots); the other arm leaves them alone. The spills to the stack are not reproduced.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (out == v) {`
-void func_08C46A5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], m = ctx.gpr[5], v = ctx.gpr[6];
-    ctx.gpr[8] = out;  // t0 and a3 as the asm's first branch delay slots leave them
-    ctx.gpr[7] = m;
-    const auto sum = [&](std::uint32_t k, float b0, float b1, float b2, float b3) {
-        const float t0 = psp_mul(b0, float_at(rt, m + 4u * k));
-        const float t1 = psp_mul(b1, float_at(rt, m + 0x10u + 4u * k));
-        const float t2 = psp_mul(b2, float_at(rt, m + 0x20u + 4u * k));
-        const float t3 = psp_mul(b3, float_at(rt, m + 0x30u + 4u * k));
-        return (((t0 + 0.0f) + t1) + t2) + t3;
-    };
-    if (out == v) {
-        const float b0 = float_at(rt, out), b1 = float_at(rt, out + 4u), b2 = float_at(rt, out + 8u), b3 = float_at(rt, out + 0xCu);
-        const float r0 = sum(0u, b0, b1, b2, b3), r1 = sum(1u, b0, b1, b2, b3), r2 = sum(2u, b0, b1, b2, b3), r3 = sum(3u, b0, b1, b2, b3);
-        put_float(rt, out, r0);
-        put_float(rt, out + 4u, r1);
-        put_float(rt, out + 0xCu, r3);
-        put_float(rt, out + 8u, r2);
-        ctx.gpr[2] = std::bit_cast<std::uint32_t>(r0);
-        ctx.gpr[3] = std::bit_cast<std::uint32_t>(r1);
-        ctx.gpr[4] = std::bit_cast<std::uint32_t>(r3);
-        ctx.gpr[5] = std::bit_cast<std::uint32_t>(r2);
-        return;
-    }
-    for (std::uint32_t k = 0u; k != 4u; ++k) {
-        const float r = sum(k, float_at(rt, v), float_at(rt, v + 4u), float_at(rt, v + 8u), float_at(rt, v + 0xCu));
-        put_float(rt, out + 4u * k, r);
-    }
-}
-
 }  // namespace
 }  // namespace hot_batch_96
 }  // namespace gt::game
@@ -1955,4 +1922,3 @@ HOT96(0x08AD2B50u, func_08AD2B50, Void);
 HOT96(0x08AD6EBCu, func_08AD6EBC, Word);
 HOT96(0x08B49F68u, func_08B49F68, Float);
 HOT96(0x08B4FC34u, func_08B4FC34, Void);
-HOT96(0x08C46A5Cu, func_08C46A5C, Void);

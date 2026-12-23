@@ -559,24 +559,6 @@ void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, sta
 // sp+0x34 and sp itself at 0x08D690C0 between 0x08B28D34() and the 0x08D690C4 dispatches 0x08B34888, 0x08B34B24,
 // 0x08B34888, 0x08B34C1C and 0x08B34B24, then 0x08B28C44(sp + 4) and 0x08B28BE0(sp + 4) run. v0 = the last result.
 
-// 0x200 (0x08C65E3C, a0, a1 = a two-word source, a2 = a flags byte, a3, t0, t1): copies word(a1) and the byte at a1+4
-// into the frame at sp+8 / sp+0xC and calls 0x08C6500C (flag byte set) or 0x08C65724 (clear) with
-// (a0, &copy, a3, sign-extended byte of t0, t1, t1, word(a1), flags). v0 = the callee's v0 and v1 = the byte of its v1.
-void func_08C65E3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[5];
-    const u32 flags = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(8u), word(rt, source));
-    put8(rt, frame.at(0xCu), rt.memory().load8(source + 4u));
-    const u32 signed_t0 = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[8])));
-    const GuestResult result = call_result(rt, ctx, (flags & 0xFFu) != 0u ? 0x08C6500Cu : 0x08C65724u,
-                                           {ctx.gpr[4], frame.at(8u), third, signed_t0, ctx.gpr[9], ctx.gpr[9],
-                                            word(rt, source), flags & 0xFFu});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1 & 0xFFu;
-}
-
 // 0x204 (0x089ECBAC, a0 = object, a1 = a source object): stores the vtable 0x08CCFA30 at +0, runs the source's virtual
 // +0x108 twice - on the word at word(a1) with this+4, then with this+8 (an assert 0x08A5BB7C(0x08CA7CD0) when it is
 // null) - sets +0xC to 1, 0x08A71E28(this + 0x10, a1), and clears +0x14..+0x1C, the byte at +0x24, +0x20, +0x28 and the
@@ -760,7 +742,6 @@ NEW189(0x089ECBACu, func_089ECBAC, Word);
 NEW189(0x08A641F4u, func_08A641F4, Word);
 NEW189(0x08B04C78u, func_08B04C78, Word);
 NEW189(0x08B6526Cu, func_08B6526C, Word);
-NEW189(0x08C65E3Cu, func_08C65E3C, DoubleWord);
 
 // ---- from main-session batch 190 (draft 2c7a3618ad2347fca5cc630e70089b5794637133) ----
 // New batch, main session 190: functions nothing had taken (the recompiler's output, none decompiled before), written as

@@ -1313,23 +1313,6 @@ void func_08C1A844(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     allocate_and_build(rt, ctx, 0x08B84E84u);
 }
-// The vtable 0x08CD5E30 at self, the member at self + 0xC built (0x08A5B9EC), the base (0x08A5BB5C), then the
-// caller tail-calls 0x08A5BC54(self, 0x14, 4).
-void func_08C3BDB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CD5E30u);
-        ctx.gpr[4] = self + 0xCu;
-        call_here(rt, ctx, 0x08A5B9ECu);
-        ctx.gpr[4] = self;
-        call_here(rt, ctx, 0x08A5BB5Cu);
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08A5BC54u, {self, 0x14u, 4u});
-}
 void func_08C3D02C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     allocate_and_build(rt, ctx, 0x08B84ED4u);
@@ -1337,23 +1320,6 @@ void func_08C3D02C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Copies the pair at a1 (+0 and +4) into self (+0 and its own header offset), clears self + 4, then calls
 // 0x08C54A7C(self + word(self[0] - 0xC), third argument, word(self)).
 void func_08C55C24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[4]; G[7] = word(rt, G[5]); G[8] = word(rt, G[5] + 4u); G[5] = G[6]; G[2] = word(rt, G[7] - 0xCu); put(rt, G[4], G[7]); G[2] += G[4]; put(rt, G[2], G[8]); G[6] = word(rt, G[4]); put(rt, G[4] + 4u, 0u); G[4] = word(rt, G[6] - 0xCu) + G[3]; call_with(rt, ctx, 0x08C54A7Cu, 0x10u); }
-// The vtable 0x08CDB174 at self, 0x08CDB088 at self + 8, self + 4 cleared, self + 8 built (0x08B6543C), then the
-// caller tail-calls 0x08B64654(self).
-void func_08C55D88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CDB174u);
-        put(rt, self + 8u, 0x08CDB088u);
-        put(rt, self + 4u, 0u);
-        ctx.gpr[4] = self + 8u;
-        call_here(rt, ctx, 0x08B6543Cu);
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08B64654u, {self});
-}
 void func_08C5A69C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -1543,10 +1509,8 @@ HOT183(0x08BDAFF4u, func_08BDAFF4, Word);
 HOT183(0x08C1A7B4u, func_08C1A7B4, Word);
 HOT183(0x08C1A7FCu, func_08C1A7FC, Word);
 HOT183(0x08C1A844u, func_08C1A844, Word);
-HOT183(0x08C3BDB0u, func_08C3BDB0, Word);
 HOT183(0x08C3D02Cu, func_08C3D02C, Word);
 // HOT183(0x08C55C24u, func_08C55C24, Word);  // no comparable synthetic case yet
-HOT183(0x08C55D88u, func_08C55D88, Word);
 HOT183(0x08C5A69Cu, func_08C5A69C, Word);
 HOT183(0x08C5AADCu, func_08C5AADC, Word);
 HOT183(0x08C5D858u, func_08C5D858, Word);
