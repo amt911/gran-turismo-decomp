@@ -317,28 +317,6 @@ void func_08A3DBDC(Runtime &rt, AllegrexContext &ctx) {
 // 0x08860500 (a0 = this, a1 / a2 / a3 = three values): marks *this[0x3FDB] = 1, runs 0x08860080(*this), then
 // 0x088D7DFC(*(*this + 0x5AC), a1, a2 & 0xFF, *this + 0x3E7C) and clears the mark.
 
-// 0x0887B060 (a0 = object): 0x08B9AB4C(&pair) and 0x08B9A958(object + 0x10, &pair), 0x08B8ED98(&other), then
-// 0x08B8FE44(pair[0], pair[1], sp) and a nonzero pair[0] is released (0x08B35254); 0x0896275C(object) runs and the
-// words at +0x30 / +0x2C are cleared.
-void func_0887B060(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 pair = frame.at(4u);
-    ctx.gpr[16] = pair;
-    ctx.gpr[17] = self;
-    call_set(rt, ctx, 0x08B9AB4Cu, {pair});
-    call_set(rt, ctx, 0x08B9A958u, {self + 0x10u, pair});
-    call_set(rt, ctx, 0x08B8ED98u, {frame.at(0x10u)});
-    call_set(rt, ctx, 0x08B8FE44u, {word(rt, frame.at(4u)), word(rt, frame.at(8u)), frame.at(0u)});
-    const u32 pending = word(rt, frame.at(4u));
-    ctx.gpr[2] = pending;  // 0 reaches 0x0896275C's caller when it writes no result
-    if (pending != 0u) call_set(rt, ctx, 0x08B35254u, {pending});
-    call_set(rt, ctx, 0x0896275Cu, {self});
-    put(rt, self + 0x30u, 0u);
-    put(rt, self + 0x2Cu, 0u);
-}
-
 // 0x088A117C (a0 = this): under the lock at this + 4, the record at *(this + 0x3C) plus i * 0x7C runs
 // 0x088A1004 for every i below *(this + 0x38); v0 = the unlock's answer.
 
@@ -475,7 +453,6 @@ void func_08ACC070(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p10::name, gt::ReturnKind::kind)
 NEW16(0x08A3DBDCu, func_08A3DBDC, Word);
-NEW16(0x0887B060u, func_0887B060, Word);
 NEW16(0x088FE99Cu, func_088FE99C, Word);
 NEW16(0x08ACC070u, func_08ACC070, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /

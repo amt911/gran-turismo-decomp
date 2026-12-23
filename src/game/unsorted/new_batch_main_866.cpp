@@ -190,33 +190,6 @@ void func_08BE6674(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08877354 (a0 = a factory): 0x08AB85F0 / 0x08AB856C build the temporary at sp + 4, the pair 0x08B77BF4 gives from its key
-// becomes a float through 0x08B71EC8; when the counter at the temporary's +0xC is positive, 0x088757B0(factory, 0x08CA0074)
-// is looked up and 0x08AF4458(found + 0xC, ..., f12 = the float) applies it. The string at *(sp + 4) is then dropped like
-// 0x0882D4BC does (0x08B60804 / 0x08B93554), with 0x08D75298 as the shared empty answer in v0.
-void func_08877354(Runtime &rt, AllegrexContext &ctx) {
-    const u32 factory = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(ctx, {16, 17});
-    ctx.gpr[16] = frame.at(4u);  // s0 = sp + 4
-    ctx.gpr[17] = factory;       // s1 = a0
-    call_set(rt, ctx, 0x08AB85F0u, {frame.at(4u)});
-    const u32 key = call_set(rt, ctx, 0x08AB856Cu, {frame.at(4u)});
-    const GuestResult pair = call_result(rt, ctx, 0x08B77BF4u, {key});
-    const float value = call_floats(rt, ctx, 0x08B71EC8u, {pair.v0, pair.v1}, {}).f0;
-    if (static_cast<s32>(word(rt, frame.at(0xCu))) > 0) {
-        const u32 found = call_set(rt, ctx, 0x088757B0u, {factory, 0x08CA0074u});
-        if (found != 0u) call_floats(rt, ctx, 0x08AF4458u, {found + 0xCu}, {value});
-    }
-    const u32 data = word(rt, frame.at(4u));
-    const u32 block = data - 0xCu;
-    ctx.gpr[2] = 0x08D75298u;  // lui / addiu v0
-    if (block == 0x08D75298u) return;
-    const u32 status = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(status) > 0) return;
-    call_set(rt, ctx, 0x08B93554u, {block, frame.at(0u)});
-}
-
 // 0x08A5E338 (a0 = object, a1 = the destination, a3 = pointer to the range object): asserts *(a3) twice, runs that object's
 // vtable slot 0x50 twice, hands the second answer's (v0, v1) to 0x08B702B4(*(a0 + 0x18), *(a0 + 0x1C), v0, v1) and the
 // result to 0x08A5DEE8(sp, ...); the temporary goes into the destination unless it already is it, then is destroyed
@@ -352,7 +325,6 @@ void func_08BED6FC(Runtime &rt, AllegrexContext &ctx) {
 NEW866(0x0888D82Cu, func_0888D82C, Word);
 NEW866(0x08B42618u, func_08B42618, Word);
 NEW866(0x08BE6674u, func_08BE6674, Word);
-NEW866(0x08877354u, func_08877354, Word);
 NEW866(0x08A5E338u, func_08A5E338, Word);
 NEW866(0x08BDB668u, func_08BDB668, Word);
 NEW866(0x08BED6FCu, func_08BED6FC, Word);

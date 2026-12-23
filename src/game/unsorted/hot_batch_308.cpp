@@ -305,46 +305,6 @@ void func_08827D0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 void func_08830BFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x20u), G[20]); G[18] = frame.at(8u); G[21] = G[4]; G[4] = G[18]; G[19] = G[6]; G[17] = G[7]; call_here(rt, ctx, 0x088297A8u); G[16] = word(rt, frame.at(8u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C9A2F8u; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x088294D0u); G[4] = G[18]; G[20] = G[2]; call_here(rt, ctx, 0x08A5B9ECu); G[2] = static_cast<std::int32_t>(G[19]) < 2 ? 1u : 0u; bool have = true; if (G[2] == 0u) { G[16] = word(rt, G[17] + 4u); if (G[16] == 0u) { G[4] = 0x08C9A2B4u; call_here(rt, ctx, 0x08A5BB7Cu); } G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x3Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[18] = G[2]; } else { G[18] = 0u; have = static_cast<std::int32_t>(G[19]) > 0; } bool named = false; if (have) { G[2] = word(rt, G[17]); G[19] = frame.at(4u); named = G[2] != 0u; } if (named) { G[5] = G[17]; G[4] = G[19]; call_here(rt, ctx, 0x08847008u); G[16] = word(rt, frame.at(4u)); G[4] = 0x08CA0000u; if (G[16] == 0u) { G[4] = 0x08C9A30Cu; call_here(rt, ctx, 0x08A5BB7Cu); } G[4] = G[16]; call_here(rt, ctx, 0x08846E50u); G[5] = G[2]; G[4] = G[20]; G[7] = G[18] != 0u ? 1u : 0u; G[6] = 0u; call_here(rt, ctx, 0x08860500u); G[4] = G[19]; G[16] = G[2]; call_here(rt, ctx, 0x08A5B9ECu); } else { G[4] = G[20]; G[7] = G[18] != 0u ? 1u : 0u; G[5] = 0u; G[6] = 1u; call_here(rt, ctx, 0x08860500u); G[16] = G[2]; } G[4] = frame.at(0u); G[5] = G[16] != 0u ? 1u : 0u; call_here(rt, ctx, 0x08A85B1Cu); G[5] = word(rt, frame.at(0u)); if (G[21] != frame.at(0u)) { G[4] = G[21]; call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[18] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x24u)); G[19] = word(rt, frame.at(0x1Cu)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); G[20] = word(rt, frame.at(0x20u)); }  } }
-// 0x08827B98 (a0 = the object, a2 = the argument count, a3 = the two stream slots): as 0x08827200, but the first
-// lookup is 0x0885C2C0 and the chain runs only when that result is not -1; the sign flag is (result != -1).
-void func_08827B98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    const u32 object = ctx.gpr[4];
-    const u32 table = ctx.gpr[7];
-    const u32 cell0 = frame.at(0x0u);
-    const u32 cell4 = frame.at(0x4u);
-    const u32 cell8 = frame.at(0x8u);
-    if (static_cast<s32>(ctx.gpr[6]) >= 3) {
-        call_set(rt, ctx, 0x088248E4u, {cell8, ctx.gpr[5]});
-        const u32 record = word(rt, cell8);
-        if (record == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99B4Cu});
-        const u32 len = word(rt, record + 0x14u);
-        call_set(rt, ctx, 0x08A5B9ECu, {cell8});
-        const u32 stream = word(rt, table);
-        if (stream == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99B24u});
-        const u32 method = word(rt, word(rt, stream) + 0x3Cu);
-        const u32 first = call_set(rt, ctx, method, {stream});
-        const u32 r = call_set(rt, ctx, 0x0885C2C0u, {len, first});
-        if (r != 0xFFFFFFFFu) {
-            const u32 stream2 = word(rt, table + 4u);
-            if (stream2 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C99B24u});
-            const u32 method2 = word(rt, word(rt, stream2) + 0x3Cu);
-            const u32 mid = call_set(rt, ctx, method2, {stream2});
-            call_set(rt, ctx, 0x0884D660u, {cell4, table + 8u});
-            const u32 text_cell = word(rt, cell4);
-            if (text_cell == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A194u});
-            const u32 text = call_set(rt, ctx, 0x0884D3D8u, {text_cell});
-            call_set(rt, ctx, 0x08A5B9ECu, {cell4});
-            call_set(rt, ctx, 0x0885C1D0u, {len, r, mid, text});
-        }
-        const u32 flag = r != 0xFFFFFFFFu ? 1u : 0u;
-        call_set(rt, ctx, 0x08A97A6Cu, {cell0, flag});
-        const u32 released = word(rt, cell0);
-        if (object != cell0) call_set(rt, ctx, 0x08A5BAD8u, {object, released});
-        call_set(rt, ctx, 0x08A5B9ECu, {cell0});
-    }
-}
 // 0x0883F9A8 (a0 = the object): calls 0x08931090 for a count and 0x08A98A70 on a cell; then for each of the count
 // entries, 0x0893119C (index, cell, 0x40) and, when it is >= 0, a fill of the record's list (0x08B85EB8, 0x08A6D2D4,
 // 0x08B8A03C or 0x08A76ABC) and a size check through 0x08B60804 / 0x08B8542C; then the release.
@@ -444,52 +404,6 @@ void func_0886E4D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     call_set(rt, ctx, 0x08AC26DCu, {cell16});
 }
-// 0x0886F2DC (a0 = the object, a1 = the key): as 0x0886E4D8 with other helpers: the tag chain is the same, the
-// q constant is 0x08C9F7B0, and the second chain stores the cell +8 word at cell +0x10, calls 0x08AC2900 and
-// 0x0886C798 (no zero test), 0x08AC28B8 and 0x0886EB48, then the same size check (0x08D75298) through 0x08B60804 / 0x08B93554.
-void func_0886F2DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    const u32 object = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 cell0 = frame.at(0x0u);
-    const u32 cell4 = frame.at(0x4u);
-    const u32 cell8 = frame.at(0x8u);
-    const u32 cell12 = frame.at(0xCu);
-    const u32 cell14 = frame.at(0x14u);
-    const u32 cell16 = frame.at(0x10u);
-    call_set(rt, ctx, 0x08AC26D4u, {cell16, 0u});
-    const u32 tag = call_set(rt, ctx, 0x08AC2690u, {key});
-    if (tag == 0x52455346u) {
-        call_set(rt, ctx, 0x08AC2730u, {cell12, key, 0u});
-        call_set(rt, ctx, 0x08AC2900u, {cell12});
-        const u32 p = call_set(rt, ctx, 0x08AC26DCu, {cell12});
-        const u32 q = call_set(rt, ctx, 0x08B7B8C4u, {p, 0x08C9F7B0u});
-        if (q == 0u) {
-            call_set(rt, ctx, 0x08AC2730u, {cell8, key, 2u});
-            const u32 v8 = word(rt, cell8);
-            put(rt, cell16, v8);
-            call_set(rt, ctx, 0x08AC26DCu, {cell8});
-            const u32 field = word(rt, object + 0x1Cu);
-            const u32 n = call_set(rt, ctx, 0x08AC2900u, {cell16});
-            call_set(rt, ctx, 0x0886C798u, {cell14, field, n, ctx.gpr[7], ctx.gpr[8]});
-            const u32 rec = word(rt, cell14);
-            call_set(rt, ctx, 0x08AC2730u, {cell4, key, 1u});
-            const u32 v = call_set(rt, ctx, 0x08AC28B8u, {cell4});
-            call_set(rt, ctx, 0x0886EB48u, {object, rec, v});
-            call_set(rt, ctx, 0x08AC26DCu, {cell4});
-            const u32 value = word(rt, cell14);
-            const u32 header = value - 0xCu;
-            ctx.gpr[2] = 0x08D75298u;  // returned for the empty string (the last call writes no v0)
-            if (header != 0x08D75298u) {
-                const u32 r = call_set(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu});
-                if (static_cast<s32>(r) <= 0) call_set(rt, ctx, 0x08B93554u, {header, cell0});
-            }
-        }
-    }
-    call_set(rt, ctx, 0x08AC26DCu, {cell16});
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -507,8 +421,6 @@ HOT308(0x08827200u, func_08827200, Word);
 // HOT308(0x08AB7260u, func_08AB7260, Word);  // no comparable synthetic case yet
 HOT308(0x08827D0Cu, func_08827D0C, Word);
 // HOT308(0x08830BFCu, func_08830BFC, Word);  // no comparable synthetic case yet
-HOT308(0x08827B98u, func_08827B98, Word);
 HOT308(0x0883F9A8u, func_0883F9A8, Word);
 // HOT308(0x0887A28Cu, func_0887A28C, Word);  // no comparable synthetic case yet
 HOT308(0x0886E4D8u, func_0886E4D8, Word);
-HOT308(0x0886F2DCu, func_0886F2DC, Word);

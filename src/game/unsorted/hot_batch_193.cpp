@@ -401,28 +401,6 @@ if (object != 0u) {
     store16(dest, value);
 }
 }
-// Calls 0x08B1B420(word(a0)) and writes its 32-bit result as three outputs: the signed halfword of its low 16 bits at a1, the byte at bits
-// 16-23 at a2 and the byte at bits 24-31 at a3 (each stored as a word, as the asm does). The result is bounced through the frame's slot at sp+0.
-void func_0881799C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-GuestFrame frame(ctx, 0x30u);
-SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}});
-const u32 out_half = ctx.gpr[5];
-const u32 out_byte1 = ctx.gpr[6];
-const u32 out_byte2 = ctx.gpr[7];
-ctx.gpr[16] = out_half;
-ctx.gpr[17] = out_byte1;
-ctx.gpr[18] = out_byte2;
-ctx.gpr[4] = word(rt, ctx.gpr[4]);
-call_here(rt, ctx, 0x08B1B420u);
-const u32 packed = ctx.gpr[2];
-put(rt, frame.at(0x0u), packed);
-ctx.gpr[2] = signed_half(rt, frame.at(0x0u));
-ctx.gpr[3] = load8(frame.at(0x2u));
-ctx.gpr[4] = load8(frame.at(0x3u));
-put(rt, out_half, ctx.gpr[2]);
-put(rt, out_byte1, ctx.gpr[3]);
-put(rt, out_byte2, ctx.gpr[4]);
-}
 // With a1 null: clears the byte at word(a0)+0x19 and returns word(a0) in v0. Otherwise copies the 0x80 bytes at a1 in groups of four words
 // into word(word(a0)+0x88), then stores the two words at a1+0x80 as the destination's first two words, and sets the byte at word(a0)+0x19 to 1
 // (v0 = 1). Leaves v1 = the word at a1+0x80.
@@ -491,30 +469,6 @@ put(rt, record + 0x1Cu, high);
 ctx.gpr[3] = flags;
 ctx.gpr[4] = low;
 ctx.gpr[5] = high;
-}
-// Walks the 0x14-byte records from 0x08C891F0 while their first word (a name) is non-null, calling 0x08B7B8C4(name, a1) for each.
-// Returns the first record for which that call returns 0, or 0 when the walk ends first. s1 = the record, s0 = the next record's name slot.
-void func_08875330(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-GuestFrame frame(ctx, 0x10u);
-SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
-const u32 arg1 = ctx.gpr[5];
-ctx.gpr[18] = arg1;
-u32 record = 0x08C891F0u;
-u32 name = word(rt, record);
-while (name != 0u) {
-    ctx.gpr[17] = record;
-    ctx.gpr[16] = record + 0x14u;
-    ctx.gpr[4] = name;
-    const u32 result = call(rt, ctx, 0x08B7B8C4u, {name, arg1});
-    if (result == 0u) {
-        ctx.gpr[2] = record;
-        return;
-    }
-    record += 0x14u;
-    name = word(rt, record);
-}
-ctx.gpr[17] = 0u;
-ctx.gpr[2] = 0u;
 }
 // Calls 0x0886B2F4(word(a0)) and takes its result as an object. When that is not null: 0x0886A950(object, 0x08CA008C) and, when it returns
 // nonzero, 0x0886AB7C(object, that a1). Then tail-calls 0x08879E14(a0, a1) with the arguments as they came. Keeps v0/v1/f0/a1 as the callees left them.
@@ -1299,10 +1253,8 @@ HOT193(0x089A0B28u, func_089A0B28, Float);
 HOT193(0x089A0DB4u, func_089A0DB4, Float);
 HOT193(0x08A55B48u, func_08A55B48, Word);
 HOT193(0x08AABDA4u, func_08AABDA4, Word);
-HOT193(0x0881799Cu, func_0881799C, Word);
 HOT193(0x0885BEE0u, func_0885BEE0, Word);
 HOT193(0x08871568u, func_08871568, Word);
-HOT193(0x08875330u, func_08875330, Word);
 // HOT193(0x08879FC8u, func_08879FC8, Word);  // no comparable synthetic case yet
 // HOT193(0x0887E908u, func_0887E908, Word);  // no comparable synthetic case yet
 HOT193(0x088822CCu, func_088822CC, Word);

@@ -27,12 +27,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Passes on with the fifth argument cut to a byte.
-void func_088612B8(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[8] &= 0xFFu;
-    gt::tail_call(ctx, 0x08861168u, {});
-}
-
 // Passes on with the third argument as the second.
 void func_088CD2F4(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[5] = ctx.gpr[6];
@@ -3340,7 +3334,6 @@ void func_08BD307C(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE1(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_1::name, gt::ReturnKind::kind)
 
-SHAPE1(0x088612B8u, func_088612B8, Word);
 SHAPE1(0x088CD2F4u, func_088CD2F4, Word);
 SHAPE1(0x0892A924u, func_0892A924, Word);
 SHAPE1(0x08A5D934u, func_08A5D934, Word);

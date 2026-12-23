@@ -416,8 +416,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 // --- the attribute accessors (one per field) ---
 
 // --- the word-field accessors ---
-void func_0881F3D4(Runtime &rt, AllegrexContext &ctx) { member_accessor_keeping_a1(rt, ctx, 0x28u); }
-
 // --- the text-builder pairs ---
 
 // --- the indexed table readers ---
@@ -456,4 +454,3 @@ void func_0881F3D4(Runtime &rt, AllegrexContext &ctx) { member_accessor_keeping_
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p12::name, gt::ReturnKind::kind)
-NEW20(0x0881F3D4u, func_0881F3D4, Word);

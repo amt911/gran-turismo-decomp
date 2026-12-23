@@ -879,42 +879,6 @@ void func_08869B28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3457Cu, {self});
 }
 
-// func_08869988(this): a constructor: func_08B28DCC(this), func_088B07B8(this + 0x28), func_0887AF08(this + 0x74), func_08B04D98(this + 0x80, 0, 0, 0), func_0890BD30(this + 0x90); this[0x68] = D_08CD70F8, this[0x69] = this[0x6A] =
-// this[0x6B] = 0 (the words at +0x1A0 .. +0x1AC), func_08B8EA8C(this + 0x1A4, 8), func_0886A658(this + 0x1B0) and this[0x1C4] (byte) = 1; v0 = 1.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08869988(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t saved_s0 = ctx.gpr[16];
-    ctx.gpr[16] = self;  // the original keeps this in s0; the lock created by func_08B28DCC stores the caller's s0 (see func_0880BF70)
-    (void)call_keep(rt, ctx, 0x08B28DCCu, {self});
-    ctx.gpr[4] = self + 0x28u;
-    (void)call_keep(rt, ctx, 0x088B07B8u, {self + 0x28u});
-    ctx.gpr[4] = self + 0x74u;
-    (void)call_keep(rt, ctx, 0x0887AF08u, {self + 0x74u});
-    ctx.gpr[6] = 0u;
-    ctx.gpr[7] = 0u;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[4] = self + 0x80u;
-    (void)call_keep(rt, ctx, 0x08B04D98u, {self + 0x80u, 0u, 0u, 0u});
-    ctx.gpr[4] = self + 0x90u;
-    (void)call_keep(rt, ctx, 0x0890BD30u, {self + 0x90u});
-    ctx.gpr[2] = 0x08CD70F8u;
-    ctx.gpr[3] = self + 0x1A4u;
-    put(rt, self + 0x1A0u, 0x08CD70F8u);
-    ctx.gpr[4] = self + 0x1A4u;
-    ctx.gpr[5] = 8u;
-    put(rt, self + 0x1A4u, 0u);
-    put(rt, self + 0x1A8u, 0u);
-    put(rt, self + 0x1ACu, 0u);
-    (void)call_keep(rt, ctx, 0x08B8EA8Cu, {self + 0x1A4u, 8u});
-    ctx.gpr[4] = self + 0x1B0u;
-    (void)call_keep(rt, ctx, 0x0886A658u, {self + 0x1B0u});
-    ctx.gpr[2] = 1u;
-    rt.memory().store8(self + 0x1C4u, 1u);
-    ctx.gpr[16] = saved_s0;
-}
-
 // func_0886978C(this, a1): under the lock this (func_08B344E0 .. the tail call func_08B3457C(this)): o = func_0886A020(this + 0x1B0, D_08C9F650, 0); a non-null o gets func_0886E008(o, a1). v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_0886A020 always answers an object (the null answer is not taken).
 void func_0886978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -977,5 +941,4 @@ HOT84N(0x08870870u, func_08870870, Word);
 HOT84N(0x0886E008u, func_0886E008, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0886C31Cu, func_0886C31C, Word);
 HOT84N(0x08869B28u, func_08869B28, Word);
-HOT84N(0x08869988u, func_08869988, Word);
 HOT84N(0x0886978Cu, func_0886978C, Word);

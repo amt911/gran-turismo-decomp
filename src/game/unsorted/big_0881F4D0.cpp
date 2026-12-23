@@ -29,42 +29,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-void func_0881F4D0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 result_slot = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const u32 argc = ctx.gpr[6];
-    const u32 argv = ctx.gpr[7];
-    if (static_cast<s32>(argc) > 0) {
-        const u32 cast = frame.at(8);
-        call_keep(rt, ctx, 0x0881BD98u, {cast, self_ref});
-        const u32 owner = word(rt, cast);
-        if (owner == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-        const u32 record = call_keep(rt, ctx, 0x0881B068u, {owner}).v0;
-        call_keep(rt, ctx, 0x08A5B9ECu, {cast});
-        const u32 object = word(rt, argv);
-        if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C98EFCu});
-        const u32 table = word(rt, object);
-        ctx.gpr[3] = table;
-        const u32 value = call_keep(rt, ctx, word(rt, table + 0x3Cu), {object}).v0;
-        put(rt, record + 0x2Cu, value);
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 cast = frame.at(4);
-    call_keep(rt, ctx, 0x0881BD98u, {cast, self_ref});
-    const u32 owner = word(rt, cast);
-    if (owner == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C98F48u});
-    const u32 record = call_keep(rt, ctx, 0x0881B068u, {owner}).v0;
-    call_keep(rt, ctx, 0x08A5B9ECu, {cast});
-    call_keep(rt, ctx, 0x08A85B1Cu, {frame.at(0), word(rt, record + 0x2Cu)});
-    const u32 made = word(rt, frame.at(0));
-    if (result_slot != frame.at(0)) call_keep(rt, ctx, 0x08A5BAD8u, {result_slot, made});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0)});
-}
-
 } // namespace
 } // namespace big_0881F4D0
 } // namespace gt::game
 
-GT_DECOMP(0x0881F4D0u, gt::game::big_0881F4D0::func_0881F4D0, gt::ReturnKind::Word);

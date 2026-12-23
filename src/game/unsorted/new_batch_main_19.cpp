@@ -476,44 +476,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
     ctx.gpr[2] = release_block(rt, ctx, record);
 }
 
-// 0x0885BFE0 (a0 = self): picks one of the object's word(0)'s sub-structures by its flag bytes at +0x14..+0x18 (0x90, 0x100,
-// 0xE4, 0xC8 or 0xAC), then either submits its words to 0x08865A04 (flag +0x17) or takes the count from 0x088D5DA8 over the
-// object's +0x7C, clamps it to the structure's first word and submits it to 0x08865B98. v0 = 0.
-void func_0885BFE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    const u32 object = word(rt, self);
-    u32 selected = rt.memory().load8(object + 0x18u) != 0u ? object + 0x100u : object + 0x90u;
-    if (rt.memory().load8(object + 0x14u) != 0u) {
-        if (rt.memory().load8(object + 0x17u) != 0u) {
-            selected = object + 0xE4u;
-        } else {
-            selected = object + 0xC8u;
-            if (rt.memory().load8(object + 0x15u) == 0u) selected = object + 0xACu;
-        }
-    }
-    ctx.gpr[16] = selected;
-    const u32 limit = rt.memory().load8(object + 0x15u) != 0u ? 0xFFFFFFFFu : word(rt, selected + 0x14u);
-    ctx.gpr[18] = limit;
-    if (rt.memory().load8(object + 0x17u) != 0u) {
-        call(rt, ctx, 0x08865A04u,
-             {word(rt, self + 4u), word(rt, selected + 4u), word(rt, selected + 8u), word(rt, selected + 0xCu),
-              word(rt, selected + 0x10u), word(rt, selected + 0x18u)});
-    } else {
-        const u32 count = call(rt, ctx, 0x088D5DA8u, {word(rt, object + 0x7Cu)});
-        const u32 structure_limit = word(rt, selected);
-        const u32 t2 = word(rt, selected + 0x18u);
-        const u32 smaller = static_cast<s32>(count) < static_cast<s32>(structure_limit) ? count : structure_limit;
-        const u32 chosen = structure_limit != 0u ? smaller : count;
-        call(rt, ctx, 0x08865B98u,
-             {word(rt, self + 4u), chosen, word(rt, selected + 4u), word(rt, selected + 8u), word(rt, selected + 0xCu),
-              word(rt, selected + 0x10u), t2, limit});
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // 0x089C0538 (a0 = the output string, a1 = source object, a2 = a count, a3 = pointer to the object): with a positive count the
 // pointed object's virtual +0x3C (as a flag) is stored at +0x260 of the looked-up object; otherwise that flag is formatted into
 // the output. v0 = the last release.
@@ -665,7 +627,6 @@ void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_disp
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19::name, gt::ReturnKind::kind)
-NEW19(0x0885BFE0u, func_0885BFE0, Word);
 NEW19(0x088A2274u, func_088A2274, Word);
 NEW19(0x08A08A38u, func_08A08A38, Word);
 NEW19(0x08A7531Cu, func_08A7531C, Word);

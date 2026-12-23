@@ -421,104 +421,6 @@ void func_08BA5470(Runtime &rt, AllegrexContext &ctx) {
 // from the word at +8 stores it and rebuilds the 0x2C slot descriptions: for every slot the checker 0x08936498 accepts, composes a
 // message from the object's name tables and hands it to the slot's handler. v0 = the last handler's result (or the index when unchanged).
 
-// 0x08861CB0 (a0 = holder of the object pointer, a1 = rect, a2/a3/t0/t1 = four flags (low byte)): takes the try-lock at object+0x3FD4
-// (already held: v0 = 1) and rebuilds the view state: stores the flags at +0x3FD8..+0x3FDA, redraws through the helpers, then releases.
-// v0 = 1 unless the 0x088D78EC step answers otherwise.
-void func_08861CB0(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 rect = ctx.gpr[5];
-    const u32 flag_a = ctx.gpr[6] & 0xFFu;  // s5
-    const u32 flag_b = ctx.gpr[7] & 0xFFu;  // s6
-    u32 flag_c = ctx.gpr[8] & 0xFFu;        // s4
-    u32 flag_d = ctx.gpr[9] & 0xFFu;        // s1
-    u32 result = 1u;                        // fp
-    {
-        const u32 lock = word(rt, self) + 0x3FD4u;
-        const u32 held = word(rt, lock);
-        if (held == 0u) put(rt, lock, 1u);
-        else {
-            ctx.gpr[2] = result;
-            return;
-        }
-    }
-    const u32 view = word(rt, word(rt, self) + 0x5ACu); // s3
-    call(rt, ctx, 0x088D65DCu, {frame.at(0u)});
-    u32 region;                                           // s7
-    if (flag_a != 0u) {
-        const u32 first = call(rt, ctx, 0x0885EE70u, {self});
-        const u32 second = call(rt, ctx, 0x088915C8u, {first});
-        call(rt, ctx, 0x08890478u, {second, frame.at(0u)});
-        region = frame.at(0u);
-    } else {
-        region = rect != 0u ? rect : view + 0xCu;
-    }
-    if (flag_d == 0u) {
-        call(rt, ctx, 0x088D776Cu, {view, 1u});
-        call(rt, ctx, 0x08B1C3E4u, {0xFFFFFFFFu, 0xFFFFFFFFu});
-    }
-    call(rt, ctx, 0x0889365Cu, {word(rt, self) + 0x600u});
-    rt.memory().store8(word(rt, self) + 0x3FD8u, static_cast<std::uint8_t>(flag_a));
-    rt.memory().store8(word(rt, self) + 0x3FD9u, static_cast<std::uint8_t>(flag_b));
-    rt.memory().store8(word(rt, self) + 0x3FDAu, static_cast<std::uint8_t>(flag_c));
-    u32 object;
-    if (flag_c != 0u) {
-        call(rt, ctx, 0x08918298u, {word(rt, self) + 0x5CCu, 0u, 1u, 1u});
-        call(rt, ctx, 0x08917AB0u, {word(rt, self) + 0x5CCu});
-        object = word(rt, self);
-    } else {
-        object = word(rt, self);
-        if (load8(rt, object + 0x5A9u) != 0u || load8(rt, object + 0x5AAu) == 0u) {
-            call(rt, ctx, 0x08918298u, {object + 0x5CCu, flag_a, flag_b, 0u});
-            object = word(rt, self);
-        }
-    }
-    const u32 width = call(rt, ctx, 0x088D6358u, {region});
-    const u32 panel = object + 0x5CCu;
-    const u32 height = call(rt, ctx, 0x088D4C9Cu, {region});
-    call(rt, ctx, 0x08918170u, {panel, width, height});
-    if (call(rt, ctx, 0x088D4C9Cu, {region}) != 0u) {
-        put(rt, word(rt, word(rt, self) + 0x5B8u) + 0x1Cu, 0u);
-    } else {
-        const u32 owner = word(rt, self);
-        const u32 table = word(rt, owner + 0x5B8u);
-        const u32 value = flag_a == 0u ? (flag_c == 0u ? 1u : 0u) : 2u;
-        put(rt, table + 0x1Cu, value);
-    }
-    const u32 shown = call(rt, ctx, 0x088D4C9Cu, {region});
-    rt.memory().store8(view + 0x624u, static_cast<std::uint8_t>(shown));
-    const u32 mode = (flag_c != 0u || flag_a != 0u || flag_b != 0u) ? 1u : 0u; // a2
-    const u32 owner = word(rt, self);
-    flag_c = 1u;
-    result = 1u;
-    if (load8(rt, owner + 0x5A9u) != 0u || load8(rt, owner + 0x5AAu) == 0u) {
-        const u32 answer = call(rt, ctx, 0x088D78ECu, {view, region, mode});
-        result = answer;
-        flag_c = answer;
-    }
-    call(rt, ctx, 0x088D776Cu, {view, 0u});
-    call(rt, ctx, 0x088D7744u, {view, 0u});
-    call(rt, ctx, 0x088D6910u, {view, 0u, 0u});
-    const u32 hook = word(rt, word(rt, self) + 0x3F9C);
-    if (hook != 0u) call(rt, ctx, 0x0890F878u, {hook});
-    const u32 result_cbfd4 = call(rt, ctx, 0x088CBFD4u);
-    // The moves sit in the delay slots of the next call: each saved value is the result of the call before.
-    const u32 result_edbc = call(rt, ctx, 0x0885EDBCu, {self});
-    const u32 result_edd4 = call(rt, ctx, 0x0885EDD4u, {self});
-    call(rt, ctx, 0x088CB958u, {result_cbfd4, result_edbc, result_edd4});
-    const u32 result_ca548 = call(rt, ctx, 0x088CA548u);
-    const u32 result_da4b0 = call(rt, ctx, 0x088DA4B0u, {view});
-    const u32 result_edbc_2 = call(rt, ctx, 0x0885EDBCu, {self});
-    call(rt, ctx, 0x088CA2B0u, {result_ca548, result_da4b0, result_edbc_2});
-    const u32 camera = call(rt, ctx, 0x08916474u);
-    call(rt, ctx, 0x08916188u, {camera, word(rt, view + 0x61Cu)});
-    const u32 sky = call(rt, ctx, 0x088C7F64u);
-    call(rt, ctx, 0x088C95C4u, {sky, word(rt, view + 0x61Cu), region});
-    if (flag_c != 0u) rt.memory().store8(word(rt, self) + 0x5A9u, 0u);
-    call(rt, ctx, 0x088D5CF0u, {frame.at(0u)});
-    ctx.gpr[2] = result;
-}
-
 // Copies the 0xED bytes of the 13-byte-tailed block the compiler moves with a mix of word and halfword loops.
 void copy_block(Runtime &rt, u32 to, u32 from) {
     for (u32 i = 0; i < 0xEDu; ++i) rt.memory().store8(to + i, static_cast<std::uint8_t>(rt.memory().load8(from + i)));
@@ -861,7 +763,6 @@ NEWM123(0x088A7CE8u, func_088A7CE8);
 NEWM123(0x088C64ACu, func_088C64AC);
 NEWM123(0x08B37E30u, func_08B37E30);
 NEWM123(0x08BA5470u, func_08BA5470);
-NEWM123(0x08861CB0u, func_08861CB0);
 NEWM123(0x08B23454u, func_08B23454);
 NEWM123(0x08BCFAC0u, func_08BCFAC0);
 NEWM123(0x08B1554Cu, func_08B1554C);

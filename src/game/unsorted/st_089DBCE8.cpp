@@ -28,34 +28,6 @@ static void call_checked_352(Runtime &rt, AllegrexContext &ctx, u32 object, std:
 
 } // namespace
 
-// Destructor of the object at a0: resets its two vtables, releases the string at +0x134, destroys the three member arrays
-// at +0x128, +0x110 and +0xF8 and finishes with 0x0896BC0C. Returns the last callee's v0.
-void func_089DBCE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, self, 0x08CBC738u);
-    put(rt, self + 0x38u, 0x08CBC970u);
-    call(rt, ctx, guest::holder_destroy, {self + 0x13Cu});
-    call(rt, ctx, guest::holder_destroy, {self + 0x138u});
-    release_string_352(rt, ctx, word(rt, self + 0x134u), frame.at(3u));
-    for (u32 cursor = self + 0x128u; cursor != self + 0x11Cu; cursor -= 0xCu) {
-        call(rt, ctx, 0x08C06684u, {word(rt, cursor), word(rt, cursor + 4u), frame.at(2u)});
-        const u32 block = word(rt, cursor);
-        if (block != 0u) call(rt, ctx, guest::free, {block});
-    }
-    for (u32 cursor = self + 0x110u; cursor != self + 0x104u; cursor -= 0xCu) {
-        call(rt, ctx, 0x08BF0BF0u, {word(rt, cursor), word(rt, cursor + 4u), frame.at(1u)});
-        const u32 block = word(rt, cursor);
-        if (block != 0u) call(rt, ctx, guest::free, {block});
-    }
-    for (u32 cursor = self + 0xF8u; cursor != self + 0xECu; cursor -= 0xCu) {
-        call(rt, ctx, 0x08BF0BF0u, {word(rt, cursor), word(rt, cursor + 4u), frame.at(0u)});
-        const u32 block = word(rt, cursor);
-        if (block != 0u) call(rt, ctx, guest::free, {block});
-    }
-    call(rt, ctx, 0x0896BC0Cu, {self});
-}
-
 // Sets the object (a1) up from the settings (a0), the source (a2, width/height at +0x18/+0x1C) and an extra argument (a3):
 // computes the rectangle in the frame, calls the virtual +0x110, copies flags, positions and the source pointer, then
 // runs 0x089A932C, 0x089A8C24 and the virtual +0x114. Returns the last callee's v0.
@@ -250,7 +222,6 @@ void func_089E716C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089DBCE8
 } // namespace gt::game
 
-GT_DECOMP(0x089DBCE8u, gt::game::st_089DBCE8::func_089DBCE8, gt::ReturnKind::Word);
 GT_DECOMP(0x089E02C4u, gt::game::st_089DBCE8::func_089E02C4, gt::ReturnKind::Word);
 GT_DECOMP(0x089E126Cu, gt::game::st_089DBCE8::func_089E126C, gt::ReturnKind::Word);
 GT_DECOMP(0x089E1674u, gt::game::st_089DBCE8::func_089E1674, gt::ReturnKind::Word);

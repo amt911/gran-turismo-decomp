@@ -734,17 +734,6 @@ void func_0892C8B8(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B20968u, {0x08CF2958u, argument});
 }
 
-// func_08860058(object = a0): a0 = object[0]; the tail jump through slot 0x1C of its vtable (t9 = [[a0]+0x1C], v0 = the vtable).
-void func_08860058(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = word(rt, ctx.gpr[4]);
-    const std::uint32_t table = word(rt, target);
-    const std::uint32_t function = word(rt, table + 0x1Cu);
-    ctx.gpr[4] = target;
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {target});
-}
-
 // func_0885E794(object = a0) / func_0885E7B8(object = a0): v1 = object[0], v0 = v1[0x3F98] (a0 = v0), a1 = the flag (1 / 0, set first): when v0 is zero the function returns (v0 = 0), otherwise the tail jump func_08AB8858(v0, flag).
 inline void forward_flag_to_child(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t block = word(rt, ctx.gpr[4]);
@@ -1143,7 +1132,6 @@ HOT101(0x0881AF28u, func_0881AF28, Word);
 HOT101(0x08BBC08Cu, func_08BBC08C, DoubleWord);
 // HOT101(0x08AD0974u, func_08AD0974, Word);  // HOT101: compared 0 in every run: every case is not comparable (the tail callee reaches sce* imports that block or switch threads)
 HOT101(0x0892C8B8u, func_0892C8B8, Word);
-HOT101(0x08860058u, func_08860058, Word);
 HOT101(0x0885E794u, func_0885E794, Word);
 HOT101(0x0885E7B8u, func_0885E7B8, Word);
 HOT101(0x0885E9ECu, func_0885E9EC, Word);

@@ -424,32 +424,6 @@ void func_0883A3DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[3] = 0xFFFFFFFFu;
     }
 }
-// Finds the object of a0's table at +0x5AC through 0x088DA588. When there is one, 0x088DB6E4 takes it with a1 and the code at
-// the vtable +0x34 of that object is tail-called (a0 = object, a1 = 0x088DB6E4's result); otherwise it returns 0x088DA588's result.
-void func_0885F66C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 table = word(rt, self);
-        const u32 object = word(rt, table + 0x5ACu);
-        ctx.gpr[4] = object;
-        call_here(rt, ctx, 0x088DA588u);
-        const u32 found = ctx.gpr[2];
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = key;
-        if (found != 0u) {
-            call_here(rt, ctx, 0x088DB6E4u);
-            ctx.gpr[3] = word(rt, found);
-            ctx.gpr[4] = found;
-            ctx.gpr[25] = word(rt, ctx.gpr[3] + 0x34u);
-            ctx.gpr[5] = ctx.gpr[2];
-            target = ctx.gpr[25];
-        }
-    }
-    if (target != 0u) jump(ctx, target);
-}
 // Calls 0x088D9B1C(object at a0+0 table +0x5AC, 1), then 0x0885E4AC, 0x08864A40, 0x08863D58 and 0x0885F3C8 on a0, and
 // tail-jumps to 0x0885F428.
 void func_08864A74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[5] = 1u; G[16] = G[4]; G[2] = word(rt, G[4]); G[4] = word(rt, G[2] + 0x5ACu); call_here(rt, ctx, 0x088D9B1Cu); for (std::uint32_t fn : {0x0885E4ACu, 0x08864A40u, 0x08863D58u, 0x0885F3C8u}) { G[4] = G[16]; call_here(rt, ctx, fn); } G[4] = G[16]; } G[16] = s0; jump(ctx, 0x0885F428u); }
@@ -1657,7 +1631,6 @@ HOT197(0x08974698u, func_08974698, Word);
 // HOT197(0x089FDC8Cu, func_089FDC8C, Word);  // no comparable synthetic case yet
 // HOT197(0x08A39C4Cu, func_08A39C4C, Word);  // no comparable synthetic case yet
 HOT197(0x0883A3DCu, func_0883A3DC, DoubleWord);
-HOT197(0x0885F66Cu, func_0885F66C, Word);
 // HOT197(0x08864A74u, func_08864A74, Word);  // no comparable synthetic case yet
 // HOT197(0x0886EC54u, func_0886EC54, Word);  // no comparable synthetic case yet
 // HOT197(0x08879990u, func_08879990, Word);  // no comparable synthetic case yet

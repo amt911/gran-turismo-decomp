@@ -89,29 +89,6 @@ inline void drop_holder(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     (void)call_keep(rt, ctx, function, {object, argument});
 }
 
-// func_088742C8(this): this[0] = D_08CBFA98, func_088740A8(this[0xC]); the object o = this[0x10], when set, has its vtable slot 0 called with (o, this[0xC]); this[0xC] = this[0x10] = 0; this[0] = D_08CBF428.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object this[0x10] is never null (the `beqz v1` at 0x088742F8 would skip its release).
-void func_088742C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[2] = 0x08CBFA98u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0xCu;
-    const std::uint32_t member = word(rt, self + 0xCu);
-    ctx.gpr[4] = member;
-    put(rt, self, 0x08CBFA98u);
-    (void)call_keep(rt, ctx, 0x088740A8u, {member});
-    const std::uint32_t object = word(rt, self + 0x10u);
-    if (object != 0u) {
-        drop_holder(rt, ctx, self + 0x10u, self + 0xCu);
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0xCu, 0u);
-    }
-    ctx.gpr[2] = 0x08CBF428u;
-    put(rt, self, 0x08CBF428u);
-}
-
 // func_08882DC0(this): this[0] = D_08CC1460, func_08882854(this[0xC], this[8]); the object o = this[0x10], when set, has its vtable slot 0 called with (o, this[0xC]); this[0xC] = this[0x10] = 0; this[0] = D_08CBF428.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object this[0x10] is never null (the `beqz v1` at 0x08882DF4 would skip its release).
 void func_08882DC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -191,43 +168,6 @@ void func_088A34BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[4] = self;
     }
     tail_call(ctx, 0x08B64654u, {self});
-}
-
-// func_0887104C(this): this[0] = D_08CBF948; the object p = (this[0xC])[0x80], when set, has its vtable slot 0x2C called with (p) and (this[0xC])[0x80] = 0; the object o = this[0x10], when set, has its vtable slot 0 called with (o, this[0xC]),
-// this[0xC] = this[0x10] = 0; this[0] = D_08CBF428.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the child (this[0xC])[0x80] is never set (the vtable slot 0x2C call and the store of 0 at 0x08871080-0x08871094 are read from the asm only) and the object this[0x10] is never null (the `beqz v1` at 0x0887109C would skip its release).
-void func_0887104C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[2] = 0x08CBF948u;
-    ctx.gpr[17] = self + 0xCu;
-    ctx.gpr[16] = self;
-    const std::uint32_t member = word(rt, self + 0xCu);
-    ctx.gpr[3] = member;
-    put(rt, self, 0x08CBF948u);
-    const std::uint32_t child = word(rt, member + 0x80u);
-    ctx.gpr[2] = child;
-    ctx.gpr[4] = child;
-    if (child != 0u) {
-        const std::uint32_t vtable = word(rt, child);
-        const std::uint32_t function = word(rt, vtable + 0x2Cu);
-        ctx.gpr[2] = vtable;
-        ctx.gpr[3] = function;
-        (void)call_keep(rt, ctx, function, {child});
-        ctx.gpr[2] = word(rt, self + 0xCu);
-        put(rt, ctx.gpr[2] + 0x80u, 0u);
-    }
-    const std::uint32_t object = word(rt, self + 0x10u);
-    ctx.gpr[3] = object;
-    ctx.gpr[4] = object;
-    if (object != 0u) {
-        drop_holder(rt, ctx, self + 0x10u, self + 0xCu);
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-    }
-    ctx.gpr[2] = 0x08CBF428u;
-    put(rt, self, 0x08CBF428u);
 }
 
 // func_0889844C(this): this[0] = D_08CC20A8; the object a = this[0x38], when set, has its vtable slot 4 called with (a); this[0x38] = 0; the object b = this[0x30], when set, has its vtable slot 4 called with (b); func_088F897C(this) with this[0x30] = 0 in its delay slot;
@@ -1701,11 +1641,9 @@ void func_08827F50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT86(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_86::name, gt::ReturnKind::kind)
 #define HOT86N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_86::name, gt::ReturnKind::kind)
-HOT86(0x088742C8u, func_088742C8, Word);
 HOT86(0x08882DC0u, func_08882DC0, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x088733F4u, func_088733F4, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x088A34BCu, func_088A34BC, Word);
-HOT86(0x0887104Cu, func_0887104C, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x0889844Cu, func_0889844C, Word);
 HOT86(0x0886E980u, func_0886E980, Word);
 HOT86(0x08BEBECCu, func_08BEBECC, Word);

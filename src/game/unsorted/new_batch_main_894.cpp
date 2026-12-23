@@ -246,22 +246,6 @@ void func_08A3EB50(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B215B8u, {self + 0x18u, 0u, 0u, 0u, 0u});
 }
 
-// 0x0887661C (a0 = object, a1 = a word): stores the word at +0 and clears +4 / +8, constructs the members at +0x10,
-// +0x3E0 and +0x814, then tail-calls 0x088763E8 with the member at +0x82C.
-void func_0887661C(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    put(rt, self, ctx.gpr[5]);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    call_keep(rt, ctx, 0x08AD07B8u, {self + 0x10u});
-    call_keep(rt, ctx, 0x08AD04ACu, {self + 0x3E0u});
-    call_keep(rt, ctx, 0x0887BE64u, {self + 0x814u});
-    tail_call(ctx, 0x088763E8u, {self + 0x82Cu});
-}
-
 // 0x08898F30 (a0 = object): base 0x088F8884, vtable 0x08CC2020 at +0, the member at +0x20 constructed by 0x08897B8C,
 // then the derived vtable 0x08CC2190 and a zero byte at +0x50.
 void func_08898F30(Runtime &rt, AllegrexContext &ctx) {
@@ -507,7 +491,6 @@ NEW894(0x089B92E8u, func_089B92E8, Word);
 NEW894(0x089F531Cu, func_089F531C, Word);
 NEW894(0x08A2150Cu, func_08A2150C, Word);
 NEW894(0x08A3EB50u, func_08A3EB50, Word);
-NEW894(0x0887661Cu, func_0887661C, Word);
 NEW894(0x08898F30u, func_08898F30, Word);
 NEW894(0x088EAA34u, func_088EAA34, Word);
 NEW894(0x0899501Cu, func_0899501C, Word);

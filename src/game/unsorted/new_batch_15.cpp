@@ -303,22 +303,6 @@ void func_08909928(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x088741E4: releases the reference at +0xC, then the second vtable word and the teardown --------------------------------
 
 // --- 0x088757EC: resolves two names in turn and releases the result ----------------------------------------------------------
-void func_088757EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 name = ctx.gpr[5];
-    u32 found;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        found = call_set(rt, ctx, 0x088756F0u, {self, 0u, name});
-        ctx.gpr[16] = found;
-        if (found == 0u) return;
-        if (call_set(rt, ctx, 0x0886A950u, {found, 0x08C9FF94u}) != 0u) return;
-        if (call_set(rt, ctx, 0x0886A950u, {found, 0x08C9FF90u}) != 0u) return;
-    }
-    tail_call(ctx, 0x0886AB7Cu, {found});
-}
-
 // --- 0x0887F9E0: passes a float on to four members, the last one as a tail call ----------------------------------------------
 
 // --- 0x088A24D0: swaps the placeholders of two slots through a table at +0xC -------------------------------------------------
@@ -736,7 +720,6 @@ NEW15(0x08B48CFCu, func_08B48CFC, Word);
 NEW15(0x08BAC354u, func_08BAC354, Word);
 NEW15(0x08C4B3C0u, func_08C4B3C0, Word);
 NEW15(0x088390FCu, func_088390FC, Word);
-NEW15(0x088757ECu, func_088757EC, Word);
 NEW15(0x088DD870u, func_088DD870, Word);
 NEW15(0x088EF034u, func_088EF034, Word);
 NEW15(0x088F1CC0u, func_088F1CC0, Word);

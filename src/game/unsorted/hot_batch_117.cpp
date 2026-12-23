@@ -245,96 +245,6 @@ inline std::uint32_t call_virtual_v1(psprecomp::Runtime &rt, psprecomp::Allegrex
     return call_set(rt, ctx, ctx.gpr[3], arguments);
 }
 
-// func_08825C00(out, key, count, args): nothing for count <= 0. Two frame strings are built from literals
-// (func_08B85EB8, 0x08C87FC0 and 0x08C9A180). kind = how many leading args are strings: if func_08A76F20(args[0],
-// func_08A6BF34()) is 0 kind = 0; else args[0]'s virtual slot 0xC fills a string that goes to the first frame string, and
-// kind = 1 when count < 2 or args[1] is not of that type, else args[1]'s string goes to the second one and kind = 2.
-// func_088248E4(temp, key) gives a record whose +0x14 word is the owner. With at least 3 args left after the strings,
-// func_088547C4 / func_08854678 turn args[kind] into a word (frame +0x34), args[kind + 1]'s virtual slot 0x30 gives
-// another (frame +0x30) and each of args[kind + 2 ..] (two slots, frame +0x28 / +0x2C, while below count and non-null)
-// is converted by func_0884D660 / func_0884D3D8. func_0885CBCC(owner, string 1, string 2, +0x30, +0x34, frame +0x28)
-// builds the result that func_08A85B1C turns into the value assigned to out; both frame strings are released.
-void func_08825C00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const std::uint32_t count = ctx.gpr[6];
-    const std::uint32_t args = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x70u);
-    put(rt, frame.at(0x38u), out);
-    if (signed_of(count) <= 0) return;
-    constexpr std::uint32_t kEmpty = 0x08D74FD0u;
-    constexpr std::uint32_t kMessage = 0x08C99B24u;
-    const std::uint32_t first_string = frame.at(0x20u);
-    const std::uint32_t second_string = frame.at(0x24u);
-    call_set(rt, ctx, 0x08B85EB8u, {first_string, 0x08C87FC0u, frame.at(5u)});
-    call_set(rt, ctx, 0x08B85EB8u, {second_string, 0x08C9A180u, frame.at(4u)});
-    std::uint32_t kind;
-    {
-        const std::uint32_t object = checked(rt, ctx, word(rt, args), kMessage);
-        const std::uint32_t type = call_set(rt, ctx, 0x08A6BF34u, {});
-        if (call_set(rt, ctx, 0x08A76F20u, {object, type}) == 0u) {
-            kind = 0u;
-        } else {
-            const std::uint32_t holder = checked(rt, ctx, word(rt, args), kMessage);
-            call_virtual_v1(rt, ctx, holder, 0xCu, {frame.at(0x1Cu), holder});
-            call_set(rt, ctx, 0x08B855E0u, {first_string, frame.at(0x1Cu)});
-            release_string(rt, ctx, frame.at(0x1Cu), kEmpty, 0x08B8542Cu, frame.at(3u));
-            kind = 1u;
-            if (!(signed_of(count) < 2)) {
-                const std::uint32_t second = checked(rt, ctx, word(rt, args + 4u), kMessage);
-                const std::uint32_t second_type = call_set(rt, ctx, 0x08A6BF34u, {});
-                if (call_set(rt, ctx, 0x08A76F20u, {second, second_type}) != 0u) {
-                    const std::uint32_t source = checked(rt, ctx, word(rt, args + 4u), kMessage);
-                    call_virtual_v1(rt, ctx, source, 0xCu, {frame.at(0x18u), source});
-                    call_set(rt, ctx, 0x08B855E0u, {second_string, frame.at(0x18u)});
-                    release_string(rt, ctx, frame.at(0x18u), kEmpty, 0x08B8542Cu, frame.at(2u));
-                    kind = 2u;
-                }
-            }
-        }
-    }
-    call_set(rt, ctx, 0x088248E4u, {frame.at(0x14u), key});
-    const std::uint32_t record = checked(rt, ctx, word(rt, frame.at(0x14u)), 0x08C99B4Cu);
-    const std::uint32_t owner = word(rt, record + 0x14u);
-    call_set(rt, ctx, kDestroy, {frame.at(0x14u)});
-    put(rt, frame.at(0x28u), 0u);
-    put(rt, frame.at(0x2Cu), 0u);
-    put(rt, frame.at(0x34u), 0u);
-    std::uint32_t third = 0u;
-    if (!(signed_of(count - kind) < 3)) {
-        call_set(rt, ctx, 0x088547C4u, {frame.at(0x10u), args + (kind << 2)});
-        const std::uint32_t first = checked(rt, ctx, word(rt, frame.at(0x10u)), 0x08C9A184u);
-        const std::uint32_t converted = call_set(rt, ctx, 0x08854678u, {first});
-        put(rt, frame.at(0x34u), converted);
-        call_set(rt, ctx, kDestroy, {frame.at(0x10u)});
-        const std::uint32_t next = checked(rt, ctx, word(rt, args + ((kind + 1u) << 2)), kMessage);
-        put(rt, frame.at(0x30u), call_virtual_at(rt, ctx, next, 0x30u, {next}));
-        std::uint32_t slot = frame.at(0x28u);
-        std::uint32_t index = kind + 2u;
-        std::uint32_t element = args + (index << 2);
-        do {
-            const bool in_range = signed_of(index) < signed_of(count);
-            ++index;
-            if (in_range && word(rt, element) != 0u) {
-                call_set(rt, ctx, 0x0884D660u, {frame.at(0xCu), element});
-                const std::uint32_t source = checked(rt, ctx, word(rt, frame.at(0xCu)), 0x08C9A194u);
-                put(rt, slot, call_set(rt, ctx, 0x0884D3D8u, {source}));
-                call_set(rt, ctx, kDestroy, {frame.at(0xCu)});
-            }
-            slot += 4u;
-            element += 4u;
-        } while (slot != frame.at(0x30u));
-        third = word(rt, frame.at(0x30u));
-    }
-    const std::uint32_t built = call_set(rt, ctx, 0x0885CBCCu, {owner, word(rt, first_string), word(rt, second_string), third,
-                                                                  word(rt, frame.at(0x34u)), frame.at(0x28u)});
-    const std::uint32_t result = frame.at(8u);
-    call_set(rt, ctx, 0x08A85B1Cu, {result, built});
-    keep_temporary(rt, ctx, word(rt, frame.at(0x38u)), result);
-    release_string(rt, ctx, second_string, kEmpty, 0x08B8542Cu, frame.at(1u));
-    release_string(rt, ctx, first_string, kEmpty, 0x08B8542Cu, frame.at(0u));
-}
-
 // func_08834670(registry): builds the table of six entries and hands it to the registry. A 0x5C-byte object is built from
 // the string at frame +0x28 (literal 0x08C9B490; func_08A54F3C(object, string, 8)) and wrapped (func_08A52AB0) in the
 // handle at frame +0x58. Then, for each of five names (literals 0x08C9B49C / 0x08C9B4B0 / 0x08C9B4BC / 0x08C9B4CC /
@@ -2800,7 +2710,6 @@ void func_08BE7DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT117(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_117::name, gt::ReturnKind::kind)
 
-HOT117(0x08825C00u, func_08825C00, Word);
 // HOT117(0x08834670u, func_08834670, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT117(0x08838990u, func_08838990, Word);
 // HOT117(0x088541F0u, func_088541F0, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

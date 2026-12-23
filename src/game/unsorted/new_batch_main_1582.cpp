@@ -329,33 +329,6 @@ void func_08AAD678(Runtime &rt, AllegrexContext &ctx) {
 }
 
 
-// Reference-count release: decrements the count at +4 and, at one, calls the object's slot 8; then the count at +8 and a tail call to slot 0xC.
-void func_0889B624(Runtime &rt, AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 s0 = word(rt, self + 4u);
-    if (s0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 old = word(rt, s0 + 4u);
-    put(rt, s0 + 4u, old - 1u);
-    if (old != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 vt = word(rt, s0);
-    call_indirect(rt, ctx, word(rt, vt + 8u), {s0});
-    const u32 old2 = word(rt, s0 + 8u);
-    put(rt, s0 + 8u, old2 - 1u);
-    if (old2 != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    const u32 vt2 = word(rt, s0);
-    tail_call(ctx, word(rt, vt2 + 0xCu), {s0});
-}
-
 }  // namespace
 }  // namespace new_batch_main_1582
 }  // namespace gt::game
@@ -374,4 +347,3 @@ NEWM(0x08B09E70u, func_08B09E70, Word);
 NEWM(0x0888843Cu, func_0888843C, Word);
 NEWM(0x088883B4u, func_088883B4, Word);
 NEWM(0x08AAD678u, func_08AAD678, Word);
-NEWM(0x0889B624u, func_0889B624, Word);

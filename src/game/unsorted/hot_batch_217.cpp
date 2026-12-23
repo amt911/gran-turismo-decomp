@@ -658,64 +658,6 @@ void func_088A8854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fl
 void func_088A8924(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_vector_chain(rt, ctx, 0x1Cu); }
 // 0x088A89F4: float_vector_chain at object + 0x28.
 void func_088A89F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { float_vector_chain(rt, ctx, 0x28u); }
-// 0x0881AA94 (leaf, no frame): scans the table at a1 (4-byte entries: halfword key, byte at +2; a zero key ends it, at most 100
-// entries). Each entry with key a2 and byte == t0 & 0xFF sets best to its index (and a quirk: index 99 with a zero byte sets best to 0).
-// Without a zero key the scan ends at 100; with best >= 0 the entries after best shift down one slot. Then the key and the byte t0 are
-// written at the destination (a0) and v0 = 1. Mirrors the register-level original, its quirks included.
-void func_0881AA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 key = ctx.gpr[6] & 0xFFFFu;
-    const u32 table = ctx.gpr[5];
-    const u32 low = ctx.gpr[8] & 0xFFu;
-    u32 scratch = ctx.gpr[2];
-    u32 p = table;
-    u32 q = table;
-    s32 best = -1;
-    u32 i = 0u;
-    bool zero_key = false;
-    for (;;) {
-        const u32 entry_key = load16(p);
-        q = p;
-        p += 4u;
-        if (entry_key == key) {
-            scratch = load8(q + 2u) ^ low;
-            if (scratch == 0u) best = static_cast<s32>(i);
-        }
-        if (entry_key == 0u) {
-            zero_key = true;
-            break;
-        }
-        if (i == 99u && scratch == 0u) best = 0;
-        i += 1u;
-        if (i == 100u) break;
-    }
-    u32 dest;
-    if (zero_key && best < 0) {
-        dest = q;
-    } else if (!zero_key && best < 0) {
-        dest = table + 0x18Cu;
-    } else {
-        const u32 t3 = zero_key ? i - 1u : 99u;
-        dest = table + (t3 << 2);
-        if (best < static_cast<s32>(i)) {
-            const u32 first = table + (static_cast<u32>(best) << 2);
-            const u32 count = i - static_cast<u32>(best);
-            u32 cursor = first;
-            u32 out = first;
-            for (u32 k = 0u; k < count; ++k) {
-                const u32 lo = load16(cursor + 4u);
-                const u32 hi = load16(cursor + 6u);
-                store16(out, lo);
-                cursor += 4u;
-                store16(out + 2u, hi);
-                out += 4u;
-            }
-            dest = table + (t3 << 2);
-        }
-    }
-    ctx.gpr[2] = 1u;
-    store8(dest + 2u, ctx.gpr[8]);
-    store16(dest, key);
-}
 // 0x0885C8A8 (registration commented out): calls 0x08B344E0 with self + 8; for each of the count entries (stride 0x188) of the table
 // behind *self whose +0x1C word is not -1: 0x088A79AC (slot, 0), 0x08861C2C (*(self + 4), that word, slot), 0x088A7548 (slot). Then
 // 0x08B3457C (self + 8) and 0x0885C3C8 (self).
@@ -1128,7 +1070,6 @@ HOT217(0x08C54438u, func_08C54438, Word);
 HOT217(0x088A8854u, func_088A8854, Word);
 HOT217(0x088A8924u, func_088A8924, Word);
 HOT217(0x088A89F4u, func_088A89F4, Word);
-HOT217(0x0881AA94u, func_0881AA94, Word);
 // HOT217(0x0885C8A8u, func_0885C8A8, Word);  // no comparable synthetic case yet
 // HOT217(0x0885FE4Cu, func_0885FE4C, Word);  // no comparable synthetic case yet
 // HOT217(0x08878D44u, func_08878D44, Word);  // no comparable synthetic case yet

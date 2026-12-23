@@ -183,28 +183,6 @@ void func_08826FB8(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// With at least 3 arguments (a2) in the array at a3, passes their values to 0x0885C250 and stores its answer in the holder at a0
-// as a new bool object.
-void func_0882736C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 result = argument(ctx, 0);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    if (signed_of(argument(ctx, 2)) < 3) return;
-    const u32 operator_object = take_context_field_007(rt, ctx, frame.at(8u));
-    const u32 first = holder_value_007(rt, ctx, arguments);
-    const u32 second = holder_value_007(rt, ctx, arguments + 4u);
-
-    call(rt, ctx, 0x0884D660u, {frame.at(4u), arguments + 8u});
-    const u32 handle = word(rt, frame.at(4u));
-    if (handle == 0u) call(rt, ctx, guest::null_object_check, {0x08C9A194u});
-    const u32 third = call(rt, ctx, 0x0884D3D8u, {handle});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-
-    const u32 answer = call(rt, ctx, 0x0885C250u, {operator_object, first, second, third});
-    call(rt, ctx, guest::new_bool_object, {frame.at(0u), answer});
-    move_holder_007(rt, ctx, result, frame.at(0u));
-}
-
 // With at least 2 arguments (a2) in the array at a3, checks whether their values name a valid driver and stores the answer in
 // the holder at a0 as a new bool object.
 void func_08827658(Runtime &rt, AllegrexContext &ctx) {
@@ -253,6 +231,5 @@ GT_DECOMP(0x08826A4Cu, gt::game::st_08824DA0::func_08826A4C, gt::ReturnKind::Wor
 GT_DECOMP(0x08826C50u, gt::game::st_08824DA0::func_08826C50, gt::ReturnKind::Word);
 GT_DECOMP(0x08826E68u, gt::game::st_08824DA0::func_08826E68, gt::ReturnKind::Word);
 GT_DECOMP(0x08826FB8u, gt::game::st_08824DA0::func_08826FB8, gt::ReturnKind::Word);
-GT_DECOMP(0x0882736Cu, gt::game::st_08824DA0::func_0882736C, gt::ReturnKind::Word);
 GT_DECOMP(0x08827658u, gt::game::st_08824DA0::func_08827658, gt::ReturnKind::Word);
 GT_DECOMP(0x08827758u, gt::game::st_08824DA0::func_08827758, gt::ReturnKind::Word);

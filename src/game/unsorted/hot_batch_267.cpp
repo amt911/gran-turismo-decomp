@@ -891,65 +891,6 @@ void func_08BB191C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { he
 // block from the source's +0x4 and +0x8 and its result goes to +0x8. +0x10 is copied from the source. Returns the destination after
 // the last record.
 void func_08BBF7E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); G[21] = G[5]; put(rt, frame.at(0x14u), G[17]); G[17] = G[4]; put(rt, frame.at(0x10u), G[16]); G[16] = G[6]; put(rt, frame.at(0x28u), G[31]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); if (G[4] != G[5]) { do { G[4] = G[16]; G[5] = G[17]; G[19] = G[17] + 4u; G[18] = G[16] + 4u; if (G[16] != 0u) { G[20] = 0u; call_here(rt, ctx, 0x08B9432Cu); G[3] = word(rt, G[17] + 4u); G[2] = word(rt, G[19] + 4u); put(rt, G[16] + 4u, 0u); G[4] = 0u; G[2] -= G[3]; G[2] = sra(G[2], 4); put(rt, G[18] + 4u, 0u); put(rt, G[18] + 8u, 0u); if (G[2] != 0u) { G[20] = G[2] << 4; G[4] = G[20]; call_here(rt, ctx, 0x08B35DA0u); G[4] = G[2]; } put(rt, G[18] + 4u, G[4]); G[2] = G[4] + G[20]; G[6] = G[4]; put(rt, G[18], G[4]); G[7] = frame.at(0u); G[5] = word(rt, G[19] + 4u); G[4] = word(rt, G[19]); put(rt, G[18] + 8u, G[2]); call_here(rt, ctx, 0x08BBEC68u); put(rt, G[18] + 4u, G[2]); G[2] = word(rt, G[17] + 0x10u); put(rt, G[16] + 0x10u, G[2]); } G[17] += 0x14u; G[16] += 0x14u; } while (G[21] != G[17]); } G[2] = G[16]; G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
-// 0x0883F654 (a0 = slot P, a1 = count, a2 = Q, a pointer to an object pointer): nothing when count <= 0. Otherwise a temp at sp+0x10
-// is set by 0x08931B74 and the object at *Q (a null one is reported with 0x08C9BD48) gets its vtable slot +0xC called with (sp+8, the
-// object); 0x08931E54 on (temp, word(sp+8)) decides: when it says yes, 0x0883F508 fills sp+4 from the temp, P is released through
-// 0x08A5BAD8 when it is not sp+4, 0x08A5B9EC runs on sp+4, and word(sp+8) is re-read. Then 0x08B60804 (on word(sp+8) - 4, -1)
-// runs, and when it does not return positive, 0x08B8542C (on word(sp+8) - 0xC, sp+0); 0x08931C38 closes the temp.
-void func_0883F654(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    u32 holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(ctx);
-    if (count <= 0) return;
-    const u32 temp = frame.at(0x10u);
-    auto sync = [&]() {
-        ctx.gpr[16] = holder;
-        ctx.gpr[17] = temp;
-        ctx.gpr[18] = slot;
-    };
-    sync();
-    call_set(rt, ctx, 0x08931B74u, {temp});
-    holder = word(rt, holder);
-    if (holder == 0u) {
-        sync();
-        report_null(rt, ctx, 0x08C9BD48u);
-    }
-    const u32 vtable = word(rt, holder);
-    sync();
-    call_indirect(rt, ctx, word(rt, vtable + 0xCu), {frame.at(8u), holder});
-    const u32 out8 = word(rt, frame.at(8u));
-    sync();
-    const u32 flag = call_set(rt, ctx, 0x08931E54u, {temp, out8});
-    u32 arg = word(rt, frame.at(8u));
-    if (flag != 0u) {
-        const u32 buf = frame.at(4u);
-        holder = buf;
-        sync();
-        call_set(rt, ctx, 0x0883F508u, {buf, temp, 0u});
-        const u32 released = word(rt, buf);
-        if (slot != buf) {
-            sync();
-            call_set(rt, ctx, 0x08A5BAD8u, {slot, released});
-        }
-        sync();
-        call_set(rt, ctx, 0x08A5B9ECu, {buf, released});
-        arg = word(rt, frame.at(8u));
-    }
-    holder = arg - 0xCu;
-    arg -= 4u;
-    if (holder != 0x08D74FD0u) {
-        sync();
-        const u32 result = call_set(rt, ctx, 0x08B60804u, {arg, 0xFFFFFFFFu});
-        if (static_cast<s32>(result) <= 0) {
-            sync();
-            call_set(rt, ctx, 0x08B8542Cu, {holder, frame.at(0u)});
-        }
-    }
-    sync();
-    call_set(rt, ctx, 0x08931C38u, {temp});
-}
 void func_08843978(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_block(rt, ctx); }
 // 0x0885017C (a0 = P): the handle that 0x088547C4 leaves at sp+4 is turned into an object by 0x08854678 and 0x088A5D0C; a 0x10-byte
 // block from 0x08B2B5E0 takes the object's fields +0x248, +0x24C, +0x250 and +0x254 into +0x0, +0x4, +0x8 and +0xC, and 0x08A52AB8
@@ -985,6 +926,5 @@ HOT267(0x08ADE0E4u, func_08ADE0E4, Word);
 HOT267(0x08B436DCu, func_08B436DC, Word);
 HOT267(0x08BB191Cu, func_08BB191C, Word);
 // HOT267(0x08BBF7E8u, func_08BBF7E8, Word);  // no comparable synthetic case yet
-HOT267(0x0883F654u, func_0883F654, Word);
 HOT267(0x08843978u, func_08843978, Word);
 // HOT267(0x0885017Cu, func_0885017C, Word);  // no comparable synthetic case yet

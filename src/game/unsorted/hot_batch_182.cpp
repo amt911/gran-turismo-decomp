@@ -194,22 +194,6 @@ void func_08857618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (out != slot) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, slot)});
     call(rt, ctx, 0x08A5B9ECu, {slot});
 }
-void func_08821A98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x110u);
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    const u32 buffer = frame.at(0x0u);
-    // s0 and ra live above the 0x80 half-word buffer: a text with no terminator in 128 items makes the assign's
-    // strlen run into them, so they reach the string.
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x100u}, {31u, 0x104u}});
-    ctx.gpr[16] = self;
-    const u32 first = sext(byte_at(rt, text), 8u);
-    ctx.gpr[2] = first;
-    if (first != 0u) {
-        call(rt, ctx, 0x08B1AEACu, {buffer, text, 0x80u});
-        call(rt, ctx, 0x088219F8u, {self, buffer});
-    }
-}
 void func_0885C848(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 holder = ctx.gpr[4];
     const u32 table = word(rt, holder);
@@ -2355,7 +2339,6 @@ void func_08C73F80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 HOT182(0x0880BC34u, func_0880BC34, Word);
 HOT182(0x08821514u, func_08821514, Word);
 HOT182(0x08857618u, func_08857618, Word);
-HOT182(0x08821A98u, func_08821A98, Word);
 HOT182(0x0885C848u, func_0885C848, Word);
 HOT182(0x0885CB60u, func_0885CB60, Word);
 HOT182(0x0885D56Cu, func_0885D56C, Word);

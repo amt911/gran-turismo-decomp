@@ -208,42 +208,6 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 }
 
 // --- a pair of shared-pointer pairs assigned into self (0x0887B980) -------------------------------------------------------
-// func_0887B980(self = a0, source = a1, second = a2): the caller's a1 / a2 go to self +0x2C / +0x30, a pair of
-// shared-pointer pairs built by func_08963418 into a temporary (frame +8) is assigned to self +0/+4 and +8/+0xC (use count
-// up, the old block released: use count, virtual slot 8, weak count and slot 0xC on the last), then the temporary is
-// released (func_08B8ED98) and func_0887B40C(self, 0, 0) finishes. v0 = that last call's result.
-void func_0887B980(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[20] = frame.at(8u);
-    ctx.gpr[17] = self;
-    put(rt, self + 0x2Cu, ctx.gpr[5]);
-    put(rt, self + 0x30u, ctx.gpr[6]);
-    put(rt, frame.at(0u), ctx.gpr[5]);
-    put(rt, frame.at(4u), ctx.gpr[6]);  // the jal's delay slot
-    call_set(rt, ctx, 0x08963418u, {frame.at(8u), frame.at(0u)});
-    // `ll/sc` steps are plain loads and stores here (one thread): the slot takes the new block unless it is the same one.
-    const auto assign_slot = [&](u32 slot, u32 block) {
-        if (block != word(rt, slot)) {
-            if (block != 0u) count_up(rt, ctx, block + 4u);
-            const u32 previous = word(rt, slot);
-            if (previous != 0u) release_shared(rt, ctx, previous);
-            put(rt, slot, block);
-        }
-    };
-    u32 value = word(rt, frame.at(8u));
-    u32 block = word(rt, frame.at(0xCu));
-    put(rt, self, value);
-    assign_slot(self + 4u, block);
-    value = word(rt, frame.at(0x10u));
-    block = word(rt, frame.at(0x14u));
-    put(rt, self + 8u, value);
-    assign_slot(self + 0xCu, block);
-    call_set(rt, ctx, 0x08B8ED98u, {frame.at(8u)});
-    call_set(rt, ctx, 0x0887B40Cu, {self, 0u, 0u});
-}
-
 // --- the display list's block set up (0x08ACC704) ------------------------------------------------------------------------
 // func_08ACC704(self = a0, mode = a1, third = a2, fourth = a3, fifth = t0): under the lock self + 0x60 (func_08B34888,
 // released by the tail jump to func_08B34B24) a block at self + 0x98 is set up: func_08ACC640(self), the word self + 0x94
@@ -311,4 +275,3 @@ void func_0887B980(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN199(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_199_p46::name, gt::ReturnKind::kind)
-MAIN199(0x0887B980u, func_0887B980, Word);

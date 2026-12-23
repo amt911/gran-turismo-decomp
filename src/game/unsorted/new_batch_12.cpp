@@ -231,23 +231,6 @@ void func_088757B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (found != 0u) tail_call(ctx, 0x0886A9A0u, {found, 2u});
 }
 
-// 0x0887BC90 (a0 = this, a1 = a value): 0x0887BB3C(this->4), then 0x0887B768(this->4, value) finishes with the member
-// re-read after the first call.
-void func_0887BC90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    u32 member;
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = value;
-        call_set(rt, ctx, 0x0887BB3Cu, {word(rt, self + 4u)});
-        member = word(rt, self + 4u);
-    }
-    tail_call(ctx, 0x0887B768u, {member, value});
-}
-
 // 0x0889A054: as 0x0889968C with the virtual +0x74 called with 0.
 void func_0889A054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -727,7 +710,6 @@ NEW12(0x08B19FF4u, func_08B19FF4, Word);
 NEW12(0x08B49688u, func_08B49688, Word);
 NEW12(0x08B93AE8u, func_08B93AE8, Word);
 NEW12(0x088757B0u, func_088757B0, Word);
-NEW12(0x0887BC90u, func_0887BC90, Word);
 NEW12(0x0889A054u, func_0889A054, Word);
 NEW12(0x088A6364u, func_088A6364, Word);
 NEW12(0x088D5A34u, func_088D5A34, Word);

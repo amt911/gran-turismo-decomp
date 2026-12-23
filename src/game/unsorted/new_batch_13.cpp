@@ -614,26 +614,6 @@ void func_08C769D8(Runtime &rt, AllegrexContext &ctx) {
 // 0x0884D550 (a0 passed on, a1 = a slot): 0x0884D3D8(a0, a1) answers an object; the slot's object - assert 0x08C9D158 when
 // null - answers its virtual +0xDC with (object, 0), and the pair (the first answer, that one) goes to 0x088972BC as a tail call.
 
-// 0x08860AD8 (a0 = object, a1 = an argument, a2 = a block or 0): when the block exists and its signed byte +3 is not -1,
-// 0x08860AD0(self, a1, that code) runs; then 0x088D7560(word(word(self) + 0x5AC), a1, the block) is the tail call.
-void func_08860AD8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 block = ctx.gpr[6];
-    {
-        SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[18] = argument;
-        ctx.gpr[17] = self;
-        ctx.gpr[16] = block;
-        if (block != 0u) {
-            const s32 code = sign_extend8(rt.memory().load8(block + 3u));
-            if (code != -1) call(rt, ctx, 0x08860AD0u, {self, argument, static_cast<u32>(code)});
-        }
-    }
-    tail_call(ctx, 0x088D7560u, {word(rt, word(rt, self) + 0x5ACu), argument, block});
-}
-
 // Two functions (a0 = this): destructor - vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC released
 // twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428.
 void destroy_held_object(Runtime &rt, AllegrexContext &ctx) {
@@ -924,7 +904,6 @@ NEW13(0x08C4B568u, func_08C4B568, Word);
 NEW13(0x08C4B800u, func_08C4B800, Word);
 NEW13(0x08C4B860u, func_08C4B860, Word);
 NEW13(0x08C769D8u, func_08C769D8, Word);
-NEW13(0x08860AD8u, func_08860AD8, Word);
 NEW13(0x0889722Cu, func_0889722C, Word);
 NEW13(0x088B0754u, func_088B0754, Word);
 NEW13(0x088F9C80u, func_088F9C80, Word);
