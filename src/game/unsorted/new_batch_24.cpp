@@ -211,8 +211,8 @@ void insert_into_sorted_list(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 
 // func_08BAFD74(self = a0, position = a1, source = a2, count = a3): a string replace over the counted buffer at *self (its
 // length is the word 0xC before the data pointer): func_08B5AEDC(0x08CA09E0) when the length is smaller than the position,
-// func_08B5ADDC(0x08CA09E0) when the count does not fit 0x3FFFFFFC - length. When the source points into the buffer (or
-// lies before it, or the word -4 of the data is positive) the work is a tail jump to func_08B94540(self, position, 0,
+// func_08B5ADDC(0x08CA09E0) when the count does not fit 0x3FFFFFFC - length. When the source lies outside the buffer (before
+// it or past its end), or the word -4 of the data (its reference count) is positive, the work is a tail jump to func_08B94540(self, position, 0,
 // source, count). Otherwise the buffer is reallocated (func_08B943A0(self, position, 0, count)), the pointers recomputed,
 // and count bytes are copied with func_08B79A88 (a single byte inline) from the source, or - when the ranges overlap - in
 // two moves. v0 = self.
@@ -231,7 +231,7 @@ void func_08BAFD74(Runtime &rt, AllegrexContext &ctx) {
     if (0x3FFFFFFCu - length < count) call_set(rt, ctx, 0x08B5ADDCu, {0x08CA09E0u});
     bool tail = false;
     if (source < data) tail = true;
-    else if (data + length >= source) tail = true;
+    else if (data + length < source) tail = true;
     else if (signed_of(word(rt, data - 4u)) > 0) tail = true;
     if (tail) {
         tail_call(ctx, 0x08B94540u, {self, position, 0u, source, count});
