@@ -1075,31 +1075,6 @@ void func_08AE9540(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = count;
 }
-// Calls 0x08B5240C on the object (a1) with a1 = the word at +0x1C of the row picked by a1's signed halfword at +0x8E (32-byte rows in the
-// array at a0+0x1C), and a2 = the word at +8 of the entry picked by a1's signed halfword at +0x8A (12-byte entries at a0+0x2C; a2 = 0 when
-// that index is negative or the count at a0+0x26 is zero). Then, when the flag (a2) is non-negative, tail-calls 0x08B52560 with
-// (object, 8, flag); otherwise answers the call's v0.
-void func_08AF6D2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = G[4];
-    const u32 object = G[5];
-    const u32 flag = G[6];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 row = word(rt, owner + 0x1Cu) + static_cast<u32>(signed_half(rt, object + 0x8Eu)) * 32u;
-    const s32 index = static_cast<s32>(signed_half(rt, object + 0x8Au));
-    u32 entry_value = 0u;
-    if (index >= 0 && load16(owner + 0x26u) != 0u) {
-        const u32 entry = word(rt, owner + 0x2Cu) + static_cast<u32>(index) * 12u;
-        entry_value = word(rt, entry + 8u);
-    }
-    G[4] = object;
-    G[5] = word(rt, row + 0x1Cu);
-    G[6] = entry_value;
-    call_here(rt, ctx, 0x08B5240Cu);
-    G[4] = object;
-    G[5] = 8u;
-    G[6] = flag;
-    if (static_cast<s32>(flag) >= 0) jump(ctx, 0x08B52560u);
-}
 // Float: calls 0x08BBBEC4 for a0 with a1 = the object at +0x38 and again for a0+0xC with a1 = the object at +0x50, and answers
 // (first + second) - clamp(f14, -f13 .. f13) * f12, where the clamp is f14 limited to [-f13, f13] (f13 is the width, f12 the scale).
 // f20-f23 are saved in the frame and restored.
@@ -1509,7 +1484,6 @@ HOT205(0x08A8C384u, func_08A8C384, Word);
 // HOT205(0x08AD1F9Cu, func_08AD1F9C, Word);  // no comparable synthetic case yet
 HOT205(0x08ADFCECu, func_08ADFCEC, Word);
 HOT205(0x08AE9540u, func_08AE9540, Word);
-HOT205(0x08AF6D2Cu, func_08AF6D2C, Word);
 // HOT205(0x08B05F9Cu, func_08B05F9C, Float);  // a synthetic case mismatched: two NaN inputs, the payload of the add.s depends on the host operand order (FINDINGS, NaN payload)
 HOT205(0x08B088F0u, func_08B088F0, Word);
 HOT205(0x08B1F5DCu, func_08B1F5DC, Word);

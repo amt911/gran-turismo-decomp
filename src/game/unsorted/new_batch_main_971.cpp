@@ -302,49 +302,6 @@ u32 compare_holders(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_on
 }
 
 
-// 0x08B062BC (a0 = this, a1 = the source object, a2 = the array): 0x08C45E40(float at word(source + 0xD8) + 0x60) is
-// 0x08C46718(this + 0x30, sp + 0xC, its v1), 0x08C4AC84(this + 0xC, source + 0x5C) is 0x08C4B5C8(this + 0x3C, its v0,
-// its v1); 0x08BBBEC4(this + 0x30, this) and (this + 0x3C, this + 0xC) are added and 1 / that is 0x08C4ACD0(this + 0x30,
-// sp) then (this + 0x3C, sp). The float at this + 0x64 is scaled by it, and 0x08B057F0(array + 24 * ((word(this + 0x6C)
-// >> 12) & 0x3FF), this, float at this + 0x60) finishes.
-void func_08B062BC(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 array = ctx.gpr[6];
-    ctx.gpr[21] = array;
-    ctx.gpr[20] = self + 0xCu;
-    ctx.gpr[19] = source;
-    ctx.gpr[18] = self + 0x30u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0x3Cu;
-    const GuestResult converted =
-        call_setf(rt, ctx, 0x08C45E40u, {self}, {float_at(rt, word(rt, source + 0xD8u) + 0x60u)});
-    put(rt, frame.at(0xCu), converted.v0);
-    put(rt, frame.at(0x10u), converted.v1);
-    put(rt, frame.at(0x20u), converted.v0);
-    put(rt, frame.at(0x24u), converted.v1);
-    call_set(rt, ctx, 0x08C46718u, {self + 0x30u, frame.at(0xCu), converted.v1});
-    const GuestResult packed = call_setf(rt, ctx, 0x08C4AC84u, {self + 0xCu, source + 0x5Cu}, {});
-    put(rt, frame.at(0x20u), packed.v0);
-    put(rt, frame.at(0x24u), packed.v1);
-    put(rt, frame.at(4u), packed.v0);
-    put(rt, frame.at(8u), packed.v1);
-    call_set(rt, ctx, 0x08C4B5C8u, {self + 0x3Cu, packed.v0, packed.v1});
-    float total = call_keep(rt, ctx, 0x08BBBEC4u, {self + 0x30u, self}, {}).f0;
-    total = total + call_keep(rt, ctx, 0x08BBBEC4u, {self + 0x3Cu, self + 0xCu}, {}).f0;
-    float scale = 1.0f / total;
-    put_float(rt, frame.at(0u), scale);
-    call_set(rt, ctx, 0x08C4ACD0u, {self + 0x30u, frame.at(0u)});
-    put_float(rt, frame.at(0u), scale);
-    call_set(rt, ctx, 0x08C4ACD0u, {self + 0x3Cu, frame.at(0u)});
-    scale = psp_mul(scale, float_at(rt, self + 0x64u));
-    const u32 index = (word(rt, self + 0x6Cu) >> 12) & 0x3FFu;
-    put_float(rt, self + 0x64u, scale);
-    call_setf(rt, ctx, 0x08B057F0u, {array + index * 24u, self}, {float_at(rt, self + 0x60u)});
-}
-
 // 0x08B7527C (a0 = a callback, a1 = kept at sp + 0xEB8): 0x08B7470C(sp, sp + 0xF20, ra) sets the 0xF20-byte block up.
 // 0x08B7394C(sp, sp + 0x4E8) is stored at sp + 0xEB0; 0 adds nothing and 5 keeps it, anything else makes it 3. The
 // callback at sp + 0xEB4 is called with sp: a non-zero answer makes it 3, otherwise 5 stays and any other code runs
@@ -418,5 +375,4 @@ void func_088E9258(Runtime &rt, AllegrexContext &ctx) {
 #define NEW971(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_971::name, gt::ReturnKind::kind)
 NEW971(0x08B6C020u, func_08B6C020, Float);
 NEW971(0x08ACB910u, func_08ACB910, Word);
-NEW971(0x08B062BCu, func_08B062BC, Word);
 NEW971(0x088E9258u, func_088E9258, Word);

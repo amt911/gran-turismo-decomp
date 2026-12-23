@@ -1463,23 +1463,6 @@ void func_08AF0910(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // method of it with (object, it). Otherwise, when the word at +8 is nonzero, does the same with it; when both are zero, calls
 // 0x08B4E648(buffer) and 0x08B4E734(object, buffer) with a 0x50-byte local buffer. Returns the object.
 void func_08AF4294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x50u); G[2] = G[5]; G[5] = word(rt, G[5] + 4u); G[16] = G[4]; if (G[5] == 0u) G[5] = word(rt, G[2] + 8u); if (G[5] != 0u) { G[3] = word(rt, G[5]); G[2] = word(rt, G[3] + 8u); call_here(rt, ctx, G[2]); } else { G[4] = frame.at(0u); call_here(rt, ctx, 0x08B4E648u); G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08B4E734u); } G[2] = G[16]; } G[16] = s0; }
-// 0x08B09040 (a0 = a pointer to the object, a1 = a byte): takes the flag at *object + 0x1A8 when it is clear (set to 1), stores the byte
-// into the word at *object, then clears the flag again when it is 1. The ll/sc pairs are plain loads and stores here, as the emitter
-// has them. Returns 1 (v0); v1 is the flag address when the flag was taken, unchanged otherwise.
-void func_08B09040(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = G[4];
-    const u32 value = G[5] & 0xFFu;
-    const u32 flag = word(rt, object) + 0x1A8u;
-    G[2] = 1u;
-    G[5] = value;
-    G[6] = flag;
-    G[7] = 1u;
-    if (word(rt, flag) != 0u) return;
-    put(rt, flag, 1u);
-    put(rt, word(rt, object), value);
-    G[3] = word(rt, object) + 0x1A8u;
-    if (word(rt, G[3]) == 1u) put(rt, G[3], 0u);
-}
 void func_08B090A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (ctx.gpr[5] != 0u) return;
     const u32 object = ctx.gpr[4], half = ctx.gpr[6];
@@ -2092,7 +2075,6 @@ HOT191(0x08AE0CD8u, func_08AE0CD8, Word);
 // HOT191(0x08AEEE50u, func_08AEEE50, Word);  // no comparable synthetic case yet
 // HOT191(0x08AF0910u, func_08AF0910, Word);  // no comparable synthetic case yet
 // HOT191(0x08AF4294u, func_08AF4294, Word);  // no comparable synthetic case yet
-HOT191(0x08B09040u, func_08B09040, Word);
 HOT191(0x08B090A8u, func_08B090A8, Word);
 HOT191(0x08AFA410u, func_08AFA410, Word);
 HOT191(0x08B05788u, func_08B05788, Word);

@@ -1075,23 +1075,6 @@ void func_08ADFD8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         } while (remaining != 0u);
     }
 }
-void func_08AE2EB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kObject = 0x08D40930u;
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[2] = high_half(kObject);
-    ctx.gpr[3] = word(rt, kObject);
-    if (ctx.gpr[3] != 0u) {
-        ctx.gpr[4] = word(rt, kObject + 0x24u);
-        call_here(rt, ctx, 0x08AD85C8u);
-        ctx.gpr[4] = word(rt, kObject + 0x3Cu);
-        call_here(rt, ctx, 0x08AD85C8u);
-        ctx.gpr[4] = kObject;
-        ctx.gpr[5] = 0u;
-        ctx.gpr[6] = 0x48u;
-        call_here(rt, ctx, 0x08B36018u);
-    }
-}
 void func_08AE3568(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -1130,27 +1113,6 @@ void func_08AE3C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 entry = word(rt, word(rt, ctx.gpr[4] + 0x10u) + 0x10u) + (index << 2);
     put(rt, entry + 0x30u, value);
     ctx.gpr[2] = entry;
-}
-// Builds a 3-word block on the stack: kind (9 when a2 is 0, else 6), a1, and 0. A nonzero a3 calls 0x08AE4568 with the block as
-// a1 and a2 = a1; otherwise 0x08AE85E8 is called with a0 = the sign-extended halfword at a0+0x1A and a1 = the block.
-void func_08AE4634(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 kind = ctx.gpr[6] == 0u ? 9u : 6u;
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x40u}});
-    put(rt, frame.at(0u), kind);
-    put(rt, frame.at(4u), source);
-    put(rt, frame.at(8u), 0u);
-    if (ctx.gpr[7] != 0u) {
-        ctx.gpr[5] = frame.at(0u);
-        ctx.gpr[6] = source;
-        call_here(rt, ctx, 0x08AE4568u);
-    } else {
-        ctx.gpr[4] = sext(half_at(rt, self + 0x1Au), 16u);
-        ctx.gpr[5] = frame.at(0u);
-        call_here(rt, ctx, 0x08AE85E8u);
-    }
 }
 // Halfword table lookup. For a1 in 0xD..0x24 it returns the signed halfword at a0 + 2*a1 (v1 = that address). Otherwise it
 // tests bit a1 of the halfword at a0+2 (v1 = the bit): set gives the halfword at a0 + 2*a1, clear gives the word at 0x08CDFD84 + 4*a1.
@@ -2187,10 +2149,8 @@ HOT186(0x08ACB360u, func_08ACB360, Word);
 HOT186(0x08AD23E4u, func_08AD23E4, Float);
 HOT186(0x08AD3BA4u, func_08AD3BA4, Word);
 HOT186(0x08ADFD8Cu, func_08ADFD8C, Word);
-HOT186(0x08AE2EB4u, func_08AE2EB4, Word);
 HOT186(0x08AE3568u, func_08AE3568, Word);
 HOT186(0x08AE3C84u, func_08AE3C84, Word);
-HOT186(0x08AE4634u, func_08AE4634, Word);
 HOT186(0x08AE69A0u, func_08AE69A0, Word);
 HOT186(0x08AFBAFCu, func_08AFBAFC, Word);
 HOT186(0x08B0162Cu, func_08B0162C, Word);

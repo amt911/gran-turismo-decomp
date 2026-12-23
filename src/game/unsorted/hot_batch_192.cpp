@@ -1210,29 +1210,6 @@ void func_08B09A10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B3457Cu, {lock});
 }
-void func_08B10F7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        G[16] = G[4];
-        G[4] = 0x08D47468u;
-        G[2] = 0x08D40000u;
-        G[3] = load8(0x08D47494u);
-        if (G[3] != 0u) {
-            call_here(rt, ctx, 0x08B34888u);
-            G[4] = 0x08D4745Cu;
-            G[5] = G[16] + 4u;
-            call_here(rt, ctx, 0x08B1FCD4u);
-            G[4] = 0x08D47468u;
-            tail = true;
-        }
-    }
-    G[16] = s0;
-    G[17] = s1;
-    if (tail) jump(ctx, 0x08B34B24u);
-}
 void func_08B1ABB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     std::uint32_t cursor = G[4];
     std::uint32_t count = 0u;
@@ -1482,7 +1459,6 @@ HOT192(0x08AE4A90u, func_08AE4A90, Word);
 // HOT192(0x08AEC1A4u, func_08AEC1A4, Word);  // no comparable synthetic case yet
 HOT192(0x08B08754u, func_08B08754, Word);
 HOT192(0x08B09A10u, func_08B09A10, Word);
-HOT192(0x08B10F7Cu, func_08B10F7C, Word);
 HOT192(0x08B1ABB0u, func_08B1ABB0, Word);
 // HOT192(0x08B32460u, func_08B32460, Word);  // no comparable synthetic case yet
 // HOT192(0x08B3252Cu, func_08B3252C, Word);  // no comparable synthetic case yet

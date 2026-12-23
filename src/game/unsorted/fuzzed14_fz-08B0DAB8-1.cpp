@@ -144,32 +144,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
     }
     return true;
 }
-void func_08B0DAB8(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kHead = 0x08D7734Cu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = 0x08D70000u;  // s1, the base the list word is addressed from
-    ctx.gpr[16] = word(rt, kHead);
-    // An empty list passes every scan. A failed +0x24 scan skips the +0x28 one; the +0x2C scan always runs.
-    if (!scan_nodes(rt, ctx, kHead, 0x1Cu)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    u32 flag = 1u;  // s2
-    if (!scan_nodes(rt, ctx, kHead, 0x24u)) {
-        flag = 0u;
-    } else {
-        ctx.gpr[18] = 1u;
-        if (!scan_nodes(rt, ctx, kHead, 0x28u)) flag = 0u;
-    }
-    ctx.gpr[18] = flag;
-    if (!scan_nodes(rt, ctx, kHead, 0x2Cu)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[2] = flag;
-}
-
 // 0x08B33D3C (a0 = destination, a1 = source, a2 = length): the 64-byte-aligned ranges of the copy are opened with
 // 0x08C7AAF0 / 0x08C7AAE8, then 0x08B33AF4, 0x08B33ACC(destination) and 0x08C7A830(destination, source, length) copy
 // and 0x08B33A7C(destination) closes. A negative answer retries the copy; an answer of zero may be replaced with
@@ -226,4 +200,3 @@ void func_08B0DAB8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_f14::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08B0DAB8u, func_08B0DAB8, Word);

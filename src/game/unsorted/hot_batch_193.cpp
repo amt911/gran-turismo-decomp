@@ -198,49 +198,6 @@ void func_08C58D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
     bounce_packed_result(rt, ctx, 0x28u, frame.at(0x0u));
 }
-// 0x08B11918: sets the vtable to 0x08CD7CA8 and calls 0x08B10F7C(self). Calls 0x08B28BE0(self + 0x64), then for +0x58, +0x4C and +0x40
-// stores 0x08CD7C98 there and calls 0x08B1FD74 on that field. Tail-calls 0x08B28BE0(self + 0x14).
-void func_08B11918(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 marker = 0x08CD7C98u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
-        put(rt, self, 0x08CD7CA8u);
-        ctx.gpr[4] = self;
-        call_here(rt, ctx, 0x08B10F7Cu);
-        ctx.gpr[4] = self + 0x64u;
-        call_here(rt, ctx, 0x08B28BE0u);
-        for (const u32 field : {0x58u, 0x4Cu, 0x40u}) {
-            put(rt, self + field, marker);
-            ctx.gpr[4] = self + field;
-            call_here(rt, ctx, 0x08B1FD74u);
-        }
-        ctx.gpr[4] = self + 0x14u;
-    }
-    jump(ctx, 0x08B28BE0u);
-}
-// 0x08B11988: same as 0x08B11918 (see there).
-void func_08B11988(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 marker = 0x08CD7C98u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
-        put(rt, self, 0x08CD7CA8u);
-        ctx.gpr[4] = self;
-        call_here(rt, ctx, 0x08B10F7Cu);
-        ctx.gpr[4] = self + 0x64u;
-        call_here(rt, ctx, 0x08B28BE0u);
-        for (const u32 field : {0x58u, 0x4Cu, 0x40u}) {
-            put(rt, self + field, marker);
-            ctx.gpr[4] = self + field;
-            call_here(rt, ctx, 0x08B1FD74u);
-        }
-        ctx.gpr[4] = self + 0x14u;
-    }
-    jump(ctx, 0x08B28BE0u);
-}
 // 0x08B10CC4: calls 0x08B34888 on self + 0x14 and on a1 + 4, then 0x08B1FCD4(self + 0x58, a1 + 0x3C), clears the word at a1 + 0xA4,
 // calls 0x08B34B24(a1 + 4). Tail-calls 0x08B34B24(self + 0x14).
 void func_08B10CC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4] + 0x14u; G[18] = G[5] + 4u; G[17] = G[4]; G[4] = G[19]; G[16] = G[5]; call_here(rt, ctx, 0x08B34888u); G[4] = G[18]; call_here(rt, ctx, 0x08B34888u); G[4] = G[17] + 0x58u; G[5] = G[16] + 0x3Cu; call_here(rt, ctx, 0x08B1FCD4u); G[4] = G[18]; put(rt, G[16] + 0xA4u, 0u); call_here(rt, ctx, 0x08B34B24u); G[4] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B34B24u); }
@@ -1328,8 +1285,6 @@ HOT193(0x08C58A20u, func_08C58A20, Word);
 HOT193(0x08C58A90u, func_08C58A90, Word);
 HOT193(0x08C58CB8u, func_08C58CB8, Word);
 HOT193(0x08C58D28u, func_08C58D28, Word);
-HOT193(0x08B11918u, func_08B11918, Word);
-HOT193(0x08B11988u, func_08B11988, Word);
 // HOT193(0x08B10CC4u, func_08B10CC4, Word);  // no comparable synthetic case yet
 // HOT193(0x08B11434u, func_08B11434, Word);  // no comparable synthetic case yet
 // HOT193(0x08B0D510u, func_08B0D510, Word);  // no comparable synthetic case yet

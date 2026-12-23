@@ -295,21 +295,6 @@ void rotate_current_matrix(Runtime &rt, AllegrexContext &ctx, u32 identity_colum
 // which no synthetic case reached and is left recompiled.
 void func_08B5608C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { rotate_current_matrix(rt, ctx, 0u, 1u, 9u, 2u, 22u); }
 
-void func_08B154D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 phase = ctx.gpr[4];
-    const u32 priority = ctx.gpr[5];
-    ctx.gpr[2] = 0xFFFFu;
-    if (phase == 1u) {
-        ctx.gpr[4] = 0x08D47840u;
-        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08D47840u});
-        return;
-    }
-    ctx.gpr[4] = 0u;
-    if (phase != 0u) return;
-    ctx.gpr[4] = 0x08D47840u;
-    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08D47840u});
-}
 void func_08B2EA38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)rt;
     const u32 phase = ctx.gpr[4];
@@ -370,7 +355,6 @@ HOT344(0x08B57DF4u, func_08B57DF4, Word);
 HOT344(0x08A4CDF4u, func_08A4CDF4, Word);
 HOT344(0x08A4F5C0u, func_08A4F5C0, DoubleWord);
 HOT344(0x08B5608Cu, func_08B5608C, Word);
-HOT344(0x08B154D4u, func_08B154D4, Word);
 HOT344(0x08B2EA38u, func_08B2EA38, Word);
 HOT344(0x08B2F120u, func_08B2F120, Word);
 HOT344(0x08B5209Cu, func_08B5209C, Word);

@@ -826,43 +826,6 @@ void func_08AEB320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 0u;
     }
 }
-// 0x08AF7504: when word(self + 0x2C) is set (the object), a 0x0C-byte record at its +0x26-based offset (a half at self + 0x26, times 12)
-// gets the values 0x08AF7420 and 0 in the stack words +0x10 and +0x14, 0x08C3FFD4 is called on it, and the call's two results fill +0x18..+0x24.
-// Then 0x08C3FF20 is called with the stack words (0x08AF7320, 0) and the block at word(self + 0x1C) + (half at self + 0x16) * 32; its first word
-// is set to 0x54585333. Stack +0 is the second argument.
-void func_08AF7504(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x40u);
-        const u32 self = ctx.gpr[4];
-        ctx.gpr[6] = frame.at(0x10u);
-        const u32 object = word(rt, self + 0x2Cu);
-        ctx.gpr[2] = object;
-        ctx.gpr[4] = object;
-        if (object != 0u) {
-            const u32 height = static_cast<u32>(load16(self + 0x26u));
-            ctx.gpr[2] = height << 2;
-            ctx.gpr[3] = 0x08AF7420u;
-            ctx.gpr[5] = object + ((height << 4) - (height << 2));
-            put(rt, frame.at(0x10u), ctx.gpr[3]);
-            put(rt, frame.at(0x14u), 0u);
-            call_here(rt, ctx, 0x08C3FFD4u);
-            put(rt, frame.at(0x18u), ctx.gpr[2]);
-            put(rt, frame.at(0x1Cu), ctx.gpr[3]);
-            put(rt, frame.at(0x20u), ctx.gpr[2]);
-            put(rt, frame.at(0x24u), ctx.gpr[3]);
-        }
-        const u32 base = word(rt, self + 0x1Cu);
-        ctx.gpr[5] = base + (static_cast<u32>(load16(self + 0x16u)) << 5);
-        ctx.gpr[4] = base;
-        ctx.gpr[6] = frame.at(0u);
-        ctx.gpr[2] = 0x08AF7320u;
-        put(rt, frame.at(0u), ctx.gpr[2]);
-        put(rt, frame.at(4u), 0u);
-        call_here(rt, ctx, 0x08C3FF20u);
-        ctx.gpr[4] = 0x54585333u;
-        put(rt, self, ctx.gpr[4]);
-    }
-}
 // 0x08B01154: v0 = the signed half at a0 + 4. When it is negative the function returns. Otherwise it fills the 0x30-byte stack block from the
 // record at a1 (word(a1 + 0x60) + 7 * 12 * half, with a1 + 0x60 as the second pointer), then walks the list from v0: each node's half at +0x52
 // (sign-extended) clears its byte at +0x51, the next node is word(a1 + 0x60) + 84 * half, and the walk stops at a node that is 0 or returns when
@@ -1303,7 +1266,6 @@ HOT204(0x08A50038u, func_08A50038, Word);
 HOT204(0x08AD7CC0u, func_08AD7CC0, Word);
 HOT204(0x08AD9E74u, func_08AD9E74, Word);
 HOT204(0x08AEB320u, func_08AEB320, Word);
-HOT204(0x08AF7504u, func_08AF7504, Word);
 // HOT204(0x08B01154u, func_08B01154, Word);  // no comparable synthetic case yet
 HOT204(0x08B0B1F8u, func_08B0B1F8, Word);
 HOT204(0x08B13038u, func_08B13038, Word);

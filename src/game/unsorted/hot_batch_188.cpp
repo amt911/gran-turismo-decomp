@@ -1377,31 +1377,6 @@ void func_08AF4130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = result;
 }
-// 0x08AFCF50: when the object at [a0] is non-null, scales its ints at +0x18 (by f13) and +0x14 (by f12), truncates them, stores them at
-// +8 (x) and +4 (y), and tail-calls the object's vtable slot 0x34 with a0 = object, a3 = y, t0 = x. Otherwise returns with a0 = 0.
-void func_08AFCF50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 object = word(rt, self);
-    G[9] = object;
-    G[2] = self;
-    G[5] = 0u;
-    G[6] = 0u;
-    G[4] = object;
-    if (object == 0u) return;
-    const float x_scaled = psp_mul(static_cast<float>(static_cast<s32>(bits_of(float_at(rt, self + 0x18u)))), ctx.fpr[13]);
-    const float y_scaled = psp_mul(static_cast<float>(static_cast<s32>(bits_of(float_at(rt, self + 0x14u)))), ctx.fpr[12]);
-    const u32 x = static_cast<u32>(trunc_w_s(x_scaled));
-    const u32 y = static_cast<u32>(trunc_w_s(y_scaled));
-    ctx.fpr[0] = std::bit_cast<float>(x);
-    ctx.fpr[1] = std::bit_cast<float>(y);
-    put_float(rt, object + 8u, ctx.fpr[0]);
-    G[8] = x;
-    put_float(rt, object + 4u, ctx.fpr[1]);
-    G[3] = word(rt, object);
-    G[25] = word(rt, G[3] + 0x34u);
-    G[7] = y;
-    jump(ctx, G[25]);
-}
 // 0x08B053E8: calls 0x08B05370 on each entry of the table at a0 (entries at +0x80, 0x200 apart), once for each count at +0x7E
 // (the count is read again after every call).
 void func_08B053E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[2] = load16(G[4] + 0x7Eu); G[18] = G[4]; if (static_cast<std::int32_t>(G[2]) > 0) { G[17] = 0u; G[16] = G[4] + 0x80u; do { G[4] = G[16]; call_here(rt, ctx, 0x08B05370u); G[2] = load16(G[18] + 0x7Eu); G[17] += 1u; G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[16] += 0x200u; } while (G[2] != 0u); } } G[16] = s0; G[17] = s1; G[18] = s2; }
@@ -2252,7 +2227,6 @@ HOT188(0x08AE687Cu, func_08AE687C, Word);
 // HOT188(0x08AF1068u, func_08AF1068, Word);  // no comparable synthetic case yet
 HOT188(0x08AF2758u, func_08AF2758, Float);
 HOT188(0x08AF4130u, func_08AF4130, Word);
-HOT188(0x08AFCF50u, func_08AFCF50, Word);
 // HOT188(0x08B053E8u, func_08B053E8, Word);  // a synthetic case mismatched: to fix
 HOT188(0x08B0A3A4u, func_08B0A3A4, Word);
 HOT188(0x08B0CD6Cu, func_08B0CD6C, Word);

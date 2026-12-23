@@ -720,49 +720,6 @@ void func_08AC3490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[6] = out;
     ctx.gpr[2] = 1u;
 }
-// 0x08AF6DCC: with a list at self + 0x30 (a halfword count at its head) and a1 below that count, the entries of the table at self + 0x18
-// (stride 0x98) are checked against the halfwords of the list after a1 * (self's halfword +0x14) (a 2-byte walk): a halfword at +0x8A of
-// each entry that differs is rewritten and 0x08AF6D2C(self, entry, -1) runs. Returns v0 = 0 after the walk, the walk start when the
-// count is not positive, and leaves v0 as it was when the list is empty.
-void func_08AF6DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 list = word(rt, self + 0x30u);
-        if (list != 0u) {
-            const bool inside = static_cast<s32>(ctx.gpr[5]) < static_cast<s32>(load16(list));
-            ctx.gpr[2] = inside ? 1u : 0u;
-            if (inside) {
-                const u32 count = load16(self + 0x14u);
-                const u32 product = ctx.gpr[5] * count;
-                ctx.gpr[2] = list + (product << 1);
-                u32 halfword = ctx.gpr[2] + 2u;
-                if (static_cast<s32>(count) > 0) {
-                    u32 index = 0u;
-                    u32 offset = 0u;
-                    do {
-                        const s32 expected = static_cast<std::int16_t>(load16(halfword));
-                        ++index;
-                        const u32 entry = word(rt, self + 0x18u) + offset;
-                        const s32 stored = static_cast<std::int16_t>(load16(entry + 0x8Au));
-                        halfword += 2u;
-                        offset += 0x98u;
-                        ctx.gpr[4] = self;
-                        ctx.gpr[5] = entry;
-                        ctx.gpr[6] = 0xFFFFFFFFu;
-                        if (stored != expected) {
-                            store16(entry + 0x8Au, static_cast<std::uint16_t>(expected));
-                            call_here(rt, ctx, 0x08AF6D2Cu);
-                        }
-                        const u32 current = load16(self + 0x14u);
-                        if (!(static_cast<s32>(index) < static_cast<s32>(current))) break;
-                    } while (true);
-                    ctx.gpr[2] = 0u;
-                }
-            }
-        }
-    }
-}
 // 0x08B0C8D8: builds the sub-object at self + 0x20 (0x08B0C778 on self, then 0x08B0EA48 with a1 and the sub-object) and keeps the
 // pointer at self + 8. When it is non-null: its back link (+0x54) is self, its +0x7C is a3 and its +0x94 is the fifth argument,
 // 0x08B0DE84 / 0x08B0DF0C run on it and 0x08B0C880 on self (a negative result also runs 0x08B0C358). Without it self + 4 becomes 2.
@@ -1053,7 +1010,6 @@ HOT214(0x08A347FCu, func_08A347FC, Word);
 // HOT214(0x08AB1F0Cu, func_08AB1F0C, Word);  // no comparable synthetic case yet
 HOT214(0x08AC20A4u, func_08AC20A4, Word);
 HOT214(0x08AC3490u, func_08AC3490, Word);
-HOT214(0x08AF6DCCu, func_08AF6DCC, Word);
 // HOT214(0x08B0C8D8u, func_08B0C8D8, Word);  // no comparable synthetic case yet
 // HOT214(0x08B48398u, func_08B48398, Word);  // no comparable synthetic case yet
 HOT214(0x08B7564Cu, func_08B7564C, Word);

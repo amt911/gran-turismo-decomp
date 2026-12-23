@@ -113,104 +113,6 @@ void func_08B4FA78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, result + 8u, word(rt, sum + 8u));
 }
 
-// 0x08AE4814: packs its arguments into a four-word record in the frame (0x10, a1, then two words of bit fields: clamped values
-// shifted into place) and hands it to 0x08AE85E8(halfword +0x1A of a0, record) or, when the stacked flag is set, to
-// 0x08AE4568(a0, record). The last three arguments are on the caller's stack.
-void func_08AE4814(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 incoming = ctx.gpr[29];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 object = ctx.gpr[4];
-    const u32 x = ctx.gpr[5];
-    const u32 flag_a = ctx.gpr[6] == 1u ? 1u : 0u;
-    const s32 level = static_cast<s32>(ctx.gpr[7]);
-    const s32 amount_a = static_cast<s32>(ctx.gpr[8]);
-    const s32 amount_b = static_cast<s32>(ctx.gpr[9]);
-    const u32 mode_a = ctx.gpr[10];
-    const s32 offset = static_cast<s32>(ctx.gpr[11]);
-    const u32 stacked_flag = word(rt, incoming);
-    const s32 stacked_amount = static_cast<s32>(word(rt, incoming + 4u));
-    const u32 stacked_extra = word(rt, incoming + 8u);
-    const u32 level_bits = level < 0 ? 0u : static_cast<u32>(std::min<s32>(level, 0x7F));
-    const u32 amount_a_bits = amount_a < 0 ? 0u : static_cast<u32>(std::min<s32>(amount_a, 0xF));
-    const u32 amount_b_bits = amount_b < 0 ? 0u : static_cast<u32>(std::min<s32>(amount_b, 0xF));
-    u32 mode_bits;
-    u32 offset_bits;
-    if (offset < 0) {
-        mode_bits = mode_a == 1u ? 6u : 2u;
-        offset_bits = static_cast<u32>(offset + 0x7F);
-    } else {
-        mode_bits = mode_a == 1u ? 4u : 0u;
-        offset_bits = static_cast<u32>(0x7F - offset);
-    }
-    const u32 flag_b = stacked_flag == 1u ? 1u : 0u;
-    const u32 tail_bits = stacked_amount < 0 ? 0u : static_cast<u32>(std::min<s32>(stacked_amount, 0x1F));
-    const u32 second_word = (mode_bits << 13) | (offset_bits << 6) | (flag_b << 5) | tail_bits;
-    const u32 first_word = (flag_a << 15) | (level_bits << 8) | (amount_a_bits << 4) | amount_b_bits;
-    put(rt, frame.at(0u), 0x10u);
-    put(rt, frame.at(4u), x);
-    put(rt, frame.at(8u), first_word);
-    put(rt, frame.at(0xCu), second_word);
-    if (stacked_extra != 0u) {
-        call(rt, ctx, 0x08AE4568u, {object, frame.at(0u)});
-    } else {
-        call(rt, ctx, 0x08AE85E8u, {static_cast<u32>(signed_half_at(rt, object + 0x1Au)), frame.at(0u)});
-    }
-}
-
-// 0x08AD9A04: appends an entry (a1, a2, a3, t0) to the ring of entry a0 (16 bytes each) in the table at 0x08D405D0 and calls
-// 0x08AEB808 and 0x08AEB82C; with the table switched off (word +0xC zero) only 0x08AD98F0 runs, and with a full ring the
-// message flag at 0x08CDFB3C decides whether 0x08AD83B8 reports it.
-void func_08AD9A04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    constexpr u32 kTable = 0x08D405D0u;
-    const u32 index = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 ring = word(rt, kTable + 0x18u) + (index << 4);
-    ctx.gpr[17] = kTable;
-    ctx.gpr[16] = ring;
-    ctx.gpr[11] = first;
-    ctx.gpr[9] = second;
-    ctx.gpr[10] = third;
-    ctx.gpr[4] = first;
-    ctx.gpr[5] = second;
-    ctx.gpr[6] = third;
-    ctx.gpr[7] = fourth;
-    if (word(rt, kTable + 0xCu) == 0u) {
-        call(rt, ctx, 0x08AD98F0u);
-        return;
-    }
-    const u32 capacity = word(rt, kTable + 0x1Cu);
-    if (!(static_cast<s32>(word(rt, ring + 4u)) < static_cast<s32>(capacity))) {
-        ctx.gpr[2] = 0x08CE0000u; // the upper half of the flag word's address
-        ctx.gpr[5] = 0x08C9085Cu;
-        ctx.gpr[6] = 0x058Cu;
-        ctx.gpr[7] = 0x08C90A34u;
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u)});
-        return;
-    }
-    const u32 slot = word(rt, ring) + (word(rt, ring + 8u) << 4);
-    put(rt, slot + 0xCu, fourth);
-    put(rt, slot + 4u, second);
-    put(rt, slot, first);
-    put(rt, slot + 8u, third);
-    call(rt, ctx, 0x08AEB808u, {first, second, third, fourth});
-    const u32 next = word(rt, ring + 8u) + 1u;
-    const u32 limit = word(rt, kTable + 0x1Cu);
-    ctx.gpr[2] = next;
-    if (limit == 0u) {
-        divide_by_zero(rt, 0x08AD9AE0u);
-        return;
-    }
-    put(rt, ring + 4u, word(rt, ring + 4u) + 1u);
-    const u32 wrapped = signed_remainder(next, limit);
-    put(rt, ring + 8u, wrapped);
-    call(rt, ctx, 0x08AEB82Cu, {wrapped});
-}
-
 // 0x089EDF44: the position of a value along a table of widths: the target is the mean of the first (n - 1) widths (words from
 // +0xA6C, n = word +0x264) times (float +0x258 - 1); the result is 1 for each whole width the target passes plus the fraction of
 // the one it falls in.
@@ -710,8 +612,6 @@ void func_08B6ECC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT343(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_343::name, gt::ReturnKind::kind)
 HOT343(0x08B4FA78u, func_08B4FA78, Word);
-HOT343(0x08AE4814u, func_08AE4814, Word);
-HOT343(0x08AD9A04u, func_08AD9A04, Word);
 HOT343(0x089EDF44u, func_089EDF44, Float);
 HOT343(0x08BB1180u, func_08BB1180, Word);
 HOT343(0x08C40938u, func_08C40938, Word);

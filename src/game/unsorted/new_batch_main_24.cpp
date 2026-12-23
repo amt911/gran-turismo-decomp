@@ -336,76 +336,6 @@ float clamp01(float x) {
     if (!(x < 1.0f)) return 1.0f;
     return x;
 }
-void func_08B03448(Runtime &rt, AllegrexContext &ctx) {
-    const u32 p1 = ctx.gpr[5];
-    const u32 p2 = ctx.gpr[6];
-    const u32 p3 = ctx.gpr[7];
-    const u32 out1 = ctx.gpr[8];
-    const u32 out2 = ctx.gpr[9];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    SavedS4 saved4(ctx);
-    GuestFrame frame(ctx, 0x70u);
-    ctx.gpr[18] = p1;
-    ctx.gpr[20] = out2;
-    ctx.gpr[19] = out1;
-    ctx.gpr[17] = p3;
-    const u32 point = frame.at(8u);
-    ctx.gpr[16] = point;
-    const Words pair = call_words(rt, ctx, 0x08BAC270u, {ctx.gpr[4], p2});
-    put(rt, frame.at(0x20u), pair.first);
-    put(rt, frame.at(0x24u), pair.second);
-    put(rt, frame.at(0u), pair.first);
-    put(rt, frame.at(4u), pair.second);
-    call(rt, ctx, 0x08BAC428u, {point, pair.first, pair.second});
-    const float f22 = call_float(rt, ctx, 0x08BBBEC4u, {p1, p1});
-    const float f21 = call_float(rt, ctx, 0x08BBBEC4u, {p3, p3});
-    const float f24 = call_float(rt, ctx, 0x08BBBEC4u, {p1, point});
-    const float f23 = call_float(rt, ctx, 0x08BBBEC4u, {p3, point});
-    if (f22 == 0.0f) {
-        put_float(rt, out1, 0.0f);   // the delay slot of the second test, taken on both of its paths
-        if (f21 == 0.0f) {
-            put_float(rt, out2, 0.0f);
-            return;
-        }
-        put_float(rt, out2, clamp01(f23 / f21));
-        return;
-    }
-    if (f21 == 0.0f) {
-        put_float(rt, out1, clamp01(-f24 / f22));
-        put(rt, out2, 0u);
-        return;
-    }
-    const float distance = call_float(rt, ctx, 0x08BBBEC4u, {p1, p3});
-    const float denominator = f22 * f21 - distance * distance;
-    if (denominator == 0.0f) {
-        put_float(rt, out1, 0.0f);
-    } else {
-        put_float(rt, out1, clamp01((f23 * distance - f21 * f24) / denominator));
-    }
-    const float t = (f23 + distance * float_at(rt, out1)) / f21;
-    put_float(rt, out2, t);
-    if (t < 0.0f) {
-        const float u = -f24 / f22;
-        put_float(rt, out2, 0.0f);
-        if (u < 0.0f) {
-            put_float(rt, out1, 0.0f);
-        } else {
-            put_float(rt, out1, clamp01(u));
-        }
-    } else if (1.0f < t) {
-        const float u = (distance - f24) / f22;
-        put_float(rt, out2, 1.0f);
-        if (u < 0.0f) {
-            put_float(rt, out1, 0.0f);
-        } else {
-            put_float(rt, out1, clamp01(u));
-        }
-    }
-}
-
 // ---- 0x08BD972C / 0x08BD99B4: destructor of a class with refcounted members and one plain buffer ----
 // vtable 0x08CC5608, then the members at 0x148, 0x140, 0x50, 0x48 and 0x3C released, and the pointer at 0x54 freed by
 // 08B93554(this-0xC, frame) unless it sits on the sentinel 0x08D75298 or 08B60804(p-4, -1) still counts references.
@@ -553,7 +483,6 @@ NEW24(0x08BD045Cu, func_08BD045C, Word);
 NEW24(0x08BD06E8u, func_08BD06E8, Word);
 NEW24(0x08B4A198u, func_08B4A198, Float);
 NEW24(0x08AEF1D0u, func_08AEF1D0, Word);
-NEW24(0x08B03448u, func_08B03448, Word);
 NEW24(0x08BD972Cu, func_08BD972C, Word);
 NEW24(0x08BD99B4u, func_08BD99B4, Word);
 NEW24(0x08C789F4u, func_08C789F4, Word);

@@ -392,51 +392,6 @@ void func_08C34270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08B03F10(this, f12): walks a chain of 6-byte nodes: the first node is (this[0xA0] list base)[0] + 6 * (int16 this[0x98]) (none for a negative index, and v0 then keeps the word at the frame's sp that the original reads there);
-// each node n: an int16 flags word n[2] that is non-negative with bit 14 clear gets func_08B07F6C(this + 0xC8, this, n, f12 = the float the function was entered with); the next index is the int16 n[4] (negative ends the walk, v0 = that index),
-// the next node (this[0xA0] list)[0] + 6 * index (a null node ends the walk). f20 is saved and holds the float in between like the original.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the flags word n[2] is always non-negative (the `bltzl` at 0x08B03F8C, whose taken path only loads the next index, is never taken) and bit 14 is always 0 (the `beqz v1` at 0x08B03FA0 is always taken, to the call of func_08B07F6C; with bit 14 set it would fall through and skip the call).
-void func_08B03F10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const float saved_f20 = ctx.fpr[20];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegs saved(ctx);
-    ctx.gpr[17] = self;
-    ctx.fpr[20] = ctx.fpr[12];
-    const float f20 = ctx.fpr[12];
-    const std::int32_t first_index = static_cast<std::int16_t>(rt.memory().load16(self + 0x98u));
-    const std::uint32_t list = word(rt, self + 0xA0u);
-    std::uint32_t node = 0u;
-    if (first_index >= 0) node = word(rt, list) + static_cast<std::uint32_t>(first_index) * 6u;
-    ctx.gpr[18] = list;
-    ctx.gpr[2] = word(rt, frame.at(0u));
-    ctx.gpr[16] = node;
-    // The original also stores seven words into the dead part of its frame here (sp + 4 .. 0x1C); nothing reads them afterwards.
-    while (node != 0u) {
-        const std::uint32_t flags = rt.memory().load16(node + 2u);
-        ctx.gpr[2] = flags;
-        ctx.gpr[3] = (flags >> 14) & 1u;
-        if (static_cast<std::int16_t>(flags) >= 0) {
-            ctx.fpr[12] = f20;
-            ctx.gpr[4] = self + 0xC8u;
-            ctx.gpr[5] = self;
-            ctx.gpr[6] = node;
-            if (((flags >> 14) & 1u) == 0u) (void)call_keep(rt, ctx, 0x08B07F6Cu, {self + 0xC8u, self, node}, {f20});
-        }
-        const std::uint32_t index = static_cast<std::uint32_t>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(node + 4u))));
-        const std::uint32_t offset = (index << 3) - (index << 1);
-        ctx.gpr[2] = index;
-        ctx.gpr[4] = offset;
-        ctx.gpr[3] = index << 1;
-        if (signed_of(index) < 0) break;
-        const std::uint32_t array = word(rt, list);
-        ctx.gpr[2] = array;
-        node = array + offset;
-        ctx.gpr[16] = node;
-    }
-    ctx.fpr[20] = saved_f20;
-}
-
 // func_08872E18(this, obj): o = this[0x5C]: o[0x100] &= ~1; f20 = obj's vtable slot 0x1C called with (obj) (a float) * func_0886B0F8(this[8]); func_088728C0(o, this + 0xC); func_08872054(o, f12 = f20 * 60.0);
 // when func_0886B444(this[8], 3) answers zero and p = func_0886A9A0(this[4], 5) is non-null: func_0886F8CC(p), func_0886F8E4(p), func_08872AC8(o, this + 0xC, func_0886F8D4(p)) and o[0x100] |= 1; the tail call is func_0890AEBC(this[0x5C] + 8, f12 = f20).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_0886B444(this[8], 3) always answers 0 (the `bnez v0` at 0x08872EA0 would go to the tail call) and p = func_0886A9A0(this[4], 5) is always null (`beqz v0` at 0x08872EB4 -> 0x08872EF8): the block that calls func_0886F8CC, func_0886F8E4, func_0886F8D4, func_08872AC8 and sets o[0x100] |= 1 (0x08872EB8-0x08872EF4) is read from the asm only.
@@ -1774,7 +1729,6 @@ HOT86(0x0887104Cu, func_0887104C, Word);
 HOT86(0x0886E980u, func_0886E980, Word);
 HOT86(0x08BEBECCu, func_08BEBECC, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08C34270u, func_08C34270, Word);
-HOT86(0x08B03F10u, func_08B03F10, Word);
 // Not registered (no compared case changed memory in 22097 calls' samples): HOT86(0x08872E18u, func_08872E18, Word);
 HOT86(0x089E18BCu, func_089E18BC, Word);
 HOT86(0x089E19BCu, func_089E19BC, Word);

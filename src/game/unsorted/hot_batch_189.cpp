@@ -1681,39 +1681,6 @@ void func_08B17118(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B17FD8u, {self});
 }
-void func_08B18D64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    u32 node = word(rt, self);
-    put(rt, self + 4u, 0u);
-    u32 total = 0u;
-    u32 block = 0u;
-    for (;;) {
-        block = node + 0xCu;
-        total = total + word(rt, block + 8u);
-        put(rt, self + 4u, total);
-        const u32 next = word(rt, node + 0x30u);
-        if (next == 0u) break;
-        node = next;
-    }
-    if (total == 0u) {
-        put(rt, self + 8u, 0u);
-        G[2] = 0u;
-        G[3] = 0u;
-    } else {
-        put(rt, self + 8u, node);
-        const u32 first = word(rt, block);
-        put(rt, self + 0x10u, 0u);
-        put(rt, self + 0xCu, first);
-        const u32 second = word(rt, block + 4u);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0x18u, second);
-        G[2] = first;
-        G[3] = second;
-    }
-    G[5] = node;
-    G[6] = block;
-    G[7] = total;
-}
 void func_08B285C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 a0 = G[4];
     const u32 a1 = G[5];
@@ -2487,7 +2454,6 @@ HOT189(0x08B0A5F0u, func_08B0A5F0, Word);
 HOT189(0x08B1205Cu, func_08B1205C, Word);
 HOT189(0x08B17178u, func_08B17178, Word);
 HOT189(0x08B17118u, func_08B17118, Word);
-HOT189(0x08B18D64u, func_08B18D64, Word);
 HOT189(0x08B285C8u, func_08B285C8, Word);
 HOT189(0x08B2C720u, func_08B2C720, Word);
 // HOT189(0x08B2DD88u, func_08B2DD88, Word);  // no comparable synthetic case yet

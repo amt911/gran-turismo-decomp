@@ -935,45 +935,6 @@ void func_08AA961C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // with a0 = object, a1 = a0, a2 = a1, a3 = a2, t0 = a3 (the entry values). The first call that answers non-zero ends the walk with
 // answer 1. When none does, the byte at a0 is cleared and the answer is 0.
 void func_08ABBE60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08D70000u; G[20] = G[5]; G[19] = G[4]; G[18] = G[6]; G[16] = word(rt, 0x08D7718Cu); G[17] = G[7]; bool found = false; while (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); G[5] = G[19]; G[6] = G[20]; G[3] = word(rt, G[4]); G[7] = G[18]; G[2] = word(rt, G[3] + 0x38u); G[8] = G[17]; call_here(rt, ctx, G[2]); if (G[2] != 0u) { G[2] = 1u; found = true; break; } G[16] = word(rt, G[16]); } if (!found) { store8(G[19], 0u); G[2] = 0u; } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
-// Refreshes the cached state at a0 from the table entry picked by the byte at +0x85 (entry = a0 + 0x90 + 16 * byte; its record is
-// entry + 0xC). The entry's float (+4) is compared with the cached float at +0xDC; when they match and the cached state at +0xE0,
-// +0x84 / +0xE4 / +0xE5 already agrees with the record, nothing is written. Otherwise +0xDC, +0xE0, +0x80, +0xE4 and +0xE5 are set
-// from the record and the byte at +0x84 (the record's word is 0x08AD479C at +0x80).
-void func_08AD44B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 entry = self + (static_cast<u32>(load8(self + 0x85u)) << 4) + 0x90u;
-    const u32 record = entry + 0xCu;
-    ctx.gpr[5] = record;
-    ctx.fpr[1] = float_at(rt, self + 0xDCu);
-    ctx.fpr[0] = float_at(rt, record + 4u);
-    ctx.fpr[2] = static_cast<float>(static_cast<s32>(std::bit_cast<u32>(ctx.fpr[0])));
-    bool unchanged = false;
-    if (ctx.fpr[1] == ctx.fpr[2]) {
-        ctx.fpr[1] = float_at(rt, record + 0xCu);
-        ctx.fpr[0] = float_at(rt, self + 0xE0u);
-        ctx.gpr[6] = static_cast<u32>(load8(self + 0x84u));
-        if (ctx.fpr[0] == ctx.fpr[1]) {
-            ctx.gpr[3] = word(rt, entry + 0xCu);
-            ctx.gpr[2] = static_cast<u32>(load8(self + 0xE4u));
-            if (ctx.gpr[2] == ctx.gpr[3]) {
-                ctx.gpr[3] = static_cast<u32>(load8(self + 0xE5u));
-                ctx.gpr[2] = ctx.gpr[6] & 0xFFu;
-                unchanged = ctx.gpr[3] == ctx.gpr[2];
-            }
-        }
-    } else {
-        ctx.gpr[6] = static_cast<u32>(load8(self + 0x84u));
-    }
-    if (unchanged) return;
-    put_float(rt, self + 0xDCu, ctx.fpr[2]);
-    ctx.gpr[2] = 0x08AD479Cu;
-    ctx.fpr[0] = float_at(rt, record + 0xCu);
-    put_float(rt, self + 0xE0u, ctx.fpr[0]);
-    ctx.gpr[3] = word(rt, record);
-    put(rt, self + 0x80u, ctx.gpr[2]);
-    store8(self + 0xE4u, ctx.gpr[3]);
-    store8(self + 0xE5u, ctx.gpr[6]);
-}
 // Sets bit 2 of the object's word +0xC when a1's word +4 is non-zero (clears it otherwise) and, when that changes the word, walks the
 // list from the object's +0x18 node: each node whose word +8 is not negative gets a call to 0x08AE85E8 with its halfword +0x1A,
 // a1 = a frame slot holding 0x15 and the flag, and the walk moves on to the next node.
@@ -1301,7 +1262,6 @@ HOT203(0x08A2F3FCu, func_08A2F3FC, Word);
 // HOT203(0x08AA6908u, func_08AA6908, Word);  // no comparable synthetic case yet
 HOT203(0x08AA961Cu, func_08AA961C, Word);
 // HOT203(0x08ABBE60u, func_08ABBE60, Word);  // no comparable synthetic case yet
-HOT203(0x08AD44B4u, func_08AD44B4, Word);
 HOT203(0x08AE3B24u, func_08AE3B24, Word);
 HOT203(0x08AEDB60u, func_08AEDB60, Word);
 HOT203(0x08AEFD90u, func_08AEFD90, Word);

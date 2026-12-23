@@ -1245,40 +1245,6 @@ void func_08AE6DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[16] = s0;
 }
-// Mode switch (a0 = 1 or 0, a1 = 0xFFFF): re-enables the driver at 0x08D47468 (0x08B28D34, then
-// 0x08C4C85C on 0x08D4745C), or installs 0x08CD7D50 at 0x08D4745C (0x08B1FD74, then 0x08B28BE0).
-void func_08B1171C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 kind = G[4];
-    const u32 code = G[5];
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        G[2] = 1u;
-        if (kind == 1u) {
-            G[2] = 0xFFFFu;
-            G[4] = 0x08D47468u;
-            if (code == 0xFFFFu) {
-                call_here(rt, ctx, 0x08B28D34u);
-                G[4] = 0x08D4745Cu;
-                target = 0x08C4C85Cu;
-            }
-        } else if (kind == 0u) {
-            G[3] = 0x08D40000u;
-            G[2] = 0xFFFFu;
-            G[4] = 0x08D4745Cu;
-            if (code == 0xFFFFu) {
-                G[2] = 0x08CD7D50u;
-                put(rt, 0x08D4745Cu, G[2]);
-                call_here(rt, ctx, 0x08B1FD74u);
-                G[4] = 0x08D47468u;
-                target = 0x08B28BE0u;
-            }
-        } else {
-            G[3] = 0x08D40000u;
-        }
-    }
-    if (target != 0u) jump(ctx, target);
-}
 // Runs 0x08B26D0C(self, previous, index) over the `count` 0x10-byte records at self whose first word is
 // set; v0 = the last result, or -1 when no record was set.
 void func_08B26D94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[3] = 0xFFFFFFFFu; G[19] = G[4]; G[18] = G[5]; if (static_cast<std::int32_t>(G[5]) > 0) { G[16] = G[4]; G[17] = 0u; G[2] = word(rt, G[16]); for (;;) { G[6] = G[17]; G[5] = G[3]; G[17] += 1u; G[4] = G[19]; const std::uint32_t cur = G[2]; G[16] += 0x10u; if (cur != 0u) { call_here(rt, ctx, 0x08B26D0Cu); G[3] = G[2]; } if (G[18] == G[17]) break; G[2] = word(rt, G[16]); } } G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -1778,7 +1744,6 @@ HOT197(0x08A89448u, func_08A89448, Word);
 HOT197(0x08AD3CFCu, func_08AD3CFC, Word);
 HOT197(0x08AE6920u, func_08AE6920, Word);
 HOT197(0x08AE6DCCu, func_08AE6DCC, Word);
-HOT197(0x08B1171Cu, func_08B1171C, Word);
 // HOT197(0x08B26D94u, func_08B26D94, Word);  // no comparable synthetic case yet
 HOT197(0x08B27E00u, func_08B27E00, Word);
 HOT197(0x08B38D70u, func_08B38D70, Word);

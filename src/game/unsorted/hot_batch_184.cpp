@@ -1286,46 +1286,6 @@ void func_08B1EF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (negative) converted = converted + converted;
     ctx.fpr[0] = psp_mul(converted, std::bit_cast<float>(0x2F800000u));
 }
-// Calls 0x08B22C04 on (this, a1), then sets the vtables 0x08C9376C at +8 and 0x08CD94F8 at +0 and stores a1 at +0xC.
-void func_08B20D10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 arg = G[5];
-        G[16] = self;
-        G[17] = arg;
-        call_here(rt, ctx, 0x08B22C04u);
-        G[2] = 0x08C9376Cu;
-        G[3] = 0x08CD94F8u;
-        put(rt, self + 8u, G[2]);
-        put(rt, self, G[3]);
-        put(rt, self + 0xCu, arg);
-    }
-    G[16] = s0;
-    G[17] = s1;
-}
-// func_08B20D10 with other constants:
-void func_08B213AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t s0 = G[16];
-    const std::uint32_t s1 = G[17];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 arg = G[5];
-        G[16] = self;
-        G[17] = arg;
-        call_here(rt, ctx, 0x08B22C04u);
-        G[2] = 0x08C9376Cu;
-        G[3] = 0x08CD94F8u;
-        put(rt, self + 8u, G[2]);
-        put(rt, self, G[3]);
-        put(rt, self + 0xCu, arg);
-    }
-    G[16] = s0;
-    G[17] = s1;
-}
 // Leaf: reads the halfword at a1 rounded down to even, shifted right (arithmetic) by 8 when a1 is odd. Stores it at +4,
 // the negated shift as a halfword at +0x20, the next halfword address at +8 and a1 + a2 at +0xC. When a2 >= 0 and
 // a1 + a2 differs from (a1 + a2 + 1) rounded down to even, +0xC takes that even address instead.
@@ -2032,8 +1992,6 @@ HOT184(0x08B22B34u, func_08B22B34, Word);
 HOT184(0x08B18BF0u, func_08B18BF0, Word);
 // HOT184(0x08B1AB08u, func_08B1AB08, Word);  // no comparable synthetic case yet
 HOT184(0x08B1EF70u, func_08B1EF70, Float);
-HOT184(0x08B20D10u, func_08B20D10, Word);
-HOT184(0x08B213ACu, func_08B213AC, Word);
 HOT184(0x08B26B28u, func_08B26B28, Word);
 HOT184(0x08B2A3ECu, func_08B2A3EC, Word);
 HOT184(0x08B2A634u, func_08B2A634, Word);
