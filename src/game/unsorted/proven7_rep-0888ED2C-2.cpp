@@ -37,47 +37,6 @@ void fail(AllegrexContext &ctx) {
     ctx.gpr[3] = 0xFFFFFFFFu;
 }
 
-// func_0888ED2C: allocates the 0x1D8-byte object, clears its tables, stores it at *a0 and the field at +4.
-void func_0888ED2C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 self = call(rt, ctx, 0x08B62344u, {0x1D8u});
-    call(rt, ctx, 0x088D65DCu, {self + 0x188u});
-    call(rt, ctx, 0x08894444u, {self + 0x190u});
-    call(rt, ctx, 0x08893F7Cu, {self + 0x198u});
-    put(rt, self, 0u);
-    call(rt, ctx, 0x08B36018u, {self + 8u, 0u, 0x178u});
-    put(rt, self + 0x180u, 0u);
-    put(rt, self + 0x184u, 0u);
-    for (u32 k = 0; k < 4u; ++k) put(rt, self + 0x1A0u + 4u * k, 0u);
-    for (u32 offset = 0x1B0u; offset < 0x1D0u; offset += 8u) {
-        put(rt, self + offset, 0u);
-        put(rt, self + offset + 4u, 0u);
-    }
-    put(rt, self + 0x1D0u, 0xFFFFFFFFu);
-    put8(rt, self + 0x1D4u, 0u);
-    put(rt, out, self);
-    ctx.gpr[3] = 0x08D70000u;  // relocated %hi of the flag
-    // Loop residue the flag calls see: a1 = 4 (outer loop exit), a2 = 2, a3 = 4.
-    ctx.gpr[5] = 4u;
-    ctx.gpr[6] = 2u;
-    ctx.gpr[7] = 4u;
-    if (signed_byte(rt, 0x08D75E88u) == 0) {
-        ctx.gpr[2] = 0u;
-        const u32 flagged = call(rt, ctx, 0x08B6441Cu, {0x08D75E88u});
-        ctx.gpr[3] = 0x08D70000u;
-        if (flagged != 0u) {
-            ctx.gpr[2] = 0x08CC1D18u;
-            put(rt, 0x08D75E90u, 0x08CC1D18u);
-            call(rt, ctx, 0x08B64494u, {0x08D75E88u});
-            put(rt, out + 4u, 0x08D75E90u);
-            return;
-        }
-    }
-    ctx.gpr[2] = 0x08D70000u;
-    put(rt, out + 4u, 0x08D75E90u);
-}
-
 // func_08AD2E04 and func_08AD272C: the same code at two addresses. Tears down a slot table, then the owned object.
 void destroy_slot_table(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -176,4 +135,3 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_p7::name, gt::ReturnKind::Word)
-NEWM(0x0888ED2Cu, func_0888ED2C);

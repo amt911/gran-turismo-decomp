@@ -211,43 +211,6 @@ void func_08AD9A04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call(rt, ctx, 0x08AEB82Cu, {wrapped});
 }
 
-// 0x088F2F90: builds a list of t1 records of 24 bytes (an (x, y) pair from a2, the word a3 for the first two records and t0 for
-// the rest, a vector of three words from a1) in the block 0x08B550E0 gives, then 0x08B555F8 takes the block, 0x08B556A0 runs with
-// constants and the function ends in a jump to 0x08B55588(4, t1).
-void func_088F2F90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 count;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(ctx);
-        u32 vectors = ctx.gpr[5];
-        u32 pairs = ctx.gpr[6];
-        const u32 early_word = ctx.gpr[7];
-        const u32 late_word = ctx.gpr[8];
-        count = ctx.gpr[9];
-        ctx.gpr[20] = early_word;
-        ctx.gpr[19] = late_word;
-        ctx.gpr[18] = count;
-        ctx.gpr[17] = pairs;
-        ctx.gpr[16] = vectors;
-        const u32 block = call(rt, ctx, 0x08B550E0u, {count * 24u});
-        u32 record = block;
-        for (u32 index = 0u; static_cast<s32>(count) > 0 && index != count; ++index) {
-            put(rt, record, word(rt, pairs));
-            put(rt, record + 4u, word(rt, pairs + 4u));
-            put(rt, record + 8u, index < 2u ? early_word : late_word);
-            put(rt, record + 0xCu, word(rt, vectors));
-            put(rt, record + 0x10u, word(rt, vectors + 4u));
-            put(rt, record + 0x14u, word(rt, vectors + 8u));
-            pairs += 8u;
-            vectors += 12u;
-            record += 24u;
-        }
-        call(rt, ctx, 0x08B555F8u, {block});
-        call(rt, ctx, 0x08B556A0u, {0u, 0u, 0x103u, 0u, 3u, 0x103u});
-    }
-    tail_call(ctx, 0x08B55588u, {4u, count});
-}
-
 // 0x08905AE4: when the object's component (word +0x48, word +0x84 of it) is set, 0x08AF7CB8 takes it; otherwise the number of
 // slots is min(4, word +0xC / word +0x10 of the block at +0xA8) and 0x08AF7C8C runs once per slot with a growing offset.
 void func_08905AE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -797,7 +760,6 @@ void func_08B6ECC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT343(0x08B4FA78u, func_08B4FA78, Word);
 HOT343(0x08AE4814u, func_08AE4814, Word);
 HOT343(0x08AD9A04u, func_08AD9A04, Word);
-HOT343(0x088F2F90u, func_088F2F90, Word);
 HOT343(0x08905AE4u, func_08905AE4, Word);
 HOT343(0x089EDF44u, func_089EDF44, Float);
 HOT343(0x08BB1180u, func_08BB1180, Word);

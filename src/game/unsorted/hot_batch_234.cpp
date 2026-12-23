@@ -340,60 +340,6 @@ void func_08AB6414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, held + 0x24u, result);
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-// 0x088C969C (a0 = the object, a2 / a3 = two words, t0 = a vector of three floats): the y component plus 200 goes with x and z
-// to the frame, 0x089545BC is called on that frame, then, when the object's word at +0x14 is set, its slot 0x18 is called on it
-// with the frame. If the flag byte the callee left at frame + 0x2C is zero, the float at frame + 0xC is stored at t0 + 4 and v0 / v1
-// are the two words from the frame; otherwise they stay a2 / a3.
-void func_088C969C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x70u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x50u}, {16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {52u, 0x60u}, {53u, 0x64u}, {54u, 0x68u}});
-    const u32 self = ctx.gpr[4];
-    u32 first_word = ctx.gpr[6];
-    u32 second_word = ctx.gpr[7];
-    const u32 vector = ctx.gpr[8];
-    ctx.gpr[1] = 0x43480000u;
-    ctx.fpr[0] = 200.0f;
-    ctx.gpr[19] = second_word;  // the callees see s0-s3 and f20-f22
-    ctx.gpr[18] = first_word;
-    ctx.gpr[17] = vector;
-    ctx.gpr[16] = self;
-    ctx.fpr[20] = float_at(rt, vector + 4u);
-    const float x = float_at(rt, vector);
-    const float z = float_at(rt, vector + 8u);
-    ctx.fpr[21] = x;
-    ctx.fpr[22] = z;
-    const float y = ctx.fpr[20] + 200.0f;
-    ctx.fpr[20] = y;
-    call_set(rt, ctx, 0x089545BCu, {frame.at(0u)});
-
-    const u32 object = word(rt, self + 0x14u);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = object;
-    store8(frame.at(0x2Cu), 1u);
-    put_float(rt, frame.at(0u), x);
-    put_float(rt, frame.at(4u), y);
-    put_float(rt, frame.at(8u), z);
-    put(rt, frame.at(0x30u), first_word);
-    put(rt, frame.at(0x34u), second_word);
-    if (object != 0u) {
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x18u);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = method;
-        call_set(rt, ctx, method, {object, frame.at(0u)});
-    }
-
-    const u32 refused = load8(frame.at(0x2Cu));
-    const float height = float_at(rt, frame.at(0xCu));
-    ctx.fpr[0] = height;
-    if (refused == 0u) {
-        first_word = word(rt, frame.at(0x30u));
-        second_word = word(rt, frame.at(0x34u));
-        put_float(rt, vector + 4u, height);
-    }
-    ctx.gpr[2] = first_word;
-    ctx.gpr[3] = second_word;
-}
 void func_089C6BD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     GuestFrame frame(ctx, 0x210u);
@@ -713,7 +659,6 @@ HOT234(0x089A1AFCu, func_089A1AFC, Word);
 HOT234(0x089F8F9Cu, func_089F8F9C, Word);
 HOT234(0x08AB57E4u, func_08AB57E4, Word);
 HOT234(0x08AB6414u, func_08AB6414, Word);
-HOT234(0x088C969Cu, func_088C969C, DoubleWord);
 HOT234(0x089C6BD8u, func_089C6BD8, Word);
 HOT234(0x08ADD800u, func_08ADD800, Word);
 // HOT234(0x08AEE608u, func_08AEE608, Word);  // no comparable synthetic case yet

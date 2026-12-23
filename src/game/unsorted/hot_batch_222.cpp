@@ -262,34 +262,6 @@ void func_08970A94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, object + 0xE4u) | 0x20u;
     put(rt, object + 0xE4u, ctx.gpr[2]);
 }
-void func_08830998(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], count = ctx.gpr[6], source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {19u, 0x1Cu}, {18u, 0x18u}, {31u, 0x20u}, {16u, 0x10u}});
-    const u32 slot = frame.at(0x4u), temporary = frame.at(0u);
-    ctx.gpr[17] = slot;
-    ctx.gpr[19] = object;
-    ctx.gpr[18] = source;
-    if (static_cast<s32>(count) <= 0) return;
-    call_set(rt, ctx, 0x088297A8u, {slot, ctx.gpr[5]});
-    const u32 holder = word(rt, slot);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 inner = call_set(rt, ctx, 0x088294D0u, {holder});
-    ctx.gpr[16] = inner;
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    const u32 target = call_set(rt, ctx, 0x0885EE58u, {inner});
-    ctx.gpr[17] = target;
-    const u32 node = word(rt, source);
-    ctx.gpr[16] = node;
-    if (node == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 chosen = call_set(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
-    const u32 made = call_set(rt, ctx, 0x08893684u, {target, chosen});
-    call_set(rt, ctx, 0x08A85B1Cu, {temporary, made});
-    if (object != temporary) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, temporary)});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
 // 0x089FD0D8 (a2 = a mode word, a3 = a holder whose word +0 is a source; v0 = 1 or the last call's): only mode 1 does anything:
 // 0x089FCC58(sp + 8) reads a handle into sp + 8 (null: 0x08A5BB7C(0x08CA878C)), the source (null: 0x08A5BB7C(0x08CA8740)) has its virtual
 // +0xC called with (sp + 4, source) and 0x089FCA70(handle, sp + 4) runs; the counted string at sp + 4 is released (empty header
@@ -393,53 +365,6 @@ void func_08BD7388(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08BE0CF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC6888u); }
 void func_08BE12FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_held_members(rt, ctx, 0x08CC68F0u); }
-// 0x08BC03C8 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC5220, the object held at +0x2C is dropped
-// (a lock-free decrement of its count at +4; at zero its virtual +8, then when its count at +8 reaches zero too, its virtual +0xC), the one at +0x24
-// (count at +8) runs its virtual +0xC, and the vtable word becomes 0x08CC3000.
-// 0x08BD0230 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC53C0, the object held at +0x2C is dropped
-// 0x08BD3B5C (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC5550, the object held at +0x2C is dropped
-// 0x08BD6CA4 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC55A8, the object held at +0x2C is dropped
-// 0x08BD6D84 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC55A8, the object held at +0x2C is dropped
-// 0x08BD72A8 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC5628, the object held at +0x2C is dropped
-// 0x08BE0CF8 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC6888, the object held at +0x2C is dropped
-// 0x08BE12FC (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC68F0, the object held at +0x2C is dropped
-// 0x089FD0D8 (a2 = a mode word, a3 = a holder whose word +0 is a source; v0 = 1 or the last call's): only mode 1 does anything:
-// 0x089FCC58(sp + 8) reads a handle into sp + 8 (null: 0x08A5BB7C(0x08CA878C)), the source (null: 0x08A5BB7C(0x08CA8740)) has its virtual
-// +0xC called with (sp + 4, source) and 0x089FCA70(handle, sp + 4) runs; the counted string at sp + 4 is released (empty header
-// 0x08D74FD0: no count; else 0x08B60804(data - 4, -1) and, at zero or below, 0x08B8542C(header, sp)) and 0x08A5B9EC(sp + 8) frees the
-// handle.
-// Adds one entry to the target behind the +4 slot when the count is positive: resolves the slot with 0x088297A8 and
-// 0x088294D0 (asserting the inner pointer) and releases it, turns it into the target with 0x0885EE58, asks the node at
-// the source pointer (asserted) for its +0x3C virtual value and hands both to 0x08893684; the result is published
-// from the +0 temporary with 0x08A85B1C, moved into the object and the temporary released.
-void func_088344F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], count = ctx.gpr[6], source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {19u, 0x1Cu}, {18u, 0x18u}, {31u, 0x20u}, {16u, 0x10u}});
-    const u32 slot = frame.at(0x4u), temporary = frame.at(0u);
-    ctx.gpr[17] = slot;
-    ctx.gpr[19] = object;
-    ctx.gpr[18] = source;
-    if (static_cast<s32>(count) <= 0) return;
-    call_set(rt, ctx, 0x088297A8u, {slot, ctx.gpr[5]});
-    const u32 holder = word(rt, slot);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2F8u});
-    const u32 inner = call_set(rt, ctx, 0x088294D0u, {holder});
-    ctx.gpr[16] = inner;
-    call_set(rt, ctx, 0x08A5B9ECu, {slot});
-    const u32 target = call_set(rt, ctx, 0x0885EDECu, {inner});
-    ctx.gpr[17] = target;
-    const u32 node = word(rt, source);
-    ctx.gpr[16] = node;
-    if (node == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9A2B4u});
-    const u32 chosen = call_set(rt, ctx, word(rt, word(rt, node) + 0x3Cu), {node});
-    const u32 made = call_set(rt, ctx, 0x088D6958u, {target, chosen});
-    call_set(rt, ctx, 0x08A97A6Cu, {temporary, made});
-    if (object != temporary) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, temporary)});
-    call_set(rt, ctx, 0x08A5B9ECu, {temporary});
-}
-
 // 0x08BC02E4 (a0 = the object; ends with the tail call 0x08B64654(object)): stores the vtable 0x08CC5220 at +0 and releases the child at
 // +0x2C (the count at +4 drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the virtual +0xC runs), then
 // releases the object at +0x24 through its count at +8 only (at zero the virtual +0xC runs), stores the vtable 0x08CC3000 at +0 and
@@ -744,7 +669,6 @@ HOT222(0x08BAF3C4u, func_08BAF3C4, Word);
 // HOT222(0x089C2AC8u, func_089C2AC8, Word);  // no comparable synthetic case yet
 HOT222(0x089D2EC4u, func_089D2EC4, Word);
 HOT222(0x08970A94u, func_08970A94, Word);
-HOT222(0x08830998u, func_08830998, Word);
 HOT222(0x089FD0D8u, func_089FD0D8, Word);
 HOT222(0x08A6933Cu, func_08A6933C, Word);
 HOT222(0x08BC03C8u, func_08BC03C8, Word);
@@ -756,7 +680,6 @@ HOT222(0x08BD72A8u, func_08BD72A8, Word);
 HOT222(0x08BD7388u, func_08BD7388, Word);
 HOT222(0x08BE0CF8u, func_08BE0CF8, Word);
 HOT222(0x08BE12FCu, func_08BE12FC, Word);
-HOT222(0x088344F4u, func_088344F4, Word);
 HOT222(0x08BC02E4u, func_08BC02E4, Word);
 HOT222(0x08BD014Cu, func_08BD014C, Word);
 HOT222(0x08BD3A78u, func_08BD3A78, Word);

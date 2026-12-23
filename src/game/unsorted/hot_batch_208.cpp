@@ -348,32 +348,6 @@ void func_0882B698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_0883768C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_after_two_virtuals(rt, ctx, 0x0892B92Cu, false);
 }
-// Object setup: vtable 0x08CBF680; +4 = a 0x4244-byte block from 0x08B62344, initialised by 0x0886A5C8; +8 = 0x08D752D8. When the
-// flag byte at 0x08D752D0 is 0, 0x08B6441C runs on that table and, if it returns non-zero, the table's first entry is set to
-// 0x08CBF690 and 0x08B64494 runs on it. v0 and v1 are 0x08D70000 unless a call changed them.
-void func_0886A658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 object = ctx.gpr[4];
-    put(rt, object, 0x08CBF680u);
-    const u32 block = call_args(rt, ctx, 0x08B62344u, {0x4244u});
-    call_args(rt, ctx, 0x0886A5C8u, {block});
-    put(rt, object + 4u, block);
-    const u32 table = 0x08D752D0u;
-    ctx.gpr[3] = 0x08D70000u;
-    ctx.gpr[2] = 0x08D70000u;
-    ctx.gpr[5] = sext(load8(table), 8u);
-    if (ctx.gpr[5] == 0u) {
-        ctx.gpr[4] = table;
-        call_args(rt, ctx, 0x08B6441Cu, {table});
-        ctx.gpr[5] = 0x08D70000u;
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[2] = 0x08CBF690u;
-            put(rt, 0x08D752D8u, ctx.gpr[2]);
-            call_args(rt, ctx, 0x08B64494u, {table});
-        }
-    }
-    put(rt, object + 8u, 0x08D752D8u);
-}
 // Splits the float argument f12 against 0x088FB028 (called on a2, its result in f0): the integer n (a1, +1 when f12 is above the
 // result, -1 when f12 is negative, each after another 0x088FB028 call) goes to +0x10, +0x14, +0x18, +0x1C, and the remainder goes to
 // the floats at +0 and +4. The saved f20 is restored.
@@ -417,42 +391,6 @@ void func_088D0CCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // first, then 0x08B3457C; when the second exists the same pair runs on it and the tail jump to 0x08B3457C(second + 0xEC) ends it. The
 // result of each virtual that is not null gets the byte a1 & 0xFF at +0xA.
 void func_088E649C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = G[5] & 0xFFu; G[16] = G[4]; G[4] = word(rt, G[4]); G[4] += 0xECu; call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[16]); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x50u); G[5] = 0xFFFFFFFFu; call_here(rt, ctx, G[2]); if (G[2] != 0u) store8(G[2] + 0xAu, G[17]); G[4] = word(rt, G[16]); G[4] += 0xECu; call_here(rt, ctx, 0x08B3457Cu); G[2] = word(rt, G[16] + 4u); G[4] = G[2] + 0xECu; if (G[2] != 0u) { call_here(rt, ctx, 0x08B344E0u); G[4] = word(rt, G[16] + 4u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x50u); G[5] = 0xFFFFFFFFu; call_here(rt, ctx, G[2]); if (G[2] != 0u) store8(G[2] + 0xAu, G[17]); G[4] = word(rt, G[16] + 4u); G[4] += 0xECu; tail = true; } } G[16] = s0; G[17] = s1; if (tail) jump(ctx, 0x08B3457Cu); }
-// Test on the object at a0 (its first word `object`): when word(object + 0x548) is non-negative, 0x08B344E0(object + 0xEC) runs, then the
-// virtual +0x50 of `object` (object, index). A null answer runs 0x08B3457C(object + 0xEC) and the result is 0; otherwise the answer's
-// word at +0x38 and 0x08B3457C(object + 0xEC), 0x08B0979C, and 0x08B09B5C(result, word, a1) run, and the result is 1 when that is non-zero.
-// v0 = v1 = the result (0 when the index is negative).
-void func_088E7004(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 arg2 = ctx.gpr[5];
-    const u32 object = word(rt, self);
-    ctx.gpr[2] = object;
-    const u32 index = word(rt, object + 0x548u);
-    ctx.gpr[4] = object + 0xECu;
-    ctx.gpr[3] = 0u;
-    u32 result = 0u;
-    if (static_cast<s32>(index) >= 0) {
-        call_here(rt, ctx, 0x08B344E0u);
-        ctx.gpr[4] = object;
-        ctx.gpr[3] = word(rt, object);
-        const u32 answer = call_virtual(rt, ctx, word(rt, ctx.gpr[3] + 0x50u), {object, index});
-        if (answer == 0u) {
-            ctx.gpr[4] = object + 0xECu;
-            call_here(rt, ctx, 0x08B3457Cu);
-            ctx.gpr[3] = 0u;
-        } else {
-            const u32 next = word(rt, answer + 0x38u);
-            ctx.gpr[4] = object + 0xECu;
-            call_here(rt, ctx, 0x08B3457Cu);
-            call_here(rt, ctx, 0x08B0979Cu);
-            const u32 converted = ctx.gpr[2];
-            call_args(rt, ctx, 0x08B09B5Cu, {converted, next, arg2});
-            result = ctx.gpr[2] != 0u ? 1u : 0u;
-            ctx.gpr[3] = result;
-        }
-    }
-    ctx.gpr[2] = ctx.gpr[3];
-}
 // Transforms the point at a1 (floats x, y, z) by the matrix at a2 into the three floats at a0: component r = x*m[+0x40+4r] + y*m[+0x50+4r]
 // + z*m[+0x60+4r] + m[+0x70+4r], summed in that order. f0 ends as the last row's z term, z*m[+0x68].
 void func_088F8688(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1111,11 +1049,9 @@ HOT208(0x08BC789Cu, func_08BC789C, Word);
 // HOT208(0x0881EF0Cu, func_0881EF0C, Word);  // no comparable synthetic case yet
 HOT208(0x0882B698u, func_0882B698, Word);
 HOT208(0x0883768Cu, func_0883768C, Word);
-HOT208(0x0886A658u, func_0886A658, Word);
 HOT208(0x088D07F0u, func_088D07F0, Word);
 // HOT208(0x088D0CCCu, func_088D0CCC, Word);  // no comparable synthetic case yet
 // HOT208(0x088E649Cu, func_088E649C, Word);  // no comparable synthetic case yet
-HOT208(0x088E7004u, func_088E7004, Word);
 HOT208(0x088F8688u, func_088F8688, Word);
 HOT208(0x08926564u, func_08926564, Word);
 HOT208(0x08929F14u, func_08929F14, Word);

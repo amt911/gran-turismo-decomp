@@ -583,38 +583,6 @@ void func_08B65DE0(Runtime &rt, AllegrexContext &ctx) { reduce_quadrant(rt, ctx,
 // (0x08B85EB8 into a stack temporary) and given to the global's item (0x08A9C650), then released. 0x08A5BCF4 ends it.
 
 // --- 0x08818680 -------------------------------------------------------------------------------------------------------------
-// 0x08818680 (a0 = a holder, a1 = a mode, a2 = a triple of holders): a mode below 3 makes a default-named empty holder
-// (0x08A76AAC with 0x08CF6ED8) that this receives. Otherwise the +0x3C virtual of each of the three objects answers, and
-// 0x08B1B2F4(second, third, first) then 0x08A5FA8C(&temporary, answer) build the result, which this receives and the
-// temporary is released.
-void func_08818680(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    const u32 holders = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = out;
-    ctx.gpr[17] = holders;
-    if (signed_less(mode, 3u)) {
-        call_set(rt, ctx, 0x08A76AACu, {frame.at(0u), 0x08CF6ED8u});
-        if (out != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0u))});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        return;
-    }
-    const u32 first_object = word(rt, holders);
-    const u32 first = call_virtual_checked(rt, ctx, first_object, 0x3Cu, 0x08C98D34u, {first_object}).v0;
-    ctx.gpr[20] = first;
-    const u32 second_object = word(rt, holders + 4u);
-    const u32 second = call_virtual_checked(rt, ctx, second_object, 0x3Cu, 0x08C98D34u, {second_object}).v0;
-    ctx.gpr[18] = second;
-    const u32 third_object = word(rt, holders + 8u);
-    const u32 third = call_virtual_checked(rt, ctx, third_object, 0x3Cu, 0x08C98D34u, {third_object}).v0;
-    call_set(rt, ctx, 0x08B1B2F4u, {first, second, third});
-    call_set(rt, ctx, 0x08A5FA8Cu, {frame.at(0x4u), ctx.gpr[2]});
-    if (out != frame.at(0x4u)) call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0x4u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x4u)});
-}
-
 // --- 0x08A1C5CC -------------------------------------------------------------------------------------------------------------
 // 0x08A1C5CC (a0 = this): a name is built on the stack from the literal 0x08CAA224 (0x08B85EB8 with a flag byte), the
 // object's vtable word +0x108 handles (this, name) and the temporary is released. 0x08A76A94 answers a value that
@@ -736,6 +704,5 @@ NEWM(0x08AEEFD4u, func_08AEEFD4, Word);
 NEWM(0x08A510B4u, func_08A510B4, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);
-NEWM(0x08818680u, func_08818680, Word);
 NEWM(0x08AD31E0u, func_08AD31E0, Word);
 NEWM(0x08A74B34u, func_08A74B34, Word);

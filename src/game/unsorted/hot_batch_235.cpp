@@ -125,56 +125,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// Table at word(word(a0) + 0x4C8) + 0x1C30: a word count, then halfwords at +0x1A (stride 2). The largest of them
-// (from 1.0) is kept as f4. a1 gets 2 * count. When count > 0, each record i (stride 4 from the table, 16 bytes out at a1)
-// gets its floats at +0x30 and +0x58 divided by 100, and its halfwords at +6 and +0x1A divided by that largest value.
-void func_088A5B3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = word(rt, word(rt, ctx.gpr[4]) + 0x4C8u);
-    const u32 base = table + 0x1C30u;
-    const u32 out_start = ctx.gpr[5];
-    const s32 count = static_cast<s32>(word(rt, base));
-    ctx.fpr[4] = 1.0f;
-    for (s32 i = 0; i < count; ++i) {
-        ctx.fpr[0] = static_cast<float>(load16(base + 0x1Au + 2u * static_cast<u32>(i)));
-        if (ctx.fpr[4] < ctx.fpr[0]) ctx.fpr[4] = ctx.fpr[0];
-    }
-    ctx.gpr[2] = static_cast<u32>(count) << 1;
-    put(rt, out_start, ctx.gpr[2]);
-    ctx.gpr[7] = base;
-    ctx.gpr[4] = base;
-    ctx.gpr[6] = static_cast<u32>(count);
-    ctx.gpr[3] = static_cast<u32>(count);
-    if (count > 0) {
-        ctx.fpr[3] = 100.0f;
-        u32 out = out_start;
-        u32 item = base;
-        u32 entry = base;
-        u32 done = 0u;
-        do {
-            ++done;
-            ctx.fpr[0] = float_at(rt, entry + 0x30u);
-            ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[3];
-            put_float(rt, out + 4u, ctx.fpr[0]);
-            ctx.fpr[0] = static_cast<float>(load16(item + 6u));
-            ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[4];
-            put_float(rt, out + 8u, ctx.fpr[0]);
-            ctx.fpr[1] = float_at(rt, entry + 0x58u);
-            entry += 4u;
-            ctx.fpr[1] = ctx.fpr[1] / ctx.fpr[3];
-            put_float(rt, out + 0xCu, ctx.fpr[1]);
-            ctx.fpr[0] = static_cast<float>(load16(item + 0x1Au));
-            item += 2u;
-            ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[4];
-            put_float(rt, out + 0x10u, ctx.fpr[0]);
-            out += 0x10u;
-        } while (static_cast<s32>(done) < static_cast<s32>(word(rt, base)));
-        ctx.gpr[6] = done;
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = item;
-        ctx.gpr[4] = entry;
-        ctx.gpr[5] = out;
-    }
-}
 // Calls the method in entry 1 of the vtable of the object at a0 (object as a0) when the slot is set.
 static void call_vtable_method(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 object) {
     ctx.gpr[4] = object;
@@ -380,7 +330,6 @@ void func_08BF48E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT235(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_235::name, gt::ReturnKind::kind)
-HOT235(0x088A5B3Cu, func_088A5B3C, Word);
 // HOT235(0x08936ED0u, func_08936ED0, Word);  // no comparable synthetic case yet
 // HOT235(0x08A084D4u, func_08A084D4, Word);  // no comparable synthetic case yet
 // HOT235(0x08A21928u, func_08A21928, Word);  // no comparable synthetic case yet

@@ -993,71 +993,6 @@ void func_08BD48FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 void func_08C76E74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     push_back_character(rt, ctx);
 }
-// 0x0886C798 (a0 = the result, a1 = the output, a2 = the text, a3 = a count; v0 = a0). An empty text is passed whole to 0x08B93CD8 with
-// the string 0x08C8913C; a text starting with '/' is passed whole after the '/'. Otherwise the leading run of letters and digits (at
-// most 8 characters) is scanned: a ':' after a non-empty run passes the text to 0x08B93CD8. Any other end (NUL, a non-letter or
-// digit, 8 characters) calls 0x0886B31C with the last character and the count, passes its answer to 0x08B93CD8 in a buffer on the
-// frame and the buffer to 0x08B95484. Then, unless the buffer's word minus 0xC is 0x08D75298, 0x08B60804 runs and, when it does not
-// return > 0, 0x08B93554 finishes with the buffer's word minus 0xC.
-void func_0886C798(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x20u}});
-    const auto alnum = [](u32 ch) { return (ch - 0x61u) < 0x1Au || (ch - 0x41u) < 0x1Au || (ch - 0x30u) < 0x0Au; };
-    const u32 result = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const u32 text = ctx.gpr[6];
-    ctx.gpr[19] = result;
-    ctx.gpr[18] = text;
-    u32 count = ctx.gpr[7];
-    u32 c = 0u;
-    bool called = false;  // the text went out whole: no tail
-    if (text == 0u) {
-        call_set(rt, ctx, 0x08B93CD8u, {result, 0x08C8913Cu, frame.at(0x4u)});
-        called = true;
-    } else {
-        c = signed_byte(rt, text);
-        if (c == 0x2Fu) {
-            call_set(rt, ctx, 0x08B93CD8u, {result, text + 1u, frame.at(0x3u)});
-            called = true;
-        } else if (c != 0u) {
-            count = 0u;
-            u32 cursor = text;
-            bool run = alnum(c);
-            for (;;) {
-                ++count;
-                if (!run) break;
-                ++cursor;
-                if (static_cast<s32>(count) >= 8) break;
-                c = signed_byte(rt, cursor);
-                run = alnum(c);
-                if (c == 0u) break;
-                if (c == 0x3Au) {
-                    if (static_cast<s32>(count) > 0) {
-                        call_set(rt, ctx, 0x08B93CD8u, {result, text, frame.at(0x2u), count});
-                        called = true;
-                    } else {
-                        ++count;
-                    }
-                    break;
-                }
-            }
-        }
-        if (!called) {
-            const u32 value = call_set(rt, ctx, 0x0886B31Cu, {output, output, c, count});
-            ctx.gpr[17] = value;
-            ctx.gpr[16] = frame.at(0x8u);
-            call_set(rt, ctx, 0x08B93CD8u, {frame.at(0x8u), text, frame.at(0x1u)});
-            call_set(rt, ctx, 0x08B95484u, {result, value, frame.at(0x8u)});
-            const u32 head = word(rt, frame.at(0x8u)) - 0xCu;
-            ctx.gpr[16] = head;
-            if (head != 0x08D75298u) {
-                const u32 status = call_set(rt, ctx, 0x08B60804u, {head + 0x8u, 0xFFFFFFFFu});
-                if (static_cast<s32>(status) <= 0) call_set(rt, ctx, 0x08B93554u, {head, frame.at(0x0u)});
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
 void func_088AA504(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     reset_entry_tables(rt, ctx);
 }
@@ -1286,7 +1221,6 @@ HOT328(0x08B5358Cu, func_08B5358C, Word);
 // HOT328(0x08BD44C4u, func_08BD44C4, Word);  // no comparable synthetic case yet
 // HOT328(0x08BD48FCu, func_08BD48FC, Word);  // no comparable synthetic case yet
 HOT328(0x08C76E74u, func_08C76E74, Word);
-HOT328(0x0886C798u, func_0886C798, Word);
 HOT328(0x088AA504u, func_088AA504, Word);
 HOT328(0x088B723Cu, func_088B723C, Word);
 HOT328(0x088BB780u, func_088BB780, Word);

@@ -80,66 +80,8 @@ private:
     float f21_;
 };
 
-// 0x088D0DC4 (a0 = this, a1 = passed on, a2 = a source whose word +4 is an object, a3 = a holder whose byte +0 gates the
-// body, t0 = an object): the byte at holder +0 is the early answer (v0), and when it is set the fixed-point word at
-// self +0x1C read as a float, times 0x088FB028(object), plus the float at self +0x20 is a limit; the word at self +0x18
-// likewise times 0x088FB028(object), plus the float at self +0, is a measurement and only when it is not below the limit
-// does the body run. Up to four slots: the fixed-point answer of 0x088D6218(source + 4, index) that is not negative is
-// scaled by 0x088FB0C8(object, value), tested by 0x088FB144(object, scaled, self + 4, self + 0) and, when that answers
-// positively and the slot's own word at self + 4*index + 0x184 is 0x481907FF, rescaled by 0x088FB17C(object, ...), self's
-// byte +0x5A set and the slot re-stored from 0x088D0C80(self, holder).
-void func_088D0DC4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    const u32 object = ctx.gpr[8];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = self;    // s0
-    ctx.gpr[18] = object;  // s2
-    ctx.gpr[21] = holder;  // s5
-    ctx.gpr[17] = source;  // s1 (replaced by self + 4 * index before the loop)
-    ctx.gpr[2] = byte_at(rt, holder);  // lbu v0, 0x0(a3)
-    if (ctx.gpr[2] == 0u) return;
-
-    // A fixed-point word read as a float (cvt.s.w), scaled by 0x088FB028(object); the `add.s` from self +0x20 sits in the
-    // second call's delay slot, so it runs before that call.
-    float f21 = static_cast<float>(static_cast<s32>(word(rt, self + 0x1Cu)));
-    const float first_scale = callf(rt, ctx, 0x088FB028u, {object}, {}).f0;
-    f21 = psp_mul(f21, first_scale);
-    float f20 = static_cast<float>(static_cast<s32>(word(rt, self + 0x18u)));
-    f21 = f21 + float_at(rt, self + 0x20u);
-    const float second_scale = callf(rt, ctx, 0x088FB028u, {object}, {}).f0;
-    f20 = psp_mul(f20, second_scale);
-    f20 = f20 + float_at(rt, self);
-    if (f20 < f21) return;
-
-    f21 = 0.0f;                          // the `bc1t` delay slot
-    const u32 slot_base = source + 4u;   // s4
-    for (u32 index = 0u; index != 4u; ++index) {
-        ctx.gpr[19] = index;             // s3
-        ctx.gpr[17] = self + index * 4u; // s1
-        const u32 raw = call(rt, ctx, 0x088D6218u, {slot_base, index});
-        const float value = static_cast<float>(static_cast<s32>(raw));
-        if (value < f21) continue;
-        const float scaled = callf(rt, ctx, 0x088FB0C8u, {object}, {value}).f0;
-        f20 = scaled;
-        const s32 answer = static_cast<s32>(callf(rt, ctx, 0x088FB144u, {object},
-                                                  {f20, float_at(rt, self + 4u), float_at(rt, self)}).v0);
-        if (answer <= 0) continue;
-        ctx.gpr[2] = word(rt, self + index * 4u + 0x184u);
-        if (ctx.gpr[2] != (0x4819u << 16u | 0x7FFu)) continue;  // the asm's `lui 0x4819` / `ori 0x7FF`
-        put_byte(rt, self + 0x5Au, 1u);  // the `jal 0x088FB17C` delay slot
-        const float rescaled = callf(rt, ctx, 0x088FB17Cu, {object},
-                                     {f20, float_at(rt, self + 4u), float_at(rt, self)}).f0;
-        const u32 next = callf(rt, ctx, 0x088D0C80u, {self, holder}, {rescaled}).v0;
-        put(rt, self + index * 4u + 0x184u, next);
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_2498
 } // namespace gt::game
 
 #define NEW2498(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2498::name, gt::ReturnKind::kind)
-NEW2498(0x088D0DC4u, func_088D0DC4, Word);

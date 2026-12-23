@@ -987,69 +987,6 @@ void func_08861538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         offset += 0x1B0u;
     }
 }
-void func_088779F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 input = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    const u32 sentinel = 0x08D75298u;
-    ctx.gpr[17] = input;
-
-    const u32 owner = call_set(rt, ctx, 0x08875878u, {object, 0u});
-    ctx.gpr[18] = owner;
-    if (owner == 0u) return;
-
-    const u32 slot = frame.at(0x14u);
-    ctx.gpr[16] = slot;
-    call_set(rt, ctx, 0x08AB85F0u, {slot, input});
-    const u32 region = call_set(rt, ctx, 0x08AB856Cu, {slot});
-    ctx.gpr[17] = region;
-    put(rt, frame.at(0x8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(0x10u), 0u);
-
-    for (;;) {
-        const u32 item = call_set(rt, ctx, 0x08AB856Cu, {slot});
-        if (item == 0u || signed_byte(rt, item) == 0u) break;
-        const u32 payload = call_set(rt, ctx, 0x08B77BF4u, {item});
-        call_set(rt, ctx, 0x08B71EC8u, {payload, ctx.gpr[3]});
-
-        u32 cursor = word(rt, frame.at(0xCu));
-        ctx.gpr[5] = cursor;
-        put_float(rt, frame.at(0x4u), ctx.fpr[0]);
-        if (cursor != word(rt, frame.at(0x10u))) {
-            if (cursor == 0u) {
-                cursor += 4u;
-            } else {
-                put_float(rt, cursor, ctx.fpr[0]);
-                cursor = word(rt, frame.at(0xCu)) + 4u;
-            }
-            put(rt, frame.at(0xCu), cursor);
-            ctx.gpr[5] = cursor;
-        } else {
-            call_set(rt, ctx, 0x08B9A5C4u, {frame.at(0x8u), cursor, frame.at(0x4u)});
-        }
-    }
-
-    const u32 count = word(rt, frame.at(0x1Cu));
-    if (static_cast<s32>(count) >= 2) {
-        const u32 hit = word(rt, frame.at(0x8u));
-        const u32 items = sra(word(rt, frame.at(0xCu)) - hit, 2);
-        call_set(rt, ctx, 0x0890AF90u, {owner, items, hit, region});
-    }
-    call_set(rt, ctx, 0x08B9A574u, {word(rt, frame.at(0x8u)), word(rt, frame.at(0xCu)), frame.at(0x1u)});
-    if (word(rt, frame.at(0x8u)) != 0u) call_set(rt, ctx, 0x08B35254u, {word(rt, frame.at(0x8u))});
-
-    const u32 entry = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = entry - 0xCu;
-    if (entry - 0xCu == sentinel) {
-        ctx.gpr[2] = sentinel;
-        return;
-    }
-    const u32 probe = call_set(rt, ctx, 0x08B60804u, {entry - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(probe) > 0) return;
-    call_set(rt, ctx, 0x08B93554u, {entry - 0xCu, frame.at(0u)});
-}
 // 0x088779F8 (a0 = an object, a1 = a word that 0x08AB85F0 takes): owner = 0x08875878(object, 0), and no owner returns 0. Otherwise
 // 0x08AB85F0 fills the slot at frame+0x14 and 0x08AB856C returns its region. While 0x08AB856C gives an entry whose first byte is set,
 // the entry goes to 0x08B77BF4 and 0x08B71EC8 and the cursor word at frame+0xC takes a float (frame+4) or the 0x08B9A5C4 call. After
@@ -1222,7 +1159,6 @@ HOT325(0x08B62EA0u, func_08B62EA0, Word);
 HOT325(0x08C5592Cu, func_08C5592C, Word);
 HOT325(0x08C705A4u, func_08C705A4, Word);
 HOT325(0x08861538u, func_08861538, Word);
-HOT325(0x088779F8u, func_088779F8, Word);
 HOT325(0x08947CF0u, func_08947CF0, Word);
 HOT325(0x089AD88Cu, func_089AD88C, Word);
 HOT325(0x08A9A1A0u, func_08A9A1A0, Word);

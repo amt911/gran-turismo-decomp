@@ -200,60 +200,7 @@ void run_body(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u32 self, u3
     pcall(rt, ctx, 0x08C4677Cu, {out_quaternion, slot(0x160u)});
 }
 
-// 0x08AFED50 (a0 = object, a1 = quaternion out, a2 = position out, f12 = angle). Early exit when the float at +0x60 of
-// the object's +0xD8 member is zero (v0 = that member, f0 = the float). Otherwise: the position out gets the first callee
-// pair applied to the object's +0x20/+0x38 vectors; then four quaternion stages (Runge-Kutta style, weights 1, 2, 2, 1)
-// each normalise a quaternion from the previous one, the last sum is scaled by angle / 6 and normalised into a1.
-// v0 on the exit is the v0 of the last guest call.
-void func_08AFED50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out_quaternion = ctx.gpr[5];
-    const u32 out_position = ctx.gpr[6];
-    const float angle = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x260u);
-    const auto slot = [&frame](u32 offset) { return frame.at(offset); };
-    // Prologue saves (the caller's callee-saved registers), then a1 spilled at 0x210.
-    put(rt, slot(0x240u), ctx.gpr[30]);
-    put(rt, slot(0x220u), ctx.gpr[16]);
-    put_float(rt, slot(0x25Cu), ctx.fpr[23]);
-    put_float(rt, slot(0x258u), ctx.fpr[22]);
-    put(rt, slot(0x244u), ctx.gpr[31]);
-    put(rt, slot(0x23Cu), ctx.gpr[23]);
-    put(rt, slot(0x238u), ctx.gpr[22]);
-    put(rt, slot(0x234u), ctx.gpr[21]);
-    put(rt, slot(0x230u), ctx.gpr[20]);
-    put(rt, slot(0x22Cu), ctx.gpr[19]);
-    put(rt, slot(0x228u), ctx.gpr[18]);
-    put(rt, slot(0x224u), ctx.gpr[17]);
-    put_float(rt, slot(0x254u), ctx.fpr[21]);
-    put_float(rt, slot(0x250u), ctx.fpr[20]);
-    const u32 member = word(rt, self + 0xD8u);
-    put(rt, slot(0x210u), out_quaternion);
-    ctx.gpr[2] = member;
-    const float probe = float_at(rt, member + 0x60u);
-    ctx.fpr[0] = probe;
-    if (probe != 0.0f) {
-    run_body(rt, ctx, frame, self, out_quaternion, out_position, angle);
-    }
-    // Epilogue: reload the saved registers from the frame.
-    ctx.gpr[31] = word(rt, slot(0x244u));
-    ctx.gpr[30] = word(rt, slot(0x240u));
-    ctx.gpr[23] = word(rt, slot(0x23Cu));
-    ctx.gpr[22] = word(rt, slot(0x238u));
-    ctx.gpr[21] = word(rt, slot(0x234u));
-    ctx.gpr[20] = word(rt, slot(0x230u));
-    ctx.gpr[19] = word(rt, slot(0x22Cu));
-    ctx.gpr[18] = word(rt, slot(0x228u));
-    ctx.gpr[17] = word(rt, slot(0x224u));
-    ctx.gpr[16] = word(rt, slot(0x220u));
-    ctx.fpr[23] = float_at(rt, slot(0x25Cu));
-    ctx.fpr[22] = float_at(rt, slot(0x258u));
-    ctx.fpr[21] = float_at(rt, slot(0x254u));
-    ctx.fpr[20] = float_at(rt, slot(0x250u));
-}
-
 } // namespace new_batch_main_1604_s1
 } // namespace gt::game
 
 #define NEW1604(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1604_s1::name, gt::ReturnKind::kind)
-NEW1604(0x08AFED50u, func_08AFED50, Word);

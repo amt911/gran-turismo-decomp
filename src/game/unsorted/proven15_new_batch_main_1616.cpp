@@ -69,27 +69,6 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
     call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// 0x0880BFC8 (a0 = self, a1 = value): 0x08B28DCC(self, value); block = 0x089BD4DC(value); 0x0880BEC4(self+0x28, block);
-// 0x08869988(self+0x30); self+0x204 = value, self+0x200 = 0; tail call 0x08A76AA0(self+0x208).
-void func_0880BFC8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    // s0 = self and s1 = value across the calls: the callees save them, and some of those saves reach memory that stays.
-    const u32 kept_s0 = ctx.gpr[16], kept_s1 = ctx.gpr[17];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = value;
-    call(rt, ctx, 0x08B28DCCu, {self, value});
-    const u32 block = call(rt, ctx, 0x089BD4DCu, {value});
-    call(rt, ctx, 0x0880BEC4u, {self + 0x28u, block});
-    call(rt, ctx, 0x08869988u, {self + 0x30u});
-    put(rt, self + 0x204u, value);
-    put(rt, self + 0x200u, 0u);
-    ctx.gpr[16] = kept_s0;
-    ctx.gpr[17] = kept_s1;
-    tail_call(ctx, 0x08A76AA0u, {self + 0x208u});
-}
-
 // 0x0887CC50 (a0 = a holder whose +4 is an object): two temporaries; the first is compared/merged with the second and
 // the first word of the second is returned.
 
@@ -173,4 +152,3 @@ void func_0880BFC8(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p15::name, gt::ReturnKind::kind)
-NEWM1616(0x0880BFC8u, func_0880BFC8, Word);

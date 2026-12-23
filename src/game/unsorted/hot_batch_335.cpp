@@ -114,80 +114,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
     return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
 }
 
-// 0x08875AD8 (a0 = the object): reads text lines with the tokenizer on the frame (0x08AB85F0 / 0x08AB8430(tokenizer, 1) fill the line buffer at frame + 0x24
-// through 0x08B7B9AC until a ';' sits in the tokenizer's byte +0xC or it has no more text) and acts on each non-empty line. A second string on the frame (+0x14,
-// 0x08AB85F0 of the line) gives its first character through 0x08AB856C: an empty line or a '\n' ends the pass with status 0, a '#' too; otherwise the lookup
-// 0x08875330(object) finds a member-pointer record (word +4 = function or vtable offset, word +8 = adjustment * 2 + the virtual flag): none gives status 1, one is
-// called with (object + adjustment, the 0x08AB8594 text or the default 0x08C891EC) and gives status 2. Both strings release their buffer afterwards
-// (0x08B60804(buffer - 4, -1) not positive: 0x08B93554(buffer - 0xC)) unless it is the shared empty one (0x08CB6054 for the line, the word
-// 0x08D75298 when no line was read). Status 2 reads the next line; status 0 ends with v0 = 1 and status 1 with v0 = 0; the function returns v0 = that.
-void func_08875AD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x860u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x840u}, {30u, 0x850u}, {23u, 0x84Cu}, {22u, 0x848u}, {21u, 0x844u}, {18u, 0x838u}, {31u, 0x854u}, {19u, 0x83Cu}, {17u, 0x834u}, {16u, 0x830u}});
-    const u32 reader = frame.at(0x4u);
-    const u32 text = frame.at(0x14u);
-    const u32 line = frame.at(0x24u);
-    const auto release = [&](u32 holder, u32 shared, u32 spare) {
-        const u32 buffer = word(rt, holder);
-        if (buffer - 0xCu == shared) return;
-        if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {buffer - 4u, 0xFFFFFFFFu})) > 0) return;
-        call_set(rt, ctx, 0x08B93554u, {buffer - 0xCu, spare});
-    };
-    call_set(rt, ctx, 0x08AB85F0u, {reader});
-    rt.memory().store8(line, 0u);
-    u32 status;
-    u32 shared;
-    for (;;) {
-        for (;;) {
-            const u32 piece = call_set(rt, ctx, 0x08AB8430u, {reader, 1u});
-            if (piece == 0u) {
-                ctx.gpr[4] = line;
-                ctx.gpr[5] = piece;
-                break;
-            }
-            call_set(rt, ctx, 0x08B7B9ACu, {line, piece});
-            call_set(rt, ctx, 0x08B7B9ACu, {line, 0x08C9FFB0u});
-            if (signed_byte(rt, reader + 0xCu) == 0x3Bu) break;
-        }
-        if (signed_byte(rt, line) == 0u) {
-            shared = 0x08D75298u;
-            status = 1u;
-            break;
-        }
-        call_set(rt, ctx, 0x08AB85F0u, {text, line});
-        const u32 start = call_set(rt, ctx, 0x08AB856Cu, {text});
-        const u32 lead = signed_byte(rt, start);
-        status = 0u;
-        if (lead != 0u && lead != 0xAu && lead != 0x23u) {
-            const u32 member = call_set(rt, ctx, 0x08875330u, {object, start});
-            status = 1u;
-            if (member != 0u) {
-                const u32 name = call_set(rt, ctx, 0x08AB8594u, {text});
-                const u32 adjustment = word(rt, member + 8u);
-                u32 target = word(rt, member + 4u);
-                if ((adjustment & 1u) != 0u) target = word(rt, word(rt, object + (static_cast<s32>(adjustment) >> 1)) + target);
-                ctx.gpr[5] = name;
-                call_indirect(rt, ctx, target, {object + (static_cast<s32>(adjustment) >> 1), name != 0u ? name : 0x08C891ECu});
-                status = 2u;
-            }
-        }
-        shared = word(rt, 0x08CB6054u);
-        release(text, shared, frame.at(1u));
-        if (status == 0u) {
-            status = 1u;
-            break;
-        }
-        if (status != 2u) {
-            status = 0u;
-            break;
-        }
-        status = 0u;
-        rt.memory().store8(line, 0u);
-    }
-    release(reader, shared, frame.at(0u));
-    ctx.gpr[2] = status;
-}
 // 0x089306DC (a0 = index, a1 = flag; v0 = 1): the table at 0x08CF297C holds, per index (4 bytes), an object created on first use: 0x08B62344(0x64) is handed to
 // 0x08938554, stored, and 0x089363FC gives the name source (+0xC); with the name 0x08CDDE38[index] a text buffer (sizes of both 0x08B35F60 lengths + 0x23,
 // 16-aligned, on the stack) is formatted with 0x08B3767C(buffer, length + 5, 0x08CA1F20, name, other) and passed to 0x08938BEC(object, buffer). With a flag
@@ -1294,7 +1220,6 @@ void func_08B45054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT335(0x0884125Cu, func_0884125C, Word);
 // HOT335(0x0885AEF0u, func_0885AEF0, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT335(0x08860C80u, func_08860C80, Word);  // no comparable synthetic case yet
-HOT335(0x08875AD8u, func_08875AD8, Word);
 // HOT335(0x0888ED2Cu, func_0888ED2C, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT335(0x088A4F94u, func_088A4F94, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 // HOT335(0x088D63E8u, func_088D63E8, Word);  // compared equal, but the synthetic sabotage went undetected: not verified

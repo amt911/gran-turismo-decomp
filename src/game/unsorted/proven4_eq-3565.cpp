@@ -37,38 +37,6 @@ s32 trunc_w_s(float value) {
 
 // Four member calls, then the float counter at +0x90 goes up by one.
 
-// Asks the object held at a1+8 (virtual +0x20, argument a2) for a child and forwards to the child's virtual
-// +0x20 with a3; no child gives 0.0f.
-void func_088F1110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 extra = ctx.gpr[7];
-    u32 child = 0u;
-    u32 child_table = 0u;
-    u32 method = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = extra;
-        const u32 holder = word(rt, ctx.gpr[5] + 8u);
-        const u32 table = word(rt, holder);
-        const u32 query = word(rt, table + 0x20u);
-        ctx.gpr[3] = table;
-        child = call_indirect(rt, ctx, query, {holder, ctx.gpr[6]});
-        if (child != 0u) {
-            child_table = word(rt, child);
-            method = word(rt, child_table + 0x20u);
-        }
-        ctx.gpr[16] = saved_s0;
-    }
-    if (child != 0u) {
-        ctx.gpr[2] = child_table;
-        ctx.gpr[3] = method;
-        ctx.gpr[25] = method;
-        tail_call(ctx, method, {child, extra});
-        return;
-    }
-    ctx.fpr[0] = 0.0f;
-}
-
 // 64-bit product of three words filled by func_08B3433C (+8, +0xC, +4 of its record); -1 when it fails.
 
 // Looks up func_088FE518(self+0x14) and hands record a1 (760 bytes each, table at +0xC0) to func_088E9054.
@@ -90,4 +58,3 @@ void func_088F1110(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3565(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3565_p4::name, gt::ReturnKind::kind)
-NEW3565(0x088F1110u, func_088F1110, Float);

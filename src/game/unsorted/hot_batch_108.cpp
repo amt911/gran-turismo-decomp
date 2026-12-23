@@ -405,21 +405,6 @@ void func_0880F27C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_088A3B24(this, a1) -> -1, or (when this->+0x18 is set) func_08945EF8(it, a1) / 1000.
-void func_088A3B24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[1] = 0xBF800000u;
-    ctx.fpr[0] = -1.0f;
-    const std::uint32_t member = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.gpr[2] = member;
-    ctx.gpr[4] = member;
-    if (member == 0u) return;
-    (void)call_set(rt, ctx, 0x08945EF8u, {member});
-    ctx.gpr[1] = 0x447A0000u;
-    ctx.fpr[1] = 1000.0f;
-    ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[1];
-}
-
 // func_08896658(this, flag): func_088F8914(this, flag's low byte), then func_088B13CC(&pair, that byte) with pair the
 // words at this + 0x58 / + 0x5C.
 void func_08896658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -607,7 +592,6 @@ HOT108(0x088A4068u, func_088A4068, Word);
 HOT108(0x08B1B668u, func_08B1B668, Word);
 HOT108(0x0880F1A8u, func_0880F1A8, Word);
 HOT108(0x0880F27Cu, func_0880F27C, Word);
-HOT108(0x088A3B24u, func_088A3B24, Float);
 HOT108(0x08896658u, func_08896658, Word);
 // HOT108(0x088B13CCu, func_088B13CC, Word);  // batch 108: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT108(0x088FDCF4u, func_088FDCF4, Float);

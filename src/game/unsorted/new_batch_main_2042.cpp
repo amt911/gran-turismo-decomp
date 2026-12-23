@@ -165,84 +165,6 @@ void func_08950438(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// 0x088865C8 (a0 = object): constructor — a vtable at +0x50 over a 0xEC block, a second vtable at +0, a 0x10 node handed
-// to 08B8E380, the 3.0f / 1/60 / 1.0f fields, a 0x20-word zero block at +0x198, sixteen 6-byte records at +0x2B8, three
-// container initialisers and four zeroed words. v0 ends as 2 (the last clear loop's counter). The old draft wrote only
-// two of the four zeros at block+0x14..+0x1C, leaving block+0x1C / +0x20 as stale heap (the gate's byte at the block's
-// +0x1C was 0x31 where the original had 0).
-void func_088865C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-
-    put(rt, self + 0x50u, 0x08CC1798u);
-    put(rt, self + 0x40u, 0u);
-    put(rt, self + 0x44u, 0u);
-    put(rt, self + 0x48u, 0u);
-    put(rt, self + 0x4Cu, 0u);
-    const u32 inner = self + 0x50u;
-    const u32 cleared = word(rt, inner + 0x14u) & ~3u;
-    put(rt, inner + 0x10u, 0u);
-    put(rt, inner + 0x14u, cleared);
-
-    const u32 block = call(rt, ctx, 0x08B62344u, {0xECu});
-    const u32 table = 0x08D75298u + 0xCu;
-    put(rt, block + 0x00u, 0x08CC1800u);
-    put(rt, block + 0x04u, 0u);
-    put(rt, block + 0x08u, 0u);
-    put(rt, block + 0x0Cu, table);
-    put(rt, block + 0x10u, table);
-    for (u32 at = 0x14u; at <= 0x20u; at += 4u) put(rt, block + at, 0u);
-    rt.memory().store8(block + 0x24u, 0u);
-    rt.memory().store8(block + 0x25u, 0u);
-    put(rt, block + 0x00u, 0x08CC17C0u);
-    put(rt, block + 0x24u, word(rt, block + 0x24u) & ~(1u << 16u));
-    put(rt, self + 0x68u, block);
-
-    const u32 node = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, node + 0x00u, 0x08CC1840u);
-    put(rt, node + 0x04u, 1u);
-    put(rt, node + 0x08u, 1u);
-    put(rt, node + 0x0Cu, block);
-    put(rt, self + 0x68u + 4u, node);
-    call(rt, ctx, 0x08B8E380u, {self + 0x68u + 4u, block, block, 1u, ctx.gpr[8], ctx.gpr[9], ctx.gpr[10],
-                                 ctx.gpr[11]});
-
-    put_float(rt, self + 0x160u, 3.0f);
-    put_float(rt, self + 0x168u, std::bit_cast<float>(0x3C888889u));
-    put_float(rt, self + 0x170u, 1.0f);
-    u32 flags = word(rt, self + 0x78u) >> 12;
-    flags = (flags << 12) | 0x1000u;
-    flags &= ~(7u << 13u);
-    put(rt, self + 0x78u, flags);
-    put(rt, self + 0x188u, table);
-    put(rt, self + 0x70u, 0u);
-    put(rt, self + 0x74u, 0u);
-    rt.memory().store16(self + 0x7Au, 0u);
-    rt.memory().store16(self + 0x9Au, 0u);
-    put(rt, self + 0x15Cu, 0u);
-    put(rt, self + 0x164u, 0u);
-    put(rt, self + 0x16Cu, 0u);
-    put(rt, self + 0x184u, table);
-    put(rt, self + 0x18Cu, 0u);
-    put(rt, self + 0x190u, 0u);
-    put(rt, self + 0x194u, 0u);
-    for (u32 i = 0u; i < 0x20u; ++i) put(rt, self + 0x198u + 4u * i, 0u);
-    for (u32 i = 0u; i < 0x10u; ++i) {
-        const u32 record = self + 0x2B8u + 6u * i;
-        rt.memory().store8(record, 0u);
-        rt.memory().store16(record + 2u, 0xFFFFFFFFu);
-        rt.memory().store16(record + 4u, 0xFFFFFFFFu);
-    }
-    call(rt, ctx, 0x08B4E648u, {self});
-    call(rt, ctx, 0x08B945C4u, {self + 0x188u, 0x08C89A48u, 0u});
-    call(rt, ctx, 0x08884DA0u, {self, 1u});
-    put(rt, self + 0x174u, 0u);
-    put(rt, self + 0x17Cu, 0u);
-    put(rt, self + 0x174u + 4u, 0u);
-    put(rt, self + 0x17Cu + 4u, 0u);
-    ctx.gpr[2] = 2u;
-}
-
 // The original's atomic refcount decrement (`ll`/`sc`, single-threaded here so the `sc` always lands): answers the
 // value before the decrement.
 bool release_count(Runtime &rt, u32 address) {
@@ -347,6 +269,5 @@ void func_0897B364(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW2042(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_2042::name, gt::ReturnKind::kind)
 NEW2042(0x08950438u, func_08950438, Word);
-NEW2042(0x088865C8u, func_088865C8, Word);
 NEW2042(0x0887C0A8u, func_0887C0A8, Word);
 NEW2042(0x0897B364u, func_0897B364, Word);

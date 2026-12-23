@@ -252,30 +252,6 @@ void func_08BD2D24(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 40 bytes
-void func_0885C0E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 scaled = (ctx.gpr[5] << 6) - (ctx.gpr[5] << 3);
-    const u32 base = word(rt, table);
-    const u32 element = ((scaled << 3) - scaled) + base;
-    ctx.gpr[7] = table;
-    ctx.gpr[3] = scaled;
-    ctx.gpr[4] = base;
-    ctx.gpr[5] = ctx.gpr[5] << 3;
-    ctx.gpr[2] = element;
-    put(rt, element + 0x18u, ctx.gpr[6]);
-}
-void func_0885C110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 scaled = (ctx.gpr[5] << 6) - (ctx.gpr[5] << 3);
-    const u32 base = word(rt, table);
-    const u32 element = ((scaled << 3) - scaled) + base;
-    ctx.gpr[6] = table;
-    ctx.gpr[3] = element;
-    ctx.gpr[4] = base;
-    ctx.gpr[5] = ctx.gpr[5] << 3;
-    ctx.gpr[2] = word(rt, element + 0x18u);
-}
-
 } // namespace
 } // namespace new_batch_main_54
 } // namespace gt::game
@@ -297,5 +273,3 @@ NEW_MAIN54(0x088D61E0u, func_088D61E0, Float);
 NEW_MAIN54(0x08A68C18u, func_08A68C18, Word);
 NEW_MAIN54(0x08B8A6D8u, func_08B8A6D8, Word);
 NEW_MAIN54(0x08BD2D24u, func_08BD2D24, Word);
-NEW_MAIN54(0x0885C0E8u, func_0885C0E8, Word);
-NEW_MAIN54(0x0885C110u, func_0885C110, Word);

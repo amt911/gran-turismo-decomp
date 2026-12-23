@@ -371,24 +371,6 @@ void func_0883BB54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {text});
 }
 void func_0885BF5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = 0u; G[16] = G[4]; G[4] = word(rt, G[4] + 4u); call_here(rt, ctx, 0x088627F4u); G[4] = 0x000493E0u; call_here(rt, ctx, 0x08B2E2B8u); G[3] = word(rt, G[16]); G[2] = 0xFFFFFFFFu; put(rt, G[3] + 0x10u, G[2]); for (;;) { G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x0885EC1Cu); G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; G[5] = G[17]; if (G[2] == 0u) break; G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x0885E4DCu); if (G[2] == 0u) { G[17] += 1u; continue; } G[2] = word(rt, G[16]); put(rt, G[2] + 0x10u, G[17]); break; } G[2] = 1u; } G[16] = s0; G[17] = s1; }
-// Stores the value a2 into the 0x44 slot of row a1 of the table at a0, after 0x08897470 on the two cells, when the cell's word at +0x118 is not -1.
-void func_0885D8CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = ctx.gpr[4];
-    const u32 row = ctx.gpr[5];
-    const u32 column = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    ctx.gpr[17] = table;
-    ctx.gpr[16] = row;
-    ctx.gpr[18] = word(rt, table + 4u * column + 0x118u);
-    ctx.gpr[4] = table + 48u * row + 0x58u;
-    ctx.gpr[5] = table + 48u * column + 0xB8u;
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (ctx.gpr[18] != 0xFFFFFFFFu) {
-        call_here(rt, ctx, 0x08897470u);
-        put(rt, table + 4u * row + 0x44u, ctx.gpr[18]);
-    }
-}
 // Dispatches on a0 (1 or 0) and a1 == -1: calls 0x0890974C when needed, then tail-jumps to 0x08B88CD4 or 0x08B88DAC.
 void func_0885E360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     u32 target = 0u;
@@ -525,77 +507,6 @@ void func_088B6758(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, self + 0x98u + 0x8u, row2);
     ctx.gpr[2] = self + 0x98u;
     ctx.fpr[0] = row0;
-}
-// a0 = self, a1 = argument. 0x088B1330(self, argument) answers an object; when that is zero the answer is the vtable slot at +8
-// of self's table (v0 only). Otherwise the object's virtual at +8 is called with (object, 0): when that answers zero the
-// slot comes back; when not, 0x088B1330(self, argument) runs again and its object's virtual at +8 is tail-called with (object, 0).
-void func_088D2B34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 table = word(rt, self + 0x4u);
-        const u32 slot = word(rt, word(rt, table) + 0x8u);
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = argument;
-        call_here(rt, ctx, 0x088B1330u);
-        const bool first = ctx.gpr[2] != 0u;
-        ctx.gpr[2] = slot;
-        if (first) {
-            ctx.gpr[4] = self;
-            ctx.gpr[5] = argument;
-            call_here(rt, ctx, 0x088B1330u);
-            const u32 object = ctx.gpr[2];
-            const u32 method = word(rt, word(rt, object) + 0x8u);
-            ctx.gpr[4] = object;
-            ctx.gpr[5] = 0u;
-            ctx.gpr[2] = method;
-            call_here(rt, ctx, method);
-            const bool second = ctx.gpr[2] != 0u;
-            ctx.gpr[2] = slot;
-            if (second) {
-                call_here(rt, ctx, 0x088B1330u);
-                const u32 next_object = ctx.gpr[2];
-                const u32 next_method = word(rt, word(rt, next_object) + 0x8u);
-                ctx.gpr[4] = next_object;
-                ctx.gpr[5] = 0u;
-                ctx.gpr[2] = next_method;
-                target = next_method;
-            }
-        }
-    }
-    if (target != 0u) jump(ctx, target);
-}
-// a0 = self, a1 = argument, a2 = value, a3 = flag (low byte). When the word at +0x640 is set: 0x088D9B9C(self, value) answers a
-// record; when its +0x1C word is 1, the object at +0x640 is tail-called in 0x088E46F0 with (object, argument, record +0x2E4, flag).
-void func_088D74DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = word(rt, self + 0x640u);
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[4] = self;
-            ctx.gpr[5] = value;
-            call_here(rt, ctx, 0x088D9B9Cu);
-            const u32 record = ctx.gpr[2];
-            const bool is_one = word(rt, record + 0x1Cu) == 1u;
-            ctx.gpr[6] = record;
-            ctx.gpr[2] = 1u;
-            ctx.gpr[5] = argument;
-            ctx.gpr[7] = flag;
-            if (is_one) {
-                ctx.gpr[4] = word(rt, self + 0x640u);
-                ctx.gpr[6] = word(rt, record + 0x2E4u);
-                tail = true;
-            }
-        }
-    }
-    if (tail) jump(ctx, 0x088E46F0u);
 }
 // Returns the 64-bit difference (v0 low, v1 high) of the pair at +0x40 of word(a0 + 0x130) and the 64-bit answer of 0x088D9C70
 // (a0, a1, -1, -1); the pair zero gives (-1, -1); the result is (0, 0) when its high word is negative or zero with a zero low word,
@@ -2127,7 +2038,6 @@ HOT198(0x08C7464Cu, func_08C7464C, Word);
 HOT198(0x0883DC54u, func_0883DC54, Word);
 HOT198(0x0883BB54u, func_0883BB54, Word);
 // HOT198(0x0885BF5Cu, func_0885BF5C, Word);  // no comparable synthetic case yet
-HOT198(0x0885D8CCu, func_0885D8CC, Word);
 HOT198(0x0885E360u, func_0885E360, Word);
 HOT198(0x08861C2Cu, func_08861C2C, Word);
 HOT198(0x088904A8u, func_088904A8, Word);
@@ -2135,8 +2045,6 @@ HOT198(0x088904A8u, func_088904A8, Word);
 // HOT198(0x088A3544u, func_088A3544, Word);  // no comparable synthetic case yet
 HOT198(0x088B55ECu, func_088B55EC, Word);
 HOT198(0x088B6758u, func_088B6758, Word);
-HOT198(0x088D2B34u, func_088D2B34, Word);
-HOT198(0x088D74DCu, func_088D74DC, Word);
 // HOT198(0x088DB018u, func_088DB018, DoubleWord);  // no comparable synthetic case yet
 // HOT198(0x088E6D90u, func_088E6D90, DoubleWord);  // no comparable synthetic case yet
 HOT198(0x088F3400u, func_088F3400, Word);

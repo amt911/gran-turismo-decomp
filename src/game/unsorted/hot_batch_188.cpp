@@ -221,35 +221,6 @@ void func_08887180(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (shared != 0u) put(rt, shared + 4u, word(rt, shared + 4u) + 1u);
     G[2] = out;
 }
-// 0x08894C6C: probes 0x08B1C958(a0 + 0x28, 1) and repeats while its v0|v1 is nonzero, counting those answers as s0; then
-// returns 0x08B1C958(block, count) + (1 << count).
-void func_08894C6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 block = G[4] + 0x28u;
-    G[17] = block;
-    u32 count = 0u;
-    G[16] = count;
-    G[4] = block;
-    G[5] = 1u;
-    call_here(rt, ctx, 0x08B1C958u);
-    u32 flags = G[2] | G[3];
-    while (flags != 0u) {
-        ++count;
-        G[16] = count;
-        G[4] = block;
-        G[5] = 1u;
-        call_here(rt, ctx, 0x08B1C958u);
-        flags = G[2] | G[3];
-    }
-    const u32 bit = 1u << (count & 31u);
-    G[16] = count;
-    G[4] = block;
-    G[5] = count;
-    call_here(rt, ctx, 0x08B1C958u);
-    G[4] = bit;
-    G[2] = bit + G[2];
-}
 // 0x088A532C: sets a0's word to the vtable 0x08CC2BD0. Unless a0+0x38 is 0 or a0+0x4B8, calls 0x08932448 on a0+0x338, a0+0x1B8
 // and a0+0x38 in that order (each step is 0x180 back). v0 is the vtable unless a call ran.
 void func_088A532C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2512,7 +2483,6 @@ HOT188(0x0881FD90u, func_0881FD90, Word);
 HOT188(0x0886A2ECu, func_0886A2EC, Word);
 HOT188(0x0886B5A4u, func_0886B5A4, Word);
 HOT188(0x08887180u, func_08887180, Word);
-HOT188(0x08894C6Cu, func_08894C6C, Word);
 HOT188(0x088A532Cu, func_088A532C, Word);
 HOT188(0x088A5388u, func_088A5388, Word);
 HOT188(0x088A60E8u, func_088A60E8, Word);

@@ -557,68 +557,6 @@ inline void vector_assign(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 void func_08B8AD88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_assign<1u>(rt, ctx, 0x08B8A654u, 0x08B8A644u, 0x08B8A7C0u); }
 void func_08BFBB38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_assign<2u>(rt, ctx, 0x08BF8DE8u, 0x08BF8B48u, 0x08BF91D8u); }
 
-// func_08A235F8(out, a1, count, args): sp[0x10..0x20] = 0 (five words); t = func_08ABC2B8(D_08CAAAC0) (0 returns 0); func_08ABC608(t, sp + 0x10) (0 returns 0). count > 0: o = args[0] (null: func_08A5BB7C(D_08CAAA48) first) with its virtual slot 0xC called with (sp + 0xC, o); r = func_08B20A54(D_08CF64CC, sp[0xC], -1); a non-negative r is stored at sp[0x10] and
-// func_08ABBE30(t, sp + 0x10) runs; the string data sp[0xC] is released (func_08B60804(data - 4, -1), func_08B8542C(data - 0xC, sp + 1) when that is not positive; nothing for the shared empty cell D_08D74FD0 + 0xC); the function ends. count <= 0: n = func_08B20968(D_08CF64CC), func_08B85EB8(sp + 4, n, sp + 2), func_08A6D2D4(sp + 8, sp + 4),
-// the holder sp + 8 is copied to `out` with func_08A5BAD8(out, sp[8]) unless it is `out`, func_08A5B9EC(sp + 8), and the data sp[4] is released (flag sp). v0 is the last call's.
-// Registered in batch 103: sceSasSetEffectType (0x08C7B040) became recordable, and the cases that reach it (6 in the fast gate, count <= 0) compare equal; the count > 0 arm (the script-object call, the string release after func_08B20A54) never ran in a compared case and is read from the asm only.
-void func_08A235F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], count = ctx.gpr[6], args = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegs saved(ctx);
-    const std::uint32_t p0 = frame.at(0u), p4 = frame.at(4u), p8 = frame.at(8u), pC = frame.at(0xCu), p10 = frame.at(0x10u);
-    ctx.gpr[20] = out;
-    ctx.gpr[4] = 0x08CAAAC0u;
-    ctx.gpr[18] = args;
-    ctx.gpr[16] = count;
-    for (unsigned offset = 0x10u; offset <= 0x1Cu; offset += 4u) put(rt, frame.at(offset), 0u);
-    put(rt, frame.at(0x20u), 0u);  // the delay slot of the jal
-    const std::uint32_t table = call_set(rt, ctx, 0x08ABC2B8u, {0x08CAAAC0u});
-    ctx.gpr[17] = table;
-    if (table == 0u) return;
-    ctx.gpr[19] = p10;
-    const std::uint32_t found = call_set(rt, ctx, 0x08ABC608u, {table, p10});
-    if (found == 0u) return;
-    if (signed_of(count) > 0) {
-        ctx.gpr[16] = word(rt, args);
-        std::uint32_t object = ctx.gpr[16];
-        if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAAA48u});
-        const std::uint32_t vtable = word(rt, object);
-        const std::uint32_t slot = word(rt, vtable + 0xCu);
-        ctx.gpr[3] = slot;
-        ctx.gpr[2] = vtable;
-        ctx.gpr[4] = pC;  // the delay slot of the jalr
-        (void)call_set(rt, ctx, slot, {pC, object});
-        const std::uint32_t value = call_set(rt, ctx, 0x08B20A54u, {0x08CF64CCu, word(rt, pC), 0xFFFFFFFFu});
-        ctx.gpr[4] = table;  // the delay slot of the bltz
-        if (signed_of(value) >= 0) {
-            put(rt, p10, value);  // the delay slot of the jal
-            (void)call_set(rt, ctx, 0x08ABBE30u, {table, p10});
-        }
-        const std::uint32_t data = word(rt, pC);
-        ctx.gpr[4] = data;
-        ctx.gpr[2] = 0x08D74FD0u;
-        ctx.gpr[16] = data - 0xCu;
-        if (data - 0xCu == 0x08D74FD0u) return;
-        const std::uint32_t references = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (signed_of(references) > 0) return;
-        ctx.gpr[4] = data - 0xCu;
-        (void)call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, frame.at(1u)});
-        return;
-    }
-    ctx.gpr[5] = word(rt, p10);  // the delay slot of the blez
-    ctx.gpr[4] = 0x08CF64CCu;
-    const std::uint32_t name = call_set(rt, ctx, 0x08B20968u, {0x08CF64CCu});
-    ctx.gpr[16] = p4;
-    ctx.gpr[17] = p8;
-    (void)call_set(rt, ctx, 0x08B85EB8u, {p4, name, frame.at(2u)});
-    (void)call_set(rt, ctx, 0x08A6D2D4u, {p8, p4});
-    ctx.gpr[5] = word(rt, p8);  // the delay slot of the beq
-    if (out != p8) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, p8)});
-    (void)call_set(rt, ctx, 0x08A5B9ECu, {p8});
-    ctx.gpr[2] = 0x08D74FD0u;  // lui/addiu before the empty-string test
-    release_cell(rt, ctx, word(rt, p4), p0, 16u);
-}
-
 // func_08A243FC(out, count, args): count < 2 returns with v0 untouched. Holders sp + 0x10 and sp + 0x14 are built from args[0] and args[1] with func_08A6C410; t = func_08ABB9E8(0); h = sp[0x10] (null: func_08A5BB7C(D_08CAACD8) first) with its virtual slot 0xC called as (sp + 0xC, h); h2 = sp[0x14] (same) with the slot 0xC as (sp + 8, h2);
 // r = func_08ABBAE0(t, sp[0xC], sp[8]); the string data sp[8] and then sp[0xC] are released (func_08B60804(data - 4, -1), func_08B8542C(data - 0xC, sp + 1 / sp) when that is not positive; nothing for the shared empty cell D_08D74FD0 + 0xC); func_08A97A6C(sp + 4, r); the holder sp + 4 is copied to `out` with func_08A5BAD8(out, sp[4]) unless it is `out`;
 // func_08A5B9EC on sp + 4, sp + 0x14 and sp + 0x10 (v0 is the last one's).
@@ -852,7 +790,6 @@ HOT91(0x08991490u, func_08991490, Word);
 HOT91(0x08A206E8u, func_08A206E8, Word);
 HOT91(0x08B8AD88u, func_08B8AD88, Word);
 HOT91(0x08BFBB38u, func_08BFBB38, Word);
-HOT91(0x08A235F8u, func_08A235F8, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
 // Not registered (all 10 cases stop on 'kernel isolation (sleep would block)', compared 0): HOT91(0x08A243FCu, func_08A243FC, Word);
 // Not registered (all 12 cases stop on the import stub sceIoRead (not comparable), compared 0): HOT91(0x089CA118u, func_089CA118, Word);
 // Not registered (calls 0 on all five routes of the fast gate although the batch-89 probe counted 12 hits: the original is only called from code the dispatcher does not see, so nothing is compared): HOT91(0x08B666E8u, func_08B666E8, DoubleWord);

@@ -833,29 +833,6 @@ void func_0885FCA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Sets the object's vtable (0x08CBF770), runs 0x0886A8B8 for indices 0-2 and 0x0886AA0C for 2, 5 and 6, then calls the virtual of
 // the object at +0x74 (its member at +0x70 as a1) and clears both; returns through 0x0886A858 on a0 = the object.
 void func_0886E648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CBF770u; G[18] = 3u; G[17] = G[4]; G[16] = 0u; put(rt, G[4], G[2]); G[5] = G[16]; do { G[4] = G[17]; G[16] += 1u; G[6] = 0u; call_here(rt, ctx, 0x0886A8B8u); G[5] = G[16]; } while (G[16] != G[18]); G[5] = 2u; G[4] = G[17]; call_here(rt, ctx, 0x0886AA0Cu); G[4] = G[17]; G[5] = 5u; call_here(rt, ctx, 0x0886AA0Cu); G[16] = G[17] + 0x70u; G[4] = G[17]; G[5] = 6u; call_here(rt, ctx, 0x0886AA0Cu); G[4] = word(rt, G[16] + 4u); if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3]); G[5] = word(rt, G[17] + 0x70u); call_here(rt, ctx, G[2]); put(rt, G[16] + 4u, 0u); put(rt, G[17] + 0x70u, 0u); } G[4] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, 0x0886A858u); }
-// Three sums of the object's fields (+4 and +0x1C, +0x28 and +0x40, +0x4C and +0x64, read through its pointer at +0xC) go through
-// 0x08B70F28 as floats; each answer goes to 0x08B96B54 with a0 = a1 and a1 = 0x08C9F858 / 0x08C9F868 / 0x08C9F878 (the last as a tail call).
-void func_08871614(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = G[4];
-    const u32 target = G[5];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 source = word(rt, object + 0xCu);
-        const float x = float_at(rt, source + 4u) + float_at(rt, source + 0x1Cu);
-        const float y = float_at(rt, source + 0x28u) + float_at(rt, source + 0x40u);
-        const float z = float_at(rt, source + 0x4Cu) + float_at(rt, source + 0x64u);
-        const GuestResult first = call_with_floats(rt, ctx, 0x08B70F28u, {}, {x});
-        call_args(rt, ctx, 0x08B96B54u, {target, 0x08C9F858u, first.v0, first.v1});
-        const GuestResult second = call_with_floats(rt, ctx, 0x08B70F28u, {}, {y});
-        call_args(rt, ctx, 0x08B96B54u, {target, 0x08C9F868u, second.v0, second.v1});
-        const GuestResult third = call_with_floats(rt, ctx, 0x08B70F28u, {}, {z});
-        G[4] = target;
-        G[5] = 0x08C9F878u;
-        G[6] = third.v0;
-        G[7] = third.v1;
-    }
-    call_here(rt, ctx, 0x08B96B54u);
-}
 // Fills the pair at frame+0x10 through 0x088755E4 (with the owner, frame+4 and the pair; its count at frame+0x18), and when the count is
 // at least 3 releases the owner's first member (0x0886AFA8, then 0x0887CB18 on its +4); then the pair is released (release_tail).
 void func_08878248(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1871,7 +1848,6 @@ HOT209(0x08A2F750u, func_08A2F750, Word);
 HOT209(0x0881A5B4u, func_0881A5B4, Word);
 // HOT209(0x0885FCA4u, func_0885FCA4, Word);  // no comparable synthetic case yet
 // HOT209(0x0886E648u, func_0886E648, Word);  // no comparable synthetic case yet
-HOT209(0x08871614u, func_08871614, Word);
 HOT209(0x08878248u, func_08878248, Word);
 HOT209(0x088787F4u, func_088787F4, Word);
 HOT209(0x08879670u, func_08879670, Word);

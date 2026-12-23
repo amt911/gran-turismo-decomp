@@ -167,56 +167,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 ctor, u32 convert
 // answers nothing, 0x0885D5E0 finishes the record. Then the holder is rebuilt: the answer of 0x088622CC is kept and the
 // object's word +0x10 goes to 0x0885E6E0 with a zero. v0 = the answer of 0x088622CC.
 
-// 0x0887B0DC (a0 = this): releases the helper at +4 through its virtual +0x18 and then +4 (an empty slot only stores the
-// zero), then the object at +0 through its virtual +0x6C and +4 the same way. When bit 30 of the word +0x24 is clear
-// v0 = 0; otherwise the `count` (word +0xC, signed) entries at this + 0x2C (stride 0x38) are released with 0x0887B060,
-// the count and the words at +0x10 / +0x14 are cleared, bit 30 is cleared and v0 = that cleared word.
-void func_0887B0DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;  // s1
-    if (word(rt, self + 4u) != 0u) {
-        (void)call_indirect(rt, ctx, word(rt, word(rt, word(rt, self + 4u)) + 0x18u), {word(rt, self + 4u)});
-        if (word(rt, self + 4u) == 0u) {
-            put(rt, self + 4u, 0u);
-        } else {
-            (void)call_indirect(rt, ctx, word(rt, word(rt, word(rt, self + 4u)) + 4u), {word(rt, self + 4u)});
-            put(rt, self + 4u, 0u);
-        }
-    }
-    if (word(rt, self) != 0u) {
-        (void)call_indirect(rt, ctx, word(rt, word(rt, word(rt, self)) + 0x6Cu), {word(rt, self)});
-        if (word(rt, self) == 0u) {
-            put(rt, self, 0u);
-        } else {
-            (void)call_indirect(rt, ctx, word(rt, word(rt, word(rt, self)) + 4u), {word(rt, self)});
-            put(rt, self, 0u);
-        }
-    }
-    if (extract_bits(word(rt, self + 0x24u), 30u, 1u) == 0u) {
-        ctx.gpr[2] = 0u;  // the `j` to the epilogue returns the extracted bit
-        return;
-    }
-    if (static_cast<s32>(word(rt, self + 0xCu)) > 0) {
-        ctx.gpr[18] = 0u;          // s2 = index
-        u32 entry = self + 0x2Cu;  // s0
-        do {
-            call_set(rt, ctx, 0x0887B060u, {entry});
-            ++ctx.gpr[18];
-            entry += 0x38u;
-        } while (static_cast<s32>(ctx.gpr[18]) < static_cast<s32>(word(rt, self + 0xCu)));
-    }
-    const u32 base = self + 0xCu;  // v1 = s1 + 0xC; the three stores below are its +8, +4 and +0
-    put(rt, base + 8u, 0u);
-    put(rt, base + 4u, 0u);
-    const u32 flags = word(rt, self + 0x24u);
-    put(rt, base, 0u);
-    const u32 cleared = insert_bits(flags, 0u, 30u, 1u);
-    put(rt, self + 0x24u, cleared);
-    ctx.gpr[2] = cleared;
-}
-
 // 0x088E57CC (a0 = this): twice, the child object at word(this + 4) - when it has its byte +0x521 set - gets word +0x50C
 // cleared and, if its word +0x508 is 1, waits (0x08B2E2B8(0x1F4) while it stays 1) before its virtual +0xC runs; then
 // 0x088EEEB0(word(child + 0x118)) feeds 0x088ECB14(child, answer), 0x088ED6F4(child, 0), 0x08B08D54(word(child + 0xA8))
@@ -381,5 +331,4 @@ void func_08AEB3BC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_p41::name, gt::ReturnKind::kind)
-NEW965(0x0887B0DCu, func_0887B0DC, Word);
 NEW965(0x08AEB3BCu, func_08AEB3BC, Word);

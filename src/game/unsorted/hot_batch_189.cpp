@@ -474,21 +474,6 @@ void func_08890B44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // else bswap(word(r + 0xDC)). v1 is base.
 // Same as func_0889095C with the offset 0xEC.
 void func_08893DD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5] + 4u; G[16] = G[4]; G[2] = word(rt, G[4]); G[4] = G[17]; G[3] = word(rt, G[2] + 4u); put(rt, G[5], G[3]); G[2] = word(rt, G[16]); G[6] = word(rt, G[2] + 4u); G[5] = word(rt, G[2] + 8u); G[6] <<= 5; call_here(rt, ctx, 0x08B79A88u); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 4u) << 5; G[2] = G[17] + G[2]; } G[16] = s0; G[17] = s1; }
-// 0x088A5F00 (a0 = ?, a1 = a second operand; v0 =): 0x088A5EE0 is called on a0 and then on a1; v0 is 1 when the two returned
-// word pairs (v0, v1) are equal, else 0.
-void func_088A5F00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {18u, 0x4u}, {19u, 0x8u}});
-    ctx.gpr[16] = ctx.gpr[5];
-    call_here(rt, ctx, 0x088A5EE0u);
-    ctx.gpr[4] = ctx.gpr[16];
-    ctx.gpr[18] = ctx.gpr[2];
-    ctx.gpr[19] = ctx.gpr[3];
-    call_here(rt, ctx, 0x088A5EE0u);
-    const u32 differs = (ctx.gpr[2] != ctx.gpr[18] || ctx.gpr[3] != ctx.gpr[19]) ? 1u : 0u;
-    ctx.gpr[4] = differs;
-    ctx.gpr[2] = (differs ^ 1u) & 1u;
-}
 // 0x088BBCF8 (a0 = an object, a1 = a pointer to a float or 0; f0 =): f0 is 0.0 unless 0x088BBC40(a0) returns non-zero; then, when a1 is set,
 // 0x088BBC70(a0, 1) gives a record whose float at +0x14 is stored to a1, and f0 is the float at word(a0 + 0x24) + 0x1C.
 void func_088BBCF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[4] = G[5]; G[17] = G[6]; G[16] = G[5]; call_here(rt, ctx, 0x088BBC40u); ctx.fpr[0] = 0.0f; if (G[2] != 0u) { G[4] = G[16]; G[5] = 1u; if (G[17] != 0u) { call_here(rt, ctx, 0x088BBC70u); ctx.fpr[0] = float_at(rt, G[2] + 0x14u); put_float(rt, G[17], ctx.fpr[0]); } G[2] = word(rt, G[16] + 0x24u); ctx.fpr[0] = float_at(rt, G[2] + 0x1Cu); } } G[16] = s0; G[17] = s1; }
@@ -2708,7 +2693,6 @@ HOT189(0x0889095Cu, func_0889095C, Word);
 HOT189(0x08890AC0u, func_08890AC0, Word);
 HOT189(0x08890B44u, func_08890B44, Word);
 // HOT189(0x08893DD0u, func_08893DD0, Word);  // no comparable synthetic case yet
-HOT189(0x088A5F00u, func_088A5F00, Word);
 // HOT189(0x088BBCF8u, func_088BBCF8, Float);  // no comparable synthetic case yet
 // HOT189(0x088BBD58u, func_088BBD58, Float);  // no comparable synthetic case yet
 HOT189(0x088CF108u, func_088CF108, Word);

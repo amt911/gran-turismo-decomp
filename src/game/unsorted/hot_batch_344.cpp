@@ -176,52 +176,6 @@ void func_088A693C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = buffer + size;
 }
 
-// 0x088A6ABC: checks a buffer a1 of 0x184 bytes against the record a0 (a2 is the buffer size and must be 0x184): the buffer's first
-// word must be 0x65, its other 0x180 bytes are copied to a frame structure that 0x0893600C initialised, the record's word +4 (byte
-// swapped) must be 0x65 too and the two-word results of 0x08932558 on the frame structure and on the record's block (+0x38 + 384 *
-// signed byte +8) must be equal; 0x08932448 releases the structure. Returns 1 when everything matches, else 0.
-void func_088A6ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x1A0u);
-    SavedRegisters saved(ctx);
-    const u32 record_holder = ctx.gpr[4];
-    const u32 buffer = ctx.gpr[5];
-    const u32 buffer_size = ctx.gpr[6];
-    u32 outcome = 0u;
-    ctx.gpr[17] = record_holder;
-    ctx.gpr[16] = buffer;
-    ctx.gpr[3] = 0u;
-    if (buffer_size == 0x184u) {
-        const u32 structure = frame.at(0u);
-        call(rt, ctx, 0x0893600Cu, {structure});
-        if (word(rt, buffer) == 0x65u) {
-            copy_chunks(rt, structure, buffer + 4u, 0x180u);
-            const u32 swapped = word(rt, word(rt, record_holder) + 4u);
-            const u32 version = (swapped >> 24) | ((swapped >> 8) & 0xFF00u) | ((swapped << 8) & 0xFF0000u) | (swapped << 24);
-            ctx.gpr[3] = version;
-            if (version == 0x65u) {
-                const GuestResult first = call_guest(rt, ctx, 0x08932558u, {structure}, {});
-                ctx.gpr[2] = first.v0;
-                ctx.gpr[3] = first.v1;
-                ctx.gpr[18] = first.v0;
-                const u32 record = word(rt, record_holder);
-                ctx.gpr[19] = first.v1;
-                const s32 index = signed_byte_at(rt, record + 8u);
-                const GuestResult second = call_guest(rt, ctx, 0x08932558u, {record + static_cast<u32>(index) * 384u + 0x38u}, {});
-                ctx.gpr[2] = second.v0;
-                ctx.gpr[3] = second.v1;
-                if (second.v0 == first.v0 && second.v1 == first.v1) {
-                    call(rt, ctx, 0x08932448u, {structure});
-                    outcome = 1u;
-                    ctx.gpr[2] = outcome;
-                    return;
-                }
-            }
-        }
-        call(rt, ctx, 0x08932448u, {structure});
-    }
-    ctx.gpr[2] = outcome;
-}
-
 // The color packers (the VFPU holds a vector of four floats): clamp to 0..1 (vsat0), scale by 255, convert (toward zero or to the
 // nearest) with 23 fractional bits, pack the four bytes (vi2uc) and move the word to v0.
 // 0x0896422C: the vector comes from the four floats at a0.
@@ -341,54 +295,6 @@ void rotate_current_matrix(Runtime &rt, AllegrexContext &ctx, u32 identity_colum
 // which no synthetic case reached and is left recompiled.
 void func_08B5608C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { rotate_current_matrix(rt, ctx, 0u, 1u, 9u, 2u, 22u); }
 
-// 0x0880451C: a static-initialiser dispatch: phase a0 = 1 or 0 with priority a1 = 0xFFFF jumps to 0x08B2AFE0 or 0x08B2B020 with the
-// table at 0x08CE141C, any other call returns (v0 = 0xFFFF in every case).
-void func_0880451C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 phase = ctx.gpr[4];
-    const u32 priority = ctx.gpr[5];
-    ctx.gpr[2] = 0xFFFFu;
-    if (phase == 1u) {
-        ctx.gpr[4] = 0x08CE141Cu;
-        if (priority == 0xFFFFu) tail_call(ctx, 0x08B2AFE0u, {0x08CE141Cu});
-        return;
-    }
-    ctx.gpr[4] = 0u;
-    if (phase != 0u) return;
-    ctx.gpr[4] = 0x08CE141Cu;
-    if (priority == 0xFFFFu) tail_call(ctx, 0x08B2B020u, {0x08CE141Cu});
-}
-// func_0880451C with other constants:
-void func_08805034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 phase = ctx.gpr[4];
-    const u32 priority = ctx.gpr[5];
-    ctx.gpr[2] = 0xFFFFu;
-    if (phase == 1u) {
-        ctx.gpr[4] = 0x08CE1F38u;
-        if (priority == 0xFFFFu) tail_call(ctx, 0x08ACFA08u, {0x08CE1F38u});
-        return;
-    }
-    ctx.gpr[4] = 0u;
-    if (phase != 0u) return;
-    ctx.gpr[4] = 0x08CE1F38u;
-    if (priority == 0xFFFFu) tail_call(ctx, 0x08ACFCF8u, {0x08CE1F38u});
-}
-void func_088664B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    const u32 phase = ctx.gpr[4];
-    const u32 priority = ctx.gpr[5];
-    ctx.gpr[2] = 0xFFFFu;
-    if (phase == 1u) {
-        ctx.gpr[4] = 0x08CE2DCCu;
-        if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DCCu, {0x08CE2DCCu});
-        return;
-    }
-    ctx.gpr[4] = 0u;
-    if (phase != 0u) return;
-    ctx.gpr[4] = 0x08CE2DCCu;
-    if (priority == 0xFFFFu) tail_call(ctx, 0x08B28DC4u, {0x08CE2DCCu});
-}
 void func_089B88A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)rt;
     const u32 phase = ctx.gpr[4];
@@ -699,15 +605,11 @@ HOT344(0x088972BCu, func_088972BC, Word);
 HOT344(0x088D5588u, func_088D5588, Word);
 HOT344(0x08B08B60u, func_08B08B60, Word);
 HOT344(0x088A693Cu, func_088A693C, Word);
-HOT344(0x088A6ABCu, func_088A6ABC, Word);
 HOT344(0x0896422Cu, func_0896422C, Word);
 HOT344(0x08B57DF4u, func_08B57DF4, Word);
 HOT344(0x08A4CDF4u, func_08A4CDF4, Word);
 HOT344(0x08A4F5C0u, func_08A4F5C0, DoubleWord);
 HOT344(0x08B5608Cu, func_08B5608C, Word);
-HOT344(0x0880451Cu, func_0880451C, Word);
-HOT344(0x08805034u, func_08805034, Word);
-HOT344(0x088664B4u, func_088664B4, Word);
 HOT344(0x089B88A4u, func_089B88A4, Word);
 HOT344(0x089CBF78u, func_089CBF78, Word);
 HOT344(0x08A26E3Cu, func_08A26E3C, Word);

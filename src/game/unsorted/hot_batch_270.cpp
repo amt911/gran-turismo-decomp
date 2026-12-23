@@ -436,101 +436,6 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, kGuListPointer, command + 0x10u);
     ctx.gpr[2] = command;
 }
-// 0x0883D648 (a0 = self, a1 = count, a2 = owner): for count > 0, runs func_0893600C on a temporary, the owner's probe
-// func_0883B848 and a chain of helpers (func_08935B10, 08936184, 08B85EB8, 08A6D2D4, 08A5BAD8, 08A5B9EC), then removes the
-// temporary's entry through func_08B60804 and func_08B8542C unless it is the static record at 0x08D74FD0, and ends with
-// func_08932448.
-void func_0883D648(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 count = static_cast<s32>(ctx.gpr[5]);
-    const u32 owner = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x1B0u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x19Cu}, {20u, 0x1A0u}, {18u, 0x198u}, {17u, 0x194u}, {16u, 0x190u}});
-    ctx.gpr[18] = self;
-    ctx.gpr[16] = owner;
-    if (count <= 0) return;
-    ctx.gpr[19] = frame.at(0x10u);
-    ctx.gpr[20] = frame.at(0x4u);
-    ctx.gpr[17] = frame.at(0x8u);
-    call_set(rt, ctx, 0x0893600Cu, {frame.at(0x10u)});
-    call_set(rt, ctx, 0x0883B848u, {owner});
-    ctx.gpr[6] = ctx.gpr[2];
-    ctx.gpr[7] = ctx.gpr[3];
-    call_set(rt, ctx, 0x08935B10u, {frame.at(0x10u), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    const u32 handle = call_set(rt, ctx, 0x08936184u, {frame.at(0x10u)});
-    call_set(rt, ctx, 0x08B85EB8u, {frame.at(0x4u), handle, frame.at(0x1u)});
-    call_set(rt, ctx, 0x08A6D2D4u, {frame.at(0x8u), frame.at(0x4u)});
-    if (self != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {self, word(rt, frame.at(0x8u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x8u)});
-    const u32 record = word(rt, frame.at(0x4u));
-    const u32 record_start = record - 0xCu;
-    if (record_start != 0x08D74FD0u) {
-        const u32 status = call_set(rt, ctx, 0x08B60804u, {record - 0x4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(status) <= 0) call_set(rt, ctx, 0x08B8542Cu, {record_start, frame.at(0x0u)});
-    }
-    call_set(rt, ctx, 0x08932448u, {frame.at(0x10u)});
-}
-// 0x0885F844 (a0 = the object, a1 = a value for the tail call): the handle at word(word(a0) + 0x5AC) must pass 0x088D9FAC and fail 0x088DA0BC for the
-// walk to run at all. With a1 set, each index below 0x088D9F80(handle) goes through 0x088DC90C(handle, index); when that answers 1 the entry at
-// word(a0) + index*0x50 (index << 4 plus index << 6) gives the two words +0x4158 / +0x415C for 0x0885E41C(a0, index*0x50, them), and the signed byte at
-// +0x16 of its result goes with a1 and the index to 0x088D4D04. With the frame gone 0x088D6B6C(handle, a1) is the tail call.
-void func_0885F844(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {31u, 0x10u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[19] = value;
-    ctx.gpr[18] = self;
-    const u32 handle = word(rt, word(rt, self) + 0x5ACu);
-    ctx.gpr[17] = handle;
-    if (call_set(rt, ctx, 0x088D9FACu, {handle}) == 0u) return;
-    if (call_set(rt, ctx, 0x088DA0BCu, {handle}) != 0u) return;
-    ctx.gpr[16] = 0u;
-    if (value == 0u) return;
-    for (u32 index = 0u;; ++index) {
-        if (static_cast<s32>(index) >= static_cast<s32>(call_set(rt, ctx, 0x088D9F80u, {handle}))) break;
-        const u32 status = call_set(rt, ctx, 0x088DC90Cu, {handle, index});
-        const u32 offset = (index << 4) + (index << 6);
-        if (status == 1u) {
-            const u32 entry = word(rt, self) + offset;
-            const u32 built = call_set(rt, ctx, 0x0885E41Cu,
-                {self, offset, word(rt, entry + 0x4158u), word(rt, entry + 0x415Cu)});
-            call_set(rt, ctx, 0x088D4D04u, {value, index, signed_byte(rt, built + 0x16u)});
-        }
-    }
-    tail_call(ctx, 0x088D6B6Cu, {handle, value});
-}
-void func_088AB5D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], first = ctx.gpr[5], second = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x70u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x5Cu}, {18u, 0x58u}, {16u, 0x50u}, {31u, 0x60u}, {17u, 0x54u}});
-    ctx.gpr[19] = first;
-    ctx.gpr[18] = second;
-    ctx.gpr[16] = self;
-    u32 flags = word(rt, self + 0x10u);
-    u32 count = word(rt, self + 0x14u);
-    const u32 object = word(rt, self + 0x1Cu);
-    ctx.gpr[17] = object;
-    if (static_cast<s32>(count) < 0) {
-        const float span_x = float_at(rt, self) + float_at(rt, self + 0x8u);
-        const float span_y = float_at(rt, self + 0x4u) + float_at(rt, self + 0xCu);
-        const float top = float_at(rt, self + 0x18u) + 1.0f;
-        put(rt, frame.at(0x48u), 0xFFFFFFFFu);
-        put_float(rt, frame.at(0x8u), psp_mul(span_x, 0.5f));
-        put_float(rt, frame.at(0xCu), top);
-        put_float(rt, frame.at(0x10u), psp_mul(span_y, 0.5f));
-        put(rt, frame.at(0x44u), 0u);
-        if (call_set(rt, ctx, 0x088FAB84u, {object, frame.at(0x14u), frame.at(0x8u)}) == 0u) return;
-        flags = word(rt, frame.at(0x44u));
-        count = word(rt, frame.at(0x48u));
-    }
-    ctx.fpr[15] = float_at(rt, self + 0xCu);
-    ctx.fpr[12] = float_at(rt, self);
-    ctx.fpr[13] = float_at(rt, self + 0x4u);
-    ctx.fpr[14] = float_at(rt, self + 0x8u);
-    put(rt, frame.at(0x4u), count);
-    put(rt, frame.at(0x0u), flags);
-    call_set(rt, ctx, 0x088FACE8u, {object, frame.at(0x0u), first, second});
-}
 // 0x088AB5D0 (a0 = the object, a1 and a2 = two values for the second call): with the object's word +0x14 below zero a box is centred first — its floats at
 // +0 and +8 added and halved into frame +8, +4 and +0xC added and halved into frame +0x10, and +0x18 plus 1.0 into frame +0xC, with -1 at frame +0x48 and 0 at
 // frame +0x44 — and 0x088FAB84(object's word +0x1C, sp + 0x14, sp + 8) is asked; a zero answer ends the function, otherwise its frame +0x44 word is kept and
@@ -594,7 +499,4 @@ HOT270(0x08AC0674u, func_08AC0674, Word);
 HOT270(0x08AF8750u, func_08AF8750, Word);
 HOT270(0x08B40950u, func_08B40950, Word);
 HOT270(0x08B556C0u, func_08B556C0, Word);
-HOT270(0x0883D648u, func_0883D648, Word);
-HOT270(0x0885F844u, func_0885F844, Word);
-HOT270(0x088AB5D0u, func_088AB5D0, Word);
 HOT270(0x088CFCD4u, func_088CFCD4, Word);

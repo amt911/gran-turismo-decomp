@@ -623,22 +623,6 @@ void func_0886FC04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CBF868u;
 }
 
-// func_088691D8(this): func_08869CCC(this + 0x1B0, 0), func_08869CE8(this + 0x1B0, 0), then a tail call of func_08869148(this).
-// Branches the routes do not take: none (a straight line).
-void func_088691D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[5] = 0u;
-        (void)call_keep(rt, ctx, 0x08869CCCu, {self + 0x1B0u, 0u});
-        ctx.gpr[4] = self + 0x1B0u;
-        ctx.gpr[5] = 0u;
-        (void)call_keep(rt, ctx, 0x08869CE8u, {self + 0x1B0u, 0u});
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08869148u, {self});
-}
-
 // func_08AF4408(this, a1, a2, a3): func_08AF43B4(this, a1, a2, a3), func_08AF43D0(this, a2) and a tail call of func_08AF43EC(this, a3).
 // Branches the routes do not take: none (a straight line).
 void func_08AF4408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -653,22 +637,6 @@ void func_08AF4408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[5] = a3;
     }
     tail_call(ctx, 0x08AF43ECu, {self, a3});
-}
-
-// func_088A3FF0(this): this[0x2FC] = func_088A6164(this + 8); func_088A60E8(this + 8, this + 0x1E8, 0x80) fills the buffer; this[0x30] = this + 8. v0 = the second call's.
-// Branches the routes do not take: none (a straight line).
-void func_088A3FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t inner = self + 8u;
-    ctx.gpr[4] = inner;
-    const std::uint32_t handle = call_keep(rt, ctx, 0x088A6164u, {inner});
-    ctx.gpr[4] = inner;
-    put(rt, self + 0x2FCu, handle);
-    ctx.gpr[5] = self + 0x1E8u;
-    ctx.gpr[6] = 0x80u;
-    (void)call_keep(rt, ctx, 0x088A60E8u, {inner, self + 0x1E8u, 0x80u});
-    put(rt, self + 0x30u, inner);
 }
 
 // func_08B7E518(a0, a1, a2): a tail call of func_08B7E564(func_08B796C4(a0, a1, a2), a0, a1, a2).
@@ -1289,57 +1257,6 @@ void func_08B7DCA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B7DCE4u, {a0, a1, reentrant + 0x5Cu, 1u});
 }
 
-// func_088A79AC(out, kind): out[0] = a new 0x4D8-byte object: kind (a byte) != 0 builds it with func_08B2B3EC(0x4D8) + func_088A73E4 and gives it vtable 0x08CC2BE8, else func_08B62344(0x4D8) +
-// func_088A7310; then a function-local static (guard byte 0x08D75F28, object 0x08D75F30) is built on first use: when the guard byte is 0 and func_08B6441C(guard) lets this caller build it, the static gets
-// vtable 0x08CC2C00 and func_08B64494(guard) releases the guard; out[4] = the static's address; a tail call of func_088A719C(out). v0 as the last instructions leave it.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): kind != 0 (func_08B2B3EC + func_088A73E4 and the vtable 0x08CC2BE8: the compared calls all use func_08B62344 + func_088A7310) and func_08B6441C answering 0 (the fall to 088A7A2C); the guard-set path is taken by some calls.
-void func_088A79AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t guard = 0x08D75F28u, object = 0x08D75F30u;
-    const std::uint32_t out = ctx.gpr[4];
-    const std::uint32_t kind = ctx.gpr[5] & 0xFFu;
-    ctx.gpr[5] = kind;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        std::uint32_t block;
-        if (kind != 0u) {
-            ctx.gpr[4] = 0x4D8u;
-            const std::uint32_t raw = call_keep(rt, ctx, 0x08B2B3ECu, {0x4D8u});
-            ctx.gpr[4] = raw;
-            block = raw;
-            (void)call_keep(rt, ctx, 0x088A73E4u, {raw});
-            ctx.gpr[2] = 0x08CC2BE8u;
-            put(rt, block, 0x08CC2BE8u);
-        } else {
-            ctx.gpr[4] = 0x4D8u;
-            const std::uint32_t raw = call_keep(rt, ctx, 0x08B62344u, {0x4D8u});
-            ctx.gpr[4] = raw;
-            block = raw;
-            (void)call_keep(rt, ctx, 0x088A7310u, {raw});
-        }
-        ctx.gpr[3] = 0x08D70000u;
-        put(rt, out, block);
-        const std::uint32_t flag = static_cast<std::uint32_t>(static_cast<std::int32_t>(byte_at(rt, guard)));
-        ctx.gpr[2] = flag;
-        if (flag == 0u) {
-            ctx.gpr[4] = guard;
-            if (call_keep(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-                ctx.gpr[3] = 0x08D70000u;
-                ctx.gpr[2] = 0x08CC2C00u;
-                put(rt, object, 0x08CC2C00u);
-                ctx.gpr[4] = guard;
-                (void)call_keep(rt, ctx, 0x08B64494u, {guard});
-            } else {
-                ctx.gpr[2] = 0x08D70000u;
-            }
-        } else {
-            ctx.gpr[2] = 0x08D70000u;
-        }
-        put(rt, out + 4u, object);
-        ctx.gpr[4] = out;
-    }
-    tail_call(ctx, 0x088A719Cu, {out});
-}
-
 // func_08A4D508(): the address of a lazily built singleton: the word at 0x08CF68E8 is returned (v0) when it is set; otherwise a 0xA8-byte block (func_08B62344) is initialised by func_08A4D420, stored in
 // the word and func_08A4CD1C(block) runs; then func_08A4DDB8(*0x08CF68E8, 0x08CAF14C) as a tail call (the result of that call is v0).
 // Never compared (see the note at its registration): written from the asm only.
@@ -1630,9 +1547,7 @@ HOT85(0x088744FCu, func_088744FC, Word);
 HOT85(0x08884420u, func_08884420, Word);
 HOT85(0x08AD07B8u, func_08AD07B8, Word);
 HOT85(0x0886FC04u, func_0886FC04, Word);
-HOT85(0x088691D8u, func_088691D8, Word);
 HOT85(0x08AF4408u, func_08AF4408, Word);
-HOT85(0x088A3FF0u, func_088A3FF0, Word);
 HOT85(0x08B7E518u, func_08B7E518, Word);
 HOT85(0x08BD96E0u, func_08BD96E0, Word);
 HOT85(0x08C46DDCu, func_08C46DDC, Word);
@@ -1663,7 +1578,6 @@ HOT85(0x08C203C8u, func_08C203C8, Word);
 HOT85(0x08B5D1E0u, func_08B5D1E0, Word);
 HOT85(0x08AD04ACu, func_08AD04AC, Word);
 HOT85(0x08B7DCA4u, func_08B7DCA4, Word);
-HOT85(0x088A79ACu, func_088A79AC, Word);
 // Not registered: its one call per route is not comparable (import stub 0x08C7A900, ModuleMgrForUser).
 // HOT85(0x08A4D508u, func_08A4D508, Word);
 // Not registered: its two calls per route are not comparable (kernel isolation: sleep would block).

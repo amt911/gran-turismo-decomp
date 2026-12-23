@@ -175,40 +175,6 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // entries (its own halfwords at +0x560, stride 2) become strings through 0x08A85B1C and are assigned, one by one, to the
 // array (0x08A98C1C(sp + 8, count), elements at word(sp + 8) + 0x14) that is finally assigned to a0.
 
-// 0x08857798 (a0 = the output object): 0x08854678(0x088547C4(sp + 8)) answers the object, whose two-element array
-// (0x08A98C1C(sp + 0xC, 2), elements at word(sp + 0xC) + 0x14) takes 0x088A60A8(object) then 0x088A60C8(object) as
-// strings (0x08A85B1C, 0x08A5BAD8). The array is assigned to a0 and both temporaries are released.
-void func_08857798(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[21] = output;          // s5
-    ctx.gpr[19] = frame.at(8u);    // s3
-    ctx.gpr[20] = frame.at(0xCu);  // s4
-    ctx.gpr[17] = frame.at(4u);    // s1
-    call_set(rt, ctx, 0x088547C4u, {frame.at(8u), ctx.gpr[5]});
-    const u32 object = word(rt, frame.at(8u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});
-    const u32 member = call_set(rt, ctx, 0x08854678u, {object});
-    ctx.gpr[18] = member;  // s2
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    call_set(rt, ctx, 0x08A98C1Cu, {frame.at(0xCu), 2u});
-    const u32 first_entry = word(rt, word(rt, frame.at(0xCu)) + 0x14u);  // s0
-    const u32 first_text = call_set(rt, ctx, 0x088A60A8u, {member});
-    ctx.gpr[16] = first_entry;
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(4u), first_text});
-    if (first_entry != frame.at(4u)) call_set(rt, ctx, 0x08A5BAD8u, {first_entry, word(rt, frame.at(4u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    const u32 second_entry = word(rt, word(rt, frame.at(0xCu)) + 0x14u) + 4u;  // s0
-    const u32 second_text = call_set(rt, ctx, 0x088A60C8u, {member});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), second_text});
-    if (second_entry != frame.at(0u)) call_set(rt, ctx, 0x08A5BAD8u, {second_entry, word(rt, frame.at(0u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    if (output != frame.at(0xCu)) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0xCu))});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-}
-
 // 0x0885CA48 (a0 = a holder, a1 = an index): the record at word(word(a0)) + 392 * index (95 * 8 = 7 * 56), whose id at
 // +0x1C must not be -1, offers its two entries (0x0885D56C(record, index), index 0 and 1) to
 // 0x08860FF8(word(a0 + 4), id, count, answer) while they answer, counting up. When fewer than two did, two more
@@ -231,4 +197,3 @@ void func_08857798(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p19::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08857798u, func_08857798, Word);

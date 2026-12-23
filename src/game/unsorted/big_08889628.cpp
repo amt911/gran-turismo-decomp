@@ -62,59 +62,6 @@ void release_object(Runtime &rt, AllegrexContext &ctx, u32 object) {
 
 } // namespace
 
-void func_08889628(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08889244u, {self, source, ctx.gpr[6]});
-    const u32 count = word(rt, source + 0x10u);
-    ctx.gpr[5] = count;
-    if (count == 0u) return;
-    const u32 sub = self + 0x40u;
-    call(rt, ctx, 0x08B1BEECu, {sub, count});
-    const u32 elements = word(rt, sub + 4u);
-    ctx.gpr[5] = elements;
-    const u32 block = self + 12u * elements + 0x10u;
-    call(rt, ctx, 0x08B1C324u, {sub, elements});
-    const u32 total = call(rt, ctx, 0x088884D4u, {self});
-    const u32 list = block + 0xCu;
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    const u32 begin = word(rt, block + 0xCu);
-    const u32 available = static_cast<u32>(static_cast<s32>(word(rt, list + 4u) - begin) >> 3);
-    if (total < available) {
-        call(rt, ctx, 0x08BA9710u, {list, begin + (total << 3), word(rt, block + 0x10u)});
-    } else {
-        call(rt, ctx, 0x08BA9DB8u, {list, word(rt, block + 0x10u), total - available, frame.at(0u)});
-    }
-    release_object(rt, ctx, word(rt, frame.at(4u)));
-    if (static_cast<s32>(total) <= 0) return;
-    for (u32 index = 0u; index != total; ++index) {
-        ctx.gpr[5] = index;
-        const u32 entry = call(rt, ctx, 0x088884C4u, {self, index});
-        const u32 fresh = word(rt, entry + 4u);
-        ctx.gpr[5] = word(rt, entry + 0u);  // the value, in $a1 until the next call
-        const u32 value = ctx.gpr[5];
-        if (fresh != 0u) refcount_increment(rt, ctx, fresh + 4u);
-        const u32 element = word(rt, list) + (index << 3);
-        const u32 previous = word(rt, element + 4u);
-        put(rt, element, value);
-        ctx.gpr[2] = element;
-        if (fresh != previous) {
-            if (fresh != 0u) refcount_increment(rt, ctx, fresh + 4u);
-            if (previous != 0u) {
-                if (refcount_decrement(rt, ctx, previous + 4u) == 1u) {
-                    virtual_call(rt, ctx, previous, 8u);
-                    if (refcount_decrement(rt, ctx, previous + 8u) == 1u) virtual_call(rt, ctx, previous, 0xCu);
-                }
-            }
-            put(rt, element + 4u, fresh);
-        }
-        release_object(rt, ctx, fresh);
-    }
-}
-
 } // namespace big_08889628
 } // namespace gt::game
 
-GT_DECOMP(0x08889628u, gt::game::big_08889628::func_08889628, gt::ReturnKind::Word);

@@ -130,67 +130,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 // copies a 0x34-byte block into the destination: three 16-byte groups from object+0x10 (object+0x44 when the byte at object+0x78 is not zero), then the
 // word at the group end (object+0x40, or +0x74) — and the result is 1. Then calls 0x08B3457C with the word at object+4 (+4) and returns the result (0 or 1).
 void func_088A2934(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(8u), G[18]); G[18] = G[5]; put(rt, frame.at(4u), G[17]); G[17] = 0u; put(rt, frame.at(0u), G[16]); G[16] = G[4]; put(rt, frame.at(0xCu), G[31]); G[4] = word(rt, G[4] + 4u); G[4] += 4u; call_here(rt, ctx, 0x08B344E0u); G[2] = word(rt, G[16] + 8u); if (G[2] != 0u) { G[2] = load8(G[16] + 0x78u); G[7] = G[18]; if (G[2] == 0u) { G[6] = G[16] + 0x10u; G[8] = G[16] + 0x40u; } else { G[6] = G[16] + 0x44u; G[8] = G[16] + 0x74u; } do { G[2] = word(rt, G[6]); G[3] = word(rt, G[6] + 4u); G[4] = word(rt, G[6] + 8u); G[5] = word(rt, G[6] + 0xCu); put(rt, G[7], G[2]); G[6] += 0x10u; G[7] += 0x10u; put(rt, G[7] - 0xCu, G[3]); put(rt, G[7] - 8u, G[4]); put(rt, G[7] - 4u, G[5]); } while (G[6] != G[8]); G[2] = word(rt, G[6]); G[17] = 1u; put(rt, G[7], G[2]); } G[4] = word(rt, G[16] + 4u); G[4] += 4u; call_here(rt, ctx, 0x08B3457Cu); G[2] = G[17]; G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
-// 0x088C35F0 (a0 = low word, a1 = high word of an argument): adds 1 to the 64-bit counter at 0x08D75F48 (low word) / 0x08D75F4C (high word) and
-// stores the float 0x3F0E38E4 at 0x08CE304C. The answer is the carry, unless the new counter is (1, 0) — then, when the byte at 0x08D75F50 is 0 and
-// 0x08B6441C on 0x08D75F50 returns non-zero, it fills the record at 0x08D75F5C, calls 0x08B64494 on 0x08D75F50 and tail-calls 0x08B77B1C with
-// a0 = 0x088C3548. The argument (1, 0xFFFF) is needed; otherwise the answer is 1 (low word not 1) or 0xFFFF (high word not 0xFFFF).
-void func_088C35F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 arg_low = ctx.gpr[4];
-    const u32 arg_high = ctx.gpr[5];
-    u32 result = 1u;
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        if (arg_low != 1u) {
-            result = 1u;
-        } else if (arg_high != 0xFFFFu) {
-            result = 0xFFFFu;
-        } else {
-            const u32 old_low = word(rt, 0x08D75F48u);
-            const u32 old_high = word(rt, 0x08D75F4Cu);
-            const u32 next_low = old_low + 1u;
-            const u32 carry = next_low < old_low ? 1u : 0u;
-            const u32 next_high = old_high + carry;
-            ctx.gpr[1] = 0x3F0E38E4u;
-            ctx.fpr[0] = std::bit_cast<float>(ctx.gpr[1]);
-            put_float(rt, 0x08CE304Cu, ctx.fpr[0]);
-            put(rt, 0x08D75F48u, next_low);
-            put(rt, 0x08D75F4Cu, next_high);
-            result = carry;
-            if (next_low == arg_low && next_high == 0u) {
-                result = signed_byte(rt, 0x08D75F50u);
-                if (result == 0u) {
-                    ctx.gpr[4] = 0x08D75F50u;
-                    call_here(rt, ctx, 0x08B6441Cu);
-                    result = ctx.gpr[2];
-                    if (result != 0u) {
-                        const u32 record = 0x08D75F5Cu;
-                        put(rt, record + 0x18u, 0x1001u);
-                        put(rt, record + 0xCu, 0x08D75F68u);
-                        put(rt, record + 0x10u, 0u);
-                        put(rt, record + 0x4u, 0u);
-                        put(rt, record + 0x8u, 0u);
-                        put(rt, record + 0x14u, 0x08D75F68u);
-                        put(rt, record + 0x1Cu, 0u);
-                        put(rt, record + 0x20u, 0u);
-                        put(rt, record + 0x24u, 0u);
-                        put(rt, record, 0u);
-                        ctx.gpr[4] = 0x08D75F50u;
-                        call_here(rt, ctx, 0x08B64494u);
-                        ctx.gpr[4] = 0x088C3548u;
-                        ctx.gpr[5] = record;
-                        ctx.gpr[6] = 0x08D70000u;
-                        ctx.gpr[7] = next_high;
-                        tail = true;
-                    }
-                }
-            }
-        }
-    }
-    if (tail) jump(ctx, 0x08B77B1Cu);
-    else ctx.gpr[2] = result;
-}
 // 0x089664D4 (a0 = the object, a1 = a selector; tail call): the five-entry jump table at 0x08C8B604 selects a default-value trampoline, in index
 // order: 0 goes to 0x08966480 with 0; 1, 2 and 3 call 0x08966480(object, 1) first and then tail-call 0x089661B8 with f12 = 0.5, 0.0 and 1.0;
 // 4 goes to 0x089662F8 with 1; any other selector returns.
@@ -524,7 +463,6 @@ void func_08C286C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT268(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_268::name, gt::ReturnKind::kind)
 // HOT268(0x088A2934u, func_088A2934, Word);  // no comparable synthetic case yet
-HOT268(0x088C35F0u, func_088C35F0, Word);
 HOT268(0x089664D4u, func_089664D4, Word);
 HOT268(0x08966610u, func_08966610, Word);
 HOT268(0x089E0188u, func_089E0188, Word);

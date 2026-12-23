@@ -218,44 +218,6 @@ void func_08BB2340(Runtime &rt, AllegrexContext &ctx) {
     } while (cursor != end);
 }
 
-// 0x0887A28C (a0 = this, a1 = passed on): 0x08AB85F0(&local, a1) then 0x08AB856C(&local) twice — the first answer is the
-// length 0x0887C798 gets, the second the one 0x0887FFBC gets — and with the local's word +0x10 positive, 0x08B62344(0x7C)
-// answers a block that 0x0887FFBC gets with the second count and this's word, 0x0886A9A0(block, 3) answers a record whose
-// word +0xC becomes 0x24 and whose word +0x10 gets bits 0-1 set and bit 2 cleared, 0x0886C798(&described, this's word, the
-// first count) and 0x0887F7C8(block, described) connect them, 0x0886ADEC(block, 1) and 0x0886B2E8(this's word, block)
-// finish, and the described block is released; the local is released too.
-void func_0887A28C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[19] = self;          // s3
-    ctx.gpr[16] = frame.at(8u);  // s0, the local
-    call(rt, ctx, 0x08AB85F0u, {frame.at(8u), ctx.gpr[5]});
-    const u32 first_count = call(rt, ctx, 0x08AB856Cu, {frame.at(8u)});
-    const u32 second_count = call(rt, ctx, 0x08AB856Cu, {frame.at(8u)});
-    ctx.gpr[20] = first_count;   // s4
-    ctx.gpr[18] = second_count;  // s2
-    if (static_cast<s32>(word(rt, frame.at(0x10u))) > 0) {
-        const u32 owner = word(rt, self);
-        ctx.gpr[16] = owner;
-        const u32 block = call(rt, ctx, 0x08B62344u, {0x7Cu});
-        ctx.gpr[17] = block;  // s1
-        call(rt, ctx, 0x0887FFBCu, {block, second_count, owner});
-        const u32 record = call(rt, ctx, 0x0886A9A0u, {block, 3u});
-        if (record != 0u) {
-            const u32 flags = word(rt, record + 0x10u);
-            put(rt, record + 0xCu, 0x24u);
-            put(rt, record + 0x10u, (flags | 3u) & ~4u);
-        }
-        call(rt, ctx, 0x0886C798u, {frame.at(4u), word(rt, self), first_count});
-        call(rt, ctx, 0x0887F7C8u, {block, word(rt, frame.at(4u))});
-        call(rt, ctx, 0x0886ADECu, {block, 1u});
-        call(rt, ctx, 0x0886B2E8u, {word(rt, self), block});
-        release_list_block(rt, ctx, word(rt, frame.at(4u)), frame.at(1u));
-    }
-    release_list_block(rt, ctx, word(rt, frame.at(8u)), frame.at(0u));
-}
-
 // 0x088D0DC4 (a0 = this, a2 = a source, a3 = a holder whose byte +0 says whether to look at all, t0 = an object): with
 // the byte set, this + 0x1C (a fixed-point word) times 0x088FB028(t0) plus this + 0x20 is compared with this + 0x18
 // (likewise) times 0x088FB028(t0) plus this + 0; while the second is not below the first, each of the four slots
@@ -453,7 +415,6 @@ void func_08ABEF54(Runtime &rt, AllegrexContext &ctx) { destroy_entry_array(rt, 
 } // namespace gt::game
 
 #define NEW975(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_975::name, gt::ReturnKind::kind)
-NEW975(0x0887A28Cu, func_0887A28C, Word);
 NEW975(0x088B0AA0u, func_088B0AA0, Word);
 NEW975(0x088D57A0u, func_088D57A0, Word);
 NEW975(0x08ABEF54u, func_08ABEF54, Word);
