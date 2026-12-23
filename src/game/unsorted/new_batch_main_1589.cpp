@@ -136,36 +136,6 @@ void func_088A7A74(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x088A719Cu, {out});
 }
 
-// 0x08910DF4 (a0 = object): 0x08910C84(this), then over [this+0x10, this+0x18) in 8-byte steps from the end: the pointer
-// at +4 has its count at +4 decremented (ll/sc, as a plain load/store here); when it was 1, vtable slot 8 is called and
-// the count at +8 is decremented, and when that was 1, slot 0xC is called. v0 is the sc's 1 after each decrement and the
-// virtual's result after each call.
-void func_08910DF4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 end = self + 0x10u;
-    u32 cursor = self + 0x18u;
-    call(rt, ctx, 0x08910C84u, {self});
-    if (end == 0u) return;
-    while (cursor != end) {
-        cursor -= 8u;
-        const u32 target = word(rt, cursor + 4u);
-        if (target == 0u) continue;
-        const u32 old = word(rt, target + 4u);
-        put(rt, target + 4u, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) continue;
-        ctx.gpr[4] = target;
-        call_indirect(rt, ctx, word(rt, word(rt, target) + 8u), {target});
-        const u32 old2 = word(rt, target + 8u);
-        put(rt, target + 8u, old2 - 1u);
-        ctx.gpr[2] = 1u;
-        if (old2 != 1u) continue;
-        ctx.gpr[4] = target;
-        call_indirect(rt, ctx, word(rt, word(rt, target) + 0xCu), {target});
-    }
-}
-
 // 0x08917C70 (a0 = object): with 0x089277BC(word(this+0xC)) == 3, 0x08927BC8(word(this+0xC), 0x1A) probes the motion
 // counter at +0x1FC8 of word(this+0xC) (increment while the flag at +0x1FCD is clear, reset with the flag set at 0x709),
 // then the same for the byte at +0x1FCC == 1. v0 = 1 except the final reset path, which answers word(this+0xC).
@@ -591,7 +561,6 @@ void func_08AF9CB0(Runtime &rt, AllegrexContext &ctx) {
 NEW1589(0x08A3E4F8u, func_08A3E4F8, Word);
 NEW1589(0x08AC1FE0u, func_08AC1FE0, Word);
 NEW1589(0x088A7A74u, func_088A7A74, Word);
-NEW1589(0x08910DF4u, func_08910DF4, Word);
 NEW1589(0x08917C70u, func_08917C70, Word);
 NEW1589(0x08919114u, func_08919114, Word);
 NEW1589(0x089FCC98u, func_089FCC98, Word);

@@ -915,36 +915,6 @@ void func_088B3D38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Calls the virtual at +0x74 of the object at +0x538 (its a0), then, when the object's +0xB4 is set, 0x088EDD5C on a 0x1C-byte record
 // built on the frame; the object at +0x538 then calls its virtual at +0xA0 and, when that answers nonzero, 0x088EE154 runs on a1.
 void func_088EC56C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[17] = G[4]; G[2] = word(rt, G[6] + 0x538u); G[3] = word(rt, G[2]); G[4] = G[2]; G[2] = word(rt, G[3] + 0x74u); G[16] = G[6]; call_here(rt, ctx, G[2]); G[7] = G[2]; G[5] = G[2]; G[2] = word(rt, G[16] + 0xB4u); G[4] = G[16]; G[6] = frame.at(0u); if (G[2] != 0u) { G[3] = word(rt, G[16] + 0xC0u); G[2] = 1u; put(rt, frame.at(0u), G[2]); G[2] = 0xFFFFFFFFu; put(rt, frame.at(4u), G[3]); put(rt, frame.at(8u), 0u); G[3] = word(rt, G[7] + 0x10u); put(rt, frame.at(0x10u), G[2]); put(rt, frame.at(0xCu), G[3]); put(rt, frame.at(0x14u), 0u); store8(frame.at(0x18u), 0u); call_here(rt, ctx, 0x088EDD5Cu); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xA0u); call_here(rt, ctx, G[2]); G[4] = G[16]; G[5] = G[17]; if (G[2] != 0u) call_here(rt, ctx, 0x088EE154u); } } G[16] = s0; G[17] = s1; }
-// When the byte at +0x29 is clear: sets it, fills the record at +0x44 from the word at +0x34 and runs 0x08ABB984 on it, then fills the
-// record at +0x68 from the word at +0x3C the same way; then tail-calls 0x08911130 on the object. When the byte is set, returns it.
-void func_089116D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = G[4];
-    const u32 first = object + 0x44u;
-    const u32 second = object + 0x68u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const u32 flag = load8(object + 0x29u);
-        if (flag != 0u) {
-            G[2] = flag;
-            return;
-        }
-        const u32 head = word(rt, object + 0x34u);
-        store8(object + 0x29u, 1u);
-        put(rt, first + 4u, head);
-        put(rt, first + 8u, 0u);
-        store8(first + 0xCu, 0u);
-        call_args(rt, ctx, 0x08ABB984u, {first, 0u});
-        store8(first + 0xDu, 1u);
-        const u32 tail = word(rt, object + 0x3Cu);
-        put(rt, second + 8u, 0u);
-        put(rt, second + 4u, tail);
-        store8(second + 0xCu, 0u);
-        call_args(rt, ctx, 0x08ABB984u, {second, 0u});
-        store8(second + 0xDu, 1u);
-    }
-    G[4] = object;
-    call_here(rt, ctx, 0x08911130u);
-}
 // Runs 0x08927120 on the object (its result is the record), then 0x08928D44 on the object; the object's byte at +0x2107 picks the scale
 // (9 times the first float, times 1/16 when set), and 0x08B4E360 runs on the object with the record's floats at +0x84 / +0x88 and 16/9 (or the scale).
 // Returns the object.
@@ -1521,7 +1491,6 @@ HOT209(0x08891B40u, func_08891B40, Word);
 HOT209(0x088A1004u, func_088A1004, Word);
 // HOT209(0x088B3D38u, func_088B3D38, Word);  // no comparable synthetic case yet
 // HOT209(0x088EC56Cu, func_088EC56C, Word);  // no comparable synthetic case yet
-HOT209(0x089116D0u, func_089116D0, Word);
 HOT209(0x08928D74u, func_08928D74, Word);
 // HOT209(0x0893A4ACu, func_0893A4AC, Word);  // no comparable synthetic case yet
 // HOT209(0x0896BABCu, func_0896BABC, Word);  // no comparable synthetic case yet

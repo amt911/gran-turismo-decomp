@@ -181,13 +181,6 @@ void func_089833AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[2] = float_at(rt, ctx.gpr[4] + 0xC0u);
     ctx.fpr[0] = psp_mul(float_at(rt, ctx.gpr[4] + 0xA0u) + ctx.fpr[1], ctx.fpr[2]);
 }
-// func_089178AC: the object D_08CFFAAC's word +0x18 = 1.
-void func_089178AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = lui_of(0x08CFFAACu);
-    ctx.gpr[4] = word(rt, 0x08CFFAACu);
-    ctx.gpr[3] = 1u;
-    put(rt, ctx.gpr[4] + 0x18u, 1u);
-}
 // func_088D4E08(this) -> whether the signed byte at (*this)+0x60 is not 0.
 void func_088D4E08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, ctx.gpr[4]);
@@ -290,20 +283,6 @@ void func_08BBBECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[1] = float_at(rt, v + 8u);
     ctx.fpr[2] = psp_mul(s, ctx.fpr[1]);
     put_float(rt, out + 8u, ctx.fpr[2]);
-}
-// func_08925CA0(this) -> func_08B2213C(this->+4 + this->+0xC x 0x268, a1, this->+0xC) (madd through hi / lo).
-void func_08925CA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[3] = self;
-    ctx.gpr[2] = 0x268u;
-    const std::uint32_t base = word(rt, self + 4u);
-    ctx.gpr[6] = word(rt, self + 0xCu);
-    const std::uint64_t accumulator = (static_cast<std::uint64_t>(ctx.hi) << 32 | base) +
-        static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<std::int32_t>(ctx.gpr[6])) * 0x268);
-    ctx.lo = static_cast<std::uint32_t>(accumulator);
-    ctx.hi = static_cast<std::uint32_t>(accumulator >> 32);
-    (void)call_set(rt, ctx, 0x08B2213Cu, {ctx.lo});
 }
 // func_08AF2724() -> 0, or (when func_08AF26E4() is not null) func_08AF1460(it).
 void func_08AF2724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -533,7 +512,6 @@ HOT107(0x08AFD524u, func_08AFD524, Word);
 HOT107(0x088981E0u, func_088981E0, Word);
 HOT107(0x088A41CCu, func_088A41CC, Word);
 // HOT107(0x089833ACu, func_089833AC, Float);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT107(0x089178ACu, func_089178AC, Word);
 // HOT107(0x088D4E08u, func_088D4E08, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT107(0x088FD9D0u, func_088FD9D0, Word);
 // HOT107(0x08917E80u, func_08917E80, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
@@ -560,7 +538,6 @@ HOT107(0x08BB16C0u, func_08BB16C0, Word);
 // HOT107(0x08BB8D28u, func_08BB8D28, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT107(0x08BB8E40u, func_08BB8E40, Word);  // batch 107: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT107(0x08BBBECCu, func_08BBBECC, Word);
-HOT107(0x08925CA0u, func_08925CA0, Word);
 HOT107(0x08AF2724u, func_08AF2724, Word);
 HOT107(0x088CEFE8u, func_088CEFE8, Float);
 HOT107(0x08C4ACD0u, func_08C4ACD0, Word);

@@ -250,26 +250,6 @@ void func_0892FBBC(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = found;
     ctx.gpr[3] = found;
 }
-// True when the 64-bit field at a0+0xE8 is all ones.
-void func_08933844(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 low = word(rt, self + 0xE8u);
-    ctx.gpr[3] = low;
-    u32 all_ones = 0u;
-    if (low == 0xFFFFFFFFu) all_ones = ~word(rt, self + 0xECu) < 1u ? 1u : 0u;
-    ctx.gpr[5] = all_ones;
-    ctx.gpr[2] = all_ones;
-}
-// func_08933844 with other constants:
-void func_08933868(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 low = word(rt, self + 0xF8u);
-    ctx.gpr[3] = low;
-    u32 all_ones = 0u;
-    if (low == 0xFFFFFFFFu) all_ones = ~word(rt, self + 0xFCu) < 1u ? 1u : 0u;
-    ctx.gpr[5] = all_ones;
-    ctx.gpr[2] = all_ones;
-}
 // Aligns the start a1 up to a2 and resets the used size.
 void func_08AD8F54(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -577,8 +557,6 @@ SHAPE35(0x0889D30Cu, func_0889D30C, Word);
 SHAPE35(0x088CB3F0u, func_088CB3F0, DoubleWord);
 SHAPE35(0x08909818u, func_08909818, Word);
 SHAPE35(0x0892FBBCu, func_0892FBBC, DoubleWord);
-SHAPE35(0x08933844u, func_08933844, Word);
-SHAPE35(0x08933868u, func_08933868, Word);
 SHAPE35(0x08AD8F54u, func_08AD8F54, DoubleWord);
 SHAPE35(0x08ADADA4u, func_08ADADA4, Word);
 SHAPE35(0x08AE9ED8u, func_08AE9ED8, DoubleWord);

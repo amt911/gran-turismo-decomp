@@ -523,24 +523,6 @@ void func_088F8804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // The entry at a0 + 4 * a1 holds a handle at +8. Answers 1 when 0x089277BC(handle) is 0 and the object 0x08918040(a0, 0) gives has
 // a zero word at +0x9C; otherwise 0 when 0x089277BC(handle) is nonzero, else 1 when 0x0891FF94(handle) is nonzero, else 0.
 void func_08918068(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[5] = (G[5] << 2) + G[4]; G[16] = G[4]; G[17] = word(rt, G[5] + 8u); G[4] = G[17]; call_here(rt, ctx, 0x089277BCu); G[4] = G[16]; G[5] = 0u; bool done = false; if (G[2] == 0u) { call_here(rt, ctx, 0x08918040u); G[3] = word(rt, G[2] + 0x9Cu); G[2] = 1u; if (G[3] == 0u) done = true; } if (!done) { G[4] = G[17]; call_here(rt, ctx, 0x089277BCu); G[4] = G[17]; if (G[2] != 0u) G[2] = 0u; else { call_here(rt, ctx, 0x0891FF94u); G[2] = G[2] != 0u ? 1u : 0u; } } } G[16] = s0; G[17] = s1; }
-// Two ring slots (a0 * 4 + 0x08CF297C and + 0x08CF296C): a nonzero object in each gets its virtual +4 called on it and the slot
-// cleared. The answer in v0 is the last slot's word (0, or the last call's result).
-void func_08930888(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 offset = ctx.gpr[4] << 2;
-    auto release_slot = [&](u32 base) {
-        const u32 slot = offset + base;
-        const u32 object = word(rt, slot);
-        ctx.gpr[2] = object;
-        if (object != 0u) {
-            ctx.gpr[4] = object;
-            call_indirect(rt, ctx, word(rt, word(rt, object) + 4u), {object});
-            put(rt, slot, 0u);
-        }
-    };
-    GuestFrame frame(ctx, 0x10u);
-    release_slot(0x08CF297Cu);
-    release_slot(0x08CF296Cu);
-}
 // Calls 0x089363FC(a0), then 0x089368DC(that, a1, [a0 + 0x68], [a0 + 0x6C]). When it answers nonzero, 0x089363FC(a0) again, then
 // 0x08936584(that, a1, [a0 + 0x68], [a0 + 0x6C], frame) and the byte the frame gets at +0x25 is stored at a0 + 0x155. Answers 1 in that
 // case, 0 otherwise.
@@ -569,37 +551,6 @@ void func_08934120(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = answer;
     ctx.gpr[3] = answer;
-}
-// Calls 0x08B10204(frame, a1, 1) with a fresh 0x30-byte frame area, copies its 0x30 bytes to a0 (4 words per step), then copies
-// the words at frame +0x30 / +0x34 / +0x38 to a0 + 0x30 / + 0x34 / + 0x38. Answers a0.
-void func_08938DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[6] = 1u;
-    call_here(rt, ctx, 0x08B10204u);
-    u32 from = frame.at(0u);
-    u32 to = self;
-    do {
-        const u32 w0 = word(rt, from);
-        const u32 w1 = word(rt, from + 4u);
-        const u32 w2 = word(rt, from + 8u);
-        const u32 w3 = word(rt, from + 0xCu);
-        put(rt, to, w0);
-        put(rt, to + 4u, w1);
-        put(rt, to + 8u, w2);
-        put(rt, to + 0xCu, w3);
-        from += 0x10u;
-        to += 0x10u;
-    } while (from != frame.at(0x30u));
-    const u32 last_v1 = word(rt, from);
-    const u32 last_a0 = word(rt, from + 4u);
-    const u32 last_v0 = word(rt, from + 8u);
-    put(rt, to + 8u, last_v0);
-    put(rt, to, last_v1);
-    put(rt, to + 4u, last_a0);
-    ctx.gpr[2] = self;
-    ctx.gpr[3] = last_v1;
 }
 // Reads the signed byte at a1 + 4 as a kind and maps it to a mode (2 -> 2; 0 -> 0; 3 -> 3; 4 -> 4; other -> 1), calls
 // 0x089525D4(a0, mode), then stores the byte at a1 + 0xD into the byte at [a0 + 8] + 0xB. Answers that byte.
@@ -1045,9 +996,7 @@ HOT197(0x088ED374u, func_088ED374, Word);
 HOT197(0x088F6678u, func_088F6678, Word);
 HOT197(0x088F8804u, func_088F8804, Word);
 // HOT197(0x08918068u, func_08918068, Word);  // no comparable synthetic case yet
-HOT197(0x08930888u, func_08930888, Word);
 HOT197(0x08934120u, func_08934120, Word);
-HOT197(0x08938DC8u, func_08938DC8, Word);
 HOT197(0x0894052Cu, func_0894052C, Word);
 HOT197(0x0894A0DCu, func_0894A0DC, Float);
 // HOT197(0x08991E44u, func_08991E44, Word);  // no comparable synthetic case yet

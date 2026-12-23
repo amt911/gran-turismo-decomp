@@ -27,12 +27,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Passes on with the fourth argument as the first.
-void func_0892A924(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = ctx.gpr[7];
-    gt::tail_call(ctx, 0x08B20BA0u, {});
-}
-
 // The halfword at +0x18.
 void func_08A5D934(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load16(ctx.gpr[4] + 0x18u);
@@ -144,61 +138,6 @@ void func_08C588CC(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = static_cast<u32>(static_cast<s32>(value));
 }
 
-void func_0890B20C(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0890B19Cu, {});
-}
-void func_0890B554(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0890B504u, {});
-}
-void func_0890E7D0(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0890E764u, {});
-}
-void func_08911538(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x089112C8u, {});
-}
-void func_089162E4(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x089161F0u, {});
-}
-void func_0891E04C(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0891CA34u, {});
-}
-void func_089219DC(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08921944u, {});
-}
-void func_0892647C(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08926454u, {});
-}
-void func_08929C44(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08929ADCu, {});
-}
-void func_08929FC0(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x08929F14u, {});
-}
-void func_0892C9E4(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] = 0x1u;
-    ctx.gpr[5] = 0xFFFFu;
-    gt::tail_call(ctx, 0x0892C974u, {});
-}
 void func_08944AA0(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[4] = 0x1u;
     ctx.gpr[5] = 0xFFFFu;
@@ -2852,7 +2791,6 @@ void func_08BD307C(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE1(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_1::name, gt::ReturnKind::kind)
 
-SHAPE1(0x0892A924u, func_0892A924, Word);
 SHAPE1(0x08A5D934u, func_08A5D934, Word);
 SHAPE1(0x08A5F554u, func_08A5F554, Word);
 SHAPE1(0x08A72E98u, func_08A72E98, Word);
@@ -2880,17 +2818,6 @@ SHAPE1(0x08BF3BC0u, func_08BF3BC0, Word);
 SHAPE1(0x08BF7A78u, func_08BF7A78, Word);
 SHAPE1(0x08C58894u, func_08C58894, Word);
 SHAPE1(0x08C588CCu, func_08C588CC, Word);
-SHAPE1(0x0890B20Cu, func_0890B20C, Word);
-SHAPE1(0x0890B554u, func_0890B554, Word);
-SHAPE1(0x0890E7D0u, func_0890E7D0, Word);
-SHAPE1(0x08911538u, func_08911538, Word);
-SHAPE1(0x089162E4u, func_089162E4, Word);
-SHAPE1(0x0891E04Cu, func_0891E04C, Word);
-SHAPE1(0x089219DCu, func_089219DC, Word);
-SHAPE1(0x0892647Cu, func_0892647C, Word);
-SHAPE1(0x08929C44u, func_08929C44, Word);
-SHAPE1(0x08929FC0u, func_08929FC0, Word);
-SHAPE1(0x0892C9E4u, func_0892C9E4, Word);
 SHAPE1(0x08944AA0u, func_08944AA0, Word);
 SHAPE1(0x0895F14Cu, func_0895F14C, Word);
 SHAPE1(0x08964148u, func_08964148, Word);

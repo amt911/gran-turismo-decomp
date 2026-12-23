@@ -473,19 +473,6 @@ void func_088F6F04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = 6u * static_cast<u32>(quotient);
     ctx.fpr[0] = std::bit_cast<float>(last_word);
 }
-// 0x08908098: adds the delta (a1) to the pointer and count fields of the object (a0) at +0x34 .. +0x58, +0x64, +0x68 and +0x70; the
-// word at +0x6C becomes the next delta (the delta plus that word). v0 / v1 are the new +0x70 / +0x34 values.
-void func_08908098(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 delta = ctx.gpr[5];
-    const u32 offsets[] = {0x34u, 0x38u, 0x3Cu, 0x40u, 0x44u, 0x48u, 0x4Cu, 0x50u, 0x54u, 0x58u, 0x64u, 0x68u, 0x70u};
-    for (const u32 offset : offsets) put(rt, self + offset, word(rt, self + offset) + delta);
-    const u32 next = delta + word(rt, self + 0x6Cu);
-    put(rt, self + 0x6Cu, next);
-    ctx.gpr[5] = next;
-    ctx.gpr[3] = word(rt, self + 0x34u);
-    ctx.gpr[2] = word(rt, self + 0x70u);
-}
 // 0x0898564C: reads a string from the stream a1 (its virtual +8 gets the 0x08CCD978 descriptor), drops the temporary, and stores
 // at self + 0x70 a float: 1.0 when the text word is zero, 0.0 otherwise.
 void func_0898564C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -730,7 +717,6 @@ HOT214(0x088E8D1Cu, func_088E8D1C, Word);
 // HOT214(0x088EBBF8u, func_088EBBF8, Word);  // no comparable synthetic case yet
 // HOT214(0x088ECCD4u, func_088ECCD4, Word);  // no comparable synthetic case yet
 HOT214(0x088F6F04u, func_088F6F04, Word);
-HOT214(0x08908098u, func_08908098, Word);
 HOT214(0x0898564Cu, func_0898564C, Word);
 // HOT214(0x0898E358u, func_0898E358, Word);  // no comparable synthetic case yet
 HOT214(0x08A347FCu, func_08A347FC, Word);

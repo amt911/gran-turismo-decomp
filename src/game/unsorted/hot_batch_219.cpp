@@ -348,24 +348,6 @@ void func_08898570(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // entries with 0x08938088 (a0 = self, a1 = key a1, a2 = middle, a3 = s4): a zero verdict at a middle entry returns that entry's word at
 // +0x14, a positive one moves the low bound, a negative one the high bound. -1 when the list is empty or nothing matches.
 void func_08938188(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x1Cu), G[23]); put(rt, frame.at(0x18u), G[22]); put(rt, frame.at(0x14u), G[21]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x20u), G[31]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); G[21] = G[5]; G[19] = G[4]; G[4] = G[5]; call_here(rt, ctx, 0x08B35F60u); G[23] = word(rt, G[19] + 4u); G[22] = word(rt, G[23] + 4u); G[20] = G[2]; if (static_cast<std::int32_t>(G[22]) <= 0) { G[2] = 0xFFFFFFFFu; } else { G[17] = G[22]; G[18] = 0xFFFFFFFFu; G[2] = G[18] + G[17]; for (;;) { G[16] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[4] = G[19]; G[5] = G[21]; G[6] = G[16]; G[7] = G[20]; call_here(rt, ctx, 0x08938088u); if (G[2] == 0u) { if (static_cast<std::int32_t>(G[16]) < 0) { G[2] = 0xFFFFFFFFu; break; } G[2] = static_cast<std::int32_t>(G[16]) < static_cast<std::int32_t>(G[22]) ? 1u : 0u; if (G[2] == 0u) { G[2] = 0xFFFFFFFFu; break; } G[2] = G[16] << 3; G[2] += G[23]; G[2] = word(rt, G[2] + 0x14u); break; } if (static_cast<std::int32_t>(G[2]) <= 0) G[17] = G[16]; else G[18] = G[16]; G[2] = G[18] + 1u; if (G[17] == G[2]) { G[2] = 0xFFFFFFFFu; break; } G[2] = G[18] + G[17]; } } G[23] = word(rt, frame.at(0x1Cu)); G[22] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } }
-void func_08939AE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 view = ctx.gpr[4];
-    const u32 object = word(rt, view + 4u);
-    const u32 base = object + 0x20u;
-    put(rt, view + 8u, base);
-    const u32 count = word(rt, object + 0x14u);
-    const u32 stride = word(rt, object + 8u) == 1u ? 8u : 16u;
-    const u32 end = base + count * stride;
-    put(rt, view + 0xCu, end);
-    put(rt, view + 0x10u, end + 8u);
-    put(rt, view + 0x14u, end + 0x208u);
-    const u32 value = end + word(rt, end);
-    put(rt, view + 0x18u, value);
-    ctx.gpr[2] = value;
-    ctx.gpr[3] = end;
-    ctx.gpr[5] = object;
-    ctx.gpr[6] = base;
-}
 // 0x0897F474: fills two out-words, first at sp+8 and second at sp+4, through 0x0897E844 (a3 is the address of an object
 // pointer). Asserts (0x08A5BB7C) that first is set and that the object exists; calls the object's slot 0xC with (second, object);
 // then 0x0897F34C(first, second). Unless second - 0xC is the list head 0x08D74FD0, 0x08B60804(second - 4, -1) and, when it returns
@@ -459,7 +441,6 @@ HOT219(0x088249F8u, func_088249F8, Word);
 // HOT219(0x0885D3A0u, func_0885D3A0, Word);  // no comparable synthetic case yet
 // HOT219(0x08898570u, func_08898570, Word);  // no comparable synthetic case yet
 // HOT219(0x08938188u, func_08938188, Word);  // no comparable synthetic case yet
-HOT219(0x08939AE8u, func_08939AE8, Word);
 // HOT219(0x0897F474u, func_0897F474, Word);  // no comparable synthetic case yet
 // HOT219(0x089C121Cu, func_089C121C, Word);  // no comparable synthetic case yet
 HOT219(0x089AA9BCu, func_089AA9BC, Word);

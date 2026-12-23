@@ -25,27 +25,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 u32 swapped(Runtime &rt, u32 address) { return __builtin_bswap32(word(rt, address)); }
 s32 signed_byte(Runtime &rt, u32 a) { return static_cast<std::int8_t>(rt.memory().load8(a)); }
 
-// 0x08933580 (a0 = object): while +0x100 and +0x104 are both -1 nothing happens and v0 = -1; otherwise
-// 0x089363FC(a0 = -1) gives the table, 0x08936584(table, a1, +0x100, +0x104, sp) fills a 16-byte stack block and
-// v0 = the byte at sp+6. Both `bne` paths run the delay slot `a0 = -1` (the second call's a0 is the first's v0).
-void func_08933580(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = word(rt, self + 0x100u);
-    ctx.gpr[3] = first;
-    ctx.gpr[4] = 0xFFFFFFFFu;
-    if (first == 0xFFFFFFFFu && word(rt, self + 0x104u) == first) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const u32 table = call(rt, ctx, 0x089363FCu, {0xFFFFFFFFu});
-    call(rt, ctx, 0x08936584u, {table, a1, word(rt, self + 0x100u), word(rt, self + 0x104u), frame.at(0u)});
-    const u32 result = rt.memory().load8(frame.at(6u));
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x089B3190 (a0 = out vector, a1, a2 = source vector): zeroes a 16-byte stack block, 0x089B30F8(sp, a1, a2) fills it,
 // then the four floats are copied out in the asm's order (+0, +0xC, +4, +8) — skipped when out is already sp.
 // v0 is the callee's.
@@ -275,7 +254,6 @@ void func_08B9BAC4(Runtime &rt, AllegrexContext &ctx) { lazy_global(rt, ctx, 0x0
 } // namespace gt::game
 
 #define NEW1572(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1572::name, gt::ReturnKind::kind)
-NEW1572(0x08933580u, func_08933580, Word);
 NEW1572(0x089B3190u, func_089B3190, Word);
 NEW1572(0x08B0B6E8u, func_08B0B6E8, Word);
 NEW1572(0x08930AFCu, func_08930AFC, Word);

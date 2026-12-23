@@ -64,22 +64,6 @@ std::uint32_t call_virtual_at(psprecomp::Runtime &rt, psprecomp::AllegrexContext
     return call_set(rt, ctx, ctx.gpr[2], arguments);
 }
 
-// func_08925CD4(this) -> the low byte of func_08B21410(e->+0x60->+0xF4, a1, e->+0x60, this->+0xC) for the element
-// e = this->+4 + this->+0xC x 0x268 (madd through hi / lo).
-void func_08925CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[3] = 0x268u;
-    const std::uint32_t base = word(rt, self + 4u);
-    ctx.gpr[7] = word(rt, self + 0xCu);
-    const std::uint64_t accumulator = (static_cast<std::uint64_t>(ctx.hi) << 32 | base) +
-        static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<std::int32_t>(ctx.gpr[7])) * 0x268);
-    ctx.lo = static_cast<std::uint32_t>(accumulator);
-    ctx.hi = static_cast<std::uint32_t>(accumulator >> 32);
-    ctx.gpr[6] = word(rt, ctx.lo + 0x60u);
-    ctx.gpr[2] = call_set(rt, ctx, 0x08B21410u, {word(rt, ctx.gpr[6] + 0xF4u)}) & 0xFFu;
-}
-
 // func_08BAE2B0(out, a, b): out = a x b (cross product), stored z, x, y; every load comes before the stores.
 void func_08BAE2B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t out = ctx.gpr[4], a = ctx.gpr[5], b = ctx.gpr[6];
@@ -345,7 +329,6 @@ void func_08893D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT108(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_108::name, gt::ReturnKind::kind)
 
 // HOT108REGS
-HOT108(0x08925CD4u, func_08925CD4, Word);
 HOT108(0x08BAE2B0u, func_08BAE2B0, Word);
 HOT108(0x089E4BC4u, func_089E4BC4, Word);
 HOT108(0x08BBBEF8u, func_08BBBEF8, Word);

@@ -118,35 +118,11 @@ void release_chain_and_array(Runtime &rt, AllegrexContext &ctx) {
 // Shutdown of an object: two vtable-free setup calls, a stored vtable word, one optional release of field 0x84
 // through its vtable, then the 0x2C object's reference drop (release through its slot 0xC on the last reference).
 
-// Copies a 15-word block to the stack, copies it again, and reports (as v0 and a1) whether its first word is zero;
-// on zero it clears the field at 0x1C and calls the object at 0x20 with the second argument.
-void func_089395C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1_in = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xE0u);
-    const u32 sp = ctx.gpr[29];
-
-    call(rt, ctx, 0x08B0CE58u, {sp + 0x40u, a1_in});
-    call(rt, ctx, 0x08B0EC60u, {sp + 0x80u, a1_in});
-    copy_words(rt, sp, sp + 0x80u, 15u);
-    copy_words(rt, sp + 0x40u, sp, 15u);
-
-    u32 flag = 0u;
-    if (word(rt, sp + 0x40u) == 0u) {
-        put(rt, self + 0x1Cu, 0u);
-        call(rt, ctx, 0x08B7BB6Cu, {self + 0x20u, a1_in});
-        flag = 1u;
-    }
-    ctx.gpr[5] = flag;
-    ctx.gpr[2] = flag;
-}
-
 // Reference-counted pointer assignment: the value at src is copied to self+0xC, and self+0x10 takes the pointer at
 // src+4 (count incremented first). The old pointer is released (its slot 8 on the last count, then slot 0xC), and
 // the object at self is finished through its slot 0xC; then tail call into 0x08B3457C.
 
 #define NEWM3467(address, name) GT_DECOMP(address, gt::game::new_batch_main_3467_p4::name, gt::ReturnKind::Word)
-NEWM3467(0x089395C0u, func_089395C0);
 
 }  // namespace
 }  // namespace new_batch_main_3467_p4

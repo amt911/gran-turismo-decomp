@@ -244,30 +244,6 @@ void copy_guest_words(psprecomp::Runtime &rt, u32 from, u32 to, unsigned words) 
     for (unsigned i = 0; i < words; ++i) put(rt, to + 4u * i, word(rt, from + 4u * i));
 }
 
-// 0x08939044 (a0 unused, a1 = a list owner, a2 = output, a3 = a limit): copies a 15-word block from a call's result buffer
-// (sp+0x80) to sp+0, calls 0x08B10170 with the block at sp+0xC0 when its count word is zero and a3 is not below its second
-// word, and copies that buffer to sp+0x40. Returns a2 when the call runs, else 0.
-void func_08939044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x120u);
-    SavedRegisters saved(rt, ctx, frame, {{16, 0x100u}, {17, 0x104u}, {18, 0x108u}, {19, 0x10Cu}, {31, 0x110u}});
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    ctx.gpr[4] = frame.at(0x80u);
-    call_here(rt, ctx, 0x08B0EC60u);
-    copy_guest_words(rt, frame.at(0x80u), frame.at(0x0u), 15u);
-    const u32 count = word(rt, frame.at(0x14u));
-    ctx.gpr[3] = count;
-    u32 result = 0u;
-    if (count == 0u && !(a3 < word(rt, frame.at(0x10u)))) {
-        call_set(rt, ctx, 0x08B10170u, {frame.at(0xC0u), a1, a2, a3, 1u});
-        copy_guest_words(rt, frame.at(0xC0u), frame.at(0x40u), 15u);
-        ctx.gpr[3] = word(rt, frame.at(0xF0u));
-        result = a2;
-    }
-    ctx.gpr[2] = result;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -284,4 +260,3 @@ HOT297(0x088D12ACu, func_088D12AC, Word);
 // HOT297(0x088EAC34u, func_088EAC34, Word);  // no comparable synthetic case yet
 HOT297(0x08907910u, func_08907910, Float);
 HOT297(0x0893923Cu, func_0893923C, Word);
-HOT297(0x08939044u, func_08939044, Word);

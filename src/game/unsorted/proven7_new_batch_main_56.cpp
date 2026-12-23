@@ -259,50 +259,6 @@ void handle_member_copy(Runtime &rt, AllegrexContext &ctx, u32 offset) {
 // 0x08908DD0(entry, query) distance is the smallest (strictly below FLT_MAX) wins; v0 = that entry (0 if none), v1 = its
 // distance's bits.
 
-// 0x08938BEC (a0 = this): 0x08938DC8 fills a 0x3C-byte block on the frame, which is copied down; its words +0x20 / +0x10
-// go to this+4 / this+8; when the word the first points at is 'BDTG' (0x42445447), 0x08938AA4 and 0x0893A31C(this + 0x28,
-// that block's +0xC, 3) run and v0 = this->+8, otherwise v0 = -1.
-void func_08938BEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x90u);
-    call(rt, ctx, 0x08938DC8u, {frame.at(0x40)});
-    u32 from = frame.at(0x40);
-    u32 to = frame.at(0);
-    do {
-        const u32 word_0 = word(rt, from);
-        const u32 word_1 = word(rt, from + 4u);
-        const u32 word_2 = word(rt, from + 8u);
-        const u32 word_3 = word(rt, from + 0xCu);
-        put(rt, to, word_0);
-        from += 0x10u;
-        to += 0x10u;
-        put(rt, to - 0xCu, word_1);
-        put(rt, to - 8u, word_2);
-        put(rt, to - 4u, word_3);
-    } while (from != frame.at(0x70));
-    {
-        const u32 word_2 = word(rt, from + 8u);
-        const u32 word_0 = word(rt, from);
-        const u32 word_1 = word(rt, from + 4u);
-        put(rt, to + 8u, word_2);
-        put(rt, to, word_0);
-        put(rt, to + 4u, word_1);
-    }
-    const u32 block = word(rt, frame.at(0x20));
-    const u32 second = word(rt, frame.at(0x10));
-    put(rt, self + 4u, block);
-    put(rt, self + 8u, second);
-    u32 result = 0xFFFFFFFFu;
-    if (word(rt, block) == 0x42445447u) {
-        call(rt, ctx, 0x08938AA4u, {self, block, to, 0xFFFFFFFFu});
-        const u32 header = word(rt, self + 4u);
-        call(rt, ctx, 0x0893A31Cu, {self + 0x28u, word(rt, header + 0xCu), 3u});
-        result = word(rt, self + 8u);
-    }
-    ctx.gpr[7] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x08978C74 (a0 = this): destructor: vtable 0x08CBB740, the four members at +0x19C..+0x1A8 released with 0x08A5B9EC (last
 // first), the lists at +0x18C / +0x184 with 0x08BEDDC4, the buffer at +0x74 (end at +0x84, size rounded to words) freed with
 // 0x08A5BC54, then 0x08B28BE0(+0x48), 0x08B28DC4(+0x20), 0x08BEDD64(+0x18), 0x08A780B0(this) and a tail call
@@ -505,5 +461,4 @@ void func_08A7D418(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW_MAIN56(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_56_p7::name, gt::ReturnKind::kind)
-NEW_MAIN56(0x08938BECu, func_08938BEC, Word);
 NEW_MAIN56(0x08A7D418u, func_08A7D418, Word);

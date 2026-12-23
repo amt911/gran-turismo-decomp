@@ -345,33 +345,6 @@ void func_088EBAC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // each). Each entry is measured by 0x08908DD0 (a0 = entry, a1 = the argument); the first strictly smaller value wins, starting from FLT_MAX.
 // Returns the winning entry in v0 (0 when the list is empty) and the bit pattern of the smallest value in v1 (also stored at sp + 4).
 void func_08908F70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s6 = G[22]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x40u); G[22] = 0u; G[19] = G[5]; G[1] = 0x7F7FFFFFu; ctx.fpr[20] = std::bit_cast<float>(G[1]); G[2] = load16(G[4] + 4u); G[17] = G[4]; if (static_cast<std::int32_t>(G[2]) > 0) { G[18] = 0u; G[3] = word(rt, G[17] + 0x24u); for (;;) { G[2] = G[18] << 4; G[5] = G[19]; G[16] = G[3] + G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08908DD0u); G[18] += 1u; if (ctx.fpr[0] < ctx.fpr[20]) { ctx.fpr[20] = ctx.fpr[0]; G[22] = G[16]; } G[2] = load16(G[17] + 4u); G[2] = static_cast<std::int32_t>(G[18]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) break; G[3] = word(rt, G[17] + 0x24u); } } put_float(rt, frame.at(4u), ctx.fpr[20]); G[2] = G[22]; G[3] = word(rt, frame.at(4u)); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[22] = s6; ctx.fpr[20] = f20; }
-// 0x08910D2C: runs 0x08910C84 on a0, then walks the list of slots from a0 + 0x18 down to a0 + 0x10 (8 bytes each, object at +4). Each
-// object's count at +4 is decremented; when it was 1 the object's method +8 runs on it. The count at +8 is then decremented the same way
-// and, at 1, the method +0xC runs. Objects with a null pointer are skipped.
-void func_08910D2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 end = self + 0x10u;
-    u32 cursor = self + 0x18u;
-    call_here(rt, ctx, 0x08910C84u);
-    if (end != 0u) {
-        while (cursor != end) {
-            cursor -= 8u;
-            const u32 object = word(rt, cursor + 4u);
-            if (object == 0u) continue;
-            const u32 count = word(rt, object + 4u);
-            put(rt, object + 4u, count - 1u);
-            if (count != 1u) continue;
-            ctx.gpr[4] = object;
-            call_here(rt, ctx, word(rt, word(rt, object) + 8u));
-            const u32 second = word(rt, object + 8u);
-            put(rt, object + 8u, second - 1u);
-            if (second != 1u) continue;
-            ctx.gpr[4] = object;
-            call_here(rt, ctx, word(rt, word(rt, object) + 0xCu));
-        }
-    }
-}
 // 0x08938BEC: a0 = self. Calls 0x08938DC8 on a 0x40-byte buffer at sp + 0x40, copies its three 16-byte entries to sp + 0 and its
 // last entry's words 0-2 to sp + 0x30 (word 3 is not copied), then stores the words at sp + 0x20 and sp + 0x10 into self + 4 and
 // self + 8. When the word at the pointer in sp + 0x20 is the tag 0x42445447, runs 0x08938AA4 (a1 = that pointer, a2 = sp + 0x30,
@@ -709,7 +682,6 @@ HOT215(0x088A5F60u, func_088A5F60, Word);
 HOT215(0x088E8394u, func_088E8394, Word);
 // HOT215(0x088EBAC8u, func_088EBAC8, Word);  // no comparable synthetic case yet
 // HOT215(0x08908F70u, func_08908F70, DoubleWord);  // no comparable synthetic case yet
-HOT215(0x08910D2Cu, func_08910D2C, Word);
 // HOT215(0x08938BECu, func_08938BEC, Word);  // no comparable synthetic case yet
 // HOT215(0x08978C74u, func_08978C74, Word);  // no comparable synthetic case yet
 // HOT215(0x089C677Cu, func_089C677C, Word);  // no comparable synthetic case yet

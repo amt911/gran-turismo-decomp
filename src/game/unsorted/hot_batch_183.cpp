@@ -398,23 +398,6 @@ void func_0886BD00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_088A2A1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[5]; G[3] = word(rt, G[4] + 0xCu) + G[5]; G[7] = word(rt, G[4] + 4u); G[4] = sext(load8(G[3]), 8u); G[5] = G[6]; G[3] = ~G[4]; if (G[3] != 0u) G[2] = G[4]; G[4] = (G[2] << 7) - (G[2] << 2) + G[7]; G[2] <<= 2; call_with(rt, ctx, 0x088A2934u, 0x10u); }
 void func_088A627C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[3] = word(rt, G[4]); G[2] = load8(G[3] + 0x4CCu); G[16] = G[4]; if (G[2] != 0u) { store8(G[3] + 0x4CCu, 0u); call_here(rt, ctx, 0x088A5A0Cu); } G[4] = G[16]; call_here(rt, ctx, 0x088A61A4u); G[3] = word(rt, G[16]); G[2] = 1u; store8(G[3] + 0x4CCu, 1u); } G[16] = s0; }
 void func_0892A37C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[4] += 4u; G[16] = G[5]; G[2] = word(rt, G[5]); put(rt, G[17], G[2]); G[5] = word(rt, G[5] + 4u); call_here(rt, ctx, 0x0892A1F4u); G[5] = word(rt, G[16] + 8u); G[4] = G[17] + 0x10u; } G[16] = s0; G[17] = s1; jump(ctx, 0x0892A2C0u); }
-// Table entry a2 (< 0x2C) at self + 0x13C: 1 when that object is set and 0x08938684 on it returns something other than -1, else 0.
-void func_08936894(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[6];
-    ctx.gpr[6] = index < 0x2Cu ? 1u : 0u;
-    u32 result = 0u;
-    if (index < 0x2Cu) {
-        const u32 object = word(rt, self + (index << 2) + 0x13Cu);
-        if (object != 0u) {
-            ctx.gpr[4] = object;
-            call_here(rt, ctx, 0x08938684u);
-            result = ctx.gpr[2] + 1u != 0u ? 1u : 0u;
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // Constructor of the object at self: vtable 0x08CC6808, base 0x08B28DCC built on self + 0x14, then self + 0xC, 0x4 and 0x8 set to -1 and self + 0x10 to 0.
 void func_08939FA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1389,7 +1372,6 @@ HOT183(0x088F7BE8u, func_088F7BE8, Word);
 HOT183(0x0892981Cu, func_0892981C, Word);
 // HOT183(0x0892A37Cu, func_0892A37C, Word);  // no comparable synthetic case yet
 HOT183(0x0893205Cu, func_0893205C, Word);
-HOT183(0x08936894u, func_08936894, Word);
 HOT183(0x08939FA4u, func_08939FA4, Word);
 HOT183(0x08939F5Cu, func_08939F5C, Word);
 HOT183(0x0896457Cu, func_0896457C, Word);

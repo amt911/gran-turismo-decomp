@@ -258,7 +258,6 @@ void func_08900EF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = self;
     ctx.gpr[2] = element;
 }
-void func_089099FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x10u); G[4] = 0u; if (G[2] != 0u) { G[3] = (G[5] << 1) + G[2]; G[2] = G[5] < load16(G[2]) ? 1u : 0u; if (G[2] != 0u) G[4] = load16(G[3] + 2u); } G[2] = G[4]; }
 // 0x0890B428: address of element `index` (a1) of the 12-byte records at self + 0x44, or 0 when the signed index is
 // not below the count at self + 0x5C.
 void func_0890B428(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -312,7 +311,6 @@ void func_0891A9E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_with_member(rt, ctx, 0x0891A9B4u, 0x1F8u);
 }
-void func_08927EAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x1FB0u); G[4] = G[5]; G[5] = G[2]; call_with(rt, ctx, 0x088DF13Cu, 0x10u); G[2] = word(rt, G[2] + 0x54u) != 0u ? 1u : 0u; }
 // 0x089281B8: copy the four floats at source + 0x20F4 to dest; f0 ends as the fourth, f1 as the third.
 void func_089281B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 dest = ctx.gpr[4];
@@ -668,14 +666,12 @@ HOT175(0x088E84B8u, func_088E84B8, Word);
 HOT175(0x088ECA54u, func_088ECA54, Word);
 HOT175(0x08900DE8u, func_08900DE8, Word);
 HOT175(0x08900EF4u, func_08900EF4, Word);
-HOT175(0x089099FCu, func_089099FC, Word);
 HOT175(0x0890B428u, func_0890B428, Word);
 HOT175(0x08910838u, func_08910838, Float);
 HOT175(0x0891A898u, func_0891A898, Word);
 HOT175(0x0891A8C4u, func_0891A8C4, Word);
 HOT175(0x0891A9B4u, func_0891A9B4, Word);
 HOT175(0x0891A9E0u, func_0891A9E0, Word);
-HOT175(0x08927EACu, func_08927EAC, Word);
 HOT175(0x089281B8u, func_089281B8, Word);
 HOT175(0x0892A92Cu, func_0892A92C, Word);
 HOT175(0x0895EDD8u, func_0895EDD8, Word);

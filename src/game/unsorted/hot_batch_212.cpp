@@ -410,61 +410,6 @@ void func_088AB4A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 flags = word(rt, table + (index << 2u));
     G[2] = (flags & (1u << (bit & 31u))) != 0u ? 1u : 0u;
 }
-// Clamps the float at self's sub-record P (word at self + 0x24) toward the input f12 and stores the result at P + 0x24: the
-// step is the float at Q + 0x4F4 times the float at R + 0x34 (Q = word at self + 8, R = word at self + 0x18), added to P + 0x24
-// and clamped to f12 from above (when the input is above it) or from below (when the sum falls short of it). Then P + 0x34
-// gets f12, P + 4 gets the damped value (value - (value - P + 4) squared times 0x3A83126F, sign by the difference), and f0 is
-// that value plus the original P + 0x24.
-void func_088BC000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 sub = word(rt, self + 0x24u);
-    const u32 q = word(rt, self + 8u);
-    const u32 r = word(rt, self + 0x18u);
-    const float target = ctx.fpr[12];
-    const float original = float_at(rt, sub + 0x24u);
-    const float step = psp_mul(float_at(rt, q + 0x4F4u), float_at(rt, r + 0x34u));
-    put_float(rt, sub + 0x34u, target);
-    float value = original;
-    if (original < target) {
-        value = original + step;
-        const bool over = target < value;
-        put_float(rt, sub + 0x24u, value);
-        if (over) {
-            value = target;
-            put_float(rt, sub + 0x24u, target);
-        }
-        value = value - original;
-    } else if (!(target < value)) {
-        value = value - original;
-    } else {
-        value = value - step;
-        const bool under = value < target;
-        put_float(rt, sub + 0x24u, value);
-        if (under) {
-            value = target;
-            put_float(rt, sub + 0x24u, target);
-        }
-        value = value - original;
-    }
-    const float previous = float_at(rt, sub + 4u);
-    const float difference = value - previous;
-    const bool positive = 0.0f < difference;
-    const float squared = psp_mul(difference, difference);
-    const float epsilon = std::bit_cast<float>(0x3A83126Fu);
-    const float damped = psp_mul(squared, epsilon);
-    const float next = positive ? value - damped : value + damped;
-    const float result = next + original;
-    put_float(rt, sub + 4u, next);
-    put_float(rt, sub + 0x24u, result);
-    ctx.gpr[1] = 0x3A83126Fu;
-    ctx.gpr[2] = q;
-    ctx.gpr[3] = r;
-    ctx.gpr[5] = sub;
-    ctx.fpr[0] = result;
-    ctx.fpr[1] = next;
-    ctx.fpr[2] = value;
-    ctx.fpr[3] = original;
-}
 void func_089724D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_flag_from_stream(rt, ctx, 0xE0u, 13u); }
 void func_089727C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
@@ -583,7 +528,6 @@ HOT212(0x08AB1598u, func_08AB1598, Word);
 // HOT212(0x08C5D104u, func_08C5D104, Word);  // no comparable synthetic case yet
 HOT212(0x088A748Cu, func_088A748C, Word);
 HOT212(0x088AB4A4u, func_088AB4A4, Word);
-HOT212(0x088BC000u, func_088BC000, Word);
 HOT212(0x089724D8u, func_089724D8, Word);
 HOT212(0x089727C0u, func_089727C0, Word);
 HOT212(0x089A6160u, func_089A6160, Word);

@@ -393,20 +393,6 @@ void func_08896EE8(Runtime &rt, AllegrexContext &ctx) {
     put(rt, inner + 0x9Cu, swapped);
 }
 
-// The byte of the table entry at a2.
-void func_089161B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 entry = ctx.gpr[6] + 0x08CF205Cu;
-    ctx.gpr[6] = entry;
-    ctx.gpr[2] = rt.memory().load8(entry + 0x8u);
-}
-
-// Signed byte a1 of the table at 0x08C8B25C.
-void func_0893197C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 element = ctx.gpr[5] + 0x08C8B25Cu;
-    ctx.gpr[5] = element;
-    ctx.gpr[2] = static_cast<u32>(static_cast<std::int8_t>(rt.memory().load8(element)));
-}
-
 // Initialises the two-word head and clears the other two.
 void func_08960FFC(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
@@ -486,8 +472,6 @@ SHAPE32(0x08869F74u, func_08869F74, Word);
 SHAPE32(0x0886B16Cu, func_0886B16C, Float);
 SHAPE32(0x088936E4u, func_088936E4, Float);
 SHAPE32(0x08896EE8u, func_08896EE8, Word);
-SHAPE32(0x089161B4u, func_089161B4, Word);
-SHAPE32(0x0893197Cu, func_0893197C, Word);
 SHAPE32(0x08960FFCu, func_08960FFC, Void);
 SHAPE32(0x0896740Cu, func_0896740C, Word);
 SHAPE32(0x0896745Cu, func_0896745C, Word);

@@ -1057,51 +1057,6 @@ void func_08C30F28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, vector, block);
 }
 
-// func_0892C4B8(owner, a, index, c): for each of the two keys 0x19 and 0x1A, func_0892F95C(a, key, c, c) gives a 64-bit
-// value (skipped when it is -1 in both words); func_08936584(func_089363FC() [= word 0x08CF298C], .., value, frame
-// record) fills a frame record whose two 24-byte halves (frame +0x50 / +0x68 for key 0x19, +0x90 / +0xA8 for 0x1A) are
-// copied to frame +0x30 / +0x18; then 3 times (entries of 0xC0 bytes in the table owner->+4 (key 0x19) or owner->+8 (key
-// 0x1A) at index x 0x240): two of the halves' 8-byte items go through func_08936584 into frame buffers and
-// func_0892C0C8(entry, buffer1, buffer2) takes them.
-void func_0892C4B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t owner = ctx.gpr[4];
-    const std::uint32_t a = ctx.gpr[5];
-    const std::uint32_t index = ctx.gpr[6];
-    const std::uint32_t c = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x190u);
-    const std::uint32_t half_a = frame.at(0x30u);
-    const std::uint32_t half_b = frame.at(0x18u);
-    const std::uint32_t buffer = frame.at(0xC8u);
-    const std::uint32_t second_buffer = frame.at(0u);
-    const auto copy_words = [&](std::uint32_t destination, std::uint32_t source) {
-        for (std::uint32_t offset = 0u; offset != 24u; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
-    };
-    const auto pair_pass = [&](std::uint32_t entry, std::uint32_t first_half, std::uint32_t second_half) {
-        for (std::uint32_t item = 0u; item != 0x18u; item += 8u, entry += 0xC0u) {
-            call_set(rt, ctx, 0x089363FCu, {});
-            call_set(rt, ctx, 0x08936584u, {ctx.gpr[2], ctx.gpr[5], word(rt, first_half + item), word(rt, first_half + item + 4u), buffer});
-            call_set(rt, ctx, 0x089363FCu, {});
-            call_set(rt, ctx, 0x08936584u, {ctx.gpr[2], ctx.gpr[5], word(rt, second_half + item), word(rt, second_half + item + 4u), second_buffer});
-            call_set(rt, ctx, 0x0892C0C8u, {entry, buffer, second_buffer});
-        }
-    };
-    const GuestResult first = call_setf(rt, ctx, 0x0892F95Cu, {a, 0x19u, c, c}, {});
-    if (!(first.v0 == 0xFFFFFFFFu && first.v1 == 0xFFFFFFFFu)) {
-        call_set(rt, ctx, 0x089363FCu, {});
-        call_set(rt, ctx, 0x08936584u, {ctx.gpr[2], ctx.gpr[5], first.v0, first.v1, frame.at(0x48u)});
-        copy_words(half_a, frame.at(0x50u));
-        copy_words(half_b, frame.at(0x68u));
-        pair_pass(word(rt, owner + 4u) + index * 0x240u, half_a, half_b);
-    }
-    const GuestResult second = call_setf(rt, ctx, 0x0892F95Cu, {a, 0x1Au, c, ctx.gpr[7]}, {});
-    if (second.v0 == 0xFFFFFFFFu && second.v1 == 0xFFFFFFFFu) return;
-    call_set(rt, ctx, 0x089363FCu, {});
-    call_set(rt, ctx, 0x08936584u, {ctx.gpr[2], ctx.gpr[5], second.v0, second.v1, frame.at(0x88u)});
-    copy_words(half_b, frame.at(0x90u));
-    copy_words(half_a, frame.at(0xA8u));
-    pair_pass(word(rt, owner + 8u) + index * 0x240u, half_b, half_a);
-}
-
 // func_08AF0508(index, kind, buffer, flags): a slot pool at 0x08D41AD0 (lock word +0x538, entry table pointer +0x540, entry
 // count +0x544, a default entry pointer +0x55C; entries of 64 bytes). kind must be 1 or 2, else (when the log flag
 // word 0x08CDFB3C has bit 0) func_08AD83B8 logs line 0x1094 and -1 is returned. Under the lock (func_08C7AA20 / 08C7AA08) the entry is
@@ -1762,7 +1717,6 @@ HOT114(0x0891179Cu, func_0891179C, Word);
 HOT114(0x08810010u, func_08810010, Word);
 HOT114(0x08B6DFD0u, func_08B6DFD0, Float);
 HOT114(0x08C30F28u, func_08C30F28, Word);
-HOT114(0x0892C4B8u, func_0892C4B8, Word);
 HOT114(0x08AF0508u, func_08AF0508, Word);
 HOT114(0x08AF98F0u, func_08AF98F0, Word);
 HOT114(0x0899EFFCu, func_0899EFFC, Word);

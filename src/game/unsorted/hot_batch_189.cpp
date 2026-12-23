@@ -283,86 +283,6 @@ void func_088FFFF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08905F54 (a0 = a block of four pointers at +4, +8, +0xC, +0x10 and a fifth at +0x14, a1 = the argument): 0x08905F30 on each
 // of the first four with the argument; a tail call to 0x08905F30 on the fifth.
 void func_08905F54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; G[4] = word(rt, G[4] + 4u); call_here(rt, ctx, 0x08905F30u); G[4] = word(rt, G[16] + 8u); G[5] = G[17]; call_here(rt, ctx, 0x08905F30u); G[4] = word(rt, G[16] + 0xCu); G[5] = G[17]; call_here(rt, ctx, 0x08905F30u); G[4] = word(rt, G[16] + 0x10u); G[5] = G[17]; call_here(rt, ctx, 0x08905F30u); G[4] = word(rt, G[16] + 0x14u); G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08905F30u); }
-// 0x08916408 (a0 = the object, a1 = a vector of three floats): 0x08B344E0 on the object's +0x38 with the vector; the vector's
-// x goes to +0x1C, its y and z to the object's +0x24 and +0x20 (as the asm stores them); then a tail call to 0x08B3457C on +0x38.
-void func_08916408(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 vector = ctx.gpr[5];
-    const u32 member = object + 0x38u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        call_set(rt, ctx, 0x08B344E0u, {member, vector});
-        ctx.gpr[2] = object + 0x1Cu;
-        ctx.fpr[0] = float_at(rt, vector);
-        ctx.fpr[2] = float_at(rt, vector + 4u);
-        ctx.fpr[1] = float_at(rt, vector + 8u);
-        put_float(rt, object + 0x1Cu, ctx.fpr[0]);
-        ctx.gpr[4] = member;
-        put_float(rt, ctx.gpr[2] + 8u, ctx.fpr[1]);
-        put_float(rt, ctx.gpr[2] + 4u, ctx.fpr[2]);
-    }
-    jump(ctx, 0x08B3457Cu);
-}
-// 0x089200F4 (a0 = the owner, a1 = a kind code): the owner's member at +0x244 is an object, or 0 (result 0). Kinds 0x1A-0x1D,
-// 0x1F and 0x20 call the object's table slot +0xC0 on it and return whether the answer is nonzero; any other kind returns 1.
-void func_089200F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
-    const u32 kind = ctx.gpr[5];
-    const u32 object = word(rt, ctx.gpr[4] + 0x244u);
-    u32 result = 0u;
-    ctx.gpr[4] = object;
-    if (object != 0u) {
-        const bool dispatch = (kind - 0x1Au) < 4u || kind == 0x1Fu || kind == 0x20u;
-        if (!dispatch) {
-            result = 1u;
-        } else {
-            const u32 table = word(rt, object);
-            result = call_set(rt, ctx, word(rt, table + 0xC0u), {object}) != 0u ? 1u : 0u;
-        }
-    }
-    ctx.gpr[2] = result;
-}
-// 0x08927E4C (a0 = the owner): 0x089273D8 gives an object; the object's table slot +0xC is called on it with 0x20. When that answer
-// is nonzero, the owner's counter at +0x2050 goes up and wraps to 0 at 2; the function returns 1, else 0.
-void func_08927E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    const u32 self = ctx.gpr[4];
-    const u32 owner = call_set(rt, ctx, 0x089273D8u, {self});
-    const u32 table = word(rt, owner);
-    u32 result = 0u;
-    if (call_set(rt, ctx, word(rt, table + 0xCu), {owner, 0x20u}) != 0u) {
-        const u32 count = word(rt, self + 0x2050u) + 1u;
-        put(rt, self + 0x2050u, count);
-        if (static_cast<s32>(count) >= 2) put(rt, self + 0x2050u, 0u);
-        result = 1u;
-    }
-    ctx.gpr[4] = result;
-    ctx.gpr[2] = result;
-}
-// 0x0892BC60 (a0 = the object): sets its class word to 0x08CC6740; if the pointer at +0x264 is set, calls the object's first
-// table slot on it with the word at +0x260 and clears both; then a tail call to 0x08B22550 on the object.
-void func_0892BC60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 slot = self + 0x260u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-        ctx.gpr[2] = 0x08CC6740u;
-        put(rt, self, ctx.gpr[2]);
-        const u32 owner = word(rt, slot + 4u);
-        if (owner != 0u) {
-            const u32 table = word(rt, owner);
-            call_set(rt, ctx, word(rt, table), {owner, word(rt, slot)});
-            put(rt, slot + 4u, 0u);
-            put(rt, slot, 0u);
-        }
-    }
-    ctx.gpr[4] = self;
-    jump(ctx, 0x08B22550u);
-}
 // 0x08932BFC (a0 = the object): unless its keys at +0xC8 and +0xCC are both -1, calls 0x089363FC(-1) for an object and then
 // 0x08936584 on it with the keys and a scratch word at sp+0; returns the byte the callee left at sp+6. Otherwise returns -1.
 void func_08932BFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1573,10 +1493,6 @@ HOT189(0x088F32A4u, func_088F32A4, Word);
 HOT189(0x088F66F8u, func_088F66F8, Word);
 HOT189(0x088FFFF8u, func_088FFFF8, Word);
 // HOT189(0x08905F54u, func_08905F54, Word);  // no comparable synthetic case yet
-HOT189(0x08916408u, func_08916408, Word);
-HOT189(0x089200F4u, func_089200F4, Word);
-HOT189(0x08927E4Cu, func_08927E4C, Word);
-HOT189(0x0892BC60u, func_0892BC60, Word);
 HOT189(0x08932BFCu, func_08932BFC, Word);
 HOT189(0x08932CE0u, func_08932CE0, Word);
 HOT189(0x0893C2C0u, func_0893C2C0, Word);

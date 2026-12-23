@@ -158,36 +158,6 @@ void func_0883A194(Runtime &rt, AllegrexContext &ctx) {
     guarded_init(rt, ctx, GuardedInit{0x08A76ACCu, 0x08CBDAB8u, 0x20u, 0x08931B74u, 0u, 0x14u, 0x08D75170u, 0x08D75178u, 0x08CBEBA8u, false});
 }
 
-// 0x089289D0 (a0 = self, a1 = record): the chain of predicates 0x088D4C9C, 0x089273B4, 0x089277BC, 0x089275A8 (each must
-// answer, the last non-negative), then 0x088DA5F4(record); when that word at +0x10 is zero the call becomes 0x089281E4(self, 0).
-void func_089289D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    bool tail = false;
-    {
-        SavedRegisters saved(ctx, 3u);  // s0, s1
-        GuestFrame frame(ctx, 0x10u);
-        u32 answer = call(rt, ctx, 0x088D4C9Cu, {record + 4u});
-        if (answer != 0u) {
-            answer = call(rt, ctx, 0x089273B4u, {self});
-            if (answer != 0u) {
-                answer = call(rt, ctx, 0x089277BCu, {self});
-                if (answer != 0u) {
-                    answer = call(rt, ctx, 0x089275A8u, {self});
-                    if (static_cast<s32>(answer) >= 0) {
-                        const u32 pointer = call(rt, ctx, 0x088DA5F4u, {record, answer});
-                        if (pointer != 0u) {
-                            ctx.gpr[5] = 0u;
-                            tail = word(rt, pointer + 0x10u) == 0u;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (tail) tail_call(ctx, 0x089281E4u, {self, 0u});
-}
-
 // 0x08845524: guarded init, 8-byte block, slot 0x08D751A8.
 void func_08845524(Runtime &rt, AllegrexContext &ctx) {
     guarded_init(rt, ctx, GuardedInit{0x08A76ACCu, 0x08CBD788u, 8u, 0x08893F7Cu, 0u, 0x14u, 0x08D751A0u, 0x08D751A8u, 0x08CBEC38u, false});
@@ -351,7 +321,6 @@ NEW2082(0x08A250A8u, func_08A250A8, Word);
 NEW2082(0x08A30968u, func_08A30968, Word);
 NEW2082(0x08843180u, func_08843180, Word);
 NEW2082(0x0883A194u, func_0883A194, Word);
-NEW2082(0x089289D0u, func_089289D0, Word);
 NEW2082(0x088462C4u, func_088462C4, Word);
 NEW2082(0x088812F8u, func_088812F8, Word);
 NEW2082(0x08A2DB78u, func_08A2DB78, Word);

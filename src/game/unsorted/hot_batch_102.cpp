@@ -183,52 +183,6 @@ void func_0890778C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_089191DC(object = a0, a1, a2): object[0x1F8] = a1, object[0x1FC] = a2, object[0x200] = 0, func_089262EC(object[0x204]), object[0x208] = 0, the byte 0x08CF212C = 0. Then a1 (re-read from object[0x1F8]) points at a table: count = a1[0x20] (signed), base = a1[0x24]; the entries are 0x7C bytes apart and each holds three pointers at +0x34 / +0x38 / +0x3C to words; the first entry with a pointed-at word equal to 0x64 stops the search at its index. When the search ends at index == count (no entry, or an empty table) the byte 0x08CF212C = 1 and v0 = 1; otherwise v0 / v1 keep the last pointer / word read.
-// Branches the routes do not take (checked against the asm by hand): count <= 0, an entry whose pointed-at word is 0x64 (the search stopping early with the pointer / word left in v0 / v1); every compared case scanned the whole table.
-void func_089191DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t argument = word(rt, object + 0x204u);
-    put(rt, object + 0x1F8u, ctx.gpr[5]);
-    put(rt, object + 0x1FCu, ctx.gpr[6]);
-    put(rt, object + 0x200u, 0u);
-    (void)call_set(rt, ctx, 0x089262ECu, {argument});
-    put(rt, object + 0x208u, 0u);
-    put8(rt, 0x08CF212Cu, 0u);
-    const std::uint32_t table = word(rt, object + 0x1F8u);
-    ctx.gpr[2] = table;
-    const std::int32_t count = signed_of(word(rt, table + 0x20u));
-    std::int32_t index = 0;
-    if (count > 0) {
-        const std::uint32_t base = word(rt, table + 0x24u);
-        for (;; ) {
-            const std::uint32_t entry = base + 0x7Cu * static_cast<std::uint32_t>(index);
-            bool found = false;
-            for (unsigned k = 0u; k < 3u; ++k) {
-                const std::uint32_t pointer = word(rt, entry + 0x34u + 4u * k);
-                const std::uint32_t value = word(rt, pointer);
-                // The first test (and the third of the first entry) loads the pointer into v1 and the word into v0; the others the other way round.
-                const bool swapped = (k != 0u) && !(k == 2u && index == 0);
-                ctx.gpr[swapped ? 2 : 3] = pointer;
-                ctx.gpr[swapped ? 3 : 2] = value;
-                if (value == 0x64u) {
-                    found = true;
-                    break;
-                }
-            }
-            if (found) break;
-            ++index;
-            ctx.gpr[2] = index < count ? 1u : 0u;
-            if (index >= count) break;
-        }
-    }
-    ctx.gpr[4] = static_cast<std::uint32_t>(index);
-    if (count == index) {
-        ctx.gpr[2] = 1u;
-        put8(rt, 0x08CF212Cu, 1u);
-    }
-}
-
 // A counted-pointer slot assigned: when `replacement` differs from `previous` (the value read before), its count at +4 goes up (v1 = the address, v0 = 1), the block that was in the slot (when not null) is counted down at +4 (not 1: done) and, if that reached zero, destroyed through virtual slot 8 and counted down at +8 (reaching zero: virtual slot 0xC), then the slot gets the replacement.
 inline void assign_counted(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t slot, std::uint32_t replacement, std::uint32_t previous) {
     if (replacement == previous) return;
@@ -1218,7 +1172,6 @@ HOT102(0x08C4CADCu, func_08C4CADC, Word);
 // HOT102(0x08BD74BCu, func_08BD74BC, Word);  // HOT102: compared 0 in every run: all 10 cases not comparable (the member function it calls reaches a blocking import)
 HOT102(0x089D5690u, func_089D5690, Word);
 HOT102(0x0890778Cu, func_0890778C, Word);
-HOT102(0x089191DCu, func_089191DC, Word);
 HOT102(0x088AAAE8u, func_088AAAE8, Word);
 HOT102(0x088AAC74u, func_088AAC74, Word);
 // HOT102(0x08B6C020u, func_08B6C020, Float);  // HOT102: compared 0 in every run: the routes never call it (calls 0 on all five)

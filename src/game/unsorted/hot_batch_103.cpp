@@ -672,27 +672,6 @@ void func_08962A20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_virtual_slot_c(rt, ctx, object);
 }
 
-// Branches the routes do not take (checked against the asm by hand): a non-null this[1] (the use-count, slot 8 and tail-jump part): every compared case has it null, so only the this[2] call and the this[3] release can run.
-// func_08909D98(this = a0): this[2] (when not null) gets func_08AF8AB0(it, 0); the shared object this[3] (when not null) is released (use count down; at zero slot 8, weak count down, at zero slot 0xC as a call); then the shared object this[1] the same way, ending with the tail jump to slot 0xC.
-void func_08909D98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t last;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t self = ctx.gpr[4];
-        const std::uint32_t first = word(rt, self + 8u);
-        ctx.gpr[4] = first;
-        if (first != 0u) (void)call_set(rt, ctx, 0x08AF8AB0u, {first, 0u});
-        const std::uint32_t weak = word(rt, self + 0xCu);
-        if (weak != 0u) release_shared(rt, ctx, weak);
-        last = word(rt, self + 4u);
-        if (last == 0u) return;
-        if (!count_down(rt, ctx, last + 4u)) return;
-        (void)call_virtual_full(rt, ctx, last, 8u, {last});
-        if (!count_down(rt, ctx, last + 8u)) return;
-    }
-    tail_virtual_slot_c(rt, ctx, last);
-}
-
 // func_08AE2160(): func_08AEB808(), then a list of D_08D4069C words on the stack (the frame grows by (4 * n + 15) & ~15 bytes) is filled by func_08ADE268(list), which answers the count c of entries (kept in s0 by the delay slot of the next jal); func_08AEB82C() is called, and each of the first c entries gets func_08AD8D54(entry + 0x3C, 4). v0 is the last call's answer.
 // Branches the routes do not take (checked against the asm by hand): the loop (func_08ADE268 answers a count of 0 or less in every compared case, so no entry gets func_08AD8D54).
 void func_08AE2160(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -840,7 +819,6 @@ HOT103(0x08B2BFDCu, func_08B2BFDC, Word);
 HOT103(0x08B33C0Cu, func_08B33C0C, Word);
 HOT103(0x08B2CE7Cu, func_08B2CE7C, Word);
 HOT103(0x08962A20u, func_08962A20, Word);
-HOT103(0x08909D98u, func_08909D98, Word);
 HOT103(0x08AE2160u, func_08AE2160, Word);
 HOT103(0x08AEFB40u, func_08AEFB40, Word);
 HOT103(0x088D8B20u, func_088D8B20, Word);

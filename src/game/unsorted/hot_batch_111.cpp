@@ -108,36 +108,6 @@ void func_0885BFE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// func_0892F95C(self, key, value) -> (0, 0x1F) when key is 0x1F; otherwise the 64-bit entry e = func_0892F878(self, i) of
-// the first i < func_0892F868(self) whose rank func_0893656C(func_089363FC(), a1, e) equals key and whose
-// func_0892F890(self, i) equals value; (-1, -1) when none, or as soon as a rank is above key.
-void func_0892F95C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const std::uint32_t value = ctx.gpr[6];
-    if (key == 0x1Fu) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0x1Fu;
-        return;
-    }
-    GuestFrame frame(ctx, 0x30u);
-    const std::int32_t count = signed_of(call_set(rt, ctx, 0x0892F868u, {}));
-    for (std::int32_t index = 0; index < count; ++index) {
-        const std::uint32_t low = call_set(rt, ctx, 0x0892F878u, {self, static_cast<std::uint32_t>(index)});
-        const std::uint32_t high = ctx.gpr[3];
-        const std::uint32_t table = call_set(rt, ctx, 0x089363FCu, {});
-        const std::uint32_t rank = call_set(rt, ctx, 0x0893656Cu, {table, ctx.gpr[5], low, high});
-        if (key == rank && call_set(rt, ctx, 0x0892F890u, {self, static_cast<std::uint32_t>(index)}) == value) {
-            ctx.gpr[2] = low;
-            ctx.gpr[3] = high;
-            return;
-        }
-        if (key < rank) break;
-    }
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-}
-
 // func_089D6284(target, a1, mode, holder): a record r is the word of a value object func_089D5DF4 fills
 // (func_08A5BB7C(0x08CA6E2C) when 0). Mode 0: func_08A85B1C(temp, r->+0x2C) builds a value object that goes to target.
 // Mode 1: r->+0x2C = holder->+0's virtual slot 0x3C (func_08A5BB7C(0x08CA6DE0) first when that object is 0). Other modes:
@@ -2230,7 +2200,6 @@ void func_088FA42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT111(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_111::name, gt::ReturnKind::kind)
 // HOT111(0x0885BFE0u, func_0885BFE0, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT111(0x0892F95Cu, func_0892F95C, DoubleWord);
 HOT111(0x089D6284u, func_089D6284, Word);
 HOT111(0x08C3DDB8u, func_08C3DDB8, Word);
 // HOT111(0x088AAE08u, func_088AAE08, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

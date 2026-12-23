@@ -163,14 +163,6 @@ void func_08AF7FA0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08D40000u;
 }
 
-// Tail-calls 0x08927B04 with the word at self + 8 + index*4 as a0.
-void func_08917A58(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[4] + (ctx.gpr[5] << 2);
-    ctx.gpr[5] = slot;
-    const u32 value = word(rt, slot + 0x8u);
-    gt::tail_call(ctx, 0x08927B04u, {value, slot, ctx.gpr[6], ctx.gpr[7]});
-}
-
 // Signed byte at *(self+0x10) + index; returns it in v0 and the address in v1.
 void func_0892C7B8(Runtime &rt, AllegrexContext &ctx) {
     const u32 base = word(rt, ctx.gpr[4] + 0x10u);
@@ -311,7 +303,6 @@ SHAPE45(0x08AF7F70u, func_08AF7F70, Word);
 SHAPE45(0x08AF7F7Cu, func_08AF7F7C, Word);
 SHAPE45(0x08AF7F88u, func_08AF7F88, Word);
 SHAPE45(0x08AF7FA0u, func_08AF7FA0, Word);
-SHAPE45(0x08917A58u, func_08917A58, Word);
 SHAPE45(0x0892C7B8u, func_0892C7B8, Word);
 SHAPE45(0x0894CC9Cu, func_0894CC9C, Word);
 SHAPE45(0x08956174u, func_08956174, Word);

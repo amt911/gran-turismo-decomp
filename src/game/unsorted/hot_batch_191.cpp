@@ -584,43 +584,6 @@ void func_088FB2D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = code;
     ctx.gpr[3] = code;
 }
-// 0x0891635C (a0 = the object, a1 = a float[4] source): calls 0x08B344E0 on the object's +0x38 sub-object, then copies the four
-// floats of the source to the object's +0x28 vector; v0 = that vector. Tail-calls 0x08B3457C.
-void func_0891635C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 vector = object + 0x28u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = object + 0x38u;
-        call_here(rt, ctx, 0x08B344E0u);
-        for (u32 i = 0u; i < 4u; ++i) put_float(rt, vector + 4u * i, float_at(rt, source + 4u * i));
-        ctx.gpr[2] = vector;
-    }
-    jump(ctx, 0x08B3457Cu);
-}
-// 0x08920064 (a1 = the object, a2 = an index): when the index is not negative, calls 0x088DC90C(object, index); when that returns 1,
-// tail-calls 0x088DCD90(object, index). Otherwise (or when it returns anything else) returns 0.
-void func_08920064(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    const u32 index = ctx.gpr[6];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = index;
-        if (static_cast<s32>(index) >= 0) {
-            call_here(rt, ctx, 0x088DC90Cu);
-            ctx.gpr[3] = 1u;
-            tail = ctx.gpr[2] == 1u;
-        }
-    }
-    if (tail) {
-        jump(ctx, 0x088DCD90u);
-    } else {
-        ctx.gpr[2] = 0u;
-    }
-}
 // 0x08938AA4 (a0 = the object, a1 = a record): stores the record at obj+4 and its base (record + 0x10) at obj+0xC, then the entry at
 // base + 8 * word(record + 8). When bit 0 of the record's half-word at +4 is set, obj+0x10..0x20 get the entry pointers and the
 // chained address (v0 = entry + word(entry), then + word of that, stored at +0x24); otherwise v0 = 0 and obj+0x24 = the entry.
@@ -1266,8 +1229,6 @@ HOT191(0x08B08EB4u, func_08B08EB4, Word);
 HOT191(0x088984E4u, func_088984E4, Word);
 HOT191(0x088E855Cu, func_088E855C, DoubleWord);
 HOT191(0x088FB2D0u, func_088FB2D0, Word);
-HOT191(0x0891635Cu, func_0891635C, Word);
-HOT191(0x08920064u, func_08920064, Word);
 HOT191(0x08938AA4u, func_08938AA4, Word);
 HOT191(0x08968770u, func_08968770, Word);
 // HOT191(0x089BF568u, func_089BF568, Word);  // no comparable synthetic case yet

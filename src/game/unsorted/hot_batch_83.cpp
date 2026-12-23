@@ -406,57 +406,6 @@ void func_08BE43E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B8E380u, {self + 4u, a1, a1, 1u});
 }
 
-// func_0890B2F4(out): a 0x18-byte settings object from func_08B62344(0x18): [0] = 0, byte [4] = 1, [8] = D_08CC57B0, [0xC] = 0x40333333 (2.8f), [0x10] = 0x461C4000, [0x14] = 0x3CBF258C; out[0] = it. out[4] is
-// the guarded static D_08D769D8: while the guard byte D_08D769D0 is 0, func_08B6441C(guard) decides whether this call initialises it (D_08D769D8 = D_08CC5660 and func_08B64494(guard)); out[4] = D_08D769D8.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C answering 0 (the guard was taken by another caller: out[4] = D_08D769D8 without initialising).
-void func_0890B2F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t block = call_keep(rt, ctx, 0x08B62344u, {0x18u});
-    rt.memory().store8(block + 4u, 1u);
-    put(rt, block, 0u);
-    put(rt, block + 0x14u, 0x3CBF258Cu);
-    put(rt, block + 8u, 0x08CC57B0u);
-    put(rt, block + 0xCu, 0x40333333u);
-    put(rt, block + 0x10u, 0x461C4000u);
-    constexpr std::uint32_t kGuard = 0x08D769D0u, kStatic = 0x08D769D8u;
-    put(rt, out, block);
-    ctx.gpr[2] = static_cast<std::uint32_t>(byte_at(rt, kGuard));
-    ctx.gpr[4] = kGuard;
-    if (byte_at(rt, kGuard) == 0) {
-        if (call_keep(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
-            put(rt, kStatic, 0x08CC5660u);
-            ctx.gpr[4] = kGuard;
-            (void)call_keep(rt, ctx, 0x08B64494u, {kGuard});
-        }
-    }
-    put(rt, out + 4u, kStatic);
-}
-// func_0890B2F4 with other constants:
-void func_0890B218(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t block = call_keep(rt, ctx, 0x08B62344u, {0x18u});
-    rt.memory().store8(block + 4u, 1u);
-    put(rt, block, 0u);
-    put(rt, block + 0x14u, 0x3CBF258Cu);
-    put(rt, block + 8u, 0x08CC57B0u);
-    put(rt, block + 0xCu, 0x40333333u);
-    put(rt, block + 0x10u, 0x461C4000u);
-    constexpr std::uint32_t kGuard = 0x08D769D0u, kStatic = 0x08D769D8u;
-    put(rt, out, block);
-    ctx.gpr[2] = static_cast<std::uint32_t>(byte_at(rt, kGuard));
-    ctx.gpr[4] = kGuard;
-    if (byte_at(rt, kGuard) == 0) {
-        if (call_keep(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
-            put(rt, kStatic, 0x08CC5660u);
-            ctx.gpr[4] = kGuard;
-            (void)call_keep(rt, ctx, 0x08B64494u, {kGuard});
-        }
-    }
-    put(rt, out + 4u, kStatic);
-}
-
 // func_08B66524(x) (f12): the sine by range: |x| (bit pattern, sign cleared) up to 0x3F490FD8 (pi / 4): func_08B6DEF8(0, x, 0) (the sine kernel: an odd polynomial, x * z); a non-finite x (above 0x7F7FFFFF) answers x - x; otherwise
 // func_08B6BAFC(&y) reduces x into y0, y1 (the stack) and the quadrant (v0 & 3): 0 -> kernel_sin(1, y0, y1) (func_08B6DEF8), 1 -> kernel_cos(y0, y1) (func_08B6D564, the 1 - z/2 polynomial), 2 -> -kernel_sin(1, y0, y1), 3 -> -kernel_cos(y0, y1).
 // The same shape as batch 81's func_08B662C4 (the cosine by range) with the quadrants swapped, as sin and cos are. f0 is compared (ReturnKind::Float).
@@ -514,6 +463,4 @@ HOT83(0x08C3C6D4u, func_08C3C6D4, Word);
 HOT83(0x08C1ED14u, func_08C1ED14, Word);
 HOT83(0x08B487B8u, func_08B487B8, Word);
 HOT83(0x08BE43E4u, func_08BE43E4, Word);
-HOT83(0x0890B2F4u, func_0890B2F4, Word);
-HOT83(0x0890B218u, func_0890B218, Word);
 HOT83(0x08B66524u, func_08B66524, Float);

@@ -400,34 +400,6 @@ void func_088F77F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, self + 0x4u, ctx.fpr[13] * result);
     ctx.gpr[2] = flag;
 }
-// a0 = self: its vtable at +0 becomes 0x08CC5AE8; the object at +0x204, when set, gets its virtual at +4 called (a0 = object) and
-// the pointer is cleared; the words at +0x20C and at ten offsets from +0x238 to +0x3CC become 0x08CC6130. Then a tail jump to
-// 0x08925FF8 with a0 = self and v0 = 0x08CC6130.
-void func_0891A344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, 0x08CC5AE8u);
-        const u32 member = word(rt, self + 0x204u);
-        ctx.gpr[2] = 0x08CC5AE8u;
-        ctx.gpr[3] = member;
-        ctx.gpr[4] = member;
-        if (member != 0u) {
-            ctx.gpr[2] = word(rt, member);
-            const u32 method = word(rt, ctx.gpr[2] + 0x4u);
-            ctx.gpr[3] = method;
-            call_here(rt, ctx, method);
-            put(rt, self + 0x204u, 0u);
-        }
-        ctx.gpr[2] = 0x08CC6130u;
-        put(rt, self + 0x20Cu, 0x08CC6130u);
-        ctx.gpr[4] = self;
-        for (const u32 offset : {0x3CCu, 0x3A0u, 0x374u, 0x348u, 0x31Cu, 0x2F0u, 0x2C4u, 0x294u, 0x268u, 0x238u}) {
-            put(rt, self + offset, 0x08CC6130u);
-        }
-    }
-    jump(ctx, 0x08925FF8u);
-}
 // a0 = self: the vtable 0x08CCB3F0 at +0 and 0x08CCB5DC at +0x38 are set; 0x08BE5C0C(word(self+0xA8), word(self+0xAC), frame)
 // runs first. The range [word(self+0xA8), word(self+0xAC)) is rounded down to whole 8-byte steps (count = (end - begin) >> 3, times 8)
 // and, when begin is set, 0x08A5BC54(begin, count, 4) runs; then 0x089D8D30(self, count, 4).
@@ -1001,7 +973,6 @@ HOT198(0x088B6758u, func_088B6758, Word);
 // HOT198(0x088E6D90u, func_088E6D90, DoubleWord);  // no comparable synthetic case yet
 HOT198(0x088F3400u, func_088F3400, Word);
 HOT198(0x088F77F4u, func_088F77F4, Word);
-HOT198(0x0891A344u, func_0891A344, Word);
 // HOT198(0x089A1214u, func_089A1214, Word);  // no comparable synthetic case yet
 // HOT198(0x089A3FECu, func_089A3FEC, Word);  // no comparable synthetic case yet
 // HOT198(0x089A4070u, func_089A4070, Word);  // no comparable synthetic case yet

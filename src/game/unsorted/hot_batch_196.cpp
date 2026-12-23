@@ -200,92 +200,6 @@ void func_088E43D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Calls 08B344E0 on a0 + 0x10, then clears the byte +0xB of a0 and calls 088FE6BC on a0, 088FE308 on a0, 08B3457C and 08B28DC4 on a0 + 0x10.
 // When the word at +4 is nonzero, calls its virtual slot 0 (a0 = that object, a1 = the word at +0), then clears the words at +0 and +4.
 void func_088FE99C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4] + 0x10u; G[17] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08B344E0u); G[4] = G[17]; store8(G[17] + 0xBu, 0u); call_here(rt, ctx, 0x088FE6BCu); G[4] = G[17]; call_here(rt, ctx, 0x088FE308u); G[4] = G[16]; call_here(rt, ctx, 0x08B3457Cu); G[4] = G[16]; call_here(rt, ctx, 0x08B28DC4u); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[17]); call_here(rt, ctx, G[2]); put(rt, G[17], 0u); } put(rt, G[17] + 4u, 0u); } G[16] = s0; G[17] = s1; }
-// Smallest squared distance from the point in a1 to the `count` points (12 bytes each, count = halfword +2 of the object in
-// a0, points from the word at +0xC). The largest float when there are none. Returns it in f0.
-void func_08908DD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 count = load16(ctx.gpr[4] + 2u);
-    ctx.gpr[6] = count;
-    ctx.gpr[1] = 0x7F7FFFFFu;
-    float best = std::bit_cast<float>(0x7F7FFFFFu);
-    u32 cursor = word(rt, ctx.gpr[4] + 0xCu);
-    if (static_cast<s32>(count) > 0) {
-        const float qx = float_at(rt, ctx.gpr[5] + 0u);
-        const float qy = float_at(rt, ctx.gpr[5] + 4u);
-        const float qz = float_at(rt, ctx.gpr[5] + 8u);
-        u32 index = 0u;
-        do {
-            const float dx = qx - float_at(rt, cursor);
-            const float dy = qy - float_at(rt, cursor + 4u);
-            const float dz = qz - float_at(rt, cursor + 8u);
-            const float d2 = dx * dx + dy * dy + dz * dz;
-            if (d2 < best) best = d2;
-            cursor += 0xCu;
-            index += 1u;
-            ctx.gpr[3] = index;
-        } while (index != count);
-    }
-    ctx.gpr[2] = cursor;
-    ctx.fpr[0] = best;
-    ctx.fpr[6] = best;
-}
-void func_0891C7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = G[4];
-    const u32 a = G[6];
-    const u32 b = G[7];
-    const float scale = ctx.fpr[12];
-    float lo = 0.0f;
-    float hi = 0.0f;
-    float prod = 0.0f;
-    for (u32 offset = 0u; offset < 0xCu; offset += 4u) {
-        const float a_lo = float_at(rt, a + offset);
-        prod = psp_mul(scale, float_at(rt, b + offset) - a_lo);
-        lo = a_lo + prod;
-        put_float(rt, out + offset, lo);
-        const float a_hi = float_at(rt, a + offset + 0xCu);
-        prod = psp_mul(scale, float_at(rt, b + offset + 0xCu) - a_hi);
-        hi = a_hi + prod;
-        put_float(rt, out + offset + 0xCu, hi);
-    }
-    ctx.fpr[2] = lo;
-    ctx.fpr[1] = hi;
-    ctx.fpr[0] = prod;
-    const float a6 = float_at(rt, a + 0x18u);
-    const float prod6 = psp_mul(float_at(rt, b + 0x18u) - a6, scale);
-    const float out6 = a6 + prod6;
-    put_float(rt, out + 0x18u, out6);
-    ctx.fpr[1] = out6;
-    ctx.fpr[0] = prod6;
-    G[2] = out;
-    G[3] = out + 8u;
-    G[4] = a + 8u;
-    G[5] = b + 8u;
-}
-// Calls the object's virtual slot +0x44 (the word at the vtable +0x44), then sets its fields: float -90 at +0x200, 360 at
-// +0x20C, 10 at +0x218, and zero words at +0x1F8, +0x1FC, +0x204, +0x208, +0x210, +0x214, +0x238 and +0x23C.
-void func_0891C8A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    const u32 self = ctx.gpr[4];
-    const u32 vtable = word(rt, self);
-    const u32 method = word(rt, vtable + 0x44u);
-    ctx.gpr[4] = self;
-    call_here(rt, ctx, method);
-    const u32 a = self + 0x1F8u;
-    const u32 b = self + 0x204u;
-    const u32 c = self + 0x210u;
-    put_float(rt, a + 8u, -90.0f);
-    put(rt, a + 4u, 0u);
-    put_float(rt, b + 8u, 360.0f);
-    put(rt, b + 4u, 0u);
-    put_float(rt, c + 8u, 10.0f);
-    put(rt, c + 4u, 0u);
-    put(rt, self + 0x1F8u, 0u);
-    put(rt, self + 0x204u, 0u);
-    put(rt, self + 0x23Cu, 0u);
-    put(rt, self + 0x210u, 0u);
-    put(rt, self + 0x238u, 0u);
-    ctx.gpr[2] = a;
-}
 void func_08927A0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; call_here(rt, ctx, 0x08927120u); G[3] = word(rt, G[2]); G[4] = G[2]; G[2] = word(rt, G[3] + 0x24u); call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[16]; call_here(rt, ctx, 0x08B4E734u); G[2] = load8(G[17] + 0x2107u); G[1] = 0x3FC90FDBu; ctx.fpr[12] = std::bit_cast<float>(G[1]); G[4] = G[16]; tail = G[2] != 0u; } G[16] = s0; G[17] = s1; if (tail) jump(ctx, 0x08B4F47Cu); }
 void func_08939178(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x90u);
@@ -595,9 +509,6 @@ HOT196(0x088A6628u, func_088A6628, Word);
 // HOT196(0x088D2C8Cu, func_088D2C8C, Word);  // no comparable synthetic case yet
 // HOT196(0x088E43D0u, func_088E43D0, Word);  // no comparable synthetic case yet
 // HOT196(0x088FE99Cu, func_088FE99C, Word);  // no comparable synthetic case yet
-HOT196(0x08908DD0u, func_08908DD0, Float);
-HOT196(0x0891C7C4u, func_0891C7C4, Word);
-HOT196(0x0891C8A4u, func_0891C8A4, Word);
 // HOT196(0x08927A0Cu, func_08927A0C, Word);  // compared equal, but the synthetic sabotage went undetected: not verified
 HOT196(0x08939178u, func_08939178, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet

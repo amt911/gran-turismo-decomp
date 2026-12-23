@@ -45,38 +45,6 @@ void func_08915C38(Runtime &rt, AllegrexContext &ctx) {
     if (tail) tail_call(ctx, 0x0893BCDCu, {result, a2, a3});
 }
 
-void func_08930F10(Runtime &rt, AllegrexContext &ctx) {
-    const u32 s1 = ctx.gpr[4];
-    const u32 s2 = ctx.gpr[5];
-    u32 a0 = 0;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        u32 v0 = call_indirect(rt, ctx, 0x08930170u, {s1, s2, ctx.gpr[6], ctx.gpr[7]});
-        u32 v1 = ctx.gpr[3];
-        a0 = v0;
-        if (v0 == 0xFFFFFFFFu) {
-            a0 = s1;
-            if (v1 == 0xFFFFFFFFu) {
-                v0 = call_indirect(rt, ctx, 0x08930110u, {s1, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-                v1 = ctx.gpr[3];
-                a0 = v0;
-                if (v0 == 0xFFFFFFFFu) {
-                    a0 = 0;
-                    if (v1 == 0xFFFFFFFFu) {
-                        ctx.gpr[2] = 0u;
-                        return;
-                    }
-                    a0 = v0;
-                }
-            } else {
-                a0 = v0;
-            }
-        }
-        a0 = call_indirect(rt, ctx, 0x08930338u, {a0, v1, s2, ctx.gpr[7]});
-    }
-    ctx.gpr[2] = a0;
-}
-
 // Object with a vtable at the first word: stores its vtable, then a counter-driven walk.
 
 void func_089D9F7C(Runtime &rt, AllegrexContext &ctx) {
@@ -309,7 +277,6 @@ void func_08AAD678(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1582::name, gt::ReturnKind::kind)
 NEWM(0x08915C38u, func_08915C38, Word);
-NEWM(0x08930F10u, func_08930F10, Word);
 NEWM(0x089D9F7Cu, func_089D9F7C, Word);
 NEWM(0x08AC27D8u, func_08AC27D8, Word);
 NEWM(0x08ADB988u, func_08ADB988, Word);

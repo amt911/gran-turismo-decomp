@@ -579,64 +579,6 @@ void func_08866DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = last;
     call_set(rt, ctx, 0x0888A058u, {list, frame.at(0u), area, last});
 }
-// 0x08921AF0 (a0 = the output record, a1 = the owner, a2 = the kind; v0 = the record): the record is cleared (four words +0 .. +0xC and the pair at +0x10 / +0x14), +0x18 = 50.0 and then
-// the owner's float +0x1F8, +0x1C = the default flags word 0x08C8A87C. 0x0892074C(owner, kind) = 1 with a kind below 30 asks the owner's object at +0x244 (virtual +0xC8, record
-// on the frame) and copies its six floats (+0 / +4 / +8 / +0xC, +0x10 / +0x14) and the scale at +0x18 into the record; kind 6 then nudges +8 by 3.4, +4 by 0.8 and sets +0xC to -0.1;
-// a scale of 0 or less is the owner's +0x1F8 again. Otherwise a kind below 30 is checked with 0x089200F4(owner, kind): equal to 1 sets +4 = 1.0, the flags word
-// (0x08C8A87C without bit 0, | 0x14) at +0x1C and clears +0 / +8.
-void func_08921AF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    const u32 kind = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x34u}, {18u, 0x28u}, {16u, 0x20u}, {20u, 0x30u}, {19u, 0x2Cu}, {17u, 0x24u}, {31u, 0x38u}});
-    const u32 flags = word(rt, 0x08C8A87Cu);
-    const auto from_bits = [](u32 bits) { return std::bit_cast<float>(bits); };
-    put(rt, record, 0u);
-    put(rt, record + 4u, 0u);
-    put(rt, record + 8u, 0u);
-    put(rt, record + 0xCu, 0u);
-    put(rt, record + 0x10u, 0u);
-    put(rt, record + 0x14u, 0u);
-    put_float(rt, record + 0x18u, from_bits(0x42480000u));
-    put(rt, record + 0x1Cu, flags);
-    put_float(rt, record + 0x18u, float_at(rt, owner + 0x1F8u));
-    const u32 state = call_set(rt, ctx, 0x0892074Cu, {owner, kind});
-    ctx.gpr[2] = record;
-    if (state == 1u) {
-        if (static_cast<s32>(kind) >= 0x1E) return;
-        const u32 object = word(rt, owner + 0x244u);
-        const u32 shape = frame.at(0u);
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0xC8u), {shape, object, kind});
-        const float scale = float_at(rt, shape + 0x18u);
-        put_float(rt, record + 8u, float_at(rt, shape + 8u));
-        put_float(rt, record + 4u, float_at(rt, shape + 4u));
-        put_float(rt, record + 0xCu, float_at(rt, shape + 0xCu));
-        put_float(rt, record, float_at(rt, shape));
-        put_float(rt, record + 0x14u, float_at(rt, shape + 0x14u));
-        put_float(rt, record + 0x10u, float_at(rt, shape + 0x10u));
-        put_float(rt, record + 0x18u, scale);
-        if (kind == 6u) {
-            const float z = float_at(rt, record + 8u);
-            const float x = float_at(rt, record + 4u);
-            put_float(rt, record + 0xCu, from_bits(0xBDCCCCCDu));
-            put_float(rt, record + 8u, z + from_bits(0x4059999Au));
-            put_float(rt, record + 4u, x + from_bits(0x3F4CCCCDu));
-        }
-        if (float_at(rt, record + 0x18u) <= 0.0f) put_float(rt, record + 0x18u, float_at(rt, owner + 0x1F8u));
-        ctx.gpr[2] = record;
-        return;
-    }
-    if (static_cast<s32>(kind) >= 0x1E) return;
-    ctx.gpr[4] = owner;
-    if (call_set(rt, ctx, 0x089200F4u, {owner, kind}) == 1u) {
-        put_float(rt, record + 4u, from_bits(0x3F800000u));
-        put(rt, record + 0x1Cu, (flags & ~1u) | 0x14u);
-        put(rt, record, 0u);
-        put(rt, record + 8u, 0u);
-    }
-    ctx.gpr[2] = record;
-}
 // 0x089BD694 (a0 = the object; v0 from the last call, unchanged when there is nothing to do): with a node list at +0x5C whose first lookup 0x08BFE8D8 does not return the list's
 // own head (+4), the entry (lookup + 0x14) is turned into a record (0x089FCC10 into frame +8) whose string +0x68 is copied (0x08A5D424) to frame +0xC; when that holds an object,
 // its virtual +0x1C(object, frame + 0x10, frame + 4 string) fills a second record, which 0x089BA4D8(record, 0x089BD668(object)) and 0x089B8F38(record's +0x48, first record, record)
@@ -851,7 +793,6 @@ HOT330(0x08B9CC90u, func_08B9CC90, Word);
 // HOT330(0x08C252FCu, func_08C252FC, Word);  // no comparable synthetic case yet
 HOT330(0x08C779C8u, func_08C779C8, Word);
 HOT330(0x08866DF8u, func_08866DF8, Word);
-HOT330(0x08921AF0u, func_08921AF0, Word);
 HOT330(0x089BD694u, func_089BD694, Word);
 HOT330(0x089DDCC4u, func_089DDCC4, Word);
 HOT330(0x089DDEA4u, func_089DDEA4, Word);

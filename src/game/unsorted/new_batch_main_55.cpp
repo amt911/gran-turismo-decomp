@@ -252,18 +252,6 @@ void func_08A67218(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx,
 void func_08A67428(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 40u, 0x08CD2ED0u, 0x08A90480u); }
 void func_08A6758C(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 41u, 0x08CD2EF8u, 0x08A90480u); }
 void func_08A67C28(Runtime &rt, AllegrexContext &ctx) { tag_initializer(rt, ctx, 48u, 0x08CD3010u, 0x08A6972Cu); }
-// 0x08930DD8: v0 = (the word at +8 of the callee's 0x30-byte frame) / 4 rounded toward zero.
-void func_08930DD8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08930D20u, {ctx.gpr[4], ctx.gpr[5], frame.at(0)});
-    const s32 value = static_cast<s32>(word(rt, frame.at(8)));
-    const u32 biased = static_cast<u32>(value) + 3u;
-    const u32 negative = value < 0 ? 1u : 0u;
-    ctx.gpr[4] = biased;
-    ctx.gpr[3] = negative;
-    ctx.gpr[2] = static_cast<u32>((negative != 0u ? static_cast<s32>(biased) : value) >> 2);
-}
-
 // --- 132-byte functions
 // 0x08804028: run the static constructors once (guard byte at 0x08CE1400): while the word the cursor at 0x08CDC504 points at
 // is non-zero, advance the cursor and call it; then func_08B76A84(0x08C7C430) and the guard byte = 1.
@@ -459,7 +447,6 @@ NEW_MAIN55(0x08A67218u, func_08A67218, Word);
 NEW_MAIN55(0x08A67428u, func_08A67428, Word);
 NEW_MAIN55(0x08A6758Cu, func_08A6758C, Word);
 NEW_MAIN55(0x08A67C28u, func_08A67C28, Word);
-NEW_MAIN55(0x08930DD8u, func_08930DD8, Word);
 NEW_MAIN55(0x088A3544u, func_088A3544, Word);
 NEW_MAIN55(0x088E6D90u, func_088E6D90, DoubleWord);
 NEW_MAIN55(0x089A1214u, func_089A1214, Word);

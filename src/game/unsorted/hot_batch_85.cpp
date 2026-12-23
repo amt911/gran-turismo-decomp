@@ -246,18 +246,6 @@ void func_08B52D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B54F24u, {0x08D695C8u, a0, a1, a2});
 }
 
-// func_08936268(this): v0 = 0; when the signed byte this[0x10] is not -1, a tail call of func_08936238(this, that byte). (Sibling of func_08935F64, batch 64: here a2 holds the byte as well.)
-// Branches the routes do not take: the byte -1 (v0 = 0, no tail call).
-void func_08936268(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t value = static_cast<std::uint32_t>(static_cast<std::int32_t>(byte_at(rt, self + 0x10u)));
-    ctx.gpr[6] = value;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[2] = 0u;
-    if (value == 0xFFFFFFFFu) return;
-    tail_call(ctx, 0x08936238u, {self, value});
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // func_08C40554(this, source, count): func_08C402FC(this, source, count) first; then, when source[0] (the element array) is not 0 and count is not 0, count elements of 32 bytes are built in place: func_08AF7684(array +
@@ -500,7 +488,6 @@ HOT85(0x08B9B6E0u, func_08B9B6E0, Word);
 HOT85(0x08B3A410u, func_08B3A410, Word);
 HOT85(0x08BD2CB8u, func_08BD2CB8, Word);
 HOT85(0x08B52D70u, func_08B52D70, Word);
-HOT85(0x08936268u, func_08936268, Word);
 // Not registered: every compared case swaps two empty trees (no memory changed).
 // HOT85(0x08C1CE44u, func_08C1CE44, Word);
 HOT85(0x08C40554u, func_08C40554, Word);
