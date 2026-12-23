@@ -193,6 +193,29 @@ void func_089B8A10(Runtime &rt, AllegrexContext &ctx) { find_in_chain(rt, ctx); 
 // 0x08AADA3C (a0 = base): 0x08AAD7A0(base) first. A null base gives v0 = 0x8000; else 0x800 pairs of calls walk down the block
 // from base + 0x8000 - 0x10 in steps of 0x10: 0x08A5B9EC(p + 0xC), then 0x08A69D68(p + 8).
 
+// 0x08A9DD70 (a0 = self): 0x08A9DCB0(0) gives a value stored at sp+0, then 0x08A5BAB8(self, sp); the probe 0x08A9DCB0(0) with
+// its byte +0x7C nonzero returns the probe; else 0x08A9C340(0x08A9DCB0(0)).
+void func_08A9DD70(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[4] = 0u;
+    const u32 first = call_regs(rt, ctx, 0x08A9DCB0u);
+    ctx.gpr[4] = self;
+    ctx.gpr[5] = ctx.gpr[29];
+    put(rt, ctx.gpr[29], first);
+    call_regs(rt, ctx, 0x08A5BAB8u);
+    ctx.gpr[4] = 0u;
+    const u32 probe = call_regs(rt, ctx, 0x08A9DCB0u);
+    if (rt.memory().load8(probe + 0x7Cu) != 0u) {
+        ctx.gpr[2] = probe;
+        return;
+    }
+    ctx.gpr[4] = 0u;
+    const u32 made = call_regs(rt, ctx, 0x08A9DCB0u);
+    ctx.gpr[4] = made;
+    call_regs(rt, ctx, 0x08A9C340u);
+}
+
 // 0x08AB97E0: the list at 0x08D7717C (node: next +0, item +4); the vtable slot 0x24 of each item answering nonzero gives 1; else 0.
 void func_08AB97E0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -230,4 +253,5 @@ NEW1570(0x0899360Cu, func_0899360C);
 NEW1570(0x08999970u, func_08999970);
 NEW1570(0x089B89B4u, func_089B89B4);
 NEW1570(0x089B8A10u, func_089B8A10);
+NEW1570(0x08A9DD70u, func_08A9DD70);
 NEW1570(0x08AB97E0u, func_08AB97E0);

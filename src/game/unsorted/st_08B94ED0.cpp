@@ -163,33 +163,6 @@ void func_08B958E8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B64654u, {object});
 }
 
-// Formats (list, format, up to six variadic words) into a temporary, makes a string of it and appends that string to the
-// list (cursor at +4, end at +8), then releases the temporary.
-void func_08B96B54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 list = argument(ctx, 0);
-    const u32 format = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x440u);
-    const u32 string = frame.at(4u);
-    const u32 text = frame.at(0xCu);
-    const u32 variadic = frame.at(0x428u);
-    for (u32 i = 0u; i < 6u; ++i) put(rt, variadic + i * 4u, argument(ctx, 2u + i));
-    call(rt, ctx, guest::vsprintf, {text, format, variadic});
-    call(rt, ctx, 0x08B93CD8u, {string, text, frame.at(1u)});
-    u32 cursor = word(rt, list + 4u);
-    if (cursor != word(rt, list + 8u)) {
-        if (cursor != 0u) {
-            call(rt, ctx, 0x08B9432Cu, {cursor, string});
-            cursor = word(rt, list + 4u);
-        }
-        put(rt, list + 4u, cursor + 4u);
-    } else {
-        call(rt, ctx, 0x08B96974u, {list, cursor, string});
-    }
-    const u32 data = word(rt, string);
-    give(ctx, kEmptyStringRep_139);
-    release_string_139(rt, ctx, data, frame.at(0u));
-}
-
 // Reverse character search: (pointer to a text pointer, character, start position). Returns the last index at or before
 // the start where the character is, or -1.
 void func_08B99550(Runtime &rt, AllegrexContext &ctx) {
@@ -388,7 +361,6 @@ GT_DECOMP(0x08B951FCu, gt::game::st_08B94ED0::func_08B951FC, gt::ReturnKind::Wor
 GT_DECOMP(0x08B953B4u, gt::game::st_08B94ED0::func_08B953B4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B95484u, gt::game::st_08B94ED0::func_08B95484, gt::ReturnKind::Word);
 GT_DECOMP(0x08B958E8u, gt::game::st_08B94ED0::func_08B958E8, gt::ReturnKind::Word);
-GT_DECOMP(0x08B96B54u, gt::game::st_08B94ED0::func_08B96B54, gt::ReturnKind::Word);
 GT_DECOMP(0x08B99550u, gt::game::st_08B94ED0::func_08B99550, gt::ReturnKind::Word);
 GT_DECOMP(0x08B9A5C4u, gt::game::st_08B94ED0::func_08B9A5C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B9E3B8u, gt::game::st_08B94ED0::func_08B9E3B8, gt::ReturnKind::Word);

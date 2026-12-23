@@ -47,35 +47,6 @@ static void give_text_012(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, 
 
 } // namespace
 
-// For count > 0: asks the object in `slot` (virtual +0x4C) for a text built over a default in a 0x100-byte buffer, and gives
-// `out` a 64-bit integer object made from what 0x08930170 reads in it. Arguments: out holder, count, object slot.
-void func_0883BFE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 slot = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x120u);
-    if (count <= 0) {
-        give(ctx, 0x08C90000u);
-        return;
-    }
-    const u32 holder = frame.at(0u);
-    const u32 buffer = frame.at(4u);
-    const u32 first = word(rt, 0x08C8821Cu);
-    const u32 second = word(rt, 0x08C8821Cu + 4u);
-    const u32 third = word(rt, 0x08C8821Cu + 8u);
-    put(rt, buffer, first);
-    put(rt, buffer + 4u, second);
-    put(rt, buffer + 8u, third);
-    call(rt, ctx, guest::memset, {frame.at(0x10u), 0u, 0xF4u, third});
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9BD48u});
-    const u32 source = call_virtual(rt, ctx, object, 0x4Cu, {object});
-    call(rt, ctx, 0x0893119Cu, {source, buffer, 0x100u});
-    const u64 number = call_wide(rt, ctx, 0x08930170u, {buffer});
-    call(rt, ctx, guest::new_long_object, {holder, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32)});
-    move_holder_012(rt, ctx, out, holder);
-}
-
 // For mode >= 2: sets up a context from `source`, draws it with the object at source+4 (virtual +0x3C) in its own colour made
 // opaque, over a record of four 1.0f and -1, and gives the result to `out`. Arguments: out holder, mode, source.
 void func_0883C4B4(Runtime &rt, AllegrexContext &ctx) {
@@ -325,7 +296,6 @@ void func_0883E228(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0883BFE8
 } // namespace gt::game
 
-GT_DECOMP(0x0883BFE8u, gt::game::st_0883BFE8::func_0883BFE8, gt::ReturnKind::Word);
 GT_DECOMP(0x0883C4B4u, gt::game::st_0883BFE8::func_0883C4B4, gt::ReturnKind::Word);
 GT_DECOMP(0x0883C7ECu, gt::game::st_0883BFE8::func_0883C7EC, gt::ReturnKind::Word);
 GT_DECOMP(0x0883CB34u, gt::game::st_0883BFE8::func_0883CB34, gt::ReturnKind::Word);

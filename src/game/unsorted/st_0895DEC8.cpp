@@ -221,37 +221,6 @@ void func_0895DEC8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, next_gear);
 }
 
-// Calls 0x08B49D7C with f13 * f12 and writes six floats through arguments 0-5: two values scaled by f16 and f15 over f14,
-// their doubles, and the constants 0.3 and 0.7.
-void func_0895EE04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first_out = argument(ctx, 0);
-    const u32 second_out = argument(ctx, 1);
-    const u32 first_double_out = argument(ctx, 2);
-    const u32 second_double_out = argument(ctx, 3);
-    const u32 low_out = argument(ctx, 4);
-    const u32 high_out = argument(ctx, 5);
-    const float divisor = float_argument(ctx, 2);
-    const float first_factor = float_argument(ctx, 3);
-    const float second_factor = float_argument(ctx, 4);
-    const float input = psp_mul(float_argument(ctx, 1), float_argument(ctx, 0));
-    GuestFrame frame(ctx, 0x30u);
-    const float result = call_float(rt, ctx, 0x08B49D7Cu, {}, {input});
-    const float doubled = result + result;
-    const float low = float_of(0x3E99999Au);
-    const float inverse = low / divisor;
-    const float two = float_of(0x3FFFFFFFu);
-    const float second_scaled = psp_mul(doubled, second_factor);
-    const float first_scaled = psp_mul(doubled, first_factor);
-    const float second = psp_mul(inverse, second_scaled / divisor);
-    const float first = psp_mul(first_scaled / divisor, inverse);
-    put_float(rt, first_out, first);
-    put_float(rt, second_out, second);
-    put_float(rt, first_double_out, psp_mul(float_at(rt, first_out), two));
-    put_float(rt, second_double_out, psp_mul(float_at(rt, second_out), two));
-    put_float(rt, low_out, low);
-    put_float(rt, high_out, float_of(0x3F333333u));
-}
-
 // Destructor of an object holding two shared pointers (+0 and +8): detaches each one (0x08B34888, 0x08B34B24 on a member
 // of the pointee), clears it and releases its block; the very last destroy is a tail call.
 void func_0896275C(Runtime &rt, AllegrexContext &ctx) {
@@ -375,7 +344,6 @@ void func_08969880(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x0895DEC8u, gt::game::st_0895DEC8::func_0895DEC8, gt::ReturnKind::Word);
-GT_DECOMP(0x0895EE04u, gt::game::st_0895DEC8::func_0895EE04, gt::ReturnKind::Word);
 GT_DECOMP(0x0896275Cu, gt::game::st_0895DEC8::func_0896275C, gt::ReturnKind::Void);
 GT_DECOMP(0x0896444Cu, gt::game::st_0895DEC8::func_0896444C, gt::ReturnKind::Word);
 GT_DECOMP(0x089644E4u, gt::game::st_0895DEC8::func_089644E4, gt::ReturnKind::Word);

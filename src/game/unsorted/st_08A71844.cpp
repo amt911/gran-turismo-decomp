@@ -40,35 +40,6 @@ static void replace_handle_374(Runtime &rt, AllegrexContext &ctx, u32 object) {
 
 } // namespace
 
-// (object): initialises the object: formats a text (0x08CB0A24), passes it to virtual +0x108, replaces the handle at
-// +0x38 and registers the five name/handler pairs and the two-argument pair 0x08CB0A58.
-void func_08A71844(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    format_and_send_374(rt, ctx, object, 0x08CB0A24u, frame.at(4u), frame.at(0u));
-    replace_handle_374(rt, ctx, object);
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0A34u, 0x08A71370u});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0A3Cu, 0x08A70F80u});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0A44u, 0x08A7150Cu});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0A48u, 0x08A70FD4u});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0A50u, 0x08A71594u});
-    call(rt, ctx, 0x08B878E8u, {object, 0x08CB0A58u, 0x08A71294u, 0x08A71294u});
-}
-
-// (object): same initialisation as 0x08A71844 for another class: formats 0x08CB0AC8, replaces the handle at +0x38,
-// registers four name/handler pairs and 0x08B8D51C(object, 0x08CB0AF0, 0x08A724B4, 0).
-void func_08A72364(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    format_and_send_374(rt, ctx, object, 0x08CB0AC8u, frame.at(4u), frame.at(0u));
-    replace_handle_374(rt, ctx, object);
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0AD0u, 0x08A71F70u});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0AD8u, 0x08A7210Cu});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0AE0u, 0x08A71EC8u});
-    call(rt, ctx, 0x08B87108u, {object, 0x08CB0AE8u, 0x08A71F1Cu});
-    call(rt, ctx, 0x08B8D51Cu, {object, 0x08CB0AF0u, 0x08A724B4u, 0u});
-}
-
 // (source, holder, -, object): reads the s16 at source + 0x14, multiplies it by the object's virtual +0x38 result and
 // puts the integer product into `holder` through a scratch (0x08A85B1C + holder_reset), then destroys the scratch.
 void func_08A736A8(Runtime &rt, AllegrexContext &ctx) {
@@ -170,18 +141,6 @@ void func_08A75D88(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, first);
 }
 
-// (self, arg): when the object at self + 8 exists, tail-calls its virtual +0x108(owner, arg, strlen(arg)).
-// Without one it returns with the registers unchanged.
-void func_08A7677C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 arg = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 owner = word(rt, self + 8u);
-    if (owner == 0u) return;
-    const u32 length = call(rt, ctx, guest::strlen, {arg});
-    tail_call(ctx, word(rt, word(rt, owner) + 0x108u), {owner, arg, length});
-}
-
 // (object, text, a2-t3 variadic): formats `text` with the variadic arguments (spilled at frame + 0x428, passed as
 // frame + 0) into the buffer at frame + 4, prefixed by word(object) << 2 spaces when the flag byte at +4 is set, passes
 // the buffer to 0x08A7677C(object, buffer), sets the flag to whether the last formatted byte is a newline and returns
@@ -250,14 +209,11 @@ void func_08A77BE4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08A71844
 } // namespace gt::game
 
-GT_DECOMP(0x08A71844u, gt::game::st_08A71844::func_08A71844, gt::ReturnKind::Word);
-GT_DECOMP(0x08A72364u, gt::game::st_08A71844::func_08A72364, gt::ReturnKind::Word);
 GT_DECOMP(0x08A736A8u, gt::game::st_08A71844::func_08A736A8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A7481Cu, gt::game::st_08A71844::func_08A7481C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A75738u, gt::game::st_08A71844::func_08A75738, gt::ReturnKind::Word);
 GT_DECOMP(0x08A75B38u, gt::game::st_08A71844::func_08A75B38, gt::ReturnKind::Word);
 GT_DECOMP(0x08A75D88u, gt::game::st_08A71844::func_08A75D88, gt::ReturnKind::Word);
-GT_DECOMP(0x08A7677Cu, gt::game::st_08A71844::func_08A7677C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A767ECu, gt::game::st_08A71844::func_08A767EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A76E94u, gt::game::st_08A71844::func_08A76E94, gt::ReturnKind::Word);
 GT_DECOMP(0x08A77BE4u, gt::game::st_08A71844::func_08A77BE4, gt::ReturnKind::Word);

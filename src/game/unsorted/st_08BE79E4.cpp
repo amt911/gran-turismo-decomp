@@ -187,38 +187,6 @@ void func_08BE9708(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, out);
 }
 
-// Adds an entry with the text a3 to the list of a0 before node a2. It is marked when flag a1 is set, a2 is the list end,
-// or the text sorts before the node's text. Returns the new 0x18-byte node.
-void func_08BE9C90(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 flag = argument(ctx, 1);
-    const u32 node = argument(ctx, 2);
-    const u32 text_holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 list_end = owner + 4u;
-    u32 mark = 1u;
-    if (flag == 0u && node != list_end) {
-        const u32 text = word(rt, text_holder);
-        const u32 node_text = word(rt, node + 0x10u);
-        const u32 length = word(rt, text - 0xCu);
-        const u32 node_length = word(rt, node_text - 0xCu);
-        const u32 shorter = node_length < length ? node_length : length;
-        s32 order = signed_of(length - node_length);
-        const u32 compared = call(rt, ctx, guest::memcmp, {text, node_text, shorter});
-        if (compared != 0u) order = signed_of(compared);
-        if (order >= 0) mark = 0u;
-    }
-    const u32 made = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    const u32 part = made + 0x10u;
-    if (part != 0u) {
-        call(rt, ctx, 0x08B88F44u, {part, text_holder});
-        put(rt, part + 4u, word(rt, text_holder + 4u));
-    }
-    call(rt, ctx, 0x08B5F2B8u, {mark, made, node, list_end});
-    put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
-    give(ctx, made);
-}
-
 // Adds to a0 an item (vtable 0x08CCDC00) named by the text a1, holding the pairs at a2, a3 and t0.
 void func_08BEA244(Runtime &rt, AllegrexContext &ctx) {
     add_bound_item_149(rt, ctx, 0x08CCDC00u);
@@ -306,7 +274,6 @@ GT_DECOMP(0x08BE7CD8u, gt::game::st_08BE79E4::func_08BE7CD8, gt::ReturnKind::Wor
 GT_DECOMP(0x08BE8FA0u, gt::game::st_08BE79E4::func_08BE8FA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE9114u, gt::game::st_08BE79E4::func_08BE9114, gt::ReturnKind::Word);
 GT_DECOMP(0x08BE9708u, gt::game::st_08BE79E4::func_08BE9708, gt::ReturnKind::Word);
-GT_DECOMP(0x08BE9C90u, gt::game::st_08BE79E4::func_08BE9C90, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEA244u, gt::game::st_08BE79E4::func_08BEA244, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEA53Cu, gt::game::st_08BE79E4::func_08BEA53C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BEAE1Cu, gt::game::st_08BE79E4::func_08BEAE1C, gt::ReturnKind::Word);

@@ -95,60 +95,8 @@ void func_08B48258(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B47ACCu, {request});
 }
 
-// Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that
-// sorts before its top, and heap-sorts it.
-void func_08B8BC08(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = argument(ctx, 0);
-    const u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x90u);
-    // Exact division by 24 (shift, then the inverse of 3): a span that is no multiple wraps, it does not round.
-    const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 3) * 0xAAAAAAABu);
-    // The third argument of the final call: the capacity end of the last temporary made.
-    u32 last_capacity = 0u;
-    if (count >= 2) {
-        const s32 parent = (count - 2) / 2;
-        for (s32 index = parent;; --index) {
-            const u32 record = first + static_cast<u32>(index) * 24u;
-            const u32 high = word(rt, record + 4u), low = word(rt, record);
-            put(rt, frame.at(0x24u), high);
-            put(rt, frame.at(0x20u), low);
-            last_capacity = copy_vector_r12(rt, ctx, frame.at(0x28u), record + 8u, frame.at(5u));
-            call(rt, ctx, 0x08B8B7B4u,
-                 {first, static_cast<u32>(index), static_cast<u32>(count), frame.at(0x20u), last_capacity});
-            drop_vector_r12(rt, ctx, frame.at(0x28u), frame.at(4u));
-            if (index == 0) break;
-        }
-    }
-    for (u32 record = middle; record < last; record += 0x18u) {
-        if (call(rt, ctx, 0x08B8A72Cu,
-                 {word(rt, record + 8u), word(rt, record + 0xCu), word(rt, first + 8u), word(rt, first + 0xCu)}) == 0u) {
-            continue;
-        }
-        // Keep the record, move the top of the heap into its place and sift the kept one in from the top.
-        const u32 high = word(rt, record + 4u), low = word(rt, record);
-        put(rt, frame.at(0x3Cu), high);
-        put(rt, frame.at(0x38u), low);
-        copy_vector_r12(rt, ctx, frame.at(0x40u), record + 8u, frame.at(3u));
-        const u32 top_low = word(rt, first), top_high = word(rt, first + 4u);
-        put(rt, record, top_low);
-        put(rt, record + 4u, top_high);
-        if (record != first) call(rt, ctx, 0x08B8AD88u, {record + 8u, first + 8u, top_low, top_high});
-        const u32 kept_high = word(rt, frame.at(0x3Cu)), kept_low = word(rt, frame.at(0x38u));
-        put(rt, frame.at(0xCu), kept_high);
-        put(rt, frame.at(8u), kept_low);
-        last_capacity = copy_vector_r12(rt, ctx, frame.at(0x10u), frame.at(0x40u), frame.at(2u));
-        call(rt, ctx, 0x08B8B7B4u, {first, 0u, static_cast<u32>(count), frame.at(8u), last_capacity});
-        drop_vector_r12(rt, ctx, frame.at(0x10u), frame.at(1u));
-        drop_vector_r12(rt, ctx, frame.at(0x40u), frame.at(0u));
-    }
-    give(ctx, 0u);  // the failed `record < last` test
-    call(rt, ctx, 0x08B8B9E8u, {first, middle, last_capacity});
-}
-
 } // namespace st_08B439A4
 } // namespace gt::game
 
 GT_DECOMP(0x08B439A4u, gt::game::st_08B439A4::func_08B439A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B48258u, gt::game::st_08B439A4::func_08B48258, gt::ReturnKind::Word);
-GT_DECOMP(0x08B8BC08u, gt::game::st_08B439A4::func_08B8BC08, gt::ReturnKind::Word);

@@ -38,12 +38,50 @@ u32 call_set(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_lis
     ctx.gpr[2] = call_guest(rt, ctx, target, arguments);
     return ctx.gpr[2];
 }
+// The same for a callee whose v1 the original reads after it: v0 and v1 come back as the call leaves them.
+GuestResult call_set_both(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    const GuestResult result = call_guest(rt, ctx, target, arguments, {});
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result;
+}
+// A guest call with float arguments ($f12, $f13, ...) and / or a float result ($f0) the original reads afterwards.
+GuestResult call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
+                      std::initializer_list<float> float_arguments = {}) {
+    unsigned reg = 4u;
+    for (const u32 argument : arguments) {
+        if (reg <= 11u) ctx.gpr[reg++] = argument;
+    }
+    unsigned freg = 12u;
+    for (const float argument : float_arguments) {
+        if (freg <= 19u) ctx.fpr[freg++] = argument;
+    }
+    const GuestResult result = call_guest(rt, ctx, target, arguments, float_arguments);
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result;
+}
 
+u8 byte_at(Runtime &rt, u32 address) { return static_cast<u8>(rt.memory().load8(address)); }
 s8 signed_byte_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
 u16 half_at(Runtime &rt, u32 address) { return static_cast<u16>(rt.memory().load16(address)); }
 s16 signed_half_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
 void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
+void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
 s32 signed16(u32 value) { return static_cast<s16>(static_cast<u16>(value)); }
+u32 bswap(u32 value) { return __builtin_bswap32(value); }  // MIPS `wsbw`
+
+// MIPS `ins rd, rs, pos, size`: `size` bits of `value` replace the field at `pos` of `target`.
+u32 insert_bits(u32 target, u32 value, unsigned pos, unsigned size) {
+    const u32 mask = (size >= 32u ? 0xFFFFFFFFu : ((1u << size) - 1u)) << pos;
+    return (target & ~mask) | ((value << pos) & mask);
+}
 
 // s0-s7 and fp are callee-saved: the body sets them where the original sets them and the caller's values come back at the end.
 class SavedRegisters {
@@ -106,11 +144,113 @@ constexpr FieldStep kFieldSteps[] = {
 
 // --- 0x08AD90AC (a0 = a host object): the one-time set-up of a subsystem whose state block is at 0x08D405D0 ----------------------------
 // --- 0x08806C44 (a0 = a string out, a1 = a key, a2 = a kind, a3 = a holder of seven objects): inserts a record into a sorted table of
+// ten 0x18-byte entries -------------------------------------------------------------------------------------------------------------
+void func_08806C44(Runtime &rt, AllegrexContext &ctx) {
+    const u32 output = ctx.gpr[4];
+    const u32 key = ctx.gpr[5];
+    const s32 kind = static_cast<s32>(ctx.gpr[6]);
+    const u32 holder = ctx.gpr[7];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x60u);
+    ctx.gpr[30] = key;     // fp
+    ctx.gpr[17] = holder;  // s1
+    put(rt, frame.at(0x20u), output);
+    if (kind >= 7) {
+        // A member of the holder: a null one is reported, then used anyway, as the original does.
+        auto member = [&](u32 offset) {
+            const u32 object = word(rt, holder + offset);
+            ctx.gpr[16] = object;
+            if (object == 0u) call_set(rt, ctx, kPanic, {0x08C97DA8u});
+            return object;
+        };
+        auto ask = [&](u32 object, u32 slot) { return call_indirect(rt, ctx, word(rt, word(rt, object) + slot), {object}); };
+        const u32 s5 = ask(member(0u), 0x3Cu);
+        ctx.gpr[21] = s5;
+        const u32 s2 = ask(member(4u), 0x50u);
+        const u32 s3 = ctx.gpr[3];
+        ctx.gpr[18] = s2;
+        ctx.gpr[19] = s3;
+        put(rt, frame.at(0x1Cu), ask(member(8u), 0x3Cu));
+        put(rt, frame.at(0x18u), ask(member(0xCu), 0x3Cu));
+        put(rt, frame.at(0x14u), ask(member(0x10u), 0x3Cu));
+        put(rt, frame.at(0x10u), ask(member(0x14u), 0x3Cu));
+        const u32 s6 = ask(member(0x18u), 0x40u);
+        const u32 s7 = ctx.gpr[3];
+        ctx.gpr[22] = s6;
+        ctx.gpr[23] = s7;
+        call_set(rt, ctx, 0x08A57854u, {frame.at(4u), key});
+
+        u32 object = word(rt, frame.at(4u));
+        ctx.gpr[16] = object;
+        if (object == 0u) call_set(rt, ctx, kPanic, {0x08C97DD8u});
+        u32 table = word(rt, object + 0x1Cu);
+        if (table == 0u) {
+            object = word(rt, object + 0x18u);
+            ctx.gpr[16] = object;
+            if (object == 0u) call_set(rt, ctx, kPanic, {0x08C97DBCu});
+            table = word(rt, object + 0xCu);
+        }
+        ctx.gpr[17] = table;
+        call_set(rt, ctx, kRelease, {frame.at(4u)});
+
+        // The last entry equal to (s2, s3) and the first one whose word +8 is above s5.
+        s32 match = 9;     // a3
+        s32 position = 10;  // t6
+        for (s32 i = 0; i != 10; ++i) {
+            const u32 entry = table + 0x18u * static_cast<u32>(i);
+            const bool earlier = i < position;
+            if (word(rt, entry) == s2 && word(rt, entry + 4u) == s3) match = i;
+            if (earlier && static_cast<s32>(s5) < static_cast<s32>(word(rt, entry + 8u))) position = i;
+        }
+        s32 shown = -1;  // a1 of the string builder
+        if (!(match < position)) {
+            if (position < match) {
+                s32 at = match;  // t7
+                do {
+                    const u32 from = table + 0x18u * static_cast<u32>(at - 1);
+                    const u32 to = table + 0x18u * static_cast<u32>(at);
+                    const u32 w0 = word(rt, from);
+                    const u32 w1 = word(rt, from + 4u);
+                    const u32 w4 = word(rt, from + 0x10u);
+                    const u32 w5 = word(rt, from + 0x14u);
+                    const u32 w2 = word(rt, from + 8u);
+                    const u32 b0 = byte_at(rt, from + 0xCu);
+                    const u32 b1 = byte_at(rt, from + 0xDu);
+                    const u32 b2 = byte_at(rt, from + 0xEu);
+                    const u32 b3 = byte_at(rt, from + 0xFu);
+                    --at;
+                    put(rt, to + 8u, w2);
+                    put(rt, to, w0);
+                    put(rt, to + 4u, w1);
+                    put8(rt, to + 0xCu, b0);
+                    put8(rt, to + 0xDu, b1);
+                    put8(rt, to + 0xEu, b2);
+                    put8(rt, to + 0xFu, b3);
+                    put(rt, to + 0x10u, w4);
+                    put(rt, to + 0x14u, w5);
+                } while (position < at);
+            }
+            const u32 entry = table + 0x18u * static_cast<u32>(position);
+            put(rt, entry + 0x10u, s6);
+            put(rt, entry + 0x14u, s7);
+            put(rt, entry + 8u, s5);
+            put(rt, entry, s2);
+            put(rt, entry + 4u, s3);
+            put8(rt, entry + 0xCu, word(rt, frame.at(0x1Cu)));
+            put8(rt, entry + 0xDu, word(rt, frame.at(0x18u)));
+            put8(rt, entry + 0xEu, word(rt, frame.at(0x14u)));
+            put8(rt, entry + 0xFu, word(rt, frame.at(0x10u)));
+            shown = position;
+        }
+        call_set(rt, ctx, kMakeString, {frame.at(0u), static_cast<u32>(shown)});
+        const u32 target = word(rt, frame.at(0x20u));
+        const u32 text = word(rt, frame.at(0u));
+        if (target != frame.at(0u)) call_set(rt, ctx, kAssign, {target, text});
+        call_set(rt, ctx, kRelease, {frame.at(0u)});
+    }
+}
+
 // --- 0x088175B8 (a0 = a host object): builds the table of 17 subsystem handles at 0x08CE2A38 once, registers each with the host and
-// --- 0x08A4AFB4 (a0 = a string out, a1 = a count, a2 = a smart pointer): when the count is positive, asks the pointed object (virtual +0xC)
-// --- 0x088C2724 (a0 = this): sets up the record at this+0x24 from the three members at this+4.. and steers a follower object -----------
-// --- 0x089F2028 (a0 = a model, a1 = a sink object, a2 = a pair of floats at +0x18 / +0x1C, a3 / t0 = two weight tables): builds eight
-// --- 0x08904A8C (a0 = an output vector, a1 = a track object, a2 = a vector): finds the segment of the track the float at a2+4 falls in
 // runs the host's per-subsystem set-up calls ---------------------------------------------------------------------------------------------
 void func_088175B8(Runtime &rt, AllegrexContext &ctx) {
     constexpr u32 kGuard = 0x08CE2A30u;
@@ -183,11 +323,16 @@ void func_088175B8(Runtime &rt, AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08820C98u, {host});
 }
 
+// --- 0x08A4AFB4 (a0 = a string out, a1 = a count, a2 = a smart pointer): when the count is positive, asks the pointed object (virtual +0xC)
+// --- 0x088C2724 (a0 = this): sets up the record at this+0x24 from the three members at this+4.. and steers a follower object -----------
+// --- 0x089F2028 (a0 = a model, a1 = a sink object, a2 = a pair of floats at +0x18 / +0x1C, a3 / t0 = two weight tables): builds eight
+// --- 0x08904A8C (a0 = an output vector, a1 = a track object, a2 = a vector): finds the segment of the track the float at a2+4 falls in
 } // namespace
 } // namespace new_batch_main_124
 } // namespace gt::game
 
 #define NEWMAIN124(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_124::name, gt::ReturnKind::kind)
 
+NEWMAIN124(0x08806C44u, func_08806C44, Void);
 NEWMAIN124(0x088175B8u, func_088175B8, Word);
 

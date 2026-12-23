@@ -18,12 +18,42 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     const unsigned shift = 32u - bits;
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
+std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
+// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
+constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
+    return (value & ~(1u << position)) | ((source & 1u) << position);
+}
+// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
+constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
+std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
+void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
+// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
+std::int32_t trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<std::int32_t>(value);
+}
+// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
+// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
+void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
+    const auto a = static_cast<std::int32_t>(dividend);
+    const auto b = static_cast<std::int32_t>(divisor);
+    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
+    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
+    ctx.lo = static_cast<std::uint32_t>(a / b);
+    ctx.hi = static_cast<std::uint32_t>(a % b);
+}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
+}
+// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
+void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
+    GuestFrame frame(ctx, bytes);
+    call_here(rt, ctx, target);
 }
 
 // A function-local static initialised once (guard byte at `guard`, storage at `object`). While the guard byte is clear, the
@@ -328,6 +358,59 @@ void dispatch_node(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, Gues
     call_here(rt, ctx, c.tail2_fn);
 }
 
+// Dispatch (as 089F0F5C, mid call 0x08A5261C).
+void func_08A55774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0x1Cu), G[31]);
+    put(rt, frame.at(0x18u), G[18]);
+    put(rt, frame.at(0x10u), G[16]);
+    put(rt, frame.at(0x14u), G[17]);
+    dispatch_node(rt, ctx, frame, {0x08CAF654u, 0x08A5261Cu, 0x08B8850Cu, 0x08CF6F14u, 0x08A555F0u,
+                                   0x08B8A004u, 0x08CF6F24u, 0x08A55398u});
+    G[18] = word(rt, frame.at(0x18u));
+    G[16] = word(rt, frame.at(0x10u));
+    G[17] = word(rt, frame.at(0x14u));
+}
+// Dispatch (as 089F0F5C, mid call 0x08A5261C, first tail call 0x08BFD550).
+void func_08A58CE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0x1Cu), G[31]);
+    put(rt, frame.at(0x18u), G[18]);
+    put(rt, frame.at(0x10u), G[16]);
+    put(rt, frame.at(0x14u), G[17]);
+    dispatch_node(rt, ctx, frame, {0x08CAF8D8u, 0x08A5261Cu, 0x08BFD550u, 0x08CF6F14u, 0x08A59014u,
+                                   0x08B8A004u, 0x08CF6F24u, 0x08A58C2Cu});
+    G[18] = word(rt, frame.at(0x18u));
+    G[16] = word(rt, frame.at(0x10u));
+    G[17] = word(rt, frame.at(0x14u));
+}
+// Dispatch (as 089F0F5C, mid call 0x08A719AC, tail calls 0x08B8850C and 0x08B87108).
+void func_08A8964C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0x1Cu), G[31]);
+    put(rt, frame.at(0x18u), G[18]);
+    put(rt, frame.at(0x10u), G[16]);
+    put(rt, frame.at(0x14u), G[17]);
+    dispatch_node(rt, ctx, frame, {0x08CB1A40u, 0x08A719ACu, 0x08B8850Cu, 0x08CF6F14u, 0x08A89528u,
+                                   0x08B87108u, 0x08CB1A4Cu, 0x08A89750u});
+    G[18] = word(rt, frame.at(0x18u));
+    G[16] = word(rt, frame.at(0x10u));
+    G[17] = word(rt, frame.at(0x14u));
+}
+// Dispatch (as 089F0F5C, mid call 0x08A76A94, tail calls both 0x08B87108).
+void func_08AB4EE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0x1Cu), G[31]);
+    put(rt, frame.at(0x18u), G[18]);
+    put(rt, frame.at(0x10u), G[16]);
+    put(rt, frame.at(0x14u), G[17]);
+    dispatch_node(rt, ctx, frame, {0x08CB3E70u, 0x08A76A94u, 0x08B87108u, 0x08CB3E78u, 0x08AB4E18u,
+                                   0x08B87108u, 0x08CB3E80u, 0x08AB4CECu});
+    G[18] = word(rt, frame.at(0x18u));
+    G[16] = word(rt, frame.at(0x10u));
+    G[17] = word(rt, frame.at(0x14u));
+}
+
 #undef G
 #undef load8
 #undef load16
@@ -356,3 +439,7 @@ HOT223(0x08BCA078u, func_08BCA078, Word);
 HOT223(0x08BCA1D8u, func_08BCA1D8, Word);
 HOT223(0x08BCA338u, func_08BCA338, Word);
 HOT223(0x08BCA498u, func_08BCA498, Word);
+HOT223(0x08A55774u, func_08A55774, Word);
+HOT223(0x08A58CE8u, func_08A58CE8, Word);
+HOT223(0x08A8964Cu, func_08A8964C, Word);
+HOT223(0x08AB4EE8u, func_08AB4EE8, Word);

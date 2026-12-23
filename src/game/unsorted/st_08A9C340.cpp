@@ -187,46 +187,6 @@ void func_08A9FA9C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, out);
 }
 
-// When 0x08A69530 accepts the string made from `name`, looks up the object for it and hands it with `value` to 0x08B7C830 on
-// `self`. Returns 1 when that happened, else 0.
-void func_08A9FFD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    const u32 name = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 text = frame.at(8u);
-    call(rt, ctx, 0x08B85EB8u, {text, name, frame.at(1u)});
-    const u32 accepted = call(rt, ctx, 0x08A69530u, {text});
-    const u32 data = word(rt, text);
-    if (data - 0xCu == 0x08D74FD0u) give(ctx, 0x08D74FD0u);
-    release_string_102(rt, ctx, data, frame.at(0u));
-    if (accepted == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-
-    const u32 owner = frame.at(0xCu), found = frame.at(0x10u), key = frame.at(4u);
-    call(rt, ctx, 0x08A9DD14u, {owner});
-    call(rt, ctx, 0x08A6D2D4u, {found, 0x08CFF348u});
-    const u32 handle = required_102(rt, ctx, word(rt, owner), 0x08CB277Cu);
-    const u32 slot = call(rt, ctx, 0x08A9BD30u, {handle});
-    const u32 object = required_102(rt, ctx, word(rt, slot), 0x08CB2784u);
-    call(rt, ctx, 0x08A69B3Cu, {key, name});
-    call(rt, ctx, 0x08A7BFD0u, {object, found, key});
-    call(rt, ctx, 0x08A69D68u, {key});
-
-    u32 done = 0u;
-    const u32 pending = word(rt, found);
-    if (pending != 0u) {
-        done = 1u;
-        const u32 made = call(rt, ctx, 0x08A6BFFCu, {pending});
-        call(rt, ctx, 0x08B7C830u, {self, made, value});
-    }
-    call(rt, ctx, guest::holder_destroy, {found});
-    call(rt, ctx, guest::holder_destroy, {owner});
-    give(ctx, done);
-}
-
 // Looks up the number named by `source` and writes it as a float to *out. Returns 1 when it was written, else 0.
 void func_08AA027C(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = argument(ctx, 0);
@@ -307,6 +267,5 @@ GT_DECOMP(0x08A9CD70u, gt::game::st_08A9C340::func_08A9CD70, gt::ReturnKind::Wor
 GT_DECOMP(0x08A9CEFCu, gt::game::st_08A9C340::func_08A9CEFC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9E224u, gt::game::st_08A9C340::func_08A9E224, gt::ReturnKind::Word);
 GT_DECOMP(0x08A9FA9Cu, gt::game::st_08A9C340::func_08A9FA9C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A9FFD0u, gt::game::st_08A9C340::func_08A9FFD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA027Cu, gt::game::st_08A9C340::func_08AA027C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA0AA4u, gt::game::st_08A9C340::func_08AA0AA4, gt::ReturnKind::Word);

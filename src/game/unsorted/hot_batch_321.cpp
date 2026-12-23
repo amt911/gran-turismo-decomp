@@ -19,13 +19,55 @@ namespace {
 
 using namespace gt::game::hot;
 
+std::uint32_t sext(std::uint32_t value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
+}
+std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
+// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
+constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
+    return (value & ~(1u << position)) | ((source & 1u) << position);
+}
+// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
+constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
+std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
+// `trunc.w.s` as the recompiled baseline does it: NaN and +inf give 0x7FFFFFFF, -inf 0x80000000, finite values
+// truncate toward zero and clamp to the int32 range.
+std::uint32_t trunc_to_word(float value) {
+    if (std::isnan(value)) return 0x7FFFFFFFu;
+    const double t = std::trunc(static_cast<double>(value));
+    if (t >= 2147483647.0) return 0x7FFFFFFFu;
+    if (t <= -2147483648.0) return 0x80000000u;
+    return static_cast<std::uint32_t>(static_cast<std::int32_t>(t));
+}
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
+// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
+std::int32_t trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<std::int32_t>(value);
+}
+// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
+// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
+void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
+    const auto a = static_cast<std::int32_t>(dividend);
+    const auto b = static_cast<std::int32_t>(divisor);
+    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
+    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
+    ctx.lo = static_cast<std::uint32_t>(a / b);
+    ctx.hi = static_cast<std::uint32_t>(a % b);
+}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
+}
+// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
+void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
+    GuestFrame frame(ctx, bytes);
+    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -1008,6 +1050,7 @@ void func_088740A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_088D876C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { release_binding(rt, ctx); }
 void func_08B804B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { prepare_stream_for_writing(rt, ctx); }
+void func_08C111CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x30u), G[30]); put(rt, frame.at(0x34u), G[31]); put(rt, frame.at(0x2Cu), G[23]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); auto &F = ctx.fpr; G[30] = G[4]; G[6] = word(rt, G[4] + 0x4u); G[4] = G[5] + 0x60u; { const bool tk = G[4] == G[6]; put(rt, frame.at(0x0u), G[5]); if (tk) goto L_08C112CC; } G[3] = G[6] - G[4]; G[2] = 0xAAAA0000u; G[3] = sra(G[3], 5); G[2] = G[2] | 0xAAABu; { const std::int64_t product = static_cast<std::int64_t>(static_cast<std::int32_t>(G[3])) * static_cast<std::int64_t>(static_cast<std::int32_t>(G[2])); ctx.lo = static_cast<std::uint32_t>(product); ctx.hi = static_cast<std::uint32_t>(static_cast<std::uint64_t>(product) >> 32u); } G[23] = ctx.lo; { const bool tk = static_cast<std::int32_t>(G[23]) <= 0; G[17] = G[4]; if (tk) goto L_08C112CC; } G[16] = G[5]; G[22] = 0u; G[2] = word(rt, G[17] + 0x4u); L_08C11238: ; G[3] = word(rt, G[17] + 0x8u); F[0] = float_at(rt, G[17] + 0xCu); F[1] = float_at(rt, G[17] + 0x10u); F[2] = float_at(rt, G[17] + 0x14u); F[3] = float_at(rt, G[17] + 0x18u); F[4] = float_at(rt, G[17] + 0x1Cu); G[20] = G[16] + 0x20u; G[18] = G[17] + 0x20u; G[21] = G[16] + 0x40u; G[19] = G[17] + 0x40u; put(rt, G[16] + 0x4u, G[2]); G[22] = G[22] + 0x1u; G[4] = G[20]; put(rt, G[16] + 0x8u, G[3]); G[5] = G[18]; G[17] = G[17] + 0x60u; put_float(rt, G[16] + 0xCu, F[0]); put_float(rt, G[16] + 0x10u, F[1]); put_float(rt, G[16] + 0x14u, F[2]); put_float(rt, G[16] + 0x18u, F[3]); put_float(rt, G[16] + 0x1Cu, F[4]); { const bool tk = G[20] == G[18]; G[16] = G[16] + 0x60u; if (tk) goto L_08C112A4; } call_here(rt, ctx, 0x089641C4u); G[3] = word(rt, G[18] + 0x10u); put(rt, G[20] + 0x10u, G[3]); L_08C112A4: ; G[4] = G[21]; { const bool tk = G[21] == G[19]; G[5] = G[19]; if (tk) goto L_08C112C0; } call_here(rt, ctx, 0x089641C4u); G[3] = word(rt, G[19] + 0x10u); put(rt, G[21] + 0x10u, G[3]); L_08C112C0: ; if (G[23] != G[22]) { G[2] = word(rt, G[17] + 0x4u); goto L_08C11238; } G[6] = word(rt, G[30] + 0x4u); L_08C112CC: ; G[4] = G[6] + 0xFFFFFFA0u; put(rt, G[30] + 0x4u, G[4]); G[2] = word(rt, G[6] + 0xFFFFFFA0u); G[3] = word(rt, G[2] + 0x0u); { const std::uint32_t tg = G[3]; call_here(rt, ctx, tg); } G[2] = word(rt, frame.at(0x0u)); goto exit_;  exit_: ; G[30] = word(rt, frame.at(0x30u)); G[23] = word(rt, frame.at(0x2Cu)); G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } if (tail != 0u) jump(ctx, tail); } }
 void func_08A060F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { propagate_payload(rt, ctx); }
 void func_08B9A72C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { static constexpr StaticChain chain{0x08D75098u, 0x08D75344u, 0x08D75090u, 0x08D75338u, 0x08CBF934u, 0x08B9A4C4u}; initialise_statics_and_forward(rt, ctx, chain); } }
 void func_08BA415C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { static constexpr StaticChain chain{0x08D750D8u, 0x08D75DE0u, 0x08D750D0u, 0x08D75DD4u, 0x08CC0FD8u, 0x08BA3AD4u}; initialise_statics_and_forward(rt, ctx, chain); } }
@@ -1040,6 +1083,7 @@ void func_08B349C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { re
 HOT321(0x088740A8u, func_088740A8, Word);
 HOT321(0x088D876Cu, func_088D876C, Word);
 HOT321(0x08B804B0u, func_08B804B0, Word);
+HOT321(0x08C111CCu, func_08C111CC, Word);
 HOT321(0x08A060F4u, func_08A060F4, Word);
 HOT321(0x08B9A72Cu, func_08B9A72C, Word);
 HOT321(0x08BA415Cu, func_08BA415C, Word);

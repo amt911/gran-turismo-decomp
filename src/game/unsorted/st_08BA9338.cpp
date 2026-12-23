@@ -23,35 +23,6 @@ void func_08BA9338(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, cursor);
 }
 
-// Erases the shared pointers [first, last) from the vector (a0 = vector, a1 = first, a2 = last): the tail is assigned down,
-// the leftovers destroyed and the end moved back. Returns first.
-void func_08BA9710(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    u32 destination = first;
-    u32 end = word(rt, vector + 4u);
-    const s32 count = signed_of(end - last) >> 3;
-    if (count > 0) {
-        u32 source = last;
-        for (s32 index = 0; index != count; ++index, source += 8u, destination += 8u) {
-            const u32 pointer = word(rt, source);
-            const u32 previous = word(rt, destination + 4u);
-            put(rt, destination, pointer);
-            const u32 block = word(rt, source + 4u);
-            if (block == previous) continue;
-            retain_block(rt, ctx, block);
-            release_block(rt, ctx, word(rt, destination + 4u));
-            put(rt, destination + 4u, block);
-        }
-        end = word(rt, vector + 4u);
-    }
-    call(rt, ctx, 0x08BA8FB0u, {destination, end, frame.at(0u)});
-    put(rt, vector + 4u, word(rt, vector + 4u) - ((last - first) & ~7u));
-    give(ctx, first);
-}
-
 // Fills the 0xAC-byte rows of [first, end) from one value (a2): its first 0xA4 bytes and the word at +0xA8.
 // Returns the value's word at +0xA0 when any row was written.
 void func_08BAA70C(Runtime &rt, AllegrexContext &ctx) {
@@ -307,7 +278,6 @@ void func_08BB13D4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08BA9338u, gt::game::st_08BA9338::func_08BA9338, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA9710u, gt::game::st_08BA9338::func_08BA9710, gt::ReturnKind::Word);
 GT_DECOMP(0x08BAA70Cu, gt::game::st_08BA9338::func_08BAA70C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BAABC8u, gt::game::st_08BA9338::func_08BAABC8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BABCBCu, gt::game::st_08BA9338::func_08BABCBC, gt::ReturnKind::Word);

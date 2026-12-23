@@ -40,6 +40,16 @@ u32 call_at(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list
     return call_set(rt, ctx, target, arguments);
 }
 
+// The same with float arguments in $f12-$f15; v0 afterwards is the callee's, f0 its float result.
+u32 call_setf(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32> arguments,
+              std::initializer_list<float> floats) {
+    const GuestResult result = call_guest(rt, ctx, target, arguments, floats);
+    ctx.gpr[2] = result.v0;
+    ctx.gpr[3] = result.v1;
+    ctx.fpr[0] = result.f0;
+    return result.v0;
+}
+
 // Where the prologue of a function stores a callee-saved register: `reg` 0-31 is a general register, 32-63 a floating one (32 + its number).
 struct SavedSlot {
     unsigned reg;
@@ -75,7 +85,57 @@ private:
     float fpr_[12];
 };
 
+std::uint32_t sext(std::uint32_t value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
+}
+// The `lui` half of an address whose low half is added as a signed 16-bit immediate.
+constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
+// `ext rt, rs, position, size`: the `size` bits of rs from `position`.
+constexpr std::uint32_t ext(std::uint32_t value, unsigned position, unsigned size) {
+    return (value >> position) & (size >= 32u ? 0xFFFFFFFFu : (1u << size) - 1u);
+}
+// `ins rt, rs, position, size`: rt's `size` bits from `position` replaced by rs's low bits.
+constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position, unsigned size) {
+    const std::uint32_t mask = (size >= 32u ? 0xFFFFFFFFu : (1u << size) - 1u) << position;
+    return (value & ~mask) | ((source << position) & mask);
+}
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
+// The four-character tags the original builds from a `lui` / `ori` pair, big-endian in the word ('LITD' -> 0x4C495444).
+constexpr std::uint32_t tag_of(char a, char b, char c, char d) {
+    return (static_cast<std::uint32_t>(a) << 24) | (static_cast<std::uint32_t>(b) << 16) |
+           (static_cast<std::uint32_t>(c) << 8) | static_cast<std::uint32_t>(d);
+}
+float float_bits(std::uint32_t bits) { return std::bit_cast<float>(bits); }
+
+// The counted objects of this batch (PSP libstdc++'s shared_ptr control block): two counts at +4 (strong) and +8 (weak), the object
+// below, and the vtable's +8 / +0xC slots (dispose, destroy). The original bumps a count with a `ll`/`sc` retry loop; the harness'
+// runs are single-threaded, so a plain read / write leaves the same word.
+void retain_counted(Runtime &rt, u32 object) {
+    if (object == 0u) return;
+    put(rt, object + 4u, word(rt, object + 4u) + 1u);
+}
+// A bare `ll` / `sc` bump of the word at `address`.
+void count_up(Runtime &rt, u32 address) { put(rt, address, word(rt, address) + 1u); }
+// Drops the strong count and returns the value it had: 1 means it is now zero and the object must be disposed of.
+u32 drop_strong_count(Runtime &rt, u32 object) {
+    const u32 before = word(rt, object + 4u);
+    put(rt, object + 4u, before - 1u);
+    return before;
+}
+u32 drop_weak_count(Runtime &rt, u32 object) {
+    const u32 before = word(rt, object + 8u);
+    put(rt, object + 8u, before - 1u);
+    return before;
+}
+// `if (--*strong == 0) { vtable[8](this); if (--*weak == 0) vtable[0xC](this); }`, the vtable reloaded for the second call as the asm does.
+void release_counted(Runtime &rt, AllegrexContext &ctx, u32 object) {
+    if (object == 0u) return;
+    if (drop_strong_count(rt, object) != 1u) return;
+    call_at(rt, ctx, word(rt, word(rt, object) + 8u), {object});
+    if (drop_weak_count(rt, object) != 1u) return;
+    call_at(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
+}
 
 // 0x088F20E4 (a0 = the renderer, a1 = a settings block, f12 = a scale): the point at settings +0/+4/+8 is moved back along the
 // direction at settings +0x1C/+0x20/+0x24 by `scale` (the direction, normalised through 0x08B4A720 / sqrt / 0x08B4A5E8, stays at
@@ -119,8 +179,150 @@ std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::
 // zero) before taking the new one. out then takes the handle and the block (use count up), the temporary block is released and
 // 0x08BBCFA0(pair) ends it. v0 = out.
 
+// 0x08860080 (a0 = the object, a1 = flags): the record the flags select (word +0x3E78 or its complement) is
+// object + that * 7224 + 0x608, its +0x1C32 the count and the handle at object +0x5AC's +0x59C (0x088D9F80) the number of entries.
+// The object's +0x3E7C gets four -1 halfwords. When byte +0x1C34 is clear the entries are only listed (0x088DC90C(handle, i) == 1
+// stores i at +0x3E7C); otherwise a 2 x entries + 0x1E dynamic array goes on the stack (+8 frame) and is cleared, the index list at
+// +0x1C20 (count +0x1C28, flag byte +0x102A per entry*168) or the array at record +0x1C2A (count +0x1C32) fills +0x3E7C while a byte is not
+// set at +0x102A of the entry's record, the +0x1C35 direction byte drives a selection sort on the records' +0x20 / +0x24 words, and
+// the entries whose array slot is still zero are appended. With flag bit 1 the list is reversed in place (s3 / 2 swaps).
+void func_08860080(Runtime &rt, AllegrexContext &ctx) {
+    const u32 object = ctx.gpr[4];
+    const u32 flags = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x50u);
+    SavedRegisters saved(rt, ctx, frame, {{30u, 0x40u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x44u}, {23u, 0x3Cu}, {22u, 0x38u},
+                                           {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {16u, 0x20u}});
+    const u32 base = frame.at(0u);
+    ctx.gpr[30] = base;
+    const u32 odd = (flags ^ 1u) & 1u;
+    const u32 reverse = ext(flags, 1u, 1u);
+    put(rt, base + 4u, reverse);
+    ctx.gpr[18] = object;
+    ctx.gpr[17] = odd;
+    const u32 selected = odd != 0u ? word(rt, object + 0x3E78u) : (word(rt, object + 0x3E78u) ^ 1u);
+    const u32 handle = word(rt, object + 0x5ACu);
+    const u32 record = object + ((selected << 6) - (selected << 3)) * 129u + 0x608u;
+    const u32 entries = call_set(rt, ctx, 0x088D9F80u, {handle});
+    ctx.gpr[20] = entries;
+    const u32 count = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(record + 0x1C32u))));
+    ctx.gpr[22] = count;
+    for (u32 index = 0u, at = object; index < 4u; ++index, at += 2u) rt.memory().store16(at + 0x3E7Cu, static_cast<std::uint16_t>(-1));
+    const u32 dynamic = base + 8u;
+    u32 listed = 0u;  // s3
+    if (rt.memory().load8(record + 0x1C34u) != 0u) {
+        const u32 amount = ins((entries << 1) + 0x1Eu, 0u, 0u, 4u);
+        ctx.gpr[29] -= amount;
+        put(rt, dynamic, ctx.gpr[29]);
+        if (static_cast<s32>(entries) > 0) {
+            for (u32 index = 0u, at = word(rt, dynamic); index != entries; ++index, at += 2u) rt.memory().store16(at, 0u);
+        }
+        if (odd != 0u) {
+            const u32 list = record + 0x1C20u;
+            const u32 length = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(record + 0x1C28u))));
+            put(rt, base, length);
+            if (static_cast<s32>(length) > 0) {
+                for (u32 step = 0u, slot = object;; ++step, slot += 2u) {
+                    const u32 index = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(list + (step << 1)))));
+                    const u32 answer = call_set(rt, ctx, 0x088DC90Cu, {handle, index, record + 0x1C2Au});
+                    if (answer == 1u && rt.memory().load8(record + index * 168u + 0x102Au) != 0u) {
+                        rt.memory().store16(word(rt, dynamic) + (index << 1), 1u);
+                        ++listed;
+                        rt.memory().store16(slot + 0x3E7Cu, static_cast<std::uint16_t>(index));
+                    }
+                    if (step + 1u == word(rt, base)) break;
+                }
+            }
+            // The selection sort: the direction byte takes the larger record instead of the smaller when it is set.
+            const s32 sortable = static_cast<s32>(listed) - 1;
+            const u32 direction = rt.memory().load8(record + 0x1C35u);
+            for (s32 outer = 0; outer < sortable; ++outer) {
+                const u32 next = static_cast<u32>(outer) + 1u;
+                u32 chosen = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(object + 0x3E7Cu + (static_cast<u32>(outer) << 1)))));
+                u32 chosen_record = record + chosen * 168u + 0x1018u;
+                if (static_cast<s32>(next) < sortable) {
+                    u32 candidate_at = object + 0x3E7Cu + (next << 1);
+                    for (s32 step = 0; step != static_cast<s32>(listed) - static_cast<s32>(next); ++step, candidate_at += 2u) {
+                        const u32 candidate = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(candidate_at))));
+                        const u32 chosen_high = word(rt, chosen_record + 0x24u);
+                        const u32 chosen_low = word(rt, chosen_record + 0x20u);
+                        const u32 candidate_record = record + candidate * 168u + 0x1018u;
+                        const u32 candidate_high = word(rt, candidate_record + 0x24u);
+                        const u32 candidate_low = word(rt, candidate_record + 0x20u);
+                        u32 select = 0u;
+                        if (candidate_low != chosen_low || candidate_high != chosen_high) {
+                            if (candidate_high < chosen_high || (candidate_high == chosen_high && candidate_low < chosen_low)) select = 1u;
+                        }
+                        if (select != direction) {
+                            rt.memory().store16(candidate_at, static_cast<std::uint16_t>(chosen));
+                            chosen_record = candidate_record;
+                            chosen = candidate;
+                            rt.memory().store16(object + 0x3E7Cu + (static_cast<u32>(outer) << 1), static_cast<std::uint16_t>(candidate));
+                        }
+                    }
+                }
+            }
+        } else {
+            const u32 length = count;
+            if (static_cast<s32>(length) > 0) {
+                for (u32 step = 0u, slot = 0u;; ++step, slot += 2u) {
+                    const u32 index = static_cast<u32>(static_cast<std::int32_t>(static_cast<std::int16_t>(rt.memory().load16(record + 0x1C2Au + (step << 1)))));
+                    const u32 answer = call_set(rt, ctx, 0x088DC90Cu, {handle, index, record + 0x1C2Au});
+                    if (answer == 1u) {
+                        rt.memory().store16(word(rt, dynamic) + (index << 1), 1u);
+                        rt.memory().store16(object + (listed << 1) + 0x3E7Cu, static_cast<std::uint16_t>(index));
+                        ++listed;
+                    }
+                    if (step + 1u == length) break;
+                }
+            }
+        }
+        if (static_cast<s32>(entries) > 0) {
+            u32 array_at = word(rt, dynamic);
+            u32 slot = object + 0x3E7Cu + (listed << 1);
+            for (u32 index = 0u;; ++index, array_at += 2u) {
+                if (call_set(rt, ctx, 0x088DC90Cu, {handle, index, record + 0x1C2Au}) == 1u &&
+                    static_cast<std::int16_t>(rt.memory().load16(array_at)) == 0) {
+                    rt.memory().store16(slot, static_cast<std::uint16_t>(index));
+                    ++listed;
+                    slot += 2u;
+                }
+                if (index + 1u == entries) break;
+            }
+        }
+    } else if (static_cast<s32>(entries) > 0) {
+        u32 slot = object + 0x3E7Cu;
+        for (u32 index = 0u;; ++index) {
+            if (call_set(rt, ctx, 0x088DC90Cu, {handle, index, record + 0x1C2Au}) == 1u) {
+                rt.memory().store16(slot, static_cast<std::uint16_t>(index));
+                ++listed;
+                slot += 2u;
+            }
+            if (index + 1u == entries) break;
+        }
+    }
+    if (reverse != 0u) {
+        const u32 half = sra((listed >> 31) + listed, 1);
+        ctx.gpr[2] = (listed >> 31) + listed;
+        if (static_cast<s32>(half) > 0) {
+            u32 low = object;
+            u32 high = object + 0x3E7Cu + (listed << 1) - 2u;
+            for (u32 step = 0u; step != half; ++step) {
+                const u32 low_value = rt.memory().load16(low + 0x3E7Cu);
+                const u32 high_value = rt.memory().load16(high);
+                rt.memory().store16(high, static_cast<std::uint16_t>(low_value));
+                high -= 2u;
+                rt.memory().store16(low + 0x3E7Cu, static_cast<std::uint16_t>(high_value));
+                low += 2u;
+                ctx.gpr[2] = low_value;
+            }
+        }
+    } else {
+        ctx.gpr[2] = listed;
+    }
+}
 } // namespace
 } // namespace new_batch_main_36
 } // namespace gt::game
 
 #define NEWMAIN36(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_36::name, gt::ReturnKind::kind)
+NEWMAIN36(0x08860080u, func_08860080, Word);

@@ -210,47 +210,6 @@ static void stream_blocks_136(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 s
 
 } // namespace
 
-// The sound mixer thread: while the gate at 0x08D72E50 is zero it mixes 8 channels into one of two 16-row buffers and queues it.
-// a1 is the output object (its queue at +4). Returns 0.
-void func_08B83234(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x50u);
-    u32 pass = 0u;
-    while (word(rt, 0x08D72E50u) == 0u) {
-        const u32 buffer = 0x08D72ED4u + pass * 0x700u;
-        u32 any_playing = 0u;
-        for (u32 row_index = 0u; row_index < 16u; ++row_index) {
-            const u32 row = buffer + row_index * 0x70u;
-            u32 playing = 0u;
-            for (u32 i = 0u; i < 0x70u; ++i) put8(rt, row + i, 0u);
-            for (u32 slot = 0u; slot < 8u; ++slot) {
-                const u32 channel = kSoundChannels_136 + slot * 0x40u;
-                if (word(rt, channel + 0x1Cu) == 0u) continue;
-                const u32 flags = word(rt, channel + 0x18u);
-                ++playing;
-                if ((flags & 0x400u) == 0u) {
-                    const u32 source = word(rt, channel);
-                    if ((flags & 0x100u) != 0u) {
-                        if (source != 0u) {
-                            stream_pcm_136(rt, ctx, channel, source, flags, (flags & 0x200u) != 0u ? 0x70u : 0x38u);
-                        }
-                    } else if (source != 0u) {
-                        stream_blocks_136(rt, ctx, slot, source);
-                    }
-                }
-                mix_channel_136(rt, slot, row);
-            }
-            any_playing |= playing;
-        }
-        if (any_playing == 0u) call(rt, ctx, 0x08C7AA10u, {word(rt, 0x08D740E8u), 1u, 0x20u, 0u, 0u});
-        call(rt, ctx, 0x08C7ABA0u, {word(rt, output + 4u), 0x8000u, buffer});
-        pass ^= 1u;
-    }
-    call(rt, ctx, 0x08C7ABA0u, {word(rt, output + 4u), 0u, 0u});
-    call(rt, ctx, 0x08C7AAA8u, {0u});
-    give(ctx, 0u);
-}
-
 // Asks the object held at *a2 (virtual +0x4C) for a value and passes it to the virtual +0x84 of a1, with a0 and a1.
 // Returns a0.
 void func_08B858C8(Runtime &rt, AllegrexContext &ctx) {
@@ -374,7 +333,6 @@ void func_08B8A8A8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B83234
 } // namespace gt::game
 
-GT_DECOMP(0x08B83234u, gt::game::st_08B83234::func_08B83234, gt::ReturnKind::Word);
 GT_DECOMP(0x08B858C8u, gt::game::st_08B83234::func_08B858C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B85B5Cu, gt::game::st_08B83234::func_08B85B5C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B86254u, gt::game::st_08B83234::func_08B86254, gt::ReturnKind::Word);

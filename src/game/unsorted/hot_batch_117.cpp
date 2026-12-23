@@ -245,6 +245,215 @@ inline std::uint32_t call_virtual_v1(psprecomp::Runtime &rt, psprecomp::Allegrex
     return call_set(rt, ctx, ctx.gpr[3], arguments);
 }
 
+// func_088103DC(owner, target, value, limit, flag): nothing when target == 0. Splits value into two digits (tens, ones: value
+// > 0 gives 9 / 9 from 100 up; value <= 0 gives 0 / 1 when flag is set, else value / 10 and value % 10) and clamps limit to
+// 99. func_089DDC94(target, owner, ...) gives the current mode; the wanted one is 4 when limit < 1, else 10. When different:
+// target->+0xE8 = 6, func_089DE054 and func_089DE1BC(target, mode), then func_0880E024(owner + 0x224, target, k, c) is
+// called with a running float sum in f12 (k = 0, 2, 4, 6, 8 for limit > 0, else 20.0 and then +20.0). Then
+// func_089DB078(target, slot, record floats) draws the records of table owner->+0x224 (record = base + ((digit - (int(f[+8])
+// - 1)) << 4) + 0x300, four floats): tens at slot 0 (or the constant record 0x08CE29F0), ones at slot 2, and for limit >= 10
+// the digits of limit at slots 6 and 8 (the last a tail call), for 1..9 the limit's record at 6 and the constant at 8.
+void func_088103DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t owner = ctx.gpr[4];
+    const std::uint32_t target = ctx.gpr[5];
+    const std::uint32_t value = ctx.gpr[6];
+    const std::uint32_t limit_in = ctx.gpr[7];
+    const std::uint32_t flag = ctx.gpr[8] & 0xFFu;
+    ctx.gpr[8] = flag;
+    ctx.gpr[5] = owner;
+    GuestFrame frame(ctx, 0x30u);
+    if (target == 0u) return;
+    std::int32_t tens;
+    std::int32_t ones;
+    if (signed_of(value) > 0) {
+        tens = 9;
+        ones = 9;
+        if (signed_of(value) < 100) {
+            tens = divide10(signed_of(value));
+            ones = signed_of(value) - tens * 10;
+        }
+    } else if (flag != 0u) {
+        tens = 0;
+        ones = 1;
+    } else {
+        tens = divide10(signed_of(value));
+        ones = signed_of(value) - tens * 10;
+    }
+    const std::int32_t limit = std::min(signed_of(limit_in), 99);
+    const std::uint32_t mode = limit < 1 ? 4u : 10u;
+    const std::uint32_t table = owner + 0x224u;
+    const std::uint32_t current = call_set(rt, ctx, 0x089DDC94u, {target, owner, value, limit_in, flag});
+    ctx.gpr[2] = 6u;
+    if (mode != current) {
+        put(rt, target + 0xE8u, 6u);
+        call_set(rt, ctx, 0x089DE054u, {target, mode});
+        call_set(rt, ctx, 0x089DE1BCu, {target, mode});
+        const float zero = 0.0f;
+        if (limit > 0) {
+            float result = call_setf(rt, ctx, 0x0880E024u, {table, target, 0u, 0x30u}, {zero, zero}).f0;
+            float sum = result + zero;
+            result = call_setf(rt, ctx, 0x0880E024u, {table, target, 2u, 0x30u}, {sum, zero}).f0;
+            sum = sum + result;
+            result = call_setf(rt, ctx, 0x0880E024u, {table, target, 4u, 0x2Fu}, {sum, zero}).f0;
+            sum = sum + result;
+            result = call_setf(rt, ctx, 0x0880E024u, {table, target, 6u, 0x30u}, {sum, zero}).f0;
+            const float total = sum + result;
+            call_setf(rt, ctx, 0x0880E024u, {table, target, 8u, 0x30u}, {total, zero});
+        } else {
+            const float twenty = std::bit_cast<float>(0x41A00000u);
+            const float result = call_setf(rt, ctx, 0x0880E024u, {table, target, 0u, 0x30u}, {twenty, zero}).f0;
+            call_setf(rt, ctx, 0x0880E024u, {table, target, 2u, 0x30u}, {result + twenty, zero});
+        }
+    }
+    // The pointer `base + ((digit - (int(base->+8) - 1)) << 4)`: the record is 0x300 further.
+    const auto digit_base = [&](std::int32_t digit, std::uint32_t &index) {
+        const std::uint32_t base = word(rt, table);
+        index = ctx.fpu_float_to_word(float_at(rt, base + 8u), 1u);
+        return base + (static_cast<std::uint32_t>(digit - static_cast<std::int32_t>(index - 1u)) << 4);
+    };
+    const auto draw = [&](std::uint32_t slot, std::uint32_t pointer, std::uint32_t record) {
+        const float f15 = float_at(rt, record + 0xCu);
+        const float f12 = float_at(rt, record);
+        const float f13 = float_at(rt, record + 4u);
+        const float f14 = float_at(rt, record + 8u);
+        call_setf(rt, ctx, 0x089DB078u, {target, slot, pointer}, {f12, f13, f14, f15});
+    };
+    std::uint32_t index = 0u;
+    std::uint32_t record = 0x08CE29F0u;
+    if (tens != 0) record = digit_base(tens, index) + 0x300u;
+    {
+        const float f15 = float_at(rt, record + 0xCu);
+        const float f12 = float_at(rt, record);
+        const float f13 = float_at(rt, record + 4u);
+        const float f14 = float_at(rt, record + 8u);
+        call_setf(rt, ctx, 0x089DB078u, {target, 0u}, {f12, f13, f14, f15});
+    }
+    std::uint32_t pointer = digit_base(ones, index);
+    draw(2u, pointer, pointer + 0x300u);
+    if (limit >= 10) {
+        const std::int32_t high = divide10(limit);
+        pointer = digit_base(high, index);
+        draw(6u, pointer, pointer + 0x300u);
+        const std::int32_t low = limit - high * 10;
+        pointer = digit_base(low, index);
+        record = pointer + 0x300u;
+        const float f15 = float_at(rt, record + 0xCu);
+        const float f12 = float_at(rt, record);
+        const float f13 = float_at(rt, record + 4u);
+        const float f14 = float_at(rt, record + 8u);
+        ctx.gpr[2] = record;
+        ctx.fpr[12] = f12;
+        ctx.fpr[13] = f13;
+        ctx.fpr[14] = f14;
+        ctx.fpr[15] = f15;
+        tail_call(ctx, 0x089DB078u, {target, 8u, index});
+        return;
+    }
+    if (limit <= 0) {
+        ctx.gpr[2] = 1u;
+        return;
+    }
+    pointer = digit_base(limit, index);
+    draw(6u, pointer, pointer + 0x300u);
+    record = 0x08CE29F0u;
+    ctx.gpr[2] = record;
+    ctx.fpr[12] = float_at(rt, record);
+    ctx.fpr[13] = float_at(rt, record + 4u);
+    ctx.fpr[14] = float_at(rt, record + 8u);
+    ctx.fpr[15] = float_at(rt, record + 0xCu);
+    tail_call(ctx, 0x089DB078u, {target, 8u});
+}
+
+// func_08825C00(out, key, count, args): nothing for count <= 0. Two frame strings are built from literals
+// (func_08B85EB8, 0x08C87FC0 and 0x08C9A180). kind = how many leading args are strings: if func_08A76F20(args[0],
+// func_08A6BF34()) is 0 kind = 0; else args[0]'s virtual slot 0xC fills a string that goes to the first frame string, and
+// kind = 1 when count < 2 or args[1] is not of that type, else args[1]'s string goes to the second one and kind = 2.
+// func_088248E4(temp, key) gives a record whose +0x14 word is the owner. With at least 3 args left after the strings,
+// func_088547C4 / func_08854678 turn args[kind] into a word (frame +0x34), args[kind + 1]'s virtual slot 0x30 gives
+// another (frame +0x30) and each of args[kind + 2 ..] (two slots, frame +0x28 / +0x2C, while below count and non-null)
+// is converted by func_0884D660 / func_0884D3D8. func_0885CBCC(owner, string 1, string 2, +0x30, +0x34, frame +0x28)
+// builds the result that func_08A85B1C turns into the value assigned to out; both frame strings are released.
+void func_08825C00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t out = ctx.gpr[4];
+    const std::uint32_t key = ctx.gpr[5];
+    const std::uint32_t count = ctx.gpr[6];
+    const std::uint32_t args = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x70u);
+    put(rt, frame.at(0x38u), out);
+    if (signed_of(count) <= 0) return;
+    constexpr std::uint32_t kEmpty = 0x08D74FD0u;
+    constexpr std::uint32_t kMessage = 0x08C99B24u;
+    const std::uint32_t first_string = frame.at(0x20u);
+    const std::uint32_t second_string = frame.at(0x24u);
+    call_set(rt, ctx, 0x08B85EB8u, {first_string, 0x08C87FC0u, frame.at(5u)});
+    call_set(rt, ctx, 0x08B85EB8u, {second_string, 0x08C9A180u, frame.at(4u)});
+    std::uint32_t kind;
+    {
+        const std::uint32_t object = checked(rt, ctx, word(rt, args), kMessage);
+        const std::uint32_t type = call_set(rt, ctx, 0x08A6BF34u, {});
+        if (call_set(rt, ctx, 0x08A76F20u, {object, type}) == 0u) {
+            kind = 0u;
+        } else {
+            const std::uint32_t holder = checked(rt, ctx, word(rt, args), kMessage);
+            call_virtual_v1(rt, ctx, holder, 0xCu, {frame.at(0x1Cu), holder});
+            call_set(rt, ctx, 0x08B855E0u, {first_string, frame.at(0x1Cu)});
+            release_string(rt, ctx, frame.at(0x1Cu), kEmpty, 0x08B8542Cu, frame.at(3u));
+            kind = 1u;
+            if (!(signed_of(count) < 2)) {
+                const std::uint32_t second = checked(rt, ctx, word(rt, args + 4u), kMessage);
+                const std::uint32_t second_type = call_set(rt, ctx, 0x08A6BF34u, {});
+                if (call_set(rt, ctx, 0x08A76F20u, {second, second_type}) != 0u) {
+                    const std::uint32_t source = checked(rt, ctx, word(rt, args + 4u), kMessage);
+                    call_virtual_v1(rt, ctx, source, 0xCu, {frame.at(0x18u), source});
+                    call_set(rt, ctx, 0x08B855E0u, {second_string, frame.at(0x18u)});
+                    release_string(rt, ctx, frame.at(0x18u), kEmpty, 0x08B8542Cu, frame.at(2u));
+                    kind = 2u;
+                }
+            }
+        }
+    }
+    call_set(rt, ctx, 0x088248E4u, {frame.at(0x14u), key});
+    const std::uint32_t record = checked(rt, ctx, word(rt, frame.at(0x14u)), 0x08C99B4Cu);
+    const std::uint32_t owner = word(rt, record + 0x14u);
+    call_set(rt, ctx, kDestroy, {frame.at(0x14u)});
+    put(rt, frame.at(0x28u), 0u);
+    put(rt, frame.at(0x2Cu), 0u);
+    put(rt, frame.at(0x34u), 0u);
+    std::uint32_t third = 0u;
+    if (!(signed_of(count - kind) < 3)) {
+        call_set(rt, ctx, 0x088547C4u, {frame.at(0x10u), args + (kind << 2)});
+        const std::uint32_t first = checked(rt, ctx, word(rt, frame.at(0x10u)), 0x08C9A184u);
+        const std::uint32_t converted = call_set(rt, ctx, 0x08854678u, {first});
+        put(rt, frame.at(0x34u), converted);
+        call_set(rt, ctx, kDestroy, {frame.at(0x10u)});
+        const std::uint32_t next = checked(rt, ctx, word(rt, args + ((kind + 1u) << 2)), kMessage);
+        put(rt, frame.at(0x30u), call_virtual_at(rt, ctx, next, 0x30u, {next}));
+        std::uint32_t slot = frame.at(0x28u);
+        std::uint32_t index = kind + 2u;
+        std::uint32_t element = args + (index << 2);
+        do {
+            const bool in_range = signed_of(index) < signed_of(count);
+            ++index;
+            if (in_range && word(rt, element) != 0u) {
+                call_set(rt, ctx, 0x0884D660u, {frame.at(0xCu), element});
+                const std::uint32_t source = checked(rt, ctx, word(rt, frame.at(0xCu)), 0x08C9A194u);
+                put(rt, slot, call_set(rt, ctx, 0x0884D3D8u, {source}));
+                call_set(rt, ctx, kDestroy, {frame.at(0xCu)});
+            }
+            slot += 4u;
+            element += 4u;
+        } while (slot != frame.at(0x30u));
+        third = word(rt, frame.at(0x30u));
+    }
+    const std::uint32_t built = call_set(rt, ctx, 0x0885CBCCu, {owner, word(rt, first_string), word(rt, second_string), third,
+                                                                  word(rt, frame.at(0x34u)), frame.at(0x28u)});
+    const std::uint32_t result = frame.at(8u);
+    call_set(rt, ctx, 0x08A85B1Cu, {result, built});
+    keep_temporary(rt, ctx, word(rt, frame.at(0x38u)), result);
+    release_string(rt, ctx, second_string, kEmpty, 0x08B8542Cu, frame.at(1u));
+    release_string(rt, ctx, first_string, kEmpty, 0x08B8542Cu, frame.at(0u));
+}
+
 // func_08834670(registry): builds the table of six entries and hands it to the registry. A 0x5C-byte object is built from
 // the string at frame +0x28 (literal 0x08C9B490; func_08A54F3C(object, string, 8)) and wrapped (func_08A52AB0) in the
 // handle at frame +0x58. Then, for each of five names (literals 0x08C9B49C / 0x08C9B4B0 / 0x08C9B4BC / 0x08C9B4CC /
@@ -2443,6 +2652,8 @@ void func_08BE7DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // HOT117(0x08834670u, func_08834670, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT117(0x088541F0u, func_088541F0, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
+HOT117(0x088103DCu, func_088103DC, Word);
+HOT117(0x08825C00u, func_08825C00, Word);
 HOT117(0x088F3BC4u, func_088F3BC4, Word);
 // HOT117(0x0890F1C0u, func_0890F1C0, Word);  // batch 117: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT117(0x08921F70u, func_08921F70, Word);

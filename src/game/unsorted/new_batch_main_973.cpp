@@ -286,6 +286,60 @@ void func_08929ADC(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08A3EC10 (348 bytes): copies the 0xED-byte state of the object at this+0x14 (read through its slot +8 into the
 // --- 0x08ABD44C (87 insns): walks the list at this+0x20 while the word at +0xC is set, accumulating a transform into the
 // --- 0x08B196B8 (87 insns): parses the dot-separated / bracketed string at a2 into `self` (a0), copying the object at a1
+// 0x24 bytes at sp+0x24 and applying it (0x08B79A88 / 0x08B24A60 / 0x08B3457C / 0x08B24A8C), then runs the deferred
+// callbacks stored at sp+0 and releases the scratch object at sp+8.
+void func_08ABD44C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x60u);
+    ctx.gpr[18] = self;
+    const u32 matrix = frame.at(0x24u);
+    for (u32 i = 0u; i < 0x24u; i += 4u) put(rt, matrix + i, 0u);  // the asm clears +0x24 .. +0x44 (9 words)
+    const u32 scratch = frame.at(8u);
+    ctx.gpr[17] = scratch;
+    call(rt, ctx, 0x08C3C4E0u, {scratch, matrix, 4u});
+    const u32 list = self + 0x20u;
+    ctx.gpr[16] = list;
+    u32 item = word(rt, list + 0xCu);
+    if (item != 0u) {
+        const u32 lock = self + 0x3Cu;
+        ctx.gpr[18] = lock;
+        do {
+            put(rt, frame.at(0u), 0u);
+            put(rt, frame.at(4u), 0u);
+            call(rt, ctx, 0x08B344E0u, {lock});
+            const u32 first = word(rt, list + 0x10u);
+            const u32 left = word(rt, list + 8u);
+            const u32 right = word(rt, list + 0x14u);
+            const u32 product = left * right + first;
+            call(rt, ctx, 0x08B79A88u, {frame.at(0u), product, right});
+            call(rt, ctx, 0x08B24A60u, {list, 1u});
+            call(rt, ctx, 0x08B3457Cu, {lock});
+            const u32 low = word(rt, frame.at(0x18u));
+            const u32 high = word(rt, frame.at(0x1Cu));
+            const u32 value = word(rt, frame.at(0xCu));
+            const u32 product2 = value * high + low;
+            call(rt, ctx, 0x08B79A88u, {product2, frame.at(0u), high});
+            call(rt, ctx, 0x08B24A8Cu, {scratch, 1u});
+            item = word(rt, list + 0xCu);
+        } while (item != 0u);
+    }
+    while (word(rt, frame.at(0x14u)) != 0u) {
+        const u32 low = word(rt, frame.at(0x18u));
+        const u32 high = word(rt, frame.at(0x1Cu));
+        const u32 value = word(rt, frame.at(0x10u));
+        const u32 product = value * high + low;
+        put(rt, frame.at(0u), 0u);
+        put(rt, frame.at(4u), 0u);
+        call(rt, ctx, 0x08B79A88u, {frame.at(0u), product, high});
+        call(rt, ctx, 0x08B24A60u, {scratch, 1u});
+        const u32 callback = word(rt, frame.at(0u));
+        if (callback == 0u) break;
+        call_indirect(rt, ctx, callback, {word(rt, frame.at(4u))});
+    }
+    ctx.gpr[2] = call(rt, ctx, 0x08C3C518u, {scratch});
+}
+
 // and using a3 as the separator fallback. An empty string (or a failed parse) clears self through 0x08B18A58 and returns
 // self; otherwise it accumulates through 0x08B1916C / 0x08B19538 / 0x08B18B18 / 0x08B18A98.
 void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
@@ -363,4 +417,5 @@ NEW973(0x08847B38u, func_08847B38, Word);
 NEW973(0x08AF56D8u, func_08AF56D8, Word);
 NEW973(0x08C50F00u, func_08C50F00, Word);
 NEW973(0x08929ADCu, func_08929ADC, Void);
+NEW973(0x08ABD44Cu, func_08ABD44C, Word);
 NEW973(0x08B196B8u, func_08B196B8, Word);

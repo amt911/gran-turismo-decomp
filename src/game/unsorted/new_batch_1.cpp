@@ -140,6 +140,153 @@ void func_08C54CFC(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
+// 0x08C742D8 (a0 = pointer to the string data, a1 = destination, a2 = count, a3 = position): the copy member. A position past
+// the length throws; the count is cut to what is left past the position; 0 copies nothing, 1 copies one byte and any other
+// count goes to the block copy 0x08B79A88. v0 = the count copied.
+void func_08C742D8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 destination = ctx.gpr[5];
+    const u32 position = ctx.gpr[7];
+    const u32 data = word(rt, ctx.gpr[4]);
+    const u32 length = length_of(rt, data);
+    ctx.gpr[8] = destination;
+    ctx.gpr[4] = data;
+    ctx.gpr[3] = length;
+    ctx.gpr[16] = ctx.gpr[6];
+    const bool past = length < position;
+    ctx.gpr[2] = past ? 1u : 0u;
+    GuestFrame frame(ctx, 0x10u);
+    if (past) {
+        call(rt, ctx, kThrowOutOfRange, {0x08CB5848u});
+        ctx.gpr[16] = saved_s0;
+        return;
+    }
+    const u32 rest = length - position;
+    const u32 count = minimum(ctx.gpr[6], rest);
+    ctx.gpr[16] = count;
+    ctx.gpr[3] = rest;
+    ctx.gpr[2] = 1u;
+    if (count == 1u) {
+        ctx.gpr[5] = data + position;
+        ctx.gpr[2] = rt.memory().load8(data + position);
+        rt.memory().store8(destination, static_cast<std::uint8_t>(ctx.gpr[2]));
+    } else if (count != 0u) {
+        call(rt, ctx, 0x08B79A88u, {destination, data + position, count});
+    }
+    ctx.gpr[2] = count;
+    ctx.gpr[16] = saved_s0;
+}
+
+// 0x08C741BC (a0 = pointer to the string data, a1 = position, a2 = count, a3 = the other characters, t0 = their number): the
+// compare member. A position past the length throws; else 0x08B36170 compares min(count, left, number) characters and
+// a zero answer gives the difference of the two lengths (the cut count minus the number) instead.
+void func_08C741BC(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 saved_s1 = ctx.gpr[17];
+    const u32 position = ctx.gpr[5];
+    const u32 number = ctx.gpr[8];
+    const u32 data = word(rt, ctx.gpr[4]);
+    const u32 length = length_of(rt, data);
+    GuestFrame frame(ctx, 0x20u);
+    put(rt, frame.at(0u), ctx.gpr[6]);
+    put(rt, frame.at(4u), number);
+    ctx.gpr[4] = data;
+    ctx.gpr[3] = length;
+    const bool past = length < position;
+    ctx.gpr[2] = past ? 1u : 0u;
+    if (past) {
+        call(rt, ctx, kThrowOutOfRange, {0x08CB5830u});
+        return;
+    }
+    const u32 rest = length - position;
+    ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
+    const u32 cut = minimum(ctx.gpr[6], rest);
+    ctx.gpr[16] = cut;
+    ctx.gpr[17] = number;
+    put(rt, frame.at(0u), cut);
+    const u32 compared = minimum(cut, number);
+    ctx.gpr[3] = number < cut ? 1u : 0u;
+    const u32 answer = call(rt, ctx, 0x08B36170u, {data + position, ctx.gpr[7], compared});
+    ctx.gpr[16] = cut - number;
+    ctx.gpr[2] = answer == 0u ? cut - number : answer;
+    ctx.gpr[16] = saved_s0;
+    ctx.gpr[17] = saved_s1;
+}
+
+// 0x08C73FE0 (a0 = pointer to the string data, a1 = position, a2 = count, a3 = pointer to the other string data): the compare member
+// against another string: as 0x08C741BC with the other length read from the other string.
+void func_08C73FE0(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved_s0 = ctx.gpr[16];
+    const u32 saved_s1 = ctx.gpr[17];
+    const u32 position = ctx.gpr[5];
+    const u32 data = word(rt, ctx.gpr[4]);
+    const u32 length = length_of(rt, data);
+    GuestFrame frame(ctx, 0x30u);
+    put(rt, frame.at(0x10u), ctx.gpr[6]);
+    ctx.gpr[9] = data;
+    ctx.gpr[3] = length;
+    ctx.gpr[8] = position;
+    const bool past = length < position;
+    ctx.gpr[2] = past ? 1u : 0u;
+    if (past) {
+        call(rt, ctx, kThrowOutOfRange, {0x08CB5830u});
+        return;
+    }
+    const u32 other = word(rt, ctx.gpr[7]);
+    const u32 other_length = length_of(rt, other);
+    const u32 rest = length - position;
+    ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
+    const u32 cut = minimum(ctx.gpr[6], rest);
+    ctx.gpr[17] = other_length;
+    ctx.gpr[16] = cut;
+    ctx.gpr[5] = other;
+    ctx.gpr[3] = rest;
+    put(rt, frame.at(0x10u), cut);
+    put(rt, frame.at(0u), other_length);
+    const u32 compared = other_length < cut ? other_length : cut;
+    ctx.gpr[4] = data + position;
+    const u32 answer = call(rt, ctx, 0x08B36170u, {data + position, other, compared});
+    ctx.gpr[16] = cut - other_length;
+    ctx.gpr[2] = answer == 0u ? cut - other_length : answer;
+    ctx.gpr[16] = saved_s0;
+    ctx.gpr[17] = saved_s1;
+}
+
+// 0x08C74110 (a0 = pointer to the string data, a1 = position, a2 = count, a3 = a C string): the compare member against a C
+// string: its length comes from 0x08B35F60, the rest as 0x08C741BC.
+void func_08C74110(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved[5] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20]};
+    const u32 position = ctx.gpr[5];
+    const u32 text = ctx.gpr[7];
+    const u32 data = word(rt, ctx.gpr[4]);
+    const u32 length = length_of(rt, data);
+    GuestFrame frame(ctx, 0x40u);
+    put(rt, frame.at(0x10u), ctx.gpr[6]);
+    ctx.gpr[19] = text;
+    ctx.gpr[20] = data;
+    ctx.gpr[3] = length;
+    ctx.gpr[18] = position;
+    const bool past = length < position;
+    ctx.gpr[2] = past ? 1u : 0u;
+    if (past) {
+        call(rt, ctx, kThrowOutOfRange, {0x08CB5830u});
+        return;
+    }
+    const u32 rest = length - position;
+    ctx.gpr[2] = ctx.gpr[6] < rest ? 1u : 0u;
+    const u32 cut = minimum(ctx.gpr[6], rest);
+    ctx.gpr[16] = cut;
+    put(rt, frame.at(0x10u), cut);
+    const u32 text_length = call(rt, ctx, 0x08B35F60u, {text});
+    ctx.gpr[17] = text_length;
+    put(rt, frame.at(0u), text_length);
+    ctx.gpr[3] = text_length < cut ? 1u : 0u;
+    const u32 answer = call(rt, ctx, 0x08B36170u, {data + position, text, minimum(cut, text_length)});
+    ctx.gpr[16] = cut - text_length;
+    ctx.gpr[2] = answer == 0u ? cut - text_length : answer;
+    for (unsigned i = 0u; i < 5u; ++i) ctx.gpr[16u + i] = saved[i];
+}
+
 // The string constructors from a range of characters [a0, a1) (0x08C7488C and 0x08C76750 are the same code): an empty range
 // answers the shared empty representation's data (0x08D77498 + 12); a null start with a non-null end throws the logic error
 // (0x08B5AADC); else a representation is allocated for the length (0x08C74398(length, 0)), the characters copied (a byte, or
@@ -183,6 +330,216 @@ void string_from_range(Runtime &rt, AllegrexContext &ctx) {
 void func_08C7488C(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ctx); }
 void func_08C76750(Runtime &rt, AllegrexContext &ctx) { string_from_range(rt, ctx); }
 
+// 0x08C7598C (a0 = the string, a1 = a count, a2 = a character): appends the character count times. Zero changes nothing; a result
+// longer than 0x3FFFFFFC throws the length error (0x08B5ADDC); a representation that is too small or shared goes through 0x08C75840
+// first; the characters are written with a byte store (count 1) or 0x08B36018, then the length is stored, the reference count
+// zeroed and the terminator written. v0 = the string.
+void func_08C7598C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved[4] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19]};
+    const u32 string = ctx.gpr[4];
+    const u32 count = ctx.gpr[5];
+    const u32 character = static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(ctx.gpr[6])));
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = character;
+    ctx.gpr[18] = string;
+    ctx.gpr[16] = count;
+    if (count != 0u) {
+        u32 data = word(rt, string);
+        const u32 length = length_of(rt, data);
+        const u32 room = 0x3FFFFFFCu - length;
+        ctx.gpr[7] = data;
+        ctx.gpr[5] = length;
+        ctx.gpr[2] = room < count ? 1u : 0u;
+        const u32 new_length = count + length;
+        ctx.gpr[17] = new_length;
+        if (room < count) {
+            call(rt, ctx, kThrowLengthError, {0x08CB591Cu});
+            return;
+        }
+        u32 end_offset;
+        if (word(rt, data - 8u) < new_length || static_cast<s32>(word(rt, data - 4u)) > 0) {
+            call(rt, ctx, 0x08C75840u, {string, new_length});
+            data = word(rt, string);
+            end_offset = word(rt, data - 12u);
+        } else {
+            end_offset = length;
+        }
+        ctx.gpr[2] = 1u;
+        ctx.gpr[5] = character;
+        if (count == 1u) {
+            rt.memory().store8(data + end_offset, static_cast<std::uint8_t>(character));
+        } else {
+            call(rt, ctx, 0x08B36018u, {data + end_offset, character, count});
+        }
+        data = word(rt, string);
+        put(rt, data - 4u, 0u);
+        put(rt, data - 12u, new_length);
+        ctx.gpr[2] = rt.memory().load8(0x08CDBE28u);
+        rt.memory().store8(data + new_length, static_cast<std::uint8_t>(ctx.gpr[2]));
+    }
+    ctx.gpr[2] = string;
+    for (unsigned i = 0u; i < 4u; ++i) ctx.gpr[16u + i] = saved[i];
+}
+
+// 0x08C75C94 (a0 = the string, a1 = pointer to another string's data, a2 = a position in it, a3 = a count): appends a part of the
+// other string. A position past its length throws (0x08B5AEDC); the count is cut to what is left; zero returns the string; a
+// representation that is too small or shared goes through 0x08C75840 first (the other string's data pointer is read again after
+// it); the characters are copied (a byte, or 0x08B79A88), the length stored, the reference count zeroed and the terminator written.
+void func_08C75C94(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved[5] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20]};
+    const u32 string = ctx.gpr[4];
+    const u32 other = ctx.gpr[5];
+    const u32 position = ctx.gpr[6];
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[20] = other;
+    ctx.gpr[19] = string;
+    ctx.gpr[17] = position;
+    u32 source = word(rt, other);
+    const u32 other_length = length_of(rt, source);
+    ctx.gpr[3] = other_length;
+    ctx.gpr[5] = source;
+    ctx.gpr[16] = ctx.gpr[7];
+    const bool past = other_length < position;
+    ctx.gpr[2] = past ? 1u : 0u;
+    if (past) {
+        call(rt, ctx, kThrowOutOfRange, {0x08CB591Cu});
+        return;
+    }
+    const u32 rest = other_length - position;
+    const u32 count = minimum(ctx.gpr[7], rest);
+    ctx.gpr[16] = count;
+    ctx.gpr[3] = rest;
+    ctx.gpr[2] = string;
+    if (count != 0u) {
+        u32 data = word(rt, string);
+        u32 length = length_of(rt, data);
+        const u32 new_length = count + length;
+        ctx.gpr[18] = new_length;
+        ctx.gpr[7] = data;
+        if (word(rt, data - 8u) < new_length || static_cast<s32>(word(rt, data - 4u)) > 0) {
+            call(rt, ctx, 0x08C75840u, {string, new_length});
+            source = word(rt, other);
+            data = word(rt, string);
+            length = length_of(rt, data);
+        }
+        ctx.gpr[2] = 1u;
+        if (count == 1u) {
+            rt.memory().store8(data + length, rt.memory().load8(source + position));
+        } else {
+            call(rt, ctx, 0x08B79A88u, {data + length, source + position, count});
+        }
+        data = word(rt, string);
+        put(rt, data - 4u, 0u);
+        put(rt, data - 12u, new_length);
+        ctx.gpr[2] = rt.memory().load8(0x08CDBE28u);
+        rt.memory().store8(data + new_length, static_cast<std::uint8_t>(ctx.gpr[2]));
+        ctx.gpr[2] = string;
+    }
+    for (unsigned i = 0u; i < 5u; ++i) ctx.gpr[16u + i] = saved[i];
+}
+
+// 0x08C75AF8 (a0 = the string, a1 = a pointer to characters, a2 = their number): appends characters that may be inside the string
+// itself. Zero changes nothing; a result longer than 0x3FFFFFFC throws the length error (0x08B5ADDC); a representation that is too small
+// or shared is reallocated with 0x08C75840, and a source that lies inside the old data is rebased onto the new data; the characters
+// are copied (a byte, or 0x08B79A88), then the length is stored, the reference count zeroed and the terminator written. v0 = the string.
+void func_08C75AF8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved[4] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19]};
+    const u32 string = ctx.gpr[4];
+    const u32 number = ctx.gpr[6];
+    u32 source = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = string;
+    ctx.gpr[17] = number;
+    ctx.gpr[16] = source;
+    if (number != 0u) {
+        u32 data = word(rt, string);
+        const u32 length = length_of(rt, data);
+        const u32 new_length = number + length;
+        ctx.gpr[18] = new_length;
+        ctx.gpr[3] = data;
+        ctx.gpr[5] = length;
+        ctx.gpr[2] = 0x3FFFFFFCu - length < number ? 1u : 0u;
+        if (0x3FFFFFFCu - length < number) {
+            call(rt, ctx, kThrowLengthError, {0x08CB591Cu});
+            return;
+        }
+        const bool grow = word(rt, data - 8u) < new_length || static_cast<s32>(word(rt, data - 4u)) > 0;
+        if (grow) {
+            if (source < data || data + length < source) {
+                call(rt, ctx, 0x08C75840u, {string, new_length});
+            } else {
+                const u32 offset = source - data;
+                call(rt, ctx, 0x08C75840u, {string, new_length});
+                source = word(rt, string) + offset;
+                ctx.gpr[16] = source;
+            }
+            data = word(rt, string);
+        }
+        ctx.gpr[2] = word(rt, data - 12u);
+        if (number == 1u) {
+            rt.memory().store8(data + ctx.gpr[2], rt.memory().load8(source));
+        } else {
+            call(rt, ctx, 0x08B79A88u, {data + ctx.gpr[2], source, number});
+        }
+        data = word(rt, string);
+        put(rt, data - 4u, 0u);
+        put(rt, data - 12u, new_length);
+        ctx.gpr[2] = rt.memory().load8(0x08CDBE28u);
+        rt.memory().store8(data + new_length, static_cast<std::uint8_t>(ctx.gpr[2]));
+    }
+    ctx.gpr[2] = string;
+    for (unsigned i = 0u; i < 4u; ++i) ctx.gpr[16u + i] = saved[i];
+}
+
+// 0x08C4F32C (a0 = a vector of 16-byte elements: begin, end, end of storage; a1 = the capacity wanted): the reserve member. More
+// than 0x0FFFFFFF elements throws the length error (0x08B5ADDC); a vector that is already big enough is left alone; else new
+// storage is allocated (0x08B35DA0), the elements are moved over (0x08C4F268) and destroyed in the old storage (0x08C4F218), the
+// old storage is freed (0x08B35254) and the three pointers are set. v0 = the new end pointer after a reallocation, else 0.
+void func_08C4F32C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 saved[6] = {ctx.gpr[16], ctx.gpr[17], ctx.gpr[18], ctx.gpr[19], ctx.gpr[20], ctx.gpr[21]};
+    const u32 vector = ctx.gpr[4];
+    const u32 wanted = ctx.gpr[5];
+    GuestFrame frame(ctx, 0x30u);
+    ctx.gpr[16] = vector;
+    const bool too_many = 0x0FFFFFFFu < wanted;
+    ctx.gpr[2] = too_many ? 1u : 0u;
+    if (too_many) call(rt, ctx, kThrowLengthError, {0x08CB538Cu});
+    const u32 begin = word(rt, vector);
+    ctx.gpr[17] = begin;
+    const u32 capacity = static_cast<u32>((static_cast<s32>(word(rt, vector + 8u) - begin)) >> 4);
+    ctx.gpr[2] = capacity < wanted ? 1u : 0u;
+    ctx.gpr[19] = 0u;
+    if (capacity < wanted) {
+        const u32 end = word(rt, vector + 4u);
+        const u32 size = static_cast<u32>((static_cast<s32>(end - begin)) >> 4);
+        u32 storage = 0u;
+        u32 bytes = 0u;
+        ctx.gpr[18] = end;
+        ctx.gpr[20] = 0u;
+        ctx.gpr[21] = size;
+        if (wanted != 0u) {
+            bytes = wanted << 4;
+            ctx.gpr[20] = bytes;
+            storage = call(rt, ctx, 0x08B35DA0u, {bytes});
+            ctx.gpr[19] = storage;
+        }
+        call(rt, ctx, 0x08C4F268u, {begin, end, storage, frame.at(0u)});
+        call(rt, ctx, 0x08C4F218u, {word(rt, vector), word(rt, vector + 4u), frame.at(1u)});
+        const u32 old_storage = word(rt, vector);
+        ctx.gpr[4] = old_storage;
+        ctx.gpr[2] = size << 4;
+        if (old_storage != 0u) {
+            call(rt, ctx, 0x08B35254u);
+            ctx.gpr[2] = size << 4;
+        }
+        put(rt, vector + 8u, storage + bytes);
+        ctx.gpr[2] = storage + (size << 4);
+        put(rt, vector + 4u, ctx.gpr[2]);
+        put(rt, vector, storage);
+    }
+    for (unsigned i = 0u; i < 6u; ++i) ctx.gpr[16u + i] = saved[i];
+}
+
 } // namespace
 } // namespace new_batch_1
 } // namespace gt::game
@@ -194,5 +551,13 @@ NEW1(0x08C768C8u, func_08C768C8, Word);
 NEW1(0x08C76978u, func_08C76978, Word);
 NEW1(0x08C54D8Cu, func_08C54D8C, Word);
 NEW1(0x08C54CFCu, func_08C54CFC, Word);
+NEW1(0x08C742D8u, func_08C742D8, Word);
+NEW1(0x08C741BCu, func_08C741BC, Word);
+NEW1(0x08C73FE0u, func_08C73FE0, Word);
+NEW1(0x08C74110u, func_08C74110, Word);
 NEW1(0x08C7488Cu, func_08C7488C, Word);
 NEW1(0x08C76750u, func_08C76750, Word);
+NEW1(0x08C7598Cu, func_08C7598C, Word);
+NEW1(0x08C75C94u, func_08C75C94, Word);
+NEW1(0x08C75AF8u, func_08C75AF8, Word);
+NEW1(0x08C4F32Cu, func_08C4F32C, Word);

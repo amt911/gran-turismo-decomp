@@ -134,68 +134,6 @@ void func_08B44348(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, answer);
 }
 
-// Under the lock self + 0x12C, finds the flagged slot in the table self + 0x454 whose id (self + 0x654 + 4*i) equals the
-// short a1; its entry and record must be non-zero. If the record's half +0x16 differs from virtual +0x90 and is zero, the
-// virtual +0xA0 decides: nonzero stores the +0x90 answer and calls 0x08B43554, zero calls 0x08B429D0(self, 7, ...).
-// Returns the record's half +0x16 sign-extended, or -1.
-void func_08B44528(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 id = static_cast<u32>(static_cast<s32>(static_cast<s16>(argument(ctx, 1))));
-    GuestFrame frame(ctx, 0x30u);
-    const u32 lock = self + 0x12Cu;
-    call(rt, ctx, guest::heap_lock, {lock});
-    const u32 table = self + 0x454u;
-    u32 slot = 0u;
-    bool found = false;
-    for (;;) {
-        const u32 count = word(rt, table + 0x480u);
-        if (count == 0u) break;
-        for (u32 index = 0u; index != count; ++index) {
-            if (u8_at(rt, table + 0x400u + index) != 0u && word(rt, table + 0x200u + index * 4u) == id) {
-                slot = index;
-                found = true;
-                break;
-            }
-        }
-        break;
-    }
-    if (!found) {
-        call(rt, ctx, guest::heap_unlock, {lock});
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    const u32 entry = word(rt, table + slot * 4u);
-    if (entry == 0u) {
-        call(rt, ctx, guest::heap_unlock, {lock});
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    const u32 record = word(rt, entry);
-    if (record == 0u) {
-        call(rt, ctx, guest::heap_unlock, {lock});
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    const s32 stored = s16_at(rt, record + 0x16u);
-    const u32 current = call_virtual(rt, ctx, self, 0x90u, {self});
-    if (stored != signed_of(current) && u16_at(rt, record + 0x16u) == 0u) {
-        if (call_virtual(rt, ctx, self, 0xA0u, {self}) == 0u) {
-            put(rt, frame.at(8u), 0u);
-            put(rt, frame.at(0u), 0u);
-            put16(rt, frame.at(8u), id);
-            put(rt, frame.at(4u), 0u);
-            call(rt, ctx, 0x08B429D0u, {self, 7u, frame.at(0u), 0xCu, 1u});
-        } else {
-            const u32 value = call_virtual(rt, ctx, self, 0x90u, {self});
-            put16(rt, record + 0x16u, value);
-            call(rt, ctx, 0x08B43554u, {self, id, value});
-        }
-    }
-    const u32 result = static_cast<u32>(s16_at(rt, record + 0x16u));
-    call(rt, ctx, guest::heap_unlock, {lock});
-    give(ctx, result);
-}
-
 // Looks up the record of the block at this + 0x8DC for word(request) (0x08B3F210) or request + 0x1A (0x08B3F144); a
 // record whose word +8 differs from word(request) returns 0. With virtual +0xA0 nonzero and a record, the three words go
 // into a 0x58-byte frame block (0x08B3F478/0x08B36018/0x08B3E7FC) sent to 0x08B42A90(this, 0x4E25, ...) and its half +0
@@ -239,5 +177,4 @@ GT_DECOMP(0x08B42E74u, gt::game::st_08B42E74::func_08B42E74, gt::ReturnKind::Wor
 GT_DECOMP(0x08B43370u, gt::game::st_08B42E74::func_08B43370, gt::ReturnKind::Word);
 GT_DECOMP(0x08B434D0u, gt::game::st_08B42E74::func_08B434D0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B44348u, gt::game::st_08B42E74::func_08B44348, gt::ReturnKind::Word);
-GT_DECOMP(0x08B44528u, gt::game::st_08B42E74::func_08B44528, gt::ReturnKind::Word);
 GT_DECOMP(0x08B44698u, gt::game::st_08B42E74::func_08B44698, gt::ReturnKind::Word);

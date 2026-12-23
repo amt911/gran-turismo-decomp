@@ -211,42 +211,6 @@ void func_08891E78(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08890E8Cu, {self + 8u, field_8C, flag});
 }
 
-// a0 = self. If word +0 is set: reads the entries of the object at +0x94 into a stack array, hands each with its two companions
-// to 0x08896040, notifies the object (virtual +0x1C), sets byte +0xA0 and returns 1; else returns 0.
-void func_08891F04(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    if (word(rt, self) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 count = call(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), 0u, 0u});
-    const u32 stream = self + 8u;
-    call(rt, ctx, 0x0888F53Cu, {stream, word(rt, self), word(rt, self + 4u)});
-    const u32 last = u8_at(rt, self + 0x10u) != 0u ? 0u : 0xFFFFFFFFu;
-    call(rt, ctx, 0x0888FBF8u,
-         {stream, word(rt, self + 0x8Cu), word(rt, self + 0x90u), word(rt, self + 0x94u), word(rt, self + 0x98u),
-          word(rt, self + 0x9Cu), count, last});
-    GuestFrame array(ctx, (count * 4u + 0x1Eu) & ~0xFu);  // variable-size stack array, released on return
-    const u32 entries = array.at(0u);
-    call(rt, ctx, 0x088F8BACu, {word(rt, self + 0x94u), entries, count});
-    if (signed_of(count) > 0) {
-        u32 index = 0u;
-        do {
-            const u32 entry = word(rt, entries + index * 4u);
-            const u32 first = call(rt, ctx, 0x08890C5Cu, {stream, index});
-            const u32 second = call(rt, ctx, 0x08890B20u, {stream, index});
-            call(rt, ctx, 0x08896040u, {entry, first, second});
-            ++index;
-        } while (index != count);
-    }
-    const u32 object = word(rt, self + 0x94u);
-    call_virtual(rt, ctx, object, 0x1Cu, {object});
-    put8(rt, self + 0xA0u, 1u);
-    call(rt, ctx, 0x088910B8u, {self + 0x14u});
-    give(ctx, 1u);
-}
-
 } // namespace st_0888FE78
 } // namespace gt::game
 
@@ -261,4 +225,3 @@ GT_DECOMP(0x088918F8u, gt::game::st_0888FE78::func_088918F8, gt::ReturnKind::Wor
 GT_DECOMP(0x08891A74u, gt::game::st_0888FE78::func_08891A74, gt::ReturnKind::Word);
 GT_DECOMP(0x08891C5Cu, gt::game::st_0888FE78::func_08891C5C, gt::ReturnKind::Word);
 GT_DECOMP(0x08891E78u, gt::game::st_0888FE78::func_08891E78, gt::ReturnKind::Word);
-GT_DECOMP(0x08891F04u, gt::game::st_0888FE78::func_08891F04, gt::ReturnKind::Word);

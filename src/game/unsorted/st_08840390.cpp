@@ -172,64 +172,6 @@ void func_08840D84(Runtime &rt, AllegrexContext &ctx) {
     release_string_014(rt, ctx, word(rt, name), scratch);
 }
 
-// With `count` above 0, gathers the ids of the car labels that equal the name the object in `*source` gives, resizes a new
-// list to the ids kept and assigns it to the holder `output`.
-void func_0884100C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 source = argument(ctx, 2);
-    GuestFrame frame(ctx, 0xA0u);
-    if (count <= 0) return;
-    const u32 scratch = frame.at(0u), filler = frame.at(4u), item = frame.at(8u), name = frame.at(0xCu);
-    const u32 list = frame.at(0x10u), value = frame.at(0x14u), key = frame.at(0x18u);
-    const u32 provider = word(rt, source);
-    if (provider == 0u) call(rt, ctx, guest::null_object_check, {0x08C9BD48u});
-    call_virtual(rt, ctx, provider, 0xCu, {name, provider});
-    const u32 labels = call(rt, ctx, guest::get_car_label_count);
-    call(rt, ctx, 0x08A98C1Cu, {list, labels});
-    u32 collected = 0u;
-    if (signed_of(labels) > 0) {
-        u32 index = 0u;
-        do {
-            const s32 found = signed_of(call(rt, ctx, 0x0893119Cu, {index, key, 0x40u}));
-            ++index;
-            if (found >= 0) {
-                const u64 id = call_wide(rt, ctx, 0x08930170u, {key});
-                const u32 low = static_cast<u32>(id), high = static_cast<u32>(id >> 32);
-                call(rt, ctx, guest::new_long_object, {value, 0u, low, high});
-                const u32 label = call(rt, ctx, 0x0883B820u, {1u, value});
-                const u32 difference = call(rt, ctx, guest::strcmp, {word(rt, name), label});
-                const u32 table = word(rt, list);
-                if (difference == 0u) {
-                    if (table == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C42Cu});
-                    call(rt, ctx, guest::new_long_object, {item, 0u, low, high});
-                    const u32 slot = word(rt, table + 0x14u) + collected * 4u;
-                    ++collected;
-                    if (slot != item) call(rt, ctx, guest::holder_reset, {slot, word(rt, item)});
-                    call(rt, ctx, guest::holder_destroy, {item});
-                }
-                call(rt, ctx, guest::holder_destroy, {value});
-            }
-        } while (labels != index);
-    }
-    const u32 table = word(rt, list);
-    if (table == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C42Cu});
-    call(rt, ctx, 0x08A76AA0u, {filler});
-    const u32 elements = table + 0x14u;
-    const u32 end = word(rt, elements + 4u);
-    const u32 begin = word(rt, table + 0x14u);
-    const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
-    if (collected < size) {
-        call(rt, ctx, 0x08B85798u, {elements, begin + collected * 4u, word(rt, table + 0x18u)});
-    } else {
-        call(rt, ctx, 0x08B85F30u, {elements, word(rt, table + 0x18u), collected - size, filler});
-    }
-    call(rt, ctx, guest::holder_destroy, {filler});
-    if (output != list) call(rt, ctx, guest::holder_reset, {output, word(rt, list)});
-    call(rt, ctx, guest::holder_destroy, {list});
-    release_string_014(rt, ctx, word(rt, name), scratch);
-}
-
 // With `count` above 0, combines a key made from `request` with what the first one or two objects of `items` answer, and
 // assigns what 0x08857EE4 makes of it to the holder `output`.
 void func_088423B8(Runtime &rt, AllegrexContext &ctx) {
@@ -322,7 +264,6 @@ GT_DECOMP(0x08840390u, gt::game::st_08840390::func_08840390, gt::ReturnKind::Wor
 GT_DECOMP(0x088404F4u, gt::game::st_08840390::func_088404F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08840A0Cu, gt::game::st_08840390::func_08840A0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08840D84u, gt::game::st_08840390::func_08840D84, gt::ReturnKind::Word);
-GT_DECOMP(0x0884100Cu, gt::game::st_08840390::func_0884100C, gt::ReturnKind::Word);
 GT_DECOMP(0x088423B8u, gt::game::st_08840390::func_088423B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08843BD0u, gt::game::st_08840390::func_08843BD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08844530u, gt::game::st_08840390::func_08844530, gt::ReturnKind::Word);

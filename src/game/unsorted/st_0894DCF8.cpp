@@ -249,76 +249,6 @@ void func_089525EC(Runtime &rt, AllegrexContext &ctx) {
     if (reversed == 0u) put8(rt, state + 0x510u, 1u);
 }
 
-// For the four wheels of `object`, writes a float pair into the block from 0x08955300: the size pair (+0x28/+0x2C of the data at
-// +8) scaled by the axle's factor, mirrored for even wheels, then moved by the offset pair (+0x1C/+0x20), added in front.
-void func_0895469C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 data = word(rt, object + 8u);
-    const u32 table = word(rt, object + 0xCu);
-    for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const u32 point = call(rt, ctx, 0x08955300u, {object, wheel});
-        const u32 axle = table + (wheel >> 1) * 4u;
-        const float width = float_at(rt, axle + 0x28u);
-        float x = float_at(rt, data + 0x28u) * width;
-        float y = width * float_at(rt, data + 0x2Cu);
-        if ((wheel & 1u) == 0u) {
-            x = -x;
-            y = -y;
-        }
-        put_float(rt, point, x);
-        put_float(rt, point + 4u, y);
-        const float reach = float_at(rt, axle + 0x10u);
-        const float shift_x = float_at(rt, data + 0x1Cu) * reach;
-        const float shift_y = reach * float_at(rt, data + 0x20u);
-        const float old_x = float_at(rt, point);
-        const float old_y = float_at(rt, point + 4u);
-        if (wheel < 2u) {
-            put_float(rt, point, shift_x + old_x);
-            put_float(rt, point + 4u, shift_y + old_y);
-        } else {
-            put_float(rt, point, old_x - shift_x);
-            put_float(rt, point + 4u, old_y - shift_y);
-        }
-    }
-    give(ctx, table + 4u);
-}
-
-// Adds `sample` to the ring of 12 words at +0x2C of `object` (position +0x5C, negative while still filling) and stores at +0x24
-// three times the sum divided by the number of samples, plus 25 per sample, minus 25.
-void func_08958C18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 sample = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    s32 position = s32_at(rt, object + 0x5Cu);
-    u32 sum = 0u;
-    s32 samples;
-    u32 base;
-    if (position < 0) {
-        samples = position + 12;
-        put(rt, object + static_cast<u32>(samples) * 4u + 0x2Cu, sample);
-        for (s32 i = 0; i < samples; ++i) sum += word(rt, object + static_cast<u32>(i) * 4u + 0x30u);
-        base = static_cast<u32>(samples) * 25u;
-        ++position;
-        put(rt, object + 0x5Cu, static_cast<u32>(position));
-    } else {
-        put(rt, object + static_cast<u32>(position) * 4u + 0x2Cu, sample);
-        for (u32 i = 0u; i != 12u; ++i) sum += word(rt, object + i * 4u + 0x2Cu);
-        ++position;
-        put(rt, object + 0x5Cu, static_cast<u32>(position));
-        if (position >= 12) put(rt, object + 0x5Cu, 0u);
-        samples = 12;
-        base = 300u;
-    }
-    const u64 tripled = static_cast<u64>(sum) * 3u;
-    const u32 average = call(rt, ctx, 0x08B702B4u,
-                             {static_cast<u32>(tripled), static_cast<u32>(tripled >> 32), static_cast<u32>(samples),
-                              static_cast<u32>(samples >> 31)});
-    const u32 result = base + average - 25u;
-    put(rt, object + 0x24u, result);
-    give(ctx, result);
-}
-
 // Resets the record that 0x08959180 gives for (`self`, `index`), then tail-calls 0x0895A0D8 with the block of 0x0894CFF8, the
 // record's +4 and the value of 0x08958D40(self).
 void func_08958E98(Runtime &rt, AllegrexContext &ctx) {
@@ -378,7 +308,5 @@ GT_DECOMP(0x0894E738u, gt::game::st_0894DCF8::func_0894E738, gt::ReturnKind::Wor
 GT_DECOMP(0x08950714u, gt::game::st_0894DCF8::func_08950714, gt::ReturnKind::Word);
 GT_DECOMP(0x089511BCu, gt::game::st_0894DCF8::func_089511BC, gt::ReturnKind::Word);
 GT_DECOMP(0x089525ECu, gt::game::st_0894DCF8::func_089525EC, gt::ReturnKind::Word);
-GT_DECOMP(0x0895469Cu, gt::game::st_0894DCF8::func_0895469C, gt::ReturnKind::Word);
-GT_DECOMP(0x08958C18u, gt::game::st_0894DCF8::func_08958C18, gt::ReturnKind::Word);
 GT_DECOMP(0x08958E98u, gt::game::st_0894DCF8::func_08958E98, gt::ReturnKind::Word);
 GT_DECOMP(0x0895A050u, gt::game::st_0894DCF8::func_0895A050, gt::ReturnKind::Word);

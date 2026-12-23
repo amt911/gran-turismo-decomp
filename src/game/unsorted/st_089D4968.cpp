@@ -33,25 +33,6 @@ void func_089D5970(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B8D51Cu, {self, 0x08CA6DC0u, 0x089D57ECu, 0u});
 }
 
-// Stores float f12 into the entry self->vtable[0x1D4](self, index) + 0x1C; with the byte at self+0x8C set the index counts
-// from the end: count(self) - index - 1. Leaves the entry in v0.
-void func_089D8474(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 index = argument(ctx, 1);
-    const float value = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 vtable = word(rt, self);
-    const u32 reversed = u8_at(rt, self + 0x8Cu);
-    const u32 entry_at = word(rt, vtable + 0x1D4u);
-    if (reversed != 0u) {
-        const u32 count = call(rt, ctx, word(rt, vtable + 0x1C8u), {self, 0u});
-        index = count - index - 1u;
-    }
-    const u32 entry = call(rt, ctx, entry_at, {self, index});
-    put_float(rt, entry + 0x1Cu, value);
-    give(ctx, entry);
-}
-
 // Builds the formatter 0x08C8D174 on the frame slot and parses word(a1) into self+0x7C (08B20920 / 08B20A54).
 void func_089D86E8(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -80,26 +61,6 @@ void func_089DA210(Runtime &rt, AllegrexContext &ctx) {
     const u32 entry = call(rt, ctx, entry_at, {self, index});
     put_float(rt, entry + 0x18u, value);
     give(ctx, entry);
-}
-
-// Sum of the three floats at +0xC of the item self->vtable[0x1D0](self, index); with the byte at self+0x8C set the index
-// counts from the end (count is vtable[0x1C8](self)).
-void func_089DA838(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    u32 index = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 table = word(rt, self);
-    const u32 reversed = u8_at(rt, self + 0x8Cu);
-    const u32 item_at = word(rt, table + 0x1D0u);
-    if (reversed != 0u) {
-        const u32 count = call(rt, ctx, word(rt, table + 0x1C8u), {self});
-        index = count - index - 1u;
-    }
-    const u32 item = call(rt, ctx, item_at, {self, index});
-    const float x = float_at(rt, item + 0xCu);
-    const float y = float_at(rt, item + 0x10u);
-    const float z = float_at(rt, item + 0x14u);
-    give_float(ctx, (x + y) + z);
 }
 
 // Formats or parses the value at +0xE8 of the object 0x089DB3B4 builds in the frame: a0 result string, a2 mode (0: format the
@@ -174,9 +135,7 @@ void func_089DF050(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089D5970u, gt::game::st_089D4968::func_089D5970, gt::ReturnKind::Word);
-GT_DECOMP(0x089D8474u, gt::game::st_089D4968::func_089D8474, gt::ReturnKind::Word);
 GT_DECOMP(0x089D86E8u, gt::game::st_089D4968::func_089D86E8, gt::ReturnKind::Word);
 GT_DECOMP(0x089DA210u, gt::game::st_089D4968::func_089DA210, gt::ReturnKind::Word);
-GT_DECOMP(0x089DA838u, gt::game::st_089D4968::func_089DA838, gt::ReturnKind::Float);
 GT_DECOMP(0x089DC10Cu, gt::game::st_089D4968::func_089DC10C, gt::ReturnKind::Word);
 GT_DECOMP(0x089DF050u, gt::game::st_089D4968::func_089DF050, gt::ReturnKind::Word);

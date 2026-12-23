@@ -202,50 +202,6 @@ void func_08910B8C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0xFFFFFFFFu);
 }
 
-// Picks the largest positive weight of the a3 floats at a0 + 4, switches to that entry of table t0 when it changed, then
-// feeds the object held by a2 the weight and the entry's float at +0x18 times f12.
-void func_089128E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 owner = argument(ctx, 1);
-    const u32 holder = argument(ctx, 2);
-    const s32 count = static_cast<s8>(argument(ctx, 3));
-    const u32 table = argument(ctx, 4);
-    const float scale = float_argument(ctx, 0);
-    u32 object = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        u32 best = 0u;
-        float largest = 0.0f;
-        if (count > 0) {
-            for (s32 index = 0; index < count; ++index) {
-                const float weight = float_at(rt, self + 4u + static_cast<u32>(index) * 4u);
-                if (largest < weight) {
-                    largest = weight;
-                    best = static_cast<u32>(index);
-                }
-            }
-            give(ctx, self + static_cast<u32>(count) * 4u);
-            if (0.0f < largest) {
-                const u32 current = static_cast<u32>(s8_at(rt, self));
-                give(ctx, best * 4u);
-                if (current != best) {
-                    const u32 entry = table + best * 4u;
-                    give(ctx, entry);
-                    put8(rt, self, best);
-                    call(rt, ctx, 0x08911F48u, {owner, holder, word(rt, entry), static_cast<u32>(count)}, {scale});
-                }
-            }
-        }
-        object = word(rt, holder);
-        if (object == 0u) return;
-        call_virtual(rt, ctx, object, 0x48u, {object}, {largest});
-        const float scaled = psp_mul(float_at(rt, self + best * 4u + 0x18u), scale);
-        call_virtual(rt, ctx, object, 0x44u, {object}, {scaled});
-    }
-    const u32 methods = word(rt, object);
-    tail_call(ctx, word(rt, methods + 0x50u), {object});
-}
-
 // Relocates an object (a0) that was moved: +4 holds its old address, and each pointer of the range that 0x08915D8C and
 // 0x08915D9C give, from +0x14 on, is shifted by the distance and passed to 0x08915DB4.
 void func_08915DEC(Runtime &rt, AllegrexContext &ctx) {
@@ -318,7 +274,6 @@ GT_DECOMP(0x0890A188u, gt::game::st_0890A188::func_0890A188, gt::ReturnKind::Wor
 GT_DECOMP(0x0890F10Cu, gt::game::st_0890A188::func_0890F10C, gt::ReturnKind::Word);
 GT_DECOMP(0x0890F664u, gt::game::st_0890A188::func_0890F664, gt::ReturnKind::Word);
 GT_DECOMP(0x08910B8Cu, gt::game::st_0890A188::func_08910B8C, gt::ReturnKind::Word);
-GT_DECOMP(0x089128E8u, gt::game::st_0890A188::func_089128E8, gt::ReturnKind::Word);
 GT_DECOMP(0x08915DECu, gt::game::st_0890A188::func_08915DEC, gt::ReturnKind::Word);
 GT_DECOMP(0x0891601Cu, gt::game::st_0890A188::func_0891601C, gt::ReturnKind::Word);
 GT_DECOMP(0x089161F0u, gt::game::st_0890A188::func_089161F0, gt::ReturnKind::Word);

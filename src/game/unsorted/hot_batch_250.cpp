@@ -140,6 +140,62 @@ void func_088569CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #undef store8
 #undef store16
 
+// Stores the argument (f12) and its square-based terms as three floats at a0, then runs the double-precision helpers 08B70F28 / 08B71394 /
+// 08B71720 / 08B71EC8 on the constants 0x400921FB54442D18 (pi), 4.0 and 3.0 (the 0x40080000 word) and writes the results back at a0+8 and +0xC.
+void func_088F63C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    SavedRegisters saved(rt, ctx, frame, {{53u, 0x14u}, {52u, 0x10u}, {18u, 0x8u}, {31u, 0xCu}, {17u, 0x4u}, {16u, 0x0u}});
+    const u32 out = ctx.gpr[4];
+    const float x = ctx.fpr[14];
+    const float a = ctx.fpr[12];
+    const float square = psp_mul(x, x);
+    ctx.fpr[0] = x + x;
+    put_float(rt, out, a);
+    put_float(rt, out + 4u, ctx.fpr[13]);
+    put_float(rt, out + 0x10u, ctx.fpr[0]);
+    ctx.fpr[12] = psp_mul(x, square);
+    call_here(rt, ctx, 0x08B70F28u);
+    ctx.gpr[6] = 0x54442D18u;
+    ctx.gpr[7] = 0x400921FBu;
+    ctx.gpr[4] = ctx.gpr[2];
+    ctx.gpr[5] = ctx.gpr[3];
+    call_here(rt, ctx, 0x08B71394u);
+    ctx.gpr[4] = ctx.gpr[2];
+    ctx.gpr[5] = ctx.gpr[3];
+    ctx.gpr[6] = 0u;
+    ctx.gpr[7] = 0x40100000u;
+    call_here(rt, ctx, 0x08B71394u);
+    ctx.gpr[4] = ctx.gpr[2];
+    ctx.gpr[5] = ctx.gpr[3];
+    ctx.gpr[6] = 0u;
+    ctx.gpr[7] = 0x40080000u;
+    call_here(rt, ctx, 0x08B71720u);
+    ctx.fpr[12] = a;
+    const u32 lo = ctx.gpr[2];
+    const u32 hi = ctx.gpr[3];
+    call_here(rt, ctx, 0x08B70F28u);
+    ctx.gpr[6] = ctx.gpr[2];
+    ctx.gpr[7] = ctx.gpr[3];
+    ctx.gpr[4] = lo;
+    ctx.gpr[5] = hi;
+    call_here(rt, ctx, 0x08B71394u);
+    ctx.gpr[4] = ctx.gpr[2];
+    ctx.gpr[5] = ctx.gpr[3];
+    call_here(rt, ctx, 0x08B71EC8u);
+    ctx.fpr[12] = square;
+    put_float(rt, out + 8u, ctx.fpr[0]);
+    call_here(rt, ctx, 0x08B70F28u);
+    ctx.gpr[6] = 0x54442D18u;
+    ctx.gpr[7] = 0x400921FBu;
+    ctx.gpr[4] = ctx.gpr[2];
+    ctx.gpr[5] = ctx.gpr[3];
+    call_here(rt, ctx, 0x08B71394u);
+    ctx.gpr[4] = ctx.gpr[2];
+    ctx.gpr[5] = ctx.gpr[3];
+    call_here(rt, ctx, 0x08B71EC8u);
+    put_float(rt, out + 0xCu, ctx.fpr[0]);
+}
+
 } // namespace hot_batch_250
 } // namespace gt::game
 
@@ -154,3 +210,4 @@ void func_088569CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // HOT250(0x088566E8u, func_088566E8, Word);  // no comparable synthetic case yet
 // HOT250(0x0887A600u, func_0887A600, Word);  // no comparable synthetic case yet
 // HOT250(0x088569CCu, func_088569CC, Word);  // no comparable synthetic case yet
+HOT250(0x088F63C8u, func_088F63C8, Word);

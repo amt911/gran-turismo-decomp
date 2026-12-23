@@ -234,28 +234,6 @@ void func_08AF9794(Runtime &rt, AllegrexContext &ctx) {
               {word(rt, source), value, word(rt, source + 4u), word(rt, source + 8u), word(rt, source + 0xCu)});
 }
 
-// Runs 0x08AF9E88 on every entry of the range 0x08AF9DF0 gives for self (a0), passing a2 and a3; v0 = whether any
-// answered non-zero.
-void func_08AF9FB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    u32 any = 0u;
-    if (word(rt, self + 0x34u) != 0u) {
-        const u64 range = call_wide(rt, ctx, 0x08AF9DF0u, {self, argument(ctx, 1), 0u, second});
-        const u32 begin = static_cast<u32>(range);
-        const u32 end = static_cast<u32>(range >> 32);
-        put(rt, frame.at(0u), begin);
-        put(rt, frame.at(4u), end);
-        for (u32 entry = begin; entry != end; entry += 8u) {
-            const u32 answer = call(rt, ctx, 0x08AF9E88u, {self, word(rt, entry + 4u), first, second});
-            any = (any | answer) != 0u ? 1u : 0u;
-        }
-    }
-    give(ctx, any);
-}
-
 // Runs 0x08AFA208(self, a1, flag, index, a3) for every index below the count at self + 0x10.
 void func_08AFA364(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -316,40 +294,6 @@ void func_08AFC55C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, word(rt, status) == 0u ? 1u : 0u);
 }
 
-// Copies self's (a0) 16 bytes to a2, then writes to a1 what 0x08BAC428 makes from the vector at self[0xD8] + 0x24 and the
-// object at self + 0x20.
-void func_08AFD67C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 copy = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 position = frame.at(0x10u);
-    const u32 result = frame.at(0x1Cu);
-    const u32 field_4 = word(rt, self + 4u);
-    const u32 field_8 = word(rt, self + 8u);
-    const u32 field_0 = word(rt, self);
-    const u32 field_c = word(rt, self + 0xCu);
-    put(rt, copy + 4u, field_4);
-    put(rt, copy + 8u, field_8);
-    put(rt, copy, field_0);
-    put(rt, copy + 0xCu, field_c);
-    const u32 vector = word(rt, self + 0xD8u) + 0x24u;
-    put(rt, position, word(rt, vector));
-    put(rt, position + 4u, word(rt, vector + 4u));
-    put(rt, position + 8u, word(rt, vector + 8u));
-    const u64 pair = call_wide(rt, ctx, 0x08BAE278u, {self, position, copy, field_4, field_8});
-    put(rt, frame.at(0u), static_cast<u32>(pair));
-    put(rt, frame.at(4u), static_cast<u32>(pair >> 32));
-    const u64 found = call_wide(rt, ctx, 0x08C45F80u, {self + 0x20u, frame.at(0u)});
-    const u32 entry = static_cast<u32>(found >> 32);
-    put(rt, frame.at(8u), static_cast<u32>(found));
-    put(rt, frame.at(0xCu), entry);
-    const u32 high = word(rt, entry + 4u);
-    const u32 low = word(rt, entry);
-    call(rt, ctx, 0x08BAC284u, {result, low, high});
-    call(rt, ctx, 0x08BAC428u, {out, word(rt, frame.at(8u)), result});
-}
-
 } // namespace st_08AF77DC
 } // namespace gt::game
 
@@ -357,11 +301,9 @@ GT_DECOMP(0x08AF77DCu, gt::game::st_08AF77DC::func_08AF77DC, gt::ReturnKind::Wor
 GT_DECOMP(0x08AF80BCu, gt::game::st_08AF77DC::func_08AF80BC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF8590u, gt::game::st_08AF77DC::func_08AF8590, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF9794u, gt::game::st_08AF77DC::func_08AF9794, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF9FB0u, gt::game::st_08AF77DC::func_08AF9FB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFA364u, gt::game::st_08AF77DC::func_08AFA364, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFA4B8u, gt::game::st_08AF77DC::func_08AFA4B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFA6CCu, gt::game::st_08AF77DC::func_08AFA6CC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFA88Cu, gt::game::st_08AF77DC::func_08AFA88C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFAE68u, gt::game::st_08AF77DC::func_08AFAE68, gt::ReturnKind::Word);
 GT_DECOMP(0x08AFC55Cu, gt::game::st_08AF77DC::func_08AFC55C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AFD67Cu, gt::game::st_08AF77DC::func_08AFD67C, gt::ReturnKind::Word);

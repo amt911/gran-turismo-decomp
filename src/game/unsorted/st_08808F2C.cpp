@@ -199,26 +199,6 @@ void func_0880A7C4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08969190u, {self, frame.at(0u)});
 }
 
-// Looks up the key of *arg for `self`, checks the held object with guest::isInstanceOf, then swaps the holder to the
-// object's own pointer; returns 1 when done, 0 when the holder was empty or the type did not match.
-void func_0880ABAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 arg = argument(ctx, 1);
-    const u32 handle = word(rt, arg);
-    if (handle == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 key = call(rt, ctx, 0x0880AA4Cu, {self, arg});
-    const u32 found = call(rt, ctx, guest::isInstanceOf, {handle, key});
-    if (found == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    call(rt, ctx, guest::holder_reset, {self, word(rt, arg)});
-    give(ctx, 1u);
-}
-
 // Resets `out` with the empty string and tail-calls 0x0880AC18(out, source).
 void func_0880AD24(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = argument(ctx, 0);
@@ -301,7 +281,6 @@ GT_DECOMP(0x08808F2Cu, gt::game::st_08808F2C::func_08808F2C, gt::ReturnKind::Wor
 GT_DECOMP(0x088094DCu, gt::game::st_08808F2C::func_088094DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08809528u, gt::game::st_08808F2C::func_08809528, gt::ReturnKind::Word);
 GT_DECOMP(0x0880A7C4u, gt::game::st_08808F2C::func_0880A7C4, gt::ReturnKind::Word);
-GT_DECOMP(0x0880ABACu, gt::game::st_08808F2C::func_0880ABAC, gt::ReturnKind::Word);
 GT_DECOMP(0x0880AD24u, gt::game::st_08808F2C::func_0880AD24, gt::ReturnKind::Void);
 GT_DECOMP(0x0880AEC4u, gt::game::st_08808F2C::func_0880AEC4, gt::ReturnKind::Word);
 GT_DECOMP(0x0880AF30u, gt::game::st_08808F2C::func_0880AF30, gt::ReturnKind::Word);

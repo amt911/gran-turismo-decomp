@@ -44,52 +44,6 @@ void func_08ABC318(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Runs the deferred work of the list at self (a0) + 0x20: clears a 0x24-byte scratch matrix, sets up a scratch object
-// at sp+8 (0x08C3C4E0), then while the list has a pending entry copies it through the lock into the matrix, drops it
-// from the list and processes the scratch object; then drains the deferred callbacks stored at sp+0 and returns
-// 0x08C3C518(scratch).
-void func_08ABD44C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 matrix = frame.at(0x24u);
-    for (u32 i = 0u; i < 0x24u; i += 4u) put(rt, matrix + i, 0u);
-    const u32 scratch = frame.at(8u);
-    call(rt, ctx, 0x08C3C4E0u, {scratch, matrix, 4u});
-    const u32 list = self + 0x20u;
-    if (word(rt, list + 0xCu) != 0u) {
-        const u32 lock = self + 0x3Cu;
-        do {
-            put(rt, frame.at(0u), 0u);
-            put(rt, frame.at(4u), 0u);
-            call(rt, ctx, 0x08B344E0u, {lock});
-            const u32 first = word(rt, list + 0x10u);
-            const u32 left = word(rt, list + 8u);
-            const u32 right = word(rt, list + 0x14u);
-            call(rt, ctx, 0x08B79A88u, {frame.at(0u), left * right + first, right});
-            call(rt, ctx, 0x08B24A60u, {list, 1u});
-            call(rt, ctx, 0x08B3457Cu, {lock});
-            const u32 low = word(rt, frame.at(0x18u));
-            const u32 high = word(rt, frame.at(0x1Cu));
-            const u32 value = word(rt, frame.at(0xCu));
-            call(rt, ctx, 0x08B79A88u, {value * high + low, frame.at(0u), high});
-            call(rt, ctx, 0x08B24A8Cu, {scratch, 1u});
-        } while (word(rt, list + 0xCu) != 0u);
-    }
-    while (word(rt, frame.at(0x14u)) != 0u) {
-        const u32 low = word(rt, frame.at(0x18u));
-        const u32 high = word(rt, frame.at(0x1Cu));
-        const u32 value = word(rt, frame.at(0x10u));
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        call(rt, ctx, 0x08B79A88u, {value * high + low, frame.at(0u), high});
-        call(rt, ctx, 0x08B24A60u, {scratch, 1u});
-        const u32 callback = word(rt, frame.at(0u));
-        if (callback == 0u) break;
-        call_pointer(rt, ctx, callback, {word(rt, frame.at(4u))});
-    }
-    call(rt, ctx, 0x08C3C518u, {scratch});
-}
-
 // Returns the object cached at 0x08CFFADC, creating it with 0x08B1D7F0(0x08CB43D0, 0x08CB43E4) on first use; when the
 // object is null or 0x08B35FD8(object, 0x08CB43E8) is 0 answers 0, else tail-calls 0x08B77BFC(object, 0x08CB43E8).
 void func_08ABD79C(Runtime &rt, AllegrexContext &ctx) {
@@ -267,7 +221,6 @@ void func_08AC0A14(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08ABBE00u, gt::game::st_08ABBE00::func_08ABBE00, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABC318u, gt::game::st_08ABBE00::func_08ABC318, gt::ReturnKind::Word);
-GT_DECOMP(0x08ABD44Cu, gt::game::st_08ABBE00::func_08ABD44C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABD79Cu, gt::game::st_08ABBE00::func_08ABD79C, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABDEECu, gt::game::st_08ABBE00::func_08ABDEEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08ABE778u, gt::game::st_08ABBE00::func_08ABE778, gt::ReturnKind::Word);

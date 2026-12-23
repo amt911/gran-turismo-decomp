@@ -45,34 +45,6 @@ void func_08AC381C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, answer);
 }
 
-// Advances the cursor at self+0xC98 from the count 0x08AC38AC(self+0x9DC) gives. Count <= 0: cursor = -1, returns 0.
-// Otherwise the cursor becomes (old + 1) mod count (0 while the old one is negative) when +0xCA8 is clear, or the
-// result of 0x08AC30B4(self, 0) (refreshing +0xC9C on change) when it is set. Returns 1.
-void func_08AC391C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const s32 count = signed_of(call(rt, ctx, 0x08AC38ACu, {self + 0x9DCu}));
-    if (count <= 0) {
-        put(rt, self + 0xC98u, 0xFFFFFFFFu);
-        give(ctx, 0u);
-        return;
-    }
-    u32 cursor = 0u;
-    if (u8_at(rt, self + 0xCA8u) == 0u) {
-        const s32 previous = s32_at(rt, self + 0xC98u);
-        if (previous >= 0) cursor = static_cast<u32>((previous + 1) % count);
-    } else {
-        if (word(rt, self + 0xC9Cu) != static_cast<u32>(count)) {
-            put(rt, self + 0xC9Cu, static_cast<u32>(count));
-            put(rt, self + 0xCA0u, 0u);
-            put(rt, self + 0xCA4u, 0u);
-        }
-        cursor = call(rt, ctx, 0x08AC30B4u, {self, 0u});
-    }
-    put(rt, self + 0xC98u, cursor);
-    give(ctx, 1u);
-}
-
 // Appends to `output` (limit `limit`) the name 0x08AC39B0 reads from this+0x9DC into the stack (under the lock at
 // this+0xB68), when it ends with 0x08CB46FC and fits with the text at this+0xC12; returns 1 when it did, 0 otherwise.
 void func_08AC3A98(Runtime &rt, AllegrexContext &ctx) {
@@ -223,7 +195,6 @@ void func_08AC7140(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08AC37C8u, gt::game::st_08AC3570::func_08AC37C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC381Cu, gt::game::st_08AC3570::func_08AC381C, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC391Cu, gt::game::st_08AC3570::func_08AC391C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC3A98u, gt::game::st_08AC3570::func_08AC3A98, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC447Cu, gt::game::st_08AC3570::func_08AC447C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AC5014u, gt::game::st_08AC3570::func_08AC5014, gt::ReturnKind::Word);

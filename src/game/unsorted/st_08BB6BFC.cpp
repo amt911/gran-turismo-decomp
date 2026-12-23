@@ -63,55 +63,7 @@ void func_08BB6BFC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, state);
 }
 
-// Erases the 0x60-byte element at a1 from the vector a0: the later ones move down, the last is destroyed. Gives back a1.
-void func_08C111CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    u32 end = word(rt, vector + 4u);
-    u32 source = position + 0x60u;
-    if (source != end) {
-        // The exact division by 0x60 as compiled (shift, then the inverse of 3): a rest gives another count.
-        const s32 count = signed_of(static_cast<u32>(signed_of(end - source) >> 5) * 0xAAAAAAABu);
-        if (count > 0) {
-            u32 destination = position;
-            for (s32 index = 0; index != count; ++index) {
-                const u32 field_4 = word(rt, source + 4u);
-                const u32 field_8 = word(rt, source + 8u);
-                const float x = float_at(rt, source + 0xCu);
-                const float y = float_at(rt, source + 0x10u);
-                const float z = float_at(rt, source + 0x14u);
-                const float w = float_at(rt, source + 0x18u);
-                const float extra = float_at(rt, source + 0x1Cu);
-                put(rt, destination + 4u, field_4);
-                put(rt, destination + 8u, field_8);
-                put_float(rt, destination + 0xCu, x);
-                put_float(rt, destination + 0x10u, y);
-                put_float(rt, destination + 0x14u, z);
-                put_float(rt, destination + 0x18u, w);
-                put_float(rt, destination + 0x1Cu, extra);
-                for (u32 offset = 0x20u; offset <= 0x40u; offset += 0x20u) {
-                    const u32 to = destination + offset;
-                    const u32 from = source + offset;
-                    if (to != from) {
-                        call(rt, ctx, 0x089641C4u, {to, from});
-                        put(rt, to + 0x10u, word(rt, from + 0x10u));
-                    }
-                }
-                source += 0x60u;
-                destination += 0x60u;
-            }
-            end = word(rt, vector + 4u);
-        }
-    }
-    const u32 last = end - 0x60u;
-    put(rt, vector + 4u, last);
-    call_virtual(rt, ctx, last, 0u, {last});
-    give(ctx, position);
-}
-
 } // namespace st_08BB6BFC
 } // namespace gt::game
 
 GT_DECOMP(0x08BB6BFCu, gt::game::st_08BB6BFC::func_08BB6BFC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C111CCu, gt::game::st_08BB6BFC::func_08C111CC, gt::ReturnKind::Word);

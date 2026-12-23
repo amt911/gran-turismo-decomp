@@ -91,22 +91,6 @@ void func_08AA0984(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, ok);
 }
 
-// Dispatches on first: 0 calls 0x08B77D5C(0); 1 calls the object at *second's vtable slot 0x3C and passes its result to 0x08B77D5C.
-// v0 is 1 unless the last call left another value.
-void func_08AA0CAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 mode = argument(ctx, 1);
-    if (mode == 0u) {
-        call(rt, ctx, 0x08B77D5Cu, {0u});
-    }
-    give(ctx, 1u);
-    if (mode == 1u) {
-        const u32 object = word(rt, argument(ctx, 2));
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB28D0u});
-        const u32 result = call_virtual(rt, ctx, object, 0x3Cu, {object});
-        call(rt, ctx, 0x08B77D5Cu, {result});
-    }
-}
-
 // Depending on the flag at *second, creates an integer object (value 1 or 0) in a local holder, resets `self` to it when
 // self is not the holder, and releases the holder.
 void func_08AA0D0C(Runtime &rt, AllegrexContext &ctx) {
@@ -219,7 +203,6 @@ void func_08AA4468(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08AA0528u, gt::game::st_08AA0528::func_08AA0528, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA08B8u, gt::game::st_08AA0528::func_08AA08B8, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA0984u, gt::game::st_08AA0528::func_08AA0984, gt::ReturnKind::Word);
-GT_DECOMP(0x08AA0CACu, gt::game::st_08AA0528::func_08AA0CAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA0D0Cu, gt::game::st_08AA0528::func_08AA0D0C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA191Cu, gt::game::st_08AA0528::func_08AA191C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AA19DCu, gt::game::st_08AA0528::func_08AA19DC, gt::ReturnKind::Word);

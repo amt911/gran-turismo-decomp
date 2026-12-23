@@ -199,55 +199,6 @@ void func_088B1F60(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, object + 0x32Au, call(rt, ctx, 0x088B1C94u, {word(rt, object + 8u), source_value}));
 }
 
-// Redraws the text object a0: retires every plain ASCII character record, links each character with every later equal one, then
-// draws the plain ASCII records again. Returns 0.
-void func_088B243C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 text = object + 0x310u;
-    call(rt, ctx, 0x088B3DE8u, {text, object});
-    u32 length = u16_at(rt, text + 0x10u);
-    u32 records = word(rt, object + 0x2DCu);
-
-    u32 record = records;
-    for (u32 i = 0u; i < length; ++i, record += 0x400u) {
-        if (s8_at(rt, word(rt, text) + i) >= 0) {
-            call(rt, ctx, 0x088B4740u, {record, length});
-            length = u16_at(rt, text + 0x10u);
-        }
-    }
-
-    const u32 total = length;
-    records = word(rt, object + 0x2DCu);
-    if (total != 0u && total - 1u != 0u) {
-        const u32 last = total - 1u;
-        for (u32 i = 0u; i < last; ++i) {
-            if (s8_at(rt, word(rt, text) + i) < 0) continue;
-            const u32 start = records + i * 0x400u;
-            for (u32 j = i + 1u; j != total; ++j) {
-                const u32 characters = word(rt, text);
-                const s32 wanted = s8_at(rt, characters + i);
-                const s32 found = s8_at(rt, characters + j);
-                if (wanted == found) {
-                    call(rt, ctx, 0x088B476Cu,
-                         {start, records + j * 0x400u, static_cast<u32>(found), static_cast<u32>(wanted)});
-                }
-            }
-        }
-        records = word(rt, object + 0x2DCu);
-        length = u16_at(rt, text + 0x10u);
-    }
-
-    record = records;
-    for (u32 i = 0u; i < length; ++i, record += 0x400u) {
-        if (s8_at(rt, word(rt, text) + i) >= 0) {
-            call(rt, ctx, 0x088B45BCu, {record, length});
-            length = u16_at(rt, text + 0x10u);
-        }
-    }
-    give(ctx, 0u);
-}
-
 // When the object a0 is pending (byte +0x328): starts a timing with 0x08BB0C98, redraws the text with the scale its element's
 // virtual +0x14 answers, and times again. Returns the last 0x08BB0C98 result, or 0.
 void func_088B260C(Runtime &rt, AllegrexContext &ctx) {
@@ -336,6 +287,5 @@ GT_DECOMP(0x088B17A8u, gt::game::st_088AE41C::func_088B17A8, gt::ReturnKind::Wor
 GT_DECOMP(0x088B1A24u, gt::game::st_088AE41C::func_088B1A24, gt::ReturnKind::Word);
 GT_DECOMP(0x088B1C04u, gt::game::st_088AE41C::func_088B1C04, gt::ReturnKind::Word);
 GT_DECOMP(0x088B1F60u, gt::game::st_088AE41C::func_088B1F60, gt::ReturnKind::Word);
-GT_DECOMP(0x088B243Cu, gt::game::st_088AE41C::func_088B243C, gt::ReturnKind::Word);
 GT_DECOMP(0x088B260Cu, gt::game::st_088AE41C::func_088B260C, gt::ReturnKind::Word);
 GT_DECOMP(0x088B32FCu, gt::game::st_088AE41C::func_088B32FC, gt::ReturnKind::Word);

@@ -135,6 +135,43 @@ void float_through(Runtime &rt, AllegrexContext &ctx, u32 setter) {
 // f13 = floats): the element is a3 - (int)trunc(float(head+8)) + 1, then two scaled float pairs of it are forwarded to
 // 0x089DAEA0 after the first four floats go to 0x089DB078. v0 = the head pointer; f0 = element[8] * head[0].
 
+// 0x08B62934 (a0..a3, t0..t3 = eight values): when a0[4] equals a3[4], t0 goes to t3[0], a2 to t3[4], and t3[0xC] takes 6 when
+// t2 == t0 + a1, else 1 (an a1 of -2 stores 1 as well); a1 < 0 stores nothing else. When they differ and t0 equals t2, t1[4] is
+// compared with a0[4] and, equal, a2 goes to t3[8]. Anything else calls the virtual at +0x1C of the object in a0[8]. v0 = 0 or
+// that virtual's result.
+void func_08B62934(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x10u);
+    const u32 self = ctx.gpr[4];
+    const u32 first = ctx.gpr[5];
+    const u32 second = ctx.gpr[6];
+    const u32 third = ctx.gpr[7];
+    const u32 fourth = ctx.gpr[8];
+    const u32 fifth = ctx.gpr[9];
+    const u32 sixth = ctx.gpr[10];
+    const u32 record = ctx.gpr[11];
+    if (word(rt, self + 4u) == word(rt, third + 4u)) {
+        const u32 category = sixth == fourth + first ? 6u : 1u;
+        put(rt, record + 4u, second);
+        put(rt, record + 0u, fourth);
+        if (static_cast<s32>(first) >= 0) {
+            put(rt, record + 0xCu, category);
+        } else if (first == 0xFFFFFFFEu) {
+            put(rt, record + 0xCu, 1u);
+        }
+        ctx.gpr[2] = 0u;
+        return;
+    }
+    if (fourth == sixth) {
+        if (word(rt, fifth + 4u) == word(rt, self + 4u)) {
+            put(rt, record + 8u, second);
+            ctx.gpr[2] = 0u;
+            return;
+        }
+    }
+    const u32 holder = word(rt, self + 8u);
+    ctx.gpr[2] = call_slot(rt, ctx, holder, 0x1Cu, {holder}).v0;
+}
+
 // 0x08828024 / 0x088280F8 / 0x088281CC / 0x088282A0 (a0 = an out object): 0x088248E4(&first), first[0x14] through the family's
 // converter (0x0885C398, 0x0885C3A4, 0x0885C3B0, 0x0885C3BC), 0x08824774(&second), then 0x08A52AB8(&record, second, value, -1,
 // 0, 0) assigned to a0 when a0 is not the record, both temporaries released. v0 = the last release's result.
@@ -264,4 +301,5 @@ void pair_through(Runtime &rt, AllegrexContext &ctx, u32 slot_offset, u32 guard_
 } // namespace gt::game
 
 #define NEW951(address, name) GT_DECOMP(address, gt::game::new_batch_main_951::name, gt::ReturnKind::Word)
+NEW951(0x08B62934u, func_08B62934);
 NEW951(0x0886A464u, func_0886A464);

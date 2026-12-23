@@ -89,14 +89,6 @@ void func_08B08B1C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B08AE0u, {out});
 }
 
-// Calls 0x08B31AB4 with 0x08D69170 and stores whether it answered non-zero as the byte at self (a0)+0x11D.
-void func_08B09360(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 result = call(rt, ctx, 0x08B31AB4u, {0x08D69170u});
-    put8(rt, self + 0x11Du, result != 0u ? 1u : 0u);
-}
-
 // Clears 0x10 bytes at `self` (a0) with memset, then tail-calls 0x08B7C830(self, argument, 0x10) where argument is a1.
 void func_08B09660(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -128,35 +120,6 @@ void func_08B09B5C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Under the heap lock on 0x08D473C0, reads the record at [a0]->0xD4: when byte +0x29 is set, asks 0x08B09530(record) and
-// 0x08B09530(a1); if both answer the same, clears byte +0x28, unlocks and answers 1, else unlocks and answers 0. When byte
-// +0x29 is clear, runs 0x08B09298(record, a1), sets +0x29 = 1, clears +0x28, unlocks and answers 1.
-void func_08B09C78(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, guest::heap_lock, {0x08D473C0u});
-    const u32 record = word(rt, self) + 0xD4u;
-    if (u8_at(rt, record + 0x29u) != 0u) {
-        const u32 first = call(rt, ctx, 0x08B09530u, {record});
-        const u32 second = call(rt, ctx, 0x08B09530u, {key});
-        if (first == second) {
-            put8(rt, record + 0x28u, 0u);
-            call(rt, ctx, guest::heap_unlock, {0x08D473C0u});
-            give(ctx, 1u);
-        } else {
-            call(rt, ctx, guest::heap_unlock, {0x08D473C0u});
-            give(ctx, 0u);
-        }
-        return;
-    }
-    call(rt, ctx, 0x08B09298u, {record, key});
-    put8(rt, record + 0x29u, 1u);
-    put8(rt, record + 0x28u, 0u);
-    call(rt, ctx, guest::heap_unlock, {0x08D473C0u});
-    give(ctx, 1u);
-}
-
 } // namespace st_08B07FB4
 } // namespace gt::game
 
@@ -166,7 +129,5 @@ GT_DECOMP(0x08B085F4u, gt::game::st_08B07FB4::func_08B085F4, gt::ReturnKind::Wor
 GT_DECOMP(0x08B0864Cu, gt::game::st_08B07FB4::func_08B0864C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B086A4u, gt::game::st_08B07FB4::func_08B086A4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B08B1Cu, gt::game::st_08B07FB4::func_08B08B1C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B09360u, gt::game::st_08B07FB4::func_08B09360, gt::ReturnKind::Word);
 GT_DECOMP(0x08B09660u, gt::game::st_08B07FB4::func_08B09660, gt::ReturnKind::Word);
 GT_DECOMP(0x08B09B5Cu, gt::game::st_08B07FB4::func_08B09B5C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B09C78u, gt::game::st_08B07FB4::func_08B09C78, gt::ReturnKind::Word);

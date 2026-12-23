@@ -21,84 +21,6 @@ static void release_string_006(Runtime &rt, AllegrexContext &ctx, u32 text, u32 
 
 } // namespace
 
-// Counts the cells of the table's rows (second argument: result array or 0) that pass the two name filters (third and
-// fourth arguments); with a result, an entry is made for each such cell and the array of them is assigned to it.
-void func_0881F5CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = argument(ctx, 0);
-    const u32 result = argument(ctx, 1);
-    const bool want_named = (argument(ctx, 2) & 0xFFu) != 0u;
-    const bool exclude_named = (argument(ctx, 3) & 0xFFu) != 0u;
-    GuestFrame frame(ctx, 0x60u);
-    const u32 filler = frame.at(0u), array = frame.at(4u), entry = frame.at(8u);
-    const s32 capacity = s32_at(rt, table + 8u);
-    call(rt, ctx, 0x08A98C1Cu, {array, static_cast<u32>(capacity)});
-    const s32 rows = s32_at(rt, table);
-    s32 count = 0;
-    for (s32 row = 0; row < rows; ++row) {
-        const u32 row_offset = static_cast<u32>(row) * 0x22u;
-        for (u32 column = 0u; column != 0x20u; ++column) {
-            const u32 row_at = word(rt, table + 0x30u) + row_offset;
-            const u32 kind = u8_at(rt, row_at + column + 2u) & 0xFu;
-            if (kind == 0u) continue;
-            const u32 id = u16_at(rt, row_at);
-            bool pass = true;
-            if (want_named) {
-                const u32 name = call(rt, ctx, 0x0892C7C8u, {id, 0u});
-                const u32 first_match = call(rt, ctx, 0x08937A60u, {0x08C98F20u, name});
-                const u32 second_match = call(rt, ctx, 0x08937A60u, {0x08C99284u, name});
-                pass = first_match != 0u && second_match == 0u;
-            }
-            if (exclude_named) {
-                const u32 name = call(rt, ctx, 0x0892C7C8u, {id, 0u});
-                if (call(rt, ctx, 0x08937A60u, {0x08C98F20u, name}) != 0u) continue;
-            } else if (!pass) {
-                continue;
-            }
-            if (result != 0u) {
-                call(rt, ctx, 0x0884CD28u, {entry, 0u, id, 0u, column, kind});
-                const u32 holder = word(rt, array);
-                if (count < capacity) {
-                    const u32 slot = word(rt, word(rt, array) + 0x14u) + static_cast<u32>(count) * 4u;
-                    if (slot != entry) call(rt, ctx, guest::holder_reset, {slot, word(rt, entry)});
-                } else {
-                    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08C99264u});
-                    const u32 entries = holder + 0x14u;
-                    const u32 finish = word(rt, entries + 4u);
-                    if (finish == word(rt, entries + 8u)) {
-                        call(rt, ctx, 0x08B8A03Cu, {entries, finish, entry});
-                    } else if (finish != 0u) {
-                        call(rt, ctx, 0x08A76ABCu, {finish, entry});
-                        put(rt, entries + 4u, word(rt, entries + 4u) + 4u);
-                    } else {
-                        put(rt, entries + 4u, finish + 4u);
-                    }
-                }
-                call(rt, ctx, guest::holder_destroy, {entry});
-            }
-            ++count;
-        }
-    }
-    if (result != 0u) {
-        const u32 holder = word(rt, array);
-        if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08C99264u});
-        const u32 entries = holder + 0x14u;
-        call(rt, ctx, 0x08A76AA0u, {filler});
-        const u32 begin = word(rt, holder + 0x14u);
-        const u32 finish = word(rt, entries + 4u);
-        const u32 size = static_cast<u32>(signed_of(finish - begin) >> 2);
-        const u32 wanted = static_cast<u32>(count);
-        if (wanted < size) {
-            call(rt, ctx, 0x08B85798u, {entries, begin + wanted * 4u, finish});
-        } else {
-            call(rt, ctx, 0x08B85F30u, {entries, finish, wanted - size, filler});
-        }
-        call(rt, ctx, guest::holder_destroy, {filler});
-        if (result != array) call(rt, ctx, guest::holder_reset, {result, word(rt, array)});
-    }
-    call(rt, ctx, guest::holder_destroy, {array});
-    give(ctx, static_cast<u32>(count));
-}
-
 // Asks up to two of the objects in the fourth argument's list (third argument: how many) for a value through virtual
 // +0x30, then runs 0x0881F5CC on the table named by the second argument, with the first argument as result and both values.
 void func_0881F9E4(Runtime &rt, AllegrexContext &ctx) {
@@ -335,7 +257,6 @@ void func_0882222C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_0881F5CC
 } // namespace gt::game
 
-GT_DECOMP(0x0881F5CCu, gt::game::st_0881F5CC::func_0881F5CC, gt::ReturnKind::Word);
 GT_DECOMP(0x0881F9E4u, gt::game::st_0881F5CC::func_0881F9E4, gt::ReturnKind::Word);
 GT_DECOMP(0x0881FCC0u, gt::game::st_0881F5CC::func_0881FCC0, gt::ReturnKind::Word);
 GT_DECOMP(0x0881FDECu, gt::game::st_0881F5CC::func_0881FDEC, gt::ReturnKind::Word);

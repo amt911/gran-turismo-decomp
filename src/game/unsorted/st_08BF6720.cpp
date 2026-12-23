@@ -193,27 +193,6 @@ void func_08BF93C8(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, out);
 }
 
-// One merge-sort pass: merges pairs of runs of a3 8-byte entries from [a0, a1) into a2 with 0x08BF9ECC, the last pair being shorter.
-void func_08BF9FAC(Runtime &rt, AllegrexContext &ctx) {
-    u32 position = argument(ctx, 0);
-    const u32 last = argument(ctx, 1);
-    u32 out = argument(ctx, 2);
-    const u32 step = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    const s32 pair = signed_of(step << 1);
-    s32 count = signed_of(last - position) >> 3;
-    while (count >= pair) {
-        const u32 middle = position + step * 8u;
-        const u32 next = position + step * 16u;
-        out = call(rt, ctx, 0x08BF9ECCu, {position, middle, middle, next, out, next});
-        position = next;
-        count = signed_of(last - position) >> 3;
-    }
-    const s32 run = signed_of(step) < count ? signed_of(step) : count;
-    const u32 middle = position + static_cast<u32>(run) * 8u;
-    call(rt, ctx, 0x08BF9ECCu, {position, middle, middle, last, out, position});
-}
-
 // Merge sort of the 8-byte entries in [a0, a1) with the buffer a2: runs of 7 are sorted first, then merged back and forth.
 void func_08BFA07C(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = argument(ctx, 0);
@@ -261,69 +240,6 @@ void func_08BFA640(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08BFA3E0u, {first, middle, last, left, right, buffer, limit, middle});
 }
 
-// In-place merge of the sorted runs [a0, a1) (a3 entries) and [a1, a2) (t0 entries) of 8-byte entries {element, order}, by the
-// element's key at +0x134 and then by order: cut the longer run in half, rotate, merge the left part and loop on the right.
-void func_08BFA724(Runtime &rt, AllegrexContext &ctx) {
-    u32 first = argument(ctx, 0);
-    u32 middle = argument(ctx, 1);
-    const u32 last = argument(ctx, 2);
-    u32 length1 = argument(ctx, 3);
-    u32 length2 = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x40u);
-    for (;;) {
-        if (length1 == 0u || length2 == 0u) return;
-        if (length1 + length2 == 2u) {
-            const u32 second_element = word(rt, middle);
-            const u32 first_element = word(rt, first);
-            const s32 second_key = s32_at(rt, second_element + 0x134u);
-            const s32 first_key = s32_at(rt, first_element + 0x134u);
-            if (!(second_key < first_key)) {
-                if (first_key < second_key) {
-                    give(ctx, 1u);
-                    return;
-                }
-                if (!(s32_at(rt, middle + 4u) < s32_at(rt, first + 4u))) {
-                    give(ctx, 0u);
-                    return;
-                }
-            }
-            const u32 second_order = word(rt, middle + 4u);
-            const u32 first_order = word(rt, first + 4u);
-            put(rt, first + 4u, second_order);
-            put(rt, first, second_element);
-            put(rt, middle, first_element);
-            put(rt, middle + 4u, first_order);
-            give(ctx, 1u);
-            return;
-        }
-        u32 cut1, cut2;
-        s32 left1, left2, moved;
-        if (signed_of(length2) < signed_of(length1)) {
-            left1 = signed_of(length1) / 2;
-            cut1 = first + static_cast<u32>(left1) * 8u;
-            cut2 = call(rt, ctx, 0x08BFA370u, {middle, last, cut1});
-            left2 = signed_of(cut2 - middle) >> 3;
-            moved = left2;
-            give(ctx, cut2 - middle);
-        } else {
-            left2 = signed_of(length2) / 2;
-            cut2 = middle + static_cast<u32>(left2) * 8u;
-            cut1 = call(rt, ctx, 0x08BFA300u, {first, middle, cut2});
-            left1 = signed_of(cut1 - first) >> 3;
-            moved = signed_of(cut2 - middle) >> 3;
-            give(ctx, cut1 - first);
-        }
-        const u32 new_middle = cut1 + static_cast<u32>(moved) * 8u;
-        call(rt, ctx, 0x08BF95F0u, {cut1, middle, cut2, middle});
-        call(rt, ctx, 0x08BFA724u,
-             {first, cut1, new_middle, static_cast<u32>(left1), static_cast<u32>(left2), new_middle});
-        first = new_middle;
-        middle = cut2;
-        length1 -= static_cast<u32>(left1);
-        length2 -= static_cast<u32>(left2);
-    }
-}
-
 // In-place stable sort of the 8-byte entries in [a0, a1): short ranges go to 0x08BF8ECC, longer ones are halved, sorted and merged.
 void func_08BFA8F8(Runtime &rt, AllegrexContext &ctx) {
     const u32 first = argument(ctx, 0);
@@ -361,9 +277,7 @@ GT_DECOMP(0x08BF8920u, gt::game::st_08BF6720::func_08BF8920, gt::ReturnKind::Wor
 GT_DECOMP(0x08BF8D48u, gt::game::st_08BF6720::func_08BF8D48, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF8FC0u, gt::game::st_08BF6720::func_08BF8FC0, gt::ReturnKind::Word);
 GT_DECOMP(0x08BF93C8u, gt::game::st_08BF6720::func_08BF93C8, gt::ReturnKind::Word);
-GT_DECOMP(0x08BF9FACu, gt::game::st_08BF6720::func_08BF9FAC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFA07Cu, gt::game::st_08BF6720::func_08BFA07C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFA640u, gt::game::st_08BF6720::func_08BFA640, gt::ReturnKind::Word);
-GT_DECOMP(0x08BFA724u, gt::game::st_08BF6720::func_08BFA724, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFA8F8u, gt::game::st_08BF6720::func_08BFA8F8, gt::ReturnKind::Word);
 GT_DECOMP(0x08BFBFA0u, gt::game::st_08BF6720::func_08BFBFA0, gt::ReturnKind::Word);

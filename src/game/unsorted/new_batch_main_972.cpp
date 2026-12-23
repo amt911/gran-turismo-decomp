@@ -29,8 +29,11 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
+u32 byte_u(Runtime &rt, u32 address) { return rt.memory().load8(address); }
 s32 byte_s(Runtime &rt, u32 address) { return static_cast<std::int8_t>(rt.memory().load8(address)); }
 void put_byte(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<std::uint8_t>(value)); }
+s32 half_s(Runtime &rt, u32 address) { return static_cast<std::int16_t>(rt.memory().load16(address)); }
+void put_half(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<std::uint16_t>(value)); }
 
 // The callee-saved general registers: the originals save and restore them, the bodies set them because callees may read
 // them (the harness compares them at return).
@@ -149,6 +152,60 @@ void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt,
 // pair of counters at +4 / +8 whose last release runs the virtual at +8 / +0xC); the last release is a tail call.
 
 // --- 08ADD8D8: looks `name` (a1) up in the table behind a0 (guarding a negative a0 and an empty a1), optionally
+// switching to the entry's alternative text when the first match is not usable; writes the found text to *a2.
+// v0 is the guard value for a rejected call, the table for a missing one, and otherwise 0 or the text that got copied.
+void func_08ADD8D8(Runtime &rt, AllegrexContext &ctx) {
+    const u32 table_id = ctx.gpr[4];
+    u32 name = ctx.gpr[5];
+    const u32 output = ctx.gpr[6];
+    const u32 guard = (table_id >> 31u) | (name < 1u ? 1u : 0u);
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[20] = output;
+    ctx.gpr[18] = name;
+    put(rt, output, 0u);
+    ctx.gpr[2] = guard;
+    if (guard != 0u) return;
+    const u32 table = call(rt, ctx, 0x08ADB278u, {table_id, 0u});
+    ctx.gpr[17] = table;
+    if (table == 0u) return;
+    const u32 entries = word(rt, table + 0x3Cu);
+    if (entries == 0u) return;
+    ctx.gpr[19] = 0u;
+    u32 index = 0u;
+    const bool alternative_table = !(static_cast<s32>(name) < static_cast<s32>(entries)) &&
+                                   static_cast<s32>(name) < static_cast<s32>(word(rt, table + 0x4Cu));
+    if (!alternative_table) {
+        if (static_cast<s32>(word(rt, table + 0x40u)) <= 0) {
+            ctx.gpr[2] = 0u;
+            return;
+        }
+        for (;;) {
+            const u32 text = word(rt, word(rt, table + 0x3Cu) + index * 8u + 0xCu);  // the asm reloads +0x3C
+            const u32 candidate = text != 0u ? word(rt, table + 0x14u) + text : 0x08C90E14u;
+            if (call(rt, ctx, 0x08B35FD8u, {candidate, name}) == 0u) {
+                name = candidate;
+                break;
+            }
+            index += 1u;
+            ctx.gpr[19] = index;
+            if (!(static_cast<s32>(index) < static_cast<s32>(word(rt, table + 0x40u)))) {
+                ctx.gpr[2] = 0u;
+                return;
+            }
+        }
+    }
+    ctx.gpr[2] = word(rt, table + 0x44u);
+    if (ctx.gpr[2] != 0u) {
+        u32 end = name;
+        while (byte_u(rt, end) != 0u) end += 1u;
+        call(rt, ctx, 0x08ADDBE8u, {output, end + 1u});
+    }
+    const u32 alternative = word(rt, table + 0x48u);
+    if (alternative == 0u) return;
+    call(rt, ctx, 0x08ADDBE8u, {output, alternative});
+}
+
 // --- 08B666E8: resolves a 64-bit key (a0, a1) through 0x08B67E04 and the global at 0x08C96698; on the slow path it fills
 // --- 08B78850: copies a0 into a0 (a0 = destination, a1 = block size, a2 = count, a3 = source cursor) block by block,
 // --- 08B93734: registers this object's type once: builds the two shared descriptors at 0x08D750F0 and 0x08D75060 when
@@ -158,3 +215,4 @@ void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt,
 
 #define NEW972(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_972::name, gt::ReturnKind::kind)
 NEW972(0x0898325Cu, func_0898325C, Void);
+NEW972(0x08ADD8D8u, func_08ADD8D8, Word);

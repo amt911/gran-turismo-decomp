@@ -24,24 +24,6 @@ void func_0881FD90(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x0881FAF8u, {given(ctx)});
 }
 
-// Registers five natives of a script class: 0x08B86FB0(this[0], name, function) for each of the five name/function pairs,
-// re-reading this[0] each time and running the null check 0x08A5BB7C on it; the fifth registration is the tail call.
-void func_088213BC(Runtime &rt, AllegrexContext &ctx) {
-    static constexpr u32 kName[5] = {0x08C995FCu, 0x08C9960Cu, 0x08C99620u, 0x08C99638u, 0x08C99650u};
-    static constexpr u32 kFunction[5] = {0x088214CCu, 0x08821514u, 0x088216C0u, 0x08821C4Cu, 0x0882160Cu};
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        for (unsigned i = 0u; i < 5u; ++i) {
-            const u32 object = word(rt, self);
-            if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C995F4u});
-            if (i == 4u) break;
-            call(rt, ctx, 0x08B86FB0u, {object, kName[i], kFunction[i]});
-        }
-    }
-    tail_call(ctx, 0x08B86FB0u, {word(rt, self), kName[4], kFunction[4]});
-}
-
 // Advances the cursor at object+0x18 by 8: when that is not the slot at a1, resets the cursor from the slot's word
 // (guest::holder_reset); then passes 0x088294D0(object) and (word(slot) ? word(slot)+0x14 : 0) to a tail call of 0x0885EFE0,
 // with v1 = word(slot).
@@ -156,23 +138,6 @@ void func_0882C1D0(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A2A4B0u, {object});
 }
 
-// Calls 0x08A0F560(target, source); when source is not null, copies its float +0x84 and bytes +0x80, +0x81 into the target
-// and clears the target's word +0x78.
-void func_08835168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    call(rt, ctx, 0x08A0F560u, {target, source});
-    if (source == 0u) return;
-    const float value = float_at(rt, source + 0x84u);
-    const u32 byte_80 = u8_at(rt, source + 0x80u);
-    const u32 byte_81 = u8_at(rt, source + 0x81u);
-    put_float(rt, target + 0x84u, value);
-    put8(rt, target + 0x80u, byte_80);
-    put8(rt, target + 0x81u, byte_81);
-    put(rt, target + 0x78u, 0u);
-}
-
 // Calls 0x08A0FD20(out, 0x08CF6ED8), then tail-calls 0x08835334(out, source).
 void func_088354AC(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = argument(ctx, 0);
@@ -203,13 +168,11 @@ void func_08835550(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x0881FD90u, gt::game::st_0881FD90::func_0881FD90, gt::ReturnKind::Word);
-GT_DECOMP(0x088213BCu, gt::game::st_0881FD90::func_088213BC, gt::ReturnKind::Word);
 GT_DECOMP(0x088294D8u, gt::game::st_0881FD90::func_088294D8, gt::ReturnKind::Word);
 GT_DECOMP(0x08829538u, gt::game::st_0881FD90::func_08829538, gt::ReturnKind::Word);
 GT_DECOMP(0x088298E8u, gt::game::st_0881FD90::func_088298E8, gt::ReturnKind::Word);
 GT_DECOMP(0x0882B5ACu, gt::game::st_0881FD90::func_0882B5AC, gt::ReturnKind::Word);
 GT_DECOMP(0x0882C16Cu, gt::game::st_0881FD90::func_0882C16C, gt::ReturnKind::Word);
 GT_DECOMP(0x0882C1D0u, gt::game::st_0881FD90::func_0882C1D0, gt::ReturnKind::Word);
-GT_DECOMP(0x08835168u, gt::game::st_0881FD90::func_08835168, gt::ReturnKind::Word);
 GT_DECOMP(0x088354ACu, gt::game::st_0881FD90::func_088354AC, gt::ReturnKind::Void);
 GT_DECOMP(0x08835550u, gt::game::st_0881FD90::func_08835550, gt::ReturnKind::Word);

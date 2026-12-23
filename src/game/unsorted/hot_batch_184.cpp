@@ -522,6 +522,10 @@ void func_08A64A00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08A66DB8: a constructor: byte 0x24 stored at self + 4 with only the low byte of the word kept, the
 // vtable, 0x08A75D04(self + 8) and zero at self + 0x14.
 void func_08A66DB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x24u; G[16] = G[4]; store8(G[4] + 4u, G[2]); G[2] = 0x08CD2E30u; G[3] = word(rt, G[4] + 4u); put(rt, G[4], G[2]); G[4] += 8u; G[3] &= 0xFFu; put(rt, G[16] + 4u, G[3]); call_here(rt, ctx, 0x08A75D04u); put(rt, G[16] + 0x14u, 0u); } G[16] = s0; }
+// 0x08A670C0: a constructor: byte 0x26 stored at self + 4 with only the low byte of the word kept, the
+// vtable, 0x08A75D04(self + 8) and zero at self + 0x14.
+void func_08A670C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x26u; G[16] = G[4]; store8(G[4] + 4u, G[2]); G[2] = 0x08CD2E80u; G[3] = word(rt, G[4] + 4u); put(rt, G[4], G[2]); G[4] += 8u; G[3] &= 0xFFu; put(rt, G[16] + 4u, G[3]); call_here(rt, ctx, 0x08A75D04u); put(rt, G[16] + 0x14u, 0u); } G[16] = s0; }
+
 // 0x08AA1A8C: a1's low 16 bits are split big-endian into the two bytes at sp+0 and sp+1, and the object's vtable
 // entry at +0x10C is called with a0 = the object, a1 = that buffer, a2 = 2 (v0 is its result).
 void func_08AA1A8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1133,6 +1137,7 @@ HOT184(0x08A58FC8u, func_08A58FC8, Word);
 HOT184(0x08A64754u, func_08A64754, Word);
 HOT184(0x08A64A00u, func_08A64A00, Word);
 // HOT184(0x08A66DB8u, func_08A66DB8, Word);  // no comparable synthetic case yet
+HOT184(0x08A670C0u, func_08A670C0, Word);
 HOT184(0x08AA1A8Cu, func_08AA1A8C, Word);
 HOT184(0x08ABA314u, func_08ABA314, Word);
 // HOT184(0x08ABA360u, func_08ABA360, Word);  // no comparable synthetic case yet

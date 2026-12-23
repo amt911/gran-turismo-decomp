@@ -265,79 +265,6 @@ void func_0889947C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, result);
 }
 
-// Draws the widget of the object at +0xB84 of a0 with the graphics context a1: clips to a centred box at the top of the
-// viewport, lets the widget draw itself, then restores the state and draws the left, right and bottom edges of the box.
-void func_0889973C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 graphics = argument(ctx, 1);
-    if (word(rt, self + 0xB84u) == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    GuestFrame frame(ctx, 0xE0u);
-    const u32 viewport = frame.at(0u);
-    const u32 saved_matrix = frame.at(0x10u);
-    const u32 matrix = frame.at(0x50u);
-    const u32 first_state = call(rt, ctx, 0x08AF2924u, {graphics});
-    const u32 second_state = call(rt, ctx, 0x08AF2834u, {graphics});
-    const u32 third_state = call(rt, ctx, 0x08AF2840u, {graphics});
-    call(rt, ctx, 0x08AF284Cu, {graphics, 0u});
-    call(rt, ctx, 0x08AF2858u, {graphics, 0u});
-    call(rt, ctx, 0x08B56A00u, {1u});
-    call(rt, ctx, 0x08B567F4u, {matrix});
-    float scale = float_at(rt, matrix) * float_of(0x3FE38E39u);  // 16 / 9
-    scale = scale / float_at(rt, matrix + 0x14u);
-    const float margin_ratio = float_of(0x3DF5C28Fu);  // 0.12
-    scale = scale * float_of(0x3EB33333u);             // 0.35
-    call(rt, ctx, 0x08B551D0u, {viewport, viewport + 4u, viewport + 8u, viewport + 0xCu});
-    const float full_width = static_cast<float>(s32_at(rt, viewport + 8u));
-    const float full_height = static_cast<float>(s32_at(rt, viewport + 0xCu));
-    const u32 x = word(rt, viewport), y = word(rt, viewport + 4u);
-    const u32 width = x + static_cast<u32>(gt::trunc_word(psp_mul(scale, full_width)));
-    u32 left = x + static_cast<u32>(gt::trunc_word(psp_mul(scale * -0.5f + 0.5f, full_width)));
-    const u32 height = y + static_cast<u32>(gt::trunc_word(full_height * margin_ratio));
-    const u32 top = y;
-    give(ctx, 0u);
-    call(rt, ctx, 0x08B58A54u, {left, top, width, height});
-    call(rt, ctx, 0x08B58978u, {left, top, width, height});
-    u32 bottom = top + height;
-    const u32 right = left + width;
-    call(rt, ctx, 0x08B562E0u, {}, {(margin_ratio / scale) * 2.5f, 2.5f, 1.0f});
-    call(rt, ctx, 0x08B540E0u, {}, {float_of(0x3DAC0831u)});  // 0.084
-    call(rt, ctx, 0x08B56A00u, {0u});
-    call(rt, ctx, 0x08B587F8u, {1u});
-    call(rt, ctx, 0x08B567F4u, {saved_matrix});
-    call(rt, ctx, 0x08B56510u);
-    call(rt, ctx, 0x08B562E0u, {}, {1.0f, 1.0f, -1.0f});
-    call(rt, ctx, 0x08B566BCu, {saved_matrix});
-    call(rt, ctx, 0x08AF2930u, {graphics, 2u});
-    call(rt, ctx, 0x08B58218u, {4u});
-    const u32 widget = word(rt, self + 0xB84u);
-    call_virtual(rt, ctx, widget, 0u, {widget, graphics});
-    call(rt, ctx, 0x08B587F8u, {0u});
-    call(rt, ctx, 0x08B58874u, {0x70u});
-    call(rt, ctx, 0x08B58A74u, {1u});
-    call(rt, ctx, 0x08B581BCu, {}, {0.0f});
-    call(rt, ctx, 0x08B58218u, {4u});
-    call(rt, ctx, 0x08B581BCu, {}, {1.0f});
-    call(rt, ctx, 0x08B540E0u, {}, {1.0f});
-    call(rt, ctx, 0x08B58A54u,
-         {word(rt, viewport), word(rt, viewport + 4u), word(rt, viewport + 8u), word(rt, viewport + 0xCu)});
-    call(rt, ctx, 0x08B58978u,
-         {word(rt, viewport), word(rt, viewport + 4u), word(rt, viewport + 8u), word(rt, viewport + 0xCu)});
-    call(rt, ctx, 0x08AFBF3Cu);
-    call(rt, ctx, 0x08B54FB8u, {2u});
-    call(rt, ctx, 0x08B5A838u, {}, {0.0f, 0.0f, 0.0f, 1.0f});
-    call(rt, ctx, 0x08B5547Cu, {left, bottom, left, top});
-    call(rt, ctx, 0x08B5547Cu, {right - 1u, bottom, right - 1u, top});
-    bottom -= 1u;
-    call(rt, ctx, 0x08B5547Cu, {left, bottom, right, bottom});
-    call(rt, ctx, 0x08AF2930u, {graphics, first_state});
-    call(rt, ctx, 0x08AF284Cu, {graphics, second_state});
-    call(rt, ctx, 0x08AF2858u, {graphics, third_state});
-    call(rt, ctx, 0x08AF2864u, {graphics});
-}
-
 // Resets the four 0xD4-byte slots of the object (a0) from +0x78, loads them with 0x0889B1FC, then sets up and draws each of them
 // for the owner (a1).
 void func_0889B394(Runtime &rt, AllegrexContext &ctx) {
@@ -380,5 +307,4 @@ GT_DECOMP(0x08898918u, gt::game::st_08895B80::func_08898918, gt::ReturnKind::Wor
 GT_DECOMP(0x08898AB4u, gt::game::st_08895B80::func_08898AB4, gt::ReturnKind::Word);
 GT_DECOMP(0x08898C10u, gt::game::st_08895B80::func_08898C10, gt::ReturnKind::Word);
 GT_DECOMP(0x0889947Cu, gt::game::st_08895B80::func_0889947C, gt::ReturnKind::Word);
-GT_DECOMP(0x0889973Cu, gt::game::st_08895B80::func_0889973C, gt::ReturnKind::Word);
 GT_DECOMP(0x0889B394u, gt::game::st_08895B80::func_0889B394, gt::ReturnKind::Word);

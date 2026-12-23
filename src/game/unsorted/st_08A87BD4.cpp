@@ -79,65 +79,6 @@ void func_08A88F54(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Builds a node at frame+4 through 0x08B85EB8, runs the virtual +0x108(self, frame+4), releases the node (0x08B60804
-// and maybe 0x08B8542C) unless it is the empty marker, calls 0x08A719AC, keeps the result in self+0x38 after
-// 0x08A5BA08 on it and 0x08A5B930 on the old one, then registers two callbacks (0x08B8850C, 0x08B87108).
-void func_08A8964C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 node = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {node, 0x08CB1A40u, frame.at(0x1Cu)});
-    call_virtual(rt, ctx, self, 0x108u, {self, node});
-    const u32 head = word(rt, node);
-    const u32 base = head - 0xCu;
-    if (base != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {base, frame.at(0u)});
-    }
-    const u32 result = call(rt, ctx, 0x08A719ACu);
-    if (result != 0u) call(rt, ctx, guest::object_retain_weak, {result});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, result);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08A89528u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB1A4Cu, 0x08A89750u});
-}
-
-// a0 = cursor, a1 = name, a2 = selector, a3 = pointer. The stack slot at frame+8 starts as the empty-string marker.
-// With selector 1: the pointer's virtual +0xC(frame+4, pointer) runs, 0x08B855E0(frame+8, frame+4), and the node at
-// frame+4 is released unless it is the empty marker. Then 0x08A89AA0(frame+0xC, name) fills a holder (null is
-// reported to 0x08A5BB7C), 0x08A89F54(holder, frame+8) runs, the holder is destroyed, and the node at frame+8 is
-// released the same way.
-void func_08A8A034(Runtime &rt, AllegrexContext &ctx) {
-    const u32 name = argument(ctx, 1);
-    const u32 selector = argument(ctx, 2);
-    const u32 pointer = word(rt, argument(ctx, 3));
-    GuestFrame frame(ctx, 0x30u);
-    const u32 string_slot = frame.at(8u);
-    const u32 scratch = frame.at(4u);
-    put(rt, string_slot, 0x08D74FDCu);
-    if (selector == 1u) {
-        if (pointer == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1AD4u});
-        call_virtual(rt, ctx, pointer, 0xCu, {scratch, pointer});
-        call(rt, ctx, 0x08B855E0u, {string_slot, scratch});
-        const u32 head = word(rt, scratch);
-        if (head - 0xCu != 0x08D74FD0u) {
-            if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-                call(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(1u)});
-        }
-    }
-    call(rt, ctx, 0x08A89AA0u, {frame.at(0xCu), name});
-    const u32 holder = word(rt, frame.at(0xCu));
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1B60u});
-    call(rt, ctx, 0x08A89F54u, {holder, string_slot});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0xCu)});
-    const u32 head = word(rt, string_slot);
-    if (head - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(0u)});
-    }
-}
-
 // self = a0, out = a1. The child at self + 0x18 (null is reported to 0x08A5BB7C) runs its virtual +0x70(frame, child,
 // self + 0x1C) filling a stack holder; the holder is copied into out when out is not that slot (0x08A5BAD8), then
 // destroyed (0x08A5B9EC).
@@ -236,8 +177,6 @@ GT_DECOMP(0x08A87BD4u, gt::game::st_08A87BD4::func_08A87BD4, gt::ReturnKind::Wor
 GT_DECOMP(0x08A87DC4u, gt::game::st_08A87BD4::func_08A87DC4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A887F4u, gt::game::st_08A87BD4::func_08A887F4, gt::ReturnKind::Word);
 GT_DECOMP(0x08A88F54u, gt::game::st_08A87BD4::func_08A88F54, gt::ReturnKind::Word);
-GT_DECOMP(0x08A8964Cu, gt::game::st_08A87BD4::func_08A8964C, gt::ReturnKind::Word);
-GT_DECOMP(0x08A8A034u, gt::game::st_08A87BD4::func_08A8A034, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8A464u, gt::game::st_08A87BD4::func_08A8A464, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8A9DCu, gt::game::st_08A87BD4::func_08A8A9DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A8B098u, gt::game::st_08A87BD4::func_08A8B098, gt::ReturnKind::Word);

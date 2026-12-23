@@ -63,73 +63,6 @@ void func_08B31000(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 1u);
 }
 
-// Dispatches on selector (a1) for the object self (a0) with first (a2), second (a3), third (t0): 2 handles a
-// step (shared with 0x08B314E4: byte +7 set is the answer, else 0x08B2FE44 then byte +7, zero tail-calls
-// 0x08B30A6C); 3, 8, 10 run 0x08B2F5D0 and 0x08B31150 then tail-call 0x08B3120C; 7 runs 0x08B2FA04, 0x08B3120C,
-// 0x08B31328 then tail-calls 0x08B30A6C; 9 tail-calls 0x08B2F70C(self, 8); the rest tail-call 0x08B30A6C.
-void func_08B3141C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 selector = argument(ctx, 1);
-    const u32 first = argument(ctx, 2);
-    const u32 second = argument(ctx, 3);
-    const u32 third = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x20u);
-    if (selector >= 0xBu) {
-        tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
-        return;
-    }
-    switch (selector) {
-    case 2u: {
-        if (u8_at(rt, self + 6u) == 0u) {
-            const u32 base = self + 0x10000u;
-            const u32 stored = word(rt, base + 0x963Cu);
-            if (signed_of(stored) < 0 || second != 8u || word(rt, third) != word(rt, base + 0x9638u) ||
-                word(rt, third + 4u) != stored) {
-                tail_call(ctx, 0x08B2FBECu, {self, first, 0u, 0u});
-                return;
-            }
-        }
-        u32 flag = u8_at(rt, self + 7u);
-        if (flag == 0u) {
-            call(rt, ctx, 0x08B2FE44u, {self, first, 0u, 0u});
-            flag = u8_at(rt, self + 7u);
-        }
-        if (flag == 0u) {
-            tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
-            return;
-        }
-        give(ctx, flag);
-        return;
-    }
-    case 3u:
-    case 8u:
-    case 10u:
-        call(rt, ctx, 0x08B2F5D0u, {self, first});
-        call(rt, ctx, 0x08B31150u, {self, first});
-        tail_call(ctx, 0x08B3120Cu, {self});
-        return;
-    case 7u:
-        call(rt, ctx, 0x08B2FA04u, {self, first});
-        call(rt, ctx, 0x08B3120Cu, {self});
-        call(rt, ctx, 0x08B31328u, {self, first});
-        tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
-        return;
-    case 9u:
-        tail_call(ctx, 0x08B2F70Cu, {self, 8u});
-        return;
-    default:
-        tail_call(ctx, 0x08B30A6Cu, {self, selector, first, second, third});
-        return;
-    }
-}
-
-// Calls 0x08C7A930(0x08CB549C, 1, a0, 0) and returns its result clamped to at least 0.
-void func_08B318E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = argument(ctx, 0);
-    const u32 result = call(rt, ctx, 0x08C7A930u, {0x08CB549Cu, 1u, value, 0u});
-    give(ctx, signed_of(result) < 0 ? 0u : result);
-}
-
 // Asks the object self (a0) for virtual +0x64 then +0x10; when both are non-zero, 0x08C7AF20(9, frame, 0) fills a
 // 16-byte record and, if non-negative, the record is copied to a1 (4 unaligned words, may be unaligned). Returns 1
 // when copied (v1 = record +4, a0 = record +0xC, a1 = record +8), else 0.
@@ -305,8 +238,6 @@ void func_08B33080(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08B31000u, gt::game::st_08B31000::func_08B31000, gt::ReturnKind::Word);
-GT_DECOMP(0x08B3141Cu, gt::game::st_08B31000::func_08B3141C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B318E4u, gt::game::st_08B31000::func_08B318E4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B31C7Cu, gt::game::st_08B31000::func_08B31C7C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B31D40u, gt::game::st_08B31000::func_08B31D40, gt::ReturnKind::Word);
 GT_DECOMP(0x08B323E4u, gt::game::st_08B31000::func_08B323E4, gt::ReturnKind::Word);

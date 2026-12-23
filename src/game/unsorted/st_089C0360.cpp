@@ -88,23 +88,6 @@ void func_089C0360(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Compares two 4-float vectors (a0, a1); if any component differs, runs 0x089C1EAC (with the float argument) on each
-// component pair.
-void func_089C1F00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 left = argument(ctx, 0);
-    const u32 right = argument(ctx, 1);
-    const float amount = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    bool differs = false;
-    for (u32 offset = 0u; offset < 0x10u && !differs; offset += 4u) {
-        differs = !(float_at(rt, left + offset) == float_at(rt, right + offset));
-    }
-    if (!differs) return;
-    for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
-        call(rt, ctx, 0x089C1EACu, {left + offset, right + offset}, {amount});
-    }
-}
-
 // Get / set of the float at +0x90: (out holder a0, mode a2, value reference a3).
 void func_089C2AC8(Runtime &rt, AllegrexContext &ctx) {
     float_member_070(rt, ctx, 0x90u);
@@ -257,7 +240,6 @@ void func_089C7508(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x089C0360u, gt::game::st_089C0360::func_089C0360, gt::ReturnKind::Word);
-GT_DECOMP(0x089C1F00u, gt::game::st_089C0360::func_089C1F00, gt::ReturnKind::Word);
 GT_DECOMP(0x089C2AC8u, gt::game::st_089C0360::func_089C2AC8, gt::ReturnKind::Void);
 GT_DECOMP(0x089C2BB0u, gt::game::st_089C0360::func_089C2BB0, gt::ReturnKind::Void);
 GT_DECOMP(0x089C3C04u, gt::game::st_089C0360::func_089C3C04, gt::ReturnKind::Word);

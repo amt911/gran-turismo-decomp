@@ -43,50 +43,6 @@ void func_08B165AC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0x08CD90B8u);
 }
 
-// Calls virtual +0xA0 of self, passes the result to 0x08B17A98, then calls virtual +0xC0 when record+0x7C is 0xA else
-// virtual +0xC4 (with that result as a1 and a2), stores its answer at record+0xA8 and tail-calls 0x08B17AA8 on the 0x08B17A98 result.
-void func_08B16824(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    u32 second;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 handle = call_virtual(rt, ctx, self, 0xA0u, {self});
-        second = call(rt, ctx, 0x08B17A98u, {handle});
-        const u32 kind = word(rt, record + 0x7Cu);
-        u32 answer;
-        if (kind == 0xAu) {
-            answer = call_virtual(rt, ctx, self, 0xC0u, {self, second, second});
-        } else {
-            answer = call_virtual(rt, ctx, self, 0xC4u, {self, second, second});
-        }
-        put(rt, record + 0xA8u, answer);
-    }
-    tail_call(ctx, 0x08B17AA8u, {second});
-}
-
-// Calls virtual +0xA0 of self, passes the result to 0x08B17A98, then calls virtual +0xB8 when record+0x7C is 8 else
-// virtual +0xBC (with that result as a1 and a2), stores its answer at record+0xA8 and tail-calls 0x08B17AA8 on the 0x08B17A98 result.
-void func_08B16B1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    u32 second;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 handle = call_virtual(rt, ctx, self, 0xA0u, {self});
-        second = call(rt, ctx, 0x08B17A98u, {handle});
-        const u32 kind = word(rt, record + 0x7Cu);
-        u32 answer;
-        if (kind == 8u) {
-            answer = call_virtual(rt, ctx, self, 0xB8u, {self, second, second});
-        } else {
-            answer = call_virtual(rt, ctx, self, 0xBCu, {self, second, second});
-        }
-        put(rt, record + 0xA8u, answer);
-    }
-    tail_call(ctx, 0x08B17AA8u, {second});
-}
-
 // Runs the base constructor 0x08B11830 on self, stores the vtable 0x08CD91C8 and tail-calls 0x08C4C82C on self+0xA0.
 void func_08B17C44(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -96,20 +52,6 @@ void func_08B17C44(Runtime &rt, AllegrexContext &ctx) {
         put(rt, self, 0x08CD91C8u);
     }
     tail_call(ctx, 0x08C4C82Cu, {self + 0xA0u});
-}
-
-// Zeroes the 24-byte record at a0 (three 8-byte entries); v0 = self+4, v1 = self+0xC, a1 = self+0x14, a2 = self+8, a3 = self+0x10.
-void func_08B17E18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    for (u32 offset = 0u; offset < 24u; offset += 4u) put(rt, self + offset, 0u);
-    give(ctx, self + 4u);
-}
-
-// Zeroes the 24-byte record at a0 (three 8-byte entries); v0 = self+4, v1 = self+0xC, a1 = self+0x14, a2 = self+8, a3 = self+0x10.
-void func_08B17E84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    for (u32 offset = 0u; offset < 24u; offset += 4u) put(rt, self + offset, 0u);
-    give(ctx, self + 4u);
 }
 
 // Constructor: runs the base 0x08B26AD4, sets the vtable 0x08CD9270, builds the sub-object at +0x182C (0x08B28D34), copies
@@ -243,51 +185,12 @@ void func_08B1837C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, record);
 }
 
-// Finds the object's entry in the list at 0x08D688FC (next at +4, text at +8): the result of 0x08B18FA8(self) when it is not
-// zero, otherwise the entry whose text matches self (equal, or a prefix followed by ':') by 0x08B35F60 / 0x08B35FD8, or 0.
-void func_08B19030(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 found = call(rt, ctx, 0x08B18FA8u, {self});
-    if (found != 0u) return;
-    const u32 key = call(rt, ctx, guest::strlen, {self});
-    const u32 head = word(rt, 0x08D688FCu);
-    if (head != 0u) {
-        u32 node = head;
-        for (;;) {
-            const u32 text = word(rt, node + 8u);
-            const u32 length = call(rt, ctx, guest::strlen, {text});
-            bool match = false;
-            if (length >= key) {
-                if (length == key) {
-                    match = call(rt, ctx, guest::strcmp, {text, self}) == 0u;
-                } else {
-                    const u32 suffix = text + (length - key);
-                    if (s8_at(rt, suffix - 1u) == 0x3A) match = call(rt, ctx, guest::strcmp, {suffix, self}) == 0u;
-                }
-            }
-            if (match) {
-                give(ctx, node);
-                return;
-            }
-            node = word(rt, node + 4u);
-            if (node == 0u) break;
-        }
-    }
-    give(ctx, 0u);
-}
-
 } // namespace st_08B15EBC
 } // namespace gt::game
 
 GT_DECOMP(0x08B15EBCu, gt::game::st_08B15EBC::func_08B15EBC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B165ACu, gt::game::st_08B15EBC::func_08B165AC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B16824u, gt::game::st_08B15EBC::func_08B16824, gt::ReturnKind::Word);
-GT_DECOMP(0x08B16B1Cu, gt::game::st_08B15EBC::func_08B16B1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B17C44u, gt::game::st_08B15EBC::func_08B17C44, gt::ReturnKind::Word);
-GT_DECOMP(0x08B17E18u, gt::game::st_08B15EBC::func_08B17E18, gt::ReturnKind::Void);
-GT_DECOMP(0x08B17E84u, gt::game::st_08B15EBC::func_08B17E84, gt::ReturnKind::Void);
 GT_DECOMP(0x08B17F30u, gt::game::st_08B15EBC::func_08B17F30, gt::ReturnKind::Word);
 GT_DECOMP(0x08B18264u, gt::game::st_08B15EBC::func_08B18264, gt::ReturnKind::Word);
 GT_DECOMP(0x08B1837Cu, gt::game::st_08B15EBC::func_08B1837C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B19030u, gt::game::st_08B15EBC::func_08B19030, gt::ReturnKind::Word);

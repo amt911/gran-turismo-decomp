@@ -187,47 +187,6 @@ void func_08A4DB60(Runtime &rt, AllegrexContext &ctx) {
          {argument(ctx, 0), argument(ctx, 1), block, 1u, 0u, argument(ctx, 5), argument(ctx, 6), argument(ctx, 7)});
 }
 
-// With a positive count: walks the entries from `first` through 0x08A4DF6C, putting each next entry into object->+0x20's
-// +0x70, summing the sizes, packing 0x08A4F5C0's word into frame+0xC/+0x20 and its low half into frame+0x10, and handing
-// object->+0x20, frame+0xC and object->+0x24 to 0x08A4F3CC (nonzero returns -1 at once); clears the +0x70 at the end.
-// Returns the size sum, or -1 on failure.
-void func_08A4E084(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    GuestFrame frame(ctx, 0x50u);
-    if (count <= 0) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 cursor = frame.at(0u);
-    put(rt, cursor, first);
-    u32 current = call(rt, ctx, 0x08A4DF6Cu, {cursor, cursor + 4u});
-    u32 total = word(rt, cursor + 4u);
-    while (current != 0u) {
-        const u32 next = call(rt, ctx, 0x08A4DF6Cu, {cursor, cursor + 8u});
-        const u32 size = word(rt, cursor + 8u);
-        put(rt, word(rt, self + 0x20u) + 0x70u, next);
-        total += size;
-        const u32 packed = call(rt, ctx, 0x08A4F5C0u, {current});
-        const u32 owner = word(rt, self + 0x20u);
-        put16(rt, cursor + 0x24u, size);
-        put(rt, cursor + 0xCu, packed);
-        put16(rt, cursor + 0x10u, u16_at(rt, cursor + 0x24u));
-        put(rt, cursor + 0x20u, packed);
-        const u32 stop = call(rt, ctx, 0x08A4F3CCu,
-                              {owner, cursor + 0xCu, u8_at(rt, self + 0x24u), packed});
-        if (stop != 0u) {
-            give(ctx, 0xFFFFFFFFu);
-            return;
-        }
-        current = next;
-        put(rt, cursor + 4u, current);
-    }
-    put(rt, word(rt, self + 0x20u) + 0x70u, 0u);
-    give(ctx, total);
-}
-
 // Calls 0x08A4F6EC(self), then the node is *(self) - 0xC: the sentinel 0x08D75298 ends with v0 = sentinel; else
 // 0x08B60804(head - 4, -1) and when its answer is not positive 0x08B93554(node, sp).
 void func_08A4FD54(Runtime &rt, AllegrexContext &ctx) {
@@ -273,6 +232,5 @@ GT_DECOMP(0x08A47294u, gt::game::st_08A46DCC::func_08A47294, gt::ReturnKind::Wor
 GT_DECOMP(0x08A4C88Cu, gt::game::st_08A46DCC::func_08A4C88C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4CFECu, gt::game::st_08A46DCC::func_08A4CFEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4DB60u, gt::game::st_08A46DCC::func_08A4DB60, gt::ReturnKind::Word);
-GT_DECOMP(0x08A4E084u, gt::game::st_08A46DCC::func_08A4E084, gt::ReturnKind::Word);
 GT_DECOMP(0x08A4FD54u, gt::game::st_08A46DCC::func_08A4FD54, gt::ReturnKind::Word);
 GT_DECOMP(0x08A50104u, gt::game::st_08A46DCC::func_08A50104, gt::ReturnKind::Word);

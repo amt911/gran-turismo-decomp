@@ -34,31 +34,6 @@ void func_08A55420(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, self);
 }
 
-// (self): builds a record on the stack, runs the self's method at vtable+0x108 on it, releases the text record it holds,
-// installs a new object at self+0x38 and registers two callbacks on self.
-void func_08A55774(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 record = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {record, 0x08CAF654u, frame.at(1u)});
-    const u32 vtable = word(rt, self);
-    const u32 method = word(rt, vtable + 0x108u);
-    call_pointer(rt, ctx, method, {self, record});
-    const u32 text = word(rt, frame.at(4u));
-    const u32 header = text - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header != 0x08D74FD0u && signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    const u32 fresh = call(rt, ctx, 0x08A5261Cu);
-    if (fresh != 0u) call(rt, ctx, guest::object_retain_weak, {fresh});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, fresh);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08A555F0u});
-    call(rt, ctx, 0x08B8A004u, {self, 0x08CF6F24u, 0x08A55398u});
-}
-
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x144 with (handler, self, arg1, arg2).
 void func_08A565C0(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -68,17 +43,6 @@ void func_08A565C0(Runtime &rt, AllegrexContext &ctx) {
     if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF798u});
     const u32 vtable = word(rt, object);
     tail_call(ctx, word(rt, vtable + 0x144u), {object, self, arg1, arg2});
-}
-
-// (out, holder, value): asks holder's handler (holder+0x14) through vtable slot +0x140 with (out, handler, holder, value) and returns out.
-void func_08A56630(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    const u32 value = argument(ctx, 2);
-    const u32 handler = word(rt, holder + 0x14u);
-    if (handler == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF798u});
-    call_virtual(rt, ctx, handler, 0x140u, {out, handler, holder, value});
-    give(ctx, out);
 }
 
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x134 with (handler, self, arg1, arg2).
@@ -244,9 +208,7 @@ void func_08A57BD4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A55420u, gt::game::st_08A55420::func_08A55420, gt::ReturnKind::Word);
-GT_DECOMP(0x08A55774u, gt::game::st_08A55420::func_08A55774, gt::ReturnKind::Word);
 GT_DECOMP(0x08A565C0u, gt::game::st_08A55420::func_08A565C0, gt::ReturnKind::Word);
-GT_DECOMP(0x08A56630u, gt::game::st_08A55420::func_08A56630, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5670Cu, gt::game::st_08A55420::func_08A5670C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A56DDCu, gt::game::st_08A55420::func_08A56DDC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A57264u, gt::game::st_08A55420::func_08A57264, gt::ReturnKind::DoubleWord);

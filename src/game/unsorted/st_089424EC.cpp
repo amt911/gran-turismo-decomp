@@ -8,22 +8,6 @@ namespace st_089424EC {
 
 using namespace gt::game::structured;
 
-// Weighted sum of squares over `count` (byte at a0 + 0x149D) floats: sum of weight[i] * (x[i]^2 + y[i]^2), x = a1, y = a2,
-// weight = a3. Returns (f13 - sum) * f12 + sum.
-void func_089424EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 count = u8_at(rt, argument(ctx, 0) + 0x149Du);
-    const u32 xs = argument(ctx, 1), ys = argument(ctx, 2), weights = argument(ctx, 3);
-    const float scale = float_argument(ctx, 0), target = float_argument(ctx, 1);
-    float sum = 0.0f;
-    for (u32 index = 0u; index < count; ++index) {
-        const float x = float_at(rt, xs + index * 4u);
-        const float y = float_at(rt, ys + index * 4u);
-        const float weight = float_at(rt, weights + index * 4u);
-        sum = sum + psp_mul(weight, x * x + y * y);
-    }
-    give_float(ctx, psp_mul(target - sum, scale) + sum);
-}
-
 // Looks something up with 0x08944A70(a0..a3), configures the result and a1 by a3, then continues in 0x089426C4 with a0, a1,
 // the result and a2.
 void func_08944100(Runtime &rt, AllegrexContext &ctx) {
@@ -130,32 +114,6 @@ void func_08947B50(Runtime &rt, AllegrexContext &ctx) {
     if (sum < 101) clamped = sum < -100 ? -100 : static_cast<s8>(sum);
     put8(rt, block + 5u, static_cast<u32>(clamped));
     give(ctx, sum < -100 ? 1u : 0u);
-}
-
-// Moves a damped spring (position +0x594, speed +0x598 of the car at a0 + 8) towards the s16 at +0x58E; a1 (a byte) selects
-// the soft constants, zero the stiff ones. The time step comes from 0x0895549C.
-void func_08949DE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 soft = argument(ctx, 1) & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    const u32 car = word(rt, object + 8u);
-    const float target = static_cast<float>(s16_at(rt, car + 0x58Eu));
-    const u32 position = car + 0x594u;
-    const u32 speed = car + 0x598u;
-    float stiffness = 100.0f, damping = 20.0f;
-    if (soft == 0u) {
-        stiffness = 1000.0f;
-        damping = 50.0f;
-    }
-    const float offset = target - float_at(rt, position);
-    const float drag = damping * float_at(rt, speed);
-    const float acceleration = stiffness * offset - drag;
-    give(ctx, car);
-    const float step = call_float(rt, ctx, 0x0895549Cu, {object, soft});
-    const float new_speed = float_at(rt, speed) + psp_mul(acceleration, step);
-    put_float(rt, speed, new_speed);
-    const float moved = psp_mul(step, new_speed);
-    put_float(rt, position, float_at(rt, position) + moved);
 }
 
 // Unless 0x0895E3F4(a0) answers -1, updates the state bytes +0x5F9 / +0x74F of the car at a0 + 8 from that answer and
@@ -294,13 +252,11 @@ void func_0894D9D0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089424EC
 } // namespace gt::game
 
-GT_DECOMP(0x089424ECu, gt::game::st_089424EC::func_089424EC, gt::ReturnKind::Float);
 GT_DECOMP(0x08944100u, gt::game::st_089424EC::func_08944100, gt::ReturnKind::Word);
 GT_DECOMP(0x0894499Cu, gt::game::st_089424EC::func_0894499C, gt::ReturnKind::Word);
 GT_DECOMP(0x08946C70u, gt::game::st_089424EC::func_08946C70, gt::ReturnKind::Word);
 GT_DECOMP(0x08947918u, gt::game::st_089424EC::func_08947918, gt::ReturnKind::Float);
 GT_DECOMP(0x08947B50u, gt::game::st_089424EC::func_08947B50, gt::ReturnKind::Word);
-GT_DECOMP(0x08949DE0u, gt::game::st_089424EC::func_08949DE0, gt::ReturnKind::Word);
 GT_DECOMP(0x08949F44u, gt::game::st_089424EC::func_08949F44, gt::ReturnKind::Word);
 GT_DECOMP(0x0894CD28u, gt::game::st_089424EC::func_0894CD28, gt::ReturnKind::Word);
 GT_DECOMP(0x0894D484u, gt::game::st_089424EC::func_0894D484, gt::ReturnKind::Word);

@@ -107,11 +107,6 @@ void func_08BA3824(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, object);
 }
 
-// Assigns the {value, shared block} pair at a1 to the spare one of the two slots of the object in a0.
-void func_08BA3EEC(Runtime &rt, AllegrexContext &ctx) {
-    assign_spare_slot_432(rt, ctx);
-}
-
 // Returns the static object at 0x08D7524C, building it (table, name) the first time, under the guard at 0x08D74FF0.
 void func_08BA4F74(Runtime &rt, AllegrexContext &ctx) {
     constexpr u32 guard = 0x08D74FF0u;
@@ -267,7 +262,6 @@ GT_DECOMP(0x08B9FEE4u, gt::game::st_08B9FEE4::func_08B9FEE4, gt::ReturnKind::Wor
 GT_DECOMP(0x08BA029Cu, gt::game::st_08B9FEE4::func_08BA029C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA0304u, gt::game::st_08B9FEE4::func_08BA0304, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA3824u, gt::game::st_08B9FEE4::func_08BA3824, gt::ReturnKind::Word);
-GT_DECOMP(0x08BA3EECu, gt::game::st_08B9FEE4::func_08BA3EEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA4F74u, gt::game::st_08B9FEE4::func_08BA4F74, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA616Cu, gt::game::st_08B9FEE4::func_08BA616C, gt::ReturnKind::Word);
 GT_DECOMP(0x08BA62F0u, gt::game::st_08B9FEE4::func_08BA62F0, gt::ReturnKind::Word);

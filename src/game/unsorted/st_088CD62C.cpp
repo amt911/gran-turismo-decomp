@@ -47,40 +47,6 @@ void func_088CD62C(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Records float argument 0 as a whole percentage at +0xBC, adds a step chosen by that level to the counter at +0xC0 (while
-// below 30000) and accumulates at +0xC4 a term from 0x08B499B8(float argument 1), scaled by float argument 2.
-void func_088CF5F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const float phase = float_argument(ctx, 1);
-    const float scale = float_argument(ctx, 2);
-    const s32 level = gt::trunc_word(float_argument(ctx, 0) * 100.0f);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 counter = word(rt, object + 0xC0u);
-    const bool below_limit = signed_of(counter) < 0x7530;
-    put(rt, object + 0xBCu, static_cast<u32>(level));
-    if (!below_limit) {
-        give(ctx, 0u);
-    } else if (level >= static_cast<s32>(u8_at(rt, object + 0x48u))) {
-        const u32 next = counter + u8_at(rt, object + 0x49u);
-        put(rt, object + 0xC0u, next);
-        give(ctx, next);
-    } else if (level >= static_cast<s32>(u8_at(rt, object + 0x46u))) {
-        const u32 next = counter + u8_at(rt, object + 0x47u);
-        put(rt, object + 0xC0u, next);
-        give(ctx, next);
-    } else if (level < static_cast<s32>(u8_at(rt, object + 0x44u))) {
-        put(rt, object + 0xC0u, counter + 0xAu);
-        give(ctx, 1u);
-    } else {
-        const u32 next = counter + u8_at(rt, object + 0x45u);
-        put(rt, object + 0xC0u, next);
-        give(ctx, next);
-    }
-    const float total = float_at(rt, object + 0xC4u);
-    const float wave = call_float(rt, ctx, 0x08B499B8u, {counter}, {phase});
-    put_float(rt, object + 0xC4u, total + psp_mul(wave, scale) * float_of(0x3C88AB7Cu));
-}
-
 // Updates the current entry (+0x70 / +0x74) of a record (argument 0) from a source (argument 1) and its race data
 // (argument 2), then copies the words at +0xC0 into +0x80 for indices 0..limit (argument 4).
 void func_088D10E4(Runtime &rt, AllegrexContext &ctx) {
@@ -346,7 +312,6 @@ void func_088DAEB0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x088CD62Cu, gt::game::st_088CD62C::func_088CD62C, gt::ReturnKind::Word);
-GT_DECOMP(0x088CF5F4u, gt::game::st_088CD62C::func_088CF5F4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D10E4u, gt::game::st_088CD62C::func_088D10E4, gt::ReturnKind::Word);
 GT_DECOMP(0x088D2E78u, gt::game::st_088CD62C::func_088D2E78, gt::ReturnKind::Word);
 GT_DECOMP(0x088D3424u, gt::game::st_088CD62C::func_088D3424, gt::ReturnKind::Word);

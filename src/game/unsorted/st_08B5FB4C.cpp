@@ -200,59 +200,6 @@ void func_08B6283C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Calls 0x08B62884(self, first, second, third); when it answers zero the object at *(self + 8) runs its slot 0x18 with
-// the same arguments. Returns 1 or that slot's answer (both in v0 and v1).
-void func_08B628BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 handled = call(rt, ctx, 0x08B62884u, {self, first, second, third});
-    if (handled == 0u) {
-        const u32 object = word(rt, self + 8u);
-        give_pair(ctx, call_virtual(rt, ctx, object, 0x18u, {object, first, second, third}), 0u);
-        const u32 answer = call_virtual(rt, ctx, object, 0x18u, {object, first, second, third});
-        give_pair(ctx, answer, answer);
-    } else {
-        give_pair(ctx, 1u, 1u);
-    }
-}
-
-// Compares the keys (a0[4], a3[4]): equal records t0, a2 and a category in t3; otherwise, when t0 == t2 and t1[4] ==
-// a0[4], records a2 in t3[8]; else calls the virtual +0x1C of the object in a0[8]. Answers 0 or that call's result.
-void func_08B62934(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 third = argument(ctx, 3);
-    const u32 fourth = argument(ctx, 4);
-    const u32 fifth = argument(ctx, 5);
-    const u32 sixth = argument(ctx, 6);
-    const u32 record = argument(ctx, 7);
-    if (word(rt, self + 4u) == word(rt, third + 4u)) {
-        const u32 category = sixth == fourth + first ? 6u : 1u;
-        put(rt, record + 4u, second);
-        put(rt, record + 0u, fourth);
-        if (signed_of(first) >= 0) {
-            put(rt, record + 0xCu, category);
-        } else if (first == 0xFFFFFFFEu) {
-            put(rt, record + 0xCu, 1u);
-        }
-        give(ctx, 0u);
-        return;
-    }
-    if (fourth == sixth) {
-        if (word(rt, fifth + 4u) == word(rt, self + 4u)) {
-            put(rt, record + 8u, second);
-            give(ctx, 0u);
-            return;
-        }
-    }
-    const u32 holder = word(rt, self + 8u);
-    give(ctx, call_virtual(rt, ctx, holder, 0x1Cu, {holder}));
-}
-
 // __dynamic_cast: asks the object's typeinfo virtual +0x1C to fill a search record, then accepts or refuses the found
 // pointer from the record's result words (falling back on the hint or the source type's virtual +0x20).
 void func_08B62CD4(Runtime &rt, AllegrexContext &ctx) {
@@ -345,8 +292,6 @@ GT_DECOMP(0x08B60890u, gt::game::st_08B5FB4C::func_08B60890, gt::ReturnKind::Wor
 GT_DECOMP(0x08B61A08u, gt::game::st_08B5FB4C::func_08B61A08, gt::ReturnKind::Word);
 GT_DECOMP(0x08B62038u, gt::game::st_08B5FB4C::func_08B62038, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6283Cu, gt::game::st_08B5FB4C::func_08B6283C, gt::ReturnKind::Word);
-GT_DECOMP(0x08B628BCu, gt::game::st_08B5FB4C::func_08B628BC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B62934u, gt::game::st_08B5FB4C::func_08B62934, gt::ReturnKind::Word);
 GT_DECOMP(0x08B62CD4u, gt::game::st_08B5FB4C::func_08B62CD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08B64CD0u, gt::game::st_08B5FB4C::func_08B64CD0, gt::ReturnKind::Word);
 GT_DECOMP(0x08B6534Cu, gt::game::st_08B5FB4C::func_08B6534C, gt::ReturnKind::Word);

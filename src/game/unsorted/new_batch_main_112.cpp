@@ -303,6 +303,198 @@ void func_08C3D12C(Runtime &rt, AllegrexContext &ctx) {
 // entry + 0x18, entry + 0xC, entry) and f12..f14 = floats at +0x34 / +0x24 / +0x2C; the next entry is the halfword at +0x52
 // (negative ends: v0 = 12 * it) of the list at +0x60 (list base + 84 * next). v0 on the other exits is the last value loaded.
 
+// 0x08B1B420 (a0 = a day count): a calendar split. day = a0 + 0xFFE5BBAE; cycle (s2) = day / 146097; the rest / 36524 is the
+// century index (s1; 4 becomes 3 with the day-in-century 0x5B4 and the year-in-century 0x18), else s3 = rest' / 1461 and s4 =
+// rest' % 1461 (rest' = the rest % 36524). 0x08B1B268(s4, table 0x08C932A0, 5) finds the leap-cycle slot; a second search over the
+// month table at 0x08C9326C (13 halves per row, row from the choice bit) gives the month. Packs two halves: v0 = low | high << 16,
+// low = ((cycle * 4 + s1) * 25 + s3) * 4 + slot + 1, high = the bytes (month, day) stored at sp + 2 / sp + 3.
+void func_08B1B420(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    const s32 day = static_cast<s32>(ctx.gpr[4] + 0xFFE5BBAEu);
+    const s32 cycle = day / 146097;
+    const s32 rest = day % 146097;
+    ctx.gpr[18] = static_cast<u32>(cycle);
+    ctx.gpr[20] = 0x5B4u;
+    ctx.gpr[19] = 0x18u;
+    ctx.gpr[17] = static_cast<u32>(rest / 36524);
+    const s32 rest_in_century = rest % 36524;
+    if (ctx.gpr[17] == 4u) {
+        ctx.gpr[17] = 3u;
+    } else {
+        ctx.gpr[19] = static_cast<u32>(rest_in_century / 1461);
+        ctx.gpr[20] = static_cast<u32>(rest_in_century % 1461);
+    }
+    const u32 century = ctx.gpr[17];
+    const u32 extra = ctx.gpr[19];
+    const u32 cycle_day = ctx.gpr[20];
+    ctx.gpr[16] = 0x08C932A0u;
+    const u32 first = call_set(rt, ctx, 0x08B1B268u, {cycle_day, 0x08C932A0u, 5u});
+    u32 choice = ((first ^ 3u) < 1u) ? 1u : 0u;
+    if ((extra ^ 0x18u) == 0u) choice = (choice != 0u && (century ^ 3u) < 1u) ? 1u : 0u;
+    const u32 index = century + (static_cast<u32>(cycle) << 2);
+    const u32 day_of_year = cycle_day - half_u(rt, 0x08C932A0u + first * 2u);
+    const u32 row = choice * 13u;
+    const u32 packed = ((index * 25u + extra) << 2) + first;
+    ctx.gpr[19] = 0x08C9326Cu;
+    ctx.gpr[18] = day_of_year;
+    ctx.gpr[17] = packed;
+    ctx.gpr[16] = row;
+    const u32 month = call_set(rt, ctx, 0x08B1B268u, {day_of_year, 0x08C9326Cu + row * 2u, 0xDu});
+    const u32 day_in_month = day_of_year - half_u(rt, 0x08C9326Cu + (row + month) * 2u) + 1u;
+    put8(rt, frame.at(2u), month + 1u);
+    put8(rt, frame.at(3u), day_in_month);
+    const u32 low = sext16(packed + 1u) & 0xFFFFu;
+    ctx.gpr[3] = half_u(rt, frame.at(2u));
+    ctx.gpr[2] = low | (ctx.gpr[3] << 16);
+}
+
+// 0x08C35F34 (a0 = base of 12-byte records {+0 word, +4 holder pointer, +8 byte}, a1 = hole index, a2 = top index, a3 = pointer to
+// the value record): a sift-up. While the hole is above the top, the parent (index - 1) / 2 is compared with the value by the
+// holder's word at +0x14 (signed `slt`; equal keys ask 0x08B35FD8(parent word, value word), negative = the parent is smaller);
+// a smaller parent moves down into the hole. Then the value record is stored at the hole. A null holder calls 0x08A5BB7C(0x08CB39CC).
+// v0 = the value's byte at +8.
+void func_08C35F34(Runtime &rt, AllegrexContext &ctx) {
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x30u);
+    u32 &s0 = ctx.gpr[16], &s1 = ctx.gpr[17], &s2 = ctx.gpr[18], &s3 = ctx.gpr[19], &s4 = ctx.gpr[20], &s5 = ctx.gpr[21],
+        &s6 = ctx.gpr[22], &s7 = ctx.gpr[23], &fp = ctx.gpr[30];
+    const u32 index = ctx.gpr[5];
+    ctx.gpr[2] = index - 1u;
+    ctx.gpr[3] = (ctx.gpr[2] >> 31) + ctx.gpr[2];
+    s3 = index;
+    ctx.gpr[5] = signed_of(ctx.gpr[6]) < signed_of(index) ? 1u : 0u;
+    fp = ctx.gpr[6];
+    s7 = ctx.gpr[4];
+    s6 = static_cast<u32>(signed_of(ctx.gpr[3]) >> 1);
+    s4 = ctx.gpr[7];
+    const auto holder_key = [&]() {  // s1 = the key of the holder at +4 of the parent record, s0 = the value's holder
+        s1 = word(rt, s2 + 4u);
+        if (s1 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
+        s0 = word(rt, s4 + 4u);
+        s1 = word(rt, s1 + 0x14u);
+        if (s0 == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB39CCu});
+        ctx.gpr[2] = word(rt, s0 + 0x14u);
+    };
+    if (ctx.gpr[5] == 0u) {
+        s2 = s3 * 12u + s7;
+        s1 = word(rt, s4);
+        s0 = s2 + 4u;
+    } else {
+        for (;;) {
+            s2 = s6 * 12u + s7;
+            holder_key();
+            bool move_parent = signed_of(s1) < signed_of(ctx.gpr[2]);
+            if (move_parent) {
+                s5 = word(rt, s2);
+            } else {
+                holder_key();
+                if (signed_of(ctx.gpr[2]) < signed_of(s1)) {
+                    s1 = word(rt, s4);
+                    s2 = s3 * 12u + s7;
+                    s0 = s2 + 4u;
+                    break;
+                }
+                s5 = word(rt, s2);
+                s1 = word(rt, s4);
+                ctx.gpr[4] = s5;
+                ctx.gpr[5] = s1;
+                ctx.gpr[2] = call_keep(rt, ctx, 0x08B35FD8u, {s5, s1});
+                if (signed_of(ctx.gpr[2]) >= 0) {
+                    s2 = s3 * 12u + s7;
+                    s0 = s2 + 4u;
+                    break;
+                }
+            }
+            s1 = s3 * 12u + s7;
+            ctx.gpr[4] = s1 + 4u;
+            s0 = s2 + 4u;
+            put(rt, s1, s5);
+            if (ctx.gpr[4] != s0) call_set(rt, ctx, 0x08A5BAD8u, {ctx.gpr[4], word(rt, s2 + 4u)});
+            ctx.gpr[3] = s6 - 1u;
+            ctx.gpr[5] = byte_u(rt, s2 + 8u);
+            ctx.gpr[2] = (ctx.gpr[3] >> 31) + ctx.gpr[3];
+            ctx.gpr[4] = signed_of(fp) < signed_of(s6) ? 1u : 0u;
+            s3 = s6;
+            put8(rt, s1 + 8u, ctx.gpr[5]);
+            if (ctx.gpr[4] == 0u) {
+                s1 = word(rt, s4);
+                break;
+            }
+            s6 = static_cast<u32>(signed_of(ctx.gpr[2]) >> 1);
+        }
+    }
+    put(rt, s2, s1);
+    ctx.gpr[2] = s4 + 4u;
+    if (s0 != ctx.gpr[2]) call_set(rt, ctx, 0x08A5BAD8u, {s0, word(rt, s4 + 4u)});
+    ctx.gpr[2] = byte_u(rt, s4 + 8u);
+    put8(rt, s2 + 8u, ctx.gpr[2]);
+}
+
+// 0x08C4FD6C (a0 = object, a1 = count, a2 = source, a3 = callback, t0 = bounds {+0 limit, +4 span}): a count not below the limit
+// loses the span; rounds = count - 1. Round k (index = rounds - k, wrapped = index + span; s0 = index when index < limit, else
+// wrapped): scale = 0x08B1EF70(source, a1) times (index + 1) as an unsigned-aware float, truncated (values from 2^31 up go through
+// the subtract / or 0x80000000 path), moved up by the span when not below the limit; callback(object, s0, target, callback).
+// v0 = (index < limit) after the last round; with no rounds v0 = count - span.
+void func_08C4FD6C(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    u32 &s0 = ctx.gpr[16], &s1 = ctx.gpr[17], &s2 = ctx.gpr[18], &s3 = ctx.gpr[19], &s4 = ctx.gpr[20], &s5 = ctx.gpr[21],
+        &s6 = ctx.gpr[22], &s7 = ctx.gpr[23], &fp = ctx.gpr[30];
+    const u32 bounds = ctx.gpr[8];
+    s6 = word(rt, bounds + 4u);
+    s3 = word(rt, bounds);
+    ctx.gpr[2] = ctx.gpr[5] - s6;
+    ctx.gpr[3] = ctx.gpr[5] < s3 ? 1u : 0u;
+    if (ctx.gpr[3] == 0u) ctx.gpr[5] = ctx.gpr[2];
+    s5 = ctx.gpr[5] - 1u;
+    fp = ctx.gpr[6];
+    s7 = ctx.gpr[7];
+    put(rt, frame.at(0u), self);
+    if (s5 == 0u) return;
+    s2 = s5 + s6;
+    s1 = s5;
+    s4 = 0u;
+    do {
+        ctx.gpr[2] = s1 < s3 ? 1u : 0u;
+        ctx.gpr[4] = fp;
+        s0 = s1;
+        if (ctx.gpr[2] == 0u) s0 = s2;
+        const GuestResult scale_result = call_keep(rt, ctx, 0x08B1EF70u, {fp, ctx.gpr[5]}, {});
+        const u32 next = s1 + 1u;
+        ctx.gpr[2] = next;
+        ctx.fpr[1] = scale_result.f0;
+        s4 += 1u;
+        ctx.gpr[5] = s0;
+        ctx.gpr[4] = self;
+        s2 -= 1u;
+        s1 -= 1u;
+        float factor;
+        if (signed_of(next) >= 0) {
+            factor = static_cast<float>(signed_of(next));
+        } else {
+            const u32 halved = (next >> 1) | (next & 1u);
+            const float half = static_cast<float>(signed_of(halved));
+            factor = half + half;
+        }
+        const float product = psp_mul(scale_result.f0, factor);
+        u32 converted;
+        if (2147483648.0f <= product) {
+            converted = static_cast<u32>(trunc_w_s(product - 2147483648.0f)) | 0x80000000u;
+        } else {
+            converted = static_cast<u32>(trunc_w_s(product));
+        }
+        ctx.gpr[6] = converted;
+        ctx.gpr[3] = converted < s3 ? 1u : 0u;
+        ctx.gpr[2] = converted + s6;
+        if (ctx.gpr[3] == 0u) ctx.gpr[6] = ctx.gpr[2];
+        const GuestResult callback_result = call_keep(rt, ctx, s7, {self, s0, ctx.gpr[6], ctx.gpr[7]}, {});
+        ctx.gpr[5] = callback_result.a1;
+        ctx.gpr[2] = s1 < s3 ? 1u : 0u;
+    } while (s5 != s4);
+}
+
 // Copies 0x3C bytes (the original moves four words per round, then three): `from` to `to`.
 void copy_block_3C(Runtime &rt, u32 to, u32 from) {
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
@@ -326,6 +518,265 @@ void copy_block_3C(Runtime &rt, u32 to, u32 from) {
 
 // Defined below: the end of the stream operations.
 void guard_tail(Runtime &rt, AllegrexContext &ctx, u32 guard_slot, u32 self);
+
+// 0x08B7E014 (a0 = errno word, a1 = text, a2 = end pointer or 0, a3 = base): strtoll. The class table at 0x08C96BD9 (bit 8 space,
+// bit 4 digit, bits 1 / 2 upper / lower case letters) skips spaces and reads digits; a sign, a base of 0 or 16 with "0x" / "0X", and a
+// base of 0 meaning 8 after a leading '0' else 10, as the asm decides. The limit is 2^63 (negative) or 2^63 - 1; the guest
+// helpers 0x08B708C4 (remainder, the low word kept at sp) and 0x08B702B4 (quotient) split it by the base, and each digit
+// accumulates as a 64-bit acc * base + digit unless it would pass the limit (the status t1 then stays -1: v0:v1 is the limit and
+// errno = 0x22). The end pointer gets the position after the last digit (the text itself when no digit was read).
+void func_08B7E014(Runtime &rt, AllegrexContext &ctx) {
+    const u32 errno_out = ctx.gpr[4];
+    const u32 text = ctx.gpr[5];
+    const u32 end_out = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    u32 &s0 = ctx.gpr[16], &s1 = ctx.gpr[17], &s2 = ctx.gpr[18], &s3 = ctx.gpr[19], &s4 = ctx.gpr[20], &s5 = ctx.gpr[21],
+        &s6 = ctx.gpr[22], &s7 = ctx.gpr[23], &fp = ctx.gpr[30];
+    constexpr u32 table = 0x08C96BD9u;
+    s7 = text;
+    s6 = ctx.gpr[7];
+    put(rt, frame.at(4u), errno_out);
+    put(rt, frame.at(8u), end_out);
+    ctx.gpr[5] = table;
+    u32 cursor = s7;
+    for (;;) {
+        s0 = sext8(byte_u(rt, cursor));
+        s1 = cursor + 1u;
+        if ((byte_u(rt, s0 + table) & 8u) == 0u) break;
+        cursor = s1;
+    }
+    fp = 0u;
+    if (s0 == 0x2Du) {
+        s0 = sext8(byte_u(rt, s1));
+        fp = 1u;
+        s1 = cursor + 2u;
+    } else if (s0 == 0x2Bu) {
+        s0 = sext8(byte_u(rt, s1));
+        s1 = cursor + 2u;
+    }
+    // The base: 0 or 16 look for a "0x" prefix; 0 becomes 8 after a '0', else 10.
+    bool base_known = false;
+    if (s6 == 0u || s6 == 0x10u) {
+        if (s0 == 0x30u) {
+            const u32 after = sext8(byte_u(rt, s1));
+            if (after == 0x78u || after == 0x58u) {
+                s0 = sext8(byte_u(rt, s1 + 1u));
+                s6 = 0x10u;
+                s1 += 2u;
+                s4 = 0x10u;
+                s5 = 0u;
+                base_known = true;
+            }
+        }
+        if (!base_known && s6 == 0u) {
+            s6 = 8u;
+            s4 = 8u;
+            s5 = 0u;
+            if (s0 != 0x30u) {
+                s6 = 10u;
+                s4 = 10u;
+            }
+            base_known = true;
+        }
+    }
+    if (!base_known) {
+        s4 = s6;
+        s5 = static_cast<u32>(signed_of(s6) >> 31);
+    }
+    s2 = 0u;
+    s3 = 0x80000000u;
+    if (fp == 0u) {
+        s3 = 0x7FFFFFFFu;
+        s2 = 0xFFFFFFFFu;
+    }
+    const u32 remainder_low = call_set(rt, ctx, 0x08B708C4u, {s2, s3, s4, s5});
+    put(rt, frame.at(0u), remainder_low);
+    call_set(rt, ctx, 0x08B702B4u, {s2, s3, s4, s5});
+    u32 cutoff_low = ctx.gpr[2];
+    u32 cutoff_high = ctx.gpr[3];
+    u32 low = 0u;
+    u32 high = 0u;
+    u32 status = 0u;  // t1: 0 nothing yet, 1 a digit, -1 overflow
+    for (;;) {
+        const u32 cls = byte_u(rt, s0 + table);
+        u32 digit = s0 - 0x30u;
+        if ((cls & 4u) == 0u) {
+            if ((cls & 3u) == 0u) break;
+            digit = s0 - ((cls & 1u) != 0u ? 0x37u : 0x57u);
+        }
+        if (!(signed_of(digit) < signed_of(s6))) break;
+        bool overflow = false;
+        if (signed_of(status) >= 0) {
+            if (cutoff_high < high) {
+                overflow = true;
+            } else if (cutoff_high == high && cutoff_low < low) {
+                overflow = true;
+            } else if (low == cutoff_low && high == cutoff_high && signed_of(word(rt, frame.at(0u))) < signed_of(digit)) {
+                overflow = true;
+            }
+        } else {
+            overflow = true;
+        }
+        s0 = sext8(byte_u(rt, s1));
+        s1 += 1u;
+        if (overflow) {
+            status = 0xFFFFFFFFu;
+            continue;
+        }
+        status = 1u;
+        const u64 base64 = (static_cast<u64>(s5) << 32) | s4;
+        const u64 digit64 = static_cast<u64>(static_cast<std::int64_t>(signed_of(digit)));
+        const u64 accumulated = ((static_cast<u64>(high) << 32) | low) * base64 + digit64;
+        low = static_cast<u32>(accumulated);
+        high = static_cast<u32>(accumulated >> 32);
+    }
+    u32 result_low;
+    u32 result_high;
+    if (signed_of(status) < 0) {
+        result_low = 0u;
+        result_high = 0x80000000u;
+        if (fp == 0u) {
+            result_low = 0xFFFFFFFFu;
+            result_high = 0x7FFFFFFFu;
+        }
+        put(rt, errno_out, 0x22u);
+    } else {
+        result_low = low;
+        result_high = high;
+        if (fp != 0u) {
+            result_low = 0u - low;
+            result_high = (0u - high) - (result_low != 0u ? 1u : 0u);
+        }
+    }
+    if (end_out != 0u) {
+        if (status != 0u) s7 = s1 - 1u;
+        put(rt, end_out, s7);
+    }
+    ctx.gpr[2] = result_low;
+    ctx.gpr[3] = result_high;
+}
+
+// 0x08B7E564 (a0 = errno word, a1 = text, a2 = end pointer or 0, a3 = base): strtoull. The scan, sign and base rules of 0x08B7E014
+// with the limit 2^64 - 1: cutoff = 0x08B702B4(-1, -1, base) (s2 low, s3 high), remainder low = 0x08B708C4(...) (t6). A digit that
+// would pass the limit (high / low compared unsigned, an equal cutoff compared with the remainder as signed words) keeps consuming and
+// leaves status -1: v0:v1 = -1 and errno = 0x22. A minus sign (the word at sp) negates the 64-bit value. The end pointer gets
+// the position after the last digit (when the status is non-zero), else the text.
+void func_08B7E564(Runtime &rt, AllegrexContext &ctx) {
+    const u32 errno_out = ctx.gpr[4];
+    const u32 text = ctx.gpr[5];
+    const u32 end_out = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x40u);
+    u32 &s0 = ctx.gpr[16], &s1 = ctx.gpr[17], &s2 = ctx.gpr[18], &s3 = ctx.gpr[19], &s4 = ctx.gpr[20], &s5 = ctx.gpr[21],
+        &s6 = ctx.gpr[22], &s7 = ctx.gpr[23], &fp = ctx.gpr[30];
+    constexpr u32 table = 0x08C96BD9u;
+    s7 = text;
+    fp = end_out;
+    s6 = ctx.gpr[7];
+    put(rt, frame.at(4u), errno_out);
+    ctx.gpr[5] = table;
+    u32 cursor = s7;
+    for (;;) {
+        s0 = sext8(byte_u(rt, cursor));
+        s1 = cursor + 1u;
+        if ((byte_u(rt, s0 + table) & 8u) == 0u) break;
+        cursor = s1;
+    }
+    put(rt, frame.at(0u), 0u);
+    if (s0 == 0x2Du) {
+        s0 = sext8(byte_u(rt, s1));
+        s1 = cursor + 2u;
+        put(rt, frame.at(0u), 1u);
+    } else if (s0 == 0x2Bu) {
+        s0 = sext8(byte_u(rt, s1));
+        s1 = cursor + 2u;
+    }
+    bool base_known = false;
+    if (s6 == 0u || s6 == 0x10u) {
+        if (s0 == 0x30u) {
+            const u32 after = sext8(byte_u(rt, s1));
+            if (after == 0x78u || after == 0x58u) {
+                s0 = sext8(byte_u(rt, s1 + 1u));
+                s6 = 0x10u;
+                s1 += 2u;
+                s4 = 0x10u;
+                s5 = 0u;
+                base_known = true;
+            }
+        }
+        if (!base_known && s6 == 0u) {
+            s6 = 8u;
+            s4 = 8u;
+            s5 = 0u;
+            if (s0 != 0x30u) {
+                s6 = 10u;
+                s4 = 10u;
+            }
+            base_known = true;
+        }
+    }
+    if (!base_known) {
+        s4 = s6;
+        s5 = static_cast<u32>(signed_of(s6) >> 31);
+    }
+    ctx.gpr[4] = 0xFFFFFFFFu;
+    ctx.gpr[5] = 0xFFFFFFFFu;
+    call_set(rt, ctx, 0x08B702B4u, {0xFFFFFFFFu, 0xFFFFFFFFu, s4, s5});
+    s3 = ctx.gpr[3];
+    s2 = ctx.gpr[2];
+    call_set(rt, ctx, 0x08B708C4u, {0xFFFFFFFFu, 0xFFFFFFFFu, s4, s5});
+    const u32 remainder_low = ctx.gpr[2];
+    u32 low = 0u;
+    u32 high = 0u;
+    u32 status = 0u;  // t1
+    for (;;) {
+        const u32 cls = byte_u(rt, s0 + table);
+        u32 digit = s0 - 0x30u;
+        if ((cls & 4u) == 0u) {
+            if ((cls & 3u) == 0u) break;
+            digit = s0 - ((cls & 1u) != 0u ? 0x37u : 0x57u);
+        }
+        if (!(signed_of(digit) < signed_of(s6))) break;
+        bool overflow = signed_of(status) < 0;
+        if (!overflow) {
+            if (s3 < high) {
+                overflow = true;
+            } else if (s3 == high && s2 < low) {
+                overflow = true;
+            } else if (low == s2 && high == s3 && signed_of(remainder_low) < signed_of(digit)) {
+                overflow = true;
+            }
+        }
+        s0 = sext8(byte_u(rt, s1));
+        s1 += 1u;
+        if (overflow) {
+            status = 0xFFFFFFFFu;
+            continue;
+        }
+        status = 1u;
+        const u64 base64 = (static_cast<u64>(s5) << 32) | s4;
+        const u64 digit64 = static_cast<u64>(static_cast<std::int64_t>(signed_of(digit)));
+        const u64 accumulated = ((static_cast<u64>(high) << 32) | low) * base64 + digit64;
+        low = static_cast<u32>(accumulated);
+        high = static_cast<u32>(accumulated >> 32);
+    }
+    if (signed_of(status) < 0) {
+        put(rt, errno_out, 0x22u);
+        low = 0xFFFFFFFFu;
+        high = 0xFFFFFFFFu;
+    } else if (word(rt, frame.at(0u)) != 0u) {
+        const u32 negated = 0u - low;
+        high = (0u - high) - (negated != 0u ? 1u : 0u);
+        low = negated;
+    }
+    if (fp != 0u) {
+        if (status != 0u) s7 = s1 - 1u;
+        put(rt, fp, s7);
+    }
+    ctx.gpr[2] = low;
+    ctx.gpr[3] = high;
+}
 
 // The shared body of 0x08C70FE8, 0x08C71D00 (one extra argument, kept in s5; 0x08C70FE8 masks it to a byte) and 0x08C71544, 0x08C717C8,
 // 0x08C71A7C (two extra arguments, a2 -> s4 and a3 -> s5): a0 = this. 0x08C70314 fills a guard at sp + 0x10 (its byte says whether
@@ -449,7 +900,12 @@ void copy_words_112(Runtime &rt, u32 to, u32 from, u32 count) {
 } // namespace gt::game
 
 #define NEW112(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_112::name, gt::ReturnKind::kind)
+NEW112(0x08B1B420u, func_08B1B420, Word);
 NEW112(0x08B1F2B8u, func_08B1F2B8, Word);
+NEW112(0x08B7E014u, func_08B7E014, Word);
+NEW112(0x08B7E564u, func_08B7E564, Word);
 NEW112(0x08BE834Cu, func_08BE834C, Word);
 NEW112(0x08C1667Cu, func_08C1667C, Word);
+NEW112(0x08C35F34u, func_08C35F34, Word);
 NEW112(0x08C3D12Cu, func_08C3D12C, Word);
+NEW112(0x08C4FD6Cu, func_08C4FD6C, Word);

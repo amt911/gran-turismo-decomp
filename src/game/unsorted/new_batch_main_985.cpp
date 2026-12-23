@@ -38,6 +38,142 @@ u32 mult_low(u32 a, u32 b) {
 // the halfword pair at +0xA8, choosing between the "update" and the "clear" half by the bits of +0x98 and +0x9C at the
 // signed byte +0xB. v0 = the word at +0x9C of the outer object when the chain is empty, else the last branch's value.
 
+// 0x08B6E52C (a0/a1 = the low/high words of a value): the exponent field in a1's bits 20..30 picks the path: below
+// 0x3FF it clears a1's bit 31 and folds the words through 0x08B71328 / 0x08B712B0 with a per-sign 64-bit constant
+// from 0x08C966A0; in range it masks a1 and the result pair leaves as is (or with the 0x40000000 bit set, for the
+// top exponent 0x13); above it masks a0 with (0xFFFFFFFF >> (field - 0x413)) and the same pair, and for a field of
+// exactly 0x400 it only calls 0x08B71328. v0/v1 = the 64-bit result pair.
+void func_08B6E52C(Runtime &rt, AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x20u);
+    u32 a0 = ctx.gpr[4];
+    u32 a1 = ctx.gpr[5];
+    u32 a2 = a0;
+    u32 a3 = a1;
+    u32 t3 = a1;
+    u32 t4 = a0;
+    const u32 sign = a1 >> 31;
+    u32 v0;
+    u32 v1;
+    const u32 field = (a1 >> 20) & 0x7FFu;
+    const s32 exponent = static_cast<s32>(field) - 0x3FF;
+    // The shared tail: the constant pair from the table, 0x08B71328 over (constant, t4, a0), then 0x08B712B0.
+    auto pair_tail = [&]() {
+        const u32 table = 0x08C966A0u + (sign << 3);
+        const u32 s0 = word(rt, table);
+        const u32 s1 = word(rt, table + 4u);
+        a2 = t4;
+        a3 = a0;
+        const GuestResult first = call_guest(rt, ctx, 0x08B71328u, {s0, s1, a2, a3}, {});
+        ctx.gpr[2] = first.v0;
+        ctx.gpr[3] = first.v1;
+        put(rt, frame.at(0u), first.v0);
+        put(rt, frame.at(4u), first.v1);
+        a2 = s0;
+        a3 = s1;
+        const GuestResult second = call_guest(rt, ctx, 0x08B712B0u,
+                                              {word(rt, frame.at(0u)), word(rt, frame.at(4u)), s0, s1}, {});
+        ctx.gpr[2] = second.v0;
+        ctx.gpr[3] = second.v1;
+        a2 = second.v0;
+        a3 = second.v1;
+    };
+    if (exponent >= 0x14) {
+        if (exponent < 0x34) {
+            const u32 shift = field - 0x413u;
+            v0 = 0xFFFFFFFFu >> (shift & 31u);
+            v1 = a0 & v0;
+            if (v1 == 0u) {
+                ctx.gpr[2] = a2;
+                ctx.gpr[3] = a3;
+                return;
+            }
+            v1 = v0 >> 1;
+            v0 = a0 & v1;
+            if (v0 == 0u) {
+                a0 = a3;
+            } else {
+                v1 = ~v1;
+                v1 = a2 & v1;
+                v0 = 0x40000000u >> (shift & 31u);
+                t4 = v1 | v0;
+                a0 = a3;
+            }
+            pair_tail();
+            ctx.gpr[2] = a2;
+            ctx.gpr[3] = a3;
+            return;
+        }
+        if (exponent != 0x400) {
+            ctx.gpr[2] = a2;
+            ctx.gpr[3] = a3;
+            return;
+        }
+        const GuestResult only = call_guest(rt, ctx, 0x08B71328u, {a0, a1, a2, a3}, {});
+        ctx.gpr[2] = only.v0;
+        ctx.gpr[3] = only.v1;
+        return;
+    }
+    if (exponent < 0) {
+        v0 = a1 & 0x7FFFFFFFu;
+        v0 = a0 | v0;
+        if (v0 == 0u) {
+            ctx.gpr[2] = a2;
+            ctx.gpr[3] = a3;
+            return;
+        }
+        a0 = a1 & 0x000FFFFFu;
+        a0 = a2 | a0;
+        const u32 negated = 0u - a0;
+        a0 = a0 | negated;
+        const u32 table = 0x08C966A0u + (sign << 3);
+        const u32 s0 = word(rt, table);
+        const u32 s1 = word(rt, table + 4u);
+        a0 = (a0 >> 12) & 0x80000u;
+        t3 = t3 & 0xFFFE0000u;
+        v1 = a0 | t3;
+        a3 = v1;
+        const GuestResult first = call_guest(rt, ctx, 0x08B71328u, {s0, s1, a2, a3}, {});
+        ctx.gpr[2] = first.v0;
+        ctx.gpr[3] = first.v1;
+        put(rt, frame.at(0u), first.v0);
+        put(rt, frame.at(4u), first.v1);
+        a2 = s0;
+        a3 = s1;
+        const GuestResult second = call_guest(rt, ctx, 0x08B712B0u,
+                                              {word(rt, frame.at(0u)), word(rt, frame.at(4u)), s0, s1}, {});
+        ctx.gpr[2] = second.v0;
+        ctx.gpr[3] = second.v1;
+        a2 = second.v0;
+        a3 = (second.v1 & 0x7FFFFFFFu) | (sign << 31);
+        ctx.gpr[2] = a2;
+        ctx.gpr[3] = a3;
+        return;
+    }
+    v1 = 0xFFFFFu >> (static_cast<u32>(exponent) & 31u);
+    v0 = a2 | (v1 & a1);
+    if (v0 == 0u) {
+        ctx.gpr[2] = a2;
+        ctx.gpr[3] = a3;
+        return;
+    }
+    a0 = a1;
+    v1 = v1 >> 1;
+    v0 = a2 | (a1 & v1);
+    if (v0 != 0u) {
+        v1 = ~v1;
+        if (exponent == 0x13) {
+            a0 = a1;
+            t4 = 0x40000000u;
+        } else {
+            const u32 added = 0x20000u >> (static_cast<u32>(exponent) & 31u);
+            a0 = (a1 & v1) | added;
+        }
+    }
+    pair_tail();
+    ctx.gpr[2] = a2;
+    ctx.gpr[3] = a3;
+}
+
 // 0x08B8B9E8 (a0 = first element, a1 = one past the last; 24 bytes each): the destructor of an array of elements. For
 // every element but the last (the count is (byte length >> 3) / 3 through the 0xAAAAAAAB magic) it copies the pair at
 // 0x08B8B9E8's own words 0/4 into the element's words 0/4, runs 0x08B8A654 over a fresh 0x08A5BC20 block, destroys the
@@ -174,4 +310,5 @@ void func_08B8B9E8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW985(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_985::name, gt::ReturnKind::kind)
+NEW985(0x08B6E52Cu, func_08B6E52C, DoubleWord);
 NEW985(0x08B8B9E8u, func_08B8B9E8, Word);

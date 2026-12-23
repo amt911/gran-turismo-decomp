@@ -357,81 +357,6 @@ void func_088CB668(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Fills entry a3 (40 bytes each) of object a0 with a placement for mode a1 / word a2 (f12 = scale, f13 = height); t2,
-// when not null, may adjust it. t0 and t1 are stored in the entry and returned.
-void func_088CC988(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 mode = argument(ctx, 1);
-    const u32 descriptor = argument(ctx, 2);
-    const u32 index = argument(ctx, 3);
-    u32 first_tag = argument(ctx, 4);
-    u32 second_tag = argument(ctx, 5);
-    const u32 adjuster = argument(ctx, 6);
-    const float scale = float_argument(ctx, 0);
-    const float height = float_argument(ctx, 1);
-    GuestFrame frame(ctx, 0xF0u);
-    const u32 unit = frame.at(0x0u);
-    const u32 matrix = frame.at(0x10u);
-    const u32 request = frame.at(0x48u);
-    const float raised = height + 1.0f;
-    const u32 state = word(rt, object + 0x63Cu);
-    put_float(rt, request + 0x10u, scale);
-    put(rt, request + 0xCu, descriptor);
-    put(rt, request + 0x8u, mode);
-    put(rt, request, 3u);
-    put(rt, request + 0x4u, mode == 4u ? 2u : 0u);
-    put(rt, request + 0x14u, 0u);
-    const u32 inner = call_virtual(rt, ctx, state, 0x1Cu, {state});
-    call_virtual(rt, ctx, inner, 0x8u, {inner, word(rt, object + 0x63Cu), request});
-    const float mirrored = -float_at(rt, request + 0x2Cu);
-    const float across = float_at(rt, request + 0x28u);
-    const float upward = float_at(rt, request + 0x30u);
-    call(rt, ctx, 0x089545BCu, {matrix});
-    const u32 offset = index * 40u;
-    const u32 entry = object + offset + 0x30u;
-    const u32 record = object + offset;
-    const u32 position = entry + 0x8u;
-    const u32 direction = entry + 0x14u;
-    put8(rt, frame.at(0x3Cu), 1u);
-    put_float(rt, matrix + 0x4u, raised);
-    put_float(rt, matrix, across);
-    put_float(rt, matrix + 0x8u, mirrored);
-    put_float(rt, position, across);
-    put_float(rt, position + 0x8u, mirrored);
-    put_float(rt, record + 0x58u, scale);
-    put(rt, frame.at(0x40u), first_tag);
-    put(rt, frame.at(0x44u), second_tag);
-    if (adjuster != 0u) call_virtual(rt, ctx, adjuster, 0x18u, {adjuster, matrix});
-    if (u8_at(rt, frame.at(0x3Cu)) != 0u) {
-        put_float(rt, position + 0x4u, upward);
-        put(rt, record + 0x50u, first_tag);
-        put(rt, record + 0x54u, second_tag);
-        put(rt, direction, 0u);
-        put_float(rt, direction + 0x4u, 1.0f);
-        put(rt, direction + 0x8u, 0u);
-    } else {
-        put_float(rt, position + 0x4u, float_at(rt, matrix + 0xCu));
-        first_tag = word(rt, frame.at(0x40u));
-        second_tag = word(rt, frame.at(0x44u));
-        const float y = float_at(rt, frame.at(0x2Cu));
-        const float z = float_at(rt, frame.at(0x30u));
-        const float x = float_at(rt, frame.at(0x28u));
-        put(rt, record + 0x50u, first_tag);
-        put(rt, record + 0x54u, second_tag);
-        put_float(rt, direction, x);
-        put_float(rt, direction + 0x4u, y);
-        put_float(rt, direction + 0x8u, z);
-        const float squared = call_float(rt, ctx, 0x08B4A720u, {direction});
-        call(rt, ctx, 0x08B4A5E8u, {direction}, {1.0f / std::sqrt(squared)});
-    }
-    put_float(rt, unit, float_at(rt, direction));
-    put_float(rt, unit + 0x4u, float_at(rt, direction + 0x4u));
-    put_float(rt, unit + 0x8u, float_at(rt, direction + 0x8u));
-    call(rt, ctx, 0x08B4A5E8u, {unit}, {float_of(0x3D23D70Au)});
-    call(rt, ctx, 0x08B4AA34u, {position, position, unit});
-    give_pair(ctx, first_tag, second_tag);
-}
-
 } // namespace st_088C66E4
 } // namespace gt::game
 
@@ -443,4 +368,3 @@ GT_DECOMP(0x088C8070u, gt::game::st_088C66E4::func_088C8070, gt::ReturnKind::Wor
 GT_DECOMP(0x088C8130u, gt::game::st_088C66E4::func_088C8130, gt::ReturnKind::Word);
 GT_DECOMP(0x088CA680u, gt::game::st_088C66E4::func_088CA680, gt::ReturnKind::Word);
 GT_DECOMP(0x088CB668u, gt::game::st_088C66E4::func_088CB668, gt::ReturnKind::Word);
-GT_DECOMP(0x088CC988u, gt::game::st_088C66E4::func_088CC988, gt::ReturnKind::Word);

@@ -100,62 +100,6 @@ void func_08AF1378(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, self + 0x308u, -float_at(rt, block + 0x28u));
 }
 
-// Appends a 20-byte record to the pool this[1] (+0x18, index at +0x298): holder[0], the counted pointer holder[4] (old one
-// released), mask, value, bytes flag_a and flag_b; then asks holder[0]->vtable[0xC]() three times and ORs mask into the
-// pool's +0x29C/+0x2A0/+0x2A4/+0x2A8 depending on the answers (always, <=0, <2, <3). v0 = updated +0x2A8 or the last test.
-void func_08AF188C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0), holder = argument(ctx, 1), mask = argument(ctx, 2), value = argument(ctx, 3);
-    const u32 flag_a = argument(ctx, 4) & 0xFFu, flag_b = argument(ctx, 5) & 0xFFu;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 pool = word(rt, self + 4u);
-    const u32 index = word(rt, pool + 0x298u);
-    put(rt, pool + 0x298u, index + 1u);
-    const u32 record = pool + 0x18u + index * 20u;
-    const u32 object = word(rt, holder);
-    const u32 shared = word(rt, holder + 4u);
-    retain_block(rt, ctx, shared);
-    retain_block(rt, ctx, shared);
-    put(rt, record, object);
-    const u32 slot = record + 4u;
-    if (shared != word(rt, slot)) {
-        if (shared != 0u) count_up(rt, ctx, shared + 4u);
-        release_block(rt, ctx, word(rt, slot));
-        put(rt, slot, shared);
-    }
-    put8(rt, record + 0x11u, flag_b);
-    put8(rt, record + 0x10u, flag_a);
-    put(rt, record + 0xCu, value);
-    put(rt, record + 8u, mask);
-    if (shared != 0u) {
-        release_block(rt, ctx, shared);
-        release_block(rt, ctx, shared);
-    }
-    const u32 pool_now = word(rt, self + 4u);
-    put(rt, pool_now + 0x29Cu, mask | word(rt, pool_now + 0x29Cu));
-    const u32 first_target = word(rt, holder);
-    const s32 first_answer = signed_of(call_virtual(rt, ctx, first_target, 0xCu, {first_target}));
-    if (first_answer <= 0) {
-        const u32 table = word(rt, self + 4u);
-        put(rt, table + 0x2A0u, mask | word(rt, table + 0x2A0u));
-    }
-    const u32 second_target = word(rt, holder);
-    const s32 second_answer = signed_of(call_virtual(rt, ctx, second_target, 0xCu, {second_target}));
-    give(ctx, second_answer < 2 ? 1u : 0u);
-    if (second_answer < 2) {
-        const u32 table = word(rt, self + 4u);
-        put(rt, table + 0x2A4u, mask | word(rt, table + 0x2A4u));
-    }
-    const u32 third_target = word(rt, holder);
-    const s32 third_answer = signed_of(call_virtual(rt, ctx, third_target, 0xCu, {third_target}));
-    give(ctx, third_answer < 3 ? 1u : 0u);
-    if (third_answer < 3) {
-        const u32 table = word(rt, self + 4u);
-        const u32 updated = mask | word(rt, table + 0x2A8u);
-        put(rt, table + 0x2A8u, updated);
-        give(ctx, updated);
-    }
-}
-
 // Switches the graphics state around a draw: fills a 0x40-byte frame block, scales its +0x38 float by this[0x20], hands it
 // back, draws through 0x08AF22A4(this, a1) between state toggles and calls 0x08B58218(4) when byte this[0x24] is set.
 void func_08AF219C(Runtime &rt, AllegrexContext &ctx) {
@@ -287,7 +231,6 @@ GT_DECOMP(0x08AEDC44u, gt::game::st_08AEDC44::func_08AEDC44, gt::ReturnKind::Wor
 GT_DECOMP(0x08AEEFD4u, gt::game::st_08AEDC44::func_08AEEFD4, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF0910u, gt::game::st_08AEDC44::func_08AF0910, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF1378u, gt::game::st_08AEDC44::func_08AF1378, gt::ReturnKind::Word);
-GT_DECOMP(0x08AF188Cu, gt::game::st_08AEDC44::func_08AF188C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF219Cu, gt::game::st_08AEDC44::func_08AF219C, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF2500u, gt::game::st_08AEDC44::func_08AF2500, gt::ReturnKind::Word);
 GT_DECOMP(0x08AF25D0u, gt::game::st_08AEDC44::func_08AF25D0, gt::ReturnKind::Word);

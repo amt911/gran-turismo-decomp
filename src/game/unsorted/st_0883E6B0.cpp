@@ -168,52 +168,6 @@ void func_0883F40C(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {holder});
 }
 
-// With a positive count, puts in `target` a new list of the car labels whose maker matches the one given by the object in `*slot`.
-void func_0883FD7C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 target = argument(ctx, 0);
-    const s32 argument_count = signed_of(argument(ctx, 1));
-    const u32 slot = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x250u);
-    if (argument_count <= 0) return;
-    const u32 scratch = frame.at(0u);
-    const u32 allocator = frame.at(1u);
-    const u32 name = frame.at(4u);
-    const u32 item = frame.at(8u);
-    const u32 list = frame.at(0xCu);
-    const u32 label = frame.at(0x10u);
-    const u32 record = frame.at(0x90u);
-    call(rt, ctx, 0x08A98A70u, {list});
-    call(rt, ctx, 0x0893600Cu, {record});
-    const u32 maker = ask_object_013(rt, ctx, word(rt, slot));
-    const s32 count = signed_of(call(rt, ctx, guest::get_car_label_count));
-    for (s32 index = 0; index < count; ++index) {
-        call(rt, ctx, 0x0893119Cu, {static_cast<u32>(index), label, 0x80u});
-        call(rt, ctx, 0x08935B88u, {record, label});
-        if (call(rt, ctx, 0x08935C2Cu, {record}) != maker) continue;
-        const u32 entries = word(rt, list);
-        if (entries == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C42Cu});
-        call(rt, ctx, 0x08B85EB8u, {name, label, allocator});
-        const u32 vector = entries + 0x14u;
-        call(rt, ctx, 0x08A6D2D4u, {item, name});
-        u32 end = word(rt, vector + 4u);
-        if (end == word(rt, vector + 8u)) {
-            call(rt, ctx, 0x08B8A03Cu, {vector, word(rt, entries + 0x18u), item});
-        } else {
-            if (end != 0u) {
-                call(rt, ctx, 0x08A76ABCu, {end, item});
-                end = word(rt, vector + 4u);
-            }
-            put(rt, vector + 4u, end + 4u);
-        }
-        call(rt, ctx, guest::holder_destroy, {item});
-        release_string_013(rt, ctx, word(rt, name), scratch);
-    }
-    give(ctx, target);
-    if (target != list) call(rt, ctx, guest::holder_reset, {target, word(rt, list)});
-    call(rt, ctx, 0x08932448u, {record});
-    call(rt, ctx, guest::holder_destroy, {list});
-}
-
 // Puts in the holder `target` a new list with one string object for each maker record.
 void func_0883FF50(Runtime &rt, AllegrexContext &ctx) {
     const u32 target = argument(ctx, 0);
@@ -294,6 +248,5 @@ GT_DECOMP(0x0883F10Cu, gt::game::st_0883E6B0::func_0883F10C, gt::ReturnKind::Wor
 GT_DECOMP(0x0883F1FCu, gt::game::st_0883E6B0::func_0883F1FC, gt::ReturnKind::Word);
 GT_DECOMP(0x0883F2E8u, gt::game::st_0883E6B0::func_0883F2E8, gt::ReturnKind::Word);
 GT_DECOMP(0x0883F40Cu, gt::game::st_0883E6B0::func_0883F40C, gt::ReturnKind::Word);
-GT_DECOMP(0x0883FD7Cu, gt::game::st_0883E6B0::func_0883FD7C, gt::ReturnKind::Word);
 GT_DECOMP(0x0883FF50u, gt::game::st_0883E6B0::func_0883FF50, gt::ReturnKind::Word);
 GT_DECOMP(0x088400B4u, gt::game::st_0883E6B0::func_088400B4, gt::ReturnKind::Word);

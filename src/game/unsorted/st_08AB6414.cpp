@@ -42,75 +42,6 @@ void func_08AB6414(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::holder_destroy, {holder});
 }
 
-// Decoder loop of an audio stream (a0 = the player) while its running byte +0x567 is set: it takes samples from the ring at
-// +0x5BC (or clears a requested count) and copies them into 0x400-frame output blocks, ending each full or cut-short block.
-void func_08AC7A98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 ring = self + 0x5BCu;
-    const u32 samples = self + 0x20680u;
-    const u32 lock = self + 0x8u;
-    const u32 queue = self + 0x578u;
-    GuestFrame frame(ctx, 0x40u);
-    const u32 remaining_slot = frame.at(4u);
-    const u32 channels = word(rt, ring + 0x30u);
-    u32 out = 0u;
-    u32 filled = 0u;
-    while (u8_at(rt, self + 0x567u) != 0u) {
-        const s32 request = s32_at(rt, self + 0x5A4u);
-        put(rt, remaining_slot, 0u);
-        u32 status = 0u;
-        if (request > 0) {
-            const u32 chunk = request < 0x801 ? static_cast<u32>(request) : 0x800u;
-            put(rt, self + 0x5A4u, static_cast<u32>(request) - chunk);
-            put(rt, remaining_slot, chunk);
-            call(rt, ctx, guest::memset, {samples, 0u, chunk * 4u});
-        } else {
-            status = call(rt, ctx, 0x08AC7548u, {ring, samples, remaining_slot});
-        }
-        if (status == 2u) return;
-        if (status != 0u) {
-            call(rt, ctx, 0x08B2E2B8u, {0x2710u});
-        } else {
-            u32 total = 0u;
-            while (word(rt, remaining_slot) != 0u) {
-                if (out == 0u) {
-                    do {
-                        call(rt, ctx, 0x08B34888u, {lock});
-                        if (word(rt, queue + 0x18u) == word(rt, queue + 0xCu)) {
-                            put8(rt, self + 0x594u, 1u);
-                            call(rt, ctx, 0x08B34B2Cu, {lock});
-                        }
-                        out = word(rt, queue + 0x10u) + word(rt, queue + 0x4u) * word(rt, queue + 0x14u);
-                        call(rt, ctx, 0x08B34B24u, {lock});
-                    } while (u8_at(rt, self + 0x567u) != 0u && out == 0u);
-                    if (u8_at(rt, self + 0x567u) == 0u) break;
-                }
-                const u32 remaining = word(rt, remaining_slot);
-                const u32 room = 0x400u - filled;
-                const u32 count = room < remaining ? room : remaining;
-                call(rt, ctx, guest::memcpy, {out + filled * channels * 2u, samples + channels * total * 2u, channels * count * 2u});
-                const u32 left = word(rt, remaining_slot) - count;
-                filled += count;
-                total += count;
-                put(rt, remaining_slot, left);
-                if (filled < 0x400u) {
-                    if (call(rt, ctx, 0x08AC7508u, {ring}) == 0u) continue;
-                    if (filled != 0x400u) {
-                        call(rt, ctx, guest::memset, {out + channels * filled * 2u, 0u, channels * (0x400u - filled) * 2u});
-                    }
-                }
-                call(rt, ctx, 0x08B34888u, {lock});
-                call(rt, ctx, 0x08B24A8Cu, {queue, 1u});
-                call(rt, ctx, 0x08B34B24u, {lock});
-                out = 0u;
-                filled = 0u;
-            }
-        }
-        if (call(rt, ctx, 0x08AC7508u, {ring}) != 0u) return;
-    }
-    give(ctx, 0u);  // the running byte
-}
-
 // (voice, value, mode, index, time, field_14, to_group): builds the message {0xC, value, table[mode], index or table[index],
 // scaled time, field_14} and sends it to the group or to the voice's channel. A negative table[mode] does nothing.
 void func_08AE4688(Runtime &rt, AllegrexContext &ctx) {
@@ -230,7 +161,6 @@ void func_08B99ED0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08AB6414u, gt::game::st_08AB6414::func_08AB6414, gt::ReturnKind::Word);
-GT_DECOMP(0x08AC7A98u, gt::game::st_08AB6414::func_08AC7A98, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE4688u, gt::game::st_08AB6414::func_08AE4688, gt::ReturnKind::Word);
 GT_DECOMP(0x08B8CE80u, gt::game::st_08AB6414::func_08B8CE80, gt::ReturnKind::Word);
 GT_DECOMP(0x08B93430u, gt::game::st_08AB6414::func_08B93430, gt::ReturnKind::Word);

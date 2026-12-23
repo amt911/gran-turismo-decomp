@@ -28,47 +28,6 @@ static void call_checked_352(Runtime &rt, AllegrexContext &ctx, u32 object, std:
 
 } // namespace
 
-// Sets the object (a1) up from the settings (a0), the source (a2, width/height at +0x18/+0x1C) and an extra argument (a3):
-// computes the rectangle in the frame, calls the virtual +0x110, copies flags, positions and the source pointer, then
-// runs 0x089A932C, 0x089A8C24 and the virtual +0x114. Returns the last callee's v0.
-void func_089E02C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 settings = argument(ctx, 0);
-    const u32 object = argument(ctx, 1);
-    const u32 source = argument(ctx, 2);
-    const u32 extra = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    const float width = float_at(rt, source + 0x18u);
-    const float height = float_at(rt, source + 0x1Cu);
-    call(rt, ctx, 0x089A8B68u, {object});
-    const float first = call_float(rt, ctx, 0x089A8B80u, {object});
-    const float left = psp_mul(width, float_at(rt, settings + 0x1E8u));
-    const float bottom = psp_mul(height, float_at(rt, settings + 0x1FCu));
-    const float right = psp_mul(width, float_at(rt, settings + 0x1F8u));
-    const float top = psp_mul(height, float_at(rt, settings + 0x1ECu));
-    const u32 table = word(rt, object);
-    put_float(rt, frame.at(0x10u), left);
-    put_float(rt, frame.at(0x1Cu), bottom);
-    put_float(rt, frame.at(0xCu), first);
-    put_float(rt, frame.at(8u), first);
-    put_float(rt, frame.at(0x14u), top);
-    put_float(rt, frame.at(0x18u), right);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    call_pointer(rt, ctx, word(rt, table + 0x110u), {object, extra, table});
-    put8(rt, object + 0x118u, 1u);
-    const u32 flags = word(rt, settings + 0x1B0u);
-    put8(rt, object + 0x150u, bit_field(flags, 7u, 1u));
-    put8(rt, object + 0x151u, bit_field(flags, 8u, 1u));
-    put8(rt, object + 0x152u, bit_field(flags, 9u, 1u));
-    call(rt, ctx, 0x089641C4u, {object + 0x160u, settings + 0x1C0u});
-    put(rt, object + 0x170u, word(rt, settings + 0x1E0u));
-    put(rt, object + 0x11Cu, source);
-    put(rt, object + 0x174u, word(rt, settings + 0x1E4u));
-    call(rt, ctx, 0x089A932Cu, {object, frame.at(0u), frame.at(0x10u)});
-    call(rt, ctx, 0x089A8C24u, {object});
-    call_virtual(rt, ctx, object, 0x114u, {object});
-}
-
 // When a2 > 0: 0x089E1104 fills the frame slot from a1, the object at word(a3) gets its virtual +0x54 run (result f0), then
 // 0x089E0550 runs on the object in the slot with (3, 0 and f0) and (2, 1.0 and f0); 0x08A5B9EC releases the slot.
 void func_089E126C(Runtime &rt, AllegrexContext &ctx) {
@@ -222,7 +181,6 @@ void func_089E716C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_089DBCE8
 } // namespace gt::game
 
-GT_DECOMP(0x089E02C4u, gt::game::st_089DBCE8::func_089E02C4, gt::ReturnKind::Word);
 GT_DECOMP(0x089E126Cu, gt::game::st_089DBCE8::func_089E126C, gt::ReturnKind::Word);
 GT_DECOMP(0x089E1674u, gt::game::st_089DBCE8::func_089E1674, gt::ReturnKind::Word);
 GT_DECOMP(0x089E16E0u, gt::game::st_089DBCE8::func_089E16E0, gt::ReturnKind::Word);

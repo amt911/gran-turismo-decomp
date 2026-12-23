@@ -35,98 +35,6 @@ void func_08903208(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08908A14u, {destination, object, frame.at(0x18u)});
 }
 
-// Walks a segment (first, second) down a tree of split planes over the box `node` (six floats); `level` < 0 tests the leaf cell `index`.
-// Arguments: self, argument, node, first, second, index, level, lane. Returns 1 as soon as a child reports a hit.
-void func_089041C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 query = argument(ctx, 1);
-    const u32 node = argument(ctx, 2);
-    const u32 first = argument(ctx, 3);
-    const u32 second = argument(ctx, 4);
-    const u32 index = argument(ctx, 5);
-    const s32 level = signed_of(argument(ctx, 6));
-    const u32 lane = argument(ctx, 7);
-    GuestFrame frame(ctx, 0x70u);
-    if (level < 0) {
-        call(rt, ctx, 0x08903B30u, {self, query, first, second, lane, index, static_cast<u32>(level), lane});
-        return;
-    }
-
-    const u32 split = frame.at(0u);  // the cut point (three floats)
-    const u32 box = frame.at(0xCu);  // the child's box (six floats)
-    const u32 packed = u8_at(rt, word(rt, self + 0x80u) + index);
-    const u32 axis = packed >> 6;
-    const u32 lane_offset = axis * 4u;
-    const float fraction = (static_cast<float>(packed & 0x3Fu) + 0.5f) * 0.015625f;
-    const float low = float_at(rt, node + lane_offset);
-    const float high = float_at(rt, node + 0xCu + lane_offset);
-    const float height = psp_mul(low, 1.0f - fraction) + psp_mul(fraction, high);
-    const float to_first = float_at(rt, first + lane_offset) - height;
-    const float to_second = float_at(rt, second + lane_offset) - height;
-    const u32 child_lane = lane * 2u;
-    const u32 child_level = static_cast<u32>(level - 1);
-    const u32 near_index = index + 1u;
-    const u32 far_index = index + (1u << (static_cast<u32>(level) & 31u));
-
-    const auto copy_box = [&] {
-        u32 words[6];
-        for (u32 i = 0u; i < 6u; ++i) words[i] = word(rt, node + i * 4u);
-        for (u32 i = 0u; i < 6u; ++i) put(rt, box + i * 4u, words[i]);
-    };
-    const auto descend = [&](u32 from, u32 to, u32 child, u32 next_lane) {
-        return call(rt, ctx, 0x089041C8u, {self, query, box, from, to, child, child_level, next_lane}) != 0u;
-    };
-
-    bool hit = false;
-    if (psp_mul(to_first, to_second) < 0.0f) {
-        // The segment crosses the plane: the cut point is the weighted mix of its two ends.
-        const float first_lane = float_at(rt, first + lane_offset);
-        const float inverse_span = 1.0f / (float_at(rt, second + lane_offset) - first_lane);
-        const float along = psp_mul(inverse_span, height - first_lane);
-        const float rest = psp_mul(to_second, inverse_span);
-        const float second_x = float_at(rt, second);
-        const float second_y = float_at(rt, second + 4u);
-        const float second_z = float_at(rt, second + 8u);
-        const float first_z = float_at(rt, first + 8u);
-        const float first_x = float_at(rt, first);
-        const float first_y = float_at(rt, first + 4u);
-        copy_box();
-        put_float(rt, split + 8u, psp_mul(rest, first_z) + psp_mul(along, second_z));
-        put_float(rt, split, psp_mul(rest, first_x) + psp_mul(along, second_x));
-        put_float(rt, split + 4u, psp_mul(rest, first_y) + psp_mul(along, second_y));
-        put_float(rt, split + lane_offset, height);
-        if (to_first < 0.0f) {
-            put_float(rt, box + 0xCu + lane_offset, height);
-            hit = descend(first, split, near_index, child_lane);
-            if (!hit) {
-                put(rt, box + 0xCu + lane_offset, word(rt, node + 0xCu + lane_offset));
-                put_float(rt, box + lane_offset, height);
-                hit = descend(split, second, far_index, child_lane + 1u);
-            }
-        } else {
-            put_float(rt, box + lane_offset, height);
-            hit = descend(first, split, far_index, child_lane + 1u);
-            if (!hit) {
-                const u32 node_low = word(rt, node + lane_offset);
-                put_float(rt, box + 0xCu + lane_offset, height);
-                put(rt, box + lane_offset, node_low);
-                hit = descend(split, second, near_index, child_lane);
-            }
-        }
-    } else {
-        // Both ends on one side: a single child, its box clipped at the height.
-        copy_box();
-        if (to_first < 0.0f) {
-            put_float(rt, box + 0xCu + lane_offset, height);
-            hit = descend(first, second, near_index, child_lane);
-        } else {
-            put_float(rt, box + lane_offset, height);
-            hit = descend(first, second, far_index, child_lane + 1u);
-        }
-    }
-    give(ctx, hit ? 1u : 0u);
-}
-
 // Prepares a query over the inner object at self+0x20 (0x088FB8F8) and, when it succeeds, walks the tree with 0x089041C8.
 // Arguments: self, the walk's argument, and two values for the preparation. Returns the walk's result, else 0.
 void func_08904970(Runtime &rt, AllegrexContext &ctx) {
@@ -355,7 +263,6 @@ void func_08908F54(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08903208u, gt::game::st_08903208::func_08903208, gt::ReturnKind::Word);
-GT_DECOMP(0x089041C8u, gt::game::st_08903208::func_089041C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08904970u, gt::game::st_08903208::func_08904970, gt::ReturnKind::Word);
 GT_DECOMP(0x08905A18u, gt::game::st_08903208::func_08905A18, gt::ReturnKind::Word);
 GT_DECOMP(0x08905AE4u, gt::game::st_08903208::func_08905AE4, gt::ReturnKind::Word);

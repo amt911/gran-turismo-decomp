@@ -52,176 +52,6 @@ void func_08ADD6FC(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// Returns entry number a0 (0x100 bytes each, table at 0x08D40674) when it is in use and free to take, else 0. With a1 != 0 a
-// failure is reported through 0x08AD83B8.
-void func_08ADDCD4(Runtime &rt, AllegrexContext &ctx) {
-    const s32 index = signed_of(argument(ctx, 0));
-    const u32 report = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    constexpr u32 table = 0x08D40674u;
-    if (index >= 0 && s32_at(rt, table + 0x28u) - 1 >= index) {
-        const u32 entry = word(rt, table + 0x24u) + static_cast<u32>(index) * 0x100u;
-        if ((word(rt, entry + 0xCu) & 1u) != 0u && (u8_at(rt, entry + 0x8Bu) & 2u) == 0u && s8_at(rt, entry + 0xE9u) <= 0) {
-            give(ctx, entry);
-            return;
-        }
-    }
-    if (report != 0u && (word(rt, 0x08CDFB3Cu) & 2u) != 0u) {
-        call(rt, ctx, 0x08AD83B8u,
-             {word(rt, 0x08CDFB44u), 0x08C90FE4u, 0x5Bu, 0x08C90FF0u, report, static_cast<u32>(index)});
-    }
-    give(ctx, 0u);
-}
-
-// Per-frame update of the listed entries by dt (f12): advances their timed fades, latches the pending state bytes, then runs
-// the callbacks of each active entry's table (+0x90) according to its state and flag bits.
-void func_08ADE5A4(Runtime &rt, AllegrexContext &ctx) {
-    const float dt = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x50u);
-    call(rt, ctx, 0x08AEB808u);
-    GuestFrame list(ctx, entry_list_bytes_110(rt));
-    const u32 entries = list.at(0u);
-    const s32 count = signed_of(call(rt, ctx, 0x08ADE268u, {entries}));
-    call(rt, ctx, 0x08AEB82Cu);
-
-    for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(rt, entries + static_cast<u32>(i) * 4u);
-        if (float_at(rt, entry + 0x34u) <= 0.0f) continue;
-        if (s8_at(rt, entry + 0xE9u) <= 0 && (u8_at(rt, entry + 0x8Fu) & 4u) != 0u) continue;
-        call(rt, ctx, 0x08AEB808u);
-        const float elapsed = float_at(rt, entry + 0x30u) + dt;
-        const float duration = float_at(rt, entry + 0x34u);
-        put_float(rt, entry + 0x30u, elapsed);
-        float ratio = elapsed / duration;
-        if (duration <= elapsed) {
-            put(rt, entry + 0x30u, 0u);
-            put(rt, entry + 0x34u, 0u);
-            ratio = float_at(rt, 0x08CB6074u);
-        }
-        const u32 start = u16_at(rt, entry + 0x2Eu);
-        const s32 span = s16_at(rt, entry + 0x2Cu) - static_cast<s16>(start);
-        const float progress = psp_mul(ratio, static_cast<float>(span));
-        put16(rt, entry + 0x2Au, start + static_cast<u32>(gt::trunc_word(progress)));
-        call(rt, ctx, 0x08ADDF88u, {entry, 0u, static_cast<u32>(span)});
-        call(rt, ctx, 0x08AEB82Cu);
-    }
-
-    call(rt, ctx, 0x08AEB808u);
-    for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(rt, entries + static_cast<u32>(i) * 4u);
-        call(rt, ctx, 0x08AD8DB4u, {entry + 0x70u, entry + 0x56u});
-        const u32 state = u8_at(rt, entry + 0x8Cu);
-        const u32 field_F8 = word(rt, entry + 0xF8u);
-        const u32 flags = u8_at(rt, entry + 0x8Du);
-        put8(rt, entry + 0x8Eu, state);
-        put8(rt, entry + 0x8Fu, flags);
-        put(rt, entry + 0xFCu, field_F8);
-        put(rt, entry + 0xF8u, 0u);
-        put16(rt, entry + 0x56u, 0u);
-        put8(rt, entry + 0x8Cu, 0u);
-    }
-    call(rt, ctx, 0x08AEB82Cu);
-
-    for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(rt, entries + static_cast<u32>(i) * 4u);
-        const u32 flags = static_cast<u32>(s8_at(rt, entry + 0x8Fu));
-        const u32 state = static_cast<u32>(s8_at(rt, entry + 0x8Eu));
-        if ((flags & 1u) == 0u) {
-            give(ctx, 0u);
-            continue;
-        }
-        if ((state & 1u) != 0u) {
-            const u32 callback = word(rt, word(rt, entry + 0x90u));
-            if (callback != 0u) call_pointer(rt, ctx, callback, {entry});
-        }
-        if ((state & 2u) != 0u) {
-            give(ctx, state & 8u);
-            call(rt, ctx, 0x08ADE0E4u, {entry, bit_field(flags, 4, 1)});
-            continue;
-        }
-        if ((state & 8u) != 0u) {
-            const u32 callback = word(rt, word(rt, entry + 0x90u) + 0x18u);
-            if (callback != 0u) call_pointer(rt, ctx, callback, {entry, 0u});
-        }
-        if ((state & 4u) != 0u) {
-            const u32 callback = word(rt, word(rt, entry + 0x90u) + 0x10u);
-            if (callback != 0u) call_pointer(rt, ctx, callback, {entry, bit_field(flags, 2, 1)});
-        }
-        const s32 field_EA = s16_at(rt, entry + 0xEAu);
-        give(ctx, static_cast<u32>(field_EA));
-        if (field_EA >= 0 && call(rt, ctx, 0x08ADE52Cu, {entry}, {dt}) != 0u) {
-            const u32 callback = word(rt, word(rt, entry + 0x90u) + 0x14u);
-            if (callback != 0u) call_pointer(rt, ctx, callback, {entry, static_cast<u32>(s8_at(rt, entry + 0xE8u))});
-            else give(ctx, 0u);
-            call(rt, ctx, 0x08AEB808u);
-            if (s8_at(rt, entry + 0xE8u) != 0) put(rt, entry + 0xCu, word(rt, entry + 0xCu) & ~0x42u);
-            call(rt, ctx, 0x08AEB82Cu);
-        }
-        const u32 update = word(rt, word(rt, entry + 0x90u) + 8u);
-        if (update != 0u) call_pointer(rt, ctx, update, {entry}, {dt});
-        else give(ctx, 0u);
-    }
-}
-
-// Steps the listed active entries by dt (f12): runs their table's +0xC callback, counts ticks and time, and advances the
-// state byte +0xE9 or releases the entry through 0x08ADE0E4.
-void func_08ADE8C4(Runtime &rt, AllegrexContext &ctx) {
-    const float dt = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08AEB808u);
-    constexpr u32 table = 0x08D40674u;
-    GuestFrame list(ctx, (word(rt, table + 0x28u) * 4u + 0xFu) & ~0xFu);
-    const u32 entries = list.at(0u);
-    const s32 count = signed_of(call(rt, ctx, 0x08ADE268u, {entries}));
-    call(rt, ctx, 0x08AEB82Cu);
-
-    for (s32 i = 0; i < count; ++i) {
-        const u32 entry = word(rt, entries + static_cast<u32>(i) * 4u);
-        if ((s8_at(rt, entry + 0x8Fu) & 1) == 0) {
-            give(ctx, 0u);
-            continue;
-        }
-        const u32 callback = word(rt, word(rt, entry + 0x90u) + 0xCu);
-        if (callback != 0u) call_pointer(rt, ctx, callback, {entry}, {dt});
-        const u32 flags = word(rt, entry + 0xCu);
-        if ((flags & 0x100u) != 0u) {
-            const u32 ticks = word(rt, entry + 0xECu);
-            put(rt, entry + 0xF0u, 0u);
-            put(rt, entry + 0xECu, ticks + 1u);
-        }
-        const s32 kind = s16_at(rt, entry + 0xEAu);
-        if (kind >= 0) {
-            const u32 kinds = word(rt, table + 0x24u);
-            const s32 ticks = s32_at(rt, entry + 0xECu);
-            const s32 limit = s32_at(rt, kinds + static_cast<u32>(kind) * 0x100u + 0xECu);
-            if (ticks < limit) put_float(rt, entry + 0xF0u, float_at(rt, entry + 0xF0u) + dt);
-        }
-        if ((flags & 0x10u) != 0u && (u8_at(rt, entry + 0x11u) & 1u) == 0u) {
-            give(ctx, 0u);
-            call(rt, ctx, 0x08ADE0E4u, {entry, 0u, flags});
-            continue;
-        }
-        const u32 stage = u8_at(rt, entry + 0xE9u);
-        const s32 signed_stage = static_cast<s8>(stage);
-        give(ctx, static_cast<u32>(signed_stage));
-        if (signed_stage <= 0) {
-            put(rt, entry + 0xFCu, 0u);
-        } else if (!(float_at(rt, entry + 0x34u) <= float_at(rt, entry + 0x30u))) {
-            put(rt, entry + 0xFCu, 0u);
-        } else if (signed_stage < 2) {
-            give(ctx, stage + 1u);
-            put8(rt, entry + 0xE9u, stage + 1u);
-            put(rt, entry + 0xFCu, 0u);
-        } else {
-            give(ctx, 0u);
-            call(rt, ctx, 0x08ADE0E4u, {entry, 0u, flags});
-            continue;
-        }
-        put16(rt, entry + 0x70u, 0u);
-        put8(rt, entry + 0x8Eu, 0u);
-    }
-}
-
 // Sets the word +0x2B4 of the object at 0x08D40674 to a0; on a change, when bit 2 of 0x08CDFB3C is set, logs it through
 // 0x08AD8464 with one of two strings.
 void func_08ADEB40(Runtime &rt, AllegrexContext &ctx) {
@@ -261,32 +91,6 @@ void func_08ADF39C(Runtime &rt, AllegrexContext &ctx) {
         call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C90FE4u, 0x46Fu, 0x08C910CCu, self, first, second});
     }
     give(ctx, 0xFFFFFFFEu);
-}
-
-// Lists entries through 0x08ADE2B4 (mode 1) into a stack array and passes it to 0x08ADF794 with a0 and the float in f12.
-void func_08ADFB98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = argument(ctx, 0);
-    const float amount = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08AEB808u);
-    GuestFrame list(ctx, entry_list_bytes_110(rt));
-    const u32 entries = list.at(0u);
-    const u32 count = call(rt, ctx, 0x08ADE2B4u, {entries, 1u});
-    call(rt, ctx, 0x08AEB82Cu);
-    call(rt, ctx, 0x08ADF794u, {entries, count, value}, {amount});
-}
-
-// Lists the entries matching a0 through 0x08ADE3A8 into a stack array and passes it to 0x08ADFD8C with a1.
-void func_08ADFEA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08AEB808u);
-    GuestFrame list(ctx, entry_list_bytes_110(rt));
-    const u32 entries = list.at(0u);
-    const u32 count = call(rt, ctx, 0x08ADE3A8u, {entries, key, 0u});
-    call(rt, ctx, 0x08AEB82Cu);
-    call(rt, ctx, 0x08ADFD8Cu, {entries, count, value});
 }
 
 // For entry a0: drops the slot it holds (+0x22); when a2 > 0 takes a new one with 0x08ADA488(a1, a2, a3), and lets the
@@ -361,36 +165,12 @@ void func_08AE0F64(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// Sets the level of every entry matching a0: a1 is clamped to +-0x80, converted by 0x08ADFC5C and applied over f12.
-void func_08AE10E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 key = argument(ctx, 0);
-    s32 level = signed_of(argument(ctx, 1));
-    const float duration = float_argument(ctx, 0);
-    GuestFrame frame(ctx, 0x40u);
-    call(rt, ctx, 0x08AEB808u);
-    GuestFrame list(ctx, entry_list_bytes_110(rt));
-    const u32 entries = list.at(0u);
-    const u32 count = call(rt, ctx, 0x08ADE328u, {entries, key, 0u});
-    call(rt, ctx, 0x08AEB82Cu);
-    if (level < -0x80) level = -0x80;
-    else if (level > 0x80) level = 0x80;
-    give(ctx, 0x80u);
-    const u32 converted = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(level)});
-    call(rt, ctx, 0x08AE0F64u, {entries, count, converted}, {duration});
-}
-
 } // namespace st_08ADD6FC
 } // namespace gt::game
 
 GT_DECOMP(0x08ADD6FCu, gt::game::st_08ADD6FC::func_08ADD6FC, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADDCD4u, gt::game::st_08ADD6FC::func_08ADDCD4, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADE5A4u, gt::game::st_08ADD6FC::func_08ADE5A4, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADE8C4u, gt::game::st_08ADD6FC::func_08ADE8C4, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADEB40u, gt::game::st_08ADD6FC::func_08ADEB40, gt::ReturnKind::Word);
 GT_DECOMP(0x08ADF39Cu, gt::game::st_08ADD6FC::func_08ADF39C, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADFB98u, gt::game::st_08ADD6FC::func_08ADFB98, gt::ReturnKind::Word);
-GT_DECOMP(0x08ADFEA0u, gt::game::st_08ADD6FC::func_08ADFEA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE0830u, gt::game::st_08ADD6FC::func_08AE0830, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE0EB0u, gt::game::st_08ADD6FC::func_08AE0EB0, gt::ReturnKind::Word);
 GT_DECOMP(0x08AE0F64u, gt::game::st_08ADD6FC::func_08AE0F64, gt::ReturnKind::Word);
-GT_DECOMP(0x08AE10E8u, gt::game::st_08ADD6FC::func_08AE10E8, gt::ReturnKind::Word);

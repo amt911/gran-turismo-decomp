@@ -121,35 +121,6 @@ void func_0894D63C(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// A ratio in [0, 1] for the record at object+8, from its loads (+0x57C, +0x580, +0x6AC), its signed value at +0x6C4, the table
-// entry of object+0xC picked by the flag byte +0x5F8, and the float argument. 1.0 when the loads do not add up to more than zero.
-void func_0894F514(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = word(rt, object + 8u);
-    const u32 table = word(rt, object + 0xCu);
-    const u32 side = u8_at(rt, record + 0x5F8u);
-    const float threshold = float_argument(ctx, 0) + float_of(0x3E0E38E4u);
-    float signed_value = float_at(rt, record + 0x6C4u);
-    if (side == 0u) signed_value = -signed_value;
-    const float rear = float_at(rt, record + 0x580u);
-    const float front = float_at(rt, record + 0x57Cu);
-    const float total = front + rear;
-    const float excess = signed_value - threshold;
-    if (total <= 0.0f) {
-        give_float(ctx, 1.0f);
-        return;
-    }
-    const float entry = float_at(rt, table + side * 4u + 0x2F0u);
-    const float base = float_at(rt, record + 0x6ACu);
-    float ratio = (base + psp_mul(rear, entry)) / psp_mul(total, entry) + excess / float_of(0xBFB1C71Du);
-    if (1.0f < ratio) {
-        ratio = 1.0f;
-    } else if (ratio < 0.0f) {
-        ratio = 0.0f;
-    }
-    give_float(ctx, ratio);
-}
-
 // Runs 0x08945664 on the part at (object+0xC)+0x1430, then hands object, part and "record float +0x53C below 0.1" to 0x0895FFBC.
 void func_0894F5D0(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = argument(ctx, 0);
@@ -384,7 +355,6 @@ void func_08958974(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x0894C294u, gt::game::st_0894C294::func_0894C294, gt::ReturnKind::Word);
 GT_DECOMP(0x0894D094u, gt::game::st_0894C294::func_0894D094, gt::ReturnKind::Word);
 GT_DECOMP(0x0894D63Cu, gt::game::st_0894C294::func_0894D63C, gt::ReturnKind::Word);
-GT_DECOMP(0x0894F514u, gt::game::st_0894C294::func_0894F514, gt::ReturnKind::Float);
 GT_DECOMP(0x0894F5D0u, gt::game::st_0894C294::func_0894F5D0, gt::ReturnKind::Word);
 GT_DECOMP(0x0894F63Cu, gt::game::st_0894C294::func_0894F63C, gt::ReturnKind::Word);
 GT_DECOMP(0x0895064Cu, gt::game::st_0894C294::func_0895064C, gt::ReturnKind::Word);

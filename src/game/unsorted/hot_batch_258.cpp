@@ -137,11 +137,89 @@ void func_08AF5A4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #undef store8
 #undef store16
 
+// 0x08B33F44 (a0 = the source, a2 and a3 = two keys, t0 and t1 = two flags, t2 = an optional output word): 0x08B33C0C looks the source up
+// with the second key; its answer (the handle) is kept. A negative handle ends there. Otherwise, when the keys are not both zero, 0x08B33B30 runs
+// with t0 and the keys and t0 as its last argument; a negative second answer goes to 0x08B33A24 at once. A match of both keys (or both keys zero)
+// takes the read path: 0x08B33D3C with t1, a non-negative answer becomes the result, then 0x08B33A24 runs and a zero handle takes its answer.
+// Otherwise 0x08B33A24 runs and the handle is 0x80020324. The handle goes to the output word when one is given. The answer is the result.
+void func_08B33F44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    GuestFrame frame(ctx, 0x30u);
+    SavedRegisters saved(rt, ctx, frame,
+                         {{16u, 0x0u}, {23u, 0x1Cu}, {22u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0x20u}});
+    const u32 key_a = ctx.gpr[6];
+    const u32 key_b = ctx.gpr[7];
+    const u32 flag_t0 = ctx.gpr[8];
+    const u32 flag_t1 = ctx.gpr[9];
+    const u32 out = ctx.gpr[10];
+    ctx.gpr[22] = out;
+    ctx.gpr[21] = flag_t1;
+    ctx.gpr[20] = flag_t0;
+    ctx.gpr[16] = key_a;
+    ctx.gpr[17] = key_b;
+    ctx.gpr[23] = 0u;
+    ctx.gpr[5] = 1u;
+    ctx.gpr[6] = 0u;
+    call_here(rt, ctx, 0x08B33C0Cu);
+    const u32 handle = ctx.gpr[2];
+    ctx.gpr[19] = handle;
+    ctx.gpr[18] = handle;
+    if (static_cast<s32>(handle) >= 0) {
+        ctx.gpr[5] = flag_t0;
+        bool read = (key_a | key_b) == 0u;
+        if (!read) {
+            ctx.gpr[4] = handle;
+            ctx.gpr[6] = key_a;
+            ctx.gpr[7] = key_b;
+            ctx.gpr[8] = 0u;
+            call_here(rt, ctx, 0x08B33B30u);
+            const u32 value = ctx.gpr[2];
+            const u32 second = ctx.gpr[3];
+            ctx.gpr[4] = handle;
+            if (static_cast<s32>(second) < 0) {
+                ctx.gpr[18] = value;
+                call_here(rt, ctx, 0x08B33A24u);
+            } else {
+                bool same = false;
+                if (value == key_a) {
+                    ctx.gpr[5] = flag_t0;
+                    same = second == key_b;
+                }
+                if (same) {
+                    read = true;
+                } else {
+                    ctx.gpr[4] = handle;
+                    call_here(rt, ctx, 0x08B33A24u);
+                    ctx.gpr[3] = 0x80020000u;
+                    ctx.gpr[18] = 0x80020324u;
+                    ctx.gpr[23] = 0u;
+                }
+            }
+        }
+        if (read) {
+            ctx.gpr[6] = flag_t1;
+            ctx.gpr[4] = handle;
+            call_here(rt, ctx, 0x08B33D3Cu);
+            ctx.gpr[18] = ctx.gpr[2];
+            ctx.gpr[23] = 0u;
+            if (static_cast<s32>(ctx.gpr[2]) >= 0) {
+                ctx.gpr[23] = ctx.gpr[2];
+                ctx.gpr[18] = 0u;
+            }
+            ctx.gpr[4] = handle;
+            call_here(rt, ctx, 0x08B33A24u);
+            if (ctx.gpr[18] == 0u) ctx.gpr[18] = ctx.gpr[2];
+        }
+    }
+    if (out != 0u) put(rt, out, ctx.gpr[18]);
+    ctx.gpr[2] = ctx.gpr[23];
+}
+
 } // namespace hot_batch_258
 } // namespace gt::game
 
 #define HOT258(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_258::name, gt::ReturnKind::kind)
 HOT258(0x088BCB80u, func_088BCB80, Float);
+HOT258(0x08B33F44u, func_08B33F44, Word);
 // HOT258(0x0897B6E4u, func_0897B6E4, Word);  // no comparable synthetic case yet
 // HOT258(0x089A5AB0u, func_089A5AB0, Word);  // no comparable synthetic case yet
 // HOT258(0x08AF5A4Cu, func_08AF5A4C, Word);  // no comparable synthetic case yet

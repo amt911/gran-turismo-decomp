@@ -23,6 +23,12 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
 std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
+// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
+constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
+    return (value & ~(1u << position)) | ((source & 1u) << position);
+}
+// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
+constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
 std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
 // `trunc.w.s` as the recompiled baseline does it: NaN and +inf give 0x7FFFFFFF, -inf 0x80000000, finite values
 // truncate toward zero and clamp to the int32 range.
@@ -34,12 +40,33 @@ std::uint32_t trunc_to_word(float value) {
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(t));
 }
 void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
+// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
+std::int32_t trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<std::int32_t>(value);
+}
+// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
+// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
+void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
+    const auto a = static_cast<std::int32_t>(dividend);
+    const auto b = static_cast<std::int32_t>(divisor);
+    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
+    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
+    ctx.lo = static_cast<std::uint32_t>(a / b);
+    ctx.hi = static_cast<std::uint32_t>(a % b);
+}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
+}
+// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
+void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
+    GuestFrame frame(ctx, bytes);
+    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -94,6 +121,12 @@ private:
     float fpr_[12];
 };
 
+u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
+    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
+}
+u32 signed_half(psprecomp::Runtime &rt, u32 address) {
+    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
+}
 } // namespace
 
 #define G ctx.gpr
@@ -310,6 +343,68 @@ void destroy_handles(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, bo
 }
 
 void func_08B99974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_handles(rt, ctx, true); }
+// 0x08C49524 (a0 = first, a1 = middle, a2 = last, a3 = the comparer {+0 a column number, +4 a table pointer}): a partial sort of halfword values in the style of std::partial_sort, ordered by the
+// float at the table + value x 240 + column x 4 + 0x98 (smaller first). n = (middle - first) / 2; from 2 up the heap is made bottom up (0x08C4935C(first, hole, n, value, &comparer) for each parent index from
+// the last to 0). Then each value from middle to last whose key is below the first's is exchanged with the first (the first's value goes into its place) and sifted in
+// with 0x08C4935C(first, 0, n, old value, &comparer); 0x08C49480(first, middle, &comparer) ends it.
+void func_08C49524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const u32 first = ctx.gpr[4], middle = ctx.gpr[5], last = ctx.gpr[6], comparer = ctx.gpr[7];
+    GuestFrame frame(ctx, 0x60u);
+    SavedRegisters saved(rt, ctx, frame, {{23u, 0x4Cu}, {20u, 0x40u}, {19u, 0x3Cu}, {31u, 0x54u}, {30u, 0x50u}, {22u, 0x48u}, {21u, 0x44u}, {18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
+    ctx.gpr[23] = middle;
+    const u32 count = sra(middle - first, 1u);
+    ctx.gpr[20] = count;
+    ctx.gpr[19] = first;
+    const u32 column = word(rt, comparer + 0x0u), table = word(rt, comparer + 0x4u);
+    ctx.gpr[30] = column;
+    ctx.gpr[22] = table;
+    put(rt, frame.at(0x20u), last);
+    put(rt, frame.at(0xCu), table);
+    put(rt, frame.at(0x8u), column);
+    ctx.gpr[3] = static_cast<s32>(count) < 2 ? 1u : 0u;
+    if (!(static_cast<s32>(count) < 2)) {
+        const u32 sum = count - 2u;
+        const u32 parent = sra((sum >> 31u) + sum, 1u);
+        ctx.gpr[18] = parent;
+        u32 at = first + (parent << 1u);
+        ctx.gpr[16] = at;
+        ctx.gpr[21] = frame.at(0x8u);
+        for (u32 done = 0u;; ++done) {
+            ctx.gpr[17] = done;
+            call_set(rt, ctx, 0x08C4935Cu, {first, parent - done, count, signed_half(rt, at), frame.at(0x8u)});
+            at -= 2u;
+            ctx.gpr[16] = at;
+            if (parent == done) break;
+        }
+    }
+    if (middle < word(rt, frame.at(0x20u))) {
+        u32 at = middle;
+        ctx.gpr[16] = at;
+        const u32 column_offset = column << 2u;
+        ctx.gpr[17] = column_offset;
+        do {
+            const u32 value = signed_half(rt, at), head = signed_half(rt, first);
+            const u32 rows = word(rt, table + 0x0u);
+            const float below = float_at(rt, rows + value * 240u + column_offset + 0x98u);
+            const float top = float_at(rt, rows + head * 240u + column_offset + 0x98u);
+            ctx.fpr[1] = below;
+            ctx.fpr[0] = top;
+            if (below < top) {
+                const u32 old = signed_half(rt, at);
+                put(rt, frame.at(0x4u), table);
+                put(rt, frame.at(0x0u), column);
+                store16(at, head);
+                call_set(rt, ctx, 0x08C4935Cu, {first, 0u, count, old, frame.at(0x0u)});
+            }
+            at += 2u;
+            ctx.gpr[16] = at;
+        } while (at < word(rt, frame.at(0x20u)));
+    }
+    put(rt, frame.at(0x10u), column);
+    put(rt, frame.at(0x14u), table);
+    call_set(rt, ctx, 0x08C49480u, {first, middle, frame.at(0x10u)});
+}
+
 #undef G
 #undef load8
 #undef load16
@@ -329,3 +424,4 @@ HOT326(0x08A068FCu, func_08A068FC, Word);
 // HOT326(0x08B0BB3Cu, func_08B0BB3C, Word);  // no comparable synthetic case yet
 // HOT326(0x08B4665Cu, func_08B4665C, Word);  // no comparable synthetic case yet
 HOT326(0x08B99974u, func_08B99974, Word);
+HOT326(0x08C49524u, func_08C49524, Word);

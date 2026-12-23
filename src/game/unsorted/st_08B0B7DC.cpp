@@ -8,26 +8,6 @@ namespace st_08B0B7DC {
 
 using namespace gt::game::structured;
 
-// (record, callback): with a callback, calls it with each byte-swapped word at the start of the 0x10-byte entries from record+0x24;
-// the count is the byte-swapped word at record+0xC. v0 is the raw count word unless a callback changes it.
-void func_08B0B7DC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 callback = argument(ctx, 1);
-    if (callback == 0u) return;
-    const u32 raw = word(rt, self + 0xCu);
-    const s32 count = signed_of(__builtin_bswap32(raw));
-    give(ctx, raw);
-    if (count <= 0) return;
-    u32 entry = self + 0x24u;
-    s32 index = 0;
-    do {
-        const u32 value = __builtin_bswap32(word(rt, entry));
-        ++index;
-        entry += 0x10u;
-        call(rt, ctx, callback, {value});
-    } while (index != count);
-}
-
 // (): walks the list at 0x08D7734C (node+4 is an object) calling its vtable slots +0x1C, +0x24, +0x28 and +0x2C in passes.
 // Answers 0 when a slot answers 0 (a +0x24 failure skips +0x28 but still runs +0x2C), else 1.
 void func_08B0DAB8(Runtime &rt, AllegrexContext &ctx) {
@@ -142,7 +122,6 @@ void func_08B11918(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B0B7DC
 } // namespace gt::game
 
-GT_DECOMP(0x08B0B7DCu, gt::game::st_08B0B7DC::func_08B0B7DC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B0DAB8u, gt::game::st_08B0B7DC::func_08B0DAB8, gt::ReturnKind::Word);
 GT_DECOMP(0x08B103ECu, gt::game::st_08B0B7DC::func_08B103EC, gt::ReturnKind::Word);
 GT_DECOMP(0x08B10F7Cu, gt::game::st_08B0B7DC::func_08B10F7C, gt::ReturnKind::Word);

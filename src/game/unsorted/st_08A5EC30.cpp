@@ -38,32 +38,6 @@ void func_08A5F5A0(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B71328u, {low, high, 0u, 0x41F00000u});
 }
 
-// Object initialiser for self: builds the new object through its virtual +0x108, releases the old handle at self+0x38
-// (replaced by 0x08A76A94's result) and registers the callbacks on self.
-void func_08A61310(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 slot = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {slot, 0x08CB01F0u, frame.at(1u)});
-    call_virtual(rt, ctx, self, 0x108u, {self, slot});
-    const u32 value = word(rt, slot);
-    const u32 object = value - 0xCu;
-    give(ctx, object);
-    if (object != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu});
-        if (signed_of(count) <= 0) call(rt, ctx, 0x08B8542Cu, {object, frame.at(0u)});
-    }
-    const u32 handle = call(rt, ctx, 0x08A76A94u);
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, handle);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08A60F70u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB01FCu, 0x08A60FB0u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0208u, 0x08A614A8u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0210u, 0x08A611C0u});
-}
-
 // Callback (a1 = destination, a2 = kind, a3 = value): only kind 1 acts; it builds the value into the frame slot, converts
 // it into the holder at frame 0, hands the holder and the slot to 0x08A61444 and destroys both. Returns 1.
 void func_08A614A8(Runtime &rt, AllegrexContext &ctx) {
@@ -80,34 +54,6 @@ void func_08A614A8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A61444u, {object, scratch});
     call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
     call(rt, ctx, guest::holder_destroy, {scratch});
-}
-
-// Object initialiser for self: formats 0x08CB033C into a text on the frame, passes it to self's virtual +0x108, releases
-// the text, replaces the handle at self+0x38 with 0x08A76A94's result and registers the callbacks on self.
-void func_08A62010(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {text, 0x08CB033Cu, frame.at(1u)});
-    call_virtual(rt, ctx, self, 0x108u, {self, text});
-    const u32 data = word(rt, text);
-    const u32 header = data - 0xCu;
-    give(ctx, header);
-    if (header != 0x08D74FD0u) {
-        const u32 count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (signed_of(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    const u32 handle = call(rt, ctx, 0x08A76A94u);
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, self + 0x38u, handle);
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08A62B08u});
-    call(rt, ctx, 0x08B8A004u, {self, 0x08CF6F24u, 0x08A64340u});
-    call(rt, ctx, 0x08B8A004u, {self, 0x08CF6F34u, 0x08A64198u});
-    call(rt, ctx, 0x08B8D51Cu, {self, 0x08CB0344u, 0x08A61E58u, 0u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0350u, 0x08A64198u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0358u, 0x08A642C8u});
 }
 
 // Constructor of self: vtable 0x08CCB980, zeroed fields, sub-objects built at +0x20, +0x24, +0x3C, +0x4C and +0x54 and
@@ -197,9 +143,7 @@ void func_08A645EC(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x08A5EC30u, gt::game::st_08A5EC30::func_08A5EC30, gt::ReturnKind::Word);
 GT_DECOMP(0x08A5F5A0u, gt::game::st_08A5EC30::func_08A5F5A0, gt::ReturnKind::DoubleWord);
-GT_DECOMP(0x08A61310u, gt::game::st_08A5EC30::func_08A61310, gt::ReturnKind::Word);
 GT_DECOMP(0x08A614A8u, gt::game::st_08A5EC30::func_08A614A8, gt::ReturnKind::Word);
-GT_DECOMP(0x08A62010u, gt::game::st_08A5EC30::func_08A62010, gt::ReturnKind::Word);
 GT_DECOMP(0x08A629FCu, gt::game::st_08A5EC30::func_08A629FC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A63F1Cu, gt::game::st_08A5EC30::func_08A63F1C, gt::ReturnKind::Word);
 GT_DECOMP(0x08A645ECu, gt::game::st_08A5EC30::func_08A645EC, gt::ReturnKind::Word);

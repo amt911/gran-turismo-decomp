@@ -167,22 +167,6 @@ void func_0886DF90(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 0u);
 }
 
-// (self): when 0x0886A9A0(self, 5) is non-zero, resets member(+0x70)+0x14 through 0x0886F884 and 0x0886AA0C(self, 5); then
-// tail-calls 0x08871568(member(+0x70), 0.0, 0.0, 0.0).
-void func_0886E088(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    {
-        GuestFrame frame(ctx, 0x10u);
-        if (call(rt, ctx, 0x0886A9A0u, {self, 5u}) != 0u) {
-            call(rt, ctx, 0x0886F884u, {word(rt, self + 0x70u) + 0x14u});
-            call(rt, ctx, 0x0886AA0Cu, {self, 5u});
-        }
-    }
-    // The tail call also carries 0.0 in f12-f14 (f13 and f14 are copies of f12 set on both paths).
-    call_full(rt, ctx, 0x08871568u, {word(rt, self + 0x70u)}, {0.0f, 0.0f, 0.0f});
-    tail_call(ctx, 0x08871568u, {word(rt, self + 0x70u)});
-}
-
 // (object, key): when the key's tag is 0x52455346, reads the record through 0x08AC2730/0x08AC2900/0x08AC26DC/0x08B7B8C4;
 // when that is zero, copies the record named by the key into object and passes it to 0x0886DF08, then frees it if its
 // header is not 0x08D75298 and its count went to zero.
@@ -286,7 +270,6 @@ GT_DECOMP(0x0886BFC0u, gt::game::st_0886BFC0::func_0886BFC0, gt::ReturnKind::Wor
 GT_DECOMP(0x0886C74Cu, gt::game::st_0886BFC0::func_0886C74C, gt::ReturnKind::Word);
 GT_DECOMP(0x0886DB78u, gt::game::st_0886BFC0::func_0886DB78, gt::ReturnKind::Word);
 GT_DECOMP(0x0886DF90u, gt::game::st_0886BFC0::func_0886DF90, gt::ReturnKind::Word);
-GT_DECOMP(0x0886E088u, gt::game::st_0886BFC0::func_0886E088, gt::ReturnKind::Word);
 GT_DECOMP(0x0886E4D8u, gt::game::st_0886BFC0::func_0886E4D8, gt::ReturnKind::Word);
 GT_DECOMP(0x0886E980u, gt::game::st_0886BFC0::func_0886E980, gt::ReturnKind::Word);
 GT_DECOMP(0x0886F1F4u, gt::game::st_0886BFC0::func_0886F1F4, gt::ReturnKind::Word);

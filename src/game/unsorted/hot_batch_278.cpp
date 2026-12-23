@@ -21,12 +21,42 @@ std::uint32_t sext(std::uint32_t value, unsigned bits) {
     const unsigned shift = 32u - bits;
     return static_cast<std::uint32_t>(static_cast<std::int32_t>(value << shift) >> shift);
 }
+std::uint32_t sra(std::uint32_t value, unsigned bits) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> bits); }
+// `ins value, source, position, 1`: the bit at `position` replaced by source's lowest bit.
+constexpr std::uint32_t ins(std::uint32_t value, std::uint32_t source, unsigned position) {
+    return (value & ~(1u << position)) | ((source & 1u) << position);
+}
+// The `lui` half of an address whose `lo` is added as a signed 16-bit immediate.
+constexpr std::uint32_t high_half(std::uint32_t address) { return (address + 0x8000u) & 0xFFFF0000u; }
+std::uint32_t bits_of(float value) { return std::bit_cast<std::uint32_t>(value); }
+void jump(psprecomp::AllegrexContext &ctx, std::uint32_t target) { ctx.pc = target; }
+// Allegrex `trunc.w.s`: toward zero; NaN and out of range give 0x7FFFFFFF.
+std::int32_t trunc_w_s(float value) {
+    if (value < -2147483648.0f) return static_cast<std::int32_t>(0x80000000u);  // Allegrex saturates both ways
+    if (!(value < 2147483648.0f)) return 0x7FFFFFFF;
+    return static_cast<std::int32_t>(value);
+}
+// `div`: lo the quotient, hi the remainder, both toward zero; INT_MIN / -1 gives INT_MIN and 0 (no host trap), and a
+// zero divisor leaves hi = the dividend and lo = -1 (dividend >= 0) or 1, as Allegrex does.
+void divide(psprecomp::AllegrexContext &ctx, std::uint32_t dividend, std::uint32_t divisor) {
+    const auto a = static_cast<std::int32_t>(dividend);
+    const auto b = static_cast<std::int32_t>(divisor);
+    if (b == 0) { ctx.lo = a >= 0 ? 0xFFFFFFFFu : 1u; ctx.hi = dividend; return; }
+    if (b == -1) { ctx.lo = static_cast<std::uint32_t>(0u - dividend); ctx.hi = 0u; return; }
+    ctx.lo = static_cast<std::uint32_t>(a / b);
+    ctx.hi = static_cast<std::uint32_t>(a % b);
+}
 // A `jal` with the registers as they stand (the caller's frame already open); v0 / v1 / f0 back as the callee left them.
 void call_here(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target) {
     const GuestResult result = call_guest(rt, ctx, target, {}, {});
     ctx.gpr[2] = result.v0;
     ctx.gpr[3] = result.v1;
     ctx.fpr[0] = result.f0;
+}
+// The same inside a frame of `bytes` (`addiu sp, sp, -bytes; sw ra; jal; ...; jr ra`).
+void call_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target, std::uint32_t bytes) {
+    GuestFrame frame(ctx, bytes);
+    call_here(rt, ctx, target);
 }
 
 using u32 = std::uint32_t;
@@ -81,6 +111,13 @@ private:
     float fpr_[12];
 };
 
+u32 signed_byte(psprecomp::Runtime &rt, u32 address) {
+    return static_cast<u32>(static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(address))));
+}
+u32 signed_half(psprecomp::Runtime &rt, u32 address) {
+    return static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(address))));
+}
+
 // A `jal` with a0.. loaded from `arguments` first; v0 / v1 / f0 as the callee left them.
 std::uint32_t call_args(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t target,
                         std::initializer_list<std::uint32_t> arguments) {
@@ -131,6 +168,64 @@ void func_08B1EDE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, state + 0x9C0u, 0u);
     G[2] = frame.at(0u) + ((((upper & 0x80000000u) | (lower & 0x7FFFFFFFu)) & 1u) << 2);
 }
+// 0x08BD344C (a0 = the output block, a1..a2 = a range of halfwords, a3 = a block of the context): for each halfword in the
+// range, 0x089063A8 (a0 = the block's +0xC, a1 = its +0x8) decides; when it answers non-zero, 0x08BD32A8 gets the halfword,
+// 0x08906304 gets a pointer computed from the halfword (+0x30 of the block, 60 times the halfword, plus 4) and 0x08AF10C4
+// follows. The output block gets the context words and returns as the output pointer.
+void func_08BD344C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    auto &F = ctx.fpr;
+    GuestFrame frame(ctx, 0x50u);
+    put(rt, frame.at(0x40u), G[30]);
+    put(rt, frame.at(0x38u), G[22]);
+    put(rt, frame.at(0x34u), G[21]);
+    put(rt, frame.at(0x2Cu), G[19]);
+    put(rt, frame.at(0x3Cu), G[23]);
+    put(rt, frame.at(0x30u), G[20]);
+    put(rt, frame.at(0x28u), G[18]);
+    put(rt, frame.at(0x44u), G[31]);
+    put(rt, frame.at(0x24u), G[17]);
+    put(rt, frame.at(0x20u), G[16]);
+    const u32 first_word = word(rt, G[7]);
+    put(rt, frame.at(0x10u), first_word);
+    const u32 fp = word(rt, G[7] + 0x10u);
+    const u32 context_c = word(rt, G[7] + 0xCu);
+    const u32 context_4 = word(rt, G[7] + 0x4u);
+    const u32 context_8 = word(rt, G[7] + 0x8u);
+    const u32 out = G[4];
+    const u32 end = G[6];
+    u32 cursor = G[5];
+    while (cursor != end) {
+        const u32 index = load16(cursor);
+        G[4] = context_c;
+        G[5] = context_8;
+        G[6] = index;
+        call_here(rt, ctx, 0x089063A8u);
+        cursor += 2u;
+        if (G[2] == 0u) continue;
+        store16(frame.at(0x0u), index);
+        G[4] = context_4;
+        G[5] = frame.at(0x0u);
+        call_here(rt, ctx, 0x08BD32A8u);
+        const u32 slot = G[2];
+        const u32 block = word(rt, context_c + 0x30u) + ((index << 6) - (index << 4)) + 4u;
+        G[4] = fp;
+        G[5] = block;
+        call_here(rt, ctx, 0x08906304u);
+        F[12] = F[0];
+        G[4] = first_word;
+        G[5] = slot;
+        call_here(rt, ctx, 0x08AF10C4u);
+    }
+    G[2] = out;
+    G[3] = first_word;
+    put(rt, out + 0x10u, fp);
+    put(rt, out + 0x4u, context_4);
+    put(rt, out + 0x8u, context_8);
+    put(rt, out, first_word);
+    put(rt, out + 0xCu, context_c);
+    G[31] = word(rt, frame.at(0x44u));
+}
+
 #undef G
 #undef load8
 #undef load16
@@ -144,3 +239,4 @@ void func_08B1EDE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT278(0x0884FE7Cu, func_0884FE7C, Word);  // no comparable synthetic case yet
 // HOT278(0x0885046Cu, func_0885046C, Word);  // no comparable synthetic case yet
 HOT278(0x08B1EDE8u, func_08B1EDE8, Word);
+HOT278(0x08BD344Cu, func_08BD344C, Word);

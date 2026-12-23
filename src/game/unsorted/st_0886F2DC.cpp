@@ -85,24 +85,6 @@ void func_0887104C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, 0x08CBF428u);
 }
 
-// Resets `self` (a0): sets the vtable 0x08CBFA98, calls 0x088740A8(self[0xC]), calls virtual slot 0 with
-// (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the vtable 0x08CBF428.
-void func_088742C8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    call(rt, ctx, 0x088740A8u, {word(rt, self + 0xCu)});
-    put(rt, self, 0x08CBFA98u);
-    const u32 object = word(rt, self + 0x10u);
-    if (object != 0u) {
-        call_virtual(rt, ctx, object, 0u, {object, word(rt, self + 0xCu)});
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 0x10u, 0u);
-    }
-    give(ctx, 0x08CBF428u);
-    put(rt, self, 0x08CBF428u);
-}
-
 // Walks the 0x14-byte records from 0x08C891F0 while their first word (a name) is non-null, calling 0x08B7B8C4(name, a1)
 // for each; returns the first record whose call gives 0, or 0 when the walk ends.
 void func_08875330(Runtime &rt, AllegrexContext &ctx) {
@@ -140,46 +122,6 @@ void func_088757EC(Runtime &rt, AllegrexContext &ctx) {
         release = true;
     }
     if (release) tail_call(ctx, 0x0886AB7Cu, {found});
-}
-
-// Advances the stream of `self` (a0) with the owner held by `holder` (a1): notifies 0x0886B30C, then while
-// 0x0886BAEC says 0 either walks the owner's cursor (0x08875AD8 then +0x28 until the end or a zero byte) or releases
-// the owner's slot item (counts +4/+8, virtual slots 8 and 0xC) and drops self's counter at +0x82C; v0 = counter - 1.
-void func_08875DB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 holder = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    call(rt, ctx, 0x0886B30Cu, {word(rt, self), word(rt, word(rt, holder) + 0x30u)});
-    for (;;) {
-        if (call(rt, ctx, 0x0886BAECu, {word(rt, self)}) != 0u) return;
-        const u32 owner = word(rt, holder);
-        if (word(rt, owner + 0x28u) != word(rt, owner + 0x2Cu)) {
-            call(rt, ctx, 0x08875AD8u, {self, word(rt, owner + 0x28u)});
-            const u32 stream = word(rt, holder);
-            put(rt, stream + 0x28u, word(rt, stream + 0x28u) + 1u);
-            if (s8_at(rt, word(rt, stream + 0x28u)) != 0) {
-                while (word(rt, stream + 0x28u) != word(rt, stream + 0x2Cu)) {
-                    put(rt, stream + 0x28u, word(rt, stream + 0x28u) + 1u);
-                    if (s8_at(rt, word(rt, stream + 0x28u)) == 0) break;
-                }
-            }
-            continue;
-        }
-        const u32 slot = owner + u8_at(rt, owner + 0x25u) * 8u + 0x10u;
-        const u32 item = word(rt, slot + 8u);
-        put(rt, slot + 4u, 0u);
-        put(rt, slot + 8u, 0u);
-        if (item != 0u && count_down(rt, ctx, item + 4u)) {
-            call_virtual(rt, ctx, item, 8u, {item});
-            if (count_down(rt, ctx, item + 8u)) call_virtual(rt, ctx, item, 0xCu, {item});
-        }
-        call(rt, ctx, 0x0886BB1Cu, {word(rt, self)});
-        const s32 pending = signed_of(word(rt, self + 0x82Cu));
-        give(ctx, static_cast<u32>(pending - 1));
-        if (pending > 0) put(rt, self + 0x82Cu, static_cast<u32>(pending - 1));
-        return;
-    }
 }
 
 // Initialises the stream `self` (a0) with the word (a1) at +0, clears +4 and +8, constructs the members at +0x10,
@@ -221,9 +163,7 @@ void func_08877354(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x0886F2DCu, gt::game::st_0886F2DC::func_0886F2DC, gt::ReturnKind::Word);
 GT_DECOMP(0x0887104Cu, gt::game::st_0886F2DC::func_0887104C, gt::ReturnKind::Word);
-GT_DECOMP(0x088742C8u, gt::game::st_0886F2DC::func_088742C8, gt::ReturnKind::Word);
 GT_DECOMP(0x08875330u, gt::game::st_0886F2DC::func_08875330, gt::ReturnKind::Word);
 GT_DECOMP(0x088757ECu, gt::game::st_0886F2DC::func_088757EC, gt::ReturnKind::Word);
-GT_DECOMP(0x08875DB0u, gt::game::st_0886F2DC::func_08875DB0, gt::ReturnKind::Word);
 GT_DECOMP(0x0887661Cu, gt::game::st_0886F2DC::func_0887661C, gt::ReturnKind::Word);
 GT_DECOMP(0x08877354u, gt::game::st_0886F2DC::func_08877354, gt::ReturnKind::Word);

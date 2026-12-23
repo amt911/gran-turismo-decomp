@@ -110,6 +110,31 @@ private:
 // 0x08C7B010(&third, &second)); a nonzero answer either time returns -1 in v0 and v1, everything zero goes on in
 // 0x08B2DE94(&third) and returns its answer.
 
+// 0x08AD6854 (a0 = object, a1 = count, a2 = stride): the count padded to a multiple of four times the stride, and
+// three steps over it: 0x08C3E138(object, count, stride), 0x08B2AE10(object + 0x1C, stride), 0x08B2B5E0(bytes); then
+// 0x08B2B760(object, answer, bytes, padded) finishes. v0 = its answer.
+void func_08AD6854(Runtime &rt, AllegrexContext &ctx) {
+    const u32 self = ctx.gpr[4];
+    const u32 count = ctx.gpr[5];
+    const u32 stride = ctx.gpr[6];
+    const u32 padded = (count + 3u) & ~3u;
+    const u32 bytes = stride * padded;
+    u32 answer = 0u;
+    {
+        SavedRegisters saved(ctx);
+        GuestFrame frame(ctx, 0x20u);
+        ctx.gpr[16] = padded;
+        ctx.gpr[17] = stride;
+        ctx.gpr[18] = self;
+        ctx.gpr[19] = bytes;
+        call_keep(rt, ctx, 0x08C3E138u, {self, count, stride});
+        call_keep(rt, ctx, 0x08B2AE10u, {self + 0x1Cu, stride});
+        answer = call_keep(rt, ctx, 0x08B2B5E0u, {bytes});
+    }
+    ctx.gpr[2] = answer;
+    tail_call(ctx, 0x08B2B760u, {self, answer, bytes, padded});
+}
+
 // 0x08B2F060: one-time setup behind the byte at 0x08D6915C. The byte gates the body: a nonzero byte returns it in
 // v0; zero stores 1 there and runs 0x08B2E314(0, 0), 0x08B2E134(answer) and 0x08B1B92C(&block + 8, &block, answer, 0),
 // keeping the last answer at 0x08D69158. The block is zero, 0x1000, 0x08B2EFF8 and zero.
@@ -241,6 +266,27 @@ void func_08B643A8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B1297C (a0 = this, a1 = a holder): the state record at *(holder + 0x10); a non-negative first word is released
 // (0x08B33A24), a positive word +0x10 adds this[0x254] to word +4, and 0x08B11F8C(this, this + 0xAC,
 // word + 4 + word + 8) answers: word +0x10 becomes -1 and word 0 the answer.
+
+// 0x08A56630 (a0 = out, a1 = holder, a2 = value): the helper at *(holder + 0x14) (reported when null through
+// 0x08A5BB7C(0x08CAF798)) answers through slot 0x140 with (out, helper, holder, value); v0 = out.
+void func_08A56630(Runtime &rt, AllegrexContext &ctx) {
+    const u32 out = ctx.gpr[4];
+    const u32 holder = ctx.gpr[5];
+    const u32 value = ctx.gpr[6];
+    SavedRegisters saved(ctx);
+    GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[19] = out;
+    ctx.gpr[18] = holder;
+    ctx.gpr[17] = value;
+    const u32 helper = word(rt, holder + 0x14u);
+    ctx.gpr[16] = helper;
+    if (helper == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
+    const u32 table = word(rt, helper);
+    ctx.gpr[3] = table;
+    ctx.gpr[2] = word(rt, table + 0x140u);
+    call_keep(rt, ctx, word(rt, table + 0x140u), {out, helper, holder, value});
+    ctx.gpr[2] = out;
+}
 
 // 0x08B38C78 (a0 = the record, a1 = a halfword, a2 / a3 = two shared records): vtables 0x08CDA928, 0x08CDA8E8 and
 // 0x08CDA8F8, the halfword at +8, zeros at +4 and +0x10, the shared records at +0x18 / +0x20 with one more reference
@@ -411,8 +457,10 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16::name, gt::ReturnKind::kind)
+NEW16(0x08AD6854u, func_08AD6854, Word);
 NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
+NEW16(0x08A56630u, func_08A56630, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /

@@ -199,59 +199,6 @@ void func_08C733EC(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, underflow, {self});
 }
 
-// Compares the string *a0 (length at -0xC) with the C string a1: memcmp of the shorter length, else the difference of the lengths.
-void func_08C73E84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 text = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 length = word(rt, data - 0xCu);
-    const u32 text_length = call(rt, ctx, guest::strlen, {text});
-    const u32 shorter = text_length < length ? text_length : length;
-    if (call(rt, ctx, guest::memcmp, {data, text, shorter}) == 0u) give(ctx, length - text_length);
-}
-
-// Compares a2 characters from position a1 of the string *a0 with the string *a3 (lengths at -0xC); throws if a1 is past the end.
-void func_08C73FE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 position = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 length = word(rt, data - 0xCu);
-    if (length < position) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});  // the out-of-range throw: does not return
-        return;
-    }
-    const u32 other = word(rt, argument(ctx, 3));
-    const u32 rest = length - position;
-    const u32 other_length = word(rt, other - 0xCu);
-    const u32 cut = count < rest ? count : rest;
-    const u32 shorter = other_length < cut ? other_length : cut;
-    if (call(rt, ctx, guest::memcmp, {data + position, other, shorter}) == 0u) give(ctx, cut - other_length);
-}
-
-// Compares a2 characters from position a1 of the string *a0 (length at -0xC) with the C string a3; throws if a1 is past the end.
-void func_08C74110(Runtime &rt, AllegrexContext &ctx) {
-    const u32 position = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    const u32 text = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u}, {31u, 0x34u}});
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 length = word(rt, data - 0xCu);
-    if (length < position) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});  // the out-of-range throw: does not return
-        return;
-    }
-    const u32 rest = length - position;
-    const u32 cut = count < rest ? count : rest;
-    const u32 text_length = call(rt, ctx, guest::strlen, {text});
-    const u32 shorter = text_length < cut ? text_length : cut;
-    if (call(rt, ctx, guest::memcmp, {data + position, text, shorter}) == 0u) give(ctx, cut - text_length);
-}
-
 } // namespace st_08C6F458
 } // namespace gt::game
 
@@ -262,6 +209,3 @@ GT_DECOMP(0x08C70314u, gt::game::st_08C6F458::func_08C70314, gt::ReturnKind::Wor
 GT_DECOMP(0x08C703ACu, gt::game::st_08C6F458::func_08C703AC, gt::ReturnKind::Word);
 GT_DECOMP(0x08C72FC4u, gt::game::st_08C6F458::func_08C72FC4, gt::ReturnKind::Word);
 GT_DECOMP(0x08C733ECu, gt::game::st_08C6F458::func_08C733EC, gt::ReturnKind::Word);
-GT_DECOMP(0x08C73E84u, gt::game::st_08C6F458::func_08C73E84, gt::ReturnKind::Word);
-GT_DECOMP(0x08C73FE0u, gt::game::st_08C6F458::func_08C73FE0, gt::ReturnKind::Word);
-GT_DECOMP(0x08C74110u, gt::game::st_08C6F458::func_08C74110, gt::ReturnKind::Word);

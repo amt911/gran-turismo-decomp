@@ -125,56 +125,6 @@ void func_0881DF14(Runtime &rt, AllegrexContext &ctx) {
     move_holder_005(rt, ctx, out, list_holder);
 }
 
-// Gives `out` (a0) a new list with, for each car name in the argument list (a3), an item for every entry of that car whose
-// byte at +2 has a non-zero low nibble, or one empty item when it has none. a1 refers to the car collection.
-void func_0881E0AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const u32 reference = argument(ctx, 1);
-    const u32 arguments = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 empty_item = frame.at(0u);
-    const u32 item = frame.at(4u);
-    const u32 names_holder = frame.at(0xCu);
-    const u32 list_holder = frame.at(0x10u);
-    const u32 engine = engine_of_005(rt, ctx, frame.at(8u), reference);
-    call(rt, ctx, 0x08A98674u, {names_holder, arguments});
-    call(rt, ctx, 0x08A98A70u, {list_holder});
-    for (u32 index = 0u;; ++index) {
-        const u32 names = word(rt, names_holder);
-        if (names == 0u) call(rt, ctx, guest::null_object_check, {0x08C99264u});
-        const u32 begin = word(rt, names + 0x14u);
-        const s32 size = signed_of(word(rt, names + 0x18u) - begin) >> 2;
-        if (!(index < static_cast<u32>(size))) break;
-        const u32 name_object = word(rt, begin + index * 4u);
-        if (name_object == 0u) call(rt, ctx, guest::null_object_check, {0x08C98EFCu});
-        const u32 code_low = call_virtual(rt, ctx, name_object, 0x50u, {name_object});
-        const u32 code_high = given_high(ctx);
-        const s32 count = signed_of(call(rt, ctx, 0x08930458u, {code_low, code_high}));
-        const u32 entries = call(rt, ctx, 0x0881A840u, {engine, 0u, code_low, code_high});
-        bool added = false;
-        for (s32 position = 0; position < count; ++position) {
-            const u32 flags = u8_at(rt, entries + static_cast<u32>(position) + 2u) & 0xFu;
-            if (flags == 0u) continue;
-            const u32 list = word(rt, list_holder);
-            if (list == 0u) call(rt, ctx, guest::null_object_check, {0x08C99264u});
-            call(rt, ctx, 0x0884CD28u, {item, 0u, code_low, code_high, static_cast<u32>(position), flags});
-            push_holder_005(rt, ctx, list + 0x14u, item);
-            call(rt, ctx, guest::holder_destroy, {item});
-            added = true;
-        }
-        if (added) continue;
-        const u32 list = word(rt, list_holder);
-        if (list == 0u) call(rt, ctx, guest::null_object_check, {0x08C99264u});
-        call(rt, ctx, 0x0884CD28u, {empty_item, 0u, code_low, code_high, 0u, 0u});
-        push_holder_005(rt, ctx, list + 0x14u, empty_item);
-        call(rt, ctx, guest::holder_destroy, {empty_item});
-    }
-    give(ctx, out);
-    if (out != list_holder) call(rt, ctx, guest::holder_reset, {out, word(rt, list_holder)});
-    call(rt, ctx, guest::holder_destroy, {list_holder});
-    call(rt, ctx, guest::holder_destroy, {names_holder});
-}
-
 // When the count (a2) is positive, asks 0x0881B950 about the collections referred to by a1 and a3 and gives `out` (a0) a new
 // object whose two members are the two integers it answered.
 void func_0881E458(Runtime &rt, AllegrexContext &ctx) {
@@ -285,7 +235,6 @@ void func_0881EAD0(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x0881D994u, gt::game::st_0881D994::func_0881D994, gt::ReturnKind::Word);
 GT_DECOMP(0x0881DB64u, gt::game::st_0881D994::func_0881DB64, gt::ReturnKind::Word);
 GT_DECOMP(0x0881DF14u, gt::game::st_0881D994::func_0881DF14, gt::ReturnKind::Word);
-GT_DECOMP(0x0881E0ACu, gt::game::st_0881D994::func_0881E0AC, gt::ReturnKind::Word);
 GT_DECOMP(0x0881E458u, gt::game::st_0881D994::func_0881E458, gt::ReturnKind::Word);
 GT_DECOMP(0x0881E5B0u, gt::game::st_0881D994::func_0881E5B0, gt::ReturnKind::Word);
 GT_DECOMP(0x0881E9C4u, gt::game::st_0881D994::func_0881E9C4, gt::ReturnKind::Word);
