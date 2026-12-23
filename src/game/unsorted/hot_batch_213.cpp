@@ -1117,7 +1117,6 @@ void func_08C3EE20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[5] = first;
     jump(ctx, 0x08C3ED78u);
 }
-void func_08C4929C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[5] - 1u; G[3] = (G[2] >> 31) + G[2]; G[13] = G[4]; G[2] = G[5] << 1; G[4] = (static_cast<std::int32_t>(G[6]) < static_cast<std::int32_t>(G[5]) ? 1u : 0u); G[10] = G[5]; G[7] = sext(G[7], 16); G[5] = word(rt, G[8]); G[11] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[12] = G[2] + G[13]; G[15] = word(rt, G[8] + 4u); if (G[4] != 0u) { G[3] = G[7] << 4; G[2] = G[7] << 8; G[14] = G[2] - G[3]; G[8] = G[5] << 2; for (;;) { G[2] = G[11] << 1; G[12] = G[2] + G[13]; G[9] = sext(load16(G[12]), 16); G[3] = word(rt, G[15]); G[5] = G[11] - 1u; G[4] = G[9] << 4; G[2] = G[9] << 8; G[2] -= G[4]; G[2] = G[3] + G[2]; G[3] = G[14] + G[3]; G[2] += G[8]; G[3] += G[8]; ctx.fpr[1] = float_at(rt, G[2] + 0x98u); ctx.fpr[0] = float_at(rt, G[3] + 0x98u); G[2] = G[5] >> 31; G[4] = (G[10] << 1) + G[13]; const bool stop = ctx.fpr[0] <= ctx.fpr[1]; G[2] += G[5]; G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); if (stop) { G[12] = G[4]; break; } G[10] = G[11]; G[11] = G[2]; G[2] = (static_cast<std::int32_t>(G[6]) < static_cast<std::int32_t>(G[10]) ? 1u : 0u); store16(G[4], G[9]); if (G[2] == 0u) break; } } store16(G[12], G[7]); }
 // Copy constructor of a class with virtual bases: the three vtable displacements of the source (words at -0xC of its vtables)
 // place the copied fields in the destination, the destination's own vtable is written, and func_08C54A7C runs on the base
 // found through the new vtable (a1 = the caller's a2).
@@ -1198,6 +1197,5 @@ HOT213(0x08B47588u, func_08B47588, Word);
 HOT213(0x08BBE958u, func_08BBE958, Word);
 HOT213(0x08BE7828u, func_08BE7828, Word);
 HOT213(0x08C3EE20u, func_08C3EE20, Word);
-HOT213(0x08C4929Cu, func_08C4929C, Word);
 // HOT213(0x08C5518Cu, func_08C5518C, Word);  // no comparable synthetic case yet
 HOT213(0x08C74FACu, func_08C74FAC, Word);

@@ -1959,9 +1959,6 @@ void func_08C20AD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Moves the field at +4 of the object (a0) down by the delta (a2 - a1): calls 0x08B79BAC (a0 = a1, a1 = a2, a2 = word(+4) - a2), then
 // 0x08C24A18 (a0 = that value + a1, a1 = word(+4), a2 = sp), then subtracts the delta from word(+4). v0 = a1.
 void func_08C24A70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[4]; G[18] = G[5]; G[17] = G[6] - G[18]; G[16] = word(rt, G[4] + 4u); G[4] = G[5]; G[5] = G[6]; G[16] -= G[6]; G[6] = G[16]; call_here(rt, ctx, 0x08B79BACu); G[5] = word(rt, G[19] + 4u); G[4] = G[16] + G[18]; G[6] = frame.at(0u); call_here(rt, ctx, 0x08C24A18u); G[3] = word(rt, G[19] + 4u); G[2] = G[18]; G[3] -= G[17]; put(rt, G[19] + 4u, G[3]); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Copies `count` 12-byte records from the source (a0, stop a1) to the destination (a2). A non-null destination gets the word at +0, the
-// byte at +8, and between them the call 0x08AAE214 (dst + 4, src + 4). v0 = the destination after the last record (a2 when a0 == a1).
-void func_08C3564C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[5]; G[18] = G[4]; G[16] = G[6]; if (G[4] != G[5]) { G[17] = G[4]; do { G[4] = G[16] + 4u; G[5] = G[18] + 4u; G[17] += 0xCu; if (G[16] != 0u) { G[2] = word(rt, G[18]); put(rt, G[16], G[2]); call_here(rt, ctx, 0x08AAE214u); G[2] = load8(G[18] + 8u); store8(G[16] + 8u, G[2]); } G[18] = G[17]; G[16] += 0xCu; } while (G[19] != G[17]); } G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 // Sets the header of the object at a0 to 0x08CDBAD8. When the byte at +0x64 is set, the non-null pointers at +0x8, +0x14 and +0x1C go to
 // 0x08B61FC0. Then 0x08B5C280 runs on the object, and the function tail-jumps to 0x08B64654 with a0 = the object.
 void func_08C596A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1986,10 +1983,6 @@ void func_08C596A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08B64654u);
 }
-// Sets up the object at a0: 0x08CDC454 at +0, 0x08CDC47C at +0xB0, and 0x08CDC468 at +8 (its address is a0 + 0xC for the first call).
-// Calls 0x08C786B4 (a0 + 0xC), then 0x08C553B0 (object, 0x08CDC424), then sets +0xB0 to 0x08CDB088 and calls 0x08B6543C on +0xB0.
-// The function tail-jumps to 0x08B64654 with a0 = the object.
-void func_08C78744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CDC454u; G[16] = G[4]; G[3] = 0x08CDC468u; put(rt, G[4], G[2]); G[2] = 0x08CDC47Cu; put(rt, G[16] + 0xB0u, G[2]); G[4] += 0xCu; put(rt, G[16] + 8u, G[3]); call_here(rt, ctx, 0x08C786B4u); G[5] = 0x08CDC424u; G[4] = G[16]; call_here(rt, ctx, 0x08C553B0u); G[2] = 0x08CDB088u; G[4] = G[16] + 0xB0u; put(rt, G[16] + 0xB0u, G[2]); call_here(rt, ctx, 0x08B6543Cu); G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B64654u); }
 // Builds the object at a0: 0x08CDC314 at +0 and 0x08CDC328 at +0xAC, then calls 0x08C786B4 on a0 + 8. Then it reads the table at 0x08CDC2F8:
 // p = word(+4), q = word(+8). p goes to +0, q to (object + word(p - 0xC)), +4 is cleared, and 0x08CDB088 goes to +0xAC. The function
 // tail-jumps to 0x08B6543C with a0 = object + 0xAC.
@@ -2095,7 +2088,5 @@ HOT196(0x08BE6BD4u, func_08BE6BD4, Word);
 HOT196(0x08BE9EECu, func_08BE9EEC, Word);
 // HOT196(0x08C20AD0u, func_08C20AD0, Word);  // no comparable synthetic case yet
 // HOT196(0x08C24A70u, func_08C24A70, Word);  // no comparable synthetic case yet
-HOT196(0x08C3564Cu, func_08C3564C, Word);
 HOT196(0x08C596A4u, func_08C596A4, Word);
-HOT196(0x08C78744u, func_08C78744, Word);
 // HOT196(0x08C79828u, func_08C79828, Word);  // no comparable synthetic case yet

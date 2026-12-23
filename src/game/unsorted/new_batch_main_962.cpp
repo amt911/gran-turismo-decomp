@@ -311,39 +311,6 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 // second answer, the word +0x10 of that answer goes to sp+0x20, 0x08BEFE64 builds the value from the local at sp and
 // the local is released.
 
-// 0x08C268C0 (a0 = this, a1 = a tag, a2 = pointer to the holder, t0 = argument): 0x08A76ABC builds the local at
-// sp+8 from the argument; two pointer-to-member calls run (members at this + 0x18 / + 0x14 and + 0x20 / + 0x1C), the
-// second writing into sp and taking sp+8 as its third argument; 0x08BF7C60 builds the value at sp+4 from sp and the
-// three locals are released.
-void func_08C268C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = frame.at(8u);
-    ctx.gpr[19] = ctx.gpr[5];
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = ctx.gpr[6];
-    call(rt, ctx, 0x08A76ABCu, {frame.at(8u), ctx.gpr[8]});
-    const u32 object = word(rt, ctx.gpr[16]);
-    const u32 member0 = word(rt, self + 0x18u);
-    const u32 adjust0 = word(rt, self + 0x14u);
-    u32 this_pointer = 0u;
-    const u32 target0 = member_target(rt, object, member0, adjust0, this_pointer);
-    if ((member0 & 1u) != 0u) ctx.gpr[2] = word(rt, this_pointer) + adjust0;
-    call(rt, ctx, target0, {this_pointer, member0, adjust0, target0});
-    const u32 first = ctx.gpr[2];
-    const u32 member1 = word(rt, self + 0x20u);
-    const u32 adjust1 = word(rt, self + 0x1Cu);
-    const u32 target1 = member_target(rt, first, member1, adjust1, this_pointer);
-    indirect(rt, ctx, target1, {frame.at(0u), this_pointer, frame.at(8u)});
-    ctx.gpr[16] = frame.at(4u);
-    call(rt, ctx, 0x08BF7C60u, {frame.at(4u), frame.at(0u)});
-    if (ctx.gpr[19] != frame.at(4u)) call(rt, ctx, 0x08A5BAD8u, {ctx.gpr[19], word(rt, frame.at(4u))});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-}
-
 } // namespace
 } // namespace new_batch_main_962
 } // namespace gt::game
@@ -354,6 +321,5 @@ NEW962(0x08B33790u, func_08B33790, Word);
 NEW962(0x08B5DF40u, func_08B5DF40, Word);
 NEW962(0x08BDD558u, func_08BDD558, Word);
 NEW962(0x08C0C0E4u, func_08C0C0E4, Word);
-NEW962(0x08C268C0u, func_08C268C0, Word);
 NEW962(0x08C27344u, func_08C27344, Word);
 NEW962(0x08C27B50u, func_08C27B50, Word);

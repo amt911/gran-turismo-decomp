@@ -453,50 +453,6 @@ void func_08B637DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 last = call_set(rt, ctx, 0x08B63614u, {cursor + 1u, frame.at(0u), cursor});
     put(rt, dest + 0x10u, last + word(rt, frame.at(0u)));
 }
-// 0x08B6F1B8 (a0:a1 = a double, v0:v1 = its unsigned 64-bit value): the double to unsigned 64-bit split, through the
-// soft-float pair helpers. y = func_08B71394 (multiply) of the double by 2^-32 (the pair at 0x08CB6918); z = func_08B6F110
-// (the double to unsigned 32-bit conversion) of y; w = func_08B71CE0 (int to double) of z. When z's sign bit is set (the
-// asm tests s0 = z with bltz), w = func_08B71328 (add) of w and 2^32 (the pair at 0x08CB6920) first. u = func_08B71394
-// (multiply) of w and -2^32 (the pair at 0x08CB6928); t = func_08B71328 (add) of the double and u; v0 = func_08B6F110
-// (the double to unsigned 32-bit conversion) of t, the remainder's word, and v1 = z, the quotient's word. The original
-// ORs s2 = 0 into v0 and s3 = z into v1 (both no-ops: s2 is 0 and s3 = z).
-void func_08B6F1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 double_low = ctx.gpr[4];
-    const u32 double_high = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x14u}, {21u, 0x10u}, {20u, 0xCu}, {19u, 0x8u}, {18u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[21] = double_high;
-    ctx.gpr[20] = double_low;
-    ctx.gpr[18] = 0u;
-    ctx.gpr[2] = high_half(0x08CB6918u);
-    const u32 scaled_low = call_set(rt, ctx, 0x08B71394u, {double_low, double_high, word(rt, 0x08CB6918u), word(rt, 0x08CB691Cu)});
-    const u32 scaled_high = ctx.gpr[3];
-    const u32 quotient = call_set(rt, ctx, 0x08B6F110u, {scaled_low, scaled_high});
-    ctx.gpr[16] = quotient;
-    ctx.gpr[19] = quotient;
-    const u32 shifted_low = call_set(rt, ctx, 0x08B71CE0u, {quotient});
-    const u32 shifted_high = ctx.gpr[3];
-    ctx.gpr[8] = shifted_low;
-    ctx.gpr[9] = shifted_high;
-    u32 base_low = shifted_low;
-    u32 base_high = shifted_high;
-    if (static_cast<s32>(quotient) < 0) {
-        ctx.gpr[2] = high_half(0x08CB6920u);
-        base_low = call_set(rt, ctx, 0x08B71328u, {base_low, base_high, word(rt, 0x08CB6920u), word(rt, 0x08CB6924u)});
-        base_high = ctx.gpr[3];
-        ctx.gpr[8] = base_low;
-        ctx.gpr[9] = base_high;
-    }
-    ctx.gpr[2] = high_half(0x08CB6928u);
-    const u32 product_low = call_set(rt, ctx, 0x08B71394u, {base_low, base_high, word(rt, 0x08CB6928u), word(rt, 0x08CB692Cu)});
-    const u32 product_high = ctx.gpr[3];
-    const u32 remainder_low = call_set(rt, ctx, 0x08B71328u, {double_low, double_high, product_low, product_high});
-    const u32 remainder_high = ctx.gpr[3];
-    const u32 result = call_set(rt, ctx, 0x08B6F110u, {remainder_low, remainder_high});
-    ctx.gpr[5] = 0u;
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = quotient;
-}
 // 0x08936748 (a0 = the owner, a3/a2 = arguments of 0x08936578, t0 = the out slot): 0x0893656C and 0x08936578 run first; when the
 // first returns 0x23, 0x08939920 gives a value that is not -1 to 0x08938EF0, and a short sequence of calls follows on the
 // owner's object at +0x2D0 (0x08B0CC04, 0x08B7BB6C, 0x08B7B9AC, 0x08B0C99C, then on success 0x08B0C5C0, 0x08937AF4, 0x08B0C650,
@@ -614,6 +570,5 @@ HOT304(0x08A2D610u, func_08A2D610, Word);
 HOT304(0x08A9FB90u, func_08A9FB90, Word);
 HOT304(0x08B0A1F0u, func_08B0A1F0, Word);
 HOT304(0x08B637DCu, func_08B637DC, Word);
-HOT304(0x08B6F1B8u, func_08B6F1B8, Word);
 HOT304(0x08936748u, func_08936748, Word);
 HOT304(0x089928A0u, func_089928A0, Word);

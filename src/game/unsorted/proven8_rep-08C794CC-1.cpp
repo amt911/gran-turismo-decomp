@@ -426,44 +426,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 // --- 0x08C27B50, 0x08C2D27C, 0x08C2F6A4, 0x08C38B2C, 0x08C39000, 0x08C39670, 0x08C3AC60, 0x08C3B134 ---
 // The same paired-object builder as 0x08C0C8F4 / 0x08C27344 (see make_paired_object), one vtable word each.
 
-// 0x08C794CC (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): 0x08C79B94's sibling: the record's four
-// words are copied into this (the third through the vtable adjust of its first, the fourth through the second's, the
-// word +4 cleared), 0x08C771D4 readies this + 8 with the record, 0x08C54A7C moves it in and 0x08C7835C inserts this
-// + 8 with a2 | 8; the insert's answer selects 0x08C54CFC with 0 or this + 0x14 | 4. v0 = the last call's result.
-void func_08C794CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[21] = record + 4u;
-    ctx.gpr[20] = record + 8u;
-    ctx.gpr[19] = ctx.gpr[6];
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = self + 8u;
-    ctx.gpr[16] = self;
-    const u32 word0 = word(rt, record + 4u);
-    const u32 high = word(rt, record);
-    const u32 last = word(rt, record + 0xCu);
-    const u32 adjust1 = word(rt, word0 - 0xCu);
-    put(rt, self + 4u, 0u);
-    const u32 adjust0 = word(rt, high - 0xCu);
-    const u32 word2 = word(rt, record + 8u);
-    put(rt, self + adjust1, word2);
-    put(rt, self, high);
-    put(rt, self + adjust0, last);
-    call(rt, ctx, 0x08C771D4u, {self + 8u, record});
-    const u32 moved = word(rt, self);
-    call(rt, ctx, 0x08C54A7Cu, {self + word(rt, moved - 0xCu), self + 8u, ctx.gpr[6]});
-    const u32 inserted = call(rt, ctx, 0x08C7835Cu, {self + 8u, ctx.gpr[19], ctx.gpr[18] | 8u}).v0;
-    // a2 still holds the insert's flags (a2 | 8) for the 0x08C54CFC call on both paths.
-    if (inserted != 0u) {
-        call(rt, ctx, 0x08C54CFCu, {self + word(rt, word(rt, self) - 0xCu), 0u, ctx.gpr[18] | 8u});
-    } else {
-        const u32 object = self + word(rt, word(rt, self) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {object, word(rt, object + 0x14u) | 4u, ctx.gpr[18] | 8u});
-    }
-}
-
 // 0x0881E9C4 (a0, a1, a2, a3 = two out words): a local is built by 0x0881BD98 and 0x0881B068 and released;
 // 0x0881BF5C fills two out words at sp+0x10 and sp+0xC. When both equal -1 the local at sp+4 goes to 0x08A97A6C
 // with 0 and is released; otherwise 0x0881AD9C's answer goes to 0x08A85B1C with the local at sp. v0 = the last
@@ -638,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p8::name, gt::ReturnKind::kind)
-NEW17(0x08C794CCu, func_08C794CC, Word);

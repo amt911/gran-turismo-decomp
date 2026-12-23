@@ -2236,10 +2236,6 @@ void func_08BAC3C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         slot += 0x20u;
     } while (end != slot);
 }
-// 0x08C49E50 (a0 = the first 0x54-byte record, a1 = one past the last, a2 = the first destination record): for each record from a0 up to a1,
-// its 0x54 bytes (five 16-byte blocks, then one word) are copied to the destination when that is not null; both advance by 0x54.
-// v0 = the last destination pointer.
-void func_08C49E50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[8] = G[4]; G[11] = G[5]; G[9] = G[6]; if (G[4] != G[5]) for (;;) { G[6] = G[8]; if (G[9] != 0u) { G[7] = G[9]; G[10] = G[8] + 0x50u; do { G[2] = word(rt, G[6]); G[3] = word(rt, G[6] + 4u); G[4] = word(rt, G[6] + 8u); G[5] = word(rt, G[6] + 0xCu); put(rt, G[7], G[2]); G[6] += 0x10u; G[7] += 0x10u; put(rt, G[7] - 0xCu, G[3]); put(rt, G[7] - 8u, G[4]); put(rt, G[7] - 4u, G[5]); } while (G[6] != G[10]); G[2] = word(rt, G[6]); put(rt, G[7], G[2]); } G[8] += 0x54u; G[9] += 0x54u; if (G[11] == G[8]) break; } G[2] = G[9]; }
 // 0x08C4F62C (a0 = the source object, a1 = a one-byte result, a2 = the growable array): clears the byte at a1, then appends the word at a0 + 8 to
 // the array: with the current element (a2 + 4) equal to the end (a2 + 8) the append goes through 0x08C4F48C(array, current, sp, value) with the
 // value twice in an 8-byte slot on the frame; otherwise the word and a copy of it are stored at the current element (before it and at +4) and the
@@ -2521,7 +2517,6 @@ HOT191(0x08B88374u, func_08B88374, Word);
 HOT191(0x08B92A3Cu, func_08B92A3C, Word);
 HOT191(0x08BA6000u, func_08BA6000, Word);
 HOT191(0x08BAC3C0u, func_08BAC3C0, Word);
-HOT191(0x08C49E50u, func_08C49E50, Word);
 HOT191(0x08C4F62Cu, func_08C4F62C, Word);
 // HOT191(0x08C66D44u, func_08C66D44, DoubleWord);  // no comparable synthetic case yet
 // HOT191(0x08C6843Cu, func_08C6843C, DoubleWord);  // no comparable synthetic case yet

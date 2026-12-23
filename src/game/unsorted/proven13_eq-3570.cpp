@@ -45,57 +45,6 @@ struct Saved {
     }
 };
 
-// 0x08C286C4 (a0 = a container: header at +4, root +8, first node +0xC, count +0x14; a1, a2 = a node range): erasing the whole range
-// destroys the tree (0x08C28648) and resets the header; otherwise each node is unlinked (0x08B5F444), its two members destroyed and
-// its 0x18 bytes freed.
-void func_08C286C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 last = ctx.gpr[6];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 header = self + 4u;
-    ctx.gpr[19] = self;
-    ctx.gpr[20] = last;
-    ctx.gpr[16] = first;
-    ctx.gpr[18] = first;
-    const u32 leftmost = word(rt, self + 0xCu);
-    ctx.gpr[2] = leftmost;
-    if (leftmost == first) {
-        ctx.gpr[21] = header;
-        if (last == header) {
-            const u32 root = word(rt, self + 8u);
-            call(rt, ctx, 0x08C28648u, {self, root});
-            put(rt, self + 0x10u, header);
-            put(rt, self + 0x14u, 0u);
-            put(rt, self + 0xCu, header);
-            put(rt, self + 8u, 0u);
-            return;
-        }
-    }
-    ctx.gpr[21] = header;
-    if (last == first) return;
-    u32 current = first;
-    u32 next;
-    do {
-        ctx.gpr[16] = current;
-        ctx.gpr[18] = current;
-        next = call(rt, ctx, 0x08B5F100u, {current});
-        ctx.gpr[18] = next;
-        const u32 erased = call(rt, ctx, 0x08B5F444u, {current, header});
-        const u32 second = erased + 0x10u;
-        ctx.gpr[17] = second;
-        ctx.gpr[16] = erased;
-        call(rt, ctx, 0x08A5B9ECu, {erased + 0x14u});
-        call(rt, ctx, 0x08A5B9ECu, {second});
-        call(rt, ctx, 0x08A5BC54u, {erased, 0x18u, 4u});
-        const u32 count = word(rt, self + 0x14u) - 1u;
-        ctx.gpr[2] = count;
-        put(rt, self + 0x14u, count);
-        current = next;
-    } while (next != last);
-}
-
 // The 0x08C576B4 family (a0 = a stream, a1 = a value): a sentry is built at sp (0x08C55FDC); when it is true the buffer object (+0x84 of
 // the virtual base) gets the virtual call `slot` with (buffer, sp+0x18, sp+0x10, base, sp+4, value); a non-zero error word at sp+4 is
 // or-ed into the state (0x08C54CFC). A null buffer calls 0x08B5A9FC (a guest throw). v0 = the stream.
@@ -160,4 +109,3 @@ void stream_insert(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 } // namespace gt::game
 
 #define MAIN3570(address, name) GT_DECOMP(address, gt::game::new_batch_main_3570_p13::name, gt::ReturnKind::Word)
-MAIN3570(0x08C286C4u, func_08C286C4);

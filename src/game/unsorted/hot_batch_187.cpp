@@ -1830,10 +1830,6 @@ void func_08C281AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08B64654u);
 }
-// 0x08C37B5C(a0 = object, a1 = a word): fills the four bytes at sp+0 from a1, byte i taking a1 >> (i*8) when [a0+0x1C] is zero and
-// a1 >> ((3-i)*8) otherwise (arithmetic shifts), then calls the virtual at vtable+0x108 with a0 = the object, a1 = sp and a2 = 4.
-// v0 = the callee's result.
-void func_08C37B5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = word(rt, G[4] + 0x1Cu); { GuestFrame frame(ctx, 0x20u); G[6] = 0u; G[9] = 3u; G[8] = 4u; do { G[2] = G[9] - G[6]; if (G[7] == 0u) G[2] = G[6]; G[2] <<= 3; G[3] = G[6] + frame.at(0u); G[2] = sra(G[5], G[2] & 31u); G[6] += 1u; store8(G[3], G[2]); } while (G[6] != G[8]); G[3] = word(rt, G[4]); G[5] = frame.at(0u); G[2] = word(rt, G[3] + 0x108u); G[6] = 4u; call_here(rt, ctx, G[2]); } }
 void func_08C37CC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = word(rt, G[4] + 0x1Cu); { GuestFrame frame(ctx, 0x20u); G[6] = 0u; G[9] = 3u; G[8] = 4u; do { G[2] = G[9] - G[6]; if (G[7] == 0u) G[2] = G[6]; G[2] <<= 3; G[3] = G[6] + frame.at(0u); G[2] = G[5] >> (G[2] & 31u); G[6] += 1u; store8(G[3], G[2]); } while (G[6] != G[8]); G[3] = word(rt, G[4]); G[5] = frame.at(0u); G[2] = word(rt, G[3] + 0x108u); G[6] = 4u; call_here(rt, ctx, G[2]); } }
 // Fills the 0x18-byte records from a0 up to a1 (exclusive) with the six words at a2 (the same block in every record).
 // Does nothing when a0 == a1. v1 = the block's first word, v0 = its last (sixth) word, as last read.
@@ -1895,17 +1891,6 @@ void func_08C7863C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B64654u, {self});
 }
-// 0x08C59328(a0 = object, a1 = a record, a2 = count, t0 = flags): copies the record (the word at a1 and the byte at a1+4) to sp+8
-// and calls the virtual at vtable+0x8 with a0 = the object, a1 = sp+8, a2 = count & 0xFF and t0 = sext(flags, 8).
-// v0 = the callee's v0; v1 = the word read at sp+4 after the callee's v1 low byte was stored there.
-void func_08C59328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[6] &= 0xFFu; G[8] = sext(G[8] & 0xFFu, 8u); G[9] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[12] = word(rt, G[5]); G[2] = word(rt, G[9] + 0x8u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[12]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
-// 0x08C59380(a0 = object, a1 = a record, a2 = count, t0 = flags): like 0x08C59328 but through the virtual at vtable+0xC.
-// v0 = the callee's v0; v1 = the word read at sp+4 after the callee's v1 low byte was stored there.
-void func_08C59380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[6] &= 0xFFu; G[8] = sext(G[8] & 0xFFu, 8u); G[10] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[11] = word(rt, G[5]); G[2] = word(rt, G[10] + 0xCu); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[11]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
-// 0x08C59B90(a0 = object, a1 = a record, a2 = kept, a3 = slots, t0 = flags): passes a3 as sext(a3, 8) and t0 as t0 & 0xFF and calls
-// the virtual at vtable+0x8 with a0 = the object and a1 = sp+8 holding the record (the word at a1 and the byte at a1+4).
-// v0 = the callee's v0; v1 = the word read at sp+4 after the callee's v1 low byte was stored there.
-void func_08C59B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[8] &= 0xFFu; G[9] = word(rt, G[4]); G[3] = load8(G[5] + 4u); G[10] = word(rt, G[5]); G[2] = word(rt, G[9] + 0x8u); G[5] = frame.at(8u); store8(frame.at(0xCu), G[3]); put(rt, frame.at(8u), G[10]); call_here(rt, ctx, G[2]); G[4] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[4]; G[5] = word(rt, frame.at(4u)); } G[3] = G[5]; }
 // Calls 0x08C74FAC(a0, delta, 0, 1) with delta = a1 - *a0, then writes -1 to the word before *a0.
 // Returns v0 = *a0 + delta, v1 = -1.
 void func_08C750C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[6] = sext(G[6] & 0xFFu, 8u); G[16] = G[5] - G[2]; G[8] = G[6]; G[17] = G[4]; G[5] = G[16]; G[6] = 0u; G[7] = 1u; call_here(rt, ctx, 0x08C74FACu); G[3] = 0xFFFFFFFFu; G[2] = word(rt, G[17]); put(rt, G[2] - 4u, G[3]); G[2] += G[16]; } G[16] = s0; G[17] = s1; }
@@ -2111,15 +2096,11 @@ HOT187(0x08BD2E5Cu, func_08BD2E5C, Word);
 HOT187(0x08BF0FB4u, func_08BF0FB4, Word);
 // HOT187(0x08C1FF18u, func_08C1FF18, Word);  // no comparable synthetic case yet
 HOT187(0x08C281ACu, func_08C281AC, Word);
-HOT187(0x08C37B5Cu, func_08C37B5C, Word);
 // HOT187(0x08C37CC0u, func_08C37CC0, Word);  // no comparable synthetic case yet
 HOT187(0x08C4AF5Cu, func_08C4AF5C, Word);
 // HOT187(0x08C4B078u, func_08C4B078, Word);  // no comparable synthetic case yet
 HOT187(0x08C53F94u, func_08C53F94, Word);
 HOT187(0x08C7863Cu, func_08C7863C, Word);
-HOT187(0x08C59328u, func_08C59328, DoubleWord);
-HOT187(0x08C59380u, func_08C59380, DoubleWord);
-HOT187(0x08C59B90u, func_08C59B90, DoubleWord);
 // HOT187(0x08C750C0u, func_08C750C0, Word);  // no comparable synthetic case yet
 HOT187(0x08C755A0u, func_08C755A0, Word);
 HOT187(0x08C76AA4u, func_08C76AA4, Word);

@@ -324,8 +324,6 @@ void func_08B94540(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B9688C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[18] = G[5]; if (G[4] != G[5]) { G[2] = 0x08D70000u; G[19] = 0x08D75298u; G[17] = G[4]; do { G[2] = word(rt, G[17]); G[5] = 0xFFFFFFFFu; G[16] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[16] != G[19]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u); } G[4] = G[17] + 0x4u; G[17] = G[4]; } while (G[4] != G[18]); } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 // Same as 0x08B9688C with 16-byte entries: releases each block (0x08B60804, 0x08B93554) unless it is the shared empty block 0x08D75298.
 void func_08BBE6F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[18] = G[5]; if (G[4] != G[5]) { G[2] = 0x08D70000u; G[19] = 0x08D75298u; G[17] = G[4]; do { G[2] = word(rt, G[17]); G[5] = 0xFFFFFFFFu; G[16] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[16] != G[19]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B93554u); } G[4] = G[17] + 0x10u; G[17] = G[4]; } while (G[4] != G[18]); } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Walks the list from a0 up to a1 (4-byte entries): releases each block through 0x08B60804 and 0x08B8542C unless it is the shared empty block 0x08D74FD0.
-void func_08C309E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[18] = G[5]; if (G[4] != G[5]) { G[2] = 0x08D70000u; G[19] = 0x08D74FD0u; G[17] = G[4]; do { G[2] = word(rt, G[17]); G[5] = 0xFFFFFFFFu; G[16] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[16] != G[19]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[17] + 0x4u; G[17] = G[4]; } while (G[4] != G[18]); } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
 void func_08C745A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     share_counted_buffer(rt, ctx);
 }
@@ -2123,7 +2121,6 @@ HOT198(0x08AA1DE8u, func_08AA1DE8, Word);
 HOT198(0x08B94540u, func_08B94540, Word);
 // HOT198(0x08B9688Cu, func_08B9688C, Word);  // no comparable synthetic case yet
 // HOT198(0x08BBE6F0u, func_08BBE6F0, Word);  // no comparable synthetic case yet
-HOT198(0x08C309E8u, func_08C309E8, Word);
 HOT198(0x08C745A8u, func_08C745A8, Word);
 HOT198(0x08C7464Cu, func_08C7464C, Word);
 // HOT198(0x08804028u, func_08804028, Word);  // no comparable synthetic case yet

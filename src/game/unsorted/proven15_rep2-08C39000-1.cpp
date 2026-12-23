@@ -424,59 +424,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 
 
 // --- 0x08C27B50, 0x08C2D27C, 0x08C2F6A4, 0x08C38B2C, 0x08C39000, 0x08C39670, 0x08C3AC60, 0x08C3B134 ---
-// The same paired-object builder as 0x08C0C8F4 / 0x08C27344 (see make_paired_object), one vtable word each.
-// 0x08C39000 (a0 = this, a1 = a tag, a2 = a pointer to two words, a3 = a pointer to two words). Its own body, not
-// make_paired_object: the argument registers are written only where the asm writes them, and a2 holds the high half
-// of 0x08B867AC (the empty first word's address) from the object's stores on. The object's vtable is 0x08CD5968;
-// +0x14 = a2[0], +0x18 = a2[1], +0x1C = a3[0], +0x20 = a3[1]. v0 = the last release's result.
-void func_08C39000(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 pair_a2 = ctx.gpr[6];
-    const u32 pair_a3 = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 first_word = word(rt, pair_a2);
-    const u32 second_word = word(rt, pair_a2 + 4u);
-    const u32 third_word = word(rt, pair_a3);
-    const u32 fourth_word = word(rt, pair_a3 + 4u);
-    ctx.gpr[16] = frame.at(8u);
-    ctx.gpr[18] = first_word;
-    ctx.gpr[19] = second_word;
-    ctx.gpr[20] = frame.at(4u);
-    ctx.gpr[21] = fourth_word;
-    ctx.gpr[22] = third_word;
-    ctx.gpr[23] = self;
-    ctx.gpr[4] = frame.at(8u);
-    call(rt, ctx, 0x08A69B3Cu);
-    ctx.gpr[4] = 0x24u;
-    ctx.gpr[5] = 4u;
-    const u32 object = call(rt, ctx, 0x08A5BC20u).v0;
-    ctx.gpr[17] = object;
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = frame.at(8u);
-    call(rt, ctx, 0x08A80214u);
-    put(rt, object, 0x08CD5968u);
-    ctx.gpr[2] = second_word;
-    ctx.gpr[3] = 0x08B867ACu;
-    ctx.gpr[4] = frame.at(8u);
-    ctx.gpr[5] = first_word;
-    ctx.gpr[6] = 0x08B80000u;
-    put(rt, object + 0x18u, second_word);
-    put(rt, object + 0x14u, first_word);
-    put(rt, object + 0x20u, fourth_word);
-    put(rt, object + 0x1Cu, third_word);
-    call(rt, ctx, 0x08A69D68u);
-    ctx.gpr[4] = frame.at(4u);
-    ctx.gpr[5] = frame.at(0u);
-    put(rt, frame.at(0u), object);
-    call(rt, ctx, 0x08A5D414u);
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = frame.at(4u);
-    call(rt, ctx, 0x08A7C5C8u);
-    ctx.gpr[4] = frame.at(4u);
-    call(rt, ctx, 0x08A5B9ECu);
-}
-
 // 0x08C794CC (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): 0x08C79B94's sibling: the record's four
 // words are copied into this (the third through the vtable adjust of its first, the fourth through the second's, the
 // word +4 cleared), 0x08C771D4 readies this + 8 with the record, 0x08C54A7C moves it in and 0x08C7835C inserts this
@@ -656,4 +603,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p15::name, gt::ReturnKind::kind)
-NEW17(0x08C39000u, func_08C39000, Word);

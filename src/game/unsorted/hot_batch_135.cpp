@@ -1163,89 +1163,6 @@ void func_088584A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {first});
 }
 
-// Reads n = func_08C319D8(stream, &n) key/value string pairs (func_08C32AD4(stream, &string) each) into the container
-// *a2. Without one, *a2 gets a new one (func_08A813F4, kAssign unless a2 is the local) and every pair is added with its
-// virtual slot 0xA0(container, &key, &value). With one, its virtual slot 0x90 decides: zero skips the pairs (read and
-// dropped); otherwise each key is looked up with slot 0xA4(&found, container, &key) into the value, which is read in
-// place when it was there and added with slot 0xA0 when not. The container reports 0x08CB30B8 through func_08A5BB7C
-// when null, each time it is fetched.
-void func_08C32D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t stream = ctx.gpr[5];
-    const std::uint32_t out = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t count_slot = frame.at(8u);
-    call_set(rt, ctx, 0x08C319D8u, {stream, count_slot});
-    const auto count = [&] { return word(rt, count_slot); };
-    const auto container = [&] {
-        const std::uint32_t object = word(rt, out);
-        ctx.gpr[4] = 0x08CB30B8u;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B8u});
-        ctx.gpr[3] = word(rt, object);
-        return object;
-    };
-    const auto read = [&](std::uint32_t text) { call_set(rt, ctx, 0x08C32AD4u, {stream, text}); };
-    const auto empty = [&](std::uint32_t text) { call_set(rt, ctx, 0x08A76AA0u, {text}); };
-    const auto destroy = [&](std::uint32_t text) { call_set(rt, ctx, 0x08A5B9ECu, {text}); };
-    const std::uint32_t existing = word(rt, out);
-    if (existing == 0u) {
-        call_set(rt, ctx, 0x08A813F4u, {frame.at(4u)});
-        assign_and_destroy(rt, ctx, out, frame.at(4u));
-        ctx.gpr[2] = count();
-        if (ctx.gpr[2] == 0u) return;
-        const std::uint32_t key = frame.at(0xCu), value = frame.at(0x10u);
-        for (std::uint32_t i = 0; i < count(); ++i) {
-            empty(key);
-            empty(value);
-            read(key);
-            read(value);
-            const std::uint32_t object = container();
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xA0u);
-            call_set(rt, ctx, ctx.gpr[2], {object, key, value});
-            destroy(value);
-            destroy(key);
-        }
-        return;
-    }
-    ctx.gpr[3] = word(rt, existing);
-    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x90u);
-    const std::uint32_t merge = call_set(rt, ctx, ctx.gpr[2], {existing}).v0;
-    ctx.gpr[2] = count();
-    if (ctx.gpr[2] == 0u) return;
-    if (merge == 0u) {
-        const std::uint32_t key = frame.at(0xCu), value = frame.at(0x10u);
-        for (std::uint32_t i = 0; i < count(); ++i) {
-            empty(key);
-            empty(value);
-            read(key);
-            read(value);
-            destroy(value);
-            destroy(key);
-        }
-        return;
-    }
-    const std::uint32_t found = frame.at(0u), value = frame.at(0xCu), key = frame.at(0x10u);
-    for (std::uint32_t i = 0; i < count(); ++i) {
-        empty(key);
-        empty(value);
-        read(key);
-        std::uint32_t object = container();
-        ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xA4u);
-        call_set(rt, ctx, ctx.gpr[2], {found, object, key});
-        call_set(rt, ctx, 0x08A5BAD8u, {value, word(rt, found)});
-        destroy(found);
-        if (word(rt, value) != 0u) {
-            read(value);
-        } else {
-            read(value);
-            object = container();
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0xA0u);
-            call_set(rt, ctx, ctx.gpr[2], {object, key, value});
-        }
-        destroy(value);
-        destroy(key);
-    }
-}
-
 // Batch 158: more members of the 0x08AA91F8 family (tools.family_rows), verified by synthetic cases.
 void func_08AA8F88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C313ACu); }
 void func_08AA9028(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { forward_checked(rt, ctx, 0x08C3139Cu); }
@@ -1336,7 +1253,6 @@ HOT135(0x08ABE778u, func_08ABE778, Word);
 HOT135(0x08A1FA54u, func_08A1FA54, Void);
 HOT135(0x0889A57Cu, func_0889A57C, Word);
 HOT135(0x088584A0u, func_088584A0, Word);
-HOT135(0x08C32D1Cu, func_08C32D1C, Word);
 // HOT135(0x08AA8F88u, func_08AA8F88, Void);  // no comparable synthetic case yet
 // HOT135(0x08AA9028u, func_08AA9028, Void);  // no comparable synthetic case yet
 // HOT135(0x08AA90B8u, func_08AA90B8, Void);  // no comparable synthetic case yet

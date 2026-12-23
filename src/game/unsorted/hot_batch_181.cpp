@@ -1862,7 +1862,6 @@ void func_08C470B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = destination;
 }
-void func_08C49F24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[8] = G[4]; G[7] = G[6]; if (G[4] != G[5]) { do { if (G[7] != 0u) { G[2] = load16(G[8]); G[3] = load16(G[8] + 2u); G[4] = load16(G[8] + 4u); store16(G[7], G[2]); store16(G[7] + 2u, G[3]); store16(G[7] + 4u, G[4]); } G[8] += 6u; G[7] += 6u; } while (G[5] != G[8]); } G[2] = G[7]; }
 // Drops a reference: a0 gets the vtable 0x08CDA8F8 and the object at word(a0 + 4) loses one count (stored at its +4). When that reaches zero, the object's
 // virtual at +4 is tail-called with the object as `this`.
 void func_08C50CCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1973,10 +1972,6 @@ void func_08C75C54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08C75AF8u, {self, source, length});
 }
-// 0x08C75C14: the length of a1 (0x08B35F60), then a tail call to 0x08C75AF8(a0, a1, length).
-// 0x08C75C54: the same shape as 0x08C75C14 — length of a1 (0x08B35F60), then a tail call to 0x08C75AF8.
-void func_08C76554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x20u); G[17] = G[4]; G[16] = G[6]; call_here(rt, ctx, 0x08C7464Cu); G[4] = G[17]; G[5] = G[16]; call_here(rt, ctx, 0x08C75D90u); G[2] = G[17]; } G[16] = s0; G[17] = s1; }
-
 #undef G
 #undef load8
 #undef load16
@@ -2161,7 +2156,6 @@ HOT181(0x08C1FC50u, func_08C1FC50, Word);
 HOT181(0x08C3C800u, func_08C3C800, Word);
 HOT181(0x08C46324u, func_08C46324, Float);
 HOT181(0x08C470B4u, func_08C470B4, Word);
-HOT181(0x08C49F24u, func_08C49F24, Word);
 HOT181(0x08C50CCCu, func_08C50CCC, Word);
 HOT181(0x08C50D0Cu, func_08C50D0C, Word);
 HOT181(0x08C74EE4u, func_08C74EE4, Word);
@@ -2170,4 +2164,3 @@ HOT181(0x08C75170u, func_08C75170, Word);
 HOT181(0x08C75684u, func_08C75684, Word);
 HOT181(0x08C75C14u, func_08C75C14, Word);
 HOT181(0x08C75C54u, func_08C75C54, Word);
-HOT181(0x08C76554u, func_08C76554, Word);

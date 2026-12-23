@@ -667,9 +667,6 @@ void func_08BAAFC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     } while (cursor != source_end);
     ctx.gpr[2] = output;
 }
-// 0x10 bytes from a0 up to a1 (see copy_record; records with a null destination are skipped). Returns the destination after the
-// last record, which is advanced once more past it.
-void func_08C50794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0xCu), G[19]); G[19] = G[5]; put(rt, frame.at(8u), G[18]); G[18] = G[4]; put(rt, frame.at(0u), G[16]); G[16] = G[6]; put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(4u), G[17]); if (G[4] != G[5]) { G[17] = G[4]; for (;;) { if (G[16] != 0u) { put(rt, G[16] + 4u, 0u); G[4] = word(rt, G[17] + 4u); put(rt, G[16], 0u); put(rt, G[16] + 4u, G[4]); if (static_cast<std::int32_t>(G[4]) > 0) { call_here(rt, ctx, 0x08B6461Cu); G[3] = word(rt, G[16] + 4u); put(rt, G[16], G[2]); if (static_cast<std::int32_t>(G[3]) > 0) { G[5] = 0u; G[2] = word(rt, G[17]); for (;;) { G[3] = word(rt, G[16]); G[2] = G[5] + G[2]; G[4] = load8(G[2]); G[3] = G[5] + G[3]; G[5] += 1u; store8(G[3], G[4]); G[2] = word(rt, G[16] + 4u); G[2] = static_cast<std::int32_t>(G[5]) < static_cast<std::int32_t>(G[2]) ? 1u : 0u; if (G[2] == 0u) break; G[2] = word(rt, G[17]); } } } G[2] = word(rt, G[17] + 0xCu); G[3] = load8(G[17] + 8u); G[4] = load8(G[17] + 9u); put(rt, G[16] + 0xCu, G[2]); store8(G[16] + 8u, G[3]); store8(G[16] + 9u, G[4]); } G[17] = G[18] + 0x10u; G[16] += 0x10u; if (G[19] == G[17]) break; G[18] = G[17]; } } G[2] = G[16]; G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
 // 0x08C6F6B4 (a0 = the 0x20-byte object, a1 = a holder whose word +0x20 is a stream, a2 = a value, t0 = a mode; v0 = the object): the
 // object's words +0 and +4 take -1 and +8..+0x1C zero; a mode of 0 asks 0x08B78E7C(stream, value, 0), a mode of 1 asks it with 1 and any
 // other with 2 — a nonzero answer ends the function — and 0x08B79048(stream) gives the pair stored at +0 / +4 (its high word the sign of
@@ -725,5 +722,4 @@ HOT234(0x08B44348u, func_08B44348, Word);
 HOT234(0x08B76274u, func_08B76274, Word);
 HOT234(0x08B7F148u, func_08B7F148, Word);
 HOT234(0x08BAAFC8u, func_08BAAFC8, Word);
-HOT234(0x08C50794u, func_08C50794, Word);
 HOT234(0x08C6F6B4u, func_08C6F6B4, Word);

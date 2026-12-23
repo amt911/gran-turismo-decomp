@@ -2591,119 +2591,6 @@ void func_08C2E514(Runtime &rt, AllegrexContext &ctx) {
 // v0 = 1 (empty), the new count (copied) or 0 (a full array, nothing copied).
 
 // ---------------------------------------------------------------------------------------------------
-// 0x08C51360 (a0 = owner, a1 = a flag, a2 = an optional record with its flag at +0x10 and its string at
-// +0x14 / +0x18, a3 = a record with its flag at +0 and its string at +4 / +8): computes the "before" flag
-// fp for the tree insert and builds a 0x20-byte node from a3: node[0x10] = the byte at a3 + 0,
-// node[0x14] = 0x08B6461C(node[0x18]) with the bytes of a3's string copied into it, node[0x18] = a3[8] and
-// node[0x1C] = a3[0xC]. Then 0x08B5F2B8(fp, node, a2, owner + 4) runs and owner[0x14] += 1; v0 = the node.
-// fp = 1 when a1 is not 0, when a2 is owner + 4, when a2's flag is set and a3's is clear, when a3's string
-// is shorter than a2's, or when a3's string compares below a2's at the first difference; fp = 0 otherwise.
-// A second loop re-reads both strings from the start (the order the original's inlined compare leaves) and
-// always answers 0; both strings are read byte by byte up to the length they share.
-void func_08C51360(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4], flag = ctx.gpr[5], optional = ctx.gpr[6], record = ctx.gpr[7];
-    u32 before = 0u;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        SavedRegs saved(ctx);
-        ctx.gpr[21] = owner;
-        ctx.gpr[22] = optional;
-        ctx.gpr[20] = record;
-        bool decided = true;
-        if (flag != 0u || optional == owner + 4u) {
-            before = 1u;
-        } else if (byte_u(rt, record) != 0u) {
-            if (byte_u(rt, optional + 0x10u) == 0u) before = 0u; else decided = false;
-        } else {
-            if (byte_u(rt, optional + 0x10u) != 0u) before = 1u; else decided = false;
-        }
-        if (!decided) {
-            const u32 record_length = word(rt, record + 8u);
-            const u32 optional_length = word(rt, optional + 0x18u);
-            // The second loop: both strings again, from their first byte, answering 0 on any difference.
-            const auto recompare = [&]() -> u32 {
-                if (static_cast<s32>(optional_length) <= 0) return 0u;
-                const u32 optional_bytes = word(rt, optional + 0x14u);
-                const u32 record_bytes = word(rt, record + 4u);
-                if (byte_u(rt, optional_bytes) < byte_u(rt, record_bytes)) return 0u;
-                if (!(byte_u(rt, record_bytes) < byte_u(rt, optional_bytes))) {
-                    for (u32 index = 0u;;) {
-                        index += 1u;
-                        if (index == optional_length) return 0u;
-                        if (byte_u(rt, optional_bytes + index) < byte_u(rt, record_bytes + index)) return 0u;
-                        if (byte_u(rt, record_bytes + index) < byte_u(rt, optional_bytes + index)) return 0u;
-                    }
-                }
-                return 0u;
-            };
-            if (static_cast<s32>(record_length) < static_cast<s32>(optional_length)) {
-                before = 1u;
-            } else if (static_cast<s32>(optional_length) < static_cast<s32>(record_length)) {
-                before = 0u;
-            } else if (static_cast<s32>(record_length) <= 0) {
-                before = recompare();
-            } else {
-                const u32 record_bytes = word(rt, record + 4u);
-                const u32 optional_bytes = word(rt, optional + 0x14u);
-                if (byte_u(rt, record_bytes) < byte_u(rt, optional_bytes)) {
-                    before = 1u;
-                } else if (byte_u(rt, optional_bytes) < byte_u(rt, record_bytes)) {
-                    before = recompare();
-                } else {
-                    for (u32 index = 0u;;) {
-                        index += 1u;
-                        if (index == record_length) {
-                            before = recompare();
-                            break;
-                        }
-                        if (byte_u(rt, record_bytes + index) < byte_u(rt, optional_bytes + index)) {
-                            before = 1u;
-                            break;
-                        }
-                        if (byte_u(rt, optional_bytes + index) < byte_u(rt, record_bytes + index)) {
-                            before = recompare();
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-        ctx.gpr[23] = owner + 4u;  // s7
-        ctx.gpr[30] = before;      // fp
-        const u32 allocated = call(rt, ctx, 0x08B35DA0u, {0x20u});
-        ctx.gpr[19] = allocated + 0x10u;
-        const u32 node = allocated;
-        ctx.gpr[17] = node;  // s1
-        if (allocated + 0x10u != 0u) {
-            ctx.gpr[16] = allocated + 0x14u;  // s0
-            ctx.gpr[18] = record + 4u;        // s2
-            const u32 length = word(rt, record + 8u);
-            put_byte(rt, allocated + 0x10u, byte_u(rt, record));
-            put(rt, allocated + 0x14u, 0u);
-            put(rt, allocated + 0x18u, length);  // the blez's delay slot: an empty string too
-            if (static_cast<s32>(length) > 0) {
-                const u32 buffer = call(rt, ctx, 0x08B6461Cu, {length});
-                const s32 copied = static_cast<s32>(word(rt, allocated + 0x18u));
-                put(rt, allocated + 0x14u, buffer);  // the blez's delay slot
-                if (copied > 0) {
-                    for (u32 index = 0u;;) {
-                        const u32 source = word(rt, record + 4u) + index;
-                        const std::uint8_t value = static_cast<std::uint8_t>(byte_u(rt, source));
-                        const u32 destination = word(rt, allocated + 0x14u) + index;
-                        index += 1u;
-                        rt.memory().store8(destination, value);
-                        if (!(static_cast<s32>(index) < static_cast<s32>(word(rt, allocated + 0x18u)))) break;
-                    }
-                }
-            }
-            put(rt, allocated + 0x1Cu, word(rt, record + 0xCu));
-        }
-        (void)call_keep(rt, ctx, 0x08B5F2B8u, {before, node, optional, owner + 4u});
-        put(rt, owner + 0x14u, word(rt, owner + 0x14u) + 1u);
-        ctx.gpr[2] = node;
-    }
-}
-
 // ---------------------------------------------------------------------------------------------------
 // 0x08C356C8 (a0 = vector, a1 = the position to insert at, a2 = the 0xC-byte element to insert): inserts
 // the element into the vector of {word, managed pointer at +4, byte at +8} elements (0 + begin, +4 + end,
@@ -2813,6 +2700,5 @@ void func_08C356C8(Runtime &rt, AllegrexContext &ctx) {
 NEW210(0x08BB0608u, func_08BB0608, Word);
 NEW210(0x0895C140u, func_0895C140, Word);
 NEW210(0x08C2E514u, func_08C2E514, Word);
-NEW210(0x08C51360u, func_08C51360, Word);
 NEW210(0x08C356C8u, func_08C356C8, Word);
 

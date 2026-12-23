@@ -248,7 +248,6 @@ void func_08BCA498(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     save_gate_registers(rt, ctx, frame);
     ctx.gpr[2] = gate_result(rt, ctx, ctx.gpr[4], 0x08D76360u, 0x08D763C4u, 4u);
 }
-void func_08C4E6B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x0u), G[16]); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); G[16] = G[4]; if (G[4] == 0u) { G[2] = 0u; } else { G[4] = word(rt, G[16]); G[2] = 0x08D70000u; if (G[4] != 0u) { G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 8u); call_here(rt, ctx, G[2]); G[17] = G[2]; } else { G[3] = sext(load8(0x08D75290u), 8); G[17] = 0x08D75290u; if (G[3] == 0u) { G[4] = G[17]; call_here(rt, ctx, 0x08B6441Cu); if (G[2] == 0u) { G[17] = 0x08D75878u; } else { G[3] = 0x08D70000u; G[2] = 0x08D75878u; G[4] = G[17]; put(rt, G[2] + 4u, 0u); G[17] = G[2]; put(rt, G[2] + 8u, 0u); put(rt, 0x08D75878u, 0u); call_here(rt, ctx, 0x08B64494u); } } else { G[17] = 0x08D75878u; } } G[2] = 0x08D70000u; G[3] = sext(load8(0x08D77378u), 8); G[18] = 0x08D77378u; G[19] = 0x08D70000u; if (G[3] == 0u) { G[4] = G[18]; call_here(rt, ctx, 0x08B6441Cu); if (G[2] != 0u) { G[2] = 0x08D77380u; G[4] = G[18]; put(rt, G[2] + 8u, 0u); put(rt, G[2] + 4u, 0u); put(rt, 0x08D77380u, 0u); call_here(rt, ctx, 0x08B64494u); } } G[2] = 0x08D77380u; if (G[17] != G[2]) { G[2] = 0u; } else { G[2] = word(rt, G[16]); G[2] += 8u; } } G[16] = word(rt, frame.at(0x0u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); } }
 // Shape of the four slot writers below (same asm; constants differ): `a2 == 0` resolves an object into frame+4 and
 // stores its float field; `a2 == 1` calls the object's vtable method at +0x54 and stores its f0 result into the slot.
 struct SlotWriter {
@@ -581,7 +580,6 @@ HOT223(0x08BCA078u, func_08BCA078, Word);
 HOT223(0x08BCA1D8u, func_08BCA1D8, Word);
 HOT223(0x08BCA338u, func_08BCA338, Word);
 HOT223(0x08BCA498u, func_08BCA498, Word);
-HOT223(0x08C4E6B0u, func_08C4E6B0, Word);
 HOT223(0x0898F360u, func_0898F360, Word);
 HOT223(0x0898F644u, func_0898F644, Word);
 HOT223(0x0898F95Cu, func_0898F95C, Word);

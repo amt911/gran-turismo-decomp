@@ -2346,10 +2346,6 @@ void func_08C35198(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// Releases each 4-byte element of [first, last) in order.
-void func_08C351DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; if (G[4] != G[5]) { G[4] = G[16] + 0u; do { call_here(rt, ctx, 0x08A5B9ECu); G[16] += 4u; G[4] = G[16] + 0u; } while (G[17] != G[16]); } } G[16] = s0; G[17] = s1; }
-// The same release loop over [first, last) (a second copy of it).
-void func_08C3BACC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[16] = G[4]; if (G[4] != G[5]) { G[4] = G[16] + 0u; do { call_here(rt, ctx, 0x08A5B9ECu); G[16] += 4u; G[4] = G[16] + 0u; } while (G[17] != G[16]); } } G[16] = s0; G[17] = s1; }
 // Installs the vtables at +0 and +0xF8, constructs the member at +0xF8, then tail-calls the base destructor with self.
 void func_08C3C740(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -2788,8 +2784,6 @@ HOT182(0x08C28558u, func_08C28558, Word);
 HOT182(0x08C29860u, func_08C29860, Word);
 HOT182(0x08C2DE90u, func_08C2DE90, Word);
 HOT182(0x08C35198u, func_08C35198, Word);
-HOT182(0x08C351DCu, func_08C351DC, Word);
-HOT182(0x08C3BACCu, func_08C3BACC, Word);
 HOT182(0x08C3C740u, func_08C3C740, Word);
 HOT182(0x08C4D06Cu, func_08C4D06C, Word);
 HOT182(0x08C4E810u, func_08C4E810, Word);

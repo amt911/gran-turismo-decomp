@@ -75,65 +75,6 @@ private:
 
 } // namespace
 
-void func_08C1C304(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 begin = ctx.gpr[5];
-    const u32 end = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u, 23u});
-    GuestFrame frame(ctx, 0x40u);
-    const u32 sentinel = self + 4u;
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = begin;
-    ctx.gpr[21] = end;
-    ctx.gpr[22] = sentinel;
-
-    if (word(rt, self + 0xCu) == begin && end == sentinel) {
-        ctx.gpr[2] = begin;  // v0 from the first test: 0x08B87AB0 writes none for an empty tree
-        const GuestResult answer = call_set(rt, ctx, 0x08B87AB0u, {self, word(rt, self + 8u)});
-        put(rt, self + 0x10u, sentinel);
-        put(rt, self + 0x14u, 0u);
-        put(rt, self + 0xCu, sentinel);
-        put(rt, self + 8u, 0u);
-        ctx.gpr[2] = answer.v0;
-        return;
-    }
-    if (begin == end) {
-        ctx.gpr[2] = 0x08D70000u;  // lui v0 of the shared empty word 0x08D74FD0, in the delay slot of the beq
-        return;
-    }
-
-    ctx.gpr[23] = 0x08D74FD0u;
-    u32 previous = begin;  // s4
-    u32 current = begin;   // s2
-    for (;;) {
-        const u32 advanced = call_value(rt, ctx, 0x08B5F100u, {current});
-        ctx.gpr[18] = advanced;  // the delay slot of the next jal copies v0 into s2 before that call runs
-        const u32 node = call_value(rt, ctx, 0x08B5F444u, {previous, sentinel});
-        ctx.gpr[16] = node;
-        call_set(rt, ctx, 0x08A5B9ECu, {node + 0x14u});
-        previous = advanced;  // s4 = s2 in the delay slot after the release
-        ctx.gpr[20] = previous;
-
-        {
-            const u32 text = word(rt, node + 0x10u);
-            const u32 held = text - 0xCu;
-            ctx.gpr[2] = text;
-            if (held != 0x08D74FD0u) {
-                const s32 referenced = static_cast<s32>(call_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-                ctx.gpr[2] = static_cast<u32>(referenced);
-                if (referenced <= 0) call_set(rt, ctx, 0x08B8542Cu, {held, frame.at(0u)});
-            }
-        }
-        call_set(rt, ctx, 0x08A5BC54u, {node, 0x18u, 4u});
-        const u32 count = word(rt, self + 0x14u) - 1u;
-        put(rt, self + 0x14u, count);
-        ctx.gpr[2] = count;
-        if (end == advanced) break;
-        current = advanced;
-    }
-}
-
 } // namespace big_08C1C304
 } // namespace gt::game
 
-GT_DECOMP(0x08C1C304u, gt::game::big_08C1C304::func_08C1C304, gt::ReturnKind::Word);

@@ -2438,26 +2438,6 @@ void func_08C5457C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08C545EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     destroy_two_parts(rt, ctx);
 }
-// Calls 0x08C5F3E4 with a0 = a3, a1 = a1's low byte sign-extended, a2 = a4, a3 = a5, t0 = a2, t1 = the word at t2 and t2 = 1.
-// Then stores a2 at the address that t2 held on entry.
-void func_08C5F858(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 out_pointer = ctx.gpr[10];
-    const u32 value = ctx.gpr[6];
-    const u32 pointed_word = word(rt, out_pointer);
-    ctx.gpr[17] = out_pointer;
-    ctx.gpr[16] = value;
-    ctx.gpr[4] = ctx.gpr[7];
-    ctx.gpr[7] = ctx.gpr[9];
-    ctx.gpr[5] = sext(ctx.gpr[5], 8u);  // seb: the low byte, sign-extended
-    ctx.gpr[6] = ctx.gpr[8];
-    ctx.gpr[8] = value;
-    ctx.gpr[9] = pointed_word;
-    ctx.gpr[10] = 1u;
-    call_here(rt, ctx, 0x08C5F3E4u);
-    put(rt, out_pointer, value);
-}
 // 0x08C6A670: copies a1's two words to sp+0x10/sp+0x14 and a2's two words to sp+8/sp+0xC (s0 and s1 are saved but unused)
 // and calls 0x08C699FC(a0, sp+0x10, sp+8); v0 is that call's result.
 void func_08C6A670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2741,7 +2721,6 @@ HOT185(0x08C4F218u, func_08C4F218, Word);
 // HOT185(0x08C50744u, func_08C50744, Word);  // no comparable synthetic case yet
 HOT185(0x08C5457Cu, func_08C5457C, Word);
 HOT185(0x08C545ECu, func_08C545EC, Word);
-HOT185(0x08C5F858u, func_08C5F858, Word);
 HOT185(0x08C6A670u, func_08C6A670, Word);
 // HOT185(0x08C6B8ACu, func_08C6B8AC, Word);  // no comparable synthetic case yet
 // HOT185(0x08C6C51Cu, func_08C6C51C, Word);  // no comparable synthetic case yet

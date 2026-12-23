@@ -436,10 +436,6 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, kGuListPointer, command + 0x10u);
     ctx.gpr[2] = command;
 }
-// 0x08C3E6F0 (a0 = base of 8-byte (word, float) pairs, a1 = index, a2 = limit, a3 = pair to place): sift-down of a binary
-// heap keyed on the float: children 2i+1 and 2i+2 below `index` (the larger one moves up into the hole), then the pair is
-// placed at the final hole through func_08C3E628(base, hole, index, &pair).
-void func_08C3E6F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); auto &F = ctx.fpr; G[11] = G[5]; put(rt, frame.at(0x10u), G[31]); G[2] = G[11] << 1; G[9] = G[6]; F[0] = float_at(rt, G[7] + 4u); G[5] = word(rt, G[7]); G[6] = G[2] + 2u; G[3] = static_cast<std::int32_t>(G[6]) < static_cast<std::int32_t>(G[9]) ? 1u : 0u; put_float(rt, frame.at(4u), F[0]); G[8] = G[4]; G[7] = G[11]; put(rt, frame.at(0u), G[5]); if (G[3] != 0u) { G[10] = G[11]; do { G[4] = G[6] - 1u; G[3] = G[6] << 3; G[2] = G[4] << 3; G[2] += G[8]; G[3] += G[8]; F[1] = float_at(rt, G[2] + 4u); F[0] = float_at(rt, G[3] + 4u); G[7] = G[6]; if (F[0] < F[1]) G[7] = G[4]; else G[2] = G[3]; G[4] = word(rt, G[2] + 4u); G[5] = word(rt, G[2]); G[3] = G[7] << 1; G[2] = (G[10] << 3) + G[8]; G[6] = G[3] + 2u; G[3] = static_cast<std::int32_t>(G[6]) < static_cast<std::int32_t>(G[9]) ? 1u : 0u; G[10] = G[7]; put(rt, G[2] + 4u, G[4]); put(rt, G[2], G[5]); } while (G[3] != 0u); } G[5] = G[7]; if (G[9] == G[6]) { G[6] -= 1u; G[2] = (G[6] << 3) + G[8]; G[4] = word(rt, G[2] + 4u); G[5] = word(rt, G[2]); G[3] = (G[7] << 3) + G[8]; put(rt, G[3] + 4u, G[4]); G[7] = G[6]; put(rt, G[3], G[5]); G[5] = G[7]; } G[4] = G[8]; G[7] = frame.at(0u); G[6] = G[11]; call_here(rt, ctx, 0x08C3E628u); } } }
 // 0x0883D648 (a0 = self, a1 = count, a2 = owner): for count > 0, runs func_0893600C on a temporary, the owner's probe
 // func_0883B848 and a chain of helpers (func_08935B10, 08936184, 08B85EB8, 08A6D2D4, 08A5BAD8, 08A5B9EC), then removes the
 // temporary's entry through func_08B60804 and func_08B8542C unless it is the static record at 0x08D74FD0, and ends with
@@ -598,7 +594,6 @@ HOT270(0x08AC0674u, func_08AC0674, Word);
 HOT270(0x08AF8750u, func_08AF8750, Word);
 HOT270(0x08B40950u, func_08B40950, Word);
 HOT270(0x08B556C0u, func_08B556C0, Word);
-HOT270(0x08C3E6F0u, func_08C3E6F0, Word);
 HOT270(0x0883D648u, func_0883D648, Word);
 HOT270(0x0885F844u, func_0885F844, Word);
 HOT270(0x088AB5D0u, func_088AB5D0, Word);

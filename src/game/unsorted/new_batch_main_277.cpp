@@ -1175,49 +1175,6 @@ void func_08B31D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // +0x12C by 0x08BEEA84 (the flag each one writes sits at sp + 3, + 2, + 1 and + 0), each released through 0x08A5BC54 with
 // 4-byte elements for the latter two; 0x08A0DD40(this) finishes.
 
-// 0x08C64BB4 (a0 unused, a1 and a2 = two word pairs, a3 = a byte flag, t0, t1, t2): the pairs' words go to the block at
-// sp + 0x14 / sp + 0x1C, sp + 8 gets the empty marker 0x08D774A4 and 0x08C637BC (flag set) or 0x08C61C54 (clear) is called
-// with (a0, sp + 0x1C, sp + 0x14, t0, t1, sp + 8); its (v0, v1) go over the blocks at sp + 0x1C and sp + 0x30. Then
-// word(sp + 8) is kept, 0x08B5C230() answers the word stored at sp + 4, 0x08B61A80(kept, t2, t1, sp + 4) runs and the pair
-// at sp + 0x1C is copied to sp + 0xC: unless word(sp + 8) - 0xC is still the marker, 0x08B60804(word(sp + 8) - 4, -1) and,
-// when that answers <= 0, 0x08C74884(word(sp + 8) - 0xC, sp) release it. v0 / v1 are the pair at sp + 0xC / sp + 0x10.
-void func_08C64BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(ctx);
-    const u32 own_a0 = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    ctx.gpr[21] = 0x08D77498u;
-    ctx.gpr[20] = ctx.gpr[10];
-    ctx.gpr[17] = ctx.gpr[9];
-    put(rt, frame.at(0x1Cu), word(rt, first));
-    put(rt, frame.at(0x20u), word(rt, first + 4u));
-    put(rt, frame.at(0x14u), word(rt, second));
-    put(rt, frame.at(0x18u), word(rt, second + 4u));
-    put(rt, frame.at(8u), ctx.gpr[21] + 0xCu);  // the marker block + 0xC
-    const u32 convert = flag != 0u ? 0x08C637BCu : 0x08C61C54u;
-    const GuestResult pair =
-        call_result(rt, ctx, convert, {own_a0, frame.at(0x1Cu), frame.at(0x14u), ctx.gpr[8], ctx.gpr[9], frame.at(8u)});
-    put(rt, frame.at(0x1Cu), pair.v0);
-    put(rt, frame.at(0x20u), pair.v1);
-    put(rt, frame.at(0x30u), pair.v0);
-    put(rt, frame.at(0x34u), pair.v1);
-    const u32 kept = word(rt, frame.at(8u));
-    ctx.gpr[16] = kept;
-    const u32 answer = call(rt, ctx, 0x08B5C230u, {});
-    put(rt, frame.at(4u), answer);
-    call(rt, ctx, 0x08B61A80u, {kept, ctx.gpr[20], ctx.gpr[17], frame.at(4u)});
-    const u32 holder = word(rt, frame.at(8u));
-    put(rt, frame.at(0xCu), word(rt, frame.at(0x1Cu)));
-    put(rt, frame.at(0x10u), word(rt, frame.at(0x20u)));
-    if (holder - 0xCu != 0x08D77498u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08C74884u, {holder - 0xCu, frame.at(0u)});
-    }
-    ctx.gpr[2] = word(rt, frame.at(0xCu));
-    ctx.gpr[3] = word(rt, frame.at(0x10u));
-}
-
 
 
 } // namespace
@@ -1227,7 +1184,6 @@ void func_08C64BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195::name, gt::ReturnKind::kind)
 NEW195(0x08905BE0u, func_08905BE0, Word);
 NEW195(0x08B31D40u, func_08B31D40, Word);
-NEW195(0x08C64BB4u, func_08C64BB4, DoubleWord);
 
 // ---- from main-session batch 196 (draft 6a8432d484ec434210ffeae8580f1f294163a339) ----
 // New batch main 196 (main session): functions the recompiler emitted that no src/ file defines or registers, written by

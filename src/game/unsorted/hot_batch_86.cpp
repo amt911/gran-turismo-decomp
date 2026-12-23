@@ -544,53 +544,6 @@ void func_08872E18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x0890AEBCu, {target});
 }
 
-// func_08C23080(this, key): func_08A5D438(sp + 4), func_08A76AB4(sp + 8, D_08CF6ED8), then func_08A7FD4C(func_08A61624(key), sp + 4, this + 8); o = word at sp + 4 (null: func_08A5BB7C(D_08CB028C) runs first):
-// func_08A76AA0(sp) and o's vtable slot 0x1C called with (o, sp + 8, sp); func_08A5B9EC(sp), func_08A62C54(key, [sp + 8]), func_08A5B9EC(sp + 8), func_08A5B9EC(sp + 4). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object at sp + 4 is never null (the func_08A5BB7C assertion call is skipped by the `bnez s1` at 0x08C230E4).
-void func_08C23080(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], key = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegs saved(ctx);
-    ctx.gpr[19] = frame.at(4u);
-    ctx.gpr[16] = self;
-    ctx.gpr[4] = frame.at(4u);
-    ctx.gpr[20] = key;
-    ctx.gpr[18] = frame.at(8u);
-    (void)call_keep(rt, ctx, 0x08A5D438u, {frame.at(4u)});
-    ctx.gpr[5] = 0x08CF6ED8u;
-    ctx.gpr[4] = frame.at(8u);
-    (void)call_keep(rt, ctx, 0x08A76AB4u, {frame.at(8u), 0x08CF6ED8u});
-    ctx.gpr[4] = key;
-    const std::uint32_t converted = call_keep(rt, ctx, 0x08A61624u, {key});
-    ctx.gpr[4] = converted;
-    ctx.gpr[5] = frame.at(4u);
-    ctx.gpr[6] = self + 8u;
-    (void)call_keep(rt, ctx, 0x08A7FD4Cu, {converted, frame.at(4u), self + 8u});
-    const std::uint32_t object = word(rt, frame.at(4u));
-    ctx.gpr[17] = object;
-    ctx.gpr[4] = 0x08CB028Cu;
-    if (object == 0u) (void)call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CB028Cu});
-    const std::uint32_t vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[4] = frame.at(0u);
-    const std::uint32_t function = word(rt, vtable + 0x1Cu);
-    ctx.gpr[16] = function;
-    (void)call_keep(rt, ctx, 0x08A76AA0u, {frame.at(0u)});
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[5] = frame.at(8u);
-    ctx.gpr[4] = object;
-    (void)call_keep(rt, ctx, function, {object, frame.at(8u), frame.at(0u)});
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    ctx.gpr[5] = word(rt, frame.at(8u));
-    ctx.gpr[4] = key;
-    (void)call_keep(rt, ctx, 0x08A62C54u, {key, ctx.gpr[5]});
-    ctx.gpr[4] = frame.at(8u);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    ctx.gpr[4] = frame.at(4u);
-    (void)call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 // func_089E18BC / func_089E19BC (out, a1, mode, ref): a flag of bit `bit` in the word o[0x1B0] of the object o that func_089E1104 answers through its holder (null: func_08A5BB7C(D_08CA77A4) first). With mode == 0 `out` receives the flag through
 // func_08A97A6C(sp + 8, (o[0x1B0] >> bit) & 1) (copied with func_08A5BAD8 unless it is sp + 8) and both holders are destroyed (func_08A5B9EC). With mode < 0 nothing happens (v0 stays); with mode > 0 the flag is set to the low bit of the answer
 // of the vtable slot 0x30 of *ref (a null *ref runs func_08A5BB7C(D_08CA7770) first): o[0x1B0] = o[0x1B0] with bit `bit` replaced, and the holder is destroyed. v0 is the last call's.
@@ -2392,7 +2345,6 @@ HOT86(0x08BEBECCu, func_08BEBECC, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08C34270u, func_08C34270, Word);
 HOT86(0x08B03F10u, func_08B03F10, Word);
 // Not registered (no compared case changed memory in 22097 calls' samples): HOT86(0x08872E18u, func_08872E18, Word);
-HOT86(0x08C23080u, func_08C23080, Word);
 HOT86(0x089E18BCu, func_089E18BC, Word);
 HOT86(0x089E19BCu, func_089E19BC, Word);
 HOT86(0x0886B600u, func_0886B600, Word);

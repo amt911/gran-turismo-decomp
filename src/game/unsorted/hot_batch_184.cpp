@@ -2363,9 +2363,6 @@ void func_08C5D598(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // Same as func_08C57034 (0x08C5477C(object + offset, 0xA), then the result), but tail-calls 0x08B5F7EC(object, a1, the result).
 void func_08C6F4DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[5]; G[5] = 0xAu; G[16] = G[4]; G[2] = word(rt, G[4]); G[4] = word(rt, G[2] - 0xCu); G[4] = G[16] + G[4]; call_here(rt, ctx, 0x08C5477Cu); G[6] = G[2]; G[4] = G[16]; G[5] = G[17]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B5F7ECu); }
-// Calls the virtual at +0x24 of the object at a0 (v1 = its vtable). Unless it answers -1, returns the byte at the object's cursor
-// word +8 and advances the cursor; otherwise -1. v0 = the byte or -1.
-void func_08C72FC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x24u); G[16] = G[4]; call_here(rt, ctx, G[2]); G[3] = 0xFFFFFFFFu; G[4] = 0xFFFFFFFFu; if (G[2] != G[3]) { G[2] = word(rt, G[16] + 8u); G[3] = G[2] + 1u; G[4] = load8(G[2]); put(rt, G[16] + 8u, G[3]); } G[2] = G[4]; } G[16] = s0; }
 // Calls 0x08C78130(object + offset); when it answers 0, tail-calls 0x08C54CFC(base, word(base + 0x14) | 4), where base is the
 // object plus the offset-to-top word at the vtable's -0xC. Otherwise returns the callee's answer.
 static void forward_to_base(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 offset) {
@@ -2584,7 +2581,6 @@ HOT184(0x08C5D368u, func_08C5D368, Word);
 HOT184(0x08C5D538u, func_08C5D538, Word);
 HOT184(0x08C5D598u, func_08C5D598, Word);
 // HOT184(0x08C6F4DCu, func_08C6F4DC, Word);  // no comparable synthetic case yet
-HOT184(0x08C72FC4u, func_08C72FC4, Word);
 HOT184(0x08C78278u, func_08C78278, Word);
 // HOT184(0x08C782C4u, func_08C782C4, Word);  // no comparable synthetic case yet
 HOT184(0x08C78310u, func_08C78310, Word);

@@ -686,64 +686,6 @@ void func_088A8710(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[1] = 0.0f;
 }
 void func_088DF4F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x14u), G[31]); put(rt, frame.at(0x10u), G[20]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x0u), G[16]); G[20] = word(rt, G[4] + 0x0u); G[18] = word(rt, G[4] + 0x4u); G[3] = G[20] << 5; G[2] = G[20] << 7; G[2] = G[2] - G[3]; G[4] = word(rt, G[18] + 0xC0u); G[2] = G[2] - G[20]; G[2] = G[2] << 3; G[19] = G[4] + G[2]; G[3] = load8(G[19] + 0x11u); { const bool tk = G[3] == 0u; G[17] = G[18] + 0xF0u; if (tk) goto L_088DF588; } L_088DF544: ; call_here(rt, ctx, 0x08B1A844u); { const bool tk = G[2] != 0u; G[4] = 0x1F4u; if (tk) goto L_088DF61C; } call_here(rt, ctx, 0x08B2E2B8u); G[2] = load8(G[19] + 0x11u); { const bool tk = G[2] != 0u; if (tk) goto L_088DF544; } G[17] = G[18] + 0xF0u; goto L_088DF588; L_088DF570: ; call_here(rt, ctx, 0x08B1A844u); { const bool tk = G[2] != 0u; G[4] = 0x1F4u; if (tk) goto L_088DF61C; } call_here(rt, ctx, 0x08B2E2B8u); L_088DF588: ; G[4] = G[17]; call_here(rt, ctx, 0x08B3453Cu); { const bool tk = G[2] == 0u; G[5] = G[20]; if (tk) goto L_088DF570; } G[4] = word(rt, G[18] + 0x148u); G[3] = word(rt, G[4] + 0x0u); G[2] = word(rt, G[3] + 0x2Cu); { const std::uint32_t tg = G[2]; G[16] = G[18] + 0xC8u; call_here(rt, ctx, tg); } G[4] = G[16]; call_here(rt, ctx, 0x08B344E0u); G[2] = 0x3u; put(rt, G[19] + 0x2C8u, G[2]); G[4] = G[18]; G[6] = word(rt, G[18] + 0x90u); G[7] = word(rt, G[18] + 0x94u); call_here(rt, ctx, 0x088D9C24u); put(rt, G[19] + 0x2D0u, G[2]); G[4] = G[16]; put(rt, G[19] + 0x2D4u, G[3]); store8(G[19] + 0x2B4u, 0u); call_here(rt, ctx, 0x08B3457Cu); G[4] = word(rt, G[18] + 0x14Cu); if (G[4] == 0u) { G[4] = G[17]; goto L_088DF5FC; } G[5] = G[20]; call_here(rt, ctx, 0x088F8A20u); G[4] = G[17]; L_088DF5FC: ; tail = 0x08B3457Cu; goto exit_; L_088DF61C: ; goto exit_;  exit_: ; G[19] = word(rt, frame.at(0xCu)); G[17] = word(rt, frame.at(0x4u)); G[20] = word(rt, frame.at(0x10u)); G[18] = word(rt, frame.at(0x8u)); G[16] = word(rt, frame.at(0x0u)); } } if (tail != 0u) jump(ctx, tail); } }
-// 0x08C69534 (a0 = the object, a1 and a2 = pointers to 2-word pairs, a3 / t0 / t1 = three values): copies both pairs to the frame,
-// calls 0x08C75840 on a temporary object at sp+8 (its vtable is 0x08D774A4), then 0x08C684A4 and 0x08B5C230 and 0x08B61BD8 on it.
-// The result pair is the one 0x08C684A4 returned, returned again as v0 / v1 unless the object's word at -0xC is 0x08D77498,
-// in which case the call 0x08B60804 (and 0x08C74884 when its result is not positive) runs first.
-void func_08C69534(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x70u);
-    SavedRegisters saved(rt, ctx, frame, {{23u, 0x5Cu}, {22u, 0x58u}, {21u, 0x54u}, {20u, 0x50u}, {31u, 0x60u}, {19u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
-    const u32 self = ctx.gpr[4];
-    const u32 pair_a = ctx.gpr[5];
-    const u32 pair_b = ctx.gpr[6];
-    const u32 arg4 = ctx.gpr[7];
-    const u32 arg5 = ctx.gpr[8];
-    const u32 arg6 = ctx.gpr[9];
-    const u32 table = 0x08D77498u;
-    const u32 table_view = table + 0xCu;
-    ctx.gpr[23] = table;
-    ctx.gpr[22] = arg6;
-    ctx.gpr[21] = frame.at(8u);
-    ctx.gpr[20] = arg5;
-    ctx.gpr[17] = arg4;
-    ctx.gpr[16] = self;
-    put(rt, frame.at(0x14u), word(rt, pair_b));
-    put(rt, frame.at(0x18u), word(rt, pair_b + 4u));
-    put(rt, frame.at(0x1Cu), word(rt, pair_a));
-    put(rt, frame.at(0x20u), word(rt, pair_a + 4u));
-    put(rt, frame.at(8u), table_view);
-    call_set(rt, ctx, 0x08C75840u, {frame.at(8u), 0x20u, table_view});
-    call_set(rt, ctx, 0x08C684A4u, {self, frame.at(0x1Cu), frame.at(0x14u), arg4, arg5, frame.at(8u)});
-    const u32 r0 = ctx.gpr[2];
-    const u32 r1 = ctx.gpr[3];
-    put(rt, frame.at(0x1Cu), r0);
-    put(rt, frame.at(0x20u), r1);
-    put(rt, frame.at(0x30u), r0);
-    put(rt, frame.at(0x34u), r1);
-    const u32 cell = word(rt, frame.at(8u));
-    ctx.gpr[16] = cell;
-    call_here(rt, ctx, 0x08B5C230u);
-    put(rt, frame.at(4u), ctx.gpr[2]);
-    call_set(rt, ctx, 0x08B61BD8u, {cell, arg6, arg5, frame.at(4u)});
-    const u32 object = word(rt, frame.at(8u));
-    ctx.gpr[4] = object;
-    const u32 v0 = word(rt, frame.at(0x1Cu));
-    const u32 v1 = word(rt, frame.at(0x20u));
-    const u32 base = object - 0xCu;
-    ctx.gpr[16] = base;
-    put(rt, frame.at(0xCu), v0);
-    put(rt, frame.at(0x10u), v1);
-    if (base != table) {
-        const u32 ret = call_set(rt, ctx, 0x08B60804u, {object - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(ret) <= 0) call_set(rt, ctx, 0x08C74884u, {base, frame.at(0u)});
-    }
-    const u32 s2 = word(rt, frame.at(0xCu));
-    const u32 s3 = word(rt, frame.at(0x10u));
-    ctx.gpr[18] = s2;
-    ctx.gpr[19] = s3;
-    ctx.gpr[2] = s2;
-    ctx.gpr[3] = s3;
-}
 // 0x08B80668 (a0 = the lock argument, a1 = the name, a2 = a pointer for the index; v0 = the address of the text after the '=', or 0): under the lock 0x08B823BC / 0x08B823C4 (a0) searches the
 // pointer array word(word(0x08CE1240)) of "NAME=value" strings for the entry whose first n characters equal the name (0x08B7C6BC(entry, name, n), n = the length of the name up to its
 // first '=' or end) and whose next character is '='; the index of the entry goes to *a2 and v0 is the text after the '='. No entry (or an empty table) gives 0.
@@ -910,7 +852,6 @@ HOT322(0x08B81874u, func_08B81874, Word);
 // HOT322(0x0886A13Cu, func_0886A13C, Word);  // no comparable synthetic case yet
 HOT322(0x088A8710u, func_088A8710, Word);
 // HOT322(0x088DF4F8u, func_088DF4F8, Word);  // no comparable synthetic case yet
-HOT322(0x08C69534u, func_08C69534, Word);
 HOT322(0x08B80668u, func_08B80668, Word);
 HOT322(0x088DDA18u, func_088DDA18, Word);
 HOT322(0x088DF63Cu, func_088DF63C, Word);

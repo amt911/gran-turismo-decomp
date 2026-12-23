@@ -2064,35 +2064,6 @@ void func_08C2C46C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // than the key of the index read, that index moves one slot up; then a1 is stored in the gap. A key is the float at
 // base + index*240 + 4*[a2] + 0x98, with base = word([a2+4]) and a1 sign-extended. Leaf: no frame, no calls.
 void func_08C48FC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = word(rt, G[6]); G[5] = sext(G[5] % 0x10000u, 16u); G[11] = word(rt, G[6] + 4u); G[3] = G[5] << 4; G[2] = G[5] << 8; G[9] = G[4]; G[10] = G[2] - G[3]; G[7] <<= 2; G[8] = G[4] - 2u; for (;;) { G[6] = sext(load16(G[8]), 16u); G[3] = word(rt, G[11]); G[4] = G[6] << 4; G[2] = G[6] << 8; G[2] -= G[4]; G[2] = G[3] + G[2]; G[3] += G[10]; G[3] += G[7]; G[2] += G[7]; ctx.fpr[1] = float_at(rt, G[3] + 0x98u); ctx.fpr[0] = float_at(rt, G[2] + 0x98u); if (!(ctx.fpr[1] < ctx.fpr[0])) break; store16(G[9], G[6]); G[9] = G[8]; G[8] -= 2u; } store16(G[9], G[5]); }
-// Fills the object at self from the descriptor table at 0x08CDB0E0: self+8 gets the word at table+0xC, self+0 the word at
-// table+4, self+4 is cleared, self+0xC gets vtable 0x08CDB088, and two more words go to self+off+8 and self+off2 (their offsets
-// are the words at the -0xC of those links). Then calls 0x08B6543C(self+0xC) and tail-jumps to 0x08B64654 with a0 = self.
-void func_08C55490(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CDB0E0u; G[6] = word(rt, G[2] + 0xCu); G[8] = word(rt, G[2] + 4u); G[16] = G[4]; G[3] = word(rt, G[6] - 0xCu); G[5] = word(rt, G[8] - 0xCu); G[9] = word(rt, G[2] + 8u); G[7] = word(rt, G[2] + 0x10u); G[2] = 0x08CDB088u; G[3] = G[4] + G[3]; G[5] = G[4] + G[5]; put(rt, G[4] + 8u, G[6]); G[4] += 0xCu; put(rt, G[3] + 8u, G[7]); put(rt, G[16] + 4u, 0u); put(rt, G[16], G[8]); put(rt, G[5], G[9]); put(rt, G[16] + 0xCu, G[2]); call_here(rt, ctx, 0x08B6543Cu); G[4] = G[16]; } G[16] = s0; jump(ctx, 0x08B64654u); }
-// Calls 0x08B78850(a1, 1, a2, word(self+0x20)) which returns n. Then stores the byte before a1+n at self+0x24 when n > 0, or -1
-// when n <= 0. Returns n.
-void func_08C6F458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    const u32 s1 = G[17];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = ctx.gpr[4];
-        const u32 ptr = ctx.gpr[5];
-        G[17] = self;
-        G[16] = ptr;
-        G[7] = word(rt, self + 0x20u);
-        G[4] = ptr;
-        G[5] = 1u;
-        call_here(rt, ctx, 0x08B78850u);
-        const u32 n = G[2];
-        G[3] = n;
-        G[16] = ptr + n;
-        const u32 field = static_cast<s32>(n) > 0 ? static_cast<u32>(load8(G[16] - 1u)) : 0xFFFFFFFFu;
-        put(rt, self + 0x24u, field);
-        G[2] = n;
-    }
-    G[16] = s0;
-    G[17] = s1;
-}
 void func_08C72C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u);
     SavedRegisters saved(rt, ctx, frame, {{31u, 0x24u}, {16u, 0x20u}});
@@ -2257,7 +2228,5 @@ HOT194(0x08B9FCD0u, func_08B9FCD0, Word);
 HOT194(0x08BE6C50u, func_08BE6C50, Word);
 // HOT194(0x08C2C46Cu, func_08C2C46C, Word);  // no comparable synthetic case yet
 // HOT194(0x08C48FC4u, func_08C48FC4, Word);  // no comparable synthetic case yet
-HOT194(0x08C55490u, func_08C55490, Word);
-HOT194(0x08C6F458u, func_08C6F458, Word);
 HOT194(0x08C72C84u, func_08C72C84, Word);
 // HOT194(0x08C7A730u, func_08C7A730, Word);  // no comparable synthetic case yet

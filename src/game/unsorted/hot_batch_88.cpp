@@ -625,59 +625,6 @@ void func_08BCF9E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, destroy, {shared});
 }
 
-// func_08C4FF60(data, length, key_a, key_b): a stream cipher over `data`: for each whole word (while length >= 4): word' = bswap(bswap(word) ^ func_08B1EEF0(key_a)) - ...: concretely s0 = func_08B1EEF0(key_a); s1 = bswap(*data); s0 = (s0 ^ s1) - func_08B3A37C(key_b); *data = bswap(s0);
-// the remaining 1-3 bytes use the same two calls per byte: byte' = (byte ^ func_08B1EEF0(key_a)) - func_08B3A37C(key_b). v0 = 1 after the word loop (the last length compare), or the last func_08B3A37C answer after the byte loop.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a length below 4 (the word loop skipped, 0x08C4FF90) and a length that is a multiple of 4 (no byte tail, 0x08C4FFD4) never occurred.
-void func_08C4FF60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t key_a = ctx.gpr[6], key_b = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    std::uint32_t cursor = ctx.gpr[4], length = ctx.gpr[5];
-    ctx.gpr[21] = key_a;
-    ctx.gpr[20] = key_b;
-    ctx.gpr[19] = length;
-    ctx.gpr[18] = cursor;
-    ctx.gpr[2] = length < 4u ? 1u : 0u;
-    if (length >= 4u) {
-        for (;;) {
-            ctx.gpr[4] = key_a;
-            const std::uint32_t mask = call_keep(rt, ctx, 0x08B1EEF0u, {key_a});
-            ctx.gpr[17] = word(rt, cursor);
-            ctx.gpr[16] = mask;
-            ctx.gpr[4] = key_b;
-            const std::uint32_t swapped = __builtin_bswap32(word(rt, cursor));
-            ctx.gpr[17] = swapped;
-            const std::uint32_t step = call_keep(rt, ctx, 0x08B3A37Cu, {key_b});
-            ctx.gpr[16] = __builtin_bswap32((mask ^ swapped) - step);
-            length -= 4u;
-            ctx.gpr[19] = length;
-            ctx.gpr[2] = length < 4u ? 1u : 0u;
-            put(rt, cursor, ctx.gpr[16]);
-            cursor += 4u;
-            ctx.gpr[18] = cursor;
-            if (length < 4u) break;
-        }
-    }
-    if (length == 0u) return;
-    const std::uint32_t end = cursor + length;
-    ctx.gpr[19] = end;
-    std::uint32_t current = byte_u(rt, cursor);
-    for (;;) {
-        ctx.gpr[16] = current;
-        ctx.gpr[4] = key_a;
-        const std::uint32_t mask = call_keep(rt, ctx, 0x08B1EEF0u, {key_a});
-        ctx.gpr[17] = mask;
-        ctx.gpr[4] = key_b;
-        const std::uint32_t step = call_keep(rt, ctx, 0x08B3A37Cu, {key_b});
-        ctx.gpr[16] = (current ^ mask) - step;
-        rt.memory().store8(cursor, static_cast<std::uint8_t>(ctx.gpr[16]));
-        ++cursor;
-        ctx.gpr[18] = cursor;
-        if (end == cursor) break;
-        current = byte_u(rt, cursor);
-    }
-}
-
 // func_08B71DC8(low, high): a double (the two words in a0, a1) to a 32-bit integer, saturating: func_08B72314(sp, sp + 8) splits it into class [sp+8], sign [sp+0xC], exponent [sp+0x10] and a 64-bit mantissa [sp+0x18..0x20]. Classes 0, 1 and 2 give 0; class 4 and
 // exponents of 31 or more saturate (0x80000000 for a negative value, 0x7FFFFFFF otherwise); a negative exponent gives 0; otherwise v0 = (mantissa >> (60 - exponent)) low word, negated for a negative sign.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): classes 0-2 (v0 = 0, 0x08B71DEC / 0x08B71DF4), class 4 and exponents of 31 or more (saturation, 0x08B71E0C-0x08B71E10 / 0x08B71E88) and a negative sign (the negation, 0x08B71E7C) never occurred.
@@ -1542,7 +1489,6 @@ HOT88(0x08972AB0u, func_08972AB0, Word);
 HOT88(0x08BB9C24u, func_08BB9C24, Word);
 HOT88(0x08BB9E4Cu, func_08BB9E4C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08BCF9E4u, func_08BCF9E4, Word);
-HOT88(0x08C4FF60u, func_08C4FF60, Word);
 HOT88(0x08B71DC8u, func_08B71DC8, Word);
 HOT88(0x08B893E8u, func_08B893E8, Word);
 HOT88(0x08B894E4u, func_08B894E4, Word);

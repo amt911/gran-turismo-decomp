@@ -371,40 +371,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4u), object});
 }
 
-// 0x08C15B68: the paired-object build of make_paired_object, inlined here so the shared helper's other callers are
-// unchanged. The asm keeps the entry a2 until `lui $a2, 0x38` (a2 = 0x08B80000, the relocated high part of 0x08B867AC): the
-// constructor (0x08A98220) gets the entry a2, 0x08A69D68 gets 0x08B80000 as a2. The last call's a1 is
-// what 0x08A7C5C8 left there.
-void func_08C15B68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 entry_a2 = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = frame.at(8u);
-    ctx.gpr[23] = self;
-    ctx.gpr[20] = frame.at(4u);
-    const u32 source = ctx.gpr[8];
-    ctx.gpr[18] = word(rt, entry_a2);
-    ctx.gpr[19] = word(rt, entry_a2 + 4u);
-    ctx.gpr[22] = word(rt, source);
-    ctx.gpr[21] = word(rt, source + 4u);
-    call(rt, ctx, 0x08A69B3Cu, {frame.at(8u), ctx.gpr[5], entry_a2, ctx.gpr[7]});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u}).v0;
-    ctx.gpr[17] = object;
-    call(rt, ctx, 0x08A98220u, {object, frame.at(8u), entry_a2});
-    put(rt, object, 0x08CD0398u);
-    put(rt, object + 0x14u, ctx.gpr[18]);
-    put(rt, object + 0x18u, ctx.gpr[19]);
-    put(rt, object + 0x1Cu, ctx.gpr[22]);
-    put(rt, object + 0x20u, ctx.gpr[21]);
-    ctx.gpr[6] = 0x08B80000u;
-    call(rt, ctx, 0x08A69D68u, {frame.at(8u), ctx.gpr[18], ctx.gpr[6]});
-    put(rt, frame.at(0u), object);
-    call(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u)});
-    const u32 left_a1 = call(rt, ctx, 0x08A7C5C8u, {self, frame.at(4u)}).a1;
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u), left_a1});
-}
-
 // --- 0x08C0C414 and 0x08C10A58 ---
 // (a0 = this, a1 = a tag, a2 = a pointer to an object holder, t0 = an argument) 0x08AA2A30(t0) answers a value;
 // two Itanium-ABI pointer-to-member calls run on the holder's object (the members at this + 0x18 / + 0x14 and
@@ -638,4 +604,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p15::name, gt::ReturnKind::kind)
-NEW17(0x08C15B68u, func_08C15B68, Word);

@@ -103,49 +103,6 @@ void value_through_two(Runtime &rt, AllegrexContext &ctx, u32 build, u32 message
 // everything. A -1 answer asks func_08B77D40, whose word at +0 must be 4 to go on, otherwise the loop ends.
 // v0 = total - the bytes still unconsumed.
 
-// 0x08C792EC(self, source): clears the member word at self + 4, stores the three source words through the offsets
-// their own words at -0xC give (the first into self, the fourth into the object at source + 4), then initializes the
-// object at self + 8 and hands it to func_08C54A7C with self + [self - 0xC].
-void func_08C792EC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    // s0-s4 and ra are saved on the frame; s0-s3 are live across the calls.
-    put(rt, frame.at(0xCu), ctx.gpr[19]);
-    ctx.gpr[19] = source + 4u;
-    put(rt, frame.at(8u), ctx.gpr[18]);
-    ctx.gpr[18] = source + 8u;
-    put(rt, frame.at(4u), ctx.gpr[17]);
-    ctx.gpr[17] = self + 8u;
-    put(rt, frame.at(0u), ctx.gpr[16]);
-    ctx.gpr[16] = self;
-    put(rt, frame.at(0x14u), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[20]);
-    const u32 second = word(rt, source + 4u);
-    const u32 first = word(rt, source);
-    const u32 fourth = word(rt, source + 0xCu);
-    const u32 third_slot = word(rt, second - 0xCu);
-    put(rt, self + 4u, 0u);
-    const u32 fourth_slot = word(rt, first - 0xCu);
-    // The third word is read after the zero store (it can alias self + 4).
-    const u32 third = word(rt, source + 8u);
-    put(rt, self + third_slot, third);
-    put(rt, self, first);
-    put(rt, self + fourth_slot, fourth);
-    ctx.gpr[2] = self + third_slot;
-    ctx.gpr[3] = self + fourth_slot;
-    // a2 = fourth and a3 = first are still in the registers at the first jal.
-    call_keep(rt, ctx, 0x08C771D4u, {self + 8u, source, fourth, first});
-    ctx.gpr[2] = word(rt, ctx.gpr[16]);
-    call_keep(rt, ctx, 0x08C54A7Cu, {ctx.gpr[16] + word(rt, ctx.gpr[2] - 0xCu), ctx.gpr[17]});
-    ctx.gpr[31] = word(rt, frame.at(0x14u));
-    ctx.gpr[20] = word(rt, frame.at(0x10u));
-    ctx.gpr[19] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(8u));
-    ctx.gpr[17] = word(rt, frame.at(4u));
-    ctx.gpr[16] = word(rt, frame.at(0u));
-}
-
 // 0x088315AC(target): the temporary at frame +4 (message 0x08C9A2F8) unwrapped and destroyed, func_0885EDEC of it
 // and func_088D5D98 of that + 4 give the word of the value object at frame +0 that the target receives.
 
@@ -274,4 +231,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p14::name, gt::ReturnKind::kind)
-NEW534(0x08C792ECu, func_08C792EC, Word);

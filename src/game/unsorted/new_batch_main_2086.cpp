@@ -523,57 +523,6 @@ void func_08A510B4(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08C2EA68 -------------------------------------------------------------------------------------------------------------
-// 0x08C2EA68 (a0 = a slot array, a1 = its size, a2 = a begin index, a3 = a holder, t0 = a comparator): a binary search.
-// The middle probe is array + middle * 4 (middle starts at (size - 1) / 2) and the comparator's +8 virtual receives it
-// with the holder: a zero answer takes the bound array + high * 4 as the answer slot, a nonzero one copies the probe into
-// the bound (0x08A5BAD8) when they differ and halves again while begin < the new high. When the holder is not the answer
-// slot, 0x08A5BAD8(slot, word(holder)) takes over (tail call).
-void func_08C2EA68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 array = ctx.gpr[4];
-    const u32 size = ctx.gpr[5];
-    const u32 begin = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    const u32 comparator = ctx.gpr[8];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = array;
-    ctx.gpr[22] = begin;
-    ctx.gpr[21] = comparator;
-    ctx.gpr[20] = holder;
-    u32 middle = static_cast<u32>((static_cast<s32>(size) - 1) / 2);
-    u32 high = size;
-    u32 slot = array + size * 4u;
-    ctx.gpr[16] = slot;
-    u32 result = (size - 1u) + ((size - 1u) >> 31);
-    if (signed_less(begin, size)) {
-        for (;;) {
-            slot = array + middle * 4u;
-            ctx.gpr[16] = slot;
-            ctx.gpr[18] = middle;
-            ctx.gpr[17] = high;
-            const u32 probe = call_virtual(rt, ctx, comparator, 8u, {comparator, slot, holder}).v0;
-            const u32 bound = array + high * 4u;
-            if (probe == 0u) {
-                slot = bound;
-                result = 0u;
-                break;
-            }
-            if (bound != slot) call_set(rt, ctx, 0x08A5BAD8u, {bound, word(rt, slot)});
-            high = middle;
-            middle = static_cast<u32>((static_cast<s32>(middle) - 1) / 2);
-            result = middle;
-            if (!signed_less(begin, high)) break;
-        }
-    }
-    ctx.gpr[18] = middle;
-    ctx.gpr[17] = high;
-    if (holder != slot) {
-        tail_call(ctx, 0x08A5BAD8u, {slot, word(rt, holder)});
-        return;
-    }
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08B65CB4 / 0x08B65DE0 ------------------------------------------------------------------------------------------------
 // 0x08B65CB4 / 0x08B65DE0 (a0:a1 = a 64-bit double, result in v0:v1): reduce it. The magnitude word (a1 without its sign)
 // below 0x3FE921FB goes straight to one of the two kernels; above 0x7FEFFFFF it is 0x08B712B0's job. Otherwise
@@ -785,7 +734,6 @@ NEWM(0x089A5DD0u, func_089A5DD0, Word);
 NEWM(0x08B2EEB8u, func_08B2EEB8, Word);
 NEWM(0x08AEEFD4u, func_08AEEFD4, Word);
 NEWM(0x08A510B4u, func_08A510B4, Word);
-NEWM(0x08C2EA68u, func_08C2EA68, Word);
 NEWM(0x08B65CB4u, func_08B65CB4, Word);
 NEWM(0x08B65DE0u, func_08B65DE0, Word);
 NEWM(0x08818680u, func_08818680, Word);

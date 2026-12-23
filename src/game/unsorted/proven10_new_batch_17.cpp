@@ -302,42 +302,6 @@ void insert_pair(Runtime &rt, AllegrexContext &ctx, u32 second_target) {
 // 0x08B36170 and calls the virtual +0x18 with the byte; built reads the table entry. v0 = the sign-extended
 // answer, or what 0x08B5A9FC leaves when there is no object (it does not return to this frame).
 
-// 0x08C79B94 (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): the record's four words are copied into
-// this (its third word through the vtable-adjust at -0xC of its first), 0x08C771D4 readies this + 4,
-// 0x08C54A7C moves the record into it and 0x08C7835C inserts this + 4 with a2 | 0x10. Whether the insert worked
-// selects 0x08C54CFC with either 0 or the flags in this + 0x14 | 4. v0 = the last call's result.
-void func_08C79B94(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 record = ctx.gpr[5];
-    ctx.gpr[21] = record + 4u;
-    ctx.gpr[20] = record + 8u;
-    ctx.gpr[19] = ctx.gpr[6];
-    ctx.gpr[18] = ctx.gpr[7];
-    ctx.gpr[17] = self + 4u;
-    ctx.gpr[16] = self;
-    const u32 word0 = word(rt, record);
-    const u32 word1 = word(rt, record + 4u);
-    const u32 word2 = word(rt, record + 8u);
-    const u32 word3 = word(rt, record + 0xCu);
-    const u32 adjust0 = word(rt, word0 - 0xCu);
-    const u32 adjust1 = word(rt, word1 - 0xCu);
-    put(rt, self + adjust1, word2);
-    put(rt, self, word0);
-    put(rt, self + adjust0, word3);
-    call(rt, ctx, 0x08C771D4u, {self + 4u, record});
-    const u32 moved = word(rt, self);
-    call(rt, ctx, 0x08C54A7Cu, {self + word(rt, moved - 0xCu), self + 4u, moved});
-    const u32 inserted = call(rt, ctx, 0x08C7835Cu, {self + 4u, ctx.gpr[19], ctx.gpr[18] | 0x10u, self, moved}).v0;
-    if (inserted != 0u) {
-        call(rt, ctx, 0x08C54CFCu, {self + word(rt, word(rt, self) - 0xCu), 0u, self});
-    } else {
-        const u32 object = self + word(rt, word(rt, self) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {object, word(rt, object + 0x14u) | 4u, self});
-    }
-}
-
 // 0x08A9DEE4 (a0 = this): the vtable word 0x08CD48C0 is stored; 0x08A9DCB0(1), the members at +0x78, +0x74 and
 // +0x4C (+0x40, +0x3C, +0x38, +0x34), the two header pointers at +0x48 / +0x44 (0x08B60804, then 0x08B8542C when
 // the count ran out), +0x2C (0x08C2F9F0), +0x24 (0x08C2F9A4) and +0xC with the word +0x14 (0x08C301B0) are
@@ -636,4 +600,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p10::name, gt::ReturnKind::kind)
-NEW17(0x08C79B94u, func_08C79B94, Word);

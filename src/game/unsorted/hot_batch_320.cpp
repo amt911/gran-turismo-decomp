@@ -231,64 +231,6 @@ void func_089D15E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
     }
 }
-// 0x08C35920 (a0 = the slot to fill (12-byte element: word +0, string pointer +4, byte +8), a1 = the element being inserted; v0 = byte(a1 + 8)): the unguarded linear insert of a sort. The previous element
-// (slot - 0xC) is shifted up (word, string assigned with 0x08A5BAD8, byte) while the inserted one sorts before it: by the signed word at (string pointer + 0x14), and on a tie by
-// 0x08B35FD8(word +0 of the inserted, word +0 of the previous) < 0. A null string pointer reports 0x08A5BB7C(0x08CB39CC) first (each comparison reads the pointers again, as the asm does).
-// The inserted element is then stored at the slot.
-void func_08C35920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kError = 0x08CB39CCu;
-    u32 slot = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x18u}, {17u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[21] = 0x08CB0000u;
-    ctx.gpr[20] = value;
-    ctx.gpr[19] = slot;
-    u32 previous = slot - 0xCu;
-    ctx.gpr[18] = previous;
-    // the two strings' lengths, with the null-pointer reports in the asm's order; returns {value's, previous's}
-    const auto keys = [&](s32 &value_key, s32 &previous_key, u32 &previous_string) {
-        u32 value_string = word(rt, value + 4u);
-        ctx.gpr[17] = value_string;
-        if (value_string == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {kError});
-        previous_string = word(rt, previous + 4u);
-        ctx.gpr[16] = previous_string;
-        if (previous_string == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {kError});
-        value_key = static_cast<s32>(word(rt, value_string + 0x14u));
-        previous_key = static_cast<s32>(word(rt, previous_string + 0x14u));
-    };
-    for (;;) {
-        s32 value_key, previous_key;
-        u32 previous_string;
-        keys(value_key, previous_key, previous_string);
-        bool shift = value_key < previous_key;
-        if (!shift) {
-            keys(value_key, previous_key, previous_string);
-            if (!(previous_key < value_key)) {
-                const u32 first = word(rt, value);
-                const u32 second = word(rt, previous);
-                ctx.gpr[17] = first;
-                ctx.gpr[16] = second;
-                shift = static_cast<s32>(call_set(rt, ctx, 0x08B35FD8u, {first, second})) < 0;
-            }
-        }
-        if (!shift) break;
-        put(rt, slot, word(rt, previous));
-        ctx.gpr[16] = word(rt, previous);
-        if (slot + 4u != previous + 4u) call_set(rt, ctx, 0x08A5BAD8u, {slot + 4u, word(rt, previous + 4u)});
-        ctx.gpr[2] = load8(previous + 8u);
-        store8(slot + 8u, ctx.gpr[2]);
-        slot = previous;
-        ctx.gpr[19] = slot;
-        previous -= 0xCu;
-        ctx.gpr[18] = previous;
-    }
-    put(rt, slot, word(rt, value));
-    ctx.gpr[17] = word(rt, value);
-    if (slot + 4u != value + 4u) call_set(rt, ctx, 0x08A5BAD8u, {slot + 4u, word(rt, value + 4u)});
-    ctx.gpr[2] = load8(value + 8u);
-    store8(slot + 8u, ctx.gpr[2]);
-}
 // 0x08959B58 (a0 = the object; v0 = the last record address): for i = 0, 1, 2: a target value (i = 0: 0x089564E4(object); 1: 0x089564D8(object); 2: the float at
 // word(object + 8) + 0x6E0) and the record 0x08959180(word(object), byte [word(object + 8)]) + i * 4 whose floats +0x7C (position) and +0x8C (rate) are advanced: with
 // the gains g1 = [0x08CF3570 + i * 4] and g2 = [0x08CF3588 + i * 4], d = (g1 * (target - position) - g2 * rate) * k (k = the constant 0x3C88AB7C): rate += d, position += rate * k.
@@ -1030,7 +972,6 @@ void func_08B31000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT320(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_320::name, gt::ReturnKind::kind)
 // HOT320(0x08978D3Cu, func_08978D3C, Word);  // no comparable synthetic case yet
 HOT320(0x089D15E0u, func_089D15E0, Word);
-HOT320(0x08C35920u, func_08C35920, Word);
 HOT320(0x08959B58u, func_08959B58, Word);
 HOT320(0x08B76940u, func_08B76940, Word);
 HOT320(0x08C696CCu, func_08C696CC, Word);

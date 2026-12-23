@@ -481,10 +481,6 @@ void func_08B663B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[12] = std::bit_cast<float>(result);
     ctx.fpr[0] = ctx.fpr[12];
 }
-// 0x08C4FC50 (a0 = the object, a1 = a count, a2 = a source, a3 = a callback): for count - 1 down to 0 it calls 0x08B1EF70(source) and
-// passes the callback (object, index, a rounded integer from the float result, plus 2^31 when the index is non-negative) with the same
-// conversion through trunc.w.s; the index counts up from 0. v0 = the callback's last result.
-void func_08C4FC50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); auto &F = ctx.fpr; put(rt, frame.at(4u), G[17]); G[17] = G[5] - 1u; put(rt, frame.at(0x14u), G[21]); G[21] = G[4]; put(rt, frame.at(0x10u), G[20]); G[20] = G[6]; put(rt, frame.at(0xCu), G[19]); G[19] = G[7]; put(rt, frame.at(0x1Cu), G[31]); put(rt, frame.at(0x18u), G[22]); put(rt, frame.at(8u), G[18]); put(rt, frame.at(0u), G[16]); if (G[17] != 0u) { G[16] = G[17]; G[18] = 0u; G[22] = 0x80000000u; do { G[4] = G[20]; call_here(rt, ctx, 0x08B1EF70u); G[2] = G[16] + 1u; F[3] = std::bit_cast<float>(G[2]); G[3] = G[2] >> 1; G[6] = G[2] & 1u; F[1] = F[0]; G[5] = G[16]; G[18] += 1u; G[1] = 0x4F000000u; F[2] = std::bit_cast<float>(G[1]); G[4] = G[21]; G[6] |= G[3]; G[16] -= 1u; F[0] = static_cast<float>(static_cast<std::int32_t>(G[2])); if (static_cast<std::int32_t>(G[2]) < 0) { F[3] = std::bit_cast<float>(G[6]); F[0] = static_cast<float>(static_cast<std::int32_t>(G[6])); F[0] = F[0] + F[0]; } F[0] = F[1] * F[0]; F[1] = F[0] - F[2]; const bool ge = F[2] <= F[0]; G[6] = trunc_w_s(F[0]); F[0] = std::bit_cast<float>(G[6]); if (ge) { G[6] = trunc_w_s(F[1]); F[1] = std::bit_cast<float>(G[6]); G[6] |= G[22]; } call_here(rt, ctx, G[19]); } while (G[17] != G[18]); } G[22] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
 // 0x08850B84 (a0 = the destination, a1 = the source): a 0x804-byte buffer comes from 0x08B2B5E0; 0x088547C4 and 0x08854678 turn the source
 // into a node (0x08A5BB7C with 0x08CA0000 / 0x08C9D3BC when it is null), 0x088A5B3C reads a count, and the count's float pairs are copied
 // into the buffer (its first word is the count). 0x08A44D9C writes the buffer out and the destination is moved with 0x08A5BAD8 / 0x08A5B9EC.
@@ -526,7 +522,6 @@ HOT269(0x08B4E72Cu, func_08B4E72C, Word);
 HOT269(0x08B50C18u, func_08B50C18, Word);
 HOT269(0x08B50C84u, func_08B50C84, Word);
 HOT269(0x08B663B4u, func_08B663B4, Float);
-HOT269(0x08C4FC50u, func_08C4FC50, Word);
 // HOT269(0x08850B84u, func_08850B84, Word);  // no comparable synthetic case yet
 // HOT269(0x08851670u, func_08851670, Word);  // no comparable synthetic case yet
 // HOT269(0x08891984u, func_08891984, Word);  // no comparable synthetic case yet

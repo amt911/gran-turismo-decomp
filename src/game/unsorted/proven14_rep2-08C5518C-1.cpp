@@ -455,77 +455,8 @@ void float_through(Runtime &rt, AllegrexContext &ctx) {
 // adjustment for values from 2^31 up), 0x08A85B1C builds it on the stack, it goes to a1 unless a1 is the stack slot, and the
 // slot is released.
 
-// 0x08AD5460 (a0 = an out state, a1 = a source record): 0x08AD5394(a0, a1), 0x08B10204(&temporary, a1, 1), copy the 0x3C bytes
-// at &temporary to the stack, and when the first word is zero mark a0+0xC = 1 with a0+8 = stack[0x10] and a0+4 = stack[0x20] and
-// answer 1; otherwise 0.
-// 0x08C5518C (a0 = the destination, a1 = the source record, a2 = an argument): copy-constructor with vtable-relative offsets -
-// the source's +0, +4 and +0xC objects hold their destination offsets at -0xC, +4 is zeroed, then source's +0, +8, +0x10,
-// +0x14 and +0x18 words are stored through those offsets (the source's +0x10 at the destination's +8), and
-// 0x08C54A7C(this + offset, argument) finishes.
-void func_08C5518C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    // s0..s5 and ra go to the frame and come back from it, as the original does; the callee sees the new s-registers.
-    put(rt, frame.at(0x14u), ctx.gpr[21]);
-    ctx.gpr[21] = source + 8u;
-    put(rt, frame.at(0x10u), ctx.gpr[20]);
-    put(rt, frame.at(0xCu), ctx.gpr[19]);
-    ctx.gpr[19] = source + 4u;
-    put(rt, frame.at(8u), ctx.gpr[18]);
-    ctx.gpr[18] = source + 0xCu;
-    put(rt, frame.at(4u), ctx.gpr[17]);
-    ctx.gpr[17] = source + 0x10u;
-    put(rt, frame.at(0u), ctx.gpr[16]);
-    ctx.gpr[16] = self;
-    ctx.gpr[20] = self + 8u;
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-
-    // Every source word is read before the first store through an offset (the objects may overlap).
-    const u32 second_table = word(rt, source + 4u);
-    const u32 first_table = word(rt, source);
-    const u32 third_table = word(rt, source + 0xCu);
-    const u32 second_offset = word(rt, second_table - 0xCu);
-    put(rt, self + 4u, 0u);
-    const u32 third_offset = word(rt, third_table - 0xCu);
-    const u32 first_offset = word(rt, first_table - 0xCu);
-    const u32 second_value = word(rt, source + 8u);
-    const u32 third_value = word(rt, source + 0x10u);
-    const u32 first_value = word(rt, source + 0x14u);
-    put(rt, self + second_offset, second_value);
-    put(rt, self + 8u + third_offset, third_value);
-    put(rt, self, first_table);
-    put(rt, self + first_offset, first_value);
-
-    const u32 table = word(rt, self);
-    const u32 last_value = word(rt, source + 0x18u);
-    const u32 target_offset = word(rt, table - 0xCu);
-    put(rt, self + 8u, last_value);
-
-    ctx.gpr[2] = source;
-    ctx.gpr[3] = table;
-    ctx.gpr[7] = self + first_offset;
-    ctx.gpr[8] = third_value;
-    ctx.gpr[9] = first_value;
-    ctx.gpr[10] = first_table;
-    ctx.gpr[31] = 0x08C55228u;
-    const GuestResult result = call_guest(rt, ctx, 0x08C54A7Cu, {self + target_offset, argument, last_value}, {});
-    ctx.gpr[2] = result.v0;
-    ctx.gpr[3] = result.v1;
-    ctx.fpr[0] = result.f0;
-
-    ctx.gpr[31] = word(rt, frame.at(0x18u));
-    ctx.gpr[21] = word(rt, frame.at(0x14u));
-    ctx.gpr[20] = word(rt, frame.at(0x10u));
-    ctx.gpr[19] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(8u));
-    ctx.gpr[17] = word(rt, frame.at(4u));
-    ctx.gpr[16] = word(rt, frame.at(0u));
-}
 } // namespace
 } // namespace new_batch_main_15_p14
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_15_p14::name, gt::ReturnKind::kind)
-NEW15(0x08C5518Cu, func_08C5518C, Word);

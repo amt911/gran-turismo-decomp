@@ -138,93 +138,6 @@ static void container_update(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     G[16] = word(rt, frame.at(0x10u));
 }
 
-// Insertion step over 4-byte elements in [a0, a1). The owner (a2) compares through its vtable (+0x8); the element
-// goes through a temporary at sp+4. When the compare says "before", the run shifts up one slot (0x08A5BAD8) and the
-// element is written at its start; otherwise 0x08C2E724 places it. The loop runs while the end is not reached.
-void func_08C2E7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x30u), G[30]);
-    put(rt, frame.at(0x28u), G[22]);
-    put(rt, frame.at(0x24u), G[21]);
-    put(rt, frame.at(0x34u), G[31]);
-    put(rt, frame.at(0x2Cu), G[23]);
-    put(rt, frame.at(0x20u), G[20]);
-    put(rt, frame.at(0x1Cu), G[19]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x14u), G[17]);
-    put(rt, frame.at(0x10u), G[16]);
-    const std::uint32_t first = G[4];
-    const std::uint32_t last = G[5];
-    const std::uint32_t owner = G[6];
-    const std::uint32_t temp = frame.at(4u);
-    const std::uint32_t scratch = frame.at(0u);
-    if (last != first) {
-        std::uint32_t cur = first + 4u;
-        G[5] = cur;
-        if (last != cur) {
-            do {
-                G[4] = temp;
-                call_here(rt, ctx, 0x08A76ABCu);
-                const std::uint32_t vtable = word(rt, owner);
-                G[3] = vtable;
-                G[2] = word(rt, vtable + 8u);
-                G[4] = owner;
-                G[5] = temp;
-                G[6] = first;
-                call_here(rt, ctx, G[2]);
-                if (G[2] != 0u) {
-                    const std::uint32_t count = sra(cur - first, 2);
-                    const std::uint32_t next = cur + 4u;
-                    if (static_cast<std::int32_t>(count) > 0) {
-                        std::uint32_t slot = next - 4u;
-                        std::uint32_t moved = 0u;
-                        while (true) {
-                            cur -= 4u;
-                            moved += 1u;
-                            if (slot != cur) {
-                                G[4] = slot;
-                                G[5] = word(rt, cur);
-                                call_here(rt, ctx, 0x08A5BAD8u);
-                            }
-                            if (moved == count) break;
-                            slot -= 4u;
-                        }
-                    }
-                    cur = next;
-                    if (first != temp) {
-                        G[5] = word(rt, temp);
-                        G[4] = first;
-                        call_here(rt, ctx, 0x08A5BAD8u);
-                    }
-                } else {
-                    G[4] = scratch;
-                    G[5] = temp;
-                    call_here(rt, ctx, 0x08A76ABCu);
-                    G[4] = cur;
-                    G[5] = scratch;
-                    G[6] = owner;
-                    call_here(rt, ctx, 0x08C2E724u);
-                    G[4] = scratch;
-                    call_here(rt, ctx, 0x08A5B9ECu);
-                    cur += 4u;
-                }
-                G[4] = temp;
-                call_here(rt, ctx, 0x08A5B9ECu);
-                G[5] = cur;
-            } while (last != cur);
-        }
-    }
-    G[30] = word(rt, frame.at(0x30u));
-    G[22] = word(rt, frame.at(0x28u));
-    G[21] = word(rt, frame.at(0x24u));
-    G[23] = word(rt, frame.at(0x2Cu));
-    G[20] = word(rt, frame.at(0x20u));
-    G[19] = word(rt, frame.at(0x1Cu));
-    G[18] = word(rt, frame.at(0x18u));
-    G[17] = word(rt, frame.at(0x14u));
-    G[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x0882D9F8: the shared body with the final call 0x08861C2C (see container_update).
 void func_0882D9F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { container_update(rt, ctx, 0x08861C2Cu); }
 
@@ -242,6 +155,5 @@ void func_0882E25C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 
 #define HOT296(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_296::name, gt::ReturnKind::kind)
 // HOT296(0x08C27F70u, func_08C27F70, Word);  // no comparable synthetic case yet
-HOT296(0x08C2E7C4u, func_08C2E7C4, Word);
 HOT296(0x0882D9F8u, func_0882D9F8, Word);
 HOT296(0x0882E25Cu, func_0882E25C, Word);

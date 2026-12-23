@@ -424,54 +424,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 
 
 // --- 0x08C27B50, 0x08C2D27C, 0x08C2F6A4, 0x08C38B2C, 0x08C39000, 0x08C39670, 0x08C3AC60, 0x08C3B134 ---
-// The same paired-object builder as 0x08C0C8F4 / 0x08C27344 (see make_paired_object), one vtable word each.
-// 0x08C3B134 (a0 = this, a2 = a pointer to two words, a3 = a pointer to two words): not make_paired_object. The
-// constructor gets the entry a2; the lui after it sets a2 = 0x08B80000 (relocated high half) (v1 = a2 + 0x27AC = 0x08B867AC).
-// The stores are +0 (vtable 0x08CD5C80), +0x18 and +0x14 from the a2 pair, +0x20 and +0x1C from the a3 pair; the
-// last call 0x08A69D68 gets a1 = the a2 word at +0 and a2 = 0x08B80000.
-void func_08C3B134(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a2_high = 0x08B80000u;  // lui $a2, 0x38 [HI], relocated
-    const u32 tag = 0x08B867ACu;      // addiu $v1, $a2, 0x27AC
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = frame.at(8u);
-    ctx.gpr[23] = self;
-    ctx.gpr[20] = frame.at(4u);
-    ctx.gpr[18] = word(rt, ctx.gpr[6]);
-    ctx.gpr[19] = word(rt, ctx.gpr[6] + 4u);
-    ctx.gpr[22] = word(rt, ctx.gpr[7]);
-    ctx.gpr[21] = word(rt, ctx.gpr[7] + 4u);
-    call(rt, ctx, 0x08A69B3Cu, {frame.at(8u), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u}).v0;
-    ctx.gpr[17] = object;
-    call(rt, ctx, 0x08A80214u, {object, frame.at(8u)});
-    ctx.gpr[6] = a2_high;
-    put(rt, object, 0x08CD5C80u);
-    const u32 s2 = ctx.gpr[18];
-    const u32 s3 = ctx.gpr[19];
-    u32 v0_value = s3;  // addu $v0, $s3, $zero (bne delay slot, always)
-    u32 a1_value = s2;  // addu $a1, $s2, $zero (before the bne)
-    if (s2 == tag) {    // bne not taken
-        if (s3 == 0u) {  // beql taken: its delay slot and the zeroing run only here
-            a1_value = tag;
-            v0_value = 0u;
-        } else if (s2 == 0u) {  // bnel not taken (unreachable with s2 == tag, kept as the asm's path)
-            a1_value = tag;
-            v0_value = 0u;
-        }
-    }
-    put(rt, object + 0x18u, v0_value);
-    put(rt, object + 0x14u, a1_value);
-    put(rt, object + 0x20u, ctx.gpr[21]);
-    put(rt, object + 0x1Cu, ctx.gpr[22]);  // jal delay slot: runs before the callee
-    call(rt, ctx, 0x08A69D68u, {frame.at(8u), a1_value, a2_high});
-    put(rt, frame.at(0u), object);  // jal delay slot: runs before the callee
-    call(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u)});
-    call(rt, ctx, 0x08A7C5C8u, {self, frame.at(4u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 // 0x08C794CC (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): 0x08C79B94's sibling: the record's four
 // words are copied into this (the third through the vtable adjust of its first, the fourth through the second's, the
 // word +4 cleared), 0x08C771D4 readies this + 8 with the record, 0x08C54A7C moves it in and 0x08C7835C inserts this
@@ -651,4 +603,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p15::name, gt::ReturnKind::kind)
-NEW17(0x08C3B134u, func_08C3B134, Word);

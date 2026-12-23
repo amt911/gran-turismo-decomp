@@ -424,59 +424,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 
 
 // --- 0x08C27B50, 0x08C2D27C, 0x08C2F6A4, 0x08C38B2C, 0x08C39000, 0x08C39670, 0x08C3AC60, 0x08C3B134 ---
-// The same paired-object builder as 0x08C0C8F4 / 0x08C27344 (see make_paired_object), one vtable word each.
-// 0x08C2F6A4 (a0 = this, a1 = tag, a2 = two words, a3 = two words): the same shape as make_paired_object, written out.
-// a2 / a3 reach the first call as they entered; the constructor 0x08A80214 gets no a2 of its own (whatever the
-// allocator left). The `lui` of 0x08C2F70C then sets a2 for the 0x08A69D68 call; the later calls do not set it.
-// The 0x08B867AC test on the two words picks the word at +0x18 (v0 = the second word, or 0 when the first is that
-// address and the second is zero).
-void func_08C2F6A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 tag = ctx.gpr[5];
-    const u32 entry_a2 = ctx.gpr[6];
-    const u32 entry_a3 = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[16] = frame.at(8u);
-    ctx.gpr[23] = self;
-    ctx.gpr[20] = frame.at(4u);
-    const u32 s2 = word(rt, entry_a2);
-    const u32 s3 = word(rt, entry_a2 + 4u);
-    const u32 s6 = word(rt, entry_a3);
-    const u32 s5 = word(rt, entry_a3 + 4u);
-    ctx.gpr[18] = s2;
-    ctx.gpr[19] = s3;
-    ctx.gpr[22] = s6;
-    ctx.gpr[21] = s5;
-    call(rt, ctx, 0x08A69B3Cu, {frame.at(8u), tag, entry_a2, entry_a3});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u}).v0;
-    ctx.gpr[17] = object;
-    call(rt, ctx, 0x08A80214u, {object, frame.at(8u)});
-    put(rt, object, 0x08CD47B8u);
-
-
-    // v1 is the address 0x08B867AC; a2 keeps the relocated `lui` value it was built from.
-    const u32 tag_word = 0x08B867ACu;
-    const u32 a2_high = 0x08B80000u;
-    ctx.gpr[3] = tag_word;
-    ctx.gpr[6] = a2_high;
-    // The bne delay slot sets v0 = s3; the branch-likely pair sets v0 = 0 only when s2 is the tag and s3 is zero.
-    // On every path a1 ends as s2 (it is the tag exactly when s2 is the tag).
-    u32 v0 = s3;
-    if (s2 == tag_word && s3 == 0u) v0 = 0u;
-    ctx.gpr[2] = v0;
-    put(rt, object + 0x18u, v0);
-    put(rt, object + 0x14u, s2);
-    put(rt, object + 0x20u, s5);
-    put(rt, object + 0x1Cu, s6);
-    ctx.gpr[5] = s2;
-    call(rt, ctx, 0x08A69D68u, {frame.at(8u), s2, a2_high});
-    put(rt, frame.at(0u), object);
-    call(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u)});
-    call(rt, ctx, 0x08A7C5C8u, {self, frame.at(4u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 // 0x08C794CC (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): 0x08C79B94's sibling: the record's four
 // words are copied into this (the third through the vtable adjust of its first, the fourth through the second's, the
 // word +4 cleared), 0x08C771D4 readies this + 8 with the record, 0x08C54A7C moves it in and 0x08C7835C inserts this
@@ -656,4 +603,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p9::name, gt::ReturnKind::kind)
-NEW17(0x08C2F6A4u, func_08C2F6A4, Word);
