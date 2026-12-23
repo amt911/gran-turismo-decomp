@@ -474,12 +474,15 @@ void func_08C581D0(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = self;
         return;
     }
-    const u32 target = word(rt, word(rt, handler));
+    const u32 table = word(rt, handler);
     put(rt, frame.at(0x1Cu), word(rt, base + 0x78u));
     put(rt, frame.at(0x18u), 0xFFFFFFFFu);
     put(rt, frame.at(0x20u), 0xFFFFFFFFu);
     put(rt, frame.at(0x14u), 0u);
-    const GuestResult result = call_indirect_result(rt, ctx, word(rt, target + 0xCu),
+    const u32 method = word(rt, table + 0xCu);
+    ctx.gpr[2] = method;
+    ctx.gpr[10] = table;
+    const GuestResult result = call_indirect_result(rt, ctx, method,
                                                     {handler, frame.at(0x1Cu), frame.at(0x14u), base, frame.at(4u),
                                                      frame.at(8u)});
     put(rt, frame.at(0xCu), result.v0);
@@ -489,9 +492,10 @@ void func_08C581D0(Runtime &rt, AllegrexContext &ctx) {
     u32 flags = word(rt, frame.at(4u));
     if ((flags & 4u) != 0u) {
         flags |= 4u;
-        put(rt, frame.at(4u), flags);
+        put(rt, frame.at(4u), flags);  // this path jumps over the store of the value
+    } else {
+        put(rt, out, word(rt, frame.at(8u)));
     }
-    put(rt, out, word(rt, frame.at(8u)));
     if (flags == 0u) {
         ctx.gpr[2] = self;
         return;

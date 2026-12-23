@@ -206,22 +206,19 @@ void func_0891EE68(Runtime &rt, AllegrexContext &ctx) {
         const float elapsed = float_at(rt, state + 0x218u);
         const s32 pending = signed_of(word(rt, state + 0x224u));
         progress = elapsed / 180.0f;
-        float compare = elapsed;
         if (pending < 0) {
             put(rt, state + 0x224u, 0u);
             const u32 seed = call(rt, ctx, 0x08B1ED60u, {0x08CF28A8u});
             float drawn = call_keep(rt, ctx, 0x08B1EFF8u, {seed}).f0;
             drawn = drawn + drawn;
             const u32 truncated = trunc_word(drawn);
-            compare = fbits(truncated);  // the truncated integer's bits are what the 180 check sees
             put(rt, state + 0x228u, truncated);
             if (flag != 0u) {
-                compare = elapsed;
                 put(rt, state + 0x228u, 1u);
             }
         }
         put(rt, state + 0x224u, 0u);
-        if (180.0f <= compare) {
+        if (180.0f <= elapsed) {
             put(rt, state + 0x220u, 0u);
             put(rt, state + 0x21Cu, word(rt, state + 0x21Cu) + 1u);
         }

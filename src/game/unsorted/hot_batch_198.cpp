@@ -414,6 +414,7 @@ void func_0885D8CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[18] = word(rt, table + 4u * column + 0x118u);
     ctx.gpr[4] = table + 48u * row + 0x58u;
     ctx.gpr[5] = table + 48u * column + 0xB8u;
+    ctx.gpr[2] = 0xFFFFFFFFu;
     if (ctx.gpr[18] != 0xFFFFFFFFu) {
         call_here(rt, ctx, 0x08897470u);
         put(rt, table + 4u * row + 0x44u, ctx.gpr[18]);

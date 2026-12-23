@@ -500,9 +500,7 @@ void func_088E6250(Runtime &rt, AllegrexContext &ctx) {
                     bool ask = true;
                     if (index == 0u) {
                         const u32 second = word(rt, self + 4u);
-                        if (second != 0u && word(rt, second + 0x530u) != 6u) {
-                            ask = false;  // straight to the virtual below
-                        } else {
+                        if (second == 0u || word(rt, second + 0x530u) == 6u) {  // any other state goes straight to the virtual
                             call(rt, ctx, 0x088E60B4u, {self});
                             if (call(rt, ctx, 0x088EE660u, {object}) == 0u) {
                                 flag = 1u;

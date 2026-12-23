@@ -303,6 +303,7 @@ void func_08863D8C(Runtime &rt, AllegrexContext &ctx) {
         (void)call(rt, ctx, 0x08B90024u, {self + 0x44A0u, frame.at(0x58u)});
         assign_counted(rt, ctx, self + 0x44A0u + 0xCu, word(rt, frame.at(0x64u)), word(rt, frame.at(0x68u)));
         assign_counted(rt, ctx, self + 0x44A0u + 0x14u, word(rt, frame.at(0x6Cu)), word(rt, frame.at(0x70u)));
+        ctx.gpr[2] = word(rt, frame.at(0x6Cu));  // lw v0 0x6C(sp): the releases below leave it
     }
     release(rt, ctx, word(rt, frame.at(0x70u)));
     release(rt, ctx, word(rt, frame.at(0x68u)));

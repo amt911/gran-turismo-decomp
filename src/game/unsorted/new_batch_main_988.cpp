@@ -107,6 +107,7 @@ void func_0887EEF0(Runtime &rt, AllegrexContext &ctx) {
         }
         const u32 flags = word(rt, temporary);
         put(rt, temporary, (flags & ~0xE0u) | 0x20u);
+        ctx.gpr[2] = (flags & ~0xE0u) | 0x20u;  // the callees write no v0 on this path
         call(rt, ctx, 0x0886F854u, {temporary, key, text});
         call(rt, ctx, 0x0886F894u, {parsed, temporary});
         return;

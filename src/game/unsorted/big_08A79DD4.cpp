@@ -171,6 +171,8 @@ void func_08A79DD4(Runtime &rt, AllegrexContext &ctx) {
         call_keep(rt, ctx, 0x08A5B9ECu, {copy});
         call_keep(rt, ctx, 0x08A69D68u, {symbol});
         call_keep(rt, ctx, 0x08A5B9ECu, {empty});
+    } else {
+        ctx.gpr[2] = 0u;  // the sltu of the key compare
     }
     ctx.gpr[18] = node;
     if (node + 0x14u != holder) call_keep(rt, ctx, 0x08A5BAD8u, {node + 0x14u, word(rt, holder)});

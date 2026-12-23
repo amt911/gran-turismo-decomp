@@ -484,7 +484,7 @@ void func_0894A600(Runtime &rt, AllegrexContext &ctx) {
             put_float(rt, state + 0x590u, candidate);
             code = byte_u(rt, state + 0x5F9u);
         } else if (code == 2u || code == 3u) {
-            const u32 selector = byte_u(rt, state + 0xEu) != 0u ? byte_u(rt, state + 4u) : 0u;
+            const u32 selector = byte_u(rt, state + 0xEu) != 0u ? 0u : byte_u(rt, state + 4u);
             if ((selector == 3u || selector == 6u) && float_at(rt, state + 0x5ECu) == 1.0f) {
                 const float base = float_at(rt, state + 0x590u);
                 const u32 index = byte_u(rt, state + 0x5F8u);
@@ -503,9 +503,9 @@ void func_0894A600(Runtime &rt, AllegrexContext &ctx) {
                         const u32 second = call(rt, ctx, 0x08955300u, {self, odd});
                         put_float(rt, second + 0x34u, step);
                     }
-                    put_float(rt, state + 0x5FCu + 4u * (i + 1u), step);
+                    if (i != 1u) put_float(rt, state + 0x5FCu + 4u * (i + 1u), step);
                 }
-                candidate = base;
+                candidate = float_at(rt, state + 0x590u);
                 code = 1u;
                 put8(rt, state + 0x5F9u, 1u);
             } else {

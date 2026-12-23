@@ -257,9 +257,10 @@ void func_08BB2620(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t last = ctx.gpr[5];
     if (source != last) {
         do {
-            const std::uint32_t object = word(rt, source);
+            const std::uint32_t at = source;
             source += 4u;
             if (destination != 0u) {
+                const std::uint32_t object = word(rt, at);
                 put(rt, destination, object);
                 if (object != 0u) put(rt, object + 16u, word(rt, object + 16u) + 1u);
             }

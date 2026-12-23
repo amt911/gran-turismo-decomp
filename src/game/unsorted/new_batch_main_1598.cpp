@@ -444,13 +444,14 @@ void func_088A61A4(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B36018u, {object, 0u, 0x1CB0u});
     put(rt, owner + 0x4C8u, object);
     const u32 base = word(rt, self);
+    const u32 block = word(rt, base + 0x4C8u);  // read again: the clear may have reached the holder
     const s32 count = signed_byte(rt, base + 8u);
-    call(rt, ctx, 0x0892E51Cu, {base + static_cast<u32>(count) * 384u + 0x38u, object});
-    const u32 middle = object + 0x690u;
-    call(rt, ctx, 0x08944100u, {middle, object, word(rt, self) + 0xCu, 0xFFFFFFFFu});
-    const u32 last = object + 0x1B30u;
-    call(rt, ctx, 0x08951304u, {object, object + 0x1C30u, last, word(rt, self) + 0xCu});
-    put_float(rt, object + 0x1CACu, call_full(rt, ctx, 0x08948D04u, {middle, last}).f0);
+    call(rt, ctx, 0x0892E51Cu, {base + static_cast<u32>(count) * 384u + 0x38u, block});
+    const u32 middle = block + 0x690u;
+    call(rt, ctx, 0x08944100u, {middle, block, word(rt, self) + 0xCu, 0xFFFFFFFFu});
+    const u32 last = block + 0x1B30u;
+    call(rt, ctx, 0x08951304u, {block, block + 0x1C30u, last, word(rt, self) + 0xCu});
+    put_float(rt, block + 0x1CACu, call_full(rt, ctx, 0x08948D04u, {middle, last}).f0);
 }
 
 // 0x08AE11A0 / 0x08AE1338 / 0x08AE160C / 0x08AE1794 (a0 = the key, f12 = value, f13 = the second float): enter

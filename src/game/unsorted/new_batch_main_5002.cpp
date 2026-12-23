@@ -906,6 +906,7 @@ void func_08870A38(Runtime &rt, AllegrexContext &ctx) {
             const u32 built = call(rt, ctx, 0x08B35F60u, {name});
             call(rt, ctx, 0x08B945C4u, {target + 0xACu, name, built});
         } else {
+            ctx.fpr[12] = value;  // the setter stores f12 (delay slot mov.s f12, f20)
             call(rt, ctx, 0x08870470u, {self});
         }
     } else if (key == 0x504F535Au) {
@@ -923,6 +924,7 @@ void func_08870A38(Runtime &rt, AllegrexContext &ctx) {
             const u32 built = call(rt, ctx, 0x08B35F60u, {name});
             call(rt, ctx, 0x08B945C4u, {target + 0xB8u, name, built});
         } else {
+            ctx.fpr[12] = value;  // the setter stores f12 (delay slot mov.s f12, f20)
             call(rt, ctx, 0x0887047Cu, {self});
         }
     } else if (key == 0x504F5358u) {
@@ -940,6 +942,7 @@ void func_08870A38(Runtime &rt, AllegrexContext &ctx) {
             const u32 built = call(rt, ctx, 0x08B35F60u, {name});
             call(rt, ctx, 0x08B945C4u, {target + 0xA0u, name, built});
         } else {
+            ctx.fpr[12] = value;  // the setter stores f12 (delay slot mov.s f12, f20)
             call(rt, ctx, 0x08870464u, {self});
         }
     } else {

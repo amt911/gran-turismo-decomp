@@ -1610,7 +1610,7 @@ void func_088A1D84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(0u), arg2);
     put(rt, frame.at(4u), arg_t3);
     if (call_set_v0(rt, ctx, slot_of(rt, object, 0x7Cu), {object}) == 0u) {
-        ctx.gpr[2] = 0u;
+        ctx.gpr[2] = halfword << 4u;  // the delay slot of the test
         return;
     }
     const std::uint32_t entry = word(rt, self + 0x4Cu) + halfword * 0x690u;

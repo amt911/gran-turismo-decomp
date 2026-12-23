@@ -103,10 +103,8 @@ void func_08B5FE68(Runtime &rt, AllegrexContext &ctx) {
                 gcount = word(rt, stream + 4u);
                 continue;
             }
-            if (static_cast<s32>(moved) < limit) {
-                current = rt.memory().load8(at);
-                continue;
-            }
+            current = rt.memory().load8(at);  // the delay slot of the loop test: it runs on both ways
+            if (static_cast<s32>(moved) < limit) continue;
         }
         // 08B5FF90: the limit / end / delimiter exit. A widened 0x80000000 count is put back to 0x7FFFFFFF here.
         if (limit == 0x7FFFFFFF && current != 0xFFFFFFFFu && current != delimiter) {

@@ -1155,6 +1155,11 @@ void func_08B036F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
             if (index >= candidates()) break;
         }
     }
+    if (best == 0.0f) {  // a candidate at distance zero: no index, no outputs
+        ctx.gpr[2] = 0xFFFFFFFFu;
+        put(rt, frame.at(0xA0u), 0xFFFFFFFFu);
+        return;
+    }
     const float root = std::sqrt(best);  // the original takes it in the first output test's delay slot
     if (distance_out != 0u) put_float(rt, distance_out, root);
     if (vector_out != 0u) {

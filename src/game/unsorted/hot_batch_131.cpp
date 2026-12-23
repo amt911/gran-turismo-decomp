@@ -670,7 +670,9 @@ void func_08BC65F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (signed_of(type) > 0xFFFF) {
         const std::uint32_t index = type - 0x10000u;
         if (signed_of(index) < 0 || !(signed_of(index) < signed_of(record_count()))) return finish(0u);
-        const std::uint32_t fields = word(rt, types + 8u) + index * 0x14u + 4u;
+        const std::uint32_t record = word(rt, types + 8u) + index * 0x14u;
+        if (record == 0u) return finish(0u);  // asm 08BC70D0
+        const std::uint32_t fields = record + 4u;
         const std::uint32_t slot = sp(0x3Cu);
         for (std::uint32_t field = word(rt, fields); field != word(rt, fields + 4u); field += 0x10u) {
             if (word(rt, field + 4u) != 2u) {

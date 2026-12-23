@@ -321,12 +321,12 @@ void func_088CBC70(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = 0xFFFFu;
         return;
     }
+    ctx.gpr[2] = 0xFFFFu;
     for (u32 block = 0; block < 4u; ++block) {
         const u32 base = 0x08CE9030u - 0xB60u * block;
         call(rt, ctx, 0x088CBBC8u, {base});
         call(rt, ctx, 0x08B28DC4u, {base});
     }
-    ctx.gpr[2] = 0xFFFFu;
 }
 
 // 0x088EFA1C: fills this+0x24 with the 0x92-byte block from a2 (or the fixed table at 0x08CDD650 when a2 is null), sets

@@ -1435,6 +1435,7 @@ void func_08B33328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
         ctx.gpr[3] = value;
         if (kind == 1u) {
+            ctx.gpr[2] = 0xFFFFu;
             if (value == 0xFFFFu) {
                 ctx.gpr[4] = 0x08D691F0u;
                 ctx.gpr[5] = 0x08CB54C0u;

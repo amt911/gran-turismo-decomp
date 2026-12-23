@@ -545,7 +545,7 @@ void func_08BE06B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if ((flags & 1u) != 0u) {
         const u32 entry = word(rt, base + index);
         ctx.gpr[3] = word(rt, self + 0xCu);
-        u32 target = word(rt, entry + ctx.gpr[3]);
+        target = word(rt, entry + ctx.gpr[3]);
     }
     ctx.gpr[2] = target;
     call_here(rt, ctx, target);

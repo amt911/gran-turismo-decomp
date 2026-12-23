@@ -842,7 +842,9 @@ void func_088260FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = 0x08C99B24u;
     if (holder_object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
     ctx.gpr[4] = holder_object;
-    call_here(rt, ctx, word(rt, word(rt, holder_object) + 0x50u));
+    ctx.gpr[3] = word(rt, holder_object);  // v1 = the vtable: a method that writes no v1 passes it on
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x50u);
+    call_here(rt, ctx, ctx.gpr[2]);
     ctx.gpr[6] = ctx.gpr[2];
     ctx.gpr[7] = ctx.gpr[3];
     ctx.gpr[4] = inner;

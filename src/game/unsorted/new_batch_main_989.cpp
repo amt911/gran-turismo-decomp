@@ -190,7 +190,7 @@ void func_088C2E20(Runtime &rt, AllegrexContext &ctx) {
     const u32 mode = load8(rt, state + 0x10u);
     if (mode != 3u) {
         if (mode == 4u) {
-            ctx.gpr[2] = 4u;
+            ctx.gpr[2] = 2u;  // the delay slot of the mode-4 test
             return;
         }
         const u32 step = word(rt, self + 8u);  // a0 in the second branch

@@ -595,6 +595,7 @@ void func_0886F2DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             call_set(rt, ctx, 0x08AC26DCu, {cell4});
             const u32 value = word(rt, cell14);
             const u32 header = value - 0xCu;
+            ctx.gpr[2] = 0x08D75298u;  // returned for the empty string (the last call writes no v0)
             if (header != 0x08D75298u) {
                 const u32 r = call_set(rt, ctx, 0x08B60804u, {value - 4u, 0xFFFFFFFFu});
                 if (static_cast<s32>(r) <= 0) call_set(rt, ctx, 0x08B93554u, {header, cell0});

@@ -962,13 +962,14 @@ void func_08AAD93C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t key = ctx.gpr[5];
     const std::uint32_t stamp = ctx.gpr[6];
     const std::uint32_t value = ctx.gpr[7];
+    ctx.gpr[2] = key;
     if (key == 0u) return;
     const std::uint32_t slot = cache_slot(rt, ctx.gpr[4], key, stamp);
     rt.memory().store32(slot, key);
     rt.memory().store32(slot + 0x4u, word(rt, key + 0x14u));
     {
         GuestFrame frame(ctx, 0x10u);
-        (void)call_guest(rt, ctx, kKeyCopy, {slot + 0x8u, stamp});
+        ctx.gpr[2] = call_guest(rt, ctx, kKeyCopy, {slot + 0x8u, stamp});
     }
     if (slot + 0xCu != value) tail_call(ctx, kHolderResetGame, {slot + 0xCu, word(rt, value)});
 }
@@ -19785,7 +19786,10 @@ void wrap_new4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uin
 void func_08AF8904(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
     const std::uint32_t track = ctx.gpr[5] != 0u ? ctx.gpr[5] : word(rt, self + 0x68u);
-    if (track == word(rt, 0x08D471B8u)) return;
+    if (track == word(rt, 0x08D471B8u)) {
+        ctx.gpr[2] = track;  // the value compared with
+        return;
+    }
     {
         GuestFrame frame(ctx, 0x10u);
         if (word(rt, 0x08D471B8u) != 0u) (void)call_guest(rt, ctx, 0x08AF8490u, {self, ctx.gpr[5]});

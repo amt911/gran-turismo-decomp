@@ -292,6 +292,7 @@ void func_089F12C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         for (;;) {
             const u32 slot = (ctx.gpr[21] << 2u) + ctx.gpr[19];
             ctx.gpr[21] += 1u;
+            ctx.gpr[2] = slot;  // returned when the last entry is already in place
             if (ctx.gpr[20] != slot) call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, ctx.gpr[20])});
             const bool more = count != ctx.gpr[21];
             ctx.gpr[20] += 4u;
