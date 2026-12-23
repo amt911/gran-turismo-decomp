@@ -801,20 +801,26 @@ void func_0881FCC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = text;
     if (first == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
     ctx.gpr[4] = first;
-    call_here(rt, ctx, word(rt, word(rt, first) + 0x3Cu));
+    ctx.gpr[3] = word(rt, first); // the vtable stays in v1: a method that leaves v1 alone hands it on
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x3Cu);
+    call_here(rt, ctx, ctx.gpr[2]);
     const u32 r1 = ctx.gpr[2];
     const u32 second = word(rt, list + 4u);
     ctx.gpr[4] = text;
     if (second == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
     ctx.gpr[4] = second;
-    call_here(rt, ctx, word(rt, word(rt, second) + 0x50u));
+    ctx.gpr[3] = word(rt, second); // the vtable stays in v1: a method that leaves v1 alone hands it on
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x50u);
+    call_here(rt, ctx, ctx.gpr[2]);
     put(rt, frame.at(0u), ctx.gpr[2]);
     put(rt, frame.at(4u), ctx.gpr[3]);
     const u32 third = word(rt, list + 8u);
     ctx.gpr[4] = text;
     if (third == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
     ctx.gpr[4] = third;
-    call_here(rt, ctx, word(rt, word(rt, third) + 0x54u));
+    ctx.gpr[3] = word(rt, third); // the vtable stays in v1: a method that leaves v1 alone hands it on
+    ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
+    call_here(rt, ctx, ctx.gpr[2]);
     put_float(rt, frame.at(8u), ctx.fpr[0]);
     ctx.gpr[4] = r1;
     ctx.gpr[5] = frame.at(0u);
@@ -1866,7 +1872,7 @@ void func_08BA6544(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 call_here(rt, ctx, 0x08884B1Cu);
                 put(rt, entry + 0xCu, ctx.gpr[2]);
                 const u32 reference = word(rt, self + 0x1Cu);
-                ctx.gpr[4] = word(rt, entry + 0xCu);
+                ctx.gpr[4] = word(rt, entry);
                 ctx.gpr[5] = reference;
                 call_here(rt, ctx, 0x08884BD8u);
                 ctx.gpr[4] = word(rt, entry + 4u);

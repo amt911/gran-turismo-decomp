@@ -1046,6 +1046,7 @@ void func_08A4C580(Runtime &rt, AllegrexContext &ctx) {
         const u32 vtable = word(rt, object);
         const u32 value = word(rt, vtable + 0x40u);
         ctx.gpr[2] = value;
+        ctx.gpr[3] = vtable; // a method that returns only v0 hands the vtable on as the high word
         const GuestResult answer = call_keep(rt, ctx, value, {object});
         put(rt, frame.at(0x10u), answer.v0);
         put(rt, frame.at(0x14u), answer.v1);

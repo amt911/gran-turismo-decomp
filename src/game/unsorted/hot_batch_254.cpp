@@ -143,9 +143,9 @@ void func_0882FBDC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (block == 0u) { ctx.gpr[4] = 0x08C9A2F8u; call_here(rt, ctx, 0x08A5BB7Cu); }
         ctx.gpr[4] = block;
         call_here(rt, ctx, 0x088294D0u);
+        const u32 mid = ctx.gpr[2]; // the delay slot of the next call keeps this, not the release's v0
         ctx.gpr[4] = first;
         call_here(rt, ctx, 0x08A5B9ECu);
-        const u32 mid = ctx.gpr[2];
         u32 object = word(rt, holder);
         if (object == 0u) { ctx.gpr[4] = 0x08C9A2B4u; call_here(rt, ctx, 0x08A5BB7Cu); }
         const u32 vtable = word(rt, object);

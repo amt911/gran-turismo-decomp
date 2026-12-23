@@ -141,6 +141,15 @@ void func_088955D4(Runtime &rt, AllegrexContext &ctx) {
     SavedAll saved(ctx);
     GuestFrame frame(ctx, 0x40u);
     const u32 local = frame.at(0u);
+    // The byte array at local+0x16 runs past the struct into the saved registers (up to 127 entries), and its bytes
+    // reach the setters, so they are spilled where the original spills them.
+    put(rt, frame.at(0x20u), ctx.gpr[16]);
+    put(rt, frame.at(0x24u), ctx.gpr[17]);
+    put(rt, frame.at(0x28u), ctx.gpr[18]);
+    put(rt, frame.at(0x2Cu), ctx.gpr[19]);
+    put(rt, frame.at(0x30u), ctx.gpr[20]);
+    put(rt, frame.at(0x34u), ctx.gpr[21]);
+    put(rt, frame.at(0x38u), ctx.gpr[31]);
     if (rt.memory().load8(self + 0x18u) != 0u) {
         ctx.gpr[2] = 0u;
         return;

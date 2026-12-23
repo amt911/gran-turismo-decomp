@@ -331,7 +331,7 @@ void func_0888EE48(Runtime &rt, AllegrexContext &ctx) {
             const u32 from = base + index * 0x20u;
             for (u32 word_index = 0u; word_index != 8u; ++word_index)
                 put(rt, target + word_index * 4u, word_unaligned(rt, from + word_index * 4u));
-            put(rt, target + 8u, __builtin_bswap32(index));
+            put(rt, target + 8u, 0u); // the original swaps the index before the loop, so always 0
         }
     }
     call(rt, ctx, 0x08890478u, {frame.at(0u), self + 0x188u});

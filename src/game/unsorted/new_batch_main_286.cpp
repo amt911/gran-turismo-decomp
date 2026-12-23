@@ -1959,10 +1959,10 @@ void func_08C7759C(Runtime &rt, AllegrexContext &ctx) {
             return;
         }
         if (wrote_eof != 0u) {
-            excess = 1u;
             reset(status);
             return;
         }
+        excess = 1u; // delay slot 0x08C7783C: one more byte is read on the next turn
         buffer = word(rt, self + 0x94u);
     }
 }

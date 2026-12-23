@@ -1399,7 +1399,7 @@ void func_08C56DDC(Runtime &rt, AllegrexContext &ctx) {
 
     if (word(rt, self + 4u) == 0u) {
         const u32 sub = self + word(rt, word(rt, self) - 0xCu);
-        call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | 4u});
+        call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | flags | 4u});
     } else if (flags != 0u) {
         const u32 sub = self + word(rt, word(rt, self) - 0xCu);
         call(rt, ctx, 0x08C54CFCu, {sub, word(rt, sub + 0x14u) | flags});

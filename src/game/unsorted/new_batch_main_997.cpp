@@ -350,6 +350,7 @@ void func_089DC564(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x70u);
     (void)call(rt, ctx, 0x089DB3B4u, {frame.at(0x14u), ctx.gpr[5]});
     if (mode == 0u) {
+        (void)call(rt, ctx, 0x08A98C1Cu, {frame.at(0x20u), 4u});
         u32 object = word(rt, frame.at(0x14u));
         if (object == 0u) (void)call(rt, ctx, 0x08A5BB7Cu, {0x08CA752Cu});
         const u32 values = call(rt, ctx, 0x089DA8FCu, {object});

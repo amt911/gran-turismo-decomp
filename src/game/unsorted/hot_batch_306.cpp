@@ -304,6 +304,7 @@ void func_08A1FCEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             if (target == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
             const u32 vtable = word(rt, target);
             ctx.gpr[17] = frame.at(0xCu);
+            ctx.gpr[3] = vtable; // a method that returns only v0 hands the vtable on as the high word
             const u32 r = call_set(rt, ctx, word(rt, vtable + 0x40u), {target});
             call_set(rt, ctx, 0x08ABE178u, {r, frame.at(0xCu), 0x80u});
         } else {
@@ -729,6 +730,7 @@ void func_08A1F8FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             if (target == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA480u});
             const u32 vtable = word(rt, target);
             ctx.gpr[17] = frame.at(0xCu);
+            ctx.gpr[3] = vtable; // a method that returns only v0 hands the vtable on as the high word
             const u32 r = call_set(rt, ctx, word(rt, vtable + 0x40u), {target});
             call_set(rt, ctx, 0x08ABE53Cu, {r, ctx.gpr[3], frame.at(0xCu), 0x80u});
         } else {

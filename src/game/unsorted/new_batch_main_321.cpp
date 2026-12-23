@@ -207,7 +207,7 @@ void func_08C437F8(Runtime &rt, AllegrexContext &ctx) {
     case 8: {
         // The 12-byte block at +1 and the float at +0x0D. 0x08B5420C(block, word(0x08CE0A08)) scales the float, which
         // becomes the spacing ($f12) of the output call at the context object's slot 0x18 — or, when that object is
-        // null, of 0x08AF826C, whose answer is the index into the byte at +0x11 (clamped up to count-1). The block is
+        // null, of 0x08AF826C, whose answer is the index into the byte at +0x11 (clamped down to count-1). The block is
         // built at sp only when the object's slot 0x14 answers null.
         float spacing = 0.0f;
         if (rt.memory().load8(0x08CE0A0Du) != 0u) {
@@ -234,8 +234,7 @@ void func_08C437F8(Runtime &rt, AllegrexContext &ctx) {
             index = call_float(rt, ctx, 0x08AF826Cu, spacing);
         }
         const u32 count = rt.memory().load8(next);
-        const s32 limit = static_cast<s32>(count) - 1;
-        if (static_cast<s32>(index) < limit) index = static_cast<u32>(limit);  // movz v1, count-1, slt
+        if (static_cast<s32>(index) >= static_cast<s32>(count)) index = count - 1u;  // slt, then movz v1, count-1
         const u32 at = next + 1u + (index << 1);
         put(rt, cursor_owner, at);
         finish(at + 2u + static_cast<u32>(signed_half(big_endian16(rt, at))));

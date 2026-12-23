@@ -625,7 +625,8 @@ void func_0884CF78(Runtime &rt, AllegrexContext &ctx) {
         if (record == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D094u});
         item = word(rt, arguments);
         if (item == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C9D08Cu});
-        const u32 method = word(rt, word(rt, item) + 0x50u);
+        ctx.gpr[3] = word(rt, item); // the vtable stays in v1: a method that returns only v0 hands it on
+        const u32 method = word(rt, ctx.gpr[3] + 0x50u);
         ctx.gpr[2] = method;
         const GuestResult number = call_guest(rt, ctx, method, {item}, {});
         ctx.gpr[2] = number.v0;
