@@ -443,44 +443,6 @@ void traverse_rows(Runtime &rt, AllegrexContext &ctx, u32 call_second, u32 strid
 // s3, the virtual +0x90 answers the index, and the virtual +0x70(s3) the value stored at this + 0x598 + index * 4 and
 // s3 at + 0x5A8 under the lock at this + 0xEC. 0x08B09290(sp) releases the block.
 
-// 0x089B4614 (a0 = an output string, a1 = an object, a2 = a container): 0x08A7BDB0(object) answers a name that
-// 0x08B85EB8(sp + 8, name, sp + 3) converts and 0x08B88F44(sp + 0xC, sp + 8) copies; 0x08BEED1C(sp + 0xC, 0x08CA573C, 2)
-// appends the separator. 0x089BD5D4(container) + 0x130 is copied to sp + 4 and 0x08B89124(a0, sp + 0xC, sp + 4) joins
-// them. sp + 4, sp + 0xC and sp + 8 are released (0x08B60804 + maybe 0x08B8542C per block). Answers a0.
-void func_089B4614(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 output = ctx.gpr[4];
-    const u32 container = ctx.gpr[6];
-    ctx.gpr[19] = output;
-    ctx.gpr[18] = container;
-    ctx.gpr[17] = frame.at(0xCu);
-    ctx.gpr[16] = frame.at(8u);
-    const u32 name = call(rt, ctx, 0x08A7BDB0u, {ctx.gpr[5]});
-    call(rt, ctx, 0x08B85EB8u, {frame.at(8u), name, frame.at(3u)});
-    call(rt, ctx, 0x08B88F44u, {frame.at(0xCu), frame.at(8u)});
-    call(rt, ctx, 0x08BEED1Cu, {frame.at(0xCu), 0x08CA573Cu, 2u});
-    const u32 tail = call(rt, ctx, 0x089BD5D4u, {container});
-    call(rt, ctx, 0x08B88F44u, {frame.at(4u), tail + 0x130u});
-    call(rt, ctx, 0x08B89124u, {output, frame.at(0xCu), frame.at(4u)});
-    const u32 third = word(rt, frame.at(4u));
-    if (third - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {third - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {third - 0xCu, frame.at(2u)});
-    }
-    const u32 first = word(rt, frame.at(0xCu));
-    if (first - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {first - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {first - 0xCu, frame.at(1u)});
-    }
-    const u32 second = word(rt, frame.at(8u));
-    if (second - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {second - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {second - 0xCu, frame.at(0u)});
-    }
-    ctx.gpr[2] = output;
-}
-
 // 0x089CB2B4 (a0 = this): the vtables 0x08CC9FD8 and 0x08CCA230 (at +0x38) are stored and the four containers at
 // +0x150, +0x144, +0x138 and +0x12C are released: 0x08C01F00 (the first two) or 0x08BEEA84 (the last two) on the block's
 // begin and end, then 0x08A5BC54 on the block when its begin is set (the byte distance for the first two, the word count
@@ -544,4 +506,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p18::name, gt::ReturnKind::kind)
-NEW20(0x089B4614, func_089B4614, Word);

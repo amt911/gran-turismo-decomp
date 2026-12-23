@@ -386,39 +386,6 @@ void func_08A50AC0(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // ---- 0x08A79354 ----
-// a0 = a value handed back through 0x08A5BAD8, a1 = a pointer to an object. The object's slot 0x5C formats into this
-// frame's +4; a 0x18-byte block from 0x08A5BC20(0x18, 4) gets vtable 0x08CB6B88 and its +0x14 built from that block
-// by 0x08A6972C. The block is wrapped at +8 (0x08A76AB4), handed back through 0x08A5BAD8 when it is not a0's, and
-// released with 0x08A5B9EC; the formatted block is released by 0x08A69D68. v0 = that last answer.
-void func_08A79354(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 sp = frame.at(0u);
-    const u32 out = sp + 4u;
-    const u32 wrapper = sp + 8u;
-    ctx.gpr[18] = owner;    // s2
-    ctx.gpr[19] = out;      // s3
-    ctx.gpr[17] = wrapper;  // s1
-    const u32 object = word(rt, source);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB0E38u});
-    call_target(rt, ctx, word(rt, word(rt, object) + 0x5Cu), {out, object});
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    ctx.gpr[16] = block;  // s0
-    call(rt, ctx, 0x08A76ACCu, {block});
-    put(rt, block, 0x08CB6B88u);
-    call(rt, ctx, 0x08A6972Cu, {block + 0x14u, out});
-    put(rt, sp, block);
-    call(rt, ctx, 0x08A76AB4u, {wrapper, sp});
-    if (owner != wrapper) call(rt, ctx, 0x08A5BAD8u, {owner, word(rt, wrapper)});
-    call(rt, ctx, 0x08A5B9ECu, {wrapper});
-    call(rt, ctx, 0x08A69D68u, {out});
-}
-
 // ---- 0x08A7D418 ----
 // a0 = the owner (returned in v0), a1 = the source object. A 0x2C-byte block gets vtable 0x08CD1F30, 0x08A76AA0 at
 // +4, then vtable 0x08CD4108, +8 through 0x08A76AAC with a1 on the frame, the anchor at +0x18 / +0x1C pointing at
@@ -443,41 +410,6 @@ void func_08A79354(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B2E134, then 0x08B1B92C / 0x08B1B96C and the answer stored in the global. v0 = the last answer.
 
 // ---- 0x08B47708 ----
-// a0 = a container (its slot 0x14 runs first, its slot 0x18 last), a1 = the key looked for, a2 / a3 = two contexts
-// given the entry's blocks at +4 / +0x1A through 0x08B3F7CC. The list starts at the word +0x30 and follows its +8
-// links; the entry is the one whose first word equals a1. v0 = 1 on a hit, 0 otherwise.
-void func_08B47708(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 first_context = ctx.gpr[6];
-    const u32 second_context = ctx.gpr[7];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    SavedS4 saved4(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = container;       // s2
-    ctx.gpr[17] = key;             // s1
-    ctx.gpr[19] = first_context;   // s3
-    ctx.gpr[20] = second_context;  // s4
-    call_target(rt, ctx, word(rt, word(rt, container) + 0x14u), {container});
-    u32 node = word(rt, container + 0x30u);
-    while (node != 0u) {
-        const u32 entry = word(rt, node);  // s0
-        if (key == word(rt, entry)) {
-            if (first_context != 0u) call(rt, ctx, 0x08B3F7CCu, {first_context, entry + 4u});
-            if (second_context != 0u) call(rt, ctx, 0x08B3F7CCu, {second_context, entry + 0x1Au});
-            call_target(rt, ctx, word(rt, word(rt, container) + 0x18u), {container});
-            ctx.gpr[2] = 1u;
-            return;
-        }
-        node = word(rt, node + 8u);
-    }
-    call_target(rt, ctx, word(rt, word(rt, container) + 0x18u), {container});
-    ctx.gpr[2] = 0u;
-}
-
 } // namespace
 } // namespace new_batch_main_914
 } // namespace gt::game
@@ -488,5 +420,3 @@ NEW914(0x08C1CE44u, func_08C1CE44, Word);
 NEW914(0x08C3E628u, func_08C3E628, Word);
 NEW914(0x0892D520u, func_0892D520, Word);
 NEW914(0x08A50AC0u, func_08A50AC0, Word);
-NEW914(0x08A79354u, func_08A79354, Word);
-NEW914(0x08B47708u, func_08B47708, Word);

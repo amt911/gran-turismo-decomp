@@ -146,77 +146,6 @@ void swap_held(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 held_at) {
     call(rt, ctx, 0x08C50CCCu, {slot});
 }
 
-// 0x08B398CC (a0 = out, a1 = source, a2 = state holder): builds the two-word handle at `out` and advances the state.
-// 0: a fresh 0x24-byte object from 08B62344, initialised by 08B39484(object, source+0xC) and taken as the held payload.
-// 2: 08B1EB40(*source) is kept, 08B39148(source) becomes the new state, 08B396D4 builds a temporary that is taken as
-// the held payload; when the state is then 3 and the byte at +0xD of *source is set, a second object is made by
-// 08B39548(object, 4, kept, temporary), held and also advances the state; any other state becomes 08B388D4(0x08CB5600)
-// and an empty handle. Every path ends by publishing the held payload at `out` under kDerivedTable and destroying the
-// spare pair at sp+0x18; v0 = out.
-void func_08B398CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 state_holder = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegs saved(ctx);
-    ctx.gpr[17] = out;
-    ctx.gpr[21] = source;
-    ctx.gpr[19] = state_holder;
-
-    const u32 held_at = frame.at(0x1Cu);
-    const u32 spare_at = frame.at(0x18u);
-    put(rt, held_at, 0u);
-    put(rt, spare_at, kDerivedTable);
-    const u32 state = word(rt, state_holder);
-    if (state == 0u) {
-        const u32 created = call(rt, ctx, 0x08B62344u, {0x24u});
-        ctx.gpr[16] = created;
-        call(rt, ctx, 0x08B39484u, {created, source + 0xCu});
-        put(rt, frame.at(0x10u), kBasicTable);
-        put(rt, frame.at(0x14u), created);
-        if (created != 0u) put(rt, created + 4u, word(rt, created + 4u) + 1u);
-        put(rt, frame.at(0x10u), kDerivedTable);
-        swap_held(rt, ctx, frame.at(0x10u), held_at);
-        put(rt, state_holder, call(rt, ctx, 0x08B39148u, {source}));
-    } else if (state == 2u) {
-        const u32 kept = call(rt, ctx, 0x08B1EB40u, {word(rt, source)});
-        ctx.gpr[20] = kept;
-        put(rt, state_holder, call(rt, ctx, 0x08B39148u, {source}));
-        call(rt, ctx, 0x08B396D4u, {frame.at(8u), source, state_holder});
-        swap_held(rt, ctx, frame.at(8u), held_at);
-        if (word(rt, state_holder) == 3u) {
-            const u32 object = word(rt, source);
-            if (rt.memory().load8(object + 0xDu) != 0u) {
-                const u32 created = call(rt, ctx, 0x08B62344u, {0x24u});
-                ctx.gpr[16] = created;
-                call(rt, ctx, 0x08B39548u, {created, 4u, kept, spare_at});
-                put(rt, frame.at(0u), kBasicTable);
-                put(rt, frame.at(4u), created);
-                if (created != 0u) put(rt, created + 4u, word(rt, created + 4u) + 1u);
-                put(rt, frame.at(0u), kDerivedTable);
-                swap_held(rt, ctx, frame.at(0u), held_at);
-            }
-            put(rt, state_holder, call(rt, ctx, 0x08B39148u, {source}));
-        } else {
-            const u32 next_state = call(rt, ctx, 0x08B388D4u, {0x08CB5600u});
-            put(rt, state_holder, next_state);
-            put(rt, out, kDerivedTable);
-            put(rt, out + 4u, 0u);
-            call(rt, ctx, 0x08C50CCCu, {spare_at});
-            ctx.gpr[2] = out;
-            return;
-        }
-    }
-
-    const u32 held = word(rt, held_at);
-    put(rt, out, kBasicTable);
-    put(rt, out + 4u, held);
-    if (held != 0u) put(rt, held + 4u, word(rt, held + 4u) + 1u);
-    put(rt, out, kDerivedTable);
-    call(rt, ctx, 0x08C50CCCu, {spare_at});
-    ctx.gpr[2] = out;
-}
-
 // 0x08A54104 (a0 = self, a1 = object, a2 = holder): when *holder is null, walks the nodes from self+0x44 up to the
 // sentinel self+0x3C (08B5F16C gives the next one) and for each node hands 08A57B54(sp+0xC, member+0xC, object+0x18,
 // sum) the sum of the node's height (word(node+0x14)+0x10, asserted non-null) and the object's (word(object+0x1C), or
@@ -315,5 +244,4 @@ void func_08A54104(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW999(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_999::name, gt::ReturnKind::kind)
-NEW999(0x08B398CCu, func_08B398CC, Word);
 NEW999(0x08A54104u, func_08A54104, Word);

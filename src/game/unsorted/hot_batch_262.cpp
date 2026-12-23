@@ -244,35 +244,6 @@ void func_08B48D68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 results[5] = {0x08CB56D4u, 0x08CB56DCu, 0x08CB56DCu, 0x08CB56E0u, 0x08CB56C4u};
     ctx.gpr[2] = results[code];
 }
-// 0x08899B38 (a0 = an object whose vtable slot +0x10 writes a point (x, y, z) at sp+0): takes that point and calls 0x08B54474
-// with the box from (x-8, y-8, z-8) at sp+0xC to (x+8, y+8, z+8) at sp+0x1C. Returns 1 when 0x08B54474 answers nonzero, else 0.
-void func_08899B38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    put(rt, frame.at(0x30u), ctx.gpr[31]);
-    const u32 vtable = word(rt, ctx.gpr[4]);
-    ctx.gpr[3] = vtable;
-    const u32 getter = word(rt, vtable + 0x10u);
-    ctx.gpr[2] = getter;
-    ctx.gpr[5] = frame.at(0u);
-    call_here(rt, ctx, getter);
-    const float x = float_at(rt, frame.at(0u));
-    const float y = float_at(rt, frame.at(4u));
-    const float z = float_at(rt, frame.at(8u));
-    ctx.gpr[1] = 0x41000000u;
-    const float eight = std::bit_cast<float>(ctx.gpr[1]);
-    ctx.fpr[0] = eight;
-    put_float(rt, frame.at(0xCu), x - eight);
-    put_float(rt, frame.at(0x10u), y - eight);
-    put_float(rt, frame.at(0x14u), z - eight);
-    put_float(rt, frame.at(0x1Cu), x + eight);
-    put_float(rt, frame.at(0x20u), y + eight);
-    put_float(rt, frame.at(0x24u), z + eight);
-    ctx.gpr[4] = frame.at(0xCu);
-    ctx.gpr[5] = frame.at(0x1Cu);
-    call_here(rt, ctx, 0x08B54474u);
-    ctx.gpr[2] = ctx.gpr[2] != 0u ? 1u : 0u;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -291,4 +262,3 @@ HOT262(0x08B469E0u, func_08B469E0, Word);
 HOT262(0x08B46984u, func_08B46984, Word);
 // HOT262(0x088D2BC8u, func_088D2BC8, Float);  // no comparable synthetic case yet
 HOT262(0x08B48D68u, func_08B48D68, Word);
-HOT262(0x08899B38u, func_08899B38, Word);

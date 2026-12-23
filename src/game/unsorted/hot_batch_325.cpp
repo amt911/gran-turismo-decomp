@@ -987,69 +987,6 @@ void func_08861538(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         offset += 0x1B0u;
     }
 }
-void func_088779F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 input = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    const u32 sentinel = 0x08D75298u;
-    ctx.gpr[17] = input;
-
-    const u32 owner = call_set(rt, ctx, 0x08875878u, {object, 0u});
-    ctx.gpr[18] = owner;
-    if (owner == 0u) return;
-
-    const u32 slot = frame.at(0x14u);
-    ctx.gpr[16] = slot;
-    call_set(rt, ctx, 0x08AB85F0u, {slot, input});
-    const u32 region = call_set(rt, ctx, 0x08AB856Cu, {slot});
-    ctx.gpr[17] = region;
-    put(rt, frame.at(0x8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(0x10u), 0u);
-
-    for (;;) {
-        const u32 item = call_set(rt, ctx, 0x08AB856Cu, {slot});
-        if (item == 0u || signed_byte(rt, item) == 0u) break;
-        const u32 payload = call_set(rt, ctx, 0x08B77BF4u, {item});
-        call_set(rt, ctx, 0x08B71EC8u, {payload, ctx.gpr[3]});
-
-        u32 cursor = word(rt, frame.at(0xCu));
-        ctx.gpr[5] = cursor;
-        put_float(rt, frame.at(0x4u), ctx.fpr[0]);
-        if (cursor != word(rt, frame.at(0x10u))) {
-            if (cursor == 0u) {
-                cursor += 4u;
-            } else {
-                put_float(rt, cursor, ctx.fpr[0]);
-                cursor = word(rt, frame.at(0xCu)) + 4u;
-            }
-            put(rt, frame.at(0xCu), cursor);
-            ctx.gpr[5] = cursor;
-        } else {
-            call_set(rt, ctx, 0x08B9A5C4u, {frame.at(0x8u), cursor, frame.at(0x4u)});
-        }
-    }
-
-    const u32 count = word(rt, frame.at(0x1Cu));
-    if (static_cast<s32>(count) >= 2) {
-        const u32 hit = word(rt, frame.at(0x8u));
-        const u32 items = sra(word(rt, frame.at(0xCu)) - hit, 2);
-        call_set(rt, ctx, 0x0890AF90u, {owner, items, hit, region});
-    }
-    call_set(rt, ctx, 0x08B9A574u, {word(rt, frame.at(0x8u)), word(rt, frame.at(0xCu)), frame.at(0x1u)});
-    if (word(rt, frame.at(0x8u)) != 0u) call_set(rt, ctx, 0x08B35254u, {word(rt, frame.at(0x8u))});
-
-    const u32 entry = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = entry - 0xCu;
-    if (entry - 0xCu == sentinel) {
-        ctx.gpr[2] = sentinel;
-        return;
-    }
-    const u32 probe = call_set(rt, ctx, 0x08B60804u, {entry - 4u, 0xFFFFFFFFu});
-    if (static_cast<s32>(probe) > 0) return;
-    call_set(rt, ctx, 0x08B93554u, {entry - 0xCu, frame.at(0u)});
-}
 // 0x088779F8 (a0 = an object, a1 = a word that 0x08AB85F0 takes): owner = 0x08875878(object, 0), and no owner returns 0. Otherwise
 // 0x08AB85F0 fills the slot at frame+0x14 and 0x08AB856C returns its region. While 0x08AB856C gives an entry whose first byte is set,
 // the entry goes to 0x08B77BF4 and 0x08B71EC8 and the cursor word at frame+0xC takes a float (frame+4) or the 0x08B9A5C4 call. After
@@ -1062,71 +999,6 @@ void func_08A9A1A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { jo
 void func_08B2D61C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[31]); put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(0x8u), G[18]); put(rt, frame.at(0x4u), G[17]); put(rt, frame.at(0x0u), G[16]); G[2] = 0x08D70000u; G[3] = 0x08D70000u; G[19] = 0x08D70000u; G[18] = 0x08D70000u; G[17] = G[4]; G[16] = 0x08D70000u; G[16] = 0x08D68D00u; put(rt, 0x08D68D54u, G[5]); G[2] = 0x08D70000u; G[4] = G[16]; put(rt, 0x08D68D50u, G[6]); G[2] = 0x08D70000u; G[6] = 0x40u; G[5] = 0u; put(rt, 0x08D68D58u, 0u); G[2] = 0x08D70000u; put(rt, 0x08D68D40u, 0u); G[3] = 0x08D70000u; store8(0x08D68D4Cu, 0u); put(rt, 0x08D68CF8u, 0u); put(rt, 0x08D68D44u, 0u); put(rt, 0x08D68D48u, 0u); call_here(rt, ctx, 0x08B36018u); G[4] = G[16]; G[5] = G[17]; G[6] = 0x4u; call_here(rt, ctx, 0x08B7C830u); G[5] = 0x08B30000u; G[4] = 0x08CB0000u; G[4] = 0x08CB5438u; G[5] = 0x08B2D314u; G[7] = 0x1000u; G[8] = 0x00200000u; G[9] = 0u; G[6] = 0x20u; call_here(rt, ctx, 0x08C7AA18u); put(rt, 0x08D68D48u, G[2]); G[4] = 0x14u; { const bool tk = static_cast<std::int32_t>(G[2]) < 0; G[3] = 0x1u; if (tk) goto L_08B2D76C; } call_here(rt, ctx, 0x08B62344u); G[16] = G[2]; G[4] = G[2]; G[5] = 0x2u; G[6] = 0x200u; call_here(rt, ctx, 0x08B2EE10u); G[4] = G[16]; put(rt, 0x08D68D44u, G[16]); call_here(rt, ctx, 0x08B2EEB8u); call_here(rt, ctx, 0x08B2D4E0u); G[5] = 0x03410000u; G[4] = 0x08CB0000u; G[5] = G[5] | 0x5001u; G[4] = 0x08CB542Cu; G[6] = 0x08D68D48u; G[7] = 0x4u; G[8] = 0u; { const bool tk = static_cast<std::int32_t>(G[2]) >= 0; G[9] = 0u; if (tk) goto L_08B2D740; } G[4] = word(rt, 0x08D68D44u); call_here(rt, ctx, 0x08B2EE2Cu); G[4] = word(rt, 0x08D68D48u); call_here(rt, ctx, 0x08C7AA00u); G[3] = 0x3u; goto L_08B2D76C; L_08B2D740: ; call_here(rt, ctx, 0x08C7A820u); { const bool tk = static_cast<std::int32_t>(G[2]) >= 0; G[3] = 0u; if (tk) goto L_08B2D76C; } call_here(rt, ctx, 0x08B2D45Cu); G[4] = word(rt, 0x08D68D44u); call_here(rt, ctx, 0x08B2EE2Cu); G[4] = word(rt, 0x08D68D48u); call_here(rt, ctx, 0x08C7AA00u); G[3] = 0x2u; L_08B2D76C: ; G[2] = G[3]; goto exit_;  exit_: ; G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(0x8u)); G[17] = word(rt, frame.at(0x4u)); G[16] = word(rt, frame.at(0x0u)); } } if (tail != 0u) jump(ctx, tail); } }
 void func_08B308FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { run_entries_for_pair(rt, ctx); }
 void func_08B413F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { store_midpoint_value(rt, ctx); }
-// 0x08B44528 (a0 = the object, a1 = an id (low halfword, sign-extended); v0 = a signed halfword or -1): under the lock 0x08B344E0(object + 0x12C), the table at object + 0x454 (count
-// at +0x480; flag bytes at +0x400, ids at +0x200 words, entry pointers at +0 words) is searched for the first flagged slot whose id word equals the sign-extended id; its entry pointer and the record
-// it holds must be non-zero (else -1). The record's signed halfword at +0x16 is compared with the object's virtual +0x90: when it differs and is 0, the virtual +0xA0 decides: non-zero stores the
-// virtual +0x90 answer (sign-extended) in the halfword and calls 0x08B43554(object, id, that), zero reports 0x08B429D0(object, 7, frame, 0xC, 1) with a block (words 0, 0, halfword id) on the
-// stack. The result is the halfword read at the end, sign-extended; the lock is released with 0x08B3457C(object + 0x12C) on every path.
-void func_08B44528(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 id = sext(ctx.gpr[5], 16u);
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x24u}, {20u, 0x20u}, {16u, 0x10u}});
-    const u32 lock = object + 0x12Cu;
-    ctx.gpr[19] = lock;
-    ctx.gpr[17] = object;
-    ctx.gpr[18] = id;
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    const auto finish = [&](u32 value) {
-        ctx.gpr[16] = value;
-        call_set(rt, ctx, 0x08B3457Cu, {lock});
-        ctx.gpr[2] = value;
-    };
-    const u32 table = object + 0x454u;
-    const u32 count = word(rt, table + 0x480u);
-    u32 slot = 0u;
-    bool found = false;
-    for (; slot < count; ++slot) {
-        if (load8(table + 0x400u + slot) != 0u && word(rt, table + 0x200u + slot * 4u) == id) {
-            found = true;
-            break;
-        }
-    }
-    if (!found) {
-        finish(0xFFFFFFFFu);
-        return;
-    }
-    const u32 entry = word(rt, table + slot * 4u);
-    if (entry == 0u) {
-        finish(0xFFFFFFFFu);
-        return;
-    }
-    const u32 record = word(rt, entry);
-    ctx.gpr[20] = record;
-    if (record == 0u) {
-        finish(0xFFFFFFFFu);
-        return;
-    }
-    const u32 vtable = word(rt, object);
-    ctx.gpr[3] = vtable;
-    const u32 stored = signed_half(rt, record + 0x16u);
-    ctx.gpr[16] = stored;
-    const u32 current = call_indirect(rt, ctx, word(rt, vtable + 0x90u), {object});
-    if (stored != current && load16(record + 0x16u) == 0u) {
-        if (call_indirect(rt, ctx, word(rt, word(rt, object) + 0xA0u), {object}) == 0u) {
-            put(rt, frame.at(8u), 0u);
-            put(rt, frame.at(0u), 0u);
-            store16(frame.at(8u), id);
-            put(rt, frame.at(4u), 0u);
-            call_set(rt, ctx, 0x08B429D0u, {object, 7u, frame.at(0u), 0xCu, 1u});
-        } else {
-            const u32 value = sext(call_indirect(rt, ctx, word(rt, word(rt, object) + 0x90u), {object}), 16u);
-            store16(record + 0x16u, value);
-            call_set(rt, ctx, 0x08B43554u, {object, id, value});
-        }
-    }
-    finish(sext(load16(record + 0x16u), 16u));
-}
 void func_08C42530(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_element_by_string(rt, ctx); }
 void func_08899BE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { set_up_screen_state(rt, ctx); }
 // 0x088D0B0C (a0 = the object (floats +0 / +4 / +0x28, words +0xC / +0x14 / +0x18, bytes +0x24 / +0x27), a1 = a, a2 = the context; v0 = as the asm leaves it): a step of an animation clock. 0x088FAC80(frame, context, a, f12 = float(object + 0))
@@ -1222,14 +1094,12 @@ HOT325(0x08B62EA0u, func_08B62EA0, Word);
 HOT325(0x08C5592Cu, func_08C5592C, Word);
 HOT325(0x08C705A4u, func_08C705A4, Word);
 HOT325(0x08861538u, func_08861538, Word);
-HOT325(0x088779F8u, func_088779F8, Word);
 HOT325(0x08947CF0u, func_08947CF0, Word);
 HOT325(0x089AD88Cu, func_089AD88C, Word);
 HOT325(0x08A9A1A0u, func_08A9A1A0, Word);
 // HOT325(0x08B2D61Cu, func_08B2D61C, Word);  // no comparable synthetic case yet
 HOT325(0x08B308FCu, func_08B308FC, Word);
 HOT325(0x08B413F0u, func_08B413F0, Word);
-HOT325(0x08B44528u, func_08B44528, Word);
 HOT325(0x08C42530u, func_08C42530, Word);
 HOT325(0x08899BE4u, func_08899BE4, Word);
 HOT325(0x088D0B0Cu, func_088D0B0C, Word);

@@ -146,45 +146,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x08A1D398 (a0 = object, a1/a3 = words, a2 = record): call 0x08A1CDBC on a0+8, store a1 at +0x38, copy the record's
 // two strings into +0x44 / +0x54, store a3 at +0x68, then run the 0x08ACB1BC loop and tail-call 0x08A1CB1C.
 
-// 0x08A3AD70 (a1 = source, a2 = flag, a3 = holder): with the flag set use the holder object's +0x54 method as the scale
-// (3.0f otherwise), build a handle at sp through 0x08A3A9D0 and pass the scale to 0x08A3A480.
-void func_08A3AD70(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 other = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6];
-    const u32 holder = ctx.gpr[7];
-    // The saves come before the load of *a3, which may point into this frame.
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put_float(rt, frame.at(0x20u), ctx.fpr[20]);
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    ctx.gpr[17] = other;
-    float scale = 3.0f;  // f20: 0x40400000
-    ctx.fpr[20] = scale;
-    if (static_cast<s32>(flag) > 0) {
-        const u32 object = word(rt, holder);
-        ctx.gpr[16] = object;
-        if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAD518u});
-        // lw v1,0(s0); lw v0,0x54(v1); jalr v0: v0 = the method address, v1 = the vtable, a0 = the object.
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x54u);
-        ctx.gpr[2] = method;
-        ctx.gpr[3] = table;
-        scale = call_keep(rt, ctx, method, {object}).f0;
-        ctx.fpr[20] = scale;
-    }
-    call_keep(rt, ctx, 0x08A3A9D0u, {frame.at(0), other});
-    const u32 handle = word(rt, frame.at(0));
-    ctx.gpr[16] = handle;
-    if (handle == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAD544u});
-    call_keepf(rt, ctx, 0x08A3A480u, {handle}, {scale});
-    call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0)});  // last call: its v0, v1 and f0 are the exit values
-    ctx.gpr[31] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x20u)));
-}
-
 // 0x08A6A038: the +0x5C accessor compared with a0+0x14 (value < limit).
 
 // 0x08A72AF4 (a0 = list): reset through 0x08A728FC / 0x08A729F8, then for every entry of the array at a0 the count at
@@ -254,4 +215,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_p16::name, gt::ReturnKind::kind)
-NEW535(0x08A3AD70u, func_08A3AD70, Word);

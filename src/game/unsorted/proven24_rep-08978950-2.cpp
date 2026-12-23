@@ -259,81 +259,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // (count words) and a bit set at +0x2F0 ((count + 31) / 32 words, cleared by memset), generator constants at +0x2F8..+0x308, 0x088B3FC4(this + 0x310, count),
 // flags at +0x328..+0x330, 0x08BB0C58 / 0x08BB0C78 on the members. v0 = the memset's result.
 
-// 0x08978950 (a0 = object): when the bit vector at +0x74 (begin word +0x74 / bit offset +0x78, finish word +0x7C / bit +0x80,
-// end of storage +0x84) has fewer than 32 free bits, a new one-word block (0x08A5BC20(4, 4)) takes the bits one by one (a word
-// gets 32 of them), the old storage is freed (0x08A5BC54(begin, bytes, 4)) and the vector is reset to the new word. Then virtual slot
-// 0x110 of the object answers a handle stored at +0x180 (0x08A5BA28), 0x089A94B8(handle, block of (0, 0, word 0x08CDE764, word
-// 0x08CDE760)), virtual slot 0x18C of the handle, and the byte at +0x1B4 is cleared. v0 = the last virtual call's result.
-void func_08978950(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 bits = self + 0x74u;
-    const u32 begin = word(rt, self + 0x74u);
-    const u32 free_bits = ((word(rt, bits + 0x10u) - begin) << 3) - word(rt, bits + 4u);
-    if (free_bits < 0x20u) {
-        const u32 fresh = call(rt, ctx, 0x08A5BC20u, {4u, 4u});
-        const u32 first = word(rt, self + 0x74u);
-        const u32 first_offset = word(rt, bits + 4u);
-        const s32 total = static_cast<s32>(word(rt, bits + 0xCu) + ((word(rt, bits + 8u) - first) << 3) - first_offset);
-        u32 destination = fresh;
-        u32 destination_bit = 0u;
-        u32 copied_count = 0u;
-        u32 source = first;
-        if (total > 0) {
-            u32 source_bit = first_offset;
-            ctx.gpr[11] = 1u;
-            for (s32 copied = 0; copied != total;) {
-                const u32 mask = 1u << (destination_bit & 31u);
-                if (((1u << (source_bit & 31u)) & word(rt, source)) != 0u) put(rt, destination, mask | word(rt, destination));
-                else put(rt, destination, word(rt, destination) & ~mask);
-                ++source_bit;
-                ++copied;
-                ++copied_count;
-                ++destination_bit;
-                if (source_bit == 0x20u) {
-                    source += 4u;
-                    source_bit = 0u;
-                }
-                if (destination_bit == 0x20u) {
-                    destination += 4u;
-                    destination_bit = 0u;
-                }
-            }
-        }
-        const u32 old = word(rt, bits);
-        put(rt, bits + 0xCu, destination_bit);
-        put(rt, bits + 8u, destination);
-        // t0..t3 and a3 keep the copy loop's state at the call (t0 = bits copied, t1 = destination bit, t2 = source word, t3 = 1).
-        ctx.gpr[7] = destination;
-        ctx.gpr[8] = copied_count;
-        ctx.gpr[9] = destination_bit;
-        if (total > 0) ctx.gpr[10] = source;
-        if (old != 0u) call(rt, ctx, 0x08A5BC54u, {old, (word(rt, bits + 0x10u) - old) & ~3u, 4u});
-        put(rt, bits + 0x10u, fresh + 4u);
-        put(rt, bits + 4u, 0u);
-        put(rt, bits, fresh);
-    }
-    const u32 constant_high = word(rt, 0x08CDE764u);
-    const u32 constant_low = word(rt, 0x08CDE760u);
-    // The asm loads the high half of both constant addresses (lui v1 and lui a1 = 0x08CE0000) before the virtual call, so
-    // v1 and a1 hold it at the jalr. call_virtual would put the vtable in v1 and leave a1 stale.
-    const u32 slot_target = word(rt, word(rt, self) + 0x110u);
-    ctx.gpr[3] = 0x08CE0000u;
-    ctx.gpr[5] = 0x08CE0000u;
-    ctx.gpr[2] = slot_target;
-    const u32 handle = call_full(rt, ctx, slot_target, {self}).v0;
-    put(rt, self + 0x180u, handle);
-    call(rt, ctx, 0x08A5BA28u, {handle});
-    put(rt, frame.at(8u), constant_high);
-    put(rt, frame.at(0xCu), constant_low);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    call(rt, ctx, 0x089A94B8u, {word(rt, self + 0x180u), frame.at(0u)});
-    const u32 object = word(rt, self + 0x180u);
-    call_virtual(rt, ctx, object, 0x18Cu, {object});
-    put_byte(rt, self + 0x1B4u, 0u);
-}
-
 // 0x089B80AC (a0 = this, a1 = a handle, a2 = flag byte): takes a frame string (0x08A36C3C; null reports 0x08A5BB7C) and hands it to
 // 0x08A34DA8(string, 0x08CA5918); the object 0x089BD4DC(this) is updated by the flag: set copies this + 0x138 from word +0x15C
 // (0x08B207A4), clear runs 0x089AA910(a1) and, when the object has bit 0x80 at +0x138, 0x089A3130 / 0x089B5CD4 / 0x08B207A4, then
@@ -635,4 +560,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p24::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08978950u, func_08978950, Word);

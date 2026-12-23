@@ -234,59 +234,6 @@ void pair_apply(Runtime &rt, AllegrexContext &ctx, u32 first_build) {
 // (0x08ACBC10); when bytes +0xA5 and +0xA4 are both clear, 0x08ACB788(*object) runs, the vtable slot 0x1C is called and
 // byte +0xA5 set. The block is unlocked. v0 = 1 when that arm ran, else 0.
 
-// 0x08B0E4B8 (a0 = object): locks +4, sums the float each node's vtable slot 0x14 answers (walking +8 from +0xFC), starting
-// from the signed integer at +0x108 converted to float, and divides by the count at +0x104 when it is non-zero. Unlocks.
-// Returns the ratio in $f0 (1.0 when there is no count).
-void func_08B0E4B8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 state = self + 4u;
-    // The callees see the saved registers in this frame and may spill the live $s0-$s2/$f20/$f21 themselves.
-    rt.memory().store32(frame.at(0x8u), ctx.gpr[18]);
-    rt.memory().store32(frame.at(0x4u), ctx.gpr[17]);
-    rt.memory().store32(frame.at(0x0u), ctx.gpr[16]);
-    rt.memory().store32(frame.at(0x10u), std::bit_cast<u32>(ctx.fpr[20]));
-    rt.memory().store32(frame.at(0xCu), ctx.gpr[31]);
-    rt.memory().store32(frame.at(0x14u), std::bit_cast<u32>(ctx.fpr[21]));
-    ctx.gpr[18] = state;
-    ctx.gpr[17] = self;
-    call(rt, ctx, 0x08B34888u, {state});
-    // lwc1 + cvt.s.w: the word at +0x108 is read as a signed integer, not as a float. It goes through $f0 as in the
-    // original (the prover does not keep the bits of a NaN-shaped word, e.g. -1, across a float register).
-    ctx.fpr[0] = float_at(rt, self + 0x108u);
-    float total = static_cast<float>(static_cast<s32>(std::bit_cast<u32>(ctx.fpr[0])));
-    u32 node = word(rt, self + 0xFCu);
-    ctx.gpr[16] = node;
-    ctx.fpr[20] = total;
-    while (node != 0u) {
-        const u32 owner = word(rt, node);
-        const u32 vtable = word(rt, owner);
-        const u32 slot = word(rt, vtable + 0x14u);
-        const GuestResult part = call_indirect(rt, ctx, slot, {owner}, {});
-        total = total + part.f0;
-        node = word(rt, node + 8u);
-        ctx.gpr[16] = node;
-        ctx.fpr[20] = total;
-    }
-    float ratio = 1.0f;
-    const u32 count = word(rt, self + 0x104u);
-    ctx.fpr[21] = ratio;
-    ctx.fpr[1] = std::bit_cast<float>(count);
-    if (count != 0u) {
-        ctx.fpr[0] = static_cast<float>(static_cast<s32>(std::bit_cast<u32>(ctx.fpr[1])));
-        ratio = total / ctx.fpr[0];
-        ctx.fpr[21] = ratio;
-    }
-    call(rt, ctx, 0x08B34B24u, {state});
-    ctx.fpr[0] = ratio;
-    ctx.gpr[31] = word(rt, frame.at(0xCu));
-    ctx.gpr[18] = word(rt, frame.at(0x8u));
-    ctx.gpr[17] = word(rt, frame.at(0x4u));
-    ctx.gpr[16] = word(rt, frame.at(0x0u));
-    ctx.fpr[21] = std::bit_cast<float>(word(rt, frame.at(0x14u)));
-    ctx.fpr[20] = std::bit_cast<float>(word(rt, frame.at(0x10u)));
-}
-
 // 0x08C2B458 (a0 = list head): destroys every node between the head and itself. Per node: 0x08C2AA40(word(+0xC),
 // word(+0x10), sp), 0x08A5BC54(word(+0xC), (word(+0x14) - word(+0xC)) & ~3, 4) when that word is set, 0x08A69D68(+8),
 // 0x08A5BC54(node, 0x18, 4). v0 = the last 0x08A5BC54's; an empty list leaves v0 alone.
@@ -333,4 +280,3 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_f1::name, gt::ReturnKind::kind)
-NEW536(0x08B0E4B8u, func_08B0E4B8, Float);

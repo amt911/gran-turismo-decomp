@@ -897,69 +897,6 @@ void func_08A010D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x089A8C24u, {target});
     call_virtual(rt, ctx, word(rt, word(rt, target) + 0x114u), {target});
 }
-// 0x08B31000 (a0 = the object, a1 = a word stored first in the request, a2 = a data pointer, a3 = its length; v0 = 1 sent, else 0): refuses (0) a length above 0x100, a positive length with
-// a null pointer, and when 0x08B2F5AC() answers 0. Builds a 0x1A8-byte request at frame + 0x110 (cleared by 0x08B36018): word +0 = a1, +4 = the length, +8 / +0xC = the words at object + 0xA0 / + 0xA4, 0x80
-// bytes from object + 0x1C at +0x18 (0x08B7C830), the data copied to +0xA8 (0x08B79A88, for a positive length). 0x08B2E05C() answers a 64-bit value (v0, v1) stored at request + 0xA0 / +0xA4 and at frame + 8 / +0xC; the
-// header (a1, length, that value) at frame + 0 and the data (length bytes, 0x08B79A88 into frame + 0x10) make a second message sent by 0x08B308FC(object, frame, length + 0x10, 3, 1, 0)
-// (0 gives 0); then 0x08B2F950(object, request) and 1.
-void func_08B31000(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 first_word = ctx.gpr[5];
-    const u32 data = ctx.gpr[6];
-    const u32 length = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x2E0u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x2D0u}, {19u, 0x2CCu}, {17u, 0x2C4u}, {16u, 0x2C0u}, {31u, 0x2D8u}, {21u, 0x2D4u}, {18u, 0x2C8u}});
-    ctx.gpr[20] = object;
-    ctx.gpr[19] = first_word;
-    ctx.gpr[17] = data;
-    ctx.gpr[16] = length;
-    if (length >= 0x101u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const bool positive = static_cast<s32>(length) > 0;
-    ctx.gpr[18] = positive ? 1u : 0u;
-    if (positive && data == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (call_set(rt, ctx, 0x08B2F5ACu, {}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 request = frame.at(0x110u);
-    ctx.gpr[21] = request;
-    call_set(rt, ctx, 0x08B36018u, {request, 0u, 0x1A8u});
-    put(rt, frame.at(0x110u), first_word);
-    const u32 payload = frame.at(0x1B8u);
-    ctx.gpr[19] = payload;
-    if (positive && data != 0u) call_set(rt, ctx, 0x08B79A88u, {payload, data, length});
-    const u32 high = word(rt, object + 0xA4u);
-    const u32 low = word(rt, object + 0xA0u);
-    ctx.gpr[3] = high;
-    put(rt, frame.at(0x11Cu), high);
-    put(rt, frame.at(0x114u), length);
-    put(rt, frame.at(0x118u), low);
-    call_set(rt, ctx, 0x08B7C830u, {frame.at(0x128u), object + 0x1Cu, 0x80u});
-    const u32 stamp_low = call_set(rt, ctx, 0x08B2E05Cu, {});
-    const u32 stamp_high = ctx.gpr[3];
-    const u32 stored_length = word(rt, frame.at(0x114u));
-    const u32 stored_first = word(rt, frame.at(0x110u));
-    put(rt, frame.at(0u), stored_first);
-    put(rt, frame.at(4u), stored_length);
-    put(rt, frame.at(8u), stamp_low);
-    put(rt, frame.at(0xCu), stamp_high);
-    put(rt, frame.at(0x1B0u), stamp_low);
-    put(rt, frame.at(0x1B4u), stamp_high);
-    call_set(rt, ctx, 0x08B79A88u, {frame.at(0x10u), payload, stored_length});
-    const u32 total = word(rt, frame.at(4u)) + 0x10u;
-    if (call_set(rt, ctx, 0x08B308FCu, {object, frame.at(0u), total, 3u, 1u, 0u}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_set(rt, ctx, 0x08B2F950u, {object, request});
-    ctx.gpr[2] = 1u;
-}
 #undef G
 #undef load8
 #undef load16
@@ -987,4 +924,3 @@ HOT320(0x08C5B850u, func_08C5B850, Word);
 HOT320(0x088708E8u, func_088708E8, Word);
 HOT320(0x08952400u, func_08952400, Word);
 HOT320(0x08A010D0u, func_08A010D0, Word);
-HOT320(0x08B31000u, func_08B31000, Word);

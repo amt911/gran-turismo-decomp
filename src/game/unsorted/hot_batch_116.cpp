@@ -136,88 +136,6 @@ inline std::uint32_t call_virtual_v1(psprecomp::Runtime &rt, psprecomp::Allegrex
 // A count of 24-byte elements from a byte distance: the compiler's `sra 3` and multiply by the inverse of 3 (0xAAAAAAAB).
 inline std::uint32_t elements24(std::uint32_t distance) { return static_cast<std::uint32_t>(signed_of(distance) >> 3) * 0xAAAAAAABu; }
 
-// func_088464EC(target, key, flag, value): with flag == 0, func_088458D0(temp) gives an object (checked against 0x08C9CA90)
-// whose func_08845798 / func_08894170 result `bits` is a bit set; func_08A98C1C(list, 2) and func_08A98C1C(list2, sum of
-// four table[byte] values of bits->+0, & 0xFF) build two value objects; for every bit k < 15 set in `bits`, func_08A85B1C(temp, k)
-// builds a value that goes to the next slot of list2's table (+0x14); list2's first slot gets list2's +0xC, and `target`
-// gets list's value. With flag != 0, func_08A98674(list2, value) and the object of func_088458D0(key) (func_0889417C gives a
-// bit set) are used the other way round: each entry of the list's table (+0x14), through its virtual slot 0x3C, sets a bit
-// (when 0 <= index < 15) of the bit set. Value objects are destroyed after.
-void func_088464EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t target = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    const std::uint32_t flag = ctx.gpr[6];
-    const std::uint32_t value = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x50u);
-    if (flag == 0u) {
-        const std::uint32_t holder = frame.at(8u);
-        call_set(rt, ctx, 0x088458D0u, {holder});
-        std::uint32_t object = word(rt, holder);
-        checked(rt, ctx, object, 0x08C9CA90u);
-        object = call_set(rt, ctx, 0x08845798u, {object});
-        call_set(rt, ctx, kDestroy, {holder});
-        const std::uint32_t bits = call_set(rt, ctx, 0x08894170u, {object});
-        const std::uint32_t first = frame.at(0x10u);
-        call_set(rt, ctx, 0x08A98C1Cu, {first, 2u});
-        const std::uint32_t packed = word(rt, bits);
-        const std::uint32_t sum = byte_u(rt, 0x08CBEC60u + (packed >> 24)) + byte_u(rt, 0x08CBEC60u + ((packed >> 16) & 0xFFu)) +
-                                  byte_u(rt, 0x08CBEC60u + ((packed >> 8) & 0xFFu)) + byte_u(rt, 0x08CBEC60u + (packed & 0xFFu));
-        const std::uint32_t second = frame.at(0xCu);
-        call_set(rt, ctx, 0x08A98C1Cu, {second, sum & 0xFFu});
-        std::uint32_t used = 0u;
-        for (std::int32_t bit = 0; bit < 15; ++bit) {
-            const std::uint32_t mask = word(rt, bits + (static_cast<std::uint32_t>(bit) >> 5) * 4u);
-            if (((mask >> (bit & 31)) & 1u) == 0u) continue;
-            const std::uint32_t temp = frame.at(4u);
-            const std::uint32_t slot = word(rt, word(rt, second) + 0x14u) + used * 4u;
-            ++used;
-            call_set(rt, ctx, 0x08A85B1Cu, {temp, static_cast<std::uint32_t>(bit)});
-            ctx.gpr[5] = word(rt, temp);
-            if (slot != temp) call_set(rt, ctx, kAssign, {slot, word(rt, temp)});
-            call_set(rt, ctx, kDestroy, {temp});
-        }
-        const std::uint32_t head = word(rt, word(rt, first) + 0x14u);
-        if (head != second) call_set(rt, ctx, kAssign, {head, word(rt, second)});
-        if (target != first) call_set(rt, ctx, kAssign, {target, word(rt, first)});
-        call_set(rt, ctx, kDestroy, {second});
-        call_set(rt, ctx, kDestroy, {first});
-        return;
-    }
-    const std::uint32_t list = frame.at(0xCu);
-    call_set(rt, ctx, 0x08A98674u, {list, value});
-    const std::uint32_t holder = frame.at(0u);
-    call_set(rt, ctx, 0x088458D0u, {holder, key});
-    std::uint32_t object = word(rt, holder);
-    checked(rt, ctx, object, 0x08C9CA90u);
-    object = call_set(rt, ctx, 0x08845798u, {object});
-    call_set(rt, ctx, kDestroy, {holder});
-    const std::uint32_t bits = call_set(rt, ctx, 0x0889417Cu, {object});
-    const std::uint32_t table = word(rt, word(rt, list) + 0x14u);
-    if (word(rt, table) != 0u) {
-        const std::uint32_t second = frame.at(0x10u);
-        call_set(rt, ctx, 0x08A98674u, {second, table});
-        std::int32_t index = 0;
-        for (;;) {
-            const std::uint32_t holder2 = word(rt, second);
-            checked(rt, ctx, holder2, 0x08C9CB60u);
-            const std::int32_t count = signed_of(word(rt, holder2 + 0x18u) - word(rt, holder2 + 0x14u)) >> 2;
-            const std::uint32_t offset = static_cast<std::uint32_t>(index) * 4u;
-            const std::int32_t current = index++;
-            ctx.gpr[4] = 0x08C9CA54u;
-            ctx.gpr[5] = offset;
-            if (!(current < count)) break;
-            const std::uint32_t entry = word(rt, word(rt, word(rt, second) + 0x14u) + offset);
-            checked(rt, ctx, entry, 0x08C9CA54u);
-            const std::uint32_t bit = call_virtual_at(rt, ctx, entry, 0x3Cu, {entry});
-            if (signed_of(bit) < 0) continue;
-            if (!(signed_of(bit) < 15)) continue;
-            const std::uint32_t address = bits + (static_cast<std::uint32_t>(signed_of(bit) >> 5) << 2);
-            put(rt, address, word(rt, address) | (1u << (bit & 31)));
-        }
-        call_set(rt, ctx, kDestroy, {second});
-    }
-    call_set(rt, ctx, kDestroy, {list});
-}
 //REG HOT116(0x088464ECu, func_088464EC, Word);
 // func_08861CB0(self, source, a, b, c, d): returns 1 at once when the flag word at self->+0 + 0x3FD4 was already set,
 // otherwise sets it (ll/sc) and runs: s3 = the record at self->+0's +0x5AC (func_088D65DC(frame) first); `item` =
@@ -2269,7 +2187,6 @@ void func_08C4BD80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT116(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_116::name, gt::ReturnKind::kind)
-HOT116(0x088464ECu, func_088464EC, Word);
 // HOT116(0x08861CB0u, func_08861CB0, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x0886D88Cu, func_0886D88C, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT116(0x08883E74u, func_08883E74, Word);  // batch 116: compared 0 in the full gate (reached by the probe, but no case of it was comparable)

@@ -87,32 +87,6 @@ void count_then_call(Runtime &rt, AllegrexContext &ctx, u32 final_call) {
 // 0x089D57EC (a0 = self): fetches a pointer into the frame slot through 0x089D57AC; a null pointer makes 0x08A5BB7C report 0x08CA6DB0;
 // then 0x08A85B1C on (slot, the byte +0x3C != 0), 0x08A5BAD8 on (self, word) when the slot differs from self, and 0x08A5B9EC twice.
 
-// 0x089A3FEC (a0 = self): fetches a pointer into the scratch word through 0x089A354C; a null pointer reports 0x08CA4D28; then 0x08A85B1C on
-// (slot, bit 9 of word +0x138), 0x08A5BAD8 when self differs from the slot, and 0x08A5B9EC on both slots.
-void func_089A3FEC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 slot = frame.at(0u);
-    const u32 out = frame.at(4u);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);  // sw s2 (the caller's)
-    put(rt, frame.at(0x14u), ctx.gpr[17]);  // sw s1 (the caller's)
-    put(rt, frame.at(0x10u), ctx.gpr[16]);   // sw s0
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);   // sw ra
-    call(rt, ctx, 0x089A354Cu, {out});
-    const u32 found = word(rt, out);
-    if (found == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4D28u});
-    const u32 bit = (word(rt, found + 0x138u) >> 9) & 1u;
-    call(rt, ctx, 0x08A85B1Cu, {slot, bit});
-    if (self != slot) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, slot)});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-    call(rt, ctx, 0x08A5B9ECu, {out});
-    // The epilogue reloads ra and s0-s2 from the frame (a callee can have changed those words).
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x0885BF5C (a0 = self): calls 0x088627F4 and 0x08B2E2B8 (0x000493E0), stores -1 at the vtable +0x10 field, then counts: while the index
 // is below the limit from 0x0885EC1C, a non-zero 0x0885E4DC answer stores the index in the same field and returns 1. v0 = 1 on every path.
 
@@ -123,4 +97,3 @@ void func_089A3FEC(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p52::name, gt::ReturnKind::kind)
-NEWM(0x089A3FECu, func_089A3FEC, Word);

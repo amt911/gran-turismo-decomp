@@ -252,22 +252,6 @@ void func_08A6D24C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B88F44u, {self + 0x14u, arg});
 }
 
-// Forwards a0, a1 and a pointer to the six argument words (a2..t3) to the vtable slot 0x10 of this; the pointer is also stack arg 0.
-void func_08ABDEEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 vtable = word(rt, self);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 args = frame.at(0x28u);
-    put(rt, frame.at(0x28u), ctx.gpr[6]);
-    put(rt, frame.at(0x2Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x30u), ctx.gpr[8]);
-    put(rt, frame.at(0x34u), ctx.gpr[9]);
-    put(rt, frame.at(0x38u), ctx.gpr[10]);
-    put(rt, frame.at(0x3Cu), ctx.gpr[11]);
-    put(rt, frame.at(0u), args);
-    call_indirect(rt, ctx, word(rt, vtable + 0x10u), {self, ctx.gpr[5], args});
-}
-
 // As 08AC08FC/08AC0DF4: the 8 bytes at a2 are copied into the block; a3 = the block, t0 = the copy's address, the byte in t1.
 
 // a3 is the source of the 8 bytes; a3 = the block, t0 = its copy's address, t1 = the byte (a0..a2 pass through).
@@ -335,7 +319,6 @@ NEW1614(0x08B372D4u, func_08B372D4, Word);
 NEW1614(0x08A5F438u, func_08A5F438, Word);
 NEW1614(0x08A5F47Cu, func_08A5F47C, Word);
 NEW1614(0x08A6D24Cu, func_08A6D24C, Word);
-NEW1614(0x08ABDEECu, func_08ABDEEC, Word);
 NEW1614(0x08B4EAD4u, func_08B4EAD4, Word);
 NEW1614(0x08B28ED4u, func_08B28ED4, Word);
 NEW1614(0x089B5598u, func_089B5598, Word);

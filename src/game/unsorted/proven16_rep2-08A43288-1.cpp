@@ -257,40 +257,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
     call_set(rt, ctx, 0x08B8542Cu, {holder, sink});
 }
 
-// 0x08A43288 (a0 = this, a1 = passed on, a2 = passed on): 0x08A431F8(sp + 4) answers an object whose word +0x44 takes
-// 0x08B855E0(object + 0x44, a2); 0x08B88F44(sp + 0x10, a1) and 0x08A40C24(sp + 0x14, sp + 4) build two temporaries, and
-// the object 0x08C1C1A8(this + 0x2C, sp + 0x10) answers a word (sp + 8 and sp + 0x20) and a byte (sp + 0xC). Every
-// temporary is released (sp + 0x14 through 0x08A5B9EC, sp + 0x10 as a shared block, sp + 4 through 0x08A5B9EC).
-void func_08A43288(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first_argument = ctx.gpr[5];
-    const u32 second_argument = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[20] = frame.at(4u);     // s4
-    ctx.gpr[19] = self + 0x2Cu;     // s3
-    ctx.gpr[22] = frame.at(0x14u);  // s6
-    ctx.gpr[21] = frame.at(0x10u);  // s5
-    ctx.gpr[18] = first_argument;   // s2
-    ctx.gpr[17] = second_argument;  // s1
-    call_set(rt, ctx, 0x08A431F8u, {frame.at(4u)});
-    const u32 object = word(rt, frame.at(4u));
-    ctx.gpr[16] = object;  // s0
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADBFCu});
-    call_set(rt, ctx, 0x08B855E0u, {object + 0x44u, second_argument});
-    call_set(rt, ctx, 0x08B88F44u, {frame.at(0x10u), first_argument});
-    call_set(rt, ctx, 0x08A40C24u, {frame.at(0x14u), frame.at(4u)});
-    const GuestResult answer = invoke(rt, ctx, 0x08C1C1A8u, {self + 0x2Cu, frame.at(0x10u)});
-    put(rt, frame.at(0x24u), answer.v1);
-    put(rt, frame.at(8u), answer.v0);
-    put8(rt, frame.at(0xCu), byte_at(rt, frame.at(0x24u)));
-    put(rt, frame.at(0x20u), answer.v0);  // the store sits in the jal's delay slot
-    ctx.gpr[3] = answer.v1 & 0xFFu;       // v1 was reloaded as the byte (lbu) before the call
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0x14u)});
-    release_shared(rt, ctx, frame.at(0x10u), frame.at(0u));
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-}
-
 // 0x08AA97D4 (a0 = this): every node of the intrusive list at this + 0x14 (the end sentinel is this + 0xC, the next node
 // comes from 0x08B5F100) has its object at node + 0x14 dispatched through the vtable's second function, and the node
 // released. Then both lists (this + 8 ... 0x18 and this + 0x20 ... 0x34) are reset to empty, and the block at
@@ -339,4 +305,3 @@ void func_08A43288(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_p16::name, gt::ReturnKind::kind)
-NEW965(0x08A43288u, func_08A43288, Word);

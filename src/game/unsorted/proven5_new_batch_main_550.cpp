@@ -119,38 +119,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // word(a0 + 0x1C) + 0x2D0 / + 0x2D4 with 3 at +0x2C8 and byte +0x2B4 cleared. Otherwise 0x088E7F1C(holder) and
 // 0x088E8688(holder) finish. Without a first answer ends with 0x08B3457C(lock).
 
-// 0x08937460 (a0 = a builder): builds the texts of the first two parts (0x08B7BB6C + 0x08B7B9AC from a0 + 0xC) around
-// 0x08CA220C and 0x08CDDE0C[word(a0 + 8)], keeps the sizes 0x08B62344(0xC) at word(a0 + 0x1EC) / word(a0 + 0x1F0) after
-// 0x08937B44, and returns the size 0x08937BFC(word(a0 + 0x1EC), sp) plus the answer of
-// 0x08937CA0(word(a0 + 0x1F0), sp, 0x08937AFC(0x10, 0x089372C8(a0, a0 + 0xC, 0x08CA21D8)), that size).
-void func_08937460(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x120u);
-    ctx.gpr[17] = self;         // s1
-    ctx.gpr[18] = self + 0xCu;  // s2
-    const u32 first = call_set(rt, ctx, 0x08B62344u, {0xCu});
-    ctx.gpr[16] = first;  // s0
-    call_set(rt, ctx, 0x08937B44u, {first});
-    put(rt, self + 0x1ECu, first);
-    call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(0u), self + 0xCu});
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), 0x08CA220Cu});
-    const u32 first_size = call_set(rt, ctx, 0x08937BFCu, {word(rt, self + 0x1ECu), frame.at(0u)});
-    ctx.gpr[20] = first_size;  // s4
-    call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(0u), self + 0xCu});
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), word(rt, 0x08CDDE0Cu + (word(rt, self + 8u) << 2))});
-    const u32 second = call_set(rt, ctx, 0x08B62344u, {0xCu});
-    ctx.gpr[16] = second;
-    call_set(rt, ctx, 0x08937B44u, {second});
-    put(rt, self + 0x1F0u, second);
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(0u), 0x08CA21D8u});
-    const u32 third = call_set(rt, ctx, 0x089372C8u, {self, self + 0xCu, 0x08CA21D8u});
-    ctx.gpr[16] = third;
-    const u32 scaled = call_set(rt, ctx, 0x08937AFCu, {0x10u, third});
-    const u32 answer = call_set(rt, ctx, 0x08937CA0u, {word(rt, self + 0x1F0u), frame.at(0u), scaled, third});
-    ctx.gpr[2] = first_size + answer;
-}
-
 // 0x08938CB4 (a0 = this, a1 = a key, a2 = a value): under the lock at this + 0x3C, 0x0893A414(this + 0x28, key, value)
 // answers whether the entry exists; when it does, word(this + 0x2C) is returned. Otherwise 0x08938684(this, key) gives an
 // index whose element is word(this + 4) + index * 8 and whose word +0xC is the result: bit 0 of the halfword at
@@ -228,4 +196,3 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p5::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08937460u, func_08937460, Word);

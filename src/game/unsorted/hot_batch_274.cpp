@@ -319,46 +319,6 @@ void func_0899865C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x089D8A54u, {self + 0x184u});
     put(rt, self + 0x188u, 0u);
 }
-// 0x08A4CFEC (a0 = the object, a1/a2/a3 = bytes passed on (a3 and t0 masked to 8 bits), f12 = a float): reads the float at +0x30; when it is not above zero
-// the object's +0x28 is zeroed and 0x08A4CFCC(object, a1, a2, a3 & 0xFF, 1) runs first (the value at +0x28 read again afterwards), otherwise +0x30 is zeroed
-// and the loaded value is the one kept. That value is stored at +0x34 and, by the object's low two bits at +0x58 (1: (+0x50 - +0x48 - the value) * 0.5,
-// 2: +0x50 - +0x48 - the value, anything else: nothing), at +0x28. With t0's low byte clear 0x08A4CFCC(object, a1, a2, a3 & 0xFF, 0) runs too and the
-// function ends in a jump to 0x08A4CF24(object) with f12 = the incoming float.
-void func_08A4CFEC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5], second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7] & 0xFFu, choose = ctx.gpr[8] & 0xFFu;
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {52u, 0x20u}, {31u, 0x14u}});
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = choose;
-    ctx.gpr[18] = first;
-    ctx.gpr[19] = second;
-    ctx.gpr[20] = third;
-    ctx.fpr[20] = ctx.fpr[12];
-    ctx.fpr[0] = 0.0f;
-    float held = float_at(rt, self + 0x30u);
-    put_float(rt, self + 0x28u, ctx.fpr[0]);
-    if (held <= ctx.fpr[0]) {
-        call_set(rt, ctx, 0x08A4CFCCu, {self, first, second, third, 1u});
-        held = float_at(rt, self + 0x28u);
-    } else {
-        put_float(rt, self + 0x30u, ctx.fpr[0]);
-    }
-    const u32 kind = load8(self + 0x58u) & 3u;
-    const float span = float_at(rt, self + 0x50u) - float_at(rt, self + 0x48u);
-    put_float(rt, self + 0x34u, held);
-    if (kind == 1u) put_float(rt, self + 0x28u, psp_mul(span - held, 0.5f));
-    else if (kind == 2u) put_float(rt, self + 0x28u, span - held);
-    ctx.gpr[2] = kind == 1u ? 1u : 2u;
-    ctx.fpr[12] = ctx.fpr[20];
-    if (choose == 0u) {
-        call_set(rt, ctx, 0x08A4CFCCu, {self, first, second, third, 0u});
-        ctx.fpr[12] = ctx.fpr[20];
-    }
-    tail_call(ctx, 0x08A4CF24u, {self});
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -376,4 +336,3 @@ HOT274(0x089106A4u, func_089106A4, Word);
 // HOT274(0x0892A698u, func_0892A698, Word);  // no comparable synthetic case yet
 HOT274(0x0894C07Cu, func_0894C07C, Float);
 HOT274(0x0899865Cu, func_0899865C, Word);
-HOT274(0x08A4CFECu, func_08A4CFEC, Word);

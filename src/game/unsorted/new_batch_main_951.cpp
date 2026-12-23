@@ -112,43 +112,6 @@ void float_through(Runtime &rt, AllegrexContext &ctx, u32 setter) {
 // state byte is cleared. Otherwise status 0 clears +0x8D (through 0x08B34CA0), 2 calls 0x08C7B1D8(1), 3 calls 0x08C7B1C0.
 // Every exit unlocks: a tail call to 0x08B34B24(lock).
 
-// 0x08B62934 (a0..a3, t0..t3 = eight values): when a0[4] equals a3[4], t0 goes to t3[0], a2 to t3[4], and t3[0xC] takes 6 when
-// t2 == t0 + a1, else 1 (an a1 of -2 stores 1 as well); a1 < 0 stores nothing else. When they differ and t0 equals t2, t1[4] is
-// compared with a0[4] and, equal, a2 goes to t3[8]. Anything else calls the virtual at +0x1C of the object in a0[8]. v0 = 0 or
-// that virtual's result.
-void func_08B62934(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    const u32 sixth = ctx.gpr[10];
-    const u32 record = ctx.gpr[11];
-    if (word(rt, self + 4u) == word(rt, third + 4u)) {
-        const u32 category = sixth == fourth + first ? 6u : 1u;
-        put(rt, record + 4u, second);
-        put(rt, record + 0u, fourth);
-        if (static_cast<s32>(first) >= 0) {
-            put(rt, record + 0xCu, category);
-        } else if (first == 0xFFFFFFFEu) {
-            put(rt, record + 0xCu, 1u);
-        }
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (fourth == sixth) {
-        if (word(rt, fifth + 4u) == word(rt, self + 4u)) {
-            put(rt, record + 8u, second);
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    const u32 holder = word(rt, self + 8u);
-    ctx.gpr[2] = call_slot(rt, ctx, holder, 0x1Cu, {holder}).v0;
-}
-
 // 0x08BAB554 (a0 = an object with a vtable at +0, 3 nodes of 0x50 bytes from +0xB0 down to +0x10, a vector pair at +8/+0xC):
 // store the first vtable, then for each node 0x08BAA4E0(node[0x40], node[0x44], &temporary) and, when node[0x40] is set,
 // 0x08B35254(node[0x40]); the owned pointer at +0xC goes through its virtual [0] with +8 as its argument and both are
@@ -301,5 +264,4 @@ void pair_through(Runtime &rt, AllegrexContext &ctx, u32 slot_offset, u32 guard_
 } // namespace gt::game
 
 #define NEW951(address, name) GT_DECOMP(address, gt::game::new_batch_main_951::name, gt::ReturnKind::Word)
-NEW951(0x08B62934u, func_08B62934);
 NEW951(0x0886A464u, func_0886A464);

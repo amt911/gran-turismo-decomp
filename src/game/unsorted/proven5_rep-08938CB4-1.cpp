@@ -124,47 +124,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // 0x08937B44, and returns the size 0x08937BFC(word(a0 + 0x1EC), sp) plus the answer of
 // 0x08937CA0(word(a0 + 0x1F0), sp, 0x08937AFC(0x10, 0x089372C8(a0, a0 + 0xC, 0x08CA21D8)), that size).
 
-// 0x08938CB4 (a0 = this, a1 = a key, a2 = a value): under the lock at this + 0x3C, 0x0893A414(this + 0x28, key, value)
-// answers whether the entry exists; when it does, word(this + 0x2C) is returned. Otherwise 0x08938684(this, key) gives an
-// index whose element is word(this + 4) + index * 8 and whose word +0xC is the result: bit 0 of the halfword at
-// word(this + 4) + 4 selects 0x08938940(this, word(this + 0x24) + word(element + 0x14), value), clear takes
-// 0x08B79A88(value, same, that word); 0x0893A4AC(this + 0x28, key, index, value) then stores.
-void func_08938CB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lock = self + 0x3Cu;   // s6
-    const u32 block = self + 0x28u;  // s3
-    ctx.gpr[22] = lock;
-    ctx.gpr[20] = value;
-    ctx.gpr[19] = block;
-    ctx.gpr[18] = key;
-    ctx.gpr[16] = self;
-    u32 result = 0u;  // s1
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    if (call_set(rt, ctx, 0x0893A414u, {block, key, value}) != 0u) {
-        result = word(rt, block + 4u);
-    } else {
-        const u32 index = call_set(rt, ctx, 0x08938684u, {self, key});  // s5
-        const u32 table = word(rt, self + 4u);                          // a3
-        if (index < word(rt, table + 8u)) {
-            const u32 element = table + (index << 3);
-            const u32 target = word(rt, self + 0x24u) + word(rt, element + 0x14u);
-            result = word(rt, table + 0xCu);  // read in the branch's delay slot (asm: lw $s1, 0xC($a3), a3 = table)
-            if ((half_at(rt, table + 4u) & 1u) != 0u) {
-                call_set(rt, ctx, 0x08938940u, {self, target, value});
-            } else {
-                call_set(rt, ctx, 0x08B79A88u, {value, target, result});
-            }
-            call_set(rt, ctx, 0x0893A4ACu, {block, key, index, value});
-        }
-    }
-    call_set(rt, ctx, 0x08B3457Cu, {lock});
-    ctx.gpr[2] = result;
-}
-
 // 0x08983A18 (a0 = this, a2 = five source objects): each source (words +0, +4, +8, +0xC, +0x10, all null-checked with
 // 0x08CA383C) answers through its vtable: the first its virtual +0x3C, kept at word(this + 0xE0); the others their
 // virtual +0x54 as floats, stored at word(this + 0xE4) + 0, 4, 8 and 0xC (the word is re-read each time).
@@ -236,4 +195,3 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p5::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08938CB4u, func_08938CB4, Word);

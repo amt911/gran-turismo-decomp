@@ -170,20 +170,6 @@ void gated_call_one(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, 
     put(rt, frame.at(0x30u), ctx.gpr[2]);
     call_keeping(rt, ctx, 0x08ACBC78u, {self, frame.at(0)});  // result is v0 on exit, with v1/f0 of the callee
 }
-void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x60u);
-    put(rt, frame.at(0x50u), ctx.gpr[16]);
-    put(rt, frame.at(0x54u), ctx.gpr[17]);
-    put(rt, frame.at(0x58u), ctx.gpr[31]);
-    ctx.gpr[16] = 0x08D70000u;  // `lui s0` (high half of 0x08D69170)
-    ctx.gpr[17] = self;
-    gated_call_one(rt, ctx, frame, self);
-    ctx.gpr[31] = word(rt, frame.at(0x58u));
-    ctx.gpr[17] = word(rt, frame.at(0x54u));
-    ctx.gpr[16] = word(rt, frame.at(0x50u));
-}
-
 // 0x08B26D94 (a0 = array of 0x10-byte entries, a1 = count): for each entry of the first `count` whose first word is set,
 // 0x08B26D0C(object, previous result, index) runs and its answer becomes the next previous; v0 = the last answer, -1 when
 // none ran. The loop's `bnel` compares the count with the index it just stepped.
@@ -207,4 +193,3 @@ void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
 // The reporters.
 // The boxed binary functors.
 // One-off shapes.
-NEWMAIN935(0x08ACBFF0u, func_08ACBFF0, Word);

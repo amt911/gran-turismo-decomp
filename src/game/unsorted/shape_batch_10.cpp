@@ -919,26 +919,6 @@ void func_08B4BAB0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, out + 0x8u, c);
 }
 
-// Records in the t3 result where the key of a0 matches: the t1 end, else the a3 node; answers 0.
-void func_08B6283C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[6];
-    const u32 node = ctx.gpr[7];
-    const u32 position = ctx.gpr[8];
-    const u32 limit = ctx.gpr[9];
-    const u32 end = ctx.gpr[10];
-    const u32 out = ctx.gpr[11];
-    const u32 key = word(rt, ctx.gpr[4] + 0x4u);
-    ctx.gpr[2] = 0u;
-    if (position == end && key == word(rt, limit + 0x4u)) {
-        put(rt, out + 0x8u, value);
-        return;
-    }
-    if (key != word(rt, node + 0x4u)) return;
-    put(rt, out + 0xCu, 1u);
-    put(rt, out + 0x0u, position);
-    put(rt, out + 0x4u, value);
-}
-
 // Thunk destructor (this - 4): sets the vtables, destroys the base and frees the object.
 void func_08BBB654(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -3473,7 +3453,6 @@ SHAPE10(0x08B10300u, func_08B10300, Word);
 SHAPE10(0x08B47DD8u, func_08B47DD8, Word);
 SHAPE10(0x08B48078u, func_08B48078, Word);
 SHAPE10(0x08B4BAB0u, func_08B4BAB0, Void);
-SHAPE10(0x08B6283Cu, func_08B6283C, Word);
 SHAPE10(0x08BBB654u, func_08BBB654, Void);
 SHAPE10(0x08BBB64Cu, func_08BBB64C, Void);
 SHAPE10(0x08BBC710u, func_08BBC710, Void);

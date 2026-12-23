@@ -128,65 +128,9 @@ void walk_table_entries(Runtime &rt, AllegrexContext &ctx, u32 type_name, u32 ta
 // func_08B04908: a2 < 0 or a1 < a2 or not, calls func_08B01804 on *a0; on a non-zero answer tail-calls one of three
 // callees with the scaled values (240 * a1 or 240 * a2 added to the field at **a0).
 
-// func_08B04B40: calls func_08B03B98 and func_08B04A40, and when the flag bit is set walks a linked list of records
-// through func_08B03E1C and func_08C46D74, accumulating a 240-scaled value into a stack slot.
-void func_08B04B40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x50u);
-    const u32 sp = frame.at(0);
-    const u32 s0 = call(rt, ctx, 0x08B03B98u, {holder, a1});
-    call(rt, ctx, 0x08B04A40u, {word(rt, holder), s0, a2});
-    const u32 flags = rt.memory().load16(s0 + 0xE2u) & 0x4000u;
-    if (flags == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 target_list = word(rt, holder);
-    const s32 index = signed_half(rt, s0 + 0xEAu);
-    const u32 table = word(rt, target_list + 0x7Cu);
-    const s32 value = signed_half(rt, table + static_cast<u32>(index) * 6u);
-    const u32 base = word(rt, target_list);
-    put8(rt, sp, s0);
-    const u32 byte_word = word(rt, sp);
-    const u32 combined = base + static_cast<u32>(value) * 240u;
-    put(rt, sp + 0x20u, byte_word);
-    put(rt, sp + 0x24u, target_list);
-    put(rt, sp + 0x28u, combined);
-    put(rt, sp + 0xCu, 0u);
-    put(rt, sp + 8u, combined);
-    put(rt, sp + 4u, target_list);
-    put(rt, sp + 0x10u, byte_word);
-    put(rt, sp + 0x14u, target_list);
-    put(rt, sp + 0x18u, combined);
-    put(rt, sp + 0x1Cu, 0u);
-    put(rt, sp + 0x2Cu, 0u);
-    ctx.gpr[3] = static_cast<u32>(value) << 4;
-    for (;;) {
-        const u32 current = word(rt, sp + 0x28u);
-        ctx.gpr[5] = a1;
-        ctx.gpr[7] = a2;
-        ctx.gpr[6] = current;
-        ctx.gpr[2] = current;
-        if (current == 0u) return;
-        if (current != s0) call(rt, ctx, 0x08B03E1Cu, {word(rt, holder), a1, current, a2});
-        const u32 element = word(rt, sp + 0x28u);
-        put(rt, sp + 0x2Cu, element);
-        const u32 r = call(rt, ctx, 0x08C46D74u, {element, sp + 0x20u, s0});
-        const s32 half = static_cast<std::int16_t>(r);
-        const u32 scaled = static_cast<u32>(half) * 240u;
-        u32 v1 = 0u;
-        if (half >= 0) v1 = word(rt, word(rt, sp + 0x24u)) + scaled;
-        put(rt, sp + 0x28u, v1);
-        ctx.gpr[3] = v1;
-    }
-}
-
 
 } // namespace
 } // namespace new_batch_main_3468_p23
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3468_p23::name, gt::ReturnKind::Word)
-NEWM(0x08B04B40u, func_08B04B40);

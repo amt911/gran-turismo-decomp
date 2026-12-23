@@ -398,107 +398,6 @@ void release_holder(Runtime &rt, AllegrexContext &ctx, u32 value) {
 // +0x28 check answers, else by a plain holder assignment — and resets the holder to empty otherwise; a missing key inserts
 // the value the object supplies at +0xCC / +0x60 once the holder is empty. Only an empty holder (word 0) reaches the insert.
 
-// 0x08AED688 (a0 = owner, a1 = a byte, a2 = a mode, a3 = a byte, t0/t1/t2/t3 = words, the word at the caller's stack top):
-// takes a free entry (byte +0x38 clear) out of the global table at 0x08D41AD0 (+0x478 array, +0x47C count; stride 0x60B0),
-// initialises it from the arguments and the mode's flag word (0x1000/0x4000, or 0x1001/0x2000 for the modes 0x34, 0x42,
-// 0x69 and 0x84), and reports the entry's +4 word. An unknown mode reports through the assert at 0x08AD83B8 and answers -1.
-void func_08AED688(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 arg_a1 = ctx.gpr[5];
-    const u32 mode = ctx.gpr[6];
-    const u32 arg_a3 = ctx.gpr[7];
-    const u32 arg_t0 = ctx.gpr[8];
-    const u32 arg_t1 = ctx.gpr[9];
-    const u32 arg_t2 = ctx.gpr[10];
-    const u32 arg_t3 = ctx.gpr[11];
-    SavedCallee saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 stack_arg = word(rt, frame.at(0x40u));
-    const auto fail = [&](u32 line, u32 message) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-            call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, line, message, mode});
-        }
-        ctx.gpr[2] = 0xFFFFFFFFu;
-    };
-    u32 flags;
-    u32 extra;
-    if (mode == 0x34u || mode == 0x42u || mode == 0x69u || mode == 0x84u) {
-        flags = 0x1001u;
-        extra = 0x2000u;
-    } else if (mode == 0x20u || mode == 0x30u || mode == 0x40u || mode == 0x60u || mode == 0x80u || mode == 0xA0u ||
-               mode == 0xC0u || mode == 0x100u || mode == 0x140u || mode == 0x160u) {
-        flags = 0x1000u;
-        extra = 0x4000u;
-    } else {
-        fail(0x968u, 0x08C92304u);
-        return;
-    }
-    put(rt, frame.at(0x00u), flags);
-    put(rt, frame.at(0x04u), extra);
-    const u32 count = word(rt, 0x08D41AD0u + 0x47Cu);
-    if (static_cast<s32>(count) <= 0) {
-        fail(0x975u, 0x08C92320u);
-        return;
-    }
-    u32 entry = word(rt, 0x08D41AD0u + 0x478u);
-    u32 found = 0u;
-    u32 index = 0u;
-    for (;;) {
-        const u32 occupied = byte_at(rt, entry + 0x38u);
-        index += 1u;
-        found = entry;
-        entry += 0x60B0u;
-        if (occupied == 0u) break;
-        if (index >= count) {
-            fail(0x975u, 0x08C92320u);
-            return;
-        }
-    }
-    put(rt, found + 0x08u, owner);
-    call(rt, ctx, 0x08AE0BACu, {owner, 0u, 0u, 0u, 0u, found + 0x0Cu});
-    put(rt, found + 0x20u, arg_t0);
-    put(rt, found + 0x24u, arg_t1);
-    put(rt, found + 0x28u, arg_t2);
-    put_byte(rt, found + 0x38u, 0u);
-    put_half(rt, found + 0x30u, word(rt, frame.at(0x00u)));
-    put_half(rt, found + 0x32u, mode);
-    put_byte(rt, found + 0x35u, arg_a3);
-    put_byte(rt, found + 0x36u, arg_a1);
-    put_byte(rt, found + 0x3Eu, arg_t3);
-    put_half(rt, found + 0x42u, 0x1000u);
-    put(rt, found + 0x2Cu, 0xFFFFFFFFu);
-    put_byte(rt, found + 0x34u, 0xFFu);
-    put_byte(rt, found + 0x37u, 0u);
-    put_byte(rt, found + 0x39u, 0u);
-    put_byte(rt, found + 0x3Au, 0u);
-    put_byte(rt, found + 0x3Bu, 0u);
-    put_byte(rt, found + 0x3Cu, 0u);
-    put_byte(rt, found + 0x3Du, 0u);
-    put_half(rt, found + 0x40u, 0x1000u);
-    if (static_cast<s32>(stack_arg) < 0) {
-        put(rt, found + 0x2084u, (found + 0x83u) & ~0x3Fu);
-        put(rt, found + 0x2088u, 0x2000u);
-        put(rt, found + 0x208Cu, 0xFFFFFFFFu);
-    } else {
-        call(rt, ctx, 0x08ADA4D8u, {stack_arg});
-        put(rt, found + 0x208Cu, stack_arg);
-        call(rt, ctx, 0x08ADA644u, {stack_arg, 0x40u, 0x40u});
-        put(rt, found + 0x2084u, call(rt, ctx, 0x08ADA6E8u, {stack_arg}));
-        put(rt, found + 0x2088u, call(rt, ctx, 0x08ADA718u, {stack_arg}));
-    }
-    put(rt, found + 0x209Cu, 0u);
-    put(rt, found + 0x2098u, word(rt, frame.at(0x04u)));
-    put(rt, found + 0x60A8u, 0u);
-    put(rt, found + 0x60ACu, 0u);
-    put_half(rt, found + 0x60A4u, 0x1000u);
-    put_byte(rt, found + 0x38u, 1u);
-    put(rt, found + 0x2090u, 0u);
-    put(rt, found + 0x2094u, 0u);
-    put_half(rt, found + 0x60A6u, 0u);
-    call(rt, ctx, 0x08C7AA08u, {word(rt, found + 0x18u), 1u});
-    ctx.gpr[2] = word(rt, found + 0x04u);
-}
-
 // 0x08B518F4 (a0 = a command record: a format text at +0x20, lengths at +0x1C / +0x14, a kind at +0x18, a context at +0x10
 // and the two callbacks at +4 / +8): tokenises the command text with the library's tokenizer (0x08B52238 / 0x08B51F38), which
 // tracks the quotes and the '=' separator, builds the argument table out of the tokens on the stack, and hands the table to
@@ -585,5 +484,4 @@ NEW26(0x088E5454u, func_088E5454, Word);
 NEW26(0x08876850u, func_08876850, Word);
 NEW26(0x08902C00u, func_08902C00, Word);
 NEW26(0x08905000u, func_08905000, Word);
-NEW26(0x08AED688u, func_08AED688, Word);
 NEW26(0x08977B14u, func_08977B14, Void);

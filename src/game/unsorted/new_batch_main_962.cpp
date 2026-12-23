@@ -177,36 +177,6 @@ void func_08B33790(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x08B5DF40 (a0 = this, a1 = a pointer): 0x08B5DE48(this, a1); 0x08C7A888 answers a word kept at 0x08D6E134; the
-// word at 0x08D6E120 is taken and replaced by a1's word (0x08B6085C); 0x08B5C4B0 builds the local at sp+4 that
-// 0x08C73E84 compares with 0x08CB57CC (a difference runs 0x08B79794(0)); the local's 12-byte header is released
-// (0x08B60804 / 0x08C74884), then 0x08C7A8A8 and 0x08B5C14C close. v0 = this.
-void func_08B5DF40(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 pointer = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = self;
-    ctx.gpr[16] = pointer;
-    call(rt, ctx, 0x08B5DE48u, {self, pointer});
-    put(rt, 0x08D6E134u, call(rt, ctx, 0x08C7A888u, {}).v0);
-    ctx.gpr[20] = word(rt, 0x08D6E120u);
-    call(rt, ctx, 0x08B6085Cu, {word(rt, pointer), 1u});
-    put(rt, 0x08D6E120u, word(rt, pointer));
-    ctx.gpr[17] = frame.at(4u);
-    call(rt, ctx, 0x08B5C4B0u, {frame.at(4u), pointer});
-    if (call(rt, ctx, 0x08C73E84u, {frame.at(4u), 0x08CB57CCu}).v0 != 0u) call(rt, ctx, 0x08B79794u, {0u, word(rt, frame.at(4u))});
-    const u32 object = word(rt, frame.at(4u));
-    ctx.gpr[16] = object - 0xCu;
-    if (object - 0xCu != 0x08D77498u) {
-        const u32 released = call(rt, ctx, 0x08B60804u, {object - 4u, 0xFFFFFFFFu}).v0;
-        if (static_cast<s32>(released) <= 0) call(rt, ctx, 0x08C74884u, {object - 0xCu, frame.at(0u)});
-    }
-    call(rt, ctx, 0x08C7A8A8u, {word(rt, 0x08D6E134u)});
-    call(rt, ctx, 0x08B5C14Cu, {self, ctx.gpr[20]});
-    ctx.gpr[2] = self;
-}
-
 // 0x08BD32F8 (a0 = destination state, a1 = first halfword, a2 = end halfword, a3 = a 5-word record): for every
 // halfword of a1..a2, 0x089063A8 tests it against the record's third and second words; on a match 0x08BD32A8 looks
 // it up, the float at record[+0xC]'s +0x30 + 48 * code + 4 is read (0x08906304) and 0x08AF2978 gets it with the
@@ -318,7 +288,6 @@ void func_08C27B50(Runtime &rt, AllegrexContext &ctx) {
 #define NEW962(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_962::name, gt::ReturnKind::kind)
 NEW962(0x089D04F4u, func_089D04F4, Word);
 NEW962(0x08B33790u, func_08B33790, Word);
-NEW962(0x08B5DF40u, func_08B5DF40, Word);
 NEW962(0x08BDD558u, func_08BDD558, Word);
 NEW962(0x08C0C0E4u, func_08C0C0E4, Word);
 NEW962(0x08C27344u, func_08C27344, Word);

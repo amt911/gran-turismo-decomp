@@ -224,26 +224,6 @@ void func_088E6F94(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x088A24D0: swaps the placeholders of two slots through a table at +0xC -------------------------------------------------
 
 // --- 0x088ECF3C: flags an offset's byte as consumed and clears it -------------------------------------------------------------
-void func_088ECF3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    const u32 target = self + argument;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[16] = argument;
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = target;
-        ctx.gpr[19] = self + 0x1C8u;
-        call_set(rt, ctx, 0x08B344E0u, {self + 0x1C8u});
-        if (rt.memory().load8(target + 0x210u) != 0u) {
-            call_indirect(rt, ctx, word(rt, word(rt, self) + 0x74u), {self, argument});
-            rt.memory().store8(target + 0x210u, 0u);
-        }
-    }
-    tail_call(ctx, 0x08B3457Cu, {self + 0x1C8u});
-}
-
 // --- 0x088EF034: releases two members, then the tail at +8 ---------------------------------------------------------------------
 
 // --- 0x08947A30: a float member of the display list, by the object's type byte (returns in f0) --------------------------------
@@ -471,7 +451,6 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p9::name, gt::ReturnKind::kind)
 NEW15(0x08ACB548u, func_08ACB548, Word);
 NEW15(0x088E6F94u, func_088E6F94, Word);
-NEW15(0x088ECF3Cu, func_088ECF3C, Word);
 NEW15(0x08B10CC4u, func_08B10CC4, Word);
 NEW15(0x08B11434u, func_08B11434, Word);
 NEW15(0x089C12F4u, func_089C12F4, Word);

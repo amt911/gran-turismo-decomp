@@ -88,41 +88,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // 0x08C26414: the same body as 0x08C0C518 with 0x08AA2920 / 0x08A76ABC as the two leading calls and 0x08A5B9EC(sp) at
 // the end; v0 = its answer.
 
-// 0x089FB48C (a0 = an index, a1 = a pointer to a source, a2 = the range end): 0x089F9BFC()'s table element
-// (12 words * index) is erased with 0x08C0E654(element, end) unless it is `end`, 0x089F9E54() answers an object that
-// 0x08B88F44(sp + 0xC, a1) fills and 0x08C0DEF8(object, sp + 0xC, end) converts. The block at word(sp + 0xC) is then
-// released the shared way (sink sp) with v0 = word(sp + 4) as 0x08C0DEF8 left it, 0x08D74FD0 when nothing is freed.
-void func_089FB48C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 end = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    ctx.gpr[19] = frame.at(0xCu);  // s3
-    ctx.gpr[18] = source;          // s2
-    ctx.gpr[17] = index;           // s1
-    ctx.gpr[16] = end;             // s0
-    const u32 table = call_set(rt, ctx, 0x089F9BFCu, {});
-    const u32 element = word(rt, table) + ((index << 4) - (index << 2));
-    if (element != end) call_set(rt, ctx, 0x08C0E654u, {element, end});
-    const u32 object = call_set(rt, ctx, 0x089F9E54u, {});
-    ctx.gpr[16] = object;
-    call_set(rt, ctx, 0x08B88F44u, {frame.at(0xCu), source});
-    put(rt, frame.at(0x10u), index);  // 5th argument: `sw s1, 0x10($sp)` in the delay slot of the call below
-    const GuestResult answer = call_set_both(rt, ctx, 0x08C0DEF8u, {object, frame.at(0xCu), end});
-    put(rt, frame.at(0x24u), answer.v1);
-    const u32 data = word(rt, frame.at(0xCu));
-    put(rt, frame.at(4u), answer.v0);
-    put(rt, frame.at(0x20u), answer.v0);
-    put8(rt, frame.at(8u), answer.v1 & 0xFFu);
-    u32 result = 0x08D74FD0u;
-    if (data - 0xCu != 0x08D74FD0u) {
-        result = call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(result) <= 0) result = call_set(rt, ctx, 0x08B8542Cu, {data - 0xCu, frame.at(0u)});
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08BF9DBC (first1 = a0, last1 = a1, first2 = a2, last2 = a3, out = t0): merges two sorted ranges of 8-byte elements
 // (a pointer and a word); the element whose pointed-to object has the smaller signed word at +0x134 goes first, equal
 // keys compare their second words (signed), and the rest of each range is copied. v0 = the end of the output.
@@ -231,4 +196,3 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p11::name, gt::ReturnKind::kind)
-NEWMAIN550(0x089FB48Cu, func_089FB48C, Word);

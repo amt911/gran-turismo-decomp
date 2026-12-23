@@ -246,49 +246,8 @@ void set_three_halves(Runtime &rt, AllegrexContext &ctx, unsigned slot) {
         call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
     }
 }
-// Its own body (the proof): the halves at sp+8 and sp+0xC are read after the virtual call, which may write them, the
-// halfword at sp+0xA is stored in 0x088D5AC8's delay slot, and the virtual call gets $a1 as the last callee left it.
-void func_0884AE4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 other = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 temporary = frame.at(4u);  // s3
-    ctx.gpr[19] = temporary;
-    ctx.gpr[21] = output;                  // s5
-    ctx.gpr[20] = other;                   // s4
-    ctx.gpr[18] = static_cast<u32>(mode);  // s2
-    call_keep(rt, ctx, 0x08847008u, {temporary, ctx.gpr[5]});
-    const u32 object = word(rt, temporary);  // s0
-    ctx.gpr[16] = object;
-    if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CBBCu});
-    const u32 converted = call_keep(rt, ctx, 0x08846E50u, {object});
-    ctx.gpr[17] = converted;  // s1
-    call_keep(rt, ctx, 0x08A5B9ECu, {temporary});
-    call_keep(rt, ctx, 0x088D5D54u, {converted, frame.at(8u), frame.at(0x0Au), frame.at(0x0Cu)});
-    if (mode > 0) {
-        const u32 member = word(rt, other);  // s0
-        ctx.gpr[16] = member;
-        if (member == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08C9CB80u});
-        const u32 table = word(rt, member);
-        ctx.gpr[3] = table;
-        const u32 answer = call_indirect(rt, ctx, word(rt, table + 0x3Cu), {member, ctx.gpr[5]}) & 0xFFFFu;
-        const u32 first = half_at(rt, frame.at(8u));
-        const u32 third = half_at(rt, frame.at(0x0Cu));
-        ctx.gpr[2] = answer;
-        put16(rt, frame.at(0x0Au), answer);
-        call_keep(rt, ctx, 0x088D5AC8u, {converted, first, answer, third});
-    } else {
-        call_keep(rt, ctx, 0x08A85B1Cu, {frame.at(0u), half_at(rt, frame.at(0x0Au))});
-        if (output != frame.at(0u)) call_keep(rt, ctx, 0x08A5BAD8u, {output, word(rt, frame.at(0u))});
-        call_keep(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-}
-
 } // namespace
 } // namespace new_batch_main_964_p16
 } // namespace gt::game
 
 #define NEW964(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_964_p16::name, gt::ReturnKind::kind)
-NEW964(0x0884AE4Cu, func_0884AE4C, Word);

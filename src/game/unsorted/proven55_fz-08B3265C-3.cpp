@@ -155,63 +155,6 @@ void destroy_with_members(Runtime &rt, AllegrexContext &ctx) {
 // and +0x114, the 0x20-byte table at +0x214 (then zeroed), and the fields at +0x234..+0x24C. Returns 5.
 
 // --- 08B3265C: starts a subsystem: asks 0x08B321C8 whether it is available, opens 0x08D69110, then copies this's 9-byte
-// descriptor at +0xC into a local, allocates a 0x2C00-byte pool (0x08C7AF18) and registers this with 0x08C7AED0.
-// Returns 1 on success, 0 otherwise.
-void func_08B3265C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = self;
-    if (call(rt, ctx, 0x08B321C8u, {self}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call(rt, ctx, 0x08B2EEB8u, {0x08D69110u});
-    if (static_cast<s32>(call(rt, ctx, 0x08C7AE60u, {ctx.gpr[4]})) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 descriptor = self + 0xCu;
-    // the descriptor is read into registers first (lwl/lwr/lbu), the frame is written after: the two may overlap
-    const u32 first_word = word(rt, descriptor);
-    const u32 second_word = word(rt, descriptor + 4u);
-    const u32 last_byte = byte_u(rt, descriptor + 8u);
-    put(rt, frame.at(4u), 0u);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(8u), second_word);  // swl/swr pair, v1
-    put(rt, frame.at(4u), first_word);   // swl/swr pair, a0
-    put(rt, frame.at(0xCu), 0u);
-    put(rt, frame.at(0u), 0u);
-    // a0 / a1 are the registers the unaligned copy loaded; sb a1, 0xC(sp) sits in the jal's delay slot
-    put_byte(rt, frame.at(0xCu), last_byte);
-    const u32 holder = call(rt, ctx, 0x08B2E0B0u, {first_word, last_byte});
-    ctx.gpr[19] = holder;
-    const u32 lock = call(rt, ctx, 0x08B35214u, {});
-    ctx.gpr[18] = lock;
-    call(rt, ctx, 0x08B344E0u, {lock});
-    call(rt, ctx, 0x08B31918u, {self + 0x18u});
-    const s32 pool = static_cast<s32>(call(rt, ctx, 0x08C7AF18u, {0x2C00u, 0x11u, frame.at(0u)}));
-    ctx.gpr[16] = static_cast<u32>(pool);
-    if (pool < 0) put(rt, self + 0x18u, call(rt, ctx, 0x08B318E4u, {0x2C00u}));
-    call(rt, ctx, 0x08B3457Cu, {lock});
-    call(rt, ctx, 0x08B2E0A4u, {holder});
-    if (pool < 0) {
-        call(rt, ctx, 0x08C7AE40u, {});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, self + 4u, 0u);
-    const s32 registered = static_cast<s32>(call(rt, ctx, 0x08C7AED0u, {0x08B323CCu, self}));
-    if (registered < 0) {
-        call(rt, ctx, 0x08B323E4u, {self + 0x18u});
-        call(rt, ctx, 0x08C7AE40u, {});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, 0x08CE0C84u, static_cast<u32>(registered));
-    ctx.gpr[2] = 1u;
-}
-
 // --- 08B57968: a graphics-library command dispatcher on (a1 - 6) with five cases; each forwards to a library helper and
 // returns, except the value case, which sets the per-slot flag byte and raises the library's flush bit.
 
@@ -440,4 +383,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p55::name, gt::ReturnKind::kind)
-NEW21(0x08B3265Cu, func_08B3265C, Word);

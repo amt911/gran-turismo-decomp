@@ -226,52 +226,6 @@ void func_088CF328(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, self + 0x138u, ctx.fpr[0]);
     put(rt, self + 0xE4u, 0u);
 }
-// 0x08958F20 (a0 = the object): loops over the count at object+8, calling 0x0894CF40(object, index) and, when the
-// element's +8 is non-null, 0x0894CFF8(object, index) then reading the +3 byte of its +8 word. When that byte is 4, it
-// calls the object's +0x1C virtual slot with (index, frame) and, when that returns non-zero, 0x08958D40/0x08959C9C; then
-// 0x08958D40/0x0895A2F8 run with the element. v0 = the last call's result.
-void func_08958F20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x40u}, {31u, 0x54u}, {20u, 0x50u}, {19u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}});
-    const u32 count = word(rt, object + 8u);
-    ctx.gpr[19] = count;
-    ctx.gpr[16] = object;
-    if (static_cast<s32>(count) > 0) {
-        u32 index = 0u;
-        ctx.gpr[20] = 4u;
-        ctx.gpr[5] = index;
-        do {
-            call_set(rt, ctx, 0x0894CF40u, {object, index});
-            const u32 held = word(rt, ctx.gpr[2] + 8u);
-            if (held != 0u) {
-                call_set(rt, ctx, 0x0894CFF8u, {object, index});
-                const u32 entry = ctx.gpr[2];
-                ctx.gpr[18] = entry;
-                const u32 value = word(rt, entry + 8u);
-                ctx.gpr[2] = value;
-                const u32 kind = sext(load8(value + 3u), 8);
-                if (kind == 4u) {
-                    const u32 target = word(rt, object + 0x1Cu);
-                    ctx.gpr[6] = frame.at(0u);
-                    if (target != 0u) {
-                        const u32 slot = word(rt, word(rt, target) + 0xCu);
-                        call_set(rt, ctx, slot, {target, index, frame.at(0u)});
-                        if (ctx.gpr[2] != 0u) {
-                            call_set(rt, ctx, 0x08958D40u, {object});
-                            call_set(rt, ctx, 0x08959C9Cu, {entry, frame.at(0u), ctx.gpr[2]});
-                        }
-                    }
-                    call_set(rt, ctx, 0x08958D40u, {object});
-                    call_set(rt, ctx, 0x0895A2F8u, {entry, ctx.gpr[2]});
-                }
-            }
-            index += 1u;
-            ctx.gpr[17] = index;
-            ctx.gpr[5] = index;
-        } while (count != index);
-    }
-}
 // 0x089ACBB4 (a0 = the object, a1 = the source record): when the source's pending pointer at +0xC0 is set, 0x089DFAAC fills two stack words
 // and, if the byte at +0xFC is set, a text chosen by the words at +0xF0 and +0xF4 is written into the object with 0x08B85EB8 at the frame word
 // it names; otherwise (no pending pointer, or the byte clear) the plain text 0x08C8C74C is written. v0 = the object.
@@ -313,42 +267,6 @@ void func_089ACBB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = object;
 }
-// 0x08A205FC (a0 = the object, a1 = a count, a2 = a handle): with a count above 0, 0x08AC32A4(object, count, handle) is tried and a nonzero answer
-// takes the handle's first word (0x08A5BB7C(0x08CAA6B4) when null) and runs its virtual +0xC(frame + 8, node); 0x08AC4050(answer, word(frame + 8))
-// then closes the text, whose counted string at frame + 8 is released through 0x08B60804 / 0x08B8542C unless its header is 0x08D74FD0. Finally the
-// buffer at frame + 4 is filled by 0x08A97A6C and moved into the object with 0x08A5BAD8 / 0x08A5B9EC.
-void func_08A205FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], count = ctx.gpr[5], handle = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {16u, 0x10u}, {31u, 0x1Cu}, {17u, 0x14u}});
-    ctx.gpr[18] = object;
-    ctx.gpr[16] = handle;
-    if (static_cast<s32>(count) <= 0) return;
-    const u32 found = call_set(rt, ctx, 0x08AC32A4u, {object, count, handle});
-    ctx.gpr[17] = found;
-    u32 produced = 0u;  // a1 of 0x08A97A6C below: 0x08AC4050's answer, 0 without a found object
-    if (found != 0u) {
-        u32 node = word(rt, handle);
-        ctx.gpr[16] = node;
-        if (node == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAA6B4u});
-        call_set(rt, ctx, word(rt, word(rt, node) + 0xCu), {frame.at(0x8u), node});
-        const u32 result = call_set(rt, ctx, 0x08AC4050u, {found, word(rt, frame.at(0x8u))});
-        const u32 text = word(rt, frame.at(0x8u));
-        ctx.gpr[16] = result;
-        produced = result;
-        const u32 block = text - 0xCu;
-        ctx.gpr[17] = block;
-        if (block != 0x08D74FD0u) {
-            const u32 freed = call_set(rt, ctx, 0x08B60804u, {text - 0x4u, 0xFFFFFFFFu});
-            if (static_cast<s32>(freed) <= 0) call_set(rt, ctx, 0x08B8542Cu, {block, frame.at(0x0u)});
-        }
-    }
-    const u32 buffer = frame.at(0x4u);
-    ctx.gpr[16] = buffer;
-    call_set(rt, ctx, 0x08A97A6Cu, {buffer, produced});
-    if (object != buffer) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, frame.at(0x4u))});
-    call_set(rt, ctx, 0x08A5B9ECu, {buffer});
-}
 void func_08AA5E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 writer = ctx.gpr[4];
     const u32 value = ctx.gpr[5];
@@ -378,60 +296,6 @@ void func_08AA5E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, 0x08AA5D2Cu, {writer, frame.at(0u), 4u});
     } else {
         ctx.gpr[2] = value >> 8;
-    }
-}
-// Decodes one arithmetic-coded value into a length table: a byte below 0x81 ends the run, otherwise its low
-// seven bits index the two signed-byte record at 0x08CDFB84 (destination, bit count) and the value that
-// follows the byte is read either as base-128 digits terminated by a byte with the high bit set, or -- for the
-// kind 4 -- as a run of non-negative bytes whose start pointer is the value. A destination index >= 0 then sets
-// the 1 << count bit of the word before that entry and stores the value at entry + count; the next byte
-// decides whether to go on.
-// 0x08AA5E90 (a0 = the writer, a1 = a value; v0 = the write call's result, or the value >> 8 when it is too large): writes the value as a
-// 1- to 4-byte sequence on the frame and 0x08AA5D2C(writer, sp, length) emits it: below 0x80 one byte with the low 7 bits, below 0x4000 two
-// bytes (the top byte 0xFFFFFF80 with bits 8..13), at or below 0x1FFFFF three (0xFFFFFFC0 with bits 16..20), at or below 0x0FFFFFFF four
-// (0xFFFFFFE0 with bits 24..27); anything larger is not written.
-void func_08ADDBE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table = ctx.gpr[4];
-    u32 cursor = ctx.gpr[5];
-    u32 key = load8(cursor);
-    const auto negative = [](u32 byte) { return static_cast<std::int8_t>(byte) < 0; };
-    ctx.gpr[6] = cursor;
-    ctx.gpr[9] = table;
-    ctx.gpr[2] = key < 0x81u ? 1u : 0u;
-    if (key < 0x81u) return;
-    const u32 table_base = 0x08CDFB84u, band_kind = 0x4u, one = 0x1u;
-    ctx.gpr[10] = band_kind;
-    ctx.gpr[11] = table_base;
-    ctx.gpr[12] = one;
-    for (;;) {
-        const u32 index = key & 0x7Fu;
-        ctx.gpr[7] = index;
-        ++cursor;
-        ctx.gpr[6] = cursor;
-        u32 value = 0u;
-        if (index == band_kind) {
-            value = cursor;
-            while (!negative(load8(cursor))) ++cursor;
-        } else {
-            u32 previous = load8(cursor);
-            while (!negative(previous)) {
-                ++cursor;
-                const u32 next = load8(cursor);
-                value = (value << 7) | (previous & 0xFFu);
-                previous = next;
-            }
-        }
-        const u32 record = (index << 1) + table_base;
-        const u32 destination = signed_byte(rt, record);
-        const u32 length = signed_byte(rt, record + 0x1u);
-        if (static_cast<s32>(destination) >= 0) {
-            const u32 slot = table + (destination << 2);
-            put(rt, slot - 0x4u, word(rt, slot - 0x4u) | (one << (length & 31u)));
-            put(rt, table + ((destination + length) << 2), value);
-        }
-        key = load8(cursor);
-        ctx.gpr[2] = key;
-        if (key < 0x81u) return;
     }
 }
 // Decodes one arithmetic-coded value into a length table: a byte below 0x81 ends the run, otherwise its low
@@ -512,11 +376,8 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT269(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_269::name, gt::ReturnKind::kind)
 HOT269(0x088BCA94u, func_088BCA94, Word);
 HOT269(0x088CF328u, func_088CF328, Word);
-HOT269(0x08958F20u, func_08958F20, Word);
 HOT269(0x089ACBB4u, func_089ACBB4, Word);
-HOT269(0x08A205FCu, func_08A205FC, Word);
 HOT269(0x08AA5E90u, func_08AA5E90, Word);
-HOT269(0x08ADDBE8u, func_08ADDBE8, Word);
 HOT269(0x08B50D70u, func_08B50D70, Word);
 HOT269(0x08B4E72Cu, func_08B4E72C, Word);
 HOT269(0x08B50C18u, func_08B50C18, Word);

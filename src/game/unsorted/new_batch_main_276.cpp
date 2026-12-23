@@ -1064,34 +1064,6 @@ void func_08B04C78(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-// 0x232 (0x08AFAF44, a0 = object, a1..a3 / t0..t2 as given): the object's virtual +0x14 runs first, then +0x28 is t1
-// (cleared when it is below 2), +0xC is t0, t2 goes to the outgoing argument slot at sp and 0x08B52B70(this+0x2C, a1, a2,
-// a3, t0, t1, 0, 0) prepares the object. A non-zero answer stores a1 at +4 and a2 at +8 and runs the virtual +0x34 with
-// (this, 0, 0, a1, a2). v0 = 1 when it prepared, else 0.
-void func_08AFAF44(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const u32 t2 = ctx.gpr[10];
-    GuestFrame frame(ctx, 0x30u);
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0x14u),
-                  {self, first, second, third, t0, t1, t2, ctx.gpr[11]});
-    put(rt, self + 0x28u, static_cast<s32>(t1) < 2 ? 0u : t1);
-    put(rt, self + 0xCu, t0);
-    put(rt, frame.at(0u), t2);
-    const u32 prepared =
-        call(rt, ctx, 0x08B52B70u, {self + 0x2Cu, first, second, third, t0, t1, 0u, 0u}) != 0u ? 1u : 0u;
-    if (prepared != 0u) {
-        put(rt, self + 4u, first);
-        put(rt, self + 8u, second);
-        call_indirect(rt, ctx, word(rt, word(rt, self) + 0x34u), {self, 0u, 0u, first, second});
-    }
-    ctx.gpr[2] = prepared;
-}
-
 } // namespace
 } // namespace new_batch_main_189
 } // namespace gt::game
@@ -1099,7 +1071,6 @@ void func_08AFAF44(Runtime &rt, AllegrexContext &ctx) {
 #define NEW189(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_189::name, gt::ReturnKind::kind)
 NEW189(0x089ECBACu, func_089ECBAC, Word);
 NEW189(0x08A641F4u, func_08A641F4, Word);
-NEW189(0x08AFAF44u, func_08AFAF44, Word);
 NEW189(0x08B04C78u, func_08B04C78, Word);
 NEW189(0x08B6518Cu, func_08B6518C, Word);
 NEW189(0x08B6526Cu, func_08B6526C, Word);

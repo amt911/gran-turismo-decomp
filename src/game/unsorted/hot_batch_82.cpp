@@ -115,45 +115,6 @@ void func_08ACF390(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08C7AA50u, {0u, priority});
 }
 
-// func_088FC214(this, object): the owner this->slot 0xC (virtual slot 0x30 of this) answers an entry; none gives 0. Otherwise the object's slot 2 answers a name (s2) and the
-// entry's list at entry + 0x540 takes the object by func_089613A8(entry + 0x540, object, flag): flag 0 when the entry's type word [[entry + 4] + 0x2C] is zero and func_08906398(entry + 0x34) answers
-// non-zero, or (a non-zero word, or a zero answer) func_08B35FD8(name, D_08CA0DBC) answers non-zero; flag 1 after the object's slot 3 ran with (object, [[[entry + 0x18] + 0x48] + 0x18]). v0 = 1 then.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): every compared case leaves at the first test (no entry from the owner's slot 0xC: v0 = 0, a0 = the object). Everything after it is read from the asm only: the object's slot 2 call, the entry's type word +0x2C (non-zero goes to the func_08B35FD8 test, zero asks func_08906398 first, an answer of 0 there also goes to func_08B35FD8, the `lui a1` of the delay slot restoring a1 = D_08CA0DBC), the flag-0 insertion when func_08906398 or func_08B35FD8 answers non-zero, the slot-3 call with (object, [[[entry + 0x18] + 0x48] + 0x18], 0) and the flag-1 insertion, v0 = 1.
-void func_088FC214(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], object = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const std::uint32_t entry = call_keep(rt, ctx, word(rt, word(rt, self) + 0x30u), {self});
-        ctx.gpr[4] = object;
-        if (entry == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        const std::uint32_t list = entry + 0x540u;
-        const std::uint32_t name = call_keep(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-        ctx.gpr[5] = 0x08CA0DBCu;
-        bool direct = false;  // true: func_089613A8 with flag 0
-        if (word(rt, word(rt, entry + 4u) + 0x2Cu) == 0u) {
-            ctx.gpr[4] = entry + 0x34u;
-            direct = call_keep(rt, ctx, 0x08906398u, {entry + 0x34u}) != 0u;
-        }
-        std::uint32_t flag = 0u;
-        if (!direct) {
-            ctx.gpr[5] = 0x08CA0DBCu;
-            if (call_keep(rt, ctx, 0x08B35FD8u, {name, 0x08CA0DBCu}) == 0u) {
-                const std::uint32_t handle = word(rt, entry + 0x18u);
-                ctx.gpr[5] = handle;
-                const std::uint32_t slot = word(rt, word(rt, object) + 0xCu);
-                const std::uint32_t second = word(rt, word(rt, handle + 0x48u) + 0x18u);
-                (void)call_keep(rt, ctx, slot, {object, second, 0u});
-                flag = 1u;
-            }
-        }
-        (void)call_keep(rt, ctx, 0x089613A8u, {list, object, flag});
-        ctx.gpr[2] = 1u;
-    }
-}
-
 // func_08B44B24(this): when the byte this[0xAD] is set and this[0xB0] (an object) is non-null: func_08B344E0(this + 0x12C) runs; with this[0xB0] still non-null the virtual slot 0x23 of this answers
 // a 64-bit value stored to this[0x928] / this[0x92C] and passed to func_08B44948(this, -, v0, v1); func_08B43A38(this) runs, and when virtual slot 0x2F of this answers non-zero
 // func_08B43B3C(this, -, this[0x928], this[0x92C]); then virtual slot 4 of this[0xB0] runs. func_08B084F0(this) follows, this[0xC4] is incremented and func_08B3457C(this + 0x12C) is
@@ -1666,7 +1627,6 @@ void func_08C1CFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT82(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_82::name, gt::ReturnKind::kind)
 // HOT82(0x08B59A24u, func_08B59A24, Word);  // not registered: its blocker is the sceDisplay vblank wait, still never allowed in a case; only the cases that skip the wait compare, so the loop and call arms stay unverified (review of #251)
 // Not registered (its cases stop at the sceDisplay vblank import (not comparable)): HOT82(0x08ACF390u, func_08ACF390, Word);
-HOT82(0x088FC214u, func_088FC214, Word);
 // Not registered (no compared case changed memory (every case left at the inactive byte), so the gate cannot see its stores): HOT82(0x08B44B24u, func_08B44B24, Word);
 HOT82(0x08C20838u, func_08C20838, Word);
 HOT82(0x08B71CE0u, func_08B71CE0, DoubleWord);

@@ -249,27 +249,6 @@ void float_field_copy(Runtime &rt, AllegrexContext &ctx, u32 selector, u32 field
 // 0x088DE874 (a0 = object): 0x088D9E58(self) selects the byte to test - a zero answer tests +0x20 (0x088DC48C), a nonzero one
 // +0x21 (0x088DE740) - and 0x088D9E58(self) runs again.
 
-// 0x088E4754 (a0 = object holding a lock at +0, a1 = an offset): the lock at word(self) + 0x1C8 is taken (0x08B344E0), the signed
-// byte at a1 + word(self) + 0x460 is read and cleared, the lock is released (0x08B3457C); v0 = that byte, sign-extended.
-void func_088E4754(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = offset;
-    call_keeping(rt, ctx, 0x08B344E0u, {word(rt, self) + 0x1C8u});
-    const u32 inner = word(rt, self);  // read again after the call
-    ctx.gpr[2] = inner;
-    const u32 slot = offset + inner;
-    ctx.gpr[16] = slot;
-    const s32 value = sign_extend8(rt.memory().load8(slot + 0x460u));
-    ctx.gpr[18] = static_cast<u32>(value);  // s2, read back at the end
-    rt.memory().store8(slot + 0x460u, 0u);
-    call_keeping(rt, ctx, 0x08B3457Cu, {word(rt, self) + 0x1C8u});
-    ctx.gpr[2] = static_cast<u32>(value);
-}
-
 // 0x088F2D38 (a0 = an array header {unused, rows at +4, first index at +8 as a halfword}): walks the rows of 64 bytes: a row's
 // product of its floats at +0xC and +0x10 replaces the smallest so far (start 1e7) and the row's index is the answer; the next
 // index is the row's word +0 sign-extended from 13 bits, and the walk ends on a negative one. v0 = the smallest row's index.
@@ -474,4 +453,3 @@ void assign_from_local(Runtime &rt, AllegrexContext &ctx, u32 fill, u32 assert_t
 } // namespace gt::game
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13_p14::name, gt::ReturnKind::kind)
-NEW13(0x088E4754u, func_088E4754, Word);

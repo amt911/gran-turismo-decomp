@@ -422,52 +422,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // and t0, 0x08C46184) and walks the records of the block at word(self+0xD8) + index*0x200 + 0x80: each one's key
 // (0x08C45D84/0x08C45F1C) is written into the destination at 0x10-byte steps (0x08C46A5C). v0 = the record's 4-bit count.
 
-// 0x08B0E5B8 (a0 = self, a1 = other): 0x08B34888 on self+4 first; when the other's +0x58 is self, bumps self+0x108 and runs
-// 0x08B1FBAC/0x08B1FC48 on the list at self+0xF8 with the other's +0x5C (copying its +0xEC) and, if the list emptied, the
-// byte at +0x68 as a flag around the virtual +0x24. Then 0x08B34B24, and the flag chooses 0x08B0DEB0 as a tail call.
-// 0x08B15268 (a0 = output struct, a1, a2 = holder): fills the 0x3C-byte block at sp+0x40 (0x08B1837C with 0x08B17A98's word
-// of the holder's +0x50), copies it to sp and from there into the output (0x3C bytes in 4-word rows plus a last 3), finishing
-// the handle with 0x08B17AA8. v0 = the output.
-void func_08B15268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 holder = ctx.gpr[6];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    ctx.gpr[18] = out;
-    ctx.gpr[16] = frame.at(0x40u);
-    const u32 handle = word(rt, holder + 0x50u);
-    ctx.gpr[17] = handle;
-    const GuestResult first = call_result(rt, ctx, 0x08B0CE58u, {ctx.gpr[4], ctx.gpr[5], holder});
-    // The original passes $a1 on as the first callee left it (no instruction writes it in between).
-    ctx.gpr[5] = first.a1;
-    const u32 value = call(rt, ctx, 0x08B17A98u, {handle, first.a1});
-    call(rt, ctx, 0x08B1837Cu, {frame.at(0x40u), value});
-    for (u32 offset = 0u; offset != 0x30u; offset += 4u) put(rt, frame.at(offset), word(rt, frame.at(0x40u + offset)));
-    for (u32 offset = 0u; offset != 0xCu; offset += 4u) put(rt, frame.at(0x30u + offset), word(rt, frame.at(0x70u + offset)));
-    // `out` may overlap the frame: each row's four words are loaded before any of them is stored.
-    for (u32 row = 0u; row != 0x30u; row += 0x10u) {
-        const u32 word0 = word(rt, frame.at(row));
-        const u32 word1 = word(rt, frame.at(row + 4u));
-        const u32 word2 = word(rt, frame.at(row + 8u));
-        const u32 word3 = word(rt, frame.at(row + 0xCu));
-        put(rt, out + row, word0);
-        put(rt, out + row + 4u, word1);
-        put(rt, out + row + 8u, word2);
-        put(rt, out + row + 0xCu, word3);
-    }
-    // The original loads the last three words (v0, v1, a1) before storing any of them.
-    const u32 tail8 = word(rt, frame.at(0x38u));
-    const u32 tail0 = word(rt, frame.at(0x30u));
-    const u32 tail4 = word(rt, frame.at(0x34u));
-    put(rt, out + 0x38u, tail8);
-    put(rt, out + 0x30u, tail0);
-    // Last loop leaves a1 = the word at frame+0x34, a2 = out+0x30, a3 = the frame (sp) +0x30 at the jal.
-    put(rt, out + 0x34u, tail4); // delay slot of the jal
-    ctx.gpr[16] = frame.at(0x70u); // s0 after the first copy loop
-    call(rt, ctx, 0x08B17AA8u, {handle, tail4, out + 0x30u, frame.at(0u) + 0x30u});
-    ctx.gpr[2] = out;
-}
-
 // 0x08BD74BC and 0x08BD787C (same body, a0 = self): takes a counted object at +0x2C (bumping the count at its +4), clears the
 // byte at +0xE and the word at +0x1C, calls the array entry at (table + size/2, with one indirection through +0x30 when the size
 // is odd) and then releases the counted object (counts at +4 and +8, each release at one calls its virtual +8 or +0xC).
@@ -506,4 +460,3 @@ void release_counted_and_dispatch(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19_p14::name, gt::ReturnKind::kind)
-NEW19(0x08B15268u, func_08B15268, Word);

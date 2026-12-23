@@ -245,91 +245,6 @@ void func_088627F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 // --- 0x08882030 ---
-// a0 = state, a1 = a context, a2 = a pointer to the object. Two 38-byte records at state+0x1710+38*0x0886F8DC(a2) are
-// marked (byte +0xC); the first free one is filled by walking the seven pointers copied from 0x08C8994C (and, past
-// the seven, whatever the frame holds) until a null or an empty first byte, storing a halfword per entry from slots
-// 0x54 (or 0x60 when slot 0x44 answers non-zero). The second phase walks the seven halfwords at record+2: a negative
-// one is skipped, otherwise slots 0x94 / 0xC4 answer, and per index 0..5 one of three stores runs — 0x08B4E9D4(a1,
-// slot 0x94's answer) for index 0, the float at a1+0x30 for index 1, and the pair at the answer's +0/+4 scaled by
-// 0x3C8EFA35 into state+0x1018+0x24*index for the rest (setting bit 3 of state+0x16E0). v0 is 0 when a2 or
-// 0x0886F8D4 answers 0, and untouched (the entry value) when a2 itself is null.
-void func_08882030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 state = ctx.gpr[4];   // s5
-    const u32 context = ctx.gpr[5]; // s6
-    const u32 holder = ctx.gpr[6];  // s0
-    if (holder == 0u) return;
-    const u32 object = call(rt, ctx, 0x0886F8D4u, {holder});
-    if (object == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    // The seven pointers at 0x08C8994C are copied into the frame; the walk below reaches past them into the spilled
-    // registers, so those go back to the values the original's prologue wrote there.
-    for (u32 i = 0u; i != 7u; ++i) put(rt, frame.at(i * 0x4u), word(rt, 0x08C8994Cu + i * 0x4u));
-    put(rt, frame.at(0x20u), ctx.gpr[16]);
-    put(rt, frame.at(0x24u), ctx.gpr[17]);
-    put(rt, frame.at(0x28u), ctx.gpr[18]);
-    put(rt, frame.at(0x2Cu), ctx.gpr[19]);
-    put(rt, frame.at(0x30u), ctx.gpr[20]);
-    put(rt, frame.at(0x34u), ctx.gpr[21]);
-    put(rt, frame.at(0x38u), ctx.gpr[22]);
-    put(rt, frame.at(0x3Cu), ctx.gpr[31]);
-    const u32 first_record = state + 0x1710u + 38u * call(rt, ctx, 0x0886F8DCu, {holder});
-    const u32 slot = first_record + 0xCu;  // s2: phase two always reads this record's array
-    if (rt.memory().load8(slot) == 0u) {
-        const u32 second_record = state + 0x1710u + 38u * call(rt, ctx, 0x0886F8DCu, {holder});
-        if (rt.memory().load8(second_record + 0xCu) == 0u) {
-            put8(rt, second_record + 0xCu, 1u);
-            // The two walks differ only in the slot they call for each entry (0x54, or 0x60 when slot 0x44 answers
-            // non-zero while 0x40 does not); the frame words past the seven copied pointers are walked too.
-            const auto fill = [&](u32 fill_slot) {
-                u32 out = second_record + 0xCu;
-                for (u32 offset = 0u; offset != 0x48u; offset += 0x4u) {
-                    const u32 entry = word(rt, frame.at(offset));
-                    if (entry == 0u) break;
-                    if (static_cast<std::int8_t>(rt.memory().load8(entry)) == 0) break;
-                    put16(rt, out + 0x2u,
-                          call_indirect(rt, ctx, word(rt, word(rt, object) + fill_slot), {object, entry}));
-                    out += 0x2u;
-                }
-            };
-            if (static_cast<s32>(call_indirect(rt, ctx, word(rt, word(rt, object) + 0x40u), {object})) > 0) {
-                fill(0x54u);
-            } else if (static_cast<s32>(call_indirect(rt, ctx, word(rt, word(rt, object) + 0x44u), {object})) > 0) {
-                fill(0x60u);
-            }
-        }
-    }
-    u32 target = slot;  // s0
-    u32 base = state;   // s1
-    for (u32 index = 0u; index != 7u; ++index) {
-        const s32 half = static_cast<std::int16_t>(rt.memory().load16(target + 0x2u));
-        if (half >= 0) {
-            const u32 first = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x94u), {object});
-            const u32 second = call_indirect(rt, ctx, word(rt, word(rt, object) + 0xC4u), {object, 0u,
-                                                                                           static_cast<u32>(half)});
-            if (index < 6u) {
-                if (index == 0u) {
-                    call(rt, ctx, 0x08B4E9D4u, {context, first});
-                } else if (index == 1u) {
-                    put_float(rt, state + 0x16E4u, float_at(rt, context + 0x30u));
-                } else {
-                    if (index == 2u) put_float(rt, state + 0x16E4u, float_at(rt, second + 0x4u));
-                    const float scale = fbits(0x3C8EFA35u);
-                    put(rt, state + 0x16E0u, word(rt, state + 0x16E0u) | 0x8u);
-                    put_float(rt, base + 0x1018u, psp_mul(float_at(rt, second), scale));
-                    put(rt, base + 0x101Cu, 0u);
-                    put_float(rt, base + 0x1020u, psp_mul(float_at(rt, second + 0x4u), scale));
-                }
-            }
-        }
-        target += 0x2u;
-        base += 0x24u;
-    }
-    ctx.gpr[2] = 7u;  // the second loop's bound, as the epilogue leaves it
-}
-
 // --- 0x088E06E8 ---
 // a0 = owner. 0x088DAA84(a0) must answer non-zero; when either word at the +0x130 object's +0x40/+0x44 is set the
 // function answers that object. Otherwise a count ((a0+0x660 - a0+0x65C) >> 4) is compared against 0x088DAA8C's
@@ -412,7 +327,6 @@ void construct_088FC794(Runtime &rt, AllegrexContext &ctx, const GuestFrame &fra
 #define NEW996(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_996::name, gt::ReturnKind::kind)
 NEW996(0x08AE5D60u, func_08AE5D60, Word);
 NEW996(0x088627F4u, func_088627F4, Word);
-NEW996(0x08882030u, func_08882030, Word);
 
 } // namespace new_batch_main_996
 } // namespace gt::game

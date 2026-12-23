@@ -58,38 +58,8 @@ u32 start_service(Runtime &rt, AllegrexContext &ctx) {
 
 
 
-void func_08939A50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 wanted = ctx.gpr[5];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[20] = wanted;
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = 0xFFFFFFFFu;
-    u32 index = call(rt, ctx, 0x089399B8u, {self, wanted});
-    u32 length = 0xFFFFFFFFu;
-    if (index != 0xFFFFFFFFu) {
-        length = 1u;
-        for (;;) {
-            const u32 next = index + 1u;
-            ctx.gpr[16] = index;
-            ctx.gpr[17] = next;
-            ctx.gpr[18] = length;
-            if (wanted != call(rt, ctx, 0x089398DCu, {self, next})) break;
-            const u32 header = word(rt, self + 4u);
-            ctx.gpr[3] = header;
-            const bool more = index < word(rt, header + 0x14u);
-            index = next;
-            if (!more) break;
-            ++length;
-        }
-    }
-    ctx.gpr[2] = length;
-}
-
 } // namespace
 } // namespace new_batch_main_3566_p12
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3566_p12::name, gt::ReturnKind::Word)
-NEWM(0x08939A50u, func_08939A50);

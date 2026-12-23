@@ -174,38 +174,6 @@ void func_089A2074(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(0u), 0x08CCE6E0u);
     call_here(rt, ctx, 0x089D6684u);
 }
-// 0x089A91D4 (a0 = a mode, a1 = an id): mode 1 with id 0xFFFF logs seven fixed strings through 0x08B28DCC and tail-calls
-// 0x08A92114 with a fixed argument block; mode 0 with id 0xFFFF logs six through 0x08B28DC4 and tail-calls it with the seventh.
-// Any other call returns with v0 = 1, or v0 = 0xFFFF for a mode of 0 or 1 whose id is not 0xFFFF.
-void func_089A91D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, frame.at(0u), ctx.gpr[31]);
-    const u32 mode = ctx.gpr[4];
-    const u32 id = ctx.gpr[5];
-    ctx.gpr[2] = 1u;
-    if (mode == 1u) {
-        ctx.gpr[2] = 0xFFFFu;
-        ctx.gpr[4] = 0x08CF4ACCu;
-        if (id != 0xFFFFu) return;
-        static constexpr u32 kFirst[] = {0x08CF4ACCu, 0x08CF4AA4u, 0x08CF4A7Cu, 0x08CF4A54u, 0x08CF4A2Cu, 0x08CF4A04u, 0x08CF49DCu};
-        for (const u32 text : kFirst) {
-            ctx.gpr[4] = text;
-            call_here(rt, ctx, 0x08B28DCCu);
-        }
-        tail_call(ctx, 0x08A92114u, {0x08CF49C0u, 0x08CA5070u, 0x180u, 0x089A88C4u, 0x089B2E88u, 0x089A88E8u});
-    } else if (mode == 0u) {
-        ctx.gpr[2] = 0xFFFFu;
-        ctx.gpr[4] = 0x08CF49DCu;
-        if (id != 0xFFFFu) return;
-        static constexpr u32 kSecond[] = {0x08CF49DCu, 0x08CF4A04u, 0x08CF4A2Cu, 0x08CF4A54u, 0x08CF4A7Cu, 0x08CF4AA4u};
-        for (const u32 text : kSecond) {
-            ctx.gpr[4] = text;
-            call_here(rt, ctx, 0x08B28DC4u);
-        }
-        ctx.gpr[4] = 0x08CF4ACCu;
-        tail_call(ctx, 0x08B28DC4u, {});
-    }
-}
 // 0x08A153C4 (a0 = a holder, a1 = min x, a2 = min y, a3 = max x, t0 = max y; v0 = sp + 0x20): rotates the four corners of the box (min x, min y) /
 // (max x, max y) and grows the box around them. With the holder's word +0 clear its float +4 is the cosine and the negated float at +8 the sine, else 1.0 and
 // 0.0. The corners' midpoints ((min + max) * 0.5) sit on the frame at +0 and +0x10, the ends at +8 / +0xC and +0x14 / +0x18 / +0x1C; the output pointers start
@@ -270,5 +238,4 @@ void func_08A153C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT281(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_281::name, gt::ReturnKind::kind)
 HOT281(0x089A2074u, func_089A2074, Word);
-HOT281(0x089A91D4u, func_089A91D4, Word);
 HOT281(0x08A153C4u, func_08A153C4, Word);

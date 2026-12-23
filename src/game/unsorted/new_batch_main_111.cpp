@@ -87,78 +87,6 @@ void add_source_to_sums(Runtime &rt, AllegrexContext &ctx, u32 first_byte, u32 s
 void func_0892CF9C(Runtime &rt, AllegrexContext &ctx) { add_source_to_sums(rt, ctx, 0x7u, 0x8u, 0x0u, 0x2u); }
 void func_0892D1C0(Runtime &rt, AllegrexContext &ctx) { add_source_to_sums(rt, ctx, 0x9u, 0xAu, 0x4u, 0x6u); }
 
-// 0x0893B160 (a0 = this, a1 = key, a2 = out scale, a3 = out value): the entry 0x08955300(this) gives a mode byte at +0x10C
-// (zero: out value = the float at 0x08CF29D8, out scale = 0, v0 = 0x08CF0000); otherwise the float at this[+0xC] + 0x328 +
-// 4 * (key >> 1) (the `sra` sits in the delay slot of the mode test, so v0 = key >> 1 when the branch is taken) picks an axis
-// from the curve at 0x08CF2990 (+0x34 below the lower edge, +0x38 above the upper, interpolated between), then a scale from
-// |entry+0x34| / 100 squared times +0x3C times the axis, capped at +0x50, and a value interpolated over +0x40..+0x44.
-void func_0893B160(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kCurve = 0x08CF2990u;
-    constexpr u32 kFlat = 0x08CF29D8u;
-    const float lower_edge = std::bit_cast<float>(0x3E0A3D71u);
-    const float upper_edge = std::bit_cast<float>(0x3EB5C290u);
-    const float edge_span = std::bit_cast<float>(0x3E6147AFu);
-    const float hundred = std::bit_cast<float>(0x42C80000u);
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 out_scale = ctx.gpr[6];
-    const u32 out_value = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = key;                       // s0
-    ctx.gpr[17] = word(rt, self + 0xCu);     // s1 (the delay slot of the call)
-    ctx.gpr[18] = out_value;                 // s2
-    ctx.gpr[19] = out_scale;                 // s3
-    const u32 entry = call(rt, ctx, 0x08955300u, {self});
-    ctx.gpr[3] = entry;
-    const u32 table = ctx.gpr[17];
-    if (byte_at(rt, entry + 0x10Cu) == 0u) {
-        ctx.gpr[2] = 0x08CF0000u;
-        const float flat = float_at(rt, kFlat);
-        ctx.fpr[0] = flat;
-        put_float(rt, out_value, flat);
-        put(rt, out_scale, 0u);
-        return;
-    }
-    const u32 index = static_cast<u32>(static_cast<s32>(key) >> 1);
-    const float input = float_at(rt, table + index * 4u + 0x328u);
-    const float low = float_at(rt, kCurve + 0x34u);
-    const float high = float_at(rt, kCurve + 0x38u);
-    float axis;
-    if (input < lower_edge) {
-        axis = low;
-    } else if (upper_edge < input) {
-        axis = high;
-    } else {
-        axis = low + ((input - lower_edge) * (high - low)) / edge_span;
-    }
-    float distance = float_at(rt, entry + 0x34u);
-    if (distance < 0.0f) distance = -distance;
-    const float normalized = distance / hundred;
-    const float gain = axis * ((normalized * normalized) * float_at(rt, kCurve + 0x3Cu));
-    const float upper = float_at(rt, kCurve + 0x40u);
-    float value;
-    if (distance < upper) {
-        value = float_at(rt, kCurve + 0x48u);
-    } else {
-        const float lower = float_at(rt, kCurve + 0x44u);
-        if (lower < distance) {
-            value = float_at(rt, kCurve + 0x4Cu);
-        } else {
-            const float start = float_at(rt, kCurve + 0x48u);
-            const float end = float_at(rt, kCurve + 0x4Cu);
-            value = start + ((distance - upper) * (end - start)) / (lower - upper);
-        }
-    }
-    float scale = gain;
-    const float cap = float_at(rt, kCurve + 0x50u);
-    if (cap < scale) scale = cap;
-    ctx.gpr[2] = kCurve;
-    ctx.fpr[0] = value;
-    put_float(rt, out_value, value);
-    put_float(rt, out_scale, scale);
-}
-
 // 0x08959C9C (a0 = the two pointers 0x08959180 needs, a1 = the packet whose first word is its id, a2 = the new id): with the
 // packet's id neither 0 nor -1 (else v0 = 1), 0x08959180(a0[0], byte of a0[8]) prepares the record; when the record's id at +4
 // differs from the packet's (else v0 = the packet's id) the 0x34 bytes at +4 move to +0x3C (the previous blob), the record's
@@ -240,83 +168,6 @@ void func_08959C9C(Runtime &rt, AllegrexContext &ctx) {
 // (byte +0x678 - index + 1, +6 when negative) and returns ((4 - index) * 20 + state) / 80; for index 5 and up it
 // interpolates the records of (byte +0x678 - index + 2, +7 when negative) and (byte +0x679) by state / 20 and returns 0
 // (float out = state / 60). The copying cases set the float out to 0x3EAAAAAB. v0 ends as the last `sll v0, slot, 2`.
-
-// 0x0895FA54 (a0 = a parameter block, a1 = a selector; -1 acts as 0): fills the block from the tables at 0x08CDE508. The byte count at
-// +0x23 selects how many rows of the two speed tables at 0x08CDE52C (doubled, * 0.2777) / 0x08CDE534 (* 0.001) go to +0xC / +0x2C,
-// then 0x08946734 gets them; the byte at +0x34 gives the factor at +0x4C; the bytes at +0x14..+0x19 (two rows of three, * 0.005) and
-// +0x11/+0x17/+0x1D go to +0x50.. / +0x68..; the bytes +0x1E (/ 10), +0x1F (100 - x) / 100, +0x20, +0x21 (1 / (x * 10)) and +0x22
-// (/ 100) go to +0x134..+0x144; a 24-row pass fills +0x74, +0xD4, +0x148, +0x1A8, +0x208 (stride 4) and +0x268, +0x280 (stride 1); a
-// selector of 3 maps row 5 of that pass to row 15. v0 = the last row's byte +0xC8; s2 holds 0x08CE0000 (the `lui` of the table
-// addresses) while the body runs.
-void func_0895FA54(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kTable = 0x08CDE508u;
-    constexpr u32 kSpeeds = 0x08CDE534u;
-    constexpr u32 kPairs = 0x08CDE558u;
-    const u32 object = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = 0x08CE0000u;  // s2
-    ctx.gpr[17] = ctx.gpr[5] == 0xFFFFFFFFu ? 0u : ctx.gpr[5];  // s1
-    ctx.gpr[16] = object;       // s0
-    const u32 selector = ctx.gpr[17];
-    const float per_row = std::bit_cast<float>(0x3E8E38E4u);
-    const float thousandth = std::bit_cast<float>(0x3A83126Fu);
-    const float hundredth = std::bit_cast<float>(0x3C23D70Au);
-    const float five_thousandths = std::bit_cast<float>(0x3BA3D70Au);
-    const float tenth = std::bit_cast<float>(0x3DCCCCCDu);
-    const float two_pi = std::bit_cast<float>(0x40C90FDBu);
-
-    const u32 rows = byte_at(rt, kTable + 0x23u);
-    for (u32 i = 0u; i < rows; ++i) {
-        put_float(rt, object + 0xCu + 4u * i, static_cast<float>(static_cast<s32>(byte_at(rt, kSpeeds - 8u + i) << 1)) * per_row);
-        put_float(rt, object + 0x2Cu + 4u * i, static_cast<float>(static_cast<s32>(byte_at(rt, kSpeeds + i))) * thousandth);
-    }
-    ctx.gpr[5] = rows;
-    call(rt, ctx, 0x08946734u, {object, rows, object + 0xCu, object + 0x2Cu, 0u, 0u});
-
-    float factor = 1.0f;
-    const u32 hundredths = byte_at(rt, kTable + 0x34u);
-    if (hundredths != 0u) factor = static_cast<float>(static_cast<s32>(hundredths)) / 100.0f + 1.0f;
-    put_float(rt, object + 0x4Cu, factor);
-
-    for (u32 i = 0u; i < 2u; ++i) {
-        const u32 row = kTable + 0xCu + i;
-        put_float(rt, object + 0x50u + 4u * i, static_cast<float>(byte_at(rt, row)) * five_thousandths);
-        put_float(rt, object + 0x58u + 4u * i, static_cast<float>(byte_at(rt, row + 6u)) * five_thousandths);
-        put_float(rt, object + 0x60u + 4u * i, static_cast<float>(byte_at(rt, row + 0xCu)) * five_thousandths);
-    }
-    put_float(rt, object + 0x68u, static_cast<float>(byte_at(rt, kTable + 0x11u)) * five_thousandths);
-    put_float(rt, object + 0x6Cu, static_cast<float>(byte_at(rt, kTable + 0x17u)) * five_thousandths);
-    put_float(rt, object + 0x70u, static_cast<float>(byte_at(rt, kTable + 0x1Du)) * five_thousandths);
-
-    const u32 tenths = byte_at(rt, kTable + 0x1Eu);
-    put_float(rt, object + 0x134u, tenths != 0u ? static_cast<float>(static_cast<s32>(tenths)) / 10.0f : 1.0f);
-    const u32 percent = byte_at(rt, kTable + 0x1Fu);
-    put_float(rt, object + 0x138u, percent != 0u ? static_cast<float>(100 - static_cast<s32>(percent)) / 100.0f : 0.0f);
-    for (u32 i = 0u; i < 2u; ++i) {
-        const u32 value = byte_at(rt, kTable + 0x20u + i);
-        put_float(rt, object + 0x13Cu + 4u * i, value != 0u ? 1.0f / static_cast<float>(static_cast<s32>(value * 10u)) : 0.0f);
-    }
-    const u32 permille = byte_at(rt, kTable + 0x22u);
-    put_float(rt, object + 0x144u, permille != 0u ? static_cast<float>(static_cast<s32>(permille)) / 100.0f : 1.0f);
-
-    u32 last = 0u;
-    for (u32 i = 0u; i < 24u; ++i) {
-        const u32 row = (selector == 3u && i == 5u) ? 0xFu : i;
-        const u32 first = byte_at(rt, kPairs + i - 0x18u);
-        put_float(rt, object + 0x74u + 4u * i, first != 0u ? static_cast<float>(static_cast<s32>(first)) / 100.0f : 1.0f);
-        const u32 second = byte_at(rt, kPairs + i);
-        put_float(rt, object + 0xD4u + 4u * i,
-                  second != 0u ? 1.0f / static_cast<float>(static_cast<s32>(second * 10u)) : 0.0f);
-        put_float(rt, object + 0x148u + 4u * i, static_cast<float>(shalf_at(rt, kTable + row * 2u + 0x80u)) * hundredth);
-        put_float(rt, object + 0x1A8u + 4u * i, static_cast<float>(byte_at(rt, kTable + row + 0x68u)) * thousandth);
-        put_float(rt, object + 0x208u + 4u * i, two_pi / (static_cast<float>(byte_at(rt, kTable + row + 0xB0u)) * tenth));
-        last = byte_at(rt, kTable + row + 0xC8u);
-        put_byte(rt, object + 0x268u + i, last);
-        put_byte(rt, object + 0x280u + i, byte_at(rt, kTable + row + 0xE0u));
-    }
-    ctx.gpr[2] = last;
-}
 
 // The list walkers (a0 = self): `prepare(self)`, then `head(0)` answers the head of a linked list (next at +0x0C); for every node
 // 0x08B85EB8(&text, node[0], &flag) and 0x08B88F44(&name, &text) build two temporaries, the node is stored at name + 4 (the delay
@@ -455,151 +306,6 @@ void destroy_elements(Runtime &rt, AllegrexContext &ctx, u32 last, u32 first, u3
         if (element == first) break;
     }
 }
-void func_089DBCE8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = self;  // s3
-    put(rt, self, 0x08CBC738u);
-    put(rt, self + 0x38u, 0x08CBC970u);
-    call_keep(rt, ctx, 0x08A5B9ECu, {self + 0x13Cu});
-    call_keep(rt, ctx, 0x08A5B9ECu, {self + 0x138u});
-    ctx.gpr[17] = self + 0x11Cu;  // s1
-    release_string(rt, ctx, 16u, word(rt, self + 0x134u), frame.at(3u));
-    ctx.gpr[18] = frame.at(2u);   // s2
-    destroy_elements(rt, ctx, self + 0x128u, self + 0x11Cu, frame.at(2u), 0x08C06684u);
-    ctx.gpr[18] = self + 0x104u;
-    ctx.gpr[17] = frame.at(1u);
-    destroy_elements(rt, ctx, self + 0x110u, self + 0x104u, frame.at(1u), 0x08BF0BF0u);
-    ctx.gpr[17] = self + 0xECu;
-    destroy_elements(rt, ctx, self + 0xF8u, self + 0xECu, frame.at(0u), 0x08BF0BF0u);
-    call_keep(rt, ctx, 0x0896BC0Cu, {self});
-}
-
-// 0x08A14778 (a0 = owner): builds the 0x1B0-byte object (0x08A5BC20(0x1B0, 4), constructed by 0x08A2A154, vtable word 0x08CD04B0),
-// the member at +0x18 (0x08A1A914) and two at +0xAC and +0xD8 (0x08B28D34); the inline copies put the 0x80 bytes at 0x08C8E2B0 at
-// +0x10D and the eight words at 0x08C8E290 at +0x18D (unaligned: swl/swr pairs), then +0x10D gets 0x80 zero bytes and +0x18D 0x20
-// (0x08B36018), 0x80 bytes are copied from 0x08CA9A84 (0x08B7C830) and the member +0x14 points at +0x18. 0x08A2A218(owner, &object)
-// finishes; v0 is its answer.
-void func_08A14778(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = owner;  // s3
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x1B0u, 4u});
-    ctx.gpr[16] = object;  // s0
-    call_keep(rt, ctx, 0x08A2A154u, {object});
-    const u32 member = object + 0x18u;
-    ctx.gpr[18] = member;  // s2
-    put(rt, object, 0x08CD04B0u);
-    call_keep(rt, ctx, 0x08A1A914u, {member});
-    call_keep(rt, ctx, 0x08B28D34u, {object + 0xACu});
-    call_keep(rt, ctx, 0x08B28D34u, {object + 0xD8u});
-    const u32 text = object + 0x10Du;
-    ctx.gpr[17] = text;  // s1
-    put(rt, object + 0x104u, 0u);
-    put(rt, object + 0x108u, 0u);
-    put_byte(rt, object + 0x10Cu, 0u);
-    for (u32 i = 0u; i < 0x80u; ++i) put_byte(rt, text + i, byte_at(rt, 0x08C8E2B0u + i));
-    for (u32 i = 0u; i < 0x20u; ++i) put_byte(rt, object + 0x18Du + i, byte_at(rt, 0x08C8E290u + i));
-    call_keep(rt, ctx, 0x08B36018u, {text, 0u, 0x80u});
-    call_keep(rt, ctx, 0x08B36018u, {object + 0x18Du, 0u, 0x20u});
-    call_keep(rt, ctx, 0x08B7C830u, {text, 0x08CA9A84u, 0x80u});
-    put(rt, object + 0x14u, member);
-    put(rt, frame.at(0u), object);
-    call_keep(rt, ctx, 0x08A2A218u, {owner, frame.at(0u)});
-}
-
-// 0x08A4037C (a0 = this): 0x08B85EB8(&name, 0x08CADA50, &flag) fills a string slot (the delay slot loads the virtual at
-// word(vtable + 0x108) into s1), the virtual runs with (this, &name — the slot's address, not its content), the string is released,
-// a replacement from 0x08A76A94 takes the place of the object held at +0x38 (0x08A5BA08 on the new one, 0x08A5B930 on the old one) and
-// eight handlers are registered on this.
-void func_08A4037C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 slot = frame.at(4u);
-    ctx.gpr[18] = self;  // s2
-    ctx.gpr[16] = slot;  // s0
-    const u32 table = word(rt, self);
-    ctx.gpr[2] = table;
-    const u32 handler = word(rt, table + 0x108u);
-    ctx.gpr[17] = handler;  // s1
-    call_keep(rt, ctx, 0x08B85EB8u, {slot, 0x08CADA50u, frame.at(1u)});
-    ctx.gpr[2] = handler;
-    call_keep(rt, ctx, handler, {self, slot});
-    release_string(rt, ctx, 16u, word(rt, slot), frame.at(0u));
-    const u32 replacement = call(rt, ctx, 0x08A76A94u);
-    ctx.gpr[16] = replacement;
-    if (replacement != 0u) call_keep(rt, ctx, 0x08A5BA08u, {replacement});
-    const u32 held = word(rt, self + 0x38u);
-    ctx.gpr[2] = held;
-    if (held != 0u) call_keep(rt, ctx, 0x08A5B930u, {held});
-    put(rt, self + 0x38u, replacement);
-    call_keep(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08A40294u});
-    call_keep(rt, ctx, 0x08B87108u, {self, 0x08CADA94u, 0x08A3F7ACu});
-    call_keep(rt, ctx, 0x08B878E8u, {self, 0x08CADA9Cu, 0x08A3FC30u, 0x08A40A54u});
-    call_keep(rt, ctx, 0x08B8D51Cu, {self, 0x08CADAA8u, 0x08A3FCB0u, 0u});
-    call_keep(rt, ctx, 0x08B8D51Cu, {self, 0x08CADAB0u, 0x08A3FD58u, 0u});
-    call_keep(rt, ctx, 0x08B8D51Cu, {self, 0x08CADAB8u, 0x08A3FE08u, 0u});
-    call_keep(rt, ctx, 0x08B86FB0u, {self, 0x08CADAC0u, 0x08A3F6C4u});
-    call_keep(rt, ctx, 0x08B86FB0u, {self, 0x08CADAD8u, 0x08A3F258u});
-}
-
-// 0x08A58394 (a0 = self, a1 = an owner): 0x08A76ACC(self), vtable 0x08CB7730 at self (the delay slot of the next call),
-// 0x08A52A98(self + 0x14, owner), the virtual at +0x120 of the object [owner] answers a value, 0x08A5BC20(0x18, 4) allocates a
-// block (the delay slot keeps the virtual's answer in s0), 0x08A56018(block, 0, answer, 0, 0) builds it and the *block* (the
-// allocation's v0, copied into s1 in the delay slot) goes into the frame; 0x08A5BAB8(self + 0x18, &slot) and self + 0x1C = 0.
-void func_08A58394(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;         // s2
-    ctx.gpr[19] = self + 0x18u; // s3
-    ctx.gpr[16] = owner;        // s0
-    call_keep(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CB7730u);
-    call_keep(rt, ctx, 0x08A52A98u, {self + 0x14u, owner});
-    const u32 object = word(rt, owner);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x120u), {object});
-    ctx.gpr[16] = ctx.gpr[2];  // s0 = the virtual's answer (the delay slot of the allocation call)
-    const u32 answer = ctx.gpr[2];
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call_keep(rt, ctx, 0x08A56018u, {block, 0u, answer, 0u, 0u});
-    ctx.gpr[17] = block;  // s1 (the delay slot sees the allocation's v0)
-    put(rt, frame.at(0u), block);
-    call_keep(rt, ctx, 0x08A5BAB8u, {self + 0x18u, frame.at(0u)});
-    put(rt, self + 0x1Cu, 0u);
-}
-// func_08A58394 with other constants:
-void func_08A582D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[18] = self;         // s2
-    ctx.gpr[19] = self + 0x18u; // s3
-    ctx.gpr[16] = owner;        // s0
-    call_keep(rt, ctx, 0x08A76ACCu, {self});
-    put(rt, self, 0x08CB7730u);
-    call_keep(rt, ctx, 0x08A52A98u, {self + 0x14u, owner});
-    const u32 object = word(rt, owner);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CAF798u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x120u), {object});
-    ctx.gpr[16] = ctx.gpr[2];  // s0 = the virtual's answer (the delay slot of the allocation call)
-    const u32 answer = ctx.gpr[2];
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call_keep(rt, ctx, 0x08A56018u, {block, 0u, answer, 0u, 0u});
-    ctx.gpr[17] = block;  // s1 (the delay slot sees the allocation's v0)
-    put(rt, frame.at(0u), block);
-    call_keep(rt, ctx, 0x08A5BAB8u, {self + 0x18u, frame.at(0u)});
-    put(rt, self + 0x1Cu, 0u);
-}
-
 // 0x08ABEF54 (a0 = this): the vtable word 0x08CD6390 is stored, 0x08ABF6C0(this + 0x144) and 0x08B28DC4(this + 0x11C) run, then
 // sixteen entries (0x10 bytes apart, downwards from this + 0x110 / +0x114 / +0x118): the +0x110 word is cleared whatever happens
 // (the delay slot of the test of the +0x118 word); when the +0x118 word is set and the +0x114 array pointer is not null, the array
@@ -710,20 +416,13 @@ void func_08AF2D20(Runtime &rt, AllegrexContext &ctx) {
 #define NEW111(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_111::name, gt::ReturnKind::kind)
 NEW111(0x0892CF9Cu, func_0892CF9C, Word);
 NEW111(0x0892D1C0u, func_0892D1C0, Word);
-NEW111(0x0893B160u, func_0893B160, Word);
 NEW111(0x08959C9Cu, func_08959C9C, Word);
-NEW111(0x0895FA54u, func_0895FA54, Word);
 NEW111(0x089A4AE4u, func_089A4AE4, Word);
 NEW111(0x089B8580u, func_089B8580, Word);
 NEW111(0x089B9B48u, func_089B9B48, Word);
 NEW111(0x089D0A5Cu, func_089D0A5C, Word);
 NEW111(0x089DA994u, func_089DA994, Word);
-NEW111(0x089DBCE8u, func_089DBCE8, Word);
 NEW111(0x089F88A0u, func_089F88A0, Word);
 NEW111(0x089FFE38u, func_089FFE38, Word);
-NEW111(0x08A14778u, func_08A14778, Word);
-NEW111(0x08A4037Cu, func_08A4037C, Word);
-NEW111(0x08A58394u, func_08A58394, Word);
-NEW111(0x08A582D0u, func_08A582D0, Word);
 NEW111(0x08AD17C4u, func_08AD17C4, Word);
 NEW111(0x08AF2D20u, func_08AF2D20, Word);

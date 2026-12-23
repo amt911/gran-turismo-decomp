@@ -243,61 +243,6 @@ void func_08AC406C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x08AE8EAC (a0 = the object; v0 = the frame word): with the signed byte at +0x36 above zero its entries at +0x38, 2 bytes apart, are walked: a non-negative
-// one goes through 0x08AE9EB8(entry) and its answer is or-ed into the frame word at sp (the byte at +0x36 is read again after each call). Bit 1 of the frame word
-// then also sets bit 6. When the byte at +0x36 is above zero and the entry at +0x38 is not negative, the object's word +0x28 being set runs 0x08AE9EFC(entry)
-// and 0x08AE1D6C(object's word +0x10's +0x10's +8, +0x54, +0x58, +0x2C, +0x30, +0x3C, that answer, sp), whose answer is stored at +0x3C and returned.
-// Loads a script-header block: with a length of at least 0x118 and the magic "SB01" (0x53423031) at the source it
-// copies 0x110 bytes into object + 0xC94 a word at a time (an unaligned source read through the original's
-// `lwl`/`lwr` pair), copies the two words after them, clears the +0xD2B byte and validates the block with
-// 0x08AC3DDC (object + 0x9DC, object + 0xCAC). Answers 1 only when that validation succeeded.
-void func_08AE8EAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 object = ctx.gpr[4];
-    const u32 flags_at = frame.at(0u);
-    put(rt, flags_at, 0u);
-    u32 count = 0u;
-    if (static_cast<s32>(sext(load8(object + 0x36u), 8)) > 0) {
-        u32 entry = object + 0x38u;
-        u32 value = sext(load16(entry), 16);
-        for (;;) {
-            count += 1u;
-            entry += 2u;
-            if (static_cast<s32>(value) >= 0) {
-                ctx.gpr[4] = value;
-                ctx.gpr[5] = load8(object + 0x36u);
-                call_here(rt, ctx, 0x08AE9EB8u);
-                put(rt, flags_at, word(rt, flags_at) | ctx.gpr[2]);
-            }
-            if (static_cast<s32>(count) >= static_cast<s32>(sext(load8(object + 0x36u), 8))) break;
-            value = sext(load16(entry), 16);
-        }
-    }
-    const u32 flags = word(rt, flags_at);
-    ctx.gpr[3] = flags;
-    if ((flags & 2u) != 0u) put(rt, flags_at, flags | 0x40u);
-    if (static_cast<s32>(sext(load8(object + 0x36u), 8)) > 0) {
-        ctx.gpr[4] = sext(load16(object + 0x38u), 16);
-        if (static_cast<s32>(ctx.gpr[4]) >= 0 && word(rt, object + 0x28u) != 0u) {
-            call_here(rt, ctx, 0x08AE9EFCu);
-            const u32 link = word(rt, object + 0x10u);
-            const u32 owner = word(rt, link + 0x10u);
-            ctx.gpr[4] = word(rt, owner + 8u);
-            ctx.gpr[5] = word(rt, object + 0x54u);
-            ctx.gpr[6] = word(rt, object + 0x58u);
-            ctx.gpr[7] = word(rt, object + 0x2Cu);
-            ctx.gpr[8] = word(rt, object + 0x30u);
-            ctx.gpr[9] = word(rt, object + 0x3Cu);
-            ctx.gpr[10] = ctx.gpr[2];
-            ctx.gpr[11] = flags_at;
-            call_here(rt, ctx, 0x08AE1D6Cu);
-            put(rt, object + 0x3Cu, ctx.gpr[2]);
-        }
-    }
-    ctx.gpr[2] = word(rt, flags_at);
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -316,4 +261,3 @@ HOT275(0x08C78130u, func_08C78130, Word);
 // HOT275(0x088D30B0u, func_088D30B0, Word);  // no comparable synthetic case yet
 // HOT275(0x08A26F3Cu, func_08A26F3C, Word);  // no comparable synthetic case yet
 HOT275(0x08AC406Cu, func_08AC406C, Word);
-HOT275(0x08AE8EACu, func_08AE8EAC, Word);

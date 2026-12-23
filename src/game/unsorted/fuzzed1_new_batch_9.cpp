@@ -138,39 +138,6 @@ void release_member_then_base(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 // 0x089F1120 (a0 = this): vtable 0x08CBA5F8, the pointer range at +0x20..+0x28 released (0x08B856B0, then the range with
 // 0x08A5BC54 when non-empty), the member at +0x1C released and 0x089FDE00(this) finishes. v0 = its result.
 
-// 0x0891FD68 (a0 = this): vtable 0x08CC5DC8; thirteen words at +0x250 step by 4 are each released, when present, through
-// the second virtual of their object's vtable (called with the object) and cleared; 0x08925FF8(this) finishes (tail call).
-void func_0891FD68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx, kS0S1S2S3); // s0, s1, s2, s3
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[19] = self;
-        ctx.gpr[18] = 13u;
-        ctx.gpr[17] = 0u;
-        put(rt, self, 0x08CC5DC8u);
-        u32 slot = self;
-        ctx.gpr[16] = slot;
-        for (u32 visited = 0;;) {
-            const u32 object = word(rt, slot + 0x250u);
-            ++visited;
-            ctx.gpr[17] = visited;
-            if (object != 0u) {
-                const u32 vtable = word(rt, object);
-                ctx.gpr[2] = vtable; // v0 holds the vtable the `jalr $v1` jumps through
-                ctx.gpr[4] = object; // the call's delay slot
-                call(rt, ctx, word(rt, vtable + 4u), {object});
-                put(rt, slot + 0x250u, 0u);
-            }
-            if (visited == 13u) break;
-            slot += 4u;
-            ctx.gpr[16] = slot;
-        }
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08925FF8u, {self});
-}
-
 // --- small helpers with a flag word ---
 
 // 0x089CC068 (a0 passed to 0x089CC040, which answers an object in the local at sp + 4): 0x08B1ABB0(object) answers the
@@ -200,4 +167,3 @@ void func_0891FD68(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_f1::name, gt::ReturnKind::kind)
-NEW9(0x0891FD68u, func_0891FD68, Word);

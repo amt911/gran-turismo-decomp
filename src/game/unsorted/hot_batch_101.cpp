@@ -288,40 +288,6 @@ void func_0892C034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put8(rt, object, 0u);
 }
 
-// func_0892BF7C(object = a0, count = a1 (signed byte)): object[0] = count; four blocks from func_08B6461C are stored at object[4] (count * 576 bytes asked), object[8] (the byte re-read, times 576), object[0xC] and object[0x10] (the byte itself asked); when the byte is above zero the 'count' bytes of the last two blocks are set to 0xFF. v0 = 0 after the loop, the last block (v0) when the byte is zero or negative.
-// Branches the routes do not take (checked against the asm by hand): a count byte <= 0 (the early return, v0 = the last block); only the loop that fills the last two blocks with 0xFF ran.
-void func_0892BF7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t object = ctx.gpr[4];
-    const std::uint32_t count = sext8(ctx.gpr[5]);
-    ctx.gpr[5] = count;
-    std::uint32_t triple = count + (count << 1);
-    put8(rt, object, count);  // the delay slot of the first jal
-    std::uint32_t answer = call_set(rt, ctx, 0x08B6461Cu, {(triple << 8) - (triple << 6)});
-    std::uint32_t current = sext8(byte_u(rt, object));
-    put(rt, object + 4u, answer);
-    triple = current + (current << 1);
-    answer = call_set(rt, ctx, 0x08B6461Cu, {(triple << 8) - (triple << 6)});
-    current = sext8(byte_u(rt, object));
-    put(rt, object + 8u, answer);  // the delay slot of the next jal
-    answer = call_set(rt, ctx, 0x08B6461Cu, {current});
-    current = sext8(byte_u(rt, object));
-    put(rt, object + 0xCu, answer);
-    answer = call_set(rt, ctx, 0x08B6461Cu, {current});
-    ctx.gpr[3] = sext8(byte_u(rt, object));
-    put(rt, object + 0x10u, answer);
-    if (signed_of(ctx.gpr[3]) <= 0) return;
-    std::uint32_t index = 0u;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    do {
-        put8(rt, word(rt, object + 0xCu) + index, 0xFFu);
-        put8(rt, word(rt, object + 0x10u) + index, 0xFFu);
-        ++index;
-    } while (signed_of(index) < signed_of(sext8(byte_u(rt, object))));
-    ctx.gpr[4] = index;
-    ctx.gpr[2] = 0u;
-}
-
 // func_0888AB4C(object = a0, value = a1): twenty 0xA8-byte entries: byte [0x11 + 0xA8 * i] = 0 and word [0xD20 + 4 * i] = i; object[0xD70] = 0; then for i in 0..3 func_0888A9B8(object, i, 0x08C89A84, a3, 0, 0, 1) followed by the halfwords [0x1C2A + 2i] = 0, [0x1558 + 2i] = 0xFFFF and [0x1C20 + 2i] = 0; finally byte [0x1C35] = value & 0xFF, halfwords [0x1C28] and [0x1C32] = 0, byte [0x1C34] = 0.
 // v0 is the last func_0888A9B8's answer.
 void func_0888AB4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -384,32 +350,6 @@ void func_08930458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (found != 0u) result = call_set(rt, ctx, 0x0893273Cu, {frame.at(0u)});
     (void)call_set(rt, ctx, 0x08932448u, {frame.at(0u)});
     ctx.gpr[2] = result;
-}
-
-// func_08935B88(a0 = target, a1 = key): the pair (v0, v1) of func_089364AC(func_089363FC(), key, 0) is looked at; when it is not (-1, -1) func_08935B10(target, key, v0, v1) answers. Otherwise the same lookup with 0x26 as the third argument; when that pair is not (-1, -1) func_08935B10(target, key, v0, v1) answers, else v0 = 0. v0 is the answer.
-// Branches the routes do not take (checked against the asm by hand): the first lookup answering (-1, -1): the whole second half (the lookup with 0x26, its call and the v0 = 0 return) never ran.
-void func_08935B88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t target = ctx.gpr[4];
-    const std::uint32_t key = ctx.gpr[5];
-    std::uint32_t owner = call_set(rt, ctx, 0x089363FCu, {});
-    ctx.gpr[5] = key;
-    std::uint32_t low = call_set(rt, ctx, 0x089364ACu, {owner, key, 0u});
-    std::uint32_t high = ctx.gpr[3];
-    if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-        owner = call_set(rt, ctx, 0x089363FCu, {});
-        ctx.gpr[5] = key;
-        low = call_set(rt, ctx, 0x089364ACu, {owner, key, 0x26u});
-        high = ctx.gpr[3];
-        if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
-            ctx.gpr[4] = 0u;
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    ctx.gpr[4] = target;
-    (void)call_set(rt, ctx, 0x08935B10u, {target, key, low, high});
-    ctx.gpr[4] = ctx.gpr[2];
 }
 
 // func_08930290(a0, a1): (s0, s1) = (v0, v1) of func_08930244(); the tail jump func_0893665C(func_089363FC(), a1, s0, s1).
@@ -1179,12 +1119,10 @@ HOT101(0x0885E91Cu, func_0885E91C, Word);
 HOT101(0x08A8798Cu, func_08A8798C, Word);
 HOT101(0x088D4824u, func_088D4824, Word);
 // HOT101(0x0892C034u, func_0892C034, Word);  // HOT101: writes memory but no compared case changed it (8 cases: every block pointer was already zero)
-HOT101(0x0892BF7Cu, func_0892BF7C, Word);
 HOT101(0x0888AB4Cu, func_0888AB4C, Word);
 HOT101(0x0896A4E0u, func_0896A4E0, Word);
 HOT101(0x089311ECu, func_089311EC, Word);
 HOT101(0x08930458u, func_08930458, Word);
-HOT101(0x08935B88u, func_08935B88, Word);
 HOT101(0x08930290u, func_08930290, Word);
 HOT101(0x08897470u, func_08897470, Word);
 HOT101(0x088D176Cu, func_088D176C, Word);

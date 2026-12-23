@@ -1713,29 +1713,6 @@ void func_08AD59E4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = value;
 }
 
-// Calls the delegate at +0x74 (its function, then its object) if it is set.
-void func_08B0DF18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 callback = word(rt, self + 0x74u);
-    ctx.gpr[4] = self + 0x74u;
-    ctx.gpr[5] = self;
-    if (callback != 0u) {
-        ctx.gpr[4] = word(rt, self + 0x74u + 0x4u);
-        gt::tail_call(ctx, callback, {});
-    }
-}
-// func_08B0DF18 with other constants:
-void func_08B0E498(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 callback = word(rt, self + 0x6Cu);
-    ctx.gpr[4] = self + 0x6Cu;
-    ctx.gpr[5] = self;
-    if (callback != 0u) {
-        ctx.gpr[4] = word(rt, self + 0x6Cu + 0x4u);
-        gt::tail_call(ctx, callback, {});
-    }
-}
-
 // Forwards the object at a1+0x54, or marks a1 with state 2.
 void func_08B108C8(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = ctx.gpr[5];
@@ -2172,8 +2149,6 @@ SHAPE6(0x08AD20A8u, func_08AD20A8, Word);
 SHAPE6(0x08AD20C8u, func_08AD20C8, Word);
 SHAPE6(0x08AD20E8u, func_08AD20E8, Word);
 SHAPE6(0x08AD59E4u, func_08AD59E4, Word);
-SHAPE6(0x08B0DF18u, func_08B0DF18, Word);
-SHAPE6(0x08B0E498u, func_08B0E498, Word);
 SHAPE6(0x08B108C8u, func_08B108C8, Word);
 SHAPE6(0x08B1DFC0u, func_08B1DFC0, Word);
 SHAPE6(0x08B2E230u, func_08B2E230, Word);

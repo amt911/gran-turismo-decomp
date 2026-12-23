@@ -167,51 +167,6 @@ void update_float_field(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 read_
 
 // --- two stack keys and a record walk ---
 
-// 0x08B0066C (a0 = self, a1 = destination, a2 = index, a3 = second, t0 = argument): builds two stack keys (0x08C45F08 with
-// a3 and t0, 0x08C46184) and walks the records of the block at word(self+0xD8) + index*0x200 + 0x80: each one's key
-// (0x08C45D84/0x08C45F1C) is written into the destination at 0x10-byte steps (0x08C46A5C takes the destination and the
-// 64-bit key). v0 = the record's 4-bit count.
-void func_08B0066C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 destination = ctx.gpr[5];
-    const u32 index = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    const u32 argument = ctx.gpr[8];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    ctx.gpr[18] = destination;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = index << 9;
-    ctx.gpr[20] = frame.at(0x14u);
-    const GuestResult key = call_result(rt, ctx, 0x08C45F08u, {second, argument});
-    put(rt, frame.at(0x60u), key.v0);
-    put(rt, frame.at(0x64u), key.v1);
-    put(rt, frame.at(0xCu), key.v0);
-    put(rt, frame.at(0x10u), key.v1);
-    call(rt, ctx, 0x08C46184u, {frame.at(0x14u), key.v0, key.v1});
-    const u32 record = word(rt, self + 0xD8u) + (index << 9) + 0x80u;
-    ctx.gpr[16] = record;
-    const u32 end = record + extract(word(rt, record + 0x1FCu), 8, 4) * 16u;
-    ctx.gpr[17] = end;
-    put(rt, frame.at(0u), record);
-    if (end != record) {
-        u32 current = record;
-        while (current != end) {
-            const GuestResult item = call_result(rt, ctx, 0x08C45D84u, {frame.at(0u)});
-            const GuestResult copy = call_result(rt, ctx, 0x08C45F1Cu, {frame.at(0x14u), item.v0});
-            put(rt, frame.at(4u), copy.v0);
-            put(rt, frame.at(8u), copy.v1);
-            put(rt, frame.at(0x60u), copy.v0);
-            put(rt, frame.at(0x64u), copy.v1);
-            call(rt, ctx, 0x08C46A5Cu, {destination, copy.v0, copy.v1});
-            destination += 0x10u;
-            current = word(rt, frame.at(0u)) + 0x10u;
-            put(rt, frame.at(0u), current);
-        }
-    }
-    ctx.gpr[2] = extract(word(rt, record + 0x1FCu), 8, 4);
-}
-
 // --- a 0x3C-byte block copied through the stack ---
 
 // 0x08B15268 (a0 = the output block, a1 unused, a2 = holder): fills the 0x3C-byte block at sp+0x40 (0x08B1837C with
@@ -355,4 +310,3 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 } // namespace gt::game
 
 #define NEW958(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_958::name, gt::ReturnKind::kind)
-NEW958(0x08B0066Cu, func_08B0066C, Word);

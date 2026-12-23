@@ -303,61 +303,6 @@ void func_08C3D12C(Runtime &rt, AllegrexContext &ctx) {
 // entry + 0x18, entry + 0xC, entry) and f12..f14 = floats at +0x34 / +0x24 / +0x2C; the next entry is the halfword at +0x52
 // (negative ends: v0 = 12 * it) of the list at +0x60 (list base + 84 * next). v0 on the other exits is the last value loaded.
 
-// 0x08AF5164 (a0 = object, a1 = flag byte): with the byte at +0x426 set and a zero flag, the virtual slot 0x14 of the sub-objects at
-// +0x1A8 and +0x27C runs; with it clear and a non-zero flag, both are set up with 0x08AFAD8C(sub, 0x1E0, 0x110, 3, 0, 0), their
-// slot 0x18 runs, the object's slot 0x3C and 0x08AF5040(object, 0, 0 and the floats 0, 0, 480, 272, 0, 0, 1, 1) follow, then the
-// slot 0x3C of the sub-object at +0xD4 and 0x08AF5040 again. Then 0x08B344E0(0x08D470C4), the flag stored at +0x427, and a tail call
-// of 0x08B3457C(0x08D470C4) after the frame is popped (s0 = 0x08D50000 on every path).
-void func_08AF5164(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        u32 &s0 = ctx.gpr[16], &s1 = ctx.gpr[17], &s2 = ctx.gpr[18], &s3 = ctx.gpr[19];
-        s2 = ctx.gpr[5] & 0xFFu;
-        s1 = self;
-        const auto floats = {0.0f, 0.0f, 480.0f, 272.0f, 0.0f, 0.0f, 1.0f, 1.0f};
-        if (byte_u(rt, self + 0x426u) != 0u) {
-            ctx.gpr[4] = self + 0x1A8u;
-            if (s2 == 0u) {
-                s0 = 0x08D40000u;
-                call_virtual(rt, ctx, self + 0x1A8u, 0x14u, {self + 0x1A8u});
-                ctx.gpr[5] = word(rt, s1 + 0x27Cu);
-                ctx.gpr[2] = word(rt, ctx.gpr[5] + 0x14u);
-                call_set(rt, ctx, ctx.gpr[2], {s1 + 0x27Cu, ctx.gpr[5]});
-            }
-        } else {
-            s0 = self + 0x1A8u;
-            ctx.gpr[4] = s0;
-            ctx.gpr[5] = 0x1E0u;
-            ctx.gpr[6] = 0x110u;
-            ctx.gpr[7] = 3u;
-            ctx.gpr[8] = 0u;
-            ctx.gpr[9] = 0u;
-            s3 = s1 + 0x27Cu;
-            if (s2 != 0u) {
-                call_set(rt, ctx, 0x08AFAD8Cu, {s0, 0x1E0u, 0x110u, 3u, 0u, 0u});
-                call_set(rt, ctx, 0x08AFAD8Cu, {s3, 0x1E0u, 0x110u, 3u, 0u, 0u});
-                call_virtual(rt, ctx, s0, 0x18u, {s0});
-                call_virtual(rt, ctx, s1, 0x3Cu, {s1, 0u, 0u});
-                {
-                    const GuestResult r = call_guest(rt, ctx, 0x08AF5040u, {s1, 0u, 0u}, floats);
-                    take(ctx, r);
-                }
-                call_virtual(rt, ctx, s3, 0x18u, {s3});
-                call_virtual(rt, ctx, s1 + 0xD4u, 0x3Cu, {s1 + 0xD4u, 0u, 0u});
-                const GuestResult r = call_guest(rt, ctx, 0x08AF5040u, {s1 + 0xD4u, 0u, 0u}, floats);
-                take(ctx, r);
-            }
-        }
-        s0 = 0x08D40000u;
-        call_set(rt, ctx, 0x08B344E0u, {0x08D470C4u});
-        put8(rt, s1 + 0x427u, s2);
-        ctx.gpr[4] = 0x08D470C4u;
-    }
-    tail_call(ctx, 0x08B3457Cu, {0x08D470C4u});
-}
-
 // Copies 0x3C bytes (the original moves four words per round, then three): `from` to `to`.
 void copy_block_3C(Runtime &rt, u32 to, u32 from) {
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
@@ -553,121 +498,11 @@ void copy_words_112(Runtime &rt, u32 to, u32 from, u32 count) {
     for (u32 i = 0u; i < count; ++i) put(rt, to + 4u * i, word(rt, from + 4u * i));
 }
 
-// 0x08B02938 (a0 = container {+4 end, +8 capacity end, +0xC selector half, +0x14 table owner, +0x1C two index halves, +0x20 count,
-// +0x24 index owner, +0x2C list {+4 end, +8 capacity end}}, a1 = a 0xF0-byte record): inserts a copy of the record. Selector -1:
-// appended at the end (0x08C48488 grows when full; a null end skips the copy); a zero element answers 0. Any other selector
-// takes the slot selector * 0xF0 of the table (a negative one gives 0) through the iterator record built at sp (0x08C48120) and
-// copies the record there. Then the element's half at +0xE8 gets the old half at +0x1C, +0x1C (and +0x1E when the old one was -1)
-// the element's index in the index owner's block (-1 for a null element), the count at +0x20 grows, and a record whose half at
-// +0xE2 has bit 7 clear appends its index (as a half) to the list at +0x2C. v0 = the element.
-void func_08B02938(Runtime &rt, AllegrexContext &ctx) {
-    const u32 container = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x90u);
-    u32 &s0 = ctx.gpr[16], &s1 = ctx.gpr[17], &s4 = ctx.gpr[20], &s5 = ctx.gpr[21];
-    s5 = container;
-    s4 = value;
-    ctx.gpr[8] = container + 0xCu;
-    const u32 selector = sext16(half_u(rt, container + 0xCu));
-    if (selector == 0xFFFFFFFFu) {
-        u32 end = word(rt, container + 4u);
-        ctx.gpr[2] = word(rt, container + 8u);
-        if (end == ctx.gpr[2]) {
-            ctx.gpr[5] = end;
-            call_keep(rt, ctx, 0x08C48488u, {container, end, value});
-            end = word(rt, container + 4u);
-        } else {
-            if (end != 0u) copy_words_112(rt, end, value, 0xF0u / 4u);
-            end = word(rt, container + 4u) + 0xF0u;
-            put(rt, container + 4u, end);
-        }
-        s0 = end - 0xF0u;
-        if (s0 == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        ctx.gpr[2] = word(rt, container);
-    } else {
-        ctx.gpr[6] = selector;
-        s1 = 0u;
-        const u32 table = word(rt, container + 0x14u);
-        if (signed_of(selector) >= 0) {
-            ctx.gpr[4] = table;
-            s1 = word(rt, table) + selector * 0xF0u;
-        }
-        ctx.gpr[7] = word(rt, ctx.gpr[8] + 8u);
-        ctx.gpr[2] = word(rt, frame.at(0x44u));
-        put(rt, frame.at(0x50u), 0u);
-        s0 = s1;
-        ctx.gpr[3] = 0u;
-        put(rt, frame.at(4u), ctx.gpr[2]);
-        put(rt, frame.at(0x4Cu), s1);
-        put(rt, frame.at(0x48u), ctx.gpr[7]);
-        put(rt, frame.at(8u), ctx.gpr[7]);
-        put(rt, frame.at(0xCu), s1);
-        put(rt, frame.at(0x10u), 0u);
-        if (signed_of(selector) >= 0) ctx.gpr[3] = word(rt, ctx.gpr[7]) + selector * 0xF0u;
-        ctx.gpr[2] = word(rt, frame.at(0x34u));
-        put(rt, frame.at(0x14u), ctx.gpr[2]);
-        put(rt, frame.at(0x18u), ctx.gpr[7]);
-        put(rt, frame.at(0x1Cu), ctx.gpr[3]);
-        put(rt, frame.at(0x3Cu), ctx.gpr[3]);
-        put(rt, frame.at(0x38u), ctx.gpr[7]);
-        put(rt, frame.at(0x40u), 0u);
-        put(rt, frame.at(0x20u), 0u);
-        call_set(rt, ctx, 0x08C48120u, {frame.at(0x60u), container + 0xCu, frame.at(0x14u)});
-        ctx.gpr[7] = s1;
-        put(rt, frame.at(0x24u), word(rt, frame.at(0x60u)));
-        put(rt, frame.at(0x2Cu), word(rt, frame.at(0x68u)));
-        put(rt, frame.at(0x28u), word(rt, frame.at(0x64u)));
-        put(rt, frame.at(0x30u), word(rt, frame.at(0x6Cu)));
-        copy_words_112(rt, s1, value, 0xF0u / 4u);
-        ctx.gpr[2] = word(rt, container);
-    }
-    const u32 multiplier = 0xEEEEEEEFu;
-    const u32 first_index = (static_cast<u32>(signed_of(s0 - ctx.gpr[2]) >> 4)) * multiplier;
-    ctx.gpr[7] = first_index;
-    put16(rt, s0 + 0xE8u, half_u(rt, container + 0x1Cu));
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    if (s0 != 0u) {
-        ctx.gpr[3] = word(rt, container + 0x24u);
-        ctx.gpr[2] = word(rt, ctx.gpr[3]);
-        ctx.gpr[2] = sext16((static_cast<u32>(signed_of(s0 - ctx.gpr[2]) >> 4)) * multiplier);
-    }
-    const u32 indices = container + 0x1Cu;
-    ctx.gpr[3] = sext16(half_u(rt, indices));
-    ctx.gpr[5] = sext16(ctx.gpr[2]);
-    if (ctx.gpr[3] == 0xFFFFFFFFu) put16(rt, indices + 2u, ctx.gpr[5]);
-    ctx.gpr[3] = word(rt, indices + 4u);
-    put16(rt, indices, ctx.gpr[5]);
-    put(rt, indices + 4u, ctx.gpr[3] + 1u);
-    ctx.gpr[2] = half_u(rt, value + 0xE2u) & 0x80u;
-    if (ctx.gpr[2] == 0u) {
-        const u32 list = container + 0x2Cu;
-        ctx.gpr[5] = word(rt, list + 4u);
-        ctx.gpr[2] = word(rt, list + 8u);
-        ctx.gpr[3] = sext16(first_index);
-        put16(rt, frame.at(0u), ctx.gpr[3]);
-        if (ctx.gpr[5] == ctx.gpr[2]) {
-            call_keep(rt, ctx, 0x08C47EA4u, {list, ctx.gpr[5], frame.at(0u)});
-        } else if (ctx.gpr[5] == 0u) {
-            put(rt, list + 4u, 2u);
-        } else {
-            put16(rt, ctx.gpr[5], ctx.gpr[3]);
-            put(rt, list + 4u, word(rt, list + 4u) + 2u);
-        }
-    }
-    ctx.gpr[2] = s0;
-}
-
 } // namespace
 } // namespace new_batch_main_112
 } // namespace gt::game
 
 #define NEW112(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_112::name, gt::ReturnKind::kind)
-NEW112(0x08AF5164u, func_08AF5164, Word);
-NEW112(0x08B02938u, func_08B02938, Word);
 NEW112(0x08B1F2B8u, func_08B1F2B8, Word);
 NEW112(0x08BE241Cu, func_08BE241C, Word);
 NEW112(0x08BE6D44u, func_08BE6D44, Word);

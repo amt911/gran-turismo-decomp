@@ -163,58 +163,6 @@ void update_float_field(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 read_
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
 }
 
-// 0x08981718 is the update_float_field shape with its own body: the asm's `lw $a1, 8($sp)` sits in the delay slot of the
-// `beq` that skips the text append, so $a1 = the text's first word on both paths. The shared helper loads it only on the
-// append path, which left a stale $a1 at the release call when the output is the text itself.
-void func_08981718(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kLookup = 0x0897E844u;
-    constexpr u32 kMissingHolder = 0x08CA3400u;
-    constexpr u32 kMissingSource = 0x08CA3390u;
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {18u, 0x18u}});
-    // s0/s1/s2 hold the asm's values at every call: a callee saves them on the stack.
-    ctx.gpr[17] = out;
-    ctx.gpr[16] = source;
-    if (static_cast<s32>(count) > 0) {
-        const u32 handle = frame.at(0u);
-        call(rt, ctx, kLookup, {handle});
-        const u32 holder = word(rt, handle);
-        ctx.gpr[17] = holder;
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {kMissingHolder});
-        const u32 object = word(rt, source);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {kMissingSource});
-        const u32 vtable = word(rt, object);
-        ctx.gpr[3] = vtable;
-        const float value = call_virtual(rt, ctx, word(rt, vtable + 0x54u), {object}).f0;
-        const u32 fields = holder + 0xF0u;
-        put8(rt, fields + 0xC4u, 1u);
-        put_float(rt, fields + 0xC0u, value);
-        put_float(rt, fields + 0x44u, value);
-        ctx.gpr[2] = 1u;
-        ctx.gpr[3] = fields;
-        call(rt, ctx, 0x08A5B9ECu, {handle});
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    ctx.gpr[18] = handle;
-    call(rt, ctx, kLookup, {handle});
-    const u32 object = word(rt, handle);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {kMissingHolder});
-    const float value = float_at(rt, object + 0x1B0u);
-    const u32 text = frame.at(8u);
-    ctx.gpr[16] = text;
-    call_floats(rt, ctx, 0x08A87EECu, {text}, {value});
-    ctx.gpr[5] = word(rt, text);  // delay slot of the `beq` below: runs on both paths
-    if (out != text) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text)});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
-}
-
 // --- text-builder pairs, 4 sites ---
 
 // a0 = the text, a2 = 0 for the read shape and nonzero for the write one, a3 = a pointer to the holder: read forms the text
@@ -289,4 +237,3 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p16::name, gt::ReturnKind::kind)
-NEW190(0x08981718u, func_08981718, Word);

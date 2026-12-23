@@ -172,30 +172,6 @@ void func_08B889D4(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
     ctx.gpr[17] = word(rt, sp + 4u);
     ctx.gpr[16] = word(rt, sp);
 }
-// func_08B889D4 with other constants:
-void func_08A87BD4(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 sp = ctx.gpr[29];
-    // The saves, in the original's order: s0 is stored before the holder is read, and s0 / s1 hold the object and
-    // `this` across both calls.
-    put(rt, sp, ctx.gpr[16]);
-    const u32 object = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = object;
-    put(rt, sp + 4u, ctx.gpr[17]);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    put(rt, sp + 8u, ctx.gpr[31]);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB195Cu});
-    const u32 vtable = word(rt, object);
-    const u32 target = word(rt, vtable + 0x54u);
-    ctx.gpr[2] = target;
-    ctx.gpr[3] = vtable;
-    call_f(rt, ctx, target, {object}, {});
-    put_float(rt, self + 0x14u, ctx.fpr[0]);
-    ctx.gpr[31] = word(rt, sp + 8u);
-    ctx.gpr[17] = word(rt, sp + 4u);
-    ctx.gpr[16] = word(rt, sp);
-}
-
 // 0x08AB6F7C / 0x08AB7054 (a0 = this, a1 = a holder): the holder's word at +0xC must be non-null (0x08CB4250 names it)
 // and goes to the real call as its second argument, with this as the first. v0 = this.
 void member_two_argument_call(Runtime &rt, AllegrexContext &ctx, u32 name, u32 target) { GuestFrame frame(ctx, 0x10u);
@@ -415,4 +391,3 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p16::name, gt::ReturnKind::kind)
 NEW5(0x08B889D4u, func_08B889D4, Word);
-NEW5(0x08A87BD4u, func_08A87BD4, Word);

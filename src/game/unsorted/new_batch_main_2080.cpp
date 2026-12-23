@@ -165,32 +165,6 @@ void func_089333A0(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08A7C9E8: as 0x08A7C8A4 with the init 0x08A69B3C and the build 0x08A74A4C.
 
-// 0x08B1CD20 (a0 = this, a1..a3, t0..t3): stores a2, a3, t0..t3 at sp+0x28..+0x3C; sp+0 = sp+0x28; call 0x08B375C8(
-// word(this)+word(this+8), word(this+4)-word(this+8), a1, sp+0x28); then 0x08B1CB80(this). v0 = the last result.
-void func_08B1CD20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const u32 t2 = ctx.gpr[10];
-    const u32 t3 = ctx.gpr[11];
-    GuestFrame frame(ctx, 0x40u);
-    const u32 v1 = word(rt, self + 8u);
-    const u32 v0 = word(rt, self + 4u);
-    const u32 base = word(rt, self);
-    put(rt, frame.at(0x28u), a2);
-    put(rt, frame.at(0x2Cu), a3);
-    put(rt, frame.at(0x30u), t0);
-    put(rt, frame.at(0x34u), t1);
-    put(rt, frame.at(0x38u), t2);
-    put(rt, frame.at(0x3Cu), t3);
-    put(rt, frame.at(0u), frame.at(0x28u));
-    call(rt, ctx, 0x08B375C8u, {base + v1, v0 - v1, a1, frame.at(0x28u)});
-    call(rt, ctx, 0x08B1CB80u, {self});
-}
-
 // 0x08A2DE64 (a0 = this): call 0x08A76ACC(this); vtable 0x08CBE590; the singleton at 0x08CF6648 is created once
 // (0x08B62344(8) then 0x08B0ACDC(instance), flag byte 0x08CF664C = 1); v0 = the singleton's word, or 0x08CF0000 when created.
 void func_08A2DE64(Runtime &rt, AllegrexContext &ctx) {
@@ -227,5 +201,4 @@ void func_08A2DE64(Runtime &rt, AllegrexContext &ctx) {
 NEW2080(0x08AB59A8u, func_08AB59A8, Word);
 NEW2080(0x08AB62ECu, func_08AB62EC, Word);
 NEW2080(0x089333A0u, func_089333A0, Word);
-NEW2080(0x08B1CD20u, func_08B1CD20, Word);
 NEW2080(0x08A2DE64u, func_08A2DE64, Word);

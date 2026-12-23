@@ -190,61 +190,8 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 // +0x7C, 0x088DA1C8's halfword) are byte-swapped into; the block's word +0x6C comes from 0x088CEF68(word(a1 + 0x628))
 // when the flag is set (0 otherwise). v0 = that word.
 
-// 0x088E15BC (a0 = an index, a1 = this): the slot at word(this + 0x780) + 8 * index takes the index and this, and the
-// record at word(this + 0xC0) + 760 * index is started (0x088E7F94(record, word(record + 0x1C), 0, 0)) under the lock at
-// this + 0xC8. 0x08B1A338(sp, this + 0x718, sp + 8) then fills the shared pair at sp + 4, whose two use counts at +4 and
-// +8 the virtuals +8 and +0xC finish as they reach zero; the two-directory object at a1 + 0x780 reading back is a wild
-// pointer, so the caller's word stays as the asm leaves it.
-void func_088E15BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 index = ctx.gpr[4];
-    const u32 self = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 lock = self + 0xC8u;  // s3
-    ctx.gpr[19] = lock;
-    ctx.gpr[17] = self;  // s1
-    const u32 slot = word(rt, self + 0x780u) + (index << 3);  // s2
-    ctx.gpr[18] = slot;
-    put(rt, slot, index);
-    put(rt, slot + 4u, self);
-    const u32 record = word(rt, self + 0xC0u) + index * 760u;  // s0
-    ctx.gpr[16] = record;
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    call_set(rt, ctx, 0x088E7F94u, {record, word(rt, record + 0x1Cu), 0u, 0u});
-    call_set(rt, ctx, 0x08B3457Cu, {lock});
-    put(rt, frame.at(8u), 0x088DF4F8u);
-    put(rt, frame.at(0xCu), slot);  // the store sits in the call's delay slot
-    call_set(rt, ctx, 0x08B1A338u, {frame.at(0u), self + 0x718u, frame.at(8u)});
-    const u32 block = word(rt, frame.at(4u));
-    if (block == 0u) {
-        // beqz's delay slot (addiu v1, s0, 4) runs even when the branch is taken; v0 stays as 0x08B1A338 left it.
-        ctx.gpr[3] = block + 4u;
-        return;
-    }
-    const u32 references = word(rt, block + 4u);
-    ctx.gpr[3] = block + 4u;  // v1 = s0 + 4 for the ll/sc on the first use count
-    put(rt, block + 4u, references - 1u);
-    if (references != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[2] = call_indirect(rt, ctx, word(rt, word(rt, block) + 8u), {block});
-    ctx.gpr[3] = block + 8u;  // the second ll/sc sets v1 = s0 + 8 after the call
-    const u32 owners = word(rt, block + 8u);
-    put(rt, block + 8u, owners - 1u);
-    if (owners != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[3] = word(rt, block);  // v1 = the vtable at the jalr: a method with no high word leaves it
-    const GuestResult last = call_indirect(rt, ctx, word(rt, word(rt, block) + 0xCu), {block}, {});
-    ctx.gpr[2] = last.v0;
-    ctx.gpr[3] = last.v1;
-}
-
 } // namespace
 } // namespace new_batch_main_550_p8
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p8::name, gt::ReturnKind::kind)
-NEWMAIN550(0x088E15BCu, func_088E15BC, Word);

@@ -234,105 +234,6 @@ void func_08B4DBC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, self + 0x24u);
     ctx.fpr[0] = psp_mul(left[2][2], right[0][2]);
 }
-// 0x08886814 (a0 = self): sets up the object at self. It stores 0x08CC1798 at +0x50 and clears the words at +0x40..+0x4C; it
-// allocates 0xEC bytes (0x08B62344) for a part that gets the vtable 0x08CC1800 and the table 0x08D752A4 (two words at +0xC and +0x10,
-// then two pairs of zero words from +0x14), and a 0x10-byte node (vtable 0x08CC1840, linked by 0x08B8E380 to the part, +0x6C) that
-// hangs off the object at +0x68. Then the float fields +0x160 = 3.0, +0x168 = 0x3C888889, +0x170 = 1.0, the flag word +0x78 with
-// its low 12 bits cleared, bit 0x1000 set and bits 13..15 cleared, a block of 0x20 zero words at +0x198, sixteen 6-byte records
-// at +0x2B8 (a zero byte and two 0xFFFF halfwords), and the calls 0x08B4E648(self), 0x08B945C4(self + 0x188, 0x08C89A48, 0),
-// 0x08884DA0(self, 1) and the zeroing of the two words at +0x174 and +0x17C (twice, stepping by 4).
-void func_08886814(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x18u}, {21u, 0x14u}, {16u, 0x0u}});
-
-    put(rt, self + 0x50u, 0x08CC1798u);
-    put(rt, self + 0x40u, 0u);
-    put(rt, self + 0x44u, 0u);
-    put(rt, self + 0x48u, 0u);
-    put(rt, self + 0x4Cu, 0u);
-    const u32 flags64 = word(rt, self + 0x64u);
-    put(rt, self + 0x60u, 0u);
-    put(rt, self + 0x64u, flags64 & ~0x3u);
-    ctx.gpr[4] = 0xECu;
-    call_here(rt, ctx, 0x08B62344u);
-    const u32 part = ctx.gpr[2];
-
-    const u32 table = 0x08D752A4u;
-    put(rt, part + 0x0u, 0x08CC1800u);
-    put(rt, part + 0x4u, 0u);
-    put(rt, part + 0x8u, 0u);
-    for (u32 i = 0; i < 2u; ++i) put(rt, part + 0xCu + 4u * i, table);
-    for (u32 i = 0; i < 2u; ++i) {
-        put(rt, part + 0x14u + 8u * i, 0u);
-        put(rt, part + 0x18u + 8u * i, 0u);
-    }
-    store8(part + 0x24u, 0u);
-    store8(part + 0x25u, 0u);
-    put(rt, part + 0x0u, 0x08CC17C0u);
-    const u32 part_flags = word(rt, part + 0x24u);
-    put(rt, part + 0x24u, part_flags & ~0x10000u);
-    put(rt, self + 0x68u, part);
-    ctx.gpr[4] = 0x10u;
-    call_here(rt, ctx, 0x08B62344u);
-    const u32 node = ctx.gpr[2];
-    put(rt, node + 0x0u, 0x08CC1840u);
-    put(rt, node + 0x4u, 1u);
-    put(rt, node + 0x8u, 1u);
-    put(rt, node + 0xCu, part);
-    put(rt, self + 0x6Cu, node);
-    ctx.gpr[4] = self + 0x6Cu;
-    ctx.gpr[5] = part;
-    ctx.gpr[6] = part;
-    ctx.gpr[7] = 1u;
-    call_here(rt, ctx, 0x08B8E380u);
-
-    ctx.fpr[0] = std::bit_cast<float>(0x40400000u);
-    const u32 flags78 = word(rt, self + 0x78u);
-    put_float(rt, self + 0x160u, ctx.fpr[0]);
-    ctx.fpr[1] = std::bit_cast<float>(0x3F800000u);
-    const u32 flags78_new = ((flags78 & ~0xFFFu) | 0x1000u) & ~0xE000u;
-    ctx.fpr[0] = std::bit_cast<float>(0x3C888889u);
-    put(rt, self + 0x78u, flags78_new);
-    put_float(rt, self + 0x168u, ctx.fpr[0]);
-    put_float(rt, self + 0x170u, ctx.fpr[1]);
-    put(rt, self + 0x188u, table);
-    put(rt, self + 0x70u, 0u);
-    put(rt, self + 0x74u, 0u);
-    store16(self + 0x7Au, 0u);
-    store16(self + 0x9Au, 0u);
-    put(rt, self + 0x15Cu, 0u);
-    put(rt, self + 0x164u, 0u);
-    put(rt, self + 0x16Cu, 0u);
-    put(rt, self + 0x184u, table);
-    put(rt, self + 0x18Cu, 0u);
-    put(rt, self + 0x190u, 0u);
-    put(rt, self + 0x194u, 0u);
-    for (u32 i = 0; i < 0x20u; ++i) put(rt, self + 0x198u + 4u * i, 0u);
-
-    for (u32 i = 0; i < 0x10u; ++i) {
-        const u32 record = self + 0x2B8u + 6u * i;
-        store8(record, 0u);
-        store16(record + 0x2u, 0xFFFFu);
-        store16(record + 0x4u, 0xFFFFu);
-    }
-
-    ctx.gpr[4] = self;
-    call_here(rt, ctx, 0x08B4E648u);
-    ctx.gpr[4] = self + 0x188u;
-    ctx.gpr[5] = 0x08C89A48u;
-    ctx.gpr[6] = 0u;
-    call_here(rt, ctx, 0x08B945C4u);
-    ctx.gpr[4] = self;
-    ctx.gpr[5] = 1u;
-    call_here(rt, ctx, 0x08884DA0u);
-    for (u32 i = 0; i < 2u; ++i) {
-        put(rt, self + 0x174u + 4u * i, 0u);
-        put(rt, self + 0x17Cu + 4u * i, 0u);
-    }
-    ctx.gpr[2] = 2u;
-    ctx.gpr[3] = 2u;
-}
 // 0x088CD9C8 (a0 = out, a1 = object, a2 = count): reads the object's state through its vtable. Each virtual call (vtable +0x8 to
 // +0x60, the same object as a0) gives one flag: a byte at out+1, the bits 0..7 of the word at out, the byte at out+2, the half at
 // out+4, the words at out+8..+0x18, the float at out+0x9C, bits 0, 16 and 17 of the word at out+0xA0 and the byte at out+0xA1.
@@ -460,7 +361,6 @@ void func_088CAC4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 HOT319(0x088B73D0u, func_088B73D0, Word);
 // HOT319(0x088CFEB0u, func_088CFEB0, Word);  // no comparable synthetic case yet
 HOT319(0x08B4DBC4u, func_08B4DBC4, Word);
-HOT319(0x08886814u, func_08886814, Word);
 // HOT319(0x088CD9C8u, func_088CD9C8, Word);  // no comparable synthetic case yet
 // HOT319(0x08AFF7E0u, func_08AFF7E0, Word);  // no comparable synthetic case yet
 // HOT319(0x08B066B8u, func_08B066B8, Word);  // no comparable synthetic case yet

@@ -164,45 +164,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // into the output and the record is released (0x08B60804/0x08B8542C unless it is the shared empty block). v0 = the first
 // temporary's release.
 
-// 0x08A395B4 (a0 = the output string, a2 = count, a3 = pointer to the source object): for a positive count the source
-// object's virtual +0x54 (a float) is handed to 0x08A38D28 with the looked-up object; otherwise the float at +0x20 of the
-// looked-up object is formatted into the output. v0 = the last release.
-void func_08A395B4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = out;
-    ctx.gpr[16] = source;
-    if (static_cast<s32>(count) > 0) {
-        const u32 local = frame.at(8u);
-        ctx.gpr[18] = local;
-        call(rt, ctx, 0x08A391F0u, {local});
-        const u32 holder = word(rt, local);
-        ctx.gpr[17] = holder;
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAD378u});
-        const u32 object = word(rt, source);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAD34Cu});
-        const float value = call_indirect_result(rt, ctx, word(rt, word(rt, object) + 0x54u), {object}).f0;
-        call_floats(rt, ctx, 0x08A38D28u, {holder}, {value});
-        ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {local});
-        return;
-    }
-    call(rt, ctx, 0x08A391F0u, {frame.at(0u)});
-    const u32 holder = word(rt, frame.at(0u));
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CAD378u});
-    const float value = float_at(rt, holder + 0x20u);
-    const u32 text = frame.at(4u);
-    ctx.gpr[16] = text;
-    call_floats(rt, ctx, 0x08A87EECu, {text}, {value});
-    if (out != text) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text)});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x08A6FD00 (a0 = self, a1 = offset, a2 = pointer to the source object): reads a character through the source object's
 // virtual +0xC into a temporary and, when the temporary's header says so, settles the table at self+0x14 (0x08B88FF8 lazily
 // builds it) and stores the character at table+offset; the temporary is released. v0 = the record's release.
@@ -261,4 +222,3 @@ void func_08A395B4(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p9::name, gt::ReturnKind::kind)
 
-NEW956(0x08A395B4u, func_08A395B4, Word);

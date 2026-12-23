@@ -199,32 +199,6 @@ void func_08931350(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08BB1B9C: rebase-then-copy (see rebase_then_copy), callee 0x08BB1B8C; v0 = a1.
 
-// 0x08AE1418: a float argument in f12 is kept across two calls; the block at sp+0x428 holds the spilled arguments.
-void func_08AE1418(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x440u);
-    const u32 sp = ctx.gpr[29];
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a3 = ctx.gpr[7];
-    const u32 block = sp + 0x428u;
-    put(rt, block, ctx.gpr[6]);
-    put(rt, block + 4u, a3);
-    put(rt, block + 8u, ctx.gpr[8]);
-    put(rt, block + 12u, ctx.gpr[9]);
-    put(rt, block + 16u, ctx.gpr[10]);
-    put(rt, block + 20u, ctx.gpr[11]);
-    const float f12 = ctx.fpr[12];
-    call_result_f(rt, ctx, 0x08B373ECu, {sp, a0, block, a3}, {f12});
-    // a0 clamped to [-0x80, 0x80] (the slti/min pair of the original)
-    const s32 signed_a1 = static_cast<s32>(a1);
-    const s32 clamped = signed_a1 < -0x80 ? -0x80 : std::min(signed_a1, 0x80);
-    const u32 r = call(rt, ctx, 0x08ADFC5Cu, {static_cast<u32>(clamped), a0, block, a3});
-    ctx.fpr[12] = f12;
-    const GuestResult fin = call_result(rt, ctx, 0x08AE1280u, {sp, r, block, a3});
-    ctx.gpr[2] = fin.v0;
-    ctx.fpr[0] = fin.f0;
-}
-
 // 0x08BB1C2C: rebase-then-copy (see rebase_then_copy), callee 0x08BB1C1C.
 
 // 0x089F14D0: allocates 0x2C bytes, fills them through 0x089F12C4, then hands the result and a stack slot to 0x089FDAB0.
@@ -466,7 +440,6 @@ void func_08AFA2BC(Runtime &rt, AllegrexContext &ctx) {
 NEW2081(0x08A4DAA0u, func_08A4DAA0, Word);
 NEW2081(0x08B1B074u, func_08B1B074, Word);
 NEW2081(0x08931350u, func_08931350, Word);
-NEW2081(0x08AE1418u, func_08AE1418, Word);
 NEW2081(0x08B2B55Cu, func_08B2B55C, Word);
 NEW2081(0x0893215Cu, func_0893215C, Word);
 NEW2081(0x089FA1F4u, func_089FA1F4, Word);

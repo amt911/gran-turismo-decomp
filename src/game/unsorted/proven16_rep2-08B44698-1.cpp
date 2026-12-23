@@ -172,60 +172,6 @@ void copy_built_text(Runtime &rt, AllegrexContext &ctx, u32 field, u32 suffix) {
 // 0x08B88F44(output, text); the message's block is released and v0 = output.
 
 // --- 0x08B44698 (a0 = this, a1 = a request, a2 = passed on) ---------------------------------------------------
-// The record of the block at this + 0x8DC for word(request) (0x08B3F210) or, when that answers nothing, for the key at
-// request + 0x1A (0x08B3F144); a record whose word +8 is not word(request) answers 0. When the object's virtual at +0xA0
-// says so, the record's three words are copied into a 0x58-byte frame (0x08B3F478 / 0x08B36018 / 0x08B3E7FC) and sent
-// with 0x08B42A90(this, 0x4E25, frame, 0x58, 0, 1, 0, 0); the record's halfword at +0 goes to 0x08B41F70(this) either
-// way. 0x08B402AC(this) and 0x08B43A38(this) finish and v0 = 1.
-void func_08B44698(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 request = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x80u);
-    const u32 block = self + 0x8DCu;  // s0
-    ctx.gpr[19] = self;               // s3
-    ctx.gpr[17] = request;            // s1
-    ctx.gpr[16] = block;
-    u32 entry = call_value(rt, ctx, 0x08B3F210u, {block, word(rt, request), ctx.gpr[6]});
-    ctx.gpr[18] = entry;  // s2
-    // a0 = s0 and a1 = request + 0x1A are set around the `bnez` on both paths, so a found record keeps them.
-    ctx.gpr[4] = block;
-    ctx.gpr[5] = request + 0x1Au;
-    if (entry == 0u) {
-        entry = call_value(rt, ctx, 0x08B3F144u, {block, request + 0x1Au});
-        ctx.gpr[18] = entry;
-    }
-    if (entry != 0u) {
-        const u32 key = word(rt, request);
-        const u32 found = word(rt, entry + 8u);
-        ctx.gpr[3] = key;
-        ctx.gpr[2] = found;
-        ctx.gpr[4] = 0u;  // the branch's delay slot
-        if (found != key) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    // `lw v1, 0(s3); lw v0, 0xA0(v1); jalr v0` with a0 = s3: v1 = the vtable; a1 is request + 0x1A or what 0x08B3F144 left.
-    const bool ready = call_virtual(rt, ctx, self, 0xA0u, {self}).v0 != 0u;
-    ctx.gpr[16] = frame.at(8u);  // s0 = sp + 8 (the branch's delay slot)
-    if (ready) {
-        if (entry != 0u) {
-            call_set(rt, ctx, 0x08B3F478u, {frame.at(8u)});
-            call_set(rt, ctx, 0x08B36018u, {frame.at(0u), 0u, 0x58u});
-            call_set(rt, ctx, 0x08B3E7FCu, {frame.at(8u), entry});
-            call_set(rt, ctx, 0x08B42A90u, {self, 0x4E25u, frame.at(0u), 0x58u, 0u, 1u, 0u, 0u});
-            call_set(rt, ctx, 0x08B41F70u, {self, half_at(rt, entry)});
-        }
-    } else if (entry != 0u) {
-        call_set(rt, ctx, 0x08B41F70u, {self, half_at(rt, entry)});
-    }
-    call_set(rt, ctx, 0x08B402ACu, {self});
-    call_set(rt, ctx, 0x08B43A38u, {self});
-    ctx.gpr[4] = 1u;  // addiu a0, zero, 1
-    ctx.gpr[2] = 1u;
-}
-
 // --- 0x0882EE14 and 0x0882EF30 (a0 = the output object) -------------------------------------------------------
 // The object 0x0885E710(0x088294D0(...)) fills an array at sp + 0xC with 3 (or 4) floats (0x08917F78 / 0x08917FAC),
 // each turned into a string with 0x08A87EEC(sp, float) and assigned to the same element of the array at
@@ -356,4 +302,3 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p16::name, gt::ReturnKind::kind)
 
-NEW551(0x08B44698u, func_08B44698, Word);

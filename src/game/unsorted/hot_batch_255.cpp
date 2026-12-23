@@ -230,50 +230,6 @@ void func_088E57CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // clears the running total at +4 and adds up: 44 calls to 0893769C, then the bytes of the string at 0x08CDDEF1 (up to the
 // closing 0x2C) through 08937574, then 08937460, 08937098 and 089371B0, each result added to the total stored at +4.
 void func_089377C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(4u), G[17]); G[2] = G[5]; G[17] = G[4]; put(rt, frame.at(0xCu), G[31]); put(rt, frame.at(8u), G[18]); put(rt, frame.at(0u), G[16]); if (G[5] == 0u) G[2] = 0x08CA21A8u; G[16] = G[17] + 0xCu; G[4] = G[16]; G[5] = G[2]; call_here(rt, ctx, 0x08B7B9ACu); G[5] = 0x08CA221Cu; G[4] = G[16]; call_here(rt, ctx, 0x08B7B9ACu); G[16] = 0u; put(rt, G[17] + 4u, 0u); G[18] = 0x2Cu; auto add = [&]() { G[3] = word(rt, G[17] + 4u); G[2] += G[3]; put(rt, G[17] + 4u, G[2]); }; do { G[5] = G[16]; G[4] = G[17]; call_here(rt, ctx, 0x0893769Cu); G[3] = word(rt, G[17] + 4u); G[16] += 1u; G[2] += G[3]; put(rt, G[17] + 4u, G[2]); } while (G[16] != G[18]); G[2] = 0x08CE0000u; G[5] = sext(load8(0x08CDDEF0u), 8); G[3] = 0x2Cu; if (G[5] != G[3]) { G[16] = 0x08CDDEF1u; G[18] = 0x2Cu; do { G[4] = G[17]; call_here(rt, ctx, 0x08937574u); add(); G[5] = sext(load8(G[16]), 8); G[16] += 1u; } while (G[5] != G[18]); } G[4] = G[17]; call_here(rt, ctx, 0x08937460u); G[4] = G[17]; add(); call_here(rt, ctx, 0x08937098u); G[4] = G[17]; add(); call_here(rt, ctx, 0x089371B0u); add(); G[31] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
-// Word: resets the object's block (08B36018 over 0x600 bytes), stores the table entry for the index at 0x08D69524 (12 known
-// values, 0 when out of range) at +4, calls 08B2ED74 for the record at +8, stores 0x600 at +0 and four 08B2E314 results at
-// +0xC, +0x10, +0x14, +0x18. Returns the last callee's v0.
-void func_08A1CDBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0x600u;
-    call_here(rt, ctx, 0x08B36018u);
-    const u32 index = word(rt, 0x08D69524u);
-    u32 kind = 0u;
-    if (index < 0xDu) {
-        const u32 entry = 0x08C8E464u + (index << 2);
-        kind = entry;
-        switch (word(rt, entry)) {
-        case 0x08A1CE08u: kind = 0xBu; break;
-        case 0x08A1CE10u: kind = 0u; break;
-        case 0x08A1CE18u: kind = 1u; break;
-        case 0x08A1CE20u: kind = 2u; break;
-        case 0x08A1CE28u: kind = 3u; break;
-        case 0x08A1CE30u: kind = 4u; break;
-        case 0x08A1CE38u: kind = 5u; break;
-        case 0x08A1CE40u: kind = 6u; break;
-        case 0x08A1CE48u: kind = 7u; break;
-        case 0x08A1CE50u: kind = 8u; break;
-        case 0x08A1CE58u: kind = 9u; break;
-        case 0x08A1CE60u: kind = 0xAu; break;
-        default: break;
-        }
-    }
-    put(rt, object + 4u, kind);
-    ctx.gpr[5] = object + 8u;
-    ctx.gpr[4] = 9u;
-    call_here(rt, ctx, 0x08B2ED74u);
-    put(rt, object, 0x600u);
-    static constexpr u32 calls[4][3] = {{5u, 0xFFFFFFFFu, 0xCu}, {3u, 2u, 0x10u}, {3u, 0u, 0x14u}, {6u, 0xFFFFFFFFu, 0x18u}};
-    for (const auto &call : calls) {
-        ctx.gpr[4] = call[0];
-        ctx.gpr[5] = call[1];
-        call_here(rt, ctx, 0x08B2E314u);
-        put(rt, object + call[2], ctx.gpr[2]);
-    }
-}
 // Word: with the frame's scratch buffers (sp+4, sp+0x10, sp+0x14), runs 08A431F8, 08A5BB7C when the first member is null,
 // 08B855E0, 08B88F44, 08A40C24 and 08C1C1A8 on the object's member at +0x2C, stores the results in the frame, releases the
 // buffers (08A5B9EC, and 08B60804 / 08B8542C for the block at the header word).
@@ -303,6 +259,5 @@ HOT255(0x08BE0010u, func_08BE0010, Word);
 HOT255(0x08894F64u, func_08894F64, Word);
 // HOT255(0x088E57CCu, func_088E57CC, Word);  // no comparable synthetic case yet
 // HOT255(0x089377C4u, func_089377C4, Word);  // no comparable synthetic case yet
-HOT255(0x08A1CDBCu, func_08A1CDBC, Word);
 // HOT255(0x08A43288u, func_08A43288, Word);  // no comparable synthetic case yet
 // HOT255(0x08AA97D4u, func_08AA97D4, Word);  // no comparable synthetic case yet

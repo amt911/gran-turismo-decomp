@@ -187,45 +187,6 @@ void compare_field(Runtime &rt, AllegrexContext &ctx, u32 slot, FieldKind kind, 
 // Releases the four pointers at +4, +8, +0xC, +0x10 and clears the byte at +0. v0 ends as the last loaded pointer (or the
 // release's result when it was non-null), as the original leaves it.
 
-// Copies 0x34 bytes from a1 into this + 0x44, sets the byte at this + 0x78 and unlocks this->4 + 4.
-void func_088A2A64(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    // The prologue's saves: sw $s1, 4($sp); sw $s0, 0($sp); sw $ra, 8($sp). They are guest memory the callee can see.
-    put(rt, frame.at(4u), self);
-    put(rt, frame.at(0u), source);
-    put(rt, frame.at(8u), ctx.gpr[31]);
-    call(rt, ctx, 0x08B344E0u, {word(rt, self + 4u) + 4u});
-    // Three blocks of four words: the original reads all four, then stores them in order, so the registers hold the last
-    // block's reads afterwards (v1 = word 1, a0 = word 2, a1 = word 3).
-    u32 last_v1 = 0u;
-    u32 last_a0 = 0u;
-    u32 last_a1 = 0u;
-    for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
-        const u32 w0 = word(rt, source + offset);
-        const u32 w1 = word(rt, source + offset + 4u);
-        const u32 w2 = word(rt, source + offset + 8u);
-        const u32 w3 = word(rt, source + offset + 0xCu);
-        put(rt, self + 0x44u + offset, w0);
-        put(rt, self + 0x48u + offset, w1);
-        put(rt, self + 0x4Cu + offset, w2);
-        put(rt, self + 0x50u + offset, w3);
-        last_v1 = w1;
-        last_a0 = w2;
-        last_a1 = w3;
-    }
-    put(rt, self + 0x74u, word(rt, source + 0x30u));
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = last_v1;
-    ctx.gpr[4] = last_a0;
-    ctx.gpr[5] = last_a1;
-    ctx.gpr[6] = self + 0x74u;
-    ctx.gpr[7] = source + 0x30u;
-    rt.memory().store8(self + 0x78u, 1u);
-    tail_call(ctx, 0x08B3457Cu, {word(rt, self + 4u) + 4u});
-}
-
 // A derived constructor: two vtable stores, a base constructor at this + 4, an RTTI/offset word fix-up, then a base
 // constructor at this + 0xA8 and a chain constructor.
 
@@ -236,4 +197,3 @@ void func_088A2A64(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW8(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_8_p11::name, gt::ReturnKind::kind)
-NEW8(0x088A2A64u, func_088A2A64, Word);

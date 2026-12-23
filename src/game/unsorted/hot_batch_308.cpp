@@ -126,42 +126,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08845F08 (a0 = the object; v0 = the last call's): the object's virtual +0x108 is called with (object, text) after 0x08B85EB8(text, 0x08C9CA90, sp + 1)
-// formats the text on the frame (+4); the text is released (unless it is the empty header 0x08D74FD0 its count 0x08B60804(data - 4, -1) drops and, with none
-// left, 0x08B8542C(header, sp) frees it). 0x08A76A94() gives a handle: it is released again (0x08A5BA08), the old one at +0x38 is released (0x08A5B930) and the
-// new one is stored there. Then 0x08B8850C(object, 0x08CF6F14, 0x08846234), 0x08B87108(object, 0x08C9CACC, 0x08845910) and 0x08B878E8(object, name, handler,
-// handler) with 0x08C9CAD8 / 0x08845BA8, 0x08C9CAE4 / 0x088467D4, 0x08C9CAF4 / 0x08845CB0 and 0x08C9CB08 / 0x088464EC.
-void func_08845F08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
-    const u32 text = frame.at(0x4u);
-    ctx.gpr[18] = object;
-    ctx.gpr[16] = text;
-    const u32 virtual_call = word(rt, word(rt, object) + 0x108u);
-    ctx.gpr[17] = virtual_call;
-    call_set(rt, ctx, 0x08B85EB8u, {text, 0x08C9CA90u, frame.at(0x1u)});
-    call_set(rt, ctx, virtual_call, {object, text});
-    const u32 data = word(rt, text);
-    const u32 header = data - 0xCu;
-    ctx.gpr[16] = header;
-    if (header != 0x08D74FD0u) {
-        const u32 count = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    const u32 handle = call_set(rt, ctx, 0x08A76A94u, {});
-    ctx.gpr[16] = handle;
-    if (handle != 0u) call_set(rt, ctx, 0x08A5BA08u, {handle});
-    const u32 old = word(rt, object + 0x38u);
-    if (old != 0u) call_set(rt, ctx, 0x08A5B930u, {old});
-    put(rt, object + 0x38u, handle);
-    call_set(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, 0x08846234u});
-    call_set(rt, ctx, 0x08B87108u, {object, 0x08C9CACCu, 0x08845910u});
-    call_set(rt, ctx, 0x08B878E8u, {object, 0x08C9CAD8u, 0x08845BA8u, 0x08845BA8u});
-    call_set(rt, ctx, 0x08B878E8u, {object, 0x08C9CAE4u, 0x088467D4u, 0x088467D4u});
-    call_set(rt, ctx, 0x08B878E8u, {object, 0x08C9CAF4u, 0x08845CB0u, 0x08845CB0u});
-    call_set(rt, ctx, 0x08B878E8u, {object, 0x08C9CB08u, 0x088464ECu, 0x088464ECu});
-}
 // One candidate of 0x089939D4: puts `candidate` into the object's slot at `slot` when the slot is empty and the record
 // 0x08A7BCC0 gives for it has the same first word as the frame cell `cell`.
 bool fill_slot(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 object, u32 slot, u32 candidate, u32 cell) {
@@ -483,43 +447,6 @@ void func_0883F9A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08A5B9ECu, {cell12});
 }
 void func_0887A28C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x20u), G[16]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x34u), G[31]); put(rt, frame.at(0x30u), G[20]); put(rt, frame.at(0x28u), G[18]); put(rt, frame.at(0x24u), G[17]); G[16] = frame.at(8u); G[19] = G[4]; G[4] = G[16]; call_here(rt, ctx, 0x08AB85F0u); G[4] = G[16]; call_here(rt, ctx, 0x08AB856Cu); G[4] = G[16]; G[20] = G[2]; call_here(rt, ctx, 0x08AB856Cu); G[18] = G[2]; G[2] = word(rt, frame.at(0x10u)); if (static_cast<std::int32_t>(G[2]) > 0) { G[16] = word(rt, G[19]); G[4] = 0x7Cu; call_here(rt, ctx, 0x08B62344u); G[17] = G[2]; G[4] = G[2]; G[5] = G[18]; G[6] = G[16]; call_here(rt, ctx, 0x0887FFBCu); G[4] = G[17]; G[5] = 3u; call_here(rt, ctx, 0x0886A9A0u); G[4] = G[2]; if (G[2] != 0u) { G[2] = word(rt, G[2] + 0x10u); G[3] = 0x24u; put(rt, G[4] + 0xCu, G[3]); G[2] |= 3u; G[2] &= ~4u; put(rt, G[4] + 0x10u, G[2]); } G[5] = word(rt, G[19]); G[6] = G[20]; G[4] = frame.at(4u); call_here(rt, ctx, 0x0886C798u); G[5] = word(rt, frame.at(4u)); G[4] = G[17]; call_here(rt, ctx, 0x0887F7C8u); G[4] = G[17]; G[5] = 1u; call_here(rt, ctx, 0x0886ADECu); G[4] = word(rt, G[19]); G[5] = G[17]; call_here(rt, ctx, 0x0886B2E8u); G[4] = word(rt, frame.at(4u)); G[2] = 0x08D70000u; G[17] = 0x08D75298u; G[16] = G[4] - 0xCu; if (G[16] != G[17]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(0x1u); call_here(rt, ctx, 0x08B93554u); } } } G[4] = word(rt, frame.at(8u)); G[2] = 0x08D75298u; G[16] = G[4] - 0xCu; if (G[16] != G[2]) { G[4] -= 4u; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); if (static_cast<std::int32_t>(G[2]) <= 0) { G[4] = G[16]; G[5] = frame.at(0x0u); call_here(rt, ctx, 0x08B93554u); } }  G[16] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x2Cu)); G[20] = word(rt, frame.at(0x30u)); G[18] = word(rt, frame.at(0x28u)); G[17] = word(rt, frame.at(0x24u)); }  } }
-// 0x0897E0AC (a0 = the object; v0 = the last call's): the object's virtual +0x108 is called with (object, text) after 0x08B85EB8(text, 0x08CA334C, sp + 1)
-// formats the text on the frame (+4); the text is released (unless it is the empty header 0x08D74FD0 its count 0x08B60804(data - 4, -1) drops and, with none
-// left, 0x08B8542C(header, sp) frees it). 0x08A76A94() gives a handle: it is released again (0x08A5BA08), the old one at +0x38 is released (0x08A5B930) and the
-// new one is stored there. Then 0x08B8850C(object, 0x08CF6F14, 0x0897E00C) and 0x08B87108(object, name, handler) for the names 0x08CA3358 / 0x0897DC1C,
-// 0x08CA3360 / 0x0897DCEC, 0x08CA336C / 0x0897DDBC, 0x08CA3374 / 0x0897DE4C, 0x08CA337C / 0x0897DEDC and 0x08CA3384 / 0x0897DB90.
-void func_0897E0AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u}, {17u, 0x14u}});
-    const u32 text = frame.at(0x4u);
-    ctx.gpr[18] = object;
-    ctx.gpr[16] = text;
-    const u32 virtual_call = word(rt, word(rt, object) + 0x108u);
-    ctx.gpr[17] = virtual_call;
-    call_set(rt, ctx, 0x08B85EB8u, {text, 0x08CA334Cu, frame.at(0x1u)});
-    call_set(rt, ctx, virtual_call, {object, text});
-    const u32 data = word(rt, text);
-    const u32 header = data - 0xCu;
-    ctx.gpr[16] = header;
-    if (header != 0x08D74FD0u) {
-        const u32 count = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    const u32 handle = call_set(rt, ctx, 0x08A76A94u, {});
-    ctx.gpr[16] = handle;
-    if (handle != 0u) call_set(rt, ctx, 0x08A5BA08u, {handle});
-    const u32 old = word(rt, object + 0x38u);
-    if (old != 0u) call_set(rt, ctx, 0x08A5B930u, {old});
-    put(rt, object + 0x38u, handle);
-    call_set(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, 0x0897E00Cu});
-    call_set(rt, ctx, 0x08B87108u, {object, 0x08CA3358u, 0x0897DC1Cu});
-    call_set(rt, ctx, 0x08B87108u, {object, 0x08CA3360u, 0x0897DCECu});
-    call_set(rt, ctx, 0x08B87108u, {object, 0x08CA336Cu, 0x0897DDBCu});
-    call_set(rt, ctx, 0x08B87108u, {object, 0x08CA3374u, 0x0897DE4Cu});
-    call_set(rt, ctx, 0x08B87108u, {object, 0x08CA337Cu, 0x0897DEDCu});
-    call_set(rt, ctx, 0x08B87108u, {object, 0x08CA3384u, 0x0897DB90u});
-}
 // 0x0886E4D8 (a0 = the object, a1 = the key): 0x08AC26D4 on a cell, then 0x08AC2690 of the key; when it is the tag
 // 0x52455346, a fixed chain on the key's record (0x08AC2730, 0x08AC2900, 0x08AC26DC, 0x08B7B8C4) and, when that is 0, a
 // second chain (0x08AC2730, 0x08AC2A8C, 0x08AC26DC, 0x0886C798, 0x08AC28B8, 0x0886DF08) that ends with a size check
@@ -623,7 +550,6 @@ void func_0886F2DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT308(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_308::name, gt::ReturnKind::kind)
-HOT308(0x08845F08u, func_08845F08, Word);
 HOT308(0x089939D4u, func_089939D4, Word);
 HOT308(0x08809740u, func_08809740, Word);
 HOT308(0x08809980u, func_08809980, Word);
@@ -635,6 +561,5 @@ HOT308(0x08827D0Cu, func_08827D0C, Word);
 HOT308(0x08827B98u, func_08827B98, Word);
 HOT308(0x0883F9A8u, func_0883F9A8, Word);
 // HOT308(0x0887A28Cu, func_0887A28C, Word);  // no comparable synthetic case yet
-HOT308(0x0897E0ACu, func_0897E0AC, Word);
 HOT308(0x0886E4D8u, func_0886E4D8, Word);
 HOT308(0x0886F2DCu, func_0886F2DC, Word);

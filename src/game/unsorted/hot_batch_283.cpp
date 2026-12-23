@@ -172,13 +172,6 @@ void func_088AAF00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = inner;
     jump(ctx, 0x08B3457Cu);
 }
-// Takes a0 = a list head object (its word +0xC is the first node), a1 = a node, a2 = the end node. When a1 is the first node and a2 is the
-// object's own sentinel (object + 4) the list is emptied through 0x08C345A8 and its links are reset. Otherwise nodes are walked from a1 up to
-// a2: each step asks 0x08B5F100 for the next node and 0x08B5F444 for the one after, releases the node's +0x10 record (0x08B60804 and
-// 0x08B8542C unless it is the 0x08D74FD0 sentinel), calls 0x08A5BC54(node, 0x1C, 4) and counts the object's word +0x14 down.
-// Returns v0 = 0x08D70000 when there is nothing to walk, otherwise as the last call left it (the count after the walk).
-void func_08C34650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x24u), G[21]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x30u), G[31]); put(rt, frame.at(0x2Cu), G[23]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x10u), G[16]); G[21] = G[6]; G[19] = G[4]; G[2] = word(rt, G[4] + 0xCu); G[17] = G[5]; bool all = false; if (G[2] == G[5]) { G[22] = G[4] + 4u; all = G[6] == G[22]; } if (all) { G[5] = word(rt, G[4] + 8u); call_here(rt, ctx, 0x08C345A8u); put(rt, G[19] + 0x10u, G[22]); put(rt, G[19] + 0x14u, 0u); put(rt, G[19] + 0xCu, G[22]); put(rt, G[19] + 8u, 0u); } else { G[2] = 0x08D70000u; if (G[21] != G[5]) { G[23] = 0x08D74FD0u; G[20] = G[5]; G[22] = G[19] + 4u; do { G[4] = G[17]; call_here(rt, ctx, 0x08B5F100u); G[4] = G[20]; G[5] = G[22]; G[17] = G[2]; call_here(rt, ctx, 0x08B5F444u); G[18] = G[2]; G[2] = word(rt, G[2] + 0x10u); G[5] = 0xFFFFFFFFu; G[20] = G[17]; G[16] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[16] != G[23]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[18]; G[5] = 0x1Cu; G[6] = 4u; call_here(rt, ctx, 0x08A5BC54u); G[2] = word(rt, G[19] + 0x14u); G[2] -= 1u; put(rt, G[19] + 0x14u, G[2]); } while (G[21] != G[17]); } } G[21] = word(rt, frame.at(0x24u)); G[19] = word(rt, frame.at(0x1Cu)); G[17] = word(rt, frame.at(0x14u)); G[23] = word(rt, frame.at(0x2Cu)); G[22] = word(rt, frame.at(0x28u)); G[20] = word(rt, frame.at(0x20u)); G[18] = word(rt, frame.at(0x18u)); G[16] = word(rt, frame.at(0x10u)); }  } }
-
 #undef G
 #undef load8
 #undef load16
@@ -190,4 +183,3 @@ void func_08C34650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT283(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_283::name, gt::ReturnKind::kind)
 HOT283(0x088AAF00u, func_088AAF00, Word);
-HOT283(0x08C34650u, func_08C34650, Word);

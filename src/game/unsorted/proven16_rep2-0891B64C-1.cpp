@@ -564,56 +564,6 @@ void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
     put(rt, address + 0x2Cu, 0u);
 }
 
-// 0x0891B64C (a0 = a 3-float output, a1 = an object whose word +8's +0x61C is a matrix, a2 = three floats): 0x088D390C(matrix,
-// sp, sp + 0xC, 6, a2 + 4) fills three floats and three angles; 0x08B4E648(&matrix) starts it, the three floats go into its
-// translation column and an identity with the three angles (0x08B4E9D4, 0x08B4F3B0, 0x08B4F2E4, 0x08B4F47C) composes it; a
-// second identity with a2's first float as its translation goes through 0x08B4E9D4 again and 0x08B4A774(&result, &matrix,
-// &origin) answers the output.
-void func_0891B64C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0xF0u);
-    put_float(rt, frame.at(0xE0u), ctx.fpr[20]);  // swc1 $f20, 0xE0($sp): visible to the callees
-    ctx.fpr[13] = 0.0f;                   // mtc1 $zero, $f13
-    ctx.fpr[20] = 1.0f;                   // mtc1 $at, $f20: 1.0 is live across every call below
-    ctx.gpr[19] = source;           // s3
-    ctx.gpr[18] = frame.at(0x80u);  // s2
-    ctx.gpr[17] = output;           // s1
-    ctx.gpr[16] = frame.at(0x40u);  // s0
-    call(rt, ctx, 0x088D390Cu, {word(rt, word(rt, holder + 8u) + 0x61Cu), frame.at(0u), frame.at(0xCu), 6u},
-         {float_at(rt, source + 4u)});
-    call(rt, ctx, 0x08B4E648u, {frame.at(0x40u)});
-    put_float(rt, frame.at(0xB0u), float_at(rt, frame.at(0u)));
-    put_float(rt, frame.at(0xB4u), float_at(rt, frame.at(4u)));
-    put_float(rt, frame.at(0xB8u), float_at(rt, frame.at(8u)));
-    put_identity_matrix(rt, frame.at(0x80u));
-    call(rt, ctx, 0x08B4E9D4u, {frame.at(0x40u), frame.at(0x80u)});
-    call(rt, ctx, 0x08B4F3B0u, {frame.at(0x40u)}, {float_at(rt, frame.at(0x10u))});
-    call(rt, ctx, 0x08B4F2E4u, {frame.at(0x40u)}, {float_at(rt, frame.at(0xCu))});
-    call(rt, ctx, 0x08B4F47Cu, {frame.at(0x40u)}, {float_at(rt, frame.at(0x14u))});
-    put_float(rt, frame.at(0xB0u), float_at(rt, source));
-    put_identity_matrix(rt, frame.at(0x80u));
-    put(rt, frame.at(0xB4u), 0u);
-    put(rt, frame.at(0xB8u), 0u);
-    call(rt, ctx, 0x08B4E9D4u, {frame.at(0x40u), frame.at(0x80u)});
-    put_float(rt, frame.at(0x24u), 1.0f);
-    put(rt, frame.at(0x18u), 0u);
-    put(rt, frame.at(0x1Cu), 0u);
-    put(rt, frame.at(0x20u), 0u);
-    call(rt, ctx, 0x08B4A774u, {frame.at(0x28u), frame.at(0x40u), frame.at(0x18u)});
-    const float result_x = float_at(rt, frame.at(0x28u));
-    const float result_y = float_at(rt, frame.at(0x2Cu));
-    const float result_z = float_at(rt, frame.at(0x30u));
-    put_float(rt, output + 8u, result_z);
-    put_float(rt, output + 4u, result_y);
-    put_float(rt, output, result_x);
-    ctx.fpr[0] = result_y;
-    ctx.fpr[20] = float_at(rt, frame.at(0xE0u));  // lwc1 $f20, 0xE0($sp)
-    ctx.gpr[2] = output;
-}
-
 // 0x08A75738 (a0 = this, a1 = a holder whose word 0's word +4 is an object, a2 = a name, a3 = an argument):
 // 0x08A98220(this, holder, name, argument) runs and this's vtable word becomes 0x08CD3AE8; 0x08A7F8E8(&local, name, 0,
 // 0x08CB0D94) then 0x08B88F44(&second, &local) and 0x08BEED1C(&second, 0x08CB0D94, 2) run, the same for the object (with its
@@ -703,4 +653,3 @@ void func_0891B64C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p16::name, gt::ReturnKind::kind)
-NEW22(0x0891B64Cu, func_0891B64C, Word);

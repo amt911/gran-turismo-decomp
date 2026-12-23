@@ -144,49 +144,6 @@ bool drop_object(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 en
     return drop_count(rt, entry + 8u);
 }
 } // namespace
-// 0x0887D3BC: releases the object at +0x54 of a0 (its count at +4, then its +8 and +0xC entries on the last reference), then the
-// entry picked by the byte at +0x25 of the table at +0x58 (its count at +8, then the +0xC entry as a tail jump).
-void func_0887D3BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    u32 target = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, frame.at(0x0u), G[16]);
-        put(rt, frame.at(0x4u), G[17]);
-        put(rt, frame.at(0x8u), G[31]);
-
-        const u32 object = G[4];
-        const u32 first = word(rt, object + 0x54u);
-        put(rt, object + 0x50u, 0u);
-        put(rt, object + 0x54u, 0u);
-        if (first != 0u && drop_object(rt, ctx, first)) {
-            G[4] = first;
-            call_here(rt, ctx, word(rt, word(rt, first) + 0xCu));
-        }
-
-        const u32 table = word(rt, object + 0x58u);
-        const u32 offset = 0x10u + (static_cast<u32>(load8(table + 0x25u)) << 3);
-        const u32 entry = table + offset;
-        const u32 second = word(rt, entry + 0x8u);
-        put(rt, entry + 0x4u, 0u);
-        put(rt, entry + 0x8u, 0u);
-        if (second != 0u && drop_object(rt, ctx, second)) {
-            const u32 vtable = word(rt, second);
-            G[2] = vtable;
-            G[4] = second;
-            target = word(rt, vtable + 0xCu);
-            G[25] = target;
-            tail = true;
-        } else {
-            G[2] = second != 0u ? 1u : offset;
-        }
-
-        G[17] = word(rt, frame.at(0x4u));
-        G[16] = word(rt, frame.at(0x0u));
-        G[31] = word(rt, frame.at(0x8u));
-    }
-    if (tail) jump(ctx, target);
-}
 void func_08937574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x120u); put(rt, frame.at(0x108u), G[18]); put(rt, frame.at(0x104u), G[17]); put(rt, frame.at(0x114u), G[31]); put(rt, frame.at(0x110u), G[20]); put(rt, frame.at(0x10Cu), G[19]); put(rt, frame.at(0x100u), G[16]); G[18] = G[4]; G[4] = frame.at(0u); G[17] = G[5]; G[5] = G[18] + 0xCu; G[20] = 0x08CA0000u; call_here(rt, ctx, 0x08B7BB6Cu); G[3] = G[17] << 2; G[2] = 0x08CDDE40u; G[2] = G[3] + G[2]; G[5] = word(rt, G[2]); G[4] = frame.at(0u); G[19] = G[3] + G[18]; call_here(rt, ctx, 0x08B7B9ACu); G[4] = 0xCu; call_here(rt, ctx, 0x08B62344u); G[16] = G[2]; G[4] = G[2]; call_here(rt, ctx, 0x08937E04u); G[5] = G[17]; G[4] = G[18]; put(rt, G[19] + 0x8Cu, G[16]); call_here(rt, ctx, 0x08936498u); G[6] = 0x08CA21D0u; G[4] = G[18]; G[5] = frame.at(0u); if (G[2] != 0u) { call_here(rt, ctx, 0x089372C8u); G[5] = G[2]; G[4] = 0x10u; G[16] = G[2]; call_here(rt, ctx, 0x08937AFCu); G[3] = word(rt, G[18] + 8u); G[17] = G[2]; G[2] = 0x08CDDE0Cu; G[3] <<= 2; G[3] += G[2]; G[5] = word(rt, G[3]); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B7B9ACu); G[4] = frame.at(0u); G[5] = 0x08CA21D0u; call_here(rt, ctx, 0x08B7B9ACu); G[4] = word(rt, G[19] + 0x8Cu); G[6] = G[17]; G[7] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08937F60u); } else { G[5] = 0x08CA21D0u; G[4] = frame.at(0u); call_here(rt, ctx, 0x08B7B9ACu); G[4] = word(rt, G[19] + 0x8Cu); G[5] = frame.at(0u); call_here(rt, ctx, 0x08937EBCu); } G[18] = word(rt, frame.at(0x108u)); G[17] = word(rt, frame.at(0x104u)); G[20] = word(rt, frame.at(0x110u)); G[19] = word(rt, frame.at(0x10Cu)); G[16] = word(rt, frame.at(0x100u)); }  } }
 
 #undef G
@@ -201,5 +158,4 @@ void func_08937574(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT286(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_286::name, gt::ReturnKind::kind)
 // HOT286(0x08C2E1DCu, func_08C2E1DC, Word);  // no comparable synthetic case yet
 // HOT286(0x08C7240Cu, func_08C7240C, Word);  // no comparable synthetic case yet
-HOT286(0x0887D3BCu, func_0887D3BC, Word);
 // HOT286(0x08937574u, func_08937574, Word);  // no comparable synthetic case yet

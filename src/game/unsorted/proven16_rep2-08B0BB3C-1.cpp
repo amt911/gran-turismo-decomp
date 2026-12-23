@@ -509,87 +509,6 @@ void destroy_entry_array(Runtime &rt, AllegrexContext &ctx) {
 // 0x08AF5040(this + 0xD4, ...) the same. 0x08B344E0(0x08D470C4) runs, this's byte +0x427 takes the flag and
 // 0x08B3457C(0x08D470C4) finishes (a tail call).
 
-// 0x08B0BB3C (a0 = this, a1 = passed on, a2 = an object): when this's byte +8 is set, 0x08B0C9AC(object, a1, &header,
-// this + 0x10) with the header {1, this + 0xC, this + 0x10} runs, else 0x08B0C99C(object, a1, 0, 0); a non-zero word +4 of
-// the object ends it with 0. Two 16-byte reads (0x08B0C650) then check the size and the byte-swapped word 0x33627067;
-// failing, 0x08B0C778(object) runs and the answer is 0. Otherwise 0x08B2B4D8(0x10, the byte-swapped size word) answers a
-// record that takes the first read's 4 words and the second read's 4 words (its word +0x1C is the size word), and
-// 0x08B0C650(object, &record + 0x20, size - 0x20) reads the payload before 0x08B0B1F8(record, record) runs; this's word +4
-// becomes the record, this's word 0 is cleared and the answer is 1.
-void func_08B0BB3C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 third = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[18] = self;   // s2
-    ctx.gpr[17] = third;  // s1
-    if (byte_at(rt, self + 8u) != 0u) {
-        // Both words are read before the header is written.
-        const u32 length = word(rt, self + 0x10u);
-        const u32 data = word(rt, self + 0xCu);
-        put(rt, frame.at(0x18u), 1u);
-        put(rt, frame.at(0x1Cu), data);
-        put(rt, frame.at(0x20u), length);
-        call(rt, ctx, 0x08B0C9ACu, {third, second, frame.at(0x18u), length});
-    } else {
-        call(rt, ctx, 0x08B0C99Cu, {third, second, 0u, 0u});
-    }
-    if (word(rt, third + 4u) != 0u) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    ctx.gpr[16] = 0x10u;  // s0
-    put(rt, frame.at(0x10u), frame.at(0x24u));
-    put(rt, frame.at(0x14u), 0x10u);
-    if (static_cast<s32>(call(rt, ctx, 0x08B0C650u, {third, frame.at(0x10u)})) < 0x10 ||
-        __builtin_bswap32(word(rt, frame.at(0x24u))) != 0x33627067u) {
-        call(rt, ctx, 0x08B0C778u, {third});
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    put(rt, frame.at(8u), frame.at(0x34u));
-    put(rt, frame.at(0xCu), 0x10u);
-    if (static_cast<s32>(call(rt, ctx, 0x08B0C650u, {third, frame.at(8u)})) < 0x10) {
-        call(rt, ctx, 0x08B0C778u, {third});
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    const u32 size = __builtin_bswap32(word(rt, frame.at(0x3Cu)));
-    const u32 record = call(rt, ctx, 0x08B2B4D8u, {0x10u, size});
-    ctx.gpr[16] = record;
-    // All eight words are read before the record is written.
-    const u32 word0 = word(rt, frame.at(0x24u));
-    const u32 word1 = word(rt, frame.at(0x28u));
-    const u32 word2 = word(rt, frame.at(0x2Cu));
-    const u32 word3 = word(rt, frame.at(0x30u));
-    const u32 word4 = word(rt, frame.at(0x34u));
-    const u32 word5 = word(rt, frame.at(0x38u));
-    const u32 word6 = word(rt, frame.at(0x3Cu));
-    const u32 word7 = word(rt, frame.at(0x40u));
-    put(rt, record + 4u, word1);
-    put(rt, record + 8u, word2);
-    put(rt, record + 0xCu, word3);
-    put(rt, record + 0x10u, word4);
-    put(rt, record + 0x14u, word5);
-    put(rt, record + 0x18u, word6);
-    put(rt, record + 0x1Cu, word7);
-    put(rt, record, word0);
-    // The size word is read again after the record is written.
-    const u32 payload = __builtin_bswap32(word(rt, frame.at(0x3Cu))) - 0x20u;
-    put(rt, frame.at(0u), record + 0x20u);
-    put(rt, frame.at(4u), payload);
-    call(rt, ctx, 0x08B0C650u, {third, frame.at(0u)});
-    call(rt, ctx, 0x08B0B1F8u, {record, record});
-    put(rt, self + 4u, record);
-    put(rt, self, 0u);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = 1u;
-}
-
 // 0x08B4665C (a0 = this, a1 = a packet with a header and a payload at this + 0x8D, a2 = a flag kept as a byte):
 // 0x08B3FA98(&state, packet) runs, then 0x08C7AE30(packet's first word, &this + 0x8D, &length, 0, 1, 0x2400) with the
 // length 0x2400: the end answers nothing, 0x80410709, a negative answer, a set flag or a clear this's word +4 answer
@@ -732,4 +651,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p16::name, gt::ReturnKind::kind)
-NEW22(0x08B0BB3Cu, func_08B0BB3C, Word);

@@ -190,66 +190,6 @@ void func_08C557CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = object;
 }
-// 0x08B32DA0 (a0 = a selector, a1 = a value): selector 1 with value -1 calls 0x08B32A98 and 0x08B218D4, relinks the list head at 0x08D773F0 to
-// the block at 0x08D691AC and tail-calls 0x08B20BE0. Selector 0 with value -1 calls 0x08B20BF8 and 0x08B218E8, then tail-calls the virtual +0 of
-// the block at 0x08D69198. Every other input returns (v0 = 1, or -1 for selector 0).
-void func_08B32DA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 selector = ctx.gpr[4], argument = ctx.gpr[5];
-    u32 target = 0u;
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[2] = 1u;
-        ctx.gpr[3] = argument;
-        if (selector == 1u) {
-            ctx.gpr[16] = 0x08D70000u;
-            ctx.gpr[17] = 0x08D70000u;
-            ctx.gpr[2] = 0xFFFFu;
-            ctx.gpr[4] = 0x08D69198u;
-            ctx.gpr[5] = 0x08D691B4u;
-            if (argument == 0xFFFFu) {
-                call_here(rt, ctx, 0x08B32A98u);
-                ctx.gpr[2] = 0x08CE0000u;
-                ctx.gpr[5] = word(rt, 0x08CE0C8Cu);
-                ctx.gpr[6] = 0x08D69198u;
-                ctx.gpr[4] = 0x08D691ACu;
-                call_here(rt, ctx, 0x08B218D4u);
-                ctx.gpr[8] = 0x08D70000u;
-                const u32 old = word(rt, 0x08D773F0u);
-                ctx.gpr[10] = old;
-                ctx.gpr[2] = 0x08D70000u;
-                ctx.gpr[3] = 0x08D691A4u;
-                ctx.gpr[9] = 0x08D691ACu;
-                put(rt, 0x08D773F0u, 0x08D691A4u);
-                put(rt, 0x08D691A4u, old);
-                put(rt, 0x08D691A8u, 0x08D691ACu);
-                ctx.gpr[4] = 0x08D6918Cu;
-                ctx.gpr[5] = 0x08B32A3Cu;
-                ctx.gpr[6] = 0x08B32A54u;
-                ctx.gpr[7] = 0x08B32A6Cu;
-                target = 0x08B20BE0u;
-                tail = true;
-            }
-        } else {
-            ctx.gpr[4] = 0x08D70000u;
-            if (selector == 0u) {
-                ctx.gpr[2] = 0xFFFFu;
-                if (argument == 0xFFFFu) {
-                    ctx.gpr[4] = 0x08D6918Cu;
-                    call_here(rt, ctx, 0x08B20BF8u);
-                    ctx.gpr[4] = 0x08D691ACu;
-                    call_here(rt, ctx, 0x08B218E8u);
-                    ctx.gpr[4] = 0x08D69198u;
-                    ctx.gpr[2] = word(rt, 0x08D69198u);
-                    target = word(rt, ctx.gpr[2]);
-                    tail = true;
-                }
-            }
-        }
-    }
-    if (tail) jump(ctx, target);
-}
 // 0x08B42204 (a0 = the object): n = the object's virtual +0x90 result; the product of n and the half at +0x934 gives s4 = product (the result is s4 + 1).
 // The flag bytes at +0x454 + 0x400 + k are scanned for k below the word at +0x454 + 0x480. With no count the result is the product. Otherwise the
 // first k with a set flag selects the list at table[k]: each item with a non-zero word has its vtable +0x90 result compared with its signed half at
@@ -395,7 +335,6 @@ void func_0887EC04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT251(0x08918FB0u, func_08918FB0, Float);
 // HOT251(0x08B01F0Cu, func_08B01F0C, Word);  // no comparable synthetic case yet
 HOT251(0x08C557CCu, func_08C557CC, Word);
-HOT251(0x08B32DA0u, func_08B32DA0, Word);
 HOT251(0x08B42204u, func_08B42204, Word);
 HOT251(0x08C70444u, func_08C70444, Word);
 // HOT251(0x0884AD3Cu, func_0884AD3C, Word);  // no comparable synthetic case yet

@@ -486,55 +486,6 @@ void release_shared_object(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // a positive count replaces with the +0x3C virtual of word(a3), and two or more units add the same virtual of
 // word(a3 + 4) as a third argument. 0x0888EBF4(entry, first, third) decides whether 0x0884F674(&result) is built into this.
 
-// 0x08A1C5CC (a0 = this): a name is built on the stack from the literal 0x08CAA224 (0x08B85EB8 with a flag byte), the
-// object's vtable word +0x108 handles (this, name) and the temporary is released. 0x08A76A94 answers a value that
-// 0x08A5BA08 retains; the old word(this + 0x38) is released (0x08A5B930) and the new one stored. 0x08B8850C(this,
-// 0x08CF6F14, 0x08A1CA40) and two 0x08B87108 registrations (0x08CAA278 / 0x08A1C704, 0x08CAA28C / 0x08A1C3B0) follow, and
-// 0x08B8D51C(this, 0x08CAA2A0, 0x08A1C408, 0).
-void func_08A1C5CC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u, 18u});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 name = frame.at(0x4u);
-    ctx.gpr[18] = self;
-    ctx.gpr[16] = name;
-    const u32 table = word(rt, self);
-    ctx.gpr[2] = table;
-    const u32 handler = word(rt, table + 0x108u);
-    ctx.gpr[17] = handler;
-    call_set(rt, ctx, 0x08B85EB8u, {name, 0x08CAA224u, frame.at(0x1u)});
-    call_set(rt, ctx, handler, {self, name});
-    // Inlined release of the name temporary. The original loads the text word (v1), sets a1 = -1 and a0 = text - 4
-    // and v0 = the empty temporary *before* the `beq` on text - 0xC, so the skip path hands a1 = -1 / a0 = text - 4
-    // on to 0x08A76A94. The count is tested with `bgtz` (signed), so a negative answer calls 0x08B8542C; the shared
-    // release_temporary helper compares unsigned and must not be used here.
-    {
-        constexpr u32 kEmpty = 0x08D74FD0u;
-        const u32 text = word(rt, name);
-        ctx.gpr[3] = text;
-        ctx.gpr[16] = text - 0xCu;
-        ctx.gpr[4] = text - 4u;
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        ctx.gpr[2] = kEmpty;
-        if (text - 0xCu != kEmpty) {
-            const u32 count = call_set_value(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-            ctx.gpr[4] = text - 0xCu;
-            if (static_cast<s32>(count) <= 0) call_set(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
-        }
-    }
-    const u32 value = call_set_value(rt, ctx, 0x08A76A94u, {});
-    ctx.gpr[16] = value;
-    if (value != 0u) call_set(rt, ctx, 0x08A5BA08u, {value});
-    const u32 old = word(rt, self + 0x38u);
-    ctx.gpr[2] = old;
-    if (old != 0u) call_set(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x38u, value);
-    call_set(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x08A1CA40u});
-    call_set(rt, ctx, 0x08B87108u, {self, 0x08CAA278u, 0x08A1C704u});
-    call_set(rt, ctx, 0x08B87108u, {self, 0x08CAA28Cu, 0x08A1C3B0u});
-    call_set(rt, ctx, 0x08B8D51Cu, {self, 0x08CAA2A0u, 0x08A1C408u, 0u});
-}
-
 // 0x08A3397C / 0x08A33AA8 (a0 = this, a1 = a holder): two 64-bit answers are combined and stored. 0x08B2DFB4(this, holder)
 // answers the left pair, 0x08A33604(&temporary, holder) an entry whose +0x14 0x08B1B668 answers as the right pair, and
 // 0x08A337A8(&target) the destination object; 0x08B1B740 combines the halves (a sum, or a difference with the borrow) and
@@ -629,4 +580,3 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p23::name, gt::ReturnKind::kind)
-NEW19(0x08A1C5CCu, func_08A1C5CC, Word);

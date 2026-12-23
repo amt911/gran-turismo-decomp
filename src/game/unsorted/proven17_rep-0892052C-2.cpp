@@ -178,48 +178,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 ctor, u32 convert
 // with word +0x530 and byte +0x525 cleared, 0x08B08D84 and 0x08B09040 on word(child + 0xA8), and byte +0x521 is
 // cleared. Ends with a tail call of 0x08B09918(0x08B0979C()).
 
-// 0x0892052C (a0 = this): on the first use the block 0x08CF2890 gets the float 0x08CF2898 = 1.0473... when
-// 0x08B6441C(0x08CF2890) says so (closed by 0x08B64494). Then the object 0x089260EC(word(this + 8)) is asked twice for
-// its virtual +8 (a1 = 8, then a1 = 0x10): each nonzero answer sets f22 to 0x08CF2898 (the second one negated). Its
-// virtual +0x10 gives f21 = f0 (f20 = -0x08CF2898), its virtual +0x14 gives f15. Ends with a tail call of 0x089202A0
-// and f12 = f21, f13 = f20, f14 = f22, f15 = that answer.
-void func_0892052C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 object;
-    float f21;
-    {
-        SavedRegisters saved(ctx);
-        SavedFloats saved_floats(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[2] = 0x08CF0000u;   // v0 (lui $v0, 1: the first callee sees it)
-        ctx.gpr[18] = 0x08CF0000u;  // s2 (lui $s2, 1)
-        ctx.gpr[17] = self;         // s1
-        ctx.gpr[16] = 0x08CF2890u;  // s0 (addiu $s0, $v0, 0x6390)
-        if (signed_byte_at(rt, 0x08CF2890u) == 0 && call_set(rt, ctx, 0x08B6441Cu, {0x08CF2890u}) != 0u) {
-            const float constant = std::bit_cast<float>(0x3F860A92u);
-            put_float(rt, 0x08CF2898u, constant);  // the store sits in the jal's delay slot
-            call_set(rt, ctx, 0x08B64494u, {0x08CF2890u});
-        }
-        ctx.fpr[22] = 0.0f;  // mtc1 $zero in the call's delay slot
-        object = call_set(rt, ctx, 0x089260ECu, {word(rt, self + 8u)});
-        ctx.gpr[16] = object;  // s0
-        if (call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object, 8u}) != 0u)
-            ctx.fpr[22] = float_at(rt, 0x08CF2898u);
-        if (call_indirect(rt, ctx, word(rt, word(rt, object) + 8u), {object, 0x10u}) != 0u)
-            ctx.fpr[22] = -float_at(rt, 0x08CF2898u);
-        ctx.fpr[20] = float_at(rt, 0x08CF2898u);  // the lwc1 in the jalr's delay slot
-        (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 0x10u), {object});
-        f21 = ctx.fpr[0];
-        ctx.fpr[20] = -ctx.fpr[20];
-        (void)call_indirect(rt, ctx, word(rt, word(rt, object) + 0x14u), {object});
-        ctx.fpr[15] = ctx.fpr[0];
-        ctx.fpr[12] = f21;
-        ctx.fpr[13] = ctx.fpr[20];
-        ctx.fpr[14] = ctx.fpr[22];
-    }
-    tail_call(ctx, 0x089202A0u, {});  // the asm's `j` sets no argument register: a0 stays as the last callee left it
-}
-
 // 0x089377C4 (a0 = a builder, a1 = a name or 0): the name (0x08CA21A8 when a1 is zero) and 0x08CA221C are appended to
 // the builder's text (this + 0xC) and the size word +4 starts at zero, then 0x0893769C(this, index) is summed over 0x2C
 // indexes. If the byte at 0x08CDDEF0 is not ',' the answer of 0x08937574(this) is added once per byte up to and including
@@ -336,4 +294,3 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_p17::name, gt::ReturnKind::kind)
-NEW965(0x0892052Cu, func_0892052C, Word);

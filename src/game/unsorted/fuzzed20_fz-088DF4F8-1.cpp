@@ -108,53 +108,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
     for (u32 index = 0u; index < count; ++index) rt.memory().store8(destination + index, rt.memory().load8(source + index));
 }
 
-// 0x088DF4F8 (a0 = record): record[0] picks one of the 0x2F8-byte entries hanging off record[1] + 0xC0 (index * 760).
-// While that entry's byte +0x11 is set the function waits, and every poll is func_08B1A844() followed by a
-// func_08B2E2B8(0x1F4) sleep; a non-zero func_08B1A844 answer ends the function with that answer. Then the queue object
-// record[1] + 0xF0 is polled with func_08B3453C (sleeping the same way while it answers 0); once it answers, the
-// object's virtual slot 0x2C runs with (object, index), func_08B344E0 rolls the state at record[1] + 0xC8 over, the
-// entry is marked 3 at +0x2C8, func_088D9C24(record[1], index, +0x90, +0x94) fills the pair at +0x2D0 / +0x2D4, the byte
-// +0x2B4 is cleared and func_08B3457C(state) runs. A non-null record[1][0x14C] gets func_088F8A20(that, index); the
-// function ends with a tail call of func_08B3457C(record[1] + 0xF0).
-void func_088DF4F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 index = word(rt, record);
-    const u32 session = word(rt, record + 4u);
-    Saved saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x20u);
-    const u32 entry = word(rt, session + 0xC0u) + index * 760u;
-    const u32 queue = session + 0xF0u;
-    const u32 state = session + 0xC8u;
-    ctx.gpr[19] = entry;
-    ctx.gpr[20] = index;
-    ctx.gpr[18] = session;
-    ctx.gpr[17] = queue;
-    while (rt.memory().load8(entry + 0x11u) != 0u) {
-        if (call_value(rt, ctx, 0x08B1A844u) != 0u) return;
-        call_value(rt, ctx, 0x08B2E2B8u, {0x1F4u});
-    }
-    for (;;) {
-        const u32 ready = call_value(rt, ctx, 0x08B3453Cu, {queue});
-        ctx.gpr[5] = index;  // addu a1, s4, zero sits in the beqz's delay slot: it runs on both paths
-        if (ready != 0u) break;
-        if (call_value(rt, ctx, 0x08B1A844u) != 0u) return;
-        call_value(rt, ctx, 0x08B2E2B8u, {0x1F4u});
-    }
-    const u32 owner = word(rt, session + 0x148u);
-    call_member(rt, ctx, owner, 0x2Cu, {owner, index});
-    call_value(rt, ctx, 0x08B344E0u, {state});
-    put(rt, entry + 0x2C8u, 3u);
-    const GuestResult made =
-        call_full(rt, ctx, 0x088D9C24u, {session, index, word(rt, session + 0x90u), word(rt, session + 0x94u)});
-    put(rt, entry + 0x2D0u, made.v0);
-    put(rt, entry + 0x2D4u, made.v1);
-    rt.memory().store8(entry + 0x2B4u, 0u);
-    call_value(rt, ctx, 0x08B3457Cu, {state});
-    const u32 member = word(rt, session + 0x14Cu);
-    if (member != 0u) call_value(rt, ctx, 0x088F8A20u, {member, index});
-    tail_call(ctx, 0x08B3457Cu, {queue});
-}
-
 // 0x08942548 (a0 = object, a1 = mode): objects a0 + k*0x268 carry a float at +8 that the function scales. Mode 0 walks
 // slots 0..2, mode 1 slots 3..5, any other mode slots 0..5 (the loop bound and the start index both come from the mode
 // switch). A slot whose float is exactly 0 is left alone; otherwise the float is put through the call pair
@@ -244,4 +197,3 @@ void func_088DF4F8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN196(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_196_f20::name, gt::ReturnKind::kind)
-MAIN196(0x088DF4F8u, func_088DF4F8, Word);

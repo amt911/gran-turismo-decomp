@@ -66,96 +66,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object) {
 
 // ---- functions ----
 
-// 0x08883E74 (self, owner, name, flag): returns 0 at once when self->+0x16F4 is set. Otherwise a frame string object is
-// built from `name` (0x08B7C830(frame, name, 8), a terminating byte at frame + 0x18); unless 0x08B7B8C4(frame, 0x08CA0634)
-// answers non-zero, 0x08B7BB6C(frame, name + 8) and 0x08B77BFC(frame) give a width and name = 0x0886C638(owner, width).
-// With a non-empty name the object h = 0x0886B080(owner) gives index = slot 0x18(h, name) (negative: 0) and item =
-// slot 0x28(h, index) (zero: slot 0x24(h, index), then 0). self->+0x16F0 = index; slot 0x2C(h, index, 0); two slot 0x20
-// calls (a2 = 0 and 1) give the arguments of a new 0x48-byte object (0x0889F1DC(new, item, first, second, flag, 1)) that a
-// 0x10-byte control block (vtable 0x08CBF458, counts 1 / 1) wraps in the shared pointer stored at self + 0x4C / + 0x50 (the
-// old one released); 0x0889E258(self->+0x4C, frame + 8) fills a pair whose block is released; self->+0x16F4 = 1; slot 0x30
-// of h is then called with (h, index, 0x0886C31C(owner, width)); when self->+0x16F4 is still set 0x0886BC14(owner) runs and
-// bit 4 of self->+0x16EC is set. The return value is self->+0x16F4.
-void func_08883E74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 owner = ctx.gpr[5];
-    u32 name = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    GuestFrame frame(ctx, 0x50u);
-    if (word(rt, self + 0x16F4u) != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 text = frame.at(0x10u);
-    call_set(rt, ctx, 0x08B7C830u, {text, name, 8u});
-    put8(rt, frame.at(0x18u), 0u);
-    u32 width = 0u;
-    if (call_set(rt, ctx, 0x08B7B8C4u, {text, 0x08CA0634u}) == 0u) {
-        call_set(rt, ctx, 0x08B7BB6Cu, {text, name + 8u});
-        width = call_set(rt, ctx, 0x08B77BFCu, {text});
-        name = call_set(rt, ctx, 0x0886C638u, {owner, width});
-    }
-    if (name == 0u || signed_byte_of(rt.memory().load8(name)) == 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 handler = call_set(rt, ctx, 0x0886B080u, {owner});
-    const u32 index = call_virtual_at(rt, ctx, handler, 0x18u, {handler, name});
-    if (signed_of(index) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 item = call_virtual_at(rt, ctx, handler, 0x28u, {handler, index});
-    if (item == 0u) {
-        call_virtual_at(rt, ctx, handler, 0x24u, {handler, index});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, self + 0x16F0u, index);
-    call_virtual_at(rt, ctx, handler, 0x2Cu, {handler, index, 0u});
-    const u32 first = call_virtual_at(rt, ctx, handler, 0x20u, {handler, word(rt, self + 0x16F0u), 0u});
-    const u32 second = call_virtual_at(rt, ctx, handler, 0x20u, {handler, word(rt, self + 0x16F0u), 1u});
-    const u32 object = call_set(rt, ctx, 0x08B62344u, {0x48u});
-    put(rt, frame.at(0u), object);
-    call_set(rt, ctx, 0x0889F1DCu, {object, item, first, second, flag, 1u});
-    const u32 control = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, control, 0x08CBF458u);
-    put(rt, control + 4u, 1u);
-    put(rt, control + 0xCu, object);
-    put(rt, control + 8u, 1u);
-    put(rt, frame.at(4u), control);
-    call_set(rt, ctx, 0x08B8E380u,
-             {frame.at(4u), object, object, 1u, ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    const u32 old_pointer = word(rt, self + 0x4Cu);
-    const u32 new_pointer = word(rt, frame.at(0u));
-    const u32 old_control = word(rt, self + 0x50u);
-    const u32 new_control = word(rt, frame.at(4u));
-    put(rt, frame.at(0u), old_pointer);
-    put(rt, self + 0x50u, new_control);
-    put(rt, self + 0x4Cu, new_pointer);
-    put(rt, frame.at(4u), old_control);
-    if (old_control != 0u) release_shared(rt, ctx, old_control);
-    put(rt, frame.at(8u), 0u);
-    put(rt, frame.at(0xCu), 0u);
-    call_set(rt, ctx, 0x0889E258u, {word(rt, self + 0x4Cu), frame.at(8u)});
-    const u32 pair_control = word(rt, frame.at(0xCu));
-    if (pair_control != 0u) release_shared(rt, ctx, pair_control);
-    put(rt, self + 0x16F4u, 1u);
-    const u32 table = word(rt, handler);
-    const u32 current = word(rt, self + 0x16F0u);
-    const u32 slot = word(rt, table + 0x30u);
-    ctx.gpr[2] = table;
-    const u32 argument = call_set(rt, ctx, 0x0886C31Cu, {owner, width});
-    call_set(rt, ctx, slot, {handler, current, argument});
-    if (word(rt, self + 0x16F4u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_set(rt, ctx, 0x0886BC14u, {owner});
-    put(rt, self + 0x16ECu, word(rt, self + 0x16ECu) | 4u);
-    ctx.gpr[2] = word(rt, self + 0x16F4u);
-}
-
 // 0x08900A38 (a0 = the object; the same words as 0x089006DC): constructor. Three vtable words go to +0, +4, +8, then the
 // member constructors run one after another on this + offset (each field is defaulted right after its own constructor where
 // the asm stores it), and the body ends in a tail call to 0x089000CC with a0 = the object and v0 = the last call's result.
@@ -473,7 +383,6 @@ void func_08A930E8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1011(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1011::name, gt::ReturnKind::kind)
-NEW1011(0x08883E74u, func_08883E74, Word);
 NEW1011(0x08900A38u, func_08900A38, Word);
 NEW1011(0x08BA82A8u, func_08BA82A8, Word);
 NEW1011(0x08A930E8u, func_08A930E8, Word);

@@ -327,39 +327,6 @@ void func_0896275C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_virtual_slot_c(rt, ctx, tail_object);
 }
 
-// func_08A7E6E0(this = a0, key = a1, value = a2): under the global lock D_08CFF450 (func_08B344E0 / func_08B3457C): the table this + 0x20 is searched for key[0] (func_08BFE7D0; this + 0x24 is the end marker). A hit whose entry word +0x10 equals key[0] has its payload at entry + 0x14 refreshed with func_08A5BAD8(payload, value[0]) unless value is that very payload; otherwise (no hit, or another key) a counted temporary is built on the stack (func_08A6972C(sp, key), func_08A5D424(sp + 4, value)), the entry inserted (func_08BFEBAC(table, hit, sp)) and the temporaries released (func_08A5B9EC(sp + 4), func_08A69D68(sp)). Both ways end with func_08AAD93C(D_08CF705C, this, key, value).
-void func_08A7E6E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t self = ctx.gpr[4], key = ctx.gpr[5], value = ctx.gpr[6];
-    constexpr std::uint32_t lock = 0x08CFF450u;
-    const std::uint32_t table = self + 0x20u;
-    (void)call_set(rt, ctx, 0x08B344E0u, {lock});
-    const std::uint32_t found = call_set(rt, ctx, 0x08BFE7D0u, {table, key});
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[5] = key;
-    bool insert = true;
-    if (found != self + 0x24u) {
-        const std::uint32_t stored = word(rt, found + 0x10u);
-        const std::uint32_t wanted = word(rt, key);
-        ctx.gpr[6] = found + 0x14u;  // the delay slot of the bne
-        if (stored == wanted) {
-            insert = false;
-            const std::uint32_t payload = found + 0x14u;
-            ctx.gpr[4] = payload;
-            if (value != payload) (void)call_set(rt, ctx, 0x08A5BAD8u, {payload, word(rt, value)});
-        }
-    }
-    if (insert) {
-        (void)call_set(rt, ctx, 0x08A6972Cu, {frame.at(0u), key, ctx.gpr[6]});
-        (void)call_set(rt, ctx, 0x08A5D424u, {frame.at(4u), value});
-        (void)call_set(rt, ctx, 0x08BFEBACu, {table, found, frame.at(0u)});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
-        (void)call_set(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-    }
-    (void)call_set(rt, ctx, 0x08AAD93Cu, {0x08CF705Cu, self, key, value});
-    (void)call_set(rt, ctx, 0x08B3457Cu, {lock});
-}
-
 
 // func_089593DC(this = a0, index = a1): initialises records of 0xD4 bytes of the pool this (record i is func_08959180(this, i); this[2] is the count). An index outside [-1, count) counts as -1; -1 initialises every record 0 .. count - 1 (each cleared with func_08B36018 first), any other index only that record (not cleared). Each record then gets [0x74] = 1, [0x9C] = [0] = [4] = [0x38] = [0x3C] = [0x70] = -1, the bytes [0x75..0x78] = 0 and func_089593B8(record). v0 = 1 after a loop, otherwise the compare result the early exit leaves (-1 for an index below the count, 0 for one at or above it).
 void func_089593DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -499,30 +466,6 @@ void func_0887AF08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 8u, instance);
 }
 
-// func_08A30A18(out = a0): the singleton D_08D77154 is built on the first call (func_08A5BC20(0x14, 4) -> func_08A2DED0 initialises it, the word is stored before func_08A5BA28 runs, func_08A9DD14(sp) fills a counted pointer that must not be null (func_08A5BB7C reports otherwise) and func_08A9BACC(it, 0x08C1A988) takes it; func_08A5B9EC(sp) releases the pointer). Every call ends with func_08A76AB4(out, sp + 4) after sp[4] = D_08D77154. v0 is that call's.
-void func_08A30A18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t out = ctx.gpr[4];
-    constexpr std::uint32_t singleton = 0x08D77154u;
-    ctx.gpr[5] = 4u;
-    ctx.gpr[4] = 0x14u;
-    if (word(rt, singleton) == 0u) {
-        const std::uint32_t created = call_set(rt, ctx, 0x08A5BC20u, {0x14u, 4u});
-        (void)call_set(rt, ctx, 0x08A2DED0u, {created});
-        put(rt, singleton, created);  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08A5BA28u, {created});
-        (void)call_set(rt, ctx, 0x08A9DD14u, {frame.at(0u)});
-        const std::uint32_t pointer = word(rt, frame.at(0u));
-        ctx.gpr[4] = 0x08CAC388u;
-        if (pointer == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAC388u});
-        (void)call_set(rt, ctx, 0x08A9BACCu, {pointer, 0x08C1A988u});
-        (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    }
-    const std::uint32_t current = word(rt, singleton);
-    put(rt, frame.at(4u), current);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08A76AB4u, {out, frame.at(4u)});
-}
-
 
 // A counted-pointer reference taken: `ll/sc` on the word at address (single-threaded here), leaving v1 = the address and v0 = 1 (the successful sc).
 inline void count_up(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
@@ -538,76 +481,6 @@ inline bool count_down_v1(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
     ctx.gpr[2] = 1u;
     put(rt, address, old - 1u);
     return old == 1u;
-}
-
-// func_08AF188C(this = a0, holder = a1, mask = a2, value = a3, flag_a = t0, flag_b = t1): the next 20-byte record of the table this[1] + 0x18 (index = the counter at this[1] + 0x298, incremented) is filled: record[0] = holder[0], record[1] = the counted pointer holder[1] (its count at +4 goes up, the pointer previously in the slot is released: count at +4 down, at zero its virtual slot 8, then the weak count at +8 and at zero slot 0xC; nothing happens when the pointer is the same), record[2] = mask, record[3] = value, the bytes record[0x10] = flag_a & 0xFF and record[0x11] = flag_b & 0xFF. The holder's object (holder[0], virtual slot 0xC) is then asked three times: this[1][0x29C] |= mask always, [0x2A0] |= mask unless the answer is above 0, [0x2A4] unless it is at least 2, [0x2A8] unless it is at least 3. v0 = 0 when the third answer is 3 or more, otherwise the new [0x2A8].
-// Branches the routes do not take: see the list at the top of the file.
-void func_08AF188C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t self = ctx.gpr[4], holder = ctx.gpr[5], mask = ctx.gpr[6], value = ctx.gpr[7];
-    const std::uint32_t flag_a = ctx.gpr[8] & 0xFFu, flag_b = ctx.gpr[9] & 0xFFu;
-    ctx.gpr[8] = flag_a;
-    ctx.gpr[9] = flag_b;
-    const std::uint32_t pool = word(rt, self + 4u);
-    const std::uint32_t index = word(rt, pool + 0x298u);
-    put(rt, pool + 0x298u, index + 1u);
-    const std::uint32_t record = pool + 0x18u + index * 20u;
-    const std::uint32_t shared = word(rt, holder + 4u);
-    const std::uint32_t object = word(rt, holder);
-    if (shared != 0u) count_up(rt, ctx, shared + 4u);
-    if (shared != 0u) count_up(rt, ctx, shared + 4u);
-    const std::uint32_t previous = word(rt, record + 4u);
-    put(rt, record, object);
-    const std::uint32_t slot = record + 4u;
-    if (shared != previous) {
-        if (shared != 0u) count_up(rt, ctx, shared + 4u);
-        const std::uint32_t old_pointer = word(rt, slot);
-        if (old_pointer != 0u) {
-            if (count_down(rt, ctx, old_pointer + 4u)) {
-                (void)call_virtual_full(rt, ctx, old_pointer, 8u, {old_pointer});
-                if (count_down(rt, ctx, old_pointer + 8u)) (void)call_virtual_full(rt, ctx, old_pointer, 0xCu, {old_pointer});
-            }
-        }
-        put(rt, slot, shared);
-    }
-    put8(rt, record + 0x11u, flag_b);
-    put8(rt, record + 0x10u, flag_a);
-    put(rt, record + 0xCu, value);
-    put(rt, record + 8u, mask);
-    if (shared != 0u) {
-        if (count_down_v1(rt, ctx, shared + 4u)) {
-            (void)call_virtual_full(rt, ctx, shared, 8u, {shared});
-            if (count_down(rt, ctx, shared + 8u)) (void)call_virtual_full(rt, ctx, shared, 0xCu, {shared});
-        }
-        if (count_down_v1(rt, ctx, shared + 4u)) {
-            (void)call_virtual_full(rt, ctx, shared, 8u, {shared});
-            if (count_down(rt, ctx, shared + 8u)) (void)call_virtual_full(rt, ctx, shared, 0xCu, {shared});
-        }
-    }
-    std::uint32_t table = word(rt, self + 4u);
-    put(rt, table + 0x29Cu, mask | word(rt, table + 0x29Cu));
-    std::uint32_t target = word(rt, holder);
-    std::uint32_t answer = call_virtual_full(rt, ctx, target, 0xCu, {target}).v0;
-    if (signed_of(answer) <= 0) {
-        table = word(rt, self + 4u);
-        put(rt, table + 0x2A0u, mask | word(rt, table + 0x2A0u));
-    }
-    target = word(rt, holder);
-    answer = call_virtual_full(rt, ctx, target, 0xCu, {target}).v0;
-    ctx.gpr[2] = signed_of(answer) < 2 ? 1u : 0u;
-    if (signed_of(answer) < 2) {
-        table = word(rt, self + 4u);
-        put(rt, table + 0x2A4u, mask | word(rt, table + 0x2A4u));
-    }
-    target = word(rt, holder);
-    answer = call_virtual_full(rt, ctx, target, 0xCu, {target}).v0;
-    ctx.gpr[2] = signed_of(answer) < 3 ? 1u : 0u;
-    if (signed_of(answer) < 3) {
-        table = word(rt, self + 4u);
-        const std::uint32_t updated = mask | word(rt, table + 0x2A8u);
-        put(rt, table + 0x2A8u, updated);
-        ctx.gpr[2] = updated;
-    }
 }
 
 
@@ -939,14 +812,11 @@ HOT104(0x08BE3F0Cu, func_08BE3F0C, Word);
 HOT104(0x08BE3C80u, func_08BE3C80, Word);
 HOT104(0x08BE3DA8u, func_08BE3DA8, Word);
 // HOT104(0x0896275Cu, func_0896275C, Word);  // HOT104: writes memory but no compared case changed it (16 cases, every owner pointer was null)
-HOT104(0x08A7E6E0u, func_08A7E6E0, Word);
 HOT104(0x089593DCu, func_089593DC, Word);
 HOT104(0x08B79F58u, func_08B79F58, Word);
 HOT104(0x08BBD3B4u, func_08BBD3B4, Word);
 HOT104(0x0887B2ECu, func_0887B2EC, Word);
 HOT104(0x0887AF08u, func_0887AF08, Word);
-HOT104(0x08A30A18u, func_08A30A18, Word);
-HOT104(0x08AF188Cu, func_08AF188C, Word);
 HOT104(0x08B62344u, func_08B62344, Word);
 // HOT104(0x08B58B10u, func_08B58B10, Word);  // HOT104: compared 0 in the fast gate: no call reached the registration (5 boot-time calls per route in the probe)
 HOT104(0x08BF3EA4u, func_08BF3EA4, Word);

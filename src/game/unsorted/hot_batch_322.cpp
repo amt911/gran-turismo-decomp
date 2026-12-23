@@ -764,19 +764,6 @@ static u32 search_088DDA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
     if (static_cast<s32>(u32(load16(frame.at(4u)))) < static_cast<s32>(word(rt, entry + 0x10u))) return 2u;
     return 0u;
 }
-// 0x088DDA18 (a0 = the object): see search_088DDA18; keeps s0 / s1 / ra as the frame saved them.
-void func_088DDA18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x18u), ctx.gpr[31]);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    ctx.gpr[2] = search_088DDA18(rt, ctx, frame, self);
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-    ctx.gpr[31] = word(rt, frame.at(0x18u));
-}
 // 0x088DF63C (a0 = the object; v0 = 0): when 0x088D9E58(object) answers non-zero and the word +0x134 is set, walks the 0x2F8-byte slots from word(object + 0xC0) for the count that
 // 0x088D9F80(object) answers (asked again every step). With t = 0x088F8D58(word(object + 0x14C)) and the kind k = 0x088E85C4(slot): k = 4 and a clear flag byte at word(object + 0x598) + index * 8
 // takes the slot over (0x088E8A44(slot, 5), the virtual +0x98 of the object at +0x134 and +0x64 of the one at +0x148 with (index, flag address), the flag byte set to 1, the virtual +0x10 of t
@@ -853,5 +840,4 @@ HOT322(0x08B81874u, func_08B81874, Word);
 HOT322(0x088A8710u, func_088A8710, Word);
 // HOT322(0x088DF4F8u, func_088DF4F8, Word);  // no comparable synthetic case yet
 HOT322(0x08B80668u, func_08B80668, Word);
-HOT322(0x088DDA18u, func_088DDA18, Word);
 HOT322(0x088DF63Cu, func_088DF63C, Word);

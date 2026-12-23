@@ -298,36 +298,6 @@ void forward_virtual(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 // 0x08AEEE50 (a0 = this, a1 = a count, a2 = a value): 0x08AEEEF4(this, count, value) sets the scene, then the seven-argument
 // 0x08AEED10(this, 1, count, value, 0, 0, 0) and 0x08AEEFD4(this, 1) finish. v0 = the last call's result.
 
-// 0x08AF0910 (a0 = a value): every entry of the table at 0x08D41AD0 (count at +0x544) takes the value (0x08AF07C8(index,
-// value)). v0 = the table address when there is nothing to do, else 0 (the last count test).
-void func_08AF0910(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    constexpr u32 kTable = 0x08D41AD0u;
-    const u32 value = ctx.gpr[4];
-    ctx.gpr[17] = value;
-    u32 result = kTable;
-    const u32 count = word(rt, kTable + 0x544u);
-    ctx.gpr[2] = kTable;
-    ctx.gpr[3] = count;
-    ctx.gpr[16] = 0u;
-    if (static_cast<s32>(count) > 0) {
-        ctx.gpr[18] = kTable;
-        u32 index = 0u;
-        u32 more;
-        do {
-            ctx.gpr[16] = index;
-            call(rt, ctx, 0x08AF07C8u, {index, value});
-            const u32 limit = word(rt, kTable + 0x544u);
-            index += 1u;
-            more = static_cast<s32>(index) < static_cast<s32>(limit) ? 1u : 0u;
-            result = more;
-            ctx.gpr[2] = more;
-            ctx.gpr[16] = index;
-        } while (more != 0u);
-    }
-    ctx.gpr[2] = result;
-}
-
 // 0x08AF4294 (a0 = an object, a1 = holder): the holder's object (word at +4, else the word at +8) runs its virtual at
 // vtable + 8 with (self, object); without one, a record is built (0x08B4E648(sp)) and applied (0x08B4E734(self, record)).
 // v0 = self.
@@ -473,4 +443,3 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p14::name, gt::ReturnKind::kind)
-NEW14(0x08AF0910u, func_08AF0910, Word);

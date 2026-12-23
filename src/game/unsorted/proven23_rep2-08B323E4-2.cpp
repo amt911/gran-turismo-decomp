@@ -372,29 +372,6 @@ private:
 // 64-bit difference is the same twice in a row, then returns the low word in v0 and the high one in v1. The previous
 // difference starts at -1 / -1.
 
-// 0x08B323E4 (a0 = out): 0x08B2E0B0(out) answers first (kept in s3); 0x08B35214(out) answers the lock (its answer
-// is the 0x08B344E0 argument and s0); under the lock 0x08B344E0(lock) runs, then 0x08C7AF08() answers (kept in s1);
-// 0x08B318E4(0x2C00) answers a block stored at *out; the lock is released (0x08B3457C(s0)) and 0x08B2E0A4(first)
-// finishes. v0 = the 0x08C7AF08 answer (s1).
-void func_08B323E4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = out;
-    const u32 first = call_set(rt, ctx, 0x08B2E0B0u, {out});
-    ctx.gpr[19] = first;  // the jal's delay slot: s3 = v0 before 0x08B35214 runs
-    const u32 lock = call_keep(rt, ctx, 0x08B35214u, {});
-    ctx.gpr[16] = lock;  // the jal's delay slot: s0 = v0 before 0x08B344E0 runs
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    const u32 kept = call_keep(rt, ctx, 0x08C7AF08u, {});
-    ctx.gpr[17] = kept;  // the jal's delay slot: s1 = v0 before 0x08B318E4 runs
-    const u32 block = call_set(rt, ctx, 0x08B318E4u, {0x2C00u});
-    put(rt, out, block);
-    call_set(rt, ctx, 0x08B3457Cu, {lock});
-    call_set(rt, ctx, 0x08B2E0A4u, {first});
-    ctx.gpr[2] = kept;
-}
-
 // 0x08B33218: 0x08C7ABE8(1) and 0x08C7ABF8(0), then the one-time block at 0x08D691D8: when its word +8 is zero,
 // 0x08B2E314(3, 0), 0x08B2E134(answer) and 0x08B1BA54(&block, answer) build it (the answer is kept at +8) and
 // 0x08B2E214(answer) runs with the bytes at +0xC cleared.
@@ -417,7 +394,6 @@ void func_08B323E4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p23::name, gt::ReturnKind::kind)
-NEW16(0x08B323E4u, func_08B323E4, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

@@ -275,27 +275,6 @@ void func_08882928(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x08A989B4: the same body as 0x08A9893C.
 
-// 0x08A9BED4 (a0 = this, a1 / a2 = two values): under the lock at this + 0x4C, the object at *(this + 0x38)
-// (reported when null through 0x08A5BB7C(0x08CB2570)) runs 0x08A7CBA8(object, a1, a2); v0 = the unlock's answer.
-void func_08A9BED4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 lock = self + 0x4Cu;
-    ctx.gpr[17] = lock;
-    ctx.gpr[16] = self;
-    ctx.gpr[19] = second;
-    ctx.gpr[18] = first;
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    const u32 object = word(rt, self + 0x38u);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB2570u});
-    call_set(rt, ctx, 0x08A7CBA8u, {object, first, second});
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 // 0x08AC2BD8: the three registered static teardown slots (0x08CFFCA8, 0x08CFFCA4, 0x08CFFCA0). The first one's
 // function pointer (with its word +4 in a0) runs; when the second is set 0x08AC2BAC(second) finishes; otherwise the
 // third object's slot +0x58 finishes (with the object in a0).
@@ -425,33 +404,6 @@ void func_08AC7F94(Runtime &rt, AllegrexContext &ctx) {
 // halvings goes to 0x08C3EEE0(begin, end, twice), which 0x08C3E9B0(begin, end, twice) finishes. An empty range
 // returns at once.
 
-// 0x08B0A13C (a0 = object): under the lock at +0x48, packs the bytes of the 16-slot ring at object + 8 from the
-// index at +4 up to the one at +0 into a word (byte n << 8 * n), unlocks and returns it.
-void func_08B0A13C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 lock = self + 0x48u;
-    ctx.gpr[18] = lock;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = 0u;
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    u32 index = word(rt, self + 4u);
-    const u32 end = word(rt, self);
-    u32 result = 0u;
-    if (index != end) {
-        for (;;) {
-            const u32 next = (index + 1u) & 0xFu;
-            result = (result << 8u) | byte_u(rt, self + index * 4u + 8u);
-            ctx.gpr[17] = result;
-            if (next == end) break;
-            index = next;
-        }
-    }
-    call_keep(rt, ctx, 0x08B3457Cu, {lock});
-    ctx.gpr[2] = result;
-}
-
 // 0x08B10B38 (a0 = this, a1 = other): locks this + 0x14 and other + 4 (0x08B34888), 0x08B1FCD4(this + 0x4C,
 // other + 0x3C) moves the pair, other + 0xA4 is cleared, the second lock is released (0x08B34B24), 0x08B10A7C(this,
 // other) runs and 0x08B34B24(this + 0x14) finishes.
@@ -492,9 +444,7 @@ void func_08B0A13C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p8::name, gt::ReturnKind::kind)
 NEW16(0x08C7A730u, func_08C7A730, Word);
 NEW16(0x08882928u, func_08882928, Word);
-NEW16(0x08A9BED4u, func_08A9BED4, Word);
 NEW16(0x08AC7F94u, func_08AC7F94, Word);
-NEW16(0x08B0A13Cu, func_08B0A13C, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

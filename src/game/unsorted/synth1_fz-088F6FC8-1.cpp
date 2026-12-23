@@ -191,22 +191,6 @@ static void body_088F6FC8(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame) 
     put_float(rt, self + 0x12Cu, f21 / f20);
 }
 
-void func_088F6FC8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    // Prologue saves; the epilogue reloads them (a callee can change the frame through a pointer).
-    put(rt, frame.at(0x20u), ctx.gpr[16]);
-    put(rt, frame.at(0x28u), ctx.gpr[31]);
-    put(rt, frame.at(0x24u), ctx.gpr[17]);
-    put_float(rt, frame.at(0x34u), ctx.fpr[21]);
-    put_float(rt, frame.at(0x30u), ctx.fpr[20]);
-    body_088F6FC8(rt, ctx, frame);
-    ctx.gpr[31] = word(rt, frame.at(0x28u));
-    ctx.gpr[17] = word(rt, frame.at(0x24u));
-    ctx.gpr[16] = word(rt, frame.at(0x20u));
-    ctx.fpr[21] = float_at(rt, frame.at(0x34u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x30u));
-}
-
 // 0x088BF3BC (a0 = object, a1 = key, a2 = position out): add up the object's steering contributions (the rotated vector from
 // 0x088BF1FC and 0x08B498AC, the +2.0 margins at +0x58 / +0x5C, a half step for the wheel pair), clamp the sum to the limits
 // taken from the +0x2C record and move the value at +0x54 toward it by one step (params +0x88 times the world's +0x4F4), then
@@ -276,4 +260,3 @@ GuestResult call_virtual_args(Runtime &rt, AllegrexContext &ctx, u32 object, u32
 } // namespace gt::game
 
 #define NEW125(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_125_s1::name, gt::ReturnKind::kind)
-NEW125(0x088F6FC8u, func_088F6FC8, Void);

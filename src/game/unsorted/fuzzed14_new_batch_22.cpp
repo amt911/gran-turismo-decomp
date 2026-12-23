@@ -338,61 +338,6 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // &other)) whose other is released and whose third is released after its block. The record's word +0x14 is finally
 // assigned the output's word unless that is the same address.
 
-// 0x089AA1C0 (a0 = this, a1 = a row of 8-byte entries, a2 = a count, a3 = an argument, t0 = a holder, f12 = a scale):
-// two short busy waits, then, when the holder's word 0 is set, 0x089E4BC4(word, &local, 0) and this's byte +0x118 becomes
-// 1 while its word +0x11C takes the holder's word (the local at sp + 0x30 is the block's address, else 0); the virtual
-// +0x150 of this runs, then for each of the a2 - 1 rows (8 bytes apart) two entries are built at sp + 0 and sp + 8
-// (0x08B4AC54(entry, row + 8 * column, a3), except the first column of any row but the first, which is copied from the
-// previous row's second entry) and 0x089A9E58(this, sp, block, scale) is called; the virtual +0x154 of this finishes.
-void func_089AA1C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 rows = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    const u32 holder = ctx.gpr[8];
-    const float scale = ctx.fpr[12];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x80u);
-    ctx.gpr[23] = self;      // s7
-    ctx.gpr[22] = argument;  // s6
-    ctx.gpr[19] = rows;      // s3
-    ctx.gpr[18] = count;     // s2
-    ctx.gpr[17] = holder;    // s1
-    // 089AA210 and 089AA250 count $v0 down (3 -> -2, 2 -> -1) doing nothing; v0 is overwritten before it is read
-    put(rt, frame.at(0x30u), 0u);
-    if (word(rt, holder) != 0u) {
-        call(rt, ctx, 0x089E4BC4u, {word(rt, holder), frame.at(0x10u), 0u});
-        put_byte(rt, self + 0x118u, 1u);
-        put(rt, frame.at(0x30u), frame.at(0x10u));
-        put(rt, self + 0x11Cu, word(rt, holder));
-    }
-    const u32 limit = count - 1u;  // fp
-    ctx.gpr[30] = limit;
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0x150u), {self});
-    if (static_cast<s32>(limit) > 0) {
-        u32 row = rows;  // s4
-        u32 index = 0u;  // s3
-        do {
-            ctx.gpr[20] = row;
-            for (u32 column = 0u; column != 2u; ++column) {
-                const u32 local = frame.at(column * 8u);
-                if (index != 0u && column == 0u) {
-                    const float first = float_at(rt, frame.at(8u));
-                    const float second = float_at(rt, frame.at(0xCu));
-                    put_float(rt, frame.at(0u), first);
-                    put_float(rt, frame.at(4u), second);
-                } else {
-                    call(rt, ctx, 0x08B4AC54u, {local, row + column * 8u, argument});
-                }
-            }
-            call(rt, ctx, 0x089A9E58u, {self, frame.at(0u), word(rt, frame.at(0x30u))}, {scale});
-            ++index;
-            row += 8u;
-        } while (limit != index);
-    }
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0x154u), {self});
-}
-
 // 0x08A816C4 (a0 = this, a1 = a holder): for every node of the circular list at this + 0x20 (until this + 0x18) a 4-word
 // block from 0x08A5BC20(8, 4) is described at sp + 0xC, its two intrusive pointers (words +0 and +4) are assigned the
 // node's words +0x10 and +0x14 (0x08A5BAD8), 0x08A76AA0(&local) and the holder's virtual +0xCC(object, &local, 2, block)
@@ -707,4 +652,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_f14::name, gt::ReturnKind::kind)
-NEW22(0x089AA1C0u, func_089AA1C0, Word);

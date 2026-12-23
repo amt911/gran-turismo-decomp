@@ -235,30 +235,6 @@ void func_089D5690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, a + 0x30u) == word(rt, b + 0x30u) ? 1u : 0u;
 }
 
-// func_089281E4(object = a0, mode = a1): object[0x1FB8] = mode. Modes 0 and 3: func_089273B4(object); when it answers zero, mode 0 tail-jumps to func_089274C8(object, object + 0x2194) and mode 3 to func_08927148(object, 3); otherwise func_089274C8(object, object + 0x2184) and the tail jump func_08927BE4(object, object + 0x2184, 1, 0). Other modes: func_089273B4(object); a non-zero answer, or a mode other than 5, tail-jumps to func_08927148(object, mode); mode 5 with a zero answer calls func_08927148(object, 3) and sets object[0x1FB8] = 3.
-// Branches the routes do not take (checked against the asm by hand): mode 0 with a zero answer (the tail jump with object + 0x2194), mode 3, every other mode (the tail jump with the mode, mode 5 with a zero answer); only mode 0 with a non-zero answer ran.
-void func_089281E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t object = ctx.gpr[4], mode = ctx.gpr[5];
-    put(rt, object + 0x1FB8u, mode);
-    const std::uint32_t answer = call_set(rt, ctx, 0x089273B4u, {object});
-    ctx.gpr[4] = object;
-    if (mode == 0u || mode == 3u) {
-        if (answer == 0u) {
-            ctx.gpr[5] = 3u;
-            if (mode != 0u) return tail_call(ctx, 0x08927148u, {object, 3u});
-            return tail_call(ctx, 0x089274C8u, {object, object + 0x2194u});
-        }
-        const std::uint32_t pair = object + 0x2184u;
-        (void)call_set(rt, ctx, 0x089274C8u, {object, pair});
-        ctx.gpr[4] = object;
-        return tail_call(ctx, 0x08927BE4u, {object, pair, 1u, 0u});
-    }
-    if (answer != 0u || mode != 5u) return tail_call(ctx, 0x08927148u, {object, mode});
-    (void)call_set(rt, ctx, 0x08927148u, {object, 3u});
-    put(rt, object + 0x1FB8u, 3u);
-}
-
 // func_0890778C(header = a0): when the byte-swapped word 0 is 0x4743616D (v0 = that constant otherwise): s2 = header - swap(header[4]); header[4] = swap(header); header[0x14] = swap(swap(header[0x14]) + s2); then for i below swap(header[0x10]) (re-read each time) func_08907634(swap(header[0x14]) + i * 0x20, s2); header[0x1C] = swap(swap(header[0x1C]) + s2); then the same for i below swap(header[0x18]) with swap(header[0x1C]). v0 = 0 at the end (the last loop test).
 // Branches the routes do not take (checked against the asm by hand): the magic-mismatch return and the body of the second loop (header[0x18] was zero in the compared case).
 void func_0890778C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1248,83 +1224,6 @@ void func_088A0DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3767Cu, {a3, t0, text, value, fifth});
 }
 
-// func_088B4F3C(object = a0, message = a1): an update of a state block from a message. object words +4 .. +0x30 (at +4, +8, +0xC, +0x10, +0x18, +0x1C, +0x20, +0x28, +0x2C, +0x30) must all be non-zero or v0 = 0; message[4] (0-7, else 0) then picks: 1: byte s0[0x94] = message byte 8; 2: bit 2 of half s0[2] = (message byte 8 != 0); when object[0xC][3] (signed byte) is 2 the bit 0 follows func_088DF13C(object[0x10], object[0x14])[0x18] (cleared when the message byte is zero) - always v0 = 0; 3: when object[0xC][3] is 2, s0[8] = -(message[0xC] == 0 && message[8] <= 0x36EE80 ? message[8] * 3 : 0); v0 = 1; 4: byte s0[0x97] |= message byte 8; 5: bit 4 of s0[2] set, and bit 5 + byte s0[0xA6] = message[8] when it is not negative (bit 5 cleared otherwise); 6: byte s0[0xA7] = min(message[8], 0x50) or -1; 7: bit 6 set and bit 7 follows message byte 8. v0 = 1 for the cases that store, 0 else; s0 = object[0x28].
-// Branches the routes do not take (checked against the asm by hand): a null state field, a kind of 8 or above, kind 0, kinds 3-7 and kind 2 with a non-zero byte (the func_088DF13C lookup).
-void func_088B4F3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t object = ctx.gpr[4], message = ctx.gpr[5];
-    const auto none = [&]() { ctx.gpr[6] = 0u; ctx.gpr[2] = 0u; };
-    static constexpr std::uint32_t kOffsets[] = {4u, 8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u, 0x28u, 0x2Cu, 0x30u};
-    std::uint32_t s0 = 0u;
-    for (const std::uint32_t offset : kOffsets) {
-        const std::uint32_t pointer = word(rt, object + offset);
-        if (offset == 0x28u) s0 = pointer;
-        if (pointer == 0u) return none();
-    }
-    const std::uint32_t kind = word(rt, message + 4u);
-    if (kind >= 8u) return none();
-    ctx.gpr[6] = object + 4u;
-    ctx.gpr[4] = object + 8u;
-    const auto done = [&](std::uint32_t result) { ctx.gpr[6] = result; ctx.gpr[2] = result; };
-    switch (kind) {
-    case 0u:
-        return none();
-    case 1u:
-        put8(rt, s0 + 0x94u, byte_u(rt, message + 8u));
-        return done(1u);
-    case 2u: {
-        const std::uint32_t enable = byte_u(rt, message + 8u);
-        std::uint32_t bits = half_u(rt, s0 + 2u);
-        bits = enable != 0u ? (bits | 4u) : (bits & ~4u);
-        put16(rt, s0 + 2u, bits);
-        if (sext8(byte_u(rt, word(rt, object + 0xCu) + 3u)) != 2u) return none();
-        if (enable == 0u) {
-            put16(rt, s0 + 2u, bits & ~1u);
-            return none();
-        }
-        const std::uint32_t found = call_set(rt, ctx, 0x088DF13Cu, {word(rt, object + 0x10u), word(rt, object + 0x14u)});
-        if (word(rt, found + 0x18u) != 0u) return none();
-        put16(rt, s0 + 2u, half_u(rt, s0 + 2u) | 1u);
-        return none();
-    }
-    case 3u: {
-        const std::uint32_t amount = word(rt, message + 8u), high = word(rt, message + 0xCu);
-        if (sext8(byte_u(rt, word(rt, object + 0xCu) + 3u)) != 2u) return done(1u);
-        std::uint32_t result = 0u;
-        if (high == 0u && !(amount > 0x36EE80u)) result = amount * 3u;
-        put(rt, s0 + 8u, 0u - result);
-        return done(1u);
-    }
-    case 4u:
-        put8(rt, s0 + 0x97u, byte_u(rt, message + 8u) | byte_u(rt, s0 + 0x97u));
-        return done(1u);
-    case 5u: {
-        std::uint32_t bits = half_u(rt, s0 + 2u) | 0x10u;
-        const std::uint32_t amount = word(rt, message + 8u);
-        put16(rt, s0 + 2u, bits);
-        if (signed_of(amount) < 0) {
-            put16(rt, s0 + 2u, bits & ~0x20u);
-        } else {
-            put16(rt, s0 + 2u, bits | 0x20u);
-            put8(rt, s0 + 0xA6u, amount);
-        }
-        return done(1u);
-    }
-    case 6u: {
-        const std::int32_t amount = signed_of(word(rt, message + 8u));
-        put8(rt, s0 + 0xA7u, amount < 0 ? 0xFFu : static_cast<std::uint32_t>(std::min(amount, 0x50)));
-        return done(1u);
-    }
-    default: {
-        std::uint32_t bits = half_u(rt, s0 + 2u) | 0x40u;
-        const std::uint32_t enable = byte_u(rt, message + 8u);
-        put16(rt, s0 + 2u, bits);
-        put16(rt, s0 + 2u, enable != 0u ? (bits | 0x80u) : (bits & ~0x80u));
-        return done(1u);
-    }
-    }
-}
-
 // func_088D1BD0(object = a0, vector = a1, a2, source = a3, t0, f12 = step): vector[1] += 3.0f; r = func_088FBA1C(source, vector, sp + 0xC) (the frame words at +0xC / +0x10 start as 0 / -1); when r >= 0 object[0] and object[1] = r (0.0f when r is not above zero), g = func_088FAFD8(source), and when func_088FB100(source, 0, f12 = object[0], f13 = g) is above zero the four words +0x10 .. +0x1C are 1. With step != 0: n = trunc(step / func_088FB028(source)) + (step > 0) goes to the four words, otherwise nothing (step == 0 leaves them); with byte t0 == 1 the four words are zeroed. Then v = func_088FB1B4(source, f12 = object[0]) goes to object[0x30] and [0x2C], func_088D201C(a2) to [0x70] and the four words +0x184 .. +0x190 become 0x481907FF (v0).
 // Branches the routes do not take (checked against the asm by hand): step != 0 (the func_088FB028 division and the count) and mode == 1 (the four words zeroed); r < 0 (the object[0] block skipped).
 void func_088D1BD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2059,7 +1958,6 @@ HOT102(0x08C4CADCu, func_08C4CADC, Word);
 HOT102(0x08873EA0u, func_08873EA0, Word);
 // HOT102(0x08BD74BCu, func_08BD74BC, Word);  // HOT102: compared 0 in every run: all 10 cases not comparable (the member function it calls reaches a blocking import)
 HOT102(0x089D5690u, func_089D5690, Word);
-HOT102(0x089281E4u, func_089281E4, Word);
 HOT102(0x0890778Cu, func_0890778C, Word);
 HOT102(0x089191DCu, func_089191DC, Word);
 HOT102(0x088BBA00u, func_088BBA00, Word);
@@ -2082,7 +1980,6 @@ HOT102(0x0895EEF8u, func_0895EEF8, Word);
 HOT102(0x089572C4u, func_089572C4, Word);
 HOT102(0x08BDABCCu, func_08BDABCC, Word);
 HOT102(0x088A0DD4u, func_088A0DD4, Word);
-HOT102(0x088B4F3Cu, func_088B4F3C, Word);
 HOT102(0x088D1BD0u, func_088D1BD0, Word);
 HOT102(0x0895F7C0u, func_0895F7C0, Word);
 HOT102(0x08A77940u, func_08A77940, Word);

@@ -277,59 +277,6 @@ void func_08C70FE8(Runtime &rt, AllegrexContext &ctx) {
 // else all three are 0; the byte +0x82 becomes 1. v0 is the same span difference.
 
 // --- a formatted buffer built in a stack block (seven arguments) ---------------------------------------------------------
-// 0x08B42E74 (a0-a3, t0-t3, then the seventh in the caller's stack word; a1-a3 are `seh`-ed and t3 masked to a byte):
-// this's virtual +0x98 gets the whole argument group and an answer below 2 returns 0. 0x08B3EBD0(this + 0x154, a2) answers a
-// record; a zero one returns 0 as well. Its word 0 (when a6 is set) plus 0x18 is the block size: the stack drops by
-// (size + 0x1E) & ~0xF, the block is cleared and filled with {a7>>31, -1, a1, a2, a3, a6 != 0, t3, t0, t1}. With a6 set
-// 0x08B79A88(block + 0x18, a6, word(record)) fills the tail. A negative seventh argument goes to 0x08B42A90(this, 0x4E27,
-// block, size, 0, 1, 0, 0), else to 0x08B411D4(this, seventh, 0x4E27, block, size, 1); v0 = 1 when that answer is nonzero.
-void func_08B42E74(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument1 = sign_extend_half(ctx.gpr[5]);
-    const u32 argument2 = sign_extend_half(ctx.gpr[6]);
-    const u32 argument3 = sign_extend_half(ctx.gpr[7]);
-    const u32 fourth = ctx.gpr[8];
-    const u32 fifth = ctx.gpr[9];
-    const u32 sixth = ctx.gpr[10];
-    const u32 seventh = ctx.gpr[11] & 0xFFu;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 stack_argument = word(rt, frame.at(0x50u));  // the seventh, on the caller's stack
-    const u32 answer = call_object(rt, ctx, self, 0x98u,
-                                   {self, argument1, argument2, argument3, fourth, fifth, sixth, seventh});
-    if (static_cast<s32>(answer) < 2) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 record = call_keep(rt, ctx, 0x08B3EBD0u, {self + 0x154u, argument2});
-    if (record == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 size = sixth == 0u ? 0x18u : word(rt, record) + 0x18u;
-    const u32 block_bytes = ((size + 0x1Eu) >> 4) << 4;  // `ins v0, zero, 0, 4`
-    ctx.gpr[29] -= block_bytes;  // `subu sp, sp, v0`: the variable block, restored by the frame below it
-    const u32 block = ctx.gpr[29];
-    call_keep(rt, ctx, 0x08B36018u, {block, 0u, size});
-    put(rt, block + 0x10u, fourth);
-    put_half(rt, block + 8u, argument1);
-    put(rt, block + 0x14u, fifth);
-    put_half(rt, block + 0xAu, argument2);
-    put_half(rt, block + 0xCu, argument3);
-    put_byte(rt, block + 0xEu, sixth == 0u ? 0u : 1u);
-    put(rt, block + 4u, 0xFFFFFFFFu);
-    put_byte(rt, block, static_cast<u8>(stack_argument >> 31));
-    put_byte(rt, block + 0xFu, static_cast<u8>(seventh));
-    if (sixth != 0u) call_keep(rt, ctx, 0x08B79A88u, {block + 0x18u, sixth, word(rt, record)});
-    u32 status;
-    if ((stack_argument >> 31) != 0u) {
-        status = call_keep(rt, ctx, 0x08B42A90u, {self, 0x4E27u, block, size, 0u, 1u, 0u, 0u});
-    } else {
-        status = call_keep(rt, ctx, 0x08B411D4u, {self, stack_argument, 0x4E27u, block, size, 1u});
-    }
-    ctx.gpr[2] = status != 0u ? 1u : 0u;
-}
-
 // --- an object's member list rebuilt under a lock (a0 = this, a1 = the holder) -------------------------------------------
 // 0x089ABDCC: 0x089A6A7C(&local, a1) fills a temporary under 0x08CF4ACC's lock (0x08B344E0/0x08B3457C); a non-empty local
 // re-assigns this + 0x68 (0x08A5BAD8), its word 0 gives the byte +0x6C (0x089A7120), 0x089A7644(&other, 0) runs and the
@@ -344,5 +291,4 @@ void func_08B42E74(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN977(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_977::name, gt::ReturnKind::kind)
 MAIN977(0x08817C2Cu, func_08817C2C, Word);
-MAIN977(0x08B42E74u, func_08B42E74, Word);
 MAIN977(0x08C70FE8u, func_08C70FE8, Word);

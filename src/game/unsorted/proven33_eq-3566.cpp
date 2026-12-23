@@ -56,36 +56,6 @@ u32 start_service(Runtime &rt, AllegrexContext &ctx) {
 
 
 
-void func_0887B37C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x0887B0DCu, {self});
-    const u32 begin = self + 0x2Cu;
-    const u32 end = self + 0x56Cu;
-    ctx.gpr[17] = end;
-    ctx.gpr[2] = begin;
-    if (begin == 0u || begin == end) return;
-    u32 entry = end - 0x38u;
-    for (u32 left = 0x18u; left != 0u; entry -= 0x38u) {
-        const u32 pair = entry + 0x10u;
-        ctx.gpr[18] = left;
-        ctx.gpr[17] = entry;
-        ctx.gpr[16] = pair;
-        call(rt, ctx, 0x08B8ED98u, {entry + 0x1Cu});
-        const u32 first = word(rt, entry + 0x10u);
-        const u32 last = word(rt, pair + 4u);
-        --left;
-        ctx.gpr[18] = left;
-        call(rt, ctx, 0x08B8FE44u, {first, last, frame.at(0u)});
-        const u32 buffer = word(rt, entry + 0x10u);
-        ctx.gpr[2] = buffer;
-        if (buffer != 0u) call(rt, ctx, 0x08B35254u, {buffer});
-        call(rt, ctx, 0x08B8ED98u, {entry});
-    }
-}
-
 
 
 } // namespace
@@ -93,4 +63,3 @@ void func_0887B37C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3566_p33::name, gt::ReturnKind::Word)
-NEWM(0x0887B37Cu, func_0887B37C);

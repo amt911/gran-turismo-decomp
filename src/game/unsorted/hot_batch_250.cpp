@@ -264,64 +264,6 @@ void func_088BA30C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (next_low_again != 1u || next_high_again != 0u) return;
     tail_call(ctx, 0x08BB1F48u, {});
 }
-// Advances the 0x80-capped counter at a1+0x1AC (store value kept in a0) and clears the three words at a0. For a counter index >= 0 the
-// records at a1+0x1B0 are walked down from the top entry (each 0xC bytes): 08B4AA34 runs on each, and the three floats of the record
-// below are copied up while the index is under 0x7F. Ends with 08B4A5E8 on a0 with 1 / (count) as the float argument, and returns a0.
-void func_08911594(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{22u, 0x18u}, {19u, 0xCu}, {31u, 0x1Cu}, {21u, 0x14u}, {20u, 0x10u}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 byte_value = load8(record + 0x1ACu);
-    s32 top = static_cast<s32>(byte_value);
-    u32 count = byte_value + 1u;
-    u32 stored;
-    if (static_cast<s32>(count) < 0x81) {
-        stored = count & 0xFFu;
-    } else {
-        count = 0x80u;
-        stored = 0x80u;
-        top = 0x7F;
-    }
-    store8(record + 0x1ACu, stored);
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 8u, 0u);
-    if (top >= 0) {
-        const u32 base = record + static_cast<u32>(top) * 12u;
-        u32 entry = base + 0x1B0u;
-        u32 done = 0u;
-        const u32 stop = static_cast<u32>(top) + 1u;
-        u32 slot = base + 0x1BCu;
-        s32 index = top;
-        do {
-            ctx.gpr[4] = self;
-            ctx.gpr[5] = self;
-            ctx.gpr[6] = entry;
-            call_here(rt, ctx, 0x08B4AA34u);
-            done += 1u;
-            entry -= 0xCu;
-            const bool copy = index < 0x7F;
-            index -= 1;
-            if (copy) {
-                const float f0v = float_at(rt, slot - 0xCu);
-                const float f1v = float_at(rt, slot - 0x8u);
-                const float f2v = float_at(rt, slot - 0x4u);
-                put_float(rt, slot, f0v);
-                put_float(rt, slot + 4u, f1v);
-                put_float(rt, slot + 8u, f2v);
-            }
-            slot -= 0xCu;
-        } while (done != stop);
-    }
-    ctx.gpr[4] = self;
-    ctx.fpr[12] = 1.0f;
-    ctx.fpr[0] = static_cast<float>(static_cast<s32>(count));
-    ctx.fpr[12] = ctx.fpr[12] / ctx.fpr[0];
-    call_here(rt, ctx, 0x08B4A5E8u);
-    ctx.gpr[2] = self;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -344,4 +286,3 @@ HOT250(0x08C00EB8u, func_08C00EB8, Word);
 // HOT250(0x0887A600u, func_0887A600, Word);  // no comparable synthetic case yet
 // HOT250(0x088569CCu, func_088569CC, Word);  // no comparable synthetic case yet
 HOT250(0x088BA30Cu, func_088BA30C, Word);
-HOT250(0x08911594u, func_08911594, Word);

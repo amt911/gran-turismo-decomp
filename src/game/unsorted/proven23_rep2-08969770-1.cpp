@@ -201,53 +201,6 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 ctor, u32 convert
 // the first ',' (from 0x08CDDEF1); then those of 0x08937460, 0x08937098 and 0x089371B0 are added. v0 = the accumulated
 // size.
 
-// 0x08969770 (a0 = a stack object, a1 = passed on, a2 = a kind, a3 = a source): 0x08969244(sp, a1, a2, a3) fills the
-// stack word at sp. Kind 2: the objects at sp+4 and sp+8 are built (0x089AB370 with the source, 0x08A0FD80 with the
-// source + 4) and the object at sp gets both as the virtual +0x1C4's two arguments; kind 1: only sp+8 is built (from
-// the source) and the virtual gets (object, 0, word(sp+8)); any other kind does nothing. The bne's delay slot writes
-// a1 = the source on every path, and no later call sets a1, so each one reads what the previous callee left in it.
-// Every temporary is released (sp+8, then sp+4, then sp); a zero object panics with 0x08CA2880.
-void func_08969770(Runtime &rt, AllegrexContext &ctx) {
-    const u32 second_argument = ctx.gpr[5];
-    const s32 kind = static_cast<s32>(ctx.gpr[6]);
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    ctx.gpr[17] = static_cast<u32>(kind);  // s1
-    ctx.gpr[18] = first;                   // s2
-    ctx.gpr[19] = second;                  // s3
-    ctx.gpr[16] = source;                  // s0
-    call_set(rt, ctx, 0x08969244u, {frame.at(0u), second_argument, static_cast<u32>(kind), source});
-    ctx.gpr[5] = source;  // addu a1, s0, zero: the bne's delay slot, so it runs on every kind
-    if (kind == 2) {
-        call_set(rt, ctx, 0x089AB370u, {first, source});
-        call_set(rt, ctx, 0x08A0FD80u, {second, source + 4u});
-        const u32 object = word(rt, frame.at(0u));  // lw s0, 0(sp)
-        ctx.gpr[16] = object;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA2880u});
-        const u32 vtable = word(rt, object);         // lw v1, 0(s0)
-        ctx.gpr[3] = vtable;
-        const u32 left = word(rt, first);            // lw a1, 4(sp)
-        const u32 right = word(rt, second);          // lw a2, 8(sp)
-        (void)call_slot(rt, ctx, word(rt, vtable + 0x1C4u), {object, left, right});
-        call_set(rt, ctx, 0x08A5B9ECu, {second});
-        call_set(rt, ctx, 0x08A5B9ECu, {first});
-    } else if (kind == 1) {
-        call_set(rt, ctx, 0x08A0FD80u, {second, source});  // a1 = s0, still the source
-        const u32 object = word(rt, frame.at(0u));
-        ctx.gpr[16] = object;
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA2880u});
-        const u32 vtable = word(rt, object);  // lw v1, 0(s0)
-        ctx.gpr[3] = vtable;
-        const u32 right = word(rt, second);   // lw a2, 8(sp)
-        (void)call_slot(rt, ctx, word(rt, vtable + 0x1C4u), {object, 0u, right});
-        call_set(rt, ctx, 0x08A5B9ECu, {second});
-    }
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- the "flag or factor" family (0x08981120, 0x0898BF40, 0x0898EF54) ------------------------------------------
 // a0 = the output object, a2 > 0 selects "set": the object at word(a3) answers its virtual +0x3C, and the object found
 // at sp gets 1.0f in its float `field` when that answer is zero (0.0f otherwise); a2 <= 0 selects "get": the found
@@ -352,4 +305,3 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_p23::name, gt::ReturnKind::kind)
-NEW965(0x08969770u, func_08969770, Word);

@@ -140,39 +140,6 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 // second identity with a2's first float as its translation goes through 0x08B4E9D4 again and 0x08B4A774(&result, &matrix,
 // &origin) answers the output. v0 = the output.
 
-// 0x08A75738 (a0 = this, a1 = a holder whose word 0's word +4 is an object, a2 = a name, a3 = an argument):
-// 0x08A98220(this, holder, name, argument) runs and this's vtable word becomes 0x08CD3AE8; 0x08A7F8E8(&local, name, 0,
-// 0x08CB0D94) then 0x08B88F44(&second, &local) and 0x08BEED1C(&second, 0x08CB0D94, 2) run, the same for the object (with its
-// 0x08B35F60 size) into a third local that 0x08A69654(this + 0x14, &third) takes, the three locals' blocks are released
-// (markers sp + 2, sp + 1, sp) and 0x08A76ABC(this + 0x18, argument) finishes.
-void func_08A75738(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    const u32 name = ctx.gpr[6];
-    const u32 argument = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    ctx.gpr[21] = argument;      // s5
-    ctx.gpr[20] = self;          // s4
-    ctx.gpr[19] = holder;        // s3
-    ctx.gpr[17] = frame.at(4u);  // s1
-    ctx.gpr[16] = name;          // s0
-    call(rt, ctx, 0x08A98220u, {self, holder, name, argument});
-    put(rt, self, 0x08CD3AE8u);
-    call(rt, ctx, 0x08A7F8E8u, {frame.at(4u), name, 0u, 0x08CB0D94u});
-    call(rt, ctx, 0x08B88F44u, {frame.at(8u), frame.at(4u)});
-    call(rt, ctx, 0x08BEED1Cu, {frame.at(8u), 0x08CB0D94u, 2u});
-    const u32 object = word(rt, word(rt, holder) + 4u);
-    ctx.gpr[18] = object;
-    call(rt, ctx, 0x08B88F44u, {frame.at(0xCu), frame.at(8u)});
-    const u32 size = call(rt, ctx, 0x08B35F60u, {object});
-    call(rt, ctx, 0x08BEED1Cu, {frame.at(0xCu), object, size});
-    call(rt, ctx, 0x08A69654u, {self + 0x14u, frame.at(0xCu)});
-    release_counted(rt, ctx, word(rt, frame.at(0xCu)), frame.at(2u));
-    release_counted(rt, ctx, word(rt, frame.at(8u)), frame.at(1u));
-    release_counted(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
-    call(rt, ctx, 0x08A76ABCu, {self + 0x18u, argument});
-}
-
 // 0x08ABF410 (a0 = this): the destructor 0x08ABEF54 also runs (vtable word 0x08CD6390 stored, 0x08ABF6C0(this + 0x144) and
 // 0x08B28DC4(this + 0x11C), then the 16 slots this + 0x110 / +0x114 / +0x118, 0x10 bytes apart downwards: the +0x110 word is
 // cleared for every slot, and the slots whose +0x118 word is set have their 0x20-byte elements at +0x114 (count in its word
@@ -248,5 +215,4 @@ void func_08ABF410(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEWMAIN976(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_976::name, gt::ReturnKind::kind)
-NEWMAIN976(0x08A75738u, func_08A75738, Word);
 NEWMAIN976(0x08ABF410u, func_08ABF410, Word);

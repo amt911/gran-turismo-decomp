@@ -130,31 +130,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // word(this + 4) + 4 selects 0x08938940(this, word(this + 0x24) + word(element + 0x14), value), clear takes
 // 0x08B79A88(value, same, that word); 0x0893A4AC(this + 0x28, key, index, value) then stores.
 
-// 0x08983A18 (a0 = this, a2 = five source objects): each source (words +0, +4, +8, +0xC, +0x10, all null-checked with
-// 0x08CA383C) answers through its vtable: the first its virtual +0x3C, kept at word(this + 0xE0); the others their
-// virtual +0x54 as floats, stored at word(this + 0xE4) + 0, 4, 8 and 0xC (the word is re-read each time).
-void func_08983A18(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 sources = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;     // s1
-    ctx.gpr[18] = sources;  // s2
-    for (u32 offset = 0u; offset <= 0x10u; offset += 4u) {
-        const u32 source = word(rt, sources + offset);
-        ctx.gpr[16] = source;  // s0
-        if (source == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA383Cu});
-        if (offset == 0u) {
-            put(rt, self + 0xE0u, call_indirect(rt, ctx, word(rt, word(rt, source) + 0x3Cu), {source}));
-        } else {
-            const u32 field = word(rt, self + 0xE4u);
-            ctx.gpr[19] = field;  // s3
-            const GuestResult answer = call_indirect(rt, ctx, word(rt, word(rt, source) + 0x54u), {source}, {});
-            put_float(rt, field + offset - 4u, answer.f0);
-        }
-    }
-}
-
 // 0x08B0DAB8: four scans over the global list 0x08D7734C, whose nodes hold an object at +4. The object's virtual +0x1C
 // must answer nonzero (else 0); so must its +0x24 and +0x28 (the flag, 1 only when both scans finish); no object's
 // +0x2C may answer zero. v0 = the flag, or 0 when a scan failed.
@@ -222,4 +197,3 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550_p16::name, gt::ReturnKind::kind)
-NEWMAIN550(0x08983A18u, func_08983A18, Word);

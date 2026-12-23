@@ -108,41 +108,6 @@ u32 clamp_level(u32 value) {
 
 
 
-// A variadic printer into a 0x400-byte buffer: formats, then hands the text on with the volume scaled to an integer.
-void func_08AE1498(Runtime &rt, AllegrexContext &ctx) {
-    const u32 format = ctx.gpr[4];
-    const float volume = ctx.fpr[12];
-    const float extra = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x440u);
-    put(rt, frame.at(0x424u), ctx.gpr[5]);
-    put(rt, frame.at(0x428u), ctx.gpr[6]);
-    put_float(rt, frame.at(0x414u), ctx.fpr[21]);  // swc1 f21
-    ctx.fpr[21] = extra;
-    put_float(rt, frame.at(0x410u), ctx.fpr[20]);  // swc1 f20
-    ctx.fpr[20] = volume;
-    put(rt, frame.at(0x400u), ctx.gpr[31]);        // sw ra
-    put(rt, frame.at(0x42Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x430u), ctx.gpr[8]);
-    put(rt, frame.at(0x434u), ctx.gpr[9]);
-    put(rt, frame.at(0x438u), ctx.gpr[10]);
-    put(rt, frame.at(0x43Cu), ctx.gpr[11]);
-    call(rt, ctx, 0x08B373ECu, {frame.at(0u), format, frame.at(0x424u)});
-    const float lowest = float_at(rt, 0x08CB60DCu);
-    float level = lowest;
-    if (volume < lowest) {
-        const float other = float_at(rt, 0x08CB60E0u);
-        level = volume < other ? other : volume;
-    }
-    const float scaled = psp_mul(level, float_at(rt, 0x08CB60E4u));
-    ctx.fpr[0] = scaled;
-    const u32 truncated = ctx.fpu_float_to_word_ct<1u>(scaled);  // trunc.w.s $f1, $f0; mfc1 $a1, $f1
-    // a2 keeps sp + 0x424 from the first call's setup.
-    call_with_float(rt, ctx, 0x08AE1280u, {frame.at(0u), truncated, frame.at(0x424u)}, extra);
-    ctx.gpr[31] = word(rt, frame.at(0x400u));
-    ctx.fpr[21] = float_at(rt, frame.at(0x414u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x410u));
-}
-
 // Runs the step at 0x088DA394 while 0x088DA3EC reports work, waiting 1000 between steps while time is left.
 
 // Passes a counted pointer (a local copy of *a1) to 0x0886BB40, then drops the copy.
@@ -152,4 +117,3 @@ void func_08AE1498(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3567_s4::name, gt::ReturnKind::kind)
-NEW3567(0x08AE1498u, func_08AE1498, Word);

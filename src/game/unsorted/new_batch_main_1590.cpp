@@ -509,40 +509,6 @@ void func_0884D6A0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = call_set(rt, ctx, 0x0889722Cu, {s3, s1, s2v});
 }
 
-// 0x088F5594 (a0 = out): builds the 0x828-byte object (its vtable and self-referencing links), publishes it at *a0, builds
-// the function-local static and tail-calls func_0F174C on the object's member.
-void func_088F5594(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const u32 obj = call_set(rt, ctx, 0x08B62344u, {0x828u});
-    put(rt, obj + 0x404u, 0u);
-    put(rt, obj + 0x80Cu, 0u);
-    put(rt, obj + 0x810u, 0x08CC3DF0u);
-    put(rt, obj + 0x408u, 0x08CC3BA8u);
-    put(rt, obj, 0x08CC3BA8u);
-    put(rt, obj + 0x81Cu, 0x12345678u);
-    put(rt, obj + 0x814u, obj + 0x408u);
-    put(rt, obj + 0x820u, 0u);
-    put(rt, obj + 0x818u, obj);
-    put8(rt, obj + 0x824u, 1u);
-    put(rt, self, obj);
-    const u32 s0 = 0x08D76128u;
-    u32 a1 = 0x08CC3BA8u;
-    if (sext8(byte_u(rt, s0)) == 0u) {
-        const u32 acquired = call_set(rt, ctx, kGuardAcquire, {s0});
-        a1 = lui_of(0x08D76130u);
-        if (acquired != 0u) {
-            put(rt, 0x08D76130u, 0x08CC3E20u);
-            (void)call_set(rt, ctx, kGuardRelease, {s0});
-        }
-    }
-    put(rt, self + 4u, 0x08D76130u);
-    ctx.gpr[5] = a1;
-    ctx.gpr[6] = obj + 0x810u;
-    ctx.gpr[7] = obj + 0x408u;
-    tail_call(ctx, 0x088F574Cu, {s0});
-}
-
 // 0x089CC59C (a0 = self): stores the vtable at +0 and releases the three members of the list head at +0xC, +0x10, +0x14.
 void func_089CC59C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -579,5 +545,4 @@ NEW1590(0x08BFEAD4u, func_08BFEAD4, Word);
 NEW1590(0x08C1D458u, func_08C1D458, Word);
 NEW1590(0x08C35350u, func_08C35350, Word);
 NEW1590(0x0884D6A0u, func_0884D6A0, Word);
-NEW1590(0x088F5594u, func_088F5594, Word);
 NEW1590(0x089CC59Cu, func_089CC59C, Word);

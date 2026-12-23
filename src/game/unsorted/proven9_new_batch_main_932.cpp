@@ -141,34 +141,6 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08B0A9F4: locks the block at +0x48, walks the 16-slot ring at +8 from the index at +4 up to (not including)
-// the one at +0, keeps the last slot read (each read sits in its branch's delay slot, so the exit iteration reads
-// too), unlocks and answers that word.
-void func_08B0A9F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 result = 0u;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[18] = self + 0x48u;
-        ctx.gpr[17] = 0u;
-        call_set(rt, ctx, 0x08B344E0u, {self + 0x48u});
-        const u32 first = word(rt, self + 4u);
-        const u32 end = word(rt, self);
-        if (first != end) {
-            u32 index = first;
-            for (;;) {
-                result = word(rt, self + index * 4u + 8u);
-                ctx.gpr[17] = result;
-                index = (index + 1u) & 0xFu;
-                if (index == end) break;
-            }
-        }
-        call_set(rt, ctx, 0x08B3457Cu, {self + 0x48u});
-    }
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08B2DEE4: three guest calls on three stack objects (0x08C7B008(&first), 0x08C7B000(&first, &second),
 // 0x08C7B010(&third, &second)). A nonzero answer either time returns -1 in v0 and v1; all zero goes on in
 // 0x08B2DE94(&third, &second) and answers its result.
@@ -209,4 +181,3 @@ void func_08B0A9F4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW932(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_932_p9::name, gt::ReturnKind::kind)
-NEW932(0x08B0A9F4u, func_08B0A9F4, Word);

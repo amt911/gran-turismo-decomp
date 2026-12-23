@@ -881,46 +881,6 @@ void func_08958410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { in
 void func_089CF9D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { step_back_entries(rt, ctx); }
 void func_08A175B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { tear_down_static(rt, ctx); }
 void func_08A23ABC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { start_handles(rt, ctx); }
-// 0x08AC98C0 (a1 = a holder whose word +4 is a block; ends with the tail call 0x08AC9240(block)): with the block set, its first pointer at
-// +0x30 is released element by element up to the end at +0x34 (each nonzero pointer through 0x08AD5358), then from +0x30 again to +0x34:
-// each nonzero pointer's slot is cleared, 0x08AD5394(pointer) runs and the pointer's virtual +4 is called. The block then goes to
-// 0x08AC9240.
-void func_08AC98C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 block = word(rt, owner + 0x4u);
-    ctx.gpr[19] = block;
-    if (block == 0u) return;
-    ctx.gpr[18] = block + 0x34u;
-    ctx.gpr[17] = block + 0x30u;
-    const u32 last = word(rt, block + 0x34u);
-    if (word(rt, block + 0x30u) != last) {
-        u32 node = word(rt, block + 0x30u);
-        do {
-            const u32 value = word(rt, node);
-            ctx.gpr[16] = value;
-            if (value != 0u) call_set(rt, ctx, 0x08AD5358u, {value});
-            node += 0x4u;
-        } while (word(rt, block + 0x34u) != node);
-    }
-    u32 slot = word(rt, block + 0x30u);
-    ctx.gpr[17] = slot;
-    if (slot != word(rt, block + 0x34u)) {
-        do {
-            const u32 value = word(rt, slot);
-            ctx.gpr[16] = value;
-            const u32 address = slot;
-            slot += 0x4u;
-            if (value != 0u) {
-                put(rt, address, 0u);
-                call_set(rt, ctx, 0x08AD5394u, {value});
-                call_indirect(rt, ctx, word(rt, word(rt, value) + 0x4u), {value});
-            }
-        } while (word(rt, block + 0x34u) != slot);
-    }
-    tail_call(ctx, 0x08AC9240u, {block});
-}
 void func_08ACAC58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { open_object(rt, ctx); }
 void func_08ADE0E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { destroy_node(rt, ctx); }
 void func_08B436DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { find_entry_and_update(rt, ctx); }
@@ -1020,7 +980,6 @@ HOT267(0x08958410u, func_08958410, Float);
 HOT267(0x089CF9D4u, func_089CF9D4, Word);
 HOT267(0x08A175B4u, func_08A175B4, Word);
 HOT267(0x08A23ABCu, func_08A23ABC, Word);
-HOT267(0x08AC98C0u, func_08AC98C0, Word);
 HOT267(0x08ACAC58u, func_08ACAC58, Word);
 HOT267(0x08ADE0E4u, func_08ADE0E4, Word);
 HOT267(0x08B436DCu, func_08B436DC, Word);

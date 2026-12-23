@@ -243,24 +243,6 @@ void func_088E6A9C(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08947A30: a float member of the display list, by the object's type byte (returns in f0) --------------------------------
 
 // --- 0x089BF71C: a member's virtual, between two locks of the block at +0x2B0 -------------------------------------------------
-void func_089BF71C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = self + 0x2B0u;
-        ctx.gpr[18] = argument;
-        call_set(rt, ctx, 0x08B344E0u, {self + 0x2B0u});
-        const u32 member = word(rt, self + 0x264u);
-        ctx.gpr[16] = member;
-        if (member == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5EA4u});
-        call_indirect(rt, ctx, word(rt, word(rt, member) + 0x78u), {member, argument});
-    }
-    tail_call(ctx, 0x08B3457Cu, {self + 0x2B0u});
-}
-
 // --- 0x089E63F0: three calls on a temporary, then two state words ----------------------------------------------------------
 
 // --- 0x08A39B70: locks a block, clears three members of the object the accessor answers --------------------------------------
@@ -404,26 +386,6 @@ void func_08B40080(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x08C73368: a setup call, a virtual and a member call, answering a0 ------------------------------------------------------
 
 // --- 0x08927278: calls the virtual at +0x10 of 13 objects in a row, then parks the counter at -1 -------------------------------
-void func_08927278(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = 0xDu;
-    ctx.gpr[16] = self;
-    for (u32 index = 0u; index < 0xDu; ++index) {
-        const u32 object = word(rt, self + 0x1F70u + 4u * index);
-        ctx.gpr[17] = index + 1u;
-        ctx.gpr[4] = object;
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0x10u), {object});
-        ctx.gpr[16] = self + 4u * (index + 1u);
-    }
-    const u32 first = word(rt, self + 0x1F70u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    put(rt, self + 0x1FB0u, 0xFFFFFFFFu);
-    put(rt, self + 0x1FA4u, first);
-}
-
 // --- 0x089BFB70: tears down a member it may still hold, between two locks of the block at +0x2B0 ------------------------------
 
 // --- 0x089C12F4: hands an argument to the member at +0x230, then lets the held object see +0x22C -------------------------------
@@ -431,26 +393,6 @@ void func_08927278(Runtime &rt, AllegrexContext &ctx) {
 // --- 0x089D8474: stores a float at +0x1C of the entry a virtual answers ------------------------------------------------------
 
 // --- 0x089DA370: whether the entry a virtual answers has a nonzero word at +8 (or, reversed, is empty) --------------------------
-void func_089DA370(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 index = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = index;
-    const u32 vtable = word(rt, self);
-    const u32 getter = word(rt, vtable + 0x1D0u);
-    ctx.gpr[18] = getter;
-    if (rt.memory().load8(self + 0x8Cu) != 0u) {
-        index = call_indirect(rt, ctx, word(rt, vtable + 0x1C8u), {self}) - index - 1u;
-        ctx.gpr[17] = index;
-    }
-    const u32 value = word(rt, call_indirect(rt, ctx, getter, {self, index}) + 8u);
-    const u32 flag = rt.memory().load8(self + 0x8Cu);
-    const u32 empty = value == 0u ? 1u : 0u;
-    ctx.gpr[2] = flag != 0u ? empty : value;
-}
-
 // --- 0x08A2B5DC: drains a subsystem into a temporary and clears the flag byte the accessor reports ------------------------------
 
 // --- 0x08A4D508: creates the object kept at 0x08CF68E8 once, then finishes on it with a name -----------------------------------
@@ -582,11 +524,8 @@ NEW15(0x08B32460u, func_08B32460, Word);
 NEW15(0x08BC1240u, func_08BC1240, Word);
 NEW15(0x08879FC8u, func_08879FC8, Word);
 NEW15(0x088E6A9Cu, func_088E6A9C, Word);
-NEW15(0x089BF71Cu, func_089BF71C, Word);
 NEW15(0x08A39B70u, func_08A39B70, Word);
 NEW15(0x08AC77B0u, func_08AC77B0, Word);
 NEW15(0x08B40080u, func_08B40080, Word);
-NEW15(0x08927278u, func_08927278, Word);
-NEW15(0x089DA370u, func_089DA370, Word);
 NEW15(0x08A60E5Cu, func_08A60E5C, Word);
 NEW15(0x08ABAB9Cu, func_08ABAB9C, Word);

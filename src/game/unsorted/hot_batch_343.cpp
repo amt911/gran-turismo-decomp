@@ -211,91 +211,6 @@ void func_08AD9A04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call(rt, ctx, 0x08AEB82Cu, {wrapped});
 }
 
-// 0x088F2F90: builds a list of t1 records of 24 bytes (an (x, y) pair from a2, the word a3 for the first two records and t0 for
-// the rest, a vector of three words from a1) in the block 0x08B550E0 gives, then 0x08B555F8 takes the block, 0x08B556A0 runs with
-// constants and the function ends in a jump to 0x08B55588(4, t1).
-void func_088F2F90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 count;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(ctx);
-        u32 vectors = ctx.gpr[5];
-        u32 pairs = ctx.gpr[6];
-        const u32 early_word = ctx.gpr[7];
-        const u32 late_word = ctx.gpr[8];
-        count = ctx.gpr[9];
-        ctx.gpr[20] = early_word;
-        ctx.gpr[19] = late_word;
-        ctx.gpr[18] = count;
-        ctx.gpr[17] = pairs;
-        ctx.gpr[16] = vectors;
-        const u32 block = call(rt, ctx, 0x08B550E0u, {count * 24u});
-        u32 record = block;
-        for (u32 index = 0u; static_cast<s32>(count) > 0 && index != count; ++index) {
-            put(rt, record, word(rt, pairs));
-            put(rt, record + 4u, word(rt, pairs + 4u));
-            put(rt, record + 8u, index < 2u ? early_word : late_word);
-            put(rt, record + 0xCu, word(rt, vectors));
-            put(rt, record + 0x10u, word(rt, vectors + 4u));
-            put(rt, record + 0x14u, word(rt, vectors + 8u));
-            pairs += 8u;
-            vectors += 12u;
-            record += 24u;
-        }
-        call(rt, ctx, 0x08B555F8u, {block});
-        call(rt, ctx, 0x08B556A0u, {0u, 0u, 0x103u, 0u, 3u, 0x103u});
-    }
-    tail_call(ctx, 0x08B55588u, {4u, count});
-}
-
-// 0x08905AE4: when the object's component (word +0x48, word +0x84 of it) is set, 0x08AF7CB8 takes it; otherwise the number of
-// slots is min(4, word +0xC / word +0x10 of the block at +0xA8) and 0x08AF7C8C runs once per slot with a growing offset.
-void func_08905AE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(ctx);
-    const u32 object = ctx.gpr[4];
-    const u32 component = word(rt, word(rt, object + 0x48u) + 0x84u);
-    ctx.gpr[4] = component;
-    if (component != 0u) {
-        call(rt, ctx, 0x08AF7CB8u, {component});
-        return;
-    }
-    const u32 block = word(rt, object + 0xA8u);
-    ctx.gpr[18] = block;
-    u32 dividend = 0u;
-    u32 divisor = 0u;
-    if (block != 0u) {
-        divisor = word(rt, block + 0x10u);
-        dividend = word(rt, block + 0xCu);
-    }
-    ctx.gpr[19] = divisor;
-    s32 quotient;
-    if (divisor == 0u) quotient = static_cast<s32>(dividend) >= 0 ? -1 : 1;
-    else if (divisor == 0xFFFFFFFFu) quotient = static_cast<s32>(0u - dividend);
-    else quotient = static_cast<s32>(dividend) / static_cast<s32>(divisor);
-    put(rt, frame.at(4u), 4u);
-    put(rt, frame.at(0u), static_cast<u32>(quotient));
-    const s32 slots = quotient < 4 ? quotient : 4;
-    ctx.gpr[2] = quotient < 4 ? frame.at(0u) : frame.at(4u);
-    ctx.gpr[20] = static_cast<u32>(slots);
-    if (slots <= 0) return;
-    const u32 step = divisor * divisor;
-    ctx.gpr[21] = step;
-    u32 index = 0u;
-    u32 offset = 0u;
-    do {
-        const u32 half = static_cast<u32>(static_cast<s32>(offset + (offset >> 31)) >> 1);
-        const u32 slot = block + half;
-        const u32 entry = block != 0u ? slot + 0x80u : 0u;
-        ctx.gpr[17] = index + 1u;
-        ctx.gpr[16] = offset + step;
-        ctx.gpr[8] = 8u;
-        call(rt, ctx, 0x08AF7C8Cu, {index, entry, divisor, divisor, 8u});
-        ++index;
-        offset += step;
-    } while (index != static_cast<u32>(slots));
-}
-
 // 0x089EDF44: the position of a value along a table of widths: the target is the mean of the first (n - 1) widths (words from
 // +0xA6C, n = word +0x264) times (float +0x258 - 1); the result is 1 for each whole width the target passes plus the fraction of
 // the one it falls in.
@@ -797,8 +712,6 @@ void func_08B6ECC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 HOT343(0x08B4FA78u, func_08B4FA78, Word);
 HOT343(0x08AE4814u, func_08AE4814, Word);
 HOT343(0x08AD9A04u, func_08AD9A04, Word);
-HOT343(0x088F2F90u, func_088F2F90, Word);
-HOT343(0x08905AE4u, func_08905AE4, Word);
 HOT343(0x089EDF44u, func_089EDF44, Float);
 HOT343(0x08BB1180u, func_08BB1180, Word);
 HOT343(0x08C40938u, func_08C40938, Word);

@@ -125,59 +125,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08ADF670 (a0 = the object, a1 = a flag, f12 = a float): with 0.0 below f12, 0x08AE0EB0(object, 0, 1) runs and nothing else. Otherwise the signed halfword
-// at +0x22, when not below zero, goes to 0x08ADAFAC(object's halfword, 0, -1, -1, 0) first, then 0x08AD97CC()'s answer decides: non-zero starts the marking;
-// zero runs 0x08AEB954() and 0x08AD9798() (different answers mark, equal ones ask again: the halfword at +0x22 not below zero marks, below it ends the
-// function through 0x08ADE0E4(object, flag)). Marking reads the object's byte at +0x8A and its next byte: with the flag set bit 0x10 is set in both under
-// 0x08AEB808() / 0x08AEB82C(), and bit 2 the same way when it is not already set.
-void func_08ADF670(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], flag = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = flag;
-    ctx.fpr[0] = 0.0f;
-    if (0.0f < ctx.fpr[12]) {
-        call_set(rt, ctx, 0x08AE0EB0u, {self, 0u, 1u});
-        return;
-    }
-    const u32 field = sext(load16(self + 0x22u), 16);
-    ctx.gpr[4] = field;
-    if (static_cast<s32>(field) >= 0) call_set(rt, ctx, 0x08ADAFACu, {field, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u});
-    bool marks = call_set(rt, ctx, 0x08AD97CCu, {}) != 0u;
-    if (!marks) {
-        const u32 first = call_set(rt, ctx, 0x08AEB954u, {});
-        ctx.gpr[16] = first;
-        const u32 second = call_set(rt, ctx, 0x08AD9798u, {});
-        if (first != second) {
-            marks = true;
-        } else {
-            const u32 value = sext(load16(self + 0x22u), 16);
-            ctx.gpr[2] = value;
-            ctx.gpr[4] = self;
-            if (static_cast<s32>(value) >= 0) marks = true;
-            else call_set(rt, ctx, 0x08ADE0E4u, {self, flag});
-        }
-    }
-    if (marks) {
-        const u32 bits = self + 0x8Au;
-        ctx.gpr[16] = bits;
-        if (flag != 0u && (sext(load8(bits + 0x1u), 8) & 0x10u) == 0u) {
-            call_set(rt, ctx, 0x08AEB808u, {});
-            store8(self + 0x8Au, load8(self + 0x8Au) | 0x10u);
-            store8(bits + 0x1u, load8(bits + 0x1u) | 0x10u);
-            call_set(rt, ctx, 0x08AEB82Cu, {});
-        }
-        if ((sext(load8(bits + 0x1u), 8) & 0x2u) == 0u) {
-            call_set(rt, ctx, 0x08AEB808u, {});
-            store8(self + 0x8Au, load8(self + 0x8Au) | 0x2u);
-            store8(bits + 0x1u, load8(bits + 0x1u) | 0x2u);
-            call_set(rt, ctx, 0x08AEB82Cu, {});
-        } else {
-            ctx.gpr[2] = 0x2u;  // the tested bit is what stays in v0
-        }
-    }
-}
 // 0x08B60DB8 (a0 = the object): when the object's pointer at +8 is null, 0x08B62344(0x68) allocates a block, which gets the vtable 0x08CDBAD8,
 // zeroed fields and the flag bytes at +0x24, +0x25 and +0x64, and is stored at +8. Then the block at +8 gets its name bytes: 0x2E at +0x24,
 // 0x2C at +0x25, the word 0x08C95DFC at +8, zero at +0xC and +0x10, the 0x24 bytes of the table at 0x08CE0E10 at +0x26 and the 0x1A bytes of
@@ -323,6 +270,5 @@ void func_08B72440(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT285(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_285::name, gt::ReturnKind::kind)
-HOT285(0x08ADF670u, func_08ADF670, Word);
 HOT285(0x08B60DB8u, func_08B60DB8, Word);
 HOT285(0x08B72440u, func_08B72440, Word);

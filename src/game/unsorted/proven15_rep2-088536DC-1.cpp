@@ -118,48 +118,6 @@ u32 jal(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u32
     return result.v0;
 }
 
-// Its own body: s1 = a0 and s2 = a3 are set before the branch (callees see and spill them), the virtual call goes
-// through v0, and a1 = the word at sp on the read path whether or not the text is assigned (branch delay slot).
-void func_088536DC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 text = ctx.gpr[4];
-    const u32 holder = ctx.gpr[7];
-    const bool write = static_cast<s32>(ctx.gpr[6]) > 0;
-    ctx.gpr[17] = text;
-    ctx.gpr[18] = holder;
-    const u32 handle = frame.at(write ? 8u : 4u);
-    ctx.gpr[write ? 17u : 18u] = handle;
-    jal(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    ctx.gpr[16] = owner;
-    if (owner == 0u) jal(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 middle = jal(rt, ctx, 0x08854678u, {owner});
-    ctx.gpr[16] = middle;
-    jal(rt, ctx, 0x08A5B9ECu, {handle});
-    if (write) {
-        const u32 storage = jal(rt, ctx, 0x088A6608u, {middle});
-        const u32 subject = word(rt, holder);
-        ctx.gpr[16] = subject;
-        ctx.gpr[17] = storage;
-        if (subject == 0u) jal(rt, ctx, 0x08A5BB7Cu, {0x08C9D394u});
-        const u32 vtable = word(rt, subject);
-        ctx.gpr[3] = vtable;
-        const u32 method = word(rt, vtable + 0x3Cu);
-        const u32 value = call_indirect(rt, ctx, method, {subject});
-        rt.memory().store16(storage + 0x118u, static_cast<std::uint16_t>(value));
-        ctx.gpr[2] = value;
-        return;
-    }
-    const u32 storage = jal(rt, ctx, 0x088A65E8u, {middle});
-    const u32 value = rt.memory().load16(storage + 0x118u);
-    jal(rt, ctx, 0x08A85B1Cu, {frame.at(0u), value});
-    const u32 built = word(rt, frame.at(0u));
-    ctx.gpr[5] = built;
-    if (text != frame.at(0u)) jal(rt, ctx, 0x08A5BAD8u, {text, built});
-    jal(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // --- the convert-and-assign family (0x0884A07C .. 0x0884B8C0) -------------------------------------------------
 // a0 = the output text/object, a1 = a second argument the builder takes, a2 > 0 to assign and <= 0 to read, a3 = a pointer
 // to the holder. Both paths build a temporary at sp+8 (assign) or sp+4 (read) with 0x08847008, convert its object with
@@ -230,4 +188,3 @@ void convert_and_assign(Runtime &rt, AllegrexContext &ctx, u32 set, u32 get, boo
 } // namespace gt::game
 
 #define NEW192(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_192_p15::name, gt::ReturnKind::kind)
-NEW192(0x088536DCu, func_088536DC, Word);

@@ -208,93 +208,6 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // zero) and the shared block at +0x10, and 0x08B35254(node) finishes it while the count at a0 + 0x1C falls. The lock is
 // dropped with 0x08B34B24.
 
-// 0x08B3120C (a0 = this): a frame of word(this + 0x10) 16-byte entries is taken on the stack (plus one word), zeroed
-// with 0x08B36018 and its first word set to the count; under the lock at this + 0x8FC the sixteen records at +0x928
-// (stride 0x98, up to +0x980) whose first two words are not both zero are collected as three words each, up to the
-// count. 0x08B308FC(this, sp, the distance of the collected part, 4, 1, 1) takes them, sp = fp restoring the frame.
-void func_08B3120C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 count = word(rt, self + 0x10u);
-    const u32 stride = count << 4;
-    GuestFrame frame(ctx, 0x30u + stride + 0x20u);
-    // The prologue stores the caller's ra, fp, s5..s0 at prologue_sp + 0x2C..0x10 (memory, not registers). The body's
-    // stores can reach that area (count 0 writes past its empty entry table) and the epilogue reloads from it.
-    const u32 prologue_sp = frame.at(stride + 0x20u);
-    put(rt, prologue_sp + 0x2Cu, ctx.gpr[31]);
-    put(rt, prologue_sp + 0x28u, ctx.gpr[30]);
-    put(rt, prologue_sp + 0x24u, ctx.gpr[21]);
-    put(rt, prologue_sp + 0x20u, ctx.gpr[20]);
-    put(rt, prologue_sp + 0x1Cu, ctx.gpr[19]);
-    put(rt, prologue_sp + 0x18u, ctx.gpr[18]);
-    put(rt, prologue_sp + 0x14u, ctx.gpr[17]);
-    put(rt, prologue_sp + 0x10u, ctx.gpr[16]);
-    const u32 base = frame.at(0u);       // s3, the top of the dynamic part
-    const u32 entry_size = stride + 4u;  // s5
-    const u32 lock = self + 0x8FCu;      // s4
-    ctx.gpr[30] = prologue_sp;  // fp = the prologue's sp
-    ctx.gpr[20] = lock;
-    ctx.gpr[18] = 0u;    // s2, the collected count
-    ctx.gpr[17] = self;  // s1
-    ctx.gpr[21] = entry_size;
-    call(rt, ctx, 0x08B36018u, {base, 0u, entry_size});
-    const u32 stored_count = word(rt, self + 0x10u);
-    ctx.gpr[19] = base;
-    put(rt, base, stored_count);
-    u32 cursor = base + 4u;  // s0
-    ctx.gpr[16] = cursor;
-    ctx.gpr[3] = stored_count;  // lw v1, 0x10(s1) before the lock call: v1 is the count, not the previous callee's v1
-    call(rt, ctx, 0x08B344E0u, {lock});
-    u32 collected = 0u;
-    const u32 last = self + 0x980u;
-    ctx.gpr[7] = last;  // a3, set before the loop and still live at the call below
-    for (u32 record = self;;) {
-        // The loop leaves the registers the original's loop leaves: a0 = first word, a1 = second word, a2 = the record,
-        // v0 = first | second (then the third word on the collect path). The call to 0x08B3457C reads a1, a2, a3 and v0.
-        const u32 first = word(rt, record + 0x928u);
-        const u32 second = word(rt, record + 0x92Cu);
-        ctx.gpr[4] = first;
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = record;
-        ctx.gpr[2] = first | second;
-        if ((first | second) != 0u) {
-            const u32 third_word = word(rt, record + 0x930u);
-            const u32 stored_count = word(rt, self + 0x10u);
-            ctx.gpr[3] = stored_count;  // v1, reloaded by the original on this path
-            ctx.gpr[2] = third_word;
-            ++collected;
-            ctx.gpr[18] = collected;
-            put(rt, cursor, first);
-            put(rt, cursor + 4u, second);
-            put(rt, cursor + 8u, third_word);
-            if (collected == stored_count) {
-                ctx.gpr[16] = cursor + 0x10u;  // the beq's delay slot still advances s0
-                break;
-            }
-            cursor += 0x10u;
-            ctx.gpr[16] = cursor;
-        }
-        record += 0x98u;
-        ctx.gpr[6] = record;  // the original advances a2 before its loop-back test
-        if (record == last) break;
-    }
-    call(rt, ctx, 0x08B3457Cu, {lock});
-    ctx.gpr[4] = self;  // the blez's delay slot (addu a0, s1, zero) runs on both paths
-    if (collected > 0u) {
-        const u32 size = entry_size - ((word(rt, self + 0x10u) - collected) << 4);
-        put(rt, base, collected);
-        call(rt, ctx, 0x08B308FCu, {self, base, size, 4u, 1u, 1u});
-    }
-    // Epilogue: ra, fp and s5..s0 come back from the save area as the original's loads read them.
-    ctx.gpr[31] = word(rt, prologue_sp + 0x2Cu);
-    ctx.gpr[30] = word(rt, prologue_sp + 0x28u);
-    ctx.gpr[21] = word(rt, prologue_sp + 0x24u);
-    ctx.gpr[20] = word(rt, prologue_sp + 0x20u);
-    ctx.gpr[19] = word(rt, prologue_sp + 0x1Cu);
-    ctx.gpr[18] = word(rt, prologue_sp + 0x18u);
-    ctx.gpr[17] = word(rt, prologue_sp + 0x14u);
-    ctx.gpr[16] = word(rt, prologue_sp + 0x10u);
-}
-
 // 0x08AC0F08 (a0 = this, a1 = ?, a2 = ?, a3 = a pair, t0 = a block, t1 = a flag byte): 0x08B0EA48(0) allocates. With an
 // allocation, byte(allocated + 0x68) = 1, word + 0x7C = 0, the a3 pair goes to (allocated + 0xF8) + 0x28 / +0x2C, the
 // flag byte to +0x10C, the block's four words to allocated + 0x6C..+0x78, then
@@ -306,4 +219,3 @@ void func_08B3120C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_f1::name, gt::ReturnKind::kind)
-MAIN193(0x08B3120Cu, func_08B3120C, Word);

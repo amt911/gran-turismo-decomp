@@ -94,47 +94,6 @@ void convert_from_source(Runtime &rt, AllegrexContext &ctx, u32 make, u32 make_m
 // virtual +8 fill it, releases the block it names (0x08B60804/0x08B8542C when it is not the empty one), runs 0x089D86E8 with
 // the destination, and releases the wrapper's block the same way. v0 is whatever the last step left there, as the asm.
 
-// 0x089ECE50 (a0 = self): a destructor - stores the vtable 0x08CCFA30, runs 0x089EC798, frees the vector at +0x14
-// (0x08C0A850, then 0x08A5BC54 of its (end - begin)/4 words), releases the smart pointer at +0x10, releases the two blocks at
-// +8 and +4 (0x08B60804/0x08B8542C unless one is the empty block 0x08D74FD0) and finishes with 0x08B64654. v0 = that last
-// call's result.
-void func_089ECE50(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kEmptyBlock = 0x08D74FD0u;
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, self, 0x08CCFA30u);
-    call(rt, ctx, 0x089EC798u, {self});
-    call(rt, ctx, 0x08C0A850u, {word(rt, self + 0x14u), word(rt, self + 0x18u), frame.at(2u)});
-    const u32 base = word(rt, self + 0x14u);
-    // asm: a1 = (end - base) >> 2 << 2 and a2 = 4 are set before the beqz, so both paths of the branch see them.
-    const u32 span = static_cast<u32>(static_cast<s32>(word(rt, self + 0x1Cu) - base) >> 2) << 2;
-    if (base != 0u) {
-        call(rt, ctx, 0x08A5BC54u, {base, span, 4u});
-    } else {
-        // No call: the next callee sees the a1/a2 set before the branch (after the call they are what it left).
-        ctx.gpr[5] = span;
-        ctx.gpr[6] = 4u;
-    }
-    call(rt, ctx, 0x08A5B9ECu, {self + 0x10u});
-    const u32 first_word = word(rt, self + 8u);
-    const u32 first_block = first_word - 0xCu;
-    if (first_block != kEmptyBlock) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {first_word - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {first_block, frame.at(1u)});
-    }
-    const u32 second_word = word(rt, self + 4u);
-    const u32 second_block = second_word - 0xCu;
-    if (second_block != kEmptyBlock) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {second_word - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {second_block, frame.at(0u)});
-        else
-            ctx.gpr[5] = frame.at(0u); // delay slot of the bgtz
-    } else {
-        ctx.gpr[5] = 0xFFFFFFFFu; // set before the beq
-    }
-    ctx.gpr[2] = call(rt, ctx, 0x08B64654u, {self});
-}
-
 // 0x08B2C62C (a0 = tree, a1 = node, a2 = hint, a3 = alignment mask): the node's parent (+4) masked with -a3 gives the slot
 // `target` = masked - hint. When that is not the node itself: below the tree's +0x54 limit the node is relinked into it
 // (parent stored at target+4, the node's +0 the left child, the parent's +0 set when it is below the tree's +8), otherwise
@@ -161,4 +120,3 @@ void func_089ECE50(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW957(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_957_p14::name, gt::ReturnKind::kind)
 
-NEW957(0x089ECE50u, func_089ECE50, Word);

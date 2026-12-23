@@ -301,95 +301,7 @@ void func_08847B38(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08939DB8 (340 bytes): copies one element of the collection behind a0 into the output at a2, picking the strategy
-// from the descriptor's type at +8 and tag at +0xC: tag 1 uses the 0x0893A61C / 0x0893A4AC pair with the size at +0x18,
-// type 2 the 0x08938EF0 value, anything else a plain 0x08B79A88 copy of the descriptor's +0x18 bytes. Returns the size.
-void func_08939DB8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    const u32 output = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[21] = output;  // s5
-    ctx.gpr[19] = index;   // s3
-    ctx.gpr[17] = self;    // s1
-    const u32 descriptor = word(rt, self + 4u);
-    ctx.gpr[16] = descriptor;  // s0
-    if (index >= word(rt, descriptor + 0x14u)) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 offset = call(rt, ctx, 0x08939898u, {self});
-    const u32 tag = word(rt, descriptor + 0xCu) & 0xFu;
-    const u32 start = word(rt, self + 0x1Cu) + offset;
-    ctx.gpr[22] = start;  // s6
-    // The descriptor's +0x18 is loaded before the tag test, so it is also the plain copy's size.
-    u32 size = word(rt, descriptor + 0x18u);
-    if (tag == 1u) {
-        const u32 value = call(rt, ctx, 0x089398DCu, {self, index});
-        ctx.gpr[23] = value;  // s7
-        bool handled = false;
-        if (word(rt, descriptor + 8u) == 1u) {
-            handled = call(rt, ctx, 0x0893A61Cu, {self + 0xA0u, value, index, output}) != 0u;
-        }
-        if (!handled) {
-            call(rt, ctx, 0x08939828u, {self, start, output});
-            const u32 current = word(rt, self + 4u);
-            if (word(rt, current + 8u) == 1u && (word(rt, current + 0xCu) & 0xFu) == 1u) {
-                call(rt, ctx, 0x0893A4ACu, {self + 0xA0u, value, index, output});
-            }
-        }
-        ctx.gpr[2] = size;
-        return;
-    }
-    if (word(rt, descriptor + 8u) == 2u) size = word(rt, call(rt, ctx, 0x08938EF0u, {self, index}) + 8u);
-    call(rt, ctx, 0x08B79A88u, {output, start, size});
-    ctx.gpr[2] = size;
-}
-
 // --- 0x08A7481C (340 bytes): formats `self` from the object at a1 through the builder at sp+8 (0x08AAB5DC / 0x08AABA8C
-// / 0x08AAB710) with the shared strings at 0x08CB0C40, 0x08CB0C50, 0x08CB0C54 and 0x08CB0C5C, stores the result through
-// 0x08B88F44 and releases the two temporary strings. Returns `self`.
-void func_08A7481C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = self;  // s3
-    const u32 builder = frame.at(8u);
-    const u32 holder = frame.at(4u);
-    ctx.gpr[17] = builder;  // s1
-    ctx.gpr[18] = holder;   // s2
-    ctx.gpr[16] = object;   // s0
-    call(rt, ctx, 0x08AAB5DCu, {builder});
-    call(rt, ctx, 0x08AABA8Cu, {builder, 0x08CB0C40u});
-    const u32 label = call(rt, ctx, 0x08A5D454u, {object});
-    const u32 stream = call(rt, ctx, 0x08AABA8Cu, {builder, label});
-    call(rt, ctx, 0x08AABA8Cu, {stream, 0x08CB0C50u});
-    const u32 member = word(rt, object + 0x14u);
-    if (member == 0u) {
-        call(rt, ctx, 0x08AABA8Cu, {builder, 0x08CB0C54u});
-    } else {
-        call_indirect(rt, ctx, word(rt, word(rt, member) + 0xCu), {holder, member});
-        call(rt, ctx, 0x08AAB710u, {builder, holder});
-        const u32 block = word(rt, holder);
-        if (block - 0xCu != 0x08D74FD0u) {
-            if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) <= 0) {
-                call(rt, ctx, 0x08B8542Cu, {block - 0xCu, frame.at(1u)});
-            }
-        }
-    }
-    call(rt, ctx, 0x08AABA8Cu, {builder, 0x08CB0C5Cu});
-    const u32 text = call(rt, ctx, 0x08AAB540u, {builder});
-    call(rt, ctx, 0x08B88F44u, {self, text});
-    const u32 block = word(rt, builder);
-    if (block - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08B8542Cu, {block - 0xCu, frame.at(0u)});
-        }
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- 0x08A95220 (340 bytes): combines the object at *a3 with this (each object's size from its slot +0xD8) through
 // 0x08A951B8, then swaps the two states through the slot +0xE0 of each temporary with the values from slot +0xDC; finally
 // assigns the temporary to a1 and releases it.
@@ -567,60 +479,6 @@ void func_08A3EC10(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08ABD44C (87 insns): walks the list at this+0x20 while the word at +0xC is set, accumulating a transform into the
-// 0x24 bytes at sp+0x24 and applying it (0x08B79A88 / 0x08B24A60 / 0x08B3457C / 0x08B24A8C), then runs the deferred
-// callbacks stored at sp+0 and releases the scratch object at sp+8.
-void func_08ABD44C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[18] = self;
-    const u32 matrix = frame.at(0x24u);
-    for (u32 i = 0u; i < 0x24u; i += 4u) put(rt, matrix + i, 0u);  // the asm clears +0x24 .. +0x44 (9 words)
-    const u32 scratch = frame.at(8u);
-    ctx.gpr[17] = scratch;
-    call(rt, ctx, 0x08C3C4E0u, {scratch, matrix, 4u});
-    const u32 list = self + 0x20u;
-    ctx.gpr[16] = list;
-    u32 item = word(rt, list + 0xCu);
-    if (item != 0u) {
-        const u32 lock = self + 0x3Cu;
-        ctx.gpr[18] = lock;
-        do {
-            put(rt, frame.at(0u), 0u);
-            put(rt, frame.at(4u), 0u);
-            call(rt, ctx, 0x08B344E0u, {lock});
-            const u32 first = word(rt, list + 0x10u);
-            const u32 left = word(rt, list + 8u);
-            const u32 right = word(rt, list + 0x14u);
-            const u32 product = left * right + first;
-            call(rt, ctx, 0x08B79A88u, {frame.at(0u), product, right});
-            call(rt, ctx, 0x08B24A60u, {list, 1u});
-            call(rt, ctx, 0x08B3457Cu, {lock});
-            const u32 low = word(rt, frame.at(0x18u));
-            const u32 high = word(rt, frame.at(0x1Cu));
-            const u32 value = word(rt, frame.at(0xCu));
-            const u32 product2 = value * high + low;
-            call(rt, ctx, 0x08B79A88u, {product2, frame.at(0u), high});
-            call(rt, ctx, 0x08B24A8Cu, {scratch, 1u});
-            item = word(rt, list + 0xCu);
-        } while (item != 0u);
-    }
-    while (word(rt, frame.at(0x14u)) != 0u) {
-        const u32 low = word(rt, frame.at(0x18u));
-        const u32 high = word(rt, frame.at(0x1Cu));
-        const u32 value = word(rt, frame.at(0x10u));
-        const u32 product = value * high + low;
-        put(rt, frame.at(0u), 0u);
-        put(rt, frame.at(4u), 0u);
-        call(rt, ctx, 0x08B79A88u, {frame.at(0u), product, high});
-        call(rt, ctx, 0x08B24A60u, {scratch, 1u});
-        const u32 callback = word(rt, frame.at(0u));
-        if (callback == 0u) break;
-        call_indirect(rt, ctx, callback, {word(rt, frame.at(4u))});
-    }
-    ctx.gpr[2] = call(rt, ctx, 0x08C3C518u, {scratch});
-}
-
 // --- 0x08B196B8 (87 insns): parses the dot-separated / bracketed string at a2 into `self` (a0), copying the object at a1
 // and using a3 as the separator fallback. An empty string (or a failed parse) clears self through 0x08B18A58 and returns
 // self; otherwise it accumulates through 0x08B1916C / 0x08B19538 / 0x08B18B18 / 0x08B18A98.
@@ -698,11 +556,8 @@ void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
 NEW973(0x08BC0DFCu, func_08BC0DFC, Void);
 NEW973(0x08C2EB94u, func_08C2EB94, Word);
 NEW973(0x08847B38u, func_08847B38, Word);
-NEW973(0x08939DB8u, func_08939DB8, Word);
-NEW973(0x08A7481Cu, func_08A7481C, Word);
 NEW973(0x08AF56D8u, func_08AF56D8, Word);
 NEW973(0x08C50F00u, func_08C50F00, Word);
 NEW973(0x08929ADCu, func_08929ADC, Void);
 NEW973(0x08A3EC10u, func_08A3EC10, Word);
-NEW973(0x08ABD44Cu, func_08ABD44C, Word);
 NEW973(0x08B196B8u, func_08B196B8, Word);

@@ -351,67 +351,6 @@ void func_08A2BDF0(Runtime &rt, AllegrexContext &ctx) {
 
 constexpr u32 kRingLock = 0x08CF6D34u;
 
-void func_08A5159C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x80u);
-    put8(rt, self + 0x5Cu, 0u);
-    u32 done = 0u;
-    do {
-        (void)call_full(rt, ctx, 0x08B344E0u, {kRingLock});
-        const u32 start = word(rt, self + 0x24u);
-        const u32 count = half_u(rt, self + 0x1Cu);
-        u32 stop = start + 1u;
-        if (stop >= count) stop -= count;
-        u32 current = start;
-        for (;;) {
-            const u32 flags = byte_u(rt, word(rt, self + 0x28u) + current);
-            if (((flags ^ 1u) & 1u) != 0u) {
-                const u32 entry = half_u(rt, word(rt, self + 0x10u) + (current << 1));
-                if (entry != 0u) {
-                    u32 object = word(rt, self);
-                    if (((flags >> 1) & 3u) == 3u) {
-                        const u32 other = word(rt, self + 4u);
-                        if (other != 0u) object = other;
-                    }
-                    if (object != 0u) {
-                        (void)call_full(rt, ctx, 0x08C7ACB0u, {object, entry, frame.at(0x18u)});
-                        const u32 product = word(rt, self + 0xCu) + current * half_u(rt, self + 0x1Eu);
-                        const u32 middle = byte_u(rt, self + 9u);
-                        const u32 first = byte_u(rt, self + 8u);
-                        const u32 last = byte_u(rt, self + 0xBu);
-                        const u32 shifted = word(rt, frame.at(0x20u)) << 6;
-                        const u32 adjustment = (middle - word(rt, frame.at(0x24u)) - last) << 6;
-                        const u32 slot = word(rt, self + 0x10u) + (current << 1);
-                        put16(rt, frame.at(0x10u), first >> 1);
-                        put(rt, frame.at(0x14u), product);
-                        put16(rt, frame.at(0xCu), first & 0xFFu);
-                        put16(rt, frame.at(0xEu), middle & 0xFFu);
-                        put(rt, frame.at(4u), shifted);
-                        put(rt, frame.at(8u), adjustment);
-                        put(rt, frame.at(0u), 0u);
-                        put16(rt, frame.at(0x12u), 0u);
-                        ctx.gpr[9] = first;
-                        ctx.gpr[10] = middle;
-                        ctx.gpr[11] = shifted;
-                        ctx.gpr[12] = slot;
-                        (void)call_full(rt, ctx, 0x08C7ACA8u, {object, half_u(rt, slot), frame.at(0u), 0u, 0u});
-                    }
-                    const u32 mark = word(rt, self + 0x28u) + current;
-                    put8(rt, mark, byte_u(rt, mark) | 1u);
-                    if (word(rt, self + 0x24u) != 0u) put(rt, self + 0x24u, current - 1u);
-                    else put(rt, self + 0x24u, half_u(rt, self + 0x1Cu) - 1u);
-                }
-            }
-            if (stop == current) break;
-            current = current != 0u ? current - 1u : half_u(rt, self + 0x1Cu) - 1u;
-        }
-        (void)call_full(rt, ctx, 0x08B3457Cu, {kRingLock});
-        (void)call_full(rt, ctx, 0x08B28C44u, {self + 0x30u});
-        done = byte_u(rt, self + 0x5Cu);
-    } while (done == 0u);
-    ctx.gpr[2] = done;
-}
-
 constexpr u32 kPrevious = 0x08D72E2Cu;   // the last TZ text
 constexpr u32 kRuleTimes = 0x08D72E20u;  // the year the rules were computed for
 constexpr u32 kDaylight = 0x08D72E24u;   // the zone offset
@@ -592,5 +531,4 @@ void func_08B7E8D8(Runtime &rt, AllegrexContext &ctx) {
 GT_DECOMP(0x08C67154u, gt::game::walls_c1::func_08C67154, gt::ReturnKind::Word);
 GT_DECOMP(0x08C67BD8u, gt::game::walls_c1::func_08C67BD8, gt::ReturnKind::Word);
 GT_DECOMP(0x08A2BDF0u, gt::game::walls_c1::func_08A2BDF0, gt::ReturnKind::Void);
-GT_DECOMP(0x08A5159Cu, gt::game::walls_c1::func_08A5159C, gt::ReturnKind::Word);
 GT_DECOMP(0x08B7E8D8u, gt::game::walls_c1::func_08B7E8D8, gt::ReturnKind::Word);

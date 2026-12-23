@@ -354,30 +354,6 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 // 0x08B0DD88 (a0 = object): under 0x08B34888 / 0x08B34B24 on the lock at +4, the flag byte at +0xE8 is replaced by 1
 // and v0 = the previous byte taken with `xori 1` (the "was it off" answer).
 
-// 0x08B35DDC (a0, a1 = two factors): the low 32 bits of the product (the `mult`'s lo) is the size
-// 0x08B35DA0(bytes) allocates; when the block is not null 0x08B36018(block, 0, size) clears it. v0 = the block.
-void func_08B35DDC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    // The original saves $s0, $s1 and $ra at sp + 0, 4, 8 before its first call.
-    put(rt, frame.at(0u), ctx.gpr[16]);
-    put(rt, frame.at(4u), ctx.gpr[17]);
-    put(rt, frame.at(8u), ctx.gpr[31]);
-    // `mult` is signed and leaves the whole product in hi:lo.
-    const auto product = static_cast<std::uint64_t>(static_cast<std::int64_t>(static_cast<s32>(ctx.gpr[4])) *
-                                                    static_cast<s32>(ctx.gpr[5]));
-    const u32 size = static_cast<u32>(product);
-    ctx.lo = size;
-    ctx.hi = static_cast<u32>(product >> 32);
-    ctx.gpr[16] = size;
-    const u32 block = call_f(rt, ctx, 0x08B35DA0u, {size}, {});
-    ctx.gpr[17] = block;
-    if (block != 0u) call_f(rt, ctx, 0x08B36018u, {block, 0u, size}, {});
-    ctx.gpr[2] = ctx.gpr[17];
-    // The epilogue reloads from the frame: a callee (or the clear itself) may have written over these slots.
-    ctx.gpr[31] = word(rt, frame.at(8u));
-    ctx.gpr[17] = word(rt, frame.at(4u));
-    ctx.gpr[16] = word(rt, frame.at(0u));
-}
-
 // 0x08BC4DDC (a0 = this, a1 = an argument, a2-a3/t0-t3 = further arguments): the further argument registers are
 // stored at sp + 0x18 and up (where the callee reads them) and 0x08BC4D2C(this, a1) answers; its v0, a1 and a zero
 // byte go to +0, +4 and +8 of this.
@@ -387,4 +363,3 @@ void func_08B35DDC(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p14::name, gt::ReturnKind::kind)
-NEW5(0x08B35DDCu, func_08B35DDC, Word);

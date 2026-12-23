@@ -419,64 +419,6 @@ void release_list_block(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 mark
 // the local at sp + 0xC, else the local at sp is (0, 1, 0) normalized and scaled the same way; 0x08B4AA34(point, point,
 // &local) applies it.
 
-// 0x0890FC28 (a0 = a destination kept in s2, a1 = an object, a2 unused, a3 = a source object, f12 = a scale): the source's
-// virtual +0xC(source, 0, 0) answers a node that, when its +8 virtual answers a positive count, is replaced by the answer
-// of its +0xC virtual; 0x0890FAD0(a0, a1, node, scale) runs, then the node's +0x60 virtual decides 0x08AB8774(a1, 2 or 0);
-// the node's +0x74 virtual answers another node whose +0x18 virtual (2.0 for 0x08AB8970) or, failing, whose +0x1C (10.0 when set, 1.5) or
-// +0x20 (30.0 and 1.0 when clear, else 1.5) settle the scale; 0x08AB8970(a1, a0's byte +0x28, scale) runs and
-// 0x08AB8768(a1, that scale) finishes (a tail call).
-void func_0890FC28(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];   // s2
-    const u32 second = ctx.gpr[5];  // s1
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = first;
-    ctx.gpr[17] = second;
-    const u32 table = word(rt, source);  // lw before the frame's stores
-    put_float(rt, frame.at(0x10u), ctx.fpr[20]);  // swc1 $f20: in the frame, lwc1 back before the tail jump
-    ctx.fpr[20] = ctx.fpr[12];  // mov.s $f20, $f12: the entry scale (set in the delay slot of the first jalr)
-    u32 node = call_indirect(rt, ctx, word(rt, table + 0xCu), {source, 0u, 0u});
-    ctx.gpr[16] = node;
-    if (node != 0u) {
-        if (static_cast<s32>(call_indirect(rt, ctx, word(rt, word(rt, node) + 8u), {node})) > 0) {
-            node = call_indirect(rt, ctx, word(rt, word(rt, node) + 0xCu), {node, 0u, 0u});
-        } else {
-            node = 0u;
-        }
-    }
-    ctx.gpr[16] = node;
-    call(rt, ctx, 0x0890FAD0u, {first, second, node}, {ctx.fpr[20]});
-    ctx.fpr[20] = 10.0f;  // lui/mtc1 before the +0x60 jalr
-    const u32 answer = call_indirect(rt, ctx, word(rt, word(rt, node) + 0x60u), {node});
-    call(rt, ctx, 0x08AB8774u, {second, answer == 1u ? 2u : 0u});
-    // lb $s2, 0x28($s2) in the delay slot of the +0x74 jalr: reads first + 0x28 after the two calls above
-    const s8 index = signed_byte_at(rt, first + 0x28u);
-    ctx.gpr[18] = static_cast<u32>(static_cast<s32>(index));
-    const u32 next = call_indirect(rt, ctx, word(rt, word(rt, node) + 0x74u), {node});
-    ctx.gpr[16] = next;
-    const u32 answer_18 = call_indirect(rt, ctx, word(rt, word(rt, next) + 0x18u), {next});
-    ctx.fpr[12] = 2.0f;  // mtc1 after the +0x18 jalr
-    if (answer_18 == 0u) {
-        ctx.fpr[20] = 30.0f;  // lui/mtc1 before the +0x1C jalr
-        if (call_indirect(rt, ctx, word(rt, word(rt, next) + 0x1Cu), {next}) != 0u) {
-            ctx.fpr[20] = 10.0f;
-            ctx.fpr[12] = 1.5f;
-        } else {
-            const u32 third = call_indirect(rt, ctx, word(rt, word(rt, next) + 0x20u), {next});
-            ctx.fpr[12] = 1.0f;  // mtc1 after the +0x20 jalr
-            if (third != 0u) {
-                ctx.fpr[20] = 10.0f;
-                ctx.fpr[12] = 1.5f;
-            }
-        }
-    }
-    call(rt, ctx, 0x08AB8970u, {second, static_cast<u32>(static_cast<s32>(index))}, {ctx.fpr[12]});
-    ctx.fpr[12] = ctx.fpr[20];   // mov.s $f12, $f20
-    ctx.fpr[20] = float_at(rt, frame.at(0x10u));  // lwc1 $f20 before the tail jump
-    tail_call(ctx, 0x08AB8768u, {second});
-}
-
 // 0x089B8F38 (a0 = this, a1 = a list node, a2 = a holder): 0x08A5BA28(node, node) runs and the node's word +0x48, when
 // set, goes through 0x089B8BAC(node + 0x48, node); this's word +4 gets its virtual +0x18C(node, holder) while
 // 0x08B344EC(0x08CF4C2C) holds a lock, the node is spliced between holder's neighbours (word +0x50 and +0x54: the two ends
@@ -710,4 +652,3 @@ void put_identity_matrix(Runtime &rt, u32 address) {
 } // namespace gt::game
 
 #define NEW22(address, name, kind) GT_DECOMP(address, gt::game::new_batch_22_p31::name, gt::ReturnKind::kind)
-NEW22(0x0890FC28u, func_0890FC28, Word);

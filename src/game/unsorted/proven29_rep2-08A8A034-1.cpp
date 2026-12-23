@@ -342,44 +342,6 @@ void release_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // 0x08B8542C). With a count of zero 0x08A354EC(sp + 4, name), 0x08A35160(word(sp + 4), 0x08CAD024) and the release of
 // sp + 4. The cursor object is released with 0x08A5B9EC either way.
 
-// 0x08A8A034 (a0 = a cursor object, a1 = a name, a2 = a selector, a3 = a pointer): sp + 8 starts as the empty-string
-// marker 0x08D74FD0 + 0xC. With selector 1 the pointer's virtual
-// +0xC(sp + 4, pointer) runs, 0x08B855E0(sp + 8, sp + 4), the release of word(sp + 4) unless it is 0x08D74FD0 (0x08B60804
-// + maybe 0x08B8542C(sp + 1)), then 0x08A89AA0(sp + 0xC, name) (0x08CB1B60 when it is missing), 0x08A89F54(word(sp + 0xC),
-// sp + 8), and the release of sp + 0xC and of word(sp + 8) (0x08B60804 + maybe 0x08B8542C); without the selector
-// 0x08A89AA0(sp + 0xC, name) and 0x08A89F54 go straight through. The cursor is not released here.
-void func_08A8A034(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 name = ctx.gpr[5];
-    ctx.gpr[19] = name;
-    ctx.gpr[20] = frame.at(8u);
-    ctx.gpr[18] = 0x08D74FD0u;
-    ctx.gpr[17] = frame.at(0xCu);
-    put(rt, frame.at(8u), 0x08D74FDCu);  // the empty-string marker (0x08D74FD0 + 0xC) goes in before the test
-    if (ctx.gpr[6] == 1u) {
-        const u32 pointer = word(rt, ctx.gpr[7]);
-        if (pointer == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1AD4u});
-        call_indirect(rt, ctx, word(rt, word(rt, pointer) + 0xCu), {frame.at(4u), pointer});
-        call(rt, ctx, 0x08B855E0u, {frame.at(8u), frame.at(4u)});
-        const u32 head = word(rt, frame.at(4u));
-        if (head - 0xCu != 0x08D74FD0u) {
-            if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-                call(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(1u)});
-        }
-    }
-    call(rt, ctx, 0x08A89AA0u, {frame.at(0xCu), name});
-    const u32 holder = word(rt, frame.at(0xCu));
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB1B60u});
-    call(rt, ctx, 0x08A89F54u, {holder, frame.at(8u)});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0xCu)});
-    const u32 head = word(rt, frame.at(8u));
-    if (head - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {head - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {head - 0xCu, frame.at(0u)});
-    }
-}
-
 // 0x08ACECFC (a0 = this): the vtable 0x08CD6B28 is stored; 0x08B2EE10(this + 4, 2, 0x300) and 0x08B2EE10(this + 0x18, 2,
 // 0x303) build two tables, 0x08B2EDD4(this + 0x2C, 0x08CB49D4) a third, 0x08B0CC04(this + 0x40) runs, the bytes at
 // this + 0x160 and +0x162 are cleared, 0x08B28DCC(this + 0x164), word(this + 0x244) = this + 0x240, the words at +0x300,
@@ -543,4 +505,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p29::name, gt::ReturnKind::kind)
-NEW20(0x08A8A034, func_08A8A034, Word);

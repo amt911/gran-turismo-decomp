@@ -127,28 +127,6 @@ static void update_object_field(psprecomp::Runtime &rt, psprecomp::AllegrexConte
     }
 }
 
-void func_08978F6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x14u), G[17]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x1Cu), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
-    update_object_field(rt, ctx, frame, 0x174u);
-    G[18] = word(rt, frame.at(0x18u));
-    G[17] = word(rt, frame.at(0x14u));
-    G[16] = word(rt, frame.at(0x10u));
-}
-void func_08979060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x14u), G[17]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x1Cu), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
-    update_object_field(rt, ctx, frame, 0x176u);
-    G[18] = word(rt, frame.at(0x18u));
-    G[17] = word(rt, frame.at(0x14u));
-    G[16] = word(rt, frame.at(0x10u));
-}
 #undef G
 #undef load8
 #undef load16
@@ -164,5 +142,3 @@ void func_08979060(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT242(0x0884308Cu, func_0884308C, Word);  // no comparable synthetic case yet
 // HOT242(0x08855B74u, func_08855B74, Word);  // no comparable synthetic case yet
 // HOT242(0x0880D054u, func_0880D054, Word);  // no comparable synthetic case yet
-HOT242(0x08978F6Cu, func_08978F6C, Word);
-HOT242(0x08979060u, func_08979060, Word);

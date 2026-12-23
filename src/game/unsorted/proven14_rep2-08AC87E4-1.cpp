@@ -180,50 +180,6 @@ void scaled_value(Runtime &rt, AllegrexContext &ctx, u32 message, u32 slot, Load
 }
 
 
-// 0x08AC87E4: tears the global state down: stores 0 at 0x08CFFF99, releases 0x08CFFF9C, clears it, spins on
-// 0x08CFFF98 through func_08B2EFDC while it is zero, then runs the shutdown calls and tail-calls the last one with
-// 0x08CFFF58.
-void func_08AC87E4(Runtime &rt, AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        // s0 / s1 / ra live on the frame and are reloaded from it; both s-registers hold 0x08D00000 meanwhile.
-        put(rt, frame.at(4u), ctx.gpr[17]);
-        ctx.gpr[17] = 0x08D00000u;
-        put(rt, frame.at(0u), ctx.gpr[16]);
-        ctx.gpr[16] = 0x08D00000u;
-        put(rt, frame.at(8u), ctx.gpr[31]);
-        // Every call keeps v0 / v1 / f0 / a1 as the callee left them: the next callee starts from them.
-        const auto step = [&](u32 target, std::initializer_list<u32> arguments) {
-            const GuestResult result = call_keep(rt, ctx, target, arguments);
-            ctx.gpr[5] = result.a1;
-            return result.v0;
-        };
-        const u32 state = word(rt, 0x08CFFF9Cu);
-        ctx.gpr[2] = 0x08D00000u;
-        rt.memory().store8(0x08CFFF99u, 0u);
-        step(0x08B1B99Cu, {state});
-        const u32 flag = rt.memory().load8(0x08CFFF98u);
-        put(rt, 0x08CFFF9Cu, 0u);  // the delay slot of the test below
-        ctx.gpr[2] = flag;
-        if (flag == 0u) {
-            for (;;) {
-                step(0x08B2EFDCu, {0xFFFFFFFFu, 0xFFFFFFFFu});
-                ctx.gpr[4] = rt.memory().load8(0x08CFFF98u);
-                if (ctx.gpr[4] != 0u) break;
-            }
-        }
-        const u32 result = step(0x08AEB954u, {});
-        step(0x08AD9784u, {result});
-        step(0x08AD9404u, {});
-        step(0x08B2EE2Cu, {0x08CFFF30u});
-        step(0x08B2EE2Cu, {0x08CFFF44u});
-        ctx.gpr[31] = word(rt, frame.at(8u));
-        ctx.gpr[17] = word(rt, frame.at(4u));
-        ctx.gpr[16] = word(rt, frame.at(0u));
-    }
-    tail_call(ctx, 0x08B2EE2Cu, {0x08CFFF58u});
-}
-
 // 0x08B3209C(destination, record): copies the record's 0x14 bytes around a func_08B7C830 call into the frame, stores
 // them into destination + 8 through func_08C7AEE0 and answers 1 when its result is non-negative (0x3A99-style
 // `srl v0, v0, 31; xori v0, v0, 1`).
@@ -275,4 +231,3 @@ void guarded_value(Runtime &rt, AllegrexContext &ctx, u32 getter, u32 finish) {
 } // namespace gt::game
 
 #define NEW534(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_534_p14::name, gt::ReturnKind::kind)
-NEW534(0x08AC87E4u, func_08AC87E4, Word);

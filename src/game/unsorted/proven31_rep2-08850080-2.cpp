@@ -393,52 +393,6 @@ void copy_block_text(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end, u32 
 // --- the node insertions ---
 
 // --- the copied blocks ---
-// As copy_block_text for the member [0x1E8, 0x248), keeping s0..s2 live across the calls as the original does, copying
-// four words at a time (all loaded before any is stored) and leaving v1 = the counter's `lui` value.
-void func_08850080(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{17u, 0x14u}, {18u, 0x18u}, {16u, 0x10u}, {31u, 0x1Cu}});
-    const u32 text = ctx.gpr[4];
-    const u32 handle = ctx.gpr[29] + 4u;
-    ctx.gpr[17] = handle;
-    ctx.gpr[18] = text;
-    call_keeping_a1(rt, ctx, 0x088547C4u, {handle});
-    const u32 owner = word(rt, handle);
-    ctx.gpr[16] = owner;
-    if (owner == 0u) call_keeping_a1(rt, ctx, 0x08A5BB7Cu, {0x08C9D3BCu});
-    const u32 middle = call_keeping_a1(rt, ctx, 0x08854678u, {owner});
-    ctx.gpr[16] = middle;
-    call_keeping_a1(rt, ctx, 0x08A5B9ECu, {handle});
-    const u32 object = call_keeping_a1(rt, ctx, 0x088A5D0Cu, {middle});
-    ctx.gpr[16] = object;
-    const u32 buffer = call_keeping_a1(rt, ctx, 0x08B2B5E0u, {0x60u});
-    u32 source = object + 0x1E8u;
-    u32 target = buffer;
-    const u32 end = object + 0x248u;
-    do {
-        const u32 w0 = word(rt, source);
-        const u32 w1 = word(rt, source + 4u);
-        const u32 w2 = word(rt, source + 8u);
-        const u32 w3 = word(rt, source + 0xCu);
-        put(rt, target, w0);
-        source += 0x10u;
-        target += 0x10u;
-        put(rt, target - 0xCu, w1);
-        put(rt, target - 8u, w2);
-        put(rt, target - 4u, w3);
-    } while (source != end);
-    ctx.gpr[16] = source;
-    call_keeping_a1(rt, ctx, 0x08A52AB8u, {ctx.gpr[29], word(rt, 0x08CE2D00u), buffer, 0xFFFFFFFFu, 0x0884F734u, 0u});
-    const u32 line = word(rt, ctx.gpr[29]);
-    ctx.gpr[5] = line;  // loaded in the branch's delay slot: a1 on both paths
-    if (text != ctx.gpr[29]) call_keeping_a1(rt, ctx, 0x08A5BAD8u, {text, line});
-    call_keeping_a1(rt, ctx, 0x08A5B9ECu, {ctx.gpr[29]});
-    const u32 counter = word(rt, 0x08CE2CECu) + 1u;
-    put(rt, 0x08CE2CECu, counter);
-    ctx.gpr[2] = counter;
-    ctx.gpr[3] = 0x08CE0000u;
-}
-
 // 0x08BE78E8 (a0 = the destination elements, a1 = how many, a2 = the element copied from): each element is 0x60 bytes —
 // words 4 and 8, floats 0xC..0x1C, the vtable 0x08CCFF88 at 0 — and each half (destination + 0x20 and + 0x40) is copied with
 // 0x0896418C, the halves' word 0x10 taken from the source's 0x30 and 0x50.
@@ -464,4 +418,3 @@ void func_08850080(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_20_p31::name, gt::ReturnKind::kind)
-NEW20(0x08850080u, func_08850080, Word);

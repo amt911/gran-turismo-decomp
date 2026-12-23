@@ -179,73 +179,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // 0x08AA3AF8 (a0 = the output string, a2 = pointer to the holder): three objects at holder+0/+4/+8 each answer float +0x54
 // (a, b, c); the result a + c*(b - a) is formatted into the output. v0 = the release.
 
-// 0x08AB6564 (a0 = the output string): a lookup (0x08AB61DC), its byte (0x08AB5EFC), a record built by 0x08C00AD4 from that
-// byte and a one-byte range at sp+1, then 0x08A6D2D4 formats the record into the output; the record is released. v0 = the
-// record's release, or the shared empty block's address.
-void func_08AB6564(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(0xCu);
-    const u32 record = frame.at(4u);
-    const u32 text_local = frame.at(8u);
-    ctx.gpr[19] = local;
-    ctx.gpr[18] = out;
-    ctx.gpr[20] = record;
-    ctx.gpr[17] = text_local;
-    call(rt, ctx, 0x08AB61DCu, {local});
-    const u32 holder = word(rt, local);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB4034u});
-    const u32 value = call(rt, ctx, 0x08AB5EFCu, {holder});
-    put8(rt, frame.at(2u), value);
-    call(rt, ctx, 0x08A5B9ECu, {local});
-    call(rt, ctx, 0x08C00AD4u, {record, frame.at(2u), 1u, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {text_local, record});
-    if (out != text_local) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text_local)});
-    call(rt, ctx, 0x08A5B9ECu, {text_local});
-    const u32 block = word(rt, record);
-    const u32 inner = block - 0xCu;
-    if (inner == 0x08D74FD0u) {
-        ctx.gpr[2] = 0x08D74FD0u;
-        return;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return;
-    ctx.gpr[2] = call(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-}
-// func_08AB6564 with other constants:
-void func_08AB3168(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 local = frame.at(0xCu);
-    const u32 record = frame.at(4u);
-    const u32 text_local = frame.at(8u);
-    ctx.gpr[19] = local;
-    ctx.gpr[18] = out;
-    ctx.gpr[20] = record;
-    ctx.gpr[17] = text_local;
-    call(rt, ctx, 0x08AB2D80u, {local});
-    const u32 holder = word(rt, local);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB3BA0u});
-    const u32 value = call(rt, ctx, 0x08AB2BCCu, {holder});
-    put8(rt, frame.at(2u), value);
-    call(rt, ctx, 0x08A5B9ECu, {local});
-    call(rt, ctx, 0x08C00AD4u, {record, frame.at(2u), 1u, frame.at(1u)});
-    call(rt, ctx, 0x08A6D2D4u, {text_local, record});
-    if (out != text_local) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text_local)});
-    call(rt, ctx, 0x08A5B9ECu, {text_local});
-    const u32 block = word(rt, record);
-    const u32 inner = block - 0xCu;
-    if (inner == 0x08D74FD0u) {
-        ctx.gpr[2] = 0x08D74FD0u;
-        return;
-    }
-    if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {block - 4u, 0xFFFFFFFFu})) > 0) return;
-    ctx.gpr[2] = call(rt, ctx, 0x08B8542Cu, {inner, frame.at(0u)});
-}
-
 // 0x08AB9B04 (no arguments): walks the global list at 0x08D7717C and inserts each node's record (the first table entry whose
 // +8 value is not below the record's) into the global table at 0x08CFFA10, then runs +0x10 on every remaining entry and
 // tail-calls 0x08ABA264.
@@ -289,5 +222,3 @@ void func_08AB3168(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p17::name, gt::ReturnKind::kind)
 
-NEW956(0x08AB6564u, func_08AB6564, Word);
-NEW956(0x08AB3168u, func_08AB3168, Word);

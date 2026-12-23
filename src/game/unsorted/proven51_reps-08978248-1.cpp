@@ -215,57 +215,6 @@ u32 clone_nodes(Runtime &rt, AllegrexContext &ctx, u32 address, u32 second_copy)
 // object's vtable runs with (0x538 object, sp, word(this + 0xA8), word(word(this + 0xA8)+0x28), word(this + 0xA8)'s copy,
 // flag); when it answers nonzero the words at this + 0x560..0x574 are cleared. Answers 1 or 0.
 
-// 0x08978248 (a0 = a scratch object, a1 = a scene, a2 = a count, a3 = a four-pointer block, f12 = a value): when a2 is
-// below 4 only the destructor of the scratch object at sp runs. Otherwise the four pointers at a3.. are each checked
-// (0x08A5BB7C(0x08CA2F94) for the scene, 0x08CA2F84 for a pointer) and their virtual +0x54 read: the four floats go to
-// 0x089772E0(the scratch object's word, f12..f15) and then the scratch object is released with 0x08A5B9EC(sp).
-void func_08978248(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    SavedFloats floats(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    // The float saves of the prologue are real stores in the frame, visible to every callee.
-    put(rt, frame.at(0x28u), std::bit_cast<u32>(ctx.fpr[22]));
-    put(rt, frame.at(0x24u), std::bit_cast<u32>(ctx.fpr[21]));
-    put(rt, frame.at(0x20u), std::bit_cast<u32>(ctx.fpr[20]));
-    const u32 block = ctx.gpr[7];
-    ctx.gpr[17] = block;
-    const bool short_form = static_cast<s32>(ctx.gpr[6]) < 4;
-    ctx.gpr[16] = short_form ? 1u : 0u;  // the asm keeps `a2 < 4` in s0 across the first call
-    ctx.gpr[4] = frame.at(0u);
-    call_result(rt, ctx, 0x08978000u, {frame.at(0u), ctx.gpr[5], ctx.gpr[6], block});
-    const u32 scene = word(rt, frame.at(0u));  // the delay slot of the branch loads s2 on both paths
-    ctx.gpr[18] = scene;
-    if (!short_form) {
-        if (scene == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA2F94u});
-        float values[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        for (u32 i = 0; i < 4u; ++i) {
-            const u32 object = ctx.gpr[16] = word(rt, block + 4u * i);
-            if (object == 0u) call_result(rt, ctx, 0x08A5BB7Cu, {0x08CA2F84u});
-            const u32 vtable = word(rt, object);
-            const u32 target = word(rt, vtable + 0x54u);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = target;
-            ctx.gpr[4] = object;
-            const GuestResult answer = call_indirect(rt, ctx, target, {object}, {});
-            ctx.gpr[2] = answer.v0;
-            ctx.gpr[3] = answer.v1;
-            ctx.fpr[0] = answer.f0;
-            values[i] = answer.f0;
-            if (i == 0u) ctx.fpr[22] = answer.f0;
-            if (i == 1u) ctx.fpr[21] = answer.f0;
-            if (i == 2u) ctx.fpr[20] = answer.f0;
-            if (i == 3u) ctx.fpr[15] = answer.f0;
-        }
-        ctx.fpr[12] = ctx.fpr[22];
-        ctx.fpr[13] = ctx.fpr[21];
-        ctx.fpr[14] = ctx.fpr[20];
-        ctx.gpr[4] = scene;
-        call_floats(rt, ctx, 0x089772E0u, {scene}, {values[0], values[1], values[2], values[3]});
-    }
-    ctx.gpr[4] = frame.at(0u);
-    call_result(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x089CDC0C (a0 = this, a1 = an object, a2 = a key): with a key, 0x089BB6C0(sp + 8, key) then 0x08969244(sp + 0xC, sp + 8)
 // and the release of sp + 8; the object at sp + 0xC must be there (0x08A5BB7C(0x08CA6984) otherwise) and 0x0896A7B0 takes
 // it with 1, 0x089CDA4C(this, object, sp + 0xC) and 0x089CD49C(sp + 4, this) run, the object at sp + 4 is released with
@@ -557,4 +506,3 @@ void compare_records(Runtime &rt, AllegrexContext &ctx, u32 message, bool flag_w
 } // namespace gt::game
 
 #define NEW20(address, name, kind) GT_DECOMP(address, gt::game::new_batch_20_p51::name, gt::ReturnKind::kind)
-NEW20(0x08978248, func_08978248, Word);

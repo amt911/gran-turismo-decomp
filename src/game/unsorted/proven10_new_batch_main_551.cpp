@@ -166,36 +166,6 @@ void copy_built_text(Runtime &rt, AllegrexContext &ctx, u32 field, u32 suffix) {
 // (0x08C301B0 with the word at +0x14), and finally this itself goes to 0x08A5BB5C and to 0x08A5BC54(0x80, 4).
 
 // --- 0x08AAF720 (a0 = the output object, a1 = a described object) ----------------------------------------------
-// 0x08AAB5DC(sp + 4) opens a message, 0x08AABA8C(sp + 4, 0x08CB3A44) answers its handle; the object's virtual at +0x24
-// answers a value that 0x08A7BDB0 turns into a text, and the handle is fed 0x08CB3A48, 0x08CB3A58 and 0x08CB3A5C with the
-// object's +0x14 / +0x18 in between (0x08AAB710 / 0x08AAB8F0). 0x08AAB540(sp + 4) is the assembled text, handed to
-// 0x08B88F44(output, text); the message's block is released and v0 = output.
-void func_08AAF720(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const u32 described = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 message = frame.at(4u);  // s2
-    ctx.gpr[19] = output;              // s3
-    ctx.gpr[18] = message;
-    ctx.gpr[16] = described;           // s0
-    call_set(rt, ctx, 0x08AAB5DCu, {message});
-    const u32 handle = call_value(rt, ctx, 0x08AABA8Cu, {message, 0x08CB3A44u});
-    ctx.gpr[17] = handle;  // s1
-    const u32 member = call_indirect(rt, ctx, word(rt, word(rt, described) + 0x24u), {described});
-    const u32 text = call_value(rt, ctx, 0x08A7BDB0u, {member});
-    const u32 second = call_value(rt, ctx, 0x08AABA8Cu, {handle, text});
-    const u32 third = call_value(rt, ctx, 0x08AABA8Cu, {second, 0x08CB3A48u});
-    const u32 fourth = call_value(rt, ctx, 0x08AAB710u, {third, described + 0x14u});
-    const u32 fifth = call_value(rt, ctx, 0x08AABA8Cu, {fourth, 0x08CB3A58u});
-    const u32 sixth = call_value(rt, ctx, 0x08AAB8F0u, {fifth, word(rt, described + 0x18u)});
-    call_set(rt, ctx, 0x08AABA8Cu, {sixth, 0x08CB3A5Cu});
-    const u32 assembled = call_value(rt, ctx, 0x08AAB540u, {message});
-    call_set(rt, ctx, 0x08B88F44u, {output, assembled});
-    release_shared(rt, ctx, message, frame.at(0u));
-    ctx.gpr[2] = output;
-}
-
 // --- 0x08B44698 (a0 = this, a1 = a request, a2 = passed on) ---------------------------------------------------
 // The record of the block at this + 0x8DC for word(request) (0x08B3F210) or, when that answers nothing, for the key at
 // request + 0x1A (0x08B3F144); a record whose word +8 is not word(request) answers 0. When the object's virtual at +0xA0
@@ -328,4 +298,3 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_p10::name, gt::ReturnKind::kind)
 
-NEW551(0x08AAF720u, func_08AAF720, Word);

@@ -298,46 +298,6 @@ inline TailTarget bind_child(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     return {target, last, third_holder, true};
 }
 
-// func_0886E9FC(this, flag, object): func_0886A8B8(this, flag, object) first; a non-zero flag returns that call's v0. Otherwise the child c = this[0x70][0x78], when set, has its virtual slot 0x2C called (c) and is cleared; a null `object`
-// returns; else this[0x70][0x78] = object's virtual slot 0x18 (answer of the call (object)) and bind_child(this, 0x70, 0x78, 0x12, D_08B95638) finishes (the tail call).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the release of an existing child (this[0x70][0x78] non-null: the virtual slot 0x2C call and the clearing store, 0x0886EA38-0x0886EA4C) never ran: the slot was empty in every compared case. A non-zero flag, a null object and a new child (the virtual slot 0x18 call, bind_child and the tail call) were compared.
-void func_0886E9FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], flag = ctx.gpr[5], object = ctx.gpr[6];
-    TailTarget tail;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[18] = self;
-        ctx.gpr[16] = flag;
-        ctx.gpr[17] = object;
-        (void)call_keep(rt, ctx, 0x0886A8B8u, {self, flag, object});
-        if (flag != 0u) return;
-        const std::uint32_t current = word(rt, word(rt, self + 0x70u) + 0x78u);
-        ctx.gpr[2] = current;
-        ctx.gpr[4] = current;
-        if (current != 0u) {
-            const std::uint32_t vtable = word(rt, current), function = word(rt, vtable + 0x2Cu);
-            ctx.gpr[2] = vtable;
-            ctx.gpr[3] = function;
-            (void)call_keep(rt, ctx, function, {current});
-            const std::uint32_t holder = word(rt, self + 0x70u);
-            ctx.gpr[2] = holder;
-            put(rt, holder + 0x78u, 0u);
-        }
-        ctx.gpr[4] = object;  // the delay slot of the test: it runs on both paths
-        if (object == 0u) return;
-        const std::uint32_t vtable = word(rt, object), function = word(rt, vtable + 0x18u);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = function;
-        const std::uint32_t holder = word(rt, self + 0x70u);
-        ctx.gpr[16] = holder;  // the delay slot of the jalr: it runs before the call
-        const std::uint32_t created = call_keep(rt, ctx, function, {object});
-        put(rt, holder + 0x78u, created);
-        tail = bind_child(rt, ctx, self, 0x70u, 0x78u, 0x12u, 0x08B95638u);
-    }
-    if (tail.taken) tail_call(ctx, tail.target, {tail.object, 0x08B95638u, tail.holder});
-}
-
 // func_088702AC(this, flag, object): a non-zero flag returns at once (v0 untouched). Otherwise the child c = this[0xC][0x80], when set, has its virtual slot 0x2C called (c) and is cleared; a null `object` returns; else
 // this[0xC][0x80] = object's virtual slot 0x18 (answer of the call (object)) and bind_child(this, 0xC, 0x80, 0xD, D_08B964C4) finishes (the tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the release of an existing child (this[0xC][0x80] non-null: the virtual slot 0x2C call and the clearing store, 0x088702DC-0x088702F0) never ran: the slot was empty in every compared case. A non-zero flag, a null object and a new child (the virtual slot 0x18 call, bind_child and the tail call) were compared.
@@ -376,51 +336,6 @@ void func_088702AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (tail.taken) tail_call(ctx, tail.target, {tail.object, 0x08B964C4u, tail.holder});
 }
 
-// func_088713A4(this, flag, object): the same with the child stored at the first word of the holder this[0xC] (no field offset): a non-zero flag returns at once (v0 untouched); the child c = this[0xC][0] (s0 = this[0xC]), when set, has
-// its virtual slot 0x2C called (c) and is cleared (s0 read again); then this[0xC][0] = object's virtual slot 0x18 (answer of the call (object); v0 = 0 when object is null, the delay slot of the test sets it before it) and
-// bind_child(this, 0xC, 0, 5, D_08B96774) finishes (a null child returns with v0 = this[0xC]).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-null `object` (the virtual slot 0x18 call and the store of its answer, 0x08871404-0x08871414) never occurred, so bind_child only ever saw a null child and returned (v0 = this[0xC]); the part behind a non-null child (0x08871424-0x08871498, the tail call) was compared only through func_0886E9FC and func_088702AC, which share it with other offsets, and is read from this function's asm only. The release of an existing child (0x088713D0-0x088713F4) and a non-zero flag were compared.
-void func_088713A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], flag = ctx.gpr[5], object = ctx.gpr[6];
-    TailTarget tail;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegs saved(ctx);
-        ctx.gpr[18] = self;
-        ctx.gpr[17] = object;
-        if (flag != 0u) return;
-        std::uint32_t container = word(rt, self + 0xCu);
-        ctx.gpr[16] = container;
-        ctx.gpr[19] = self + 0xCu;
-        const std::uint32_t current = word(rt, container);
-        ctx.gpr[2] = current;
-        ctx.gpr[4] = current;
-        if (current != 0u) {
-            const std::uint32_t vtable = word(rt, current), function = word(rt, vtable + 0x2Cu);
-            ctx.gpr[2] = vtable;
-            ctx.gpr[3] = function;
-            (void)call_keep(rt, ctx, function, {current});
-            const std::uint32_t holder = word(rt, self + 0xCu);
-            ctx.gpr[2] = holder;
-            put(rt, holder, 0u);
-            container = word(rt, self + 0xCu);
-            ctx.gpr[16] = container;
-        }
-        ctx.gpr[4] = object;  // the delay slot of the test: it runs on both paths
-        ctx.gpr[2] = 0u;      // ... and so does `v0 = 0`
-        std::uint32_t created = 0u;
-        if (object != 0u) {
-            const std::uint32_t vtable = word(rt, object), function = word(rt, vtable + 0x18u);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = function;
-            created = call_keep(rt, ctx, function, {object});
-        }
-        put(rt, container, created);
-        tail = bind_child(rt, ctx, self, 0xCu, 0u, 5u, 0x08B96774u);
-    }
-    if (tail.taken) tail_call(ctx, tail.target, {tail.object, 0x08B96774u, tail.holder});
-}
-
 // The ll / sc decrement of a counter (one thread: a plain load and store): the old value is left in a0, v0 = 1 (the sc's success flag, which the delay slot of its retry branch re-sets) and v1 the address.
 inline std::uint32_t atomic_decrement(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t address) {
     const std::uint32_t old = word(rt, address);
@@ -429,56 +344,6 @@ inline std::uint32_t atomic_decrement(psprecomp::Runtime &rt, psprecomp::Allegre
     ctx.gpr[4] = old;
     ctx.gpr[2] = 1u;
     return old;
-}
-
-// func_0887D4EC(this): func_0887D3BC(this) first; then two reference-counted objects, o1 = this[0x5C] and o2 = this[0x54], are let go the same way: the strong counter at +4 is decremented and when it was 1 the virtual slot 8 runs on the object,
-// then the weak counter at +8 is decremented and when it was 1 the virtual slot 0xC runs. For o1 both are calls; for o2 the weak step is the tail call (the object's virtual slot 0xC, a0 = o2). A null object is skipped (o1) or
-// returns (o2). v0 is 1 after a decrement that did not lead to a call, the call's v0 after one that did, and (a null o2) whatever the earlier code left.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): o2 = this[0x54] was null in every compared case (the return at 0x0887D570), so its half - the strong decrement (0x0887D578-0x0887D58C), the virtual slot 8 (0x0887D594-0x0887D5A0), the weak decrement (0x0887D5A4-0x0887D5BC) and the tail call to the virtual slot 0xC (0x0887D5C4-0x0887D5DC) - and the exits of o1 whose counter was not 1 (the `bnel` at 0x0887D524 and 0x0887D554) are read from the asm only. o1 was never null and both of its counters were always 1, so the slots 8 and 0xC always ran.
-void func_0887D4EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t tail_target = 0u, tail_object = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[17] = self;
-        (void)call_keep(rt, ctx, 0x0887D3BCu, {self});
-        std::uint32_t object = word(rt, self + 0x5Cu);
-        ctx.gpr[16] = object;
-        ctx.gpr[3] = object + 4u;  // the delay slot of the test: it runs on both paths
-        if (object != 0u && atomic_decrement(rt, ctx, object + 4u) == 1u) {
-            const std::uint32_t vtable = word(rt, object), function = word(rt, vtable + 8u);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = function;
-            ctx.gpr[4] = object;
-            (void)call_keep(rt, ctx, function, {object});
-            if (atomic_decrement(rt, ctx, object + 8u) == 1u) {
-                const std::uint32_t weak_vtable = word(rt, object), weak_function = word(rt, weak_vtable + 0xCu);
-                ctx.gpr[3] = weak_vtable;
-                ctx.gpr[2] = weak_function;
-                ctx.gpr[4] = object;
-                (void)call_keep(rt, ctx, weak_function, {object});
-            }
-        }
-        object = word(rt, self + 0x54u);
-        ctx.gpr[16] = object;
-        ctx.gpr[3] = object + 4u;
-        if (object == 0u) return;
-        if (atomic_decrement(rt, ctx, object + 4u) != 1u) return;
-        const std::uint32_t vtable = word(rt, object), function = word(rt, vtable + 8u);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = function;
-        ctx.gpr[4] = object;
-        (void)call_keep(rt, ctx, function, {object});
-        if (atomic_decrement(rt, ctx, object + 8u) != 1u) return;
-        const std::uint32_t weak_vtable = word(rt, object);
-        ctx.gpr[2] = weak_vtable;
-        ctx.gpr[4] = object;
-        tail_target = word(rt, weak_vtable + 0xCu);
-        tail_object = object;
-        ctx.gpr[25] = tail_target;
-    }
-    tail_call(ctx, tail_target, {tail_object});
 }
 
 // func_089A0F88(out, arg, mode, third) and func_089A1084 (the same with other callees: getter / setter): a float property of the object o that func_089A0D48(holder, arg, ...) fills in (a null o: func_08A5BB7C(D_08CA4AE0) first).
@@ -603,55 +468,6 @@ void func_08B0A458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = child;
 }
 
-// func_088A1854(this, index, position, f12 = distance): the element e = this[8] + 1072 * (halfword this[0x10][index]); when e's virtual slot 0x7C (called with (e)) answers non-zero: the pool p = func_0894CFF8(this[0x54], index) and
-// func_0894106C(p, index, -1, -1, 1, f12..f14 = the three floats at *position, f15 = distance), then the function ends with a tail call to e's virtual slot 0x30 with (e, 0). A zero answer returns (v0 = 0).
-// f20 holds the distance and is saved.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a zero answer of the virtual slot 0x7C (the `beqz` at 0x088A18BC, target 0x088A1920, v0 = 0) never occurred: every compared case made the calls and the tail call.
-void func_088A1854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], index = ctx.gpr[5], position = ctx.gpr[6];
-    const float distance = ctx.fpr[12];
-    std::uint32_t tail_target = 0u, tail_element = 0u;
-    {
-        GuestFrame frame(ctx, 0x30u);
-        SavedRegs saved(ctx);
-        SavedFloat saved_f20(ctx, 20u);
-        ctx.gpr[19] = position;
-        ctx.gpr[18] = self;
-        ctx.gpr[16] = index;
-        ctx.fpr[20] = distance;
-        const std::int32_t entry = half_at(rt, word(rt, self + 0x10u) + index * 2u);
-        const std::uint32_t array = word(rt, self + 8u);
-        ctx.gpr[5] = array;
-        const std::uint32_t element = array + static_cast<std::uint32_t>(entry) * 1072u;
-        ctx.gpr[17] = element;
-        const std::uint32_t vtable = word(rt, element), function = word(rt, vtable + 0x7Cu);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = function;
-        ctx.gpr[4] = element;
-        const std::uint32_t answer = call_keep(rt, ctx, function, {element});
-        ctx.gpr[5] = index;  // the delay slot of the test: it runs on both paths
-        if (answer == 0u) return;
-        const std::uint32_t pool = call_keep(rt, ctx, 0x0894CFF8u, {word(rt, self + 0x54u), index});
-        const float x = float_at(rt, position), y = float_at(rt, position + 4u), z = float_at(rt, position + 8u);
-        ctx.fpr[15] = distance;
-        ctx.fpr[14] = z;
-        ctx.fpr[12] = x;
-        ctx.fpr[13] = y;
-        ctx.gpr[4] = pool;
-        ctx.gpr[6] = 0xFFFFFFFFu;
-        ctx.gpr[7] = 0xFFFFFFFFu;
-        (void)call_keep(rt, ctx, 0x0894106Cu, {pool, index, 0xFFFFFFFFu, 0xFFFFFFFFu, 1u}, {x, y, z, distance});
-        const std::uint32_t last_vtable = word(rt, element);
-        ctx.gpr[3] = last_vtable;
-        ctx.gpr[4] = element;
-        tail_target = word(rt, last_vtable + 0x30u);
-        ctx.gpr[25] = tail_target;
-        ctx.gpr[5] = 0u;
-        tail_element = element;
-    }
-    tail_call(ctx, tail_target, {tail_element, 0u});
-}
-
 
 }  // namespace
 }  // namespace hot_batch_89
@@ -715,11 +531,7 @@ HOT89(0x08A45788u, func_08A45788, Word);
 HOT89(0x08A45B0Cu, func_08A45B0C, Word);
 HOT89(0x08A45E90u, func_08A45E90, Word);
 HOT89(0x08A46B74u, func_08A46B74, Word);
-HOT89(0x0886E9FCu, func_0886E9FC, Word);
 HOT89(0x088702ACu, func_088702AC, Word);
-HOT89(0x088713A4u, func_088713A4, Word);
-HOT89(0x0887D4ECu, func_0887D4EC, Word);
 HOT89(0x089A0F88u, func_089A0F88, Word);
 HOT89(0x089A1084u, func_089A1084, Word);
 // Not registered (no compared case changed memory): HOT89(0x08B0A458u, func_08B0A458, Word);
-HOT89(0x088A1854u, func_088A1854, Word);

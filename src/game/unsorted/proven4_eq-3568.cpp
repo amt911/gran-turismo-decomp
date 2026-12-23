@@ -45,42 +45,6 @@ void copy_vector(Runtime &rt, u32 to, u32 from) {
     put(rt, to + 4u, y);
 }
 
-// Once func_089A8EA8 agrees: with no current element (index < 0) the virtual +0x140 runs; with an element whose two
-// floats +8 and +0xC are both positive, virtual +0x13C runs and then virtual +0x144 with the element.
-void func_089A8F34(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    ctx.gpr[16] = self;
-    if (call(rt, ctx, 0x089A8EA8u, {self}) == 0u) {
-        ctx.gpr[16] = saved_s0;
-        return;
-    }
-    const u32 index = word(rt, self + 0x5Cu);
-    if (static_cast<s32>(index) < 0) {
-        const u32 table = word(rt, self);
-        const u32 target = word(rt, table + 0x140u);
-        ctx.gpr[2] = table;
-        ctx.gpr[16] = saved_s0;
-        tail_call(ctx, target, {self});
-        return;
-    }
-    const u32 element = word(rt, self + 0x58u) + (index << 4u);
-    ctx.gpr[2] = element;
-    if (!(0.0f < float_at(rt, element + 8u)) || !(0.0f < float_at(rt, element + 0xCu))) {
-        ctx.gpr[16] = saved_s0;
-        return;
-    }
-    call(rt, ctx, word(rt, word(rt, self) + 0x13Cu), {self});
-    const u32 table = word(rt, self);
-    const u32 current = word(rt, self + 0x5Cu);
-    const u32 elements = word(rt, self + 0x58u);
-    const u32 target = word(rt, table + 0x144u);
-    ctx.gpr[2] = table;
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, target, {self, elements + (current << 4u)});
-}
-
 // The 64-bit time left until the deadline at self[0x130][0x38], capped at 60000; 0 once reached or when
 // func_088DAA84 answers non-zero; 60000 with no deadline.
 
@@ -108,4 +72,3 @@ void func_089A8F34(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3568_p4::name, gt::ReturnKind::kind)
-NEWM(0x089A8F34u, func_089A8F34, Word);

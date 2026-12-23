@@ -381,29 +381,6 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 
 
 
-// 0x089CB3F4 (a0 = this): the destructor of a record with four container triples. The vtable 0x08CC9FD8 goes to word(this)
-// and 0x08CCA230 to word(this + 0x38); the triples at +0x150 and +0x144 are walked by 0x08C01F00 and those at +0x138 and
-// +0x12C by 0x08BEEA84 (the flag each one writes sits at sp + 3, + 2, + 1 and + 0), each released through 0x08A5BC54 with
-// 4-byte elements for the latter two; 0x08A0DD40(this) finishes.
-void func_089CB3F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 words = self + 0x12Cu;
-    const u32 words2 = self + 0x144u;
-    ctx.gpr[20] = words;
-    ctx.gpr[19] = self + 0x138u;
-    ctx.gpr[18] = words2;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = self + 0x150u;
-    put(rt, self, 0x08CC9FD8u);
-    put(rt, self + 0x38u, 0x08CCA230u);
-    release_range(rt, ctx, self + 0x150u, 0x08C01F00u, frame.at(3u), false);
-    release_range(rt, ctx, words2, 0x08C01F00u, frame.at(2u), false);
-    release_range(rt, ctx, self + 0x138u, 0x08BEEA84u, frame.at(1u), true);
-    release_range(rt, ctx, words, 0x08BEEA84u, frame.at(0u), true);
-    call(rt, ctx, 0x08A0DD40u, {self});
-}
-
 // 0x08C64BB4 (a0 unused, a1 and a2 = two word pairs, a3 = a byte flag, t0, t1, t2): the pairs' words go to the block at
 // sp + 0x14 / sp + 0x1C, sp + 8 gets the empty marker 0x08D774A4 and 0x08C637BC (flag set) or 0x08C61C54 (clear) is called
 // with (a0, sp + 0x1C, sp + 0x14, t0, t1, sp + 8); its (v0, v1) go over the blocks at sp + 0x1C and sp + 0x30. Then
@@ -418,4 +395,3 @@ void func_089CB3F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195_p14::name, gt::ReturnKind::kind)
-NEW195(0x089CB3F4u, func_089CB3F4, Word);

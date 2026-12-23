@@ -411,55 +411,6 @@ void func_088E9258(Runtime &rt, AllegrexContext &ctx) {
 // fraction)) and (1 - amount) * scale, rotated. v0 is 0x08C93A40 + 4 * the rotation (0 when it is out of range) and is
 // left alone by the f13 == 0 return.
 
-// 0x08937918 (a0 = this, a2 / a3 = the two sources, t0 = the word written): 0x0893656C(this) answering 0 lets
-// 0x08936578(this, its a1, a2, a3) run, then 0x08939920(this + 0x1F4); -1 ends it with 0. 0x08938EF0(this + 0x1F4) is
-// the record, 0x08B0CC04(sp + 0x108), 0x08B7BB6C(sp + 8, this + 0xC), 0x08B7B9AC(sp + 8, 0x08CA2220) and
-// 0x08B0C99C(sp + 0x108, sp + 8, 0, 0) run, and when that is not negative 0x08B0C5C0(sp + 0x108, 0, word(record + 4), 0),
-// 0x08937AF4(word(record + 8)) (the answer) is 0x08B0C650(sp + 0x108, {answer, word(record + 8)}), 0x08B0C778(sp +
-// 0x108) and *t0 = word(record + 8). 0x08B0C808(sp + 0x108) always finishes; v0 = the answer (0 when nothing ran).
-void func_08937918(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x240u);
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 slot = ctx.gpr[8];
-    ctx.gpr[19] = self;
-    ctx.gpr[17] = third;
-    ctx.gpr[16] = second;
-    ctx.gpr[21] = slot;
-    ctx.gpr[20] = self + 0x1F4u;
-    const GuestResult first = call_setf(rt, ctx, 0x0893656Cu, {self}, {});
-    const GuestResult preparer = call_setf(rt, ctx, 0x08936578u, {self, first.a1, second, third}, {});
-    if (first.v0 != 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const GuestResult gate = call_setf(rt, ctx, 0x08939920u, {self + 0x1F4u, preparer.v0}, {});
-    if (gate.v0 == 0xFFFFFFFFu) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 record = call_set(rt, ctx, 0x08938EF0u, {self + 0x1F4u, gate.v0});
-    call_set(rt, ctx, 0x08B0CC04u, {frame.at(0x108u)});
-    call_set(rt, ctx, 0x08B7BB6Cu, {frame.at(8u), self + 0xCu});
-    call_set(rt, ctx, 0x08B7B9ACu, {frame.at(8u), 0x08CA2220u});
-    const u32 opened = call_set(rt, ctx, 0x08B0C99Cu, {frame.at(0x108u), frame.at(8u), 0u, 0u});
-    u32 answer = 0u;
-    if (static_cast<s32>(opened) >= 0) {
-        call_set(rt, ctx, 0x08B0C5C0u, {frame.at(0x108u), 0u, word(rt, record + 4u), 0u});
-        answer = call_set(rt, ctx, 0x08937AF4u, {word(rt, record + 8u)});
-        // The pair 0x08B0C650 reads: {buffer, size} at sp + 0 / sp + 4 (the buffer is stored in the jal's delay slot).
-        put(rt, frame.at(4u), word(rt, record + 8u));
-        put(rt, frame.at(0u), answer);
-        call_set(rt, ctx, 0x08B0C650u, {frame.at(0x108u), frame.at(0u)});
-        call_set(rt, ctx, 0x08B0C778u, {frame.at(0x108u)});
-        put(rt, slot, word(rt, record + 8u));
-    }
-    call_set(rt, ctx, 0x08B0C808u, {frame.at(0x108u)});
-    ctx.gpr[2] = answer;
-}
-
 } // namespace
 } // namespace new_batch_main_971
 } // namespace gt::game
@@ -469,4 +420,3 @@ NEW971(0x08B6C020u, func_08B6C020, Float);
 NEW971(0x08ACB910u, func_08ACB910, Word);
 NEW971(0x08B062BCu, func_08B062BC, Word);
 NEW971(0x088E9258u, func_088E9258, Word);
-NEW971(0x08937918u, func_08937918, Word);

@@ -267,36 +267,6 @@ private:
 // 0x08CDA8F8, the halfword at +8, zeros at +4 and +0x10, the shared records at +0x18 / +0x20 with one more reference
 // on each (their word +4) and the vtable 0x08CDA908 at +0x14 / +0x1C.
 
-// 0x08B628BC (a0 = this, a1 / a2 / a3 = three values): 0x08B62884(this, a1, a2, a3) first; when it answers zero the
-// object at *(this + 8) runs its slot 0x18 with itself. v0 / v1 = 1, or the slot's answer.
-void func_08B628BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = third;
-    ctx.gpr[17] = second;
-    ctx.gpr[16] = first;
-    const u32 handled = call_set(rt, ctx, 0x08B62884u, {self, first, second, third});
-    // Reloaded from s0-s2 before the branch; v1 = 1 is its delay slot (it replaces the callee's v1).
-    ctx.gpr[5] = first;
-    ctx.gpr[6] = second;
-    ctx.gpr[7] = third;
-    ctx.gpr[3] = 1u;
-    if (handled == 0u) {
-        const u32 object = word(rt, self + 8u);
-        const u32 table = word(rt, object);
-        const u32 slot = word(rt, table + 0x18u);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = slot;
-        ctx.gpr[3] = call_set(rt, ctx, slot, {object, first, second, third});
-    }
-    ctx.gpr[2] = ctx.gpr[3];
-}
-
 // 0x08B75204 (a0 = table, a1 = this): 0x08B7450C(table) first; the index at this + 0x9BC below 0x133 selects a byte of
 // 0x08D72BB4: kind 4 clears bit 0 of the word at table + index * 4 and stores it at table + 0x4D0 and back; every other
 // index or kind goes on in 0x08B77B04 (which does not return).
@@ -425,7 +395,6 @@ void func_08B628BC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p14::name, gt::ReturnKind::kind)
-NEW16(0x08B628BCu, func_08B628BC, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

@@ -440,29 +440,6 @@ void func_08ACC070(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B0A13C (a0 = object): under the lock at +0x48, packs the bytes of the 16-slot ring at object + 8 from the
 // index at +4 up to the one at +0 into a word (byte n << 8 * n), unlocks and returns it.
 
-// 0x08B10B38 (a0 = this, a1 = other): locks this + 0x14 and other + 4 (0x08B34888), 0x08B1FCD4(this + 0x4C,
-// other + 0x3C) moves the pair, other + 0xA4 is cleared, the second lock is released (0x08B34B24), 0x08B10A7C(this,
-// other) runs and 0x08B34B24(this + 0x14) finishes.
-void func_08B10B38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first_lock = self + 0x14u;
-    const u32 second_lock = other + 4u;
-    ctx.gpr[19] = first_lock;
-    ctx.gpr[18] = second_lock;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = other;
-    call_set(rt, ctx, 0x08B34888u, {first_lock});
-    call_set(rt, ctx, 0x08B34888u, {second_lock});
-    call_set(rt, ctx, 0x08B1FCD4u, {self + 0x4Cu, other + 0x3Cu});
-    put(rt, other + 0xA4u, 0u);  // the jal's delay slot
-    call_set(rt, ctx, 0x08B34B24u, {second_lock});
-    call_set(rt, ctx, 0x08B10A7Cu, {self, other});
-    tail_call(ctx, 0x08B34B24u, {first_lock});
-}
-
 // 0x08B1728C (a0 = object): 0x08B0CC04(sp) primes a 0x130-byte block, then the object's state words are set (-1 at
 // +0x19F8, sp at +0x19E0, bytes +0x19DC / +0x19EC / +0x19F0 / +0x19FC zero) and the six members at +0x18D4 .. +0x19B0
 // are primed (0x08B28C74); 0x08B0C808(sp) finishes.
@@ -500,7 +477,6 @@ void func_08B10B38(Runtime &rt, AllegrexContext &ctx) {
 NEW16(0x08A3DBDCu, func_08A3DBDC, Word);
 NEW16(0x0887B060u, func_0887B060, Word);
 NEW16(0x088FE99Cu, func_088FE99C, Word);
-NEW16(0x08B10B38u, func_08B10B38, Word);
 NEW16(0x08ACC070u, func_08ACC070, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot

@@ -297,38 +297,6 @@ void func_088858B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put(rt, self + 0x18Cu, 0u);
 }
-void func_089590A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x60u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x44u}, {31u, 0x54u}, {20u, 0x50u}, {19u, 0x4Cu}, {18u, 0x48u}, {16u, 0x40u}});
-    const u32 count = word(rt, object + 0x8u);
-    ctx.gpr[19] = count;
-    ctx.gpr[17] = object;
-    if (static_cast<s32>(count) > 0) {
-        const u32 skip_kind = 0x4u;
-        ctx.gpr[20] = skip_kind;
-        for (u32 index = 0u; index != count; ++index) {
-            const u32 entry = call_set(rt, ctx, 0x0894CF40u, {object, index});
-            if (word(rt, entry + 0x8u) != 0u) {
-                const u32 node = call_set(rt, ctx, 0x0894CFF8u, {object, index});
-                ctx.gpr[16] = node;
-                const u32 kind = signed_byte(rt, word(rt, node + 0x8u) + 0x3u);
-                ctx.gpr[2] = kind;
-                if (kind != skip_kind) {
-                    call_set(rt, ctx, 0x08959B58u, {node});
-                    const u32 value = call_set(rt, ctx, 0x08958D40u, {object});
-                    call_set(rt, ctx, 0x0895A0D8u, {node, frame.at(0u), value});
-                    const u32 handler = word(rt, object + 0x1Cu);
-                    ctx.gpr[2] = handler;
-                    if (handler != 0u) {
-                        call_set(rt, ctx, word(rt, word(rt, handler) + 0x8u), {handler, index, frame.at(0u)});
-                    }
-                }
-            }
-            ctx.gpr[18] = index;
-        }
-    }
-}
 // Walks the entry count at +8: for every index it asks 0x0894CF40 for the entry and, when the entry's +8 word
 // is not null, takes the node from 0x0894CFF8. A node whose +8 block's byte +3 is the kind 4 is skipped;
 // otherwise it runs 0x08959B58 and, with the value 0x08958D40 builds, 0x0895A0D8 (node, frame, value) and then
@@ -674,7 +642,6 @@ HOT265(0x08B71F2Cu, func_08B71F2C, Word);
 HOT265(0x08B1C68Cu, func_08B1C68C, Word);
 HOT265(0x08965DF8u, func_08965DF8, Word);
 HOT265(0x088858B0u, func_088858B0, Word);
-HOT265(0x089590A4u, func_089590A4, Word);
 HOT265(0x08860664u, func_08860664, Word);
 HOT265(0x0881ACC0u, func_0881ACC0, Word);
 HOT265(0x0896A178u, func_0896A178, Word);

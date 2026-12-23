@@ -139,62 +139,6 @@ void func_08B0066C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // byte at self + 0x68 (cleared before the call); 0x08B34B24(self + 4) closes, and that byte being set tail-calls
 // 0x08B0DEB0(self).
 void func_08B0E5B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { bool tail = false; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[20]); G[20] = G[4] + 4u; put(rt, frame.at(4u), G[17]); G[17] = G[5]; put(rt, frame.at(0u), G[16]); G[16] = G[4]; G[4] = G[20]; put(rt, frame.at(0xCu), G[19]); G[19] = G[17] + 0x5Cu; put(rt, frame.at(8u), G[18]); put(rt, frame.at(0x14u), G[31]); G[18] = G[16] + 0xF8u; call_here(rt, ctx, 0x08B34888u); G[5] = G[19]; G[2] = word(rt, G[17] + 0x58u); G[4] = G[18]; bool keep = false; if (G[16] == G[2]) { G[2] = word(rt, G[16] + 0x108u); G[2] += 1u; put(rt, G[16] + 0x108u, G[2]); call_here(rt, ctx, 0x08B1FBACu); G[5] = G[19]; G[4] = G[18]; if (G[2] != 0u) { G[2] = word(rt, G[17] + 0xECu); if (G[2] != 0u) put(rt, G[16] + 0xECu, G[2]); call_here(rt, ctx, 0x08B1FC48u); G[2] = word(rt, G[18] + 4u); G[4] = G[16]; if (G[2] == 0u) { G[3] = word(rt, G[16]); G[17] = load8(G[16] + 0x68u); store8(G[16] + 0x68u, 0u); G[2] = word(rt, G[3] + 0x24u); call_here(rt, ctx, G[2]); keep = true; } } } if (!keep) G[17] = 0u; G[4] = G[20]; call_here(rt, ctx, 0x08B34B24u); G[4] = G[16]; tail = G[17] != 0u; G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } if (tail) jump(ctx, 0x08B0DEB0u); } }
-// 0x08B1EA48(self = a0, text = a1): a lookup table — self + 4 is the entry count, self + 8 the entry array (two
-// words per entry) and self + 0 the object 0x08B37954(object, sp) and 0x08B1AC1C(sp + 0x10, sp) work on. Every
-// entry is filled with -1 first; the scan repeats while the callee's key keeps advancing. v0 = 1 when 0x08B37954
-// hits, 0 otherwise; a null text or a null object answers 0 at once.
-void func_08B1EA48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 text = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {31u, 0x24u}});
-    u32 result = 0u;
-    if (text != 0u) {
-        u32 table = word(rt, self);
-        if (table != 0u) {
-            u32 end = text;
-            if (load8(text) != 0u) {
-                end = text + 1u;
-                while (load8(end) != 0u) end += 1u;
-            }
-            const s32 count = static_cast<s32>(word(rt, self + 4u));
-            const u32 entries = word(rt, self + 8u);
-            put(rt, frame.at(4u), end);
-            put(rt, frame.at(0xCu), entries);
-            put(rt, frame.at(0x14u), text);
-            put(rt, frame.at(0u), text);
-            put(rt, frame.at(8u), static_cast<u32>(count));
-            put(rt, frame.at(0x10u), text);
-            u32 argument = end;
-            if (count > 0) {
-                argument = 0xFFFFFFFFu;
-                for (s32 i = 0; i < count; ++i) {
-                    const u32 entry = entries + (static_cast<u32>(i) << 3);
-                    put(rt, entry, 0xFFFFFFFFu);
-                    put(rt, entry + 4u, 0xFFFFFFFFu);
-                }
-            }
-            ctx.gpr[6] = argument;
-            for (;;) {
-                ctx.gpr[4] = table;
-                ctx.gpr[5] = frame.at(0u);
-                call_here(rt, ctx, 0x08B37954u);
-                ctx.gpr[4] = frame.at(0x10u);
-                if (ctx.gpr[2] != 0u) {
-                    result = 1u;
-                    break;
-                }
-                if (word(rt, frame.at(0x10u)) == word(rt, frame.at(4u))) break;
-                call_here(rt, ctx, 0x08B1AC1Cu);
-                const u32 current = word(rt, frame.at(0x10u));
-                if (current == word(rt, frame.at(4u))) break;
-                put(rt, frame.at(0x14u), current);
-                table = word(rt, self);
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // 0x08BDF244(first = a0, last = a1, dest = a2): the same copy as 0x08BDF054 (tag halfword, the vector at +4 / +8
 // of sra(word(+8) - word(+4), 2) elements through the magic-multiply test, 0x08B35DA0 and 0x08BDEAD8, the byte count
 // at +0xC); v0 = the dest cursor.
@@ -382,7 +326,6 @@ void func_08C2A444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT273(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_273::name, gt::ReturnKind::kind)
 // HOT273(0x08B0066Cu, func_08B0066C, Word);  // no comparable synthetic case yet
 // HOT273(0x08B0E5B8u, func_08B0E5B8, Word);  // no comparable synthetic case yet
-HOT273(0x08B1EA48u, func_08B1EA48, Word);
 HOT273(0x08BDF244u, func_08BDF244, Word);
 HOT273(0x08BDF14Cu, func_08BDF14C, Word);
 HOT273(0x08BDF33Cu, func_08BDF33C, Word);

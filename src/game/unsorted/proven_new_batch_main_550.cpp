@@ -172,55 +172,6 @@ void func_0880410C(Runtime &rt, AllegrexContext &ctx) {
 // descriptor) a string (element = word(descriptor + 0x14) + index * 4) assigned over that element. Finally a0 is
 // assigned from the descriptor's own first string and sp + 8 released.
 
-// 0x088DCFD0 (a0 = a request): with word(a0 + 0x28) as the object and word(a0 + 0x20) as the id, under the lock at
-// object + 0xC8, 0x088DC8C0(object, id) decides. When it answers, the lock is dropped, the handler word(a0 + 0x24) runs
-// with (id, a0), the lock is taken again, the id and the words +0x30 / +0x34 become -1 and byte +0x2C zero, and a second
-// 0x088DC8C0 decides: on refusal 0x088D9C24(object, id, word(object + 0x90), word(object + 0x94)) records its pair at
-// word(a0 + 0x1C) + 0x2D0 / + 0x2D4 with 3 at +0x2C8 and byte +0x2B4 cleared. Otherwise 0x088E7F1C(holder) and
-// 0x088E8688(holder) finish. Without a first answer ends with 0x08B3457C(lock).
-void func_088DCFD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = word(rt, self + 0x28u);  // s1
-    const u32 id = word(rt, self + 0x20u);      // s2
-    const u32 holder = word(rt, self + 0x1Cu);  // s4
-    const u32 lock = object + 0xC8u;            // s3
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = object;
-    ctx.gpr[18] = id;
-    ctx.gpr[19] = lock;
-    ctx.gpr[20] = holder;
-    call_set(rt, ctx, 0x08B344E0u, {lock});
-    bool finished = true;  // the 0x08B3457C tail, unless the object refuses
-    if (call_set(rt, ctx, 0x088DC8C0u, {object, id}) != 0u) {
-        call_set(rt, ctx, 0x08B3457Cu, {lock});
-        (void)call_indirect(rt, ctx, word(rt, self + 0x24u), {id, self});
-        call_set(rt, ctx, 0x08B344E0u, {lock});
-        put(rt, self + 0x20u, 0xFFFFFFFFu);
-        put(rt, self + 0x30u, 0xFFFFFFFFu);
-        put(rt, self + 0x34u, 0xFFFFFFFFu);
-        put8(rt, self + 0x2Cu, 0u);  // the store sits in the second lookup's delay slot
-        if (call_set(rt, ctx, 0x088DC8C0u, {object, id}) == 0u) {
-            put(rt, holder + 0x2C8u, 3u);
-            const GuestResult answer =
-                call_set_both(rt, ctx, 0x088D9C24u, {object, id, word(rt, object + 0x90u), word(rt, object + 0x94u)});
-            put(rt, holder + 0x2D0u, answer.v0);
-            put(rt, holder + 0x2D4u, answer.v1);
-            put8(rt, holder + 0x2B4u, 0u);
-        } else {
-            finished = false;
-            call_set(rt, ctx, 0x08B3457Cu, {lock});
-            call_set(rt, ctx, 0x088E7F1Cu, {holder});
-        }
-    }
-    if (!finished) {
-        tail_call(ctx, 0x088E8688u, {holder});
-        return;
-    }
-    tail_call(ctx, 0x08B3457Cu, {lock});
-}
-
 // 0x08937460 (a0 = a builder): builds the texts of the first two parts (0x08B7BB6C + 0x08B7B9AC from a0 + 0xC) around
 // 0x08CA220C and 0x08CDDE0C[word(a0 + 8)], keeps the sizes 0x08B62344(0xC) at word(a0 + 0x1EC) / word(a0 + 0x1F0) after
 // 0x08937B44, and returns the size 0x08937BFC(word(a0 + 0x1EC), sp) plus the answer of
@@ -304,5 +255,4 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550::name, gt::ReturnKind::kind)
 NEWMAIN550(0x0880410Cu, func_0880410C, Word);
-NEWMAIN550(0x088DCFD0u, func_088DCFD0, Word);
 NEWMAIN550(0x08C0C518u, func_08C0C518, Word);

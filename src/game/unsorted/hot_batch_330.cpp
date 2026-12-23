@@ -478,60 +478,6 @@ void func_08A15BA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     bounds(word(rt, second), far_pair);
     compare(true);
 }
-// 0x08AEBB0C (a0 = the task record, a1 / a2 / a3 / t0 / t1 / t2 = fields +4 / +8 / +0x14 / +0x10 / +0x18 / +0x1C; v0 = 1 when the thread started, 0 otherwise): the record gets
-// its fields and +0xC = -1; a buffer of t0 * 8 + 0x40 bytes (0x08AD84B4(size, 1)) goes to +0x20 with its 64-aligned end at +0x24, and a thread is created with
-// 0x08C7AA18(name 0x08C91FC8, entry 0x08AEBD10, a2, the priority word 0x08D41B64, 0, 0) into +0xC and started with 0x08C7A9D0(thread, 0x28, record): started sets +0 = 1 and
-// answers 1. Each failure (no buffer, no thread, no start) reports through 0x08AD83B8 when the debug flag word 0x08CDFB3C has bit 0 (the file, the line 0x42A / 0x440 / 0x43A
-// and the message differ), frees the buffer with 0x08AD85C8 when there is one (clearing +0x20 / +0x24) and deletes a created thread with 0x08C7AAA0 (+0xC = -1), answering 0.
-void func_08AEBB0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 name_argument = ctx.gpr[6];
-    const u32 count = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    put(rt, record + 4u, ctx.gpr[5]);
-    put(rt, record + 0xCu, 0xFFFFFFFFu);
-    put(rt, record + 0x14u, ctx.gpr[7]);
-    put(rt, record + 0x18u, ctx.gpr[9]);
-    put(rt, record + 0x1Cu, ctx.gpr[10]);
-    put(rt, record + 8u, name_argument);
-    put(rt, record + 0x10u, count);
-    const auto report = [&](u32 line, u32 message) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, line, message, ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    };
-    const u32 buffer = call_set(rt, ctx, 0x08AD84B4u, {(count << 3) + 0x40u, 1u});
-    put(rt, record + 0x20u, buffer);
-    if (buffer != 0u) {
-        put(rt, record + 0x24u, (buffer + 0x3Fu) & ~0x3Fu);
-        const u32 thread = call_set(rt, ctx, 0x08C7AA18u, {0x08C91FC8u, 0x08AEBD10u, name_argument, word(rt, 0x08D41B64u), 0u, 0u});
-        put(rt, record + 0xCu, thread);
-        if (static_cast<s32>(thread) < 0) {
-            report(0x43Au, 0x08C91FF4u);
-        } else {
-            if (call_set(rt, ctx, 0x08C7A9D0u, {thread, 0x28u, record}) == 0u) {
-                put(rt, record, 1u);
-                ctx.gpr[3] = 1u;
-                ctx.gpr[2] = 1u;
-                return;
-            }
-            report(0x440u, 0x08C91FD8u);
-        }
-    } else {
-        report(0x42Au, 0x08C91FACu);
-    }
-    if (word(rt, record + 0x20u) != 0u) {
-        call_set(rt, ctx, 0x08AD85C8u, {word(rt, record + 0x20u)});
-        put(rt, record + 0x24u, 0u);
-        put(rt, record + 0x20u, 0u);
-    }
-    const u32 thread = word(rt, record + 0xCu);
-    if (static_cast<s32>(thread) >= 0) {
-        call_set(rt, ctx, 0x08C7AAA0u, {thread});
-        put(rt, record + 0xCu, 0xFFFFFFFFu);
-    }
-    ctx.gpr[3] = 0u;
-    ctx.gpr[2] = 0u;
-}
 // 0x08B9CC90 (a0 = the object, a1 = the string argument; v0 = 0 or the last virtual's result): 0x08B9BD68 gives the source (none: return) and 0x08B19154(list, source) fills a
 // list on the frame (+0x34, its count at +0x38). For each index the object's virtual +0xC is asked (object, a slot word on the frame, the word at +8 of the list's
 // element holder +0x40); an answer makes a string from the argument (0x08B9CC58, 0x08B196B8) and a second string through the holder's virtual +0xC and that object's virtual +0xC
@@ -1022,7 +968,6 @@ HOT330(0x0883F73Cu, func_0883F73C, Word);
 HOT330(0x088E4C28u, func_088E4C28, Word);
 HOT330(0x089B5E70u, func_089B5E70, Word);
 HOT330(0x08A15BA8u, func_08A15BA8, Word);
-HOT330(0x08AEBB0Cu, func_08AEBB0C, Word);
 HOT330(0x08B9CC90u, func_08B9CC90, Word);
 // HOT330(0x08C252FCu, func_08C252FC, Word);  // no comparable synthetic case yet
 HOT330(0x08C779C8u, func_08C779C8, Word);

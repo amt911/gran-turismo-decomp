@@ -66,34 +66,6 @@ u32 atomic_add(Runtime &rt, u32 address, u32 delta) {
     return old;
 }
 
-// A string member at self+4 is built from a local one; the local's representation is released unless it is the empty one.
-void func_08AA4330(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 empty_rep = 0x08D74FD0u;
-    const u32 member = self + 4u;
-    const u32 local = frame.at(4u);
-    ctx.gpr[17] = empty_rep;
-    ctx.gpr[18] = member;
-    ctx.gpr[16] = local;
-    put(rt, self + 4u, empty_rep + 0xCu);
-    put(rt, self, 0u);
-    ctx.gpr[2] = empty_rep + 0xCu;
-    ctx.gpr[3] = self;
-    call(rt, ctx, 0x08B864ECu, {member, 0x80u});
-    call(rt, ctx, 0x08AA45F8u, {local});
-    call(rt, ctx, 0x08B855E0u, {member, local});
-    const u32 data = word(rt, local);
-    ctx.gpr[3] = data;
-    const u32 rep = data - 0xCu;
-    ctx.gpr[16] = rep;
-    if (rep != empty_rep) {
-        const u32 old_count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(old_count) <= 0) call(rt, ctx, 0x08B8542Cu, {rep, frame.at(0u)});
-    }
-}
-
 // Drops one use of the holder: true when it was the last one (v0 = 1, v1 = the counter's address).
 bool drop(Runtime &rt, AllegrexContext &ctx, u32 counter) {
     const u32 old = atomic_add(rt, counter, 0xFFFFFFFFu);
@@ -223,7 +195,6 @@ void func_0886A3A4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW3567(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3567_p3::name, gt::ReturnKind::kind)
-NEW3567(0x08AA4330u, func_08AA4330, Word);
 NEW3567(0x08B0FC00u, func_08B0FC00, Word);
 NEW3567(0x08B0FCA4u, func_08B0FCA4, Word);
 NEW3567(0x0886A3A4u, func_0886A3A4, Word);

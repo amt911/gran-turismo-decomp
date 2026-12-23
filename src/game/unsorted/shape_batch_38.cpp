@@ -283,22 +283,6 @@ void func_08983404(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// Copies the seven fields of a record into the seven out pointers.
-void func_08A33430(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    put(rt, ctx.gpr[5], static_cast<u32>(static_cast<s32>(static_cast<std::int16_t>(rt.memory().load16(self + 0x14u)))));
-    put(rt, ctx.gpr[6], rt.memory().load8(self + 0x16u));
-    put(rt, ctx.gpr[7], rt.memory().load8(self + 0x17u));
-    put(rt, ctx.gpr[8], rt.memory().load8(self + 0x18u));
-    put(rt, ctx.gpr[9], rt.memory().load8(self + 0x19u));
-    const u32 sixth = rt.memory().load8(self + 0x1Au);
-    put(rt, ctx.gpr[10], sixth);
-    const u32 seventh = word(rt, self + 0x1Cu);
-    put(rt, ctx.gpr[11], seventh);
-    ctx.gpr[2] = seventh;
-    ctx.gpr[3] = sixth;
-}
-
 // Constructor that links the object at the head of a global list and registers it.
 void func_08ABDE50(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -716,20 +700,6 @@ void func_08949A68(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, 0x08CDE088u, static_cast<float>(first) / 100.0f);
 }
 
-// Variadic wrapper: spills the arguments and calls the va_list form.
-void func_08A4DB60(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 arguments = frame.at(0x28u);
-    put(rt, frame.at(0x28u), ctx.gpr[6]);
-    put(rt, frame.at(0x2Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x30u), ctx.gpr[8]);
-    put(rt, frame.at(0x34u), ctx.gpr[9]);
-    put(rt, frame.at(0x38u), ctx.gpr[10]);
-    put(rt, frame.at(0x3Cu), ctx.gpr[11]);
-    put(rt, frame.at(0x0u), arguments);
-    call(rt, ctx, 0x08A4D79Cu, {ctx.gpr[4], ctx.gpr[5], arguments, 0x1u, 0x0u, ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-}
-
 // Pops the top 16-byte entry of a stack into four out words.
 void func_08AF2B20(Runtime &rt, AllegrexContext &ctx) {
     const u32 stack = word(rt, ctx.gpr[4]);
@@ -893,22 +863,6 @@ void func_0890B480(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = found;
 }
 
-// printf-style: formats into a stack buffer and prints it.
-void func_08ADBE50(Runtime &rt, AllegrexContext &ctx) {
-    const u32 format = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x130u);
-    put(rt, frame.at(0x114u), ctx.gpr[5]);
-    put(rt, frame.at(0x118u), ctx.gpr[6]);
-    put(rt, frame.at(0x11Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x120u), ctx.gpr[8]);
-    put(rt, frame.at(0x124u), ctx.gpr[9]);
-    put(rt, frame.at(0x128u), ctx.gpr[10]);
-    put(rt, frame.at(0x12Cu), ctx.gpr[11]);
-    const u32 buffer = frame.at(0x0u);
-    call(rt, ctx, 0x08B373ECu, {buffer, format, frame.at(0x114u), ctx.gpr[7]});
-    call(rt, ctx, 0x08ADBD84u, {buffer});
-}
-
 // Adds one 2D point of an array, scaled, to another.
 void func_08B4D204(Runtime &rt, AllegrexContext &ctx) {
     const u32 base = ctx.gpr[4];
@@ -953,7 +907,6 @@ SHAPE38(0x089506D8u, func_089506D8, Void);
 SHAPE38(0x08967420u, func_08967420, Word);
 SHAPE38(0x08967470u, func_08967470, Word);
 SHAPE38(0x08983404u, func_08983404, Word);
-SHAPE38(0x08A33430u, func_08A33430, Word);
 SHAPE38(0x08ABDE50u, func_08ABDE50, Word);
 SHAPE38(0x08ABE008u, func_08ABE008, Word);
 SHAPE38(0x08AF84C4u, func_08AF84C4, Word);
@@ -984,7 +937,6 @@ SHAPE38(0x088F6C10u, func_088F6C10, Void);
 SHAPE38(0x088FDB58u, func_088FDB58, Float);
 SHAPE38(0x088FDD90u, func_088FDD90, Float);
 SHAPE38(0x08949A68u, func_08949A68, Void);
-SHAPE38(0x08A4DB60u, func_08A4DB60, Word);
 SHAPE38(0x08AF2B20u, func_08AF2B20, Void);
 SHAPE38(0x08AFC784u, func_08AFC784, Void);
 SHAPE38(0x08B4A95Cu, func_08B4A95C, Void);
@@ -995,5 +947,4 @@ SHAPE38(0x088FADA8u, func_088FADA8, Word);
 SHAPE38(0x088FB590u, func_088FB590, Word);
 SHAPE38(0x088FB668u, func_088FB668, Word);
 SHAPE38(0x0890B480u, func_0890B480, Word);
-SHAPE38(0x08ADBE50u, func_08ADBE50, Word);
 SHAPE38(0x08B4D204u, func_08B4D204, Void);

@@ -280,56 +280,6 @@ void build_float_strings(Runtime &rt, AllegrexContext &ctx, u32 filler, u32 coun
 // 0x088BE160(this) finishes.
 
 // --- 0x08927F9C (a0 = this, a1 = a list) ----------------------------------------------------------------------
-// 0x089273D8(self) answers an object whose +0x2C virtual decides whether the list is walked: with a nonzero answer the loop
-// calls 0x088DD0E4(list, index) and, when that answers nonzero, 0x088E1B90(list, index) is asked and a nonzero answer sets
-// the flag; 0x088D9F80(list) is the count and the index stops below it. 0x088D6358(list + 4) == 7 asks 0x089273B4(self);
-// that, or the loop flag, toggles byte this + 0x1FCE. Finally the +0xC virtual (0x80) increments a wrap-around counter at
-// this + 0x1FC0 (0..2) and v0 = its new value.
-void func_08927F9C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 list = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    u32 index = 0u;  // s0
-    u32 flag = 0u;   // s3
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = list;
-    const u32 table = call_value(rt, ctx, 0x089273D8u, {self});
-    // A zero answer of the +0x2C virtual jumps straight to the final part (no walk, no toggle).
-    if (call_virtual(rt, ctx, table, 0x2Cu, {table, 2u}).v0 != 0u) {
-        // The count is asked before every round, the first one included (the original enters its loop at that test).
-        // a1 of the count call: the previous round's index when 0x088DD0E4 answered zero (a1 set at 0x08927FF4 and left
-        // alone by the beqz path), otherwise nothing the original sets since its previous call.
-        bool a1_left = false;
-        u32 a1_value = 0u;
-        u32 count = 0u;
-        for (;;) {
-            count = a1_left ? call_value(rt, ctx, 0x088D9F80u, {list, a1_value}) : call_value(rt, ctx, 0x088D9F80u, {list});
-            if (!signed_less(index, count)) break;
-            const u32 argument = index;
-            ctx.gpr[16] = argument;
-            const u32 answered = call_value(rt, ctx, 0x088DD0E4u, {list, argument});
-            ++index;  // the test's delay slot
-            ctx.gpr[16] = index;
-            a1_left = answered == 0u;
-            a1_value = argument;
-            if (answered != 0u && call_value(rt, ctx, 0x088E1B90u, {list, argument}) != 0u) flag = 1u;
-        }
-        bool toggle = false;
-        if (call_value(rt, ctx, 0x088D6358u, {list + 4u, index})  /* a1 = s0, set before the loop test */ == 7u && call_value(rt, ctx, 0x089273B4u, {self}) != 0u) {
-            toggle = true;
-        } else if (flag != 0u) {
-            toggle = true;
-        }
-        if (toggle) put8(rt, self + 0x1FCEu, byte_at(rt, self + 0x1FCEu) ^ 1u);
-    }
-    const u32 object = call_value(rt, ctx, 0x089273D8u, {self});
-    if (call_virtual(rt, ctx, object, 0xCu, {object, 0x80u}).v0 == 0u) return;
-    const u32 counter = word(rt, self + 0x1FC0u) + 1u;
-    put(rt, self + 0x1FC0u, signed_less(counter, 3u) ? counter : 0u);  // slti: signed
-    ctx.gpr[2] = counter;
-}
-
 // --- 0x0897B5C0 (a0 = this, a1 = a holder) --------------------------------------------------------------------
 // Destroys the first entry of the list at this + 0x18 (0x08B344E0 locks this + 0x20, 0x08B3457C unlocks it) and walks the
 // rest: each entry's payload at + 8 is compared with the holder through its virtual at +0x110, and while that answers
@@ -352,4 +302,3 @@ void func_08927F9C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW551(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_551_f18::name, gt::ReturnKind::kind)
 
-NEW551(0x08927F9Cu, func_08927F9C, Word);

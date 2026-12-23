@@ -147,42 +147,6 @@ void field_insert(Runtime &rt, AllegrexContext &ctx, u32 create, u32 null_text, 
 
 // --- one-off bodies -----------------------------------------------------------------------------------------------
 
-// 0x08A073E0 (the object arrives in a0 AND a1; a1 is the one that is kept): func_089A8B68(object) with its $f0 kept
-// aside, func_089A8B80(object), then the object's virtual slot 0x10C with a1 = word(0x08C8CC00), a2 = 2, a3 = the
-// frame record {0, 0, first $f0, second $f0} and t0 = t1 = 0. The `bne` self-loop in the original only burns v0, which
-// the `lui` right after overwrites.
-void func_08A073E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[5];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_ra = ctx.gpr[31];
-    const float saved_f20 = ctx.fpr[20];
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[4] = self;
-    put(rt, frame.at(0x10u), saved_s0);
-    ctx.gpr[16] = self;
-    put(rt, frame.at(0x14u), saved_ra);
-    put_float(rt, frame.at(0x20u), saved_f20);
-    const float first = call_float(rt, ctx, 0x089A8B68u, {self});
-    ctx.fpr[20] = first;
-    const float second = call_float(rt, ctx, 0x089A8B80u, {self});
-    ctx.gpr[2] = 0xFFFFFFFFu;  // the self-loop ends with v0 = -1, then lui overwrites it
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    const u32 table = word(rt, self);
-    ctx.gpr[5] = table;
-    put_float(rt, frame.at(8u), first);
-    put_float(rt, frame.at(0xCu), second);
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    ctx.gpr[3] = word(rt, table + 0x10Cu);
-    ctx.gpr[2] = 0x08C90000u;  // relocated lui HI
-    ctx.gpr[7] = frame.at(0u);
-    ctx.gpr[8] = 0u;
-    ctx.gpr[9] = 0u;
-    call_floats(rt, ctx, ctx.gpr[3], {self, word(rt, 0x08C8CC00u), 2u, frame.at(0u), 0u, 0u}, {});
-    ctx.gpr[16] = saved_s0;
-    ctx.fpr[20] = saved_f20;
-}
-
 // 0x08A19BA0 (self, value, holder): self->+0x28 = value; the object at *holder answers self->+0x2C through its virtual
 // slot 0xDC (a1 = 0) and self->+0x30 is its word at +0x1C. A null *holder trips 0x08CA9DAC both times.
 
@@ -232,4 +196,3 @@ void func_08A073E0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW532(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_532_p16::name, gt::ReturnKind::kind)
-NEW532(0x08A073E0u, func_08A073E0, Word);

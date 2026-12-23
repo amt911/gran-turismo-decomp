@@ -479,44 +479,6 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // block's words +0x18 / +0x1C come from 0x08B2DEE4()'s two answers, and word +0x6C from 0x088CEF68(word(a1 + 0x628))
 // when the flag is set (0 when that word is empty).
 
-// 0x088A6FB4 (a0 = this): the record at word(this) + 384 * byte(word(this) + 8) + 0x38 answers 0x08932558's pair, then
-// 0x088A61A4(this) and 0x088A5A48(this, sp + 4, sp). The float at sp + 4 times 10, truncated and byte-swapped, goes to
-// halfword +0x4BA; the f0 0x088A5AE4 leaves, times 10000, to +0x4BC; and 0x08930EBC(pair, sp, sp + 4) decides whether
-// +0x4BE takes the byte-swapped word at sp + 4 or 0xFFFF.
-void func_088A6FB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[19] = self;         // s3
-    ctx.gpr[18] = frame.at(4u); // s2
-    const u32 table = word(rt, self);
-    const s32 count = signed_byte_at(rt, table + 8u);
-    const GuestResult pair = call_set_both(rt, ctx, 0x08932558u, {table + static_cast<u32>(count) * 384u + 0x38u});
-    ctx.gpr[16] = pair.v0;  // s0
-    ctx.gpr[17] = pair.v1;  // s1, in the next jal's delay slot
-    call_set(rt, ctx, 0x088A61A4u, {self});
-    call_set(rt, ctx, 0x088A5A48u, {self, frame.at(4u), frame.at(0u)});
-    const float scaled = psp_mul(float_at(rt, frame.at(4u)), 10.0f);
-    const s32 tenths = trunc_w_s(scaled);
-    const u32 field = word(rt, self);
-    put16(rt, field + 0x4BAu, swap_halves(static_cast<u32>(tenths) & 0xFFFFu));
-    const float after = call_setf(rt, ctx, 0x088A5AE4u, {self, static_cast<u32>(tenths)}).f0;
-    const s32 hundredths = trunc_w_s(psp_mul(after, 10000.0f));
-    const u32 second_field = word(rt, self);
-    put16(rt, second_field + 0x4BCu, swap_halves(static_cast<u32>(hundredths) & 0xFFFFu));
-    call_set(rt, ctx, 0x088A5A0Cu, {self, static_cast<u32>(hundredths)});
-    const u32 answer = call_set(rt, ctx, 0x08930EBCu, {ctx.gpr[16], ctx.gpr[17], frame.at(0u), frame.at(4u)});
-    const u32 third_field = word(rt, self);
-    if (answer == 0u) {
-        put16(rt, third_field + 0x4BEu, 0xFFFFu);
-        ctx.gpr[2] = third_field;
-        return;
-    }
-    const u32 swapped = swap_halves(word(rt, frame.at(4u)));
-    put16(rt, third_field + 0x4BEu, swapped);
-    ctx.gpr[2] = swapped;
-}
-
 // 0x088B0520 (a0 = a container): under the lock at a0 + 0x20, 0x088AFB3C walks the nodes of the container (the end is
 // a0 + 0xC): each node takes 0x08B5F444(node, end), releases the counted block at +0x18 (count at +8, virtual +0xC at
 // zero) and the shared block at +0x10, and 0x08B35254(node) finishes it while the count at a0 + 0x1C falls. The lock is
@@ -592,50 +554,6 @@ void func_08A4AE9C(Runtime &rt, AllegrexContext &ctx) {
     if (output != temporary) call_set(rt, ctx, 0x08A5BAD8u, {output, word(rt, temporary)});
     call_set(rt, ctx, 0x08A5B9ECu, {temporary});
     release_shared_last(rt, ctx, frame.at(8u), frame.at(0u));
-}
-
-// 0x08A54718 (a0 = a map, a1 = a key holder): every node of the list at a0 + 0x44 (end a0 + 0x3C, next from
-// 0x08B5F16C) has its object at +0x14: the key is that object's word +0x10 plus word(a1 + 0x1C), or plus
-// word(word(a1 + 0x18) + 0xC) when that word is zero (0x08CAF540 when the holder is missing, 0x08CAF594 when the object
-// is). 0x08A57B54(sp, object + 0xC, a1 + 0x18, key) builds an entry at sp whose object 0x08A56974 takes, then sp is
-// released (0x08CAF5E0 when it is empty).
-void func_08A54718(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 end = self + 0x3Cu;
-    ctx.gpr[21] = end;              // s5
-    ctx.gpr[20] = holder;           // s4
-    ctx.gpr[22] = frame.at(0u);     // s7 = sp
-    ctx.gpr[30] = 0x08CB0000u;      // fp (the base of the 0x08CAF5xx messages)
-    u32 node = word(rt, self + 0x44u);
-    if (node == end) return;
-    do {
-        const u32 object = word(rt, node + 0x14u);  // s0
-        ctx.gpr[19] = node + 0x14u;                 // s3
-        if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF594u});
-        const u32 base = word(rt, object + 0x10u);
-        u32 key;
-        if (word(rt, holder + 0x1Cu) != 0u) {
-            key = word(rt, holder + 0x1Cu) + base;
-        } else {
-            const u32 table = word(rt, holder + 0x18u);
-            if (table == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF540u});
-            key = word(rt, table + 0xCu) + base;
-        }
-        ctx.gpr[17] = key;  // s1
-        const u32 entry_object = word(rt, node + 0x14u);
-        ctx.gpr[16] = entry_object;  // s0
-        if (entry_object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF594u});
-        call_set(rt, ctx, 0x08A57B54u, {frame.at(0u), entry_object + 0xCu, holder + 0x18u, key});
-        const u32 built = word(rt, frame.at(0u));
-        ctx.gpr[16] = built;
-        if (built == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAF5E0u});
-        call_set(rt, ctx, 0x08A56974u, {built});
-        call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        node = call_set(rt, ctx, 0x08B5F16Cu, {node});
-    } while (node != end);
 }
 
 // 0x08A9DDCC (a0 = this): the vtable word 0x08CD48C0 at +0, 0x08A9DCB0(1), then the temporaries at +0x78, +0x74 and the
@@ -974,10 +892,8 @@ void func_08BFF7B8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW18(address, name, kind) GT_DECOMP(address, gt::game::new_batch_18::name, gt::ReturnKind::kind)
 
-NEW18(0x088A6FB4u, func_088A6FB4, Word);
 NEW18(0x089E2548u, func_089E2548, Word);
 NEW18(0x08A4AE9Cu, func_08A4AE9C, Word);
-NEW18(0x08A54718u, func_08A54718, Word);
 NEW18(0x08ACD2ECu, func_08ACD2EC, Word);
 NEW18(0x08BDD028u, func_08BDD028, Word);
 NEW18(0x089A5AB0u, func_089A5AB0, Word);

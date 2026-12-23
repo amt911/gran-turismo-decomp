@@ -576,116 +576,6 @@ void func_08AD4890(Runtime &rt, AllegrexContext &ctx) {
     if (full != 0u) gt::tail_call(ctx, 0x08AD47E4u, {});
 }
 
-// Moves the packed points at a1 (a2 halfwords) by the offset and scales at a0, in place, growing its bounds and sum;
-// flushes past 0x2274.
-void func_08AD49E8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 data = ctx.gpr[5];
-    const u32 added = ctx.gpr[6];
-    const u32 previous = word(rt, self + 0x30u);
-    vfpu::vector_init(ctx, 9u, 4u, false);
-    vfpu::load_quad(rt, ctx, 3u, self);
-    const u32 new_total = previous + added;
-    put(rt, self + 0x30u, new_total);
-    vfpu::unary(ctx, 0u, 0u, 9u, 4u);
-    vfpu::unary(ctx, 0u, 1u, 9u, 4u);
-    vfpu::load_scalar(rt, ctx, 0u, data);
-    vfpu::load_scalar(rt, ctx, 32u, data + 4u);
-    vfpu::load_scalar(rt, ctx, 1u, self + 0x34u);
-    vfpu::unary(ctx, 0u, 2u, 9u, 4u);
-    vfpu::unpack_ints(ctx, 3u, 0u, 0u, 2u);
-    vfpu::unary(ctx, 0u, 7u, 1u, 4u);
-    vfpu::load_scalar(rt, ctx, 2u, self + 0x38u);
-    vfpu::int_to_float(ctx, 1u, 0u, 31u, 4u);
-    vfpu::load_scalar(rt, ctx, 0u, data + 8u);
-    vfpu::unary(ctx, 0u, 10u, 2u, 4u);
-    vfpu::load_scalar(rt, ctx, 32u, data + 0xCu);
-    const s32 count = (static_cast<s32>(added) >> 1) - 2;
-    vfpu::unary(ctx, 0u, 2u, 1u, 4u);
-    vfpu::unpack_ints(ctx, 3u, 0u, 0u, 2u);
-    vfpu::binary(ctx, Binary::Add, 2u, 1u, 3u, 2u);
-    vfpu::unary(ctx, 0u, 8u, 9u, 4u);
-    // Where the two points still in flight are written back.
-    u32 first_x = data;
-    u32 first_y = data + 4u;
-    u32 second_x = data + 8u;
-    u32 second_y = data + 0xCu;
-    vfpu::scale(ctx, 3u, 2u, 7u, 2u);
-    vfpu::unary(ctx, 0u, 1u, 2u, 4u);
-    vfpu::int_to_float(ctx, 4u, 0u, 31u, 4u);
-    vfpu::binary(ctx, Binary::Add, 65u, 66u, 3u, 2u);
-    vfpu::scale(ctx, 6u, 1u, 10u, 4u);
-    vfpu::scale(ctx, 1u, 65u, 7u, 2u);
-    if (count > 0) {
-        u32 cursor = data + 0x10u;
-        for (s32 i = 0; i != count;) {
-            vfpu::load_scalar(rt, ctx, 3u, cursor);
-            vfpu::load_scalar(rt, ctx, 35u, cursor + 4u);
-            vfpu::unary(ctx, 0u, 0u, 4u, 4u);
-            vfpu::float_to_int(ctx, 17u, 2u, 6u, 31u, 4u);
-            ++i;
-            vfpu::binary(ctx, Binary::Add, 0u, 4u, 1u, 2u);
-            vfpu::binary(ctx, Binary::Mul, 5u, 6u, 6u, 4u);
-            vfpu::pack_ints(ctx, 3u, 2u, 2u, 4u);
-            vfpu::scale(ctx, 4u, 0u, 7u, 2u);
-            vfpu::unary(ctx, 0u, 1u, 0u, 4u);
-            vfpu::unpack_ints(ctx, 3u, 3u, 3u, 2u);
-            vfpu::store_scalar(rt, ctx, 34u, cursor - 0xCu);
-            vfpu::prefix(ctx, 0u, 0xFE4u);
-            vfpu::min_max(ctx, 8u, 6u, 8u, 4u, true);
-            vfpu::binary(ctx, Binary::Add, 65u, 64u, 4u, 2u);
-            vfpu::store_scalar(rt, ctx, 2u, cursor - 0x10u);
-            vfpu::binary(ctx, Binary::Add, 9u, 9u, 5u, 4u);
-            cursor += 8u;
-            vfpu::int_to_float(ctx, 4u, 3u, 31u, 4u);
-            vfpu::scale(ctx, 6u, 1u, 10u, 4u);
-            vfpu::scale(ctx, 1u, 65u, 7u, 2u);
-        }
-        second_y = cursor - 4u;
-        first_x = cursor - 0x10u;
-        first_y = cursor - 0xCu;
-        second_x = cursor - 8u;
-    }
-    vfpu::unary(ctx, 0u, 0u, 4u, 4u);
-    vfpu::float_to_int(ctx, 17u, 2u, 6u, 31u, 4u);
-    vfpu::binary(ctx, Binary::Add, 0u, 4u, 1u, 2u);
-    vfpu::binary(ctx, Binary::Mul, 3u, 6u, 6u, 4u);
-    vfpu::pack_ints(ctx, 3u, 2u, 2u, 4u);
-    vfpu::scale(ctx, 1u, 0u, 7u, 2u);
-    vfpu::unary(ctx, 0u, 4u, 0u, 4u);
-    vfpu::store_scalar(rt, ctx, 2u, first_x);
-    vfpu::binary(ctx, Binary::Add, 3u, 9u, 3u, 4u);
-    vfpu::binary(ctx, Binary::Add, 68u, 64u, 1u, 2u);
-    vfpu::store_scalar(rt, ctx, 34u, first_y);
-    vfpu::prefix(ctx, 0u, 0xFE4u);
-    vfpu::min_max(ctx, 5u, 6u, 8u, 4u, true);
-    vfpu::scale(ctx, 1u, 4u, 10u, 4u);
-    vfpu::scale(ctx, 4u, 68u, 7u, 2u);
-    vfpu::float_to_int(ctx, 17u, 0u, 1u, 31u, 4u);
-    vfpu::binary(ctx, Binary::Mul, 2u, 1u, 1u, 4u);
-    vfpu::prefix(ctx, 0u, 0xFE4u);
-    vfpu::min_max(ctx, 1u, 1u, 5u, 4u, true);
-    vfpu::pack_ints(ctx, 3u, 0u, 0u, 4u);
-    vfpu::binary(ctx, Binary::Add, 3u, 3u, 2u, 4u);
-    vfpu::store_scalar(rt, ctx, 0u, second_x);
-    vfpu::store_scalar(rt, ctx, 32u, second_y);
-    vfpu::load_quad(rt, ctx, 2u, self + 0x20u);
-    vfpu::load_quad(rt, ctx, 0u, self + 0x10u);
-    const u32 total = word(rt, self + 0x30u);
-    vfpu::binary(ctx, Binary::Add, 3u, 3u, 2u, 4u);
-    vfpu::store_quad(rt, ctx, 4u, self);
-    vfpu::min_max(ctx, 1u, 1u, 0u, 4u, true);
-    const u32 full = (static_cast<s32>(total) < 0x2274 ? 1u : 0u) ^ 1u;
-    vfpu::store_quad(rt, ctx, 1u, self + 0x10u);
-    vfpu::store_quad(rt, ctx, 3u, self + 0x20u);
-    ctx.gpr[2] = full;
-    ctx.gpr[3] = first_y;
-    ctx.gpr[5] = first_x;
-    ctx.gpr[6] = static_cast<u32>(count);
-    ctx.gpr[7] = second_y;
-    if (full != 0u) gt::tail_call(ctx, 0x08AD47E4u, {});
-}
-
 // Writes a3's two coordinates per vertex and a colour into a new block of a1 vertices of the display list and appends
 // its draw commands: a0 the primitive, a1 the matrix, a2 the vertex count, t0 optional source colours.
 void func_08B53EFC(Runtime &rt, AllegrexContext &ctx) {
@@ -980,6 +870,5 @@ SHAPE65(0x08B56148u, func_08B56148, DoubleWord);
 SHAPE65(0x08B4EF9Cu, func_08B4EF9C, DoubleWord);
 SHAPE65(0x08B4E4FCu, func_08B4E4FC, DoubleWord);
 SHAPE65(0x08AD4890u, func_08AD4890, DoubleWord);
-SHAPE65(0x08AD49E8u, func_08AD49E8, DoubleWord);
 SHAPE65(0x08B53EFCu, func_08B53EFC, DoubleWord);
 SHAPE65(0x08AD4B78u, func_08AD4B78, Word);

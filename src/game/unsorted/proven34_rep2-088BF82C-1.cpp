@@ -556,64 +556,6 @@ void combine_half_pairs(Runtime &rt, AllegrexContext &ctx, bool subtract) {
 // inner temporary is taken (0x08847008), released (0x08846E50, 0x08A5B9EC), and the object's virtual at +0x50 decides:
 // 0x0885BBC8(item, ?, its answer, its vtable) is called. v0 = that call's answer.
 
-// 0x088BF82C (a0 = this): 0x088C50B8(&list, word(this + 0x1C), byte(word(this + 0x24) + 0x10)) fills a list, its first
-// word is the count; the float at 0x088DF13C(word(this + 0xC), word(this + 0x10))[0] is scaled by the entry picked there.
-// While the count is positive, the first entry (0x088C50C4(&list, i)) whose float at +0x14 exceeds the scale sets the
-// selection byte at word(this + 0x24) + 0x11; the entry at (count + selection - 1) mod count is taken (0x088C52A0 then
-// 0x088C50C4), its byte stored at +0x13 of the same object, and the float at this + 4 word 0x1360 or
-// 0x088BDEE0(this, entry) goes to that object's +0x1C. 0x088BE160(this) finishes.
-void func_088BF82C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x40u);
-    const float caller_f20 = ctx.fpr[20];  // the original saves f20 at sp + 0x30 and restores it at the end
-    const u32 list = frame.at(0u);
-    const u32 owner = word(rt, self + 0x24u);
-    ctx.gpr[19] = self;
-    ctx.gpr[20] = self + 4u;  // s4: the holder pair at +0xC / +0x10 is read through it
-    ctx.gpr[18] = owner;
-    call_set(rt, ctx, 0x088C50B8u, {list, word(rt, self + 0x1Cu), byte_u(rt, owner + 0x10u)});
-    const u32 count = word(rt, list);  // s0
-    ctx.gpr[16] = count;
-    const float scale = float_at(rt, call_set_value(rt, ctx, 0x088DF13Cu, {word(rt, self + 0xCu), word(rt, self + 0x10u)}));
-    ctx.fpr[20] = scale;
-    put8(rt, owner + 0x11u, count);
-    if (signed_less(0u, count)) {
-        u32 index = 0u;  // s1
-        for (;;) {
-            ctx.gpr[17] = index;
-            const float candidate = float_at(rt, call_set_value(rt, ctx, 0x088C50C4u, {list, index}) + 0x14u);
-            if (scale < candidate) {
-                put8(rt, owner + 0x11u, index);
-                break;
-            }
-            ++index;
-            ctx.gpr[17] = index;
-            if (count == index) break;
-        }
-    }
-    const u32 selected = byte_u(rt, owner + 0x11u);
-    u32 position = count + selected - 1u;
-    if (!signed_less(position, count)) {
-        do {
-            position -= count;
-        } while (!signed_less(position, count));
-    }
-    const u32 entry = call_set_value(rt, ctx, 0x088C52A0u, {list, position});
-    ctx.gpr[16] = entry;  // the asm's delay slot sets s0 = entry before the next call
-    const u32 item = call_set_value(rt, ctx, 0x088C50C4u, {list, entry});
-    const u32 value = byte_u(rt, item);
-    put8(rt, owner + 0x13u, value);
-    if (value == 0u) {
-        put_float(rt, owner + 0x1Cu, float_at(rt, word(rt, self + 4u) + 0x1360u));
-    } else {
-        // the asm passes s0 (the entry from 0x088C52A0), not the item, as the second argument
-        put_float(rt, owner + 0x1Cu, call_set(rt, ctx, 0x088BDEE0u, {self, entry}).f0);
-    }
-    call_set(rt, ctx, 0x088BE160u, {self});
-    ctx.fpr[20] = caller_f20;
-}
-
 // 0x088EB410 (a0 = this): a descriptor on the stack (twelve halfwords of 0xFFFF at +0..+0x16, three zero bytes at
 // +0x18..+0x1A, 0x120 zero bytes at +0x20) is filled by two virtual calls at +0x68 of word(this + 0x538) (0x08CA0AD8 /
 // 0x08CA0B14, offsets this + 0x57C / this + 0x580, the descriptor as t0, 1 as t1), each followed by the object's +0x70
@@ -637,4 +579,3 @@ void func_088BF82C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_19_p34::name, gt::ReturnKind::kind)
-NEW19(0x088BF82Cu, func_088BF82C, Word);

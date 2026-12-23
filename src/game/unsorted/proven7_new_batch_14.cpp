@@ -496,26 +496,6 @@ void func_088EABC8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // 0x089C6AB4 (a0 = this): the vtable 0x08CCD338 is stored and the member at +0x240 released through its first virtual (the
 // guard skips the empty range); 0x08B22AF0(this + 0x208) and 0x08978B04(this) run, then 0x08A5BC54(this, 0x4D0, 4) finishes.
 
-// 0x08A9C70C (a0 = this, a1 = a key): the member at +0x4C is locked (0x08B344E0), the lookup 0x08C2FA50(this + 0xC, key)
-// answers; unless it is this + 0x10, its word at +0x14 is the answer (0 otherwise), and the member is released
-// (0x08B3457C). v0 = that answer.
-void func_08A9C70C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 member = self + 0x4Cu;
-    ctx.gpr[18] = member;
-    ctx.gpr[17] = key;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B344E0u, {member});
-    const u32 found = call(rt, ctx, 0x08C2FA50u, {self + 0xCu, key});
-    u32 answer = 0u;
-    if (self + 0x10u != found) answer = word(rt, found + 0x14u);
-    ctx.gpr[17] = answer;
-    call(rt, ctx, 0x08B3457Cu, {member});
-    ctx.gpr[2] = answer;
-}
-
 // 0x08AA5E24 (a0 = an object, a1 unused, a2 = a low word, a3 = a high word): eight bytes are built on the stack — byte i is
 // ((a3 << 1) << ((~8i) & 31)) | (a2 >> 8i), or a3 >> 8i when bit 0x20 of 8i is set (never for i < 8) — and handed to
 // 0x08AA5D2C(object, bytes, 8). v0 = that call's result.
@@ -534,4 +514,3 @@ NEW14(0x08B174D4u, func_08B174D4, Word);
 NEW14(0x08C6843Cu, func_08C6843C, Word);
 NEW14(0x088EABC8u, func_088EABC8, Word);
 NEW14(0x08989764u, func_08989764, Word);
-NEW14(0x08A9C70Cu, func_08A9C70C, Word);

@@ -295,79 +295,6 @@ void func_08813044(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_088705D4(self, obj): a per-frame update of the record r = self[0xC] (s3) with the owner o = self[8] (s6). Three entries i = 0..2 of 0xC bytes at r + 0x98 (byte flag at +0, float at +4, word at +8 at r + 0xA0 + 0xC * i): for each one whose flag is set, f = the float; func_0886CBE8(o, sp, entry word) fills sp[0xC + i] (floats at sp + 0x30 + 4 * i) and, when it answers non-zero, f += sp[0xC + i]; r[0xC + i] = f (floats at r + 0x30 + 4 * i) and the flag is cleared.
-// When the word at r[0x88] (a2) has a non-zero word at a2 - 0xC: func_0886CBE8(o, sp + 0x40, a2) fills a block and, when it answers non-zero, r[0x30..0x3C] = the four floats at sp + 0x70..0x7C and func_08B4E9D4(r, r + 0x40) runs when the byte r[0x8C] is non-zero, else func_08B4E9CC(r, sp + 0x40, r + 0x40). Then the virtual slot 0x1C of obj runs (obj, answers f0 = a) and func_0886B0F8(o) answers b; p = a * b.
-// With r2 = self[0xC] again: when the float r2[0x94] (c) is not 0.0f, r2[0x90] += p * c, wrapped by 360.0f (0x43B4) into (-180.0f (0xC334), 180.0f (0x4334)]; then when r2[0x90] is not 0.0f the four words r2[0x30..0x3C] are saved, func_08B4F174(r2, r2[0x90] * 0x3C8EFA35) runs and the words are written back. v0 = self + 0xC (the register the asm keeps) unless that last call ran (its v0).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (byte_u(rt, entry + 0x98u) == 0u) continue;`; `float f = float_at(rt, entry + 0x9Cu);`; `if (found != 0u) f = f + float_at(rt, buffer + 4u * (0xCu + i));`; `if (word(rt, pointer - 0xCu) != 0u) {`; `if (call_set(rt, ctx, 0x0886CBE8u, {owner, block, pointer}) != 0u) {`; `if (byte_u(rt, r + 0x8Cu) != 0u) {`; `if (angle <= low) {`; `do { wrapped = wrapped + turn; } while (wrapped <= low);`; `if (high < angle) {`; `do { wrapped = wrapped - turn; } while (high < wrapped);`
-void func_088705D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], obj = ctx.gpr[5];
-    GuestFrame frame(ctx, 0xD0u);
-    const std::uint32_t r = word(rt, self + 0xCu), owner = word(rt, self + 8u);
-    const std::uint32_t buffer = frame.at(0u);
-    for (std::uint32_t i = 0u; i != 3u; ++i) {
-        ctx.gpr[4] = owner;  // a0 / a1 are set before the flag test, whatever it answers
-        ctx.gpr[5] = buffer;
-        const std::uint32_t entry = r + 0xCu * i;
-        if (byte_u(rt, entry + 0x98u) == 0u) continue;
-        float f = float_at(rt, entry + 0x9Cu);
-        const std::uint32_t found = call_set(rt, ctx, 0x0886CBE8u, {owner, buffer, word(rt, r + 0xA0u + 0xCu * i)});
-        if (found != 0u) f = f + float_at(rt, buffer + 4u * (0xCu + i));
-        put_float(rt, r + 4u * (0xCu + i), f);
-        put8(rt, entry + 0x98u, 0u);
-    }
-    const std::uint32_t pointer = word(rt, r + 0x88u);
-    ctx.gpr[6] = pointer;  // a2 of the asm at the next test
-    if (word(rt, pointer - 0xCu) != 0u) {
-        const std::uint32_t block = frame.at(0x40u);
-        if (call_set(rt, ctx, 0x0886CBE8u, {owner, block, pointer}) != 0u) {
-            if (byte_u(rt, r + 0x8Cu) != 0u) {
-                put(rt, r + 0x30u, word(rt, frame.at(0x70u)));
-                put(rt, r + 0x34u, word(rt, frame.at(0x74u)));
-                put(rt, r + 0x38u, word(rt, frame.at(0x78u)));
-                put(rt, r + 0x3Cu, word(rt, frame.at(0x7Cu)));
-                (void)call_set(rt, ctx, 0x08B4E9D4u, {r, r + 0x40u});
-            } else {
-                ctx.gpr[4] = r;
-                (void)call_set(rt, ctx, 0x08B4E9CCu, {r, block, r + 0x40u});
-            }
-        }
-    }
-    const std::uint32_t vtable = word(rt, obj);
-    const float a = call_keep(rt, ctx, word(rt, vtable + 0x1Cu), {obj}, {}).f0;
-    const float b = call_keep(rt, ctx, 0x0886B0F8u, {word(rt, self + 8u)}, {}).f0;
-    const float product = psp_mul(a, b);
-    ctx.gpr[2] = self + 0xCu;
-    const std::uint32_t r2 = word(rt, self + 0xCu);
-    const float c = float_at(rt, r2 + 0x94u);
-    float angle = float_at(rt, r2 + 0x90u);
-    if (!(c == 0.0f)) {
-        angle = angle + psp_mul(product, c);
-        put_float(rt, r2 + 0x90u, angle);
-        const float low = std::bit_cast<float>(0xC334'0000u), high = std::bit_cast<float>(0x4334'0000u), turn = std::bit_cast<float>(0x43B4'0000u);
-        if (angle <= low) {
-            float wrapped = angle;
-            do { wrapped = wrapped + turn; } while (wrapped <= low);
-            angle = wrapped;
-            put_float(rt, r2 + 0x90u, angle);
-        }
-        if (high < angle) {
-            float wrapped = angle;
-            do { wrapped = wrapped - turn; } while (high < wrapped);
-            angle = wrapped;
-            put_float(rt, r2 + 0x90u, angle);
-        }
-    }
-    if (angle == 0.0f) return;
-    const std::uint32_t keep0 = word(rt, r2 + 0x30u), keep1 = word(rt, r2 + 0x34u), keep2 = word(rt, r2 + 0x38u), keep3 = word(rt, r2 + 0x3Cu);
-    const float radians = psp_mul(float_at(rt, r2 + 0x90u), std::bit_cast<float>(0x3C8EFA35u));
-    ctx.fpr[12] = radians;
-    (void)call_keep(rt, ctx, 0x08B4F174u, {r2}, {radians});
-    put(rt, r2 + 0x30u, keep0);
-    put(rt, r2 + 0x34u, keep1);
-    put(rt, r2 + 0x38u, keep2);
-    put(rt, r2 + 0x3Cu, keep3);
-}
-
 // func_0889B810(self, flag): a per-frame pass over the list o = self[0x58][0x10] (s6; nothing when self[0x58], o or self[0xB88] is null, v0 = the null / self[0x58] loaded last). Four entries of 0x10 bytes at sp + 0xC are initialised {0, 1.0f, 0, byte 0} and the virtual slot 0xA8 of self[0xB04] runs for i = 0..3 with (object, entry i, i); when no entry's first float is above 0.0f nothing more happens (v0 = the last call's).
 // Otherwise a stack object {D_08CC2260 (0x08CC2260), self[0xB88][0x68], 0} is linked (its owner's word +4 = sp) and, for each of the o[0x38] elements e (24 bytes at o[0x3C] + 0x18 * k) whose entry k & 3 has a first float f21 above 0.0f: func_08B569A0(), func_08B56364(e[0], e[4], e[8]), a = func_08B66D54(e[0x10]) * 180.0f / 3.14159274f - 90.0f, b = func_08B66FBC(e[0xC], e[0x14]), func_08B5606C(b * 180.0f / 3.14159274f);
 // with flag == 0 func_08B56128(a), func_08B55FB0(entry[8]) and s = D_08CE2FE0's float at +8, otherwise s = the float at D_08CE2FE0 + 0xC (0x08CE2FE0); then func_08B562E0(f12 = f13 = f14 = s * entry[4]), sp[8] = owner[0x1C] = f21, func_08B54FB8(0x6D), func_08AFA170(self[0xB88], self[0xB8C + 4 * flag], 0, 0), func_08B58874(0x6D) and func_08B56940(). At the end the owner's word +4 is cleared and func_08AF86DC(sp) runs with sp[0] = D_08CC2260. v0 = its result.
@@ -1256,81 +1183,6 @@ void func_08954898(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     put_float(rt, out + 0xD8u, 1.0f);
     ctx.gpr[2] = out;
-}
-
-// func_08956930(self): when func_0894CCB8(self) answers zero the three calls of the "else" ending run: func_0895469C(self), func_08960EF0(self) and the tail call func_0893C968(self). Otherwise v = self[8] and f21 = v[0x3C] when v[0x6C] < 0.5f, else (v[0x34] * v[0x64] + v[0x38] * v[0x68]) + v[0x6C] * v[0x3C]; the state byte b = v[0x74B] (bit 2, bit 4):
-// without bit 2: f21 < 0.1f (0x3DCCCCCD) or (f21 < 0.15f (0x3E19999A) and the sum of func_08955300(self, i)[0x54] over i = 0..3 equal to 0.0f) sets bits 2 and 4 (b | 6), runs func_089557CC(self, 0x78) and reloads b. With bit 2: bit 4 set and f21 > 0.5f clears bit 4 (the "else" ending), bit 4 set otherwise the tail call func_0893E0A4(self); bit 4 clear and f21 < 0.15f sets it (the tail call), else the "else" ending.
-// Without bit 2 (after the above) the tail call func_0893E0A4(self) runs when bit 4 is set, else the "else" ending. v0 = the last callee's.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (call_set(rt, ctx, 0x0894CCB8u, {self}) == 0u) {`; `const std::uint32_t v = word(rt, self + 8u), flags_address = v + 0x74Bu;`; `if (f5 < 0.5f) {`; `if ((b & 2u) == 0u) {`; `if (f21 < std::bit_cast<float>(0x3DCCCCCDu)) {`; `} else if (f21 < std::bit_cast<float>(0x3E19999Au)) {`; `for (std::uint32_t i = 0u; i != 4u; ++i) {`; `if (sum == 0.0f) set = true;`; `if (set) {`; `if ((b & 2u) != 0u) {`; `if ((b & 4u) != 0u) {`; `if (std::bit_cast<float>(0x3F000000u) < f21) {`; `if (finish) {`
-void func_08956930(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x30u);
-    const std::uint32_t self = ctx.gpr[4];
-    if (call_set(rt, ctx, 0x0894CCB8u, {self}) == 0u) {
-        (void)call_set(rt, ctx, 0x0895469Cu, {self});
-        (void)call_set(rt, ctx, 0x08960EF0u, {self});
-        ctx.gpr[4] = self;
-        tail_call(ctx, 0x0893C968u, {self});
-        return;
-    }
-    const std::uint32_t v = word(rt, self + 8u), flags_address = v + 0x74Bu;
-    const float f5 = float_at(rt, v + 0x6Cu);
-    float f21;
-    if (f5 < 0.5f) {
-        f21 = float_at(rt, v + 0x3Cu);
-    } else {
-        const float a = psp_mul(float_at(rt, v + 0x34u), float_at(rt, v + 0x64u));
-        const float b2 = psp_mul(float_at(rt, v + 0x38u), float_at(rt, v + 0x68u));
-        f21 = (a + b2) + psp_mul(f5, float_at(rt, v + 0x3Cu));
-    }
-    std::uint32_t b = byte_u(rt, flags_address);
-    if ((b & 2u) == 0u) {
-        bool set = false;
-        if (f21 < std::bit_cast<float>(0x3DCCCCCDu)) {
-            set = true;
-        } else if (f21 < std::bit_cast<float>(0x3E19999Au)) {
-            float sum = 0.0f;
-            for (std::uint32_t i = 0u; i != 4u; ++i) {
-                const std::uint32_t entry = call_set(rt, ctx, 0x08955300u, {self, i});
-                sum = sum + float_at(rt, entry + 0x54u);
-            }
-            b = byte_u(rt, flags_address);
-            if (sum == 0.0f) set = true;
-        }
-        if (set) {
-            put8(rt, flags_address, b | 6u);
-            (void)call_set(rt, ctx, 0x089557CCu, {self, 0x78u});
-            b = byte_u(rt, flags_address);
-        }
-    }
-    bool finish;
-    if ((b & 2u) != 0u) {
-        if ((b & 4u) != 0u) {
-            if (std::bit_cast<float>(0x3F000000u) < f21) {
-                b ^= 4u;
-                put8(rt, flags_address, b);
-                finish = (b & 4u) != 0u;
-            } else {
-                finish = true;
-            }
-        } else if (f21 < std::bit_cast<float>(0x3E19999Au)) {
-            b |= 4u;
-            put8(rt, flags_address, b);
-            finish = true;
-        } else {
-            finish = (b & 4u) != 0u;
-        }
-    } else {
-        finish = (b & 4u) != 0u;
-    }
-    ctx.gpr[4] = self;
-    if (finish) {
-        tail_call(ctx, 0x0893E0A4u, {self});
-        return;
-    }
-    (void)call_set(rt, ctx, 0x0895469Cu, {self});
-    (void)call_set(rt, ctx, 0x08960EF0u, {self});
-    ctx.gpr[4] = self;
-    tail_call(ctx, 0x0893C968u, {self});
 }
 
 // func_08956B20(self): r = self[8] (s4), q = self[0xC] (s6), t = func_089551B0(self) (the record s1; the delay slot of the jal that follows copies the first call's v0), k = func_0895549C(self) (f0, f20). The angle r[0x704] is wrapped once into [-pi, pi] (pi = 0x40490FDB, 2 pi = 0x40C90FDB) and t[0x3C] gets the same 2 pi; when func_0894CCB8() answers non-zero the two angles r[0x6FC], r[0x700] are wrapped the same way together with t[0x34], t[0x38].
@@ -2379,7 +2231,6 @@ HOT96(0x0880E1E0u, func_0880E1E0, Word);
 HOT96(0x08812A8Cu, func_08812A8C, Word);
 HOT96(0x08813044u, func_08813044, Word);
 // HOT96(0x088616A8u, func_088616A8, Void);  // HOT96: 3000 dense race cases (16,430 calls) and 98 fast-gate cases, none changed memory
-HOT96(0x088705D4u, func_088705D4, Word);
 // HOT96(0x0889B810u, func_0889B810, Word);  // HOT96: 3000 dense race cases (11,810 calls) and 87 fast-gate cases, none changed memory
 HOT96(0x0889E01Cu, func_0889E01C, Word);
 HOT96(0x088AA230u, func_088AA230, Void);
@@ -2394,7 +2245,6 @@ HOT96(0x0893B494u, func_0893B494, Word);
 HOT96(0x0894CA04u, func_0894CA04, Void);
 HOT96(0x0894F1C8u, func_0894F1C8, Void);
 HOT96(0x08954898u, func_08954898, Word);
-HOT96(0x08956930u, func_08956930, Word);
 HOT96(0x08956B20u, func_08956B20, Word);
 // HOT96(0x0895B8C4u, func_0895B8C4, Word);  // HOT96: 3000 dense race cases (12,092 calls) and 83 fast-gate cases, none changed memory
 // HOT96(0x0895C140u, func_0895C140, Word);  // HOT96: 3000 dense race cases (12,088 calls) and 83 fast-gate cases, none changed memory

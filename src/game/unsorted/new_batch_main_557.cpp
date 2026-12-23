@@ -121,57 +121,6 @@ void destroy_element(Runtime &rt, AllegrexContext &ctx, u32 element, u32 marker,
 // byte +0x10 are released one by one (0x088E6864, else 0x088E68F8 when either is zero); 0x088E6B0C/0x088E6B84 chose by
 // 0x088FE2A4(this + 0x14), then 0x088E6A14 and 0x088E698C finish with the counts 0x088D9F80 and 0x088DA160 answer.
 
-// 0x0899FD68 (a0 = this, a1 = an object): 0x08A36C3C(&local) answers an object that 0x08A34DA8 gets told is at
-// 0x08CA4A14 (0x08A5BB7C reports when it is missing) and the local is released; when bit 4 of this + 0x13C is set, three
-// float calls run (0x0899D06C with this + 0x150, then 0x0899D0D0 and 0x0899D108 with this + 0x120); bit 3 of the flags is
-// cleared and its old bit 2 handed to 0x089AF5E8(a1, bit) and 0x089AB114(a1, 0); with this + 0x164 set, three locals are
-// built (0x08A76AA0 twice, 0x08A76AAC with the a1), the second is assigned the third's word into a1 (0x08A5BAD8) and
-// released, and the object's virtual +0xCC(first, 1, second) runs, then both are released.
-void func_0899FD68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    ctx.gpr[17] = self;              // s1
-    ctx.gpr[18] = argument;          // s2
-    ctx.gpr[19] = frame.at(8u);      // s3
-    ctx.gpr[20] = frame.at(0xCu);    // s4
-    call(rt, ctx, 0x08A36C3Cu, {frame.at(8u)});
-    ctx.gpr[16] = word(rt, frame.at(8u));  // s0
-    if (ctx.gpr[16] == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4A0Cu});
-    call(rt, ctx, 0x08A34DA8u, {word(rt, frame.at(8u)), 0x08CA4A14u});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(8u)});
-    u32 flags = word(rt, self + 0x13Cu);
-    if ((flags & 0x10u) != 0u) {
-        call_float(rt, ctx, 0x0899D06Cu, {self}, {float_at(rt, self + 0x150u)});
-        call_float(rt, ctx, 0x0899D0D0u, {self}, {float_at(rt, self + 0x120u)});
-        call_float(rt, ctx, 0x0899D108u, {self}, {float_at(rt, self + 0x120u)});
-        flags = word(rt, self + 0x13Cu);
-    }
-    const u32 cleared = flags & ~8u;
-    put(rt, self + 0x13Cu, cleared);
-    call(rt, ctx, 0x089AF5E8u, {argument, (cleared >> 2) & 1u});
-    call(rt, ctx, 0x089AB114u, {argument, 0u});
-    const u32 listener = word(rt, self + 0x164u);
-    ctx.gpr[2] = listener;  // v0 = 0 on the path that skips the block
-    if (listener != 0u) {
-        const u32 first = frame.at(0xCu);   // s4
-        const u32 second = frame.at(0x10u); // s3
-        const u32 third = frame.at(4u);     // s0
-        call(rt, ctx, 0x08A76AA0u, {first});
-        call(rt, ctx, 0x08A76AA0u, {second});
-        put(rt, frame.at(0u), argument);
-        call(rt, ctx, 0x08A76AACu, {third, frame.at(0u)});
-        if (second != third) call(rt, ctx, 0x08A5BAD8u, {second, word(rt, third)});
-        call(rt, ctx, 0x08A5B9ECu, {third});
-        const u32 object = word(rt, self + 0x164u);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA485Cu});
-        call_indirect(rt, ctx, word(rt, word(rt, object) + 0xCCu), {object, first, 1u, second});
-        call(rt, ctx, 0x08A5B9ECu, {second});
-        call(rt, ctx, 0x08A5B9ECu, {first});
-    }
-}
-
 // 0x089D0BE0 (a0 = a destination object, a1 = passed on, a2 = a kind, a3 = a pointer to a pointer): 0x089CD62C(&local)
 // runs first. Kind 0: the local's object, 0x089CD884(&other, object) and 0x08A6D2D4(&third, &other), then the third is
 // assigned into a0 when it is not itself (0x08A5BAD8) and released; kind 1: a3's pointer's virtual +0xC(&local, pointer)
@@ -269,4 +218,3 @@ void func_0899FD68(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW557(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_557::name, gt::ReturnKind::kind)
-NEW557(0x0899FD68u, func_0899FD68, Word);

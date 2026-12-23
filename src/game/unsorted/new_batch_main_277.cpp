@@ -924,42 +924,6 @@ void release_range(Runtime &rt, AllegrexContext &ctx, u32 base, u32 walk, u32 fl
 // 0x08875108(a0 + 8) runs and, for tag 0, 0x088750AC(a0 + 8, sp) — for tag 1, 0x088750C8(a0 + 8, sp) — whose zero answer
 // clears s6; any other tag keeps it. 0x08875108(a0 + 8, 0) closes the round.
 
-// 0x08905BE0 (a0 = this): word(this) is stored back as this and the byte distance self - old word(self) is the argument
-// of 21 member initialisers (0x08BD2BD8 for +4, +8, +0xC, +0x10, +0x14 and +0x78, 0x08BD2C68 for +0x18, 0x08BD2BF0 for
-// +0x4C, 0x08BD2C94 for +0x64 and +0x68, 0x08BD2CB8 for +0x58, 0x08BD2C08 for +0x40, 0x08BD2CDC for +0x28..+0x3C,
-// 0x08BD2D00 for +0x74, 0x08BD2C20 for +0x7C, 0x08BD2D24 for +0x80); 0x08BD2C38(this + 0x84, distance) finishes by a jump.
-void func_08905BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = word(rt, self);
-    put(rt, self, self);
-    const u32 distance = self - ctx.gpr[17];
-    ctx.gpr[17] = distance;
-    call(rt, ctx, 0x08BD2BD8u, {self + 4u, distance});
-    call(rt, ctx, 0x08BD2BD8u, {self + 8u, distance});
-    call(rt, ctx, 0x08BD2BD8u, {self + 0xCu, distance});
-    call(rt, ctx, 0x08BD2BD8u, {self + 0x10u, distance});
-    call(rt, ctx, 0x08BD2BD8u, {self + 0x14u, distance});
-    call(rt, ctx, 0x08BD2C68u, {self + 0x18u, distance});
-    call(rt, ctx, 0x08BD2BF0u, {self + 0x4Cu, distance});
-    call(rt, ctx, 0x08BD2C94u, {self + 0x64u, distance});
-    call(rt, ctx, 0x08BD2C94u, {self + 0x68u, distance});
-    call(rt, ctx, 0x08BD2CB8u, {self + 0x58u, distance});
-    call(rt, ctx, 0x08BD2C08u, {self + 0x40u, distance});
-    call(rt, ctx, 0x08BD2CDCu, {self + 0x28u, distance});
-    call(rt, ctx, 0x08BD2CDCu, {self + 0x2Cu, distance});
-    call(rt, ctx, 0x08BD2CDCu, {self + 0x30u, distance});
-    call(rt, ctx, 0x08BD2CDCu, {self + 0x34u, distance});
-    call(rt, ctx, 0x08BD2CDCu, {self + 0x38u, distance});
-    call(rt, ctx, 0x08BD2CDCu, {self + 0x3Cu, distance});
-    call(rt, ctx, 0x08BD2D00u, {self + 0x74u, distance});
-    call(rt, ctx, 0x08BD2BD8u, {self + 0x78u, distance});
-    call(rt, ctx, 0x08BD2C20u, {self + 0x7Cu, distance});
-    call(rt, ctx, 0x08BD2D24u, {self + 0x80u, distance});
-    tail_call(ctx, 0x08BD2C38u, {self + 0x84u, distance});
-}
-
 // 0x0892A454 (a0 = a vector of 28-byte elements, a1 = a record, a2 and a3 unused): 0x0892A424(sp + 4, a1) prepares the
 // visitor, then the record's index word(a1) is compared (unsigned) with (word(a0 + 4) - word(a0)) / 28: below it
 // 0x08BDEE7C(a0, word(a0) + index * 28, word(a0 + 4)) runs, otherwise 0x08BDF434(a0, index - count, sp + 4). Both
@@ -1111,50 +1075,6 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
     }
 }
 
-// 0x08B31D40 (a0 = an object, a1 = a byte for a flag, a2 = a block of 0x80 bytes, t0 = a word): the object's virtual
-// +0x64 must answer nonzero. Then channel 0xD reads a block into sp: its first word must be 1, which also goes to *a1 (a
-// word that is not 1 ends the call with v0 = 1). Channel 0xE fills the block again and its 0x80 bytes are copied to a2
-// (16-byte words when a2 is 4-aligned, bytes otherwise), then channel 0xF's first halfword goes to *t0. v0 = 1 on success
-// and 0 when a channel answers negative.
-void func_08B31D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x90u);
-    SavedRegisters saved(ctx);
-    const u32 object = ctx.gpr[4];
-    const u32 flag_out = ctx.gpr[5];
-    const u32 block = ctx.gpr[6];
-    const u32 word_out = ctx.gpr[8];
-    ctx.gpr[18] = word_out;
-    ctx.gpr[17] = block;
-    ctx.gpr[16] = flag_out;
-    if (call_indirect(rt, ctx, word(rt, word(rt, object) + 0x64u), {object}) == 0u) {
-        ctx.gpr[3] = 0u;
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const auto channel = [&](u32 number) {
-        return static_cast<s32>(call(rt, ctx, 0x08C7AF20u, {number, frame.at(0u)})) >= 0;
-    };
-    u32 result = 0u;
-    if (channel(0xDu)) {
-        const u32 present = word(rt, frame.at(0u)) == 1u ? 1u : 0u;
-        rt.memory().store8(flag_out, static_cast<std::uint8_t>(present));  // the store sits in the branch's delay slot
-        result = 1u;
-        if (present != 0u && !channel(0xEu)) {
-            result = 0u;
-        } else if (present != 0u) {
-            if ((block & 3u) == 0u) {
-                copy_block(rt, block, frame.at(0u));
-            } else {
-                for (u32 offset = 0u; offset != 0x80u; ++offset)
-                    rt.memory().store8(block + offset, rt.memory().load8(frame.at(0u) + offset));
-            }
-            if (channel(0xFu)) put(rt, word_out, rt.memory().load16(frame.at(0u)));
-            else result = 0u;
-        }
-    }
-    ctx.gpr[3] = result;
-    ctx.gpr[2] = result;
-}
-
 // 0x08B42710 (a0 = this, a1 = a mode byte): a 64-bit stamp throttle. The object at word(this + 0xB0) is asked for the
 // stamp in (v0, v1) through the virtual at +0x1C of its vtable; the distance from the words at +0x918 / +0x91C becomes a
 // magnitude (its sign bit applied to both halves, then a two's-complement negation with a borrow). A nonzero mode, a
@@ -1182,8 +1102,6 @@ void func_08B31D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195::name, gt::ReturnKind::kind)
-NEW195(0x08905BE0u, func_08905BE0, Word);
-NEW195(0x08B31D40u, func_08B31D40, Word);
 
 // ---- from main-session batch 196 (draft 6a8432d484ec434210ffeae8580f1f294163a339) ----
 // New batch main 196 (main session): functions the recompiler emitted that no src/ file defines or registers, written by
@@ -1305,59 +1223,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 count) {
 // +0x2B4 is cleared and func_08B3457C(state) runs. A non-null record[1][0x14C] gets func_088F8A20(that, index); the
 // function ends with a tail call of func_08B3457C(record[1] + 0xF0).
 
-// 0x08942548 (a0 = object, a1 = mode): objects a0 + k*0x268 carry a float at +8 that the function scales. Mode 0 walks
-// slots 0..2, mode 1 slots 3..5, any other mode slots 0..5 (the loop bound and the start index both come from the mode
-// switch). A slot whose float is exactly 0 is left alone; otherwise the float is put through the call pair
-// func_08946C58(object, 2*(i/3), 0.5 * float(object + 0x13D0 + 4*(i/3)) + float(object + 0x3A4 + 116*(i/3))) and
-// func_089467AC(slot + 0x22C, result) and the product with the slot's old float goes back to +8. Finally the byte at
-// +0x13E2 becomes 1 unless the floats at +0x4B0 and +0xBE8 are equal (0 then). v0 is whatever the last call returned on
-// the last body iteration, or i >> 31 when the last iteration skipped the body, or 1 on the not-equal end.
-void func_08942548(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 mode = ctx.gpr[5];
-    Saved saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x30u);
-    u32 first = 0u;
-    u32 count = 3u;
-    if (mode != 0u) {
-        first = 3u;
-        count = 6u;
-        if (mode != 1u) first = 0u;
-    }
-    ctx.gpr[18] = object;
-    ctx.gpr[19] = count;
-    ctx.gpr[17] = first;
-    ctx.gpr[20] = first;
-    ctx.gpr[16] = object + first * 0x268u + 0x4A0u;
-    u32 result = 0x268u;
-    u32 index = first;
-    u32 slot = object + first * 0x268u + 0x4A0u;
-    while (index != count) {
-        const float stored = float_at(rt, slot + 8u);
-        result = static_cast<u32>(static_cast<s32>(index) >> 31);
-        if (stored != 0.0f) {
-            const s32 group = static_cast<s32>(index) / 3;
-            float argument = psp_mul(float_at(rt, object + 0x13D0u + static_cast<u32>(group) * 4u), 0.5f);
-            argument = argument + float_at(rt, object + 0x3A4u + static_cast<u32>(group) * 116u);
-            const GuestResult mixed = call_full(rt, ctx, 0x08946C58u, {object, static_cast<u32>(group) * 2u}, {argument});
-            const float before = float_at(rt, slot + 8u);  // read before the second call, as the original does
-            const GuestResult scaled = call_full(rt, ctx, 0x089467ACu, {slot + 0x22Cu}, {mixed.f0});
-            result = scaled.v0;
-            put_float(rt, slot + 8u, psp_mul(before, scaled.f0));
-        }
-        index += 1u;
-        slot += 0x268u;
-    }
-    const bool equal = float_at(rt, object + 0x4B0u) == float_at(rt, object + 0xBE8u);
-    rt.memory().store8(object + 0x13E2u, 0u);
-    if (equal) {
-        ctx.gpr[2] = result;
-    } else {
-        rt.memory().store8(object + 0x13E2u, 1u);
-        ctx.gpr[2] = 1u;
-    }
-}
-
 // 0x08B2A0EC (a0, a1, a2 = float outputs, $f12 = phase, $f13 = weight, $f14 = amplitude): a three-way blend whose branch
 // is trunc(phase * 6) mod 6, with phase wrapped into [0, 1] first. A zero weight stores the amplitude in all three
 // outputs. Otherwise g = trunc(phase*6)* - style fraction, a = amplitude*(1 - weight), and the two inner values are
@@ -1427,52 +1292,6 @@ void func_08965ED4(Runtime &rt, AllegrexContext &ctx) {
         put_float(rt, object + 0xD4u, 1.0f);
         break;
     }
-}
-
-// 0x089B439C (a0 = owner, a1 = record): a holder is built at sp + 8 by func_08A0387C; the four-word reader at sp + 0xC =
-// {0x08CCED90, D_08D74FD0 + 0xC, -1, sp + 8} goes to the virtual slot 8 of the record (a1 = sp + 0xC). The slot's answer
-// at sp + 0x10 (the cell) is then either the shared empty cell D_08D74FD0 or a real cell: the reader's vtable word is set
-// to 0x08CCD990 and a real cell is released (func_08B60804(cell - 4, -1) and, when that answer is not positive,
-// func_08B8542C(cell - 0xC, sp)). Then func_089B396C(owner, sp + 8), func_08966040(owner, 2); the object h = sp[8] (a null
-// one asserts through func_08A5BB7C(0x08CA5670) first) calls its virtual slot 0x12C, func_089C9C34(sp + 4) builds the
-// second holder and the object g = sp[4] (null: func_08A5BB7C(0x08CA56DC)) takes func_089C8294(g, sp + 8). Both holders
-// are destroyed with func_08A5B9EC, sp + 4 first, and v0 is that second call's answer.
-void func_089B439C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    Saved saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x40u);
-    constexpr u32 kEmpty = 0x08D74FD0u;
-    const u32 at4 = frame.at(4u), at8 = frame.at(8u), atC = frame.at(0xCu);
-    ctx.gpr[16] = kEmpty;
-    ctx.gpr[19] = owner;
-    ctx.gpr[20] = at4;
-    ctx.gpr[18] = at8;
-    ctx.gpr[17] = record;
-    call_value(rt, ctx, 0x08A0387Cu, {at8});
-    put(rt, frame.at(0x10u), kEmpty + 0xCu);
-    put(rt, frame.at(0x14u), 0xFFFFFFFFu);
-    put(rt, atC, 0x08CCED90u);
-    put(rt, frame.at(0x18u), at8);
-    call_member(rt, ctx, record, 8u, {record, atC});
-    const u32 cell = word(rt, frame.at(0x10u));
-    ctx.gpr[17] = cell - 0xCu;
-    put(rt, atC, 0x08CCD990u);
-    if (cell - 0xCu != kEmpty) {
-        const s32 count = static_cast<s32>(call_value(rt, ctx, 0x08B60804u, {cell - 4u, 0xFFFFFFFFu}));
-        if (count <= 0) call_value(rt, ctx, 0x08B8542Cu, {cell - 0xCu, frame.at(0u)});
-    }
-    call_value(rt, ctx, 0x089B396Cu, {owner, at8});
-    call_value(rt, ctx, 0x08966040u, {owner, 2u});
-    const u32 first = word(rt, at8);
-    if (first == 0u) call_value(rt, ctx, 0x08A5BB7Cu, {0x08CA5670u});
-    call_member(rt, ctx, first, 0x12Cu, {first});
-    call_value(rt, ctx, 0x089C9C34u, {at4});
-    const u32 second = word(rt, at4);
-    if (second == 0u) call_value(rt, ctx, 0x08A5BB7Cu, {0x08CA56DCu});
-    call_value(rt, ctx, 0x089C8294u, {second, at8});
-    call_value(rt, ctx, 0x08A5B9ECu, {at4});
-    call_value(rt, ctx, 0x08A5B9ECu, {at8});
 }
 
 // 0x08B3E45C (a0 = object, then eleven more arguments, four of them on the caller's stack): builds the record at a0.
@@ -1760,9 +1579,7 @@ void func_08AC50DC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN196(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_196::name, gt::ReturnKind::kind)
-MAIN196(0x08942548u, func_08942548, Word);
 MAIN196(0x08965ED4u, func_08965ED4, Word);
-MAIN196(0x089B439Cu, func_089B439C, Word);
 MAIN196(0x08B82420u, func_08B82420, Word);
 MAIN196(0x08AEF714u, func_08AEF714, Word);
 MAIN196(0x0894419Cu, func_0894419C, Word);

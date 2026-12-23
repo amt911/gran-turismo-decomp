@@ -234,60 +234,6 @@ void flag_or_factor(Runtime &rt, AllegrexContext &ctx, u32 finder, u32 message, 
     put_float(rt, found + field, answer == 0u ? 1.0f : 0.0f);
     call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
-// 0x0898EF54: the same shape as flag_or_factor, written on its own because the registers one callee leaves behind
-// reach the next one: a1 (also across the virtual call) and f0 go on as the previous callee, or the code between, left
-// them.
-void func_0898EF54(Runtime &rt, AllegrexContext &ctx) {
-    const u32 output = ctx.gpr[4];
-    const s32 mode = static_cast<s32>(ctx.gpr[6]);
-    const u32 source = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const auto run = [&](u32 target, std::initializer_list<u32> arguments) {
-        const GuestResult result = invoke(rt, ctx, target, arguments);
-        ctx.fpr[0] = result.f0;
-        return result.v0;
-    };
-    ctx.gpr[17] = output;  // s1
-    ctx.gpr[16] = source;  // s0
-    if (mode <= 0) {
-        const u32 finder_slot = frame.at(4u);
-        ctx.gpr[18] = finder_slot;  // s2
-        run(0x0898E170u, {finder_slot});
-        const u32 found = word(rt, finder_slot);
-        ctx.gpr[16] = found;
-        if (found == 0u) run(0x08A5BB7Cu, {0x08CA3CB8u});
-        const float value = float_at(rt, found + 0x1A0u);
-        ctx.fpr[1] = value;
-        ctx.fpr[0] = 0.0f;
-        const u32 temporary = frame.at(8u);
-        ctx.gpr[16] = temporary;  // s0
-        run(0x08A85B1Cu, {temporary, value <= 0.0f ? 1u : 0u});
-        ctx.gpr[5] = word(rt, temporary);  // the branch's delay slot: loaded on both ways
-        if (output != temporary) run(0x08A5BAD8u, {output, ctx.gpr[5]});
-        run(0x08A5B9ECu, {temporary});
-        run(0x08A5B9ECu, {finder_slot});
-        return;
-    }
-    const u32 finder_slot = frame.at(0u);
-    run(0x0898E170u, {finder_slot});
-    const u32 found = word(rt, finder_slot);
-    ctx.gpr[17] = found;  // s1
-    if (found == 0u) run(0x08A5BB7Cu, {0x08CA3CB8u});
-    const u32 target = word(rt, source);
-    ctx.gpr[16] = target;
-    if (target == 0u) run(0x08A5BB7Cu, {0x08CA3C7Cu});
-    const u32 vtable = word(rt, target);
-    ctx.gpr[3] = vtable;
-    const u32 method = word(rt, vtable + 0x3Cu);
-    ctx.gpr[2] = method;
-    const u32 answer = run(method, {target});
-    const float factor = answer == 0u ? 1.0f : 0.0f;
-    ctx.fpr[0] = factor;
-    put_float(rt, found + 0x1A0u, factor);
-    run(0x08A5B9ECu, {finder_slot});
-}
-
 // The counted-pointer release behind 0x08A43288: `slot` holds a shared block whose header sits 0xC bytes before the
 // payload; the special header 0x08D74FD0 is never freed, and 0x08B60804(payload - 4, -1) answering positive means the
 // block is still referenced.
@@ -353,4 +299,3 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_p16::name, gt::ReturnKind::kind)
-NEW965(0x0898EF54u, func_0898EF54, Word);

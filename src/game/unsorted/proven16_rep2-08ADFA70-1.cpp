@@ -121,28 +121,6 @@ void scope_member_action(Runtime &rt, AllegrexContext &ctx, u32 open, u32 messag
 // 0x08A4D9EC (a0 = object, a1 / a2 = float outputs, a3 = argument): t0 = 1; 0x08A4D79C(object, a3, 0, 0, t0); then the
 // object's floats at +0x34 / +0x38 are stored at *a1 / *a2.
 
-// 0x08ADFA70 (f12 = float, a0 = first, a1..t3 spilled to sp+0x424..0x43C): 0x08B373EC(sp, a0, sp+0x424);
-// then 0x08ADF94C(sp, 0) with f12 = the saved float. v0 is the second call's.
-void func_08ADFA70(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const float value = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x440u);
-    // The caller's f20 is saved at sp+0x410 (f20 holds `value` across the calls) and reloaded from there on exit.
-    // The ra spill (sp+0x400) stays private to C++: ctx.gpr[31] is never changed here.
-    put_float(rt, frame.at(0x410u), ctx.fpr[20]);
-    put(rt, frame.at(0x424u), ctx.gpr[5]);
-    put(rt, frame.at(0x428u), ctx.gpr[6]);
-    put(rt, frame.at(0x42Cu), ctx.gpr[7]);
-    put(rt, frame.at(0x430u), ctx.gpr[8]);
-    put(rt, frame.at(0x434u), ctx.gpr[9]);
-    put(rt, frame.at(0x438u), ctx.gpr[10]);
-    put(rt, frame.at(0x43Cu), ctx.gpr[11]);
-    ctx.fpr[20] = value;
-    call(rt, ctx, 0x08B373ECu, {frame.at(0u), first, frame.at(0x424u)});
-    call_full(rt, ctx, 0x08ADF94Cu, {frame.at(0u), 0u}, {value});
-    ctx.fpr[20] = float_at(rt, frame.at(0x410u));
-}
-
 // 0x0881A708 (a0 = self, a1 = argument): block = allocate(0x1C, 4); object = 0x0881A5B4(block, a1); local = object;
 // 0x08A76AB4(self, &local). v0 is the sink's.
 
@@ -174,4 +152,3 @@ void func_08ADFA70(Runtime &rt, AllegrexContext &ctx) {
 
 // Registration: one line per drafted address (int results are Word, the float helper is Float).
 #define NEWM1616(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1616_p16::name, gt::ReturnKind::kind)
-NEWM1616(0x08ADFA70u, func_08ADFA70, Word);

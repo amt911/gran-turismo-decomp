@@ -191,130 +191,16 @@ void func_08B73D9C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = answer;
 }
 
-// 0x08996CBC (a0 = this): word(this + 0x20) is cleared and 0x08996A18(sp + 0x18, this, f12 = 0) runs. Then 7 times
-// (f21 = 0.125, 0.25, ..., 1.0, s2 counting down from 7) 0x08996A18(sp + 0x20, this, f21) gives a vector whose first two
-// floats go to sp + 0x10 and 0x14; 0x08B4AC30(sp + 0x10, sp + 0x10, sp + 0x18) and 0x08B4A708(sp + 0x10) reduce it to a
-// length, the vector's first two floats go on to sp + 0x18 and 0x1C, and the length's square root accumulates into
-// this + 0x20. A last 0x08996A18(sp, this, 1.0) vector goes the same way through sp + 8 and is added. f0 = the total.
-void func_08996CBC(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    SavedFloats floats(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    ctx.gpr[19] = frame.at(0x18u);
-    ctx.gpr[20] = frame.at(0x20u);
-    ctx.gpr[16] = frame.at(0x10u);
-    ctx.gpr[18] = 7u;
-    float f21 = 0.0f;
-    const float step = std::bit_cast<float>(0x3E000000u);
-    put_float(rt, self + 0x20u, 0.0f);
-    call_float(rt, ctx, 0x08996A18u, {frame.at(0x18u), self}, {0.0f});
-    for (;;) {
-        f21 += step;
-        call_float(rt, ctx, 0x08996A18u, {frame.at(0x20u), self}, {f21});
-        put_float(rt, frame.at(0x10u), float_at(rt, frame.at(0x20u)));
-        put_float(rt, frame.at(0x14u), float_at(rt, frame.at(0x24u)));
-        const float accumulated = float_at(rt, self + 0x20u);
-        call_float(rt, ctx, 0x08B4AC30u, {frame.at(0x10u), frame.at(0x10u), frame.at(0x18u)}, {});
-        const float length = call_float(rt, ctx, 0x08B4A708u, {frame.at(0x10u)}, {}).f0;
-        put_float(rt, frame.at(0x18u), float_at(rt, frame.at(0x20u)));
-        put_float(rt, frame.at(0x1Cu), float_at(rt, frame.at(0x24u)));
-        const float total = accumulated + psp_sqrt(length);
-        --ctx.gpr[18];
-        put_float(rt, self + 0x20u, total);
-        if (ctx.gpr[18] == 0u) break;
-    }
-    call_float(rt, ctx, 0x08996A18u, {frame.at(0u), self}, {1.0f});
-    put_float(rt, frame.at(8u), float_at(rt, frame.at(0u)));
-    put_float(rt, frame.at(0xCu), float_at(rt, frame.at(4u)));
-    call_float(rt, ctx, 0x08B4AC30u, {frame.at(8u), frame.at(8u), frame.at(0x18u)}, {});
-    const float last = call_float(rt, ctx, 0x08B4A708u, {frame.at(8u)}, {}).f0;
-    const float answer = float_at(rt, self + 0x20u) + psp_sqrt(last);
-    put_float(rt, self + 0x20u, answer);
-    ctx.fpr[0] = answer;
-}
-
 // 0x08ACEBC4 (a0 = this): the constructor. Vtable 0x08CD6B28 at +0, 0x08B2EE10(this + 4, 2, 0x300) and
 // 0x08B2EE10(this + 0x18, 2, 0x303), 0x08B2EDD4(this + 0x2C, 0x08CB49D4), 0x08B0CC04(this + 0x40), two zero bytes at +0x160
 // and +0x162, 0x08B28DCC(this + 0x164), this + 0x240 stored at +0x244, zeros at +0x300, +0x30C, +0x314, +0x31C, +0x328,
 // +0x32C and +0x330, 0x08B28D34 on +0x334, +0x360, +0x38C, +0x448 and +0x474, 0x08B28DCC on +0x3B8, +0x420 and +0x4A0,
 // 4 at +0x510, -1 at +0x514, 0 at +0x518, 0x08B2EEB8 on +4, +0x18 and +0x2C, 0x08C7AD70(), and 0 at +0x240. v0 = its answer.
 
-// 0x089CB2B4 (a0 = this): the vtables 0x08CC9FD8 and 0x08CCA230 (at +0x38) are stored and the four containers at +0x150,
-// +0x144, +0x138 and +0x12C are released: 0x08C01F00 (the first two) or 0x08BEEA84 (the last two) on the block's begin and
-// end, then 0x08A5BC54 on the block when its begin is set (the byte distance for the first two, the word count times four
-// for the last two). 0x08A0DD40(this) finishes.
-void func_089CB2B4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    ctx.gpr[20] = self + 0x12Cu;
-    ctx.gpr[19] = self + 0x138u;
-    ctx.gpr[18] = self + 0x144u;
-    ctx.gpr[16] = self + 0x150u;
-    put(rt, self, 0x08CC9FD8u);
-    put(rt, self + 0x38u, 0x08CCA230u);
-    call(rt, ctx, 0x08C01F00u, {word(rt, self + 0x150u), word(rt, self + 0x154u), frame.at(3u)});
-    const u32 first = word(rt, self + 0x150u);
-    if (first != 0u)
-        call(rt, ctx, 0x08A5BC54u, {first, word(rt, self + 0x158u) - first, 4u});
-    call(rt, ctx, 0x08C01F00u, {word(rt, self + 0x144u), word(rt, self + 0x148u), frame.at(2u)});
-    const u32 second = word(rt, self + 0x144u);
-    if (second != 0u)
-        call(rt, ctx, 0x08A5BC54u, {second, word(rt, self + 0x14Cu) - second, 4u});
-    call(rt, ctx, 0x08BEEA84u, {word(rt, self + 0x138u), word(rt, self + 0x13Cu), frame.at(1u)});
-    const u32 third = word(rt, self + 0x138u);
-    if (third != 0u) {
-        const u32 count = static_cast<u32>(static_cast<s32>(word(rt, self + 0x140u) - third) >> 2) << 2;
-        call(rt, ctx, 0x08A5BC54u, {third, count, 4u});
-    }
-    call(rt, ctx, 0x08BEEA84u, {word(rt, self + 0x12Cu), word(rt, self + 0x130u), frame.at(0u)});
-    const u32 fourth = word(rt, self + 0x12Cu);
-    if (fourth != 0u) {
-        const u32 count = static_cast<u32>(static_cast<s32>(word(rt, self + 0x134u) - fourth) >> 2) << 2;
-        call(rt, ctx, 0x08A5BC54u, {fourth, count, 4u});
-    }
-    call(rt, ctx, 0x08A0DD40u, {self});
-}
-
 // 0x08918498 (a0 = an array, a1 = an index, a2 = three floats, a3 = two floats out): word(a0 + index * 4 + 8) is the
 // object. 0x08927A88(sp + 0x60, object) and 0x08B4A774(sp + 0x10, sp + 0x60, {x, y, z, 1}) build a matrix,
 // 0x08928D74(sp + 0x20, object) a second one that 0x08B4A774(sp, sp + 0x20, the first) combines. With the combined w
 // negative the answer is (0, 0) and v0 = 0; otherwise out[0] = x/z * 0.5 + 0.5, out[1] = 0.5 - y/z * 0.5 and v0 = 1.
-
-// 0x08A72364 (a0 = this): 0x08B85EB8(sp + 4, 0x08CB0AC8, sp + 1) formats the class name and the virtual +0x108(this, sp + 4)
-// runs; the string at sp + 4 is released (0x08B60804 + maybe 0x08B8542C(sp)). 0x08A76A94() answers the new object (released
-// with 0x08A5BA08 when nonzero) that replaces word(this + 0x38) (0x08A5B930 on the old one). Then the native registrations
-// through 0x08B87108 (0x08CB0AD0 -> 0x08A71F70, 0x08CB0AD8 -> 0x08A7210C, 0x08CB0AE0 -> 0x08A71EC8, 0x08CB0AE8 ->
-// 0x08A71F1C) and 0x08B8D51C(0x08CB0AF0, 0x08A724B4, 0).
-void func_08A72364(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[18] = self;
-    ctx.gpr[16] = frame.at(4u);
-    ctx.gpr[17] = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {frame.at(4u), 0x08CB0AC8u, frame.at(1u)});
-    call_indirect(rt, ctx, ctx.gpr[17], {self, frame.at(4u)});
-    const u32 text = word(rt, frame.at(4u));
-    if (text - 0xCu != 0x08D74FD0u) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0)
-            call(rt, ctx, 0x08B8542Cu, {text - 0xCu, frame.at(0u)});
-    }
-    const u32 created = call(rt, ctx, 0x08A76A94u, {});
-    ctx.gpr[16] = created;
-    if (created != 0u) call(rt, ctx, 0x08A5BA08u, {created});
-    const u32 previous = word(rt, self + 0x38u);
-    if (previous != 0u) call(rt, ctx, 0x08A5B930u, {previous});
-    put(rt, self + 0x38u, created);
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0AD0u, 0x08A71F70u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0AD8u, 0x08A7210Cu});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0AE0u, 0x08A71EC8u});
-    call(rt, ctx, 0x08B87108u, {self, 0x08CB0AE8u, 0x08A71F1Cu});
-    call(rt, ctx, 0x08B8D51Cu, {self, 0x08CB0AF0u, 0x08A724B4u, 0u});
-}
 
 // 0x089BB55C (a0 = this, a1 = another): 0x089BA708(this, another) first. While word(this + 0x44) is set, the lists at its
 // +0xC and at word(another + 0x44) + 0xC are walked in lockstep by +0x54 and each pair goes through this function again,
@@ -410,7 +296,4 @@ void func_08BD48FC(Runtime &rt, AllegrexContext &ctx) {
 #define NEW1624(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1886::name, gt::ReturnKind::kind)
 NEW1624(0x08B66D54u, func_08B66D54, Float);
 NEW1624(0x08B73D9Cu, func_08B73D9C, Word);
-NEW1624(0x08996CBCu, func_08996CBC, Float);
-NEW1624(0x089CB2B4u, func_089CB2B4, Word);
-NEW1624(0x08A72364u, func_08A72364, Word);
 NEW1624(0x08BD48FCu, func_08BD48FC, Word);

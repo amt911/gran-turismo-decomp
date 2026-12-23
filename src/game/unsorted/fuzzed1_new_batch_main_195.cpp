@@ -267,54 +267,6 @@ void format_record(Runtime &rt, AllegrexContext &ctx, u32 frame_base) {
     ctx.gpr[2] = end;
 }
 
-// 0x08ACECFC (a0 = this): the constructor of a large record. The vtable 0x08CD6B28 goes to word(this); 0x08B2EE10
-// (this + 4, 2, 0x300), 0x08B2EE10 (this + 0x18, 2, 0x303) and 0x08B2EDD4 (this + 0x2C, 0x08CB49D4) set three members up,
-// 0x08B0CC04(this + 0x40) another, the bytes +0x160 and +0x162 are cleared and 0x08B28DCC(this + 0x164) runs.
-// word(this + 0x244) = this + 0x240, the words +0x300, +0x30C, +0x314, +0x31C, +0x328, +0x32C and +0x330 are cleared,
-// 0x08B28D34 runs on +0x334, +0x360, +0x38C, +0x448 and +0x474, 0x08B28DCC on +0x3B8, +0x420 and +0x4A0,
-// word(this + 0x510) = 4, +0x514 = -1 and +0x518 = 0, 0x08B2EEB8 runs on +4, +0x18 and +0x2C, 0x08C7AD70 runs and
-// word(this + 0x240) is cleared. v0 is 0x08C7AD70's answer.
-void func_08ACECFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    ctx.gpr[19] = self + 4u;
-    ctx.gpr[18] = self + 0x18u;
-    ctx.gpr[17] = self + 0x2Cu;
-    put(rt, self, 0x08CD6B28u);
-    call(rt, ctx, 0x08B2EE10u, {self + 4u, 2u, 0x300u});
-    call(rt, ctx, 0x08B2EE10u, {self + 0x18u, 2u, 0x303u});
-    call(rt, ctx, 0x08B2EDD4u, {self + 0x2Cu, 0x08CB49D4u});
-    call(rt, ctx, 0x08B0CC04u, {self + 0x40u});
-    rt.memory().store8(self + 0x160u, 0u);
-    rt.memory().store8(self + 0x162u, 0u);
-    call(rt, ctx, 0x08B28DCCu, {self + 0x164u});
-    put(rt, self + 0x244u, self + 0x240u);
-    put(rt, self + 0x300u, 0u);
-    put(rt, self + 0x30Cu, 0u);
-    put(rt, self + 0x314u, 0u);
-    put(rt, self + 0x31Cu, 0u);
-    put(rt, self + 0x328u, 0u);
-    put(rt, self + 0x32Cu, 0u);
-    put(rt, self + 0x330u, 0u);
-    call(rt, ctx, 0x08B28D34u, {self + 0x334u});
-    call(rt, ctx, 0x08B28D34u, {self + 0x360u});
-    call(rt, ctx, 0x08B28D34u, {self + 0x38Cu});
-    call(rt, ctx, 0x08B28DCCu, {self + 0x3B8u});
-    call(rt, ctx, 0x08B28DCCu, {self + 0x420u});
-    call(rt, ctx, 0x08B28D34u, {self + 0x448u});
-    call(rt, ctx, 0x08B28D34u, {self + 0x474u});
-    call(rt, ctx, 0x08B28DCCu, {self + 0x4A0u});
-    put(rt, self + 0x510u, 4u);
-    put(rt, self + 0x514u, 0xFFFFFFFFu);
-    put(rt, self + 0x518u, 0u);
-    call(rt, ctx, 0x08B2EEB8u, {self + 4u});
-    call(rt, ctx, 0x08B2EEB8u, {self + 0x18u});
-    call(rt, ctx, 0x08B2EEB8u, {self + 0x2Cu});
-    call(rt, ctx, 0x08C7AD70u, {});
-    put(rt, self + 0x240u, 0u);
-}
-
 // --- 0x08B6C020: the library square root on single floats ----------------------------------------------------------
 // (f12 = x) |x| above 0x7F7FFFFF (infinity or a NaN) answers x + x * x; +-0 answers x; a negative x answers
 // (x - x) / (x - x), the PSP's default NaN. Otherwise the biased exponent (a denormal is shifted up first, counting the
@@ -429,4 +381,3 @@ void copy_block(Runtime &rt, u32 destination, u32 source) {
 } // namespace gt::game
 
 #define NEW195(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_195_f1::name, gt::ReturnKind::kind)
-NEW195(0x08ACECFCu, func_08ACECFC, Word);

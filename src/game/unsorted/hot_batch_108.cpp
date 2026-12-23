@@ -405,21 +405,6 @@ void func_0880F27C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-// func_088A3B24(this, a1) -> -1, or (when this->+0x18 is set) func_08945EF8(it, a1) / 1000.
-void func_088A3B24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[1] = 0xBF800000u;
-    ctx.fpr[0] = -1.0f;
-    const std::uint32_t member = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.gpr[2] = member;
-    ctx.gpr[4] = member;
-    if (member == 0u) return;
-    (void)call_set(rt, ctx, 0x08945EF8u, {member});
-    ctx.gpr[1] = 0x447A0000u;
-    ctx.fpr[1] = 1000.0f;
-    ctx.fpr[0] = ctx.fpr[0] / ctx.fpr[1];
-}
-
 // func_08896658(this, flag): func_088F8914(this, flag's low byte), then func_088B13CC(&pair, that byte) with pair the
 // words at this + 0x58 / + 0x5C.
 void func_08896658(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -477,22 +462,6 @@ void func_089962B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     (void)call_set(rt, ctx, 0x08B20920u, {frame.at(0u), 0x08C8C1C4u});
     put(rt, self + 0x120u, call_set(rt, ctx, 0x08B20A54u, {frame.at(0u), word(rt, p), 0u}));
-}
-
-// func_0890EF6C(out, obj): when obj's words +0xB8 / +0xBC are not both 0, out->+8 = func_08ABC388(0x08CA1784,
-// &{obj->+0xC8, obj->+0xB8}).
-void func_0890EF6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], obj = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[3] = obj;
-    ctx.gpr[6] = word(rt, obj + 0xB8u);
-    ctx.gpr[2] = ctx.gpr[6] | word(rt, obj + 0xBCu);
-    ctx.gpr[4] = 0x08CA1784u;
-    ctx.gpr[5] = frame.at(0u);
-    if (ctx.gpr[2] == 0u) return;
-    put(rt, frame.at(4u), ctx.gpr[6]);
-    put(rt, frame.at(0u), word(rt, obj + 0xC8u));
-    put(rt, out + 8u, call_set(rt, ctx, 0x08ABC388u, {0x08CA1784u, frame.at(0u)}));
 }
 
 // func_08B2213C(this, a1) -> 0 when bit 0 of the half at (this->+0x60->+0xF4)+2 is clear; else whether the low bytes
@@ -607,13 +576,11 @@ HOT108(0x088A4068u, func_088A4068, Word);
 HOT108(0x08B1B668u, func_08B1B668, Word);
 HOT108(0x0880F1A8u, func_0880F1A8, Word);
 HOT108(0x0880F27Cu, func_0880F27C, Word);
-HOT108(0x088A3B24u, func_088A3B24, Float);
 HOT108(0x08896658u, func_08896658, Word);
 // HOT108(0x088B13CCu, func_088B13CC, Word);  // batch 108: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT108(0x088FDCF4u, func_088FDCF4, Float);
 // HOT108(0x08918B48u, func_08918B48, Word);  // batch 108: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT108(0x089962B8u, func_089962B8, Word);
-HOT108(0x0890EF6Cu, func_0890EF6C, Word);
 HOT108(0x08B2213Cu, func_08B2213C, Word);
 HOT108(0x088FDC18u, func_088FDC18, Float);
 HOT108(0x088FE5B4u, func_088FE5B4, Word);

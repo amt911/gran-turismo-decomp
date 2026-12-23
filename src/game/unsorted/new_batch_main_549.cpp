@@ -301,52 +301,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // through 0x08A5BC54 - inside that call v0 = the element count, otherwise v0 = 0.
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08AC3A98 (a0 = this, a1 = an output string, a2 = a length limit): when word(this + 0xC98) is negative and
-// 0x08AC391C(self) answers nothing, v0 = 0. Otherwise, under the lock at this + 0xB68, 0x08AC39B0(this + 0x9DC, the
-// index, sp, 0x100) reads a name into the stack (zero answer: unlock and v0 = 0); a name of 5 bytes or more whose last
-// 4 bytes are 0x08CB46FC and whose length plus the length of the text at this + 0xC12 stays below a2 is appended to a1
-// (0x08B7BB6C(output, text), then the stack text). Unlocks and answers 1 when it appended, 0 otherwise.
-void func_08AC3A98(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 output = ctx.gpr[5];
-    const s32 limit = static_cast<s32>(ctx.gpr[6]);
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x120u);
-    ctx.gpr[20] = output;                   // s4
-    ctx.gpr[19] = static_cast<u32>(limit);  // s3
-    ctx.gpr[18] = self + 0xB68u;            // s2
-    ctx.gpr[17] = self + 0x9DCu;            // s1
-    ctx.gpr[16] = self;                     // s0
-    u32 result = 0u;
-    if (static_cast<s32>(word(rt, self + 0xC98u)) < 0) {
-        if (call_set(rt, ctx, 0x08AC391Cu, {self}) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    call_set(rt, ctx, 0x08B344E0u, {self + 0xB68u});
-    if (call_set(rt, ctx, 0x08AC39B0u, {self + 0x9DCu, word(rt, self + 0xC98u), frame.at(0u), 0x100u}) == 0u) {
-        call_set(rt, ctx, 0x08B3457Cu, {self + 0xB68u});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 length = call_set(rt, ctx, 0x08B35F60u, {frame.at(0u)});
-    ctx.gpr[17] = length;  // s1 = the name's length
-    if (static_cast<s32>(length) >= 5) {
-        if (call_set(rt, ctx, 0x08B7B8C4u, {frame.at(0u) + length - 4u, 0x08CB46FCu}) == 0u) {
-            const u32 text = self + 0xC12u;
-            const u32 whole = length + call_set(rt, ctx, 0x08B35F60u, {text});
-            if (static_cast<s32>(whole) < limit) {
-                call_set(rt, ctx, 0x08B7BB6Cu, {output, text});  // a2 is not set by the original here
-                call_set(rt, ctx, 0x08B7B9ACu, {output, frame.at(0u)});
-                result = 1u;
-            }
-        }
-    }
-    call_set(rt, ctx, 0x08B3457Cu, {self + 0xB68u});
-    ctx.gpr[2] = result;
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // 0x08AEB3BC: the game-state block 0x08D41AD0, when its first word is set: 0x08AE94DC(), its word +0x8C (signed)
 // entries at +0x3C (stride 0x28) released with 0x08AEBCB8 and word +0x90 cleared; then, when the word +0x468 is set
@@ -379,4 +333,3 @@ void func_08AC3A98(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW549(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_549::name, gt::ReturnKind::kind)
-NEW549(0x08AC3A98u, func_08AC3A98, Word);

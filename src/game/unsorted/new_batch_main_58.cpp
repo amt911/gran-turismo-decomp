@@ -488,48 +488,6 @@ void func_08BDD458(Runtime &rt, AllegrexContext &ctx) {
 // 0x08444CDC(a0, sp, a2, a3) answers; else when a2's word +8 equals w2 it returns; otherwise 0x08442DAC runs for the node at +0xC of a0 (when set, with
 // the 16-bit index (w2 - *(*(a0 + 4))) / 16 * 0xEEEEEEEF) and then, as a tail call, for the one at +8 with the same index form.
 
-// 0x08ACF390 (a0 = object): 0x082F0F24(+0xFC, word +0xF8), s4 = 0x08476A88(), 0x08476A50(0, 0x10), swaps the word at 0x08D00414 with 0x08355A24(word +0x18,
-// old, 1), 0x083171E4 / 0x08317198 over +0xB8 (the 64-bit answer goes to +0xF0 / +0xF4), flips the flag word +0xF8 (0x082F0F90), asks the virtual +8 and
-// calls 0x08354E84(0) when it answers; 0x0832A314(6, 0) -> 0x0832A0A4, 0x082B578C(word +0xF0 * 1e-6f) and a tail call of 0x08476A50(0, s4).
-void func_08ACF390(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 token;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        const u32 flags = self + 0xFCu;
-        const u32 timer = self + 0xB8u;
-        const u32 slot = 0x08D00414u;
-        ctx.gpr[19] = self;
-        ctx.gpr[18] = flags;
-        ctx.gpr[16] = timer;
-        call(rt, ctx, 0x08AF4F24u, {flags, word(rt, self + 0xF8u)});
-        token = call(rt, ctx, 0x08C7AA88u);
-        ctx.gpr[20] = token;
-        call(rt, ctx, 0x08C7AA50u, {0u, 0x10u});
-        const u32 old = word(rt, slot);
-        const u32 swapped = call(rt, ctx, 0x08B59A24u, {word(rt, self + 0x18u), old, 1u});
-        put(rt, slot, swapped);
-        call(rt, ctx, 0x08B1B1E4u, {timer});
-        const GuestResult pair = call_guest(rt, ctx, 0x08B1B198u, {timer}, {});
-        ctx.gpr[2] = pair.v0;
-        ctx.gpr[3] = pair.v1;
-        const u32 flag = word(rt, self + 0xF8u) ^ 1u;
-        put(rt, self + 0xF0u, pair.v0);
-        put(rt, self + 0xF4u, pair.v1);
-        put(rt, self + 0xF8u, flag);
-        call(rt, ctx, 0x08AF4F90u, {flags, flag});
-        if (vcall(rt, ctx, word(rt, word(rt, self) + 8u), {self}) != 0u) call(rt, ctx, 0x08B58E84u, {0u});
-        call(rt, ctx, 0x08B2E314u, {6u, 0u});
-        call(rt, ctx, 0x08B2E0A4u, {ctx.gpr[2]});
-        const float scale = static_cast<float>(static_cast<s32>(word(rt, self + 0xF0u)));
-        const float micro = std::bit_cast<float>(0x358637BDu);
-        const GuestResult r = call_guest(rt, ctx, 0x08AB978Cu, {}, {psp_mul(scale, micro)});
-        ctx.gpr[2] = r.v0;
-    }
-    tail_call(ctx, 0x08C7AA50u, {0u, token});
-}
-
 // 0x08B01F0C (a0..a3, t0..t3, three stack words at +0x50..): s0 = a2 == 2 ? 2 : a2 ^ 1. When a3 < t3 the call 0x082FDD1C gets the arguments as they came (stack
 // words copied to sp[0..0xC]); otherwise a value built by 0x08442D64(word +0x5C) / 0x083AA364 (stored at sp+0x14 / sp+0x10) goes in sp[0xC] and the arguments
 // are re-ordered (a2 = s0, a3 = t3, t0 = word +0x50, t3 = a3, stack = t0, t1, t2). v0 = the call's answer.
@@ -640,99 +598,6 @@ void member_pair_with_string(Runtime &rt, AllegrexContext &ctx) {
 // 0x08978D3C (a0 = object, a1 = key): fills a list at sp (head = sp) through 0x083304E0(a0 + 0x20) / 0x083E9F34(a0 + 0x18, key, sp) / 0x0833057C, then for each
 // node of it, unless the bit range at +0x74 / +0x7C is empty, tests the bit (word(+0x7C + ..) index word(+0x7C + 4) - 1, signed, truncating) in the bit
 // array and, when it is set, runs the virtual +0x108 of the object at node + 8 (0x08A5BB7C(0x08CA2F7C) when that is null); the list is freed (0x083E9D64).
-
-// 0x088D30B0 (a0 = object): gets two helpers through 0x080CEB34 / 0x080AD330 (the second chained through virtual +8 twice with 0), and from the object found
-// (byte +0x1A * 5 when 0x080D2358(*a0 + 4) == 3, else byte +0x24) and 0x080D0FA8 / 0x080D0E34 returns a value: the answer of 0x080D0E34(a0 + 4, -(0x080D0FA8)) when
-// non-zero, else the byte value, with 0x50 when that is 0.
-void func_088D30B0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 inner = word(rt, self) + 4u;
-    ctx.gpr[18] = inner;
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x088D2B34u, {self});
-    const u32 holder = word(rt, word(rt, self + 4u));
-    u32 found = word(rt, holder + 8u);
-    ctx.gpr[17] = found;
-    u32 current = call(rt, ctx, 0x088B1330u, {self});
-    if (current != 0u) {
-        current = call(rt, ctx, 0x088B1330u, {self});
-        const u32 first = vcall(rt, ctx, word(rt, word(rt, current) + 8u), {current, 0u});
-        if (first != 0u) {
-            current = call(rt, ctx, 0x088B1330u, {self});
-            found = vcall(rt, ctx, word(rt, word(rt, current) + 8u), {current, 0u});
-            ctx.gpr[17] = found;
-        }
-    }
-    u32 value = 0u;
-    ctx.gpr[16] = 0u;
-    if (found != 0u) {
-        if (call(rt, ctx, 0x088D6358u, {inner}) == 3u) {
-            value = rt.memory().load8(found + 0x1Au) * 5u;
-        } else {
-            value = rt.memory().load8(found + 0x24u);
-        }
-        ctx.gpr[16] = value;
-    }
-    u32 argument = 0u;
-    if (static_cast<s32>(call(rt, ctx, 0x088D4FA8u, {inner})) >= 0) {
-        const u32 again = call(rt, ctx, 0x088D4FA8u, {inner});
-        argument = 0u - again;
-    }
-    const u32 answer = call(rt, ctx, 0x088D4E34u, {inner, argument});
-    if (answer == 0u) {
-        ctx.gpr[2] = 0x50u;
-        if (value == 0u) value = 0x50u;
-    } else {
-        value = answer;
-    }
-    ctx.gpr[16] = value;
-    ctx.gpr[2] = value;
-}
-
-// 0x088DFA68 (a0 = object, a1 = key, a2 = flag byte): 0x080D81F0(a0, a1) must answer non-zero (else v0 = 0); stores -1 at *(+0x130), 0x080E04BC(+0x640, key)
-// must too; then 0x080E0924(+0x640) -> 0x080D1108(+4, ..), 0x080DB790(a0); with an object at +0x148 the virtual +0x10 result goes to 0x080E03D0(+0x640, ., n)
-// (n = word +0x7C of the key when positive, else -1) and its virtual +0xC(1) runs; byte +0x5B5 = 0, 0x080D8784(a0, 1), v0 = 0x080D832C(a0, flag, 0).
-void func_088DFA68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 key = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6] & 0xFFu;
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = flag;
-    ctx.gpr[17] = key;
-    ctx.gpr[16] = self;
-    if (call(rt, ctx, 0x088DC1F0u, {self, key}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    rt.memory().store8(word(rt, self + 0x130u), 0xFFu);
-    if (call(rt, ctx, 0x088E44BCu, {word(rt, self + 0x640u), key}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 made = call(rt, ctx, 0x088E4924u, {word(rt, self + 0x640u)});
-    call(rt, ctx, 0x088D5108u, {self + 4u, made});
-    call(rt, ctx, 0x088DF790u, {self});
-    const u32 holder = word(rt, self + 0x148u);
-    if (holder != 0u) {
-        if (key == 0u) {
-            key = 0xFFFFFFFFu;
-        } else {
-            key = word(rt, key + 0x7Cu);
-            if (!(static_cast<s32>(key) > 0)) key = 0xFFFFFFFFu;
-        }
-        ctx.gpr[17] = key;
-        const u32 produced = vcall(rt, ctx, word(rt, word(rt, holder) + 0x10u), {holder});
-        call(rt, ctx, 0x088E43D0u, {word(rt, self + 0x640u), produced, key});
-        const u32 target = word(rt, self + 0x148u);
-        vcall(rt, ctx, word(rt, word(rt, target) + 0xCu), {target, 1u});
-    }
-    rt.memory().store8(self + 0x5B5u, 0u);
-    call(rt, ctx, 0x088DC784u, {self, 1u});
-    call(rt, ctx, 0x088DC32Cu, {self, flag, 0u});
-}
 
 // 0x0897AAB4, 0x089AEF20 (a2 = selector, a3 = pair of object pointers): a2 != 2 returns 2; otherwise a holder is made at sp+0xC (0x081C5C34; the
 // error call 0x08A5BB7C(holder_error) when it is null), each object of the pair (null: 0x08A5BB7C(object_error)) writes a string temporary through
@@ -865,10 +730,7 @@ NEW58(0x08C219C4u, func_08C219C4, Word);
 NEW58(0x08995794u, func_08995794, Word);
 NEW58(0x08A32F9Cu, func_08A32F9C, Word);
 NEW58(0x08BDD458u, func_08BDD458, Word);
-NEW58(0x08ACF390u, func_08ACF390, Word);
 NEW58(0x08B952A8u, func_08B952A8, Word);
-NEW58(0x088D30B0u, func_088D30B0, Word);
-NEW58(0x088DFA68u, func_088DFA68, Word);
 NEW58(0x0897AAB4u, func_0897AAB4, Word);
 NEW58(0x089AEF20u, func_089AEF20, Word);
 NEW58(0x08C4636Cu, func_08C4636C, Word);

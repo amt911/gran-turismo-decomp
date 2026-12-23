@@ -308,26 +308,6 @@ std::uint32_t object_step(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 
 } // namespace
 
-// Object initialiser: the method at +0x108 of the object at a0 fills a new object (shared prefix, see `object_prefix`),
-// then the object's +0x38 field is swapped for it and four method calls install the table entries 0x089B4158 / 0x089B3DC0 /
-// 0x089B3880 / 0x089B3CE4 (0x08CA567C..0x08CA56D4).
-void func_089B3BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x1Cu), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x14u), G[17]);
-    const std::uint32_t self = G[4];
-    object_prefix(rt, ctx, frame, self, 0x08CA567Cu, 0x08A003B4u);
-    object_post(rt, ctx, self, 0x08B8850Cu, 0x08CF6F14u, 0x089B4158u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CA56B4u, 0x089B3DC0u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CA56C0u, 0x089B3880u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CA56D4u, 0x089B3CE4u);
-    G[18] = word(rt, frame.at(0x18u));
-    G[16] = word(rt, frame.at(0x10u));
-    G[17] = word(rt, frame.at(0x14u));
-}
-
 namespace {
 
 // Shared body of the four counter steps (0x08ACB1C8, 0x08ACB7CC, 0x08ACC314, 0x08AD00F8). a0 = 1 with a1 = 0xFFFF bumps the
@@ -587,43 +567,6 @@ void func_08B97DE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (tail != 0u) jump(ctx, tail);
 }
 
-// Object initialiser (shared prefix, a different table and pre-call): see `object_prefix`, then two post-calls
-// (0x08CB01F0 table, 0x08A76A94 pre-call, 0x08CB01FC / 0x08CB0208 / 0x08CB0210 entries).
-void func_08A61310(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x1Cu), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x14u), G[17]);
-    const std::uint32_t self = G[4];
-    object_prefix(rt, ctx, frame, self, 0x08CB01F0u, 0x08A76A94u);
-    object_post(rt, ctx, self, 0x08B8850Cu, 0x08CF6F14u, 0x08A60F70u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CB01FCu, 0x08A60FB0u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CB0208u, 0x08A614A8u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CB0210u, 0x08A611C0u);
-    G[18] = word(rt, frame.at(0x18u));
-    G[16] = word(rt, frame.at(0x10u));
-    G[17] = word(rt, frame.at(0x14u));
-}
-
-// Object initialiser (0x08A69208): object_prefix with 0x08CB0428 and 0x08A701B8, then four post-calls.
-void func_08A69208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x1Cu), G[31]);
-    put(rt, frame.at(0x18u), G[18]);
-    put(rt, frame.at(0x10u), G[16]);
-    put(rt, frame.at(0x14u), G[17]);
-    const std::uint32_t self = G[4];
-    object_prefix(rt, ctx, frame, self, 0x08CB0428u, 0x08A701B8u);
-    object_post(rt, ctx, self, 0x08B8850Cu, 0x08CF6F14u, 0x08A69144u);
-    object_post(rt, ctx, self, 0x08B8A004u, 0x08CF6F24u, 0x08A68FF4u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CB0434u, 0x08A69420u);
-    object_post(rt, ctx, self, 0x08B87108u, 0x08CB0440u, 0x08A6933Cu);
-    G[18] = word(rt, frame.at(0x18u));
-    G[16] = word(rt, frame.at(0x10u));
-    G[17] = word(rt, frame.at(0x14u));
-}
-
 // Object initialiser (0x08AB3034): object_prefix with 0x08CB3BD8 and 0x08A70C44, then four post-calls.
 void func_08AB3034(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -764,13 +707,10 @@ void func_08BCFFF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { st
 } // namespace gt::game
 
 #define HOT228(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_228::name, gt::ReturnKind::kind)
-HOT228(0x089B3BB0u, func_089B3BB0, Word);
 HOT228(0x08ACB1C8u, func_08ACB1C8, Word);
 HOT228(0x08ACF190u, func_08ACF190, Word);
 HOT228(0x08B97DE0u, func_08B97DE0, Word);
 // HOT228(0x08BAF270u, func_08BAF270, Word);  // no comparable synthetic case yet
-HOT228(0x08A61310u, func_08A61310, Word);
-HOT228(0x08A69208u, func_08A69208, Word);
 HOT228(0x08AB3034u, func_08AB3034, Word);
 HOT228(0x08ACB7CCu, func_08ACB7CC, Word);
 HOT228(0x08ACC314u, func_08ACC314, Word);

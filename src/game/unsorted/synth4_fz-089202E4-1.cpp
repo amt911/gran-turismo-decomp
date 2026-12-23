@@ -44,55 +44,6 @@ s32 trunc_s32(float f) {
     return static_cast<s32>(f);
 }
 
-// 089202E4: float result (f0). A flag word at 0x08CF28A0 decides the final zeroing; v0 is the flag's high half.
-void func_089202E4(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    put(rt, frame.at(0x8u), ctx.gpr[31]);           // sw ra
-    put(rt, frame.at(0x4u), ctx.gpr[17]);           // sw s1
-    put(rt, frame.at(0x0u), ctx.gpr[16]);           // sw s0
-    put_float(rt, frame.at(0x14u), ctx.fpr[21]);    // swc1 f21
-    put_float(rt, frame.at(0x10u), ctx.fpr[20]);    // swc1 f20
-    ctx.gpr[17] = self;
-    ctx.fpr[21] = 0.0f;
-    const u32 obj = call(rt, ctx, 0x089260EC, {word(rt, self + 8u)});
-    ctx.gpr[16] = obj;
-    // Every `lw v1, 0(obj)` ; `jalr` pair of the asm: the callee gets v1 = the object's vtable, re-read before each call;
-    // the callee's v0 and f0 stay in the registers.
-    auto vcall = [&](u32 offset, std::initializer_list<u32> arguments) {
-        ctx.gpr[3] = word(rt, obj);
-        return call_full(rt, ctx, vslot(rt, obj, offset), arguments);
-    };
-    const float f20 = vcall(0x30u, {obj, 8u}).f0;
-    ctx.fpr[20] = f20;  // mov.s $f20, $f0 in the next jalr's delay slot
-    float f21 = 0.0f;
-    if (vcall(0x1Cu, {obj, 0x19u}).v0 != 0u) {
-        f21 = psp_mul(psp_mul(f20, std::bit_cast<float>(0xC0490FDBu)), std::bit_cast<float>(0x3F000000u));
-        ctx.fpr[21] = f21;
-    }
-    if (vcall(0x28u, {obj, 0x1Cu}).v0 != 0u) {
-        rt.memory().store8(self + 0x10u, 1u);
-    }
-    if (vcall(0x28u, {obj, 0x19u}).v0 != 0u) {
-        rt.memory().store8(self + 0x10u, 0u);
-    }
-    if (rt.memory().load8(self + 0x10u) != 0u) {
-        f21 = float_at(rt, self + 0xCu);
-    }
-    constexpr u32 kFlag = 0x08CF28A0u;
-    const u32 flag = rt.memory().load8(kFlag);
-    if (flag != 0u) f21 = 0.0f;
-    ctx.fpr[21] = f21;
-    ctx.gpr[2] = (kFlag >> 16) << 16;  // lui v0 of the flag's own address: its high half
-    ctx.gpr[3] = flag;
-    ctx.fpr[0] = f21;
-    ctx.gpr[31] = word(rt, frame.at(0x8u));
-    ctx.gpr[17] = word(rt, frame.at(0x4u));
-    ctx.gpr[16] = word(rt, frame.at(0x0u));
-    ctx.fpr[21] = float_at(rt, frame.at(0x14u));
-    ctx.fpr[20] = float_at(rt, frame.at(0x10u));
-}
-
 // 08C2A304: pointer-to-member call (odd word = vtable slot) through a0, then a second one on its result.
 
 // 08B95C50: lazily built static pair of list nodes; returns the address of the second slot.
@@ -167,4 +118,3 @@ void shared_copy_body(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEWMAIN3465(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3465_s4::name, gt::ReturnKind::kind)
 
-NEWMAIN3465(0x089202E4u, func_089202E4, Float);

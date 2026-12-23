@@ -293,86 +293,6 @@ void release_counted(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
 // eight-byte ones (0x088F0FAC, default 0x088F0EF4), and n bytes into the array at +0xD4 (0x08BB8B98), each followed by
 // 0x088EFC00(this, index). v0 = 0 after a full read, else 0x08BB8B6C's result (n = 0).
 
-// 0x08B1837C (a0 = result record, a1 = path): fills a file-information record. After 0x08B0CE58 the path is stat'ed (0x08C7A848 into
-// a frame block: mode at +0, 64-bit size at +8 / +0xC). A negative status stores 0x08B1830C(status) at +0 and ends; a positive one gives
-// kind 0 / flag 0; for a regular entry other than a FIFO (mode & 0xF000 != 0x1000) of at least 9 bytes the file is opened (0x08B33C0C),
-// its first 8 bytes read (0x08B33D3C, into a 64-byte-aligned frame buffer) and closed (0x08B33A24): a header word of 0xFFF7EEC5 or
-// 0xFEFDDB45 makes kind 2 / flag 1 with the negated second word as the value at +0x10. The record gets kind at +4, flag at +8, value at +0x10,
-// 0 at +0x14, size low / high at +0x18 / +0x1C and 0 at +0. v0 = the record.
-void func_08B1837C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x100u);
-    const u32 record = ctx.gpr[4];
-    const u32 path = ctx.gpr[5];
-    call(rt, ctx, 0x08B0CE58u);
-    const u32 status = call(rt, ctx, 0x08C7A848u, {path, frame.at(0u)});
-    u32 size_low = word(rt, frame.at(8u));
-    u32 size_high = word(rt, frame.at(0xCu));
-    u32 value = size_low;
-    u32 kind;
-    u32 flag;
-    if (status != 0u) {
-        if (static_cast<s32>(status) < 0) {
-            // a1 is cleared on the way to this call; a2 / a3 still hold the size words
-            const u32 error = call(rt, ctx, 0x08B1830Cu, {status, 0u, size_low, size_high});
-            put(rt, record, error);
-            ctx.gpr[2] = record;
-            return;
-        }
-        kind = 0u;
-        flag = 0u;
-    } else if ((word(rt, frame.at(0u)) & 0xF000u) == 0x1000u) {
-        kind = 3u;
-        flag = 0u;
-    } else if (!(static_cast<s32>(size_high) > 0) && size_high != 0u) {
-        kind = 1u;
-        flag = 0u;
-    } else if (size_high == 0u && size_low < 9u) {
-        kind = 1u;
-        flag = 0u;
-    } else {
-        ctx.gpr[7] = size_high;  // a3 still holds the size's high word at this call
-        const u32 descriptor = call(rt, ctx, 0x08B33C0Cu, {path, 1u, 0u});
-        const u32 buffer = (frame.at(0x97u)) & ~0x3Fu;
-        kind = 1u;
-        flag = 0u;
-        if (static_cast<s32>(descriptor) < 0) {
-            size_low = word(rt, frame.at(8u));
-            size_high = word(rt, frame.at(0xCu));
-        } else {
-            bool recognised = false;
-            if (call(rt, ctx, 0x08B33D3Cu, {descriptor, buffer, 8u}) == 8u) {
-                const u32 first = byte_at(rt, buffer) | (byte_at(rt, buffer + 1u) << 8) | (byte_at(rt, buffer + 2u) << 16) |
-                                  (byte_at(rt, buffer + 3u) << 24);
-                // the header words are built in a1 (0x08B1842C / 0x08B18470), so the close below still carries its last byte
-                ctx.gpr[5] = byte_at(rt, buffer + 3u) << 24;
-                if (first == 0xFFF7EEC5u || first == 0xFEFDDB45u) {
-                    const u32 second = byte_at(rt, buffer + 4u) | (byte_at(rt, buffer + 5u) << 8) | (byte_at(rt, buffer + 6u) << 16) |
-                                       (byte_at(rt, buffer + 7u) << 24);
-                    ctx.gpr[5] = byte_at(rt, buffer + 7u) << 24;
-                    value = 0u - second;
-                    recognised = true;
-                }
-            }
-            call(rt, ctx, 0x08B33A24u, {descriptor});
-            size_low = word(rt, frame.at(8u));
-            if (recognised) {
-                kind = 2u;
-                flag = 1u;
-            }
-            size_high = word(rt, frame.at(0xCu));
-        }
-    }
-    put(rt, record + 4u, kind);
-    put(rt, record + 8u, flag);
-    put(rt, record + 0x10u, value);
-    put(rt, record + 0x14u, 0u);
-    put(rt, record + 0x18u, size_low);
-    put(rt, record + 0x1Cu, size_high);
-    put(rt, record, 0u);
-    ctx.gpr[2] = record;
-    ctx.gpr[3] = 0u;
-}
-
 // 0x08BC1AFC (a0 = registry (word +0 = implementation, 0: v0 = 0), a1 = pointer to a name string, a2 = pointer to a member-function pair
 // (function word, adjustment), a3 = object): under the lock (0x08B34888(impl + 0x6C) .. 0x08BBCFA0(registry)) the list at impl + 0x98
 // is searched for an entry named like the string (equal lengths, 0x08B36170 on the common part). Found with a flag byte at +0x14:
@@ -639,4 +559,3 @@ void release_counted_map(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) 
 } // namespace gt::game
 
 #define NEW_MAIN60(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_60_p22::name, gt::ReturnKind::kind)
-NEW_MAIN60(0x08B1837Cu, func_08B1837C, Word);

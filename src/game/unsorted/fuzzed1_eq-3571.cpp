@@ -49,34 +49,6 @@ struct Saved {
 
 // Reads items from the source in a1 into a temporary string until it answers -1 or 0x7D ('}').
 
-// Destroys the object *a0 points to: releases the holders of its array at +0x830 from the back, then its members.
-void func_08875234(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = object + 0x830u;
-    if (object == 0u) return;
-    {
-        Saved saved(ctx);
-        GuestFrame frame(ctx, 0x20u);
-        ctx.gpr[18] = object;
-        const u32 first = object + 0x830u;
-        if (first != 0u) {
-            u32 at = object + 0x858u;
-            ctx.gpr[19] = first;
-            while (at != first) {
-                at -= 8u;
-                ctx.gpr[17] = at;
-                const u32 holder = word(rt, at + 4u);
-                ctx.gpr[16] = holder;
-                if (holder != 0u) release_holder(rt, ctx, holder, false);
-            }
-        }
-        call(rt, ctx, 0x0887BEB0u, {object + 0x814u});
-        call(rt, ctx, 0x08AD0574u, {object + 0x3E0u});
-        call(rt, ctx, 0x08AD0700u, {object + 0x10u});
-    }
-    tail_call(ctx, 0x08B64654u, {object});
-}
-
 // Converts the count at +0x14 and the object's virtual +0x4C answer to float, runs 08B67720 on them and stores the result in a1.
 
 // Releases the holders at +0x18 and +0x10; the last virtual of the second one is a tail call.
@@ -97,4 +69,3 @@ void func_08875234(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name) GT_DECOMP(address, gt::game::new_batch_main_3571_f1::name, gt::ReturnKind::Word)
-NEWM(0x08875234u, func_08875234);

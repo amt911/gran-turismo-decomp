@@ -339,41 +339,6 @@ void func_088CD208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = v0;
 }
-// Returns 0 unless index (a1) is non-negative and below func_088D9F80(self, index). Then func_088D1FBC(self+0x618, index, 0),
-// record = word(self+0xC0) + index * 760, func_088DE24C(self, 1, 0). Its flag byte +0x2B4 is the result. A nonzero flag with
-// word +4 equal to 1 first runs func_088D9C24(self, +0x90, +0x94) and stores its pair at +0x2D0 / +0x2D4 (clearing the flag);
-// then func_088D9BBC(self, 0, 0) runs.
-void func_088D6ECC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}, {18u, 0x8u}});
-    const u32 self = ctx.gpr[4];
-    const u32 index = ctx.gpr[5];
-    if (static_cast<s32>(index) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_here(rt, ctx, 0x088D9F80u);
-    if (static_cast<s32>(index) >= static_cast<s32>(ctx.gpr[2])) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    call_set(rt, ctx, 0x088D1FBCu, {word(rt, self + 0x618u), index, 0u});
-    const u32 record = word(rt, self + 0xC0u) + (((index << 7) - (index << 5) - index) << 3);
-    call_set(rt, ctx, 0x088DE24Cu, {self, 1u, 0u});
-    const u32 flag = load8(record + 0x2B4u) & 0xFFu;
-    if (flag != 0u && word(rt, record + 4u) == 1u) {
-        put(rt, record + 0x2C8u, 0u);
-        ctx.gpr[4] = self;
-        ctx.gpr[6] = word(rt, self + 0x90u);
-        ctx.gpr[7] = word(rt, self + 0x94u);
-        call_here(rt, ctx, 0x088D9C24u);
-        put(rt, record + 0x2D0u, ctx.gpr[2]);
-        put(rt, record + 0x2D4u, ctx.gpr[3]);
-        store8(record + 0x2B4u, 0u);
-    }
-    call_set(rt, ctx, 0x088D9BBCu, {self, 0u, 0u});
-    ctx.gpr[2] = flag;
-}
 void func_088EB868(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(0xCu), G[31]); put(rt, frame.at(8u), G[18]); G[18] = 0u; put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); G[16] = G[4]; G[4] = word(rt, G[4] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x90u); G[17] = G[5]; call_here(rt, ctx, G[2]); G[2] ^= G[17]; G[4] = word(rt, G[16] + 0xACu); G[2] = G[2] == 0u ? 1u : 0u; store8(G[16] + 0x522u, G[2]); G[6] = 1u; G[7] = 0u; G[5] = 0x15u; call_here(rt, ctx, 0x088EF438u); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0xA0u); call_here(rt, ctx, G[2]); if (G[2] != 0u) { G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x84u); G[5] = sext(load16(G[16] + 0x558u), 16); call_here(rt, ctx, G[2]); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x84u); G[5] = sext(load16(G[16] + 0x55Cu), 16); call_here(rt, ctx, G[2]); G[4] = word(rt, G[16] + 0x538u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x58u); G[5] = word(rt, G[16] + 0xA8u); call_here(rt, ctx, G[2]); } G[3] = word(rt, G[16]); G[4] = G[16]; G[2] = word(rt, G[3] + 0x50u); G[5] = G[17]; call_here(rt, ctx, G[2]); if (G[2] != 0u) G[18] = word(rt, G[2] + 0x38u); call_here(rt, ctx, 0x08B0979Cu); G[4] = G[2]; G[5] = G[18]; G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } jump(ctx, 0x08B09FA0u); } }
 // 0x0896B324 (a0 = the object whose word +0xD0 is the two-slot float vector, a1 = a source of two floats at +0 and +8; v0 = that word):
 // the word +0xD0 must be set; 0x0896A35C(object, 0, sp, sp + 4) reads two limits into sp and sp + 4 and each slot is normalised: a positive
@@ -492,7 +457,6 @@ HOT239(0x08BE8A4Cu, func_08BE8A4C, Word);
 HOT239(0x0882B5ACu, func_0882B5AC, Word);
 // HOT239(0x0882F97Cu, func_0882F97C, Word);  // no comparable synthetic case yet
 HOT239(0x088CD208u, func_088CD208, Word);
-HOT239(0x088D6ECCu, func_088D6ECC, Word);
 // HOT239(0x088EB868u, func_088EB868, Word);  // no comparable synthetic case yet
 HOT239(0x0896B324u, func_0896B324, Word);
 HOT239(0x089BB9DCu, func_089BB9DC, Word);

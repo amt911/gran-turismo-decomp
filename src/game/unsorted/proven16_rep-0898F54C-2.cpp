@@ -163,49 +163,6 @@ void update_float_field(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 read_
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
 }
 
-// Own body, not the shared helper: this function's fields sit at holder+0x130 (asm `addiu $v1, $s1, 0x130`), not at
-// the helper's +0xF0. Writes: flag byte at +0x1F4, float at +0x1F0 and at +0x174. Non-positive path reads the float at +0x1F0.
-void func_0898F54C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    const u32 source = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    Saved saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {18u, 0x18u}});
-    ctx.gpr[17] = out;     // asm: s1 = a0, s0 = a3, s2 = sp+4 (delay slot of the bgtz) live across every call
-    ctx.gpr[16] = source;
-    ctx.gpr[18] = frame.at(4u);
-    if (static_cast<s32>(count) > 0) {
-        const u32 handle = frame.at(0u);
-        call(rt, ctx, 0x0898E170u, {handle});
-        const u32 holder = word(rt, handle);
-        ctx.gpr[17] = holder;
-        if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3CB8u});
-        const u32 object = word(rt, source);
-        ctx.gpr[16] = object;
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3C7Cu});
-        const float value = call_virtual(rt, ctx, word(rt, word(rt, object) + 0x54u), {object}).f0;
-        const u32 fields = holder + 0x130u;
-        put8(rt, fields + 0xC4u, 1u);
-        put_float(rt, fields + 0xC0u, value);
-        put_float(rt, fields + 0x44u, value);
-        ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
-        return;
-    }
-    const u32 handle = frame.at(4u);
-    call(rt, ctx, 0x0898E170u, {handle});
-    const u32 holder = word(rt, handle);
-    ctx.gpr[16] = holder;
-    if (holder == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA3CB8u});
-    const float value = float_at(rt, holder + 0x1F0u);
-    const u32 text = frame.at(8u);
-    ctx.gpr[16] = text;
-    call_floats(rt, ctx, 0x08A87EECu, {text}, {value});
-    ctx.gpr[5] = word(rt, text);  // asm `lw $a1, 0x8($sp)` sits in the delay slot of the branch below: always executed
-    if (out != text) call(rt, ctx, 0x08A5BAD8u, {out, word(rt, text)});
-    call(rt, ctx, 0x08A5B9ECu, {text});
-    ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {handle});
-}
-
 // --- text-builder pairs, 4 sites ---
 
 // a0 = the text, a2 = 0 for the read shape and nonzero for the write one, a3 = a pointer to the holder: read forms the text
@@ -280,4 +237,3 @@ void text_pair(Runtime &rt, AllegrexContext &ctx, u32 read_fn, u32 write_fn) {
 } // namespace gt::game
 
 #define NEW190(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_190_p16::name, gt::ReturnKind::kind)
-NEW190(0x0898F54Cu, func_0898F54C, Word);
