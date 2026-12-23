@@ -4611,7 +4611,6 @@
 0x08A63C5C reg:a0=struct:128 field:+0x24=ptr field:+0x28=ptr field:+0x38=ptr
 0x088FF228 reg:a0=struct:64 field:+0x0=ptr field:+0x10=word:0x0 field:+0x14=word:0x0
 0x08BB6D50 reg:a0=struct:1024 field:+0xC=ptr
-0x08813284 reg:a0=struct:1024 field:+0x4=ptr
 
 # Functions no scene compared without a shape (2026-12-22; drafted by deepseek-v4.1-flash, kept only where the gate then compared equal).
 # 0x08BE7504: the same code as 0x08B89A44.
@@ -4709,7 +4708,6 @@
 0x08C07784 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
 # 0x08C08F7C: a0 holder with the same +0x18/+0x14 and +0x20/+0x1C member-function pairs; a1: lw a2,0(a1) is the
 # object the calls go through; a1 is also the output string (compared with sp+8, assigned via 0x08A5BAD8).
-0x08C08F7C reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
 # 0x08C37320: the same code as 0x08C08F7C.
 0x08C37320 reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0
 # 0x08869FF0: lw a0,4(a0); a0+0x4238 then tail-calls 0x0886BC7C.
@@ -5082,3 +5080,51 @@
 0x08C4CAD4 reg:a0=struct:1024
 # 0x08C73724: a1 = obj+0x10 (a1[0] = inner block s; count at s-0xC; bytes at s[0]); a0->*(a0)=s; a2 index into bytes.
 0x08C73724 reg:a0=struct:16 field:+0x0=obj:s obj:s=struct:16 field:+0xC=int:1..2 field:+0x0=bytes:"abc" reg:a1=obj:b+0x10 obj:b=struct:32 field:+0xC=int:1..2 field:+0x10=obj:s
+# derefs it (lb 1(a2)): an object (s1) whose +0 is a pointer (s1+0 = obj m, so lb 1(m) is safe). a2 is stored at +0x1D8
+# and read at +4 (obj s0 with vtable, slots 0x7C/0x84/0x54 called), +8 (obj s0 vtable 0x7C/0x84/0x54), +0xC (obj s0
+# vtable 0xC), and as array base +0x10 (4 ptrs, each an obj s0 vtable 0x84/0x4C); a1 never read.
+0x08813284 reg:a0=struct:1024 field:+0x4=obj:s1 reg:a2=struct:64 field:+0x4=obj:o field:+0x8=obj:o field:+0xC=obj:o field:+0x10=obj:o obj:s1=struct:16 field:+0x0=obj:m obj:m=struct:16 obj:o=struct:32 field:+0x0=word:0x08CC1C58
+# 0x08888640: a1+0x48 is an index (multiplied by 12) into an array at a1; entry+0x1C is a pointer to a
+# pair {word, refcount-ptr}; a0 receives both words. Index 0 -> +0x1C; refcount ptr null skips the ll/sc.
+0x08888640 reg:a0=struct:16 field:+0x0=word:0 field:+0x4=word:0 reg:a1=struct:80 field:+0x1C=obj:p field:+0x48=int:0..0 obj:p=struct:16 field:+0x0=word:0 field:+0x4=word:0
+# 0x088E2438: generic layout, not read from the asm: objects with a table of their own, every slot returns its first argument.
+0x088E2438 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:p=struct:512 field:+0x0=obj:v rest=word:0
+# 0x088E4694: generic layout, not read from the asm: objects with a table of their own, every slot returns its first argument.
+0x088E4694 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:p=struct:512 field:+0x0=obj:v rest=word:0
+# 0x089DA100: generic layout, not read from the asm: objects with a table of their own, every slot returns its first argument.
+0x089DA100 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:p=struct:512 field:+0x0=obj:v rest=word:0
+# 0x089DA190: generic layout, not read from the asm: objects with a table of their own, every slot returns its first argument.
+0x089DA190 reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:p=struct:512 field:+0x0=obj:v rest=word:0
+# 0x08A20424: a2 saved as s0, passed to 0x08A76ABC -> 0x08A5BA78: lw v0,0(a1); sw v0,0(a0); null-checked,
+# then treated as object: lw v1,0(s0); lw v0,0xDC(v1); jalr (and slot 0xD8). *(a2)=obj with vtable at +0.
+# Table 0x08CC1C58 only covers up to 0xB4, so the 0xD8/0xDC slots are beyond it; obj with table word.
+0x08A20424 reg:a2=struct:16 field:+0x0=obj:o obj:o=struct:16 field:+0x0=word:0x08CC1C58
+# 0x08A22E18: lui t0,0x4A; addiu t0,0x6AC0 = 0x08CAAAC0; addiu t1,0xC; j 08A22CF0 -> 08A22CF0 saves a0 (the 4th arg in t1? no: a0 = 0x08CAAAC0) and calls 08ABC2B8(a0) which walks the global list at 0x08D7718C: lw s0,0(s0); lw a0,4(s0); lw v1,0(a0); lw v0,0x18(v1); jalr v0 -> the list head 0x08D7718C must point at a node whose +4 is an object with a vtable; the other list pointers are read. The object's vtable slot 0x18 is called (use the 0-returning table so 08ABC608 runs too: lw v1,0(a0); lw v0,0x1C(v1); jalr v0; then a3 points at an object (lw s0,0(a3); lw v0,0(s0); lw v1,0x54(v0); jalr v1)).
+0x08A22E18 global:0x08D7718C=struct:16 field:+0x0=obj:n obj:n=struct:16 field:+0x0=word:0 field:+0x4=obj:o obj:o=struct:16 field:+0x0=word:0x08CDA7B8 reg:a3=struct:16 field:+0x0=obj:o
+# 0x08A4221C: generic layout, not read from the asm: objects with a table of their own, every slot returns its first argument.
+0x08A4221C reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 field:+0x0=obj:v rest=obj:n obj:v=struct:1024 rest=word:0x08894B60 obj:n=struct:512 field:+0x0=obj:v rest=obj:n obj:p=struct:512 field:+0x0=obj:v rest=word:0
+# 0x08A582D0: lw s0,0(a1), then the slot 0x120 of its table, whose v0 goes into the new list node: the slot must return a value.
+0x08A582D0 reg:a0=struct:32 rest=word:0 reg:a1=struct:16 field:+0x0=obj:o obj:o=struct:16 field:+0x0=obj:v rest=word:0 obj:v=struct:512 rest=word:0x0880B638
+# 0x08A7C63C: lw s0,0(a1); lw v1,0(s0); lw v0,0x5C(v1); jalr v0(a0=sp+4, a1=s0): a1+0 is an object with
+# vtable at +0 (slot 0x5C of 0x08CC1C58 returns at once). a2/a3 only forwarded; a0 is the output object
+# passed to 0x08C2045C and never read here.
+0x08A7C63C reg:a1=struct:16 field:+0x0=obj:o obj:o=struct:16 field:+0x0=word:0x08CC1C58
+# 0x08AC90BC: lw a0,4(a1) -> obj o; lw v0,8(o) -> obj t; lw t9,0x10(t); jr t9 with a0=o+8.
+# t+0x10 is a code pointer (harmless fn 0x08804514 returns at once); o is a struct with +8 -> obj t.
+0x08AC90BC reg:a1=struct:16 field:+0x4=obj:o obj:o=struct:16 field:+0x8=obj:t obj:t=struct:32 field:+0x10=word:0x0880B638
+# 0x08ACB5BC: generic layout, not read from the asm: objects with a table of their own, every slot returns its first argument.
+0x08ACB5BC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p reg:a3=obj:p obj:o=struct:1024 rest=obj:n obj:n=struct:512 field:+0x0=obj:v rest=word:0 obj:v=struct:1024 rest=word:0x08894B60 obj:p=struct:512 field:+0x0=obj:v rest=word:0
+# 0x08AE3A64: a0+0x18 -> obj h; h+0x8 signed <0 would set s0=h and enter loop calling 08AE85E8(lh h+0x1A, {8,a1+4}) which indexes table 0x08CDFDBC by a1+0; int:0..0 on h+8 makes s0=0, loop skipped, returns. a1+4 read only (lw s1,4(a1)) but only used in loop.
+0x08AE3A64 reg:a0=struct:32 field:+0x18=obj:h obj:h=struct:16 field:+0x8=int:0..0 reg:a1=struct:16 field:+0x4=int:0..0
+# 0x08BFE6D8: tail-jump to 0x089BA54C with a0-0x38, a1/a2 unchanged. 0x089BA54C does lw v1,8(a1) (bit0 selects virtual
+# path: lw t9,4(a1); lw v0,0(a0); lw t9,0(v0+...)) or non-virtual (lw t9,4(a1); a0=v0+a3). Give a1: +4=word:0x08804514
+# (harmless fn), +8=int:0 (even: non-virtual path, no deref of a0 word); a0 is inside an object 0x38 before it.
+0x08BFE6D8 reg:a0=obj:o+0x38 reg:a1=struct:16 field:+0x4=word:0x0880B638 field:+0x8=int:0..0 obj:o=struct:64
+# 0x08C08F7C: a0(s0) struct: +0x14 code ptr (jalr), +0x18 int even, +0x1C code ptr (2nd jalr), +0x20 int even; a1(s2) ptr to word 0 (compared with sp+8; no free).
+0x08C08F7C reg:a0=struct:48 field:+0x14=word:0x0880B638 field:+0x18=int:0..0 field:+0x1C=word:0x0880B638 field:+0x20=int:0..0 reg:a1=struct:16 field:+0x0=word:0
+# 0x08C0C328: j 0x089F78CC with a0-=0x38; a1 is a member-pointer pair {word,adj}: lw v1,8(a1); sra v0,v1,1; andi v1,v1,1; if odd -> lw v1,4(a1); lw v0,0(a0); addu v0,v0,v1; lw t9,0(v0); else lw t9,4(a1); a0=v0+a3; jr t9. Even adj 0 -> t9 = word at +4(a1): harmless fn 0x08804514 (returns at once) -> word:0x08804514 at +4, int:0..0 at +8.
+0x08C0C328 reg:a0=struct:16 reg:a1=struct:16 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08C14730: j func_08A0D090 with a0-=0x38; a1 is the member-pointer pair {word,adj}: lw v1,8(a1); sra v0,v1,1; andi v1,v1,1; even adj 0 -> t9 = word at +4(a1), a0 = a0 + (v1>>1) = a0, a1=a2; jr t9 -> harmless 0x08804514. Fault 0xC = random +4/+8(a1) called.
+0x08C14730 reg:a0=obj:o+0x38 obj:o=struct:64 reg:a1=struct:16 field:+0x4=word:0x0880B638 field:+0x8=int:0..0
+# 0x08C1FFDC: a0 overwritten from a1 (addu a0,a1); 08A6158C reads a1+0x3C -> c; 08A72708 returns base+(count-1)*16 where c+0=base, c+0x1C=count. count 1 -> s3=arr; lw s0,0(arr)=obj el; el+0 vtable slot 0xE8 called (0x08CDA7B8 slot 0xE8 returns *(el+8), no fault). Second 08A6158C same. Tail 08A61584 -> 08A728A0(a0=c,a1=s3): compares c+0+count*16 with s3 (equal -> skip); reads c+0x18/c+0x1C (0/1, harmless sw). arr+0x3C points to c2 used by 08A728A0 as its own head (base arr, count 0).
+0x08C1FFDC reg:a1=struct:64 field:+0x3C=obj:c obj:c=struct:32 field:+0x0=obj:arr field:+0x1C=int:1..1 obj:arr=struct:64 field:+0x0=obj:el field:+0x3C=obj:c2 obj:el=struct:16 field:+0x0=word:0x08CDA7B8 field:+0x8=int:0..0 obj:c2=struct:32 field:+0x0=obj:arr field:+0x1C=int:0..0 field:+0x18=int:0..0

@@ -4526,3 +4526,9 @@ zeros" compared 69 of 329 in one minute with no mismatch; the model's last round
 a block of zeros (a C++ string whose text pointer is null reads the header 4 bytes before it) added 21. What these prove is thin (a null member is often the
 short path), so the comment of each line says that nobody read the asm for it.
 
+## A mismatch that was the shape's: a table slot that returns nothing (2026-12-23)
+
+`func_08A582D0` mismatched in 6 of 6 cases of a new shape, and its C matches the asm line by line. The shape's table (`0x08CC1C58`) holds functions that return at
+once without setting v0, and the function stores the v0 of its virtual call in a list node: the original keeps the slot's address there, the C an older
+value. With a table whose slot returns 0 it compares 8/8. When the result of a virtual call is used, give the object a table of its own whose slots return
+a value: `obj:v=struct:512 rest=word:0x0880B638`.
