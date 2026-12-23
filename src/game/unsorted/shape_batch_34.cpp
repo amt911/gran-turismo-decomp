@@ -27,17 +27,6 @@ using s32 = std::int32_t;
 }
 } // namespace
 
-// Writes to *out the object's address moved by the offset stored 12 bytes before its vtable.
-void func_08C73F4C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 table = word(rt, ctx.gpr[5]);
-    const u32 offset = word(rt, table - 12u);
-    ctx.gpr[5] = offset;
-    put(rt, out, table + offset);
-    ctx.gpr[2] = out;
-    ctx.gpr[3] = table + offset;
-}
-
 // Constructor step: installs both vtables, then jumps to the base step.
 void func_0880A8A4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -554,7 +543,6 @@ void func_08AB2BEC(Runtime &rt, AllegrexContext &ctx) {
 
 #define SHAPE34(address, name, kind) GT_DECOMP(address, gt::game::shape_batch_34::name, gt::ReturnKind::kind)
 
-SHAPE34(0x08C73F4Cu, func_08C73F4C, Word);
 SHAPE34(0x0880A8A4u, func_0880A8A4, Word);
 SHAPE34(0x0880A8C0u, func_0880A8C0, Word);
 SHAPE34(0x0880D9F8u, func_0880D9F8, Word);

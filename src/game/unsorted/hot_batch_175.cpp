@@ -582,7 +582,6 @@ void func_08B0C208(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x1Cu, 0u);
     ctx.gpr[2] = 1u;
 }
-void func_08B0DBCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = G[4] + 0xF8u; put(rt, G[4] + 0x54u, G[3]); G[2] = 0x08B1094Cu; G[3] = 0x08B10590u; put(rt, G[4] + 0x6Cu, G[2]); put(rt, G[4] + 0x74u, G[3]); put(rt, G[4] + 0x78u, 0u); put(rt, G[4] + 0x70u, 0u); }
 // 0x08B21458: the byte at self + index + 5, or 0 when the signed index is negative or not below (byte(self + 4) + 7) >> 3.
 void func_08B21458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -697,7 +696,6 @@ HOT175(0x08AFABF4u, func_08AFABF4, Word);
 HOT175(0x08B09264u, func_08B09264, Word);
 HOT175(0x08B09538u, func_08B09538, Word);
 HOT175(0x08B0C208u, func_08B0C208, Word);
-HOT175(0x08B0DBCCu, func_08B0DBCC, Word);
 HOT175(0x08B21458u, func_08B21458, Word);
 HOT175(0x08B27874u, func_08B27874, Word);
 HOT175(0x08B2C42Cu, func_08B2C42C, Word);

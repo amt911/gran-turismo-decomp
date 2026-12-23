@@ -56,18 +56,6 @@ inline std::int16_t half_at(psprecomp::Runtime &rt, std::uint32_t address) { ret
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08BB9130(a, b) (floats f12 / f13): a linear interpolation a + func_08B1EFF8(func_08B1ED60()) * (b - a); the factor comes from the first function's v0 passed on as a0.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08BB9130(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float start = ctx.fpr[12], end = ctx.fpr[13];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_keep(rt, ctx, 0x08B1ED60u, {}, {start, end});
-    const float span = end - start;
-    ctx.gpr[4] = ctx.gpr[2];
-    (void)call_keep(rt, ctx, 0x08B1EFF8u, {ctx.gpr[2]});
-    ctx.fpr[0] = start + psp_mul(ctx.fpr[0], span);
-}
-
 // func_08A32618(this, a1, a2): a temporary holder (on the stack) is filled by func_08A40C24(holder, this[0x40C] - 4), func_08A322A8(this, a1, a2) runs and func_08A5B9EC(holder) destroys the holder;
 // v0 is that last call's.
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
@@ -215,36 +203,6 @@ void func_08BAC284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = f0;
 }
 
-// func_08C465EC(out, a, b): out[i] = 1.0f when a[i] < b[i] (a NaN compares false) else 0.0f, for the three components; v0 = out + 8 and f0 = b[2] as the instructions leave them.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a[0] < b[0] and a[1] < b[1] true (the 1.0f select of the first two components; only the 0.0f select ran for them).
-void func_08C465EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], a = ctx.gpr[5], b = ctx.gpr[6];
-    ctx.gpr[2] = out + 8u;
-    put_float(rt, out, float_at(rt, a) < float_at(rt, b) ? 1.0f : 0.0f);
-    put_float(rt, out + 4u, float_at(rt, a + 4u) < float_at(rt, b + 4u) ? 1.0f : 0.0f);
-    const float f0 = float_at(rt, b + 8u);
-    ctx.fpr[0] = f0;
-    put_float(rt, out + 8u, float_at(rt, a + 8u) < f0 ? 1.0f : 0.0f);
-    ctx.gpr[4] = out + 4u;
-}
-
-// func_08C30E0C(address, count, argument): for count entries (4 bytes apart) starting at `address`, func_08B88F44(entry address, argument) runs for each non-null address. A zero count leaves at once.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-zero count: the whole loop (and the null-entry skip) was read from the asm only, every compared call had count 0 and left at once.
-void func_08C30E0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t entry = ctx.gpr[4];
-    const std::uint32_t count = ctx.gpr[5], argument = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    if (count == 0u) return;
-    std::uint32_t index = 0u;
-    do {
-        ++index;
-        ctx.gpr[4] = entry;
-        ctx.gpr[5] = argument;
-        if (entry != 0u) (void)call_keep(rt, ctx, 0x08B88F44u, {entry, argument});
-        entry += 4u;
-    } while (count != index);
-}
-
 // func_08A34DA8(this): f12 = this's float at +0x24, f13 = 0.0, f14 = 1.0 and the tail call func_08A34D78(this).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 void func_08A34DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -253,76 +211,6 @@ void func_08A34DA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[14] = 1.0f;
     ctx.fpr[13] = 0.0f;
     tail_call(ctx, 0x08A34D78u, {self});
-}
-
-// func_08C3C6D4(this): func_08B0DF38(this), func_08B0C304(this + 0xF8); the sub-object this + 0xF8 gets [0x18] = D_08AC0290 and [0x1C] = 0; this[0x54] = this + 0xF8, this[0x6C] = D_08B10588,
-// this[0x74] = D_08B10590, this[0x78] = 0, this[0x70] = 0. v0 = D_08B10588, v1 = D_08B10590.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08C3C6D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t inner = self + 0xF8u;
-    (void)call_keep(rt, ctx, 0x08B0DF38u, {self});
-    ctx.gpr[4] = inner;
-    (void)call_keep(rt, ctx, 0x08B0C304u, {inner});
-    put(rt, inner + 0x18u, 0x08AC0290u);
-    put(rt, inner + 0x1Cu, 0u);
-    put(rt, self + 0x54u, inner);
-    put(rt, self + 0x6Cu, 0x08B10588u);
-    put(rt, self + 0x74u, 0x08B10590u);
-    put(rt, self + 0x78u, 0u);
-    put(rt, self + 0x70u, 0u);
-    ctx.gpr[2] = 0x08B10588u;
-    ctx.gpr[3] = 0x08B10590u;
-}
-
-// func_08C1ED14(tree, key): the lower bound in a binary tree (nodes: left +8, right +0xC, key +0x10 as signed words; root tree[8], header tree + 4): a node whose key is below *key goes right, otherwise it
-// becomes the answer and the walk goes left. v0 = the last node that went left, or the header (tree + 4) when none did.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a node whose key is not below *key (the walk goes left and the node becomes the answer): every compared walk went right at every node it visited.
-void func_08C1ED14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t tree = ctx.gpr[4];
-    std::uint32_t node = word(rt, tree + 8u);
-    std::uint32_t answer = tree + 4u;
-    ctx.gpr[3] = node;
-    if (node != 0u) {
-        const std::uint32_t key = word(rt, ctx.gpr[5]);
-        ctx.gpr[5] = key;
-        std::uint32_t next;
-        do {
-            if (signed_of(word(rt, node + 0x10u)) < signed_of(key)) {
-                next = word(rt, node + 0xCu);
-            } else {
-                next = word(rt, node + 8u);
-                answer = node;
-            }
-            node = next;
-        } while (next != 0u);
-        ctx.gpr[3] = 0u;
-    }
-    ctx.gpr[4] = answer;
-    ctx.gpr[2] = answer;
-}
-
-// func_08BE43E4(this, a1, a2): this[0] = a1; the 0x14-byte block func_08B62344(0x14) gets { D_08CC6958, 1, 1, a1, a2 } at +0, +4, +8, +0xC, +0x10, this[4] = block, and func_08B8E380(this + 4, a1, a1, 1) is
-// the tail call.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08BE43E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        put(rt, self, a1);
-        ctx.gpr[4] = 0x14u;
-        const std::uint32_t block = call_keep(rt, ctx, 0x08B62344u, {0x14u});
-        put(rt, block + 4u, 1u);
-        put(rt, block, 0x08CC6958u);
-        put(rt, block + 0x10u, a2);
-        put(rt, block + 8u, 1u);
-        put(rt, block + 0xCu, a1);
-        put(rt, self + 4u, block);
-        ctx.gpr[3] = 0x08CC6958u;
-        ctx.gpr[7] = 1u;
-    }
-    tail_call(ctx, 0x08B8E380u, {self + 4u, a1, a1, 1u});
 }
 
 // func_08B66524(x) (f12): the sine by range: |x| (bit pattern, sign cleared) up to 0x3F490FD8 (pi / 4): func_08B6DEF8(0, x, 0) (the sine kernel: an odd polynomial, x * z); a non-finite x (above 0x7F7FFFFF) answers x - x; otherwise
@@ -362,7 +250,6 @@ void func_08B66524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define HOT83(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_83::name, gt::ReturnKind::kind)
-HOT83(0x08BB9130u, func_08BB9130, Float);
 HOT83(0x08A32618u, func_08A32618, Word);
 // Not registered: installing func_08A9DD14 stops ~330 functions that run once at start-up from running at all (calls 0 instead of 1 on every
 // route), with 0 mismatches in the gate; its body matches the asm word for word, so the difference is in running its calls nested (call_guest).
@@ -372,10 +259,5 @@ HOT83(0x08B344B0u, func_08B344B0, Word);
 HOT83(0x08B34490u, func_08B34490, Word);
 HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
-HOT83(0x08C465ECu, func_08C465EC, Word);
-HOT83(0x08C30E0Cu, func_08C30E0C, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);
-HOT83(0x08C3C6D4u, func_08C3C6D4, Word);
-HOT83(0x08C1ED14u, func_08C1ED14, Word);
-HOT83(0x08BE43E4u, func_08BE43E4, Word);
 HOT83(0x08B66524u, func_08B66524, Float);

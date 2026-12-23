@@ -275,12 +275,6 @@ void func_08B77AEC(Runtime &rt, AllegrexContext &ctx) {
     put(rt, ctx.gpr[4], 0xFFFFFFFFu);
 }
 
-// The constant -1.0.
-void func_08BAC038(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[1] = 0xBF800000u;
-    ctx.fpr[0] = std::bit_cast<float>(0xBF800000u);
-}
-
 // Returns its object.
 void func_08C445A8(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = ctx.gpr[4];
@@ -444,7 +438,6 @@ SHAPE32(0x08B1D558u, func_08B1D558, Word);
 SHAPE32(0x08B2A3C0u, func_08B2A3C0, Word);
 SHAPE32(0x08B35D84u, func_08B35D84, Word);
 SHAPE32(0x08B77AECu, func_08B77AEC, Word);
-SHAPE32(0x08BAC038u, func_08BAC038, Float);
 SHAPE32(0x08C445A0u, func_08C445A0, Word);
 SHAPE32(0x08C45CB8u, func_08C45CB8, Word);
 SHAPE32(0x08C54C10u, func_08C54C10, Word);

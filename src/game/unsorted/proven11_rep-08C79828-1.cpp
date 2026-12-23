@@ -158,32 +158,6 @@ void boxed_binary(Runtime &rt, AllegrexContext &ctx, Operand operand, u32 slot, 
 // word(owner+4) - end), then 0x08C24A18(begin + that length, word(owner+4), sp); the count at +4 drops by (end - begin);
 // v0 = begin.
 
-// 0x08C79828 (a0 = object): constructor — the two vtable words at +0 and +0xAC, 0x08C786B4 on +8, then the base
-// pointer and the second word the table at 0x08CDC2F8 holds (+4 and +8) take the place of +0 and, at the offset the
-// base pointer's word at -0xC names, of a second slot; the word at +4 is zeroed and 0x08B6543C runs on +0xAC (a tail
-// call).
-void func_08C79828(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CDC314u);
-    put(rt, self + 0xACu, 0x08CDC328u);
-    call(rt, ctx, 0x08C786B4u, {self + 8u});
-    const u32 word_table = 0x08CDC2F8u;
-    const u32 base = word(rt, word_table + 4u);
-    const u32 second = word(rt, word_table + 8u);
-    const u32 offset = word(rt, base - 0xCu);  // the original loads it before its first store
-    put(rt, self, base);
-    const u32 second_slot = self + offset;
-    put(rt, second_slot, second);
-    put(rt, self + 4u, 0u);
-    put(rt, self + 0xACu, 0x08CDB088u);
-    // Registers as the original leaves them before its `j`: v0 the vtable, v1 the second slot, a1 the second word.
-    ctx.gpr[2] = 0x08CDB088u;
-    ctx.gpr[3] = second_slot;
-    ctx.gpr[5] = second;
-    tail_call(ctx, 0x08B6543Cu, {self + 0xACu});
-}
-
 // 0x08864A74 (a0 = object): a teardown — 0x088D9B1C on the word at +0x5AC of the object's first word with a1 = 1, then
 // four calls on the object, then 0x0885F428 on it (a tail call).
 
@@ -266,4 +240,3 @@ void func_08C79828(Runtime &rt, AllegrexContext &ctx) {
 // The reporters.
 // The boxed binary functors.
 // One-off shapes.
-NEWMAIN7(0x08C79828u, func_08C79828, Word);

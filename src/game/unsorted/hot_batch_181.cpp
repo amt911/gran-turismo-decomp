@@ -796,7 +796,6 @@ void func_08B9D3DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     build_from_source(rt, ctx, 0x08B9D388u);
 }
-void func_08BAC1E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u); ctx.fpr[0] = float_at(rt, G[5]); ctx.fpr[2] = float_at(rt, G[5] + 8u); ctx.fpr[1] = float_at(rt, G[5] + 4u); put(rt, frame.at(0u), bits_of(ctx.fpr[0])); G[5] = frame.at(0u); G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; put(rt, frame.at(4u), bits_of(ctx.fpr[1])); put(rt, frame.at(8u), bits_of(ctx.fpr[2])); put(rt, frame.at(0xCu), G[1]); call_here(rt, ctx, 0x08B5A7F0u); }
 void func_08BDFFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 object = ctx.gpr[5];
@@ -1047,7 +1046,6 @@ HOT181(0x08B87A70u, func_08B87A70, Word);
 HOT181(0x08B9CFC0u, func_08B9CFC0, Word);
 HOT181(0x08B9D1B0u, func_08B9D1B0, Word);
 HOT181(0x08B9D3DCu, func_08B9D3DC, Word);
-HOT181(0x08BAC1E8u, func_08BAC1E8, Word);
 HOT181(0x08BDFFD0u, func_08BDFFD0, Word);
 HOT181(0x08BE9464u, func_08BE9464, Float);
 HOT181(0x08BE94A4u, func_08BE94A4, Float);

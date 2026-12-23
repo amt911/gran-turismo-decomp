@@ -899,7 +899,6 @@ void func_08BC33EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     clone_small(rt, ctx, 0x08CC5100u, false);
 }
-void func_08C5250C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; ctx.fpr[1] = -1.0f; G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; if (ctx.fpr[12] < ctx.fpr[1]) ctx.fpr[12] = ctx.fpr[1]; else if (ctx.fpr[0] < ctx.fpr[12]) ctx.fpr[12] = ctx.fpr[0]; jump(ctx, 0x08B49D98u); }
 // Reads the word at *(self+8) + 0x30 and returns it assembled byte by byte (the original's byte-load idiom).
 void func_08C58B24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1052,7 +1051,6 @@ HOT180(0x08B9EEBCu, func_08B9EEBC, Word);
 HOT180(0x08B9EEF8u, func_08B9EEF8, Word);
 HOT180(0x08BC33B0u, func_08BC33B0, Word);
 HOT180(0x08BC33ECu, func_08BC33EC, Word);
-HOT180(0x08C5250Cu, func_08C5250C, Word);
 HOT180(0x08C58B24u, func_08C58B24, Word);
 HOT180(0x08C58B60u, func_08C58B60, Word);
 HOT180(0x08C58DBCu, func_08C58DBC, Word);

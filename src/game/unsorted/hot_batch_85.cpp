@@ -192,23 +192,6 @@ void func_08B9B6E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = fbits(last);
 }
 
-// func_08BD2CB8(this, delta): v0 = *this; a non-zero value gets delta added and stored back and func_088FBACC(the new value) runs as a tail call; zero leaves with v0 = 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): *this == 0 (the `beqz` to 08BD2CD4: v0 = 0, no store, no tail call).
-void func_08BD2CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t value = word(rt, self);
-    const std::uint32_t updated = value + ctx.gpr[5];
-    ctx.gpr[2] = value;
-    ctx.gpr[3] = updated;
-    ctx.gpr[6] = self;
-    if (value == 0u) {
-        ctx.gpr[4] = updated;
-        return;
-    }
-    put(rt, self, updated);
-    tail_call(ctx, 0x088FBACCu, {updated});
-}
-
 // func_08B52D70(a0, a1, a2): a tail call of func_08B54F24(0x08D695C8, a0, a1, a2); v0 / v1 stay a0 / a1.
 // Branches the routes do not take: none (a straight line).
 void func_08B52D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -220,30 +203,6 @@ void func_08B52D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-
-// func_08C40554(this, source, count): func_08C402FC(this, source, count) first; then, when source[0] (the element array) is not 0 and count is not 0, count elements of 32 bytes are built in place: func_08AF7684(array +
-// i * 32, this) for i in 0..count-1 (the array pointer is read again each round). v0 = source[0] (a null array or an empty count) or the last element call's v0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): source[0] == 0 (the `j` to 08C405C0 with v0 = 0), count == 0 (leaves with v0 = source[0]) and more than one element: every compared call has count 1, so the loop runs one round and the `bnel` back to 08C40590 (with the array pointer read again) never loops.
-void func_08C40554(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], source = ctx.gpr[5], count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_keep(rt, ctx, 0x08C402FCu, {self, source, count});
-    ctx.gpr[2] = word(rt, source);
-    if (ctx.gpr[2] == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (count == 0u) return;
-    std::uint32_t index = 0u;
-    do {
-        ctx.gpr[4] = ctx.gpr[2] + (index << 5);
-        ++index;
-        ctx.gpr[5] = self;
-        (void)call_keep(rt, ctx, 0x08AF7684u, {ctx.gpr[4], self});
-        if (count == index) break;
-        ctx.gpr[2] = word(rt, source);
-    } while (true);
-}
 
 // func_088744FC(this) and func_08884420(this): the same shape: func_0887E1E0(this), this[0] = the vtable; a block (func_08B62344(SIZE)) is initialised by func_08874338 / func_08884314 and stored at this[0xC]; a
 // function-local static (guard byte, object) is built on first use: when the guard byte is 0 and func_08B6441C(guard) lets this caller build it, the static gets its vtable and func_08B64494(guard) releases
@@ -347,20 +306,6 @@ void func_08C40B9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { lo
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08C4C9DC(this): func_08B2B6A4(this), this[0] = 0x08CD7EB0 and a tail call of func_08C4C964(this). (The code after its `j` belongs to other functions.)
-// Branches the routes do not take: none (a straight line).
-void func_08C4C9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_keep(rt, ctx, 0x08B2B6A4u, {self});
-        ctx.gpr[2] = 0x08CD7EB0u;
-        put(rt, self, 0x08CD7EB0u);
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08C4C964u, {self});
-}
-
 // func_08A03B64(this): func_08A76ACC(this), this[0] = 0x08CBBE10, the floats this[0x20], this[0x24], this[0x28], this[0x2C] = 1.0f and this[0x30] = -1. v0 = -1.
 // Branches the routes do not take: none (a straight line).
 void func_08A03B64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -443,18 +388,15 @@ HOT85(0x08954F2Cu, func_08954F2C, Word);
 HOT85(0x0894F438u, func_0894F438, Word);
 HOT85(0x08C48120u, func_08C48120, Word);
 HOT85(0x08B9B6E0u, func_08B9B6E0, Word);
-HOT85(0x08BD2CB8u, func_08BD2CB8, Word);
 HOT85(0x08B52D70u, func_08B52D70, Word);
 // Not registered: every compared case swaps two empty trees (no memory changed).
 // HOT85(0x08C1CE44u, func_08C1CE44, Word);
-HOT85(0x08C40554u, func_08C40554, Word);
 HOT85(0x088744FCu, func_088744FC, Word);
 HOT85(0x08884420u, func_08884420, Word);
 HOT85(0x0886FC04u, func_0886FC04, Word);
 HOT85(0x08B7E518u, func_08B7E518, Word);
 HOT85(0x08C40C90u, func_08C40C90, Word);
 HOT85(0x08C40B9Cu, func_08C40B9C, Word);
-HOT85(0x08C4C9DCu, func_08C4C9DC, Word);
 // Not registered: every compared range was shorter than 0x88 bytes (only the tail call to func_08BDA574 ran; the insertion loop never did).
 // HOT85(0x08BDA64Cu, func_08BDA64C, Word);
 // Not registered: the compared cases erase at the end of the array (nothing moves, no memory changed).

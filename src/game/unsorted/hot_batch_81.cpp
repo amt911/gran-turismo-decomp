@@ -1069,30 +1069,6 @@ void func_08AFEB98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08C468E4u, {self + 0x44u, frame.at(0xCu), word(rt, frame.at(8u))});
 }
 
-// func_08C1FB10(this, stack): func_08A615B4(stack, 0), func_08A615BC(stack, this[3]); then, while the number of entries between stack[9] and the top pointer stack[10] ((stack[10] - stack[9]) >> 2) is above
-// this[2] + stack[0x12], the entry before the top is an object o: its virtual slot 0x10 and then slot 4 run and the top pointer drops by 4. v0 = 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a round of the loop (the `bnez` back to the body: the object before the top, its slots 0x10 and 4, the top pointer drops by 4). The compared cases leave at the first test.
-void func_08C1FB10(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], stack = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_keep(rt, ctx, 0x08A615B4u, {stack, 0u});
-    (void)call_keep(rt, ctx, 0x08A615BCu, {stack, word(rt, self + 0xCu)});
-    const std::uint32_t pointer_slot = stack + 0x24u;
-    const std::uint32_t base = word(rt, self + 8u);
-    for (;;) {
-        const std::uint32_t top = word(rt, pointer_slot + 4u);
-        const std::uint32_t count = static_cast<std::uint32_t>(static_cast<std::int32_t>(top - word(rt, stack + 0x24u)) >> 2);
-        const std::uint32_t limit = base + word(rt, stack + 0x48u);
-        ctx.gpr[5] = stack;
-        ctx.gpr[2] = limit < count ? 1u : 0u;
-        if (!(limit < count)) break;
-        const std::uint32_t object = word(rt, top - 4u);
-        (void)call_keep(rt, ctx, word(rt, word(rt, object) + 0x10u), {object});
-        (void)call_keep(rt, ctx, word(rt, word(rt, object) + 4u), {object});
-        put(rt, pointer_slot + 4u, word(rt, pointer_slot + 4u) - 4u);
-    }
-}
-
 // func_08B5547C(a0, a1, a2, a3): two packed words p = (a0 & 0xFFFF) | (a1 << 16) and q = (a2 & 0xFFFF) | (a3 << 16); func_08B59118(kGuState, 0xBFD) then the tail call func_08B553F8(kGuState, p, q).
 // Branches: none, the function is straight-line.
 void func_08B5547C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1158,31 +1134,6 @@ void func_088CBFD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, object, 0x08CC34D8u);
         (void)call_keep(rt, ctx, 0x08B64494u, {guard, object});
         (void)call_keep(rt, ctx, 0x08B77B1Cu, {0x088CC95Cu});
-    }
-    ctx.gpr[2] = object;
-}
-
-// func_08BB1F48(): the same shape for the static object at 0x08D75F9C (guard byte 0x08D75F90): +0x38 = 0x20, +0x10 = 0x24, +0x14 = 0x20, the other words up to +0x34 = 0, and word 0 = 0 stored in the delay
-// slot of func_08B64494(guard, 0x20); then func_08B77B1C(0x088B82DC). v0 = the object's address.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the guard byte already set and func_08B6441C answering 0 (both land on the epilogue with v0 = the object's address): the compared cases always build.
-void func_08BB1F48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t guard = 0x08D75F90u, object = 0x08D75F9Cu;
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t flag = static_cast<std::uint32_t>(static_cast<std::int32_t>(byte_at(rt, guard)));
-    ctx.gpr[3] = flag;
-    if (flag == 0u) {
-        const bool build = call_keep(rt, ctx, 0x08B6441Cu, {guard}) != 0u;
-        ctx.gpr[5] = 0x20u;
-        if (build) {
-            put(rt, object + 0x38u, 0x20u);
-            put(rt, object + 0x10u, 0x24u);
-            for (const std::uint32_t offset : {4u, 8u, 0xCu}) put(rt, object + offset, 0u);
-            put(rt, object + 0x14u, 0x20u);
-            for (const std::uint32_t offset : {0x18u, 0x1Cu, 0x20u, 0x24u, 0x28u, 0x2Cu, 0x30u, 0x34u}) put(rt, object + offset, 0u);
-            put(rt, object, 0u);
-            (void)call_keep(rt, ctx, 0x08B64494u, {guard, 0x20u});
-            (void)call_keep(rt, ctx, 0x08B77B1Cu, {0x088B82DCu});
-        }
     }
     ctx.gpr[2] = object;
 }
@@ -1654,12 +1605,10 @@ HOT81(0x08C21118u, func_08C21118, Word);
 HOT81(0x08B66604u, func_08B66604, Float);
 HOT81(0x08C137D4u, func_08C137D4, Word);
 HOT81(0x08AFEB98u, func_08AFEB98, Word);
-HOT81(0x08C1FB10u, func_08C1FB10, Word);
 HOT81(0x08B5547Cu, func_08B5547C, Word);
 HOT81(0x08BB0C98u, func_08BB0C98, DoubleWord);
 HOT81(0x08907AA0u, func_08907AA0, Word);
 HOT81(0x088CBFD4u, func_088CBFD4, Word);
-HOT81(0x08BB1F48u, func_08BB1F48, Word);
 HOT81(0x08C34904u, func_08C34904, Word);
 HOT81(0x08B4A430u, func_08B4A430, Float);
 HOT81(0x08B4E360u, func_08B4E360, Word);

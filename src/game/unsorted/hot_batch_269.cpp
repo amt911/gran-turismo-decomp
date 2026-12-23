@@ -172,15 +172,6 @@ void func_08AA5E90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = value >> 8;
     }
 }
-// Decodes one arithmetic-coded value into a length table: a byte below 0x81 ends the run, otherwise its low
-// seven bits index the two signed-byte record at 0x08CDFB84 (destination, bit count) and the value that
-// follows the byte is read either as base-128 digits terminated by a byte with the high bit set, or -- for the
-// kind 4 -- as a run of non-negative bytes whose start pointer is the value. A destination index >= 0 then sets
-// the 1 << count bit of the word before that entry and stores the value at entry + count; the next byte
-// decides whether to go on.
-void func_08B50D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50C8Cu); } }
-void func_08B50C18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50BF8u); } }
-void func_08B50C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; { G[5] = G[4]; jump(ctx, 0x08B50C20u); } }
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
 // an integral value comes back unchanged, a fraction is cleared (magnitude increased by one unit when the
 // value is negative), and a NaN or infinity is doubled and returned. The mask shifted by the exponent picks
@@ -248,9 +239,6 @@ void func_088A2274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT269(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_269::name, gt::ReturnKind::kind)
 HOT269(0x088BCA94u, func_088BCA94, Word);
 HOT269(0x08AA5E90u, func_08AA5E90, Word);
-HOT269(0x08B50D70u, func_08B50D70, Word);
-HOT269(0x08B50C18u, func_08B50C18, Word);
-HOT269(0x08B50C84u, func_08B50C84, Word);
 HOT269(0x08B663B4u, func_08B663B4, Float);
 // HOT269(0x08850B84u, func_08850B84, Word);  // no comparable synthetic case yet
 // HOT269(0x08851670u, func_08851670, Word);  // no comparable synthetic case yet

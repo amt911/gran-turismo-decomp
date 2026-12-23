@@ -193,21 +193,6 @@ void func_089B8A10(Runtime &rt, AllegrexContext &ctx) { find_in_chain(rt, ctx); 
 // 0x08AADA3C (a0 = base): 0x08AAD7A0(base) first. A null base gives v0 = 0x8000; else 0x800 pairs of calls walk down the block
 // from base + 0x8000 - 0x10 in steps of 0x10: 0x08A5B9EC(p + 0xC), then 0x08A69D68(p + 8).
 
-// 0x08AB8AA0 (a0 = out): the global at 0x08CFF980 is made by 0x08B62344(0x40E0) and 0x08AD31E0 when null; out gets it.
-void func_08AB8AA0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[4] = 0x40E0u;
-    u32 value = word(rt, 0x08CFF980u);
-    if (value == 0u) {
-        value = call_regs(rt, ctx, 0x08B62344u);
-        ctx.gpr[4] = value;
-        call_regs(rt, ctx, 0x08AD31E0u);
-        put(rt, 0x08CFF980u, value);
-    }
-    put(rt, out, value);
-}
-
 // 0x08AB97E0: the list at 0x08D7717C (node: next +0, item +4); the vtable slot 0x24 of each item answering nonzero gives 1; else 0.
 void func_08AB97E0(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -245,5 +230,4 @@ NEW1570(0x0899360Cu, func_0899360C);
 NEW1570(0x08999970u, func_08999970);
 NEW1570(0x089B89B4u, func_089B89B4);
 NEW1570(0x089B8A10u, func_089B8A10);
-NEW1570(0x08AB8AA0u, func_08AB8AA0);
 NEW1570(0x08AB97E0u, func_08AB97E0);

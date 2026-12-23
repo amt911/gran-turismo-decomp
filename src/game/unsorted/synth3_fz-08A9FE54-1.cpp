@@ -52,53 +52,6 @@ void release_block_r(Runtime &rt, AllegrexContext &ctx, u32 block, u32 scratch) 
     if (count <= 0) callr(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
-// 0x08A9FE54 (a0 = out, a1 = arg): returns 1 when the third temporary was released, else 0.
-void func_08A9FE54(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 out = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    const u32 sp = ctx.gpr[29];
-    const u32 t1 = sp + 0xCu;
-    const u32 t2 = sp + 0x10u;
-    const u32 t3 = sp + 0x14u;
-    const u32 t4 = sp + 8u;
-    const u32 t5 = sp + 4u;
-    callr(rt, ctx, 0x08B85EB8u, {t1, arg, sp + 1u});
-    const u32 s1 = callr(rt, ctx, 0x08A69530u, {t1});
-    release_block_r(rt, ctx, word(rt, t1), sp);
-    if (s1 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    callr(rt, ctx, 0x08A9DD14u, {t2});
-    callr(rt, ctx, 0x08A76AA0u, {t3});
-    const u32 w2 = word(rt, t2);
-    if (w2 == 0u) callr(rt, ctx, 0x08A5BB7Cu, {0x08CB277Cu});
-    const u32 q = callr(rt, ctx, 0x08A9BD30u, {w2});
-    const u32 item = word(rt, q);
-    if (item == 0u) callr(rt, ctx, 0x08A5BB7Cu, {0x08CB2784u});
-    callr(rt, ctx, 0x08A69B3Cu, {t4, arg});
-    callr(rt, ctx, 0x08A7BFD0u, {item, t3, t4});
-    callr(rt, ctx, 0x08A69D68u, {t4});
-    const u32 t3_val = word(rt, t3);
-    u32 result = 0u;
-    if (t3_val != 0u) {
-        const u32 v = callr(rt, ctx, 0x08A98330u);
-        const u32 r = callr(rt, ctx, 0x08A76F20u, {t3_val, v});
-        if (r != 0u) {
-            callr(rt, ctx, 0x08A98674u, {t5, t3});
-            const u32 w5 = word(rt, t5);
-            ctx.gpr[5] = w5;
-            if (out != t5) callr(rt, ctx, 0x08A5BAD8u, {out, w5});
-            callr(rt, ctx, 0x08A5B9ECu, {t5});
-            result = 1u;
-        }
-    }
-    callr(rt, ctx, 0x08A5B9ECu, {t3});
-    callr(rt, ctx, 0x08A5B9ECu, {t2});
-    ctx.gpr[2] = result;
-}
-
 // 0x089C649C (a0 = object): builds a list in the frame (head at sp+0xC), walks it with the item's virtuals, then the object's virtual at +0x130.
 
 // 0x089C688C (a0 = object): the object's virtual at +0x12C first, then the same list walk as 0x089C649C with the virtual at +0x158.
@@ -108,4 +61,3 @@ void func_08A9FE54(Runtime &rt, AllegrexContext &ctx) {
 }  // namespace gt::game
 
 #define NEW_MAIN(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3474_s3::name, gt::ReturnKind::kind)
-NEW_MAIN(0x08A9FE54u, func_08A9FE54, Word);

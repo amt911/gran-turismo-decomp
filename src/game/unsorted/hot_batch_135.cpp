@@ -222,65 +222,6 @@ void string_from_key(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, st
 void func_08C325E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { string_from_key(rt, ctx, 0x08C31A58u, 0x08BE9040u); }
 void func_08C32350(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { string_from_key(rt, ctx, 0x08C319D8u, 0x08BF3BD0u); }
 
-// XORs `length` bytes at `data` in place with two generators: per 32-bit word (the word read and written byte-reversed,
-// wsbw), word = x ^ (y + word), x = func_08B1EEF0(a2), y = func_08B3A37C(a3); then per remaining byte the same with
-// bytes.
-void func_08C4FE98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x20u);
-    std::uint32_t data = ctx.gpr[4];
-    std::uint32_t length = ctx.gpr[5];
-    const std::uint32_t first = ctx.gpr[6];
-    const std::uint32_t second = ctx.gpr[7];
-    const auto swap = [](std::uint32_t v) { return __builtin_bswap32(v); };
-    if (length >= 4u) {
-        do {
-            const std::uint32_t x = call_set(rt, ctx, 0x08B1EEF0u, {first}).v0;
-            const std::uint32_t y = call_set(rt, ctx, 0x08B3A37Cu, {second}).v0;
-            const std::uint32_t value = swap(word(rt, data));
-            put(rt, data, swap(x ^ (y + value)));
-            ctx.gpr[3] = value;
-            ctx.gpr[2] = y + value;
-            length -= 4u;
-            data += 4u;
-        } while (length >= 4u);
-        ctx.gpr[4] = 0u;
-    }
-    if (length == 0u) return;
-    const std::uint32_t end = data + length;
-    do {
-        const std::uint32_t x = call_set(rt, ctx, 0x08B1EEF0u, {first}).v0;
-        const std::uint32_t y = call_set(rt, ctx, 0x08B3A37Cu, {second}).v0;
-        const std::uint32_t value = rt.memory().load8(data);
-        ctx.gpr[3] = value;
-        ctx.gpr[2] = (y + value) ^ x;
-        rt.memory().store8(data, static_cast<std::uint8_t>(ctx.gpr[2]));
-        ++data;
-    } while (data != end);
-}
-
-// Below version 0xE (word +0x44): func_08C313B4(object at +4, a1). From 0xE on: a string of func_08A71C1C(object) bytes
-// made by func_08AA95E8(&local, self, n), handed to func_08B855E0(a1, &local) and released. The object at +4 reports
-// 0x08CB30B0 through func_08A5BB7C when null.
-void func_08AA99DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t out = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t version = word(rt, self + 0x44u);
-    const std::uint32_t object = word(rt, self + 4u);
-    ctx.gpr[4] = 0x08CB30B0u;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB30B0u});
-    if (version < 0xEu) {
-        call_set(rt, ctx, 0x08C313B4u, {object, out});
-        return;
-    }
-    const std::uint32_t n = call_set(rt, ctx, 0x08A71C1Cu, {object}).v0;
-    call_set(rt, ctx, 0x08AA95E8u, {frame.at(4u), self, n});
-    call_set(rt, ctx, 0x08B855E0u, {out, frame.at(4u)});
-    ctx.gpr[3] = word(rt, frame.at(4u));
-    ctx.gpr[2] = 0x08D74FD0u;
-    release_string(rt, ctx, frame.at(4u), frame.at(0u));
-}
-
 // A key string (empty, then func_08C32AAC(a1, &key)); with no object *a2, *a2 gets func_08A6D2D4(&local, &key) (kAssign
 // unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets func_08A6D2D4(&string, &key). The key
 // is released.
@@ -524,8 +465,6 @@ HOT135(0x08A9411Cu, func_08A9411C, Word);
 HOT135(0x08A773B8u, func_08A773B8, Word);
 HOT135(0x08C325E0u, func_08C325E0, Word);
 HOT135(0x08C32350u, func_08C32350, Word);
-HOT135(0x08C4FE98u, func_08C4FE98, Void);
-HOT135(0x08AA99DCu, func_08AA99DC, Word);
 HOT135(0x08C33268u, func_08C33268, Word);
 HOT135(0x08851760u, func_08851760, Void);
 HOT135(0x08851864u, func_08851864, Void);

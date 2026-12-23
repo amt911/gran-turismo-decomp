@@ -424,35 +424,6 @@ void make_paired_object(Runtime &rt, AllegrexContext &ctx, bool fifth_register, 
 
 
 // --- 0x08C27B50, 0x08C2D27C, 0x08C2F6A4, 0x08C38B2C, 0x08C39000, 0x08C39670, 0x08C3AC60, 0x08C3B134 ---
-// The same paired-object builder as 0x08C0C8F4 / 0x08C27344 (see make_paired_object), one vtable word each.
-// 0x08C38B2C has its own body, not make_paired_object: its constructor call gets the original a2 (the helper passes
-// the tag a1 there), and every later call gets a2 = 0x08B80000 from its lui. The vtable is 0x08CD5A40. The words at
-// a2 feed +0x14 (first) and +0x18 (second); the words at a3 feed +0x1C (first) and +0x20 (second).
-void func_08C38B2C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 first_a = word(rt, ctx.gpr[6]);
-    const u32 second_a = word(rt, ctx.gpr[6] + 4u);
-    const u32 first_b = word(rt, ctx.gpr[7]);
-    const u32 second_b = word(rt, ctx.gpr[7] + 4u);
-    call(rt, ctx, 0x08A69B3Cu, {frame.at(8u), ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {0x24u, 4u}).v0;
-    call(rt, ctx, 0x08A80214u, {object, frame.at(8u), ctx.gpr[6]});
-    put(rt, object, 0x08CD5A40u);
-    ctx.gpr[6] = 0x08B80000u;
-    put(rt, object + 0x18u, second_a);
-    put(rt, object + 0x14u, first_a);
-    put(rt, object + 0x20u, second_b);
-    put(rt, object + 0x1Cu, first_b);
-    ctx.gpr[5] = first_a;
-    call(rt, ctx, 0x08A69D68u, {frame.at(8u), first_a, ctx.gpr[6]});
-    put(rt, frame.at(0u), object);
-    call(rt, ctx, 0x08A5D414u, {frame.at(4u), frame.at(0u), ctx.gpr[6]});
-    call(rt, ctx, 0x08A7C5C8u, {self, frame.at(4u), ctx.gpr[6]});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(4u), ctx.gpr[5]});
-}
-
 // 0x08C794CC (a0 = this, a1 = a 4-word record, a2 = a value, a3 = flags): 0x08C79B94's sibling: the record's four
 // words are copied into this (the third through the vtable adjust of its first, the fourth through the second's, the
 // word +4 cleared), 0x08C771D4 readies this + 8 with the record, 0x08C54A7C moves it in and 0x08C7835C inserts this
@@ -632,4 +603,3 @@ void convert_member_value(Runtime &rt, AllegrexContext &ctx, u32 first_target, u
 } // namespace gt::game
 
 #define NEW17(address, name, kind) GT_DECOMP(address, gt::game::new_batch_17_p10::name, gt::ReturnKind::kind)
-NEW17(0x08C38B2Cu, func_08C38B2C, Word);

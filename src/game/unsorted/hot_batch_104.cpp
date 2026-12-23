@@ -112,33 +112,6 @@ inline bool count_down(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
 // ---- functions ----
 
 
-// func_08BE3F0C(list = a0, x = a1, y = a2): a 0x1C-byte node from func_08B62344; null answers 0. Otherwise node[5] = x, node[6] = y, node[3] = node[4] = 0 and, under the lock list + 0xC (func_08B344E0 / func_08B3457C): node[0] = list + 4, node[1] = 0, node[2] = list[1] (the old head), the old head's [1] = node (when not null) and list[1] = node. Answers 1.
-// Branches the routes do not take: see the list at the top of the file.
-void func_08BE3F0C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t self = ctx.gpr[4], x = ctx.gpr[5], y = ctx.gpr[6];
-    const std::uint32_t lock = self + 0xCu;
-    const std::uint32_t node = call_set(rt, ctx, 0x08B62344u, {0x1Cu});
-    ctx.gpr[4] = lock;
-    ctx.gpr[2] = 0u;
-    if (node == 0u) return;
-    put(rt, node + 0x14u, x);
-    put(rt, node + 0x18u, y);
-    put(rt, node + 0xCu, 0u);
-    put(rt, node + 0x10u, 0u);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08B344E0u, {lock});
-    put(rt, node, self + 4u);
-    put(rt, node + 4u, 0u);
-    put(rt, node + 8u, word(rt, self + 4u));
-    const std::uint32_t head = word(rt, self + 4u);
-    ctx.gpr[2] = head;
-    ctx.gpr[4] = lock;
-    if (head != 0u) put(rt, head + 4u, node);
-    put(rt, self + 4u, node);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08B3457Cu, {lock});
-    ctx.gpr[2] = 1u;
-}
-
 
 // func_089593DC(this = a0, index = a1): initialises records of 0xD4 bytes of the pool this (record i is func_08959180(this, i); this[2] is the count). An index outside [-1, count) counts as -1; -1 initialises every record 0 .. count - 1 (each cleared with func_08B36018 first), any other index only that record (not cleared). Each record then gets [0x74] = 1, [0x9C] = [0] = [4] = [0x38] = [0x3C] = [0x70] = -1, the bytes [0x75..0x78] = 0 and func_089593B8(record). v0 = 1 after a loop, otherwise the compare result the early exit leaves (-1 for an index below the count, 0 for one at or above it).
 void func_089593DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -221,22 +194,6 @@ void func_08B79F58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-
-// func_08BBD3B4(this = a0, value = a1): under the lock this + 0x6C (func_08B34888): func_08B2CE7C(this + 8, value); when func_08B2D1A8(this + 8) answers the word at this + 0x68 the lock's wake-up func_08B34CA0(lock) runs; the tail jump func_08B34B24(lock) releases the lock. v0 is the release's.
-void func_08BBD3B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    std::uint32_t lock;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        const std::uint32_t self = ctx.gpr[4], value = ctx.gpr[5];
-        lock = self + 0x6Cu;
-        (void)call_set(rt, ctx, 0x08B34888u, {lock});
-        (void)call_set(rt, ctx, 0x08B2CE7Cu, {self + 8u, value});
-        const std::uint32_t answer = call_set(rt, ctx, 0x08B2D1A8u, {self + 8u});
-        ctx.gpr[4] = lock;
-        if (answer == word(rt, self + 0x68u)) (void)call_set(rt, ctx, 0x08B34CA0u, {lock});
-    }
-    tail_call(ctx, 0x08B34B24u, {lock});
-}
 
 // func_0887B2EC(this = a0): func_0887B0DC(this), then the 24 records of 0x38 bytes that end at this + 0x56C are destroyed from the last to the first (the array starts at this + 0x2C): for record r, func_08B8ED98(r + 0x1C), func_08B8FE44(r[4], r[5], sp), the block r[4] (when not null) freed with func_08B35254 and func_08B8ED98(r). v0 is the last call's.
 void func_0887B2EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -387,11 +344,9 @@ void func_08B564A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT104N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_104::name, gt::ReturnKind::kind)
 
 // HOT104REGS
-HOT104(0x08BE3F0Cu, func_08BE3F0C, Word);
 // HOT104(0x0896275Cu, func_0896275C, Word);  // HOT104: writes memory but no compared case changed it (16 cases, every owner pointer was null)
 HOT104(0x089593DCu, func_089593DC, Word);
 HOT104(0x08B79F58u, func_08B79F58, Word);
-HOT104(0x08BBD3B4u, func_08BBD3B4, Word);
 HOT104(0x0887B2ECu, func_0887B2EC, Word);
 HOT104(0x0887AF08u, func_0887AF08, Word);
 HOT104(0x08B62344u, func_08B62344, Word);

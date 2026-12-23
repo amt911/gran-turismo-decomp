@@ -614,36 +614,6 @@ void func_08AEB320(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // (sign-extended) clears its byte at +0x51, the next node is word(a1 + 0x60) + 84 * half, and the walk stops at a node that is 0 or returns when
 // the half is negative.
 void func_08B01154(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = sext(load16(G[4] + 4u), 16); { GuestFrame frame(ctx, 0x30u); G[6] = G[5]; if (static_cast<std::int32_t>(G[2]) < 0) return; G[3] = G[2] << 4; G[2] <<= 2; G[4] = word(rt, G[5] + 0x60u); G[3] -= G[2]; G[2] = G[3] << 3; G[2] -= G[3]; G[5] = word(rt, frame.at(0u)); G[4] += G[2]; G[6] += 0x60u; G[2] = G[4]; put(rt, frame.at(0x20u), G[5]); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(8u), G[4]); put(rt, frame.at(4u), G[6]); put(rt, frame.at(0x10u), G[5]); put(rt, frame.at(0x14u), G[6]); put(rt, frame.at(0x18u), G[4]); put(rt, frame.at(0x1Cu), 0u); put(rt, frame.at(0x24u), G[6]); put(rt, frame.at(0x28u), G[4]); put(rt, frame.at(0x2Cu), 0u); while (G[2] != 0u) { G[5] = sext(load16(G[2] + 0x52u), 16); store8(G[2] + 0x51u, 0u); G[3] = G[5] << 2; G[2] = G[5] << 4; G[2] -= G[3]; G[4] = G[2] << 3; G[4] -= G[2]; if (static_cast<std::int32_t>(G[5]) < 0) return; G[2] = word(rt, G[6]); G[2] += G[4]; } } }
-// Walks the table at a0 (big-endian words: magic 0x33627067 at +0, size at +4, entry count at +0xC, 16-byte entries from +0x20).
-// With the magic present, it stores the size left after a1 (byte-swapped) at +4 and, while the index is below the count,
-// calls 0x08B0B1D8 with each entry's address and that size. Without the magic it answers the magic's word in v0.
-void func_08B0B1F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 table = ctx.gpr[4];
-    const u32 given = ctx.gpr[5];
-    ctx.gpr[2] = 0x33627067u;
-    ctx.gpr[3] = __builtin_bswap32(word(rt, table));
-    if (ctx.gpr[3] != ctx.gpr[2]) return;
-    ctx.gpr[2] = __builtin_bswap32(word(rt, table + 4u));
-    const u32 remaining = given - ctx.gpr[2];
-    ctx.gpr[3] = __builtin_bswap32(remaining);
-    put(rt, table + 4u, ctx.gpr[3]);
-    if (remaining == 0u) return;
-    u32 entry = table + 0x20u;
-    s32 index = 0;
-    for (;;) {
-        const u32 count = __builtin_bswap32(word(rt, table + 0xCu));
-        const u32 current = entry;
-        const bool more = index < static_cast<s32>(count);
-        entry += 0x10u;
-        index += 1;
-        ctx.gpr[2] = more ? 1u : 0u;
-        ctx.gpr[4] = current;
-        ctx.gpr[5] = remaining;
-        if (!more) break;
-        call_here(rt, ctx, 0x08B0B1D8u);
-    }
-}
 // Two-byte lookups through the table at 0x08C92BC0. With a1 == 0 it reads the bytes at a0 and answers a0 plus a 12-bit-stride
 // offset from the 11-bit field of the pair (a0 + ((12 * x) + 7) / 8). Otherwise it reads the pair at a0 + (12 * a1) / 8 and
 // answers a0 plus its 12-bit field, shifted by 4 when a1 is odd. v1 is the value the asm leaves there on each path.
@@ -745,37 +715,6 @@ void func_08BA17A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // freed when it exists, the vtable goes 0x08CD5E80 -> 0x08CD5E30, the member at +0xC and the base part are released, and the
 // 0x20-byte object is freed (0x08A5BC54, align 4).
 void func_08BB8FA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08CC3B30u; G[16] = G[4]; put(rt, G[4], G[2]); G[4] = G[4] + 0x844u; call_here(rt, ctx, 0x088F6284u); G[2] = G[16] + 0x30u; G[17] = G[16] + 0x840u; if (G[2] != 0u) { G[18] = G[16] + 0x438u; if (G[2] != G[17]) { G[19] = 2u; G[2] = word(rt, G[18]); for (;;) { G[17] -= 0x408u; G[19] -= 1u; G[3] = word(rt, G[2]); G[4] = G[17]; G[18] -= 0x408u; call_here(rt, ctx, G[3]); if (G[19] == 0u) break; G[2] = word(rt, G[18]); } } } G[4] = G[16] + 4u; call_here(rt, ctx, 0x08B28DC4u); G[4] = G[16]; call_here(rt, ctx, 0x08AF20E8u); G[4] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08B64654u); }
-// Copies the three vectors at a1 + 0x14, + 0x20 and + 0x2C to a0 + 0x48, + 0x54 and + 0x60, the float at a1 + 4 to a0 + 0x6C, and
-// stores at a0 + 0x70 what a1's virtual +0x18 answers (a float).
-// Allocates a block of a0 elements of 8 bytes through 0x08B644BC (a1 = 0x08C95EF4): when that fails the count is halved and the
-// allocation tried again while the count stays positive. Answers the block in v0 and the count it got in v1; 0 and 0 when the
-// request is not positive or nothing fits. A request above 0x0FFFFFFF is cut to 0x0FFFFFFF.
-void func_08BF9270(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 requested = ctx.gpr[4];
-    if (static_cast<s32>(requested) <= 0) {
-        ctx.gpr[2] = 0u;
-        ctx.gpr[3] = 0u;
-        return;
-    }
-    u32 count = static_cast<s32>(requested) > 0x0FFFFFFF ? 0x0FFFFFFFu : requested;
-    u32 block = 0u;
-    for (;;) {
-        ctx.gpr[4] = count << 3;
-        ctx.gpr[5] = 0x08C95EF4u;
-        call_here(rt, ctx, 0x08B644BCu);
-        block = ctx.gpr[2];
-        if (block != 0u) break;
-        count = sra(count + (count >> 31), 1);
-        if (static_cast<s32>(count) <= 0) {
-            block = 0u;
-            count = 0u;
-            break;
-        }
-    }
-    ctx.gpr[2] = block;
-    ctx.gpr[3] = count;
-}
 // Fills the frame's pair from the a1 object (0x08C31850), then either calls 0x08B8C5AC with f12 = the frame's float and
 // the slot's own object's vtable entry 0xF4 on the object at the slot (with the frame's address), or, when the slot is
 // empty, does the same 0x08B8C5AC call and releases the holder through 0x08A5BAD8 and 0x08A5B9EC.
@@ -841,7 +780,6 @@ HOT204(0x08A0B1A4u, func_08A0B1A4, Word);
 HOT204(0x08AD7CC0u, func_08AD7CC0, Word);
 HOT204(0x08AEB320u, func_08AEB320, Word);
 // HOT204(0x08B01154u, func_08B01154, Word);  // no comparable synthetic case yet
-HOT204(0x08B0B1F8u, func_08B0B1F8, Word);
 HOT204(0x08B13038u, func_08B13038, Word);
 // HOT204(0x08B3209Cu, func_08B3209C, Word);  // no comparable synthetic case yet
 HOT204(0x08B4F678u, func_08B4F678, Word);
@@ -849,6 +787,5 @@ HOT204(0x08B4F678u, func_08B4F678, Word);
 HOT204(0x08B9FD44u, func_08B9FD44, Word);
 HOT204(0x08BA17A4u, func_08BA17A4, Word);
 // HOT204(0x08BB8FA8u, func_08BB8FA8, Word);  // no comparable synthetic case yet
-HOT204(0x08BF9270u, func_08BF9270, DoubleWord);
 // HOT204(0x08C32210u, func_08C32210, Word);  // no comparable synthetic case yet
 // HOT204(0x08C5B9A4u, func_08C5B9A4, Word);  // no comparable synthetic case yet

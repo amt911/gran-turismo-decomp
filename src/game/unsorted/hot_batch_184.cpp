@@ -899,18 +899,6 @@ void func_08B9EC14(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = block;
     }
 }
-// 0x08BEFE64 (a0 = an object, a1 = a holder; v0 = the object): initialises the 0x30-byte frame block with 0x0896418C, copies
-// the holder's word at +0x10 into the block's +0x10, then calls 0x08A044D4(object, block).
-void func_08BEFE64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], holder = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    ctx.gpr[4] = frame.at(0x0u);
-    call_here(rt, ctx, 0x0896418Cu);
-    put(rt, frame.at(0x10u), word(rt, holder + 0x10u));
-    call_set(rt, ctx, 0x08A044D4u, {self, frame.at(0x0u)});
-    ctx.gpr[2] = self;
-}
 // 0x08C00980 (a0 = a node of a circular list): frees every following node with 0x08A5BC54(node, 0xC, 4) until the walk comes
 // back to a0.
 void func_08C00980(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[4] = word(rt, G[4]); if (G[4] != G[17]) { do { G[16] = word(rt, G[4]); G[5] = 0xCu; G[6] = 4u; call_here(rt, ctx, 0x08A5BC54u); G[4] = G[16]; } while (G[17] != G[16]); } } G[16] = s0; G[17] = s1; }
@@ -1192,7 +1180,6 @@ HOT184(0x08B7DC58u, func_08B7DC58, Word);
 HOT184(0x08B840ACu, func_08B840AC, Word);
 HOT184(0x08B86C5Cu, func_08B86C5C, Word);
 HOT184(0x08B9EC14u, func_08B9EC14, Word);
-HOT184(0x08BEFE64u, func_08BEFE64, Word);
 // HOT184(0x08C00980u, func_08C00980, Word);  // no comparable synthetic case yet
 // HOT184(0x08C2AB00u, func_08C2AB00, Word);  // no comparable synthetic case yet
 // HOT184(0x08C2AB4Cu, func_08C2AB4C, Word);  // no comparable synthetic case yet

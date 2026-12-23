@@ -151,26 +151,6 @@ void func_08869220(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x0886A464u, {ctx.gpr[4] + 0x1B0u, ctx.gpr[5], 1u, 0u});
 }
 
-// func_08BF738C(tree = a0, node = a1): frees a binary tree post-order, right subtree first (func_08BF738C(tree, node[3])), then for each node on the left spine: the holder node[5] (when not null) gets func_08A5B930, the string node[4] is released (release_cell), and the node block (0x18 bytes, align 4) is freed with func_08A5BC54; the loop continues with node[2]. v0 = the last free's answer; a null node returns with v0 untouched.
-// Branches the routes do not take (checked against the asm by hand): a null holder at node[5] (the func_08A5B930 call skipped) and the string cell arms release_cell lists (the shared empty cell, and a reference count that drops to zero: func_08B8542C never ran).
-void func_08BF738C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t tree = ctx.gpr[4];
-    std::uint32_t node = ctx.gpr[5];
-    if (node == 0u) return;
-    for (;;) {
-        (void)call_set(rt, ctx, 0x08BF738Cu, {tree, word(rt, node + 0xCu)});
-        const std::uint32_t holder = word(rt, node + 0x14u);
-        const std::uint32_t next = word(rt, node + 8u);
-        ctx.gpr[4] = holder;
-        if (holder != 0u) (void)call_set(rt, ctx, 0x08A5B930u, {holder});
-        release_cell(rt, ctx, word(rt, node + 0x10u), frame.at(0u));
-        (void)call_set(rt, ctx, 0x08A5BC54u, {node, 0x18u, 4u});
-        node = next;
-        if (next == 0u) break;
-    }
-}
-
 // func_088B0520(this = a0): under the lock this + 0x20 (func_08B34888 / func_08B34B24): while func_088AFB3C(this) answers a node other than the end marker this + 0xC: the entry func_08B5F444(node, marker); its shared object entry[6] (when not null) loses one reference (the `ll/sc` decrement of the word +8, single-threaded here) and, when that was the last, gets the virtual slot 0xC; the string entry[4] is released (the empty cell is D_08D75298 and the free func_08B93554 here); func_08B35254(entry) frees the entry and the count this[7] goes down by one. v0 = the unlock's.
 // Branches the routes do not take (checked against the asm by hand): the whole body of the loop (func_088AFB3C answers the end marker at once in every compared case: only the lock and unlock calls ran) -- which is why it is not registered.
 void func_088B0520(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -657,7 +637,6 @@ HOT103(0x08B845E8u, func_08B845E8, Word);
 HOT103(0x08B84564u, func_08B84564, Word);
 HOT103(0x08B2E28Cu, func_08B2E28C, Word);
 HOT103(0x08869220u, func_08869220, Word);
-HOT103(0x08BF738Cu, func_08BF738C, Word);
 // HOT103(0x088B0520u, func_088B0520, Word);  // HOT103: writes memory but no compared case changed it (77 sampled cases and a dense dealer run of 3,000 cases, all equal: the list func_088AFB3C walks is empty at every call, only the lock is taken and released)
 HOT103(0x08B8FE44u, func_08B8FE44, Word);
 // HOT103(0x08B34B2Cu, func_08B34B2C, Word);  // HOT103: compared 0 in every run: all 101 sampled cases are not comparable (the caller owns the lock in every case and the thread sleeps: kernel isolation, sleep would block; 15,000-55,000 calls per route)

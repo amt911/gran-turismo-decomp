@@ -394,59 +394,6 @@ void func_08BA5388(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = count != 0 ? begin : 0u;
 }
 
-// Element of 96 bytes in the array at +0xA8.
-void func_08BE5898(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = word(rt, ctx.gpr[4] + 0xA8u);
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[3] = base;
-    ctx.gpr[5] = index << 5;
-    ctx.gpr[2] = base + ((index << 7) - (index << 5));
-}
-// func_08BE5898 with other constants:
-void func_08BE5A60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = word(rt, ctx.gpr[4] + 0xA8u);
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[3] = base;
-    ctx.gpr[5] = index << 5;
-    ctx.gpr[2] = base + ((index << 7) - (index << 5));
-}
-
-// Element of 40 bytes in the array at +0xA8.
-void func_08BE58C0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = word(rt, ctx.gpr[4] + 0xA8u);
-    const u32 index = ctx.gpr[5];
-    const u32 offset = (index << 3) + (index << 5);
-    ctx.gpr[3] = index << 5;
-    ctx.gpr[5] = offset;
-    ctx.gpr[2] = base + offset;
-}
-// func_08BE58C0 with other constants:
-void func_08BE5A38(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = word(rt, ctx.gpr[4] + 0xA8u);
-    const u32 index = ctx.gpr[5];
-    const u32 offset = (index << 3) + (index << 5);
-    ctx.gpr[3] = index << 5;
-    ctx.gpr[5] = offset;
-    ctx.gpr[2] = base + offset;
-}
-
-// Element of 48 bytes in the array at +0xA8.
-void func_08BE58D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = word(rt, ctx.gpr[4] + 0xA8u);
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[3] = base;
-    ctx.gpr[5] = index << 4;
-    ctx.gpr[2] = base + ((index << 6) - (index << 4));
-}
-// func_08BE58D8 with other constants:
-void func_08BE5A20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 base = word(rt, ctx.gpr[4] + 0xA8u);
-    const u32 index = ctx.gpr[5];
-    ctx.gpr[3] = base;
-    ctx.gpr[5] = index << 4;
-    ctx.gpr[2] = base + ((index << 6) - (index << 4));
-}
-
 // Forwards to virtual slot +0x48 with zeros as fourth and fifth arguments.
 void func_08C44570(Runtime &rt, AllegrexContext &ctx) {
     const u32 vtable = word(rt, ctx.gpr[4]);
@@ -680,11 +627,5 @@ SHAPE5(0x08B32A54u, func_08B32A54, Word);
 SHAPE5(0x08B876C8u, func_08B876C8, Word);
 SHAPE5(0x08B8D39Cu, func_08B8D39C, Word);
 SHAPE5(0x08BA5388u, func_08BA5388, Word);
-SHAPE5(0x08BE5898u, func_08BE5898, Word);
-SHAPE5(0x08BE5A60u, func_08BE5A60, Word);
-SHAPE5(0x08BE58C0u, func_08BE58C0, Word);
-SHAPE5(0x08BE5A38u, func_08BE5A38, Word);
-SHAPE5(0x08BE58D8u, func_08BE58D8, Word);
-SHAPE5(0x08BE5A20u, func_08BE5A20, Word);
 SHAPE5(0x08C44570u, func_08C44570, Word);
 SHAPE5(0x08C73564u, func_08C73564, Word);

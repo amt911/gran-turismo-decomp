@@ -37,8 +37,6 @@ bool positive(std::uint32_t value) { return static_cast<std::int32_t>(value) > 0
 #define G ctx.gpr
 
 void func_0880B774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[4] += 0x30u; jump(ctx, 0x08869244u); }
-void func_08BBC794(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = G[5]; G[5] = G[6]; jump(ctx, 0x08C75EFCu); }
-void func_08BBD948(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] = G[5]; G[5] = G[6]; jump(ctx, 0x08B957D8u); }
 void func_08869230(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { (void)rt; G[4] += 0x1B0u; G[6] = 1u; jump(ctx, 0x0886A074u); }
 void func_088852C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 first = ctx.gpr[4];
@@ -340,15 +338,6 @@ void func_08C54D74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, first + 0x10u, second);
     tail_call(ctx, 0x08C54CFCu, {first, word(rt, first + 0x14u)});
 }
-void func_08C54D80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4] + 0x14u); G[5] = G[2] | G[5]; jump(ctx, 0x08C54CFCu); }
-// A COW string's length word (-0xC from its characters) as the extra argument.
-void func_08C73718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[7] = word(rt, G[5] - 0xCu); jump(ctx, 0x08C735D0u); }
-// func_08C73718 with other constants:
-void func_08C73724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[7] = word(rt, G[5] - 0xCu); jump(ctx, 0x08C7366Cu); }
-void func_08C739C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[7] = word(rt, G[5] - 0xCu); jump(ctx, 0x08C73920u); }
-void func_08C73B34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[7] = word(rt, G[5] - 0xCu); jump(ctx, 0x08C73A98u); }
-void func_08C73BF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[7] = word(rt, G[5] - 0xCu); jump(ctx, 0x08C73B40u); }
-void func_08C73C98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = word(rt, G[5]); G[7] = word(rt, G[5] - 0xCu); jump(ctx, 0x08C73C00u); }
 void func_08C75504(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[6] = word(rt, G[6]); G[7] = word(rt, G[6] - 0xCu); jump(ctx, 0x08C752BCu); }
 // Stores.
 void func_0885F460(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); rt.memory().store8(G[2] + 0x5AAu, 0u); }
@@ -697,8 +686,6 @@ void func_08B47BB4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 
 #define HOT167(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_167::name, gt::ReturnKind::kind)
 // HOT167(0x0880B774u, func_0880B774, Word);  // no comparable synthetic case yet
-HOT167(0x08BBC794u, func_08BBC794, Word);
-HOT167(0x08BBD948u, func_08BBD948, Word);
 // HOT167(0x08869230u, func_08869230, Word);  // no comparable synthetic case yet
 HOT167(0x088852C4u, func_088852C4, Word);
 HOT167(0x0885E2C8u, func_0885E2C8, Word);
@@ -737,13 +724,6 @@ HOT167(0x08B4B858u, func_08B4B858, Word);
 HOT167(0x08B59C90u, func_08B59C90, Word);
 HOT167(0x08B76904u, func_08B76904, Word);
 HOT167(0x08C54D74u, func_08C54D74, Word);
-HOT167(0x08C54D80u, func_08C54D80, Word);
-HOT167(0x08C73718u, func_08C73718, Word);
-HOT167(0x08C73724u, func_08C73724, Word);
-HOT167(0x08C739C4u, func_08C739C4, Word);
-HOT167(0x08C73B34u, func_08C73B34, Word);
-HOT167(0x08C73BF4u, func_08C73BF4, Word);
-HOT167(0x08C73C98u, func_08C73C98, Word);
 // HOT167(0x08C75504u, func_08C75504, Word);  // no comparable synthetic case yet
 HOT167(0x0885F460u, func_0885F460, Word);
 HOT167(0x088E4120u, func_088E4120, Word);

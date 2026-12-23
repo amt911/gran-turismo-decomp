@@ -216,12 +216,6 @@ void func_0892AB6C(Runtime &rt, AllegrexContext &ctx) {
     rt.memory().store8(ctx.gpr[4] + 0x13u, static_cast<std::uint8_t>(high));
 }
 
-void func_08C10128(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] += 0x20u;
-    ctx.gpr[5] = 0x0u;
-    gt::tail_call(ctx, 0x08A0AE60u, {});
-}
-
 // The word at +0x80 as a 64-bit value.
 void func_08A12C40(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, ctx.gpr[4] + 0x80u);
@@ -513,13 +507,6 @@ void func_08BBC23C(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = value;
 }
 
-// Passes on the two members of the pair.
-void func_08BD307C(Runtime &rt, AllegrexContext &ctx) {
-    ctx.gpr[6] = rt.memory().load16(ctx.gpr[4] + 0x8u);
-    ctx.gpr[4] = word(rt, ctx.gpr[4] + 0x4u);
-    gt::tail_call(ctx, 0x08BD3008u, {});
-}
-
 } // namespace shape_batch_1
 } // namespace gt::game
 
@@ -567,7 +554,6 @@ SHAPE1(0x089201B4u, func_089201B4, Word);
 SHAPE1(0x08929424u, func_08929424, Void);
 SHAPE1(0x0892AB60u, func_0892AB60, Void);
 SHAPE1(0x0892AB6Cu, func_0892AB6C, Void);
-SHAPE1(0x08C10128u, func_08C10128, Word);
 SHAPE1(0x08A12C40u, func_08A12C40, DoubleWord);
 SHAPE1(0x08A5F540u, func_08A5F540, DoubleWord);
 SHAPE1(0x08A5F564u, func_08A5F564, DoubleWord);
@@ -622,4 +608,3 @@ SHAPE1(0x08BB1B40u, func_08BB1B40, Word);
 SHAPE1(0x08BB9064u, func_08BB9064, Word);
 SHAPE1(0x08BBC1F8u, func_08BBC1F8, Word);
 SHAPE1(0x08BBC23Cu, func_08BBC23C, Word);
-SHAPE1(0x08BD307Cu, func_08BD307C, Word);

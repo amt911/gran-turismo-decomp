@@ -161,20 +161,6 @@ void member_two_argument_call(Runtime &rt, AllegrexContext &ctx, u32 name, u32 t
 
 // --- the release / copy loops --------------------------------------------------------------------------------------
 
-// 0x08C2F9A4 (a0 = the head of a circular list whose last node points back at the head): every node but the head is
-// released (0x08A5BC54(node, 0xC, 4)); the next node is read before the call, so a released node is never read again.
-void func_08C2F9A4(Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    const u32 head = ctx.gpr[4];
-    u32 node = word(rt, head);
-    while (node != head) {
-        const u32 next = word(rt, node);
-        ctx.gpr[4] = node;
-        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
-        node = next;
-        ctx.gpr[4] = node;
-    }
-}
-
 // The word-pair copy of 0x08BA7EE4 / 0x08BA8114 / 0x08BA8164 / 0x08BC099C (a0 = first pair, a1 = one past the last,
 // a2 = the target pair): each 8-byte pair is copied and the word at +4 of the source pair, when not null, has its
 // count at +4 raised by one (`ll`/`sc`, single-threaded here). A null target advances without writing, and the null
@@ -378,5 +364,4 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_p9::name, gt::ReturnKind::kind)
-NEW5(0x08C2F9A4u, func_08C2F9A4, Word);
 NEW5(0x08C6C51Cu, func_08C6C51C, Word);

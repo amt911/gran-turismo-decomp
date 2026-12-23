@@ -726,83 +726,6 @@ void func_08B7B780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // When the word at 0x08D72E4C is 1: releases the objects at 0x08D740D8 and the three words at 0x08D740EC through 0x08C7ABB8,
 // then clears 0x08D740E4, 0x08D72E4C and 0x08D740E0. v0 = 0 when that ran, else 0x80440002.
 void func_08B82FFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = 0x08D70000u; G[3] = 0x80440000u; G[2] = word(rt, 0x08D72E4Cu); G[5] = 1u; G[4] = 0x80440002u; if (G[2] == G[5]) { G[7] = 0x08D70000u; G[4] = word(rt, 0x08D740D8u); call_here(rt, ctx, 0x08C7ABB8u); G[6] = 0x08D70000u; G[4] = word(rt, 0x08D740ECu); G[16] = 0x08D740ECu; call_here(rt, ctx, 0x08C7ABB8u); G[4] = word(rt, G[16] + 4u); call_here(rt, ctx, 0x08C7ABB8u); G[4] = word(rt, G[16] + 8u); call_here(rt, ctx, 0x08C7ABB8u); G[5] = 0x08D70000u; put(rt, 0x08D740E4u, 0u); G[4] = 0x08D70000u; put(rt, 0x08D72E4Cu, 0u); put(rt, 0x08D740E0u, 0u); G[4] = 0u; } G[2] = G[4]; } G[16] = s0; G[17] = s1; }
-// Builds an object of 0x2C bytes from 0x08B62344(0x2C): its first word is 0x08CC4590, then the 0x20 bytes at a0+4 are copied
-// in two 0x10-byte blocks, and the two words at a0+0x24 are copied to its end. Returns the object (v0).
-void func_08BC3250(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[4] = 0x2Cu;
-    call_here(rt, ctx, 0x08B62344u);
-    const u32 block = ctx.gpr[2];
-    put(rt, block, 0x08CC4590u);
-    u32 source = self + 4u;
-    u32 dest = block + 4u;
-    do {
-        const u32 w0 = word(rt, source);
-        const u32 w1 = word(rt, source + 4u);
-        const u32 w2 = word(rt, source + 8u);
-        const u32 w3 = word(rt, source + 0xCu);
-        put(rt, dest, w0);
-        put(rt, dest + 4u, w1);
-        put(rt, dest + 8u, w2);
-        put(rt, dest + 0xCu, w3);
-        source += 0x10u;
-        dest += 0x10u;
-    } while (source != self + 0x24u);
-    const u32 last_hi = word(rt, self + 0x28u);
-    const u32 last_lo = word(rt, self + 0x24u);
-    put(rt, dest + 4u, last_hi);
-    put(rt, dest, last_lo);
-    ctx.gpr[2] = block;
-    ctx.gpr[3] = last_hi;
-}
-// Calls 0x08BD5BEC(a0, a1, a2) with the entry registers; then, when the word at *a1 is not null, calls 0x08908EF0(table + 16 * i,
-// a0) for each i below a2, the table re-read each time (v0 = the last callee's, else the word at *a1).
-void func_08BD5C04(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table_ref = ctx.gpr[5];
-    const u32 owner = ctx.gpr[4];
-    const u32 count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    call_here(rt, ctx, 0x08BD5BECu);
-    const u32 first = word(rt, table_ref);
-    ctx.gpr[2] = first;
-    if (first != 0u) {
-        for (u32 index = 0u; index < count; ++index) {
-            const u32 table = word(rt, table_ref);
-            ctx.gpr[4] = table + (index << 4);
-            ctx.gpr[5] = owner;
-            call_here(rt, ctx, 0x08908EF0u);
-        }
-    }
-}
-// Insertion step: the pair at a1 (key, value) goes into the table that ends at a0. The eight-byte pairs below a0, from the last
-// back, move up one slot while 0x08B35FD8(key, pair) is negative; the key takes the first slot not moved. a2's low byte is
-// stored in the frame. v0 = the last comparison's result.
-void func_08BDA4F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 table_end = ctx.gpr[4];
-    const u32 source_pair = ctx.gpr[5];
-    const u32 flag = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 key = word(rt, source_pair);
-    const u32 value = word(rt, source_pair + 4u);
-    store8(frame.at(0u), flag);
-    u32 hole = table_end;
-    u32 pair = table_end - 8u;
-    for (;;) {
-        const u32 current = word(rt, pair);
-        ctx.gpr[4] = key;
-        ctx.gpr[5] = current;
-        call_here(rt, ctx, 0x08B35FD8u);
-        if (static_cast<s32>(ctx.gpr[2]) >= 0) break;
-        const u32 moved_value = word(rt, pair + 4u);
-        put(rt, hole, current);
-        put(rt, hole + 4u, moved_value);
-        hole = pair;
-        pair -= 8u;
-    }
-    put(rt, hole, key);
-    put(rt, hole + 4u, value);
-}
 // 0x08C37BB4 (a0 = the object, a1 = ?, a2 = the low word, a3 = the high word): the eight bytes at sp hold the 64-bit pair (a3 << 32 | a2),
 // least significant byte first when the object's word +0x1C is zero and most significant first when it is not; the bytes beyond 32 bits come
 // from a3 alone, arithmetically shifted (the sign bits fill in), the others from a2 (a logical shift; the ORed `a3 << 1` term shifted up by the
@@ -990,9 +913,6 @@ HOT198(0x08B664A0u, func_08B664A0, Float);
 HOT198(0x08B77954u, func_08B77954, Word);
 // HOT198(0x08B7B780u, func_08B7B780, Word);  // no comparable synthetic case yet
 // HOT198(0x08B82FFCu, func_08B82FFC, Word);  // no comparable synthetic case yet
-HOT198(0x08BC3250u, func_08BC3250, Word);
-HOT198(0x08BD5C04u, func_08BD5C04, Word);
-HOT198(0x08BDA4F0u, func_08BDA4F0, Word);
 HOT198(0x08C37BB4u, func_08C37BB4, Word);
 HOT198(0x08C37D18u, func_08C37D18, Word);
 HOT198(0x08C39B30u, func_08C39B30, Word);

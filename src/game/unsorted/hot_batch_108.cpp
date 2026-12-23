@@ -111,18 +111,6 @@ void func_089E4BC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_08BBBEF8(out, v): out = v / sqrt(func_08BBBEC4(v)) through func_08BBBECC(out, v, &scale).
-void func_08BBBEF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], v = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    (void)call_set(rt, ctx, 0x08BBBEC4u, {v});
-    ctx.fpr[0] = std::sqrt(ctx.fpr[0]);
-    ctx.gpr[1] = 0x3F800000u;
-    ctx.fpr[1] = 1.0f / ctx.fpr[0];
-    put_float(rt, frame.at(0u), ctx.fpr[1]);
-    (void)call_set(rt, ctx, 0x08BBBECCu, {out, v, frame.at(0u)});
-}
-
 // func_08AF9500(this) -> this->+0x30 + 48 x func_08AF94CC(this), or 0 when that index is negative.
 void func_08AF9500(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4];
@@ -302,7 +290,6 @@ void func_08893D4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT108REGS
 HOT108(0x08BAE2B0u, func_08BAE2B0, Word);
 HOT108(0x089E4BC4u, func_089E4BC4, Word);
-HOT108(0x08BBBEF8u, func_08BBBEF8, Word);
 HOT108(0x08AF9500u, func_08AF9500, Word);
 HOT108(0x08A0F938u, func_08A0F938, Word);
 HOT108(0x088DA7ACu, func_088DA7AC, Word);

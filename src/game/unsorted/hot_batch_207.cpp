@@ -897,35 +897,6 @@ void func_08C52718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put_float(rt, other_out, ctx.fpr[0]);
     }
 }
-// Constructor of the object at a0: its sub-object at +0xC is set up through 08B65660, the two base objects found through the
-// offset tables at 0x08CDB0E0 and 0x08CDB10C hold 0x08CDB120 and 0x08CDB134 as vtables, and the fields after them are zeroed.
-void func_08C550E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 base = self + 0xCu;
-    ctx.gpr[4] = base;
-    call_here(rt, ctx, 0x08B65660u);
-    const u32 table = 0x08CDB0E0u;
-    store8(base + 0x74u, 0u);
-    const u32 offset_a = word(rt, word(rt, table + 4u) - 0xCu);
-    put(rt, self + 4u, 0u);
-    const u32 object_a = self + offset_a;
-    const u32 offset_b = word(rt, word(rt, table + 0xCu) - 0xCu);
-    const u32 object_b = self + offset_b;
-    put(rt, object_a, word(rt, table + 8u));
-    put(rt, object_b + 8u, word(rt, table + 0x10u));
-    put(rt, self + 8u, 0x08CDB120u);
-    put(rt, base + 0x84u, 0u);
-    ctx.gpr[2] = 0x08CDB10Cu;
-    put(rt, self, ctx.gpr[2]);
-    ctx.gpr[3] = 0x08CDB134u;
-    put(rt, self + 0xCu, ctx.gpr[3]);
-    put(rt, base + 0x70u, 0u);
-    store8(base + 0x75u, 0u);
-    put(rt, base + 0x78u, 0u);
-    put(rt, base + 0x7Cu, 0u);
-    put(rt, base + 0x80u, 0u);
-}
 #undef G
 #undef load8
 #undef load16
@@ -1013,4 +984,3 @@ HOT207(0x08B3F3D0u, func_08B3F3D0, Word);
 // HOT207(0x08C328B4u, func_08C328B4, Word);  // no comparable synthetic case yet
 HOT207(0x08C52670u, func_08C52670, Word);
 HOT207(0x08C52718u, func_08C52718, Word);
-HOT207(0x08C550E4u, func_08C550E4, Word);

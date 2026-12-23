@@ -768,27 +768,6 @@ void func_08B81D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // with the remaining size at +4 minus end, the tail to 0x08B8A7C0 (frame +0 as its last argument). The size at +4 then
 // drops by count, and v0 = begin.
 void func_08B8A828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[4]; G[18] = G[5]; G[16] = G[6]; G[16] -= G[18]; G[16] &= ~1u; G[17] = word(rt, G[4] + 4u); G[4] = G[5]; G[5] = G[6]; G[17] -= G[6]; G[6] = G[17]; call_here(rt, ctx, 0x08B79BACu); G[5] = word(rt, G[19] + 4u); G[4] = G[17] + G[18]; G[6] = frame.at(0u); call_here(rt, ctx, 0x08B8A7C0u); G[2] = word(rt, G[19] + 4u); G[2] -= G[16]; put(rt, G[19] + 4u, G[2]); G[2] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// The pointer at a1 names an array of a2 elements: 0x08BD5B3C runs first, then 0x08BD5B54(a0, element) for each element
-// in turn when the array is not null and a2 != 0. v0 is the array pointer, or the last call's result.
-void func_08BD5B6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 target = G[4];
-    const u32 slot = G[5];
-    const u32 count = G[6];
-    GuestFrame frame(ctx, 0x20u);
-    call_here(rt, ctx, 0x08BD5B3Cu);
-    G[2] = word(rt, slot);
-    if (G[2] != 0u && count != 0u) {
-        u32 index = 0u;
-        for (;;) {
-            G[5] = G[2] + (index << 2);
-            ++index;
-            G[4] = target;
-            call_here(rt, ctx, 0x08BD5B54u);
-            if (count == index) break;
-            G[2] = word(rt, slot);
-        }
-    }
-}
 // Constructor of the object at a0: vtable 0x08CDC374 at +0, 0x08CDC388 at +0xA8; 0x08C786B4(self + 4); the base table
 // 0x08CDC358 gives a vtable (stored at +0), a payload (stored at +offset, the offset read from that vtable's -0xC) and
 // the 0x08CDB088 vtable at +0xA8; 0x08B6543C(self + 0xA8), then the tail call 0x08B64654(self).
@@ -919,5 +898,4 @@ HOT197(0x08B27E00u, func_08B27E00, Word);
 // HOT197(0x08B46904u, func_08B46904, Word);  // no comparable synthetic case yet
 HOT197(0x08B81D1Cu, func_08B81D1C, DoubleWord);
 // HOT197(0x08B8A828u, func_08B8A828, Word);  // no comparable synthetic case yet
-HOT197(0x08BD5B6Cu, func_08BD5B6C, Word);
 // HOT197(0x08C79FA4u, func_08C79FA4, Word);  // no comparable synthetic case yet

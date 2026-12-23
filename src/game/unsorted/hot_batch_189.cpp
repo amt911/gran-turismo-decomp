@@ -1039,25 +1039,6 @@ void func_08C25238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // For each 4-byte slot from a1 back to a0 (source a0, end a1, destination a2): 0x08B88F44(dest, source) unless the destination
 // is null. v0 is the destination after the last slot.
 void func_08C30DAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; { GuestFrame frame(ctx, 0x10u); G[18] = G[5]; G[17] = G[4]; G[16] = G[6]; if (G[4] != G[5]) { do { G[5] = G[17]; G[4] = G[16]; G[17] += 0x4u; if (G[16] != 0u) call_here(rt, ctx, 0x08B88F44u); G[16] += 0x4u; } while (G[18] != G[17]); } G[2] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; }
-// Copy the 0x10-byte record at a2 into the one at a0: 0x08A6972C(a0) first, then the words at +0 and +4 (and +0xC after
-// 0x08B88F44(a0+0xC, a2+8)).
-void func_08C2BB2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 record = ctx.gpr[4];
-    const u32 source = ctx.gpr[6];
-    call_here(rt, ctx, 0x08A6972Cu);
-    const u32 first = word(rt, source);
-    const u32 second = word(rt, source + 4u);
-    const u32 dest = record + 4u;
-    put(rt, record + 4u, first);
-    ctx.gpr[4] = record + 0xCu;
-    ctx.gpr[5] = source + 8u;
-    put(rt, dest + 4u, second);
-    call_here(rt, ctx, 0x08B88F44u);
-    ctx.gpr[2] = word(rt, source + 0xCu);
-    put(rt, dest + 0xCu, ctx.gpr[2]);
-}
 // One insertion step of a sort over 8-byte records (value at +0, float key at +4): the record at a1 is written into the slot
 // a0 after the records above it whose float is greater, each of those moving up one slot.
 void func_08C3E7E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1248,7 +1229,6 @@ HOT189(0x08C124BCu, func_08C124BC, Word);
 // HOT189(0x08C35220u, func_08C35220, Word);  // no comparable synthetic case yet
 HOT189(0x08C25238u, func_08C25238, Word);
 // HOT189(0x08C30DACu, func_08C30DAC, Word);  // no comparable synthetic case yet
-HOT189(0x08C2BB2Cu, func_08C2BB2C, Word);
 HOT189(0x08C3E7E0u, func_08C3E7E0, Word);
 // HOT189(0x08C3EB78u, func_08C3EB78, Word);  // no comparable synthetic case yet
 HOT189(0x08C422ACu, func_08C422AC, Word);

@@ -144,21 +144,6 @@ void func_08A68C18(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = vtable;
     put(rt, self + 4u, tag);
 }
-// Stores one vtable word at +0xA4 of every 0xAC-byte element in [a0, a1); v0 = the vtable (0x004C0000 when the range is empty:
-// the `lui` sits in the branch's delay slot).
-void func_08BD2D24(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 base = word(rt, self);
-    const u32 sum = base + ctx.gpr[5];
-    ctx.gpr[2] = base;
-    ctx.gpr[3] = sum;
-    ctx.gpr[4] = sum;
-    ctx.gpr[6] = self;
-    if (base == 0u) return;
-    put(rt, self, sum);
-    tail_call(ctx, 0x08908F54u, {sum});
-}
-
 // --- 40 bytes
 } // namespace
 } // namespace new_batch_main_54
@@ -176,4 +161,3 @@ NEW_MAIN54(0x0880B72Cu, func_0880B72C, Word);
 NEW_MAIN54(0x08890B20u, func_08890B20, Word);
 NEW_MAIN54(0x088D61E0u, func_088D61E0, Float);
 NEW_MAIN54(0x08A68C18u, func_08A68C18, Word);
-NEW_MAIN54(0x08BD2D24u, func_08BD2D24, Word);

@@ -882,17 +882,6 @@ void func_08BBA430(Runtime &rt, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08B64654u, {object});
 }
 
-// Adjustor thunk (this - 4) over the body that sets the three vtables.
-void func_08BDD760(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    put(rt, self, 0x08CBF428u);
-    put(rt, self + 0xCu, 0x08CC2760u);
-    put(rt, self + 0x4u, 0x08CC5978u);
-    ctx.gpr[4] = self;
-    ctx.gpr[2] = 0x08CC5978u;
-    ctx.gpr[3] = 0x08CC2760u;
-}
-
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
 void func_08BDD758(Runtime &, AllegrexContext &ctx) {
     gt::tail_call(ctx, 0x08BDD760u, {ctx.gpr[4] - 0x4u});
@@ -1128,7 +1117,6 @@ SHAPE8(0x08BD5E54u, func_08BD5E54, Word);
 SHAPE8(0x08BE0548u, func_08BE0548, Word);
 SHAPE8(0x08BE05E4u, func_08BE05E4, Word);
 SHAPE8(0x08BBA430u, func_08BBA430, Word);
-SHAPE8(0x08BDD760u, func_08BDD760, Word);
 SHAPE8(0x08BDD758u, func_08BDD758, Word);
 SHAPE8(0x08BDD790u, func_08BDD790, Word);
 SHAPE8(0x08BDD788u, func_08BDD788, Word);

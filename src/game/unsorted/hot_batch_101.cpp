@@ -555,17 +555,6 @@ void func_08B5F444(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = y;
 }
 
-// func_08C31304(a0, a1): the tail jump func_08AA195C(a0, sign-extended low byte of a1).
-void func_08C31304(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[5] = sext8(ctx.gpr[5]);
-    tail_call(ctx, 0x08AA195Cu, {ctx.gpr[4], ctx.gpr[5]});
-}
-
-// func_08C3131C(a0, a1): the tail jump func_08AA19DC(a0, sign-extended low halfword of a1).
-void func_08C3131C(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[5] = sext16(ctx.gpr[5]);
-    tail_call(ctx, 0x08AA19DCu, {ctx.gpr[4], ctx.gpr[5]});
-}
 // func_08B52814(a0, a1, a2): v0 = a2.
 void func_08B52814(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.gpr[2] = ctx.gpr[6]; }
 // func_08B52814 with other constants:
@@ -805,8 +794,6 @@ HOT101(0x08909CB4u, func_08909CB4, Word);
 HOT101(0x0892EFB4u, func_0892EFB4, Word);
 HOT101(0x08BC264Cu, func_08BC264C, Word);
 HOT101(0x08B5F444u, func_08B5F444, Word);
-HOT101(0x08C31304u, func_08C31304, Word);
-HOT101(0x08C3131Cu, func_08C3131C, Word);
 HOT101(0x08B52814u, func_08B52814, Word);
 HOT101(0x08A9E878u, func_08A9E878, Word);
 HOT101(0x08B362E8u, func_08B362E8, Word);

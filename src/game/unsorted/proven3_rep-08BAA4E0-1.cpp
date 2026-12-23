@@ -43,18 +43,6 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 
 // 0x08874FC4 (a0 = object, a1): calls 0x08874C04(*(object+0xC), *(object+8), a1); returns its v0.
 
-// 0x08BAA4E0 (a0 = first, a1 = end): when a0 != a1, the word at +0xA4 of every 0xAC-byte record from a0 up to a1 becomes 0x08CC1AA8;
-// v0 is that value then; a0 ends at a1. On the equal path the lui in the beq delay slot still runs (v0 = 0x08CC0000, the high half).
-void func_08BAA4E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 end = ctx.gpr[5];
-    ctx.gpr[2] = 0x08CC0000u; // lui $v0 in the beq delay slot (08BAA4E4), executed on every path
-    if (ctx.gpr[4] != end) {
-        ctx.gpr[2] = 0x08CC1AA8u; // addiu at 08BAA4E8, only on the not-equal path
-        for (u32 p = ctx.gpr[4]; p != end; p += 0xACu) put(rt, p + 0xA4u, 0x08CC1AA8u);
-        ctx.gpr[4] = end;
-    }
-}
-
 // 0x08AA60D4 (a0 = object): calls 0x08AA5E24(object); returns the object.
 
 // 0x08AA6150 (a0 = object): calls 0x08AA5E24(object); returns the object.
@@ -72,4 +60,3 @@ void func_08BAA4E0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3445_p3::name, gt::ReturnKind::kind)
-NEWM(0x08BAA4E0u, func_08BAA4E0, Word);

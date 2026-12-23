@@ -1266,41 +1266,6 @@ inline void assign_counted_pointer(psprecomp::Runtime &rt, psprecomp::AllegrexCo
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08C3029C(out, a1, lo, hi): the 64-bit value n = out[4]:out[0] is divided by d = hi:lo in three steps (the quotient is small): up to two subtractions of 4 * d (adding 4 each), one of 2 * d (adding 2) and one of d (adding 1), each when n is not below the step; n becomes the remainder (low word out[0], high word out[4]) and v0 is the quotient.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `std::uint32_t v1 = (static_cast<std::uint32_t>(n >> 32) < static_cast<std::uint32_t>(d4 >> 32)) ? 1u : 0u`
-void func_08C3029C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], lo = ctx.gpr[6], hi = ctx.gpr[7];
-    const std::uint64_t d = (static_cast<std::uint64_t>(hi) << 32) | lo;
-    const std::uint64_t d4 = d << 2, d2 = d << 1;
-    std::uint64_t n = (static_cast<std::uint64_t>(word(rt, out + 4u)) << 32) | word(rt, out);
-    std::uint32_t quotient = 0u;
-    std::uint32_t v1 = (static_cast<std::uint32_t>(n >> 32) < static_cast<std::uint32_t>(d4 >> 32)) ? 1u : 0u;
-    if (n >= d4) {
-        n -= d4;
-        quotient = 4u;
-        if (n >= d4) {
-            n -= d4;
-            v1 = static_cast<std::uint32_t>(n >> 32);
-            quotient = 8u;
-        }
-    }
-    if (n >= d2) {
-        n -= d2;
-        v1 = static_cast<std::uint32_t>(n >> 32);
-        quotient += 2u;
-    }
-    if (n >= d) {
-        n -= d;
-        v1 = static_cast<std::uint32_t>(n >> 32);
-        quotient += 1u;
-    }
-    ctx.gpr[2] = quotient;
-    ctx.gpr[3] = v1;
-    ctx.gpr[5] = quotient;
-    put(rt, out, static_cast<std::uint32_t>(n));
-    put(rt, out + 4u, static_cast<std::uint32_t>(n >> 32));
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 }  // namespace
@@ -1325,4 +1290,3 @@ HOT92(0x088A26E0u, func_088A26E0, Word);
 // Not registered (its 2 compared cases, equal, changed no memory): HOT92(0x088F9F00u, func_088F9F00, Word);
 // Not registered (its 1 compared case, equal, changed no memory): HOT92(0x088F024Cu, func_088F024C, Word);
 // Not registered (3 compared cases, all equal, none changed memory (its writes live in callees that did not write in those cases)): HOT92(0x0898BDB4u, func_0898BDB4, Word);
-HOT92(0x08C3029Cu, func_08C3029C, Word);

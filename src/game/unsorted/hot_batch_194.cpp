@@ -422,29 +422,6 @@ void func_08C59630(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B5C280u, {self});
 }
-// 0x08BE06B0 (a0 = self): as 0x08BD6054 with the vtable 0x08CC68C0 stored first; the call and the final vtable 0x08CC52E0 are the same.
-void func_08BE06B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 flags = word(rt, self + 0x10u);
-    ctx.gpr[2] = 0x08CC68C0u;
-    put(rt, self, ctx.gpr[2]);
-    const u32 index = sra(flags, 1u);
-    const u32 base = word(rt, self + 8u);
-    ctx.gpr[5] = index;
-    ctx.gpr[3] = flags & 1u;
-    ctx.gpr[4] = base + index;
-    u32 target = word(rt, self + 0xCu);
-    if ((flags & 1u) != 0u) {
-        const u32 entry = word(rt, base + index);
-        ctx.gpr[3] = word(rt, self + 0xCu);
-        target = word(rt, entry + ctx.gpr[3]);
-    }
-    ctx.gpr[2] = target;
-    call_here(rt, ctx, target);
-    ctx.gpr[2] = 0x08CC52E0u;
-    put(rt, self, ctx.gpr[2]);
-}
 // 0x08BD3008 (a0 = self, a1 = key, a2 = out): 0x08AF8904 on word(self+4); then 0x08BD2DC4(key, the signed byte at self+0x24, ...) whose result is
 // a3; tail-calls 0x08AFA170(word(link), out, link, result), link = word(self+4).
 void func_08BD3008(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[6]; G[18] = G[5]; G[5] = 0u; G[16] = G[4]; G[2] = word(rt, G[4] + 4u); G[4] = word(rt, G[2]); call_here(rt, ctx, 0x08AF8904u); G[17] = word(rt, G[16] + 4u); G[5] = sext(load8(G[16] + 0x24u), 8u); G[4] = G[18]; G[16] = word(rt, G[17]); call_here(rt, ctx, 0x08BD2DC4u); G[7] = G[2]; G[4] = G[16]; G[5] = G[19]; G[6] = G[17]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08AFA170u); }
@@ -1013,50 +990,6 @@ void func_08B78EC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call_with_errno_pair(rt, ctx);
 }
-// Copies `count` 0x28-byte records from a2 into the array at a0: each record gets word +4 and +8, floats +0xC..+0x1C, and then
-// the vtable 0x08CCE6E0 at +0 and floats +0x20 and +0x24. A zero destination skips the copy but the pointer still advances by
-// 0x28. v0 is 0x08CD0000 or the last word copied; v1 is the last word copied.
-void func_08BE6C50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 count = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    u32 dest = ctx.gpr[4];
-    u32 v0 = 0x08CD0000u;
-    u32 v1 = ctx.gpr[3];
-    u32 copied = 0u;
-    while (copied != count) {
-        copied += 1u;
-        if (dest != 0u) {
-            const float rec_0c = float_at(rt, source + 0xCu);
-            const float rec_10 = float_at(rt, source + 0x10u);
-            v0 = word(rt, source + 4u);
-            v1 = word(rt, source + 8u);
-            const float rec_14 = float_at(rt, source + 0x14u);
-            const float rec_18 = float_at(rt, source + 0x18u);
-            const float rec_1c = float_at(rt, source + 0x1Cu);
-            put(rt, dest + 4u, v0);
-            put(rt, dest + 8u, v1);
-            put_float(rt, dest + 0xCu, rec_0c);
-            put_float(rt, dest + 0x10u, rec_10);
-            put_float(rt, dest + 0x14u, rec_14);
-            put_float(rt, dest + 0x18u, rec_18);
-            put_float(rt, dest + 0x1Cu, rec_1c);
-            const float rec_20 = float_at(rt, source + 0x20u);
-            const float rec_24 = float_at(rt, source + 0x24u);
-            put(rt, dest, 0x08CCE6E0u);
-            put_float(rt, dest + 0x20u, rec_20);
-            put_float(rt, dest + 0x24u, rec_24);
-            ctx.fpr[0] = rec_20;
-            ctx.fpr[1] = rec_24;
-            ctx.fpr[2] = rec_14;
-            ctx.fpr[3] = rec_18;
-            ctx.fpr[4] = rec_1c;
-        }
-        dest += 0x28u;
-    }
-    G[2] = v0;
-    G[3] = v1;
-    G[4] = dest;
-}
 // Walks 0xC-byte records from a0 up to a1 and writes them to the array at a2. A nonzero destination gets 0x08A6972C(dst, src),
 // then the word at src+4 is stored at dst+4 and 0x08A76ABC(dst+8, src+8) runs. Cursors advance by 0xC either way.
 // Returns the next destination.
@@ -1127,7 +1060,6 @@ HOT194(0x08B5F060u, func_08B5F060, Word);
 // HOT194(0x08AB1A10u, func_08AB1A10, Word);  // no comparable synthetic case yet
 HOT194(0x08C595BCu, func_08C595BC, Word);
 HOT194(0x08C59630u, func_08C59630, Word);
-HOT194(0x08BE06B0u, func_08BE06B0, Word);
 // HOT194(0x08BD3008u, func_08BD3008, Word);  // no comparable synthetic case yet
 // HOT194(0x08BD311Cu, func_08BD311C, Word);  // no comparable synthetic case yet
 // HOT194(0x08ACB484u, func_08ACB484, Word);  // no comparable synthetic case yet
@@ -1174,7 +1106,6 @@ HOT194(0x08AFAB80u, func_08AFAB80, Word);
 // HOT194(0x08B0A9F4u, func_08B0A9F4, Word);  // no comparable synthetic case yet
 HOT194(0x08B3EE18u, func_08B3EE18, Word);
 HOT194(0x08B78EC8u, func_08B78EC8, Word);
-HOT194(0x08BE6C50u, func_08BE6C50, Word);
 // HOT194(0x08C2C46Cu, func_08C2C46C, Word);  // no comparable synthetic case yet
 // HOT194(0x08C48FC4u, func_08C48FC4, Word);  // no comparable synthetic case yet
 // HOT194(0x08C7A730u, func_08C7A730, Word);  // no comparable synthetic case yet

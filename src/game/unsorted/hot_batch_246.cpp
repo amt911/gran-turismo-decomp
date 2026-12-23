@@ -310,39 +310,6 @@ void func_08B435E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B3457Cu, {lock});
     ctx.gpr[2] = object != 0u ? 1u : 0u;
 }
-// Stores the tag 0x08CCE158 at the object's first word, then runs 08BEEA84 and 08A5BC54 on its two sub-blocks (+0xE4 and +0xCC),
-// releases the list at +0x30 through 08B60804 / 08B8542C against 0x08D74FD0, and finishes with 0897D548 and 08B64654.
-void func_08BEF228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.gpr[2] = 0x08CCE158u;
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16, 0x10u}, {17, 0x14u}, {18, 0x18u}, {31, 0x1Cu}});
-    const u32 self = ctx.gpr[4];
-    const u32 first = self + 0xE4u;
-    const u32 second = self + 0xCCu;
-    put(rt, self, 0x08CCE158u);
-    call_set(rt, ctx, 0x08BEEA84u, {word(rt, self + 0xE4u), word(rt, first + 4u), frame.at(2u)});
-    // Each block's storage goes back with its capacity in bytes (whole words).
-    auto release = [&](u32 field, u32 bounds) {
-        const u32 begin = word(rt, field);
-        const u32 size = sra(word(rt, bounds + 8u) - begin, 2) << 2;
-        ctx.gpr[2] = begin;
-        if (begin != 0u) call_set(rt, ctx, 0x08A5BC54u, {begin, size, 4u});
-    };
-    release(self + 0xE4u, first);
-    call_set(rt, ctx, 0x08BEEA84u, {word(rt, self + 0xCCu), word(rt, second + 4u), frame.at(1u)});
-    release(self + 0xCCu, second);
-    const u32 text = word(rt, self + 0x30u);
-    const u32 header = text - 0xCu;
-    ctx.gpr[2] = 0x08D74FD0u;
-    ctx.gpr[3] = text;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    if (header != 0x08D74FD0u) {
-        const u32 remaining = call_set(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-        if (static_cast<s32>(remaining) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
-    }
-    call_set(rt, ctx, 0x0897D548u, {self});
-    call_set(rt, ctx, 0x08B64654u, {self});
-}
 void func_08BEC948(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x14u), G[17]); G[17] = G[4]; G[4] = G[8]; put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); G[18] = G[5]; put(rt, frame.at(0x10u), G[16]); put(rt, frame.at(0x20u), G[31]); G[16] = G[6]; call_here(rt, ctx, 0x08AA2A30u); G[19] = G[2]; G[5] = word(rt, G[17] + 0x18u); G[16] = word(rt, G[16]); G[6] = word(rt, G[17] + 0x14u); G[4] = sra(G[5], 1); G[3] = G[5] & 1u; G[7] = G[6]; G[4] = G[16] + G[4]; if (G[3] != 0u) { G[2] = word(rt, G[4]); G[2] += G[6]; G[7] = word(rt, G[2]); } else { G[4] = sra(G[5], 1); G[4] = G[16] + G[4]; } call_here(rt, ctx, G[7]); G[5] = G[2]; G[2] = word(rt, G[17] + 0x20u); G[3] = sra(G[2], 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[17] + 0x1Cu); G[2] = word(rt, G[4]); G[2] += G[3]; G[2] = word(rt, G[2]); } else { G[2] = word(rt, G[17] + 0x1Cu); G[4] = G[3] + G[5]; } G[5] = G[19]; call_here(rt, ctx, G[2]); ctx.fpr[1] = float_at(rt, G[2]); G[4] = frame.at(0u); G[5] = frame.at(4u); put_float(rt, frame.at(4u), ctx.fpr[1]); ctx.fpr[0] = float_at(rt, G[2] + 4u); put_float(rt, frame.at(8u), ctx.fpr[0]); call_here(rt, ctx, 0x08BE90D8u); G[4] = G[18]; if (G[18] != frame.at(0u)) { G[5] = word(rt, frame.at(0u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 // Builds two temporaries (sp+4 and sp+0xC) through 08A76AA0 / 08A76AAC, releases them with 08A5BAD8 and 08A5B9EC, then runs the
 // object's vtable slot 0xCC on the second temporary. The object's +0x1C pointer then runs vtable slot 0x30, and its result is returned.
@@ -366,7 +333,6 @@ HOT246(0x08A9B1C4u, func_08A9B1C4, Word);
 HOT246(0x08ADA86Cu, func_08ADA86C, Word);
 HOT246(0x08B3846Cu, func_08B3846C, Word);
 HOT246(0x08B435E0u, func_08B435E0, Word);
-HOT246(0x08BEF228u, func_08BEF228, Word);
 // HOT246(0x08BEC948u, func_08BEC948, Word);  // no comparable synthetic case yet
 // HOT246(0x08BFAD84u, func_08BFAD84, Word);  // no comparable synthetic case yet
 // HOT246(0x08B484CCu, func_08B484CC, Word);  // no comparable synthetic case yet

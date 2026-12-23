@@ -163,39 +163,6 @@ void dispatch_builder(Runtime &rt, AllegrexContext &ctx, u32 first, u32 builder,
 // 0x08B47FD8 (a0 = object, a1/a2/a3 = record words): allocate two 0x10-byte blocks, fill the first with the record, hand
 // both to 0x08C524C4, then tail-call 0x08B1FBEC with the second.
 
-// 0x08BDDCC8 (a0 = first, a1 = end): destroy the 0x1C-byte records in [first, end), running 0x08BDD7C8 on the two words
-// at +0x10/+0x14, releasing the +0x10 object, then 0x08BDD7B8 on the two words at +0 and +4 and releasing the +0 object.
-void func_08BDDCC8(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 first = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    if (first == end) return;  // v0 untouched, as the beq leaves it
-    u32 current = first;       // s1, the record the 0x1C add walks
-    u32 slot = first + 4u;     // s0
-    // A guest call that leaves v0, v1, f0 and $a1 as the callee did: the asm's later lw/beqz read v0 from memory, and
-    // a call to 0x08B35254 with only a0 set reads the $a1 the previous callee left.
-    const auto guest = [&](u32 target, std::initializer_list<u32> arguments) {
-        const GuestResult result = call_guest(rt, ctx, target, arguments, {});
-        ctx.gpr[2] = result.v0;
-        ctx.gpr[3] = result.v1;
-        ctx.fpr[0] = result.f0;
-        ctx.gpr[5] = result.a1;
-    };
-    for (;;) {
-        current += 0x1Cu;      // addiu s1, s1, 0x1C in the jal's delay slot
-        guest(0x08BDD7C8u, {word(rt, slot + 0xCu), word(rt, slot + 0x10u), frame.at(1)});
-        const u32 first_value = word(rt, slot + 0xCu);  // lw v0 after the call
-        ctx.gpr[2] = first_value;
-        if (first_value != 0u) guest(0x08B35254u, {first_value});
-        guest(0x08BDD7B8u, {word(rt, slot), word(rt, slot + 4u), frame.at(0)});
-        const u32 second_value = word(rt, slot);  // lw v0 after the call
-        ctx.gpr[2] = second_value;
-        slot += 0x1Cu;
-        if (second_value != 0u) guest(0x08B35254u, {second_value});
-        if (end == current) return;
-    }
-}
-
 // 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and
 // build the result (int or float).
 
@@ -248,4 +215,3 @@ void copy_record_pair(Runtime &rt, AllegrexContext &ctx, u32 target) {
 } // namespace gt::game
 
 #define NEW535(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_535_f14::name, gt::ReturnKind::kind)
-NEW535(0x08BDDCC8u, func_08BDDCC8, Word);

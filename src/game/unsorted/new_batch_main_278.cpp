@@ -1429,100 +1429,6 @@ void func_08A24E54(Runtime &rt, AllegrexContext &ctx) {
 // and builds another. v0 is the last tag's leftover.
 
 // --- 0x08C1CA2C ---
-// a1 = the output bytes, a2 = the Base64 text, a3 = its length; a0 is not read. Decodes the leading quads while at
-// least five characters remain, then the last quad with its '=' padding (only a length of exactly four reaches it).
-// The 6-bit value of a character is the signed byte at 0x08CE129C + c (-1 when the character is not in the
-// alphabet). v0 = the number of bytes written, or -1.
-void func_08C1CA2C(Runtime &rt, AllegrexContext &ctx) {
-    u32 output = ctx.gpr[5];
-    u32 input = ctx.gpr[6];
-    u32 remaining = ctx.gpr[7];
-    u32 written = 0u;
-    const auto value_of = [&rt](s32 c) { return static_cast<s32>(static_cast<std::int8_t>(rt.memory().load8(0x08CE129Cu + static_cast<u32>(c)))); };
-    if (remaining >= 5u) {
-        for (;;) {
-            const s32 first = value_of(signed_byte(rt, input));
-            if (first == -1) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            const s32 second = value_of(signed_byte(rt, input + 1u));
-            if (second == -1) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            u32 bits = (static_cast<u32>(first) << 18) | (static_cast<u32>(second) << 12);
-            const s32 third = value_of(signed_byte(rt, input + 2u));
-            if (third == -1) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            bits |= static_cast<u32>(third) << 6;
-            const s32 fourth = value_of(signed_byte(rt, input + 3u));
-            if (fourth == -1) {
-                ctx.gpr[2] = 0xFFFFFFFFu;
-                return;
-            }
-            bits |= static_cast<u32>(fourth);
-            rt.memory().store8(output, static_cast<std::uint8_t>(bits >> 16));
-            rt.memory().store8(output + 1u, static_cast<std::uint8_t>(bits >> 8));
-            rt.memory().store8(output + 2u, static_cast<std::uint8_t>(bits));
-            remaining -= 4u;
-            input += 4u;
-            written += 3u;
-            output += 3u;  // the asm's `t1 += 3` in the beqz's delay slot
-            if (remaining < 5u) break;
-        }
-    }
-    if (remaining != 4u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const s32 first = value_of(signed_byte(rt, input));
-    if (first == -1) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    const s32 second = value_of(signed_byte(rt, input + 1u));
-    if (second == -1) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    u32 bits = (static_cast<u32>(first) << 18) | (static_cast<u32>(second) << 12);
-    const s32 third_raw = signed_byte(rt, input + 2u);
-    if (third_raw == 0x3D) {
-        if (signed_byte(rt, input + 3u) != 0x3D) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        rt.memory().store8(output, static_cast<std::uint8_t>(bits >> 16));
-        ctx.gpr[2] = written + 1u;
-        return;
-    }
-    const s32 third = value_of(third_raw);
-    if (third == -1) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    bits |= static_cast<u32>(third) << 6;
-    const s32 fourth_raw = signed_byte(rt, input + 3u);
-    if (fourth_raw == 0x3D) {
-        rt.memory().store8(output, static_cast<std::uint8_t>(bits >> 16));
-        ctx.gpr[2] = written + 2u;
-        return;
-    }
-    const s32 fourth = value_of(fourth_raw);
-    if (fourth == -1) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    bits |= static_cast<u32>(fourth);
-    rt.memory().store8(output, static_cast<std::uint8_t>(bits >> 16));
-    rt.memory().store8(output + 1u, static_cast<std::uint8_t>(bits >> 8));
-    rt.memory().store8(output + 2u, static_cast<std::uint8_t>(bits));
-    ctx.gpr[2] = written + 3u;
-}
-
 // --- 0x08BDF848 ---
 
 // --- 0x08A3C930 ---
@@ -1591,7 +1497,6 @@ void func_089CA474(Runtime &rt, AllegrexContext &ctx) {
 MAIN203(0x08947F70u, func_08947F70, Float);
 MAIN203(0x089CA474u, func_089CA474, Word);
 MAIN203(0x08A24E54u, func_08A24E54, Word);
-MAIN203(0x08C1CA2Cu, func_08C1CA2C, Word);
 
 // ---- from main-session batch 204 (draft be0b6b6add57fdc351f5367ee5d196ede331a4d7) ----
 // New batch 204 (main session): emitted functions no src/ file defines or registers, written by hand

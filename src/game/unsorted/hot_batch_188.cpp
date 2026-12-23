@@ -618,22 +618,6 @@ void func_08C670F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08C67778: hands 0x08C67404 a sign-extended a3, a1 pointing at a frame copy of a1's first word, and that word's second byte at
 // sp+0xC. Its v0 comes back in v0; the low byte of its v1 (stored at sp+0x14 and read back as the word at sp+4) is returned in v1.
 void func_08C67778(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[2] = load8(G[5] + 4u); G[3] = word(rt, G[5]); G[5] = frame.at(8u); store8(frame.at(0xCu), G[2]); put(rt, frame.at(8u), G[3]); call_here(rt, ctx, 0x08C67404u); G[16] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[16]; G[3] = word(rt, frame.at(4u)); } G[16] = s0; G[17] = s1; }
-// 0x08C67B7C: the same shuffle as 0x08C67778, with 0x08C677D4 as the callee.
-void func_08C67B7C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    const u32 source = ctx.gpr[5];
-    store8(frame.at(0xCu), load8(source + 0x4u));
-    put(rt, frame.at(0x8u), word(rt, source));
-    ctx.gpr[7] = sext(ctx.gpr[7] & 0xFFu, 8u);
-    ctx.gpr[5] = frame.at(0x8u);
-    call_here(rt, ctx, 0x08C677D4u);
-    const u32 result = ctx.gpr[2];
-    put(rt, frame.at(0x14u), ctx.gpr[3]);
-    store8(frame.at(0x4u), load8(frame.at(0x14u)));
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = word(rt, frame.at(0x4u));
-}
 // 0x08C67EE0: the same shuffle as 0x08C67778, with 0x08C67BD8 as the callee.
 void func_08C67EE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x30u); G[7] = sext(G[7] & 0xFFu, 8u); G[2] = load8(G[5] + 4u); G[3] = word(rt, G[5]); G[5] = frame.at(8u); store8(frame.at(0xCu), G[2]); put(rt, frame.at(8u), G[3]); call_here(rt, ctx, 0x08C67BD8u); G[16] = G[2]; put(rt, frame.at(0x14u), G[3]); G[2] = load8(frame.at(0x14u)); store8(frame.at(4u), G[2]); G[2] = G[16]; G[3] = word(rt, frame.at(4u)); } G[16] = s0; G[17] = s1; }
 // 0x08C6F78C: a1 is the index to use, or -1 to take the one at a0+0x24 (and if that is -1 too the call is skipped and v0 = v1 = -1).
@@ -739,7 +723,6 @@ HOT188(0x08BBBC8Cu, func_08BBBC8C, Word);
 // HOT188(0x08C572C8u, func_08C572C8, Word);  // no comparable synthetic case yet
 // HOT188(0x08C670F8u, func_08C670F8, DoubleWord);  // no comparable synthetic case yet
 // HOT188(0x08C67778u, func_08C67778, DoubleWord);  // no comparable synthetic case yet
-HOT188(0x08C67B7Cu, func_08C67B7C, DoubleWord);
 // HOT188(0x08C67EE0u, func_08C67EE0, DoubleWord);  // no comparable synthetic case yet
 HOT188(0x08C6F78Cu, func_08C6F78C, Word);
 HOT188(0x08C75524u, func_08C75524, Word);

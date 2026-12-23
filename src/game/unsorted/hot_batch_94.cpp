@@ -914,56 +914,6 @@ void func_08C3D298(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self, block);
 }
 
-// func_08C4DA5C(self, value): a typed cell {type, pointer} receives `value`: the first of twelve type ids (each answered by a function: func_08B9DDB0 float, func_08C4D18C 64-bit through func_08B71CE0(value), func_08BC473C / func_08BC48B4 byte, func_08BC45C4 / func_08BC444C halfword, func_08BC42D4 / func_08B9E8D4 word, func_08BC415C / func_08BC3FE4 sign-extended 64-bit,
-// func_08B9CEBC / func_08BC4A2C boolean byte) that equals self[0] while self[4] is non-null stores it there. v0 = 1 when a store happened, else 0.
-void func_08C4DA5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], value = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    enum Kind { kFloat, kWide, kByte, kHalf, kWord, kSigned, kBool };
-    struct Entry {
-        std::uint32_t id;
-        Kind kind;
-    };
-    static constexpr Entry kEntries[12] = {{0x08B9DDB0u, kFloat}, {0x08C4D18Cu, kWide}, {0x08BC473Cu, kByte}, {0x08BC48B4u, kByte}, {0x08BC45C4u, kHalf}, {0x08BC444Cu, kHalf},
-                                           {0x08BC42D4u, kWord}, {0x08B9E8D4u, kWord}, {0x08BC415Cu, kSigned}, {0x08BC3FE4u, kSigned}, {0x08B9CEBCu, kBool}, {0x08BC4A2Cu, kBool}};
-    for (const Entry &entry : kEntries) {
-        const std::uint32_t current = word(rt, self);  // the delay slot of the jal
-        const std::uint32_t id = call_set(rt, ctx, entry.id, {});
-        const std::uint32_t cell = word(rt, self + 4u);
-        if (current != id || cell == 0u) continue;
-        ctx.gpr[5] = 1u;
-        switch (entry.kind) {
-            case kFloat:
-                ctx.fpr[1] = std::bit_cast<float>(value);
-                ctx.fpr[0] = static_cast<float>(signed_of(value));
-                put_float(rt, cell, ctx.fpr[0]);
-                break;
-            case kWide: {
-                (void)call_set(rt, ctx, 0x08B71CE0u, {value});
-                put(rt, cell, ctx.gpr[2]);
-                put(rt, cell + 4u, ctx.gpr[3]);
-                break;
-            }
-            case kByte: put8(rt, cell, value); break;
-            case kHalf: put16(rt, cell, value); break;
-            case kWord: put(rt, cell, value); break;
-            case kSigned:
-                ctx.gpr[3] = static_cast<std::uint32_t>(signed_of(value) >> 31);
-                put(rt, cell, value);
-                put(rt, cell + 4u, ctx.gpr[3]);
-                break;
-            case kBool:
-                ctx.gpr[2] = value != 0u ? 1u : 0u;
-                put8(rt, cell, ctx.gpr[2]);
-                break;
-        }
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    ctx.gpr[5] = 0u;
-    ctx.gpr[2] = 0u;
-}
-
 // func_0886CE44(self): a constructor that builds its object on the heap. self[0] = D_08CBF748 (0x08CBF748); s1 = func_08B62344(0x338) is initialised by func_08B93A70(s1); s1[0xC], [0x28], [0x2C], [0x30] (byte), [0x34], [0x44] = 0 around func_0887D080(s1 + 0x38) and func_0890B2F4(s1 + 0x60); the fields 0x68-0x84 are zeroed and func_0887DE44(s1 + 0x88, self) runs; s1[0xF8] takes D_08CC6838 and then D_08CC6850 (0x08CC6838 / 0x08CC6850)
 // around the zeroed fields 0xEC-0x108 and func_08B28DCC(s1 + 0x110); the float block at 0x138-0x17C (1.0f at 0x148, 0x160, 0x164, the pair copied to 0x16C-0x178 and the low three bits of s1[0x17C] cleared) and sixteen zero words from 0x184; the two lists at 0x1C4 / 0x1DC / 0x1F4 (self-pointing heads); memset(s1 + 0x20C, 0, 0x100) and memset(s1 + 0x30C, 0, 0x20) with 14 bytes from D_08C9F754 (0x08C9F754) copied to s1 + 0x30C;
 // zero words at 0x10-0x18 and 0x1C-0x24, two entries of (0x48, 0x50 = 0, 0x58 = s1 + 0x60), three halfwords at 0x330-0x334 and self[4] = s1. v0 = s1 + 0x330, v1 = 2, f0 = 1.0f.
@@ -1684,7 +1634,6 @@ HOT94(0x08C0CECCu, func_08C0CECC, Word);
 HOT94(0x089DDA80u, func_089DDA80, Word);
 HOT94(0x08BD5870u, func_08BD5870, Word);
 HOT94(0x08C3D298u, func_08C3D298, Word);
-HOT94(0x08C4DA5Cu, func_08C4DA5C, Word);
 HOT94(0x0886CE44u, func_0886CE44, Word);
 HOT94(0x088A4D18u, func_088A4D18, Word);
 HOT94(0x089765C0u, func_089765C0, Word);

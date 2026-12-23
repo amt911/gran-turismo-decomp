@@ -835,27 +835,6 @@ void func_08B17604(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 0x19ECu, 0u);
     put(rt, self + 0x19F0u, 0u);
 }
-// Calls 08C7A888 and 08C7A8A8 (the second on the first's result, a0), stores the mask a1 at 0x08D68D5C and counts it in
-// 0x08D68D60 when bits 16..19 are set. Then every entry of the list at 0x08D773F8 whose callback (+8) is set is called with
-// (a0 = mask, a1 = entry+0xC). Returns 0.
-void func_08B2DC98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 mask = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    call_here(rt, ctx, 0x08C7A888u);
-    ctx.gpr[4] = ctx.gpr[2];
-    put(rt, 0x08D68D5Cu, mask);
-    if ((mask & 0xF0000u) != 0u) put(rt, 0x08D68D60u, word(rt, 0x08D68D60u) + 1u);
-    call_here(rt, ctx, 0x08C7A8A8u);
-    u32 entry = word(rt, 0x08D773F8u);
-    while (entry != 0u) {
-        ctx.gpr[3] = word(rt, entry + 4u);
-        const u32 callback = word(rt, ctx.gpr[3] + 8u);
-        ctx.gpr[4] = mask;
-        if (callback != 0u) call_virtual(rt, ctx, callback, {mask, word(rt, ctx.gpr[3] + 0xCu)});
-        entry = word(rt, entry);
-    }
-    ctx.gpr[2] = 0u;
-}
 // Reads a 4-word result of 08C7A820 (called with the key 0x02425818 on class 0x08CB5504) into the object at a0 (+0, +4, +8,
 // +0xC) when the call returns 0; the 0x30-byte frame holds the out-slots (v0 = sp+4 on entry, the rest zeroed).
 void func_08B3433C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x30u); G[5] = 0x02425818u; G[16] = G[4]; G[2] = frame.at(4u); put(rt, G[4], 0u); G[4] = 0x08CB5504u; put(rt, G[16] + 4u, 0u); G[6] = frame.at(0u); G[7] = 4u; put(rt, G[16] + 8u, 0u); G[8] = 0u; G[9] = 0u; put(rt, G[16] + 0xCu, 0u); put(rt, frame.at(0u), G[2]); put(rt, frame.at(4u), 0u); put(rt, frame.at(8u), 0u); put(rt, frame.at(0xCu), 0u); put(rt, frame.at(0x10u), 0u); put(rt, frame.at(0x14u), 0u); call_here(rt, ctx, 0x08C7A820u); G[5] = word(rt, frame.at(8u)); if (G[2] == 0u) { G[6] = word(rt, frame.at(0x10u)); G[4] = word(rt, frame.at(0x14u)); G[3] = word(rt, frame.at(4u)); put(rt, G[16] + 4u, G[5]); put(rt, G[16], G[3]); put(rt, G[16] + 0xCu, G[4]); put(rt, G[16] + 8u, G[6]); } } G[16] = s0; }
@@ -1099,7 +1078,6 @@ HOT202(0x08AC1AB4u, func_08AC1AB4, Word);
 // HOT202(0x08B10DC4u, func_08B10DC4, Word);  // no comparable synthetic case yet
 HOT202(0x08B12C14u, func_08B12C14, Word);
 HOT202(0x08B17604u, func_08B17604, Word);
-HOT202(0x08B2DC98u, func_08B2DC98, Word);
 // HOT202(0x08B3433Cu, func_08B3433C, Word);  // no comparable synthetic case yet
 HOT202(0x08B3ED84u, func_08B3ED84, Word);
 HOT202(0x08B4135Cu, func_08B4135C, Word);

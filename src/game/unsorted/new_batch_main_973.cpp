@@ -81,69 +81,6 @@ void copy_bytes(Runtime &rt, u32 destination, u32 from, u32 count) {
 
 
 // --- 0x08BC0DFC (340 bytes): assigns the reference at a1 to the member at +0x28 / +0x2C, incrementing the new one and
-// releasing the previous one; a null a1 releases the current reference instead (the last release is a tail call).
-void func_08BC0DFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    u32 tail_target = 0u;
-    u32 tail_argument = 0u;
-    bool tailed = false;
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        if (source == 0u) {
-            const u32 current = word(rt, self + 0x2Cu);
-            put(rt, self + 0x28u, 0u);
-            put(rt, self + 0x2Cu, 0u);
-            if (current != 0u) {
-                const u32 old = word(rt, current + 4u);
-                put(rt, current + 4u, old - 1u);
-                ctx.gpr[2] = 1u;
-                if (old == 1u) {
-                    call_indirect(rt, ctx, word(rt, word(rt, current) + 8u), {current});
-                    const u32 old2 = word(rt, current + 8u);
-                    put(rt, current + 8u, old2 - 1u);
-                    ctx.gpr[2] = 1u;
-                    if (old2 == 1u) {
-                        ctx.gpr[2] = word(rt, current);
-                        tail_target = word(rt, word(rt, current) + 0xCu);
-                        tail_argument = current;
-                        tailed = true;
-                    }
-                }
-            }
-        } else {
-            const u32 object = word(rt, source);  // v0 on the early exits
-            const u32 current = word(rt, self + 0x2Cu);
-            put(rt, self + 0x28u, object);
-            const u32 incoming = word(rt, source + 4u);
-            if (incoming != current) {
-                if (incoming != 0u) put(rt, incoming + 4u, word(rt, incoming + 4u) + 1u);
-                const u32 previous = word(rt, self + 0x2Cu);
-                if (previous == 0u) {
-                    // the increment's ll/sc leaves 1; a null incoming leaves the object word
-                    ctx.gpr[2] = incoming == 0u ? object : 1u;
-                } else {
-                    u32 old = word(rt, previous + 4u);
-                    put(rt, previous + 4u, old - 1u);
-                    ctx.gpr[2] = 1u;
-                    if (old == 1u) {
-                        call_indirect(rt, ctx, word(rt, word(rt, previous) + 8u), {previous});
-                        old = word(rt, previous + 8u);
-                        put(rt, previous + 8u, old - 1u);
-                        ctx.gpr[2] = 1u;
-                        if (old == 1u) ctx.gpr[2] = call_indirect(rt, ctx, word(rt, word(rt, previous) + 0xCu), {previous});
-                    }
-                }
-                put(rt, self + 0x2Cu, incoming);
-            } else {
-                ctx.gpr[2] = object;
-            }
-        }
-    }
-    if (tailed) tail_call(ctx, tail_target, {tail_argument});
-}
-
 // --- 0x08C2EB94 (340 bytes): sifts the value at sp+0x10 down the binary heap a0 between a1 and a2 using the comparator
 // --- 0x08847B38 (340 bytes): builds a 16-bit id table on the stack from the collection the constructor 0x08A98674 fills
 // at fp+4 (each element's virtual +0x3C, byte-swapped inside halfwords), packs the source list through 0x08847008 /
@@ -422,7 +359,6 @@ void func_08B196B8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW973(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_973::name, gt::ReturnKind::kind)
-NEW973(0x08BC0DFCu, func_08BC0DFC, Void);
 NEW973(0x08847B38u, func_08847B38, Word);
 NEW973(0x08AF56D8u, func_08AF56D8, Word);
 NEW973(0x08C50F00u, func_08C50F00, Word);
