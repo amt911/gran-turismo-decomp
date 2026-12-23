@@ -146,43 +146,6 @@ void func_08965DF8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object + 0xE0u, flags);
     ctx.gpr[2] = flags;
 }
-// 0x088858B0 (a0 = the object): when the object's word +0x40 is set, its handle at +0x44 (when set) is closed with 0x08BA5FA0(handle,
-// handle, 0x08884EF0) and cleared, the table at +0x68 plus (byte +0x25) * 8 + 0x10 has its words +4 and +8 cleared and its word +8 (a
-// reference-counted child) released: the count at +4 drops and at zero the virtual +8 runs, then the count at +8 drops and at zero the
-// virtual +0xC runs; +0x40 is cleared. The word +0x18C is cleared on every path.
-void func_088858B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[17] = self;
-    const auto release = [&](u32 slot) {
-        const u32 count = word(rt, slot);
-        put(rt, slot, count - 1u);
-        ctx.gpr[2] = 1u;
-        return count == 1u;
-    };
-    if (word(rt, self + 0x40u) != 0u) {
-        const u32 handle = word(rt, self + 0x44u);
-        if (handle != 0u) {
-            call_set(rt, ctx, 0x08BA5FA0u, {word(rt, self + 0x40u), handle, 0x08884EF0u});
-            put(rt, self + 0x44u, 0u);
-        }
-        const u32 table = word(rt, self + 0x68u);
-        const u32 offset = (load8(table + 0x25u) << 3) + 0x10u;
-        const u32 slot = table + offset;
-        const u32 child = word(rt, slot + 0x8u);
-        put(rt, slot + 0x4u, 0u);
-        put(rt, slot + 0x8u, 0u);
-        ctx.gpr[2] = offset;
-        ctx.gpr[16] = child;
-        if (child != 0u && release(child + 0x4u)) {
-            call_indirect(rt, ctx, word(rt, word(rt, child) + 0x8u), {child});
-            if (release(child + 0x8u)) call_indirect(rt, ctx, word(rt, word(rt, child) + 0xCu), {child});
-        }
-        put(rt, self + 0x40u, 0u);
-    }
-    put(rt, self + 0x18Cu, 0u);
-}
 // Walks the entry count at +8: for every index it asks 0x0894CF40 for the entry and, when the entry's +8 word
 // is not null, takes the node from 0x0894CFF8. A node whose +8 block's byte +3 is the kind 4 is skipped;
 // otherwise it runs 0x08959B58 and, with the value 0x08958D40 builds, 0x0895A0D8 (node, frame, value) and then
@@ -448,7 +411,6 @@ void func_08C4B284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT265(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_265::name, gt::ReturnKind::kind)
 HOT265(0x08B1C68Cu, func_08B1C68C, Word);
 HOT265(0x08965DF8u, func_08965DF8, Word);
-HOT265(0x088858B0u, func_088858B0, Word);
 HOT265(0x08860664u, func_08860664, Word);
 HOT265(0x0881ACC0u, func_0881ACC0, Word);
 HOT265(0x0896A178u, func_0896A178, Word);

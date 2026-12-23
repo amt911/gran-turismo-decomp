@@ -182,28 +182,6 @@ void destroy_with_vtable(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // --- 0x0887F9E0: passes a float on to four members, the last one as a tail call ----------------------------------------------
 
 // --- 0x088A24D0: swaps the placeholders of two slots through a table at +0xC -------------------------------------------------
-void func_088A24D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = second;
-    ctx.gpr[17] = self;
-    ctx.gpr[18] = first;
-    call_set(rt, ctx, 0x088A2364u, {self, first});
-    call_set(rt, ctx, 0x088A2364u, {self, second});
-    ctx.gpr[3] = 0xFFFFFFFFu;  // `addiu $v1, $zero, -1` after the second call, on every path
-    if (first != 0xFFFFFFFFu) {
-        ctx.gpr[2] = word(rt, self + 0xCu) + first;  // `addu $v0` before the `sb`
-        rt.memory().store8(ctx.gpr[2], static_cast<u8>(second));
-    }
-    if (second != 0xFFFFFFFFu) {
-        ctx.gpr[2] = word(rt, self + 0xCu) + second;
-        rt.memory().store8(ctx.gpr[2], static_cast<u8>(first));
-    }
-}
-
 // --- 0x088ECF3C: flags an offset's byte as consumed and clears it -------------------------------------------------------------
 
 // --- 0x088EF034: releases two members, then the tail at +8 ---------------------------------------------------------------------
@@ -400,4 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p11::name, gt::ReturnKind::kind)
-NEW15(0x088A24D0u, func_088A24D0, Word);

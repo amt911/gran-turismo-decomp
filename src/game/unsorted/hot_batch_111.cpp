@@ -108,38 +108,6 @@ void func_0885BFE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;
 }
 
-// func_0888D8B4(self, a1, keys, count): for each halfword key whose entry func_088DA788(self->+4, key) has the byte +0x26
-// clear while func_0889417C(self->+0xC, key)->+0 has bit 2 and func_088DB2C8(self->+4, key) finds it: the byte at
-// self->+4->+0x618 is cleared and self's virtual slot 0x70 runs with (self, a1, &key, 1, 0, 0).
-void func_0888D8B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t second = ctx.gpr[5];
-    const std::uint32_t keys = ctx.gpr[6];
-    const std::uint32_t count = ctx.gpr[7];
-    if (signed_of(count) <= 0) return;
-    GuestFrame frame(ctx, 0x30u);
-    for (std::uint32_t index = 0u; index != count; ++index) {
-        const std::uint32_t key = half_u(rt, keys + index * 2u);
-        const std::uint32_t entry = call_set(rt, ctx, 0x088DA788u, {word(rt, self + 4u), key});
-        const std::uint32_t flags = call_set(rt, ctx, 0x0889417Cu, {word(rt, self + 0xCu)});
-        ctx.gpr[2] = byte_u(rt, entry + 0x26u);  // a skipped element leaves v0 = the value its test read
-        if (ctx.gpr[2] != 0u) continue;
-        ctx.gpr[2] = word(rt, flags) & 2u;
-        if (ctx.gpr[2] == 0u) continue;
-        const std::uint32_t found = call_set(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), key});
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = second;
-        ctx.gpr[6] = frame.at(0u);
-        ctx.gpr[7] = 1u;
-        ctx.gpr[8] = 0u;
-        ctx.gpr[9] = 0u;
-        if (found == 0u) continue;
-        put16(rt, frame.at(0u), key);
-        put8(rt, word(rt, word(rt, self + 4u) + 0x618u), 0u);
-        call_virtual_at(rt, ctx, self, 0x70u, {self, second, frame.at(0u), 1u, 0u, 0u});
-    }
-}
-
 // func_0892F95C(self, key, value) -> (0, 0x1F) when key is 0x1F; otherwise the 64-bit entry e = func_0892F878(self, i) of
 // the first i < func_0892F868(self) whose rank func_0893656C(func_089363FC(), a1, e) equals key and whose
 // func_0892F890(self, i) equals value; (-1, -1) when none, or as soon as a rank is above key.
@@ -2459,7 +2427,6 @@ void func_088FA42C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT111(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_111::name, gt::ReturnKind::kind)
 // HOT111(0x0885BFE0u, func_0885BFE0, Word);  // batch 111: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT111(0x0888D8B4u, func_0888D8B4, Word);
 HOT111(0x0892F95Cu, func_0892F95C, DoubleWord);
 HOT111(0x089D6284u, func_089D6284, Word);
 HOT111(0x08C3DDB8u, func_08C3DDB8, Word);

@@ -72,23 +72,6 @@ void func_08897584(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = second;
 }
 
-// Asks the child for its values, or clears the five outputs without one.
-void func_088A3D88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 child = word(rt, ctx.gpr[4] + 0x18u);
-    ctx.gpr[2] = child;
-    ctx.gpr[4] = child;
-    if (child != 0u) {
-        gt::tail_call(ctx, 0x0893AD80u, {child});
-        return;
-    }
-    ctx.fpr[0] = 0.0f;
-    put(rt, ctx.gpr[5], 0u);
-    put_float(rt, ctx.gpr[6], 0.0f);
-    put_float(rt, ctx.gpr[7], 0.0f);
-    put_float(rt, ctx.gpr[8], 0.0f);
-    put_float(rt, ctx.gpr[9], 0.0f);
-}
-
 // Clears four words of the state block.
 void func_088CB37C(Runtime &rt, AllegrexContext &ctx) {
     u32 address = 0x08CDD20Cu;
@@ -793,7 +776,6 @@ void func_08C73790(Runtime &rt, AllegrexContext &ctx) {
 SHAPE36(0x0887BEFCu, func_0887BEFC, Void);
 SHAPE36(0x08894118u, func_08894118, Word);
 SHAPE36(0x08897584u, func_08897584, Void);
-SHAPE36(0x088A3D88u, func_088A3D88, Void);
 SHAPE36(0x088CB37Cu, func_088CB37C, Void);
 SHAPE36(0x088CDF90u, func_088CDF90, Word);
 SHAPE36(0x088CDFB8u, func_088CDFB8, Word);

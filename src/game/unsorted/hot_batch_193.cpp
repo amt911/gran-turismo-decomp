@@ -441,28 +441,6 @@ void func_08879FC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Stores the vtable 0x08CC10C8 at a0, calls 0x0886AA0C(a0, 2); when the word at a0+0x74 is non-null, calls its virtual at +0 (the callee
 // gets that object and the word at a0+0x70) and clears the words at a0+0x74 and a0+0x70; then tail-calls 0x08B64654(a0) after 0x0886A858(a0).
 void func_0887E908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC10C8u; G[5] = 2u; G[17] = G[4] + 0x70u; G[16] = G[4]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x0886AA0Cu); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x70u); call_here(rt, ctx, G[2]); put(rt, G[17] + 4u, 0u); put(rt, G[16] + 0x70u, 0u); } G[4] = G[16]; call_here(rt, ctx, 0x0886A858u); G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x08B64654u); }
-// Stores float(a1+0x10), float(a1+0x14), float(a1+0x18) and float(a1+0x1C) at a0+0, +4, +8, +0xC; calls 0x08B4A7EC with a1 = a 4-word block at sp
-// (floats a1+0x30, a1+0x34, a1+0x38 and a zero word); then stores -f0 (the callee's float result) at a0+0xC.
-void func_088822CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-GuestFrame frame(ctx, 0x20u);
-SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}});
-const u32 dest = ctx.gpr[4];
-const u32 src = ctx.gpr[5];
-ctx.gpr[2] = src;
-ctx.gpr[16] = dest;
-put_float(rt, dest, float_at(rt, src + 0x10u));
-put_float(rt, dest + 4u, float_at(rt, src + 0x14u));
-put(rt, frame.at(0xCu), 0u);
-put_float(rt, dest + 8u, float_at(rt, src + 0x18u));
-put_float(rt, dest + 0xCu, float_at(rt, src + 0x1Cu));
-put_float(rt, frame.at(8u), float_at(rt, src + 0x38u));
-put_float(rt, frame.at(0u), float_at(rt, src + 0x30u));
-put_float(rt, frame.at(4u), float_at(rt, src + 0x34u));
-ctx.gpr[5] = frame.at(0u);
-call_here(rt, ctx, 0x08B4A7ECu);
-ctx.fpr[0] = -ctx.fpr[0];
-put_float(rt, dest + 0xCu, ctx.fpr[0]);
-}
 // Releases the block's pending child: the queued object at +0xA4 moves into the first word (the one at +0xA8 becomes the second
 // word), and when +0xAD is set the first word's object goes through 0x08B35254. Then the header (+0x0, +0x4) and the flags at +0x10/+0x11
 // are cleared. Returns with v0 = 0 when the first word is 0.
@@ -1198,7 +1176,6 @@ HOT193(0x0885BEE0u, func_0885BEE0, Word);
 HOT193(0x08871568u, func_08871568, Word);
 // HOT193(0x08879FC8u, func_08879FC8, Word);  // no comparable synthetic case yet
 // HOT193(0x0887E908u, func_0887E908, Word);  // no comparable synthetic case yet
-HOT193(0x088822CCu, func_088822CC, Word);
 HOT193(0x08891650u, func_08891650, Word);
 HOT193(0x08892F74u, func_08892F74, Word);
 HOT193(0x08892FE4u, func_08892FE4, Word);

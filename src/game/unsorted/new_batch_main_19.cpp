@@ -144,35 +144,6 @@ void func_08B44B24(Runtime &rt, AllegrexContext &ctx) {
 // at +0x44, the words at +4..+0x18, t2 = 1) to 0x0888FBD8, runs two more helpers on the same entry and 0x0889605C/0x088963C4
 // on +0x24, then writes the command word into the indexed slot at +0x50 and sets the byte at +0x6B. v0 = that command word.
 
-// 0x088A2274 (a0 = self): resets the sub-object at +4+4, clears the words at +0x10 to +0x78, copies the 13 words at +0x10 into
-// the buffer at +8 when there is one, and tail-calls 0x08B3457C with the sub-object.
-void func_088A2274(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08B344E0u, {word(rt, self + 4u) + 4u});
-    const u32 destination = word(rt, self + 8u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x44u, 0u);
-    put8(rt, self + 0x78u, 0u);
-    for (u32 offset = 4u; offset <= 0x30u; offset += 4u) {
-        put(rt, self + 0x10u + offset, 0u);
-        put(rt, self + 0x44u + offset, 0u);
-    }
-    if (destination != 0u) {
-        u32 from = self + 0x10u;
-        u32 to = destination;
-        while (from != self + 0x40u) {
-            put(rt, to, word(rt, from));
-            from += 4u;
-            to += 4u;
-        }
-        put(rt, to, word(rt, from));
-    }
-    tail_call(ctx, 0x08B3457Cu, {word(rt, self + 4u) + 4u});
-}
-
 // 0x088BEB4C (a0 = self, f12 = scale): v0 of 0x088BE9C4 chooses; zero interpolates two angles of the object at +0x14 by the
 // scale and adds the scale in 0x088BB5C4, otherwise the value at the frame is clamped to [-1, 1], scaled by the float at
 // +0x28C of that object, offset by the scale and floored at 0.1. f0 = the angle.
@@ -488,7 +459,6 @@ void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_disp
 } // namespace gt::game
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19::name, gt::ReturnKind::kind)
-NEW19(0x088A2274u, func_088A2274, Word);
 NEW19(0x08A08A38u, func_08A08A38, Word);
 NEW19(0x08A7531Cu, func_08A7531C, Word);
 NEW19(0x08B44B24u, func_08B44B24, Word);

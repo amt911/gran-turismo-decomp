@@ -187,27 +187,6 @@ void func_08C46CB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 
-// func_0889868C(self, a1, f12) -> 0 unless self->+0x40 (an object) and self->+0x34 are set; otherwise a tail jump to that
-// object's virtual slot 0x34 (read before the second call) with (object, func_0894D934(self->+0x34),
-// func_0894CF58(self->+0x34, a1)) and f12 passed on.
-void func_0889868C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t second = ctx.gpr[5];
-    const float value = ctx.fpr[12];
-    if (word(rt, self + 0x40u) == 0u || word(rt, self + 0x34u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t first = call_set(rt, ctx, 0x0894D934u, {word(rt, self + 0x34u)});
-    const std::uint32_t object = word(rt, self + 0x40u);
-    const std::uint32_t function = word(rt, word(rt, object) + 0x34u);
-    const std::uint32_t last = call_set(rt, ctx, 0x0894CF58u, {word(rt, self + 0x34u), second});
-    ctx.fpr[12] = value;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {object, first, last});
-}
-
 // func_089AFF8C(a0, a1, mode, holder): nothing unless mode is 1 (v0 = 1). func_089AB370 fills a value object at frame +0
 // whose word w (func_08A5BB7C(0x08CA50C4) when 0) gets func_089AFF3C(w, x): x = 0 when holder->+0 is 0, otherwise the word
 // of the value object func_08969244(temp, holder) fills at +4 (destroyed after). The first object is destroyed last.
@@ -411,23 +390,6 @@ void func_0888A878(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, dst + 0x68u + index * 4u, second);
     }
     ctx.gpr[2] = dst;
-}
-
-// func_08894264(self, src) -> src + func_08894020(...): the 9 words at src are copied to self->+0 first (word by word, the
-// source may be unaligned); func_08894020 is entered with the registers the copy leaves (a0 = src->+0x18, a1 = src->+0x1C,
-// a2 = src + 0x20, a3 = the destination + 0x20).
-void func_08894264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t src = ctx.gpr[5];
-    const std::uint32_t dst = word(rt, ctx.gpr[4]);
-    GuestFrame frame(ctx, 0x10u);
-    for (std::uint32_t offset = 0u; offset < 0x24u; offset += 4u) {
-        const std::uint32_t value = byte_u(rt, src + offset) | byte_u(rt, src + offset + 1u) << 8 | byte_u(rt, src + offset + 2u) << 16 |
-                                    byte_u(rt, src + offset + 3u) << 24;
-        put(rt, dst + offset, value);
-    }
-    ctx.gpr[8] = src + 0x20u;
-    const std::uint32_t added = call_set(rt, ctx, 0x08894020u, {word(rt, dst + 0x18u), word(rt, dst + 0x1Cu), src + 0x20u, dst + 0x20u});
-    ctx.gpr[2] = src + added;
 }
 
 // func_088DD714(self, index, value): nothing when self->+0x5B0 is set, func_088DC90C(self, index, value) is not 1, or the
@@ -1062,7 +1024,6 @@ HOT110(0x08C008DCu, func_08C008DC, Word);
 HOT110(0x088CF00Cu, func_088CF00C, Word);
 HOT110(0x088E1ADCu, func_088E1ADC, Word);
 HOT110(0x08C46CB0u, func_08C46CB0, Word);
-HOT110(0x0889868Cu, func_0889868C, Word);
 HOT110(0x089AFF8Cu, func_089AFF8C, Word);
 // HOT110(0x08AC7EDCu, func_08AC7EDC, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT110(0x088B1550u, func_088B1550, Word);
@@ -1070,7 +1031,6 @@ HOT110(0x08894CC8u, func_08894CC8, Word);
 HOT110(0x089613A8u, func_089613A8, Word);
 // HOT110(0x08877354u, func_08877354, Word);  // batch 110: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT110(0x0888A878u, func_0888A878, Word);
-HOT110(0x08894264u, func_08894264, Word);
 HOT110(0x088DD714u, func_088DD714, Word);
 HOT110(0x088F90CCu, func_088F90CC, Word);
 HOT110(0x08A69D84u, func_08A69D84, Word);

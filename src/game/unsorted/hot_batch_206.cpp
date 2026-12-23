@@ -175,42 +175,6 @@ void func_08833954(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // k = 5, 2, 4, 3, then when word(obj+0x78) is not null calls its vtable entry 0 with (that object, word(obj+0x74)) and clears
 // word(obj+0x78) and word(obj+0x74). It ends with 0x08CC1180 at obj+0x70 and a jump to 0x0886A858 with a0 = obj.
 void func_0887F458(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC1130u; G[5] = 5u; G[17] = G[4] + 0x74u; G[16] = G[4]; put(rt, G[4], G[2]); G[2] = 0x08CC116Cu; put(rt, G[4] + 0x70u, G[2]); call_here(rt, ctx, 0x0886AA0Cu); G[4] = G[16]; G[5] = 2u; call_here(rt, ctx, 0x0886AA0Cu); G[4] = G[16]; G[5] = 4u; call_here(rt, ctx, 0x0886AA0Cu); G[4] = G[16]; G[5] = 3u; call_here(rt, ctx, 0x0886AA0Cu); G[3] = word(rt, G[17] + 4u); G[4] = G[3]; if (G[3] != 0u) { G[3] = word(rt, G[3]); G[2] = word(rt, G[3]); G[5] = word(rt, G[16] + 0x74u); call_here(rt, ctx, G[2]); put(rt, G[17] + 4u, 0u); put(rt, G[16] + 0x74u, 0u); } G[2] = 0x08CC1180u; put(rt, G[16] + 0x70u, G[2]); G[4] = G[16]; } G[16] = s0; G[17] = s1; jump(ctx, 0x0886A858u); }
-// 0x08891854 (a0 = a table, a1 = a key, a2 = a count): when word(table+0x40) is not below the count, calls 0x08891124(key, count);
-// on a nonzero result it calls 0x08B79A88(word(+0x34), key, count) and 0x08890068(word(+0x4C)), then 0x0889095C(word(+0x4C), 0), and
-// from its record (the byte-swapped word at +0xC of the result) stores the byte 1 at +0x6A and word(+0x7C) at +0x58. Returns 1 then, else 0.
-void func_08891854(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = key;
-    ctx.gpr[16] = count;
-    bool ok = false;
-    if (word(rt, self + 0x40u) >= count) {
-        ctx.gpr[4] = key;
-        ctx.gpr[5] = count;
-        call_here(rt, ctx, 0x08891124u);
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[4] = word(rt, self + 0x34u);
-            ctx.gpr[5] = key;
-            ctx.gpr[6] = count;
-            call_here(rt, ctx, 0x08B79A88u);
-            ctx.gpr[4] = word(rt, self + 0x4Cu);
-            call_here(rt, ctx, 0x08890068u);
-            ctx.gpr[4] = word(rt, self + 0x4Cu);
-            ctx.gpr[5] = 0u;
-            call_here(rt, ctx, 0x0889095Cu);
-            const u32 record = __builtin_bswap32(word(rt, ctx.gpr[2] + 0xCu));
-            const u32 value = word(rt, record + 0x7Cu);
-            store8(self + 0x6Au, 1u);
-            put(rt, self + 0x58u, value);
-            ok = true;
-        }
-    }
-    ctx.gpr[2] = ok ? 1u : 0u;
-}
 // 0x088B4894 (a0 = a player block): calls 0x08B36018(block+0xF0, 0, 0xC8) and 0x088C37C0(block+4), then the vtable entry 0xC of the
 // object at block+0x38 with (object, block+4). When the float at word(block+0xC)+0x6C4 is at least the threshold 0x415E38E4, it writes
 // 0x2BF20 to word(word(block+0x24)+8). Then 0x088B19F4(word(block+4), block+4, 0xC8), and when that returns 0 the float at block+0x120 is 1.0.
@@ -612,7 +576,6 @@ HOT206(0x08B778B0u, func_08B778B0, Word);
 HOT206(0x0880461Cu, func_0880461C, Word);
 // HOT206(0x08833954u, func_08833954, Word);  // no comparable synthetic case yet
 // HOT206(0x0887F458u, func_0887F458, Word);  // no comparable synthetic case yet
-HOT206(0x08891854u, func_08891854, Word);
 // HOT206(0x088B4894u, func_088B4894, Word);  // no comparable synthetic case yet
 HOT206(0x088DD8E0u, func_088DD8E0, Word);
 // HOT206(0x088EB7C4u, func_088EB7C4, Word);  // no comparable synthetic case yet

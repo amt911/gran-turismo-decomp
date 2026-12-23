@@ -112,22 +112,6 @@ void func_08ABD144(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[16] = node;
     } while (node != 0u);
 }
-// 0x0889D940 (a0 = object holding {a value, a pointer to a helper object}): when the helper exists, its first virtual is called with the
-// value, then both fields are cleared.
-void func_0889D940(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 helper = word(rt, self + 4u);
-    ctx.gpr[3] = helper;
-    if (helper == 0u) return;
-    const u32 function = word(rt, word(rt, helper));
-    call_indirect(rt, ctx, function, {helper, word(rt, self)});
-    put(rt, self, 0u);
-    put(rt, self + 4u, 0u);
-}
-
 // --- constructors and destructors that pass their arguments on -----------------------------------------------------------------------
 // 0x08808908 and 0x0881BF1C (a0 = this, a1 = an argument): 0x08A76AB4(this, 0x08CF6ED8), then the work goes on in a tail call with
 // (this, argument).
@@ -242,19 +226,6 @@ void func_08B1C7E4(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08B34DA0u, {self + 4u});
 }
 
-// 0x0889D910 (a0 = pointer to an object): 0x08B344E0(object) runs, the object's word +0x30 is cleared and 0x08B3457C(object) finishes.
-void func_0889D910(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4]);
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = object;
-        call(rt, ctx, 0x08B344E0u, {object});
-        put(rt, object + 0x30u, 0u);
-    }
-    tail_call(ctx, 0x08B3457Cu, {object});
-}
-
 } // namespace
 } // namespace new_batch_7
 } // namespace gt::game
@@ -262,8 +233,6 @@ void func_0889D910(Runtime &rt, AllegrexContext &ctx) {
 #define NEW7(address, name, kind) GT_DECOMP(address, gt::game::new_batch_7::name, gt::ReturnKind::kind)
 NEW7(0x08808908u, func_08808908, Word);
 NEW7(0x0881BF1Cu, func_0881BF1C, Word);
-NEW7(0x0889D910u, func_0889D910, Word);
-NEW7(0x0889D940u, func_0889D940, Word);
 NEW7(0x08931BB8u, func_08931BB8, Word);
 NEW7(0x08931EC0u, func_08931EC0, Word);
 NEW7(0x08931F04u, func_08931F04, Word);

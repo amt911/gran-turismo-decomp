@@ -2922,13 +2922,6 @@ void func_08884B8C(Runtime &rt, AllegrexContext &ctx) {
     ctx.fpr[0] = value;
 }
 
-// Passes on the member at +4, with the fifth argument cut to a byte.
-void func_0889E24C(Runtime &, AllegrexContext &ctx) {
-    ctx.gpr[4] += 0x4u;
-    ctx.gpr[8] &= 0xFFu;
-    gt::tail_call(ctx, 0x0889E01Cu, {});
-}
-
 // Passes on the object at +0x54.
 void func_088A1940(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[4] = word(rt, ctx.gpr[4] + 0x54u);
@@ -3915,7 +3908,6 @@ SHAPE1(0x08884B80u, func_08884B80, Word);
 SHAPE1(0x08899680u, func_08899680, Word);
 SHAPE1(0x0889A0F4u, func_0889A0F4, Word);
 SHAPE1(0x08884B8Cu, func_08884B8C, Float);
-SHAPE1(0x0889E24Cu, func_0889E24C, Word);
 SHAPE1(0x088A1940u, func_088A1940, Word);
 SHAPE1(0x088A26D4u, func_088A26D4, Word);
 SHAPE1(0x088A41E8u, func_088A41E8, Word);

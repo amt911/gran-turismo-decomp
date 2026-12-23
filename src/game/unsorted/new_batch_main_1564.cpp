@@ -232,25 +232,6 @@ void func_08B49874(Runtime &, AllegrexContext &ctx) {
     }
 }
 
-// 0x088A7C20 (a0 = object): 0x08AF569C(a0) gives an address; v0 = (that - word[a0+0x9C]) >> 7 (arithmetic), or -1.
-void func_088A7C20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 value;
-    {
-        SavedS0 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        const u32 found = call(rt, ctx, 0x08AF569Cu, {self});
-        if (found == 0u) {
-            value = 0xFFFFFFFFu;
-        } else {
-            const s32 difference = static_cast<s32>(found - word(rt, self + 0x9Cu));
-            value = static_cast<u32>(difference >> 7);
-        }
-    }
-    ctx.gpr[2] = value;
-}
-
 // 0x089327A0 (a0 = object, a1): the signed byte +0x10, when it is not -1, goes to 0x08932798(a0, byte, a1) whose answer
 // is v0; a -1 byte answers 0.
 void func_089327A0(Runtime &rt, AllegrexContext &ctx) {
@@ -449,7 +430,6 @@ NEW1564(0x0892FABCu, func_0892FABC, Word);
 NEW1564(0x089893A4u, func_089893A4, Word);
 NEW1564(0x08AF5630u, func_08AF5630, Word);
 NEW1564(0x08B49874u, func_08B49874, Float);
-NEW1564(0x088A7C20u, func_088A7C20, Word);
 NEW1564(0x089327A0u, func_089327A0, Word);
 NEW1564(0x089556F4u, func_089556F4, Float);
 NEW1564(0x08A934C4u, func_08A934C4, Word);

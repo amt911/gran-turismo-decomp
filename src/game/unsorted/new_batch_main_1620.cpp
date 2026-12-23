@@ -290,38 +290,6 @@ void func_08B56FD8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08B566BCu, {sp, a1, a2, a3});
 }
 
-// 0x08896970 (a0 = object, a1 / a2 = words): the base constructor, the vtable, and two embedded members, each
-// constructed by 0x08895D88; v0 = 1.
-void func_08896970(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = a1;
-    ctx.gpr[18] = a2;
-    call(rt, ctx, 0x08898EE8u, {self});
-    put(rt, self, 0x08CC1F60u);
-    put(rt, self + 0x68u, 0xFFFFFFFFu);
-    put(rt, self + 0x58u, a1);
-    put(rt, self + 0x5Cu, a2);
-    put(rt, self + 0x60u, 0u);
-    put(rt, self + 0x6Cu, 0u);
-    call(rt, ctx, 0x08895D88u, {self + 0x70u});
-    put8(rt, self + 0xA8u, 0u);
-    put8(rt, self + 0xA9u, 0u);
-    put(rt, self + 0xACu, 0u);
-    put(rt, self + 0xB0u, 0u);
-    call(rt, ctx, 0x08895D88u, {self + 0xB4u});
-    put8(rt, self + 0xF8u, 1u);
-    put(rt, self + 0xFCu, 0u);
-    put(rt, self + 0xECu, 0u);
-    put8(rt, self + 0xF0u, 0u);
-    put(rt, self + 0xF4u, 0u);
-    ctx.gpr[2] = 1u;
-}
-
 // 0x088F78CC (f12 = x, f13 = offset, f14 = scale): calls 0x088F7878 with f12, then reduces
 // offset + scale * result into [0, 360) by adding or subtracting 360 until it lies there; f0 = the result.
 void func_088F78CC(Runtime &rt, AllegrexContext &ctx) {
@@ -401,36 +369,6 @@ void func_08B4F548(Runtime &rt, AllegrexContext &ctx) {
 }
 void func_08B4F82C(Runtime &rt, AllegrexContext &ctx) {
     lerp_pair(rt, ctx, ctx.gpr[5], 0x08C524CCu, 0x08C52718u, 0x08C52670u, 0x08B4C6BCu);
-}
-
-// 0x08898DB4 (a0 = object): the base constructor, the vtable, the member slots at +0x30 / +0x38 built from two
-// allocations with their vtables; v0 = the second allocation.
-void func_08898DB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x088F946Cu, {self});
-    put(rt, self, 0x08CC20A8u);
-    put(rt, self + 0x30u, 0u);
-    put(rt, self + 0x34u, 0u);
-    put(rt, self + 0x38u, 0u);
-    put(rt, self + 0x3Cu, 0u);
-    put(rt, self + 0x40u, 0u);
-    const u32 first = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, first + 0x0u, 0x08CC2220u);
-    put(rt, first + 0xCu, self);
-    put(rt, first + 0x4u, 0u);
-    put(rt, first + 0x8u, 0u);
-    put(rt, self + 0x30u, first);
-    const u32 second = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, second + 0x0u, 0x08CC32D0u);
-    put(rt, second + 0x4u, 0x08CC3300u);
-    put(rt, second + 0x8u, 0x08CC3318u);
-    put(rt, second + 0xCu, 0x08CC332Cu);
-    put(rt, second + 0x10u, 0u);
-    put(rt, self + 0x38u, second);
-    ctx.gpr[2] = second;
 }
 
 // 0x088CEDC4 (a0 = object): zeroes the header and the members, builds two sub-objects, calls the second base
@@ -574,13 +512,11 @@ NEW1620(0x0892145Cu, func_0892145C, Word);
 NEW1620(0x089CBA20u, func_089CBA20, Word);
 NEW1620(0x089FA008u, func_089FA008, Word);
 NEW1620(0x08B56FD8u, func_08B56FD8, Word);
-NEW1620(0x08896970u, func_08896970, Word);
 NEW1620(0x088F78CCu, func_088F78CC, Float);
 NEW1620(0x08AFB6B4u, func_08AFB6B4, Word);
 NEW1620(0x08AFB74Cu, func_08AFB74C, Word);
 NEW1620(0x08B4F548u, func_08B4F548, Word);
 NEW1620(0x08B4F82Cu, func_08B4F82C, Word);
-NEW1620(0x08898DB4u, func_08898DB4, Word);
 NEW1620(0x088CEDC4u, func_088CEDC4, Word);
 NEW1620(0x0898D3DCu, func_0898D3DC, Word);
 NEW1620(0x08A24DACu, func_08A24DAC, Word);

@@ -96,65 +96,6 @@ u32 decrement_word(Runtime &rt, u32 address) {
 // 0xA0 does with (sp+0x10, sp). The temporaries sp, sp+4, sp+0x10 and sp+0xC are released with 08A5B9EC in that order. v0 = the
 // release of sp+8.
 
-// 0x08880BAC (self = a0): releases the objects at self + 4 and self + 8 through their virtual 0x2C (each field cleared), runs
-// 08880874(self), releases the shared object at self + 0x34 (count at +4, then +8, each through the ll/sc decrement: the last one
-// runs virtual 8 and then virtual 0xC), stores the vtable word 0x08CBF368 at self + 0x20 and does the same for the object at
-// self + 0x18. The object at self + 0x10 then loses one use; on the last one its virtual 8 runs, its +8 count goes down and on the
-// last one again the function ends in a jump to its virtual 0xC with a0 = the object. v0 is the vtable word 0x08CBF368 when the
-// object at +0x18 was null, 1 where a decrement stopped the walk, and the last virtual's answer where it ran to the end.
-void func_08880BAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    u32 first = word(rt, self + 4u);
-    if (first != 0u) {
-        call_indirect(rt, ctx, word(rt, word(rt, first) + 0x2Cu), {first});
-        put(rt, self + 4u, 0u);
-    }
-    first = word(rt, self + 8u);
-    if (first != 0u) {
-        call_indirect(rt, ctx, word(rt, word(rt, first) + 0x2Cu), {first});
-        put(rt, self + 8u, 0u);
-    }
-    call(rt, ctx, 0x08880874u, {self});
-    const u32 shared = word(rt, self + 0x34u);
-    if (shared != 0u && decrement_word(rt, shared + 4u) == 1u) {
-        call_indirect(rt, ctx, word(rt, word(rt, shared) + 8u), {shared});
-        if (decrement_word(rt, shared + 8u) == 1u) call_indirect(rt, ctx, word(rt, word(rt, shared) + 0xCu), {shared});
-    }
-    const u32 held = word(rt, self + 0x18u);
-    put(rt, self + 0x20u, 0x08CBF368u);
-    u32 answer;
-    if (held == 0u) {
-        answer = 0x08CBF368u;
-    } else if (decrement_word(rt, held + 4u) != 1u) {
-        answer = 1u;
-    } else {
-        call_indirect(rt, ctx, word(rt, word(rt, held) + 8u), {held});
-        if (decrement_word(rt, held + 8u) != 1u) {
-            answer = 1u;
-        } else {
-            answer = call_indirect(rt, ctx, word(rt, word(rt, held) + 0xCu), {held});
-        }
-    }
-    const u32 last = word(rt, self + 0x10u);
-    if (last == 0u) {
-        ctx.gpr[2] = answer;
-        return;
-    }
-    if (decrement_word(rt, last + 4u) != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    call_indirect(rt, ctx, word(rt, word(rt, last) + 8u), {last});
-    if (decrement_word(rt, last + 8u) != 1u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    tail_call(ctx, word(rt, word(rt, last) + 0xCu), {last});
-}
-
 // 0x08A386E8 (out = a0, source = a1, mode = a2, argument = a3): mode below 2 builds one value from 08A38038(sp, source) and
 // interpolates (0.0, 1.0) through 08B1EFBC(object + 0x14, ...); 2 and up builds two through 08A87CD8(sp+0x14 / sp+0x10, argument /
 // argument + 4), reads each object's virtual 0x54 (into f21 and f20) and interpolates those. 08A87EEC(sp+0xC or sp+4, f12 = the
@@ -219,4 +160,3 @@ void func_08880BAC(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW560(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_560_p44::name, gt::ReturnKind::kind)
-NEW560(0x08880BACu, func_08880BAC, Word);

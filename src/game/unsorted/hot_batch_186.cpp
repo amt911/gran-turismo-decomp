@@ -732,28 +732,6 @@ void func_088438D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08843924(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[4] = frame.at(0u); call_here(rt, ctx, 0x088435A8u); G[4] = 0x08C9C7CCu; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x08843404u); G[4] = G[2]; call_here(rt, ctx, 0x088D43E4u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
 // 0x08854B20: as 0x088438D0 with 0x088547C4 first, 0x08C9E188 as the fallback, 0x08854678 and then 0x088A627C on the result.
 void func_08854B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x20u); G[4] = frame.at(0u); call_here(rt, ctx, 0x088547C4u); G[4] = 0x08C9E188u; G[16] = word(rt, frame.at(0u)); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; call_here(rt, ctx, 0x08854678u); G[4] = G[2]; call_here(rt, ctx, 0x088A627Cu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; }
-// 0x088A86BC: the vector of the source at a0 (its float at +0x10, and the words +4 and +8 as the next two arguments) goes through
-// 0x08B4FC34 into a frame; the four words of that result are stored at the target a1 (+4, +0, +0xC, +8, in that order).
-void func_088A86BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    const u32 source = ctx.gpr[4];
-    const u32 target = ctx.gpr[5];
-    ctx.gpr[16] = target;
-    ctx.fpr[12] = float_at(rt, source + 0x10u);
-    ctx.gpr[5] = word(rt, source + 4u);
-    ctx.gpr[6] = word(rt, source + 8u);
-    ctx.gpr[4] = frame.at(0u);
-    call_here(rt, ctx, 0x08B4FC34u);
-    ctx.fpr[2] = float_at(rt, frame.at(4u));
-    ctx.fpr[3] = float_at(rt, frame.at(8u));
-    ctx.fpr[1] = float_at(rt, frame.at(0xCu));
-    ctx.fpr[0] = float_at(rt, frame.at(0u));
-    put_float(rt, target + 4u, ctx.fpr[2]);
-    put_float(rt, target, ctx.fpr[0]);
-    put_float(rt, target + 0xCu, ctx.fpr[1]);
-    put_float(rt, target + 8u, ctx.fpr[3]);
-}
 // 0x088BB3F8: a leaf. The state word at a1 gives (+0x1404 + +0x1408) / +0x13CC into the object's +0x44; when its byte at +0x140F is 7 the
 // +0x141C float times 0.8 over +0x13CC goes to +0x48, otherwise +0x48 gets 0.
 void func_088BB3F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1996,7 +1974,6 @@ HOT186(0x08884DA0u, func_08884DA0, Word);
 HOT186(0x08894770u, func_08894770, Word);
 HOT186(0x08896350u, func_08896350, Word);
 HOT186(0x088A155Cu, func_088A155C, Word);
-HOT186(0x088A86BCu, func_088A86BC, Word);
 HOT186(0x088BB3F8u, func_088BB3F8, Word);
 HOT186(0x088D0A60u, func_088D0A60, Word);
 HOT186(0x088E732Cu, func_088E732C, Word);

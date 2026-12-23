@@ -74,26 +74,6 @@ void copy_pair(Runtime &rt, u32 destination, u32 source) {
     set_byte(rt, destination + 1u, byte_at(rt, source + 1u));
 }
 
-// 0x088972BC: 0x08896D94 on the object's field +8, then the 0xB8 bytes of a1 go to the block the object's first word points at (in
-// the chunks the original reads: 0x8C, 16, 4, 16 and 8 bytes after the first 0x80); returns a1 + 0xC0.
-void func_088972BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[17] = source;
-    ctx.gpr[16] = object;
-    call(rt, ctx, 0x08896D94u, {object + 8u});
-    const u32 destination = word(rt, object);
-    ctx.gpr[16] = destination;
-    copy_chunks(rt, destination, source, 0x8Cu);
-    copy_chunk(rt, destination + 0x8Cu, source + 0x8Cu, 16u);
-    copy_chunk(rt, destination + 0x9Cu, source + 0x9Cu, 4u);
-    copy_chunk(rt, destination + 0xA0u, source + 0xA0u, 16u);
-    copy_chunk(rt, destination + 0xB0u, source + 0xB0u, 8u);
-    ctx.gpr[2] = source + 0xC0u;
-}
-
 // 0x088D5588: copies 0x116 bytes from a1 to the block the word at a0 points at (read again before each of the three stages: 0x60 and
 // 0x20 bytes, two bytes, 0x90 bytes, four bytes), then 0x088D47EC answers a size and the result is a1 + that size.
 void func_088D5588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -154,25 +134,6 @@ void func_08B08B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 last = word(rt, source + 0x1A8u);
     put(rt, destination + 0x1A8u, last);
     ctx.gpr[2] = last;
-}
-
-// 0x088A693C: serialises the record a0 into the buffer a1: 0x088A5740 gives a size n, the buffer is cleared with 0x08B36018(a1, 0, n),
-// 0x30 bytes from +4 go to the start and 0x180 bytes from +0x38 + 384 * (signed byte +8) to +0x30. Returns a1 + n.
-void func_088A693C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 record = ctx.gpr[4];
-    const u32 buffer = ctx.gpr[5];
-    ctx.gpr[17] = buffer;
-    ctx.gpr[16] = record;
-    const u32 size = call(rt, ctx, 0x088A5740u);
-    ctx.gpr[18] = size;
-    call(rt, ctx, 0x08B36018u, {buffer, 0u, size});
-    copy_chunks(rt, buffer, record + 4u, 0x30u);
-    const s32 index = signed_byte_at(rt, record + 8u);
-    const u32 block = record + static_cast<u32>(index) * 384u + 0x30u;
-    copy_chunks(rt, buffer + 0x30u, block + 8u, 0x180u);
-    ctx.gpr[2] = buffer + size;
 }
 
 // The color packers (the VFPU holds a vector of four floats): clamp to 0..1 (vsat0), scale by 255, convert (toward zero or to the
@@ -299,10 +260,8 @@ void func_08B5608C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ro
 } // namespace gt::game
 
 #define HOT344(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_344::name, gt::ReturnKind::kind)
-HOT344(0x088972BCu, func_088972BC, Word);
 HOT344(0x088D5588u, func_088D5588, Word);
 HOT344(0x08B08B60u, func_08B08B60, Word);
-HOT344(0x088A693Cu, func_088A693C, Word);
 HOT344(0x0896422Cu, func_0896422C, Word);
 HOT344(0x08B57DF4u, func_08B57DF4, Word);
 HOT344(0x08A4CDF4u, func_08A4CDF4, Word);

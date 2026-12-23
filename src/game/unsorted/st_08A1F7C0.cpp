@@ -68,35 +68,6 @@ void func_08A1F7C0(Runtime &rt, AllegrexContext &ctx) {
     assign_string_r07(rt, ctx, out, frame.at(0u), frame.at(0xCu), 1u);
 }
 
-// (out, count, slot): with count > 0, formats the slot object's virtual +0x40 (instance of 0x08A82A5C, 0x08ABE53C) or
-// +0x3C (other, 0x08ABE760) value and assigns the text to `out` as a string.
-void func_08A1F8FC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 1));
-    const u32 slot = argument(ctx, 2);
-    GuestFrame frame(ctx, 0xA0u);
-    if (count <= 0) return;
-    const u32 value = word(rt, slot);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CAA480u});
-    const u32 type = call(rt, ctx, 0x08A82A5Cu);
-    const bool is_instance = call(rt, ctx, guest::isInstanceOf, {value, type}) != 0u;
-    const u32 object = checked_object_r07(rt, ctx, word(rt, slot), 0x08CAA480u);
-    const u32 table = word(rt, object);
-    if (is_instance) {
-        const u32 method = word(rt, table + 0x40u);
-        give_pair(ctx, method, table);
-        const u32 low = call(rt, ctx, method, {object});
-        const u32 high = given_high(ctx);
-        call(rt, ctx, 0x08ABE53Cu, {low, high, frame.at(0xCu), 0x80u});
-    } else {
-        const u32 method = word(rt, table + 0x3Cu);
-        give_pair(ctx, method, table);
-        const u32 number = call(rt, ctx, method, {object});
-        call(rt, ctx, 0x08ABE760u, {number, frame.at(0xCu), 0x80u});
-    }
-    assign_string_r07(rt, ctx, out, frame.at(0u), frame.at(0xCu), 1u);
-}
-
 // (out, count, slot): with count > 0, formats the slot object's 64-bit virtual +0x40 value (instance of 0x08A82A5C) or
 // its sign-extended +0x3C value with 0x08ABE8B8 and assigns the text to `out` as a string.
 void func_08A1FBA0(Runtime &rt, AllegrexContext &ctx) {
@@ -209,7 +180,6 @@ void func_08A4AAA4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 GT_DECOMP(0x08A1F7C0u, gt::game::st_08A1F7C0::func_08A1F7C0, gt::ReturnKind::Word);
-/*RW 08A1F8FC*/
 GT_DECOMP(0x08A1FBA0u, gt::game::st_08A1F7C0::func_08A1FBA0, gt::ReturnKind::Word);
 GT_DECOMP(0x08A1FCECu, gt::game::st_08A1F7C0::func_08A1FCEC, gt::ReturnKind::Word);
 GT_DECOMP(0x08A235F8u, gt::game::st_08A1F7C0::func_08A235F8, gt::ReturnKind::Word);

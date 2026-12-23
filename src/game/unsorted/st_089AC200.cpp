@@ -71,34 +71,6 @@ void func_089AF5E8(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, guest::heap_unlock, {0x08CF4ACCu});
 }
 
-// Re-points the weak reference at +0x50 of `self` to what 0x089A95D0 finds for `source` (only if 0x089BD4DC and 0x089AAC8C
-// agree). With no source, or nothing at word(+0x40) + 4, the reference is just released and cleared.
-void func_089AFE84(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    bool linked = false;
-    if (source != 0u) {
-        const u32 link = word(rt, self + 0x40u);
-        const u32 target = link != 0u ? word(rt, link + 4u) : 0u;
-        give(ctx, target);
-        linked = target != 0u;
-    }
-    if (!linked) {
-        const u32 held = word(rt, self + 0x50u);
-        if (held != 0u) call(rt, ctx, guest::object_release_weak, {held});
-        put(rt, self + 0x50u, 0u);
-        return;
-    }
-    const u32 wanted = call(rt, ctx, 0x089BD4DCu, {source});
-    if (call(rt, ctx, 0x089AAC8Cu, {self}) != wanted) return;
-    const u32 found = call(rt, ctx, 0x089A95D0u, {source});
-    if (found != 0u) call(rt, ctx, guest::object_retain_weak, {found});
-    const u32 held = word(rt, self + 0x50u);
-    if (held != 0u) call(rt, ctx, guest::object_release_weak, {held});
-    put(rt, self + 0x50u, found);
-}
-
 // Under the heap lock, replaces the object in the weak slot at +0x44 of `self` by `incoming`: tells 0x08968E00 about the old
 // one (0) and the new one (1), and moves the weak reference.
 void func_089B05F8(Runtime &rt, AllegrexContext &ctx) {
@@ -275,7 +247,6 @@ void func_089B30F8(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089AC200u, gt::game::st_089AC200::func_089AC200, gt::ReturnKind::Word);
 GT_DECOMP(0x089AF5E8u, gt::game::st_089AC200::func_089AF5E8, gt::ReturnKind::Word);
-/*RW 089AFE84*/
 GT_DECOMP(0x089B05F8u, gt::game::st_089AC200::func_089B05F8, gt::ReturnKind::Word);
 GT_DECOMP(0x089B25B4u, gt::game::st_089AC200::func_089B25B4, gt::ReturnKind::Word);
 GT_DECOMP(0x089B30F8u, gt::game::st_089AC200::func_089B30F8, gt::ReturnKind::Word);

@@ -217,43 +217,6 @@ void func_08AB3774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = hi;
 }
 
-// func_0889A4F0(this): s = this[4]; a null s leaves v0 alone (v1 = 4). The strong counter at s + 4 is decremented (ll / sc, one thread: a plain load and store), v0 = 1; when it was 1 the virtual slot +8 of s runs on s, then the weak counter at s + 8 is decremented the same
-// way (v0 = 1) and, when it was 1, the virtual slot +0xC runs on s as a tail call (v0 = the vtable, v1 = s + 8).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null s (the `beqz s0` at 0x0889A500: return with v1 = 4), a strong counter above 1 (`bne a0, v0` at 0x0889A51C) and a weak counter above 1 (0x0889A54C) never ran: every compared case released both counters and took the final tail call (0x0889A554-0x0889A568); the three early returns are read from the asm only.
-void func_0889A4F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t target = 0u, shared = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        shared = word(rt, self + 4u);
-        ctx.gpr[16] = shared;
-        ctx.gpr[3] = shared + 4u;
-        if (shared == 0u) return;
-        const std::uint32_t strong = word(rt, shared + 4u);
-        put(rt, shared + 4u, strong - 1u);
-        ctx.gpr[2] = 1u;
-        ctx.gpr[4] = strong;
-        if (strong != 1u) return;
-        const std::uint32_t vtable = word(rt, shared);
-        const std::uint32_t function = word(rt, vtable + 8u);
-        ctx.gpr[3] = vtable;
-        ctx.gpr[2] = function;
-        (void)call_keep(rt, ctx, function, {shared});
-        ctx.gpr[3] = shared + 8u;
-        const std::uint32_t weak = word(rt, shared + 8u);
-        put(rt, shared + 8u, weak - 1u);
-        ctx.gpr[2] = 1u;
-        ctx.gpr[4] = weak;
-        if (weak != 1u) return;
-        const std::uint32_t final_vtable = word(rt, shared);
-        ctx.gpr[2] = final_vtable;
-        ctx.gpr[4] = shared;
-        target = word(rt, final_vtable + 0xCu);
-    }
-    tail_call(ctx, target, {shared});
-}
-
 // func_08BD67B8(this): this[0] = D_08CC55E0; s = this[0x14]; when set: the strong counter at s + 4 is decremented (ll / sc), and when it was 1 the virtual slot +8 of s runs on s, then the weak counter at s + 8 is decremented and, when it was 1, the slot +0xC runs on s;
 // then func_08BAEF88(this) and a tail call to func_08B64654(this).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared pointer s is never null (the `beqz s0` at 0x08BD67D8 skips the counters) and its strong counter is never 1 (the virtual slot +8, the weak counter and the slot +0xC, 0x08BD6804-0x08BD683C, never ran) -> read from the asm only.
@@ -387,40 +350,6 @@ void func_088AF1D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (array == 0u) return;
     destroy_elements(rt, ctx, self + 0x10u, array, 0x440u);
     put(rt, self + 0x10u, 0u);
-}
-
-// func_088A11F8(this): this[0] = D_08CC27E8; the block this[0xC], when set, is freed with func_08B61FC0; the object o = this[8], when set, has its vtable slot 4 called with (o); the array this[4], when set, is destroyed from its last element to the first (0x7C-byte elements: the
-// vtable slot 0 called with the element, the count at array[-1]) and its block freed with func_08B61FC0(first - 4); this[0] = D_08CC2990; the tail call is func_08B64654(this).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the block this[0xC], the object this[8] and the array this[4] are never null (the `beqz a0` at 0x088A121C, the `beql a0` at 0x088A1230 and the `beqz a1` at 0x088A124C skip them) and the array is never empty (`beq a1, s0` at 0x088A126C).
-void func_088A11F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegs saved(ctx);
-        ctx.gpr[18] = self;
-        ctx.gpr[2] = 0x08CC27E8u;
-        const std::uint32_t block = word(rt, self + 0xCu);
-        ctx.gpr[4] = block;
-        put(rt, self, 0x08CC27E8u);
-        if (block != 0u) (void)call_keep(rt, ctx, 0x08B61FC0u, {block});
-        const std::uint32_t object = word(rt, self + 8u);
-        ctx.gpr[4] = object;
-        if (object != 0u) {
-            const std::uint32_t vtable = word(rt, object);
-            const std::uint32_t function = word(rt, vtable + 4u);
-            ctx.gpr[3] = vtable;
-            ctx.gpr[2] = function;
-            (void)call_keep(rt, ctx, function, {object});
-        }
-        const std::uint32_t array = word(rt, self + 4u);
-        ctx.gpr[5] = array;
-        ctx.gpr[2] = 0x08CC0000u;
-        if (array != 0u) destroy_elements(rt, ctx, self + 4u, array, 0x7Cu);
-        ctx.gpr[2] = 0x08CC2990u;
-        put(rt, self, 0x08CC2990u);
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08B64654u, {self});
 }
 
 // func_08BE46A8(this): s = this[0xC]; a null s leaves v0 alone; else func_08BE427C(s + 0x98), func_08B28BE0(s + 0x6C), func_08B2C3BC(s + 8); the shared object p = s[1], when set: its strong counter at p + 4 is decremented (ll / sc, one thread: a plain load and store) and, when it was 1,
@@ -651,13 +580,11 @@ HOT87(0x0894D934u, func_0894D934, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x08AC2BD8u, func_08AC2BD8, Word);
 HOT87(0x08BE0724u, func_08BE0724, Word);
 HOT87(0x08AB3774u, func_08AB3774, DoubleWord);
-HOT87N(0x0889A4F0u, func_0889A4F0, Word);
 HOT87N(0x08BD67B8u, func_08BD67B8, Word);
 // Not registered (no compared case changed memory): HOT87(0x08B8ECACu, func_08B8ECAC, Word);
 HOT87(0x08A83AC0u, func_08A83AC0, Word);
 HOT87(0x08898D30u, func_08898D30, Word);
 HOT87N(0x088AF1D0u, func_088AF1D0, Word);
-HOT87N(0x088A11F8u, func_088A11F8, Word);
 HOT87(0x08BE46A8u, func_08BE46A8, Word);
 // Not registered (its case swallows the compared calls of its decompiled descendants: the destructor chain of this[0xEC]; compared 4, equal 4): HOT87(0x0880D564u, func_0880D564, Word);
 // Not registered (every case stops at a sleep that would block (not comparable)): HOT87(0x0883B600u, func_0883B600, Word);

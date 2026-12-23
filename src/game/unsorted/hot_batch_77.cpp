@@ -368,15 +368,12 @@ void record_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::u
 
 // func_XXXXXXXX (holder apply): see holder_apply.
 void func_08A224C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8784u, 0x08AB8790u); }
-void func_08A225B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB879Cu, 0x08AB87A8u); }
 void func_08A22698(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8738u, 0x08AB8744u); }
 void func_08A22780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB87D0u, 0x08AB87D8u); }
 void func_08A22868(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB87E0u, 0x08AB87ECu); }
 void func_08A22950(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB87F8u, 0x08AB8804u); }
 void func_08A22A38(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8810u, 0x08AB881Cu); }
 void func_08A22B20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8828u, 0x08AB8834u); }
-void func_08A22C08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { holder_apply(rt, ctx, 0x08AB8840u, 0x08AB884Cu); }
-
 // func_XXXXXXXX (guarded static object with a size): see guarded_static_sized.
 void func_08B9FC30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D75678u, 0x08D75BBCu, 0x08CA0198u, 0x08B9FBECu, 3u, 0x08CC0CE0u, 0x08B9D41Cu); }
 void func_08B9FE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { guarded_static_sized(rt, ctx, 0x08D75458u, 0x08D75BD0u, 0x08CA019Cu, 0x08B9FE00u, 4u, 0x08CC0BD0u, 0x08B9D648u); }
@@ -473,14 +470,12 @@ void func_08C1344C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { pt
 
 #define HOT77(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_77::name, gt::ReturnKind::kind)
 HOT77(0x08A224C8u, func_08A224C8, Word);
-HOT77(0x08A225B0u, func_08A225B0, Word);
 HOT77(0x08A22698u, func_08A22698, Word);
 HOT77(0x08A22780u, func_08A22780, Word);
 HOT77(0x08A22868u, func_08A22868, Word);
 HOT77(0x08A22950u, func_08A22950, Word);
 HOT77(0x08A22A38u, func_08A22A38, Word);
 HOT77(0x08A22B20u, func_08A22B20, Word);
-HOT77(0x08A22C08u, func_08A22C08, Word);
 HOT77(0x08B9FC30u, func_08B9FC30, Word);
 HOT77(0x08B9FE44u, func_08B9FE44, Word);
 HOT77(0x08BA1704u, func_08BA1704, Word);

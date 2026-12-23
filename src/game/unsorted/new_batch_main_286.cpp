@@ -1506,80 +1506,6 @@ void dispatch_anim(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u
     call_set(rt, ctx, 0x0886F854u, {frame.at(0x40u), arg, command});
     call_set(rt, ctx, 0x0886F894u, {part5, frame.at(0x40u)});
 }
-void func_0886ECD4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    const u32 command = ctx.gpr[6];
-    GuestFrame frame(ctx, 0xA0u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x98u}, {21u, 0x94u},
-                                           {20u, 0x90u}, {16u, 0x80u}});
-    ctx.gpr[19] = self;
-    ctx.gpr[18] = command;
-    ctx.gpr[17] = arg;
-    if (call_set(rt, ctx, 0x0886B1CCu, {word(rt, self + 0x1Cu)}) != 0u) return;  // v0 = the guard's result
-    const u32 part2 = call_set(rt, ctx, 0x0886A9A0u, {self, 2u});
-    const u32 part5 = call_set(rt, ctx, 0x0886A9A0u, {self, 5u});
-    const u32 tag = call_set(rt, ctx, 0x08AC2690u, {command});
-    if (tag == tag_of('D', 'C', 'O', 'P')) {
-        dispatch_token_pair(rt, ctx, frame, self, command, 0x10u, 0x0Cu, 0x088730B0u);
-        return;
-    }
-    if (tag > tag_of('D', 'C', 'O', 'P')) {
-        if (tag == tag_of('P', 'O', 'S', 'X')) {
-            if (part2 == 0u) {
-                ctx.gpr[2] = 0u;  // the comparison's sltu result
-                return;
-            }
-            dispatch_position(rt, ctx, frame, self, command, 0x38u, 0x34u);
-            return;
-        }
-        if (tag > tag_of('P', 'O', 'S', 'X')) {
-            if (tag == tag_of('P', 'O', 'S', 'Y')) {
-                if (part2 == 0u) {
-                    ctx.gpr[2] = tag_of('P', 'O', 'S', 'Z');  // the constant the delay slot left
-                    return;
-                }
-                dispatch_position(rt, ctx, frame, self, command, 0x30u, 0x2Cu);
-                return;
-            }
-            ctx.gpr[2] = tag_of('P', 'O', 'S', 'Z');
-            if (tag != tag_of('P', 'O', 'S', 'Z')) return;
-            if (part2 == 0u) return;
-            dispatch_position(rt, ctx, frame, self, command, 0x28u, 0x24u);
-            return;
-        }
-        ctx.gpr[2] = tag_of('D', 'C', 'O', 'T');
-        if (tag != tag_of('D', 'C', 'O', 'T')) return;
-        dispatch_token_pair(rt, ctx, frame, self, command, 0x08u, 0x04u, 0x08873260u);
-        return;
-    }
-    if (tag == tag_of('C', 'A', 'M', 'S')) {
-        const u32 first = frame.at(0x20u);
-        const u32 scene = word(rt, self + 0x70u);
-        call_set(rt, ctx, 0x08AC2730u, {first, command, 0u});
-        const u32 flag = call_set(rt, ctx, 0x08AC2894u, {first});
-        rt.memory().store8(scene + 0x7Cu, static_cast<std::uint8_t>(flag));
-        call_set(rt, ctx, 0x08AC26DCu, {first});
-        const u32 second = frame.at(0x1Cu);
-        const u32 scene2 = word(rt, self + 0x70u);
-        call_set(rt, ctx, 0x08AC2730u, {second, command, 1u});
-        call_setf(rt, ctx, 0x08AC28E8u, {second}, {});
-        put_float(rt, scene2 + 0x80u, ctx.fpr[0]);
-        call_set(rt, ctx, 0x08AC26DCu, {second});
-        const u32 scene3 = word(rt, self + 0x70u);
-        put_float(rt, scene3 + 0x84u, 1.0f);
-        ctx.gpr[2] = scene3;  // v0 = the last scene load
-        return;
-    }
-    if (tag == tag_of('C', 'M', 'O', 'F')) {
-        dispatch_token_pair(rt, ctx, frame, self, command, 0x18u, 0x14u, 0x08873194u);
-        return;
-    }
-    ctx.gpr[2] = tag_of('A', 'N', 'I', 'M');
-    if (tag != tag_of('A', 'N', 'I', 'M')) return;
-    dispatch_anim(rt, ctx, frame, self, arg, command, part2, part5);
-}
-
 // --- 0x088B3834 ---
 // A factory over a global pooled allocator. The pool state is at 0x08D75F5C (K below): a vector of chunk pointers (+4 begin,
 // +8 end), a circular free list of {next, size-in-8-byte-units} nodes (+0x14 head), the next chunk's size (+0x18), the units
@@ -1972,7 +1898,6 @@ void func_08C7759C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN251(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_251::name, gt::ReturnKind::kind)
-NEWMAIN251(0x0886ECD4u, func_0886ECD4, Word);
 NEWMAIN251(0x088B3834u, func_088B3834, Word);
 NEWMAIN251(0x08C7759Cu, func_08C7759C, Word);
 

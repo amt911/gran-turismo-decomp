@@ -148,43 +148,6 @@ void format_converted(Runtime &rt, AllegrexContext &ctx, u32 lookup, u32 message
 // 0x08851670 (a0 = the output string, a1 = the first source object, a3 = the second source object): converts both sources
 // (0x088547C4/0x08854678), combines them with 0x088A78B4 and assigns the formatted result. v0 = the release.
 
-// 0x08891984 (a0 = self): fills +0x24/+0x28 from two calls over the object at +0xC, submits a whole record (the indexed entry
-// at +0x44, the words at +4..+0x18, t2 = 1) to 0x0888FBD8, runs two more helpers on the same entry and 0x0889605C/0x088963C4
-// on the value read from +0x24, then writes the command word into the indexed slot at +0x50 and sets the byte at +0x6B.
-void func_08891984(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 first = call(rt, ctx, 0x088984D4u, {word(rt, self + 0xCu), word(rt, self + 0x18u)});
-    put(rt, self + 0x24u, first);
-    const u32 second = call(rt, ctx, 0x088984D4u, {word(rt, self + 0xCu), word(rt, self + 0x1Cu)});
-    // Every argument is loaded before the store to +0x28 (the jal's delay slot): the indexed entry may alias it.
-    const u32 entry = word(rt, self + (word(rt, self + 0x70u) << 2) + 0x44u);
-    const u32 arg_c = word(rt, self + 0xCu);
-    const u32 arg_10 = word(rt, self + 0x10u);
-    const u32 arg_14 = word(rt, self + 0x14u);
-    const u32 arg_18 = word(rt, self + 0x18u);
-    const u32 arg_8 = word(rt, self + 8u);
-    const u32 arg_4 = word(rt, self + 4u);
-    put(rt, self + 0x28u, second);
-    call(rt, ctx, 0x0888FBD8u, {entry, arg_4, arg_8, arg_c, arg_10, arg_14, 1u, arg_18});
-    const u32 key = word(rt, self + 0x24u);
-    ctx.gpr[18] = key;
-    const u32 first_value =
-        call(rt, ctx, 0x08890C5Cu, {word(rt, self + (word(rt, self + 0x70u) << 2) + 0x44u), 0u});
-    ctx.gpr[17] = first_value;
-    const u32 second_value =
-        call(rt, ctx, 0x08890B20u, {word(rt, self + (word(rt, self + 0x70u) << 2) + 0x44u), 0u});
-    call(rt, ctx, 0x0889605Cu, {key, first_value, second_value});
-    call(rt, ctx, 0x088963C4u, {word(rt, self + 0x24u)});
-    const u32 slot = self + (word(rt, self + 0x70u) << 2);
-    put(rt, slot + 0x50u, 0x481907FFu);
-    put8(rt, self + 0x6Bu, 1u);
-    ctx.gpr[2] = 0x481907FFu;
-    ctx.gpr[3] = slot;
-}
-
 // 0x088BEB4C (a0 = self, f12 = scale): v0 of 0x088BE9C4 chooses; zero interpolates two angles of the object at self+0x14 by the
 // scale and adds the scale in 0x088BB5C4, otherwise the value it leaves in the frame is clamped to [-1, 1], scaled by the float
 // at +0x28C of that object, offset by the scale and floored at 0.1. f0 = the angle.
@@ -259,4 +222,3 @@ void func_08891984(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW956(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_956_p14::name, gt::ReturnKind::kind)
 
-NEW956(0x08891984u, func_08891984, Word);

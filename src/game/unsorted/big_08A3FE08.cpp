@@ -30,35 +30,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
     return result;
 }
 
-void func_08A3FE08(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 result_slot = ctx.gpr[4];
-    const u32 self_ref = ctx.gpr[5];
-    const u32 source_ref = frame.at(0);
-    const u32 clone_ref = frame.at(4);
-    call_keep(rt, ctx, 0x08A3F76Cu, {source_ref, self_ref});
-    call_keep(rt, ctx, 0x08A3F988u, {clone_ref});
-    const u32 source = word(rt, source_ref);
-    u32 clone = word(rt, clone_ref);
-    if (source == 0u) {
-        call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CADA50u});
-        clone = word(rt, clone_ref);
-    }
-    if (clone == 0u) call_keep(rt, ctx, 0x08A5BB7Cu, {0x08CADA84u});
-    const u32 member = word(rt, source + 0x14u);
-    const u32 table = word(rt, member);
-    const u32 answer = call_keep(rt, ctx, word(rt, table + 0x10u), {member}).v0;
-    put(rt, clone + 0x14u, answer);
-    // 0xED bytes from +0x18: 0xE0 as words (or halfwords), then the 13-byte tail. Same bytes either way.
-    for (u32 offset = 0x18u; offset < 0x18u + 0xEDu; ++offset)
-        rt.memory().store8(clone + offset, static_cast<std::uint8_t>(rt.memory().load8(source + offset)));
-    if (result_slot != clone_ref) call_keep(rt, ctx, 0x08A5BAD8u, {result_slot, word(rt, clone_ref)});
-    call_keep(rt, ctx, 0x08A5B9ECu, {clone_ref});
-    call_keep(rt, ctx, 0x08A5B9ECu, {source_ref});
-}
-
 } // namespace
 } // namespace big_08A3FE08
 } // namespace gt::game
 
-GT_DECOMP(0x08A3FE08u, gt::game::big_08A3FE08::func_08A3FE08, gt::ReturnKind::Word);

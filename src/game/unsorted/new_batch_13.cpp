@@ -246,22 +246,6 @@ void func_088824F8(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, word(rt, self + 0xCu) + 0xFD0u, ctx.fpr[0]);
 }
 
-// 0x08893DD0 (a0 = holder, a1 = an output record): the count at word(*a0) + 4 is stored at a1 and that many 32-byte rows of
-// word(*a0) + 8 are copied after it (0x08B79A88); v0 = a1 + 4 + count * 32.
-void func_08893DD0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 out = ctx.gpr[5];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = out + 4u;
-    const u32 container = word(rt, self);
-    put(rt, out, word(rt, container + 4u));
-    call(rt, ctx, 0x08B79A88u, {out + 4u, word(rt, container + 8u), word(rt, container + 4u) << 5});
-    const u32 row_count = word(rt, word(rt, self) + 4u);
-    ctx.gpr[2] = out + 4u + (row_count << 5);
-}
-
 // 0x088BBCF8 (a0 unused, a1 = an object, a2 = an output float or 0): 0x088BBC40(a1) decides; when it answers, an output is asked
 // for through 0x088BBC70(a1, 1) and the object's float field copied to it, and f0 = the float at word(a1 + 0x24) + 0x1C. Nothing
 // found leaves f0 = 0.
@@ -759,7 +743,6 @@ NEW13(0x08C5ADECu, func_08C5ADEC, Word);
 NEW13(0x0883D8C8u, func_0883D8C8, Word);
 NEW13(0x0883F8E8u, func_0883F8E8, Word);
 NEW13(0x088824F8u, func_088824F8, Word);
-NEW13(0x08893DD0u, func_08893DD0, Word);
 NEW13(0x088BBD58u, func_088BBD58, Float);
 NEW13(0x088D2BC8u, func_088D2BC8, Float);
 NEW13(0x088DE874u, func_088DE874, Word);

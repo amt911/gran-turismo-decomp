@@ -395,23 +395,6 @@ void construct_through_holder(Runtime &rt, AllegrexContext &ctx, u32 construct, 
 // (0x08891EF8); then a three-word record {0xB, byte at +8, a2 at +0xC} goes to 0x088936A4(word(this + 0x18), record) and its
 // result is v0.
 
-// 0x08890C5C (a0 = this): 0x08890AC0(this) gives `first`, then 0x0888F548(this) gives `answer`. The second jal's delay slot
-// sets s0 = first before that call runs, so `first` (not `answer`) is the base of the word at first + 8. The word at answer + 4
-// (byte-reversed) selects: when it is zero the word at first + 8 (reversed) plus word(this) is the value, otherwise the word
-// at first + 8; the result comes back byte-reversed again, in v0.
-void func_08890C5C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    const u32 first = call(rt, ctx, 0x08890AC0u, {self, ctx.gpr[5]});
-    ctx.gpr[16] = first;
-    const u32 answer = call(rt, ctx, 0x0888F548u, {self});
-    u32 value = word(rt, first + 8u);
-    if (swapped(word(rt, answer + 4u)) == 0u) value = swapped(swapped(value) + word(rt, self));
-    put(rt, frame.at(0u), value);
-    ctx.gpr[2] = swapped(word(rt, frame.at(0u)));
-}
-
 // 0x088DC718 (a0 = this): 0x088E4AA8(word(this + 0x640)) decides: the halfword at word(this + 0x130) + 0x10 goes to its
 // +0xA, or its +0xA is cleared; then word(this + 0x640), when present, takes (0xB, 1, 0) as a tail call (0x088E4360).
 
@@ -459,4 +442,3 @@ void func_08890C5C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p11::name, gt::ReturnKind::kind)
-NEW14(0x08890C5Cu, func_08890C5C, Word);

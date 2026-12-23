@@ -1930,9 +1930,7 @@ void func_089F8B2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { sc
 void func_08A05D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { scan_block<0x08CA8E4Cu, 0x08CA8EC4u>(rt, ctx); }
 void func_0896ED94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_a<0x40000000u, 0x08CA2AE4u>(rt, ctx); }
 void func_0896EFAC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_a<0x80000000u, 0x08CA2AF0u>(rt, ctx); }
-void func_0896F5AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_b<0x04000000u, 0x08CA2B20u>(rt, ctx); }
 void func_0896F7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { flag_dispatch_b<0x08000000u, 0x08CA2B28u>(rt, ctx); }
-void func_0897006C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { notify_then_gate_b<0x10000000u, 0x08CA2B54u, 0u>(rt, ctx); }
 void func_089702C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { notify_then_gate_b<0x20000000u, 0x08CA2B64u, 1u>(rt, ctx); }
 void func_0896F9DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_call_c<0x08CA2B30u>(rt, ctx); }
 void func_0896FE3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { object_call_c<0x08CA2B48u>(rt, ctx); }
@@ -2009,9 +2007,7 @@ HOT93(0x089F8B2Cu, func_089F8B2C, Word);
 HOT93(0x08A05D3Cu, func_08A05D3C, Word);
 HOT93(0x0896ED94u, func_0896ED94, Word);
 HOT93(0x0896EFACu, func_0896EFAC, Word);
-HOT93(0x0896F5ACu, func_0896F5AC, Word);
 HOT93(0x0896F7C4u, func_0896F7C4, Word);
-HOT93(0x0897006Cu, func_0897006C, Word);
 HOT93(0x089702C8u, func_089702C8, Word);
 HOT93(0x0896F9DCu, func_0896F9DC, Word);
 HOT93(0x0896FE3Cu, func_0896FE3C, Word);

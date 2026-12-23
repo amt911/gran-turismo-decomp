@@ -141,35 +141,6 @@ void func_08979A6C(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08A5BC6Cu, {});
 }
 
-// When the flag at a0 + 0x198 is set, calls virtual +0xCC of each non-null pointer of the four at +0x19C with two
-// temporary holders, after filling one of them from the object's view.
-void func_08979C60(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 enabled = u8_at(rt, self + 0x198u);
-    give(ctx, enabled);
-    if (enabled == 0u) return;
-    const u32 view_slot = frame.at(0u), converted = frame.at(4u), name = frame.at(8u), value = frame.at(0xCu);
-    call(rt, ctx, 0x08A76AACu, {name, 0x08CF6ED8u});
-    call(rt, ctx, 0x08A76AA0u, {value});
-    put(rt, view_slot, call(rt, ctx, 0x08977260u, {self}));
-    call(rt, ctx, 0x089AB244u, {converted, view_slot});
-    const u32 contents = word(rt, converted);
-    if (value != converted) call(rt, ctx, guest::holder_reset, {value, contents});
-    call(rt, ctx, guest::holder_destroy, {converted});
-    u32 slot = self + 0x19Cu;
-    for (u32 i = 0u; i != 4u; ++i, slot += 4u) {
-        const u32 object = word(rt, slot);
-        give(ctx, object);
-        if (object == 0u) continue;
-        const u32 table = word(rt, object);
-        give(ctx, table);
-        call(rt, ctx, word(rt, table + 0xCCu), {object, name, 1u, value});
-    }
-    call(rt, ctx, guest::holder_destroy, {value});
-    call(rt, ctx, guest::holder_destroy, {name});
-}
-
 // Constructor from a 3x3 float matrix a1: base 0x08A76ACC, vtable 0x08CB8E48, then copies the matrix to +0x14, column by column.
 void func_0897D76C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0), source = argument(ctx, 1);
@@ -288,7 +259,6 @@ GT_DECOMP(0x08979410u, gt::game::st_08979060::func_08979410, gt::ReturnKind::Wor
 GT_DECOMP(0x08979910u, gt::game::st_08979060::func_08979910, gt::ReturnKind::Word);
 GT_DECOMP(0x0897999Cu, gt::game::st_08979060::func_0897999C, gt::ReturnKind::Word);
 GT_DECOMP(0x08979A6Cu, gt::game::st_08979060::func_08979A6C, gt::ReturnKind::Word);
-/*RW 08979C60*/
 GT_DECOMP(0x0897D76Cu, gt::game::st_08979060::func_0897D76C, gt::ReturnKind::Word);
 GT_DECOMP(0x0897E0ACu, gt::game::st_08979060::func_0897E0AC, gt::ReturnKind::Word);
 GT_DECOMP(0x0897E404u, gt::game::st_08979060::func_0897E404, gt::ReturnKind::Word);

@@ -74,70 +74,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08896228 (a0 = the object): when its word +0x6C is set and its virtual +0x24 returns non-zero, copies the 32 bytes that
-// 0x08892BB10 gives for word +0x6C into a frame buffer, runs 0x0892B538 and 0x0892B4B0 on the object +0x100 with that buffer,
-// and returns 1 only when 0x0892B538 returned non-zero and the buffer's halfwords +8 and +0xA are both <= 0 (else 0).
-void func_08896228(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x20u}});
-    put(rt, frame.at(0x24u), ctx.gpr[31]);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    u32 result = 0u;
-    if (word(rt, self + 0x6Cu) != 0u) {
-        const u32 vtable = word(rt, self);
-        ctx.gpr[3] = vtable;
-        call_here(rt, ctx, word(rt, vtable + 0x24u));
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[4] = word(rt, self + 0x6Cu);
-            call_here(rt, ctx, 0x0892BB10u);
-            const u32 source = ctx.gpr[2];
-            const u32 buffer = frame.at(0u);
-            // The 32-byte copy: halfword steps when the source is not word-aligned, word steps otherwise; each step loads before it stores.
-            if ((source & 3u) != 0u) {
-                for (u32 offset = 0u; offset < 0x20u; offset += 8u) {
-                    const auto h0 = load16(source + offset);
-                    const auto h1 = load16(source + offset + 2u);
-                    const auto h2 = load16(source + offset + 4u);
-                    const auto h3 = load16(source + offset + 6u);
-                    store16(buffer + offset, h0);
-                    store16(buffer + offset + 2u, h1);
-                    store16(buffer + offset + 4u, h2);
-                    store16(buffer + offset + 6u, h3);
-                }
-            } else {
-                for (u32 offset = 0u; offset < 0x20u; offset += 0x10u) {
-                    const u32 w0 = word(rt, source + offset);
-                    const u32 w1 = word(rt, source + offset + 4u);
-                    const u32 w2 = word(rt, source + offset + 8u);
-                    const u32 w3 = word(rt, source + offset + 0xCu);
-                    put(rt, buffer + offset, w0);
-                    put(rt, buffer + offset + 4u, w1);
-                    put(rt, buffer + offset + 8u, w2);
-                    put(rt, buffer + offset + 0xCu, w3);
-                }
-            }
-            const u32 next = self + 0x100u;
-            ctx.gpr[16] = next;
-            ctx.gpr[4] = next;
-            ctx.gpr[5] = buffer;
-            call_here(rt, ctx, 0x0892B538u);
-            const bool found = ctx.gpr[2] != 0u;
-            ctx.gpr[4] = next;
-            ctx.gpr[5] = buffer;
-            call_here(rt, ctx, 0x0892B4B0u);
-            if (found) {
-                const s32 first = static_cast<s32>(sext(load16(buffer + 8u), 16));
-                if (first <= 0) {
-                    const s32 second = static_cast<s32>(sext(load16(buffer + 0xAu), 16));
-                    result = second > 0 ? 0u : 1u;
-                }
-            }
-        }
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[3] = result;
-}
 // 0x08941784 (a0, a1, a2 = three float outputs; f12 = c, f13 = a, f14 = d, f15 = b): the outputs are zeroed (a2, a1, a0 in that order),
 // then when a, b, c and d are non-zero, d > c, b > a, A = a*d - b*c > 0 and N = d*a*a - c*b*b <= 0, it writes
 // a2 = H(q), a0 = -(p*p)/q and a1 = -H(q) * H(p*p/q), where p = N/(2A), q = a*b*(b-a)/A, and H is the float helper 0x08B49D7C (f12 in, f0 out).
@@ -194,6 +130,5 @@ void func_089C8680(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT287(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_287::name, gt::ReturnKind::kind)
-HOT287(0x08896228u, func_08896228, Word);
 HOT287(0x08941784u, func_08941784, Word);
 // HOT287(0x089C8680u, func_089C8680, Word);  // no comparable synthetic case yet

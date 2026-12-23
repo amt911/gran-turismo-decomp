@@ -942,28 +942,6 @@ void func_08BDABCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
 }
 
-// func_088A0DD4(index = a0, flag = a1, value = a2, a3, t0, t1): picks a string by `index` (0-10; anything else gives a2 = 0) and tail-jumps to func_08B3767C(a3, t0, string, value) (t1 in t0's slot... the original moves a3 = t1 and a2 = the string pointer, a0 = a3, a1 = t0, a3 = value). Indices 8 and 9 also load t0 = 0x72 when `flag` is non-zero and 0x66 when it is zero. The jump table is at 0x08C89CB0 (entries 0..10 -> 0x08CA08DC, E8, F8, 0908, 091C, 092C, 0938, 0948, 0958, 096C, 08CC). Nothing is stored.
-// Branches the routes do not take (checked against the asm by hand): indices 8 and 9 (t0 = 0x72 / 0x66 by `flag`) and indices of 11 and above.
-void func_088A0DD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    (void)rt;
-    static constexpr std::uint32_t kStrings[11] = {0x08CA08DCu, 0x08CA08E8u, 0x08CA08F8u, 0x08CA0908u, 0x08CA091Cu, 0x08CA092Cu,
-                                                    0x08CA0938u, 0x08CA0948u, 0x08CA0958u, 0x08CA096Cu, 0x08CA08CCu};
-    const std::uint32_t index = ctx.gpr[4], flag = ctx.gpr[5], value = ctx.gpr[6], a3 = ctx.gpr[7], t0 = ctx.gpr[8], t1 = ctx.gpr[9];
-    std::uint32_t text = 0u, fifth = t0;
-    ctx.gpr[9] = value;
-    if (index < 11u) {
-        text = kStrings[index];
-        ctx.gpr[2] = lui_of(text);
-        if (index == 8u || index == 9u) {
-            ctx.gpr[3] = flag != 0u ? 0x72u : 0x66u;
-            fifth = ctx.gpr[3];
-        }
-    }
-    (void)t1;
-    ctx.gpr[6] = text;
-    tail_call(ctx, 0x08B3767Cu, {a3, t0, text, value, fifth});
-}
-
 // func_088D1BD0(object = a0, vector = a1, a2, source = a3, t0, f12 = step): vector[1] += 3.0f; r = func_088FBA1C(source, vector, sp + 0xC) (the frame words at +0xC / +0x10 start as 0 / -1); when r >= 0 object[0] and object[1] = r (0.0f when r is not above zero), g = func_088FAFD8(source), and when func_088FB100(source, 0, f12 = object[0], f13 = g) is above zero the four words +0x10 .. +0x1C are 1. With step != 0: n = trunc(step / func_088FB028(source)) + (step > 0) goes to the four words, otherwise nothing (step == 0 leaves them); with byte t0 == 1 the four words are zeroed. Then v = func_088FB1B4(source, f12 = object[0]) goes to object[0x30] and [0x2C], func_088D201C(a2) to [0x70] and the four words +0x184 .. +0x190 become 0x481907FF (v0).
 // Branches the routes do not take (checked against the asm by hand): step != 0 (the func_088FB028 division and the count) and mode == 1 (the four words zeroed); r < 0 (the object[0] block skipped).
 void func_088D1BD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1538,7 +1516,6 @@ HOT102(0x0895871Cu, func_0895871C, Word);
 HOT102(0x0895EEF8u, func_0895EEF8, Word);
 HOT102(0x089572C4u, func_089572C4, Word);
 HOT102(0x08BDABCCu, func_08BDABCC, Word);
-HOT102(0x088A0DD4u, func_088A0DD4, Word);
 HOT102(0x088D1BD0u, func_088D1BD0, Word);
 HOT102(0x0895F7C0u, func_0895F7C0, Word);
 HOT102(0x08A77940u, func_08A77940, Word);

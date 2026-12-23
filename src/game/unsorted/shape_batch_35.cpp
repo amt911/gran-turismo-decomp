@@ -309,30 +309,6 @@ void func_08881FCC(Runtime &rt, AllegrexContext &ctx) {
     if (object == 0u) return;
     gt::tail_call(ctx, 0x0889DD6Cu, {object, owner});
 }
-// Virtual call on the member object, if any.
-void func_088987BC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x40u);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x28u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object});
-}
-// Virtual call on the member object, if any.
-void func_088987E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x40u);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x2Cu);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object});
-}
 // Copies an RGB triple from a0+0x64 into a1 with alpha 0.
 void func_0889D30C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -346,18 +322,6 @@ void func_0889D30C(Runtime &rt, AllegrexContext &ctx) {
     const std::uint8_t blue = rt.memory().load8(self + 0x66u);
     rt.memory().store8(out + 3u, 0u);
     rt.memory().store8(out + 2u, blue);
-}
-// Virtual call on the member object, if any.
-void func_088A95A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x8u);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x18u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object});
 }
 // Flips the flag of entry a1 (1 - value).
 void func_088CB3F0(Runtime &rt, AllegrexContext &ctx) {
@@ -778,10 +742,7 @@ SHAPE35(0x08C55DD0u, func_08C55DD0, Word);
 SHAPE35(0x08C75580u, func_08C75580, Word);
 SHAPE35(0x08864718u, func_08864718, Word);
 SHAPE35(0x08881FCCu, func_08881FCC, Word);
-SHAPE35(0x088987BCu, func_088987BC, Word);
-SHAPE35(0x088987E0u, func_088987E0, Word);
 SHAPE35(0x0889D30Cu, func_0889D30C, Word);
-SHAPE35(0x088A95A4u, func_088A95A4, Word);
 SHAPE35(0x088CB3F0u, func_088CB3F0, DoubleWord);
 SHAPE35(0x088D9F88u, func_088D9F88, Word);
 SHAPE35(0x08909818u, func_08909818, Word);

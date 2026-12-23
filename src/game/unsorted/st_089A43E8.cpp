@@ -104,65 +104,6 @@ void func_089A44F0(Runtime &rt, AllegrexContext &ctx) {
     release_string_065(rt, ctx, word(rt, text), frame.at(0x0u));
 }
 
-// Stores the shared value *a2 (weak reference) under the string key a1 in the map at a0 + 0x154, inserting the key
-// if it is missing; a key that already holds a live value is left alone.
-void func_089A4EFC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 owner = argument(ctx, 0);
-    const u32 key = argument(ctx, 1);
-    const u32 value_at = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 given_value = word(rt, value_at);
-    if (given_value == 0u) {
-        give(ctx, given_value);
-        return;
-    }
-    const u32 map = owner + 0x154u;
-    const u32 found = call(rt, ctx, 0x08BF6204u, {map, key});
-    const u32 end = owner + 0x158u;
-    u32 slot;
-    if (found != end) {
-        slot = found + 0x14u;
-        const u32 held = word(rt, slot);
-        if (held != 0u) {
-            const u32 uses = word(rt, held + 4u);
-            if (uses != 0u) {
-                give(ctx, uses);
-                return;
-            }
-        }
-    } else {
-        u32 node = call(rt, ctx, 0x08BF6164u, {map, key});
-        bool insert = node == end;
-        if (!insert) {
-            const u32 text = word(rt, key);
-            const u32 length = word(rt, text - 0xCu);
-            const u32 node_text = word(rt, node + 0x10u);
-            const u32 node_length = word(rt, node_text - 0xCu);
-            const u32 shorter = node_length < length ? node_length : length;
-            s32 order = signed_of(length - node_length);
-            const u32 compared = call(rt, ctx, guest::memcmp, {text, word(rt, node + 0x10u), shorter});
-            if (compared != 0u) order = signed_of(compared);
-            insert = order < 0;
-        }
-        if (insert) {
-            const u32 entry = frame.at(0xCu);  // {key string, weak pointer}
-            call(rt, ctx, 0x08B88F44u, {entry, key});
-            put(rt, entry + 4u, 0u);
-            node = call(rt, ctx, 0x08BF70B4u, {map, node, entry});
-            const u32 pending = word(rt, entry + 4u);
-            if (pending != 0u) call(rt, ctx, guest::object_release_weak, {pending});
-            release_string_065(rt, ctx, word(rt, entry), frame.at(0x0u));
-        }
-        slot = node + 0x14u;
-    }
-    const u32 value = word(rt, value_at);
-    give(ctx, value);
-    if (value != 0u) call(rt, ctx, guest::object_retain_weak, {value});
-    const u32 old = word(rt, slot);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, slot, value);
-}
-
 // When *a2 is set and the map at a0 + 0x16C passes the 0x08BF63A8 check: finds the string key a1 (inserting a default
 // record if missing) and assigns *a2 to the holder at +0x14 of the record.
 void func_089A54A0(Runtime &rt, AllegrexContext &ctx) {
@@ -329,7 +270,6 @@ void func_089A7414(Runtime &rt, AllegrexContext &ctx) {
 
 GT_DECOMP(0x089A43E8u, gt::game::st_089A43E8::func_089A43E8, gt::ReturnKind::Word);
 GT_DECOMP(0x089A44F0u, gt::game::st_089A43E8::func_089A44F0, gt::ReturnKind::Word);
-/*RW 089A4EFC*/
 GT_DECOMP(0x089A54A0u, gt::game::st_089A43E8::func_089A54A0, gt::ReturnKind::Word);
 GT_DECOMP(0x089A56E0u, gt::game::st_089A43E8::func_089A56E0, gt::ReturnKind::Word);
 GT_DECOMP(0x089A5BCCu, gt::game::st_089A43E8::func_089A5BCC, gt::ReturnKind::Word);

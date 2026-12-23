@@ -95,21 +95,6 @@ void func_08C766B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // --- 56 bytes ---
 
-// 0x088910E4 (a0 = this): 0x088DAD00(this->0x8C, 0), then the object at this->0x94's virtual +0x20 (a tail call).
-void func_088910E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = self;
-        call_set(rt, ctx, 0x088DAD00u, {word(rt, self + 0x8Cu), 0u});
-    }
-    const u32 object = word(rt, self + 0x94u);
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    tail_call(ctx, word(rt, vtable + 0x20u), {object});
-}
-
 // 0x08899E50 (a0 = an output float, a1 = a holder): the object at holder->0xB04's virtual +0x64 (this + 0) into the output.
 void func_08899E50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -682,7 +667,6 @@ void func_08A8A690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
 NEW12(0x08C766B4u, func_08C766B4, Word);
-NEW12(0x088910E4u, func_088910E4, Word);
 NEW12(0x08899E50u, func_08899E50, Word);
 NEW12(0x088DC1B8u, func_088DC1B8, Word);
 NEW12(0x08927A88u, func_08927A88, Word);

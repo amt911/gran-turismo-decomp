@@ -189,42 +189,6 @@ void func_089B6408(Runtime &rt, AllegrexContext &ctx) {
     give(ctx, 2u);
 }
 
-// With an object at self+0x134: builds three strings (empty, one made from `value`, one from the integer self+0x138)
-// and passes them to the object's virtual +0xCC.
-void func_089B6E88(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 target = word(rt, self + 0x134u);
-    give(ctx, target);
-    if (target == 0u) return;
-    const u32 integer = frame.at(0u), source = frame.at(4u), formatted = frame.at(8u);
-    const u32 title = frame.at(0xCu), texts = frame.at(0x10u), number = frame.at(0x14u), end = frame.at(0x18u);
-    call(rt, ctx, 0x08A76AA0u, {title});
-    for (u32 slot = texts; slot != end; slot += 4u) call(rt, ctx, 0x08A76AA0u, {slot});
-
-    put(rt, source, value);
-    call(rt, ctx, 0x08A76AACu, {formatted, source});
-    call(rt, ctx, guest::holder_reset, {texts, word(rt, formatted)});
-    call(rt, ctx, guest::holder_destroy, {formatted});
-
-    call(rt, ctx, guest::new_integer_object, {integer, word(rt, self + 0x138u)});
-    call(rt, ctx, guest::holder_reset, {number, word(rt, integer)});
-    call(rt, ctx, guest::holder_destroy, {integer});
-
-    const u32 object = word(rt, self + 0x134u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA5908u});
-    const u32 table = word(rt, object);
-    give(ctx, table);
-    call(rt, ctx, word(rt, table + 0xCCu), {object, title, 2u, texts});
-
-    for (u32 slot = end; slot != texts;) {
-        slot -= 4u;
-        call(rt, ctx, guest::holder_destroy, {slot});
-    }
-    call(rt, ctx, guest::holder_destroy, {title});
-}
-
 // Calls virtual +8 of `item` with a small request block on the stack; the byte it writes goes to self+0x15A.
 void func_089B7230(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = argument(ctx, 0);
@@ -299,6 +263,5 @@ GT_DECOMP(0x089B5C4Cu, gt::game::st_089B4E2C::func_089B5C4C, gt::ReturnKind::Wor
 GT_DECOMP(0x089B6244u, gt::game::st_089B4E2C::func_089B6244, gt::ReturnKind::Word);
 GT_DECOMP(0x089B6344u, gt::game::st_089B4E2C::func_089B6344, gt::ReturnKind::Word);
 GT_DECOMP(0x089B6408u, gt::game::st_089B4E2C::func_089B6408, gt::ReturnKind::Word);
-/*RW 089B6E88*/
 GT_DECOMP(0x089B7230u, gt::game::st_089B4E2C::func_089B7230, gt::ReturnKind::Word);
 GT_DECOMP(0x089B7378u, gt::game::st_089B4E2C::func_089B7378, gt::ReturnKind::Word);

@@ -299,73 +299,6 @@ void func_08A3449C(Runtime &rt, AllegrexContext &ctx) {
 
 
 // --- 0x0888BD14 (frame 0xE0): a0 = this, a1 = key, a2 = array of u16 ids, a3 = count, t0 / t1 = flags (low byte). Three passes over the ids: toggle the
-// objects found for them (only when 0x088D4C50 says no), then register those the key matches, then post a message record for each.
-void func_0888BD14(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 key = ctx.gpr[5];
-    const u32 ids = ctx.gpr[6];
-    const u32 count = ctx.gpr[7];
-    const u32 flag_a = ctx.gpr[8] & 0xFFu;
-    const u32 flag_b = ctx.gpr[9] & 0xFFu;
-    GuestFrame frame(ctx, 0xE0u);
-    const u32 found = call(rt, ctx, 0x088D4C50u, {word(rt, self + 4u) + 4u});
-    if (found == 0u) {
-        if (!(static_cast<s32>(count) > 0)) return;
-        for (u32 i = 0; i != count; ++i) {
-            const u32 object = call(rt, ctx, 0x088DA588u, {word(rt, self + 4u), half_at(rt, ids + 2u * i)});
-            if (object == 0u) continue;
-            if (flag_b != 0u) {
-                call_virtual(rt, ctx, object, 0x1Cu, {object, 1u});
-                call_virtual(rt, ctx, object, 0x18u, {object, 1u, 0x50u});
-            } else {
-                call_virtual(rt, ctx, object, 0x1Cu, {object, 1u});
-                call_virtual(rt, ctx, object, 0x14u, {object, 0u});
-            }
-        }
-    } else {
-        ctx.gpr[2] = flag_a ^ 1u;
-        if (!(static_cast<s32>(count) > 0)) return;
-    }
-    const u32 posted_flag = flag_a ^ 1u;
-    ctx.gpr[2] = posted_flag;
-    u32 matched = 0u;
-    u32 visited = 0u;
-    u32 cursor = ids;
-    do {
-        const u32 id = half_at(rt, cursor);
-        const u32 slot = call(rt, ctx, 0x088DA788u, {word(rt, self + 4u), id});
-        call(rt, ctx, 0x088D0918u, {slot});
-        const u32 kind = call(rt, ctx, 0x088D6204u, {key});
-        if (kind == 0u) {
-            if (call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), id}) != 0u) {
-                call(rt, ctx, 0x08917AB0u, {word(rt, self + 8u)});
-                matched = 1u;
-                const u32 value = call(rt, ctx, 0x088D5938u, {key});
-                call(rt, ctx, 0x088D6FD4u, {word(rt, self + 4u), value, posted_flag & 0xFFu, 0x22u});
-            }
-        } else if (kind == 1u) {
-            call(rt, ctx, 0x08917AB0u, {word(rt, self + 8u)});
-            matched = 1u;
-            const u32 value = call(rt, ctx, 0x088D5938u, {key});
-            call(rt, ctx, 0x088D6FD4u, {word(rt, self + 4u), value, posted_flag & 0xFFu, 0x22u});
-        }
-        ++visited;
-        cursor += 2u;
-    } while (visited != count && matched == 0u);
-    cursor = ids;
-    for (u32 i = 0; i != count; ++i) {
-        const u32 id = half_at(rt, cursor);
-        put(rt, frame.at(0x0), 0x25u);
-        put(rt, frame.at(0x8), id);
-        cursor += 2u;
-        put(rt, frame.at(0xC), 0x22u);
-        put_byte(rt, frame.at(0x10), flag_a);
-        const u32 result = call(rt, ctx, 0x088DB2C8u, {word(rt, self + 4u), id});
-        put_byte(rt, frame.at(0x11), result);
-        call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0)});
-    }
-}
-
 
 // --- 0x08A30F24 (frame 0x70): a0 = a scope object (compared with the frame slot 0x2C). Looks a name up in a table (0x08B31D40); the three members of the
 // record at +0x14 of the object built at sp + 0x2C get a flag/string pair (found) or empty values (not found), each assigned through a frame temporary.
@@ -588,7 +521,6 @@ NEW62(0x088DBC40u, func_088DBC40, Word);
 NEW62(0x088D4988u, func_088D4988, Word);
 NEW62(0x08A6FDF0u, func_08A6FDF0, Word);
 NEW62(0x08A3449Cu, func_08A3449C, Word);
-NEW62(0x0888BD14u, func_0888BD14, Word);
 NEW62(0x08A30F24u, func_08A30F24, Word);
 NEW62(0x08BFA3E0u, func_08BFA3E0, Word);
 NEW62(0x08B931BCu, func_08B931BC, Word);

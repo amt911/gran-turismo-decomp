@@ -157,18 +157,6 @@ void func_08A26D30(Runtime &rt, AllegrexContext &ctx) {
 // 0x0880BF34: three member destructors (+0x208, +0x30, +0x28 of this), then the frame is dropped and the object
 // destructor at 0x08B28DC4 runs as a tail call.
 
-// 0x08892B68: memset-shaped base(this, 0, 0x26D0), then two -1 sentinels at +0x22A8 / +0x22AC; v0 is the base's.
-void func_08892B68(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    const u32 result = call(rt, ctx, 0x08B36018u, {self, 0u, 0x26D0u});
-    put(rt, self + 0x22A8u, 0xFFFFFFFFu);
-    put(rt, self + 0x22ACu, 0xFFFFFFFFu);
-    ctx.gpr[2] = result;
-}
-
 // 0x0890B0B8: s0 = word(a0) is the object whose bit `call(a1)` names is tested; v0 = (bit != 0), one or zero.
 void func_0890B0B8(Runtime &rt, AllegrexContext &ctx) {
     Saved saved(ctx);
@@ -251,7 +239,6 @@ NEW888(0x089FD9B0u, func_089FD9B0, Word);
 NEW888(0x08A17C10u, func_08A17C10, Word);
 NEW888(0x08A26D30u, func_08A26D30, Word);
 NEW888(0x08A31848u, func_08A31848, Word);
-NEW888(0x08892B68u, func_08892B68, Word);
 NEW888(0x0890B0B8u, func_0890B0B8, Word);
 NEW888(0x0892A614u, func_0892A614, Word);
 NEW888(0x0892A650u, func_0892A650, Word);

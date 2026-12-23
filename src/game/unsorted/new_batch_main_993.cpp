@@ -311,75 +311,6 @@ void func_08863348(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = v0;
 }
 
-// 0x088A7F1C (self, first, second, third, extra = t0, fourth = t1, f12/f13/f14): when the local matrix at self + 0x104
-// has its +8 word equal to its +4, its holder's vtable float +0xC below f12 returns holder/vtable/float unchanged.
-// Otherwise two matrix halves of `second` and `first` are crossed and added, the quaternion 0x08BAC230(first)'s xyz
-// negated rotates `third`, `fourth` and the relative position, and three 4-vectors (rotated third/position/fourth with
-// f12/f13/f14) go to 0x0896108C(self + 0x104, records).
-void func_088A7F1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 third = ctx.gpr[7];
-    const u32 extra = ctx.gpr[8];
-    const u32 fourth = ctx.gpr[9];
-    const float f12 = ctx.fpr[12];
-    const float f13 = ctx.fpr[13];
-    const float f14 = ctx.fpr[14];
-    GuestFrame frame(ctx, 0x110u);
-    const u32 local = self + 0x104u;
-    if (word(rt, local + 8u) == word(rt, local + 4u)) {
-        const u32 holder = word(rt, local);
-        const u32 vtable = word(rt, holder);
-        const float probe = float_at(rt, vtable + 0xCu);
-        ctx.gpr[2] = holder;
-        ctx.gpr[3] = vtable;
-        ctx.fpr[0] = probe;
-        if (!(probe < f12)) return;
-    }
-    GuestResult high = call_set_keep(rt, ctx, 0x08BAE264u, {second + 0x50u, extra});
-    put(rt, frame.at(0x2Cu), high.v0);
-    put(rt, frame.at(0x30u), high.v1);
-    GuestResult low = call_set_keep(rt, ctx, 0x08BAE250u, {second + 0x38u, frame.at(0x2Cu)});
-    put(rt, frame.at(0x34u), low.v0);
-    put(rt, frame.at(0x38u), low.v1);
-    (void)call_set(rt, ctx, 0x08BAE2B0u,
-                   {frame.at(0x6Cu), word(rt, low.v1), word(rt, low.v1 + 4u)});
-    (void)call_set(rt, ctx, 0x08BAE2FCu, {frame.at(0x3Cu), low.v0, frame.at(0x6Cu)});
-
-    high = call_set_keep(rt, ctx, 0x08BAE264u, {first + 0x50u, third});
-    put(rt, frame.at(0x1Cu), high.v0);
-    put(rt, frame.at(0x20u), high.v1);
-    low = call_set_keep(rt, ctx, 0x08BAE250u, {first + 0x38u, frame.at(0x1Cu)});
-    put(rt, frame.at(0x24u), low.v0);
-    put(rt, frame.at(0x28u), low.v1);
-    (void)call_set(rt, ctx, 0x08BAE2B0u,
-                   {frame.at(0x6Cu), word(rt, low.v1), word(rt, low.v1 + 4u)});
-    (void)call_set(rt, ctx, 0x08BAE2FCu, {frame.at(0x48u), low.v0, frame.at(0x6Cu)});
-    (void)call_set(rt, ctx, 0x08BAE330u, {frame.at(0x3Cu), frame.at(0x48u)});
-
-    const u32 quaternion = call(rt, ctx, 0x08BAC230u, {first});
-    put_float(rt, frame.at(0x78u), -float_at(rt, quaternion));
-    put_float(rt, frame.at(0x7Cu), -float_at(rt, quaternion + 4u));
-    put_float(rt, frame.at(0x80u), -float_at(rt, quaternion + 8u));
-    put_float(rt, frame.at(0x84u), float_at(rt, quaternion + 0xCu));
-
-    GuestResult rotated = call_set_keep(rt, ctx, 0x08BAE278u, {frame.at(0x78u), third});
-    (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x54u), rotated.v0, rotated.v1});
-    rotated = call_set_keep(rt, ctx, 0x08BAE278u, {frame.at(0x78u), fourth});
-    (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x60u), rotated.v0, rotated.v1});
-    rotated = call_set_keep(rt, ctx, 0x08BAE278u, {frame.at(0x78u), frame.at(0x3Cu)});
-    (void)call_set(rt, ctx, 0x08BAC284u, {frame.at(0x3Cu), rotated.v0, rotated.v1});
-
-    (void)call_set(rt, ctx, 0x08BAE294u, {frame.at(0x88u), frame.at(0x54u)});
-    (void)call_set(rt, ctx, 0x08BAE294u, {frame.at(0x98u), frame.at(0x3Cu)});
-    (void)call_set(rt, ctx, 0x08BAE294u, {frame.at(0xA8u), frame.at(0x60u)});
-    put_float(rt, frame.at(0x94u), f12);
-    put_float(rt, frame.at(0xA4u), f13);
-    put_float(rt, frame.at(0xB4u), f14);
-    ctx.gpr[2] = call_set(rt, ctx, 0x0896108Cu, {local, frame.at(0x88u)});
-}
-
 } // namespace
 } // namespace new_batch_main_993
 } // namespace gt::game
@@ -387,4 +318,3 @@ void func_088A7F1C(Runtime &rt, AllegrexContext &ctx) {
 #define NEW993(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_993::name, gt::ReturnKind::kind)
 NEW993(0x08C77D1Cu, func_08C77D1C, Word);
 NEW993(0x08863348u, func_08863348, Void);
-NEW993(0x088A7F1Cu, func_088A7F1C, Word);

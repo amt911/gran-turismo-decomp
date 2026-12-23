@@ -94,8 +94,6 @@ void predicate_from_member_call(Runtime &rt, AllegrexContext &ctx, u32 compare) 
     ctx.gpr[2] = call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }
 
-void func_08A8B2C8(Runtime &rt, AllegrexContext &ctx) { predicate_from_member_call(rt, ctx, 0x08B712B0u); }
-
 // 0x08A8B858: the same up to the compare, but its answer is a signed status: slti (answer < 0) then xori 1 -> answer >= 0,
 // and that byte goes to 0x08A97A6C instead of the 0x08A8B098 predicate.
 
@@ -306,6 +304,5 @@ void tree_insert(Runtime &rt, AllegrexContext &ctx, u32 find, u32 insert, KeyKin
 } // namespace gt::game
 
 #define NEW536(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_536_p7::name, gt::ReturnKind::kind)
-NEW536(0x08A8B2C8u, func_08A8B2C8, Word);
 NEW536(0x08AC36E0u, func_08AC36E0, Word);
 NEW536(0x08C322ACu, func_08C322AC, Word);

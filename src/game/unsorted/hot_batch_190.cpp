@@ -254,29 +254,6 @@ void func_08860AD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Resets the object at a0: its vtable becomes 0x08CC16E8 while 0x0888598C runs on it; then, when the word at +0xC is set, 0x08885CEC and
 // 0x08B64654 run on that word. Finally +0xC is cleared and the vtable becomes 0x08CBF428 (v0 holds that value).
 void func_08885EB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC16E8u; G[17] = G[4]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x0888598Cu); G[16] = word(rt, G[17] + 0xCu); G[4] = G[16]; if (G[16] != 0u) { call_here(rt, ctx, 0x08885CECu); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } G[2] = 0x08CBF428u; put(rt, G[17] + 0xCu, 0u); put(rt, G[17], G[2]); } G[16] = s0; G[17] = s1; }
-// Clears the byte at a0 + 0xF0. When the word at +0xEC is non-zero, tail-calls 0x08894E10 with a0 = a0 + 0xB4. Otherwise calls 0x08894EC4
-// with a0 = a0 + 0xB4, then tail-calls 0x08894E8C with a0 = a0 + 0xB4 and a1 = the word at +0xF4.
-void func_088963F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target = 0x08894E10u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        const u32 object = G[4];
-        const u32 sub = object + 0xB4u;
-        G[16] = object;
-        G[17] = sub;
-        G[4] = sub;
-        G[2] = word(rt, object + 0xECu);
-        store8(object + 0xF0u, 0u);
-        if (G[2] == 0u) {
-            call_here(rt, ctx, 0x08894EC4u);
-            G[5] = word(rt, object + 0xF4u);
-            G[4] = sub;
-            target = 0x08894E8Cu;
-        }
-    }
-    jump(ctx, target);
-}
 // Leaf: cross product of the three-float vectors at a1 (a) and a2 (b) stored at a0: x = a.y*b.z - a.z*b.y, y = a.z*b.x - a.x*b.z,
 // z = a.x*b.y - a.y*b.x, with the multiplications and subtractions as the single-precision ops of the asm (f0 = z on exit).
 void func_088996D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2240,7 +2217,6 @@ HOT190(0x0885BCC0u, func_0885BCC0, Word);
 HOT190(0x0885DA18u, func_0885DA18, Word);
 // HOT190(0x08860AD8u, func_08860AD8, Word);  // no comparable synthetic case yet
 // HOT190(0x08885EB0u, func_08885EB0, Word);  // no comparable synthetic case yet
-HOT190(0x088963F0u, func_088963F0, Word);
 HOT190(0x088996D8u, func_088996D8, Word);
 HOT190(0x088AB1F0u, func_088AB1F0, Word);
 // HOT190(0x088B0754u, func_088B0754, Word);  // no comparable synthetic case yet

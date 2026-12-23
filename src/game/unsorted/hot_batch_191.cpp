@@ -647,29 +647,6 @@ void func_08869D70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // set, 0x08885CEC and then 0x08B64654 are called on it; then the handle is cleared, the word at +0x0 becomes 0x08CBF428, and
 // 0x08B64654 is tail-called with a0 = the object.
 void func_08885E48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[2] = 0x08CC16E8u; G[17] = G[4]; put(rt, G[4], G[2]); call_here(rt, ctx, 0x0888598Cu); G[16] = word(rt, G[17] + 0xCu); G[4] = G[16]; if (G[16] != 0u) { call_here(rt, ctx, 0x08885CECu); G[4] = G[16]; call_here(rt, ctx, 0x08B64654u); } G[2] = 0x08CBF428u; put(rt, G[17] + 0xCu, 0u); G[4] = G[17]; put(rt, G[17], G[2]); } G[16] = s0; G[17] = s1; jump(ctx, 0x08B64654u); }
-// 0x08894E24 (a0 = the object): stores 0x20 at +0xC and 0 at +0x8; 0x08894B60 on the word at +0x0; the word at +0x14 of its result,
-// byte-swapped, is stored at +0x14; 0x0892B440 on the word at +0x1C and on that address + 0x20; then the word at +0x40 of the +0x1C
-// part is cleared, the byte at +0x18 and the word at +0x24 are cleared.
-void func_08894E24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[16] = object;
-    put(rt, object + 0xCu, 0x20u);
-    put(rt, object + 0x8u, 0u);
-    const u32 first = call_set(rt, ctx, 0x08894B60u, {word(rt, object)});
-    const u32 raw = word(rt, first + 0x14u);
-    const u32 swapped = (raw >> 24) | ((raw >> 8) & 0xFF00u) | ((raw << 8) & 0xFF0000u) | (raw << 24);
-    ctx.gpr[3] = swapped;
-    put(rt, object + 0x14u, swapped);
-    const u32 field = word(rt, object + 0x1Cu);
-    ctx.gpr[17] = field;
-    call_set(rt, ctx, 0x0892B440u, {field});
-    call_set(rt, ctx, 0x0892B440u, {field + 0x20u});
-    put(rt, field + 0x40u, 0u);
-    store8(object + 0x18u, 0u);
-    put(rt, object + 0x24u, 0u);
-}
 // 0x088984E4 (a0 = the object, a1 = a second argument, a2 = an 8-byte source, a3 = a byte): the bytes 3, 0, 6, 7 and 5 of the source and a3 are
 // laid out in the 12-byte structure at sp as three four-byte groups — (source[3], source[3], source[3], 0), (source[0], source[0], source[0], 0)
 // and (source[6], source[7], a3, source[5]) — and the object's virtual +0x14 is called with (object, a1, sp, a3).
@@ -695,48 +672,6 @@ void func_088984E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store8(built + 0xBu, byte5);
     const u32 handler = word(rt, word(rt, object) + 0x14u);
     call_set(rt, ctx, handler, {object, second, built, alpha});
-}
-// 0x08899AB0 (a0 = the object, a1 = a new value): if the word at +0xB88 differs, and the new value is not zero, 0x08AF94CC(new, 0x08CA0880)
-// is stored at +0xB8C and 0x08AF94CC(new, 0x08CA088C) at +0xB90; then the word at +0xB88 becomes the new value.
-void func_08899AB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const u32 object = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    ctx.gpr[17] = object;
-    ctx.gpr[16] = value;
-    const u32 current = word(rt, object + 0xB88u);
-    ctx.gpr[2] = current;
-    if (current != value) {
-        if (value != 0u) {
-            const u32 first = call_set(rt, ctx, 0x08AF94CCu, {value, 0x08CA0880u});
-            put(rt, object + 0xB8Cu, first);
-            const u32 second = call_set(rt, ctx, 0x08AF94CCu, {value, 0x08CA088Cu});
-            put(rt, object + 0xB90u, second);
-        }
-        put(rt, object + 0xB88u, value);
-    }
-}
-// 0x088A5D50 (a0 = the object): 0x08B62344(0x18), then 0x0892F820 on that result, kept as the object's word at +0x4C0; 0x08932558 on
-// object + 0x38 + 384 * (the signed byte at +0x8); last 0x0892FCE0 is tail-called with a0 = the kept result and a2 = the result of 0x08932558.
-void func_088A5D50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        const u32 object = ctx.gpr[4];
-        ctx.gpr[16] = object;
-        const u32 made = call_set(rt, ctx, 0x08B62344u, {0x18u});
-        ctx.gpr[17] = made;
-        call_set(rt, ctx, 0x0892F820u, {made});
-        put(rt, object + 0x4C0u, made);
-        const u32 base = object + 0x38u + signed_byte(rt, object + 0x8u) * 384u;
-        const u32 result = call_set(rt, ctx, 0x08932558u, {base});
-        ctx.gpr[2] = result;
-        ctx.gpr[6] = result;
-        ctx.gpr[4] = made;
-        ctx.gpr[7] = ctx.gpr[3];
-    }
-    jump(ctx, 0x0892FCE0u);
 }
 // 0x088AFB3C (a0 = the object): walks the list that starts at the word at +0x14 (sentinel: the object + 0xC): a node whose next node
 // (its word at +0x18) is null, or whose next node's word at +0x4 is null, ends the walk; otherwise 0x08B5F100(node, node) gives the
@@ -1921,10 +1856,7 @@ HOT191(0x089F0054u, func_089F0054, Word);
 // HOT191(0x0885E430u, func_0885E430, Word);  // no comparable synthetic case yet
 // HOT191(0x08869D70u, func_08869D70, Word);  // no comparable synthetic case yet
 // HOT191(0x08885E48u, func_08885E48, Word);  // no comparable synthetic case yet
-HOT191(0x08894E24u, func_08894E24, Word);
 HOT191(0x088984E4u, func_088984E4, Word);
-HOT191(0x08899AB0u, func_08899AB0, Word);
-HOT191(0x088A5D50u, func_088A5D50, Word);
 HOT191(0x088AFB3Cu, func_088AFB3C, Word);
 HOT191(0x088D6294u, func_088D6294, Word);
 HOT191(0x088D6AD0u, func_088D6AD0, Word);

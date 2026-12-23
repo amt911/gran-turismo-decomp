@@ -640,30 +640,6 @@ void func_08968F44(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = out;
 }
 
-// Walks `index` links from the list head (+0xC, next at +0x54) and tail-calls with the node found.
-void func_089B8EE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const s32 index = static_cast<s32>(ctx.gpr[5]);
-    const u32 value = ctx.gpr[6];
-    u32 node = 0u;
-    u32 position = 0u;
-    if (index >= 0) {
-        node = word(rt, self + 0xCu);
-        if (node != 0u) {
-            if (index == 0) position = 0u;
-            else {
-                do {
-                    node = word(rt, node + 0x54u);
-                    ++position;
-                } while (node != 0u && position != static_cast<u32>(index));
-            }
-        }
-    }
-    ctx.gpr[2] = position;  // the walk's counter is what v0 holds when the tail call is made
-    ctx.gpr[3] = value;
-    gt::tail_call(ctx, 0x089B8C6Cu, {self, value, node});
-}
-
 // Allocates and constructs a 0x110-byte object with its callback.
 void func_08AC1078(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1618,7 +1594,6 @@ SHAPE39(0x08881DC4u, func_08881DC4, Void);
 SHAPE39(0x0891FFCCu, func_0891FFCC, Word);
 SHAPE39(0x08955830u, func_08955830, Float);
 SHAPE39(0x08968F44u, func_08968F44, Word);
-SHAPE39(0x089B8EE4u, func_089B8EE4, Word);
 SHAPE39(0x08AC1078u, func_08AC1078, Word);
 SHAPE39(0x08AF8668u, func_08AF8668, Word);
 SHAPE39(0x08B1AB64u, func_08B1AB64, Word);

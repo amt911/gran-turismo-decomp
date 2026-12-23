@@ -580,29 +580,6 @@ void func_08841A60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08A5BC54u, {self, 0x1Cu, 4u});
 }
 
-// func_088A7C78(self, value): when self->+0x30 is set and the halfword +0xE0 of func_08B03BB4(self->+8) is 0x1000, a tail
-// jump to self->+0x30's virtual slot 8 with (object, self->+0x2C, value).
-void func_088A7C78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t value = ctx.gpr[5];
-    if (word(rt, self + 0x30u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    GuestFrame frame(ctx, 0x10u);
-    const std::uint32_t entry = call_set(rt, ctx, 0x08B03BB4u, {word(rt, self + 8u)});
-    ctx.gpr[6] = value;
-    if (sext16(half_u(rt, entry + 0xE0u)) != 0x1000u) {
-        ctx.gpr[2] = 0x1000u;
-        return;
-    }
-    const std::uint32_t object = word(rt, self + 0x30u);
-    const std::uint32_t table = word(rt, object);
-    ctx.gpr[2] = table;
-    ctx.gpr[25] = word(rt, table + 8u);
-    tail_call(ctx, ctx.gpr[25], {object, word(rt, self + 0x2Cu), value});
-}
-
 // func_088DD870(self) -> how many of the first func_088D9F80(self) records (0x2F8 bytes each from self->+0xC0) have +4 == 1
 // and a signed +0x1FC of at least -1.
 void func_088DD870(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1353,7 +1330,6 @@ HOT109(0x088DB0ACu, func_088DB0AC, Word);
 // HOT109(0x08AC45F4u, func_08AC45F4, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT109(0x08ADC27Cu, func_08ADC27C, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x08841A60u, func_08841A60, Word);
-HOT109(0x088A7C78u, func_088A7C78, Word);
 // HOT109(0x088DD870u, func_088DD870, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT109(0x0899261Cu, func_0899261C, Word);
 // HOT109(0x08B34060u, func_08B34060, Word);  // batch 109: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
