@@ -120,7 +120,8 @@
 0x08B51F7C reg:a0=struct:48 field:+0x4=int:0..1 field:+0xC=int:0..1
 # 0x08B437C0: a0+0 is the vtable the three virtual slots come from; the table at +0x454 (count at +0x8D4, flag byte +0x854) and the
 # registration at +0x8DC lie past the 1024-byte cap, so the slot ends where the shape does.
-0x08B437C0 reg:a0=struct:1024 field:+0x0=ptr
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08B437C0 reg:a0=obj:o obj:o=struct:1024 field:+0x0=obj:v field:+0xB0=obj:q rest=int:0..3 obj:q=struct:1024 field:+0x0=obj:v rest=int:0..3 obj:v=struct:1024 rest=word:0x0880B638
 
 # 0x088C7948: a1 is the four 0x10-byte vertices (+0xC of each written), a2 the flag (nothing to pin); the projection
 # blocks it reads come from its own frame, not from an argument.
@@ -651,7 +652,8 @@
 0x088E6250 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr
 # 0x08C48CDC: first (a1) is an iterator record: its word +4 is the storage base the index is taken against and its
 # word +8 the first node stepped from, both dereferenced.
-0x08C48CDC reg:a1=struct:16 field:+0x4=ptr field:+0x8=ptr
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08C48CDC reg:a0=obj:o reg:a1=obj:q reg:a2=obj:p obj:o=struct:1024 field:+0x4=obj:p field:+0xC=obj:p rest=obj:p obj:q=struct:1024 field:+0x4=obj:r field:+0x8=obj:p rest=obj:p obj:r=struct:1024 field:+0x0=obj:p rest=obj:p obj:p=struct:1024 rest=word:0
 # 0x08902F00: self + 0x58 is the table of 0x28-byte records the walk indexes (dereferenced), +0x54 its count,
 # +0x14 a float compared with the position. 0x60 bytes covers +0x58.
 0x08902F00 reg:a1=struct:96 field:+0x58=ptr
@@ -1531,7 +1533,8 @@
 0x08C4C0A0 reg:a0=struct:16 field:+0x0=ptr field:+0x4=ptr field:+0x8=ptr
 # 0x088871DC: a0 is the collection: +0 its vtable, +0x24 the optional holder (kept null: the data after a slot pointer is
 # no vtable either). The manager the body reads at 0x08CFFAAC is a scene global no shape can set.
-0x088871DC reg:a0=struct:128 field:+0x0=ptr field:+0x24=int:0..0
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x088871DC reg:a0=obj:o reg:a2=obj:q reg:a3=obj:r obj:o=struct:1024 field:+0x0=obj:v field:+0x24=obj:s rest=int:0..3 obj:q=struct:1024 field:+0x0=obj:v rest=int:0..3 obj:r=struct:1024 field:+0x0=obj:v rest=int:0..3 obj:s=struct:1024 field:+0x0=obj:v rest=int:0..3 obj:v=struct:1024 rest=word:0x088948EC
 # 0x088C9F48: a0 is the graphics object. +0xC / +0x10 / +0x14 only have to be non-zero (arena slots), +0x18 is the record
 # pointer whose +0x18 word is dereferenced, and the four indices / counts are small so the stage loop stays inside the
 # arena and runs a couple of times.
@@ -3220,8 +3223,8 @@
 0x08871794 reg:a0=struct:16
 # 0x08AF623C: a0 object with a block table pointer at +0x9C and a count halfword at +0x98; a2 is a record array.
 0x08AF623C reg:a0=struct:512 field:+0x98=int:0..2 field:+0x9C=ptr
-# 0x08AF54BC: same object shape as 0x08AF623C.
-0x08AF54BC reg:a0=struct:512 field:+0x98=int:0..2 field:+0x9C=ptr
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08AF54BC reg:a0=obj:o reg:a1=obj:p reg:a2=obj:p obj:o=struct:1024 field:+0x9C=obj:p rest=obj:p obj:p=struct:1024 rest=word:0
 # 0x089E8964: constructor writes the object only.
 0x089E8964 reg:a0=struct:512
 # 0x089773D0: a0 is the indexed table base: base = a0 + 4*index (a1), the four signed byte counters live at
@@ -6684,3 +6687,21 @@
 0x08A83960 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
 # a0 = an object holding a vector of 60 objects with a table of identity methods; a1 = the vector's first slot (docs/FINDINGS.md, 2026-12-23).
 0x08B44B24 reg:a0=obj:o reg:a1=obj:b+0x0 reg:a2=obj:q reg:a3=obj:q obj:o=struct:1024 field:+0x0=obj:b field:+0x4=obj:b+0xF0 field:+0x8=obj:b+0x1E0 rest=obj:e obj:b=struct:1024 rest=obj:e obj:q=struct:256 rest=obj:e obj:e=struct:256 field:+0x0=obj:v rest=int:1..3 obj:v=struct:1024 rest=word:0x08894B60
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08995DB0 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x0=obj:v field:+0x4C=obj:r field:+0x118=obj:p field:+0x11C=obj:p field:+0x130=obj:s rest=int:0..3 obj:q=struct:1024 field:+0x0=obj:v field:+0x58=obj:p field:+0xB0=obj:p rest=int:0..3 obj:r=struct:1024 field:+0x4C=obj:p rest=int:0..3 obj:s=struct:1024 field:+0x0=obj:v field:+0x4C=obj:p field:+0x80=obj:p rest=int:0..3 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x088948EC
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08A18494 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x0=obj:p rest=int:0..3 obj:q=struct:1024 field:+0x0=obj:v field:+0x4C=obj:r field:+0x80=obj:s rest=int:0..3 obj:r=struct:1024 field:+0x4C=obj:p rest=int:0..3 obj:s=struct:1024 field:+0x4C=obj:p rest=int:0..3 obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x088948EC
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08A189C0 reg:a0=obj:o reg:a1=obj:q obj:o=struct:1024 field:+0x4=word:0x08D74FDC field:+0xC=obj:r rest=obj:p obj:q=struct:1024 field:+0x4=word:0x08D74FDC field:+0x8=word:0x08D74FDC field:+0x10=obj:s field:+0x18=obj:p field:+0x1C=obj:p rest=obj:p obj:r=struct:1024 field:+0x0=obj:p rest=obj:p obj:s=struct:1024 field:+0x0=obj:v rest=obj:p obj:p=struct:1024 rest=word:0 obj:v=struct:1024 rest=word:0x08894B60
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08AB3690 reg:a0=obj:o obj:o=struct:1024 field:+0x28=obj:q rest=int:0..3 obj:q=struct:1024 field:+0x0=obj:r rest=int:0..3 obj:r=struct:1024 field:+0x0=obj:v rest=int:0..3 obj:v=struct:1024 rest=word:0x0880B638
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08AC1654 reg:a0=obj:o obj:o=struct:1024 field:+0x38=obj:q rest=int:0..3 obj:q=struct:1024 field:+0x0=obj:v rest=int:0..3 obj:v=struct:1024 rest=word:0x088948EC
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08BA5470 reg:a0=obj:o reg:a1=obj:p obj:o=struct:1024 field:+0x0=obj:p field:+0x4=obj:p rest=int:0..3 obj:p=struct:1024 rest=word:0
+# read from the asm by a script; showed a difference with the original (docs/FINDINGS.md, 2026-12-23).
+0x08BA62F0 reg:a0=obj:o reg:a1=obj:p obj:o=struct:1024 field:+0xC=obj:p field:+0x10=obj:q rest=int:0..3 obj:q=struct:1024 field:+0x30=obj:p rest=int:0..3 obj:p=struct:1024 rest=word:0
+# a vector of three counted pointers with room for more, inserting in the middle: the elements after it move up one.
+0x08C2B298 reg:a0=obj:o reg:a1=obj:b+0x4 reg:a2=obj:o+0x20 obj:o=struct:64 field:+0x0=obj:b field:+0x4=obj:b+0xC field:+0x8=obj:b+0x20 field:+0x20=obj:f rest=word:0 obj:b=struct:64 field:+0x0=obj:e field:+0x4=obj:f field:+0x8=obj:e rest=word:0 obj:e=struct:64 field:+0x0=obj:v rest=int:1..3 obj:f=struct:64 field:+0x0=obj:v rest=int:1..3 obj:v=struct:256 rest=word:0x08894B60
+# a vector of three counted pointers with room for more, inserting in the middle: the elements after it move up one.
+0x08C3548C reg:a0=obj:o reg:a1=obj:b+0x4 reg:a2=obj:o+0x20 obj:o=struct:64 field:+0x0=obj:b field:+0x4=obj:b+0xC field:+0x8=obj:b+0x20 field:+0x20=obj:f rest=word:0 obj:b=struct:64 field:+0x0=obj:e field:+0x4=obj:f field:+0x8=obj:e rest=word:0 obj:e=struct:64 field:+0x0=obj:v rest=int:1..3 obj:f=struct:64 field:+0x0=obj:v rest=int:1..3 obj:v=struct:256 rest=word:0x08894B60

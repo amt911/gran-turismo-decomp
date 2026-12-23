@@ -4564,3 +4564,14 @@ with a layout worked out from its asm. The first two layouts gave 34 differences
   text. The other 46 hits were read one by one and are false: imports with fewer arguments than assumed, registers that still hold the caller's own argument, and helpers
   that pass a list.
 
+## Empty lists hid a wrong insert (2026-12-23)
+
+`08C2B298` and `08C3548C` insert one element in a vector of counted pointers. The C moved nothing (the first copy had the same source and destination, and every later one was off by
+one element), so inserting before the end lost one element and repeated another; when the vector grew it destroyed the tail instead of copying it. All their compared cases had an empty
+vector or inserted at the end. With three elements the old code compares equal in 0 of 8 cases, the fixed one in 8 of 8.
+- **A container needs a layout with several elements**, once with room and once full; a pointer to zeros is an empty container and tests nothing.
+- `08B437C0` scanned its table when the count was 0: the original tests the count before the first load (`bnel`).
+- `08AC524C` (ID3 tags) multiplied the volume by 1.0 where the original uses the last replay gain (`mul.s $f20, $f21, $f22`). No input reaches it; read from the asm.
+- **A language model as a reviewer did not work**: DeepSeek V4.1 Flash read 265 functions no input reaches and reported 19 differences, all false. Given 8 functions with bugs already
+  known, in their old version, it found none. Its "OK" is not evidence, so those functions stay in `UNVERIFIED.md`.
+

@@ -1993,7 +1993,8 @@ void func_08A189C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, kDestroy, {frame.at(0x1Cu)});
     release_string(rt, ctx, frame.at(0x14u), empty, release, frame.at(1u));
     call_set(rt, ctx, kDestroy, {frame.at(0x18u)});
-    const std::uint32_t object = word(rt, word(rt, self + 0xCu));
+    ctx.gpr[2] = word(rt, self + 0xCu);  // v0 on exit when there is no object
+    const std::uint32_t object = word(rt, ctx.gpr[2]);
     if (object != 0u) {
         call_virtual_at(rt, ctx, object, 0x128u, {object});
         for (;;) {

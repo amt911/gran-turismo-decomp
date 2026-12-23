@@ -209,7 +209,7 @@ void func_08AC524C(Runtime &rt, AllegrexContext &ctx) {
                         if (call(rt, ctx, 0x08B36170u, {header, 0x08CB472Cu, 4u}) == 0u) {
                             if (byte(buffer + 1u) == 0x10u) {
                                 track = psp_mul(rva_level(), std::bit_cast<float>(0x37800080u));
-                                volume = psp_mul(1.0f, track);
+                                volume = psp_mul(best, track);  // f21 holds the last replay gain once a frame set it (mul.s at 0x08AC5978)
                             }
                         } else if (call(rt, ctx, 0x08B36170u, {header, 0x08CB4734u, 4u}) == 0u) {
                             const u32 entry = call(rt, ctx, 0x08AC44A0u, {buffer, buffer + got});

@@ -391,6 +391,9 @@ void func_08AF54BC(Runtime &rt, AllegrexContext &ctx) {
         ctx.gpr[2] = 0u;
         return;
     }
+    // The saved registers sit above the 256-bit mask: a table of more than 256 blocks reads them as mask words.
+    for (u32 i = 0u; i < 4u; ++i) put(rt, sp + 0x20u + 4u * i, ctx.gpr[16u + i]);
+    put(rt, sp + 0x30u, ctx.gpr[31]);
     call(rt, ctx, 0x08C3FBF0u, {sp, 0u});
     if (src != 0u) {
         const u32 end = src + count * 28u;
