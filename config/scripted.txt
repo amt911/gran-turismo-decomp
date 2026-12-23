@@ -29,3 +29,6 @@
 088D81C4	sceKernelSleepThread answered by the gate in every compared case
 089B14F0	sceKernelSleepThread and sceKernelDelayThread answered by the gate in every compared case
 08C773A4	stream write: sceIoWrite answered by the gate in every compared case
+08AEEB08	computed inputs; a blocking import answered by the gate
+08B90E48	computed inputs; a blocking import answered by the gate
+08B91AE8	computed inputs; a blocking import answered by the gate
