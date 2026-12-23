@@ -138,57 +138,6 @@ void func_0880E1E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = flags;
 }
 
-// func_08812A8C(self, key, flag, index, dim): lays out one key of an on-screen keyboard on the window w = self[0x48] (nothing when null). When func_089DDC94(w) answers other than 4 the window is prepared: w[0xE8] = 6, func_089DCCD0(w, 4), func_089DE054(w, 4), func_089DE1BC(w, 4), func_0880E024(self + 0x21C, w, 0, 0x30; f12 = 7.0f, f13 = 8.0f), func_089DB204(w, 1, self[0x23C] + 0x40) and the same with (2, 0x30; f12 = 31.0f (0x41F80000), f13 = 8.0f) and func_089DB204(w, 3, self[0x23C] + 0x20).
-// Then the colour c = a copy of the record self[0x23C] + 0x40 (func_0896418C(sp, ..)) whose alpha sp[0xC] is 0.0f when index < 0, ((float)((self[0x10] << 4) & 0xFF) / 255.0f) when dim != 0, else the record's own; unless index < 0, func_089DB078(w, 0; f12..f15 = the four floats of the entry (index - (trunc(table[8]) - 1)) of the table at table + 0x300, table = self[0x21C], 16 bytes each); func_089DB204(w, 1, sp).
-// The key code selects an entry: 0x4E gives 0xB, 0x52 gives 0xC, 0x44 gives 0xA, any other code - 0x30. The colour becomes a copy of self[0x23C] + 0x20 (func_089641C4(sp, ..)) with alpha 1.0f (0.5f when flag == 0) and func_089DB078(w, 2; the entry's floats), func_089DB204(w, 3, sp) end: v0 = the last call's.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (window == 0u) return;`; `if (signed_of(index) < 0) {`; `if (dim != 0u) {`; `if (key == 0x4Eu) selected = 0xBu;`; `else if (key == 0x44u) selected = 0xAu;`; `put_float(rt, colour + 0xCu, flag != 0u ? 1.0f : 0.5f);`
-void func_08812A8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], key = ctx.gpr[5], flag = ctx.gpr[6], index = ctx.gpr[7], dim = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    const std::uint32_t window = word(rt, self + 0x48u);
-    if (window == 0u) return;
-    const std::uint32_t list = self + 0x21Cu;
-    if (call_set(rt, ctx, 0x089DDC94u, {window}) != 4u) {
-        put(rt, window + 0xE8u, 6u);
-        (void)call_set(rt, ctx, 0x089DCCD0u, {window, 4u});
-        (void)call_set(rt, ctx, 0x089DE054u, {window, 4u});
-        (void)call_set(rt, ctx, 0x089DE1BCu, {window, 4u});
-        (void)call_setf(rt, ctx, 0x0880E024u, {list, window, 0u, 0x30u}, {7.0f, 8.0f});
-        (void)call_set(rt, ctx, 0x089DB204u, {window, 1u, word(rt, self + 0x23Cu) + 0x40u});
-        (void)call_setf(rt, ctx, 0x0880E024u, {list, window, 2u, 0x30u}, {std::bit_cast<float>(0x41F80000u), 8.0f});
-        (void)call_set(rt, ctx, 0x089DB204u, {window, 3u, word(rt, self + 0x23Cu) + 0x20u});
-    }
-    const std::uint32_t colour = frame.at(0u);
-    (void)call_set(rt, ctx, 0x0896418Cu, {colour, word(rt, self + 0x23Cu) + 0x40u});
-    const auto entry_floats = [&](std::uint32_t table, std::uint32_t entry_index) {
-        const std::int32_t rows = static_cast<std::int32_t>(ctx.fpu_float_to_word(float_at(rt, table + 8u), 1u));
-        const std::uint32_t row = table + (((entry_index - static_cast<std::uint32_t>(rows - 1)) << 4u));
-        const std::uint32_t floats = row + 0x300u;
-        return std::array<float, 4>{float_at(rt, floats), float_at(rt, floats + 4u), float_at(rt, floats + 8u), float_at(rt, floats + 0xCu)};
-    };
-    if (signed_of(index) < 0) {
-        put(rt, colour + 0xCu, 0u);
-    } else {
-        if (dim != 0u) {
-            const std::uint32_t scaled = (word(rt, self + 0x10u) << 4u) & 0xFFu;
-            put_float(rt, colour + 0xCu, static_cast<float>(static_cast<std::int32_t>(scaled)) / std::bit_cast<float>(0x437F0000u));
-        }
-        const auto f = entry_floats(word(rt, self + 0x21Cu), index);
-        (void)call_setf(rt, ctx, 0x089DB078u, {window, 0u}, {f[0], f[1], f[2], f[3]});
-    }
-    (void)call_set(rt, ctx, 0x089DB204u, {window, 1u, colour});
-    std::uint32_t selected;
-    if (key == 0x4Eu) selected = 0xBu;
-    else if (key == 0x52u) selected = 0xCu;
-    else if (key == 0x44u) selected = 0xAu;
-    else selected = key - 0x30u;
-    (void)call_set(rt, ctx, 0x089641C4u, {colour, word(rt, self + 0x23Cu) + 0x20u});
-    put_float(rt, colour + 0xCu, flag != 0u ? 1.0f : 0.5f);
-    const auto f = entry_floats(word(rt, list), selected);
-    (void)call_setf(rt, ctx, 0x089DB078u, {window, 2u}, {f[0], f[1], f[2], f[3]});
-    (void)call_set(rt, ctx, 0x089DB204u, {window, 3u, colour});
-}
-
 // func_08813044(self, q): draws a number as eight digits on the window w = self[0xA8] (nothing when null). When func_089DDC94(w) answers other than 0x10 the window is prepared: w[0xE8] = 6, func_089DE054(w, 0x10), func_089DE1BC(w, 0x10) and, for s = 0xE, 0xC, ... 0: f20 += func_0880E024(self + 0x220, w, s, 0x30; f12 = f20, f13 = 0.0f) + 1.0f (the sum is not used afterwards).
 // n = the entry self[0x280 + 4 * i] for the first i in 0..3 whose halfword q[0x558 + 2 * i] equals func_08893684(self[4], 0) (0 when none). When n equals self[0x27C] nothing is drawn; otherwise table = self[0x220] and row(d) = table + ((d - (trunc(table[8]) - 1)) << 4) with the four floats at row + 0x300: func_089DB078(w, 0, row(n % 10) floats) draws the lowest digit, then seven times (index 2, 4, .. 0xE) n = n / 10 and func_089DB078(w, index, the floats of row(n % 10), or of the static record D_08CE29F0 (0x08CE29F0) when n is 0).
 // self[0x27C] = n at its last value (the quotient left after the loop, as the asm stores s0).
@@ -2228,7 +2177,6 @@ void func_08C46A5C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT96(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_96::name, gt::ReturnKind::kind)
 #define HOT96N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_96::name, gt::ReturnKind::kind)
 HOT96(0x0880E1E0u, func_0880E1E0, Word);
-HOT96(0x08812A8Cu, func_08812A8C, Word);
 HOT96(0x08813044u, func_08813044, Word);
 // HOT96(0x088616A8u, func_088616A8, Void);  // HOT96: 3000 dense race cases (16,430 calls) and 98 fast-gate cases, none changed memory
 // HOT96(0x0889B810u, func_0889B810, Word);  // HOT96: 3000 dense race cases (11,810 calls) and 87 fast-gate cases, none changed memory

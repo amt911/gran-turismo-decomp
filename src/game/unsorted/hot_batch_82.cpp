@@ -184,66 +184,6 @@ void func_08C20838(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5B9ECu, {temp_a});
 }
 
-// func_08B71CE0(value): a signed 32-bit integer to the library's soft-float double: a record {kind, sign, exponent, mantissa lo, mantissa hi} on the frame goes to func_08B72030.
-// Zero: kind 2 (no other field). Otherwise kind 3, sign = bit 31, exponent 0x3C, mantissa = |value| (0x80000000 answers the constant double D_08CB6948/4C directly), shifted left
-// until its high word exceeds 0x0FFFFFFF with the exponent decreasing by one per shift. v0 / v1 = the double.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): negative values (the sign `beqz` is not taken: negu, the sign-extended high word 0), the value 0x80000000 (the `beq` to the constant double D_08CB6948 / D_08CB694C, v0 / v1 loaded, no call) and a high word above 0x0FFFFFFF (the `bnez` straight to the call; unreachable for a 32-bit value).
-void func_08B71CE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t value = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t sp = frame.at(0u);
-    put(rt, sp, 3u);
-    put(rt, sp + 4u, value >> 31);
-    if (value == 0u) {
-        put(rt, sp, 2u);
-        (void)call_keep(rt, ctx, 0x08B72030u, {sp});
-        return;
-    }
-    std::uint32_t exponent = 0x3Cu;
-    put(rt, sp + 8u, exponent);
-    std::uint32_t low, high;
-    if ((value >> 31) != 0u) {
-        if (value == 0x80000000u) {
-            ctx.gpr[3] = word(rt, 0x08CB694Cu);
-            ctx.gpr[2] = word(rt, 0x08CB6948u);
-            return;
-        }
-        low = 0u - value;
-        high = static_cast<std::uint32_t>(static_cast<std::int32_t>(low) >> 31);
-        put(rt, sp + 0x10u, low);
-        put(rt, sp + 0x14u, high);
-    } else {
-        low = value;
-        high = static_cast<std::uint32_t>(static_cast<std::int32_t>(value) >> 31);
-        put(rt, sp + 0x10u, value);
-        put(rt, sp + 0x14u, high);
-    }
-    high = word(rt, sp + 0x14u);
-    if (!(0x0FFFFFFFu < high)) {
-        low = word(rt, sp + 0x10u);
-        exponent = word(rt, sp + 8u);
-        do {
-            const std::uint32_t carry = low >> 31;
-            const std::uint32_t next_high = carry | (high << 1);
-            const std::uint32_t next_low = low << 1;
-            --exponent;
-            low = next_low;
-            high = next_high;
-            put(rt, sp + 0x10u, low);
-            put(rt, sp + 0x14u, high);
-            put(rt, sp + 8u, exponent);
-        } while (!(0x0FFFFFFFu < high));
-        ctx.gpr[5] = exponent;
-        ctx.gpr[6] = low;
-        ctx.gpr[7] = high;
-    } else {
-        ctx.gpr[5] = word(rt, sp + 8u);
-        ctx.gpr[6] = word(rt, sp + 0x10u);
-        ctx.gpr[7] = high;
-    }
-    (void)call_keep(rt, ctx, 0x08B72030u, {sp, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
 // func_0895BFC4(this): for the four indices i = 0..3: s0 = func_08955300(this, i) (the result is kept) and func_089554A8(this, i) answers w. With t = [[this + 0xC] + 0x270 + (i >> 1) * 4 + 0xA8]
 // the record s0 gets [s0 + 0x9C] = -t * ([s0 + 0x94] + [s0 + 0x98]) (stored once), then + t * ([w + 4] * [s0 + 0x48] - [w] * [s0 + 0x44]) (stored again); when [s0 + 0x34] is not zero the value
 // loses [s0 + 0x90] if [s0 + 0x34] > 0 and gains it otherwise (a NaN takes the second way: both compares are false). v0 = w and v1 = the last table address as the instructions leave them.
@@ -1629,7 +1569,6 @@ void func_08C1CFD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (its cases stop at the sceDisplay vblank import (not comparable)): HOT82(0x08ACF390u, func_08ACF390, Word);
 // Not registered (no compared case changed memory (every case left at the inactive byte), so the gate cannot see its stores): HOT82(0x08B44B24u, func_08B44B24, Word);
 HOT82(0x08C20838u, func_08C20838, Word);
-HOT82(0x08B71CE0u, func_08B71CE0, DoubleWord);
 HOT82(0x0895BFC4u, func_0895BFC4, Word);
 HOT82(0x08A430A8u, func_08A430A8, Word);
 HOT82(0x089A5614u, func_089A5614, Word);

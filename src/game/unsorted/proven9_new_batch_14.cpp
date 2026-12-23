@@ -420,24 +420,6 @@ void func_08B319FC(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
     ctx.gpr[2] = result;
 }
 
-// 0x08B6594C (a0 = an answer, a1 = an object, a2 = a value): the member at object + 0x6C is set up (0x08B5C450(a0, member)),
-// takes the value (0x08B5D1E0(member, value)), the object is flagged (0x08B6534C(object, 1)). v0 = a0.
-void func_08B6594C(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 answer = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    const u32 member = object + 0x6Cu;
-    ctx.gpr[16] = member;
-    ctx.gpr[18] = object;
-    ctx.gpr[17] = value;
-    ctx.gpr[19] = answer;
-    call(rt, ctx, 0x08B5C450u, {answer, member});
-    call(rt, ctx, 0x08B5D1E0u, {member, value});
-    call(rt, ctx, 0x08B6534Cu, {object, 1u});
-    ctx.gpr[2] = answer;
-}
-
 // 0x08B7B2E4 (a0 = a record): the callee-saved integer registers s0-s7, sp, fp and ra and the floats f20-f31 are stored in
 // the record (0xA to 0x58) and v0 = 0.
 
@@ -622,7 +604,6 @@ NEW14(0x08A562F0u, func_08A562F0, Word);
 NEW14(0x08A60FB0u, func_08A60FB0, Word);
 NEW14(0x08AEEE50u, func_08AEEE50, Word);
 NEW14(0x08B319FCu, func_08B319FC, Word);
-NEW14(0x08B6594Cu, func_08B6594C, Word);
 NEW14(0x08C66D44u, func_08C66D44, Word);
 NEW14(0x0885BDA8u, func_0885BDA8, Word);
 NEW14(0x088EC13Cu, func_088EC13C, Word);

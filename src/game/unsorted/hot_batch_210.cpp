@@ -815,48 +815,6 @@ void func_08B589A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = flags;
     ctx.fpr[0] = k3;
 }
-// 0x08B92AA4: one partition pass of a quicksort over 8-byte records (a float key at +0, a signed word at +4) between a2 (up) and
-// a1 (down), with the pivot's float in f2 and its word in a3. Scans up past records below the pivot and down past records above
-// it, swaps the two records where the scans stop, and repeats until they cross. Returns the up position in v0.
-void func_08B92AA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    ctx.fpr[2] = float_at(rt, ctx.gpr[6]);
-    ctx.gpr[7] = word(rt, ctx.gpr[6] + 4u);
-    const u32 pivot_key = ctx.gpr[7];
-    u32 up = ctx.gpr[4];
-    u32 down = ctx.gpr[5];
-    for (;;) {
-        for (;;) {
-            ctx.fpr[1] = float_at(rt, up);
-            if (ctx.fpr[1] < ctx.fpr[2]) { up += 8u; continue; }
-            if (ctx.fpr[2] < ctx.fpr[1]) break;
-            if (!(static_cast<s32>(word(rt, up + 4u)) < static_cast<s32>(pivot_key))) break;
-            up += 8u;
-        }
-        down -= 8u;
-        for (;;) {
-            ctx.fpr[0] = float_at(rt, down);
-            if (ctx.fpr[2] < ctx.fpr[0]) { down -= 8u; continue; }
-            if (ctx.fpr[0] < ctx.fpr[2]) break;
-            if (!(static_cast<s32>(pivot_key) < static_cast<s32>(word(rt, down + 4u)))) break;
-            down -= 8u;
-        }
-        if (!(up < down)) break;
-        const u32 low_word = word(rt, down);
-        const u32 low_tag = word(rt, down + 4u);
-        const u32 high_tag = word(rt, up + 4u);
-        put(rt, up, low_word);
-        put(rt, up + 4u, low_tag);
-        up += 8u;
-        put(rt, down + 4u, high_tag);
-        put_float(rt, down, ctx.fpr[1]);
-        ctx.gpr[2] = low_word;
-        ctx.gpr[3] = low_tag;
-        ctx.gpr[4] = high_tag;
-    }
-    ctx.gpr[2] = up;
-    ctx.gpr[5] = down;
-    ctx.gpr[6] = up;
-}
 void func_08BB0D40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; const std::uint32_t fp = G[30]; { GuestFrame frame(ctx, 0x40u); G[21] = G[5]; G[17] = G[4]; G[18] = word(rt, G[6]); G[30] = word(rt, G[6] + 4u); if (G[4] != G[5]) { G[19] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[30]) >> 1); G[20] = G[30] & 1u; G[16] = G[4] + G[19]; G[4] = G[17] + G[19]; do { G[2] = G[18]; G[17] += 0x400u; if (G[20] != 0u) { G[2] = word(rt, G[16]); G[4] = G[16]; G[2] = word(rt, G[2] + G[18]); } G[16] += 0x400u; call_here(rt, ctx, G[2]); G[4] = G[17] + G[19]; } while (G[21] != G[17]); } G[2] = G[18]; G[3] = G[30]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; G[30] = fp; }
 // Copies the run of 0x40-byte records from a0 up to a1 into the records at a2: each gets its two header words (+4, +8),
 // five floats (+0xC..+0x1C) and the vtable 0x08CCFC90 at +0; then two calls to 0x089FA280 on the +0x20 and +0x30
@@ -964,7 +922,6 @@ HOT210(0x08AFA208u, func_08AFA208, Word);
 // HOT210(0x08B28470u, func_08B28470, Word);  // no comparable synthetic case yet
 // HOT210(0x08B30110u, func_08B30110, Word);  // no comparable synthetic case yet
 HOT210(0x08B589A0u, func_08B589A0, Word);
-HOT210(0x08B92AA4u, func_08B92AA4, Word);
 // HOT210(0x08BB0D40u, func_08BB0D40, DoubleWord);  // no comparable synthetic case yet
 // HOT210(0x08BE864Cu, func_08BE864C, Word);  // no comparable synthetic case yet
 // HOT210(0x08BEBF8Cu, func_08BEBF8C, Word);  // no comparable synthetic case yet

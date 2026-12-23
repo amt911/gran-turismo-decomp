@@ -124,32 +124,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x088061D8 (a0 = the holder): the object at word(holder) (none: 0x08A5BB7C(0x08C97DCC), i.e. an assert) gets 0x08A85B1C(sp, 0x64)'s text formatted
-// by 0x08B86E98(object, 0x08C97DF0, sp) and the text is released (0x08A5B9EC(sp)). Then three handlers, 0x08806408, 0x08806558 and 0x08806628, are
-// registered with 0x08B87108(object, name, handler) under the names 0x08C97DFC, 0x08C97E08 and 0x08C97E10 — the object is reloaded from the holder for
-// each, with the same assert.
-void func_088061D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
-    ctx.gpr[17] = holder;
-    const u32 object = word(rt, holder);
-    ctx.gpr[16] = object;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C97DCCu});
-    call_set(rt, ctx, 0x08A85B1Cu, {frame.at(0u), 0x64u});
-    call_set(rt, ctx, 0x08B86E98u, {object, 0x08C97DF0u, frame.at(0u)});
-    call_set(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-    struct Registration {
-        u32 name, handler;
-    };
-    const Registration registrations[3] = {{0x08C97DFCu, 0x08806408u}, {0x08C97E08u, 0x08806558u}, {0x08C97E10u, 0x08806628u}};
-    for (const Registration &entry : registrations) {
-        const u32 current = word(rt, holder);
-        ctx.gpr[16] = current;
-        if (current == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C97DCCu});
-        call_set(rt, ctx, 0x08B87108u, {current, entry.name, entry.handler});
-    }
-}
 // 0x0885FD54 (a0 = the object): sets the object's byte at +0x3FDB and flushes its state word (+0x5AC) through
 // 0x088D7158, 0x0885EBDC, 0x08B2E2B8 (retry), 0x088D6E9C, 0x0885E9B8, 0x08B1C47C, 0x088D5ED0, 0x088DE9CC, 0x088D9FB4
 // (only when 0x088DE9CC returns non-zero) and 0x088D8154. Returns 1.
@@ -339,7 +313,6 @@ void func_08AFC360(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT244(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_244::name, gt::ReturnKind::kind)
-HOT244(0x088061D8u, func_088061D8, Word);
 // HOT244(0x0885FD54u, func_0885FD54, Word);  // no comparable synthetic case yet
 HOT244(0x08A7111Cu, func_08A7111C, Word);
 HOT244(0x08AE9630u, func_08AE9630, Word);

@@ -536,30 +536,6 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0, 0x08AB9B04 and
 // 0x08B1F178 finishes.
 
-// 0x0880AF30 (a0 = object): vtables 0x08CBA3A0 (at 0) and 0x08CBA5D8 (at 0x38), the helper at +0xEC is released
-// through its first virtual (with *(object + 0xE8)), both words cleared, 0x0896BC0C(object) runs and
-// 0x08A5BC54(object, 0xF0, 4) finishes.
-void func_0880AF30(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = self + 0xE8u;
-    put(rt, self, 0x08CBA3A0u);
-    put(rt, self + 0x38u, 0x08CBA5D8u);
-    const u32 helper = word(rt, self + 0xECu);
-    if (helper != 0u) {
-        const u32 table = word(rt, helper);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = word(rt, table);
-        call_keep(rt, ctx, word(rt, table), {helper, word(rt, self + 0xE8u)});
-        put(rt, self + 0xECu, 0u);
-        put(rt, self + 0xE8u, 0u);
-    }
-    call_set(rt, ctx, 0x0896BC0Cu, {self});
-    tail_call(ctx, 0x08A5BC54u, {self, 0xF0u, 4u});
-}
-
 // 0x08860500 (a0 = this, a1 / a2 / a3 = three values): marks *this[0x3FDB] = 1, runs 0x08860080(*this), then
 // 0x088D7DFC(*(*this + 0x5AC), a1, a2 & 0xFF, *this + 0x3E7C) and clears the mark.
 
@@ -800,7 +776,6 @@ NEW16(0x08A9893Cu, func_08A9893C, Word);
 NEW16(0x08B32228u, func_08B32228, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
-NEW16(0x0880AF30u, func_0880AF30, Word);
 NEW16(0x088A117Cu, func_088A117C, Word);
 NEW16(0x088D2C8Cu, func_088D2C8C, Float);
 NEW16(0x08B35E3Cu, func_08B35E3C, Word);

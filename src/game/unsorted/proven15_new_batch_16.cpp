@@ -405,55 +405,12 @@ void func_08A4D308(Runtime &rt, AllegrexContext &ctx) {
 // minus one and select a nonzero entry of the table at *(state + 4); 0x08B5D3DC(out, value, entry) finishes. Every
 // invalid index goes on in 0x08B5AFDC(0x08CB57AC), which does not return.
 
-// 0x08B85948 (a0 = this, a1 = a holder, a2 = a value): the object at *holder (reported when null through
-// 0x08A5BB7C(0x08C97BA4)) answers through slot 0x4C, and the function at this[0x88] finishes (this, answer, value).
-void func_08B85948(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = self;
-    const u32 entry = word(rt, word(rt, self) + 0x88u);
-    const u32 object = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = object;
-    ctx.gpr[19] = entry;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C97BA4u});
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x4Cu);
-    const u32 answer = call_keep(rt, ctx, word(rt, table + 0x4Cu), {object});
-    tail_call(ctx, entry, {self, answer, value});
-}
-
-// 0x08B89BB0: the same as 0x08B85948 with the report message 0x08C98D34.
-void func_08B89BB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[18] = value;
-    ctx.gpr[17] = self;
-    const u32 entry = word(rt, word(rt, self) + 0x88u);
-    const u32 object = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = object;
-    ctx.gpr[19] = entry;
-    if (object == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});
-    const u32 table = word(rt, object);
-    ctx.gpr[3] = table;
-    ctx.gpr[2] = word(rt, table + 0x4Cu);
-    const u32 answer = call_keep(rt, ctx, word(rt, table + 0x4Cu), {object});
-    tail_call(ctx, entry, {self, answer, value});
-}
-
 // ---- end of batch 16 bodies ----
 } // namespace
 } // namespace new_batch_16_p15
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p15::name, gt::ReturnKind::kind)
-NEW16(0x08B85948u, func_08B85948, Word);
-NEW16(0x08B89BB0u, func_08B89BB0, Word);
 NEW16(0x08A4D308u, func_08A4D308, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot

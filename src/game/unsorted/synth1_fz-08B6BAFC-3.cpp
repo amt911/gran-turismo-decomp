@@ -211,19 +211,6 @@ static void body_08B6BAFC(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame) 
     finish(0u);
 }
 
-void func_08B6BAFC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x10u), ctx.gpr[16]);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);
-    put(rt, frame.at(0x14u), ctx.gpr[17]);
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);
-    body_08B6BAFC(rt, ctx, frame);
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 // 0x088068B0 (a0 = result out, a1 = key, a2 = count, a3 = eight object pointers): with a count of 8 or more, query the objects
 // through their virtual methods, build the record in the table at the +0x1C / +0x18 object (a 10-entry table of 24-byte records,
 // +0xF0 into it when the first object's flag is set), find the record with the same (s2, s3) pair and the first one with a smaller
@@ -303,4 +290,3 @@ GuestResult call_virtual_args(Runtime &rt, AllegrexContext &ctx, u32 object, u32
 } // namespace gt::game
 
 #define NEW125(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_125_s1::name, gt::ReturnKind::kind)
-NEW125(0x08B6BAFCu, func_08B6BAFC, Word);

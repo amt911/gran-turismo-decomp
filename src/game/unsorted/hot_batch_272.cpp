@@ -203,113 +203,6 @@ void func_08B784B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = record;
 }
-// Creates an entry of the object: asks 0x08B785BC for the flag word (a zero answers no entry), takes a fresh
-// 0x08B784B0 entry for it, opens the 0x1B6 handle with 0x08B7A2C8 (a negative answer clears its +0xC half and
-// yields no entry) and installs it: the handle at +0xE, the four type words at +0x20..+0x2C, the flag word at
-// +0xC and itself at +0x1C; with bit 8 of the flags set 0x08B789A4 runs too. Answers the entry.
-void func_08B7865C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], second = ctx.gpr[5], third = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x20u}, {16u, 0x10u}});
-    const u32 slot = frame.at(0u);
-    ctx.gpr[19] = second;
-    ctx.gpr[17] = object;
-    const u32 flags = call_set(rt, ctx, 0x08B785BCu, {object, third, slot});
-    ctx.gpr[18] = flags;
-    ctx.gpr[16] = 0u;
-    if (flags == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 entry = call_set(rt, ctx, 0x08B784B0u, {object});
-    ctx.gpr[16] = entry;
-    if (entry == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 handle = call_set(rt, ctx, 0x08B7A2C8u, {object, second, word(rt, slot), 0x1B6u});
-    const u32 masked = flags & 0x100u;
-    if (static_cast<s32>(handle) < 0) {
-        store16(entry + 0xCu, 0u);
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    store16(entry + 0xEu, handle);
-    put(rt, entry + 0x20u, 0x08B7B6F0u);
-    put(rt, entry + 0x24u, 0x08B7B780u);
-    put(rt, entry + 0x28u, 0x08B7B804u);
-    put(rt, entry + 0x2Cu, 0x08B7B898u);
-    store16(entry + 0xCu, flags);
-    put(rt, entry + 0x1Cu, entry);
-    if (masked != 0u) call_set(rt, ctx, 0x08B789A4u, {object, entry, 0u, 0x2u});
-    ctx.gpr[2] = entry;
-}
-// 0x08B92C28 (a0 = the first, a1 = the end of 8-byte records, a float key at +0 and an int at +4): an insertion sort. Each record after
-// the first is compared with the first one, its float key first and then (on equal keys) its int, signed. A smaller one moves to the
-// front and the records before it shift up one slot; otherwise 0x08B92A3C(record, a temporary holding its key and int) inserts it.
-// Answers the last v0 the original leaves (the shift's word, or 0x08B92A3C's answer).
-void func_08B92C28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4], end = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x1Cu}, {17u, 0x14u}, {31u, 0x20u}, {18u, 0x18u}, {16u, 0x10u}});
-    ctx.gpr[19] = end;
-    ctx.gpr[17] = begin;
-    if (begin == end) return;
-    u32 cur = begin + 8u;
-    ctx.gpr[18] = 8u;
-    if (cur == end) return;
-
-    for (;;) {
-        ctx.gpr[16] = cur;
-        ctx.gpr[18] = cur - begin;
-        const float key = float_at(rt, cur);
-        const float first = float_at(rt, begin);
-        const u32 value = word(rt, cur + 4u);
-        ctx.gpr[8] = value;
-        bool before;
-        if (key < first) {
-            before = true;
-        } else if (first < key) {
-            before = false;
-        } else {
-            ctx.gpr[2] = word(rt, begin + 4u);
-            before = static_cast<s32>(value) < static_cast<s32>(ctx.gpr[2]);
-        }
-
-        if (before) {
-            const u32 count = sra(cur - begin, 3);
-            ctx.gpr[2] = cur + 8u;
-            if (static_cast<s32>(count) > 0) {
-                u32 source = cur, target = cur + 8u;
-                u32 done = 0u;
-                do {
-                    source -= 8u;
-                    const u32 low = word(rt, source), high = word(rt, source + 4u);
-                    target -= 8u;
-                    ++done;
-                    ctx.gpr[2] = low;
-                    ctx.gpr[3] = high;
-                    put(rt, target, low);
-                    put(rt, target + 4u, high);
-                } while (done != count);
-                ctx.gpr[4] = source;
-                ctx.gpr[5] = target;
-                ctx.gpr[6] = count;
-                ctx.gpr[7] = count;
-            }
-            put(rt, begin + 4u, value);
-            put_float(rt, begin, key);
-        } else {
-            ctx.gpr[4] = cur;
-            put(rt, frame.at(4u), value);
-            put_float(rt, frame.at(0u), key);
-            call_set(rt, ctx, 0x08B92A3Cu, {cur, frame.at(0u)});
-        }
-
-        cur += 8u;
-        if (cur == end) break;
-    }
-}
 // 0x08BBF9B8 (the same code as 0x08BBF640) (a0 = the first, a1 = the end of 0x14-byte records, a2 = the destination records): copies each source record into the
 // next destination record. A null destination record is skipped. Otherwise 0x08B9432C(destination, source) runs, then the record's
 // +4 and +8 words (a range of 16-byte elements) give the element count; a non-empty range gets a buffer from 0x08B35DA0, and the
@@ -510,8 +403,6 @@ void func_089010EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT272(0x08B27780u, func_08B27780, Word);  // no comparable synthetic case yet
 // HOT272(0x08B2C62Cu, func_08B2C62C, Word);  // no comparable synthetic case yet
 HOT272(0x08B784B0u, func_08B784B0, Word);
-HOT272(0x08B7865Cu, func_08B7865C, Word);
-HOT272(0x08B92C28u, func_08B92C28, Word);
 // HOT272(0x08BBF9B8u, func_08BBF9B8, Word);  // no comparable synthetic case yet
 // HOT272(0x08BF8ECCu, func_08BF8ECC, Word);  // no comparable synthetic case yet
 // HOT272(0x08C2C1FCu, func_08C2C1FC, Word);  // no comparable synthetic case yet

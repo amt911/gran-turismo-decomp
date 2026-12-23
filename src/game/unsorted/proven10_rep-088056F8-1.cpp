@@ -282,31 +282,6 @@ private:
 // words at 0x08CDC35C / 0x08CDC360 are used to fix the object's own table: word 0 = first, word at first - 0xC = second,
 // vtable 0x08CDB088 at 0xA8 and 0x08B6543C(object + 0xA8) finishes.
 
-// 0x088056F8 (a0 / a1 passed on): the teardown chain 0x088057CC(a0), 0x08805B1C(a0, a1), 0x08805774, 0x08805B88,
-// 0x08805B90, 0x08AC2BD8, 0x088057A8, 0x08805578, 0x088057F8, 0x08ABCE2C and 0x08AC4398 finishes.
-void func_088056F8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[17] = value;
-        ctx.gpr[16] = self;
-        // The first jal takes a0 = self and a1 = value unchanged (its delay slot only sets s0).
-        call_set(rt, ctx, 0x088057CCu, {self, value});
-        call_set(rt, ctx, 0x08805B1Cu, {self, value});
-        call_set(rt, ctx, 0x08805774u, {self, value});
-        call_set(rt, ctx, 0x08805B88u, {self, value});
-        call_set(rt, ctx, 0x08805B90u, {self, value});
-        call_set(rt, ctx, 0x08AC2BD8u, {self, value});
-        call_set(rt, ctx, 0x088057A8u, {self, value});
-        call_set(rt, ctx, 0x08805578u, {self, value});
-        call_set(rt, ctx, 0x088057F8u, {self, value});
-        call_set(rt, ctx, 0x08ABCE2Cu, {self, value});
-    }
-    tail_call(ctx, 0x08AC4398u, {self, value});
-}
-
 // 0x08805C70: the start-up sequence 0x08B2DBF0(0x14D), FPU control 31 cleared, then 0x08AD0974, 0x08AD0900,
 // 0x08B33218, 0x08AD08A4, 0x08AD0820, 0x08B2DD2C, 0x08B33688, 0x08B34060, 0x08AD083C, 0x08B0EBF0, 0x08AB9B04 and
 // 0x08B1F178 finishes.
@@ -420,7 +395,6 @@ void func_088056F8(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p10::name, gt::ReturnKind::kind)
-NEW16(0x088056F8u, func_088056F8, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

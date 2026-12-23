@@ -877,41 +877,6 @@ void func_08B31150(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// Looks up a record through 0x08B785BC and, when it is set, through 0x08B784B0; the record gets the sign-extended
-// index in its +0xC halfword (with bit 8 when the frame's flag word has bit 3), the a1 halfword at +0xE, and the
-// method table words at +0x20..+0x2C. Returns the record, or 0.
-void func_08B77F84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 a1 = G[5];
-    const u32 a2 = G[6];
-    u32 out = 0u;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        G[5] = a2;
-        G[6] = frame.at(0u);
-        G[4] = self;
-        call_here(rt, ctx, 0x08B785BCu);
-        const u32 index = G[2];
-        if (index != 0u) {
-            G[4] = self;
-            call_here(rt, ctx, 0x08B784B0u);
-            const u32 record = G[2];
-            if (record != 0u) {
-                const u32 flags = sext(index, 16);
-                store16(record + 0xCu, flags);
-                if ((word(rt, frame.at(0u)) & 8u) != 0u) store16(record + 0xCu, flags | 0x100u);
-                put(rt, record + 0x20u, 0x08B7B6F0u);
-                put(rt, record + 0x24u, 0x08B7B780u);
-                store16(record + 0xEu, a1);
-                put(rt, record + 0x28u, 0x08B7B804u);
-                put(rt, record + 0x2Cu, 0x08B7B898u);
-                put(rt, record + 0x1Cu, record);
-            }
-            out = record;
-        }
-    }
-    G[2] = out;
-}
 // Builds a record with 0x08A98220 (from a 0x1C-byte block of 0x08A5BC20), stores the 0x08CB8CE8 method table at its
 // head, the a3 and t0 words at +0x14 and +0x18, and passes it through 0x08A69B3C, 0x08A69D68, 0x08A5D414, 0x08A7C5C8
 // and 0x08A5B9EC.
@@ -1107,7 +1072,6 @@ HOT212(0x08AE0BACu, func_08AE0BAC, Word);
 // HOT212(0x08B10A7Cu, func_08B10A7C, Word);  // no comparable synthetic case yet
 // HOT212(0x08B1A338u, func_08B1A338, Word);  // no comparable synthetic case yet
 HOT212(0x08B31150u, func_08B31150, Word);
-HOT212(0x08B77F84u, func_08B77F84, Word);
 HOT212(0x08B8782Cu, func_08B8782C, Word);
 HOT212(0x08BE84CCu, func_08BE84CC, Word);
 HOT212(0x08C2BA70u, func_08C2BA70, Word);

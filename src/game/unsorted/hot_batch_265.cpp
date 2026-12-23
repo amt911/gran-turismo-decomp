@@ -126,81 +126,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// Unpacks the float at word(a0) into a block at a1: [0] class (0 quiet NaN, 1 signalling NaN, 2 zero, 3 finite, 4 infinity),
-// [4] sign, [8] unbiased exponent, [0xC] mantissa (0x40000000 | fraction << 7 for normals; denormals are normalised).
-void func_08B71F2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = G[5];
-    const u32 bits = word(rt, G[4]);
-    const u32 sign = bits >> 31;
-    const u32 exponent_field = (bits >> 23) & 0xFFu;
-    const u32 fraction = bits & 0x007FFFFFu;
-    put(rt, out + 4u, sign);
-    // v0, v1, a0, a2, a3 as the original leaves them on every exit.
-    u32 v0 = 0u, v1 = fraction, a0 = exponent_field, a2 = G[6], a3 = G[7];
-    auto exit_with_registers = [&] { G[2] = v0; G[3] = v1; G[4] = a0; G[6] = a2; G[7] = a3; };
-
-    if (exponent_field == 0u) {
-        v0 = 2u;
-        if (fraction == 0u) {
-            put(rt, out, v0);
-            exit_with_registers();
-            return;
-        }
-        // Denormal: shift the fraction up until its top bit is at 30 and drop the exponent to match.
-        a2 = fraction << 7;
-        a3 = 0x3FFFFFFFu;
-        v0 = 0xFFFFFF82u;
-        v1 = 3u;
-        a0 = a3 < a2 ? 1u : 0u;
-        put(rt, out + 8u, v0);
-        put(rt, out, v1);
-        if (a0 == 0u) {
-            a0 = a3;
-            v1 = 0xFFFFFF82u;
-            do {
-                a2 = a2 << 1;
-                v0 = a0 < a2 ? 1u : 0u;
-                v1 = v1 - 1u;
-            } while (v0 == 0u);
-            put(rt, out + 8u, v1);
-        }
-        put(rt, out + 0xCu, a2);
-        exit_with_registers();
-        return;
-    }
-
-    v0 = fraction << 7;
-    if (exponent_field != 0xFFu) {
-        // Finite normal: mantissa with the implicit bit, exponent unbiased (-127).
-        v1 = 0x40000000u;
-        v0 = v0 | v1;
-        a0 = exponent_field - 0x7Fu;
-        put(rt, out + 0xCu, v0);
-        v0 = 3u;
-        put(rt, out + 8u, a0);
-        put(rt, out, v0);
-        exit_with_registers();
-        return;
-    }
-
-    // Infinity (fraction 0) or NaN; the quiet bit (0x00100000) tells quiet from signalling.
-    v0 = 0x00100000u;
-    if (fraction == 0u) {
-        v0 = 4u;
-        put(rt, out, v0);
-        exit_with_registers();
-        return;
-    }
-    v0 = fraction & v0;
-    if (v0 == 0u) {
-        v0 = 1u;
-        put(rt, out, v0);
-    } else {
-        put(rt, out, 0u);
-    }
-    put(rt, out + 0xCu, fraction);
-    exit_with_registers();
-}
 // Walks the list at word(a0 + 0x18) (next link at +0x2C; keys at +0x34 and +0x30 against a3 and a2). Entries that stay ahead of
 // the key keep their place; the others are unlinked onto a second list. 0x08B34D40 runs on a0 + 4 first, 0x08B34D80 on it after
 // the walk, and the second list is freed node by node with 0x08B28D04.
@@ -638,7 +563,6 @@ void func_08C4B284(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT265(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_265::name, gt::ReturnKind::kind)
-HOT265(0x08B71F2Cu, func_08B71F2C, Word);
 HOT265(0x08B1C68Cu, func_08B1C68C, Word);
 HOT265(0x08965DF8u, func_08965DF8, Word);
 HOT265(0x088858B0u, func_088858B0, Word);

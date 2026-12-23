@@ -616,30 +616,6 @@ void func_088D6048(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B3767Cu, {first, second, 0x08CA0AB4u, result});
 }
-// One-time setup of the entry at 0x08CE28D8 gated by the byte at 0x08CE28D0: while that byte is 0, 0x08B6441C(flag) decides and, when it answers nonzero, 0x08AA3034(entry), 0x08B64494(flag) and 0x08B77B1C(0x08805CEC) run. v0 = entry.
-void func_08805CF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 flag = 0x08CE28D0u;
-    const u32 entry = 0x08CE28D8u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = flag;
-        if (sext(load8(flag), 8u) == 0u) {
-            ctx.gpr[4] = flag;
-            call_here(rt, ctx, 0x08B6441Cu);
-            const bool go = ctx.gpr[2] != 0u;
-            if (go) {
-                ctx.gpr[4] = entry;
-                call_here(rt, ctx, 0x08AA3034u);
-                ctx.gpr[4] = flag;
-                call_here(rt, ctx, 0x08B64494u);
-                ctx.gpr[4] = 0x08805CECu;
-                call_here(rt, ctx, 0x08B77B1Cu);
-            }
-        }
-        ctx.gpr[2] = entry;
-    }
-}
 // One-time setup of the entry at 0x08CF65B0 gated by the byte at 0x08CF65A8: while that byte is 0, 0x08B6441C(flag) decides and, when it answers nonzero, 0x08AA3034(entry), 0x08B64494(flag) and 0x08B77B1C(0x08A2C240) run. v0 = entry.
 void func_08A2C248(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 flag = 0x08CF65A8u;
@@ -1490,7 +1466,6 @@ HOT192(0x089BF490u, func_089BF490, Word);
 HOT192(0x089BF4FCu, func_089BF4FC, Word);
 HOT192(0x088D5FDCu, func_088D5FDC, Word);
 HOT192(0x088D6048u, func_088D6048, Word);
-HOT192(0x08805CF4u, func_08805CF4, Word);
 HOT192(0x08A2C248u, func_08A2C248, Word);
 // HOT192(0x0885BDA8u, func_0885BDA8, Word);  // no comparable synthetic case yet
 HOT192(0x0886B47Cu, func_0886B47C, Word);

@@ -310,86 +310,6 @@ void func_08B85948(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Calls the slot +0x4C method of the object at *a1 (a null object first runs 0x08A5BB7C(0x08C98D34)) with a0 = object, then tail-jumps to
 // word(*self + 0x88) with a0 = self, a1 = the method's result and a2 kept.
 void func_08B89BB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[18] = G[6]; G[17] = G[4]; G[2] = word(rt, G[4]); G[16] = word(rt, G[5]); G[4] = 0x08C98D34u; G[19] = word(rt, G[2] + 0x88u); if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16]); G[2] = word(rt, G[3] + 0x4Cu); G[4] = G[16]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[4] = G[17]; G[6] = G[18]; G[25] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, G[25]); }
-// Puts the byte a0 into the stream at a1 (buffer at +0, room at +8, limit at +0x18). When room - 1 >= 0 the byte is stored, the buffer
-// advances and the byte is returned. Below the limit 0x08B80324 is tail-called. Otherwise the byte is stored, and that byte
-// is compared with 0xA: equal tail-calls 0x08B80324 with a0 = 0xA, else the byte is returned and the buffer advances.
-void func_08B7878C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 ch = G[4];
-    const u32 stream = G[5];
-    const u32 room = word(rt, stream + 8u) - 1u;
-    put(rt, stream + 8u, room);
-    G[7] = ch;
-    if (static_cast<s32>(room) >= 0) {
-        const u32 cursor = word(rt, stream);
-        store8(cursor, ch);
-        const u32 byte = load8(cursor);
-        put(rt, stream, cursor + 1u);
-        G[2] = byte;
-        G[3] = cursor;
-        G[7] = byte;
-        return;
-    }
-    const u32 limit = word(rt, stream + 0x18u);
-    if (static_cast<s32>(room) < static_cast<s32>(limit)) {
-        G[2] = 1u;
-        G[3] = room;
-        jump(ctx, 0x08B80324u);
-        return;
-    }
-    store8(word(rt, stream), ch);
-    G[4] = 0xAu;
-    const u32 cursor = word(rt, stream);
-    const u32 byte = load8(cursor);
-    G[3] = byte;
-    G[7] = byte;
-    G[2] = 0xAu;
-    if (byte == 0xAu) {
-        jump(ctx, 0x08B80324u);
-        return;
-    }
-    put(rt, stream, cursor + 1u);
-    G[2] = byte;
-}
-// Puts the byte a0 into the stream at a1 (buffer at +0, room at +8, limit at +0x18). When room - 1 >= 0 the byte is stored, the buffer
-// advances and the byte is returned. Below the limit 0x08B80324 is tail-called. Otherwise the byte is stored, and that byte
-// is compared with 0xA: equal tail-calls 0x08B80324 with a0 = 0xA, else the byte is returned and the buffer advances.
-void func_08B7A340(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 ch = G[4];
-    const u32 stream = G[5];
-    const u32 room = word(rt, stream + 8u) - 1u;
-    put(rt, stream + 8u, room);
-    G[7] = ch;
-    if (static_cast<s32>(room) >= 0) {
-        const u32 cursor = word(rt, stream);
-        store8(cursor, ch);
-        const u32 byte = load8(cursor);
-        put(rt, stream, cursor + 1u);
-        G[2] = byte;
-        G[3] = cursor;
-        G[7] = byte;
-        return;
-    }
-    const u32 limit = word(rt, stream + 0x18u);
-    if (static_cast<s32>(room) < static_cast<s32>(limit)) {
-        G[2] = 1u;
-        G[3] = room;
-        jump(ctx, 0x08B80324u);
-        return;
-    }
-    store8(word(rt, stream), ch);
-    G[4] = 0xAu;
-    const u32 cursor = word(rt, stream);
-    const u32 byte = load8(cursor);
-    G[3] = byte;
-    G[7] = byte;
-    G[2] = 0xAu;
-    if (byte == 0xAu) {
-        jump(ctx, 0x08B80324u);
-        return;
-    }
-    put(rt, stream, cursor + 1u);
-    G[2] = byte;
-}
 void func_08B0D580(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     total_over_list(rt, ctx, 0x48u);
 }
@@ -1494,8 +1414,6 @@ HOT196(0x08BBD8CCu, func_08BBD8CC, Word);
 HOT196(0x08BBEB68u, func_08BBEB68, Word);
 // HOT196(0x08B85948u, func_08B85948, Word);  // no comparable synthetic case yet
 // HOT196(0x08B89BB0u, func_08B89BB0, Word);  // no comparable synthetic case yet
-HOT196(0x08B7878Cu, func_08B7878C, Word);
-HOT196(0x08B7A340u, func_08B7A340, Word);
 HOT196(0x08B0D580u, func_08B0D580, DoubleWord);
 HOT196(0x08B0D5FCu, func_08B0D5FC, DoubleWord);
 // HOT196(0x088056F8u, func_088056F8, Word);  // no comparable synthetic case yet

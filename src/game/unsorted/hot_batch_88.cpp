@@ -625,44 +625,6 @@ void func_08BCF9E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, destroy, {shared});
 }
 
-// func_08B71DC8(low, high): a double (the two words in a0, a1) to a 32-bit integer, saturating: func_08B72314(sp, sp + 8) splits it into class [sp+8], sign [sp+0xC], exponent [sp+0x10] and a 64-bit mantissa [sp+0x18..0x20]. Classes 0, 1 and 2 give 0; class 4 and
-// exponents of 31 or more saturate (0x80000000 for a negative value, 0x7FFFFFFF otherwise); a negative exponent gives 0; otherwise v0 = (mantissa >> (60 - exponent)) low word, negated for a negative sign.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): classes 0-2 (v0 = 0, 0x08B71DEC / 0x08B71DF4), class 4 and exponents of 31 or more (saturation, 0x08B71E0C-0x08B71E10 / 0x08B71E88) and a negative sign (the negation, 0x08B71E7C) never occurred.
-void func_08B71DC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    put(rt, frame.at(0u), ctx.gpr[4]);
-    ctx.gpr[4] = frame.at(0u);
-    put(rt, frame.at(4u), ctx.gpr[5]);
-    ctx.gpr[5] = frame.at(8u);
-    (void)call_keep(rt, ctx, 0x08B72314u, {frame.at(0u), frame.at(8u)});
-    const std::uint32_t kind = word(rt, frame.at(8u));
-    ctx.gpr[3] = kind;
-    ctx.gpr[2] = 2u;
-    if (kind == 2u || kind < 2u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t sign = word(rt, frame.at(0xCu));
-    const std::int32_t exponent = signed_of(word(rt, frame.at(0x10u)));
-    ctx.gpr[4] = static_cast<std::uint32_t>(exponent);
-    bool saturate = kind == 4u;
-    if (!saturate) {
-        if (exponent < 0) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-        saturate = exponent >= 0x1F;
-    }
-    if (saturate) {
-        ctx.gpr[2] = sign != 0u ? 0x80000000u : 0x7FFFFFFFu;
-        return;
-    }
-    const std::uint32_t shift = 0x3Cu - static_cast<std::uint32_t>(exponent);
-    const std::uint64_t mantissa = static_cast<std::uint64_t>(word(rt, frame.at(0x1Cu))) << 32u | word(rt, frame.at(0x18u));
-    const std::uint32_t value = static_cast<std::uint32_t>(mantissa >> (shift & 63u));
-    ctx.gpr[2] = sign == 0u ? value : 0u - value;
-}
-
 // func_08B893E8 / func_08B894E4 (a family: the element size 1 << Shift, the largest element count, the range copy and the range destroy differ): std::vector<T>::reserve(this, n) with an allocator (func_08A5BC20(bytes, 4) / func_08A5BC54(block, bytes, 4)).
 // n above the largest count calls func_08B5ADDC(D_08C986E4) (the length_error throw: it does not return); when the capacity (this[2] - this[0]) >> Shift is below n: a new block of n elements is allocated, [this[0], this[1]) is copied into it by copy(begin, end, block, sp) and
 // the old elements destroyed by destroy(this[0], this[1], sp + 1), the old block is freed when set, and this[0..2] = (block, block + size, block + n elements). v0 = the new end, or the capacity compare (0) when nothing had to grow.
@@ -1489,7 +1451,6 @@ HOT88(0x08972AB0u, func_08972AB0, Word);
 HOT88(0x08BB9C24u, func_08BB9C24, Word);
 HOT88(0x08BB9E4Cu, func_08BB9E4C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08BCF9E4u, func_08BCF9E4, Word);
-HOT88(0x08B71DC8u, func_08B71DC8, Word);
 HOT88(0x08B893E8u, func_08B893E8, Word);
 HOT88(0x08B894E4u, func_08B894E4, Word);
 HOT88(0x08AE9F98u, func_08AE9F98, Word);

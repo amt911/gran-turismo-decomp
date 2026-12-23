@@ -141,28 +141,6 @@ void func_08C0C518(Runtime &rt, AllegrexContext &ctx) {
 // (a pointer and a word); the element whose pointed-to object has the smaller signed word at +0x134 goes first, equal
 // keys compare their second words (signed), and the rest of each range is copied. v0 = the end of the output.
 
-// 0x0880410C (a0 = the thread's argument, a1 = the other): 0x08C7A940(0x05050010) and 0x08C7A958(0x00030306) size the
-// module's memory, then 0x08C7AA18 builds a thread named 0x08C87C78 that starts at 0x08804220 with the stack size at
-// 0x08CDC59C, the priority word 0x08CDC598 shifted by 10, the attributes word 0x08CDC594 with bit 31 set and t1 = 0.
-// 0x08C7A9D0(thread, a0, a1) starts it. v0 = 0. The block after the first two calls is statically dead (both of its
-// guards read a `lui 0x0000` pointer), so only its `a0 = 0x08C87C78` survives here.
-void func_0880410C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = first;   // s3
-    ctx.gpr[18] = second;  // s2
-    call_set(rt, ctx, 0x08C7A940u, {0x05050010u});
-    call_set(rt, ctx, 0x08C7A958u, {0x00030306u});
-    const u32 stack_size = word(rt, 0x08CDC59Cu);
-    const u32 priority = word(rt, 0x08CDC598u) << 10;
-    const u32 attributes = word(rt, 0x08CDC594u) | 0x80000000u;
-    const u32 thread = call_set(rt, ctx, 0x08C7AA18u, {0x08C87C78u, 0x08804220u, stack_size, priority, attributes, 0u});
-    call_set(rt, ctx, 0x08C7A9D0u, {thread, first, second});
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08833EB8 (a0 = the output object, a2 > 0 = set, a3 = the source): the object 0x0885EDF8(0x088294D0(...)) carries the
 // flag at +0x624. Set: the source object's virtual +0x3C feeds the byte (v0 = 0 / 1). Get: the byte becomes a string
 // (0x08A85B1C) assigned to a0 (0x08A5BAD8).
@@ -254,5 +232,4 @@ bool scan_nodes(Runtime &rt, AllegrexContext &ctx, u32 head, u32 offset) {
 } // namespace gt::game
 
 #define NEWMAIN550(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_550::name, gt::ReturnKind::kind)
-NEWMAIN550(0x0880410Cu, func_0880410C, Word);
 NEWMAIN550(0x08C0C518u, func_08C0C518, Word);

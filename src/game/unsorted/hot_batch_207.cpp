@@ -319,41 +319,6 @@ void func_08C5E1DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // 0x08CADA84 and 0x08CADA5C through 0x08A5BB7C); 0x08B2171C links them; a0 takes the second unless it already is that one
 // (0x08A5BAD8); both temporaries are released (0x08A5B9EC).
 void func_08A3FAD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[4]; G[4] = frame.at(0u); G[18] = frame.at(4u); call_here(rt, ctx, 0x08A3F684u); G[4] = G[18]; call_here(rt, ctx, 0x08A3F848u); G[17] = word(rt, frame.at(0u)); G[4] = 0x08CADA84u; if (G[17] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, frame.at(4u)); G[4] = 0x08CADA5Cu; if (G[16] == 0u) call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16] + 0x14u; G[5] = G[17] + 0x1Cu; call_here(rt, ctx, 0x08B2171Cu); G[4] = G[19]; if (G[19] != G[18]) { G[5] = word(rt, frame.at(4u)); call_here(rt, ctx, 0x08A5BAD8u); } G[4] = G[18]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = frame.at(0u); call_here(rt, ctx, 0x08A5B9ECu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Heap-sort pass over 8-byte records {float key at +0, word at +4} in [a0, a1). While two or more records are left, the last
-// one is copied to a frame temporary, the first record moves into the freed slot and the temporary is sifted into the
-// heap of the records left by 0x08B92850. With fewer than two records, v0 = 1 and nothing moves.
-void func_08B92DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    const u32 span = end - begin;
-    ctx.gpr[2] = (static_cast<s32>(span) >> 3) < 2 ? 1u : 0u;
-    if (ctx.gpr[2] == 0u) {
-        s32 bytes = static_cast<s32>(span) - 8;
-        u32 key_at = end - 4u;
-        u32 slot = end;
-        s32 count = 0;
-        do {
-            const u32 value = word(rt, key_at);
-            const float key = float_at(rt, key_at - 4u);
-            const u32 front_key = word(rt, begin);
-            const u32 front_value = word(rt, begin + 4u);
-            put(rt, frame.at(4u), value);
-            count = bytes >> 3;
-            slot -= 8u;
-            put_float(rt, frame.at(0u), key);
-            put(rt, slot, front_key);
-            put(rt, slot + 4u, front_value);
-            ctx.gpr[4] = begin;
-            ctx.gpr[5] = 0u;
-            ctx.gpr[6] = static_cast<u32>(count);
-            ctx.gpr[7] = frame.at(0u);
-            call_here(rt, ctx, 0x08B92850u);
-            key_at -= 8u;
-            bytes -= 8;
-        } while (count >= 2);
-    }
-}
 void func_08BE9B60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 owner = ctx.gpr[4];
     u32 node = ctx.gpr[5];
@@ -1106,40 +1071,6 @@ void func_08B3F3D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = greatest >= 0 ? static_cast<u32>(greatest + 1) : 0xFFFFFFFFu;
 }
-// Compares two keys a1 and a2 under the sequence this object carries at +0x10 (its field at bits 3..10): 0x08B75EDC maps
-// that field, 0x08B75DA0 writes each key's +8 word into the frame (sp+0 for a1, sp+4 for a2), and the two words decide:
-// 1 when the second is below the first, 0 when the first is below the second, -1 when they are equal.
-// Compares the two keys (words at frame slots) of the sub-blocks of a0 and a2: 08B75EDC gives the key of a0, 08B75DA0
-// writes each side's value; returns 1 when the first is smaller, -1 when larger, 0 when equal.
-void func_08B760A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 span = ctx.gpr[5];
-    const u32 record_b = ctx.gpr[6];
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[5] = self;
-    ctx.gpr[4] = (word(rt, self + 0x10u) >> 3) & 0xFFu;
-    call_here(rt, ctx, 0x08B75EDCu);
-    const u32 key = ctx.gpr[2];
-    ctx.gpr[4] = (word(rt, self + 0x10u) >> 3) & 0xFFu;
-    ctx.gpr[5] = key;
-    ctx.gpr[6] = span + 8u;
-    ctx.gpr[7] = frame.at(0u);
-    call_here(rt, ctx, 0x08B75DA0u);
-    ctx.gpr[4] = (word(rt, self + 0x10u) >> 3) & 0xFFu;
-    ctx.gpr[5] = key;
-    ctx.gpr[6] = record_b + 8u;
-    ctx.gpr[7] = frame.at(4u);
-    call_here(rt, ctx, 0x08B75DA0u);
-    const u32 b = word(rt, frame.at(0u));
-    const u32 a = word(rt, frame.at(4u));
-    if (a < b) {
-        ctx.gpr[2] = 1u;
-    } else if (b < a) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-    } else {
-        ctx.gpr[2] = 0u;
-    }
-}
 // The range a0..a1-1 stepped by 4 with the two words of a2: the callable at a2+0 and a2+4, whose bit 0 selects the indirect
 // form (the word at a0 + (a2+4 >> 1) read as an offset into the offset table and added to the callable, then called) or the
 // callable itself. v0 = the callable and v1 = the second word, as the original returns them.
@@ -1336,7 +1267,6 @@ HOT207(0x08A89E08u, func_08A89E08, Word);
 // HOT207(0x08C5E120u, func_08C5E120, Word);  // no comparable synthetic case yet
 // HOT207(0x08C5E1DCu, func_08C5E1DC, Word);  // no comparable synthetic case yet
 // HOT207(0x08A3FAD8u, func_08A3FAD8, Word);  // no comparable synthetic case yet
-HOT207(0x08B92DB0u, func_08B92DB0, Word);
 HOT207(0x08BE9B60u, func_08BE9B60, Word);
 // HOT207(0x08C32494u, func_08C32494, Word);  // no comparable synthetic case yet
 HOT207(0x08C301B0u, func_08C301B0, Word);
@@ -1373,7 +1303,6 @@ HOT207(0x08B2B828u, func_08B2B828, Word);
 HOT207(0x08B3F210u, func_08B3F210, Word);
 HOT207(0x08B3F2B8u, func_08B3F2B8, Word);
 HOT207(0x08B3F3D0u, func_08B3F3D0, Word);
-HOT207(0x08B760A8u, func_08B760A8, Word);
 // HOT207(0x08BBB790u, func_08BBB790, DoubleWord);  // no comparable synthetic case yet
 HOT207(0x08BC1F40u, func_08BC1F40, Word);
 // HOT207(0x08C2B458u, func_08C2B458, Word);  // no comparable synthetic case yet

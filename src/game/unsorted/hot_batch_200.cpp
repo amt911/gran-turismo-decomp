@@ -1137,33 +1137,6 @@ void func_08B9EAA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, dest + 4u, word(rt, source + 4u));
     G[2] = object;
 }
-// 0x08BA62F0: a0 = state, a1 = three floats out: takes the record at *(*(state+0x10)+0x30) + *(state+0x1C)*0x30,
-// packs three of its floats and 1.0 into a frame vector and has 0x08B4A774 transform it; the result's three
-// components land at out+4, out+0 and out+8.
-void func_08BA62F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = G[4];
-    const u32 out = G[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 table = word(rt, self + 0x10u);
-    const u32 index = word(rt, self + 0x1Cu);
-    const u32 record = word(rt, table + 0x30u) + (index << 6) - (index << 4);
-    const float first = float_at(rt, record + 4u);
-    const float second = float_at(rt, record + 8u);
-    const float third = float_at(rt, record + 0xCu);
-    G[5] = word(rt, self + 0x0Cu);
-    G[6] = frame.at(0u);
-    G[4] = frame.at(0u);
-    G[2] = (index << 6) - (index << 4);  // v0 / v1 as the original leaves them; the callee may hand them back
-    G[3] = record + 4u;
-    put_float(rt, frame.at(4u), second);
-    put_float(rt, frame.at(0u), first);
-    put_float(rt, frame.at(8u), third);
-    put_float(rt, frame.at(0xCu), 1.0f);
-    call_here(rt, ctx, 0x08B4A774u);
-    put_float(rt, out + 4u, float_at(rt, frame.at(4u)));
-    put_float(rt, out, float_at(rt, frame.at(0u)));
-    put_float(rt, out + 8u, float_at(rt, frame.at(8u)));
-}
 // 0x08BC3114: a0 = source object: allocates 0x4B0 bytes through 0x08B62344, puts the vtable 0x08CC43E8 at its start
 // and copies the 0x4A0 bytes from source+4 in 16-byte chunks plus the trailing 12; v0 = the new object.
 void func_08BC3114(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1363,7 +1336,6 @@ HOT200(0x08B6197Cu, func_08B6197C, Word);
 HOT200(0x08B97820u, func_08B97820, Word);
 HOT200(0x08B9EB88u, func_08B9EB88, Word);
 HOT200(0x08B9EAA8u, func_08B9EAA8, Word);
-HOT200(0x08BA62F0u, func_08BA62F0, Word);
 HOT200(0x08BC3114u, func_08BC3114, Word);
 HOT200(0x08BC5CE0u, func_08BC5CE0, Word);
 // HOT200(0x08C2C4E0u, func_08C2C4E0, Word);  // no comparable synthetic case yet

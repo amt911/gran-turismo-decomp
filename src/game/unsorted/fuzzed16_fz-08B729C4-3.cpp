@@ -285,35 +285,6 @@ void release_member_then_tail(Runtime &rt, AllegrexContext &ctx, u32 vtable, u32
 // is not null, else filled by 0x08B318E4(0x2C00); the answer is `slt $a0, $zero, $v0` (signed: above zero), and 1 when
 // the state is not 3. v0 = a0 = the answer.
 
-// 0x08B729C4 (a0 = a table of slots, a1 = a signed index, a2 = a value): with the index below 0x133 and the kind byte
-// of the table at 0x08D72BB4 equal to 4, the slot at a0[index] takes the value and v0 = 4; anything else goes to
-// 0x08B77B04 and v0 is its result.
-void func_08B729C4(Runtime &rt, AllegrexContext &ctx) {
-    // The slow path has no epilogue: 0x08B77B04 never returns in the binary, and if it did the code would fall into
-    // 0x08B72A14 with this frame still live, so the frame is heap-held and released without its destructor there.
-    std::unique_ptr<GuestFrame> owned(new GuestFrame(ctx, 0x10u));
-    const u32 table = ctx.gpr[4];
-    const s32 index = static_cast<s32>(ctx.gpr[5]);
-    const u32 value = ctx.gpr[6];
-    put(rt, owned->at(0u), ctx.gpr[31]);  // sw ra, 0(sp)
-    ctx.gpr[7] = table;                   // the beqz's delay slot
-    if (index < 0x133) {
-        const u32 kind = rt.memory().load8(0x08D72BB4u + static_cast<u32>(index));
-        const u32 slot = word(rt, table + static_cast<u32>(index) * 4u);
-        ctx.gpr[4] = kind;
-        ctx.gpr[3] = slot;
-        ctx.gpr[2] = 4u;
-        if (kind == 4u) {
-            put(rt, slot, value);
-            return;
-        }
-    }
-    ctx.gpr[31] = 0x08B72A14u;
-    (void)call_guest(rt, ctx, 0x08B77B04u, {});
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08B72A14u, {});  // the fall-through: 0x08B72A14 is `lw v0, 0x4D0(a0)`
-    (void)owned.release();
-}
-
 // 0x08C6B8AC, 0x08C6C51C, 0x08C6D258, 0x08C6E03C (a0 = the this of the call, a1 and a2 = two 8-byte pairs): both pairs
 // are copied onto the stack and the call gets them as its second and third argument.
 void pairs_to_call(Runtime &rt, AllegrexContext &ctx, u32 target) { GuestFrame frame(ctx, 0x40u);
@@ -392,4 +363,3 @@ void temporary_virtual(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 name,
 } // namespace gt::game
 
 #define NEW5(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_5_f16::name, gt::ReturnKind::kind)
-NEW5(0x08B729C4u, func_08B729C4, Word);

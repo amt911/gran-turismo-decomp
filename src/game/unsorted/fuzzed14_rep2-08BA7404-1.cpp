@@ -211,52 +211,6 @@ void release_reference_404(Runtime &rt, AllegrexContext &ctx, u32 object) {
     (void)call_virtual_result(rt, ctx, object, 0xCu, {object});
 }
 
-// 0x08BA7404 (a0 = object holding a holder pair at +0 / +4): the same family as 0x08B99268, with table1 0x08CC1768,
-// table2 0x08CC1780, table3 0x08CBFBF8 and a 0x2C inner object without a tail byte. The 0x088B0C18 call takes the
-// VALUE of [sp+0] (lw in its delay slot), and the three releases run in the order [sp+4], [sp+0x14], [sp+0xC].
-void func_08BA7404(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    {
-        GuestFrame frame(ctx, 0x30u);
-        const u32 inner = call_set(rt, ctx, 0x08B62344u, {0x2Cu});
-        (void)call_set(rt, ctx, 0x088B11D4u, {inner});
-        put(rt, inner, 0x08CC1768u);
-        put(rt, frame.at(8u), inner);
-        const u32 first = call_set(rt, ctx, 0x08B62344u, {0x10u});
-        put(rt, first, 0x08CC1780u);
-        put(rt, first + 4u, 1u);
-        put(rt, first + 8u, 1u);
-        put(rt, first + 0xCu, inner);
-        put(rt, frame.at(0xCu), first);
-        (void)call_set(rt, ctx, 0x08B8E380u, {frame.at(0xCu), inner, inner, 1u});
-        const u32 strong = word(rt, self + 4u);
-        put(rt, frame.at(0x14u), strong);
-        put(rt, frame.at(0x10u), word(rt, self));
-        if (strong != 0u) {
-            const u32 count = word(rt, strong + 4u);
-            put(rt, strong + 4u, count + 1u);
-        }
-        const u32 second = call_set(rt, ctx, 0x08B62344u, {0x68u});
-        (void)call_set(rt, ctx, 0x088B0418u, {second, frame.at(0x10u), frame.at(8u)});
-        put(rt, frame.at(0u), second);
-        const u32 third = call_set(rt, ctx, 0x08B62344u, {0x10u});
-        put(rt, third, 0x08CBFBF8u);
-        put(rt, third + 4u, 1u);
-        put(rt, third + 8u, 1u);
-        put(rt, third + 0xCu, second);
-        put(rt, frame.at(4u), third);
-        (void)call_set(rt, ctx, 0x08B97820u, {frame.at(4u), second == 0u ? 0u : second + 0x20u, second});
-        ctx.gpr[2] = call_set(rt, ctx, 0x088B0C18u, {word(rt, frame.at(0u))});
-        release_reference_404(rt, ctx, word(rt, frame.at(4u)));
-        release_reference_404(rt, ctx, word(rt, frame.at(0x14u)));
-        release_reference_404(rt, ctx, word(rt, frame.at(0xCu)));
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-}
-
 // The original's null-object debug assert: 0x08A5BB7C(message) before the dereference that will fault anyway.
 inline void require_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 message) {
     if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {message});
@@ -326,4 +280,3 @@ inline void assign_if_different(Runtime &rt, AllegrexContext &ctx, u32 destinati
 } // namespace gt::game
 
 #define MAIN23(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_23_f14::name, gt::ReturnKind::kind)
-MAIN23(0x08BA7404u, func_08BA7404, Word);

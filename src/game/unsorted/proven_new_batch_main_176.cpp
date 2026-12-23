@@ -242,24 +242,6 @@ void assign_member_from_holder(Runtime &rt, AllegrexContext &ctx, u32 member, u3
 }
 
 // --- small actions -----------------------------------------------------------------------------------------------------
-// 0x088152F8 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction 0x0880F0C0(sp, holder) writes a new
-// object to the stack (null is an error: the string 0x08C986F4); the object's owned member at +0xE8 then takes
-// (first, second) through 0x08813284, and the record is released (0x08A5B9EC(sp)). v0 is that release's result.
-void func_088152F8(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx, 7u);  // s0, s1, s2
-    GuestFrame frame(ctx, 0x20u);
-    const u32 first = ctx.gpr[6];
-    const u32 second = ctx.gpr[7];
-    ctx.gpr[18] = second;
-    ctx.gpr[17] = first;
-    call(rt, ctx, 0x0880F0C0u, {frame.at(0u), ctx.gpr[5]});
-    const u32 object = word(rt, frame.at(0u));
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C986F4u});
-    call(rt, ctx, 0x08813284u, {word(rt, object + 0xE8u), first, second});
-    call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-}
-
 // 0x089B17B8 (a0 = this): 0x089B17AC(this) then five members are reset (0x089B0044, 0x089AB008, 0x089B05F8,
 // 0x089B08E4, 0x089AFF3C), each with a zero argument, and 0x089B0284(this, 0) finishes as the tail call.
 
@@ -305,5 +287,4 @@ void func_088152F8(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW176(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_176::name, gt::ReturnKind::kind)
 NEW176(0x08809FDCu, func_08809FDC, Word);
-NEW176(0x088152F8u, func_088152F8, Word);
 NEW176(0x08885F14u, func_08885F14, Word);

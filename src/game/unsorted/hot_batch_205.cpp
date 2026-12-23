@@ -1345,32 +1345,6 @@ void func_08B61540(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// Under the lock at a0 + 8 (0x08B34D40 / 0x08B34D80): when the pair at a0 equals (a1, a3) it becomes (a2, t0); answers whether it did.
-// Stores a0..a3 in a frame record, has 0x08B72314 fill two results (the record and a second block at sp+0x28, from sp and sp+8), and when
-// both first words are at least 2 answers 0x08B72440 on the two results. Otherwise answers -1.
-void func_08B71B30(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    const u32 block = frame.at(0x10u);
-    const u32 other = frame.at(0x28u);
-    put(rt, frame.at(0u), G[4]);
-    put(rt, frame.at(4u), G[5]);
-    put(rt, frame.at(8u), G[6]);
-    put(rt, frame.at(0xCu), G[7]);
-    G[4] = frame.at(0u);
-    G[5] = block;
-    call_here(rt, ctx, 0x08B72314u);
-    G[4] = frame.at(8u);
-    G[5] = other;
-    call_here(rt, ctx, 0x08B72314u);
-    u32 result = 0xFFFFFFFFu;
-    if (word(rt, block) >= 2u && word(rt, other) >= 2u) {
-        G[4] = block;
-        G[5] = other;
-        call_here(rt, ctx, 0x08B72440u);
-        result = G[2];
-    }
-    G[2] = result;
-}
 void func_08B785BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 error_out = ctx.gpr[4];
     const u32 text = ctx.gpr[5];
@@ -1614,7 +1588,6 @@ HOT205(0x08B47E9Cu, func_08B47E9C, Word);
 // HOT205(0x08B47FD8u, func_08B47FD8, Word);  // no comparable synthetic case yet
 HOT205(0x08B52870u, func_08B52870, Word);
 HOT205(0x08B61540u, func_08B61540, Word);
-HOT205(0x08B71B30u, func_08B71B30, Word);
 HOT205(0x08B785BCu, func_08B785BC, Word);
 HOT205(0x08BA3678u, func_08BA3678, Word);
 HOT205(0x08BC55DCu, func_08BC55DC, Word);

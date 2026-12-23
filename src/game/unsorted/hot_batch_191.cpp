@@ -317,50 +317,6 @@ void func_08BBB0DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object, 0x08CBF518u);
     ctx.gpr[2] = 0x08CBF518u;
 }
-// 0x08B9FEE4 (a0 = the object): builds a 0x14-byte item through the allocator, constructs the item at +0x10, clears the
-// object's +0x00 / +0x04 and +0x08 byte, initialises it and flags +0x08, returning the object.
-void func_08B9FEE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 item = call_set(rt, ctx, 0x08B62344u, {0x14u});
-    call_set(rt, ctx, 0x08B9FE44u, {item});
-    put(rt, item + 0x10u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 0x4u, 0u);
-    store8(object + 0x8u, 0u);
-    call_set(rt, ctx, 0x08B9D5B4u, {object, item, 0u, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    store8(object + 0x8u, 1u);
-    ctx.gpr[2] = object;
-}
-void func_08BA029C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 item = call_set(rt, ctx, 0x08B62344u, {0x8u});
-    call_set(rt, ctx, 0x08BA0210u, {item});
-    put(rt, item + 0x4u, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 0x4u, 0u);
-    store8(object + 0x8u, 0u);
-    call_set(rt, ctx, 0x08B9E774u, {object, item, 0u, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    store8(object + 0x8u, 1u);
-    ctx.gpr[2] = object;
-}
-void func_08BA3824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 item = call_set(rt, ctx, 0x08B62344u, {0x400u});
-    call_set(rt, ctx, 0x0887CDA4u, {item});
-    put(rt, item + 0x3FCu, 0u);
-    put(rt, object, 0u);
-    put(rt, object + 0x4u, 0u);
-    store8(object + 0x8u, 0u);
-    call_set(rt, ctx, 0x08B9BD70u, {object, item, 0u, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-    store8(object + 0x8u, 1u);
-    ctx.gpr[2] = object;
-}
 void func_08BBA134(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     GuestFrame frame(ctx, 0x10u);
@@ -1867,49 +1823,6 @@ void func_08B88374(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     jump(ctx, 0x08A780B0u);
 }
-// 0x08B92A3C (a0 = one past the last slot of an ascending run of 8-byte (float key, word tag) pairs, a1 = the pair to insert):
-// walks down from a0 - 8; each pair that sorts after the new one (larger key, or equal key and a larger signed tag) moves up one slot.
-// The new pair goes into the hole: key as a float, tag at +4. v0, v1, a1 and f0 are left as the walk's last loads and compares set them.
-void func_08B92A3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const float key = float_at(rt, ctx.gpr[5]);
-    const u32 tag = word(rt, ctx.gpr[5] + 4u);
-    ctx.fpr[1] = key;
-    ctx.gpr[6] = tag;
-    u32 hole = ctx.gpr[4];
-    u32 scan = hole - 8u;
-    u32 scan_tag = ctx.gpr[5];
-    u32 v0 = ctx.gpr[2];
-    float scan_key = 0.0f;
-    for (;;) {
-        scan_key = float_at(rt, scan);
-        bool stop = false;
-        if (key < scan_key) {
-            scan_tag = word(rt, scan + 4u);
-            v0 = word(rt, scan);
-        } else if (scan_key < key) {
-            stop = true;
-        } else {
-            scan_tag = word(rt, scan + 4u);
-            v0 = static_cast<s32>(tag) < static_cast<s32>(scan_tag) ? 1u : 0u;
-            stop = v0 == 0u;
-            if (!stop) v0 = word(rt, scan);
-        }
-        if (stop) {
-            put_float(rt, hole, key);
-            break;
-        }
-        put(rt, hole + 4u, scan_tag);
-        put(rt, hole, v0);
-        hole = scan;
-        scan -= 8u;
-    }
-    put(rt, hole + 4u, tag);
-    ctx.gpr[2] = v0;
-    ctx.gpr[3] = scan;
-    ctx.gpr[4] = hole;
-    ctx.gpr[5] = scan_tag;
-    ctx.fpr[0] = scan_key;
-}
 // 0x08BA6000 (a0 = an object, a1 = a callback): when bit 0 of the halfword at +0xE is set, v0 = the word at +0x68. Otherwise the
 // callback is called on the result of 0x08AF802C(object), and the callback's result is tail-called into 0x08AF7FF8 with a0 = the object
 // and a1 = that result.
@@ -2118,9 +2031,6 @@ HOT191(0x0886FFFCu, func_0886FFFC, Word);
 HOT191(0x088701A8u, func_088701A8, Word);
 HOT191(0x08880980u, func_08880980, Word);
 HOT191(0x08BBB0DCu, func_08BBB0DC, Word);
-HOT191(0x08B9FEE4u, func_08B9FEE4, Word);
-HOT191(0x08BA029Cu, func_08BA029C, Word);
-HOT191(0x08BA3824u, func_08BA3824, Word);
 HOT191(0x08BBA134u, func_08BBA134, Word);
 HOT191(0x08BBA268u, func_08BBA268, Word);
 HOT191(0x08A81838u, func_08A81838, Word);
@@ -2220,7 +2130,6 @@ HOT191(0x08B82EC4u, func_08B82EC4, Word);
 HOT191(0x08B82F94u, func_08B82F94, Word);
 // HOT191(0x08B85860u, func_08B85860, Word);  // no comparable synthetic case yet
 HOT191(0x08B88374u, func_08B88374, Word);
-HOT191(0x08B92A3Cu, func_08B92A3C, Word);
 HOT191(0x08BA6000u, func_08BA6000, Word);
 HOT191(0x08BAC3C0u, func_08BAC3C0, Word);
 HOT191(0x08C4F62Cu, func_08C4F62C, Word);

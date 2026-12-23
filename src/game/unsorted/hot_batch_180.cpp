@@ -1138,7 +1138,6 @@ void func_08B831BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_here(rt, ctx, 0x08C7ABC0u);
     }
 }
-void func_08B842AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[5] = high_half(0x08D740F8u); G[6] = word(rt, 0x08D740F8u); GuestFrame frame(ctx, 0x10u); G[3] = 0x80420000u; G[5] = G[4]; G[4] = 0x08D74100u; G[2] = 0x80420100u; if (G[6] == 0u) return; call_here(rt, ctx, 0x08C7B070u); }
 // Clears a2 to a byte, calls 0x08B1E334 on the object (a0, kept in s0), sets its vtable to 0x08CBCD78 and the word at +0x14
 // to 0, then tail-jumps to 0x08B1E1C0 with a0 = the object.
 void func_08B88B64(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1162,22 +1161,6 @@ void func_08B9EE08(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B9EE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     clone_small(rt, ctx, 0x08CC0058u, false);
-}
-// Allocates 8 bytes (0x08B62344), sets its vtable to 0x08CC02C0 and copies the float at +4 of a0 to +4 of the new object;
-// v0 = the new object.
-void func_08B9EE80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = ctx.gpr[4];
-        ctx.gpr[4] = 8u;
-        call_here(rt, ctx, 0x08B62344u);
-        ctx.gpr[3] = 0x08CC02C0u;
-        put(rt, ctx.gpr[2], ctx.gpr[3]);
-        ctx.fpr[0] = float_at(rt, ctx.gpr[16] + 4u);
-        put(rt, ctx.gpr[2] + 4u, bits_of(ctx.fpr[0]));
-    }
-    ctx.gpr[16] = saved_s0;
 }
 void func_08B9EEBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1550,11 +1533,9 @@ HOT180(0x08B78040u, func_08B78040, Word);
 HOT180(0x08B78750u, func_08B78750, Word);
 HOT180(0x08B79794u, func_08B79794, Word);
 HOT180(0x08B831BCu, func_08B831BC, Word);
-HOT180(0x08B842ACu, func_08B842AC, Word);
 HOT180(0x08B88B64u, func_08B88B64, Word);
 HOT180(0x08B9EE08u, func_08B9EE08, Word);
 HOT180(0x08B9EE44u, func_08B9EE44, Word);
-HOT180(0x08B9EE80u, func_08B9EE80, Word);
 HOT180(0x08B9EEBCu, func_08B9EEBC, Word);
 HOT180(0x08B9EEF8u, func_08B9EEF8, Word);
 HOT180(0x08BB9AA8u, func_08BB9AA8, Word);

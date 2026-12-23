@@ -193,54 +193,6 @@ void make_holder(Runtime &rt, AllegrexContext &ctx, u32 vtable) {
 // word(a0 + 8). The lazily initialised global object at 0x08D76148 (guard struct 0x08D76138, 0x08B6441C / 0x08B64494)
 // becomes its vtable 0x08CC4060, that address goes to a0 + 0xC and a1 to word(*(a0 + 8) + 0x10). v0 = the sub-record.
 
-// 0x08BA9388 (a0 = first slot, a1 = end, a2 = source): assigns the source's 8-byte shared slot (a raw word, then the
-// counted pointer at +4, whose count at +4 rises) to every slot of [a0, a1); each replaced pointer's count at +4 falls
-// and, at zero, the object's virtual +8 runs and its count at +8 falls the same way (virtual +0xC at zero). The counts
-// are the PSP's ll/sc pair, a plain add in a single-threaded run.
-void func_08BA9388(Runtime &rt, AllegrexContext &ctx) {
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    const u32 source = ctx.gpr[6];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u, 21u, 22u});
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[21] = end;     // s5
-    ctx.gpr[20] = source;  // s4
-    ctx.gpr[22] = 1u;      // s6
-    if (begin == end) return;
-    u32 slot = begin;  // s2
-    u32 v0 = 0u;
-    do {
-        const u32 previous = word(rt, slot + 4u);
-        v0 = word(rt, source);  // v0 ends as the last value the original leaves in it: the word, an sc result (1) or a virtual's answer
-        put(rt, slot, v0);
-        const u32 value = word(rt, source + 4u);
-        ctx.gpr[19] = slot + 4u;  // s3
-        if (value != previous) {
-            if (value != 0u) {
-                put(rt, value + 4u, word(rt, value + 4u) + 1u);
-                v0 = 1u;
-            }
-            const u32 held = word(rt, slot + 4u);  // lw s0, 0(s3), after the count above
-            if (held != 0u) {
-                const u32 references = word(rt, held + 4u);
-                put(rt, held + 4u, references - 1u);
-                v0 = 1u;
-                if (references == 1u) {
-                    v0 = call_member(rt, ctx, word(rt, held), 8u, {held}).v0;
-                    const u32 owners = word(rt, held + 8u);
-                    put(rt, held + 8u, owners - 1u);
-                    v0 = 1u;
-                    if (owners == 1u) v0 = call_member(rt, ctx, word(rt, held), 0xCu, {held}).v0;
-                }
-            }
-            put(rt, slot + 4u, value);
-        }
-        slot += 8u;
-        ctx.gpr[18] = slot;
-    } while (slot != end);
-    ctx.gpr[2] = v0;
-}
-
 // 0x08C15E8C (a0 = this, a1 = a copy destination, a2 = a pointer into the vector): the 0x2C-byte records between a2 and
 // word(this + 4) are copied to a1 (words at +0 and +4, eight floats at +8..+0x24, the word at +0x28), then
 // 0x08C15E7C(the advanced copy pointer, word(this + 4), sp) runs and the vector's end word +4 drops by a2 - a1 with its
@@ -267,4 +219,3 @@ void func_08BA9388(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN193(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_193_f18::name, gt::ReturnKind::kind)
-MAIN193(0x08BA9388u, func_08BA9388, Word);

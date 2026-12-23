@@ -402,24 +402,6 @@ void container_step(Runtime &rt, AllegrexContext &ctx, u32 target) {
 
 // --- 100-byte functions ---------------------------------------------------------------------------------------------
 
-// 0x08805B1C (a0 = object, a1 = an argument): 0x08B2E434(self, a1), then 0x08B36264(word(self), a1), then 0x08805C70(),
-// 0x08B19FA4() and 0x08B19F10(its answer, &local, 0) with two cleared words in front of it.
-void func_08805B1C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    SavedRegisters saved(ctx, 3u);  // s0, s1
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = argument;
-    call(rt, ctx, 0x08B2E434u, {self, argument});
-    call(rt, ctx, 0x08B36264u, {word(rt, self), argument});
-    call(rt, ctx, 0x08805C70u, {});
-    const u32 state = call(rt, ctx, 0x08B19FA4u, {});
-    put(rt, frame.at(0u), 0u);
-    put(rt, frame.at(4u), 0u);
-    call(rt, ctx, 0x08B19F10u, {state, frame.at(0u), 0u});
-}
-
 // 0x08805C0C: the teardown sequence 0x08B1F12C, 0x08AD0878, 0x08B0EC2C, 0x08AD0830, 0x08B340D0, 0x08B336F0, 0x08B2DD88,
 // 0x08B33294, 0x08AD0828, 0x08AD08D0, then 0x08AD096C as a tail call - all of them without arguments.
 
@@ -563,7 +545,6 @@ NEW13(0x08829D98u, func_08829D98, Word);
 NEW13(0x08A4CD1Cu, func_08A4CD1C, Word);
 NEW13(0x08AC7428u, func_08AC7428, Word);
 NEW13(0x08B2DD88u, func_08B2DD88, Word);
-NEW13(0x08805B1Cu, func_08805B1C, Word);
 NEW13(0x0884D550u, func_0884D550, Word);
 NEW13(0x089405ACu, func_089405AC, Word);
 NEW13(0x08A35978u, func_08A35978, Word);

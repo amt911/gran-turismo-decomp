@@ -348,38 +348,6 @@ void func_08B31B3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-// 0x08B76274 (a0/a1 = two values passed on, a2 = a record whose word at +4 is a count and whose array starts at +8): the first half of the array
-// (count >> 1 entries) goes through 0x08B76150(a0, a1, array, (count >> 1) - 1 - i, count), then the second loop swaps each of the count - 1 last
-// entries with the array's first word and calls 0x08B76150(a0, a1, array, 0, count - 1 - i) after each swap.
-void func_08B76274(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4], second = ctx.gpr[5], record = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{22u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {31u, 0x1Cu}, {18u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[22] = first;
-    ctx.gpr[21] = second;
-    const u32 count = word(rt, record + 0x4u), half = count >> 1, items = record + 0x8u;
-    ctx.gpr[18] = count;
-    ctx.gpr[20] = half;
-    ctx.gpr[19] = half - 1u;
-    ctx.gpr[17] = items;
-    if (static_cast<s32>(half - 1u) >= 0) {
-        for (u32 index = 0u; index != half; ++index)
-            call_set(rt, ctx, 0x08B76150u, {first, second, items, (half - 1u) - index, count});
-    }
-    const u32 remaining = count - 1u;
-    ctx.gpr[18] = remaining;
-    ctx.gpr[2] = remaining << 2;  // the blez's delay slot: v0 when nothing is left to swap
-    if (static_cast<s32>(remaining) <= 0) return;
-    const u32 last = items + (remaining << 2);
-    for (u32 index = 0u; index != remaining; ++index) {
-        const u32 entry = last - (index << 2);
-        const u32 high = word(rt, entry), low = word(rt, items);
-        put(rt, items, high);
-        put(rt, entry, low);
-        ctx.gpr[2] = high;
-        call_set(rt, ctx, 0x08B76150u, {first, second, items, 0u, remaining - index});
-    }
-}
 // Builds a description string from a script table: 0x08B32FDC fills the 0x110-byte block at frame + 0x110 from the
 // table at 0x08D691B4, whose first 0x110 bytes are copied word by word (four half words at a time) to frame + 0x22
 // plus its two trailing words and a byte. The second half word is then read back and the object at 0x08D691B4's
@@ -540,7 +508,6 @@ HOT234(0x089C6BD8u, func_089C6BD8, Word);
 HOT234(0x08ADD800u, func_08ADD800, Word);
 // HOT234(0x08AEE608u, func_08AEE608, Word);  // no comparable synthetic case yet
 HOT234(0x08B31B3Cu, func_08B31B3C, Word);
-HOT234(0x08B76274u, func_08B76274, Word);
 HOT234(0x08B7F148u, func_08B7F148, Word);
 HOT234(0x08BAAFC8u, func_08BAAFC8, Word);
 HOT234(0x08C6F6B4u, func_08C6F6B4, Word);

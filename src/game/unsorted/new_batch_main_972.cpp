@@ -78,53 +78,6 @@ struct ScopedStackPointer {
 // releases the sub-list it owns, then releases the container itself.
 
 // --- 0883F508: reserves `count` entries (a non-positive count is measured first), fills two alloca arrays through
-// 0x089304D0, then for each entry builds a temporary at the frame base, assigns it to the container's element and
-// releases it. Returns `this`. 0x0884CC18 ignores a1, so the leftover register is not modelled.
-void func_0883F508(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 input = ctx.gpr[5];
-    u32 count = ctx.gpr[6];
-    SavedRegisters saved(ctx);
-    gt::GuestVarFrame frame(ctx, 0x50u);
-    ScopedStackPointer stack(ctx);
-    ctx.gpr[21] = self;
-    ctx.gpr[19] = input;
-    if (static_cast<s32>(count) <= 0) count = call(rt, ctx, 0x08931784u, {input});
-    ctx.gpr[18] = count;
-    call(rt, ctx, 0x08A98C1Cu, {self, count});
-    if (count == 0u) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    const u32 array8 = frame.alloca_bytes(count * 8u, 0x1Eu, 4u);
-    const u32 array4 = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);
-    if (call(rt, ctx, 0x089304D0u, {input, array8, array4, count, 0u}) == 0u ||
-        static_cast<s32>(count) <= 0) {
-        ctx.gpr[2] = self;
-        return;
-    }
-    ctx.gpr[20] = array8;
-    ctx.gpr[19] = array4;
-    ctx.gpr[22] = frame.at(0u);
-    u32 index = 0u;
-    u32 entries8 = array8;
-    u32 entries4 = array4;
-    for (;;) {
-        ctx.gpr[17] = index;
-        const u32 first = word(rt, entries8);
-        const u32 second = word(rt, entries8 + 4u);
-        const u32 base = word(rt, word(rt, self) + 0x14u) + index * 4u;
-        call(rt, ctx, 0x0884CC18u, {frame.at(0u), entries8, first, second, word(rt, entries4)});
-        index += 1u;
-        if (base != frame.at(0u)) call(rt, ctx, 0x08A5BAD8u, {base, word(rt, frame.at(0u))});
-        call(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
-        entries8 += 8u;
-        entries4 += 4u;
-        if (count == index) break;
-    }
-    ctx.gpr[2] = self;
-}
-
 // --- 0889B0B0: builds an orthonormal basis: the first axis is (a2 - a1) normalized into this[0..2], the second is
 // (a3 - a1) kept at the frame, the third is their cross product into this[0x20..0x28] (0x088996D8) normalized, then
 // this[0x10..0x18] = cross(third, first); the translation is a1 and w = 1.0f.
@@ -347,52 +300,6 @@ void func_08B57968(Runtime &rt, AllegrexContext &ctx) {
 // --- 08ADD8D8: looks `name` (a1) up in the table behind a0 (guarding a negative a0 and an empty a1), optionally
 // --- 08B666E8: resolves a 64-bit key (a0, a1) through 0x08B67E04 and the global at 0x08C96698; on the slow path it fills
 // --- 08B78850: copies a0 into a0 (a0 = destination, a1 = block size, a2 = count, a3 = source cursor) block by block,
-// refilling the cursor through 0x08B7B0CC while there is room; returns the whole-block count on a full copy and the
-// number of blocks copied so far when the cursor runs dry.
-void func_08B78850(Runtime &rt, AllegrexContext &ctx) {
-    const u32 destination = ctx.gpr[4];
-    const u32 block = ctx.gpr[5];
-    const u32 count = ctx.gpr[6];
-    const u32 cursor = ctx.gpr[7];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 total = block * count;
-    ctx.gpr[20] = total;
-    ctx.gpr[22] = count;
-    ctx.gpr[21] = block;
-    ctx.gpr[17] = cursor;
-    if (total == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    u32 available = word(rt, cursor + 4u);
-    if (static_cast<s32>(available) < 0) {
-        put(rt, cursor + 4u, 0u);
-        available = 0u;
-    }
-    u32 source = destination;
-    u32 remaining = total;
-    for (;;) {
-        if (available < remaining) {
-            call(rt, ctx, 0x08B79A88u, {source, word(rt, cursor), available});
-            put(rt, cursor, word(rt, cursor) + available);
-            remaining -= available;
-            source += available;
-            if (call(rt, ctx, 0x08B7B0CCu, {cursor}) != 0u) {
-                ctx.gpr[2] = (total - remaining) / block;
-                return;
-            }
-            available = word(rt, cursor + 4u);
-            continue;
-        }
-        call(rt, ctx, 0x08B79A88u, {source, word(rt, cursor), remaining});
-        put(rt, cursor, word(rt, cursor) + remaining);
-        put(rt, cursor + 4u, word(rt, cursor + 4u) - remaining);
-        ctx.gpr[2] = count;
-        return;
-    }
-}
-
 // --- 08B93734: registers this object's type once: builds the two shared descriptors at 0x08D750F0 and 0x08D75060 when
 // they are not built yet, then tail-calls 0x08B93430 with the object, its type id and the descriptor. Returns 0 for a
 // null object.
@@ -437,11 +344,9 @@ void func_08B93734(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW972(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_972::name, gt::ReturnKind::kind)
-NEW972(0x0883F508u, func_0883F508, Word);
 NEW972(0x0889B0B0u, func_0889B0B0, Word);
 NEW972(0x0898325Cu, func_0898325C, Void);
 NEW972(0x08B20330u, func_08B20330, Word);
 NEW972(0x08B201E0u, func_08B201E0, Word);
 NEW972(0x08B57968u, func_08B57968, Word);
-NEW972(0x08B78850u, func_08B78850, Word);
 NEW972(0x08B93734u, func_08B93734, Word);

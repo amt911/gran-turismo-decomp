@@ -431,20 +431,6 @@ void func_08B5C018(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // to the shared empty holder 0x08CF6ED8, then the class's checked cast(out, source) fills it in as a tail call. The instances
 // differ only in the copy and the cast (src/game/adhoc/as_class.cpp carries the same pairs in its table).
 
-// 0x0880AD24: copy 0x08969190, cast 0x0880AC18.
-void func_0880AD24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 out = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx);
-        ctx.gpr[16] = source;
-        ctx.gpr[17] = out;
-        call_set(rt, ctx, 0x08969190u, {out, 0x08CF6ED8u});
-    }
-    tail_call(ctx, 0x0880AC18u, {out, source});
-}
-
 // 0x088354AC: copy 0x08A0FD20, cast 0x08835334.
 void func_088354AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -796,7 +782,6 @@ NEW12(0x08B388FCu, func_08B388FC, Word);
 NEW12(0x08B41F70u, func_08B41F70, Word);
 NEW12(0x08B56384u, func_08B56384, Word);
 NEW12(0x08B5C018u, func_08B5C018, Word);
-NEW12(0x0880AD24u, func_0880AD24, Void);
 NEW12(0x088354ACu, func_088354AC, Void);
 NEW12(0x088418B4u, func_088418B4, Void);
 NEW12(0x08858830u, func_08858830, Void);

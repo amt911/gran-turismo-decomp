@@ -1350,37 +1350,6 @@ void func_08B78808(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, frame.at(0x10u), first);
     call_here(rt, ctx, 0x08B79074u);
 }
-// Recursive: while the word at a1 is non-null, calls itself on it (a0 kept); then tail-calls 0x08B354A4 with a0 and a1 as they came in.
-void func_08B7ADCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t object = G[4];
-    const std::uint32_t target = G[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t inner = word(rt, target);
-        G[2] = inner;
-        G[5] = inner;
-        if (inner != 0u) call_here(rt, ctx, 0x08B7ADCCu);
-        G[4] = object;
-        G[5] = target;
-    }
-    jump(ctx, 0x08B354A4u);
-}
-// Runs 0x08A9B748(&local, 0x08CF6ED8) with local = sp+0; if this+0x14 is not &local, runs 0x08A5BAD8(this+0x14, word(local)); then 0x08A5B9EC(&local).
-void func_08B85394(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t member = G[4] + 0x14u;
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t local = frame.at(0u);
-    G[5] = 0x08CF6ED8u;
-    G[4] = local;
-    call_here(rt, ctx, 0x08A9B748u);
-    G[4] = member;
-    if (member != local) {
-        G[5] = word(rt, local);
-        call_here(rt, ctx, 0x08A5BAD8u);
-    }
-    G[4] = local;
-    call_here(rt, ctx, 0x08A5B9ECu);
-}
 void func_08B85C70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -1698,8 +1667,6 @@ HOT183(0x08B584F4u, func_08B584F4, Word);
 // HOT183(0x08B64188u, func_08B64188, Word);  // no comparable synthetic case yet
 HOT183(0x08B6F4D0u, func_08B6F4D0, DoubleWord);
 HOT183(0x08B78808u, func_08B78808, Word);
-HOT183(0x08B7ADCCu, func_08B7ADCC, Word);
-HOT183(0x08B85394u, func_08B85394, Word);
 HOT183(0x08B85C70u, func_08B85C70, Word);
 HOT183(0x08B88E10u, func_08B88E10, Word);
 HOT183(0x08B97408u, func_08B97408, Word);

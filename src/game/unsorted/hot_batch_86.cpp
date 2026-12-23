@@ -1125,56 +1125,6 @@ void func_08B89338(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = first;
 }
 
-// func_08B9AC68(a0, p): when p is non-null: the 48 entries p[0x124 + 12 i] are destroyed backwards from p + 0x364 with func_08AC26B4(entry + 8) (when p + 0x124 differs from p + 0x364), then the 24 entries before p + 0x124 (when p + 4 differs from p + 0x124)
-// the same way; the tail call is func_08B64654(p). A null p returns at once.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): p (a1) is never null (the `beqz a1` at 0x08B9AC80 returns at once), both ranges are always walked (the `beqz`/`beq` tests at 0x08B9AC8C, 0x08B9AC98, 0x08B9ACC0 and 0x08B9ACC8 never skip a loop).
-void func_08B9AC68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t p = ctx.gpr[5];
-    if (p == 0u) return;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegs saved(ctx);
-        ctx.gpr[19] = p;
-        const std::uint32_t array = p + 0x124u;
-        ctx.gpr[18] = array;
-        ctx.gpr[2] = p + 4u;
-        if (array != 0u) {
-            std::uint32_t entry = p + 0x364u;
-            ctx.gpr[16] = entry;
-            if (array != entry) {
-                std::uint32_t n = 0x30u;
-                entry -= 0xCu;
-                for (;;) {
-                    ctx.gpr[16] = entry;
-                    --n;
-                    ctx.gpr[17] = n;
-                    ctx.gpr[4] = entry + 8u;
-                    (void)call_keep(rt, ctx, 0x08AC26B4u, {entry + 8u});
-                    if (n == 0u) break;
-                    entry -= 0xCu;
-                }
-            }
-            ctx.gpr[2] = p + 4u;
-        }
-        ctx.gpr[4] = p;
-        if (ctx.gpr[2] != 0u && ctx.gpr[2] != array) {
-            std::uint32_t entry = array - 0xCu;
-            std::uint32_t n = 0x18u;
-            for (;;) {
-                ctx.gpr[16] = entry;
-                --n;
-                ctx.gpr[17] = n;
-                ctx.gpr[4] = entry + 8u;
-                (void)call_keep(rt, ctx, 0x08AC26B4u, {entry + 8u});
-                entry -= 0xCu;
-                if (n == 0u) break;
-            }
-            ctx.gpr[4] = p;
-        }
-    }
-    tail_call(ctx, 0x08B64654u, {p});
-}
-
 // func_08B95080(a0, node): the destroyer of a tree: for each node n on the chain (n[8] is the next, n[0xC] the left subtree): func_08B95080(a0, n[0xC]); the holder s = n[0x14] - 0xC: unless it is D_08D75298, a refcount func_08B60804(n[0x14] - 4, -1)
 // that answers <= 0 releases it with func_08B93554(s, sp); then func_08B35254(n). A null node returns at once.
 // Not registered: compared 0 in the fast gate.
@@ -1845,7 +1795,6 @@ HOT86(0x08AF474Cu, func_08AF474C, Word);
 // Not registered (compared only on the empty range): HOT86(0x08C49A28u, func_08C49A28, Word);
 // Not registered (compared only on the empty range): HOT86N(0x08C49D08u, func_08C49D08, Word);
 // Not registered (compared only on the empty range): HOT86(0x08B89338u, func_08B89338, Word);
-HOT86(0x08B9AC68u, func_08B9AC68, Word);
 // Not registered (compared 0 in the fast gate): HOT86(0x08B95080u, func_08B95080, Word);
 // Not registered (compared only on the first attempt: found at the starting position): HOT86(0x08C246E4u, func_08C246E4, Word);
 // Not registered (compared only on the empty range): HOT86(0x08C49C28u, func_08C49C28, Word);

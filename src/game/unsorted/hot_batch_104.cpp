@@ -762,43 +762,6 @@ void func_08AFFCF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 
-// func_08B83CE8(grain = a0): the sound library's one-time start (the init word D_08D740F8 is 0 before it): the Sas import stub 0x08C7B048(core 0x08D74100, grain, 32, 0, 44100) answers its error code at once when it fails; otherwise for each of the 32 voices, only while the init word is set (it is not until the loop ends, so the three stub calls in the body never run on a first start): 0x08C7B0A8(core, voice, 0x1000), 0x08C7B0C0(core, voice, 0xF, 0x5FC0) behind a second look at the word and 0x08C7B050(core, voice, 0, 0, 0, 0) behind a third; then the word is set to 1 and v0 = 0. A call with the word already set answers 0x80420101.
-// Branches the routes do not take: see the list at the top of the file.
-void func_08B83CE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t grain = ctx.gpr[4];
-    constexpr std::uint32_t flag = 0x08D740F8u, core = 0x08D74100u;
-    ctx.gpr[5] = grain;
-    ctx.gpr[6] = word(rt, flag);
-    ctx.gpr[3] = 0x80420101u;
-    if (word(rt, flag) != 0u) {
-        ctx.gpr[2] = 0x80420101u;
-        return;
-    }
-    const std::uint32_t status = call_set(rt, ctx, 0x08C7B048u, {core, grain, 0x20u, 0u, 0xAC44u});
-    ctx.gpr[3] = status;
-    if (status != 0u) return;
-    for (std::uint32_t voice = 0u; voice < 0x20u;) {
-        if (word(rt, flag) != 0u) {
-            ctx.gpr[6] = 0x1000u;
-            (void)call_set(rt, ctx, 0x08C7B0A8u, {core, voice, 0x1000u});
-            if (word(rt, flag) != 0u) {
-                (void)call_set(rt, ctx, 0x08C7B0C0u, {core, voice, 0xFu, 0x5FC0u});
-                if (word(rt, flag) != 0u) {
-                    ++voice;  // the delay slot of the jal
-                    (void)call_set(rt, ctx, 0x08C7B050u, {core, voice - 1u, 0u, 0u, 0u, 0u});
-                    continue;
-                }
-            }
-        }
-        ++voice;
-    }
-    ctx.gpr[5] = 1u;
-    put(rt, flag, 1u);
-    ctx.gpr[3] = 0u;
-    ctx.gpr[2] = 0u;
-}
-
 // ---- end of functions ----
 }  // namespace
 }  // namespace hot_batch_104
@@ -827,4 +790,3 @@ HOT104(0x08A52AB8u, func_08A52AB8, Word);
 HOT104(0x08B568DCu, func_08B568DC, Word);
 HOT104(0x08B564A8u, func_08B564A8, Word);
 HOT104(0x08AFFCF4u, func_08AFFCF4, Word);
-HOT104(0x08B83CE8u, func_08B83CE8, Word);

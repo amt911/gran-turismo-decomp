@@ -207,42 +207,6 @@ void func_08B11BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     call_set(rt, ctx, 0x08B36018u, {self + 0x12Cu, 0u, 0x80u});
     tail_call(ctx, 0x08B36018u, {self + 0x2D4u, 0u, 0x200u});
 }
-// 0x08B77524 (a0 = a code, a1 = a value, a2 = a fifth word): the code goes through its own selector first (1 -> 0x08C7A918, 2 -> 0x08C7A920, 0 ->
-// 0x08C7A910, anything else stays) and a negative one answers -9. The translated code goes through the same three calls, and its value with 0x08C7A880
-// (value, a1 as its calls leave it, a1's incoming device value, that value's sign extension, the incoming a2) is the answer.
-void func_08B77524(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {16u, 0x0u}, {31u, 0xCu}, {17u, 0x4u}});
-    const u32 incoming = ctx.gpr[5], fifth = ctx.gpr[6];
-    ctx.gpr[18] = incoming;
-    ctx.gpr[16] = fifth;
-    u32 code = ctx.gpr[4];
-    if (code == 0x1u) {
-        code = call_set(rt, ctx, 0x08C7A918u, {code, ctx.gpr[5]});
-    } else if (static_cast<s32>(code) < 2) {
-        ctx.gpr[5] = 0x2u;
-        if (code == 0u) code = call_set(rt, ctx, 0x08C7A910u, {code, 0x2u});
-    } else {
-        ctx.gpr[5] = 0x2u;
-        if (code == 0x2u) code = call_set(rt, ctx, 0x08C7A920u, {code, 0x2u});
-    }
-    if (static_cast<s32>(code) < 0) {
-        ctx.gpr[2] = 0xFFFFFFF7u;
-        return;
-    }
-    ctx.gpr[17] = ctx.gpr[16];
-    u32 value;
-    if (code == 0x1u) {
-        value = call_set(rt, ctx, 0x08C7A918u, {code, ctx.gpr[5]});
-    } else if (static_cast<s32>(code) < 2) {
-        value = code == 0u ? call_set(rt, ctx, 0x08C7A910u, {code, ctx.gpr[5]}) : code;
-    } else if (code == 0x2u) {
-        value = call_set(rt, ctx, 0x08C7A920u, {code, ctx.gpr[5]});
-    } else {
-        value = code;
-    }
-    ctx.gpr[2] = call_set(rt, ctx, 0x08C7A880u, {value, ctx.gpr[5], ctx.gpr[18], sra(ctx.gpr[18], 31u), ctx.gpr[17]});
-}
 // func_08B7EE5C (a0 = self): sizes the buffer of self's list. When self[0x30] is not the inline buffer (self + 0x40) the list moves to a new buffer
 // of 2 x count bytes (count = self[0x34]): func_08B796C4 gives the base, func_08B35EB8 allocates, func_08B79A88 copies count bytes to buffer + count,
 // and self gets the new buffer, its start and its size. Otherwise a 0x400-byte buffer comes from func_08B35DAC and the three bytes at self + 0x40..0x42
@@ -293,7 +257,6 @@ void func_08C2605C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT295(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_295::name, gt::ReturnKind::kind)
 HOT295(0x08AFC230u, func_08AFC230, Word);
 HOT295(0x08B11BF0u, func_08B11BF0, Word);
-HOT295(0x08B77524u, func_08B77524, Word);
 HOT295(0x08B7EE5Cu, func_08B7EE5C, Word);
 // HOT295(0x08BA8C48u, func_08BA8C48, Word);  // no comparable synthetic case yet
 // HOT295(0x08C2605Cu, func_08C2605C, Word);  // no comparable synthetic case yet

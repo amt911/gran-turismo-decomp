@@ -70,27 +70,6 @@ void func_08C16084(Runtime &rt, AllegrexContext &ctx) { copy_blocks(rt, ctx); }
 // 0x08C55C24: stores the vtable and the payload of a1 into this (the payload at this + vtable[-0xC]), then calls 0x08C54A7C
 // on this + the new vtable's [-0xC] offset.
 
-// 0x088094DC / 0x08809528: local = sp; 0x08808F2C(local, a1, a2, a3) with t0 = the table address; when this != local,
-// 0x08A5BAD8(this, *local); then 0x08A5B9EC(local). They differ only in a3 and t0.
-void func_088094DC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 local = ctx.gpr[29];
-    ctx.gpr[8] = 0x08808640u;
-    call(rt, ctx, 0x08808F2Cu, {local, ctx.gpr[5], ctx.gpr[6], 1u});
-    if (self != local) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, local)});
-    call(rt, ctx, 0x08A5B9ECu, {local});
-}
-void func_08809528(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 local = ctx.gpr[29];
-    ctx.gpr[8] = 0x088085B8u;
-    call(rt, ctx, 0x08808F2Cu, {local, ctx.gpr[5], ctx.gpr[6], 0u});
-    if (self != local) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, local)});
-    call(rt, ctx, 0x08A5B9ECu, {local});
-}
-
 // 0x088CB474: for i in 0..3: r = 0x088CB360(i); word at r+0x600 = a1 (the store is in the loop's branch delay slot).
 
 // 0x088D4310: when this is non-null, calls 0x08B09290 on this+0x50, this+0x28 and this (in that order).
@@ -142,5 +121,3 @@ void copy_pair(Runtime &rt, AllegrexContext &ctx) {
 NEW1567(0x08AD5524u, func_08AD5524, Word);
 NEW1567(0x08C15F9Cu, func_08C15F9C, Word);
 NEW1567(0x08C16084u, func_08C16084, Word);
-NEW1567(0x088094DCu, func_088094DC, Word);
-NEW1567(0x08809528u, func_08809528, Word);

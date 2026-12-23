@@ -219,7 +219,6 @@ void copy_half_elements(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx)
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-void func_08818264(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0xB0u); put(rt, frame.at(0u), G[5]); G[2] = 2u; G[5] = frame.at(0u); store8(frame.at(4u), 2u); store8(frame.at(5u), G[6]); store8(frame.at(6u), G[7]); store8(frame.at(7u), G[8]); put(rt, frame.at(8u), G[9]); call_here(rt, ctx, 0x08818168u); }
 void func_0881A774(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     release_member(rt, ctx, 0x30u, 0x08B35254u);
@@ -1368,7 +1367,6 @@ void func_08C4F17C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT179(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_179::name, gt::ReturnKind::kind)
-HOT179(0x08818264u, func_08818264, Word);
 HOT179(0x0881A774u, func_0881A774, Word);
 HOT179(0x088221F4u, func_088221F4, Word);
 HOT179(0x08824774u, func_08824774, Word);

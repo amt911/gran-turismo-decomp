@@ -55,30 +55,6 @@ struct SavedRegisters {
     }
 };
 
-// Looks up an id/handle pair and dispatches to the handler; returns 1 on success, 0 otherwise.
-void func_0880ABAC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 arg = ctx.gpr[5];
-    SavedRegisters saved(ctx, kS0S1S2); // s0, s1, s2
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = arg;  // s2
-    ctx.gpr[17] = self; // s1
-    const u32 handle = word(rt, arg);
-    ctx.gpr[16] = handle; // s0
-    if (handle == 0) {
-        ctx.gpr[2] = 0;
-        return;
-    }
-    const u32 key = call(rt, ctx, 0x0880AA4Cu, {self, arg});
-    const u32 found = call(rt, ctx, 0x08A76F20u, {handle, key});
-    if (found == 0) {
-        ctx.gpr[2] = 0;
-        return;
-    }
-    call(rt, ctx, 0x08A5BAD8u, {self, word(rt, arg)});
-    ctx.gpr[2] = 1;
-}
-
 // Destructor: installs the vtable, releases the pointer range held by the object, and finishes the base teardown.
 
 // Initializes the object: vtable, base subobject, two embedded subobjects, and default state fields.
@@ -193,5 +169,4 @@ void func_08A1C49C(Runtime &rt, AllegrexContext &ctx) { release_member_then_base
 } // namespace gt::game
 
 #define NEW9(address, name, kind) GT_DECOMP(address, gt::game::new_batch_9_p5::name, gt::ReturnKind::kind)
-NEW9(0x0880ABACu, func_0880ABAC, Word);
 NEW9(0x08A1C49Cu, func_08A1C49C, Word);

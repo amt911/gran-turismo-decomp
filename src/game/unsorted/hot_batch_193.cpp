@@ -1151,49 +1151,6 @@ void func_08B82E54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = result;
 }
-void func_08BA0304(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // Creates the 8-byte node 0x08B62344 hands out, initialises it with 0x08BA0210 and 0x08BA0140 and registers it
-    // with `self` through 0x08B9E548; the byte at +8 then says the object is initialised. Returns `self`.
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 node = call_set(rt, ctx, 0x08B62344u, {8u});
-        call_set(rt, ctx, 0x08BA0210u, {node});
-        call_set(rt, ctx, 0x08BA0140u, {node});
-        put(rt, node + 4u, 0u);
-        put(rt, self, 0u);
-        put(rt, self + 4u, 0u);
-        store8(self + 8u, 0u);
-        // 0x08B9E548 also reads a3 and t0-t3: the original never writes them, so they stay the caller's.
-        call_set(rt, ctx, 0x08B9E548u, {self, node, 0u, ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10], ctx.gpr[11]});
-        store8(self + 8u, 1u);
-    }
-    ctx.gpr[2] = self;
-}
-void func_08BA616C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // Tears the item at +8 down: 0x08AF98F0 clears it, and when 0x08AF7FEC reports nothing is left, 0x08AF9010 releases
-    // it and 0x08AF93DC finishes with the item's handle at +0x68.
-    const u32 self = ctx.gpr[4];
-    const u32 item = word(rt, self + 8u);
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = self;
-        if (item != 0u) {
-            call_set(rt, ctx, 0x08AF98F0u, {item, word(rt, self + 0x10u)});
-            if (call_set(rt, ctx, 0x08AF7FECu, {item}) == 0u) {
-                call_set(rt, ctx, 0x08AF9010u, {item, 0u});
-                const u32 handle = word(rt, item + 0x68u);
-                ctx.gpr[4] = word(rt, handle);
-                ctx.gpr[5] = handle;
-                ctx.gpr[6] = 0u;
-                ctx.gpr[7] = 0u;
-                tail = true;
-            }
-        }
-    }
-    if (tail) jump(ctx, 0x08AF93DCu);
-}
 void func_08BAC53C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     // Copies the records of [begin, end) to `dest` — seven words and the byte at +0x1C, 0x20 bytes apart — skipping
     // the stores while `dest` is null; returns the destination after the last record.
@@ -1433,8 +1390,6 @@ HOT193(0x08B4EB70u, func_08B4EB70, Word);
 HOT193(0x08B52958u, func_08B52958, Word);
 HOT193(0x08B805F8u, func_08B805F8, Word);
 HOT193(0x08B82E54u, func_08B82E54, Word);
-HOT193(0x08BA0304u, func_08BA0304, Word);
-HOT193(0x08BA616Cu, func_08BA616C, Word);
 HOT193(0x08BAC53Cu, func_08BAC53C, Word);
 HOT193(0x08BAC618u, func_08BAC618, Word);
 HOT193(0x08BBA7E4u, func_08BBA7E4, Word);

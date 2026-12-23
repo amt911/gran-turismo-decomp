@@ -1180,44 +1180,6 @@ void func_08B4FBBC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B628BC: calls 0x08B62884(self, a1, a2, a3). When that answers 0, calls the virtual slot +0x18 of the object at self+8 with
 // the object as a0 and a1..a3 as they came in, and returns its answer; otherwise returns 1.
 void func_08B628BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[4]; G[18] = G[7]; G[17] = G[6]; G[16] = G[5]; call_here(rt, ctx, 0x08B62884u); G[5] = G[16]; G[6] = G[17]; G[7] = G[18]; G[3] = 1u; if (G[2] == 0u) { G[4] = word(rt, G[19] + 8u); G[3] = word(rt, G[4]); G[2] = word(rt, G[3] + 0x18u); call_here(rt, ctx, G[2]); G[3] = G[2]; } G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// 0x08BA6BA4: allocates 0x20 bytes through 0x08AF1060. When that succeeds: vtable 0x08CC1748 at +0, word(self) at +4, +8 and +0xC, the
-// word at object+0x40 at the second block's +4, 1 at its +0xC, the word at object+0x44 at its +8, and word(a1) at +0x1C.
-// Returns the block (0 when the allocation failed).
-void func_08BA6BA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    const u32 s1 = G[17];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 source = G[5];
-        G[17] = self;
-        G[16] = source;
-        G[4] = 0x20u;
-        call_here(rt, ctx, 0x08AF1060u);
-        const u32 block = G[2];
-        const u32 second = block + 0xCu;
-        G[8] = second;
-        if (block != 0u) {
-            const u32 object = word(rt, self);
-            const u32 source_word = word(rt, source);
-            put(rt, block, 0x08CC1748u);
-            put(rt, block + 4u, object);
-            put(rt, block + 8u, object);
-            put(rt, block + 0xCu, object);
-            G[3] = word(rt, object + 0x40u);
-            put(rt, second + 4u, G[3]);
-            G[3] = 1u;
-            G[5] = word(rt, object + 0x44u);
-            put(rt, second + 0xCu, G[3]);
-            put(rt, second + 8u, G[5]);
-            put(rt, block + 0x1Cu, source_word);
-            G[4] = object;
-            G[6] = source_word;
-        }
-    }
-    G[16] = s0;
-    G[17] = s1;
-}
 // 0x08BE6B5C: copies the 0x28-byte records from a0 up to a1 onto the array at a3 (which advances too). A copied record gets the tag
 // 0x08CCE6E0 at +0, words +4 and +8, floats +0xC..+0x1C and +0x20 / +0x24. a3 == 0 skips the copy but still advances the source.
 // Returns the advanced destination (v0 = a3).
@@ -1358,7 +1320,6 @@ HOT195(0x08B1F4F4u, func_08B1F4F4, Word);
 // HOT195(0x08B38C78u, func_08B38C78, Word);  // no comparable synthetic case yet
 HOT195(0x08B4FBBCu, func_08B4FBBC, Word);
 // HOT195(0x08B628BCu, func_08B628BC, Word);  // no comparable synthetic case yet
-HOT195(0x08BA6BA4u, func_08BA6BA4, Word);
 HOT195(0x08BE6B5Cu, func_08BE6B5C, Word);
 // HOT195(0x08C201ACu, func_08C201AC, Word);  // no comparable synthetic case yet
 // HOT195(0x08C79ED8u, func_08C79ED8, Word);  // no comparable synthetic case yet

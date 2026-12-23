@@ -1136,35 +1136,6 @@ void func_08B2D584(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Calls 0x08B7E89C(a0, a1 = cursor, a2 = remaining) and advances the cursor by its answer until the remaining count reaches 0. When
 // the answer is -1 it calls 0x08B77D40 and continues while the word at its result is 4. Answers the total minus what remains.
 void func_08B61484(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; { GuestFrame frame(ctx, 0x20u); G[21] = 4u; G[20] = G[6]; G[19] = 0xFFFFFFFFu; G[18] = G[4]; G[17] = G[5]; G[16] = G[6]; G[5] = G[17]; for (;;) { G[6] = G[16]; G[4] = G[18]; call_here(rt, ctx, 0x08B7E89Cu); if (G[2] != G[19]) { G[16] -= G[2]; G[17] += G[2]; if (G[16] == 0u) break; G[5] = G[17]; continue; } call_here(rt, ctx, 0x08B77D40u); G[3] = word(rt, G[2]); G[5] = G[17]; if (G[3] != G[21]) break; } G[2] = G[20] - G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; }
-void func_08B7BBF4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; call_here(rt, ctx, 0x08B796C4u); G[4] = G[2]; G[5] = G[16]; } G[16] = s0; jump(ctx, 0x08B7BC20u); }
-// The 8-byte twin of 08C4B174: copies (object +4 end - a2) / 8 word pairs from a2 to a1, calls 08B90DA0 on the copy end
-// with a frame scratch slot, and trims the object's +4 end by the consumed bytes rounded down to 8. Returns a1.
-void func_08B90DB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 object = G[4];
-    const u32 dst_start = G[5];
-    const u32 src_start = G[6];
-    const s32 pairs = static_cast<s32>(word(rt, object + 4u) - src_start) >> 3;
-    u32 dst = dst_start;
-    u32 src = src_start;
-    for (s32 i = 0; i < pairs; ++i) {
-        const u32 lo = word(rt, src);
-        const u32 hi = word(rt, src + 4u);
-        put(rt, dst, lo);
-        src += 8u;
-        put(rt, dst + 4u, hi);
-        dst += 8u;
-    }
-    const u32 top = word(rt, object + 4u);
-    G[4] = dst;
-    G[5] = top;
-    G[6] = frame.at(0u);
-    call_here(rt, ctx, 0x08B90DA0u);
-    const u32 trimmed = word(rt, object + 4u) - ((src_start - dst_start) & ~7u);
-    put(rt, object + 4u, trimmed);
-    G[2] = dst_start;
-    G[3] = trimmed;
-}
 // One-time setup of the static block at 0x08D75F5C: while the flag byte at 0x08D75F50 is zero and 08B6441C returns non-zero,
 // it fills the block (type 0x1001, name at 0x08D75F68, the rest zero), calls 08B64494 and then 08B77B1C. Returns the block.
 void func_08BB1544(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1370,8 +1341,6 @@ HOT203(0x08B10E58u, func_08B10E58, Word);
 HOT203(0x08B1B6A8u, func_08B1B6A8, Word);
 // HOT203(0x08B2D584u, func_08B2D584, Word);  // no comparable synthetic case yet
 // HOT203(0x08B61484u, func_08B61484, Word);  // no comparable synthetic case yet
-HOT203(0x08B7BBF4u, func_08B7BBF4, Word);
-HOT203(0x08B90DB0u, func_08B90DB0, Word);
 HOT203(0x08BB1544u, func_08BB1544, Word);
 HOT203(0x08C3BE94u, func_08C3BE94, Word);
 HOT203(0x08C4B174u, func_08C4B174, Word);

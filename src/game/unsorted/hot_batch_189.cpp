@@ -179,21 +179,6 @@ u32 signed_half(psprecomp::Runtime &rt, u32 address) {
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// Calls 0x08B7684C(0x08C7C430, 0x08CE1404) (a registration with two addresses), then reads the word at 0x08C7C42C into v1: a0 is that
-// address when the word is set, else its upper half. v0 is 0; no jump is taken.
-void func_088040AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x0u}});
-    ctx.gpr[4] = 0x08C7C430u;
-    ctx.gpr[5] = 0x08CE1404u;
-    call_here(rt, ctx, 0x08B7684Cu);
-    const u32 flag = word(rt, 0x08C7C42Cu);
-    ctx.gpr[4] = high_half(0x08C7C42Cu);
-    ctx.gpr[3] = flag;
-    ctx.gpr[2] = 0u;
-    ctx.gpr[25] = 0u;
-    if (flag != 0u) ctx.gpr[4] = 0x08C7C42Cu;
-}
 // Keeps f12 and the three arguments across two calls: 0x08B344E0 with them as given, then 0x08869BB4(f12, word(a1), word(a2), a0 = object + 0x30);
 // tail-calls 0x08B3457C with a0 = object.
 void func_0880BAD8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const float f20 = ctx.fpr[20]; { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), bits_of(f20)); ctx.fpr[20] = ctx.fpr[12]; G[18] = G[6]; G[17] = G[5]; G[16] = G[4]; call_here(rt, ctx, 0x08B344E0u); ctx.fpr[12] = ctx.fpr[20]; G[5] = word(rt, G[17]); G[6] = word(rt, G[18]); G[4] = G[16] + 0x30u; call_here(rt, ctx, 0x08869BB4u); G[4] = G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; ctx.fpr[20] = f20; jump(ctx, 0x08B3457Cu); }
@@ -2146,25 +2131,6 @@ void func_08B65038(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B5C280u, {self});
 }
-// Walk the list headed at a0+0x18: each node goes to 0x08B64654 after its successor is read, unless 0x08B60804(node+0xC, -1)
-// reports it still in use (v0 != 0). The head is then cleared.
-void func_08B653DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    const u32 owner = ctx.gpr[4];
-    u32 node = word(rt, owner + 0x18u);
-    while (node != 0u) {
-        ctx.gpr[4] = node + 0xCu;
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08B60804u);
-        ctx.gpr[4] = node;
-        if (ctx.gpr[2] != 0u) break;
-        const u32 next = word(rt, node);
-        call_here(rt, ctx, 0x08B64654u);
-        node = next;
-    }
-    put(rt, owner + 0x18u, 0u);
-}
 // Fill the record at a1 (-1, a2, a3, a0 at +0xC, flags 0x7FA at +0x10), set the value 0x08C7A888(a0) returns at 0x08D72CEC, link
 // the record at the head 0x08D72CF8 (old head at +0x14), then tail-call 0x08C7A8A8 with that value as a0.
 void func_08B768A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2519,7 +2485,6 @@ void func_08C78514(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT189(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_189::name, gt::ReturnKind::kind)
-HOT189(0x088040ACu, func_088040AC, Word);
 // HOT189(0x0880BAD8u, func_0880BAD8, Word);  // no comparable synthetic case yet
 HOT189(0x088294D8u, func_088294D8, Word);
 HOT189(0x08829538u, func_08829538, Word);
@@ -2638,7 +2603,6 @@ HOT189(0x08B5F1F8u, func_08B5F1F8, Word);
 HOT189(0x08B5F258u, func_08B5F258, Word);
 HOT189(0x08B64FC4u, func_08B64FC4, Word);
 HOT189(0x08B65038u, func_08B65038, Word);
-HOT189(0x08B653DCu, func_08B653DC, Word);
 HOT189(0x08B768A4u, func_08B768A4, Word);
 HOT189(0x08BA5FA0u, func_08BA5FA0, Word);
 HOT189(0x08BDD878u, func_08BDD878, Word);

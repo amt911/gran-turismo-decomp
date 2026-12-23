@@ -449,44 +449,6 @@ void func_08B2EE2C(Runtime &rt, AllegrexContext &ctx) {
     if (tail != 0u) tail_call(ctx, tail, {tail_argument, tail_second});
 }
 
-// 0x08B75EDC (a0 = a selector byte, a1 = the object): the low byte 0xFF returns 0; the four high bits pick: 0x20 the
-// word at +4, 0x30 the word at +8, 0x50 zero, 0x00/0x10 zero. 0x40, 0x60 and 0x70 run 0x08B77B04(selector, object)
-// twice (the first's branch is always taken) and then return the word at +8.
-void func_08B75EDC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 selector = ctx.gpr[4] & 0xFFu;
-    ctx.gpr[4] = selector;
-    if (selector == 0xFFu) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 kind = selector & 0x70u;
-    ctx.gpr[4] = kind;
-    const u32 object = ctx.gpr[5];
-    if (kind == 0x20u) {
-        ctx.gpr[2] = word(rt, object + 4u);
-        return;
-    }
-    if (kind < 0x21u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (kind == 0x30u) {
-        ctx.gpr[2] = word(rt, object + 8u);
-        return;
-    }
-    if (kind == 0x50u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const GuestResult first = call_guest(rt, ctx, 0x08B77B04u, {kind, object}, {});
-    ctx.gpr[2] = first.v0;
-    ctx.gpr[3] = first.v1;
-    ctx.gpr[5] = first.a1;  // the second call gets a1 as the first one left it
-    call_set(rt, ctx, 0x08B77B04u, {kind});
-    ctx.gpr[2] = word(rt, object + 8u);
-}
-
 // 0x08B87CAC (a0 = the object, a destructor): the vtable 0x08CB88A8 is stored at *this, the block at +0x44 (its -0xC
 // not being 0x08D74FD0) released through 0x08B60804(block - 4, -1) and, unless that answered positive,
 // 0x08B8542C(block - 0xC, sp); then 0x08B87B60(this + 0x2C, word +0x34), 0x08B87AB0(this + 0x14, word +0x1C) and
@@ -723,7 +685,6 @@ MAIN10(0x08ABFFA0u, func_08ABFFA0, Word);
 MAIN10(0x08ACDC00u, func_08ACDC00, Word);
 MAIN10(0x08AF8500u, func_08AF8500, Word);
 MAIN10(0x08B2EE2Cu, func_08B2EE2C, Word);
-MAIN10(0x08B75EDCu, func_08B75EDC, Word);
 MAIN10(0x08BE642Cu, func_08BE642C, Word);
 MAIN10(0x08C2045Cu, func_08C2045C, Word);
 MAIN10(0x08C54DE4u, func_08C54DE4, Word);

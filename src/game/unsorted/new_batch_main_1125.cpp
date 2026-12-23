@@ -254,36 +254,6 @@ void func_08B201B8(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, target, {object});
 }
 
-// func_08B7B660: eight arguments (a0..a3, t0..t3) are copied into a frame block and passed on with a 0x08B7B5D0 callback.
-void func_08B7B660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 a0 = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    const u32 t2 = ctx.gpr[10];
-    const u32 t3 = ctx.gpr[11];
-    GuestFrame frame(ctx, 0x90u);
-    const u32 sp = ctx.gpr[29];
-    put(rt, sp + 0x7Cu, a3);
-    put(rt, sp + 0x80u, t0);
-    put(rt, sp + 0x84u, t1);
-    put(rt, sp + 0x88u, t2);
-    put(rt, sp + 0x8Cu, t3);
-    put(rt, sp + 4u, a1);
-    put(rt, sp + 0x14u, a1);
-    put_half(rt, sp + 0x10u, 4u);
-    const u32 first = call(rt, ctx, 0x08B35F60u, {a1});
-    put(rt, sp + 0x18u, first);
-    put(rt, sp + 0x24u, 0x08B7B5D0u);
-    put(rt, sp + 0x08u, first);
-    put(rt, sp + 0x34u, 0u);
-    put(rt, sp + 0x48u, 0u);
-    put(rt, sp, sp + 0x7Cu);
-    call(rt, ctx, 0x08B7F220u, {a0, sp + 4u, a2, sp + 0x7Cu, sp + 0x7Cu});
-}
-
 // func_08C6FDE4: the record at a0 is set up (vtable, zeroed words), a base call on a0+0x1C, then its vtable and fields.
 void func_08C6FDE4(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -428,7 +398,6 @@ NEW1125(0x08B1F0C8u, func_08B1F0C8, Word);
 NEW1125(0x08B1F0F0u, func_08B1F0F0, Word);
 NEW1125(0x08B20190u, func_08B20190, Word);
 NEW1125(0x08B201B8u, func_08B201B8, Word);
-NEW1125(0x08B7B660u, func_08B7B660, Word);
 NEW1125(0x08C6FDE4u, func_08C6FDE4, Word);
 NEW1125(0x08A7DB1Cu, func_08A7DB1C, Word);
 NEW1125(0x08B4F798u, func_08B4F798, Float);

@@ -587,7 +587,6 @@ void func_08B58AA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 void func_08B65C84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { call_with(rt, ctx, 0x08B62100u, 0x10u); G[2] = word(rt, G[2]); G[3] = 0u; if (G[2] != 0u) G[3] = word(rt, G[2]); G[2] = G[3]; }
 void func_08B71E98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0u), G[4]); G[4] = frame.at(0u); put(rt, frame.at(4u), G[5]); put(rt, frame.at(8u), G[6]); put(rt, frame.at(0x10u), G[8]); put(rt, frame.at(0x14u), G[9]); call_here(rt, ctx, 0x08B72030u); }
-void func_08B76910(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[4] = 0x18u; call_here(rt, ctx, 0x08B35DA0u); G[5] = G[2]; G[4] = G[16]; } G[16] = s0; jump(ctx, 0x08B76904u); }
 void func_08B8A6FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[4] != G[5]) { do { G[3] = G[4] + 2u; if (G[7] != 0u) { G[2] = load16(G[4]); store16(G[7], G[2]); } G[4] = G[3]; G[7] += 2u; } while (G[3] != G[5]); } G[2] = G[7]; }
 void func_08B8A7F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = G[6]; if (G[4] != G[5]) { do { G[3] = G[4] + 2u; if (G[7] != 0u) { G[2] = load16(G[4]); store16(G[7], G[2]); } G[4] = G[3]; G[7] += 2u; } while (G[3] != G[5]); } G[2] = G[7]; }
 void func_08B92B90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[7] = 0u; if (G[5] == 0u) return; do { G[7] += 1u; if (G[4] != 0u) { G[2] = word(rt, G[6]); G[3] = word(rt, G[6] + 4u); put(rt, G[4], G[2]); put(rt, G[4] + 4u, G[3]); } G[4] += 8u; } while (G[5] != G[7]); }
@@ -784,7 +783,6 @@ HOT177(0x08B57714u, func_08B57714, Word);
 HOT177(0x08B58AA0u, func_08B58AA0, Word);
 HOT177(0x08B65C84u, func_08B65C84, Word);
 HOT177(0x08B71E98u, func_08B71E98, Word);
-HOT177(0x08B76910u, func_08B76910, Word);
 HOT177(0x08B8A6FCu, func_08B8A6FC, Word);
 HOT177(0x08B8A7F8u, func_08B8A7F8, Word);
 HOT177(0x08B92B90u, func_08B92B90, Word);

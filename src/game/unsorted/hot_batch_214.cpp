@@ -863,34 +863,6 @@ void func_08B7564C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_here(rt, ctx, 0x08B75204u);
     }
 }
-// 0x08B820E0: two 0x08B81D9C calls, one on a0 and one on a1 (their pairs land in frame slots 0 and 4), then the difference of the
-// sizes: a positive difference calls 0x08B71720 with the first pair's second value raised by the difference << 20, otherwise with the fourth
-// argument lowered by it. Returns the callee's v0 / v1.
-void func_08B820E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 first = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[5] = frame.at(0u);
-    call_here(rt, ctx, 0x08B81D9Cu);
-    const u32 first_value = ctx.gpr[2];
-    const u32 first_extra = ctx.gpr[3];
-    ctx.gpr[4] = second;
-    ctx.gpr[5] = frame.at(4u);
-    call_here(rt, ctx, 0x08B81D9Cu);
-    ctx.gpr[6] = ctx.gpr[2];
-    ctx.gpr[7] = ctx.gpr[3];
-    const u32 span = (word(rt, first + 0x10u) - word(rt, second + 0x10u)) << 5;
-    const u32 delta = word(rt, frame.at(0u)) - word(rt, frame.at(4u)) + span;
-    const u32 shifted = delta << 20;
-    ctx.gpr[4] = first_value;
-    if (static_cast<s32>(delta) > 0) {
-        ctx.gpr[5] = first_extra + shifted;
-    } else {
-        ctx.gpr[5] = first_extra;
-        ctx.gpr[7] = ctx.gpr[7] - shifted;
-    }
-    call_here(rt, ctx, 0x08B71720u);
-}
 // 0x08BE8588: the same copy of 0x40-byte entries as 0x08BE8408 (see copy_entry_range), returning the destination after the last one.
 void func_08BE8588(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { copy_entry_range(rt, ctx); }
 // 0x08C1CF0C: links a new 0x14-byte record into the list at a0. `left` is 1 unless a1 is zero, a2 is not the head (a0 + 4) and
@@ -1133,7 +1105,6 @@ HOT214(0x08AF6DCCu, func_08AF6DCC, Word);
 // HOT214(0x08B0C8D8u, func_08B0C8D8, Word);  // no comparable synthetic case yet
 // HOT214(0x08B48398u, func_08B48398, Word);  // no comparable synthetic case yet
 HOT214(0x08B7564Cu, func_08B7564C, Word);
-HOT214(0x08B820E0u, func_08B820E0, DoubleWord);
 HOT214(0x08BE8588u, func_08BE8588, Word);
 HOT214(0x08C1CF0Cu, func_08C1CF0C, Word);
 // HOT214(0x08C4F268u, func_08C4F268, Word);  // no comparable synthetic case yet

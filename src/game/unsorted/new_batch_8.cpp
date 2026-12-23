@@ -200,20 +200,6 @@ void func_0886A348(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self + 4u, 0u);
 }
 
-// 0x0880A7C4 (a0 = this): 0x08A5BC20(0xF0, 4) answers a block, 0x0880A574 is called with it, and the block is stored in a local that
-// 0x08969190(this, &local) receives. v0 = that last call's result.
-void func_0880A7C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[17] = self;
-    const u32 block = call(rt, ctx, 0x08A5BC20u, {0xF0u, 4u});
-    ctx.gpr[16] = block;
-    call(rt, ctx, 0x0880A574u, {block});
-    put(rt, frame.at(0u), block);
-    call(rt, ctx, 0x08969190u, {self, frame.at(0u)});
-}
-
 // A held helper object at `self + offset` (the object's address is the word at +4 of the slot, a value is the word at +0): released through the
 // first virtual of its vtable, called with the helper and the value, and both words cleared. The shape of many destructors.
 void release_held(Runtime &rt, AllegrexContext &ctx, u32 self, u32 offset) {
@@ -303,7 +289,6 @@ NEW8(0x08AE18E0u, func_08AE18E0, Float);
 NEW8(0x08927AC0u, func_08927AC0, Word);
 NEW8(0x08890C38u, func_08890C38, Word);
 NEW8(0x0886A348u, func_0886A348, Word);
-NEW8(0x0880A7C4u, func_0880A7C4, Word);
 NEW8(0x0886FA90u, func_0886FA90, Word);
 NEW8(0x0887AD14u, func_0887AD14, Word);
 NEW8(0x0887C5DCu, func_0887C5DC, Word);

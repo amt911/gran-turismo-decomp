@@ -267,57 +267,6 @@ void func_08983A18(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // (0x08C7AAF0), the whole middle (0x08C7AAE8) and the partial tail — then 0x08B33AF4, 0x08B33ACC(object), 0x08C7A830(object, start, size) and
 // 0x08B33A7C(object) run until the answer is not negative; a zero answer also asks 0x08B2DE00 and a busy one gives 0x80020321.
 void func_08B33D3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0u), G[16]); G[16] = (G[5] + 0x3Fu) & ~0x3Fu; G[2] = G[5] + G[6]; put(rt, frame.at(0xCu), G[19]); G[19] = G[5]; G[5] &= ~0x3Fu; put(rt, frame.at(0x10u), G[20]); G[3] = G[5] < G[16] ? 1u : 0u; G[20] = (G[2] + 0x3Fu) & ~0x3Fu; put(rt, frame.at(4u), G[17]); G[17] = G[2] & ~0x3Fu; put(rt, frame.at(0x14u), G[21]); G[21] = G[6]; put(rt, frame.at(8u), G[18]); G[18] = G[4]; put(rt, frame.at(0x18u), G[31]); if (G[3] != 0u) { G[4] = G[5]; G[5] = 0x40u; call_here(rt, ctx, 0x08C7AAF0u); } const bool middle = G[16] < G[17]; G[2] = G[17] < G[20] ? 1u : 0u; if (middle) { G[4] = G[16]; G[5] = G[17] - G[16]; call_here(rt, ctx, 0x08C7AAE8u); G[2] = G[17] < G[20] ? 1u : 0u; } G[4] = G[17]; if (G[2] != 0u) { G[5] = 0x40u; call_here(rt, ctx, 0x08C7AAF0u); } for (;;) { call_here(rt, ctx, 0x08B33AF4u); G[4] = G[18]; call_here(rt, ctx, 0x08B33ACCu); G[4] = G[18]; G[5] = G[19]; G[6] = G[21]; call_here(rt, ctx, 0x08C7A830u); G[4] = G[18]; G[17] = G[2]; call_here(rt, ctx, 0x08B33A7Cu); G[16] = G[2] != 0u ? 1u : 0u; if (G[16] == 0u) { call_here(rt, ctx, 0x08B2DE00u); const bool busy = G[2] != 0u; G[2] = 0x80020000u; if (busy) { G[17] = 0x80020321u; break; } } G[2] = G[17]; if (static_cast<std::int32_t>(G[17]) >= 0) break; if (G[16] == 0u) break; } G[2] = G[17]; G[31] = word(rt, frame.at(0x18u)); G[21] = word(rt, frame.at(0x14u)); G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
-// 0x08B80324 (a0 = a byte, a1 = the stream): 0x08B796C4(a0) must have a word +0x38 (else a second 0x08B796C4 and 0x08B78430 on it); the byte
-// (masked to 8 bits) goes into the stream at its +0 word, its +8 count drops by one, and when +0x14 equals the new position, or the stream
-// is line-buffered and the byte is a newline, 0x08B7807C(stream) flushes it; a failing flush, or 0x08B804B0(stream) failing to prepare a
-// writable buffer first, gives -1.
-void func_08B80324(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[4], stream = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    call_here(rt, ctx, 0x08B796C4u);
-    if (word(rt, ctx.gpr[2] + 0x38u) == 0u) {
-        call_here(rt, ctx, 0x08B796C4u);
-        ctx.gpr[4] = ctx.gpr[2];
-        call_here(rt, ctx, 0x08B78430u);
-    }
-    const u32 byte = value & 0xFFu;
-    put(rt, stream + 8u, word(rt, stream + 0x18u));
-    const u32 flags = load16(stream + 0xCu);
-    u32 used = word(rt, stream + 0x10u);
-    if ((flags & 8u) == 0u || used == 0u) {
-        ctx.gpr[4] = stream;
-        call_here(rt, ctx, 0x08B804B0u);
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        used = word(rt, stream + 0x10u);
-    }
-    u32 position = word(rt, stream);
-    const u32 pending = position - used;
-    u32 index = pending + 1u;
-    if (static_cast<s32>(pending) >= static_cast<s32>(word(rt, stream + 0x14u))) {
-        ctx.gpr[4] = stream;
-        call_here(rt, ctx, 0x08B7807Cu);
-        index = 1u;
-        if (ctx.gpr[2] != 0u) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        position = word(rt, stream);
-    }
-    put(rt, stream + 8u, word(rt, stream + 8u) - 1u);
-    store8(position, byte);
-    put(rt, stream, position + 1u);
-    if (word(rt, stream + 0x14u) != index && ((load16(stream + 0xCu) & 1u) == 0u || byte != 0x0Au)) {
-        ctx.gpr[2] = byte;
-        return;
-    }
-    ctx.gpr[4] = stream;
-    call_here(rt, ctx, 0x08B7807Cu);
-    ctx.gpr[2] = ctx.gpr[2] != 0u ? 0xFFFFFFFFu : byte;
-}
 // 0x0885CA48 (a0 = the object, a1 = an index): the record at the object's word + 0x188 * index has a list at +0x1C (all -1 means nothing
 // to do); twice over 0x0885D56C(record, i) gives values that 0x08860FF8(object + 4, list, kept, value) takes while kept counts them, and
 // when fewer than two were kept the same run of 0x0885DA7C(record, i) / 0x08860FF8 / 0x0885D8CC(record, kept, i) runs; v0 is the last
@@ -378,7 +327,6 @@ HOT256(0x0895FE5Cu, func_0895FE5C, Word);
 HOT256(0x089785BCu, func_089785BC, Word);
 // HOT256(0x08983A18u, func_08983A18, Word);  // no comparable synthetic case yet
 // HOT256(0x08B33D3Cu, func_08B33D3C, Word);  // no comparable synthetic case yet
-HOT256(0x08B80324u, func_08B80324, Word);
 // HOT256(0x0885CA48u, func_0885CA48, Word);  // no comparable synthetic case yet
 // HOT256(0x08890E8Cu, func_08890E8C, Word);  // no comparable synthetic case yet
 HOT256(0x08918D88u, func_08918D88, Word);

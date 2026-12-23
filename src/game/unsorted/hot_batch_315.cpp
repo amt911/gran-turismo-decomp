@@ -575,44 +575,6 @@ void func_089C7CD4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // text's length (0x08B8D96C / 0x08B85EB8 / 0x08B36170, the shorter one wins) and, when they match, stores the text in the
 // object (0x08A9C7B8 / 0x08A5BAD8); then makes a holder on the frame (0x08A76AA0) and records it with 0x08A9C1C0.
 void func_089CA288(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x40u); put(rt, frame.at(0x20u), G[16]); put(rt, frame.at(0x30u), G[20]); put(rt, frame.at(0x2Cu), G[19]); put(rt, frame.at(0x24u), G[17]); put(rt, frame.at(0x38u), G[31]); put(rt, frame.at(0x34u), G[21]); put(rt, frame.at(0x28u), G[18]); G[16] = frame.at(0xCu); G[20] = G[4]; G[4] = G[16]; G[19] = G[5]; G[5] = G[6]; G[6] = G[7]; G[17] = frame.at(0x4u); G[21] = frame.at(0x10u); call_here(rt, ctx, 0x089C8818u); G[4] = G[17]; G[5] = G[16]; call_here(rt, ctx, 0x08A69654u); G[4] = 0x38u; G[5] = 0x4u; call_here(rt, ctx, 0x08A5BC20u); G[4] = G[2]; G[5] = G[17]; G[18] = G[2]; call_here(rt, ctx, 0x08A7E914u); G[5] = frame.at(0x8u); G[4] = G[21]; put(rt, frame.at(0x8u), G[18]); call_here(rt, ctx, 0x08A76AB4u); G[4] = G[17]; call_here(rt, ctx, 0x08A69D68u); G[4] = G[20]; call_here(rt, ctx, 0x089C843Cu); G[4] = G[16]; G[5] = G[19]; call_here(rt, ctx, 0x089C9CE4u); { const bool tk = G[2] == 0u; G[17] = 0u; if (!tk) { G[16] = word(rt, frame.at(0x10u)); { const bool tk = G[16] != 0u; if (tk) { G[4] = G[16]; } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6384u; call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; } } G[5] = G[19]; call_here(rt, ctx, 0x08A7CE50u); G[16] = word(rt, G[20] + 0x3Cu); { const bool tk = G[16] != 0u; if (tk) { G[4] = G[16]; } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6384u; call_here(rt, ctx, 0x08A5BB7Cu); G[4] = G[16]; } } G[5] = G[21]; call_here(rt, ctx, 0x08A7CE50u); G[16] = word(rt, G[19] + 0x0u); { const bool tk = G[16] != 0u; if (tk) { G[3] = word(rt, G[16] + 0x0u); } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6444u; call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16] + 0x0u); } } G[2] = word(rt, G[3] + 0x12Cu); { const std::uint32_t tg = G[2]; G[4] = G[16]; call_here(rt, ctx, tg); } G[16] = word(rt, G[19] + 0x0u); { const bool tk = G[16] != 0u; if (tk) { G[3] = word(rt, G[16] + 0x0u); } else { G[4] = 0x08CA0000u; G[4] = 0x08CA6444u; call_here(rt, ctx, 0x08A5BB7Cu); G[3] = word(rt, G[16] + 0x0u); } } G[2] = word(rt, G[3] + 0x130u); { const std::uint32_t tg = G[2]; G[4] = G[16]; call_here(rt, ctx, tg); } G[17] = word(rt, G[20] + 0x3Cu); { const bool tk = G[17] != 0u; G[16] = word(rt, frame.at(0x10u)); if (!tk) { G[4] = 0x08CA0000u; G[4] = 0x08CA6384u; call_here(rt, ctx, 0x08A5BB7Cu); G[16] = word(rt, frame.at(0x10u)); } } { const bool tk = G[16] != 0u; G[4] = 0x08CA0000u; if (!tk) { G[4] = 0x08CA6384u; call_here(rt, ctx, 0x08A5BB7Cu); } } G[4] = G[16]; call_here(rt, ctx, 0x08A7BCC0u); G[5] = G[2]; G[4] = G[17]; call_here(rt, ctx, 0x08A7DE18u); G[17] = 0x1u; } } G[4] = G[20]; call_here(rt, ctx, 0x089C83A4u); G[4] = G[21]; call_here(rt, ctx, 0x08A5B9ECu); G[4] = word(rt, frame.at(0xCu)); G[2] = 0x08D70000u; G[2] = 0x08D74FD0u; G[16] = G[4] + 0xFFFFFFF4u; { const bool tk = G[16] == G[2]; G[2] = G[17]; if (!tk) { G[4] = G[4] + 0xFFFFFFFCu; G[5] = 0xFFFFFFFFu; call_here(rt, ctx, 0x08B60804u); { const bool tk = static_cast<std::int32_t>(G[2]) > 0; G[2] = G[17]; if (!tk) { G[4] = G[16]; G[5] = frame.at(0u); call_here(rt, ctx, 0x08B8542Cu); G[2] = G[17]; } } } }  G[16] = word(rt, frame.at(0x20u)); G[20] = word(rt, frame.at(0x30u)); G[19] = word(rt, frame.at(0x2Cu)); G[17] = word(rt, frame.at(0x24u)); G[21] = word(rt, frame.at(0x34u)); G[18] = word(rt, frame.at(0x28u)); }  } }
-// 0x088089D4 (a0 = an object; v0 = the last call's, 0x08A5B9EC's): builds a counted string on the frame (+0, empty header
-// 0x08C9802C) with 0x08A69B3C, makes a 0x38-byte block (0x08A5BC20(0x38, 4)) and fills it from the string (0x08A7E914); the
-// block goes to frame +4 and 0x08A76AB4(frame +8, it) gives a handle for it. Once the string is released (0x08A69D68) six
-// (name, function) pairs go on the handle with 0x08B86FB0, each behind a null check of the handle reloaded from frame +8
-// (0x08A5BB7C(0x08C98034) when it is null), then 0x08A7CAD4(handle, 0x08C9803C, 0x08808518()) runs and 0x08A7CE50(a0's word,
-// handle) is followed by the handle's release 0x08A5B9EC(handle).
-void func_088089D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
-    const u32 handle_slot = frame.at(0x8u);
-    const u32 text = frame.at(0u);
-    ctx.gpr[18] = object;
-    call_set(rt, ctx, 0x08A69B3Cu, {text, 0x08C9802Cu});
-    ctx.gpr[16] = call_set(rt, ctx, 0x08A5BC20u, {0x38u, 0x4u});
-    const u32 block = ctx.gpr[16];
-    call_set(rt, ctx, 0x08A7E914u, {block, text});
-    put(rt, frame.at(0x4u), block);
-    call_set(rt, ctx, 0x08A76AB4u, {handle_slot, frame.at(0x4u)});
-    call_set(rt, ctx, 0x08A69D68u, {text});
-    u32 handle = word(rt, handle_slot);
-    if (handle == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98034u});
-    // 0x08808518 reads no argument (the asm leaves a half-built address in a0 here).
-    const u32 created = call_set(rt, ctx, 0x08808518u, {});
-    call_set(rt, ctx, 0x08A7CAD4u, {handle, 0x08C9803Cu, created});
-    constexpr u32 kMethods[6][2] = {{0x08C98048u, 0x08808E60u}, {0x08C98050u, 0x08809608u},
-                                    {0x08C98064u, 0x088095C0u}, {0x08C98070u, 0x08809574u},
-                                    {0x08C9807Cu, 0x08809528u}, {0x08C9808Cu, 0x088094DCu}};
-    for (const auto &method : kMethods) {
-        const u32 current = word(rt, handle_slot);
-        if (current == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98034u});
-        call_set(rt, ctx, 0x08B86FB0u, {current, method[0], method[1]});
-    }
-    const u32 target = word(rt, object);
-    if (target == 0u) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98034u});
-    call_set(rt, ctx, 0x08A7CE50u, {target, handle_slot});
-    call_set(rt, ctx, 0x08A5B9ECu, {handle_slot});
-}
 // 0x089C9F24 (a0 = the object, a1 = the target, a2 = a handle, a3 = a byte; v0 = 1 when the inner body ran): a name is
 // formatted on the frame (0x08B85EB8(sp + 4, 0x08CA6680, sp + 2)) and 0x089C8818(sp + 8, a2, sp + 4) makes a counted string of
 // it, released unless it is the empty header 0x08D74FD0 (count 0x08B60804(data - 4, -1) then 0x08B8542C(header, sp + 1)). After
@@ -719,6 +681,5 @@ HOT315(0x08A2C594u, func_08A2C594, Word);
 HOT315(0x08A9D0D4u, func_08A9D0D4, Word);
 HOT315(0x089C7CD4u, func_089C7CD4, Word);
 // HOT315(0x089CA288u, func_089CA288, Word);  // no comparable synthetic case yet
-HOT315(0x088089D4u, func_088089D4, Word);
 // HOT315(0x089C9F24u, func_089C9F24, Word);  // no comparable synthetic case yet
 HOT315(0x088DE3F0u, func_088DE3F0, Word);

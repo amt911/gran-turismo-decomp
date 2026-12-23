@@ -101,35 +101,6 @@ void func_08966BF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, ctx.gpr[2] + 0x14u, 0.0f <= second ? second : 0.0f);
 }
 
-// func_08B8E0D8(this): this[0] = D_08CBEDF8; a child c = this[0x38], when set, gets its vtable slot 4 called with c; this[0] = D_08CB7440 is stored before func_08A7D4E4(this) and the tail call is func_08A5BC54(this, 0x3C, 4).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the child this[0x38] is always set (the path without it is not taken).
-void func_08B8E0D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = 0x08CBEDF8u;
-        const std::uint32_t child = word(rt, self + 0x38u);
-        ctx.gpr[3] = child;
-        put(rt, self, 0x08CBEDF8u);
-        ctx.gpr[4] = child;
-        if (child != 0u) {
-            const std::uint32_t vtable = word(rt, child);
-            const std::uint32_t function = word(rt, vtable + 4u);
-            ctx.gpr[2] = vtable;
-            ctx.gpr[3] = function;
-            (void)call_keep(rt, ctx, function, {child});
-        }
-        ctx.gpr[2] = 0x08CB7440u;
-        ctx.gpr[4] = self;
-        put(rt, self, 0x08CB7440u);
-        (void)call_keep(rt, ctx, 0x08A7D4E4u, {self});
-        ctx.gpr[4] = self;
-        ctx.gpr[5] = 0x3Cu;
-        ctx.gpr[6] = 4u;
-    }
-    tail_call(ctx, 0x08A5BC54u, {self, 0x3Cu, 4u});
-}
-
 // func_08BAEEBC(object): s0 = object[0x10], key = object[0xC], lock = s0 + 0x6C, table = s0 + 8: func_08B34888(lock), func_08B2CE7C(table, key), then when func_08B2D1A8(table) equals s0[0x68] also
 // func_08B34CA0(lock); the tail call is func_08B34B24(lock).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
@@ -990,34 +961,6 @@ void func_0886978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08B3457Cu, {self});
 }
 
-// func_0880BF70(this, a1): func_08B28DCC(this); func_0880BEC4(this + 0x28, func_089BD4DC(a1)); func_08869988(this + 0x30); this[0x81] = a1 and this[0x80] = 0 (words +0x204 / +0x200); the tail call is func_08A76AA0(this + 0x208).
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-// s0 / s1 are set to this / a1 around the calls like the original keeps them: with the entry values in them the first gate run mismatched on both cases (a callee stored s0, 306 bytes of RAM, FINDINGS);
-// they are restored before the tail call because the original restores them from its frame.
-void func_0880BF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const std::uint32_t saved_s0 = ctx.gpr[16], saved_s1 = ctx.gpr[17];
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = a1;
-        (void)call_keep(rt, ctx, 0x08B28DCCu, {self});
-        ctx.gpr[4] = a1;
-        const std::uint32_t value = call_keep(rt, ctx, 0x089BD4DCu, {a1});
-        ctx.gpr[5] = value;
-        ctx.gpr[4] = self + 0x28u;
-        (void)call_keep(rt, ctx, 0x0880BEC4u, {self + 0x28u, value});
-        ctx.gpr[4] = self + 0x30u;
-        (void)call_keep(rt, ctx, 0x08869988u, {self + 0x30u});
-        put(rt, self + 0x204u, a1);
-        ctx.gpr[4] = self + 0x208u;
-        put(rt, self + 0x200u, 0u);
-        ctx.gpr[16] = saved_s0;
-        ctx.gpr[17] = saved_s1;
-    }
-    tail_call(ctx, 0x08A76AA0u, {self + 0x208u});
-}
-
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -1026,7 +969,6 @@ void func_0880BF70(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define HOT84N(address, name, kind) GT_DECOMP_NESTED(address, gt::game::hot_batch_84::name, gt::ReturnKind::kind)
 HOT84(0x08BEEED0u, func_08BEEED0, Word);
 HOT84(0x08966BF0u, func_08966BF0, Word);
-HOT84(0x08B8E0D8u, func_08B8E0D8, Word);
 HOT84(0x08BAEEBCu, func_08BAEEBC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E4FCu, func_08B6E4FC, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x08B6E268u, func_08B6E268, DoubleWord);
@@ -1065,4 +1007,3 @@ HOT84N(0x0886E008u, func_0886E008, Word);
 HOT84N(0x08869B28u, func_08869B28, Word);
 HOT84N(0x08869988u, func_08869988, Word);
 HOT84N(0x0886978Cu, func_0886978C, Word);
-HOT84(0x0880BF70u, func_0880BF70, Word);

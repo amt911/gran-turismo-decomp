@@ -172,69 +172,6 @@ void func_08918998(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0x08CC5A98u;
     ctx.gpr[3] = 0x08CC5A80u;
 }
-// 0x08805D9C (a0 = object): calls 0x08B36018(object, 0, 0x10488), then clears 90 blocks of 10 records (0x18 bytes) at object +0x5550
-// and +0x10050 (word triples: 0x0C each), writing -1 and the flag 0x481907FF into them, and fills 102 pairs (-1, flag) at object +0xFD20.
-// Returns the flag in v0 and 0x66 in v1.
-void func_08805D9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    ctx.gpr[17] = object;
-    call_set(rt, ctx, 0x08B36018u, {object, 0u, 0x00010488u});
-    const u32 flag = 0x481907FFu;
-    u32 cursor = object + 0x10050u;
-    u32 record_base = 0u;
-    u32 list_base = 0u;
-    for (u32 block = 0; block < 0x5Au; ++block) {
-        u32 cell = object + list_base;
-        u32 row = object + record_base + 0x5550u;
-        for (u32 k = 0; k < 10u; ++k) {
-            put(rt, cell, 0xFFFFFFFFu);
-            put(rt, cell + 0x4u, 0xFFFFFFFFu);
-            put(rt, cell + 0x10u, 0u);
-            put(rt, cell + 0x14u, 0u);
-            put(rt, cell + 0x8u, flag);
-            store8(cell + 0xCu, 0xFFu);
-            store8(cell + 0xDu, 0xFFu);
-            store8(cell + 0xEu, 0xFFu);
-            store8(cell + 0xFu, 0xFFu);
-            cell += 0x18u;
-            put(rt, row - 0xE0u, 0u);
-            put(rt, row - 0xDCu, 0u);
-            put(rt, row + 0x10u, 0u);
-            put(rt, row + 0x14u, 0u);
-            put(rt, row - 0xF0u, 0xFFFFFFFFu);
-            put(rt, row - 0xECu, 0xFFFFFFFFu);
-            put(rt, row - 0xE8u, 0xFFFFFFFFu);
-            store8(row - 0xE4u, 0xFFu);
-            store8(row - 0xE3u, 0xFFu);
-            store8(row - 0xE2u, 0xFFu);
-            store8(row - 0xE1u, 0xFFu);
-            put(rt, row, 0xFFFFFFFFu);
-            put(rt, row + 0x4u, 0xFFFFFFFFu);
-            put(rt, row + 0x8u, 0xFFFFFFFFu);
-            store8(row + 0xCu, 0xFFu);
-            store8(row + 0xDu, 0xFFu);
-            store8(row + 0xEu, 0xFFu);
-            store8(row + 0xFu, 0xFFu);
-            row += 0x18u;
-        }
-        put(rt, cursor, 4u);
-        list_base += 0xF0u;
-        record_base += 0x1E0u;
-        put(rt, cursor + 0x4u, 0u);
-        put(rt, cursor + 0x8u, 0u);
-        cursor += 0xCu;
-    }
-    u32 entry = object + 0xFD20u;
-    for (u32 k = 0; k < 0x66u; ++k) {
-        put(rt, entry, 0xFFFFFFFFu);
-        put(rt, entry + 0x4u, flag);
-        entry += 0x8u;
-    }
-    ctx.gpr[2] = flag;
-    ctx.gpr[3] = 0x66u;
-}
 // 0x089185DC (a0 = object): the same as 0x08918998 (vtable, sub-object part, vtable and +0xC of the object), then the object is passed
 // as the argument of the tail call 0x08B64654.
 void func_089185DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -294,6 +231,5 @@ void func_08A95220(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT306(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_306::name, gt::ReturnKind::kind)
 HOT306(0x08918998u, func_08918998, Word);
-HOT306(0x08805D9Cu, func_08805D9C, Word);
 HOT306(0x089185DCu, func_089185DC, Word);
 // HOT306(0x08A95220u, func_08A95220, Word);  // no comparable synthetic case yet
