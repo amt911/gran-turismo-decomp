@@ -418,7 +418,10 @@ std::uint32_t slot_release_body(psprecomp::Runtime &rt, psprecomp::AllegrexConte
     const std::uint32_t link = slot + 4u;
     std::uint32_t v0 = old;
     if (incoming != old) {
-        if (incoming != 0u) add_ref(rt, incoming);
+        if (incoming != 0u) {
+            add_ref(rt, incoming);
+            v0 = 1u;  // the sc's success flag
+        }
         const std::uint32_t prev = word(rt, link);
         if (prev != 0u) {
             v0 = 1u;
@@ -430,10 +433,12 @@ std::uint32_t slot_release_body(psprecomp::Runtime &rt, psprecomp::AllegrexConte
                 call_here(rt, ctx, word(rt, word(rt, prev) + 8u));
                 const std::uint32_t weak = word(rt, prev + 8u);
                 put(rt, prev + 8u, weak - 1u);
+                v0 = 1u;
                 if (weak == 1u) {
                     ctx.gpr[4] = prev;
                     ctx.gpr[5] = value;
                     call_here(rt, ctx, word(rt, word(rt, prev) + 0xCu));
+                    v0 = ctx.gpr[2];
                 }
             }
         }
@@ -449,6 +454,7 @@ std::uint32_t slot_release_body(psprecomp::Runtime &rt, psprecomp::AllegrexConte
             call_here(rt, ctx, word(rt, word(rt, incoming) + 8u));
             const std::uint32_t weak = word(rt, incoming + 8u);
             put(rt, incoming + 8u, weak - 1u);
+            v0 = 1u;
             if (weak == 1u) {
                 // Tail call: v0 = the vtable, t9 = its +0xC entry, a0 = the object, a1 = the request's value.
                 ctx.gpr[2] = word(rt, incoming);

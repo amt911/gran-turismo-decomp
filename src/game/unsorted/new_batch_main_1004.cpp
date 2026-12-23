@@ -114,6 +114,7 @@ void func_08C78E68(Runtime &rt, AllegrexContext &ctx) {
             return;
         }
         const u32 stream = word(rt, self + 0x78u);
+        ctx.gpr[2] = stream;  // 0x08C78FE8
         put(rt, self + 0x14u, 0u);
         put(rt, self + 0x0Cu, stream);
         put(rt, self + 0x04u, stream);

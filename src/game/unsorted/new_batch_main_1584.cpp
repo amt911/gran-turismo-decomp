@@ -48,6 +48,7 @@ void make_singleton(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u32 i
     const u32 obj = allocate(rt, ctx, size);
     call(rt, ctx, init, {obj});
     put(rt, self, obj);
+    ctx.gpr[2] = (object + 0x8000u) & 0xFFFF0000u;  // lui v0 before the guard test, kept when it is already set
     guarded_static(rt, ctx, guard, object, vtable);
     put(rt, self + 4u, object);
 }

@@ -233,8 +233,10 @@ void func_088BFA4C(Runtime &rt, AllegrexContext &ctx) {
                     {word(rt, self), static_cast<u32>(static_cast<std::int32_t>(signed_flag))});
                 float f2 = 0.0f;
                 bool close = true;
+                v0 = found;  // v0 keeps the last load when the function ends without the countdown below
                 if (found != 0u) {
                     const u32 inner = word(rt, found + 0xCu);
+                    v0 = inner;
                     f2 = float_at(rt, inner + 0x6B4u) - float_at(rt, word(rt, s3 + 4u) + 0x6B4u);  // 4(s3)
                     close = !(f2 < f32(0xC09CCCCDu));  // -4.9
                 }
@@ -246,7 +248,8 @@ void func_088BFA4C(Runtime &rt, AllegrexContext &ctx) {
                         to_fc8c = true;
                     }
                 } else {
-                    const float factor = float_at(rt, word(rt, s3) + 0x13ACu) * -2.0f;
+                    v0 = word(rt, s3);
+                    const float factor = float_at(rt, v0 + 0x13ACu) * -2.0f;
                     float raised = f2 * factor;
                     if (1.0f < raised) raised = 1.0f;
                     if (float_at(rt, s0 + 0x2Cu) < raised) put_float(rt, s0 + 0x2Cu, raised);

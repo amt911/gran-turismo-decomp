@@ -352,6 +352,9 @@ void func_089277E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 for (u32 candidate : {4u, 0xCu, 0xAu}) {
                     ctx.gpr[2] = candidate;
                     if (mode == candidate) {
+                        // 0x0892787C..0x08927888: the next constant is loaded in the branch's delay slot
+                        if (candidate == 4u) ctx.gpr[2] = 0xCu;
+                        else if (candidate == 0xCu) ctx.gpr[2] = 0xAu;
                         done = true;
                         break;
                     }
@@ -952,6 +955,7 @@ void func_08B2FAD0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 ctx.gpr[4] = block;
                 ctx.gpr[5] = record;
                 call_here(rt, ctx, 0x08B3457Cu);
+                ctx.gpr[2] = 0xFFFFFFFFu;  // 0x08B2FB94, v0 when the old value was not -1
                 if (sentinel == 0xFFFFFFFFu) {
                     ctx.gpr[2] = word(rt, self + 0x12A8u);
                     if (static_cast<s32>(ctx.gpr[2]) >= 0) {

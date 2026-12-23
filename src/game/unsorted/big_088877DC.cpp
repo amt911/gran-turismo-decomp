@@ -216,7 +216,8 @@ void func_088877DC(Runtime &rt, AllegrexContext &ctx) {
                 const u32 table = word(rt, table_owner + 4u);
                 const s32 records =
                     (static_cast<s32>(word(rt, table + 0x24u)) - static_cast<s32>(word(rt, table + 0x20u))) >> 4;
-                if (!(record_index < records)) continue;
+                ctx.gpr[2] = record_index < records ? 1u : 0u;  // the slt, v0 on the way out of the last turn
+                if (ctx.gpr[2] == 0u) continue;
                 const u32 record = word(rt, table + 0x20u) + static_cast<u32>(record_index) * 16u;
                 const u32 factory = word(rt, container + 0x14u);
                 call_indirect(rt, ctx, word(rt, word(rt, factory) + 8u),

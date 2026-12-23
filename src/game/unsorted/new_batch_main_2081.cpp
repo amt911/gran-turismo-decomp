@@ -182,13 +182,14 @@ void func_08931350(Runtime &rt, AllegrexContext &ctx) {
     const u32 a2 = ctx.gpr[6];
     const u32 a3 = ctx.gpr[7];
     const u32 r0 = call(rt, ctx, 0x089363FCu, {self, a1, a2, a3});
-    call(rt, ctx, 0x08936578u, {r0, a1, self, a1});
-    const u32 r2 = call(rt, ctx, 0x089363FCu, {r0, a1, self, a1});
+    // 0x08931380: s0 = what 0x08936578 returns (the delay slot of the next call), 0x08936544's a1
+    const u32 found = call(rt, ctx, 0x08936578u, {r0, a1, self, a1});
+    const u32 r2 = call(rt, ctx, 0x089363FCu);
     const u32 sp = ctx.gpr[29];
-    const u32 r4 = call(rt, ctx, 0x08936544u, {r2, r2, 0x22u, sp});
+    const u32 r4 = call(rt, ctx, 0x08936544u, {r2, found, 0x22u, sp});
     u32 result = 0u;
     if (r4 != 0u) {
-        const u32 r5 = call(rt, ctx, 0x089363FCu, {r2, r2, 0x22u, sp});
+        const u32 r5 = call(rt, ctx, 0x089363FCu);
         const u32 arg0 = word(rt, r5 + 0x1ECu);
         const u32 arg1 = word(rt, sp + 4u);
         result = call(rt, ctx, 0x08937D90u, {arg0, arg1});

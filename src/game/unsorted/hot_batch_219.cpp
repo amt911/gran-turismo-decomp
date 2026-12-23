@@ -265,7 +265,10 @@ void construct_element_array(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     u32 high = ctx.gpr[3];
     u32 element = first;
     for (u32 index = 0u; index != count; ++index, element += 0xACu) {
-        if (element == 0u) continue;
+        if (element == 0u) {
+            result = source;  // 0x08BAACC4: `or v0, a2, t1` in the delay slot of the null test
+            continue;
+        }
         const bool unaligned = ((source | element) & 3u) != 0u;
         for (u32 offset = 0u; offset <= 0xA0u; offset += 4u) {
             const u32 value = word(rt, source + offset);

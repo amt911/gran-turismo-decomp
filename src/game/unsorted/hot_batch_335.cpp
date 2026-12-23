@@ -1099,7 +1099,8 @@ void func_0887FC90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 kind = child_string(frame.at(0x14u), 0u);
         ctx.gpr[19] = kind;
         call_set(rt, ctx, 0x08AC2730u, {frame.at(0x10u), node, 2u});
-        put(rt, payload, word(rt, frame.at(0x10u)));
+        ctx.gpr[2] = word(rt, frame.at(0x10u));  // 0x0887FD2C: v0 keeps the handle's word through the release
+        put(rt, payload, ctx.gpr[2]);
         call_set(rt, ctx, 0x08AC26DCu, {frame.at(0x10u)});
         if (kind != 0u) {
             if (call_set(rt, ctx, 0x08B7B8C4u, {kind, 0x08CA03B8u}) == 0u) {

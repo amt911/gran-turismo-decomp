@@ -163,7 +163,7 @@ void func_0893B160(Runtime &rt, AllegrexContext &ctx) {
 // packet's id neither 0 nor -1 (else v0 = 1), 0x08959180(a0[0], byte of a0[8]) prepares the record; when the record's id at +4
 // differs from the packet's (else v0 = the packet's id) the 0x34 bytes at +4 move to +0x3C (the previous blob), the record's
 // +0x70 takes the old +0x38, +0x38 gets the new id, the packet's 0x34 bytes go to +4, and a -1 id at +0 is replaced. Then the
-// state at +0xA0: 0 returns -1, 3 returns 3, 1 becomes 2 (returns 2), anything else accumulates the counters at +0xA4..+0xD0
+// state at +0xA0: 0 returns -1, 3 returns 1, 1 becomes 2 (returns 2), anything else accumulates the counters at +0xA4..+0xD0
 // (signed compares throughout); v0 = the new +0xA4 count.
 void func_08959C9C(Runtime &rt, AllegrexContext &ctx) {
     const u32 owner = ctx.gpr[4];
@@ -197,7 +197,7 @@ void func_08959C9C(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     if (state == 3u) {
-        ctx.gpr[2] = 3u;
+        ctx.gpr[2] = 1u;  // 0x08959D98, the delay slot of the branch
         return;
     }
     if (state == 1u) {
@@ -356,6 +356,7 @@ void walk_list(Runtime &rt, AllegrexContext &ctx, u32 prepare, u32 head) {
             if (static_cast<s32>(ctx.gpr[2]) <= 0) call_keep(rt, ctx, 0x08B8542Cu, {first - 0xCu, frame.at(1u)});
         }
         const u32 second = word(rt, text);
+        ctx.gpr[2] = second;  // 0x089FFEF8, v0 when the string is the empty one
         ctx.gpr[16] = second - 0xCu;
         if (second - 0xCu != kEmpty) {
             call_keep(rt, ctx, 0x08B60804u, {second - 4u, 0xFFFFFFFFu});

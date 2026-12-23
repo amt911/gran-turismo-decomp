@@ -677,7 +677,10 @@ void func_08880468(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, block + slot, handle);
         const u32 held = current();
         ctx.gpr[17] = held;
-        if (held == 0u) return;
+        if (held == 0u) {
+            ctx.gpr[2] = word(rt, owner + 0xCu);
+            return;
+        }
         const u32 set_kind = word(rt, word(rt, held) + 0x8u);
         ctx.gpr[16] = set_kind;
         const u32 kind_value = call_set(rt, ctx, 0x0887BD94u, {kind});

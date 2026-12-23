@@ -2190,6 +2190,7 @@ void func_08B434D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         if (index < 0x20u) {
             const u32 offset = sext(load16(record + 0xAu), 16);
             ctx.gpr[6] = offset;
+            ctx.gpr[2] = doubled + self;  // 0x08B43508, the branch's delay slot
             if (static_cast<s32>(offset) >= 0) {
                 const u32 entry = sext(load16(self + doubled + 0x948u), 16);
                 ctx.gpr[5] = sext(index & 0xFFFFu, 16);

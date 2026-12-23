@@ -1848,6 +1848,8 @@ void func_08B92D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
                 cursor += 8u;
                 put(rt, frame.at(0u), low);
                 put(rt, frame.at(4u), high);
+                ctx.gpr[2] = low;  // the entry is loaded into v0 / v1, which the insert can leave
+                ctx.gpr[3] = high;
                 call_here(rt, ctx, 0x08B92A3Cu);
                 ctx.gpr[5] = cursor;
             }

@@ -807,6 +807,7 @@ void func_08A265F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (destination != result) call_set(rt, ctx, 0x08A5BAD8u, {destination, ctx.gpr[5]});
     call_set(rt, ctx, 0x08A5B9ECu, {result});
     const u32 string = word(rt, converted);
+    ctx.gpr[2] = 0x08D74FD0u;  // lui/addiu before the empty-string test
     if (string - 0xCu == 0x08D74FD0u) return;
     if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {string - 4u, 0xFFFFFFFFu})) > 0) return;
     call_set(rt, ctx, 0x08B8542Cu, {string - 0xCu, frame.at(0u)});

@@ -686,6 +686,7 @@ void func_08ABAB44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08ABBBB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     call(rt, ctx, 0x08AB9C38u, {0x08CFFA94u});
+    ctx.gpr[2] = 0x08D70000u;  // 0x08ABBBD0, the lui that reaches the list head; an empty list leaves it
     for (u32 node = word(rt, 0x08D77188u); node != 0u; node = word(rt, node)) {
         const u32 object = word(rt, node + 4u);
         call_indirect(rt, ctx, word(rt, word(rt, object) + 0x10u), {object});

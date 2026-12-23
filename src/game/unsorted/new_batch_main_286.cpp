@@ -1799,7 +1799,7 @@ void func_08C7759C(Runtime &rt, AllegrexContext &ctx) {
     }
     const u32 source = word(rt, self + 0x90u);
     const u32 unit = word(rt, self + 0x7Cu);
-    const u32 count = unit < 2u ? unit - 1u : 1u;
+    const u32 count = unit < 2u ? 1u : unit - 1u;  // 0x08C77668, `movz v1, unit - 1, unit < 2`
     put(rt, frame.at(0u), count);
     if (source == 0u) {
         call_set(rt, ctx, 0x08B5A9FCu, {unit - 1u});

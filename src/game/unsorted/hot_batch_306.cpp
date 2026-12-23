@@ -216,7 +216,7 @@ void func_089905CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[17] = self + 0x130u;
         call_set(rt, ctx, method, {frame.at(0x4u), pointer});
         call_set(rt, ctx, 0x08B855E0u, {self + 0x160u, frame.at(0x4u)});
-        store8(self + 0x1B4u, mode);
+        store8(self + 0x1F4u, mode);  // 0x089906C4: s1 (self + 0x130) + 0xC4
         const u32 data = word(rt, frame.at(0x4u));
         const u32 header = data - 0xCu;
         ctx.gpr[16] = header;

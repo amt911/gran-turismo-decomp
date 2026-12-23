@@ -400,6 +400,7 @@ void func_08A1F7C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         const u32 data = word(rt, frame.at(0x4u));
         const u32 header = data - 0xCu;
         ctx.gpr[16] = header;
+        ctx.gpr[2] = 0x08D74FD0u;  // lui/addiu before the empty-string test
         if (header != 0x08D74FD0u) {
             const u32 c = call_set(rt, ctx, 0x08B60804u, {data - 0x4u, 0xFFFFFFFFu});
             if (static_cast<s32>(c) <= 0) call_set(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});

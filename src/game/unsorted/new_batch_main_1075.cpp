@@ -274,7 +274,8 @@ void func_088C12B0(Runtime &rt, AllegrexContext &ctx) {
                 if (word(rt, entry + 0x54u) != 0u) {
                     // 0x088C1910 -> 0x088C1918
                     if (extra != 0u) f21 = psp_mul(f21, f32(0x3F733333u));
-                } else if (static_cast<s32>(load16(rt, s2 + 0x16u)) < static_cast<s32>(word(rt, s6 + 0x3Cu))) {
+                } else if (static_cast<s32>(load16(rt, s2 + 0x16u)) < static_cast<s32>(word(rt, s6 + 0x3Cu)) ||
+                           extra != 0u) {  // 0x088C18B4: a set +0x18 word takes the scaling, never the addition
                     if (extra != 0u) f21 = psp_mul(f21, f32(0x3F733333u));
                 } else {
                     // 0x088C18BC

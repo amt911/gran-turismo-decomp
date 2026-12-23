@@ -220,7 +220,9 @@ void build_text_from_handle(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
         representation = data - 0xCu;
         ctx.gpr[16] = representation;
     }
+    const u32 left = ctx.gpr[2];
     drop_string_reference(rt, ctx, frame, data, kEmpty, 0x08B8542Cu, 16u, 0u);
+    if (data - 0xCu == kEmpty) ctx.gpr[2] = left;  // 0x0897AE9C compares with s2: v0 is not reloaded
 }
 
 // 0x08899BE4: sets the graphics library's state up in the usual order (0x08AFBF3C first, the unit scale 1.0 for 0x08B5A838, the switches 0x08B55AAC for 3, 4, 5, 6, 0 (on) and 8,

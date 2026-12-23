@@ -159,6 +159,7 @@ void insert_shared_values(Runtime &rt, AllegrexContext &ctx, const InsertCallees
         call(rt, ctx, callees.move_tail, {source_end, end, end, frame.at(6u)});
         const u32 middle = static_cast<u32>(signed_of(source_end - position) >> 3);
         put(rt, vector + 4u, word(rt, vector + 4u) + (count << 3));
+        ctx.gpr[2] = count << 3;  // v0 as the fill finds it when nothing moves
         if (signed_of(middle) > 0) {
             u32 source = source_end;
             u32 destination = end;
@@ -166,6 +167,7 @@ void insert_shared_values(Runtime &rt, AllegrexContext &ctx, const InsertCallees
                 source -= 8u;
                 destination -= 8u;
                 const u32 moved = word(rt, source);
+                ctx.gpr[2] = moved;
                 const u32 old_block = word(rt, destination + 4u);
                 put(rt, destination, moved);
                 const u32 new_block = word(rt, source + 4u);
@@ -182,6 +184,7 @@ void insert_shared_values(Runtime &rt, AllegrexContext &ctx, const InsertCallees
         put(rt, vector + 4u, word(rt, vector + 4u) + ((count - after) << 3));
         call(rt, ctx, callees.move_short, {position, end, word(rt, vector + 4u), frame.at(4u)});
         put(rt, vector + 4u, word(rt, vector + 4u) + (after << 3));
+        ctx.gpr[2] = after << 3;  // 0x08BDC544
         filled = call(rt, ctx, callees.fill, {position, end, element});
     }
     const u32 element_block = word(rt, element + 4u);

@@ -627,25 +627,33 @@ void MNode_getNodePath(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) 
     });
 }
 
-// MImageFace.getImagePath() -> path; getImagePath(path) sets it.
+// MImageFace.getImagePath() -> path; getImagePath(path) sets it. One 0x30 frame as in the original: the string
+// (+4) must sit where it does there, since a toString that leaves it unwritten releases what is on the stack.
 void MImageFace_getImagePath(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t result = ctx.gpr[4];
     const std::uint32_t argc = ctx.gpr[6];
     const std::uint32_t argv = ctx.gpr[7];
+    if (argc > 1u) return;
+    GuestFrame frame(ctx, 0x30u);
+    const std::uint32_t holder = frame.at(0xCu);
+    (void)call_guest(rt, ctx, kSelfAsImageFace, {holder});
+    const std::uint32_t face = rt.memory().load32(holder);
+    if (face == 0u) (void)call_guest(rt, ctx, kReportNull, {0x08CA77A4u});
     if (argc == 0u) {
-        self_call(rt, ctx, kSelfAsImageFace, [&](std::uint32_t face) {
-            const std::uint32_t path = call_guest(rt, ctx, kImageFacePath, {face});
-            return_holder(rt, ctx, result, [&](std::uint32_t out) { (void)call_guest(rt, ctx, kNewStringObject, {out, path}); });
-        });
-    } else if (argc == 1u) {
-        self_call(rt, ctx, kSelfAsImageFace, [&](std::uint32_t face) {
-            GuestFrame frame(ctx, 0x10u);
-            const std::uint32_t path = frame.at(0u);
-            to_string(rt, ctx, rt.memory().load32(argv), path);
-            (void)call_guest(rt, ctx, kImageFaceSetPath, {face, path});
-            string_release(rt, ctx, rt.memory().load32(path));
-        });
+        const std::uint32_t path = call_guest(rt, ctx, kImageFacePath, {face});
+        const std::uint32_t out = frame.at(0x8u);
+        (void)call_guest(rt, ctx, kNewStringObject, {out, path});
+        if (result != out) (void)call_guest(rt, ctx, kHolderReset, {result, rt.memory().load32(out)});
+        destroy(rt, ctx, out);
+    } else {
+        const std::uint32_t value = rt.memory().load32(argv);
+        if (value == 0u) (void)call_guest(rt, ctx, kReportNull, {0x08CA7770u});
+        const std::uint32_t path = frame.at(0x4u);
+        to_string(rt, ctx, value, path);
+        (void)call_guest(rt, ctx, kImageFaceSetPath, {face, path});
+        string_release(rt, ctx, rt.memory().load32(path));
     }
+    destroy(rt, ctx, holder);
 }
 
 // MImageFace.Texcoord(u0, v0, u1, v1), with exactly four arguments: the four corners' coordinates.

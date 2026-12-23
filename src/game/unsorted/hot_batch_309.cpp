@@ -643,6 +643,7 @@ void func_08830D6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_here(rt, ctx, 0x08A5BB7Cu);
     }
     const u32 owner_class = word(rt, owner);
+    ctx.gpr[3] = owner_class;  // a virtual that does not set v1 leaves the class as the pair's second word
 
     u32 value = 0u;
     u32 value_class = 0u;

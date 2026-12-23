@@ -1961,8 +1961,10 @@ void func_08BDFB84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             const std::int32_t middle = signed_of(middle_end - position) >> 4;
             std::uint32_t source = middle_end - 0x10u;
             std::uint32_t destination = end - 0x10u;
+            ctx.gpr[2] = word(rt, vector + 4u);  // 0x08BDFC9C: the new end is still in v0 when nothing moves
             for (std::int32_t index = 0; index < middle; ++index) {
-                put16(rt, destination, half_u(rt, source));
+                ctx.gpr[2] = half_u(rt, source);
+                put16(rt, destination, ctx.gpr[2]);
                 call_set(rt, ctx, 0x08BDF848u, {destination + 4u, source + 4u});
                 source -= 0x10u;
                 destination -= 0x10u;
@@ -1974,6 +1976,7 @@ void func_08BDFB84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             put(rt, vector + 4u, new_end);
             call_set(rt, ctx, 0x08BDF244u, {position, end, new_end, frame.at(6u)});
             put(rt, vector + 4u, word(rt, vector + 4u) + (after << 4));
+            ctx.gpr[2] = after << 4;  // 0x08BDFD54
             call_set(rt, ctx, 0x08BDFB18u, {position, end, element});
         }
         call_set(rt, ctx, 0x08BDD7D8u, {word(rt, frame.at(0x14u)), word(rt, frame.at(0x18u)), frame.at(0u)});

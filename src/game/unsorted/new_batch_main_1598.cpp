@@ -704,7 +704,7 @@ void func_088DBF0C(Runtime &rt, AllegrexContext &ctx) {
     case 1u: {
         const u32 inner = word(rt, object + 0x130u);
         if (byte_u(rt, inner + 0x19u) == 0u) {
-            ctx.gpr[2] = 0u;
+            ctx.gpr[2] = inner;
             return;
         }
         if (call(rt, ctx, 0x088E48A4u, {word(rt, object + 0x640u)}) == 0u) {
