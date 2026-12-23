@@ -366,6 +366,7 @@ void func_08BA5470(Runtime &rt, AllegrexContext &ctx) {
         const u32 value_word = word(rt, value);
         const u32 tail = static_cast<u32>(static_cast<s32>(end - position) >> 2);
         put(rt, frame.at(8u), value_word);
+        ctx.gpr[2] = end - position;  // v0 at each call: a callee over an empty range hands it back
         if (count < tail) {
             call(rt, ctx, 0x08BA5264u, {end - (count << 2), end, end, frame.at(6u)});
             const u32 bytes = word(rt, frame.at(0x10u)) << 2;
@@ -373,6 +374,7 @@ void func_08BA5470(Runtime &rt, AllegrexContext &ctx) {
             u32 move = end - bytes - position;
             move &= ~3u;
             put(rt, vec + 4u, old_end + bytes);
+            ctx.gpr[2] = bytes;
             call(rt, ctx, 0x08B79BACu, {end - move, position, move});
             call(rt, ctx, 0x08BA5240u, {position, position + (word(rt, frame.at(0x10u)) << 2), frame.at(8u)});
         } else {
@@ -380,8 +382,10 @@ void func_08BA5470(Runtime &rt, AllegrexContext &ctx) {
             const u32 extra = (word(rt, frame.at(0x10u)) - tail) << 2;
             const u32 new_end = word(rt, vec + 4u) + extra;
             put(rt, vec + 4u, new_end);
+            ctx.gpr[2] = extra;
             call(rt, ctx, 0x08BA52B8u, {position, end, new_end, frame.at(4u)});
             put(rt, vec + 4u, word(rt, vec + 4u) + (tail << 2));
+            ctx.gpr[2] = tail << 2;
             call(rt, ctx, 0x08BA5240u, {position, end, frame.at(8u)});
         }
         return;

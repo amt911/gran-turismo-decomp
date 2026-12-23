@@ -186,7 +186,7 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
 // 0x08B437C0 (a0 = object): renews the object's registration handles. func_08B3EE8C(object + 0x8DC, virtual slot 0x90 with this)
 // names the registration; a null answer ends the function after the virtual slot 0x40 runs (v0 = its answer). Otherwise its byte +4
 // is set to 1 and the first non-zero flag byte among the table's `count` bytes at object + 0x854 names an entry of the pointer table
-// at object + 0x454 (no such byte keeps v0 = 0 and returns). Each entry walks its items through the next pointer at entry + 8: an
+// at object + 0x454 (no such byte goes on to the key). Each entry walks its items through the next pointer at entry + 8: an
 // item whose byte +8 is set and whose s16 +0x16 differs from the virtual slot 0x90 answer takes that answer again into +0x16. Then
 // a 0xC-byte key {0, 0, slot 0x90 answer in the high half of +8} is passed to func_08B42A90(object, 0x4E23, key, 0xC, 1, 1, 0, 0),
 // a zero answer returns v0 = 0, and the 64-bit answer of the virtual slot 0x8C (v0:v1) is stored at +0x30 / +0x34 of every node of
@@ -209,15 +209,12 @@ void func_08B437C0(Runtime &rt, AllegrexContext &ctx) {
     const u32 count = word(rt, base + 0x480u);
     u32 index = 0u;
     bool located = false;
-    std::uint8_t probe = rt.memory().load8(base + 0x400u);
-    for (u32 i = 0u;; ++i) {
-        if (probe != 0u) {
+    for (u32 i = 0u; i != count; ++i) {  // count 0 skips the scan (bnel at 0x08B4382C)
+        if (rt.memory().load8(base + 0x400u + i) != 0u) {
             index = i;
             located = true;
             break;
         }
-        if (i + 1u == count) break;
-        probe = rt.memory().load8(base + 0x400u + i + 1u);
     }
     if (located) {
         u32 entry = word(rt, base + index * 4u);

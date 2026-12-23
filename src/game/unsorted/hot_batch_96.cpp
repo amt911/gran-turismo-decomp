@@ -1953,6 +1953,10 @@ void func_08A17104(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08A18494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t self = ctx.gpr[4], obj = ctx.gpr[5];
     GuestFrame frame(ctx, 0x50u);
+    // s0 / s1 hold self and obj across the calls: a callee saves them in its frame, and one reads that slot.
+    const std::uint32_t saved16 = ctx.gpr[16], saved17 = ctx.gpr[17];
+    ctx.gpr[16] = self;
+    ctx.gpr[17] = obj;
     (void)call_set(rt, ctx, 0x08A1804Cu, {self, obj, frame.at(4u), frame.at(8u)});
     (void)call_set(rt, ctx, 0x08A17CACu, {self, obj, frame.at(0xCu), frame.at(0x10u)});
     (void)call_set(rt, ctx, 0x08A17CD8u, {self, obj, frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u)});
@@ -2020,6 +2024,8 @@ void func_08A18494(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[14] = w;
     ctx.fpr[15] = h;
     (void)call_keep(rt, ctx, 0x08A1845Cu, {self, obj}, {x, y, w, h});
+    ctx.gpr[16] = saved16;
+    ctx.gpr[17] = saved17;
 }
 
 // func_08A4D79C(self, text, a2, a3, a4): lays out a text block. s5 = self[0x3C] (restored at the end when a4 & 0xFF is 0), self[0x34] = self[0x38] = 0; with a4 & 0xFF == 0, func_08A4CF6C(self) and func_08A50AB8(self, self[0x3C]) run first. With bit 0x100 of the flags self[0x58]: lines = 1 + the '\n' count of text (a string; flags & 0x200 with a null text gives 0), f3 = (float)lines (1.0f without bit 0x200, 0.0f for a null text);
