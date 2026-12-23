@@ -279,7 +279,7 @@ void func_0895A0D8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B4235C (a0 = the object, a1 = a 0x18-byte setup block): starts the object's job. Already started (byte + 0xAD
 // set) answers 0 at once; otherwise it locks + 0x12C, runs 0x08B084A8 / 0x08B3FF98, stores the block's halfword + 2
 // (0x20 when zero) at + 0x934, releases the old + 0xB0 through its first virtual and 0x08B2CE7C, stores
-// 0x08B404C8's answer at + 0xC8, sets the buffer at + 0xCC from the block at + 0xCE0 (0x20000) with 0x08B2C8A0, takes
+// 0x08B404C8, stores object + 0xCE0 at + 0xC8, sets the buffer at + 0xCC from the block at + 0xCE0 (0x20000) with 0x08B2C8A0, takes
 // the two 0x10-byte records 0x08B2CB18 finds for 0x648 / 0x4950 (0x08B3E900 / 0x08B47588 initialise them) and asks
 // the second one through its virtuals + 8 (with + 0xCC), + 0x28 / + 0x30 (the block's bytes + 0x10 / + 0x11) and + 0x5C
 // (0x4E9D), then 0x08B40080, the halfword + 0xB4 (the block's, or 0x4E20), 0x08B3FA98 and the + 0x40 virtual (the block
@@ -303,7 +303,8 @@ void func_08B4235C(Runtime &rt, AllegrexContext &ctx) {
             call_set(rt, ctx, 0x08B2CE7Cu, {object + 0xCCu, word(rt, object + 0xB0u)});
             put(rt, object + 0xB0u, 0u);
         }
-        put(rt, object + 0xC8u, call_set(rt, ctx, 0x08B404C8u, {object}));
+        call_set(rt, ctx, 0x08B404C8u, {object});
+        put(rt, object + 0xC8u, object + 0xCE0u);
         call_set(rt, ctx, 0x08B2C8A0u, {object + 0xCCu, object + 0xCE0u, 0x20000u});
         const u32 first = call_set(rt, ctx, 0x08B2CB18u, {object + 0xCCu, 0x648u, 0x10u});
         if (first != 0u) call_set(rt, ctx, 0x08B3E900u, {first});
@@ -2667,21 +2668,24 @@ void func_08C51360(Runtime &rt, AllegrexContext &ctx) {
                 }
             }
         }
+        ctx.gpr[23] = owner + 4u;  // s7
+        ctx.gpr[30] = before;      // fp
         const u32 allocated = call(rt, ctx, 0x08B35DA0u, {0x20u});
         ctx.gpr[19] = allocated + 0x10u;
-        u32 node = ctx.gpr[17];  // s1 only takes the allocation below the (never taken) guard
+        const u32 node = allocated;
+        ctx.gpr[17] = node;  // s1
         if (allocated + 0x10u != 0u) {
-            node = allocated;
             ctx.gpr[16] = allocated + 0x14u;  // s0
             ctx.gpr[18] = record + 4u;        // s2
             const u32 length = word(rt, record + 8u);
             put_byte(rt, allocated + 0x10u, byte_u(rt, record));
             put(rt, allocated + 0x14u, 0u);
+            put(rt, allocated + 0x18u, length);  // the blez's delay slot: an empty string too
             if (static_cast<s32>(length) > 0) {
-                put(rt, allocated + 0x18u, length);
                 const u32 buffer = call(rt, ctx, 0x08B6461Cu, {length});
-                if (static_cast<s32>(word(rt, allocated + 0x18u)) > 0) {
-                    put(rt, allocated + 0x14u, buffer);
+                const s32 copied = static_cast<s32>(word(rt, allocated + 0x18u));
+                put(rt, allocated + 0x14u, buffer);  // the blez's delay slot
+                if (copied > 0) {
                     for (u32 index = 0u;;) {
                         const u32 source = word(rt, record + 4u) + index;
                         const std::uint8_t value = static_cast<std::uint8_t>(byte_u(rt, source));

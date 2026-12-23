@@ -114,6 +114,7 @@ void func_088E0B78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
         call_full(rt, ctx, 0x08B3457Cu, {member});
         target = word(rt, self + 0x5D4u);
     }
+    ctx.gpr[2] = target;  // v0 as well as a0
     tail_call(ctx, 0x088F9E38u, {target, value});
 }
 

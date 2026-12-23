@@ -96,6 +96,7 @@ void func_089FD8B0(Runtime &rt, AllegrexContext &ctx) {
         node = call(rt, ctx, 0x08B5F100u, {node});
     }
     const u32 argument = word(rt, list + 8u);
+    ctx.gpr[2] = node;  // v0: the sentinel, at the jump
     tail_call(ctx, 0x08BF913Cu, {list, argument});
 }
 

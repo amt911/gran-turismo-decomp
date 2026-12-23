@@ -642,6 +642,7 @@ void func_0883E9A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             if (target == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
             const u32 vtable = word(rt, target);
             ctx.gpr[16] = frame.at(0x8u);
+            ctx.gpr[3] = vtable;  // the high word of a method that returns none
             const u32 r = call_set(rt, ctx, word(rt, vtable + 0x50u), {target});
             call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0x8u), ctx.gpr[5], r, ctx.gpr[3]});
             if (object != frame.at(0x8u)) call_set(rt, ctx, 0x08A5BAD8u, {object, word(rt, frame.at(0x8u))});
@@ -650,6 +651,7 @@ void func_0883E9A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             if (target == 0) call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9BD48u});
             const u32 vtable = word(rt, target);
             ctx.gpr[16] = frame.at(0x4u);
+            ctx.gpr[3] = vtable;  // v1 runs through both calls to the value's high word
             call_set(rt, ctx, word(rt, vtable + 0xCu), {frame.at(0xCu), target});
             const u32 r2 = call_set(rt, ctx, 0x08930308u, {word(rt, frame.at(0xCu))});
             call_set(rt, ctx, 0x08A5DEE8u, {frame.at(0x4u), ctx.gpr[5], r2, ctx.gpr[3]});

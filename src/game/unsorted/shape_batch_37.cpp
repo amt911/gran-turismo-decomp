@@ -619,20 +619,20 @@ void func_08B4AA9C(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, out + 0x8u, psp_mul(left_z, right_z));
 }
 
-// Component-wise quotient of two 3-vectors.
+// Component-wise quotient of two 3-vectors. Plain division: the recompiled original keeps the host's NaN for 0/0.
 void func_08B4AAD0(Runtime &rt, AllegrexContext &ctx) {
     const u32 out = ctx.gpr[4];
     const u32 left = ctx.gpr[5];
     const u32 right = ctx.gpr[6];
     const float right_x = float_at(rt, right);
     const float left_x = float_at(rt, left);
-    put_float(rt, out, psp_div(left_x, right_x));
+    put_float(rt, out, left_x / right_x);
     const float right_y = float_at(rt, right + 0x4u);
     const float left_y = float_at(rt, left + 0x4u);
-    put_float(rt, out + 0x4u, psp_div(left_y, right_y));
+    put_float(rt, out + 0x4u, left_y / right_y);
     const float left_z = float_at(rt, left + 0x8u);
     const float right_z = float_at(rt, right + 0x8u);
-    put_float(rt, out + 0x8u, psp_div(left_z, right_z));
+    put_float(rt, out + 0x8u, left_z / right_z);
 }
 
 // Transposes the 3x3 part of a matrix with 4-word rows.

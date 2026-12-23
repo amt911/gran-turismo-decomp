@@ -423,6 +423,7 @@ void func_08961310(Runtime &rt, AllegrexContext &ctx) {
         node = word(rt, node);
         ctx.gpr[16] = node;
     }
+    ctx.gpr[2] = node;  // the sentinel: an empty list's 0x08BBC0A0 leaves it
     call(rt, ctx, 0x08BBC0A0u, {sentinel});
     put(rt, sentinel + 4u, sentinel);
     put(rt, sentinel, sentinel);

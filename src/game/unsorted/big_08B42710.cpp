@@ -29,18 +29,36 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
     return ctx.gpr[2];
 }
 
+// s0-s3 hold what the original keeps in them: the callees save them on the guest stack, and 0x08B3EE18's search of a
+// garbage list can walk that far and find `this` there.
+struct KeptRegisters {
+    explicit KeptRegisters(AllegrexContext &context) : ctx(context) {
+        for (unsigned i = 0u; i < 4u; ++i) value[i] = ctx.gpr[16u + i];
+    }
+    ~KeptRegisters() {
+        for (unsigned i = 0u; i < 4u; ++i) ctx.gpr[16u + i] = value[i];
+    }
+    AllegrexContext &ctx;
+    u32 value[4];
+};
+
 void func_08B42710(Runtime &rt, AllegrexContext &ctx) {
+    const KeptRegisters kept(ctx);
     const u32 self = ctx.gpr[4];
     const u32 mode = ctx.gpr[5] & 0xFFu;
     GuestFrame frame(ctx, 0x550u);
     const u32 source = word(rt, self + 0xB0u);
     const u32 source_vtable = word(rt, source);
+    ctx.gpr[16] = mode;
+    ctx.gpr[17] = self;
     ctx.gpr[3] = source_vtable;  // `lw $v1, 0($a0)` before the jalr: a slot that leaves $v1 returns it
     const GuestResult stamp = call_guest(rt, ctx, word(rt, source_vtable + 0x1Cu), {source}, {});
     const u32 stamp_low = stamp.v0;
     const u32 stamp_high = stamp.v1;
     ctx.gpr[2] = stamp.v0;
     ctx.gpr[3] = stamp.v1;
+    ctx.gpr[18] = stamp_low;
+    ctx.gpr[19] = stamp_high;
     // The distance to the previous stamp, as a magnitude (low_m, high_m).
     u32 low = stamp_low - word(rt, self + 0x918u);
     const u32 borrow = stamp_low < low ? 1u : 0u;

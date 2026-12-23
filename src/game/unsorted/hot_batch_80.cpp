@@ -790,6 +790,8 @@ void func_08C3E9B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             put(rt, frame.at(4u), high);
             const std::uint32_t element = cursor;
             cursor += 8u;
+            ctx.gpr[2] = low;  // the copy goes through v0 / v1, which 0x08C3E7E0 can leave alone
+            ctx.gpr[3] = high;
             result = call_keep(rt, ctx, 0x08C3E7E0u, {element, frame.at(0u)}, {});
         } while (last != cursor);
     }

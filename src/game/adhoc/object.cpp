@@ -90,6 +90,7 @@ void toULong(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t result = ctx.gpr[4];
     const std::uint32_t self = rt.memory().load32(ctx.gpr[5]);
     GuestFrame frame(ctx, 0x20u);
+    ctx.gpr[3] = rt.memory().load32(self);  // the vtable: a method that returns no high word leaves it
     const GuestResult value = call_guest(rt, ctx, virtual_function(rt, self, kToULongSlot), {self}, {});
     return_long(rt, ctx, result, frame.at(0u), value.v0, value.v1);
 }
