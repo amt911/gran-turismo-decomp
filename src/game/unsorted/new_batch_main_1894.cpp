@@ -49,24 +49,6 @@ void func_0881A708(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08A76AB4u, {self, frame.at(0u)});
 }
 
-// 0x08920154 (a0 = self, a1..a3 and t0 = the constructor arguments): 0x08925FE4(self, a1, a2, a3); self+0xC = t0,
-// self+0 = vtable 0x08CC5E80, +0x8 = a3, +0x10 = a2. v0 leaves as the vtable constant the asm loads after the call
-// (the earlier draft answered the base constructor's v0, 0x08CC6110).
-void func_08920154(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, 0x08925FE4u, {self, a1, a2, a3});
-    put(rt, self + 0xCu, t0);
-    put(rt, self, 0x08CC5E80u);
-    put(rt, self + 0x8u, a3);
-    put(rt, self + 0x10u, a2);
-    ctx.gpr[2] = 0x08CC5E80u;
-}
-
 // 0x08A3346C (a0 = self): 0x08A76ACC(self, a1, a2, a3); vtable 0x08CD1900; clears +0x17, +0x19..+0x1B, +0x18, the
 // halves +0x14 / +0x16 / +0x18 / +0x1A and the word +0x1C, in the asm's order. v0 = the vtable (the earlier draft left
 // the base constructor's 0x08CD3C58).
@@ -309,7 +291,6 @@ void func_08A4EE1C(Runtime &rt, AllegrexContext &ctx) {
 // Registration: one line per drafted address.
 #define NEW1894(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1894::name, gt::ReturnKind::kind)
 NEW1894(0x0881A708u, func_0881A708, Word);
-NEW1894(0x08920154u, func_08920154, Word);
 NEW1894(0x08A3346Cu, func_08A3346C, Word);
 NEW1894(0x08A4449Cu, func_08A4449C, Word);
 NEW1894(0x08A87E8Cu, func_08A87E8C, Word);

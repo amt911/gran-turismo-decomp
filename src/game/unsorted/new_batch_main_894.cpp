@@ -112,52 +112,6 @@ void func_088704B0(Runtime &rt, AllegrexContext &ctx) {
     call_keep(rt, ctx, 0x08B4B114u, {destination, source}, {x, y, z});
 }
 
-// 0x08921218 (a0 = object, a1 = a word, a2 = a word): base 0x08925FE4(a0, a1), vtable at +0, the third argument at +8,
-// then a tail call of 0x089211A0 with the object.
-void func_08921218(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 third = ctx.gpr[6];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = third;
-    call_keep(rt, ctx, 0x08925FE4u, {self, ctx.gpr[5]});
-    put(rt, self, 0x08CC5F20u);
-    put(rt, self + 8u, third);
-    ctx.gpr[2] = 0x08CC5F20u;
-    tail_call(ctx, 0x089211A0u, {self});
-}
-
-// 0x08921290: the same shape as 0x08921218 with vtable 0x08CC5F40 and tail call 0x0892125C.
-void func_08921290(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 third = ctx.gpr[6];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = third;
-    call_keep(rt, ctx, 0x08925FE4u, {self, ctx.gpr[5]});
-    put(rt, self, 0x08CC5F40u);
-    put(rt, self + 8u, third);
-    ctx.gpr[2] = 0x08CC5F40u;
-    tail_call(ctx, 0x0892125Cu, {self});
-}
-
-// 0x089212D4: identical body to 0x08921290.
-void func_089212D4(Runtime &rt, AllegrexContext &ctx) {
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 third = ctx.gpr[6];
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = third;
-    call_keep(rt, ctx, 0x08925FE4u, {self, ctx.gpr[5]});
-    put(rt, self, 0x08CC5F40u);
-    put(rt, self + 8u, third);
-    ctx.gpr[2] = 0x08CC5F40u;
-    tail_call(ctx, 0x0892125Cu, {self});
-}
-
 // 0x08932644 (a0 = object): fills a frame struct through 0x08936584 and answers "the byte at +0x23 is 7".
 void func_08932644(Runtime &rt, AllegrexContext &ctx) {
     SavedRegisters saved(ctx);
@@ -401,9 +355,6 @@ void func_089FE344(Runtime &rt, AllegrexContext &ctx) {
 NEW894(0x08A55338u, func_08A55338, Word);
 NEW894(0x08A55A70u, func_08A55A70, Word);
 NEW894(0x088704B0u, func_088704B0, Word);
-NEW894(0x08921218u, func_08921218, Word);
-NEW894(0x08921290u, func_08921290, Word);
-NEW894(0x089212D4u, func_089212D4, Word);
 NEW894(0x08932644u, func_08932644, Word);
 NEW894(0x08991B10u, func_08991B10, Word);
 NEW894(0x089B92E8u, func_089B92E8, Word);

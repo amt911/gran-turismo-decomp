@@ -110,19 +110,6 @@ void func_088DC1B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (pending != 0u) tail_call(ctx, 0x088E649Cu, {pending, byte_at(rt, self + 0x30u)});
 }
 
-// 0x08927A88 (a0 = this, a1 = source): 0x08927A0C(a1, this) copies the source in, then 0x08B507B8(this, ...) finishes. That
-// second call sets no a1-a3 of its own: it runs with the a1 the first callee left and the caller's a2/a3 (0x08B507B8 is a
-// jump into a matrix copy that writes a2/a3 before reading them). v0 = this.
-void func_08927A88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const GuestResult first = call_keep(rt, ctx, 0x08927A0Cu, {ctx.gpr[5], self});
-    call_set(rt, ctx, 0x08B507B8u, {self, first.a1, ctx.gpr[6], ctx.gpr[7]});
-    ctx.gpr[2] = self;
-}
-
 // 0x08AD22D4 (a0 = this, a1 = a value): 0x08AD2060(this), then 0x08C3DDB8(this + 0x2A4, value) finishes.
 void func_08AD22D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -242,21 +229,6 @@ void func_088DC784(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put_byte(rt, holder + 0xEu, mask);
     }
     ctx.gpr[2] = result;
-}
-
-// 0x0891C724 (a0 = this): 0x08926C2C(this), then this + 0x224 = -1, +0x22C (byte) = 0 and +0x218, +0x21C, +0x228 = 0.
-void func_0891C724(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    call_set(rt, ctx, 0x08926C2Cu, {self});
-    put(rt, self + 0x224u, 0xFFFFFFFFu);
-    put_byte(rt, self + 0x22Cu, 0u);
-    put(rt, self + 0x218u, 0u);
-    put(rt, self + 0x21Cu, 0u);
-    put(rt, self + 0x228u, 0u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
 }
 
 // 0x08AD083C: 0x08B32228(0x08D69170, 0), 0x08ABDC6C(...) and 0x08B319B8(0x08D69170, its result) finishing. The `lui s0, 0x9`
@@ -629,7 +601,6 @@ void func_08A8A690(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12::name, gt::ReturnKind::kind)
 NEW12(0x08C766B4u, func_08C766B4, Word);
 NEW12(0x088DC1B8u, func_088DC1B8, Word);
-NEW12(0x08927A88u, func_08927A88, Word);
 NEW12(0x08AD22D4u, func_08AD22D4, Word);
 NEW12(0x08B0DD50u, func_08B0DD50, Word);
 NEW12(0x08B19FF4u, func_08B19FF4, Word);
@@ -639,7 +610,6 @@ NEW12(0x088757B0u, func_088757B0, Word);
 NEW12(0x088A6364u, func_088A6364, Word);
 NEW12(0x088D5A34u, func_088D5A34, Word);
 NEW12(0x088DC784u, func_088DC784, Word);
-NEW12(0x0891C724u, func_0891C724, Word);
 NEW12(0x08AD083Cu, func_08AD083C, Word);
 NEW12(0x08B2E250u, func_08B2E250, Word);
 NEW12(0x08B388FCu, func_08B388FC, Word);

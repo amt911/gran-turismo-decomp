@@ -195,67 +195,6 @@ void func_08A042F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A76AB4u, {out, frame.at(0u)});
 }
 
-// func_0887C7A0(this, a1): this[0] = D_08CBFE88; p = func_08B62344(0x368), p[0] = a1; for 24 entries (p + 4 + 12 i) func_08AC26A4(entry + 8, 0), then for 48 entries (p + 0x124 + 12 i) the same; p[0x364] and p[0x366] (halfwords) = 0; this[4] = p;
-// the guarded static D_08D753F8 (guard byte, func_08B6441C / func_08B64494) holds D_08D75400 (its first word set to D_08CBFED8 on the first call); this[8] = D_08D75400. v0 is the last call's, or 0x08D70000 (the hi half left by the guard-set path) when the guard was set.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C (the guard acquire) always answers non-zero when the guard byte D_08D753F8 is 0; the answer-0 path (0x0887C848-0x0887C850: v0 = hi half 0x08D70000, the holder is not initialised) is read from the asm only.
-void func_0887C7A0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[3] = 0x08CBFE88u;
-    ctx.gpr[19] = self + 4u;
-    ctx.gpr[17] = 0x18u;
-    ctx.gpr[16] = a1;
-    put(rt, self, 0x08CBFE88u);
-    const std::uint32_t block = call_keep(rt, ctx, 0x08B62344u, {0x368u});
-    put(rt, block, a1);
-    ctx.gpr[18] = block;
-    std::uint32_t entry = block + 4u;
-    for (std::uint32_t n = 0x18u; n != 0u;) {
-        ctx.gpr[16] = entry;
-        ctx.gpr[4] = entry + 8u;
-        ctx.gpr[5] = 0u;
-        --n;
-        ctx.gpr[17] = n;
-        (void)call_keep(rt, ctx, 0x08AC26A4u, {entry + 8u, 0u});
-        entry += 0xCu;
-    }
-    entry = block + 0x124u;
-    ctx.gpr[17] = 0x30u;
-    for (std::uint32_t n = 0x30u; n != 0u;) {
-        ctx.gpr[16] = entry;
-        ctx.gpr[4] = entry + 8u;
-        ctx.gpr[5] = 0u;
-        --n;
-        ctx.gpr[17] = n;
-        (void)call_keep(rt, ctx, 0x08AC26A4u, {entry + 8u, 0u});
-        entry += 0xCu;
-    }
-    rt.memory().store16(block + 0x364u, 0u);
-    rt.memory().store16(block + 0x366u, 0u);
-    put(rt, self + 4u, block);
-    const std::uint32_t guard = 0x08D753F8u, holder = 0x08D75400u;
-    ctx.gpr[2] = static_cast<std::uint32_t>(byte_at(rt, guard));
-    ctx.gpr[16] = guard;
-    if (ctx.gpr[2] == 0u) {
-        ctx.gpr[4] = guard;
-        const std::uint32_t acquired = call_keep(rt, ctx, 0x08B6441Cu, {guard});
-        ctx.gpr[3] = 0x08D70000u;
-        if (acquired != 0u) {
-            ctx.gpr[17] = holder;
-            put(rt, holder, 0x08CBFED8u);
-            ctx.gpr[4] = guard;
-            (void)call_keep(rt, ctx, 0x08B64494u, {guard});
-        } else {
-            ctx.gpr[2] = 0x08D70000u;
-        }
-    } else {
-        ctx.gpr[2] = 0x08D70000u;
-    }
-    ctx.gpr[17] = holder;
-    put(rt, self + 8u, holder);
-}
-
 // func_08B712B0(a, b, c, d): the four words are stored at the frame (sp + 0 .. 0xC); func_08B72314(sp, sp + 0x10), func_08B72314(sp + 8, sp + 0x28); the word sp[0x2C] is flipped (^ 1) and func_08B70F70(sp + 0x10, sp + 0x28, sp + 0x40);
 // the answer goes through func_08B72030. v0 is that call's.
 // Branches: none (a straight line).
@@ -554,7 +493,6 @@ HOT86(0x089E19BCu, func_089E19BC, Word);
 HOT86(0x0886A804u, func_0886A804, Word);
 HOT86(0x08A96B50u, func_08A96B50, Word);
 HOT86(0x08A042F4u, func_08A042F4, Word);
-HOT86N(0x0887C7A0u, func_0887C7A0, Word);
 HOT86(0x08B712B0u, func_08B712B0, DoubleWord);
 // Not registered (its only caller case, func_08B043D8, is unregistered; compared 0 and no memory change): HOT86N(0x08C49930u, func_08C49930, Word);
 // Not registered (every compared case has count 0): HOT86(0x08BE78E8u, func_08BE78E8, Word);

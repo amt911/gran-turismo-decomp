@@ -406,110 +406,6 @@ void func_0887EE40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = answer != 0u ? 1u : 0u;
 }
 
-// func_08870870(this, f12): the object o = this[0xC] takes the float f12 at +0x94; func_08A517B4(frame + 0x10, o, 3) fills four floats that are copied to the frame, func_08B4A6A0(frame, 57.2957...f = 0x42652EE0)
-// works on that copy and o[0x90] = the copy's float +4. v0 = o.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-void func_08870870(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const float angle = ctx.fpr[12];
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[6] = 3u;
-    ctx.gpr[2] = word(rt, self + 0xCu);
-    put_float(rt, ctx.gpr[2] + 0x94u, angle);
-    ctx.gpr[4] = frame.at(0x10u);
-    ctx.gpr[5] = word(rt, self + 0xCu);
-    (void)call_keep(rt, ctx, 0x08A517B4u, {frame.at(0x10u), ctx.gpr[5], 3u});
-    for (std::uint32_t i = 0; i < 4u; ++i) put(rt, frame.at(i * 4u), word(rt, frame.at(0x10u + i * 4u)));
-    ctx.fpr[12] = fbits(0x42652EE0u);
-    ctx.gpr[4] = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08B4A6A0u, {frame.at(0u)}, {fbits(0x42652EE0u)});
-    ctx.gpr[2] = word(rt, self + 0xCu);
-    ctx.fpr[0] = float_at(rt, frame.at(4u));
-    put_float(rt, ctx.gpr[2] + 0x90u, ctx.fpr[0]);
-}
-
-// func_0886E008(this, flag): with flag != 0: when func_0886A9A0(this, 6) answers 0, func_0886AAA4(this, this[0x1C] + 0x28) runs first; with flag == 0: when func_0886A9A0(this, 6) answers non-zero, func_0886AA0C(this, 6)
-// runs first. The tail call is func_088738DC(this[0x1C] + 0x28, flag) (the word at +0x70 re-read after the calls).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): flag is always non-zero and func_0886A9A0 always answers 0 (the func_0886AAA4 path): flag == 0 with its func_0886AA0C call, and an answer of non-zero, are read from the asm only (side paths).
-void func_0886E008(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], flag = ctx.gpr[5];
-    std::uint32_t target;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[5] = 6u;
-        if (flag != 0u) {
-            ctx.gpr[4] = self;
-            const std::uint32_t answer = call_keep(rt, ctx, 0x0886A9A0u, {self, 6u});
-            ctx.gpr[4] = self;
-            if (answer == 0u) {
-                ctx.gpr[5] = word(rt, self + 0x70u);
-                ctx.gpr[5] += 0x28u;
-                (void)call_keep(rt, ctx, 0x0886AAA4u, {self, ctx.gpr[5]});
-                ctx.gpr[4] = word(rt, self + 0x70u);
-                goto done;
-            }
-        } else {
-            const std::uint32_t answer = call_keep(rt, ctx, 0x0886A9A0u, {self, 6u});
-            ctx.gpr[4] = self;
-            ctx.gpr[5] = 6u;
-            if (answer != 0u) (void)call_keep(rt, ctx, 0x0886AA0Cu, {self, 6u});
-        }
-        ctx.gpr[4] = word(rt, self + 0x70u);
-    done:
-        ctx.gpr[5] = flag;
-        target = ctx.gpr[4] + 0x28u;
-        ctx.gpr[4] = target;
-    }
-    tail_call(ctx, 0x088738DCu, {target, flag});
-}
-
-// func_08869B28(this, a1, a2, f12): under the lock this (func_08B344E0 .. the tail call func_08B3457C(this)): o = func_0886A020(this + 0x1B0, a1, a2); a non-null o goes through func_0886A9A0(o, 4) and func_08B93734, and a
-// non-null result p gets func_08870870(p, f12). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object func_0886A020 answers and the one func_08B93734 answers are never null (the exits of a null one are not taken).
-void func_08869B28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6];
-    const float angle = ctx.fpr[12];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        (void)call_keep(rt, ctx, 0x08B344E0u, {self});
-        ctx.gpr[5] = a1;
-        ctx.gpr[4] = self + 0x1B0u;
-        ctx.gpr[6] = a2;
-        const std::uint32_t object = call_keep(rt, ctx, 0x0886A020u, {self + 0x1B0u, a1, a2});
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = 4u;
-        if (object != 0u) {
-            const std::uint32_t found = call_keep(rt, ctx, 0x0886A9A0u, {object, 4u});
-            ctx.gpr[4] = found;
-            const std::uint32_t part = call_keep(rt, ctx, 0x08B93734u, {found});
-            ctx.gpr[4] = part;
-            ctx.fpr[12] = angle;
-            if (part != 0u) (void)call_keep(rt, ctx, 0x08870870u, {part}, {angle});
-        }
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
-// func_0886978C(this, a1): under the lock this (func_08B344E0 .. the tail call func_08B3457C(this)): o = func_0886A020(this + 0x1B0, D_08C9F650, 0); a non-null o gets func_0886E008(o, a1). v0 is the last call's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_0886A020 always answers an object (the null answer is not taken).
-void func_0886978C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], a1 = ctx.gpr[5];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        (void)call_keep(rt, ctx, 0x08B344E0u, {self});
-        ctx.gpr[5] = 0x08C9F650u;
-        ctx.gpr[4] = self + 0x1B0u;
-        ctx.gpr[6] = 0u;
-        const std::uint32_t object = call_keep(rt, ctx, 0x0886A020u, {self + 0x1B0u, 0x08C9F650u, 0u});
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = a1;
-        if (object != 0u) (void)call_keep(rt, ctx, 0x0886E008u, {object, a1});
-        ctx.gpr[4] = self;
-    }
-    tail_call(ctx, 0x08B3457Cu, {self});
-}
-
 }  // namespace
 }  // namespace hot_batch_84
 }  // namespace gt::game
@@ -543,8 +439,4 @@ HOT84N(0x088B07E8u, func_088B07E8, Word);
 HOT84(0x0887EE40u, func_0887EE40, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0887BC90u, func_0887BC90, Word);
 // Not registered (compared 0 in the fast gate (its callers never ran in the routes' window)): HOT84(0x08875038u, func_08875038, Word);
-HOT84N(0x08870870u, func_08870870, Word);
-HOT84N(0x0886E008u, func_0886E008, Word);
 // Not registered (compared 0 in the fast gate): HOT84(0x0886C31Cu, func_0886C31C, Word);
-HOT84N(0x08869B28u, func_08869B28, Word);
-HOT84N(0x0886978Cu, func_0886978C, Word);

@@ -319,105 +319,6 @@ void func_08BD972C(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, c
 void func_08BD99B4(Runtime &rt, AllegrexContext &ctx) { destroy_members_bd(rt, ctx, true); }
 
 // ---- 0x08C789F4: read a run of bytes from a stream object into an 8-word result ----
-// a1 = stream (its +0x90 object's virtual +0x14 gives the count), a2/a3 the 64-bit offset so far and t0 a mode flag.
-// The 64-bit position is carried in (s2, s3) and passed to 0x08C77B74, which fills the stack result; v0 = a0.
-void func_08C789F4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[4];
-    const u32 stream = ctx.gpr[5];
-    const u32 low_arg = ctx.gpr[6];
-    const u32 high_arg = ctx.gpr[7];
-    const u32 mode = ctx.gpr[8];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    SavedS4 saved4(ctx);
-    SavedS5 saved5(ctx);
-    SavedS6 saved6(ctx);
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[17] = out;
-    ctx.gpr[22] = mode;
-    ctx.gpr[21] = high_arg;
-    ctx.gpr[20] = low_arg;
-    ctx.gpr[16] = stream;
-    u32 count = 0;
-    const u32 object = word(rt, stream + 0x90u);
-    if (object != 0u) {
-        const u32 got = call_indirect(rt, ctx, word(rt, word(rt, object) + 0x14u), {object});
-        count = static_cast<s32>(got) < 0 ? 0u : got;
-    }
-    put(rt, out + 4u, 0xFFFFFFFFu);
-    put(rt, out + 0u, 0xFFFFFFFFu);
-    put(rt, out + 8u, 0u);
-    put(rt, out + 0xCu, 0u);
-    put(rt, out + 0x10u, 0u);
-    put(rt, out + 0x14u, 0u);
-    put(rt, out + 0x18u, 0u);
-    put(rt, out + 0x1Cu, 0u);
-    const u32 any_32 = (low_arg | high_arg) != 0u ? 1u : 0u;
-    const u32 low_count = static_cast<s32>(count) < 1 ? 1u : 0u;
-    const u32 stop = low_count & any_32;
-    const u64 product = static_cast<u64>(low_arg) * static_cast<u64>(count);
-    if (call(rt, ctx, 0x08B61534u, {stream + 0x24u}) == 0u) {
-        ctx.gpr[2] = out;
-        return;
-    }
-    if (stop != 0u) {
-        ctx.gpr[2] = out;
-        return;
-    }
-    if (rt.memory().load8(stream + 0x8Cu) != 0u) {
-        const u32 tail = word(rt, stream + 8u) ^ word(rt, stream + 4u);
-        const u32 updated = (tail != 0u ? 1u : 0u) + word(rt, stream + 0x84u);
-        put(rt, stream + 4u, word(rt, stream + 0x78u));
-        put(rt, stream + 8u, updated);
-        put(rt, stream + 0xCu, word(rt, stream + 0x88u));
-        put(rt, stream + 0x84u, updated);
-        rt.memory().store8(stream + 0x8Cu, 0u);
-    }
-    u32 position_low = static_cast<u32>(product);
-    u32 position_high = static_cast<u32>(static_cast<u32>(product >> 32) +
-                                         static_cast<u32>(mul32(static_cast<s32>(low_arg), static_cast<s32>(count) >> 31)) +
-                                         static_cast<u32>(mul32(static_cast<s32>(count), static_cast<s32>(high_arg))));
-    const u32 six_words[6] = {word(rt, stream + 0x30u), word(rt, stream + 0x34u), word(rt, stream + 0x38u),
-                              word(rt, stream + 0x3Cu), word(rt, stream + 0x40u), word(rt, stream + 0x44u)};
-    for (u32 i = 0; i < 6u; ++i) put(rt, frame.at(4u * i), six_words[i]);
-    if (rt.memory().load8(stream + 0x81u) != 0u && mode == 1u) {
-        const u32 object_again = word(rt, stream + 0x90u);
-        if (call_indirect(rt, ctx, word(rt, word(rt, object_again) + 0x18u), {object_again}) != 0u) {
-            const u32 delta = word(rt, stream + 8u) - word(rt, stream + 0xCu);
-            const u32 sum = position_low + delta;
-            const u32 carry = sum < position_low ? 1u : 0u;
-            position_high = position_high + static_cast<u32>(static_cast<s32>(delta) >> 31) + carry;
-            position_low = sum;
-        } else {
-            const u32 object_third = word(rt, stream + 0x90u);
-            const u32 size = word(rt, stream + 8u) - word(rt, stream + 4u);
-            const u32 read = call_indirect(rt, ctx, word(rt, word(rt, object_third) + 0x1Cu),
-                                          {object_third, stream + 0x60u, word(rt, stream + 0x94u),
-                                           word(rt, stream + 0x9Cu), size});
-            const u32 base = word(rt, stream + 0x94u) + read - word(rt, stream + 0xA0u);
-            const u32 sum = position_low + base;
-            const u32 carry = sum < position_low ? 1u : 0u;
-            position_high = position_high + static_cast<u32>(static_cast<s32>(base) >> 31) + carry;
-            position_low = sum;
-            const u32 next_words[6] = {word(rt, stream + 0x60u), word(rt, stream + 0x64u), word(rt, stream + 0x68u),
-                                       word(rt, stream + 0x6Cu), word(rt, stream + 0x70u), word(rt, stream + 0x74u)};
-            for (u32 i = 0; i < 6u; ++i) put(rt, frame.at(4u * i), next_words[i]);
-        }
-    }
-    call(rt, ctx, 0x08C77B74u, {frame.at(0x20u), stream, position_low, position_high, mode, frame.at(0u)});
-    put(rt, out + 4u, word(rt, frame.at(0x24u)));
-    put(rt, out + 0u, word(rt, frame.at(0x20u)));
-    put(rt, out + 8u, word(rt, frame.at(0x28u)));
-    put(rt, out + 0xCu, word(rt, frame.at(0x2Cu)));
-    put(rt, out + 0x10u, word(rt, frame.at(0x30u)));
-    put(rt, out + 0x14u, word(rt, frame.at(0x34u)));
-    put(rt, out + 0x18u, word(rt, frame.at(0x38u)));
-    put(rt, out + 0x1Cu, word(rt, frame.at(0x3Cu)));
-    ctx.gpr[2] = out;
-}
-
 // ---- 0x08889628: copy-assign a container of intrusive pointers (this = a0, source = a1) ----
 // 0x08889244 prepares this from the source; the source's +0x10 element count picks the sub-container at this+0x40, whose
 // element address is 12*count+0x10 past this. One element is appended or assigned a range, the temporary released, and
@@ -437,5 +338,4 @@ NEW24(0x08B4A198u, func_08B4A198, Float);
 NEW24(0x08AEF1D0u, func_08AEF1D0, Word);
 NEW24(0x08BD972Cu, func_08BD972C, Word);
 NEW24(0x08BD99B4u, func_08BD99B4, Word);
-NEW24(0x08C789F4u, func_08C789F4, Word);
 //// END REGISTRATIONS

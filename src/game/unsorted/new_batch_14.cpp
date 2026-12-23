@@ -179,24 +179,6 @@ void func_08C3D0C8(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 // itself is freed (0x08B35254), walking the ring until the next node is the head again. v0 ends as the last free's result
 // (or the head's first word when the ring is empty).
 
-// 0x08C76340 (a0 = object, a1 = first, a2 = second, a3 = a helper object): the helper is asked for the base word of the
-// object (0x08B35F60) and the work finishes in a tail call with (object, first - word(object), second - first, helper, the
-// helper's answer).
-void func_08C76340(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 first = ctx.gpr[5];
-    const u32 second = ctx.gpr[6];
-    const u32 helper = ctx.gpr[7];
-    const u32 base = word(rt, self);
-    ctx.gpr[19] = second - first;
-    ctx.gpr[18] = helper;
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = first - base;
-    const u32 answer = call(rt, ctx, 0x08B35F60u, {helper, first, second, helper});
-    tail_call(ctx, 0x08C75FF8u, {self, first - base, second - first, helper, answer});
-}
-
 // 0x0885E430 (a0 = an object): four getters are chained (0x08916474, 0x08916194, 0x088C7F64, 0x088C78B4), the object's word
 // at +0x5AC is flipped to 1 (0x088D7214) and back to 0 (0x088DAFBC), and the member at word(word(object) + 0x3F50) + 0x7C
 // finishes as a tail call.
@@ -462,7 +444,6 @@ void func_08AA5E24(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame fr
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14::name, gt::ReturnKind::kind)
 NEW14(0x08B0C6B8u, func_08B0C6B8, Word);
 NEW14(0x08C3D0C8u, func_08C3D0C8, Word);
-NEW14(0x08C76340u, func_08C76340, Word);
 NEW14(0x088EF470u, func_088EF470, Word);
 NEW14(0x089DA768u, func_089DA768, Float);
 NEW14(0x08A563E8u, func_08A563E8, Word);

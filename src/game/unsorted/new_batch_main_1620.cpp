@@ -39,34 +39,6 @@ struct SavedS {
     }
 };
 
-// 0x0891E198 (a0 = object): the vtable word, the zeroed fields, a float 46.0 at +0x210 and -1 at +0x224; v0 = -1.
-void func_0891E198(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08926D60u, {self});
-    put(rt, self, 0x08CC5D70u);
-    put(rt, self + 0x1F8u, 0u);
-    put(rt, self + 0x200u, 0u);
-    put(rt, self + 0x1FCu, 0u);
-    put(rt, self + 0x204u, 0u);
-    put(rt, self + 0x20Cu, 0u);
-    put(rt, self + 0x208u, 0u);
-    put_float(rt, self + 0x210u, 46.0f);
-    put(rt, self + 0x224u, 0xFFFFFFFFu);
-    put(rt, self + 0x230u, 0u);
-    put(rt, self + 0x214u, 0u);
-    put(rt, self + 0x218u, 0u);
-    put(rt, self + 0x21Cu, 0u);
-    put(rt, self + 0x220u, 0u);
-    put(rt, self + 0x228u, 0u);
-    put8(rt, self + 0x22Cu, 0u);
-    put(rt, self + 0x234u, 0u);
-    put(rt, self + 0x238u, 0u);
-    ctx.gpr[2] = 0xFFFFFFFFu;
-}
-
 // 0x0897D930 (a0 = object, a1 = source of 9 words): the vtable, a call, then the source words copied to +0x14..+0x34.
 void func_0897D930(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -161,35 +133,6 @@ void func_08AC2168(Runtime &rt, AllegrexContext &ctx) {
 
 // 0x089C3B74 (a0 = out, a1, a2 = args, f12 / f13 = floats): allocates 0x2C bytes, calls the builder with the block,
 // a1, a2 and the two floats, stores its result for the final callee (a0 = out, a1 = frame slot); f20 / f21 kept.
-
-// 0x0892145C (a0 = object, a2 = word, a3 = flag byte): calls the base constructor, then the vtable, the zeroed fields,
-// the flag bytes and two floats (5.0 at +0x2C, 50.0 at +0x30); v0 = the vtable.
-void func_0892145C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 word_arg = ctx.gpr[6];
-    const u32 flag = ctx.gpr[7] & 0xFFu;
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = word_arg;
-    ctx.gpr[18] = flag;
-    call(rt, ctx, 0x08925FE4u, {self});
-    put(rt, self, 0x08CC6000u);
-    put(rt, self + 0x08u, word_arg);
-    put(rt, self + 0x0Cu, 0u);
-    put(rt, self + 0x18u, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x1Cu, 0u);
-    put(rt, self + 0x28u, 0u);
-    put(rt, self + 0x20u, 0u);
-    put(rt, self + 0x24u, 0u);
-    put8(rt, self + 0x35u, flag);
-    put_float(rt, self + 0x2Cu, 5.0f);
-    put_float(rt, self + 0x30u, 50.0f);
-    put8(rt, self + 0x34u, 0u);
-    ctx.gpr[2] = 0x08CC6000u;
-}
 
 // 0x089CBA20 (a0 = object): the base constructor, then the vtable, four sub-objects at +0x12C / +0x138 / +0x144 / +0x150
 // with their vtable-less headers zeroed; v0 = 2.
@@ -466,11 +409,9 @@ void func_08B4AE1C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW1620(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1620::name, gt::ReturnKind::kind)
-NEW1620(0x0891E198u, func_0891E198, Word);
 NEW1620(0x0897D930u, func_0897D930, Word);
 NEW1620(0x08A5102Cu, func_08A5102C, Word);
 NEW1620(0x08AC2168u, func_08AC2168, Word);
-NEW1620(0x0892145Cu, func_0892145C, Word);
 NEW1620(0x089CBA20u, func_089CBA20, Word);
 NEW1620(0x089FA008u, func_089FA008, Word);
 NEW1620(0x08B56FD8u, func_08B56FD8, Word);

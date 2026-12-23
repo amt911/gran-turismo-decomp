@@ -286,8 +286,6 @@ void func_08C06404(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     set_flag_bit(rt, ctx, 0x140u, 4);
 }
 void func_08C7506C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); G[6] -= G[5]; G[8] = sext(G[8], 8u); G[5] -= G[2]; jump(ctx, 0x08C74FACu); }
-void func_08C75510(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = word(rt, G[4]); G[5] = 0u; G[7] = 0u; G[6] = word(rt, G[2] - 0xCu); jump(ctx, 0x08C74B68u); }
-
 #undef G
 #undef load8
 #undef load16
@@ -416,4 +414,3 @@ HOT169(0x08BF59F0u, func_08BF59F0, Word);
 HOT169(0x08C023BCu, func_08C023BC, Word);
 HOT169(0x08C06404u, func_08C06404, Word);
 // HOT169(0x08C7506Cu, func_08C7506C, Word);  // no comparable synthetic case yet
-HOT169(0x08C75510u, func_08C75510, Word);

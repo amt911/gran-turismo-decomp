@@ -1404,27 +1404,6 @@ void func_08C2F2E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[2] = begin + (index << 2);
 }
-// Constructor of the object at a0: its vtable becomes 0x08D77498 + 0xC; then 0x08C75840(self, word(source vtable - 0xC) + 1),
-// 0x08C7598C(self, sign-extended byte a1, 1) and 0x08C75D90(self, source). Returns self.
-void func_08C76488(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 self = G[4];
-    const u32 flag = sext(G[5] & 0xFFu, 8);
-    const u32 source = G[6];
-    put(rt, self, 0x08D77498u + 0xCu);
-    G[2] = word(rt, source);
-    G[5] = word(rt, G[2] - 0xCu) + 1u;
-    G[4] = self;
-    call_here(rt, ctx, 0x08C75840u);
-    G[4] = self;
-    G[6] = flag;
-    G[5] = 1u;
-    call_here(rt, ctx, 0x08C7598Cu);
-    G[4] = self;
-    G[5] = source;
-    call_here(rt, ctx, 0x08C75D90u);
-    G[2] = self;
-}
 // Constructor of the object at a0: vtable 0x08CDC374 at +0, 0x08CDC388 at +0xA8; 0x08C786B4(self + 4); the base table
 // 0x08CDC358 gives a vtable (stored at +0), a payload (stored at +offset, the offset read from that vtable's -0xC) and
 // the 0x08CDB088 vtable at +0xA8; 0x08B6543C(self + 0xA8), then the tail call 0x08B64654(self).
@@ -1579,5 +1558,4 @@ HOT197(0x08B8D750u, func_08B8D750, Word);
 HOT197(0x08BD5B6Cu, func_08BD5B6C, Word);
 HOT197(0x08C139E8u, func_08C139E8, Word);
 HOT197(0x08C2F2E4u, func_08C2F2E4, Word);
-HOT197(0x08C76488u, func_08C76488, Word);
 // HOT197(0x08C79FA4u, func_08C79FA4, Word);  // no comparable synthetic case yet

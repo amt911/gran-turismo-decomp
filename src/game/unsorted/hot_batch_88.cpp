@@ -395,65 +395,6 @@ void func_08AE9F98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 1u;
 }
 
-// func_088710DC(this): func_0887E1E0(this), this[0] = D_08CBF948; a 0xC0-byte member m = operator new (func_08B62344) is set up (m[0x80] = m[0x84] = 0, m[0x88] = the shared empty string data D_08D75298 + 0xC, byte m[0x8C] = 0, m[0x90] = m[0x94] = 0, the string slots
-// m[0xA0], m[0xAC], m[0xB8] = that data, the bytes m[0x98], m[0xA4], m[0xB0] = 0), func_08B4E648(m) and func_08B4E648(m + 0x40); this[0xC] = m; the guarded static D_08D75368 (guard D_08D75360, func_08B6441C / func_08B64494) gets D_08CBF970 once; this[0x10] = D_08D75368.
-// v0 = hi(guard) when the guard byte was set or acquired by another caller, else the release's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the acquire answering 0 (0x0887119C: the holder is set without the construction) never occurred.
-void func_088710DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    const std::uint32_t guard = 0x08D75360u, holder = 0x08D75368u, empty = 0x08D75298u + 0xCu;
-    ctx.gpr[16] = self;
-    (void)call_keep(rt, ctx, 0x0887E1E0u, {self});
-    ctx.gpr[2] = 0x08CBF948u;
-    put(rt, self, 0x08CBF948u);
-    ctx.gpr[4] = 0xC0u;
-    const std::uint32_t member = call_keep(rt, ctx, 0x08B62344u, {0xC0u});
-    ctx.gpr[17] = member;
-    ctx.gpr[2] = empty;
-    ctx.gpr[16] = self + 0xCu;
-    put(rt, member + 0x80u, 0u);
-    put(rt, member + 0x84u, 0u);
-    put(rt, member + 0x88u, empty);
-    rt.memory().store8(member + 0x8Cu, 0u);
-    put(rt, member + 0x90u, 0u);
-    put(rt, member + 0x94u, 0u);
-    put(rt, member + 0xA0u, empty);
-    put(rt, member + 0xACu, empty);
-    put(rt, member + 0xB8u, empty);
-    ctx.gpr[3] = member + 0xC4u;
-    ctx.gpr[4] = 0xFFFFFFFFu;
-    ctx.gpr[5] = 0xFFFFFFFFu;
-    ctx.gpr[4] = member;
-    (void)call_keep(rt, ctx, 0x08B4E648u, {member});
-    ctx.gpr[4] = member + 0x40u;
-    (void)call_keep(rt, ctx, 0x08B4E648u, {member + 0x40u});
-    for (std::uint32_t i = 0u; i < 3u; ++i) rt.memory().store8(member + 0x98u + i * 0xCu, 0u);
-    ctx.gpr[2] = member + 0x24u;
-    ctx.gpr[3] = 3u;
-    ctx.gpr[4] = 3u;
-    put(rt, self + 0xCu, member);
-    ctx.gpr[3] = 0x08D70000u;
-    ctx.gpr[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(byte_at(rt, guard)));
-    ctx.gpr[17] = guard;
-    ctx.gpr[18] = holder;
-    if (byte_at(rt, guard) != 0) {
-        ctx.gpr[2] = 0x08D70000u;
-    } else {
-        ctx.gpr[4] = guard;
-        if (call_keep(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-            ctx.gpr[3] = 0x08D70000u;
-            put(rt, holder, 0x08CBF970u);
-            ctx.gpr[4] = guard;
-            (void)call_keep(rt, ctx, 0x08B64494u, {guard});
-        } else {
-            ctx.gpr[2] = 0x08D70000u;
-        }
-    }
-    put(rt, self + 0x10u, holder);
-}
-
 // func_08828ABC / func_08828C8C (a family: the accessor pair and the holder maker differ; the second normalises the written value to 0 / 1): a script property of the object o that func_088248E4(sp+4) fills in (null: func_08A5BB7C(D_08C99B4C) first), whose member o[0x14] is the
 // property store p. With argc <= 0 it is a getter: make(sp, get(p)), copied to `out` by func_08A5BAD8 unless it is `out`, destroyed (v0 is that call's); otherwise a setter: the argument object *args (null: func_08A5BB7C(D_08C99B24) first) answers its virtual slot 0x3C and set(p, answer)
 // stores it (v0 is the setter's).
@@ -647,7 +588,6 @@ HOT88(0x08B894E4u, func_08B894E4, Word);
 HOT88(0x08AE9F98u, func_08AE9F98, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x0897AEE4u, func_0897AEE4, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08A4AE9Cu, func_08A4AE9C, Word);
-HOT88N(0x088710DCu, func_088710DC, Word);
 HOT88(0x08828ABCu, func_08828ABC, Word);
 // Not registered (no compared case changed memory): HOT88(0x08828C8Cu, func_08828C8C, Word);
 // Not registered (no compared case changed memory): HOT88(0x088285ACu, func_088285AC, Word);

@@ -145,28 +145,6 @@ void func_08C74F24(Runtime &rt, AllegrexContext &ctx) {
     tail_call(ctx, 0x08C74DD8u, {ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], count});
 }
 
-// 0x08C76930 (a0 = result, a1 = pointer to the string data, a2 = position, a3): a position past the length throws, else
-// 0x08C768C8 does the work and the result is returned in v0.
-void func_08C76930(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 result = ctx.gpr[4];
-    const u32 data = word(rt, ctx.gpr[5]);
-    const u32 length = length_of(rt, data);
-    ctx.gpr[2] = data;
-    ctx.gpr[3] = length;
-    const bool past = length < ctx.gpr[6];
-    ctx.gpr[8] = past ? 1u : 0u;
-    ctx.gpr[16] = result;
-    if (past) {
-        throw_out_of_range(rt, ctx, 0x08CB5968u, data);
-    } else {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08C768C8u);
-        ctx.gpr[2] = result;
-    }
-    ctx.gpr[16] = saved_s0;
-}
-
 // 0x08C75268 (a0 = string, a1 = position, a2 = count): the count is cut to what is left past the position, 0x08C74B68 is called
 // with it and a 0 and the string is returned; a position past the length throws.
 void func_08C75268(Runtime &rt, AllegrexContext &ctx) {
@@ -257,38 +235,6 @@ void func_08B9479C(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, c
 void func_08C76860(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08CB594Cu, 0x08C76750u); }
 void func_08C768C8(Runtime &rt, AllegrexContext &ctx) { substring_in_frame(rt, ctx, 0x08CB594Cu, 0x08C76750u); }
 void func_08C76978(Runtime &rt, AllegrexContext &ctx) { substring_t1(rt, ctx, 0x08CB594Cu); }
-
-// 0x08C7570C (a0 = pointer to the string data, a1 = position): the address of the character at the position; when the
-// representation's word at -4 is not negative (shared) 0x08C75524 is called first (it may reallocate), and the data pointer is
-// read again afterwards. A position past the length throws.
-void func_08C7570C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 string = ctx.gpr[4];
-    const u32 position = ctx.gpr[5];
-    ctx.gpr[17] = string;
-    ctx.gpr[16] = position;
-    const u32 data = word(rt, string);
-    ctx.gpr[3] = data;
-    if (!(position < length_of(rt, data))) {
-        ctx.gpr[2] = 0u;
-        throw_out_of_range(rt, ctx, 0x08CB581Cu, 0u);
-    } else {
-        ctx.gpr[2] = data + position;
-        if (static_cast<s32>(word(rt, data - 4u)) >= 0) {
-            {
-                GuestFrame frame(ctx, 0x10u);
-                call(rt, ctx, 0x08C75524u);
-            }
-            ctx.gpr[3] = word(rt, string);
-            ctx.gpr[2] = ctx.gpr[3] + position;
-        } else {
-            ctx.gpr[2] = data + position;
-        }
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-}
 
 // The stream state setters (a0 = the object, a1 = the bits): the exception mask is the word at +0x10, the state the word at +0x14.
 // 0x08C54D8C ORs the bits into the state and calls 0x08B6250C when any of them is in the mask (v0 = the new state).
@@ -403,13 +349,11 @@ NEW1(0x08C73EFCu, func_08C73EFC, Word);
 NEW1(0x08C75080u, func_08C75080, Word);
 NEW1(0x08C75118u, func_08C75118, Word);
 NEW1(0x08C74F24u, func_08C74F24, Word);
-NEW1(0x08C76930u, func_08C76930, Word);
 NEW1(0x08C75268u, func_08C75268, Word);
 NEW1(0x08B9479Cu, func_08B9479C, Word);
 NEW1(0x08C76860u, func_08C76860, Word);
 NEW1(0x08C768C8u, func_08C768C8, Word);
 NEW1(0x08C76978u, func_08C76978, Word);
-NEW1(0x08C7570Cu, func_08C7570C, Word);
 NEW1(0x08C54D8Cu, func_08C54D8C, Word);
 NEW1(0x08C54CFCu, func_08C54CFC, Word);
 NEW1(0x08C75A68u, func_08C75A68, Word);

@@ -218,19 +218,6 @@ void func_08918340(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_set(rt, ctx, 0x08927758u, {member, frame.at(0u)});
 }
 
-// 0x0891A508 (a0 = object): func_08926C2C(object) runs, then 10.0f (`lui at,0x4120`) goes to object + 0xA8; v0 = the call's result.
-void func_0891A508(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        (void)call_set(rt, ctx, 0x08926C2Cu, {self});
-    }
-    ctx.fpr[0] = 10.0f;
-    put_float(rt, self + 0xA8u, ctx.fpr[0]);
-}
-
 // 0x08A8DBF8 / 0x08A8DC28 / 0x08A8DC58 / 0x08A8DC88 (a0, a1): func_08A8DB94(&local, a0, a1, N) fills a 0x20 local, which
 // func_08A5B9EC(&local) releases; v0 = that second call's result.
 void build_and_release(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 kind) {
@@ -306,7 +293,6 @@ NEW_MAIN_1609(0x08BB8E40u, func_08BB8E40, Word);
 NEW_MAIN_1609(0x08C31C08u, func_08C31C08, Word);
 NEW_MAIN_1609(0x08C72C44u, func_08C72C44, Word);
 NEW_MAIN_1609(0x08918340u, func_08918340, Word);
-NEW_MAIN_1609(0x0891A508u, func_0891A508, Word);
 NEW_MAIN_1609(0x08A8DBF8u, func_08A8DBF8, Word);
 NEW_MAIN_1609(0x08A8DC28u, func_08A8DC28, Word);
 NEW_MAIN_1609(0x08A8DC58u, func_08A8DC58, Word);

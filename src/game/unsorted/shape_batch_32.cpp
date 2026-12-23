@@ -419,26 +419,6 @@ void func_089161B4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = rt.memory().load8(entry + 0x8u);
 }
 
-// Virtual call on the member at +0x1FC.
-void func_0891C64C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x1FCu);
-    const u32 table = word(rt, member);
-    ctx.gpr[2] = table;
-    const u32 target = word(rt, table + 0x14u);
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {member, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
-// Virtual call on the member at +0x1FC.
-void func_0891C660(Runtime &rt, AllegrexContext &ctx) {
-    const u32 member = word(rt, ctx.gpr[4] + 0x1FCu);
-    const u32 table = word(rt, member);
-    ctx.gpr[2] = table;
-    const u32 target = word(rt, table + 0x1Cu);
-    ctx.gpr[25] = target;
-    gt::tail_call(ctx, target, {member, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7]});
-}
-
 // Signed byte a1 of the table at 0x08C8B25C.
 void func_0893197C(Runtime &rt, AllegrexContext &ctx) {
     const u32 element = ctx.gpr[5] + 0x08C8B25Cu;
@@ -529,8 +509,6 @@ SHAPE32(0x0886B16Cu, func_0886B16C, Float);
 SHAPE32(0x088936E4u, func_088936E4, Float);
 SHAPE32(0x08896EE8u, func_08896EE8, Word);
 SHAPE32(0x089161B4u, func_089161B4, Word);
-SHAPE32(0x0891C64Cu, func_0891C64C, Word);
-SHAPE32(0x0891C660u, func_0891C660, Word);
 SHAPE32(0x0893197Cu, func_0893197C, Word);
 SHAPE32(0x08960FFCu, func_08960FFC, Void);
 SHAPE32(0x0896740Cu, func_0896740C, Word);

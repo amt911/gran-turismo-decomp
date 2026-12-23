@@ -890,59 +890,6 @@ void func_08BE03BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         call_set(rt, ctx, ctx.gpr[25], {holder});
     }
 }
-// 0x08C78CC0 (a0 = the 32-byte result, a1 = the object, a2 = an 8-word request; v0 = a0): the result starts as (-1, -1, 0 x 6). The request is copied to frame + 0x18 / +0x1C (words 0 / 1) and
-// frame + 0x20 ... +0x34 (words 2-7). When 0x08B61534(object + 0x24) answers 0 that is the result. Otherwise, if the object's byte +0x8C is set the object's cursor words are rotated first:
-// +4 = word(+0x78), +8 = +0x84 = word(+8) xor word(+4) != 0 ? 1 : 0, plus word(+0x84), +0xC = word(+0x88), byte +0x8C = 0. Then the request words 2-7 go to frame + 0 ... +0x14 and
-// 0x08C77B74(frame + 0x40, object, word0, word1, 0, frame) fills the answer at frame + 0x40 (8 words), which is copied to the result (word 1 first, then 0, then 2-7).
-void func_08C78CC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 result = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 request = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x80u);
-    SavedRegisters saved(rt, ctx, frame, {{19u, 0x6Cu}, {18u, 0x68u}, {17u, 0x64u}, {16u, 0x60u}, {31u, 0x70u}});
-    ctx.gpr[17] = object;
-    ctx.gpr[16] = result;
-    u32 words[8];
-    for (u32 i = 0; i < 8u; ++i) words[i] = word(rt, request + i * 4u);
-    put(rt, frame.at(0x18u), words[0]);
-    put(rt, frame.at(0x1Cu), words[1]);
-    put(rt, result, 0xFFFFFFFFu);
-    put(rt, result + 4u, 0xFFFFFFFFu);
-    for (u32 i = 2; i < 8u; ++i) put(rt, result + i * 4u, 0u);
-    const u32 first = word(rt, frame.at(0x18u));
-    ctx.gpr[18] = first;
-    for (u32 i = 2; i < 8u; ++i) put(rt, frame.at(0x18u + i * 4u), words[i]);
-    const u32 second = word(rt, frame.at(0x1Cu));
-    ctx.gpr[19] = second;
-    ctx.gpr[2] = call_set(rt, ctx, 0x08B61534u, {object + 0x24u});
-    if (ctx.gpr[2] == 0u) {
-        ctx.gpr[2] = result;
-        return;
-    }
-    if (load8(object + 0x8Cu) != 0u) {
-        const u32 current = word(rt, object + 8u);
-        const u32 previous = word(rt, object + 4u);
-        const u32 base = word(rt, object + 0x84u);
-        const u32 third = word(rt, object + 0x88u);
-        const u32 next_pointer = word(rt, object + 0x78u);
-        const u32 advanced = ((current ^ previous) != 0u ? 1u : 0u) + base;
-        put(rt, object + 4u, next_pointer);
-        put(rt, object + 8u, advanced);
-        put(rt, object + 0xCu, third);
-        put(rt, object + 0x84u, advanced);
-        store8(object + 0x8Cu, 0u);
-    }
-    for (u32 i = 0; i < 6u; ++i) put(rt, frame.at(i * 4u), word(rt, frame.at(0x20u + i * 4u)));
-    call_set(rt, ctx, 0x08C77B74u, {frame.at(0x40u), object, first, second, 0u, frame.at(0u)});
-    const u32 answer_second = word(rt, frame.at(0x44u));
-    u32 rest[6];
-    for (u32 i = 0; i < 6u; ++i) rest[i] = word(rt, frame.at(0x48u + i * 4u));
-    const u32 answer_first = word(rt, frame.at(0x40u));
-    put(rt, result + 4u, answer_second);
-    put(rt, result, answer_first);
-    for (u32 i = 0; i < 6u; ++i) put(rt, result + 8u + i * 4u, rest[i]);
-    ctx.gpr[2] = result;
-}
 void func_0889AB88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     aim_through_virtuals(rt, ctx);
 }
@@ -1103,7 +1050,6 @@ void func_08B76638(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 
 #define HOT328(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_328::name, gt::ReturnKind::kind)
 HOT328(0x08BE03BCu, func_08BE03BC, Word);
-HOT328(0x08C78CC0u, func_08C78CC0, Word);
 HOT328(0x0889AB88u, func_0889AB88, Word);
 HOT328(0x0893CA3Cu, func_0893CA3C, Word);
 HOT328(0x089CE23Cu, func_089CE23C, Word);

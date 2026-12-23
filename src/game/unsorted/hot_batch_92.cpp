@@ -477,109 +477,6 @@ void func_08A0F344(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_089064D8(this, rec, a2, object, t0, flag): the guard func_08906398(this) (zero returns 0) and rec[4] non-zero (zero returns 0). func_08909928(rec, t0 + 8) runs when the low byte of `flag` is set, and then func_08909998(rec, t0 + 4); rec[0x1C] = this[0][0x13C], rec[0x20] = this[0][0x14C]; the virtual slot 0x5C of `object` gives a word whose bit 7 (inverted) is the first argument of
-// k = func_08BD2D74(bit ^ 1, this[0][0x14][0x48][0x28], this[0][0x14][0x48][0x38]); func_089099B8(this[0] + 0x28, k); func_08AF1DC8(rec[4], this[0] + 0x1C, 0x189) and, for the non-zero words this[0][0x68], [0x84], [0xE8], [0xCC], func_08AF1DC8(rec[4], this[0] + 0x64, 0x60000), (rec[4], this[0] + 0x80, 0x20), func_08905AE4(this[0][0x14]), (rec[0xC], this[0] + 0xE4, 8),
-// (rec[0xC], this[0] + 0xC8, 0x20); v0 = 1 at the end.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (guard == 0u)`; `if (cell == 0u)`; `if (flag != 0u)`; `if (first != 0u)`; `if (second != 0u)`; `if (third != 0u)`; `if (fourth != 0u)`
-void func_089064D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], rec = ctx.gpr[5], object = ctx.gpr[7], fields = ctx.gpr[8], flag = ctx.gpr[9] & 0xFFu;
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegs saved(ctx);
-    ctx.gpr[20] = object;
-    ctx.gpr[19] = rec;
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = fields;
-    ctx.gpr[16] = flag;  // the delay slot of the jal
-    const std::uint32_t guard = call_set(rt, ctx, 0x08906398u, {self});
-    ctx.gpr[3] = 0u;  // the delay slot of the beqz
-    if (guard == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const std::uint32_t cell = word(rt, rec + 4u);
-    ctx.gpr[2] = cell;
-    ctx.gpr[4] = rec;  // the delay slot of the bnez
-    if (cell == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[5] = fields + 8u;
-    (void)call_set(rt, ctx, 0x08909928u, {rec, fields + 8u});
-    if (flag != 0u) {
-        ctx.gpr[5] = fields + 4u;  // the delay slot of the j
-        ctx.gpr[4] = rec;
-        (void)call_set(rt, ctx, 0x08909998u, {rec, fields + 4u});
-    }
-    std::uint32_t base = word(rt, self);
-    ctx.gpr[3] = base;
-    ctx.gpr[4] = object;
-    put(rt, rec + 0x1Cu, word(rt, base + 0x13Cu));
-    base = word(rt, self);
-    put(rt, rec + 0x20u, word(rt, base + 0x14Cu));
-    ctx.gpr[3] = word(rt, object);
-    base = word(rt, self);
-    ctx.gpr[16] = base + 0x1Cu;  // the delay slot of the jalr
-    ctx.gpr[17] = base + 0x28u;
-    const std::uint32_t answer = call_set_v0(rt, ctx, slot_of(rt, object, 0x5Cu), {object});
-    const std::uint32_t a1 = word(rt, self);
-    const std::uint32_t inverted = ((answer >> 7) & 1u) ^ 1u;
-    ctx.gpr[4] = inverted;
-    const std::uint32_t table = word(rt, word(rt, a1 + 0x14u) + 0x48u);
-    ctx.gpr[3] = table;
-    ctx.gpr[6] = word(rt, table + 0x38u);
-    ctx.gpr[5] = word(rt, table + 0x28u);  // the delay slot of the jal
-    const std::uint32_t k = call_set(rt, ctx, 0x08BD2D74u, {inverted, word(rt, table + 0x28u), word(rt, table + 0x38u)});
-    ctx.gpr[5] = k;
-    (void)call_set(rt, ctx, 0x089099B8u, {base + 0x28u, k});
-    std::uint32_t current = word(rt, self);
-    (void)call_set(rt, ctx, 0x08AF1DC8u, {word(rt, rec + 4u), base + 0x1Cu, 0x189u});
-    current = word(rt, self);
-    ctx.gpr[5] = current;
-    const std::uint32_t first = word(rt, current + 0x68u);
-    ctx.gpr[2] = first;
-    if (first != 0u) {
-        ctx.gpr[4] = word(rt, rec + 4u);
-        ctx.gpr[5] = current + 0x64u;
-        ctx.gpr[6] = 0x00060000u;  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08AF1DC8u, {word(rt, rec + 4u), current + 0x64u, 0x00060000u});
-        current = word(rt, self);
-        ctx.gpr[5] = current;
-    }
-    const std::uint32_t second = word(rt, current + 0x84u);
-    ctx.gpr[2] = second;
-    if (second != 0u) {
-        ctx.gpr[4] = word(rt, rec + 4u);
-        ctx.gpr[5] = current + 0x80u;
-        (void)call_set(rt, ctx, 0x08AF1DC8u, {word(rt, rec + 4u), current + 0x80u, 0x20u});
-        current = word(rt, self);
-        ctx.gpr[5] = current;
-    }
-    ctx.gpr[4] = word(rt, current + 0x14u);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08905AE4u, {word(rt, current + 0x14u)});
-    current = word(rt, self);
-    ctx.gpr[5] = current;
-    const std::uint32_t third = word(rt, current + 0xE8u);
-    ctx.gpr[2] = third;
-    if (third != 0u) {
-        ctx.gpr[4] = word(rt, rec + 0xCu);
-        ctx.gpr[5] = current + 0xE4u;
-        ctx.gpr[6] = 8u;  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08AF1DC8u, {word(rt, rec + 0xCu), current + 0xE4u, 8u});
-        current = word(rt, self);
-        ctx.gpr[5] = current;
-    }
-    const std::uint32_t fourth = word(rt, current + 0xCCu);
-    ctx.gpr[2] = fourth;
-    ctx.gpr[3] = 1u;  // the delay slot of the beqz
-    if (fourth != 0u) {
-        ctx.gpr[4] = word(rt, rec + 0xCu);
-        ctx.gpr[5] = current + 0xC8u;
-        ctx.gpr[6] = 0x20u;  // the delay slot of the jal
-        (void)call_set(rt, ctx, 0x08AF1DC8u, {word(rt, rec + 0xCu), current + 0xC8u, 0x20u});
-    }
-    ctx.gpr[2] = 1u;
-}
-
 // func_08C34358(a0, out, args): o = args[0] (null: func_08A5BB7C(D_08CB30B8)) answers k = the virtual slot 0x94 of o (o) and func_08C31A00(out, k) runs; the iterator holder sp + 8 is built by the virtual slot 0xA8 of args[0] (sp + 8, args[0]); while the object it = sp[8][0x14] (null holder: func_08A5BB7C(D_08CB3150))
 // answers non-zero to its virtual slot 8 (it): its virtual slot 0xC runs (it) and, with the holder h = sp + 0xC built by func_08A76ABC(sp + 0xC, it + 4), two holders are built by the virtual slot 0x84 of h[0] (sp + 4, h[0], 0) and (sp, h[0], 1), each appended with func_08C34248(out, holder) and destroyed with func_08A5B9EC; sp + 0xC is destroyed.
 // The loop ends by destroying sp + 8.
@@ -1672,7 +1569,6 @@ void func_0895B454(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // Not registered (99 compared cases in the fast gate and 3,000 dense ones on the race route (GT_DECOMP_DENSE, --decomp-cases 3000), all equal, none changed memory): HOT92(0x088E6250u, func_088E6250, Word);
 HOT92(0x08A0F344u, func_08A0F344, Word);
 // Not registered (every case stops on the import stub 0x08C7B168 (sceUtility::0x2A2B3DE0) (not comparable), compared 0): HOT92(0x08ACECFCu, func_08ACECFC, Word);
-HOT92N(0x089064D8u, func_089064D8, Word);
 HOT92(0x08C34358u, func_08C34358, Word);
 HOT92(0x08A1F174u, func_08A1F174, Word);
 // Not registered (its only case stops on 'kernel isolation (sleep would block)' (not comparable), compared 0): HOT92(0x0882F7A0u, func_0882F7A0, Word);

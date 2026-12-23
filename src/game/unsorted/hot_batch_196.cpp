@@ -381,35 +381,6 @@ void func_089C4590(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     G[16] = saved_s0;
 }
-// 0x08A1FF94 (a0 = ?, a1 = a count, a2 = a holder): when the count is positive, 0x08AC32A4(a0) gives a value kept in s1 and the word at
-// a2 becomes s0 (a null one reported by 0x08A5BB7C with 0x08CAA6B4); the object's virtual +0x54 then takes s0 and its f0 goes to f12 for
-// the tail call 0x08AC337C(s1). Nothing happens when the count is not positive.
-void func_08A1FF94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        ctx.gpr[16] = ctx.gpr[6];
-        if (static_cast<s32>(ctx.gpr[5]) > 0) {
-            call_here(rt, ctx, 0x08AC32A4u);
-            const u32 object = word(rt, ctx.gpr[16]);
-            const u32 kept = ctx.gpr[2];
-            ctx.gpr[16] = object;
-            ctx.gpr[4] = 0x08CAA6B4u;
-            ctx.gpr[17] = kept;
-            if (object == 0u) call_here(rt, ctx, 0x08A5BB7Cu);
-            ctx.gpr[3] = word(rt, object);
-            ctx.gpr[2] = word(rt, ctx.gpr[3] + 0x54u);
-            ctx.gpr[4] = object;
-            call_here(rt, ctx, ctx.gpr[2]);
-            ctx.fpr[12] = ctx.fpr[0];
-            ctx.gpr[4] = kept;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x08AC337Cu);
-}
-
 // 0x08A2E7C4 (a0 = an object): stores the vtable 0x08CBE590 at its start, then, when the global 0x08CF6648 is set and its byte
 // 0x08CF664C is set too, releases it (0x08B097AC then 0x08B64654) and clears both; tail-calls 0x08A780B0(a0).
 void func_08A2E7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1135,7 +1106,6 @@ HOT196(0x089776D8u, func_089776D8, Word);
 // HOT196(0x08986058u, func_08986058, Word);  // no comparable synthetic case yet
 HOT196(0x0899C900u, func_0899C900, Word);
 HOT196(0x089C4590u, func_089C4590, Word);
-HOT196(0x08A1FF94u, func_08A1FF94, Word);
 HOT196(0x08A2E7C4u, func_08A2E7C4, Word);
 // HOT196(0x08A4D308u, func_08A4D308, Word);  // no comparable synthetic case yet
 HOT196(0x08A619FCu, func_08A619FC, Word);

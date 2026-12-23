@@ -1941,28 +1941,6 @@ void func_08C54B74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object + 0x84u, 0u);
     call_here(rt, ctx, 0x08C54A7Cu);
 }
-// Calls 0x08B35F60(a1, -1) when a1 is not 0 (size = a1 + its v0; otherwise size = -1), then 0x08C7488C(a1, size,
-// a2, a1) and stores its result in the word that a0 points to. v0 is that result.
-void func_08C74A68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 result_slot = ctx.gpr[4];
-    const u32 object = ctx.gpr[5];
-    const u32 limit = ctx.gpr[6];
-    u32 size = 0xFFFFFFFFu;
-    if (object != 0u) {
-        ctx.gpr[4] = object;
-        ctx.gpr[5] = 0xFFFFFFFFu;
-        call_here(rt, ctx, 0x08B35F60u);
-        size = object + ctx.gpr[2];
-    }
-    ctx.gpr[4] = object;
-    ctx.gpr[5] = size;
-    ctx.gpr[6] = limit;
-    ctx.gpr[7] = object;
-    call_here(rt, ctx, 0x08C7488Cu);
-    put(rt, result_slot, ctx.gpr[2]);
-}
 // Tail-calls 0x08C75FF8(a0, a1', a2 - a1, a3) with a1' = a1 - word(a0), taken before 0x08B35F60(a3, a1) runs, and
 // t0 = that call's v0. The frame is closed before the jump.
 void func_08C76340(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[6] - G[5]; G[18] = G[7]; G[17] = G[4]; G[2] = word(rt, G[4]); G[4] = G[7]; G[16] = G[5] - G[2]; call_here(rt, ctx, 0x08B35F60u); G[8] = G[2]; G[4] = G[17]; G[5] = G[16]; G[6] = G[19]; G[7] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; jump(ctx, 0x08C75FF8u); }
@@ -2108,7 +2086,6 @@ HOT190(0x08C4AE48u, func_08C4AE48, Word);
 // HOT190(0x08C52288u, func_08C52288, Word);  // no comparable synthetic case yet
 HOT190(0x08C54AFCu, func_08C54AFC, Word);
 HOT190(0x08C54B74u, func_08C54B74, Word);
-HOT190(0x08C74A68u, func_08C74A68, Word);
 // HOT190(0x08C76340u, func_08C76340, Word);  // no comparable synthetic case yet
 HOT190(0x08C78574u, func_08C78574, Word);
 HOT190(0x08C785D8u, func_08C785D8, Word);

@@ -1008,30 +1008,6 @@ void func_08B2D584(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // Calls 0x08B7E89C(a0, a1 = cursor, a2 = remaining) and advances the cursor by its answer until the remaining count reaches 0. When
 // the answer is -1 it calls 0x08B77D40 and continues while the word at its result is 4. Answers the total minus what remains.
 void func_08B61484(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; const std::uint32_t s5 = G[21]; { GuestFrame frame(ctx, 0x20u); G[21] = 4u; G[20] = G[6]; G[19] = 0xFFFFFFFFu; G[18] = G[4]; G[17] = G[5]; G[16] = G[6]; G[5] = G[17]; for (;;) { G[6] = G[16]; G[4] = G[18]; call_here(rt, ctx, 0x08B7E89Cu); if (G[2] != G[19]) { G[16] -= G[2]; G[17] += G[2]; if (G[16] == 0u) break; G[5] = G[17]; continue; } call_here(rt, ctx, 0x08B77D40u); G[3] = word(rt, G[2]); G[5] = G[17]; if (G[3] != G[21]) break; } G[2] = G[20] - G[16]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; G[21] = s5; }
-// Builds the object at a0 from a1 (first) and a2 (record): resolves a base through 08B35F60, sets the vtable word,
-// then runs three helpers on the object (08C75840, 08C75AF8, 08C75D90). Returns the object in v0.
-void func_08C763A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 object = G[4];
-    const u32 first = G[5];
-    const u32 record = G[6];
-    G[4] = first;
-    call_here(rt, ctx, 0x08B35F60u);
-    const u32 resolved = G[2];
-    put(rt, object, 0x08D77498u + 0xCu);
-    const u32 record_off = word(rt, word(rt, record) - 0xCu);
-    G[4] = object;
-    G[5] = resolved + record_off;
-    call_here(rt, ctx, 0x08C75840u);
-    G[4] = object;
-    G[5] = first;
-    G[6] = resolved;
-    call_here(rt, ctx, 0x08C75AF8u);
-    G[4] = object;
-    G[5] = record;
-    call_here(rt, ctx, 0x08C75D90u);
-    G[2] = object;
-}
 // Copies the record at a1 into the object at a0: it clears the object's +4 word, stores the vtable word and the two
 // base-offset fields, calls 08C771D4 with the inner pointer (a0 + 8), then tail-calls 08C54A7C on the object.
 void func_08C792EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[19] = G[5] + 4u; G[18] = G[5] + 8u; G[17] = G[4] + 8u; G[16] = G[4]; G[3] = word(rt, G[5] + 4u); G[7] = word(rt, G[5]); G[6] = word(rt, G[5] + 0xCu); G[2] = word(rt, G[3] - 0xCu); put(rt, G[4] + 4u, 0u); G[2] = G[4] + G[2]; G[3] = word(rt, G[7] - 0xCu); G[4] = word(rt, G[5] + 8u); G[3] = G[16] + G[3]; put(rt, G[2], G[4]); G[4] = G[17]; put(rt, G[16], G[7]); put(rt, G[3], G[6]); call_here(rt, ctx, 0x08C771D4u); G[2] = word(rt, G[16]); G[5] = G[17]; G[4] = word(rt, G[2] - 0xCu); G[4] = G[16] + G[4]; call_here(rt, ctx, 0x08C54A7Cu); } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -1125,5 +1101,4 @@ HOT203(0x08B10E58u, func_08B10E58, Word);
 HOT203(0x08B1B6A8u, func_08B1B6A8, Word);
 // HOT203(0x08B2D584u, func_08B2D584, Word);  // no comparable synthetic case yet
 // HOT203(0x08B61484u, func_08B61484, Word);  // no comparable synthetic case yet
-HOT203(0x08C763A4u, func_08C763A4, Word);
 // HOT203(0x08C792ECu, func_08C792EC, Word);  // no comparable synthetic case yet

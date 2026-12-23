@@ -92,23 +92,6 @@ void gated_call_one(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, 
 // 0x08B2CB18(word(a0+0x28), 0xC, 0x10) filled by 0x08C52354(record, a1) when the allocation answered, 0x08B1FBEC on
 // object+0x2C with the record, and the object's virtual at +0x18 (a tail call, v0 = the vtable word and t9 = the target).
 
-// 0x08B89E7C (a0 = result object, a1 = argument whose word 0 holds the callee table, a2 = holder whose word 0 is the object):
-// the object's virtual at 0x4C with (object), then entry 0x84 of the a1 word's table with (result, argument, first result);
-// v0 = the result object.
-void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x60u);
-    put(rt, frame.at(0x50u), ctx.gpr[16]);
-    put(rt, frame.at(0x54u), ctx.gpr[17]);
-    put(rt, frame.at(0x58u), ctx.gpr[31]);
-    ctx.gpr[16] = 0x08D70000u;  // `lui s0` (high half of 0x08D69170)
-    ctx.gpr[17] = self;
-    gated_call_one(rt, ctx, frame, self);
-    ctx.gpr[31] = word(rt, frame.at(0x58u));
-    ctx.gpr[17] = word(rt, frame.at(0x54u));
-    ctx.gpr[16] = word(rt, frame.at(0x50u));
-}
-
 } // namespace
 } // namespace new_batch_main_935_p36
 } // namespace gt::game
@@ -117,4 +100,3 @@ void func_08ACBFF0(Runtime &rt, AllegrexContext &ctx) {
 // The reporters.
 // The boxed binary functors.
 // One-off shapes.
-NEWMAIN935(0x08ACBFF0u, func_08ACBFF0, Word);

@@ -1133,8 +1133,6 @@ void func_08AE68D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = 0x3E8u;
     ctx.gpr[3] = 0xFFFFFFFFu;
 }
-void func_08AE6E4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = G[4]; G[3] = word(rt, G[16] + 4u); for (;;) { G[2] = static_cast<std::int32_t>(word(rt, G[3] + 8u)) < 0 ? 1u : 0u; if (G[2] != 0u) G[3] = 0u; G[4] = G[3]; if (G[3] == 0u) break; call_here(rt, ctx, 0x08AE6DCCu); G[3] = word(rt, G[16] + 4u); } } G[16] = s0; }
-
 // Walks the list at word(self + 0x18) + 4: an entry whose word +8 is negative becomes null and stops it, otherwise
 // 0x08AE740C(entry) runs and the next head is reloaded; v0 = 1 when the walk stopped on that negative word.
 void func_08AE74F4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1425,31 +1423,6 @@ void func_08C5FB50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B64654u, {self});
 }
-// When the count word in front of the object's header is non-negative, calls 0x08C75524(self); returns
-// word(self) + the second argument, word(self) re-read after the call.
-void func_08C756C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 saved_s1 = ctx.gpr[17];
-    const u32 self = ctx.gpr[4];
-    const u32 offset = ctx.gpr[5];
-    u32 base = word(rt, self);
-    ctx.gpr[3] = base;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        ctx.gpr[17] = offset;
-        if (static_cast<s32>(word(rt, base - 4u)) >= 0) {
-            ctx.gpr[4] = self;
-            call_here(rt, ctx, 0x08C75524u);
-            base = word(rt, self);
-        }
-    }
-    ctx.gpr[16] = saved_s0;
-    ctx.gpr[17] = saved_s1;
-    ctx.gpr[3] = base;
-    ctx.gpr[2] = base + offset;
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -1573,7 +1546,6 @@ HOT183(0x08ACA53Cu, func_08ACA53C, Word);
 // HOT183(0x08ACD86Cu, func_08ACD86C, Word);  // no comparable synthetic case yet
 HOT183(0x08AD2060u, func_08AD2060, Word);
 HOT183(0x08AE68D8u, func_08AE68D8, Word);
-HOT183(0x08AE6E4Cu, func_08AE6E4C, Word);
 HOT183(0x08AE74F4u, func_08AE74F4, Word);
 HOT183(0x08AEFD48u, func_08AEFD48, Word);
 HOT183(0x08B084A8u, func_08B084A8, Word);
@@ -1613,4 +1585,3 @@ HOT183(0x08C5D8B4u, func_08C5D8B4, Word);
 HOT183(0x08C5D910u, func_08C5D910, Word);
 HOT183(0x08C5D96Cu, func_08C5D96C, Word);
 HOT183(0x08C5FB50u, func_08C5FB50, Word);
-HOT183(0x08C756C4u, func_08C756C4, Word);

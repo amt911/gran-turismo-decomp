@@ -79,24 +79,6 @@ void func_08854804(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx
 // 0x0890F838 (a0, a1 = object, a2 = a3, a3): first call gets a2 = a3 (its copy sits before the jal), then a1 = 0,
 // then f12 = 50.0f and the tail call with a0 = a1.
 
-// 0x089203D8 (a0 = object, a1 passed on, a2 = value): base constructor, then +8 = a2 and the vtable at +0; v0 = that
-// vtable (the original's last write to v0), v1 stays the callee's.
-void func_089203D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 second = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    {
-        Saved1 saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = value;
-        ctx.gpr[17] = self;
-        call(rt, ctx, 0x08925FE4u, {self, second});
-        ctx.gpr[2] = 0x08CC5FA0u;
-        put(rt, self + 0x8u, value);
-        put(rt, self + 0x0u, 0x08CC5FA0u);
-    }
-}
-
 // 0x089657FC: the 0x08CF6ED8 selection, then the assign tail.
 void func_089657FC(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx, 0x089BA130u, 0x08965710u); }
 
@@ -168,7 +150,6 @@ void func_089A2858(Runtime &rt, AllegrexContext &ctx) { select_then_tail(rt, ctx
 #undef NEW890
 #define NEW890(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_890::name, gt::ReturnKind::kind)
 NEW890(0x08854804u, func_08854804, Word);
-NEW890(0x089203D8u, func_089203D8, Word);
 NEW890(0x089657FCu, func_089657FC, Word);
 NEW890(0x08969284u, func_08969284, Word);
 NEW890(0x08973FC4u, func_08973FC4, Word);

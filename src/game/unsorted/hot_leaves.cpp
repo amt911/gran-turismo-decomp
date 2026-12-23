@@ -29860,21 +29860,6 @@ void func_08985F2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store32(self + 52u, 0u);
 }
 
-// func_0891FC34(this, a, b, c, d): constructor — base func_08925FE4(this, a), vtable 0x08CC5E80, +0xC = d,
-// +0x8 = c, +0x10 = b.
-void func_0891FC34(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t b = ctx.gpr[6], c = ctx.gpr[7], d = ctx.gpr[8];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        (void)call_guest(rt, ctx, 0x08925FE4u, {self, ctx.gpr[5], b, c, d});
-    }
-    rt.memory().store32(self + 12u, d);
-    rt.memory().store32(self, 0x08CC5E80u);
-    rt.memory().store32(self + 8u, c);
-    rt.memory().store32(self + 16u, b);
-}
-
 // func_08900414(this, out, x) -> whether out got a value: a copy of this's +0xC (func_08BD2B48) — refined by
 // func_08B19814(x) when x is given (0 when that yields nothing) — stored with func_08B18C3C.
 void func_08900414(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -29956,7 +29941,6 @@ GT_DECOMP(0x089ECAE0u, gt::game::func_089ECAE0, gt::ReturnKind::Void);
 GT_DECOMP(0x089D4068u, gt::game::func_089D4068, gt::ReturnKind::Void);
 GT_DECOMP(0x08985FE4u, gt::game::func_08985FE4, gt::ReturnKind::Void);
 GT_DECOMP(0x08985F2Cu, gt::game::func_08985F2C, gt::ReturnKind::Void);
-GT_DECOMP(0x0891FC34u, gt::game::func_0891FC34, gt::ReturnKind::Void);
 GT_DECOMP(0x08900414u, gt::game::func_08900414, gt::ReturnKind::Word);
 GT_DECOMP(0x088FC2FCu, gt::game::func_088FC2FC, gt::ReturnKind::Void);
 GT_DECOMP(0x08866174u, gt::game::func_08866174, gt::ReturnKind::Word);

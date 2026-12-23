@@ -404,48 +404,6 @@ void func_089EF8A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A5BC54u, {self, 0xE70u, 4u});
 }
 
-// func_088A23EC(this, index): s = the signed half-word at this[0x10] + 2 index; with s < 0 nothing else happens (v0 = s * 0x430). Else func_088A3978(this[8] + s * 0x430), that half-word is set to -1, the byte this[0xC] + s = 0, this[0x1C] -= 1 and func_0892C034(this[0x60] + s * 20)
-// (the decrement is stored before the call); with the byte this[0x18] set, a tail call func_088A2364(this[0x3C], index); else v0 = 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): s < 0 (the `bltz s0` at 0x088A2430 returns with v0 = s * 0x430) and the byte this[0x18] set (the tail call func_088A2364, 0x088A248C-0x088A24AC) never ran: every compared case ended with that byte clear (v0 = 0) -> the tail call is read from the asm only.
-void func_088A23EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], index = ctx.gpr[5];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegs saved(ctx);
-        ctx.gpr[20] = index;
-        const std::uint32_t scaled = index << 1;
-        ctx.gpr[19] = scaled;
-        ctx.gpr[17] = self;
-        const std::uint32_t entry = word(rt, self + 0x10u) + scaled;
-        const std::uint32_t slot = static_cast<std::uint32_t>(static_cast<std::int32_t>(half_at(rt, entry)));
-        ctx.gpr[16] = slot;
-        const std::uint32_t times4 = slot << 2;
-        ctx.gpr[18] = times4;
-        const std::uint32_t offset = ((times4 + (slot << 6)) - slot) << 4;
-        ctx.gpr[2] = offset;
-        if (signed_of(slot) < 0) return;
-        const std::uint32_t record = word(rt, self + 8u) + offset;
-        ctx.gpr[4] = record;
-        (void)call_keep(rt, ctx, 0x088A3978u, {record});
-        rt.memory().store16(word(rt, self + 0x10u) + scaled, 0xFFFFu);
-        const std::uint32_t flags = word(rt, self + 0xCu) + slot;
-        rt.memory().store8(flags, 0u);
-        const std::uint32_t used = word(rt, self + 0x1Cu) - 1u;
-        const std::uint32_t area = word(rt, self + 0x60u) + times4 + (slot << 4);
-        ctx.gpr[4] = area;
-        put(rt, self + 0x1Cu, used);
-        (void)call_keep(rt, ctx, 0x0892C034u, {area});
-        const std::uint32_t flag = byte_u(rt, self + 0x18u);
-        ctx.gpr[2] = flag;
-        ctx.gpr[5] = index;
-        if (flag == 0u) return;
-        ctx.gpr[4] = word(rt, self + 0x3Cu);
-        tail = true;
-    }
-    if (tail) tail_call(ctx, 0x088A2364u, {ctx.gpr[4], index});
-}
-
 // func_0881D450(out): a holder h at sp + 4 = func_0881BD98(sp + 4) (its object o = *h, null: func_08A5BB7C(D_08C98F48) first); r = func_0881B068(o); func_08A5B9EC(sp + 4); a record at sp + 8 = func_088A79AC(sp + 8, 0); with r[0x10] and r[0x14] not both -1 (the pair r[0x10]:r[0x14]):
 // func_088A58A4(sp + 8, -1, r[0x10], r[0x14]) and func_088A599C(sp + 8, r[0xC]); func_08857EE4(sp, sp + 8, 0); unless `out` is sp func_08A5BAD8(out, [sp]); func_08A5B9EC(sp) and func_088A7548(sp + 8). v0 is the last call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object (the assertion call skipped by `bnez s0` at 0x0881D484), a pair other than -1:-1 (the `bne v0, a1` at 0x0881D4C8 / `beql v1` at 0x0881D4D0 would run func_088A58A4 and func_088A599C, 0x0881D4D8-0x0881D4E8: read from the asm only) and `out` being sp (the copy skipped by `beq s3, sp`).
@@ -564,7 +522,6 @@ HOT87(0x08BE46A8u, func_08BE46A8, Word);
 HOT87(0x089EF8A8u, func_089EF8A8, Word);
 // Not registered (no compared case changed memory): HOT87(0x0888CFCCu, func_0888CFCC, Word);
 // Not registered (compared only with a null node (the early return: the tree walk, the shared-pointer release and the string release never ran) and no compared case changed memory): HOT87(0x08B9355Cu, func_08B9355C, Word);
-HOT87N(0x088A23ECu, func_088A23EC, Word);
 // Not registered (no compared case changed memory): HOT87(0x08ABECA0u, func_08ABECA0, Word);
 // Not registered (its case swallows the compared calls of its decompiled descendants: the destructor chain of this[0xEC]): HOT87(0x0880D478u, func_0880D478, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT87(0x08ABAFCCu, func_08ABAFCC, Word);

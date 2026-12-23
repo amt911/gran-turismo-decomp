@@ -59,34 +59,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x0890BCA8 (a0 = self, a1 = argument): copies the 0x30 bytes at frame+0x40 down to frame+0 (the last word from frame+0x70 to frame+0x30),
 // after 0x08AF4DF4 filled frame+0x40; then 0x0890B92C on (self, frame, 0, 0).
 
-// 0x089A3FEC (a0 = self): fetches a pointer into the scratch word through 0x089A354C; a null pointer reports 0x08CA4D28; then 0x08A85B1C on
-// (slot, bit 9 of word +0x138), 0x08A5BAD8 when self differs from the slot, and 0x08A5B9EC on both slots.
-void func_089A3FEC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 slot = frame.at(0u);
-    const u32 out = frame.at(4u);
-    put(rt, frame.at(0x18u), ctx.gpr[18]);  // sw s2 (the caller's)
-    put(rt, frame.at(0x14u), ctx.gpr[17]);  // sw s1 (the caller's)
-    put(rt, frame.at(0x10u), ctx.gpr[16]);   // sw s0
-    put(rt, frame.at(0x1Cu), ctx.gpr[31]);   // sw ra
-    call(rt, ctx, 0x089A354Cu, {out});
-    const u32 found = word(rt, out);
-    if (found == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA4D28u});
-    const u32 bit = (word(rt, found + 0x138u) >> 9) & 1u;
-    call(rt, ctx, 0x08A85B1Cu, {slot, bit});
-    if (self != slot) call(rt, ctx, 0x08A5BAD8u, {self, word(rt, slot)});
-    call(rt, ctx, 0x08A5B9ECu, {slot});
-    call(rt, ctx, 0x08A5B9ECu, {out});
-    // The epilogue reloads ra and s0-s2 from the frame (a callee can have changed those words).
-    ctx.gpr[31] = word(rt, frame.at(0x1Cu));
-    ctx.gpr[18] = word(rt, frame.at(0x18u));
-    ctx.gpr[17] = word(rt, frame.at(0x14u));
-    ctx.gpr[16] = word(rt, frame.at(0x10u));
-}
-
 }  // namespace new_batch_main_3459_p52
 }  // namespace gt::game
 
 #define NEWM(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_3459_p52::name, gt::ReturnKind::kind)
-NEWM(0x089A3FECu, func_089A3FEC, Word);

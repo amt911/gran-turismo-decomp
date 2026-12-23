@@ -355,18 +355,6 @@ void func_08909818(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = value;
     rt.memory().store8(self + 1u, static_cast<std::uint8_t>(value));
 }
-// Virtual call on the member object, if any.
-void func_0891C67C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = word(rt, ctx.gpr[4] + 0x1FCu);
-    ctx.gpr[2] = object;
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x38u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object});
-}
 // 1 for the values 0x14 and 0x16.
 void func_0892FBBC(Runtime &, AllegrexContext &ctx) {
     const u32 value = ctx.gpr[4];
@@ -746,7 +734,6 @@ SHAPE35(0x0889D30Cu, func_0889D30C, Word);
 SHAPE35(0x088CB3F0u, func_088CB3F0, DoubleWord);
 SHAPE35(0x088D9F88u, func_088D9F88, Word);
 SHAPE35(0x08909818u, func_08909818, Word);
-SHAPE35(0x0891C67Cu, func_0891C67C, Word);
 SHAPE35(0x0892FBBCu, func_0892FBBC, DoubleWord);
 SHAPE35(0x08933844u, func_08933844, Word);
 SHAPE35(0x08933868u, func_08933868, Word);

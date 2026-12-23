@@ -690,37 +690,6 @@ void func_08BE864C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 void func_08BEBF8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[17] = G[4]; G[16] = G[5]; G[3] = word(rt, G[5] + 0x18u); G[2] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[4] = G[6] + G[2]; G[2] = G[3] & 1u; G[5] = word(rt, G[5] + 0x14u); if (G[2] != 0u) G[2] = word(rt, word(rt, G[4]) + G[5]); else G[2] = G[5]; call_here(rt, ctx, G[2]); G[5] = G[2]; G[2] = word(rt, G[16] + 0x20u); G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 1); G[2] &= 1u; G[4] = G[5] + G[3]; if (G[2] != 0u) { G[3] = word(rt, G[16] + 0x1Cu); G[2] = word(rt, word(rt, G[4]) + G[3]); } else { G[2] = word(rt, G[16] + 0x1Cu); G[4] = G[3] + G[5]; } call_here(rt, ctx, G[2]); ctx.fpr[1] = float_at(rt, G[2]); G[3] = G[2]; G[2] = G[17]; put_float(rt, G[17], ctx.fpr[1]); ctx.fpr[0] = float_at(rt, G[3] + 4u); put_float(rt, G[17] + 4u, ctx.fpr[0]); } G[16] = s0; G[17] = s1; }
 void func_08C18D28(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x30u); G[17] = word(rt, G[4]); G[19] = G[4]; if (G[17] != G[4]) { G[2] = 0x08D70000u; G[20] = 0x08D74FD0u; do { G[2] = word(rt, G[17] + 0xCu); G[18] = word(rt, G[17]); G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08A5B930u); G[2] = word(rt, G[17] + 8u); G[5] = 0xFFFFFFFFu; G[16] = G[2] - 0xCu; G[4] = G[2] - 4u; if (G[20] != G[16]) { call_here(rt, ctx, 0x08B60804u); G[4] = G[16]; G[5] = frame.at(0u); if (static_cast<std::int32_t>(G[2]) <= 0) call_here(rt, ctx, 0x08B8542Cu); } G[4] = G[17]; G[5] = 0x10u; G[6] = 4u; G[17] = G[18]; call_here(rt, ctx, 0x08A5BC54u); } while (G[19] != G[18]); } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
 void func_08C54C20(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[18] = frame.at(4u); G[17] = G[6]; G[16] = G[5]; G[5] += 0x6Cu; G[19] = G[4]; call_here(rt, ctx, 0x08B5C450u); G[4] = G[18]; G[5] = G[16]; G[6] = G[17]; call_here(rt, ctx, 0x08B6594Cu); G[4] = G[18]; call_here(rt, ctx, 0x08B5D34Cu); G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08C548C4u); G[16] = word(rt, G[16] + 0x78u); G[18] = G[16] + 0x1Cu; if (G[16] != 0u) { G[4] = frame.at(0u); G[5] = G[18]; call_here(rt, ctx, 0x08B5C450u); G[3] = word(rt, G[16]); G[4] = G[16]; G[2] = word(rt, G[3] + 8u); G[5] = G[17]; call_here(rt, ctx, G[2]); G[4] = G[18]; G[5] = G[17]; call_here(rt, ctx, 0x08B5D1E0u); G[4] = frame.at(0u); call_here(rt, ctx, 0x08B5D34Cu); } G[2] = G[19]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Init of the object at a0: the sub-object at +0xA8 is built by 0x08B65660 and its fields cleared, the object takes the
-// vtables 0x08CDC374 (at +0) and 0x08CDC388 (at +0xA8), a field at an offset read from the vtable of 0x08CDC358 gets that
-// table's entry, and +0x78..+0x84 are zeroed. Then 0x08C771D4 runs on the base at +4 and 0x08C54A7C on the sub-object.
-void func_08C79A90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 sub = self + 0xA8u;
-    const u32 base = self + 4u;
-    const u32 table = 0x08CDC358u;
-    ctx.gpr[4] = sub;
-    call_here(rt, ctx, 0x08B65660u);
-    const u32 table_vtable = word(rt, table + 4u);
-    store8(sub + 0x74u, 0u);
-    put(rt, sub + 0x70u, 0u);
-    const u32 field_offset = word(rt, table_vtable - 0xCu);
-    put(rt, self + field_offset, word(rt, table + 8u));
-    put(rt, self, 0x08CDC374u);
-    put(rt, self + 0xA8u, 0x08CDC388u);
-    store8(sub + 0x75u, 0u);
-    put(rt, sub + 0x78u, 0u);
-    put(rt, sub + 0x7Cu, 0u);
-    put(rt, sub + 0x80u, 0u);
-    put(rt, sub + 0x84u, 0u);
-    ctx.gpr[4] = base;
-    ctx.gpr[5] = table;
-    call_here(rt, ctx, 0x08C771D4u);
-    ctx.gpr[4] = sub;
-    ctx.gpr[5] = base;
-    call_here(rt, ctx, 0x08C54A7Cu);
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -783,4 +752,3 @@ HOT210(0x08B589A0u, func_08B589A0, Word);
 // HOT210(0x08BEBF8Cu, func_08BEBF8C, Word);  // no comparable synthetic case yet
 // HOT210(0x08C18D28u, func_08C18D28, Word);  // no comparable synthetic case yet
 // HOT210(0x08C54C20u, func_08C54C20, Word);  // no comparable synthetic case yet
-HOT210(0x08C79A90u, func_08C79A90, Word);

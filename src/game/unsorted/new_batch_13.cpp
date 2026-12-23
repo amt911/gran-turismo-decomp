@@ -532,32 +532,6 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0u;  // the loop test's `sltu` result on the way out
 }
 
-// 0x0891C840 (a0 = object): 0x08926C2C(self), then three blank records at +0x1F8, +0x204 and +0x210 (the third with 1.0 at +8)
-// and the counters at +0x238 and +0x23C cleared; v0 = self + 0x1F8.
-void func_0891C840(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx, 1u);  // s0
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    call(rt, ctx, 0x08926C2Cu, {self});
-    const u32 first = self + 0x1F8u;
-    const u32 second = self + 0x204u;
-    const u32 third = self + 0x210u;
-    ctx.fpr[0] = 1.0f;
-    put(rt, first + 8u, 0u);
-    put(rt, first + 4u, 0u);
-    put(rt, second + 8u, 0u);
-    put(rt, second + 4u, 0u);
-    put_float(rt, third + 8u, 1.0f);
-    put(rt, third + 4u, 0u);
-    put(rt, first, 0u);
-    put(rt, second, 0u);
-    put(rt, self + 0x23Cu, 0u);
-    put(rt, third, 0u);
-    put(rt, self + 0x238u, 0u);
-    ctx.gpr[2] = first;
-}
-
 // 0x089405AC (a0, a1, a2 passed on): 0x0894052C(a0, a1, a2), 0x08940328(a0, a1, a2), 0x08940290(a0, a1), then
 // 0x08940218(a0, a1, 1) as a tail call.
 
@@ -682,7 +656,6 @@ NEW13(0x08C769D8u, func_08C769D8, Word);
 NEW13(0x0889722Cu, func_0889722C, Word);
 NEW13(0x088F9C80u, func_088F9C80, Word);
 NEW13(0x088FD9F0u, func_088FD9F0, Word);
-NEW13(0x0891C840u, func_0891C840, Word);
 NEW13(0x08974E9Cu, func_08974E9C, Word);
 NEW13(0x0899315Cu, func_0899315C, Word);
 NEW13(0x08AA5D2Cu, func_08AA5D2C, Word);

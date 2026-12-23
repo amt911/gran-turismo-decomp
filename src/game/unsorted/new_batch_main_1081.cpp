@@ -216,46 +216,8 @@ const Entry kTable[] = {
 constexpr u32 kRegister = 0x08B87108u;
 constexpr u32 kRegister2 = 0x08B878E8u;
 
-void func_0882C2A8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    Saved saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 sp = ctx.gpr[29];
-    ctx.gpr[18] = self;
-
-    // v = vtable(self)[0x108]; fill the smart pointer at sp+4, then ask the object to write into it.
-    const u32 slot = word(rt, word(rt, self) + 0x108u);
-    ctx.gpr[17] = slot;
-    ctx.gpr[16] = sp + 4u;
-    call(rt, ctx, 0x08B85EB8u, {sp + 4u, 0x08C9A2F8u, sp + 1u});
-    call(rt, ctx, slot, {self, sp + 4u});
-
-    u32 holder = word(rt, sp + 4u) - 0xCu;
-    ctx.gpr[16] = holder;
-    if (holder != 0x08D74FD0u) {
-        const s32 count = static_cast<s32>(call(rt, ctx, 0x08B60804u, {holder + 8u, 0xFFFFFFFFu}));
-        if (!(count > 0)) call(rt, ctx, 0x08B8542Cu, {holder, sp});
-    }
-
-    const u32 created = call(rt, ctx, 0x08A2A110u);
-    ctx.gpr[16] = created;
-    if (created != 0u) call(rt, ctx, 0x08A5BA08u, {created});
-
-    const u32 old = word(rt, self + 0x38u);
-    if (old != 0u) call(rt, ctx, 0x08A5B930u, {old});
-    put(rt, self + 0x38u, created);
-
-    call(rt, ctx, 0x08B8850Cu, {self, 0x08CF6F14u, 0x0882D9B8u});
-
-    for (const Entry &entry : kTable) {
-        if (entry.three) call(rt, ctx, kRegister2, {self, entry.name, entry.handler, entry.handler2});
-        else call(rt, ctx, kRegister, {self, entry.name, entry.handler});
-    }
-}
-
 }  // namespace
 }  // namespace new_batch_main_1081
 }  // namespace gt::game
 
 #define NEWM1081(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_1081::name, gt::ReturnKind::kind)
-NEWM1081(0x0882C2A8u, func_0882C2A8, Word);

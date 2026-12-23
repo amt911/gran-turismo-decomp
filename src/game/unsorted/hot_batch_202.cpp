@@ -1132,36 +1132,6 @@ void func_08BDB9EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// Appends the byte in a1 (sign-extended from 8 bits) to the string object at a0. When the capacity is below length + 1 or the
-// buffer is shared (refcount > 0), 08C75840(this, length + 1) makes room first. The byte goes at the old length, the length
-// becomes length + 1, the refcount 0, and the terminator byte from 0x08CDBE28 follows it. v0 = this.
-void func_08C75E68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 character = sext(ctx.gpr[5] & 0xFFu, 8);
-    u32 data = word(rt, self);
-    u32 length = word(rt, data - 0xCu);
-    const u32 capacity = word(rt, data - 8u);
-    const u32 new_length = length + 1u;
-    ctx.gpr[5] = new_length;
-    bool grow = capacity < new_length;
-    if (!grow) grow = static_cast<s32>(word(rt, data - 4u)) > 0;
-    if (grow) {
-        call_here(rt, ctx, 0x08C75840u);
-        data = word(rt, self);
-        length = word(rt, data - 0xCu);
-    }
-    ctx.gpr[6] = data;
-    store8(data + length, character);
-    ctx.gpr[3] = 0x08CE0000u;
-    const u32 buffer = word(rt, self);
-    put(rt, buffer - 4u, 0u);
-    ctx.gpr[5] = buffer + new_length;
-    put(rt, buffer - 0xCu, new_length);
-    ctx.gpr[4] = load8(0x08CDBE28u);
-    store8(ctx.gpr[5], ctx.gpr[4]);
-    ctx.gpr[2] = self;
-}
 // Copies the two-pointer record at a1 into the object at a0: the value at +0xC goes to the first pointer's slot (a0 + the offset
 // word at that pointer's -0xC), the value at +8 to the second pointer's slot (the same way), and the first pointer is stored at
 // a0. Then 08C771D4(a0 + 4) and 08C54A7C(a0 + offset of the vtable at a0) run.
@@ -1236,5 +1206,4 @@ HOT202(0x08B8A72Cu, func_08B8A72C, Word);
 // HOT202(0x08BD3088u, func_08BD3088, Word);  // no comparable synthetic case yet
 HOT202(0x08BDB740u, func_08BDB740, Word);
 HOT202(0x08BDB9ECu, func_08BDB9EC, Word);
-HOT202(0x08C75E68u, func_08C75E68, Word);
 // HOT202(0x08C799C4u, func_08C799C4, Word);  // no comparable synthetic case yet
