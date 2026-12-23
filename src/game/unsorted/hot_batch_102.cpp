@@ -1203,30 +1203,6 @@ void func_08B35418(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = now < 0x2800u ? 0u : now - 0x2800u;
 }
 
-// func_08AEB850(handle = a0): s1 = func_08AD84B4(4, 1) (a block of one word); with s1 non-null the import func_08C7A998(handle, 0, 1, 1, 0) answers v0, stored into s1[0]; a negative answer (or a null block) releases the block with func_08AEB8C8(s1) and returns 0; otherwise v0 = v1 = s1.
-void func_08AEB850(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x10u);
-    const std::uint32_t handle = ctx.gpr[4];
-    const std::uint32_t block = call_set(rt, ctx, 0x08AD84B4u, {4u, 1u});
-    ctx.gpr[4] = handle;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 1u;
-    ctx.gpr[7] = 1u;
-    ctx.gpr[8] = 0u;
-    if (block != 0u) {
-        const std::uint32_t answer = call_set(rt, ctx, 0x08C7A998u, {handle, 0u, 1u, 1u, 0u});
-        put(rt, block, answer);
-        ctx.gpr[3] = block;
-        if (signed_of(answer) >= 0) {
-            ctx.gpr[2] = block;
-            return;
-        }
-    }
-    (void)call_set(rt, ctx, 0x08AEB8C8u, {block});
-    ctx.gpr[3] = 0u;
-    ctx.gpr[2] = 0u;
-}
-
 // func_0896264C(object = a0, value = a1): func_08B34888(object + 0x40) (the lock); func_08BE4120(object + 8, value); n = func_08BE3B38(object + 8, 0x80); when n equals object[0x3C], func_08B34CA0(object + 0x40); then the tail jump func_08B34B24(object + 0x40) (the unlock, a0 = object + 0x40). v1 = object[0x3C].
 // Branches the routes do not take (checked against the asm by hand): the count differing from object[0x3C] (func_08B34CA0 skipped).
 void func_0896264C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1414,7 +1390,6 @@ HOT102(0x08A92588u, func_08A92588, Word);
 HOT102(0x08B31AB4u, func_08B31AB4, Word);
 HOT102(0x0880BBF4u, func_0880BBF4, Word);
 HOT102(0x08B35418u, func_08B35418, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
-HOT102(0x08AEB850u, func_08AEB850, Word);  // re-registered in batch 103: the import that blocked it became recordable (FINDINGS "Batch 103")
 // HOT102(0x08B2DBF0u, func_08B2DBF0, Word);  // HOT102: compared 0 in every run: all 5 cases not comparable (the import func_08C7AF70 is not recordable)
 // HOT102(0x0897BB68u, func_0897BB68, Word);  // HOT102: compared 0 in every run: all 20 cases not comparable (its callees reach sce* imports that block or switch threads)
 HOT102(0x0896264Cu, func_0896264C, Word);

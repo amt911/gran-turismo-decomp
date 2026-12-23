@@ -1771,69 +1771,6 @@ void func_089C54B8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, q + 0xCu, psp_mul(static_cast<float>(signed_of(word(rt, block + 8u))), scale));
 }
 
-// func_08AFD0EC(self, a1, a2, a3, t0; f12 = x, f13 = y, f14 = a, f15 = b, f16 = c, f17 = d): self[0] = 0 when x == 0, y == 0 and a, b, c, d are all 1.0f, else 1 (identity test). func_08AFCE94(self + 4, flag ? a1 : 0), then the same call for self + 0x20 / 0x3C / 0x58 with a2 / a3 / t0 (0 when the flag is 0).
-// func_08AFCED4(self + 4 and self + 0x20; f12..f15 = x, y, a, b), func_08AFCF50(self + 0x3C; a * c, b * d) and the tail call func_08AFCF50(self + 0x58; a * c, b * d).
-// Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
-void func_08AFD0EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x50u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t a1 = ctx.gpr[5];
-    const std::uint32_t a2 = ctx.gpr[6];
-    const std::uint32_t a3 = ctx.gpr[7];
-    const std::uint32_t t0 = ctx.gpr[8];
-    const float x = ctx.fpr[12];
-    const float y = ctx.fpr[13];
-    const float a = ctx.fpr[14];
-    const float b = ctx.fpr[15];
-    const float c = ctx.fpr[16];
-    const float d = ctx.fpr[17];
-    const float ac = psp_mul(a, c);
-    const float bd = psp_mul(b, d);
-    const bool identity = x == 0.0f && y == 0.0f && a == 1.0f && b == 1.0f && c == 1.0f && d == 1.0f;
-    const std::uint32_t flag = identity ? 0u : 1u;
-    put8(rt, self, flag);
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 4u, flag != 0u ? a1 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x20u, flag != 0u ? a2 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x3Cu, flag != 0u ? a3 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x58u, flag != 0u ? t0 : 0u});
-    (void)call_setf(rt, ctx, 0x08AFCED4u, {self + 4u}, {x, y, a, b});
-    (void)call_setf(rt, ctx, 0x08AFCED4u, {self + 0x20u}, {x, y, a, b});
-    (void)call_setf(rt, ctx, 0x08AFCF50u, {self + 0x3Cu}, {ac, bd});
-    ctx.fpr[12] = ac;
-    ctx.fpr[13] = bd;
-    tail_call(ctx, 0x08AFCF50u, {self + 0x58u});
-}
-// func_08AFD0EC with other constants:
-void func_08AFD2A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const gt::GuestFrame original_frame(ctx, 0x50u);
-    const std::uint32_t self = ctx.gpr[4];
-    const std::uint32_t a1 = ctx.gpr[5];
-    const std::uint32_t a2 = ctx.gpr[6];
-    const std::uint32_t a3 = ctx.gpr[7];
-    const std::uint32_t t0 = ctx.gpr[8];
-    const float x = ctx.fpr[12];
-    const float y = ctx.fpr[13];
-    const float a = ctx.fpr[14];
-    const float b = ctx.fpr[15];
-    const float c = ctx.fpr[16];
-    const float d = ctx.fpr[17];
-    const float ac = psp_mul(a, c);
-    const float bd = psp_mul(b, d);
-    const bool identity = x == 0.0f && y == 0.0f && a == 1.0f && b == 1.0f && c == 1.0f && d == 1.0f;
-    const std::uint32_t flag = identity ? 0u : 1u;
-    put8(rt, self, flag);
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 4u, flag != 0u ? a1 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x20u, flag != 0u ? a2 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x3Cu, flag != 0u ? a3 : 0u});
-    (void)call_set(rt, ctx, 0x08AFCE94u, {self + 0x58u, flag != 0u ? t0 : 0u});
-    (void)call_setf(rt, ctx, 0x08AFCED4u, {self + 4u}, {x, y, a, b});
-    (void)call_setf(rt, ctx, 0x08AFCED4u, {self + 0x20u}, {x, y, a, b});
-    (void)call_setf(rt, ctx, 0x08AFCF50u, {self + 0x3Cu}, {ac, bd});
-    ctx.fpr[12] = ac;
-    ctx.fpr[13] = bd;
-    tail_call(ctx, 0x08AFCF50u, {self + 0x58u});
-}
-
 // func_088A0628(self, a1): p = self[8], q = self[0xC] (two records with a four-float vector at +0x34), r = self[0x10], s = self[0x14] (floats). The vector sp[0x10..0x1C] = p's, rotated by func_08B4A6A0(sp + 0x10; f12 = r); sp[0..0xC] = q's, rotated by func_08B4A6A0(sp; f12 = s); sp[0x20..0x2C] = a copy of sp[0x10..0x1C];
 // func_08B4A890(sp + 0x20, sp + 0x20, sp); sp[0x30] = a1 and func_08BADAA8(sp + 0x30, sp + 0x20) leave in sp[0x30] a pointer to four floats: v0 = 0 when all four are 0.0f, else 1.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
@@ -2172,8 +2109,6 @@ HOT98(0x088C50D4u, func_088C50D4, Word);
 HOT98(0x08960D4Cu, func_08960D4C, Word);
 HOT98(0x08977904u, func_08977904, Word);
 HOT98(0x089C54B8u, func_089C54B8, Word);
-HOT98(0x08AFD0ECu, func_08AFD0EC, Word);
-HOT98(0x08AFD2A4u, func_08AFD2A4, Word);
 HOT98(0x088A0628u, func_088A0628, Word);
 HOT98(0x08AD41B4u, func_08AD41B4, Word);
 HOT98(0x088D3E98u, func_088D3E98, Word);

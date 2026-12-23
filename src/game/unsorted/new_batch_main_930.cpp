@@ -108,26 +108,6 @@ private:
 // 0x08AF0910 (a0 = a value): every entry of the table at 0x08D41AD0 (count at +0x544, re-read each round, signed `slt`) takes
 // the value through 0x08AF07C8(index, value). v0 = the table address when there is nothing to do, else the loop test's 0.
 
-// 0x08AF4294 (a0 = an object, a1 = holder): the holder's object (word at +4, else the word at +8) runs its virtual at
-// vtable + 8 with (self, object); without one, a record is built (0x08B4E648(sp)) and applied (0x08B4E734(self, sp)).
-// v0 = self.
-void func_08AF4294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 holder = ctx.gpr[5];
-    ctx.gpr[16] = self;
-    u32 object = word(rt, holder + 4u);
-    if (object == 0u) object = word(rt, holder + 8u);
-    if (object != 0u) {
-        const u32 vtable = word(rt, object);
-        call_virtual(rt, ctx, word(rt, vtable + 8u), word(rt, vtable + 8u), vtable, {self, object});
-    } else {
-        call_full(rt, ctx, 0x08B4E648u, {frame.at(0u)});
-        call_full(rt, ctx, 0x08B4E734u, {self, frame.at(0u)});
-    }
-    ctx.gpr[2] = self;
-}
-
 // 0x08B174D4: the table 0x08D6112C is prepared (0x08B1728C) and the globals 0x08D62B40 then 0x08D62B3C are released
 // (0x08B1B99C) and cleared when present. v0 ends as the last value loaded (0) or as the second release's result.
 
@@ -162,4 +142,3 @@ void func_08AF4294(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW930(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_930::name, gt::ReturnKind::kind)
-NEW930(0x08AF4294u, func_08AF4294, Word);

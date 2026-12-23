@@ -767,64 +767,6 @@ void func_08AA6908(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { co
 // with a0 = object, a1 = a0, a2 = a1, a3 = a2, t0 = a3 (the entry values). The first call that answers non-zero ends the walk with
 // answer 1. When none does, the byte at a0 is cleared and the answer is 0.
 void func_08ABBE60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; const std::uint32_t s4 = G[20]; { GuestFrame frame(ctx, 0x20u); G[2] = 0x08D70000u; G[20] = G[5]; G[19] = G[4]; G[18] = G[6]; G[16] = word(rt, 0x08D7718Cu); G[17] = G[7]; bool found = false; while (G[16] != 0u) { G[4] = word(rt, G[16] + 4u); G[5] = G[19]; G[6] = G[20]; G[3] = word(rt, G[4]); G[7] = G[18]; G[2] = word(rt, G[3] + 0x38u); G[8] = G[17]; call_here(rt, ctx, G[2]); if (G[2] != 0u) { G[2] = 1u; found = true; break; } G[16] = word(rt, G[16]); } if (!found) { store8(G[19], 0u); G[2] = 0u; } } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; G[20] = s4; }
-// Sets bit 2 of the object's word +0xC when a1's word +4 is non-zero (clears it otherwise) and, when that changes the word, walks the
-// list from the object's +0x18 node: each node whose word +8 is not negative gets a call to 0x08AE85E8 with its halfword +0x1A,
-// a1 = a frame slot holding 0x15 and the flag, and the walk moves on to the next node.
-void func_08AE3B24(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
-    const u32 flag = word(rt, source + 4u);
-    ctx.gpr[17] = flag;
-    const u32 old_bits = word(rt, object + 0xCu);
-    const u32 new_bits = flag != 0u ? (old_bits | 4u) : (old_bits & ~4u);
-    ctx.gpr[2] = old_bits;
-    if (old_bits == new_bits) return;
-    const u32 head = word(rt, object + 0x18u);
-    put(rt, object + 0xCu, new_bits);
-    const bool head_negative = static_cast<s32>(word(rt, head + 8u)) < 0;
-    ctx.gpr[2] = head_negative ? 1u : 0u;
-    ctx.gpr[3] = head;
-    ctx.gpr[18] = 0x15u;  // the callee sees s0-s2
-    u32 node = head_negative ? 0u : head;
-    while (node != 0u) {
-        ctx.gpr[16] = node;
-        put(rt, frame.at(0u), 0x15u);
-        put(rt, frame.at(4u), flag);
-        call_args(rt, ctx, 0x08AE85E8u, {sext(load16(node + 0x1Au), 16), frame.at(0u)});
-        const u32 next = word(rt, node + 4u);
-        const bool next_negative = static_cast<s32>(word(rt, next + 8u)) < 0;
-        node = next_negative ? 0u : next;
-        ctx.gpr[2] = next_negative ? 1u : 0u;
-        ctx.gpr[3] = node;
-    }
-}
-// Looks up the record of 0x08AEDA20 (called with a1 = 0x08C92358, a2 forwarded) and, when it has flag 0x80 at +0xC, scales the two
-// inputs by 0x16A2 / 4096 (arithmetic shift), clamps each to +-0x1000 and stores them as halfwords at +0x40 (x) and +0x42 (y).
-void func_08AEDB60(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 input_x = ctx.gpr[5];
-    const u32 input_y = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
-    ctx.gpr[17] = input_x;  // the callee sees s0 and s1
-    ctx.gpr[16] = input_y;
-    const u32 record = call_args(rt, ctx, 0x08AEDA20u, {object, 0x08C92358u, input_y});
-    if (record == 0u) return;
-    s32 x = static_cast<s32>(input_x);
-    s32 y = static_cast<s32>(input_y);
-    if ((word(rt, record + 0xCu) & 0x80u) != 0u) {
-        x = static_cast<s32>(input_x * 0x16A2u) >> 12;
-        y = static_cast<s32>(input_y * 0x16A2u) >> 12;
-    }
-    const u32 clamped_x = static_cast<u32>(std::clamp(x, -0x1000, 0x1000));
-    const u32 clamped_y = static_cast<u32>(std::clamp(y, -0x1000, 0x1000));
-    ctx.gpr[2] = x < -0x1000 ? 1u : 0u;
-    ctx.gpr[3] = clamped_x;
-    store16(record + 0x42u, clamped_y);
-    store16(record + 0x40u, clamped_x);
-}
 void func_08AEFD90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const s32 index = static_cast<s32>(ctx.gpr[4]);
     const u32 report = ctx.gpr[5];
@@ -842,38 +784,6 @@ void func_08AEFD90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (report != 0u && (word(rt, 0x08CDFB3Cu) & 1u) != 0u)
         call_args(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, 0xF1Fu, 0x08C925B8u, report, static_cast<u32>(index)});
     ctx.gpr[2] = 0u;
-}
-// 0x08AF61A4 (a0 = the object, a1 and a2 forwarded unchanged as t0 and t1, a3 = an optional vector x/y/z/w at +0/+4/+8/+0xC, t0 = an
-// optional vector x/y/z at +0/+4/+8): only when the object's word +0x9C is set, the first vector (default 0/0/0/1) lands at sp + 0xC and
-// the second (default 0/0/0) at sp, and 0x08AF5D60(object, halfword +0x8C, sp + 0xC, sp, a1, a2) runs with them as its a2 / a3. v0 is
-// the object's word +0x9C (0) when it is clear, else that call's result.
-void func_08AF61A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 forwarded_1 = ctx.gpr[5];
-    const u32 forwarded_2 = ctx.gpr[6];
-    const u32 whole_source = ctx.gpr[7];
-    const u32 part_source = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x20u}});
-    const u32 flag = word(rt, object + 0x9Cu);
-    ctx.gpr[2] = flag;
-    if (flag == 0u) return;
-    float whole[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-    if (whole_source != 0u) {
-        whole[0] = float_at(rt, whole_source);
-        whole[1] = float_at(rt, whole_source + 0x4u);
-        whole[2] = float_at(rt, whole_source + 0x8u);
-        whole[3] = float_at(rt, whole_source + 0xCu);
-    }
-    float part[3] = {0.0f, 0.0f, 0.0f};
-    if (part_source != 0u) {
-        part[0] = float_at(rt, part_source);
-        part[1] = float_at(rt, part_source + 0x4u);
-        part[2] = float_at(rt, part_source + 0x8u);
-    }
-    for (unsigned i = 0u; i < 4u; ++i) put_float(rt, frame.at(0xCu + 0x4u * i), whole[i]);
-    for (unsigned i = 0u; i < 3u; ++i) put_float(rt, frame.at(0x4u * i), part[i]);
-    call_set(rt, ctx, 0x08AF5D60u, {object, load16(object + 0x8Cu), frame.at(0xCu), frame.at(0u), forwarded_1, forwarded_2});
 }
 // When the byte at 0x08D47494 is set, calls 0x08B34888 on the table 0x08D47468, finds the first node of the list at 0x08D4745C
 // (node +4 is the head, +8 the next; the key is the object's word +0x10) whose word +0x10 is not below that key, and calls 0x08B1FC10
@@ -1010,10 +920,7 @@ HOT203(0x08A2F3FCu, func_08A2F3FC, Word);
 // HOT203(0x08A92850u, func_08A92850, Word);  // no comparable synthetic case yet
 // HOT203(0x08AA6908u, func_08AA6908, Word);  // no comparable synthetic case yet
 // HOT203(0x08ABBE60u, func_08ABBE60, Word);  // no comparable synthetic case yet
-HOT203(0x08AE3B24u, func_08AE3B24, Word);
-HOT203(0x08AEDB60u, func_08AEDB60, Word);
 HOT203(0x08AEFD90u, func_08AEFD90, Word);
-HOT203(0x08AF61A4u, func_08AF61A4, Word);
 HOT203(0x08B10E58u, func_08B10E58, Word);
 // HOT203(0x08B10FE8u, func_08B10FE8, Word);  // no comparable synthetic case yet
 HOT203(0x08B1B6A8u, func_08B1B6A8, Word);

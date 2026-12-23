@@ -947,19 +947,6 @@ void func_08ADB938(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = 1u;
     }
 }
-void func_08AE47C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x50u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x40u}});
-    put(rt, frame.at(0x0u), 0xFu);
-    put(rt, frame.at(0x4u), ctx.gpr[5]);
-    put(rt, frame.at(0x8u), ctx.gpr[6]);
-    put(rt, frame.at(0xCu), ctx.gpr[7]);
-    if (ctx.gpr[8] != 0u) {
-        call_set(rt, ctx, 0x08AE4568u, {ctx.gpr[4], frame.at(0x0u)});
-        return;
-    }
-    call_set(rt, ctx, 0x08AE85E8u, {signed_half(rt, ctx.gpr[4] + 0x1Au), frame.at(0x0u)});
-}
 // 0x08AF6FE0: initialises the record at a0: the half at +4 (is it below 2, negated) goes to +0xE, the float at word(a0+8)
 // (is it negative) to +0x14, +0xC and +0x10 become 0 and the bytes +0x16/+0x17 are 1.
 // Sets up the record at a0: the halfword at +0xE is 1 when the halfword at +4 is at least 2, bytes +0x16 and +0x17 are 1, the
@@ -1596,7 +1583,6 @@ HOT185(0x08ACA5D4u, func_08ACA5D4, Word);
 HOT185(0x08ACA624u, func_08ACA624, Word);
 HOT185(0x08ADA4D8u, func_08ADA4D8, Word);
 HOT185(0x08ADB938u, func_08ADB938, Word);
-HOT185(0x08AE47C4u, func_08AE47C4, Word);
 HOT185(0x08AF6FE0u, func_08AF6FE0, Word);
 HOT185(0x08B0B87Cu, func_08B0B87C, Word);
 HOT185(0x08B0C4B8u, func_08B0C4B8, Word);

@@ -96,52 +96,6 @@ private:
 // --- 0x08A6DA50 and 0x08A6DD60 ---
 
 
-// 0x08AF8AB0 (a0 = this): 0x08AF7FEC decides (a zero answer returns 0). The members at +0x48 and +0x4C are released
-// (0x08AF75A0 / 0x08AFCA04), the records at +0x38 (0x30 bytes each, the count from the halfword +0x14) go through
-// 0x08AF8A50 and the table at +0xA8 (0x20 bytes each) through 0x08B537BC; the halfword +0xE loses its top bit.
-// v0 = the masked halfword.
-void func_08AF8AB0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;
-    if (call(rt, ctx, 0x08AF7FECu, {self}).v0 == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 first = word(rt, self + 0x48u);
-    if (first != 0u) call(rt, ctx, 0x08AF75A0u, {first});
-    const u32 second = word(rt, self + 0x4Cu);
-    if (second != 0u) call(rt, ctx, 0x08AFCA04u, {second});
-    const u32 records = word(rt, self + 0x38u);
-    if (records != 0u && static_cast<s32>(half_u(rt, self + 0x14u)) > 0) {
-        u32 counter = 0u;
-        u32 offset = 0u;
-        for (;;) {
-            call(rt, ctx, 0x08AF8A50u, {word(rt, self + 0x38u) + offset});
-            const u32 length = half_u(rt, self + 0x14u);
-            ++counter;
-            offset += 0x30u;
-            if (static_cast<s32>(counter) < static_cast<s32>(length)) continue;
-            break;
-        }
-    }
-    const u32 table = word(rt, self + 0xA8u);
-    if (table != 0u && static_cast<s32>(half_u(rt, self + 0x14u)) > 0) {
-        u32 index = 0u;
-        for (;;) {
-            call(rt, ctx, 0x08B537BCu, {word(rt, self + 0xA8u) + (index << 5)});
-            const u32 length = half_u(rt, self + 0x14u);
-            ++index;
-            if (static_cast<s32>(index) < static_cast<s32>(length)) continue;
-            break;
-        }
-    }
-    const u32 value = half_u(rt, self + 0xEu) & 0x7FFFu;
-    put_half(rt, self + 0xEu, value);
-    ctx.gpr[2] = value;
-}
-
 // --- 0x08BF7448 and 0x08C016FC ---
 // (a0 = this, a1 = a flag, a2 = an end pointer, a3 = a pointer to a member) When the flag is clear and the end is not
 // `this + 4`, the 12-byte headers of the member and of the word at `end + 0x10` are compared with 0x08B36170 (the
@@ -246,7 +200,6 @@ void func_08C5477C(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW961(address, name, kind) \
     GT_DECOMP(address, gt::game::new_batch_main_961::name, gt::ReturnKind::kind)
-NEW961(0x08AF8AB0u, func_08AF8AB0, Word);
 NEW961(0x08BF7448u, func_08BF7448, Word);
 NEW961(0x08C016FCu, func_08C016FC, Word);
 NEW961(0x08C5477Cu, func_08C5477C, Word);

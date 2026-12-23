@@ -71,21 +71,6 @@ void func_08B830D0(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x08B015D4 (a0 = this, a1 = a value): the value is kept in a local; 0x08C47338(word +0x38, word +0x3C, &local) answers a replacement,
-// and when it differs from the word +0x3C, 0x08C471AC(this + 0x38, answer) is called. v0 = the answer or the second call's result.
-void func_08B015D4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 local = frame.at(0u);
-    const u32 member = self + 0x38u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = member;
-    put(rt, local, ctx.gpr[5]);
-    const u32 answer = call(rt, ctx, 0x08C47338u, {word(rt, self + 0x38u), word(rt, self + 0x3Cu), local});
-    if (word(rt, self + 0x3Cu) != answer) call(rt, ctx, 0x08C471ACu, {member, answer, local});
-}
-
 // 0x08AD1AB8, 0x08AD1B14 and 0x08AD1B70 (a0 = this): the record at this + 0x80 + index * 80 (index = the word +0x1C0) is handed to a
 // function (0x08B4F2E4 / 0x08B4F3B0 / 0x08B4F47C), then 0x08B4E994(this, this + 0x40, that record) finishes.
 void handle_indexed_record(Runtime &rt, AllegrexContext &ctx, u32 first_call) {
@@ -226,7 +211,6 @@ void func_0880F55C(Runtime &rt, AllegrexContext &ctx) { release_with_two_vtables
 
 #define NEW8(address, name, kind) GT_DECOMP(address, gt::game::new_batch_8::name, gt::ReturnKind::kind)
 NEW8(0x08B830D0u, func_08B830D0, Word);
-NEW8(0x08B015D4u, func_08B015D4, Word);
 NEW8(0x08AD1AB8u, func_08AD1AB8, Word);
 NEW8(0x08AD1B14u, func_08AD1B14, Word);
 NEW8(0x08AD1B70u, func_08AD1B70, Word);

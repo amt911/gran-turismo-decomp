@@ -848,22 +848,6 @@ void func_08AE1F58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second_answer = call_set(rt, ctx, 0x08ADFC5Cu, {clamped_second});
     call_set(rt, ctx, 0x08AE1EE4u, {first_answer, second_answer});
 }
-// 0x08AE4A90 (a0, a1, a3 and t0 = the arguments): 0x08AE4A7C's answer and the signed half at a1 + 0x18 fill a five-word block on
-// the stack (0, answer, half, a3, t0) that 0x08AE3828 receives with the first argument.
-void func_08AE4A90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4], argument1 = ctx.gpr[5], argument2 = ctx.gpr[6], argument3 = ctx.gpr[7],
-              argument4 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x40u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{31u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    const u32 answer = call_set(rt, ctx, 0x08AE4A7Cu, {self, argument1, argument2});
-    put(rt, frame.at(0xCu), argument3);
-    put(rt, frame.at(0x10u), argument4);
-    put(rt, frame.at(4u), answer);
-    put(rt, frame.at(8u), signed_half(rt, argument1 + 0x18u));
-    put(rt, frame.at(0u), 0u);
-    call_set(rt, ctx, 0x08AE3828u, {self, frame.at(0u)});
-}
 // 0x08AEC1A4: when the word at 0x08D41AD0 + 0x494 is set, an id at +0x49C that is not negative is handed to 0x08C7A9E0 (and set to
 // -1), 0x08B84698 runs, and a non-zero object at +0x4B0 is released by 0x08AD85C8 and cleared.
 void func_08AEC1A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; { GuestFrame frame(ctx, 0x10u); G[16] = 0x08D41AD0u; G[3] = word(rt, G[16] + 0x494u); if (G[3] != 0u) { G[2] = word(rt, G[16] + 0x49Cu); G[4] = G[2]; if (static_cast<std::int32_t>(G[2]) >= 0) { call_here(rt, ctx, 0x08C7A9E0u); G[3] = 0xFFFFFFFFu; put(rt, G[16] + 0x49Cu, G[3]); } call_here(rt, ctx, 0x08B84698u); G[3] = word(rt, G[16] + 0x4B0u); G[4] = G[3]; if (G[3] != 0u) { call_here(rt, ctx, 0x08AD85C8u); put(rt, G[16] + 0x4B0u, 0u); } } } G[16] = s0; }
@@ -1111,7 +1095,6 @@ HOT192(0x08AC41F4u, func_08AC41F4, Word);
 HOT192(0x08AD34E0u, func_08AD34E0, Word);
 HOT192(0x08AD8A84u, func_08AD8A84, Word);
 HOT192(0x08AE1F58u, func_08AE1F58, Word);
-HOT192(0x08AE4A90u, func_08AE4A90, Word);
 // HOT192(0x08AEC1A4u, func_08AEC1A4, Word);  // no comparable synthetic case yet
 HOT192(0x08B08754u, func_08B08754, Word);
 HOT192(0x08B09A10u, func_08B09A10, Word);

@@ -926,35 +926,7 @@ void func_08ADAAC8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 second = base - word(rt, record + 0x40u);
     ctx.gpr[2] = static_cast<s32>(second) < static_cast<s32>(first) ? second : first;
 }
-// Shifts the argument registers down (a2 = a1, a3 = a2, t0 = a3, t2 = t0, t3 = t1), zeroes a1 and t1, puts -1 on the
-// stack, and calls the callee with all eight argument registers set.
-void func_08AED98C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 arg0 = ctx.gpr[4];
-    const u32 arg1 = ctx.gpr[5];
-    const u32 arg2 = ctx.gpr[6];
-    const u32 arg3 = ctx.gpr[7];
-    const u32 arg4 = ctx.gpr[8];
-    const u32 arg5 = ctx.gpr[9];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0u), 0xFFFFFFFFu);
-    call(rt, ctx, 0x08AED688u, {arg0, 0u, arg1, arg2, arg3, 0u, arg4, arg5});
-}
 void func_08AF322C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { ctx.fpr[0] = -2.0f; ctx.fpr[15] = psp_mul(ctx.fpr[15], ctx.fpr[0]); ctx.fpr[13] = psp_mul(ctx.fpr[13], ctx.fpr[0]); ctx.fpr[12] = ctx.fpr[12] + ctx.fpr[12]; ctx.fpr[14] = ctx.fpr[14] + ctx.fpr[14]; G[1] = 0x3F800000u; ctx.fpr[0] = 1.0f; ctx.fpr[15] = ctx.fpr[15] + ctx.fpr[0]; ctx.fpr[12] = ctx.fpr[12] - ctx.fpr[0]; ctx.fpr[13] = ctx.fpr[13] + ctx.fpr[0]; ctx.fpr[14] = ctx.fpr[14] - ctx.fpr[0]; put(rt, G[4] + 0x10u, bits_of(ctx.fpr[15])); put(rt, G[4] + 4u, bits_of(ctx.fpr[12])); put(rt, G[4] + 8u, bits_of(ctx.fpr[13])); put(rt, G[4] + 0xCu, bits_of(ctx.fpr[14])); }
-// Releases the object the argument's first word points to (its +0x10 part first), then tail-calls 0x08B64654 with it;
-// nothing when that word is null.
-void func_08B088AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 saved_s0 = ctx.gpr[16];
-    const u32 object = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = object;
-    if (object == 0u) return;
-    ctx.gpr[16] = object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B09290u, {object + 0x10u});
-    }
-    ctx.gpr[16] = saved_s0;
-    tail_call(ctx, 0x08B64654u, {object});
-}
 // Installs the vtable, calls 0x08B0C778, releases the part at +0x20 and calls 0x08B0C1D8, then tail-calls 0x08B64654
 // with the object.
 void func_08B0C7C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2051,9 +2023,7 @@ HOT182(0x08ACA3F4u, func_08ACA3F4, Word);
 HOT182(0x08ACB788u, func_08ACB788, Word);
 HOT182(0x08AD89ECu, func_08AD89EC, Word);
 HOT182(0x08ADAAC8u, func_08ADAAC8, Word);
-HOT182(0x08AED98Cu, func_08AED98C, Word);
 HOT182(0x08AF322Cu, func_08AF322C, Word);
-HOT182(0x08B088ACu, func_08B088AC, Word);
 HOT182(0x08B0C7C4u, func_08B0C7C4, Word);
 HOT182(0x08B0E8DCu, func_08B0E8DC, Word);
 HOT182(0x08B0E920u, func_08B0E920, Word);

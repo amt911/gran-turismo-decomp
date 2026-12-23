@@ -160,29 +160,6 @@ void func_08AE8118(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = slot;
 }
 
-// Parses an entry (by id, or by name when the id is negative) and dispatches type 0x12; reports otherwise.
-void func_08AEAA00(Runtime &rt, AllegrexContext &ctx) {
-    const u32 id = ctx.gpr[4];
-    const u32 argument = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    put(rt, frame.at(0x0u), id);
-    u32 found = 0u;
-    if (static_cast<s32>(id) >= 0) {
-        found = call(rt, ctx, 0x08ADC4E0u, {id, argument, frame.at(0x4u), frame.at(0x8u), frame.at(0xCu)});
-    } else {
-        ctx.gpr[8] = frame.at(0xCu);
-        found = call(rt, ctx, 0x08ADC764u, {argument, frame.at(0x0u), frame.at(0x4u), frame.at(0x8u), frame.at(0xCu)});
-    }
-    if (found != 0u && word(rt, frame.at(0x4u)) == 0x12u) {
-        call(rt, ctx, 0x08AEA91Cu, {word(rt, frame.at(0x0u)), word(rt, frame.at(0x8u))});
-        return;
-    }
-    if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) {
-        call(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91D20u, 0x2E6u, 0x08C91DCCu, argument});
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // Builds a temporary resource from the object at +0x78, and stores one of its values at +0xB4.
 void func_08974558(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1000,7 +977,6 @@ SHAPE16(0x08B5927Cu, func_08B5927C, Word);
 SHAPE16(0x08C38110u, func_08C38110, Word);
 SHAPE16(0x08ACF2D4u, func_08ACF2D4, Word);
 SHAPE16(0x08AE8118u, func_08AE8118, Word);
-SHAPE16(0x08AEAA00u, func_08AEAA00, Word);
 SHAPE16(0x08974558u, func_08974558, Void);
 SHAPE16(0x089A0980u, func_089A0980, Void);
 SHAPE16(0x089F7B14u, func_089F7B14, Void);

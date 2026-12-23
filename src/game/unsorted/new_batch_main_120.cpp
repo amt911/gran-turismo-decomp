@@ -354,28 +354,6 @@ void func_08922DF4(Runtime &rt, AllegrexContext &ctx) {
     callf(rt, ctx, 0x08B4F47Cu, {camera}, {float_at(rt, source + 0x14u)});
 }
 
-// 0x08AFACCC (a0 = this, a1, a2, a3, t0, t1): virtual at +0x14 of this's vtable with all the arguments; this+0xC = a3;
-// ok = 0x08B52870(this + 0x2C, a1, a2, a3, t0, t1) != 0; when ok, this+4 = a1, this+8 = a2 and the virtual at +0x34 is
-// called with (this, 0, 0, a1, a2). v0 = ok (0 or 1).
-void func_08AFACCC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 t1 = ctx.gpr[9];
-    call_indirect(rt, ctx, word(rt, word(rt, self) + 0x14u), {self, a1, a2, a3, t0, t1});
-    put(rt, self + 0xCu, a3);
-    const u32 ok = call(rt, ctx, 0x08B52870u, {self + 0x2Cu, a1, a2, a3, t0, t1}) != 0u ? 1u : 0u;
-    if (ok != 0u) {
-        put(rt, self + 4u, a1);
-        put(rt, self + 8u, a2);
-        call_indirect(rt, ctx, word(rt, word(rt, self) + 0x34u), {self, 0u, 0u, a1, a2});
-    }
-    ctx.gpr[2] = ok;
-}
-
 // 0x088ABBE4 (a0 = this): constructor. Floats 1.0 / 2.0 at +0x3C4 / +0x3C8, zeroed fields up to +0x43F; memset(this + 4, 0xBD, 0x48)
 // then a tail call of memset(this + 0x4C, 0xBD, 0x48). (Two empty counting loops of the original are not reproduced.)
 void func_088ABBE4(Runtime &rt, AllegrexContext &ctx) {
@@ -843,7 +821,6 @@ NEWMAIN120(0x08ABD398u, func_08ABD398, Word);
 NEWMAIN120(0x08AC1E18u, func_08AC1E18, Word);
 NEWMAIN120(0x08AD7D5Cu, func_08AD7D5C, Word);
 NEWMAIN120(0x08AE1044u, func_08AE1044, Word);
-NEWMAIN120(0x08AFACCCu, func_08AFACCC, Word);
 NEWMAIN120(0x08B01680u, func_08B01680, Word);
 NEWMAIN120(0x08B0B748u, func_08B0B748, Word);
 NEWMAIN120(0x08B2F1ECu, func_08B2F1EC, Word);

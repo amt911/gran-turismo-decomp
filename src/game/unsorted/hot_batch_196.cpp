@@ -496,91 +496,6 @@ void func_08AEDC78(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // set to the exponent of two nearest the element count (2 * floor(log2(count)), 0 when count is 1), then the tail call
 // 0x08C3E9B0(begin, end). v0 = end - begin.
 void func_08AF1124(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; bool tail = false; { GuestFrame frame(ctx, 0x10u); G[17] = word(rt, G[4] + 4u); G[16] = word(rt, G[4]); G[2] = G[17] - G[16]; if (G[16] != G[17]) { G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[2]) >> 3); G[2] = 1u; G[6] = 0u; if (G[3] != G[2]) { do { G[3] = static_cast<std::uint32_t>(static_cast<std::int32_t>(G[3]) >> 1); G[6] += 1u; } while (G[3] != G[2]); G[6] <<= 1; } G[4] = G[16]; G[5] = G[17]; call_here(rt, ctx, 0x08C3EEE0u); G[4] = G[16]; G[5] = G[17]; tail = true; } } G[16] = s0; G[17] = s1; if (tail) jump(ctx, 0x08C3E9B0u); }
-// 0x08AF4504 (a0 = a result, a1 = a source): fills the result from the source — +0x4 = 0x08B65F0C(1 / source[+0x14]) * 0x42E52EE0,
-// +0x10 = source[+0x14] / source[0], +0x8 = 0x08AF49B4(source) and +0xC = 0x08AF49D0(source).
-void func_08AF4504(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    ctx.gpr[17] = self;
-    ctx.gpr[16] = source;
-    ctx.fpr[12] = 1.0f / float_at(rt, source + 0x14u);
-    call_here(rt, ctx, 0x08B65F0Cu);
-    put_float(rt, self + 4u, ctx.fpr[0] * std::bit_cast<float>(0x42E52EE0u));
-    ctx.gpr[4] = source;
-    put_float(rt, self + 0x10u, float_at(rt, source + 0x14u) / float_at(rt, source));
-    call_here(rt, ctx, 0x08AF49B4u);
-    ctx.gpr[4] = source;
-    put_float(rt, self + 8u, ctx.fpr[0]);
-    call_here(rt, ctx, 0x08AF49D0u);
-    put_float(rt, self + 0xCu, ctx.fpr[0]);
-}
-// 0x08AF5CE4 (a0 = a result, a1 = a source record, a2 = three floats): 0x08AF56D8(sp, source + 0x40, three floats + 0xC, byte
-// source[+0xC]) fills four floats at sp, copied to the result; then the three floats follow at +0x10, +0x14 and +0x18 and the byte at
-// +0x1C is cleared.
-void func_08AF5CE4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    const u32 offsets = ctx.gpr[6];
-    ctx.gpr[17] = offsets;
-    ctx.gpr[6] = offsets + 0xCu;
-    ctx.gpr[16] = self;
-    ctx.gpr[4] = frame.at(0u);
-    ctx.gpr[7] = load8(source + 0xCu);
-    ctx.gpr[5] = source + 0x40u;
-    call_here(rt, ctx, 0x08AF56D8u);
-    const float w = float_at(rt, frame.at(0u));
-    const float x = float_at(rt, frame.at(4u));
-    const float y = float_at(rt, frame.at(8u));
-    const float z = float_at(rt, frame.at(0xCu));
-    put_float(rt, self, w);
-    put_float(rt, self + 4u, x);
-    put_float(rt, self + 8u, y);
-    put_float(rt, self + 0xCu, z);
-    put_float(rt, self + 0x10u, float_at(rt, offsets));
-    put_float(rt, self + 0x14u, float_at(rt, offsets + 4u));
-    store8(self + 0x1Cu, 0u);
-    put_float(rt, self + 0x18u, float_at(rt, offsets + 8u));
-}
-// 0x08AF802C (a0 = a record): when its signed halfword at +0x2E is not positive, recomputes it as 0x30 + 4 * (count at +0x1E + value at
-// +0x20) + 4 * the largest (width + height) over the `count` 8-byte entries at +0x58 (0 when there are none). v0 = the new halfword,
-// sign extended.
-void func_08AF802C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 stored = load16(self + 0x2Eu);
-    ctx.gpr[3] = stored;
-    ctx.gpr[2] = sext(stored, 16u);
-    ctx.gpr[9] = self;
-    if (static_cast<s32>(ctx.gpr[2]) > 0) return;
-    const u32 count = load16(self + 0x1Eu);
-    ctx.gpr[8] = count;
-    ctx.gpr[2] = (load16(self + 0x20u) + count) << 2;
-    ctx.gpr[3] = 0u;
-    const u32 base = ctx.gpr[2] + 0x30u;
-    ctx.gpr[10] = base;
-    u32 largest = 0u;
-    if (count != 0u) {
-        u32 entry = word(rt, self + 0x58u);
-        ctx.gpr[5] = entry;
-        u32 index = 0u;
-        do {
-            const u32 sum = load16(entry + 6u) + load16(entry + 4u);
-            index += 1u;
-            ctx.gpr[6] = index;
-            largest = static_cast<s32>(largest) > static_cast<s32>(sum) ? largest : sum;
-            ctx.gpr[7] = largest;
-            entry += 8u;
-            ctx.gpr[5] = entry;
-        } while (index < count);
-    }
-    const u32 result = (largest << 2) + base;
-    ctx.gpr[3] = result;
-    store16(self + 0x2Eu, result);
-    ctx.gpr[2] = sext(result, 16u);
-}
 void func_08AFA974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4];
     const u32 record = ctx.gpr[5];
@@ -592,32 +507,6 @@ void func_08AFA974(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put_float(rt, record + 0xCu, static_cast<float>(static_cast<s32>(word(rt, object + 0x4u))));
     put_float(rt, record + 0x10u, static_cast<float>(static_cast<s32>(word(rt, object + 0x8u))));
     put(rt, record + 0x8u, word(rt, object + 0xDCu));
-}
-// Fills the 4-word record at a1 from the object at a0: its block at +0x2C goes to 0x08B52CE4 as a0 with four fields as a1-t0;
-// the record gets the block, the raw word at +0xD8, the float of the int at +4, the raw word at +0xDC and the float of the int at +8.
-void func_08AFCED4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    // The record at a0 holds four words (+0xC, +0x10, +0x14, +0x18) read as integers. The first word of the record is an object p (0 returns 0):
-    // a0 = p, a1..a3 and t0 get the truncated values d + a*f12, c + b*f13, a*f14 and b*f15, and p's slot +0x34 is tail-called.
-    const u32 record = G[4];
-    const u32 object = word(rt, record);
-    G[3] = record;
-    G[4] = object;
-    G[2] = object;
-    if (object == 0u) return;
-    const float a = static_cast<float>(static_cast<s32>(word(rt, record + 0x14u)));
-    const float b = static_cast<float>(static_cast<s32>(word(rt, record + 0x18u)));
-    const float c = static_cast<float>(static_cast<s32>(word(rt, record + 0x10u)));
-    const float d = static_cast<float>(static_cast<s32>(word(rt, record + 0xCu)));
-    const float a12 = psp_mul(a, ctx.fpr[12]);
-    const float b13 = psp_mul(b, ctx.fpr[13]);
-    const float a14 = psp_mul(a, ctx.fpr[14]);
-    const float b15 = psp_mul(b, ctx.fpr[15]);
-    G[5] = static_cast<u32>(trunc_w_s(d + a12));
-    G[6] = static_cast<u32>(trunc_w_s(c + b13));
-    G[7] = static_cast<u32>(trunc_w_s(a14));
-    G[8] = static_cast<u32>(trunc_w_s(b15));
-    G[2] = word(rt, object);
-    jump(ctx, word(rt, G[2] + 0x34u));
 }
 // Calls 0x08B344E0 and 0x08B3457C on the record at +0x48. Between them, the bytes of the 16-slot ring at +8 (stride 4) from
 // the read index at +4 up to the write index at +0 are shifted into one word, which is the result (v0).
@@ -820,11 +709,7 @@ HOT196(0x08AE0104u, func_08AE0104, Word);
 HOT196(0x08AE87F8u, func_08AE87F8, Word);
 HOT196(0x08AEDC78u, func_08AEDC78, Word);
 // HOT196(0x08AF1124u, func_08AF1124, Word);  // no comparable synthetic case yet
-HOT196(0x08AF4504u, func_08AF4504, Word);
-HOT196(0x08AF5CE4u, func_08AF5CE4, Word);
-HOT196(0x08AF802Cu, func_08AF802C, Word);
 HOT196(0x08AFA974u, func_08AFA974, Word);
-HOT196(0x08AFCED4u, func_08AFCED4, Word);
 // HOT196(0x08B0A13Cu, func_08B0A13C, Word);  // no comparable synthetic case yet
 // HOT196(0x08B10B38u, func_08B10B38, Word);  // no comparable synthetic case yet
 // HOT196(0x08B1728Cu, func_08B1728C, Word);  // no comparable synthetic case yet

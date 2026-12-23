@@ -475,62 +475,6 @@ s32 sext16(u32 value) { return static_cast<std::int16_t>(value & 0xFFFFu); }
 
 // --- 0x089EC820 -----------------------------------------------------------------------------------------------------
 // --- 0x08B03CE4 -----------------------------------------------------------------------------------------------------
-// (a0 = the object (its table at +0x60, its base at +0), a1 = an index into a 240-byte stride, a2 = an argument passed
-// on, a3 = a record whose signed halfword at +4 is an index, t0 = an object with a vtable) A negative index ends the
-// function with v0 = that index. Otherwise the record at object[0x60] + 84 * index is walked: while it exists, when its
-// byte +0x50 is below 3 the virtual slot at vtable + 8 runs with (t0, object[0] + 240 * a1, a2, record + 0x18,
-// record + 0xC, record) and $f12/$f13/$f14 = its floats at +0x34 / +0x24 / +0x2C; then the signed halfword at +0x52 is
-// the next index, and a negative one ends the function with v0 = 12 * it.
-void func_08B03CE4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    const u32 table_index = ctx.gpr[5];
-    const u32 argument = ctx.gpr[6];
-    const u32 record = ctx.gpr[7];
-    const u32 source = ctx.gpr[8];
-    SavedRegisters saved(ctx, {16u, 17u, 18u, 19u, 20u});
-    GuestFrame frame(ctx, 0x60u);
-    ctx.gpr[19] = source;    // s3
-    ctx.gpr[20] = argument;  // s4
-    const s32 index = sext16(half_u(rt, record + 4u));
-    if (index < 0) {
-        ctx.gpr[2] = static_cast<u32>(index);
-        return;
-    }
-    const u32 base = word(rt, object);
-    const u32 secondary = base + ((table_index << 8) - (table_index << 4));
-    const u32 first = 84u * static_cast<u32>(index);
-    u32 current = word(rt, object + 0x60u) + first;
-    if (current == 0u) {
-        ctx.gpr[2] = first;
-        return;
-    }
-    for (;;) {
-        ctx.gpr[6] = argument;
-        s32 next;
-        if (byte_u(rt, current + 0x50u) < 3u) {
-            const u32 table = word(rt, source);
-            ctx.gpr[3] = table;
-            ctx.fpr[12] = float_at(rt, current + 0x34u);
-            ctx.fpr[13] = float_at(rt, current + 0x24u);
-            ctx.fpr[14] = float_at(rt, current + 0x2Cu);
-            (void)call_indirect(rt, ctx, word(rt, table + 8u),
-                                {source, secondary, argument, current + 0x18u, current + 0xCu, current});
-            next = sext16(half_u(rt, current + 0x52u));
-        } else {
-            next = sext16(half_u(rt, current + 0x52u));
-        }
-        if (next < 0) {
-            ctx.gpr[2] = static_cast<u32>(next) * 12u;
-            return;
-        }
-        current = word(rt, object + 0x60u) + static_cast<u32>(next) * 84u;
-        if (current == 0u) {
-            ctx.gpr[2] = static_cast<u32>(next) * 12u;
-            return;
-        }
-    }
-}
-
 // --- 0x08B34748 -----------------------------------------------------------------------------------------------------
 // --- 0x08B6C020 -----------------------------------------------------------------------------------------------------
 // (x = $f12) The library square root on single floats, bit by bit. |x| above 0x7F7FFFFF (infinity, NaN): f0 = f12 =
@@ -553,7 +497,6 @@ void func_08B03CE4(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define MAIN442(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_442::name, gt::ReturnKind::kind)
-MAIN442(0x08B03CE4u, func_08B03CE4, Word);
 
 // ---- from main-session batch 443 (draft 34cc791a883329476de159d9355e29a929660fde) ----
 // Batch 443 (main session): functions an earlier gate run compared wrong, or that two drafts skipped, written again from

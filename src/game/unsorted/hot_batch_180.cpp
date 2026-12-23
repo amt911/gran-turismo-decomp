@@ -693,19 +693,6 @@ void func_08AD589C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     tail_call(ctx, 0x08B64654u, {self});
 }
-// 0x08AE4B68: v0 = 3 unless 0x08AE35BC(self, 0x08AE4A7C(self)) returns 0, in which case v0 = 0.
-void func_08AE4B68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 first = call_set(rt, ctx, 0x08AE4A7Cu, {self});
-        const u32 second = call_set(rt, ctx, 0x08AE35BCu, {self, first});
-        ctx.gpr[3] = second;
-        ctx.gpr[2] = (ctx.gpr[3] == 0u) ? 0u : 3u;
-    }
-    ctx.gpr[16] = saved_s0;
-}
 // 0x08AE9EFC: 64-bit difference (v1:v0) = (word(entry + 0x2C):word(entry + 0x28)) minus
 // (word(entry + 0x34):word(entry + 0x30)), where entry = word(0x08D40A3C) + index * 56.
 void func_08AE9EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -721,19 +708,6 @@ void func_08AE9EFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[3] = high_minuend - high_subtrahend - borrow;
 }
 void func_08AEEEB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = G[6]; G[3] = G[7]; G[11] = G[8]; G[10] = G[9]; G[6] = G[5]; G[7] = G[2]; G[8] = G[3]; G[9] = G[11]; G[5] = 2u; call_with(rt, ctx, 0x08AEED10u, 0x10u); }
-// 0x08AF569C: index = 0x08AF5668(self); v0 = 0 when the index is negative, else self->[0x9C] + index * 128.
-void func_08AF569C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 saved_s0 = ctx.gpr[16];
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 index = call_set(rt, ctx, 0x08AF5668u, {self});
-        if (static_cast<s32>(index) >= 0) result = word(rt, self + 0x9Cu) + (index << 7);
-    }
-    ctx.gpr[2] = result;
-    ctx.gpr[16] = saved_s0;
-}
 void func_08AFB160(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     {
@@ -1347,10 +1321,8 @@ HOT180(0x08AD1DECu, func_08AD1DEC, Word);
 HOT180(0x08AFB0BCu, func_08AFB0BC, Word);
 HOT180(0x08AD5358u, func_08AD5358, Word);
 HOT180(0x08AD589Cu, func_08AD589C, Word);
-HOT180(0x08AE4B68u, func_08AE4B68, Word);
 HOT180(0x08AE9EFCu, func_08AE9EFC, DoubleWord);
 // HOT180(0x08AEEEB8u, func_08AEEEB8, Word);  // no comparable synthetic case yet
-HOT180(0x08AF569Cu, func_08AF569C, Word);
 HOT180(0x08AFB160u, func_08AFB160, Word);
 HOT180(0x08AFB204u, func_08AFB204, Word);
 HOT180(0x08AFB360u, func_08AFB360, Word);

@@ -176,21 +176,6 @@ void func_08A562F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // first, second, flag), without it a two-word record {first, second} goes to 0x08B0C650(object, record), object being the word
 // at word(this + 8) + 0x54; the answer is kept at +0x1C and v0 = 1 when it is 0 or positive, else 0.
 
-// 0x08AEEE50 (a0 = this, a1 = a count, a2 = a value): 0x08AEEEF4(this, count, value) sets the scene, then the seven-argument
-// 0x08AEED10(this, 1, count, value, 0, 0, 0) and 0x08AEEFD4(this, 1) finish. v0 = the last call's result.
-void func_08AEEE50(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 count = ctx.gpr[5];
-    const u32 value = ctx.gpr[6];
-    ctx.gpr[18] = self;
-    ctx.gpr[17] = value;
-    ctx.gpr[16] = count;
-    call(rt, ctx, 0x08AEEEF4u, {self, count, value});
-    call(rt, ctx, 0x08AEED10u, {self, 1u, count, value, 0u, 0u, 0u});
-    call(rt, ctx, 0x08AEEFD4u, {self, 1u});
-}
-
 // 0x08AF0910 (a0 = a value): every entry of the table at 0x08D41AD0 (count at +0x544) takes the value (0x08AF07C8(index,
 // value)). v0 = the table address when there is nothing to do, else 0 (the last count test).
 
@@ -352,7 +337,6 @@ void func_08989824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 NEW14(0x08B5A270u, func_08B5A270, Word);
 NEW14(0x089DA558u, func_089DA558, Float);
 NEW14(0x08A562F0u, func_08A562F0, Word);
-NEW14(0x08AEEE50u, func_08AEEE50, Word);
 NEW14(0x08B319FCu, func_08B319FC, Word);
 NEW14(0x08C66D44u, func_08C66D44, Word);
 NEW14(0x0897E8DCu, func_0897E8DC, Word);

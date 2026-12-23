@@ -840,107 +840,6 @@ void swap_floats(Runtime &rt, u32 first, u32 second) {
 // inserted at the lower bound, creating the tree header when the map is empty. When the map empties, the header is
 // destroyed and the tree pointer cleared.
 
-// 0x08B036F8 (a0 = object with a candidate count in bits 25-29 of +0x1FC and a byte-pair array at +0x1C0, a1 = a target
-// object, a2/a3 = two position sources, t0 = a float distance output, t1 = a vector output, t2 = a float output): walks
-// the object's byte pairs, measures each candidate's distance and keeps the nearest one. v0 = the chosen pair's index,
-// or -1 when no candidate was closer than zero.
-void func_08B036F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x100u);
-    const u32 object = ctx.gpr[4];
-    const u32 target_object = ctx.gpr[5];
-    const u32 source_a = ctx.gpr[6];
-    const u32 source_b = ctx.gpr[7];
-    const u32 distance_out = ctx.gpr[8];
-    const u32 vector_out = ctx.gpr[9];
-    const u32 other_out = ctx.gpr[10];
-    SavedRegisters saved(ctx);
-    put(rt, frame.at(0xA4u), target_object);
-    put(rt, frame.at(0xA8u), distance_out);
-    put(rt, frame.at(0xACu), vector_out);
-    put(rt, frame.at(0xB0u), other_out);
-    const u32 pairs = object + 0x1C0u;
-    const auto candidates = [&] { return (word(rt, object + 0x1FCu) >> 25) & 0x1Fu; };
-    float best = std::bit_cast<float>(0x7F7FFFFFu);  // f20
-    float best_other = 0.0f;                          // f21
-    put(rt, frame.at(0xA0u), 0xFFFFFFFFu);            // the chosen index
-    if (candidates() != 0u) {
-        const u32 first_vec = frame.at(0x48u);  // s6
-        const u32 scratch = frame.at(0x78u);    // s3
-        const u32 measured = frame.at(0x6Cu);   // s4
-        u32 entry = pairs;
-        u32 index = 0u;
-        for (;;) {
-            const u32 point_a = call(rt, ctx, 0x08C45D8Cu, {object + (byte_at(rt, entry) << 4)});
-            const u32 point_b = call(rt, ctx, 0x08C45D8Cu, {object + (byte_at(rt, entry + 1u) << 4)});
-            const Pair sums = call_pair(rt, ctx, 0x08BAC270u, {point_b, point_a});
-            put(rt, frame.at(0x34u), sums.v0);
-            put(rt, frame.at(0x38u), sums.v1);
-            put(rt, frame.at(0x90u), sums.v0);
-            put(rt, frame.at(0x94u), sums.v1);
-            call(rt, ctx, 0x08BAC428u, {first_vec, sums.v0, sums.v1});
-            call(rt, ctx, 0x08B03448u, {point_a, first_vec, source_a, source_b, frame.at(0x04u), frame.at(0x08u)});
-            const Pair part_a = call_pair(rt, ctx, 0x08C45EA8u, {first_vec}, {float_at(rt, frame.at(0x04u))});
-            put(rt, frame.at(0x24u), part_a.v0);
-            put(rt, frame.at(0x28u), part_a.v1);
-            put(rt, frame.at(0x90u), part_a.v0);
-            put(rt, frame.at(0x94u), part_a.v1);
-            const Pair shape_a = call_pair(rt, ctx, 0x08C498A0u, {point_a, frame.at(0x24u)});
-            put(rt, frame.at(0x30u), shape_a.v1);
-            put(rt, frame.at(0x2Cu), shape_a.v0);
-            put(rt, frame.at(0x90u), shape_a.v0);
-            put(rt, frame.at(0x94u), shape_a.v1);
-            call(rt, ctx, 0x08BBBECCu, {scratch, word(rt, shape_a.v1), shape_a.v1 + 4u});
-            call(rt, ctx, 0x08BAE2FCu, {frame.at(0x54u), shape_a.v0, scratch});
-            const Pair part_b = call_pair(rt, ctx, 0x08C45EA8u, {source_b}, {float_at(rt, frame.at(0x08u))});
-            put(rt, frame.at(0x14u), part_b.v0);
-            put(rt, frame.at(0x18u), part_b.v1);
-            put(rt, frame.at(0x90u), part_b.v0);
-            put(rt, frame.at(0x94u), part_b.v1);
-            const Pair shape_b = call_pair(rt, ctx, 0x08C498A0u, {source_a, frame.at(0x14u)});
-            put(rt, frame.at(0x20u), shape_b.v1);
-            put(rt, frame.at(0x1Cu), shape_b.v0);
-            put(rt, frame.at(0x90u), shape_b.v0);
-            put(rt, frame.at(0x94u), shape_b.v1);
-            call(rt, ctx, 0x08BBBECCu, {scratch, word(rt, shape_b.v1), shape_b.v1 + 4u});
-            call(rt, ctx, 0x08BAE2FCu, {frame.at(0x60u), shape_b.v0, scratch});
-            const Pair joined = call_pair(rt, ctx, 0x08BAC270u, {frame.at(0x54u), frame.at(0x60u)});
-            put(rt, frame.at(0x0Cu), joined.v0);
-            put(rt, frame.at(0x10u), joined.v1);
-            put(rt, frame.at(0x90u), joined.v0);
-            put(rt, frame.at(0x94u), joined.v1);
-            call(rt, ctx, 0x08BAC428u, {measured, joined.v0, joined.v1});
-            const float near = call_float(rt, ctx, 0x08BBBEC4u, {target_object, measured}, {});
-            if (!(near <= 0.0f)) {
-                const float candidate = call_float(rt, ctx, 0x08BBBEC4u, {measured, measured}, {});
-                if (candidate < best) {
-                    put(rt, frame.at(0x3Cu), word(rt, frame.at(0x6Cu)));
-                    put(rt, frame.at(0x40u), word(rt, frame.at(0x70u)));
-                    put(rt, frame.at(0x44u), word(rt, frame.at(0x74u)));
-                    best = candidate;
-                    best_other = float_at(rt, frame.at(0x08u));
-                    put(rt, frame.at(0xA0u), index);
-                }
-            }
-            index += 1u;
-            entry += 2u;
-            if (index >= candidates()) break;
-        }
-    }
-    if (best == 0.0f) {  // a candidate at distance zero: no index, no outputs
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        put(rt, frame.at(0xA0u), 0xFFFFFFFFu);
-        return;
-    }
-    const float root = std::sqrt(best);  // the original takes it in the first output test's delay slot
-    if (distance_out != 0u) put_float(rt, distance_out, root);
-    if (vector_out != 0u) {
-        const u32 built = call(rt, ctx, 0x08BBBE8Cu, {frame.at(0x3Cu)});
-        put(rt, frame.at(0x00u), built);
-        call(rt, ctx, 0x08BBBEF8u, {vector_out, built});
-    }
-    if (other_out != 0u) put_float(rt, other_out, best_other);
-    ctx.gpr[2] = word(rt, frame.at(0xA0u));
-}
-
 // 0x08C53264 (a0 = a 3x3 matrix in nine words, a1 = the three-float answer, a2 = the three-float right-hand side):
 // solves the system on a frame copy — pivots by swapping the matrix's columns and the vector's entries (the pivot is the
 // largest magnitude found in the step's column), eliminates below it with 0x08B4D650, then substitutes back into the
@@ -950,7 +849,6 @@ void func_08B036F8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW231(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_231::name, gt::ReturnKind::kind)
-NEW231(0x08B036F8u, func_08B036F8, Word);
 
 // ---- from main-session batch 232 (draft c21da963d682a7c35da4143d85520d02949a2cd0) ----
 // New batch (main-session batch 232): functions written by hand from `tools/disasm` as structured C.

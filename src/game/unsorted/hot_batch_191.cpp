@@ -1004,20 +1004,6 @@ void func_08B090A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (word(rt, again) != 1u) return;
     put(rt, again, 0u);
 }
-void func_08AFA410(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], first = ctx.gpr[5], second = ctx.gpr[6], third = ctx.gpr[7], fourth = ctx.gpr[8];
-    {
-        GuestFrame frame(ctx, 0x20u);
-        SavedRegisters saved(rt, ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x14u}});
-        call_set(rt, ctx, 0x08AFA3F0u, {object, first, second, third, fourth});
-        ctx.gpr[4] = object + 0x2Cu;
-        ctx.gpr[5] = first;
-        ctx.gpr[6] = second;
-        ctx.gpr[7] = third;
-        ctx.gpr[8] = fourth;
-    }
-    jump(ctx, 0x08B5293Cu);
-}
 void func_08B05788(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 object = ctx.gpr[4], entry = ctx.gpr[5], value = ctx.gpr[6];
     const s32 current = static_cast<std::int16_t>(load16(entry + 0xE4u));
@@ -1529,7 +1515,6 @@ HOT191(0x08ABD724u, func_08ABD724, DoubleWord);
 // HOT191(0x08AF0910u, func_08AF0910, Word);  // no comparable synthetic case yet
 // HOT191(0x08AF4294u, func_08AF4294, Word);  // no comparable synthetic case yet
 HOT191(0x08B090A8u, func_08B090A8, Word);
-HOT191(0x08AFA410u, func_08AFA410, Word);
 HOT191(0x08B05788u, func_08B05788, Word);
 HOT191(0x08B16C5Cu, func_08B16C5C, Word);
 HOT191(0x08B171D8u, func_08B171D8, Word);

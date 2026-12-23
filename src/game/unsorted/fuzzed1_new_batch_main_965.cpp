@@ -269,63 +269,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // closed (0x08C7AA38) and the handle at +0xC is closed (0x08C7A9E0) before the whole block is zeroed with
 // 0x08B36018(base, 0, 0x568).
 
-// 0x08AEE490: with the block 0x08D41AD0's word +0x4DC set, its handle +0x4EC (through 0x08C7AA08 / 0x08C7A9D8 /
-// 0x08C7AAA0, with word +0x4E8 cleared), then +0x4FC, +0x4F8, +0x4F4 and +0x4F0 (0x08C7A9C8 / 0x08C7A9E0) are closed
-// when they are not negative. The last one, +0x500, is handed to 0x08AD85C8 when nonzero. Finally the 8 words at +0x514
-// are cleared and v0 = that address; the early exit returns the `lui` value the asm still holds (0x08D40000).
-void func_08AEE490(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kBase = 0x08D41AD0u;
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = kBase;  // s0
-    if (word(rt, kBase + 0x4DCu) == 0u) {
-        ctx.gpr[2] = lui_of(kBase);
-        return;
-    }
-    if (static_cast<s32>(word(rt, kBase + 0x4ECu)) >= 0) {
-        put(rt, kBase + 0x4E8u, 0u);  // the store sits in the jal's delay slot
-        call_set(rt, ctx, 0x08C7AA08u, {word(rt, kBase + 0x4F0u), 1u});
-        call_set(rt, ctx, 0x08C7A9D8u, {word(rt, kBase + 0x4ECu), 0u});
-        call_set(rt, ctx, 0x08C7AAA0u, {word(rt, kBase + 0x4ECu)});
-        put(rt, kBase + 0x4ECu, 0xFFFFFFFFu);
-    }
-    s32 handle = static_cast<s32>(word(rt, kBase + 0x4FCu));
-    if (handle >= 0) {
-        call_set(rt, ctx, 0x08C7A9C8u, {static_cast<u32>(handle)});
-        put(rt, kBase + 0x4FCu, 0xFFFFFFFFu);
-    }
-    handle = static_cast<s32>(word(rt, kBase + 0x4F8u));
-    if (handle >= 0) {
-        call_set(rt, ctx, 0x08C7A9E0u, {static_cast<u32>(handle)});
-        put(rt, kBase + 0x4F8u, 0xFFFFFFFFu);
-    }
-    handle = static_cast<s32>(word(rt, kBase + 0x4F4u));
-    if (handle >= 0) {
-        call_set(rt, ctx, 0x08C7A9E0u, {static_cast<u32>(handle)});
-        put(rt, kBase + 0x4F4u, 0xFFFFFFFFu);
-    }
-    handle = static_cast<s32>(word(rt, kBase + 0x4F0u));
-    if (handle >= 0) {
-        call_set(rt, ctx, 0x08C7A9E0u, {static_cast<u32>(handle)});
-        put(rt, kBase + 0x4F0u, 0xFFFFFFFFu);
-    }
-    handle = static_cast<s32>(word(rt, kBase + 0x500u));
-    if (handle != 0) {
-        call_set(rt, ctx, 0x08AD85C8u, {static_cast<u32>(handle)});
-        put(rt, kBase + 0x500u, 0u);
-    }
-    const u32 cleared = kBase + 0x514u;  // v0 = s0 + 0x514: the asm keeps it and returns it
-    put(rt, kBase + 0x514u, 0u);
-    put(rt, cleared + 0x1Cu, 0u);
-    put(rt, cleared + 4u, 0u);
-    put(rt, cleared + 8u, 0u);
-    put(rt, cleared + 0xCu, 0u);
-    put(rt, cleared + 0x10u, 0u);
-    put(rt, cleared + 0x14u, 0u);
-    put(rt, cleared + 0x18u, 0u);
-    ctx.gpr[2] = cleared;
-}
-
 // 0x08BA9388 (a0 = first slot, a1 = end, a2 = source): assigns the source's 8-byte shared slot (a raw word, then the
 // counted pointer at +4, whose count at +4 rises) to every slot of [a0, a1); each old pointer's count at +4 falls, and
 // when it reaches zero the object's virtual +8 runs and its count at +8 falls the same way (virtual +0xC at zero). The
@@ -352,4 +295,3 @@ void func_08AEE490(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_f1::name, gt::ReturnKind::kind)
-NEW965(0x08AEE490u, func_08AEE490, Word);

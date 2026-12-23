@@ -181,13 +181,6 @@ void func_08B1213C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 // that both 0x08D69170 arguments come from holds the .data base (0x08D69170 + 0x3390); the middle call sets no a0, so it runs
 // with the caller's.
 
-// 0x08AEEEB8 (a0-a3, t0, t1): calls 0x08AEED10(a0, 2, a1, a2, a3, t0, t1, t0) — the original shuffles its eight arguments
-// up by one with 2 in a1.
-void func_08AEEEB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    call_set(rt, ctx, 0x08AEED10u,
-             {ctx.gpr[4], 2u, ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[8]});
-}
-
 // 0x08B0E31C (a0 = this): 0x08B34888(this + 4), the byte at this + 0xE8 cleared, 0x08B34B24(this + 4) finishing.
 void func_08B0E31C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -317,6 +310,5 @@ void func_08B19FB0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 #define NEW12(address, name, kind) GT_DECOMP(address, gt::game::new_batch_12_p9::name, gt::ReturnKind::kind)
 NEW12(0x08C6FEA8u, func_08C6FEA8, Word);
 NEW12(0x08B1213Cu, func_08B1213C, DoubleWord);
-NEW12(0x08AEEEB8u, func_08AEEEB8, Word);
 NEW12(0x08B0E31Cu, func_08B0E31C, Word);
 NEW12(0x08B19FB0u, func_08B19FB0, Word);

@@ -792,30 +792,6 @@ void func_088C7684(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = 0xFFFFFFFFu;
 }
 
-void func_08AE3914(Runtime &rt, AllegrexContext &ctx) {
-    // Finds or creates the entry for the message in a1 and stamps it with the owner's tag.
-    const u32 self = ctx.gpr[4];
-    const u32 message = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    const u32 owner = word(rt, self + 0x10u);
-    const u32 key = word(rt, message + 4u);
-    const u32 extra = word(rt, message + 0xCu);
-    const u32 tag = static_cast<u32>(static_cast<std::int16_t>(rt.memory().load16(owner + 0x22u)));
-    const u32 value = word(rt, message + 8u);
-    call(rt, ctx, 0x08AE3604u, {self, key});
-    if (call(rt, ctx, 0x08ADA4D8u, {tag}) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    ctx.gpr[8] = extra;
-    const u32 found = call(rt, ctx, 0x08AE3158u, {self, key, 1u, value, extra});
-    if (found != 0u) {
-        rt.memory().store16(found + 0x1Cu, static_cast<std::uint16_t>(tag));
-    } else if (static_cast<s32>(tag) >= 0) {
-        call(rt, ctx, 0x08ADA528u, {tag});
-    }
-}
-
 void func_089A1A48(Runtime &rt, AllegrexContext &ctx) {
     // Sets the float at +0x24 of element a1 and carries it to the neighbours that are linked to it.
     const u32 self = ctx.gpr[4];
@@ -1099,7 +1075,6 @@ SHAPE15(0x088A17A8u, func_088A17A8, Void);
 SHAPE15(0x089C48E4u, func_089C48E4, Void);
 SHAPE15(0x08B1081Cu, func_08B1081C, Void);
 SHAPE15(0x088C7684u, func_088C7684, Word);
-SHAPE15(0x08AE3914u, func_08AE3914, Word);
 SHAPE15(0x089A1A48u, func_089A1A48, Void);
 SHAPE15(0x089A1990u, func_089A1990, Void);
 SHAPE15(0x08AC2554u, func_08AC2554, Word);

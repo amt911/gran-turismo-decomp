@@ -980,38 +980,6 @@ void func_08AE6920(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     store16(table + 2u, G[2]);
     store16(table, G[3]);
 }
-// Releases the node at self: when self+0x10 is set it first clears that index of the 16-bit table at
-// self (0x08AE6920), then unlinks self from its ring and pushes it onto the list 0x08D409BC.
-void func_08AE6DCC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        const u32 handle = word(rt, self + 0x10u);
-        G[4] = handle;
-        if (handle != 0u) {
-            G[5] = sext(load16(self + 0x14u), 16);
-            G[6] = sext(load16(self + 0x16u), 16);
-            call_here(rt, ctx, 0x08AE6920u);
-        }
-        const u32 node = word(rt, self);
-        const u32 head = 0x08D409BCu;
-        if (node != self) {
-            put(rt, node + 4u, word(rt, self + 4u));
-            const u32 next = word(rt, self + 4u);
-            put(rt, self + 4u, self);
-            put(rt, next, node);
-            put(rt, self, self);
-        }
-        const u32 list = word(rt, head);
-        put(rt, self + 4u, head);
-        put(rt, list + 4u, self);
-        G[2] = word(rt, self + 4u);
-        put(rt, self, list);
-        put(rt, G[2], self);
-    }
-    G[16] = s0;
-}
 // Runs 0x08B26D0C(self, previous, index) over the `count` 0x10-byte records at self whose first word is
 // set; v0 = the last result, or -1 when no record was set.
 void func_08B26D94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x20u); G[3] = 0xFFFFFFFFu; G[19] = G[4]; G[18] = G[5]; if (static_cast<std::int32_t>(G[5]) > 0) { G[16] = G[4]; G[17] = 0u; G[2] = word(rt, G[16]); for (;;) { G[6] = G[17]; G[5] = G[3]; G[17] += 1u; G[4] = G[19]; const std::uint32_t cur = G[2]; G[16] += 0x10u; if (cur != 0u) { call_here(rt, ctx, 0x08B26D0Cu); G[3] = G[2]; } if (G[18] == G[17]) break; G[2] = word(rt, G[16]); } } G[2] = G[3]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
@@ -1407,7 +1375,6 @@ HOT197(0x08A89448u, func_08A89448, Word);
 // HOT197(0x08AC7488u, func_08AC7488, Word);  // no comparable synthetic case yet
 HOT197(0x08AD3CFCu, func_08AD3CFC, Word);
 HOT197(0x08AE6920u, func_08AE6920, Word);
-HOT197(0x08AE6DCCu, func_08AE6DCC, Word);
 // HOT197(0x08B26D94u, func_08B26D94, Word);  // no comparable synthetic case yet
 HOT197(0x08B27E00u, func_08B27E00, Word);
 HOT197(0x08B38D70u, func_08B38D70, Word);

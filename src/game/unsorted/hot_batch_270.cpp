@@ -90,38 +90,6 @@ private:
 // at source through func_08AC2D10 / 08AC3570 / 08AC2CDC and func_08C7A858 (out as its second argument). Returns 1 when it
 // stored the key (count +8 incremented), else 0.
 void func_08AC35F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); G[2] = 0u; G[3] = 0u; put(rt, frame.at(8u), G[18]); G[18] = G[5]; put(rt, frame.at(4u), G[17]); G[17] = G[6]; put(rt, frame.at(0u), G[16]); put(rt, frame.at(0xCu), G[31]); put(rt, G[5], 0u); put(rt, G[5] + 8u, G[2]); put(rt, G[5] + 0xCu, G[3]); store8(G[5] + 0x58u, 0u); G[2] = word(rt, G[4]); G[16] = G[4]; auto finish = [&] { G[2] = G[3]; G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); }; if (static_cast<std::int32_t>(G[2]) < 0) { call_here(rt, ctx, 0x08AC2D10u); G[3] = 0u; if (G[2] == 0u) { finish(); return; } } G[3] = word(rt, G[16] + 8u); G[2] = static_cast<std::int32_t>(G[17]) < static_cast<std::int32_t>(G[3]) ? 1u : 0u; const bool lt = G[2] != 0u; G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[17]) ? 1u : 0u; if (lt) { G[4] = G[16]; call_here(rt, ctx, 0x08AC2D10u); G[3] = 0u; if (G[2] == 0u) { finish(); return; } G[3] = word(rt, G[16] + 8u); G[2] = static_cast<std::int32_t>(G[3]) < static_cast<std::int32_t>(G[17]) ? 1u : 0u; } bool fail = false; if (G[2] != 0u) { G[5] = G[17] - G[3]; G[4] = G[16]; call_here(rt, ctx, 0x08AC3570u); fail = G[2] == 0u; } if (!fail) { G[4] = word(rt, G[16]); G[5] = G[18]; call_here(rt, ctx, 0x08C7A858u); fail = static_cast<std::int32_t>(G[2]) < 0; } if (fail) { G[4] = G[16]; call_here(rt, ctx, 0x08AC2CDCu); G[3] = 0u; } else { G[3] = 1u; if (G[2] != 0u) { G[2] = word(rt, G[16] + 8u); G[2] += 1u; put(rt, G[16] + 8u, G[2]); } else G[3] = 0u; } finish(); } } }
-// 0x08AF8750 (a0 = self): when byte +7 is set, func_08B543B4 must accept it (else returns 0). Then, if the sub-object at +0x2C
-// has a non-zero +0x18 float, measures the vector from its point to the one func_08B5A6F0 gives; returns 0 when that distance
-// times the scale +0x18 is below the projection on the direction (+0xC/+0x10/+0x14), else 1.
-void func_08AF8750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}});
-    ctx.gpr[16] = self;
-    const u32 flag = load8(self + 7u);
-    if (flag != 0u) {
-        if (call_set(rt, ctx, 0x08B543B4u, {flag, word(rt, self + 0x28u)}) == 0u) {
-            ctx.gpr[2] = 0u;
-            return;
-        }
-    }
-    const u32 sub = word(rt, self + 0x2Cu);
-    if (sub == 0u || float_at(rt, sub + 0x18u) == 0.0f) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    call_set(rt, ctx, 0x08B5A6F0u, {frame.at(0u), 0x08C92A5Cu});
-    const float dx = float_at(rt, frame.at(0u)) - float_at(rt, sub);
-    put_float(rt, frame.at(0u), dx);
-    const float dy = float_at(rt, frame.at(4u)) - float_at(rt, sub + 4u);
-    put_float(rt, frame.at(4u), dy);
-    const float dz = float_at(rt, frame.at(8u)) - float_at(rt, sub + 8u);
-    put_float(rt, frame.at(8u), dz);
-    const float length_sq = psp_mul(dx, dx) + psp_mul(dy, dy) + psp_mul(dz, dz);
-    const float along = psp_mul(dx, float_at(rt, sub + 0xCu)) + psp_mul(dy, float_at(rt, sub + 0x10u)) + psp_mul(dz, float_at(rt, sub + 0x14u));
-    const float scaled = psp_mul(std::sqrt(length_sq), float_at(rt, sub + 0x18u));
-    ctx.gpr[2] = scaled < along ? 0u : 1u;
-}
 // 0x08B40950 (a0 = self, a1 = pointer to a halfword key, a2 / a3 / t0 = values, t1 = a byte): when func_(vtable +0xA4)(self) is
 // non-zero and the key equals the result of vtable +0x90(self), calls vtable +0x98 of self+0xB0 and returns 1. Otherwise, when
 // the word at key+8 is not negative, calls vtable +0x68 of self+0xB0 and returns 1 if it is non-zero, else 0.
@@ -207,6 +175,5 @@ void func_08B556C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT270(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_270::name, gt::ReturnKind::kind)
 // HOT270(0x08AC35F0u, func_08AC35F0, Word);  // no comparable synthetic case yet
-HOT270(0x08AF8750u, func_08AF8750, Word);
 HOT270(0x08B40950u, func_08B40950, Word);
 HOT270(0x08B556C0u, func_08B556C0, Word);

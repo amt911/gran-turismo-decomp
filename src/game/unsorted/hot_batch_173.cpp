@@ -390,7 +390,6 @@ void func_08AE65FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[
 void func_08AE9E94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = high_half(0x08D40A3Cu); G[7] = word(rt, 0x08D40A3Cu); G[2] = ((G[4] << 3) - G[4]) << 3; G[7] += G[2]; put(rt, G[7] + 0x14u, G[6]); put(rt, G[7] + 0x10u, G[5]); }
 void func_08AEB798(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[2] = high_half(0x08D41ADCu); G[5] = 1u; G[4] = word(rt, 0x08D41ADCu); call_with(rt, ctx, 0x08C7AA08u, 0x10u); }
 void func_08AEB7E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[4] = 0x08D41AE0u; G[5] = 1u; call_with(rt, ctx, 0x08C7A898u, 0x10u); }
-void func_08AFAC58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { G[3] = word(rt, G[4]); put(rt, G[4] + 4u, 0u); G[5] = 0u; G[6] = 0u; put(rt, G[4] + 8u, 0u); G[7] = 0u; G[25] = word(rt, G[3] + 0x34u); G[8] = 0u; jump(ctx, G[25]); }
 // Copy four words from source to dest, then tail-jump to func_08AFEA88 (all four loads happen before the stores).
 void func_08AFEA94(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const u32 dest = ctx.gpr[4];
@@ -583,7 +582,6 @@ HOT173(0x08AE65FCu, func_08AE65FC, Word);
 HOT173(0x08AE9E94u, func_08AE9E94, Word);
 HOT173(0x08AEB798u, func_08AEB798, Word);
 HOT173(0x08AEB7E4u, func_08AEB7E4, Word);
-HOT173(0x08AFAC58u, func_08AFAC58, Word);
 HOT173(0x08AFEA94u, func_08AFEA94, Word);
 HOT173(0x08B0976Cu, func_08B0976C, Word);
 HOT173(0x08B099A4u, func_08B099A4, Word);

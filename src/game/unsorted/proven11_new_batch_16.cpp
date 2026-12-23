@@ -320,32 +320,6 @@ private:
 // 0x08ACB910(this, &block) must answer nonzero for 0x08ACBC78(this, &block) to run with the block word at +0x30
 // cleared. Every failing gate returns 0 in v0.
 
-// 0x08AF1124 (a0 = a begin / end pair): the element count ((end - begin) >> 3) is halved to one; twice the number of
-// halvings goes to 0x08C3EEE0(begin, end, twice), which 0x08C3E9B0(begin, end, twice) finishes. An empty range
-// returns at once.
-void func_08AF1124(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 begin = word(rt, self);
-    const u32 end = word(rt, self + 4u);
-    ctx.gpr[16] = begin;
-    ctx.gpr[17] = end;
-    if (begin == end) {
-        ctx.gpr[2] = 0u;  // the `subu v0, end, begin` in the beq's delay slot
-        return;
-    }
-    s32 count = static_cast<s32>(end - begin) >> 3;
-    u32 halvings = 0u;
-    while (count != 1) {
-        count >>= 1;
-        ++halvings;
-    }
-    const u32 twice = halvings << 1u;
-    call_set(rt, ctx, 0x08C3EEE0u, {begin, end, twice});
-    tail_call(ctx, 0x08C3E9B0u, {begin, end, twice});
-}
-
 // 0x08B0A13C (a0 = object): under the lock at +0x48, packs the bytes of the 16-slot ring at object + 8 from the
 // index at +4 up to the one at +0 into a word (byte n << 8 * n), unlocks and returns it.
 
@@ -387,7 +361,6 @@ void func_08AF1124(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16_p11::name, gt::ReturnKind::kind)
-NEW16(0x08AF1124u, func_08AF1124, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /
 // vadd.q / vrcp.s / vscl.t / vsub.t / vdot.t / vsqrt.s) whose intermediate matrix layout the vfpu helpers cannot
 // express without inventing it; not readable structured C.

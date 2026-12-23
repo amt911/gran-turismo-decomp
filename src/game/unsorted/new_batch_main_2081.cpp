@@ -309,37 +309,6 @@ void func_08B0FFA4(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = dst;
 }
 
-// 0x08AFA2BC: when the list head at +0x34 of a0 is set, calls 0x08AF9DF0 for a (begin, end) pair and walks it, calling
-// 0x08AFA208 per 8-byte entry; v0 is the last callee's value (or 0 when the head is clear).
-void func_08AFA2BC(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x40u);
-    const u32 self = ctx.gpr[4];
-    const u32 a1 = ctx.gpr[5];
-    const u32 a2 = ctx.gpr[6];
-    const u32 a3 = ctx.gpr[7];
-    const u32 t0 = ctx.gpr[8];
-    const u32 sp = ctx.gpr[29];
-    if (word(rt, self + 0x34u) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 s2 = a2 & 0xFFu;
-    const GuestResult r = call_result(rt, ctx, 0x08AF9DF0u, {self, a3, a2, a3});
-    put(rt, sp + 0x10u, r.v0);
-    put(rt, sp + 0x14u, r.v1);
-    put(rt, sp, r.v0);
-    put(rt, sp + 4u, r.v1);
-    u32 ret = r.v0;
-    if (r.v0 != r.v1) {
-        u32 entry = r.v0;
-        do {
-            ret = call(rt, ctx, 0x08AFA208u, {self, a1, s2, word(rt, entry + 4u), t0});
-            entry += 8u;
-        } while (entry != r.v1);
-    }
-    ctx.gpr[2] = ret;
-}
-
 // 0x0886C3A4: reads a table through two callees (0x08B93CD8, 0x08B93D94) and the record's +4 field; returns the word at +0x14
 // of the second callee's result, or 0 when the record's pointer is that result.
 
@@ -362,4 +331,3 @@ NEW2081(0x08B0F3A4u, func_08B0F3A4, Word);
 NEW2081(0x08B0FD48u, func_08B0FD48, Word);
 NEW2081(0x08B0FF00u, func_08B0FF00, Word);
 NEW2081(0x08B0FFA4u, func_08B0FFA4, Word);
-NEW2081(0x08AFA2BCu, func_08AFA2BC, Word);

@@ -591,24 +591,6 @@ void func_08AD6CC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, object + 0x28u, 0u);
     put(rt, object + 0x2Cu, 0u);
 }
-// Polls the word at a0 up to ten times, calling 0x08C7A988(100000) between polls; v0 is the word when it turns non-zero,
-// else the last wait's answer.
-void func_08AEE6E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 pointer = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    ctx.gpr[17] = pointer;
-    for (u32 tries = 1u;; ++tries) {
-        ctx.gpr[16] = tries;
-        const u32 value = word(rt, pointer);
-        if (value != 0u) {
-            ctx.gpr[2] = value;
-            return;
-        }
-        call_set(rt, ctx, 0x08C7A988u, {100000u});
-        if (tries >= 10u) return;
-    }
-}
 // Calls 0x08B344E0(0x08D47420), then the method at +8 of every object in the list from 0x08D47418 (the list's next is at +8),
 // then tail-calls 0x08B3457C(0x08D47420).
 void func_08B093D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1293,7 +1275,6 @@ HOT190(0x08ABF770u, func_08ABF770, Word);
 // HOT190(0x08ACCE9Cu, func_08ACCE9C, Word);  // no comparable synthetic case yet
 HOT190(0x08AD6D28u, func_08AD6D28, Word);
 HOT190(0x08AD6CC4u, func_08AD6CC4, Word);
-HOT190(0x08AEE6E0u, func_08AEE6E0, Word);
 HOT190(0x08B093D4u, func_08B093D4, Word);
 HOT190(0x08B0A340u, func_08B0A340, Word);
 HOT190(0x08B0B154u, func_08B0B154, Word);

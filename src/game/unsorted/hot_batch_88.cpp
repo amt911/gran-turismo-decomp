@@ -298,62 +298,6 @@ inline void vector_reserve(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 void func_08B893E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve<5u>(rt, ctx, 0x07FFFFFFu, 0x08B89238u, 0x08B891ACu); }
 void func_08B894E4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { vector_reserve<4u>(rt, ctx, 0x0FFFFFFFu, 0x08B891ECu, 0x08B891BCu); }
 
-// func_08AE9F98(): builds a sorted copy of the table of (key, value) pairs at D_08CE08AC (terminated by a zero key): D_08D41AC4 = {1, block, n}; the block comes from func_08AD84B4(8 * n, 1) (0: func_08AEA0A4() and v0 = 0), the n pairs are copied into it and
-// func_08B7A3BC(block, n, 8, D_08AE9F78) (a qsort with its compare function) sorts them. v0 = 1.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty table (0x08AE9FC8) and the allocation failing (func_08AEA0A4(), v0 = 0, 0x08AEA094) never occurred.
-void func_08AE9F98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t head = 0x08D41AC4u, table = 0x08CE08ACu;
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[16] = 0x08D40000u;
-    put(rt, head, 1u);
-    ctx.gpr[2] = 1u;
-    ctx.gpr[4] = head;
-    put(rt, head + 4u, 0u);
-    put(rt, head + 8u, 0u);
-    std::uint32_t count = 0u;
-    if (word(rt, table) != 0u) {
-        std::uint32_t entry = table;
-        std::uint32_t key;
-        do {
-            entry += 8u;
-            key = word(rt, entry);
-            put(rt, head + 8u, word(rt, head + 8u) + 1u);
-            ++count;
-        } while (key != 0u);
-    }
-    const std::uint32_t bytes = count << 3u;
-    ctx.gpr[7] = bytes;
-    ctx.gpr[4] = bytes;
-    ctx.gpr[5] = 1u;
-    const std::uint32_t block = call_keep(rt, ctx, 0x08AD84B4u, {bytes, 1u});
-    ctx.gpr[4] = head;
-    put(rt, head + 4u, block);
-    if (block == 0u) {
-        (void)call_keep(rt, ctx, 0x08AEA0A4u, {});
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    if (word(rt, table) != 0u) {
-        std::uint32_t offset = 0u, copied = 0u;
-        std::uint32_t key;
-        do {
-            const std::uint32_t destination = offset + word(rt, head + 4u);
-            put(rt, destination, word(rt, table + offset));
-            ++copied;
-            put(rt, destination + 4u, word(rt, table + offset + 4u));
-            offset = copied << 3u;
-            key = word(rt, table + offset);
-        } while (key != 0u);
-    }
-    ctx.gpr[5] = word(rt, head + 8u);
-    ctx.gpr[4] = word(rt, head + 4u);
-    ctx.gpr[7] = 0x08AE9F78u;
-    ctx.gpr[6] = 8u;
-    (void)call_keep(rt, ctx, 0x08B7A3BCu, {word(rt, head + 4u), word(rt, head + 8u), 8u, 0x08AE9F78u});
-    ctx.gpr[2] = 1u;
-}
-
 // func_08828ABC / func_08828C8C (a family: the accessor pair and the holder maker differ; the second normalises the written value to 0 / 1): a script property of the object o that func_088248E4(sp+4) fills in (null: func_08A5BB7C(D_08C99B4C) first), whose member o[0x14] is the
 // property store p. With argc <= 0 it is a getter: make(sp, get(p)), copied to `out` by func_08A5BAD8 unless it is `out`, destroyed (v0 is that call's); otherwise a setter: the argument object *args (null: func_08A5BB7C(D_08C99B24) first) answers its virtual slot 0x3C and set(p, answer)
 // stores it (v0 is the setter's).
@@ -543,7 +487,6 @@ HOT88(0x08BB9E4Cu, func_08BB9E4C, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08BCF9E4u, func_08BCF9E4, Word);
 HOT88(0x08B893E8u, func_08B893E8, Word);
 HOT88(0x08B894E4u, func_08B894E4, Word);
-HOT88(0x08AE9F98u, func_08AE9F98, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x0897AEE4u, func_0897AEE4, Word);
 // Not registered (every case stops on a held LwMutex (not comparable)): HOT88(0x08A4AE9Cu, func_08A4AE9C, Word);
 HOT88(0x08828ABCu, func_08828ABC, Word);

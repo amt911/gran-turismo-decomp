@@ -212,17 +212,6 @@ void func_08C2822C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = word(rt, record + 0x50u) != 0u ? 1u : 0u;
 }
 
-// func_08AA28DC(this): the holder this[0] (checked, message 0x08CB2B50), then the tail call of its vtable method at offset 0x50 (a0 = holder).
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (the assert call with the message, then the loads go on).
-void func_08AA28DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t holder = checked_holder(rt, ctx, word(rt, ctx.gpr[4]), 0x08CB2B50u);
-    const std::uint32_t method = word(rt, word(rt, holder) + 0x50u);
-    ctx.gpr[2] = method;
-    ctx.gpr[3] = word(rt, holder);  // v1 = the vtable at the jr
-    ctx.gpr[25] = method;
-    tail_call(ctx, method, {holder});
-}
-
 // func_08AA2A74 / func_08AA2AB8(this): the holder this[0] (checked), then its vtable method at offset 0x38 / 0x34 called with a0 = holder; v0 = its result.
 void func_08AA2A74(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const std::uint32_t holder = checked_holder(rt, ctx, word(rt, ctx.gpr[4]), 0x08CB2B50u);
@@ -377,7 +366,6 @@ HOT64(0x08BD2C68u, func_08BD2C68, Word);
 HOT64(0x08BD31D4u, func_08BD31D4, Word);
 HOT64(0x08BD3400u, func_08BD3400, Word);
 HOT64(0x08C2822Cu, func_08C2822C, Word);
-HOT64(0x08AA28DCu, func_08AA28DC, DoubleWord);
 HOT64(0x08AA2A74u, func_08AA2A74, Word);
 HOT64(0x08AA2AB8u, func_08AA2AB8, Word);
 HOT64(0x08B86CA8u, func_08B86CA8, Word);

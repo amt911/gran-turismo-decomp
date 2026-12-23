@@ -116,75 +116,6 @@ void func_089A71C8(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 0x08B01B2C ---
-// a0 = container (words +0x60 begin, +0x64 end, +0x68 capacity; a table pointer at +0x74, a selector half at
-// +0x6C). Builds the 0x54-byte element template at sp+0x50 out of a1..a3, t0, t1 and appends it (growing through
-// 0x08C47924 when end == capacity) — or, with a selector >= 0, copies it over element `selector` of the table.
-// v0 = the element's address.
-void func_08B01B2C(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0xD0u);
-    SavedRegs saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 begin = self + 0x60u;
-    const u32 field = self + 0x6Cu;
-    const u32 element = frame.at(0x50u);
-    const s32 selector = signed_half(rt, self + 0x6Cu);
-
-    put16(rt, frame.at(0xA2u), 0xFFFFFFFFu);
-    put8(rt, frame.at(0x9Cu), ctx.gpr[6]);
-    put8(rt, frame.at(0x9Du), ctx.gpr[7]);
-    put8(rt, frame.at(0x9Eu), ctx.gpr[8]);
-    put8(rt, frame.at(0x9Fu), ctx.gpr[9]);
-    put8(rt, frame.at(0xA0u), ctx.gpr[5]);
-    put(rt, frame.at(0x98u), 0u);
-    put(rt, frame.at(0x94u), 0u);
-    put(rt, frame.at(0x90u), 0u);
-    put(rt, frame.at(0x8Cu), 0u);
-    put(rt, frame.at(0x88u), 0u);
-    put(rt, frame.at(0x84u), 0u);
-
-    u32 result;
-    if (selector == -1) {
-        u32 end = word(rt, begin + 0x4u);
-        if (end == word(rt, begin + 0x8u)) {
-            call(rt, ctx, 0x08C47924u, {begin, end, element});
-            result = word(rt, begin + 0x4u) - 0x54u;
-        } else {
-            if (end != 0u) copy_words(rt, end, element, 0x54u);
-            end = word(rt, begin + 0x4u) + 0x54u;
-            put(rt, begin + 0x4u, end);
-            result = end - 0x54u;
-        }
-    } else {
-        u32 slot = 0u;
-        if (selector >= 0) slot = word(rt, word(rt, self + 0x74u)) + 84u * static_cast<u32>(selector);
-        const u32 table = word(rt, field + 0x8u);
-        put(rt, frame.at(0x4Cu), 0u);
-        put(rt, frame.at(0x00u), word(rt, frame.at(0x40u)));
-        put(rt, frame.at(0x48u), slot);
-        put(rt, frame.at(0x44u), table);
-        put(rt, frame.at(0x04u), table);
-        put(rt, frame.at(0x08u), slot);
-        u32 entry = 0u;
-        if (selector >= 0) entry = word(rt, table) + 84u * static_cast<u32>(selector);
-        put(rt, frame.at(0x0Cu), 0u);
-        put(rt, frame.at(0x10u), word(rt, frame.at(0x30u)));
-        put(rt, frame.at(0x14u), table);
-        put(rt, frame.at(0x18u), entry);
-        put(rt, frame.at(0x38u), entry);
-        put(rt, frame.at(0x34u), table);
-        put(rt, frame.at(0x3Cu), 0u);
-        put(rt, frame.at(0x1Cu), 0u);
-        call(rt, ctx, 0x08C46CB0u, {frame.at(0xB0u), field, frame.at(0x10u)});
-        put(rt, frame.at(0x20u), word(rt, frame.at(0xB0u)));
-        put(rt, frame.at(0x24u), word(rt, frame.at(0xB4u)));
-        put(rt, frame.at(0x28u), word(rt, frame.at(0xB8u)));
-        put(rt, frame.at(0x2Cu), word(rt, frame.at(0xBCu)));
-        copy_words(rt, slot, element, 0x54u);
-        result = slot;
-    }
-    ctx.gpr[2] = result;
-}
-
 // --- 0x08B01D1C ---
 // a0 = a pointer to the container, a1 = where the result goes, a2..a3, t0..t3 and four stack words (sp+0x40,
 // 0x44, 0x48, 0x4C) complete the element description. Looks the element up or inserts it, then stamps the new
@@ -959,7 +890,6 @@ void func_0887F184(Runtime &rt, AllegrexContext &ctx) {
 
 #define MAIN21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_21::name, gt::ReturnKind::kind)
 MAIN21(0x089A71C8u, func_089A71C8, Word);
-MAIN21(0x08B01B2Cu, func_08B01B2C, Word);
 MAIN21(0x08B987B8u, func_08B987B8, Word);
 MAIN21(0x08BAFF8Cu, func_08BAFF8C, Word);
 MAIN21(0x08C2EF40u, func_08C2EF40, Word);

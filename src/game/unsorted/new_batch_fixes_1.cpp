@@ -416,11 +416,6 @@ void walk_nodes(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot_index, u
         node = word(rt, entry_pointer) + 84u * index;
     }
 }
-// 0x08B047D0 (a0 = an object, a1 = a word, a2 = a slot, a3 = a record, t0 = a listener).
-void func_08B047D0(Runtime &rt, AllegrexContext &ctx) {
-    walk_nodes(rt, ctx, ctx.gpr[4], ctx.gpr[6], ctx.gpr[5], ctx.gpr[7], ctx.gpr[8], true);
-}
-
 // 0x08B55F14 (a0 = an object, f12 = degrees): the 4x4 matrix at +0xD00 + 4 * word(+0xD10) is multiplied by a rotation about
 // the third axis (the angle in quarter turns, reduced modulo 4 first: vrot gives the sine and cosine in C000 / C010, C020 and
 // C030 are the unit vectors) and stored back; the words at +0xD18 / +0xD1C are OR'ed with +0xD20 / +0xD24. v0 = 0x3C360B61.
@@ -556,7 +551,6 @@ NEW_FIX1(0x08A8350Cu, func_08A8350C, Word);
 NEW_FIX1(0x08AA9AC8u, func_08AA9AC8, Word);
 NEW_FIX1(0x08B01154u, func_08B01154, Word);
 NEW_FIX1(0x08B2DD2Cu, func_08B2DD2C, Word);
-NEW_FIX1(0x08B047D0u, func_08B047D0, Word);
 NEW_FIX1(0x08B55F14u, func_08B55F14, Word);
 NEW_FIX1(0x08B58178u, func_08B58178, Float);
 NEW_FIX1(0x08B58B10u, func_08B58B10, Word);

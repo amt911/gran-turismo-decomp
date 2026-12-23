@@ -216,71 +216,6 @@ void func_08B4A198(Runtime &, AllegrexContext &ctx) {
 // they are averaged), then a0+0x18 selects which block of state the result is written to.
 s32 mul32(s32 a, s32 b) { return static_cast<s32>(static_cast<u32>(a) * static_cast<u32>(b)); }
 s32 fixed12(s32 a, s32 b) { return mul32(a, b) >> 12; }
-void func_08AEF1D0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 source = ctx.gpr[5];
-    SavedS0 saved0(ctx);
-    SavedS1 saved1(ctx);
-    SavedS2 saved2(ctx);
-    SavedS3 saved3(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[19] = self;
-    ctx.gpr[17] = source;
-    const s32 base = static_cast<s32>((word(rt, source + 0xCu) >> 1) & 0xFFFu);
-    const u32 lookup1 = call(rt, ctx, 0x08AF0E9Cu, {static_cast<u32>(base + 0x600)});
-    const s32 scale_a = fixed12(static_cast<s32>(word(rt, source + 4u)), static_cast<s32>(lookup1));
-    const u32 lookup2 = call(rt, ctx, 0x08AF0E9Cu, {static_cast<u32>(base + 0x200)});
-    const s32 scale_b = fixed12(static_cast<s32>(word(rt, source + 8u)), static_cast<s32>(lookup2));
-    const u32 entry = 0x08CE09D0u + 8u * (2u * word(rt, source + 0x24u) + word(rt, source + 0x1Cu));
-    const s32 raw_a = mul32(scale_b, static_cast<s32>(word(rt, entry + 4u)));
-    const s32 value_a = raw_a >> 12;
-    const s32 raw_b = mul32(scale_a, static_cast<s32>(word(rt, entry)));
-    s32 value_b = raw_b >> 12;
-    s32 value_a_kept = value_a;
-    const u32 product_for_call = mul32(static_cast<s32>(word(rt, source + 8u)), static_cast<s32>(lookup2));
-    if (call(rt, ctx, 0x08AD9860u, {static_cast<u32>(raw_a), product_for_call}) == 0u) {
-        value_a_kept = static_cast<s32>(static_cast<u32>(value_b) + static_cast<u32>(value_a_kept)) >> 1;
-        value_b = value_a_kept;
-    }
-    const s32 selector = static_cast<s32>(word(rt, self + 0x18u));
-    const u32 index = word(rt, self + 0x1Cu);
-    if (selector == 1) {
-        const u32 row = 0x08D41AD0u + 8u * index;
-        const s32 field14 = static_cast<s32>(word(rt, source + 0x14u));
-        const s32 field18 = static_cast<s32>(word(rt, source + 0x18u));
-        rt.memory().store16(row + 0x1A4u, static_cast<u16>(fixed12(value_b, field14)));
-        rt.memory().store16(row + 0x1A6u, static_cast<u16>(fixed12(value_a_kept, field14)));
-        rt.memory().store16(row + 0x1A8u, static_cast<u16>(fixed12(value_b, field18)));
-        rt.memory().store16(row + 0x1AAu, static_cast<u16>(fixed12(value_a_kept, field18)));
-        const u32 state = word(rt, 0x08D41AD0u + 0x4B0u) + 0x6Cu * index;
-        u32 flags = word(rt, state + 4u) | 0x40u;
-        put(rt, state + 4u, flags);
-        put(rt, state + 0x1Cu, static_cast<u32>(fixed12(value_b, field14)));
-        flags |= 0x80u;
-        put(rt, state + 4u, flags);
-        put(rt, state + 0x20u, static_cast<u32>(fixed12(value_a_kept, field14)));
-        flags |= 0x100u;
-        put(rt, state + 4u, flags);
-        put(rt, state + 0x24u, static_cast<u32>(fixed12(value_b, field18)));
-        put(rt, state + 0x28u, static_cast<u32>(fixed12(value_a_kept, field18)));
-        flags |= 0x200u;
-        put(rt, state + 4u, flags);
-        ctx.gpr[2] = flags;
-        return;
-    }
-    if (selector == 2) {
-        const u32 row = 0x08D41AD0u + 8u * index;
-        const s32 field14 = static_cast<s32>(word(rt, source + 0x14u));
-        rt.memory().store16(row + 0x2A4u, static_cast<u16>(fixed12(value_b, field14)));
-        rt.memory().store16(row + 0x2A6u, static_cast<u16>(fixed12(value_a_kept, field14)));
-        const s32 second = fixed12(value_a_kept, field14);
-        const s32 first = fixed12(value_b, field14);
-        call(rt, ctx, 0x08AEDB60u, {index, static_cast<u32>(first), static_cast<u32>(second)});
-        return;
-    }
-    ctx.gpr[2] = 2u;
-}
-
 // ---- 0x0886DB78: constructor of a large object (vtable 0x08CBF748, then 0x08CC6850) ----
 // Allocates a 0x338-byte body with 08B62344, initialises its member blocks through the member constructors, zeroes the
 // arrays and small blocks, copies a 14-byte run from 0x08C9F754, and parks the body at this+4. v0 = body + 0x330.
@@ -335,7 +270,6 @@ NEW24(0x08BC1538u, func_08BC1538, Word);
 NEW24(0x08BD045Cu, func_08BD045C, Word);
 NEW24(0x08BD06E8u, func_08BD06E8, Word);
 NEW24(0x08B4A198u, func_08B4A198, Float);
-NEW24(0x08AEF1D0u, func_08AEF1D0, Word);
 NEW24(0x08BD972Cu, func_08BD972C, Word);
 NEW24(0x08BD99B4u, func_08BD99B4, Word);
 //// END REGISTRATIONS

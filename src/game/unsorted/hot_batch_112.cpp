@@ -536,49 +536,6 @@ void func_08AC9B54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = item + 0x28u;
 }
 
-// func_08AEC030(count, name) -> 1 when the subsystem with its state at 0x08D41F64.. starts, else 0 (after a cleanup):
-// func_08B83CE8(name) must not fail (logs 0x553 otherwise); func_08B8443C(1, 0), func_08B844D0(0, 0); count records of
-// 0x6C bytes from func_08AD84B4(.., 1) go to 0x08D41F80 (count at 0x08D41F84); the Sony stub func_08C7A998(0x08C92084, 0,
-// 1, 1, 0) gives the handle at 0x08D41F6C (logs 0x569 when negative); 0x08D41F64 = 1. The logs go through
-// func_08AD83B8(the word at 0x08CDFB40, 0x08C91F50, line, message) when bit 0 of 0x08CDFB3C is set; the cleanup deletes a
-// valid handle (func_08C7A9E0), frees the records (func_08AD85C8) and runs func_08B84698().
-void func_08AEC030(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kHandle = 0x08D41F6Cu;
-    constexpr std::uint32_t kRecords = 0x08D41F80u;
-    const std::uint32_t count = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    const auto log = [&](std::uint32_t line, std::uint32_t message) {
-        if ((word(rt, 0x08CDFB3Cu) & 1u) != 0u) call_set(rt, ctx, 0x08AD83B8u, {word(rt, 0x08CDFB40u), 0x08C91F50u, line, message});
-    };
-    const auto cleanup = [&] {
-        if (signed_of(word(rt, kHandle)) >= 0) call_set(rt, ctx, 0x08C7A9E0u, {word(rt, kHandle)});
-        if (word(rt, kRecords) != 0u) call_set(rt, ctx, 0x08AD85C8u, {word(rt, kRecords)});
-        call_set(rt, ctx, 0x08B84698u, {});
-        ctx.gpr[2] = 0u;
-    };
-    put(rt, kHandle, 0xFFFFFFFFu);
-    const std::uint32_t opened = call_set(rt, ctx, 0x08B83CE8u, {ctx.gpr[5]});
-    if (signed_of(opened) < 0) {
-        log(0x553u, 0x08C920BCu);
-        return cleanup();
-    }
-    ctx.gpr[8] = opened;
-    call_set(rt, ctx, 0x08B8443Cu, {1u, 0u});
-    call_set(rt, ctx, 0x08B844D0u, {0u, 0u});
-    put(rt, 0x08D41F84u, count);
-    const std::uint32_t records = call_set(rt, ctx, 0x08AD84B4u, {count * 0x6Cu, 1u});
-    put(rt, kRecords, records);
-    if (records == 0u) return cleanup();
-    const std::uint32_t handle = call_set(rt, ctx, 0x08C7A998u, {0x08C92084u, 0u, 1u, 1u, 0u});
-    put(rt, kHandle, handle);
-    if (signed_of(handle) < 0) {
-        log(0x569u, 0x08C9209Cu);
-        return cleanup();
-    }
-    put(rt, 0x08D41F64u, 1u);
-    ctx.gpr[2] = 1u;
-}
-
 // func_08C4B5C8(out, v, m) (a leaf): out = the 3x3 row-major matrix m times the vector v, each row summed as
 // ((v0 x m0 + 0) + v1 x m1) + v2 x m2; when out is m itself the three rows are computed before any is stored, otherwise
 // row by row (re-reading v after each store, as the asm does).
@@ -2634,7 +2591,6 @@ HOT112(0x088A6DE4u, func_088A6DE4, Word);
 // HOT112(0x088D57A0u, func_088D57A0, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT112(0x0897F1D8u, func_0897F1D8, Word);
 // HOT112(0x08AC9B54u, func_08AC9B54, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
-HOT112(0x08AEC030u, func_08AEC030, Word);
 // HOT112(0x08C4B5C8u, func_08C4B5C8, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 // HOT112(0x08AF5164u, func_08AF5164, Word);  // batch 112: compared 0 in the full gate (reached by the probe, but no case of it was comparable)
 HOT112(0x088D6FD4u, func_088D6FD4, Word);

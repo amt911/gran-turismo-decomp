@@ -1109,25 +1109,6 @@ void func_08AEB770(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08C7AA20u, {word(rt, 0x08D41ADCu), 1u, 0u});
 }
 
-// Virtual call (+0x30) on the object at +8, or keeps a1 at +4.
-void func_08AF4060(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 value = ctx.gpr[5];
-    const u32 object = word(rt, self + 0x8u);
-    ctx.gpr[2] = object;
-    ctx.gpr[3] = self;
-    ctx.gpr[4] = object;
-    if (object != 0u) {
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x30u);
-        ctx.gpr[2] = table;
-        ctx.gpr[25] = method;
-        gt::tail_call(ctx, method, {object, value});
-    } else {
-        put(rt, self + 0x4u, value);
-    }
-}
-
 // Takes the current pair of the table and hands it to func_08B28C74.
 void func_08B1734C(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1615,7 +1596,6 @@ SHAPE7(0x08AC4690u, func_08AC4690, Word);
 SHAPE7(0x08ACFF00u, func_08ACFF00, Word);
 SHAPE7(0x08ACFF28u, func_08ACFF28, Word);
 SHAPE7(0x08AEB770u, func_08AEB770, Word);
-SHAPE7(0x08AF4060u, func_08AF4060, Word);
 SHAPE7(0x08B1734Cu, func_08B1734C, Word);
 SHAPE7(0x08B76080u, func_08B76080, Word);
 SHAPE7(0x08B973E0u, func_08B973E0, Word);

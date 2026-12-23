@@ -84,35 +84,6 @@ constexpr u32 kNodeSize = 84u;
 constexpr u32 kNodeNext = 0x52u;
 u32 node_at(Runtime &rt, u32 container, s32 index) { return word(rt, container + kNodeTable) + kNodeSize * static_cast<u32>(index); }
 
-// 0x08B011F0: the first node of the list whose bytes +0x50 / +0x4C / +0x4D / +0x4E / +0x4F equal a2 (unsigned) / a3 (signed) /
-// t0 (unsigned) / t1 (signed) / t2 (unsigned); 0 when none.
-void func_08B011F0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x30u);
-    const u32 holder = ctx.gpr[4];
-    const u32 container = ctx.gpr[5];
-    const u32 key0 = ctx.gpr[6];
-    const u32 key1 = ctx.gpr[7];
-    const u32 key2 = ctx.gpr[8];
-    const u32 key3 = ctx.gpr[9];
-    const u32 key4 = ctx.gpr[10];
-    const s32 first = signed_half_at(rt, holder + 4u);
-    ctx.gpr[2] = 0u;
-    if (first < 0) return;
-    u32 node = node_at(rt, container, first);
-    while (node != 0u) {
-        if (byte_at(rt, node + 0x50u) == key0 && static_cast<u32>(signed_byte_at(rt, node + 0x4Cu)) == key1 &&
-            byte_at(rt, node + 0x4Du) == key2 && static_cast<u32>(signed_byte_at(rt, node + 0x4Eu)) == key3 &&
-            byte_at(rt, node + 0x4Fu) == key4) {
-            ctx.gpr[2] = node;
-            return;
-        }
-        const s32 next_index = signed_half_at(rt, node + kNodeNext);
-        if (next_index < 0) break;
-        node = node_at(rt, container, next_index);
-    }
-    ctx.gpr[2] = 0u;
-}
-
 // 0x08C47208 / 0x08C47338: the search over an array of words that unrolls by four: the first element in [a0, a1) equal to the
 // word a2 points at (its address), else a1. A range of less than four elements is looked at by its element count, so a count
 // of 0 or less answers a1 without reading a2.
@@ -298,7 +269,6 @@ void func_089F63BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 #define HOT342(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_342::name, gt::ReturnKind::kind)
 HOT342(0x08B33AF4u, func_08B33AF4, Word);
-HOT342(0x08B011F0u, func_08B011F0, Word);
 HOT342(0x08C47208u, func_08C47208, Word);
 HOT342(0x08C47338u, func_08C47338, Word);
 HOT342(0x08B94A58u, func_08B94A58, Word);

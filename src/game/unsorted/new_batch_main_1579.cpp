@@ -207,19 +207,6 @@ void func_08AB7E50(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = found ? 1u : 0u;
 }
 
-void func_08B02018(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = ctx.gpr[4];
-    const u32 record = ctx.gpr[5];
-    const u32 r = call(rt, ctx, 0x08B01B2Cu, {self, ctx.gpr[6], ctx.gpr[7], ctx.gpr[8], ctx.gpr[9], ctx.gpr[10]});
-    if (r != 0u) {
-        put16(rt, r + 0x52u, half_at(rt, record + 4u));
-        const s32 delta = static_cast<s32>(r - word(rt, self + 0x60u)) >> 2;
-        put16(rt, record + 4u, static_cast<u32>(delta) * 0x3CF3CF3Du);
-    }
-    ctx.gpr[2] = r;
-}
-
 void func_08B345D8(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     const u32 self = ctx.gpr[4];
@@ -393,7 +380,6 @@ NEWM(0x08A11F30u, func_08A11F30, Word);
 NEWM(0x08A2DDE4u, func_08A2DDE4, Word);
 NEWM(0x08A6D420u, func_08A6D420, Word);
 NEWM(0x08AB7E50u, func_08AB7E50, Word);
-NEWM(0x08B02018u, func_08B02018, Word);
 NEWM(0x08B345D8u, func_08B345D8, Word);
 NEWM(0x08B8E808u, func_08B8E808, Word);
 NEWM(0x08B934E0u, func_08B934E0, Word);

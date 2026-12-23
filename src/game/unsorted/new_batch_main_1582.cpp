@@ -170,31 +170,6 @@ void func_08A895CC(Runtime &rt, AllegrexContext &ctx) {
     }
 }
 
-void func_08AFCFEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 first = word(rt, self);
-    if (first == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 a3 = word(rt, self + 4u);
-        const u32 v1 = word(rt, self + 8u);
-        const u32 vt = word(rt, first);
-        put(rt, first + 4u, a3);
-        put(rt, first + 8u, v1);
-        const u32 fn = word(rt, vt + 0x34u);
-        call_indirect(rt, ctx, fn, {first, 0u, 0u, a3});
-    }
-    const u32 obj = word(rt, self);
-    const u32 t0 = word(rt, self + 0x18u);
-    ctx.gpr[8] = t0;
-    const u32 vt2 = word(rt, obj);
-    const u32 fn2 = word(rt, vt2 + 0x34u);
-    tail_call(ctx, fn2, {obj, word(rt, self + 0xCu), word(rt, self + 0x10u), word(rt, self + 0x14u)});
-}
-
 
 
 // Walks sixteen bucket heads; each node is (next at +0xC, end at +4): total of (end - node) less 0x10 per node.
@@ -339,7 +314,6 @@ NEWM(0x089D9F7Cu, func_089D9F7C, Word);
 NEWM(0x08AC27D8u, func_08AC27D8, Word);
 NEWM(0x08ADB988u, func_08ADB988, Word);
 NEWM(0x08A895CCu, func_08A895CC, Word);
-NEWM(0x08AFCFECu, func_08AFCFEC, Word);
 NEWM(0x088DB348u, func_088DB348, Word);
 NEWM(0x0891A2C0u, func_0891A2C0, Word);
 NEWM(0x08B09E70u, func_08B09E70, Word);

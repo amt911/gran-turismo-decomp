@@ -944,29 +944,6 @@ void func_08AF826C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     if (above_half) return;
     ctx.gpr[2] = ctx.fpr[0] < ctx.fpr[12] ? 2u : 3u;
 }
-// 0x08B08450: calls the virtual at vtable+0xD4 of a0, zeroes the words at +0x2C and +0x30 of each of 16 eight-byte slots from +0x2C,
-// then tail-calls the virtual at vtable+0xD8 with a0 = the object.
-void func_08B08450(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 target;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        ctx.gpr[16] = ctx.gpr[4];
-        ctx.gpr[2] = word(rt, ctx.gpr[4]);
-        ctx.gpr[3] = word(rt, ctx.gpr[2] + 0xD4u);
-        call_here(rt, ctx, ctx.gpr[3]);
-        const u32 self = ctx.gpr[16];
-        for (u32 i = 0u; i != 16u; ++i) {
-            put(rt, self + 0x2Cu + 8u * i, 0u);
-            put(rt, self + 0x30u + 8u * i, 0u);
-        }
-        ctx.gpr[2] = word(rt, self);
-        ctx.gpr[3] = 16u;
-        ctx.gpr[4] = self;
-        target = word(rt, ctx.gpr[2] + 0xD8u);
-    }
-    jump(ctx, target);
-}
 // 0x08B0A744: 0x08B0A5F0() returns an object; its vtable entry at +0x8C is called with (object, 0) and the pair
 // (result, vtable) is returned — or (-1, -1) when the object is null or both the result and the vtable word are 0.
 void func_08B0A744(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1533,7 +1510,6 @@ HOT187(0x08AEFCF0u, func_08AEFCF0, Word);
 HOT187(0x08AF826Cu, func_08AF826C, Word);
 HOT187(0x08AF8C54u, func_08AF8C54, Word);
 HOT187(0x08B0157Cu, func_08B0157C, Word);
-HOT187(0x08B08450u, func_08B08450, Word);
 HOT187(0x08B097ACu, func_08B097AC, Word);
 HOT187(0x08B0A744u, func_08B0A744, DoubleWord);
 HOT187(0x08B0D4B8u, func_08B0D4B8, Word);

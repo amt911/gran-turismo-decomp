@@ -200,39 +200,6 @@ void func_08AF0E9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = low + sra((high - low) * fraction, 3);
 }
-// Sums four 0x08BBBEC4 results (the a0 record's +0x00, +0x0C, +0x18, +0x24 against a1 +0x38/+0x50 and a2 +0x38/+0x50)
-// and subtracts f12 times f14 clamped to [-f13, f13].
-void func_08B061D8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 record = ctx.gpr[4];
-    const u32 other = ctx.gpr[5];
-    const u32 partner = ctx.gpr[6];
-    const float scale = ctx.fpr[12];
-    const float bound = ctx.fpr[13];
-    const float offset = ctx.fpr[14];
-    GuestFrame frame(ctx, 0x30u);
-    SavedRegisters saved(rt, ctx, frame,
-                         {{31u, 0xCu}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}, {54u, 0x18u},
-                          {55u, 0x1Cu}, {56u, 0x20u}, {57u, 0x24u}});
-    ctx.gpr[16] = record;
-    ctx.gpr[17] = other;
-    ctx.gpr[18] = partner;
-    ctx.fpr[25] = scale;
-    ctx.fpr[23] = bound;
-    ctx.fpr[24] = offset;
-    const auto distance = [&](u32 a, u32 b) {
-        call_set(rt, ctx, 0x08BBBEC4u, {a, b});
-        return ctx.fpr[0];
-    };
-    const float d1 = distance(record, other + 0x38u);
-    const float d2 = distance(record + 0xCu, other + 0x50u);
-    const float d3 = distance(record + 0x18u, partner + 0x38u);
-    const float d4 = distance(record + 0x24u, partner + 0x50u);
-    float clamped = -bound;
-    if (!(offset < clamped)) clamped = offset;
-    if (!(clamped < bound)) clamped = bound;
-    ctx.fpr[1] = clamped;
-    ctx.fpr[0] = ((d1 + d2) + (d3 + d4)) - clamped * scale;
-}
 // Runs 0x08B0CE58 and 0x08B15C84 on the temporary at sp+0, then 0x08B0EA48 with the record at a1. A record it answers gets
 // the words of a2 (+0 and +4) into the temporary, 0x08B0DE3C, its +0x7C word cleared, and its +0xA8 block copied into the object
 // (0x3C bytes), then 0x08B0EA58 on the record. 0x08B159F4 runs on the temporary last and the object is answered.
@@ -467,7 +434,6 @@ HOT237(0x0882A954u, func_0882A954, Word);
 // HOT237(0x089FB48Cu, func_089FB48C, Word);  // no comparable synthetic case yet
 // HOT237(0x08A083F0u, func_08A083F0, Word);  // no comparable synthetic case yet
 HOT237(0x08AF0E9Cu, func_08AF0E9C, Word);
-HOT237(0x08B061D8u, func_08B061D8, Float);
 HOT237(0x08B15CB8u, func_08B15CB8, Word);
 HOT237(0x08B73CB8u, func_08B73CB8, Word);
 HOT237(0x08BF5450u, func_08BF5450, Word);

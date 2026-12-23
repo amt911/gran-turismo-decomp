@@ -277,17 +277,6 @@ void func_08AF11AC(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = object;
 }
 
-// Jumps to one of two routines by the low byte of the sixth argument.
-void func_08AF3E2C(Runtime &, AllegrexContext &ctx) {
-    const u32 flag = ctx.gpr[9] & 0xFFu;
-    ctx.gpr[9] = flag;
-    if (flag != 0u) {
-        gt::tail_call(ctx, 0x08AF3300u, {});
-        return;
-    }
-    gt::tail_call(ctx, 0x08AF3870u, {});
-}
-
 // Word +0x40 of the object's table when the flag is set, else 0.
 void func_08B08A3C(Runtime &rt, AllegrexContext &ctx) {
     const u32 flag = ctx.gpr[5] & 0xFFu;
@@ -674,7 +663,6 @@ SHAPE34(0x08A61A84u, func_08A61A84, Word);
 SHAPE34(0x08ABD198u, func_08ABD198, Word);
 SHAPE34(0x08AC2B90u, func_08AC2B90, Word);
 SHAPE34(0x08AF11ACu, func_08AF11AC, Word);
-SHAPE34(0x08AF3E2Cu, func_08AF3E2C, Word);
 SHAPE34(0x08B08A3Cu, func_08B08A3C, Word);
 SHAPE34(0x08B15530u, func_08B15530, Word);
 SHAPE34(0x08B15B98u, func_08B15B98, Word);

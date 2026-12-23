@@ -442,20 +442,6 @@ void func_08ADF518(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08ADEBA0u, {0x4u, 0xFFFFFFFFu, ctx.gpr[4], ctx.gpr[5], ctx.gpr[6], 0x08C91108u});
 }
 
-// Appends a 16-byte record to the table of the object a0 points to.
-void func_08AF2AEC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = word(rt, ctx.gpr[4]);
-    const u32 count = word(rt, table + 0xA4u);
-    const u32 slot = table + (count << 4) + 0x60u;
-    put(rt, table + 0xA4u, count + 1u);
-    put(rt, slot + 0x4u, ctx.gpr[5]);
-    put(rt, slot + 0x10u, ctx.gpr[8]);
-    put(rt, slot + 0x8u, ctx.gpr[6]);
-    put(rt, slot + 0xCu, ctx.gpr[7]);
-    ctx.gpr[2] = slot;
-    ctx.gpr[3] = count + 1u;
-}
-
 // True when the value lies in the global range.
 void func_08AF7C24(Runtime &rt, AllegrexContext &ctx) {
     const s32 high_side = static_cast<s32>(ctx.gpr[4]);
@@ -867,7 +853,6 @@ SHAPE37(0x08AC08A0u, func_08AC08A0, Word);
 SHAPE37(0x08ADBCF4u, func_08ADBCF4, Word);
 SHAPE37(0x08ADDA2Cu, func_08ADDA2C, Word);
 SHAPE37(0x08ADF518u, func_08ADF518, Word);
-SHAPE37(0x08AF2AECu, func_08AF2AEC, Word);
 SHAPE37(0x08AF7C24u, func_08AF7C24, Word);
 SHAPE37(0x08AF7C58u, func_08AF7C58, Word);
 SHAPE37(0x08AF95B4u, func_08AF95B4, Void);

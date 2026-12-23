@@ -1139,25 +1139,6 @@ void func_08AF10C4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 4u, cursor);
     ctx.gpr[3] = cursor;
 }
-void func_08AF8A50(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 result = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        const u32 self = G[4];
-        G[16] = self;
-        call_set(rt, ctx, 0x08B537BCu, {word(rt, word(rt, self + 0x2Cu) + 0x30u)});
-        u32 flags = word(rt, self);
-        if ((flags & 0x20u) != 0u) {
-            call_set(rt, ctx, 0x08B5281Cu, {word(rt, self + 0x10u)});
-            call_set(rt, ctx, 0x08B5281Cu, {word(rt, self + 0x1Cu)});
-            flags = word(rt, self);
-        }
-        result = ((flags >> 12u) << 12u) | (flags & 0xFDFu);
-        put(rt, self, result);
-        G[2] = result;
-    }
-}
 void func_08AFBF8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float p0 = float_at(rt, G[4]);
     const float p1 = float_at(rt, G[4] + 4u);
@@ -1954,7 +1935,6 @@ HOT189(0x08ADB33Cu, func_08ADB33C, Word);
 HOT189(0x08AE6E94u, func_08AE6E94, Word);
 HOT189(0x08AEFA5Cu, func_08AEFA5C, Float);
 HOT189(0x08AF10C4u, func_08AF10C4, Word);
-HOT189(0x08AF8A50u, func_08AF8A50, Word);
 HOT189(0x08AFBF8Cu, func_08AFBF8C, Float);
 HOT189(0x08B014BCu, func_08B014BC, Word);
 HOT189(0x08B0A034u, func_08B0A034, Word);

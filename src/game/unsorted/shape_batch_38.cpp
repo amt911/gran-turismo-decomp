@@ -688,19 +688,6 @@ void func_08949A68(Runtime &rt, AllegrexContext &ctx) {
     put_float(rt, 0x08CDE088u, static_cast<float>(first) / 100.0f);
 }
 
-// Pops the top 16-byte entry of a stack into four out words.
-void func_08AF2B20(Runtime &rt, AllegrexContext &ctx) {
-    const u32 stack = word(rt, ctx.gpr[4]);
-    const u32 count = word(rt, stack + 0xA4u) - 1u;
-    put(rt, stack + 0xA4u, count);
-    const u32 entry = stack + (count << 4) + 0x60u;
-    put(rt, ctx.gpr[5], word(rt, entry + 0x4u));
-    put(rt, ctx.gpr[6], word(rt, entry + 0x8u));
-    put(rt, ctx.gpr[7], word(rt, entry + 0xCu));
-    ctx.gpr[2] = word(rt, entry + 0x10u);
-    put(rt, ctx.gpr[8], ctx.gpr[2]);
-}
-
 // Reverses the bytes of each word of an array.
 void func_08AFC784(Runtime &rt, AllegrexContext &ctx) {
     u32 at = ctx.gpr[4];
@@ -924,7 +911,6 @@ SHAPE38(0x088F6C10u, func_088F6C10, Void);
 SHAPE38(0x088FDB58u, func_088FDB58, Float);
 SHAPE38(0x088FDD90u, func_088FDD90, Float);
 SHAPE38(0x08949A68u, func_08949A68, Void);
-SHAPE38(0x08AF2B20u, func_08AF2B20, Void);
 SHAPE38(0x08AFC784u, func_08AFC784, Void);
 SHAPE38(0x08B4A95Cu, func_08B4A95C, Void);
 SHAPE38(0x08B4E6BCu, func_08B4E6BC, Void);
