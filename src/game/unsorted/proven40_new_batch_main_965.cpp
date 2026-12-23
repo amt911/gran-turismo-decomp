@@ -279,35 +279,6 @@ void release_shared(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 sink) {
 // when it reaches zero the object's virtual +8 runs and its count at +8 falls the same way (virtual +0xC at zero). The
 // counts are the PSP's ll/sc pair, a plain add in a single-threaded run; v0 ends as the last `ll`/`sc` pair left it.
 
-// 0x08BAD7F0 (a0 = this): the two vtable words 0x08CC2460 (at +0) and 0x08CC2590 / 0x08CC26B4 (at +0x3698), then the 4
-// objects at this + 0x375C (stride -0x14) and the 4 at this + 0x3698 + 0x6C (stride -0x1C) are destroyed through their
-// first virtual. The block's own words become 0x08CBF428 / 0x08CC16A0, 0x0889E9F4(this + 4) finishes and the vtable at
-// +0 becomes 0x08CC24F0, which is v0.
-void func_08BAD7F0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 block = self + 0x3698u;  // s4
-    ctx.gpr[19] = self;
-    ctx.gpr[20] = block;
-    put(rt, self, 0x08CC2460u);
-    put(rt, block, 0x08CC2590u);
-    put(rt, block + 4u, 0x08CC26B4u);
-    for (u32 index = 0u; index < 4u; ++index) {
-        const u32 entry = self + 0x375Cu - index * 0x14u;
-        (void)call_indirect(rt, ctx, word(rt, word(rt, entry)), {entry});
-    }
-    for (u32 index = 0u; index < 4u; ++index) {
-        const u32 entry = block + 0x6Cu - index * 0x1Cu;
-        (void)call_indirect(rt, ctx, word(rt, word(rt, entry)), {entry});
-    }
-    put(rt, block, 0x08CBF428u);
-    put(rt, block + 4u, 0x08CC16A0u);
-    call_set(rt, ctx, 0x0889E9F4u, {self + 4u});
-    put(rt, self, 0x08CC24F0u);
-    ctx.gpr[2] = 0x08CC24F0u;
-}
-
 // 0x08BEAE1C (a0 = this, a1 = the output string, a2 = pointer to the object, t0 = a source object): two scales come from
 // 0x08AA2898(t0) and 0x08AA2898(t0 + 4) (f21 and f20). The object (word(a2)) goes to the member described by the pair at
 // this + 0x14 / +0x18 (bit 0 of the second word = a virtual whose vtable is at word(object + (pair >> 1))), whose answer
@@ -324,4 +295,3 @@ void func_08BAD7F0(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW965(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_965_p40::name, gt::ReturnKind::kind)
-NEW965(0x08BAD7F0u, func_08BAD7F0, Word);

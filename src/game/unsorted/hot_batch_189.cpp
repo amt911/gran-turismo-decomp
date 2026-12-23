@@ -1211,27 +1211,6 @@ void func_08B1205C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B2C720: calls func_08B2C4A4(a0, next-link distance) and gets an index; the slot at a0 + index*4 takes the link at
 // +0xC of a1's node (or its +0x10 when a1's +8 is null), and that link's +8 takes the node. Returns the slot.
 void func_08B2DD88(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; { GuestFrame frame(ctx, 0x10u); G[16] = high_half(0x08CE0C78u); G[2] = word(rt, 0x08CE0C78u); G[17] = high_half(0x08D68D64u); G[4] = G[2]; if (static_cast<std::int32_t>(G[2]) >= 0) { call_here(rt, ctx, 0x08C7AF68u); G[3] = 0xFFFFFFFFu; put(rt, 0x08CE0C78u, G[3]); } G[2] = word(rt, 0x08D68D64u); G[4] = G[2]; if (static_cast<std::int32_t>(G[2]) > 0) { call_here(rt, ctx, 0x08C7A9C0u); put(rt, 0x08D68D64u, 0u); } } G[16] = s0; G[17] = s1; }
-// 0x08B321C8: once per session (flag byte at 0x08D6916C): calls func_08C7ADF8(0x40000, 0x11, 0, 0x11, 0) and sets the flag when
-// it returns >= 0. Returns 1 when the flag is set or that call succeeded, 0 when it failed.
-void func_08B321C8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    u32 result = 1u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        G[16] = 0x08D70000u;
-        if (load8(0x08D6916Cu) == 0u) {
-            const u32 status = call_set(rt, ctx, 0x08C7ADF8u, {0x40000u, 0x11u, 0u, 0x11u, 0u});
-            if (static_cast<s32>(status) < 0) {
-                result = 0u;
-            } else {
-                store8(0x08D6916Cu, 1u);
-                result = 1u;
-            }
-        }
-        G[2] = result;
-        G[3] = result;
-    }
-}
 // 0x08B324CC: one-shot state word at 0x08D69168: state 1 calls func_08B32350, state 2 calls func_08B32460, and the word is
 // cleared to 0 in every case.
 void func_08B324CC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1414,29 +1393,6 @@ void func_08B768A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, 0x08D72CF8u, record);
     put(rt, 0x08D72CECu, value);
     jump(ctx, 0x08C7A8A8u);
-}
-// When the halfword at a0+0xE has bit 0 clear: call 0x08AF802C(a0), then tail-call the function at a2 with a0 = a1 and a1 = the
-// result. Otherwise return.
-void func_08BA5FA0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    bool tail = false;
-    u32 continuation = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
-        const u32 object = ctx.gpr[4];
-        const u32 target = ctx.gpr[5];
-        continuation = ctx.gpr[6];
-        const u32 flag = load16(object + 0xEu) & 1u;
-        ctx.gpr[2] = flag;
-        if (flag == 0u) {
-            call_here(rt, ctx, 0x08AF802Cu);
-            ctx.gpr[4] = target;
-            ctx.gpr[5] = ctx.gpr[2];
-            ctx.gpr[25] = continuation;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, continuation);
 }
 void func_08BDD878(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -1775,7 +1731,6 @@ HOT189(0x08AFBF8Cu, func_08AFBF8C, Float);
 HOT189(0x08B014BCu, func_08B014BC, Word);
 HOT189(0x08B1205Cu, func_08B1205C, Word);
 // HOT189(0x08B2DD88u, func_08B2DD88, Word);  // no comparable synthetic case yet
-HOT189(0x08B321C8u, func_08B321C8, Word);
 HOT189(0x08B324CCu, func_08B324CC, Word);
 // HOT189(0x08B343D0u, func_08B343D0, DoubleWord);  // no comparable synthetic case yet
 HOT189(0x08B39484u, func_08B39484, Word);
@@ -1786,7 +1741,6 @@ HOT189(0x08B5F258u, func_08B5F258, Word);
 HOT189(0x08B64FC4u, func_08B64FC4, Word);
 HOT189(0x08B65038u, func_08B65038, Word);
 HOT189(0x08B768A4u, func_08B768A4, Word);
-HOT189(0x08BA5FA0u, func_08BA5FA0, Word);
 HOT189(0x08BDD878u, func_08BDD878, Word);
 // HOT189(0x08BDDC68u, func_08BDDC68, Word);  // no comparable synthetic case yet
 HOT189(0x08C0DC90u, func_08C0DC90, Word);

@@ -222,64 +222,6 @@ void func_08959B58(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         ctx.gpr[2] = record;
     }
 }
-// 0x08B76940 (a0 = the key; v0 = the removed node, or 0 for a null key or a key whose first word is 0): under the lock 0x08C7A888 / 0x08C7A8A8 (the token kept in the word
-// 0x08D72CEC) unlinks the first node whose word +0xC equals the key from the list at 0x08D72CF8 (next link at +0x14), or else from the list at 0x08D72CF4: there a node
-// with bit 0 of its word +0x10 set matches when the key equals the first word of the object at +0xC, and its object is released with 0x08B35254 after the node is unlinked.
-// A key found in neither list calls 0x08C7A8A8, 0x08B77B04 (stores its result in the last link slot and goes on if it returns), releases word(0xC) and unlocks.
-void func_08B76940(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr u32 kToken = 0x08D72CECu;
-    constexpr u32 kFirstList = 0x08D72CF8u;
-    constexpr u32 kSecondList = 0x08D72CF4u;
-    const u32 key = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x4u}, {31u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}});
-    ctx.gpr[17] = key;
-    if (key == 0u || word(rt, key) == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 token = call_set(rt, ctx, 0x08C7A888u, {});
-    ctx.gpr[4] = token;
-    put(rt, kToken, token);
-    u32 slot = kFirstList;
-    u32 node = word(rt, slot);
-    while (node != 0u) {
-        if (word(rt, node + 0xCu) == key) {
-            put(rt, slot, word(rt, node + 0x14u));
-            call_set(rt, ctx, 0x08C7A8A8u, {word(rt, kToken)});
-            ctx.gpr[2] = node;
-            return;
-        }
-        slot = node + 0x14u;
-        node = word(rt, node + 0x14u);
-    }
-    slot = kSecondList;
-    node = word(rt, slot);
-    while (node != 0u) {
-        if ((word(rt, node + 0x10u) & 1u) != 0u) {
-            if (word(rt, word(rt, node + 0xCu)) == key) {
-                put(rt, slot, word(rt, node + 0x14u));
-                call_set(rt, ctx, 0x08B35254u, {word(rt, node + 0xCu)});
-                call_set(rt, ctx, 0x08C7A8A8u, {word(rt, kToken)});
-                ctx.gpr[2] = node;
-                return;
-            }
-        } else if (word(rt, node + 0xCu) == key) {
-            put(rt, slot, word(rt, node + 0x14u));
-            call_set(rt, ctx, 0x08C7A8A8u, {word(rt, kToken)});
-            ctx.gpr[2] = node;
-            return;
-        }
-        slot = node + 0x14u;
-        node = word(rt, node + 0x14u);
-    }
-    call_set(rt, ctx, 0x08C7A8A8u, {token});
-    call_set(rt, ctx, 0x08B77B04u, {});
-    put(rt, slot, ctx.gpr[2]);
-    call_set(rt, ctx, 0x08B35254u, {word(rt, node + 0xCu)});
-    call_set(rt, ctx, 0x08C7A8A8u, {word(rt, kToken)});
-    ctx.gpr[2] = node;
-}
 // The siblings 0x08C696CC (finisher 0x08B61CDC) and 0x08C69864 (finisher 0x08B61A80), same builder 0x08C684A4 (a0, a1 / a2 = pointers to two word pairs, a3, t0 / t1 = three more arguments; v0 / v1 = the pair kept at frame + 0xC): the same shape as 0x08C64BB4 with different
 // finishers: copies the pairs to frame + 0x1C and frame + 0x14, sets the word at frame + 8 to 0x08D77498 + 0xC and runs 0x08C75840(frame + 8, 0x20) and
 // builder(a0, frame + 0x1C, frame + 0x14, a3, t0, frame + 8), whose result pair is stored at frame + 0x1C / +0x20 and +0x30 / +0x34. Then 0x08B5C230() (answer at frame + 4) and
@@ -665,7 +607,6 @@ void func_08A010D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // HOT320(0x08978D3Cu, func_08978D3C, Word);  // no comparable synthetic case yet
 HOT320(0x089D15E0u, func_089D15E0, Word);
 HOT320(0x08959B58u, func_08959B58, Word);
-HOT320(0x08B76940u, func_08B76940, Word);
 HOT320(0x08C696CCu, func_08C696CC, Word);
 HOT320(0x08C69864u, func_08C69864, Word);
 HOT320(0x089B7CF8u, func_089B7CF8, Word);

@@ -790,28 +790,6 @@ void func_08B85A90(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     construct_range(rt, ctx, 0x08A76ABCu, 4u);
 }
-// Sets up the object at a0: its word at +0 is the 0x08CC1488 vtable while the callee 08B9A574 builds the part at +0x50 with
-// a2 = a stack slot; then 08B35254 frees a non-null +0x50, and the object takes the 0x08CC1238 vtable and 08B64654 finishes it.
-void func_08BA5748(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x14u}, {16u, 0x10u}});
-    const u32 object = ctx.gpr[4];
-    ctx.gpr[16] = object;
-    ctx.gpr[2] = 0x08CC1488u;
-    ctx.gpr[6] = frame.at(0u);
-    ctx.gpr[4] = word(rt, object + 0x50u);
-    ctx.gpr[5] = word(rt, object + 0x54u);
-    put(rt, object, ctx.gpr[2]);
-    call_here(rt, ctx, 0x08B9A574u);
-    const u32 inner = word(rt, object + 0x50u);
-    ctx.gpr[2] = inner;
-    ctx.gpr[4] = inner;
-    if (inner != 0u) call_here(rt, ctx, 0x08B35254u);
-    ctx.gpr[2] = 0x08CC1238u;
-    put(rt, object, ctx.gpr[2]);
-    ctx.gpr[4] = object;
-    call_here(rt, ctx, 0x08B64654u);
-}
 // Allocates 0x1C bytes (08AF1060); when that succeeds, the block gets the 0x08CC1710 vtable and the a0 object's pointers
 // (+0x40 and +0x44 are copied into it). v0 is the block (or 0 if the allocation failed).
 void func_08BA6614(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -838,35 +816,6 @@ void func_08BA6614(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         put(rt, inner + 0xCu, 1u);
         put(rt, inner + 8u, tail_value);
     }
-}
-// Drops one reference on the holder at a1 (its count at +4): when the count was 1 it reaches -1, and the object it holds
-// (its first word) gets its release through the vtable at +4 and then 08B64654 on the holder. Otherwise returns the new
-// count in v0 with v1 = -1.
-void func_08BC11DC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 holder = ctx.gpr[5];
-    bool tail = false;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-        ctx.gpr[16] = holder;
-        ctx.gpr[3] = 0xFFFFFFFFu;
-        const u32 count = word(rt, holder + 4u) - 1u;
-        put(rt, holder + 4u, count);
-        ctx.gpr[2] = count;
-        if (count == ctx.gpr[3]) {
-            const u32 object = word(rt, holder);
-            ctx.gpr[2] = object;
-            ctx.gpr[4] = object;
-            if (object != 0u) {
-                ctx.gpr[2] = word(rt, object);
-                ctx.gpr[3] = word(rt, ctx.gpr[2] + 4u);
-                call_here(rt, ctx, ctx.gpr[3]);
-            }
-            ctx.gpr[4] = holder;
-            tail = true;
-        }
-    }
-    if (tail) jump(ctx, 0x08B64654u);
 }
 void func_08BC4CA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
@@ -1129,9 +1078,7 @@ HOT190(0x08B627A0u, func_08B627A0, Word);
 HOT190(0x08B7E820u, func_08B7E820, Word);
 HOT190(0x08B81B0Cu, func_08B81B0C, Word);
 HOT190(0x08B85A90u, func_08B85A90, Word);
-HOT190(0x08BA5748u, func_08BA5748, Word);
 HOT190(0x08BA6614u, func_08BA6614, Word);
-HOT190(0x08BC11DCu, func_08BC11DC, Word);
 HOT190(0x08BC4CA8u, func_08BC4CA8, Word);
 HOT190(0x08BC4E30u, func_08BC4E30, Word);
 HOT190(0x08BE5EA0u, func_08BE5EA0, Word);

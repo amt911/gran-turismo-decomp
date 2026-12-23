@@ -271,21 +271,6 @@ void func_08A563E8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { fo
 // takes the value (0x08B5D1E0(member, value)), the object is flagged (0x08B6534C(object, 1)). v0 = a0.
 
 
-// 0x08B85860 (a0 = this, a1 = holder): the holder's object (its word) must exist (0x08C97BA4); its virtual at vtable +0x5C
-// fills a record on the stack with (sp, object), the member at this + 0x14 takes it (0x08A6A23C) and the record is released
-// (0x08A69D68). v0 = that last release's result.
-void func_08B85860(psprecomp::Runtime &rt, AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 member = ctx.gpr[4] + 0x14u;
-    ctx.gpr[17] = member;
-    const u32 object = word(rt, ctx.gpr[5]);
-    ctx.gpr[16] = object;
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08C97BA4u});
-    call_indirect(rt, ctx, word(rt, word(rt, object) + 0x5Cu), {frame.at(0u), object});
-    call(rt, ctx, 0x08A6A23Cu, {member, frame.at(0u)});
-    call(rt, ctx, 0x08A69D68u, {frame.at(0u)});
-}
-
 // --- functions that pass a five-byte record to one of two variants of a call ------------------------------------
 
 // --- a pointer with a new object behind it, or the answer of a construction call ---------------------------------
@@ -360,7 +345,6 @@ NEW14(0x08C3D0C8u, func_08C3D0C8, Word);
 NEW14(0x088EF470u, func_088EF470, Word);
 NEW14(0x089DA768u, func_089DA768, Float);
 NEW14(0x08A563E8u, func_08A563E8, Word);
-NEW14(0x08B85860u, func_08B85860, Word);
 NEW14(0x08C4130Cu, func_08C4130C, Word);
 NEW14(0x08C41374u, func_08C41374, Word);
 NEW14(0x08C415A4u, func_08C415A4, Word);

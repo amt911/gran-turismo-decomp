@@ -102,72 +102,6 @@ void func_08B27780(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 // 0x08B2C42C(table, node, span) and 0x08B2C504(table, position, span) run. Then the answer is the position, and the same
 // two calls run if the position's next link is out of the span.
 void func_08B2C62C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x20u); put(rt, frame.at(0x10u), G[20]); G[7] = 0u - G[7]; G[20] = G[6]; put(rt, frame.at(0xCu), G[19]); put(rt, frame.at(8u), G[18]); G[18] = G[4]; put(rt, frame.at(4u), G[17]); put(rt, frame.at(0u), G[16]); put(rt, frame.at(0x14u), G[31]); G[3] = word(rt, G[5] + 4u); G[19] = G[3] & G[7]; G[16] = G[19] - G[6]; G[17] = G[5]; bool reload = true; if (G[5] != G[16]) { G[2] = word(rt, G[4] + 0x54u); G[6] = G[16] - G[5]; G[2] = G[6] < G[2] ? 1u : 0u; if (G[2] == 0u) { call_here(rt, ctx, 0x08B2C42Cu); G[4] = G[18]; G[5] = G[17]; G[16] = G[2]; call_here(rt, ctx, 0x08B2C504u); } else { G[5] = word(rt, G[5]); put(rt, G[16] + 4u, G[3]); put(rt, G[16], G[5]); if (G[5] != 0u) put(rt, G[5] + 4u, G[16]); else put(rt, G[4] + 0xCu, G[16]); G[2] = word(rt, G[18] + 8u); G[2] = G[3] < G[2] ? 1u : 0u; if (G[2] != 0u) put(rt, G[3], G[16]); } } if (reload) G[2] = word(rt, G[16] + 4u); G[3] = word(rt, G[18] + 0x54u); G[2] -= G[19]; G[2] = G[2] < G[3] ? 1u : 0u; if (G[2] != 0u) G[2] = G[16]; else { G[4] = G[18]; G[5] = G[16]; G[6] = G[20]; call_here(rt, ctx, 0x08B2C42Cu); G[5] = G[2]; G[4] = G[18]; call_here(rt, ctx, 0x08B2C504u); G[2] = G[16]; } G[20] = word(rt, frame.at(0x10u)); G[19] = word(rt, frame.at(0xCu)); G[18] = word(rt, frame.at(8u)); G[17] = word(rt, frame.at(4u)); G[16] = word(rt, frame.at(0u)); } } }
-// 0x08B784B0 (a0 = the wanted slot): takes a free record from the list at pool + 0x25C (the pool at 0x08CE0E60; 0x08B78430 first
-// when the pool's +0x38 is zero). A record is free when its halfword at +0xC is zero: the head record is checked first, then the
-// entries at +0x68 of the next 0x5C-byte records, up to the list's count (+4) minus one. A free one gets +0xC = 1, +0xE = -1 and its
-// words at +0, 4, 8, 0x10, 0x14, 0x18, 0x30, 0x34, 0x44, 0x48 cleared, and is the answer. Otherwise the list's link (+0) is followed;
-// at its end 0x08B783B8(wanted, 4) makes a new list, stored as the link; when that is zero the slot gets 0xC and the answer is 0.
-void func_08B784B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 wanted = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    ctx.gpr[17] = wanted;
-
-    u32 pool = word(rt, 0x08CE0E60u);
-    if (word(rt, pool + 0x38u) == 0u) {
-        call_set(rt, ctx, 0x08B78430u, {pool});
-        pool = word(rt, 0x08CE0E60u);
-    }
-    u32 list = pool + 0x25Cu;
-    u32 record = 0u;
-    bool found = false;
-    for (;;) {
-        const s32 last = static_cast<s32>(word(rt, list + 4u)) - 1;
-        const u32 head = word(rt, list + 8u);
-        record = head;
-        found = false;
-        if (last >= 0) {
-            if (signed_half(rt, head + 0xCu) == 0u) {
-                found = true;
-            } else {
-                u32 cursor = head + 0x68u;
-                for (s32 index = 0;;) {
-                    record += 0x5Cu;
-                    if (index == last) break;
-                    const u32 value = signed_half(rt, cursor);
-                    ++index;
-                    cursor += 0x5Cu;
-                    if (value == 0u) {
-                        found = true;
-                        break;
-                    }
-                }
-            }
-        }
-        if (found) break;
-
-        const u32 link = word(rt, list);
-        if (link != 0u) {
-            list = link;
-            continue;
-        }
-        const u32 created = call_set(rt, ctx, 0x08B783B8u, {wanted, 4u});
-        put(rt, list, created);
-        if (created == 0u) {
-            put(rt, wanted, 0xCu);
-            record = 0u;
-            break;
-        }
-        list = created;
-    }
-
-    if (found) {
-        store16(record + 0xCu, 1u);
-        store16(record + 0xEu, 0xFFFFFFFFu);
-        for (const u32 offset : {0x0u, 0x8u, 0x4u, 0x10u, 0x14u, 0x18u, 0x30u, 0x34u, 0x44u, 0x48u}) put(rt, record + offset, 0u);
-    }
-    ctx.gpr[2] = record;
-}
 // 0x08BBF9B8 (the same code as 0x08BBF640) (a0 = the first, a1 = the end of 0x14-byte records, a2 = the destination records): copies each source record into the
 // next destination record. A null destination record is skipped. Otherwise 0x08B9432C(destination, source) runs, then the record's
 // +4 and +8 words (a range of 16-byte elements) give the element count; a non-empty range gets a buffer from 0x08B35DA0, and the
@@ -203,7 +137,6 @@ void func_088E7894(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT272(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_272::name, gt::ReturnKind::kind)
 // HOT272(0x08B27780u, func_08B27780, Word);  // no comparable synthetic case yet
 // HOT272(0x08B2C62Cu, func_08B2C62C, Word);  // no comparable synthetic case yet
-HOT272(0x08B784B0u, func_08B784B0, Word);
 // HOT272(0x08BBF9B8u, func_08BBF9B8, Word);  // no comparable synthetic case yet
 // HOT272(0x08BF8ECCu, func_08BF8ECC, Word);  // no comparable synthetic case yet
 // HOT272(0x08C2C1FCu, func_08C2C1FC, Word);  // no comparable synthetic case yet

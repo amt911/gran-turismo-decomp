@@ -116,27 +116,6 @@ void func_08B3EA88(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = word(rt, element + 0x324u);
 }
 
-// 0x08B8DA64 (a1 = a slot holding {a value, a pointer}): when the pointer exists, its first virtual is called with the helper and
-// the held value and both words are cleared; the slot is then released by 0x08B64654 (a tail call). A null slot returns the
-// caller's v0 untouched (the asm's early exit writes no v0).
-void func_08B8DA64(Runtime &rt, AllegrexContext &ctx) {
-    const u32 slot = ctx.gpr[5];
-    {
-        SavedRegisters saved(ctx, 1u);  // s0
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = slot;
-        if (slot == 0u) return;
-        const u32 held = word(rt, slot + 4u);
-        if (held != 0u) {
-            const u32 function = word(rt, word(rt, held));
-            call_indirect(rt, ctx, function, {held, word(rt, slot)});
-            put(rt, slot + 4u, 0u);
-            put(rt, slot, 0u);
-        }
-    }
-    tail_call(ctx, 0x08B64654u, {slot});
-}
-
 // 0x08C15DB8 (a0 = this): constructor - vtable word 0x08CD04B0, field +0x14 cleared, two members set up (0x08B28BE0 at +0xD8 and
 // +0xAC), 0x08A1A9A0 at +0x18, the base (0x08A2A4B0), and a release of 0x1B0 bytes with alignment 4 as a tail call.
 
@@ -520,7 +499,6 @@ void func_088FD9F0(Runtime &rt, AllegrexContext &ctx) {
 
 #define NEW13(address, name, kind) GT_DECOMP(address, gt::game::new_batch_13::name, gt::ReturnKind::kind)
 NEW13(0x08B3EA88u, func_08B3EA88, DoubleWord);
-NEW13(0x08B8DA64u, func_08B8DA64, Word);
 NEW13(0x08C47150u, func_08C47150, Word);
 NEW13(0x08C5AC7Cu, func_08C5AC7C, Word);
 NEW13(0x08C5AD90u, func_08C5AD90, Word);

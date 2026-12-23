@@ -244,64 +244,6 @@ void release_with_virtual_call(Runtime &rt, AllegrexContext &ctx) {
 }
 
 // --- 08BC0190: the same release as 08BAF270, but the bnel at 08BC0214 takes its delay slot (lbu +0xE) only when the state
-// word is non-zero, so a non-zero state checks +0xE alone; the tail release leaves the vtable pointer in v0, as the asm does.
-void func_08BC0190(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 state = ctx.gpr[5];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[18] = state;
-    u32 reference = word(rt, self + 0x2Cu);
-    ctx.gpr[17] = reference;
-    if (reference != 0u) {
-        const u32 counter = reference + 4u;
-        put(rt, counter, word(rt, counter) + 1u);
-    }
-    ctx.gpr[16] = self;
-    const u32 selector = word(rt, self + 0x34u);
-    ctx.gpr[2] = 1u;
-    put_byte(rt, self + 0xCu, 1u);
-    const u32 key = word(rt, self + 0x28u);
-    put_byte(rt, self + 0xEu, 0u);
-    u32 target;
-    if ((selector & 1u) == 0u) {
-        target = word(rt, self + 0x30u);
-    } else {
-        const u32 entry = key + static_cast<u32>(static_cast<s32>(selector) >> 1);
-        target = word(rt, word(rt, entry) + word(rt, self + 0x30u));
-    }
-    call_indirect(rt, ctx, target, {key + static_cast<u32>(static_cast<s32>(selector) >> 1)});
-    if (word(rt, state + 0xA8u) != 0u) {
-        ctx.gpr[2] = byte_u(rt, self + 0xEu);
-    } else {
-        ctx.gpr[2] = byte_u(rt, self + 0xDu);
-        if (ctx.gpr[2] == 0u) ctx.gpr[2] = byte_u(rt, self + 0xEu);
-    }
-    if (ctx.gpr[2] == 0u) {
-        call_indirect(rt, ctx, word(rt, word(rt, word(rt, self + 8u)) + 0xCu), {word(rt, self + 8u), 0u});
-        call(rt, ctx, 0x08AC05F4u, {self});
-        put(rt, self + 8u, 0u);
-    }
-    if (reference == 0u) return;
-    {
-        const u32 counter = reference + 4u;
-        const u32 old = word(rt, counter);
-        put(rt, counter, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) return;
-    }
-    call_indirect(rt, ctx, word(rt, word(rt, reference) + 8u), {reference});
-    {
-        const u32 counter = reference + 8u;
-        const u32 old = word(rt, counter);
-        put(rt, counter, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) return;
-    }
-    ctx.gpr[2] = word(rt, reference);
-    tail_call(ctx, word(rt, word(rt, reference) + 0xCu), {reference});
-}
-
 
 // --- 08BC0DFC: assigns the reference in a1 to the member at +0x28/+0x2C (incrementing it and releasing the previous
 // one); a null a1 releases the current reference.
@@ -445,4 +387,3 @@ void tree_lookup(Runtime &rt, AllegrexContext &ctx, u32 link) {
 } // namespace gt::game
 
 #define NEW21(address, name, kind) GT_DECOMP(address, gt::game::new_batch_21_p11::name, gt::ReturnKind::kind)
-NEW21(0x08BC0190u, func_08BC0190, Void);

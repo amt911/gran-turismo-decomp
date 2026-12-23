@@ -1136,20 +1136,6 @@ void func_08B76080(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[3] = result;
 }
 
-// Without a cached value at +0x48, asks the virtual at +0x20.
-void func_08B973E0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 cached = word(rt, self + 0x48u);
-    ctx.gpr[2] = cached;
-    if (cached == 0u) {
-        const u32 table = word(rt, self);
-        const u32 method = word(rt, table + 0x20u);
-        ctx.gpr[2] = method;
-        ctx.gpr[3] = table;
-        ctx.gpr[25] = method;
-        gt::tail_call(ctx, method, {});
-    }
-}
 // func_08B973E0 with other constants:
 void func_08BA5EEC(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
@@ -1598,7 +1584,6 @@ SHAPE7(0x08ACFF28u, func_08ACFF28, Word);
 SHAPE7(0x08AEB770u, func_08AEB770, Word);
 SHAPE7(0x08B1734Cu, func_08B1734C, Word);
 SHAPE7(0x08B76080u, func_08B76080, Word);
-SHAPE7(0x08B973E0u, func_08B973E0, Word);
 SHAPE7(0x08BA5EECu, func_08BA5EEC, Word);
 SHAPE7(0x08B97510u, func_08B97510, Word);
 SHAPE7(0x08B97564u, func_08B97564, Word);

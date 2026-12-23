@@ -254,32 +254,6 @@ void func_08ADD800(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 // 0x08AEE608: polls until 0x08C7B118 reports its flag (see poll_until_flagged); returns 1 when it is set, 0 on failure.
 void func_08AEE608(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x10u); put(rt, frame.at(4u), G[31]); put(rt, frame.at(0u), G[16]); call_here(rt, ctx, 0x08C7B118u); G[2] &= 0x20u; G[3] = 1u; if (G[2] != 0u) goto done; G[16] = 0x08CE0000u; G[2] = word(rt, 0x08CDFB3Cu) & 1u; { const bool set = G[2] != 0u; G[2] = 0x08CE0000u; if (set) goto report_bcb; } poll: call_here(rt, ctx, 0x08C7B118u); G[2] &= 0x20u; { const bool set = G[2] != 0u; G[2] = word(rt, 0x08CDFB3Cu); if (set) goto flagged; } call_here(rt, ctx, 0x08AD9E64u); G[4] = 0xC350u; G[3] = 0u; if (G[2] != 0u) goto done; call_here(rt, ctx, 0x08C7A988u); goto poll; flagged: G[2] &= 1u; { const bool set = G[2] != 0u; G[2] = 0x08CE0000u; if (set) goto report_bd4; } G[3] = 1u; goto done; report_bd4: G[4] = word(rt, 0x08CDFB40u); G[5] = 0x08C91F50u; G[7] = 0x08C924C4u; G[6] = 0xBD4u; call_here(rt, ctx, 0x08AD83B8u); G[3] = 1u; goto done; report_bcb: G[4] = word(rt, 0x08CDFB40u); G[5] = 0x08C91F50u; G[7] = 0x08C924D4u; G[6] = 0xBCBu; call_here(rt, ctx, 0x08AD83B8u); goto poll; done: G[16] = word(rt, frame.at(0u)); G[2] = G[3]; } } }
-// 0x08B31B3C (a0 = the object, a1 = the destination, a2 = its size; v0 = 1 when 16 bytes were copied, else 0): the object's virtual
-// +0x64 must be nonzero and its virtual +0x10 too, and 0x08C7AF20(8, sp) must answer a non-negative word; then, only when the size is at
-// least 16, the four words at sp are laid down at the destination (byte by byte, as the lwl/lwr-swl/swr pairs do) and v0 = 1.
-void func_08B31B3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u32 destination = ctx.gpr[5];
-    const u32 size = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x88u}, {17u, 0x84u}, {16u, 0x80u}, {31u, 0x8Cu}});
-    ctx.gpr[18] = size;
-    ctx.gpr[17] = destination;
-    ctx.gpr[16] = self;
-    const u32 state = call_indirect(rt, ctx, word(rt, word(rt, self) + 0x64u), {self});
-    u32 result = 0u;
-    if (state != 0u && call_indirect(rt, ctx, word(rt, word(rt, self) + 0x10u), {self}) != 0u) {
-        const u32 available = call_set(rt, ctx, 0x08C7AF20u, {8u, frame.at(0u)});
-        if (static_cast<s32>(available) >= 0 && size >= 0x10u) {
-            for (unsigned i = 0u; i != 4u; ++i) {
-                const u32 value = word(rt, frame.at(i * 4u));
-                for (unsigned byte = 0u; byte != 4u; ++byte) store8(destination + i * 4u + byte, value >> (byte * 8u));
-            }
-            result = 1u;
-        }
-    }
-    ctx.gpr[2] = result;
-}
 // Builds a description string from a script table: 0x08B32FDC fills the 0x110-byte block at frame + 0x110 from the
 // table at 0x08D691B4, whose first 0x110 bytes are copied word by word (four half words at a time) to frame + 0x22
 // plus its two trailing words and a byte. The second half word is then read back and the object at 0x08D691B4's
@@ -438,7 +412,6 @@ HOT234(0x089A1AFCu, func_089A1AFC, Word);
 HOT234(0x089F8F9Cu, func_089F8F9C, Word);
 HOT234(0x08ADD800u, func_08ADD800, Word);
 // HOT234(0x08AEE608u, func_08AEE608, Word);  // no comparable synthetic case yet
-HOT234(0x08B31B3Cu, func_08B31B3C, Word);
 HOT234(0x08B7F148u, func_08B7F148, Word);
 HOT234(0x08BAAFC8u, func_08BAAFC8, Word);
 HOT234(0x08C6F6B4u, func_08C6F6B4, Word);

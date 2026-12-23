@@ -515,43 +515,6 @@ void release_member(Runtime &rt, AllegrexContext &ctx, u32 member) {
     call_virtual(rt, ctx, member, 0xCu, {member});
 }
 
-// (a0 = this): the vtable at +0 becomes 0x08CC2FC0 and the member at +0x58 goes through a guard call first
-// (0x08B60804 on it - 4; when that answers <= 0, 0x08B93554 gets it - 0xC and the frame). Then the shared
-// members at +0x54, +0x4C, +0x3C are released, the vtable becomes 0x08CC2FE0, +0x2C is released, the second
-// count of +0x24 is released (only its slot 0xC), the vtable becomes 0x08CC3000 and 0x08B64654(this) runs:
-// v0 is its result.
-void func_08BB0860(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[17] = self;
-    const u32 holder = word(rt, self + 0x58u);
-    ctx.gpr[16] = holder - 0xCu;
-    ctx.gpr[2] = 0x08CC2FC0u;
-    put(rt, self, 0x08CC2FC0u);
-    if (holder - 0xCu != 0x08D75298u) {
-        if (static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {holder - 4u, 0xFFFFFFFFu})) <= 0) {
-            ctx.gpr[16] = holder - 0xCu;
-            call_set(rt, ctx, 0x08B93554u, {holder - 0xCu, frame.at(0u)});
-        }
-    }
-    release_member(rt, ctx, word(rt, self + 0x54u));
-    release_member(rt, ctx, word(rt, self + 0x4Cu));
-    release_member(rt, ctx, word(rt, self + 0x3Cu));
-    ctx.gpr[2] = 0x08CC2FE0u;
-    put(rt, self, 0x08CC2FE0u);
-    release_member(rt, ctx, word(rt, self + 0x2Cu));
-    const u32 last = word(rt, self + 0x24u);
-    if (last != 0u && decrement(rt, last + 8u) == 1u) {
-        const u32 table = word(rt, last);
-        const u32 target = word(rt, table + 0xCu);
-        ctx.gpr[3] = table;
-        ctx.gpr[2] = target;
-        call_keep(rt, ctx, target, {last});
-    }
-    put(rt, self, 0x08CC3000u);
-    ctx.gpr[2] = call_set(rt, ctx, 0x08B64654u, {self});
-}
-
 // --- 0x08B6AB30: expf(x) (x in $f12, the result in $f0) -------------------------------------------------------
 // Sony's libm: NaN/inf/range guards, range reduction by ln2 (a ±1 step for |x| <= 1.0397208, trunc(x/ln2 ± 0.5)
 // above it), the odd polynomial P(x^2) and the `1 + 2x/(2-x-x^2P)` form, then the exponent rebuilt in the
@@ -599,7 +562,6 @@ constexpr u32 kLastTypeCheck = 0x08BC4A2Cu;
 } // namespace gt::game
 
 #define NEW211(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_211::name, gt::ReturnKind::kind)
-NEW211(0x08BB0860u, func_08BB0860, Word);
 
 // ===== merged from draft batch 212 (mergedrafts.sh) =====
 // New batch 212 (main session): three functions no src/ file defines, written by hand from `tools/disasm` as

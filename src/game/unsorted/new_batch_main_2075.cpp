@@ -172,28 +172,6 @@ void func_08C73A28(Runtime &rt, AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 
-// 0x08B2FEB4 (a0 = this): vtable 0x08CDA720, the global word 0x08D69160 cleared in the first call's delay slot,
-// 0x08B35214(this) answers an object that 0x08B344E0 initializes; then 0x08B2F1B4(this + 0x964C),
-// 0x08B35238(0), 0x08B3457C(first) and 0x08B28DC4(this + 0x8FC) (tail call).
-void func_08B2FEB4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    u32 first;
-    {
-        SavedRegisters saved(ctx, kS0S1);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[16] = self;
-        put(rt, self, 0x08CDA720u);
-        put(rt, 0x08D69160u, 0u);
-        first = call(rt, ctx, 0x08B35214u, {self});
-        ctx.gpr[17] = first;
-        call(rt, ctx, 0x08B344E0u, {first});
-        call(rt, ctx, 0x08B2F1B4u, {self + 0x964Cu});
-        call(rt, ctx, 0x08B35238u, {0u});
-        call(rt, ctx, 0x08B3457Cu, {first});
-    }
-    tail_call(ctx, 0x08B28DC4u, {self + 0x8FCu});
-}
-
 // 0x088F200C (a0 = this): vtable 0x08CC3B48, 0x088F1C98(this), the member at +8 released (object at +0xC), then the
 // base vtable 0x08CBF518 goes to *this; v0 = 0x08CBF518.
 
@@ -213,4 +191,3 @@ NEW2075(0x089947C4u, func_089947C4, Word);
 NEW2075(0x08931F48u, func_08931F48, Word);
 NEW2075(0x08931F9Cu, func_08931F9C, Word);
 NEW2075(0x08C73A28u, func_08C73A28, Word);
-NEW2075(0x08B2FEB4u, func_08B2FEB4, Word);

@@ -211,50 +211,6 @@ void release_holder_08B99268(Runtime &rt, AllegrexContext &ctx, u32 object) {
     if (weak != 1u) return;
     (void)call_virtual(rt, ctx, object, 0xCu, {object});
 }
-void func_08B99268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x30u);
-    ctx.gpr[17] = self;
-    const u32 inner = call_set(rt, ctx, 0x08B62344u, {0x2Cu});
-    ctx.gpr[16] = inner;
-    (void)call_set(rt, ctx, 0x088B11D4u, {inner});
-    put(rt, inner, 0x08CBFBC8u);
-    put(rt, frame.at(8u), inner);
-    const u32 first = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, first, 0x08CBFBE0u);
-    put(rt, first + 4u, 1u);
-    put(rt, first + 8u, 1u);
-    put(rt, first + 0xCu, inner);
-    put(rt, frame.at(0xCu), first);
-    ctx.gpr[3] = 0x08CBFBE0u;
-    (void)call_set(rt, ctx, 0x08B8E380u, {frame.at(0xCu), inner, inner, 1u});
-    const u32 holder = word(rt, self + 4u);
-    const u32 pointer = word(rt, self);
-    put(rt, frame.at(0x14u), holder);
-    put(rt, frame.at(0x10u), pointer);
-    if (holder != 0u) {
-        const u32 count = word(rt, holder + 4u);
-        put(rt, holder + 4u, count + 1u);
-    }
-    const u32 second = call_set(rt, ctx, 0x08B62344u, {0x68u});
-    ctx.gpr[16] = second;
-    (void)call_set(rt, ctx, 0x088B0418u, {second, frame.at(0x10u), frame.at(8u)});
-    put(rt, frame.at(0u), second);
-    const u32 third = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, third + 4u, 1u);
-    put(rt, third + 0xCu, second);
-    put(rt, third, 0x08CBFBF8u);
-    put(rt, third + 8u, 1u);
-    put(rt, frame.at(4u), third);
-    ctx.gpr[3] = 0x08CBFBF8u;
-    (void)call_set(rt, ctx, 0x08B97820u, {frame.at(4u), second == 0u ? 0u : second + 0x20u, second, 1u});
-    (void)call_set(rt, ctx, 0x088B0C18u, {word(rt, frame.at(0u))});
-    release_holder_08B99268(rt, ctx, word(rt, frame.at(4u)));
-    release_holder_08B99268(rt, ctx, word(rt, frame.at(0x14u)));
-    release_holder_08B99268(rt, ctx, word(rt, frame.at(0xCu)));
-}
-
 // The original's null-object debug assert: 0x08A5BB7C(message) before the dereference that will fault anyway.
 inline void require_object(Runtime &rt, AllegrexContext &ctx, u32 object, u32 message) {
     if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {message});
@@ -324,4 +280,3 @@ inline void assign_if_different(Runtime &rt, AllegrexContext &ctx, u32 destinati
 } // namespace gt::game
 
 #define MAIN23(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_23_f14::name, gt::ReturnKind::kind)
-MAIN23(0x08B99268u, func_08B99268, Word);

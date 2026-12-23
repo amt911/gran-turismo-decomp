@@ -491,15 +491,6 @@ void func_08B83FA4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B0A8u, {kStreamObject, a, b});
 }
 
-// func_08B83F40(a, b, c, d, e) -> 0x80420100 when the word at 0x08D740F8 is 0, else func_08C7B050(0x08D74100, a, b, c, d, e).
-void func_08B83F40(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a = ctx.gpr[4], b = ctx.gpr[5], c = ctx.gpr[6], d = ctx.gpr[7], e = ctx.gpr[8];
-    ctx.gpr[2] = 0x80420100u;
-    if (word(rt, kStreamFlag) == 0u) return;
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[2] = call_guest(rt, ctx, 0x08C7B050u, {kStreamObject, a, b, c, d, e});
-}
-
 // func_08BD2F8C(out, first, last, state) -> out: func_08AF9E88(*state[0], halfword p, state[0], state[1]) for each halfword p of [first, last)
 // (state re-read for each); then out = {state[0], state[1]}.
 void func_08BD2F8C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -574,4 +565,3 @@ HOT62(0x08BD2F8Cu, func_08BD2F8C, Word);
 // ("not comparable" in all routes, compared 0), so the gate cannot verify them.
 // HOT62(0x08B84270u, func_08B84270, Word);
 HOT62(0x08B83FA4u, func_08B83FA4, Word);
-HOT62(0x08B83F40u, func_08B83F40, Word);

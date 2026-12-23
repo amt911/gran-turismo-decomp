@@ -205,83 +205,8 @@ u32 stream_take(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
 // word is zero and its second is 3, else 0. The byte at +0x2B5 is cleared and v0 = self[0x1B4] after the lock's
 // release (0x08B3457C).
 
-// 0x08B2FC48 (a0 = self: word +0xC is the source id, +0xA0 the compared key, +0x928 a 16-entry table of 0x98-byte
-// records (the last one ends at +0x1218), +0x1C a name field; a1 = an array of 0x98-byte output records, a2 = the
-// entry limit, a3 / t0 = two flag bytes): asks 0x08C7AEA0(self + 0xC, sp, sp + 0x84) for a list of keys (word 0xC0 at
-// sp before the call), then walks it. Each step clears the record at a1 + index*0x98, copies the six key bytes at
-// list + 4 into it and puts -1 at +8; the table entry whose +0x928 / +0x92C words both match the key's first two words
-// supplies the word at +0x930, and the key is compared with self + 0xA0 (0x08B36170); with the flags set the record's
-// +0x10 takes the name (self + 0x1C or 0x08C7AF00(list + 4)'s text) and its byte +0x90 is marked. v0 = the index
-// reached (0, -1 or the count).
-void func_08B2FC48(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x180u);
-    SavedRegisters saved(ctx);
-    const u32 self = ctx.gpr[4];
-    const u32 array = ctx.gpr[5];
-    const u32 limit = ctx.gpr[6];
-    const u32 name_flag = ctx.gpr[7] & 0xFFu;
-    const u32 filter_flag = ctx.gpr[8] & 0xFFu;
-    if (static_cast<s32>(word(rt, self + 0xCu)) < 0) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    put(rt, frame.at(0u), 0xC0u);
-    const u32 list = frame.at(0x84u);
-    if (static_cast<s32>(call_set(rt, ctx, 0x08C7AEA0u, {word(rt, self + 0xCu), frame.at(0u), list})) < 0) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    if (limit == 0u) {
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        return;
-    }
-    s32 index = 0;
-    u32 node = list;
-    for (;;) {
-        if (static_cast<u32>(index) == limit) {
-            ctx.gpr[2] = 0xFFFFFFFFu;
-            return;
-        }
-        const u32 key = node + 4u;
-        const u32 record = array + static_cast<u32>(index) * 0x98u;
-        call_set(rt, ctx, 0x08B36018u, {record, 0u, 0x98u});
-        put(rt, record, word(rt, key));
-        put8(rt, record + 4u, rt.memory().load8(key + 4u));
-        put(rt, record + 8u, 0xFFFFFFFFu);
-        put8(rt, record + 5u, rt.memory().load8(key + 5u));
-        const u32 first = word(rt, record);
-        const u32 second = word(rt, record + 4u);
-        for (u32 slot = 0u; slot != 0x10u; ++slot) {
-            const u32 row = self + slot * 0x98u;
-            if (word(rt, row + 0x928u) != first) continue;
-            if (word(rt, row + 0x92Cu) != second) continue;
-            put(rt, record + 8u, word(rt, row + 0x930u));
-            break;
-        }
-        bool advance = true;
-        if (filter_flag != 0u && word(rt, record + 8u) == 0xFFFFFFFFu) {
-            node = word(rt, node);
-            advance = false;
-        }
-        if (advance) {
-            if (call_set(rt, ctx, 0x08B36170u, {key, self + 0xA0u, 6u}) == 0u) put8(rt, record + 0x90u, 1u);
-            if (name_flag != 0u) {
-                if (rt.memory().load8(record + 0x90u) != 0u) {
-                    call_set(rt, ctx, 0x08B7C830u, {record + 0x10u, self + 0x1Cu, 0x80u});
-                } else if (static_cast<s32>(call_set(rt, ctx, 0x08C7AF00u, {key, frame.at(4u)})) >= 0) {
-                    call_set(rt, ctx, 0x08B7C830u, {record + 0x10u, frame.at(4u), 0x80u});
-                }
-            }
-            index += 1;
-            node = word(rt, node);
-        }
-        if (node == 0u) break;
-    }
-    ctx.gpr[2] = static_cast<u32>(index);
-}
-
 } // namespace
 } // namespace new_batch_main_201_f21
 } // namespace gt::game
 
 #define MAIN201(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_201_f21::name, gt::ReturnKind::kind)
-MAIN201(0x08B2FC48u, func_08B2FC48, Word);

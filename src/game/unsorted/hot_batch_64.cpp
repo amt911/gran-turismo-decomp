@@ -226,27 +226,6 @@ void func_08AA2AB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = call_guest(rt, ctx, method, {holder});
 }
 
-// func_08B86CA8(this): the holder this[0x38 / 4] (checked, message 0x08C97DC4), then the tail call of its vtable method at offset 0x124 (a0 = holder).
-// When that method is this very function (a wrapper around a wrapper) the tail call is a loop here: the harness reads a jump to the entry
-// being compared as a return.
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (the assert call, then the loads go on).
-void func_08B86CA8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    constexpr std::uint32_t kSelf = 0x08B86CA8u;
-    std::uint32_t self = ctx.gpr[4];
-    for (;;) {
-        const std::uint32_t holder = checked_holder(rt, ctx, word(rt, self + 0x38u), 0x08C97DC4u);
-        const std::uint32_t method = word(rt, word(rt, holder) + 0x124u);
-        ctx.gpr[2] = method;
-        ctx.gpr[25] = method;
-        if (method != kSelf) {
-            tail_call(ctx, method, {holder});
-            return;
-        }
-        self = holder;
-        ctx.gpr[4] = holder;
-    }
-}
-
 // func_08B978AC / func_08B9AB6C(this, object): nothing when object is null; else func_08873EA0 / func_0887B2EC(object), then operator delete (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null object (returns with v0 untouched).
 void func_08B978AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -368,7 +347,6 @@ HOT64(0x08BD3400u, func_08BD3400, Word);
 HOT64(0x08C2822Cu, func_08C2822C, Word);
 HOT64(0x08AA2A74u, func_08AA2A74, Word);
 HOT64(0x08AA2AB8u, func_08AA2AB8, Word);
-HOT64(0x08B86CA8u, func_08B86CA8, Word);
 HOT64(0x08B978ACu, func_08B978AC, Word);
 HOT64(0x08B9AB6Cu, func_08B9AB6C, Word);
 HOT64(0x08BE4458u, func_08BE4458, Word);

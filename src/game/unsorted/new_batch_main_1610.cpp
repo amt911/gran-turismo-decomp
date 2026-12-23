@@ -188,17 +188,6 @@ void func_08B48BFC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // 0x08B76A8C (a0 = pointer to a word): v0 = the word; a non-null word goes to func_08B76A84(pointer), then func_08B35254(answer)
 // is a tail call. A null word returns as is.
 
-// 0x08BBD380 (a0 = output pointer, a1 = argument, a2 = a byte, a3 = argument): func_08BBD2DC(a1, sign-extended byte, a3) answers;
-// the answer is stored at the output pointer and v0 = that answer.
-void func_08BBD380(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = out;
-    const std::uint32_t result = call_set(rt, ctx, 0x08BBD2DCu, {ctx.gpr[5], sext8(ctx.gpr[6]), ctx.gpr[7]});
-    put(rt, out, result);
-}
-
 
 // 0x08B1202C (a0, a1): func_08B26B74(&buffer[0x1840], a0, a1, 0) fills the buffer, which func_08B24DB4(&buffer) then releases.
 void func_08B1202C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -259,7 +248,6 @@ void func_088D5D54(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 NEW1610(0x08AD9708u, func_08AD9708, Float);
 NEW1610(0x08AF75DCu, func_08AF75DC, Word);
 NEW1610(0x08B48BFCu, func_08B48BFC, Word);
-NEW1610(0x08BBD380u, func_08BBD380, Word);
 NEW1610(0x08B1202Cu, func_08B1202C, Word);
 NEW1610(0x08BEF08Cu, func_08BEF08C, Word);
 NEW1610(0x088D5AC8u, func_088D5AC8, Word);

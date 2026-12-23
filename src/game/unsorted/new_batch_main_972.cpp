@@ -152,48 +152,9 @@ void func_0898325C(Runtime &rt, AllegrexContext &ctx) { destroy_with_members(rt,
 // --- 08B666E8: resolves a 64-bit key (a0, a1) through 0x08B67E04 and the global at 0x08C96698; on the slow path it fills
 // --- 08B78850: copies a0 into a0 (a0 = destination, a1 = block size, a2 = count, a3 = source cursor) block by block,
 // --- 08B93734: registers this object's type once: builds the two shared descriptors at 0x08D750F0 and 0x08D75060 when
-// they are not built yet, then tail-calls 0x08B93430 with the object, its type id and the descriptor. Returns 0 for a
-// null object.
-void func_08B93734(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    if (self == 0u) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 type = call_indirect(rt, ctx, word(rt, word(rt, self) + 8u), {self});
-    ctx.gpr[18] = type;
-    if (byte_s(rt, 0x08D75068u) == 0) {
-        if (call(rt, ctx, 0x08B6441Cu, {0x08D75068u}) != 0u) {
-            if (byte_s(rt, 0x08D750F0u) == 0) {
-                if (call(rt, ctx, 0x08B6441Cu, {0x08D750F0u}) != 0u) {
-                    put(rt, 0x08D752A8u + 8u, 0x08CBF670u);
-                    put(rt, 0x08D752A8u + 4u, 0x08D752B4u);
-                    put(rt, 0x08D752A8u, 0u);
-                    call(rt, ctx, 0x08B64494u, {0x08D750F0u});
-                }
-            }
-            put(rt, 0x08D752C4u, 0x08D752A8u);
-            call(rt, ctx, 0x08B64494u, {0x08D75068u});
-        }
-    }
-    if (byte_s(rt, 0x08D75060u) == 0) {
-        if (call(rt, ctx, 0x08B6441Cu, {0x08D75060u}) != 0u) {
-            put(rt, 0x08D752B8u + 8u, 0x08CBF670u);
-            put(rt, 0x08D752B8u + 4u, 0x08D752C4u);
-            put(rt, 0x08D752B8u, 0u);
-            call(rt, ctx, 0x08B64494u, {0x08D75060u});
-        }
-    }
-    tail_call(ctx, 0x08B93430u, {self, type, 0x08D752B8u, 0u});
-}
-
 } // namespace
 } // namespace new_batch_main_972
 } // namespace gt::game
 
 #define NEW972(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_972::name, gt::ReturnKind::kind)
 NEW972(0x0898325Cu, func_0898325C, Void);
-NEW972(0x08B93734u, func_08B93734, Word);

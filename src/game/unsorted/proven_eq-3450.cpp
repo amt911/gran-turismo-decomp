@@ -162,22 +162,6 @@ void func_08A72E00(Runtime &rt, AllegrexContext &ctx) { copy_field_at_14(rt, ctx
 
 // 0x08A877D0: copy the float at +0x14 of a1 to a0 (f0); v0 = a0.
 
-// 0x08B8FF64: jal 0x08B8FE44(*this, this+4 word, sp); then the object *this, when non-null, goes to 0x08B35254. v0 = the object.
-void func_08B8FF64(Runtime &rt, AllegrexContext &ctx) {
-    SavedS saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 self = ctx.gpr[4];
-    ctx.gpr[16] = self;
-    const u32 out = ctx.gpr[29];
-    call(rt, ctx, 0x08B8FE44u, {word(rt, self), word(rt, self + 4u), out});
-    const u32 object = word(rt, self);
-    ctx.gpr[2] = object;
-    if (object == 0u) {
-        return;
-    }
-    call(rt, ctx, 0x08B35254u, {object});
-}
-
 // 0x08AC1264 (a2 = 8-byte source, a3 = flag): copies the source to a stack record, zeroes four more stack words and
 // calls 0x08AC1060(a0, a1, sp, sp+8, flag & 0xFF); v0 is the callee's result.
 void func_08AC1264(Runtime &rt, AllegrexContext &ctx) {
@@ -216,7 +200,6 @@ NEWM(0x08A97484u, func_08A97484, Word);
 NEWM(0x08A5F4C0u, func_08A5F4C0, Word);
 NEWM(0x08AAFCC0u, func_08AAFCC0, Word);
 NEWM(0x08A72E00u, func_08A72E00, Word);
-NEWM(0x08B8FF64u, func_08B8FF64, Word);
 NEWM(0x08ACC13Cu, func_08ACC13C, Word);
 NEWM(0x08ACB5BCu, func_08ACB5BC, Word);
 NEWM(0x08ACC9D0u, func_08ACC9D0, Word);

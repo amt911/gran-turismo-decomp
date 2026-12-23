@@ -218,38 +218,6 @@ void func_08B16CC4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     copy_record(frame.at(0x40u), frame.at(0u));
     copy_record(frame.at(0u), destination + 0xA8u);
 }
-void func_08B2F468(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    ctx.gpr[16] = object;
-    store8(object + 0x6u, 1u);
-    put(rt, object + 0x12A8u, 0xFFFFFFFFu);
-    put(rt, object + 0xCu, 0xFFFFFFFFu);
-    put(rt, object + 0xA0u, 0u);
-    put(rt, object + 0xA4u, 0u);
-    put(rt, object + 0xA8u, 0u);
-    put(rt, object + 0xACu, 0u);
-    put(rt, object + 0x12B0u, 0u);
-    put(rt, object + 0x12B4u, 0u);
-    store8(object + 0x5u, 0u);
-    store8(object + 0x7u, 0u);
-    store8(object + 0x8u, 0u);
-    put(rt, object + 0x10u, 0u);
-    put(rt, object + 0x8F8u, 0u);
-    call_set(rt, ctx, 0x08B36018u, {object + 0x1Cu, 0u, 0x80u});
-    call_set(rt, ctx, 0x08B36018u, {object + 0xB0u, 0u, 0x848u});
-    call_set(rt, ctx, 0x08B36018u, {object + 0x928u, 0u, 0x980u});
-    call_set(rt, ctx, 0x08B36018u, {object + 0x12B8u, 0u, 0x8300u});
-    call_set(rt, ctx, 0x08B36018u, {object + 0x95B8u, 0u, 0x80u});
-    call_set(rt, ctx, 0x08B2F44Cu, {object});
-    const u32 tail = object + 0x10000u;
-    ctx.gpr[3] = 0u;
-    ctx.gpr[2] = 0u;
-    store8(tail - 0x69B8u, 0u);
-    put(rt, tail - 0x69C0u, 0u);
-    put(rt, tail - 0x69BCu, 0u);
-}
 // Wipes and initialises a large object: a byte flag at +6 and one at +5/+7/+8 cleared, -1 into the +0xC and
 // +0x12A8 sentinels, eight words zeroed, six regions inside the object cleared through the block-fill
 // helper, its own constructor-helper called, and a last 3-field group at +0x9640 cleared off a +0x10000 base.
@@ -301,7 +269,6 @@ HOT236(0x08938B0Cu, func_08938B0C, Word);
 // HOT236(0x08AB4168u, func_08AB4168, Word);  // no comparable synthetic case yet
 HOT236(0x08AE2F08u, func_08AE2F08, Word);
 HOT236(0x08B16CC4u, func_08B16CC4, Word);
-HOT236(0x08B2F468u, func_08B2F468, Word);
 HOT236(0x08B496C0u, func_08B496C0, Word);
 // HOT236(0x08BECA44u, func_08BECA44, Word);  // no comparable synthetic case yet
 // HOT236(0x08BEDF34u, func_08BEDF34, Word);  // no comparable synthetic case yet

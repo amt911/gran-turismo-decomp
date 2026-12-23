@@ -760,33 +760,7 @@ void func_08B2C4A4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = index;
     ctx.gpr[2] = index;
 }
-// Releases the count at +0 when it is positive (0x08C7A938 with the count as its argument), then clears the count.
-void func_08B2F1B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
-    ctx.gpr[16] = ctx.gpr[4];
-    const u32 count = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = count;
-    ctx.gpr[4] = count;
-    if (static_cast<s32>(count) > 0) {
-        call_here(rt, ctx, 0x08C7A938u);
-        put(rt, ctx.gpr[16], 0u);
-    }
-}
 void func_08B2FE44(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u); G[2] = word(rt, G[4] + 0xCu); G[4] = G[2]; G[3] = 0u; if (static_cast<std::int32_t>(G[2]) >= 0) { call_here(rt, ctx, 0x08C7AE80u); G[3] = static_cast<std::int32_t>(G[2]) >= 0 ? 1u : 0u; } G[2] = G[3]; }
-// Releases the count at +0 when it is positive (0x08C7A938 with the count as its argument), then clears the count.
-void func_08B31918(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(rt, ctx, frame, {{16u, 0x0u}});
-    ctx.gpr[16] = ctx.gpr[4];
-    const u32 count = word(rt, ctx.gpr[4]);
-    ctx.gpr[2] = count;
-    ctx.gpr[4] = count;
-    if (static_cast<s32>(count) > 0) {
-        call_here(rt, ctx, 0x08C7A938u);
-        put(rt, ctx.gpr[16], 0u);
-    }
-}
 // Tail-jumps to 0x08B40B48 when t0 is 0xC and the 16-bit field at a3+8 is below 0x20 (unsigned) and the signed half at a3+0xA
 // is not negative (a2 = that half). Otherwise it returns; v0 is 0xC, or 0 when the field is out of range.
 void func_08B40BE0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1304,9 +1278,7 @@ HOT179(0x08B0CB94u, func_08B0CB94, Word);
 // HOT179(0x08B19FF4u, func_08B19FF4, Word);  // no comparable synthetic case yet
 HOT179(0x08B2C2E0u, func_08B2C2E0, Word);
 HOT179(0x08B2C4A4u, func_08B2C4A4, Word);
-HOT179(0x08B2F1B4u, func_08B2F1B4, Word);
 HOT179(0x08B2FE44u, func_08B2FE44, Word);
-HOT179(0x08B31918u, func_08B31918, Word);
 HOT179(0x08B40BE0u, func_08B40BE0, Word);
 HOT179(0x08B62884u, func_08B62884, Word);
 HOT179(0x08B92B58u, func_08B92B58, Word);

@@ -46,31 +46,6 @@ private:
 
 // --- copying 36-byte records or arrays of objects ----------------------------------------------------------------
 
-// 0x08B89238 (a0 = first, a1 = end, a2 = destination): the same walk over 32-byte elements, where each copied element also
-// takes the word at +0x10 verbatim. v0 ends as the advanced destination.
-void func_08B89238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { GuestFrame frame(ctx, 0x10u);
-    SavedRegisters saved(ctx);
-    const u32 begin = ctx.gpr[4];
-    const u32 end = ctx.gpr[5];
-    u32 destination = ctx.gpr[6];
-    if (begin != end) {
-        ctx.gpr[18] = end;
-        u32 source = begin;
-        do {
-            ctx.gpr[17] = source;
-            ctx.gpr[16] = destination;
-            if (destination != 0u) {
-                call(rt, ctx, 0x0896418Cu, {destination, source});
-                ctx.gpr[2] = word(rt, source + 0x10u);
-                put(rt, destination + 0x10u, ctx.gpr[2]);
-            }
-            source += 0x20u;
-            destination += 0x20u;
-        } while (source != end);
-    }
-    ctx.gpr[2] = destination;
-}
-
 // --- the "advance a pointer inside a range pair" family ----------------------------------------------------------
 
 // --- objects whose inline member is released through its vtable ---------------------------------------------------
@@ -255,4 +230,3 @@ void func_08B89238(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { Gu
 } // namespace gt::game
 
 #define NEW14(address, name, kind) GT_DECOMP(address, gt::game::new_batch_14_p13::name, gt::ReturnKind::kind)
-NEW14(0x08B89238u, func_08B89238, Word);

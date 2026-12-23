@@ -747,107 +747,6 @@ void func_08AF1FC0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     put(rt, self + 8u, object);
 }
 
-// func_08B2F31C(this): this[0] = D_08CDA720; words this[0xA0], [0xA4], [0xA8], [0xAC], [0x10], [0x14], [0x18], [0x8F8] = 0, this[0xC] = -1, bytes this[4], [5], [7], [8] = 0 and this[6] = 1; func_08B28DCC(this + 0x8FC);
-// then this[0x12B0], [0x12B4] = 0, this[0x12A8] = -1 and, with t = this + 0x10000, the words t[-0x69C0] = 0, t[-0x69BC] = 0, t[-0x69C4] = -1, t[-0x69C8] = -1 and the byte t[-0x69B8] = 0 (the last one in the delay slot of
-// the next call, so before it); func_08B2F17C(0x4C00, 0) stored at t[-0x69B4]; func_08B36018 clears (value 0) this + 0x1C (0x80 bytes), + 0xB0 (0x848), + 0x928 (0x980), + 0x12B8 (0x8300) and + 0x95B8 (0x80); D_08D69160 = this.
-// v0 is the last clear's answer.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none (straight-line code).
-void func_08B2F31C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    const std::uint32_t table = self + 0x10000u;
-    ctx.gpr[16] = self;
-    ctx.gpr[17] = table;
-    ctx.gpr[18] = 0xFFFFFFFFu;
-    put(rt, self, 0x08CDA720u);
-    put(rt, self + 0xA0u, 0u);
-    put(rt, self + 0xA8u, 0u);
-    put(rt, self + 0xA4u, 0u);
-    put(rt, self + 0xACu, 0u);
-    put8(rt, self + 6u, 1u);
-    put(rt, self + 0xCu, 0xFFFFFFFFu);
-    put8(rt, self + 4u, 0u);
-    put8(rt, self + 5u, 0u);
-    put8(rt, self + 7u, 0u);
-    put8(rt, self + 8u, 0u);
-    put(rt, self + 0x10u, 0u);
-    put(rt, self + 0x14u, 0u);
-    put(rt, self + 0x18u, 0u);
-    put(rt, self + 0x8F8u, 0u);  // the delay slot of the jal: it runs before the call
-    ctx.gpr[2] = 1u;
-    ctx.gpr[3] = 0u;
-    ctx.gpr[4] = self + 0x8FCu;
-    (void)call_keep(rt, ctx, 0x08B28DCCu, {self + 0x8FCu});
-    put(rt, self + 0x12B0u, 0u);
-    put(rt, self + 0x12B4u, 0u);
-    put(rt, table - 0x69C0u, 0u);
-    put(rt, table - 0x69BCu, 0u);
-    put(rt, table - 0x69C4u, 0xFFFFFFFFu);
-    put(rt, self + 0x12A8u, 0xFFFFFFFFu);
-    put(rt, table - 0x69C8u, 0xFFFFFFFFu);
-    put8(rt, table - 0x69B8u, 0u);  // the delay slot of the jal: it runs before the call
-    ctx.gpr[2] = 0xFFFFFFFFu;
-    ctx.gpr[3] = 0xFFFFFFFFu;
-    ctx.gpr[4] = 0x4C00u;
-    ctx.gpr[5] = 0u;
-    const std::uint32_t created = call_keep(rt, ctx, 0x08B2F17Cu, {0x4C00u, 0u});
-    put(rt, table - 0x69B4u, created);
-    const struct { std::uint32_t offset, size; } clears[] = {{0x1Cu, 0x80u}, {0xB0u, 0x848u}, {0x928u, 0x980u}, {0x12B8u, 0x8300u}, {0x95B8u, 0x80u}};
-    for (const auto &clear : clears) {
-        ctx.gpr[4] = self + clear.offset;
-        ctx.gpr[5] = 0u;
-        ctx.gpr[6] = clear.size;
-        (void)call_keep(rt, ctx, 0x08B36018u, {self + clear.offset, 0u, clear.size});
-    }
-    ctx.gpr[3] = high_half(0x08D69160u);
-    put(rt, 0x08D69160u, self);
-}
-
-// func_08B7A13C(this): this[8] = this + 0x2C4, this[0xC] = this + 0x320, this[4] = this + 0x268, this[0], [0x10], [0x30], [0x38..0x5C] = 0, this[0x34] = D_08CB5EE0; the bytes this[0x14..0x2C] (25) and this[0x7C..0x9F] (36) and this[0x60], [0xD8], [0xE0] = 0;
-// this[0xA8] = 1; the halfwords this[0xB0..0xBC] = 0x330E, 0xABCD, 0x1234, 0xE66D, 0xDEEC, 5, 0xB; the words this[0xA0], [0xAC], [0xC0..0xD4], [0xF8], [0xFC..0x120], [0x148..0x154], [0x1D4], [0x254..0x264] = 0 (this[0x264] in the delay slot of the call, so before it);
-// func_08B36018(this + 0x268, 0, 0x114) clears 0x114 bytes there; then this[0x37C] = 0. v0 is the clear's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none (straight-line code and two counted loops).
-void func_08B7A13C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x10u);
-    SavedRegs saved(ctx);
-    ctx.gpr[16] = self;
-    put(rt, self + 8u, self + 0x2C4u);
-    put(rt, self + 0xCu, self + 0x320u);
-    put(rt, self + 0u, 0u);
-    put(rt, self + 4u, self + 0x268u);
-    put(rt, self + 0x10u, 0u);
-    for (std::uint32_t index = 0u; index < 0x19u; ++index) put8(rt, self + 0x14u + index, 0u);
-    put(rt, self + 0x34u, 0x08CB5EE0u);
-    put(rt, self + 0x30u, 0u);
-    for (std::uint32_t offset = 0x38u; offset <= 0x5Cu; offset += 4u) put(rt, self + offset, 0u);
-    put8(rt, self + 0x60u, 0u);
-    for (std::uint32_t index = 0u; index < 0x24u; ++index) put8(rt, self + 0x7Cu + index, 0u);
-    put(rt, self + 0xA8u, 1u);
-    put(rt, self + 0xACu, 0u);
-    put16(rt, self + 0xB0u, 0x330Eu);
-    put16(rt, self + 0xB2u, 0xABCDu);
-    put16(rt, self + 0xB4u, 0x1234u);
-    put16(rt, self + 0xB6u, 0xE66Du);
-    put16(rt, self + 0xB8u, 0xDEECu);
-    put16(rt, self + 0xBAu, 5u);
-    put16(rt, self + 0xBCu, 0xBu);
-    for (const std::uint32_t offset : {0xA0u, 0xC0u, 0xC4u, 0xC8u, 0xCCu, 0xD0u, 0xD4u}) put(rt, self + offset, 0u);
-    for (std::uint32_t offset = 0xFCu; offset <= 0x120u; offset += 4u) put(rt, self + offset, 0u);
-    put8(rt, self + 0xD8u, 0u);
-    put8(rt, self + 0xE0u, 0u);
-    put(rt, self + 0xF8u, 0u);
-    for (const std::uint32_t offset : {0x148u, 0x14Cu, 0x150u, 0x154u, 0x254u, 0x1D4u, 0x258u, 0x25Cu, 0x260u, 0x264u}) put(rt, self + offset, 0u);
-    ctx.gpr[2] = 5u;
-    ctx.gpr[3] = 0xBu;
-    ctx.gpr[4] = self + 0x268u;
-    ctx.gpr[5] = 0u;
-    ctx.gpr[6] = 0x114u;
-    (void)call_keep(rt, ctx, 0x08B36018u, {self + 0x268u, 0u, 0x114u});
-    put(rt, self + 0x37Cu, 0u);
-}
-
 // func_08BA9498(vector, destination, first): n = (vector[4] - first) >> 3 elements of 8 bytes (a word and a pointer to a reference-counted object, as in assign_counted: strong counter at +4, weak counter at +8) are moved down from `first` to `destination`: for each
 // element the word is copied; when the pointer differs from the destination's, the new object (non-null) has its strong counter incremented, the old one (non-null) has its strong counter decremented (when it was 1 the vtable word at offset 8 is called, then the weak counter is
 // decremented and when it was 1 the one at offset 0xC is), and the pointer is stored. Then func_08BA8F6C(destination end, vector[4], sp) and vector[4] -= (first - destination) rounded down to a multiple of 8; v0 = destination.
@@ -1258,9 +1157,7 @@ HOT90(0x08C0DEF8u, func_08C0DEF8, Word);
 HOT90(0x08C4A594u, func_08C4A594, Word);
 HOT90(0x08C4A6B0u, func_08C4A6B0, Word);
 HOT90(0x08AF1FC0u, func_08AF1FC0, Word);
-HOT90(0x08B2F31Cu, func_08B2F31C, Word);
 HOT90(0x08C4A7CCu, func_08C4A7CC, Word);
-HOT90(0x08B7A13Cu, func_08B7A13C, Word);
 // Not registered (no compared case changed memory: 3000 dense cases on the race route, 12231 calls, none wrote): HOT90(0x08BA9498u, func_08BA9498, Word);
 // Not registered (no compared case changed memory: dense runs compared every call (58 race, 4 dealer, 4 garage), none wrote): HOT90(0x08C070FCu, func_08C070FC, Word);
 HOT90(0x0898A5F8u, func_0898A5F8, Word);

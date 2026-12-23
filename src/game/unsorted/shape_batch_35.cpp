@@ -157,50 +157,6 @@ void func_08B57E7C(Runtime &, AllegrexContext &ctx) {
     ctx.gpr[2] = red | (green << 5) | (high << 10);
 }
 // Virtual call on the object in a1, if any.
-void func_08B8E65C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x18u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object, object});
-}
-// Virtual call on the object in a1, if any.
-void func_08BB9044(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x8u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object, object});
-}
-// Virtual call on the object in a1, if any.
-void func_08BBA65C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x8u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object, object});
-}
-// Virtual call on the object in a1, if any.
-void func_08BBA67C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[5];
-    ctx.gpr[4] = object;
-    if (object == 0u) return;
-    const u32 vtable = word(rt, object);
-    ctx.gpr[2] = vtable;
-    const u32 method = word(rt, vtable + 0x8u);
-    ctx.gpr[25] = method;
-    gt::tail_call(ctx, method, {object, object});
-}
-// Virtual call on the object in a1, if any.
 void func_08BDAEBC(Runtime &rt, AllegrexContext &ctx) {
     const u32 object = ctx.gpr[5];
     ctx.gpr[4] = object;
@@ -669,10 +625,6 @@ SHAPE35(0x08B50BF8u, func_08B50BF8, Word);
 SHAPE35(0x08B55110u, func_08B55110, Word);
 SHAPE35(0x08B5718Cu, func_08B5718C, Word);
 SHAPE35(0x08B57E7Cu, func_08B57E7C, DoubleWord);
-SHAPE35(0x08B8E65Cu, func_08B8E65C, Word);
-SHAPE35(0x08BB9044u, func_08BB9044, Word);
-SHAPE35(0x08BBA65Cu, func_08BBA65C, Word);
-SHAPE35(0x08BBA67Cu, func_08BBA67C, Word);
 SHAPE35(0x08BDAEBCu, func_08BDAEBC, Word);
 SHAPE35(0x08C3D6C0u, func_08C3D6C0, Word);
 SHAPE35(0x08C3D878u, func_08C3D878, Word);

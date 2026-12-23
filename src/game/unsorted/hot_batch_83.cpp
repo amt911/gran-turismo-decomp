@@ -314,76 +314,6 @@ void func_08C465EC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[4] = out + 4u;
 }
 
-// func_08B8D96C(out, string, position, count): out[0] = func_08B8D8B4(data + position, data + position + n, &local) with n = min(count, length - position) (unsigned) and data = string[0] (length at data - 0xC).
-// A position past the length calls func_08B5AEDC(D_08C9C3CC) first (the error path; it does not come back in the original's use).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): position > length (the func_08B5AEDC(D_08C9C3CC) error call).
-void func_08B8D96C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], string = ctx.gpr[5], position = ctx.gpr[6];
-    std::uint32_t count = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x20u);
-    const std::uint32_t data = word(rt, string);
-    const std::uint32_t length = word(rt, data - 0xCu);
-    ctx.gpr[8] = data;
-    ctx.gpr[3] = length;
-    if (length < position) {
-        ctx.gpr[4] = 0x08C9C3CCu;
-        (void)call_keep(rt, ctx, 0x08B5AEDCu, {0x08C9C3CCu});
-    }
-    const std::uint32_t rest = length - position;
-    if (!(count < rest)) count = rest;
-    ctx.gpr[7] = count;
-    ctx.gpr[6] = frame.at(0u);
-    const std::uint32_t result = call_keep(rt, ctx, 0x08B8D8B4u, {data + position, position + (data + count), frame.at(0u), count});
-    put(rt, out, result);
-}
-
-// func_08B89054(this, other): the 1-byte-character string append: nothing for an empty other (v0 = this); the representation is made unique and big enough (func_08B864EC(this, newlength) when its capacity [-8]
-// is smaller than the new length or its reference count [-4] is positive); the bytes of other go to the end (a single byte in place, more by func_08B79A88(end, other data, length)); the length [-0xC] is
-// the new one, the reference count [-4] = 0 and the terminating byte (D_08CB7430) follows. v0 = this.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a positive reference count with enough capacity (the reserve call comes from the `blezl` falling through) and a one-byte other (the in-place copy).
-void func_08B89054(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], other = ctx.gpr[5];
-    GuestFrame frame(ctx, 0x20u);
-    std::uint32_t source = word(rt, other);
-    const std::uint32_t length = word(rt, source - 0xCu);
-    ctx.gpr[8] = source;
-    if (length != 0u) {
-        std::uint32_t data = word(rt, self);
-        const std::uint32_t old_length = word(rt, data - 0xCu);
-        const std::uint32_t capacity = word(rt, data - 8u);
-        const std::uint32_t total = length + old_length;
-        ctx.gpr[5] = total;
-        bool reserve = capacity < total;
-        std::uint32_t current = 0u;
-        if (!reserve) {
-            if (signed_of(word(rt, data - 4u)) > 0) reserve = true;
-            else current = word(rt, data - 0xCu);
-        }
-        if (reserve) {
-            (void)call_keep(rt, ctx, 0x08B864ECu, {self, total});
-            source = word(rt, other);
-            data = word(rt, self);
-            current = word(rt, data - 0xCu);
-        }
-        const std::uint32_t end = data + current;
-        ctx.gpr[5] = source;
-        ctx.gpr[6] = length;
-        ctx.gpr[4] = end;
-        if (length == 1u) {
-            rt.memory().store8(end, rt.memory().load8(source));
-        } else {
-            (void)call_keep(rt, ctx, 0x08B79A88u, {end, source, length});
-        }
-        const std::uint32_t representation = word(rt, self);
-        put(rt, representation - 4u, 0u);
-        put(rt, representation - 0xCu, total);
-        const std::uint32_t terminator = rt.memory().load8(0x08CB7430u);
-        ctx.gpr[3] = 0x08CB0000u;
-        rt.memory().store8(representation + total, static_cast<std::uint8_t>(terminator));
-    }
-    ctx.gpr[2] = self;
-}
-
 // func_08B7C9E4(string, character): the last occurrence of `character` in the string, by repeated func_08B7BA50(position, character) (the first-occurrence search): v0 = the last non-zero answer, or 0
 // when there is none. A character of 0 is the tail call func_08B7BA50(string, 0) (the terminator's position).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a zero character (the tail call func_08B7BA50(string, 0)).
@@ -678,8 +608,6 @@ HOT83(0x08BFD224u, func_08BFD224, Word);
 HOT83(0x08C3DB68u, func_08C3DB68, Word);
 HOT83(0x08BAC284u, func_08BAC284, Word);
 HOT83(0x08C465ECu, func_08C465EC, Word);
-HOT83(0x08B8D96Cu, func_08B8D96C, Word);
-HOT83(0x08B89054u, func_08B89054, Word);
 HOT83(0x08B7C9E4u, func_08B7C9E4, Word);
 HOT83(0x08C30E0Cu, func_08C30E0C, Word);
 HOT83(0x08A34DA8u, func_08A34DA8, Word);

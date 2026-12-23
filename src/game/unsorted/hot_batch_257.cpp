@@ -85,52 +85,6 @@ private:
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08B75F68 (a0 = the text): reads a format string. Unless the byte at +9 is 'z' it returns 0. 0x08B35F60(text + 9)
-// measures the header and 0x08B75D14(text + 9 + length + 1, frame + 4) and 0x08B75D48(that, frame + 8) read the next
-// text; when the byte at +8 is not 1 a second 0x08B75D14(previous, frame + 4) reads it. Then the bytes from +0xA are
-// scanned: 'R' returns the byte at the current position; 'P' calls 0x08B75DA0(byte & 0x7F, 0, position + 1, frame) and
-// continues with its result; 'L' advances one byte; anything else returns 0.
-void func_08B75F68(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 source = ctx.gpr[4];
-    GuestFrame frame(ctx, 0x20u);
-    SavedRegisters saved(rt, ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {18u, 0x18u}});
-    const u32 start = source + 9u;
-    ctx.gpr[17] = start;
-    ctx.gpr[16] = source;
-    if (load8(start) != 0x7Au) {
-        ctx.gpr[2] = 0u;
-        return;
-    }
-    const u32 length = call_set(rt, ctx, 0x08B35F60u, {start});
-    const u32 end = start + length;
-    const u32 temporary = frame.at(4u);
-    u32 text = call_set(rt, ctx, 0x08B75D14u, {end + 1u, temporary});
-    text = call_set(rt, ctx, 0x08B75D48u, {text, frame.at(8u)});
-    u32 position = text + 1u;
-    if (load8(source + 8u) != 1u) {
-        position = call_set(rt, ctx, 0x08B75D14u, {text, temporary});
-    }
-    u32 value = call_set(rt, ctx, 0x08B75D14u, {position, temporary});
-    u32 scan = start + 1u;
-    u32 byte = load8(scan);
-    for (;;) {
-        if (byte == 0x52u) {
-            ctx.gpr[2] = load8(value);
-            break;
-        }
-        if (byte == 0x50u) {
-            const u32 argument = load8(value) & 0x7Fu;
-            value = call_set(rt, ctx, 0x08B75DA0u, {argument, 0u, value + 1u, frame.at(0u)});
-        } else if (byte == 0x4Cu) {
-            value += 1u;
-        } else {
-            ctx.gpr[2] = 0u;
-            break;
-        }
-        scan += 1u;
-        byte = load8(scan);
-    }
-}
 void func_08BAF828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[21]); G[21] = G[6]; put(rt, frame.at(0x20u), G[20]); G[20] = G[4] + 4u; put(rt, frame.at(0x1Cu), G[19]); G[19] = G[4]; put(rt, frame.at(0x18u), G[18]); G[18] = G[7]; put(rt, frame.at(0x2Cu), G[31]); put(rt, frame.at(0x28u), G[22]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[22] = 1u; if (G[5] == 0u) { G[22] = 0u; if (G[6] != G[20]) { G[4] = word(rt, G[7]); G[2] = word(rt, G[6] + 0x10u); G[16] = word(rt, G[4] - 0xCu); G[5] = G[2]; put(rt, frame.at(0u), G[16]); G[17] = word(rt, G[2] - 0xCu); G[2] = frame.at(4u); G[3] = G[17] < G[16] ? 1u : 0u; if (G[3] == 0u) G[2] = frame.at(0u); put(rt, frame.at(4u), G[17]); G[16] -= G[17]; G[6] = word(rt, G[2]); call_here(rt, ctx, 0x08B36170u); if (G[2] != 0u) G[16] = G[2]; if (static_cast<std::int32_t>(G[16]) < 0) G[22] = 1u; } else G[22] = 1u; } G[4] = 0x1Cu; call_here(rt, ctx, 0x08B35DA0u); G[4] = G[2] + 0x10u; G[16] = G[2]; if (G[4] != 0u) { G[5] = G[18]; call_here(rt, ctx, 0x08B9432Cu); G[3] = word(rt, G[18] + 8u); G[2] = word(rt, G[18] + 4u); put(rt, G[16] + 0x18u, G[3]); put(rt, G[16] + 0x14u, G[2]); if (G[3] != 0u) { G[3] += 8u; G[2] = word(rt, G[3]) + 1u; put(rt, G[3], G[2]); G[2] = 1u; } } G[4] = G[22]; G[6] = G[21]; G[7] = G[20]; G[5] = G[16]; call_here(rt, ctx, 0x08B5F2B8u); G[3] = word(rt, G[19] + 0x14u) + 1u; G[2] = G[16]; put(rt, G[19] + 0x14u, G[3]); G[31] = word(rt, frame.at(0x2Cu)); G[22] = word(rt, frame.at(0x28u)); G[21] = word(rt, frame.at(0x24u)); G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } }
 // Takes an object into sp+4 (0x088297A8, 0x088294D0 on its pointer, released with 0x08A5B9EC), fills the float array at sp+0xC
 // with 0x08917F78 (through 0x0885E710 on the object) and the list at sp+8 with 0x08A98C1C (3 elements). For each element it calls
@@ -165,7 +119,6 @@ void func_088B0638(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 } // namespace gt::game
 
 #define HOT257(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_257::name, gt::ReturnKind::kind)
-HOT257(0x08B75F68u, func_08B75F68, Word);
 // HOT257(0x08BAF828u, func_08BAF828, Word);  // no comparable synthetic case yet
 // HOT257(0x0882EE14u, func_0882EE14, Word);  // no comparable synthetic case yet
 // HOT257(0x0882EF30u, func_0882EF30, Word);  // no comparable synthetic case yet

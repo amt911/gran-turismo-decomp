@@ -159,46 +159,6 @@ struct IndexedLookup {
 // 0x08B34B2C (a0 = self): snapshots the state words +0x18..+0x24 into the frame, resets them (+0x20 = 1, +0x1C/+0x24 = -1,
 // +0xC = the frame), runs 0x08B349C4/0x08B34748 under the two 0x08C7A8xx calls and restores the snapshot. v0 = the last call's.
 
-// 0x08B79E68 (no arguments; $k0 is the exception context): finds the record at +0x37C of the context object at $k0+4 in the
-// 32-bucket table at 0x08D72D1C (each bucket chain of 0x84-byte records keyed by that value) and returns its +4 word; not found
-// reports 0x08C96E90 through 0x08C7A960 and returns the global 0x08CE0E60. v0 = the record word.
-void func_08B79E68(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 kTable = 0x08D72D1Cu;
-    SavedCalleeSaved saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    const u32 context = ctx.gpr[26];
-    if (context == 0u) {
-        call(rt, ctx, 0x08C7A960u, {0x08CB5E9Cu, 0x08C96E90u});
-        ctx.gpr[2] = word(rt, 0x08CE0E60u);
-        return;
-    }
-    const u32 object = word(rt, context + 4u);
-    ctx.gpr[16] = object;
-    if (object == 0u) {
-        call(rt, ctx, 0x08C7A960u, {0x08CB5E9Cu, 0x08C96E90u});
-        ctx.gpr[2] = word(rt, 0x08CE0E60u);
-        return;
-    }
-    const u32 flags = call(rt, ctx, 0x08C7A888u, {});
-    const u32 key = word(rt, object + 0x37Cu);
-    const u32 adjust = static_cast<s32>(key) < 0 ? 31u : 0u;  // the asm's signed `key % 32`
-    const u32 offset = (((key + adjust) & 0x1Fu) - adjust) << 2;
-    u32 chain = kTable;
-    for (;;) {
-        const u32 at = offset + chain;
-        if (key == word(rt, at + 0x84u)) {
-            call(rt, ctx, 0x08C7A8A8u, {flags});
-            ctx.gpr[2] = word(rt, at + 4u);
-            return;
-        }
-        chain = word(rt, chain);
-        if (chain == 0u) break;
-    }
-    call(rt, ctx, 0x08C7A8A8u, {flags});
-    call(rt, ctx, 0x08C7A960u, {0x08CB5EBCu, 0x08C96E90u});
-    ctx.gpr[2] = word(rt, 0x08CE0E60u);
-}
-
 // 0x08BF0784 (a0 = lookup object, a1 = destination, a2 = pointer to the source object): the two indexed lookups over the source
 // object's first word; the second target's result is formatted through 0x0896418C/0x08BEFE64 (with the word at +0x10) and
 // assigned to the destination. v0 = the release.
@@ -395,7 +355,6 @@ void func_08BD787C(Runtime &rt, AllegrexContext &ctx) { release_counted_and_disp
 
 #define NEW19(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_19::name, gt::ReturnKind::kind)
 NEW19(0x08A7531Cu, func_08A7531C, Word);
-NEW19(0x08B79E68u, func_08B79E68, Word);
 NEW19(0x08BD74BCu, func_08BD74BC, Word);
 NEW19(0x08BD787Cu, func_08BD787C, Word);
 NEW19(0x08C581D0u, func_08C581D0, Word);

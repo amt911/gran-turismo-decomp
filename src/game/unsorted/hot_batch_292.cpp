@@ -167,27 +167,6 @@ void func_08B279BC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         }
     }
 }
-// 0x08B31E80 (a0 = the object, a1 = a selector, a2 = a 16-byte destination; v0 = 1 when the block was read): the object's virtual +0x64 must
-// accept it and its virtual +0x10 must accept it too; a selector of 1 asks 0x08C7AF20(0xB, sp) and of 2 asks 0x08C7AF20(0xC, sp), and a
-// non-negative answer copies the 16 bytes it left at sp to the destination and answers 1. Every other case answers 0.
-void func_08B31E80(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4], selector = ctx.gpr[5], destination = ctx.gpr[6];
-    GuestFrame frame(ctx, 0x90u);
-    SavedRegisters saved(rt, ctx, frame, {{18u, 0x88u}, {17u, 0x84u}, {16u, 0x80u}, {31u, 0x8Cu}});
-    ctx.gpr[18] = selector;
-    ctx.gpr[17] = destination;
-    ctx.gpr[16] = object;
-    u32 answer = 0u;
-    if (call_set(rt, ctx, word(rt, word(rt, object) + 0x64u), {object, selector, destination, ctx.gpr[7]}) != 0u
-        && call_set(rt, ctx, word(rt, word(rt, object) + 0x10u), {object, selector, 0u, ctx.gpr[7]}) != 0u) {
-        const u32 code = selector == 0x1u ? 0xBu : (selector == 0x2u ? 0xCu : 0u);
-        if (code != 0u && static_cast<s32>(call_set(rt, ctx, 0x08C7AF20u, {code, frame.at(0u), 0u, ctx.gpr[7]})) >= 0) {
-            answer = 1u;
-            for (u32 index = 0; index < 0x10u; ++index) store8(destination + index, load8(frame.at(index)));
-        }
-    }
-    ctx.gpr[2] = answer;
-}
 // 0x08B72314 (a0 = a double split into two little-endian words, a1 = the 0x18-byte unpacking): the sign goes to +0x4, a
 // kind code to +0x0 (2 zero, 3 normal, 4 infinity, 1 a signalling NaN, 0 a quiet NaN), the exponent to +0x8 and the 53-bit
 // mantissa to +0x10/+0x14; a denormal is shifted left until its top bit is set, one exponent step per shift.
@@ -259,7 +238,6 @@ void func_08BD64D4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { 
 #define HOT292(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_292::name, gt::ReturnKind::kind)
 HOT292(0x08ACA754u, func_08ACA754, Word);
 HOT292(0x08B279BCu, func_08B279BC, Word);
-HOT292(0x08B31E80u, func_08B31E80, Word);
 HOT292(0x08B72314u, func_08B72314, Word);
 // HOT292(0x08BD6274u, func_08BD6274, Word);  // no comparable synthetic case yet
 // HOT292(0x08BD64D4u, func_08BD64D4, Word);  // no comparable synthetic case yet

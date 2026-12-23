@@ -485,61 +485,6 @@ void func_08AA51E0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.gpr[2] = result;
 }
 void func_08B437C0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { { std::uint32_t tail = 0u; { { GuestFrame frame(ctx, 0x30u); put(rt, frame.at(0x24u), G[31]); put(rt, frame.at(0x20u), G[20]); put(rt, frame.at(0x1Cu), G[19]); put(rt, frame.at(0x18u), G[18]); put(rt, frame.at(0x14u), G[17]); put(rt, frame.at(0x10u), G[16]); G[20] = G[4] + 0x8DCu; G[3] = word(rt, G[4] + 0x0u); G[2] = word(rt, G[3] + 0x90u); { const std::uint32_t tg = G[2]; G[19] = G[4]; call_here(rt, ctx, tg); } G[5] = G[2]; G[4] = G[20]; call_here(rt, ctx, 0x08B3EE8Cu); { const bool tk = G[2] != 0u; G[3] = G[2]; if (tk) goto L_08B4381C; } G[3] = word(rt, G[19] + 0x0u); G[2] = word(rt, G[3] + 0x40u); { const std::uint32_t tg = G[2]; G[4] = G[19]; call_here(rt, ctx, tg); } goto L_08B43988; L_08B4381C: ; G[2] = 0x1u; store8(G[3] + 0x4u, G[2]); G[5] = G[19] + 0x454u; G[6] = word(rt, G[5] + 0x480u); if (G[6] != 0u) { G[2] = load8(G[5] + 0x400u); goto L_08B43970; } G[3] = word(rt, G[19] + 0x0u); goto L_08B438D0; L_08B4383C: ; { const bool tk = G[2] == 0u; G[4] = G[4] + 0x1u; if (tk) goto L_08B43854; } { const bool tk = static_cast<std::int32_t>(G[3]) >= 0; G[7] = G[3]; if (tk) goto L_08B43868; } G[3] = word(rt, G[19] + 0x0u); goto L_08B438D0; L_08B43854: ; G[3] = G[3] + 0x1u; if (G[3] != G[6]) { G[2] = load8(G[4] + 0x401u); goto L_08B4383C; } G[3] = word(rt, G[19] + 0x0u); goto L_08B438D0; L_08B43868: ; G[2] = G[7] << 2; L_08B4386C: ; G[2] = G[2] + G[5]; G[17] = word(rt, G[2] + 0x0u); if (G[17] == 0u) { G[3] = word(rt, G[19] + 0x0u); goto L_08B438D0; } G[18] = word(rt, G[17] + 0x0u); L_08B43880: ; if (G[18] == 0u) { G[17] = word(rt, G[17] + 0x8u); goto L_08B438C4; } G[2] = load8(G[18] + 0x8u); { const bool tk = G[2] == 0u; G[4] = G[19]; if (tk) goto L_08B438C0; } G[3] = word(rt, G[19] + 0x0u); G[2] = word(rt, G[3] + 0x90u); { const std::uint32_t tg = G[2]; G[16] = sext(load16(G[18] + 0x16u), 16); call_here(rt, ctx, tg); } { const bool tk = G[16] == G[2]; G[4] = G[19]; if (tk) goto L_08B438C0; } G[3] = word(rt, G[19] + 0x0u); G[2] = word(rt, G[3] + 0x90u); { const std::uint32_t tg = G[2]; call_here(rt, ctx, tg); } store16(G[18] + 0x16u, G[2]); L_08B438C0: ; G[17] = word(rt, G[17] + 0x8u); L_08B438C4: ; if (G[17] != 0u) { G[18] = word(rt, G[17] + 0x0u); goto L_08B43880; } G[3] = word(rt, G[19] + 0x0u); L_08B438D0: ; put(rt, frame.at(0x8u), 0u); put(rt, frame.at(0x0u), 0u); put(rt, frame.at(0x4u), 0u); store16(frame.at(0x8u), 0u); G[2] = word(rt, G[3] + 0x90u); { const std::uint32_t tg = G[2]; G[4] = G[19]; call_here(rt, ctx, tg); } G[4] = G[19]; G[5] = 0x4E23u; G[6] = frame.at(0u); G[7] = 0xCu; G[8] = 0x1u; G[9] = 0x1u; G[10] = 0u; G[11] = 0u; store16(frame.at(0xAu), G[2]); call_here(rt, ctx, 0x08B42A90u); { const bool tk = G[2] == 0u; if (tk) goto L_08B43988; } G[3] = word(rt, G[19] + 0x0u); G[4] = G[19]; G[2] = word(rt, G[3] + 0x8Cu); { const std::uint32_t tg = G[2]; G[5] = 0u; call_here(rt, ctx, tg); } G[4] = G[20]; G[16] = G[2]; G[17] = G[3]; call_here(rt, ctx, 0x08B3F3C8u); { const bool tk = G[2] == 0u; if (tk) goto L_08B43988; } G[3] = word(rt, G[2] + 0x0u); L_08B4394C: ; if (G[3] == 0u) { G[2] = word(rt, G[2] + 0x8u); goto L_08B43960; } put(rt, G[3] + 0x30u, G[16]); put(rt, G[3] + 0x34u, G[17]); G[2] = word(rt, G[2] + 0x8u); L_08B43960: ; if (G[2] != 0u) { G[3] = word(rt, G[2] + 0x0u); goto L_08B4394C; } goto L_08B43988; L_08B43970: ; G[7] = 0u; G[4] = G[5]; { const bool tk = G[2] == 0u; G[3] = 0u; if (tk) goto L_08B43854; } G[2] = G[7] << 2; goto L_08B4386C; L_08B43988: ; goto exit_;  exit_: ; G[20] = word(rt, frame.at(0x20u)); G[19] = word(rt, frame.at(0x1Cu)); G[18] = word(rt, frame.at(0x18u)); G[17] = word(rt, frame.at(0x14u)); G[16] = word(rt, frame.at(0x10u)); } } if (tail != 0u) jump(ctx, tail); } }
-// 0x08B989A8: destructor of an object that holds four refcounted handles: the vtable at +0 becomes 0x08CC2F78 and the handles
-// at +0x28, +0x20, +0x14 and +0xC each give one reference back, then the base destructor 0x08B64654(self) runs as a tail call.
-void func_08B989A8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = self + 0x1Cu;
-        put(rt, self + 0x0u, 0x08CC2F78u);
-        release_handle(rt, ctx, word(rt, self + 0x28u));
-        release_handle(rt, ctx, word(rt, self + 0x20u));
-        release_handle(rt, ctx, word(rt, self + 0x14u));
-        release_handle(rt, ctx, word(rt, self + 0xCu));
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08B64654u);
-}
-// 0x08B99618: destructor of an object that holds four refcounted handles: the vtable at +0 becomes 0x08CC2F78 and the handles
-// at +0x28, +0x20, +0x14 and +0xC each give one reference back, then the base destructor 0x08B64654(self) runs as a tail call.
-void func_08B99618(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = self + 0x1Cu;
-        put(rt, self + 0x0u, 0x08CC2F78u);
-        release_handle(rt, ctx, word(rt, self + 0x28u));
-        release_handle(rt, ctx, word(rt, self + 0x20u));
-        release_handle(rt, ctx, word(rt, self + 0x14u));
-        release_handle(rt, ctx, word(rt, self + 0xCu));
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08B64654u);
-}
-// 0x08BB017C: destructor of an object that holds four refcounted handles: the vtable at +0 becomes 0x08CC2F78 and the handles
-// at +0x28, +0x20, +0x14 and +0xC each give one reference back, then the base destructor 0x08B64654(self) runs as a tail call.
-void func_08BB017C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
-        ctx.gpr[17] = self;
-        ctx.gpr[18] = self + 0x1Cu;
-        put(rt, self + 0x0u, 0x08CC2F78u);
-        release_handle(rt, ctx, word(rt, self + 0x28u));
-        release_handle(rt, ctx, word(rt, self + 0x20u));
-        release_handle(rt, ctx, word(rt, self + 0x14u));
-        release_handle(rt, ctx, word(rt, self + 0xCu));
-        ctx.gpr[4] = self;
-    }
-    jump(ctx, 0x08B64654u);
-}
-
 #undef G
 #undef load8
 #undef load16
@@ -560,6 +505,3 @@ HOT334(0x08BBECF0u, func_08BBECF0, Word);
 HOT334(0x088F13A4u, func_088F13A4, Word);
 HOT334(0x08AA51E0u, func_08AA51E0, Word);
 // HOT334(0x08B437C0u, func_08B437C0, Word);  // no comparable synthetic case yet
-HOT334(0x08B989A8u, func_08B989A8, Word);
-HOT334(0x08B99618u, func_08B99618, Word);
-HOT334(0x08BB017Cu, func_08BB017C, Word);

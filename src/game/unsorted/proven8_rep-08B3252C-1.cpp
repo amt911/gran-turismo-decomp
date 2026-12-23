@@ -78,26 +78,6 @@ private:
 // --- 0x08B32460: resets a handle field, drains a queued value -----------------------------------------------------------------
 
 // --- 0x08B3252C: shuts down three subsystems when the flag byte is set --------------------------------------------------------
-void func_08B3252C(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    const u8 enabled = rt.memory().load8(0x08D6916Cu);
-    {
-        SavedRegisters saved(ctx);
-        GuestFrame frame(ctx, 0x10u);
-        ctx.gpr[2] = 0x08D70000u;  // the relocated `lui` base the flag byte is read through
-        ctx.gpr[3] = enabled;      // the `lbu $v1` result
-        ctx.gpr[16] = self;
-        if (enabled == 0u) return;
-        call_set(rt, ctx, 0x08B324CCu, {self});
-        call_set(rt, ctx, 0x08B322A0u, {self});
-        call_set(rt, ctx, 0x08B2EE2Cu, {0x08D690FCu});
-        call_set(rt, ctx, 0x08B2EE2Cu, {0x08D69110u});
-    }
-    // The original's last call is a `j` in the delay-slot shape: the frame and s0 are popped first, so the callee runs with
-    // the caller's sp and ra.
-    tail_call(ctx, 0x08B2EE2Cu, {0x08D69124u});
-}
-
 // --- 0x08B48CFC: a name string chosen by a state word -------------------------------------------------------------------------
 
 // --- 0x08BAC354 and 0x08C4B0D0: copies 0x70-byte blocks, the second in 16-byte chunks (same shape, different code) ------------
@@ -398,4 +378,3 @@ void run_while_flag_and_take(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW15(address, name, kind) GT_DECOMP(address, gt::game::new_batch_15_p8::name, gt::ReturnKind::kind)
-NEW15(0x08B3252Cu, func_08B3252C, Word);

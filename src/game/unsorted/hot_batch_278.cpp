@@ -100,54 +100,6 @@ std::uint32_t call_args(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
 #define store8(address, value) rt.memory().store8((address), static_cast<std::uint8_t>(value))
 #define store16(address, value) rt.memory().store16((address), static_cast<std::uint16_t>(value))
 
-// 0x08B7807C (a0 = the stream object; 0 = the default one, passed on to 0x08B794F4 as a tail call with this function's address).
-// Otherwise: the object's pending bytes (+0x10 to +0x0, the rest through its +0x24 write callback with a0 = +0x1C) are written; when the
-// callback stops short the object's flags get 0x40 and -1 is returned, else 0. The return value is v1 as the asm leaves it.
-void func_08B7807C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 object = ctx.gpr[4];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        SavedRegisters saved(rt, ctx, frame, {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}});
-        put(rt, frame.at(0xCu), ctx.gpr[31]);
-        ctx.gpr[17] = object;  // the callees see s1 and s2
-        if (object != 0u) {
-            u32 state = call_args(rt, ctx, 0x08B796C4u, {object});
-            if (word(rt, state + 0x38u) == 0u) {
-                state = call_args(rt, ctx, 0x08B796C4u, {});
-                call_args(rt, ctx, 0x08B78430u, {state});
-            }
-            const u32 flags = sext(load16(object + 0xCu), 16);
-            u32 status = 0u;
-            if ((flags & 8u) != 0u) {
-                const u32 pending_base = word(rt, object + 0x10u);
-                ctx.gpr[18] = pending_base;
-                if (pending_base != 0u) {
-                    u32 data = pending_base;
-                    u32 remaining = word(rt, object) - data;
-                    put(rt, object, data);
-                    put(rt, object + 8u, (flags & 3u) == 0u ? word(rt, object + 0x14u) : 0u);
-                    while (static_cast<s32>(remaining) > 0) {
-                        const u32 writer = word(rt, object + 0x24u);
-                        ctx.gpr[2] = writer;
-                        const u32 written = call_args(rt, ctx, writer, {word(rt, object + 0x1Cu), data, remaining});
-                        remaining -= written;
-                        data += written;
-                        ctx.gpr[18] = data;
-                        if (static_cast<s32>(written) <= 0) {
-                            store16(object + 0xCu, load16(object + 0xCu) | 0x40u);
-                            status = 0xFFFFFFFFu;
-                            break;
-                        }
-                    }
-                }
-            }
-            ctx.gpr[2] = status;
-            ctx.gpr[3] = status;
-            return;
-        }
-    }
-    tail_call(ctx, 0x08B794F4u, {word(rt, 0x08CE0E60u), 0x08B7807Cu});
-}
 // 0x08806628 (a0 = the object, a1 = a second argument, a2 = a count, a3 = a pointer to a pointer): does nothing for a count <= 0;
 // otherwise it calls the object at *a3 through its +0x3C virtual, runs 0x08A57854 on the answer, looks up the record in the
 // result block (+0x1C, else +0x18 then +0xC) and adds the count to the record's +8 (capped at 10000), then 0x08A85B1C / 0x08A5BAD8.
@@ -235,7 +187,6 @@ void func_08B1EDE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define HOT278(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_278::name, gt::ReturnKind::kind)
-HOT278(0x08B7807Cu, func_08B7807C, Word);
 HOT278(0x08806628u, func_08806628, Word);
 // HOT278(0x0884FE7Cu, func_0884FE7C, Word);  // no comparable synthetic case yet
 // HOT278(0x0885046Cu, func_0885046C, Word);  // no comparable synthetic case yet

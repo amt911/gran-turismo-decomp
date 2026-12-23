@@ -161,27 +161,6 @@ void func_0886A804(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     tail_call(ctx, 0x08875138u, {self + 8u});
 }
 
-// func_08B712B0(a, b, c, d): the four words are stored at the frame (sp + 0 .. 0xC); func_08B72314(sp, sp + 0x10), func_08B72314(sp + 8, sp + 0x28); the word sp[0x2C] is flipped (^ 1) and func_08B70F70(sp + 0x10, sp + 0x28, sp + 0x40);
-// the answer goes through func_08B72030. v0 is that call's.
-// Branches: none (a straight line).
-void func_08B712B0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t a0 = ctx.gpr[4], a1 = ctx.gpr[5], a2 = ctx.gpr[6], a3 = ctx.gpr[7];
-    GuestFrame frame(ctx, 0x70u);
-    SavedRegs saved(ctx);
-    ctx.gpr[17] = frame.at(0x10u);
-    ctx.gpr[16] = frame.at(0x28u);
-    put(rt, frame.at(0u), a0);
-    put(rt, frame.at(4u), a1);
-    put(rt, frame.at(0xCu), a3);
-    put(rt, frame.at(8u), a2);
-    (void)call_keep(rt, ctx, 0x08B72314u, {frame.at(0u), frame.at(0x10u)});
-    (void)call_keep(rt, ctx, 0x08B72314u, {frame.at(8u), frame.at(0x28u)});
-    const std::uint32_t flag = word(rt, frame.at(0x2Cu)) ^ 1u;
-    put(rt, frame.at(0x2Cu), flag);
-    const std::uint32_t v = call_keep(rt, ctx, 0x08B70F70u, {frame.at(0x10u), frame.at(0x28u), frame.at(0x40u)});
-    (void)call_keep(rt, ctx, 0x08B72030u, {v});
-}
-
 // The release of a reference-counted string body that the temporary at `holder` points to (its data pointer p; body = p - 0xC; D_08D74FD0 is the shared empty body): unless it is the empty one,
 // func_08B60804(p - 4, -1) takes a reference away and when that answers <= 0 func_08B8542C(body, sp) frees it.
 inline void release_string(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t holder, std::uint32_t frame_sp) {
@@ -380,7 +359,6 @@ HOT86(0x089E19BCu, func_089E19BC, Word);
 // Not registered (its one call per menu route destroys the whole member tree: its cases swallow the compared calls of ~56 already decompiled descendants and of the destructors of this batch, so it is left recompiled to keep them compared): HOT86(0x0880BEF8u, func_0880BEF8, Word);
 // Not registered (every case stops at a blocking import (not comparable: sceIoRead)): HOT86(0x088A5E5Cu, func_088A5E5C, Word);
 HOT86(0x0886A804u, func_0886A804, Word);
-HOT86(0x08B712B0u, func_08B712B0, DoubleWord);
 // Not registered (its only caller case, func_08B043D8, is unregistered; compared 0 and no memory change): HOT86N(0x08C49930u, func_08C49930, Word);
 // Not registered (every compared case has count 0): HOT86(0x08BE78E8u, func_08BE78E8, Word);
 // Not registered (every case would sleep (not comparable)): HOT86(0x08AC8FDCu, func_08AC8FDC, Word);

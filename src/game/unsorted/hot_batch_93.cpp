@@ -1058,47 +1058,6 @@ void func_08AD8094(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B8F2B4(out, a1, a2, a3, t0): out = {object, counter block}. func_08B8F080(a2) == 0 stores {0, 0}. Otherwise the object o = func_08B62344(0x48) is built by func_0889F1DC(o, a2, a3, t0, 0, 0) and its counter block c = func_08B62344(0x10) is filled ({D_08CBF458, 1, 1, o}); func_08B8E380(&c', o, o) with c' = c at sp + 0xC;
-// a copy of the pair at sp is made (one more reference at c + 4), func_0889E258(o, copy) runs and the copy is released (release_counted); out = {o, c'} with one more reference at c' + 4, and c' is released once. v0 = out on every path.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (accepted == 0u)`; `if (counted != 0u) atomic_increment(rt, ctx, counted + 4u);`; `if (copy != 0u) release_counted(rt, ctx, copy);`; `if (kept != 0u)`; `if (again != 0u) release_counted(rt, ctx, again);`
-void func_08B8F2B4(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t out = ctx.gpr[4], arg2 = ctx.gpr[6], arg3 = ctx.gpr[7], arg4 = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t accepted = call_set(rt, ctx, 0x08B8F080u, {arg2});
-    if (accepted == 0u) {
-        put(rt, out, 0u);  // the delay slot of the beql
-        put(rt, out + 4u, 0u);
-        ctx.gpr[2] = out;
-        return;
-    }
-    const std::uint32_t raw = call_set(rt, ctx, 0x08B62344u, {0x48u});
-    (void)call_set(rt, ctx, 0x0889F1DCu, {raw, arg2, arg3, arg4, 0u, 0u});
-    put(rt, frame.at(8u), raw);  // the delay slot of the next jal
-    const std::uint32_t block = call_set(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, block + 4u, 1u);
-    put(rt, block, 0x08CBF458u);
-    put(rt, block + 8u, 1u);
-    put(rt, block + 0xCu, raw);
-    put(rt, frame.at(0xCu), block);  // the delay slot of the jal
-    (void)call_set(rt, ctx, 0x08B8E380u, {frame.at(0xCu), raw, raw});
-    const std::uint32_t object = word(rt, frame.at(8u)), counted = word(rt, frame.at(0xCu));
-    put(rt, frame.at(0u), object);
-    put(rt, frame.at(4u), counted);  // the delay slot of the beqz
-    if (counted != 0u) atomic_increment(rt, ctx, counted + 4u);
-    (void)call_set(rt, ctx, 0x0889E258u, {object, frame.at(0u)});
-    const std::uint32_t copy = word(rt, frame.at(4u));
-    if (copy != 0u) release_counted(rt, ctx, copy);
-    const std::uint32_t kept = word(rt, frame.at(0xCu));
-    put(rt, out + 4u, kept);
-    put(rt, out, word(rt, frame.at(8u)));  // the delay slot of the beqz
-    if (kept != 0u) {
-        atomic_increment(rt, ctx, kept + 4u);
-        const std::uint32_t again = word(rt, frame.at(0xCu));
-        if (again != 0u) release_counted(rt, ctx, again);
-    }
-    ctx.gpr[2] = out;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // func_0886C12C(this, index, object): with d = this[4]: d[0x10 + 4 * index] = object; an old child d[0x1C + 4 * index] gets its virtual slot 0x2C called and is cleared. A non-null object with index 0 or 1 becomes the child d[0x1C] / d[0x20] (the answer of its virtual slot 0x18), which is then set up: slot 8 of the child
@@ -1986,7 +1945,6 @@ HOT93(0x08C30AD0u, func_08C30AD0, Word);
 HOT93(0x08843F8Cu, func_08843F8C, Word);
 HOT93(0x089D1720u, func_089D1720, Word);
 HOT93(0x08AD8094u, func_08AD8094, Word);
-HOT93(0x08B8F2B4u, func_08B8F2B4, Word);
 HOT93(0x0886C12Cu, func_0886C12C, Word);
 HOT93(0x08896780u, func_08896780, Word);
 HOT93(0x08C1DD98u, func_08C1DD98, Word);

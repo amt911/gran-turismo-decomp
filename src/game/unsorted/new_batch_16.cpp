@@ -162,26 +162,6 @@ void func_08B643A8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B7B34C (a0 = a saved-register block, a1 = a value): reloads s0-s7, sp, fp, ra and f20-f31 from the block and
 // returns a1 (1 when a1 is zero). The restored ra is the function's return.
 
-// 0x08B862D8 (a0 = object): stores vtable 0x08CB7218, releases the string at +0x14 unless it is the shared empty
-// representation 0x08D74FD0 (0x08B60804(data - 4, -1); at zero or below also 0x08B8542C(data - 0xC, sp)) and finishes
-// with 0x08A780B0(object). v0 = its answer.
-void func_08B862D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x20u);
-    ctx.gpr[16] = self;
-    const u32 data = word(rt, self + 0x14u);
-    const u32 count = data - 0xCu;
-    ctx.gpr[17] = count;
-    put(rt, self, 0x08CB7218u);
-    ctx.gpr[2] = 0x08CB7218u;
-    if (count != 0x08D74FD0u) {
-        const s32 remaining = static_cast<s32>(call_set(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-        if (remaining <= 0) call_set(rt, ctx, 0x08B8542Cu, {count, frame.at(0u)});
-    }
-    call_keep(rt, ctx, 0x08A780B0u, {self});
-}
-
 // 0x08BE6D44 (a0 = destination of `a1` 0x28-byte records, a2 = source): copies each source record's words +4 .. +0x24
 // into the destination (word +0 = vtable 0x08CCE6E0), skipping the copy for a destination of zero. A count of zero
 // returns immediately with v0 = 0x4D0000; otherwise v0 = the last word read from source + 4.
@@ -261,28 +241,6 @@ void func_08B862D8(Runtime &rt, AllegrexContext &ctx) {
 // 0x08B1297C (a0 = this, a1 = a holder): the state record at *(holder + 0x10); a non-negative first word is released
 // (0x08B33A24), a positive word +0x10 adds this[0x254] to word +4, and 0x08B11F8C(this, this + 0xAC,
 // word + 4 + word + 8) answers: word +0x10 becomes -1 and word 0 the answer.
-
-// 0x08B32228 (a0 = a value): one-time path behind the byte at 0x08D6916C. A nonzero byte returns 1; zero runs
-// 0x08B2EEB8(0x08D69124), and 0x08B321C8(value) answers: nonzero finishes 0x08B2EEB8(0x08D69110) and returns 1,
-// zero finishes 0x08B2EE2C(0x08D69124) and returns 0.
-void func_08B32228(Runtime &rt, AllegrexContext &ctx) {
-    const u32 value = ctx.gpr[4];
-    SavedRegisters saved(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = value;
-    if (byte_u(rt, 0x08D6916Cu) != 0u) {
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    call_set(rt, ctx, 0x08B2EEB8u, {0x08D69124u});
-    if (call_set(rt, ctx, 0x08B321C8u, {value}) != 0u) {
-        call_set(rt, ctx, 0x08B2EEB8u, {0x08D69110u});
-        ctx.gpr[2] = 1u;
-        return;
-    }
-    call_set(rt, ctx, 0x08B2EE2Cu, {0x08D69124u});
-    ctx.gpr[2] = 0u;
-}
 
 // 0x08B38C78 (a0 = the record, a1 = a halfword, a2 / a3 = two shared records): vtables 0x08CDA928, 0x08CDA8E8 and
 // 0x08CDA8F8, the halfword at +8, zeros at +4 and +0x10, the shared records at +0x18 / +0x20 with one more reference
@@ -455,8 +413,6 @@ void func_08B38C00(Runtime &rt, AllegrexContext &ctx) {
 #define NEW16(address, name, kind) GT_DECOMP(address, gt::game::new_batch_16::name, gt::ReturnKind::kind)
 NEW16(0x08B2F060u, func_08B2F060, Word);
 NEW16(0x08B643A8u, func_08B643A8, Word);
-NEW16(0x08B862D8u, func_08B862D8, Word);
-NEW16(0x08B32228u, func_08B32228, Word);
 NEW16(0x08B38C78u, func_08B38C78, Word);
 NEW16(0x08B38C00u, func_08B38C00, Word);
 // func_08B54104 skipped: a VFPU ray/segment computation (lwl/lwr scalars into S010-S012, vhtfm4.q / vtfm4.q /

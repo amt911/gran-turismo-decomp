@@ -697,11 +697,6 @@ void init_two_buffers(Runtime &rt, AllegrexContext &ctx, bool word_at_four, u32 
     call(rt, ctx, 0x08B36018u, {self + 0x11Du, 0u, 0x100u});
     put8(rt, self + 0x21Du, 0u);
 }
-// 0x224 (0x08B6518C, a0 = object, a1, a2 = the pointer, a3 = a flag byte, t0 = a boolean): the pointer is a2 and the
-// flag a3's byte.
-void func_08B6518C(Runtime &rt, AllegrexContext &ctx) {
-    init_two_buffers(rt, ctx, ctx.gpr[8] != 0u, ctx.gpr[6], (ctx.gpr[7] & 0xFFu) != 0u, ctx.gpr[5]);
-}
 // 0x224 (0x08B6526C, a0 = object, a1 = the pointer, a2 = a flag byte, a3 = a boolean): a copy of 0x08B6518C whose
 // arguments are all one register lower.
 void func_08B6526C(Runtime &rt, AllegrexContext &ctx) {
@@ -764,7 +759,6 @@ void func_08B04C78(Runtime &rt, AllegrexContext &ctx) {
 NEW189(0x089ECBACu, func_089ECBAC, Word);
 NEW189(0x08A641F4u, func_08A641F4, Word);
 NEW189(0x08B04C78u, func_08B04C78, Word);
-NEW189(0x08B6518Cu, func_08B6518C, Word);
 NEW189(0x08B6526Cu, func_08B6526C, Word);
 NEW189(0x08C65E3Cu, func_08C65E3C, DoubleWord);
 

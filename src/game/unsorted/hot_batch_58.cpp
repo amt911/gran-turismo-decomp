@@ -88,11 +88,6 @@ void func_08C46718(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     const float s = float_at(rt, ctx.gpr[5]);
     for (std::uint32_t i = 0; i < 3u; ++i) put_float(rt, ctx.gpr[4] + 4u * i, psp_mul(s, float_at(rt, ctx.gpr[6] + 4u * i)));
 }
-// func_08BAC0D0(d4, p0*, p1*, p2*, p3*): d[i] = *p_i.
-void func_08BAC0D0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t pointers[4] = {ctx.gpr[5], ctx.gpr[6], ctx.gpr[7], ctx.gpr[8]};
-    for (std::uint32_t i = 0; i < 4u; ++i) put(rt, ctx.gpr[4] + 4u * i, word(rt, pointers[i]));
-}
 // func_08BAE824(d4, s4): d = s.
 void func_08BAE824(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     for (std::uint32_t i = 0; i < 4u; ++i) put(rt, ctx.gpr[4] + 4u * i, word(rt, ctx.gpr[5] + 4u * i));
@@ -172,17 +167,6 @@ void func_08B8ED84(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 void func_08B487AC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     rt.memory().store8(ctx.gpr[4] + 4u, 0u);
     put(rt, ctx.gpr[4], 0u);
-}
-// func_08BAA464(this, a, b, c, p*) -> this: this[0] = a, [1] = b, [2] = c, [3] = p[0], [4] = p[1] (p is the fifth argument).
-void func_08BAA464(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4], p = ctx.gpr[8];
-    const std::uint32_t third = word(rt, p), fourth = word(rt, p + 4u);
-    put(rt, self, ctx.gpr[5]);
-    put(rt, self + 4u, ctx.gpr[6]);
-    put(rt, self + 8u, ctx.gpr[7]);
-    put(rt, self + 16u, fourth);
-    put(rt, self + 12u, third);
-    ctx.gpr[2] = self;
 }
 // func_08977558(this, i): the halfword +0x156 + 2 * i = 1.
 void func_08977558(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -454,7 +438,6 @@ HOT58(0x08C46658u, func_08C46658, Void);
 HOT58(0x08B4AC30u, func_08B4AC30, Void);
 HOT58(0x08B4A918u, func_08B4A918, Void);
 HOT58(0x08C46718u, func_08C46718, Void);
-HOT58(0x08BAC0D0u, func_08BAC0D0, Void);
 HOT58(0x08BAE824u, func_08BAE824, Void);
 HOT58(0x08C464B4u, func_08C464B4, Word);
 HOT58(0x08B4A708u, func_08B4A708, Float);
@@ -470,7 +453,6 @@ HOT58(0x08AF12ECu, func_08AF12EC, Word);
 HOT58(0x08B9AB4Cu, func_08B9AB4C, Void);
 HOT58(0x08B8ED84u, func_08B8ED84, Void);
 HOT58(0x08B487ACu, func_08B487AC, Void);
-HOT58(0x08BAA464u, func_08BAA464, Word);
 HOT58(0x08977558u, func_08977558, Word);
 HOT58(0x08B64494u, func_08B64494, Word);
 HOT58(0x08C53CDCu, func_08C53CDC, Word);

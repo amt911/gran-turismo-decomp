@@ -200,49 +200,6 @@ void func_08AF0E9C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     }
     ctx.gpr[2] = low + sra((high - low) * fraction, 3);
 }
-// Runs 0x08B36018 on the frame with a1 = 0 and a2 = 0x4E8, then 0x08B7394C on the frame's 0x4E8 record (the object +1 is
-// stored at sp+0x4D0). When that fails, or the word at sp+0xE90 is 2, the answer is 0. Otherwise the record's bytes at
-// sp+0x4EC (8 bytes each, flags 1 and 2 take the word after them) are walked into the object at a1 (bytes at +0x4E0, words
-// at +0x10 + 4i), its words and halfwords are copied from the frame, and the answer is the object at a1.
-void func_08B73CB8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 out = ctx.gpr[5];
-    const u32 object = ctx.gpr[4];
-    GuestFrame frame(ctx, 0xEC0u);
-    SavedRegisters saved(rt, ctx, frame, {{31u, 0xEB8u}, {17u, 0xEB4u}, {16u, 0xEB0u}});
-    ctx.gpr[16] = object + 1u;
-    ctx.gpr[17] = out;
-    call_set(rt, ctx, 0x08B36018u, {frame.at(0u), 0u, 0x4E8u});
-    put(rt, frame.at(0x4D0u), object + 1u);
-    const u32 failed = call_set(rt, ctx, 0x08B7394Cu, {frame.at(0u), frame.at(0x4E8u)});
-    const u32 kind = word(rt, frame.at(0xE90u));
-    ctx.gpr[3] = kind;
-    u32 answer = out;
-    if (failed != 0u || kind == 2u) {
-        answer = 0u;
-    } else {
-        const u32 end = frame.at(0xE84u);
-        u32 source = frame.at(0x4ECu);
-        u32 cell = out;
-        u32 slot = out;
-        do {
-            const u32 flag = sext(load8(source), 8);
-            store8(cell + 0x4E0u, flag);
-            if (flag == 1u || flag == 2u) put(rt, slot + 0x10u, word(rt, source - 4u));
-            else put(rt, slot + 0x10u, 0u);
-            source += 8u;
-            cell += 1u;
-            slot += 4u;
-        } while (source != end);
-        put(rt, out + 8u, word(rt, frame.at(0xE84u)));
-        store16(out + 0x4DCu, word(rt, frame.at(0xE88u)));
-        store16(out + 0x4DEu, word(rt, frame.at(0xEA4u)));
-        const u32 tail_v1 = word(rt, frame.at(0x4E4u));
-        put(rt, out + 0xCu, tail_v1);
-        put(rt, out + 4u, word(rt, frame.at(0xEACu)));
-        ctx.gpr[3] = tail_v1;
-    }
-    ctx.gpr[2] = answer;
-}
 // Appends a 40-byte record to the vector at a0 (begin +0, end +4, capacity +8). When a1 is the end and there is room, it
 // builds the record from a2 (vtable 0x08CCE6E0, then a2's words; an end of 0 gets no record) and moves the end on by
 // 0x28; otherwise it grows the vector through 0x08BF5120. Answers the address of element (a1 - begin) / 40.
@@ -373,7 +330,6 @@ HOT237(0x0882A954u, func_0882A954, Word);
 // HOT237(0x089FB48Cu, func_089FB48C, Word);  // no comparable synthetic case yet
 // HOT237(0x08A083F0u, func_08A083F0, Word);  // no comparable synthetic case yet
 HOT237(0x08AF0E9Cu, func_08AF0E9C, Word);
-HOT237(0x08B73CB8u, func_08B73CB8, Word);
 HOT237(0x08BF5450u, func_08BF5450, Word);
 HOT237(0x08C7A14Cu, func_08C7A14C, Word);
 HOT237(0x08C56804u, func_08C56804, Word);

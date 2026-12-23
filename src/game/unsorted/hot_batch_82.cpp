@@ -968,16 +968,6 @@ void func_08B86F3C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)call_keep(rt, ctx, 0x08A69D68u, {holder});
 }
 
-// func_08B86BE8(a0, a1, a2, a3, t0): func_08A69B3C(&holder); func_08A535A4(a0, &holder, a2, a3, t0); func_08A69D68(&holder).
-void func_08B86BE8(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t first = ctx.gpr[4], third = ctx.gpr[6], fourth = ctx.gpr[7], fifth = ctx.gpr[8];
-    GuestFrame frame(ctx, 0x30u);
-    const std::uint32_t holder = frame.at(0u);
-    (void)call_keep(rt, ctx, 0x08A69B3Cu, {holder});
-    (void)call_keep(rt, ctx, 0x08A535A4u, {first, holder, third, fourth, fifth});
-    (void)call_keep(rt, ctx, 0x08A69D68u, {holder});
-}
-
 // func_08B882FC(object): a deleting destructor. The vtable D_08CBAF98 goes into object[0]; the members at +0x34, +0x30, +0x2C, +0x28, +0x24, +0x20 and +0x14 are destroyed by func_08A5B9EC,
 // func_08A780B0(object) follows and the tail call is func_08A5BC54(object, 0x3C, 4) (the free).
 void func_08B882FC(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1282,7 +1272,6 @@ HOT82(0x089F9F7Cu, func_089F9F7C, Word);
 HOT82(0x08BE3FB4u, func_08BE3FB4, Word);
 HOT82(0x08C5DC90u, func_08C5DC90, Word);
 HOT82(0x08B86F3Cu, func_08B86F3C, Word);
-HOT82(0x08B86BE8u, func_08B86BE8, Word);
 HOT82(0x08B882FCu, func_08B882FC, Word);
 HOT82(0x08BE764Cu, func_08BE764C, Word);
 HOT82(0x08C25CCCu, func_08C25CCC, Word);

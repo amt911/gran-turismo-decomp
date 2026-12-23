@@ -62,59 +62,6 @@ void write_string(Runtime &rt, AllegrexContext &ctx, u32 text) {
     call(rt, ctx, 0x08B78808u, {text, stream});
 }
 
-void func_08B65A7C(Runtime &rt, AllegrexContext &ctx) {
-    // The no-exception path ends by falling out of the function with the frame still allocated (no epilogue), so the
-    // frame is heap-held and released without its destructor on that path.
-    std::unique_ptr<GuestFrame> owned(new GuestFrame(ctx, 0x20u));
-    GuestFrame &frame = *owned;
-    bool recursive = rt.memory().load8(kTerminateCalled) != 0u;  // 0x08B65B8C: the guard was already set
-    u32 thrown = 0u;
-    if (!recursive) {
-        rt.memory().store8(kTerminateCalled, 1u);
-        thrown = call(rt, ctx, 0x08B65C84u);  // __cxa_current_exception_type
-    }
-    if (!recursive && thrown != 0u) {
-        const u32 name = word(rt, thrown + 4u);  // the type_info's __type_name, read straight (no virtual call)
-        // int status = -1; demangle(name, 0, 0, &status): the status word carries -1 as the call starts, and v0 is -1.
-        put(rt, frame.at(0u), 0xFFFFFFFFu);
-        ctx.gpr[2] = 0xFFFFFFFFu;
-        const u32 demangled = call(rt, ctx, 0x08804514u, {name, 0u, 0u, frame.at(0u)});
-        ctx.gpr[16] = name;  // s0/s1 are never restored on this path (it ends without an epilogue)
-        ctx.gpr[17] = demangled;
-        write_text(rt, ctx, 0x08CB5DBCu, 0x30u);  // "terminate called after throwing an instance of '"
-        bool write_name = true;
-        if (word(rt, frame.at(0u)) == 0u) {
-            write_string(rt, ctx, demangled);
-            write_text(rt, ctx, 0x08CB5DF0u, 2u);  // "'\n"
-            if (word(rt, frame.at(0u)) != 0u) {
-                call(rt, ctx, 0x08B6250Cu);  // the original enters its status loop at the rethrow call
-            } else {
-                write_name = false;
-            }
-        }
-        if (write_name) {
-            do {
-                write_string(rt, ctx, name);
-                write_text(rt, ctx, 0x08CB5DF0u, 2u);
-                if (word(rt, frame.at(0u)) == 0u) break;
-                call(rt, ctx, 0x08B6250Cu);
-            } while (true);
-        }
-        call(rt, ctx, 0x08B35254u, {demangled});  // free(demangled)
-        call(rt, ctx, 0x08B6250Cu);               // the rethrow; falling out of it reaches the recursion message
-        recursive = true;
-    }
-    if (recursive) {
-        write_text(rt, ctx, 0x08CB5D9Cu, 0x1Du);  // "terminate called recursively\n"
-        call(rt, ctx, 0x08B77B04u);               // abort
-    }
-    write_text(rt, ctx, 0x08CB5E00u, 0x2Du);  // "terminate called without an active exception\n"
-    call(rt, ctx, 0x08B77B04u);               // abort
-    ctx.pc = 0x08B65BDCu;                     // falls through into the next function's code, frame still live
-    ctx.gpr[31] = 0x08B65BDCu;                // ra left by the last jal (abort)
-    owned.release();
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 0x08B7527C — run the state pass until it or the callback answers.
 
@@ -239,4 +186,3 @@ u32 member_record(Runtime &rt, AllegrexContext &ctx, const Member &member, u32 f
 } // namespace gt::game
 
 #define MAIN202(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_202_f1::name, gt::ReturnKind::kind)
-MAIN202(0x08B65A7Cu, func_08B65A7C, Word);

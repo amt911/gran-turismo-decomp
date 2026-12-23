@@ -1011,65 +1011,6 @@ void func_08B27E00(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // buffer (0x08C52354(buffer, a1) when not null) that goes to 0x08B1FBEC(self+0x2C); then the virtual at
 // +0x18 of the vtable.
 void func_08B46904(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; std::uint32_t target = 0u; { GuestFrame frame(ctx, 0x10u); G[18] = G[4]; G[2] = word(rt, G[4]); G[3] = word(rt, G[2] + 0x14u); G[16] = G[5]; call_here(rt, ctx, G[3]); G[4] = word(rt, G[18] + 0x28u); G[5] = 0xCu; G[6] = 0x10u; call_here(rt, ctx, 0x08B2CB18u); G[17] = G[2]; G[5] = G[16]; G[4] = G[2]; if (G[2] != 0u) call_here(rt, ctx, 0x08C52354u); G[4] = G[18] + 0x2Cu; G[5] = G[17]; call_here(rt, ctx, 0x08B1FBECu); G[2] = word(rt, G[18]); G[4] = G[18]; G[25] = word(rt, G[2] + 0x18u); target = G[25]; } G[16] = s0; G[17] = s1; G[18] = s2; jump(ctx, target); }
-// Sets the handlers 0x08B785A4 / 1 / 3 / self+0x268 at +0x3C, +0x38, +0x260, +0x264 and registers the
-// objects at +4, +8 and +0xC with 0x08B78360 (codes 4, 9 and 0xA); then continues into 0x08B78360.
-void func_08B78430(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const u32 s0 = G[16];
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 self = G[4];
-        put(rt, self + 0x3Cu, 0x08B785A4u);
-        put(rt, self + 0x38u, 1u);
-        put(rt, self + 0x260u, 3u);
-        put(rt, self + 0x264u, self + 0x268u);
-        put(rt, self + 0x25Cu, 0u);
-        G[4] = word(rt, self + 4u);
-        G[5] = 4u;
-        G[6] = 0u;
-        G[7] = self;
-        call_here(rt, ctx, 0x08B78360u);
-        G[4] = word(rt, self + 8u);
-        G[5] = 9u;
-        G[6] = 1u;
-        G[7] = self;
-        call_here(rt, ctx, 0x08B78360u);
-        G[4] = word(rt, self + 0xCu);
-        G[5] = 0xAu;
-        G[6] = 2u;
-        G[7] = self;
-    }
-    G[16] = s0;
-    jump(ctx, 0x08B78360u);
-}
-void func_08B7AD4C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    call_here(rt, ctx, 0x08B796C4u);
-    const u32 self = G[2];
-    call_here(rt, ctx, 0x08B796C4u);
-    const u32 state = G[2];
-    const u32 low = word(rt, state + 0xA8u);
-    const u32 high = word(rt, state + 0xACu);
-    const std::uint64_t product = static_cast<std::uint64_t>(low) * 0x4C957F2Du;
-    const u32 product_low = static_cast<u32>(product);
-    const u32 product_high = static_cast<u32>(product >> 32);
-    const u32 next_low = product_low + 1u;
-    const u32 carry = next_low < product_low ? 1u : 0u;
-    const u32 accumulated = product_high + low * 0x5851F42Du + high * 0x4C957F2Du;
-    const u32 next_high = carry + accumulated;
-    put(rt, self + 0xA8u, next_low);
-    put(rt, self + 0xACu, next_high);
-    G[2] = next_low;
-    G[3] = next_high;
-    G[4] = carry;
-    G[5] = product_high;
-    G[6] = accumulated;
-    G[7] = 0x4C957F2Du;
-    G[8] = low;
-    G[9] = high;
-    call_here(rt, ctx, 0x08B796C4u);
-    G[3] = word(rt, G[2] + 0xACu);
-    G[2] = G[3] & 0x7FFFFFFFu;
-}
 void func_08B81D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     (void)rt;
     const u32 exponent = (G[5] & 0x7FF00000u) + 0xFCC00000u;
@@ -1098,31 +1039,6 @@ void func_08B81D1C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 // with the remaining size at +4 minus end, the tail to 0x08B8A7C0 (frame +0 as its last argument). The size at +4 then
 // drops by count, and v0 = begin.
 void func_08B8A828(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) { const std::uint32_t s0 = G[16]; const std::uint32_t s1 = G[17]; const std::uint32_t s2 = G[18]; const std::uint32_t s3 = G[19]; { GuestFrame frame(ctx, 0x30u); G[19] = G[4]; G[18] = G[5]; G[16] = G[6]; G[16] -= G[18]; G[16] &= ~1u; G[17] = word(rt, G[4] + 4u); G[4] = G[5]; G[5] = G[6]; G[17] -= G[6]; G[6] = G[17]; call_here(rt, ctx, 0x08B79BACu); G[5] = word(rt, G[19] + 4u); G[4] = G[17] + G[18]; G[6] = frame.at(0u); call_here(rt, ctx, 0x08B8A7C0u); G[2] = word(rt, G[19] + 4u); G[2] -= G[16]; put(rt, G[19] + 4u, G[2]); G[2] = G[18]; } G[16] = s0; G[17] = s1; G[18] = s2; G[19] = s3; }
-// Looks the object's table up through its displacement word (at -0xC from *a0): when a2 + a3 is past it, v0 = -1. Otherwise
-// 0x08B8D5D8(*a0 + a2, table end, a1, a3 + a1) gives a pointer, v0 = that minus *a0, and -1 when it is the table end with
-// a3 != 0.
-void func_08B8D750(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    const u32 self = word(rt, G[4]);
-    const u32 displacement = word(rt, self - 0xCu);
-    const u32 end = self + displacement;
-    const u32 a1 = G[5];
-    const u32 a2 = G[6];
-    const u32 a3 = G[7];
-    u32 result = 0xFFFFFFFFu;
-    if (!(displacement < a2 + a3)) {
-        G[4] = self + a2;
-        G[5] = end;
-        G[6] = a1;
-        G[7] = a3 + a1;
-        G[8] = 0x08B8D5C4u; // the comparison the search calls
-        G[2] = 0u;
-        call_here(rt, ctx, 0x08B8D5D8u);
-        result = G[2] - self;
-        if (end == G[2] && a3 != 0u) result = 0xFFFFFFFFu;
-    }
-    G[2] = result;
-}
 // The pointer at a1 names an array of a2 elements: 0x08BD5B3C runs first, then 0x08BD5B54(a0, element) for each element
 // in turn when the array is not null and a2 != 0. v0 is the array pointer, or the last call's result.
 void func_08BD5B6C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -1350,11 +1266,8 @@ HOT197(0x08AE6920u, func_08AE6920, Word);
 // HOT197(0x08B26D94u, func_08B26D94, Word);  // no comparable synthetic case yet
 HOT197(0x08B27E00u, func_08B27E00, Word);
 // HOT197(0x08B46904u, func_08B46904, Word);  // no comparable synthetic case yet
-HOT197(0x08B78430u, func_08B78430, Word);
-HOT197(0x08B7AD4Cu, func_08B7AD4C, Word);
 HOT197(0x08B81D1Cu, func_08B81D1C, DoubleWord);
 // HOT197(0x08B8A828u, func_08B8A828, Word);  // no comparable synthetic case yet
-HOT197(0x08B8D750u, func_08B8D750, Word);
 HOT197(0x08BD5B6Cu, func_08BD5B6C, Word);
 HOT197(0x08C139E8u, func_08C139E8, Word);
 HOT197(0x08C2F2E4u, func_08C2F2E4, Word);

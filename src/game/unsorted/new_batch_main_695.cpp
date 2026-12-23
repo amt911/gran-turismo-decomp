@@ -169,26 +169,6 @@ void append_character(Runtime &rt, AllegrexContext &ctx, u32 out, u32 character)
 // ---- 0x08A6A6F0 (continued) ----
 // ---- 0x0886DB78 ----
 // ---- 0x08BC12AC ----
-// Class destructor: five refcounted members (0xA0, 0x98, 0x8C, 0x84, then 0x2C) released in that order, the vtable
-// moving to the base's between the fourth and the fifth, and a sixth member (0x24) released on its +8 count only.
-// v0 ends as the final vtable.
-void func_08BC12AC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = ctx.gpr[4];
-    SavedS0 saved0(ctx);
-    GuestFrame frame(ctx, 0x10u);
-    ctx.gpr[16] = self;  // s0
-    put(rt, self, 0x08CC5200u);
-    release_object(rt, ctx, word(rt, self + 0xA0u));
-    release_object(rt, ctx, word(rt, self + 0x98u));
-    release_object(rt, ctx, word(rt, self + 0x8Cu));
-    release_object(rt, ctx, word(rt, self + 0x84u));
-    put(rt, self, 0x08CC5220u);
-    release_object(rt, ctx, word(rt, self + 0x2Cu));
-    release_object_second_count(rt, ctx, word(rt, self + 0x24u));
-    put(rt, self, 0x08CC3000u);
-    ctx.gpr[2] = 0x08CC3000u;
-}
-
 // ---- 0x089F1850 ----
 // One-time registration (a0 == 1 and a1 == 0xFFFF): two registry calls, then ten 0x08C0B44C(descriptor, name,
 // {word, word}, this) rows in order; v0 ends as the last row's result. The early exits keep the asm's v0: 1 for
@@ -232,5 +212,4 @@ void func_089F1850(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEW695(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_695::name, gt::ReturnKind::kind)
-NEW695(0x08BC12ACu, func_08BC12AC, Word);
 NEW695(0x089F1850u, func_089F1850, Word);

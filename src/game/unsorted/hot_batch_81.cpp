@@ -1756,46 +1756,6 @@ void func_08B84A2C(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     ctx.fpr[0] = r;
 }
 
-// func_08B8ED98(this): two reference-counted objects, this[3] then this[1]; for each: the strong count at +4 is decremented (ll / sc, one thread: a plain load and store), and when it was 1 the virtual slot 8
-// of the object runs, then the weak count at +8 is decremented and, when it was 1, the virtual slot 0xC runs (for this[1] as the tail call). A null object does nothing. v0 as the instructions leave it.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a strong count of the first object that is 1 (the slot-8 call, then the weak count and the slot-0xC call) and, for the second, a strong count of 1 (slot 8, the weak count and the final jump through slot 0xC). The compared cases leave at the first count test of each.
-void func_08B8ED98(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    const std::uint32_t self = ctx.gpr[4];
-    std::uint32_t object;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        object = word(rt, self + 0xCu);
-        if (object != 0u) {
-            std::uint32_t old = word(rt, object + 4u);
-            put(rt, object + 4u, old - 1u);
-            ctx.gpr[2] = 1u;
-            if (old == 1u) {
-                (void)call_keep(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-                old = word(rt, object + 8u);
-                put(rt, object + 8u, old - 1u);
-                ctx.gpr[2] = 1u;
-                if (old == 1u) (void)call_keep(rt, ctx, word(rt, word(rt, object) + 0xCu), {object});
-            }
-        }
-        object = word(rt, self + 4u);
-        if (object == 0u) return;
-        std::uint32_t old = word(rt, object + 4u);
-        put(rt, object + 4u, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) return;
-        (void)call_keep(rt, ctx, word(rt, word(rt, object) + 8u), {object});
-        old = word(rt, object + 8u);
-        put(rt, object + 8u, old - 1u);
-        ctx.gpr[2] = 1u;
-        if (old != 1u) return;
-    }
-    const std::uint32_t vtable = word(rt, object);
-    const std::uint32_t function = word(rt, vtable + 0xCu);
-    ctx.gpr[2] = vtable;
-    ctx.gpr[25] = function;
-    tail_call(ctx, function, {object});
-}
-
 
 }  // namespace
 }  // namespace hot_batch_81
@@ -1860,4 +1820,3 @@ HOT81(0x08B662C4u, func_08B662C4, Float);
 HOT81(0x08C46184u, func_08C46184, Word);
 HOT81(0x08C34770u, func_08C34770, Word);
 HOT81(0x08B84A2Cu, func_08B84A2C, Float);
-HOT81(0x08B8ED98u, func_08B8ED98, Word);

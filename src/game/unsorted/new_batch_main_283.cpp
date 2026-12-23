@@ -1578,101 +1578,10 @@ u32 unaligned_word(Runtime &rt, u32 address) {
 
 // --- 0x08B30A6C: the default message handler ----------------------------------------------------------------
 // --- 0x08B6A844: atan2f's core ------------------------------------------------------------------------------------
-//
-// Arguments: f12 = y (first), f13 = x (second). The function answers f0. It is the routine behind func_08B66FBC, whose
-// domain check is "x = y = 0", and its constants are the .rodata pi/2, pi, -pi/2, 3pi/4 and pi/4 (0x08CB6358 onwards);
-// the slow path calls fabsf (0x08B663A4, already decompiled) and atanf (0x08B65F0C, already decompiled). The sign pair
-// `m` is (y < 0) | ((x < 0) << 1), built exactly as the asm's `sra x_bits, 30` + `andi 2` do it. Every path returns
-// through the 0x10 frame; f0 is the last value each path loads or computes, as the asm leaves it.
-void func_08B6A844(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(ctx);
-    const float y = ctx.fpr[12];
-    const float x = ctx.fpr[13];
-    const u32 y_bits = std::bit_cast<u32>(y);
-    const u32 x_bits = std::bit_cast<u32>(x);
-    const u32 ay = y_bits & ~0x80000000u;
-    const u32 ax = x_bits & ~0x80000000u;
-    const u32 half_pi = 0x08CB6364u;      // +pi/2
-    const u32 negative_half_pi = 0x08CB6360u;
-    const u32 pi = 0x08CB6358u;
-    const u32 negative_pi = 0x08CB635Cu;
-    const u32 pi_lo = 0x08CB6380u;        // the low part of pi: 1.5099579e-07
-    const auto y_negative = static_cast<s32>(y_bits) < 0;
-
-    ctx.fpr[0] = y;
-    if (static_cast<s32>(ax) > 0x7F800000) {  // x is NaN
-        ctx.fpr[0] = y + x;
-        return;
-    }
-    if (static_cast<s32>(ay) > 0x7F800000) {  // y is NaN
-        ctx.fpr[0] = y + x;
-        return;
-    }
-    if (x_bits == 0x3F800000u) {  // x == 1.0: atan2(y, 1) = atan(y)
-        tail_call(ctx, 0x08B65F0Cu, {});
-        return;
-    }
-    const u32 m = (y_bits >> 31) | ((static_cast<u32>(static_cast<s32>(x_bits) >> 30)) & 2u);
-    ctx.gpr[16] = m;  // s0 holds the sign pair for the rest of the body, as the original's sra/andi delay slot leaves it
-
-    if (ay == 0u) {  // y == +-0
-        if (m == 2u) ctx.fpr[0] = float_at(rt, pi);
-        else if (m < 3u) ctx.fpr[0] = y;
-        else ctx.fpr[0] = float_at(rt, negative_pi);
-        return;
-    }
-    if (ax == 0u) {  // x == +-0
-        ctx.fpr[0] = y_negative ? float_at(rt, negative_half_pi) : float_at(rt, half_pi);
-        return;
-    }
-    if (ax == 0x7F800000u) {  // x == +-inf
-        if (ay == ax) {       // y == +-inf too: the 45-degree answers
-            u32 constant = 0x08CB6370u;  // +pi/4
-            if (m == 1u) constant = 0x08CB6374u;      // -pi/4
-            else if (m == 2u) constant = 0x08CB6368u;  // +3pi/4
-            else if (m == 3u) constant = 0x08CB636Cu;  // -3pi/4
-            ctx.fpr[0] = float_at(rt, constant);
-        } else {
-            u32 constant = 0u;  // m == 0 answers +0.0
-            if (m == 1u) constant = 0x08CB6378u;      // -0.0
-            else if (m == 2u) constant = pi;
-            else if (m == 3u) constant = negative_pi;
-            ctx.fpr[0] = m == 0u ? 0.0f : float_at(rt, constant);
-        }
-        return;
-    }
-    if (ay == 0x7F800000u) {  // y == +-inf
-        ctx.fpr[0] = y_negative ? float_at(rt, negative_half_pi) : float_at(rt, half_pi);
-        return;
-    }
-
-    // k is the exponent distance between the two magnitudes: |y|/|x| > 2^60 answers +-pi/2 directly.
-    const s32 k = (static_cast<s32>(ay) - static_cast<s32>(ax)) >> 23;
-    float z;
-    if (k >= 0x3D) {
-        z = float_at(rt, 0x08CB637Cu);  // +pi/2
-    } else if (static_cast<s32>(x_bits) < 0 && k < -0x3C) {
-        z = 0.0f;  // |y/x| < 2^-60 with a negative x
-    } else {
-        // z = atanf(fabsf(y / x)): the division sits in the first call's delay slot, its result in the second's.
-        ctx.fpr[12] = ctx.fpr[0] / ctx.fpr[13];
-        ctx.fpr[0] = call_keepf(rt, ctx, 0x08B663A4u, {}, {ctx.fpr[12]}).f0;
-        ctx.fpr[12] = ctx.fpr[0];
-        z = call_keepf(rt, ctx, 0x08B65F0Cu, {}, {ctx.fpr[12]}).f0;
-    }
-    switch (m) {
-    case 0u: ctx.fpr[0] = z; break;
-    case 1u: ctx.fpr[0] = std::bit_cast<float>(std::bit_cast<u32>(z) ^ 0x80000000u); break;
-    case 2u: ctx.fpr[0] = float_at(rt, pi) - (z - float_at(rt, pi_lo)); break;
-    default: ctx.fpr[0] = (z - float_at(rt, pi_lo)) - float_at(rt, pi); break;
-    }
-}
 } // namespace
 } // namespace new_batch_main_234
 } // namespace gt::game
 
 #define NEW234(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_234::name, gt::ReturnKind::kind)
 NEW234(0x08B5B78Cu, func_08B5B78C, Word);
-NEW234(0x08B6A844u, func_08B6A844, Float);
 
